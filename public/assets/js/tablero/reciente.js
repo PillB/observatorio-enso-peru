@@ -1,9 +1,10 @@
 // Qué es nuevo y qué es antecedente. «Frente externo» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
 // viene» y al final de cada «Detalle». Funciones puras, sin HTML.
+import { temaEscrito } from './tema-escrito.js';
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
 /** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cerrado o restringido, una protesta. Su hora es la del hecho. */
-const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-desague', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta', 'luz-sin-retorno', 'luz-otro']);
+const EVENTOS = new Set(['agua-nota', 'corte-imprevisto', 'corte-programado', 'corte-desague', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'emergencia-anunciada', 'medicina-falta', 'ayuda-alimento', 'luz-sin-retorno', 'luz-otro']);
 export const esEvento = (i) => EVENTOS.has(i.familia);
 /** Un hecho suelto que ya resume su conteo: todos menos las protestas. */
 export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
@@ -24,33 +25,18 @@ export const esRojoPropio = (i) => colorPropio(i) === 3;
 /** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz, lagunas, medicinas ni enfermedades:
  * llegan como transporte, ríos y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
 const TEMA = {
-  combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
+  combustible: 'combustible', 'emergencia-suministro': 'combustible', 'emergencia-anunciada': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
   medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
   laguna: 'lagunas', 'inaigem-lagunas': 'lagunas',
+  'inundado-ha': 'rios', 'copernicus-inundado': 'rios', // llega como impacto: lo ya inundado no es un nivel del río, y que falte no deja a una sede sin su aviso
   'luz-cortes': 'luz', 'luz-abiertos': 'luz', 'luz-sin-retorno': 'luz', 'luz-otro': 'luz', 'osinergmin-luz': 'luz', 'osinergmin-cortes': 'luz',
 };
 /** Las enfermedades que sube el agua sucia o el hacinamiento van en «Enfermedades»; el dengue, en «Salud», como lo pidió el dueño. */
 const DE_CONTAGIO = /^(?:cdc-)?(?:diarreas|respiratorias|leptospirosis)\b/;
-/** Lo registrado a mano no trae familia: lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
- * bloquea la Panamericana» es de transporte. Tiene que decir que falta, y entre la falta y el producto solo caben PUENTE. */
-const PRODUCTO = '(?:combustibles?|gasolinas?|gasohol|di[eé]sel|petr[oó]leo|GLP|GNV|gas)';
-const FALTA = '(?:sin|faltan?|escas\\w*|desabastec\\w*|agot\\w*|racion\\w*|colas?|cort\\w*|no (?:hay|llegan?|queda|tienen?|venden?))';
-const PUENTE = '(?:de|del|el|la|los|en|por|para|comprar|stock|suministro|abastecimiento|venta|reservas?|reparto|balon(?:es)?|bal[oó]n)';
-const SE_ACABA = '(?:agot\\w*|escas\\w*|racion\\w*|restring\\w*|interrump\\w*|no (?:llega|alcanza)n?)';
-const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+(?:se\\s+)?${SE_ACABA}`, 'i');
-const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
-  ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i],
-  ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i],
-  ['enfermedades', /\b(?:diarreas?|leptospirosis|neumon[ií]as?|c[oó]lera|respiratori[ao]s?)\b/i]];
-/** «Huaico bloquea la Carretera Central y deja sin luz a Matucana» es primero una vía cerrada: sin esto saldría de Transporte y del titular. */
-const VIA = '(?:vias?|carreteras?|puentes?(?! piedra)|autopistas?|panamericana|pistas?)', CORTADA = '(?:bloque|cierr|cerrad|cortad|interrump|restring|derrumb|colaps|cay|caid|destru)\\w*';
-const VIA_CORTADA = new RegExp(`\\b${CORTADA}.*\\b${VIA}\\b|\\b${VIA}\\b.*\\b${CORTADA}`, 'i');
-const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas', 'enfermedades'] };
+/** Lo registrado a mano no trae familia: quien lo anota elige el tema y se respeta (``temaElegido``); en lo de antes, lo dice su texto. */
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || (DE_CONTAGIO.test(i.familia) ? 'enfermedades' : i.dimension);
-  const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
-  if (i.dimension === 'transporte' && VIA_CORTADA.test(texto) && !SIN_COMBUSTIBLE.test(texto)) return i.dimension;
-  return ESCRITO.find(([tema, dice]) => DE_ESCRITO[i.dimension]?.includes(tema) && dice.test(texto))?.[0] || i.dimension;
+  return i.temaElegido ? i.dimension : temaEscrito(i.dimension, i.nombre);
 }
 
 /** Una protesta ligada a la emergencia: su título nombra el agua, las lluvias, una vía, el combustible, los alimentos o las

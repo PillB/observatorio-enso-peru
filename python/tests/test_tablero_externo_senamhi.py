@@ -322,7 +322,8 @@ def test_un_distrito_escrito_de_otra_forma_por_el_senamhi_tiene_su_codigo():
     casos = {("02", "HUARAZ", "PAMPAS GRANDE"): "020109", ("06", "CONTUMAZA", "SANTA CRUZ DE TOLED"): "060506",
              ("08", "LA CONVENCION", "KIMBIRI"): "080907", ("10", "LEONCIO PRADO", "DANIEL ALOMIA ROBLES"): "100602",
              ("23", "TARATA", "HEROES ALBARRACIN"): "230402", ("06", "CONTUMAZA", "SANTA CRUZ"): None,
-             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None}
+             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None,
+             ("03", "CHINCHEROS", "ANCO_HUALLO"): "030602"}
     assert {d: s._codigo_quebradas(*d) for d in casos} == casos
 
 
@@ -388,7 +389,9 @@ def test_quebradas_cuenta_distritos_y_no_filas():
 def test_la_fila_de_quebradas_no_pone_a_todos_en_el_color_del_peor():
     """«Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo, y eran 152 (29-12-2026)."""
     pais, hay = leido(s.quebradas, "2026-12-18T18:00:00Z")["quebradas-distritos:PE"], Counter(_rangos_a_mano().values())
-    assert pais["nivel"]["texto"] == f"{hay[3]} en nivel 4 (rojo), {hay[2]} en nivel 3 (naranja), {hay[1]} en nivel 2 (amarillo)"
+    dice, *vale = pais["nivel"]["texto"].split(". ")
+    assert dice == f"{hay[3]} en nivel 4 (rojo), {hay[2]} en nivel 3 (naranja), {hay[1]} en nivel 2 (amarillo)"
+    assert vale == ["Vale hasta el 19/12 a las 13:00"]  # el aviso es del 18/12
     assert (pais["nivel"]["rango"], pais["valor"]) == (3, hay[3] + hay[2] + hay[1])
 
 
@@ -424,11 +427,16 @@ def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():
     assert {(i["estado"], i["motivo"]) for i in leido(s.quebradas, "2026-12-26T15:00:00Z").values()} == {("atrasado", s.TARDE_QUEBRADAS)}
 
 
-@pytest.mark.parametrize("ahora, estado", [("2026-12-19T18:59:59Z", "vigente"), ("2026-12-19T19:00:01Z", "atrasado")])
-def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado):
+@pytest.mark.parametrize("ahora, estado, dice", [
+    ("2026-12-19T17:59:59Z", "vigente", "Vale hasta el 19/12 a las 13:00"),
+    ("2026-12-19T18:00:00Z", "vigente", "Valió hasta el 19/12 a las 13:00"),  # la hora de margen: el nuevo puede tardar
+    ("2026-12-19T18:59:59Z", "vigente", "Valió hasta el 19/12 a las 13:00"),
+    ("2026-12-19T19:00:01Z", "atrasado", "")])
+def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado, dice):
     ctx = contexto(ahora)
     ctx.capas.update({e[0]: [] for e in s.EXPUESTOS})  # sin nada expuesto: no hay otro aviso
     pais = next(i for i in s.quebradas(ctx).indicadores if i["id"] == "quebradas-distritos:PE")
+    assert pais["nivel"]["texto"].partition(". ")[2] == dice, "de uno vencido no se dice que vale"
     assert pais["estado"] == estado  # 18 dic 00:00 + 38 h = 19 dic 14:00
 
 
@@ -458,9 +466,20 @@ def test_los_km_son_los_del_dia_de_hoy_y_no_los_de_la_capa_01():
 
 def test_un_modelo_sin_el_dia_de_hoy_es_un_hueco():
     ctx = contexto("2026-12-26T15:00:00Z")
-    ctx.capas["sonics-dia-3"] = [{"fecha": "2026-12-25Z"}]
-    with pytest.raises(FuenteCaida, match="no trae el día de hoy: sus capas son del 2026-12-23, 2026-12-24, 2026-12-25"):
+    ctx.capas.update({f"sonics-dia-{k}": [{"fecha": f"2026-12-{16 + k}Z"}] for k in range(1, 8)})
+    with pytest.raises(FuenteCaida, match="no trae el día de hoy: sus capas son del 2026-12-17, .*, 2026-12-23$"):
         s.vias(ctx)
+
+
+@pytest.mark.parametrize("empieza, motivo", [(26, None), (25, None), (24, "Modelo atrasado, del 24/12"), (23, "Modelo atrasado, del 23/12"), (20, "Modelo atrasado, del 20/12")])
+def test_un_modelo_sin_renovar_da_el_dia_de_hoy_y_dice_de_cuando_es(empieza, motivo):
+    """El 29 de diciembre la corrida era del 26: hoy estaba en la cuarta capa. Aquí salía sin dato y «Lo que viene» sí lo daba."""
+    ctx = contexto("2026-12-26T15:00:00Z")
+    ctx.capas.update({f"sonics-dia-{k}": [{"fecha": f"2026-12-{empieza + k - 1}Z"}] for k in range(1, 8)})
+    ctx.capas[f"sonics-vial-{27 - empieza}"] = [{"longitud": 1500, "coddep": "16", "departamen": "LORETO", "nivel": "Nivel 3"}]
+    pais = next(i for i in s.vias(ctx).indicadores if i["id"] == "vias-crecida:PE")
+    assert (pais["valor"], pais["motivo"], pais["estado"]) == (1.5, motivo, "atrasado" if motivo else "vigente")
+    assert (pais["datosHasta"], s.VIAS_ATRASO) == ("2026-12-26T05:00:00Z", 1)
 
 
 # --- 1.6.2: los dos ceros -------------------------------------------------------------------------------------------------------
@@ -475,6 +494,7 @@ def test_un_inventario_vacio_es_una_capa_rota(tmp_path, archivo, lector):
 def test_cero_avisos_con_la_capa_respondiendo_es_normal(tmp_path):
     # El 27 a las 06:00 de Lima ya terminaron el 532 y el 533: la capa sigue contestando y no hay aviso de lluvia.
     filas = leido(s.avisos, "2026-12-27T11:00:00Z")
+    assert filas.pop("avisos-lluvia:PE")["valor"] == 0
     assert {(i["estado"], i["nivel"]["rango"]) for i in filas.values()} == {("vigente", 0)}
     ctx = con_filas(tmp_path, "quebradas", [])
     ctx.capas["expuestos-vias"] = []

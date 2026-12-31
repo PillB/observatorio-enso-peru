@@ -37,6 +37,13 @@ console.log(JSON.stringify({ POBLACION, provincias: Object.keys(PROVINCIA), son:
 """
 
 
+@pytest.fixture(scope="session")
+def dia_entero(dia_real) -> dict:  # noqa: F811
+    """El día con los campos vacíos escritos, como los deja ``completo.js`` antes de que alguien lo lea: aquí las cuentas entran sin pasar por esa puerta."""
+    vacios = dict.fromkeys(("denominador", "nivel", "motivo", "anterior", "enlace"))
+    return {**dia_real, "externo": {**dia_real["externo"], "indicadores": [{**vacios, **i} for i in dia_real["externo"]["indicadores"]]}}
+
+
 def _corre(docs: dict, ahora=AHORA) -> dict:
     entra = json.dumps({"docs": {**docs, "interno": None}, "ahora": int(ahora.timestamp() * 1000)})
     r = subprocess.run([_need_node(), "--input-type=module", "-e", CORRE % JS.as_uri()], input=entra, capture_output=True, text=True, timeout=120)
@@ -226,11 +233,11 @@ class Aparte:
 
 
 @pytest.fixture(scope="module")
-def dia_con_historia(dia_real) -> dict:  # noqa: F811
+def dia_con_historia(dia_entero) -> dict:  # noqa: F811
     """El mismo día, con la historia por semana que publican el CDC y el MINSA: la del 28 de diciembre de 2026, con su última semana
     de dengue y de leptospirosis todavía incompleta."""
     # El día guardado no trae diarreas-se: se agrega con las filas del dengue, que son de los mismos lugares.
-    series, docs = json.loads((Path(__file__).parent / "fixtures/tablero/series-semanales.json").read_text(encoding="utf-8")), copy.deepcopy(dia_real)
+    series, docs = json.loads((Path(__file__).parent / "fixtures/tablero/series-semanales.json").read_text(encoding="utf-8")), copy.deepcopy(dia_entero)
     todos = docs["externo"]["indicadores"]
     assert not any(i["id"].startswith("diarreas-se:") for i in todos)
     todos += [{**copy.deepcopy(i), "id": i["id"].replace("dengue", "diarreas"), "denominador": None} for i in todos if i["id"].startswith("dengue-se:")]
@@ -242,8 +249,8 @@ def dia_con_historia(dia_real) -> dict:  # noqa: F811
 
 
 @pytest.fixture(scope="module")
-def dicho(dia_real):  # noqa: F811
-    return _corre(dia_real)
+def dicho(dia_entero):  # noqa: F811
+    return _corre(dia_entero)
 
 
 def _distintas(docs: dict, dicho: dict) -> tuple[list, int]:
@@ -259,8 +266,8 @@ def _distintas(docs: dict, dicho: dict) -> tuple[list, int]:
     return mal, con_valor
 
 
-def test_cada_formula_da_lo_mismo_que_una_cuenta_aparte(dia_real, dicho):  # noqa: F811
-    mal, con_valor = _distintas(dia_real, dicho)
+def test_cada_formula_da_lo_mismo_que_una_cuenta_aparte(dia_entero, dicho):  # noqa: F811
+    mal, con_valor = _distintas(dia_entero, dicho)
     assert mal == []
     assert con_valor > 250, f"solo {con_valor} fórmulas dieron un valor: el día guardado ya no prueba nada"
 
@@ -284,10 +291,10 @@ def _hay(dicho: dict) -> dict[str, bool]:
     return {json.dumps(y["f"]): y["x"]["hay"] for y in dicho["son"] if y["f"]}
 
 
-def test_donde_la_fuente_calla_por_ser_menos_de_cinco_no_se_inventa_el_numero(dia_real, dicho):  # noqa: F811
+def test_donde_la_fuente_calla_por_ser_menos_de_cinco_no_se_inventa_el_numero(dia_entero, dicho):  # noqa: F811
     """El CDC y el MINSA no dan un número de 1 a 4 personas. El mismo día, con las seis cifras más chicas de cada familia calladas: cada
     fórmula da un valor solo si sale igual con todas en 0 y con todas en 4."""
-    docs = copy.deepcopy(dia_real)
+    docs = copy.deepcopy(dia_entero)
     for familia in ("dengue-se", "dengue-casos", "dengue-muertes", "diarreas-casos"):
         _calla_las_chicas(docs["externo"]["indicadores"], familia)
     despues = _corre(docs)
@@ -303,20 +310,20 @@ def _del_pais(aparte: Aparte, m: dict):
     return aparte._dato(m, i) if i else None
 
 
-def test_el_total_del_pais_es_el_que_publica_la_fuente_y_nunca_una_suma(dia_real, dicho):  # noqa: F811
-    aparte = Aparte(dia_real, dicho)
+def test_el_total_del_pais_es_el_que_publica_la_fuente_y_nunca_una_suma(dia_entero, dicho):  # noqa: F811
+    aparte = Aparte(dia_entero, dicho)
     listos = [y for y in dicho["son"] if y["f"] is None]
     assert [(y["m"]["id"], y["x"].get("valor")) for y in listos if _del_pais(aparte, y["m"]) != y["x"].get("valor")] == []
 
 
-def test_el_dia_guardado_distingue_leer_el_total_de_sumar_los_departamentos(dia_real, dicho):  # noqa: F811
+def test_el_dia_guardado_distingue_leer_el_total_de_sumar_los_departamentos(dia_entero, dicho):  # noqa: F811
     """Si dieran lo mismo, la prueba de arriba pasaría también con una suma."""
-    aparte = Aparte(dia_real, dicho)
+    aparte = Aparte(dia_entero, dicho)
     listos = [y for y in dicho["son"] if y["f"] is None and y["x"]["hay"] and y["m"]["lugar"] and y["m"]["tipo"] == "conteo"]
     assert [y["m"]["id"] for y in listos if y["x"]["valor"] != aparte._total(y["m"], None, aparte.con_dato(y["m"], []))]
 
 
-def test_la_tasa_de_dengue_del_pais_es_la_incidencia_que_publica_el_cdc(dia_real, dicho):  # noqa: F811
-    publicada = next(i["valor"] for i in dia_real["externo"]["indicadores"] if i["id"] == "dengue-incidencia:PE")
+def test_la_tasa_de_dengue_del_pais_es_la_incidencia_que_publica_el_cdc(dia_entero, dicho):  # noqa: F811
+    publicada = next(i["valor"] for i in dia_entero["externo"]["indicadores"] if i["id"] == "dengue-incidencia:PE")
     [tasa] = [y["x"]["valor"] for y in dicho["son"] if y["f"] and y["f"]["medida"] == "dengue-casos" and y["f"]["formula"] == "tasa" and not y["f"]["donde"]]
     assert abs(tasa - publicada) < 0.01, "con la población del censo daría 6 % más que lo publicado"

@@ -1,0 +1,387 @@
+"""«Cómo amaneció» suma desde el 1 de noviembre y deja mirar el último mes, la última semana o hoy. Con el periodo cambian el número, su variación y su
+color, y la pantalla tiene que seguir entrando entera. Las cuentas están en ``tests/js/tablero-periodo.test.mjs``; aquí, lo que se ve y se toca."""
+
+from __future__ import annotations
+
+import copy
+import gzip
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+import test_tablero_pantallas
+from test_tablero_maqueta import ENCIMADOS, MARCAS_ENCIMA, TAMANOS, _con_rojos_adentro, _se_salen
+from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
+from test_tablero_vivo import _en_sala
+
+pytestmark = pytest.mark.browser
+expect = pytest.importorskip("playwright.sync_api").expect
+
+GUARDADO = "() => JSON.parse(localStorage.getItem('enso-tablero-preferencias-v1') || '{}').periodo"
+DIA_29 = Path(__file__).parent / "fixtures/tablero/periodo/externo-20261229.json.gz"
+DIAS = 63  # del 1 de noviembre al 2 de enero
+
+
+def _con_historia(dia: dict) -> dict:
+    """El dengue por semana y los cortes de agua por día desde noviembre: 9 semanas de 10 000 a 18 000 casos, y 40 cortes cada día."""
+    dia = _con_rojos_adentro(copy.deepcopy(dia))
+    todos = {i["id"]: i for i in dia["externo"]["indicadores"]}
+    base = todos["dengue-se:PE"] | {"estado": "vigente", "motivo": None, "datosHasta": "2027-01-04T10:00:00Z"}
+    semanas = {"desde": "2026-10-04", "dias": 7, "incompletos": 0, "valores": [5000] * 4 + [1000 * n for n in range(10, 19)], "haceUnAno": [5000] * 13}
+    todos |= {f"{e}-se:PE": base | {"id": f"{e}-se:PE", "dimension": d, "valor": 18000, "serie": semanas}
+              for e, d in {"dengue": "salud", "leptospirosis": "salud", "neumonias": "enfermedades"}.items()}
+    todos["agua-cortes:PE"] = todos["agua-cortes:PE"] | {"estado": "vigente", "motivo": None, "acumula": {
+        "nuevos": {"desde": "2026-11-01", "dias": 1, "valores": [40] * DIAS, "haceUnAno": [50] * DIAS}}}
+    # 63 días, los últimos 44 con algún distrito en rojo: la tarjeta más larga, con lo de hoy al lado.
+    cuentas = {"nuevos": [k % 2 for k in range(DIAS)], "rojos": [int(k >= DIAS - 44) for k in range(DIAS)]}
+    todos["avisos-lluvia:PE"] = todos["agua-cortes:PE"] | {"id": "avisos-lluvia:PE", "dimension": "lluvia", "nombre": "Avisos de lluvia vigentes", "unidad": "avisos", "valor": 4, "denominador": None,
+                                                           "nivel": None, "acumula": {c: {"desde": "2026-11-01", "dias": 1, "valores": v} for c, v in cuentas.items()}}
+    dia["externo"]["indicadores"] = list(todos.values())
+    return dia
+
+
+def _numero(page, cual):
+    return page.locator(f"[data-pantalla='1'] [data-kpi='{cual}']")
+
+
+def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia_numero_y_variacion(abre, dia_real):  # noqa: F811
+    page, _ = abre(_con_historia(dia_real), periodo=None)
+    agua, dengue = _numero(page, "agua"), _numero(page, "dengue")
+    expect(page.get_by_role("button", name="Desde el 1 nov")).to_have_attribute("aria-pressed", "true")
+    expect(dengue.locator("> b")).to_have_text("126.000")  # 10 + 11 + … + 18
+    # Debajo, sus dos cambios, que son los mismos en los tres periodos: 18 000 contra 17 000 y contra los 10 000 de la primera semana de noviembre.
+    cambios = "+6 % en 1 sem al 2 ene; +80 % vs. 1.ª sem. nov"
+    expect(dengue.locator(".tb-corre-v")).to_have_text(cambios)
+    expect(agua.locator("> b")).to_have_text("2520")
+    expect(agua).to_contain_text("−630 (−20 %) vs. 2025")
+    expect(_numero(page, "lluvia").locator("> b")).to_have_text("44")
+    expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
+    page.get_by_role("button", name="Última semana").click()
+    expect(dengue.locator("> b")).to_have_text("18.000")
+    expect(dengue.locator(".tb-corre-v")).to_have_text(cambios)
+    expect(page.locator("[data-kpi='dengue'] ~ .tb-giro")).to_have_attribute("aria-label", re.compile("la semana anterior"))
+    expect(agua.locator("> b")).to_have_text("280")
+    page.get_by_role("button", name="Último mes").click()
+    expect(dengue.locator("> b")).to_have_text("66.000")
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").click()
+    ventana = page.locator("dialog[open]")
+    expect(ventana).to_contain_text("18.000 contra 17.000 de la anterior, y +80 % contra la primera de noviembre, que tuvo 10.000")
+    expect(ventana).to_contain_text("+16.000 (+32 %) vs. 4 sem. antes")
+
+
+def test_al_pie_del_tema_se_dice_en_cuantos_departamentos_esta_en_rojo(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(page.locator(".tb-tema").first.locator(".tb-de-cerca")).to_contain_text("diarrea, 5 dep.; hospitalizados por dengue")
+
+
+def test_en_una_portatil_los_departamentos_en_rojo_estan_en_la_ventana_del_tema(abre, dia_29):  # noqa: F811
+    """Con menos de 800 px de alto el pie del tema no se ve: lo dice la ventana que abre su botón."""
+    page, _ = abre(dia_29, ancho=1366, alto=650, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator(".tb-tema").first.locator("[data-tema]").first.click()
+    diarrea = page.locator("dialog[open] .tb-en-deptos", has_text="diarrea").first
+    expect(diarrea.locator(".tb-sem-dep")).to_be_visible()
+    expect(diarrea.locator(".tb-sem-dep")).to_contain_text("5 dep.")
+
+
+def _con_lo_de_hoy(dia: dict) -> dict:
+    """Las filas de la sala diaria del 29 de diciembre: lo que va hasta ese día, y cuántos confirmados."""
+    todos = {i["id"]: i for i in dia["externo"]["indicadores"]}
+    for e, total, firmes, semana in (("dengue", 125296, 57852, 7410), ("leptospirosis", 9497, 1330, 210)):
+        base = {k: v for k, v in todos[f"{e}-se:PE"].items() if k != "serie"}
+        nuevas = {"a-hoy": (f"Casos de {e} del 01/11 al 29/12, confirmados y probables: puede subir", total, None),
+                  "a-hoy-confirmados": (f"Casos confirmados de {e} del 01/11 al 29/12", firmes, total),
+                  "confirmados-se": (f"Casos confirmados de {e} de la SE 50, del 13/12 al 19/12", semana, base["valor"])}
+        todos |= {f"{e}-{f}:PE": base | {"id": f"{e}-{f}:PE", "nombre": n, "valor": v, "denominador": d} for f, (n, v, d) in nuevas.items()}
+    dia["externo"]["indicadores"] = list(todos.values())
+    return dia
+
+
+def test_hoy_suma_hasta_el_ultimo_dato_y_la_ventana_separa_confirmados_y_probables(abre, dia_29):  # noqa: F811
+    page, _ = abre(_con_lo_de_hoy(dia_29), periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    dengue = _numero(page, "dengue")
+    expect(dengue.locator("> b")).to_have_text("125.296")
+    expect(dengue).to_contain_text(re.compile(r"13–19\sdic: van 21\.620"))
+    expect(dengue).to_contain_text(re.compile(r"1\snov–29\sdic; parcial"))
+    expect(dengue).not_to_contain_text(re.compile("confirmad|probable"))
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    tipos = page.locator("dialog[open] table").first
+    expect(tipos.locator("tbody tr").first).to_contain_text("57.852 (46 %)67.444 (54 %)125.296")
+    expect(tipos.locator("tbody tr")).to_have_count(2)
+
+
+#: Con la letra ancha de la CI, los datos del 29 de diciembre ya se pasaban antes de este cambio (38 y 43 px). Ahora se pasan menos, y no debe volver a crecer. En la sala, nada.
+SE_PASABA = {(1366, 768, "browser_letras_anchas", "hoy"): 34, (1920, 1080, "browser_letras_anchas", "hoy"): 18}
+
+
+@pytest.mark.parametrize("periodo", ["hoy", "temporada"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (1366, 600, False), (1536, 730, False), (1920, 1080, False), (1920, 1080, True), (390, 844, False)])
+def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho, alto, sala, letra, periodo):  # noqa: F811
+    page, _ = abre(_con_lo_de_hoy(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    if sala:
+        _en_sala(page)
+        expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "en el año")
+    expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296")
+    assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
+    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= (0 if sala else SE_PASABA.get((ancho, alto, letra, periodo), 0))
+
+
+@pytest.mark.parametrize("ancho, alto, sala", [x for x in TAMANOS if x[1] != 600])  # a 600 px ya se tocaban en main: camas con su «i»
+def test_en_hoy_las_marcas_de_los_demas_temas_no_tapan_nada(abre, dia_29, ancho, alto, sala):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    if sala:
+        _en_sala(page)
+    visto = page.evaluate(MARCAS_ENCIMA)
+    assert visto["marcas"] and visto["encima"] == []
+
+
+def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(_numero(page, "dengue").locator("> b")).to_have_text("120.850")  # sin el total de hoy, la suma de sus semanas
+    expect(page.locator(".tb-kpi-pct")).to_have_count(0)
+    # Tocar la tarjeta abre el mapa por casos: una sola cifra de Lima, con su semana en la leyenda. La ventana dice la suya, que es otra.
+    _numero(page, "dengue").click()
+    mapa = page.locator("[data-seccion='mapa']")
+    expect(mapa.locator(".tb-leyenda-m")).to_contain_text("Casos en la semana al 12 dic")
+    expect(mapa.locator(".tb-lugares li").first).to_contain_text("6009 Lima")
+    expect(mapa).not_to_contain_text("7218")
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    expect(page.locator("dialog[open] .tb-donde")).to_contain_text("7218 casos en la semana, del 13/12 al 19/12")
+
+
+def test_el_mapa_del_dengue_cuenta_el_periodo_elegido(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    mapa = page.locator("[data-seccion='mapa']")
+    mapa.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
+    primero = mapa.locator(".tb-lugares li").first
+    for boton, casos in (("Último mes", "15.155"), ("Última semana", "6009"), ("Desde el 1 nov", "27.304")):
+        page.get_by_role("button", name=boton).click()
+        expect(primero).to_contain_text(re.compile(rf"{casos}\s*Lima"))
+        expect(mapa.locator(".tb-leyenda-m")).to_contain_text(f"{casos}: Lima, donde hay más")
+        assert page.evaluate(ENCIMADOS) == []
+
+
+@pytest.mark.parametrize("tema", ["light", "dark"])
+def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, tema):  # noqa: F811
+    """Con cortes fijos y todo en azules, Lima, con 6009 casos, tenía el mismo tono que otros. Ahora es la única de su color, con el borde grueso y su cifra."""
+    page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.evaluate("t => { document.documentElement.dataset.theme = t; }", tema)
+    mapa = page.locator("[data-seccion='mapa']")
+    mapa.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
+    lima = mapa.locator("path.tb-lider")
+    expect(lima).to_have_count(1)
+    expect(lima).to_have_attribute("data-depto", "15")
+    expect(mapa.locator(".tb-lugares li").first).to_contain_text("Lima 28 % del país; +35 % en 1 sem")
+    expect(mapa.locator(".tb-marca", has_text="6009")).to_have_count(1)
+    expect(mapa.locator(".tb-leyenda-m")).to_contain_text("6009: Lima, donde hay más")
+    tonos = mapa.locator("path[data-depto]").evaluate_all("l => Object.fromEntries(l.map(p => [p.dataset.depto, getComputedStyle(p).fill]))")
+    assert [d for d, t in tonos.items() if t == tonos["15"]] == ["15"]
+    assert page.evaluate(ENCIMADOS) == [] and page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    lima.click()
+    expect(mapa.locator(".tb-mapa-l")).to_contain_text("6009 casos, 28 % del país; +35 % en 1 sem")
+    mapa.get_by_role("button", name="Todo el Perú").click()
+    mapa.get_by_role("button", name="Por habitante").click()
+    expect(mapa.locator("path.tb-lider")).to_have_count(0)
+    expect(mapa.get_by_role("button", name="Por habitante")).to_have_attribute("aria-pressed", "true")
+    expect(mapa.locator(".tb-leyenda-m")).to_contain_text("Casos por 100 000 habitantes en la semana al 12 dic")
+    mapa.locator("path[data-depto='15']").click()
+    expect(mapa.locator(".tb-mapa-l")).to_contain_text("(6009 en total)")
+    # «Todo lo de Lima» y la ventana del tema cuentan la misma semana que el mapa, y la escriben.
+    ventana = page.locator("dialog[open]")
+    mapa.get_by_role("button", name="Todo lo de Lima").click()
+    expect(ventana).to_contain_text("en la semana al 12 dic (6009 en total)")
+    expect(ventana).to_contain_text("7218 casos, del 13/12 al 19/12, y entonces 10.256")  # contra su peor semana va la última que llegó, con su fecha
+    page.keyboard.press("Escape")
+    page.locator(".tb-tema").first.locator("[data-tema]").first.click()
+    expect(ventana.locator(".tb-de-capas")).to_contain_text("en la semana al 12 dic (6009 en total)")
+    # La tabla por tema dice lo mismo que la ventana que se abre desde ella; sin número, la trama y no el tono más bajo.
+    page.keyboard.press("Escape")
+    mapa.get_by_role("button", name="Todo el Perú").click()
+    mapa.locator("[data-lugares]").click()
+    expect(ventana).to_contain_text("En azul, casos por 100 000 habitantes en la semana al 12 dic")
+    expect(ventana.locator("tr", has=page.locator("[data-lugar='15']"))).to_contain_text("Dengue 51")
+    ventana.locator("[data-lugar='23']").click()
+    sin_numero = ventana.locator("p", has_text="sin número: menos de 5, oculto o no llegó").first
+    expect(sin_numero.locator(".tb-cuadro")).to_have_class(re.compile("tb-m-sd"))
+    # La lista de un departamento queda a la vista, sin las tablas del país delante.
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Desde el 1 nov").click()
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    expect(ventana.locator("table")).not_to_have_count(1)
+    ventana.locator("[data-lista='dengue:15']").first.click()
+    expect(ventana.locator("table")).to_have_count(1)
+    expect(ventana.locator(".tb-donde tbody tr").first).to_be_in_viewport()
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_en_la_sala_va_el_cambio_de_la_semana_y_no_alarga_la_pantalla(abre, request, dia_29, letra):  # noqa: F811
+    """Con una letra ancha, la de GitHub, la sala ya se pasaba 33 px con los datos de ese día. Aquí se compara con la misma tarjeta sin sus cambios: no puede ser más alta."""
+    page, _ = abre(dia_29, ancho=1920, alto=1080, nav=request.getfixturevalue(letra), periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    _en_sala(page)
+    expect(_numero(page, "dengue").locator(".tb-en-sala")).to_have_text("+11 %")
+    expect(page.locator(".tb-comparado")).to_have_text("1 sem al 12 dic")
+    expect(page.locator(".tb-solo-sala.tb-cuando").first).to_have_text("Neumonía y diarrea: % al 5 dic; muertes, en el año")
+    sobra, antes = "document.documentElement.scrollHeight - innerHeight", page.evaluate("document.documentElement.scrollHeight - innerHeight")
+    assert page.evaluate(ENCIMADOS) == []
+    page.evaluate("document.querySelectorAll('.tb-kpi-pct').forEach(e => e.classList.remove('tb-kpi-pct'))")
+    assert antes <= max(0, page.evaluate(sobra))
+
+
+def test_lo_elegido_queda_al_volver_vale_en_indicadores_y_no_es_una_vista_personal(abre, dia_real):  # noqa: F811
+    page, _ = abre(_con_historia(dia_real), periodo=None)
+    page.get_by_role("button", name="Última semana").click()
+    assert page.evaluate(GUARDADO) == "semana"
+    page.reload()
+    expect(page.get_by_role("button", name="Última semana")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".tb-personal")).to_have_count(0)
+    page.get_by_role("link", name="Indicadores").click()
+    hoja = page.locator("[data-pantalla='4']")
+    expect(hoja).to_contain_text("18.000 en total")
+    page.get_by_role("button", name="Desde el 1 nov").click()
+    expect(hoja).to_contain_text("126.000 en total")
+
+
+@pytest.mark.parametrize("periodo", ["temporada", "mes", "semana"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_en_cada_periodo_nada_se_encima_ni_se_sale_y_la_pantalla_entra(abre, request, dia_con_modelos, periodo, letra, ancho, alto):  # noqa: F811
+    page, _ = abre(_con_historia(dia_con_modelos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo)
+    assert page.evaluate(ENCIMADOS) == [] and _se_salen(page, ancho, False) == []
+    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+
+
+def test_en_la_sala_el_panel_dice_el_periodo_y_un_boton_pasa_al_siguiente(abre, dia_con_modelos):  # noqa: F811
+    page, _ = abre(_con_historia(dia_con_modelos), ancho=1920, alto=1080, periodo=None)
+    _en_sala(page)
+    dice, dengue = page.locator("[data-seccion='afuera'] > header"), _numero(page, "dengue")
+    expect(dice).to_contain_text("Desde el 1 nov")
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    page.get_by_role("button", name="Ver último mes").click()
+    expect(dice).to_contain_text("Último mes")
+    expect(dengue.locator("> b")).to_have_text("66.000")
+
+
+def test_plegado_frente_externo_el_selector_sigue_a_la_vista(abre, dia_real):  # noqa: F811
+    page, _ = abre(_con_historia(dia_real), periodo=None)
+    page.locator("[data-seccion='afuera'] > header h2 button").click()
+    expect(page.locator(".tb-cab [data-periodo='mes']")).to_be_visible()
+    expect(page.locator("[data-periodo='mes']:visible")).to_have_count(1)
+
+
+@pytest.fixture
+def dia_29(dia_real, monkeypatch) -> dict:  # noqa: F811
+    """El documento del 29 de diciembre a la 1:12 p. m., con sus nombres y sus cifras largas, a su hora. Se le agrega la fila de avisos de lluvia, que llega después.
+    Con los datos inventados todo entraba, y con este la portátil se pasaba 53 px."""
+    monkeypatch.setitem(test_tablero_pantallas.CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
+    dia = copy.deepcopy(dia_real)
+    dia["externo"] = json.loads(gzip.decompress(DIA_29.read_bytes()))
+    base = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")
+    cuentas = {"nuevos": [int(k % 4 < 3) for k in range(58)], "rojos": [int(k >= 14) for k in range(58)]}
+    dia["externo"]["indicadores"].append({**base, "id": "avisos-lluvia:PE", "dimension": "lluvia", "nombre": "Avisos de lluvia vigentes", "unidad": "avisos", "valor": 4, "denominador": None,
+                                          "nivel": None, "acumula": {c: {"desde": "2026-11-01", "dias": 1, "valores": v} for c, v in cuentas.items()}})
+    return dia
+
+
+@pytest.mark.parametrize("periodo", ["temporada", "mes", "semana"])
+@pytest.mark.parametrize(("ancho", "alto", "letra"), [*((a, h, x) for a, h in ((1366, 600), (1366, 768), (1536, 730)) for x in ("browser", "browser_letras_anchas")), (1920, 1080, "browser")])
+def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, request, dia_29, ancho, alto, letra, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []
+
+
+@pytest.mark.parametrize("periodo", ["hoy", "temporada"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad(abre, request, dia_29, letra, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=1920, alto=1080, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    _en_sala(page)
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
+    dice = {"hoy": r"9\s+cortes de luz", "temporada": r"710\s+registros de luz"}[periodo]
+    assert re.search(dice, tarjeta.locator(".tb-kpi [data-kpi=luz]").inner_text()), "710 registros no son 710 cortes: 65 son de una falla"
+    for nombre in ("Alimentos", "Papa", "Energía"):
+        assert tarjeta.get_by_text(nombre, exact=True).last.is_visible(), nombre
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+
+
+def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, dia_29):  # noqa: F811
+    """Allí se decía «7302 t al día, en promedio; · al 26 dic», sin el cambio."""
+    page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").filter(visible=True).all_inner_texts())
+    luz = page.locator(".tb-kpi [data-kpi=luz]").inner_text().replace("\xa0", " ")
+    assert re.search(r"registros de cortes de luz\s+−4 % vs\. sem\. antes sin 65 de una falla", luz), luz
+    assert alimentos == "al día, en promedio; +354 (+5 %) vs. sem. antes · al 26 dic"
+    assert papa == "el kilo, en promedio; +S/ 1,45 (+55 %) vs. sem. antes · al 26 dic"
+
+
+def _atrasa(dia: dict, prefijo: str, motivo: str, hasta: str = "2026-12-24T11:00:00Z") -> dict:
+    """El día con los indicadores de un prefijo atrasados, como los deja el recolector cuando su fuente se calla."""
+    dia = copy.deepcopy(dia)
+    for i in dia["externo"]["indicadores"]:
+        if i["id"].startswith(prefijo):
+            i.update(estado="atrasado", motivo=motivo, datosHasta=hasta)
+    return dia
+
+
+@pytest.mark.parametrize(("ancho", "alto", "periodo", "dice"), [
+    (1366, 600, "hoy", r"S/ 4,28\s+\(atrasado, 24 dic\)"), (1366, 600, "semana", r"S/ 4,28\s+\(atrasado, 24 dic\)"), (1366, 768, "hoy", r"S/ 4,28\s+\(atrasado, 24 dic\)"),
+    (1920, 1080, "hoy", r"S/ 4,28.*24 dic"), (390, 844, "hoy", r"S/ 4,28.*24 dic")])
+def test_un_precio_atrasado_lo_dice_en_cualquier_pantalla(abre, dia_29, ancho, alto, periodo, dice):  # noqa: F811
+    """En una ventana baja quedaba «Papa: S/ 4,28», y un precio de hace cinco días pasaba por el de hoy."""
+    page, _ = abre(_atrasa(dia_29, "precio-papa", "No llegó un dato más nuevo"), ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    renglon = page.locator(".tb-en-linea button[data-lista=papa]")
+    visto = renglon.evaluate("(b) => [...b.querySelectorAll('.tb-entero, .tb-breve')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 2).map((e) => e.innerText).join(' ')")
+    assert re.search(dice, f"{renglon.locator('b').inner_text()} {visto}".replace("\xa0", " "), re.S), visto
+
+
+@pytest.mark.parametrize(("motivo", "tarjeta"), [("Copia del 28/12: Osinergmin no respondió", "es una copia"), ("No llegó un dato más nuevo", "No llegó un dato más nuevo")])
+def test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy(abre, dia_29, motivo, tarjeta):  # noqa: F811
+    page, _ = abre(_atrasa(dia_29, "luz-", motivo), ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(page.locator(".tb-kpi [data-kpi=luz]")).to_contain_text(tarjeta)
+    page.locator(".tb-kpi .tb-i[data-lista=luz]").click()
+    expect(page.locator("#detalle")).to_contain_text(motivo)
+
+
+def test_la_ventana_de_la_luz_dice_por_que_es_un_minimo(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator(".tb-kpi .tb-i[data-lista=luz]").click()
+    expect(page.locator("#detalle")).to_contain_text("las empresas registran tarde: puede haber más")
+
+
+def test_al_abrir_el_tema_el_cambio_de_la_luz_sale_una_vez(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator("[data-tema=servicios]").first.click()
+    texto = page.locator("#detalle .tb-kpi", has=page.locator("[data-kpi=luz]")).inner_text().replace("\xa0", " ")
+    assert texto.count("sem. antes") == 1 and "26 dic" in texto and "sin 65 de una falla" not in texto, texto
+
+
+def test_lo_que_sigue_sin_retorno_va_en_un_renglon_con_la_letra_ancha(abre, dia_29, browser_letras_anchas):  # noqa: F811
+    """«sin retorno confirmado» partía en dos: a 1366 × 768 la pantalla crecía 7 px, y solo lo vio la CI."""
+    page, _ = abre(dia_29, nav=browser_letras_anchas, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    dice = page.locator(".tb-kpi [data-kpi=luz] small").first
+    assert "en total, 2" in dice.inner_text().replace("\xa0", " ")
+    renglones = dice.evaluate("(e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size; }")
+    assert renglones == 1, dice.inner_text()
+
+
+def test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy(abre, dia_real):  # noqa: F811
+    dia = _con_historia(dia_real)
+    agua = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")
+    agua["acumula"]["nuevos"]["deptos"] = {"desde": "2026-11-01", "son": {"15": [30] * DIAS, "20": [10] * DIAS}}
+    page, _ = abre(dia, periodo="temporada")
+    mapa = page.locator("[data-seccion='mapa']")
+    _numero(page, "agua").click()
+    lista = mapa.locator(".tb-lugares li")
+    expect(lista).to_have_text([re.compile(r"1890\s*Lima"), re.compile(r"630\s*Piura")])
+    expect(mapa).to_contain_text("Color, agua hoy:")
+    page.get_by_role("button", name="Última semana").click()
+    expect(lista).to_have_text([re.compile(r"210\s*Lima"), re.compile(r"70\s*Piura")])
+    expect(_numero(page, "rios").locator(".tb-de-hoy")).to_have_text("Hoy")
+    expect(_numero(page, "rios").locator(".tb-que")).to_have_text("estación de río")
+    page.get_by_role("button", name="Hoy", exact=True).click()
+    expect(mapa.locator(".tb-pines")).to_be_visible()
+    expect(page.locator(".tb-de-hoy")).to_have_count(0)
+    expect(mapa).not_to_contain_text("Color, agua hoy:")

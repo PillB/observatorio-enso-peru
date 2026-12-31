@@ -44,8 +44,11 @@ const py = (lat) => (GEO.LAT1 - lat) * GEO.K;
 
 /** Dónde va el rótulo de cada caja. En pantalla angosta los rótulos son más grandes: el de Niño 1+2 termina en su
  * caja, no sobre el Perú. */
-const labelsAt = (narrow) => ({ nino4: [175, 7.5, 'middle'], nino3: [255, 7.5, 'middle'], nino34: [215, -8.5, 'middle'],
-  nino12: narrow ? [281, -13.5, 'end'] : [275, -13.5, 'middle'] });
+const labelsAt = (narrow, view) => ({ nino4: [175, 7.5, 'middle'], nino3: view === 'peru' ? [261, 6, 'middle'] : [255, 7.5, 'middle'],
+  nino34: [215, -8.5, 'middle'], nino12: narrow ? [281, -13.5, 'end'] : [275, -13.5, 'middle'] });
+
+/** La clase del dibujo: cada encuadre ampliado lleva su propio tamaño de letra. */
+const zoomClass = (narrow, view) => (narrow ? 'map-narrow' : `map-${view}`);
 
 const VIEWS = { pacifico: pacificBox(false), peru: `${px(250)} ${py(8)} ${px(290) - px(250)} ${py(-22) - py(8)}` };
 
@@ -94,19 +97,19 @@ export const mapView = {
       // Niño 3.4 se superpone con Niño 3 y Niño 4: se dibujan primero las
       // cajas 4 y 3 rellenas y encima Niño 3.4 con borde discontinuo.
       const narrow = view === 'pacifico' && host.clientWidth > 0 && host.clientWidth < 600;
-      const labelAt = labelsAt(narrow);
+      const labelAt = labelsAt(narrow, view);
       const order = ['nino4', 'nino3', 'nino34', 'nino12'];
       const boxes = order.map((id) => {
         const r = REGIONS.find((x) => x.id === id);
         const v = at[r.id]?.get(d);
         const x = px(r.lon[0]), y = py(r.lat[1]), w = px(r.lon[1]) - x, h = py(r.lat[0]) - y;
         const [lx, ly, anchor] = labelAt[id];
-        const fill = id === 'nino34' ? `fill="${color(v)}" fill-opacity="0.55"` : `fill="${color(v)}" fill-opacity="0.92"`;
+        const fill = `fill="${color(v)}" fill-opacity="0.92"`; // todas igual: al 55 %, Niño 3.4 mezclaba el color de las de abajo y no era el de la leyenda
         return `<g><rect class="region ${id === 'nino34' ? 'region-overlay' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" ${fill}><title>${esc(r.name)}: ${esc(F.fmtValue(v, 'degC'))}</title></rect>
           <text class="region-label" x="${px(lx)}" y="${py(ly)}" text-anchor="${anchor}">${esc(r.name)} <tspan class="region-value">${esc(F.fmtValue(v, 'degC'))}</tspan></text></g>`;
       }).join('');
       const box = narrow ? pacificBox(true) : VIEWS[view];
-      host.innerHTML = `<svg viewBox="${box}" class="${box === VIEWS[view] ? '' : 'map-narrow'}" role="img" aria-labelledby="map-t"><title id="map-t">Mapa del Pacífico ecuatorial con las regiones Niño y su anomalía semanal del ${esc(F.fmtDate(d))}.</title>
+      host.innerHTML = `<svg viewBox="${box}" class="${zoomClass(narrow, view)}" role="img" aria-labelledby="map-t"><title id="map-t">Mapa del Pacífico ecuatorial con las regiones Niño y su anomalía semanal del ${esc(F.fmtDate(d))}.</title>
         <defs><clipPath id="map-clip"><rect x="0" y="0" width="${GEO.width}" height="${GEO.height}"/></clipPath></defs>
         <g clip-path="url(#map-clip)"><rect class="ocean" x="0" y="0" width="${GEO.width}" height="${GEO.height}"/>${grid.join('')}
         <path class="land" d="${GEO.land}"/><path class="peru" d="${GEO.peru}"/></g>

@@ -1,13 +1,17 @@
 // API del tablero estratégico, bajo /api/tablero/. Corre como Pages Function, con una base D1 propia (TABLERO_DB) y
-// cuentas propias (TABLERO_USERS): nada de esto se comparte con la consola de lugares.
+// cuentas propias (TABLERO_USERS y la tabla `cuentas`): nada de esto se comparte con la consola de lugares.
 //
 //   POST login, POST logout, GET me           sesión de 12 horas (sesion.js)
-//   GET  estado                               {externo, interno, prospectiva} con ETag; solo quien lee los nueve tipos
+//   GET  estado                               {externo, interno, hechos, prospectiva, acceso} con ETag; solo quien tiene pantallas, y solo lo que ellas usan
+//   GET  externo                              el documento externo solo, para comparar un hecho antes de anotarlo: quien escribe hechos externos
 //   GET  ayer                                 el documento interno de hace 24 horas, para decir «ayer operaban 93»
+//   GET  actualizacion     POST actualizacion  pedir una lectura de las fuentes, o por qué no se puede (tablero-actualizacion.js)
 //   GET  registros?tipo=   POST registros     lo vigente de un tipo; una revisión nueva con expectedRev
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
+//   cuentas, cuentas/ingresos, cuentas/registro, cuentas/exportar   administrador (tablero-cuentas-admin.js)
+//   POST invitacion                           sin sesión: la persona invitada recibe su contraseña (tablero-invitaciones.js)
 //   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
 //   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN; tormentas, también TABLERO_TORMENTAS_RESPALDO_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
@@ -17,37 +21,47 @@
 // Ninguna respuesta sin sesión lleva un dato interno, y ningún error repite lo que se envió. Lo que se escribe en los
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
 
+import { pedirActualizacion, seOfrece, verActualizacion } from './tablero-actualizacion.js';
 import { exigirAccess } from './tablero-access.js';
-import { crearTablas, esDemo, horaZ, leerAlCorte, leerVigentes, aRegistro, modo, ultimoDocumento } from './tablero-base.js';
+import { crearTablas, esDemo, hechosDeVerdad, horaZ, leerAlCorte, leerVigentes, aRegistro, modo, ultimoDocumento } from './tablero-base.js';
 import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
 import { documentoInterno } from './tablero-documento.js';
+import { hechos } from './tablero-hechos.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
-import { ROLES, tiposQuePuede, veTodo } from './tablero-permisos.js';
+import { anotaUnaVez, cuentaDe, DEL_PANEL, delSecreto, hayCuentas, limpiezaDeCuentas, rolDeSesion, sinPermisoDeAdmin, usuariosDe } from './tablero-cuentas.js';
+import { RUTAS_CUENTAS } from './tablero-cuentas-admin.js';
+import { desdeDonde, ingresoAnterior } from './tablero-ingresos.js';
+import { invitacion } from './tablero-invitaciones.js';
+import { puede, tiposEnPantallas, tiposQuePuede, veProyeccion } from './tablero-permisos.js';
 import { exportar, guardarLote, guardarRegistro, listarRegistros, verHistorial } from './tablero-registros.js';
 import { publico } from './tablero-publico.js';
+import { alaHora } from './qa-avisos.js';
 import { radar, tormentas } from './tablero-tormentas.js';
 import {
-  checkWrite, clientIp, createConsole, fail, json, noTable, readJson, readUsers, sha256,
+  checkWrite, clientIp, createConsole, fail, json, noTable, readJson, sha256,
 } from './sesion.js';
 
 export const COOKIE = '__Host-tablero_session';
 const MAX_CUERPO = 32 * 1024;
 const MAX_LOTE = 768 * 1024;
 
-const rolesDe = (v) => ({ roles: ROLES.filter((r) => Array.isArray(v?.roles) && v.roles.includes(r)) });
-
-/** Cuentas del secreto TABLERO_USERS: {"usuario": {"hash": "…", "roles": ["canales"]}}. Sin roles válidos, no entra. */
-export const cuentas = (env) => Object.fromEntries(Object.entries(readUsers(env.TABLERO_USERS, rolesDe)).filter(([, u]) => u.roles.length));
+/** `pideDatos` va solo si la cuenta puede pedirlos y el sitio está conectado al reloj: si no, la página no muestra el botón. */
+const accesoDe = (u, env) => ({ pantallas: u.pantallas, interno: u.interno, ...(seOfrece(u, env) ? { pideDatos: true } : {}) });
 
 const perfil = (usuario, u, env) => ({
-  usuario, roles: u.roles, modo: modo(env), veTablero: veTodo(u.roles),
-  leer: tiposQuePuede(u.roles, 'leer'), escribir: tiposQuePuede(u.roles, 'escribir'),
+  usuario, nombre: u.nombre ?? null, roles: u.roles, modo: modo(env), veTablero: u.pantallas.length > 0, ...accesoDe(u, env),
+  leer: tiposQuePuede(u.roles, 'leer'), escribir: tiposQuePuede(u.roles, 'escribir'), hechos: hechosDeVerdad(env) ? 'real' : 'demo',
 });
 
+// Un token de una cuenta de la consola tiene otra huella que uno del secreto. En un despliegue anterior, que comparte la base, no se
+// reconoce: ahí esa cuenta podría tener todavía los permisos que ya se le quitaron.
+const marca = (u) => (u.origen === 'panel' ? DEL_PANEL : '');
+
 const consola = createConsole({
-  db: (env) => env.TABLERO_DB, cookie: COOKIE, users: cuentas,
+  db: (env) => env.TABLERO_DB, cookie: COOKIE, users: delSecreto, account: cuentaDe, names: usuariosDe, extraPurge: limpiezaDeCuentas,
+  mark: marca, marks: ['', DEL_PANEL],
   tables: { sessions: 'sesiones', attempts: 'intentos', audit: 'auditoria' },
-  sessionRole: (u) => u.roles.join(','), profile: perfil,
+  sessionRole: rolDeSesion, profile: perfil,
 });
 
 // --- Rutas propias ----------------------------------------------------------------------------------------------------
@@ -59,7 +73,15 @@ function conEtiqueta(request, cuerpo, etag) {
   return new Response(cuerpo, { headers: { ...base, ETag: etag } });
 }
 
-const soloQuienVeTodo = (f) => (c) => (veTodo(c.session.roles) ? f(c) : fail(403, 'Su cuenta no ve el tablero completo. Pida el rol de lectura.'));
+const conPantallas = (f) => (c) => (c.session.pantallas.length ? f(c) : fail(403, 'Su cuenta no tiene ninguna pantalla del tablero. Pídala a quien lo administra.'));
+const conInterno = (f) => conPantallas((c) => (c.session.interno ? f(c) : fail(403, 'Su cuenta no incluye el frente interno. Pídalo a quien administra el tablero.')));
+
+/** Del documento interno, solo lo que usan las pantallas de esa cuenta: ni registros ni faltantes de otro tipo. */
+function recorta(doc, session) {
+  const tipos = new Set(tiposEnPantallas(session));
+  const suyos = (l) => l.filter((x) => tipos.has(x.tipo));
+  return { ...doc, registros: suyos(doc.registros), faltantes: suyos(doc.faltantes) };
+}
 
 const UN_DIA = 24 * 3600e3;
 
@@ -68,53 +90,78 @@ const UN_DIA = 24 * 3600e3;
  * El catálogo y la configuración son los de hoy; si no, una sede agregada hoy cambiaría el total de ayer. La hora de una
  * sede editada después se recorta a la del documento, que por contrato no lleva nada posterior a su propia hora.
  */
-async function ayer({ db, env, request }) {
+async function ayer({ db, env, request, session }) {
   const demo = esDemo(env);
   const ahora = Date.now() - UN_DIA;
   const hora = horaZ(ahora);
   const [pasadas, sedes, { config }] = await Promise.all([leerAlCorte(db, demo, hora), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
   const catalogo = sedes.map((s) => ({ ...s, corte: s.corte > hora ? hora : s.corte }));
   const registros = [...catalogo, ...pasadas.filter((f) => f.tipo !== 'sede')].map(aRegistro);
-  const doc = documentoInterno({ registros, config, demo, ahora });
-  return conEtiqueta(request, JSON.stringify(doc), `"${await sha256(JSON.stringify([registros.map((r) => [r.id, r.rev]), doc.registros.length, config, doc.faltantes]))}"`);
+  const doc = recorta(documentoInterno({ registros, config, demo, ahora }), session);
+  return conEtiqueta(request, JSON.stringify(doc), `"${await sha256(JSON.stringify([accesoDe(session, env), registros.map((r) => [r.id, r.rev]), doc.registros.length, config, doc.faltantes]))}"`);
 }
 
-async function estado({ db, env, request }) {
-  const demo = esDemo(env);
-  const [externo, prospectiva, filas, { config }] = await Promise.all([
-    ultimoDocumento(db, env, 'externo'), ultimoDocumento(db, env, 'prospectiva'),
-    leerVigentes(db, demo), leerConfig(db, demo),
+async function internoDe(db, demo, session, ahora) {
+  if (!session.interno) return null;
+  const [filas, { config }] = await Promise.all([leerVigentes(db, demo), leerConfig(db, demo)]);
+  // Los hechos de verdad van en su propia pieza (`hechos`): aquí solo quedan los de ejemplo.
+  const internas = demo ? filas : filas.filter((f) => f.tipo !== 'registro_externo');
+  return recorta(documentoInterno({ registros: internas.map(aRegistro), config, demo, ahora }), session);
+}
+
+async function estado(c) {
+  const { db, env, request, session } = c;
+  const acceso = accesoDe(session, env), ahora = Date.now();
+  const [externo, prospectiva, interno, anotados] = await Promise.all([
+    ultimoDocumento(db, env, 'externo'), veProyeccion(session) ? ultimoDocumento(db, env, 'prospectiva') : null, internoDe(db, esDemo(env), session, ahora),
+    hechos(db, env, ahora, session), anotaUnaVez(c, 'vio', session.interno ? 'tablero-interno' : 'tablero-externo'),
   ]);
-  const interno = documentoInterno({ registros: filas.map(aRegistro), config, demo, ahora: Date.now() });
   // Los documentos de los robots se pegan tal cual: volver a leerlos gastaría la CPU del plan gratuito.
-  const cuerpo = `{"externo":${externo?.cuerpo ?? 'null'},"interno":${JSON.stringify(interno)},"prospectiva":${prospectiva?.cuerpo ?? 'null'}}`;
-  // generadoEn cambia en cada lectura: fuera de la etiqueta, para que «nada cambió» se pueda responder con 304.
-  const etag = `"${await sha256([externo?.sha256, prospectiva?.sha256, JSON.stringify({ ...interno, generadoEn: null })].join('|'))}"`;
+  const cuerpo = `{"externo":${externo?.cuerpo ?? 'null'},"interno":${JSON.stringify(interno)},"hechos":${JSON.stringify(anotados)},"prospectiva":${prospectiva?.cuerpo ?? 'null'},"acceso":${JSON.stringify(acceso)}}`;
+  // generadoEn cambia en cada lectura: fuera de la etiqueta, para que «nada cambió» se pueda responder con 304. El acceso va
+  // adentro: a quien se le quitó algo no se le puede responder «nada cambió».
+  const etag = `"${await sha256([externo?.sha256, prospectiva?.sha256, JSON.stringify(interno && { ...interno, generadoEn: null }), JSON.stringify({ ...anotados, generadoEn: null }), JSON.stringify(acceso)].join('|'))}"`;
   return conEtiqueta(request, cuerpo, etag);
+}
+
+/** Lo oficial tal como llegó. La comparación con lo que se anota la hace el navegador: abrir 1 MB aquí pasaría la CPU del plan gratuito. */
+async function oficial({ db, env, request, session }) {
+  if (!puede(session.roles, 'escribir', 'registro_externo')) return fail(403, 'Esto es para quien anota hechos externos. Pida ese permiso a quien administra el tablero.');
+  const doc = await ultimoDocumento(db, env, 'externo');
+  return conEtiqueta(request, doc?.cuerpo ?? 'null', `"${doc?.sha256 ?? 'nada'}"`);
 }
 
 const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
 
 async function salud(env) {
   const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null };
-  if (!env.TABLERO_DB || !Object.keys(cuentas(env)).length || !tokenListo(env)) return json(nada);
+  if (!env.TABLERO_DB || !Object.keys(delSecreto(env)).length || !tokenListo(env)) return json(nada); // sin el secreto no hay cuenta de rescate
   const [e, p, u, t, r] = await Promise.all(['externo', 'prospectiva', 'publico', 'tormentas', 'radar'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
   return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r) });
 }
 
-const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : fail(403, 'Solo quien administra el tablero puede hacer esto.'));
+const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : sinPermisoDeAdmin());
+const anotado = (que, f) => async (c) => {
+  const r = await f(c);
+  if (r.ok) await anotaUnaVez(c, 'vio', `${que}:${(c.url.searchParams.get('tipo') || c.url.searchParams.get('id') || '').slice(0, 80)}`);
+  return r;
+};
 
 /** Rutas con sesión: método → función. */
 const CON_SESION = {
   logout: { POST: (c) => consola.logout(c.env, c.session, c.ip) },
-  me: { GET: (c) => json({ ...perfil(c.session.username, c.session, c.env), expiresAt: c.session.expiresAt }) },
-  estado: { GET: soloQuienVeTodo(estado) },
-  ayer: { GET: soloQuienVeTodo(ayer) },
-  registros: { GET: listarRegistros, POST: guardarRegistro },
+  me: { GET: async (c) => json({ ...perfil(c.session.username, c.session, c.env), expiresAt: c.session.expiresAt, ingresoAnterior: await ingresoAnterior(c.db, c.session) }) },
+  estado: { GET: conPantallas(estado) },
+  ayer: { GET: conInterno(ayer) },
+  externo: { GET: oficial },
+  // Su tabla es más nueva que la base en uso, y la sesión no la toca: sin esto nadie la crearía.
+  actualizacion: { GET: (c) => conTablas(c.db, () => verActualizacion(c)), POST: (c) => conTablas(c.db, () => pedirActualizacion(c)) },
+  registros: { GET: anotado('registros', listarRegistros), POST: guardarRegistro },
   'registros/lote': { POST: guardarLote },
-  historial: { GET: verHistorial },
+  historial: { GET: anotado('historial', verHistorial) },
   exportar: { GET: exportar },
   config: { GET: soloAdmin(verConfig), POST: soloAdmin(guardarConfig) },
+  ...RUTAS_CUENTAS,
 };
 
 /** Si la base está recién creada, crea las tablas y repite. Todo se escribe en transacciones: nada queda a medias. */
@@ -135,6 +182,7 @@ async function ingesta(request, env, tipo) {
   if (!env.TABLERO_DB) return sinBase();
   const r = await conTablas(env.TABLERO_DB, () => guardarDocumento(env.TABLERO_DB, env, envio));
   await consola.purge(env); // el robot de cada hora es el reloj de la limpieza del registro
+  await alaHora(env); // y el de los reportes de problemas: sus plazos y los correos que no salieron
   return r;
 }
 
@@ -144,20 +192,33 @@ async function ingreso(request, env, url) {
   if (request.method !== 'POST') return fail(405, 'Método no permitido.', { Allow: 'POST' });
   const no = checkWrite(request, url);
   if (no) return no;
-  if (!Object.keys(cuentas(env)).length) return fail(503, 'No hay cuentas configuradas (TABLERO_USERS).');
   const body = await readJson(request, MAX_CUERPO);
-  return conTablas(env.TABLERO_DB, () => consola.login(env, url, body, clientIp(request)));
+  return conTablas(env.TABLERO_DB, async () => {
+    if (!await hayCuentas(env)) return fail(503, 'No hay cuentas configuradas (TABLERO_USERS).');
+    return consola.login(env, url, body, clientIp(request), { previous: await consola.tokenHashes(request), seen: desdeDonde(request) });
+  });
 }
+
+async function invitado(request, env, url) {
+  if (request.method !== 'POST') return fail(405, 'Método no permitido.', { Allow: 'POST' });
+  const body = await readJson(request, MAX_CUERPO);
+  return conTablas(env.TABLERO_DB, () => invitacion({ request, url, env, body, consola }));
+}
+
+const SIN_SESION = { login: ingreso, invitacion: invitado };
 
 /**
  * La página dice qué cuenta muestra. En una computadora compartida, otra pestaña puede haber cambiado la sesión: sin esto,
  * lo que escribió una persona quedaría firmado por otra.
  */
-function otraCuenta(request, session) {
+export function otraCuenta(request, session) {
   const muestra = request.headers.get('X-Tablero-Usuario');
   return muestra === null || muestra === session.username ? null
     : json({ error: 'En este navegador entró otra cuenta. Entre otra vez con la suya: no se guardó nada.', otraCuenta: true }, 409);
 }
+
+/** La sesión del tablero, para lo que la comparte sin ser del tablero (los reportes, qa.js). null si no entró nadie o falta la base. */
+export const sesionDelTablero = async (request, env) => (env.TABLERO_DB ? conTablas(env.TABLERO_DB, () => consola.currentSession(request, env)) : null);
 
 /** El orden importa: primero la sesión, así una ruta inventada tampoco dice nada a quien no entró. */
 async function conSesion(request, env, url, ruta) {
@@ -175,27 +236,30 @@ async function conSesion(request, env, url, ruta) {
     if (no) return no;
     c.body = await readJson(request, ruta === 'registros/lote' ? MAX_LOTE : MAX_CUERPO);
   }
-  return metodos[request.method](c);
+  const r = await metodos[request.method](c);
+  if (r.status === 403) await anotaUnaVez(c, 'sin-permiso', ruta); // quien prueba puertas que no son suyas deja rastro
+  return r;
 }
 
 /** Lo que se lee sin cuenta. Ninguna de estas rutas recibe parámetros: qué documento devuelven está escrito aquí. */
 const PUBLICAS = { salud, publico, tormentas, radar };
 
 /** Cloudflare deja abierto cada despliegue anterior en su propia dirección, y un secreto que cambia vale desde el siguiente: en los de antes, una
- *  clave ya anulada seguiría guardando en la misma base. */
-const esDeOtroDespliegue = (url) => /^[^.]+\.[^.]+\.pages\.dev$/.test(url.hostname);
+ *  clave ya anulada seguiría entrando y guardando en la misma base. Ahí solo responde lo público. */
+export const esDeOtroDespliegue = (url) => /^[^.]+\.[^.]+\.pages\.dev$/.test(url.hostname);
 
 async function atender(request, env, url, ruta) {
   if (request.method === 'GET' && Object.hasOwn(PUBLICAS, ruta)) {
     const responde = () => PUBLICAS[ruta](env, request);
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
+  if (esDeOtroDespliegue(url)) return fail(403, `Esta es la dirección de un despliegue. Para entrar o enviar datos use la del sitio: ${url.hostname.replace(/^[^.]+\./, '')}`);
   const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas|radar)$/);
-  if (robot) return esDeOtroDespliegue(url) ? fail(403, 'Los documentos se envían a la dirección del sitio, no a la de un despliegue.') : ingesta(request, env, robot[1]);
+  if (robot) return ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;
   if (!env.TABLERO_DB) return sinBase();
-  return ruta === 'login' ? ingreso(request, env, url) : conSesion(request, env, url, ruta);
+  return Object.hasOwn(SIN_SESION, ruta) ? SIN_SESION[ruta](request, env, url) : conSesion(request, env, url, ruta);
 }
 
 const CUPO = /exceeded D1's free tier/i;

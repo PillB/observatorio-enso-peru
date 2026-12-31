@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
+from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from enso.tablero import ext_contraloria, ext_inei, ext_minem
-from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, pedir_de
+from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, iso, pedir_de
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-26T00:30:00Z"
@@ -21,8 +24,13 @@ def _crudo(clave: str) -> str:
     return gzip.decompress((FIXTURES / f"{clave}.gz").read_bytes()).decode()
 
 
+def leida_antes(ahora: str = AHORA, horas: int = 1) -> dict:
+    """La memoria del robot tras una lectura de las normas del MINEM hecha esas horas antes. Las que halló no importan aquí."""
+    return {ext_minem.MEMORIA: {"leido": iso(desde_iso(ahora) - timedelta(hours=horas)), "normas": {}}}
+
+
 def _ctx(cambios: dict | None = None, ahora: str = AHORA):
-    ctx, base = contexto(ahora, estado={}), pedir_de(FIXTURES)
+    ctx, base = contexto(ahora, estado=leida_antes(ahora)), pedir_de(FIXTURES)
     ctx.pedir = lambda clave, url: (cambios or {})[clave].encode() if clave in (cambios or {}) else base(clave, url)
     return ctx
 
@@ -131,7 +139,7 @@ def test_una_terminacion_sin_lugar_cierra_la_unica_abierta_o_se_avisa(lugares, q
 
 
 def test_si_la_busqueda_no_responde_la_emergencia_sigue_con_la_fecha_de_su_ultima_lectura():
-    estado: dict = {}
+    estado = leida_antes()
 
     def lee(ahora: str, cambios=None):
         ctx = _ctx(cambios, ahora)
@@ -165,6 +173,31 @@ def test_la_emergencia_del_sistema_electrico_sale_con_su_plazo_y_en_todo_el_pais
         (fila,) = ext_minem._filas(suyas[0], desde_iso(ahora), None)
         assert fila["nombre"] == "Suministro de electricidad en emergencia, 034-2026-EM (rige del 01/01/2027 al 31/05/2027)"
         assert fila["ambito"]["codigo"] == "PE" and fila["enlace"] == LUZ["enlace"]
+
+
+@pytest.mark.parametrize("ahora, rigen, familia", [("2027-01-01T04:59:59Z", 0, "emergencia-anunciada"), ("2027-01-01T05:00:00Z", 1, "emergencia-suministro")])
+@pytest.mark.parametrize("cae", [False, True])
+def test_una_emergencia_que_empieza_otro_dia_se_lista_y_no_cuenta_hasta_ese_dia_de_lima(monkeypatch, ahora, rigen, familia, cae):
+    """El D. S. 034-2026-EM rige «del 1 de enero al 31 de mayo de 2027»: ni una hora antes, aunque la búsqueda no responda ese día."""
+    ctx = _ctx(ahora="2026-12-31T23:00:00Z")
+    monkeypatch.setattr(ext_minem, "entradas", lambda *_: [LUZ])
+    ext_minem.emergencias(ctx)
+    ctx.ahora = desde_iso(ahora)
+    if cae:
+        monkeypatch.setattr(ext_minem, "entradas", lambda *_: (_ for _ in ()).throw(FuenteCaida("no responde")))
+    (cuenta,), (fila,) = ext_minem.emergencias(ctx).indicadores, ext_minem.una_por_una(ctx).indicadores
+    assert (cuenta["valor"], fila["id"].split(":")[0]) == (rigen, familia)
+
+
+@pytest.mark.parametrize("ahora, abiertas", [("2027-07-19T04:59:59Z", 1), ("2027-07-19T05:00:00Z", 0)])
+def test_la_emergencia_de_combustibles_de_noviembre_dura_ocho_meses_desde_el_dia_siguiente_a_su_publicacion(ahora, abiertas):
+    """Publicada el 18/11/2026; el artículo 1 dice «hasta ocho (8) meses, contado a partir del día siguiente»."""
+    norma = {**_norma(13, "Declarar en situación de emergencia las actividades de hidrocarburos vinculadas al abastecimiento de combustibles a nivel nacional"),
+             "hora": desde_iso("2026-11-13T05:00:00Z"), "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8840724-490-2026-minem-dm"}
+    suyas = ext_minem.abiertas([norma], desde_iso(ahora))
+    assert len(suyas) == abiertas
+    if abiertas:
+        assert "(rige del 19/11/2026 al 18/07/2027)" in ext_minem._filas(suyas[0], desde_iso(ahora), None)[0]["nombre"]
 
 
 @pytest.mark.parametrize("texto", ["Otorgar la calificación como Sistema Eléctrico Rural al proyecto X", "Declarar en emergencia la red eléctrica de una obra",
@@ -249,3 +282,28 @@ def test_el_informe_de_precios_se_baja_una_vez_y_vencido_lo_dice():
     ext_inei.precios(ctx)
     assert pedidas.count("inei-informe.pdf") == 1
     assert {i["estado"] for i in ext_inei.precios(_ctx(ahora="2027-01-10T00:00:00Z")).indicadores} == {"atrasado"}
+
+
+def test_las_medicinas_de_cada_periodo_cuentan_lugares_y_no_notas():
+    """Leídas a mano: Hualmay (16/12), Barranca y Trujillo (17/12), y Tumbes (16/11), que ya salió de los 30 días. Hualmay viene en las dos búsquedas."""
+    ctx = _ctx()
+    (pais,) = ext_contraloria.medicinas(ctx).indicadores
+    assert {p: x["valor"] for p, x in pais["periodos"].items()} == {"temporada": 4, "mes": 3, "semana": 0}
+    assert "minimo" not in pais["periodos"]["temporada"], "las dos búsquedas llegan a antes de noviembre"
+    otra = {**next(iter(ctx.estado[ext_contraloria.CGR.id]["notas"].values()))}
+    ctx.estado[ext_contraloria.CGR.id]["notas"] = {**ctx.estado[ext_contraloria.CGR.id]["notas"], "999": otra}
+    assert ext_contraloria.periodos(ctx.estado[ext_contraloria.CGR.id], ext_contraloria.dia_de(ctx.ahora))["temporada"]["valor"] == 4, "dos notas del mismo hospital son un lugar"
+
+
+def test_dos_notas_del_mismo_hospital_son_un_lugar_y_sin_hospital_cada_una_es_el_suyo():
+    def sitio(titulo, numero, donde="Tumbes"):
+        return ext_contraloria._sitio({"titulo": titulo, "texto": f"{donde}.- La Contraloría informó.", "enlace": f"https://www.gob.pe/institucion/contraloria/noticias/{numero}-x"})
+    uno = sitio("Hospital Regional: faltan medicinas", 111)
+    assert uno == sitio("HOSPITAL REGIONAL: siguen sin antibióticos", 222)
+    assert uno != sitio("Hospital Regional: faltan medicinas", 333, "Piura"), "el mismo nombre en otro departamento es otro"
+    assert sitio("Faltan medicinas en la región", 444) != sitio("Faltan medicinas en la región", 555)
+
+
+def test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla():
+    js = (Path(__file__).resolve().parents[2] / "public/assets/js/tablero/temas.js").read_text(encoding="utf-8")
+    assert re.search(r"ESTABLECIMIENTO = /(.+)/i;", js)[1] == ext_contraloria._ESTABLECIMIENTO.pattern

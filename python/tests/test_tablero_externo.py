@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_corte, ext_mtc, ext_senamhi, externo
+from enso.tablero import ext_corte, ext_mtc, ext_publico, ext_senamhi, externo
 from enso.tablero.ext_base import (PERU, Contexto, FuenteCaida, Lectura, ambito, desde_iso, distritos, indicador, nivel, numero,
                                    pedir_de)
 
@@ -45,7 +45,7 @@ def por_id(doc: dict) -> dict[str, dict]:
 def test_el_validador_del_contrato_detecta_cada_dano():
     p = subprocess.run([sys.executable, str(CONTRATO / "validar.py"), "--prueba"], capture_output=True, text=True)
     assert p.returncode == 0, p.stdout
-    assert "80 de 80 comprobaciones bien" in p.stdout
+    assert "91 de 91 comprobaciones bien" in p.stdout
 
 
 # --- 1.0.2 ---------------------------------------------------------------------------------------------------------------
@@ -58,8 +58,8 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. La ingesta acepta 1,5 MB.
-    assert (tmp_path / "doc.json").stat().st_size < 640_000
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. El informe del Chira Piura, con 28 filas, suma 15. Sin los campos vacíos son 557 kB. La ingesta acepta 1,5 MB.
+    assert (tmp_path / "doc.json").stat().st_size < 580_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
@@ -74,14 +74,19 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert por_id(corto)["aviso-lluvia:1401"] == por_id(entero)["aviso-lluvia:1401"]
     assert validar.validar("externo", corto) == []
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
+        "tablero-fuente-caida",  # lo sumado desde noviembre: el 24 no existían las tablas de luz ni de vías
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
+        "tablero-edicion-pendiente",  # el PECHP: sus informes viejos no están en las capturas
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
         "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29
         "tablero-fuente-caida",  # los precios diarios tienen sus propias respuestas archivadas, del 28
         *["tablero-fuente-caida"] * 5,  # las cuatro salas del CDC y las camas se leen desde el 28: aquí, sus boletines
         "tablero-primera-lectura",
         "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas
+        *["tablero-fuente-caida"] * 3,  # la ayuda en alimentos y el satélite, también
         "tablero-fuente-caida",  # las lagunas tienen sus propias respuestas archivadas, del 29
+        "tablero-fila-ilegible",  # la 221 termina una emergencia de gas natural que la búsqueda del MINEM nunca mostró empezar
+        "tablero-fuente-caida",  # las notas de abastecimiento de OSINERGMIN y del MINEM no están en las capturas
         "tablero-recortado"]
 
 
@@ -118,7 +123,8 @@ def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(t
     assert perdidas and quedan and all(antes[p] == v for p, v in quedan.items()), "una provincia se quita entera o no se toca"
     assert max(perdidas.values()) <= min(quedan.values())
     ultima = max(perdidas, key=lambda p: (perdidas[p], p))
-    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > externo.TOPE_BYTES, "se quita lo justo: con la última provincia ya no cabía"
+    justo = externo.TOPE_BYTES - 400  # ``recorta`` guarda 400 para decir lo que quitó
+    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > justo, "se quita lo justo: con la última provincia ya no cabía"
 
 
 def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path, monkeypatch):
@@ -364,3 +370,41 @@ def test_las_muertes_se_piden_despues_del_dengue():
     """El dengue hace falta cada semana en la misma fila; las muertes cambian una vez al día y pueden esperar."""
     orden = [f.id for f, _ in externo.LECTORES]
     assert orden.index("defunciones") > orden.index("cdc-dengue")
+
+
+def _corto(doc: dict) -> dict:
+    """``tablero-externo/2``: el mismo documento sin sus campos vacíos, escrito aparte del código."""
+    vacios = {"denominador", "nivel", "motivo", "anterior", "enlace"}
+    return {**doc, "schema": "tablero-externo/2", "indicadores": [{k: v for k, v in i.items() if v is not None or k not in vacios} for i in doc["indicadores"]]}
+
+
+def test_la_forma_corta_cumple_el_contrato_y_deja_igual_la_parte_publica():
+    doc = json.loads((CONTRATO / "ejemplos/externo.json").read_text(encoding="utf-8"))
+    corto = _corto(doc)
+    assert validar.validar("externo", corto) == [] and any("motivo" not in i for i in corto["indicadores"])
+    assert validar.validar("externo", {**corto, "schema": "tablero-externo/1"})[0].startswith("ESQUEMA"), "la larga sigue pidiéndolos todos"
+    assert ext_publico.parte(corto) == ext_publico.parte(doc)
+
+
+def test_en_la_forma_corta_un_hueco_sin_motivo_se_rechaza():
+    corto = _corto(json.loads((CONTRATO / "ejemplos/externo.json").read_text(encoding="utf-8")))
+    roto = next(i for i in corto["indicadores"] if i["estado"] != "vigente")
+    del roto["motivo"]
+    assert [f[:2] for f in validar.validar("externo", corto)] == ["E2"]
+    sin_valor = {**corto, "indicadores": [{k: v for k, v in i.items() if k != "valor"} for i in corto["indicadores"]]}
+    assert validar.validar("externo", sin_valor)[0].startswith("ESQUEMA")
+
+
+def test_el_robot_no_escribe_los_campos_vacios_y_no_pierde_nada_mas(tmp_path, monkeypatch):
+    _, doc = corre(tmp_path)
+    monkeypatch.setattr(externo, "_sin_vacios", lambda filas: filas)
+    _, con_vacios = corre(tmp_path / "otro")
+    assert doc["schema"] == "tablero-externo/2" and doc == _corto(con_vacios)
+    assert any(i["valor"] is None for i in doc["indicadores"]), "que falte un dato se escribe"
+
+
+def test_el_tope_se_mide_sin_los_campos_vacios(tmp_path, monkeypatch):
+    """Midiendo los vacíos se quitaban distritos que sí cabían."""
+    _, doc = corre(tmp_path)
+    monkeypatch.setattr(externo, "TOPE_BYTES", externo._pesa(doc) + 100)
+    assert corre(tmp_path / "otro")[1] == doc

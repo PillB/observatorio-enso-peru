@@ -30,15 +30,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_agua_notas, ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
 AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
+AHORA_AGUA = desde_iso("2026-12-30T04:03:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
-LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas"
+LAGUNAS, AHORA_LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas", desde_iso("2026-12-29T04:30:00Z")
+AYUDA, INUNDADO, DEL_29 = ROOT / "tests/fixtures/tablero/ayuda", ROOT / "tests/fixtures/tablero/inundado", desde_iso("2026-12-29T15:03:00Z")
 PRECIOS = ROOT / "tests/fixtures/tablero/externo-precios"
 DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee, ext_precios.precios)
 #: Lo que piden los dos boletines de precios; ``midagri-lista.html`` a secas es del de abastecimiento.
@@ -155,9 +157,14 @@ def _notas_del_mtc(ctx: Contexto):
     return ext_mtc_notas.notas(ctx)
 
 
-def _lagunas(ctx: Contexto):
-    """Las respuestas archivadas son del 28 de diciembre por la noche: van con la hora en que se leyeron."""
-    return ext_lagunas.lagunas(Contexto(desde_iso("2026-12-29T04:30:00Z"), ctx.pedir, ctx.estado))
+def _notas_de_agua(ctx: Contexto):
+    """Las notas solo se piden donde una empresa calla: aquí, la de Piura, como el 29 de diciembre."""
+    ctx.capas.update({"sunass": ({}, AHORA_AGUA, {}), "sunass-calladas": {"20": ("EPS GRAU", desde_iso("2026-12-11T17:00:00Z"))}})
+    return ext_agua_notas.notas_de_agua(ctx)
+
+
+def _ayuda_por_lugar(ctx: Contexto):
+    return _con_su_conteo(ext_alimentos.ayuda, ext_alimentos.lugar_por_lugar)(ctx)
 
 
 def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
@@ -172,7 +179,8 @@ _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
               for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
-           ext_lagunas.INAIGEM.id: _lagunas,
+           ext_agua_notas.NOTAS.id: _notas_de_agua,
+           ext_alimentos.UNA.id: _ayuda_por_lugar,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
 RESPALDOS = [(ext_boletines.EDA, ext_boletines._pdf_diarreas), (ext_boletines.IRA, ext_boletines._pdf_respiratorias)]
@@ -180,7 +188,7 @@ LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPAL
 
 
 def _archivada(clave: str, url: str) -> bytes:
-    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
+    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), ("alimentos-", AYUDA), ("inundado", INUNDADO), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
         return pedir_de(carpeta)(clave, url)
     try:
         return pedir_de(SALAS)(clave, url)
@@ -188,9 +196,20 @@ def _archivada(clave: str, url: str) -> bytes:
         return pedir_de(FIXTURES)(clave, url)
 
 
+def _hora(lectores: list):
+    """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba."""
+    if any(lee is ext_lagunas.lagunas for _, lee in lectores):
+        return AHORA_LAGUNAS
+    if any(lee is _notas_de_agua for _, lee in lectores):
+        return AHORA_AGUA
+    if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores):
+        return AHORA_SALAS
+    return DEL_29 if any(lee in (_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado) for _, lee in lectores) else AHORA
+
+
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:
     """(indicadores por id, eventos, respuestas pedidas) con un cambio aplicado a las respuestas de una familia."""
-    pedidas, ahora = set(), AHORA_SALAS if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores) else AHORA
+    pedidas, ahora = set(), _hora(lectores)
 
     def pedir(clave: str, url: str) -> bytes:
         cuerpo = _archivada(clave, url)
@@ -216,6 +235,12 @@ def _callado(i: dict, nuevo: Optional[dict]) -> bool:
 
 def _de_a(i: dict, nuevo: Optional[dict]) -> str:
     return f"{i.get('id')}: {_dice(i)} → {_dice(nuevo) if nuevo else 'desaparece'}"
+
+
+def nuevos(eventos: list[dict], de_siempre: list[dict]) -> list[dict]:
+    """Los avisos que trajo el cambio. Uno que ya salía con la respuesta sin tocar no avisa de nada: taparía el cambio callado."""
+    dichos = {e["message"] for e in de_siempre}
+    return [e for e in eventos if e["message"] not in dichos]
 
 
 def veredicto(antes: dict, despues: dict, eventos: list[dict]) -> tuple[str, str]:
@@ -246,10 +271,10 @@ def simula(solo: Optional[set] = None) -> list[Caso]:
     for familia, lectores in sorted(_por_familia().items()):
         if solo and familia not in solo:
             continue
-        antes = _corre(lectores)[0]
+        antes, de_siempre, _ = _corre(lectores)
         for nombre, cambia in cambios(_muestra(familia)):
             despues, eventos, _ = _corre(lectores, familia, cambia)
-            casos.append(Caso(familia, nombre, *veredicto(antes, despues, eventos)))
+            casos.append(Caso(familia, nombre, *veredicto(antes, despues, nuevos(eventos, de_siempre))))
     return casos
 
 

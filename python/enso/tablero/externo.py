@@ -24,12 +24,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
-               ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
-from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
+from . import (ext_a_hoy, ext_abasto, ext_acumulado, ext_agua_notas, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+               ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
-ESQUEMA = "tablero-externo/1"
+ESQUEMA = "tablero-externo/2"
 #: Tiempo para todos los pedidos de una corrida. El 28 de diciembre de 2026 usó 167 s en GitHub y más de 240 en otras dos máquinas:
 #: los avisos del SENAMHI gastaron 106 y las fuentes de salud, que van después, se quedaron sin tiempo.
 PRESUPUESTO_S = 300
@@ -44,13 +44,13 @@ MAX_MOTIVO = 400
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior. Las lagunas, al
 #: final: son seis pedidos y, si el INAIGEM se cuelga, gastarían la mitad del tiempo de todas.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
+    *ext_senamhi.LECTORES, *ext_pechp.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
     *ext_midagri.LECTORES, *ext_precios.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
-    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
+    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_alimentos.LECTORES, *ext_inundado.LECTORES, *ext_agua_notas.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
-EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "medicina-falta", "declaracion", "luz-sin-retorno", "luz-otro")
+EVENTOS = ("agua-nota", "corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "emergencia-anunciada", "medicina-falta", "ayuda-alimento", "declaracion", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_pechp.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
             **ext_camas.DIALOGOS, ext_luz.CLAVE: ext_luz_directo.dialogo}
 
 
@@ -72,7 +72,7 @@ def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
 def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], detalle: Optional[str]) -> dict:
     censo = lectura.censo if lectura else None
     hasta = lectura.datos_hasta if lectura else None
-    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": f.url, "licencia": f.licencia,
+    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": lectura.pagina if lectura and lectura.pagina else f.url, "licencia": f.licencia,
             "clase": f.clase, "estado": estado, "leidoEn": iso(ahora) if lectura and lectura.leida else None,
             "datosHasta": iso(hasta) if hasta else None, "maxAtrasoHoras": f.max_horas,
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
@@ -146,9 +146,27 @@ def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
     """Les pone su serie a las filas. La historia es un agregado: si falla, el documento sale sin ella, con sus valores de hoy."""
     try:
         ext_serie.agrega(ctx.estado, filas, ctx.ahora)
+        ext_a_hoy.agrega(ctx, filas)
+        return [_evento("serie", "tablero-historia-no-cuadra", dicho) for dicho in ext_serie.rechazos(ctx.estado)]
     except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
         return [_evento("serie", "tablero-lector-roto", f"la historia no se pudo armar [{type(exc).__name__}: {str(exc)[:120]}]")]
-    return []
+
+
+def _lee_acumulados(ctx: Contexto) -> list[dict]:
+    """Cuántos hechos distintos hubo cada día. También es un agregado: lo que falte no quita la cifra de hoy."""
+    try:
+        fallas = ext_acumulado.lee(ctx)
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("acumulado", "tablero-lector-roto", f"no se pudo sumar desde noviembre [{type(exc).__name__}: {str(exc)[:120]}]")]
+    return [_evento("acumulado", "tablero-fuente-caida", f"no se actualizó lo sumado desde noviembre: {'; '.join(fallas)}")] if fallas else []
+
+
+def _con_abasto(ctx: Contexto, filas: list[dict]) -> list[dict]:
+    """El abastecimiento por producto. Es un agregado: si algo falla, la cuenta de emergencias queda como estaba y el registro dice qué pasó."""
+    try:
+        return [_evento("abasto", c, m) for c, m in ext_abasto.agrega(ctx, filas)]
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("abasto", "tablero-lector-roto", f"no se pudo armar el abastecimiento por producto [{type(exc).__name__}: {str(exc)[:120]}]")]
 
 
 def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
@@ -165,7 +183,7 @@ def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
 
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
-    fichas, filas, eventos = [], [], []
+    fichas, filas, eventos = [], [], [] if lectores else _lee_acumulados(ctx)  # con unos cuantos lectores, solo ellos piden
     for fuente, lector in lectores or LECTORES:
         reloj = time.monotonic()
         ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)
@@ -174,13 +192,20 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
         fichas.append(ficha)
         filas += suyas
         eventos += dichos
-    filas = _sin_huecos_repetidos(filas)
+    filas = ext_ocultos.protege(_sin_huecos_repetidos(filas))
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     eventos += _con_historia(ctx, filas)
+    ext_acumulado.agrega(ctx.estado, filas, ctx.ahora.astimezone(LIMA).date())
+    eventos += [] if lectores else _con_abasto(ctx, filas)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos
+
+
+def _sin_vacios(filas: list[dict]) -> list[dict]:
+    """Las filas como van en ``tablero-externo/2``: sin los campos que serían ``null``. ``valor`` y ``datosHasta`` se escriben siempre: que falte un dato se dice."""
+    return [{k: v for k, v in i.items() if v is not None or k not in ext_publico.VACIOS} for i in filas]
 
 
 def _pesa(doc) -> int:
@@ -226,15 +251,16 @@ def _a_quitar(filas: list[dict], sobra: int) -> tuple[list[list[dict]], list[dic
 
 
 def recorta(doc: dict, eventos: list[dict]) -> None:
-    """Si el documento no cabe, los avisos pierden distritos, de a una provincia entera y solo las que hagan falta: primero los
+    """Le quita los campos vacíos y, si aun así no cabe, los avisos pierden distritos, de a una provincia entera y solo las que hagan falta: primero los
     de lluvia y después los de quebradas. Cada distrito queda con el nivel de su provincia, que es el más alto de los suyos:
     exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
+    doc["indicadores"] = _sin_vacios(doc["indicadores"])
     sobra = _pesa(doc) - TOPE_BYTES
     if sobra <= 0:
         return
     quita, pone = _a_quitar(doc["indicadores"], sobra + 400)  # 400: lo que ocupa decirlo
     fuera = {i["id"] for provincia in quita for i in provincia}
-    doc["indicadores"] = [i for i in doc["indicadores"] if i["id"] not in fuera] + pone
+    doc["indicadores"] = [i for i in doc["indicadores"] if i["id"] not in fuera] + _sin_vacios(pone)
     ficha = next(f for f in doc["fuentes"] if f["id"] == ext_senamhi.AVISOS.id)
     ficha["detalle"] = f"{ficha['detalle']}. Hoy, en {len(quita)} provincias, sin el detalle por distrito: no cabe"
     eventos.append(_evento(ext_senamhi.AVISOS, "tablero-recortado",
@@ -323,6 +349,7 @@ def corre(a: argparse.Namespace) -> int:
     vivas = [f for f in doc["fuentes"] if f["estado"] in ("ok", "atrasado")]
     print(f"{iso(corte)}: {len(vivas)} de {len(doc['fuentes'])} fuentes, {len(doc['indicadores'])} indicadores, "
           f"{a.out.stat().st_size / 1000:.0f} kB, {time.monotonic() - reloj:.1f} s")
+    print(f"  {ext_abasto.resumen(ctx, doc['indicadores'])}")
     for e in eventos:
         print(f"  {e['code']} {e['source']}: {e['message']}")
     return 0 if vivas else 1

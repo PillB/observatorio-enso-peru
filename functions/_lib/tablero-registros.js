@@ -3,13 +3,17 @@
 // Guardar uno o quinientos es el mismo camino. Cada fila dice sobre qué revisión se escribió (`expectedRev`); si otra
 // persona guardó entre medio, se responde 409 con lo vigente y no se guarda nada. Repetir un envío que ya entró
 // responde lo guardado, sin otra fila. Todo va en una transacción: entra el lote completo o no entra nada.
+//
+// Lo vigente es lo más nuevo por la hora del dato, no lo último que se escribió: un reporte de la mañana pasado en limpio
+// después del de la tarde queda en el historial y no lo tapa.
 
 import {
-  camposEditables, conSuprimidos, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
+  alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, sinLoVisto, TIPOS,
 } from '../../public/admin/tablero-campos.js';
-import { aRegistro, esDemo, horaValida, leerVigentes, tablaDe } from './tablero-base.js';
+import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerUltimas, leerVigentes, modo, parteDe, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
+import { loQueVe, loVe, sinReservado } from './tablero-hechos.js';
 import { puede } from './tablero-permisos.js';
 import { epoch, fail, json, nowIso } from './sesion.js';
 
@@ -17,7 +21,7 @@ export const LOTE_MAX = 500;
 /** Confirmaciones seguidas sin cambiar nada; a la siguiente hay que revisar campo por campo. */
 export const CONFIRMACIONES_MAX = 3;
 const FILAS_POR_HORA = 5000;
-const ADELANTO_MS = 5 * 60e3; // un reloj adelantado unos minutos no pierde el registro
+const RELOJ_MS = 5 * 60e3; // un reloj corrido unos minutos, adelantado o atrasado, no pierde el registro
 const SEDE_DEMO = /^DEMO-/;
 
 const falla = (campo, mensaje) => ({ campo, mensaje });
@@ -43,41 +47,86 @@ function fallasDeReferencia(tipo, r, sedes) {
   return nombradas.filter(([, s]) => desconocida(s)).map(([campo]) => falla(campo, 'Esa sede no está en el catálogo. Elija otra o pida que la agreguen.'));
 }
 
+const CON_UBIGEO = new Set(['departamento', 'provincia', 'distrito']);
+/** Los tipos que nombran un lugar que hay que comprobar. */
+const CON_LUGAR = new Set(['sede', 'registro_externo']);
+
+/** ¿Se sabe que ese código no está en la lista del INEI? Sin la lista no se sabe. */
+const noExiste = (codigo, { lugares }) => Boolean(codigo && lugares) && !lugares.has(codigo);
+const conUbigeo = (ambito) => (ambito && CON_UBIGEO.has(ambito.nivel) ? ambito.codigo : null);
+
 function fallasDeLugar(tipo, r, ctx) {
   const fallas = [];
   if (ctx.demo && tipo === 'sede' && !SEDE_DEMO.test(r.sede)) fallas.push(falla('sede', 'En modo demostración los códigos empiezan con DEMO-. Todavía no se puede cargar ninguna sede real.'));
-  if (r.ubigeo && ctx.distritos && !ctx.distritos.has(r.ubigeo)) fallas.push(falla('ubigeo', 'Ese distrito no existe en la lista del INEI.'));
+  if (noExiste(r.ubigeo, ctx)) fallas.push(falla('ubigeo', 'Ese distrito no existe en la lista del INEI.'));
+  if (noExiste(conUbigeo(r.ambito), ctx)) fallas.push(falla('ambito.codigo', 'Ese código no existe en la lista del INEI. Busque el lugar por su nombre.'));
   if (r.departamento && !/^(0[1-9]|1\d|2[0-5])$/.test(r.departamento)) fallas.push(falla('departamento', 'Elija un departamento.'));
   return fallas;
 }
+
+/** Como se lee: sin caracteres invisibles, con un solo tipo de guion y sin el «º» de «N.º». */
+const comoSeLee = (s) => String(s ?? '').normalize('NFC').replace(/[º°ª]/g, ' ').normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\u2010-\u2015\u2212]/g, '-');
+/** Donde acaba una oración. El punto de «N. 0120» o «Nro. 0120» no la acaba. */
+const FIN_DE_ORACION = /(?<!(?<!\p{L})(?:n|no|nro|n[uú]m|c[oó]d)\s*)[.!?]\s+|\n/iu;
+const palabras = (s) => s.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) || [];
+const NOMBRA_SEDE = /^(agencias?|sedes?|cajeros?|almac[eé]n(es)?|oficinas?)$/i;
+const ANTES_DEL_CODIGO = /^(n|no|nro|n[uú]m(ero)?s?|c[oó]d(igos?)?)$/i;
+const CIFRA = /\p{N}/u, NO_CIFRA = /[^\p{N}]/u;
+
+/**
+ * ¿La oración nombra una sede por su código? Para quien no ve lo interno decide solo la forma: una palabra con cifras justo después de «agencia»
+ * o algo así, exista o no. Consultarle el catálogo le diría qué códigos existen. `catalogo` es null para esa cuenta.
+ */
+function nombraSede(oracion, catalogo) {
+  const todas = palabras(oracion).filter((p) => !ANTES_DEL_CODIGO.test(p));
+  const esCodigo = (p, i) => {
+    const tras = NOMBRA_SEDE.test(todas[i - 1] ?? ''), cifra = CIFRA.test(p);
+    return (tras && cifra) || (Boolean(catalogo?.has(p.toUpperCase())) && (tras || (cifra && NO_CIFRA.test(p))));
+  };
+  return todas.some(esCodigo);
+}
+
+/** Un hecho externo lo lee quien no ve lo interno. No se dice cuál es el código: quien lo escribe quizá tampoco lo ve. */
+function fallasDeInterno(tipo, r, { sedes, session }) {
+  if (tipo !== 'registro_externo') return [];
+  const catalogo = session.interno === true ? sedes : null;
+  const textos = [['hecho', r.hecho], ['detalle', r.detalle], ['fuente', r.fuente], ['unidad', r.unidad], ['ambito.nombre', r.ambito.nombre]];
+  return textos.filter(([, s]) => comoSeLee(s).split(FIN_DE_ORACION).some((o) => nombraSede(o, catalogo))).map(([campo]) => falla(campo, 'Parece nombrar una agencia por su código. Quítelo: aquí no van datos internos.'));
+}
+
+/** Un ejemplo sí puede decir que lo vio el equipo: es inventado. */
+const fallasDeLoVisto = (tipo, r, { demo, sitio }) => (tipo === 'registro_externo' && r.fuenteClase === 'campo' && !demo && sinLoVisto(sitio)
+  ? [falla('fuenteClase', 'Lo que vio el equipo puede ser interno, y lo interno sigue en demostración: todavía no se guarda. Anote solo lo que ya publicó una fuente.')] : []);
 
 /** Un corte unos minutos adelantado se guarda con la hora del servidor; más adelantado es un error. */
 function ajustarCorte(r) {
   const ahora = nowIso();
   if (!horaValida(r?.corte) || r.corte <= ahora) return r;
-  return Date.parse(r.corte) - Date.now() <= ADELANTO_MS ? { ...r, corte: ahora } : r;
+  return Date.parse(r.corte) - Date.now() <= RELOJ_MS ? { ...r, corte: ahora } : r;
 }
 
 function fallasDeFila(tipo, r, ctx) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return [falla('', 'Falta el registro.')];
   const estructura = fallasDeCampos(camposEditables(tipo), r);
   if (estructura.length) return estructura;
-  const fallas = [...reglasDeRegistro(tipo, r), ...fallasDeReferencia(tipo, r, ctx.sedes), ...fallasDeLugar(tipo, r, ctx)];
+  const fallas = [...reglasDeRegistro(tipo, r), ...fallasDeReferencia(tipo, r, ctx.sedes), ...fallasDeLugar(tipo, r, ctx), ...fallasDeInterno(tipo, r, ctx), ...fallasDeLoVisto(tipo, r, ctx)];
   return r.corte > nowIso() ? [...fallas, falla('corte', 'La hora del dato no puede ser futura.')] : fallas;
 }
 
+/** ¿Lo manda una página de antes de los campos nuevos? */
+const sinCamposNuevos = (tipo, r) => tipo === 'registro_externo' && r.situacion === undefined;
+
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
-  // Una pestaña abierta desde antes, o un guion viejo, no manda `suprimidos`: se lee como lo ya guardado.
-  const enviado = tipo === 'salud_personal' ? conSuprimidos(fila?.registro) : fila?.registro;
-  const registro = ajustarCorte(enviado);
+  // Una pestaña abierta desde antes, o un guion viejo, no manda los campos nuevos: se lee como lo ya guardado.
+  const registro = ajustarCorte(alDia(tipo, fila?.registro));
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));
   if (fallas.length) return { fallas };
   return {
     fallas, id: idDe(tipo, registro, fila.clave), corte: registro.corte, cuerpo: cuerpoDe(tipo, registro),
-    expectedRev: fila.expectedRev, revisado: fila.revisado === true, autor: ctx.autor,
+    expectedRev: fila.expectedRev, revisado: fila.revisado === true, autor: ctx.autor, anterior: sinCamposNuevos(tipo, fila.registro),
   };
 }
 
@@ -86,24 +135,47 @@ function preparar(tipo, fila, ctx) {
 const mismo = (f, v) => v.cuerpo === f.cuerpo && v.corte === f.corte && v.autor === f.autor;
 const vence = (tipo, ctx) => Object.hasOwn(ctx.maxHoras, tipo);
 
-/** Qué pasa con una fila: «repetida» (ya se guardó), «conflicto», «igual» (nada que renovar), «revisar» o «nueva». */
-function clasificar(tipo, f, v, ctx) {
-  if (!v) return f.expectedRev === 0 ? 'nueva' : 'conflicto';
-  if (f.expectedRev + 1 === v.rev && mismo(f, v)) return 'repetida';
-  if (f.expectedRev !== v.rev) return 'conflicto';
-  if (v.cuerpo !== f.cuerpo) return 'nueva';
-  if (!vence(tipo, ctx)) return 'igual'; // sin vencimiento no hay nada que renovar: no se agrega una fila vacía
+/** Lo que impide escribir encima, sea cual sea la revisión: «oculta», esa cuenta no ve lo guardado; «anterior», borraría los campos que su página no conoce. */
+function encima(f, v, { session }) {
+  if (!v) return null;
+  if (!loVe(aRegistro(v), session)) return 'oculta';
+  return f.anterior && Object.hasOwn(JSON.parse(v.cuerpo), 'situacion') ? 'anterior' : null;
+}
+
+/** ¿Lo que se envía es de antes que lo vigente? */
+const esVieja = (f, v) => Date.parse(v.corte) - Date.parse(f.corte) > RELOJ_MS;
+/** ¿Ese envío ya entró? La respuesta se perdió y se mandó de nuevo. */
+const yaEntro = (f, x) => Boolean(x) && f.expectedRev < x.rev && mismo(f, x);
+
+/** Qué pasa con una fila: «repetida» (ya se guardó), «archivada» (ya se guardó, solo en el historial), «conflicto», «igual» (nada que
+ * renovar), «vieja» (va solo al historial), «revisar» o «nueva». `v` es lo vigente y `u`, lo último que se escribió: no siempre son lo mismo. */
+function clasificar(tipo, f, { v, u }, ctx) {
+  if (yaEntro(f, v)) return 'repetida';
+  if (yaEntro(f, u)) return 'archivada';
+  if (f.expectedRev !== (v ? v.rev : 0)) return 'conflicto';
+  return v ? sobreLoVigente(tipo, f, v, ctx) : 'nueva';
+}
+
+function sobreLoVigente(tipo, f, v, ctx) {
+  const cambia = v.cuerpo !== f.cuerpo;
+  if (!cambia && !vence(tipo, ctx)) return 'igual'; // sin vencimiento no hay nada que renovar: no se agrega una fila vacía
+  if (esVieja(f, v)) return 'vieja';
+  if (cambia) return 'nueva';
   return v.confirmaciones >= CONFIRMACIONES_MAX && !f.revisado ? 'revisar' : 'nueva';
 }
 
 /** Cuántas veces seguidas se confirmó lo mismo sin revisarlo campo por campo. */
 const confirmaciones = (f, v) => (v && v.cuerpo === f.cuerpo && !f.revisado ? v.confirmaciones + 1 : 0);
 
+const YA_ENTRO = new Set(['repetida', 'archivada']);
+
 async function comparar(db, tipo, filas, ctx) {
-  const vigentes = new Map((await leerVigentes(db, ctx.demo, tipo)).map((v) => [v.id, v]));
+  const porId = (l) => new Map(l.map((x) => [x.id, x]));
+  const [vigentes, ultimas] = (await Promise.all([leerVigentes(db, ctx.demo, tipo), leerUltimas(db, ctx.demo, tipo, filas.map((f) => f.id))])).map(porId);
   return filas.map((f, i) => {
-    const v = vigentes.get(f.id);
-    return { ...f, i, v, que: clasificar(tipo, f, v, ctx), rev: (v ? v.rev : 0) + 1, confirmaciones: confirmaciones(f, v) };
+    const v = vigentes.get(f.id), u = ultimas.get(f.id);
+    const que = clasificar(tipo, f, { v, u }, ctx);
+    return { ...f, i, v, que: (!YA_ENTRO.has(que) && encima(f, v, ctx)) || que, rev: Math.max(v?.rev ?? 0, u?.rev ?? 0) + (que === 'archivada' ? 0 : 1), confirmaciones: confirmaciones(f, v) };
   });
 }
 
@@ -114,30 +186,32 @@ const DE_JSON = `SELECT ?1, ?2, value ->> 'id', value ->> 'rev', value ->> 'cort
   value ->> 'confirmaciones', value ->> 'cuerpo', ?3 FROM json_each(?4)`;
 
 function sentencias(db, tipo, nuevas, ctx) {
-  const datos = JSON.stringify(nuevas.map(({ id, rev, corte, autor, confirmaciones: n, cuerpo }) => ({ id, rev, corte, autor, confirmaciones: n, cuerpo })));
-  const en = nowIso();
-  const detalle = { tipo, filas: nuevas.length, ...(nuevas.length > 1 ? { ids: nuevas.slice(0, 50).map((f) => f.id) } : { rev: nuevas[0].rev }) };
+  const enJson = (l) => JSON.stringify(l.map(({ id, rev, corte, autor, confirmaciones: n, cuerpo }) => ({ id, rev, corte, autor, confirmaciones: n, cuerpo })));
+  const viejas = veredicto(nuevas, 'vieja').length, en = nowIso();
+  const detalle = { tipo, filas: nuevas.length, ...(viejas ? { soloHistorial: viejas } : {}), ...(nuevas.length > 1 ? { ids: nuevas.slice(0, 50).map((f) => f.id) } : { rev: nuevas[0].rev }) };
   return [
-    db.prepare(`INSERT INTO ${tablaDe(tipo)} (${COLUMNAS}) ${DE_JSON}`).bind(ctx.demo, tipo, en, datos),
+    db.prepare(`INSERT INTO ${tablaDe(tipo)} (${COLUMNAS}) ${DE_JSON}`).bind(ctx.demo, tipo, en, enJson(nuevas)),
     db.prepare(`INSERT INTO vigentes (${COLUMNAS}) ${DE_JSON} WHERE true
       ON CONFLICT (demo, tipo, id) DO UPDATE SET rev = excluded.rev, corte = excluded.corte, autor = excluded.autor,
         confirmaciones = excluded.confirmaciones, cuerpo = excluded.cuerpo, guardado_en = excluded.guardado_en`)
-      .bind(ctx.demo, tipo, en, datos),
+      .bind(ctx.demo, tipo, en, enJson(veredicto(nuevas, 'nueva'))),
     ctx.consola.bumpStmt(db, `write:${ctx.autor}`, 3600, epoch(), nuevas.length),
     // La auditoría dice quién, cuándo y qué registro; nunca los valores.
     ctx.consola.auditStmt(db, ctx.autor, 'registro', ctx.ip, nuevas.length === 1 ? nuevas[0].id : null, detalle),
   ];
 }
 
-const veredicto = (filas, que) => filas.filter((f) => f.que === que);
-const vigenteDe = (f) => (f.v ? aRegistro(f.v) : null);
+const veredicto = (filas, ...que) => filas.filter((f) => que.includes(f.que));
+const vigenteDe = (f, session) => (f.v ? sinReservado(aRegistro(f.v), session) : null);
 
 /** Lo que impide guardar, o null si se puede seguir. */
-function impedimento(filas) {
+function impedimento(filas, session) {
+  if (veredicto(filas, 'oculta').length) return fail(409, 'Este hecho cambió y ahora solo lo ve quien tiene acceso a lo interno. No se guardó nada: vuelva sin guardar.');
+  if (veredicto(filas, 'anterior').length) return fail(409, 'Su página es de antes de un cambio del formulario y borraría datos que no muestra. No se guardó nada: copie lo que escribió, recargue la página y edítelo de nuevo.');
   const conflictos = veredicto(filas, 'conflicto');
   if (conflictos.length) {
     return json({ error: 'Otra persona guardó este dato mientras usted lo editaba. Compare las dos versiones y elija.',
-      conflictos: conflictos.map((f) => ({ fila: f.i, id: f.id, vigente: vigenteDe(f) })), vigente: vigenteDe(conflictos[0]) }, 409);
+      conflictos: conflictos.map((f) => ({ fila: f.i, id: f.id, vigente: vigenteDe(f, session) })), vigente: vigenteDe(conflictos[0], session) }, 409);
   }
   const revisar = veredicto(filas, 'revisar');
   if (!revisar.length) return null;
@@ -148,8 +222,8 @@ function impedimento(filas) {
 async function escribir(db, tipo, preparadas, ctx) {
   let filas = await comparar(db, tipo, preparadas, ctx);
   for (let intento = 0; ; intento += 1) {
-    const no = impedimento(filas);
-    const nuevas = veredicto(filas, 'nueva');
+    const no = impedimento(filas, ctx.session);
+    const nuevas = veredicto(filas, 'nueva', 'vieja');
     if (no || !nuevas.length) return { no, filas, nuevas };
     try {
       await db.batch(sentencias(db, tipo, nuevas, ctx));
@@ -162,38 +236,47 @@ async function escribir(db, tipo, preparadas, ctx) {
   }
 }
 
-const guardado = (tipo, f) => (f.que === 'nueva' ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f));
+/** De estas se devuelve lo que mandó la persona, y no lo vigente: puede ser de otra, y con algo que esta cuenta no ve. */
+const PROPIAS = new Set(['nueva', 'vieja', 'archivada']);
+/** Cuántas filas quedaron solo en el historial. Se dice: quien guarda espera verlo en el tablero. */
+const soloHistorial = (filas) => { const n = veredicto(filas, 'vieja', 'archivada').length; return n ? { soloHistorial: n } : {}; };
+const guardado = (tipo, f, session) => (PROPIAS.has(f.que) ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f, session));
 
-async function contexto({ db, env, url, session, ip, consola }, tipo, filas) {
+async function contexto({ db, env, url, session, ip, consola, body }, tipo, filas) {
   const demo = esDemo(env);
-  const [sedes, conf, cuenta, distritos] = await Promise.all([
+  const [sedes, conf, cuenta, lugares] = await Promise.all([
     leerVigentes(db, demo, 'sede'), leerConfig(db, demo),
     db.prepare('SELECT count FROM intentos WHERE key = ? AND window_start > ?').bind(`write:${session.username}`, epoch() - 3600).first(),
-    tipo === 'sede' ? listaDistritos(env, url) : null,
+    CON_LUGAR.has(tipo) ? listaLugares(env, url) : null,
   ]);
   const codigos = new Set(sedes.map((s) => s.id.slice('sede:'.length)));
   // Dos sedes nuevas pueden respaldarse entre sí: valen también las del mismo envío.
   if (tipo === 'sede') filas.forEach((f) => codigos.add(f?.registro?.sede));
-  return { demo, consola, ip, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, distritos, usadas: cuenta ? cuenta.count : 0 };
+  return { demo: parteDe(env, tipo, body.demo === true), sitio: { modo: modo(env), hechos: hechosDeVerdad(env) ? 'real' : 'demo' }, consola, ip, session, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
 }
 
-let distritosCache = null;
-/** Los distritos del INEI publicados con el sitio; null si no se pudieron leer (entonces solo se mira la forma). */
-async function listaDistritos(env, url) {
-  if (distritosCache && Date.now() - distritosCache.en < 3600e3) return distritosCache.codigos;
+let lugaresCache = null;
+/** Los códigos del INEI publicados con el sitio: 2 cifras, departamento; 4, provincia; 6, distrito. Null si no se pudieron leer (entonces solo se mira la forma). */
+async function listaLugares(env, url) {
+  if (lugaresCache && Date.now() - lugaresCache.en < 3600e3) return lugaresCache.codigos;
   try {
     const r = await env.ASSETS.fetch(new URL('/data/geo/ubigeo.json', url));
-    const codigos = new Set(Object.keys((await r.json()).districts));
-    distritosCache = { en: Date.now(), codigos };
+    const { departments = {}, provinces = {}, districts } = await r.json();
+    const codigos = new Set([departments, provinces, districts].flatMap(Object.keys));
+    lugaresCache = { en: Date.now(), codigos };
     return codigos;
   } catch {
     return null;
   }
 }
-export const olvidarDistritos = () => { distritosCache = null; };
+export const olvidarDistritos = () => { lugaresCache = null; };
 
 /** En demostración solo entra lo marcado como inventado; con datos reales, solo lo que no lo está. */
 function modoEquivocado(env, body) {
+  if (body.tipo === 'registro_externo' && hechosDeVerdad(env)) {
+    if (body.demo === false) return null; // de una fuente pública: vale en los dos modos
+    if (body.demo !== true) return fail(409, 'Falta decir si el hecho es de verdad o un ejemplo: envíe «demo: false» o «demo: true». No se guardó nada.');
+  }
   const enDemo = Boolean(esDemo(env));
   if (enDemo && body.demo !== true) return fail(409, 'El tablero está en modo demostración: solo guarda datos inventados, marcados con «demo: true». Los datos reales esperan la aprobación de Seguridad de la Información.');
   if (!enDemo && body.demo) return fail(409, 'El tablero ya trabaja con datos reales: no acepta registros de demostración.');
@@ -234,14 +317,15 @@ export async function guardarRegistro(c) {
   const { expectedRev, registro, clave, revisado } = c.body;
   const { res, filas, nuevas } = await guardar(c, [{ expectedRev, registro, clave, revisado }]);
   if (res) return res;
-  return json({ registro: guardado(c.body.tipo, filas[0]), confirmaciones: nuevas.length ? filas[0].confirmaciones : filas[0].v.confirmaciones,
+  const [f] = filas;
+  return json({ registro: guardado(c.body.tipo, f, c.session), confirmaciones: f.que === 'nueva' ? f.confirmaciones : f.v.confirmaciones, ...soloHistorial(filas),
     ...(nuevas.length ? {} : { repetido: true }) }, nuevas.length ? 201 : 200);
 }
 
 export async function guardarLote(c) {
   const { res, filas, nuevas } = await guardar(c, c.body.filas);
   if (res) return res;
-  return json({ guardadas: nuevas.length, sinCambios: filas.length - nuevas.length, registros: filas.map((f) => guardado(c.body.tipo, f)) }, nuevas.length ? 201 : 200);
+  return json({ guardadas: nuevas.length, sinCambios: filas.length - nuevas.length, registros: filas.map((f) => guardado(c.body.tipo, f, c.session)), ...soloHistorial(filas) }, nuevas.length ? 201 : 200);
 }
 
 // --- Leer --------------------------------------------------------------------------------------------------------------
@@ -250,27 +334,36 @@ export async function listarRegistros({ db, env, url, session }) {
   const tipo = url.searchParams.get('tipo');
   if (!tipoValido(tipo)) return fail(400, 'Indique el tipo de registro.');
   if (!puede(session.roles, 'leer', tipo)) return sinPermiso();
-  const demo = esDemo(env);
-  const [filas, sedes, { config }] = await Promise.all([leerVigentes(db, demo, tipo), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
+  const demo = esDemo(env), parte = parteDe(env, tipo, url.searchParams.get('demo') === '1');
+  const [filas, sedes, { config }] = await Promise.all([leerVigentes(db, parte, tipo), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
   const maxHoras = config.maxHoras[tipo] ?? null;
-  const registros = filas.map(aRegistro);
+  const registros = loQueVe(filas.map(aRegistro), session), ids = new Set(registros.map((r) => r.id));
   const base = tipo === 'sede' ? registros : [...registros, ...sedes.map(aRegistro)];
   return json({
-    tipo, demo: Boolean(demo), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros,
-    confirmaciones: Object.fromEntries(filas.map((f) => [f.id, f.confirmaciones])),
+    tipo, demo: Boolean(parte), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros,
+    confirmaciones: Object.fromEntries(filas.filter((f) => ids.has(f.id)).map((f) => [f.id, f.confirmaciones])),
     faltantes: maxHoras === null ? [] : calcularFaltantes(base, { [tipo]: maxHoras }, Date.now()),
   });
 }
 
+const POR_PARTE = 200;
+
+/** Las revisiones, de la más nueva a la más vieja, de a 200. `sigue` es el `antes=` de la parte siguiente, o nulo si no hay más:
+ * sale de lo guardado y no de lo que ve la cuenta, porque una parte puede traer menos de 200, o ninguna, y no ser la última.
+ * `anterior` es la que viene después de la última, para decir qué cambió en ella. */
 export async function verHistorial({ db, env, url, session }) {
   const id = url.searchParams.get('id') || '';
   const tipo = id.split(':')[0];
   if (!tipoValido(tipo)) return fail(400, 'Indique el identificador del registro.');
+  const antes = Number(url.searchParams.get('antes') || 0);
+  if (!Number.isSafeInteger(antes) || antes < 0) return fail(400, '«antes» es el número de una revisión.');
   // El historial muestra quién dijo qué: es para el área que lo escribe, no para quien solo mira el tablero.
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
   const { results } = await db.prepare(`SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM ${tablaDe(tipo)}
-    WHERE demo = ? AND id = ? ORDER BY rev DESC LIMIT 200`).bind(esDemo(env), id).all();
-  return json({ id, revisiones: results.map((f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en })) });
+    WHERE demo = ?1 AND id = ?2 AND (?3 = 0 OR rev < ?3) ORDER BY rev DESC LIMIT ${POR_PARTE + 1}`).bind(parteDe(env, tipo), id, antes).all();
+  const aRevision = (f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en });
+  const [revisiones, [anterior = null]] = [results.slice(0, POR_PARTE), results.slice(POR_PARTE)].map((x) => loQueVe(x.map(aRevision), session));
+  return json({ id, revisiones, anterior, sigue: results.length > POR_PARTE ? results[POR_PARTE - 1].rev : null });
 }
 
 // --- CSV ---------------------------------------------------------------------------------------------------------------
@@ -309,7 +402,7 @@ export async function exportar({ db, env, url, session, ip, consola }) {
   const tipo = url.searchParams.get('tipo');
   if (!tipoValido(tipo)) return fail(400, 'Indique el tipo de registro.');
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
-  const registros = (await leerVigentes(db, esDemo(env), tipo)).map(aRegistro);
+  const registros = loQueVe((await leerVigentes(db, parteDe(env, tipo), tipo)).map(aRegistro), session);
   await consola.auditStmt(db, session.username, 'exportar', ip, null, { tipo, filas: registros.length }).run();
   const vacio = json({});
   return new Response(aCsv(tipo, registros), {

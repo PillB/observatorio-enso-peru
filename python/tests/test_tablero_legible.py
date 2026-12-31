@@ -249,7 +249,7 @@ def _con_textos_largos(dia: dict) -> dict:
     dia = copy.deepcopy(dia)
     for i in dia["externo"]["indicadores"]:
         i["ambito"]["nombre"] += " de Todos los Santos y Alrededores" if i["ambito"]["nivel"] != "nacional" else ""
-        if i["motivo"]:
+        if i.get("motivo"):
             i["motivo"] = "El servidor de la institución contestó con una página de mantenimiento sin fecha de retorno, y se conserva la última lectura"
     return dia
 
@@ -269,3 +269,12 @@ def test_la_medida_reconoce_lo_que_no_se_lee():
     assert round(float(legible.razon((0, 0, 0), (255, 255, 255))), 1) == 21
     assert round(float(legible.razon((119, 119, 119), (255, 255, 255))), 2) == 4.48
     assert legible.distancia((201, 106, 0), (168, 132, 0), "deuteranopia") < 2, "el ámbar y el amarillo de antes, iguales para uno de cada veinte hombres"
+
+
+@pytest.mark.parametrize("fila, se_ve", [(97, False), (94, True)])
+def test_lo_que_toca_solo_el_borde_de_la_franja_de_las_letras_no_es_su_fondo(fila, se_ve):
+    """Un renglón de 14 px que termina en 100,4: sus letras llegan a 97,6. En GitHub la raya del pie de una lista, un píxel más abajo que ellas, contaba
+    como fondo de «13:12» y daba 4,30 a 1."""
+    foto = legible.Image.new("RGB", (40, 120), "white")
+    foto.paste((90, 90, 90), (0, fila, 40, fila + 1))
+    assert (len(legible._fondo(foto, [0, 86.4, 40, 100.4])) == 2) is se_ve

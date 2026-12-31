@@ -18,6 +18,8 @@
 #   SITE_URL            dirección pública; con Cloudflare se deduce del proyecto
 # Con Cloudflare, el sitio publicado no enlaza al repositorio de GitHub.
 name: observatory
+# Lo que pidió el Tablero lleva su motivo en el título: pronostico-turno.cjs cuenta ahí cuántas veces ya se publicó por cada aviso. En las demás, vacío: el de siempre.
+run-name: "${{ inputs.motivo && format('Falta en el sitio: {0}', inputs.motivo) || '' }}"
 
 on:
   schedule:
@@ -32,6 +34,10 @@ on:
         description: 'Pedir una copia nueva al Internet Archive cuando una fuente no responda'
         type: boolean
         default: true
+      motivo:
+        description: 'Lo escribe tablero.yml: qué aviso o pronóstico le falta al sitio'
+        type: string
+        default: ''
   repository_dispatch:
     types: [enso-refresh]
 
@@ -191,6 +197,20 @@ jobs:
             else echo "::warning::$d.json de data-estaciones no se puede leer: no se publica."; fi
           done
 
+      # Los precios de combustible por provincia que un flujo del equipo deja en data-combustibles (docs/tablero/combustibles.md).
+      # Solo se publican si cumplen su contrato: una provincia con un solo grifo no lleva precio. Sin ellos la pantalla dice «Sin dato».
+      - name: Fetch the fuel prices
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-combustibles "$RUNNER_TEMP/combustibles" || rc=$?
+          if [ "$rc" = 2 ]; then echo "::notice::La rama data-combustibles no existe todavía."; exit 0; fi
+          if [ "$rc" != 0 ]; then echo "::warning::No se pudo bajar data-combustibles: la publicación sale sin los precios de combustible."; exit 0; fi
+          if fallas=$(python docs/tablero/contrato/validar.py combustibles-precios "$RUNNER_TEMP/combustibles/precios.json" 2>&1); then
+            mkdir -p public/tablero/combustibles
+            cp "$RUNNER_TEMP/combustibles/precios.json" public/tablero/combustibles/
+          else echo "::warning::Los precios de combustible no cumplen su contrato y no se publican: $(tail -n 1 <<< "$fallas")"; fi
+
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
       # Se baja siempre (un solo archivo, por la API): el pipeline le suma al
@@ -254,7 +274,9 @@ jobs:
           ENSO_LLM_EXTRACT_URL: ${{ secrets.ENSO_LLM_EXTRACT_URL }}
           ENSO_LLM_EXTRACT_TOKEN: ${{ secrets.ENSO_LLM_EXTRACT_TOKEN }}
           # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
-          # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
+          # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer. La clave solo vale
+          # desde las IP registradas en la cuenta, y las de Actions cambian: va en el equipo del recolector del Perú
+          # (docs/servidor-peru.md, «Clave de la API del SENAMHI»), no aquí.
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
           # Clave de config/noticias-retiradas.json (docs/operaciones.md, «Retirar una nota»). Sin notas en la lista no
           # hace falta; con notas y sin ella, la corrida publica los avisos oficiales y ninguna nota de prensa.

@@ -1,0 +1,97 @@
+/* Cómo se lee el tablero: lo que cada persona elige en «Personalizar», grupo «Lectura» (lectura.js pone los atributos en <html>).
+   Va última: gana a los colores y a la letra del estilo elegido. Solo en pantalla: el papel tiene sus propias medidas. */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fuentes/lectura/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+
+@media screen {
+  /* --- El tamaño. Apilada, la letra parte de la que ponga el navegador; en columnas, de la que crece con la ventana (tablero.css). --- */
+  :root[data-tamano='90'] { --tb-escala: 0.9; }
+  :root[data-tamano='115'] { --tb-escala: 1.15; }
+  :root[data-tamano='130'] { --tb-escala: 1.3; }
+  :root[data-tamano='150'] { --tb-escala: 1.5; }
+  :root[data-tamano='200'] { --tb-escala: 2; }
+  html[data-tamano] { font-size: calc(max(100%, min(1.02vw, 1.82vh, 40px)) * var(--tb-escala)); }
+  [data-tamano] .tb-i { zoom: var(--tb-escala); } /* mide en píxeles: el dedo y la vista la necesitan igual de grande que lo demás */
+  /* La flecha va debajo de la «i»: baja lo mismo que ella crece, o la tapa y no se puede tocar. */
+  html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r) > .tb-giro { top: calc(26px * var(--tb-escala)); width: calc(24px * var(--tb-escala)); }
+  html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r):has(> .tb-giro) { min-height: calc(26px * var(--tb-escala) + 1.1rem); }
+  /* Agrandado (o con más espacio), lo que no entra pasa a otro renglón en vez de cortarse. */
+  [data-amplia] .tb-nav { flex-wrap: wrap; }
+  [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-nav { flex: none; } /* con «Frente externo» plegado los periodos van aquí, y las pestañas quedaban en una columna de 70 px, cortadas (T712) */
+  [data-amplia] .tb-personal + .tb-ejemplo-g { min-width: min(12rem, 100%); }
+
+  /* --- El contraste: 7 a 1 o más en el texto (WCAG 1.4.6) y 3 a 1 en líneas y bordes. --- */
+  :root:root:root:root[data-contraste='mas'] { /* tres veces de más: le gana a los colores de cualquier estilo, que nombran la raíz con dos atributos */
+    --bg: #ffffff; --bg-elev: #ffffff; --bg-sunk: #f3f5f8; --fg: #000000; --fg-2: #1c2733; --fg-3: #2b3846; --line: #5d6b7a; --line-2: #7b8896;
+    --brand: #063a55; --brand-2: #07465a; --brand-ink: #ffffff; --focus: #00324a; --warm: #850e1e; --cool: #0f3d70;
+    --ok: #0b4a26; --ok-bg: #eef8f1; --watch: #553700; --watch-bg: #fff8e8; --alert: #7a0c15; --alert-bg: #fdf0f0; --na: #33404d; --na-bg: #f1f4f7;
+    --tb-linde: #33404d; --tb-ejemplo: #4d1d80; --tb-luz-1-borde: #4a3800;
+  }
+  :root:root:root:root[data-contraste='mas'][data-theme='dark'] {
+    --bg: #000000; --bg-elev: #05090e; --bg-sunk: #000000; --fg: #ffffff; --fg-2: #e6edf4; --fg-3: #d2dce6; --line: #8696a7; --line-2: #68788a;
+    --brand: #9be1f8; --brand-2: #8ddcff; --brand-ink: #001018; --focus: #b5e8ff; --warm: #ffb3a3; --cool: #a9d3f5;
+    --ok: #98ecba; --ok-bg: #071a10; --watch: #ffdb8f; --watch-bg: #1d1605; --alert: #ffbcbc; --alert-bg: #210d0d; --na: #d2dce6; --na-bg: #10171f;
+    --tb-linde: #d2dce6; --tb-ejemplo: #e6d1ff; --tb-luz-1-borde: #fbe07a;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:root:root:root[data-contraste='mas']:not([data-theme='light']) {
+    --bg: #000000; --bg-elev: #05090e; --bg-sunk: #000000; --fg: #ffffff; --fg-2: #e6edf4; --fg-3: #d2dce6; --line: #8696a7; --line-2: #68788a;
+    --brand: #9be1f8; --brand-2: #8ddcff; --brand-ink: #001018; --focus: #b5e8ff; --warm: #ffb3a3; --cool: #a9d3f5;
+    --ok: #98ecba; --ok-bg: #071a10; --watch: #ffdb8f; --watch-bg: #1d1605; --alert: #ffbcbc; --alert-bg: #210d0d; --na: #d2dce6; --na-bg: #10171f;
+    --tb-linde: #d2dce6; --tb-ejemplo: #e6d1ff; --tb-luz-1-borde: #fbe07a;
+  }
+}
+@media screen and (min-width: 1100px) and (min-height: 540px) {
+  html[data-tamano] { font-size: max(13px, calc(clamp(13px, min(1.02vw, 1.82vh), 40px) * var(--tb-escala))); } /* menos de 13 px no se lee */
+}
+/* En tres columnas con la letra a la mitad más, dos números por renglón partían «leptospirosis». */
+@media screen and (min-width: 1100px) and (max-width: 1399px) {
+  :is([data-tamano='150'], [data-tamano='200']) .tb-p1 .tb-nums { grid-template-columns: minmax(0, 1fr); }
+}
+/* lectura.js corre estas medidas igual que las de las otras hojas: en un teléfono, con la letra al doble, quedan unas ocho palabras cortas por renglón. */
+@media screen and (max-width: 640px) {
+  /* Con más espacio, al doble, «Panamericana» no entraba en un teléfono y corría la página de lado. El límite vale en todos los tamaños: solo en el mayor, pasar de 150 a 200 % achicaba el titular (T712). */
+  :root:root[data-espacio] .tb-cab h1 { font-size: min(1.35rem, 9.5vw); }
+}
+@media screen and (max-width: 560px) {
+  [data-amplia] body.tb :not(svg, svg *, .tb-cinta-tren, .tb-cinta-tren *, .visually-hidden) { white-space: normal !important; overflow-wrap: break-word; }
+  /* El número arriba y su texto abajo, a todo el ancho: al lado quedaban dos letras por renglón. */
+  [data-amplia] body.tb :is(.tb-kpi .tb-num, .tb-kpi .tb-num-l, .tb-fila, .tb-senales, .tb-senales > div) { display: block; }
+  [data-amplia] body.tb .tb-kpi .tb-num > :is(b, span) { min-width: 0; margin-left: 0 !important; text-align: left; }
+  [data-amplia] body.tb :is(.tb-periodo, .tb-tema-cab, .tb-panel > header) { flex-wrap: wrap; }
+  [data-amplia] body.tb .tb-periodo button { flex: 1 1 auto; }
+  /* Una tabla conserva sus columnas y sus palabras enteras: se corre de lado dentro de su región, que ya se alcanza con el teclado. */
+  [data-amplia] body.tb .tb-tabla :is(th, td, th *, td *) { overflow-wrap: normal; } [data-amplia] .tb-detalle { overflow-x: auto; }
+  [data-amplia] .tb-cinta-rotulo { flex: 1 1 100%; }
+  /* La ventana de un detalle es más angosta que la página: el número, a todo el ancho y sin partirse, y su «i» y su flecha debajo; «Cerrar», debajo del título. */
+  [data-amplia] body.tb .tb-kpi .tb-num > b { white-space: nowrap !important; }
+  [data-amplia] body.tb .tb-dialogo :is(.tb-kpi, .tb-dialogo-cab) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo .tb-kpi .tb-num { flex: 1 1 100%; } [data-amplia] body.tb .tb-dialogo .tb-kpi > .tb-giro { position: static; align-self: center; } [data-amplia] body.tb .tb-dialogo { width: 100%; max-width: 100%; } [data-amplia] body.tb .tb-dialogo :is(.tb-dialogo-cab, .tb-dialogo-cuerpo) { padding-inline: 0.5rem; } [data-amplia] body.tb .tb-dialogo-cuerpo .tb-que-es section { padding-inline: 0.3rem; } [data-amplia] body.tb .tb-dialogo-cab h2 { min-width: 0; font-size: 1.1rem; }
+  [data-amplia] body.tb .tb-dialogo :is(li, label):has(> select) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo select { max-width: 100%; }
+  /* Las páginas públicas y las tablas que en el teléfono son fichas: cada ficha en una sola columna, y ninguna caja más ancha que la pantalla. */
+  [data-amplia] body.tb .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla, .tb-precios-t) tr { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb :is(.tb-agua, .tb-vias) .tb-zona li, [data-amplia] body.tb .tb-tabla tr { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb :is(.te-detalle, .tb-zona) { padding-inline: 0.4rem; } [data-amplia] body.tb :is(.tb-datos, .tb-disenos) { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb [data-subpestana='tormentas'] :is(label, input, select) { min-width: 0; max-width: 100%; } [data-amplia] body.tb [data-subpestana='tormentas'] input { width: 100%; }
+}
+@media screen and (max-height: 760px) {
+  /* Con la letra grande, la cabecera y el pie de la ventana se comían la pantalla: se corren con lo demás. */
+  [data-amplia] .tb-dialogo[open] { display: block; overflow: auto; }
+  [data-amplia] .tb-dialogo .tb-dialogo-cuerpo { overflow: visible; }
+}
+@media screen {
+  /* Letra blanca sobre rojo: 5,6 a 1 con el de siempre. Solo el rótulo: la barra del tema tiene que verse también sobre negro. */
+  [data-contraste='mas'] body.tb :is(.tb-chip.tb-r3, .tb-cinta-rotulo:not(.tb-cinta-nada)) { background: #9c1a12; }
+  :root:root:root[data-contraste='mas'] .tb-panel > header :is(.tb-nota, .tb-clave) { color: inherit; } /* «Señal» pone ahí un gris propio */
+  /* --- La letra --- */
+  :root:root:root:root[data-letra='legible'] { --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --tb-titulo: var(--font); --tb-cifra: var(--font); }
+
+  /* --- El espacio: las medidas de WCAG 1.4.12. Ensanchar solo las letras hace leer más lento: van juntas con las palabras. --- */
+  :root[data-espacio='mas'] body.tb :not(svg, svg *) { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }
+  :root[data-espacio='mas'] body.tb p:not(:last-child) { margin-bottom: 2em; }
+
+  /* --- Sin movimiento, como con «reducir movimiento» en el equipo --- */
+  :root[data-quieto='si'], :root[data-quieto='si'] *, :root[data-quieto='si'] *::before, :root[data-quieto='si'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.tb-tamano { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; }
+.tb-tamano .tb-mueve { min-width: max(2.6rem, 44px); }

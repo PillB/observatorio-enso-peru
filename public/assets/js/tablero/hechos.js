@@ -1,6 +1,7 @@
 // El titular de «Cómo amaneció» cuando ya pasó algo grande: qué, cuánto, dónde, quién lo dice y a qué hora. Un aviso dice lo que puede
 // pasar; con 90 fallecidos, abrir con el aviso esconde la gravedad. Solo cuenta lo que una institución informó y sigue vigente.
 import { fmtNumber } from '../lib/format.js';
+import { leFaltan } from './cifras.js';
 import { cuando, turnoDe } from './tiempo.js';
 import { lugaresDeVia, seguros, tramoDe } from './vias.js';
 
@@ -16,7 +17,7 @@ function fallecidos(lista, ahora) {
   const i = mayor(lista.filter((x) => /^fallecidos-(huaicos|lluvias)$/.test(x.familia) && x.ambito.codigo === 'PE' && vivo(x)));
   if (!i || i.valor < DESDE.fallecidos) return null;
   const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
-  return { texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}`, fuente: `COEN, ${desde ? `desde el ${desde}; ` : ''}${cuando(i.datosHasta, ahora)}` };
+  return { texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}`, fuente: `COEN, ${leFaltan(i) && `${leFaltan(i)}; `}${desde ? `desde el ${desde}; ` : ''}${cuando(i.datosHasta, ahora)}` };
 }
 
 /** Los registros de cierre de un departamento, si llegó la lista entera; si no, ``null``. */

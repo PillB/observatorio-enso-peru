@@ -42,18 +42,40 @@ def test_los_precios_del_28_de_diciembre_en_soles_por_kilo():
     assert ids["precio-papa:15"]["datosHasta"] == "2026-12-28T11:00:00Z" and lectura.avisos == []
 
 
-def test_el_cambio_es_contra_cuatro_semanas_antes():
-    """El 30 de noviembre la papa blanca estaba a 2,08: se duplicó."""
-    ids, *_ = lee()
-    assert ext_serie.referencia()["precio-papa:15"]["2026-11-30"] == 2.08
-    assert ids["precio-papa-cambio:15"]["valor"] == 104.3 and ids["precio-zanahoria-cambio:15"]["valor"] < 0
+HACE_CUATRO = {"2026-11-24": 1.71, "2026-11-25": 1.84, "2026-11-26": 1.83, "2026-11-27": 2.0, "2026-11-30": 2.08}
+ULTIMOS = {"2026-12-22": 4.43, "2026-12-23": 4.13, "2026-12-24": 4.1}
 
 
-@pytest.mark.parametrize("dias, sale", [
-    ({"2026-11-30": 2, "2026-12-01": 9}, 2), ({"2026-12-01": 9, "2026-11-27": 7}, 9), ({"2026-11-27": 7}, 7), ({"2026-11-26": 7}, None)])
-def test_sin_boletin_ese_dia_vale_el_mas_cercano_a_tres_dias(monkeypatch, dias, sale):
+def _con(dias: dict) -> dict:
+    return {"series": {"semanas": {}, "dias": {"precio-papa:15": {d: [v, 0] for d, v in dias.items()}}}}
+
+
+def test_el_cambio_compara_el_promedio_de_siete_dias_con_el_de_cuatro_semanas_antes():
+    """Papa, con el 4,25 del 28: 4,2275 contra 1,892. Un día contra otro, de 2,08 a 4,25, daba +104,3 %."""
+    assert {d: ext_serie.referencia()["precio-papa:15"][d] for d in HACE_CUATRO} == HACE_CUATRO
+    ids, *_ = lee(estado=_con(ULTIMOS))
+    assert ids["precio-papa-cambio:15"]["valor"] == 123.4 and ids["precio-papa-cambio:15"]["nombre"].endswith("promedio de 7 días (4 boletines) frente al de cuatro semanas antes (5)")
+
+
+def test_un_salto_de_un_dia_no_mueve_el_cambio_de_golpe(monkeypatch):
+    """El 1 de diciembre la papa pasó de 2,08 a 2,43. Con un día más bajo o más alto hace cuatro semanas, el cambio apenas se mueve."""
     monkeypatch.setattr(ext_precios, "referencia", dict)
-    assert ext_precios._antes("precio-papa:15", {d: [v, 0] for d, v in dias.items()}, DIA) == sale
+    salen = [ext_precios._cambio("x", {d: [v, 0] for d, v in {**HACE_CUATRO, **ULTIMOS, "2026-11-30": uno}.items()}, DIA, 4.25) for uno in (2.08, 2.43)]
+    assert salen == [(123.4, 4, 5), (115.5, 4, 5)]
+
+
+@pytest.mark.parametrize("quitar, sale", [
+    ((), (123.4, 4, 5)), (("2026-11-24", "2026-11-25"), (114.6, 4, 3)), (("2026-11-24", "2026-11-25", "2026-11-26"), None), (("2026-12-22", "2026-12-23"), None)])
+def test_con_menos_de_tres_boletines_no_hay_cambio(monkeypatch, quitar, sale):
+    monkeypatch.setattr(ext_precios, "referencia", dict)
+    dias = {d: [v, 0] for d, v in {**HACE_CUATRO, **ULTIMOS}.items() if d not in quitar}
+    assert ext_precios._cambio("x", dias, DIA, 4.25) == sale
+
+
+def test_el_dia_de_hace_35_y_el_de_hace_siete_no_entran(monkeypatch):
+    monkeypatch.setattr(ext_precios, "referencia", dict)
+    dias = {d: [v, 0] for d, v in {**HACE_CUATRO, **ULTIMOS, "2026-11-23": 90, "2026-12-01": 90, "2026-12-21": 90}.items()}
+    assert ext_precios._cambio("x", dias, DIA, 4.25) == (123.4, 4, 5)
 
 
 @pytest.mark.parametrize("cambios, dice", [
@@ -102,5 +124,5 @@ def test_la_serie_da_el_promedio_de_cada_semana_y_el_del_anio_pasado():
 
 def test_la_referencia_solo_trae_precios_posibles():
     suyas = {k: v for k, v in ext_serie.referencia().items() if k.startswith("precio-")}
-    assert set(suyas) == {f"precio-{p}:15" for p in ext_precios.DICE} == set(ext_serie.PROMEDIOS) - {"camas-dengue-ocupadas:PE"}
+    assert set(suyas) == {f"precio-{p}:15" for p in ext_precios.DICE} == set(ext_serie.PROMEDIOS) - {"camas-dengue-ocupadas:PE", "mercado-total:15"}
     assert all(ext_precios.CREIBLE[0] < n < 10 and len(v) > 140 for v in suyas.values() for n in v.values()), json.dumps(list(suyas))

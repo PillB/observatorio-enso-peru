@@ -2,7 +2,8 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { deptoDe, n, sonPocos } from './capas.js';
+import { deptoDe, n, semanaDe } from './capas.js';
+import { sonPocos } from './cifras.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico, distritosDe } from './temas.js';
@@ -20,11 +21,12 @@ const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) =>
 const cuantos = (i) => (i.valor === null ? sonPocos(i) && 'menos de 5' : fmtNumber(i.valor));
 /** El conteo de un departamento, escrito. Un lugar de la lista nunca vale cero: cero aquí es «menos de 5, sin número». */
 export const enCuenta = (v) => (v ? fmtNumber(v) : '<5');
+const deSemana = (i, unidad) => (/en la semana$/.test(unidad) ? semanaDe(i) : '');
 /** Un conteo por departamento: ahí el valor es cuántos, y no hay nada más fino. ``mas``: otra familia que se dice al lado. */
 function porDepto(lista, familia, unidad, mas) {
   const otra = new Map(mas ? lista.filter((i) => i.familia === mas[0]).map((i) => [i.ambito.codigo, cuantos(i)]) : []);
   return lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && i.valor !== 0 && cuantos(i))
-    .map((i) => ({ ...suelto(i), valor: i.valor ?? 0, que: [`${cuantos(i)} ${unidad}`, otra.get(i.ambito.codigo) && `${otra.get(i.ambito.codigo)} ${mas[1]}`].filter(Boolean).join('; ') }))
+    .map((i) => ({ ...suelto(i), valor: i.valor ?? 0, que: [`${cuantos(i)} ${unidad}${deSemana(i, unidad)}`, otra.get(i.ambito.codigo) && `${otra.get(i.ambito.codigo)} ${mas[1]}`].filter(Boolean).join('; ') }))
     .sort((a, b) => b.valor - a.valor);
 }
 /** Si no llegó el detalle, al menos cuántos hay en cada departamento. */
@@ -75,7 +77,7 @@ const victimas = (peligro) => (lista) => {
   const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
   return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
 };
-const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde la fecha que dice, y no toda la temporada. Son cifras preliminares: un reporte nuevo puede corregirlas.';
+const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se pudieron leer; una emergencia sin reporte no está. Son cifras preliminares: un reporte nuevo puede corregirlas.';
 
 /** El MTC anota cada daño, y varios caen dentro de otro: se dice en cuántos lugares son, si son menos que los registros. */
 function seSuperponen(cierres) {
@@ -90,6 +92,8 @@ function enQuebradas(l) {
   return sueltos(son.length ? son : l.filter((i) => i.familia === 'aviso-quebradas'), alta);
 }
 /** Por número: la capa que va debajo de los pines, qué se lista y qué hay que saber de esa lista. */
+/** La medida con las muertes de cada enfermedad que las da por semana. */
+export const FALLECIDOS_DE = { dengue: 'dengue-muertes', leptospirosis: 'leptospirosis-muertes' };
 const DE = {
   dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
   leptospirosis: { capa: 'leptospirosis', lee: (l) => porDepto(l, 'leptospirosis-se', 'casos en la semana', ['leptospirosis-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
@@ -122,8 +126,10 @@ export function dondeDe({ id, donde }, filas) {
   return { lugares, nota: dice(nota), vacio: dice(vacio), porValor: porValor || lugares.some((x) => x.valor !== 1) };
 }
 
-/** Cómo se llama lo que se ve en el mapa y en su lista: de «cuánto creció» se ven los casos de cada lugar, y no cuánto creció ahí. */
-export const loDelMapa = (x) => x.donde?.que || x.que;
+/** «cortes de agua en curso, hoy». Lo que ya dice su plazo queda igual. */
+export const conHoy = (que) => (/\bhoy\b|\d+ (?:horas|días)\b/.test(que) ? que : `${que}, hoy`);
+/** Cómo se llama lo que se ve en el mapa y en su lista: de «cuánto creció» se ven los casos de cada lugar, y no cuánto creció ahí. Lo que no cambia con el periodo dice que es de hoy. */
+export const loDelMapa = (x) => { const que = x.donde?.que || x.que; return x.deAhora ? conHoy(que) : que; };
 /** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor, dice}]. ``dice``: la cifra escrita; un porcentaje o
  * una tasa trae la suya, porque ahí el valor solo cuenta lugares. */
 export function porDepartamento(lugares) {
@@ -134,18 +140,20 @@ export function porDepartamento(lugares) {
 
 /** «7 departamentos con…» y «1 departamento con…»: ya los cuenta. */
 const CUENTA_DEPTOS = /^departamentos? /;
+/** Una enfermedad va en grande desde noviembre y sus departamentos, por la última semana: sin decirlo, parecerían partes de ese total. */
+const deSuSemana = ({ suma, enSemana }) => (suma && enSemana ? `Semana ${enSemana.split(':')[0]}` : '');
 /** Lo que va debajo de un número en la versión con departamentos: {hay, que, lugares}. ``hay`` es falso si nadie lo publica por lugar. Un
  * número que ya cuenta departamentos no se reparte entre ellos, y una fórmula que no cuenta ni suma, tampoco: ``callado``. */
 export function desglosa(numero, filas) {
   if ((numero.donde && !numero.donde.reparte) || CUENTA_DEPTOS.test(numero.que)) return { hay: false, que: '', lugares: [], callado: true };
   const hay = Boolean(numero.donde || capaDe(numero));
-  return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
+  return { hay, que: numero.donde?.rotulo || DE[numero.id]?.prefijo || deSuSemana(numero), lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
 }
 
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */
 export function noSuma(numero, { lugares, porValor }) {
   const dice = Number(String(numero.grande).replace(/\D/g, ''));
-  if (porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || CUENTA_DEPTOS.test(numero.que) || dice === lugares.length) return '';
+  if (numero.tramo || porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || CUENTA_DEPTOS.test(numero.que) || dice === lugares.length) return '';
   return `El número dice ${numero.grande} y la fuente detalla ${fmtNumber(lugares.length)}.`;
 }
 

@@ -531,6 +531,13 @@ table.grd .chip { white-space: normal; }
   .map .country-label { font-size: 24px; }
   #map-svg svg:not(.map-narrow) { min-height: 160px; }
 }
+/* «Costa del Perú» amplía el dibujo unas cinco veces: la letra va en unidades del dibujo, o salía gigante y cortada. */
+.map .map-peru .region-label, .map .map-peru .region-value { font-size: 3.6px; stroke-width: 0.8px; }
+.map .map-peru .country-label, .map .map-peru .gridlabel { font-size: 3px; }
+@media (max-width: 640px) {
+  .map .map-peru .region-label, .map .map-peru .region-value { font-size: 8px; stroke-width: 1.6px; }
+  .map .map-peru .country-label, .map .map-peru .gridlabel { font-size: 7px; }
+}
 
 /* Noticias y novedades */
 .news-body { display: grid; gap: 16px; margin: 16px 0; }

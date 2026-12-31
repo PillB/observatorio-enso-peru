@@ -19,7 +19,7 @@
     <div class="header-inner">
       <a class="brand" href="../" title="Volver al sitio público"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="brand-name">Carga del tablero</span><span class="brand-tag">Observatorio ENSO Perú · datos internos por área</span></span></a>
       <div class="header-actions" id="t-sesion" hidden>
-        <nav class="gc-nav" aria-label="Consolas"><a href="./">Lugares</a><a href="documentos.html">Documentos</a><a href="analitica.html">Analítica</a><a href="tablero.html" aria-current="page">Tablero</a></nav>
+        <nav class="gc-nav" aria-label="Consolas"><a href="./">Lugares</a><a href="documentos.html">Documentos</a><a href="analitica.html">Analítica</a><a href="tablero.html" aria-current="page">Tablero</a><a href="reportes.html">Reportes</a></nav>
         <span class="muted small" id="t-quien"></span>
         <button type="button" class="btn" id="t-salir">Salir</button>
       </div>
@@ -33,7 +33,7 @@
     <section id="t-ingreso" class="gc-card gc-login" hidden>
       <h1>Ingresar</h1>
       <p class="muted" id="t-motivo" role="status">Una cuenta propia del tablero, distinta de la de lugares. Cada cambio queda con su usuario y la hora.</p>
-      <p class="muted small">Con cada ingreso, intento, cambio, subida, descarga o salida se guardan la hora y la dirección IP en Cloudflare, una empresa de Estados Unidos, para detectar un uso ajeno; la IP se borra al mes de ese registro y, después, de sus copias de seguridad.</p>
+      <p class="muted small">Con cada ingreso, intento, consulta, pedido de datos, cambio, subida, descarga o salida se guardan la hora y la dirección IP en Cloudflare, una empresa de Estados Unidos, para detectar un uso ajeno; la IP se borra al mes de ese registro y, después, de sus copias de seguridad. De cada ingreso se guardan también, ese mismo mes, la ciudad aproximada, la red y el tipo de navegador. Quien administra ve esos datos, y el nombre y el correo de cada cuenta.</p>
       <form id="t-ingreso-form" autocomplete="on" novalidate>
         <label for="t-usuario">Usuario</label>
         <input id="t-usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40">
@@ -47,6 +47,7 @@
 
     <div id="t-app" hidden>
       <nav id="t-tipos" class="gc-tabs" aria-label="Qué va a cargar"></nav>
+      <p id="t-anterior" class="muted small"></p>
       <div id="t-vista"></div>
     </div>
   </main>

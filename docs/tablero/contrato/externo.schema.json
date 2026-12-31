@@ -3,6 +3,133 @@
  "$id": "tablero-externo/1",
  "title": "Pantalla 1, mitad externa (la escribe el track 1)",
  "$defs": {
+  "unPeriodo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "valor",
+    "desde",
+    "hasta"
+   ],
+   "properties": {
+    "valor": {
+     "type": "number"
+    },
+    "desde": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "hasta": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "minimo": {
+     "const": true,
+     "description": "El valor es un mínimo: se escribe «al menos»"
+    },
+    "nota": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60,
+     "description": "Lo que hay que saber junto al valor, como «sin confirmar»"
+    }
+   }
+  },
+  "porDia": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "desde",
+    "dias",
+    "valores"
+   ],
+   "properties": {
+    "desde": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"
+    },
+    "dias": {
+     "const": 1
+    },
+    "valores": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "haceUnAno": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    },
+    "atraso": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Cuántos días le faltan a la cuenta para llegar a ayer: su tabla dejó de actualizarse. Esos días no son ceros"
+    },
+    "juntos": {
+     "type": "array",
+     "minItems": 1,
+     "description": "Días en que un solo hecho dejó muchos registros a la vez. Cuentan en ``valores``; el cambio se mide sin ellos",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "dia",
+       "cuantos"
+      ],
+      "properties": {
+       "dia": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"
+       },
+       "cuantos": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    },
+    "deptos": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "desde",
+      "son"
+     ],
+     "description": "Los mismos hechos en cada departamento, hasta el mismo día que ``valores``. ``desde`` puede ser posterior: lo que solo se sabe del país no se reparte. Uno que toca dos departamentos cuenta en los dos",
+     "properties": {
+      "desde": {
+       "type": "string",
+       "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"
+      },
+      "son": {
+       "type": "object",
+       "minProperties": 1,
+       "additionalProperties": false,
+       "patternProperties": {
+        "^(0[1-9]|1[0-9]|2[0-5])$": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "utc": {
    "type": "string",
    "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
@@ -159,6 +286,312 @@
      ]
     }
    }
+  },
+  "abasto": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "emergencias",
+    "notas"
+   ],
+   "properties": {
+    "emergencias": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lista",
+      "hasta",
+      "motivo"
+     ],
+     "properties": {
+      "lista": {
+       "anyOf": [
+        {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "id",
+           "nombre",
+           "abiertas",
+           "dias"
+          ],
+          "properties": {
+           "id": {
+            "enum": [
+             "combustibles",
+             "glp",
+             "gas-natural",
+             "electricidad"
+            ]
+           },
+           "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+           },
+           "abiertas": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "norma",
+              "enlace",
+              "desde",
+              "hasta",
+              "lugares",
+              "causa",
+              "preventiva",
+              "rige"
+             ],
+             "properties": {
+              "norma": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 80
+              },
+              "enlace": {
+               "type": "string",
+               "pattern": "^https://www\\.gob\\.pe/"
+              },
+              "desde": {
+               "anyOf": [
+                {
+                 "$ref": "#/$defs/dia"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "hasta": {
+               "anyOf": [
+                {
+                 "$ref": "#/$defs/dia"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "lugares": {
+               "anyOf": [
+                {
+                 "type": "array",
+                 "minItems": 1,
+                 "items": {
+                  "type": "string",
+                  "pattern": "^(PE|[0-2][0-9])$"
+                 }
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "causa": {
+               "anyOf": [
+                {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "preventiva": {
+               "type": "boolean"
+              },
+              "rige": {
+               "type": "boolean"
+              }
+             },
+             "description": "``desde``: su primer día. Una ampliación no lo cambia; null es que no se sabe, porque solo se vio la ampliación. ``hasta``: su último día, incluido; null: hasta que otra norma la termine. ``lugares`` null: la norma no dice uno que se reconozca. ``causa`` null: su resumen no da una que se reconozca. ``rige`` false: anunciada, todavía no empieza"
+            }
+           },
+           "dias": {
+            "anyOf": [
+             {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "desde",
+               "dias",
+               "valores"
+              ],
+              "properties": {
+               "desde": {
+                "$ref": "#/$defs/dia"
+               },
+               "dias": {
+                "const": 1
+               },
+               "valores": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 56,
+                "items": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "minimum": 0,
+                 "maximum": 25
+                }
+               }
+              },
+              "description": "En cuántos departamentos había una emergencia del MINEM al terminar cada día, hasta ayer y sin las preventivas. null es «no se sabe», y 0 no dice que haya producto"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "hasta": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/utc"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "motivo": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 400
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    },
+    "notas": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lista",
+      "otras",
+      "hasta",
+      "motivo"
+     ],
+     "properties": {
+      "lista": {
+       "anyOf": [
+        {
+         "type": "array",
+         "minItems": 0,
+         "maxItems": 6,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "titulo",
+           "entidad",
+           "enlace",
+           "hora",
+           "productos",
+           "lugares"
+          ],
+          "properties": {
+           "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+           },
+           "entidad": {
+            "enum": [
+             "OSINERGMIN",
+             "MINEM"
+            ]
+           },
+           "enlace": {
+            "type": "string",
+            "pattern": "^https://www\\.gob\\.pe/"
+           },
+           "hora": {
+            "$ref": "#/$defs/utc"
+           },
+           "productos": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "enum": [
+              "combustibles",
+              "glp",
+              "gas-natural",
+              "electricidad"
+             ]
+            }
+           },
+           "lugares": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "pattern": "^(PE|[0-2][0-9])$"
+            }
+           }
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "otras": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0,
+       "description": "Cuántas notas de esas dos semanas no van en ``lista``: hablan de otra cosa o pasan de seis"
+      },
+      "hasta": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/utc"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "motivo": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 400
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "description": "Opcional, en la fila ``combustible:PE``: combustibles líquidos, GLP, gas natural y electricidad por separado. No mide escasez: son las emergencias que declaró el MINEM y las notas oficiales con su título sin cambiar. ``lista`` null con ``motivo``: no se pudo leer; vacía: se leyó y no hay"
   }
  },
  "type": "object",
@@ -173,7 +606,11 @@
  ],
  "properties": {
   "schema": {
-   "const": "tablero-externo/1"
+   "enum": [
+    "tablero-externo/1",
+    "tablero-externo/2"
+   ],
+   "description": "/2 es el mismo documento sin los campos vacíos de cada indicador (denominador, nivel, motivo, anterior y enlace): el que falta es null, «no se sabe». /1 los lleva todos"
   },
   "demo": {
    "type": "boolean",
@@ -205,13 +642,8 @@
      "fuente",
      "ambito",
      "valor",
-     "denominador",
-     "nivel",
      "datosHasta",
-     "estado",
-     "motivo",
-     "anterior",
-     "enlace"
+     "estado"
     ],
     "properties": {
      "id": {
@@ -369,7 +801,7 @@
      "serie": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Opcional: la historia corta del indicador. ``valores`` va del más viejo al más nuevo; null = no se sabe. ``incompletos``: cuántos del final todavía pueden subir. ``haceUnAno``: la misma semana epidemiológica, o el mismo día de la semana, un año antes, alineada con ``valores``. En una fila de muertes son las de cada semana, no el acumulado",
+      "description": "Opcional: la historia corta del indicador. ``valores`` va del más viejo al más nuevo; null = no se sabe. ``incompletos``: cuántos del final todavía pueden subir. ``haceUnAno``: la semana o el día de 364 días antes, que cae en el mismo día de la semana, alineada con ``valores``. En una fila de muertes son las de cada semana, no el acumulado",
       "required": [
        "desde",
        "dias",
@@ -401,6 +833,27 @@
         "type": "integer",
         "minimum": 0
        },
+       "perdidas": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Opcional: el primer día de cada período que la fuente dejó de mostrar a medio completar. Va como null en ``valores`` y nadie lo sabrá: un total desde noviembre puede darse sin él si dice cuál falta",
+        "items": {
+         "type": "string",
+         "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"
+        }
+       },
+       "totales": {
+        "type": "array",
+        "minItems": 1,
+        "description": "En las camas libres: cuántas camas había cada día, alineado con ``valores``",
+        "items": {
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
        "haceUnAno": {
         "type": "array",
         "minItems": 1,
@@ -413,6 +866,43 @@
        }
       }
      },
+     "periodos": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Opcional: la cifra de cada periodo, ya calculada, cuando no sale de sumar ni de promediar días (el mayor caudal, los lugares distintos). ``temporada``: desde el 1 de noviembre; ``mes``: 28 días; ``semana``: 7. Un periodo que no se sabe no va",
+      "properties": {
+       "temporada": {
+        "$ref": "#/$defs/unPeriodo"
+       },
+       "mes": {
+        "$ref": "#/$defs/unPeriodo"
+       },
+       "semana": {
+        "$ref": "#/$defs/unPeriodo"
+       }
+      }
+     },
+     "acumula": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Opcional, en la fila del país: cuántos hechos distintos empezaron cada día. ``nuevos``: cortes o cierres; ``huaicos``: tramos con un huaico, un mínimo; ``rojos``: 1 si ese día algún distrito tuvo un aviso rojo, y 0 si no. Se suman; las cifras de la fila, no",
+      "properties": {
+       "nuevos": {
+        "$ref": "#/$defs/porDia"
+       },
+       "huaicos": {
+        "$ref": "#/$defs/porDia"
+       },
+       "rojos": {
+        "$ref": "#/$defs/porDia"
+       }
+      }
+     },
+     "abasto": {
+      "$ref": "#/$defs/abasto"
+     },
      "enlace": {
       "anyOf": [
        {
@@ -424,6 +914,28 @@
        }
       ]
      }
+    }
+   }
+  }
+ },
+ "if": {
+  "properties": {
+   "schema": {
+    "const": "tablero-externo/1"
+   }
+  }
+ },
+ "then": {
+  "properties": {
+   "indicadores": {
+    "items": {
+     "required": [
+      "denominador",
+      "nivel",
+      "motivo",
+      "anterior",
+      "enlace"
+     ]
     }
    }
   }

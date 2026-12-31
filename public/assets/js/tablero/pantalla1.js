@@ -7,12 +7,15 @@ import { botonDichos } from './declaraciones-vista.js';
 import { DISENOS } from './disenos.js';
 import { loDelMapa } from './donde.js';
 import { barraCompara } from './elegir.js';
+import { esAnotado, seccionAnotados } from './anotados.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
-import { n } from './capas.js';
+import { CAPAS, n } from './capas.js';
+import { vistaPrecios } from './combustibles.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
 import { leyendaMapa } from './mapa.js';
+import { medidaDe } from './medidas.js';
 import { mirar } from './mirar.js';
 import { sinMedida } from './modelo1.js';
 import { loTapado, palabraDe } from './nivel-tema.js';
@@ -20,7 +23,7 @@ import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
-import { sinCierres, sinVias, viasDe } from './vias.js';
+import { sinCierres, sinProvincias, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
@@ -72,42 +75,55 @@ const sinComunicado = (texto) => { const [, dice, cual, sigue] = /^(.*?)( \(comu
 const alPie = (sueltas, viejos, dichos, fuera) => html`<div class="tb-contexto">${sueltas.map((f) => html`<button type="button" class="tb-corta" data-dimension="${f.id}">${/^r[1-3]$/.test(f.chip) ? chip(f.chip, f.palabra) : ''} <strong>${f.titulo}</strong> ${sinComunicado(f.texto)}</button>`)}${botonDichos(dichos)}
   ${viejos.length ? html`<span class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></span>` : ''}${fuera ? html`<ul class="tb-filas tb-fuera">${fuera}</ul>` : ''}</div>`;
 
+/** Lo que el color de un tema no dice solo: que no lo tiene, que hay algo peor que no cuenta o que falta un dato. Sin esto, un tema escondido salía en verde con un rojo adentro. */
+const salvedad = ({ rango, palabra, ...c }) => [rango === null && palabra.toLowerCase(), loTapado(c), c.parcial && 'falta otro dato'].filter(Boolean).join('; ');
+
+/** Los temas que quedaron fuera de la lista, el peor primero. Salen todos: enseguida, fuera-de-vista.js esconde los que sí se ven. Al revés, cada dato nuevo le quitaba el foco al botón. */
+const saltos = (temas) => html`<p class="tb-saltos">Fuera de la vista: ${peorPrimero(temas).map((t) => html`<button type="button" data-salta="${t.id}">${t.color.rango === null ? '' : html`${luz(t.color.rango, `${t.color.palabra}:`, t.color.equipo)} `}<span>${[t.titulo, salvedad(t.color)].filter(Boolean).join(': ')}</span> <span class="tb-hacia" aria-hidden="true"></span></button> `)}<span class="tb-sobra-abajo" hidden>el final de ${temas.at(-1)?.titulo} ↓</span></p>`;
+
 /** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
 function porVerificar(contraste) {
   const n = contraste && !contraste.sinInterno ? contraste.lineas.flatMap((x) => x.incluye).length : 0;
-  return n ? html`<button type="button" class="tb-verificar" data-todas title="Frente externo contra frente interno">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
+  return n ? html`<button type="button" class="tb-verificar" data-todas title="Lo que no cuadra entre el frente externo y el interno, o falta comprobar">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
 }
 
 /** El botón que prende y apaga los departamentos: solo en los dos diseños que cambia, y no donde la vista no es de nadie. */
 const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !compara && ['temas', 'desglose'].includes(diseno.id)
   ? html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(Boolean(desglose))}">${desglose ? 'Quitar departamentos' : 'Ver departamentos'}</button>` : '');
-const queMira = ({ capa, depto, numero }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
+/** Las capas que no son una foto de hoy: las que ya dicen de qué semana, de qué año o de cuántos días son. */
+const CON_SU_FECHA = new Set(['enfermedades']), CON_SU_PLAZO = new Set(['medicinas']);
+/** En un periodo, el mapa de un aviso o de lo que está abierto sigue siendo el de ahora, y lo dice. */
+const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_FECHA.has(CAPAS[capa.id]?.tema) || CON_SU_PLAZO.has(capa.id) ? '' : ', hoy');
+const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
+/** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
+const seCorre = (diseno, { pliega, propia }) => pliega && (propia || diseno.id !== DISENOS[0].id);
 /** Las clases de la pantalla: de ellas dependen los tamaños (tablero.css). */
 function clasesDe(temas, diseno, disposicion, desglose) {
   const alguno = (que) => temas.some((t) => t.numeros.some((x) => x[que])), conAnchos = !diseno.fijo && (Object.keys(disposicion.anchos || {}).length > 0 || disposicion.plegadas.includes('afuera'));
-  return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
+  return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', seCorre(diseno, disposicion) && 'tb-cabe', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
 }
 /** ``diseno``: uno de disenos.js. ``compara``: el que se está probando, si la persona los compara. Sin vista de nadie, el de siempre. */
-const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION };
+const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION, selector: '', sinInterno: false, sinProyeccion: false, novedades: '' };
 export function pantalla1(vista, ahora) {
-  const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion } = { ...DE_NADIE, ...vista };
-  const mapa = { ...del, numero: temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === del.kpi) || null };
+  const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion, selector, sinInterno, sinProyeccion, novedades } = { ...DE_NADIE, ...vista };
+  const mapa = { ...del, numero: (del.donde && temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === del.kpi)) || null };
   const deAfuera = [...temas, ...(fuera.temas?.fuera || [])]; // plegada, lo que la persona quitó no se vería en ninguna parte
   const son = {
-    afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}`, demo: { externo: demo.externo },
-      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
+    afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}${selector}`, demo: { externo: demo.externo },
+      cuerpo: html`<ul class="tb-temas tb-con-barra">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, peor: peorDelMapa(mapa), resumen: () => tiraMapa(mapa),
-      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
-    adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) },
+      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero, Boolean(deCuandoEs(mapa))), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
+    ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),
   };
   const clases = clasesDe(temas, diseno, disposicion, desglose);
   return html`<div class="${clases}">${paneles(son, disposicion, 'amanecio')}
-    ${compara ? barraCompara(compara) : alPieDe(proximo, contraste)}
+    ${compara ? barraCompara(compara) : novedades || alPieDe(proximo, contraste, sinProyeccion)}
   </div>`;
 }
-const alPieDe = (proximo, contraste) => html`<div class="tb-abajo"><a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>${porVerificar(contraste)}</div>`;
+const alPieDe = (proximo, contraste, sinProyeccion) => html`<div class="tb-abajo">${sinProyeccion ? '' : loProximo(proximo)}${porVerificar(contraste)}</div>`;
+const loProximo = (proximo) => html`<a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>`;
 
 // --- Detalle ------------------------------------------------------------------------------------------------------
 
@@ -116,7 +132,7 @@ const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 /** Lambayeque es un departamento y una provincia: la fila dice cuál. */
 const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 
-const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'corte-desague': 'Desagüe', 'medicina-falta': 'Faltante', 'luz-otro': 'Sin nivel' };
+const HECHO = { protesta: 'Protesta', 'agua-nota': 'Nota oficial', 'corte-programado': 'Programado', 'corte-desague': 'Desagüe', 'medicina-falta': 'Faltante', 'ayuda-alimento': 'Ayuda', 'luz-otro': 'Sin nivel' };
 
 function etiqueta(i) {
   if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);
@@ -130,11 +146,14 @@ function conDepartamento({ nombre, nivel, codigo }) {
   return depto && !nombre.endsWith(')') ? `${nombre} (${depto})` : nombre;
 }
 
+/** Lo que el lector de pantalla oye antes de la hora: un hecho empezó ahí; una nota solo se publicó. */
+const desde = (i) => (esEvento(i) ? html`<span class="visually-hidden">${i.familia === 'agua-nota' ? 'Publicada' : 'Desde'} </span>` : '');
+
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
   const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${desde(i)}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -180,7 +199,7 @@ function detalleAgua(fila, ahora, vista) {
 /** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
 function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
-  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
+  if (!vias) return comun({ ...fila, lista: sinPeru(sinProvincias(fila.lista)) }, ahora);
   const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
   return html`${vistaVias({ ...vias, notas: fila.notas }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }
@@ -199,9 +218,20 @@ function detalleLagunas(fila, ahora) {
   return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
 }
 
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
+/** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
+export const susPrecios = (id, ahora, vista) => (id === 'combustible' && 'precios' in vista ? vistaPrecios(vista.precios, ahora) : '');
+const detalleCombustible = (fila, ahora, vista) => comun(fila, ahora, false, susPrecios(fila.id, ahora, vista));
+
+const PROPIOS = { combustible: detalleCombustible, agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
-export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
+const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
+/** Lo que anotó el equipo va arriba y aparte; el resto, como si no estuviera. ``deAfuera``: todo lo oficial, para decir si algo ya está ahí. */
+export function detalleDimension(fila, ahora, vista = {}) {
+  const mios = fila.lista.filter(esAnotado), lista = fila.lista.filter((i) => !esAnotado(i));
+  if (!mios.length) return deSuVista(fila, ahora, vista);
+  const nada = !lista.length && !fila.antiguos?.length;
+  return html`${seccionAnotados(mios, ahora, vista.deAfuera || lista, vista.faltan)}<h3>Lo oficial</h3>${nada ? html`<p>No llegó nada oficial de este tema.</p>${susPrecios(fila.id, ahora, vista)}${mirar(fila.id)}` : deSuVista({ ...fila, lista }, ahora, vista)}`;
+}
 
 /** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
  * ven siempre; un cambio de 0 % no es un cero. Tampoco un corte de luz sin color: ya tiene su retorno anotado, era programado o es de hace más de un día. */
@@ -225,13 +255,18 @@ function calmados(id, lista, visibles, ahora) {
   return pliegue(dice, lista, ahora);
 }
 
-/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. */
-function comun(fila, ahora, debajo = false) {
+/** Lo que solo es una parte de lo que pasa, por familia: dónde está escrito qué le falta. */
+const PARCIAL = { 'inundado-ha': ['Tierra inundada', 'inundado-ha'], 'ayuda-alimentos': ['Ayuda en alimentos', 'ayuda-alimentos'], 'ayuda-alimento': ['Ayuda en alimentos', 'ayuda-alimentos'] };
+/** Una nota por cada señal parcial de la lista, aunque sus filas estén plegadas. */
+const parciales = (lista) => [...new Map(lista.filter((i) => PARCIAL[i.familia]).map((i) => PARCIAL[i.familia]))].map(([titulo, id]) => html`<p class="tb-nota"><strong>${titulo}.</strong> ${medidaDe(id).nota}</p>`);
+
+/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. ``alFinal``: lo que va antes de «Para mirar». */
+function comun(fila, ahora, debajo = false, alFinal) {
   const todos = [...fila.lista, ...(fila.antiguos || [])], calma = todos.filter(enCalma), visibles = todos.filter((i) => !enCalma(i));
   const suyos = (l = []) => l.filter((i) => !enCalma(i));
-  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
-  return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
-    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
+  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${alFinal}${mirar(fila.id)}`;
+  return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${parciales(todos)}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
+    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${alFinal}${mirar(fila.id)}`;
 }
 
 function lugares(fila, ahora) {
@@ -239,7 +274,7 @@ function lugares(fila, ahora) {
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
   return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
-    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
+    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un dato más' : `los otros ${fmtNumber(resto.length)} datos`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;
 }
 

@@ -34,8 +34,9 @@ _RENGLONES = """([raiz, solo]) => {
     const s = getComputedStyle(e), svg = e instanceof SVGElement, c = recorte(e), r = document.createRange(); r.selectNodeContents(nodos.currentNode);
     const escala = svg ? e.getScreenCTM()?.a || 1 : 1, halo = svg && s.stroke !== 'none' && parseFloat(s.strokeWidth) * escala >= 2 ? s.stroke : null;
     for (const l of r.getClientRects()) {
-      const caja = [Math.max(c[0], l.left), Math.max(c[1], l.top), Math.min(c[2], l.right), Math.min(c[3], l.bottom)];
-      if (caja[2] - caja[0] < 2 || caja[3] - caja[1] < 4 || tapado(e, (caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)) continue;
+      const caja = [Math.max(c[0], l.left), l.top, Math.min(c[2], l.right), l.bottom], alto = l.bottom - l.top;
+      /* A un renglón que el borde de su lista o de la ventana deja cortado le falta deslizar, no contraste. */
+      if (caja[2] - caja[0] < 2 || alto < 4 || c[1] > l.top + 0.5 || c[3] < l.bottom - 0.5 || tapado(e, (caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)) continue;
       salen.push({ texto: nodos.currentNode.data.trim().slice(0, 40), clase: `${e.tagName.toLowerCase()}.${[...e.classList].join('.') || [...e.parentElement.classList].join('.')}`, caja, color: svg ? s.fill : s.color, opaca: opaca(e), halo, px: parseFloat(s.fontSize) * escala, peso: Number(s.fontWeight) });
     }
   }
@@ -120,9 +121,11 @@ def colores(page, nombres: Iterable[str]) -> dict[str, tuple]:
 
 
 def _fondo(foto: Image.Image, caja: list[float]) -> list[tuple[int, tuple]]:
-    """Cuántos píxeles de cada color hay a la altura de las letras: la caja de un renglón sobresale arriba y abajo de lo que se escribe."""
+    """Cuántos píxeles de cada color hay a la altura de las letras: la caja de un renglón sobresale arriba y abajo de lo que se escribe.
+    Solo filas enteras de píxeles: redondeando entraba la raya del pie de la lista, que está más abajo que las letras."""
     margen = 0.2 * (caja[3] - caja[1])
-    x0, y0, x1, y1 = (max(0, round(v)) for v in (caja[0], caja[1] + margen, caja[2], caja[3] - margen))
+    x0, x1 = max(0, round(caja[0])), max(0, round(caja[2]))
+    y0, y1 = max(0, math.ceil(caja[1] + margen)), max(0, math.floor(caja[3] - margen))
     trozo = foto.crop((x0, y0, min(foto.width, max(x0 + 1, x1)), min(foto.height, max(y0 + 1, y1))))
     return trozo.getcolors(trozo.width * trozo.height)
 

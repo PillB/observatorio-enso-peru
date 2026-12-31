@@ -8,7 +8,7 @@ import { deDocs } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
-const { sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
+const { giro, mismoDia, sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
 const { colorDe } = await import(new URL('color-tema.js', JS));
 const { porQueSigue } = await import(new URL('disposicion.js', JS));
 const { conNumeros } = await import(new URL('elegidos.js', JS));
@@ -132,9 +132,12 @@ test('el máximo de «Lo más crítico» es el de los temas que se cuentan, y no
 const cortesLuz = (codigo, valor, mas) => ind('luz-cortes', codigo, 'transporte', { valor, unidad: 'cortes', ...mas }), sinRetorno = (valor) => ind('luz-abiertos', 'PE', 'transporte', { valor });
 test('la electricidad entra como un número más de «Servicios esenciales», con su lista y su capa', () => {
   const l = [cortesLuz('PE', 8), sinRetorno(2), cortesLuz('14', 5), cortesLuz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
-  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno']);
+  assert.deepEqual([x.grande, x.que, x.extra, x.linea], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno', undefined]);
   const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
-  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas; en total, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
+  assert.match(texto(tarjeta(t, AHORA)), /8 cortes de luz en 24 h, al menos.*en total, 2 aún sin retorno/, 'es una cifra grande, como la de agua, y no dice que esté completa');
+  const cero = tema('servicios', cortesLuz('PE', 0), sinRetorno(2)).numeros.find((n) => n.id === 'luz');
+  assert.deepEqual([cero.grande, cero.corto, cero.extra], ['0', 'cortes de luz registrados en 24 h', 'en total, 2 aún sin retorno'], 'sin cortes nuevos, los de antes que no vuelven se siguen diciendo');
+  assert.match(x.largo, /las empresas registran tarde/, 'el porqué del «al menos» va en su ventana');
   assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
   assert.equal(dondeDe({ id: 'luz' }, filas(cortesLuz('PE', 1), cortesLuz('14', 1))).lugares[0].que, '1 corte registrado en 24 horas');
   const doble = [cortesLuz('PE', 1), cortesLuz('12', 1), cortesLuz('19', 1)], uno = tema('servicios', ...doble).numeros.find((n) => n.id === 'luz');
@@ -143,12 +146,53 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
   assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
 });
 
+test('la media fila que deja una cifra sola lleva los datos de un renglón; sin media fila, van debajo', () => {
+  const de = (...l) => String(tarjeta(cincoTemas(filas(...l)).find((y) => y.id === 'servicios'), AHORA));
+  const agua = ind('agua-cortes', 'PE', 'agua', { valor: 20 }), vias = ind('vias-cerradas', 'PE', 'transporte', { valor: 15 });
+  const papa = ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' });
+  const cifras = (h) => (h.match(/data-kpi="/g) || []).length;
+  const con = de(agua, vias, cortesLuz('PE', 8), papa), sin = de(agua, vias, papa);
+  assert.deepEqual([cifras(con), cifras(sin)], [3, 2]);
+  assert.ok(con.includes('tb-al-lado') && con.indexOf('tb-al-lado') < con.indexOf('tb-renglones'));
+  assert.ok(!sin.includes('tb-al-lado') && sin.indexOf('tb-en-linea') > sin.indexOf('tb-renglones'));
+  assert.deepEqual([con, sin].map((h) => h.match(/data-lista="papa"/g)?.length), [1, 1], 'no se pierde ni se repite');
+});
+
+test('si los fallecidos cierran la tarjeta, los datos de un renglón van debajo y no se pierden', () => {
+  const l = filas(ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' }), cortesLuz('PE', 8), ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 90, nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' }));
+  const [servicios, huaicos] = ['servicios', 'huaicos'].map((id) => cincoTemas(l).find((y) => y.id === id)), muertes = huaicos.numeros.find((x) => x.renglon);
+  const luz = servicios.numeros.find((x) => x.id === 'luz'), papa = servicios.numeros.find((x) => x.id === 'papa');
+  for (const numeros of [[luz, muertes, papa], [luz, muertes, { ...luz, id: 'agua' }, papa]]) {
+    const h = String(tarjeta({ ...servicios, numeros }, AHORA));
+    assert.equal(h.match(/data-lista="papa"/g)?.length, 1, `${numeros.length} números: ni se pierde ni se repite`);
+    assert.ok(!h.includes('tb-al-lado') && h.indexOf('data-lista="papa"') > h.indexOf('tb-renglones'), 'la fila de los fallecidos no es media fila');
+  }
+});
+
+test('un precio atrasado lleva el día de Lima, también si se leyó de noche', () => {
+  const papa = ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/', estado: 'atrasado', motivo: 'No llegó un dato más nuevo', datosHasta: '2026-12-25T03:00:00Z' });
+  assert.equal(tema('servicios', papa).numeros.find((n) => n.id === 'papa').breve, '(atrasado, 24 dic)'); // en Lima, las 22:00 del 24
+});
+
+test('si toda la lectura de luz falla, la emergencia de gas conserva sus lugares', () => {
+  const gas = { rango: 3, clase: 'evento', nombre: 'Suministro de gas natural en emergencia, 040-2026-MINEM-VMH' };
+  const caida = { estado: 'sin_dato', motivo: 'OSINERGMIN: no respondió', datosHasta: null };
+  const t = cincoTemas(filas(cortesLuz('PE', null, caida), ind('emergencia-suministro', '04', 'transporte', gas), ind('emergencia-suministro', '18', 'transporte', gas))).find((y) => y.id === 'servicios');
+  assert.deepEqual(t.mas.map((x) => x.titulo), ['Energía'], '«Electricidad» no se repite: ya lo dice su «s/d»');
+  const h = String(tarjeta(t, AHORA)), sin = (clase) => texto(h.replace(new RegExp(`<span class="${clase}">[^<]*</span>`, 'g'), ''));
+  assert.match(sin('tb-mas-breve'), /Energía : Suministro de gas natural en emergencia: 04 y 18$/);
+  assert.match(sin('tb-mas-largo'), /Gas en emergencia : 04 y 18$/, 'corta también dice que es una emergencia');
+});
+
 test('si OSINERGMIN no respondió se dice «s/d»; con una copia, su cifra va con el motivo, y los demás departamentos no quedan en cero', () => {
   const de = (...l) => tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
   const caida = de(cortesLuz('PE', null, { estado: 'sin_dato', motivo: 'OSINERGMIN: no respondió', datosHasta: null }));
   assert.deepEqual([caida.grande, caida.extra, caida.hay], ['s/d', 'OSINERGMIN: no respondió', false]);
   const vieja = { estado: 'atrasado', motivo: 'Copia con datos hasta el 28/12 a las 05:52: OSINERGMIN no se pudo leer' }, x = de(cortesLuz('PE', 8, vieja));
-  assert.deepEqual([x.grande, x.viejo, x.extra], ['8', true, vieja.motivo]);
+  assert.deepEqual([x.grande, x.viejo, x.extra, x.largo], ['8', true, 'es una copia', vieja.motivo], 'en la tarjeta va corto; el motivo entero, en su ventana');
+  assert.equal(de(cortesLuz('PE', 8, { estado: 'atrasado', motivo: 'No llegó un dato más nuevo' })).extra, 'No llegó un dato más nuevo', 'lo que solo venció no es una copia');
+  assert.ok(![caida, x, de(cortesLuz('PE', 0))].some((n) => /al menos/.test(n.corto)), '«0, al menos» o «s/d, al menos» no dicen nada');
+  assert.deepEqual([de(cortesLuz('PE', 0)).corto, de(cortesLuz('PE', 0)).extra], ['cortes de luz registrados en 24 h', 'las empresas registran tarde']);
   assert.equal(leeCapas(filas(cortesLuz('PE', 8, vieja), cortesLuz('14', 5, vieja))).luz.deptos.has('01'), false);
 });
 
@@ -207,12 +251,43 @@ const marcaDe = (t, id) => { const [, trozo] = String(tarjeta({ ...t, numeros: t
 
 test('más cortes de agua es ▲ y peor; menos, ▼ y mejor; igual, una raya', () => {
   const con = (antesDe) => marcaDe(tema('servicios', ind('agua-cortes', 'PE', 'agua', { valor: 24, ...antes(antesDe) })), 'agua');
-  assert.deepEqual([con(20), con(30), con(24)], [['peor', '▲', 'Subió 4 frente a ayer: empeoró'], ['mejor', '▼', 'Bajó 6 frente a ayer: mejoró'], ['igual', '–', 'Sin cambio frente a ayer']]);
+  assert.deepEqual([con(20), con(30), con(24)], [['peor', '▲', 'Subió 4 frente a ayer: empeoró; cambio bajo (medio desde 25 %, alto desde 75 %); magnitud para el umbral: 20 %'], ['mejor', '▼', 'Bajó 6 frente a ayer: mejoró'], ['igual', '–', 'Sin cambio frente a ayer']]);
 });
 
-test('menos camas libres es ▼ y peor; más camas ocupadas por dengue, ▲ y peor', () => {
-  const t = tema('sanitario', ind('camas-disponibles', 'PE', 'salud', { valor: 90, denominador: 100, ...antes(95) }), ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 12, ...antes(10) }));
-  assert.deepEqual([marcaDe(t, 'camas').slice(0, 2), marcaDe(t, 'camas-dengue').slice(0, 2)], [['peor', '▼'], ['peor', '▲']]);
+test('la flecha real de agua que mejora es verde; una peor pequeña y sin cambio son grises', () => {
+  const pinta = (v) => String(tarjeta(tema('servicios', ind('agua-cortes', 'PE', 'agua', { valor: 24, ...antes(v) })), AHORA));
+  assert.match(pinta(30), /tb-giro-mejor tb-giro-verde[^>]*>▼/);
+  assert.match(pinta(20), /tb-giro-peor tb-giro-gris[^>]*>▲/);
+  assert.match(pinta(24), /tb-giro-igual tb-giro-gris[^>]*>–/);
+});
+
+test('las camas se comparan con el mismo día de la semana anterior, y no con ayer; sin ese día, no se comparan', () => {
+  const diaria = (valores, desde = '2026-12-28') => ({ serie: { desde, dias: 1, valores } }); // hoy es lunes 4 de enero
+  const de = (familia, id, valor, mas) => marcaDe(tema('sanitario', ind(familia, 'PE', 'salud', { valor, ...antes(50), ...mas })), id);
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▼', 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); magnitud para el umbral: 5,26 %'], 'contra el domingo habría subido 30');
+  assert.deepEqual(de('camas-dengue-ocupadas', 'camas-dengue', 12, diaria([10, 1, 1, 1, 1, 1, 60, 12])).slice(0, 2), ['peor', '▲']);
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60])).slice(0, 2), ['peor', '▼'], 'la historia llega solo hasta ayer, y las camas ya son de hoy');
+  assert.equal(de('camas-disponibles', 'camas', 90, diaria([7, 95, 1, 1, 1, 1, 1, 60], '2026-12-27'))[2], 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); magnitud para el umbral: 5,26 %', 'el día se busca por su fecha, no por su lugar');
+  for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'sin historia': {} })) {
+    assert.equal(de('camas-disponibles', 'camas', 90, mas), null, caso);
+  }
+});
+
+test('si uno de los dos días fue feriado, la comparación de camas lo dice', () => {
+  const de = (dia, desde) => giro(mismoDia({ valor: 90, datosHasta: `${dia}T12:00:00Z`, serie: { desde, dias: 1, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, false), Date.parse(`${dia}T13:00:00Z`)).dice;
+  assert.match(de('2027-01-01', '2026-12-25'), /al mismo día de la semana anterior \(hubo feriado\): empeoró$/);
+  assert.match(de('2027-01-08', '2027-01-01'), /hubo feriado/, 'también si el feriado fue el de la semana anterior');
+  assert.doesNotMatch(de('2027-01-04', '2026-12-28'), /feriado/);
+});
+
+test('los departamentos sin una cama de UCI libre se nombran, aunque el país vaya en verde', () => {
+  const uci = (codigo, nombre, valor, denominador) => ({ ...ind('camas-uci-disponibles', codigo, 'salud', { valor, denominador }), ambito: { nivel: 'departamento', codigo, nombre } });
+  const x = (...l) => numeroDe('sanitario', 'camas', ind('camas-disponibles', 'PE', 'salud', { valor: 90, denominador: 100 }), ...l);
+  assert.equal(x(uci('20', 'Piura', 0, 54), uci('15', 'Lima', 45, 515), uci('09', 'Huancavelica', 0, 0)).aparte.corto, 'sin UCI libre: Piura');
+  const tres = x(uci('24', 'Tumbes', 0, 11), uci('20', 'Piura', 0, 54), uci('23', 'Tacna', 0, 6));
+  assert.equal(tres.aparte.corto, 'sin UCI libre: 3 dep.');
+  assert.match(tres.largo, /MINSA y regiones; sin UCI libre en esos hospitales: Piura, Tacna y Tumbes$/);
+  assert.equal(x(uci('20', 'Piura', 1, 54)).aparte, undefined);
 });
 
 test('sin una lectura anterior, o si es la misma, no hay marca: una raya diría que se comparó', () => {
@@ -685,7 +760,9 @@ test('el color del tema es el peor de sus indicadores, y el botón dice cuál ma
   assert.deepEqual([t.color.palabra, t.color.equipo, t.color.mandan.map((x) => x.id), t.color.cuentan.map((x) => x.rango)], ['Rojo', true, ['transporte'], [3, 2]]);
   assert.match(texto(boton(t)), /^Servicios esenciales vías cerradas 1 de 2 Rojo , según el equipo/);
   assert.match(String(tarjeta(t, AHORA)), /data-nivel="3"/);
-  assert.match(dice(t), /Manda: tramos de vía cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Color: propuesta del equipo/);
+  assert.match(dice(t), /Manda: tramos de vía cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Lo informa Una\./);
+  assert.equal(dice(t).match(/no un aviso oficial/g).length, 1, 'de quién es el color se dice una vez, y no en cada indicador');
+  assert.match(dice(t), /De quién es el color: Es propuesta del equipo, no un aviso oficial\./);
   assert.match(dice(t), /Cortes de agua: Ámbar\./);
   assert.equal(temaCon('servicios', vias(4), cortes(60)).color.palabra, 'Ámbar', 'con dos en ámbar no hay rojo');
 });
@@ -704,7 +781,7 @@ test('la bandera reemplaza la regla propia de su fila, y el lugar en rojo se dic
   const con = temaCon('servicios', cortes(60), largo), sin = temaCon('servicios', cortes(null), largo);
   assert.deepEqual([con.color.palabra, sin.color.palabra], ['Ámbar', 'Rojo']);
   assert.match(dice(con), /En rojo en algún lugar: Cortes programados de más de 8 horas/);
-  assert.match(dice(sin), /criterio del Tablero, no aviso oficial/);
+  assert.match(dice(sin), /criterio del Tablero[^:]*, no un aviso oficial/);
   const debajo = { id: 'agua', titulo: 'Agua', chip: 'r2', palabra: 'Naranja', texto: 'Piura', lista: [], de: { institucion: 'Una entidad' } };
   const t = colorDe({ nivel: { rango: 3 }, despues: [], filas: [{ ...debajo, chip: 'r3', propio: true, oficial: debajo }], numeros: [{ id: 'agua', de: 'agua', que: 'cortes', hay: true, semaforo: { color: 'verde', dice: '1', corte: 'x' } }] });
   assert.deepEqual([t.palabra, t.equipo], ['Naranja', false], 'el nivel de la institución sigue contando debajo');
@@ -714,7 +791,7 @@ test('quitar un número de la vista no baja el color, y el que se quitó se nomb
   const f = filas(vias(15), cortes(3)), antes = conSemaforo(cincoTemas(f), f), pref = { numeros: { servicios: ['agua'] }, formulas: [] };
   const [a, b] = [antes, conNumeros(antes, f, pref)].map((l) => l.find((t) => t.id === 'servicios'));
   assert.deepEqual([a.color.palabra, b.color.palabra, b.numeros.map((x) => x.id)], ['Rojo', 'Rojo', ['agua']]);
-  assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas Rojo[^]*En rojo: tramos de vía cerrados/);
+  assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas 1 de 1 Rojo[^]*En rojo: tramos de vía cerrados/);
 });
 
 test('un rojo que no es un número grande cuenta y siempre se ve en su tema', () => {
@@ -794,4 +871,89 @@ test('el kilo de papa sale en soles, con lo que cambió en 4 semanas y su color;
   assert.deepEqual([vieja.x.viejo, vieja.x.semaforo], [true, null]);
   assert.match(vieja.html, /S\/ 4,25[^]*El último boletín es el del 28\/12/);
   assert.match(de(cambio).html, /Papa\s*: s\/d No llegó su fuente/);
+});
+
+// --- Lo que halló la auditoría de los indicadores del 29 de diciembre ---------------------------------------------------------
+
+const numeroDe = (id, x, ...l) => tema(id, ...l).numeros.find((y) => y.id === x);
+
+test('una semana que todavía recibe casos no dice que mejoró; completa, lo dice de la semana y no de la suma', () => {
+  const de = (id, incompletos) => numeroDe('enfermedades', id, ind(`${id}-se`, 'PE', 'enfermedades', { valor: 31205, nombre: 'Episodios de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-18', dias: 7, valores: [1, 1, 1, 1, 1, 1, 33525, 31205], incompletos } }), ind(`${id}-se-cambio`, 'PE', 'enfermedades', { valor: -7, unidad: '%' }));
+  for (const id of ['diarreas', 'neumonias']) {
+    assert.deepEqual([de(id, 1).cambio, /bajó/.test(de(id, 1).extra), /puede subir/.test(de(id, 1).largo)], [null, false, true], id);
+    assert.deepEqual([de(id, 0).cambio, /bajó/.test(de(id, 0).extra), /31\.205 del 6 al 12 dic; 7 % menos que la semana anterior/.test(de(id, 0).largo)], [null, false, true], id);
+  }
+});
+
+test('un tramo cerrado por un huaico está en los dos números, y se dice cuántos', () => {
+  const via = (familia, codigo) => ind(familia, codigo, 'transporte', { rango: familia === 'tramo' ? 3 : 2, valor: 1, nombre: 'PE-3N, km 1+000, huaico' });
+  const x = (...l) => numeroDe('huaicos', 'huaicos-vias', ind('vias', 'PE', 'transporte', { valor: l.filter((i) => i.familia === 'tramo').length, denominador: 9 }), ...l);
+  const dos = x(via('tramo', '200101'), via('via-limitada', '200102'));
+  assert.deepEqual([dos.grande, dos.extra], ['2', '1 cerrado']);
+  assert.match(dos.largo, /1 también cuenta en «tramos de vía cerrados»/);
+  assert.equal(x(via('via-limitada', '200102')).extra, '');
+});
+
+test('el agua nombra a quien dejó de anotar, y no a una fuente que falló por otra cosa', () => {
+  const mudo = (codigo, nombre, motivo = 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay') => ({ ...ind('agua-cortes', codigo, 'agua', { estado: 'sin_dato', motivo }), ambito: { nivel: 'departamento', codigo, nombre } });
+  const x = (...l) => numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), ...l);
+  assert.match(x(mudo('20', 'Piura')).aparte?.corto ?? '', /sin dato de Piura$/);
+  assert.match(x(mudo('20', 'Piura')).largo, /Piura: EPS UNA no anota cortes desde el 11\/12$/);
+  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica')).aparte?.corto ?? '', /sin dato de Piura e Ica$/);
+  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica'), mudo('24', 'Tumbes')).aparte?.corto ?? '', /sin dato de 3 dep\.$/);
+  assert.doesNotMatch(x(mudo('20', 'Piura', 'No respondió')).aparte?.corto ?? '', /sin dato/);
+});
+
+test('si una nota oficial habla de una falta de agua donde la empresa calla, la tarjeta lo dice sin sumarla a los cortes', () => {
+  const ambito = { nivel: 'departamento', codigo: '20', nombre: 'Piura' };
+  const mudo = { ...ind('agua-cortes', '20', 'agua', { estado: 'sin_dato', motivo: 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay' }), ambito };
+  const nota = (n, mas = {}) => ({ ...ind('agua-nota', `20-${n}`, 'agua', { valor: null, unidad: 'nota', nombre: '«Falta agua»', ...mas }), ambito });
+  const x = (...l) => numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), mudo, ...l);
+  const con = x(nota(1), nota(2));
+  assert.deepEqual([con.grande, con.aparte.corto], ['12', 'sin dato de Piura (hay notas oficiales)']);
+  assert.match(con.largo, /Piura: EPS UNA no anota cortes desde el 11\/12; notas oficiales sobre el agua en Piura$/);
+  assert.equal(x().aparte.corto, 'sin dato de Piura');
+  const enIca = (i) => ({ ...i, ambito: { nivel: 'departamento', codigo: '11', nombre: 'Ica' } });
+  const dos = x(enIca({ ...mudo, id: 'agua-cortes:11' }), nota(1), enIca(nota(3)));
+  assert.match(dos.aparte.corto, /^sin dato de (?:Piura e Ica|Ica y Piura) \(hay notas oficiales\)$/, 'con notas de dos departamentos la tarjeta no se alarga');
+  const soloIca = numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), enIca({ ...mudo, id: 'agua-cortes:11' }), nota(1));
+  assert.equal(soloIca.aparte.corto, 'sin dato de Ica', 'la nota es de Piura');
+  assert.match(dos.largo, /notas oficiales sobre el agua en (?:Piura e Ica|Ica y Piura)$/);
+  assert.equal(x(nota(1, { estado: 'sin_dato' })).aparte.corto, 'sin dato de Piura');
+});
+
+test('una nota de agua atrasada no oculta que lo último que se supo de los cortes era un rojo', () => {
+  const viejo = { valor: 3, estado: 'atrasado', motivo: 'viejo' }, cuenta = ind('agua-imprevistos', 'PE', 'agua', viejo), nota = ind('agua-nota', '20', 'agua', { ...viejo, valor: null });
+  const rotulo = (...l) => sinRojos(filas(...l), docs(...l).externo, AHORA).rotulo;
+  assert.deepEqual([rotulo(cuenta), rotulo(cuenta, nota)], Array(2).fill('Sin dato nuevo de lo que estaba en rojo'));
+});
+
+test('la hora de una nota de agua se lee «Publicada»; la de un corte, «Desde»', async () => {
+  const { detalleDimension } = await import(new URL('pantalla1.js', JS));
+  const antes = (familia) => String(detalleDimension(filas(ind(familia, '20', 'agua', { nombre: 'x' })).find((f) => f.id === 'agua'), AHORA)).match(/visually-hidden">(Desde|Publicada) </)?.[1];
+  assert.deepEqual([antes('agua-nota'), antes('corte-programado')], ['Publicada', 'Desde']);
+});
+
+test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos cifras son del mismo corte', () => {
+  const x = (mas) => numeroDe('sanitario', 'camas-dengue', ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 1919 }), ind('camas-uviclin-libres', 'PE', 'salud', { valor: 198, denominador: 820, ...mas })).largo;
+  assert.equal(x({}), '622 en las unidades solo para dengue y 1297 en otros servicios');
+  assert.doesNotMatch(x({ datosHasta: '2027-01-01T12:00:00Z' }), /otros servicios/);
+  assert.doesNotMatch(x({ valor: null, estado: 'sin_dato', motivo: 'x' }), /otros servicios/);
+});
+
+test('con reportes del COEN sin leer, el número y el titular lo dicen: 64 después de 90 no puede leerse como que bajó', () => {
+  const con = (cuales) => filas(ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 64, nombre: `Al menos${cuales}: fallecidos por huaicos, en reportes del COEN desde el 24/12` }));
+  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').numeros.find((x) => x.victimas).extra, titular = (cuales) => JSON.stringify(hechosGraves(con(cuales), AHORA));
+  for (const [cuales, dice] of [[' (faltan 31 reportes por leer)', 'faltan 31 reportes'], [' (falta 1 reporte que no llegó)', 'falta 1 reporte']]) {
+    assert.equal(extra(cuales), `${dice}; COEN, desde el 24/12`);
+    assert.ok(titular(cuales).includes(`COEN, ${dice}; desde el 24/12`), titular(cuales));
+  }
+  assert.equal(extra(''), 'COEN, desde el 24/12');
+  assert.doesNotMatch(titular(''), /falta/);
+});
+
+test('la frase que busca la pantalla es la que escribe el robot', () => {
+  const robot = readFileSync(new URL('../../enso/tablero/ext_coen.py', import.meta.url), 'utf8');
+  assert.match(robot, /f"faltan \{n\} reportes"/);
+  assert.match(robot, /"falta 1 reporte"/);
 });

@@ -9,6 +9,11 @@ información, y que cada persona elija los temas y el orden de las secciones.
 |---|---|---|
 | Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
+| «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
+| Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
+| Todo el Tablero, también la sala | Elegir uno de seis estilos y el modo claro, oscuro o según el equipo; de siempre, el del sitio ([ronda](../rondas/2026-12-30-estilos-a-elegir.md)) | «Personalizar», «Aspecto» |
+| Todo el tablero, también el ingreso | Agrandar la letra hasta el doble, más contraste, una letra que distingue mejor I, l y 1, más espacio y sin movimiento ([ronda](../rondas/2026-12-30-opciones-de-lectura.md)) | «Personalizar», «Lectura» |
+| «Cómo amaneció» y la sala | Notar lo que cambia: brillo, onda en el mapa, rojo nuevo hasta verlo, repaso de novedades y latido de cada lectura; de siempre, apagados ([efectos](efectos.md)) | «Personalizar», «Efectos» |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
@@ -21,7 +26,7 @@ lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que 
 filas viejas se ignora. Lo que sigue en este documento sobre «No cuadra» y las doce filas explica cómo se decidió entonces.
 
 Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos cambios» vuelve a como estaba al abrir la
-ventana; «Volver a la vista original» borra todo, y también queda borrado si se vuelve a mano.
+ventana; «Volver a la vista original» borra todo menos las fórmulas, el periodo y lo elegido en «Lectura», y también queda borrado si se vuelve a mano.
 
 **Lo que se gana al plegar.** Con el mapa plegado, los cinco temas pasan a ocupar casi el doble y sus números se leen de más lejos. La
 tira del mapa nombra los tres departamentos donde coinciden más temas. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la del mapa
@@ -33,7 +38,7 @@ nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
-completa. Ningún dato se pide, se borra ni se envía.
+completa. La sala sigue el aspecto, los efectos, el contraste, «Sin movimiento» y si se ven las marcas de color; en papel sale siempre el estilo de siempre, en claro, con las marcas y sin nada de «Lectura». Ningún dato se pide, se borra ni se envía.
 
 ## Los números de cada tema
 
@@ -74,6 +79,8 @@ cuenta escrita aparte.
 
 ## El semáforo del equipo
 
+Desde el 29 de diciembre las marcas de color no se ven al abrir: el color de un número sale al pasar por él y en su «i». Lo que sigue describe la marca de quien la prende.
+
 Debajo de un número grande va una bandera con su color escrito: Rojo, Ámbar o Verde. La clave, arriba de los temas, dice «Propuesta del equipo, no aviso oficial», y la bandera va
 en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es un aviso oficial: no cambia el nivel del tema ni entra en la
 franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
@@ -94,6 +101,21 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 - «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
 - En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
 
+## El periodo que se mira
+
+El Tablero abre con lo que suma cada número desde el 1 de noviembre de 2026. Los botones pasan al último mes (cuatro semanas completas), a la última semana o a hoy, que es la
+vista de antes. Con el periodo cambian el número, su variación (cantidad y porcentaje), su color, el de su tema y los departamentos del mapa.
+
+- **Lo que se suma.** Casos y muertes por semana, y hechos que empezaron: cortes de agua, cortes de luz, tramos de vía que se cerraron o que dañó un huaico. Cada hecho cuenta una vez, el día en que empezó, aunque dure varios.
+- **Lo que se promedia.** Camas, precios y alimentos por día: sumar las camas de cada día contaría la misma cama muchas veces.
+- **Lo que ya viene contado.** Lo del COEN (fallecidos, desaparecidos, viviendas, damnificados y afectados), por el día en que ocurrió cada emergencia, y los lugares con falta de medicinas. Son mínimos y no llevan variación.
+- **Lo que queda como hoy.** Avisos de huaico, ríos y lagunas: no se suman, o su fuente no da la historia. En la tarjeta van con «Hoy» delante, y su ventana dice por qué. Un aviso oficial nunca cambia de color.
+- **El mapa.** El de una enfermedad cuenta el periodo; con «Hoy», la última semana completa. Un número puesto en el mapa reparte lo del periodo entre los departamentos. Si no se sabe cómo se reparte, el mapa y la lista muestran
+  lo de hoy y lo dicen: «camas libres, hoy». El color de fondo de un aviso o de un servicio es siempre el de hoy, y el título y la leyenda lo dicen.
+- **Contra qué se compara.** Desde noviembre, contra las mismas semanas del año pasado. El mes y la semana, contra el tramo anterior igual de largo. Las semanas que todavía pueden subir entran en el total y no en la variación ni en el color: por eso dice «al 12 dic».
+- **Si la historia empieza después**, dice desde cuándo: «desde 20 dic». Sin tramo para comparar no hay variación.
+- **El color** usa los cortes de `cortes-periodo.js`, que son una propuesta. Una medida sin corte para ese periodo conserva el color de hoy, y su explicación lo dice.
+
 ## El color de cada tema
 
 De siempre, el peor de sus indicadores. Cada persona puede elegir otra cuenta y dar a cada indicador un peso de 0, 0,25, 0,5, 0,75 o 1 ([ronda](../rondas/2026-12-29-pesos-del-color-de-un-tema.md)).
@@ -107,6 +129,8 @@ De siempre, el peor de sus indicadores. Cada persona puede elegir otra cuenta y 
 Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verde. Lo que quede tapado se dice: «1 en rojo no se refleja».
 
 ## Cómo está hecho
+
+Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integrar cambios en «Personalizar»](personalizar-integrar.md).
 
 | Archivo | Qué decide |
 |---|---|
@@ -123,9 +147,14 @@ Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verd
 | `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
+| `pantallas-suyas.js` | Lo propio de una subpestaña que declara sus secciones: qué se guarda, cómo se revisa y qué no se puede quitar |
+| `mandos-suyos.js` | Los indicadores, las fórmulas y la forma de comparar de una subpestaña, en su ventana ([cómo se usa](subpestanas.md#con-periodo-indicadores-y-fórmulas)) |
+| `pantalla-suya.js` | Esa vista en la página: la ordena, la pliega, la ensancha, y su ventana |
+| `ventana-piezas.js` | Las piezas que comparten las dos ventanas |
+| `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20}}`.
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true,"efectos":["brillo","mapa"]}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.

@@ -1,7 +1,7 @@
 // El único lugar donde se decide el color de un tema: recibe lo que lleva dentro y devuelve el color, quién manda y su explicación. El botón, la
 // barra, el globo y la ventana del tema leen solo esto. Funciones puras, sin HTML; de dónde sale cada componente, en color-tema.js.
 //
-// Un componente es {id, titulo, corto, rango, oficial, motivo, dice, corte, hora, turno, quien, rumbo, cambio, parcial}. ``rango``: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 sin alerta o
+// Un componente es {id, titulo, corto, rango, oficial, motivo, dice, corte, hora, turno, quien, rumbo, cambio, parcial, regla}. ``rango``: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 sin alerta o
 // ``null`` si no tiene color, y entonces ``motivo`` dice por qué: «dato» (falta o venció) o «corte» (nadie fijó desde cuánto alertarse).
 import { fmtNumber } from '../lib/format.js';
 import { giro, PALABRA } from './cifras.js';
@@ -135,15 +135,20 @@ function agrupa(l) {
   const precios = l.filter((x) => DE_PRECIO.test(x));
   return precios.length > 1 ? [...l.filter((x) => !DE_PRECIO.test(x)), `precios al por mayor de ${precios.length} alimentos en Lima`] : l;
 }
+/** De quién son los colores que no pone una institución, una sola vez: repetirlo en cada indicador alargaba la explicación. */
+function deQuienes({ cuentan }) {
+  const reglas = [...new Set(cuentan.map((x) => x.regla).filter(Boolean))], hay = cuentan.some((x) => x.oficial);
+  return reglas.length ? [['De quién es el color', `${hay ? 'Donde no dice qué institución lo pone, es' : 'Es'} ${reglas.join(' o ')}, no un aviso oficial.`]] : [];
+}
 /** El cálculo, para mostrarlo al pasar el puntero o al tocar: {titulo, lineas}. ``cuando(componente)``: su fecha en palabras. */
 export function explicaNivel(titulo, c, cuando, ahora) {
   const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '', pesa = (x) => c.uso !== 'peor' && x.peso !== 1 && `Pesa ${pesoEscrito(x)}${x.entre ? ` entre ${x.entre}` : ''}`;
   const doble = (x) => [...c.cuentan, ...c.fuera].filter((y) => y.id === x.id).length > 1, nombre = (x) => `${x.titulo}${doble(x) ? (x.oficial ? ', nivel de la institución' : ', criterio del Tablero') : ''}`;
   const manda = (x) => [c.uso === 'peor' || c.manda ? `Manda: ${nombre(x)}` : mayuscula(nombre(x)), frase(palabraDe(x), pesa(x), van(x), x.dice, x.corte && `Corte: ${x.corte}`, x.hora && `Dato: ${cuando(x)}`, x.quien)];
-  const otro = (x) => [mayuscula(nombre(x)), frase(palabraDe(x), pesa(x), x.dice)];
+  const otro = (x) => [mayuscula(nombre(x)), frase(palabraDe(x), pesa(x), x.dice, x.oficial && x.quien)];
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && sonVarios(c) ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', frase(c.mandan.length ? loParcial(c) : porQueSin(c), ...reglaDe(c))], ...division(c), ...enLista('Ojo', [loTapado(c)].filter(Boolean)), ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
-      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
+      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte), ...deQuienes(c)],
   };
 }

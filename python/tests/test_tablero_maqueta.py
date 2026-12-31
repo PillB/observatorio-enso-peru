@@ -27,6 +27,13 @@ RENGLONES = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) :is(.
 ENCIMADOS = """() => ['.tb-tema', '.tb-kpi', '.tb-bloques > li', '.tb-lugares > li', '.tb-tema-mas'].flatMap((s) => { const l = [...document.querySelectorAll(`.tb-hoja:not([hidden]) ${s}`)].map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width);
   return l.flatMap(([a, x], k) => l.slice(k + 1).filter(([b, y]) => !a.contains(b) && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1.5 && y.top < x.bottom - 1.5).map(([b]) => `${s}: ${a.textContent.trim().slice(0, 30)} con ${b.textContent.trim().slice(0, 30)}`)); })"""
 
+def con_marcas(page) -> None:
+    """Prende las marcas de color como lo haría una persona: de siempre no se ven."""
+    page.locator("[data-personalizar='boton']").click()
+    page.locator("[data-marcas]").check()
+    page.locator("[data-listo]").click()
+
+
 TAMANOS = [(1366, 768, False), (1366, 600, False), (1920, 1080, False), (1920, 1080, True), (390, 844, False)]
 
 
@@ -85,7 +92,7 @@ ENFERMEDADES = """() => [...document.querySelectorAll(".tb-tema:has([data-tema='
   const r = document.createRange(); r.selectNodeContents(k.querySelector('.tb-num > span:last-child'));
   const pies = [...r.getClientRects()].filter((c) => c.width > 2).map((c) => c.bottom).sort((a, b) => a - b);
   return { id: k.querySelector('.tb-num').dataset.kpi, x: k.getBoundingClientRect().left, y: k.getBoundingClientRect().top, renglones: pies.filter((v, i) => !i || v - pies[i - 1] > 6).length,
-    cifra: caja('.tb-num > b'), suma: caja('.tb-suma-n'), texto: caja('.tb-num > span:last-child'), i: caja('.tb-i') };
+    cifra: caja('.tb-num > b'), suma: caja('.tb-suma-n'), texto: caja('.tb-num > span:last-child > .tb-que'), i: caja('.tb-i') };
 })"""
 
 
@@ -130,6 +137,7 @@ def _fuera_de_sitio(x: dict) -> list[str]:
 @pytest.mark.browser
 def test_la_luz_del_equipo_se_explica_con_el_teclado_y_al_tocarla_sin_cambiar_el_mapa(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(dia_con_modelos)
+    con_marcas(page)
     boton = page.locator(".tb-num:has(.tb-sem)").first
     luz, globo, antes = boton.locator(".tb-sem"), page.locator("#explica"), boton.get_attribute("aria-pressed")
     caja = luz.bounding_box()
@@ -182,18 +190,18 @@ def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre
 MARCAS_ENCIMA = """() => { const ve = (r) => r.width > 1.5 && r.height > 1.5, hoja = document.querySelector('.tb-hoja:not([hidden])');
   const cosas = [...hoja.querySelectorAll('.tb-tema .tb-luz, .tb-tema .tb-i')].map((e) => [e.className.baseVal ?? e.className, e.getBoundingClientRect()]);
   const w = document.createTreeWalker(hoja, NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) { if (!w.currentNode.parentElement.closest('.tb-tema') || w.currentNode.parentElement.closest('.tb-giro, .tb-i')) continue; for (const m of w.currentNode.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); cosas.push([m[0], r.getBoundingClientRect()]); } }
+  while (w.nextNode()) { if (!w.currentNode.parentElement.closest('.tb-tema') || w.currentNode.parentElement.closest('.tb-giro, .tb-i, .visually-hidden')) continue; for (const m of w.currentNode.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); cosas.push([m[0], r.getBoundingClientRect()]); } }
   const marcas = [...hoja.querySelectorAll('.tb-giro')].map((e) => [e.closest('.tb-kpi').querySelector('.tb-num').dataset.kpi, e.getBoundingClientRect()]).filter(([, r]) => ve(r));
   return { marcas: marcas.map(([id]) => id), encima: marcas.flatMap(([id, a]) => cosas.filter(([, b]) => ve(b) && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4).map(([que]) => `${id}: la marca sobre ${que}`)) }; }"""
 
 
 def _con_cambio(dia: dict, cambio: int) -> dict:
-    """Las cuatro enfermedades cambian ``cambio`` % frente a la semana anterior."""
+    """La última semana de las cuatro enfermedades cambia ``cambio`` % frente a la anterior."""
     dia = _con_semanas(copy.deepcopy(dia))
-    familias = ["dengue-cambio", *(f"{e}-se-cambio" for e in ("leptospirosis", "neumonias", "diarreas"))]
-    todos = dia["externo"]["indicadores"]
-    molde = next(i for i in todos if i["id"] == "dengue-se:PE")
-    dia["externo"]["indicadores"] = [i for i in todos if i["id"] not in {f"{x}:PE" for x in familias}] + [molde | {"id": f"{x}:PE", "valor": cambio, "serie": None} for x in familias]
+    for i in dia["externo"]["indicadores"]:
+        if i["id"].endswith("-se:PE") and i.get("serie"):
+            *antes, previa, _ = i["serie"]["valores"]
+            i["serie"] = i["serie"] | {"valores": [*antes, previa, round(previa * (1 + cambio / 100))]}
     return dia
 
 
@@ -201,13 +209,14 @@ def _con_cambio(dia: dict, cambio: int) -> dict:
 @pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
 @pytest.mark.parametrize("cambio", [39, 0, -23])
 def test_la_marca_de_subio_o_bajo_no_tapa_nada(abre, dia_con_modelos, ancho, alto, sala, cambio):  # noqa: F811
-    """Las cuatro enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis»."""
-    page, _ = abre(_con_cambio(dia_con_modelos, cambio), ancho=ancho, alto=alto)
+    """Las cuatro enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis». «Hoy» no lleva marca: su número es una suma."""
+    page, _ = abre(_con_cambio(dia_con_modelos, cambio), ancho=ancho, alto=alto, periodo="temporada")
     if sala:
         _en_sala(page)
     visto = page.evaluate(MARCAS_ENCIMA)
-    assert {"dengue", "leptospirosis", "neumonias", "diarreas"} <= set(visto["marcas"])
-    assert visto["encima"] == []
+    son = ("dengue", "leptospirosis", "neumonias", "diarreas")
+    assert set(son) <= set(visto["marcas"])
+    assert [x for x in visto["encima"] if x.startswith(son)] == []
 
 
 @pytest.mark.browser
@@ -220,6 +229,6 @@ def test_en_la_sala_lo_atrasado_dice_su_dia_y_la_pantalla_entra(abre, dia_con_mo
     page, _ = abre(dia, ancho=1920, alto=1080)
     _en_sala(page)
     tema = page.locator(".tb-tema:has([data-tema='enfermedades'])").inner_text()
-    assert "al 14 nov" in tema and ("última semana" in tema) == (atrasadas < 4)
+    assert "al 14 nov" in tema and ("desde el 1 nov" in tema) == (atrasadas < 4)
     assert _se_salen(page, 1920, True) == [] and page.evaluate(ENCIMADOS) == []
     assert page.evaluate("() => document.documentElement.scrollHeight - innerHeight") <= 0

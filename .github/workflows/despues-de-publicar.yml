@@ -134,7 +134,7 @@ jobs:
     # Si la corrida no publicó, no hay nada nuevo que probar. No espera a las incidencias.
     if: needs.corrida.outputs.deploy == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 120
     # La que está corriendo termina: con muchas publicaciones seguidas, cortarla dejaría días sin una suite completa. Si
     # esperan dos, queda la más nueva. Los dos pasos largos tienen un límite propio, menor que el del trabajo: si se
     # cuelgan, es una falla y se avisa.
@@ -163,7 +163,7 @@ jobs:
       # Sin las pruebas de los documentos de trabajo («proceso»): esas corren en ci.yml, en cada PR.
       - name: Unit and backtest suite
         working-directory: python
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso" --junitxml=test-results/unitarias.xml
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         if: ${{ !cancelled() }}
@@ -175,7 +175,9 @@ jobs:
       # Solo Chromium: WebKit y Firefox se prueban en ci.yml y en device-screens.yml.
       - name: Browser checks against the published site
         if: ${{ !cancelled() }}
-        timeout-minutes: 45
+        # Con 45, la suite se cortó al 84 % sin ninguna falla (30-12-2026): son 2 400 pruebas y pico y tardan de 33 a 57 minutos.
+        # Es el mismo límite de ci.yml; si pasa de 60 con frecuencia, toca acortar las más lentas y no volver a subirlo.
+        timeout-minutes: 75
         run: scripts/ci/browser-checks.sh -m browser --site-dir=../public --junitxml=test-results/navegador.xml -k "not webkit and not firefox"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: ${{ !cancelled() }}

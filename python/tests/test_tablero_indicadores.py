@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from test_geo_console import _need_node
+from test_tablero_maqueta import con_marcas
 from test_tablero_pantallas import (  # noqa: F401
     AXE,
     DESBORDES,
@@ -106,13 +107,13 @@ def test_si_la_fuente_calla_uno_propio_dice_que_no_hay_dato_y_no_repite_el_de_an
 
 @pytest.mark.browser
 def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
-    page, _ = abre()
+    page, _ = abre(periodo=None)
     _abre_ventana(page).locator("[data-compara]").click()
     barra = page.get_by_role("group", name="Comparar diseños")
     expect(barra).to_contain_text("Diseño 1 de 6")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     page.keyboard.press("Enter")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-cabe tb-con-desglose")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     assert _guardada(page) is None
     page.get_by_role("button", name="Volver al mío").click()
@@ -122,14 +123,27 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     page.get_by_role("button", name="Quedarme con este").click()
     expect(barra).to_have_count(0)
     page.reload()
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe")
     expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
 
 
+# Hasta dónde puede bajar ``e``: el borde de su sección o, dentro de una caja que se corre y cabe en ella, el final de lo que esa caja recorre.
+BAJA_HASTA = """(e, p) => {
+  let c = e.parentElement;
+  while (c && !c.matches('.tb-panel') && !/auto|scroll/.test(getComputedStyle(c).overflowY)) c = c.parentElement;
+  if (!c || c.matches('.tb-panel')) return p.bottom;
+  const k = c.getBoundingClientRect();
+  return k.bottom > p.bottom + 1 ? p.bottom : k.top - c.scrollTop + c.scrollHeight;
+}"""
+
+
 def _sobresale(page, ancho: int) -> list:
-    """Lo que no cabe en su sección o en el ancho. La página puede ser más alta que la ventana, y la tabla se corre dentro de su cuadro."""
-    sin_tabla = DESBORDES.replace("'*:not(.visually-hidden)'", "'*:not(.visually-hidden, .tb-mapa-t, .tb-mapa-t *)'")
-    return [x for x in page.evaluate(sin_tabla) if x[0] != "ventana" or x[1] > ancho]
+    """Lo que no cabe en su sección o en el ancho, o no se alcanza corriendo su caja (T591). La página puede ser más alta que la ventana, y la tabla se corre dentro de su cuadro."""
+    mide = DESBORDES
+    for antes, ahora in (("'*:not(.visually-hidden)'", "'*:not(.visually-hidden, .tb-mapa-t, .tb-mapa-t *)'"), ("r.bottom > p.bottom + 1", f"r.bottom > ({BAJA_HASTA})(e, p) + 1")):
+        assert antes in mide
+        mide = mide.replace(antes, ahora)
+    return [x for x in page.evaluate(mide) if x[0] != "ventana" or x[1] > ancho]
 
 
 def _distintos_de(uno: str, todos: dict) -> dict:
@@ -170,6 +184,7 @@ def test_el_semaforo_dice_su_color_con_palabras_de_quien_es_y_por_que(abre, dia_
     """Los cortes son los publicados. Si el equipo los cambia, esta prueba sigue: compara la pantalla con lo que dice la ventana."""
     page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
     page.emulate_media(color_scheme=tema)
+    con_marcas(page)
     bandera = _kpi(page, "dengue").locator(".tb-sem")
     color = bandera.locator(".visually-hidden").text_content().split(",")[0]  # a la vista, solo su color y su forma
     assert color in ("Rojo", "Ámbar", "Verde")
@@ -213,13 +228,14 @@ def test_con_el_semaforo_la_pantalla_y_la_sala_siguen_cabiendo(abre, dia_real, a
 
 
 @pytest.mark.browser
-def test_en_la_sala_las_muertes_de_cada_enfermedad_van_en_un_renglon(abre, dia_real):  # noqa: F811
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_en_la_sala_las_muertes_de_cada_enfermedad_van_en_un_renglon(abre, dia_real, request, letra):  # noqa: F811
     """Partidas, «3218» y «muertes» se leen de lejos como dos datos, y con cuatro cifras apenas caben."""
     docs = _con_dengue_en_alza(dia_real)
     for i in docs["externo"]["indicadores"]:
         if i["id"] in ("dengue-muertes:PE", "leptospirosis-muertes:PE", "diarreas-muertes:PE"):
             i["valor"] = 3218
-    page, _ = abre(docs, ancho=1920, alto=1080)
+    page, _ = abre(docs, ancho=1920, alto=1080, nav=request.getfixturevalue(letra))
     _en_sala(page)
     alto = "(l) => l.filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize))"
     renglones = page.locator(".tb-kpi-b .tb-muertes").evaluate_all(alto)
@@ -237,7 +253,7 @@ def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):
     expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     assert page.evaluate(NUMEROS) == de_siempre
     page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe tb-con-propios")
     _en_sala(page)
     expect(page.locator(".tb-mia")).to_have_count(0)
 

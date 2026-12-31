@@ -113,7 +113,7 @@ def _corte(celdas: list[str]) -> Optional[dict]:
     if estado == "anulado":
         return None
     inicio = _hora(celdas[9])
-    return {"dep": _departamento(celdas[3]), "inicio": iso(inicio),
+    return {"estado": estado, "dep": _departamento(celdas[3]), "inicio": iso(inicio),
             "fin": iso(_fin(inicio, _hora(celdas[10]), _hora(celdas[11]))), "anotado": iso(_hora(celdas[7], "%d/%m/%y %H:%M:%S")),
             "tipo": tipo, "servicio": servicio, "motivo": celdas[14].lower(), "empresa": _empresa(celdas[4], celdas[5])}
 
@@ -149,8 +149,8 @@ def tabla(cuerpo: bytes) -> dict[str, dict]:
 def _conocidos(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     """La lista del último mes. Una vez al día se rehace: una empresa puede haber cambiado la hora de un corte viejo."""
     guardado = ctx.estado.get("sunass")
-    if guardado and ("empresas" not in guardado or any("tipo" not in c for c in guardado["cortes"].values())):
-        guardado = None  # una memoria de antes de leer el tipo de interrupción o las empresas: se rehace
+    if guardado and ("empresas" not in guardado or any("estado" not in c for c in guardado["cortes"].values())):
+        guardado = None  # una memoria de antes de leer el estado del registro o las empresas: se rehace
     if guardado and horas(ctx.ahora, desde_iso(guardado["completa"])) < 24:
         return guardado, []
     try:
@@ -193,11 +193,13 @@ def _cortes(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
     desde = iso(ctx.ahora - timedelta(days=DIAS_CORTOS))
     # Uno reciente que ya no figura fue anulado; uno viejo se conserva hasta la hora en que prevé terminar.
     todos = {k: c for k, c in guardado["cortes"].items() if c["inicio"] < desde} | recientes
-    # Los que terminaron hace poco también se guardan: la hora en que volvió el agua dice si otro corte de la zona lo continúa.
-    vigentes = {k: c for k, c in todos.items() if c["fin"] > desde}
-    ctx.estado["sunass"] = {**guardado, "cortes": vigentes}
+    # Los que terminaron hace poco también se guardan: la hora en que volvió el agua dice si otro corte de la zona lo continúa. Y los
+    # repetidos: si la empresa corrige o anula el que vale, el otro vuelve a contar.
+    ctx.estado["sunass"] = {**guardado, "cortes": {k: c for k, c in todos.items() if c["fin"] > desde}}
+    fuera = detalle.repetidos(todos, "estado", lambda c: tuple(c[k] for k in ("empresa", "fin", "tipo", "servicio", "motivo")))
+    ctx.capas["sunass-repetidos"] = sum(_en_curso(todos[k], ctx.ahora) for k in fuera)
     ctx.capas["sunass-calladas"] = _calladas(guardado["empresas"], recientes, ctx.ahora)
-    return todos, dichos
+    return {k: c for k, c in todos.items() if k not in fuera}, dichos
 
 
 def _en_curso(corte: dict, ahora: datetime) -> bool:
@@ -270,9 +272,10 @@ def _dia(t: datetime) -> str:
     return f"{t.astimezone(LIMA):%d/%m}"
 
 
-def _aclara(calladas: dict[str, tuple[str, datetime]]) -> str:
+def _aclara(calladas: dict[str, tuple[str, datetime]], repetidos: int) -> str:
     quienes = ", ".join(f"{e} (desde el {_dia(t)})" for e, t in calladas.values())
-    return "Según la hora de reposición que prevé cada empresa, sin confirmar" + (f". No anotan: {quienes}" if quienes else "")
+    return ("Según la hora de reposición que prevé cada empresa, sin confirmar" + (f". No anotan: {quienes}" if quienes else "")
+            + (f". Sin contar registros que su empresa volvió a anotar: {repetidos}" if repetidos else ""))
 
 
 def cortes_de_agua(ctx: Contexto) -> Lectura:
@@ -289,7 +292,7 @@ def cortes_de_agua(ctx: Contexto) -> Lectura:
     calladas = ctx.capas["sunass-calladas"]
     for d in departamentos():
         out += [_callao(cortes, dudosos, hasta, tarde)] if d == CALLAO else _de_departamento(d, cortes, hasta, tarde, calladas.get(d))
-    return Lectura(out, hasta, None, tarde or _aclara(calladas), dichos)
+    return Lectura(out, hasta, None, tarde or _aclara(calladas, ctx.capas["sunass-repetidos"]), dichos)
 
 
 def _fichas(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
@@ -302,7 +305,7 @@ def _fichas(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
     return ctx.capas["sunass-fichas"]
 
 
-def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], hasta: datetime, duran: dict[str, float]) -> tuple[list[dict], list[tuple[str, str]]]:
+def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], hasta: datetime, duran: dict[str, detalle.Seguidas]) -> tuple[list[dict], list[tuple[str, str]]]:
     """Los cortes que vienen. Si la tabla es vieja o una de sus horas no se lee faltan ellos, no los que ya están en curso."""
     if not fichas:
         return [], []
@@ -313,7 +316,7 @@ def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], 
         return [], [("tablero-fila-ilegible", f"no se listan los cortes anunciados: {exc}")]
 
 
-def _con_detalle(codigo: str, c: dict, ficha: Optional[dict], duran: dict[str, float]) -> dict:
+def _con_detalle(codigo: str, c: dict, ficha: Optional[dict], duran: dict[str, detalle.Seguidas]) -> dict:
     """Un corte en curso con su distrito. El color mide las horas sin agua: uno solo de desagüe no lo lleva."""
     uno = detalle.agrega(_uno(codigo, c), c, ficha, duran)
     return uno if _es_agua(c) else {**uno, "nivel": None}

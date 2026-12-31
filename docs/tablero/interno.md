@@ -14,14 +14,18 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 
 | Ruta | Quién | Responde |
 |---|---|---|
-| `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
+| `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, hechos, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
-| `GET estado` | Quien lee los nueve tipos (`lectura`, `seguimiento`) | `{externo, interno, prospectiva}` y `ETag`; `null` si nunca llegó. Con `If-None-Match` igual, 304 |
-| `GET ayer` | Los mismos | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
-| `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
-| `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
-| `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
-| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
+| `GET estado` | Quien tiene alguna pantalla | `{externo, interno, hechos, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
+| `GET ayer` | Quien además ve lo interno | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
+| `GET actualizacion`, `POST actualizacion` | Quien tiene `pedir_datos` y alguna pantalla | Pedir una lectura de las fuentes de afuera, o por qué ahora no se puede ([pedir datos](pedir-datos.md)) |
+| `GET externo` | Quien escribe `registro_externo` | El documento oficial tal cual, con `ETag`, para que la consola compare antes de guardar. Pide *escribir* y no *leer*: nadie más lo necesita |
+| `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}`. Con `&demo=1`, los ejemplos de un tipo que ya se carga de verdad |
+| `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado. Con `soloHistorial: 1`, el dato era de una hora anterior a la del vigente: quedó en el historial y no cambia lo que se ve ([cuál vale](#cuál-versión-vale)) |
+| `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna. `soloHistorial` dice cuántas no cambiaron lo que se ve |
+| `GET historial?id=&antes=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora, de a 200: si `sigue` no es nulo hay más, y se piden con `antes=` y ese número; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
+| `GET cuentas`, `POST cuentas` `{accion, usuario, expectedRev, cuenta?}`, `GET cuentas/ingresos?usuario=`, `GET cuentas/registro`, `GET cuentas/exportar?que=` | `admin` | Las cuentas, sus cambios, desde dónde entra cada una, el registro de uso y su CSV ([cuentas](#las-cuentas)) |
+| `POST invitacion` `{token, crear?}` | Quien tiene el enlace | De quién es la invitación; con `crear: true`, la contraseña, una sola vez |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
 | `POST ingesta/externo`, `POST ingesta/publico`, `POST ingesta/prospectiva`, `POST ingesta/tormentas`, `POST ingesta/radar` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los tres primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas y el de radar, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardar esos y el público se borra el anterior |
 | `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdePublico", "horasDesdeTormentas", "horasDesdeRadar"}` |
@@ -38,7 +42,7 @@ minúsculas, números o guiones.
 | 400 | Datos por corregir: `fallas: [{fila, campo, mensaje}]`. No se guardó nada |
 | 401 / 403 | Sin sesión / la cuenta no tiene ese permiso, o la petición viene de otro sitio |
 | 409 | Otra persona guardó antes (`vigente` y `conflictos` traen lo suyo), o el registro no corresponde al modo |
-| 413 | Más de 32 KB por envío, 768 KB en `registros/lote` o 1 MB en la ingesta |
+| 413 | Más de 32 KB por envío, 768 KB en `registros/lote` o 1,5 MB en la ingesta |
 | 422 | Se confirmó tres veces seguidas sin cambios: hay que revisar campo por campo y enviar `revisado: true` |
 | 428 | Falta `expectedRev` (0 si el registro es nuevo) |
 | 429 | Tras 8 ingresos fallidos por usuario o 30 por IP en 15 minutos, o si una cuenta guardaría más de 5000 filas en una hora |
@@ -65,6 +69,16 @@ valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan la
 publicación siguiente. En la dirección de un despliegue (`<código>.enso-peru.pages.dev`) la ingesta responde 403: ese despliegue recuerda los secretos de su día. Si faltan, solo esa entrada
 responde 503.
 
+### Cuál versión vale
+
+Vale el dato más nuevo **por su hora** (`corte`), no el último que se guardó:
+
+- Uno de antes, guardado después, queda en el historial y no cambia lo que se ve. La consola lo avisa antes de enviarlo y lo dice al guardar.
+- Con la misma hora, o hasta 5 minutos antes, vale el último que se guardó: es una corrección o un reloj atrasado.
+- Si lo que vale tiene mal la hora, se corrige guardándolo de nuevo con la hora de ahora. No puede quedar uno con fecha futura: más de 5
+  minutos adelante se rechaza.
+- Si un formulario pasó más de una hora abierto y nadie tocó la hora del dato, la consola pregunta antes de ponerle la de ahora.
+
 ### Cómo leer `faltantes`
 
 El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registros`** y además está en `faltantes` con
@@ -83,7 +97,7 @@ documento entero siempre sale con la lista; una copia guardada antes de ese día
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
 memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
-`TABLERO_MODO`.
+`TABLERO_MODO` y `TABLERO_HECHOS`.
 
 ## La consola
 
@@ -117,6 +131,61 @@ de falsas alarmas por la simplificación.
 En un campo con decimales, un número con dos lecturas posibles, como «3,800», se devuelve para que la persona lo escriba sin
 separar los miles. En un campo entero se lee 3800.
 
+## Los hechos externos a mano
+
+Lo que dijo una fuente pública y el tablero no lee solo, o los detalles que le faltan a un dato oficial. Los campos están en
+`public/admin/tablero-campos.js` y en [el esquema](contrato/interno.schema.json).
+
+| Campo | Regla |
+|---|---|
+| `fuenteClase` | `campo`, lo que vio el equipo, puede ser interno: solo lo ve quien ve lo interno y quien lo escribió, en las pantallas y en la consola |
+| `fuente`, `vigenteHasta` | Siempre. Un hecho sin fuente no entra, y ninguno queda para siempre |
+| `ambito` | El lugar se busca por su nombre y la consola pone el código. El servidor rechaza un código que el INEI no tiene |
+| `confirmacion` | `confirmado` o `por_confirmar`. Lo que está por confirmar se ve, pero no sube el color de un tema: por eso no admite `rango` |
+| `valor` y `unidad` | Un conteo. Va con su unidad y **nunca se suma** a una cifra oficial |
+| `danos` | Solo con fuente `institucion` o `medio`. Siete cifras, con las definiciones del [EDAN Perú](https://faolex.fao.org/docs/pdf/per182784anx.pdf): vacío es «no se sabe» y 0, que no hubo |
+| `detalle` | Lo leen las pantallas. La `nota`, no: queda en la consola |
+| `situacion` | `en_curso`, `termino` o `anulado`. Lo anulado sale de las pantallas y sigue en el historial |
+| `referencia` | El `id` del dato oficial que detalla. La consola lo sugiere; decide la persona |
+| `enlace` | Solo `https://`. No se suben archivos |
+
+**Dónde se ven.** En el detalle de cada tema, arriba, en «Anotado por el equipo»: quién lo dijo, si está confirmado, desde
+cuándo, hasta cuándo vale, los daños y el dato oficial al que se refiere. Lo oficial va debajo, aparte.
+
+**Cómo viajan.** En `estado.hechos` (`tablero-hechos/1`: `{schema, generadoEn, total, hechos}`), aparte de `interno` y sin
+autor, revisión ni nota: los campos que salen están nombrados uno por uno en `functions/_lib/tablero-hechos.js`. Así los recibe también
+quien no puede ver lo interno. Van los 300 más nuevos y `total` dice cuántos hay de los que esa cuenta puede ver.
+
+**La nota y el autor.** En `registros`, `historial`, `exportar` y el choque entre dos personas, solo los recibe quien ve lo interno o quien
+escribió esa revisión; los demás reciben `autor: null` y la nota vacía. Si otra cuenta edita el hecho, la nota de antes queda en el historial.
+
+**Códigos de agencia.** `hecho`, `detalle`, `fuente`, `unidad` y el nombre del lugar se rechazan si, después de «agencia», «sede», «cajero»,
+«almacén» u «oficina», viene una palabra con cifras, exista o no. A quien ve lo interno se le compara además con el catálogo. A quien no lo ve, nunca:
+el rechazo le diría qué códigos existen.
+
+**Una página de antes de estos campos** recibe 409 si va a escribir sobre un hecho que ya los tiene: los borraría.
+
+**`TABLERO_HECHOS`.** En modo `demo` todo lo que se carga es inventado y las pantallas no lo muestran junto a datos oficiales
+de verdad. Con `TABLERO_HECHOS` = `real`, los hechos externos se guardan como reales aunque `TABLERO_MODO` siga en `demo`; las
+agencias, las personas y lo demás siguen siendo inventados. Sin la variable, o con otro valor, todo queda como antes. Quitarla
+los esconde sin borrarlos. Con ella y `TABLERO_MODO` = `demo`, un hecho de verdad con
+`fuenteClase` `campo` se rechaza y el formulario no lo ofrece: puede ser interno. Con ella, cada envío dice `demo: false` o `demo: true`; si falta, 409. `GET me` dice en `hechos` cuál rige, y la consola lo muestra en la franja de arriba.
+
+**Posibles repetidos.** Antes de guardar, el navegador compara el hecho con lo oficial y con lo ya anotado: mismo tema, lugares que se
+contienen y no más de 3 días de diferencia. Solo avisa: no une, no borra y no impide guardar. Si no pudo comparar, dice por qué.
+
+**Los registros de antes** se leen con el formulario nuevo: siguen en curso, sin detalle ni daños, y «por confirmar» salvo que
+trajeran un nivel de la institución. Uno con cifra y sin unidad se lee, pero para volver a guardarlo hay que escribir la unidad.
+
+**Volver a la versión anterior** con hechos ya guardados (probado contra la de `cb0f9b89`, con un hecho en cada tema nuevo): nada falla ni se
+borra. Con `TABLERO_MODO` = `demo` esa versión no los muestra ni deja editarlos, y al volver a publicar esta reaparecen. Con `real` los muestra
+como los de antes, también en los temas nuevos, pero no entiende `situacion` ni `confirmacion`: los anulados vuelven a verse y los que están por
+confirmar no lo dicen. Lo que se edite ahí pierde los campos nuevos, que quedan en el historial. Antes de volver atrás en `real`, conviene poner a los
+anulados una fecha de `vigenteHasta` que ya pasó.
+
+**Lo que el esquema no dice.** Un nivel «por confirmar», una cifra sin unidad y daños con otra clase de fuente cumplen el esquema; los rechazan
+el formulario y el servidor.
+
 ## Quién lee y quién escribe
 
 La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuenta puede tener varios roles.
@@ -131,12 +200,106 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `entorno` | seguridad, gestion_riesgo, canales | lectura, seguimiento |
 | `inspeccion` | gestion_riesgo | lectura, seguimiento, mantenimiento |
 | `medida` | seguimiento, admin | todos |
-| `registro_externo` | seguimiento, gestion_riesgo | todos |
+| `registro_externo` | externo; en las cuentas del secreto, también seguimiento y gestion_riesgo | todos |
 
-`admin` configura, pero no ve la salud del personal.
+`pedir_datos` no lee ni escribe ningún tipo: solo da el botón [«Pedir datos»](pedir-datos.md) en las pantallas que la cuenta ya ve.
+
+`admin` configura, pero no ve la salud del personal. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
+«Detalle» o «Indicadores». Al dar uno de esos permisos la consola lo avisa, la cuenta queda con la marca «Lee salud del personal» y el registro lo dice.
+Eso alcanza en `demo`. Con `TABLERO_MODO=real` haría falta que lo apruebe una segunda persona, y mientras eso no esté hecho el servidor no la da a nadie desde la consola: ni al
+crear, cambiar, alargar, reactivar o invitar, ni al abrir una invitación que quedó pendiente. Una cuenta de la consola que la tenga desde `demo` queda cerrada: no entra, su sesión deja de valer y sale en «Por atender» hasta que se le
+quite ese permiso, lo que siempre se puede. Las de `TABLERO_USERS` siguen igual, y las que la leen no se pueden pasar a la consola. **Antes de pasar a `real`**,
+revisar el filtro «Lee salud del personal» para que nadie se quede afuera sin saberlo.
+
+## Las cuentas
+
+Hay dos orígenes, y conviven:
+
+| Origen | Dónde está | Quién la cambia |
+|---|---|---|
+| Secreto | `TABLERO_USERS`, en Cloudflare. Las de siempre: misma contraseña y mismos permisos | Quien entra a Cloudflare. Las que ahí tienen `admin` son las **cuentas de rescate**: el sitio no las cambia nunca |
+| Consola | La tabla `cuentas` de `TABLERO_DB` | Quien administra, en la pestaña «Cuentas». Nadie cambia la suya |
+
+Si un usuario está en los dos, vale la consola, salvo que sea de rescate. Cambiar desde la consola una cuenta del secreto la
+pasa a la tabla con la misma contraseña.
+
+**Qué lleva una cuenta:** usuario, nombre y correo (opcionales, cada uno por separado), `permisos` `{roles, pantallas, interno}`, desde cuándo y hasta cuándo
+(`desde`, `vence`) y estado (`activa`, `suspendida`, `baja`). Las pantallas son `amanecio`, `viene`, `detalle` e `indicadores`;
+lo público no pide cuenta. Sin pantallas no se ve ninguna. Lo externo va entero a cualquier pantalla, porque son datos
+oficiales ya publicados y la cinta de alertas no se le puede esconder a nadie. La proyección va solo con `viene`, y lo interno, solo con `interno` y
+solo los tipos que usan esas pantallas.
+
+| Tabla | Una fila por | Para qué |
+|---|---|---|
+| `cuentas` | usuario | Lo de ahora. El correo, si lo hay, no se repite entre las que no son baja. Sin nombre o sin correo se guarda nulo |
+| `cuentas_historia` | (usuario, `rev`) | Cada cambio de permisos. Solo se agrega: dos disparadores rechazan cambiar o borrar. No lleva nombre ni correo |
+| `cuentas_guardia` | una sola | Su `CHECK` anula el cambio que dejaría a nadie administrando sin plazo |
+| `invitaciones` | usuario | La huella del enlace y hasta cuándo sirve: 72 horas, una vez |
+| `vistos` | (sesión, qué) | Para anotar una vez por sesión, y no en cada consulta, qué se miró |
+| `actualizaciones` | pedido de datos | Los del último día, para que haya uno a la vez y se respeten las pausas ([pedir datos](pedir-datos.md)) |
+
+Son tablas nuevas: ninguna de las que existían cambia. Se crean solas en el primer uso.
+
+**Lo que ve cada quien en la página.** Solo sus pestañas; un enlace a una pantalla que no incluye queda como texto, y una dirección guardada
+lleva a la primera que sí, con el motivo. Sin lo interno, «Frente interno» no sale ni en «Personalizar», y lo demás toma su ancho. El permiso
+manda sobre la vista guardada en el navegador, que no se borra: ahí puede entrar después otra persona. Un cambio de permisos se nota en la
+consulta siguiente, en menos de un minuto.
+
+**Antes de publicarlo por primera vez.** Crear los tres índices de `auditoria` escribe 3 filas por cada fila que ya tiene, y el plan gratuito da
+100 000 al día. Contarlas en la consola de D1 con `SELECT COUNT(*) FROM auditoria`; si pasan de 10 000, crear antes un índice por día con
+las órdenes `CREATE INDEX` de `functions/_lib/tablero-base.js`.
+
+**Volver atrás sin dejar a nadie afuera.** Al publicar la versión anterior:
+
+| Cuenta | ¿Entra? |
+|---|---|
+| Del secreto, nunca cambiada en la consola | Sí, como siempre |
+| De rescate | Sí. Solo si antes tuvo una fila en `cuentas`, no: ver abajo |
+| Creada en la consola | No, hasta que se vuelva a publicar esta versión: la anterior no la conoce |
+| Del secreto que ya pasó a la consola | No, a propósito: ahí tendría los permisos que se le quitaron. Lo impide el disparador `sesiones_solo_del_panel` |
+
+Para que entren también las que pasaron, en este orden:
+
+1. Sacar de `TABLERO_USERS` las cuentas suspendidas, vencidas o dadas de baja en la consola. Si no, vuelven a entrar.
+2. Publicar la versión anterior. Mientras esta siga publicada, su limpieza de cada hora repone el disparador.
+3. En la consola de D1: `DROP TRIGGER sesiones_solo_del_panel`.
+
+Al volver a esta versión el disparador se repone solo, a más tardar una hora después del primer ingreso o envío. Para no esperar, se pega en la
+consola de D1:
+
+```sql
+CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_panel BEFORE INSERT ON sesiones
+  WHEN NEW.role NOT LIKE 'panel:%' AND NEW.role NOT LIKE 'rescate:%' AND EXISTS (SELECT 1 FROM cuentas WHERE usuario = NEW.username)
+  BEGIN SELECT RAISE(ABORT, 'la cuenta se maneja desde la consola'); END;
+```
+
+No hace falta borrar ninguna tabla.
+
+**Solo en la dirección del sitio.** Cloudflare deja abierto cada despliegue anterior en su propia dirección. Ahí solo responde lo público:
+entrar, abrir una invitación o usar una sesión da 403 y dice cuál es la dirección.
+
+### Quién entró, cuándo y desde dónde
+
+De cada ingreso, bueno o fallido, y de cada contraseña creada, se guardan la hora, la IP, el país, la región y la ciudad que calcula Cloudflare, la red (por ejemplo, el
+operador) y el navegador con su sistema. Nada de eso le pide permisos ni pasos a quien entra, y no se usan huellas del equipo ni la ubicación del
+teléfono. «Ver ingresos» muestra, por cuenta, cuántas veces y en cuántos días distintos entró, y si entró desde un país donde no se la
+había visto en 30 días: sale en la lista, en «Por atender». Cada persona ve al entrar cuándo y desde dónde fue su ingreso anterior.
+
+La IP, el lugar, la red y el navegador se borran a los 30 días. Quién entró y cuándo, no. La ubicación por IP es aproximada: con datos móviles o una VPN
+puede salir otra ciudad o país. Por eso avisa y no bloquea.
+
+**¿Alcanzaba con ajustes de Cloudflare?** No, por dos motivos: Cloudflare no sabe qué cuenta entró, solo desde qué IP; y el cortafuegos, el
+límite de solicitudes y el modo contra robots se aplican a un dominio propio, no a `pages.dev`
+([dominios en Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/)). Lo que sí se puede sumar con ajustes es
+[Cloudflare Access](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain) delante de la consola: un segundo candado, con un paso más al entrar.
+Contra robots ya están el bloqueo de 15 minutos tras los intentos fallidos y las contraseñas generadas al azar.
 
 La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
 valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.
+
+«Descargar CSV» baja el registro entero con el filtro puesto. El servidor lo da en partes de 5000 filas y la consola las junta; cada parte
+queda anotada como una descarga. Si una parte falla, no se guarda ningún archivo y la pantalla lo dice. Quien pide `cuentas/exportar?que=registro` por
+su dirección recibe una parte: si faltan filas, la última línea del archivo lo dice y `X-Tablero-Sigue` trae el `antes=` de la siguiente.
 
 ## Decisiones y lo que se cede
 
@@ -188,7 +351,8 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_USERS`.
 4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
-5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos.
+5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos. Para que
+   los [hechos externos a mano](#los-hechos-externos-a-mano) también lo sean, variable `TABLERO_HECHOS` = `real`.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
 7. **Tormentas** (opcional). Se calculan en una Mac, con su propio secreto, `TABLERO_TORMENTAS_TOKEN`: cómo se instala y dónde
    se pega, en [tormentas](../tormentas.md#el-reloj). Mientras no llegue un cálculo, su página dice que no hay ninguno.

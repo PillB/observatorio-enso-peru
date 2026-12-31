@@ -148,7 +148,7 @@ vínculos declarados. Para usarlos:
 - Las solicitudes a Functions cuentan contra el plan gratuito de Workers
   (100 000 al día); los archivos estáticos no.
 
-Hay seis Functions, todas bajo `/api/` (`functions/api/<ruta>/[[path]].js`,
+Hay siete Functions, todas bajo `/api/` (`functions/api/<ruta>/[[path]].js`,
 con la lógica en `functions/_lib/`). Los vínculos y secretos se cargan en
 el panel: *Workers & Pages → el proyecto → Settings → Bindings* (la base
 D1) y *Variables and Secrets* (los secretos y variables).
@@ -162,8 +162,10 @@ D1) y *Variables and Secrets* (los secretos y variables).
 | `/api/boletin/*` | Suscripción al boletín por correo (`#/boletin`): doble confirmación, preferencias (frecuencia y departamentos), baja en un clic (RFC 8058), la lista de suscritos que lee n8n para enviar y un diagnóstico para quien administra (`#/boletin?diagnostico`, con la clave de la lista: huellas de los secretos y prueba del webhook). Guarda correo, preferencias y fechas en la tabla `boletin_subs`; los topes contra abuso, en `boletin_limits` | La misma base `GEO_DB`; el secreto `BOLETIN_SECRET` (32 caracteres o más, firma los enlaces) y `BOLETIN_LIST_TOKEN` (24 o más, la clave con la que n8n lee la lista). Para enviar el correo de confirmación, o bien `BOLETIN_MAIL_WEBHOOK` y `BOLETIN_MAIL_WEBHOOK_SECRET` (el flujo de n8n que lo manda por Gmail) o bien `RESEND_API_KEY` y `BOLETIN_FROM`. Opcionales: `SITE_URL` (la dirección pública, para los enlaces) y `BOLETIN_DAILY_CAP` (correos de confirmación al día, por omisión 200; el flujo de n8n tiene su propio tope de 250, `max_dia`: por encima, hay que subir los dos). Sin `BOLETIN_SECRET` la página muestra el formulario cerrado y dice que está apagado. Ver [boletin.md](boletin.md#suscripción-por-correo) |
 | `/api/tablero/*` | Tablero estratégico: cada área carga su parte en `/admin/tablero.html` y las pantallas leen un solo documento con sesión. En modo demostración solo admite datos inventados | Su **propia** base D1, con el vínculo `TABLERO_DB`; los secretos `TABLERO_USERS` (cuentas, solo hashes) y `TABLERO_INGESTA_TOKEN` (32 caracteres o más, el mismo valor que el secreto de Actions); la variable `TABLERO_MODO` (`demo`; sin ella también es `demo`). Opcionales, juntas: `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` para exigir Cloudflare Access. Pasos en [tablero/interno.md](tablero/interno.md#puesta-en-marcha) |
 
+| `/api/qa/*` | Reportes de problemas: los recibe del sitio y los muestra en `/admin/reportes.html`, con las cuentas del tablero. Apagada mientras falten `QA_DB` o `QA_SECRETO` | Su **propia** base D1, con el vínculo `QA_DB`; el secreto `QA_SECRETO` (32 caracteres o más, para los topes). Opcionales: `QA_AVISOS` (secreto: las direcciones que reciben los correos, separadas por comas) y `QA_PUBLICO` (`si` abre los reportes sin cuenta). Pasos en [qa-reportes.md](qa-reportes.md#encenderlo) |
+
 Sin `DOCS_GITHUB_TOKEN`, la consola de documentos dice «La subida no está
-configurada» y la API responde 503 al subir. Las rutas, menos la del tablero, escriben en la
+configurada» y la API responde 503 al subir. Las rutas, menos la del tablero y la de los reportes, escriben en la
 misma base D1, y el cupo gratuito de D1 (100 000 filas escritas al día) es
 por cuenta: por eso la analítica tiene un tope de 20 000 sumas al día
 (`DAILY_CAP` en `functions/_lib/ab.js`) y la medición del uso uno de 30 000
@@ -182,7 +184,8 @@ escrituras a las consolas. `ASSETS` (los archivos del sitio, con el que las cons
 | `functions/_lib/uso.js` (`/api/uso/*`) | `GEO_DB` (tabla `uso_daily`); `GEO_USERS` para la sesión que pide la lectura |
 | `functions/_lib/boletin-subs.js` (`/api/boletin/*`) | `GEO_DB` (tablas `boletin_subs`, `boletin_limits` y `boletin_flujo`), `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `SITE_URL`, `BOLETIN_DAILY_CAP` |
 | `functions/_lib/sesion.js` | Nada propio: recibe la base, la cookie y las cuentas de cada consola |
-| `functions/_lib/tablero*.js` (`/api/tablero/*`) | `TABLERO_DB`, `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_TORMENTAS_TOKEN`, `TABLERO_TORMENTAS_RESPALDO_TOKEN`, `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD`, `ASSETS` (la lista de distritos) |
+| `functions/_lib/tablero*.js` (`/api/tablero/*`) | `TABLERO_DB`, `RELOJ` (vínculo de servicio), `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_TORMENTAS_TOKEN`, `TABLERO_TORMENTAS_RESPALDO_TOKEN`, `TABLERO_MODO`, `TABLERO_HECHOS`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD`, `ASSETS` (la lista de distritos) |
+| `functions/_lib/qa*.js` (`/api/qa/*`) | `QA_DB`, `QA_SECRETO`, `QA_AVISOS`, `QA_PUBLICO`; la sesión, de `TABLERO_DB`; el correo, de `BOLETIN_MAIL_WEBHOOK` y `BOLETIN_MAIL_WEBHOOK_SECRET` |
 | `python/enso/geo_overrides.py` | `GEO_OVERRIDES_URL` (lo fija el flujo diario con Cloudflare) |
 | `.github/workflows/watchdog.yml` | `SITE_URL`, `TORMENTAS` (con `no`, no avisa de las tormentas) |
 | `python/tools/cloudflare_pages.py` | Crea el proyecto si falta y devuelve su dirección |

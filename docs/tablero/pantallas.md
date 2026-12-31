@@ -36,8 +36,11 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   no la da: no se pone un porcentaje propio.
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
   tarjeta lo nombra debajo (`otrosAltos`). Una laguna glaciar se nombra desde amarillo, a pedido del equipo; las verdes van plegadas en su detalle, con su estado.
-* **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
-  peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
+* **Subió, bajó o sigue igual.** Al lado del número, ▲, ▼ o – si no cambió. La flecha dice hacia dónde fue y el color, qué tan grande es lo
+  que empeora: verde si mejora; gris si no cambia o empeora poco, ámbar si empeora moderadamente y rojo si empeora mucho, según los [umbrales propuestos](umbrales/README.md) (`gradoDe`). Sin una lectura anterior comparable no hay marca (`giro`).
+* **Los cortes de luz van en grande, como los de agua**, a pedido del equipo (30 de diciembre de 2026). Con tres cifras queda media fila vacía: ahí van Alimentos y Papa (`tb-al-lado`), y así la tarjeta casi no crece. En una
+  ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 aún sin retorno» no dice «sin luz»: una de cada cuatro fallas nunca recibe su hora de retorno, y otras ya la anuncian y todavía no llega. Un dato atrasado de Alimentos o Papa lo dice en cualquier tamaño, con su fecha. Con 0 dice «registrados», porque
+  las empresas registran tarde; con una copia, «es una copia»; si solo se atrasó, su motivo. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
 * **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más. La de electricidad ya llega de OSINERGMIN; si un día no responde, se dice. No cuenta en «Dónde coinciden».
 * **Al tocar un tema** se abren sus números con su explicación, sus filas y dónde pasa: departamento y, al abrirlo, provincias. Al tocar una
   fila, sus lugares, su hora y su fuente.
@@ -94,6 +97,9 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **Vías: tres colores.** Rojo, sin paso (el reporte dice «interrumpido»). Con «restringido», naranja si el reporte dice que se pasa por
   un carril, por horas o de manera limitada, o si el daño es de un puente; amarillo, las demás. Solo el rojo es crisis y entra en la
   cinta. Los colores son del equipo (`COLOR` en `reciente.js`); la SUTRAN usa rojo y naranja, sin amarillo.
+* **Vías: dos cifras que cuadran.** Al lado del mapa de vías van el tránsito interrumpido y el tránsito restringido, las dos palabras del MTC; debajo, cada vía cerrada,
+  sin tocar nada, y la cuenta por departamento o por provincia, que termina en su total. Todas las cuentas salen de los conteos del reporte y no de la lista
+  (`capa-vias.js`). Si algo no suma se dice: «Provincia sin precisar» o «El reporte cuenta 15 y la lista trae 14».
 * **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
 * **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
   y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre
@@ -124,6 +130,8 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. Los cinco temas van primero, después el mapa. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
 * **Si algo falla.** Queda lo último que llegó, con su hora, y un aviso arriba. Al vencer la sesión se oculta lo interno, aunque no haya red. También avisa si lo externo tiene más de 3 horas o la proyección, más de 36.
+* **Sesión vencida.** La página deja de recibir datos: un solo aviso lo dice y pide ingresar, sin culpar a las fuentes. Mientras se mira, pregunta cada 5 minutos si hay sesión (`regreso.js`), y también al volver a la pestaña. Si la hay, sigue sola; si se abrió hace más de una hora, se carga de nuevo y trae el programa publicado, salvo en pantalla completa. Tras «Salir» o sin permiso no pregunta.
+* **Un número que venció** queda en «s/d», sin color, y dice «decía 55; no llegó otro» con la hora de esa cifra (`ultimo.js`). Un cero no se repite: se leería como calma.
 * **Modo sala.** Para un televisor: cambia entre las dos pantallas cada 30 segundos, se puede pausar y avisa 15 minutos antes de que venza la sesión.
 
 ## Indicadores
@@ -135,6 +143,7 @@ Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (
 * **Las aclaraciones van una vez.** Que no son avisos oficiales lo dice el título del panel, y lo de ejemplo, un rótulo en el panel que lo usa. En la fila queda solo lo que cambia cómo se lee ese número: «Modelo propio», «Criterio del tablero», «Borrador», «Atrasado» con su fecha. El motivo entero está en la ventana.
 * **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
 * **La red de medición** (`indicadores-estaciones.js`) tiene dos filas. Los pluviómetros que marcan cero donde debió llover van en «Desempeño»: es una duda, nunca «malogrado», y la fila cuenta los que no se pueden juzgar. Los ríos que ya se desbordaron por debajo del rojo van en «Riesgos» como «Historia», sin color: el rojo oficial manda y va al lado. `observatory.yml` copia los dos documentos de la rama `data-estaciones` en cada publicación.
+* **Los precios de combustible** (`combustibles.js`) son una métrica sin color: la mediana del país de tres combustibles, con su ventana por provincia ([combustibles.md](combustibles.md)).
 * **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».
 * **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte externo», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
 

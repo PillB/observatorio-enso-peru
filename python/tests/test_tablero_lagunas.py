@@ -179,6 +179,19 @@ def test_cuanto_falta_para_el_umbral(nivel, dice):
     assert fila["nivel"]["texto"].removesuffix(", medido el 28/12 a las 23:25").endswith(f"m s. n. m.{dice}")
 
 
+def test_sin_umbrales_publicados_dice_su_nivel_y_no_avisa():
+    lectura = lee(laguna_lazohuntay=lambda d: {**d, "thresholds": None})
+    assert filas(lectura)["Lazohuntay (Junín)"]["nivel"]["texto"] == "Naranja: 4646,02 m s. n. m., medido el 28/12 a las 23:25"
+    assert lectura.avisos == []
+
+
+@pytest.mark.parametrize("umbrales", [{}, {"umbral_min": 4643.0, "critico": 4646.0}])
+def test_si_los_umbrales_vienen_sin_el_critico_se_avisa(umbrales):
+    lectura = lee(laguna_lazohuntay=lambda d: {**d, "thresholds": umbrales})
+    assert filas(lectura)["Lazohuntay (Junín)"]["valor"] == 2
+    assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"]
+
+
 @pytest.mark.parametrize("cambia, falla", [
     (lambda l: [], FuenteCaida), (lambda l: [{**e, "semaforo": "morado"} for e in l], EscalaCambiada),
     (lambda l: [{**e, "codigo": f"X{n}"} for n, e in enumerate(l)], FuenteCaida)])

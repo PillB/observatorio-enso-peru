@@ -18,9 +18,9 @@ from typing import Callable, Iterable, Optional
 
 from .. import senamhi_idesep as idesep
 from ..avisos_cerrados import SHARE
-from ..geo import gazetteer, key
+from ..geo import gazetteer
 from ..zonas import by_unit
-from . import ext_autodema
+from . import ext_autodema, ext_avisos_dias
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
                        departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco,
                        indicador, iso, nivel, no_futura, numero, provincias)
@@ -50,11 +50,14 @@ def _fuente(id_: str, producto: str, url: str, clase: str, max_horas: float, dim
 AVISOS = _fuente("senamhi-avisos", "Avisos meteorológicos de lluvia, mapa de hoy", idesep.PAGE, "aviso", 3, "lluvia")
 #: Fenómenos (``cod_fen``) que no son lluvia: se citan en el detalle y no colorean la dimensión «lluvia». Un código que
 #: no está en ninguna de las dos listas cuenta como lluvia (el error ruidoso) y se avisa.
-LLUVIA, OTROS = {"1", "2", "3"}, {"5": "temperatura", "10": "viento"}
+LLUVIA, OTROS = {"1", "2", "3"}, {"5": "temperatura", "7": "friaje", "10": "viento"}
+#: El 7 es friaje: lo llevan los avisos 459 y 460, del 8 y el 9 de noviembre de 2026 en Madre de Dios, cuando llegó el decimoquinto del año.
 #: Se miran los 15 números anteriores al último conocido (unos diez días de avisos) y los 5 siguientes al último hallado.
 ATRAS, ADELANTE = 15, 5
 #: Los últimos números se vuelven a pedir siempre: prueban que la capa sigue contestando avisos que ya se vieron.
 TESTIGOS = 3
+#: Números que faltan en la cuenta de la temporada y se leen en cada corrida, después de los que rigen hoy.
+PENDIENTES_POR_CORRIDA = 10
 #: Sin un aviso nuevo en 7 días, en temporada de lluvias, la capa probablemente dejó de actualizarse.
 SILENCIO_HORAS = 7 * 24
 _QRY = re.compile(r"viewparams=qry:(\d+)_(\d+)_(\d+)")
@@ -108,11 +111,16 @@ class _Avisos:
 
     def _terminado(self, num: int, ultimo: int) -> bool:
         fin = self.memoria["fin"].get(str(num))
-        return bool(fin) and num <= ultimo - TESTIGOS and desde_iso(fin) < self.ctx.ahora
+        return bool(fin) and num <= ultimo - TESTIGOS and desde_iso(fin) < self.ctx.ahora and ext_avisos_dias.anotado(self.ctx.estado, self.anio, num)
 
     def _guarda(self, num: int, maps: list[dict]) -> None:
         self.vivos[num] = maps
         self.memoria["fin"][str(num)] = iso(max(m["until"] for m in maps))
+        self.anota(num, maps)
+
+    def anota(self, num: int, maps: list[dict]) -> None:
+        """Junto con ``fin``: si la lectura se cae en un número posterior, este no se vuelve a pedir y se perdería de la cuenta."""
+        ext_avisos_dias.anota(self.ctx.estado, self.anio, num, [m for m in maps if m["fen"] not in OTROS])
 
     def leer(self) -> dict[int, list[dict]]:
         conocido = self.memoria["ultimo"]
@@ -216,6 +224,37 @@ def _distintos(niveles: dict[str, int], por_lugar: dict[str, int]) -> dict[str, 
     return {d: n for d, n in todos.items() if n != por_lugar[d[:4]]}
 
 
+def _faltan(ctx: Contexto, anio: int, ultimo_anio: bool) -> list[int]:
+    """Los números de ese año que faltan en la cuenta. Si se perdió la memoria de un año que ya terminó, antes se busca su último."""
+    lector = _Avisos(ctx, anio)
+    if not ultimo_anio and not lector.memoria["ultimo"]:
+        lector.leer()
+        if not lector.memoria["ultimo"]:
+            raise FuenteCaida(f"no se encontró ningún aviso de {anio}")
+    return ext_avisos_dias.pendientes(ctx.estado, anio, lector.memoria["ultimo"])
+
+
+def _completa(ctx: Contexto) -> list[tuple[str, str]]:
+    """Lee los avisos que faltan en la cuenta de la temporada y, si ya no falta ninguno, la actualiza. Una falla aquí no toca los de hoy."""
+    este = ctx.ahora.astimezone(LIMA).year
+    try:
+        faltan = [(anio, num) for anio in range(ext_avisos_dias.INICIO.year, este + 1) for num in _faltan(ctx, anio, anio == este)]
+        for anio, num in faltan[:PENDIENTES_POR_CORRIDA]:
+            lector = _Avisos(ctx, anio)
+            lector.anota(num, lector.mapas(num))
+    except FuenteCaida as exc:
+        return [("tablero-avisos-sin-contar", f"la cuenta desde noviembre no se actualiza: {exc}")]
+    if quedan := faltan[PENDIENTES_POR_CORRIDA:]:
+        return [("tablero-avisos-sin-contar", f"la cuenta desde noviembre no se actualiza: faltan leer {len(quedan)} avisos")]
+    ext_avisos_dias.suma(ctx.estado, ctx.ahora)
+    return []
+
+
+def _cuantos(ctx: Contexto, lluvia: list[tuple], motivo: Optional[str]) -> dict:
+    """La fila del país: cuántos rigen hoy, sin color propio. Lo sumado desde noviembre se le agrega al final (``ext_avisos_dias``)."""
+    return indicador(ext_avisos_dias.FILA, "lluvia", "Avisos de lluvia vigentes", "avisos", AVISOS, dict(PERU), len(lluvia), ctx.ahora, atrasado=motivo)
+
+
 def avisos(ctx: Contexto) -> Lectura:
     lluvia, otros, fin = _separa(ctx)
     lluvia, niveles = _rigen(ctx, lluvia)
@@ -226,19 +265,22 @@ def avisos(ctx: Contexto) -> Lectura:
     motivo = "El SENAMHI no publica un aviso nuevo hace más de 7 días: puede que la capa no se actualice" if silencio else None
     filas = [indicador(f"aviso-lluvia:{c}", "lluvia", NOMBRE_AVISO, "nivel", AVISOS, ambito(c), por_lugar.get(c, 0) + 1,
                        ctx.ahora, nivel_=_nivel_aviso(por_lugar.get(c, 0)), atrasado=motivo)
-             for c in [*_lugares(por_lugar), *finos]]
+             for c in [*_lugares(por_lugar), *finos]] + [_cuantos(ctx, lluvia, motivo)]
     raros = sorted({m["fen"] for _, _, m in lluvia} - LLUVIA)
     dicho = [("tablero-fenomeno-nuevo", f"cod_fen sin clasificar, contado como lluvia: {raros}")] if raros else []
     solos = [f"{num}-{anio}" for anio, num, m in lluvia if m["closed"]]
     dicho += [("tablero-reemplazo-sin-ver", f"reemplazado, y no se ve el aviso nuevo; sigue contando: {solos}")] if solos else []
-    return Lectura(filas, ctx.ahora, detalle=_detalle_avisos(lluvia, otros), avisos=dicho)
+    return Lectura(filas, ctx.ahora, detalle=_detalle_avisos(lluvia, otros), avisos=dicho + _completa(ctx))
 
 
 # --- 2. Estaciones con umbral de lluvia -----------------------------------------------------------------------------------
 
 UMBRALES_URL = _capa("g_umbrales:umbrales_precipitacion",
                      "nombre,pp,umbral,pp_acum,umb_acum,hora,fecha,departamento,provincia,distrito,control")
-UMBRALES = _fuente("senamhi-umbrales", "Umbrales de precipitación por estación", UMBRALES_URL, "observado", 2, "lluvia")
+#: 3 h: la lectura viene por hora cerrada (hasta 1 h) y el tablero la vuelve a leer cada hora y media, más lo que tarda la corrida. Con 2 h
+#: vencía en cada vuelta sin que nada fallara. Cuándo una estación cuenta como muda es otra cosa, y sigue en ``HORAS_ESTACION``.
+UMBRALES = _fuente("senamhi-umbrales", "Umbrales de precipitación por estación", UMBRALES_URL, "observado", 3, "lluvia")
+HORAS_ESTACION = 2
 #: Una lluvia horaria o acumulada fuera de este rango es una falla del sensor (récord mundial en 24 h: 1825 mm, OMM).
 MM_POSIBLES = (0, 1825)
 
@@ -277,7 +319,7 @@ def superada(p: dict) -> Optional[bool]:
 
 def _estacion_umbral(p: dict, ahora: datetime) -> dict:
     hora, pasa = no_futura(_hora_umbral(p), ahora), superada(p)
-    al_dia = pasa is not None and horas(ahora, hora) <= UMBRALES.max_horas
+    al_dia = pasa is not None and horas(ahora, hora) <= HORAS_ESTACION
     return {"p": p, "hora": hora, "pasa": bool(pasa), "al_dia": al_dia, "dep": codigo_dep(campo(p, "departamento"))}
 
 
@@ -525,6 +567,7 @@ def embalses(ctx: Contexto) -> Lectura:
 # --- 5. Aviso de activación de quebradas y lo que está expuesto a él --------------------------------------------------------
 
 #: El aviso rige de las 13:00 de su ``fecha`` a las 13:00 del día siguiente: 37 h desde las 00:00, más una de margen.
+RIGE_QUEBRADAS = timedelta(hours=37)
 HORAS_QUEBRADAS = 38
 QUEBRADAS_URL = _capa("g_acti_quebrada:view_av_activ_qdra", "nivel,fecha,nombdep,nombprov,nombdist")
 QUEBRADAS = _fuente("senamhi-quebradas", "Aviso de activación de quebradas", QUEBRADAS_URL, "aviso", HORAS_QUEBRADAS,
@@ -556,25 +599,25 @@ def _nivel_quebradas(rango: int) -> dict:
     return n if rango else {**n, "texto": "Sin aviso de quebradas"}
 
 
+def _nivel_de_distritos(rangos: list[int], dia: datetime, ahora: datetime, tarde: Optional[str]) -> dict:
+    """Cuántos hay en cada nivel y hasta cuándo rige. La capa solo trae el día en que empieza: con «ayer» al lado, parecía vencido. La hora es
+    la que el SENAMHI escribe en sus avisos («VIGENCIA: 25-10-2026 (13:00 h) al 26-10-2026 (13:00 h)»)."""
+    n = _nivel_contado(_nivel_quebradas(max(rangos, default=0)), map(_nivel_quebradas, rangos))
+    if tarde or not rangos:
+        return n
+    fin = dia + RIGE_QUEBRADAS
+    return {**n, "texto": f"{n['texto']}. {'Vale' if ahora < fin else 'Valió'} hasta el {fin.astimezone(LIMA):%d/%m a las %H:%M}"}
+
+
 def _distrito_de(p: dict) -> tuple[str, str, str]:
     return codigo_dep(campo(p, "nombdep")), campo(p, "nombprov"), campo(p, "nombdist")
 
 
-#: El SENAMHI corta los nombres largos («SANTA CRUZ DE TOLED»). Uno más corto que esto se da por completo.
-LARGO_CORTADO = 12
-
-
 def _codigo_quebradas(dep: str, prov: str, dist: str) -> Optional[str]:
-    """El UBIGEO del distrito, también con los otros nombres que ya conoce el sitio («KIMBIRI») y con el nombre cortado, si en
-    su provincia solo uno empieza así."""
-    exacto = codigo_distrito(dep, prov, dist)
+    """El UBIGEO del distrito, también con los otros nombres que ya conoce el sitio («KIMBIRI») y como lo escribe la capa: con guion bajo,
+    con paréntesis o cortado (``Gazetteer.district_in``). El que falte cuenta en el total y el mapa no lo pinta."""
     en = gazetteer().find(prov, "provincia", dep)
-    if exacto or len(en) != 1:
-        return exacto
-    hallados = gazetteer().find(dist, "distrito", en[0])
-    if not hallados and len(dist) >= LARGO_CORTADO:
-        hallados = [c for c in distritos() if c.startswith(en[0]) and key(ambito(c)["nombre"]).startswith(key(dist))]
-    return hallados[0] if len(hallados) == 1 else None
+    return codigo_distrito(dep, prov, dist) or (gazetteer().district_in(dist, en[0]) if len(en) == 1 else None)
 
 
 def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:
@@ -655,8 +698,7 @@ def quebradas(ctx: Contexto) -> Lectura:
         rangos = [r for d, r in distritos.items() if c in ("PE", d[0])]
         salida.append(indicador(f"quebradas-distritos:{c}", "quebradas", "Distritos en aviso de activación de quebradas",
                                 "distritos", QUEBRADAS, ambito(c), len(rangos), dia,
-                                nivel_=_nivel_contado(_nivel_quebradas(max(rangos, default=0)), map(_nivel_quebradas, rangos)),
-                                atrasado=tarde))
+                                nivel_=_nivel_de_distritos(rangos, dia, ctx.ahora, tarde), atrasado=tarde))
     for d, r in sorted(distritos.items()):
         codigo = _codigo_quebradas(*d)
         if codigo is None:
@@ -739,22 +781,26 @@ VIAS_CAPA = "dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-0{}"
 VIAS_DIA = "dhi-seh-sonics:SONICS-PRONOSTICO-0{}"
 VIAS = _fuente("senamhi-sonics-vias", "SONICS, vía nacional en ríos con crecida prevista hoy (modelo)",
                _capa(VIAS_CAPA.format(1), ""), "modelo", 24, "transporte")
-#: Hasta qué capa se busca el día de hoy: con la tercera, el modelo llevaría dos días sin renovarse.
-VIAS_CAPAS = 3
+#: El modelo trae siete días, uno por capa. Si hoy ya no está en ninguna, no hay dato.
+VIAS_CAPAS = 7
+#: Días que puede llevar sin renovarse. Desde ahí se da igual, y se dice de cuándo es: la misma regla de «Lo que viene» (``pro_senamhi.sonics``).
+VIAS_ATRASO = 1
 
 
-def _capa_de_hoy(ctx: Contexto) -> int:
+def _capa_de_hoy(ctx: Contexto) -> tuple[int, Optional[str]]:
+    """(la capa que trae el día de hoy, por qué el modelo está atrasado)."""
     hoy, vistos = ctx.ahora.astimezone(LIMA).date().isoformat(), []
     for k in range(1, VIAS_CAPAS + 1):
         dias = {str(campo(p, "fecha"))[:10] for p in ctx.elementos(f"sonics-dia-{k}", _capa(VIAS_DIA.format(k), "fecha"))}
         if dias == {hoy}:
-            return k
+            empieza = ctx.ahora.astimezone(LIMA).date() - timedelta(days=k - 1)
+            return k, f"Modelo atrasado, del {empieza:%d/%m}" if k - 1 > VIAS_ATRASO else None
         vistos += sorted(dias)
     raise FuenteCaida(f"el modelo SONICS no trae el día de hoy: sus capas son del {', '.join(vistos) or 'ningún día'}")
 
 
 def vias(ctx: Contexto) -> Lectura:
-    k = _capa_de_hoy(ctx)
+    k, tarde = _capa_de_hoy(ctx)
     filas = ctx.elementos(f"sonics-vial-{k}", _capa(VIAS_CAPA.format(k), "longitud,coddep,departamen,nivel"))
     if not filas:
         raise FuenteCaida("la capa SONICS de vías llegó vacía: lista todos los tramos, también los de nivel 1")
@@ -765,7 +811,7 @@ def vias(ctx: Contexto) -> Lectura:
             km[c] += largo if nivel("sonics", campo(p, "nivel"))["rango"] == 3 else 0
     hoy = dia_lima(ctx.ahora.astimezone(LIMA).date())
     salida = [indicador(f"vias-crecida:{c}", "transporte", "Vía nacional en ríos con crecida prevista de nivel rojo (modelo)",
-                        "km", VIAS, ambito(c), round(km.get(c, 0), 1), hoy) for c in ["PE", *departamentos()]]
+                        "km", VIAS, ambito(c), round(km.get(c, 0), 1), hoy, atrasado=tarde) for c in ["PE", *departamentos()]]
     return Lectura(salida, hoy, detalle="Modelo SONICS del SENAMHI para hoy, no una observación")
 
 

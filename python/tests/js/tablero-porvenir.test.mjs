@@ -53,7 +53,7 @@ test('ríos y deslizamientos: el peor nivel de cada departamento y el primer dí
   assert.equal(rios.deptos.has('13'), false, 'su rojo es del día 5');
   const temas = temasPrevistos(l), n = numero(l, 'rios-rojo'), d = numero(l, 'deslizamientos');
   assert.deepEqual([n.grande, d.grande], ['1', '1']);
-  assert.deepEqual([n.que, d.que], ['departamento con ríos en rojo', 'departamento con deslizamientos en naranja o rojo'], 'uno va en singular');
+  assert.deepEqual([n.que, n.lejos, d.que], ['departamento con al menos un centro de salud o una vía junto a un río en rojo', 'departamento con ríos en rojo', 'departamento con deslizamientos en naranja o rojo'], 'uno va en singular');
   assert.match(n.extra, /^de 2, /);
   assert.deepEqual(['inundacion', 'huaicos'].map((id) => temas.find((t) => t.id === id).rango), [3, 2]);
 });
@@ -104,7 +104,7 @@ test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () 
 test('los números cercanos no toman el quinto día, y dicen qué días llegaron de verdad', () => {
   const km = (k, cantidad) => ({ que: 'km_vias', dia: dia(k), ambito: { nivel: 'departamento', codigo: '20', nombre: 'Piura' }, nivelMinimo: 3, cantidad });
   const l = lee(doc([rio('20', 0, 0), rio('20', 1, 0), rio('20', 2, 0), rio('20', 3, 0), rio('20', 4, 3)], { expuestos: [km(4, 25)] }));
-  assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'km-vias').grande, numero(l, 'km-vias').extra], ['0', '0', 'hasta el jue 7'], 'los 25 km son del viernes');
+  assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'km-vias').grande, numero(l, 'km-vias').extra], ['0', '0', 'hasta el jue 7; el vie 8 sube a 25'], 'los 25 km son del viernes: no entran en el número y se dice cuándo son');
   const solo = lee(doc([rio('20', 2, 3)], { expuestos: [km(2, 25)] }));
   assert.match(numero(solo, 'rios-rojo').extra, /, solo el mié 6$/, 'antes decía «hoy»');
   const huecos = lee(doc([rio('20', 0, 0), rio('20', 3, 0)]));
@@ -163,7 +163,7 @@ test('al pasar a una capa que no trae el día elegido, el título del mapa lo di
   const p = doc([lluvia('200101', 'Piura', 0, 0.7), lluvia('200101', 'Piura', 6, 0.7), masa('20', 0, 2), masa('20', 1, 3)]), docs = { externo: EXTERNO, interno: null, prospectiva: p };
   const nota = (capa, pedido) => />Mapa<[^]*?<span class="tb-nota tb-clave">([^<]*)</.exec(String(pantalla2(deLoQueViene(docs, AHORA, { capa, dia: pedido, dengue: DENGUE }), AHORA)))[1];
   assert.equal(nota('masa-viene', dia(6)), 'Deslizamientos, hasta el mar 5; sin dato del dom 10');
-  assert.equal(nota('masa-viene', 'semana'), 'Deslizamientos, hasta el mar 5; sin dato de los días 8 a 14');
+  assert.equal(nota('masa-viene', 'semana'), 'Deslizamientos, hasta el mar 5; sin dato del 12–18 ene');
   assert.deepEqual([nota('lluvia-viene', dia(6)), nota('masa-viene', JUNTOS), nota('masa-viene', dia(1))], ['Lluvia fuerte', 'Deslizamientos', 'Deslizamientos'], 'si lo trae, el botón ya lo dice');
   assert.equal(nota('dengue-viene', dia(6)), 'Dengue', 'el dengue no va por día: lleva su periodo');
   assert.ok(tiraPrevista(capaPrevista('masa-viene', dia(6), lee(p))).some(([, t]) => t === 'sin dato del dom 10'), 'plegado también');
@@ -311,10 +311,11 @@ test('los números señalan una capa que existe, y el que se tocó queda marcado
 });
 
 test('una emergencia de suministro sale antes de empezar a regir, y no después', () => {
-  const fila = (nombre) => [{ lista: [{ familia: 'emergencia-suministro', estado: 'vigente', nombre }] }], l = lee(doc([]));
+  const fila = (nombre, familia = 'emergencia-suministro') => [{ lista: [{ familia, estado: 'vigente', nombre }] }], l = lee(doc([]));
   const mas = (nombre) => temasPrevistos(l, { filas: fila(nombre) }).find((t) => t.id === 'servicios').mas;
   assert.deepEqual(mas('Suministro de electricidad en emergencia, 034 (rige del 05/01/2027 al 31/05/2027)'), [{ titulo: 'Suministro de electricidad en emergencia', texto: 'desde el 5 ene' }]);
   assert.deepEqual(mas('Suministro de electricidad en emergencia, 034 (rige del 04/01/2027 al 31/05/2027)'), []);
+  assert.equal(temasPrevistos(l, { filas: fila('Suministro de electricidad en emergencia, 034 (rige del 05/01/2027 al 31/05/2027)', 'emergencia-anunciada') }).find((t) => t.id === 'servicios').mas.length, 1);
 });
 
 test('la ventana de un departamento dice también el día elegido en el mapa, y las capas que no traen ese día callan', () => {

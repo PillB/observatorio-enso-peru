@@ -11,6 +11,7 @@ import { deDocs, deLoQueViene } from './tablero_vista.mjs';
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const P = await import(new URL('preferencias.js', JS));
 const D = await import(new URL('../../../public/assets/js/tablero/deshacer.js', import.meta.url));
+const E = await import(new URL('estilos.js', JS));
 const { aligera, gravedad, personaliza, porQueSigue, recuerda } = await import(new URL('disposicion.js', JS));
 const { cincoTemas, TEMAS } = await import(new URL('temas.js', JS));
 const { quitado } = await import(new URL('paneles.js', JS));
@@ -87,7 +88,7 @@ test('lo guardado vuelve igual, y la vista de siempre no deja nada escrito', () 
 test('una vista guardada con las doce filas de antes se lee: el mapa toma el lugar de «No cuadra» y lo de las filas no estorba', () => {
   const de = (x) => P.lee(almacen(JSON.stringify(x)).f);
   const vieja = { v: 1, orden: { amanecio: ['adentro', 'nocuadra', 'afuera'], temas: ['salud', 'agua'] }, plegadas: ['nocuadra', 'adentro'], ocultos: { temas: { lluvia: 2 }, bloques: { entorno: 0 } } };
-  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [], niveles: {}, anchos: {} }, aviso: '' });
+  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false, estilo: 'actual', modo: '', efectos: [], periodo: 'temporada', lectura: {}, pantallas: {} }, aviso: '' });
 });
 
 const BUENA = { v: 1, orden: { tarjetas: ['agua'] }, plegadas: ['mapa'], ocultos: { tarjetas: { salud: 0 } } };
@@ -619,4 +620,34 @@ test('con días que el modelo no trajo no se dice que no hay nivel, y lo que sí
   const nada = 'Nada junto a ríos con crecida prevista';
   assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e).expuesto), [nada, 'Sin dato: faltan días del modelo de ríos', nada], 'una corrida vieja trae todos sus días');
   assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e, 3).viene), ['', '; faltan días', ' atrasado'].map((x) => `ríos en rojo el mar 5 (modelo${x})`), 'la sección abierta también lo dice');
+});
+
+test('las marcas de color: de siempre no, se guardan, se deshacen y vuelven con la vista original', () => {
+  const caja = almacen(null), con = P.conMarcas(P.DE_SIEMPRE, true);
+  assert.deepEqual([P.DE_SIEMPRE.marcas, P.seVeDeSiempre(con), P.esDeSiempre(con), P.original(con).marcas], [false, false, false, false]);
+  P.guarda(caja.f, con);
+  assert.equal(P.lee(caja.f).valor.marcas, true);
+  for (const raro of ['sí', 1, null, {}]) assert.equal(P.revisa({ ...con, marcas: raro }).marcas, false, `«${raro}» no las prende`);
+  assert.equal(D.deshace(con, [[P.DE_SIEMPRE, con]]).marcas, false);
+  assert.equal(D.deshace({ ...con, plegadas: ['mapa'] }, [[P.DE_SIEMPRE, con]]).marcas, false, 'aunque otra pestaña haya cambiado algo más');
+});
+
+test('el estilo y el modo: de siempre ninguno, se guardan, se deshacen y vuelven con la vista original', () => {
+  const caja = almacen(null), con = P.conModo(P.conEstilo(P.DE_SIEMPRE, 'prensa'), 'dark'), de = ({ estilo, modo }) => [estilo, modo], base = ['actual', ''];
+  assert.deepEqual([de(P.DE_SIEMPRE), P.seVeDeSiempre(con), P.esDeSiempre(P.conModo(P.DE_SIEMPRE, 'light')), de(P.original(con))], [base, false, false, base]);
+  P.guarda(caja.f, con);
+  assert.deepEqual(de(P.lee(caja.f).valor), ['prensa', 'dark']);
+  for (const raro of ['no-existe', 1, null, {}]) assert.deepEqual(de(P.revisa({ ...con, estilo: raro, modo: raro })), base, `«${raro}» no deja la vista sin aspecto`);
+  assert.deepEqual(de(D.deshace({ ...con, plegadas: ['mapa'] }, [[P.DE_SIEMPRE, con]])), base, 'aunque otra pestaña haya cambiado algo más');
+});
+
+test('lo que va en la página según el estilo, el modo, el sitio, el equipo y el papel', () => {
+  const van = (estilo, modo, mas) => Object.values(E.atributos({ estilo, modo }, mas));
+  assert.deepEqual(van('actual', ''), [null, null], 'sin elegir nada, nada');
+  assert.deepEqual(van('actual', '', { sitio: 'dark' }), [null, 'dark'], 'vale lo elegido en el sitio');
+  assert.deepEqual(van('actual', 'equipo', { sitio: 'dark' }), [null, null], 'hasta que aquí se elija otra cosa');
+  assert.deepEqual(van('prensa', '', { noche: true }), ['prensa', 'dark'], 'con un estilo el modo va siempre escrito');
+  assert.deepEqual(van('prensa', 'light', { noche: true, sitio: 'dark' }), ['prensa', 'light']);
+  assert.deepEqual(van('prensa', 'dark', { papel: true }), [null, 'light']);
+  assert.equal(E.modoDe('', 'raro'), 'equipo');
 });

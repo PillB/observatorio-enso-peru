@@ -106,7 +106,7 @@ for (const [nombre, responde, dice] of [['500', () => falla(500), /500/], ['sin 
     await c.consulta();
     const e = c.estado();
     assert.match(e.fallo, dice);
-    assert.deepEqual([e.docs, e.ultima, e.sesion], [DOCS, AHORA, true]);
+    assert.deepEqual([e.docs, e.ultima, e.sesion], [{ ...DOCS, hechos: null }, AHORA, true]);
   });
 }
 
@@ -142,8 +142,8 @@ test('una pestaña oculta también suelta lo interno al vencer', async () => {
   assert.equal(c.estado().docs.interno, null);
 });
 
-test('un documento de versión 2 no reemplaza al anterior y se avisa cuál', () => {
-  const nuevo = { ...copia(), externo: { schema: 'tablero-externo/2' }, prospectiva: null };
+test('un documento de una versión que no se conoce no reemplaza al anterior y se avisa cuál', () => {
+  const nuevo = { ...copia(), externo: { schema: 'tablero-externo/3' }, prospectiva: null };
   const { docs, raros } = aceptar(DOCS, nuevo);
   assert.deepEqual(raros, ['externo']);
   assert.equal(docs.externo, DOCS.externo);
@@ -258,12 +258,12 @@ test('un total del país que falta se ve de entrada, aunque haya más lugares de
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
   const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
-  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
+  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 datos: 20 en rojo, 5 sin dato</);
 });
 
 test('lo plegado cuenta como rojo lo mismo que se pinta de rojo', () => {
   const lista = Array.from({ length: 41 }, (_, k) => ({ ...structuredClone(PLANTILLA), id: `corte-imprevisto:${k}`, familia: 'corte-imprevisto', rango: null, nivel: null, estado: 'vigente' }));
-  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un lugar más: 1 en rojo</);
+  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un dato más: 1 en rojo</);
 });
 
 test('las notas y nombres con código adentro salen escapados', () => {
@@ -327,7 +327,7 @@ test('lo expuesto es lo del nivel más alto, no lo más numeroso', () => {
   const e = (que, cantidad, total, nivelMinimo, dia) => ({ ambito: departamento('20', 'Piura'), dia, que, cantidad, total, nivelMinimo, fuente: 'senamhi-sonics' });
   const d = conDocs((x) => { x.prospectiva.expuestos = [e('establecimientos_salud', 300, 709, 1, '2027-01-05'), e('establecimientos_salud', 10, 709, 3, '2027-01-06'), e('km_vias', 43.5, 1782.7, 3, '2027-01-06'), e('km_vias', 900, 1782.7, 2, '2027-01-07')]; });
   const [z] = zonas(d, AHORA).filter((x) => x.codigo === '20');
-  assert.equal(z.expuesto, 'Junto a ríos en rojo: 10 de 709 centros de salud y 44 de 1783 km de vía');
+  assert.equal(z.expuesto, 'Junto a ríos en rojo, el mié 6: 10 de 709 centros de salud y 44 de 1783 km de vía');
 });
 
 test('lo expuesto distingue «nada», «no llegó» y «ya venció»', () => {
@@ -453,6 +453,19 @@ test('una corrida de hace dos días se dice vieja', () => {
 test('sin proyección vigente no se inventa un próximo', () => {
   assert.equal(proximo({ externo: null, interno: null, prospectiva: null }, AHORA), null);
   assert.equal(proximo(DOCS, AHORA + 30 * 24 * H), null);
+});
+
+/** El titular con esos porcentajes de más de 20 y de más de 50 mm en todas las zonas. */
+function titularCon(veinte, cincuenta) {
+  const d = copia();
+  for (const x of d.prospectiva.pronosticos.filter((q) => q.peligro === 'lluvia'))
+    for (const q of x.probabilidades) if (q.evento.includes('20')) q.p = veinte; else if (q.evento.includes('50')) q.p = cincuenta;
+  return proximo(d, AHORA);
+}
+
+test('desde 40 % de pasar de 50 mm se dice que el modelo suele dar de más; con menos o con el de 20, que ya va corregido, no', () => {
+  const dicho = (x) => ['titular', 'texto'].map((k) => x[k].endsWith('; el modelo suele dar de más'));
+  assert.deepEqual([[0.9, 0.4], [0.9, 0.39], [0.9, 0]].map(([a, b]) => { const x = titularCon(a, b); return [x.mm, x.p, ...dicho(x)]; }), [[50, 0.4, true, true], [50, 0.39, false, false], [20, 0.9, false, false]]);
 });
 
 // --- Modo sala: 3.7.1 ----------------------------------------------------------------------------------------------
@@ -636,7 +649,7 @@ test('lo plegado dice cuántos de los atrasados estaban en rojo', () => {
   const lugar = (k, rango) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado: 'atrasado' });
   const lista = [...Array.from({ length: 50 }, (_, k) => lugar(k, 1)), ...Array.from({ length: 42 }, (_, k) => lugar(100 + k, 3))];
   const dice = detalleDimension({ lista, texto: '' }, AHORA).toString();
-  assert.match(dice, /52 lugares: 52 atrasados \(2 estaban en rojo\)</);
+  assert.match(dice, /52 datos: 52 atrasados \(2 estaban en rojo\)</);
   assert.match(dice, /data-id="aviso-lluvia:1100"[\s\S]*aviso-lluvia:1000"/, 'lo que estaba en rojo se ve de entrada');
 });
 

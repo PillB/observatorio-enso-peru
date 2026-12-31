@@ -19,7 +19,7 @@ import { Tour } from './tour.js';
 import { assistantView } from './assistant.js';
 import { ICON } from './icons.js';
 import * as AM from './alertmap.js';
-import { stats as abStats } from './ab.js';
+import { hasBackend, stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
 import { franjaHoy, faltaPorLectura } from './avisos-hoy.js';
@@ -28,7 +28,8 @@ import { catalogueSection, paintCatalogue, fold } from './fuentes.js';
 import { enlaces, esDato, nombra, nombrePagina, titulo, tituloYDatos } from './lib/enlaces.js';
 import { ponerLista, enfoca } from './lib/lista-larga.js';
 import { redibuja } from './lib/foco.js';
-import { initSite, enterView, viewReady, markTab } from './sitio.js';
+import { initSite, enterView, viewReady, markTab, version as siteVersion } from './sitio.js';
+import { enPruebas } from './lib/pruebas.js';
 import { holdBelow } from './lib/redibujo.js';
 
 const DATA = 'data/';
@@ -1451,12 +1452,12 @@ async function render(how = 'repinta', place = tomar()) {
   try { if (view.after) await view.after(); } catch (e) { if (my === rendering) console.error(e); }
   // Una vista que la persona ya dejó no anuncia que está lista: el tutorial, que espera «view:ready» para seguir,
   // creería que ya llegó la pestaña nueva y buscaría su contenido en la anterior.
-  if (my !== rendering) return;
-  finish(name, hold, how);
+  finish(name, hold, how, my !== rendering);
 }
 
 /** La vista terminó de pintarse: se anuncia y se deja de sostener el lugar de la persona. */
-function finish(name, hold, how) {
+function finish(name, hold, how, dejada) {
+  if (dejada) { hold?.descarta(); return; }
   viewReady();
   hold?.termina({ misma: how !== 'estado' });
   document.dispatchEvent(new CustomEvent('view:ready', { detail: name }));
@@ -1465,7 +1466,7 @@ function finish(name, hold, how) {
 /** Otro estado de la pestaña que ya se ve. Si la vista sabe cambiar sin pintarse de nuevo (``cambia``), solo cambia
  * eso; si no, se pinta otra vez y la persona sigue donde estaba. */
 function changeState(place, how) {
-  if (!VIEWS[shown].cambia?.()) return render(how, place);
+  if (!VIEWS[shown]?.cambia?.()) return render(how, place); // sin la publicación todavía no hay vista pintada
   LUGAR.sostiene($('#main'), place, { firme: how === 'vuelve' }).termina({ misma: false });
   document.dispatchEvent(new CustomEvent('view:ready', { detail: shown }));
   return null;
@@ -1737,6 +1738,25 @@ async function boot() {
   $('#help-btn').addEventListener('click', () => tour.openMenu());
   tour.maybeResume();
   tour.decorate();
+  if (enPruebas) reportar();
+  enlaceDelPie();
+}
+
+const paraReportar = () => ({ sitio: siteVersion(), publicada: S.dash.generatedAt, codigo: S.dash.pipeline?.gitSha?.slice(0, 8) });
+const conReportar = (haz) => import('./reportar/boton.js').then(haz).catch((e) => console.warn('Reportar un problema: no cargó', e));
+
+/** «Reportar un problema» (docs/qa-reportes.md): solo en el navegador que abrió el enlace de pruebas. Los demás no bajan nada. */
+const reportar = () => conReportar((m) => m.ponBoton(paraReportar));
+
+/** El enlace del pie, para el público. Se pregunta al servidor recién cuando la persona llega al pie: casi ninguna visita llega. */
+function enlaceDelPie() {
+  if (!hasBackend() || !window.IntersectionObserver) return;
+  const ojo = new IntersectionObserver((l) => {
+    if (!l.some((x) => x.isIntersecting)) return;
+    ojo.disconnect();
+    conReportar((m) => m.ponEnlace(paraReportar, $('#rep-pie')));
+  }, { rootMargin: '200px' });
+  ojo.observe($('.site-footer'));
 }
 
 boot();

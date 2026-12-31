@@ -26,6 +26,7 @@ from test_tablero_pantallas import (  # noqa: F401
     _callan,
     _lleno,
     abre,
+    asentada,
     firefox,
     sitio,
     webkit,
@@ -38,7 +39,7 @@ expect = pytest.importorskip("playwright.sync_api").expect
 
 CLAVE = "enso-tablero-preferencias-v1"
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}}
+BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}, "marcas": False, "estilo": "actual", "modo": "", "efectos": [], "periodo": "hoy", "lectura": {}, "pantallas": {}}
 #: Las secciones de la página por su lugar en la pantalla: arriba antes que abajo, izquierda antes que derecha.
 A_LA_VISTA = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [data-seccion]')].map((e) => ({ id: e.dataset.seccion, r: e.getBoundingClientRect() }))
   .sort((a, b) => Math.abs(a.r.top - b.r.top) > 4 ? a.r.top - b.r.top : a.r.left - b.r.left).map((x) => x.id)"""
@@ -86,7 +87,7 @@ def dia_con_modelos(dia_real) -> dict:
 def test_todo_estado_oficial_sin_color_se_ve_siempre_al_pie_de_los_cinco_temas(dia_real):
     """Sin color, ninguna regla de niveles lo trae de vuelta si empeora: de «No activo» a «Alerta de El Niño» no cambia nada que se mida.
     Por eso no puede ir dentro de un tema que se quita. Las horas de un corte de agua o de luz no son un estado oficial."""
-    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i["nivel"] and i["nivel"]["rango"] is None and i["nivel"]["escala"] not in (ext_luz.ESCALA, ext_sunass_detalle.ESCALA)}
+    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i.get("nivel") and i["nivel"]["rango"] is None and i["nivel"]["escala"] not in (ext_luz.ESCALA, ext_sunass_detalle.ESCALA)}
     assert sin_color, "el día real trae al menos uno: el estado del ENFEN"
     modulo = (AQUI.parents[1] / "public/assets/js/tablero/temas.js").as_uri()
     r = subprocess.run([_need_node(), "--input-type=module", "-e", f"import {{ TEMAS }} from '{modulo}'; console.log(JSON.stringify(TEMAS.flatMap((t) => t.filas)))"], capture_output=True, text=True, timeout=30)
@@ -117,7 +118,7 @@ def _pon(page, pref) -> None:
     page.reload()
     page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)")
     page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")
-    page.wait_for_load_state("networkidle")  # como en ``abre``: adelantar el reloj vence lo que todavía se está leyendo
+    asentada(page)
 
 
 def _abre_ventana(page):
@@ -130,7 +131,7 @@ def _abre_ventana(page):
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
 def test_el_mapa_empieza_abierto_y_quien_lo_pliega_lo_encuentra_plegado(abre, ancho, alto):  # noqa: F811
-    page, _ = abre(ancho=ancho, alto=alto)
+    page, _ = abre(ancho=ancho, alto=alto, periodo=None)
     boton = page.get_by_role("button", name="Mapa", exact=True)
     expect(boton).to_have_attribute("aria-expanded", "true")
     assert _guardada(page) is None and page.locator(".tb-personal").count() == 0, "es la vista de todos: no lleva el aviso de «Vista personal»"
@@ -408,7 +409,7 @@ def test_se_ordena_con_el_teclado_sin_perder_el_foco_y_queda_al_recargar(abre): 
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho", [1366, 390])
 def test_bajar_algo_y_volver_a_subirlo_es_volver_a_la_vista_original(abre, ancho):  # noqa: F811
-    page, _ = abre(ancho=ancho, alto=844)
+    page, _ = abre(ancho=ancho, alto=844, periodo=None)
     filas, secciones = page.evaluate(FILAS), page.evaluate(EN_EL_DOCUMENTO)
     ventana = _abre_ventana(page)
     for que in ("Enfermedades", "Frente externo", "Infraestructura"):
@@ -529,7 +530,7 @@ def test_la_ventana_dice_por_que_un_bloque_quitado_se_ve_igual(abre):  # noqa: F
 
 @pytest.mark.browser
 def test_quitar_un_tema_lo_dice_donde_estaba_y_se_devuelve_con_un_toque(abre):  # noqa: F811
-    page, _ = abre()
+    page, _ = abre(periodo=None)
     titular, filas = page.locator(".tb-cab h1").inner_text(), page.evaluate(FILAS)
     ventana = _abre_ventana(page)
     ventana.get_by_role("checkbox", name="Enfermedades", exact=True).uncheck()
@@ -647,7 +648,7 @@ def test_deshacer_y_volver_a_la_vista_de_siempre(abre):  # noqa: F811
     siempre.click()
     expect(siempre).to_have_attribute("aria-disabled", "true")
     expect(casilla).not_to_be_checked()
-    assert _guardada(page) is None
+    assert _guardada(page) == _vista(), "el periodo que se mira no es parte de la vista: se queda"
     assert page.evaluate(EN_EL_DOCUMENTO) == ["afuera", "mapa", "adentro"]
 
 

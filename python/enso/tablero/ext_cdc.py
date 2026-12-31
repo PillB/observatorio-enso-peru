@@ -26,6 +26,8 @@ from ..textnorm import fold
 from .ext_base import FuenteCaida, enviar
 
 PAGINA = "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/"
+#: La sala diaria de dengue, que leen ``ext_diaria`` y ``den_sala``.
+PAGINA_DIARIA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue"
 TABLA, SERIE = "ten-tbl06b-tbl", "ten-fig02b-echart"
 #: Lo que la página declara al abrir. Sin todos sus controles, la aplicación termina la sesión.
 _CONTROLES = {**{f"{p}-pn01": "Tendencias" for p in ("ten", "dir")}, **{f"{p}-run:shiny.action": 0 for p in ("ten", "dir")},
@@ -39,6 +41,12 @@ _CLIENTE = {"pixelratio": 1, "url_protocol": "https:", "url_hostname": "app7.dge
 ESPERA_INICIO_S, ESPERA_S = 60, 20
 #: Tope de la sesión entera: la corrida tiene otras fuentes que leer.
 TOPE_S = 150
+#: Descanso antes de cada consulta de una sesión. Van de una en una: la siguiente espera la respuesta de la anterior.
+PAUSA_S = 0.5
+#: Cada cuántas horas se mira si una sala semanal trae una edición nueva.
+MIRA_H = 3
+#: Con qué empieza el error que manda en lugar de una tabla sin filas: «No se presentan casos», «defunciones»…
+VACIA = "No se presentan "
 _ANIO = re.compile(r'id="ten-fyear"[^>]*>\s*<option value="(\d{4})" selected')
 
 
@@ -65,14 +73,19 @@ def _mensajes(cuerpo: str) -> Iterator[dict]:
         raise FuenteCaida(f"su aplicación cerró la sesión: {cuerpo[:80]!r}")
 
 
+def _vacias(mensaje: dict) -> dict:
+    """Las tablas sin ninguna fila llegan como un error que lo dice, y no como valor: ``None``."""
+    return {k: None for k, e in (mensaje.get("errors") or {}).items() if VACIA in str(e)}
+
+
 class Sesion:
     """Una sesión con la aplicación. ``fetcher`` es el cliente del observatorio: mismo nombre de agente y mismos plazos.
 
     Otra aplicación del CDC pasa su ``pagina`` y su ``tope_s`` (``den_sala``, la sala diaria)."""
 
     def __init__(self, fetcher, reloj: Callable[[], float] = time.monotonic, pagina: Optional[str] = None,
-                 tope_s: Optional[float] = None):
-        self.fetcher, self.reloj = fetcher, reloj
+                 tope_s: Optional[float] = None, duerme: Callable[[float], None] = time.sleep):
+        self.fetcher, self.reloj, self.duerme = fetcher, reloj, duerme
         self.base = f"{pagina or PAGINA}__sockjs__/{secrets.randbelow(1000):03d}/{secrets.token_hex(4)}"
         self.clics, self.tope = 0, reloj() + (tope_s or TOPE_S)
         self._post("/xhr")
@@ -94,14 +107,16 @@ class Sesion:
         self._post("/xhr_send", json.dumps([mensaje]))
 
     def manda(self, metodo: str, datos: dict) -> None:
+        if any(k.endswith("run:shiny.action") for k in datos) and metodo == "update":  # cada lugar que se pide es una consulta suya
+            self.duerme(PAUSA_S)
         self._envia("0|m|" + json.dumps({"method": metodo, "data": datos}))
 
     def espera(self, salidas: set[str], segundos: float, sirve: Callable[[dict], bool] = lambda v: True) -> dict:
-        """Los valores de ``salidas``, cuando llegaron todos y ``sirve`` los acepta."""
+        """Los valores de ``salidas``, cuando llegaron todos y ``sirve`` los acepta. Una tabla sin filas vale ``None``."""
         fin, vistos = min(self.tope, self.reloj() + segundos), {}
         while self.reloj() < fin:
             for m in _mensajes(self._llega()):
-                vistos.update({k: v for k, v in (m.get("values") or {}).items() if k in salidas})
+                vistos.update({k: v for k, v in {**_vacias(m), **(m.get("values") or {})}.items() if k in salidas})
             if salidas <= set(vistos) and sirve(vistos):
                 return vistos
         raise FuenteCaida("su aplicación no terminó de responder a tiempo")

@@ -11,8 +11,8 @@ const conColor = (x) => Object.hasOwn(RANGO, x.semaforo?.color ?? '');
 const banderaDe = (f, numeros) => (f.propio ? numeros.find((x) => x.de === f.id && !x.elegido && conColor(x)) : null);
 /** Cómo se nombra una fila en el botón de su tema. */
 const CORTO = { quebradas: 'avisos', lagunas: 'lagunas', lluvia: 'lluvia', rios: 'ríos', impacto: 'daños', combustible: 'energía' };
-const quienDe = (f) => (f.propio ? 'Color: criterio del Tablero, no aviso oficial' : f.modelo ? 'Color: un modelo, no un aviso oficial' : `Lo pone ${f.de?.institucion || f.peores?.[0]?.institucion || 'la institución que lo informa'}`);
-const deFila = (f, { titulo, id } = f) => ({ id, titulo, corto: CORTO[id] || titulo.toLowerCase(), rango: rangoDe(f), oficial: !f.propio, motivo: '', dice: f.texto, corte: '', hora: f.hora, quien: quienDe(f) });
+const quienDe = (f) => (f.propio ? '' : f.modelo ? 'Color: un modelo, no un aviso oficial' : `Lo pone ${f.de?.institucion || f.peores?.[0]?.institucion || 'la institución que lo informa'}`);
+const deFila = (f, { titulo, id } = f) => ({ id, titulo, corto: CORTO[id] || titulo.toLowerCase(), rango: rangoDe(f), oficial: !f.propio, motivo: '', dice: f.texto, corte: '', hora: f.hora, quien: quienDe(f), regla: f.propio ? 'criterio del Tablero' : '' });
 
 const SIN_LEER = ['sin_dato', 'atrasado'];
 /** Lo que aporta una fila: su nivel y, si es una regla propia, también el que puso la institución, porque a la regla se le puede quitar peso y a la institución no;
@@ -26,10 +26,10 @@ function deLaFila(f, numeros) {
 const enAlgunLugar = (f) => (rangoDe(f) ? `. En ${f.palabra.toLowerCase()} en algún lugar: ${f.texto}` : '');
 /** ``corto(x)``: el nombre breve de un número. */
 const deNumero = (filas, numeros, corto) => (x) => {
-  const base = { id: x.id, titulo: x.que, corto: corto(x), rango: null, oficial: false, motivo: 'dato', rumbo: null, cambio: x.cambio || null, dice: '', corte: '', hora: x.hora, turno: Boolean(x.turno), quien: '' };
+  const base = { id: x.id, titulo: x.que, corto: corto(x), rango: null, oficial: false, motivo: 'dato', rumbo: null, cambio: x.cambio || null, tramo: x.tramo || null, dice: '', corte: '', hora: x.hora, turno: Boolean(x.turno), quien: '' };
   if (!conColor(x)) return { ...base, motivo: x.sinColor === 'corte' ? 'corte' : 'dato' };
   const s = x.semaforo, rango = RANGO[s.color], suya = filas.find((f) => banderaDe(f, numeros) === x);
-  return { ...base, rango, parcial: Boolean(s.parcial), motivo: '', rumbo: s.rumbo || null, dice: `${s.dice}${suya && rangoDe(suya) > rango ? enAlgunLugar(suya) : ''}`, corte: s.corte, quien: `Lo informa ${x.quien || 'su fuente'}. Color: ${s.propuesta ? 'propuesta' : 'criterio'} del equipo, no aviso oficial` };
+  return { ...base, rango, parcial: Boolean(s.parcial), motivo: '', rumbo: s.rumbo || null, dice: `${s.dice}${suya && rangoDe(suya) > rango ? enAlgunLugar(suya) : ''}`, corte: s.corte, quien: `Lo informa ${x.quien || 'su fuente'}`, regla: `${s.propuesta ? 'propuesta' : 'criterio'} del equipo` };
 };
 /** Su institución ya le puso un nivel, aunque sea «sin aviso»: que además le falte la bandera no deja un hueco. */
 const conNivel = (x, filas) => x.hay && !x.viejo && filas.some((f) => f.id === x.de && !f.propio && /^r\d$/.test(f.chip));

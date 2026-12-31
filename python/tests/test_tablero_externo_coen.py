@@ -10,13 +10,19 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_coen, externo
+from enso.tablero import ext_coen, ext_coen_noviembre, ext_corte, externo
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de
 from tests.test_tablero_externo import validar
 
 COEN = Path(__file__).resolve().parent / "fixtures/tablero/externo-coen"
 AHORA = "2026-12-29T00:30:00Z"
 INDICE = json.loads((COEN / "coen-indice.json").read_text())
+
+
+@pytest.fixture(autouse=True)
+def _solo_el_coen(monkeypatch):
+    """Aquí se prueba el lector de los reportes; lo anterior a ellos, en ``test_tablero_coen_noviembre``."""
+    monkeypatch.setattr(ext_coen_noviembre, "datos", lambda: {"hechos": [], "aparte": []})
 
 
 NUMEROS = [re.search(r"(1[78]\d{3})", e["url"])[1] for e in INDICE["entries"] if re.search(r"(1[78]\d{3})", e["url"])]
@@ -109,6 +115,91 @@ def test_un_reporte_leido_no_se_vuelve_a_bajar_y_lo_que_falto_si():
     assert v["fallecidos-huaicos:PE"] == 90 and pedidos == ["coen-indice", clave("17810")]
 
 
+#: Los cuatro que se perdían de los 71 del 24 al 28 de diciembre: el final de su dirección, su título tal como sale del PDF y el que se guarda.
+TITULOS = [
+    ("INUNDACION-POR-SATURACION-DEL-SUELO-EN-EL-DISTRITO-DE-VILLA-MARIA-DEL-TRIUNFO-LIMA-1", " INUNDACIÓN POR SATURACIÓN DEL\n SUELO PARA DRENAJE (PLUVIAL) EN EL\n"
+     " DISTRITO DE VILLA MARÍA DEL TRIUNFO\n   - LIMA", "inundacion por saturacion del suelo para drenaje (pluvial) en el distrito de villa maria del triunfo - lima"),
+    ("INUNDACION-POR-SATURACION-DE-SUELO-PARA-DRENAJE-EN-EL-DISTRITO-DE-PIURA-PIURA-18", "  INUNDACIÓN POR SATURACIÓN DE\n   SUELO PARA DRENAJE EN EL DISTRITO\n"
+     "     DE PIURA - PIURA", "inundacion por saturacion de suelo para drenaje en el distrito de piura - piura"),
+    ("LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-LURIGANCHO-CHOSICA-LIMA", "    LLUVAS INTENSAS EN EL DISTRITO DE\n       LURIGANCHO CHOSICA - LIMA",
+     "lluvas intensas en el distrito de lurigancho chosica - lima"),
+    ("LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-TAMBOGRANDE-PIURA-1", "     EROSIÓN EN EL DISTRITO DE\n       TAMBOGRANDE - PIURA", "erosion en el distrito de tambogrande - piura"),
+]
+
+
+@pytest.mark.parametrize("direccion, titulo, queda", TITULOS)
+@pytest.mark.parametrize("aire", ["\n\n", ""], ids=["con espacio", "pegado"])
+def test_un_titulo_partido_o_sin_el_peligro_no_pierde_el_reporte(direccion, titulo, queda, aire):
+    t = f"\n REPORTE COMPLEMENTARIO N.º 17892 - 27/12/2026 / COEN - INDECI / 13:15 HORAS\n    (Reporte N.º 18)\n{aire}{titulo}\n1. HECHOS:\n"
+    leido = ext_coen.lee_reporte(t, f"https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-{direccion}.pdf")
+    assert (leido["grupo"], leido["titulo"]) == ("lluvias", queda)
+
+
+def test_el_peligro_del_reporte_manda_sobre_el_de_su_direccion_y_sin_ninguno_se_avisa():
+    assert ext_coen.lee_reporte(crudo("17810"), "https://x/LLUVIAS-INTENSAS-EN-EL-DISTRITO.pdf")["grupo"] == "huaicos"
+    assert "en 2 reportes del COEN no se reconoció el peligro" in ext_coen._avisos([], {"a": {"grupo": None}, "b": {"grupo": None}, "c": r()})[0][1]
+
+
+OTRA = {"id": "otra:PE", "nombre": "Otra", "valor": 1, "datosHasta": "2026-12-29T12:00:00Z"}
+
+
+@pytest.fixture
+def sin_memoria(monkeypatch):
+    """La memoria se perdió el 29 por la mañana: {corte: con los 90 fallecidos del 28, estado: lo leído, parte: sus filas sin los últimos 3}."""
+    corte: dict = {}
+    assert ext_corte.congela(corte, lee()[1].indicadores, desde_iso("2026-12-28T12:30:00Z"))
+    estado: dict = {}
+    with monkeypatch.context() as m:
+        m.setattr(ext_coen, "POR_CORRIDA", 5)
+        parte = lee(ahora="2026-12-29T12:30:00Z", estado=estado)[1].indicadores
+    return {"corte": corte, "estado": estado, "parte": parte}
+
+
+def test_mientras_falten_reportes_cada_fila_lo_dice(sin_memoria):
+    assert sin_memoria["parte"] and all(i["nombre"].startswith("Al menos (faltan 3 reportes por leer): ") for i in sin_memoria["parte"])
+
+
+def test_una_cuenta_a_medias_no_se_compara_con_ayer_ni_sirve_para_comparar_manana(sin_memoria):
+    """Contra los 90 de ayer, sus fallecidos parecerían bajar, y al día siguiente, subir."""
+    corte, parte, hoy = sin_memoria["corte"], sin_memoria["parte"], desde_iso("2026-12-29T12:30:00Z")
+    ext_corte.compara(corte, parte, hoy)
+    assert {i["id"] for i in parte if i["anterior"]} == set()
+    assert ext_corte.congela(corte, [*parte, OTRA], hoy) and list(corte["cortes"]["2026-12-29"]) == ["otra:PE"]
+
+
+def test_leidos_todos_se_compara_otra_vez(sin_memoria):
+    todo = lee(ahora="2026-12-29T13:30:00Z", estado=sin_memoria["estado"])[1].indicadores
+    ext_corte.compara(sin_memoria["corte"], todo, desde_iso("2026-12-29T13:30:00Z"))
+    huaicos = next(i for i in todo if i["id"] == "fallecidos-huaicos:PE")
+    assert (huaicos["valor"], huaicos["anterior"]["valor"]) == (90, 90) and huaicos["nombre"].startswith("Al menos: ")
+
+
+def test_uno_que_no_llega_tambien_falta_y_uno_de_otro_lector_no(monkeypatch):
+    estado: dict = {}
+    _, lectura, _ = lee({clave("17810"): FuenteCaida("no respondió")}, estado=estado)
+    assert all(i["nombre"].startswith("Al menos (falta 1 reporte por leer): ") for i in lectura.indicadores)
+    lee(estado=estado)
+    monkeypatch.setattr(ext_coen, "lector", lambda: "otra")
+    monkeypatch.setattr(ext_coen, "POR_CORRIDA", 2)
+    assert all(i["nombre"].startswith("Al menos: ") for i in lee(estado=estado)[1].indicadores), "la lectura anterior sigue contando"
+
+
+@pytest.mark.parametrize("ahora, dice, compara", [
+    ("2026-12-31T12:29:59Z", "Al menos (falta 1 reporte por leer): ", False), ("2026-12-31T12:30:00Z", "Al menos (falta 1 reporte que no llegó): ", True)])
+def test_un_reporte_que_nunca_llega_no_quita_la_comparacion_para_siempre(ahora, dice, compara):
+    """Los dos días cuentan desde la primera vez que se pidió. Se sigue pidiendo y, si llega, el nombre vuelve al de siempre."""
+    roto, estado = {clave("17810"): FuenteCaida("no respondió")}, {}
+    lee(roto, ahora="2026-12-29T12:30:00Z", estado=estado)
+    _, lectura, _ = lee(roto, ahora=ahora, estado=estado)
+    assert lectura.indicadores and all(i["nombre"].startswith(dice) for i in lectura.indicadores)
+    assert ext_corte._comparable(lectura.indicadores[0]) == compara
+    assert all(i["nombre"].startswith("Al menos: ") for i in lee(ahora=ahora, estado=estado)[1].indicadores) and estado[ext_coen.NO_LLEGAN] == {}
+
+
+def test_uno_perdido_y_otro_por_leer_siguen_siendo_una_cuenta_a_medias():
+    assert [ext_coen._al_menos(*x) for x in ((1, 1), (0, 2), (0, 0))] == ["Al menos (faltan 2 reportes por leer)", "Al menos (faltan 2 reportes que no llegaron)", "Al menos"]
+
+
 def test_baja_por_partes_y_lo_dice(monkeypatch):
     monkeypatch.setattr(ext_coen, "POR_CORRIDA", 5)
     estado: dict = {}
@@ -150,16 +241,17 @@ def test_el_codigo_de_otra_emergencia_no_separa_ni_se_toma_como_propio():
     assert (antes["sinpad"], antes["ocurrio"]) == ("277587", "2026-12-16"), "con antecedentes, sus secciones van corridas en uno"
 
 
-def test_a_los_treinta_dias_del_ultimo_reporte_deja_de_contar():
+def test_una_emergencia_cuenta_toda_la_temporada_y_de_la_vieja_queda_un_reporte():
+    """Con el límite de 30 días, los 25 de Ascensión desaparecían el 24 de enero, y el nombre seguía diciendo «desde»."""
     estado: dict = {}
     lee(estado=estado)
-    vacio = {"coen-indice": json.dumps({"entries": []}).encode()}
-    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90
-    assert lee(vacio, "2027-01-26T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 64
+    vacio, gaban = {"coen-indice": json.dumps({"entries": []}).encode()}, lambda: [r["hora"] for r in estado["coen-reportes"].values() if r["dep"] == "21"]
+    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90 and len(gaban()) == 2
+    _, lectura, _ = lee(vacio, "2027-03-20T00:00:00Z", estado)
+    assert {i["id"]: i["valor"] for i in lectura.indicadores}["fallecidos-huaicos:PE"] == 90 and gaban() == ["2026-12-28T19:14:00Z"], "queda el último"
+    assert lectura.datos_hasta == desde_iso("2026-12-28T20:10:00Z"), "y su fecha dice que es viejo"
     with pytest.raises(FuenteCaida, match="ningún reporte"):
-        lee(vacio, "2027-02-20T00:00:00Z", estado)
-    with pytest.raises(FuenteCaida, match="ningún reporte"):
-        lee(None, "2027-02-20T00:00:00Z")
+        lee(vacio, "2027-02-20T00:00:00Z")
 
 
 def test_sin_el_programa_de_los_pdf_lo_dice(monkeypatch):
@@ -206,3 +298,121 @@ def test_el_documento_cumple_el_contrato():
     ahora = desde_iso(AHORA)
     doc = externo.documento(Contexto(ahora, pedir_de(COEN), {}), ahora, ext_coen.LECTORES)[0]
     assert validar.validar("externo", doc) == [] and {i["estado"] for i in doc["indicadores"]} == {"vigente"}
+
+
+# --- La cabecera y el título como los escribe una persona --------------------------------------------------------------------
+
+#: Dos reportes reales del 29 de diciembre de 2026 que se perdían, hasta su cuadro: al 17955 le falta una barra en la cabecera; al 17977, el «EN».
+PASCO = """       REPORTE COMPLEMENTARIO N.º 17955 - 29/12/2026 COEN - INDECI / 07:30 HORAS
+                               (Reporte N.º 1)
+
+
+  INUNDACIÓN POR DESBORDE DE RÍO EN
+  EL DISTRITO DE HUANCABAMBA - PASCO
+1. HECHOS:
+
+            28/12/2026              materiales (viviendas) y daños a sectores diversos
+           07:00 horas
+
+2. UBICACIÓN:
+
+      DEPARTAMENTO                  PROVINCIA                   DISTRITO                    SECTOR
+            PASCO                   OXAPAMPA                HUANCABAMBA                PAVOPAMPA
+
+
+3. EVALUACIÓN DE DAÑOS:
+
+   3.1 Reporte de daños
+
+                                                                     DAÑOS A
+                                                       DAÑOS
+                                        VIDA Y                      SECTORES
+                                                     MATERIALES
+                                        SALUD                       DIVERSOS
+                                      (PERSONA)                    PRODUCCIÓN
+                                                      VIVIENDA
+                  UBICACIÓN                                         AGRÍCOLA
+
+                                                                    CULTIVO
+                                      AFECTADA       AFECTADA      AFECTADO
+                                                                      (ha)
+
+          DPTO. PASCO
+            PROV. OXAPAMPA
+             DIST. HUANCABAMBA           24               6             30
+         Nota: emergencia en proceso de actualización en el SINPAD
+
+   3.2 Información contextual
+"""
+TACNA = """ REPORTE COMPLEMENTARIO N.º 17977 - 29/12/2026 / COEN-INDECI / 14:50 HORAS
+                            (Reporte N.° 1)
+
+
+         LLUVIAS INTENSAS EL DISTRITO DE
+                LOCUMBA - TACNA
+1. HECHOS:
+
+           26/12/2026
+          19:03 horas
+
+2. UBICACIÓN:
+
+      DEPARTAMENTO                     PROVINCIA                   DISTRITO
+             TACNA                 JORGE BASADRE                   LOCUMBA
+
+
+3. EVALUACIÓN DE DAÑOS:
+
+   3.1 Evaluación preliminar
+
+         • Vivienda
+"""
+
+
+def test_los_dos_que_se_perdian_se_leen_con_sus_cifras_su_hora_y_su_lugar():
+    pasco, tacna = ext_coen.lee_reporte(PASCO), ext_coen.lee_reporte(TACNA)
+    assert (pasco["grupo"], pasco["hora"], pasco["dep"], pasco["total"]) == ("lluvias", "2026-12-29T12:30:00Z", "19", {"afectados": 24})
+    assert pasco["lugares"] == {"190303": {"afectados": 24}}
+    assert (tacna["grupo"], tacna["hora"], tacna["dep"], tacna["titulo"]) == ("lluvias", "2026-12-29T19:50:00Z", "23", "lluvias intensas el distrito de locumba - tacna")
+
+
+#: Cómo puede cambiar mañana la misma cabecera, y lo que nunca debe pasar por una.
+CABECERAS = ["29/12/2026 / COEN - INDECI / 07:30", "29/12/2026 COEN-INDECI 07:30", "29 / 12 / 2026 - COEN – INDECI - 07:30", "29/12/2026/COEN/INDECI/07:30"]
+
+
+@pytest.mark.parametrize("cabeza", CABECERAS)
+def test_la_cabecera_se_lee_con_cualquier_separador(cabeza):
+    otro = PASCO.replace("29/12/2026 COEN - INDECI / 07:30", cabeza)
+    assert ext_coen.lee_reporte(otro) == ext_coen.lee_reporte(PASCO)
+
+
+@pytest.mark.parametrize("quita, pone", [("29/12/2026 COEN", "COEN"), ("07:30 HORAS", "HORAS"), ("COEN - INDECI", "COER - PASCO"), ("1. HECHOS:", "HECHOS:")])
+def test_sin_fecha_sin_hora_de_otra_institucion_o_sin_secciones_se_dice_que_no_se_entiende(quita, pone):
+    """Con la cabecera más tolerante, lo que no es de un reporte del COEN sigue sin contarse, y el aviso de la corrida lo nombra."""
+    raro = PASCO.replace("EN\n  EL DISTRITO", "\n  EL DISTRITO").replace(quita, pone)
+    assert ext_coen.lee_reporte(raro) == {"grupo": None, "ilegible": True}
+
+
+def test_un_titulo_por_su_sitio_no_se_lleva_la_cabecera_ni_los_hechos():
+    titulo = ext_coen.lee_reporte(PASCO.replace("DESBORDE DE RÍO EN", "DESBORDE DE RÍO"))["titulo"]
+    assert titulo == "inundacion por desborde de rio el distrito de huancabamba - pasco"
+
+
+def test_cada_periodo_cuenta_las_emergencias_por_el_dia_en_que_ocurrieron():
+    """San Gabán (Puno, 64) fue el 27 de diciembre y Ascensión (Huancavelica, 25), el 16: en la última semana, del 22 al 28, solo está la primera."""
+    _, lectura, _ = lee()
+    son = {i["id"]: i for i in lectura.indicadores}
+    pais, puno, huancavelica = (son[f"fallecidos-huaicos:{d}"] for d in ("PE", "21", "09"))
+    assert pais["periodos"]["temporada"]["valor"] == pais["valor"] == 90
+    assert puno["periodos"]["semana"]["valor"] == 64
+    assert [huancavelica["periodos"][p]["valor"] for p in ("semana", "mes")] == [0, 25]
+    en_la_semana = sum(i["periodos"]["semana"]["valor"] for k, i in son.items() if re.fullmatch(r"fallecidos-huaicos:\d\d", k))
+    assert pais["periodos"]["semana"] == {"valor": en_la_semana, "desde": "2026-12-24", "hasta": "2026-12-28", "minimo": True}, "el primer reporte de esta prueba es del 24"
+
+
+@pytest.mark.parametrize("ocurrio, semana, mes", [("2026-12-22", 1, 1), ("2026-12-21", 0, 1), ("2026-12-01", 0, 1), ("2026-11-30", 0, 0), (None, 1, 1)])
+def test_los_bordes_del_periodo_y_un_reporte_que_no_dice_que_dia_fue(ocurrio, semana, mes):
+    uno = {**r(ocurrio=ocurrio, total={"fallecidos": 1}), "lugares": {}}
+    filas = ext_coen._filas([uno], desde_iso("2026-11-01T05:00:00Z"), desde_iso("2026-12-28T22:00:00Z"), "Al menos")
+    pais = next(i for i in filas if i["id"] == "fallecidos-huaicos:PE")
+    assert [pais["periodos"][p]["valor"] for p in ("temporada", "mes", "semana")] == [1, mes, semana]

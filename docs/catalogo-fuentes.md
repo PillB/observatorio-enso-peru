@@ -417,7 +417,7 @@ Evaluadas y pendientes:
 
 ## Fuentes del tablero estratégico
 
-El tablero lee cada hora varias capas del SENAMHI, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
+El tablero lee cada hora varias capas del SENAMHI, el informe diario del Proyecto Especial Chira Piura, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
 reporte de vías del MTC, el registro de cortes de agua de la SUNASS, el boletín del mercado mayorista del MIDAGRI,
 el reporte de conflictos y las notas diarias de la Defensoría, las emergencias de suministro de combustible y gas del MINEM, las
 notas de la Contraloría sobre medicinas, el informe mensual de precios del INEI y las muertes por toda causa del SINADEF (Minsa), que
@@ -478,9 +478,10 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | CDC Perú, Observatorio de Clima y Salud | Casos de dengue por distrito y semana desde 2018, y temperatura habitual (ERA5-Land) | Una vez al año, para ajustar el modelo, y en enero, para cerrar el año anterior | Una sesión como la de su página, un libro por departamento |
 | INEI, Censos Nacionales 2025 (REDATAM) | Población, viviendas y servicio de agua por distrito | Al ajustar el modelo, una vez al año | Cuatro consultas públicas |
 | NOAA, GOES-19 (Enterprise Rain Rate) | Lluvia estimada por satélite, una imagen cada 10 minutos | Cada 15 minutos, desde el equipo que calcula | [tormentas](tormentas.md) |
-| NOAA, GFS | Humedad, energía para tormentas y lluvia de las próximas horas | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
-| ECMWF, IFS (copia abierta en Google Cloud) | Lo mismo, de otro modelo | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
+| NOAA, GFS (copias abiertas en Amazon y Google Cloud) | Humedad, energía para tormentas y lluvia de las próximas horas | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
+| ECMWF, IFS (copias abiertas en Google Cloud y Amazon) | Lo mismo, de otro modelo | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
 | OpenStreetMap | Nombres y coordenadas de lugares, para el buscador del mapa de tormentas | Listas guardadas en el sitio; se rehacen a mano con `python/tools/lugares_osm.py` | [licencia](atribucion-licencias.md) |
+| OpenStreetMap (calles) | Por dónde va cada desvío del mapa de «Cómo amaneció» | Planos guardados en el sitio; se rehacen a mano con `python/tools/build_trazos_desvios.py` | [guía](tablero/desvios.md) |
 
 Las imágenes de los radares del SENAMHI se pueden guardar aparte en una Mac en el Perú, pero nada del sitio las usa todavía
 ([servidor-peru](servidor-peru.md#radar-del-senamhi-aparte-del-recolector)).

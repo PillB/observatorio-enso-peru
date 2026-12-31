@@ -6,7 +6,7 @@ from datetime import date, timedelta
 import pytest
 
 from enso.tablero import ext_boletines, ext_camas, ext_serie, externo
-from enso.tablero.ext_base import Contexto, desde_iso
+from enso.tablero.ext_base import Contexto, FuenteCaida, departamentos, desde_iso
 from enso.tablero.ext_salud import dengue
 from tests.test_tablero_externo_salas import AHORA, RESPUESTAS, lee
 
@@ -44,22 +44,109 @@ def test_una_semana_de_dengue_esta_completa_a_los_14_dias(filas):
 
 @pytest.mark.parametrize("hasta, incompletas", [("2026-12-25", 3), ("2026-12-26", 2), ("2027-01-02", 1), ("2027-01-09", 0)])
 def test_cuantas_semanas_de_dengue_faltan_completar(hasta, incompletas):
-    assert ext_serie._incompletas("dengue-se:PE", date(2026, 12, 20), date.fromisoformat(hasta)) == incompletas
+    semanas = [date(2026, 11, 1) + timedelta(weeks=n) for n in range(8)]
+    assert ext_serie._incompletas("dengue-se:PE", semanas, date.fromisoformat(hasta), {}) == incompletas
+
+
+def _enero(hoy: str, semanal: str = "") -> dict:
+    """La diaria se leyó por última vez el 31 de diciembre. En enero ya es la de 2027; la semanal, si acaso, trae los dos años."""
+    estado = {}
+    tablas = lambda v: {q: {c: v for c in departamentos()} for q in ("casos", "hospital", "muertes")}  # noqa: E731
+    estado["cdc-diaria-dengue"] = {"corte": "2026-12-31", "confirmadas": 0, "tablas": tablas([10] * 52)}
+    ext_serie.anota(estado, [], desde_iso("2026-12-31T20:00:00Z"))
+    estado["cdc-diaria-dengue"] = {"corte": hoy, "anio": 2027, "confirmadas": 0, "tablas": tablas([20, 20, 20])}
+    if semanal:
+        sala = json.loads(RESPUESTAS["dengue"])
+        for lugar, s in sala["series"].items():
+            casos = 750 if lugar == "NACIONAL" else 30
+            s["anios"] = {"2026": [[n, casos * n] for n in range(1, 53)], "2027": [[n, casos * n] for n in range(1, 3)]}
+        estado["dengue"] = {"corte": semanal, "sala": sala}
+    return ext_serie.anota(estado, [], desde_iso(f"{hoy}T20:00:00Z"))
+
+
+def _pais(memoria: dict, hoy: str, id_: str = "dengue-se:PE") -> dict:
+    return ext_serie.semanal(id_, memoria["semanas"][id_], date.fromisoformat(hoy), memoria["cortes"])
+
+
+def test_las_ultimas_semanas_de_2026_no_pasan_por_completas():
+    """El 31 de diciembre, la del 13 al 19 llevaba 12 días cerrada: le faltaban casos, y la diaria de 2027 ya no los trae."""
+    serie = _pais(_enero("2027-01-09"), "2027-01-09")
+    primera = date.fromisoformat(serie["desde"]) + timedelta(weeks=len(serie["valores"]) - serie["incompletos"])
+    assert primera == date(2026, 12, 13) and _en(serie, "2026-12-13") == 250
+
+
+def test_a_los_28_dias_una_semana_que_nadie_completo_no_se_sabe():
+    serie = _pais(_enero("2027-01-19"), "2027-01-19", "dengue-hospital-se:PE")
+    assert _en(serie, "2026-12-06") == 250, "cerró el 12 y se leyó a los 19 días"
+    assert _en(serie, "2026-12-13") is None and _en(serie, "2026-12-20") == 250, "cerraron hace 31 y 24 días"
+
+
+def test_la_sala_semanal_completa_diciembre_y_no_toca_lo_que_leyo_antes_que_la_diaria():
+    memoria = _enero("2027-01-19", semanal="2027-01-16")
+    serie = _pais(memoria, "2027-01-19")
+    assert [_en(serie, d) for d in ("2026-12-13", "2026-12-20", "2026-12-27", "2027-01-03")] == [750, 750, 750, 500]
+    assert serie["incompletos"] == 2, "la del 27 cerró 14 días antes del corte de la semanal: solo faltan las de enero"
+    assert _pais(memoria, "2027-01-19", "dengue-hospital-se:PE")["incompletos"] == 4, "de hospitalizados no hay otra fuente"
+
+
+def test_una_semana_que_nadie_va_a_completar_se_nombra_para_que_el_total_la_descuente():
+    """El 26 de enero la del 13 y la del 20 de diciembre ya no son «puede subir»: su número salió bajo para siempre."""
+    memoria = _enero("2027-01-26", semanal="2027-01-23")
+    hospital = _pais(memoria, "2027-01-26", "dengue-hospital-se:PE")
+    assert hospital["perdidas"] == ["2026-12-13", "2026-12-20"] and [_en(hospital, d) for d in hospital["perdidas"]] == [None, None]
+    assert "perdidas" not in _pais(memoria, "2027-01-26"), "los casos los completó la semanal"
+    assert "perdidas" not in _pais(_enero("2027-01-09", semanal="2026-12-19"), "2027-01-09"), "todavía pueden subir"
+
+
+def test_en_enero_una_semanal_atrasada_no_reemplaza_la_ultima_diaria_de_2026():
+    assert _en(_pais(_enero("2027-01-09", semanal="2026-12-19"), "2027-01-09"), "2026-12-06") == 250, "la semanal del 19 decía 750"
+
+
+def test_una_semanal_mas_vieja_no_reemplaza_a_la_diaria():
+    estado = {}
+    lee(dengue, estado=estado)
+    assert estado["dengue"]["corte"] < estado["cdc-diaria-dengue"]["corte"]
+    memoria = ext_serie.anota(estado, [], desde_iso(AHORA))
+    assert memoria["semanas"]["dengue-se:PE"]["2026-12-13"] == 21620, "la semanal dice 15540"
+
+
+def test_una_semana_que_le_falta_a_un_departamento_no_cuenta_como_leida():
+    estado = {}
+    lee(dengue, estado=estado)
+    estado["cdc-diaria-dengue"]["corte"] = "2026-12-01"  # más vieja que la semanal: todo lo que esta traiga completo la reemplaza
+    estado["dengue"]["sala"]["series"]["PIURA"]["anios"]["2026"] = [p for p in estado["dengue"]["sala"]["series"]["PIURA"]["anios"]["2026"] if p[0] < 50]
+    memoria = ext_serie.anota(estado, [], desde_iso(AHORA))
+    assert [memoria["cortes"]["dengue-se"][d] for d in ("2026-12-06", "2026-12-13")] == ["2026-12-19", "2026-12-01"]
+
+
+def test_la_semanal_sola_no_empieza_una_historia():
+    """Con la historia solo en dengue, su cifra queda corrida frente a las otras enfermedades."""
+    estado = {}
+    ids, _, _ = lee(dengue, {"cdc-diaria-dengue": FuenteCaida("no respondió")}, estado=estado)
+    ext_serie.agrega(estado, list(ids.values()), desde_iso(AHORA))
+    assert estado["dengue"] and "serie" not in ids["dengue-se:PE"]
 
 
 def test_el_anio_pasado_sale_de_la_sala_o_de_la_referencia(filas):
     """Diarreas trae los dos años; el dengue de 2025 sale del Observatorio del CDC: 325 casos en la SE 51."""
     eda = json.loads(RESPUESTAS["sala-eda"])["series"]["PERÚ"]
-    assert _en(filas["diarreas-se:PE"]["serie"], "2026-12-06", "haceUnAno") == eda["2025-49"]
+    assert _en(filas["diarreas-se:PE"]["serie"], "2026-12-06", "haceUnAno") == eda["2025-50"], "del 7 al 13 de diciembre, no del 30 de noviembre al 6"
     assert ext_serie.referencia()["dengue-se:PE"]["2025-12-14"] == 325
-    assert _en(filas["dengue-se:PE"]["serie"], "2026-12-13", "haceUnAno") == ext_serie.referencia()["dengue-se:PE"][ext_serie._hace_un_anio(date(2026, 12, 13))]
+    assert _en(filas["dengue-se:PE"]["serie"], "2026-12-13", "haceUnAno") == 325
     assert "haceUnAno" not in filas["leptospirosis-se:PE"]["serie"], "de 2025 no hay fuente: no se inventa"
 
 
-@pytest.mark.parametrize("domingo, antes", [("2026-10-11", "2025-10-05"), ("2026-01-04", "2024-12-29"), ("2025-12-28", ""), ("2027-01-03", "2026-01-04")])
-def test_la_misma_semana_epidemiologica_un_anio_antes(domingo, antes):
-    """2025 tuvo 53 semanas: la 53 no existe en 2024."""
-    assert ext_serie._hace_un_anio(date.fromisoformat(domingo)) == antes
+@pytest.mark.parametrize("semana, antes", [
+    ("2026-10-11", "2025-10-12"),  # antes del 4 de enero, 2025 le lleva una semana de más: el mismo número queda a 371 días
+    ("2026-12-27", "2025-12-28"),  # la 52 contra la 53, que en 2024 no existe
+    ("2027-01-03", "2026-01-04"),  # pasado el cambio de año, el mismo número y los 364 días coinciden
+    ("2027-01-31", "2026-02-01")])
+def test_el_anio_pasado_es_la_semana_de_364_dias_antes(monkeypatch, semana, antes):
+    domingo, de_antes = date.fromisoformat(semana), date.fromisoformat(antes)
+    monkeypatch.setattr(ext_serie, "referencia", dict)
+    vistas = {semana: 900, **{(de_antes + timedelta(weeks=n)).isoformat(): 100 + n for n in (-1, 0, 1)}}
+    serie = ext_serie.semanal("diarreas-se:PE", vistas, domingo + timedelta(days=8))
+    assert (serie["valores"][-1], serie["haceUnAno"][-1]) == (900, 100)
 
 
 def test_de_una_a_cuatro_personas_va_como_null_y_en_el_pais_no():
@@ -93,10 +180,27 @@ def test_del_dia_vale_la_lectura_mas_cercana_al_mediodia_y_hoy_no_entra():
     fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
     ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
     serie = fila["serie"]
-    assert serie["desde"] == "2026-12-02" and len(serie["valores"]) == 28 == len(serie["haceUnAno"]) and serie["valores"][-1] == 30
+    assert serie["desde"] == "2026-11-01" and len(serie["valores"]) == 59 == len(serie["haceUnAno"]) and serie["valores"][-1] == 30
     ref = ext_serie.referencia()[id_]
-    assert serie["valores"][0] == ref["2026-12-02"] and serie["haceUnAno"][0] == ref["2025-12-03"]
+    assert serie["valores"][0] == ref["2026-11-01"] and serie["haceUnAno"][0] == ref["2025-11-02"]
     assert serie["valores"][-2] is None, "el 28 nadie lo leyó"
+
+
+@pytest.mark.parametrize("hoy, desde, dias", [(date(2026, 12, 1), "2026-10-06", 56), (date(2027, 3, 1), "2026-11-01", 120), (date(2028, 6, 1), "2027-06-03", 364)])
+def test_la_serie_diaria_va_desde_noviembre_y_nunca_trae_menos_de_dos_meses(hoy, desde, dias):
+    serie = ext_serie.diaria("agua-cortes:PE", {(hoy - timedelta(1)).isoformat(): [9, 0]}, hoy)
+    assert (serie["desde"], len(serie["valores"]), serie["valores"][-1]) == (desde, dias, 9)
+
+
+def test_las_camas_libres_llevan_cuantas_habia_cada_dia():
+    """Sin el total del mismo día, el promedio de la ocupación usaría las camas de hoy para todos los días."""
+    estado, id_ = {}, "camas-uviclin-libres:PE"
+    fila = {**_dia(id_, 5, "2026-12-29T17:00:00Z"), "denominador": 20}
+    ext_serie.agrega(estado, [fila], desde_iso("2026-12-29T17:00:00Z"))
+    fila = {**_dia(id_, 6, "2026-12-30T17:00:00Z"), "denominador": 21}
+    ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T17:00:00Z"))
+    serie, ref = fila["serie"], ext_serie.referencia()["camas-uviclin-libres-total:PE"]
+    assert (serie["valores"][-1], serie["totales"][-1]) == (5, 20) and serie["totales"][0] == ref["2026-11-01"] and len(serie["totales"]) == len(serie["valores"])
 
 
 def test_un_valor_atrasado_no_se_anota_como_de_ese_dia():
@@ -128,7 +232,7 @@ def test_sin_un_grupo_de_edad_no_hay_serie_de_neumonia():
 
 def test_lo_leido_hace_un_anio_sigue_en_la_memoria_y_vale_mas_que_la_referencia():
     id_ = "agua-cortes:PE"
-    estado = {"series": {"semanas": {}, "dias": {id_: {"2025-12-03": [77, 0], "2024-12-01": [1, 0]}}}}
+    estado = {"series": {"semanas": {}, "dias": {id_: {"2025-11-02": [77, 0], "2024-12-01": [1, 0]}}}}
     fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
     ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
     assert fila["serie"]["haceUnAno"][0] == 77 and "2024-12-01" not in estado["series"]["dias"][id_]

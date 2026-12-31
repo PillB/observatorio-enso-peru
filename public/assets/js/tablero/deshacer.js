@@ -1,6 +1,8 @@
 // Juntar dos vistas personales: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que el navegador no dejó
 // guardar. Son solo preferencias: ningún dato de adentro espera aquí. Funciones puras.
+import { revisaEfectos } from './efectos.js';
 import { DE_BASE_NIVEL } from './nivel-tema.js';
+import { conSuya, suyaDe } from './pantallas-suyas.js';
 import { abreUna, conNivel, DE_SIEMPRE, nivelDe, numerosDe, quedaEn } from './preferencias.js';
 
 const esObjeto = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
@@ -22,7 +24,17 @@ function porPartes(ahora = {}, de = {}, a = {}) {
   return Object.fromEntries(claves.map((k) => [k, vuelve(ahora[k], de[k], a[k])]).filter(([, x]) => x !== undefined));
 }
 const enCada = (ahora, de, a) => Object.fromEntries([...new Set([...Object.keys(ahora), ...Object.keys(de)])].map((k) => [k, porPartes(ahora[k], de[k], a[k])]).filter(([, x]) => Object.keys(x).length));
-const pliegues = (ahora, de, a) => abreUna([...ahora.filter((id) => de.includes(id) || !a.includes(id)), ...de.filter((id) => !a.includes(id) && !ahora.includes(id))]);
+const unoPorUno = (ahora, de, a) => [...ahora.filter((id) => de.includes(id) || !a.includes(id)), ...de.filter((id) => !a.includes(id) && !ahora.includes(id))];
+const pliegues = (ahora, de, a) => abreUna(unoPorUno(ahora, de, a));
+/** Lo de cada pantalla aparte, con el mismo detalle: cada pliegue, cada lista y cada cosa quitada por separado. Si quedan todas plegadas, una se abre al dibujar. */
+function pantallas(p, de, a) {
+  const ids = new Set([p, de].flatMap((x) => Object.keys(x.pantallas)));
+  return [...ids].reduce((q, id) => {
+    const [hoy, antes, luego] = [p, de, a].map((x) => suyaDe(x, id));
+    return conSuya(q, id, { orden: porPartes(hoy.orden, antes.orden, luego.orden), plegadas: unoPorUno(hoy.plegadas, antes.plegadas, luego.plegadas), ocultos: enCada(hoy.ocultos, antes.ocultos, luego.ocultos), anchos: vuelve(hoy.anchos, antes.anchos, luego.anchos),
+      numeros: porPartes(hoy.numeros, antes.numeros, luego.numeros), formulas: formulas(hoy, antes, luego), opciones: porPartes(hoy.opciones, antes.opciones, luego.opciones), periodo: hoy.periodo });
+  }, { pantallas: {} }).pantallas;
+}
 
 /** El método y cada peso por separado. Lo que no está guardado vale «el peor» y 1. ``son``: las fórmulas que quedan. */
 function niveles(p, de, a, son) {
@@ -40,12 +52,15 @@ function formulas(p, de, a) {
   return [...p.formulas.filter((f) => esta(de.formulas, f) || !esta(a.formulas, f)), ...de.formulas.filter((f) => !esta(a.formulas, f) && !esta(p.formulas, f))];
 }
 
+/** Cada efecto por separado: uno que otra pestaña prendió al lado queda. */
+const efectos = (p, de, a) => revisaEfectos([...p.efectos.filter((x) => de.efectos.includes(x) || !a.efectos.includes(x)), ...de.efectos.filter((x) => !a.efectos.includes(x))]);
+
 function sinUno(p, [de, a]) {
   if (igual(de, a)) return p;
   if (igual(p, a)) return de;
   const son = formulas(p, de, a), numeros = porPartes(p.numeros, de.numeros, a.numeros);
   return {
-    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos),
+    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), efectos: efectos(p, de, a), lectura: porPartes(p.lectura, de.lectura, a.lectura), pantallas: pantallas(p, de, a),
     orden: porPartes(p.orden, de.orden, a.orden), ocultos: enCada(p.ocultos, de.ocultos, a.ocultos), plegadas: pliegues(p.plegadas, de.plegadas, a.plegadas),
     formulas: son, numeros: numerosDe(numeros, son), niveles: niveles(p, de, a, son),
   };

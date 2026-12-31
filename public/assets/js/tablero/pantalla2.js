@@ -5,6 +5,7 @@ import { cifra } from './cifras.js';
 import { AREA, comprobada, enumera, MEDIDA, PLAZO, porciento, porDecidir } from './modelo2.js';
 import { DISPOSICION, paneles, SIN_INTERNO } from './paneles.js';
 import { chip, hora } from './piezas.js';
+import { laSemana } from './porvenir.js';
 import { mapaPrevisto, tarjetaPrevista, tiraPrevista, tituloPrevisto } from './porvenir-vista.js';
 import { diaLima, diaSemana, fechaCorta, ms } from './tiempo.js';
 
@@ -60,13 +61,15 @@ function cualesSenales(senales) {
 }
 
 /** Y de «Medidas y señales»: las cuentas, que sin sesión no son cero. */
-function tiraMedidas({ medidas, senales, hayInterno }) {
+function tiraMedidas({ medidas, senales, hayInterno, sinInterno }) {
   const vencidas = medidas.filter((m) => m.vencida).length, faltan = porDecidir(medidas), suyas = cualesSenales(senales);
+  if (sinInterno) return suyas;
   if (!hayInterno) return [...SIN_INTERNO, ...suyas];
   return [[...cuantas(vencidas, 'medida vencida', 'medidas vencidas'), vencidas > 0], [fmtNumber(faltan), 'por decidir', faltan > 0], cuantas(medidas.length, 'medida abierta', 'medidas abiertas'), ...suyas];
 }
 
-const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
+const sinMedidas = ({ hayInterno, sinInterno }) => (sinInterno ? 'Su cuenta no incluye las medidas.' : hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.');
+const cuerpoMedidas = ({ medidas, senales, ...v }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${sinMedidas(v)}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}${s.hay ? html` <span class="tb-fuente">(${s.quien}, ${hora(s.hora, ahora, s.boletin)})</span>` : ''}</dd></div>`)}</dl>`;
 
 export function pantalla2(v, ahora) {
@@ -85,7 +88,7 @@ export function pantalla2(v, ahora) {
 // --- Detalle ------------------------------------------------------------------------------------------------------
 
 export const detalleTabla = (tabla, dias) => tablaTodas(tabla, dias);
-const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Cada día, del 8 al 14</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
+const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Cada día, ${laSemana(tabla, dias[0].dia)}</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
 
 const sinCorregir = (q) => (typeof q.pModelo === 'number' ? `el modelo dio ${porciento(q.pModelo)}` : '');
 const entreParentesis = (partes) => (partes.some(Boolean) ? ` (${partes.filter(Boolean).join('; ')})` : '');
@@ -97,7 +100,7 @@ export function detalleZona(z, dias) {
   return html`<p>El modelo mira una celda de unos 28 km de lado. «Hasta» es el valor más alto de las celdas vecinas: la lluvia puede caer unos kilómetros más allá. No es la probabilidad de toda la provincia.</p>
     <table class="tb-tabla"><thead><tr><th scope="col">Día</th><th scope="col">Probabilidad en 24 h</th><th scope="col">Lectura</th></tr></thead><tbody>
     ${dias.filter((d) => z.dias[d.en]).map((d) => html`<tr><th scope="row">${diaSemana(d.dia)}, 07:00 a 07:00</th><td>${z.dias[d.en].x.probabilidades.map((q) => html`<div>${porciento(q.p)} de ${evento(q.evento)}${cerca(q)}</div>`)}</td><td>${z.dias[d.en].x.lectura}</td></tr>`)}
-    ${z.semana ? html`<tr><th scope="row">Días 8 a 14</th><td>Más de 20 mm: ${z.semana.rango} cada día</td><td>${z.semana.palabra}. Es una tendencia, no un día exacto</td></tr>` : ''}</tbody></table>`;
+    ${z.semana ? html`<tr><th scope="row">${laSemana([z], dias[0].dia)}</th><td>Más de 20 mm: ${z.semana.rango} cada día</td><td>${z.semana.palabra}. Es una tendencia, no un día exacto</td></tr>` : ''}</tbody></table>`;
 }
 
 const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${!comprobada(v) ? 'Aún sin comprobar' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
@@ -109,7 +112,7 @@ const correccion = (va) => (va ? html`<p>La de más de 20 mm va corregida: del 1
 export const detalleVerificacion = (verificacion, corregida = false) => html`
   <p>${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; ${verificacion.some(comprobada) ? 'cuánto acertó está abajo, en «¿Acierta?»' : 'aún no se sabe con qué frecuencia ocurre de verdad'}. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
   ${correccion(corregida)}
-  <p>El color de un departamento en los modelos de ríos y deslizamientos del SENAMHI es el más alto que alcanza al menos una de cada diez de sus cuencas. Ese corte es provisional y lo puso este tablero, no el SENAMHI.</p>
+  <p>El color de un departamento lo pone este tablero, no el SENAMHI, y es provisional. En deslizamientos, es el más alto que alcanza al menos una de cada diez de sus cuencas. En ríos, el más alto junto a algún centro de salud o tramo de vía nacional: con uno solo en rojo, todo el departamento va en rojo.</p>
   <p>El 22 de diciembre de 2026 cayeron 130 mm en Piura y el modelo daba 27 % de pasar de 50 mm con 36 horas de anticipación. Un número bajo no es un «no».</p>
   <h3>¿Acierta?</h3>
   <p>Se compara cada pronóstico con lo que midió un pluviómetro del SENAMHI. El modelo habla de una celda de unos 28 km y el pluviómetro, de un punto: una parte de la diferencia es esa. El puntaje de Brier va de 0 (perfecto) a 1; tiene que ser menor que el de «sin modelo».</p>

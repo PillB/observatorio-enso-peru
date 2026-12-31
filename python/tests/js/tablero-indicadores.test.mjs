@@ -315,6 +315,17 @@ test('un dato atrasado lleva su etiqueta y su fecha, sin repetir el motivo; uno 
   assert.match(de('hueco').texto, /Sin cifra al día/);
 });
 
+test('lo que solo se anota a mano no ocupa cinco filas «Sin dato» fijas; lo anotado sí sale', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  externo.fuentes.push({ ...externo.fuentes[0], id: 'a-mano', clase: 'manual', estado: 'sin_dato' });
+  externo.indicadores.push({ ...base, id: 'impacto-heridos:PE', fuente: 'a-mano', dimension: 'impacto', valor: null, nivel: null, estado: 'sin_dato', motivo: 'Sin cifra al día' });
+  externo.indicadores.push({ ...base, id: 'hueco-de-un-robot:PE', dimension: 'impacto', valor: null, nivel: null, estado: 'sin_dato', motivo: 'No respondió' });
+  const interno = ejemplo('interno'), hecho = interno.registros.find((r) => r.tipo === 'registro_externo'), ids = (docs) => reune(vista(docs), NADA).map((f) => f.id);
+  assert.ok(!ids({ externo }).includes('familia-impacto-heridos'));
+  assert.ok(ids({ externo }).includes('familia-hueco-de-un-robot'), 'lo que un robot debía traer sí sale, y dice por qué falta');
+  assert.ok(ids({ externo, interno: { ...interno, registros: [{ ...hecho, id: 'anotado-1', valor: null }] } }).includes('familia-anotado-1'), 'un hecho anotado sin número se ve');
+});
+
 test('el acierto de la lluvia es una cifra con sus días; con pocos días o sin lluvia medida no se inventa', () => {
   const fila = (mas) => ({ evento: 'lluvia24h>20mm', tramo: '1-3', casos: 900, brier: 0.09, brierClimatologia: 0.08, desde: '2026-12-22', hasta: '2026-12-27', ...mas });
   const altas = { desde: 0.6, casos: 300, dias: 6, dicho: 0.76, ocurrio: 0.35 };
@@ -422,4 +433,27 @@ test('los ríos desbordados bajo el rojo son historia, con el rojo oficial y la 
   assert.doesNotMatch(String(deEstaciones('desbordes', callada).cuerpo()), /Propuesta/);
   assert.doesNotMatch(f.titulo + f.texto, /ropuesta/, 'la propuesta no sale de la ventana');
   assert.doesNotMatch(dice, /Charcani/, 'sin rojo publicado no hay con qué comparar');
+});
+
+test('con la cifra de un periodo, «en 30 días» deja el nombre y pasa a lo último', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  const hoy = '2027-01-04', periodos = { semana: { valor: 7, desde: '2026-12-29', hasta: hoy }, temporada: { valor: 17, desde: '2026-11-01', hasta: hoy } };
+  const ayuda = { ...base, id: 'ayuda-alimentos:PE', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, datosHasta: '2027-01-04T11:00:00Z', dimension: 'alimentos', nombre: 'Lugares con alimentos, entregados o anunciados en 30 días', unidad: 'lugares', valor: 16, denominador: null, nivel: null, estado: 'vigente', motivo: null, anterior: null, periodos };
+  const v = vista({ externo: { ...externo, indicadores: [...externo.indicadores, ayuda] } });
+  const de = (periodo) => reune({ ...v, periodo }, NADA).find((f) => f.id === 'familia-ayuda-alimentos');
+  assert.deepEqual([de('semana').titulo, de('semana').texto], ['Lugares con alimentos, entregados o anunciados', '7 lugares distintos, 29 dic–4 ene. Lo último, en 30 días: Perú: 16 lugares']);
+  assert.match(de('temporada').texto, /^17 lugares distintos, 1 nov–4 ene\. /);
+  for (const p of ['hoy', 'mes']) assert.deepEqual([de(p).titulo, de(p).texto], ['Lugares con alimentos, entregados o anunciados en 30 días', 'Perú: 16 lugares'], 'sin cifra del periodo no cambia nada');
+});
+
+test('del caudal, cada periodo dice el mayor y en qué estación, sin sumar estaciones; al abrirlo salen todas', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores, semana = (valor, mas = {}) => ({ semana: { valor, desde: '2026-12-29', hasta: '2027-01-04', ...mas } });
+  const estacion = (codigo, nombre, valor, periodos) => ({ ...base, id: `caudal-maximo:${codigo}`, ambito: { nivel: 'estacion', codigo, nombre }, datosHasta: '2027-01-04T12:00:00Z', dimension: 'rios', nombre: 'Caudal del río, máximo en 24 horas', unidad: 'm3/s', valor, denominador: null, nivel: null, anterior: null, estado: 'vigente', motivo: null, periodos });
+  const suyas = [estacion('A', 'Río Macará', 300, semana(900)), estacion('B', 'Río Chira, Sullana', 2350, semana(4200, { minimo: true, nota: 'faltan 2 días' })), estacion('C', 'Río Quiroz', 80, undefined)];
+  const v = vista({ externo: { ...externo, indicadores: [...externo.indicadores, ...suyas] } }), de = (periodo) => reune({ ...v, periodo }, NADA).find((f) => f.id === 'familia-caudal-maximo');
+  assert.match(de('semana').texto, /^el mayor, Río Chira, Sullana: al menos 4200 m³\/s, 29 dic–4 ene; faltan 2 días\. Lo último: /);
+  const lista = String(de('semana').cuerpo()).split('</ul>')[0].replace(/<[^>]*>/g, '|');
+  assert.match(lista, /Río Chira, Sullana\|: al menos 4200 m³\/s.*Río Macará\|: 900 m³\/s/);
+  assert.doesNotMatch(lista, /Quiroz|5100/);
+  for (const p of ['hoy', 'mes']) assert.doesNotMatch(de(p).texto + String(de(p).cuerpo()), /el mayor/i, 'sin cifra del periodo no se da la de otro');
 });

@@ -528,6 +528,31 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
 - Si la computadora se pierde o se comparte, revocar el token en GitHub
   (Settings → Developer settings → Fine-grained tokens).
 
+## Clave de la API del SENAMHI (opcional)
+
+El SENAMHI entrega una clave para su [API de interoperabilidad](https://observatorio.senamhi.gob.pe/investigadores/interoperabilidad/apis).
+Solo la acepta desde las direcciones de internet (IP) registradas en la cuenta. Las de GitHub Actions cambian en cada
+corrida y el n8n es de otra persona: el lugar de la clave es este equipo. Para probarla y guardarla, en la Terminal de la Mac:
+
+```bash
+cd ~/"Library/Application Support/ObservatorioENSO/recolector" && .venv/bin/python python/tools/senamhi_clave.py
+```
+
+La pide sin mostrarla y hace una sola consulta. Si el SENAMHI la acepta, la guarda en el `.env` de la instalación con el
+nombre `SENAMHI_API_KEY`; `ACTUALIZAR` la conserva. Con `--quitar` se borra.
+
+| Qué dice | Qué hacer |
+|---|---|
+| «El SENAMHI aceptó la clave» | Nada más: se usa desde esa noche |
+| «no está registrada en la cuenta» (403) | Escribir a atencionsistemas@senamhi.gob.pe y pedir que registren la dirección de este equipo. Si el proveedor de internet la cambia, pasará otra vez: conviene pedirle una IP fija |
+| «mal copiada o no existe» (401) | Copiarla otra vez del correo del SENAMHI |
+
+Cada noche el recolector pide ocho listas (avisos meteorológicos vigentes y emitidos, avisos de ríos vigentes y de los
+últimos dos días, avisos de lluvia a corto plazo vigentes y emitidos, última lluvia por estación y periodos del pronóstico
+climático) y el detalle de cada aviso de río vigente: 48 consultas como mucho, de las 1.000 del día. Las respuestas quedan en
+`data-peru`, en el grupo `senamhi-api`. **El sitio todavía no las usa:** primero se comparan con las fuentes de hoy. La clave
+no se sube ni aparece en los registros (`enso/senamhi_copia.py`). Al usar estos datos se cita «SENAMHI».
+
 ## Otras formas de correrlo
 
 | Opción | Costo | A favor | En contra |
@@ -588,7 +613,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | Para | Escribir (macOS, desde `python/tools`) |
 |---|---|
 | Instalarlo o actualizarlo | `python3 radar_senamhi.py --instalar` |
-| Ver si anda, cuánto ocupa y cuántos días guarda el SENAMHI | `python3 radar_senamhi.py --estado` |
+| Ver si anda, cuánto ocupa y desde qué día tiene imágenes el SENAMHI | `python3 radar_senamhi.py --estado` |
 | Pasar las imágenes a un disco externo cada vez que se conecte | `python3 radar_senamhi.py --disco "/Volumes/NOMBRE"` |
 | Sacar las imágenes de un día, como PNG | `python3 radar_senamhi.py --sacar PIU 2026-12-22` |
 | Volver a pedir después de una pausa | `python3 radar_senamhi.py --reanudar` |
@@ -608,8 +633,9 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
   la había listado.
 - **Cuánto guarda el SENAMHI.** Una vez al día y por radar lo averigua preguntando si están unas pocas imágenes viejas, sin bajarlas, y
   lo anota. Mientras no lo sepa, recupera hasta 7 días.
-  `--estado` dice cuántos días son y entre cuánto y cuánto varió. El 25 de diciembre de 2026: 30 días o más en Piura e Ica, y menos de 90 en
-  Piura.
+  `--estado` dice desde qué día hay imágenes y si antes las había de más atrás. El 30 de diciembre de 2026 había desde el 1 de noviembre en Piura e Ica,
+  y desde el 22 de diciembre en Lima, igual que el día anterior. Son fechas de inicio y no un límite de días: todavía no se vio que el
+  SENAMHI borre nada, y no se sabe cuánto guarda.
 - **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa
   la cuarta parte: el dibujo queda igual punto por punto, pero el PNG original no se puede rehacer byte por byte (su huella SHA-256 queda
   anotada). Un original se borra recién cuando el paquete se volvió a abrir y todo coincide. Un día seco queda en unos 17 MB, calculado con seis imágenes seguidas de cada radar.
@@ -627,7 +653,10 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
   está puesto se baja una imagen cada 10 minutos de esos dos radares aunque no llueva: unos 235 MB en un día seco. Lo viejo se recupera aparte, hasta 130 MB
   al día. A los 300 MB en 24 horas se dejan las demás imágenes de lluvia, a los 350 MB lo viejo, y a los 420 MB sigue con una por media hora. Por eso conviene
   ponerlo cuando `radar_senamhi.py --estado` diga que ya se recuperó lo de los últimos días y no que conviene esperar. `--estado` dice de cuándo es lo último que se envió, y `--quitar`
-  lo saca y deja las bajadas como estaban.
+  lo saca y deja las bajadas como estaban. Para una prueba, `--instalar --hasta 2027-01-13T10:00` (hora de esa computadora): a esa hora no envía más y se quita
+  solo. Si estaba apagada o dormida, es lo primero que hace al volver.
+- **Si la Mac se reinicia,** las tareas de radar y de tormentas vuelven solas cuando esa persona inicia sesión, no antes: con FileVault el disco sigue cerrado hasta que se escribe la clave.
+  En las máquinas de GitHub se prueba sacando la tarea y cargándola otra vez, que es lo que hace macOS al iniciar sesión. No es un reinicio de verdad.
 - **Dónde queda.** `~/Library/Application Support/ObservatorioENSO/radar`, fuera de la carpeta del recolector, porque ACTUALIZAR
   reemplaza ese código: `imagenes/`, `paquetes/`, `indice.sqlite` (qué hay, su huella, cuánta lluvia dibuja y dónde está),
   `registro/` (qué pasó en cada vuelta, 90 días) y `estado.json`. Las horas son UTC.

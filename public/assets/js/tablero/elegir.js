@@ -32,12 +32,13 @@ const CLASES = [['siempre', 'De siempre'], ['listo', 'Otros, listos'], ['formula
 const nombreDe = (x) => mayuscula(x.formula ? tituloDe(x.formula) : x.numero.que);
 const conValor = (x) => `${nombreDe(x)}: ${x.numero.grande}`;
 
-function puesto(t, son, ids, k) {
+/** Un lugar de un tema con lo que se puede poner. También lo usan las pantallas aparte (mandos-suyos.js). */
+export function puesto(t, son, ids, k) {
   const id = ids[k] || '', libres = son.filter((x) => x.id === id || !ids.includes(x.id));
   return html`<label class="tb-puesto"><span class="visually-hidden">${t.titulo}, número </span><span>${k + 1}</span><select data-numero="${t.id}:${k}">
     ${ids.length > 1 || !id ? opcion('', 'Ninguno', id) : ''}${CLASES.map(([clase, titulo]) => { const suyas = libres.filter((x) => x.clase === clase); return suyas.length ? html`<optgroup label="${titulo}">${suyas.map((x) => opcion(x.id, conValor(x), id))}</optgroup>` : ''; })}</select></label>`;
 }
-const armada = (x) => html`<li><span>${conValor(x)}</span><button type="button" class="tb-btn" data-borra="${x.id}" aria-label="Borrar: ${nombreDe(x)}">Borrar</button></li>`;
+export const armada = (x) => html`<li><span>${conValor(x)}</span><button type="button" class="tb-btn" data-borra="${x.id}" aria-label="Borrar: ${nombreDe(x)}">Borrar</button></li>`;
 
 function deTema(t, { filas, pref, borrador, ahora }) {
   const son = opciones(t, filas, pref.formulas), { ids, perdidos } = idsDe(t, son, pref.numeros[t.id]), suyas = son.filter((x) => x.clase === 'formula');
@@ -148,6 +149,7 @@ function deFormula(m, f, usa) {
   return [
     ['Fórmula', CUENTA[f.formula](m, f)],
     ['Semanas', FORMULAS[f.formula].serie && usa.length > 0 && deSemanas(m, f, usa[0].serie)],
+    ['Tenga en cuenta', FORMULAS[f.formula].ojo],
     ['Ojo', 'Lo armó usted. No es un aviso oficial, y por eso no lleva color.'],
   ];
 }

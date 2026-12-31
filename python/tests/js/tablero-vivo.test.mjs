@@ -45,7 +45,19 @@ function relojDePrueba(t = AHORA) {
     }
     t = fin;
   }
-  return { ahora: () => t, avanza, setTimeout: (f, ms) => pon(f, ms), setInterval: (f, ms) => pon(f, ms, ms), clearTimeout: quita, clearInterval: quita };
+  /** El equipo se durmió ``ms`` y despierta: lo vencido corre una sola vez, en orden y ya con la hora nueva. ``entre``: lo que llega después del primero. */
+  async function duerme(ms, entre = () => {}) {
+    await vacia();
+    t += ms;
+    for (const [k, x] of [...turnos].filter(([, y]) => y.cuando <= t).sort((a, b) => a[1].cuando - b[1].cuando)) {
+      if (!turnos.has(k)) continue;
+      if (x.cada) x.cuando = t + x.cada; else turnos.delete(k);
+      x.f();
+      entre();
+      await vacia();
+    }
+  }
+  return { ahora: () => t, avanza, duerme, setTimeout: (f, ms) => pon(f, ms), setInterval: (f, ms) => pon(f, ms, ms), clearTimeout: quita, clearInterval: quita };
 }
 
 const bien = (docs = DOCS) => new Response(JSON.stringify(docs), { headers: { ETag: '"a"' } });
@@ -80,7 +92,7 @@ test('colgado: se dice como cualquier falla, conserva lo que había y vuelve a p
   s.responde = COLGADO;
   await reloj.avanza(MIN + ESPERA);
   assert.equal(c.estado().fallo, 'El servidor no responde');
-  assert.deepEqual([c.estado().docs, c.estado().vista], [DOCS, AHORA]);
+  assert.deepEqual([c.estado().docs, c.estado().vista], [{ ...DOCS, hechos: null }, AHORA]);
   assert.equal(s.pedidos, 2);
   await reloj.avanza(3 * MIN);
   assert.equal(s.pedidos, 5);
@@ -100,6 +112,37 @@ test('una respuesta que llega después de su plazo no reemplaza a la que vino lu
   await vacia();
   assert.equal(c.estado().docs.externo.corte, DOCS.externo.corte);
   assert.equal(c.estado().fallo, 'El servidor no responde');
+});
+
+/** Un consultor que se duerme un día con un pedido en camino; la respuesta de ayer, con la hora de ayer, llega al despertar. */
+async function despierta(status, cuerpo) {
+  const { reloj, s, c } = mesa(async () => bien());
+  await c.consulta();
+  c.empieza();
+  const ayer = new Response(cuerpo, { status, headers: { Date: new Date(AHORA + MIN).toUTCString(), ETag: '"b"' } });
+  let llega = null;
+  s.responde = () => new Promise((ok) => { llega = () => ok(ayer); });
+  await reloj.avanza(MIN);
+  await reloj.duerme(24 * H, () => llega());
+  return { reloj, s, c };
+}
+
+test('un equipo que durmió un día con un pedido en camino no se queda con la hora de ayer', async () => {
+  const { reloj, s, c } = await despierta(401, '{}');
+  assert.deepEqual([c.estado().sesion, c.estado().porque, c.estado().docs.interno], [false, 'vencida', null]);
+  assert.equal(c.estado().desfase, 0, 'con −24 h de desfase, lo de ayer se vería como de hoy y ya nadie pregunta para corregirlo');
+  await reloj.avanza(10 * MIN);
+  assert.deepEqual([c.estado().desfase, s.pedidos], [0, 2]);
+});
+
+test('los datos de ayer que llegan al despertar no pasan por recién llegados', async () => {
+  for (const [status, cuerpo] of [[200, JSON.stringify(DOCS)], [304, null]]) {
+    const { reloj, s, c } = await despierta(status, cuerpo);
+    assert.deepEqual([c.estado().vista, c.estado().desfase], [AHORA, 0], `con ${status}`);
+    s.responde = async () => bien();
+    await c.consulta();
+    assert.equal(c.estado().vista, reloj.ahora(), 'quien vuelve a ingresar sí ve la hora de ahora');
+  }
 });
 
 test('salir con una consulta colgada no deja trabada la del que ingresa después', async () => {

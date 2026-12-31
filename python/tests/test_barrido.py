@@ -8,6 +8,11 @@ encima, las secciones plegadas de la versión B, la trampa para robots del formu
 
 from __future__ import annotations
 
+import functools
+import http.server
+import threading
+import time
+
 import pytest
 
 from test_browser import site  # noqa: F401 — el servidor del sitio construido
@@ -65,14 +70,41 @@ def test_the_sweep_says_it_could_not_check_when_the_site_is_down(capsys):
     assert "no se pudo hacer el barrido" in capsys.readouterr().err
 
 
+#: Deja a la vista solo el enlace al Tablero, y en el Tablero agrega (o no) una petición que falla.
+SOLO_TABLERO = """addEventListener('DOMContentLoaded', () => {
+  const st = document.createElement('style'); st.textContent = 'a:not(#tablero-link), button, select, input, summary { display: none !important }';
+  if (!location.pathname.includes('/tablero/')) document.head.append(st); else if (%s) fetch('/api/tablero/estado');
+});"""
+
+
+@pytest.fixture
+def lento(site):  # noqa: F811
+    """El mismo sitio, con el programa del Tablero tardando dos segundos en llegar: como en una red mala o un equipo cargado."""
+
+    class Lento(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            time.sleep(2 if self.path.endswith("/js/tablero/app.js") else 0)
+            super().do_GET()
+
+        def log_message(self, *a, **k):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Lento, directory=str(site[1])))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}/"
+    srv.shutdown()
+
+
+def test_the_sweep_waits_for_a_slow_page_before_leaving_it(lento, browser):
+    """Irse a los 0,65 s dejaba sin ver lo que falla en la página a la que llevó el enlace, y la prueba de abajo fallaba a ratos."""
+    pag = barrido.barrer_pagina(browser, lento, "A", "escritorio", "", maximo=4, extra=SOLO_TABLERO % "true")
+    assert len(pag.red) == 1 and pag.red[0].endswith("/api/tablero/estado"), barrido._lineas(pag)
+
+
 def test_the_sweep_follows_the_dashboard_link_and_only_forgives_its_session_question(site, browser):  # noqa: F811
     """Sin cuenta, «¿hay sesión?» responde 401 y no es una falla; cualquier otra petición rota de esa página sí lo es."""
     base, _ = site
-    solo_tablero = """addEventListener('DOMContentLoaded', () => {
-      const st = document.createElement('style'); st.textContent = 'a:not(#tablero-link), button, select, input, summary { display: none !important }';
-      if (!location.pathname.includes('/tablero/')) document.head.append(st); else if (%s) fetch('/api/tablero/estado');
-    });"""
-    limpia, rota = (barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=4, extra=solo_tablero % x) for x in ("false", "true"))
+    limpia, rota = (barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=4, extra=SOLO_TABLERO % x) for x in ("false", "true"))
     assert limpia.tocados and (limpia.fallas, limpia.red, limpia.consola) == ([], [], []), barrido._lineas(limpia)
     assert len(rota.red) == 1 and rota.red[0].endswith("/api/tablero/estado") and len(rota.consola) == 1, barrido._lineas(rota)
 
