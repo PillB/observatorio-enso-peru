@@ -148,9 +148,20 @@ def test_un_texto_que_utf8_no_puede_escribir_no_pierde_la_ronda(tmp_path):
 
 
 def test_un_json_con_miles_de_niveles_no_pierde_la_ronda(tmp_path):
+    """Lo puede notar quien juzga la respuesta («empty») o quien la lee («ilegible»): de las dos maneras, esa fuente no contestó bien."""
     hondo = V.Respuesta(200, b"[" * 200_000, {"content-type": "application/json"})
     linea = V.Respuesta(200, b"latitude,longitude\n" + b"1" * 200_000, {"content-type": "text/csv"})      # una celda de más de 131.072 letras
     filas = T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: hondo if "geoserver" in u else linea if "firms" in u else V.Respuesta(500))
+    clases = {f["id"]: f["clase"] for f in filas if f["estado"] == 200}
+    assert len(filas) == 14 and not any(f["contesta"] for f in filas) and set(clases.values()) <= {"empty", "ilegible"}
+    assert clases["fuego-noaa20"] == clases["fuego-noaa21"] == "ilegible"
+
+
+def test_si_quien_lee_se_queda_sin_pila_esa_fuente_es_ilegible_y_la_ronda_sigue(tmp_path, monkeypatch):
+    def sin_pila(cuerpo, ahora):
+        raise RecursionError("demasiados niveles")
+    monkeypatch.setitem(V.LECTORES, "capa", (sin_pila, "json"))
+    filas = T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)
     assert len(filas) == 14 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
 
 
