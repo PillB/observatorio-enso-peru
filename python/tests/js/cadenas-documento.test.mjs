@@ -33,6 +33,9 @@ test('un hueco se dice con su motivo y no es un cero', () => {
   assert.doesNotThrow(con((d) => { d.nodos[1].hoy = { valor: null, motivo: 'la fuente no respondió' }; }));
   falla('K2', (d) => { d.nodos[1].hoy = { valor: null }; }, 'vias');
   assert.doesNotThrow(con((d) => { d.nodos[1].serie[0][1] = null; }));
+  assert.doesNotThrow(con((d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, serie: [], fuente: null }); }));
+  falla('K2', (d) => { d.nodos[1].fuente = null; }, 'fuente');
+  falla('K2', (d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, fuente: null }); }, 'fuente'); // tiene historia: de alguien es
 });
 
 test('fechas: inexistente, repetida o posterior a los datos', () => {

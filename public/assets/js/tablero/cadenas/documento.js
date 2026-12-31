@@ -45,9 +45,12 @@ function serie(n, hasta) {
   exige(n.serie.every(([f]) => f <= hasta), 'K2', `la serie de «${n.id}» trae días posteriores a ${hasta}`);
 }
 
+/** Sin ningún dato no hay fuente que nombrar; con uno solo, sí. */
+const sinNada = (n) => n.fuente === null && n.hoy?.valor === null && n.serie?.length === 0;
+const conFuente = (n) => Boolean(n.fuente?.institucion) && enlaceWeb(n.fuente.url) && num(n.maxDias);
 function nodo(n, hasta) {
   exige(n.id && n.nombre && n.unidad && n.lugar && GRUPOS.includes(n.grupo), 'K2', `«${n.id}» vino sin nombre, unidad, lugar o grupo`);
-  exige(n.fuente?.institucion && enlaceWeb(n.fuente.url) && num(n.maxDias), 'K2', `«${n.id}» no dice su fuente, su enlace o cuándo vence`);
+  exige(sinNada(n) || conFuente(n), 'K2', `«${n.id}» no dice su fuente, su enlace o cuándo vence`);
   lectura(n);
   serie(n, hasta);
 }
