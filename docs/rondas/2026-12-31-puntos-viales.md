@@ -20,7 +20,7 @@ probar otras rutas y dejar la mejor funcionando, con mensajes claros cuando fall
 | Ruta | Qué da | Decisión |
 |---|---|---|
 | La página del visor, desde GitHub | Se corta o se agota el tiempo | No sirve |
-| La lista que carga el visor, desde GitHub | MEDICION | PENDIENTE |
+| La lista que carga el visor, desde GitHub | Se agotó el tiempo en las dos, el 31 de diciembre a las 19:18 UTC, con nuestro nombre | No sirve |
 | La lista, desde el recolector del Perú | Respondió en el Perú sin usuario ni página previa | **Elegida** |
 | El detalle de cada evento del MTC | Fecha y vía, junto con nombres y correos de funcionarios | No se pide |
 | Las rutas alternas de Provías | Respondió, sin ninguna ruta | No entra: no hay forma de saber si vacío es «ninguna» o «no se sabe» |

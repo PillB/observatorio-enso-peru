@@ -1,6 +1,6 @@
 {
  "schema": "enso-reachability/2",
- "updated_at": "2026-12-31T04:22:12+00:00",
+ "updated_at": "2026-12-31T19:18:05+00:00",
  "urls": {
   "http://met.igp.gob.pe/datos/ICEN.txt": {
    "n8n": {
@@ -10694,6 +10694,36 @@
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
      "at": "2026-12-31T04:20:04+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
+  "https://wsgcv.proviasnac.gob.pe/emergenciavial/EmergenciaVial/GetEmergenciaList?fecha=&idDepartamento=&idZonal=&idCondicionTransito=&idEvento=&idTipoAdministracion=1_2_4_5_6": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 50051,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T19:18:05+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
+  "https://wssaecoe.mtc.gob.pe/api/ObtenerVialesMapa": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 50051,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T19:18:05+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
