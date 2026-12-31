@@ -82,7 +82,7 @@ def test_miles_de_niveles_no_detienen_la_corrida(cuerpo):
     for espera in ("json", "feed", None):
         clase, _, motivo = judge(200, cuerpo, "application/json", espera)
         assert clase == "empty" and motivo
-    assert judge(200, cuerpo, "", "text")[0] == "ok"  # donde se espera texto puede llegar un JSON por línea (T984)
+    assert judge(200, cuerpo, "", "text")[0] == "ok"  # donde se espera texto puede llegar un JSON por línea (T989)
     assert pc.feature_counts(cuerpo) == {}
     with pytest.raises(ValueError):
         senamhi_copia._datos(cuerpo)
