@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 9, 31 de diciembre de 2026, 18:45 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 10, 31 de diciembre de 2026, 18:46 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -94,7 +94,7 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 
 ### E5 · Vía cerrada → precio en Lima y brecha con la ciudad cortada
 * Como E2, con cierres en vez de lluvia. Además, la brecha de precio entre la ciudad que queda detrás y las demás. En Colombia, el cierre de una sola vía clave movió los precios 0,8 % en el país: un efecto así **no se vería** en Lima con nuestros datos, y habría que decirlo.
-* **La brecha entre ciudades, aquí y en E6, solo con papa, cebolla y zanahoria**, que tienen precio al por mayor en 28 ciudades todos los años. El tomate pasa de 28 a 20 en 2024 y solo Lima desde 2025; el limón baja a 21. Una ciudad que deja de aparecer no es una vía cerrada.
+* **La brecha entre ciudades, aquí y en E6, solo con papa, cebolla y zanahoria**, que tienen precio al por mayor en 28 ciudades todos los años. El tomate entra cuando se una su serie: entre diciembre de 2023 y diciembre de 2024 las ciudades pasaron de «Tomate Marzano» a «Tomate», y en los 132 días con los dos nombres el precio mayorista del medio es el mismo. El limón queda fuera: varias ciudades pasaron de cajón a bolsa, que cuesta 14 % menos. Un cambio de nombre no es una vía cerrada.
 
 ### E6 · Diésel → precio
 * **Piso por aritmética**, que se escribe primero: litros por tonelada desde cada origen, por el precio del galón, entre el precio del alimento. Es un piso y no un techo: deja fuera la falta de camiones y lo que agrega quien vende.
@@ -171,6 +171,7 @@ diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con dat
 
 ## Cambios
 
+* v10, 31 dic 2026, 18:46: corrige a v9. Las ciudades no dejaron de reportar tomate: cambió el nombre de la variedad. Sin haber estimado nada.
 * v9, 31 dic 2026, 18:45: la brecha entre ciudades, solo con los alimentos que siguen en las 28. Sin haber estimado nada.
 * v8, 31 dic 2026, 18:43: cantidad de lluvia que hace daño, por zona, y cómo se lleva a IMERG. Sin haber estimado nada.
 * v7, 31 dic 2026, 18:39: E1 queda solo para papa, por una revisión que miró solo la lluvia. Sin haber estimado nada.
