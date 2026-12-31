@@ -28,7 +28,7 @@ Pedido del propietario: una capa con selector en el mapa de «Cómo amaneció» 
 2. Un plan para la próxima lluvia parece un cierre de hoy. Fixed: dice «Solo si se cierra», el pie dice que no indica un cierre y no usa colores de nivel (`test_el_boton_enciende_y_apaga_la_capa_sin_cambiar_el_color_del_mapa`).
 3. La lista envejece y nadie la toca. Fixed: una indicación pasa a «Puede haber cambiado» a los tres días (prueba «una indicación envejece en tres días»). La revisión sigue siendo a mano: Trade-off T881.
 4. Un departamento vacío se lee como «no hay desvíos». Fixed: dice cuándo se buscó y qué no se pudo leer (prueba «sin rutas se dice por qué»).
-5. Una lista dañada deja el Tablero en blanco. Fixed: cuenta como que no cargó (prueba «una lista a la que le falta una parte»).
+5. Una lista dañada deja el Tablero en blanco. Fixed: cuenta como que no cargó (prueba «una lista a la que le falta una parte»). Solo miraba si faltaba una parte entera; lo demás se corrigió en [la revisión siguiente](2026-12-30-desvios-lista-que-cambia.md).
 6. La marca parece el lugar exacto. Fixed: el pie dice que es el centro del distrito o la provincia (`test_el_boton_enciende_y_apaga_la_capa_sin_cambiar_el_color_del_mapa`).
 7. Una ruta que cruza seis departamentos se cuenta seis veces. Fixed: sale en cada uno y suma una (prueba «una ruta que cruza departamentos»).
 8. Lo que dice un gremio pasa por oficial. Fixed: «(no oficial)» junto a quien lo dice.

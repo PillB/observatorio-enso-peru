@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { comoEsta, conTipo, deptosDe, delMtc, desvios, puntosDe, rutasDe, TODOS } from '../../../public/assets/js/tablero/desvios.js';
-import { detalleRuta, dibujaDesvios, listaDesvios, tablaCierres, tablaRutas } from '../../../public/assets/js/tablero/desvios-vista.js';
+import { comoEsta, conTipo, deptosDe, delMtc, desvios, puntosDe, RELEE, rutasDe, sinRevisar, TODOS } from '../../../public/assets/js/tablero/desvios.js';
+import { detalleRuta, dibujaDesvios, listaDesvios, pieDesvios, tablaCierres, tablaRutas } from '../../../public/assets/js/tablero/desvios-vista.js';
 import { INICIAL, mapaVivo } from '../../../public/assets/js/tablero/mapa-vivo.js';
 
 globalThis.document = { baseURI: 'https://x.pe/tablero/' };
@@ -16,7 +16,7 @@ const AHORA = Date.parse('2026-12-30T15:00:00Z');
 // Lugares que no existen: esta lista no puede pasar por una de verdad.
 const inventada = (mas) => ({ id: 'x', tipo: 'desvio', estado: 'previsto', lugar: 'Puente Inventado', codigo: '150101', porque: 'Si se inunda', sentidos: [{ hacia: 'Ambos sentidos', por: ['Calle Falsa Uno', 'Calle Falsa Dos'] }], vehiculos: 'Buses de ejemplo', emisor: 'Entidad de ejemplo', fecha: '2026-12-28', fuentes: ['f'], ...mas });
 const DOC = {
-  demo: true, mapaOficial: 'https://x.pe/mapa', cobertura: { 15: '2026-12-29', 20: '2026-12-29' }, faltan: { 20: 'Falta un plano inventado.' }, fuentes: { f: { medio: 'Diario de ejemplo', fecha: '2026-12-28', url: 'https://x.pe/nota' } },
+  demo: true, revisado: '2026-12-29', leida: AHORA, mapaOficial: 'https://x.pe/mapa', cobertura: { 15: '2026-12-29', 20: '2026-12-29' }, faltan: { 20: 'Falta un plano inventado.' }, fuentes: { f: { medio: 'Diario de ejemplo', fecha: '2026-12-28', url: 'https://x.pe/nota' } },
   rutas: [inventada({}), inventada({ id: 'y', codigo: '1501', lugar: 'Óvalo Inventado' }), inventada({ id: 'z', codigo: '1501', tipo: 'contingencia', lugar: 'Línea inventada' }), inventada({ id: 'c', codigo: '0701', lugar: 'Túnel Inventado' })],
   cierres: [{ codigo: '200701', pasa: ['24'], lugar: 'Puente Caído Inventado', via: 'Vía Falsa, km 1', estado: 'cerrado', dice: 'Sin paso.', fecha: '2026-12-29', fuentes: ['f'] }],
 };
@@ -80,7 +80,7 @@ test('si se buscó y no hay, se dice qué quedó sin leer y se ofrecen los cierr
   assert.deepEqual(['24', '15'].map((x) => rutasDe(LISTO, [], TODOS, x).cierres.length), [1, 0], 'el que deja aislado a otro departamento también sale ahí');
   const t = texto(tablaCierres(d, '20', AHORA));
   for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró un desvío publicado', 'Eso no prueba que no exista']) assert.ok(t.includes(trozo), trozo);
-  assert.match(tablaCierres(d, '20', AHORA + 5 * 864e5).toString(), /tb-atrasado">Puede haber cambiado/, 'con el color de lo atrasado, no el de siempre');
+  assert.match(tablaCierres(d, '20', AHORA + 5 * 864e5).toString(), /tb-atrasado">Cerrado el 29 dic; puede haber cambiado/, 'con el color de lo atrasado, y sin que parezca abierto');
 });
 
 test('una ruta que cruza departamentos sale en todos, pero su marca va solo donde está el cierre', () => {
@@ -127,22 +127,127 @@ test('la tabla de una marca trae solo las de su punto, y la de un departamento, 
   assert.deepEqual([cuantas('1501'), cuantas('150101'), cuantas('15'), cuantas('')], [2, 1, 3, 4]);
 });
 
-test('la lista se pide una sola vez, y otra si falló', async () => {
-  let veces = 0, falla = true;
-  const a = desvios({ avisa() {}, pide: async () => { veces += 1; if (falla) throw new Error('x'); return DOC; } });
-  await a.trae();
-  assert.deepEqual([a.doc, a.falla, veces], [null, true, 1]);
-  falla = false;
-  await a.trae(); await a.trae();
-  assert.deepEqual([a.doc, a.falla, veces], [DOC, false, 2]);
+/** La lista como la recibe la página, con el reloj y la red de mentira. ``dicho``: lo que quedó en la consola. */
+function recibe(responde) {
+  const caso = { hora: AHORA, veces: 0, dicho: [] };
+  caso.a = desvios({ avisa() {}, pide: async () => { caso.veces += 1; return responde(caso.veces); }, hora: () => caso.hora, registra: (x) => caso.dicho.push(x) });
+  return caso;
+}
+const falla = (motivo) => { throw new Error(motivo); };
+
+test('la lista se pide al encender, otra vez si falló y otra a la media hora: un televisor pasa días sin recargar', async () => {
+  const c = recibe((n) => (n === 1 ? falla('HTTP 503') : DOC));
+  await c.a.trae();
+  assert.deepEqual([c.a.doc, c.a.falla, c.veces], [null, true, 1]);
+  await c.a.trae(); await c.a.trae();
+  assert.deepEqual([c.a.doc.rutas.length, c.a.falla, c.veces], [4, false, 2]);
+  c.hora += RELEE - 1;
+  await c.a.trae();
+  assert.equal(c.veces, 2);
+  c.hora += 1;
+  await c.a.trae();
+  assert.deepEqual([c.veces, c.a.doc.leida], [3, AHORA + RELEE]);
 });
 
-test('una lista a la que le falta una parte cuenta como que no cargó, y el mapa sigue', async () => {
-  for (const mala of [null, [], { rutas: [] }, { ...DOC, cierres: undefined }, { ...DOC, cobertura: undefined }, { ...DOC, fuentes: undefined }]) {
-    const a = desvios({ avisa() {}, pide: async () => mala });
+test('si la lista nueva no llega queda la última, se dice de qué hora es y la consola guarda el motivo una sola vez', async () => {
+  const c = recibe((n) => (n === 1 ? DOC : falla('HTTP 503')));
+  await c.a.trae();
+  c.hora += RELEE;
+  await c.a.trae(); await c.a.trae();
+  assert.deepEqual([c.a.doc.rutas.length, c.a.falla, c.veces], [4, true, 3], 'no espera otra media hora');
+  assert.deepEqual(c.dicho, ['Desvíos: HTTP 503']);
+  assert.match(texto(listaDesvios({ desvios: rutasDe(c.a, [], TODOS) }, c.hora)), /No se pudo volver a leer: es la copia de 10:00\./);
+});
+
+test('una red que no contesta se corta y se vuelve a pedir, y no se queda en «Cargando» para siempre', async () => {
+  const antes = globalThis.fetch;
+  let senal;
+  globalThis.fetch = (url, { signal } = {}) => { senal = signal; return Promise.reject(new DOMException('se acabó el plazo', 'TimeoutError')); };
+  try {
+    const a = desvios({ avisa() {}, registra() {} });
     await a.trae();
-    assert.deepEqual([a.doc, a.falla], [null, true]);
+    assert.ok(senal instanceof AbortSignal);
+    assert.equal(a.falla, true);
+  } finally { globalThis.fetch = antes; }
+});
+
+test('una lista a la que le falta una parte cuenta como que no cargó, y la consola nombra todas las que faltan', async () => {
+  for (const [mala, dice] of [[null, /no es un documento/], [[], /no es un documento/], [{ rutas: [null] }, /cierres: .*cobertura: .*fuentes: .*revisado: /], [{ ...DOC, rutas: [] }, /rutas: tiene que ser una lista con al menos una/], [{ ...DOC, cierres: undefined }, /cierres: /], [{ ...DOC, cobertura: [] }, /cobertura: /],
+    [{ ...DOC, fuentes: undefined }, /fuentes: /], [{ ...DOC, revisado: '30/12/2026' }, /revisado: .*30\/12\/2026/], [{ ...DOC, rutas: [inventada({ tipo: 'otro' })] }, /Ninguna de sus 1 rutas .*tipo: .*"otro"/]]) {
+    const c = recibe(() => mala);
+    await c.a.trae();
+    assert.deepEqual([c.a.doc, c.a.falla, c.dicho.length], [null, true, 1]);
+    assert.match(c.dicho[0], dice);
   }
+});
+
+test('una ruta que no se entiende se aparta con su nombre y su motivo, y las demás siguen', async () => {
+  const c = recibe(() => ({ ...DOC, rutas: [...DOC.rutas, inventada({ id: 'm', lugar: 'Puente Mal Escrito', estado: 'Indicada', fecha: '2027-12-28' }), null], cierres: [{ ...DOC.cierres[0], estado: 'abierto' }] }));
+  await c.a.trae();
+  assert.deepEqual([c.a.doc.rutas.length, c.a.doc.cierres.length, c.a.doc.malas.map((m) => m.nombre)], [4, 0, ['Puente Mal Escrito', 'ruta número 6', 'Puente Caído Inventado']]);
+  assert.match(c.dicho[0], /Puente Mal Escrito \(ruta\)\. estado: tiene que ser un estado conocido y trae "Indicada"\. fecha: .*"2027-12-28"/, 'todos sus motivos de una vez');
+  const dice = (donde) => texto(listaDesvios({ desvios: rutasDe(c.a, [], TODOS, donde) }, AHORA));
+  assert.match(dice(''), /3 registros no se pudieron leer y no salen: Puente Mal Escrito; ruta número 6; Puente Caído Inventado\./);
+  assert.match(dice('15'), /2 registros no se pudieron leer y no salen: Puente Mal Escrito; ruta número 6\./, 'el que no dice su lugar sale en todos');
+});
+
+/** Cada campo de una ruta y de un cierre, cambiado por cada cosa que podría llegar en su sitio. Ninguna debe detener el Tablero ni salir como buena sin que se diga. */
+const RAROS = [undefined, null, '', ' ', 0, 7, true, 'otra cosa', '2099-01-01', '2026-02-30', [], [null], [[]], {}, { por: 'x' }];
+/** Lo único de esa lista que cada campo admite. Lo demás aparta el registro. */
+const FRASES = ['otra cosa', '2099-01-01', '2026-02-30'], VACIAS = [undefined, null, '', ' '];
+const ADMITE = {
+  id: FRASES, lugar: FRASES, porque: FRASES, emisor: FRASES, dice: FRASES, aviso: FRASES, ojo: FRASES, vehiculos: [...VACIAS, ...FRASES], nota: [...VACIAS, ...FRASES], via: [...VACIAS, ...FRASES],
+  pasa: [undefined, null, []], oficial: [undefined, null, true], confirmada: [undefined, null], algoNuevo: RAROS, tipo: [], estado: [], codigo: [], fecha: [], fuentes: [], sentidos: [],
+};
+test('ningún campo cambiado por cualquier cosa detiene la página, y si no se entiende se dice', async () => {
+  const entera = inventada({ id: 'e', confirmada: '2026-12-29', pasa: ['12'], oficial: true, aviso: 'Corte', ojo: 'Un corte.', nota: 'Nota.', algoNuevo: 1 });
+  let probados = 0;
+  for (const [parte, base] of [['rutas', entera], ['cierres', DOC.cierres[0]]]) for (const campo of Object.keys(base)) for (const raro of RAROS) {
+    const x = { ...base, [campo]: raro }, c = recibe(() => ({ ...DOC, [parte]: [...DOC[parte], x] })), que = `${parte}.${campo} = ${JSON.stringify(raro)}`;
+    await c.a.trae();
+    const ve = (donde) => { const d = rutasDe(c.a, [], TODOS, donde); return [listaDesvios({ desvios: d }, AHORA), dibujaDesvios(puntosDe(d, PAIS), donde, 60), tablaRutas(d, donde, AHORA), tablaCierres(d, donde, AHORA), ...d.vistas.map((r) => detalleRuta(r, c.a.doc, AHORA))].join(''); };
+    let sale;
+    assert.doesNotThrow(() => { sale = ve('') + ve('15') + ve('20'); }, que);
+    const buena = c.a.doc[parte].includes(x);
+    assert.doesNotMatch(sale, /undefined|NaN|\[object/, que);
+    assert.equal(buena, !c.a.doc.malas.length, `${que}: se fue sin que se diga`);
+    assert.equal(buena, ADMITE[campo].some((v) => JSON.stringify(v) === JSON.stringify(raro)), que);
+    probados += 1;
+  }
+  assert.ok(probados > 300, String(probados));
+});
+
+test('lo que casi está bien tampoco pasa: el motivo nombra el campo', async () => {
+  const paso = (mas) => ({ sentidos: [{ hacia: 'Ambos sentidos', por: ['Calle Falsa Uno'], ...mas }] });
+  const CASI = [['id', { id: 'x' }], ['codigo', { codigo: '990101' }], ['codigo', { codigo: '15010' }], ['pasa', { pasa: ['12', '99'] }], ['confirmada', { confirmada: '2026-12-27' }], ['confirmada', { confirmada: '2026-12-30' }],
+    ['fecha', { fecha: '2026-12-30' }], ['sentidos', paso({ hacia: '' })], ['sentidos', paso({ por: ['Calle Falsa Uno', ''] })], ['sentidos', paso({ por: [] })], ['fuentes', { fuentes: ['f', 'nadie'] }], ['fuentes', { fuentes: ['http'] }], ['fuentes', { fuentes: ['sindia'] }], ['aviso', { ojo: 'Un corte.' }]];
+  const fuentes = { ...DOC.fuentes, http: { ...DOC.fuentes.f, url: 'http://x.pe/nota' }, sindia: { ...DOC.fuentes.f, fecha: '28/12/2026' } };
+  for (const [campo, mas] of CASI) {
+    const c = recibe(() => ({ ...DOC, fuentes, rutas: [...DOC.rutas, inventada({ id: 'casi', ...mas })] }));
+    await c.a.trae();
+    assert.deepEqual(c.a.doc.malas.map((m) => m.motivos.map((x) => x.split(':')[0])), [[campo]], JSON.stringify(mas));
+  }
+});
+
+test('«Indicada» a secas solo lo dice lo que se vio hoy; ayer lleva su día, y un cierre viejo nunca parece abierto', () => {
+  const dice = (mas) => comoEsta(inventada(mas), AHORA).palabra;
+  assert.deepEqual(['2026-12-30', '2026-12-29', '2026-12-26'].map((fecha) => dice({ estado: 'indicada', fecha })), ['Indicada', 'Indicada el 29 dic; falta confirmar hoy', 'Puede haber cambiado']);
+  assert.deepEqual(['2026-12-30', '2026-12-29', '2026-12-26'].map((fecha) => dice({ estado: 'cerrado', fecha })), ['Cerrado', 'Cerrado el 29 dic; falta confirmar hoy', 'Cerrado el 26 dic; puede haber cambiado']);
+  assert.equal(dice({ fecha: '2026-12-20' }), 'Solo si se cierra', 'un plan no se confirma cada día');
+  assert.match(detalleRuta(inventada({ estado: 'indicada', fecha: '2026-12-29' }), DOC, AHORA).toString(), /tb-atrasado">Indicada el 29 dic; falta confirmar hoy/);
+  const medianoche = Date.parse('2026-12-31T05:00:00Z');
+  assert.deepEqual([medianoche - 1, medianoche].map((t) => comoEsta(inventada({ estado: 'indicada', fecha: '2026-12-30' }), t).hoy), [true, false], 'cambia a la medianoche de Lima');
+});
+
+test('un día que no llegó o no se entiende, o un estado nuevo, no cuentan como recientes', () => {
+  for (const mas of [{ fecha: '2027-12-30' }, { fecha: '' }, { fecha: '30/12/2026' }, { fecha: '2026-12-30', estado: 'habilitada' }]) assert.deepEqual(comoEsta(inventada({ estado: 'indicada', ...mas }), AHORA), { clave: 'vieja', palabra: 'Puede haber cambiado', hoy: false });
+});
+
+test('la lista dice cuándo se revisó, y a los cuatro días sin nadie que la revise pide preguntar antes', () => {
+  const dice = (revisado) => texto(listaDesvios({ desvios: rutasDe({ doc: { ...DOC, revisado }, falla: false }, [], TODOS) }, AHORA));
+  assert.match(dice('2026-12-27'), /Rutas inventadas, de ejemplo\. Lista revisada el 27 dic\./);
+  assert.match(dice('2026-12-26'), /Nadie revisa esta lista desde el 26 dic\. Pregunte antes de salir\./);
+  assert.equal(sinRevisar({ revisado: '2027-06-01' }, AHORA), true, 'una revisión del futuro no se cree');
 });
 
 test('la capa viene apagada, no pide nada hasta encenderla, y un número elegido toma su lugar', () => {
@@ -164,6 +269,13 @@ test('la capa viene apagada, no pide nada hasta encenderla, y un número elegido
 });
 
 const publicada = () => lee('public/assets/capas/desvios.json');
+test('lo publicado se lee entero: si algo falla, aquí salen todos los motivos', async () => {
+  const c = recibe(() => publicada());
+  await c.a.trae();
+  assert.equal(c.dicho.join('\n'), '');
+  assert.deepEqual(c.a.doc.malas, []);
+});
+
 test('lo publicado: ninguna ruta repetida ni de ejemplo, los 25 lugares con su fecha y ninguna fuente de sobra', () => {
   const doc = publicada(), todo = [...doc.rutas, ...doc.cierres];
   assert.equal(new Set(doc.rutas.map((r) => r.id)).size, doc.rutas.length);
@@ -225,4 +337,28 @@ test('lo publicado: los 20 puntos que la ATU dibujó están, cada uno con su map
   assert.equal(atu.length, 19, 'Castilla y Dos de Mayo van juntas: 19 rutas, 20 puntos');
   assert.deepEqual(de('atu-pesquero').sentidos, [{ hacia: 'De sur a norte', por: ['Av. Pachacútec', 'Av. Unión', 'Av. Salvador Allende'] }]);
   assert.match(doc.faltan['15'], /21 puntos.*20/);
+});
+
+test('si la lista nueva corrige una ruta, el mapa se vuelve a dibujar aunque sean las mismas rutas', () => {
+  const sitio = { innerHTML: '', childElementCount: 1 }, rutas = { ...LISTO, trae() {} };
+  const m = mapaVivo({ raiz: () => sitio, limites: { datos: { pais: PAIS, distritos: {} }, trae() {} }, avisa() {}, rutas });
+  const pinta = () => { m.sigue([]); m.pinta(); return /<title>([^<]* rutas?)<\/title>/.exec(sitio.innerHTML)?.[1]; };
+  m.acciones.desvios();
+  assert.equal(pinta(), 'Lima: 3 rutas');
+  rutas.doc = { ...DOC, leida: AHORA + RELEE, rutas: DOC.rutas.map((r) => ({ ...r, codigo: '200101', pasa: [] })) };
+  assert.equal(pinta(), 'Piura: 4 rutas');
+});
+
+test('sin dato para el color, el mapa sigue ahí con los desvíos y lo dice: vienen de otra fuente', () => {
+  const sitio = { innerHTML: '', childElementCount: 0 }, limites = { datos: { pais: PAIS, distritos: { 15: lee('public/assets/distritos/15.json').districts } }, trae() {} };
+  const m = mapaVivo({ raiz: () => sitio, limites, avisa() {}, rutas: { ...LISTO, trae() {} } });
+  const pinta = () => { const v = m.sigue([]); m.pinta(); return [sitio.innerHTML, texto(pieDesvios(v))]; };
+  assert.match(pinta()[0], /Sin dato para esta capa/);
+  m.acciones.desvios();
+  const [pais, pie] = pinta();
+  assert.match(pais, /Piura: sin dato/, 'sin color no es sin novedad');
+  assert.match(pais, /<title>Lima: 3 rutas/);
+  assert.match(pie, /^El mapa va sin color: No hay un dato por lugar/);
+  m.acciones.depto('15');
+  assert.match(pinta()[0], /data-rutas="1501"/);
 });

@@ -3,28 +3,32 @@
 // que el MTC escribe junto a cada tramo cerrado, que llegan solas con el reporte del día.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { pideJson } from './cortes-geo.js';
-import { DIA, diaLima, ms } from './tiempo.js';
+import { lee } from './desvios-lee.js';
+import { DIA, diaLima, fechaCorta, ms } from './tiempo.js';
 import { tramoDe } from './vias.js';
 
 /** Por lo que son, no por cómo las llame cada institución: rodear un punto dentro de la ciudad, llegar por otra carretera, o un servicio que se corta o cambia. */
 export const TIPOS = [['desvio', 'Desvíos', 'Desvío'], ['alterna', 'Rutas alternas', 'Ruta alterna'], ['contingencia', 'Contingencia', 'Contingencia']];
 export const TODOS = Object.freeze(TIPOS.map(([id]) => id));
 
-/** Una lista a la que le falta algo cuenta como que no cargó: si pasara, dejaría sin dibujar todo el Tablero. */
-function completa(doc) {
-  if (!Array.isArray(doc?.rutas) || !Array.isArray(doc.cierres) || !doc.cobertura || !doc.fuentes) throw new Error('lista de rutas incompleta');
-  return doc;
-}
-
-/** Pide la lista solo cuando alguien enciende la capa. Si falla, se vuelve a pedir la próxima vez. */
-export function desvios({ avisa, pide = pideJson }) {
-  let pedido = false;
+/** Un televisor deja la página abierta por días: sin volver a pedirla, una vía cortada hoy seguiría como estaba al encenderlo. */
+export const RELEE = 30 * 60e3;
+/** Pide la lista solo cuando alguien enciende la capa, y otra vez cada media hora. Si falla, se pide al minuto siguiente y queda la última que se leyó, con su hora. */
+export function desvios({ avisa, pide = pideJson, hora = () => Date.now(), registra = (...x) => console.error(...x) }) {
+  let pedido = false, dicho = '';
+  /** En la consola va cada motivo, una sola vez mientras no cambie: se pide cada minuto. */
+  const anota = (motivos) => { const todo = motivos.join('\n'); if (todo && todo !== dicho) registra(todo); dicho = todo; };
   const suyo = {
     doc: null, falla: false,
     async trae() {
-      if (pedido) return;
+      if (pedido || (suyo.doc && hora() - suyo.doc.leida < RELEE)) return;
       pedido = true;
-      try { suyo.doc = completa(await pide('assets/capas/desvios.json')); suyo.falla = false; } catch { pedido = false; suyo.falla = true; }
+      try {
+        suyo.doc = { ...lee(await pide('assets/capas/desvios.json'), CONOCE), leida: hora() };
+        suyo.falla = false;
+        anota(suyo.doc.malas.map((m) => `Desvíos: no se pudo leer ${m.nombre} (${m.que}). ${m.motivos.join('. ')}`));
+      } catch (e) { suyo.falla = true; anota([`Desvíos: ${e.message}`]); }
+      pedido = false;
       avisa();
     },
   };
@@ -52,13 +56,24 @@ export function delMtc(filas) {
 
 /** Una indicación para una vía que ya se cerró envejece en días; un plan escrito para toda la temporada, en semanas. Lo que nadie confirmó no mejora con los días. */
 const VENCE = { indicada: 3, limitada: 3, abriendo: 3, cerrado: 3, restringido: 3, previsto: 45, pasada: Infinity, duda: Infinity };
-const DICE = { indicada: 'Indicada', limitada: 'Con restricción', pasada: 'De un cierre anterior', previsto: 'Solo si se cierra', abriendo: 'Todavía no se abre', duda: 'Sin confirmar', cerrado: 'Cerrado', restringido: 'Con restricción', vieja: 'Puede haber cambiado' };
-/** ¿Sigue valiendo? Sirve para una ruta y para un cierre. ``clave``: su estado, o vieja. Los días cuentan desde la última vez que una fuente lo confirmó. */
+const DICE = { indicada: 'Indicada', limitada: 'Con restricción', pasada: 'De un cierre anterior', previsto: 'Solo si se cierra', abriendo: 'Todavía no se abre', duda: 'Sin confirmar', cerrado: 'Cerrado', restringido: 'Con restricción' };
+/** Lo que vale por días lleva el día en que se vio, si no fue hoy: «Indicada» a secas se lee como revisada hoy. */
+const VISTO = { indicada: 'Indicada', limitada: 'Con restricción', abriendo: 'No se abría', cerrado: 'Cerrado', restringido: 'Con restricción' };
+/** Un cierre viejo no se dice abierto: se dice cuándo se vio cerrado. */
+const CIERRES = ['cerrado', 'restringido', 'duda'];
+const CONOCE = { tipos: TODOS, deRuta: ['previsto', 'indicada', 'limitada', 'abriendo', 'pasada', 'duda'], deCierre: CIERRES };
+const diasDe = (dia, ahora) => Math.round((ms(`${diaLima(ahora)}T00:00:00Z`) - ms(`${dia}T00:00:00Z`)) / DIA);
+const alDia = (estado, vista, dias) => (dias > 0 && VISTO[estado] ? `${VISTO[estado]} el ${fechaCorta(vista)}; falta confirmar hoy` : DICE[estado]);
+const pasado = (estado, vista, dias) => (dias > 0 && VISTO[estado] && CIERRES.includes(estado) ? `${VISTO[estado]} el ${fechaCorta(vista)}; puede haber cambiado` : 'Puede haber cambiado');
+/** ¿Sigue valiendo? Sirve para una ruta y para un cierre. ``clave``: su estado, o vieja; ``hoy``: si no hace falta confirmarla. Los días cuentan desde la última vez
+ * que una fuente lo confirmó. Vale solo lo que se demuestra: un día que no se entiende o que no llegó, o un estado nuevo, no cuentan como recientes. */
 export function comoEsta(ruta, ahora) {
-  const dias = Math.round((ms(`${diaLima(ahora)}T00:00:00Z`) - ms(`${ruta.confirmada || ruta.fecha}T00:00:00Z`)) / DIA);
-  const clave = ruta.tarde || dias > VENCE[ruta.estado] ? 'vieja' : ruta.estado;
-  return { clave, palabra: DICE[clave] };
+  const vista = ruta.confirmada || ruta.fecha, dias = diasDe(vista, ahora), vale = !ruta.tarde && dias >= 0 && dias <= VENCE[ruta.estado];
+  if (!vale) return { clave: 'vieja', palabra: pasado(ruta.estado, vista, dias), hoy: false };
+  return { clave: ruta.estado, palabra: alDia(ruta.estado, vista, dias), hoy: !(dias > 0 && VISTO[ruta.estado]) };
 }
+/** La lista entera también envejece: a los tres días sin que nadie la revise se dice. */
+export const sinRevisar = (doc, ahora) => { const dias = diasDe(doc.revisado, ahora); return !(dias >= 0 && dias <= VENCE.indicada); };
 
 const depto = (ruta) => ruta.codigo.slice(0, 2);
 /** Una ruta es del departamento donde está el cierre y de los que atraviesa (``pasa``). */

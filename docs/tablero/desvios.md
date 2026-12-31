@@ -48,7 +48,11 @@ El trazado sobre las calles de OpenStreetMap se revisa aparte y entrará en otro
 | Sin confirmar | Hay motivos para dudar de que hoy se pueda pasar. No cambia con los días: hay que volver a mirar |
 | Todavía no se abre | Se anunció y no está lista |
 | De un cierre anterior | Fue la medida de otro cierre. Queda como referencia, no como indicación |
-| Puede haber cambiado | Pasó su plazo |
+| Puede haber cambiado | Pasó su plazo, su fecha no se entiende o es de un día que no llegó, o su estado no se conoce |
+
+**Lo que vale por días lleva el día en que se vio.** «Indicada» a secas es de hoy. Desde el día siguiente dice «Indicada el 30 dic; falta confirmar hoy», con el color de lo atrasado. Un cierre que pasó su plazo dice «Cerrado el 24 dic; puede haber cambiado», para que nadie lo lea como abierto. Los planes de temporada no se confirman cada día.
+
+La lista entera dice cuándo se revisó. Si pasan más de tres días sin que nadie la revise, pide preguntar antes de salir.
 
 - **Lo que no viene de una autoridad dice «no oficial».** Es el caso de las rutas que dan gremios, vecinos o la prensa.
 - **Toda restricción va junto a la ruta.** `aviso` la dice en 60 letras o menos y sale en la lista, al lado del nombre, y al pasar por la marca. `ojo` la explica y sale antes que el recorrido, en la ventana y en la tabla. Una ruta con uno lleva el otro. Ejemplo: en Piura se mandó a la gente al puente Bolognesi, pero el plan de la ciudad lo cierra desde 1900 m³/s y el río pasó esa medida. La página no lo presenta como paso seguro.
@@ -58,8 +62,26 @@ El trazado sobre las calles de OpenStreetMap se revisa aparte y entrará en otro
 - **Una ruta del reporte del MTC va como la escribió el MTC.** La ventana dice que no se revisó si en ella hay otro cierre.
 - **Un departamento sin rutas dice cuándo se buscó.** Que no salga ninguna no prueba que no exista.
 
+## Qué pasa cuando algo llega mal
+
+`desvios-lee.js` revisa la lista campo por campo antes de usarla. La página y la prueba usan la misma regla, así que un error se ve antes de publicar.
+
+| Qué pasa | Qué se ve | Qué queda en la consola |
+|---|---|---|
+| Una ruta o un cierre tiene un campo que no se entiende | Sale todo lo demás, y la lista nombra lo que se apartó | Cada campo malo, qué tenía que ser y qué trajo |
+| Falta una parte de la lista, no trae ninguna ruta o no se entiende ninguna | «La lista de desvíos no cargó» | Todas las partes que faltan |
+| La red falla o no contesta en un minuto | Queda la última copia, con la hora en que se leyó | El motivo, una vez mientras no cambie |
+| El color del mapa no tiene dato | El mapa sigue, sin color y con sus desvíos, y lo dice | Nada: lo dice esa capa |
+| Llega un campo nuevo que la página no conoce | Nada cambia | Nada |
+
+La lista se vuelve a pedir cada 30 minutos, porque un televisor deja la página abierta por días. Si falló, se pide al minuto siguiente.
+
+Cada semana `tools.check_links` abre las páginas de donde salió cada ruta. Una que ya no existe abre un aviso para el equipo, que dice que se busque otra fuente o se pase la ruta a «Sin confirmar».
+
 ## Cómo se actualiza
 
 A mano, en `desvios.json`. Cada ruta lleva: `id`, `tipo`, `estado` (`previsto`, `indicada`, `limitada`, `duda`, `abriendo`, `pasada`), `lugar`, `codigo` (distrito o provincia del cierre), `pasa` (otros departamentos que atraviesa), `porque`, `sentidos`, `vehiculos`, `emisor`, `oficial` (`false` si no lo es), `fecha`, `confirmada`, `fuentes`, `aviso`, `ojo` y `nota`. Un sentido con `parcial` nombra solo algunas calles; con `lista`, sus piezas no son un orden de paso.
+
+Al revisar la lista se cambia también `revisado`, y `confirmada` en cada ruta que se volvió a ver. Ninguna fecha puede pasar de `revisado`.
 
 `tablero-desvios.test.mjs` revisa que cada una esté completa, con una fuente que se pueda abrir y un lugar que el mapa conozca. No puede revisar que sea verdad: eso lo hace quien lee la fuente.

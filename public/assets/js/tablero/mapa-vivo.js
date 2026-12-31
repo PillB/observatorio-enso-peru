@@ -23,9 +23,9 @@ export function conTema(estado, id) {
   return quedan.length ? { ...estado, activos: quedan } : estado;
 }
 
-/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. */
+/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. Una capa sin dato no se lleva los desvíos: vienen de otra fuente, y el mapa va sin color. */
 export function queDibuja(estado, capa, { pais, distritos, falla }) {
-  if (capa.falta) return 'sindato';
+  if (capa.falta && !estado.desvios) return 'sindato';
   if (estado.depto && distritos[estado.depto]) return 'depto';
   if (!pais) return falla ? 'falla' : 'espera';
   return !estado.depto && !estado.porDepto && capa.finos.size && DEPTOS.every((d) => distritos[d]) ? 'detalle' : 'pais';
@@ -124,7 +124,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), suyas?.vistas.map((r) => r.id).join()].join('|');
+      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), suyas?.doc?.leida, suyas?.vistas.map((r) => r.id).join()].join('|');
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
       sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), caucesDelMapa(estado, c, limites.datos, rios.datos)).toString();

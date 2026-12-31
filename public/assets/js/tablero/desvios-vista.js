@@ -3,9 +3,9 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { comoEsta, esDe, TIPOS } from './desvios.js';
+import { comoEsta, esDe, sinRevisar, TIPOS } from './desvios.js';
 import { chip, enlace } from './piezas.js';
-import { fechaConAno } from './tiempo.js';
+import { cuando, fechaConAno } from './tiempo.js';
 
 const NOMBRE = Object.fromEntries(TIPOS.map(([id, , uno]) => [id, uno]));
 const cuantas = (n) => `${fmtNumber(n)} ${n === 1 ? 'ruta' : 'rutas'}`;
@@ -15,7 +15,7 @@ export const botonDesvios = (m) => html`<button type="button" class="tb-btn" dat
 
 const eligeTipos = ({ tipos, cuantas: n }) => html`<div class="tb-capas tb-tipos-ruta" role="group" aria-label="Qué rutas se muestran">${TIPOS.map(([id, varios]) => html`<button type="button" class="tb-capa tb-suma" data-tiporuta="${id}" aria-pressed="${String(tipos.includes(id))}">${varios} <b>${fmtNumber(n[id])}</b></button>`)}</div>`;
 
-const estado = (ruta, ahora) => { const { clave, palabra } = comoEsta(ruta, ahora); return chip(clave === 'vieja' ? 'atrasado' : 'conteo', palabra); };
+const estado = (ruta, ahora) => { const { hoy, palabra } = comoEsta(ruta, ahora); return chip(hoy ? 'conteo' : 'atrasado', palabra); };
 const quien = (r) => `${r.emisor}${r.oficial === false ? ' (no oficial)' : ''}`;
 /** La restricción en pocas palabras, junto al nombre de la ruta: quien solo mira la lista también la ve. */
 const corto = (r) => (r.aviso ? html` <em class="tb-ruta-corto">${r.aviso}</em>` : '');
@@ -29,6 +29,21 @@ function sinRutas({ doc, falla, donde, buscado, falta }, ahora) {
   return buscado ? `No se encontró ninguna de los tipos elegidos. Última búsqueda: ${fechaConAno(buscado, ahora)}. ${falta}`.trim() : 'Todavía no se revisan los planes de este departamento. Puede haber desvíos que no salen aquí.';
 }
 
+/** Lo que no se pudo leer se nombra: si solo faltara, parecería que esa ruta no existe. */
+function noSeLee({ doc, donde }) {
+  const l = (doc?.malas || []).filter((m) => !donde || !m.codigo || m.codigo.startsWith(donde));
+  if (!l.length) return '';
+  const nombres = `${l.slice(0, 3).map((m) => m.nombre).join('; ')}${l.length > 3 ? ` y ${fmtNumber(l.length - 3)} más` : ''}`;
+  return html`<p class="tb-falta tb-de-la-lista" role="status">${l.length === 1 ? 'Un registro no se pudo leer y no sale' : `${fmtNumber(l.length)} registros no se pudieron leer y no salen`}: ${nombres}.</p>`;
+}
+/** De cuándo es la lista, y si es una copia porque la nueva no llegó. */
+function deCuando({ doc, falla }, ahora) {
+  if (!doc) return '';
+  const copia = falla ? ` No se pudo volver a leer: es la copia de ${cuando(new Date(doc.leida).toISOString(), ahora)}.` : '', dia = fechaConAno(doc.revisado, ahora);
+  if (sinRevisar(doc, ahora)) return html`<p class="tb-falta tb-de-la-lista" role="status">Nadie revisa esta lista desde el ${dia}. Pregunte antes de salir.${copia}</p>`;
+  return html`<p class="tb-nota tb-de-la-lista">${doc.demo ? 'Rutas inventadas, de ejemplo. ' : ''}Lista revisada el ${dia}.${copia}</p>`;
+}
+
 const cierresSin = (n) => `${fmtNumber(n)} ${n === 1 ? 'cierre' : 'cierres'} sin desvío publicado`;
 /** Lo que va al lado del mapa con la capa encendida: en el país, los departamentos; de cerca, cada ruta. */
 export function listaDesvios({ desvios: d }, ahora) {
@@ -37,13 +52,13 @@ export function listaDesvios({ desvios: d }, ahora) {
   return html`<h3>Desvíos <small>${d.donde ? DEP_NAMES[d.donde] : 'por departamento'}</small></h3>${eligeTipos(d)}
     ${l.length ? html`<ol class="tb-lugares tb-corre tb-rutas" tabindex="0" aria-label="${d.donde ? `Rutas de ${DEP_NAMES[d.donde]}` : 'Departamentos con rutas'}">${l}</ol>` : ''}${aviso}
     ${d.vistas.length ? html`<button type="button" class="tb-link" data-rutas="${d.donde}">Ver ${cuantas(d.vistas.length)} con su recorrido</button>` : ''}
-    ${d.cierres.length ? html`<button type="button" class="tb-link" data-cierres="${d.donde}">${cierresSin(d.cierres.length)}</button>` : ''}`;
+    ${d.cierres.length ? html`<button type="button" class="tb-link" data-cierres="${d.donde}">${cierresSin(d.cierres.length)}</button>` : ''}${noSeLee(d)}${deCuando(d, ahora)}`;
 }
 
 /** Debajo del mapa: qué es cada marca y qué no dice. */
-export function pieDesvios({ desvios: d }) {
+export function pieDesvios({ desvios: d, capa }) {
   if (!d) return '';
-  return html`<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'} No indican que hoy haya un cierre.</p>`;
+  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'} No indican que hoy haya un cierre.</p>`;
 }
 
 const rombo = ([x, y], r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
