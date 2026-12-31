@@ -217,14 +217,8 @@ def leer_rayos(cuerpo: bytes, ahora: datetime) -> dict:
     return {"filas": len({a for a, _ in pares if hasta - RAYOS_VENTANA <= a < hasta}), "fecha": iso(max(b for _, b in pares)) if pares else None}
 
 
-def leer_pagina(cuerpo: bytes, ahora: datetime) -> dict:
-    """Una página: no se sabe qué fecha ni cuántas filas tiene."""
-    return {"filas": None, "fecha": None}
-
-
 LECTORES: dict[str, tuple[Callable[[bytes, datetime], dict], str]] = {
-    "capa": (leer_capa, "json"), "sismos": (leer_sismos, "json"), "focos": (leer_focos, "text"), "rayos": (leer_rayos, "any"),
-    "pagina": (leer_pagina, "any")}
+    "capa": (leer_capa, "json"), "sismos": (leer_sismos, "json"), "focos": (leer_focos, "text"), "rayos": (leer_rayos, "any")}
 
 
 # --- En qué se aparta de la de hoy ----------------------------------------------------------------------------------------

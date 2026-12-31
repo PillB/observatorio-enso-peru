@@ -86,18 +86,17 @@ def test_un_techo_de_edad_o_de_atraso_lleva_su_piso(f):
     assert ("vigentes_p10_min" in criterio) == ("vigente_h" in f) and f.get("zona") in (None, "Lima", "UTC")
 
 
-def test_el_plan_son_once_candidatas_cuatro_de_hoy_y_catorce_dias():
-    assert len(CANDIDATAS) == 11 and len(FUENTES) == len(CONFIG["fuentes"]) == 15
-    assert {f.get("cobertura") for f in CANDIDATAS} == {None, *V.COBERTURAS}
+def test_el_plan_son_diez_candidatas_cuatro_de_hoy_y_catorce_dias():
+    assert len(CANDIDATAS) == 10 and len(FUENTES) == len(CONFIG["fuentes"]) == 14
+    assert {f.get("cobertura") for f in CANDIDATAS} == set(V.COBERTURAS)
     assert (CONFIG["dias"], CONFIG["rondas_min"]) == (14, 250)
 
 
 def test_solo_se_llama_como_la_de_hoy_a_la_que_se_compara_entera_con_ella():
-    """Un complemento, una capa sin hora o una página no reemplazan a nadie aunque cumplan todo."""
+    """Un complemento, una capa sin hora o un satélite que ve otra cosa no reemplazan a nadie aunque cumplan todo."""
     dicen = {f["id"]: f["si_cumple"] for f in CANDIDATAS if "si_cumple" in f}
     assert dicen == {"rios-pronostico": "sirve de complemento", "rayos-30-minutos": "cambia; falta saber de qué hora es",
-                     "rayos-60-minutos": "cambia; falta saber de qué hora es", "rayos-satelite": "sirve para mostrar rayos observados",
-                     "vias-mtc-mapa": "contesta; faltan sus datos"}
+                     "rayos-60-minutos": "cambia; falta saber de qué hora es", "rayos-satelite": "sirve para mostrar rayos observados"}
     assert all("cobertura_min" in f["criterio"] and "base" in f for f in CANDIDATAS if "si_cumple" not in f)
 
 
@@ -277,7 +276,7 @@ def test_cada_fila_dice_si_contesto_la_fecha_las_filas_el_peso_y_la_diferencia_c
 def test_las_de_hoy_se_piden_primero_y_cada_una_una_sola_vez():
     _, _, pedidos, _ = una_ronda({})
     ids = [p[0] for p in pedidos]
-    assert len(ids) == len(set(ids)) == 15
+    assert len(ids) == len(set(ids)) == 14
     assert {FUENTES[i]["rol"] for i in ids[:4]} == {"base"}
 
 
@@ -396,7 +395,7 @@ def test_la_que_ya_se_detuvo_no_vuelve_a_quedar_por_probar():
 def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
     ids = [p[0] for p in una_ronda({"rios-pronostico": V.Respuesta(403, b"")})[2]]
     despues = ids[ids.index("rios-pronostico") + 1:]
-    assert despues == ["rayos-satelite", "fuego-noaa21", "sismos-resumen", "vias-mtc-mapa"]
+    assert despues == ["rayos-satelite", "fuego-noaa21", "sismos-resumen"]
 
 
 def test_una_verificacion_antirobots_detiene_todo_lo_de_ese_servidor():
@@ -538,9 +537,7 @@ def test_una_fuente_que_falla_tanto_como_la_de_hoy_no_es_peor_que_ella_pero_igua
     ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": lambda i: -25 if i < 34 else 0}, "faltan datos"),
     ("fuego-noaa21", "fuego-noaa20", {"edad_h": 12, "atraso_base_h": 3, "cobertura": 0.5}, "como la de hoy"),
     ("fuego-noaa21", "fuego-noaa20", {"edad_h": 12.1}, "no alcanza"), ("fuego-noaa21", "fuego-noaa20", {"atraso_base_h": 3.1}, "no alcanza"),
-    ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5}, "como la de hoy"), ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5, "cobertura": 0.98}, "no alcanza"),
-    ("vias-mtc-mapa", None, {}, "contesta; faltan sus datos"),
-    ("vias-mtc-mapa", None, {"falla": 17}, "no alcanza")])
+    ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5}, "como la de hoy"), ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5, "cobertura": 0.98}, "no alcanza")])
 def test_veredicto_de_cada_clase_de_fuente(quien, base, cambio, dice):
     assert veredicto(quien, (serie(base) if base else []) + serie(quien, **cambio)) == dice
 
@@ -602,8 +599,8 @@ def test_la_tabla_dice_tambien_lo_que_no_se_pudo_saber():
 def test_sin_ninguna_ronda_faltan_datos_y_la_tabla_dice_lo_que_no_cumple():
     estado = V.nuevo_estado(CONFIG, AHORA)
     assert {f["veredicto"] for f in V.resumen(CONFIG, estado, [])} == {"faltan datos"}
-    tabla = V.en_tabla(estado, V.resumen(CONFIG, estado, serie("vias-mtc-mapa", falla=100)))
-    assert "| Mapa de vías del MTC | 336 | 0.7024 | no alcanza | `contesta_min` 0.7024 (se pide 0.95) |" in tabla
+    tabla = V.en_tabla(estado, V.resumen(CONFIG, estado, serie("rayos-30-minutos", falla=100, contenido=str)))
+    assert f"| {FUENTES['rayos-30-minutos']['nombre']} | 336 | 0.7024 | no alcanza | `contesta_min` 0.7024 (se pide 0.95) |" in tabla
     assert "del 2026-12-24T15:00:00Z al 2027-01-07T15:00:00Z" in tabla
 
 

@@ -112,21 +112,21 @@ def capa_o_nada(url, cabeceras):
 
 
 def test_una_ronda_por_hora_y_un_archivo_por_dia(tmp_path):
-    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)) == 15
+    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)) == 14
     assert T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(minutes=30), capa_o_nada) is None      # el otro reloj de la misma hora
-    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=10), capa_o_nada)) == 15      # ya es el día siguiente en UTC
+    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=10), capa_o_nada)) == 14      # ya es el día siguiente en UTC
     assert sorted(p.name for p in (tmp_path / "rondas").iterdir()) == ["2026-12-24.jsonl", "2026-12-25.jsonl"]
     T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=11), capa_o_nada)
     filas = T.lee_filas(tmp_path)
-    assert len(filas) == 45 and filas[0]["hora"] == "2026-12-24T15:00:00Z"
+    assert len(filas) == 42 and filas[0]["hora"] == "2026-12-24T15:00:00Z"
 
 
 def test_cada_ronda_deja_el_resumen_y_las_muestras(tmp_path):
     for h in (0, 10):
         T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=h), capa_o_nada)
     r = json.loads((tmp_path / "resumen.json").read_text(encoding="utf-8"))
-    assert (r["inicio"], r["fin"], r["ultima_ronda"], len(r["fuentes"])) == ("2026-12-24T15:00:00Z", "2027-01-07T15:00:00Z", "2026-12-25T01", 11)
-    assert "| Mapa de vías del MTC | 2 | 0.0 | faltan datos |" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
+    assert (r["inicio"], r["fin"], r["ultima_ronda"], len(r["fuentes"])) == ("2026-12-24T15:00:00Z", "2027-01-07T15:00:00Z", "2026-12-25T01", 10)
+    assert "| Rayos observados por el satélite GOES-19 | 2 | 0.0 | faltan datos |" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
     assert json.loads((tmp_path / "muestras/vias-vecinales.json").read_text(encoding="utf-8")) == V.muestra(json.dumps(CAPA).encode())
 
 
@@ -143,7 +143,7 @@ def test_despues_de_14_dias_no_se_pide_nada_y_la_carpeta_no_cambia(tmp_path):
 def test_un_texto_que_utf8_no_puede_escribir_no_pierde_la_ronda(tmp_path):
     raro = V.Respuesta(200, b'{"features": [{"properties": {"a\\ud800": 1}, "geometry": null}]}', {"content-type": "application/json"})
     T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: raro)
-    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), lambda u, c: raro)) == 15
+    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), lambda u, c: raro)) == 14
     assert "a\ud800" in json.loads((tmp_path / "estado.json").read_text(encoding="utf-8"))["fuentes"]["vias-vecinales"]["campos"]
 
 
@@ -151,7 +151,7 @@ def test_un_json_con_miles_de_niveles_no_pierde_la_ronda(tmp_path):
     hondo = V.Respuesta(200, b"[" * 200_000, {"content-type": "application/json"})
     linea = V.Respuesta(200, b"latitude,longitude\n" + b"1" * 200_000, {"content-type": "text/csv"})      # una celda de más de 131.072 letras
     filas = T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: hondo if "geoserver" in u else linea if "firms" in u else V.Respuesta(500))
-    assert len(filas) == 15 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
+    assert len(filas) == 14 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
 
 
 def test_con_rondas_y_sin_su_estado_no_se_empieza_otra_vigilancia(tmp_path):
@@ -159,7 +159,7 @@ def test_con_rondas_y_sin_su_estado_no_se_empieza_otra_vigilancia(tmp_path):
     (tmp_path / "estado.json").unlink()
     with pytest.raises(SystemExit, match="falta estado.json"):
         T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), capa_o_nada)
-    assert len(T.lee_filas(tmp_path)) == 15
+    assert len(T.lee_filas(tmp_path)) == 14
 
 
 def test_si_una_fuente_dice_que_no_la_corrida_sale_mal_ese_dia(tmp_path, capsys):
