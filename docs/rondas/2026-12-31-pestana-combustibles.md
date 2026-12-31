@@ -40,3 +40,9 @@ Pedido de nuestro equipo, 31 de diciembre de 2026: el visor de combustibles, com
 | T1041 | Los cortes de severidad son del equipo | Ninguna institución publica un nivel de alza para combustibles | Un nivel oficial |
 | T1042 | Desde noviembre no hay cambio por provincia | Las fotos por provincia empiezan el 2 de diciembre | Volver a leer el registro para noviembre |
 | T1043 | El menú de pantallas llega a su límite a 1366 px | Dos pestañas públicas entre las pantallas, como se pidió | Otra pestaña pide rediseñar el menú |
+
+## Seguimiento de la revisión
+
+- Una comparación sin precio nacional muestra «sin dato» y deja disponibles los precios regionales en el cuadro.
+- Un cambio sin conteo en alguna fecha puede verse en el mapa, pero no encabeza una tarjeta. La fecha y los tipos numéricos se validan antes de dibujar.
+- `tablero-combustibles-regresiones.test.mjs`: tres pruebas sintéticas fallaron en la versión anterior y pasan con el arreglo. La prueba de navegador queda en CI.
