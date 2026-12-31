@@ -458,6 +458,13 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-lugares small { color: var(--fg-2); font-size: 0.8rem; }
 .tb-lugares .tb-chip { min-width: 0; padding: 0 0.4rem; font-size: 0.78rem; }
 .tb-corre { overflow-y: auto; flex: 1 1 0; }
+/* El panel de vías (vias-panel.js): dos cifras arriba; la lista y la cuenta se corren por dentro. */
+.tb-vias-dos { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.3rem 0.6rem; }
+.tb-vias-dos li { display: flex; align-items: center; gap: 0.4rem; line-height: 1.1; } .tb-vias-dos b { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tb-vias-dos strong { font-size: 0.86rem; } .tb-vias-dos .tb-luz { margin-right: 0.15rem; } .tb-vias-dos small { display: block; color: var(--fg-2); font-size: 0.76rem; }
+.tb-vias-corre { min-height: 7rem; padding-right: 0.3rem; } .tb-vias-corre h4 { margin: 0.35rem 0 0; font-size: 0.86rem; } .tb-vias-corre .tb-link { padding: 0; min-height: 24px; font-size: inherit; }
+.tb-vias-l { list-style: none; margin: 0; padding: 0; } .tb-vias-l li { padding: 0.2rem 0 0.2rem 0.45rem; border-left: 3px solid var(--amap-r3-chip); margin-block: 0.2rem; font-size: 0.82rem; line-height: 1.2; } .tb-vias-l small { display: block; color: var(--fg-2); font-size: 0.78rem; }
+.tb-vias-corre .tb-vias-cuenta { width: 100%; margin-top: 0.6rem; font-size: 0.82rem; } .tb-vias-corre .tb-vias-cuenta :is(th, td) { padding: 0.14rem 0.2rem; font-size: inherit; } .tb-vias-corre .tb-vias-cuenta :is(td, thead th:not(:first-child)) { width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; } .tb-vias-corre .tb-vias-cuenta tfoot :is(th, td) { font-weight: 700; border-top: 2px solid var(--line); }
 .tb-cuenta { display: inline-block; min-width: 1.5em; padding: 0 0.3em; border-radius: 0.3rem; text-align: center; font-size: 1.1rem; }
 .tb-cuadro { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--fg-3); vertical-align: -0.12em; }
 .tb-falta { color: var(--fg-3); font-style: italic; }
