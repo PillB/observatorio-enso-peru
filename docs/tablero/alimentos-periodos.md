@@ -17,7 +17,7 @@ Cambian las tarjetas, el mapa, la lista, la ficha, el departamento, los indicado
 navegador, aparte del de «Cómo amaneció».
 
 * **«Hoy» no es siempre el día de hoy.** Las ciudades reportan lunes, miércoles y viernes. El día de referencia es el último con precio en la mitad de las que siguen
-  reportando: el 30 de diciembre era el lunes 28. Lima al por mayor llega casi a diario y lleva su propia fecha.
+  reportando. En la lectura del 30 de diciembre era el lunes 28; en la del 31, el miércoles 30. Lima al por mayor llega casi a diario y lleva su propia fecha.
 * **Se comparan las mismas variedades.** Si una deja de reportarse, el promedio se movería sin que cambie ningún precio.
 * **En la semana y hoy la cifra del país es un promedio de ciudades;** en lo demás, la ciudad que queda en la mitad. En pocos días la mayoría no se mueve y la
   mediana daría 0. La cabecera de la columna lo dice.
