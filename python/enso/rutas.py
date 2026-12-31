@@ -26,7 +26,7 @@ class Fila(NamedTuple):
 
 def _ultima_buena(medida: dict) -> str:
     """El día más reciente en que respondió bien, y desde dónde."""
-    buenas = [(r["at"][:10], donde) for k, donde in LUGARES.items() if (r := medida.get(k)) and r.get("class") == "ok" and r.get("at")]
+    buenas = [(dia[:10], donde) for k, donde in LUGARES.items() if (r := medida.get(k)) and (dia := r.get("at" if r.get("class") == "ok" else "ok_at"))]
     return "{} desde {}".format(*max(buenas)) if buenas else "nunca, desde que se mide"
 
 
@@ -89,9 +89,9 @@ def escribe(reg: dict, reach: dict, candidatas: list[dict]) -> str:
         "# Rutas de las fuentes que no responden en todas partes", "",
         "Archivo generado por `python -m tools.build_registry`: no se edita a mano. Las causas son las de `python/enso/causas.py`.", "",
         f"Medición más reciente: {dia}. De {total} direcciones del registro, {total - len(filas)} responden fuera del Perú o se leen como "
-        f"lector de feeds, {len(solo_peru)} solo responden en el Perú y {len(otras)} no responden en ninguno de los dos lugares.", "",
+        f"lector de feeds, {len(solo_peru)} solo responden en el Perú y {len(otras)} fallan por otra causa.", "",
         "## Solo responden en el Perú", "", *_tabla(solo_peru, ""), "",
-        "## No responden en ninguno", "", *_tabla(otras, ""), "",
+        "## Fallan por otra causa", "", *_tabla(otras, ""), "",
         "## Fuera del registro", "",
         "Rechazaron un pedido alguna vez y hoy se usa otra ruta. Vienen de `registry/candidatas.json`.", "",
         *_tabla([_de_candidata(c, reach, ref) for c in candidatas], "su página responde a nuestro programa"), "",

@@ -2,7 +2,7 @@
 
 Archivo generado por `python -m tools.build_registry`: no se edita a mano. Las causas son las de `python/enso/causas.py`.
 
-Medición más reciente: 2026-12-31. De 232 direcciones del registro, 199 responden fuera del Perú o se leen como lector de feeds, 25 solo responden en el Perú y 8 no responden en ninguno de los dos lugares.
+Medición más reciente: 2026-12-31. De 232 direcciones del registro, 199 responden fuera del Perú o se leen como lector de feeds, 24 solo responden en el Perú y 9 fallan por otra causa.
 
 ## Solo responden en el Perú
 
@@ -18,7 +18,6 @@ Medición más reciente: 2026-12-31. De 232 direcciones del registro, 199 respon
 | [Repositorio del IMARPE: comunicados e informes técnicos del ENFEN](https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22&dsoType=ITEM&size=4&sort=dc.date.issued%2CDESC) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 | [Repositorio del IMARPE: boletín semanal oceanográfico (BS-OBP)](https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn+Semanal+Oceanogr%C3%A1fico+y+Biol%C3%B3gico%22&dsoType=ITEM&size=8&sort=dc.date.issued%2CDESC) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 | [SINPAD: daños de las emergencias desde junio de 2026](https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0/query?where=FECHA+%3E%3D+timestamp+%272026-06-01+00%3A00%3A00%27&f=json&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22IDE_SINPAD%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22FECHA%22%2C%22outStatisticFieldName%22%3A%22ultima%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SFALLE%22%2C%22outStatisticFieldName%22%3A%22sfalle%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDESA%22%2C%22outStatisticFieldName%22%3A%22sdesa%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SLESI%22%2C%22outStatisticFieldName%22%3A%22slesi%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDAMNI%22%2C%22outStatisticFieldName%22%3A%22sdamni%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SAFECTA%22%2C%22outStatisticFieldName%22%3A%22safecta%22%7D%5D) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
-| [Wayback Machine: índice de notas de 1997-98](https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 | [Biblioteca digital de la BNP](https://bibliotecadigital.bnp.gob.pe/) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 | [Repositorio de la ANA](https://repositorio.ana.gob.pe/) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 | [Repositorio del SENAMHI](https://repositorio.senamhi.gob.pe/) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
@@ -34,10 +33,11 @@ Medición más reciente: 2026-12-31. De 232 direcciones del registro, 199 respon
 | [ANA: snirh.ana.gob.pe](https://snirh.ana.gob.pe/) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 | [ANA: onrh](https://snirh.ana.gob.pe/onrh/) | solo responde en el Perú | recolector del Perú | 2026-12-31 desde el Perú | el recolector del Perú: leerla con el recolector del Perú, que la pide cada noche |
 
-## No responden en ninguno
+## Fallan por otra causa
 
 | Fuente | Causa | Ruta que se usa | Respondió bien | A quién le toca |
 |---|---|---|---|---|
+| [Wayback Machine: índice de notas de 1997-98](https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json) | su servidor falló o no terminó de responder | recolector del Perú | 2026-12-31 desde el Perú | nadie por ahora: esperar la siguiente corrida; si sigue así tres días, revisar la fuente |
 | [Repositorio de la BNP](https://repositorio.bnp.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
 | [Catálogo de la BNP](https://catalogo.bnp.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
 | [INDECI: portal anterior (informes de emergencia 2003-2018)](https://www.indeci.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |

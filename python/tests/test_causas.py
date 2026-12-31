@@ -22,7 +22,8 @@ def m(clase: str, http=None) -> dict:
 
 @pytest.mark.parametrize("fuera, peru, causa", [
     (OK, None, ""), (OK, m("http-403", 403), ""),          # responde fuera: no hay nada que explicar
-    (m("http-403", 403), OK, FUERA), (m("http-4xx", 418), OK, FUERA), (m("timeout"), OK, FUERA), (m("challenge", 200), OK, FUERA),
+    (m("http-403", 403), OK, FUERA), (m("http-4xx", 418), OK, FUERA), (m("timeout"), OK, FUERA), (m("dns"), OK, FUERA),
+    (m("challenge", 200), OK, FUERA), (m("http-5xx", 503), OK, FALLA), (m("http-4xx", 404), OK, SIN), (None, OK, SIN),
     (m("http-403", 403), m("http-403", 403), NOMBRE),       # también rechaza en el Perú
     (m("http-403", 403), m("challenge", 403), ROBOTS), (m("http-4xx", 401), m("http-4xx", 401), PERMISO),
     (m("dns"), m("dns"), DIRECCION), (m("http-4xx", 404), m("http-4xx", 404), DIRECCION),
@@ -36,6 +37,28 @@ def test_medio_diagnostico_no_cierra_una_fuente_peruana(una):
     """Lo de OSINERGMIN: un rechazo visto desde un solo lugar se dio por definitivo."""
     assert causas.diagnostica(PE, una, None) == causas.diagnostica(PE, None, una) == SIN
     assert (causas.falta(una, None), causas.falta(None, una)) == ("desde el Perú", "desde fuera del Perú")
+
+
+@pytest.mark.parametrize("fuera, peru, causa", [
+    (m("http-403", 403), m("timeout"), FALLA), (m("http-403", 403), m("http-5xx", 503), FALLA),
+    (m("http-403", 403), m("http-4xx", 404), DIRECCION), (m("http-403", 403), m("empty", 200), FORMATO),
+    (m("challenge", 200), m("timeout"), FALLA),
+    (m("timeout"), m("http-403", 403), SIN), (m("timeout"), m("challenge", 200), ROBOTS),
+    (m("http-4xx", 401), m("timeout"), PERMISO), (m("robots"), m("timeout"), NOMBRE)])
+def test_una_mala_noche_en_el_peru_no_cierra_una_fuente_que_rechaza_a_la_nube(fuera, peru, causa):
+    """El SENAMHI rechaza fuera del Perú y responde en el Perú: si una noche se cae, no es que rechace nuestro nombre."""
+    assert causas.diagnostica(PE, fuera, peru) == causa
+
+
+@pytest.mark.parametrize("ok_at, causa", [("2026-12-30T02:00:00+00:00", SIN), ("2026-11-30T02:00:00+00:00", NOMBRE), ("ayer", NOMBRE), (None, NOMBRE)])
+def test_un_rechazo_de_una_noche_no_borra_que_esa_semana_abria_en_el_peru(ok_at, causa):
+    peru = {**m("http-403", 403), "at": "2026-12-31T02:00:00+00:00", "ok_at": ok_at}
+    assert causas.diagnostica(PE, m("http-403", 403), peru) == causa
+
+
+@pytest.mark.parametrize("fuera, causa", [(m("timeout"), FALLA), (m("connect"), FALLA), (m("http-5xx", 503), FALLA), (m("dns"), SIN), (m("http-403", 403), FUERA)])
+def test_un_servidor_extranjero_que_calla_en_github_no_es_de_los_que_solo_responden_en_el_peru(fuera, causa):
+    assert causas.diagnostica("https://web.archive.org/cdx/", fuera, OK) == causa
 
 
 def test_un_servidor_de_fuera_que_calla_es_una_falla_y_uno_que_rechaza_no_se_sabe():
@@ -70,8 +93,7 @@ def test_una_que_ayer_respondia_en_github_y_hoy_calla_no_se_da_por_cerrada_fuera
     ({"error": "TooSlow: la respuesta no terminó de llegar a tiempo (30 s)"}, FALLA),
     ({"note": "robots.txt no permite la ruta: no se pide"}, NOMBRE)])
 def test_la_causa_de_un_intento_que_en_el_peru_falla_igual(intento, causa):
-    """En el Perú también falló, y por algo menos grave: manda lo que dijo la corrida."""
-    assert causas.de_corrida([{"url": PE, **intento}], m("connect")) == causa
+    assert causas.de_corrida([{"url": PE, **intento}], causas.de_intento(intento)) == causa
 
 
 def test_una_copia_del_recolector_o_lo_que_no_se_pidio_no_es_la_respuesta_de_la_fuente():
@@ -169,6 +191,18 @@ def test_la_tabla_dice_ruta_ultima_buena_causa_y_a_quien_le_toca():
     fila = {n: next(x for x in dicho.splitlines() if x.startswith(f"| [{n}]")) for n in ("Lugar", "Nada")}
     assert "recolector del Perú | 2026-12-30 desde el Perú" in fila["Lugar"] and causas.CAUSAS[FUERA].dice in fila["Lugar"]
     assert "| ninguna | nunca, desde que se mide" in fila["Nada"] and causas.CAUSAS[NOMBRE].dice in fila["Nada"]
+
+
+def test_una_mala_noche_no_borra_el_ultimo_dia_que_respondio():
+    """Sin guardarlo, una fuente que abría ayer salía «nunca, desde que se mide»."""
+    data = {"urls": {}}
+    for dia, r in ((28, OK), (29, m("timeout")), (30, m("http-5xx", 503))):
+        probe_sources._put(data, PE, {**r, "at": f"2026-12-{dia}T02:00:00+00:00", "vantage": "peru-server"})
+    probe_sources._put(data, PE, {**m("http-403", 403), "at": "2026-12-30T03:00:00+00:00", "vantage": "github-actions"})
+    dicho = rutas.escribe(_registro(Una=(PE, ["peru-server"])), data["urls"], [])
+    assert "2026-12-28 desde el Perú" in dicho and causas.CAUSAS[FALLA].dice in dicho
+    probe_sources._put(data, PE, {**OK, "at": "2026-12-31T02:00:00+00:00", "vantage": "peru-server"})
+    assert "ok_at" not in data["urls"][PE]["peru"]["peru-server"]
 
 
 def test_lo_medido_manda_sobre_lo_anotado_a_mano():

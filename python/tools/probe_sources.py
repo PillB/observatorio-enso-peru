@@ -275,6 +275,13 @@ def from_vantage_file(data: dict, vantage: str = "n8n") -> list[dict]:
     return out
 
 
+def _ultima_buena(antes: dict | None, ahora: dict) -> dict:
+    """``ok_at``: cuándo respondió bien esa red por última vez. Se guarda al fallar: una mala noche no borra que ayer abría (``enso.causas``)."""
+    antes = antes or {}
+    dia = antes.get("at") if antes.get("class") == "ok" else antes.get("ok_at")
+    return {"ok_at": dia} if dia and ahora.get("class") != "ok" else {}
+
+
 def _put(data: dict, url: str, rec: dict) -> None:
     """Guarda la medición de una red (reemplaza la anterior de esa misma red). Si no trae una lectura de robots.txt
     (no respondió, o esta vez no se leyó, como n8n con lo que el registro ya da por permitido), conserva en
@@ -293,7 +300,7 @@ def _put(data: dict, url: str, rec: dict) -> None:
                 else prev.get("robots_read"))
         if isinstance(seen, dict):
             rec["robots_read"] = seen
-    group[rec["vantage"]] = rec
+    group[rec["vantage"]] = {**rec, **_ultima_buena(prev, rec)}
     data["urls"][url] = groups
 
 

@@ -489,14 +489,14 @@ usa, el último día que respondió bien y a quién le toca. Se escribe sola con
 
 | Causa | Qué se midió | Qué hacer |
 |---|---|---|
-| Solo responde en el Perú (`fuera-del-peru`) | Falla o rechaza fuera del Perú, y responde en el Perú | La lee el recolector del Perú: nada, si está en su lista |
+| Solo responde en el Perú (`fuera-del-peru`) | La rechazan fuera del Perú, o un servidor peruano no contesta ahí, y responde en el Perú | La lee el recolector del Perú: nada, si está en su lista |
 | No acepta nuestro programa (`nombre-del-programa`) | Rechaza nuestro nombre en los dos lugares | No insistir ni cambiar de nombre. Buscar otra fuente oficial con la misma medida o pedir acceso |
 | Pide una autorización que no tenemos (`pide-autorizacion`) | 401, 407 o un texto que dice que no está autorizado | Pedir acceso a la institución |
 | Pide comprobar que no somos un robot (`comprobacion-de-robots`) | Muestra una comprobación, también con un 200 | No pasarla. Bajar el dato a mano o usar otra fuente oficial |
 | Su servidor falló (`falla`) | Error de su servidor, plazo vencido o conexión cortada | Esperar la corrida siguiente. Si sigue tres días, abrir la fuente |
 | Respondió otra cosa (`cambio-de-formato`) | Respondió, y no era el dato | Abrir la fuente y ajustar el lector |
 | Su dirección ya no existe (`direccion-equivocada`) | 404, 410 o un nombre que ya no existe | Buscar la dirección nueva en la página de la institución |
-| Falta saber por qué (`sin-diagnostico`) | Solo se midió desde un lugar | Medirla desde el otro antes de darla por perdida |
+| Falta saber por qué (`sin-diagnostico`) | Solo se midió desde un lugar, o los dos no coinciden | Volver a medirla desde los dos antes de darla por perdida |
 
 **Agregar una que rechazó.** Si no está en el registro, va en `registry/candidatas.json` con la ruta que se usa en su lugar, el respaldo y la
 evidencia: desde dónde se pidió, con qué nombre y qué día. Con `"sonda": true` se mide sola: cada semana desde GitHub y cada noche desde el Perú.

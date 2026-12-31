@@ -39,14 +39,17 @@ Alternativas: deducirla del código HTTP (un 403 puede ser el lugar, el nombre o
 
 1. Una falla de un día parece un rechazo. Un plazo vencido no se lee como un «no»: `test_un_servidor_de_fuera_que_calla_es_una_falla_y_uno_que_rechaza_no_se_sabe`.
    Una que ayer respondía en GitHub y hoy calla tampoco pasa a «solo responde en el Perú»: `test_una_que_ayer_respondia_en_github_y_hoy_calla_no_se_da_por_cerrada_fuera_del_peru`.
+   Y si rechaza fuera y una noche se cae en el Perú, la causa es esa falla, no nuestro nombre: `test_una_mala_noche_en_el_peru_no_cierra_una_fuente_que_rechaza_a_la_nube`.
+   Un rechazo de una noche en el Perú tampoco la cierra si esa semana abría: `test_un_rechazo_de_una_noche_no_borra_que_esa_semana_abria_en_el_peru`.
 2. Una dirección peruana que calla fuera del Perú parece caída. Con una sola medición queda sin diagnóstico: `test_medio_diagnostico_no_cierra_una_fuente_peruana`.
+   Un servidor extranjero que calla en GitHub es una falla: `test_un_servidor_extranjero_que_calla_en_github_no_es_de_los_que_solo_responden_en_el_peru`.
 3. Una comprobación de robots llega con un 200. La reconoce la misma clasificación que usan n8n y el recolector.
 4. El Perú se mide una vez al día y GitHub una por semana: pueden ser de días distintos. Trade-off T976.
 5. Un texto «no autorizado» con un 403 se lee como rechazo del nombre. Trade-off T977.
 
 ### D2 — OSINERGMIN lo lee el flujo que ya existe, y no un segundo programa
 
-Su página respondió 200 a GitHub con el nombre genérico el 31 de diciembre. Alternativas: leer sus archivos desde GitHub, o sumarlos al recolector del Perú. Las
+Su página respondió 200 a GitHub con el nombre genérico el 31 de diciembre, en una sola lectura. Alternativas: leer sus archivos desde GitHub, o sumarlos al recolector del Perú. Las
 dos bajan lo mismo por segunda vez.
 
 1. La computadora que corre ese flujo se apaga. Gap: GitHub y después el recolector quedan como respaldo, sin construir. La
@@ -75,5 +78,9 @@ Alternativas: borrarlo (se vuelve a proponer sin saber qué pasó), o anotarlo e
 - **T978.** Que una fuente que rechazaba vuelva a abrir se ve en `registry/RUTAS.md`, y no manda un aviso. No es urgente, y un aviso más por cada cambio
   taparía los que sí lo son.
 - **T979.** Las pruebas de la medición tienen 30 minutos, y el trabajo 80. Una prueba colgada ocupa un equipo de GitHub más tiempo que antes.
+
+**La revisión de #550** encontró que una sola mala noche en el Perú decía «no acepta nuestro programa», y que un servidor extranjero caído pasaba por «solo
+responde en el Perú». Corregido, con sus pruebas. De paso, la tabla ya no olvida el último día bueno cuando una fuente falla:
+`test_una_mala_noche_no_borra_el_ultimo_dia_que_respondio`. En la tabla del 31 de diciembre cambió una fila, la de Wayback Machine.
 
 **Queda.** Que alguien distinto de quien lo escribió lo revise (SEC, DOM, QRE, SRE, DSV).
