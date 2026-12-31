@@ -99,7 +99,7 @@ obtuvieron, el número de registros que aportan, los que se descartaron y por qu
 
 ### Fuentes que no se pudieron usar
 
-- **datosabiertos.gob.pe** respondió HTTP 418 a los pedidos de fuera del Perú, también con nuestro nombre. No se probó desde el Perú, y así se dice hasta medirlo ([rutas](../registry/RUTAS.md)).
+- **datosabiertos.gob.pe** respondió HTTP 418 a los pedidos de fuera del Perú, también con nuestro nombre. Su portada abrió en un navegador en el Perú; falta medir el archivo con el recolector ([rutas](../registry/RUTAS.md)).
 - **Decretos de emergencia de 2017 y 2023**: no hay una tabla de los distritos declarados; están en anexos en PDF.
 - **EM-DAT** pide registro; **DFO** y **GDACS** son demasiado gruesos para el nivel distrital.
 - **GDELT** (noticias del mundo desde 2015): la serie histórica solo se consulta en BigQuery y necesita un proyecto

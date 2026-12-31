@@ -46,7 +46,7 @@
    "sonda": true,
    "ruta": "sala de situación del CDC, que publica antes que ese archivo",
    "respaldo": "la última edición leída, con su fecha",
-   "nota": "El archivo respondió 418 a GitHub. Nadie lo pidió todavía desde el Perú: aquí se mide la portada del portal, no el archivo."
+   "nota": "El archivo respondió 418 a GitHub. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita): la portada, no el archivo. Un navegador no pide igual que el recolector, así que falta medirlo con él."
   },
   {
    "id": "sutran-alertas",
@@ -59,7 +59,7 @@
    "prueba": "El servicio respondió 403 con el texto «Acceso no autorizado» el 24 de diciembre: solo atiende a su propio mapa.",
    "ruta": "reporte diario del MTC",
    "respaldo": "registro a mano con el enlace de la SUTRAN",
-   "nota": "Pedir acceso a la SUTRAN es lo único que la abre."
+   "nota": "El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita), con sus datos; desde la nube el mapa abre vacío. Una persona puede verlo, pero el servicio no nos autoriza. Pedir acceso a la SUTRAN es lo único que la abre."
   },
   {
    "id": "facilito",
@@ -133,7 +133,7 @@
    "sonda": true,
    "ruta": "ninguna propia: sus notas llegan cuando salen en las búsquedas de Google Noticias",
    "respaldo": "los otros medios nacionales",
-   "nota": "Descartado por un 403 «a servidores», sin anotar desde dónde ni con qué nombre."
+   "nota": "Descartado por un 403 «a servidores», sin anotar desde dónde ni con qué nombre. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita): la nota más nueva era del 28 de diciembre. Falta medirlo con el recolector, que no es un navegador."
   },
   {
    "id": "reliefweb-rss",
@@ -147,6 +147,28 @@
    "ruta": "no se usa: los reportes del COEN dan los daños",
    "respaldo": "ninguno",
    "nota": "Registrarse en su API es una decisión del propietario."
+  },
+  {
+   "id": "provias-emergencia-vial",
+   "fuente": "Provías Nacional, visor de emergencia vial",
+   "medida": "Vías interrumpidas y rutas alternas",
+   "url": "https://wsgcv.proviasnac.gob.pe/emergenciavial",
+   "expect": "html",
+   "sonda": true,
+   "ruta": "reporte diario del MTC",
+   "respaldo": "registro a mano con el enlace del visor",
+   "nota": "Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector."
+  },
+  {
+   "id": "mtc-visor",
+   "fuente": "MTC, visor de emergencias viales",
+   "medida": "Vías interrumpidas o restringidas",
+   "url": "https://saecoe.mtc.gob.pe/visor",
+   "expect": "html",
+   "sonda": true,
+   "ruta": "reporte diario del MTC",
+   "respaldo": "registro a mano con el enlace del visor",
+   "nota": "Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector."
   }
  ]
 }

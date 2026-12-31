@@ -66,7 +66,7 @@ Alternativas: borrarlo (se vuelve a proponer sin saber qué pasó), o anotarlo e
 1. Se le pide a quien dijo que no. A quien pide autorización, muestra una comprobación o está en manos de una persona no se le pide nada.
 2. Una abre y nadie se entera. La tabla cambia con la medición; no abre un issue. Trade-off T978.
 3. Se escribe a mano una causa equivocada. Las que se miden no la aceptan escrita, y las demás exigen su prueba: `test_una_candidata_sin_su_prueba_no_entra`.
-4. Suma pedidos. Son cinco páginas por semana desde GitHub y cinco por noche desde el Perú.
+4. Suma pedidos. Son siete páginas por semana desde GitHub y siete por noche desde el Perú.
 5. Un recolector viejo no conoce la lista. Sigue como estaba hasta que se actualiza.
 
 ## Trade-offs
@@ -82,5 +82,9 @@ Alternativas: borrarlo (se vuelve a proponer sin saber qué pasó), o anotarlo e
 **La revisión de #550** encontró que una sola mala noche en el Perú decía «no acepta nuestro programa», y que un servidor extranjero caído pasaba por «solo
 responde en el Perú». Corregido, con sus pruebas. De paso, la tabla ya no olvida el último día bueno cuando una fuente falla:
 `test_una_mala_noche_no_borra_el_ultimo_dia_que_respondio`. En la tabla del 31 de diciembre cambió una fila, la de Wayback Machine.
+
+**Lecturas de la noche del 30 de diciembre.** Desde una computadora en el Perú, a las 22:28 de Lima, una visita a cada una en un navegador Chrome con
+nuestro nombre: abrieron la portada de datosabiertos.gob.pe, el feed de Perú21, el mapa público de la SUTRAN y los visores de Provías Nacional y del MTC,
+que desde la nube no responden. Un navegador no pide igual que el recolector: se anotan como pista, y los dos visores entran a la lista para medirlos.
 
 **Queda.** Que alguien distinto de quien lo escribió lo revise (SEC, DOM, QRE, SRE, DSV).
