@@ -22,7 +22,7 @@ semana próxima con el método que mejor funcione en cada indicador, y un aviso 
   prueba. La copia de la pantalla del error ya traía la flecha. Ahora la prueba espera a que la página termine de leer (`asentada`).
 - `test_agrandada_la_flecha_no_tapa_la_i`: no era la flecha. La prueba tocaba el tema y dejaba el puntero quieto; al correrse la ventana, quedaba
   sobre un número y se abría su explicación. Con las tarjetas más altas cayó en otro sitio. Con el puntero fuera no hay nada tapado, y en `main`
-  tampoco: la prueba aparta el puntero y sigue midiendo lo mismo.
+  tampoco: la prueba aparta el puntero, espera a que esa explicación se cierre y sigue midiendo lo mismo.
 
 ## Lo que se acepta
 
