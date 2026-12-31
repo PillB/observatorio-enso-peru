@@ -67,10 +67,11 @@ const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].in
 /** Las muertes de una enfermedad en el periodo, si su sala las da por semana; si no, las del año, que ya dicen «en 2026». */
 function fallecidosEn(x, filas, p) {
   const hoy = p.id === 'temporada' && x.fallecidos && muertesAHoy(x.id, deSalud(filas));
-  if (hoy) return { ...x.fallecidos, grande: fmtNumber(hoy.valor), anio: p.muertes, resto: 'incluye los que se investigan', hora: hoy.hora };
+  if (hoy) return { ...x.fallecidos, grande: fmtNumber(hoy.valor), anio: p.muertes, resto: 'incluye los que se investigan', hora: hoy.hora, deSusDias: true };
   const m = medidaDe(FALLECIDOS_DE[x.id]), i = m && indicadorDe(m, 'PE', filas), t = i && enPeriodo(m).serie ? tramoEn(m, i, filas, p.id) : { falta: true };
-  if (!x.fallecidos || t.falta) return x.fallecidos;
-  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: juntos(t.nota, 'incluye los que se investigan') };
+  if (!x.fallecidos) return x.fallecidos;
+  if (t.falta) return { ...x.fallecidos, deSusDias: false };
+  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: juntos(t.nota, 'incluye los que se investigan'), deSusDias: true };
 }
 // --- Dónde, en el periodo ---------------------------------------------------------------------------------------------------
 

@@ -16,7 +16,7 @@ const EXTERNO = lee('externo'), AHORA = Date.parse('2027-01-04T12:10:00Z'), HOY 
 const pais = (familia, dimension, valor, mas = {}) => ({ id: `${familia}:PE`, dimension, nombre: `${familia} del 13/12 al 19/12`, unidad: 'casos', fuente: 'f', ambito: { codigo: 'PE', nombre: 'Perú', nivel: 'nacional' }, valor, denominador: null,
   anterior: null, enlace: null, motivo: null, nivel: null, datosHasta: HOY, estado: 'vigente', ...mas });
 const SERIE = { desde: '2026-10-11', dias: 7, incompletos: 0, valores: [90, 90, 90, 100, 100, 100, 100, 100, 150, 150] };
-const DIA = [pais('dengue-se', 'salud', 150, { serie: SERIE }), pais('dengue-muertes', 'salud', 7), pais('fallecidos-huaicos', 'impacto', 90), pais('vias', 'transporte', 15, { denominador: 139 }), pais('agua-cortes', 'agua', 15),
+const DIA = [pais('dengue-se', 'salud', 150, { serie: SERIE }), pais('dengue-muertes', 'salud', 9), pais('dengue-a-hoy-muertes', 'salud', 7), pais('fallecidos-huaicos', 'impacto', 90), pais('vias', 'transporte', 15, { denominador: 139 }), pais('agua-cortes', 'agua', 15),
   pais('camas-disponibles', 'salud', 4219, { denominador: 14330 }), { ...pais('aviso-lluvia', 'lluvia', null), id: 'aviso-lluvia:2001', ambito: { codigo: '2001', nombre: 'Piura', nivel: 'provincia' }, nivel: { rango: 3, texto: 'x', escala: 'x', original: 3 } }];
 const pinta = (indicadores) => {
   const filas = afuera({ externo: { ...EXTERNO, fuentes: [{ ...EXTERNO.fuentes[0], id: 'f', estado: 'ok' }], indicadores }, interno: null, prospectiva: null }, AHORA), temas = conSemaforo(cincoTemas(filas), filas);
@@ -26,7 +26,7 @@ const pinta = (indicadores) => {
 const BASURA = /\b(NaN|undefined|null|Infinity|Invalid Date)\b|\[object/;
 const sinBasura = (temas, caso) => { for (const [id, dice] of Object.entries(temas)) assert.doesNotMatch(dice, BASURA, `${caso}: en ${id} se lee «${dice.match(BASURA)?.[0]}»`); };
 const cambia = (familia, mas) => DIA.map((i) => (i.id === `${familia}:PE` ? { ...i, ...mas } : i));
-const NUMEROS = ['dengue-se', 'dengue-muertes', 'fallecidos-huaicos', 'vias', 'agua-cortes', 'camas-disponibles'];
+const NUMEROS = ['dengue-se', 'dengue-muertes', 'dengue-a-hoy-muertes', 'fallecidos-huaicos', 'vias', 'agua-cortes', 'camas-disponibles'];
 
 test('con el día entero se leen los seis números: si no, lo de abajo no probaría nada', () => {
   const v = pinta(DIA);
