@@ -37,7 +37,10 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
   tarjeta lo nombra debajo (`otrosAltos`). Una laguna glaciar se nombra desde amarillo, a pedido del equipo; las verdes van plegadas en su detalle, con su estado.
 * **Subió, bajó o sigue igual.** Al lado del número, ▲, ▼ o – si no cambió. La flecha dice hacia dónde fue y el color, qué tan grande es lo
-  que empeora: gris si mejora o es poco, ámbar si es medio y rojo si es alto, según los [umbrales propuestos](umbrales/README.md) (`gradoDe`). Sin una lectura anterior comparable no hay marca (`giro`).
+  que empeora: verde si mejora; gris si no cambia o empeora poco, ámbar si empeora moderadamente y rojo si empeora mucho, según los [umbrales propuestos](umbrales/README.md) (`gradoDe`). Sin una lectura anterior comparable no hay marca (`giro`).
+* **Los cortes de luz van en grande, como los de agua**, a pedido del equipo (30 de diciembre de 2026). Con tres cifras queda media fila vacía: ahí van Alimentos y Papa (`tb-al-lado`), y así la tarjeta casi no crece. En una
+  ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 aún sin retorno» no dice «sin luz»: una de cada cuatro fallas nunca recibe su hora de retorno, y otras ya la anuncian y todavía no llega. Un dato atrasado de Alimentos o Papa lo dice en cualquier tamaño, con su fecha. Con 0 dice «registrados», porque
+  las empresas registran tarde; con una copia, «es una copia»; si solo se atrasó, su motivo. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
 * **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más. La de electricidad ya llega de OSINERGMIN; si un día no responde, se dice. No cuenta en «Dónde coinciden».
 * **Al tocar un tema** se abren sus números con su explicación, sus filas y dónde pasa: departamento y, al abrirlo, provincias. Al tocar una
   fila, sus lugares, su hora y su fuente.
@@ -94,6 +97,9 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **Vías: tres colores.** Rojo, sin paso (el reporte dice «interrumpido»). Con «restringido», naranja si el reporte dice que se pasa por
   un carril, por horas o de manera limitada, o si el daño es de un puente; amarillo, las demás. Solo el rojo es crisis y entra en la
   cinta. Los colores son del equipo (`COLOR` en `reciente.js`); la SUTRAN usa rojo y naranja, sin amarillo.
+* **Vías: dos cifras que cuadran.** Al lado del mapa de vías van el tránsito interrumpido y el tránsito restringido, las dos palabras del MTC; debajo, cada vía cerrada,
+  sin tocar nada, y la cuenta por departamento o por provincia, que termina en su total. Todas las cuentas salen de los conteos del reporte y no de la lista
+  (`capa-vias.js`). Si algo no suma se dice: «Provincia sin precisar» o «El reporte cuenta 15 y la lista trae 14».
 * **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
 * **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
   y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre

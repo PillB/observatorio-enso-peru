@@ -32,17 +32,18 @@ export function cuantoCambio({ delta, unidad, i, antes: lugares }, u) {
 }
 /** El número cuenta lugares en naranja o rojo y su umbral mide el nivel de un lugar: uno y dos puntos no dicen nada de cuántos lugares más hay, así que va el general. */
 export const cuentaLugares = (x) => x.cambio?.antes !== undefined && Boolean(umbralDe(x)?.puntos);
-/** De qué color va la flecha: solo se marca lo que empeora, y según qué tan grande es para su plazo. {grado, dice}. */
+/** Verde si mejora; si empeora, su magnitud se compara con los cortes de su plazo. {grado, dice}. */
 export function gradoDe(x, tono) {
-  if (tono !== 'peor') return { grado: 'gris', dice: '' };
+  if (tono !== 'peor') return { grado: tono === 'mejor' ? 'verde' : 'gris', dice: '' };
   const u = (cuentaLugares(x) ? null : umbralDe(x)) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
   const cuanto = Number(cuantoCambio(x.cambio, u).toFixed(6)); // 2,3 − 2,1 da 0,1999…
   const grado = GRADOS[corte.filter((c) => cuanto >= c).length];
-  return { grado, dice: `${DICE[grado]} (medio desde ${enCifra(corte[0], u)}, alto desde ${enCifra(corte[1], u)})` };
+  const magnitud = Number.isFinite(cuanto) ? `; magnitud para el umbral: ${enCifra(Number(cuanto.toFixed(2)), u)}` : '';
+  return { grado, dice: `${DICE[grado]} (medio desde ${enCifra(corte[0], u)}, alto desde ${enCifra(corte[1], u)})${magnitud}` };
 }
 /** La flecha de un tema que empeora lleva el color de la más seria de los números que mandan. Si ninguno dice cuánto cambió, va en ámbar: empeora, y no se sabe cuánto. */
 export function gradoDelTema({ mandan }) {
-  const son = mandan.filter((x) => x.cambio && (x.cambio.delta > 0) === Boolean(x.cambio.subirEsPeor)).map((x) => GRADOS.indexOf(gradoDe(x, 'peor').grado));
+  const son = mandan.filter((x) => x.cambio && x.cambio.delta !== 0 && (x.cambio.delta > 0) === Boolean(x.cambio.subirEsPeor)).map((x) => GRADOS.indexOf(gradoDe(x, 'peor').grado));
   return GRADOS[son.length ? Math.max(...son) : 1];
 }
 export const cortesDeLugares = () => parDicho(GENERAL.cambio[0], GENERAL);

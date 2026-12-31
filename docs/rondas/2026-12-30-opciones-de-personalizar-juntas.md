@@ -33,6 +33,7 @@ y que nada se desborde, se pise ni choque con otro estilo.
 | Plegar algo en «Lo que viene» hacía que «Cómo amaneció» se corriera por dentro | «Medidas» o el mapa de allá, plegados | Cada pantalla mira solo lo suyo |
 | «Novedad siguiente» dejaba la novedad tapada en su lista | Con «Repaso de novedades», en una vista propia | La lista se corre hasta ella |
 | Pasar la letra de 150 a 200 % achicaba el titular de 32,4 a 30,4 px | Teléfono de 320 px, con más espacio | El límite vale en todos los tamaños (T712) |
+| La vista de siempre quedaba unos 3 px más alta que la ventana: la regla que baja los periodos de renglón valía para todas. Se halló al volver a correr `test_con_lo_que_va_hasta_hoy_la_pantalla_entra`, y se corrigió después de unir el #490 | Con letra ancha, a 1920×1080 | La regla vale solo en una vista propia |
 | La página se corría de lado hasta 55 px en un teléfono | «Lectura» al doble, con vista personal | El rótulo y el titular entran en el ancho |
 
 ## Cómo se comprueba

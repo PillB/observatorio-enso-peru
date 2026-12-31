@@ -6,7 +6,7 @@ sigue con sus reglas (`cortes-gravedad.js`), que juntan cantidad y crecimiento.
 
 ## Dónde se ven
 
-- **Tablero.** La flecha de cada número y la de cada tema: gris si mejora o cambia poco, ámbar si el cambio es medio y roja si es alto. En la ventana
+- **Tablero.** La flecha de cada número y la de cada tema: verde si mejora; gris si no cambia o empeora poco, ámbar si empeora moderadamente y roja si empeora mucho. En la ventana
   de cada número, «Umbrales propuestos», con el sustento al pie.
 - **Página de los expertos** (`umbrales-del-semaforo.html`). La propuesta va en gris dentro de cada casilla y se escribe
   encima. El sustento va al pie de cada ficha. Lo escrito se guarda aparte de «Los cortes» y viaja con «Exportar o importar».
@@ -27,7 +27,7 @@ Un dato que ya es un porcentaje cambia en puntos.
 
 - Con menos de 20 comparaciones no se usa ese plazo: vale el más cercano.
 - Subir la mitad siempre es medio y duplicarse siempre es alto. Menos de 5 % no se marca, ni menos de 10 % en rojo; la demanda eléctrica máxima usa 1 % y 3 %.
-- Con pocos casos antes se compara contra un mínimo: de 1 a 2 no es «el doble».
+- Con pocos casos antes se compara contra un mínimo: de 1 a 2 no es «el doble». El texto de la flecha distingue la magnitud usada para el umbral de la diferencia observada.
 - Sin historia se usa cuánto cambia una cuenta por azar (Poisson): 1,28 y 1,96 veces √(2 ÷ x).
 
 ## Los archivos

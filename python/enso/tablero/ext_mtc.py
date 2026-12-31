@@ -21,7 +21,7 @@ from ..feeds import FormatChanged
 from ..textnorm import fold
 from . import ext_mtc_tabla as tabla
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, codigo_dep, departamentos,
-                       codigo_distrito, de_esta_corrida, horas, indicador)
+                       codigo_distrito, codigo_provincia, de_esta_corrida, horas, indicador)
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
 PAGINA_NOCHE = "https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturno"
@@ -52,9 +52,9 @@ _TELEFONO = re.compile(r"\d(?:[ ().-]{0,3}\d){6}")
 _KM = re.compile(r"(\d+)\+ ?(\d{3})\b")
 #: Lo que el reporte escribe cuando una vía restringida deja pasar solo a una parte del tránsito.
 _LIMITES = (
-    (re.compile(r"(?:pase a|habilit\w+|solo|circulacion por) (?:un solo |un |solo |1 |un \(0?1\) )carril|solo carril"), "un solo carril"),
+    (re.compile(r"(?:pas[eo] (?:a|en|por)|(?:habilit\w+|restablec(?:id[oa]|io|e))(?: temporalmente)?|solo|circulacion por) (?:un solo |un |solo |1 |un \(0?1\) )carril|solo carril"), "un solo carril"),
     (re.compile(r"horario (?:de|restringido)|(?:entre las|de) \d{1,2}:\d\d (?:y|a|hasta) "), "paso por horas"),
-    (re.compile(r"paso alternad|manera limitada"), "no pasa todo el tránsito"),
+    (re.compile(r"paso alternad|manera limitada|(?:paso|pase|transito) (?:vehicular )?(?:(?!personal|maquinaria|cuadrilla|labora|trabaja)[^.]){0,60}\bpor turnos"), "no pasa todo el tránsito"),
     (re.compile(r"(?:solo|unicamente|restringid\w+) (?:para |a |el paso de )?(?:los )?vehiculos (?:livianos|menores|ligeros|pesados)"), "no pasan todos los vehículos"),
 )
 
@@ -139,12 +139,14 @@ def _clasifica(cerrada: bool, ocurrencia: str) -> tuple[str, str]:
     return CERRADA if cerrada else LIMITADA if limite else DEMORA, limite
 
 
-def _lugar(celda: str) -> tuple[str, str]:
-    """(código, «Ocoña (Arequipa)»). Un distrito mal escrito conserva su nombre y se ubica solo por su departamento."""
+def _lugar(celda: str) -> tuple[str, str, str]:
+    """(código, «Ocoña (Arequipa)», provincia). Un distrito mal escrito conserva su nombre y se ubica solo por su departamento; su
+    provincia se busca aparte, para que cuente donde es."""
     dep, _, resto = celda.partition("\n")
     codigo = codigo_dep(dep.strip())
     provincia, _, distrito = (x.strip() for x in resto.partition("/"))
-    return codigo_distrito(codigo, provincia, distrito) or codigo, f"{distrito or provincia or 'lugar sin precisar'} ({ambito(codigo)['nombre']})"
+    return (codigo_distrito(codigo, provincia, distrito) or codigo, f"{distrito or provincia or 'lugar sin precisar'} ({ambito(codigo)['nombre']})",
+            codigo_provincia(codigo, provincia, distrito))
 
 
 def _hecho(fila: list) -> dict:
@@ -153,8 +155,8 @@ def _hecho(fila: list) -> dict:
     que = _texto(fila, 7).split("\n")[0].split(" - ")[-1].strip()
     dia = _dia(_texto(fila, 2))
     familia, limite = _clasifica(_celda(fila, 5) == INTERRUMPIDO, _texto(fila, 7))
-    codigo, lugar = _lugar(_texto(fila, 3))
-    return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
+    codigo, lugar, provincia = _lugar(_texto(fila, 3))
+    return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "provincia": provincia, "lugar": lugar, "dia": dia and dia.isoformat(),
             "libro": dia and dia.isoformat(), "familia": familia, "limite": limite,
             "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": tabla.con_huaicos(_limpia(que)[:80] or "causa no dicha", _texto(fila, 7)),
             "tramo": _tras("tramo", _texto(fila, 4)), "alterna": _tras("ruta alterna", _texto(fila, 7))}
@@ -345,9 +347,23 @@ def _atraso(ctx: Contexto, hasta: datetime, dia: date) -> Optional[str]:
     return f"El último reporte es el del {dia.day:02d}/{dia.month:02d}" if horas(ctx.ahora, hasta) > MTC.max_horas else None
 
 
+def _provincia(h: dict) -> str:
+    """La provincia de un tramo, o vacío si no se supo. Un reporte guardado antes de anotarla la da por su distrito."""
+    return h.get("provincia", h["codigo"][:4] if len(h["codigo"]) == 6 else "")
+
+
+def por_provincia(hechos: list[dict]) -> dict[str, list[int]]:
+    """Provincia → [interrumpidos, restringidos], con todos los tramos: también las demoras de hace semanas, que no se listan. Los
+    que no dicen una provincia que exista no están aquí: son lo que le falta a la suma para llegar a la de su departamento."""
+    out: dict[str, list[int]] = {}
+    for h in hechos:
+        out.setdefault(_provincia(h), [0, 0])[h["familia"] != CERRADA] += 1
+    return {c: out[c] for c in sorted(out) if c}
+
+
 def vias(ctx: Contexto) -> Lectura:
     """``vias:<dep>``: tramos interrumpidos, de todos los afectados. Un departamento que el reporte no nombra tiene cero:
-    el reporte es de todo el país y sus totales cuadran."""
+    el reporte es de todo el país y sus totales cuadran. ``vias-provincia:<prov>``: lo mismo, solo de las que tienen alguno."""
     r, avisos = _reporte(ctx)
     dia, hasta = date.fromisoformat(r["dia"]), _hasta(r)
     tarde, out = _atraso(ctx, hasta, dia), []
@@ -356,6 +372,8 @@ def vias(ctx: Contexto) -> Lectura:
         out.append(indicador(f"vias:{codigo}", "transporte", "Vías nacionales interrumpidas", "tramos afectados", MTC,
                              dict(PERU) if codigo == "PE" else ambito(codigo), cerradas, hasta,
                              denominador=cerradas + a_medias, enlace=r["url"] if codigo == "PE" else None, atrasado=tarde))
+    out += [indicador(f"vias-provincia:{codigo}", "transporte", "Vías nacionales interrumpidas, por provincia", "tramos afectados", MTC, ambito(codigo), cerradas, hasta,
+                      denominador=cerradas + a_medias, atrasado=tarde) for codigo, (cerradas, a_medias) in por_provincia(r["hechos"]).items()]
     ctx.capas["mtc"] = (r, hasta) if horas(ctx.ahora, hasta) <= HORAS_LISTA else ListaAtrasada(hasta, tarde)
     detalle = f"Reporte de la {'noche' if r.get('turno') == 'noche' else 'mañana'} del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
     return Lectura(out, hasta, None, tarde or detalle, avisos)

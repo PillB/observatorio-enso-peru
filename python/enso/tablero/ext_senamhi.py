@@ -18,7 +18,7 @@ from typing import Callable, Iterable, Optional
 
 from .. import senamhi_idesep as idesep
 from ..avisos_cerrados import SHARE
-from ..geo import gazetteer, key
+from ..geo import gazetteer
 from ..zonas import by_unit
 from . import ext_autodema, ext_avisos_dias
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
@@ -613,22 +613,11 @@ def _distrito_de(p: dict) -> tuple[str, str, str]:
     return codigo_dep(campo(p, "nombdep")), campo(p, "nombprov"), campo(p, "nombdist")
 
 
-#: El SENAMHI corta los nombres largos («SANTA CRUZ DE TOLED»). Uno más corto que esto se da por completo.
-LARGO_CORTADO = 12
-
-
 def _codigo_quebradas(dep: str, prov: str, dist: str) -> Optional[str]:
-    """El UBIGEO del distrito, también con los otros nombres que ya conoce el sitio («KIMBIRI») y con el nombre cortado, si en
-    su provincia solo uno empieza así."""
-    dist = dist.replace("_", " ")  # «ANCO_HUALLO», 29-12-2026: contaba en el total y el mapa no lo pintaba
-    exacto = codigo_distrito(dep, prov, dist)
+    """El UBIGEO del distrito, también con los otros nombres que ya conoce el sitio («KIMBIRI») y como lo escribe la capa: con guion bajo,
+    con paréntesis o cortado (``Gazetteer.district_in``). El que falte cuenta en el total y el mapa no lo pinta."""
     en = gazetteer().find(prov, "provincia", dep)
-    if exacto or len(en) != 1:
-        return exacto
-    hallados = gazetteer().find(dist, "distrito", en[0])
-    if not hallados and len(dist) >= LARGO_CORTADO:
-        hallados = [c for c in distritos() if c.startswith(en[0]) and key(ambito(c)["nombre"]).startswith(key(dist))]
-    return hallados[0] if len(hallados) == 1 else None
+    return codigo_distrito(dep, prov, dist) or (gazetteer().district_in(dist, en[0]) if len(en) == 1 else None)
 
 
 def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:

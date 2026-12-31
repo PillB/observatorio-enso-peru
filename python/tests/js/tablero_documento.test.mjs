@@ -393,12 +393,12 @@ describe('fallas que encontró la revisión del PR', () => {
   it('después de borrar la salud vieja, el departamento puede volver a reportar', async () => {
     const salud = (corte) => editable(deTipo('salud_personal')[0], corte);
     let p = await entrar(env, 'personas');
-    await guardar(env, p, 'salud_personal', salud('2027-01-04T10:00:00Z'));
-    await guardar(env, p, 'salud_personal', salud('2027-01-01T10:00:00Z'), 1); // corrige con una hora anterior
-    alas('2027-04-03T12:00:00Z'); // 92 días después de la segunda, 89 de la primera
+    await guardar(env, p, 'salud_personal', salud('2027-01-04T10:04:00Z'));
+    await guardar(env, p, 'salud_personal', { ...salud('2027-01-04T10:00:00Z'), enfermos: 15 }, 1); // con una hora anterior por minutos: es la que vale
+    alas('2027-04-04T10:02:00Z'); // 90 días y 2 minutos después de la segunda; a la primera le faltan 2 minutos
     await env.TABLERO_DB.batch(borrarSaludVieja(env.TABLERO_DB));
     assert.deepEqual(filas(env, 'SELECT rev FROM registros_salud'), [], 'lo corregido se va con su corrección');
     p = await entrar(env, 'personas');
-    assert.equal((await guardar(env, p, 'salud_personal', salud('2027-04-03T11:00:00Z'))).status, 201);
+    assert.equal((await guardar(env, p, 'salud_personal', salud('2027-04-04T10:00:00Z'))).status, 201);
   });
 });
