@@ -23,6 +23,7 @@ import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
 import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
 import { reune } from './indicadores.js';
+import { alElegir } from './combustibles.js';
 import { lecturas } from './lecturas.js';
 import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
 import { corregida } from './acierto.js';
@@ -62,6 +63,7 @@ import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares, todoLoDicho } from './temas-vista.js';
 import { detalleTipos } from './a-hoy.js';
+import { detalleUmbrales, traeSustento } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
@@ -185,7 +187,7 @@ function leeOficiales(t) {
 }
 
 /** Las filas de «Indicadores». */
-const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), pluviometros: sitio.doc('pluviometros'), desbordes: sitio.doc('desbordes'), radar: sitio.fallo('radar') ? RADAR_SIN_LEER : sitio.doc('radar') });
+const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), pluviometros: sitio.doc('pluviometros'), desbordes: sitio.doc('desbordes'), precios: sitio.doc('precios'), radar: sitio.fallo('radar') ? RADAR_SIN_LEER : sitio.doc('radar') });
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
@@ -337,7 +339,7 @@ const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.list
 
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, ...contraLoOficial() }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -379,12 +381,12 @@ function deLaLista(id, depto) {
   const { deAfuera, faltan } = contraLoOficial();
   return seccionAnotados(anotadosDe(id, vista.filas, depto), vista.t, deAfuera, faltan);
 }
-/** ¿Su ventana empieza con todo lo que se sabe de la cuenta? ``conDetalle``: la tarjeta dejó algo afuera, como por qué es una copia. */
-const diceMas = (x) => Boolean(x.largo && (x.tramo || x.desdeNov || x.sinTotal || x.conDetalle));
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento; con uno elegido, sin las tablas del país, que lo dejaban fuera de la vista. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${todoLoDicho(x, vista.t)}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
+  if (!x) return;
+  abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${todoLoDicho(x, vista.t)}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
+  traeSustento($('#detalle'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {
@@ -635,6 +637,7 @@ function alNavegar() {
 function escucha() {
   alImprimir();
   document.addEventListener('click', alTocar);
+  document.addEventListener('change', (ev) => { if (!ev.target.closest('#publica')) alElegir(ev, sitio.doc('precios')); });
   $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => { c.vuelve(); vigia.pregunta(); });

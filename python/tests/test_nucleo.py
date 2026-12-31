@@ -172,10 +172,10 @@ class Edicion:
 
 #: La edición que se va a publicar se mira a su hora y 8 horas después: la de la noche (23:37) se lee casi toda al día
 #: siguiente, y los niveles del SENAMHI cambian a medianoche. «2026-12-28+80»: los avisos de ese día en una edición armada
-#: 80 horas después, cuando no queda ningún rojo y sí naranja y amarillo.
+#: 80 horas después, cuando no queda ningún rojo y sí naranja y amarillo. «2026-12-31»: quebradas con la lista entera de distritos.
 @pytest.fixture(scope="module", params=[pytest.param("publicada", marks=pytest.mark.nucleo),
                                         pytest.param("publicada+8", marks=pytest.mark.nucleo), "2026-12-25", "2026-12-28",
-                                        "2026-12-28+80", *SINTETICAS])
+                                        "2026-12-28+80", "2026-12-31", *SINTETICAS])
 def edicion(site, browser, request):  # noqa: F811
     ed = Edicion(*site, browser, request.param)
     yield ed

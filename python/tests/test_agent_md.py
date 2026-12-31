@@ -60,7 +60,7 @@ def test_agent_md_states_the_rules_it_is_required_to_state():
                  "Reconsider the approach after 3 failed rounds", "Focus subsequent reviews on newly modified code",
                  "Flag similar bugs together", "Never take out what the owner asked for", "This repository and its site are public",
                  "R0 to R8 in `docs/ROUNDS.md`", "the open pull requests", "Find the root cause", "Ask Mirloct where their work goes", "The author never reviews its own change",
-                 "one session per request", "if it moved, test every finding again", "Never push to their branch", "The owner approves the text", "A veto counts only inside the role's written scope",
+                 "one session per request", "if it moved, test every finding again", "Never push to their branch", "The owner approves the text", "Rehearse the open branches together", "Run the untouched", "Track a new file before", "moves the clock", "call the same checker", "Say in the pull request which one must go in first", "A veto counts only inside the role's written scope",
                  "`robots.txt` does not decide on Peruvian government servers", "tests/test_robots_gobierno.py",
                  "Raising the ceiling", "absorbed trade-off is a review failure", "Definition of done"):
         assert must.lower() in AGENT.lower(), must

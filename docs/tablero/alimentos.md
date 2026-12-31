@@ -6,8 +6,10 @@ Lima y producción. **Los umbrales y los tonos son criterio del equipo, no de un
 **El título es el sello:** «Alimentos: reporte al 28 dic 2026». Sale de `datosHasta` de la fuente de precio y no del reloj de quien mira. La fuente da el
 día, no la hora. Debajo van la fecha de las otras series y los departamentos sin dato.
 
+**Los cuatro periodos, los indicadores y las fórmulas propias** están en [alimentos-periodos.md](alimentos-periodos.md). Lo de esta guía es el último mes, con el que abre.
+
 Son tres secciones, una al lado de otra: variaciones críticas, mapa y precio y abastecimiento por alimento. Debajo van lo de esta semana, la ficha de un
-alimento y el detalle de un departamento.
+alimento y el detalle de un departamento. Entre las secciones y esta semana va la franja de indicadores.
 
 ## Variaciones críticas
 
@@ -54,6 +56,8 @@ que falte. Si no hay ninguno, como en esta foto, la tarjeta no dice nada.
 | Vista | Qué pinta |
 |---|---|
 | Un alimento (la primera: el que más subió) | Su cambio del mes. Entran los que tienen dato en cinco departamentos o más |
+| El mismo alimento, con «Medida» (`/papa-anual`, `/papa-soles`) | Su cambio en un año, o cuánto cuesta frente al departamento que queda en la mitad |
+| Una cosecha en riesgo (`/arroz-en-riesgo`) | Qué parte del cultivo pone el SENAMHI en riesgo alto o muy alto este mes |
 | Costo de alimentos básicos (`/costo`), como dato general | La variación de arriba, con cuatro tonos: no subió, sin alerta, en vigilancia y crítico |
 | Un alimento, envío a Lima | Toneladas de más o de menos frente a los mismos días del año anterior |
 
@@ -89,8 +93,8 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 | Pregunta | Por ahora | Qué se pierde | Dónde se cambia |
 |---|---|---|---|
 | ¿Qué alimentos? | Los 26 que trae el archivo, con bonito y jurel | El pescado solo tiene precio en Lima y Callao | `alimentos` en `precios.json` |
-| ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: aquí se ve solo en las tarjetas de alzas | El orden de `alimentos` en `precios.json` |
-| ¿Lista corta o todos? | Todos los que trae el archivo, ordenados por alza o por lo que menos llega a Lima | Es más larga | `alimentos()` en `alimentos-vistas.js` |
+| ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: se puede ordenar por él y tiene su tarjeta | `ORDENES` en `alimentos-tabla.js` |
+| ¿Lista corta o todos? | Todos los que trae el archivo, ordenados por alza, por lo que menos llega a Lima, por un año o por el alza al por mayor | Es más larga | `alimentos()` en `alimentos-tabla.js` |
 | ¿Quién es crítico si las fuentes no coinciden? | Manda la que está completa (SIEA) y se avisa «en el límite» | Dos de los ocho pueden no serlo | `CRITICO` en `alimentos-modelo.js` y `otraFuente` en `precios.json` |
 
 ## Cómo se lee la lista
@@ -100,6 +104,7 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 * **Mes y año:** el cambio de cada ciudad; se muestra el que queda en la mitad. No es la resta entre dos precios de la tabla.
 * **Semana:** el promedio simple de los departamentos, los últimos 7 días frente a los 7 anteriores, con las mismas variedades y solo donde hay dato en
   las dos semanas. No es la mediana, porque en una semana la mayoría de precios no varía y daría 0. En cuántos sube y baja sale al pasar el puntero.
+  Con `periodos.json` es el promedio de las ciudades, la misma cuenta de «Última semana»; el cuadro «Esta semana» y la columna dicen lo mismo.
 * **Llega a Lima:** cambio de las toneladas frente a los mismos días de noviembre. Si un alimento sube 10 % o más y llega 5 % menos o peor, lo dice al lado.
 * **Pescado (†):** se comparan los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima. El jurel no tiene mercados suficientes para dar un cambio.
 * **Asterisco:** pollo, res, cerdo, oveja y leche se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
@@ -148,9 +153,10 @@ esos colores son de los niveles oficiales y aquí no hay ninguno.
 | `publico/alimentos-documento.js` | Revisa el documento y el mapa antes de usarlos |
 | `publico/alimentos-modelo.js` | Tonos, vigencia y textos. Sin HTML |
 | `publico/alimentos-costo.js` | El costo por alimento: comprueba la cifra y dice de cuál depende |
-| `publico/alimentos-vistas.js` | Dibuja las tres secciones y el departamento |
+| `publico/alimentos-vistas.js` | Dibuja las tarjetas, el mapa y el departamento |
+| `publico/alimentos-tabla.js` | Dibuja la lista de alimentos y sus columnas |
 | `publico/alimentos-ficha.js` | Dibuja el título, la semana y la ficha de un alimento |
-| `publico/alimentos-notas.js` | La nota de cada tarjeta. Solo textos |
+| `publico/alimentos-notas.js` | La nota de cada tarjeta y de cada cifra. Solo textos |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |
 | `menu.js` | El menú de pantallas de las dos cabeceras |
 
