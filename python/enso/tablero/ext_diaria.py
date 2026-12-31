@@ -31,7 +31,7 @@ import httpx
 from . import den_sala, ext_cdc, ext_fin_de_anio
 from .ext_base import LIMA, UTC, Contexto, FuenteCaida, codigo_dep, departamentos, iso, reciente
 from .ext_base import _gaz as gazetteer
-from .ext_salud import cerrada, previa
+from .semana_epi import cerrada, previa
 
 ENFERMEDADES = ("dengue", "leptospirosis")
 #: Qué cuenta → (la tabla y su título en la página, cómo empieza ese título).
