@@ -108,7 +108,10 @@ vista de antes. Con el periodo cambian el número, su variación (cantidad y por
 
 - **Lo que se suma.** Casos y muertes por semana, y hechos que empezaron: cortes de agua, cortes de luz, tramos de vía que se cerraron o que dañó un huaico. Cada hecho cuenta una vez, el día en que empezó, aunque dure varios.
 - **Lo que se promedia.** Camas, precios y alimentos por día: sumar las camas de cada día contaría la misma cama muchas veces.
-- **Lo que queda como hoy.** Avisos oficiales, ríos, lluvia, lagunas, medicinas y lo del COEN: o no se suman, o su fuente no da la historia. Un aviso oficial nunca cambia de color.
+- **Lo que ya viene contado.** Lo del COEN (fallecidos, desaparecidos, viviendas, damnificados y afectados), por el día en que ocurrió cada emergencia, y los lugares con falta de medicinas. Son mínimos y no llevan variación.
+- **Lo que queda como hoy.** Avisos de huaico, ríos y lagunas: no se suman, o su fuente no da la historia. En la tarjeta van con «Hoy» delante, y su ventana dice por qué. Un aviso oficial nunca cambia de color.
+- **El mapa.** El de una enfermedad cuenta el periodo; con «Hoy», la última semana completa. Un número puesto en el mapa reparte lo del periodo entre los departamentos. Si no se sabe cómo se reparte, el mapa y la lista muestran
+  lo de hoy y lo dicen: «camas libres, hoy». El color de fondo de un aviso o de un servicio es siempre el de hoy, y el título y la leyenda lo dicen.
 - **Contra qué se compara.** Desde noviembre, contra las mismas semanas del año pasado. El mes y la semana, contra el tramo anterior igual de largo. Las semanas que todavía pueden subir entran en el total y no en la variación ni en el color: por eso dice «al 12 dic».
 - **Si la historia empieza después**, dice desde cuándo: «desde 20 dic». Sin tramo para comparar no hay variación.
 - **El color** usa los cortes de `cortes-periodo.js`, que son una propuesta. Una medida sin corte para ese periodo conserva el color de hoy, y su explicación lo dice.

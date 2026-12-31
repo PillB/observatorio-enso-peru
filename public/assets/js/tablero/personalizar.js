@@ -7,7 +7,7 @@ import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } fro
 import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { bordes, conAncho, corrido, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
 import { ESTILOS, estiloDe, modoDe, MODOS } from './estilos.js';
 import { EFECTOS } from './efectos.js';
 import { grupoEfectos, muestra as muestraEfecto, sinMovimiento } from './efectos-vista.js';
@@ -23,6 +23,8 @@ import { pintor } from './redibujo.js';
 import { cajaAnchos, grupo } from './ventana-piezas.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
+/** La vista sin lo que es solo de «Lo que viene»: plegar algo allá no cambia cómo se ve «Cómo amaneció». */
+const deAmanecio = (pref) => ({ ...pref, plegadas: pref.plegadas.filter((id) => SECCIONES.amanecio.includes(id)), orden: { ...pref.orden, viene: [] } });
 const NOMBRE = { amanecio: 'Cómo amaneció', viene: 'Lo que viene' };
 /** Lo que se espera antes de decir un cambio: antes, la voz que lee el botón lo tapa, y cinco toques seguidos serían cinco avisos. */
 const CALLA = 500;
@@ -91,6 +93,13 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
       ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
     <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${mismaVista(guardada, deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(guardada) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
+}
+
+/** Hasta aquí la lista entra junto al titular en un renglón o dos; más larga, ahí se dice cuántos cambios son (tablero.css). */
+const ENTRA = 34;
+function botonVista(que) {
+  const lista = que.join(', '), larga = que.length > 1 && lista.length > ENTRA;
+  return html`<button type="button" class="tb-link tb-personal" data-personalizar="vista" ${larga ? html`title="${lista}"` : ''}>Vista personal: ${larga ? html`<span class="tb-personal-n">${que.length} cambios</span>` : ''}<span class="tb-personal-l">${lista}</span></button>`;
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
@@ -291,8 +300,15 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     });
     if (suyas(pref)) dice(`${SECCION[id]}: ${Math.round(partesDe(pref, suyas(pref))[id])} de 100.`);
   }
+  /** ``paso``: qué borde se movió y cuánto; null, vuelve al ancho normal. */
+  function mueveBorde(paso) {
+    cambia((p) => {
+      const diseno = prueba || p.diseno, van = paso && deVecinas(enUso(p), diseno).find((x) => x.includes(paso.id)), nuevos = paso ? corrido(partesDe(p, van || [], diseno), paso) : {};
+      return nuevos ? conAnchos(p, junta(p.anchos, nuevos, disenoDe(diseno).normal)) : p;
+    });
+  }
   if (raiz) {
-    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: (nuevos) => { cambia((p) => conAnchos(p, junta(p.anchos, nuevos, disenoDe(prueba || p.diseno).normal))); }, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
+    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: mueveBorde, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
   }
 
   /** Comparar cambia lo que se ve y nada más: se guarda solo al decir «Quedarme con este». */
@@ -438,13 +454,13 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(enUso(), diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
         ...suya, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
-        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
+        disposicion: { ...disposicion, propia: !seVeDeSiempre(deAmanecio(pref)), amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. El estilo no va: no cambia qué se ve ni qué dice. */
     marca() {
       const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
-      return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
+      return que.length ? botonVista(que) : '';
     },
     efectos: () => pref.efectos,
     /** Qué periodo se mira. */

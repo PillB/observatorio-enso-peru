@@ -228,9 +228,16 @@ def _sin_una(cuerpo: bytes, n: int) -> bytes:
     return json.dumps(capa).encode()
 
 
-@pytest.mark.parametrize("capa, familia", [("estaciones", "rio-estacion"), ("embalses", "embalse")])
-@pytest.mark.parametrize("n", [0, 7, 23])
-def test_si_la_capa_llega_entera_con_una_fila_menos_se_dice_cual(capa, familia, n):
+# Identificadores leídos directamente de los GeoJSON archivados, sin pasar por el lector que se prueba.
+@pytest.mark.parametrize("capa, n, esperada", [
+    ("estaciones", 0, "rio-estacion:105136"),
+    ("estaciones", 7, "rio-estacion:47E08444"),
+    ("estaciones", 23, "rio-estacion:472A571A"),
+    ("embalses", 0, "embalse:N_POE001"),
+    ("embalses", 7, "embalse:C_SIS001"),
+    ("embalses", 23, "embalse:C_CUC001"),
+])
+def test_si_la_capa_llega_entera_con_una_fila_menos_se_dice_cual(capa, n, esperada):
     lectores = [par for par in externo.LECTORES if par[0].id == {"estaciones": "senamhi-rios", "embalses": "senamhi-embalses"}[capa]]
     estado = deriva_tablero._estado()
 
@@ -241,7 +248,11 @@ def test_si_la_capa_llega_entera_con_una_fila_menos_se_dice_cual(capa, familia, 
         return externo.documento(Contexto(deriva_tablero.AHORA, pedir, estado), deriva_tablero.AHORA, lectores)
     antes, _ = corre(lambda b: b)
     despues, eventos = corre(lambda b: _sin_una(b, n))
+    _comprueba_fila_perdida(antes, despues, eventos, esperada)
+
+
+def _comprueba_fila_perdida(antes, despues, eventos, esperada):
     perdidas = [i for i in despues["indicadores"] if "dejó de darla" in (i["motivo"] or "")]
-    assert len(perdidas) == 1 and perdidas[0]["id"].startswith(f"{familia}:")
+    assert [(i["id"], i["valor"]) for i in perdidas] == [(esperada, None)]
     assert set(_ids(antes)) == set(_ids(despues)), "ninguna fila se va sin dejar su hueco"
     assert "tablero-fila-perdida" in {e["code"] for e in eventos}

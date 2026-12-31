@@ -18,6 +18,8 @@
 #   SITE_URL            dirección pública; con Cloudflare se deduce del proyecto
 # Con Cloudflare, el sitio publicado no enlaza al repositorio de GitHub.
 name: observatory
+# Lo que pidió el Tablero lleva su motivo en el título: pronostico-turno.cjs cuenta ahí cuántas veces ya se publicó por cada aviso. En las demás, vacío: el de siempre.
+run-name: "${{ inputs.motivo && format('Falta en el sitio: {0}', inputs.motivo) || '' }}"
 
 on:
   schedule:
@@ -32,6 +34,10 @@ on:
         description: 'Pedir una copia nueva al Internet Archive cuando una fuente no responda'
         type: boolean
         default: true
+      motivo:
+        description: 'Lo escribe tablero.yml: qué aviso o pronóstico le falta al sitio'
+        type: string
+        default: ''
   repository_dispatch:
     types: [enso-refresh]
 
