@@ -24,11 +24,11 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
-| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
+| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de dengue de 2026 y desde el 1 de noviembre, cada cuenta con sus confirmados, sus probables y sus fallecidos; la de noviembre, también con cuánto cambiaron sus casos en 4 semanas cerradas. Al abrir: leptospirosis, neumonía de toda la población, diarreas y respiratorias en menores de 5. Esas salieron de la tarjeta el 30 de diciembre de 2026, a pedido de nuestro equipo: tampoco cuentan en el color del tema | Dengue frente a su peor semana, casos y fallecidos |
 | Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
 | Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |
-| Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
+| Sistema sanitario | Camas, Medicinas, Impacto humano | Porcentaje de camas ocupadas en el país, en el departamento con más y en la región natural con más; notas por falta de medicinas. Al abrir: camas libres solo para dengue y camas ocupadas por dengue, que salieron de la tarjeta el 30 de diciembre de 2026 y no cuentan en el color | Camas ocupadas, Medicinas |
 
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
 * **Cada número dice si ya ocurre, si es un pronóstico o si es de un modelo**, y su fecha. Al pasar el puntero, enfocarlo o tocarlo se explica qué
@@ -40,7 +40,7 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
 * **Los cortes de luz van en grande, como los de agua**, a pedido del equipo (30 de diciembre de 2026). Con tres cifras queda media fila vacía: ahí van Alimentos y Papa (`tb-al-lado`), y así la tarjeta casi no crece. En una
   ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 aún sin retorno» no dice «sin luz»: una de cada cuatro fallas nunca recibe su hora de retorno, y otras ya la anuncian y todavía no llega. Un dato atrasado de Alimentos o Papa lo dice en cualquier tamaño, con su fecha. Con 0 dice «registrados», porque
-  las empresas registran tarde; con una copia, «es una copia»; si solo se atrasó, su motivo. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
+  las empresas registran tarde; con una copia o un dato atrasado, «Dato atrasado, al 24 dic», y el motivo va en su ventana. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
 * **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más. La de electricidad ya llega de OSINERGMIN; si un día no responde, se dice. No cuenta en «Dónde coinciden».
 * **Al tocar un tema** se abren sus números con su explicación, sus filas y dónde pasa: departamento y, al abrirlo, provincias. Al tocar una
   fila, sus lugares, su hora y su fuente.

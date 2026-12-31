@@ -76,7 +76,7 @@ const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
     ['Qué dice', 'Cuánto pesan juntos los cinco temas en cada lugar, de 0 a 15. Más alto y más oscuro, más temas en alerta o más graves.'],
     ['Cómo se suma', 'Cada tema suma lo de su peor indicador en el lugar: 1 en amarillo, 2 en naranja o ámbar y 3 en rojo. Está en alerta desde 2. Si falta un dato, no suma y se dice «sin dato».'],
-    ['Qué no suma', 'Cuidados intensivos, las notas de medicinas y la neumonía. Una vía con paso restringido hace más de una semana suma 1.'],
+    ['Qué no suma', 'Cuidados intensivos, las notas de medicinas, la neumonía y la diarrea. Una vía con paso restringido hace más de una semana suma 1.'],
     ['Por provincia', 'Solo lluvia, huaico, agua y vías: lo demás se sabe por departamento.'],
     ['Si empatan', 'Va primero donde hay más temas en alerta y más en rojo; después, donde más provincias tienen alguno y donde vive más gente.'],
     ['Ojo', 'Sirve para ordenar, no mide el daño: 12 no es el doble de grave que 6. Junta avisos, que pueden pasar, con hechos, que ya pasan, y son de fechas distintas.'],

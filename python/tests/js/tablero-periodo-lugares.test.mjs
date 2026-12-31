@@ -12,7 +12,7 @@ import { PERIODOS } from '../../../public/assets/js/tablero/periodo.js';
 import { conPeriodo } from '../../../public/assets/js/tablero/periodo-temas.js';
 import { conSemaforo } from '../../../public/assets/js/tablero/semaforo.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
-import { listaDe, tarjeta } from '../../../public/assets/js/tablero/temas-vista.js';
+import { detalleTema, listaDe, tarjeta } from '../../../public/assets/js/tablero/temas-vista.js';
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z');
 const NOMBRES = { PE: 'Perú', 14: 'Lambayeque', 15: 'Lima', 20: 'Piura', 21: 'Puno', 210309: 'San Gabán' };
@@ -44,13 +44,13 @@ test('el mapa de los cortes de agua reparte los del periodo, y no los de hoy', (
 
 test('sin el reparto del periodo, la lista y el mapa dicen que son los de hoy', () => {
   const dias = { desde: '2026-11-01', dias: 1, valores: uno(58, 100), incompletos: 0 };
-  const filas = lee(fila('camas-disponibles:PE', 'salud', 40, { denominador: 50, serie: dias }), fila('camas-disponibles:15', 'salud', 40, { denominador: 50 }));
-  const { mes, hoy } = enCada('camas', filas);
+  const filas = lee(fila('camas-uviclin-libres:PE', 'salud', 40, { denominador: 50, serie: dias }), fila('camas-uviclin-libres:15', 'salud', 40, { denominador: 50 }));
+  const { mes, hoy } = enCada('uviclin', filas);
   assert.equal(mes.grande, '100');
   assert.deepEqual(deptos(mes, filas), { Lima: 40 });
-  assert.equal(loDelMapa(mes), 'camas libres, hoy');
+  assert.equal(loDelMapa(mes), 'camas libres para dengue, hoy');
   assert.match(String(listaDe(mes, filas, AHORA)), /La lista es la de hoy/);
-  assert.equal(loDelMapa(hoy), 'camas libres');
+  assert.equal(loDelMapa(hoy), 'camas libres para dengue');
 });
 
 const coen = (id, son) => fila(id, 'impacto', son.temporada, { nombre: 'Al menos: x, en reportes del COEN desde el 01/11', periodos: Object.fromEntries(Object.entries({ temporada: '2026-11-01', mes: '2026-12-02', semana: '2026-12-23' }).map(([p, desde]) => [p, { valor: son[p], desde, hasta: '2026-12-29', minimo: true }])) });
@@ -93,7 +93,11 @@ test('un departamento que tuvo cero en el periodo no trae la lista de hoy', () =
 const RIOS = () => lee(...['a', 'b'].map((x) => fila(`rio-estacion:${x}`, 'rios', 1, { nivel: { rango: 3, texto: 'Rojo', escala: 'e' }, ambito: { nivel: 'punto', codigo: `20:${x}`, nombre: `${x} (Piura)` } })));
 test('un número que solo se sabe hoy lo dice en un periodo, y con «Hoy» no', () => {
   const filas = RIOS(), dibuja = (p) => String(tarjeta(losTemas(filas, p).find((t) => t.id === 'inundacion'), AHORA));
-  assert.match(dibuja('mes'), /tb-de-hoy" title="[^"]*no cambia con el periodo[^"]*">Hoy<\/abbr>/);
+  const abierto = (p) => String(detalleTema(losTemas(filas, p).find((t) => t.id === 'inundacion'), leeCapas(filas), AHORA, filas));
+  assert.match(abierto('mes'), /tb-de-hoy" title="[^"]*no cambia con el periodo[^"]*">Hoy<\/abbr>/, 'en su ventana, «Hoy» y por qué');
+  assert.match(dibuja('mes'), /tb-linea1">Ahora</, 'en la tarjeta lo dice su línea');
+  assert.doesNotMatch(dibuja('mes'), /tb-de-hoy/, 'y no dos veces');
+  assert.doesNotMatch(abierto('hoy'), /tb-de-hoy/);
   assert.doesNotMatch(dibuja('hoy'), /tb-de-hoy/);
   assert.match(loDelMapa(enCada('rios', filas).mes), /, hoy$/);
 });

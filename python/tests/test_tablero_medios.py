@@ -52,12 +52,13 @@ def _rojo_en_dos(dia: dict) -> dict:
 
 
 @pytest.mark.browser
-def test_en_la_sala_un_rojo_de_departamento_se_ve_aunque_el_pais_no_lo_este(abre, dia_con_modelos):  # noqa: F811
+def test_un_rojo_de_departamento_se_lee_al_tocar_aunque_el_pais_no_lo_este(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(_rojo_en_dos(dia_con_modelos), ancho=1920, alto=1080)
     tema = page.locator(".tb-tema:has([data-tema='enfermedades'])")
-    assert "2 dep." in tema.inner_text(), "de cerca ya se decía"
+    tema.locator("[data-tema]").click()
+    assert "2 dep." in page.locator("#detalle").inner_text()
+    page.keyboard.press("Escape")
     _en_sala(page)
-    assert "dengue, 2 dep." in tema.inner_text()
     assert _se_salen(page, 1920, True) == [] and page.evaluate(ENCIMADOS) == []
 
 

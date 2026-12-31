@@ -363,6 +363,14 @@ def confirmadas(boletin: _Boletin, leida: ext_diaria.Diaria) -> dict:
                             leida.confirmadas, denominador=sum(leida.pais("muertes")))
 
 
+def casos_confirmados(boletin: _Boletin, leida: ext_diaria.Diaria) -> list[dict]:
+    """Los confirmados del año: del resto de los casos, los probables. Es lo que la sala muestra arriba de todo."""
+    total, firmes = sum(leida.pais("casos")), sum(leida.confirmados or [])
+    if not leida.confirmados or 0 < total - firmes < 5:  # restando se sabrían los probables
+        return []
+    return [boletin.personas(f"{boletin.que}-casos-confirmados:PE", f"Casos confirmados de {boletin.que} de {boletin.periodo}", "PE", firmes, denominador=total)]
+
+
 def semana_confirmados(boletin: _Boletin, leida: ext_diaria.Diaria) -> list[dict]:
     """Los confirmados de la última semana cerrada: del resto de sus casos, los probables."""
     if not leida.confirmados:
@@ -411,7 +419,7 @@ def dengue(ctx: Contexto) -> Lectura:
     out += _enlaza(e.picos, PAGINA, e.pagina)
     if leida:
         diaria = de_diaria(ctx, DENGUE, "dengue", leida)
-        out += _enlaza([confirmadas(diaria, leida), *semana_confirmados(diaria, leida), *hospital(diaria, leida, ["PE", *departamentos()])], PAGINA_DIARIA, e.pagina)
+        out += _enlaza([confirmadas(diaria, leida), *casos_confirmados(diaria, leida), *semana_confirmados(diaria, leida), *hospital(diaria, leida, ["PE", *departamentos()])], PAGINA_DIARIA, e.pagina)
     return Lectura(out, b.hasta, (len(departamentos()), len(e.filas)), b.atrasado, e.dichos, pagina=e.pagina)
 
 

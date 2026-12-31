@@ -2,9 +2,8 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { PALABRA, sinSubir, sonPocos } from './cifras.js';
+import { camasOcupadas, ocupadas, PALABRA, sinSubir, sonPocos } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
-import { camasOcupadas } from './medidas.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { TEMAS } from './temas.js';
@@ -199,7 +198,7 @@ function porCadaNino(lista) {
  * «sin dato», y no «camas libres». */
 const ocupacion = (libres) => (lista) => {
   const suyos = enDeptos(lista, libres).filter((i) => camasOcupadas(i.valor, i.denominador) !== null);
-  const deptos = new Map(suyos.map((i) => { const v = camasOcupadas(i.valor, i.denominador); return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
+  const deptos = new Map(suyos.map((i) => { const v = camasOcupadas(i.valor, i.denominador); return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${ocupadas(v)} ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 
@@ -276,11 +275,11 @@ const nivelado = (v) => v.rango, BANDERA = { rojo: 3, ambar: 2, verde: 0 };
 export const MAXIMO = 3;
 const ALERTA = 2;
 /** Con qué capas se mide un tema en un lugar y cómo pasa cada una a intensidad. Desde 2, el tema está en alerta. ``provincia``: si su
- * dato sirve por provincia. La neumonía solo se sabe del país. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
+ * dato sirve por provincia. La neumonía y la diarrea no cuentan, como en la tarjeta de su tema. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
  * tasa de Piura no es la de Ayabaca. «Sanitario» cuenta con 85 % de camas ocupadas, en
  * general, o 60 % en las unidades de dengue; una nota de faltantes de medicinas es de un establecimiento, y no cuenta. */
 const CUENTAN = [
-  ['enfermedades', [['dengue', 'dengue-se', false], ['leptospirosis', 'leptospirosis-se', false], ['diarreas', 'diarreas-se', false]]], ['inundacion', [['lluvia', nivelado, true], ['rios', nivelado, false]]], ['huaicos', [['quebradas', nivelado, true]]],
+  ['enfermedades', [['dengue', 'dengue-se', false], ['leptospirosis', 'leptospirosis-se', false]]], ['inundacion', [['lluvia', nivelado, true], ['rios', nivelado, false]]], ['huaicos', [['quebradas', nivelado, true]]],
   ['servicios', [['agua', nivelado, true], ['transporte', nivelado, true], ['combustible', nivelado, false]]], ['sanitario', [['camas', 'camas-ocupacion', false], ['uviclin', 'camas-uviclin-ocupacion', false]]],
 ];
 
@@ -328,6 +327,9 @@ function coinciden(capas, activos, bandera) {
   return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', maximo: de, deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos, porQue: Object.fromEntries(cuentan.map(([t, l]) => [t, l.map(([id]) => capas[id]).find((c) => c.falta)?.motivo || ''])),
     hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: [...viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`), aMedias.length ? `Falta: ${aMedias.join(', ')}.` : ''].filter(Boolean).join(' ') };
 }
+
+/** Si un número suma en «Dónde coinciden», aunque no cuente en el color de su tema. */
+export const enCoinciden = (id) => CUENTAN.some(([, l]) => l.some(([capa]) => capa === id));
 
 export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
 /** Los que tienen con qué contarse por lugar: uno sin capas no cambiaría nada al elegirlo. */

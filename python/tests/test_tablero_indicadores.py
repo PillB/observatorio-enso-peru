@@ -288,6 +288,7 @@ def test_los_disenos_y_el_armador_cumplen_wcag_segun_axe(abre, tema, ancho, alto
     ventana.locator("[data-arma='sanitario']").click()
     malas["armador"] = page.evaluate(AXE, WCAG)
     ventana.locator("[data-compara]").click()
+    page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")  # la barra de comparar flota: solo tapa de verdad lo que queda debajo al llegar al final
     malas["comparar"] = page.evaluate(AXE, WCAG)
     assert {d: x for d, x in malas.items() if x} == {}
 

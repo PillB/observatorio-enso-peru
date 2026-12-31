@@ -69,6 +69,15 @@ def test_las_estaciones_colgadas_no_frenan_el_primer_dibujo(abre, sitio):  # noq
 
 # --- La edad de lo que se ve --------------------------------------------------------------------------------------------
 
+def _su_hora(page, tema) -> str:
+    """La hora de la lluvia se lee al abrir su tema, y no en la tarjeta."""
+    tema.locator("[data-tema]").click()
+    dice = page.locator("#detalle [data-kpi='lluvia'] .tb-hora").inner_text()
+    page.keyboard.press("Escape")
+    expect(page.locator("#detalle")).to_be_hidden()
+    return dice
+
+
 def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # noqa: F811
     docs = copy.deepcopy(EJEMPLOS)
     for f in docs["externo"]["fuentes"]:
@@ -77,7 +86,7 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
     tema = page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']"))
     chip, lluvia = tema.locator(".tb-tema-cab button[data-explica]"), tema.locator(".tb-kpi[data-explica^='lluvia']")
     expect(chip).to_contain_text("Rojo")
-    assert lluvia.locator("b").inner_text() == "2" and lluvia.locator(".tb-hora").inner_text() == "07:00"
+    assert lluvia.locator("b").inner_text() == "2" and _su_hora(page, tema) == "07:00"
     api.sesion = False
     page.clock.run_for(61_000)
     expect(page.locator(".tb-avisos")).to_contain_text("venció")
@@ -85,7 +94,8 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
     expect(chip).to_contain_text("Atrasado")
     expect(tema.locator(".tb-r3, .tb-r2")).to_have_count(0)  # tampoco queda el naranja de ayer en lo que se agrega debajo
     expect(lluvia.locator("b")).to_have_text("s/d")
-    expect(lluvia.locator(".tb-hora")).to_have_text("ayer 07:00")
+    expect(lluvia).to_contain_text("Decía 2; no llegó otro")
+    assert _su_hora(page, tema) == "ayer 07:00"
     expect(page.locator(".tb-avisos")).to_contain_text("No llega nada nuevo desde hace 18 h")
     expect(page.locator(".tb-franja")).to_contain_text("ayer 07:00")
 
@@ -96,7 +106,7 @@ def test_el_papel_lleva_la_hora_en_que_se_imprime(abre):  # noqa: F811
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     papel = page.locator("[data-pantalla='1'] .tb-papel").text_content()
     assert "Impreso el 5 ene de 2027 a las 03:10" in papel
-    assert page.locator(".tb-kpi[data-explica^='lluvia'] .tb-hora").inner_text() == "ayer 07:00"
+    assert "ayer 07:00" in page.locator(".tb-franja").inner_text()
 
 
 # --- Salir --------------------------------------------------------------------------------------------------------------
@@ -298,7 +308,7 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
         assert con_dato.count() > 0 and all(re.search(r"Proy\. (ECMWF|SENAMHI|propia)", t) for t in con_dato.all_inner_texts())  # quién lo proyecta y para cuándo
         expect(page.get_by_text("% de probabilidad de más de 20 mm en un día")).to_be_visible()  # si no, «62» en el mapa no dice de qué es
     else:
-        assert page.locator("[data-seccion='afuera'] .tb-tema:has([data-tema='sanitario']) .tb-kpi:visible").count() == 4  # de lejos también se lee si alcanza la atención
+        assert page.locator("[data-seccion='afuera'] .tb-tema:has([data-tema='sanitario']) .tb-kpi:visible").count() == 3  # el país, donde hay más y las medicinas: de lejos también se lee si alcanza la atención
         assert page.locator(".tb-bloque .tb-vencido:visible").count() == page.locator(".tb-bloque .tb-vencido").count() > 0
     assert page.evaluate(DESBORDES) == []
 

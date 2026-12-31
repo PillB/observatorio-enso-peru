@@ -1,5 +1,6 @@
 // Qué se puede medir en cada tema: la lista de donde salen los indicadores listos y las fórmulas de cada persona. Aquí solo se
 // describe cada medida; los datos llegan en las filas de modelo1.js. Para agregar una, una línea: su tema sale de su fila.
+import { camasOcupadas } from './cifras.js';
 import { temaDeFila } from './temas.js';
 
 /** Los lugares que se cuentan: su nombre y cuántos deberían venir, para decir cuántos faltan. Con ``null`` no se sabe. */
@@ -47,8 +48,6 @@ const A_MANO = { sinLector: true };
 const CAMAS = { tema: 'sanitario', por: 'departamento', nota: 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.' };
 const ALGUNOS = { algunos: 'Ahí ningún hospital informa estas camas' };
 /** De una fila, el valor de una medida que no es el suyo: la fuente da las camas libres y, de denominador, todas. */
-/** Más camas libres que camas, o una cantidad negativa, es un dato mal escrito: no da un porcentaje, ni mucho menos un verde. */
-export const camasOcupadas = (libres, todas) => (Number.isFinite(libres) && todas > 0 && libres >= 0 && libres <= todas ? (1 - libres / todas) * 100 : null);
 export const SACA = { ocupadas: (i) => camasOcupadas(i.valor, i.denominador) };
 const OCUPACION = { tipo: 'porcentaje', saca: 'ocupadas', pide: 85 };
 /** Un precio diario de Lima. Sus semanas se promedian. */
@@ -64,12 +63,12 @@ export const MEDIDAS = [
   medida('salud', 'leptospirosis-casos', 'casos de leptospirosis en lo que va del año', { ...LEPTO, nota: PROBABLES }),
   medida('salud', 'leptospirosis-muertes', 'muertes por leptospirosis en el año', { ...LEPTO, nota: 'Incluye las probables.' }),
   medida('salud', 'leptospirosis-hospital-se', 'hospitalizados por leptospirosis en una semana', { serie: true, habitantes: 'cdc', capa: 'leptospirosis', ...SEMANAL }),
-  medida('enfermedades', 'diarreas-se', 'episodios de diarrea en una semana', { serie: true, anual: true, ...DIARREAS, ya: 'diarreas' }),
+  medida('enfermedades', 'diarreas-se', 'episodios de diarrea en una semana', { serie: true, anual: true, ...DIARREAS }),
   medida('enfermedades', 'diarreas-se-cambio', 'cambio de los episodios de diarrea en una semana', { capa: 'diarreas', tipo: 'porcentaje', signo: true, ...SEMANAL }),
   medida('enfermedades', 'diarreas-casos', 'episodios de diarrea en lo que va del año', DIARREAS),
   medida('enfermedades', 'diarreas-hospital', 'hospitalizados por diarrea en el año', SEMANAL),
   medida('enfermedades', 'diarreas-muertes', 'muertes por diarrea en el año', { nota: INVESTIGAN, ...SEMANAL }),
-  medida('enfermedades', 'neumonias-se', 'episodios de neumonía en una semana', { serie: true, anual: true, ya: 'neumonias', ...SEMANAL }),
+  medida('enfermedades', 'neumonias-se', 'episodios de neumonía en una semana', { serie: true, anual: true, ...SEMANAL }),
   medida('enfermedades', 'neumonias-casos', 'episodios de neumonía en lo que va del año', SEMANAL),
   medida('enfermedades', 'neumonias-hospital', 'hospitalizados por neumonía en el año', SEMANAL),
   medida('enfermedades', 'neumonias-muertes', 'muertes por neumonía en el año', SEMANAL),
@@ -78,8 +77,8 @@ export const MEDIDAS = [
   medida('enfermedades', 'respiratorias-casos', 'infecciones respiratorias en menores de 5 en el año', { nota: EN_5, ...SEMANAL }),
   medida('enfermedades', 'respiratorias-razon', 'infecciones respiratorias por 10 000 menores de 5 en el año', { por: 'departamento', tipo: 'tasa', pide: 8000, capa: 'respiratorias', nota: EN_5, ...SEMANAL }),
 
-  medida('salud', 'camas-ocupacion', 'camas de hospital ocupadas', { ...CAMAS, ...OCUPACION, familia: 'camas-disponibles', capa: 'camas' }),
-  medida('salud', 'camas-disponibles', 'camas de hospital libres', { serie: 'promedio', anual: true, ...CAMAS, capa: 'camas', ya: 'camas' }),
+  medida('salud', 'camas-ocupacion', 'camas de hospital ocupadas', { ...CAMAS, ...OCUPACION, familia: 'camas-disponibles', capa: 'camas', ya: 'camas-pais' }),
+  medida('salud', 'camas-disponibles', 'camas de hospital libres', { serie: 'promedio', anual: true, ...CAMAS, capa: 'camas' }),
   medida('salud', 'camas-uci-ocupacion', 'camas de cuidados intensivos ocupadas', { ...CAMAS, ...OCUPACION, ...ALGUNOS, familia: 'camas-uci-disponibles', capa: 'uci' }),
   medida('salud', 'camas-uci-disponibles', 'camas de cuidados intensivos libres', { serie: 'promedio', anual: true, ...CAMAS, ...ALGUNOS, mejora: true, capa: 'uci' }),
   medida('salud', 'camas-uviclin-ocupacion', 'camas solo para dengue ocupadas', { ...CAMAS, ...OCUPACION, ...ALGUNOS, familia: 'camas-uviclin-libres', capa: 'uviclin' }),

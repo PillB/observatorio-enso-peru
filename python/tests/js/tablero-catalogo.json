@@ -3,12 +3,13 @@
   "enfermedades": {
    "titulo": "Enfermedades",
    "numeros": [
-    "dengue",
-    "leptospirosis",
-    "neumonias",
-    "diarreas"
+    "dengue-anio",
+    "dengue"
    ],
    "alAbrir": [
+    "leptospirosis",
+    "neumonias",
+    "diarreas",
     "respiratorias"
    ]
   },
@@ -43,12 +44,14 @@
   "sanitario": {
    "titulo": "Sistema sanitario",
    "numeros": [
+    "camas-pais",
     "camas",
-    "uviclin",
-    "camas-dengue",
     "medicinas"
    ],
-   "alAbrir": []
+   "alAbrir": [
+    "uviclin",
+    "camas-dengue"
+   ]
   }
  },
  "filasDeDetalle": [

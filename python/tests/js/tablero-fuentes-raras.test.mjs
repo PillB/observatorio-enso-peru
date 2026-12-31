@@ -30,13 +30,13 @@ const NUMEROS = ['dengue-se', 'dengue-muertes', 'fallecidos-huaicos', 'vias', 'a
 
 test('con el día entero se leen los seis números: si no, lo de abajo no probaría nada', () => {
   const v = pinta(DIA);
-  for (const [tema, cifra] of [['enfermedades', '150'], ['enfermedades', '7 fallecidos'], ['huaicos', '90'], ['servicios', '15 cortes'], ['servicios', '15 tramos'], ['sanitario', '4219']]) assert.ok(v[tema].includes(cifra), `${tema}: ${cifra}`);
+  for (const [tema, cifra] of [['enfermedades', '800 casos'], ['enfermedades', '7 fallecidos'], ['huaicos', '90'], ['servicios', '15 cortes'], ['servicios', '15 tramos'], ['sanitario', '71 %']]) assert.ok(v[tema].includes(cifra), `${tema}: ${cifra}`);
   sinBasura(v, 'día entero');
 });
 
 test('un número que llega sin valor dice «s/d», nunca cero, y los demás temas quedan igual', () => {
   const entero = pinta(DIA), DE = { 'dengue-se': 'enfermedades', 'fallecidos-huaicos': 'huaicos', vias: 'servicios', 'agua-cortes': 'servicios', 'camas-disponibles': 'sanitario' };
-  const QUE = { 'dengue-se': 'casos de dengue', 'fallecidos-huaicos': 'fallecidos', vias: 'tramos de vía', 'agua-cortes': 'cortes', 'camas-disponibles': 'camas libres' };
+  const QUE = { 'dengue-se': 'casos de dengue', 'fallecidos-huaicos': 'fallecidos', vias: 'tramos de vía', 'agua-cortes': 'cortes', 'camas-disponibles': '% camas ocupadas' };
   for (const [familia, tema] of Object.entries(DE)) {
     const v = pinta(cambia(familia, { valor: null, motivo: 'la tabla cambió de columnas' }));
     sinBasura(v, `${familia} sin valor`);
@@ -73,5 +73,5 @@ test('si el reporte de fallecidos se atrasa, los 90 siguen a la vista con su fec
 test('una familia o un lugar que nadie conoce no tapa lo conocido', () => {
   const v = pinta([...DIA, pais('zzz-nueva', 'salud', 5), { ...pais('vias', 'transporte', 3), id: 'vias:99', ambito: { codigo: '99', nombre: 'Lugar nuevo', nivel: 'departamento' } }]);
   sinBasura(v, 'desconocidos');
-  assert.ok(v.servicios.includes('15 tramos') && v.enfermedades.includes('150'));
+  assert.ok(v.servicios.includes('15 tramos') && v.enfermedades.includes('800 casos'));
 });

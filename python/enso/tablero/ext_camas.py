@@ -22,6 +22,8 @@ from datetime import datetime, timedelta
 from statistics import median
 from typing import Optional
 
+import httpx
+
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, _json, ambito, codigo_dep, codigo_distrito,
                        departamentos, enviar, hueco, indicador, no_futura, numero)
 
@@ -47,7 +49,7 @@ OCUPADAS, DISPONIBLES = "Camas ocupadas por dengue", "Camas de hospital disponib
 TABLAS = {"o": "OPENLINE", "r": "RENIPRESS", "m": "MEDIDAS", "c": "Calendario"}
 #: Todo lo que se pide, y nada más: (tabla, campo).
 CAMPOS = {("c", "Date"), ("o", "FECHA_HORA"), ("o", "COL_COD_CAT_ESTABLECIMIENTO"), ("o", "DEPARTAMENTO"), ("o", "PROVINCIA"),
-          ("o", "DISTRITO"), ("o", "ESTABLECIMIENTO"), ("o", "TIENE_REGISTROS_HISTORICOS"), ("r", "Departamento"),
+          ("o", "DISTRITO"), ("o", "ESTABLECIMIENTO"), ("o", "TIENE_REGISTROS_HISTORICOS"), ("r", "Departamento"), ("r", "DISA"),
           ("m", "TOTAL_CAMAS_DENGUE"), ("m", "TOTAL_UCI"), ("m", "UVICLIN_CAMAS_OFERTADASS"), ("m", "UVICLIN_CAMAS_OCUPADAS"),
           ("m", "HOSP_OPE"), ("m", "HOSP_OCUP"), ("m", "HOSP_DISP"), ("m", "UCI_OPE"), ("m", "UCI_DISP")}
 CUENTA, MAXIMO = 2, 4
@@ -109,6 +111,11 @@ def regulares_pais(dia: str) -> tuple[list, list]:
 
 def regulares_dep(dia: str) -> tuple[list, list]:
     return [_campo("r", "Departamento"), *_regulares()], [_dia_es(dia)]
+
+
+def regulares_diris(dia: str) -> tuple[list, list]:
+    """Por dirección de salud: Lima tiene cinco, y en el departamento entero no se ve que una esté casi llena."""
+    return [_campo("r", "DISA"), *_regulares()], [_dia_es(dia)]
 
 
 def consulta(pide: list[dict], donde: list[dict], modelo: int = MODELO) -> dict:
@@ -202,12 +209,21 @@ def _primera(fetcher, pide: tuple[list, list]) -> tuple[int, dict]:
         return nuevo, _pregunta(fetcher, pide, nuevo)
 
 
+def _si_responde(fetcher, pide: tuple[list, list], modelo: int) -> Optional[dict]:
+    """Un dato que solo acompaña: si no llega falta él, y no las camas del país."""
+    try:
+        return _pregunta(fetcher, pide, modelo)
+    except (FuenteCaida, httpx.HTTPError):
+        return None
+
+
 def dialogo(fetcher, _url: str) -> bytes:
     desde = (datetime.now(LIMA) - timedelta(days=DIAS)).date().isoformat()
     modelo, dias = _primera(fetcher, por_dia(desde))
     dia = f"{_de_ms(elige_dia(filas(dias))[0]):%Y-%m-%d}"
     otras = {"hospitales": por_hospital, "pais": regulares_pais, "departamentos": regulares_dep}
-    return json.dumps({"dias": dias, **{k: _pregunta(fetcher, f(dia), modelo) for k, f in otras.items()}}, ensure_ascii=False).encode()
+    leidas = {k: _pregunta(fetcher, f(dia), modelo) for k, f in otras.items()}
+    return json.dumps({"dias": dias, **leidas, "diris": _si_responde(fetcher, regulares_diris(dia), modelo)}, ensure_ascii=False).encode()
 
 
 DIALOGOS = {CLAVE: dialogo}
@@ -272,11 +288,17 @@ def _de_dengue(donde: dict, codigo: str, ocupadas: int, uviclin: int, uviclin_oc
     return salen
 
 
+def _ocupacion(id_: str, ocupadas: int, total: int, donde: dict, hasta: datetime) -> dict:
+    """Ocupadas entre todas las que declararon. Se dividen las sumas: promediar los porcentajes de cada hospital pesaría igual a uno chico."""
+    return indicador(id_, "salud", "Camas de hospital ocupadas", "%", CAMAS, donde, round(100 * ocupadas / total, 1), hasta, denominador=total)
+
+
 def _regular(donde: dict, codigo: str, f: list, hasta: datetime) -> list[dict]:
     total, ocupadas, libres, uci, uci_libres = (_n(v) for v in f)
     if ocupadas + libres != total or uci_libres > uci:
         raise FuenteCaida("sus camas libres y ocupadas no suman el total")
-    salen = [_camas(f"camas-disponibles:{codigo}", DISPONIBLES, libres, total, donde, hasta)] if total else []
+    salen = [_camas(f"camas-disponibles:{codigo}", DISPONIBLES, libres, total, donde, hasta),
+             _ocupacion(f"camas-ocupacion:{codigo}", ocupadas, total, donde, hasta)] if total else []
     return salen + ([_camas(f"camas-uci-disponibles:{codigo}", "Camas de UCI disponibles", uci_libres, uci, donde, hasta)] if uci else [])
 
 
@@ -305,6 +327,28 @@ def _departamentos(hospitales: list[list], regulares: list[list], hasta: datetim
     return salen
 
 
+def _diris(filas_: list[list], hasta: datetime) -> list[dict]:
+    """Las cinco de Lima: «LIMA SUR» → «Lima Sur». Las demás direcciones son casi siempre su departamento."""
+    salen = []
+    for nombre, total, ocupadas, libres, *_ in filas_:
+        if not str(nombre).startswith("LIMA") or not _n(total):
+            continue
+        if _n(ocupadas) + _n(libres) != _n(total):
+            raise FuenteCaida("sus camas libres y ocupadas no suman el total")
+        clave = str(nombre).lower().replace(" ", "-")
+        donde = {"nivel": "punto", "codigo": f"diris-{clave}", "nombre": "Lima (región)" if clave == "lima" else str(nombre).title()}
+        salen.append(_ocupacion(f"camas-ocupacion-diris:{clave}", _n(ocupadas), _n(total), donde, hasta))
+    return salen
+
+
+def _diris_o_nada(cruda: Optional[dict], hasta: datetime) -> list[dict]:
+    """Si una dirección no suma o la respuesta cambió de forma, no sale ninguna; el país y los departamentos siguen."""
+    try:
+        return _diris(filas(cruda), hasta) if cruda else []
+    except FuenteCaida:
+        return []
+
+
 def _comprueba(dia: list, hospitales: list[list]) -> None:
     ocupadas, _, uviclin, uviclin_ocupadas = (_n(v) for v in dia[3:])
     if [sum(_n(f[n]) for f in hospitales) for n in (5, 6, 7)] != [ocupadas, uviclin, uviclin_ocupadas]:
@@ -318,7 +362,7 @@ def lee(ctx: Contexto) -> Lectura:
     _comprueba(dia, hospitales)
     hasta = no_futura(_de_ms(dia[2]), ctx.ahora)
     con_dengue = [h for h in (_hospital(f, hasta) for f in hospitales) if h]
-    return Lectura([*_pais(dia, pais[0], hasta), *_departamentos(hospitales, regulares, hasta), *con_dengue], hasta,
+    return Lectura([*_pais(dia, pais[0], hasta), *_departamentos(hospitales, regulares, hasta), *_diris_o_nada(crudo.get("diris"), hasta), *con_dengue], hasta,
                    detalle=f"{_n(dia[1])} establecimientos del MINSA y de los gobiernos regionales; sin EsSalud ni privados")
 
 

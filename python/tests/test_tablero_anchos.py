@@ -443,7 +443,7 @@ def test_mientras_se_arrastra_tampoco_crece_y_un_dato_nuevo_no_devuelve_la_lista
     fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
     fila["valor"] = 77_777
     _llega(page, api)
-    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > .tb-lz + b")).to_have_text("77.777")
     assert page.evaluate("() => document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop") == pytest.approx(90, abs=1)
 
 
@@ -550,7 +550,6 @@ LEJOS = """() => { const h = document.querySelector('.tb-hoja:not([hidden]) .tb-
   const no = Object.fromEntries([...h.querySelectorAll('.tb-tema')].map((e) => [e.querySelector('[data-tema]').dataset.tema, hacia(e)]).filter(([, x]) => x));
   const r = h.querySelector('.tb-saltos'), dice = Object.fromEntries((r.hidden || getComputedStyle(r).visibility === 'hidden' ? [] : [...r.querySelectorAll('[data-salta]:not([hidden])')]).map((b) => [b.dataset.salta, b.querySelector('.tb-hacia').textContent]));
   return { no, dice }; }"""
-TAPADO = "() => { const l = document.querySelector(\"[data-seccion='afuera'] .tb-temas\"); return l.scrollHeight - l.clientHeight - l.scrollTop; }"
 ANGOSTA = {"anchos": {"afuera": 34, "mapa": 46, "adentro": 20}}
 
 
@@ -611,16 +610,16 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     _pon(page, _vista(**ANGOSTA))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
-    # Con todos los títulos a la vista y el final del último tapado, nada lo decía: ahora lo nombra. El alto se busca, porque depende de la letra
-    # y de cuántas cifras lleva cada tema: con 1500 fijos y la cifra de la luz, en GitHub lo tapado era el tema y no solo su final.
-    for alto in range(1300, 1700, 25):
-        page.set_viewport_size({"width": 1879, "height": alto})
-        if not _cuadra(page, f"a {alto} de alto"):
-            break
-    falta = page.evaluate(TAPADO)
-    assert falta > 2, f"a {alto} de alto ya entra todo: ningún alto deja tapado solo el final"
+    # A 1500 px de alto quedaban 138 tapados, sin que nada lo dijera: con todos los títulos a la vista, nombra el final del último.
+    # El último tema crece por abajo hasta que la lista no entra por poco: cuánto falta depende de la letra de cada equipo.
+    page.set_viewport_size({"width": 1879, "height": 1499})
+    page.locator("[data-seccion='afuera'] .tb-temas").evaluate("""(l) => {
+      const renglon = l.parentElement.querySelector('.tb-saltos').offsetHeight; // si entra sin él, se quita solo
+      for (let mas = 180; mas < 1500 && l.scrollHeight - l.clientHeight < renglon + 20; mas += 10) l.lastElementChild.style.setProperty('padding-bottom', `${mas}px`, 'important');
+    }""")
+    page.set_viewport_size({"width": 1879, "height": 1500})
     expect(renglon.locator(".tb-sobra-abajo")).to_be_visible()
-    page.set_viewport_size({"width": 1879, "height": alto + falta})
+    page.set_viewport_size({"width": 1879, "height": 1700})
     expect(renglon).to_be_hidden()
     assert page.locator("[data-seccion='afuera'] .tb-temas").evaluate("(e) => e.scrollHeight - e.clientHeight") == 0
     assert _cuadra(page, "con más alto") == {}
@@ -640,7 +639,7 @@ def test_el_renglon_sigue_al_borde_que_se_arrastra_y_un_dato_nuevo_no_lo_borra(a
     fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
     fila["valor"] = 77_777
     _llega(page, api)
-    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > .tb-lz + b")).to_have_text("77.777")
     assert _cuadra(page, "con el dato nuevo") == antes
     # Leyendo el final de la lista, con el foco en el renglón: otro dato no mueve nada ni quita el foco.
     lista = page.locator("[data-seccion='afuera'] .tb-temas")
@@ -651,7 +650,7 @@ def test_el_renglon_sigue_al_borde_que_se_arrastra_y_un_dato_nuevo_no_lo_borra(a
     donde = lista.evaluate("(e) => e.scrollTop")
     fila["valor"] = 88_888
     _llega(page, api)
-    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("88.888")
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > .tb-lz + b")).to_have_text("88.888")
     assert lista.evaluate("(e) => e.scrollTop") == pytest.approx(donde, abs=1)
     expect(arriba).to_be_focused()
 

@@ -36,10 +36,15 @@ const conNivel = (x, filas) => x.hay && !x.viejo && filas.some((f) => f.id === x
 /** ¿Dice algo del color? Uno que falta, está vencido o no tiene corte, también: dice por qué no lo tiene. */
 const opina = (filas) => (x) => conColor(x) || (!conNivel(x, filas) && (x.sinColor || !x.hay || x.viejo || x.semaforo));
 
+/** La leptospirosis, la neumonía, la diarrea y las camas de dengue van solo en el detalle, a pedido de nuestro equipo: su color se ve ahí y no cuenta en el del tema, porque nada en la tarjeta lo explicaría.
+ * También con el nombre que llevan si alguien las elige: poner o quitar un número no cambia el color. */
+const EN_DETALLE = new Set(['leptospirosis', 'neumonias', 'diarreas', 'leptospirosis-se', 'leptospirosis-hospital-se', 'neumonias-se', 'diarreas-se', 'uviclin', 'camas-dengue', 'camas-uviclin-libres', 'camas-dengue-ocupadas']);
+export const soloEnDetalle = (x) => EN_DETALLE.has(x.id);
+
 /** Todo lo que puede dar color a un tema, también lo que la persona quitó de su vista: [componente] (nivel-tema.js). */
 export function componentesDe(t, corto = (x) => x.que) {
   const numeros = [...t.numeros, ...t.despues];
-  return [...t.filas.flatMap((f) => deLaFila(f, numeros)), ...numeros.filter(opina(t.filas)).map(deNumero(t.filas, numeros, corto))];
+  return [...t.filas.flatMap((f) => deLaFila(f, numeros)), ...numeros.filter((x) => !soloEnDetalle(x)).filter(opina(t.filas)).map(deNumero(t.filas, numeros, corto))];
 }
 /** ``como``: el método y los pesos de la persona, si eligió otros. */
 export const colorDe = (t, corto, como) => nivelTema(componentesDe(t, corto), t.nivel, como);

@@ -184,14 +184,13 @@ test('en un renglón, el cambio dice que no cuenta la falla', () => {
   assert.equal(semana.sinFalla, '+7 % vs. sem. antes sin 65 de una falla', 'en la tarjeta también dice con qué se compara');
 });
 
-test('en la sala, un periodo dice qué sigue siendo del año, y solo eso', async () => {
+test('en la sala, de qué periodo es lo que no lo lleva en su nombre va una vez', async () => {
   const { deQueFecha } = await import('../../../public/assets/js/tablero/temas-vista.js');
-  const casos = (id, fallecidos, tramo) => ({ id, que: `casos de ${id}`, lejos: id, grande: '10', hay: true, boletin: true, tramo, extra: '', fallecidos });
-  const dice = (numeros) => String(deQueFecha(numeros)).match(/tb-cuando">([^<]*)/)?.[1] ?? '';
-  const delAnio = { grande: '3', anio: 'en 2026' }, suyas = { grande: '3', anio: 'desde nov' }, t = { desde: '2026-11-01' };
-  assert.equal(dice([casos('dengue', suyas, t), casos('diarrea', delAnio, t)]), 'Muertes por diarrea: en el año');
-  assert.equal(dice([casos('dengue', suyas, t), casos('diarrea', suyas, undefined)]), 'Diarrea: en el año');
-  assert.equal(dice([casos('dengue', suyas, t)]), '');
+  const dice = (numeros) => String(deQueFecha(numeros)).match(/tb-cuando">([^<]*)/)?.[1] ?? '', t = { desde: '2026-11-01', periodo: 'temporada' };
+  const casos = (id) => ({ id, que: `casos de ${id}`, lejos: id, grande: '10', hay: true, boletin: true, tramo: t, extra: '' }), camas = { id: 'uviclin', hay: true, tramo: { ...t, promedio: true } };
+  assert.equal(dice([casos('dengue')]), '', 'el dengue ya lo dice');
+  assert.equal(dice([casos('dengue'), casos('diarrea')]), 'Diarrea: desde el 1 de noviembre');
+  assert.equal(dice([{ id: 'camas', hay: true }, camas]), 'Libres para dengue: promedio desde el 1 de noviembre', 'las ocupadas son de ahora');
 });
 
 test('un porcentaje cambia en puntos, y a un dato por semana le faltan semanas', async () => {
@@ -256,15 +255,20 @@ test('lo que hay que saber de un número no se pierde al mirar un periodo: qué 
   const diaria = (v) => ({ serie: { desde: '2026-11-01', dias: 1, valores: dias(59, v), incompletos: 0, haceUnAno: dias(59, v) } });
   const de = filasDe(agua({ desde: '2026-11-01', dias: 1, valores: dias(59, 3), haceUnAno: dias(59, 3) }),
     en('20', 'Piura', fila('agua-cortes', 'agua', 'cortes', null, { estado: 'sin_dato', motivo: 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay' })),
-    fila('camas-disponibles', 'salud', 'camas', 90, { denominador: 100, ...diaria(90) }), en('23', 'Tacna', fila('camas-uci-disponibles', 'salud', 'camas', 0, { denominador: 6 })),
+    fila('camas-disponibles', 'salud', 'camas', 90, { denominador: 100, ...diaria(90) }), en('23', 'Tacna', fila('camas-disponibles', 'salud', 'camas', 9, { denominador: 189 })), en('23', 'Tacna', fila('camas-uci-disponibles', 'salud', 'camas', 0, { denominador: 6 })),
     fila('camas-dengue-ocupadas', 'salud', 'camas', 50, diaria(50)), fila('camas-uviclin-libres', 'salud', 'camas', 10, { denominador: 30 }));
-  const temas = conPeriodo(cincoTemas(de), de, 'temporada'), x = (tema, id) => temas.find((t) => t.id === tema).numeros.find((y) => y.id === id);
+  const temas = conPeriodo(cincoTemas(de), de, 'temporada'), x = (tema, id) => temas.find((t) => t.id === tema).despues.concat(temas.find((t) => t.id === tema).numeros).find((y) => y.id === id);
   const [corte, camas, dengues] = [x('servicios', 'agua'), x('sanitario', 'camas'), x('sanitario', 'camas-dengue')];
-  assert.ok([corte, camas, dengues].every((y) => y.tramo), 'los tres van con su periodo');
-  const { tarjeta } = await import('../../../public/assets/js/tablero/temas-vista.js'), ve = (id) => String(tarjeta(temas.find((t) => t.id === id), AHORA));
-  assert.match(ve('servicios'), /tb-aparte">; sin dato de Piura/); assert.match(corte.largo, /Piura: EPS UNA no anota cortes desde el 11\/12/);
-  assert.match(ve('sanitario'), /tb-aparte">; sin UCI libre: Tacna/); assert.match(camas.largo, /ahora, sin UCI libre en esos hospitales: Tacna/);
+  assert.ok([corte, dengues].every((y) => y.tramo) && !camas.tramo, 'las camas ocupadas son siempre las de ahora');
+  assert.match(corte.largo, /Piura: EPS UNA no anota cortes desde el 11\/12/);
+  assert.match(camas.largo, /Ahora, sin UCI libre en esos hospitales: Tacna/);
   assert.match(dengues.largo, /ahora, 20 en las unidades solo para dengue y 30 en otros servicios/);
+});
+
+test('en un periodo, las camas dicen qué parte estuvo libre en promedio; sin cuántas había cada día, no', () => {
+  const con = (mas) => { const f = filasDe(...['camas-uviclin-libres'].map((id) => fila(id, 'salud', 'camas', 30, { denominador: 100, serie: { desde: '2026-11-01', dias: 1, valores: dias(59, (k) => (k % 2 ? 20 : 40)), incompletos: 0, ...mas } }))); return conPeriodo(cincoTemas(f), f, 'semana').find((t) => t.id === 'sanitario').despues[0].extra; };
+  assert.deepEqual(con({ totales: dias(59, 200) }), '15 %, prom.', 'cuatro días de 20 % y tres de 10 %: 15,7 %');
+  assert.deepEqual(con({}), 'prom.');
 });
 
 test('una falla que empezó antes de medianoche es una sola, y dos fallas seguidas siguen siendo dos', () => {

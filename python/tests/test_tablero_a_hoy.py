@@ -80,7 +80,7 @@ def test_si_falta_una_semana_no_hay_total():
 
 def test_sin_la_separacion_queda_el_total():
     ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, None)}, "2026-12-29T20:00:00Z")
-    assert set(ids) == {"dengue-a-hoy:PE"}
+    assert set(ids) == {"dengue-a-hoy:PE", "dengue-a-hoy-muertes:PE"}
 
 
 def test_un_corte_viejo_lo_dice():
@@ -116,7 +116,7 @@ def test_con_1_a_4_probables_no_salen_los_confirmados():
         conf[49], prob[49] = conf[49] + prob[49] - 3, 3
     assert "dengue-confirmados-se:PE" not in lee(ext_salud.dengue, _con_tipos(casi_todos))[0]
     ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, [*CASOS[:8], CASOS[8] - 3])}, "2026-12-29T20:00:00Z")
-    assert set(ids) == {"dengue-a-hoy:PE"}
+    assert set(ids) == {"dengue-a-hoy:PE", "dengue-a-hoy-muertes:PE"}
 
 
 def test_una_semana_de_1_a_4_casos_sin_confirmados_no_tumba_la_lectura():
@@ -175,3 +175,29 @@ def test_en_enero_busca_las_barras_del_anio_de_la_tabla():
 def test_lo_guardado_antes_de_este_cambio_todavia_se_lee():
     vieja = {k: v for k, v in _guardada("2026-12-29", CASOS, None).items() if k != "confirmados"}
     assert ext_diaria._de(json.loads(json.dumps(vieja))) == ext_diaria.Diaria(date(2026, 12, 29), 2026, vieja["tablas"], 0, None)
+
+
+def test_cada_semana_lleva_sus_confirmados_y_juntas_dan_el_total():
+    """Con ellas, «último mes» y «última semana» dicen cuántos son confirmados: 9052 + 7533 + 2305 de las tres que terminan el 26."""
+    ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}, "2026-12-29T20:00:00Z")
+    assert "dengue-a-hoy:PE" in ids
+    semana = {"id": "dengue-confirmados-se:PE"}
+    filas = [semana, {"id": "dengue-se:PE", "serie": {"desde": "2026-10-25", "dias": 7, "valores": [9000, *CASOS], "incompletos": 2}}]
+    ext_a_hoy._historia(filas, "dengue", {f: n for f, n in zip(ext_a_hoy._domingos(date(2026, 12, 29)), CONFIRMADOS)})
+    assert semana["serie"] == {"desde": "2026-10-25", "dias": 7, "valores": [None, *CONFIRMADOS], "incompletos": 2}, "octubre no los tiene"
+
+
+@pytest.mark.parametrize("firmes, casos, sale", [(100, 100, True), (0, 20, True), (96, 100, False), (4, 100, False), (None, 100, False), (101, 100, False)])
+def test_una_semana_con_1_a_4_personas_en_una_de_las_partes_va_vacia(firmes, casos, sale):
+    """Con el total al lado, la parte que se calla se sabría restando."""
+    assert ext_a_hoy._se_da(firmes, casos) is sale
+
+
+def test_las_muertes_desde_noviembre_solo_se_dan_en_dengue():
+    """Las de leptospirosis son de 1 a 4 casi todas las semanas."""
+    def con(enfermedad):
+        guardada = _guardada("2026-12-29", CASOS, CONFIRMADOS)
+        guardada["tablas"]["muertes"] = {"15": [0] * 43 + [40, 41, 42, 43, 44, 45, 46, 47, 0]}
+        return _corre({f"cdc-diaria-{enfermedad}": guardada}, "2026-12-29T20:00:00Z")
+    assert con("dengue")["dengue-a-hoy-muertes:PE"]["valor"] == 348
+    assert "leptospirosis-a-hoy-muertes:PE" not in con("leptospirosis")

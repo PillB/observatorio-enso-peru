@@ -97,7 +97,7 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 - Un número sin bandera dice por qué al tocarlo: le falta un dato para comparar, o el equipo no tiene corte para él. «Sin color» sale en la tarjeta solo si hay departamentos en rojo o en ámbar.
 - De una cifra que todavía puede subir, o que es un mínimo, se sabe que ya pasó un corte y nunca que no llegará: puede dar rojo o ámbar, y no verde.
 - Un corte en casos o en camas es del país. En un departamento solo vale una tasa, un porcentaje o un cambio.
-- Si el país no está en rojo y hay departamentos que sí, el número lo dice: «En rojo: 8 dep.», también si el total del país no llegó. Si alguien quitó un número que está en rojo, se nombra debajo del tema.
+- Si el país no está en rojo y hay departamentos que sí, lo dice la ventana de su tema: «En rojo: 8 dep.», también si el total del país no llegó. La tarjeta no lleva ese renglón desde el 30 de diciembre de 2026, a pedido de nuestro equipo. Si alguien quitó un número que está en rojo, se nombra al tocar el color del tema.
 - «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
 - En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
 
@@ -109,7 +109,7 @@ vista de antes. Con el periodo cambian el número, su variación (cantidad y por
 - **Lo que se suma.** Casos y muertes por semana, y hechos que empezaron: cortes de agua, cortes de luz, tramos de vía que se cerraron o que dañó un huaico. Cada hecho cuenta una vez, el día en que empezó, aunque dure varios.
 - **Lo que se promedia.** Camas, precios y alimentos por día: sumar las camas de cada día contaría la misma cama muchas veces.
 - **Lo que ya viene contado.** Lo del COEN (fallecidos, desaparecidos, viviendas, damnificados y afectados), por el día en que ocurrió cada emergencia, y los lugares con falta de medicinas. Son mínimos y no llevan variación.
-- **Lo que queda como hoy.** Avisos de huaico, ríos y lagunas: no se suman, o su fuente no da la historia. En la tarjeta van con «Hoy» delante, y su ventana dice por qué. Un aviso oficial nunca cambia de color.
+- **Lo que queda como hoy.** Avisos de huaico, ríos y lagunas: no se suman, o su fuente no da la historia. En la tarjeta su línea dice «Ahora», «Aviso vigente» o «En curso»; donde no hay una línea así van con «Hoy» delante, y su ventana dice por qué. Un aviso oficial nunca cambia de color.
 - **El mapa.** El de una enfermedad cuenta el periodo; con «Hoy», la última semana completa. Un número puesto en el mapa reparte lo del periodo entre los departamentos. Si no se sabe cómo se reparte, el mapa y la lista muestran
   lo de hoy y lo dicen: «camas libres, hoy». El color de fondo de un aviso o de un servicio es siempre el de hoy, y el título y la leyenda lo dicen.
 - **Contra qué se compara.** Desde noviembre, contra las mismas semanas del año pasado. El mes y la semana, contra el tramo anterior igual de largo. Las semanas que todavía pueden subir entran en el total y no en la variación ni en el color: por eso dice «al 12 dic».

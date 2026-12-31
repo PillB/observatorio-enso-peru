@@ -36,10 +36,12 @@ def _vacios(l: list[str]) -> list[str]:
 def test_lo_que_decia_la_marca_va_en_palabras_y_no_se_repite_con_ella(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(_con_rojos_adentro(dia_con_modelos))
     _pon(page, _vista(numeros={"sanitario": ["camas-ocupacion"]}))  # en verde en el país, con dos departamentos en rojo
-    pies, deptos = page.locator(".tb-tema-mas.tb-de-cerca"), page.locator(".tb-sem-dep")
-    expect(pies.first).to_have_text(re.compile("En rojo:"))
-    assert [x[:8] for x in pies.all_inner_texts()] == ["En rojo:"] * pies.count()
-    assert [x.strip()[-7:] for x in deptos.all_inner_texts()] == ["en rojo"] * max(1, deptos.count())
+    assert "En rojo:" not in page.locator(".tb-temas").first.inner_text(), "ese renglón salió de la tarjeta el 30 de diciembre de 2026"
+    page.locator("[data-tema='sanitario']").first.click()
+    deptos = page.locator("dialog[open] .tb-sem-dep")
+    expect(deptos.first).to_be_visible()
+    assert deptos.evaluate_all("(l) => l.every((e) => e.querySelector('.tb-luz')?.getClientRects().length && /En rojo:/.test(e.textContent))"), "en la ventana la marca siempre se ve, y dice su color"
+    page.keyboard.press("Escape")
     botones = page.locator(".tb-tema .tb-tono")
     solas = botones.evaluate_all("(l) => l.map((b) => [...b.children].filter((e) => !e.matches('.visually-hidden, .tb-luz') && e.getClientRects().length).map((e) => e.textContent).join(''))")
     assert solas and _vacios(solas) == [], "un botón sin marca ni palabra sería un hueco que se puede tocar"
@@ -70,8 +72,7 @@ def test_la_sala_sigue_esa_eleccion_porque_ahi_nadie_puede_tocar_un_numero(abre,
     _en_sala(page)
     assert page.locator(MARCAS).count() == 0
     assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0, "sin las marcas, entra entera con cualquier letra"
-    pies = [x for x in page.locator(".tb-solo-sala.tb-cuando:has(.tb-luz)").all_inner_texts() if x]
-    assert pies and all(x.startswith("En rojo:") for x in pies)
+    assert "En rojo:" not in page.locator(".tb-temas").first.inner_text()
     page.locator("[data-sala]").click()
     con_marcas(page)
     _en_sala(page)

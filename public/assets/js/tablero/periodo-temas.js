@@ -1,8 +1,9 @@
 // Los números de los cinco temas en el periodo que se mira: cuánto suma o promedia cada uno, cuánto cambió y su color. Con «Hoy» no toca nada. Lo que hoy
 // decía cada número queda en ``deHoy``: con eso se calcula otro periodo, y nada de lo anterior se pierde.
 import { fmtNumber } from '../lib/format.js';
-import { aHoyDe, deSalud, loQueVa } from './a-hoy.js';
+import { aHoyDe, deSalud, loQueVa, muertesAHoy, tiposDe } from './a-hoy.js';
 import { n } from './capas.js';
+import { sinSubir } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { cortesDe } from './cortes-periodo.js';
 import { capaDe, conHoy, dondeDe, FALLECIDOS_DE } from './donde.js';
@@ -10,9 +11,9 @@ import { cifraDe, indicadorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
 import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
-import { deLejos, enVictimas } from './temas.js';
+import { deLejos, DENGUE_DESDE_NOV, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
-import { variacionPais } from './variacion.js';
+import { cuatroSemanas, variacionPais } from './variacion.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
@@ -27,11 +28,17 @@ export const HECHOS = {
 const OTRA_MEDIDA = { alimentos: 'mercado-total' };
 /** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
 const NOMBRE = {
-  camas: { que: 'camas libres, en promedio', corto: 'camas libres', nota: 'prom.' }, uviclin: { que: 'camas libres para dengue, en promedio', corto: 'camas libres para dengue', nota: 'prom.' }, 'camas-dengue': { que: 'camas con dengue, en promedio', corto: 'camas con dengue', nota: 'prom.' },
+  uviclin: { que: 'camas libres para dengue, en promedio', corto: 'camas libres para dengue', nota: 'prom.' }, 'camas-dengue': { que: 'camas con dengue, en promedio', corto: 'camas con dengue', nota: 'prom.' },
   alimentos: { que: 'de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio', lejos: 'de alimentos al día', unidad: ' t' },
   medicinas: { que: 'lugares con falta de medicinas', nota: 'Contraloría' },
   papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio' },
 };
+/** «28 %, prom.»: qué parte de las camas estuvo libre, en promedio. Sin cuántas había cada día, no se sabe y no se dice. */
+const OCUPADAS = { uviclin: 'camas-uviclin-ocupacion' };
+function conLibres(nombre, x, filas, p) {
+  const m = medidaDe(OCUPADAS[x.id]), t = m ? tramoEn(m, indicadorDe(m, 'PE', filas), filas, p.id) : { falta: true };
+  return t.falta ? nombre : { ...nombre, nota: `${sinSubir(100 - t.valor)} %, ${nombre.nota}` };
+}
 const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$| en 30 días$/, '') };
 
 const conMinimo = (nombre, { minimo }) => (minimo && !/como mínimo$/.test(nombre.que) ? { ...nombre, que: `${nombre.que}, al menos` } : nombre);
@@ -61,6 +68,8 @@ const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].in
 
 /** Las muertes de una enfermedad en el periodo, si su sala las da por semana; si no, las del año, que ya dicen «en 2026». */
 function fallecidosEn(x, filas, p) {
+  const hoy = p.id === 'temporada' && x.fallecidos && muertesAHoy(x.id, deSalud(filas));
+  if (hoy) return { ...x.fallecidos, grande: fmtNumber(hoy.valor), anio: p.muertes, resto: 'incluye los que se investigan', hora: hoy.hora };
   const m = medidaDe(FALLECIDOS_DE[x.id]), i = m && indicadorDe(m, 'PE', filas), t = i && enPeriodo(m).serie ? tramoEn(m, i, filas, p.id) : { falta: true };
   if (!x.fallecidos || t.falta) return x.fallecidos;
   return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: juntos(t.nota, 'incluye los que se investigan') };
@@ -123,11 +132,14 @@ function hastaHoy(x, m, tramo, filas, p) {
   const hoy = p.id === 'temporada' && x.boletin && !tramo.falta ? aHoyDe(m.familia.replace(/-se$/, ''), deSalud(filas)) : null;
   return hoy && hoy.hasta > tramo.hasta ? { ...tramo, valor: hoy.valor, hasta: hoy.hasta, sube: true } : tramo;
 }
+/** Una fórmula, lo que es de este momento y lo que ya es del año dicen lo mismo en cualquier periodo. */
+const noCambia = (x) => Boolean(x.formula || x.deAhora || x.delAnio);
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
+  if (noCambia(x)) return null;
   const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
-  if (!i || x.formula) return null;
-  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, m, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
+  if (!i) return null;
+  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, m, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(conLibres(nombreDe(x), x, filas, p), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : { ...cuenta, i };
 }
 /** Lo de hoy, al lado de un total de hechos o de un promedio. Una semana ya no es «hoy», y no se repite. */
@@ -167,10 +179,14 @@ const sinLaFalla = (pct, tramo, p) => (pct && tramo.juntos?.length ? enRenglon(`
 /** Una enfermedad lleva en grande cuánto cambió su última semana, y su flecha dice eso mismo; los demás números, cuánto cambió el periodo. */
 const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
   : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : null);
+/** El dengue lleva su periodo en el nombre: en la sala no hay otro renglón que lo diga. */
+const suNombre = (x, nombre, p) => ({ ...nombre, ...(x.id === 'dengue' && { lejos: 'dengue', ...(p.id === 'temporada' && DENGUE_DESDE_NOV) }) });
+const susTipos = (x, filas, tramo) => ({ desdeNov: '', enSemana: '', suma: null, tipos: tiposDe(x.id, deSalud(filas), tramo.valor, tramo) });
+const delHecho = ({ h, tramo }) => ({ minimo: Boolean(h?.minimo || tramo.minimo), ...(h && { certeza: 'ocurre' }) });
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
-    ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
+    ...x, ...susTipos(x, filas, tramo), corto: undefined, ...suNombre(x, nombre, p), variacion, ...delHecho(cuenta), deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
@@ -198,6 +214,12 @@ export function numeroEn(x, filas, periodo) {
   const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : null, cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
+/** El dengue desde noviembre dice cómo van sus casos en 4 semanas, y su flecha es esa misma. En «Última semana» queda la de la semana. */
+function conAlza(x, filas, periodo) {
+  if (x.id !== 'dengue' || x.viejo || periodo === 'semana' || !(x.suma || x.tramo)) return x; // sin su total, es solo una semana
+  const alza = cuatroSemanas(medidaDe('dengue-se'), filas);
+  return { ...x, alza, cambio: alza.falta ? null : { delta: Math.round(alza.pct), unidad: ' %', frente: 'las 4 semanas anteriores', subirEsPeor: true } };
+}
 /** Un número suelto con su color: el que eligió la persona. */
 export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, periodo), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
 
@@ -207,7 +229,7 @@ const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? 
 export function conPeriodo(temas, filas, periodo) {
   const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
   return conSemaforo(temas.map(base), filas, cortes).map((t) => {
-    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const pone = (x) => { const suyo = conAlza(numeroEn(x, filas, periodo), filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
     const con = { ...t, numeros: sinRepetirAno(t.numeros.map(pone)), despues: t.despues.map(pone) };
     return { ...con, color: colorDe(con, deLejos) };
   });

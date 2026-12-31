@@ -1,11 +1,12 @@
 // Los cinco temas de «Frente externo» y sus números grandes. Agrupa las filas de modelo1.js, que siguen siendo el modelo: aquí no se
 // calcula ningún nivel. Funciones puras, sin HTML.
 //
-// Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
+// Cada dato va en un solo tema. «Enfermedades» abre con dengue y leptospirosis, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
-import { aHoyDe, deSalud, loQueVa, porQueNoSuma, semanaCorta } from './a-hoy.js';
-import { cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
+import { aHoyDe, deSalud, loQueVa, porQueNoSuma, anioDe, muertesAHoy, parteDelAnio, semanaCorta, tiposDe } from './a-hoy.js';
+import { explicaOcupacion, losMasLlenos } from './camas-ocupadas.js';
+import { camasOcupadas, cifra, deCamas, frenteA, leFaltan, mismoDia, ocupadas, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
@@ -64,7 +65,7 @@ function cuentaAntes(lista) {
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
+const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas ocupadas', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
 export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 const masAlto = (l) => Math.max(-1, ...l.map((i) => i.rango ?? -1));
@@ -230,12 +231,16 @@ const cambioDeSemana = (lista, id, i) => (i.serie?.incompletos > 0 || (CASO_POR_
 const hastaCuando = (semana, i) => /\bal .+$/.exec(semana)?.[0] || `al ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}`;
 /** El número pasa de la suma a una sola semana: sin decirlo, parecería que los casos cayeron. */
 const sinElTotal = (x, falta) => (falta ? { ...x, sinTotal: true, extra: juntos(x.extra, 'sin total desde nov'), largo: juntos(x.largo, `no se da el total desde noviembre. ${falta}`) } : x);
+/** El dengue tiene al lado otro número igual de grande con lo del año: este dice desde cuándo cuenta, y sus fallecidos son los de los mismos días. */
+export const DENGUE_DESDE_NOV = { corto: 'casos de dengue', lejos: 'dengue desde nov' };
+const muertesDesdeNov = (fallecidos, id, lista) => { const van = muertesAHoy(id, lista); return van ? { ...fallecidos, grande: fmtNumber(van.valor), anio: 'desde nov', resto: 'incluye los que se investigan', hora: van.hora } : fallecidos; };
+const desdeNoviembre = (x, id, lista) => (id === 'dengue' ? { ...DENGUE_DESDE_NOV, conCorte: true, parteDe: parteDelAnio(id, lista), fallecidos: muertesDesdeNov(x.fallecidos, id, lista) } : {});
 /** Lo que va hasta hoy en grande y la última semana completa debajo: con la semana sola, la tarjeta iba siempre una atrás. Sin flecha: junto a una suma, que solo sube, la de la semana diría que baja. */
 function conLoDeHoy(x, id, i, lista) {
   const hoy = x.deSemana && aHoyDe(id, lista);
   if (!hoy) return sinElTotal(x, x.deSemana && porQueNoSuma(id, lista));
   const van = `${x.largo.includes(SUBE) ? 'van ' : ''}${fmtNumber(i.valor)}`;
-  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, suma: hoy, desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${van}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `${van} ${x.largo}`) };
+  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, suma: hoy, tipos: tiposDe(id, lista, hoy.valor), ...desdeNoviembre(x, id, lista), desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${van}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `${van} ${x.largo}`) };
 }
 /** Los infectados desde noviembre, los de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {
@@ -249,19 +254,45 @@ const semanal = (id) => (_, filas) => {
   return conLoDeHoy(x, id, i, lista);
 };
 
+/** Los casos de dengue de todo el año, como los pone arriba la sala del CDC. Lo de noviembre es una parte: se dice en su ventana, para que nadie los sume. */
+function dengueDelAnio(_, filas) {
+  const lista = deSalud(filas), i = dePais(lista, 'dengue-casos'), base = { id: 'dengue-anio', enfermedad: 'dengue', que: 'casos de dengue en el año', certeza: 'ocurre', boletin: true, delAnio: true, deSemana: true };
+  if (!i || i.valor === null) return falta(base, i);
+  const anio = anioDe(i), va = { ...base, que: `casos de dengue en ${anio || 'el año'}`, corto: 'casos de dengue', lejos: `dengue ${anio}`.trim(), linea1: `acumulado ${anio}`.trim(), conCorte: true, fallecidos: fallecidosDe(lista, 'dengue') };
+  const largo = `Confirmados y probables, corte ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}. ${parteDelAnio('dengue', lista) ? 'Los casos desde el 1 de noviembre son parte de estos: no se suman' : 'Los casos desde el 1 de noviembre empiezan el año anterior: no se suman'}`;
+  return { ...(vivo(i) ? dado(va, fmtNumber(i.valor), '', i) : { ...viejo(va, fmtNumber(i.valor), i), linea1: '' }), tipos: tiposDe('dengue', lista, i.valor), largo };
+}
+
 /** ``aparte``: {corto, largo}, lo que hay que saber de un número en cualquier periodo: quién no informó, o lo que pasa ahora. Lo corto va en la tarjeta si la pantalla no es baja. */
+/** «27 % de 13.873»: 3781 camas libres son muchas o pocas según cuántas hay. Sin redondear hacia arriba: nunca promete una cama de más. */
+function deCuantas({ valor, denominador }) {
+  if (!denominador) return { corto: '', largo: '' };
+  const parte = sinSubir(valor / denominador * 100), de = `de ${fmtNumber(denominador)}`;
+  return { corto: `${parte} % ${de}`, largo: `${parte} % libre, ${de}` };
+}
 /** Las camas que informan los hospitales del MINSA y de las regiones: EsSalud y los privados no están, y se dice. */
 const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => {
   const i = dePais(filas.find((f) => f.id === 'salud')?.lista || [], familia), base = { id, que, certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
-  return dado(base, fmtNumber(i.valor), i.denominador ? `de ${fmtNumber(i.denominador)}` : '', i, { largo: juntos(i.denominador && `de ${fmtNumber(i.denominador)}`, resto), cambio: desdeAntes(i, subirEsPeor) });
+  const { corto, largo } = deCuantas(i);
+  return dado(base, fmtNumber(i.valor), corto, i, { largo: juntos(largo, resto), cambio: desdeAntes(i, subirEsPeor) });
 };
+/** Qué parte de las camas del país está ocupada: las mismas camas y el mismo corte que el departamento y la región con más. */
+function enCamasDelPais(_, filas) {
+  const lista = filas.find((f) => f.id === 'salud')?.lista || [], pais = dePais(lista, 'camas-disponibles'), base = { id: 'camas-pais', que: 'camas ocupadas en todo el país', lejos: 'camas, país', certeza: 'ocurre', deAhora: true };
+  const pct = pais && vivo(pais) ? camasOcupadas(pais.valor, pais.denominador) : null;
+  if (pct === null) return falta(base, pais && !vivo(pais) ? pais : null);
+  const largo = `${fmtNumber(pais.denominador - pais.valor)} de ${fmtNumber(pais.denominador)} camas de hospitalización del MINSA y de los gobiernos regionales, por cualquier enfermedad; EsSalud y las clínicas no están`;
+  return dado(base, ocupadas(pct), '', pais, { largo });
+}
 /** Los departamentos sin una sola cama de UCI libre: el total del país puede ir en verde y esconderlos. Los que no tienen UCI (0 de 0) no cuentan. */
 const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));
-function enCamasLibres(f, filas) {
-  const x = enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')(f, filas), son = sinUci(filas.find((y) => y.id === 'salud')?.lista || []);
-  const corto = `sin UCI libre: ${lugares(son)}`, largo = `sin UCI libre en esos hospitales: ${enLista(son)}`;
-  return x.hay && son.length ? { ...x, largo: `${x.largo}; ${largo}`, aparte: { corto, largo: `ahora, ${largo}` } } : x;
+function enCamasOcupadas(_, filas) {
+  const lista = filas.find((f) => f.id === 'salud')?.lista || [], pais = dePais(lista, 'camas-disponibles'), base = { id: 'camas', que: 'camas ocupadas', certeza: 'ocurre', deAhora: true }, van = losMasLlenos(lista);
+  if (!pais || !vivo(pais) || pais.valor === null || !van) return falta(base, pais && !vivo(pais) ? pais : null);
+  const son = sinUci(lista), largo = [explicaOcupacion(van.son, pais), son.length && `Ahora, sin UCI libre en esos hospitales: ${enLista(son)}`].filter(Boolean).join('. ');
+  return dado({ ...base, que: `camas ocupadas en ${van.depto.nombre}, el departamento con más`, corto: `camas ocupadas en ${van.depto.nombre}`, lejos: `camas, ${van.depto.nombre}`, colorDe: van.depto.codigo, linea1: 'el departamento con más' }, van.depto.grande, '', pais,
+    { largo, otro: { grande: van.region.grande, corto: `camas ocupadas en la ${van.region.nombre}`, lejos: `camas, ${van.region.nombre}`, linea: 'La región natural con más' } });
 }
 /** Las ocupadas por dengue están en cualquier servicio: las libres de sus unidades no son toda la capacidad en uso. Solo si las dos cifras son del mismo corte. */
 function enCamasDengue(f, filas) {
@@ -324,17 +355,17 @@ export const enVictimas = (peligro, cuando = desdeCuando) => (_, filas) => {
 };
 
 export const NUMEROS = {
-  enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
+  enfermedades: [['salud', dengueDelAnio], ['salud', semanal('dengue')]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
   servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
-  sanitario: [['salud', enCamasLibres], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
-    ['salud', enCamasDengue], ['medicinas', enMedicinas]],
+  sanitario: [['salud', enCamasDelPais], ['salud', enCamasOcupadas], ['medicinas', enMedicinas]],
 };
 
-/** Lo que se ve al abrir el tema. El CDC cuenta todas las infecciones respiratorias solo en menores de 5; de toda la población, solo publica la
- * neumonía, y esa va en la primera vista, como lo pidió el dueño. */
-const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
+/** Lo que se ve al abrir el tema. La leptospirosis, la neumonía y la diarrea estuvieron en la primera vista hasta el 30 de diciembre de 2026: nuestro equipo pidió dejar ahí
+ * solo el dengue. El CDC cuenta todas las infecciones respiratorias solo en menores de 5. */
+const DESPUES = { enfermedades: [['salud', semanal('leptospirosis')], ...['neumonias', 'diarreas', 'respiratorias'].map((id) => ['enfermedades', semanal(id)])],
+  sanitario: [['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')], ['salud', enCamasDengue]] };
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
 const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = cuenta(todas.find((f) => f.id === de) || { lista: [] }, todas); return x && { de, ...x }; }).filter(Boolean);
 
