@@ -36,8 +36,8 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   no la da: no se pone un porcentaje propio.
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
   tarjeta lo nombra debajo (`otrosAltos`). Una laguna glaciar se nombra desde amarillo, a pedido del equipo; las verdes van plegadas en su detalle, con su estado.
-* **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
-  peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
+* **Subió, bajó o sigue igual.** Al lado del número, ▲, ▼ o – si no cambió. La flecha dice hacia dónde fue y el color, qué tan grande es lo
+  que empeora: verde si mejora; gris si no cambia o empeora poco, ámbar si empeora moderadamente y rojo si empeora mucho, según los [umbrales propuestos](umbrales/README.md) (`gradoDe`). Sin una lectura anterior comparable no hay marca (`giro`).
 * **Los cortes de luz van en grande, como los de agua**, a pedido del equipo (30 de diciembre de 2026). Con tres cifras queda media fila vacía: ahí van Alimentos y Papa (`tb-al-lado`), y así la tarjeta casi no crece. En una
   ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 aún sin retorno» no dice «sin luz»: una de cada cuatro fallas nunca recibe su hora de retorno, y otras ya la anuncian y todavía no llega. Un dato atrasado de Alimentos o Papa lo dice en cualquier tamaño, con su fecha. Con 0 dice «registrados», porque
   las empresas registran tarde; con una copia, «es una copia»; si solo se atrasó, su motivo. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
