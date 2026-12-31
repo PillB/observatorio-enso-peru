@@ -694,7 +694,7 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
     page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
-    assert tarjeta.locator(".tb-en-linea [data-lista=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -731,8 +731,8 @@ DESBORDES = """() => {
   for (const panel of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-panel, .tb-cab')) {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
-      const r = e.getBoundingClientRect();
-      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+      const r = e.getBoundingClientRect(), corre = e.parentElement.closest('.tb-corre') || e.closest('.tb-desvios'); // la lista que se corre y el mapa tapan lo que les sobra
+      if (r.width && (!corre && (r.bottom > p.bottom + 1 || r.right > p.right + 1) || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }

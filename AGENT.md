@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29 December):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29 and 30 December):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -382,6 +382,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 29 Dec 2026: in the first draft of the Tablero accounts, a rescue administrator with an old row in the accounts table got a 503 when signing in, and the "Administra" template opened the staff health totals | The test for the rescue account used a session that was already open and never signed in; the template was written by hand and nobody asked what the server would let it read | A test about who can enter signs in for real. A list written for the console that has a consequence on the server is compared with the server's own table in every combination (`tablero_cuentas.test.mjs`, «la salud del personal») |
 | 30 Dec 2026: OSINERGMIN was reported as refusing cloud servers, and the plan was to read its fuel prices from a computer in Peru. It refused only requests that did not say who they were: with the project's name, the cloud got a 200 | The test that failed was a command with its tool's default name, and the note about the refusal did not say so. The place got the blame because nobody changed one thing at a time | A refusal is written down with its place and its name, and the other one is tested before a cause is named. Every request to a source carries the project's name, and a test fails without it (`tests/test_nombre_generico.py`) |
 | 30 Dec 2026: the owner sent a screenshot of the Tablero with five headline numbers on «s/d» while every source was up to date. Two COEN reports had also been left out of the totals, and one source expired in every cycle | The session lasts 12 hours and an open page then stopped asking for good: its figures aged until they expired, and three notices blamed the sources. Every check watched the sources; none computed the number a person reads. The expiry of one source (2 h) was shorter than our own cycle plus the age of its data | A page left open recovers by itself (`regreso.js`), and says that the page stopped, not the source. Each run computes the headline numbers with the page's own code and reports any that is empty (`tablero-numeros.mjs`). The expiry of every source is compared with the clock that reads it (`test_tablero_plazos.py`). Reproduce a screenshot by replaying the real document hours later before touching a reader |
+| 30 Dec 2026: the draft food page named eight critical departments and not the six without prices; a card said every city was reporting, while three departments had been silent for a month. With one food renamed in the data file, or a figure a hundred times smaller, nothing changed on screen | The page checked that each field was there, not that the figures agreed with each other. A note about the silent places existed, folded under the map | A count of what is bad says out of how many, and names the ones without data, in the same sentence. A figure that can be computed again from the numbers beside it is computed again on loading, and the page says which one does not match. Simulate the change in the file before the reader exists |
 
 ## 7. Fail verbose, with clear diagnostics
 
@@ -489,6 +490,20 @@ the developer (DEV) and seven specialists: quality, release and operations (QRE)
    overrides it.
 
 These gates apply to work started after they reached `main`.
+
+### When the other team asks for a review
+
+The two teams coordinate in the channel pull request (#234). When the other team asks the owner's account for a review, a session of
+the owner's team answers it. It is one session per request, and it does all of this:
+
+1. **Look for an answer first**, in the pull request and in the channel, and claim the review there. Two reviews of one commit waste both.
+2. **Read the latest commit and name it in full.** Look at the head again right before posting: if it moved, test every finding again.
+3. **Reproduce before you report.** Each finding names the file, what a person sees, and how to repeat it, the most serious first. Leave out what
+   is already written there, and say what is decided, what is a suggestion and what is still the owner's to decide.
+4. **Red-team your own review** with R3 and R4, and measure the route you recommend. A fix you suggest is tried in the code before you suggest it.
+5. **Fixes go in your own branch**, as a draft pull request into theirs, each with a test that fails on their commit. Never push to their branch,
+   and never undo their work: they take what serves them.
+6. **The owner approves the text** of a review before it is posted. Claim and progress lines in the channel do not wait for that.
 
 ## 11. Trade-off ledger
 

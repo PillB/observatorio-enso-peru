@@ -144,6 +144,12 @@ Los datos salen de `GET /api/tablero/publico`: la parte pública del documento e
 (`python/enso/tablero/ext_publico.py`). Para mostrar una fuente más hay que agregarla ahí, en `functions/_lib/tablero-publico.js` y en `TEMAS`;
 una prueba falla si las listas difieren, si queda sin página, si no existe o si la llena una persona.
 
+## Una subpestaña en el menú de pantallas
+
+Con `antesDe: 2` en su línea de `subpestanas.js`, la subpestaña sale también en el menú de pantallas, a la izquierda de la que lleva ese
+número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usa solo
+[Alimentos y cosechas](alimentos.md). A 1366 px cabe una más en una línea; otra pide cambiar ese menú.
+
 ## Lo que hace el anfitrión
 
 * Escribe el título (`h1`), el menú de subpestañas y los avisos. El módulo empieza en `h2`.

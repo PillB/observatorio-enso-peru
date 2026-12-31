@@ -211,3 +211,31 @@ def test_unreachable_repository_says_why():
     bs.acquire(_Down(), {"bulletins": []}, log, date(2026, 10, 26))
     (_, code, message), = log.events
     assert code == "bsobp-unreachable" and "(conexión: ConnectError: [Errno -2] Name or service not known)" in message
+
+
+#: Boletín N.° 52 (21 al 27 de diciembre de 2026), leído a mano: lo que dice de cada lugar.
+DICIEMBRE = ("» En cuanto a la capa sub-superficial, en la última semana, las estaciones fijas de IMARPE a 7 mn frente a Paita y 15 mn frente a Chicama (Figura 7) indicaron "
+             "la presencia de ATS con temperaturas de 28 a 29 °C sobre los 30 m y anomalías de +11 °C en Paita, mientras que en Chicama se detectó la influencia de las AES "
+             "y la presencia de anomalías de +12 °C entre los 30-100 m de profundidad. A mayores distancias de la costa (< 100 mn), frente a Paita (Figura 8a) el calentamiento "
+             "anómalo alcanzó +11,5 °C y se profundizó hasta los 350 m con anomalías de hasta +0,5 °C.")
+
+
+def test_each_site_keeps_its_own_layer_and_instrument():
+    """Chicama salía «sobre los 30 m», que es la capa de Paita, y lo medido lejos de la costa salía como de una estación fija."""
+    d = bs.parse([f"Año 11, N° 52 Semana 52: 21 - 27 de diciembre de 2026\n{DICIEMBRE}\nFigura 1"])["sites"]
+    assert (d["Chicama"]["anomaly"], d["Chicama"]["layer"], d["Chicama"]["depth"], d["Chicama"]["platform"]) == (12.0, "entre los 30-100 m", 100.0, "estacion_fija")
+    assert (d["Paita"]["anomaly"], d["Paita"]["layer"], d["Paita"]["platform"]) == (11.5, "hasta los 350 m", None)
+
+
+@pytest.mark.parametrize("frase, espera", [
+    ("la anomalía subsuperficial alcanzó +3 °C frente a Paita por debajo de los 50 m.", {"Paita": 50.0}),
+    ("en los primeros 40 m de profundidad, en Paita la anomalía subsuperficial alcanzó +7 °C, y en Chicama, +5 °C.", {"Paita": 40.0, "Chicama": 40.0}),
+    ("la anomalía subsuperficial alcanzó +7 °C sobre los 30 m en Paita, mientras que en Chicama llegó a +5 °C.", {"Paita": 30.0, "Chicama": None})])
+def test_a_shared_layer_reaches_both_sites_and_the_other_ones_does_not(frase, espera):
+    d = bs.parse([f"Año 11, N° 52 Semana 52: 21 - 27 de diciembre de 2026\n» {frase}\nFigura 1"])["sites"]
+    assert {s: v["depth"] for s, v in d.items()} == espera
+
+
+def test_a_sentence_of_the_second_of_two_figures_keeps_the_instrument():
+    uno, dos = "la estación fija registró calor (Figuras 7 y 8).", "La anomalía subsuperficial alcanzó +3 °C frente a Paita sobre los 50 m (Figura 8)."
+    assert bs.parse([f"Año 11, N° 52 Semana 52: 21 - 27 de diciembre de 2026\n» {uno} {dos}\nFigura 1"])["sites"]["Paita"]["platform"] == "estacion_fija"
