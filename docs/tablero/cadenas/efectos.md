@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 2, 31 de diciembre de 2026, 16:10 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 3, 31 de diciembre de 2026, 18:25 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -147,7 +147,20 @@ El estimador sale como una sola función que recibe la tabla larga del contrato 
 2. Correr la prueba de azar **sin** ver la estimación verdadera: da el tamaño mínimo que se puede detectar.
 3. Recién ahí, estimar E1, E2, E3 y E7. E4 y E5 cuando haya historia de vías. E6 y E8 al final.
 
+### ¿Los rezagos del resultado tuercen la respuesta en temporadas cortas?
+
+Con efectos fijos por provincia, mes y campaña, los cuatro rezagos de las toneladas quedan correlacionados con el error, y el sesgo crece cuando cada grupo tiene pocas semanas. Una provincia que solo despacha
+diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con datos inventados de respuesta conocida:
+
+* **Qué se inventa:** los mismos años, provincias y calendario; temporadas de 10, 20 y 52 semanas; persistencia de 0, 0,5 y 0,9; lluvia que se repite de una semana a otra. 500 paneles por caso.
+* **Qué se compara:** (a) con cuatro rezagos del resultado; (b) sin ellos, con errores por departamento; (c) con ellos y corregido partiendo las campañas en dos mitades.
+* **Pasa si**, en cada semana de 0 a 12 y en el acumulado de 0 a 8, el sesgo es menor que el 5 % del efecto máximo y el rango de 95 % contiene la verdad entre 93 y 97 veces de cada 100.
+* **Si (a) no pasa** en temporadas cortas, el principal es el que sí pase, (b) antes que (c). Se elige con datos inventados y se anota aquí antes de abrir los reales.
+* **Con los datos reales** se publican (a) y (b). Si se apartan más de un tercio del efecto, el enlace no llega a `efecto`.
+* Las semanas en que la provincia no despacha por calendario no entran: ahí no hay nada que la lluvia pueda cortar.
+
 ## Cambios
 
+* v3, 31 dic 2026, 18:25: se agrega cómo se comprueba el sesgo de los rezagos en temporadas cortas, a pedido de quien coordina. Sin haber estimado nada.
 * v2, 31 dic 2026, 16:10: se ajusta al protocolo de Validación (episodios, vara de los placebos, 2026 entero como réplica, remuestreo por grupos). Sin haber estimado nada.
 * v1, 31 dic 2026, 16:08: primera versión.
