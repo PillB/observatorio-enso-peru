@@ -14,6 +14,7 @@ import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
+import { COMPLETO, conTexto } from './texto-nivel.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
 import { esPersonalizado, notaPronostico, vistaPronostico } from './pronostico-vista.js';
@@ -58,7 +59,7 @@ function segundo(x) {
 }
 /** En un periodo, hasta qué día llega, si ya pasaron varios: el selector promete «la última semana» y la fuente puede ir atrás. */
 const DIAS_ATRAS = 3;
-const hastaCuando = ({ tramo, boletin }, ahora) => (tramo && !boletin && tramo.hasta <= sumaDias(diaLima(ahora), -DIAS_ATRAS) ? html` <span class="tb-junto">· al ${fechaCorta(tramo.hasta)}</span>` : '');
+const hastaCuando = ({ tramo, boletin, ...x }, ahora) => (tramo && !boletin && tramo.hasta <= sumaDias(diaLima(ahora), -DIAS_ATRAS) ? html` <span class="tb-junto">${antesHay(x) ? '· ' : ''}al ${fechaCorta(tramo.hasta)}</span>` : '');
 const deCuando = (x, ahora) => (x.tramo ? hastaCuando(x, ahora) : x.hora && !x.deSemana ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
 /** «del 13 al 19 dic» en la tarjeta es «13–19 dic»: entero, en su ventana. */
 const enCorto = (dice = '') => dice.replace(/^del (\d+) al (\d+)/, '$1–$2');
@@ -105,14 +106,16 @@ const queEs = (x) => html`${x.hay ? rotuloDe(x) : ''}${x.formula ? html`<em clas
 const une = (a, b) => [a, b].filter(Boolean).join(/\.$/.test(a || '') ? ' ' : '; ');
 /** El renglón de abajo. En las enfermedades, cuántos departamentos van en rojo cabe ahí; en los demás va junto a qué se cuenta. */
 /** Lo que falta o pasa ahora: en una pantalla baja no cabe, y queda en su «i». */
-const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinPartir(x.aparte.corto)}</span>` : '');
+/** Lo que va delante en el mismo renglón. Vacío, el punto o el punto y coma que separa quedaba suelto: «; sin dato de Piura». */
+const antesHay = (x) => x.sinFalla || x.extra || x.velocidad;
+const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">${antesHay(x) ? '; ' : ''}${sinPartir(x.aparte.corto)}</span>` : '');
 /** En uno que eligió la persona, el cambio de la semana ya va al lado de la flecha. */
 const sinRepetir = (x) => (esPersonalizado(x) && x.cambio ? x.extra.replace(/; [^;]*\(vs semana anterior\)/, '') : x.extra);
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(sinRepetir(x))))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
   : html`${peores(x.semaforo)}<small>${x.sinFalla ? sinPartir(x.sinFalla) : veloz(x.extra, x)}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}${vistaPronostico(x, ahora)}</div>`;
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}${vistaPronostico(x, ahora)}${x.alDetalle ? html`<p class="tb-nota-n">${x.alDetalle}</p>` : ''}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -281,12 +284,12 @@ function dondeVaLoDemas(t, { grandes, lineas, suelta }) {
   if (suelta && lineas && sobraUna(grandes)) return { al: html`<div class="tb-al-lado">${lineas}${masDe(t, false)}</div>`, abajo: '' };
   return { al: '', abajo: html`${lineas}${masDe(t)}` };
 }
-/** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
-export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
-  const grandes = t.numeros.filter((x) => !x.linea), lineas = renglones(t.numeros.filter((x) => x.linea), ahora);
+/** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. ``texto``: cuánto dice cada número (texto-nivel.js). */
+export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '', texto = COMPLETO } = {}) => {
+  const numeros = conTexto(t.numeros, texto, ahora), grandes = numeros.filter((x) => !x.linea), lineas = renglones(numeros.filter((x) => x.linea), ahora);
   const { al, abajo } = dondeVaLoDemas(t, { grandes, lineas, suelta: !filas && !partido });
   return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button>${comparado(t.numeros)}</h3>${etiqueta(t, ahora)}</div>
-  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : rejilla(grandes, { ahora, filas, puesto, al })}${deQueFecha(grandes)}<div class="tb-renglones">${abajo}</div>${rojosAparte(t)}${tapado(t.color)}</li>`;
+  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : rejilla(grandes, { ahora, filas, puesto, al })}${deQueFecha(grandes)}<div class="tb-renglones">${abajo}</div>${rojosAparte({ ...t, numeros })}${tapado(t.color)}</li>`;
 };
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
