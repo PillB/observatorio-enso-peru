@@ -29,10 +29,10 @@ del de la tarde, lo tapaba. Y un formulario abierto en la mañana y enviado en l
 
 | Cómo podría fallar | Qué pasa |
 |---|---|
-| 1. El dato que vale quedó con una hora equivocada y ya nadie lo puede corregir hacia atrás | Trade-off T950 |
+| 1. El dato que vale quedó con una hora equivocada y ya nadie lo puede corregir hacia atrás | Trade-off T955 |
 | 2. El reporte viejo gasta un número de revisión y el siguiente choca, o repetir el envío agrega otra fila | Fixed: el que sigue entra y el repetido no se duplica, `tablero_ultima_version.test.mjs` |
 | 3. La persona guarda, no ve su dato en el Tablero y lo escribe otra vez | Fixed: se avisa antes y se dice al guardar, `tablero_ultima_version.test.mjs` |
-| 4. Un reloj atrasado manda al historial una corrección de ahora | Trade-off T951 |
+| 4. Un reloj atrasado manda al historial una corrección de ahora | Trade-off T956 |
 | 5. Otra persona guarda algo más nuevo mientras se escribe | Fixed: «Guardar la mía» vuelve a comparar las horas, `tablero_ultima_version.test.mjs` |
 
 Lo demás que se probó ya estaba bien: una fecha futura se rechaza, un lote con una fila mala no guarda ninguna, lo vencido dice «Sin dato» y lo último
@@ -42,8 +42,8 @@ con su día, y a la medianoche de Lima «07:00» pasa a «ayer 07:00» sin volve
 
 | N.º | Fecha | Decisión | Qué se pierde | Por qué | Cuándo revisarla |
 |---|---|---|---|---|---|
-| T950 | 2026-12-31 | Un dato con hora de antes nunca reemplaza a uno más nuevo, sin excepciones | Si el nuevo tenía mal la hora, hay que guardarlo otra vez con la de ahora | Una excepción deja otra vez que lo viejo pase por lo de ahora | Si alguien tiene que corregir una hora hacia atrás más de una vez al mes |
-| T951 | 2026-12-31 | Hasta 5 minutos antes se toma como el mismo reporte y vale el último que se guardó | Dos reportes distintos con menos de 5 minutos entre sí pueden quedar al revés | Es la medida que ya se admite para un reloj adelantado | Si se empieza a reportar cada pocos minutos |
-| T952 | 2026-12-31 | Se pregunta por la hora si el formulario pasó más de una hora abierto. El plazo es provisional | Uno abierto 50 minutos no pregunta, y el servidor no puede saber que el texto era de antes | Preguntar siempre enseña a aceptar sin leer | Con el uso real |
-| T953 | 2026-12-31 | «Ayer» sigue tomando, de lo que ya se sabía a esa hora, lo último que se escribió | Un reporte aún más viejo, escrito después, puede cambiar la comparación con ayer. Nunca lo que se ve ahora | Así se corrige hoy lo de ayer, que ya estaba decidido; ordenar por hora obliga a leer el historial completo | Si la comparación con ayer se usa para decidir |
-| T954 | 2026-12-31 | En el historial, el que llegó tarde aparece arriba, con la hora del dato y la de guardado, sin una marca | Hay que mirar las dos horas para entenderlo | Una marca es algo nuevo en pantalla, y su lugar se acuerda antes | Cuando se acuerde dónde va la hora de la última actualización |
+| T955 | 2026-12-31 | Un dato con hora de antes nunca reemplaza a uno más nuevo, sin excepciones | Si el nuevo tenía mal la hora, hay que guardarlo otra vez con la de ahora | Una excepción deja otra vez que lo viejo pase por lo de ahora | Si alguien tiene que corregir una hora hacia atrás más de una vez al mes |
+| T956 | 2026-12-31 | Hasta 5 minutos antes se toma como el mismo reporte y vale el último que se guardó | Dos reportes distintos con menos de 5 minutos entre sí pueden quedar al revés | Es la medida que ya se admite para un reloj adelantado | Si se empieza a reportar cada pocos minutos |
+| T957 | 2026-12-31 | Se pregunta por la hora si el formulario pasó más de una hora abierto. El plazo es provisional | Uno abierto 50 minutos no pregunta, y el servidor no puede saber que el texto era de antes | Preguntar siempre enseña a aceptar sin leer | Con el uso real |
+| T958 | 2026-12-31 | «Ayer» sigue tomando, de lo que ya se sabía a esa hora, lo último que se escribió | Un reporte aún más viejo, escrito después, puede cambiar la comparación con ayer. Nunca lo que se ve ahora | Así se corrige hoy lo de ayer, que ya estaba decidido; ordenar por hora obliga a leer el historial completo | Si la comparación con ayer se usa para decidir |
+| T959 | 2026-12-31 | En el historial, el que llegó tarde aparece arriba, con la hora del dato y la de guardado, sin una marca | Hay que mirar las dos horas para entenderlo | Una marca es algo nuevo en pantalla, y su lugar se acuerda antes | Cuando se acuerde dónde va la hora de la última actualización |
