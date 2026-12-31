@@ -221,14 +221,21 @@ def test_una_semana_de_la_historia_no_mira_los_dias_que_vinieron_despues(filas):
     dia = date(2026, 12, 12)
     def arma_con(l_ciudades, l_mayor, l_ingreso):
         p, _ = arma.precios(l_ciudades)
-        return historia.semana({**p, **arma.en_lima(l_mayor)}, arma.toneladas(l_ingreso), dia)
+        return historia.semana({**p, **arma.en_lima(l_mayor)}, arma.toneladas(l_ingreso), dia, historia.reportes(l_ingreso, dia))
     todo = arma_con(filas["ciudades"], filas["mayor"], filas["ingreso"])
     entonces = arma_con(*([x for x in filas[c] if x[0] <= dia] for c in ("ciudades", "mayor", "ingreso")))
     assert todo == entonces and todo["datosHasta"] == "2026-12-12"
 
 
-def test_lo_que_entra_a_lima_son_siete_dias_y_los_mismos_siete_de_cuatro_semanas_antes(filas):
+def test_lo_que_entra_a_lima_son_siete_dias_y_los_mismos_siete_de_cuatro_semanas_antes():
     dia = date(2026, 12, 12)
     dias = {dia - timedelta(days=k): 10.0 for k in range(60)} | {dia - timedelta(days=28 + k): 20.0 for k in range(7)} | {dia + timedelta(days=1): 999.0}
-    p, _ = arma.precios(filas["ciudades"])
-    assert historia.semana({**p, **arma.en_lima(filas["mayor"])}, {"Papa": dias}, dia)["entra"] == [70.0, 140.0]
+    assert historia.entra({"Papa": dias}, dia, {}) == [70.0, 140.0]
+
+
+def test_un_mercado_que_no_reporto_el_sabado_cuenta_hasta_su_ultimo_dia_y_no_como_cero():
+    dia, uno = date(2026, 12, 12), timedelta(days=1)
+    arroz = {dia - uno * k: 10.0 for k in range(1, 60)}
+    assert historia.entra({"Arroz": arroz}, dia, {"Arroz": dia - uno}) == [70.0, 70.0]
+    assert historia.entra({"Arroz": arroz}, dia, {"Arroz": dia - 7 * uno}) == [0, 0], "con una semana de atraso no entra"
+    assert historia.entra({"Arroz": arroz, "Avena": arroz}, dia, {"Arroz": dia}) == [60.0, 70.0], "sin ningún reporte en cuatro semanas, tampoco"

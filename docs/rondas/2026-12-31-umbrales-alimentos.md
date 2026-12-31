@@ -12,7 +12,7 @@
 | R2 | Fuentes: OCHA (10 % al mes es un alza alta de la canasta para el PMA), guía CARI del PMA (50 y 65 % del gasto en comida), ALPS, FAO 2.c.1, y los reportes de siembras 3, 6, 7 y 8 del MIDAGRI | `test_umbrales_enlaces.py`; los 16 enlaces que usan estas fichas abren y dicen su cifra |
 | R3 | Rutas de cada decisión, abajo | las mismas |
 | R4 | Abajo, «Decision red team» | las mismas |
-| R5 | `tools/alimentos_historia.py`, `historia-alimentos.mjs`, `alimentos.mjs`, `pon-alimentos.mjs` y 25 propuestas en `propuestas.mjs` | `tablero-umbrales.test.mjs` (21) y `test_tablero_alimentos_periodos.py` |
+| R5 | `tools/alimentos_historia.py`, `historia-alimentos.mjs`, `alimentos.mjs`, `pon-alimentos.mjs` y 25 propuestas en `propuestas.mjs` | `tablero-umbrales.test.mjs` (22) y `test_tablero_alimentos_periodos.py` |
 | R6 | 16 mutaciones, cada una hace fallar una prueba. Los 134 umbrales de antes y los archivos del Tablero salen iguales, byte por byte | `prueba-pagina.mjs`: 159 fichas en computadora y teléfono, dos pestañas y pasar el archivo a otro navegador, sin fallas |
 | R7 | Visto con ojos: tres marcas tapaban la cifra que señalaban, y 15 fichas decían «el Tablero no muestra este indicador», que es falso. Corregidos | capturas antes y después |
 | R8 | Este registro y el instructivo en `docs/tablero/umbrales/README.md`. Sin revisar por DOM, QRE ni UXA | Sin prueba: es documentación |
@@ -45,3 +45,7 @@ el código de la página. Se eligió rehacerlo: 112 semanas.
 | T824 | 2026-12-31 | Las fichas llevan una foto al 30 de diciembre | El Tablero sigue y la página de los expertos no | Quien revisa necesita que el número no cambie mientras decide | En la próxima actualización de la página |
 
 **Queda.** Gap: las fichas del SIEA y del SENAMHI no tienen captura, porque sus visores no muestran la cuenta. Gap: el riesgo de cultivos y las hectáreas dañadas tienen una sola lectura.
+
+**Después, el mismo día.** El hilo de alimentos halló que el 30 de diciembre un mercado de Lima no había reportado y seis alimentos contaban como 0 toneladas (#580). La foto se rehízo con ese código: cambian
+«Alimentos que llegan menos» y el ingreso en los periodos que terminan el 30, y 7 de las 112 semanas. Ningún nivel cambia; en «Alimentos que llegan menos», el cambio alto baja de 60 a 50 % en un mes y de 40 a 30 % en un año. `tools/alimentos_historia.py` funciona con `main` y con la #580:
+`test_un_mercado_que_no_reporto_el_sabado_cuenta_hasta_su_ultimo_dia_y_no_como_cero`. Además, dos fichas de antes decían que el Tablero no las muestra, y la página de alimentos sí las muestra.

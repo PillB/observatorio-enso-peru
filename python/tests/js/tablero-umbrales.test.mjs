@@ -7,7 +7,7 @@ import { compara, iguales } from '../../../docs/tablero/auditoria/umbrales/valid
 import { visorDe } from '../../../docs/tablero/auditoria/umbrales/visor.mjs';
 import { ARREGLOS, arregla, conDice, textos } from '../../../docs/tablero/auditoria/umbrales/arreglos.mjs';
 import { conFuentes, fuentes } from '../../../docs/tablero/auditoria/umbrales/pon-fuentes.mjs';
-import { capturasDeAlimentos, delBanco, fichasDeAlimentos } from '../../../docs/tablero/auditoria/umbrales/alimentos.mjs';
+import { capturasDeAlimentos, delBanco, fichasDeAlimentos, yaEnTablero } from '../../../docs/tablero/auditoria/umbrales/alimentos.mjs';
 import { conAlza, cuenta, domingo, loQueDice, porSemana } from '../../../docs/tablero/auditoria/umbrales/historia-alimentos.mjs';
 import { conAlimentos, conFichas, soloFichas } from '../../../docs/tablero/auditoria/umbrales/pon-alimentos.mjs';
 
@@ -203,4 +203,10 @@ test('las marcas de cada captura caen dentro de la hoja y de su detalle', () => 
 test('la página publicada trae las fichas de alimentos tal como salen de sus archivos', () => {
   const html = readFileSync(new URL('../../../docs/tablero/auditoria/umbrales-del-semaforo.html', import.meta.url), 'utf8');
   assert.ok(conAlimentos(html) === html, 'faltan fichas o cambió un archivo: correr pon-alimentos.mjs, arreglos.mjs y prueba-pagina.mjs');
+});
+test('dos fichas de antes que la página de alimentos muestra ya no dicen que el Tablero no las tiene, y nada más de ellas cambia', () => {
+  const vieja = { id: 'precio-alimentos-anual', tema: 'alimentario', puntos: [['2026-10-01', 5], ['2026-11-01', 7.37]], corte: { rojo: [1] } };
+  const { hoy, mes } = yaEnTablero(vieja);
+  assert.deepEqual([hoy.v, hoy.f, 'solo' in hoy, mes.solo], ['+7,4\u00a0%', 'nov 2026', false, 1]);
+  assert.equal(yaEnTablero({ ...vieja, id: 'precio-papa' }), null);
 });

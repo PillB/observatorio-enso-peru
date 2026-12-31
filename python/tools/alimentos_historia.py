@@ -46,13 +46,30 @@ def recorta(p: dict, dia: date) -> dict:
     return {k: v for k, v in cerca.items() if v}
 
 
-def semana(p: dict, toneladas: dict, dia: date) -> dict:
+def reportes(filas: list[list], dia: date) -> dict[str, date]:
+    """alimento → el último día en que reportó su mercado, visto desde ``dia``. La función es de la #580; mientras no entre a ``main``, todos llegan a ``dia``."""
+    lee = getattr(arma, "ultimo_reporte", None)
+    return lee([x for x in filas if x[0] <= dia], dia) if lee else {}
+
+
+def _dias(dia: date, reporta: dict[str, date]) -> arma.Dias:
+    """``Dias`` pide ``reporta`` desde la #580."""
+    return arma.Dias(dia, dia, dia, *([reporta] if "reporta" in arma.Dias._fields else []))
+
+
+def entra(toneladas: dict, dia: date, reporta: dict[str, date]) -> list[float]:
+    """Toneladas de los siete días y de los mismos siete de cuatro semanas antes. Cada alimento va hasta el último reporte de su mercado: sin reporte no es cero."""
+    falta = date.min if reporta else dia
+    llega = {a: min(dia, reporta.get(a, falta)) for a in toneladas}
+    van = [(dias, arma.tramos(llega[a])["semanas4"]) for a, dias in toneladas.items() if dia - llega[a] < timedelta(days=7)]
+    return [round(sum(arma._suma(dias, t[k]) for dias, t in van), 1) for k in (0, 1)]
+
+
+def semana(p: dict, toneladas: dict, dia: date, reporta: dict[str, date]) -> dict:
     cerca = recorta(p, dia)
-    cuadro = arma.periodo(cerca, toneladas, "semanas4", arma.Dias(dia, dia, dia))
-    ahora, antes = arma.tramos(dia)["semanas4"]
-    entra = [round(sum(arma._suma(dias, t) for dias in toneladas.values()), 1) for t in (ahora, antes)]
+    cuadro = arma.periodo(cerca, toneladas, "semanas4", _dias(dia, reporta))
     return {"schema": arma.ESQUEMA, **dict.fromkeys(("datosHasta", "mayorHasta", "limaHasta"), dia.isoformat()), "hasta": arma.ultimos_dias(cerca), "semanas": {},
-            "periodos": {"semanas4": cuadro, "semana": cuadro}, "entra": entra}
+            "periodos": {"semanas4": cuadro, "semana": cuadro}, "entra": entra(toneladas, dia, reporta)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -62,8 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     with httpx.Client(timeout=120) as cliente:
         ciudades, mayor, lima = (baja(cliente, t, hoy) for t in (siea.CIUDADES, siea.PRECIOS_LIMA, siea.INGRESO_LIMA))
     p, imposibles = arma.precios(ciudades)
-    toneladas = arma.toneladas(x for x in lima if x[0] < hoy)
-    salen = {d.isoformat(): semana({**p, **arma.en_lima(mayor)}, toneladas, d) for d in sabados(hoy)}
+    cerradas = [x for x in lima if x[0] < hoy]
+    toneladas, juntos = arma.toneladas(cerradas), {**p, **arma.en_lima(mayor)}
+    salen = {d.isoformat(): semana(juntos, toneladas, d, reportes(cerradas, d)) for d in sabados(hoy)}
     salida.write_text(json.dumps(salen, ensure_ascii=False), encoding="utf-8")
     print(f"{len(salen)} semanas, del {min(salen)} al {max(salen)}; {len(imposibles)} precios imposibles saltados")
     return 0

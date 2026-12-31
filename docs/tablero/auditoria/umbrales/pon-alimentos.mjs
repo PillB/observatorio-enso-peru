@@ -3,7 +3,7 @@
 // Uso: node pon-alimentos.mjs entrada.html salida.html  (antes: historia-alimentos.mjs y docs/tablero/umbrales/genera.mjs; después: arreglos.mjs)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { capturasDeAlimentos, fichasDeAlimentos, imagenes } from './alimentos.mjs';
+import { capturasDeAlimentos, fichasDeAlimentos, imagenes, yaEnTablero } from './alimentos.mjs';
 import { fuentes } from './pon-fuentes.mjs';
 
 const TEMA = 'alimentario', HORA = '3:06 p. m.';
@@ -34,11 +34,13 @@ function revisa(kpis, caps, imgs, f, umbrales) {
   sinEso(ids, (id) => umbrales[id], 'Fichas sin umbral en docs/tablero/umbrales/umbrales.json (corra saca-datos.mjs y genera.mjs)');
   sinEso(pide, (c) => caps[c] && imgs[c], 'Capturas citadas que no están');
 }
+/** Dos fichas de antes que la página de alimentos también muestra: sin esto dirían que el Tablero no las tiene. No cambia ni su dato ni su corte. */
+const conTablero = (kpis) => kpis.map((k) => { const visor = yaEnTablero(k); return visor ? { ...k, visor } : k; });
 const deDisco = () => JSON.parse(readFileSync(new URL('../../umbrales/umbrales.json', import.meta.url), 'utf8'));
 /** Primera pasada, para sacar las series con que se calculan los umbrales: solo pone las fichas. */
 export const soloFichas = (html, nuevas = fichasDeAlimentos()) => { const d = lee(html, 'DATOS'); return pon(html, 'DATOS', { ...d, kpis: conFichas(d.kpis, nuevas) }); };
 export function conAlimentos(html, { nuevas = fichasDeAlimentos(), caps = capturasDeAlimentos(HORA), imgs = imagenes(), f = fuentes(), umbrales = deDisco() } = {}) {
-  const d = lee(html, 'DATOS'), kpis = conFichas(d.kpis, nuevas), datos = { ...d, caps: { ...d.caps, ...caps }, kpis }, todas = { ...lee(html, 'CAPS64'), ...imgs };
+  const d = lee(html, 'DATOS'), kpis = conTablero(conFichas(d.kpis, nuevas)), datos = { ...d, caps: { ...d.caps, ...caps }, kpis }, todas = { ...lee(html, 'CAPS64'), ...imgs };
   revisa(kpis, datos.caps, todas, f, umbrales);
   const { logos } = lee(html, 'FUENTES'), van = Object.fromEntries(kpis.map((k) => [k.id, umbrales[k.id]]));
   return [['DATOS', datos], ['CAPS64', todas], ['FUENTES', { ...f, logos }], ['UMBRALES', van]].reduce((h, [n, x]) => pon(h, n, x), html);

@@ -152,6 +152,14 @@ const reglas = () => [
 /** Las 25 fichas, en el orden en que se muestran. */
 export const fichasDeAlimentos = (foto = lee('alimentos-historia.json')) => [...semanal(foto), ...mensual(foto.banco), ...SIEMBRAS.map(siembra), ...danados(), ...riesgos(foto.generales), ...reglas()];
 
+const YA = { 'precio-alimentos-anual': ['alza de los alimentos en un año, en Lima', 1, '+'], 'inseguridad-alimentaria': ['de la población tuvo inseguridad alimentaria moderada o severa en 2025', 1, ''] };
+/** Lo que el Tablero dice de una ficha de antes, con el último número de la propia ficha; nada si no es una de ellas. */
+export function yaEnTablero(k) {
+  const x = YA[k.id]; if (!x) return null;
+  const [que, dec, signo] = x, [dia, v] = k.puntos.at(-1);
+  return igual(`${signo}${num(v, dec)}\u00a0%`, que, k.id === 'inseguridad-alimentaria' ? 'Año 2025' : delMes([dia]));
+}
+
 // --- Las capturas. Las marcas van en partes de la hoja; las del detalle se sacan de las mismas con el recorte.
 const HOJA = { w: 1241, a: 1754 }, H = '31 de diciembre, ';
 const CAPTURAS = {

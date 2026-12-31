@@ -3201,17 +3201,17 @@
    ],
    "mes": [
     5,
-    60
+    50
    ],
    "ano": [
     5,
-    40
+    30
    ]
   },
   "puntos": false,
   "minimo": 5,
   "pieNivel": "Calculado con su propia historia. Cuántos de hasta 18 alimentos entraron a Lima 10 % menos en cuatro semanas. Navidad y Año Nuevo bajan el ingreso de casi todos: en esas semanas conviene mirar «Último mes». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 6 y 19 de cada 20, de 10; redondeado, 6 y 10. Lo más alto fue 14 (29 dic 2024).",
-  "pieCambio": "Se comparó cada semana con la anterior (50 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 40 %: quedan 5 y 40 %; cada 4 semanas con las 4 anteriores (48 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 60 %: quedan 5 y 60 %; cada fecha con la misma del año anterior (25 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 34,9 %: quedan 5 y 40 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 alimentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+  "pieCambio": "Se comparó cada semana con la anterior (50 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 40 %: quedan 5 y 40 %; cada 4 semanas con las 4 anteriores (48 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 54 %: quedan 5 y 50 %; cada fecha con la misma del año anterior (25 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 34,2 %: quedan 5 y 30 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 alimentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
  },
  "alimentos-lima-cambio": {
   "nombre": "Ingreso a Lima de los alimentos básicos",
@@ -3241,7 +3241,7 @@
   "puntos": true,
   "minimo": 0,
   "pieNivel": "Calculado con su propia historia. Lo malo es que baje. Navidad y Año Nuevo bajan el ingreso de casi todo: en esas semanas conviene mirar «Último mes». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no bajaron de −3,88 y 19 de cada 20, de −11,2; redondeado, −4 y −11. Lo más bajo fue −23,9 (29 dic 2024).",
-  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 5,18 y 19 de cada 20, de 18,1: quedan 5 y 20 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 7,32 y 19 de cada 20, de 16,8: quedan 7 y 15 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 4,83 y 19 de cada 20, de 10,7: quedan 5 y 10 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Lo que cuenta es cuánto baja. Es poca historia: puede moverse al juntar más."
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 5,18 y 19 de cada 20, de 18,1: quedan 5 y 20 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 7,32 y 19 de cada 20, de 16,8: quedan 7 y 15 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 4,83 y 19 de cada 20, de 10,8: quedan 5 y 10 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Lo que cuenta es cuánto baja. Es poca historia: puede moverse al juntar más."
  },
  "alimentos-mayor-alza": {
   "nombre": "La mayor alza al por mayor en Lima",
