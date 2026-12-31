@@ -10,15 +10,16 @@ const nodo = (id, grupo) => ({ id, nombre: id, grupo, lugar: 'PE', unidad: 'u', 
 const de = (lugar, serie, usual) => ({ lugar, nombre: `lugar ${lugar}`, lat: -11, lon: -77, serie, usual });
 const cifra = (li95, li80, valor, ls80, ls95) => ({ li95, li80, valor, ls80, ls95, por: '10 mm más', unidad: '%' });
 const pruebas = () => ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9'].map((id) => ({ id, que: `la prueba ${id}`, pasa: id === 'E8' ? null : true }));
+const rivales = () => ['ultimo', 'ultimo-dia', 'estacional', 'ets', 'arima', 'promedio-4'].map((modelo, i) => ({ modelo, mejora: 5 + i }));
 const BANDA = { p05: 1, p10: 2, p25: 3, p50: 4, p75: 5, p90: 6, p95: 7 };
 const niveles = () => [0, 10, 20, 30, 40].map((nivel) => ({ nivel, valor: [0, nivel / 10], li95: [0, 0], ls95: [0, nivel / 5] }));
 const bueno = () => ({
-  schema: 'tablero-cadenas/1', demo: true, examen: { origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: [{ modelo: 'último valor', mejora: 5 }, { modelo: 'ets', mejora: 1 }], emergencia: { origenes: 26, mejora: -10, ls95: 4 } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
+  schema: 'tablero-cadenas/1', demo: true, examen: { abasto: null, precio: { modelo: 'm', usa: [], origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: rivales(), emergencia: { origenes: 26, mejora: -10, ls95: 4 } } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
   nodos: [nodo('lluvia', 'clima'), nodo('vias', 'vias'), nodo('diesel', 'combustible'), nodo('abasto', 'abasto'), nodo('precio', 'precio')],
   origenes: [{ nodo: 'abasto', semanas: ['2026-12-13', '2026-12-20'], sinLugar: [0, 1], departamentos: [de('15', [1, 0], [9, 9]), de('12', [0, 2], [0, 1])], provincias: [de('1502', [1, 0], [8, 8])] }],
   enlaces: [
     { id: 'e1', de: 'lluvia', a: 'abasto', signo: -1, evidencia: 'efecto', efecto: cifra(-9, -7, -5, -3, -1), rezago: { dias: 7 }, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', frase: 'Más lluvia baja lo que llega' },
-    { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(-1, 0, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
+    { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(0.1, 0.5, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
     { id: 'e3', de: 'abasto', a: 'precio', signo: -1, evidencia: 'estudio', estudio: { cita: 'Alguien (2020)', url: 'https://ejemplo.pe/e' }, rezago: { dias: 0 }, frase: 'Según estudios, menos ingreso sube el precio' },
     { id: 'e4', de: 'vias', a: 'abasto', signo: -1, evidencia: 'sin-dato', frase: 'No hay historia de cierres para medirlo' }],
   juntos: [{ a: 'lluvia', b: 'vias', sobre: 'abasto', extra: { li95: -1, valor: 1, ls95: 3 }, extraPct: { li95: -2, valor: 1, ls95: 4 }, episodios: 8, claro: false }],
@@ -91,6 +92,27 @@ test('lo que solo va junto no se cuenta como causa', () => {
   falla('K8', (d) => { Object.assign(d.respuestas[0], { de: 'diesel', a: 'precio', evidencia: 'asociacion' }); });
 });
 
+test('lo que se midió y no se ve se dice así, y no como «suele ir con»', () => {
+  const mide = (evidencia, efecto, frase, signo = 1) => (d) => { Object.assign(d.enlaces[1], { evidencia, efecto, frase, signo }); };
+  const cruza = cifra(-1, 0, 1, 2, 3), junta = 'El diésel suele ir con el precio', nada = 'No se ve que el diésel y el precio vayan juntos';
+  falla('K4', mide('asociacion', cruza, junta), 'asociacion y su rango');
+  falla('K4', mide('asociacion', cifra(0.1, 1, 2, 3, 4), junta, -1), 'signo');
+  assert.doesNotThrow(con(mide('no-se-ve', cruza, nada)));
+  falla('K4', mide('no-se-ve', cifra(0.1, 1, 2, 3, 4), nada), 'deja fuera');
+  falla('K5', mide('no-se-ve', cruza, junta), 'no se ve');
+  falla('K5', mide('no-se-ve', cruza, 'No se ve, pero el diésel sube el precio'), 'no se ve');
+  falla('K3', (d) => { mide('no-se-ve', cruza, nada)(d); d.enlaces[1].episodios = 3; }, 'episodios'); // con tres casos, no verlo no dice nada
+  falla('K8', (d) => { mide('no-se-ve', cruza, nada)(d); Object.assign(d.respuestas[0], { de: 'diesel', a: 'precio', evidencia: 'no-se-ve' }); });
+});
+
+test('una cosa se dice una sola vez, y una firma en blanco no es una firma', () => {
+  falla('K3', (d) => { d.enlaces.push({ ...d.enlaces[3], id: 'e5', de: 'lluvia' }); }, 'mismos nodos');
+  falla('K7', (d) => { d.pronosticos.push(d.pronosticos[0]); }, 'dos pronósticos');
+  falla('K3', (d) => { d.enlaces[0].firma = '  '; }, 'firma');
+  falla('K7', (d) => { d.pronosticos[0].firma = ' '; }, 'firma');
+  falla('K7', (d) => { d.pronosticos[0].firma = true; }, 'firma');
+});
+
 test('un estudio se nombra, y lo que no tiene dato no trae cifra', () => {
   falla('K3', (d) => { delete d.enlaces[2].estudio.url; }, 'e3');
   falla('K5', (d) => { d.enlaces[2].frase = 'Menos ingreso, precio más alto'; });
@@ -120,17 +142,24 @@ test('un modelo se muestra solo si ganó: cada corte, justo dentro y justo fuera
     assert.doesNotThrow(con((d) => { donde(d)[k] = bien; }), `${k} ${bien}`);
     falla('K7', (d) => { donde(d)[k] = mal; }, 'publicable');
   };
-  const examen = (d) => d.examen, solo = (d) => d.pronosticos[0].acierto, crisis = (d) => solo(d).crisis;
+  const examen = (d) => d.examen.precio, solo = (d) => d.pronosticos[0].acierto, crisis = (d) => solo(d).crisis;
   for (const c of [['origenes', 104, 103], ['mejora', 5, 4.9], ['li95', 0.001, 0], ['cobertura80', 75, 74.9], ['cobertura80', 85, 85.1]]) corte(examen, ...c);
   for (const c of [['origenes', 104, 103], ['mejora', 0.1, 0], ['cobertura80', 70, 69.9], ['cobertura80', 90, 90.1]]) corte(solo, ...c);
   corte(crisis, 'cobertura80', 65, 64.9);
   corte(crisis, 'episodios', 1, 0);
-  corte((d) => d.examen.rivales[1], 'mejora', 0.1, 0); // no basta con ganarle al elegido de antemano
-  corte((d) => d.examen.emergencia, 'mejora', -25, -25.1);
-  corte((d) => d.examen.emergencia, 'ls95', 0, -0.1);
-  corte((d) => d.examen.emergencia, 'origenes', 1, 0);
-  for (const k of ['rivales', 'emergencia']) falla('K7', (d) => { delete d.examen[k]; }, 'publicable');
-  falla('K7', (d) => { d.examen.rivales = []; }, 'publicable');
+  corte((d) => d.examen.precio.rivales[1], 'mejora', 0.1, 0); // no basta con ganarle al elegido de antemano
+  corte((d) => d.examen.precio.emergencia, 'mejora', -25, -25.1);
+  corte((d) => d.examen.precio.emergencia, 'ls95', 0, -0.1);
+  corte((d) => d.examen.precio.emergencia, 'origenes', 1, 0);
+  for (const k of ['rivales', 'emergencia']) falla('K7', (d) => { delete d.examen.precio[k]; }, 'publicable');
+  falla('K7', (d) => { d.examen.precio.rivales = []; }, 'publicable');
+  falla('K7', (d) => { d.examen.precio.modelo = 'otro'; }, 'publicable');
+  falla('K7', (d) => { d.nodos[4].grupo = 'abasto'; }, 'publicable'); // aprobó en precios: de las toneladas no dice nada
+  falla('K7', (d) => { d.examen.precio.rivales.pop(); }, 'publicable');
+  falla('K7', (d) => { d.examen.precio.usa = ['lluvia']; }, 'publicable');
+  assert.doesNotThrow(con((d) => { d.examen.precio.usa = ['lluvia']; d.examen.precio.rivales.push({ modelo: 'sin-otros', mejora: 2 }); }));
+  falla('K1', (d) => { d.examen.precio.li95 = 9; }, 'examen');
+  falla('K1', (d) => { delete d.examen.abasto; }, 'examen');
   falla('K7', (d) => { d.examen = null; }, 'publicable');
   falla('K1', (d) => { delete d.examen; }, 'examen');
 });

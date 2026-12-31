@@ -77,8 +77,8 @@ def _lugares(de: dict[str, PorSemana], digitos: int, semanas: list[date], valida
     return [uno(c) for c in sorted(de) if len(c) == digitos]
 
 
-def _que_pesan(lugares: list[Lugar], total: Lugar) -> list[Lugar]:
-    ahora, siempre = total.pesa()
+def _que_pesan(lugares: list[Lugar], departamentos: list[Lugar]) -> list[Lugar]:
+    ahora, siempre = (sum(p) for p in zip(*(x.pesa() for x in departamentos)))
     return [x for x in lugares if x.pesa()[0] > PARTE * ahora or x.pesa()[1] > PARTE * siempre]
 
 
@@ -111,10 +111,9 @@ def _sale(x: Lugar, lugares: dict[str, dict]) -> dict:
 def arma(alimento: str, de: dict[str, PorSemana], total: dict[date, Optional[float]]) -> dict:
     """Las últimas semanas de un alimento, por departamento y por provincia. ``total``: lo que llegó, de lunes a domingo."""
     semanas, validas = sorted(total)[-SEMANAS:], {s for s, v in total.items() if v is not None}
-    departamentos, provincias = _lugares(de, 2, semanas, validas), _lugares(de, 4, semanas, validas)
-    sin_lugar = _sin_lugar(alimento, departamentos, semanas, total)
-    todo = Lugar("", [total[s] for s in semanas], [usual({k: v or 0.0 for k, v in total.items()}, s, validas) for s in semanas])
+    departamentos = [x for x in _lugares(de, 2, semanas, validas) if sum(x.pesa()) > 0]
+    provincias = _que_pesan(_lugares(de, 4, semanas, validas), departamentos)
     codigos = nombres()
-    return {"nodo": f"abasto-{alimento}", "semanas": [(s + timedelta(days=6)).isoformat() for s in semanas], "sinLugar": _red(sin_lugar),
-            "departamentos": [_sale(x, codigos) for x in departamentos if sum(x.pesa()) > 0],
-            "provincias": [_sale(x, codigos) for x in _que_pesan(provincias, todo)]}
+    return {"nodo": f"abasto-{alimento}", "semanas": [(s + timedelta(days=6)).isoformat() for s in semanas], "sinLugar": _red(_sin_lugar(alimento, departamentos, semanas, total)),
+            "departamentos": [_sale(x, codigos) for x in departamentos],
+            "provincias": [_sale(x, codigos) for x in provincias]}

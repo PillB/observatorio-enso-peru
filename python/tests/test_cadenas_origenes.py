@@ -41,14 +41,16 @@ def _historia(**lugares):
     return de, {s: float(sum(v[s] for c, v in de.items() if len(c) == 2)) for s in semanas}
 
 
+def _ultimo(lugares):
+    return [(x["nombre"], x["serie"][-1], x["usual"][-1]) for x in lugares]
+
+
 def test_se_ve_quien_dejo_de_mandar_y_lo_usual_de_los_lugares_suma_lo_usual_del_total():
     de, total = _historia(d15=(60, 5), d1502=(50, 1), d1501=(9, 4), d12=(40, 70), d1201=(39, 69), d1202=(1, 1))
     sale = o.arma("papa", de, total)
     assert sale["nodo"] == "abasto-papa" and len(sale["semanas"]) == 26 and sale["semanas"][-1] == "2026-12-27"
-    ultimo = {x["nombre"]: (x["serie"][-1], x["usual"][-1]) for x in [*sale["departamentos"], *sale["provincias"]]}
-    assert ultimo == {"Lima": (4, 9), "Junín": (70, 40), "Barranca": (1, 50), "Huancayo": (69, 39)}, "Lima provincia pisa a Lima departamento en este diccionario"
-    assert [x["usual"][-1] for x in sale["departamentos"]] == [40, 60] and set(sale["sinLugar"]) == {0}
-    assert "1202" not in {x["lugar"] for x in sale["provincias"]}, "puso 1 de cada 100: queda dentro de Junín"
+    assert _ultimo(sale["departamentos"]) == [("Junín", 70, 40), ("Lima", 5, 60)] and set(sale["sinLugar"]) == {0}
+    assert _ultimo(sale["provincias"]) == [("Huancayo", 69, 39), ("Lima", 4, 9), ("Barranca", 1, 50)], "1202 puso 1 de cada 100: queda dentro de Junín"
 
 
 def test_lo_que_viene_sin_departamento_se_dice_y_un_total_distinto_detiene():

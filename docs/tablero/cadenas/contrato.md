@@ -29,7 +29,8 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `evidencia` | Qué pide | Qué puede decir su frase |
 |---|---|---|
 | `efecto` | 8 episodios separados o más, un rango de 95 % que deja fuera el cero, [sus nueve pruebas](#las-pruebas-de-un-efecto) y la firma de quien lo revisó aparte | «sube», «baja», «empuja» |
-| `asociacion` | 4 episodios o más y una cifra con sus rangos | Tiene que decir «suele», «van juntos», «coinciden» o «a la vez». Un verbo de causa detiene el dibujo |
+| `asociacion` | 4 episodios o más y un rango de 95 % que deja fuera el cero, del mismo signo | Tiene que decir «suele», «van juntos», «coinciden» o «a la vez». Un verbo de causa detiene el dibujo |
+| `no-se-ve` | 4 episodios o más y un rango de 95 % que incluye el cero. Se midió y no se nota: es un resultado, y la pantalla dice qué tan grande podría ser | Tiene que decir «no se ve» |
 | `estudio` | La cita y su enlace | «según…» |
 | `sin-dato` | Nada, y no trae cifra | Que no se puede medir todavía |
 
@@ -64,10 +65,12 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 
 | Clase | Qué pide |
 |---|---|
-| `modelo` | En el examen de todos los alimentos juntos: 104 fechas o más (dos años enteros), 5 % menos de error que la referencia simple elegida de antemano, con un rango de 95 % que deja fuera el cero; menos error que **cada** referencia simple; una banda de 80 % que contiene de 75 a 85 de cada 100 valores; y no estar frenado por la emergencia de ahora (25 % más de error, o seguro que más). En ese alimento: menos error, y de 70 a 90. En semanas de crisis: 65 o más |
+| `modelo` | En el examen de todos los alimentos juntos: 104 fechas o más (dos años enteros), 5 % menos de error que la referencia simple elegida de antemano, con un rango de 95 % que deja fuera el cero; menos error que **cada** referencia simple, por su nombre (`ultimo`, `ultimo-dia`, `estacional`, `ets`, `arima`, `promedio-4`) y, si mira otros indicadores, que él mismo sin ellos (`sin-otros`); una banda de 80 % que contiene de 75 a 85 de cada 100 valores; y no estar frenado por la emergencia de ahora (25 % más de error, o seguro que más). En ese alimento: menos error, y de 70 a 90. En semanas de crisis: 65 o más |
 | `simple` | Repetir el último precio, u otra regla de una línea. No promete mejora: pide que su margen sea cierto. Va cuando ningún modelo le gana |
 
 **Por qué dos años.** Con 26 fechas, una banda perfecta de 80 % cae entre 75 y 85 solo 54 de cada 100 veces; con 156, 89 (cuenta binomial, con semanas independientes). Un examen corto rechaza lo bueno y deja pasar lo malo.
+
+**Un examen por pregunta.** `examen.precio` y `examen.abasto`, cada uno con el modelo que se examinó. Aprobar en precios no dice nada de las toneladas, y otro modelo no hereda la nota.
 
 ## Lo que se paga
 
