@@ -235,9 +235,8 @@ def corre(tmp_path, monkeypatch):
     """Una corrida entera sobre una carpeta. La lectura del SIEA (176 000 filas) da lo publicado; su pregunta corta sí pasa por la red."""
     red, publicado = Red(), json.loads((cli.PUBLICADO / "periodos.json").read_text(encoding="utf-8"))
     monkeypatch.setattr(cli, "_siea", lambda _c, _h: publicado)
-    hoy = date(2026, 12, 31)
 
-    def _corre(ahora=T0):
+    def _corre(ahora=T0, hoy=date(2026, 12, 31)):
         with httpx.Client(transport=httpx.MockTransport(red), headers={"User-Agent": UA}) as c:
             r = refresco.todas(cli.fuentes(c, hoy), cli._json(tmp_path / "estado.json"), cli.guardado(tmp_path), ahora)
         cli.deja(tmp_path, r, hoy)
@@ -272,7 +271,7 @@ def test_cada_pedido_lleva_solo_el_nombre_generico(corre):
 def test_la_segunda_revision_no_baja_nada_entero_ni_reescribe_los_datos(corre):
     corre()
     antes, corre.red.pedidos = {p.name: p.read_bytes() for p in corre.carpeta.iterdir()}, []
-    r = corre(T0 + CUARTO)
+    r = corre(T0 + CUARTO, date(2027, 1, 1))  # ya es otro día en Lima, y eso solo no es un dato nuevo
     assert (r.nuevos, fallas(r)) == ([], {})
     assert not [p for p in corre.red.pedidos if "nivel" in str(p.url)], "bajó una capa entera"
     assert {p.name for p in corre.carpeta.iterdir() if p.read_bytes() != antes[p.name]} == {"estado.json"}
