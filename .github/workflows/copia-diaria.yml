@@ -9,7 +9,9 @@ concurrency:
   group: copia-diaria
   cancel-in-progress: false
 jobs:
+  # Vuelve a pedirle al CDC solo si el mensaje del commit lleva «[copiar]».
   copia:
+    if: contains(github.event.head_commit.message, '[copiar]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,3 +30,25 @@ jobs:
           name: copia-diaria
           path: ${{ runner.temp }}/copia
           retention-days: 7
+  # Deja en la rama bot/semanas-2026-copia lo que guardó una corrida, sin pedir nada al CDC.
+  rama:
+    needs: copia
+    if: ${{ !cancelled() && needs.copia.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CORRIDA: ${{ needs.copia.result == 'success' && github.run_id || '53017279262' }}
+    steps:
+      - run: |
+          gh run download "$CORRIDA" --repo "$GITHUB_REPOSITORY" --name copia-diaria --dir "copia/$CORRIDA"
+          cd copia
+          git init -q -b copia
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "copia de la sala diaria del CDC, corrida $CORRIDA"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/bot/semanas-2026-copia-$CORRIDA"
