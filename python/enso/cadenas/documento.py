@@ -119,6 +119,12 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
             "serie": [[fin[s], red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
 
 
+def ultimo_dia(por_dia: dict[date, float], corte: date, decimales: int) -> dict:
+    """El último día con precio. Una media semanal llega tarde: el limón pasó de 2,17 a 5,72 soles de un día al otro, y la semana aún no lo decía."""
+    dia = max(d for d in por_dia if d <= corte)
+    return {"valor": round(por_dia[dia], decimales), "fecha": dia.isoformat()}
+
+
 def vacio(ident: str) -> dict:
     grupo, nombre, unidad, _ = FALTAN[ident]
     return {"id": ident, "nombre": nombre, "grupo": grupo, "lugar": "PE", "unidad": unidad, "hoy": {"valor": None, "motivo": "todavía no está conectada su fuente"},
@@ -156,6 +162,8 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
         for clave, alimento in ALIMENTOS.items():
             serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.serie, m.minimo), corte)
             nodos.append(nodo(f"{tipo}-{clave}", m, alimento, serie))
+            if tipo == "precio":
+                nodos[-1]["reciente"] = ultimo_dia(leidas[f"{m.serie}.{clave}"], corte, m.decimales)
             aportes.append(aporte(f"{tipo}-{clave}", serie))
             hasta.append(max(serie) + timedelta(days=6))
             if tipo == "abasto":

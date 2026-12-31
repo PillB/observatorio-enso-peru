@@ -52,8 +52,9 @@ function portada(doc) {
   for (const l of ['nodos', 'origenes', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
 }
 
-/** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
+/** Una lectura sin valor se dice con null y su motivo; nunca con 0. ``reciente`` es el último día suelto, que puede ir después de la última semana entera. */
 function lectura(n) {
+  exige(!n.reciente || (num(n.reciente.valor) && esFecha(n.reciente.fecha) && n.reciente.fecha >= n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no trae valor`);
   exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
   exige(!n.normal || (num(n.normal.valor) && n.normal.como), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }

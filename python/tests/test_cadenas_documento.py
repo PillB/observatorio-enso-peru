@@ -155,3 +155,11 @@ def test_el_documento_dice_de_donde_salieron_las_toneladas(carpeta):
     papa = _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["origenes"], "nodo", "abasto-papa")
     assert [(x["nombre"], x["serie"]) for x in papa["departamentos"]] == [("Lima", [70, 140, 140, 140, 56])]
     assert [x["nombre"] for x in papa["provincias"]] == ["Barranca"] and papa["semanas"][-1] == "2026-12-27"
+
+
+def test_el_precio_trae_tambien_su_ultimo_dia_suelto(carpeta):
+    """La fixture llega al martes 29. Lo de después del corte no entra."""
+    doc = d.arma(carpeta, date(2026, 12, 28), AHORA)
+    assert _por(doc["nodos"], "id", "precio-papa")["reciente"] == {"valor": 3, "fecha": "2026-12-28"}
+    assert "reciente" not in _por(doc["nodos"], "id", "abasto-papa"), "las toneladas de un día no se comparan con las de una semana"
+    assert d.ultimo_dia({LUNES: 1.234, LUNES + timedelta(days=1): 9.0}, LUNES, 2) == {"valor": 1.23, "fecha": "2026-12-21"}

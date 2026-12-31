@@ -42,6 +42,14 @@ test('un hueco se dice con su motivo y no es un cero', () => {
   falla('K2', (d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, fuente: null }); }, 'fuente'); // tiene historia: de alguien es
 });
 
+test('el último día suelto puede ir después de la semana, nunca antes', () => {
+  const pon = (reciente) => (d) => { d.nodos[4].reciente = reciente; };
+  for (const fecha of ['2026-12-20', '2026-12-23']) assert.doesNotThrow(con(pon({ valor: 5, fecha })));
+  falla('K2', pon({ valor: 5, fecha: '2026-12-19' }), 'último día');
+  falla('K2', pon({ fecha: '2026-12-23' }), 'último día');
+  falla('K2', pon({ valor: 5, fecha: '2026-12-32' }), 'último día');
+});
+
 test('fechas: inexistente, repetida o posterior a los datos', () => {
   falla('K2', (d) => { d.nodos[0].serie[0][0] = '2026-02-31'; });
   falla('K2', (d) => { d.nodos[0].serie[0][0] = '2026-12-20'; });
@@ -159,6 +167,7 @@ test('un modelo se muestra solo si ganó: cada corte, justo dentro y justo fuera
   falla('K7', (d) => { d.examen.precio.usa = ['lluvia']; }, 'publicable');
   assert.doesNotThrow(con((d) => { d.examen.precio.usa = ['lluvia']; d.examen.precio.rivales.push({ modelo: 'sin-otros', mejora: 2 }); }));
   falla('K1', (d) => { d.examen.precio.li95 = 9; }, 'examen');
+  falla('K1', (d) => { delete d.examen.precio.usa; }, 'examen');
   falla('K1', (d) => { delete d.examen.abasto; }, 'examen');
   falla('K7', (d) => { d.examen = null; }, 'publicable');
   falla('K1', (d) => { delete d.examen; }, 'examen');
