@@ -3,6 +3,8 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { giro } from './cifras.js';
+import { esPersonalizado } from './pronostico-vista.js';
+import { cifraDelCambio } from './tendencia-indicador.js';
 import { fechaCorta } from './tiempo.js';
 import { conSigno } from './variacion-vista.js';
 
@@ -51,6 +53,9 @@ export function variacionDe(x, ahora) {
   return /\d %/.test(x.extra || '') && x.deSemana ? '' : porFlecha(x, ahora);
 }
 
+/** En un número que eligió la persona, la cifra del cambio va al lado de su flecha («▲ +5 % (vs semana anterior)»): en el texto saldría dos veces. */
+const conFlecha = (x, ahora) => Boolean(esPersonalizado(x) && !x.viejo && giro(x.cambio, ahora) && cifraDelCambio(x.cambio));
+const deLaFlecha = ({ variacion }) => (variacion ? { ...variacion, noviembre: null } : null); // hasta qué día llega
 /** Quién no informó o dónde no queda nada («sin dato de Piura», «sin UCI libre: Loreto») va en el mismo renglón: aparte, una pantalla baja lo esconde (tb-aparte). */
 function conAparte(x) {
   const donde = ['sinFalla', 'velocidad'].find((k) => x[k]) || 'extra'; // al final de lo último que la tarjeta escribe
@@ -60,11 +65,14 @@ function conAparte(x) {
 const soloFallecidos = (x) => (x.victimas ? { ...x, corto: '', extra: junta(...x.extra.split('; ').filter((p) => !p.endsWith(', al menos'))) } : x);
 /** La cifra, su título y su variación. Sin las clases de enfermedad: sus renglones son para lo que aquí no va. */
 function esencial(de, ahora) {
-  const x = soloFallecidos(de), varia = x.sinFalla ? '' : variacionDe(x, ahora);
-  return { ...x, extra: junta(sumaDe(x), enSignos(extraDe(x)), varia), velocidad: '', acumulado: '', desdeNov: '', enSemana: '', variacion: null, fallecidos: null, boletin: false, tramo: x.boletin && x.variacion ? null : x.tramo, hora: x.viejo ? x.hora : null };
+  const x = soloFallecidos(de), flecha = conFlecha(x, ahora), varia = x.sinFalla || flecha ? '' : variacionDe(x, ahora);
+  return { ...x, extra: junta(sumaDe(x), enSignos(extraDe(x)), varia), velocidad: '', acumulado: '', desdeNov: '', enSemana: '', variacion: flecha ? deLaFlecha(x) : null, fallecidos: null, boletin: false, tramo: x.boletin && x.variacion ? null : x.tramo, hora: x.viejo ? x.hora : null };
 }
 /** Una enfermedad ya va en corto: solo se le quita el segundo porcentaje. */
-const breve = (x) => (x.boletin ? { ...x, ...(x.variacion && { variacion: { ...x.variacion, noviembre: null } }) } : { ...x, extra: extraDe(x) });
+function breve(x, ahora) {
+  const velocidad = conFlecha(x, ahora) && /\d (?:%|puntos?)/.test(x.velocidad) ? '' : x.velocidad;
+  return x.boletin ? { ...x, velocidad, variacion: deLaFlecha(x) } : { ...x, velocidad, extra: extraDe(x) };
+}
 /** En un renglón, lo breve también donde cabe lo entero. */
 const enRenglon = (x) => ({ ...x, corto: '', que: '', extra: x.breve, velocidad: '', hora: null, tramo: null, viejo: x.viejo || x.tramo?.atraso > 1 });
 /** Los pedazos de ``dice`` que ``ya`` no trae: lo mismo dos veces no es más detalle. */
@@ -83,7 +91,7 @@ function deUno(x, nivel, ahora) {
   if (nivel === DETALLE) return detalle(x);
   if (!x.hay) return x; // qué falta se dice siempre
   if (x.linea) return enRenglon(x);
-  return conAparte(nivel === ESENCIAL ? esencial(x, ahora) : breve(x));
+  return conAparte(nivel === ESENCIAL ? esencial(x, ahora) : breve(x, ahora));
 }
 /** Los números de un tema con ese texto. Con el de siempre, los mismos. */
 export const conTexto = (numeros, nivel, ahora) => (nivel === COMPLETO ? numeros : numeros.map((x) => deUno(x, nivel, ahora)));

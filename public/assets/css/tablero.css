@@ -315,7 +315,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 /* «Cuánto texto» (texto-nivel.js): en lo esencial queda qué está en rojo, y no dónde; con detalle, la nota va debajo de su cifra, a todo el ancho. */
 .tb-texto-1 .tb-tema-mas:not(.tb-en-linea) .tb-mas-texto { display: none; } .tb-kpi:has(> .tb-nota-n) { flex-wrap: wrap; row-gap: 0; align-content: flex-start; }
 .tb-nota-n { order: 3; flex: 1 0 100%; margin: 0 0 0.25rem; font-size: var(--tb-s); line-height: 1.25; color: var(--fg-2); overflow-wrap: anywhere; }
-.tb-giro ~ .tb-nota-n { padding-right: 26px; } /* la flecha, que va fuera del flujo, le caía encima */
+.tb-kpi:not(.tb-kpi-elegido) > .tb-giro ~ .tb-nota-n { padding-right: 26px; } /* la flecha, que va fuera del flujo, le caía encima */
 .tb-texto-4 .tb-en-linea .tb-entero { display: inline; } .tb-texto-4 .tb-en-linea .tb-breve { display: none; }
 .tb-mas-corto .tb-mas-texto { display: none; } /* con dos o más, cuáles son; qué dicen, al abrir el tema */
 .tb-sala :is(.tb-num small, .tb-kpi-f .tb-certeza, .tb-anio) { display: none; } .tb-sala .tb-cuando { color: var(--fg-2); line-height: 1; }
@@ -443,6 +443,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-d-tira .tb-tema, .tb-d-matriz .tb-tema { border-bottom: 0; justify-content: flex-start; }
   .tb-d-tira .tb-nums:not(.tb-nums-4), .tb-d-matriz .tb-nums:not(.tb-nums-4) { grid-template-columns: minmax(0, 1fr); }
   .tb-d-tira .tb-num, .tb-d-matriz .tb-num { display: block; } /* el texto va debajo de la cifra: al lado le quedarían tres palabras por renglón */
+  html:not(.tb-sala) :is(.tb-d-tira, .tb-d-matriz) .tb-num > span:last-child { display: block; } /* la caja del texto empieza después de la cifra, no en la línea de base anterior */
   .tb-d-tira, .tb-d-matriz { --tb-n: 1.35rem; --tb-t: 0.8rem; --tb-s: 0.78rem; } .tb-d-tira .tb-kpi .tb-num > b, .tb-d-matriz .tb-kpi .tb-num > b { display: block; text-align: left; }
   .tb-d-tira .tb-num .tb-lejos, .tb-d-matriz .tb-num .tb-lejos { display: none; } .tb-d-tira .tb-muertes, .tb-d-matriz .tb-muertes { display: inline; }
   .tb-d-tira .tb-kpi, .tb-d-matriz .tb-kpi { align-items: flex-start; } :is(.tb-d-tira, .tb-d-matriz) .tb-kpi .tb-num > b { margin-left: 0; padding-bottom: 0.2rem; }
@@ -1097,3 +1098,11 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-plegada > header { flex-wrap: wrap; }
 .tb-peor { font-size: 0.78rem; text-align: center; }
 .tb-peor-solo, .tb-panel:not(.tb-plegada) .tb-peor { display: none; }
+
+/* El indicador elegido usa una fila flexible: el porcentaje no invade la «i» ni
+   la cifra, incluso con zoom de texto. La predicción no usa color de alerta. */
+html:not(.tb-sala) .tb-kpi-elegido { flex-wrap: wrap; align-content: flex-start; gap: 0 0.5rem; }
+html:not(.tb-sala) .tb-kpi-elegido > .tb-num { flex: 1 1 calc(100% - 32px); min-width: 0; }
+html:not(.tb-sala) .tb-kpi-elegido > .tb-giro { position: static; width: auto; max-width: 100%; margin: 0; font-family: inherit; font-size: var(--tb-s); text-align: left; overflow-wrap: anywhere; }
+.tb-pronostico-num { color: var(--fg-2); font-size: var(--tb-s); line-height: 1.2; overflow-wrap: anywhere; }
+.tb-sala .tb-pronostico-num, .tb-sala .tb-giro-cifra { display: none; }

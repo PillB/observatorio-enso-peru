@@ -274,7 +274,7 @@ De hospitalizados y muertes no hay otra fuente: `perdidas` dice qué semanas nad
 
 **Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
-camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
+camas había cada día. `previos`, en la fila del país y en las de Lima, son hasta 26 semanas de antes de `desde`: solo las lee el pronóstico de la semana próxima. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
 Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
 `avisos-lluvia:PE` trae `nuevos`, los avisos de lluvia por el día en que empezaron, y `rojos`, 1 en cada día en que algún distrito tuvo uno rojo: la suma son días y no avisos.
 `deptos` trae la misma cuenta en cada departamento, hasta el mismo día: `{"desde": "2026-12-01", "son": {"15": [22, 19, …]}}`. Sale solo de las tablas, sin la referencia: del agua se sabe por departamento desde el 1 de

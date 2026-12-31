@@ -358,6 +358,7 @@ def test_agrandada_la_flecha_no_tapa_la_i(abre, dia_real, ancho, alto):  # noqa:
         _pon(page, {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": "temporada", "lectura": {"tamano": tamano}})
         faltas[tamano] = page.evaluate(TAPADAS)
         page.locator("[data-seccion='afuera'] .tb-tema-cab [data-tema]").first.click()
+        page.mouse.move(0, 0)  # quieto donde tocó, la ventana se corre debajo de él y abre la explicación de un número: eso es del puntero, y no de la flecha
         faltas[f"{tamano}, en la ventana"] = page.evaluate(TAPADAS)
         page.keyboard.press("Escape")
     assert faltas == dict.fromkeys(faltas, [])

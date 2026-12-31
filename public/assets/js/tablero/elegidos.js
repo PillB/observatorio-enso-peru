@@ -61,5 +61,5 @@ export function conNumeros(temas, filas, { numeros, formulas, periodo = 'hoy' })
   const suyos = new Map(cincoTemas(filas, { ...NUMEROS, ...elegidos }).map((t) => [t.id, t]));
   const quitados = (t, van) => [...t.numeros, ...t.despues].filter((x) => !van.some((y) => cualEs(y) === cualEs(x)));
   const con = conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: quitados(t, van.numeros) } : t; }), filas);
-  return conPeriodo(con, filas, periodo);
+  return conPeriodo(con, filas, periodo).map((t) => numeros[t.id] ? { ...t, numeros: t.numeros.map((x) => ({ ...x, personalizado: true })) } : t);
 }
