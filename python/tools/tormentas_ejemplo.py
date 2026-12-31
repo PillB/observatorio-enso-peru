@@ -40,7 +40,7 @@ def ejemplo() -> dict:
     return documento.documento(
         imagen=IMAGEN, lluvia=imagenes[-1].lluvia, ventanas=c.ventanas, probabilidades=[documento.en_porcentaje(x, SIN_CORREGIR) for x in c.cruda],
         tormentas=c.tormentas, ficha=m.ficha, comprobacion=ciclo.resumen(comprobados(), IMAGEN),
-        ambiente={f.texto: None for f in ambiente.FUENTES.values()}, ahora=IMAGEN + timedelta(minutes=16), demo=True)
+        ambiente=[{"fuente": f.texto, "corrida": None} for f in ambiente.FUENTES.values()], ahora=IMAGEN + timedelta(minutes=16), demo=True)
 
 
 def comprobados(dias: int = 12) -> list[dict]:
