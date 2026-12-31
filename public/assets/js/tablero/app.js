@@ -28,6 +28,9 @@ import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './mod
 import { corregida } from './acierto.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
+import { desvios, enUso, rutasDe, TODOS } from './desvios.js';
+import { INDICE, TODAS, visor } from './planos.js';
+import { detalleRuta, susCortes, tablaCierres, tablaRutas } from './desvios-vista.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
@@ -35,6 +38,7 @@ import { cauces } from './cauces.js';
 import { fueraDeVista } from './fuera-de-vista.js';
 import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
+import { menu } from './menu.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
@@ -110,13 +114,17 @@ const banda = cinta({ raiz: $('#cinta'), quieto: leer.quieto });
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
-const bordes = geografia({ avisa: () => alDia() });
+const bordes = geografia({ avisa: () => { plano.llego(); alDia(); } });
 const rios = cauces({ avisa: () => alDia() });
-const mapa = mapaVivo({ rios, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
+const rutas = desvios({ avisa: () => alDia() });
+/** Los planos de los desvíos, y el que se mira en la ventana abierta. */
+const planos = cauces({ carpeta: 'desvios', avisa: () => { ponCortes(); plano.llego(); alDia(); } });
+const plano = visor({ planos, limites: bordes, sitio: () => $('#detalle[open] [data-plano]') });
+const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
-const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra() });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, pantallas: () => (c.estado().sesion ? lasQueVe(acceso()) : [1, 2]), empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra() });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';
@@ -199,7 +207,6 @@ const FRASE = {
 const segun = (v) => (v.graves && pantallaActual() !== 2 ? v.graves.fuentes : []);
 const alLado = (v) => (segun(v).length && !modo.activo() ? html`<p class="tb-segun">${segun(v).map((x) => html`<span>${x}</span>`)}</p>` : '');
 const conSegun = (v) => [...(segun(v).length && modo.activo() ? [{ que: 'Según', cuanto: segun(v).join(' · ') }] : []), ...franja(v)];
-const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 /** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
 const LARGA = 62;
@@ -211,7 +218,7 @@ const elSelector = (va) => (va ? propia.periodos() : '');
 function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${lasQueVe(e.acceso).map((n) => pestana(n, PANTALLAS[n].href, PANTALLAS[n].nombre))}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
     <div class="tb-botones">${modo.activo() ? '' : html`${propia.boton()}${datos.boton(e)}`}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : [...propia.avisos(), ...datos.avisos(e)])].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
@@ -387,6 +394,28 @@ function llevaAlMapa(id) {
   const caja = $('#pantallas .tb-mapa-caja'), { top, bottom } = caja.getBoundingClientRect();
   if (top < 0 || bottom > window.innerHeight) caja.scrollIntoView({ block: 'center' }); // en un teléfono el mapa queda más abajo
 }
+/** Las rutas que muestra el mapa, o las de todo el país si la ventana queda abierta y la capa se apagó. */
+const lasRutas = () => vista.mapa.desvios || rutasDe(rutas, vista.filas, TODOS, '', planos.datos[INDICE]);
+const rutaAhora = (id) => rutasDe(rutas, vista.filas, TODOS, '', planos.datos[INDICE]).todas.find((x) => x.id === id);
+/** El recorrido puede llegar con la ventana ya abierta: recién entonces se sabe si la ruta tiene un cierre. */
+function ponCortes() {
+  const sitio = $('#detalle[open] [data-cortes]'), r = sitio && rutaAhora(sitio.dataset.cortes);
+  if (!r) return;
+  sitio.innerHTML = susCortes(r, vista.t).toString();
+  plano.cortes(r.cortes);
+}
+function abreRuta(id) {
+  const r = lasRutas().todas.find((x) => x.id === id);
+  if (!r) return;
+  abre(r.lugar, detalleRuta(r, rutas.doc, vista.t), r.delDia ? partes('externo') : {});
+  plano.abre(id, { planeada: !enUso(r, vista.t), cortes: r.cortes });
+}
+function abrePlanoLima() {
+  abre('Desvíos de Lima y Callao', html`<div class="tb-plano" data-plano="${TODAS}"></div><button type="button" class="tb-link" data-rutas="15">Ver las rutas de Lima en una lista</button>`, {});
+  plano.abre(TODAS);
+}
+const abreRutas = (codigo) => abre(`Desvíos y rutas alternas${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, tablaRutas(lasRutas(), codigo, vista.t), partes('externo'));
+const abreCierres = (codigo) => abre(`Vías cerradas y por dónde ir${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, tablaCierres(lasRutas(), codigo, vista.t), partes('externo'));
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
 function abreIndicador(id) {
@@ -469,6 +498,11 @@ const ACCIONES = {
   previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, detallePrevisto(t, vista.viene.leido), partes('prospectiva')); },
   tema: abreUnTema,
   lista: abreLista,
+  ruta: abreRuta,
+  rutas: abreRutas,
+  cierres: abreCierres,
+  planolima: abrePlanoLima,
+  ...plano.acciones,
   kpi: llevaAlMapa,
   lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
   lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
@@ -522,7 +556,7 @@ function pasaNovedad(paso) {
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
 function alTocar(ev) {
-  const el = ev.target.closest('button, path[data-depto], g[data-lista]');
+  const el = ev.target.closest('button, path[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ev.composedPath().some((x) => x.id === 'publica')) return; // por dónde pasó y no dónde está: al redibujar, el botón ya salió de la página. Lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
   if (ACCIONES[accion]) ACCIONES[accion](valor);
