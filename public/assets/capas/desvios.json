@@ -1319,7 +1319,7 @@
   {
    "id": "cen-05",
    "tipo": "alterna",
-   "estado": "previsto",
+   "estado": "duda",
    "lugar": "Carretera Central, km 95 y 96, San Mateo",
    "codigo": "150722",
    "pasa": [
@@ -1349,8 +1349,11 @@
     "rpp-1225",
     "rpp-1227",
     "larepublica-1225",
-    "elperuano-0326"
+    "elperuano-0326",
+    "sutran-mapa"
    ],
+   "aviso": "Sutran marca cortada parte de esta ruta",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran marcaba interrumpida la vía Los Libertadores (PE-28A) de San Clemente a Ayacucho, y esta ruta la usa hasta Rumichaca. También marcaba un corte en la PE-3S, cerca de Huancayo, del km 118 al 126. No encontramos otra fuente que lo confirme ni que lo desmienta. No la tome por abierta: pregunte antes de ir.",
    "nota": "La vía Los Libertadores entra en emergencia vial por 180 días desde el 31 de diciembre. No se anunció un cierre."
   },
   {
@@ -2418,6 +2421,11 @@
    "medio": "Municipalidad Distrital de Inkawasi",
    "fecha": "2026-12-10",
    "url": "https://www.gob.pe/institucion/muniinkawasi/noticias/1486862-inkawasi-no-se-detiene-habilitan-ruta-alterna-paltaybamba-pacupata-para-mantener-la-conectividad-vial"
+  },
+  "sutran-mapa": {
+   "medio": "Sutran, mapa de alertas viales",
+   "fecha": "2026-12-30",
+   "url": "https://alertasviales.sutran.gob.pe/"
   }
  }
 }
