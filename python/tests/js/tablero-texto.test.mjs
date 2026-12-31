@@ -44,6 +44,20 @@ test('lo que cambia qué quiere decir la cifra se dice siempre', () => {
   for (const n of [1, 2, 3, 4]) for (const [mas, dice] of casos) assert.match(de([X(mas)], n), dice, `en el nivel ${n}: ${JSON.stringify(mas)}`);
 });
 
+test('lo que separa no queda suelto cuando no hay nada delante', () => {
+  const agua = X({ personalizado: true, cambio: { delta: -19.4, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }, aparte: { corto: 'sin dato de Piura' } }), tarde = X({ tramo: { hasta: '2026-12-12' }, extra: '' });
+  for (const n of [1, 2, 3, 4]) {
+    assert.match(de([agua], n), /cortes de agua nuevos (?!;)\s*sin dato de Piura/, `nivel ${n}`);
+    assert.match(de([tarde], n), /cortes de agua nuevos (?!·)\s*al 12 dic/, `nivel ${n}`);
+  }
+});
+
+test('en un número elegido, el cambio va una vez: al lado de su flecha', () => {
+  const x = X({ personalizado: true, velocidad: '−62 (−19 %) vs. sem. antes', cambio: { delta: -19.4, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } });
+  for (const n of [1, 2]) assert.equal(de([x], n).match(/19(?:,4)? %/g).length, 1, `nivel ${n}`);
+  assert.match(de([X({ ...x, cambio: null })], 1), /−19 % vs\. sem\. antes/, 'sin flecha, va en el texto');
+});
+
 test('en lo esencial y lo breve se va solo otro conteo, de quién es o de qué mes', () => {
   const son = ['de 131', 'en 7 dep.', '22 imprevistos', '15 cerrados hoy', '79 con aviso naranja o rojo hoy', 'ahora 4826', 'promedio; ahora 3', 'Contraloría, 30 días', 'de 192; octubre de 2026', 'a noviembre', 'acumulado'];
   for (const n of [1, 2]) assert.deepEqual(son.filter((extra) => !conTexto([X({ extra })], n, AHORA)[0].extra.replace(/^promedio$/, '')), son, `nivel ${n}`);

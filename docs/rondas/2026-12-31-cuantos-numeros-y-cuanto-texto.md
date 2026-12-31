@@ -52,7 +52,7 @@ Cómo podría estar mal:
 2. «4» en lugar de «al menos 4». Fixed: la misma prueba, con cada salvedad.
 3. El control se queda donde lo dejó la mano al deshacer. Fixed: `test_el_control_cambia_las_tarjetas_al_momento_y_deshacer_lo_devuelve`.
 4. Un número sin con qué comparar muestra una variación inventada. Fixed: queda sin variación; «sin con qué comparar no se inventa».
-5. Una salvedad nueva, con palabras que hoy no existen, se quita en «Esencial». Trade-off T1033.
+5. Una salvedad nueva, con palabras que hoy no existen, se quita en «Esencial». Fixed el mismo día: T1070 reemplaza a T1033 ([ronda](2026-12-31-poco-texto-sin-callar.md)).
 6. Con seis números y mucho texto, un tema queda en parte fuera de la vista. Trade-off T1032.
 7. Alguien captura la pantalla en «Esencial» y la reenvía. Does not apply: la cabecera dice «Vista personal: texto «Esencial»».
 

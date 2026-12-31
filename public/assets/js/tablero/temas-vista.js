@@ -51,7 +51,7 @@ function segundo(x) {
 }
 /** En un periodo, hasta qué día llega, si ya pasaron varios: el selector promete «la última semana» y la fuente puede ir atrás. */
 const DIAS_ATRAS = 3;
-const hastaCuando = ({ tramo, boletin }, ahora) => (tramo && !boletin && tramo.hasta <= sumaDias(diaLima(ahora), -DIAS_ATRAS) ? html` <span class="tb-junto">· al ${fechaCorta(tramo.hasta)}</span>` : '');
+const hastaCuando = ({ tramo, boletin, ...x }, ahora) => (tramo && !boletin && tramo.hasta <= sumaDias(diaLima(ahora), -DIAS_ATRAS) ? html` <span class="tb-junto">${antesHay(x) ? '· ' : ''}al ${fechaCorta(tramo.hasta)}</span>` : '');
 const deCuando = (x, ahora) => (x.tramo ? hastaCuando(x, ahora) : x.hora && !x.deSemana ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
 /** «del 13 al 19 dic» en la tarjeta es «13–19 dic»: entero, en su ventana. */
 const enCorto = (dice = '') => dice.replace(/^del (\d+) al (\d+)/, '$1–$2');
@@ -98,7 +98,9 @@ const queEs = (x) => html`${x.hay ? rotuloDe(x) : ''}${x.formula ? html`<em clas
 const une = (a, b) => [a, b].filter(Boolean).join(/\.$/.test(a || '') ? ' ' : '; ');
 /** El renglón de abajo. En las enfermedades, cuántos departamentos van en rojo cabe ahí; en los demás va junto a qué se cuenta. */
 /** Lo que falta o pasa ahora: en una pantalla baja no cabe, y queda en su «i». */
-const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinPartir(x.aparte.corto)}</span>` : '');
+/** Lo que va delante en el mismo renglón. Vacío, el punto o el punto y coma que separa quedaba suelto: «; sin dato de Piura». */
+const antesHay = (x) => x.sinFalla || x.extra || x.velocidad;
+const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">${antesHay(x) ? '; ' : ''}${sinPartir(x.aparte.corto)}</span>` : '');
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
   : html`${peores(x.semaforo)}<small>${sinPartir(x.sinFalla || une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
