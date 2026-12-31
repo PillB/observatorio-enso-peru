@@ -557,7 +557,8 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-capas { gap: 6px 0.25rem; padding-top: 7px; } .tb-fila, button[data-indicador] { min-height: 24px; } .tb-capa, .tb-sub-capas .tb-capa { min-height: 18px; line-height: 1; padding: 0 0.4rem; font-size: 0.7rem; }
   .tb-mapa-pie .tb-btn { font-size: 0.7rem; } .tb-cinta-rotulo { padding: 0.05rem 0.4rem; font-size: 0.8rem; } .tb-cinta li small { font-size: 0.68rem; padding: 0 0.25rem; }
 }
-@media screen and (min-width: 1440px) { .tb-cabe { --tb-abajo: 33.6rem; } .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } html:not(.tb-sala) .tb-cab-2 { gap: 0.6rem; } html:not(.tb-sala) .tb-cab-2 > .tb-nav:not(.tb-nav-pub) { flex-shrink: 0; } /* con siete pestañas el menú se cortaba: cede la franja, que sabe partirse */ html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
+@media screen and (min-width: 1366px) { .tb-cabe { --tb-abajo: 35.4rem; } }
+@media screen and (min-width: 1440px) { .tb-cabe { --tb-abajo: 34.1rem; } .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } html:not(.tb-sala) .tb-cab-2 { gap: 0.6rem; } html:not(.tb-sala) .tb-cab-2 > .tb-nav:not(.tb-nav-pub) { flex-shrink: 0; } /* con siete pestañas el menú se cortaba: cede la franja, que sabe partirse */ html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 800px) {
   .tb-mapa-caja { min-height: 11rem; }
   .tb-p1 .tb-contexto { padding-top: 0; line-height: 1.2; } .tb-p1 .tb-contexto:has(.tb-fuera) .tb-agravan { display: none; } .tb-p1 .tb-contexto .tb-otros { padding-top: 0; }
@@ -1079,7 +1080,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:has(.tb-mapa-y, .tb-bloques) > .tb-panel { min-height: 14.5rem; }
   :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) { position: relative; flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
   /* Con números o texto elegidos ya no van enteros: la página crecía hasta 517 px. Tienen hasta lo que deja libre el mapa, y el resto se corre. */
-  .tb-cabe:is(.tb-d-tira, .tb-d-matriz):is([class*='tb-texto-'], .tb-con-suyos) .tb-temas { position: relative; max-height: calc(100dvh - var(--tb-abajo, 35.4rem)); min-height: 11rem; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; align-items: flex-start; }
+  .tb-cabe:is(.tb-d-tira, .tb-d-matriz):is([class*='tb-texto-'], .tb-con-suyos) .tb-temas { position: relative; max-height: calc(100dvh - var(--tb-abajo, 37.4rem)); min-height: 11rem; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; align-items: flex-start; }
   /* Un renglón sin nada abierto queda en barras acostadas, y su alto les sirve a los demás: de pie, dejaba un hueco de 500 px a su derecha. */
   #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) { flex: none; min-height: 0; }
   #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada { flex: 1 1 auto; flex-flow: row wrap; align-items: center; gap: 0.2rem 1.2rem; padding-inline: 0.7rem; }
