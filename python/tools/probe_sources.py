@@ -359,11 +359,11 @@ def main(argv=None) -> int:
     ap.add_argument("--import-vantage", default="n8n",
                     help="desde dónde corrió esa validación, p. ej. n8n-aws o n8n-actions-azure (n8n.yml)")
     ap.add_argument("--no-probe", action="store_true", help="solo importar mediciones")
-    ap.add_argument("--only", nargs="*", help="solo estas fuentes, por su id")
+    ap.add_argument("--only", nargs="*", default=[], help="solo estas fuentes, por su id")
     ap.add_argument("--out", type=Path, default=registry.REACHABILITY)
     a = ap.parse_args(argv)
     reg = registry.build(reach={})
-    every, urls = _direcciones(reg, [] if a.no_probe else a.only or [])
+    every, urls = _direcciones(reg, [] if a.no_probe else a.only)
     data = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"urls": {}}
     data["urls"] = {u: registry._groups(e) for u, e in data.get("urls", {}).items()}
     measured = {} if a.no_probe else probe(urls, a.vantage, expect=_expects(reg))
