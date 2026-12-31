@@ -6,7 +6,7 @@ con 3 horas 66 y no 56 de cada 100 lluvias fuertes en todo el país, y 82 y no 6
 falsas alarmas (docs/tormentas.md).
 
 Se lee la copia oficial en Google Cloud (``gs://ecmwf-open-data``), que llega a la vez que la del ECMWF; la de Amazon
-rechaza la mitad de los pedidos con un 503. Una corrida se publica entre 6 h 30 min y 7 h 35 min después de su hora. Por
+contesta «espere» (503) a más de la mitad de los pedidos y por eso es la segunda (``ambiente.py``). Una corrida se publica entre 6 h 30 min y 7 h 35 min después de su hora. Por
 ``Range``, unos 3 MB. Licencia CC-BY-4.0 (https://www.ecmwf.int/en/forecasts/datasets/open-data).
 """
 
@@ -16,6 +16,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Optional
 
 import numpy as np
 
@@ -40,6 +41,7 @@ class Ambiente:
 
     corrida: datetime
     campos: dict[str, np.ndarray]
+    copia: Optional[str] = None  # de qué servidor se bajó (``ambiente.py``)
 
     def _a_la_hora(self, nombre: str, momento: datetime) -> np.ndarray:
         horas, v = CAMPOS[nombre][1], self.campos[nombre]
@@ -74,7 +76,7 @@ def leer(contenido: bytes, nombre: str, corrida: datetime, hora: int) -> np.ndar
     """Un campo en el recorte del GFS. La grilla es la misma, pero empieza en 180° y no en 0°: se comprueba."""
     import eccodes as ec
 
-    g = ec.codes_new_from_message(contenido)
+    g = ec.codes_new_from_message(gfs.entero(contenido, f"ECMWF, {nombre}"))
     try:
         dicho = tuple(ec.codes_get(g, k) for k in ("shortName", "dataDate", "dataTime", "endStep", "Ni", "Nj", "latitudeOfFirstGridPointInDegrees",
                                                    "longitudeOfFirstGridPointInDegrees", "jScansPositively", "units"))

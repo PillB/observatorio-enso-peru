@@ -1,6 +1,6 @@
 // Llenar y guardar uno o varios registros: el formulario, sus fallas y el choque con lo que guardó otra persona.
 import { camposEditables, TIPOS } from './tablero-campos.js';
-import { avisosDe, cambioEnGrupo, habitual, principal, queChoca, reenvio } from './tablero-envio.js';
+import { avisosDe, cambioEnGrupo, enHistorial, habitual, principal, queChoca, reenvio } from './tablero-envio.js';
 import { formulario, marcaFallas, validar } from './tablero-form.js';
 import { comparador, SIN_COMPARAR } from './tablero-parecidos.js';
 import { coincide } from './tablero-pegar.js';
@@ -13,11 +13,11 @@ export const editable = (r) => Object.fromEntries(Object.entries(r).filter(([k])
 /** En demostración todo es inventado, menos los hechos externos si el sitio ya los admite de verdad. */
 export const esInventado = (cx, tipo) => cx.me.modo === 'demo' && !(tipo === 'registro_externo' && cx.me.hechos === 'real');
 
-/** Envía una o varias filas. Una sola va por `registros`; varias, por `lote`: todas o ninguna. → ¿ya estaba guardado? */
+/** Envía una o varias filas. Una sola va por `registros`; varias, por `lote`: todas o ninguna. → {ya: ¿ya estaba guardado?, historial: cuántas no cambiaron lo vigente} */
 export async function enviar(cx, tipo, filas) {
   const base = { tipo, demo: esInventado(cx, tipo) };
   const r = await (filas.length === 1 ? api('registros', { ...base, ...filas[0] }) : api('registros/lote', { ...base, filas }));
-  return r.repetido === true || r.guardadas === 0;
+  return { ya: r.repetido === true || r.guardadas === 0, historial: r.soloHistorial ?? 0 };
 }
 
 /** ¿Pudo llegar aunque la respuesta diga que no? */
@@ -149,7 +149,7 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
   const extra = h('div'), raros = h('div');
   const boton = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Guardar');
   const parecidos = tipo === 'registro_externo' ? comparador() : SIN_COMPARAR;
-  const aMano = reenvio(), perdidos = new Map();
+  const abrio = ahoraZ(), aMano = reenvio(), perdidos = new Map();
   let revisado = null, aceptado = '';
 
   /** Espera la comparación si aún no llegó. Mientras tanto no se puede enviar dos veces. */
@@ -178,8 +178,8 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
   } }, 'Es este');
 
   /** Lo raro se enseña una vez, antes de enviar. Si cambia lo que se avisa, se vuelve a enseñar. */
-  function pasaAvisos(filas, elegidos) {
-    const de = (x, i) => [...(destinos.length > 1 ? cambioEnGrupo(tipo, elegidos[i].r, x.registro) : []), ...avisosDe(tipo, x.registro, { sedes: cx.sedes }), ...parecidos.avisos(x.registro, elegidos[i].id)];
+  function pasaAvisos(filas, elegidos, ahora) {
+    const de = (x, i) => [...(destinos.length > 1 ? cambioEnGrupo(tipo, elegidos[i].r, x.registro) : []), ...avisosDe(tipo, x.registro, { sedes: cx.sedes, ahora, antes: elegidos[i].corte ?? elegidos[i].r?.corte, abrio }), ...parecidos.avisos(x.registro, elegidos[i].id)];
     const avisos = junta(filas.flatMap((x, fila) => de(x, fila).map((y) => ({ fila, ...y }))), elegidos);
     const firma = JSON.stringify(avisos.map((x) => x.mensaje));
     raros.replaceChildren();
@@ -200,7 +200,7 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
   }
 
   function panel(lista, filas, elegidos) {
-    const mia = () => { for (const c of lista) c.d.rev = c.vigente.rev; extra.replaceChildren(); form.requestSubmit(); };
+    const mia = () => { for (const c of lista) Object.assign(c.d, { rev: c.vigente.rev, corte: c.vigente.corte }); extra.replaceChildren(); form.requestSubmit(); };
     const otra = () => {
       if (lista.length === elegidos.length) { termina('Quedó lo que guardó la otra persona.'); return; }
       para.quita(lista.map((c) => c.d));
@@ -246,8 +246,8 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
   async function manda(filas, elegidos) {
     boton.disabled = true;
     try {
-      const yaEstaba = await enviar(cx, tipo, filas);
-      termina(`${yaEstaba ? 'Ya estaba guardado' : `Guardado a las ${cuando(ahoraZ()).split(' ').at(-1)}`}: ${alCargo(elegidos)}.`);
+      const { ya, historial } = await enviar(cx, tipo, filas);
+      termina(`${ya ? 'Ya estaba guardado' : `Guardado a las ${cuando(ahoraZ()).split(' ').at(-1)}`}: ${alCargo(elegidos)}.${enHistorial(historial, filas.length)}`);
     } catch (e) {
       if (quizaLlego(e)) elegidos.forEach((d, i) => perdidos.set(d, [...(perdidos.get(d) || []), filas[i].registro]));
       alFallar(e, filas, elegidos);
@@ -264,11 +264,11 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
     const elegidos = para.elegidos();
     if (!elegidos.length) { alerta.textContent = 'Elija al menos una sede.'; return; }
     const arma = (hora) => { const r = f.lee(hora); return elegidos.map((d) => filaDe(d, r)); };
-    const filas = arma(ahoraZ());
+    const ahora = ahoraZ(), filas = arma(ahora);
     const fallas = filas.flatMap((x, fila) => validar(tipo, x.registro).map((y) => ({ fila, ...y })));
     if (fallas.length) { muestraFallas(fallas, elegidos); return; }
     marcaFallas(form, []);
-    if (pasaAvisos(filas, elegidos)) manda(aMano(arma), elegidos);
+    if (pasaAvisos(filas, elegidos, ahora)) manda(aMano(arma), elegidos);
   }
 
   const seVa = () => vuelve((texto) => { alerta.textContent = texto; });

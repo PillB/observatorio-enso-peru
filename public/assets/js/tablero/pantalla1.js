@@ -9,7 +9,8 @@ import { loDelMapa } from './donde.js';
 import { barraCompara } from './elegir.js';
 import { esAnotado, seccionAnotados } from './anotados.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
-import { n } from './capas.js';
+import { CAPAS, n } from './capas.js';
+import { vistaPrecios } from './combustibles.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
@@ -22,7 +23,7 @@ import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
-import { sinCierres, sinVias, viasDe } from './vias.js';
+import { sinCierres, sinProvincias, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
@@ -89,7 +90,11 @@ function porVerificar(contraste) {
 /** El botón que prende y apaga los departamentos: solo en los dos diseños que cambia, y no donde la vista no es de nadie. */
 const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !compara && ['temas', 'desglose'].includes(diseno.id)
   ? html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(Boolean(desglose))}">${desglose ? 'Quitar departamentos' : 'Ver departamentos'}</button>` : '');
-const queMira = ({ capa, depto, numero }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
+/** Las capas que no son una foto de hoy: las que ya dicen de qué semana, de qué año o de cuántos días son. */
+const CON_SU_FECHA = new Set(['enfermedades']), CON_SU_PLAZO = new Set(['medicinas']);
+/** En un periodo, el mapa de un aviso o de lo que está abierto sigue siendo el de ahora, y lo dice. */
+const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_FECHA.has(CAPAS[capa.id]?.tema) || CON_SU_PLAZO.has(capa.id) ? '' : ', hoy');
+const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
 /** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
@@ -109,7 +114,7 @@ export function pantalla1(vista, ahora) {
     afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}${selector}`, demo: { externo: demo.externo },
       cuerpo: html`<ul class="tb-temas tb-con-barra">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, peor: peorDelMapa(mapa), resumen: () => tiraMapa(mapa),
-      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
+      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero, Boolean(deCuandoEs(mapa))), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
     ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),
   };
   const clases = clasesDe(temas, diseno, disposicion, desglose);
@@ -194,7 +199,7 @@ function detalleAgua(fila, ahora, vista) {
 /** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
 function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
-  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
+  if (!vias) return comun({ ...fila, lista: sinPeru(sinProvincias(fila.lista)) }, ahora);
   const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
   return html`${vistaVias({ ...vias, notas: fila.notas }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }
@@ -213,7 +218,11 @@ function detalleLagunas(fila, ahora) {
   return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
 }
 
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
+/** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
+export const susPrecios = (id, ahora, vista) => (id === 'combustible' && 'precios' in vista ? vistaPrecios(vista.precios, ahora) : '');
+const detalleCombustible = (fila, ahora, vista) => comun(fila, ahora, false, susPrecios(fila.id, ahora, vista));
+
+const PROPIOS = { combustible: detalleCombustible, agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 /** Lo que anotó el equipo va arriba y aparte; el resto, como si no estuviera. ``deAfuera``: todo lo oficial, para decir si algo ya está ahí. */
@@ -221,7 +230,7 @@ export function detalleDimension(fila, ahora, vista = {}) {
   const mios = fila.lista.filter(esAnotado), lista = fila.lista.filter((i) => !esAnotado(i));
   if (!mios.length) return deSuVista(fila, ahora, vista);
   const nada = !lista.length && !fila.antiguos?.length;
-  return html`${seccionAnotados(mios, ahora, vista.deAfuera || lista, vista.faltan)}<h3>Lo oficial</h3>${nada ? html`<p>No llegó nada oficial de este tema.</p>${mirar(fila.id)}` : deSuVista({ ...fila, lista }, ahora, vista)}`;
+  return html`${seccionAnotados(mios, ahora, vista.deAfuera || lista, vista.faltan)}<h3>Lo oficial</h3>${nada ? html`<p>No llegó nada oficial de este tema.</p>${susPrecios(fila.id, ahora, vista)}${mirar(fila.id)}` : deSuVista({ ...fila, lista }, ahora, vista)}`;
 }
 
 /** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
@@ -251,13 +260,13 @@ const PARCIAL = { 'inundado-ha': ['Tierra inundada', 'inundado-ha'], 'ayuda-alim
 /** Una nota por cada señal parcial de la lista, aunque sus filas estén plegadas. */
 const parciales = (lista) => [...new Map(lista.filter((i) => PARCIAL[i.familia]).map((i) => PARCIAL[i.familia]))].map(([titulo, id]) => html`<p class="tb-nota"><strong>${titulo}.</strong> ${medidaDe(id).nota}</p>`);
 
-/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. */
-function comun(fila, ahora, debajo = false) {
+/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. ``alFinal``: lo que va antes de «Para mirar». */
+function comun(fila, ahora, debajo = false, alFinal) {
   const todos = [...fila.lista, ...(fila.antiguos || [])], calma = todos.filter(enCalma), visibles = todos.filter((i) => !enCalma(i));
   const suyos = (l = []) => l.filter((i) => !enCalma(i));
-  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
+  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${alFinal}${mirar(fila.id)}`;
   return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${parciales(todos)}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
-    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
+    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${alFinal}${mirar(fila.id)}`;
 }
 
 function lugares(fila, ahora) {
@@ -265,7 +274,7 @@ function lugares(fila, ahora) {
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
   return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
-    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
+    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un dato más' : `los otros ${fmtNumber(resto.length)} datos`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;
 }
 

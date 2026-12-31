@@ -54,5 +54,5 @@ Alternativas: las cuentas de la consola de lugares, descartada porque no tienen 
 - **T720.** El reporte enviado deja una copia en el navegador. En una computadora compartida, otra persona puede leerla. Se borra en «Mis reportes».
 - **T721.** El enlace está al pie de páginas largas y poca gente lo verá. A cambio no estorba ni gasta. Si llegan pocos reportes, se busca otro lugar.
 - **T722.** Con la base del tablero caída no se puede entrar a clasificar ni enviar. El reporte queda en el navegador.
-- **T723.** No se puede cerrar como «arreglado» hasta la etapa 4, que trae volver a probar. Hasta entonces, lo arreglado queda en «Por probar».
+- **T723.** No se puede cerrar como «arreglado» hasta la etapa 4, que trae volver a probar. Hasta entonces, lo arreglado queda en «Por probar». Resuelta en la etapa 4.
 - **T724.** Los reportes vencidos se borran cuando el robot del tablero corre, cada hora, o cuando llega otro. Si el robot se detiene, se borran tarde.

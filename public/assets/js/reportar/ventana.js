@@ -203,6 +203,7 @@ class Ventana {
   }
 
   async guardaUno() {
+    const { como } = this; // lo que decía el botón al apretarlo: si el servidor contesta mientras se guarda, no cambia lo que la persona pidió
     const r = arma(this.b, crypto.randomUUID(), new Date().toISOString());
     if (this.marcaFaltas(faltas(r))) return;
     const listo = limpia(r);
@@ -222,16 +223,15 @@ class Ventana {
     this.reportes = [...this.reportes, listo];
     this.b = nuevo(this.lee);
     this.parte = 'lista';
-    const dicho = await this.manda(listo, relleno);
+    const dicho = await this.manda(listo, como, relleno);
     this.$('#rep-cuerpo').inert = false;
     this.pinta();
     this.dice(dicho || 'Guardado en este navegador. Todavía no lo ve nadie más: exporte el archivo para compartirlo.');
     this.$('#rep-dice').focus();
   }
 
-  /** Envía lo que falte de un reporte ya guardado aquí. → qué decir, o '' si ahora no se puede enviar. */
-  async manda(r, relleno = '') {
-    const { como } = this;
+  /** Envía lo que falte de un reporte ya guardado aquí, como decía el botón (`como`). → qué decir, o '' si el botón era solo guardar. */
+  async manda(r, como, relleno = '') {
     if (!como) return '';
     this.dice('Enviando…');
     const anota = async (e) => {
@@ -248,7 +248,7 @@ class Ventana {
     if (this.guardando) return;
     this.guardando = true;
     this.$('#rep-cuerpo').inert = true;
-    const dicho = await this.manda(this.reportes.find((r) => r.id === id));
+    const dicho = await this.manda(this.reportes.find((r) => r.id === id), this.como);
     this.$('#rep-cuerpo').inert = false;
     this.guardando = false;
     this.pinta();

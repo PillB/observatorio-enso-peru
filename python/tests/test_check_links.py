@@ -109,3 +109,22 @@ def test_a_server_that_answers_404_to_everything_is_not_a_broken_link(path, home
         got = C.check("https://news.un.org" + path, client)[0]
     assert got == verdict and (C.report({"u": {"verdict": got, "detail": "", "sources": []}, "ok": {
         "verdict": "ok", "detail": "", "sources": []}}) == 1) is (verdict == "roto")
+
+
+def test_las_fuentes_de_los_desvios_tambien_se_comprueban():
+    """La página donde se leyó un desvío es lo único con que alguien puede comprobarlo antes de salir."""
+    lista = {"mapaOficial": "https://a.pe/mapa",
+             "fuentes": {"uno": {"url": "https://b.pe/1"}, "dos": {"url": "https://a.pe/mapa"}}}
+    assert C.de_desvios(lista) == {"https://a.pe/mapa": ["desvios:mapaOficial", "desvios:dos"],
+                                   "https://b.pe/1": ["desvios:uno"]}
+    publicadas = {s for quienes in C.links().values() for s in quienes if s.startswith("desvios:")}
+    assert len(publicadas) > 50 and "desvios:mapaOficial" in publicadas
+
+
+def test_un_enlace_roto_dice_en_que_archivo_se_corrige(capsys):
+    roto = {"verdict": "roto", "detail": "HTTP 404"}
+    assert C.report({"https://b.pe/1": {**roto, "sources": ["desvios:uno"]},
+                     "https://c.pe/": {**roto, "sources": ["psl", "desvios:dos"]}}) == 1
+    de_desvio, de_ambos = capsys.readouterr().out.splitlines()[:2]
+    assert "desvios.json" in de_desvio and "observatory.py" not in de_desvio
+    assert "observatory.py" in de_ambos
