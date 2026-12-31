@@ -1262,8 +1262,13 @@ def test_con_tema_oscuro_el_papel_sale_claro_y_la_pantalla_vuelve(abre):
 
 # --- Accesibilidad --------------------------------------------------------------------------------------------------
 
-AXE = """async (tags) => (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
-  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)"""
+#: La cinta va pegada al pie: lo que tapa se alcanza al deslizar, y axe lo mide sin deslizar. Se suelta mientras mide, y ella también se revisa.
+#: Que no tape lo que se enfoca lo cuida ``test_tablero_cinta_pie.py``.
+AXE = """async (tags) => { const cinta = document.querySelector('#cinta'); cinta?.style.setProperty('position', 'static');
+    const malas = (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
+  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    cinta?.style.removeProperty('position');
+    return malas; }"""
 
 
 @pytest.mark.browser
