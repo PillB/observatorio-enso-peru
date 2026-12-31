@@ -5,6 +5,7 @@
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
 import { aHoyDe, deSalud, loQueVa, porQueNoSuma, anioDe, muertesAHoy, semanaCorta, tiposDe } from './a-hoy.js';
+import { entreCortes } from './aumento.js';
 import { explicaOcupacion, losMasLlenos } from './camas-ocupadas.js';
 import { camasOcupadas, cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
@@ -248,12 +249,13 @@ const semanal = (id) => (_, filas) => {
 };
 
 /** Los casos de dengue de todo el año, como los pone arriba la sala del CDC. Lo de noviembre es una parte: se dice en su ventana, para que nadie los sume. */
+const juntaAl = (dice, i) => `${dice}, al ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}`;
 function dengueDelAnio(_, filas) {
   const lista = deSalud(filas), i = dePais(lista, 'dengue-casos'), base = { id: 'dengue-anio', enfermedad: 'dengue', que: 'casos de dengue en el año', certeza: 'ocurre', boletin: true, delAnio: true, deSemana: true };
   if (!i || i.valor === null) return falta(base, i);
-  const anio = anioDe(i), va = { ...base, que: `casos de dengue en ${anio || 'el año'}`, corto: 'casos de dengue', lejos: `dengue ${anio}`.trim(), linea1: `acumulado ${anio}`.trim(), fallecidos: fallecidosDe(lista, 'dengue') };
+  const anio = anioDe(i), va = { ...base, que: `casos de dengue en ${anio || 'el año'}`, corto: 'casos de dengue', lejos: `dengue ${anio}`.trim(), linea1: juntaAl(`acumulado ${anio}`.trim(), i), fallecidos: fallecidosDe(lista, 'dengue') };
   const largo = `Confirmados y probables, corte ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}. Los casos desde el 1 de noviembre son parte de estos: no se suman`;
-  return { ...(vivo(i) ? dado(va, fmtNumber(i.valor), '', i) : { ...viejo(va, fmtNumber(i.valor), i), linea1: '' }), tipos: tiposDe('dengue', lista, i.valor), largo };
+  return { ...(vivo(i) ? dado(va, fmtNumber(i.valor), '', i) : { ...viejo(va, fmtNumber(i.valor), i), linea1: '' }), tipos: tiposDe('dengue', lista, i.valor), aumento: vivo(i) ? entreCortes(i, dePais(lista, 'dengue-casos-antes')) : null, largo };
 }
 
 /** ``aparte``: {corto, largo}, lo que hay que saber de un número en cualquier periodo: quién no informó, o lo que pasa ahora. Lo corto va en la tarjeta si la pantalla no es baja. */

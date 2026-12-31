@@ -33,7 +33,17 @@ antes más lo nuevo. Como los últimos días aún se completan, la tarjeta dice 
 | Dengue y leptospirosis | El día del corte del CDC, de lunes a viernes. El 29 de diciembre: 125 296 y 9 497 | `*-a-hoy:PE` ([código](../../python/enso/tablero/ext_a_hoy.py)) |
 | Diarreas, neumonía y respiratorias | El último sábado que publicó la sala, que sale una vez por semana | La historia por semana más `*-avance:PE` |
 
-Los porcentajes no usan ese total: comparan solo semanas completas. Debajo del total va la última semana publicada, con sus fechas.
+La tarjeta del dengue dice hasta qué día llega cada total y cuánto aumentó. Son dos cuentas, y cada una dice contra qué:
+
+| Total | Contra qué se compara | Qué cuenta |
+|---|---|---|
+| Acumulado del año | El corte anterior de la sala (`dengue-casos-antes:PE`), que se guarda en cada corrida: el lunes, el del viernes | Los casos **notificados** entre los dos cortes. No son los que enfermaron ese día: muchos son de semanas anteriores |
+| Desde el 1 de noviembre | Su última semana completa contra la anterior | Los casos según la semana en que empezaron los síntomas |
+
+Si el total baja, la ventana dice que la fuente lo corrigió. Con una diferencia de 1 a 4 personas, o si el total cae a menos de la mitad (en enero la
+sala vuelve a empezar), no hay aumento. El reparto en confirmados y probables, con su porcentaje, está en la ventana.
+
+Los demás porcentajes no usan ese total: comparan solo semanas completas. Debajo del total va la última semana publicada, con sus fechas.
 
 Al abrir el número, el dengue y la leptospirosis dicen cuántos casos son confirmados y cuántos probables, hasta hoy y en la última semana publicada.
 «Probable» es la palabra del CDC para el caso que muchos llaman sospechoso. Sale de la figura de tendencia de la misma sala, y solo se usa si los dos

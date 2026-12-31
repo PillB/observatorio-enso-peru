@@ -147,6 +147,7 @@ def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
     try:
         ext_serie.agrega(ctx.estado, filas, ctx.ahora)
         ext_a_hoy.agrega(ctx, filas)
+        ext_a_hoy.corte_anterior(ctx.estado, filas)
         return [_evento("serie", "tablero-historia-no-cuadra", dicho) for dicho in ext_serie.rechazos(ctx.estado)]
     except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
         return [_evento("serie", "tablero-lector-roto", f"la historia no se pudo armar [{type(exc).__name__}: {str(exc)[:120]}]")]

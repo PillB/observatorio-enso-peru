@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
-from enso.tablero import ext_a_hoy, ext_diaria, ext_salud, ext_serie
+from enso.tablero import ext_a_hoy, ext_diaria, ext_salud, ext_serie, externo
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
-from tests.test_tablero_externo_salas import RESPUESTAS, _Sesion, _Pagina, alterada, lee
+from tests.test_tablero_externo_salas import AHORA, RESPUESTAS, _Sesion, _Pagina, alterada, lee
 
 #: Semana 44 (1 de noviembre) a la 52, leídas en la sala el 29 de diciembre: todos los casos y, de ellos, los confirmados.
 CASOS = [9743, 11309, 13319, 15973, 19292, 21586, 22231, 11592, 251]
@@ -201,3 +201,51 @@ def test_las_muertes_desde_noviembre_solo_se_dan_en_dengue():
         return _corre({f"cdc-diaria-{enfermedad}": guardada}, "2026-12-29T20:00:00Z")
     assert con("dengue")["dengue-a-hoy-muertes:PE"]["valor"] == 348
     assert "leptospirosis-a-hoy-muertes:PE" not in con("leptospirosis")
+
+
+def _con_cortes(guardados: list[tuple[str, int, str]], valor: int = 216741, corte: str = "2026-12-30") -> list[dict]:
+    """La fila del año de hoy y, en ``estado``, lo que las mañanas dejaron: (mañana, valor, corte)."""
+    fila = {"id": "dengue-casos:PE", "nombre": "Casos de dengue de 2026", "valor": valor, "datosHasta": f"{corte}T13:00:00Z", "anterior": 1, "estado": "vigente"}
+    estado = {"cortes": {dia: {"dengue-casos:PE": [n, f"{c}T13:00:00Z"]} for dia, n, c in guardados}}
+    filas = [fila]
+    ext_a_hoy.corte_anterior(estado, filas)
+    return filas[1:]
+
+
+def test_el_corte_anterior_es_el_ultimo_distinto_y_no_el_de_ayer_a_las_07():
+    """A las 07:00 del 30 la sala todavía daba el corte del 29; a las 07:00 del 29, el del 28. Por la tarde, «ayer» iba dos cortes atrás."""
+    [x] = _con_cortes([("2026-12-29", 206000, "2026-12-28"), ("2026-12-30", 211492, "2026-12-29")])
+    assert (x["id"], x["valor"], x["datosHasta"], x["anterior"]) == ("dengue-casos-antes:PE", 211492, "2026-12-29T13:00:00Z", None)
+    assert "del 29/12" in x["nombre"]
+
+
+def test_un_domingo_sin_corte_nuevo_se_compara_con_el_ultimo_distinto():
+    [x] = _con_cortes([("2026-12-26", 190000, "2026-12-25"), ("2026-12-27", 195000, "2026-12-26"), ("2026-12-28", 195000, "2026-12-26")], valor=195000, corte="2026-12-26")
+    assert (x["valor"], x["datosHasta"][:10]) == (190000, "2026-12-25")
+
+
+@pytest.mark.parametrize("guardados, valor, por_que", [
+    ([], 216741, "todavía no hay mañanas guardadas"),
+    ([("2026-12-30", 216741, "2026-12-30")], 216741, "solo está el mismo corte"),
+    ([("2026-12-30", 216738, "2026-12-29")], 216741, "3 personas se podrían reconocer"),
+    ([("2026-12-30", 216741, "2026-12-29")], 400, "en enero la sala vuelve a empezar"),
+])
+def test_sin_un_corte_que_se_pueda_comparar_no_hay_fila(guardados, valor, por_que):
+    assert _con_cortes(guardados, valor) == [], por_que
+
+
+def test_un_total_que_no_se_movio_o_que_se_corrigio_si_sale():
+    assert [_con_cortes([("2026-12-30", n, "2026-12-29")])[0]["valor"] for n in (216741, 217000)] == [216741, 217000]
+
+
+def test_el_documento_de_la_corrida_trae_el_corte_anterior():
+    """La corrida entera, con la sala guardada en las pruebas: si nadie llama a ``corte_anterior``, la tarjeta se queda sin aumento y sin aviso."""
+    def pedir(clave, _url):
+        return RESPUESTAS["cdc-diaria-dengue"] if clave == "cdc-diaria-dengue" else (_ for _ in ()).throw(FuenteCaida("no respondió"))
+    lectores = [x for x in externo.LECTORES if x[0].id == "cdc-dengue"]
+    def corre(estado):
+        return {i["id"]: i for i in externo.documento(Contexto(desde_iso(AHORA), pedir, estado), desde_iso(AHORA), lectores)[0]["indicadores"]}
+    hoy = corre({})["dengue-casos:PE"]
+    antes = (desde_iso(hoy["datosHasta"]) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    fila = corre({"cortes": {antes[:10]: {"dengue-casos:PE": [hoy["valor"] - 5000, antes]}}})["dengue-casos-antes:PE"]
+    assert (fila["valor"], fila["datosHasta"]) == (hoy["valor"] - 5000, antes)

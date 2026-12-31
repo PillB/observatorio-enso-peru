@@ -13,12 +13,14 @@ from datetime import date, timedelta
 from typing import Optional
 
 from . import ext_diaria
-from .ext_base import Contexto, Fuente, desde_iso
+from .ext_base import LIMA, Contexto, Fuente, desde_iso
 from .ext_boletines import LEPTO
 from .ext_salud import DENGUE, _dia, de_diaria
 from .ext_serie import TEMPORADA, UN_ANIO, _cuantas, _domingo, _perdidas
 
 FUENTES: dict[str, Fuente] = {"dengue": DENGUE, "leptospirosis": LEPTO}
+#: El total del año de la sala diaria que se compara con el de su corte anterior.
+DEL_ANIO = {"dengue-casos:PE": "dengue"}
 #: Las de leptospirosis son de 1 a 4 casi todas las semanas: con otro total más, restando se sabrían.
 CON_MUERTES = ("dengue",)
 
@@ -115,3 +117,27 @@ def _filas(b, hasta: date, total: Optional[int], firmes: Optional[int]) -> list[
 
 def agrega(ctx: Contexto, filas: list[dict]) -> None:
     filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"], filas) if not f["datosHasta"] or desde_iso(f["datosHasta"]) <= ctx.ahora]  # una hora futura frena todo el envío
+
+
+def _corte_previo(estado: dict, fila: dict) -> Optional[list]:
+    """[valor, corte] de la última mañana guardada (``ext_corte``) que traía otro corte de la misma sala, o ``None``."""
+    vistos = [c[fila["id"]] for _, c in sorted(estado.get("cortes", {}).items(), reverse=True) if fila["id"] in c]
+    return next((v for v in vistos if v[1] and v[1] < fila["datosHasta"]), None)
+
+
+def _se_compara(ahora: int, antes: int) -> bool:
+    """Con 1 a 4 personas de diferencia no se da. Un total que cae a menos de la mitad es el de otro año: la sala vuelve a empezar en enero."""
+    return ahora >= antes / 2 and not 0 < abs(ahora - antes) < 5
+
+
+def corte_anterior(estado: dict, filas: list[dict]) -> None:
+    """Lo que decía el total del año en el corte anterior de la sala: para decir cuántos casos se notificaron entre los dos.
+
+    ``anterior`` no sirve para esto: es lo que decía el Tablero ayer a las 07:00, que por la tarde va dos cortes atrás y un domingo es el mismo corte."""
+    for id_, enfermedad in DEL_ANIO.items():
+        fila = next((f for f in filas if f["id"] == id_ and f["valor"] is not None and f["datosHasta"]), None)
+        previo = _corte_previo(estado, fila) if fila else None
+        if previo and _se_compara(fila["valor"], previo[0]):
+            dia = _dia(desde_iso(previo[1]).astimezone(LIMA).date())
+            filas.append({**fila, "id": f"{enfermedad}-casos-antes:PE", "nombre": f"Casos de {enfermedad} en lo que va del año, en el corte anterior, del {dia}",
+                          "valor": previo[0], "datosHasta": previo[1], "anterior": None})
