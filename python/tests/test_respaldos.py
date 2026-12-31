@@ -156,10 +156,51 @@ def test_la_copia_sirve_hasta_las_12_y_no_hasta_la_medianoche(now, sirve):
     assert (fases == {"vencida"}) is not sirve  # la copia y sus avisos nunca se contradicen
 
 
-def test_manda_el_aviso_mas_nuevo_de_la_copia():
-    now = datetime(2026, 12, 28, 21, 25, tzinfo=UTC)
-    st, _ = _lee(QUEBRADAS, _capa("2026-12-27", "2026-12-28", "2026-12-26"), now)
-    assert st["ok"] and st["noticeDay"] == "2026-12-28"
+#: El 28 a las 16:25 de Lima: rige el aviso del 28.
+TARDE = datetime(2026, 12, 28, 21, 25, tzinfo=UTC)
+
+
+def _fases(feed: str, notas: list, now: datetime) -> list:
+    return [severity.assess(feed, i["title"], i["summary"], i["published"], now)["phaseAtPublication"] for i in notas]
+
+
+def _rechazo(st: dict) -> dict:
+    """Lo que quedó anotado de la copia del INDECI que no sirvió."""
+    assert not st["ok"]
+    return st["altErrors"][0]
+
+
+def test_una_copia_a_medio_actualizar_no_es_la_de_hoy_pero_no_se_pierde_lo_que_trae():
+    st, notas = _lee(QUEBRADAS, _capa("2026-12-28", *["2026-12-27"] * 200), TARDE)
+    assert "a medio actualizar" in _rechazo(st)["copyRejected"] and _rechazo(st)["noticeDay"] == "2026-12-28"
+    assert sorted(_fases(QUEBRADAS, notas, TARDE)) == ["vencida", "vigente"]
+
+
+@pytest.mark.parametrize("donde", [lambda d: d, lambda d: d.setdefault("properties", {})], ids=["json", "geojson"])
+def test_una_copia_que_el_servidor_corto_no_esta_entera(donde):
+    capa = json.loads(_capa("2026-12-28"))
+    donde(capa)["exceededTransferLimit"] = True
+    st, notas = _lee(QUEBRADAS, json.dumps(capa).encode(), TARDE)
+    assert "llegó incompleta" in _rechazo(st)["copyRejected"] and _fases(QUEBRADAS, notas, TARDE) == ["vigente"]
+    assert _lee(QUEBRADAS, json.dumps(json.loads(_capa("2026-12-28")) | {"exceededTransferLimit": False}).encode(), TARDE)[0]["ok"]
+
+
+@pytest.mark.parametrize("now,sirve", [
+    (datetime(2026, 12, 28, 19, 0, tzinfo=UTC), False),        # las 14:00 del 28: falta el que rige
+    (datetime(2026, 12, 29, 4, 59, 59, tzinfo=UTC), False),    # 23:59:59 del 28 en Lima
+    (datetime(2026, 12, 29, 5, 0, tzinfo=UTC), True),          # el 29 ya empezó: el de incendios sale de mañana
+])
+def test_la_copia_con_el_aviso_de_manana_no_sirve_hoy(now, sirve):
+    st, notas = _lee(QUEBRADAS, _capa("2026-12-29"), now)
+    assert st["ok"] is sirve and bool(notas) is sirve and ("noticeDay" in (st if sirve else _rechazo(st))) is sirve
+
+
+@pytest.mark.parametrize("dias", [("2026-12-31",), (None,), (None, "2026-12-28"), ("2027-12-28", "2026-12-28")],
+                         ids=["futura", "sin fecha", "una fila sin fecha", "un año mal escrito"])
+def test_un_aviso_sin_un_dia_creible_no_sale_como_vigente(dias):
+    st, notas = _lee(QUEBRADAS, _capa(*dias), TARDE)
+    assert "noticeDay" not in _rechazo(st) and not notas
+    assert not boletin.build(_publica([st], notas, TARDE), {}, None, TARDE)["events"]
 
 
 @pytest.mark.parametrize("cuerpo,motivo", [
@@ -182,18 +223,42 @@ def test_una_copia_al_dia_con_todo_en_verde_si_dice_que_no_hay_aviso():
     assert st["ok"] and not notas and _fila(_publica([st], notas, now), LLUVIAS)["ok"]
 
 
-def _guardada(feed: str, cuerpo: bytes, now: datetime) -> dict:
-    """Lo que un recolector guardó del propio SENAMHI, con la copia del INDECI caída."""
+def _guardada(feed: str, cuerpo: bytes, now: datetime, guardada=None) -> tuple:
+    """Lo que un recolector guardó del propio SENAMHI, con la copia del INDECI caída. ``guardada``: cuándo; si no se dice, ahora."""
     f = N.FEED_BY_ID[feed]
-    copia = (200, cuerpo, "application/json", "", {"channel": "relay-n8n", "copyAt": now.isoformat()})
-    return N._read_feed(f, lambda url: copia if url == f.url else CAIDO, now)[0]
+    copia = (200, cuerpo, "application/json", "", {"channel": "relay-n8n", "copyAt": guardada or now.isoformat()})
+    return N._read_feed(f, lambda url: copia if url == f.url else CAIDO, now)[:2]
 
 
 def test_lo_que_guardo_un_recolector_del_senamhi_sigue_la_misma_regla():
     cuerpo = _del_senamhi()
-    assert _guardada(QUEBRADAS, cuerpo, datetime(2026, 12, 29, 17, 0, tzinfo=UTC))["ok"]
-    st = _guardada(QUEBRADAS, cuerpo, datetime(2026, 12, 29, 17, 0, 1, tzinfo=UTC))
-    assert not st["ok"] and st["error"].startswith("la copia guardada del SENAMHI no sirve") and "copyFrom" not in st
+    assert _guardada(QUEBRADAS, cuerpo, datetime(2026, 12, 29, 17, 0, tzinfo=UTC))[0]["ok"]
+    st, _ = _guardada(QUEBRADAS, cuerpo, datetime(2026, 12, 29, 17, 0, 1, tzinfo=UTC))
+    assert not st["ok"] and st["error"].startswith("la copia guardada del SENAMHI no sirve") and "copyFrom" not in st and not st["active"]
+
+
+@pytest.mark.parametrize("now,sirve", [
+    (datetime(2026, 12, 21, 11, 0, tzinfo=UTC), True),         # las 06:00 del 21: el SENAMHI ya dio el del día
+    (datetime(2026, 12, 22, 17, 0, tzinfo=UTC), True),
+    (datetime(2026, 12, 22, 17, 0, 1, tzinfo=UTC), False),
+    (datetime(2026, 12, 28, 18, 0, tzinfo=UTC), False),
+])
+def test_lo_guardado_del_peligro_de_incendios_tambien_se_juzga_por_su_fecha(now, sirve):
+    """La respuesta real del SENAMHI del 21 de diciembre: los recolectores guardan la última hasta 7 días."""
+    cuerpo = gzip.open(FIX.parent / "idesep" / "fwi-actual-20261221.json.gz").read()
+    st, notas = _guardada(INCENDIOS, cuerpo, now)
+    assert st["ok"] is sirve and notas and ("vencida" in _fases(INCENDIOS, notas, now)) is not sirve
+    assert (boletin.build(_publica([st], notas, now), {}, None, now)["sources"]["failed"] == []) is sirve
+
+
+@pytest.mark.parametrize("guardada,sirve", [
+    ("2026-12-27T21:25:00+00:00", True), ("2026-12-27T21:24:59+00:00", False), ("2026-12-20T00:00:00+00:00", False), ("ayer", False),
+])
+@pytest.mark.parametrize("feed", [QUEBRADAS, INCENDIOS])
+def test_una_capa_vacia_que_se_guardo_vale_un_dia(feed, guardada, sirve):
+    """Vacía es lo que responde el SENAMHI cuando no hay avisos, pero la de hace ocho días no dice que hoy no los haya."""
+    st, _ = _guardada(feed, b'{"type":"FeatureCollection","totalFeatures":0,"numberMatched":0,"features":[]}', TARDE, guardada)
+    assert st["ok"] is sirve and bool(st.get("copyRejected")) is not sirve
 
 
 def test_una_lectura_directa_del_senamhi_no_la_juzga_esta_regla():
@@ -236,3 +301,13 @@ def test_el_catalogo_llama_copia_a_lo_que_viene_del_indeci():
 def test_de_dos_copias_que_no_sirven_queda_la_del_aviso_mas_nuevo():
     vieja, nueva = (({"noticeDay": d}, [d], d.encode()) for d in ("2026-12-26", "2026-12-27"))
     assert respaldos.mas_nueva([vieja, nueva]) == respaldos.mas_nueva([nueva, vieja]) == (["2026-12-27"], b"2026-12-27")
+
+
+@pytest.mark.parametrize("guardada,indeci,dia,de", [("2026-12-26", "2026-12-27", "27", "INDECI"), ("2026-12-27", "2026-12-26", "27", None)])
+def test_si_no_sirve_ninguna_de_las_dos_copias_se_da_el_motivo_de_la_mas_nueva(guardada, indeci, dia, de):
+    f = N.FEED_BY_ID[QUEBRADAS]
+    via = {"channel": "relay-n8n", "copyAt": TARDE.isoformat()}
+    st, notas, _ = N._read_feed(f, lambda url: (200, _capa(guardada if url == f.url else indeci), "application/json", "", via), TARDE)
+    fila = _fila(_publica([st], notas, TARDE), QUEBRADAS)
+    assert fila["copyRejected"].startswith(f"su último aviso es del {dia} de") and fila.get("copyFrom") == de
+    assert [i["published"][:10] for i in notas] == [f"2026-12-{dia}"]

@@ -21,7 +21,7 @@ const texto = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').tri
 
 it('una copia que ya terminó se dice como un dato que falta, con el porqué', () => {
   const t = texto(notas([RECHAZADA, DIRECTA], ICONOS));
-  assert.match(t, /^No se sabe si el SENAMHI tiene ahora avisos de activación de quebradas: su servidor no respondió y la copia del INDECI no sirve/);
+  assert.match(t, /^Falta lo que dice ahora el SENAMHI \(avisos de activación de quebradas\): no se pudo leer de su servidor y la copia del INDECI no sirve/);
   assert.match(t, /es del 27 de diciembre y terminó el 28 de diciembre a las 12:00\./);
   assert.match(t, /Un lugar sin color puede tener un aviso\./);
   assert.doesNotMatch(t, /se leyó de una copia/);
@@ -31,6 +31,20 @@ it('una copia que ya terminó se dice como un dato que falta, con el porqué', (
 it('sin la copia del INDECI, la que no sirve es la que guardó el sitio', () => {
   const { copyFrom, ...propia } = RECHAZADA;
   assert.match(faltan([propia])[0], /y la última copia guardada no sirve/);
+});
+
+it('una fuente caída sin ninguna copia también se dice en el mapa', () => {
+  const caida = (id, name) => ({ id, name, ok: false, error: 'ConnectTimeout: timed out' });
+  const incendios = caida('senamhi-incendios', 'SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)');
+  const dhn = caida('dhn-avisos', 'DHN · avisos especiales de oleaje y de viento');
+  const una = texto(notas([DIRECTA, incendios], ICONOS));
+  assert.match(una, /^No hay una lectura completa y al día de: SENAMHI · peligro de incendios forestales, índice FWI\. Un lugar sin color puede tener un aviso\./);
+  assert.doesNotMatch(una, /copia/);
+  assert.deepEqual(faltan([DIRECTA, incendios, RECHAZADA, dhn]).map((t) => t.slice(0, 40)), ['Falta lo que dice ahora el SENAMHI (avis', 'No hay una lectura completa y al día de:']);
+  assert.match(faltan([DIRECTA, incendios, dhn])[0], /índice FWI; DHN · avisos especiales de oleaje y de viento\.$/);
+  // Los focos de calor y los sismos medidos no dan un nivel, y si no respondió ninguna el mapa lo dice en su propio recuadro.
+  assert.deepEqual(faltan([DIRECTA, caida('firms-focos', 'NASA FIRMS'), caida('usgs-sismos', 'USGS')]), []);
+  assert.deepEqual(faltan([incendios, dhn]), []);
 });
 
 it('una copia que sirve se llama copia, con la institución y el día de su aviso', () => {

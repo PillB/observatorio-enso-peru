@@ -1081,12 +1081,11 @@ def _wfs_row(props: dict) -> dict:
     return out
 
 
-def layer_start(body: bytes) -> tuple[Optional[datetime], int]:
-    """(cuándo empieza el aviso más nuevo de una capa del SENAMHI, según el día que llevan sus filas; cuántas filas trae). Mira todas,
-    también las del nivel verde, que no son un aviso: una copia al día puede no traer ninguno."""
+def layer_days(body: bytes) -> tuple[set, int]:
+    """(cuándo empieza el aviso de cada fila de una capa del SENAMHI, según el día que lleva, con ``None`` si no lo dice; cuántas filas
+    trae). Mira todas, también las del nivel verde, que no son un aviso: una copia al día puede no traer ninguno."""
     rows = [f.get("attributes") or f.get("properties") or {} for f in _arcgis_features(body) if isinstance(f, dict)]
-    days = [d for r in rows if (d := _day_ms(r.get("FECHA")))]
-    return max(days, default=None), len(rows)
+    return {_day_ms(r.get("FECHA")) for r in rows}, len(rows)
 
 
 def is_wfs(data) -> bool:

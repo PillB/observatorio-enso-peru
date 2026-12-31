@@ -10,6 +10,7 @@ import { ICON } from './icons.js';
 import { DEP_NAMES } from './lib/departamentos.js';
 import { SIN_NIVEL } from './lib/aviso-lugar.js';
 import { joinEs } from './lib/lista.js';
+import { SIN_AVISOS } from './lib/copias.js';
 import { prepare, depState, rankNow, rankLater } from './alertmap.js';
 import { PHONES } from './content.js';
 
@@ -28,8 +29,6 @@ const HORAS_COPIA_DE = { 'senamhi-quebradas': 24, 'senamhi-lluvias': 24, 'senamh
  * una alerta o una alarma, dos (la de Kamchatka, en julio de 2025, duró más de uno). */
 const HORAS_EVALUA = 30;
 const HORAS_ALERTA_TSUNAMI = 48;
-/** Fuentes del grupo que nunca dan un nivel (focos de calor y sismos medidos): si fallan, no hay un rojo por conocer. */
-const SIN_AVISOS = new Set(['firms-focos', 'usgs-sismos']);
 /** De qué avisan los rojos, en este orden: primero lo que deja menos tiempo. El 25-12-2026 había rojo por lluvias en
  * la costa norte y por incendios forestales en Lima, y «rojo en 8 departamentos» se leía como lluvias en los ocho. El
  * título se mira solo si la publicación no clasificó el aviso (los de «precipitaciones para 24 horas» llegan así), salvo

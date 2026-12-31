@@ -48,9 +48,13 @@ SENAMHI, con una lectura de 24 horas o menos, y no por un plazo fijo: [la regla]
 Cuando una capa se lee de GEOSINPAD porque el GeoServer del SENAMHI no respondió, el estado de la fuente guarda el
 error del principal (`primaryError`), así la caída de uno no se calla aunque el mapa siga completo, y `copyFrom` y `noticeDay` dicen de quién es la copia y de qué día
 es su aviso: el mapa y el Boletín lo muestran. Esa copia va hasta un día atrás. La de quebradas y la de lluvias sirven solo mientras
-rige su aviso más nuevo, de las 12:00 de su día a las 12:00 del siguiente en Lima (`enso/respaldos.py`); a la medianoche no pasa nada,
-porque el de ayer sigue rigiendo. Terminado, sin fecha o vacío, la fuente cuenta como no leída (`copyRejected`) y el mapa avisa que un
-lugar sin color puede tener un aviso. La misma regla vale para lo que guardó un recolector.
+rige su aviso, de las 12:00 de su día a las 12:00 del siguiente en Lima (`enso/respaldos.py`); a la medianoche no pasa nada, porque el
+de ayer sigue rigiendo. Terminada, vacía, cortada, con filas de dos días, sin fecha o con la de mañana, la fuente cuenta como no leída
+(`copyRejected`). La misma regla vale para lo que guardó un recolector, también del peligro de incendios; una capa vacía que se guardó
+vale 24 horas.
+
+El mapa nombra toda fuente de avisos que no se leyó, con copia o sin ella, y avisa que un lugar sin color puede tener un aviso
+(`lib/copias.js`). No cuentan los focos de calor ni los sismos medidos, que nunca dan un nivel.
 
 **Lugar**: los publicados por la georreferenciación (confianza ≥ 0,5). Los aproximados (< 0,8, sin revisar
 en la consola) se marcan «≈»; los revisados en la consola, «lugar revisado».
