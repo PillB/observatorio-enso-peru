@@ -24,6 +24,13 @@ semana próxima con el método que mejor funcione en cada indicador, y un aviso 
   sobre un número y se abría su explicación. Con las tarjetas más altas cayó en otro sitio. Con el puntero fuera no hay nada tapado, y en `main`
   tampoco: la prueba aparta el puntero, espera a que esa explicación se cierre y sigue midiendo lo mismo.
 
+## El pronóstico hablaba de otra medida que el número
+
+Lo encontró Mirloct al revisar #588: «2491 cortes de agua nuevos · Próx. sem. ≈ 30,9» parecía una caída. En un periodo, el agua y las vías cuentan los que
+empezaron, y su historia es de los que siguen abiertos. Al recorrer todos los indicadores en los cuatro periodos salió otra igual: «120.850 casos de
+dengue · ≈ 25.833», un total de semanas al lado de una sola. Ahora dice «≈ 30,9 en curso» y «≈ 25.833 más»; en «Última semana» no lleva «más», porque los
+dos son de una semana. La prueba «en cada periodo, el pronóstico mide lo mismo» los recorre todos, con historia de sobra para que ninguno se calle.
+
 ## Lo que se acepta
 
 - La flecha y el pronóstico ocupan uno o dos renglones en cada número elegido. En 1366 × 768, con tres temas cambiados, el último queda fuera de la

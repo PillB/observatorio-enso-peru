@@ -62,7 +62,9 @@ import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 import { conNumeros } from '../../../public/assets/js/tablero/elegidos.js';
 import { tarjeta, listaDe } from '../../../public/assets/js/tablero/temas-vista.js';
 import { numeroPor } from '../../../public/assets/js/tablero/elegidos.js';
-import { conColorEn } from '../../../public/assets/js/tablero/periodo-temas.js';
+import { notaPronostico } from '../../../public/assets/js/tablero/pronostico-vista.js';
+import { MEDIDAS } from '../../../public/assets/js/tablero/medidas.js';
+import { conColorEn, conPeriodo } from '../../../public/assets/js/tablero/periodo-temas.js';
 const real = JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/tablero/periodo/externo-20261229.json.gz', import.meta.url))));
 const fechaReal = Date.parse('2026-12-29T16:00:00Z');
 const filas = afuera({ externo: real, interno: null, prospectiva: null }, fechaReal);
@@ -177,4 +179,40 @@ test('con las semanas de antes de noviembre el pronóstico llega hoy: el tomate 
   assert.equal(p.origenes, 12);
   assert.ok(p.valor > 2 && p.valor < 6 && p.mae <= p.maeIngenuo, JSON.stringify(p));
   assert.ok(pronosticoSemanal({ ...serie, valores: [null, ...serie.valores.slice(1)], previos: semanas('2026-05-03', 26) }, fechaReal).falta, 'un hueco corta la historia');
+});
+
+/** El documento del 29/12 con historia de sobra, para que hable todo lo que puede llegar a tener pronóstico y no solo lo que hoy alcanza. */
+function conHistoria(documento) {
+  const larga = (i) => {
+    if (i.id === 'vias:PE') return { ...i, serie: diaria(Array(56).fill(15), { desde: '2026-11-03' }) };
+    const ultimo = i.serie?.valores?.filter((v) => v !== null).at(-1);
+    return i.serie?.dias === 7 ? { ...i, serie: { ...i.serie, previos: Array(26).fill(ultimo) } } : i;
+  };
+  return { ...documento, indicadores: documento.indicadores.map(larga) };
+}
+/** Cada número con pronóstico en ese periodo, elegido o de siempre: {id, que, numero, dicho, detalle}. */
+function losQueHablan(f, periodo) {
+  const base = cincoTemas(f), elige = (m) => base.flatMap((t) => conNumeros([t], f, { numeros: { [t.id]: [m.id] }, formulas: [] }));
+  const todos = [base, ...MEDIDAS.map(elige)].flatMap((ts) => conPeriodo(ts, f, periodo)).flatMap((t) => [...t.numeros, ...t.despues]);
+  return todos.flatMap((x) => {
+    const [, dicho, detalle] = String(notaPronostico(x, fechaReal)).match(/<b>Próx\. sem\. ≈ (.*?)<\/b>: (.*)<\/p>/) || [];
+    return dicho ? [{ id: x.id, que: x.que, numero: numeroEscrito(x.grande), dicho, detalle }] : [];
+  });
+}
+const numeroEscrito = (v) => Number(v.replace(/^S\/ /, '').match(/^[\d.]+(?:,\d+)?/)[0].replaceAll('.', '').replace(',', '.'));
+test('en cada periodo, el pronóstico mide lo mismo que el número de al lado, o dice qué mide', () => {
+  const f = afuera({ externo: conHistoria(real), interno: null, prospectiva: null }, fechaReal);
+  for (const periodo of ['hoy', 'semana', 'mes', 'temporada']) {
+    const son = losQueHablan(f, periodo);
+    for (const id of ['agua', 'transporte', 'dengue', 'dengue-muertes', 'camas']) assert.ok(son.some((x) => x.id === id), `${id} sin pronóstico en ${periodo}`);
+    for (const { id, que, numero, dicho, detalle } of son) {
+      const de = `${periodo}, ${id}: ${numero} ${que} · ≈ ${dicho}`, nuevos = /nuevos|se cerraron/.test(que);
+      assert.equal(/ (en curso|cerrados)$/.test(dicho), nuevos, de);
+      if (nuevos) assert.match(detalle, /no de los nuevos que cuenta el número/, de);
+      // Sin decir nada, los dos números se leen como lo mismo: tienen que ser del mismo tamaño.
+      else if (!dicho.endsWith(' más')) assert.ok(Math.max(numero, numeroEscrito(dicho)) <= 2.5 * Math.min(numero, numeroEscrito(dicho)), de);
+    }
+    const dengue = son.find((x) => x.id === 'dengue');
+    assert.equal(dengue.dicho.endsWith(' más'), periodo !== 'semana', `${periodo}: ${dengue.numero} ≈ ${dengue.dicho}`);
+  }
 });

@@ -14,10 +14,12 @@ const enError = ({ unidad }, v) => (unidad === 'S/' ? enSoles(v) : `${fmtNumber(
 const PRIMERO = 'Último valor';
 /** Qué método ganó y por cuánto. Si ganó repetir el último valor, no hay con qué compararlo. */
 const porQue = (p) => `${p.modelo.replace(/ \(.*/, '')}: fue el método que menos se equivocó al probarlo en ${p.origenes} semanas ya conocidas, ${enError(p, p.mae)} en promedio${p.modelo === PRIMERO ? '' : `; repetir el último valor, ${enError(p, p.maeIngenuo)}`}.`;
-const quePronostica = (p) => (p.promedio ? 'el promedio' : p.nuevos ? 'lo nuevo' : 'el total');
+const quePronostica = (p) => (p.foto ? `el promedio por día de los que hay «${p.foto}», y no de los nuevos que cuenta el número,` : p.promedio ? 'el promedio' : p.nuevos ? 'lo nuevo' : 'el total');
+/** Lo que el pronóstico mide, si no es lo mismo que el número de al lado: «≈ 31 en curso», «≈ 25.833 más». */
+const queMide = (p) => (p.foto ? ` ${p.foto}` : p.nuevos ? ' más' : '');
 function conValor(p) {
   return {
-    breve: `Próx. sem. ≈ ${enCifra(p, p.valor)}${p.nuevos ? ' más' : ''}`,
+    breve: `Próx. sem. ≈ ${enCifra(p, p.valor)}${queMide(p)}`,
     detalle: `${quePronostica(p)} de la semana del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, con datos hasta el ${fechaCorta(p.corte)}. ${porQue(p)} Es una estimación estadística, no un aviso oficial.`,
   };
 }
