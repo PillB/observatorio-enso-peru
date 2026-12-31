@@ -48,6 +48,8 @@ export function conAncho(anchos, id, vecina, ancho, minimo = MINIMO) {
   const { min, max } = limites(anchos, id, vecina, minimo), queda = unDecimal(Math.min(max, Math.max(min, ancho)));
   return { ...anchos, [id]: queda, [vecina]: unDecimal(anchos[id] + anchos[vecina] - queda) };
 }
+/** Mueve un borde ``mas`` partes sobre los anchos de ahora, que otra pestaña pudo cambiar. null si ese borde ya no está. */
+export const corrido = (anchos, { id, vecina, mas }, minimo = MINIMO) => (id in anchos && vecina in anchos ? conAncho(anchos, id, vecina, anchos[id] + mas, minimo) : null);
 export const esAncho = (n) => Number.isFinite(n) && n >= 5 && n <= 100;
 /** Lo guardado, o lo de siempre si no se entiende. */
 export const revisaAnchos = (x, normal = NORMAL) => (x && typeof x === 'object' && Object.keys(x).length > 0 && Object.entries(x).every(([id, n]) => Object.hasOwn(normal, id) && esAncho(n)) ? { ...x } : {});
@@ -80,10 +82,10 @@ export function bordes({ raiz, lee, guarda, pliega, minimo = () => MINIMO, senal
   const esOtro = (ev) => va && ev.pointerId !== va.puntero; // un segundo dedo no mueve ni suelta lo que tomó el primero
   function suelta(queda) {
     if (!va) return;
-    const { antes, nuevos } = va;
+    const { antes, nuevos, id, vecina, anchos } = va;
     va = null;
     raiz.classList.remove('tb-arrastra');
-    if (queda && nuevos) guarda(nuevos);
+    if (queda && nuevos) guarda({ id, vecina, mas: nuevos[id] - anchos[id] });
     else ponAnchos(raiz, antes, minimo());
   }
   oye(raiz, 'pointerdown', (ev) => {
@@ -109,7 +111,7 @@ export function bordes({ raiz, lee, guarda, pliega, minimo = () => MINIMO, senal
     if (!va || esOtro(ev)) return;
     try { raiz.querySelector(`[data-borde="${va.id}:${va.vecina}"]`).setPointerCapture(va.puntero); } catch { suelta(true); }
   });
-  oye(raiz, 'dblclick', (ev) => { if (deBorde(ev)) guarda({}); });
+  oye(raiz, 'dblclick', (ev) => { if (deBorde(ev)) guarda(null); });
   oye(raiz, 'keydown', (ev) => {
     if (ev.key === 'Escape') { suelta(false); return; }
     const el = deBorde(ev);
@@ -117,7 +119,6 @@ export function bordes({ raiz, lee, guarda, pliega, minimo = () => MINIMO, senal
     ev.preventDefault();
     const [id, vecina] = el.dataset.borde.split(':');
     if (ev.key === 'Enter') { pliega(id); return; }
-    const { anchos } = mide(el);
-    guarda(conAncho(anchos, id, vecina, anchos[id] + CON_FLECHA[ev.key], minimo()));
+    guarda({ id, vecina, mas: CON_FLECHA[ev.key] });
   });
 }
