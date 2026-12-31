@@ -3063,6 +3063,674 @@
   "pieNivel": "Juicio nuestro. Son 1 de cada 100 y 1 de cada 20 de los 1892 distritos. Aquí el nivel mide cuánta ayuda se mueve, no un peligro: que suba puede ser bueno, porque llega, o malo, porque hace falta. Contra la historia no se puede probar todavía: hay 1 día de historia.",
   "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 15 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 15) = 46,7 % y 1,96 × √(2 ÷ 15) = 71,6 %. Redondeado, 50 y 75 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 lugares, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
  },
+ "alimentos-dep-criticos": {
+  "nombre": "Departamentos donde comer lo básico subió 10 % o más",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. El 10 % con que se cuenta a un departamento viene del [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md). Cuántos hacen un problema del país es juicio nuestro: 5 es 1 de cada 5 de los 25 departamentos y 2, algo menos de la mitad de eso. Contra la historia: en 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 0 y 19 de cada 20, de 2. Con esta propuesta, el nivel habría sido medio o alto en 6 de cada 100, y alto, en 4.",
+  "pieCambio": "Casi todas las semanas son menos de 5 departamentos, y un porcentaje sobre tan pocos engaña. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-costo-basico": {
+  "nombre": "Costo de comer lo básico, por persona",
+  "mira": "valor",
+  "unidad": "soles por persona al mes",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   103,
+   108
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    15
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Cuidado: también sube o baja según qué departamentos informaron esa semana. Para saber si comer se encarece es mejor «Alza del costo de comer lo básico». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 103 y 19 de cada 20, de 108; redondeado, 103 y 108. Lo más alto fue 127 (20 dic 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 1,74 % y 19 de cada 20, de 4,59 %: quedan 5 y 10 %; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 2,84 % y 19 de cada 20, de 7,53 %: quedan 5 y 10 %; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 3,59 % y 19 de cada 20, de 15,4 %: quedan 5 y 15 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más."
+ },
+ "alimentos-costo-alza": {
+  "nombre": "Alza del costo de comer lo básico",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   5,
+   10
+  ],
+  "cambio": {
+   "semana": [
+    0.75,
+    2
+   ],
+   "mes": [
+    3,
+    5
+   ],
+   "ano": [
+    4,
+    7
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md) llama alta a un alza de la canasta de 10 % o más en un mes. 5 %, la mitad, es juicio nuestro. No descuenta la estación, como sí hace el [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf). Contra la historia: en 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,88 y 19 de cada 20, de 5,53. Con esta propuesta, el nivel habría sido medio o alto en 7 de cada 100, y alto, en menos de 1.",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 0,82 y 19 de cada 20, de 2,16: quedan 0,75 y 2 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 2,7 y 19 de cada 20, de 4,8: quedan 3 y 5 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 3,91 y 19 de cada 20, de 8,15: quedan 4 y 7 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+ },
+ "alimentos-suben-10": {
+  "nombre": "Alimentos que suben 10 % o más",
+  "mira": "valor",
+  "unidad": "alimentos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   2,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Cuántos de unos 25 alimentos subieron 10 % o más en cuatro semanas. En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 2 y 19 de cada 20, de 5; redondeado, 2 y 5. Lo más alto fue 7 (22 mar 2026).",
+  "pieCambio": "Casi todas las semanas son menos de 5 alimentos, y un porcentaje sobre tan pocos engaña. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto. Si antes había menos de 5 alimentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-lima-menos": {
+  "nombre": "Alimentos que llegan menos a Lima",
+  "mira": "valor",
+  "unidad": "alimentos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   6,
+   10
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    40
+   ],
+   "mes": [
+    5,
+    60
+   ],
+   "ano": [
+    5,
+    40
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Cuántos de hasta 18 alimentos entraron a Lima 10 % menos en cuatro semanas. Navidad y Año Nuevo bajan el ingreso de casi todos: en esas semanas conviene mirar «Último mes». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 6 y 19 de cada 20, de 10; redondeado, 6 y 10. Lo más alto fue 14 (29 dic 2024).",
+  "pieCambio": "Se comparó cada semana con la anterior (50 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 40 %: quedan 5 y 40 %; cada 4 semanas con las 4 anteriores (48 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 60 %: quedan 5 y 60 %; cada fecha con la misma del año anterior (25 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 34,9 %: quedan 5 y 40 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 alimentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-lima-cambio": {
+  "nombre": "Ingreso a Lima de los alimentos básicos",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "baja",
+  "base": "historia",
+  "nivel": [
+   -4,
+   -11
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    20
+   ],
+   "mes": [
+    7,
+    15
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Lo malo es que baje. Navidad y Año Nuevo bajan el ingreso de casi todo: en esas semanas conviene mirar «Último mes». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no bajaron de −3,88 y 19 de cada 20, de −11,2; redondeado, −4 y −11. Lo más bajo fue −23,9 (29 dic 2024).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 5,18 y 19 de cada 20, de 18,1: quedan 5 y 20 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 7,32 y 19 de cada 20, de 16,8: quedan 7 y 15 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 4,83 y 19 de cada 20, de 10,7: quedan 5 y 10 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Lo que cuenta es cuánto baja. Es poca historia: puede moverse al juntar más."
+ },
+ "alimentos-mayor-alza": {
+  "nombre": "La mayor alza al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   66,
+   96
+  ],
+  "cambio": {
+   "semana": [
+    10,
+    40
+   ],
+   "mes": [
+    25,
+    50
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas. En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 66,2 y 19 de cada 20, de 96,4; redondeado, 66 y 96. Lo más alto fue 212 (8 feb 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 12,2 y 19 de cada 20, de 36,8: quedan 10 y 40 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 27,3 y 19 de cada 20, de 66,7: quedan 25 y 50 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 30,6 y 19 de cada 20, de 69,8: quedan 30 y 50 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+ },
+ "precios-lima-anual": {
+  "nombre": "Alza de todos los precios en un año, Lima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.2,
+    0.75
+   ],
+   "ano": [
+    2,
+    3
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf). El doble, para el alto, es juicio nuestro. Contra la historia: en 13 meses (nov 2025 a nov 2026), 3 de cada 4 no pasaron de 4,44 y 19 de cada 20, de 5,66. Con esta propuesta, el nivel habría sido medio o alto en 69 de cada 100, y alto, en 8. Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Alza de todos los precios en un año», que cuenta lo mismo o se mueve con él: día, 0,2 y 0,75 puntos; semana, 0,2 y 0,75 puntos; mes, 0,2 y 0,75 puntos; año, 2 y 3 puntos."
+ },
+ "comer-minimo": {
+  "nombre": "Costo de comer lo mínimo, familia de cuatro en Lima",
+  "mira": "anual",
+  "unidad": "soles al mes",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.5,
+    1.5
+   ],
+   "ano": [
+    0.5,
+    1.5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Se mira cuánto subió en un año, en %, y no los soles: 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf) y 6 %, el doble, es juicio nuestro. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Alza de los alimentos en un año, Lima», que cuenta lo mismo o se mueve con él: día, 0,5 y 1,5 puntos; semana, 0,5 y 1,5 puntos; mes, 0,5 y 1,5 puntos; año, 0,5 y 1,5 puntos."
+ },
+ "comer-minimo-sueldo": {
+  "nombre": "Parte del sueldo mínimo que se va en comer lo mínimo",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   50,
+   65
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [guía CARI del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp271451.pdf) ordena a los hogares por la parte de su gasto que se va en comida: es media desde 50 % y alta desde 65 %. Aquí se divide entre un solo sueldo mínimo y no entre el gasto del hogar: es una referencia, y con ella sale siempre alto. Más de 100 % quiere decir que no alcanza. Contra la historia: en 13 meses (nov 2025 a nov 2026), 3 de cada 4 no pasaron de 113 y 19 de cada 20, de 113. Con esta propuesta, el nivel habría sido medio o alto en 100 de cada 100, y alto, en 100. Es poca historia para darlo por firme.",
+  "pieCambio": "Hay 13 meses, y no alcanzan para comparar cambios. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro."
+ },
+ "comer-minimo-formal": {
+  "nombre": "Parte del ingreso formal que se va en comer lo mínimo",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   50,
+   65
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [guía CARI del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp271451.pdf) ordena a los hogares por la parte de su gasto que se va en comida: es media desde 50 % y alta desde 65 %. Aquí se divide entre el ingreso de un trabajador formal y no entre el gasto del hogar: es una referencia. Baja sola en marzo, julio y diciembre, por utilidades y gratificaciones. Contra la historia: en 13 meses (nov 2025 a nov 2026), 3 de cada 4 no pasaron de 43 y 19 de cada 20, de 44,2. Con esta propuesta, el nivel siempre habría sido bajo. Es poca historia para darlo por firme.",
+  "pieCambio": "Hay 13 meses, y no alcanzan para comparar cambios. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro."
+ },
+ "siembras": {
+  "nombre": "Siembras de los principales cultivos frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "siembras-papa": {
+  "nombre": "Siembras de papa frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "siembras-arroz": {
+  "nombre": "Siembras de arroz frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "siembras-maiz": {
+  "nombre": "Siembras de maíz amiláceo frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "cultivos-afectados-ha": {
+  "nombre": "Hectáreas de cultivo afectadas por lluvias",
+  "mira": "valor",
+  "unidad": "hectáreas de cultivo",
+  "periodo": "desde que empezaron las lluvias",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   4900,
+   24600
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 1 % y 5 % de las 491 210 hectáreas sembradas en el país de agosto a octubre de 2026: 4912 y 24 561, redondeados. Los porcentajes son juicio nuestro. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay una sola lectura. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto."
+ },
+ "cultivos-perdidos-ha": {
+  "nombre": "Hectáreas de cultivo perdidas por lluvias",
+  "mira": "valor",
+  "unidad": "hectáreas de cultivo",
+  "periodo": "desde que empezaron las lluvias",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   2500,
+   4900
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 0,5 % y 1 % de las 491 210 hectáreas sembradas en el país de agosto a octubre de 2026: 2456 y 4912, redondeados. Una hectárea perdida pesa más que una afectada: por eso el corte es más bajo. Los porcentajes son juicio nuestro. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay una sola lectura. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto."
+ },
+ "riesgo-arroz": {
+  "nombre": "Cultivo de arroz en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-maiz": {
+  "nombre": "Cultivo de maíz en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-papa": {
+  "nombre": "Cultivo de papa en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-quinua": {
+  "nombre": "Cultivo de quinua en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-palta": {
+  "nombre": "Cultivo de palta en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "regla-costo-basico": {
+  "nombre": "Regla: cuándo un departamento está en nivel crítico",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   5,
+   10
+  ],
+  "cambio": {
+   "dia": [
+    0.75,
+    2
+   ],
+   "semana": [
+    0.75,
+    2
+   ],
+   "mes": [
+    3,
+    5
+   ],
+   "ano": [
+    4,
+    7
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa la página de alimentos para cada departamento, no una medida: desde 5 % está en vigilancia y desde 10 %, en nivel crítico. El 10 % en un mes es del [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md).",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. El dato al que se aplica usa los de «Alza del costo de comer lo básico»: día, 0,75 y 2 puntos; semana, 0,75 y 2 puntos; mes, 3 y 5 puntos; año, 4 y 7 puntos."
+ },
+ "regla-alza-alimento": {
+  "nombre": "Regla: desde cuánto se nombra el alza de un alimento",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10,
+   30
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa la página de alimentos para cada ciudad, no una medida: en una semana nombra un alimento desde 10 % y en un mes, desde 30 %.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "regla-alza-carne": {
+  "nombre": "Regla: desde cuánto se nombra el alza de una carne",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10,
+   20
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa la página de alimentos para cada ciudad, no una medida: en una semana nombra una carne desde 10 % y en un mes, desde 20 %.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
  "agua-cortes": {
   "nombre": "Cortes de agua del día",
   "mira": "valor",

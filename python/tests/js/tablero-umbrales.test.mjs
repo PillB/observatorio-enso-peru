@@ -7,6 +7,9 @@ import { compara, iguales } from '../../../docs/tablero/auditoria/umbrales/valid
 import { visorDe } from '../../../docs/tablero/auditoria/umbrales/visor.mjs';
 import { ARREGLOS, arregla, conDice, textos } from '../../../docs/tablero/auditoria/umbrales/arreglos.mjs';
 import { conFuentes, fuentes } from '../../../docs/tablero/auditoria/umbrales/pon-fuentes.mjs';
+import { capturasDeAlimentos, delBanco, fichasDeAlimentos } from '../../../docs/tablero/auditoria/umbrales/alimentos.mjs';
+import { conAlza, cuenta, domingo, loQueDice, porSemana } from '../../../docs/tablero/auditoria/umbrales/historia-alimentos.mjs';
+import { conAlimentos, conFichas, soloFichas } from '../../../docs/tablero/auditoria/umbrales/pon-alimentos.mjs';
 
 const DIA = 864e5, dia = (s, mas = 0) => new Date(Date.parse(`${s}T00:00:00Z`) + mas * DIA).toISOString().slice(0, 10);
 /** El documento de ejemplo con el dengue de una temporada inventada: siete semanas cerradas de 1000, 2000… 7000 casos y la que va, con 500. */
@@ -133,4 +136,70 @@ test('la página de verdad tiene todos los arreglos, una fuente por ficha y sus 
   assert.deepEqual(kpis.map((k) => k.id).filter((id) => !f[id]?.length), []);
   assert.ok(pide.length > 40, `${pide.length} capturas citadas`);
   assert.deepEqual(pide.filter((c) => !w.CAPS64[c]?.startsWith?.('data:image/')), []);
+});
+
+// --- Las fichas de la página de alimentos
+const dep = (codigo, costo, cambio) => ({ codigo, conjunto: { costo, cambio, kilos: {} } }), entra = (mes) => ({ mes: 0, lima: { mes, toneladas: 1 } });
+test('una semana de alimentos: el del medio, los críticos desde 10 % justo, y el ingreso sumado y no promediado', () => {
+  const doc = { departamentos: [dep('01', 100, 10), dep('02', 120, 9.99), dep('03', 130, 4), dep('04', 90, -2), { codigo: '05' }], alimentos: [{ ...entra(-10), mes: 10 }, { ...entra(-9.9), mes: 9.9 }, { mes: null, mayor: { cambio: 31 } }, { mes: 12, mayor: { cambio: 7 } }] };
+  const { deps, ...v } = cuenta(doc, [80, 100]);
+  assert.deepEqual(v, { 'alimentos-dep-criticos': 1, 'alimentos-costo-basico': 110, 'alimentos-costo-alza': 7, 'alimentos-suben-10': 2, 'alimentos-lima-menos': 1, 'alimentos-lima-cambio': -20, 'alimentos-mayor-alza': 31 });
+  assert.deepEqual(deps[0], ['01', 100, 10]);
+  assert.throws(() => cuenta({ ...doc, departamentos: [] }, [1, 1]), /no se escribió nada/);
+  assert.throws(() => cuenta(doc, [1, 0]), /no se escribió nada/, 'sin ingreso antes no hay porcentaje');
+  assert.equal(domingo('2026-12-26'), '2026-12-20');
+  assert.deepEqual(porSemana({}, {}).puntos, {});
+});
+
+test('lo que dice la página de alimentos pasa tal cual, y lo que no tiene número en un periodo no sale', () => {
+  const x = (id, grande, mas = []) => ({ id, grande, que: 'q', lineas: [['Fuente', 'SIEA, MIDAGRI, al 30 dic; INEI'], ...mas] });
+  const lista = (hoy) => [x('n-criticos', '0', [['Cuáles', 'Ninguno.']]), x('n-costo', 'S/\u00a01.132', [['Cambio', '+19,4\u00a0% desde el 1 nov, en la mitad de 13.']]), x('n-suben', '2', [['Cuáles', 'papa y ajo.']]), x('n-llegan-menos', '1'), x('n-ingreso', hoy), x('n-mayor', '+83\u00a0%')];
+  const v = conAlza(loQueDice({ temporada: lista('−1\u00a0%'), mes: lista('−2\u00a0%'), semana: lista('−3\u00a0%'), hoy: lista('s/d') }));
+  assert.deepEqual(Object.keys(v['alimentos-lima-cambio']), ['temporada', 'mes', 'semana']);
+  assert.deepEqual([v['alimentos-costo-basico'].hoy.v, v['alimentos-costo-basico'].hoy.f, v['alimentos-costo-basico'].temporada.f], ['S/\u00a01\u00a0132', 'Al 30 dic', 'Del 1 nov al 30 dic']);
+  assert.deepEqual([v['alimentos-costo-alza'].mes.v, v['alimentos-costo-alza'].mes.q], ['+19,4\u00a0%', 'de cambio en lo que cuesta comer lo básico, desde el 1 nov, en la mitad de 13']);
+  assert.deepEqual([v['alimentos-suben-10'].mes.e, 'e' in v['alimentos-dep-criticos'].mes], ['Cuáles: papa y ajo', false]);
+});
+
+test('la comida mínima es 4 × 307 por el índice, y un mes sin ingreso publicado usa el último', () => {
+  const s = delBanco({ promedio2025: { PN39445PM: 100 }, series: { PN39445PM: { 'Oct.2026': 100, 'Nov.2026': 110 }, PN01273PM: { 'Nov.2026': 6.271 }, PN02124PM: { 'Oct.2026': 1228 }, PN37696PM: { 'Nov.2026': 2701.6 } } });
+  assert.deepEqual(s, { precios: [['2026-11-01', 6.27]], canasta: [['2026-10-01', 1228], ['2026-11-01', 1350.8]], sueldo: [['2026-10-01', 100], ['2026-11-01', 110]], formal: [['2026-11-01', 50]] });
+});
+
+/** Una página con lo que se cambia, en el mismo orden que la de verdad: tras las fuentes sigue código en el mismo <script>. */
+const MINIMA = `<script>window.CAPS64={"v":"data:image/webp;base64,A"};</script><script>window.DATOS=${JSON.stringify({ caps: { v: {} }, kpis: [{ id: 'a', tema: 'alimentario', evid: { c: ['v'] } }, { id: 'z', tema: 'otro', nota: '}; </p>' }] }).replaceAll('<', '\\u003c')}</script>
+<script>window.UMBRALES={"a":1,"z":2}</script><script>window.FUENTES={"fichas":{},"logos":{"l":"x"}};\n/* sigue */ const z = {};\n</script>`;
+test('las fichas nuevas entran al final de su tema, otra vez no cambia nada, y lo que falta se nombra', () => {
+  const con = { nuevas: [{ id: 'n', tema: 'alimentario', evid: { c: ['c'] } }], caps: { c: { w: 1 } }, imgs: { c: 'data:image/webp;base64,B' }, f: { enlaces: { e: {} }, fichas: { a: ['e'], n: ['e'], z: ['e'] } }, umbrales: { a: 1, n: 3, z: 2 } };
+  const una = conAlimentos(MINIMA, con), w = {};
+  for (const [, js] of una.matchAll(/<script>(.*?)<\/script>/gs)) runInNewContext(js, { window: w });
+  assert.deepEqual([...w.DATOS.kpis].map((k) => k.id), ['a', 'n', 'z']);
+  assert.deepEqual([w.DATOS.kpis[2].nota, w.FUENTES.logos.l, Object.keys(w.CAPS64).join(), Object.keys(w.UMBRALES).join()], ['}; </p>', 'x', 'v,c', 'a,n,z']);
+  assert.match(una, /\};\n\/\* sigue \*\//);
+  assert.equal(conAlimentos(una, con), una);
+  assert.match(soloFichas(MINIMA, con.nuevas), /"id":"n"/);
+  for (const [mal, dice] of [[{ umbrales: { a: 1, z: 2 } }, /sin umbral.*: n\./], [{ f: { ...con.f, fichas: { a: ['e'], z: ['e'] } } }, /sin fuente.*: n\./], [{ f: { ...con.f, enlaces: {} } }, /sin enlace/], [{ imgs: {} }, /Capturas.*: c\./]]) assert.throws(() => conAlimentos(MINIMA, { ...con, ...mal }), dice);
+  assert.throws(() => conFichas([{ id: 'n', tema: 'otro' }], con.nuevas), /«n» ya es una ficha de otro tema/);
+  assert.throws(() => conAlimentos('<script></script>', con), /no trae window\.DATOS/);
+});
+
+const COMPLETA = ['fuente', 'url', 'que', 'unidad', 'escala'], numero = (c) => c.desde ?? c.hasta;
+const leFalta = (k) => [...COMPLETA.filter((c) => !k[c]), ...Object.entries({ pasos: k.evid.p[1], captura: k.evid.c[0] || k.evid.f, discutir: k.dano.discutir, exactitud: k.exactitud.porque, porque: k.corte.porque }).filter(([, v]) => !v).map(([n]) => n)];
+const cortesDe = (k) => { const [[r]] = k.corte.rojo, [[a]] = k.corte.ambar; return [numero(a), numero(r), 'desde' in r, r.mira]; };
+test('cada ficha de alimentos dice de dónde sale y qué discutir, y su color usa los mismos cortes que su nivel propuesto', () => {
+  const fs = fichasDeAlimentos(), u = JSON.parse(readFileSync(new URL('../../../docs/tablero/umbrales/umbrales.json', import.meta.url), 'utf8'));
+  assert.equal(new Set(fs.map((k) => k.id)).size, 25);
+  for (const k of fs) { assert.deepEqual(leFalta(k), [], k.id); assert.doesNotMatch(JSON.stringify(k), /undefined|NaN|null,null/, k.id); }
+  const con = fs.filter((k) => k.corte.rojo.length), sin = fs.filter((k) => !k.corte.rojo.length);
+  for (const k of con) assert.deepEqual(cortesDe(k), [...u[k.id].nivel, k.peor === 'sube', u[k.id].mira], k.id);
+  assert.deepEqual(sin.map((k) => [k.id, /^Sin color a propósito/.test(k.corte.porque)]), [['alimentos-costo-basico', true]]);
+});
+test('las marcas de cada captura caen dentro de la hoja y de su detalle', () => {
+  const fuera = ([x, y, w, h]) => Math.min(x, y) < 0 || Math.max(x + w, y + h) > 1;
+  assert.deepEqual(Object.values(capturasDeAlimentos('x')).flatMap((c) => [...c.m, ...c.z.m]).filter(fuera), []);
+});
+
+test('la página publicada trae las fichas de alimentos tal como salen de sus archivos', () => {
+  const html = readFileSync(new URL('../../../docs/tablero/auditoria/umbrales-del-semaforo.html', import.meta.url), 'utf8');
+  assert.ok(conAlimentos(html) === html, 'faltan fichas o cambió un archivo: correr pon-alimentos.mjs, arreglos.mjs y prueba-pagina.mjs');
 });

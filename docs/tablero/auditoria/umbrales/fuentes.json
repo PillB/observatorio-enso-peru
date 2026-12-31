@@ -1284,6 +1284,76 @@
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17814-24DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-SAPILLICA-PIURA-10.pdf",
    "dato": "24 dic 2026",
    "nota": "No abre desde fuera del Perú."
+  },
+  "siea": {
+   "institucion": "midagri",
+   "que": "Visor de precios y abastecimiento (SIEA)",
+   "url": "https://app.powerbi.com/view?r=eyJrIjoiNzlmYjZjNjAtMDgxNi00Mzg0LTlkM2QtMjFmOTdhY2MwZWQ3IiwidCI6IjdmMDg0NjI3LTdmNDAtNDg3OS04OTE3LTk0Yjg2ZmQzNWYzZiJ9",
+   "dato": "30 dic 2026",
+   "nota": "Al abrir puede mostrar otra fecha: elíjala en «Fecha»."
+  },
+  "siembras": {
+   "institucion": "midagri",
+   "que": "Reporte de siembras N.º 08-2026 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073",
+   "dato": "oct 2026",
+   "nota": "El cuadro está en la página 1."
+  },
+  "alerta-agro": {
+   "institucion": "midagri",
+   "que": "Alerta Agropecuaria N.º 5 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf?v=1797625092",
+   "dato": "16 dic 2026",
+   "nota": "Está en la página 1, en «Daños»."
+  },
+  "bcrp-lima": {
+   "institucion": "bcrp",
+   "que": "Serie de precios de Lima en 12 meses",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01273PM/html",
+   "dato": "nov 2026",
+   "nota": "El índice lo calcula el INEI."
+  },
+  "bcrp-minimo": {
+   "institucion": "bcrp",
+   "que": "Serie del sueldo mínimo",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN02124PM/html",
+   "dato": "oct 2026",
+   "nota": ""
+  },
+  "bcrp-formal": {
+   "institucion": "bcrp",
+   "que": "Serie del ingreso formal privado",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN37696PM/html",
+   "dato": "oct 2026",
+   "nota": ""
+  },
+  "pobreza-extrema": {
+   "institucion": "inei",
+   "que": "Pobreza monetaria 2016-2025 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/9911812/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025.pdf#page=58",
+   "dato": "2025",
+   "nota": "Los S/ 307 por persona están en la página 58 del archivo."
+  },
+  "regla-costo-basico": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: nivel crítico",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/222720991a3348f1d8b4338069aef0542e85523b/public/assets/js/tablero/publico/alimentos-modelo.js#L33",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-alza-alimento": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: alza de un alimento",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/222720991a3348f1d8b4338069aef0542e85523b/docs/tablero/alimentos.md?plain=1#L20",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-alza-carne": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: alza de una carne",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/222720991a3348f1d8b4338069aef0542e85523b/docs/tablero/alimentos.md?plain=1#L21",
+   "dato": "",
+   "nota": ""
   }
  },
  "fichas": {
@@ -1837,6 +1907,87 @@
   ],
   "nino12-semana": [
    "noaa"
+  ],
+  "alimentos-dep-criticos": [
+   "siea"
+  ],
+  "alimentos-costo-basico": [
+   "siea"
+  ],
+  "alimentos-costo-alza": [
+   "siea"
+  ],
+  "alimentos-suben-10": [
+   "siea"
+  ],
+  "alimentos-lima-menos": [
+   "siea"
+  ],
+  "alimentos-lima-cambio": [
+   "siea"
+  ],
+  "alimentos-mayor-alza": [
+   "siea"
+  ],
+  "precios-lima-anual": [
+   "ipc",
+   "bcrp-lima"
+  ],
+  "comer-minimo": [
+   "pobreza-extrema",
+   "bcrp"
+  ],
+  "comer-minimo-sueldo": [
+   "pobreza-extrema",
+   "bcrp",
+   "bcrp-minimo"
+  ],
+  "comer-minimo-formal": [
+   "pobreza-extrema",
+   "bcrp",
+   "bcrp-formal"
+  ],
+  "siembras": [
+   "siembras"
+  ],
+  "siembras-papa": [
+   "siembras"
+  ],
+  "siembras-arroz": [
+   "siembras"
+  ],
+  "siembras-maiz": [
+   "siembras"
+  ],
+  "cultivos-afectados-ha": [
+   "alerta-agro"
+  ],
+  "cultivos-perdidos-ha": [
+   "alerta-agro"
+  ],
+  "riesgo-arroz": [
+   "cultivo-01"
+  ],
+  "riesgo-maiz": [
+   "cultivo-02"
+  ],
+  "riesgo-papa": [
+   "cultivo-03"
+  ],
+  "riesgo-quinua": [
+   "cultivo-07"
+  ],
+  "riesgo-palta": [
+   "cultivo-08"
+  ],
+  "regla-costo-basico": [
+   "regla-costo-basico"
+  ],
+  "regla-alza-alimento": [
+   "regla-alza-alimento"
+  ],
+  "regla-alza-carne": [
+   "regla-alza-carne"
   ]
  },
  "notas": {
