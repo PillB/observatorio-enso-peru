@@ -4,6 +4,8 @@
 import { conPlazo, ESPERA } from './espera.js';
 
 const REINTENTO = 5 * 60e3;
+/** La señal de GLP vehicular (senal-glp.js): la piden las pantallas y la página pública de combustible. */
+export const LECTURA_GLP = { id: 'glp', documento: 'glp/senal.json', minutos: 60 };
 
 export const LECTURAS = [
   { id: 'avisos', documento: '../data/feed.json', minutos: 10 },
@@ -13,6 +15,7 @@ export const LECTURAS = [
   { id: 'pluviometros', documento: 'estaciones/pluviometros.json', minutos: 720 },
   { id: 'desbordes', documento: 'estaciones/desbordes.json', minutos: 720 },
   { id: 'memoria', documento: '../assets/historico/resumen.json', minutos: 720 },
+  LECTURA_GLP,
 ];
 
 /** ``pide(documento, signal)`` → Response; ``avisa()`` corre cuando algo llega o falla. ``doc(id)``: undefined mientras se lee

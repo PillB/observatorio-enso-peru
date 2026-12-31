@@ -3,6 +3,7 @@
 /public/data/
 /public/tablero/dengue/
 /public/tablero/estaciones/
+/public/tablero/glp/
 
 # Python
 __pycache__/

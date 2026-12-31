@@ -477,6 +477,7 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | CDC Perú, sala situacional diaria | Casos de dengue por distrito probable de infección y semana de este año | Dos veces al día | [dengue](tablero/dengue.md) |
 | CDC Perú, Observatorio de Clima y Salud | Casos de dengue por distrito y semana desde 2018, y temperatura habitual (ERA5-Land) | Una vez al año, para ajustar el modelo, y en enero, para cerrar el año anterior | Una sesión como la de su página, un libro por departamento |
 | INEI, Censos Nacionales 2025 (REDATAM) | Población, viviendas y servicio de agua por distrito | Al ajustar el modelo, una vez al año | Cuatro consultas públicas |
+| OSINERGMIN, lista diaria de precios de GLP vehicular (SCOP) | Cuántos grifos registraron precio, por provincia y día | Una vez al día, de noche | [glp-senal](tablero/glp-senal.md). Pesa unos 1,2 GB; solo se guardan cuentas |
 | NOAA, GOES-19 (Enterprise Rain Rate) | Lluvia estimada por satélite, una imagen cada 10 minutos | Cada 15 minutos, desde el equipo que calcula | [tormentas](tormentas.md) |
 | NOAA, GFS (copias abiertas en Amazon y Google Cloud) | Humedad, energía para tormentas y lluvia de las próximas horas | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
 | ECMWF, IFS (copias abiertas en Google Cloud y Amazon) | Lo mismo, de otro modelo | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |

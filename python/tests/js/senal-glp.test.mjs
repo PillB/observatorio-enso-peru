@@ -1,0 +1,151 @@
+// La señal de GLP vehicular a prueba: qué dice en cada estado y qué no puede decir nunca. node --test python/tests/js/senal-glp.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+globalThis.document ??= { baseURI: 'https://x.pe/', addEventListener() {} };
+const RAIZ = new URL('../../../', import.meta.url), lee = (ruta) => readFileSync(new URL(ruta, RAIZ), 'utf8');
+const { senalGlp, suSenal, VIGENCIA } = await import(new URL('public/assets/js/tablero/senal-glp.js', RAIZ));
+const { conPrueba, explicaPrueba } = await import(new URL('public/assets/js/tablero/en-prueba.js', RAIZ));
+const { pagina } = await import(new URL('public/assets/js/tablero/publico/temas.js', RAIZ));
+const { LECTURAS } = await import(new URL('public/assets/js/tablero/lecturas.js', RAIZ));
+
+const EJEMPLO = JSON.parse(lee('docs/tablero/contrato/ejemplos/glp-senal.json')), ESQUEMA = JSON.parse(lee('docs/tablero/contrato/glp-senal.schema.json'));
+const AHORA = Date.parse('2026-12-31T15:00:00Z'); // 10:00 en Lima; los datos llegan al 29
+const con = (cambios) => ({ ...structuredClone(EJEMPLO), ...cambios });
+const seLee = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,:;)])/g, '$1').trim();
+const dice = (doc, ahora = AHORA) => seLee(senalGlp(doc, ahora));
+const INTENTO = (motivo) => ({ en: '2026-12-31T02:26:00Z', como: 'nada', motivo });
+const sinSenal = (...mas) => con({ provincias: EJEMPLO.provincias.map((p) => ({ ...p, posible: false })), ...Object.assign({}, ...mas) });
+
+test('con señal: posible y sin confirmar, dónde, cuántos grifos, qué días y hasta cuándo llegan los datos', () => {
+  const t = dice(EJEMPLO);
+  assert.match(t, /Posible desabastecimiento en Arequipa y Tacna \(28 dic y 29 dic\)\. Sin confirmar\./);
+  assert.match(t, /Arequipa: 15 de 49 grifos habituales no registraron precio dos días seguidos/);
+  assert.match(t, /Datos hasta el 29 dic 2026/);
+  assert.match(t, /uno o dos días tarde/);
+});
+
+test('los límites se leen sin tocar nada', () => {
+  const visible = seLee(String(senalGlp(EJEMPLO, AHORA)).replace(/<details.*?<\/details>/gs, ''));
+  for (const x of [/Solo mira GLP para vehículos en 13 provincias/, /No ve balones, gasolina ni diésel/, /ni un desabastecimiento de todo el país/]) assert.match(visible, x);
+});
+
+test('ninguna señal nunca se dice como que hay gas', () => {
+  const t = dice(sinSenal());
+  assert.match(t, /Ninguna señal en 13 provincias revisadas \(28 dic y 29 dic\)\. No quiere decir que haya GLP\./);
+  assert.doesNotMatch(t, /Posible desabastecimiento|sin desabastecimiento|normal|abastecid/i);
+});
+
+test('los datos valen cuatro días; al quinto la señal se esconde con su motivo', () => {
+  const el = (dia) => Date.parse(`${dia}T15:00:00Z`);
+  assert.match(dice(EJEMPLO, el('2027-01-02')), /Posible desabastecimiento/);
+  const t = dice(con({ intento: INTENTO('red') }), el('2027-01-03'));
+  assert.doesNotMatch(t, /Posible|Arequipa|Tacna/);
+  assert.match(t, /Sin señal que mostrar: los últimos datos son del 29 dic 2026 y ya no dicen nada de hoy\. Por ahora no se sabe si falta GLP\./);
+  assert.match(t, /La última lectura falló \(30 dic 2026, 21:26\): OSINERGMIN no respondió/);
+  assert.doesNotMatch(dice(con({ datosHasta: 'mañana' })), /Posible/, 'una fecha que no se entiende no está vigente');
+});
+
+test('el día cambia a medianoche de Lima, no a la de Londres', () => {
+  assert.match(dice(EJEMPLO, Date.parse('2027-01-03T04:59:00Z')), /Posible desabastecimiento/);
+  assert.doesNotMatch(dice(EJEMPLO, Date.parse('2027-01-03T05:01:00Z')), /Posible desabastecimiento/);
+});
+
+test('la vigencia es la misma aquí y en el robot', () => {
+  assert.equal(VIGENCIA, Number(/VIGENCIA, QUIETA = timedelta\(days=(\d+)\)/.exec(lee('python/enso/tablero/glp.py'))[1]));
+});
+
+test('cada motivo del contrato tiene su frase, y ninguno muestra provincias', () => {
+  const ocultos = ESQUEMA.properties.motivo.enum.filter(Boolean);
+  assert.ok(ocultos.length >= 5);
+  const frases = ocultos.map((motivo) => dice(con({ estado: 'oculto', motivo, leidoEn: '2026-12-31T02:26:00Z', provincias: [], pais: null })));
+  assert.equal(new Set(frases).size, ocultos.length);
+  for (const t of frases) {
+    assert.match(t, /Sin señal que mostrar: .+ \(30 dic, 21:26\)\. Por ahora no se sabe si falta GLP\./);
+    assert.doesNotMatch(t, /Posible|Ninguna señal|no se pudo usar/);
+  }
+});
+
+test('si la última lectura falló, se muestra lo de antes y se dice por qué', () => {
+  for (const [motivo, x] of [['negado', /no dejó leer/], ['mudado', /no está donde siempre/], ['red', /no respondió/]]) {
+    const t = dice(con({ intento: INTENTO(motivo) }));
+    assert.match(t, /Posible desabastecimiento en Arequipa y Tacna/);
+    assert.match(t, new RegExp(`La última lectura falló \\(30 dic, 21:26\\):.*${x.source}`));
+  }
+  assert.doesNotMatch(dice(EJEMPLO), /falló/);
+});
+
+test('en enero, con la lista nueva: no hay datos suficientes, que no es ninguna señal', () => {
+  const t = dice(con({ estado: 'sin_historia', datosHasta: null, desde: '2027-01-29', provincias: [], pais: null }), Date.parse('2027-01-06T15:00:00Z'));
+  assert.match(t, /Todavía no hay datos suficientes.*se podrá revisar desde el 29 ene 2027.*no se sabe si falta GLP/);
+  assert.doesNotMatch(t, /Ninguna señal|Posible/);
+});
+
+test('mientras llega, si no llega, si es de otra versión o si viene mal armado: lo dice y no inventa', () => {
+  assert.match(dice(undefined), /Cargando…/);
+  for (const malo of [null, {}, con({ schema: 'glp-senal/2' }), con({ estado: 'toString' })]) assert.match(dice(malo), /no llegó la última lectura\. Por ahora no se sabe/);
+  const queja = console.error;
+  console.error = () => {};
+  try { assert.match(dice(con({ provincias: null })), /la última lectura no se entiende\. Por ahora no se sabe/); } finally { console.error = queja; }
+});
+
+test('apagada no dibuja nada, y el resto de la página queda igual', () => {
+  const fuera = { fuentes: [{ id: 'minem', estado: 'ok', institucion: 'MINEM', producto: 'emergencias', url: 'https://x.pe/', leidoEn: '2026-12-31T14:00:00Z', datosHasta: null, maxAtrasoHoras: 9600 }], indicadores: [], eventos: [], generadoEn: '2026-12-31T14:00:00Z' };
+  const con_ = (doc) => String(pagina('combustible', fuera, AHORA, { lee: () => doc }));
+  assert.equal(senalGlp(con({ estado: 'apagado' }), AHORA), '');
+  const viva = con_(EJEMPLO), apagada = con_({ ...EJEMPLO, estado: 'apagado' });
+  assert.match(viva, /class="tb-glp"/);
+  assert.equal(viva.replace(/<section class="tb-glp".*?<\/section>/s, ''), apagada);
+  assert.match(String(pagina('combustible', { fuentes: [] }, AHORA, { lee: () => EJEMPLO })), /todavía no llegó[\s\S]*Posible desabastecimiento/, 'sin lo del MINEM también sale');
+});
+
+test('sale junto al combustible y en ningún otro tema', () => {
+  const pedidos = [], lector = (id) => { pedidos.push(id); return EJEMPLO; };
+  for (const tema of ['agua', 'transporte', 'medicinas', 'alimentos', 'social', 'luz']) assert.equal(suSenal(tema, AHORA, lector), '');
+  assert.deepEqual(pedidos, []);
+  assert.match(String(suSenal('combustible', AHORA, lector)), /Posible desabastecimiento/);
+  assert.deepEqual(pedidos.filter((id) => !LECTURAS.some((l) => l.id === id)), [], 'las pantallas leen ese archivo');
+});
+
+test('la historia separa los días con señal de los que no se pudieron revisar', () => {
+  const dias = [{ dia: '2026-12-27', juzgadas: null, posibles: [] }, { dia: '2026-12-28', juzgadas: 15, posibles: ['2301'] }, { dia: '2026-12-29', juzgadas: 15, posibles: [] }];
+  const t = dice(con({ dias }));
+  assert.match(t, /Últimos 3 días: 1 con señal, 1 sin revisar 28 dic 2026: Tacna 1 día no se pudo revisar: no se sabe si hubo señal/);
+  assert.match(dice(con({ dias: dias.slice(2) })), /Últimos 1 días: ninguno con señal/);
+});
+
+test('«e» delante de Ica y de Ilo, «y» en lo demás', () => {
+  const solo = (...codigos) => dice(con({ provincias: EJEMPLO.provincias.map((p) => ({ ...p, posible: codigos.includes(p.ubigeo) })) }));
+  assert.match(solo('0401', '1101'), /en Arequipa e Ica \(/);
+  assert.match(solo('0401', '1501', '2301'), /en Arequipa, Lima y Tacna \(/);
+  assert.match(solo('2301'), /en Tacna \(/);
+});
+
+test('no lleva color de nivel ni palabras de alerta', () => {
+  const h = String(senalGlp(EJEMPLO, AHORA));
+  assert.doesNotMatch(h, /tb-chip|tb-r[0-3]|tb-luz|role="alert"/);
+  assert.doesNotMatch(seLee(h), /alerta|emergencia|confirmado|sin gas/i);
+});
+
+test('un texto malo del documento no se vuelve HTML', () => {
+  const mala = '<img src=x onerror=alert(1)>';
+  const h = String(senalGlp(con({ provincias: [{ ubigeo: mala, habituales: mala, sin2: mala, puntos: 40, posible: true }], dias: [{ dia: '2026-12-29', juzgadas: 1, posibles: [mala] }] }), AHORA));
+  assert.doesNotMatch(h, /<img/);
+});
+
+test('la «t»: chica en el nombre, entera para el lector de pantalla, con su explicación', () => {
+  const h = String(senalGlp(EJEMPLO, AHORA)), titulo = /<h3[^>]*>(.*?)<\/h3>/s.exec(h)[1];
+  assert.match(titulo, /^GLP <span class="tb-junto">vehicular <button type="button" class="tb-prueba" data-explica="prueba:glp"><span aria-hidden="true">t<\/span><span class="visually-hidden">en prueba/);
+  assert.equal(h.split('tb-prueba').length - 1, 1, 'una sola, en el nombre');
+  assert.doesNotMatch(seLee(h.replace(/<h3.*?<\/h3>/s, '')), /en prueba|a prueba/i);
+  const e = explicaPrueba('glp');
+  assert.equal(e.titulo, 'En prueba');
+  assert.match(JSON.stringify(e.lineas), /no oficial.*todo el país.*balones.*enero/);
+});
+
+test('lo que no tiene explicación no puede llevar la marca', () => {
+  assert.equal(explicaPrueba('toString'), null);
+  assert.throws(() => conPrueba('Otra cosa', 'otra'), /no tiene su explicación/);
+  assert.match(String(conPrueba('Uno', 'glp')), /^<span class="tb-junto">Uno <button/);
+});

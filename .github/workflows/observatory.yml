@@ -197,6 +197,21 @@ jobs:
             else echo "::warning::$d.json de data-estaciones no se puede leer: no se publica."; fi
           done
 
+      # La señal de GLP vehicular a prueba que arma glp-senal.yml (docs/tablero/glp-senal.md). Sin la rama sale la de la semilla,
+      # con su fecha; con ``config/senal-glp.json`` apagada, un documento que no dibuja nada. Lo que no cumple su contrato no se publica.
+      - name: Fetch the vehicle gas signal
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-glp "$RUNNER_TEMP/glp" || rc=$?
+          if [ "$rc" = 2 ]; then echo "::notice::La rama data-glp no existe todavía."; fi
+          if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then echo "::warning::No se pudo bajar data-glp: la publicación sale sin la señal de GLP."; exit 0; fi
+          (cd python && python -m enso.tablero.glp sitio --doc "$RUNNER_TEMP/glp/senal.json" --salida ../public/tablero/glp/senal.json)
+          if ! python docs/tablero/contrato/validar.py glp-senal public/tablero/glp/senal.json; then
+            rm -f public/tablero/glp/senal.json
+            echo "::warning::El documento de data-glp no cumple su contrato: no se publica."
+          fi
+
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
       # Se baja siempre (un solo archivo, por la API): el pipeline le suma al

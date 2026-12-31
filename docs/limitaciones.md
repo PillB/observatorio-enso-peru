@@ -48,6 +48,10 @@ El Tablero sí muestra pronósticos. Ninguno es un aviso oficial.
 - **Dengue por distrito** (próximas 4 semanas, sin cuenta): también es de este
   proyecto. Dice dónde mirar primero; estar fuera de sus listas no es estar
   libre de dengue ([dengue](tablero/dengue.md#lo-que-no-hace)).
+- **GLP vehicular por provincia** (a prueba, sin cuenta): también es de este
+  proyecto. Dice dónde podría faltar, sin confirmar. No ve un desabastecimiento
+  de todo el país, ni balones, gasolina o diésel, y «ninguna señal» no quiere
+  decir que haya gas ([glp-senal](tablero/glp-senal.md#qué-mira-y-qué-no)).
 - **Lluvia, crecidas y deslizamientos** (con cuenta): son del ECMWF y del
   SENAMHI ([prospectiva](tablero/prospectiva.md)).
 

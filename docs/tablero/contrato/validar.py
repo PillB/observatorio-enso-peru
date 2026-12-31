@@ -1,4 +1,4 @@
-"""Valida los documentos del tablero (los tres del contrato v1, los de tormentas y radar y los dos de dengue): estructura (JSON Schema) y
+"""Valida los documentos del tablero (los tres del contrato v1, los de tormentas y radar, los dos de dengue y la señal de GLP): estructura (JSON Schema) y
 significado.
 
 Uso:
@@ -15,13 +15,13 @@ import copy
 import json
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
 AQUI = Path(__file__).resolve().parent
-TIPOS = ("externo", "interno", "prospectiva", "tormentas", "radar", "dengue", "dengue-resumen")
+TIPOS = ("externo", "interno", "prospectiva", "tormentas", "radar", "dengue", "dengue-resumen", "glp-senal")
 LIMA = timezone(timedelta(hours=-5))
 #: En la malla de probabilidad: fuera del Perú y sin dato. Los dos se leen como «no se sabe», nunca como 0.
 FUERA, SIN_DATO = 254, 255
@@ -339,9 +339,60 @@ def reglas_dengue_resumen(doc: dict) -> list[str]:
     return [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
 
 
+#: La regla de docs/tablero/glp-senal.md, escrita otra vez: si el programa la cambia, el documento deja de cumplir.
+GLP_LIMITE = .25
+#: (con provincias, con motivo, con «desde») de cada estado.
+GLP_ESTADOS = {"bien": (True, False, False), "sin_historia": (False, False, True), "oculto": (False, True, False), "apagado": (False, False, False)}
+
+
+def _glp_provincia(p: dict, pais: dict) -> list[str]:
+    u, s, resto = p["habituales"], p["sin2"], pais["habituales"] - p["habituales"]
+    puntos = s / u - ((pais["sin2"] - s) / resto if resto else 0)
+    if (p["puntos"], p["posible"]) == (round(100 * puntos), puntos >= GLP_LIMITE):
+        return []
+    return [f"G1 {p['ubigeo']}: {s} de {u} da {100 * puntos:.1f} puntos, y dice {p['puntos']}, posible {p['posible']}"]
+
+
+def _glp_estado(doc: dict) -> list[str]:
+    trae = bool(doc["provincias"] and doc["pais"]), bool(doc["motivo"]), bool(doc["desde"])
+    suelto = doc["estado"] != "bien" and (doc["provincias"] or doc["pais"])
+    return [f"G2 «{doc['estado']}» con (provincias, motivo, desde) = {trae}"] if suelto or trae != GLP_ESTADOS[doc["estado"]] else []
+
+
+def _glp_dias(doc: dict) -> list[str]:
+    dias = [date.fromisoformat(d["dia"]) for d in doc["dias"]]
+    fallas = [] if dias == [dias[0] + timedelta(k) for k in range(len(dias))] else ["G3 la historia no va día por día"]
+    return fallas + [f"G3 {d['dia']}: hay posibles y no dice cuántas se juzgaron" for d in doc["dias"] if len(d["posibles"]) > (d["juzgadas"] or 0)]
+
+
+def _glp_ultimo_dia(doc: dict) -> dict:
+    """Cómo tiene que decir la historia su último día, según las provincias."""
+    suyas = doc["provincias"]
+    return {"dia": doc["datosHasta"], "juzgadas": len(suyas), "posibles": [p["ubigeo"] for p in suyas if p["posible"]]}
+
+
+def _glp_provincias(doc: dict) -> list[str]:
+    """Lo que solo se puede mirar con provincias: sus cuentas, la suma y el último día."""
+    suyas, pais = doc["provincias"], doc["pais"]
+    fallas = [f for p in suyas for f in _glp_provincia(p, pais)]
+    if doc["dias"][-1:] != [_glp_ultimo_dia(doc)]:
+        fallas.append("G4 el último día de la historia no dice lo mismo que las provincias")
+    fallas += [f"G5 las provincias suman más «{k}» que el país" for k in ("habituales", "sin2") if sum(p[k] for p in suyas) > pais[k]]
+    return fallas + [f"G7 provincia repetida: {c}" for c in _repetidos([p["ubigeo"] for p in suyas])]
+
+
+def reglas_glp(doc: dict) -> list[str]:
+    fallas = _glp_estado(doc) + _glp_dias(doc)
+    if doc["pais"] and doc["provincias"]:
+        fallas += _glp_provincias(doc)
+    if doc["leidoEn"] and (doc["datosHasta"] or "") > f"{_t(doc['leidoEn']).astimezone(LIMA):%Y-%m-%d}":
+        fallas.append(f"G6 datos del {doc['datosHasta']} en una lectura del {doc['leidoEn']}")
+    return fallas
+
+
 REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas,
           "radar": reglas_radar,
-          "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen}
+          "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen, "glp-senal": reglas_glp}
 
 
 def validar(tipo: str, doc: dict) -> list[str]:
@@ -441,6 +492,22 @@ DANOS = [
     ("dengue", lambda d: d["entra"][0].update(casos=3), "ESQUEMA"),
     ("dengue-resumen", lambda d: d["entra"].update(total=1), "D5"),
     ("dengue-resumen", lambda d: d.pop("nota"), "ESQUEMA"),
+    ("glp-senal", lambda d: _buscar(d, "provincias", ubigeo="0218").update(puntos=30), "G1"),
+    ("glp-senal", lambda d: (_buscar(d, "provincias", ubigeo="2301").update(posible=False), d["dias"][-1]["posibles"].remove("2301")), "G1"),
+    ("glp-senal", lambda d: d.update(estado="oculto", motivo="cortado"), "G2"),
+    ("glp-senal", lambda d: d.update(motivo="cortado"), "G2"),
+    ("glp-senal", lambda d: d.update(estado="sin_historia", provincias=[], pais=None), "G2"),
+    ("glp-senal", lambda d: d["dias"].pop(3), "G3"),
+    ("glp-senal", lambda d: d["dias"][0].update(juzgadas=None, posibles=["0401"]), "G3"),
+    ("glp-senal", lambda d: d["dias"][-1].update(posibles=[]), "G4"),
+    ("glp-senal", lambda d: d.update(datosHasta="2026-12-28"), "G4"),
+    ("glp-senal", lambda d: d["provincias"].append(_buscar(d, "provincias", ubigeo="1501") | {"ubigeo": "1502"}) or d["dias"][-1].update(juzgadas=14), "G5"),
+    ("glp-senal", lambda d: d.update(leidoEn="2026-12-29T04:59:00Z"), "G6"),
+    ("glp-senal", lambda d: d["provincias"].append(d["provincias"][0]) or d["dias"][-1].update(juzgadas=14), "G7"),
+    ("glp-senal", lambda d: d["provincias"][0].update(habituales=11), "ESQUEMA"),
+    ("glp-senal", lambda d: d["provincias"][0].update(ruc="0"), "ESQUEMA"),
+    ("glp-senal", lambda d: d["dias"][0].update(juzgadas=0), "ESQUEMA"),
+    ("glp-senal", lambda d: d.pop("nota"), "ESQUEMA"),
 ]
 
 

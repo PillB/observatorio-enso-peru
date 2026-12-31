@@ -30,6 +30,7 @@ import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, se
 import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
+import { explicaPrueba } from './en-prueba.js';
 import { explicador } from './explica.js';
 import { cauces } from './cauces.js';
 import { fueraDeVista } from './fuera-de-vista.js';
@@ -53,6 +54,7 @@ import { periodoDe } from './periodo.js';
 import { conColorEn, conPeriodo } from './periodo-temas.js';
 import { conSemaforo } from './semaforo.js';
 import { salida } from './salida.js';
+import { suSenal } from './senal-glp.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
@@ -330,7 +332,7 @@ const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.list
 
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, ...contraLoOficial() }) };
+  if (f) return { titulo: f.titulo, cuerpo: html`${detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, ...contraLoOficial() })}${suSenal(id, vista.t, sitio.doc)}` };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -665,7 +667,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t), prueba: explicaPrueba } });
   seLee();
   noche.addEventListener('change', () => propia.aspecto());
   escucha();

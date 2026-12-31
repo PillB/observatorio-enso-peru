@@ -6,8 +6,10 @@ import { HORAS_SIN_ROBOT } from '../afuera.js';
 import { cortesDeAgua } from '../cortes.js';
 import { geografia } from '../cortes-geo.js';
 import { afuera } from '../modelo1.js';
+import { LECTURA_GLP, lecturas } from '../lecturas.js';
 import { detalleDimension } from '../pantalla1.js';
 import { chip, enlace, hora } from '../piezas.js';
+import { suSenal } from '../senal-glp.js';
 import { horasDesde } from '../tiempo.js';
 
 const API = '/api/tablero/publico';
@@ -44,16 +46,17 @@ function deCuando(f, ahora) {
 
 const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahora, generadoEn))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
-/** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
+/** Una página entera. ``vista``: la pestaña abierta, los límites del mapa si el tema los usa y ``lee``, los archivos del sitio que muestra. */
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
   const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id)) ?? [];
-  if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>`;
+  const senal = suSenal(tema, ahora, vista.lee ?? (() => null));
+  if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>${senal}`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
     <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
     <p class="tb-nota">${nota}</p>
-    <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
+    <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>${senal}
     <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}</ul></section>`;
 }
 
@@ -84,10 +87,11 @@ export async function montar(caja, { resto, anota }) {
   const id = caja.dataset.subpestana, { tema } = TEMAS[id];
   let doc = await pide(), pestana = PESTANAS.includes(resto) ? resto : 'resumen', falla = false, dibujado = null;
   const limites = geografia({ avisa: () => dibuja() });
+  const sitio = lecturas({ lista: tema === 'combustible' ? [LECTURA_GLP] : [], avisa: () => dibuja(), pide: (documento, signal) => fetch(new URL(documento, new URL('../../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }) });
 
   function dibuja() {
     if (!caja.isConnected) return;
-    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos })}`);
+    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos, lee: sitio.doc })}`);
     if (nuevo === dibujado) return; // quien lee con teclado o con lector de pantalla no pierde su lugar
     const antes = enUso(caja);
     caja.innerHTML = dibujado = nuevo;
@@ -102,6 +106,7 @@ export async function montar(caja, { resto, anota }) {
 
   async function actualiza() {
     if (!caja.isConnected) { clearInterval(reloj); return; }
+    sitio.sigue(true);
     try { doc = await pide(); falla = false; } catch { falla = true; }
     dibuja();
     pideMapa();
@@ -118,5 +123,6 @@ export async function montar(caja, { resto, anota }) {
   });
   dibuja();
   pideMapa();
+  sitio.sigue(true);
   const reloj = setInterval(actualiza, CADA);
 }
