@@ -33,6 +33,7 @@ OUT = ROOT / "public" / "assets" / "capas" / "desvios"
 DISTRITOS = ROOT / "public" / "assets" / "distritos"
 URBANAS = "lima-callao"
 NACIONALES = ("peru-autopistas", "peru-troncales-primarias-secundarias", "terciarias-centro")
+CAMINOS = "caminos-alternos"
 TODAS = "lima-callao"
 GRANDES = {"motorway", "trunk", "primary"}
 MEDIAS = {"secondary", "tertiary"}
@@ -282,15 +283,33 @@ def con_puntas(pasa: dict[str, list[str]], ruta: dict, distritos: Distritos) -> 
     return {**{c: [] for c in puntas if c}, **pasa}
 
 
-def carretera(ruta: dict, vias: list[dict], distritos: Distritos) -> dict:
-    puntos = [p["xy"] for p in ruta["por"]]
+def _pedazo(ruta: dict, por: list[dict], vias: list[dict]) -> tuple[Calles, list[tuple], list]:
+    """Las calles, el camino y la línea que pasa por ``por``."""
+    puntos = [p["xy"] for p in por]
     calles = Calles(en_caja(vias, caja_de(puntos, 0.5)), ruta["vias"] or "$^", paso=math.inf, tuneles=True)
-    camino = calles.ruta(puntos, [p.get("radio", RADIO_M) for p in ruta["por"]], TIRA)
-    linea = sin_vueltas([calles.xy[n] for n, _, _ in camino], " a ".join(p["n"] for p in (ruta["por"][0], ruta["por"][-1])))
-    return {"d": _path_fino(_dp([project(*p) for p in linea], TOL_PAIS)), "km": round(largo(linea) / 1000),
-            "pasa": con_puntas(por_distrito(calles, camino, distritos), ruta, distritos),
-            "por": [[p["n"], *(round(v, 2) for v in project(*p["xy"]))] for p in ruta["por"]],
-            **_con_nota(ruta)}
+    camino = calles.ruta(puntos, [p.get("radio", RADIO_M) for p in por], TIRA)
+    con_nombre = [p["n"] for p in por if "n" in p]
+    return calles, camino, sin_vueltas([calles.xy[n] for n, _, _ in camino], " a ".join((con_nombre[0], con_nombre[-1])))
+
+
+def _junta(partes: list[dict[str, list[str]]]) -> dict[str, list[str]]:
+    """Los distritos de todos los pedazos, con sus códigos sin repetir."""
+    return {c: sorted({v for p in partes for v in p.get(c, [])}) for p in partes for c in p}
+
+
+def _pueblos(tramos: list[list[dict]]) -> list[list]:
+    """Los puntos que tienen nombre, en su sitio del mapa. Uno sin nombre solo guía la línea."""
+    return [[p["n"], *(round(v, 2) for v in project(*p["xy"]))] for t in tramos for p in t if "n" in p]
+
+
+def carretera(ruta: dict, vias: list[dict], distritos: Distritos) -> dict:
+    """``sigue``: otro pedazo, donde a OpenStreetMap le falta la vía: el hueco no se rellena."""
+    tramos = [ruta["por"], *([ruta["sigue"]] if "sigue" in ruta else [])]
+    pedazos = [_pedazo(ruta, t, vias) for t in tramos]
+    pasa = [con_puntas(por_distrito(calles, camino, distritos), {"por": t}, distritos) for t, (calles, camino, _) in zip(tramos, pedazos)]
+    lineas = [linea for _, _, linea in pedazos]
+    return {"d": "".join(_path_fino(_dp([project(*p) for p in linea], TOL_PAIS)) for linea in lineas),
+            "km": round(sum(map(largo, lineas)) / 1000), "pasa": _junta(pasa), "por": _pueblos(tramos), **_con_nota(ruta)}
 
 
 def _path_fino(xy: list) -> str:
@@ -305,13 +324,19 @@ def _escribe(nombre: str, doc: dict) -> None:
     (OUT / f"{nombre}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
-def construye(recorridos: dict, urbanas: list[dict], nacionales: list[dict], fecha: str) -> dict[str, dict]:
-    """{archivo: contenido}."""
+def _de_su_red(ruta: dict, redes: dict[str, tuple[list[dict], str]], distritos: Distritos) -> dict:
+    """La carretera, con las calles de la red que pide. Si no es la de todas, lleva el día de esas calles."""
+    vias, fecha = redes[ruta.get("red", "")]
+    return {**carretera(ruta, vias, distritos), **({"osm": fecha} if "red" in ruta else {})}
+
+
+def construye(recorridos: dict, urbanas: list[dict], redes: dict[str, tuple[list[dict], str]]) -> dict[str, dict]:
+    """{archivo: contenido}. ``redes``: {nombre: (vías, su fecha)}; la de nombre vacío es la de casi todas las carreteras."""
     ciudad, distritos = recorridos["ciudad"], Distritos()
     lados = {k: lineas_de(r, urbanas) for k, r in ciudad.items()}
     planos = {k: plano_de(r, urbanas, lados[k]) for k, r in ciudad.items()}
-    indice = {"osm": fecha, "ciudad": {k: [round(v, 2) for v in project(*r["inunda"][0])] for k, r in ciudad.items()},
-              "carretera": {k: carretera(r, nacionales, distritos) for k, r in recorridos["carretera"].items()}}
+    indice = {"osm": redes[""][1], "ciudad": {k: [round(v, 2) for v in project(*r["inunda"][0])] for k, r in ciudad.items()},
+              "carretera": {k: _de_su_red(r, redes, distritos) for k, r in recorridos["carretera"].items()}}
     return {**planos, TODAS: plano_todas(ciudad, urbanas, lados), "trazos": indice}
 
 
@@ -322,7 +347,9 @@ def main() -> None:
     urbanas, fechas = lee_vias(carpeta, URBANAS)
     nacionales = [lee_vias(carpeta, n) for n in NACIONALES]
     fecha = min(fechas + [f for _, l in nacionales for f in l])[:10]
-    docs = construye(json.loads(RECORRIDOS.read_text(encoding="utf-8")), urbanas, [v for vias, _ in nacionales for v in vias], fecha)
+    caminos, su_fecha = lee_vias(carpeta, CAMINOS)
+    redes = {"": ([v for vias, _ in nacionales for v in vias], fecha), CAMINOS: (caminos, min(su_fecha)[:10])}
+    docs = construye(json.loads(RECORRIDOS.read_text(encoding="utf-8")), urbanas, redes)
     for nombre, doc in docs.items():
         _escribe(nombre, doc)
         print(f"{nombre}: {(OUT / f'{nombre}.json').stat().st_size // 1024} KB")

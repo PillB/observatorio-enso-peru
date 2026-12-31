@@ -29,17 +29,15 @@
   "25": "2026-12-30"
  },
  "faltan": {
-  "02": "El mapa de Sutran tiene además un grupo de rutas llamado «Áncash», que no se pudo leer.",
-  "06": "El mapa de Sutran tiene además un grupo de rutas llamado «Cajamarca», que no se pudo leer.",
-  "09": "El mapa de Sutran tiene además un grupo de rutas llamado «Huancavelica», que no se pudo leer.",
-  "10": "El mapa de Sutran tiene además un grupo de rutas llamado «Huánuco», que no se pudo leer.",
-  "12": "El mapa de Sutran tiene además un grupo de rutas llamado «Dv. Las Vegas - Tarma - La Merced - Satipo», que no se pudo leer.",
-  "13": "El mapa de Sutran tiene además un grupo de rutas llamado «La Libertad», que no se pudo leer.",
-  "14": "El mapa de Sutran tiene además un grupo de rutas llamado «Lambayeque (Puente Reque)», que no se pudo leer.",
+  "02": "Del mapa de Sutran faltan aquí unos tramos cortos cerca de Tauca, Corongo, Casma y Chiquián, porque no dicen qué ruta son.",
+  "09": "El mapa de Sutran da además dos rutas a Villa de Arma. No van aquí, porque usan vías que ese mismo mapa marca interrumpidas.",
+  "11": "El mapa de Sutran da además dos rutas de Chincha a Villa de Arma. No van aquí, porque usan vías que ese mismo mapa marca interrumpidas.",
+  "12": "El mapa de Sutran da además dos rutas de Jauja a San Ramón. No van aquí, porque ese mismo mapa marca interrumpidas sus vías.",
   "15": "La ATU anunció 21 puntos para los buses; sus mapas muestran 20, y aquí están los 20.",
-  "20": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer.",
-  "22": "El mapa de Sutran tiene además un grupo de rutas llamado «San Martín», que no se pudo leer.",
-  "24": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer."
+  "19": "El mapa de Sutran da además una ruta por Canta y Huayllay hasta Villa de Pasco. No va aquí, porque acaba en una vía que ese mismo mapa marca interrumpida.",
+  "20": "El mapa de Sutran da además una ruta de Tambogrande a Chulucanas. No va aquí, porque el 30 de diciembre no había paso.",
+  "22": "El mapa de Sutran da además una ruta de Soritor a Rioja. No va aquí, porque ese mismo mapa marca interrumpida la vía entre esos pueblos.",
+  "24": "El grupo «Tumbes - Piura» del mapa de Sutran solo trae rutas de Piura: ninguna entra a Tumbes."
  },
  "rutas": [
   {
@@ -1320,6 +1318,7 @@
    "id": "cen-05",
    "tipo": "alterna",
    "estado": "duda",
+   "interrumpida": true,
    "lugar": "Carretera Central, km 95 y 96, San Mateo",
    "codigo": "150722",
    "pasa": [
@@ -1796,6 +1795,843 @@
    ],
    "aviso": "Camino vecinal en obras: pregunte antes de ir",
    "ojo": "La municipalidad anunció el 10 de diciembre 46 días de trabajos en 12,9 km de este camino vecinal. No se encontró si ya se puede pasar en toda la ruta."
+  },
+  {
+   "id": "sut-anc-112",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N y otras en Áncash (ruta de Pativilca a Conococha)",
+   "codigo": "0214",
+   "pasa": [
+    "15"
+   ],
+   "porque": "El mapa de Sutran marcaba ocho tramos interrumpidos en Áncash, casi todos en la PE-3N, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre Pativilca y Conococha",
+     "por": [
+      "Pativilca",
+      "Ocros",
+      "Conococha"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-anc-103",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N y otras en Áncash (ruta de Huaylas a Santa)",
+   "codigo": "0212",
+   "porque": "El mapa de Sutran marcaba ocho tramos interrumpidos en Áncash, casi todos en la PE-3N, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre Huaylas y Santa",
+     "por": [
+      "Huaylas",
+      "Santa"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-anc-109",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N y otras en Áncash (ruta de Recuay a Huarmey)",
+   "codigo": "0217",
+   "porque": "El mapa de Sutran marcaba ocho tramos interrumpidos en Áncash, casi todos en la PE-3N, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre Recuay y Huarmey",
+     "por": [
+      "Recuay",
+      "Huarmey"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. No entra al pueblo de Aija."
+  },
+  {
+   "id": "sut-anc-110",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N y otras en Áncash (ruta de San Marcos a Cátac)",
+   "codigo": "0210",
+   "porque": "El mapa de Sutran marcaba ocho tramos interrumpidos en Áncash, casi todos en la PE-3N, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre San Marcos y Cátac",
+     "por": [
+      "San Marcos",
+      "Cátac"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-bayovar",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-04, de la Panamericana Norte a Bayóvar",
+   "codigo": "2008",
+   "porque": "El mapa de Sutran marcaba interrumpida la PE-04, de la Panamericana Norte a Bayóvar",
+   "sentidos": [
+    {
+     "hacia": "Entre Piura y Sechura",
+     "por": [
+      "Piura",
+      "Catacaos",
+      "La Unión",
+      "Vice",
+      "Sechura"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. El 29 de diciembre había paso restringido entre Sechura y Bayóvar, y Provías Nacional reportaba dañada la plataforma en el km 116 de esta misma ruta."
+  },
+  {
+   "id": "sut-caj-1394",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Contumazá, vía no indicada (ruta por la CA-1394)",
+   "codigo": "0605",
+   "porque": "Sutran la dibuja como ruta alterna y no dice qué vía reemplaza",
+   "sentidos": [
+    {
+     "hacia": "Entre San Benito y Contumazá",
+     "por": [
+      "Río San Benito",
+      "Empalme con la PE-1NF, al sur de Contumazá"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Acaba en la PE-1NF, que Sutran marcaba interrumpida más abajo, entre Chicama y Cascas."
+  },
+  {
+   "id": "sut-sat-24a",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "San Ramón a Satipo y Tarma a Concepción",
+   "codigo": "1206",
+   "porque": "El mapa de Sutran marcaba interrumpidas las vías de San Ramón a Satipo y de Tarma a Concepción",
+   "sentidos": [
+    {
+     "hacia": "Entre Concepción y Satipo",
+     "por": [
+      "Concepción",
+      "Comas",
+      "Satipo"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. El MTC tenía paso restringido en un punto de esta ruta, cerca de Satipo."
+  },
+  {
+   "id": "sut-hco-1",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N en Huánuco (por Margos y Yarumayo)",
+   "codigo": "1001",
+   "porque": "El mapa de Sutran marcaba interrumpido un tramo de la PE-3N en Huánuco, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre San José de Tashga y Huancapallac",
+     "por": [
+      "San José de Tashga",
+      "Margos",
+      "Yarumayo",
+      "Huancapallac"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-hco-2",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N en Huánuco (ruta de Punto Unión a Tingo Chico)",
+   "codigo": "1011",
+   "porque": "El mapa de Sutran marcaba interrumpido un tramo de la PE-3N en Huánuco, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre Punto Unión y Tingo Chico",
+     "por": [
+      "Punto Unión",
+      "Rondobamba",
+      "Chupán",
+      "Chuquis",
+      "Tingo Chico"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-hco-3",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N en Huánuco (ruta de Tingo Chico a La Unión)",
+   "codigo": "1003",
+   "porque": "El mapa de Sutran marcaba interrumpido un tramo de la PE-3N en Huánuco, sin decir el kilómetro",
+   "sentidos": [
+    {
+     "hacia": "Entre Tingo Chico y La Unión",
+     "por": [
+      "Tingo Chico",
+      "Sillapata",
+      "La Unión"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Los primeros 2 km van por la PE-3N, que el mismo mapa marcaba interrumpida en un tramo, sin decir cuál."
+  },
+  {
+   "id": "sut-jp-24c",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "San Pedro a Satipo, por Paratushiali",
+   "codigo": "120601",
+   "porque": "El mapa de Sutran marcaba interrumpida la variante de la PE-24A, de San Pedro a Satipo por Paratushiali",
+   "sentidos": [
+    {
+     "hacia": "Entre San Pedro y Satipo",
+     "por": [
+      "San Pedro",
+      "Coviriali",
+      "Satipo"
+     ]
+    }
+   ],
+   "vehiculos": "Hasta camiones de dos ejes",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar; hasta camiones de dos ejes",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. El MTC tenía paso restringido en un punto a 200 metros de esta ruta."
+  },
+  {
+   "id": "sut-lal-04",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-1NF, de Chicama a Cascas",
+   "codigo": "131101",
+   "pasa": [
+    "06"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-10B, la PE-10C y la PE-1NF en La Libertad",
+   "sentidos": [
+    {
+     "hacia": "Entre Chocope y Cascas",
+     "por": [
+      "Chocope",
+      "Casa Grande",
+      "Ascope",
+      "Empalme con la PE-1NF, al sur de Cascas"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Acaba en la PE-1NF, que el mismo mapa marcaba interrumpida."
+  },
+  {
+   "id": "sut-lal-05",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-10B, de Sausacocha a puente Calemar",
+   "codigo": "1309",
+   "pasa": [
+    "06"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-10B, la PE-10C y la PE-1NF en La Libertad",
+   "sentidos": [
+    {
+     "hacia": "Entre Sausacocha y el Marañón",
+     "por": [
+      "Laguna Sausacocha",
+      "Cajabamba",
+      "Orilla del río Marañón"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar; no se ve puente en el Marañón",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Sutran la lleva hasta Bolívar, al otro lado del Marañón, y en el mapa de calles no hay puente ahí. Provías Nacional tenía alcantarillas dañadas en la PE-3N, en los km 1127, 1128 y 1146, con paso restringido o por confirmar."
+  },
+  {
+   "id": "sut-lal-06",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3N en Santiago de Chuco, La Libertad",
+   "codigo": "1310",
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-10B, la PE-10C y la PE-1NF en La Libertad",
+   "sentidos": [
+    {
+     "hacia": "Entre dos puntos de la PE-3N",
+     "por": [
+      "Empalme de la PE-3N con la LI-115",
+      "Empalme con la LI-118",
+      "PE-3N, final de la LI-118"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar; el recorrido es dudoso",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Tenemos poca certeza del recorrido."
+  },
+  {
+   "id": "sut-lal-123",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Vías de La Libertad (ruta de Virú a la PE-12)",
+   "codigo": "1312",
+   "pasa": [
+    "02"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-10B, la PE-10C y la PE-1NF en La Libertad",
+   "sentidos": [
+    {
+     "hacia": "Entre la Panamericana Norte y la PE-12",
+     "por": [
+      "Panamericana Norte, empalme con la LI-123",
+      "Empalme con la PE-12"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-lam-116",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Puente Reque (por Saltur y Tablazos)",
+   "codigo": "140113",
+   "porque": "Sutran la da como ruta alterna al puente Reque. No marcaba interrumpido el puente",
+   "sentidos": [
+    {
+     "hacia": "Entre Pomalca y Tablazos",
+     "por": [
+      "Pomalca",
+      "Saltur",
+      "Huaca Rajada",
+      "Tablazos"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-lam-118",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Puente Reque (ruta de Huaca Rajada a Cayaltí)",
+   "codigo": "140113",
+   "porque": "Sutran la da como ruta alterna al puente Reque. No marcaba interrumpido el puente",
+   "sentidos": [
+    {
+     "hacia": "Entre Huaca Rajada y Cayaltí",
+     "por": [
+      "Huaca Rajada",
+      "Cayaltí"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-lib-1",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Vía Los Libertadores, de Pámpano a Rumichaca",
+   "codigo": "0906",
+   "pasa": [
+    "11"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpida la vía Los Libertadores (PE-28A), de San Clemente a Ayacucho",
+   "sentidos": [
+    {
+     "hacia": "Entre Pámpano y Rumichaca",
+     "por": [
+      "Pámpano",
+      "Ticrapo",
+      "Castrovirreyna",
+      "Santa Inés",
+      "Rumichaca"
+     ]
+    }
+   ],
+   "vehiculos": "Sin buses altos ni carga pesada alta: un túnel impide el paso",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar; no pasan buses ni camiones altos",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Empieza y acaba en la PE-28A, que el mismo mapa marcaba interrumpida."
+  },
+  {
+   "id": "sut-lib-2",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Vía Los Libertadores, km 126 (ruta a Sinto)",
+   "codigo": "0906",
+   "porque": "El mapa de Sutran marcaba interrumpida la vía Los Libertadores (PE-28A), de San Clemente a Ayacucho",
+   "sentidos": [
+    {
+     "hacia": "Entre la PE-28A y Sinto",
+     "por": [
+      "Desvío a Cusicancha, km 126 de la PE-28A",
+      "Quishuarpampa",
+      "Sinto"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Empieza en la PE-28A, que el mismo mapa marcaba interrumpida."
+  },
+  {
+   "id": "sut-lib-3",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Vía Los Libertadores, de Niñachaca a Vinchos",
+   "codigo": "050114",
+   "porque": "El mapa de Sutran marcaba interrumpida la vía Los Libertadores (PE-28A), de San Clemente a Ayacucho",
+   "sentidos": [
+    {
+     "hacia": "Entre Puente Niñachaca y Vinchos",
+     "por": [
+      "Puente Niñachaca",
+      "Paras",
+      "Totos",
+      "Vinchos"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Empieza y acaba en la PE-28A, que el mismo mapa marcaba interrumpida."
+  },
+  {
+   "id": "sut-qho-1",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Quebrada Honda, Huancayo, PE-3S km 118 a 126",
+   "codigo": "1201",
+   "porque": "El mapa de Sutran marcaba interrumpida la PE-3S en Huancayo, del km 118 al 126",
+   "sentidos": [
+    {
+     "hacia": "Entre Puente Stuart y Huayucachi",
+     "por": [
+      "Puente Stuart",
+      "Muqui",
+      "Sincos",
+      "Orcotuna",
+      "Sicaya",
+      "Pilcomayo",
+      "Huamancaca Chico",
+      "Tres de Diciembre",
+      "Chupuro",
+      "Viques",
+      "Huayucachi"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Es la Quebrada Honda de Huancayo, no la de Arequipa."
+  },
+  {
+   "id": "sut-sma-12a",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-12A, de Palma de Espino a Mamahuaje",
+   "codigo": "2210",
+   "pasa": [
+    "10",
+    "13"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpida la PE-12A, entre San Martín y La Libertad",
+   "sentidos": [
+    {
+     "hacia": "Entre Desvío a Palma de Espino y Mamahuaje",
+     "por": [
+      "Desvío a Palma de Espino",
+      "Tocache",
+      "Desvío a Yacusisa",
+      "Las Palmas",
+      "Mamahuaje"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-piu-01",
+   "tipo": "alterna",
+   "estado": "duda",
+   "interrumpida": true,
+   "lugar": "PE-3N, de Huancabamba a Huarmaca (por Sóndor)",
+   "codigo": "200304",
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-02A de Canchaque a Huancabamba, la PE-3N de Huancabamba a Huarmaca y la PE-1NR",
+   "sentidos": [
+    {
+     "hacia": "Entre Huancabamba y Huarmaca",
+     "por": [
+      "Huancabamba",
+      "Sóndor",
+      "Cruce a San Juan del Temple",
+      "Huarmaca"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sutran marca cortada parte de esta ruta",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Usa parte de la PE-3N que el mismo mapa marcaba interrumpida."
+  },
+  {
+   "id": "sut-piu-02",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-02A, de Canchaque a Huancabamba (por Bigote)",
+   "codigo": "200302",
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-02A de Canchaque a Huancabamba, la PE-3N de Huancabamba a Huarmaca y la PE-1NR",
+   "sentidos": [
+    {
+     "hacia": "Entre Salitral y Huancabamba",
+     "por": [
+      "Salitral",
+      "Bigote",
+      "Quispe",
+      "Laumache",
+      "Huancabamba"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. La PE-02A estaba cerrada en Salitral, km 53, el 29 de diciembre: puede que no se llegue al inicio de esta ruta."
+  },
+  {
+   "id": "sut-piu-can",
+   "tipo": "alterna",
+   "estado": "duda",
+   "interrumpida": true,
+   "lugar": "PE-3N, de Huancabamba a Huarmaca (por Canchaque)",
+   "codigo": "200304",
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-02A de Canchaque a Huancabamba, la PE-3N de Huancabamba a Huarmaca y la PE-1NR",
+   "sentidos": [
+    {
+     "hacia": "Entre Canchaque y Huarmaca",
+     "por": [
+      "Canchaque",
+      "Huarmaca"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sutran marca cortada parte de esta ruta",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Usa parte de la PE-3N que el mismo mapa marcaba interrumpida."
+  },
+  {
+   "id": "sut-piu-mor",
+   "tipo": "alterna",
+   "estado": "duda",
+   "interrumpida": true,
+   "lugar": "PE-02A, de Canchaque a Huancabamba (por la PE-1NR)",
+   "codigo": "200302",
+   "porque": "El mapa de Sutran marcaba interrumpidas la PE-02A de Canchaque a Huancabamba, la PE-3N de Huancabamba a Huarmaca y la PE-1NR",
+   "sentidos": [
+    {
+     "hacia": "Entre Morropón y Huancabamba",
+     "por": [
+      "Morropón",
+      "Cruce de la PE-1NR con la PE-3N",
+      "Huancabamba"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sutran marca cortada parte de esta ruta",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Usa la PE-1NR, que el mismo mapa marcaba interrumpida sin decir en qué tramo. Provías Nacional reportaba paso restringido en sus km 78, 99, 110 y 135, y entre Chulucanas y Morropón también lo había el 29 de diciembre."
+  },
+  {
+   "id": "sut-28c",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Tzomaveni a Puerto Anapati, PE-28H",
+   "codigo": "120606",
+   "porque": "El mapa de Sutran marcaba interrumpida la PE-28H",
+   "sentidos": [
+    {
+     "hacia": "Entre Alto Anapati y Puerto Anapati",
+     "por": [
+      "Alto Anapati",
+      "Shimapango",
+      "Puerto Anapati"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar; falta el cruce del río Ene",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Sutran la dibuja cruzando el río Ene hasta Natividad. En el mapa de calles no hay cruce ahí."
+  },
+  {
+   "id": "sut-3s-26b",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "PE-3S, cerca de Izcuchaca (por Huancavelica y Lircay)",
+   "codigo": "090108",
+   "pasa": [
+    "05"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpido un tramo corto de la PE-3S, cerca de Izcuchaca",
+   "sentidos": [
+    {
+     "hacia": "Entre Izcuchaca y Huanta",
+     "por": [
+      "Izcuchaca",
+      "Huancavelica",
+      "Lircay",
+      "Julcamarca",
+      "PE-3S, al sur de Huanta"
+     ]
+    }
+   ],
+   "vehiculos": "Sutran no dice qué vehículos",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa"
+   ],
+   "aviso": "Sin confirmar: pregunte antes de ir",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir."
+  },
+  {
+   "id": "sut-3s-aco",
+   "tipo": "alterna",
+   "estado": "duda",
+   "interrumpida": true,
+   "lugar": "PE-3S, cerca de Izcuchaca (por Acobamba)",
+   "codigo": "090108",
+   "pasa": [
+    "12"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpido un tramo corto de la PE-3S, cerca de Izcuchaca",
+   "sentidos": [
+    {
+     "hacia": "Entre Huancayo y Puente Allcomachay",
+     "por": [
+      "Huancayo",
+      "Imperial",
+      "Izcuchaca",
+      "Acobamba",
+      "Puente Allcomachay"
+     ]
+    }
+   ],
+   "vehiculos": "Livianos y pesados, según un aviso del MTC de 2021",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa",
+    "andina-210531"
+   ],
+   "aviso": "Sutran marca cortada parte de esta ruta",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Sale de Huancayo por la PE-3S, que el mismo mapa marcaba interrumpida del km 118 al 126."
+  },
+  {
+   "id": "sut-3s-pam",
+   "tipo": "alterna",
+   "estado": "duda",
+   "interrumpida": true,
+   "lugar": "PE-3S, cerca de Izcuchaca (por Pampas)",
+   "codigo": "090108",
+   "pasa": [
+    "12"
+   ],
+   "porque": "El mapa de Sutran marcaba interrumpido un tramo corto de la PE-3S, cerca de Izcuchaca",
+   "sentidos": [
+    {
+     "hacia": "Entre Huancayo y Mayocc",
+     "por": [
+      "Huancayo",
+      "Imperial",
+      "Pampas",
+      "Churcampa",
+      "Mayocc"
+     ]
+    }
+   ],
+   "vehiculos": "Livianos y pesados, según un aviso del MTC de 2021",
+   "emisor": "Sutran",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "sutran-mapa",
+    "andina-210531"
+   ],
+   "aviso": "Sutran marca cortada parte de esta ruta",
+   "ojo": "El 30 de diciembre a las 22:30, el mapa de Sutran la daba como ruta alterna. Nadie confirmó que hoy esté abierta: pregunte antes de ir. Sale de Huancayo por la PE-3S, que el mismo mapa marcaba interrumpida del km 118 al 126."
   }
  ],
  "cierres": [
@@ -2426,6 +3262,11 @@
    "medio": "Sutran, mapa de alertas viales",
    "fecha": "2026-12-30",
    "url": "https://alertasviales.sutran.gob.pe/"
+  },
+  "andina-210531": {
+   "medio": "Andina",
+   "fecha": "2021-05-31",
+   "url": "https://andina.pe/agencia/noticia-huancavelica-deslizamiento-talud-interrumpe-transito-tramo-izcuchacamayocc-847355.aspx"
   }
  }
 }

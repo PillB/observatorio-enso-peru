@@ -75,10 +75,10 @@ test('un índice o un plano al que le falta una parte cuenta como que no cargó'
 
 test('la carretera espera el contorno del país; si no llega, lo dice y no insiste', async () => {
   const x = arma({ trazos: TRAZOS });
-  x.v.abre('c', { planeada: true, cortes: [{ codigo: '150101' }] });
+  x.v.abre('c', { clase: ' tb-plan', cortes: [{ codigo: '150101' }] });
   await x.espera();
   assert.match(x.dice(), /^90 km Acercar Alejar Pueblo Uno Pueblo Dos Trazado nuestro/);
-  assert.match(x.sitio.innerHTML, /tb-plan"/, 'planeada: a rayas');
+  assert.match(x.sitio.innerHTML, /class="tb-l tb-l0 tb-plan"/, 'va como en el mapa');
   assert.equal(x.sitio.innerHTML.split('class="tb-aspa"').length, 2, 'la cruz del corte');
   const sin = arma({ trazos: TRAZOS }, { pais: null });
   sin.v.abre('c');
@@ -131,7 +131,7 @@ test('la carretera sale en cada departamento que cruza, se apaga con su tipo y v
   const dibuja = (ruta) => dibujaDesvios({ puntos: [], donde: '', ancho: 100, lineas: [{ ruta, d: 'M0 0' }] }, AHORA).toString();
   assert.match(dibuja(RUTA), /tb-carretera tb-plan" data-ruta="c"/);
   assert.match(dibuja({ ...RUTA, estado: 'indicada', fecha: '2026-12-30' }), /tb-carretera" data-ruta="c"/);
-  assert.match(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], TODOS, '', TRAZOS) }).toString()), /a rayas, es un plan o falta confirmarla hoy/);
+  assert.match(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], TODOS, '', TRAZOS) }).toString()), /a rayas, plan o falta confirmar hoy/);
   assert.doesNotMatch(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], ['desvio'], '', TRAZOS) }).toString()), /a rayas/);
 });
 
@@ -212,8 +212,8 @@ test('lo publicado: Ilo a Tacna no lleva línea, porque su descripción no dice 
 
 test('lo publicado: cada carretera pasa por sus pueblos', () => {
   for (const [id, c] of Object.entries(indice.carretera)) {
-    const [linea] = puntos(c.d);
+    const linea = puntos(c.d).flat(), minimo = id.startsWith('sut-') ? 10 : 90; // entre las de Sutran hay ramales cortos
     for (const [pueblo, x, y] of c.por) assert.ok(Math.min(...linea.map(([a, b]) => Math.hypot(a - x, b - y))) < 1.2, `${id}: lejos de ${pueblo}`);
-    assert.ok(c.km > 90 && c.km < 1700, `${id}: ${c.km} km`);
+    assert.ok(c.km > minimo && c.km < 1700, `${id}: ${c.km} km`);
   }
 });

@@ -152,8 +152,42 @@ def test_el_indice_publicado_es_el_del_reparto():
     indice = _publicado("trazos")
     assert set(indice["ciudad"]) == set(RECORRIDOS["ciudad"]) and set(indice["carretera"]) == set(RECORRIDOS["carretera"])
     for k, c in indice["carretera"].items():
-        assert [p[0] for p in c["por"]] == [p["n"] for p in RECORRIDOS["carretera"][k]["por"]], k
-        assert c.get("nota") == RECORRIDOS["carretera"][k].get("nota"), k
+        suyo = RECORRIDOS["carretera"][k]
+        assert [p[0] for p in c["por"]] == [p["n"] for p in suyo["por"] + suyo.get("sigue", []) if "n" in p], k
+        assert c.get("nota") == suyo.get("nota") and ("osm" in c) == ("red" in suyo), k
+
+
+@pytest.mark.parametrize("id_", RECORRIDOS["carretera"])
+def test_cada_carretera_publicada_pasa_por_sus_puntos_y_va_en_los_pedazos_que_dice(id_):
+    """También por los que no llevan nombre: son los que sacan a la línea de la vía equivocada."""
+    suyo, c = RECORRIDOS["carretera"][id_], _publicado("trazos")["carretera"][id_]
+    pedazos, tramos = [_linea("M" + p) for p in c["d"].split("M") if p], [suyo["por"], *([suyo["sigue"]] if "sigue" in suyo else [])]
+    assert len(pedazos) == len(tramos), id_
+    unidad = b.project(-77, -12)[0] - b.project(-78, -12)[0]
+    for linea, puntos in zip(pedazos, tramos):
+        for p in puntos:
+            lejos = min(_a_tramo(b.project(*p["xy"]), x, y) for x, y in zip(linea, linea[1:])) / unidad * 111_000
+            assert lejos <= p.get("radio", b.RADIO_M) + 250, f"{id_}: a {lejos:.0f} m de {p.get('n', p['xy'])}"
+
+
+def _a_tramo(p, x, y) -> float:
+    """Distancia de un punto a un tramo recto."""
+    dx, dy = y[0] - x[0], y[1] - x[1]
+    t = max(0, min(1, ((p[0] - x[0]) * dx + (p[1] - x[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+    return math.dist(p, (x[0] + t * dx, x[1] + t * dy))
+
+
+def test_una_carretera_en_dos_pedazos_no_rellena_el_hueco_y_un_punto_sin_nombre_no_sale():
+    class Lados:
+        def de(self, *_):
+            return "990101"
+    vias = [_via("Uno", "AB", ref="PE-9"), _via("Dos", "CD", ref="PE-9A")]
+    en = lambda punto, **n: {**n, "xy": P[punto], "radio": 10}  # noqa: E731
+    ruta = {"vias": "pe-9", "por": [en("A", n="Uno"), en("B")], "sigue": [en("C"), en("D", n="Dos")]}
+    c = b.carretera(ruta, vias, Lados())
+    assert c["d"].count("M") == 2 and [p[0] for p in c["por"]] == ["Uno", "Dos"] and c["pasa"] == {"990101": ["PE-9", "PE-9A"]}
+    assert b._de_su_red({**ruta, "red": "otra"}, {"": ([], "2026-01-01"), "otra": (vias, "2026-01-02")}, Lados())["osm"] == "2026-01-02"
+    assert "osm" not in b._de_su_red(ruta, {"": (vias, "2026-01-01")}, Lados()), "la de siempre usa el día del índice"
 
 
 def test_por_que_distritos_pasa_una_carretera_y_por_que_via():
@@ -221,3 +255,28 @@ def test_canete_huancayo_pasa_por_pilcomayo_y_las_puntas_salen_como_posibles():
     for k, c in rutas.items():
         for punta in (c["por"][0], c["por"][-1]):
             assert distritos.de(*punta[1:]) in c["pasa"], f"{k}: falta el distrito de {punta[0]}"
+
+
+def _tupida(linea: list) -> list[tuple[float, float]]:
+    """Un punto cada 10 m, a lo más."""
+    pasos = [(a, c, int(math.dist(a, c) // 10) + 1) for a, c in zip(linea, linea[1:])]
+    return [(a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n) for a, c, n in pasos for k in range(n + 1)]
+
+
+@pytest.mark.parametrize("de_todas", _publicado(b.TODAS)["rutas"], ids=lambda r: r["id"])
+def test_el_plano_de_todas_dibuja_la_misma_linea_que_el_de_cada_una(de_todas):
+    """Son dos archivos: corregir uno y olvidar el otro deja la línea mala en la pantalla."""
+    plano = _publicado(de_todas["id"])
+    dx, dy = (a - c for a, c in zip(de_todas["xy"][0], plano["inunda"][0]))
+    puntos = lambda d: [p for parte in d.split("M") if parte for p in _tupida(_linea("M" + parte))]  # noqa: E731
+    una, junta = [(x + dx, y + dy) for lado in plano["lados"] for x, y in puntos(lado["d"])], puntos(de_todas["d"])
+    for estos, otros in ((una[::5], junta), (junta[::5], una)):
+        assert max(min(math.dist(p, q) for q in otros) for p in estos) <= 25
+
+
+def test_una_carretera_pasa_por_los_departamentos_que_dice_la_lista():
+    """La línea puede no llegar al departamento del cierre, que es lo que se rodea; por los demás sí pasa, y por ninguno que no se diga."""
+    lista = {r["id"]: r for r in json.loads((b.OUT.parent / "desvios.json").read_text(encoding="utf-8"))["rutas"]}
+    for k, c in _publicado("trazos")["carretera"].items():
+        va, cierre = {d[:2] for d in c["pasa"]}, lista[k]["codigo"][:2]
+        assert va | {cierre} == {cierre, *lista[k].get("pasa", [])}, k
