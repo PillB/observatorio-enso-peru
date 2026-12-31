@@ -233,15 +233,17 @@ class Red:
 @pytest.fixture
 def corre(tmp_path, monkeypatch):
     """Una corrida entera sobre una carpeta. La lectura del SIEA (176 000 filas) da lo publicado; su pregunta corta sí pasa por la red."""
-    red, publicado = Red(), json.loads((cli.PUBLICADO / "periodos.json").read_text(encoding="utf-8"))
-    monkeypatch.setattr(cli, "_siea", lambda _c, _h: publicado)
+    red, bajadas = Red(), []
+    monkeypatch.setattr(cli, "_filas_siea", lambda _c, _h: bajadas.append(1) or {})
+    monkeypatch.setattr(cli, "_siea", lambda _f, _h: cli._publicado("periodos.json"))
+    monkeypatch.setattr(cli, "_mes", lambda _c, _f, _h: cli._publicado("precios.json"))
 
     def _corre(ahora=T0, hoy=date(2026, 12, 31)):
         with httpx.Client(transport=httpx.MockTransport(red), headers={"User-Agent": UA}) as c:
             r = refresco.todas(cli.fuentes(c, hoy), cli._json(tmp_path / "estado.json"), cli.guardado(tmp_path), ahora)
         cli.deja(tmp_path, r, hoy)
         return r
-    _corre.red, _corre.carpeta = red, tmp_path
+    _corre.red, _corre.carpeta, _corre.bajadas = red, tmp_path, bajadas
     return _corre
 
 
@@ -257,7 +259,50 @@ def test_todos_los_indicadores_salen_de_una_fuente_que_se_revisa(corre):
     de = ("bcrp", "senamhi", *(e[1] for e in generales.EDICIONES.values()))
     sueltos = [x["id"] for x in doc["indicadores"] if not x.get("estimado") and not any(d in x["url"] for d in de)]
     assert sueltos == ["inseguridad"]
-    assert {x["id"] for x in r.estado["fuentes"]} == {"siea", "bcrp", "senamhi", *generales.EDICIONES}
+    assert {x["id"] for x in r.estado["fuentes"]} == {"siea", "mes", "bcrp", "senamhi", *generales.EDICIONES}
+
+
+def test_los_dos_cuadros_del_siea_salen_de_una_sola_bajada_y_una_sola_pregunta(corre):
+    corre()
+    preguntas = [p for p in corre.red.pedidos if "modelsAndExploration" in str(p.url)]
+    assert (len(corre.bajadas), len(preguntas)) == (1, 1)
+    corre.red.siea = "2027-01-01T14:33:36"
+    marcas = {x["id"]: x["marca"] for x in corre(T0 + CUARTO).estado["fuentes"]}
+    assert marcas["siea"] == marcas["mes"] == corre.red.siea and len(corre.bajadas) == 2
+
+
+def test_si_solo_falla_el_cuadro_del_mes_los_otros_periodos_se_renuevan_igual(corre, monkeypatch):
+    corre()
+    antes, corre.red.siea = (corre.carpeta / "precios.json").read_bytes(), "2027-01-01T14:33:36"
+    monkeypatch.setattr(cli, "_mes", lambda *_: (_ for _ in ()).throw(FuenteCaida("el origen vino de otra forma")))
+    r = corre(T0 + CUARTO)
+    assert fallas(r) == {"mes": "forma"}
+    assert next(x["marca"] for x in r.estado["fuentes"] if x["id"] == "siea") == corre.red.siea
+    assert (corre.carpeta / "precios.json").read_bytes() == antes
+
+
+def test_un_cuadro_del_mes_con_menos_alimentos_o_mas_viejo_se_retiene(corre, monkeypatch):
+    corre()
+    corto = cli._publicado("precios.json")
+    corto["alimentos"] = corto["alimentos"][:15]
+    corre.red.siea = "2027-01-01T14:33:36"
+    monkeypatch.setattr(cli, "_mes", lambda *_: corto)
+    assert fallas(corre(T0 + CUARTO)) == {"mes": "retenida"}
+    assert len(json.loads((corre.carpeta / "precios.json").read_text(encoding="utf-8"))["alimentos"]) == 26
+
+
+def test_el_origen_se_pide_hasta_el_ultimo_dia_inclusive(monkeypatch):
+    """La consulta no incluye su día final: sin sumarle uno, faltaría el último día en lo que mandó cada departamento."""
+    pedido = []
+
+    def responde(r):
+        pedido.append(json.loads(r.content)["queries"][0]["Query"]["Commands"][0]["SemanticQueryDataShapeCommand"]["Query"])
+        return httpx.Response(500)
+    with httpx.Client(transport=httpx.MockTransport(responde)) as c, pytest.raises(refresco.Falla):
+        cli._de_donde(c, cli.periodos.Tramo(date(2026, 12, 1), date(2026, 12, 29)))
+    limites = [x["Condition"]["Comparison"]["Right"]["Literal"]["Value"] for x in pedido[0]["Where"]]
+    assert ["2026-12-01" in limites[0], "2026-12-30" in limites[1]] == [True, True]
+    assert [s["Column"]["Property"] for s in pedido[0]["Select"][:2]] == ["DEPARTAMENTO", "TXT_DSCGENERO"]
 
 
 def test_cada_pedido_lleva_solo_el_nombre_generico(corre):
@@ -280,8 +325,8 @@ def test_la_segunda_revision_no_baja_nada_entero_ni_reescribe_los_datos(corre):
 @pytest.mark.parametrize(("parte", "respuesta", "sale"), [
     ("bcrp", httpx.Response(200, text='<html><iframe src="/_Incapsula_Resource?SWUDNSAI=31"></iframe>'), {"bcrp": "comprobacion"}),
     ("bcrp", httpx.Response(200, text='{"config": {"series": ['), {"bcrp": "forma"}),
-    ("modelsAndExploration", httpx.Response(403), {"siea": "rechaza"}),
-    ("modelsAndExploration", httpx.Response(200, json={"modelos": []}), {"siea": "forma"}),
+    ("modelsAndExploration", httpx.Response(403), {"siea": "rechaza", "mes": "rechaza"}),
+    ("modelsAndExploration", httpx.Response(200, json={"modelos": []}), {"siea": "forma", "mes": "forma"}),
     ("hits", httpx.Response(200, text="<ows:ExceptionReport/>"), {"senamhi": "forma"}),
     ("g_11_01/", httpx.Response(200, text="nivel,fecha\n"), {"senamhi": "forma"}),
     ("gob.pe/institucion", httpx.Response(200, text="<h1>Página nueva</h1>"), {"midagri-siembras": "forma", "midagri-alerta": "forma"}),
@@ -289,7 +334,7 @@ def test_la_segunda_revision_no_baja_nada_entero_ni_reescribe_los_datos(corre):
 ])
 def test_si_una_fuente_cambia_solo_ella_falla_y_todo_sigue_con_lo_ultimo_bueno(corre, parte, respuesta, sale):
     corre()
-    antes = {n: (corre.carpeta / n).read_bytes() for n in ("periodos.json", "generales.json")}
+    antes = {n: (corre.carpeta / n).read_bytes() for n in ("periodos.json", "precios.json", "generales.json")}
     corre.red.cambia[parte] = respuesta
     r = corre(T0 + CUARTO)
     assert fallas(r) == sale
@@ -304,7 +349,7 @@ def test_con_la_primera_corrida_sin_red_queda_lo_publicado_y_la_salida_es_1(corr
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     assert cli.main(["--carpeta", str(tmp_path)]) == 1
     salida = capsys.readouterr().out
-    assert salida.count("::warning title=Alimentos::") == 5 and "(caida: " in salida and "Nadie: se vuelve a intentar" in salida
+    assert salida.count("::warning title=Alimentos::") == 6 and "(caida: " in salida and "Nadie: se vuelve a intentar" in salida
     publicado = json.loads((cli.PUBLICADO / "generales.json").read_text(encoding="utf-8"))
     assert json.loads((tmp_path / "generales.json").read_text(encoding="utf-8"))["riesgo"] == publicado["riesgo"]
     assert all(x["revisado"] is None for x in json.loads((tmp_path / "estado.json").read_text(encoding="utf-8"))["fuentes"])

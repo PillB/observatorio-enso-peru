@@ -28,9 +28,13 @@ SALE = Path(__file__).resolve().parents[2] / "public/assets/tablero/alimentos/pe
 DESDE = arma.NOVIEMBRE - timedelta(days=7)
 
 
+def pregunta(cliente: httpx.Client, cuerpo: dict) -> dict:
+    r = cliente.post(f"{siea.API}querydata", params={"synchronous": "true"}, json=cuerpo, headers={"X-PowerBI-ResourceKey": siea.RECURSO})
+    return revisa_respuesta(r).json()
+
+
 def pide(cliente: httpx.Client, tabla: str, desde: date, hasta: date) -> list[list]:
-    r = cliente.post(f"{siea.API}querydata", params={"synchronous": "true"}, json=siea.consulta(tabla, desde, hasta), headers={"X-PowerBI-ResourceKey": siea.RECURSO})
-    return siea._filas(revisa_respuesta(r).json())
+    return siea._filas(pregunta(cliente, siea.consulta(tabla, desde, hasta)))
 
 
 def todo(cliente: httpx.Client, tabla: str, hoy: date) -> Iterator[list]:
