@@ -132,8 +132,32 @@ def test_una_semana_de_1_a_4_casos_sin_confirmados_no_tumba_la_lectura():
 
 def test_un_numero_tapado_de_una_enfermedad_no_quita_las_demas():
     """De 1 a 4 confirmados la fila va sin número ni hora: no debe frenar a las otras."""
-    ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, [0] * 8 + [3]), "cdc-diaria-leptospirosis": _guardada("2026-12-29", CASOS, CONFIRMADOS)}, "2026-12-29T20:00:00Z")
-    assert ids["dengue-a-hoy:PE"]["valor"] == ids["leptospirosis-a-hoy:PE"]["valor"] == 125296 and ids["dengue-a-hoy-confirmados:PE"]["valor"] is None
+    ids = _corre({"cdc-diaria-leptospirosis": _guardada("2026-12-29", CASOS, [0] * 8 + [3]), "cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}, "2026-12-29T20:00:00Z")
+    assert ids["dengue-a-hoy:PE"]["valor"] == ids["leptospirosis-a-hoy:PE"]["valor"] == 125296 and ids["leptospirosis-a-hoy-confirmados:PE"]["valor"] is None
+    assert ids["dengue-a-hoy-confirmados:PE"]["valor"] == 57852
+
+
+@pytest.mark.parametrize("semana, firmes", [(8, 3), (8, CASOS[8] - 3), (5, 3)])
+def test_restando_no_se_sabe_cuantos_confirmados_tuvo_la_semana_que_se_calla(semana, firmes):
+    """Con 3 confirmados en la semana en curso, 57 836 desde noviembre menos 57 833 de las ocho que se ven daba 3."""
+    suyos = [firmes if k == semana else n for k, n in enumerate(CONFIRMADOS)]
+    ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, suyos)}, "2026-12-29T20:00:00Z")
+    assert "dengue-a-hoy-confirmados:PE" not in ids and ids["dengue-a-hoy:PE"]["valor"] == 125296, "el total de casos se sigue dando"
+
+
+@pytest.mark.parametrize("firmes, sale", [([500, 3], False), ([500, 40], True)])
+def test_en_enero_tampoco_se_sabe_restando_del_anio(firmes, sale):
+    """El año nuevo solo tiene las semanas que se ven: 503 menos 500 daba 3. En diciembre no pasa, porque enero a octubre no se publican por semana."""
+    estado = {"cdc-diaria-dengue": _guardada("2027-01-02", CASOS, CONFIRMADOS)}
+    estado["cdc-diaria-dengue"]["anio"] = 2026
+    _corre(estado, "2027-01-02T20:00:00Z")
+    estado["cdc-diaria-dengue"] = _guardada("2027-01-12", [9000, 200], firmes, primera=1)
+    ctx, filas = Contexto(desde_iso("2027-01-12T20:00:00Z"), None, estado), [{"id": "dengue-casos-confirmados:PE", "valor": sum(firmes), "datosHasta": None}]
+    ext_serie.agrega(estado, filas, ctx.ahora)
+    ext_a_hoy.agrega(ctx, filas)
+    ids = {f["id"] for f in filas}
+    assert "dengue-a-hoy:PE" in ids, "si no hay total, esta prueba no ve nada"
+    assert {"dengue-casos-confirmados:PE", "dengue-a-hoy-confirmados:PE"} & ids == ({"dengue-casos-confirmados:PE", "dengue-a-hoy-confirmados:PE"} if sale else set())
 
 
 def test_antes_de_la_hora_del_corte_no_sale_ninguna_hora_futura():
