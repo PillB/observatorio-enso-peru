@@ -48,5 +48,5 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | T882 | Las camas van como porcentaje ocupado, redondeado hacia abajo, y son siempre las de ahora | 77,6 % se lee 77 %; elegir un periodo no las cambia |
 | T883 | Las camas para dengue salen de la tarjeta y del color, y quedan al abrir el tema. Su ocupación sigue sumando en «Dónde coinciden» | La falta de camas para dengue no pone rojo el tema |
 | T884 | Cada departamento cuenta entero en la región natural de su capital | Piura cuenta en la costa aunque tenga sierra |
-| T885 | Una sola línea corta por número; «En rojo:» sale de las tarjetas | Para saber la fuente o el corte hay que tocar |
+| T885 | Una sola línea corta por número; «En rojo:» sale de las tarjetas | Para saber la fuente o el corte hay que tocar. En la sala, donde nadie toca, un rojo que es solo de algunos departamentos se ve en el mapa y no en la tarjeta |
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |

@@ -22,7 +22,7 @@ def test_una_pagina_abierta_desde_ayer_vuelve_sola_y_mientras_tanto_dice_que_dec
     page.clock.run_for(61_000)
     page.clock.fast_forward("24:00:00")
     expect(lluvia.locator("b")).to_have_text("s/d")
-    expect(lluvia).to_contain_text(f"decía {decia}; no llegó otro")
+    expect(lluvia).to_contain_text(f"Decía {decia}; no llegó otro")
     assert page.locator(".tb-avisos p").count() == 1 and "Presione «Ingresar»" in page.locator(".tb-avisos").inner_text()
     assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
     pedidos = api.pedidos.count("estado")
