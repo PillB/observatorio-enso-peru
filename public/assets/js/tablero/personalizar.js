@@ -4,7 +4,7 @@ import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
 import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } from './lectura.js';
-import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conProyeccion, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -458,6 +458,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     efectos: () => pref.efectos,
     /** Qué periodo se mira. */
     periodo: () => pref.periodo,
+    proyeccion: () => pref.proyeccion,
     /** Los cuatro periodos, para la cabecera. */
     periodos: () => html`<div class="tb-periodo" role="group" aria-label="Qué periodo se mira">${PERIODOS.map((p) => html`<button type="button" data-periodo="${p.id}" aria-pressed="${String(p.id === pref.periodo)}">${p.nombre}</button>`)}</div>`,
     /** En la sala: cuál se mira, en palabras, y el botón que pasa al siguiente. */
@@ -484,6 +485,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       deshacer: () => { const son = hechos; cambia((p) => deshace(p, son), 'Deshecho: se quitó lo que cambió en esta ventana.'); hechos = []; pinta(); },
       siempre: () => cambia(otra ? otra.original : original, 'Volvió la vista original.'),
       periodo: (id) => cambia((p) => conPeriodoDe(p, id), `Se mira: ${PERIODOS.find((p) => p.id === id).nombre.toLowerCase()}.`),
+      proyeccion: () => { const si = !pref.proyeccion; cambia((p) => conProyeccion(p, si), si ? 'Se ve la proyección.' : 'Ya no se ve la proyección.'); },
       ejemplo: () => muestraEfecto(dialogo, pref.efectos),
       ensancha: (x) => (otra ? otra.ensancha(x) : ensancha(x)),
       agranda,

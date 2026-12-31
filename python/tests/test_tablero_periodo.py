@@ -72,6 +72,34 @@ def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia
     expect(ventana).to_contain_text("+16.000 (+32 %) vs. 4 sem. antes")
 
 
+def test_la_ventana_del_dengue_trae_la_proyeccion_y_apagarla_se_recuerda(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, periodo=None)
+
+    def abre_la_ventana():
+        page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+        return page.locator("dialog[open] .tb-proyecta")
+
+    caja = abre_la_ventana()
+    boton = caja.get_by_role("switch", name="Ver la proyección")
+    expect(caja).to_contain_text(re.compile(r"Entre 73.000 y 260.000 casos.* no un pronóstico oficial", re.S))
+    boton.press("Enter")
+    expect(boton).to_have_attribute("aria-checked", "false")
+    expect(boton).to_be_focused()
+    expect(caja).not_to_contain_text("260")
+    page.reload()
+    page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)")
+    expect(abre_la_ventana().get_by_role("switch")).to_have_attribute("aria-checked", "false")
+
+
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844), (320, 640)])
+def test_la_proyeccion_no_ensancha_la_ventana_ni_deja_su_boton_chico(abre, dia_real, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    caja = page.locator("dialog[open] .tb-proyecta")
+    assert caja.evaluate("(e) => e.scrollWidth <= e.clientWidth")
+    assert caja.get_by_role("switch").bounding_box()["height"] >= 24, "WCAG 2.5.8"
+
+
 def test_al_pie_del_tema_se_dice_en_cuantos_departamentos_esta_en_rojo(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     expect(page.locator(".tb-tema").first.locator(".tb-de-cerca")).to_contain_text("diarrea, 5 dep.; hospitalizados por dengue")

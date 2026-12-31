@@ -407,6 +407,8 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 /* En un teléfono sigue a la vista: al final de la página no se veía qué cambiaba con cada diseño. */
 @media screen and (max-width: 1099px) { .tb-compara { position: sticky; bottom: 0; z-index: 6; box-shadow: 0 -0.3rem 0.9rem rgba(8, 18, 29, 0.2); } }
 .tb-btn.tb-si { background: var(--brand); color: var(--brand-ink); }
+.tb-prende[aria-checked=true] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.tb-proyecta { margin-block: 0.9rem; padding-block: 0.6rem; border-block: 1px solid var(--line-2); } .tb-proyecta-rango { font-size: 1.05rem; }
 
 /* El mapa: el dibujo llena lo que queda y no empuja la página. */
 .tb-capas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding-top: 0.3rem; }
