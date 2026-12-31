@@ -146,7 +146,7 @@ def _costa_entera(ruta: Path) -> str:
 def _examen(cache: Path, m: modelo.Modelo, procesos: int) -> dict:
     """La mejora sale de una parte de las celdas, junto con los días de ajuste, que son su vara. Las lluvias anunciadas, de todas las de la tabla, y en
     la costa de todas las que se publican: son tan pocas que en una muestra unas centésimas en una sola tormenta cambiaban el resultado de 3 de 8 a
-    ninguna (docs/tormentas.md, T640)."""
+    ninguna (docs/tormentas.md, T1460)."""
     rivales._en_paralelo(_costa_entera, sorted((cache / "examen").glob("20*-??.npz")), procesos)
     c = ajuste.Casos(PARTE_EXAMEN, cache / "ajuste", cache / "examen")
     dicho = en_los_casos(c, cache, "dicho")

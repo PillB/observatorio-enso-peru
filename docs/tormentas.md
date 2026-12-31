@@ -119,15 +119,15 @@ Las anunciadas salen de toda la costa y, en todo el Perú, de una muestra de 12 
 **Cómo se midió.** Tres pruebas, de la más amplia a la más dura. *Por bloques:* cada día se predice con un ajuste que no vio
 ese día ni los vecinos. *Hacia adelante:* se ajusta solo con el pasado y se prueba en la temporada de lluvias siguiente. *El
 examen:* 26 días elegidos al azar antes de mirar nada, que no sirvieron para ajustar. Con la mezcla ya no es una prueba virgen: esos días
-se habían mirado al comparar los rivales (T641), y las lluvias se volvieron a contar después de ver el resultado (T640).
+se habían mirado al comparar los rivales (T1461), y las lluvias se volvieron a contar después de ver el resultado (T1460).
 
 **Qué muestra la página.** Los números por bloques, que cubren más días, salvo donde el examen salió por debajo de su intervalo:
 ahí muestra los del examen y dice los otros al lado. La regla se escribió antes de correr el examen. Con los árboles solos pasó en
 las dos zonas; con la mezcla, solo en la costa. Por eso la cifra de todo el Perú sube en la página de 54 a 58 %: cambió la prueba que se
-publica, no lo que se anuncia, que con el mismo porcentaje es algo menos (T640).
+publica, no lo que se anuncia, que con el mismo porcentaje es algo menos (T1460).
 
 **La mezcla se queda corta entre 20 y 60 %.** De 3 a 6 horas, en el examen dijo 34, 44 y 54 % y ocurrió 42, 54 y 62; por bloques dijo 34, 44 y 54 y ocurrió 39, 48 y
-57. Los árboles solos, en el examen, dijeron 34, 44 y 54 y ocurrió 36, 48 y 56. Hacia adelante no se vio. Es el lado peligroso del error (T645).
+57. Los árboles solos, en el examen, dijeron 34, 44 y 54 y ocurrió 36, 48 y 56. Hacia adelante no se vio. Es el lado peligroso del error (T1465).
 
 ### Radar: cómo se va a decidir
 
@@ -339,7 +339,7 @@ Escrita el 29 de diciembre de 2026, antes de contar ningún día. Los árboles s
 archivos de satélite y de los modelos del tiempo que quedan guardados en sus fuentes: no cuesta nada y no toca lo que está en marcha.
 
 - **Qué se compara.** Los árboles de hoy y su mezcla con las tres redes, con los pesos congelados. `tormentas_temporada.py` se niega si son otros. A la mezcla se
-  le suma 0,1 en escala logarítmica: su 18,5 % pasa a ser 20 %, y así marca tanto como los árboles (T647). Ese 0,1
+  le suma 0,1 en escala logarítmica: su 18,5 % pasa a ser 20 %, y así marca tanto como los árboles (T1467). Ese 0,1
   es solo para la ventana de 3 a 6 horas, la única que se prueba. Las otras tres necesitan su propia comprobación antes de ponerla en la página.
 - **En qué días.** Todos desde el 30 de diciembre de 2026, sin saltar ninguno. En cada hora se usa solo la corrida que ya se habría publicado.
 - **Si faltan archivos.** El día que no aparece tras 15 días de intentos, en tres fechas o más, queda fuera para los dos, y el resultado lo nombra. Si quedan fuera más de
@@ -364,7 +364,7 @@ Tal cual, la mezcla no habría cumplido la condición 3. Sorteando esos mismos d
 intentos. Es una cuenta optimista: sale de 10 rachas de una sola temporada.
 
 **Lo que esta prueba no ve:** un modelo del tiempo que llega tarde, una descarga que falla y la corrección diaria con lo ocurrido en vivo, que aquí no lleva ninguno
-de los dos (T646).
+de los dos (T1466).
 
 ## Rutas que se probaron y se descartaron
 
@@ -800,14 +800,14 @@ Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vu
 Alternativas: los árboles solos; la red sola; una red más grande; una biblioteca de redes en la máquina que calcula.
 
 1. La ventaja podía ser suerte de una red. Fixed: se repitió con otra desde cero y con más datos para los árboles ([lo que salió](#lo-que-salió)).
-2. Las redes que se usan no son las que se probaron. Fixed: son tres, cada una ajustada sin un tercio de los días. Cada día por bloques lo predijo la que no lo vio; el promedio de las tres, que es lo que se usa, solo lo mide el examen, y ahí se queda corto. Trade-off T645.
+2. Las redes que se usan no son las que se probaron. Fixed: son tres, cada una ajustada sin un tercio de los días. Cada día por bloques lo predijo la que no lo vio; el promedio de las tres, que es lo que se usa, solo lo mide el examen, y ahí se queda corto. Trade-off T1465.
 3. La red no sabe qué hacer si falta un modelo del tiempo. Fixed: en ese caso quedan los árboles solos, `test_si_falta_un_modelo_del_tiempo_quedan_los_arboles_solos`. También si le falta una sola celda, que antes habría puesto a todo el Perú en 95 %: `test_una_celda_sin_dato_en_un_modelo_del_tiempo_no_marca_todo_el_peru`.
-4. Una red puede decir absurdos. Trade-off T642: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
+4. Una red puede decir absurdos. Trade-off T1462: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
 5. La cuenta de la máquina podía no ser la del ajuste. Fixed: se compara con torch, `test_da_lo_mismo_que_la_red_con_que_se_ajusta`.
-6. El examen ya se había mirado al comparar los rivales. Trade-off T641: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
-7. En la costa la ventaja puede ser cero. Trade-off T643: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
-8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T644: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno. En la costa, en el examen, con 15 % los dos anunciaron 4 de cada 10.
-9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en una muestra de los lugares; ahora se cuentan todos los de la costa, y anuncian 22 y 23 de 140, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T640: se cambió la cuenta después de ver el resultado.
+6. El examen ya se había mirado al comparar los rivales. Trade-off T1461: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
+7. En la costa la ventaja puede ser cero. Trade-off T1463: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
+8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T1464: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno. En la costa, en el examen, con 15 % los dos anunciaron 4 de cada 10.
+9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en una muestra de los lugares; ahora se cuentan todos los de la costa, y anuncian 22 y 23 de 140, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T1460: se cambió la cuenta después de ver el resultado.
 
 ### D14. Dos copias de cada modelo del tiempo
 
