@@ -68,6 +68,16 @@ def _historia(filas: list[dict], enfermedad: str, firmes: dict[str, int]) -> Non
         fila["serie"] = {"desde": serie["desde"], "dias": serie["dias"], "valores": valores, "incompletos": serie["incompletos"]}
 
 
+def _sin_restas(filas: list[dict], enfermedad: str, leida: ext_diaria.Diaria, semanas: dict, firmes: dict[str, int], hasta: date) -> dict[str, int]:
+    """Las semanas se publican una por una: si una se calla por ser de 1 a 4 personas, cualquier total que la incluya, menos las que se ven, la daría.
+    Sin confirmados desde noviembre, entonces, y en enero tampoco los del año, que empieza a sumarse de cero."""
+    calladas = [d for d in _domingos(hasta) if not _se_da(firmes.get(d), semanas.get(d))]
+    del_anio = _domingo(leida.anio, 1)
+    if calladas and del_anio >= TEMPORADA and calladas[-1] >= del_anio.isoformat():
+        filas[:] = [f for f in filas if f["id"] != f"{enfermedad}-casos-confirmados:PE"]
+    return {} if calladas else firmes
+
+
 def _por_domingo(leida: ext_diaria.Diaria, valores: list[int]) -> dict[str, int]:
     return {_domingo(leida.anio, s).isoformat(): n for s, n in enumerate(valores, 1) if s <= _cuantas(leida.anio)}
 
@@ -90,6 +100,8 @@ def _de(ctx: Contexto, enfermedad: str, series: dict, filas: list[dict]) -> list
         _historia(filas, enfermedad, firmes)
     semanas = _sin_perdidas(id_, series["semanas"].get(id_, {}), leida.corte, cortes)
     hasta = _hasta(semanas, leida.corte)
+    if enfermedad in CON_MUERTES:
+        firmes = _sin_restas(filas, enfermedad, leida, semanas, firmes, hasta)
     b = de_diaria(ctx, FUENTES[enfermedad], enfermedad, leida)
     return _filas(b, hasta, _suma(semanas, hasta), _suma(firmes, hasta)) + (_muertes(b, series["semanas"].get(f"{enfermedad}-muertes:PE", {}), leida.corte) if enfermedad in CON_MUERTES else [])
 
