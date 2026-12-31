@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -349,3 +350,47 @@ def test_con_los_temas_arriba_la_cifra_no_pisa_su_texto(abre, dia_real, diseno):
     pisan = page.evaluate("""() => [...document.querySelectorAll('.tb-kpi:not(.tb-kpi-r) .tb-num')].filter((n) => n.offsetHeight).flatMap((n) => { const b = n.querySelector(':scope > b').getBoundingClientRect(), s = n.querySelector(':scope > span:last-child').getBoundingClientRect();
       return Math.abs(b.left - s.left) > 1.5 || s.top < b.bottom - parseFloat(getComputedStyle(n.querySelector(':scope > b')).paddingBottom) + 1 ? [[n.innerText.slice(0, 40), b.left, s.left, b.bottom, s.top]] : []; })""")
     assert page.locator(".tb-kpi").count() >= 5 and pisan == [], str(pisan)
+
+
+def test_tendencias_con_node():
+    archivo = Path(__file__).parent / "js" / "tablero-tendencia-indicador.test.mjs"
+    r = subprocess.run([_need_node(), "--test", str(archivo)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre, monkeypatch, ancho, alto):
+    import gzip
+    from datetime import datetime, timezone
+    from test_tablero_pantallas import asentada, CABECERAS
+
+    # La aplicación usa el reloj del servidor de la API, no solo el del navegador.
+    monkeypatch.setitem(CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
+    p = Path(__file__).parent / "fixtures/tablero/periodo/externo-20261229.json.gz"
+    docs = {**_lleno(), "externo": json.loads(gzip.decompress(p.read_bytes()))}
+    page, _ = abre(docs, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc), ancho=ancho, alto=alto)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-numero='sanitario:0']").select_option("camas-uci-ocupacion")
+    # La vista se actualiza detrás de la ventana; no se inserta un resultado falso.
+    bloque = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-uci-ocupacion'])")
+    expect(bloque.locator(".tb-giro-cifra")).to_contain_text(re.compile(r"puntos \(vs mismo día, semana anterior"))
+    expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
+    expect(bloque.locator(".tb-pronostico-num")).to_have_attribute("title", re.compile("el método que menos se equivocó"))
+    ventana.get_by_role("button", name="Listo").click()
+    expect(bloque.locator(".tb-pronostico-num")).to_be_visible()
+    page.reload()
+    asentada(page)  # con la CI cargada, volver a leer todo pasó de los 5 s que espera ``expect``
+    expect(bloque.locator(".tb-giro-cifra")).to_contain_text(re.compile(r"puntos \(vs mismo día, semana anterior"))
+    expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
+    bloque.locator(".tb-i").click()
+    detalle = page.locator("#detalle .tb-pronostico-detalle")
+    expect(detalle).to_contain_text("el método que menos se equivocó")
+    expect(detalle).to_contain_text("Próx. sem. ≈")
+    page.keyboard.press("Escape")
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-numero='sanitario:0']").select_option("camas-dengue-uci")
+    ventana.get_by_role("button", name="Listo").click()
+    sin = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-dengue-uci']) .tb-pronostico-num")
+    expect(sin).to_have_text("Pronóstico: aún faltan datos")
+    expect(sin).to_be_visible()
