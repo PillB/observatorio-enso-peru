@@ -132,5 +132,5 @@ test('la página de verdad tiene todos los arreglos, una fuente por ficha y sus 
   const kpis = Object.values(w.DATOS.kpis), pide = [...new Set(kpis.flatMap((k) => k.evid?.c || []))];
   assert.deepEqual(kpis.map((k) => k.id).filter((id) => !f[id]?.length), []);
   assert.ok(pide.length > 40, `${pide.length} capturas citadas`);
-  assert.deepEqual(pide.filter((c) => !(w.CAPS64[c] || w.CAPS64[`${c}-z`])?.startsWith?.('data:image/')), []);
+  assert.deepEqual(pide.filter((c) => !w.CAPS64[c]?.startsWith?.('data:image/')), []);
 });

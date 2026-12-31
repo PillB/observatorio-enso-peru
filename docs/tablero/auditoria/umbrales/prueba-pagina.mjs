@@ -24,7 +24,7 @@ async function lee(b, f, width) {
     fichas[id] = await p.evaluate(enFicha);
   }
   const rotas = await p.evaluate(async () => {
-    const faltan = new Set(Object.entries(window.DATOS.kpis).flatMap(([, k]) => k.evid?.c || []).filter((c) => window.CAPS64 && !window.CAPS64[c] && !window.CAPS64[`${c}-z`]));
+    const faltan = new Set(Object.entries(window.DATOS.kpis).flatMap(([, k]) => k.evid?.c || []).filter((c) => window.CAPS64 && !window.CAPS64[c]));
     return window.CAPS64 ? [...faltan] : ['la página no trae las capturas adentro'];
   });
   await p.close();
