@@ -58,6 +58,15 @@ describe('guardar un total', () => {
     assert.deepEqual([x.valor, x.corte, valores(x)], [41, minuto(antes), [41]]);
   });
 
+  it('lo corregido con una hora de pocos minutos antes no vuelve a salir al día siguiente', async () => {
+    const lee = await entrar(env, 'lectura');
+    await pon({ valor: 50, corte: hace(24) });
+    await pon({ valor: 40, corte: hace(24 + 3 / 60) }, 1);
+    assert.deepEqual(valores((await llega(lee)).indicadores[0]), [40]);
+    await pon({ valor: 44, corte: hace(0) }, 2);
+    assert.deepEqual(valores((await llega(lee)).indicadores[0]), [40, 44]);
+  });
+
   it('el último valor sigue vigente un año después', async () => {
     await pon({ valor: 41 });
     mock.timers.enable({ apis: ['Date'], now: Date.now() + 365 * DIA });
