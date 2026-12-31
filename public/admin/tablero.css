@@ -73,3 +73,9 @@
 .tu-form summary { padding: 11px 0; cursor: pointer; }
 .tu-clave { font-family: ui-monospace, monospace; font-size: 1.15rem; letter-spacing: 0.04em; }
 .tc-dialogo label.tc-campo { display: block; }
+/* Indicadores del frente interno */
+.ti-varios { margin: 18px 0; }
+.ti-varios summary { padding: 11px 0; cursor: pointer; font-weight: 600; }
+.ti-valor strong { font-size: 1.15rem; }
+@media (min-width: 720px) { .ti-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ti-campos > :is(.tc-grupo, [data-campo='comentario']) { grid-column: 1 / -1; } }
+.tc-fila h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
