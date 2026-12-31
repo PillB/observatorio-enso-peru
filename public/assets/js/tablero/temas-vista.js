@@ -1,6 +1,7 @@
 // Las tarjetas de los cinco temas, el orden de los departamentos y sus ventanas de detalle. Solo dibuja; qué dice cada número lo
 // deciden temas.js y capas.js.
 import { botonCauces, pieCauces } from './cauces.js';
+import { botonDesvios, listaDesvios, pieDesvios } from './desvios-vista.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
@@ -338,8 +339,9 @@ const AL_LADO = {
 /** Las vías llevan su propio panel, salvo con un número de otra cosa puesto sobre su capa. */
 const conVias = ({ capa, numero }) => capa.id === 'transporte' && (!numero || numero.id === 'transporte');
 const pieVias = (m) => (m.depto ? pieDepto(m) : m.numero ? pieNumero(m.numero) : html`<button type="button" class="tb-link" data-lugares>Ver todos por tema</button>`);
-/** Un departamento o un número elegidos ganan a la lista del diseño: es lo que la persona acaba de pedir. */
+/** Los desvíos, un departamento o un número elegidos ganan a la lista del diseño: es lo que la persona acaba de pedir. */
 function alLado(m, caben, lista, ahora) {
+  if (m.desvios) return html`<div class="tb-mapa-l">${listaDesvios(m, ahora)}</div>`;
   if (conVias(m) && (m.depto || m.numero || lista === 'peores')) return html`<div class="tb-mapa-l">${panelVias(m, ahora, pieVias(m))}</div>`;
   if (!m.depto && !m.numero) return AL_LADO[lista](m, caben);
   return html`<div class="tb-mapa-l">${m.depto ? listaDepto(m) : listaNumero(m, caben)}</div>`;
@@ -356,8 +358,8 @@ const notaMapa = (m, ahora) => html`<span class="tb-nota">${[m.capa.quien, m.cap
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'peores' } = {}) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y${CAPAS[m.capa.id]?.tema === 'enfermedades' ? ' tb-de-salud' : ''}"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
-    <div class="tb-mapa-pie">${botonesMapa(m)}${botonCauces(m)}${notaMapa(m, ahora)}</div>
-    ${pieCauces(m)}${leyenda}</div>
+    <div class="tb-mapa-pie">${botonesMapa(m)}${botonDesvios(m)}${botonCauces(m)}${notaMapa(m, ahora)}</div>
+    ${pieDesvios(m)}${pieCauces(m)}${leyenda}</div>
     ${alLado(m, caben, lista, ahora)}</div>`;
 
 /** Lo que dice el mapa plegado. */
