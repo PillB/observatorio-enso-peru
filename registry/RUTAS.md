@@ -2,7 +2,7 @@
 
 Archivo generado por `python -m tools.build_registry`: no se edita a mano. Las causas son las de `python/enso/causas.py`.
 
-Medición más reciente: 2026-12-31. De 232 direcciones del registro, 199 responden fuera del Perú o se leen como lector de feeds, 24 solo responden en el Perú y 9 fallan por otra causa.
+Medición más reciente: 2026-12-31. De 231 direcciones del registro, 199 responden fuera del Perú o se leen como lector de feeds, 24 solo responden en el Perú y 8 fallan por otra causa.
 
 ## Solo responden en el Perú
 
@@ -38,14 +38,19 @@ Medición más reciente: 2026-12-31. De 232 direcciones del registro, 199 respon
 | Fuente | Causa | Ruta que se usa | Respondió bien | A quién le toca |
 |---|---|---|---|---|
 | [Wayback Machine: índice de notas de 1997-98](https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json) | su servidor falló o no terminó de responder | recolector del Perú | 2026-12-31 desde el Perú | nadie por ahora: esperar la siguiente corrida; si sigue así tres días, revisar la fuente |
-| [Repositorio de la BNP](https://repositorio.bnp.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
-| [Catálogo de la BNP](https://catalogo.bnp.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
-| [INDECI: portal anterior (informes de emergencia 2003-2018)](https://www.indeci.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
-| [Biblioteca virtual de prevención y atención de desastres (BVPAD)](https://bvpad.indeci.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
-| [SPIJ: decretos de emergencia 2000-2012](https://spij.minjus.gob.pe/) | respondió otra cosa en lugar del dato | corrida de GitHub | nunca, desde que se mide | quien mantiene el lector: abrir la fuente y ajustar el lector |
-| [Reconstrucción con Cambios: intervenciones por distrito](https://www.rcc.gob.pe/) | su dirección ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
+| [Catálogo de la BNP](https://www.bnp.gob.pe/colecciones/catalogo/) | no respondió bien y falta saber por qué | corrida de GitHub | nunca, desde que se mide | la próxima medición: medirla desde los dos lugares |
+| [INDECI: compendios estadísticos e informes de emergencia desde 2003](https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/) | no respondió bien y falta saber por qué | corrida de GitHub | nunca, desde que se mide | la próxima medición: medirla desde los dos lugares |
+| [Biblioteca virtual de prevención y atención de desastres (BVPAD)](https://bvpad.indeci.gob.pe/) | su dirección cambió o ya no existe | corrida de GitHub | nunca, desde que se mide | quien mantiene el registro: buscar la dirección nueva en la página de la institución |
+| [SPIJ: decretos de emergencia 2000-2012](https://spijweb.minjus.gob.pe/) | no respondió bien y falta saber por qué | corrida de GitHub | nunca, desde que se mide | la próxima medición: medirla desde los dos lugares |
+| [Reconstrucción con Cambios: informes y publicaciones](https://www.gob.pe/institucion/rcc/informes-publicaciones) | no respondió bien y falta saber por qué | corrida de GitHub | nunca, desde que se mide | la próxima medición: medirla desde los dos lugares |
 | [TV Perú: notas](https://www.tvperu.gob.pe/) | no acepta nuestro programa | corrida de GitHub | nunca, desde que se mide | una persona: no insistir ni cambiar de nombre: buscar otra fuente oficial con la misma medida o pedir acceso |
 | [Radio Nacional: notas](https://www.radionacional.gob.pe/) | no acepta nuestro programa | corrida de GitHub | nunca, desde que se mide | una persona: no insistir ni cambiar de nombre: buscar otra fuente oficial con la misma medida o pedir acceso |
+
+## Se mudaron y todavía responden
+
+Contestan desde otro servidor. Conviene poner la dirección nueva en el registro antes de que apaguen la vieja.
+
+Ninguna.
 
 ## Fuera del registro
 

@@ -33,7 +33,7 @@ from urllib.parse import urlparse
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from enso import registry  # noqa: E402
+from enso import mudanza, registry  # noqa: E402
 # El User-Agent y los certificados del pipeline: hay servidores que deciden por el User-Agent (GDACS respondió
 # 403 a «Mozilla/5.0 (compatible; …)» y 200 a curl desde el mismo ejecutor; OSINERGMIN, 403 al nombre de fábrica de
 # curl y 200 al del proyecto, los dos desde la nube) y otros que no envían su certificado
@@ -61,6 +61,14 @@ def _stopped(url: str, hop: str, verdict: bool | None, cls: str, vantage: str) -
     return {"detail": f"redirige a {shown}: robots.txt {why}", "hop": shown} if shown else {"detail": HIDDEN}
 
 
+def _mudada(url: str, r: httpx.Response | None, cls: str) -> dict:
+    """``lleva_a``: a dónde se mudó una dirección que todavía contesta (``enso.mudanza``), sin lo que va tras el «?» ni destinos de la
+    red local. Una verificación de robots en el camino no es una mudanza."""
+    nueva = mudanza.a_donde(url, str(r.url), r.content) if r is not None and cls in ("ok", "empty") else None
+    mostrar = public_hop(url, nueva, cls) if nueva else None
+    return {"lleva_a": mostrar} if mostrar else {}
+
+
 def probe(urls: list[str], vantage: str, timeout: float = 25.0,
           expect: dict[str, str] | None = None, tambien: dict[str, str] | None = None) -> dict[str, dict]:
     """Mide cada URL desde ``vantage``, con robots.txt leído antes (RFC 9309) y el mismo clasificador que n8n y
@@ -68,7 +76,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
     entradas, cuenta como ``empty``. Sin él, lo que dice el registro: así la medición desde el Perú
     (``peru_collector.probe_registry``) juzga igual que la de Actions, y una respuesta que no sirve en ninguna red
     no pasa por geobloqueada; ``tambien``: lo mismo para las que no están en el registro. ``robots`` dice qué se leyó: ``allowed`` (reglas que la permiten), ``absent`` (no hay
-    robots.txt: un 4xx), ``disallowed`` o ``unreachable``."""
+    robots.txt: un 4xx), ``disallowed`` o ``unreachable``. ``lleva_a``, si está: la dirección a la que se mudó (``_mudada``)."""
     if expect is None:
         expect = _expects(registry.build(reach={}))
     expect = {**expect, **(tambien or {})}
@@ -92,7 +100,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
             if wait > 0:
                 time.sleep(wait)
             started = time.monotonic()
-            hop, verdict = None, True
+            r, hop, verdict = None, None, True
             try:
                 # Cada redirección con el robots.txt de su destino: una URL que solo llega a su contenido por una
                 # ruta prohibida (o por un servidor cuyo robots.txt no responde) no queda «allowed» en el registro.
@@ -111,7 +119,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
                             expect.get(url), err, headers)
         return url, {"class": cls, "http": status, "bytes": len(body),
                      "ms": _took(cls, started), "detail": err or why,
-                     "robots": "absent" if robots.source(url) == "absent" else "allowed",
+                     "robots": "absent" if robots.source(url) == "absent" else "allowed", **_mudada(url, r, cls),
                      "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
 
     with ThreadPoolExecutor(max_workers=12) as ex:

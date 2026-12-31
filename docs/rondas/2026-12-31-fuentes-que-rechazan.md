@@ -87,4 +87,30 @@ responde en el Perú». Corregido, con sus pruebas. De paso, la tabla ya no olvi
 nuestro nombre: abrieron la portada de datosabiertos.gob.pe, el feed de Perú21, el mapa público de la SUTRAN y los visores de Provías Nacional y del MTC,
 que desde la nube no responden. Un navegador no pide igual que el recolector: se anotan como pista, y los dos visores entran a la lista para medirlos.
 
+**Las direcciones que ya no servían.** Cinco no tenían nombre en internet, ni pedidas desde GitHub ni desde el Perú, y el SPIJ contestaba en el Perú con
+una página de 172 bytes que se leía como «HTML casi vacío». Se buscó dónde está hoy cada una:
+
+| Antes | Ahora | Con qué se sabe |
+|---|---|---|
+| INDECI, portal anterior | sus compendios e informes desde 2003 están en portal.indeci.gob.pe | el buscador lista esas páginas y sus PDF; ese servidor lo lee cada noche el recolector del Perú |
+| BNP, catálogo | bnp.gob.pe/colecciones/catalogo | el buscador la lista; falta medirla |
+| SPIJ | spijweb.minjus.gob.pe | el buscador la lista; falta medirla |
+| Reconstrucción con Cambios | sus publicaciones en gob.pe; las obras pasaron a la ANIN | gob.pe responde a GitHub en otras páginas; falta medir esta. No se halló la lista de intervenciones por distrito |
+| BNP, repositorio | nada | no se halló otra dirección: sale del registro |
+| BVPAD | nada | gob.pe la sigue ofreciendo y su nombre no existe: se sigue midiendo por si vuelve |
+
+### D4 — Saber a dónde se mudan antes de que apaguen la dirección vieja
+
+Cuando un nombre desaparece ya no dice a dónde ir. Mientras contesta, casi siempre lleva a la dirección nueva, y la sonda la seguía sin anotarla
+(`python/enso/mudanza.py`). Alternativas: cambiarla sola en el registro (una redirección puede ser de un día, o de un router), o buscar a mano cada vez.
+
+1. Una página completa trae un `location=` de un menú. Solo se leen páginas de hasta 2 000 bytes: `test_una_pagina_que_solo_lleva_a_otra_parte_dice_a_donde`.
+2. El Perú se mide desde una casa, y su router puede llevar a su propia página. No se publica, ni tampoco lo que va tras el «?»: `test_la_medicion_anota_a_donde_lleva_y_nunca_un_equipo_de_la_casa`.
+3. Pasar a https o poner el «www.» parece una mudanza. No cuenta: `test_mudarse_es_cambiar_de_servidor`.
+4. El servidor entero va a la portada de otro. La tabla lo dice y una persona decide: `test_la_tabla_dice_a_donde_se_mudo_antes_de_que_la_apaguen`.
+5. Gap: se mide una vez por semana desde GitHub, y n8n no lo anota. Una mudanza se ve en días, no en horas. Trade-off T985.
+
+- **T985.** La dirección nueva se propone en `registry/RUTAS.md` y no se cambia sola. Cuesta que alguien la lea; cambiarla sola podría dejar el registro
+  pidiendo la página equivocada sin que nadie lo note.
+
 **Queda.** Que alguien distinto de quien lo escribió lo revise (SEC, DOM, QRE, SRE, DSV).

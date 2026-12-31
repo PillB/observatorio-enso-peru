@@ -34,7 +34,8 @@ CAUSAS = {
     FALLA: Causa("su servidor falló o no terminó de responder", "nadie por ahora",
                  "esperar la siguiente corrida; si sigue así tres días, revisar la fuente"),
     FORMATO: Causa("respondió otra cosa en lugar del dato", "quien mantiene el lector", "abrir la fuente y ajustar el lector"),
-    DIRECCION: Causa("su dirección ya no existe", "quien mantiene el registro", "buscar la dirección nueva en la página de la institución"),
+    DIRECCION: Causa("su dirección cambió o ya no existe", "quien mantiene el registro",
+                     "buscar la dirección nueva en la página de la institución"),
     SIN: Causa("no respondió bien y falta saber por qué", "la próxima medición", "volver a medirla desde los dos lugares antes de darla por perdida"),
 }
 
@@ -53,6 +54,8 @@ _ORDEN = (PERMISO, ROBOTS, NOMBRE, DIRECCION, FORMATO, FALLA)
 
 def _de_uno(medida: dict) -> str:
     clase = medida.get("class") or "connect"
+    if clase == "empty" and medida.get("lleva_a"):  # una página que solo lleva a otra parte (``enso.mudanza``)
+        return DIRECCION
     return _DE_CLASE.get(clase) or _DE_CODIGO.get(medida.get("http") or 0, NOMBRE)
 
 

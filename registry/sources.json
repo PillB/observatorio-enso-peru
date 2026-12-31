@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-31T03:41:13+00:00",
+ "generated_at": "2026-12-31T04:12:28+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -11769,68 +11769,15 @@
    }
   },
   {
-   "id": "memoria-bnp-repositorio-bnp-gob-pe",
-   "group": "bnp",
-   "name": "Repositorio de la BNP",
-   "institution": "BNP",
-   "url": "https://repositorio.bnp.gob.pe/",
-   "expect": "html",
-   "method": "html",
-   "kind": "page",
-   "home": "https://repositorio.bnp.gob.pe/",
-   "alt_urls": [],
-   "hazards": [],
-   "interval_minutes": 1440,
-   "needs_browser": false,
-   "archive": false,
-   "notes": "solo se mide desde el Perú, para la memoria de desastres; se quita cuando haya script de cosecha (tools/build_historico.py)",
-   "n8n": false,
-   "tier": 2,
-   "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "peru-server"
-    ],
-    "open_from": [],
-    "us": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "peru": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "actions": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "n8n": null
-   },
-   "channels": [
-    "actions"
-   ],
-   "geoblocked": null,
-   "by_url": {
-    "https://repositorio.bnp.gob.pe/": {
-     "status": "down",
-     "channels": [
-      "actions"
-     ],
-     "robots": "allowed"
-    }
-   }
-  },
-  {
-   "id": "memoria-bnp-catalogo-bnp-gob-pe",
+   "id": "memoria-bnp-www-bnp-gob-pe-colecciones-catalogo",
    "group": "bnp",
    "name": "Catálogo de la BNP",
    "institution": "BNP",
-   "url": "https://catalogo.bnp.gob.pe/",
+   "url": "https://www.bnp.gob.pe/colecciones/catalogo/",
    "expect": "html",
    "method": "html",
    "kind": "page",
-   "home": "https://catalogo.bnp.gob.pe/",
+   "home": "https://www.bnp.gob.pe/colecciones/catalogo/",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -11840,24 +11787,12 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "peru-server"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "peru": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "actions": {
-     "class": "dns",
-     "robots": "allowed"
-    },
+    "us": null,
+    "peru": null,
+    "actions": null,
     "n8n": null
    },
    "channels": [
@@ -11865,8 +11800,8 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://catalogo.bnp.gob.pe/": {
-     "status": "down",
+    "https://www.bnp.gob.pe/colecciones/catalogo/": {
+     "status": "unknown",
      "channels": [
       "actions"
      ],
@@ -11875,15 +11810,15 @@
    }
   },
   {
-   "id": "memoria-indeci-www-indeci-gob-pe",
+   "id": "memoria-indeci-portal-indeci-gob-pe-direccion-politicas",
    "group": "indeci",
-   "name": "INDECI: portal anterior (informes de emergencia 2003-2018)",
+   "name": "INDECI: compendios estadísticos e informes de emergencia desde 2003",
    "institution": "INDECI",
-   "url": "https://www.indeci.gob.pe/",
+   "url": "https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/",
    "expect": "html",
    "method": "html",
    "kind": "page",
-   "home": "https://www.indeci.gob.pe/",
+   "home": "https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -11893,24 +11828,12 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "peru-server"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "peru": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "actions": {
-     "class": "dns",
-     "robots": "allowed"
-    },
+    "us": null,
+    "peru": null,
+    "actions": null,
     "n8n": null
    },
    "channels": [
@@ -11918,8 +11841,8 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://www.indeci.gob.pe/": {
-     "status": "down",
+    "https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/": {
+     "status": "unknown",
      "channels": [
       "actions"
      ],
@@ -12093,15 +12016,15 @@
    }
   },
   {
-   "id": "memoria-minjus-spij-minjus-gob-pe",
+   "id": "memoria-minjus-spijweb-minjus-gob-pe",
    "group": "minjus",
    "name": "SPIJ: decretos de emergencia 2000-2012",
    "institution": "MINJUS",
-   "url": "https://spij.minjus.gob.pe/",
+   "url": "https://spijweb.minjus.gob.pe/",
    "expect": "html",
    "method": "html",
    "kind": "page",
-   "home": "https://spij.minjus.gob.pe/",
+   "home": "https://spijweb.minjus.gob.pe/",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -12111,25 +12034,12 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "peru-server"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "timeout",
-     "robots": "allowed"
-    },
-    "peru": {
-     "class": "empty",
-     "http": 200,
-     "robots": "absent"
-    },
-    "actions": {
-     "class": "timeout",
-     "robots": "allowed"
-    },
+    "us": null,
+    "peru": null,
+    "actions": null,
     "n8n": null
    },
    "channels": [
@@ -12137,8 +12047,8 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://spij.minjus.gob.pe/": {
-     "status": "down",
+    "https://spijweb.minjus.gob.pe/": {
+     "status": "unknown",
      "channels": [
       "actions"
      ],
@@ -12203,15 +12113,15 @@
    }
   },
   {
-   "id": "memoria-arcc-www-rcc-gob-pe",
+   "id": "memoria-arcc-www-gob-pe-institucion-rcc-informes-publ",
    "group": "arcc",
-   "name": "Reconstrucción con Cambios: intervenciones por distrito",
+   "name": "Reconstrucción con Cambios: informes y publicaciones",
    "institution": "ARCC",
-   "url": "https://www.rcc.gob.pe/",
+   "url": "https://www.gob.pe/institucion/rcc/informes-publicaciones",
    "expect": "html",
    "method": "html",
    "kind": "page",
-   "home": "https://www.rcc.gob.pe/",
+   "home": "https://www.gob.pe/institucion/rcc/informes-publicaciones",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -12221,24 +12131,12 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "peru-server"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "peru": {
-     "class": "dns",
-     "robots": "allowed"
-    },
-    "actions": {
-     "class": "dns",
-     "robots": "allowed"
-    },
+    "us": null,
+    "peru": null,
+    "actions": null,
     "n8n": null
    },
    "channels": [
@@ -12246,8 +12144,8 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://www.rcc.gob.pe/": {
-     "status": "down",
+    "https://www.gob.pe/institucion/rcc/informes-publicaciones": {
+     "status": "unknown",
      "channels": [
       "actions"
      ],

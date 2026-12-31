@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import time
 
+import httpx
 import pytest
 
-from enso import candidatas, causas, observatory, registry, rutas
+from enso import candidatas, causas, mudanza, observatory, registry, rutas
 from enso.causas import DIRECCION, FALLA, FORMATO, FUERA, NOMBRE, PERMISO, ROBOTS, SIN
 from tools import build_registry, peru_collector, probe_sources
 
@@ -217,3 +219,74 @@ def test_el_registro_avisa_si_la_tabla_quedo_vieja(tmp_path, capsys):
     assert build_registry.main(["--out", str(out)]) == 0 == build_registry.main(["--check", "--out", str(out)])
     (tmp_path / "RUTAS.md").write_text("a mano", encoding="utf-8")
     assert build_registry.main(["--check", "--out", str(out)]) == 1 and "RUTAS.md no está al día" in capsys.readouterr().out
+
+
+# --- Las que se mudaron --------------------------------------------------------------------------------------------------------
+
+VIEJA, NUEVA = "https://spij.ejemplo.gob.pe/", "https://spijweb.ejemplo.gob.pe/inicio"
+
+
+@pytest.mark.parametrize("cuerpo, a", [
+    ('<html><head><meta http-equiv="refresh" content="0; url=/spij-ext-web/"></head></html>', VIEJA + "spij-ext-web/"),
+    (f"<META HTTP-EQUIV='Refresh' CONTENT=\"5;URL='{NUEVA}'\">", NUEVA),
+    ('<meta http-equiv=refresh content="0;url=/ver?a=1&amp;b=2">', VIEJA + "ver?a=1&b=2"),
+    (f'<script>window.location.href = "{NUEVA}";</script>', NUEVA), (f"<script>location.replace('{NUEVA}')</script>", NUEVA),
+    (f"<script>top.location='{NUEVA}'</script>", NUEVA),
+    ('<meta http-equiv="refresh" content="300">', None),                     # se recarga sola: no se mudó
+    (f'<!-- <meta http-equiv="refresh" content="0; url={NUEVA}"> -->', None),  # anulado por quien la escribió
+    ('<script>location.href="mailto:mesa@ejemplo.gob.pe"</script>', None), ('<script>location.href="javascript:void(0)"</script>', None),
+    ('<meta http-equiv="refresh" content="0; url=http://[mal/">', None), (f'<meta http-equiv="refresh" content="0; url={VIEJA}">', None),
+    (f"<script>location='{NUEVA}'</script>" + "x" * mudanza.CORTA, None), ("", None)])
+def test_una_pagina_que_solo_lleva_a_otra_parte_dice_a_donde(cuerpo, a):
+    assert mudanza.a_donde(VIEJA, VIEJA, cuerpo.encode()) == a
+
+
+@pytest.mark.parametrize("pedida, final, mudada", [
+    ("https://www.indeci.gob.pe/", "https://portal.indeci.gob.pe/", True), ("http://a.gob.pe/x", "https://a.gob.pe/y", False),
+    ("https://www.a.gob.pe/", "https://a.gob.pe/", False), ("https://a.gob.pe/", "https://www.a.gob.pe/inicio", False)])
+def test_mudarse_es_cambiar_de_servidor(pedida, final, mudada):
+    assert mudanza.a_donde(pedida, final, b"<html>" + b"x" * 5000) == (final if mudada else None)
+
+
+def test_una_pagina_corta_llena_de_aperturas_no_demora():
+    antes = time.perf_counter()
+    for trozo in (b"<meta ", b"<!--", b"refresh url", b"location=", b"location.replace("):
+        mudanza.a_donde(VIEJA, VIEJA, (trozo * mudanza.CORTA)[:mudanza.CORTA])
+    assert time.perf_counter() - antes < 1
+
+
+def _sonda(monkeypatch, paginas: dict, lugar: str) -> dict:
+    """``probe_sources.probe`` sin red: ``paginas`` es {url: (código, cabeceras, cuerpo)}."""
+    def red(pedido):
+        codigo, cabeceras, cuerpo = paginas.get(str(pedido.url), (404, {}, ""))
+        return httpx.Response(codigo, headers={"content-type": "text/html", **cabeceras}, text=cuerpo)
+
+    real = httpx.Client
+    monkeypatch.setattr(probe_sources.httpx, "Client", lambda **kw: real(**{**kw, "transport": httpx.MockTransport(red)}))
+    monkeypatch.setattr(probe_sources.time, "sleep", lambda s: None)
+    return probe_sources.probe([VIEJA], lugar, expect={VIEJA: "html"})[VIEJA]
+
+
+LLENA = "<html><body>" + "datos " * 200 + "</body></html>"
+
+
+@pytest.mark.parametrize("vieja, lleva_a, clase", [
+    ((200, {}, f'<meta http-equiv="refresh" content="0; url={NUEVA}?sesion=9">'), NUEVA, "empty"),  # lo que va tras el «?» no se publica
+    ((302, {"location": NUEVA}, ""), NUEVA, "ok"), ((200, {}, LLENA), None, "ok"),
+    ((200, {}, '<script>location="http://192.168.1.1/bloqueado"</script>'), None, "empty")])
+def test_la_medicion_anota_a_donde_lleva_y_nunca_un_equipo_de_la_casa(monkeypatch, vieja, lleva_a, clase):
+    got = _sonda(monkeypatch, {VIEJA: vieja, NUEVA: (200, {}, LLENA)}, "peru-server")
+    assert (got.get("lleva_a"), got["class"]) == (lleva_a, clase) and "192.168" not in str(got) and "sesion" not in str(got)
+
+
+def test_la_tabla_dice_a_donde_se_mudo_antes_de_que_la_apaguen():
+    """El SPIJ: calla fuera del Perú y ahí contesta con una página que solo redirige. El portal del INDECI llevaba al nuevo hasta que lo apagaron."""
+    corta, lleva = {**m("empty", 200), "lleva_a": NUEVA}, {**OK, "lleva_a": "https://portal.ejemplo.gob.pe/"}
+    otra = "https://www.ejemplo.gob.pe/"
+    assert causas.diagnostica(VIEJA, m("timeout"), corta) == DIRECCION and causas.diagnostica(VIEJA, m("timeout"), m("empty", 200)) == FORMATO
+    reg = _registro(Spij=(VIEJA, []), Portal=(otra, []))
+    reach = {VIEJA: _medida(actions=(m("timeout"), 28), peru=(corta, 30)), otra: _medida(actions=(lleva, 28))}
+    dicho = rutas.escribe(reg, reach, [])
+    assert f"probar {NUEVA}, a donde lleva ahora" in next(x for x in dicho.splitlines() if x.startswith("| [Spij]"))
+    assert f"- [Portal]({otra}) lleva a https://portal.ejemplo.gob.pe/" in dicho
+    assert "Ninguna." in rutas.escribe(_registro(Portal=(otra, [])), {otra: _medida(actions=(OK, 28))}, [])

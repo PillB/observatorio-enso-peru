@@ -295,24 +295,28 @@ def _sinpad_entries() -> list[Entry]:
 #: Servidores con archivos de desastres pasados (pestaña «Memoria de desastres») que no responden fuera del Perú:
 #: se registran sin intérprete ni copia publicada para que el recolector del Perú los mida (``probe_targets``) y se
 #: sepa a cuáles conviene escribirles un script de cosecha (``tools/build_historico.py``). Se quitan cuando exista.
+#: El 31 de diciembre de 2026 cambiaron cuatro direcciones que ya no servían: el portal anterior del INDECI, el catálogo de la BNP, el SPIJ
+#: y Reconstrucción con Cambios (cerrada; sus publicaciones siguen en gob.pe). El repositorio de la BNP salió: su nombre no existe y no se
+#: halló otro. La BVPAD tampoco existe hoy, y se sigue midiendo porque gob.pe todavía la ofrece.
 _MEMORIA_HOSTS = (
     ("archive", "Internet Archive", "Wayback Machine: índice de notas de 1997-98",
      "https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json", "json"),
     ("commoncrawl", "Common Crawl", "Common Crawl: índice de colecciones", "https://index.commoncrawl.org/collinfo.json",
      "json"),
     ("bnp", "BNP", "Biblioteca digital de la BNP", "https://bibliotecadigital.bnp.gob.pe/", "html"),
-    ("bnp", "BNP", "Repositorio de la BNP", "https://repositorio.bnp.gob.pe/", "html"),
-    ("bnp", "BNP", "Catálogo de la BNP", "https://catalogo.bnp.gob.pe/", "html"),
-    ("indeci", "INDECI", "INDECI: portal anterior (informes de emergencia 2003-2018)", "https://www.indeci.gob.pe/",
+    ("bnp", "BNP", "Catálogo de la BNP", "https://www.bnp.gob.pe/colecciones/catalogo/", "html"),
+    ("indeci", "INDECI", "INDECI: compendios estadísticos e informes de emergencia desde 2003",
+     "https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/",
      "html"),
     ("indeci", "INDECI", "Biblioteca virtual de prevención y atención de desastres (BVPAD)",
      "https://bvpad.indeci.gob.pe/", "html"),
     ("ana", "ANA", "Repositorio de la ANA", "https://repositorio.ana.gob.pe/", "html"),
     ("senamhi", "SENAMHI", "Repositorio del SENAMHI", "https://repositorio.senamhi.gob.pe/", "html"),
-    ("minjus", "MINJUS", "SPIJ: decretos de emergencia 2000-2012", "https://spij.minjus.gob.pe/", "html"),
+    ("minjus", "MINJUS", "SPIJ: decretos de emergencia 2000-2012", "https://spijweb.minjus.gob.pe/", "html"),
     ("contraloria", "Contraloría", "Contraloría: informes de control de la reconstrucción",
      "https://apps.contraloria.gob.pe/", "html"),
-    ("arcc", "ARCC", "Reconstrucción con Cambios: intervenciones por distrito", "https://www.rcc.gob.pe/", "html"),
+    ("arcc", "ARCC", "Reconstrucción con Cambios: informes y publicaciones",
+     "https://www.gob.pe/institucion/rcc/informes-publicaciones", "html"),
     ("midagri", "MIDAGRI", "SIEA: daños agrarios por evento", "https://siea.midagri.gob.pe/portal/", "html"),
     ("irtp", "IRTP", "TV Perú: notas", "https://www.tvperu.gob.pe/", "html"),
     ("irtp", "IRTP", "Radio Nacional: notas", "https://www.radionacional.gob.pe/", "html"),

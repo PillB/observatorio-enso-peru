@@ -38,7 +38,25 @@ def _diagnostico(url: str, medida: dict) -> tuple[str, str]:
         return "", ""
     falta = causas.falta(fuera, peru) if causa == causas.SIN else ""
     c = causas.CAUSAS[causa]
-    return causa, f"{c.quien}: medirla {falta}" if falta else f"{c.quien}: {c.hacer}"
+    nueva = _lleva_a(medida) if causa == causas.DIRECCION else ""
+    hacer = f"medirla {falta}" if falta else f"probar {nueva}, a donde lleva ahora" if nueva else c.hacer
+    return causa, f"{c.quien}: {hacer}"
+
+
+def _lleva_a(medida: dict) -> str:
+    """A dónde lleva ahora una dirección que se mudó, visto desde el Perú o, si no se pidió ahí, desde fuera."""
+    return next((r["lleva_a"] for r in (medida.get("peru"), medida.get("us")) if r and r.get("lleva_a")), "")
+
+
+def _mudadas(reg: dict, reach: dict, ref: Optional[datetime]) -> list[str]:
+    """Las que todavía sirven su contenido desde otro servidor: hay que cambiarlas antes de que apaguen la vieja."""
+    filas = []
+    for s in reg["sources"]:
+        for url in s["by_url"]:
+            medida = registry.geoblock(url, reach, ref)
+            if (nueva := _lleva_a(medida)) and not _diagnostico(url, medida)[0]:
+                filas.append(f"- [{s['name']}]({url}) lleva a {nueva}")
+    return filas or ["Ninguna."]
 
 
 def _del_registro(s: dict, reach: dict, ref: Optional[datetime]) -> list[Fila]:
@@ -92,6 +110,9 @@ def escribe(reg: dict, reach: dict, candidatas: list[dict]) -> str:
         f"lector de feeds, {len(solo_peru)} solo responden en el Perú y {len(otras)} fallan por otra causa.", "",
         "## Solo responden en el Perú", "", *_tabla(solo_peru, ""), "",
         "## Fallan por otra causa", "", *_tabla(otras, ""), "",
+        "## Se mudaron y todavía responden", "",
+        "Contestan desde otro servidor. Conviene poner la dirección nueva en el registro antes de que apaguen la vieja.", "",
+        *_mudadas(reg, reach, ref), "",
         "## Fuera del registro", "",
         "Rechazaron un pedido alguna vez y hoy se usa otra ruta. Vienen de `registry/candidatas.json`.", "",
         *_tabla([_de_candidata(c, reach, ref) for c in candidatas], "su página responde a nuestro programa"), "",
