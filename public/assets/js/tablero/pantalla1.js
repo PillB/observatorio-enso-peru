@@ -269,7 +269,7 @@ function lugares(fila, ahora) {
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
   return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
-    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
+    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un dato más' : `los otros ${fmtNumber(resto.length)} datos`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;
 }
 

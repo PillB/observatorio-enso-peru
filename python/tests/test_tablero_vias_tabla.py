@@ -429,3 +429,23 @@ def test_la_provincia_de_la_tabla_sale_de_su_codigo_y_si_no_de_su_nombre(codigo,
 def test_un_reporte_guardado_sin_la_provincia_la_da_por_su_distrito():
     hechos = [{"codigo": "200210", "familia": "tramo"}, {"codigo": "20", "familia": "via-demora"}]
     assert ext_mtc.por_provincia(hechos) == {"2002": [1, 0]}
+
+
+@pytest.mark.parametrize("relato, dicho", [
+    ("Se realizó el relleno, habiéndose restablecido temporalmente un (01) carril, lo que permite el paso vehicular de manera restringida.", "un solo carril"),
+    ("La concesionaria habilitó el pase restringido, se mantiene el paso vehicular de manera controlada y por turnos, por lo que se recomienda precaución.", "no pasa todo el tránsito"),
+    ("El personal de mantenimiento trabaja por turnos en la limpieza. Se dio tránsito vehicular restringido.", ""),
+    ("Se restableció el pase en un carril.", "un solo carril"), ("Se restablecerá un carril en las próximas horas.", ""),
+    ("Paso vehicular restablecido con normalidad y el personal labora por turnos.", ""),
+    ("Se produjo erosión del carril derecho de la vía.", ""), ("Se habilitó ambos carriles.", "")])
+def test_un_carril_o_por_turnos_es_paso_limitado_y_no_solo_demora(relato, dicho):
+    """La Brea (Piura, km 1082+830) y Olmos (Lambayeque, km 103) salían entre las que solo demoran, el 30 de diciembre de 2026."""
+    assert ext_mtc._limite(f"Pérdida de plataforma\n{relato}") == dicho
+
+
+@pytest.mark.parametrize("ruta, departamento, nombre", [
+    ("PE-1N", "20", "Panamericana Norte"), ("PE-1N", "04", "Panamericana Sur"), ("PE-1S", "04", "Panamericana Sur"), ("PE-1S", "24", "Panamericana Norte"),
+    ("PE-1N", "15", "Panamericana Norte"), ("PE-1S", "15", "Panamericana Sur"), ("PE-1NJ", "14", "PE-1NJ"), ("", "14", "Vía nacional")])
+def test_chala_no_queda_en_la_panamericana_norte(ruta, departamento, nombre):
+    """El MTC escribió PE-1N en Chala (Arequipa); la 1N va de Lima a Tumbes."""
+    assert ext_mtc_tabla._via(ruta, departamento) == nombre

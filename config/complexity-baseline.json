@@ -185,7 +185,7 @@
   "python/enso/feeds/imarpe_bsobp.py::_assign": 11,
   "python/enso/feeds/imarpe_bsobp.py::_read": 11,
   "python/enso/feeds/imarpe_bsobp.py::acquire": 17,
-  "python/enso/feeds/imarpe_bsobp.py::parse": 34,
+  "python/enso/feeds/imarpe_bsobp.py::parse": 32,
   "python/enso/feeds/imarpe_repo.py::cause": 14,
   "python/enso/feeds/imarpe_repo.py::parse_bundles": 13,
   "python/enso/feeds/peru.py::parse_enfen_communique": 21,
