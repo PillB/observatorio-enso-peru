@@ -14,6 +14,7 @@ import httpx
 import pytest
 import yaml
 
+from enso import senamhi_idesep
 from enso.news import FEEDS
 from enso.senamhi_idesep import SHORT_TERM
 from enso.tablero import ext_envio, ext_lento, externo
@@ -206,6 +207,36 @@ def test_las_capas_que_se_comparan_son_las_que_lee_el_sitio():
     assert all(f"typeName={capa}&" in leidas[fuente] for fuente, capa in capas.items())
 
 
+FALTAN = ".github/scripts/avisos-faltan.cjs"
+
+
+def test_los_avisos_que_se_comparan_son_los_que_lee_el_sitio():
+    """La misma capa y el mismo filtro: con otros, la revisión diría «no falta nada» de unos avisos que el sitio no usa."""
+    texto = (ROOT / FALTAN).read_text(encoding="utf-8")
+    rios = next(f.url for f in FEEDS if f.id == "senamhi-hidrologicos") + "&"
+    suya = senamhi_idesep.map_url(548, 2026, 1, geometry=False)
+    partes = {rios: ["typeName=g_dbphisis:aviso_hidro_pub&"],
+              suya: ["typeName=g_aviso:view_aviso&", "viewparams=qry:", "cql_filter=cod_even%3C%3E13"]}
+    assert [p for url, suyas in partes.items() for p in suyas if p not in url or p not in texto] == []
+    assert "'news-senamhi-hidrologicos'" in texto
+
+
+def test_un_aviso_cerrado_y_uno_naranja_son_los_mismos_en_las_dos_revisiones():
+    texto = (ROOT / FALTAN).read_text(encoding="utf-8")
+    assert set(re.search(r"CERRADOS = new Set\(\['(\d)', '(\d)'\]\)", texto).groups()) == set(senamhi_idesep.CLOSED)
+    # «aviso hidrológico N° 2067 (nivel naranja)» llega con 2; «Nivel 3» en los meteorológicos es naranja (docs/niveles-de-aviso.md)
+    assert "NARANJA_RIOS = 2, NARANJA = 3;" in texto
+
+
+def test_la_publicacion_que_se_pide_lleva_su_motivo_en_el_titulo():
+    """``pronostico-turno.cjs`` cuenta los intentos por aviso leyendo ese título: sin él repetiría la misma publicación todo el día."""
+    f = _flujo("observatory.yml")
+    motivo = f[True]["workflow_dispatch"]["inputs"]["motivo"]  # YAML lee «on» como True
+    assert motivo["default"] == "" and not motivo.get("required")
+    assert "inputs.motivo" in f["run-name"] and "Falta en el sitio: " in f["run-name"]
+    assert "inputs.motivo" not in json.dumps(f["jobs"]), "el texto no llega a ningún comando"
+
+
 def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
     pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
     orden = [_paso(pasos, t) for t in ("enso.tablero.externo", "validar.py externo", "ext_envio", "exit 1", "tablero-vigila")]
@@ -259,7 +290,7 @@ def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
     assert "SITE_URL" in p["env"]
 
 
-@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno", "tablero-fuentes", "pronostico-turno"])
+@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno", "tablero-fuentes", "pronostico-turno", "avisos-faltan"])
 def test_vigilancia_y_turno_con_node(cual):
     node = shutil.which("node")
     if not node:

@@ -4,6 +4,9 @@ Es lo único oficial, abierto y con lugar que se publica cada semana: las existe
 responden a la lectura automática. La Contraloría visita unos pocos: un departamento que no figura es desconocido, no
 abastecido. La hora es la de la nota; la visita suele ser de unas semanas antes.
 
+``periodos`` cuenta los lugares distintos en cada periodo del Tablero; las notas que la búsqueda ya no trae salen de la memoria (``ext_dias``).
+Dos notas del mismo hospital son un lugar.
+
 Se leen el título y el comienzo de cada nota. Cómo se midió la regla, en ``docs/tablero/externo.md``.
 """
 
@@ -16,7 +19,9 @@ from typing import Callable, Optional
 from ..textnorm import fold
 from .ext_base import (HORAS_HECHO, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, de_esta_corrida,
                        indicador)
+from .ext_dias import dia_de, periodos, recuerda
 from .ext_gobpe import busqueda, entradas, identificador
+from .ext_serie import TEMPORADA
 
 PAGINA = "https://www.gob.pe/institucion/contraloria/noticias"
 CGR = Fuente("contraloria-medicinas", "Contraloría", "Notas de sus visitas a establecimientos de salud", PAGINA,
@@ -36,6 +41,8 @@ _NIEGA = re.compile(r"\b(?:sin|no (?:se )?(?:encontr|hall|advirti|identific|dete
                     r"(?: (?!(?:por|ante|debido|causa|tras|y|e|pero)\b)\w+){0,2}? (?:problemas?|deficiencias?|dificultades|restricciones|limitaciones|retrasos?|demoras?|desabastecimiento|falta)\b"
                     r"(?:(?: \w+){0,4} abastecimiento)?")
 _SALUD = re.compile(r"\b(?:hospital\w*|centros? de salud|puestos? de salud|establecimientos? de salud|essalud|red de salud)\b")
+#: El establecimiento que nombra la nota. Es la misma regla con que cuenta la pantalla (``ESTABLECIMIENTO`` en ``temas.js``), y una prueba las compara.
+_ESTABLECIMIENTO = re.compile(r"(?:hospital|red de salud|(?:centro|puesto|establecimiento) de salud|essalud)[^:;,.]*", re.I)
 _LUGAR = re.compile(r"^\s*([^.–-]{3,30}?)\s*\.?\s*[–-]")
 
 
@@ -68,15 +75,27 @@ def _donde(texto: str) -> dict:
         return dict(PERU)
 
 
+def _sitio(n: dict) -> str:
+    """El lugar que cuenta: su departamento y el establecimiento. Si no lo nombra, la nota es su propio lugar."""
+    m = _ESTABLECIMIENTO.search(_que_falta(n["titulo"], n["texto"]))
+    return f"{_donde(n['texto'])['codigo']}:{(m[0] if m else identificador(n['enlace'])).strip().lower()}"
+
+
+def _anota(notas: list[dict]) -> dict[str, dict]:
+    """Número de la nota → su día y su lugar, de las publicadas en la temporada."""
+    return {identificador(n["enlace"]): {"dia": dia_de(n["hora"]).isoformat(), "lugares": [_sitio(n)]} for n in notas if dia_de(n["hora"]) >= TEMPORADA}
+
+
 def medicinas(ctx: Contexto) -> Lectura:
-    notas = {n["enlace"]: n for t in TERMINOS
-             for n in entradas(ctx, f"contraloria-{t}.xml", busqueda("noticias", "contraloria", t), "contraloria")}
+    listas = [entradas(ctx, f"contraloria-{t}.xml", busqueda("noticias", "contraloria", t), "contraloria") for t in TERMINOS]
+    notas = {n["enlace"]: n for lista in listas for n in lista if falta_medicina(n["titulo"], n["texto"])}
+    memoria = ctx.estado[CGR.id] = recuerda(ctx, CGR.id, _anota(list(notas.values())), listas)
     desde = ctx.ahora - timedelta(days=DIAS)
-    suyas = sorted((n for n in notas.values() if n["hora"] >= desde and falta_medicina(n["titulo"], n["texto"])),
-                   key=lambda n: n["hora"], reverse=True)
+    suyas = sorted((n for n in notas.values() if n["hora"] >= desde), key=lambda n: n["hora"], reverse=True)
     ctx.capas["medicinas"] = (suyas,)
     fila = indicador("medicinas:PE", "salud", f"Notas de la Contraloría sobre faltantes de medicinas en {DIAS} días", "notas", CGR,
                      dict(PERU), len(suyas), ctx.ahora)
+    fila["periodos"] = periodos(memoria, dia_de(ctx.ahora))
     return Lectura([fila], ctx.ahora, None, "Visita unos pocos establecimientos: donde no hay nota, no se sabe")
 
 

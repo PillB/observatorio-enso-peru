@@ -4,7 +4,8 @@
 //   GET  estado                          pública: si recibe reportes, y con qué cuenta entró quien pregunta
 //   POST reportes                        un reporte, sin imágenes. Con cuenta que prueba o clasifica; sin ella, si está abierto al público
 //   POST reportes/<n>/imagenes/<i>       una captura en crudo, de quien envió el reporte con su cuenta
-//   GET  reportes?estado=&q=&desde=      GET reportes/<n>, GET reportes/<n>/imagenes/<i>: lo que esa cuenta puede ver
+//   GET  reportes?estado=&q=&desde=&cola=     GET reportes/<n>, GET reportes/<n>/imagenes/<i>: lo que esa cuenta puede ver
+//   POST reportes/<n>/prueba             volver a probar uno que está «por probar»
 //   GET  conteos, GET descargar?forma=   descargar, solo quien clasifica
 //   POST reportes/<n>/estado, /nota, /borra   solo quien clasifica
 //
@@ -15,6 +16,7 @@
 import { anotar, borrarTexto, cambiarEstado } from './qa-cambios.js';
 import { abiertoAlPublico, configurado, crearTablas, esSupervisor, puedeEntrar } from './qa-base.js';
 import { conteos, descargar, listar, ver, verImagen } from './qa-lista.js';
+import { probar } from './qa-pruebas.js';
 import { recibir, recibirImagen } from './qa-recibe.js';
 import { checkWrite, clientIp, fail, json, noTable, otherOrigin, readJson } from './sesion.js';
 import { exigirAccess } from './tablero-access.js';
@@ -26,15 +28,18 @@ const apagado = () => fail(503, 'Los reportes todavía no están activos en este
 
 /** Pública y sin parámetros. La cuenta sale solo si sirve para esto: a otra cuenta del tablero no se le ofrece nada. */
 async function estado({ env, session }) {
-  const s = session && puedeEntrar(session) ? { usuario: session.username, clasifica: esSupervisor(session), capturas: true } : null;
+  const s = session && puedeEntrar(session) ? { usuario: session.username, clasifica: esSupervisor(session), administra: session.roles.includes('admin'), capturas: true } : null;
   return json({ activo: configurado(env), publico: abiertoAlPublico(env), cuenta: s });
 }
 
-/** Quien entró con una cuenta que no es de esto reporta como cualquiera: su usuario no se guarda. */
+/**
+ * Quien entró con una cuenta que no es de esto reporta como cualquiera: su usuario no se guarda. Con una que sí, solo si la página dijo
+ * que enviaba con ella (`conSuCuenta`): a quien leyó «sin cuenta» no se le pone nombre porque entró en otra pestaña.
+ */
 async function enviar(c) {
   const conCuenta = c.session && puedeEntrar(c.session) ? c.session : null;
   // La página creía tener sesión: si venció, no se envía como del público sin que la persona lo sepa.
-  if (!conCuenta && c.request.headers.get('X-Tablero-Usuario')) return fail(401, 'Su sesión venció. El reporte sigue en este navegador: entre otra vez y envíelo.');
+  if (!conCuenta && conSuCuenta(c.request)) return fail(401, 'Su sesión venció. El reporte sigue en este navegador: entre otra vez y envíelo.');
   if (!conCuenta && !abiertoAlPublico(c.env)) return fail(401, 'Para enviar reportes hace falta una cuenta.');
   return recibir({ ...c, session: conCuenta });
 }
@@ -51,6 +56,7 @@ const RUTAS = [
   [/^reportes$/, { GET: conCuenta(listar), POST: enviar }],
   [/^reportes\/(\d{1,9})$/, { GET: conCuenta(ver) }],
   [/^reportes\/(\d{1,9})\/imagenes\/(\d)$/, { GET: conCuenta(verImagen), POST: conCuenta(recibirImagen), crudo: true }],
+  [/^reportes\/(\d{1,9})\/prueba$/, { POST: conCuenta(probar) }],
   [/^reportes\/(\d{1,9})\/estado$/, { POST: clasifica(cambiarEstado) }],
   [/^reportes\/(\d{1,9})\/nota$/, { POST: clasifica(anotar) }],
   [/^reportes\/(\d{1,9})\/borra$/, { POST: clasifica(borrarTexto) }],
@@ -65,7 +71,10 @@ async function loEnviado(request, url, crudo) {
   return no ? { no } : { body: crudo ? null : await readJson(request, MAX_CUERPO) };
 }
 
-async function quien(request, env) {
+const conSuCuenta = (request) => Boolean(request.headers.get('X-Tablero-Usuario'));
+
+async function quien(request, env, ruta) {
+  if (ruta === 'reportes' && request.method === 'POST' && !conSuCuenta(request)) return { session: null, cambio: null };
   const session = await sesionDelTablero(request, env);
   return { session, cambio: session ? otraCuenta(request, session) : null };
 }
@@ -83,7 +92,7 @@ async function atender(request, env, url, ruta) {
   const [forma, metodos] = RUTAS.find(([re]) => re.test(ruta)) || [];
   const corta = antesDeEntrar(request, env, url, ruta, metodos);
   if (corta) return corta;
-  const { session, cambio } = await quien(request, env);
+  const { session, cambio } = await quien(request, env, ruta);
   // Con cuenta rige lo mismo que en el tablero. Lo del público no puede pasar por Access: ahí nadie entra sin pase.
   const no = cambio || (session && ruta !== 'estado' ? await exigirAccess(request, env) : null);
   if (no) return no;

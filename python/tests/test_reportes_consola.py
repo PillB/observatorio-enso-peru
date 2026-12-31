@@ -17,7 +17,7 @@ from conftest import ROOT
 from test_accesibilidad_axe import _axe_source, _violations
 from test_browser import browser, expect  # noqa: F401
 from test_geo_console import _free_port, _need_node
-from test_reportar import PNG, llena
+from test_reportar import LENTO, PNG, llena
 
 from tools import geo_users
 
@@ -243,6 +243,82 @@ def test_si_la_sesion_vencio_no_sale_como_del_publico(base, persona):
     expect(s.locator("#r-vista")).to_contain_text("Todavía no hay reportes")
 
 
+def test_guardar_no_envia_aunque_el_servidor_conteste_mientras_se_guarda(base, persona):
+    p = persona(base, "prueba1")
+    en_el_sitio(p, base)
+    espera = []
+    p.route("**/api/qa/estado", lambda route: espera.append(route))  # todavía no se sabe si se puede enviar: el botón dice «Guardar»
+    p.locator("#rep-boton").click()
+    llena(p, "Solo para mí")
+    p.evaluate(LENTO)
+    p.get_by_role("button", name="Guardar el reporte").click()
+    assert len(espera) == 1
+    with p.expect_response("**/api/qa/estado"):
+        espera[0].continue_()
+    p.wait_for_timeout(200)
+    p.evaluate("window.sigue = window.guardando === true")
+    expect(p.locator("#rep-dice")).to_contain_text("Guardado en este navegador")
+    assert not [u for u in p.pedidos if u.endswith("/api/qa/reportes")]
+    p.locator(".rep-lista summary").click()
+    p.get_by_role("button", name="Enviar este reporte").click()  # ahora sí lo pide
+    expect(p.locator("#rep-dice")).to_contain_text("Enviado.")
+
+
+def test_quien_leyo_sin_cuenta_no_envia_con_nombre_si_entro_en_otra_pestana(base, persona):
+    p = persona(base)
+    en_el_sitio(p, base, "")
+    baja_al_pie(p)
+    p.locator("#rep-pie button").click()
+    expect(p.get_by_role("button", name="Enviar el reporte")).to_be_visible()
+    llena(p, "Sin mi nombre")
+    r = p.context.request.post(f"{base}api/tablero/login", data={"username": "prueba1", "password": CLAVE}, headers={"Origin": base.rstrip("/")})
+    assert r.ok, r.text()
+    envia(p, "No podemos responderle, porque no pedimos sus datos")
+    s = persona(base, "supervisa1")
+    consola(s, base)
+    abre_reporte(s, "Sin mi nombre")
+    assert "prueba1" not in s.locator("#r-vista").inner_text()
+
+
+def test_lo_de_una_cuenta_no_aparece_en_la_siguiente(base, persona):
+    p = persona(base, "prueba1")
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "Con nota interna")
+    envia(p, "número 1.")
+    s = persona(base, "supervisa1")
+    consola(s, base)
+    s.locator("#r-q").fill("nota")
+    s.keyboard.press("Enter")
+    abre_reporte(s, "Con nota interna")
+    s.get_by_label("Nota interna").fill("Dato reservado")
+    tarde = []
+
+    def espera(route):  # el servidor ya contestó, y la respuesta tarda en llegar
+        tarde.append((route, route.fetch()))
+
+    s.route("**/api/qa/reportes/1", espera)
+    s.get_by_role("button", name="Guardar la nota").click()
+    for _ in range(50):
+        if tarde:
+            break
+        s.wait_for_timeout(100)
+    assert "Dato reservado" in tarde[0][1].text()
+    s.locator("#t-salir").click()
+    expect(s.locator("#t-ingreso")).to_be_visible()
+    assert s.locator("#r-vista").inner_text() == "" and s.locator("#r-q").input_value() == ""
+    expect(s.locator("#t-motivo")).to_contain_text("Sesión cerrada")
+    s.locator("#t-usuario").fill("prueba2")
+    s.locator("#t-clave").fill(CLAVE)
+    s.keyboard.press("Enter")
+    expect(s.locator("#t-app")).to_be_visible()
+    expect(s.locator("#t-estado")).to_have_text("")
+    tarde[0][0].fulfill(response=tarde[0][1])
+    s.wait_for_timeout(300)
+    assert "Dato reservado" not in s.content()
+    assert s.locator(".r-ficha").count() == 0
+
+
 def test_el_publico_no_ve_el_enlace_si_no_se_recibe_ni_se_pregunta_antes_de_llegar_al_pie(request, persona):
     with servidor(request) as base:  # sin QA_PUBLICO
         v = persona(base)
@@ -336,6 +412,95 @@ def test_anotar_buscar_descargar_y_borrar_lo_escrito(base, persona):
     p.locator(".r-abre").last.click()
     p.wait_for_selector(".r-ficha")
     assert "Pedí más datos" not in p.locator("body").inner_text()
+
+
+def acepta_y_pasa_a_probar(s, base, titulo):
+    """Quien supervisa lo acepta y dice que el arreglo ya se ve, con la hora que propone la página."""
+    consola(s, base)
+    abre_reporte(s, titulo)
+    s.get_by_role("button", name="Aceptar", exact=True).click()
+    s.locator("summary", has_text="Pasar a").click()
+    s.get_by_label("De qué es el arreglo").select_option("sitio")
+    expect(s.locator("[name=hora]")).not_to_have_value("")
+    s.get_by_role("button", name="Pasar a «Por probar»").click()
+    expect(s.get_by_role("heading", name="Volver a probar")).to_be_visible()
+
+
+def cierra_como_arreglado(s):
+    s.locator("summary", has_text="Cerrar").click()
+    s.get_by_label("Motivo").select_option("arreglado")
+    s.locator("details[open]").get_by_role("button", name="Cerrar").click()
+
+
+def test_de_reportar_a_cerrar_con_dos_cuentas(base, persona):
+    p, s = persona(base, "prueba1"), persona(base, "supervisa1")
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "De punta a punta")
+    envia(p, "Enviado")
+    acepta_y_pasa_a_probar(s, base, "De punta a punta")
+    cierra_como_arreglado(s)
+    expect(s.locator(".r-ficha .gc-error")).to_contain_text("nadie lo volvió a probar")
+
+    consola(p, base)
+    p.get_by_role("button", name="Me toca probar (1)").click()
+    abre_reporte(p, "De punta a punta")
+    p.get_by_label("Ya está arreglado").check()
+    p.get_by_role("button", name="Guardar la prueba").click()
+    expect(p.locator(".r-ficha .gc-error")).to_contain_text("Abra la pantalla con el botón")
+    with p.context.expect_page() as otra:
+        p.get_by_role("link", name="Abrir la pantalla del reporte").click()
+    otra.value.wait_for_selector("#main h1", timeout=20000)
+    assert "#/noticias?tab=peru" in otra.value.url
+    expect(p.locator(".r-ficha [role=status]")).to_contain_text("Va a ver la publicación de")
+    p.get_by_role("button", name="Guardar la prueba").click()
+    expect(p.locator("#t-estado")).to_have_text("Guardado.")
+    expect(p.locator(".r-hechos")).to_contain_text("Su prueba: Ya está arreglado.")
+    expect(p.get_by_role("button", name="Me toca probar (0)")).to_be_visible()
+    p.get_by_role("button", name="Volver a la lista").click()
+    expect(p.locator("#r-vista")).to_contain_text("No hay nada que le toque probar")
+
+    consola(s, base)
+    abre_reporte(s, "De punta a punta")
+    cierra_como_arreglado(s)
+    expect(s.locator("#t-estado")).to_have_text("Guardado.")
+    expect(s.locator(".r-ficha")).to_contain_text("Cerrado")
+
+
+def test_la_pantalla_del_reporte_se_abre_en_su_lugar_si_lo_compartio(base, persona):
+    p = persona(base)
+    p.goto(f"{base}admin/reportes.html")
+    casos = [("zona", {}, "200101"), ("memoria", {"nivel": "distrito"}, "200101"), ("noticias", {"tab": "peru"}, "20"), ("mapa", {}, "")]
+    rutas = p.evaluate("async (l) => { const m = await import('./reportes-prueba.js'); return l.map(([vista, filtros, lugar]) => m.pantallaDe({ vista, filtros, lugar }).split('#')[1]); }", casos)
+    assert rutas == ["/zona?area=200101", "/memoria?nivel=distrito&area=200101", "/noticias?tab=peru&dep=20", "/mapa"]
+    p.goto(f"{base}#{rutas[0]}")
+    expect(p.locator("#main")).to_contain_text("PIURA", ignore_case=True)
+    assert p.url.endswith("#/zona?area=200101")
+
+
+def test_probar_con_teclado_en_un_telefono_y_si_vio_algo_anterior_se_le_dice(base, persona):
+    p, s = persona(base, "prueba1", tam=(320, 700)), persona(base, "supervisa1", tam=(320, 700))
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "Visto antes")
+    envia(p, "Enviado")
+    acepta_y_pasa_a_probar(s, base, "Visto antes")
+    consola(p, base)
+    abre_reporte(p, "Visto antes")
+    cabe = "document.documentElement.scrollWidth <= innerWidth"
+    for x in (p, s):
+        x.locator("details").evaluate_all("(l) => l.forEach((d) => { d.open = true; })")
+        assert x.evaluate(cabe)
+        assert not _violations(x, _axe_source())
+    # El sitio que ve quien prueba todavía es una publicación anterior a la del arreglo.
+    p.route("**/data/dashboard.json", lambda r: r.fulfill(json={"generatedAt": "2020-06-01T00:00:00+00:00"}))
+    with p.context.expect_page():
+        p.get_by_role("link", name="Abrir la pantalla del reporte").press("Enter")
+    expect(p.locator(".r-ficha [role=status]")).to_contain_text("2020")
+    p.get_by_label("Ya está arreglado").press("Space")
+    p.get_by_role("button", name="Guardar la prueba").press("Enter")
+    expect(p.locator("#t-estado")).to_contain_text("no cuenta para cerrar")
+    expect(p.locator(".r-hechos")).to_contain_text("viendo algo anterior al arreglo")
 
 
 def test_otra_cuenta_del_tablero_no_entra_y_se_le_dice(base, persona):
