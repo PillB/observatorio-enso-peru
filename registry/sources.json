@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-31T04:12:28+00:00",
+ "generated_at": "2026-12-31T04:22:12+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -1587,14 +1587,12 @@
      "peru-server"
     ],
     "open_from": [
-     "actions",
      "n8n",
      "peru"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -1602,9 +1600,8 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -1612,7 +1609,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -1620,7 +1616,6 @@
     "https://radiosantarosa.com.pe/feed/": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -2366,19 +2361,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -2386,7 +2378,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -2394,7 +2385,6 @@
     "https://reinadelaselva.pe/feed/": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -2987,19 +2977,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -3007,7 +2994,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -3015,7 +3001,6 @@
     "https://pregon.com.pe/index.php/regionales?format=feed&type=rss": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -3166,19 +3151,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -3186,7 +3168,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -3194,7 +3175,6 @@
     "https://radioyaravi.org.pe/feed/": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -3800,13 +3780,13 @@
     ],
     "open_from": [],
     "us": {
-     "class": "robots",
-     "robots": "disallowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "peru": null,
     "actions": {
-     "class": "robots",
-     "robots": "disallowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "robots",
@@ -4023,19 +4003,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -4043,7 +4020,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -4051,7 +4027,6 @@
     "https://nacionalcallaotv.pe/feed/": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -4078,28 +4053,23 @@
    "notes": "tipo de medio: digital; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
-     "class": "ok",
+     "class": "empty",
      "http": 200
     }
    },
@@ -4107,10 +4077,10 @@
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://prensachalaca.com/feed/": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -5122,19 +5092,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -5142,7 +5109,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -5150,7 +5116,6 @@
     "https://radiohuancayo.com.pe/wp54/feed/": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -7474,19 +7439,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "class": "challenge",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -7494,7 +7456,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -7502,7 +7463,6 @@
     "https://losandes.com.pe/feed/": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -11363,16 +11323,18 @@
    "n8n": false,
    "tier": 1,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "open",
     "from": [
      "github-actions",
      "peru-server"
     ],
     "open_from": [
+     "actions",
      "peru"
     ],
     "us": {
-     "class": "dns",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "peru": {
@@ -11381,27 +11343,28 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "dns",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "n8n": null
    },
    "channels": [
-    "peru-server"
+    "actions"
    ],
-   "geoblocked": true,
+   "geoblocked": false,
    "by_url": {
     "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado+Oficial+ENFEN%22&dsoType=ITEM&size=6&sort=dc.date.issued%2CDESC": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions"
      ],
      "robots": "allowed"
     },
     "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22&dsoType=ITEM&size=4&sort=dc.date.issued%2CDESC": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions"
      ],
      "robots": "allowed"
     }
@@ -11429,16 +11392,18 @@
    "n8n": false,
    "tier": 1,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "open",
     "from": [
      "github-actions",
      "peru-server"
     ],
     "open_from": [
+     "actions",
      "peru"
     ],
     "us": {
-     "class": "dns",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "peru": {
@@ -11447,20 +11412,21 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "dns",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "n8n": null
    },
    "channels": [
-    "peru-server"
+    "actions"
    ],
-   "geoblocked": true,
+   "geoblocked": false,
    "by_url": {
     "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn+Semanal+Oceanogr%C3%A1fico+y+Biol%C3%B3gico%22&dsoType=ITEM&size=8&sort=dc.date.issued%2CDESC": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions"
      ],
      "robots": "allowed"
     }
@@ -11629,9 +11595,8 @@
      "peru"
     ],
     "us": {
-     "class": "http-5xx",
-     "http": 503,
-     "robots": "absent"
+     "class": "timeout",
+     "robots": "unreachable"
     },
     "peru": {
      "class": "ok",
@@ -11639,9 +11604,8 @@
      "robots": "absent"
     },
     "actions": {
-     "class": "http-5xx",
-     "http": 503,
-     "robots": "absent"
+     "class": "timeout",
+     "robots": "unreachable"
     },
     "n8n": null
    },
@@ -11787,23 +11751,31 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions"
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://www.bnp.gob.pe/colecciones/catalogo/": {
-     "status": "unknown",
+     "status": "suspected-geoblock",
      "channels": [
-      "actions"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -11828,23 +11800,31 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions"
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/": {
-     "status": "unknown",
+     "status": "suspected-geoblock",
      "channels": [
-      "actions"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -11922,16 +11902,18 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "open",
     "from": [
      "github-actions",
      "peru-server"
     ],
     "open_from": [
+     "actions",
      "peru"
     ],
     "us": {
-     "class": "timeout",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "peru": {
@@ -11940,20 +11922,21 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "timeout",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "n8n": null
    },
    "channels": [
-    "peru-server"
+    "actions"
    ],
-   "geoblocked": true,
+   "geoblocked": false,
    "by_url": {
     "https://repositorio.ana.gob.pe/": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions"
      ],
      "robots": "allowed"
     }
@@ -12034,23 +12017,31 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions"
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://spijweb.minjus.gob.pe/": {
-     "status": "unknown",
+     "status": "suspected-geoblock",
      "channels": [
-      "actions"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -12131,21 +12122,33 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
+    "status": "open",
+    "from": [
+     "github-actions"
+    ],
+    "open_from": [
+     "actions"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
+    },
     "n8n": null
    },
    "channels": [
     "actions"
    ],
-   "geoblocked": null,
+   "geoblocked": false,
    "by_url": {
     "https://www.gob.pe/institucion/rcc/informes-publicaciones": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions"
      ],

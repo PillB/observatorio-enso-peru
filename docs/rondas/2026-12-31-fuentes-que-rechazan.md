@@ -92,10 +92,10 @@ una página de 172 bytes que se leía como «HTML casi vacío». Se buscó dónd
 
 | Antes | Ahora | Con qué se sabe |
 |---|---|---|
-| INDECI, portal anterior | sus compendios e informes desde 2003 están en portal.indeci.gob.pe | el buscador lista esas páginas y sus PDF; ese servidor lo lee cada noche el recolector del Perú |
-| BNP, catálogo | bnp.gob.pe/colecciones/catalogo | el buscador la lista; falta medirla |
-| SPIJ | spijweb.minjus.gob.pe | el buscador la lista; falta medirla |
-| Reconstrucción con Cambios | sus publicaciones en gob.pe; las obras pasaron a la ANIN | gob.pe responde a GitHub en otras páginas; falta medir esta. No se halló la lista de intervenciones por distrito |
+| INDECI, portal anterior | sus compendios e informes desde 2003 están en portal.indeci.gob.pe | el buscador lista esas páginas y sus PDF; ese servidor lo lee cada noche el recolector del Perú; desde GitHub no contesta en la medición de las 04:35 UTC; el recolector del Perú la pide desde que se actualice |
+| BNP, catálogo | bnp.gob.pe/colecciones/catalogo | el buscador la lista; desde GitHub no contesta en la medición de las 04:35 UTC; el recolector del Perú la pide desde que se actualice |
+| SPIJ | spijweb.minjus.gob.pe | el buscador la lista; desde GitHub no contesta en la medición de las 04:35 UTC; el recolector del Perú la pide desde que se actualice |
+| Reconstrucción con Cambios | sus publicaciones en gob.pe; las obras pasaron a la ANIN | respondió 200 a GitHub, con 200 KB, en la medición de las 04:35 UTC. No se halló la lista de intervenciones por distrito |
 | BNP, repositorio | nada | no se halló otra dirección: sale del registro |
 | BVPAD | nada | gob.pe la sigue ofreciendo y su nombre no existe: se sigue midiendo por si vuelve |
 
