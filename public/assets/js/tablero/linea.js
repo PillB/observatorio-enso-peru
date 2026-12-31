@@ -5,7 +5,7 @@ import { diaLima, fechaCorta } from './tiempo.js';
 const DESDE_NOV = 'desde el 1 de noviembre';
 const PERIODO = { temporada: DESDE_NOV, mes: 'en las últimas 4 semanas', semana: 'en la última semana' };
 /** Los que dicen cómo está algo ahora, o que suman un plazo fijo: el periodo elegido no los cambia. */
-const FIJO = { rios: 'Ahora', lluvia: 'Aviso vigente', agua: 'En curso', luz: 'En 24 horas', transporte: 'Cerrados ahora', 'camas-pais': 'Ahora', uviclin: 'Ahora', 'camas-dengue': 'Ahora', medicinas: 'En los últimos 30 días', 'huaicos-vias': 'al menos, esta semana o aún cerrados' };
+const FIJO = { rios: 'Ahora', lluvia: 'Aviso vigente', agua: 'En curso', transporte: 'Cerrados ahora', 'camas-pais': 'Ahora', uviclin: 'Ahora', 'camas-dengue': 'Ahora', medicinas: 'En los últimos 30 días', 'huaicos-vias': 'al menos, esta semana o aún cerrados' };
 const mayuscula = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const al = (iso) => (iso ? ` al ${fechaCorta(diaLima(Date.parse(iso)))}` : '');
 /** Lo que dejó de llegar hace dos días o más no puede pasar por completo. */

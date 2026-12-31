@@ -694,7 +694,7 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
     page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
-    assert tarjeta.locator(".tb-en-linea [data-lista=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
