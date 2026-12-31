@@ -19,12 +19,12 @@ Decisión: medir desde GitHub Actions, una ronda por hora durante 14 días, con 
 1. Una fuente nos niega el paso y el robot insiste cada hora. Fixed: la primera negativa la detiene para siempre, `test_una_negativa_termina_la_vigilancia_de_esa_fuente_y_queda_anotada`, `test_una_verificacion_antirobots_detiene_todo_lo_de_ese_servidor`.
 2. Los pedidos molestan al SENAMHI, del que depende el sitio. Fixed: 12 por hora, uno por segundo como mucho y sin reintentos, `test_al_senamhi_se_le_deja_un_segundo_entre_pedidos`, `test_un_fallo_no_se_reintenta`.
 3. Los criterios se acomodan al ver los resultados. Fixed: están en `data/vigilancia/fuentes.json` desde antes, y una fuente que falla junto con la de hoy también se juzga por su propia cuenta, `test_una_fuente_que_falla_tanto_como_la_de_hoy_no_es_peor_que_ella_pero_igual_necesita_95_de_cada_100`.
-4. Un nombre de capa o una dirección están mal y al final parece que la fuente es mala. Trade-off T890: se mira la primera ronda.
-5. Las corridas ocupan una máquina de GitHub mientras esperan la hora siguiente. Trade-off T891.
+4. Un nombre de capa o una dirección están mal y al final parece que la fuente es mala. Trade-off T893: se mira la primera ronda.
+5. Las corridas ocupan una máquina de GitHub mientras esperan la hora siguiente. Trade-off T894.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T890 | 2026-12-30 | Se empieza sin haber visto contestar a ninguna candidata en vivo | Un error en la lista gasta horas de la vigilancia | Los nombres de las capas salen del catálogo oficial, y solo la dirección de NOAA-21 se dedujo | Con la primera ronda |
-| T891 | 2026-12-30 | Cada corrida espera hasta la hora siguiente para medir dos veces | Una de las 20 máquinas gratuitas queda ocupada buena parte del día, 14 días | Sin esa espera se miden 19 de las 24 horas; pedirle el turno a Cloudflare exige instalar allí una versión nueva | Si los otros flujos esperan en cola |
+| T893 | 2026-12-30 | Se empieza sin haber visto contestar a ninguna candidata en vivo | Un error en la lista gasta horas de la vigilancia | Los nombres de las capas salen del catálogo oficial, y solo la dirección de NOAA-21 se dedujo | Con la primera ronda |
+| T894 | 2026-12-30 | Cada corrida espera hasta la hora siguiente para medir dos veces | Una de las 20 máquinas gratuitas queda ocupada buena parte del día, 14 días | Sin esa espera se miden 19 de las 24 horas; pedirle el turno a Cloudflare exige instalar allí una versión nueva | Si los otros flujos esperan en cola |
