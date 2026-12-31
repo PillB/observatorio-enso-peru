@@ -3,8 +3,9 @@
 La página trae un solo corte, diciembre frente a noviembre. Aquí se arma lo demás con los mismos datos diarios. Cálculo puro: quien baja y
 escribe es ``tools/alimentos_periodos.py``. Reglas y alternativas: ``docs/tablero/alimentos-periodos.md``.
 
-* **El día de referencia no es hoy**, sino el último con precio en la mitad de las ciudades que siguen reportando: el 30 de diciembre de 2026
-  era el 28. Lima al por mayor llega casi a diario y lleva su propio día.
+* **El día de referencia no es hoy**, sino el último con precio en la mitad de las ciudades que siguen reportando. En la lectura del
+  30 de diciembre de 2026 era el 28; en la del 31, el 30, porque esa mitad ya había reportado el miércoles. Lima al por mayor llega
+  casi a diario y lleva su propio día.
 * **Se comparan las mismas variedades.** Si una deja de reportarse, el promedio se movería sin que cambie ningún precio.
 * **Una ciudad sin precio en uno de los dos tramos no entra**, y su último día queda anotado.
 * **Un precio imposible se salta y se cuenta:** uno solo, de hace un año, no puede dejar sin página a los otros 25 alimentos.

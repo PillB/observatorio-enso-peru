@@ -253,9 +253,11 @@ test('otra forma de contar el mes se guarda, y la de siempre no', () => {
 test('la semana dice la misma cifra en el cuadro, en la columna y en «Última semana»', () => {
   const mes = e('mes').doc, sem = e('semana').doc;
   for (const x of sem.alimentos) assert.equal(mes.alimentos.find((y) => y.n === x.n).semana?.cambio ?? null, x.mes, x.n);
-  const primero = sem.alimentos[0], cifra = plano(COLUMNAS.mes.celda(primero, sem));
-  assert.equal(plano(COLUMNAS.semana.celda(mes.alimentos.find((y) => y.n === primero.n), mes)), cifra);
-  for (const corte of CORTES) assert.ok(plano(estaSemana(e(corte))).includes(`${primero.n} ${cifra}`), corte);
+  // † y * son la nota del mes (pescado, o la serie desde el 18 nov), no la cifra. El que más sube puede ser el bonito.
+  const cifraDe = (h) => plano(h).replace(/[†*]/g, '').replace(/\s+/g, ' ').trim();
+  const primero = sem.alimentos[0], cifra = cifraDe(COLUMNAS.mes.celda(primero, sem));
+  assert.equal(cifraDe(COLUMNAS.semana.celda(mes.alimentos.find((y) => y.n === primero.n), mes)), cifra);
+  for (const corte of CORTES) assert.ok(cifraDe(estaSemana(e(corte))).includes(`${primero.n} ${cifra}`), corte);
   assert.match(String(COLUMNAS.semana.celda(mes.alimentos.find((y) => y.n === primero.n), mes)), /ciudades/);
 });
 test('sin periodos.json el cuadro de la semana sigue con las cifras de la foto', () => {

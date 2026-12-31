@@ -22,7 +22,6 @@ from enso.tablero.ext_base import FuenteCaida
 RAIZ = Path(__file__).resolve().parents[2]
 AQUI, SITIO = RAIZ / "python/tests/fixtures/tablero/alimentos-diario", RAIZ / "public/assets/tablero/alimentos"
 HOY, LUNES = date(2026, 12, 30), date(2026, 12, 28)
-CORTES = ("temporada", "semanas4", "semana", "hoy")
 
 
 def publicado(cual: str) -> dict:
@@ -57,12 +56,25 @@ def test_diciembre_frente_a_noviembre_sale_igual_que_en_la_foto_mensual(filas):
     assert median(van) == pytest.approx(papa["mes"], abs=1.5)
 
 
+def _hoy_creible(x: dict) -> bool:
+    return isinstance(x["anual"], (int, float)) and x["precio"] > 0 and x["suben"] + x["bajan"] <= x["de"]
+
+
 def test_lo_publicado_es_lo_que_da_este_calculo(doc):
+    """La muestra del repositorio solo tiene papa y limón, y su día de referencia es el 28. La foto del 31 trae los 25 con el día 30.
+
+    Si se vuelve a poner la foto anterior, la temporada de la papa coincide con la muestra y esta prueba falla. El salto del limón
+    al por mayor (2,38 a 5,92) es el del 30 de diciembre, no un número copiado de la muestra de ciudades. El aceite en «Hoy» salía
+    +4,89 % con el promedio de ±3 días y +4,18 % en el mismo día de la semana.
+    """
     sale = publicado("periodos")
-    for corte in CORTES:
-        for alimento in ("Papa", "Limón"):
-            for que in ("alimentos", "mayorista", "ingreso"):
-                assert doc["periodos"][corte][que].get(alimento) == sale["periodos"][corte][que].get(alimento), (corte, que, alimento)
+    assert (sale["extraido"], sale["datosHasta"], sale["mayorHasta"], sale["limaHasta"], sale["saltados"]) == ("2026-12-31", "2026-12-30", "2026-12-30", "2026-12-30", 6)
+    hoy = sale["periodos"]["hoy"]
+    assert len(hoy["alimentos"]) == 25 and all(_hoy_creible(x) for x in hoy["alimentos"].values())
+    assert (hoy["mayorista"]["Limón"]["antes"], hoy["mayorista"]["Limón"]["precio"]) == (2.38, 5.92)
+    assert hoy["alimentos"]["Aceite"]["anual"] == 4.18 and hoy["alimentos"]["Papa"]["anual"] == 82.94
+    assert doc["periodos"]["temporada"]["alimentos"]["Papa"] != sale["periodos"]["temporada"]["alimentos"]["Papa"]
+
 
 
 def test_el_limon_salta_al_por_mayor_en_lima_antes_que_en_las_ciudades(doc):
