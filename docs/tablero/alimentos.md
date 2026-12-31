@@ -117,6 +117,8 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 
 `public/assets/tablero/alimentos/precios.json` (`tablero-alimentos/3`) es **una foto extraída el 30 de diciembre de 2026**, preparada fuera de
 este repositorio: aquí entran solo cifras ya agregadas. Todavía no hay un programa que la renueve.
+El 31 de diciembre se corrigió «Llega a Lima» de huevos, leche, fideos y plátano: el SIEA no había terminado de cargar el 28 y el 29. Cada cifra de esa columna se
+comprueba con la suma de sus días (`test_tablero_alimentos_llegada.py`).
 
 | Fuente del MIDAGRI | Qué da | Llega a | Vence a los |
 |---|---|---|---|
