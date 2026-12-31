@@ -1,6 +1,6 @@
 {
  "schema": "enso-reachability/2",
- "updated_at": "2026-12-31T03:03:47+00:00",
+ "updated_at": "2026-12-31T04:22:12+00:00",
  "urls": {
   "http://met.igp.gob.pe/datos/ICEN.txt": {
    "n8n": {
@@ -16,7 +16,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 15887,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -34,10 +34,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 15887,
-     "ms": 1437,
+     "ms": 470,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -60,10 +60,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 164594,
-     "ms": 88,
+     "ms": 228,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:10+00:00",
+     "at": "2026-12-31T04:17:17+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -88,8 +88,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 161654,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 164594,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -100,11 +100,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 80108,
-     "ms": 423,
+     "bytes": 80511,
+     "ms": 1079,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:11+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -129,8 +129,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 77316,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 80511,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -142,10 +142,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 83334,
-     "ms": 420,
+     "ms": 444,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:11+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -170,8 +170,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 94668,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 83334,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -183,10 +183,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 72610,
-     "ms": 864,
+     "ms": 580,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -212,7 +212,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 72610,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -223,11 +223,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 19845,
-     "ms": 286,
+     "bytes": 19358,
+     "ms": 341,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:11+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -248,8 +248,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 19489,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 19575,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -305,10 +305,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25757,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:51+00:00",
+     "at": "2026-12-31T04:17:57+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -331,10 +331,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25890,
+     "ms": 25004,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:51+00:00",
+     "at": "2026-12-31T04:17:57+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -360,7 +360,7 @@
      "ms": 0,
      "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:10+00:00",
+     "at": "2026-12-31T04:17:17+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -383,11 +383,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 21914,
-     "ms": 14,
+     "bytes": 21946,
+     "ms": 11,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:10+00:00",
+     "at": "2026-12-31T04:17:17+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -412,8 +412,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 22123,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 21946,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -432,8 +432,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 137004,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 134018,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -451,10 +451,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 134018,
-     "ms": 64,
+     "ms": 175,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:10+00:00",
+     "at": "2026-12-31T04:17:17+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -492,11 +492,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 193302,
-     "ms": 755,
+     "bytes": 192994,
+     "ms": 1186,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -506,7 +506,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 193302,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -518,10 +518,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 214721,
-     "ms": 1752,
+     "ms": 1122,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:15+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -531,7 +531,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 214721,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -551,7 +551,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8285,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -569,10 +569,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 8285,
-     "ms": 223,
+     "ms": 226,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:11+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -584,10 +584,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 63146,
-     "ms": 499,
+     "ms": 348,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:11+00:00",
+     "at": "2026-12-31T04:17:17+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -613,7 +613,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 63146,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -624,11 +624,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 487818,
-     "ms": 184,
+     "bytes": 492007,
+     "ms": 58,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -653,8 +653,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 418223,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 489313,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -673,8 +673,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 442239,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 495842,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -691,11 +691,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 496932,
-     "ms": 199,
+     "bytes": 494633,
+     "ms": 436,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:11+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -707,10 +707,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 40806,
-     "ms": 297,
+     "ms": 387,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -735,8 +735,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 29380,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 40806,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -748,10 +748,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 45835,
-     "ms": 653,
+     "ms": 715,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -776,8 +776,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 45664,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 45835,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -789,10 +789,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 33067,
-     "ms": 231,
+     "ms": 313,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -817,8 +817,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 28025,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 33067,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -830,10 +830,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 41461,
-     "ms": 80,
+     "ms": 131,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -858,8 +858,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 42208,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 41461,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -871,10 +871,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 39192,
-     "ms": 303,
+     "ms": 138,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:15+00:00",
+     "at": "2026-12-31T04:17:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -899,8 +899,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 39112,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 39192,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -912,10 +912,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 39752,
-     "ms": 90,
+     "ms": 221,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:22+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -941,7 +941,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 39752,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -953,10 +953,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 63632,
-     "ms": 349,
+     "ms": 545,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -981,8 +981,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 70428,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 63632,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -994,10 +994,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12203,
-     "ms": 325,
+     "ms": 137,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:12+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1006,8 +1006,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 12899,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 12203,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1019,10 +1019,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 114345,
-     "ms": 369,
+     "ms": 619,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -1047,8 +1047,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 115141,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 114345,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1059,11 +1059,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 337730,
-     "ms": 190,
+     "bytes": 345285,
+     "ms": 330,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:15+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -1088,8 +1088,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 329034,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 345285,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1125,10 +1125,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1857452,
-     "ms": 274,
+     "ms": 146,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1140,10 +1140,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 11165,
-     "ms": 18,
+     "ms": 14,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -1168,8 +1168,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 11676,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 11165,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1205,10 +1205,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 67660,
-     "ms": 629,
+     "ms": 874,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:14+00:00",
+     "at": "2026-12-31T04:17:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1361,10 +1361,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 67409,
-     "ms": 265,
+     "ms": 311,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:16+00:00",
+     "at": "2026-12-31T04:17:23+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1385,7 +1385,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 67409,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1421,10 +1421,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 86635,
-     "ms": 302,
+     "ms": 617,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:18+00:00",
+     "at": "2026-12-31T04:17:25+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1447,10 +1447,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 106429,
-     "ms": 57,
+     "ms": 223,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:13+00:00",
+     "at": "2026-12-31T04:17:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -1475,8 +1475,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 108820,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 106429,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1495,8 +1495,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 26607,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 29107,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1514,10 +1514,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 29107,
-     "ms": 370,
+     "ms": 217,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:14+00:00",
+     "at": "2026-12-31T04:17:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1542,10 +1542,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1011985,
-     "ms": 351,
+     "ms": 690,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:14+00:00",
+     "at": "2026-12-31T04:17:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1554,8 +1554,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 1047295,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 1011985,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1567,10 +1567,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 162651,
-     "ms": 126,
+     "ms": 162,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:14+00:00",
+     "at": "2026-12-31T04:17:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1594,10 +1594,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25333,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:21+00:00",
+     "at": "2026-12-31T04:18:01+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1640,10 +1640,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25325,
+     "ms": 25027,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:48+00:00",
+     "at": "2026-12-31T04:18:27+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1676,10 +1676,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25170,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:54+00:00",
+     "at": "2026-12-31T04:18:54+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1712,10 +1712,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25311,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:14+00:00",
+     "at": "2026-12-31T04:19:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1748,10 +1748,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25322,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:41+00:00",
+     "at": "2026-12-31T04:19:47+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1784,10 +1784,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25181,
+     "ms": 25007,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:55+00:00",
+     "at": "2026-12-31T04:18:03+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1805,8 +1805,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 915251,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 1144571,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1822,11 +1822,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 1154445,
-     "ms": 3915,
+     "bytes": 952360,
+     "ms": 139,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:20+00:00",
+     "at": "2026-12-31T04:17:22+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1838,10 +1838,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1646,
-     "ms": 134,
+     "ms": 181,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:17+00:00",
+     "at": "2026-12-31T04:17:28+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1862,7 +1862,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1646,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1874,10 +1874,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 71,
-     "ms": 140,
+     "ms": 187,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:18+00:00",
+     "at": "2026-12-31T04:17:26+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1898,7 +1898,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 71,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1910,10 +1910,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1266085,
-     "ms": 663,
+     "ms": 878,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:21+00:00",
+     "at": "2026-12-31T04:17:24+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1922,8 +1922,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 1008768,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 1266085,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1934,11 +1934,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 3697256,
-     "ms": 805,
+     "bytes": 3675981,
+     "ms": 1506,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:23+00:00",
+     "at": "2026-12-31T04:17:31+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1959,8 +1959,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 2420469,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 3698020,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1971,11 +1971,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 71,
-     "ms": 138,
+     "bytes": 17083,
+     "ms": 296,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -1996,8 +1996,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 14085,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 17083,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2008,11 +2008,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 2371369,
-     "ms": 810,
+     "bytes": 2371360,
+     "ms": 1872,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:27+00:00",
+     "at": "2026-12-31T04:17:36+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -2033,8 +2033,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 2416844,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 2371369,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2046,10 +2046,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 733270,
-     "ms": 303,
+     "ms": 388,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:29+00:00",
+     "at": "2026-12-31T04:17:38+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -2070,7 +2070,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 733270,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2082,10 +2082,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 36053,
-     "ms": 32,
+     "ms": 69,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:23+00:00",
+     "at": "2026-12-31T04:17:31+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -2357,10 +2357,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 149208,
-     "ms": 565,
+     "ms": 484,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:24+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2385,8 +2385,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 143044,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 149208,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2405,8 +2405,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 442649,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 436789,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2423,11 +2423,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 431777,
-     "ms": 358,
+     "bytes": 436789,
+     "ms": 59,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -2436,15 +2436,20 @@
   "https://losandes.com.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 38735,
-     "ms": 1015,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:27+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:27+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:27+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -2467,8 +2472,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 37711,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 38735,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2477,15 +2482,20 @@
   "https://nacionalcallaotv.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 81034,
-     "ms": 260,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:17:33+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:25+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:25+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -2509,7 +2519,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 81034,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2550,7 +2560,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -2591,7 +2601,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -2606,7 +2616,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2647,7 +2657,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2688,7 +2698,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2729,7 +2739,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2770,7 +2780,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2811,7 +2821,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2852,7 +2862,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2893,7 +2903,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2934,7 +2944,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -2975,7 +2985,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3016,7 +3026,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3057,7 +3067,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3098,7 +3108,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3139,7 +3149,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3180,7 +3190,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3221,7 +3231,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3262,7 +3272,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3303,7 +3313,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3344,7 +3354,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3385,7 +3395,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3426,7 +3436,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3467,7 +3477,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3508,7 +3518,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3549,7 +3559,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3590,7 +3600,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3631,7 +3641,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3672,7 +3682,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3713,7 +3723,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3754,7 +3764,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3795,7 +3805,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3836,7 +3846,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3877,7 +3887,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3918,7 +3928,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -3959,7 +3969,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -4000,7 +4010,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4015,7 +4025,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4030,7 +4040,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4045,7 +4055,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4060,7 +4070,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4075,7 +4085,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4090,7 +4100,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4105,7 +4115,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4120,7 +4130,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4135,7 +4145,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4150,7 +4160,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4165,7 +4175,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4180,7 +4190,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4195,7 +4205,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4210,7 +4220,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4225,7 +4235,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4240,7 +4250,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4255,7 +4265,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4284,7 +4294,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4299,7 +4309,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4314,7 +4324,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4329,7 +4339,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4344,7 +4354,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4359,7 +4369,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4374,7 +4384,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4389,7 +4399,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4404,7 +4414,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -4445,7 +4455,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:25+00:00",
+     "at": "2026-12-31T04:17:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -4491,7 +4501,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 38049,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4509,10 +4519,10 @@
      "class": "http-4xx",
      "http": 404,
      "bytes": 2124,
-     "ms": 15953,
+     "ms": 15433,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:57+00:00",
+     "at": "2026-12-31T04:18:03+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4524,10 +4534,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 36728,
-     "ms": 758,
+     "ms": 29,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:28+00:00",
+     "at": "2026-12-31T04:17:33+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -4552,8 +4562,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 36519,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 36728,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4565,10 +4575,10 @@
      "class": "connect",
      "http": null,
      "bytes": 0,
-     "ms": 977,
+     "ms": 329,
      "detail": "ConnectError: [Errno 104] Connection reset by peer",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:29+00:00",
+     "at": "2026-12-31T04:17:34+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4594,7 +4604,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-31T02:59:29+00:00",
+     "at": "2026-12-31T04:17:34+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -4635,7 +4645,7 @@
      "ms": 0,
      "detail": "robots.txt sin respuesta",
      "robots": "unreachable",
-     "at": "2026-12-31T02:59:29+00:00",
+     "at": "2026-12-31T04:17:34+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -4655,7 +4665,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 124899,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4673,10 +4683,25 @@
      "class": "ok",
      "http": 200,
      "bytes": 124899,
-     "ms": 134,
+     "ms": 158,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:29+00:00",
+     "at": "2026-12-31T04:17:35+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 25027,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T04:18:15+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -5143,10 +5168,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25172,
+     "ms": 25031,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:09+00:00",
+     "at": "2026-12-31T04:18:41+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -5387,10 +5412,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25019,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:36+00:00",
+     "at": "2026-12-31T04:19:08+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -7721,15 +7746,20 @@
   "https://pregon.com.pe/index.php/regionales?format=feed&type=rss": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 29919,
-     "ms": 116,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:30+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:17:58+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:30+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:30+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -7752,8 +7782,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 29372,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 29919,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7762,15 +7792,20 @@
   "https://prensachalaca.com/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 36482,
-     "ms": 28,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:30+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:17:58+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:30+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:30+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -7791,12 +7826,13 @@
      "vantage": "n8n-aws"
     },
     "n8n-aws-us-east-1": {
-     "class": "ok",
+     "class": "empty",
      "http": 200,
-     "bytes": 67740,
-     "at": "2026-12-30T03:52:50+00:00",
-     "detail": "",
-     "vantage": "n8n-aws-us-east-1"
+     "bytes": 0,
+     "at": "2026-12-31T03:52:14+00:00",
+     "detail": "imunify360",
+     "vantage": "n8n-aws-us-east-1",
+     "ok_at": "2026-12-30T03:52:50+00:00"
     }
    }
   },
@@ -7805,11 +7841,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 45440,
-     "ms": 774,
+     "bytes": 45388,
+     "ms": 639,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:31+00:00",
+     "at": "2026-12-31T04:17:58+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -7834,8 +7870,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 45199,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 45388,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7855,7 +7891,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8296,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7873,10 +7909,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 8296,
-     "ms": 23,
+     "ms": 27,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:31+00:00",
+     "at": "2026-12-31T04:17:58+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -7895,8 +7931,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 8362,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 8295,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7914,10 +7950,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 8295,
-     "ms": 23,
+     "ms": 28,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:59:33+00:00",
+     "at": "2026-12-31T04:17:59+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -7926,15 +7962,20 @@
   "https://radiohuancayo.com.pe/wp54/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 56413,
-     "ms": 871,
-     "detail": "",
-     "robots": "absent",
-     "at": "2026-12-31T02:59:34+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:17:59+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "absent",
+      "at": "2026-12-31T02:59:34+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:34+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -7958,7 +7999,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 56413,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7970,10 +8011,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 43910,
-     "ms": 46,
+     "ms": 42,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:34+00:00",
+     "at": "2026-12-31T04:17:59+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -8008,15 +8049,20 @@
   "https://radiosantarosa.com.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 78191,
-     "ms": 1575,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:36+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:17:59+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:36+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:36+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -8039,8 +8085,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 55458,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 78191,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8064,10 +8110,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 100716,
-     "ms": 1206,
+     "ms": 1396,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T02:59:38+00:00",
+     "at": "2026-12-31T04:18:02+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -8092,8 +8138,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 103330,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 100716,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8102,15 +8148,20 @@
   "https://radioyaravi.org.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 37291,
-     "ms": 138,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:39+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:18:00+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:39+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:39+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -8133,8 +8184,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 38327,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 37291,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8143,15 +8194,20 @@
   "https://reinadelaselva.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 58911,
-     "ms": 744,
-     "detail": "",
-     "robots": "allowed",
-     "at": "2026-12-31T02:59:40+00:00",
+     "class": "challenge",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:18:01+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "allowed",
+      "at": "2026-12-31T02:59:40+00:00"
+     },
+     "ok_at": "2026-12-31T02:59:40+00:00"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -8175,7 +8231,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 58911,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8184,13 +8240,13 @@
   "https://repositorio.ana.gob.pe/": {
    "actions": {
     "github-actions": {
-     "class": "timeout",
-     "http": null,
-     "bytes": 0,
-     "ms": 25304,
-     "detail": "ConnectTimeout: timed out",
+     "class": "ok",
+     "http": 200,
+     "bytes": 737,
+     "ms": 162,
+     "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:21+00:00",
+     "at": "2026-12-31T04:18:02+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -8666,13 +8722,13 @@
   "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn+Semanal+Oceanogr%C3%A1fico+y+Biol%C3%B3gico%22&dsoType=ITEM&size=8&sort=dc.date.issued%2CDESC": {
    "actions": {
     "github-actions": {
-     "class": "dns",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
+     "class": "ok",
+     "http": 200,
+     "bytes": 96831,
+     "ms": 592,
+     "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:09+00:00",
+     "at": "2026-12-31T04:18:17+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -8692,13 +8748,13 @@
   "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado+Oficial+ENFEN%22&dsoType=ITEM&size=6&sort=dc.date.issued%2CDESC": {
    "actions": {
     "github-actions": {
-     "class": "dns",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
+     "class": "ok",
+     "http": 200,
+     "bytes": 57876,
+     "ms": 572,
+     "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:20+00:00",
+     "at": "2026-12-31T04:18:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -8757,13 +8813,13 @@
   "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22&dsoType=ITEM&size=4&sort=dc.date.issued%2CDESC": {
    "actions": {
     "github-actions": {
-     "class": "dns",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
+     "class": "ok",
+     "http": 200,
+     "bytes": 49929,
+     "ms": 545,
+     "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:32+00:00",
+     "at": "2026-12-31T04:18:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -8825,10 +8881,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25602,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:36+00:00",
+     "at": "2026-12-31T04:18:43+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -8854,7 +8910,7 @@
      "ms": 0,
      "detail": "robots.txt sin respuesta",
      "robots": "unreachable",
-     "at": "2026-12-31T03:00:13+00:00",
+     "at": "2026-12-31T04:18:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -9924,8 +9980,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 495355,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 625063,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -9942,11 +9998,26 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 625623,
-     "ms": 40,
+     "bytes": 629728,
+     "ms": 28,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:09+00:00",
+     "at": "2026-12-31T04:18:15+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
+  "https://saecoe.mtc.gob.pe/visor": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 50045,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T04:19:35+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -9958,10 +10029,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25600,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:50+00:00",
+     "at": "2026-12-31T04:18:57+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -9984,10 +10055,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25315,
+     "ms": 25027,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:50+00:00",
+     "at": "2026-12-31T04:18:59+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10010,10 +10081,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 256,
-     "ms": 148,
+     "ms": 172,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:14+00:00",
+     "at": "2026-12-31T04:18:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10023,7 +10094,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 256,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10049,7 +10120,7 @@
      "ms": 3541,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:19+00:00",
+     "at": "2026-12-31T04:18:25+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10070,7 +10141,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8698,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10131,13 +10202,13 @@
   "https://sinrodeoscajamarca.com/feed/": {
    "actions": {
     "github-actions": {
-     "class": "robots",
+     "class": "challenge",
      "http": null,
      "bytes": 0,
      "ms": 0,
-     "detail": "robots.txt no permite la ruta",
-     "robots": "disallowed",
-     "at": "2026-12-31T03:00:19+00:00",
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:18:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10200,10 +10271,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25315,
+     "ms": 25027,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:00+00:00",
+     "at": "2026-12-31T04:19:02+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10250,10 +10321,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25180,
+     "ms": 25027,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:26+00:00",
+     "at": "2026-12-31T04:19:28+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10276,10 +10347,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 49071,
-     "ms": 303,
+     "ms": 118,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:21+00:00",
+     "at": "2026-12-31T04:18:27+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10304,8 +10375,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 49293,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 49071,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10317,10 +10388,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 52546,
-     "ms": 163,
+     "ms": 113,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:23+00:00",
+     "at": "2026-12-31T04:18:29+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10345,8 +10416,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 54602,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 52546,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10358,10 +10429,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 50335,
-     "ms": 86,
+     "ms": 168,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:24+00:00",
+     "at": "2026-12-31T04:18:31+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10386,8 +10457,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 49209,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 50335,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10399,10 +10470,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 49064,
-     "ms": 91,
+     "ms": 120,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:26+00:00",
+     "at": "2026-12-31T04:18:32+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10427,8 +10498,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 48376,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 49064,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10461,16 +10532,31 @@
     }
    }
   },
+  "https://spijweb.minjus.gob.pe/": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 25030,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T04:19:13+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
   "https://t.me/s/Senamhi_Peru": {
    "actions": {
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 99893,
-     "ms": 324,
+     "bytes": 99894,
+     "ms": 317,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:27+00:00",
+     "at": "2026-12-31T04:18:42+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10479,8 +10565,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 107163,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 99893,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10491,11 +10577,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 7088,
-     "ms": 35,
+     "bytes": 7086,
+     "ms": 60,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:28+00:00",
+     "at": "2026-12-31T04:18:43+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10507,10 +10593,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 2483,
-     "ms": 21,
+     "ms": 24,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:36+00:00",
+     "at": "2026-12-31T04:18:43+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10520,7 +10606,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 2483,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10532,10 +10618,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 13926,
-     "ms": 39,
+     "ms": 82,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:32+00:00",
+     "at": "2026-12-31T04:18:44+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10560,8 +10646,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 14347,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 13926,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10570,15 +10656,19 @@
   "https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json": {
    "actions": {
     "github-actions": {
-     "class": "http-5xx",
-     "http": 503,
-     "bytes": 11832,
-     "ms": 5093,
-     "detail": "",
-     "robots": "absent",
-     "at": "2026-12-31T03:00:37+00:00",
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt sin respuesta",
+     "robots": "unreachable",
+     "at": "2026-12-31T04:18:58+00:00",
      "vantage": "github-actions",
-     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)",
+     "robots_read": {
+      "robots": "absent",
+      "at": "2026-12-31T03:00:37+00:00"
+     }
     }
    },
    "peru": {
@@ -10594,16 +10684,31 @@
     }
    }
   },
+  "https://wsgcv.proviasnac.gob.pe/emergenciavial": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 50051,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T04:20:04+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
   "https://www.actualidadambiental.pe/feed/": {
    "actions": {
     "github-actions": {
      "class": "ok",
      "http": 200,
      "bytes": 182866,
-     "ms": 427,
+     "ms": 419,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:37+00:00",
+     "at": "2026-12-31T04:18:56+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -10629,9 +10734,24 @@
      "class": "ok",
      "http": 200,
      "bytes": 182866,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
+    }
+   }
+  },
+  "https://www.bnp.gob.pe/colecciones/catalogo/": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 25008,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-31T04:19:36+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
    }
   },
@@ -10649,7 +10769,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 534727,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10667,10 +10787,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 534727,
-     "ms": 172,
+     "ms": 70,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:36+00:00",
+     "at": "2026-12-31T04:18:57+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10690,7 +10810,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14768,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10708,10 +10828,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 14768,
-     "ms": 78,
+     "ms": 117,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:37+00:00",
+     "at": "2026-12-31T04:18:58+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10723,10 +10843,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 14800,
-     "ms": 81,
+     "ms": 118,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:40+00:00",
+     "at": "2026-12-31T04:19:00+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10748,7 +10868,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14800,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -10772,7 +10892,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10790,10 +10910,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "ms": 78,
+     "ms": 117,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:38+00:00",
+     "at": "2026-12-31T04:19:01+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10813,7 +10933,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10831,10 +10951,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "ms": 79,
+     "ms": 121,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:41+00:00",
+     "at": "2026-12-31T04:19:03+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10846,10 +10966,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 30525,
-     "ms": 81,
+     "ms": 119,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:43+00:00",
+     "at": "2026-12-31T04:19:04+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10871,7 +10991,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 30525,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -10895,7 +11015,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10913,10 +11033,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "ms": 79,
+     "ms": 117,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:44+00:00",
+     "at": "2026-12-31T04:19:06+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10936,7 +11056,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 23075,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10954,10 +11074,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 23075,
-     "ms": 79,
+     "ms": 118,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:46+00:00",
+     "at": "2026-12-31T04:19:08+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -10977,7 +11097,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12968,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10995,10 +11115,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12968,
-     "ms": 77,
+     "ms": 117,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:48+00:00",
+     "at": "2026-12-31T04:19:09+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11018,7 +11138,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 39418,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11036,10 +11156,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 39418,
-     "ms": 79,
+     "ms": 119,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:49+00:00",
+     "at": "2026-12-31T04:19:11+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11059,7 +11179,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11077,10 +11197,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "ms": 78,
+     "ms": 117,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:51+00:00",
+     "at": "2026-12-31T04:19:13+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11099,7 +11219,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 149172,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11116,10 +11236,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 149172,
-     "ms": 156,
+     "ms": 232,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:52+00:00",
+     "at": "2026-12-31T04:19:14+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11139,7 +11259,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11157,10 +11277,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "ms": 78,
+     "ms": 117,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:54+00:00",
+     "at": "2026-12-31T04:19:16+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11180,7 +11300,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 13457,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11198,10 +11318,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 13457,
-     "ms": 80,
+     "ms": 118,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:56+00:00",
+     "at": "2026-12-31T04:19:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11221,7 +11341,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 23133,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11239,10 +11359,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 23133,
-     "ms": 81,
+     "ms": 120,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:57+00:00",
+     "at": "2026-12-31T04:19:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11254,10 +11374,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 2631,
-     "ms": 436,
+     "ms": 558,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:51+00:00",
+     "at": "2026-12-31T04:19:14+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -11283,7 +11403,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 2631,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11295,10 +11415,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 89524,
-     "ms": 355,
+     "ms": 440,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:51+00:00",
+     "at": "2026-12-31T04:19:14+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11310,10 +11430,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 37406,
-     "ms": 9241,
+     "ms": 8928,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:02+00:00",
+     "at": "2026-12-31T04:19:25+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11367,7 +11487,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-30T03:53:29+00:00",
+     "at": "2026-12-31T03:52:51+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11390,7 +11510,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-30T03:53:29+00:00",
+     "at": "2026-12-31T03:52:51+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11413,7 +11533,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-30T03:53:29+00:00",
+     "at": "2026-12-31T03:52:51+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11436,7 +11556,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-30T03:53:29+00:00",
+     "at": "2026-12-31T03:52:51+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11461,10 +11581,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1091270,
-     "ms": 376,
+     "ms": 1542,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:52+00:00",
+     "at": "2026-12-31T04:19:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11474,7 +11594,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1091270,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11486,10 +11606,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 661542,
-     "ms": 200,
+     "ms": 1184,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:54+00:00",
+     "at": "2026-12-31T04:19:16+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11499,7 +11619,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 661542,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11519,7 +11639,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 271242,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11537,10 +11657,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 271242,
-     "ms": 167,
+     "ms": 434,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:56+00:00",
+     "at": "2026-12-31T04:19:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11563,10 +11683,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 196737,
-     "ms": 172,
+     "ms": 277,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:00:57+00:00",
+     "at": "2026-12-31T04:19:23+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11576,7 +11696,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 196737,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11587,11 +11707,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 33556,
-     "ms": 83,
+     "bytes": 33648,
+     "ms": 136,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:54+00:00",
+     "at": "2026-12-31T04:19:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -11616,8 +11736,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 33658,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 33648,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11629,10 +11749,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 88467,
-     "ms": 728,
+     "ms": 857,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:55+00:00",
+     "at": "2026-12-31T04:19:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -11657,8 +11777,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 81898,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 88467,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11676,8 +11796,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 364190,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 358124,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11693,11 +11813,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 358142,
-     "ms": 1292,
+     "bytes": 361160,
+     "ms": 1801,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:56+00:00",
+     "at": "2026-12-31T04:19:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11709,10 +11829,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 72623,
-     "ms": 456,
+     "ms": 585,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:56+00:00",
+     "at": "2026-12-31T04:19:23+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11721,8 +11841,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 71944,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 72623,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11733,11 +11853,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 70427,
-     "ms": 456,
+     "bytes": 70419,
+     "ms": 608,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:04+00:00",
+     "at": "2026-12-31T04:19:21+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11746,8 +11866,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 72792,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 70419,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11758,11 +11878,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 75712,
-     "ms": 444,
+     "bytes": 75726,
+     "ms": 580,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:02+00:00",
+     "at": "2026-12-31T04:19:25+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11772,7 +11892,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 75712,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11784,10 +11904,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 67395,
-     "ms": 477,
+     "ms": 590,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:00:58+00:00",
+     "at": "2026-12-31T04:19:27+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11796,8 +11916,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 67858,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 67395,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11808,11 +11928,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 98847,
-     "ms": 439,
+     "bytes": 98839,
+     "ms": 574,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:00+00:00",
+     "at": "2026-12-31T04:19:29+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11821,8 +11941,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 101600,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 98847,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11834,10 +11954,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 84671,
-     "ms": 468,
+     "ms": 579,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:06+00:00",
+     "at": "2026-12-31T04:19:31+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11846,8 +11966,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 83376,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 84671,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11859,10 +11979,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 77134,
-     "ms": 438,
+     "ms": 579,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:08+00:00",
+     "at": "2026-12-31T04:19:33+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11872,7 +11992,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 77134,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11883,11 +12003,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 192630,
-     "ms": 590,
+     "bytes": 192622,
+     "ms": 755,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:10+00:00",
+     "at": "2026-12-31T04:19:35+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11896,8 +12016,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 192656,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 192622,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11909,10 +12029,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 35022,
-     "ms": 302,
+     "ms": 392,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:12+00:00",
+     "at": "2026-12-31T04:19:37+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11922,7 +12042,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 35022,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11934,10 +12054,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 51068,
-     "ms": 436,
+     "ms": 580,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:14+00:00",
+     "at": "2026-12-31T04:19:39+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11947,7 +12067,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 51068,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11959,10 +12079,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 80759,
-     "ms": 439,
+     "ms": 578,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:15+00:00",
+     "at": "2026-12-31T04:19:41+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11972,7 +12092,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 80759,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11983,11 +12103,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 53324,
-     "ms": 442,
+     "bytes": 53326,
+     "ms": 710,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:17+00:00",
+     "at": "2026-12-31T04:19:43+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -11997,7 +12117,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 53324,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12009,10 +12129,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 64541,
-     "ms": 439,
+     "ms": 575,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:19+00:00",
+     "at": "2026-12-31T04:19:46+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12021,8 +12141,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 62457,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 64541,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12033,11 +12153,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 70367,
-     "ms": 440,
+     "bytes": 72169,
+     "ms": 571,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:21+00:00",
+     "at": "2026-12-31T04:19:48+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12046,8 +12166,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 72259,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 72169,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12059,10 +12179,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 101092,
-     "ms": 571,
+     "ms": 754,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:23+00:00",
+     "at": "2026-12-31T04:19:50+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12072,7 +12192,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 101092,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12084,10 +12204,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 69424,
-     "ms": 467,
+     "ms": 574,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:25+00:00",
+     "at": "2026-12-31T04:19:52+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12097,7 +12217,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 69424,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12109,10 +12229,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 81074,
-     "ms": 438,
+     "ms": 583,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:27+00:00",
+     "at": "2026-12-31T04:19:54+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12122,7 +12242,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 81074,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12134,10 +12254,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 80209,
-     "ms": 442,
+     "ms": 573,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:29+00:00",
+     "at": "2026-12-31T04:19:56+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12146,8 +12266,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 86994,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 80209,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12159,10 +12279,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 57047,
-     "ms": 544,
+     "ms": 568,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:31+00:00",
+     "at": "2026-12-31T04:19:58+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12171,8 +12291,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 53680,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 57047,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12184,10 +12304,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 57677,
-     "ms": 437,
+     "ms": 571,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:33+00:00",
+     "at": "2026-12-31T04:20:00+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12197,7 +12317,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 57677,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12209,10 +12329,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 59252,
-     "ms": 437,
+     "ms": 571,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:35+00:00",
+     "at": "2026-12-31T04:20:02+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12221,8 +12341,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 60648,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 59252,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12234,10 +12354,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 81919,
-     "ms": 454,
+     "ms": 572,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:37+00:00",
+     "at": "2026-12-31T04:20:04+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12246,8 +12366,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 82185,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 81919,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12259,10 +12379,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 23892,
-     "ms": 305,
+     "ms": 398,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:39+00:00",
+     "at": "2026-12-31T04:20:06+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12272,7 +12392,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 23892,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12284,10 +12404,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 66390,
-     "ms": 452,
+     "ms": 576,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:41+00:00",
+     "at": "2026-12-31T04:20:08+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12297,7 +12417,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 66390,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12309,10 +12429,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 66525,
-     "ms": 440,
+     "ms": 577,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:43+00:00",
+     "at": "2026-12-31T04:20:10+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12322,7 +12442,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 66525,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12334,10 +12454,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 75620,
-     "ms": 439,
+     "ms": 573,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:45+00:00",
+     "at": "2026-12-31T04:20:12+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12346,8 +12466,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 75164,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 75620,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12359,10 +12479,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 39127,
-     "ms": 319,
+     "ms": 391,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:46+00:00",
+     "at": "2026-12-31T04:20:14+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12372,7 +12492,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 39127,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12384,10 +12504,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 70407,
-     "ms": 468,
+     "ms": 574,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:48+00:00",
+     "at": "2026-12-31T04:20:16+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12396,8 +12516,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 71833,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 70407,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12409,10 +12529,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 68951,
-     "ms": 442,
+     "ms": 577,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:50+00:00",
+     "at": "2026-12-31T04:20:18+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12421,8 +12541,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 68412,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 68951,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12434,10 +12554,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 95867,
-     "ms": 461,
+     "ms": 565,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:52+00:00",
+     "at": "2026-12-31T04:20:20+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12446,8 +12566,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 92727,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 95867,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12459,10 +12579,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 35363,
-     "ms": 315,
+     "ms": 394,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:54+00:00",
+     "at": "2026-12-31T04:20:22+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12483,8 +12603,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 35182,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 35363,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12503,8 +12623,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 202252,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 201863,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12522,10 +12642,25 @@
      "class": "ok",
      "http": 200,
      "bytes": 201863,
-     "ms": 679,
+     "ms": 648,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:56+00:00",
+     "at": "2026-12-31T04:20:24+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
+  "https://www.gob.pe/institucion/rcc/informes-publicaciones": {
+   "actions": {
+    "github-actions": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 200132,
+     "ms": 779,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-31T04:20:27+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12545,7 +12680,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 303918,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12563,10 +12698,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 303918,
-     "ms": 338,
+     "ms": 1418,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:56+00:00",
+     "at": "2026-12-31T04:20:10+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12589,10 +12724,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 13085,
-     "ms": 2459,
+     "ms": 2484,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:54+00:00",
+     "at": "2026-12-31T04:20:14+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -12618,7 +12753,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 13085,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -12642,7 +12777,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 228590,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12660,10 +12795,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 228590,
-     "ms": 8796,
+     "ms": 9048,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:50+00:00",
+     "at": "2026-12-31T04:20:25+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12719,8 +12854,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 842697,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 857658,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12737,10 +12872,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 857658,
-     "ms": 109,
+     "ms": 369,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:42+00:00",
+     "at": "2026-12-31T04:20:11+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12752,10 +12887,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 736969,
-     "ms": 1323,
+     "ms": 1321,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:01:45+00:00",
+     "at": "2026-12-31T04:20:13+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12766,11 +12901,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 82984,
-     "ms": 615,
+     "bytes": 82568,
+     "ms": 977,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:44+00:00",
+     "at": "2026-12-31T04:20:12+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     },
@@ -12793,8 +12928,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 85187,
-     "at": "2026-12-30T03:52:50+00:00",
+     "bytes": 82568,
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12806,10 +12941,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 26,
+     "ms": 60,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:01:44+00:00",
+     "at": "2026-12-31T04:20:13+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12884,10 +13019,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25591,
+     "ms": 25021,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:03:20+00:00",
+     "at": "2026-12-31T04:20:53+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12934,10 +13069,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25603,
+     "ms": 25002,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:02:52+00:00",
+     "at": "2026-12-31T04:21:19+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -12984,10 +13119,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25594,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:02:25+00:00",
+     "at": "2026-12-31T04:21:46+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -13034,10 +13169,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25747,
+     "ms": 25026,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-31T03:03:47+00:00",
+     "at": "2026-12-31T04:22:12+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -13060,10 +13195,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1975,
-     "ms": 20,
+     "ms": 14,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-31T03:01:49+00:00",
+     "at": "2026-12-31T04:20:14+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
@@ -13073,7 +13208,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1975,
-     "at": "2026-12-30T03:52:50+00:00",
+     "at": "2026-12-31T03:52:14+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -13085,10 +13220,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 28,
+     "ms": 59,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T03:01:49+00:00",
+     "at": "2026-12-31T04:20:15+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
     }
