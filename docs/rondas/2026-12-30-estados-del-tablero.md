@@ -22,8 +22,8 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 1. La página podría quedar pidiendo sin fin. Does not apply: se pregunta quién hay una vez, y otra a los 5 minutos si nadie contesta.
 2. Lo interno de la primera podría verse con la segunda. Fixed: se borra de la memoria antes de preguntar.
 3. Un servidor de antes no conocería la cabecera. Does not apply: ya la comprueba en todas las rutas con sesión.
-4. Quien miraba ve un instante de «sesión vencida». Trade-off T900: dura lo que tarda una respuesta, y seguir mostrando lo anterior sería mezclar cuentas.
-5. Lo que la primera persona había elegido en el mapa se pierde. Trade-off T901: solo si cambia la cuenta; la misma persona sigue donde estaba.
+4. Quien miraba ve un instante de «sesión vencida». Trade-off T950: dura lo que tarda una respuesta, y seguir mostrando lo anterior sería mezclar cuentas.
+5. Lo que la primera persona había elegido en el mapa se pierde. Trade-off T951: solo si cambia la cuenta; la misma persona sigue donde estaba.
 
 **Descartada: bloquear la página y pedir que se ingrese otra vez.**
 
@@ -41,4 +41,4 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 4. Daría diagramas que no se desactualizan. Gap de la elegida: el documento se mantiene a mano.
 5. Se puede hacer después, máquina por máquina. Does not apply ahora.
 
-**Trade-offs.** T900: un instante sin datos al cambiar de cuenta. T901: al cambiar de cuenta se pierde lo elegido en el mapa.
+**Trade-offs.** T950: un instante sin datos al cambiar de cuenta. T951: al cambiar de cuenta se pierde lo elegido en el mapa.

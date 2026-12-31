@@ -555,7 +555,7 @@ def test_salir_sin_respuesta_tapa_los_datos_y_no_dice_que_cerro(abre, como):
 
 
 def test_salir_con_otra_cuenta_en_el_navegador_no_cierra_la_ajena(abre, base):
-    """El 409 de «otra cuenta» cuenta como cerrada: la sesión que queda no es la de quien salió."""
+    """Con el 409 de «otra cuenta» la sesión que queda no es la de quien salió: no se cierra, y se dice que sigue abierta."""
     una = abre("canales1")
     otra = una.context.new_page()
     otra.goto(base)
@@ -563,7 +563,7 @@ def test_salir_con_otra_cuenta_en_el_navegador_no_cierra_la_ajena(abre, base):
     otra.get_by_text("Sesión cerrada.").wait_for()
     entra(otra, "canales2")
     una.get_by_role("button", name="Salir").click()
-    una.get_by_text("Sesión cerrada.").wait_for()
+    una.get_by_text("sigue abierta la de otra cuenta").wait_for()
     assert api(otra, "me")["data"]["usuario"] == "canales2"
     una.reload()
     expect(una.locator("#t-quien")).to_have_text("canales2")
