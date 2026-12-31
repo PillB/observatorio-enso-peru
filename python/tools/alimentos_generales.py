@@ -16,6 +16,7 @@ from pathlib import Path
 
 import httpx
 
+from enso.nombre import UA
 from enso.tablero import alimentos_generales as arma
 from enso.tablero.ext_base import LIMA, FuenteCaida
 
@@ -39,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     pieza.add_argument("--mira", action="store_true", help="no escribe")
     args = pieza.parse_args(argv)
     hoy = datetime.now(LIMA).date()
-    with httpx.Client(timeout=120, follow_redirects=True) as cliente:
+    with httpx.Client(headers={"User-Agent": UA}, timeout=120, follow_redirects=True) as cliente:
         doc = arma.documento(json.loads(arma.LEIDO.read_text(encoding="utf-8")), {n: capa(cliente, n) for n in arma.CULTIVOS}, hoy)
     for x in doc["indicadores"]:
         print(f"{x['id']:22} {x['valor']} {x['unidad']}, al {x['hasta']}")

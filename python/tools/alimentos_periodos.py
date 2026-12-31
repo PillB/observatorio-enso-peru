@@ -17,6 +17,7 @@ from typing import Iterator
 
 import httpx
 
+from enso.nombre import UA
 from enso.tablero import alimentos_periodos as arma
 from enso.tablero import alimentos_siea as siea
 from enso.tablero.ext_base import LIMA, FuenteCaida
@@ -44,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     pieza.add_argument("--mira", action="store_true", help="no escribe")
     args = pieza.parse_args(argv)
     hoy = datetime.now(LIMA).date()
-    with httpx.Client(timeout=120) as cliente:
+    with httpx.Client(headers={"User-Agent": UA}, timeout=120) as cliente:
         doc = arma.documento(todo(cliente, siea.CIUDADES, hoy), todo(cliente, siea.PRECIOS_LIMA, hoy), todo(cliente, siea.INGRESO_LIMA, hoy), hoy)
     print(f"Precios al {doc['datosHasta']}, Lima al por mayor al {doc['mayorHasta']}, ingreso a Lima al {doc['limaHasta']}, {doc['saltados']} precios imposibles saltados")
     if not args.mira:
