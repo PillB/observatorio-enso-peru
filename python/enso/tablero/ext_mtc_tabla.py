@@ -14,7 +14,7 @@ from datetime import date
 from typing import Callable, Optional
 
 from ..textnorm import fold
-from .ext_base import FuenteCaida, ambito, codigo_dep, distritos
+from .ext_base import FuenteCaida, ambito, codigo_dep, codigo_provincia, distritos, provincias
 
 CSV = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/vias_mtc.csv"
 CLAVE = "vias-mtc.csv"
@@ -127,6 +127,12 @@ def _codigo(fila: dict) -> str:
     return fila["ubigeo"] if fila["ubigeo"].startswith(dep) and fila["ubigeo"] in distritos() else dep
 
 
+def _provincia(fila: dict) -> str:
+    """La de su código, que a veces llega solo hasta ahí, o la que diga su nombre."""
+    dep, codigo = codigo_dep(fila["departamento"]), fila["ubigeo"][:4]
+    return codigo if codigo.startswith(dep) and codigo in provincias() else codigo_provincia(dep, fila["provincia"], fila["distrito"])
+
+
 def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callable) -> dict:
     """La misma forma que ``ext_mtc._hecho``. Si el tramo cambió de estado, rige el reporte en que cambió; si no, la fecha del daño."""
     libro = _fecha(fila["fecha_evento"])
@@ -135,7 +141,7 @@ def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callabl
     familia, limite = clasifica(fila["estado"] == "interrumpido", relato)
     codigo = _codigo(fila)
     lugar = fila["distrito"] or fila["provincia"] or "lugar sin precisar"
-    return {"id": fila["codigo"], "codigo": codigo, "lugar": f"{lugar} ({ambito(codigo[:2])['nombre']})", "dia": dia, "libro": libro, "familia": familia,
+    return {"id": fila["codigo"], "codigo": codigo, "provincia": _provincia(fila), "lugar": f"{lugar} ({ambito(codigo[:2])['nombre']})", "dia": dia, "libro": libro, "familia": familia,
             "limite": limite, "via": NOMBRES.get(fila["ruta"], fila["ruta"]) or "Vía nacional", "km": _kilometros(fila, del_texto), "que": con_huaicos(limpia(fila["evento"])[:80] or "causa no dicha", relato),
             "tramo": limpia(fila["tramo"]), "alterna": limpia(fila["ruta_alterna"])}
 

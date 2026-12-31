@@ -305,7 +305,7 @@ def _fichas(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
     return ctx.capas["sunass-fichas"]
 
 
-def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], hasta: datetime, duran: dict[str, float]) -> tuple[list[dict], list[tuple[str, str]]]:
+def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], hasta: datetime, duran: dict[str, detalle.Seguidas]) -> tuple[list[dict], list[tuple[str, str]]]:
     """Los cortes que vienen. Si la tabla es vieja o una de sus horas no se lee faltan ellos, no los que ya están en curso."""
     if not fichas:
         return [], []
@@ -316,7 +316,7 @@ def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], 
         return [], [("tablero-fila-ilegible", f"no se listan los cortes anunciados: {exc}")]
 
 
-def _con_detalle(codigo: str, c: dict, ficha: Optional[dict], duran: dict[str, float]) -> dict:
+def _con_detalle(codigo: str, c: dict, ficha: Optional[dict], duran: dict[str, detalle.Seguidas]) -> dict:
     """Un corte en curso con su distrito. El color mide las horas sin agua: uno solo de desagüe no lo lleva."""
     uno = detalle.agrega(_uno(codigo, c), c, ficha, duran)
     return uno if _es_agua(c) else {**uno, "nivel": None}

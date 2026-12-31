@@ -55,6 +55,11 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
     assert.deepEqual([await con(43.9, 0.2), await con(44, 0.2), await con(45.2, 0.4)], ['pedida', 'en-curso', 'en-curso']);
   });
 
+  it('una de siempre en cola cuenta desde los 30 minutos: cuando arranque puede tocarle leer, y serían dos', async () => {
+    const con = async (leido, status) => (await decide({ leido, corridas: [corrida(2, { status, event: 'schedule' })] })).estado;
+    assert.deepEqual([await con(29.9, 'queued'), await con(30, 'queued'), await con(30, 'pending'), await con(30, 'in_progress')], ['pedida', 'en-curso', 'en-curso', 'pedida']);
+  });
+
   it('la encuentra aunque no sea la más nueva', async () => {
     assert.equal((await decide({ corridas: [corrida(1), corrida(3, { status: 'in_progress' })] })).estado, 'en-curso');
   });

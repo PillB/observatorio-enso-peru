@@ -19,3 +19,11 @@
 .r-ficha details > .r-paso { margin: 6px 0 0; padding: 0; border: 0; background: none; }
 #r-buscar { align-items: end; }
 #r-buscar .btn { align-self: end; }
+.r-ficha .r-opcion { display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: none; }
+.r-ficha fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 4px 12px; min-width: 0; }
+.r-ficha .r-paso p { margin: 0; }
+.r-ficha .r-paso p:empty { display: none; }
+.r-ficha .r-paso { grid-template-columns: minmax(0, 1fr); }
+.r-ficha .r-paso label { grid-template-columns: minmax(0, 1fr); }
+.r-ficha .r-paso :is(select, input:not([type="radio"], [type="checkbox"]), textarea) { width: 100%; min-width: 0; }
+.r-ficha .btn { height: auto; white-space: normal; }

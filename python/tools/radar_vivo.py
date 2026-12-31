@@ -2,6 +2,7 @@
 """El pronóstico de radar a 2 horas, en la computadora del Perú que guarda las imágenes del SENAMHI (docs/tormentas.md, D11).
 
     python3 radar_vivo.py --instalar    # en macOS, después de instalar tormentas_equipo.py y radar_senamhi.py
+    python3 radar_vivo.py --instalar --hasta 2027-01-13T10:00    # a esa hora de esta computadora deja de enviar y se quita sola
     python3 radar_vivo.py --estado | --quitar | --probar
 
 Cada 5 minutos mira si llegó una imagen nueva de Piura o de Lima. Si llegó, calcula y envía al tablero solo el resultado, nunca la imagen.
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import plistlib
 import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -24,6 +27,7 @@ from tools import equipo, radar_plan as plan  # noqa: E402
 UTC, AQUI = timezone.utc, Path(__file__).resolve().parents[1]
 ETIQUETA = "io.github.pillb.observatorio-enso.radar-vivo"
 CADA_S = 300
+HASTA = "ENSO_RADAR_HASTA"  # la fecha va en la tarea misma: mientras haya tarea hay fecha, aunque se borre o se dañe estado.json
 DESDE_MIN = 2  # corre dos minutos después que el que baja las imágenes: así alcanza la de esta vuelta y no espera cinco minutos más
 VIEJO = timedelta(minutes=70)  # sin enviar una imagen nueva por más de esto, --estado lo dice
 
@@ -133,6 +137,14 @@ def _envia(cuerpo: bytes) -> str:
         return ext_envio.envia(cuerpo, ext_envio.destino(te._sitio(), "radar"), clave, cliente)
 
 
+def termina(raiz: Path) -> int:
+    """No envía nada más y se quita. Si la computadora estaba apagada o dormida a esa hora, es lo primero que hace la vuelta siguiente."""
+    equipo.cambia_estado(raiz, termino=os.environ[HASTA])
+    equipo.cambia_estado(equipo.carpeta("radar"), vivo=False)
+    equipo.se_quita_sola(ETIQUETA)
+    return 0
+
+
 def una_vuelta(raiz: Path, imagenes: Path, envia: Callable[[bytes], str] = _envia, reloj: Callable[[], datetime] = lambda: datetime.now(UTC)) -> int:
     with equipo.turno(raiz) as es_mio:
         if not es_mio:
@@ -148,6 +160,7 @@ def una_vuelta(raiz: Path, imagenes: Path, envia: Callable[[bytes], str] = _envi
                     doc["ultimas"] = dict.fromkeys(plan.VIVOS, estado["desde"]) | leidas  # del que nunca llegó ninguna, desde cuándo se intenta
                     envia(_comprobado(doc, borrador))
                     estado["enviadas"] = leidas
+                    equipo.anota(raiz, reloj(), envio=leidas)
         except Exception as e:  # noqa: BLE001 — que --estado lo diga
             fallas.append(f"{type(e).__name__}: {e}")
         estado |= {"ultimaVuelta": f"{ahora:%Y-%m-%dT%H:%M:%SZ}", "avisos": avisos, "fallas": fallas}
@@ -157,16 +170,34 @@ def una_vuelta(raiz: Path, imagenes: Path, envia: Callable[[bytes], str] = _envi
     return 1 if fallas else 0
 
 
+def _hora(z: str) -> datetime:
+    return datetime.strptime(z + "+0000", "%Y-%m-%dT%H:%M:%SZ%z")
+
+
+def _dia_y_hora(z: str) -> str:
+    return f"{_hora(z).astimezone():%Y-%m-%d a las %H:%M}"
+
+
+def _hasta_cuando() -> list[str]:
+    try:
+        hasta = plistlib.loads(equipo.ruta_plist(ETIQUETA).read_bytes())["EnvironmentVariables"].get(HASTA)
+    except OSError:
+        return []
+    return [f"se quita sola el {_dia_y_hora(hasta)}"] if hasta else []
+
+
 def _al_dia(clave: str, enviada: Optional[str], ahora: datetime) -> tuple[str, bool]:
-    edad = enviada and ahora - datetime.strptime(enviada + "+0000", "%Y-%m-%dT%H:%M:%SZ%z")
+    edad = enviada and ahora - _hora(enviada)
     bien = bool(enviada) and -equipo.ADELANTE <= edad <= VIEJO
     return f"{'bien ' if bien else 'FALTA'}  {plan.RADARES[clave].nombre}: {f'última imagen enviada, {enviada}' if enviada else 'todavía no se envió ninguna imagen'}", bien
 
 
 def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
     e = equipo.lee_estado(raiz)
+    if e.get("termino"):
+        return [f"terminó, como se pidió: tenía permiso hasta el {_dia_y_hora(e['termino'])}"], True
     radares = [_al_dia(k, e.get("enviadas", {}).get(k), ahora) for k in plan.VIVOS]
-    lineas = [f"última vuelta: {e.get('ultimaVuelta', 'ninguna')}", *(x for x, _ in radares), *(f"falló: {f}" for f in e.get("fallas", [])), *(f"aviso: {a}" for a in e.get("avisos", []))]
+    lineas = [f"última vuelta: {e.get('ultimaVuelta', 'ninguna')}", *_hasta_cuando(), *(x for x, _ in radares), *(f"falló: {f}" for f in e.get("fallas", [])), *(f"aviso: {a}" for a in e.get("avisos", []))]
     return lineas, all(bien for _, bien in radares) and not e.get("fallas")
 
 
@@ -191,7 +222,7 @@ def _misma_version(aqui: Path, copia: Path, partes: Iterable[str]) -> bool:
     return all((x := copia / p.relative_to(aqui)).is_file() and x.read_bytes() == p.read_bytes() for p in archivos)
 
 
-def instala(raiz: Path) -> str:
+def instala(raiz: Path, hasta: Optional[datetime] = None) -> str:
     """Usa el programa y las bibliotecas que instaló ``tormentas_equipo.py``, y le dice al que guarda imágenes que mire Piura y Lima cada 10 minutos."""
     from tools import radar_senamhi, tormentas_equipo as te
     tormentas = equipo.carpeta("tormentas")
@@ -201,10 +232,13 @@ def instala(raiz: Path) -> str:
     if not _misma_version(AQUI, equipo.carpeta("radar") / "programa", radar_senamhi.PARTES):
         raise RuntimeError("primero hay que instalar esta misma versión de radar_senamhi.py")
     te.asegura_clave()
+    equipo.cambia_estado(raiz, termino=None)
     equipo.cambia_estado(equipo.carpeta("radar"), vivo=True)
     entorno = {"ENSO_TORMENTAS": str(tormentas), "ENSO_RADAR": str(equipo.carpeta("radar")), "ENSO_RADAR_VIVO": str(raiz)}
+    if hasta:
+        entorno[HASTA] = f"{hasta.astimezone(UTC):%Y-%m-%dT%H:%M:%SZ}"
     equipo.programa_tarea(ETIQUETA, equipo.plist(ETIQUETA, [str(python), str(programa)], CADA_S, raiz, entorno, DESDE_MIN))
-    return f"Programado cada {CADA_S // 60} minutos"
+    return "; ".join([f"Programado cada {CADA_S // 60} minutos", *_hasta_cuando()])
 
 
 def quita(_raiz: Path) -> str:
@@ -213,22 +247,39 @@ def quita(_raiz: Path) -> str:
     return "Ya no corre. Las imágenes se siguen guardando"
 
 
+def _mas_adelante(texto: str) -> datetime:
+    """Una hora de esta computadora. Una que ya pasó es un error de quien escribe: se instalaría y se quitaría."""
+    hasta = datetime.fromisoformat(texto).astimezone()
+    if hasta <= datetime.now(UTC):
+        raise argparse.ArgumentTypeError(f"{texto} ya pasó")
+    return hasta
+
+
+def _corre_una(raiz: Path, imagenes: Path) -> int:
+    hasta = os.environ.get(HASTA)
+    return termina(raiz) if hasta and datetime.now(UTC) >= _hora(hasta) else una_vuelta(raiz, imagenes)
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     p = argparse.ArgumentParser(description="Calcula el pronóstico de radar a 2 horas y lo envía al tablero.")
     una = p.add_mutually_exclusive_group()
     for opcion in ("instalar", "quitar", "estado", "probar"):
         una.add_argument(f"--{opcion}", dest="que", action="store_const", const=opcion)
-    que, raiz, imagenes = p.parse_args(argv).que, equipo.carpeta("radar_vivo"), equipo.carpeta("radar")
+    p.add_argument("--hasta", type=_mas_adelante, metavar="AAAA-MM-DDTHH:MM", help="con --instalar: cuándo se quita sola")
+    a, raiz, imagenes = p.parse_args(argv), equipo.carpeta("radar_vivo"), equipo.carpeta("radar")
+    que = a.que
+    if a.hasta and que != "instalar":
+        p.error("--hasta va con --instalar")
     if que in ("instalar", "quitar"):
         if sys.platform != "darwin":
             p.error("la instalación está hecha solo para macOS")
-        print({"instalar": instala, "quitar": quita}[que](raiz))
+        print(instala(raiz, a.hasta) if que == "instalar" else quita(raiz))
         return 0
     if que == "estado":
         lineas, bien = informe(raiz, datetime.now(UTC))
         print("\n".join(lineas))
         return 0 if bien else 1
-    return prueba(imagenes) if que == "probar" else una_vuelta(raiz, imagenes)
+    return prueba(imagenes) if que == "probar" else _corre_una(raiz, imagenes)
 
 
 if __name__ == "__main__":

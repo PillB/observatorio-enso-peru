@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -118,6 +119,28 @@ def _mira(periodo: str) -> str:
         localStorage.getItem('enso-tablero-preferencias-v1') || localStorage.setItem('enso-tablero-preferencias-v1', JSON.stringify({guarda})); }}"""
 
 
+#: Una vuelta por la cola de la página: vuelve cuando terminó lo que estaba haciendo.
+VUELTA = "() => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); })"
+
+
+def asentada(page) -> None:
+    """Espera a que la página termine de leer: con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo.
+
+    ``networkidle`` lo sabe después de medio segundo sin pedidos, y se espera en cada carga.
+    En Chromium se mira lo mismo sin esa pausa: nada por leer en tres vueltas seguidas de su cola. Los otros motores siguen como estaban."""
+    if page.context.browser.browser_type.name != "chromium":
+        try:
+            page.wait_for_load_state("networkidle")
+        except PlaywrightTimeout:  # Firefox pierde a veces el aviso; lo que importa es que no quede nada por leer
+            assert not page.pendientes, f"la página no terminó de leer: {sorted(r.url for r in page.pendientes)}"
+        return
+    hasta, quietas = time.monotonic() + 30, 0
+    while quietas < 3:
+        page.evaluate(VUELTA)
+        quietas = 0 if page.pendientes else quietas + 1
+        assert time.monotonic() < hasta, f"la página no terminó de leer: {sorted(r.url for r in page.pendientes)}"
+
+
 @pytest.fixture
 def abre(browser, sitio, request):
     """abre(docs, …) → (página, api). Falla si la página deja un error en la consola o pide algo a un tercero."""
@@ -131,10 +154,10 @@ def abre(browser, sitio, request):
         page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
-        pendientes = set()
-        page.on("request", pendientes.add)
+        page.pendientes = set()
+        page.on("request", page.pendientes.add)
         for fin in ("requestfinished", "requestfailed"):
-            page.on(fin, pendientes.discard)
+            page.on(fin, page.pendientes.discard)
         page.clock.install(time=ahora)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
@@ -142,10 +165,7 @@ def abre(browser, sitio, request):
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
-        try:
-            page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
-        except PlaywrightTimeout:  # Firefox pierde a veces el aviso; lo que importa es que no quede nada por leer
-            assert not pendientes, f"la página no terminó de leer: {sorted(r.url for r in pendientes)}"
+        asentada(page)
         return page, api
 
     yield _abre
@@ -525,6 +545,34 @@ def test_el_detalle_de_agua_tiene_resumen_y_mapa(abre, ancho, alto):
     assert page.locator(".tb-horario tbody tr").count() == 4
     assert page.evaluate("document.activeElement.dataset.agua") == "mapa"
     assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def _cerro_azul() -> dict:
+    """Los dos registros de Cerro Azul de diciembre de 2026, corridos a la hora de esta prueba: van 701 horas y faltan 148."""
+    docs, inicio, medio, fin = _cortes(), *(AHORA + timedelta(hours=h) for h in (-701, -360, 148))
+    largo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "corte-imprevisto:150103")
+    dia = lambda t: f"{t.astimezone(LIMA):%d/%m %H:%M}"  # noqa: E731
+    largo |= {"nombre": largo["nombre"].replace(f"{AHORA.astimezone(LIMA):%d/%m} 23:55", dia(fin)), "datosHasta": f"{medio.astimezone(timezone.utc):%Y-%m-%dT%H:%M:%SZ}",
+              "ambito": {"nivel": "distrito", "codigo": "150504", "nombre": "Cerro Azul (Cañete, Lima)"}, "nivel": {**largo["nivel"], "texto": f"849 horas seguidas, del {dia(inicio)} al {dia(fin)} en 2 registros"}}
+    return docs
+
+
+def _cabe(page) -> bool:
+    return page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_corte_mas_largo_se_explica_entero_en_la_portatil_y_en_el_telefono(abre, ancho, alto):
+    page, _ = abre(_cerro_azul(), "#/detalle/agua", ancho=ancho, alto=alto)
+    dato = page.locator(".tb-dato", has_text="el más largo")
+    dice = " ".join(dato.inner_text().split())
+    assert dice.startswith("35 días en Cerro Azul, del ") and dice.endswith("van 29 días y faltan 6 días, según lo anunciado; junta 2 registros seguidos de la misma zona")
+    assert dato.evaluate("(e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1"), "se lee entero"
+    assert _cabe(page)
+    page.click("[data-agua=mapa]")
+    assert "en 2 registros seguidos de la misma zona" in page.locator("[data-id='corte-imprevisto:150103']").inner_text()
+    assert _cabe(page)
 
 
 def _vias() -> dict:
