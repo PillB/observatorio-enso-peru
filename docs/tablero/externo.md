@@ -273,8 +273,11 @@ uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo an
 camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
 Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
 `avisos-lluvia:PE` trae `nuevos`, los avisos de lluvia por el día en que empezaron, y `rojos`, 1 en cada día en que algún distrito tuvo uno rojo: la suma son días y no avisos.
+`deptos` trae la misma cuenta en cada departamento, hasta el mismo día: `{"desde": "2026-12-01", "son": {"15": [22, 19, …]}}`. Sale solo de las tablas, sin la referencia: del agua se sabe por departamento desde el 1 de
+diciembre, y por eso `desde` puede ser posterior al del país. Un corte de luz que toca dos departamentos cuenta en los dos. El departamento de una vía sale de `vias_mtc.csv`; si esa tabla no llega, no va `deptos`.
 
-**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. Su lector las
+**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. También las del COEN, que
+cuentan cada emergencia por el día en que ocurrió, y los lugares con falta de medicinas, que cuentan una vez el mismo hospital. Su lector las
 manda hechas, cada una con `valor`, `desde` y `hasta`: `temporada` (desde el 1 de noviembre), `mes` (28 días) y `semana` (7). `minimo: true` se escribe «al menos», y `nota` (60 letras como
 máximo) va junto al valor: «sin confirmar». Un periodo que no se sabe no se manda, y la pantalla deja la última lectura. No llevan variación, porque no hay con qué comparar. Si una fila trae
 `periodos` y `serie`, manda `periodos`.

@@ -68,7 +68,15 @@ const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-
 /** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
-const queEs = (x) => html`${x.hay && CERTEZA[x.certeza] ? html`<abbr class="tb-certeza tb-c-${x.certeza}" title="${proyeccion(x)}">${CERTEZA[x.certeza]}</abbr> ` : ''}${x.formula ? html`<em class="tb-mia">Fórmula propia</em> ` : ''}`;
+/** «Hoy» delante de lo que no cambia con el periodo elegido: sin decirlo, parecía el total de ese periodo. Va con el nombre corto, para que la tarjeta no pase a otro renglón. */
+const NO_CAMBIA = 'Es lo de ahora: no cambia con el periodo, porque su fuente no da cuánto hubo antes';
+function rotuloDe(x) {
+  const proyecta = x.certeza !== 'ocurre', dice = [CERTEZA[x.certeza], x.deAhora && (proyecta ? 'hoy' : 'Hoy')].filter(Boolean).join(' ');
+  return dice && html`<abbr class="tb-certeza tb-c-${x.certeza}${x.deAhora ? ' tb-de-hoy' : ''}" title="${[proyeccion(x), x.deAhora && NO_CAMBIA].filter(Boolean).join('. ')}">${dice}</abbr> `;
+}
+/** En la sala, «Hoy libres para dengue» pasaba a otro renglón con la letra de GitHub y la pantalla se salía 7 px. Va al lado de «camas libres». */
+const enLaSala = (x) => (x.deAhora ? deLejos(x).replace(/^libres para /, 'para ') : deLejos(x));
+const queEs = (x) => html`${x.hay ? rotuloDe(x) : ''}${x.formula ? html`<em class="tb-mia">Fórmula propia</em> ` : ''}`;
 /** «prom. −439» y «al menos; desde 27 nov». */
 const une = (a, b) => [a, b].filter(Boolean).join(/\.$/.test(a || '') ? ' ' : '; ');
 /** El renglón de abajo. En las enfermedades, cuántos departamentos van en rojo cabe ahí; en los demás va junto a qué se cuenta. */
@@ -78,7 +86,7 @@ const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCor
   : html`${peores(x.semaforo)}<small>${sinPartir(une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, deLejos(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -383,7 +391,7 @@ export function listaDe(numero, filas, ahora, solo = '') {
   if (!donde.lugares.length) return html`<p class="tb-vacio">${numero.hay || !numero.motivo ? donde.vacio : `Sin dato: ${numero.motivo}.`}</p>`;
   const elige = (codigo, texto) => html`<button type="button" class="tb-capa" data-lista="${numero.id}${codigo ? `:${codigo}` : ''}" aria-pressed="${String(codigo === solo)}">${texto}</button>`;
   return html`<div class="tb-capas" role="group" aria-label="Qué departamento">${deCuandoSon(numero, filas)}${elige('', 'Todos')}${deptos.map((x) => elige(x.codigo, `${x.nombre} ${x.dice}`))}</div>
-    <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
+    <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, numero.deAhora && `${NO_CAMBIA}.`, giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Departamento</th><th scope="col">Provincia</th><th scope="col">Distrito o lugar</th><th scope="col">Qué dice la fuente</th><th scope="col">Desde o corte</th><th scope="col">Fuente</th></tr></thead><tbody>${van.map((x) => filaLugar(x, ahora, Boolean(numero.boletin)))}</tbody></table></div>`;
 }
 /** Un número dentro de su tema: cuánto es, en cuántos departamentos está en rojo, si su tarjeta no lo dice, y en cuáles hay. */
