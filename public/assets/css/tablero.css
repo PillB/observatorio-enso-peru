@@ -1080,3 +1080,11 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-plegada > header { flex-wrap: wrap; }
 .tb-peor { font-size: 0.78rem; text-align: center; }
 .tb-peor-solo, .tb-panel:not(.tb-plegada) .tb-peor { display: none; }
+
+/* El indicador elegido usa una fila flexible: el porcentaje no invade la «i» ni
+   la cifra, incluso con zoom de texto. La predicción no usa color de alerta. */
+html:not(.tb-sala) .tb-kpi-elegido { flex-wrap: wrap; row-gap: 0.15rem; }
+html:not(.tb-sala) .tb-kpi-elegido > .tb-num { flex: 1 1 calc(100% - 32px); min-width: 0; }
+html:not(.tb-sala) .tb-kpi-elegido > .tb-giro { position: static; width: auto; max-width: 100%; margin: 0; font-family: inherit; font-size: var(--tb-s); text-align: left; overflow-wrap: anywhere; }
+.tb-pronostico-num { color: var(--fg-2); font-size: var(--tb-s); line-height: 1.2; overflow-wrap: anywhere; }
+.tb-sala .tb-pronostico-num, .tb-sala .tb-giro-cifra { display: none; }

@@ -11,7 +11,7 @@ import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { medidaDe, SACA } from './medidas.js';
 import { CASOS_MINIMOS } from './modelo1.js';
 import { conCuantos, alPais, cerrada, contraElAno, crecimiento, desdeInicio, hastaDe, quizasLlega, SEMANAS, serieDe, sinElPais, sumaSeries, TEMPORADA } from './serie.js';
-import { desdeAntes } from './temas.js';
+import { cambioElegido } from './tendencia-indicador.js';
 import { fechaCorta } from './tiempo.js';
 
 const NIVELES = { 1: 'amarillo o más alto', 2: 'naranja o rojo', 3: 'rojo' };
@@ -406,7 +406,7 @@ export function listo(m, filas) {
   if (con.falta !== undefined) return sinDato(comun, m.que, con.falta);
   const [pais] = con.son, v = valorDe(m, pais), de = m.parte && pais.denominador !== null ? `de ${fmtNumber(pais.denominador, 1)}` : '';
   if (v === null) return sinDato(comun, m.que, 'La fuente no dio el total');
-  const cambio = comparaAyer(m) ? desdeAntes(pais, !m.mejora) : null; // un acumulado del año siempre sube: no es que empeore
+  const cambio = cambioElegido(m, pais);
   return { ...comun, valor: v, grande: cifraDe(m, v), que: m.que, cambio, hay: true, viejo: con.viejo, extra: junta([de, deCuando(con.son), puedeSubir(pais) && PUEDE_SUBIR, con.viejo && 'dato atrasado']), deSemana: Boolean(semana(con.son)), hora: pais.datosHasta, quien: pais.institucion, usa: [pais], donde: dondeEsta(m, {}, todosLos(m, [], filas)) };
 }
 

@@ -58,6 +58,14 @@ Focus areas, in order: methodological and scientific correctness (index definiti
 thresholds, provenance), state-of-the-art practice, then usability, intuitiveness of the user flow and
 quality-of-life features (freshness and provenance visible, uncertainty labelled, accessible, works on a phone).
 
+For a predictive KPI, validate the exact forecast horizon with chronological rolling origins,
+compare against a simple baseline using the same data and metric, and publish the training cutoff,
+target dates, units, validation error and limitations. Never treat missing or suppressed periods as zero,
+mix accumulation with incidence, or present a forecast as an official alert. The tests must reproduce
+a personalization change and verify that the same indicator retains its observed change and prediction.
+Eligibility must be recalculated from each fresh publication: test insufficient history → sufficient closed
+history → forecast without manual configuration, and regression to unavailable when continuity is lost.
+
 ## 2. Rounds: plan, pre-execute, implement, retrospect
 
 Each task is done in rounds. **Every round ends with a test that would fail without that round's change.**
