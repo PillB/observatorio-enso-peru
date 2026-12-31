@@ -1,6 +1,7 @@
 // Un reporte abierto en la consola: lo que dice, dónde pasó, qué se hizo y, para quien clasifica, qué sigue.
 import { ARREGLOS, ESTADOS, MOTIVOS, pasosDesde } from './reportes-estados.js';
-import { ahoraZ, aLima, api, aUtc, cuando, h, pon, urlDe } from './tablero-piezas.js';
+import { dichoPrueba, publicadaAhora, volverAProbar } from './reportes-prueba.js';
+import { aLima, api, aUtc, cuando, h, pon, urlDe } from './tablero-piezas.js';
 import { CATEGORIAS, GRAVEDADES, NOMBRE_VISTA } from '../assets/js/reportar/reporte.js';
 
 export const qa = (ruta, body) => api(`../qa/${ruta}`, body);
@@ -33,8 +34,9 @@ const DUPLICADO = (d) => (d.oculto ? 'Duplicado de un reporte que su cuenta no p
 const arregloDe = ({ tipo, hora, que }) => `Arreglo ${tipo === 'dato' ? `del dato (${que})` : 'del sitio'}: se ve desde ${cuando(hora)}.`;
 
 const HECHO = {
-  estado: (d) => [`Pasó a ${nombreEstado(d.a)}`, d.motivo && nombre(MOTIVOS, d.motivo), d.duplicadoDe && `N.º ${d.duplicadoDe}`, d.porque].filter(Boolean).join(': '),
+  estado: (d) => [`Pasó a ${nombreEstado(d.a)}`, d.motivo && nombre(MOTIVOS, d.motivo), d.duplicadoDe && `N.º ${d.duplicadoDe}`, d.solo && 'sin otra persona que pudiera cerrarlo', d.porque].filter(Boolean).join(': '),
   nota: (d) => `Nota: ${d.nota}`,
+  prueba: dichoPrueba,
   captura: () => 'Agregó una captura',
   'borra-texto': () => 'Borró el texto y las capturas',
 };
@@ -43,8 +45,14 @@ const hechos = (r) => r.hechos.length > 0 && [h('h3', {}, 'Qué se hizo'), h('ol
 // --- Qué sigue ------------------------------------------------------------------------------------------------------------
 
 const campo = (rotulo, control) => h('label', {}, rotulo, control);
-const elige = (name, opciones, vacio) => h('select', { name }, h('option', { value: '' }, vacio), opciones.map(([v, t]) => h('option', { value: v }, t)));
+const elige = (name, opciones, vacio, mas = {}) => h('select', { name, ...mas }, h('option', { value: '' }, vacio), opciones.map(([v, t]) => h('option', { value: v }, t)));
 const porque = (rotulo) => campo(rotulo, h('textarea', { name: 'porque', rows: 2, maxlength: 1000 }));
+
+/** Con la hora de la publicación que se ve ahora, y no la del reloj: ninguna prueba de esta publicación valdría. */
+function conHoraDelSitio(x) {
+  publicadaAhora().then((p) => { if (p && !x.value) x.value = aLima(p); });
+  return x;
+}
 
 /** Los campos de cada paso, y cómo se vuelven lo que espera el servidor. */
 const PASOS = {
@@ -52,20 +60,22 @@ const PASOS = {
   en_curso: { boton: (de) => (de === 'por_probar' ? 'Todavía pasa: volver a «En curso»' : 'Poner en curso'), campos: () => [], datos: () => ({}) },
   por_probar: {
     boton: () => 'Pasar a «Por probar»',
-    campos: () => [campo('De qué es el arreglo', elige('tipo', ARREGLOS, 'Elija…')), campo('Qué fuente o indicador se corrigió (si es del dato)', h('input', { name: 'que', maxlength: 200 })),
-      campo('Desde qué hora se ve ya bien (hora de Lima)', h('input', { name: 'hora', type: 'datetime-local', value: aLima(ahoraZ()) }))],
+    campos: () => [h('p', {}, 'Páselo recién cuando el arreglo ya se vea en el sitio. La hora de abajo es la de la publicación de ahora: si se veía desde antes, cámbiela.'),
+      campo('De qué es el arreglo', elige('tipo', ARREGLOS, 'Elija…')), campo('Qué fuente o indicador se corrigió (si es del dato)', h('input', { name: 'que', maxlength: 200 })),
+      campo('Desde qué hora se ve ya bien (hora de Lima)', conHoraDelSitio(h('input', { name: 'hora', type: 'datetime-local' })))],
     datos: (f) => ({ arreglo: { tipo: f.tipo.value, que: f.que.value, hora: f.hora.value ? aUtc(f.hora.value) : '' } }),
   },
   cerrado: {
     boton: () => 'Cerrar',
-    campos: () => [campo('Motivo', elige('motivo', MOTIVOS, 'Elija…')), campo('Número del otro reporte (si es duplicado)', h('input', { name: 'duplicadoDe', inputmode: 'numeric', maxlength: 9 })), porque('Por qué se cierra')],
-    datos: (f) => ({ motivo: f.motivo.value, porque: f.porque.value, duplicadoDe: Number(f.duplicadoDe.value) || null }),
+    campos: (de, administra) => [campo('Motivo', elige('motivo', MOTIVOS.filter(([m]) => m !== 'arreglado' || de === 'por_probar'), 'Elija…')), campo('Número del otro reporte (si es duplicado)', h('input', { name: 'duplicadoDe', inputmode: 'numeric', maxlength: 9 })), porque('Por qué se cierra'),
+      administra && de === 'por_probar' && h('label', { class: 'r-opcion' }, h('input', { type: 'checkbox', name: 'solo' }), 'No hay otra persona que pueda cerrarlo como arreglado')],
+    datos: (f) => ({ motivo: f.motivo.value, porque: f.porque.value, duplicadoDe: Number(f.duplicadoDe.value) || null, solo: f.solo?.checked === true }),
   },
 };
 
 /** Un paso es un formulario plegado; el que no pide nada es un botón. `envia(ruta, datos)` guarda y vuelve a pintar. */
-function paso(r, a, envia) {
-  const p = PASOS[a], campos = p.campos(r.estado), boton = p.boton(r.estado);
+function paso(r, a, envia, administra) {
+  const p = PASOS[a], campos = p.campos(r.estado, administra), boton = p.boton(r.estado);
   const f = h('form', { onsubmit: (ev) => { ev.preventDefault(); envia('estado', { a, ...p.datos(f.elements) }, f); } }, campos, h('div', { class: 'gc-actions' }, h('button', { type: 'submit', class: 'btn btn-primary' }, boton)));
   if (!campos.length) return f;
   f.className = 'r-paso';
@@ -85,14 +95,14 @@ function borra(envia) {
   return h('div', { class: 'gc-actions' }, b);
 }
 
-const acciones = (r, envia) => [h('h3', {}, 'Qué sigue'), pasosDesde(r.estado).map((a) => paso(r, a, envia)), nota(envia), !r.borrado && borra(envia)];
+const acciones = (r, envia, administra) => [h('h3', {}, 'Qué sigue'), pasosDesde(r.estado).map((a) => paso(r, a, envia, administra)), nota(envia), !r.borrado && borra(envia)];
 
-/** El reporte entero. `clasifica`: si la cuenta puede cambiarlo. */
-export function ficha(r, { clasifica, envia, vuelve }) {
+/** El reporte entero. `clasifica`: si la cuenta puede cambiarlo; `administra`: si puede cerrarlo sin otra persona. */
+export function ficha(r, { clasifica, administra, envia, vuelve }) {
   return pon(h('article', { class: 'gc-card r-ficha' }),
     h('button', { type: 'button', class: 'btn', onclick: vuelve }, 'Volver a la lista'),
     h('h2', { tabindex: '-1' }, r.titulo), h('p', { class: 'gc-meta' }, resumen(r)), h('p', {}, marcas(r).filter(Boolean).flatMap((x) => [x, ' '])),
     r.duplicadoDe && h('p', {}, DUPLICADO(r.duplicadoDe)), r.arreglo && h('p', {}, arregloDe(r.arreglo)),
     parrafo('Qué pasó', r.paso), parrafo('Qué esperaba ver', r.esperado), parrafo('Cómo repetirlo', r.pasos),
-    capturas(r), h('h3', {}, 'Dónde pasó'), contexto(r), hechos(r), clasifica && acciones(r, envia), h('p', { class: 'gc-error', role: 'alert' }));
+    capturas(r), h('h3', {}, 'Dónde pasó'), contexto(r), hechos(r), r.estado === 'por_probar' && volverAProbar(r, envia), clasifica && acciones(r, envia, administra), h('p', { class: 'gc-error', role: 'alert' }));
 }

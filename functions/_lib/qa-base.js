@@ -61,7 +61,7 @@ export async function elReporte(db, s, n) {
 
 // --- Topes --------------------------------------------------------------------------------------------------------------
 
-const POR_CONEXION = 5, POR_RED = 30, PUBLICO_AL_DIA = 150, CUENTA_POR_HORA = 20, CUENTA_AL_DIA = 60;
+const POR_CONEXION = 5, POR_RED = 30, PUBLICO_AL_DIA = 150, CUENTA_POR_HORA = 20, CUENTA_AL_DIA = 60, PRUEBAS_AL_DIA = 60;
 
 /** Suma uno si todavía hay lugar. Uno rechazado no mueve el contador. */
 async function toma(db, periodo, k, max) {
@@ -96,6 +96,9 @@ export async function sinLugar(db, env, { cuenta, ip }) {
     [DIA(ahora), 'publico', PUBLICO_AL_DIA, 'Hoy ya se recibieron muchos reportes. El suyo sigue en este navegador: envíelo mañana.'],
   ]);
 }
+
+/** ¿Puede anotar otra prueba? Sesenta al día por cuenta: cada una es una fila que queda. */
+export const lugarParaProbar = (db, cuenta) => primeroLleno(db, [[DIA(nowIso()), `prueba:${cuenta}`, PRUEBAS_AL_DIA, 'Ya anotó 60 pruebas hoy. Siga mañana.']]);
 
 // --- Hechos -------------------------------------------------------------------------------------------------------------
 

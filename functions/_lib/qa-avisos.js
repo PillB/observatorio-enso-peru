@@ -46,6 +46,12 @@ async function manda(env, db, clave) {
 
 const ultimo = (db) => db.prepare("SELECT clave, enviado FROM avisos WHERE clave LIKE 'dano-publico:%' ORDER BY pedido DESC LIMIT 1").first();
 
+/** El correo de esta hora ya salió, antes que este reporte: el suyo va en el que sigue, o mañana si ya salieron los de hoy (el día es UTC). */
+async function elSiguiente(db) {
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM avisos WHERE clave LIKE 'dano-publico:%' AND pedido >= ?").bind(`${nowIso().slice(0, 10)}T00:00:00Z`).first();
+  return n < PUBLICO_AL_DIA ? 'despues' : 'manana';
+}
+
 /**
  * Al llegar un reporte que puede hacer daño: ¿salió el correo? La persona tiene que saberlo, para avisar por otra vía si no. Que falle
  * el correo no pierde el reporte, que ya está guardado.
@@ -56,7 +62,7 @@ export async function pideAviso(env, f) {
     await pideDano(db, f, 0).run();
     const u = f.cuenta === null ? await ultimo(db) : { clave: `dano:${f.n}:0`, enviado: null };
     if (!u) return false;
-    return u.enviado !== null || await manda(env, db, u.clave);
+    return u.enviado !== null ? await elSiguiente(db) : await manda(env, db, u.clave);
   } catch (e) {
     console.error('qa', 'aviso', String(e?.name || 'Error'));
     return false;
