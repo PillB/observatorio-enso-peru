@@ -28,10 +28,10 @@ Otras rutas:
 
 Cómo podría estar mal:
 
-1. El rango se lee como el mínimo y el máximo posibles. Trade-off T943.
+1. El rango se lee como el mínimo y el máximo posibles. Trade-off T923.
 2. El nivel actual no tiene precedente en la historia. Fixed: `sinPrecedente` lo marca, y quien lo muestra tiene que decirlo.
-3. La regla se quedó corta en octubre y noviembre de 2026. Trade-off T944.
-4. Las reglas para publicar se fijaron después de un primer ensayo. Trade-off T945.
+3. La regla se quedó corta en octubre y noviembre de 2026. Trade-off T924.
+4. Las reglas para publicar se fijaron después de un primer ensayo. Trade-off T925.
 5. La historia mezcla dos fuentes: OpenDengue hasta 2025 y la sala en 2026. Fixed: se comparan cambios de una semana a otra, no niveles de dos fuentes.
 6. En Navidad se notifica más tarde que lo que simula la prueba. Gap: la semana 52 se cierra en enero; el registro lo dirá.
 7. Alguien cambia la regla y no rehace la prueba. Fixed: `test_lo_guardado_es_lo_que_da_la_prueba` recalcula el archivo entero.
@@ -39,10 +39,10 @@ Cómo podría estar mal:
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|
-| T943 | Un rango que acierta unas 8 de cada 10 veces | 2 de cada 10 veces los casos caen fuera, y suele ser cuando más importa | Uno de 95 % sería tan ancho que no sirve |
-| T944 | Una regla corta y revisable | Se queda corta si la epidemia acelera más que lo habitual | Ganó en las temporadas que no vio, y se comprueba cada semana |
-| T945 | Publicar solo con 10 % de mejora, 70 % de acierto y 5 veces de ancho | Son un juicio nuestro, fijado después de mirar un primer ensayo | Sin un límite escrito, el segundo mes habría salido con 9,6 veces de ancho |
-| T946 | Un mes y no dos | No cumple entero lo pedido | El segundo gana a «sigue igual» en promedio, pero su rango no deja decidir nada |
-| T947 | Guardar la historia de OpenDengue en el repositorio | Ese archivo sigue con CC BY-SA 4.0, aparte de la licencia del resto | La prueba se puede repetir sin red. La página de sus datos dice CC BY 4.0 y su artículo, CC BY-SA: se cumple la más exigente |
+| T923 | Un rango que acierta unas 8 de cada 10 veces | 2 de cada 10 veces los casos caen fuera, y suele ser cuando más importa | Uno de 95 % sería tan ancho que no sirve |
+| T924 | Una regla corta y revisable | Se queda corta si la epidemia acelera más que lo habitual | Ganó en las temporadas que no vio, y se comprueba cada semana |
+| T925 | Publicar solo con 10 % de mejora, 70 % de acierto y 5 veces de ancho | Son un juicio nuestro, fijado después de mirar un primer ensayo | Sin un límite escrito, el segundo mes habría salido con 9,6 veces de ancho |
+| T926 | Un mes y no dos | No cumple entero lo pedido | El segundo gana a «sigue igual» en promedio, pero su rango no deja decidir nada |
+| T927 | Guardar la historia de OpenDengue en el repositorio | Ese archivo sigue con CC BY-SA 4.0, aparte de la licencia del resto | La prueba se puede repetir sin red. La página de sus datos dice CC BY 4.0 y su artículo, CC BY-SA: se cumple la más exigente |
 
 **Queda.** Mostrarla en el Tablero: su lugar se acuerda antes de escribir la vista. La primera comprobación con casos reales será en febrero de 2027.
