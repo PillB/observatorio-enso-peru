@@ -16,6 +16,7 @@
 | R7, la misma falla en otro lugar | «Emergencias abiertas», que ya está publicada, también bajaba si la búsqueda dejaba de traer una norma. La memoria va en `ext_minem` y sirve a las dos | `test_la_busqueda_que_deja_de_traer_normas_nuevas_se_avisa_y_la_cuenta_del_pais_no_baja` |
 | R7, daños a propósito | 39 en el código nuevo, con los seis que esa revisión vio pasar sin falla: los 39 hacen fallar alguna prueba | `test_una_nota_sale_desde_su_hora_y_por_catorce_dias`, `test_de_ocho_notas_salen_las_seis_mas_nuevas_y_se_dice_cuantas_no` |
 | R7, después de unirla | El registro de la corrida no decía qué se leyó, y la parte pública no lleva este bloque: no había cómo comprobar la primera lectura. Ahora dice en una línea cuántas normas y notas llegaron, qué rige y cuántos días no se saben | `test_el_registro_dice_cuanto_se_leyo_y_que_dias_no_se_saben`, `test_el_registro_no_llama_cero_a_las_notas_que_no_llegaron` |
+| R7, el cero callado | Si la primera lista llegaba sin la norma más nueva, el dato decía 0 sin decir por qué, aquí y en «Emergencias abiertas». Rutas comparadas: escribir en el código las normas que debían venir (envejece, y justo cuando la memoria se pierde meses después), poner solo un aviso junto al 0 (quien no lo lea ve un cero) o no dar la cifra hasta tener otra lectura con que comparar. Se eligió la última | `test_la_primera_lista_que_llega_sin_su_norma_mas_nueva_no_dice_cero`, `test_si_la_primera_lista_llega_cortada_o_no_llega_no_se_sabe_y_se_dice_por_que`, `test_una_lista_entera_y_sin_emergencias_es_un_cero_de_verdad`, `test_tras_mas_de_tres_dias_sin_leer_hace_falta_otra_lectura`, `test_si_la_segunda_lectura_falla_la_primera_sigue_sin_confirmar` |
 | R8 | Las fuentes, la maqueta y lo que no se pudo comprobar, en `docs/tablero/servicios-esenciales.md` | Sin prueba: es documentación |
 
 ## Qué se eligió y qué cuesta
@@ -31,5 +32,6 @@
 | T916 | Una norma leída se guarda un año, aunque la búsqueda ya no la traiga | Unos 16 kB más en la memoria del robot. Si el MINEM borrara una por error suyo, seguiría contando hasta que otra la termine |
 | T917 | Una norma que no se entiende quita los ceros de todos los productos desde ese día | Una norma sin texto que no trata de esto también los quita, hasta que llegue con su texto |
 | T918 | El bloque se comprueba contra su contrato antes de ponerlo en el documento | Si no cumple, la corrida sale sin él y el registro dice dónde falló |
+| T919 | Sin otra lectura de los tres días anteriores, la cuenta de emergencias dice «s/d» y su motivo | Una hora sin cifra la primera vez, o si el robot pierde su memoria o pasa tres días sin leer. Dos lecturas seguidas con la misma falta no se notan |
 
 **Queda.** Acordar el lugar de la vista. Y una norma que sale un día y rige al siguiente todavía cuenta desde que sale en la cifra «Emergencias abiertas» que ya existe: aquí no se tocó.

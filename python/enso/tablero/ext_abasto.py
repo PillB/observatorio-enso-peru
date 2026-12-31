@@ -13,7 +13,8 @@ Va en la fila ``combustible:PE``, que ya existe, sin agregar otra::
                                "hasta": "2026-12-26T00:30:00Z", "motivo": null},
                "notas": {"lista": [{…}], "hasta": …, "motivo": …}}
 
-* ``lista`` en ``null``, con su ``motivo``, es que no se pudo leer. Una lista de notas vacía es que se leyó y no hay ninguna de dos semanas.
+* ``lista`` en ``null``, con su ``motivo``, es que no se pudo leer, o que se leyó una sola vez y no se puede comprobar que llegó entera. Una lista de notas
+  vacía es que se leyó y no hay ninguna de dos semanas.
 
 * ``dias.valores``: en cuántos departamentos había una emergencia al terminar cada día, hasta ayer. ``null`` es «no se sabe», nunca cero: la búsqueda del
   MINEM trajo la norma que termina una emergencia y no la que la empezó, como la que acabó el 21 de diciembre de 2026.
@@ -150,6 +151,8 @@ def _emergencias(ctx: Contexto) -> dict:
     leido, normas = ext_minem.recordadas(ctx)
     if not normas or _muy_viejo(ctx.ahora, leido):
         return {"lista": None, "hasta": None, "motivo": "no llegaron las normas del MINEM"}
+    if not ext_minem.confirmada(ctx):
+        return {"lista": None, "hasta": None, "motivo": ext_minem.SIN_CONFIRMAR}
     return {"lista": por_producto(normas, ctx.ahora, desde_iso(leido)), "hasta": leido, "motivo": _dice(cuenta(normas), leido != iso(ctx.ahora))}
 
 

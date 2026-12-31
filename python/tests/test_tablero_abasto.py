@@ -17,7 +17,7 @@ import jsonschema
 import pytest
 from enso.tablero import ext_abasto, ext_minem, externo
 from enso.tablero.ext_base import FuenteCaida, desde_iso, pedir_de
-from tests.test_tablero_crisis import AHORA, _crudo, _ctx, _norma
+from tests.test_tablero_crisis import AHORA, _crudo, _ctx, _norma, leida_antes
 from tests.test_tablero_externo import CONTRATO, FIXTURES, contexto
 from tools import deriva_tablero
 
@@ -44,7 +44,7 @@ NOTAS = {OSI: _rss("osinergmin", (CINCO, "Las medidas rigen por treinta días.",
 def arma(cambios: dict | None = None, ahora: str = AHORA, estado: dict | None = None, caidas=()):
     """(lo que queda en la fila, los avisos): el lector del MINEM y después el agregado, como en una corrida."""
     ctx = _ctx({**NOTAS, **(cambios or {})}, ahora)
-    ctx.estado, pide = {} if estado is None else estado, ctx.pedir
+    ctx.estado, pide = ctx.estado if estado is None else estado, ctx.pedir
 
     def pedir(clave, url):
         if clave in caidas:
@@ -164,7 +164,7 @@ def test_de_ocho_notas_salen_las_seis_mas_nuevas_y_se_dice_cuantas_no():
 
 
 def test_una_lectura_a_medias_no_borra_la_ultima_completa():
-    estado: dict = {}
+    estado = leida_antes()
     completa = arma(estado=estado)[0]["notas"]
     arma(ahora="2026-12-26T01:30:00Z", estado=estado, caidas=[OSI])
     luego = arma(ahora="2026-12-26T02:30:00Z", estado=estado, caidas=[OSI, MIN])[0]["notas"]
@@ -187,7 +187,7 @@ def test_si_una_entidad_no_responde_se_muestra_la_otra_y_se_dice_cual_falta():
 
 
 def test_si_nada_responde_queda_lo_ultimo_leido_con_su_hora_y_a_las_72_horas_no_se_sabe():
-    estado: dict = {}
+    estado = leida_antes()
     antes = arma(estado=estado)[0]
     todo = ["minem-emergencias.xml", OSI, MIN]
     luego = arma(ahora="2026-12-27T00:30:00Z", estado=estado, caidas=todo)[0]
@@ -251,7 +251,7 @@ def test_desde_la_norma_sin_texto_ningun_cero_se_da_por_cierto():
 @pytest.mark.parametrize("roto", [_rota("description", ""), _rota("title", ""), _rota("pubDate", "ayer"), _sin("040-2026"), _sin("040-2026", "221-2026", "209-2026")])
 def test_una_norma_que_ya_se_leyo_no_se_pierde_si_hoy_llega_rota_o_no_llega(roto):
     """La emergencia del gas natural sigue abierta en los dos sitios que la cuentan."""
-    estado: dict = {}
+    estado = leida_antes()
     antes = arma(estado=estado)[0]["emergencias"]["lista"]
     estado = json.loads(json.dumps(estado))  # como la guarda el robot entre dos corridas
     luego = arma({"minem-emergencias.xml": roto}, ahora="2026-12-26T01:30:00Z", estado=estado)[0]["emergencias"]
@@ -266,25 +266,96 @@ def _lee(estado: dict, ahora: str, crudo: str | None = None):
 
 
 def test_la_busqueda_que_deja_de_traer_normas_nuevas_se_avisa_y_la_cuenta_del_pais_no_baja():
-    estado: dict = {}
+    estado = leida_antes()
     assert _lee(estado, AHORA) == (2, [])
     assert _lee(estado, "2026-12-26T01:30:00Z", _sin("040-2026")) == (2, ["la búsqueda del MINEM dejó de traer normas que ya se leyeron: 040-2026-MINEM-VMH"])
+    _lee(estado, "2027-01-03T00:30:00Z", _sin("040-2026"))
     assert _lee(estado, "2027-01-03T01:30:00Z", _sin("040-2026")) == (2, [])  # a la semana ya se dijo
 
 
 def test_la_mas_vieja_que_ya_no_cabe_en_la_busqueda_se_guarda_sin_aviso():
-    estado: dict = {}
+    estado = leida_antes()
     _lee(estado, AHORA)
     assert _lee(estado, "2026-12-26T01:30:00Z", _sin("8742366-026-2026")) == (2, [])
     assert "8742366" in estado[ext_minem.MEMORIA]["normas"]
 
 
 def test_si_la_busqueda_no_responde_un_plazo_que_vence_igual_se_cierra():
-    estado: dict = {}
+    estado = leida_antes()
     corta = _rss("minem", ("050-2026-MINEM/DM", "Declarar en emergencia el suministro de GLP en Piura por tres (3) días", "Fri, 25 Dec 2026 08:00:00 -0500")).replace("noticias", "normas-legales")
     assert [n["hasta"] for n in productos(arma({"minem-emergencias.xml": corta}, estado=estado)[0])["glp"]["abiertas"]] == ["2026-12-27"]
     luego = arma(ahora="2026-12-28T12:00:00Z", estado=estado, caidas=["minem-emergencias.xml"])[0]["emergencias"]
     assert luego["lista"][1]["abiertas"] == [] and luego["motivo"] == "no llegaron las normas del MINEM"
+
+
+# --- La primera lectura, que no tiene con qué compararse -------------------------------------------------------------------
+
+NORMAS, FILA_MINEM = "minem-emergencias.xml", {"minem-emergencias": [[ext_abasto.FILA, "transporte", "Emergencias abiertas", "declaratorias", {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}, None]]}
+SIN_EMERGENCIAS = _rss("minem", ("050-2026-MINEM/DM", "Aprobar el plan anual de suministro de información", "Fri, 25 Dec 2026 08:00:00 -0500"),
+                       ("011-2026-MINEM/DM", "Designar a un representante", "Mon, 05 Oct 2026 08:00:00 -0500")).replace("noticias", "normas-legales")
+
+
+def _cuenta(estado: dict, crudo: str, ahora: str = AHORA):
+    """(la cifra ya publicada, su motivo, el bloque por producto) de una corrida, con lo que el robot guardó en las anteriores."""
+    ctx = _ctx({**NOTAS, NORMAS: crudo}, ahora)
+    ctx.estado = estado
+    (fila,) = externo.lee_fuente(ext_minem.MINEM, ext_minem.emergencias, ctx)[1]
+    ext_abasto.agrega(ctx, [fila])
+    VALIDA.validate(fila["abasto"])
+    return fila["valor"], fila["motivo"], fila["abasto"]["emergencias"]
+
+
+def test_la_primera_lista_que_llega_sin_su_norma_mas_nueva_no_dice_cero():
+    """La 040 es la única que abre la emergencia del gas natural. Sin ella la lista se ve bien formada, y contarla daría un cero en gas y una de menos en el país."""
+    estado: dict = {}
+    valor, motivo, porque = _cuenta(estado, _sin("040-2026"))
+    assert (valor, porque["lista"]) == (None, None) and "primera lectura" in motivo and porque["motivo"] == motivo
+    estado = json.loads(json.dumps(estado))
+    valor, motivo, porque = _cuenta(estado, _crudo(NORMAS), "2026-12-26T01:30:00Z")
+    assert (valor, motivo) == (2, None) and [n["norma"] for n in porque["lista"][2]["abiertas"]] == ["040-2026-MINEM-VMH"]
+
+
+@pytest.mark.parametrize("crudo, dice", [(_crudo(NORMAS)[:20_000], "no devolvió su lista entera"), ("", "no devolvió su lista entera"), (_rss("minem"), "no trajo ninguna publicación")])
+def test_si_la_primera_lista_llega_cortada_o_no_llega_no_se_sabe_y_se_dice_por_que(crudo, dice):
+    valor, motivo, porque = _cuenta({"catalogo": FILA_MINEM}, crudo)
+    assert (valor, porque["lista"], porque["motivo"]) == (None, None, "no llegaron las normas del MINEM") and dice in motivo
+
+
+def test_una_lista_entera_y_sin_emergencias_es_un_cero_de_verdad():
+    valor, motivo, porque = _cuenta(leida_antes(), SIN_EMERGENCIAS)
+    assert (valor, motivo, porque["motivo"]) == (0, None, None) and [p["abiertas"] for p in porque["lista"]] == [[]] * 4
+    assert all(set(p["dias"]["valores"]) == {0} for p in porque["lista"])
+
+
+@pytest.mark.parametrize("horas, sabe", [(72, True), (73, False)])
+def test_tras_mas_de_tres_dias_sin_leer_hace_falta_otra_lectura(horas, sabe):
+    """Lo que salió en esos días puede faltar en la lista sin que se note, como en la primera."""
+    estado = leida_antes(horas=horas)
+    assert (_cuenta(estado, _crudo(NORMAS))[0] is not None) is sabe
+    assert _cuenta(estado, _crudo(NORMAS), "2026-12-26T01:30:00Z")[0] == 2
+
+
+def test_si_la_segunda_lectura_falla_la_primera_sigue_sin_confirmar():
+    estado: dict = {}
+    _cuenta(estado, _sin("040-2026"))
+    valor, motivo, porque = _cuenta(estado, "", "2026-12-26T01:30:00Z")
+    assert (valor, porque["lista"]) == (None, None) and "primera lectura" in motivo
+
+
+def test_lo_que_guardo_el_robot_antes_de_llevar_esta_cuenta_se_da_por_confirmado():
+    """La memoria que ya está en uso no trae «confirmada». Si la búsqueda falla justo después de cambiar el código, la cifra no desaparece."""
+    estado = leida_antes()
+    _cuenta(estado, _crudo(NORMAS))
+    del estado[ext_minem.MEMORIA]["confirmada"]
+    valor, motivo, porque = _cuenta(estado, "", "2026-12-26T01:30:00Z")
+    assert valor == 2 and motivo.startswith("La última lectura") and porque["lista"][2]["abiertas"]
+
+
+def test_sin_confirmar_las_que_se_hallaron_igual_salen_una_por_una():
+    ctx = _ctx()
+    ctx.estado = {}
+    assert ext_minem.emergencias(ctx).indicadores[0]["valor"] is None
+    assert {f["ambito"]["nombre"] for f in ext_minem.una_por_una(ctx).indicadores} == {"Arequipa", "Moquegua", "Tacna", "Perú"}
 
 
 def test_un_error_del_agregado_no_toca_la_cuenta_de_emergencias_y_se_registra(monkeypatch):
@@ -314,7 +385,7 @@ PROPIOS = [("titulo-renombrado", _cambia("title>", "titulo>")), ("texto-renombra
 def test_si_una_respuesta_cambia_de_forma_no_se_calla(clave):
     """Lo que se pierde deja un motivo o un aviso: nunca un «no hay» en silencio. Con la memoria de la corrida anterior, como en producción."""
     crudo = NOTAS[clave].encode() if clave in NOTAS else pedir_de(FIXTURES)(clave, "")
-    estado: dict = {}
+    estado = leida_antes()
     antes, de_siempre = arma(estado=estado)
     guardado, callados = json.dumps(estado), []
     for nombre, cambia in [*deriva_tablero.cambios(crudo), *PROPIOS]:
@@ -362,8 +433,8 @@ def test_dos_pedidos_por_corrida_y_ninguno_mas():
 
 # --- El registro de la corrida -------------------------------------------------------------------------------------------
 
-def _resumen(cambios: dict | None = None, caidas=()) -> str:
-    estado: dict = {}
+def _resumen(cambios: dict | None = None, caidas=(), estado: dict | None = None) -> str:
+    estado = leida_antes() if estado is None else estado
     abasto, _ = arma(cambios, estado=estado, caidas=caidas)
     ctx = _ctx()
     ctx.estado = estado
@@ -379,6 +450,11 @@ def test_el_registro_dice_cuanto_se_leyo_y_que_dias_no_se_saben():
 def test_el_registro_no_llama_cero_a_las_notas_que_no_llegaron():
     dicho = _resumen(caidas=(OSI, MIN))
     assert "; sin notas; falta: nada / faltan las notas de OSINERGMIN (no responde (HTTP 503))" in dicho
+
+
+def test_el_registro_dice_que_la_primera_lectura_no_se_puede_comprobar():
+    dicho = _resumen(estado={})
+    assert "; sin lista; 2 notas y 1 fuera; falta: es la primera lectura de las normas del MINEM" in dicho and " 0 rigen" not in dicho
 
 
 def test_el_registro_dice_que_no_hay_bloque():

@@ -16,7 +16,7 @@ from typing import Callable, Iterable, Optional
 
 from ..textnorm import fold
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, Contexto, Fuente, FuenteCaida, Lectura, ambito, de_esta_corrida, departamentos,
-                       desde_iso, horas, indicador, iso)
+                       desde_iso, horas, hueco, indicador, iso)
 from .ext_gobpe import busqueda, entradas, identificador, sin_fecha
 
 URL = busqueda("normas", "minem", "emergencia suministro")
@@ -42,6 +42,9 @@ _RIGE = {"8978220-034-2026-em": (date(2027, 1, 1), date(2027, 5, 31)), "8840724-
 HORAS_LISTA = 72
 #: Todas las normas leídas, aunque la búsqueda ya no las traiga.
 MEMORIA = "minem-normas"
+#: Una lista bien formada no dice si le falta la norma más nueva. Solo se nota al compararla con otra lectura de hace poco.
+SIN_CONFIRMAR = ("es la primera lectura de las normas del MINEM, o la primera en más de tres días: hasta la siguiente no se puede comprobar "
+                 "que su lista llegó entera")
 #: Durante cuántos días se avisa de una norma que no se entendió.
 DIAS_AVISO = 7
 #: Dónde rige una concesión que la norma nombra sin decir sus departamentos. Sur Oeste: D. S. N° 019-2023-EM.
@@ -185,6 +188,11 @@ def recordadas(ctx: Contexto) -> tuple[Optional[str], list[dict]]:
     return memoria["leido"], sorted(normas, key=lambda n: n["hora"], reverse=True)
 
 
+def confirmada(ctx: Contexto) -> bool:
+    """¿La última lectura tuvo otra, de hasta 72 horas antes, con que compararla? Sin ella, no hallar una emergencia no es un cero."""
+    return (ctx.estado.get(MEMORIA) or {}).get("confirmada", True)
+
+
 def _mejor(n: dict, antes: Optional[dict]) -> dict:
     """La norma como se acaba de leer. Un título o un texto que hoy llega vacío es el de antes."""
     return {**n, **{k: n[k] or (antes or n)[k] for k in ("titulo", "texto")}}
@@ -207,10 +215,12 @@ def _perdidas(ctx: Contexto, faltan: Iterable[dict], primera: datetime) -> list[
 def _recuerda(ctx: Contexto, leidas: list[dict]) -> tuple[list[dict], list[tuple[str, str]]]:
     """(las normas leídas ahora y las que se leyeron antes y hoy no vienen, lo que hay que avisar). Una norma publicada no se borra: si la búsqueda deja de
     traerla, su emergencia no terminó. Se guardan un año."""
-    antes = {identificador(n["enlace"]): n for n in recordadas(ctx)[1]}
+    leido, normas = recordadas(ctx)
+    antes = {identificador(n["enlace"]): n for n in normas}
     hoy = _de_hoy(ctx, leidas, antes)
     faltan = {k: n for k, n in antes.items() if k not in hoy and n["hora"] >= ctx.ahora - UN_ANIO}
-    ctx.estado[MEMORIA] = {"leido": iso(ctx.ahora), "normas": {k: {**n, "hora": iso(n["hora"])} for k, n in {**hoy, **faltan}.items()}}
+    ctx.estado[MEMORIA] = {"leido": iso(ctx.ahora), "confirmada": bool(leido) and horas(ctx.ahora, desde_iso(leido)) <= HORAS_LISTA,
+                           "normas": {k: {**n, "hora": iso(n["hora"])} for k, n in {**hoy, **faltan}.items()}}
     return recordadas(ctx)[1], _perdidas(ctx, faltan.values(), min(n["hora"] for n in leidas))
 
 
@@ -230,14 +240,16 @@ def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
     suyas = [n for n in todas if not n["vence"] or n["vence"] > ctx.ahora]
     tarde = f"La última lectura de sus normas es del {leido.astimezone(LIMA):%d/%m}"
     ctx.capas["minem"] = suyas, tarde, leido
-    return Lectura([_conteo(suyas, ctx.ahora, leido, tarde)], leido, None, tarde, [("tablero-fuente-caida", f"no llegaron las normas del MINEM: {exc}")])
+    return Lectura([_conteo(ctx, suyas, leido, tarde)], leido, None, tarde, [("tablero-fuente-caida", f"no llegaron las normas del MINEM: {exc}")])
 
 
-def _conteo(suyas: list[dict], ahora: datetime, hasta: datetime, tarde: Optional[str] = None) -> dict:
-    """Las que ya rigen. La que empieza otro día sale en la lista, con su fecha, y todavía no cuenta."""
-    n = sum(_empezo(x, ahora) for x in suyas)
-    return indicador("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles, gas o electricidad", "declaratorias", MINEM,
-                     dict(PERU), n, hasta, atrasado=tarde)
+def _conteo(ctx: Contexto, suyas: list[dict], hasta: datetime, tarde: Optional[str] = None) -> dict:
+    """Las que ya rigen. La que empieza otro día sale en la lista, con su fecha, y todavía no cuenta. Sin otra lectura con que comparar no hay cifra: las que
+    se hallaron salen una por una, y cuántas son en total no se sabe."""
+    que = ("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles, gas o electricidad", "declaratorias", MINEM, dict(PERU))
+    if not confirmada(ctx):
+        return hueco(*que, SIN_CONFIRMAR)
+    return indicador(*que, sum(_empezo(x, ctx.ahora) for x in suyas), hasta, atrasado=tarde)
 
 
 def emergencias(ctx: Contexto) -> Lectura:
@@ -248,7 +260,7 @@ def emergencias(ctx: Contexto) -> Lectura:
     suyas = abiertas(normas, ctx.ahora)
     _guarda(ctx, suyas)
     ctx.capas["minem"] = suyas, None, ctx.ahora
-    return Lectura([_conteo(suyas, ctx.ahora, ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto",
+    return Lectura([_conteo(ctx, suyas, ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto",
                    avisos(normas, ctx.ahora) + perdidas)
 
 
