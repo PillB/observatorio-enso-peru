@@ -34,12 +34,14 @@ Pedido del propietario: marcar cada ruta del plan de Lima y Callao sobre las cal
 8. Un cierre de otra carretera del mismo distrito alarma de más. Fixed: si dice otra vía, no cuenta; si no dice cuál, se avisa sin afirmarlo (la misma prueba).
 9. Una ruta sin línea también puede estar cortada. Trade-off T891.
 10. Una cruz sobre el mapa parece el punto exacto. Trade-off T892.
-11. Un plan para la próxima lluvia parece una ruta en uso. Fixed: la carretera que no está en uso va a rayas y el pie lo dice (prueba «la carretera sale en cada departamento que cruza»).
+11. Un plan para la próxima lluvia parece una ruta en uso. Fixed: la carretera que no está en uso va a rayas y el pie lo dice (prueba «la carretera sale en cada departamento que cruza»). También va a rayas la que nadie confirmó hoy (prueba «una ruta vista ayer ya no va como en uso»).
 12. «Acercar» no hacía nada: una regla común limitaba el ancho de todo SVG. Fixed: se mide el ancho antes y después (`test_cada_plano_publicado_se_dibuja_y_todos_sus_botones_hacen_algo`).
 13. Un archivo que falla se pide sin parar. Fixed: una vez, y luego con el botón (prueba «si un archivo falla se avisa una vez»).
 14. Las cuatro líneas se confunden sin color. Fixed: cambian también los trazos y cada una tiene su botón (`test_las_lineas_del_plano_se_ven_y_se_distinguen_sin_el_color`).
 15. Los botes entre Talara y Lobitos parecen recomendados. Fixed: dice «no oficial», que nadie confirmó que sean seguros y que no es una recomendación (prueba «cada advertencia va en la ventana»).
 16. Las 196 provincias no se buscaron una por una. Gap: se buscó por departamento y en las notas de gob.pe, que incluyen a las municipalidades; la página dice la fecha y no afirma que no haya rutas.
+17. El reporte del MTC llega con una hora que no se entiende y detiene todo el mapa. Fixed: sale sin día y no cuenta como reciente (prueba «lo cerrado sale del reporte del MTC», con cuatro horas rotas).
+18. A un plano le falta una parte y se cae la ventana. Fixed: cuenta como que no cargó (prueba «un índice o un plano al que le falta una parte cuenta como que no cargó»).
 
 ## Compensaciones
 

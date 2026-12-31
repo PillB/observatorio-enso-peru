@@ -32,7 +32,7 @@ function cruza(pasa, codigo) {
 /** Los cierres que caen en la propia ruta alterna. ``segura``: es la misma vía. Si el cierre no dice su vía, solo se sabe que es el mismo
  * distrito; si dice otra, no cuenta. Sin línea trazada no se sabe por dónde pasa, y no se dice nada. */
 export function cortesDe(ruta, trazos, cerradas) {
-  const pasa = trazos?.carretera[ruta.id]?.pasa;
+  const pasa = trazos?.carretera?.[ruta.id]?.pasa;
   if (!pasa) return [];
   return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo)).flatMap((c) => {
     const vias = cruza(pasa, c.codigo), dichas = codigosDe(c.via || '');

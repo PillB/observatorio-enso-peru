@@ -24,12 +24,14 @@ export function conTema(estado, id) {
   return quedan.length ? { ...estado, activos: quedan } : estado;
 }
 
-/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. */
+/** El país pintado por distrito: solo si el dato baja hasta ahí y ya llegaron los límites de todos. */
+const porDistrito = (estado, capa, distritos) => !estado.depto && !estado.porDepto && capa.finos.size && DEPTOS.every((d) => distritos[d]);
+/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. Una capa sin dato no se lleva los desvíos: vienen de otra fuente, y el mapa va sin color. */
 export function queDibuja(estado, capa, { pais, distritos, falla }) {
-  if (capa.falta) return 'sindato';
+  if (capa.falta && !estado.desvios) return 'sindato';
   if (estado.depto && distritos[estado.depto]) return 'depto';
   if (!pais) return falla ? 'falla' : 'espera';
-  return !estado.depto && !estado.porDepto && capa.finos.size && DEPTOS.every((d) => distritos[d]) ? 'detalle' : 'pais';
+  return porDistrito(estado, capa, distritos) ? 'detalle' : 'pais';
 }
 const DIBUJA = {
   sindato: (_, capa) => html`<p class="tb-vacio">Sin dato para esta capa: ${capa.motivo}.</p>`,
@@ -66,7 +68,7 @@ function anchoVisto(depto, { pais, distritos }) {
 }
 
 /** Si cambia algo de lo que la capa dibuja, el mapa se dibuja de nuevo. */
-const huellaRutas = (r) => r && [r.vistas.map((x) => x.id), r.lineas.length, r.verCierres, r.cierres.map((c) => c.codigo)].join();
+const huellaRutas = (r) => r && [r.doc?.leida, r.vistas.map((x) => x.id), r.lineas.length, r.verCierres, r.cierres.map((c) => c.codigo)].join();
 /** Las marcas de los desvíos. Mientras los distritos no llegan se sigue viendo el país, y ahí van las del país. */
 function marcasDeRutas(estado, rutas, datos) {
   if (!rutas || !datos.pais) return '';

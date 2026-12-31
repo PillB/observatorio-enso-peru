@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { crucesDe, rutasDe, TODOS } from '../../../public/assets/js/tablero/desvios.js';
+import { comoEsta, crucesDe, enUso, rutasDe, TODOS } from '../../../public/assets/js/tablero/desvios.js';
 import { cerradasDe, cortesDe, rutasDelCierre } from '../../../public/assets/js/tablero/desvios-cortes.js';
 import { detalleRuta, dibujaDesvios, listaDesvios, tablaCierres } from '../../../public/assets/js/tablero/desvios-vista.js';
 import { mapaVivo } from '../../../public/assets/js/tablero/mapa-vivo.js';
@@ -16,7 +16,7 @@ const cierre = (mas) => ({ codigo: '210808', lugar: 'Punto Inventado', via: 'PE-
 const ruta = (mas) => ({ id: 'r', tipo: 'alterna', estado: 'limitada', lugar: 'Vía Inventada', codigo: '210309', porque: 'Huaico', sentidos: [{ hacia: 'Al sur', por: ['Pueblo Uno', 'Pueblo Dos'] }], emisor: 'Entidad', fecha: '2026-12-30', fuentes: ['f'], ...mas });
 const TRAZOS = { carretera: { r: { d: 'M1 1l2 2', pasa: { 210808: ['PE-3S'], 210801: ['PE-3S', 'PU-100'] } } } };
 const FUENTES = { f: { medio: 'Diario de ejemplo', fecha: '2026-12-30', url: 'https://x.pe/n' } };
-const doc = (mas) => ({ cobertura: {}, fuentes: FUENTES, rutas: [ruta({})], cierres: [cierre({})], ...mas });
+const doc = (mas) => ({ revisado: '2026-12-30', cobertura: {}, fuentes: FUENTES, rutas: [ruta({})], cierres: [cierre({})], ...mas });
 const tramo = (mas) => ({ id: 'tramo:1', familia: 'tramo', ambito: { nivel: 'distrito', codigo: '210801', nombre: 'Ayaviri (Puno)' }, estado: 'vigente', datosHasta: '2026-12-29T05:00:00Z', nombre: 'PE-3S, km 1+000 a 2+000, cerrada por huaico. Tramo: A - B', ...mas });
 const filas = (...lista) => [{ id: 'transporte', lista: [{ id: 'vias:PE', familia: 'vias', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, estado: 'vigente', datosHasta: '2026-12-30T05:00:00Z', enlace: 'https://x.pe/r.xlsx' }, ...lista] }];
 
@@ -27,6 +27,13 @@ test('lo cerrado sale del reporte del MTC, de la lista y de las rutas en uso, si
   assert.deepEqual(de([], [], filas(tramo({}), tramo({ id: 'tramo:2', familia: 'via-limitada', nombre: 'PE-3S, km 9, paso restringido por derrumbe' }))), [['210801', 'cerrado'], ['210801', 'restringido']]);
   const [m] = cerradasDe(filas(tramo({ estado: 'atrasado' })), null);
   assert.deepEqual([m.fecha, m.tarde, m.enlace, m.via], ['2026-12-30', true, 'https://x.pe/r.xlsx', 'PE-3S, km 1+000 a 2+000']);
+  for (const datosHasta of ['ayer', undefined, null, '']) {
+    const roto = filas(tramo({ nombre: `${tramo({}).nombre}. Ruta alterna: Pueblo A - Pueblo B` })).map((f) => ({ ...f, lista: f.lista.map((i) => ({ ...i, datosHasta })) }));
+    const d = rutasDe({ doc: doc(), falla: false }, roto, TODOS), r = d.todas.find((x) => x.delDia);
+    assert.equal(comoEsta(r, AHORA).hoy, false, 'sin su día no cuenta como reciente');
+    assert.match(texto(detalleRuta(r, d.doc, AHORA)), /La fuente no dice el día/);
+    assert.match(texto(tablaCierres(d, '', AHORA)), /Ayaviri/);
+  }
   assert.deepEqual([cerradasDe(null, null), cerradasDe([], undefined)], [[], []]);
 });
 
@@ -55,6 +62,11 @@ test('el corte se dice en la ventana, junto al nombre y en la línea del mapa', 
   const quiza = rutasDe({ doc: doc({ cierres: [cierre({ via: '' })] }), falla: false }, [], TODOS, '', TRAZOS), [q] = quiza.vistas;
   assert.match(texto(detalleRuta(q, quiza.doc, AHORA)), /Hay un cierre en un distrito por donde pasa esta ruta: .* La fuente no dice si es la misma vía/);
   assert.doesNotMatch(dibujaDesvios({ puntos: [], donde: '', ancho: 500, lineas: quiza.lineas }, AHORA).toString(), /tb-cortada/);
+});
+
+test('una ruta vista ayer ya no va como en uso', () => {
+  const de = (mas) => enUso(ruta(mas), AHORA);
+  assert.deepEqual([de({}), de({ estado: 'indicada' }), de({ fecha: '2026-12-29' }), de({ estado: 'previsto' }), de({ estado: 'duda' }), de({ tarde: true })], [true, true, false, false, false, false]);
 });
 
 test('cada cierre lleva a la ruta que lo rodea, y el que no tiene lo dice', () => {

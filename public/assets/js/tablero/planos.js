@@ -25,7 +25,10 @@ export function visor({ planos, limites, sitio }) {
     '': sinLinea,
   };
   const falla = () => planos.falla(INDICE) || planos.falla(abierta.id) || (que() === 'carretera' && limites.datos.falla);
-  function dibujo() { return (indice() && DIBUJA[que()]()) || sinPlano(falla()); }
+  /** Un plano al que le falta una parte cuenta como que no cargó: las calles escritas siguen debajo. */
+  function dibujo() {
+    try { return (indice() && DIBUJA[que()]()?.toString()) || sinPlano(falla()); } catch { return sinPlano(true); }
+  }
   /** Cada archivo una vez: el que falla no se vuelve a pedir solo, porque su aviso traería aquí de nuevo. */
   const una = (clave, trae) => { if (!pedidos.has(clave)) { pedidos.add(clave); trae(); } };
   function pide() {
@@ -53,7 +56,7 @@ export function visor({ planos, limites, sitio }) {
   }
   const cambia = (nuevo, toca) => { estado = { ...estado, ...nuevo }; pinta(toca); };
   return {
-    /** Abre el plano de una ruta en la ventana que ya se puso. ``planeada``: todavía no hay un cierre. ``cortes``: los que caen en la misma ruta. */
+    /** Abre el plano de una ruta en la ventana que ya se puso. ``planeada``: es un plan o falta confirmarla hoy. ``cortes``: los que caen en la misma ruta. */
     abre(id, { planeada = false, cortes = [] } = {}) {
       abierta = { id, planeada, cortes };
       estado = { lado: -1, zoom: (sitio()?.clientWidth || ANGOSTO) < ANGOSTO ? 1 : 0 };

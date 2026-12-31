@@ -59,6 +59,20 @@ test('si un archivo falla se avisa una vez, no se insiste solo, y el botón lo v
   }
 });
 
+test('un índice o un plano al que le falta una parte cuenta como que no cargó', async () => {
+  for (const archivos of [{ trazos: TRAZOS, a: { ...PLANO, lados: undefined } }, { trazos: TRAZOS, a: {} }]) {
+    const x = arma(archivos);
+    x.v.abre('a');
+    await x.espera();
+    assert.match(x.dice(), /El plano no cargó/);
+  }
+  const x = arma({ trazos: { osm: '2026-12-30' } });
+  x.v.abre('a');
+  await x.espera();
+  assert.match(x.dice(), /Aquí no se dibuja su recorrido/);
+  for (const trazos of [{}, { carretera: null }, { carretera: { c: {} } }]) assert.deepEqual(rutasDe({ doc: { cobertura: {}, rutas: [RUTA] }, falla: false }, [], TODOS, '', trazos).lineas, []);
+});
+
 test('la carretera espera el contorno del país; si no llega, lo dice y no insiste', async () => {
   const x = arma({ trazos: TRAZOS });
   x.v.abre('c', { planeada: true, cortes: [{ codigo: '150101' }] });
@@ -112,17 +126,17 @@ const RUTA = { id: 'c', tipo: 'alterna', estado: 'previsto', lugar: 'Vía Invent
 const AHORA = Date.parse('2026-12-30T15:00:00Z');
 
 test('la carretera sale en cada departamento que cruza, se apaga con su tipo y va a rayas si no está en uso', () => {
-  const doc = { cobertura: {}, rutas: [RUTA, { ...RUTA, id: 'otra' }] }, de = (tipos, donde) => rutasDe({ doc, falla: false }, [], tipos, donde, TRAZOS).lineas;
+  const doc = { revisado: '2026-12-30', cobertura: {}, rutas: [RUTA, { ...RUTA, id: 'otra' }] }, de = (tipos, donde) => rutasDe({ doc, falla: false }, [], tipos, donde, TRAZOS).lineas;
   assert.deepEqual([de(TODOS, '').length, de(TODOS, '12').length, de(TODOS, '20').length, de(['desvio'], '').length], [1, 1, 0, 0]);
   const dibuja = (ruta) => dibujaDesvios({ puntos: [], donde: '', ancho: 100, lineas: [{ ruta, d: 'M0 0' }] }, AHORA).toString();
   assert.match(dibuja(RUTA), /tb-carretera tb-plan" data-ruta="c"/);
-  assert.match(dibuja({ ...RUTA, estado: 'indicada' }), /tb-carretera" data-ruta="c"/);
-  assert.match(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], TODOS, '', TRAZOS) }).toString()), /a rayas, no está en uso hoy/);
+  assert.match(dibuja({ ...RUTA, estado: 'indicada', fecha: '2026-12-30' }), /tb-carretera" data-ruta="c"/);
+  assert.match(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], TODOS, '', TRAZOS) }).toString()), /a rayas, es un plan o falta confirmarla hoy/);
   assert.doesNotMatch(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], ['desvio'], '', TRAZOS) }).toString()), /a rayas/);
 });
 
 test('el plano de Lima se ofrece en el mapa del país, en Lima y en el Callao, y en ningún otro lugar', () => {
-  const ofrece = (donde) => /data-planolima/.test(listaDesvios({ desvios: rutasDe({ doc: { cobertura: {}, rutas: [RUTA] }, falla: false }, [], TODOS, donde) }, AHORA).toString());
+  const ofrece = (donde) => /data-planolima/.test(listaDesvios({ desvios: rutasDe({ doc: { revisado: '2026-12-30', cobertura: {}, rutas: [RUTA] }, falla: false }, [], TODOS, donde) }, AHORA).toString());
   assert.deepEqual(['', '15', '07', '12'].map(ofrece), [true, true, true, false]);
 });
 

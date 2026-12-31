@@ -174,6 +174,22 @@ def test_si_la_lista_no_carga_lo_dice_y_el_mapa_sigue(abre, dia_real):  # noqa: 
 
 
 @pytest.mark.browser
+def test_una_lista_con_errores_no_detiene_la_pantalla_y_lo_dice(con_rutas):
+    malas = [_ruta(id="m", lugar="Ruta Mal Escrita", fecha="ayer"), None]
+    page = con_rutas({**INVENTADA, "rutas": [*INVENTADA["rutas"], *malas]}, "15")
+    assert set(page.locator(".tb-rutas strong").all_inner_texts()) == {r["lugar"] for r in INVENTADA["rutas"]}
+    dice = page.locator(".tb-mapa-l:has(.tb-rutas)")
+    assert "2 registros no se pudieron leer y no salen: Ruta Mal Escrita; ruta número 6." in dice.inner_text()
+    page.unroute(LISTA)
+    page.route(LISTA, lambda r: r.fulfill(status=503, body=""))
+    page.clock.run_for(31 * 60_000)  # el televisor sigue encendido y la lista nueva no llega
+    page.locator(BOTON).click()
+    page.locator(BOTON).click()
+    page.wait_for_selector(".tb-de-la-lista:has-text('No se pudo volver a leer: es la copia de')")
+    assert page.locator(".tb-desvios > g").count() >= 3
+
+
+@pytest.mark.browser
 def test_un_numero_elegido_y_los_desvios_no_se_mezclan(con_rutas):
     page = con_rutas()
     page.locator(".tb-num[data-kpi]").first.click()
