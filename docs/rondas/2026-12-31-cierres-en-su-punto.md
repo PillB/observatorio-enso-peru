@@ -14,6 +14,16 @@ Pedido del propietario: marcar los desvíos y los cierres sobre las calles reale
 | R7 | En el navegador, dos cruces a 14 km se tapaban y una no se podía tocar. Se juntan por distancia | La misma prueba |
 | R8 | La cruz, su aro, su ventana y el pie, en el navegador | `test_la_cruz_con_punto_cae_ahi_y_la_que_no_lo_tiene_lleva_un_aro` |
 
+## Después: provincia por provincia
+
+Pedido del propietario: planes de cada departamento y provincia. La primera búsqueda fue por departamento.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se buscó en las 52 provincias con vías afectadas y, por grupos, en las otras 144. No apareció ninguna ruta nueva y vigente. El resultado está en la [guía](../tablero/desvios.md) | Sin prueba: es una lectura |
+| R4 | Los nueve cierres de Ocoña decían «No se encontró», aunque la ruta por Cusco es para ellos: llevaba solo el código de Atico | «cada cierre de la Panamericana entre Atico y Ocoña lleva a la ruta por Cusco» |
+| R5 | `rodea`: los demás distritos de un corte largo | «un corte largo toca varios distritos», en `tablero-desvios-cortes.test.mjs` |
+
 ## Decision red team
 
 | Ruta | Por qué se descarta o se elige |
@@ -31,6 +41,8 @@ Pedido del propietario: marcar los desvíos y los cierres sobre las calles reale
 6. Un documento con el campo nuevo se rechaza entero. Fixed: el contrato lo admite y es opcional (`test_el_punto_llega_al_documento_como_lo_pide_el_contrato`).
 7. Un punto que no son dos números, o fuera del país, rompe el dibujo. Fixed: va al centro (prueba «la cruz va en el punto que da el MTC»).
 8. En el mapa del país varias cruces siguen juntas. Trade-off T1001.
+9. Un corte que toca dos distritos deja a uno sin su ruta. Fixed: `rodea` (`tablero-desvios-cortes.test.mjs`).
+10. Una nota local de una provincia sin vías afectadas no apareció en la búsqueda por grupos. Gap: la guía lo dice y la página pide preguntar antes de viajar.
 
 ## Compensaciones
 

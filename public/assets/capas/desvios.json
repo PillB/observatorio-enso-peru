@@ -1,32 +1,32 @@
 {
- "revisado": "2026-12-30",
+ "revisado": "2026-12-31",
  "mapaOficial": "https://alertasviales.sutran.gob.pe/",
  "cobertura": {
-  "01": "2026-12-30",
-  "02": "2026-12-30",
-  "03": "2026-12-30",
-  "04": "2026-12-30",
-  "05": "2026-12-30",
-  "06": "2026-12-30",
-  "07": "2026-12-30",
-  "08": "2026-12-30",
-  "09": "2026-12-30",
-  "10": "2026-12-30",
-  "11": "2026-12-30",
-  "12": "2026-12-30",
-  "13": "2026-12-30",
-  "14": "2026-12-30",
-  "15": "2026-12-30",
-  "16": "2026-12-30",
-  "17": "2026-12-30",
-  "18": "2026-12-30",
-  "19": "2026-12-30",
-  "20": "2026-12-30",
-  "21": "2026-12-30",
-  "22": "2026-12-30",
-  "23": "2026-12-30",
-  "24": "2026-12-30",
-  "25": "2026-12-30"
+  "01": "2026-12-31",
+  "02": "2026-12-31",
+  "03": "2026-12-31",
+  "04": "2026-12-31",
+  "05": "2026-12-31",
+  "06": "2026-12-31",
+  "07": "2026-12-31",
+  "08": "2026-12-31",
+  "09": "2026-12-31",
+  "10": "2026-12-31",
+  "11": "2026-12-31",
+  "12": "2026-12-31",
+  "13": "2026-12-31",
+  "14": "2026-12-31",
+  "15": "2026-12-31",
+  "16": "2026-12-31",
+  "17": "2026-12-31",
+  "18": "2026-12-31",
+  "19": "2026-12-31",
+  "20": "2026-12-31",
+  "21": "2026-12-31",
+  "22": "2026-12-31",
+  "23": "2026-12-31",
+  "24": "2026-12-31",
+  "25": "2026-12-31"
  },
  "faltan": {
   "02": "El mapa de Sutran tiene además un grupo de rutas llamado «Áncash», que no se pudo leer.",
@@ -992,6 +992,9 @@
    "estado": "indicada",
    "lugar": "Panamericana Sur, entre Atico y Ocoña",
    "codigo": "040303",
+   "rodea": [
+    "040206"
+   ],
    "pasa": [
     "11",
     "05",
@@ -1025,7 +1028,7 @@
    "vehiculos": "Carga y buses interprovinciales. No se publicó un límite de peso ni de altura",
    "emisor": "MTC y Sutran",
    "fecha": "2026-12-27",
-   "confirmada": "2026-12-30",
+   "confirmada": "2026-12-31",
    "fuentes": [
     "elperuano-1227",
     "elperuano-1230",
@@ -1034,7 +1037,8 @@
     "exitosanoticias-1230",
     "elbuho-1228",
     "diariocorreo-1228",
-    "elbuho-1227"
+    "elbuho-1227",
+    "infobae-1231_s"
    ],
    "aviso": "Tuvo restricciones en Toraya y Lucanas hasta el 28/12",
    "ojo": "Dentro de esta misma ruta, las listas de Sutran del 22 al 28 de diciembre tenían dos tramos con restricción: Nasca a Abancay, km 373 (Toraya) y km 96 (Lucanas, por nieve). Los viajes de más de 20 horas llevan tres conductores. Un transportista dice que no sirve para la mayor parte de la carga pesada.",
@@ -1097,11 +1101,11 @@
      ]
     }
    ],
-   "vehiculos": "La fuente no pone límites",
+   "vehiculos": "La prensa no pone límites. El MTC manda por aquí a los vehículos pesados",
    "emisor": "Recomendación recogida por la prensa regional",
    "oficial": false,
    "fecha": "2026-12-28",
-   "confirmada": "2026-12-30",
+   "confirmada": "2026-12-31",
    "fuentes": [
     "prensaregional-1228",
     "radiouno-1228",
@@ -1109,11 +1113,12 @@
     "elperuano-1229",
     "radiouno-1230",
     "prensaregional-1230",
-    "infobae-1227"
+    "infobae-1227",
+    "gestion-1231"
    ],
    "aviso": "Revise antes el tramo de Ilo a El Fiscal",
    "ojo": "El 30 de diciembre la Policía recomendó no ir por la Costanera Norte, entre Ilo y Punta de Bombón, por deslizamientos. Esa es la vía que el mapa muestra entre Ilo y El Fiscal: que esta ruta la use es una deducción nuestra, porque la fuente solo nombra los pueblos. Además, el 26 de diciembre Sutran tenía una restricción por caída de rocas en Cocachacra, km 1032, y no se encontró un aviso de que se haya levantado.",
-   "nota": "El MTC confirma el cierre, que calcula en un mes o mes y medio; la ruta la recomienda la prensa."
+   "nota": "El MTC pide a los pesados usar las rutas que unen Ilo e Ite con la Panamericana, sin nombrar los pueblos: esos los da la prensa. Prevé un puente modular en 30 a 45 días."
   },
   {
    "id": "tac-02",
@@ -1133,15 +1138,17 @@
      ]
     }
    ],
-   "vehiculos": "Vehículos menores desde el 30 de diciembre. Para los pesados se esperaba entre el 30 y el 31",
-   "emisor": "Provías Nacional",
+   "vehiculos": "Vehículos menores desde el 30 de diciembre. Los pesados, cuando se afirme el terreno: el MTC calculó 48 horas el 31",
+   "emisor": "MTC, Provías Nacional",
    "fecha": "2026-12-30",
    "fuentes": [
-    "radiouno-1230"
+    "radiouno-1230",
+    "gestion-1231"
    ],
    "aviso": "Solo vehículos menores",
-   "ojo": "El 30 de diciembre solo pasaban vehículos menores.",
-   "nota": "Lo dice una sola fuente. Dos días antes otra nota decía que ahí no se podía hacer un desvío."
+   "ojo": "Al 31 de diciembre solo pasaban vehículos menores.",
+   "nota": "Días antes otra nota decía que ahí no se podía hacer un desvío.",
+   "confirmada": "2026-12-31"
   },
   {
    "id": "moq-01",
@@ -2414,10 +2421,20 @@
    "fecha": "2026-12-30",
    "url": "https://larepublica.pe/sociedad/2026/12/30/pasajeros-viajan-en-botes-para-continuar-su-ruta-entre-piura-y-tumbes-tras-el-colapso-del-puente-parinas-415530"
   },
+  "infobae-1231_s": {
+   "medio": "Infobae",
+   "fecha": "2026-12-31",
+   "url": "https://www.infobae.com/peru/2026/12/31/que-rutas-deben-tomar-los-pasajeros-ante-el-corte-de-la-panamericana-sur-y-cuanto-podria-subir-el-costo-del-viaje/"
+  },
   "inkawasi-1210": {
    "medio": "Municipalidad Distrital de Inkawasi",
    "fecha": "2026-12-10",
    "url": "https://www.gob.pe/institucion/muniinkawasi/noticias/1486862-inkawasi-no-se-detiene-habilitan-ruta-alterna-paltaybamba-pacupata-para-mantener-la-conectividad-vial"
+  },
+  "gestion-1231": {
+   "medio": "Gestión",
+   "fecha": "2026-12-31",
+   "url": "https://gestion.pe/peru/carretera-costanera-en-tacna-instalan-ruta-provisional-y-preven-colocar-puente-en-45-dias-noticia/"
   }
  }
 }

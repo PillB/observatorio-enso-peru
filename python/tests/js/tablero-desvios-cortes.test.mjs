@@ -81,6 +81,14 @@ test('cada cierre lleva a la ruta que lo rodea, y el que no tiene lo dice', () =
   assert.match(filasDe[2], /El que se rodea.*data-ruta="r"/s);
   assert.deepEqual(rutasDelCierre(cierre({ codigo: '15' }), [ruta({ codigo: '150101' })]), [], 'un cierre de todo un departamento no se empareja');
   assert.equal(rutasDelCierre(cierre({ id: 'r', codigo: '21' }), [ruta({ codigo: '21' })]).length, 1, 'salvo con la ruta que vino en el mismo registro');
+  const larga = ruta({ rodea: ['210801', '2107'] });
+  assert.deepEqual(['210309', '210801', '210702', '210808', '21'].map((codigo) => rutasDelCierre(cierre({ codigo }), [larga]).length), [1, 1, 1, 0, 0], 'un corte largo toca varios distritos');
+  assert.deepEqual([ruta({}), larga].map((r) => cortesDe(r, TRAZOS, [cierre({ codigo: '210801' })]).length), [1, 0], 'el corte que la ruta rodea no es un corte de la ruta');
+});
+
+test('cada cierre de la Panamericana entre Atico y Ocoña lleva a la ruta por Cusco', () => {
+  const { rutas } = lee('capas/desvios.json');
+  for (const codigo of ['040303', '040206']) assert.ok(rutasDelCierre(cierre({ codigo }), rutas).some((r) => r.id === 'aqp-01'), codigo);
 });
 
 test('la cruz va en su distrito; si ahí hay una marca de ruta, a su lado, y la capa se prende y apaga sola', () => {

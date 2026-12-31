@@ -17,8 +17,10 @@ export function cerradasDe(filas, doc) {
 }
 
 const mismoLugar = (a, b) => a.startsWith(b) || b.startsWith(a);
+/** ¿La ruta rodea ese lugar? Un corte largo toca varios distritos: ``codigo`` es el de la marca y ``rodea`` trae los demás. */
+const loRodea = (r, codigo) => codigo.length > 2 && [r.codigo, ...(r.rodea || [])].some((d) => d.length > 2 && mismoLugar(d, codigo));
 /** Por dónde ir si esa vía está cerrada: las rutas que rodean ese punto. */
-export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || (r.codigo.length > 2 && c.codigo.length > 2 && mismoLugar(r.codigo, c.codigo)));
+export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || loRodea(r, c.codigo));
 
 /** El reporte del MTC trae algunas vías por su nombre y no por su código (NOMBRES, en ext_mtc_tabla.py): un nombre puede ser varias vías. */
 const NOMBRES = [[/panamericana sur/i, ['PE-1S']], [/panamericana norte/i, ['PE-1N']], [/carretera central/i, ['PE-22', 'PE-3N', 'PE-3S']], [/interoce[aá]nic/i, ['PE-30A', 'PE-30C', 'PE-34B', 'PE-36A']]];
@@ -44,7 +46,7 @@ function cruza(pasa, codigo) {
 export function cortesDe(ruta, trazos, cerradas) {
   const pasa = trazos?.carretera?.[ruta.id]?.pasa;
   if (!pasa) return [];
-  return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo)).flatMap((c) => {
+  return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo) && !loRodea(ruta, c.codigo)).flatMap((c) => {
     const vias = cruza(pasa, c.codigo), segura = vias && mismaVia(c.via || '', vias);
     return segura === null ? [] : [{ ...c, segura }];
   });
