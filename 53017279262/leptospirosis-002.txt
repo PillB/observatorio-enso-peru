@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <script type="application/shiny-singletons"></script>
+  <script type="application/html-dependencies">jquery[3.7.1];shiny-sass[1.11.1];shiny-busy-indicators[1.11.1];shiny-javascript[1.11.1];bootstrap[5.3.1];bs3compat[0.9.0];htmltools-fill[0.5.8.1];bslib-component-js[0.9.0];bslib-component-css[0.9.0];sw-buttons-group[0.9.0];htmlwidgets[1.6.4];echarts4r[4.8.0];echarts4r-binding[0.4.5];shinycssloaders-binding[1.1.0];font-awesome[6.5.2];leaflet[1.3.1];leafletfix[1.0.0];proj4[2.6.2];Proj4Leaflet[1.0.1];rstudio_leaflet[1.3.1];leaflet-binding[2.2.2];core-js[2.5.3];react[18.2.0];reactwidget[2.0.0];reactable[0.4.4];reactable-binding[0.4.4];bslib-tag-require[0.9.0];selectize[0.15.2]</script>
+<script src="jquery-3.7.1/jquery.min.js"></script>
+<link href="shiny-sass-1.11.1/shiny-sass.css" rel="stylesheet" />
+<link href="shiny-busy-indicators-1.11.1/busy-indicators.css" rel="stylesheet" />
+<script src="shiny-javascript-1.11.1/shiny.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<link href="bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet" />
+<script src="bootstrap-5.3.1/bootstrap.bundle.min.js"></script>
+<script src="bs3compat-0.9.0/transition.js"></script>
+<script src="bs3compat-0.9.0/tabs.js"></script>
+<script src="bs3compat-0.9.0/bs3compat.js"></script>
+<link href="htmltools-fill-0.5.8.1/fill.css" rel="stylesheet" />
+<script src="bslib-component-js-0.9.0/components.min.js"></script>
+<script src="bslib-component-js-0.9.0/web-components.min.js" type="module"></script>
+<link href="bslib-component-css-0.9.0/bslib-component-css.min.css" rel="stylesheet" />
+<script src="sw-buttons-group-0.9.0/buttons-group.js"></script>
+<script src="htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="echarts4r-4.8.0/echarts-en.min.js"></script>
+<script src="echarts4r-4.8.0/ecStat.min.js"></script>
+<script src="echarts4r-4.8.0/dataTool.min.js"></script>
+<script src="echarts4r-binding-0.4.5/echarts4r.js"></script>
+<link href="shinycssloaders-binding-1.1.0/spinner.css" rel="stylesheet" />
+<script src="shinycssloaders-binding-1.1.0/spinner.js"></script>
+<link href="font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+<link href="leaflet-1.3.1/leaflet.css" rel="stylesheet" />
+<script src="leaflet-1.3.1/leaflet.js"></script>
+<link href="leafletfix-1.0.0/leafletfix.css" rel="stylesheet" />
+<script src="proj4-2.6.2/proj4.min.js"></script>
+<script src="Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet" />
+<script src="leaflet-binding-2.2.2/leaflet.js"></script>
+<script src="core-js-2.5.3/shim.min.js"></script>
+<script src="react-18.2.0/react.min.js"></script>
+<script src="react-18.2.0/react-dom.min.js"></script>
+<script src="reactwidget-2.0.0/react-tools.js"></script>
+<link href="reactable-0.4.4/reactable.css" rel="stylesheet" />
+<script src="reactable-binding-0.4.4/reactable.js"></script>
+<script src="bslib-tag-require-0.9.0/tag-require.js"></script>
+<link href="selectize-0.15.2/selectize.css" rel="stylesheet" />
+<script src="selectize-0.15.2/selectize.min.js"></script>
+<script src="selectize-0.15.2/selectize-plugin-a11y.min.js"></script>  <title>SALA SITUACIONAL DIARIA</title>
+  <style>html { height: 100%; }</style>
+  <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function resizeEchartsEl(el) {
+                    if (!el || !window.echarts) return;
+                    var inst = window.echarts.getInstanceByDom(el);
+                    if (!inst) return;
+                    var box = el.closest('.fill-widget-wrap') || el.parentElement;
+                    if (!box) { inst.resize(); return; }
+                    var isTerr = !!el.closest('.terr-scroll-pane');
+                    var w = box.clientWidth;
+                    var h = isTerr ? (el.closest('.terr-chart-diaria') ? 220 : 200) : box.clientHeight;
+                    if (w > 0 && h > 0) {
+                        inst.resize({ width: w, height: h });
+                    }
+                }
+
+                function resizeAllEcharts() {
+                    document.querySelectorAll('.echarts4r').forEach(resizeEchartsEl);
+                }
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    var ro = new ResizeObserver(function(entries) {
+                        entries.forEach(function(entry) {
+                            var el = entry.target.querySelector('.echarts4r');
+                            if (el) resizeEchartsEl(el);
+                        });
+                    });
+                    function observeAll() {
+                        document.querySelectorAll('.fill-widget-wrap').forEach(function(w) {
+                            if (w.closest('.terr-scroll-pane')) return;
+                            if (!w.dataset.roObserved) {
+                                w.dataset.roObserved = '1';
+                                ro.observe(w);
+                            }
+                        });
+                    }
+                    observeAll();
+                    new MutationObserver(observeAll).observe(document.body, { childList: true, subtree: true });
+                }
+
+                // Control de zoom de pantalla persistente
+                var minZ = 0.70, maxZ = 1.30, stepZ = 0.10;
+                var curZ = parseFloat(localStorage.getItem('sala_diaria_zoom') || '1');
+                if (isNaN(curZ) || curZ < minZ || curZ > maxZ) curZ = 1;
+
+                function applyZoom(z) {
+                    curZ = Math.round(Math.min(maxZ, Math.max(minZ, z)) * 100) / 100;
+                    document.documentElement.style.setProperty('--app-zoom', curZ);
+                    document.body.style.zoom = curZ;
+                    localStorage.setItem('sala_diaria_zoom', curZ);
+                    var lbl = document.getElementById('btn_zoom_reset');
+                    if (lbl) lbl.textContent = Math.round(curZ * 100) + '%';
+                    requestAnimationFrame(function() {
+                        resizeAllEcharts();
+                        setTimeout(resizeAllEcharts, 100);
+                    });
+                }
+
+                var btnOut = document.getElementById('btn_zoom_out');
+                var btnIn  = document.getElementById('btn_zoom_in');
+                var btnRst = document.getElementById('btn_zoom_reset');
+                if (btnOut) btnOut.addEventListener('click', function() { applyZoom(curZ - stepZ); });
+                if (btnIn)  btnIn.addEventListener('click',  function() { applyZoom(curZ + stepZ); });
+                if (btnRst) btnRst.addEventListener('click', function() { applyZoom(1); });
+                applyZoom(curZ);
+            });
+        </script>
+  <style>#spinner-ee1c00af7707d80b7e773b9984b2a51f {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-ee1c00af7707d80b7e773b9984b2a51f { font-size: 8px; }</style>
+  <style>#spinner-d773f10954e95875a3b4ba7cd52acb65 {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-d773f10954e95875a3b4ba7cd52acb65 { font-size: 8px; }</style>
+  <style>#spinner-5fd3739e7e9f043d90a79fbf585868b0 {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-5fd3739e7e9f043d90a79fbf585868b0 { font-size: 8px; }</style>
+  <style>#spinner-532440a8bc98f79c759f0dc7db46a5fb {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-532440a8bc98f79c759f0dc7db46a5fb { font-size: 8px; }</style>
+  <style>#spinner-22c7fae0225cbccd15db019528f5df3e {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-22c7fae0225cbccd15db019528f5df3e { font-size: 8px; }</style>
+  <style>#spinner-af3ea3ca30bc83315d94980af411c8de {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-af3ea3ca30bc83315d94980af411c8de { font-size: 8px; }</style>
+  <style>#spinner-11dbde435fd26b39242d1b74258a4b22 {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-11dbde435fd26b39242d1b74258a4b22 { font-size: 8px; }</style>
+  <style>#spinner-8a6d47bff0eb71b4103827b08a09b92f {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-8a6d47bff0eb71b4103827b08a09b92f { font-size: 8px; }</style>
+  <style>#spinner-cccc3083e974d91b695dbc5c3627f89e {   border-top: 1.1em solid rgba(56,92,145, 0.2);   border-right: 1.1em solid rgba(56,92,145, 0.2);   border-bottom: 1.1em solid rgba(56,92,145, 0.2);   border-left: 1.1em solid #385C91; } #spinner-cccc3083e974d91b695dbc5c3627f89e { font-size: 8px; }</style>
+<script src="__assets__/sockjs.min.js"></script>
+<script src="__assets__/shiny-server-client.min.js"></script>
+<script>preShinyInit({reconnect:true,disableProtocols:[]});</script>
+<link rel="stylesheet" type="text/css" href="__assets__/shiny-server.css"/>
+
+</head>
+<body>
+  <body class="bslib-page-fill bslib-gap-spacing html-fill-container bslib-page-navbar" style="padding:0px;gap:0px;">
+    <nav class="navbar navbar-default navbar-static-top navbar-inverse" role="navigation" style="background-color:#385C91 !important;" data-bs-theme="dark">
+      <div class="container-fluid">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse-5113" data-bs-toggle="collapse" data-bs-target="#navbar-collapse-5113">
+            <span class="sr-only visually-hidden">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <span class="navbar-brand">
+            <div class="d-flex align-items-center gap-2">
+              <span class="navbar-brand-title">SALA SITUACIONAL DIARIA</span>
+            </div>
+          </span>
+        </div>
+        <div class="navbar-collapse collapse" id="navbar-collapse-5113">
+          <ul class="nav navbar-nav nav-underline" data-tabsetid="4936">
+            <li class="nav-item">
+              <a href="#tab-4936-1" data-toggle="tab" data-bs-toggle="tab" data-value="tablero" class="nav-link active">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-speedometer2 " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"></path>
+<path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"></path></svg>
+                Tablero
+              </a>
+            </li>
+            <div class="bslib-nav-spacer"></div>
+            <li class="bslib-nav-item nav-item form-inline">
+              <div class="navbar-zoom-control" title="Ajustar zoom de pantalla">
+                <button type="button" id="btn_zoom_out" class="zoom-btn" title="Reducir zoom">&minus;</button>
+                <button type="button" id="btn_zoom_reset" class="zoom-pct" title="Restablecer al 100%">100%</button>
+                <button type="button" id="btn_zoom_in" class="zoom-btn" title="Aumentar zoom">+</button>
+              </div>
+            </li>
+            <li class="bslib-nav-item nav-item form-inline">
+              <a href="https://www.dge.gob.pe/portalnuevo/" target="_blank" class="navbar-logo-link d-flex align-items-center p-0" title="Centro Nacional de Epidemiología, Prevención y Control de Enfermedades - MINSA">
+                <img src="cdc_48px.png" height="38" class="img-fluid"/>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <div class="container-fluid html-fill-item html-fill-container">
+      <div class="tab-content html-fill-item html-fill-container" data-tabsetid="4936">
+        <div class="tab-pane active html-fill-item html-fill-container bslib-gap-spacing" data-value="tablero" id="tab-4936-1" style="--bslib-navbar-margin:0;">
+          <div class="bslib-sidebar-layout bslib-mb-spacing html-fill-item" data-bslib-sidebar-init="TRUE" data-collapsible-desktop="true" data-collapsible-mobile="true" data-open-desktop="open" data-open-mobile="closed" data-require-bs-caller="layout_sidebar()" data-require-bs-version="5" style="--_sidebar-width:265px;">
+            <div class="main bslib-gap-spacing html-fill-container">
+              <div class="kpi-row-wrap">
+                <div id="tab-kpi_row" class="shiny-html-output"></div>
+              </div>
+              <div class="card bslib-card bslib-mb-spacing html-fill-item html-fill-container main-tabs-card" data-bslib-card-init data-full-screen="false" data-require-bs-caller="card()" data-require-bs-version="5" id="bslib-card-6722">
+                <div class="card-header">
+                  <ul class="nav nav-tabs shiny-tab-input card-header-tabs" id="tab-tabs_main" data-tabsetid="7009">
+                    <li class="nav-item">
+                      <a href="#tab-7009-1" data-toggle="tab" data-bs-toggle="tab" data-value="Tendencias" class="nav-link active">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-graph-up " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path fill-rule="evenodd" d="M0 0h1v15h15v1H0V0Zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07Z"></path></svg>
+                        Tendencias
+                      </a>
+                    </li>
+                    <li class="nav-item">
+                      <a href="#tab-7009-2" data-toggle="tab" data-bs-toggle="tab" data-value="Mapa" class="nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-map " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path fill-rule="evenodd" d="M15.817.113A.5.5 0 0 1 16 .5v14a.5.5 0 0 1-.402.49l-5 1a.502.502 0 0 1-.196 0L5.5 15.01l-4.902.98A.5.5 0 0 1 0 15.5v-14a.5.5 0 0 1 .402-.49l5-1a.5.5 0 0 1 .196 0L10.5.99l4.902-.98a.5.5 0 0 1 .415.103zM10 1.91l-4-.8v12.98l4 .8V1.91zm1 12.98 4-.8V1.11l-4 .8v12.98zm-6-.8V1.11l-4 .8v12.98l4-.8z"></path></svg>
+                        Mapa
+                      </a>
+                    </li>
+                    <li class="nav-item">
+                      <a href="#tab-7009-3" data-toggle="tab" data-bs-toggle="tab" data-value="Edad y sexo" class="nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-people " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"></path></svg>
+                        Edad y sexo
+                      </a>
+                    </li>
+                    <li class="nav-item">
+                      <a href="#tab-7009-4" data-toggle="tab" data-bs-toggle="tab" data-value="Indicadores" class="nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-table " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"></path></svg>
+                        Indicadores
+                      </a>
+                    </li>
+                    <li class="nav-item">
+                      <a href="#tab-7009-5" data-toggle="tab" data-bs-toggle="tab" data-value="Matrices semanales" class="nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-calendar3 " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857V3.857z"></path>
+<path d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path></svg>
+                        Matrices semanales
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div class="tab-content html-fill-item html-fill-container" data-tabsetid="7009">
+                  <div class="tab-pane active html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Tendencias" id="tab-7009-1" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                    <div class="card-body bslib-gap-spacing html-fill-item html-fill-container" style="margin-top:auto;margin-bottom:auto;flex:1 1 auto;">
+                      <div class="tabbable">
+                        <ul class="nav nav-pills shiny-tab-input" id="tab-pills_tendencias" data-tabsetid="3948">
+                          <li class="nav-item">
+                            <a href="#tab-3948-1" data-toggle="tab" data-bs-toggle="tab" data-value="Tendencia general" class="nav-link active">Tendencia general</a>
+                          </li>
+                          <li class="nav-item">
+                            <a href="#tab-3948-2" data-toggle="tab" data-bs-toggle="tab" data-value="Tendencia territorial" class="nav-link">Tendencia territorial</a>
+                          </li>
+                          <div class="bslib-nav-spacer"></div>
+                          <li class="bslib-nav-item nav-item form-inline">
+                            <div class="shiny-panel-conditional" data-display-if="output[&#39;tab-es_lepto&#39;]" data-ns-prefix="">
+                              <div class="d-flex align-items-center gap-2">
+                                <span style="font-size: 12px; font-weight: 600; color: #475569;">Escala:</span>
+                                <div class="form-group shiny-input-container shiny-input-radiogroup shiny-input-container-inline">
+                                  <label class="control-label shiny-label-null" for="tab-tend_modo" id="tab-tend_modo-label"></label>
+                                  <div id="tab-tend_modo" class="radio-group-buttons">
+                                    <div aria-labelledby="tab-tend_modo-label" class="btn-group btn-group-sm btn-group-container-sw" data-toggle="buttons" role="group">
+                                      <input type="radio" autocomplete="off" id="tab-tend_modo1" name="tab-tend_modo" value="SEMANAL" class="btn-check" checked="checked"/>
+                                      <label class="btn radiobtn btn-outline-primary" for="tab-tend_modo1">Semanal</label>
+                                      <input type="radio" autocomplete="off" id="tab-tend_modo2" name="tab-tend_modo" value="DIARIA" class="btn-check"/>
+                                      <label class="btn radiobtn btn-outline-primary" for="tab-tend_modo2">Diaria</label>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                        </ul>
+                        <div class="tab-content" data-tabsetid="3948">
+                          <div class="tab-pane active html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Tendencia general" id="tab-3948-1" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="mt-2 flex-grow-1 min-h-0 d-flex flex-column">
+                              <div class="fill-widget-wrap html-fill-item html-fill-container">
+                                <div data-spinner-id="spinner-ee1c00af7707d80b7e773b9984b2a51f" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                  <div class="load-container shiny-spinner-hidden load8">
+                                    <div id="spinner-ee1c00af7707d80b7e773b9984b2a51f" class="loader">Loading...</div>
+                                  </div>
+                                  <div class="echarts4r html-widget html-widget-output shiny-report-size html-fill-item" id="tab-fig_tendencia" style="width:100%;height:100%;"></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Tendencia territorial" id="tab-3948-2" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="mt-2 terr-outer-pane">
+                              <div class="d-flex align-items-center mb-1 flex-shrink-0">
+                                <div style="width: 155px;"></div>
+                                <div class="cdc-section-title text-center flex-grow-1">
+                                  <div id="tab-tit_terr" class="shiny-text-output"></div>
+                                </div>
+                                <div style="width: 155px; text-align: right;">
+                                  <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-primary btn-sm" download href="" id="tab-dl_terr_img" tabindex="-1" target="_blank">
+                                    <i class="far fa-image" role="presentation" aria-label="image icon"></i>
+                                    Descargar imagen
+                                  </a>
+                                </div>
+                              </div>
+                              <div class="d-flex justify-content-center align-items-center gap-3 mb-2 flex-shrink-0" style="font-size: 12px;">
+                                <span style="display:inline-flex; align-items:center; gap:5px;">
+                                  <span style="width:12px; height:12px; border-radius:3px; background:#E63B2F; display:inline-block;"></span>
+                                  Confirmado
+                                </span>
+                                <span style="display:inline-flex; align-items:center; gap:5px;">
+                                  <span style="width:12px; height:12px; border-radius:3px; background:#2C6CBF; display:inline-block;"></span>
+                                  Probable
+                                </span>
+                              </div>
+                              <div class="terr-scroll-pane">
+                                <div id="tab-grid_territorial" class="shiny-html-output"></div>
+                              </div>
+                              <p class="cdc-footer-label mt-2 mb-0 flex-shrink-0">Fuente: Centro Nacional de Epidemiología, Prevención y Control de Enfermedades - MINSA.
+(*) Hasta el 30 de diciembre del 2026  Hora de corte: 08:00</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Mapa" id="tab-7009-2" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                    <div class="card-body bslib-gap-spacing html-fill-item html-fill-container" style="margin-top:auto;margin-bottom:auto;flex:1 1 auto;">
+                      <div class="d-flex align-items-center mb-1 flex-shrink-0">
+                        <div style="width: 145px;"></div>
+                        <div class="cdc-section-title text-center flex-grow-1">
+                          <div id="tab-tit_mapa" class="shiny-text-output"></div>
+                        </div>
+                        <div style="width: 145px; text-align: right;">
+                          <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-primary btn-sm" download href="" id="tab-dl_mapa_img" tabindex="-1" target="_blank">
+                            <i class="far fa-image" role="presentation" aria-label="image icon"></i>
+                            Descargar mapa
+                          </a>
+                        </div>
+                      </div>
+                      <div class="fill-widget-wrap html-fill-item html-fill-container">
+                        <div data-spinner-id="spinner-d773f10954e95875a3b4ba7cd52acb65" class="shiny-spinner-output-container shiny-spinner-hideui">
+                          <div class="load-container shiny-spinner-hidden load8">
+                            <div id="spinner-d773f10954e95875a3b4ba7cd52acb65" class="loader">Loading...</div>
+                          </div>
+                          <div class="leaflet html-widget html-widget-output shiny-report-size html-fill-item" id="tab-mapa_peru" style="width:100%;height:100%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Edad y sexo" id="tab-7009-3" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                    <div class="card-body bslib-gap-spacing html-fill-item html-fill-container" style="margin-top:auto;margin-bottom:auto;flex:1 1 auto;">
+                      <div class="d-flex justify-content-start align-items-center mb-2 flex-shrink-0 edad-pills">
+                        <div class="form-group shiny-input-container shiny-input-radiogroup shiny-input-container-inline">
+                          <label class="control-label shiny-label-null" for="tab-edad_tipo" id="tab-edad_tipo-label"></label>
+                          <div id="tab-edad_tipo" class="radio-group-buttons">
+                            <div aria-labelledby="tab-edad_tipo-label" class="btn-group btn-group-sm btn-group-container-sw" data-toggle="buttons" role="group">
+                              <input type="radio" autocomplete="off" id="tab-edad_tipo1" name="tab-edad_tipo" value="CASOS" class="btn-check" checked="checked"/>
+                              <label class="btn radiobtn btn-outline-primary" for="tab-edad_tipo1">Casos</label>
+                              <input type="radio" autocomplete="off" id="tab-edad_tipo2" name="tab-edad_tipo" value="DEF" class="btn-check"/>
+                              <label class="btn radiobtn btn-outline-primary" for="tab-edad_tipo2">Defunciones</label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <bslib-layout-columns class="bslib-grid grid bslib-mb-spacing html-fill-item edad-sexo-grid" col-widths-lg="5,7" col-widths-md="5,7" col-widths-sm="12" col-widths-xl="5,7" data-require-bs-caller="layout_columns()" data-require-bs-version="5">
+                        <div class="bslib-grid-item bslib-gap-spacing html-fill-container">
+                          <div class="d-flex flex-column h-100 min-h-0">
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-5fd3739e7e9f043d90a79fbf585868b0" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-5fd3739e7e9f043d90a79fbf585868b0" class="loader">Loading...</div>
+                                </div>
+                                <div class="echarts4r html-widget html-widget-output shiny-report-size html-fill-item" id="tab-fig_sexo_edad" style="width:100%;height:100%;"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="bslib-grid-item bslib-gap-spacing html-fill-container">
+                          <div class="d-flex flex-column h-100 min-h-0">
+                            <div class="d-flex align-items-center mb-2 flex-shrink-0">
+                              <div style="width: 135px;"></div>
+                              <div class="cdc-section-title text-center flex-grow-1">
+                                <div id="tab-tit_tbl_etapa" class="shiny-text-output"></div>
+                              </div>
+                              <div style="width: 135px; text-align: right;">
+                                <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-success btn-sm" download href="" id="tab-dl_tbl_edad_sexo" tabindex="-1" target="_blank">
+                                  <i class="fas fa-download" role="presentation" aria-label="download icon"></i>
+                                  Descargar Excel
+                                </a>
+                              </div>
+                            </div>
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-532440a8bc98f79c759f0dc7db46a5fb" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-532440a8bc98f79c759f0dc7db46a5fb" class="loader">Loading...</div>
+                                </div>
+                                <div style="height:400px" class="shiny-spinner-placeholder"></div>
+                                <div class="reactable html-widget html-widget-output shiny-report-size html-fill-item" data-reactable-output="tab-tbl_edad_sexo" id="tab-tbl_edad_sexo" style="width:auto;height:auto;"></div>
+                              </div>
+                            </div>
+                            <p class="cdc-footer-label mt-2 mb-0 flex-shrink-0">Fuente: Centro Nacional de Epidemiología, Prevención y Control de Enfermedades - MINSA.
+(*) Hasta el 30 de diciembre del 2026  Hora de corte: 08:00</p>
+                          </div>
+                        </div>
+                      </bslib-layout-columns>
+                    </div>
+                  </div>
+                  <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Indicadores" id="tab-7009-4" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                    <div class="card-body bslib-gap-spacing html-fill-item html-fill-container" style="margin-top:auto;margin-bottom:auto;flex:1 1 auto;">
+                      <div class="tabbable">
+                        <ul class="nav nav-pills shiny-tab-input" id="tab-pills_indicadores" data-tabsetid="2570">
+                          <li class="nav-item">
+                            <a href="#tab-2570-1" data-toggle="tab" data-bs-toggle="tab" data-value="pill_dep" class="nav-link active">
+                              <span id="tab-lbl_pill_dep" class="shiny-text-output"></span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a href="#tab-2570-2" data-toggle="tab" data-bs-toggle="tab" data-value="Por distrito" class="nav-link">Por distrito</a>
+                          </li>
+                        </ul>
+                        <div class="tab-content" data-tabsetid="2570">
+                          <div class="tab-pane active html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="pill_dep" id="tab-2570-1" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="d-flex align-items-center my-2">
+                              <div style="width: 135px;"></div>
+                              <div class="cdc-section-title text-center flex-grow-1">
+                                <div id="tab-tit_tbl_dep" class="shiny-text-output"></div>
+                              </div>
+                              <div style="width: 135px; text-align: right;">
+                                <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-success btn-sm" download href="" id="tab-dl_tbl_dep" tabindex="-1" target="_blank">
+                                  <i class="fas fa-download" role="presentation" aria-label="download icon"></i>
+                                  Descargar Excel
+                                </a>
+                              </div>
+                            </div>
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-22c7fae0225cbccd15db019528f5df3e" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-22c7fae0225cbccd15db019528f5df3e" class="loader">Loading...</div>
+                                </div>
+                                <div style="height:400px" class="shiny-spinner-placeholder"></div>
+                                <div class="reactable html-widget html-widget-output shiny-report-size html-fill-item" data-reactable-output="tab-tbl_dep" id="tab-tbl_dep" style="width:auto;height:auto;"></div>
+                              </div>
+                            </div>
+                            <div class="cdc-footer-label mt-2 mb-0">
+                              <div id="tab-foot_tbl_dep" class="shiny-text-output"></div>
+                            </div>
+                          </div>
+                          <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Por distrito" id="tab-2570-2" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="d-flex align-items-center my-2">
+                              <div style="width: 135px;"></div>
+                              <div class="cdc-section-title text-center flex-grow-1">
+                                <div id="tab-tit_tbl_dis" class="shiny-text-output"></div>
+                              </div>
+                              <div style="width: 135px; text-align: right;">
+                                <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-success btn-sm" download href="" id="tab-dl_tbl_dis" tabindex="-1" target="_blank">
+                                  <i class="fas fa-download" role="presentation" aria-label="download icon"></i>
+                                  Descargar Excel
+                                </a>
+                              </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-2" style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 12px;">
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-info-circle-fill " style="height:1em;width:1em;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"></path></svg>
+                              Haga clic en las flechas (▸) de cada departamento para desplegar sus distritos.
+                            </div>
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-af3ea3ca30bc83315d94980af411c8de" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-af3ea3ca30bc83315d94980af411c8de" class="loader">Loading...</div>
+                                </div>
+                                <div style="height:400px" class="shiny-spinner-placeholder"></div>
+                                <div class="reactable html-widget html-widget-output shiny-report-size html-fill-item" data-reactable-output="tab-tbl_dis" id="tab-tbl_dis" style="width:auto;height:auto;"></div>
+                              </div>
+                            </div>
+                            <div class="cdc-footer-label mt-2 mb-0">
+                              <div id="tab-foot_tbl_dis" class="shiny-text-output"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="Matrices semanales" id="tab-7009-5" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                    <div class="card-body bslib-gap-spacing html-fill-item html-fill-container" style="margin-top:auto;margin-bottom:auto;flex:1 1 auto;">
+                      <div class="tabbable">
+                        <ul class="nav nav-pills shiny-tab-input" id="tab-pills_matrices" data-tabsetid="7312">
+                          <li class="nav-item">
+                            <a href="#tab-7312-1" data-toggle="tab" data-bs-toggle="tab" data-value="casos_sem" class="nav-link active">Casos por semana</a>
+                          </li>
+                          <li class="nav-item">
+                            <a href="#tab-7312-2" data-toggle="tab" data-bs-toggle="tab" data-value="hosp_sem" class="nav-link">Hospitalizados por semana</a>
+                          </li>
+                          <li class="nav-item">
+                            <a href="#tab-7312-3" data-toggle="tab" data-bs-toggle="tab" data-value="def_sem" class="nav-link">Defunciones por semana</a>
+                          </li>
+                        </ul>
+                        <div class="tab-content" data-tabsetid="7312">
+                          <div class="tab-pane active html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="casos_sem" id="tab-7312-1" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="d-flex align-items-center my-2">
+                              <div style="width: 135px;"></div>
+                              <div class="cdc-section-title text-center flex-grow-1">
+                                <div id="tab-tit_casos_sem" class="shiny-text-output"></div>
+                              </div>
+                              <div style="width: 135px; text-align: right;">
+                                <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-success btn-sm" download href="" id="tab-dl_casos_sem" tabindex="-1" target="_blank">
+                                  <i class="fas fa-download" role="presentation" aria-label="download icon"></i>
+                                  Descargar Excel
+                                </a>
+                              </div>
+                            </div>
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-11dbde435fd26b39242d1b74258a4b22" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-11dbde435fd26b39242d1b74258a4b22" class="loader">Loading...</div>
+                                </div>
+                                <div style="height:400px" class="shiny-spinner-placeholder"></div>
+                                <div class="reactable html-widget html-widget-output shiny-report-size html-fill-item" data-reactable-output="tab-tbl_casos_sem" id="tab-tbl_casos_sem" style="width:auto;height:auto;"></div>
+                              </div>
+                            </div>
+                            <p class="cdc-footer-label mt-2 mb-0">Fuente: Centro Nacional de Epidemiología, Prevención y Control de Enfermedades - MINSA.
+(*) Hasta el 30 de diciembre del 2026  Hora de corte: 08:00
+Los casos corresponden a confirmados y probables.</p>
+                          </div>
+                          <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="hosp_sem" id="tab-7312-2" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="d-flex align-items-center my-2">
+                              <div style="width: 135px;"></div>
+                              <div class="cdc-section-title text-center flex-grow-1">
+                                <div id="tab-tit_hosp_sem" class="shiny-text-output"></div>
+                              </div>
+                              <div style="width: 135px; text-align: right;">
+                                <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-success btn-sm" download href="" id="tab-dl_hosp_sem" tabindex="-1" target="_blank">
+                                  <i class="fas fa-download" role="presentation" aria-label="download icon"></i>
+                                  Descargar Excel
+                                </a>
+                              </div>
+                            </div>
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-8a6d47bff0eb71b4103827b08a09b92f" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-8a6d47bff0eb71b4103827b08a09b92f" class="loader">Loading...</div>
+                                </div>
+                                <div style="height:400px" class="shiny-spinner-placeholder"></div>
+                                <div class="reactable html-widget html-widget-output shiny-report-size html-fill-item" data-reactable-output="tab-tbl_hosp_sem" id="tab-tbl_hosp_sem" style="width:auto;height:auto;"></div>
+                              </div>
+                            </div>
+                            <p class="cdc-footer-label mt-2 mb-0">Fuente: Centro Nacional de Epidemiología, Prevención y Control de Enfermedades - MINSA.
+(*) Hasta el 30 de diciembre del 2026  Hora de corte: 08:00
+Los hospitalizados corresponden a casos confirmados y probables.</p>
+                          </div>
+                          <div class="tab-pane html-fill-item html-fill-container bslib-gap-spacing html-fill-item html-fill-container bslib-gap-spacing" data-value="def_sem" id="tab-7312-3" style="gap:0;padding:0; --bslib-navbar-margin:0;">
+                            <div class="d-flex align-items-center my-2">
+                              <div style="width: 135px;"></div>
+                              <div class="cdc-section-title text-center flex-grow-1">
+                                <div id="tab-tit_def_sem" class="shiny-text-output"></div>
+                              </div>
+                              <div style="width: 135px; text-align: right;">
+                                <a aria-disabled="true" class="btn btn-default shiny-download-link disabled btn btn-success btn-sm" download href="" id="tab-dl_def_sem" tabindex="-1" target="_blank">
+                                  <i class="fas fa-download" role="presentation" aria-label="download icon"></i>
+                                  Descargar Excel
+                                </a>
+                              </div>
+                            </div>
+                            <div class="fill-widget-wrap html-fill-item html-fill-container">
+                              <div data-spinner-id="spinner-cccc3083e974d91b695dbc5c3627f89e" class="shiny-spinner-output-container shiny-spinner-hideui">
+                                <div class="load-container shiny-spinner-hidden load8">
+                                  <div id="spinner-cccc3083e974d91b695dbc5c3627f89e" class="loader">Loading...</div>
+                                </div>
+                                <div style="height:400px" class="shiny-spinner-placeholder"></div>
+                                <div class="reactable html-widget html-widget-output shiny-report-size html-fill-item" data-reactable-output="tab-tbl_def_sem" id="tab-tbl_def_sem" style="width:auto;height:auto;"></div>
+                              </div>
+                            </div>
+                            <div class="cdc-footer-label mt-2 mb-0">
+                              <div id="tab-foot_def_sem" class="shiny-text-output"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <bslib-tooltip placement="auto" bsOptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+                  <template>Expand</template>
+                  <button aria-expanded="false" aria-label="Expand card" class="bslib-full-screen-enter badge rounded-pill"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="height:1em;width:1em;fill:currentColor;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"/></svg></button>
+                </bslib-tooltip>
+                <script data-bslib-card-init>bslib.Card.initializeAllCards();</script>
+              </div>
+            </div>
+            <aside id="bslib-sidebar-6184" class="sidebar" hidden>
+              <div class="sidebar-content bslib-gap-spacing" style="gap:6px;">
+                <div class="enf-card-selector">
+                  <label class="control-label">Enfermedad</label>
+                  <div class="form-group shiny-input-container shiny-input-radiogroup shiny-input-container-inline">
+                    <label class="control-label shiny-label-null" for="tab-sel_enf" id="tab-sel_enf-label"></label>
+                    <div id="tab-sel_enf" class="radio-group-buttons" style="width: 100%;">
+                      <div aria-labelledby="tab-sel_enf-label" class="btn-group btn-group-justified d-flex btn-group-sm btn-group-container-sw" data-toggle="buttons" role="group">
+                        <input type="radio" autocomplete="off" id="tab-sel_enf1" name="tab-sel_enf" value="DENGUE" class="btn-check" checked="checked"/>
+                        <label class="btn radiobtn btn-outline-primary flex-fill" for="tab-sel_enf1">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="6" r="1.8"/><path d="M12 7.8v8.7"/><path d="M12 4.2V2"/><path d="M12 9.5C9 7 4.5 6.5 3.5 8.5c-1 2 2.5 3.8 8.5 3"/><path d="M12 9.5c3-2.5 7.5-3 8.5-1 1 2-2.5 3.8-8.5 3"/><path d="M12 13l-5.5 3.5L5 20"/><path d="M12 13l5.5 3.5L19 20"/><path d="M12 11.5l-4.5 1-2.5 2"/><path d="M12 11.5l4.5 1 2.5 2"/></svg>
+                          <span>Dengue</span>
+                        </label>
+                        <input type="radio" autocomplete="off" id="tab-sel_enf2" name="tab-sel_enf" value="LEPTOSPIROSIS" class="btn-check"/>
+                        <label class="btn radiobtn btn-outline-primary flex-fill" for="tab-sel_enf2">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M13 7a4 4 0 0 0-4 4v2a4 4 0 0 0 4 4h6c0-4-2-7-6-7"/><path d="M10.5 7.5A2.5 2.5 0 1 1 14 9.8"/><path d="M19 14c1.2 0 2.5.4 3 1.2"/><path d="M9 13.5c-2.5 0-4.5 1.2-5.5 2.5s-1 2.5.5 2.5c1.2 0 1.8-.8 3.5-.8"/><circle cx="15.5" cy="12" r="0.8" fill="currentColor" stroke="none"/><circle cx="19" cy="14" r="0.8" fill="currentColor" stroke="none"/></svg>
+                          <span>Leptospirosis</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div id="tab-sel_ambito" class="form-group shiny-input-radiogroup shiny-input-container" role="radiogroup" aria-labelledby="tab-sel_ambito-label">
+                  <label class="control-label" id="tab-sel_ambito-label" for="tab-sel_ambito">Ámbito geográfico</label>
+                  <div class="shiny-options-group">
+                    <div class="radio">
+                      <label>
+                        <input type="radio" name="tab-sel_ambito" value="DEP" checked="checked"/>
+                        <span>Departamento</span>
+                      </label>
+                    </div>
+                    <div class="radio">
+                      <label>
+                        <input type="radio" name="tab-sel_ambito" value="DIRESA"/>
+                        <span>DIRIS y Lima provincias</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_ambito&#39;] == &#39;DEP&#39;" data-ns-prefix="">
+                  <div class="form-group shiny-input-container" style="width:100%;">
+                    <label class="control-label" id="tab-sel_dep-label" for="tab-sel_dep">Departamento</label>
+                    <div>
+                      <select id="tab-sel_dep" class="shiny-input-select"><option value="TODOS" selected>NACIONAL</option>
+<option value="AMAZONAS">AMAZONAS</option>
+<option value="ANCASH">ANCASH</option>
+<option value="APURIMAC">APURIMAC</option>
+<option value="AREQUIPA">AREQUIPA</option>
+<option value="AYACUCHO">AYACUCHO</option>
+<option value="CAJAMARCA">CAJAMARCA</option>
+<option value="CALLAO">CALLAO</option>
+<option value="CUSCO">CUSCO</option>
+<option value="HUANCAVELICA">HUANCAVELICA</option>
+<option value="HUANUCO">HUANUCO</option>
+<option value="ICA">ICA</option>
+<option value="JUNIN">JUNIN</option>
+<option value="LA LIBERTAD">LA LIBERTAD</option>
+<option value="LAMBAYEQUE">LAMBAYEQUE</option>
+<option value="LIMA">LIMA</option>
+<option value="LORETO">LORETO</option>
+<option value="MADRE DE DIOS">MADRE DE DIOS</option>
+<option value="MOQUEGUA">MOQUEGUA</option>
+<option value="PASCO">PASCO</option>
+<option value="PIURA">PIURA</option>
+<option value="PUNO">PUNO</option>
+<option value="SAN MARTIN">SAN MARTIN</option>
+<option value="TACNA">TACNA</option>
+<option value="TUMBES">TUMBES</option>
+<option value="UCAYALI">UCAYALI</option></select>
+                      <script type="application/json" data-for="tab-sel_dep" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
+                    </div>
+                  </div>
+                  <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_dep&#39;] != &#39;TODOS&#39;" data-ns-prefix="">
+                    <div class="form-group shiny-input-container" style="width:100%;">
+                      <label class="control-label" id="tab-sel_prov-label" for="tab-sel_prov">Provincia</label>
+                      <div>
+                        <select id="tab-sel_prov" class="shiny-input-select"><option value="TODAS" selected>Todas</option></select>
+                        <script type="application/json" data-for="tab-sel_prov" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_dep&#39;] != &#39;TODOS&#39; &amp;&amp; input[&#39;tab-sel_prov&#39;] != &#39;TODAS&#39;" data-ns-prefix="">
+                    <div class="form-group shiny-input-container" style="width:100%;">
+                      <label class="control-label" id="tab-sel_dist-label" for="tab-sel_dist">Distrito</label>
+                      <div>
+                        <select id="tab-sel_dist" class="shiny-input-select"><option value="TODOS" selected>Todos</option></select>
+                        <script type="application/json" data-for="tab-sel_dist" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_ambito&#39;] == &#39;DIRESA&#39;" data-ns-prefix="">
+                  <div class="form-group shiny-input-container" style="width:100%;">
+                    <label class="control-label" id="tab-sel_diresa-label" for="tab-sel_diresa">DIRIS y Lima provincias</label>
+                    <div>
+                      <select id="tab-sel_diresa" class="shiny-input-select"><option value="DIRIS LIMA CENTRO">DIRIS LIMA CENTRO</option>
+<option value="DIRIS LIMA ESTE">DIRIS LIMA ESTE</option>
+<option value="DIRIS LIMA NORTE">DIRIS LIMA NORTE</option>
+<option value="DIRIS LIMA SUR">DIRIS LIMA SUR</option>
+<option value="LIMA REGIÓN" selected>LIMA REGIÓN</option></select>
+                      <script type="application/json" data-for="tab-sel_diresa" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn btn-default action-button btn btn-primary w-100 fw-medium" id="tab-run" type="button">
+                  <i class="fas fa-arrow-right" role="presentation" aria-label="arrow-right icon"></i>
+                  Procesar
+                </button>
+                <hr class="my-1"/>
+                <div class="sobria-card">
+                  <div class="sobria-card-section">
+                    <div class="sobria-row">
+                      <span class="sobria-label-muted">Enfermedad</span>
+                      <span class="sobria-value-muted">
+                        <span id="tab-ctx_enf" class="shiny-text-output"></span>
+                      </span>
+                    </div>
+                    <div class="sobria-row">
+                      <span class="sobria-label-muted">Ámbito</span>
+                      <span class="sobria-value-muted text-end">
+                        <span id="tab-ctx_ambito" class="shiny-text-output"></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="sobria-card-divider" style="margin: 0;"></div>
+                  <button type="button" class="btn btn-sm w-100 d-flex justify-content-between align-items-center px-3 py-2 text-start border-0 bg-light-subtle" data-bs-toggle="collapse" data-bs-target="#tab-info_fecha_collapse" aria-expanded="false" style="font-size: 12px; font-weight: 600; color: #475569;">
+                    <span>
+                      <i class="far fa-calendar-days" role="presentation" aria-label="calendar-days icon"></i>
+                       Corte diario: 30-12-2026
+                    </span>
+                    <i class="fas fa-chevron-down" role="presentation" aria-label="chevron-down icon"></i>
+                  </button>
+                  <div id="tab-info_fecha_collapse" class="collapse">
+                    <div class="sobria-card-divider" style="margin: 0;"></div>
+                    <div class="sobria-card-section bg-light-subtle">
+                      <div class="sobria-row">
+                        <span class="sobria-label-muted">Fecha de corte</span>
+                        <span class="sobria-value-muted">30-12-2026</span>
+                      </div>
+                      <div class="sobria-row">
+                        <span class="sobria-label-muted">Hora de corte (Perú)</span>
+                        <span class="sobria-value-muted">08:00</span>
+                      </div>
+                      <span class="sobria-label-muted mt-1">Los casos incluyen confirmados y probables.</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-2 rounded-2" style="background-color: #f4f8fc; border: 1px solid #d5e3f3; border-left: 4px solid #385C91; font-size: 11px; line-height: 1.35;">
+                  <strong>Actualización</strong>
+                  <p class="mb-0 mt-1 text-dark">La sala diaria se actualizará de lunes a viernes, excepto los días feriados.</p>
+                </div>
+                <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_enf&#39;] == &#39;DENGUE&#39;" data-ns-prefix="">
+                  <div class="p-2 rounded-2" style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2C6CBF; font-size: 11px; line-height: 1.35;">
+                    <strong>Información semanal</strong>
+                    <p class="mb-0 mt-1 text-dark">
+                      La información semanal de dengue está disponible en: 
+                      <a href="https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/" target="_blank" class="fw-semibold">Sala Situacional Semanal de Metaxénicas</a>
+                    </p>
+                  </div>
+                </div>
+                <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_enf&#39;] == &#39;LEPTOSPIROSIS&#39;" data-ns-prefix="">
+                  <div class="p-2 rounded-2" style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2C6CBF; font-size: 11px; line-height: 1.35;">
+                    <strong>Información semanal</strong>
+                    <p class="mb-0 mt-1 text-dark">
+                      La información semanal de leptospirosis está disponible en: 
+                      <a href="https://app7.dge.gob.pe/maps2/shiny_zoonosis_web/" target="_blank" class="fw-semibold">Sala Situacional Semanal de Zoonosis</a>
+                    </p>
+                  </div>
+                </div>
+                <div class="shiny-panel-conditional" data-display-if="input[&#39;tab-sel_enf&#39;] == &#39;DENGUE&#39;" data-ns-prefix="">
+                  <div class="p-2 rounded-2" style="background-color: #fdf2f2; border: 1px solid #f5c2c7; border-left: 4px solid #E63B2F; font-size: 11px; line-height: 1.35;">
+                    <p class="mb-1 text-dark">
+                      Para ver el reporte diario de ocupación de camas por dengue, haga click en el siguiente enlace: 
+                      <a href="https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9" target="_blank" class="fw-semibold" style="color: #b91c1c !important;">Dashboard de ocupación de camas</a>
+                    </p>
+                    <small style="font-size: 10.5px;">
+                      <strong>Fuente:</strong>
+                       DGOS - RENOXI
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </aside>
+            <button class="collapse-toggle" type="button" title="Toggle sidebar" aria-expanded="true" aria-controls="bslib-sidebar-6184"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-chevron-left collapse-icon" style="height:;width:;fill:currentColor;vertical-align:-0.125em;" aria-hidden="true" role="img" ><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"></path></svg></button>
+            <script data-bslib-sidebar-init>bslib.Sidebar.initCollapsibleAll()</script>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</body>
+</html>
