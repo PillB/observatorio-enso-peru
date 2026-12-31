@@ -33,6 +33,8 @@ MINIMO = 500
 HABITUAL_DESDE, HABITUAL_TEMPORADAS = 30, 3
 #: Cada semana del cambio reciente pesa 0,7 de la anterior.
 APAGA = 0.7
+#: Desde qué parte de los casos del país ya no se proyecta sin un lugar. Menos no mueve la cifra, que va redondeada y con un rango mucho más ancho.
+FALTA_PARTE = 0.05
 #: La historia se alarga y la prueba se rehace una vez al año, con el modelo por distrito.
 VIEJA = timedelta(days=400)
 
@@ -152,12 +154,22 @@ def _de_hoy(v: Ventana, f: dict) -> Proyeccion:
     return proyecta(fechas_se(*v.semana)[0], [antes if leida[0] else None, medio, ahora if leida[2] else None], f)
 
 
-def publica(v: Ventana, hoy: date, doc: Optional[dict] = None) -> tuple[dict, list[dict]]:
+def _comprueba_que_esten(v: Ventana, ausentes: dict[str, dict]) -> None:
+    """Sin Lima, el país «bajaría» un tercio y la proyección con él. ``ausentes``: los lugares que dejaron de venir (``den_archivo``), por su nombre, con lo
+    que traían en cada semana."""
+    traian = {lugar: sum(n for _, n in sorted((int(s), n) for s, n in x["semanas"].items())[-4:]) / min(4, len(x["semanas"])) for lugar, x in ausentes.items() if x["semanas"]}
+    hay = sum(sum(c[-4:]) for c in v.casos.values()) / 4
+    if sum(traian.values()) >= FALTA_PARTE * (hay + sum(traian.values())) > 0:
+        raise NoAlcanza(f"a la fuente le faltan casos que antes traía de {', '.join(sorted(traian, key=lambda k: -traian[k])[:3])}")
+
+
+def publica(v: Ventana, hoy: date, doc: Optional[dict] = None, ausentes: Optional[dict[str, dict]] = None) -> tuple[dict, list[dict]]:
     """Lo que se suma a ``pais`` y los avisos. Sin proyección, ``sinProyeccion`` dice por qué: nunca falta en silencio."""
     f = doc or ficha()
     avisos = [aviso("den-proyeccion-vieja", "La proyección del país se probó por última vez hace más de un año: toca rehacer la prueba.")] if (
         hoy - date.fromisoformat(f["ajustadoEl"]) > VIEJA) else []
     try:
+        _comprueba_que_esten(v, ausentes or {})
         return {"proyeccion": _doc(_de_hoy(v, f), f), "sinProyeccion": None}, avisos
     except NoAlcanza as exc:
         dicho = [] if isinstance(exc, Calma) else [aviso("den-sin-proyeccion", f"Hoy no hay proyección de casos del país: {exc}.")]
