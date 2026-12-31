@@ -374,7 +374,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/kit_origin.py`, `python/tools/senamhi_clave.py`, `python/enso/senamhi_copia.py`, `python/enso/red_publica.py`, `python/tools/radar_*.py`, `python/tools/equipo.py`, `python/enso/disco.py`, `nube/tormentas/*`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
 | `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
-| `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
+| `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py`, `python/tools/umbrales_enlaces.py` | ARC |
 | `docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`, `docs/limitaciones.md`, `docs/niveles-de-aviso.md`, `docs/estaciones-y-rios.md` | DSV, DOM |
 | any new network call, storage key, permission or third-party SDK | PRL, SEC |
 | any new source, or a source used in a new way | DOM, PRL, ADV |
