@@ -58,7 +58,7 @@ CAUSAS = {
 }
 _RECHAZOS, _NO_ESTA = (401, 403, 407, 418, 429, 451), (404, 410)
 #: Páginas de comprobación que llegan con un 200, y por eso parecen datos.
-_ROBOTS = (b"_incapsula_resource", b"cf-challenge", b"just a moment", b"captcha", b"request unsuccessful")
+_COMPROBACION = (b"_incapsula_resource", b"cf-challenge", b"just a moment", b"captcha", b"request unsuccessful")
 
 
 def _por_codigo(codigo: int) -> str:
@@ -67,7 +67,7 @@ def _por_codigo(codigo: int) -> str:
 
 def revisa_respuesta(r: httpx.Response) -> httpx.Response:
     """La respuesta, o la falla con su causa. Una página de comprobación con un 200 no es un dato vacío."""
-    if any(m in r.content[:4000].lower() for m in _ROBOTS):
+    if any(m in r.content[:4000].lower() for m in _COMPROBACION):
         raise Falla("comprobacion", f"{r.url.host}, HTTP {r.status_code}")
     if r.status_code != 200:
         raise Falla(_por_codigo(r.status_code), f"{r.url.host}, HTTP {r.status_code}")

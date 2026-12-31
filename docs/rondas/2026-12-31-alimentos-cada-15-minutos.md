@@ -40,4 +40,5 @@ de elegir, simular las fallas que vienen y decir cada costo. Guía: `docs/tabler
 | T1072 | Todo el Tablero cada 15 minutos, no solo «Alimentos» | Un reloj aparte | Cuatro veces más pedidos a cada fuente, sin dato más nuevo en las que publican una vez al día. Usa las máquinas de GitHub: con la cola llena, una lectura puede esperar más de 15 minutos |
 | T1073 | El documento externo se guarda entero 12 horas | 2 días | Para mirar qué decía el Tablero ayer a las 15:00 solo queda el corte de las 07:00 |
 | T1074 | Las cifras de los PDF del MIDAGRI se siguen escribiendo a mano; el robot avisa que hay otra edición | Leer el PDF | Hasta que alguien la escriba, sigue la anterior con su fecha. Leer mal un cuadro dibujado daría una cifra falsa |
-| T908 | Ya no rige: el BCRP se lee de su servicio de datos | — | — |
+
+T908 (las series del BCRP copiadas a mano) ya no rige: se leen de su servicio de datos.

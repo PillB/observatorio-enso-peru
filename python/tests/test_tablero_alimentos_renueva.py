@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 from test_tablero_alimentos_mandos import FRANJA, GEN, PER, cabe, papa, periodo, suya
-from test_tablero_pantallas import AXE, sitio  # noqa: F401
+from test_tablero_pantallas import AXE, expect, sitio  # noqa: F401
 from test_tablero_personal import WCAG
 from test_tablero_publico import AHORA, CAJA, abre  # noqa: F401
-from test_tablero_publico_alimentos import DOC, pagina  # noqa: F401
+from test_tablero_publico_alimentos import DOC, LISTA, pagina  # noqa: F401
 
 REVISION = ".ali-revision"
 CUARTO = 15 * 60 * 1000
@@ -72,7 +72,7 @@ def test_a_los_15_minutos_entra_lo_nuevo_sin_tocar_lo_que_la_persona_eligio(reno
     page.clock.fast_forward(CUARTO - 60_000)
     assert renovada.pedidos == [] and papa(page) == antes, "pidió antes de tiempo"
     page.clock.fast_forward(61_000)
-    page.wait_for_function("(a) => ![...document.querySelectorAll('[data-seccion=ali-alimentos] tbody tr')].some((x) => x.innerText.startsWith('Papa') && x.innerText.includes(a))", arg=antes)
+    expect(page.locator(f"{LISTA} tbody tr", has_text="Papa").first).to_contain_text("43")
     assert "43" in papa(page) and sorted(renovada.pedidos) == sorted(renovada.sirve)
     assert suya(page) == elegido and page.locator("button[data-periodo=semana]:visible").get_attribute("aria-pressed") == "true"
     assert page.evaluate("document.querySelector('.ali-metodo').open") is True
