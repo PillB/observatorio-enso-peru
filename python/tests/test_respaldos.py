@@ -253,6 +253,8 @@ def test_lo_guardado_del_peligro_de_incendios_tambien_se_juzga_por_su_fecha(now,
 
 @pytest.mark.parametrize("guardada,sirve", [
     ("2026-12-27T21:25:00+00:00", True), ("2026-12-27T21:24:59+00:00", False), ("2026-12-20T00:00:00+00:00", False), ("ayer", False),
+    # Una hora futura: hasta 15 minutos es un reloj adelantado; más, no se sabe de cuándo es la copia.
+    ("2026-12-28T21:40:00+00:00", True), ("2026-12-28T21:40:01+00:00", False), ("2026-12-30T00:00:00+00:00", False),
 ])
 @pytest.mark.parametrize("feed", [QUEBRADAS, INCENDIOS])
 def test_una_capa_vacia_que_se_guardo_vale_un_dia(feed, guardada, sirve):

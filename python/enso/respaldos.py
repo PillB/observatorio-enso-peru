@@ -28,6 +28,8 @@ from .severity import LAYER_SPAN
 #: Las capas con un aviso por día.
 DIARIAS = ("senamhi-quebradas", "senamhi-lluvias", "senamhi-incendios")
 INDECI = "INDECI"
+#: Lo que el reloj de un recolector puede ir adelantado al de la corrida, como en el Tablero (``tablero.ext_base.ADELANTO``).
+ADELANTO = timedelta(minutes=15)
 MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 
 
@@ -66,10 +68,13 @@ def _con_fecha(dias: set, now: datetime) -> bool:
 
 def _vacia_vieja(st: dict, now: datetime) -> str:
     """Una capa vacía que guardó un recolector es la respuesta del SENAMHI, que así contesta cuando no hay avisos. No lleva fecha: vale
-    24 horas desde que se guardó."""
+    24 horas desde que se guardó. Con una hora futura no se sabe de cuándo es: sin ese límite valdría hasta que esa hora llegara."""
     try:
-        if now - datetime.fromisoformat(st.get("copyAt") or "") <= LAYER_SPAN:
+        edad = now - datetime.fromisoformat(st.get("copyAt") or "")
+        if -ADELANTO <= edad <= LAYER_SPAN:
             return ""
+        if edad < timedelta(0):
+            return "llegó vacía y la hora en que se guardó aún no llega"
     except (TypeError, ValueError):
         pass  # sin una hora que se pueda leer no se sabe de cuándo es
     return "llegó vacía y no se guardó en las últimas 24 horas"
