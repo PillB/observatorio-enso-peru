@@ -42,6 +42,7 @@ def test_un_feriado_nuevo_cuenta_desde_su_ley_y_antes_sirve_de_control():
     (date(2022, 12, 9), "8 de diciembre", 2, False, ""),  # jueves y viernes: lleva el nombre del primero
     (date(2019, 12, 9), "", 0, False, "antes"),           # lunes: el 8 cayó en domingo, en la semana de antes
     (date(2021, 8, 6), "", 0, False, ""),                 # todavía no era feriado, pero la semana de antes es la de Fiestas Patrias
+    (date(2024, 7, 28), "23 de julio", 1, False, ""),     # el 28 cayó en domingo, pero esa semana ya tenía el martes 23
     (date(2024, 4, 12), "", 0, False, "otra Semana Santa"),
     (date(2019, 9, 18), "", 0, False, ""),
 ])
@@ -187,12 +188,44 @@ def test_un_efecto_puesto_en_todos_los_feriados_pasa_todas_sus_pruebas():
     assert {"sin 2024", "sin papa", "sin Semana Santa"} <= set(m.hallazgo.sin_uno) and m.al_lado["tomate"] == pytest.approx(-20, abs=3)
 
 
-def test_si_la_epoca_baja_sola_aunque_no_sea_feriado_la_prueba_lo_dice():
-    """La caída está también en las semanas de control: no es el feriado."""
-    llega = _mercado({0: -20.0}, 0.02)
-    llega[[s for s, que in enumerate(X.control) if que]] *= 0.8
+@pytest.mark.parametrize("cuanto", [0.8, 0.9])
+def test_si_la_epoca_baja_sola_aunque_no_sea_feriado_la_prueba_lo_dice(cuanto):
+    """La caída está también, entera o a medias, en las semanas de control: no es solo el feriado."""
+    llega = _mercado({0: -20.0}, 0.01)
+    llega[[s for s, que in enumerate(X.control) if que]] *= cuanto
     pasan = _pasan(fer.mide(llega, PRIMERA, NOMBRES, 99))
     assert pasan["E4"] and pasan["E5"] and not pasan["E3"]
+
+
+def test_sin_efecto_el_sorteo_no_pasa():
+    assert not _pasan(fer.mide(_mercado({}, 0.05), PRIMERA, NOMBRES, 99))["E4"]
+
+
+def test_una_vara_torcida_no_pasa():
+    """De las dos semanas libres de antes se fue quitando: antes llega bastante menos que después."""
+    llega = _mercado({0: -20.0}, 0.01)
+    for s in range(SEMANAS - 1):
+        if X.libre[s] and X.dias[s + 1:s + 4].any():
+            llega[s] *= 0.7
+    assert not _pasan(fer.mide(llega, PRIMERA, NOMBRES, 99))["E2"]
+
+
+@pytest.mark.parametrize("mes, pasa", [(-21.0, True), (-60.0, False), (5.0, False)])
+def test_el_otro_camino_pasa_si_cae_dentro_del_rango(monkeypatch, mes, pasa):
+    monkeypatch.setattr(fer, "contra_el_mes", lambda *a: mes)
+    assert _pasan(fer.mide(_mercado({0: -20.0}, 0.05), PRIMERA, NOMBRES, 99))["E6"] == pasa
+
+
+def test_sin_el_paro_deja_fuera_sus_semanas_y_nada_mas():
+    assert fer._sin_el_paro(np.array([[1.0], [100], [100], [9]]), [date(2022, 11, 21), date(2022, 11, 28), date(2023, 2, 27), date(2023, 3, 6)]) == 5
+
+
+def test_sin_un_anio_es_sin_ese_y_con_los_demas():
+    llega = _mercado({})
+    for s in CASOS:
+        llega[s] *= 0.5 if calendario(PRIMERA, SEMANAS).anio[s] == 2024 else 1
+    sin = fer.mide(llega, PRIMERA, NOMBRES, 19).hallazgo.sin_uno
+    assert sin["sin 2024"] == pytest.approx(0, abs=0.1) and sin["sin 2023"] < -5
 
 
 def test_si_todo_sale_de_una_sola_clase_de_feriado_la_prueba_lo_dice():
@@ -221,3 +254,9 @@ def test_navidad_se_compara_solo_con_las_dos_semanas_libres_de_antes():
     llega[libres[0] - 1] = 9999
     salen = fer.navidades(llega, PRIMERA, range(2019, 2026))
     assert [*salen] == [2019, 2020, 2021, 2023, 2024, 2025] and salen[2024].tolist() == pytest.approx([-50, 10, -5]) and salen[2021].tolist() == [0, 0, 0]
+
+
+def test_una_navidad_con_una_sola_semana_libre_antes_no_se_cuenta():
+    """Antes de la de 2024 son libres las del 18 y el 25 de noviembre: si la historia empieza el 25, falta una."""
+    for lunes, hay in ((date(2024, 11, 18), [2024]), (date(2024, 11, 25), [])):
+        assert [*fer.navidades(np.ones((8, 2)), semana_de(lunes), [2024])] == hay

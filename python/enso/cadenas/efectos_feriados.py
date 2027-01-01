@@ -73,8 +73,8 @@ class Semanas(NamedTuple):
 
 
 def _otra_semana_santa(anio: int, anios: Sequence[int]) -> list[date]:
-    """Los viernes de este año que corresponden al Viernes Santo de los otros."""
-    return [date(anio, p.month, p.day) - timedelta(days=2) for p in (pascua(otro) for otro in anios if otro != anio)]
+    """Los viernes de este año que corresponden al Viernes Santo de los otros. El suyo también sale, y su semana no es libre."""
+    return [date(anio, p.month, p.day) - timedelta(days=2) for p in map(pascua, anios)]
 
 
 def _controles(primera: int, libre: np.ndarray) -> list[str]:
