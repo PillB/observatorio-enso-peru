@@ -39,9 +39,13 @@ function suVara([cuando, que, { valor, rango: [de, a] }], tope) {
   const x = (v) => MEDIA + (v / tope) * MEDIA, n = (v) => `${Math.round(x(v) * 10) / 10}%`, ancho = `${Math.round((x(a) - x(de)) * 10) / 10}%`, toca = de <= 0 && a >= 0;
   return html`<li><span class="dur-cuando"><b>${cuando}</b> <small>${que}</small></span><svg class="dur-vara" aria-hidden="true"><rect class="${toca ? 'dur-pudo' : 'dur-fue'}" x="${n(de)}" y="25%" width="${ancho}" height="50%"/><line class="dur-cero" x1="50%" x2="50%" y1="0" y2="100%"/><circle class="${toca ? 'dur-pudo' : 'dur-fue'}" cx="${n(valor)}" cy="50%" r="5"/></svg><span class="dur-de-a">de ${entera(de)} a ${entera(a)}\u00a0%</span></li>`;
 }
-function loSembrado(x) {
+/** Las cuatro varas van con la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas, y «papa más cara» se leía como un pronóstico. */
+export function lasVaras(x) {
   const l = renglones(x), tope = Math.ceil(Math.max(...l.flatMap(([, , c]) => c.rango.map(Math.abs))));
-  return html`<div class="dur-sembrado"><h3>${x.titulo} <small>cifra oficial de lo sembrado, % de menos o de más</small></h3><ul class="dur-varas"><li class="dur-lados" aria-hidden="true"><span></span><span><i>menos</i><i>igual</i><i>más</i></span><span></span></li>${l.map((r) => suVara(r, tope))}</ul>
+  return html`<div class="dur-sembrado"><h3>${x.titulo} <small>cifra oficial de lo sembrado, % de menos o de más</small></h3><ul class="dur-varas"><li class="dur-lados" aria-hidden="true"><span></span><span><i>menos</i><i>igual</i><i>más</i></span><span></span></li>${l.map((r) => suVara(r, tope))}</ul></div>`;
+}
+function loSembrado(x) {
+  return html`<div><h3>${x.titulo}</h3>
     <p class="dur-frase" data-desde="2">${[x.lluvia, x.calor, x.precio].map((c) => c.frase).join(' ')}</p>
     <p class="tb-nota" data-desde="1">Campañas ${x.campanas}. ${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.institucion)}`)}.</p></div>`;
 }

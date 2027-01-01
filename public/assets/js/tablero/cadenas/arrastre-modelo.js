@@ -17,7 +17,7 @@ const EN_LA_CUENTA = { pbi: 'total', pesca: 'pesca', industria: 'fabricas' };
 /** El otro año del mismo El Niño, si la cuenta de la economía lo trae: son dos años de un solo golpe, y con uno parecería que la otra vez fue peor. */
 function conSuOtroAno(l) {
   const pbi = l.find((c) => c.id === 'pbi'), p = pbi?.esperado && pbi.partes?.findLast((x) => x.esperado && x.ano < Number(pbi.esperado.cuando));
-  return l.map((c) => (p && c.esperado && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { ...c, otroAno: { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano) } } : c));
+  return l.map((c) => (p && c.esperado && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { ...c, otroAno: { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano), quien: pbi.esperado.quien } } : c));
 }
 /** Las cifras que caben en una caja, dos o tres: los dos años de este El Niño, o el que haya, la última contada y la de la otra vez. */
 export const susCifras = (c) => [...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, c.otroAno ? 3 : 2);
@@ -27,12 +27,17 @@ export const aparte = (c) => (c.ultimo && (c.soloFrase || c.ultimo.unidad !== c.
 const sueltas = (f) => [f.de].flat().map((de) => ({ ...f, de, una: f }));
 /** Con menos cajas que estas con su cifra de este año, lo que queda ya no es lo que se espera, y la vista no se ofrece. */
 const VIVAS = 6;
+/** Cómo se adaptan. ``null``: no hay nada firmado que siga valiendo. Lo de ahora caduca con la página abierta; lo de otra vez, no. */
+function preparaLoQueHacen({ adaptacion }, hoy) {
+  const [d] = adaptacion ?? [], l = d?.firma ? d.hechos.filter((h) => !h.vence || hoy <= h.vence.fecha) : [];
+  return l.length ? l : null;
+}
 /** ``null``: no hay cadena que mostrar. */
-export function prepara({ arrastre }, hoy) {
-  const [d] = [arrastre ?? []].flat();
+export function prepara(doc, hoy) {
+  const [d] = [doc.arrastre ?? []].flat();
   if (!d) return null;
   const l = conSuOtroAno(d.cajas.map(conHoy(hoy)).filter((c) => c.esperado || c.antes || c.dice)), cajas = new Map(l.map((c) => [c.id, c])), flechas = d.flechas.flatMap(sueltas).filter((f) => cajas.has(f.de) && cajas.has(f.a));
-  return l.filter((c) => c.esperado).length < VIVAS ? null : { quienes: d.quienes ?? '', cajas, flechas, columnas: lasColumnas(cajas, flechas) };
+  return l.filter((c) => c.esperado).length < VIVAS ? null : { hacen: preparaLoQueHacen(doc, hoy), quienes: d.quienes ?? '', cajas, flechas, columnas: lasColumnas(cajas, flechas) };
 }
 /** Las columnas que un tubo cruza sin parar. */
 const deLargo = (cajas, { de, a }) => Array.from({ length: Math.max(0, cajas.get(a).columna - cajas.get(de).columna - 1) }, (_, i) => cajas.get(de).columna + 1 + i);

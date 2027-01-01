@@ -633,8 +633,19 @@ def la_cadena() -> dict:
     return {**a, "cajas": [{**c, "esperado": {**c["esperado"], "vence": vence}} if "esperado" in c else c for c in a["cajas"]]}
 
 
+def lo_que_hacen():
+    """Cómo se adapta el campo, inventado: un hecho de cada lado y otro de otra vez."""
+    fuente = {"quien": "Un gremio de ejemplo, Encuesta, en Un diario", "fecha": "2026-07-05", "url": "https://example.org/gremio", "cita": "x"}
+    uno = {"grupo": "cuesta", "clase": "lo dice", "cifras": [], "vence": {"fecha": "2099-12-31", "que": "x"}, "fuentes": [fuente]}
+    return {"id": "nino-2027", "firma": "x", "hechos": [
+        {**uno, "id": "a", "grupo": "haciendo", "hace": "empresas", "caja": "agroexport", "dice": "Según su gremio, ya cosecharon."},
+        {**uno, "id": "b", "hace": "agricultores", "caja": "comida", "dice": "Según su gremio, cambiar cuesta más de 70 000 soles por hectárea."},
+        {"id": "c", "grupo": "otras-veces", "clase": "medido", "cifras": [], "fuentes": [fuente], "hace": "agricultores", "cuando": "1998", "dice": "En 1998 salieron 650 mil toneladas."},
+    ]}
+
+
 def rama_con_arrastre(route):
-    route.fulfill(json={**con_nino(), "arrastre": [la_cadena()]})
+    route.fulfill(json={**con_nino(), "arrastre": [la_cadena()], "adaptacion": [lo_que_hacen()]})
 
 
 def descompone(parte: dict):
@@ -675,6 +686,14 @@ def test_del_mar_a_la_gente_cumple_la_vara_y_al_tocar_una_caja_se_prende_su_cami
     assert [page.locator(f"[data-caja={x}].arr-lejos").count() for x in ("caminos", "mar")] == [1, 0]
     page.get_by_role("button", name="Siembras y cosechas", exact=True).click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/nino" and page.locator(".dur-panel").count() == 1
+
+
+@pytest.mark.browser
+def test_al_tocar_una_caja_se_marca_lo_que_le_toca_de_como_se_adapta_el_campo(abre):
+    page, _, _ = abre("#/publico/cadenas/nino/arrastre", ids=None, rama=rama_con_arrastre)
+    assert page.locator(".adp-suyo").count() == 0
+    page.locator("[data-caja=agroexport]").click()
+    assert [x.split(" Un gremio")[0] for x in page.locator(".adp-suyo").all_inner_texts()] == ["Según su gremio, ya cosecharon."]
 
 
 @pytest.mark.browser

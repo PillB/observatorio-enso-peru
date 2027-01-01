@@ -57,6 +57,11 @@ Lo que la pantalla no dice y hay que saber:
 * **Casi siempre habrá algo encendido.** Por construcción, 2 de cada 10 semanas corrientes quedan fuera de su `suele`, y son diez precios.
   Por eso el titular nombra el que está más lejos, y no cuántos están encendidos.
 
+### Los que tienen más probabilidad de subir
+
+Sale de `pronosticos[].alza` (K23) y va al final, con el día en «hoy». Nombra solo a los que pasan lo usual por 10 puntos, y siempre con lo usual al lado: la rayita de cada barra. Es la probabilidad de que la semana entera cueste 5 % más en el
+puesto, no cuánto subiría. Más de 40 de 100 se dice «unas 40»: arriba de ahí, en su examen dijo 46 y pasó 31. Si ninguno trae `alza`, no se dice nada: no es que ninguno vaya a subir, es que esa semana no se sabe.
+
 ## «¿De dónde dejó de llegar?»
 
 * **No dice por qué llegó menos.** Es una resta entre lo que mandó cada lugar y lo que suele mandar en esa época. Tampoco dice cuánto del precio se debe a lo que
@@ -333,26 +338,55 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 
 - **Lo que se espera manda en los tres caminos.** El titular empieza siempre por «Se espera que El Niño termine…», la vista se abre ahí y las dos rayas de esos meses no se mueven. Nadie tiene que salir diciendo que
   dura todo el año.
-- **El peor caso lleva su posibilidad en el titular y en el botón**, la que da el ENFEN a que siga fuerte en el último mes de su tabla. El que termina más tarde, la del último mes en que se espera que termine.
-  Ningún camino tiene una posibilidad propia: nadie la ha calculado.
+- **El titular lleva las dos posibilidades del último mes de la tabla**, la de que siga (38 de 100 en setiembre) y la de que siga fuerte (5). Con la segunda sola parecía que pasar de agosto fuera casi imposible.
+  Es el mismo con los tres botones, y los botones no llevan número: se leía como la posibilidad del botón, y el ENFEN no da una por camino.
+- **Cada botón dice con qué calor se calcula** («Con el calor de 1998») y no a qué año se parece: «como El Niño de 1998» se leía como que iba a ser igual de dañino.
+- **Cuántos meses seguidos lleva cálido el mar** (`calido`) es del mar frente a la costa, el ICEN del IGP, y no de la tabla del ENFEN. La frase es firmada y se imprime entera; las tres varas son sus mismas cifras.
 - **Cuál es el que se espera lo decide la fecha del ENFEN**, no un nombre fijo: el que termina a un mes, a lo más, de lo que dice el comunicado. Si ninguno queda tan cerca, el más próximo se llama «lo más parecido a lo
   que se espera». Si el comunicado no pone mes, manda el último en que es más probable que siga a que no (50 de 100 o más).
 - **El peor caso se va solo**: con 1 de 100 o menos de que siga fuerte ya no se ofrece, y con 20 o más deja de llamarse así.
 - **La tabla del ENFEN termina en setiembre y el dibujo lo dice ahí**: vacío, se leía como que ya había terminado.
-- **Una cifra del camino largo nunca va sola**: la que se espera va encima, con la misma letra. Las frases van en condicional.
+- **El camino largo nunca va solo**: lo que se espera va encima, con la misma letra. Las frases van en condicional.
 - **El camino de todo 2027 junta dos años**: 1983 de enero a agosto y 2015 de setiembre a diciembre, porque 1983 se enfrió antes de terminar. Repetir 2026 tal cual no es un camino: es la frase del tope, que va dentro del tercero y con su propia cifra (`lima.tope`).
-- **El número de cada cosecha es de cuánta viene de donde haría más calor del que le conviene**, de cada 100 kg que llegan a Lima **ese mes** (`mes`). La frase de al lado de los tubos es de todo el año (`total`). No es cuánto menos llegaría: eso se dice solo de la papa, que es la que tiene estudios, en la frase de
-  arriba y con lo morado. Lo que pasa cualquier año (`siempre`) va pálido: la cebolla de agosto, con 10 de 100 todos los años, no es noticia.
-- **Un solo número, a media altura**, es una cosecha que ya está decidida (`decidida`): su calor ya pasó y es la misma en los tres caminos.
+- **Cada casilla son los 100 kg enteros** que llegan a Lima **ese mes** (`mes`), y lo anaranjado, cuánto vendría de donde haría más calor del que le conviene. No es cuánto menos llegaría: eso se dice solo de la papa,
+  que es la que tiene estudios, con ella abierta y con lo morado. Va en palabras, y siempre con «calor»: un «83», y después un «casi todo», se leyeron como lo que se iba a perder. Los cortes: 100, todo; desde 75, casi
+  todo; desde 60, la mayoría; desde 40, la mitad; desde 15, una parte; menos, poco. Las cifras van en la tabla. Lo que pasa cualquier año (`siempre`) va pálido y dice «como siempre».
+- **«Sin calor de más» no es que se salve.** En 1998 se cosechó 21 % menos tomate, que no pasa su límite en ningún mes. Por eso cada alimento lleva debajo lo que el país cosechó esos años.
+- **«Sin dato»** son los meses de los que `calendario` no trae cuenta: en el limón, de enero a agosto, y en la papa, de marzo a agosto. En blanco se leía como que no pasaba nada.
+- **Una sola casilla, a todo el alto**, es una cosecha que ya está decidida (`decidida`): su calor ya pasó y es la misma en los tres caminos.
 - **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
 - **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
-- **El mar y el campo van juntos** porque no se calientan a la vez: el mar es el del camino elegido (`mar`, el ICEN) y el campo, los grados sobre lo usual en los valles que siembran.
-- **Lo que costó cada alimento en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
-  cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y la fila lo dice. Se redondea de 5
+- **El mar y el campo van juntos** porque no se calientan a la vez: el mar es el del camino elegido (`mar`, el ICEN) y el campo, los grados sobre lo usual en los valles que siembran. De enero a marzo van en blanco: este
+  verano ya va más caliente que los dos años de los caminos, y con sus cifras el peor caso parecería empezar más frío (`piso`).
+- **La lluvia del limón** va debajo de las cosechas, que son sus meses. Dice cuánto viene de donde llueve fuerte, 28 mm o más en una semana, los milímetros de los deslizamientos. **No dice que esa lluvia dañe el limón.** De
+  enero a marzo sí va con la lluvia de 1983 o 1998, aunque el calor de esos meses vaya en blanco.
+- **Lo que costó cada alimento en 1998** va en su propio cuadro, sin las rayas de este año y en gris, el color de lo que ya pasó: debajo de los meses de 2027 se leía como un pronóstico. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
+  cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y lo dice. Se redondea de 5
   en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.
-- **Los tres botones llevan su número de 100**, también el que se espera. Con cifra solo en los dos largos, quien compara se inclina por lo peor (Sarma y otros, CHI 2025).
+- **Lo que se sembró en otros años** (`siembra`) son tres frases que van siempre juntas. Sus cuatro varas están en la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas. La llena no toca el cero.
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
 - **No hay precio ni cosecha de 2027**, y la pantalla no lo explica. Los modelos lo intentaron con la historia entera y no salió. Las dos frases firmadas, siempre juntas: «Seis o nueve meses antes, ni
   sabiendo cómo venía El Niño se pudo decir la cosecha o el precio de la comida mejor que con lo usual de cada mes y lo que ya venía pasando. Eso no quiere decir que El Niño no haga daño.»
   Las cifras, en [`pronostico-nino.md`](pronostico-nino.md).
+
+### Del mar a la gente
+
+Sale de `arrastre` (K25), firmada. Cada cifra la publicó alguien; aquí no se calcula ni se suma nada. La vista se ofrece con seis cajas o más con su cifra de 2027: con menos, ya no es lo que se espera. El 2 de febrero vencen
+los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renueva, se va sola.
+
+- **Las cajas no se suman.** Lo que pierden la pesca, las fábricas y el campo ya está dentro de lo que pierde la economía.
+- **Los dos años de este El Niño van juntos**, 2026 y 2027: con 2027 solo, 1998 parecía peor. En la pesca, el golpe grande es el de 2026.
+- **Solo tres tubos van a su medida**, los que entran a la economía, y son los de color. Los grises van todos del mismo grueso: uno más grueso se leía como más daño. La raya dice cómo se sabe; «van juntos» no lleva punta,
+  porque nadie mostró que uno traiga al otro.
+- **Una cifra de unos meses dice cuáles.** «Más de 10» es de enero y febrero de 2027, no del año. Los casos de dengue de 2023 llegan hasta noviembre.
+- **Lo que sube lleva «+».** De +13,2 a más de +10 la comida no baja: sube más despacio.
+- **El titular junta tres cuentas**: 1,2 es del Banco Central, 1,5 del Ministerio de Economía y 1,7 de BBVA Research. El dibujo de abajo es solo del Banco Central, y por eso termina en 1,2.
+- **La cifra de un El Niño más largo** la tienen solo la fruta para exportar y la economía, cada una de una sola fuente, y la frase va entera: la de la economía cuenta también con que al mundo le vaya mal.
+- **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
+- **En un teléfono** las cajas llevan una palabra y las cifras salen al tocarlas.
+
+### Cómo se adapta el campo
+
+Sale de `adaptacion` (K27) y no aparece sin firma. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no. Al tocar una caja de la cadena se marca lo
+que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve con las dos columnas. Qué no dicen esas cifras está en [`contrato.md`](contrato.md).

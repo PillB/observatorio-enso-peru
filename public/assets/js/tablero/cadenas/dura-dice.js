@@ -20,16 +20,15 @@ const comoSeLlama = (c) => (c.esperado ? 'Lo que se espera' : 'Lo más parecido 
 const minuscula = (t) => t[0].toLowerCase() + t.slice(1), mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
 /** De qué años son las noches de un camino: «como en 1998», o «como en 1983 y, desde julio, como en 2026» si junta dos. */
 export const comoCuando = (c) => (c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => `${desde ? `y, desde ${mesDe(desde)}, ` : ''}como en ${ano}`).join(' ');
-/** Lo que dice cada botón: cómo se llama y a qué año se parece. Sin posibilidades: un número ahí se lee como la posibilidad del botón, y el ENFEN no da una por camino. */
+/** Lo que dice cada botón: cómo se llama y de qué año es el calor con que se calcula. «Como El Niño de 1998» se leía como que iba a ser igual que aquel. Sin posibilidades: un número ahí se lee como la posibilidad del botón, y el ENFEN no da una por camino. */
 export function enElBoton(m, c) {
   const l = c.esperado ? [...new Set(m.fin)] : [c.termina];
-  return { nombre: c.base ? `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}` : c.peor ? `El peor caso: ${suLargo(m, c)}` : mayuscula(suLargo(m, c)), dice: `Como El Niño de ${(c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => (desde ? `y, desde ${mesDe(desde)}, el de ${ano}` : ano)).join(' ')}` };
+  return { nombre: c.base ? `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}` : c.peor ? `El peor caso: ${suLargo(m, c)}` : mayuscula(suLargo(m, c)), dice: `Con el calor de ${(c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => (desde ? `y, desde ${mesDe(desde)}, el de ${ano}` : ano)).join(' ')}` };
 }
 const deCada100 = ([a, b]) => (b <= 1 ? 'menos\u00a0de\u00a01' : a === b ? `${a}` : `de ${a} a ${b}`);
-/** Lo que dejaría de llegar a Lima: lo de siempre, solo de la papa, que es la que tiene estudios. En un camino sin esa cuenta no se dice nada. */
-export function segunda(m, c) {
-  const f = m.l.find((x) => suLima(x, m.base) && suLima(x, c));
-  if (!f) return '';
+/** Lo que dejaría de llegar a Lima del alimento que se mira. Hoy solo lo trae la papa, que es la que tiene estudios; con otro abierto, hablar de papa confunde. */
+export function segunda(m, f, c) {
+  if (!f || !suLima(f, m.base) || !suLima(f, c)) return '';
   return html`Solo por el calor, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
 }
 /** Qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y va con la tabla: no es ninguno de los caminos. */
@@ -52,12 +51,24 @@ export function entonces(f) {
   return l.length ? `El país cosechó ${lista(l.map((x) => `${masOMenos(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
 }
 /** Qué dicen las dos filas de la lluvia. Es cuánto viene de donde llueve fuerte: no dice que esa lluvia le haga daño. */
-export const llueve = (f, c) => `De cada 100\u00a0kg de ${f.nombre.toLowerCase()} de ese mes, cuántos vendrían de donde caen ${f.lluvia.mm}\u00a0mm o más en una semana, si lloviera ${comoCuando(c)}, y cuántos en un año usual:`;
+export const llueve = () => 'De cada 100\u00a0kg que se cosechan ese mes:';
+export const lluviaFuerte = (f) => `${f.nombre} de donde llueve fuerte: de donde caen ${f.lluvia.mm}\u00a0mm o más en una semana.`;
 /** Hasta cuándo este verano le gana a los dos años de los caminos: por eso esos meses del mar van sin cifra. */
 export const piso = (m) => m.l.map((f) => f.piso).find(Boolean) ?? '';
 /** Cuánto de lo que llega ese mes vendría de donde haría calor de más, en palabras: «83» se lee como que van a faltar 83. Las cifras van en la tabla. Lo que pasa igual en un año cualquiera no es noticia. Si no pasa del límite, lo mismo en largo y en corto. */
 const CUANTO = [[100, 'todo'], [75, 'casi todo'], [60, 'la mayoría'], [40, 'la mitad'], [15, 'una parte'], [0, 'poco']];
-export const enPalabras = (s, x) => (x.pasa ? [deMas(s, x) ? CUANTO.find(([desde]) => x.pasa >= desde)[1] : 'como siempre'] : [SIN, 'nada de más']);
+const cuanto = (x) => CUANTO.find(([desde]) => x.pasa >= desde)[1];
+/** De lo más claro a lo más corto, en renglones: «casi todo» solo, sobre una casilla naranja, se leía como que se perdía casi todo. */
+const EN = 'calor en';
+export function enPalabras(s, x) {
+  if (!x.pasa) return [[SIN], ['nada de más']];
+  return deMas(s, x) ? [[`${EN} ${cuanto(x)}`], [EN, cuanto(x)], [cuanto(x)]] : [['como siempre']];
+}
+/** Lo mismo en una línea, para un teléfono: ahí las casillas no llevan palabras. */
+export function enUnaLinea(m, f, c) {
+  const l = f.cosechas.filter((s) => s && suParte(f, s, c) && deMas(s, suParte(f, s, c)));
+  return l.length ? `${c.base ? 'Calor' : `${siDurara(m, c)}, calor`} de más: ${l.map((s) => `${mesDe(s.cosecha)}, en ${cuanto(suParte(f, s, c))}`).join('; ')}.` : '';
+}
 /** Cómo se dice que no pasa del límite: nunca un cero, que se lee como que no le pasa nada. */
 export const SIN = 'sin calor de más';
 const DE = { siembra: ['Sembrada en', 'Se siembra'], flor: ['Florece en', 'Florece'] };
