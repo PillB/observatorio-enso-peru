@@ -2,6 +2,7 @@
 -r requirements.txt
 numpy==2.5.5
 statsforecast==2.1.1
+numcodecs==0.18.0  # descomprimir los archivos zarr de la NASA (cultivos_nasa.py)
 
 # Lo que trae statsforecast.
 adagio==0.2.6

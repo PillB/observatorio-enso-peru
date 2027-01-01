@@ -1,0 +1,52 @@
+# Clima y cultivos: lluvia y temperatura por provincia
+
+Lluvia y temperatura de cada semana en las 196 provincias, pesadas por las hectáreas de papa, cebolla, zanahoria, tomate y limón. Dicen qué tiempo hizo donde se siembra,
+**no cuánto se perdió**: los rangos que aguanta cada cultivo y su rendimiento todavía no están. Las series y sus notas van en la carpeta `datos/` del proyecto, no en el repositorio.
+
+## Qué serie usar
+
+| Serie | De dónde sale | Semanas | Para qué |
+|---|---|---|---|
+| `lluvia.total.pisco` | SENAMHI, [PISCOp v3.0](https://doi.org/10.6084/m9.figshare.32411886.v2), 0,1°, hecha con pluviómetros | 1981 a 2025 | Estimar y saber qué es lo normal |
+| `lluvia.total.imerg` | Satélite de la NASA, IMERG, 0,1° | 1998 a la semana pasada | Lo único que llega a hoy. Falla mucho: ver abajo |
+| `temperatura.*.pisco` | SENAMHI, [PISCOt v1.2.1](https://doi.org/10.6084/m9.figshare.35281606.v1), 0,1° | 1981 a 2025 | Estimar y saber qué es lo normal |
+| `temperatura.*.estimada` | Cálculo propio: aeropuertos y modelo de la NASA | 2012 a la semana pasada | 2026 en la costa. En la sierra casi no mejora a lo normal |
+
+Con `-papa`, `-tomate` y demás al final, la misma serie pesada por un solo alimento. **Nunca se une una serie con otra:** el cambio de fuente parecería un cambio del tiempo.
+
+## Cuánto se le puede creer
+
+* **El satélite deja de ver buena parte de la lluvia fuerte.** Del 13 al 29 de diciembre de 2026, en 68 casos los pluviómetros de una provincia juntaron en una semana lluvia como para deslizamientos; el satélite, en los mismos puntos,
+  llegó a esa cantidad en 29. En Huarochirí midieron 31 mm y él vio 12. Por eso `cultivos_aparatos.py` decide en cada provincia si se muestra su cifra, si va con aviso o si no va.
+* **Las lluvias muy fuertes de PISCO tampoco coinciden siempre con las de un aeropuerto:** en la sierra, entre 24 y 57 % de las semanas más lluviosas.
+* **La temperatura estimada** se comprobó dejando fuera un año cada vez, de 2012 a 2025. En los valles de Barranca a Cañete yerra unos 0,9 °C por semana. En años calurosos se queda corta: entre 0,5 y 0,7 °C en las máximas de 2023.
+* **2026 queda fuera de lo que aprendió:** desde julio la costa está más caliente que en cualquier semana de 2012 a 2025.
+* **Los pesos son del censo de 2012.** Una zona que empezó a sembrar después no cuenta.
+
+## Trampas de las fuentes
+
+| Fuente | Trampa | Qué se hace |
+|---|---|---|
+| REDATAM del INEI (censo) | Con dos pedidos a la vez devuelve la tabla de otro departamento. El último distrito lleva pegado el resumen de todo | Se pide de a uno, se comprueba el departamento y se corta en el «Total» |
+| PISCO | Las dos versiones salieron en noviembre y diciembre de 2026: nadie las tuvo antes | `publicado` lo dice. Ningún examen de pronóstico puede usarlas como dato de ese día |
+| IMERG en AWS | El archivo `temporal` termina el 14-9-2026 (versión definitiva); los días recientes están en `spatial` (versión rápida) | Se juntan, y `publicado` cambia ahí |
+| GEOS-IT en AWS | No trae ningún día de 2023 | Solo se usa en las semanas que MERRA-2 aún no tiene |
+| PISCOt | En Huaral y Cañete la máxima salta a +7 °C en agosto de 1997, y la mínima no | Parece falla de una estación: no apoyarse en ese mes |
+| CHIRPS y las API de NASA POWER y de HydroShare | Su `robots.txt` no permite esas rutas a un programa | No se usan |
+
+## Deslizamientos
+
+`cultivos_umbral.py` trae desde cuántos milímetros por semana son probables, por región: un [estudio del SENAMHI](https://nhess.copernicus.org/articles/23/1191/2023/) con 377 casos del Perú.
+Va de 4 a 15 mm en la costa de Cañete al sur y de 93 a 103 mm en la selva central. El estudio suma rachas de días con lluvia, no semanas, y distingue mal en la sierra norte y en la costa norte y centro.
+**No se encontró ninguna cantidad publicada desde la que se pare la cosecha o la carga de camiones.**
+
+## Volver a hacerlo
+
+```bash
+cd python && pip install -r requirements-cadenas.txt
+python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
+python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
+```
+
+`CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
+**Falta un programa que arme esos tres archivos solo:** mientras no exista, la corrida semanal no puede ir sin una persona.

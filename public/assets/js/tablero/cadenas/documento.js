@@ -12,6 +12,11 @@ export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'preci
 export const JUNTO = [75, 85], SOLO = [70, 90], CRISIS = 65, MEJORA = 5, ORIGENES = 104, NIVELES = 5;
 /** En la emergencia de ahora un modelo no se aprueba, pero se frena si falla 25 % más que la referencia. Y un pronóstico de hace más de dos semanas ya no lo es. */
 export const FRENO = -25, VIEJO = 14;
+/** Del 29 de noviembre al 23 de enero la simple de toneladas contiene 64 de cada 100 valores todos los años: de una época que se conoce de antemano no hay
+ *  disculpa. Y los rangos que se pueden dibujar: el que no pasó su prueba no se dibuja. */
+export const FIN_DE_ANIO = 70, RANGOS = [50, 80, 90];
+/** Hasta qué parte de una semana puede venir sin departamento, en %. Y el Perú continental, para que un punto mal escrito no caiga en otro país. */
+const SIN_LUGAR = 10, PERU = { lat: [-18.4, 0], lon: [-81.4, -68.6] };
 /** Un efecto se cuenta en episodios separados y no en semanas: doce semanas de un mismo bloqueo son un caso. */
 export const EPISODIOS = { efecto: 8, asociacion: 4, 'no-se-ve': 4 };
 /** Los pronósticos simples a los que un modelo tiene que ganarles, uno por uno. Si mira otros indicadores, también a sí mismo sin ellos: es lo que dice si
@@ -54,7 +59,8 @@ function portada(doc) {
 
 /** ``reciente`` es el último día suelto, que puede ir después de la última semana entera. Es de una variedad con nombre, y trae al lado el índice que se pronostica. */
 const esDia = (x) => num(x?.valor) && esFecha(x.fecha);
-const esReciente = (r, semana) => esDia(r) && esDia(r.antes) && r.fecha >= semana && num(r.indice) && Boolean(r.variedad);
+const esPrecio = (x) => esDia(x) && x.valor > 0;
+const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && r.fecha >= semana && r.indice > 0 && Boolean(r.variedad);
 /** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
 function lectura(n) {
   exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo o de qué variedad`);
@@ -161,8 +167,11 @@ const frenado = (x) => !(x?.origenes > 0 && x.mejora >= FRENO && x.ls95 >= 0);
 /** El examen de todos los alimentos juntos, que corre una sola vez quien valida: sin él, ningún modelo se publica. Vale para el modelo examinado. */
 const aprobo = (x, modelo) => x?.modelo === modelo && x.origenes >= ORIGENES && x.mejora >= MEJORA && x.li95 > 0 && dentro(x.cobertura80, JUNTO) && ganaATodos(x) && !frenado(x.emergencia);
 /** Con qué gana cada pronóstico su lugar. El simple (repetir el último precio) no presume de mejora: solo de que su margen es cierto. */
-const margen = (a) => a.origenes >= ORIGENES && dentro(a.cobertura80, SOLO) && a.crisis?.cobertura80 >= CRISIS && a.crisis.episodios > 0;
-const GANA = { simple: (a) => margen(a), modelo: (a, examen, modelo) => margen(a) && a.mejora > 0 && aprobo(examen, modelo) };
+const enFinDeAnio = (corte) => { const lunes = new Date(Date.parse(corte) + 864e5).toISOString().slice(5, 10); return lunes >= '11-29' || lunes <= '01-23'; };
+const malasSemanas = (a, corte) => a.crisis?.cobertura80 >= CRISIS && a.crisis.episodios > 0 && (!enFinDeAnio(corte) || a.finDeAnio?.cobertura80 >= FIN_DE_ANIO);
+const margen = (a, corte) => a.origenes >= ORIGENES && dentro(a.cobertura80, SOLO) && malasSemanas(a, corte);
+const GANA = { simple: (p) => margen(p.acierto, p.corte), modelo: (p, examen) => margen(p.acierto, p.corte) && p.acierto.mejora > 0 && aprobo(examen, p.modelo) };
+const conRangos = (l) => Array.isArray(l) && l.includes(80) && unicos(l) && l.every((n) => RANGOS.includes(n));
 /** El examen que le toca: el de su pregunta, precio o abasto. */
 const suExamen = (p, doc) => doc.examen?.[doc.nodos.find((n) => n.id === p.nodo)?.grupo];
 function pronostico(p, nodos, doc) {
@@ -172,15 +181,21 @@ function pronostico(p, nodos, doc) {
   exige(p.acierto && ['origenes', 'mejora', 'li95', 'ls95', 'cobertura80'].every((k) => num(p.acierto[k])), 'K7', `${donde} no dice cuánto acertó`);
   semanas(p, donde);
   exige(p.publicable === false ? Boolean(p.motivo) : p.publicable === true, 'K7', `${donde} no dice si se puede publicar, o por qué no`);
-  exige(!p.publicable || (GANA[p.clase](p.acierto, suExamen(p, doc), p.modelo) && firmado(p)), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(!p.publicable || (GANA[p.clase](p, suExamen(p, doc)) && firmado(p)), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(!p.publicable || conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
 }
 
-/** Lo que ya pasó después de hacerse un pronóstico va a su lado, también cuando lo desmiente. */
+/** Lo último que se sabe de un nodo: su último día suelto si es un precio; si no, su última semana con dato. */
+const loUltimo = (n) => (n.reciente ? [n.reciente.fecha, n.reciente.indice] : n.serie.findLast(([, v]) => v !== null) ?? ['', null]);
+/** Lo que ya pasó después de hacerse un pronóstico va a su lado, también cuando lo desmiente; y el desmentido ya no se publica. */
 function yaPaso(p, doc) {
-  const visto = doc.nodos.find((n) => n.id === p.nodo)?.reciente, s = p.semanas.find((x) => x.fecha >= visto?.fecha) ?? p.semanas.at(-1);
-  if (!visto || visto.fecha <= p.corte) return;
-  exige(p.paso?.fecha === visto.fecha && p.paso.valor === visto.indice, 'K7', `el pronóstico de «${p.nodo}» es del ${p.corte} y calla lo que pasó el ${visto.fecha}`);
-  exige(p.paso.dentro === (visto.indice >= s.p05 && visto.indice <= s.p95), 'K7', `el pronóstico de «${p.nodo}» no dice bien si lo que pasó quedó dentro de su rango`);
+  const donde = `el pronóstico de «${p.nodo}»`, n = doc.nodos.find((x) => x.id === p.nodo), [fecha, valor] = loUltimo(n);
+  exige(n.grupo !== 'precio' || n.reciente, 'K7', `${donde} es de un precio que no trae su último día: no se sabe si ya lo desmintió`);
+  if (fecha <= p.corte) return;
+  const s = p.semanas.find((x) => x.fecha >= fecha) ?? p.semanas.at(-1);
+  exige(p.paso?.fecha === fecha && p.paso.valor === valor, 'K7', `${donde} es del ${p.corte} y calla lo que pasó el ${fecha}`);
+  exige(p.paso.dentro === (valor >= s.p05 && valor <= s.p95), 'K7', `${donde} no dice bien si lo que pasó quedó dentro de su rango`);
+  exige(p.paso.dentro || !p.publicable, 'K7', `${donde} ya se salió de su rango y se da por publicable`);
 }
 
 const curva = (c, n) => ['li95', 'valor', 'ls95'].every((k) => Array.isArray(c[k]) && c[k].length === n) && c.valor.every((v, i) => ordenados([c.li95[i], v, c.ls95[i]]));
@@ -208,17 +223,20 @@ function junto(j, nodos) {
 
 const suma = (l, i) => l.reduce((s, x) => s + (x.serie[i] ?? 0), 0);
 function lugar(l, digitos, largo, donde) {
-  exige(new RegExp(`^\\d{${digitos}}$`).test(l.lugar) && l.nombre && num(l.lat) && num(l.lon), 'K10', `${donde}: «${l.lugar}» vino sin su nombre, su punto en el mapa o con otro código`);
+  exige(new RegExp(`^\\d{${digitos}}$`).test(l.lugar) && l.nombre && dentro(l.lat, PERU.lat) && dentro(l.lon, PERU.lon), 'K10', `${donde}: «${l.lugar}» vino sin su nombre, su punto en el mapa o con otro código`);
   exige([l.serie, l.usual].every((s) => s?.length === largo && s.every((v) => v === null || v >= 0)), 'K10', `${donde}: «${l.nombre}» trae otra cantidad de semanas o toneladas negativas`);
 }
 /** De dónde salió lo que llegó. Es una cuenta y no un efecto: los departamentos y lo que vino sin lugar dan el total, y ninguna provincia pasa a su departamento.
  *  Cada cifra viene redondeada a la tonelada: se perdona media por sumando. */
 function origen(o, nodos) {
-  const donde = `el origen de «${o.nodo}»`, serie = new Map(nodos.find((n) => n.id === o.nodo)?.serie), deps = o.departamentos, provs = o.provincias;
+  const donde = `el origen de «${o.nodo}»`, suNodo = nodos.find((n) => n.id === o.nodo), serie = new Map(suNodo?.serie), deps = o.departamentos, provs = o.provincias;
+  exige(suNodo?.grupo === 'abasto' && o.sinLugar?.length === o.semanas?.length, 'K10', `${donde} no es de toneladas, o no dice cuántas vinieron sin lugar cada semana`);
   exige(serie.size > 0 && o.semanas?.length > 0 && o.semanas.every((f, i) => serie.has(f) && (i === 0 || o.semanas[i - 1] < f)), 'K10', `${donde} trae semanas que su total no tiene`);
   [[deps, 2], [provs, 4]].forEach(([l, digitos]) => { exige(Array.isArray(l) && unicos(l.map((x) => x.lugar)), 'K10', `${donde} repite un lugar`); l.forEach((x) => lugar(x, digitos, o.semanas.length, donde)); });
+  exige(provs.every((p) => deps.some((d) => p.lugar.startsWith(d.lugar))), 'K10', `${donde} trae una provincia sin su departamento`);
   o.semanas.forEach((f, i) => {
-    const llego = serie.get(f), dan = suma(deps, i) + (o.sinLugar[i] ?? 0);
+    const llego = serie.get(f), sin = o.sinLugar[i] ?? 0, dan = suma(deps, i) + sin;
+    exige(llego === null || (sin >= 0 && sin <= Math.max(1, llego * SIN_LUGAR / 100)), 'K10', `${donde}, ${f}: ${sin} toneladas sin lugar de ${llego}`);
     exige(llego === null || Math.abs(dan - llego) <= 1 + deps.length / 2, 'K10', `${donde}, ${f}: los departamentos suman ${dan} y llegaron ${llego}`);
     exige(deps.every((d) => suma(provs.filter((p) => p.lugar.startsWith(d.lugar)), i) <= (d.serie[i] ?? 0) + 1 + provs.length / 2), 'K10', `${donde}, ${f}: unas provincias suman más que su departamento`);
   });
@@ -230,6 +248,7 @@ export function revisa(doc) {
   const nodos = new Set(doc.nodos.map((n) => n.id));
   exige(nodos.size > 0 && nodos.size === doc.nodos.length && unicos(doc.enlaces.map((e) => e.id)), 'K2', 'no trae nodos, o repite un nodo o un vínculo');
   doc.nodos.forEach((n) => nodo(n, doc.datosHasta));
+  exige(unicos(doc.origenes.map((o) => o.nodo)), 'K10', 'un nodo trae dos orígenes');
   doc.origenes.forEach((o) => origen(o, doc.nodos));
   doc.enlaces.forEach((e) => enlace(e, nodos));
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia));

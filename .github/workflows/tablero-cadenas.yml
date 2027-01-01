@@ -25,6 +25,9 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Cuatro pruebas a la vez, cada una abriendo un hilo por núcleo, se estorban: 160 segundos contra 3.
+      OPENBLAS_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -36,6 +39,6 @@ jobs:
           cache-dependency-path: python/requirements*.txt
       - run: pip install -q -r python/requirements-cadenas.txt -r python/requirements-dev.txt
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
-      - run: python -c "import numpy, scipy, statsforecast"
+      - run: python -c "import numpy, scipy, statsforecast, numcodecs"
       - working-directory: python
         run: python -m pytest -q -rs -n 4 --dist worksteal --durations=10 tests/test_cadenas_*.py
