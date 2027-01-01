@@ -204,6 +204,76 @@
 @keyframes cad-cierra { from { transform: scaleY(0); } }
 @keyframes cad-aparece { from { opacity: 0; } }
 /* Con los colores del sistema, lo lleno, lo vacío y lo de más se verían iguales: el dibujo y su leyenda conservan los suyos. */
+/* Del mayorista al puesto. Una fila por alimento: lo que cambió al por mayor, el tubo, el puesto y lo que viene. Los tubos se estiran solos: nada se mide. */
+[data-subpestana=cadenas] { --pue-sube: var(--tb-b3); --pue-baja: var(--tb-b2); }
+[data-subpestana=cadenas] .pue-cabeza, [data-subpestana=cadenas] .pue-fila { display: grid; grid-template-columns: 24% minmax(0, 1fr) 8.6rem minmax(0, 27%); gap: 0 0.6rem; align-items: center; }
+[data-subpestana=cadenas] .pue-sin-viene :is(.pue-cabeza, .pue-fila) { grid-template-columns: 30% minmax(0, 1fr) 9.5rem; }
+[data-subpestana=cadenas] .pue-cabeza { font-size: 0.8rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .pue-cabeza > :nth-child(3) { display: none; }
+[data-subpestana=cadenas] .pue-fila { width: 100%; padding: 0.15rem 0.3rem; border: 0; border-left: 4px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .pue-fila:hover { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .pue-fila[aria-pressed=true] { border-left-color: var(--brand); background: var(--bg-sunk); }
+[data-subpestana=cadenas] .pue-fila:focus-visible { outline: 3px solid var(--brand); outline-offset: -2px; }
+[data-subpestana=cadenas] .pue-nombre { grid-area: 1 / 1; align-self: end; }
+[data-subpestana=cadenas] .pue-mayor { grid-area: 2 / 1; align-self: start; font-weight: 700; font-size: 0.9rem; }
+[data-subpestana=cadenas] .pue-mayor small { display: block; font-weight: 400; color: var(--fg-2); }
+[data-subpestana=cadenas] .pue-tubo { grid-area: 1 / 2 / 3; display: block; width: 100%; overflow: visible; }
+[data-subpestana=cadenas] .pue-puesto { grid-area: 1 / 3 / 3; display: flex; gap: 0.4rem; align-items: center; line-height: 1.2; }
+[data-subpestana=cadenas] .pue-puesto > span > b { white-space: nowrap; }
+[data-subpestana=cadenas] .pue-puesto i { font-style: normal; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+[data-subpestana=cadenas] .pue-puesto small { display: block; font-size: 0.75rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .pue-toldo { flex: none; width: 1.7rem; height: 1.56rem; }
+[data-subpestana=cadenas] .pue-viene { grid-area: 1 / 4 / 3; min-width: 0; padding-right: 3.6rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .pue-viene small { white-space: nowrap; }
+[data-subpestana=cadenas] .pue-abanico { display: block; width: 100%; overflow: visible; }
+[data-subpestana=cadenas] .pue-abanico text { fill: var(--fg); font-size: 0.8rem; font-weight: 600; }
+[data-subpestana=cadenas] .pue-sube { fill: var(--pue-sube); }
+[data-subpestana=cadenas] .pue-baja { fill: var(--pue-baja); }
+[data-subpestana=cadenas] :is(.pue-sube, .pue-baja) { stroke: var(--cad-vidrio); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-eje { fill: none; stroke: var(--bg-elev); stroke-opacity: 0.35; stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-aro { fill: var(--cad-vidrio); }
+[data-subpestana=cadenas] .pue-banda { fill: var(--pue-sube); fill-opacity: 0.28; stroke: var(--pue-sube); stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-medio { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-caja { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.5; }
+[data-subpestana=cadenas] .pue-tela { fill: var(--bg-elev); stroke: var(--brand); stroke-width: 1.2; }
+[data-subpestana=cadenas] .pue-raya { fill: var(--brand); }
+[data-subpestana=cadenas] .pue-c-sube { background: var(--pue-sube); }
+[data-subpestana=cadenas] .pue-c-baja { background: var(--pue-baja); }
+[data-subpestana=cadenas] .pue-c-viene { background: color-mix(in srgb, var(--pue-sube) 28%, transparent); }
+[data-subpestana=cadenas] .pue-pie { display: grid; gap: 0.4rem 1rem; }
+[data-subpestana=cadenas] .pue-lineas { display: grid; gap: 0.3rem 1rem; }
+[data-subpestana=cadenas] .pue-rotulo { display: flex; flex-wrap: wrap; gap: 0 0.8rem; font-size: 0.88rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .pue-rotulo small { color: var(--fg-2); }
+[data-subpestana=cadenas] .pue-rotulo i { display: inline-block; width: 1.5em; margin-right: 0.35em; vertical-align: 0.25em; border-top: 2px solid var(--cad-vidrio); }
+[data-subpestana=cadenas] .pue-rotulo .pue-c-puesto { border-top: 4px solid var(--pue-sube); }
+[data-subpestana=cadenas] .pue-cuadro { min-width: 0; padding: 0.4rem 0.6rem 0 2.6rem; }
+[data-subpestana=cadenas] .pue-dibujo { display: block; width: 100%; height: 7.5rem; overflow: visible; }
+[data-subpestana=cadenas] .pue-dias { display: block; width: 100%; overflow: visible; }
+[data-subpestana=cadenas] .pue-cuadro text { fill: var(--fg-2); font-size: 0.75rem; }
+[data-subpestana=cadenas] .pue-marca { text-anchor: end; }
+[data-subpestana=cadenas] .pue-dia-1 { text-anchor: middle; }
+[data-subpestana=cadenas] .pue-dia-2 { text-anchor: end; }
+[data-subpestana=cadenas] .pue-cero { stroke: var(--fg-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-desde { stroke: var(--fg-2); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] :is(.pue-l-mayor, .pue-l-puesto) { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-l-mayor { stroke: var(--cad-vidrio); stroke-width: 1.5; }
+[data-subpestana=cadenas] .pue-l-puesto { stroke: var(--pue-sube); stroke-width: 3; }
+[data-subpestana=cadenas] .pue-bola { fill: var(--pue-sube); stroke: var(--bg-elev); stroke-width: 1; }
+[data-subpestana=cadenas][data-ancha] .pue-cabeza, [data-subpestana=cadenas][data-ancha] .pue-fila { grid-template-columns: 7rem 7rem minmax(0, 1fr) 13.5rem minmax(0, 24%); gap: 0 1rem; }
+[data-subpestana=cadenas][data-ancha] .pue-sin-viene :is(.pue-cabeza, .pue-fila) { grid-template-columns: 7rem 7rem minmax(0, 1fr) 15rem; }
+[data-subpestana=cadenas][data-ancha] .pue-cabeza > :nth-child(3) { display: block; }
+[data-subpestana=cadenas][data-ancha] .pue-nombre { grid-area: 1 / 1; align-self: center; font-size: 1.05rem; }
+[data-subpestana=cadenas][data-ancha] .pue-mayor { grid-area: 1 / 2; align-self: center; font-size: 1rem; text-align: right; }
+[data-subpestana=cadenas][data-ancha] .pue-mayor small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-subpestana=cadenas][data-ancha] .pue-tubo { grid-area: 1 / 3; }
+[data-subpestana=cadenas][data-ancha] .pue-puesto { grid-area: 1 / 4; }
+[data-subpestana=cadenas][data-ancha] .pue-puesto > span > b { font-size: 1.15rem; }
+[data-subpestana=cadenas][data-ancha] .pue-viene { grid-area: 1 / 5; }
+[data-subpestana=cadenas][data-ancha] .pue-pie { grid-template-columns: 14rem minmax(0, 1fr); }
+[data-subpestana=cadenas][data-ancha] .pue-pie .cad-botones { grid-area: 2 / 1; align-self: start; }
+[data-subpestana=cadenas][data-ancha] .pue-lineas { display: contents; }
+[data-subpestana=cadenas][data-ancha] .pue-rotulo { grid-area: 1 / 1; flex-direction: column; }
+[data-subpestana=cadenas][data-ancha] .pue-cuadro { grid-area: 1 / 2 / 3; }
 @media (forced-colors: active) { [data-subpestana=cadenas] :is(.cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
 /* En papel: un título con su fecha, sin botones, con los colores que dicen algo y del tamaño de la pantalla (``alImprimir`` en pantalla.js). */
 [data-subpestana=cadenas] .cad-papel { display: none; }
