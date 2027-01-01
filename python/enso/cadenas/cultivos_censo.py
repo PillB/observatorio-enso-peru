@@ -1,18 +1,48 @@
-"""BORRADOR sin pruebas. Pide al REDATAM del IV CENAGRO 2012 (INEI) la superficie de cada cultivo por distrito, con riego o en secano.
+"""Hectáreas de cada cultivo por distrito: IV Censo Nacional Agropecuario 2012 (INEI), pedido a su REDATAM.
 
-Uso: ``python cultivos_censo.py USOT212 10 DISTRITO junin.sel CCULTIVO.CP026XX salida.html``. Grupos: tubérculos USOT212 10, hortalizas USOT210 8,
-frutales USOT203 1, cereales USOT208 6. Falta pasarlo por ``enso.reach`` con nuestro User-Agent.
+Tres trampas de la fuente, las tres vistas:
+
+- Si se le piden dos tablas a la vez, a veces devuelve la de otro pedido. Se pide de a una y se comprueba el departamento.
+- El último distrito de cada archivo lleva pegado, tras su «Total», el resumen de todo el departamento: leerlo duplica las hectáreas.
+- Las filas con guion («Papa - Maíz») son cultivos asociados: no se suman al cultivo puro.
 """
-import re, subprocess, sys, pathlib
-BASE="http://censos1.inei.gob.pe/cgibin/"
-def curl(*a): return subprocess.run(["curl","-s","-m","170",*a],capture_output=True).stdout
-def pide(item, grupo, area, sel, var2, sale):
-    uni=f"UNIDADAG.RESULTADO < 3  AND  CULTIVOS.P024G01={grupo} AND  UNIDADAG.WP01901=1"
-    a=[BASE+"RpWebEngine.exe/Crosstabs"]
-    for k,v in dict(MAIN="WebServerMain.inl",BASE="IVCENAGRO",CODIGO="xxUsuarioxx",ITEM=item,UNIVERSE=uni,TITLE="",VAR1="CCULTIVO.CP02403N",VAR2=var2,VAR3="",TALLY="CCULTIVO.CP025",AREABREAK=area,SELECT=sel,PERCENT="OFF",FORMAT="HTML",SUBMIT="Ejecutar").items():
-        a+=["--data-urlencode",f"{k}={v}"]
-    r=curl(*a).decode("latin1"); m=re.search(r'LFN=([^&"]+?)\s*&TYPE',r)
-    if not m: raise SystemExit("sin tabla: "+re.sub("<[^>]+>"," ",r)[-300:])
-    t=curl("-G",BASE+"WebUtilities.exe/Text","--data-urlencode",f"LFN={m[1]} ","--data-urlencode","TYPE=TMP")
-    pathlib.Path(sale).write_bytes(t); return len(t)
-if __name__=="__main__": print(sys.argv[5:],pide(*sys.argv[1:7]))
+
+from __future__ import annotations
+
+import html
+import re
+from collections import defaultdict
+
+ALIMENTOS = {"papa": "papa", "cebolla": "cebolla", "zanahoria": "zanahoria", "tomate": "tomate", "limón": "limon", "limon": "limon"}
+Hectareas = dict[tuple[str, str], float]
+
+
+class OtroPedido(ValueError):
+    """La tabla es de otro departamento: el servidor devolvió la de otro pedido."""
+
+
+def _celdas(fila: str) -> list[str]:
+    textos = (re.sub(r"<[^>]+>|\s+", " ", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", fila, re.S | re.I))
+    return [t for t in textos if t]
+
+
+def _distrito(tabla: str) -> dict[str, float]:
+    """alimento → hectáreas, hasta el primer «Total»."""
+    ha: dict[str, float] = defaultdict(float)
+    for fila in re.findall(r"<tr[^>]*>(.*?)</tr>", tabla, re.S | re.I):
+        c = _celdas(fila)
+        if c and c[0] == "Total":
+            break
+        alimento = ALIMENTOS.get(c[0].lower().split()[0]) if c and "-" not in c[0] else None
+        if alimento:
+            ha[alimento] += float(c[-1].replace(",", ""))
+    return ha
+
+
+def lee(pagina: str, departamento: str) -> Hectareas:
+    """(alimento, ubigeo de distrito) → hectáreas de cultivo puro."""
+    partes = re.split(r"AREA # ?", html.unescape(pagina))[1:]
+    otros = {p[:2] for p in partes} - {departamento}
+    if otros or not partes:
+        raise OtroPedido(f"se pidió el departamento {departamento} y llegó {', '.join(sorted(otros)) or 'una tabla vacía'}")
+    return {(a, p[:6]): v for p in partes for a, v in _distrito(p).items()}

@@ -1,33 +1,52 @@
-# Clima y cultivos: qué fuentes hay y en qué quedó
+# Clima y cultivos: lluvia y temperatura por provincia
 
-**En pausa desde el 31 de diciembre de 2026, 18:25 de Lima. Todavía no hay ninguna serie, rango ni efecto sobre el rendimiento.** Esto es solo lo que se
-encontró al abrir las fuentes. Los dos programas de `python/enso/cadenas/cultivos_*.py` son borradores sin pruebas: no se unen así.
+Lluvia y temperatura de cada semana en las 196 provincias, pesadas por las hectáreas de papa, cebolla, zanahoria, tomate y limón. Dicen qué tiempo hizo donde se siembra,
+**no cuánto se perdió**: los rangos que aguanta cada cultivo y su rendimiento todavía no están. Las series y sus notas van en la carpeta `datos/` del proyecto, no en el repositorio.
 
-## Fuentes abiertas
+## Qué serie usar
 
-| Fuente | Qué da | Hasta | Trampa |
+| Serie | De dónde sale | Semanas | Para qué |
 |---|---|---|---|
-| SENAMHI, [PISCOp v3.0](https://doi.org/10.6084/m9.figshare.32411886.v2) | Lluvia diaria a 0,1° hecha con pluviómetros del Perú, desde 1981 | 2025 | Se publicó el 14-11-2026: sirve para lo normal y para años pasados, no como dato que se conocía ese día |
-| SENAMHI, [PISCOt v1.2 a 0,1°](https://doi.org/10.6084/m9.figshare.35281606.v1) | Temperatura mínima y máxima diaria, desde 1981 | 2025 | Se publicó el 11-12-2026: lo mismo. Hay normales a 0,01° en [mínima](https://doi.org/10.6084/m9.figshare.35335756.v2) y [máxima](https://doi.org/10.6084/m9.figshare.35333323.v2) |
-| NASA POWER en AWS, MERRA-2 | Lluvia, temperatura y humedad del suelo, desde 1981 | 30-11-2026 | Celda de unos 50 km: pobre en los Andes |
-| NASA POWER en AWS, GEOS-IT | Lo mismo, casi al día | 28-12-2026 | La copia no trae ningún día de 2023, y empieza el 31-12-2021. Es otro modelo que MERRA-2: unir los dos sin calibrar deja un salto |
-| NASA POWER en AWS, IMERG | Lluvia de satélite a 0,1°, desde 1998 | 14-09-2026 | Su índice dice 29-12-2026 y la copia no lo trae: **falta la lluvia de satélite de noviembre y diciembre** |
-| MIDAGRI, [anuarios de producción agrícola](https://www.gob.pe/institucion/midagri/informes-publicaciones/2730325-compendio-anual-de-produccion-agricola) | 2016 a 2023: siembra, cosecha, producción y rendimiento por departamento; por mes desde 2017 | 2023 | En limón no salió cuadro de cosecha ni de rendimiento de 2020 a 2023, y en 2017 y 2018 no se encontró la hoja |
-| MIDAGRI, [El Agro en Cifras](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026) | Lo mismo para 2024, 2025 y 2026 | octubre de 2026 | 2024 y 2025 van marcados como preliminares |
-| INEI, [IV Censo Agropecuario 2012](http://censos1.inei.gob.pe/Cenagro/redatam/) | Hectáreas de cada cultivo por distrito, con riego o en secano | 2012 | Tiene 14 años. Abajo, lo que no cuadra |
+| `lluvia.total.pisco` | SENAMHI, [PISCOp v3.0](https://doi.org/10.6084/m9.figshare.32411886.v2), 0,1°, hecha con pluviómetros | 1981 a 2025 | Estimar y saber qué es lo normal |
+| `lluvia.total.imerg` | Satélite de la NASA, IMERG, 0,1° | 1998 a la semana pasada | Lo único que llega a hoy. Falla mucho: ver abajo |
+| `temperatura.*.pisco` | SENAMHI, [PISCOt v1.2.1](https://doi.org/10.6084/m9.figshare.35281606.v1), 0,1° | 1981 a 2025 | Estimar y saber qué es lo normal |
+| `temperatura.*.estimada` | Cálculo propio: aeropuertos y modelo de la NASA | 2012 a la semana pasada | 2026 en la costa. En la sierra casi no mejora a lo normal |
 
-## Lo que no se usa
+Con `-papa`, `-tomate` y demás al final, la misma serie pesada por un solo alimento. **Nunca se une una serie con otra:** el cambio de fuente parecería un cambio del tiempo.
 
-* **CHIRPS** (`data.chc.ucsb.edu`): su `robots.txt` no permite leerlo con un programa. Se leyeron unas listas y tres recortes de prueba antes de verlo.
-* **La API de NASA POWER**: su `robots.txt` cierra `/api/`, aunque la propia NASA la ofrece para programas. Los mismos datos están en AWS sin esa duda.
-* **Open-Meteo**: respondió que se pasó el límite del día.
-* **Las capas de riesgo agroclimático del SENAMHI como mapa de lo cultivado**: su área no parece superficie sembrada. En papa, Puno, que es el primer productor, no sale entre los ocho primeros.
+## Cuánto se le puede creer
 
-## Lo que falta, en orden
+* **El satélite deja de ver buena parte de la lluvia fuerte.** Del 13 al 29 de diciembre de 2026, en 68 casos los pluviómetros de una provincia juntaron en una semana lluvia como para deslizamientos; el satélite, en los mismos puntos,
+  llegó a esa cantidad en 29. En Huarochirí midieron 31 mm y él vio 12. Por eso `cultivos_aparatos.py` decide en cada provincia si se muestra su cifra, si va con aviso o si no va.
+* **Las lluvias muy fuertes de PISCO tampoco coinciden siempre con las de un aeropuerto:** en la sierra, entre 24 y 57 % de las semanas más lluviosas.
+* **La temperatura estimada** se comprobó dejando fuera un año cada vez, de 2012 a 2025. En los valles de Barranca a Cañete yerra unos 0,9 °C por semana. En años calurosos se queda corta: entre 0,5 y 0,7 °C en las máximas de 2023.
+* **2026 queda fuera de lo que aprendió:** desde julio la costa está más caliente que en cualquier semana de 2012 a 2025.
+* **Los pesos son del censo de 2012.** Una zona que empezó a sembrar después no cuenta.
 
-1. Que cuadre el censo. La papa suma 766 000 ha con los asociados, cerca del doble de lo que se esperaba. El archivo «Vraem» repite 49 distritos y no alcanza
-   para explicarlo. Faltan además 18 de los 26 archivos de cereales, y rehacer frutales de Loreto y Tacna y hortalizas de Lima, que vinieron con error.
-2. Lluvia de noviembre y diciembre de 2026 con más detalle que 50 km.
-3. La serie diaria por zona de cultivo, comparada con estaciones. **No se comparó ninguna todavía.**
-4. Rangos viables por cultivo y etapa, con su fuente. No se buscó ninguno.
-5. Rendimiento por departamento en una sola tabla, y su respuesta al clima. No se empezó.
+## Trampas de las fuentes
+
+| Fuente | Trampa | Qué se hace |
+|---|---|---|
+| REDATAM del INEI (censo) | Con dos pedidos a la vez devuelve la tabla de otro departamento. El último distrito lleva pegado el resumen de todo | Se pide de a uno, se comprueba el departamento y se corta en el «Total» |
+| PISCO | Las dos versiones salieron en noviembre y diciembre de 2026: nadie las tuvo antes | `publicado` lo dice. Ningún examen de pronóstico puede usarlas como dato de ese día |
+| IMERG en AWS | El archivo `temporal` termina el 14-9-2026 (versión definitiva); los días recientes están en `spatial` (versión rápida) | Se juntan, y `publicado` cambia ahí |
+| GEOS-IT en AWS | No trae ningún día de 2023 | Solo se usa en las semanas que MERRA-2 aún no tiene |
+| PISCOt | En Huaral y Cañete la máxima salta a +7 °C en agosto de 1997, y la mínima no | Parece falla de una estación: no apoyarse en ese mes |
+| CHIRPS y las API de NASA POWER y de HydroShare | Su `robots.txt` no permite esas rutas a un programa | No se usan |
+
+## Deslizamientos
+
+`cultivos_umbral.py` trae desde cuántos milímetros por semana son probables, por región: un [estudio del SENAMHI](https://nhess.copernicus.org/articles/23/1191/2023/) con 377 casos del Perú.
+Va de 4 a 15 mm en la costa de Cañete al sur y de 93 a 103 mm en la selva central. El estudio suma rachas de días con lluvia, no semanas, y distingue mal en la sierra norte y en la costa norte y centro.
+**No se encontró ninguna cantidad publicada desde la que se pare la cosecha o la carga de camiones.**
+
+## Volver a hacerlo
+
+```bash
+cd python && pip install -r requirements-cadenas.txt
+python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
+python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
+```
+
+`CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
+**Falta un programa que arme esos tres archivos solo:** mientras no exista, la corrida semanal no puede ir sin una persona.
