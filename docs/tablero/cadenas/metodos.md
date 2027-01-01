@@ -305,7 +305,8 @@ y 18 de las 25 verduras: las que esa fuente trae y llegan nueve de cada diez dí
 | Las dos semanas de antes | 0,8 (−0,3 a 1,9) | **1,5 (0,8 a 2,2).** Con el otro programa, 1,2 (0,5 a 1,9) |
 | Sin las semanas de paros y de las lluvias de 2017 | | 4,8 |
 
-* **Las 18 salieron para arriba,** de 0,3 (ajo y zapallo) a 12,0 (lechuga). Sin cada campaña queda entre 4,4 y 5,1; sin cada verdura, entre 4,5 y 5,2.
+* **Las 18 salieron para arriba,** de 0,3 (ajo y zapallo) a 12,0 (lechuga). Sin cada campaña queda entre 4,4 y 5,1; sin cada verdura, entre 4,5 y 5,2. Comparten las mismas
+  semanas: no son 18 pruebas, y lo que vale es el rango.
 * **La frase se queda igual, con su 3,** que podía bajar y no subir. Sigue siendo `asociacion`.
 * **Lo que menos gusta: el precio ya venía subiendo.** El límite escrito antes era un tercio de la cifra, 1,6, y salió 1,5: pasó por poco. Quitándolo entero quedan 3,4, todavía más de lo que dice la frase. Es lo mismo que se ve abajo, día por día,
   en los años de después, y otra razón para no decir «efecto».
