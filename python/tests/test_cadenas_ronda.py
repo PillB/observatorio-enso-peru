@@ -82,7 +82,7 @@ class Mundo:
 
 @pytest.fixture
 def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: [PAPA])
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
     return Mundo(carpeta, tmp_path / "mundo")
 
 
@@ -113,7 +113,7 @@ def test_lo_que_viene_con_el_codigo_cede_el_sitio_a_lo_que_trajo_la_ronda(mundo,
     ident = r.limon_lluvia.COSECHA
     (mundo.fijos / f"{ident}.csv.gz").write_bytes(b"lo del codigo")
     fuente, p, vistas = Fuente(ident, "x", "x", lambda: "x", lambda: {"filas": {Clave("s", "PE", "2026-12-01"): Dato(7.0, "2026-12-11")}}, lambda d: "x", len), mundo.piezas(), []
-    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: vistas.append(_filas(datos / f"{ident}.csv.gz")) or [PAPA])
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: vistas.append(_filas(datos / f"{ident}.csv.gz")) or ([PAPA], []))
     for cuando in (AHORA, AHORA + 2 * UN_DIA):
         r.corre(mundo.rama, p._replace(otras=[*p.otras, fuente]), cuando)
     assert vistas and all(v == [("s", "PE", date(2026, 12, 1), 7.0, date(2026, 12, 11))] for v in vistas)
@@ -296,17 +296,27 @@ def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer_y_si_falla
     """Una estación que falta no puede congelar los precios ni las vías."""
     cortes, salen = [], []
     papa = [PAPA, {**PAPA, "regla": "papa-agua", "hasta": None}, {**PAPA, "regla": "papa-dia", "hasta": "2026-12-20"}]
-    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or papa)
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or (papa, []))
     monkeypatch.setattr(r, "publica", lambda rama, doc: salen.append(doc["limites"]))
     assert mundo.corre()["limites"]["hasta"] == "2026-12-27"
     assert (cortes, salen) == ([(date(2026, 12, 30), True)], [papa])
 
     def falta(datos, corte):
-        raise ValueError("papa-noche, 1501: faltan las semanas 2026-12-14")
-    monkeypatch.setattr(r.cultivos_pantalla, "arma", falta)
+        raise ValueError("ninguna semana tiene temperatura de la mitad de los lugares")
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", falta)
     estado = mundo.corre(AHORA + UN_DIA)
-    assert "faltan las semanas" in estado["limites"]["falla"]["detalle"] and estado["limites"]["hasta"] == "2026-12-27"
+    assert "de la mitad de los lugares" in estado["limites"]["falla"]["detalle"] and estado["limites"]["hasta"] == "2026-12-27"
     assert estado["documento"]["falla"] is None and salen == [papa, papa]
+
+
+def test_una_provincia_que_calla_queda_dicha_y_lo_demas_sigue_al_dia(mundo, monkeypatch):
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], ["Islay"]))
+    for cuando in (AHORA, AHORA + UN_DIA):
+        estado = mundo.corre(cuando)
+    renglon = estado["limites"]
+    assert (renglon["hasta"], renglon["revisado"][:10], renglon["falla"]["desde"][:10]) == ("2026-12-27", "2027-01-01", "2026-12-31")
+    assert renglon["falla"]["detalle"] == "sin temperatura de las cuatro semanas hasta el 2026-12-27: Islay"
+    assert mundo.doc()["limites"] == [PAPA] and estado["documento"]["falla"] is None
 
 
 def _barranca_cortada(mundo):
@@ -409,6 +419,33 @@ def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo):
     assert mundo.corre(AHORA + timedelta(hours=6))["documento"]["falla"]["desde"] == "2026-12-31T18:00:00Z"
     (mundo.firmadas / "efectos.json").unlink()
     assert mundo.corre(AHORA + timedelta(hours=9))["documento"]["falla"] is None
+
+
+ROTA = {**PAPA, "estudio": {}}
+
+
+def test_una_parte_que_la_revision_rechaza_sale_sola_y_vuelve_cuando_se_arregla(mundo, monkeypatch):
+    """El calendario corrido a marzo de 2027: una provincia sin temperatura rompía K13 y los precios se quedaban en los del 27 de diciembre."""
+    mundo.corre()
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([ROTA], []))
+    nuevo = [(s, lugar, date(2026, 12, 31), v * 2, date(2026, 12, 31)) for s, lugar, d, v, _ in mundo.dice["siea-precio-lima"] if d == date(2026, 12, 30)]
+    mundo.dice["siea-precio-lima"], mundo.marca = [*mundo.dice["siea-precio-lima"], *nuevo], "dos"
+    estado, doc = mundo.corre(AHORA + UN_DIA), mundo.doc()
+    assert "K13" in estado["limites"]["falla"]["detalle"] and [i for i, x in estado.items() if x["falla"]] == ["limites"]
+    assert doc["limites"] == [] and next(n for n in doc["nodos"] if n["id"] == "precio-papa")["reciente"]["fecha"] == "2026-12-31"
+    assert next(n for n in doc["nodos"] if n["id"] == "diesel")["hoy"] == DIESEL["hoy"], "las otras partes se quedan"
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
+    assert mundo.corre(AHORA + 2 * UN_DIA)["limites"]["falla"] is None and mundo.doc()["limites"] == [PAPA]
+
+
+def test_dos_partes_rotas_salen_las_dos_y_lo_que_llega_de_una_fuente_se_vuelve_a_pedir(mundo, monkeypatch):
+    monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([ROTA], []))
+    mundo.diesel = {"nodos": [{**DIESEL, "unidad": ""}]}
+    estado = mundo.corre()
+    assert {i: x["falla"]["detalle"][:3] for i, x in estado.items() if x["falla"]} == {"diesel": "K2:", "limites": "K13"}
+    assert estado["diesel"]["marca"] is None and [n["id"] for n in mundo.doc()["nodos"] if n["grupo"] == "precio"]
+    mundo.diesel = {"nodos": [DIESEL]}
+    assert mundo.corre(AHORA + timedelta(hours=3))["diesel"]["falla"] is None
 
 
 # --- El lunes ---------------------------------------------------------------------------------------------------------------

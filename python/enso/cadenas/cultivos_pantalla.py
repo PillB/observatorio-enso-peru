@@ -12,7 +12,7 @@ import json
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Iterable, Iterator, Mapping, NamedTuple
+from typing import Iterable, Iterator, Mapping, NamedTuple, Sequence
 
 from enso.cadenas import cultivos_casos as casos
 from enso.cadenas import cultivos_diario as diario
@@ -108,19 +108,40 @@ def _cosechas(x: Leido, r: lim.Regla, hasta: date, nombres: Mapping[str, str]) -
     return [_cosecha(c, nombres[c.lugar]) for c in lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(f"{hasta:%Y-%m}", -MESES_ATRAS))]
 
 
+def al_dia(x: Leido, rs: Sequence[lim.Regla]) -> tuple[date, list[lim.Regla], list[str]]:
+    """(El lunes de la última semana, cada regla solo con los lugares que la tienen con sus tres de antes, los lugares que no.) Es la última que tiene al menos la mitad: uno que calla no
+    detiene a los demás, y uno que se adelanta tampoco."""
+    pares = [(r, lugar) for r in rs if r.se_calcula for lugar in r.lugares]
+    for lunes in sorted(map(date.fromisoformat, x.salio), reverse=True):
+        callan = {(r.regla, lugar) for r, lugar in pares if not lim.tiene(x.semanal, r, lugar, lunes)}
+        if 2 * len(callan) <= len(pares):
+            quedan = [r._replace(lugares={k: v for k, v in r.lugares.items() if (r.regla, k) not in callan}) for r in rs]
+            return lunes, quedan, sorted({lugar for _, lugar in callan})
+    raise ValueError("ninguna semana tiene temperatura de la mitad de los lugares")
+
+
+def _hasta(x: Leido, lunes: date) -> Leido:
+    return x._replace(semanal={k: {d: v for d, v in serie.items() if d <= lunes} for k, serie in x.semanal.items()}, salio={d: p for d, p in x.salio.items() if d <= lunes.isoformat()})
+
+
 def arma(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> list[dict]:
-    """Una entrada por regla. ``serie`` y ``usuales`` de cada lugar son ``valor`` y ``usual`` en cada domingo de ``semanas26``, el último el de hoy. ``lugares`` y
-    ``cosechas`` vacías: esa regla no se puede mirar cada semana, o es de algo que aquí no se mide."""
+    return arma_con_los_que_hay(carpeta, corte, ruta)[0]
+
+
+def arma_con_los_que_hay(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> tuple[list[dict], list[str]]:
+    """Una entrada por regla, y los lugares que se quedaron fuera por no tener sus últimas semanas. ``serie`` y ``usuales`` de cada lugar son ``valor`` y ``usual`` en cada domingo de
+    ``semanas26``, el último el de hoy. ``lugares`` y ``cosechas`` vacías: esa regla no se puede mirar cada semana, o es de algo que aquí no se mide."""
     x, nombres, salen = lee(carpeta, corte, diario.FIJOS / diario.INICIO), _nombres(), []
     if not x.salio:
         raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
-    ultimo = date.fromisoformat(max(x.salio))
+    ultimo, reglas, callan = al_dia(x, lim.reglas(ruta))
+    x = _hasta(x, ultimo)
     antes = casos.lee()
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
-    for texto, r in zip(textos, lim.reglas(ruta), strict=True):
+    for texto, r in zip(textos, reglas, strict=True):
         regla = _regla(texto, r)
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
         tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
         salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **({"casos": tres} if tres else {})})
-    return salen
+    return salen, [nombres[lugar] for lugar in callan]

@@ -122,18 +122,6 @@ def test_el_tomate_de_ica_pasa_y_su_papa_no_cuenta(carpeta):
     assert (papa["estado"], papa["cuenta"], papa["enEtapa"]) == ("pasa", False, 0.0)
 
 
-def test_una_semana_que_falta_detiene_la_lista(carpeta, tmp_path):
-    """Cuatro semanas con una menos serían tres que dicen ser cuatro."""
-    shutil.copytree(carpeta, tmp_path / "x")
-    ruta = tmp_path / "x" / "clima-temperatura-estimada-alimento.csv.gz"
-    with gzip.open(ruta, "rt", encoding="utf-8") as f:
-        quedan = [x for x in f if "2026-12-14" not in x.split(",")[2:3]]
-    with gzip.open(ruta, "wt", encoding="utf-8") as f:
-        f.writelines(quedan)
-    with pytest.raises(ValueError, match="papa-noche, 1501: faltan las semanas 2026-12-14"):
-        pantalla.arma(tmp_path / "x", JUEVES)
-
-
 def _sin_semanas(carpeta, tmp_path, quita):
     """La misma carpeta, sin las filas de las que ``quita`` dice que sí."""
     shutil.copytree(carpeta, tmp_path, dirs_exist_ok=True)
@@ -142,6 +130,36 @@ def _sin_semanas(carpeta, tmp_path, quita):
         with gzip.open(tmp_path / nombre, "wt", encoding="utf-8", newline="") as g:
             csv.writer(g).writerows([filas[0].keys(), *(x.values() for x in filas)])
     return tmp_path
+
+
+ULTIMA = "2026-12-21"
+
+
+def _donde_estan(limites):
+    return {x["regla"]: {y["lugar"] for y in x["lugares"]} for x in limites}
+
+
+def test_un_lugar_que_calla_sale_de_la_lista_y_los_demas_siguen_al_dia(carpeta, tmp_path):
+    """Sin la última semana de un lugar se mostraba la lista entera de antes, o la página rechazaba el documento con los precios dentro."""
+    todos, _ = pantalla.arma_con_los_que_hay(carpeta, JUEVES)
+    callado = next(x["lugar"] for x in _de(todos, "papa-noche")["lugares"])
+    sin, callan = pantalla.arma_con_los_que_hay(_sin_semanas(carpeta, tmp_path / "x", lambda x: x["lugar"] == callado and x["fecha"] == ULTIMA), JUEVES)
+    assert callan == [next(x["nombre"] for x in _de(todos, "papa-noche")["lugares"] if x["lugar"] == callado)]
+    assert _donde_estan(sin) == {k: v - {callado} for k, v in _donde_estan(todos).items()} and callado not in {c["lugar"] for x in sin for c in x["cosechas"]}
+    assert [x for x in _de(sin, "papa-noche")["lugares"]] == [x for x in _de(todos, "papa-noche")["lugares"] if x["lugar"] != callado]
+
+
+def test_si_a_todos_les_falta_una_semana_la_lista_es_la_de_la_anterior(carpeta, tmp_path):
+    """Cuatro semanas con una menos serían tres que dicen ser cuatro."""
+    sin, callan = pantalla.arma_con_los_que_hay(_sin_semanas(carpeta, tmp_path / "x", lambda x: x["fecha"] == "2026-12-14"), JUEVES)
+    assert callan == [] and sin == pantalla.arma(carpeta, date(2026, 12, 13))
+
+
+def test_uno_que_se_adelanta_no_saca_a_los_demas(carpeta, tmp_path):
+    primero = _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["lugares"][0]["lugar"]
+    solo, callan = pantalla.arma_con_los_que_hay(_sin_semanas(carpeta, tmp_path / "x", lambda x: x["lugar"] != primero and x["fecha"] == ULTIMA), JUEVES)
+    assert callan == [] and solo == pantalla.arma(carpeta, date(2026, 12, 20))
+
 
 
 def test_un_lugar_que_entra_con_la_ronda_andando_trae_su_historia(carpeta, tmp_path):

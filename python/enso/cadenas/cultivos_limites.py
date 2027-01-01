@@ -216,6 +216,12 @@ def _promedio(x: Mapping[date, float], ultima: date) -> float | None:
     return None if None in valores else fmean(valores)
 
 
+def tiene(t: Semanal, r: Regla, lugar: str, ultima: date) -> bool:
+    """¿Están esa semana y las tres de antes? Sin una no hay promedio que mostrar."""
+    campos = next((c for c in (r.alimento, "campo") if t.get((r.variable, c, lugar))), None)
+    return campos is not None and _promedio(t[r.variable, campos, lugar], ultima) is not None
+
+
 def _lo_usual(normal: Mapping[int, float], ultima: date) -> float:
     return fmean(normal[d.month] for d in _cuatro(ultima))
 
