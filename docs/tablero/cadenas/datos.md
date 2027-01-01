@@ -27,6 +27,7 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `combustible-diesel`, `mercado-diario` (MINEM y BCRP) | `datos_combustible.py` | El diésel de hoy lo lee el Tablero cada día |
 | `emergencias`, `cultivo-danado`, `emergencias-lista` (INDECI) y `seguro-agricola` (MIDAGRI) | `datos_emergencias.py`, `tools/cadenas_emergencias.py` | Con un comando, cuando se vuelva a cosechar el catálogo (`public/assets/historico/eventos.zip`). Hoy llega al 27 de octubre de 2026 |
 | `cultivo-perdido`, `perdidas-lista` (INDECI, base abierta, 2003 a junio de 2026) | `datos_perdidas.py`, `tools/cadenas_emergencias.py --perdidas` | Dos veces al año, cuando el INDECI la actualice: se baja a mano y se corre un comando |
+| `precio-chacra` (MIDAGRI, 2017 a octubre de 2026): por mes, alimento y departamento, la primera cifra y la de cierre | `datos_chacra.py`, `tools/cadenas_chacra.py` | Cada mes: se baja a mano el [boletín](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026), se guarda como `2026-11.zip` y se corre un comando |
 | `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
@@ -121,6 +122,9 @@ de las cifras se parecen. Tarda medio minuto.
 | Base abierta del INDECI | En una de cada siete emergencias lo perdido y lo afectado son la misma cifra | Van en dos series. Sumarlas cuenta dos veces |
 | Base abierta del INDECI | Hasta 2024 escribe la fecha con el día primero y desde 2025 con el mes primero | El nombre del mes, que viene aparte, tiene que coincidir. Si no, se detiene |
 | Base abierta del INDECI | Antes de 2015 registró poco: 276 hectáreas perdidas en todo 2009 | No se comparan años por el total |
+| «El agro en cifras», MIDAGRI | El título del cuadro puede mentir: el de abril de 2022 dice abril y trae marzo; el de septiembre de 2026 dice «enero 2025 - setiembre 2026» y trae septiembre | Manda la fila nacional, que tiene que ser la del mes en el otro cuadro del mismo Excel. Si no, la edición no entra |
+| «El agro en cifras», MIDAGRI | Precios mal tecleados: todo Cajamarca por 2,4 en octubre de 2019, papa a 12 soles en la chacra de Cusco en julio de 2026 | Se quita la región que salta entera (1,7 veces) y el precio que salta solo (5 veces), y se dice cuáles |
+| «El agro en cifras», MIDAGRI | Un 0 es que no hubo precio | No sale |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
@@ -136,6 +140,7 @@ de las cifras se parecen. Tarda medio minuto.
 | No se dice qué es lo usual del diésel | Un lector quiere comparar | OSINERGMIN se guarda desde febrero de 2026: en un año se podrá |
 | Una provincia sale si mandó 0,5 % o más; lo de las demás va en `.resto` | Casi nadie mirará ese resto | Con él las partes suman el total todos los días, y se nota si falta un origen |
 | El día en que se supo cada emergencia es una estimación | Nadie lo anotó | Contra 9 000 reportes del COEN con fecha, 9 de cada 10 caen ese día o antes. Solo se usa desde 2021, cuando el 99 % ya estaba registrado al martes siguiente |
+| El precio en chacra va en dos series, la primera cifra y la de cierre | Son dos números para lo mismo | Una de cada doce primeras cifras cambia más de 10 % un año después. Probar un modelo con la de cierre le daría algo que nadie tenía |
 | No se suman las hectáreas que pasan del 70 % de un distrito | El tope es nuestro | Son cinco, y dos son más grandes que el distrito entero. En la lista siguen, marcadas |
 
 ## Lo que no hay
@@ -145,6 +150,7 @@ de las cifras se parecen. Tarda medio minuto.
 * Los días en que cerró el mercado mayorista: su operador no los publica. En el SIEA tiene carga en 2 921 de los 2 922 días de 2019 a 2026.
 * Por dónde viajó cada carga, ni lo que se perdió en el camino.
 * Una segunda fuente del precio en el puesto.
+* El precio en chacra de las últimas semanas: el MIDAGRI lo publica unos dos meses después. Sirve para medir cuánto queda entre la chacra y Lima, no para pronosticar.
 * Cuánto tardó de verdad en publicarse cada precio antes de diciembre de 2026.
 
 Las pruebas están en `python/tests/test_cadenas_datos*.py`, con pedazos de los boletines publicados en `python/tests/fixtures/cadenas`.
