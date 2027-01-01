@@ -12,6 +12,7 @@ import { limite } from './reglas-limites.js';
 import { nodo, portada } from './reglas-nodos.js';
 import { origen } from './reglas-origenes.js';
 import { pronostico, yaPaso } from './reglas-pronosticos.js';
+import { alza } from './reglas-alza.js';
 import { repeticion } from './reglas-repeticiones.js';
 import { sustituto } from './reglas-sustitutos.js';
 
@@ -49,7 +50,7 @@ export function revisa(doc) {
   sinChoque(doc.enlaces);
   exige(unicos(doc.pronosticos.map((p) => p.nodo)), 'K7', 'un nodo trae dos pronósticos');
   doc.aportes.forEach((a) => aporte(a, probados, nodos));
-  doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); });
+  doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); alza(p, doc); });
   doc.respuestas.forEach((r) => respuesta(r, conCurva));
   doc.juntos.forEach((j) => junto(j, nodos));
   sinTrabajo(doc);

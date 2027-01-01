@@ -16,7 +16,7 @@ from enso.cadenas.pronostico_notas import Ventaja  # noqa: E402
 from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla  # noqa: E402
 
 UN_DIA, SEMANA = timedelta(days=1), timedelta(weeks=1)
-LUNES = [date(2022, 1, 3) + n * SEMANA for n in range(12)]
+LUNES = [date(2022, 1, 3) + n * SEMANA for n in range(26)]
 P = pregunta()
 NAN = float("nan")
 
@@ -40,7 +40,7 @@ def test_dice_la_probabilidad_desde_el_ultimo_precio_y_ve_si_subio():
     def precio(a, n):
         return 2.0 * (1.06 if (a, n >= 5) == (0, True) else 1.04 if (a, n >= 5) == (2, True) else 1.0)
     a = alza.mira(_tabla(precio), _corrida(precio))
-    assert a.alimentos[0] == "papa" and a.subio[:-1, 0].tolist() == [0] * 5 + [1] + [0] * 5 and a.subio[:-1, 1:].sum() == 0
+    assert a.alimentos[0] == "papa" and a.subio[:-1, 0].tolist() == [0] * 5 + [1] + [0] * 19 and a.subio[:-1, 1:].sum() == 0
     assert np.isnan(a.subio[-1]).all()  # la última semana todavía no termina
     assert a.dice[3, 0] == pytest.approx(0.5 - (np.log(1.05) - 0.01) / 0.2, abs=0.006)  # el rango va parejo de -0,09 a 0,11
     assert a.movido[6, 0] == pytest.approx(np.log(1.06) / 4 / 0.08)  # de 10 a 90 hay 0,16, y su mitad es 0,08
@@ -127,6 +127,87 @@ def test_el_examen_mira_solo_sus_lunes_y_lo_usual_viene_de_antes(monkeypatch):
     monkeypatch.setattr(alza, "corrida", lambda t, grupo, desde, hasta, reglas, procesos: _corrida(precio) if (grupo, reglas) == (CONSUMO, [alza.REGLA]) else None)
     a = alza.examina(_tabla(precio), LUNES[6], LUNES[-1], 1)
     assert a.lunes == LUNES[6:] and a.usual[0].tolist() == [pytest.approx(0.4)] * 5  # de cinco lunes resueltos, dos veces subió
+
+
+# --- Cada lunes ------------------------------------------------------------------------------------------------------------
+
+FIRMADA = {"firma": "quien valida", "acierto": {"lunes": 150, "casos": 90, "paso": 44, "usual": 17}}
+
+
+def _sube_y_baja(a, n):
+    """El limón sube 20 % una semana sí y una no; los demás no se mueven."""
+    return 2.0 * (1.2 if (a, n % 2) == (2, 1) else 1.0)
+
+
+def _pantalla(**cambia):
+    return [{"nodo": f"consumo-{a}", "modelo": alza.REGLA, "publicable": True, **(cambia if a == "limon" else {})} for a in ("papa", "cebolla", "limon", "tomate", "zanahoria")]
+
+
+def _que_ve(t, c):
+    """Como ``_corrida``, pero sabe qué semana sube el limón: ahí su rango empieza 10 % arriba."""
+    q = c.cuantiles.copy()
+    q[1, 1::2, 2] *= 1.1
+    return t, c._replace(cuantiles=q)
+
+
+@pytest.fixture
+def corto(monkeypatch):
+    """Se apaga o no con los últimos 16 lunes; y el freno no cuenta, que el limón cambia 20 % cada semana."""
+    monkeypatch.setattr(alza, "SIGUE", 16)
+    monkeypatch.setattr(alza, "FRENO", 99)
+
+
+def test_el_lunes_va_la_probabilidad_con_lo_usual_y_hasta_cuando_vale(corto):
+    sale, calla = alza.agrega(*_que_ve(_tabla(_sube_y_baja), _corrida(_sube_y_baja, 0.03)), _pantalla(), FIRMADA)
+    papa, limon = sale[0]["alza"], sale[2]["alza"]
+    assert calla == "" and limon == {"corte": 5, "usual": 0.5, "destaca": True, "vale": (LUNES[-1] + timedelta(days=8)).isoformat(), **FIRMADA}
+    assert papa["usual"] == 0.0 and [p["nodo"] for p in sale] == [p["nodo"] for p in _pantalla()]
+
+
+@pytest.mark.parametrize("cambia", [{"publicable": False}, {"modelo": "reciente+corrige"}, {"rangoAncho": True}])
+def test_solo_la_lleva_el_que_se_publica_con_la_regla_y_el_rango_que_se_examinaron(corto, cambia):
+    sale, _ = alza.agrega(*_que_ve(_tabla(_sube_y_baja), _corrida(_sube_y_baja, 0.03)), _pantalla(**cambia), FIRMADA)
+    assert [p["nodo"] for p in sale if "alza" not in p] == ["consumo-limon"] and sale[2] == _pantalla(**cambia)[2]
+
+
+def test_sin_firma_no_hay_lista_ni_aviso(tmp_path):
+    """El archivo no existe todavía: no se mira nada, ni los datos."""
+    assert alza.agrega(None, None, _pantalla(), alza.firma_de(tmp_path / "no-esta.json")) == (_pantalla(), "")
+
+
+def test_la_que_dejo_de_servir_se_apaga_sola_y_dice_por_que(corto):
+    """Dice lo mismo cada lunes, suba o no: no le gana a lo usual."""
+    sale, calla = alza.agrega(_tabla(_sube_y_baja), _corrida(_sube_y_baja), _pantalla(), FIRMADA)
+    assert sale == _pantalla() and calla.startswith("en los últimos 16 lunes falló") and calla.endswith("ya no alcanza")
+
+
+def test_sin_bastantes_lunes_o_sin_la_regla_tampoco_sale():
+    t, c = _tabla(_sube_y_baja), _corrida(_sube_y_baja)
+    assert alza.agrega(t, c, _pantalla(), FIRMADA) == (_pantalla(), "solo hay 23 lunes con que ver si todavía sirve")
+    assert alza.agrega(t, c._replace(modelos=[alza.ULTIMO, "otra"]), _pantalla(), FIRMADA) == (_pantalla(), "junta+corrige no respondió")
+    assert alza.agrega(t, c._replace(modelos=["otra", alza.REGLA]), _pantalla(), FIRMADA) == (_pantalla(), "ultimo-dia no respondió")
+
+
+def test_si_la_lista_falla_los_pronosticos_salen_igual():
+    """Con el precio de partida de otra versión de los datos la lista se calla; el rango de cada alimento no depende de ella."""
+    sale, calla = alza.agrega(_tabla(lambda a, n: 2.0 + 0.1 * n), _corrida(lambda a, n: 2.0 + 0.1 * (n + 1)), _pantalla(), FIRMADA)
+    assert sale == _pantalla() and "otra versión de los datos" in calla
+
+
+def test_si_los_nombrados_nunca_habian_subido_no_hay_cuantas_veces():
+    assert alza.lista(_bueno(usual=0.0)) is None
+
+
+@pytest.mark.parametrize("gana, veces, sigue", [(0.03, 1.25, True), (0.029, 1.25, False), (0.03, 1.24, False)])
+def test_para_seguir_se_le_pide_menos_que_para_entrar(monkeypatch, gana, veces, sigue):
+    """Solo cuentan los últimos 104 lunes que ya se saben: antes acertó siempre y eso no lo salva."""
+    vistos = []
+    monkeypatch.setattr(alza, "brier", lambda a: vistos.append(a.lunes) or Ventaja(gana, 0.0, 0.2, len(a.lunes)))
+    monkeypatch.setattr(alza, "lista", lambda a: alza.Lista(30, 30, 60.0, 60.0, 22.5, (veces, 1.0, 3.0)))
+    subio = SUBE.copy()
+    subio[-1] = NAN
+    a = _bueno(subio=subio)
+    assert (alza.ya_no_sirve(a) == "") is sigue and vistos[0] == a.lunes[15:119]
 
 
 def test_con_otra_orden_dice_como_se_usa(capsys):
