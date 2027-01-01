@@ -1,9 +1,12 @@
 """Cómo va el campo, la pesca y la comida, de quien lo calcula: los dos informes mensuales del INEI, «Producción nacional» (el 15) y «Informe de precios» (el día 1).
 
-El Banco Central copia lo del primero ocho días después (``datos_ultimos``, su respaldo). Los dos llegan en la misma forma.
+El Banco Central copia lo del primero ocho días después (``datos_ultimos``, su respaldo). Los dos llegan en la misma forma. La industria que procesa pescado, azúcar y metales sale solo de
+allá: el INEI no publica sus doce meses.
 
 * **El nombre del PDF no dice nada:** el de precios de noviembre se llama «boletin-de-precios.pdf». Se toma el más nuevo de la lista de la página, y el mes, de lo que dice adentro.
 * **Al leer el PDF se parten las palabras** («AL IMENTOS Y BEBIDAS», febrero de 2026). Los renglones se comparan sin ningún espacio: cada cifra lleva dos decimales y pegadas se separan igual.
+* **Producción: la última columna, doce meses contra los doce anteriores, y la primera, el mes solo.** En medio va lo que va del año, que en enero no sale. En diciembre el año son los
+  doce meses. Las fechas de la columna se comprueban.
 * **Precios: la tabla de Lima.** El informe trae la misma para todo el país: en octubre de 2026, 5,54 y no 6,00. Y se lee la última columna, la de doce meses: en diciembre la tabla trae una menos.
 * **Sin comer fuera:** «Alimentos y bebidas no alcohólicas» es lo que se compra para la casa. La serie de alimentos del BCRP junta las dos cosas.
 """
@@ -16,10 +19,12 @@ from datetime import date
 from typing import Iterable, Iterator, NamedTuple
 
 from ..feeds import MONTHS_ES
-from .datos_ultimos import CAJAS, MUCHO, TODO, UNIDAD, mas, vence
+from .datos_ultimos import NOMBRES, caja, cuanto, mas, vence
 from .refresco import FuenteCambio
 
 SITIO = "https://www.inei.gob.pe"
+#: El mes que más subió desde 1995 fue uno de pesca después de otro casi sin ella. Bajar, no se baja de todo.
+TODO, MUCHO = -100, 2000
 
 
 class Informe(NamedTuple):
@@ -78,19 +83,16 @@ class Tabla(NamedTuple):
     columna: str
     #: Cuántos decimales lleva el peso, que va antes de las cifras. Pegados, «24,95 11,55» se leería «24,951 1,55».
     peso: int
-    #: Cuál de las cifras que siguen.
-    cual: int
 
 
-SECTORES = Tabla("Evolución del Índice Mensual de la Producción Nacional:", r"(?:\w*ración(?:1/)?)?{mes}(?:Enero-{mes}.*|\w{{3}}\d.*)", 2, 0)
-FABRIL = Tabla("Subsector Fabril Primario:", SECTORES.columna, 2, 0)
-LIMA = Tabla("Variación Porcentual del Índice de Precios al Consumidor de Lima Metropolitana", r"{mes}\d{{4}}.*(?:Ene\.-Dic\.{ano}|{sigue}\.{antes}-{este}\.{ano})", 3, -1)
+SECTORES = Tabla("Evolución del Índice Mensual de la Producción Nacional:", r"(?:\w*ración(?:1/)?)?{mes}(?:Enero-{mes}{doce}|{sigue}(?:20)?{antes}-{este}(?:20)?{ano}/)", 2)
+LIMA = Tabla("Variación Porcentual del Índice de Precios al Consumidor de Lima Metropolitana", r"{mes}\d{{4}}.*(?:Ene\.-Dic\.{ano}|{sigue}\.{antes}-{este}\.{ano})", 3)
 
 
 def _columna(t: Tabla, mes: date) -> re.Pattern[str]:
-    nombres = {n: k for k, n in MONTHS_ES.items() if k != "septiembre"}
-    corto = {n: k[:3].title() for n, k in nombres.items()}
-    return re.compile(t.columna.format(mes=nombres[mes.month].title(), este=corto[mes.month], sigue=corto[mes.month % 12 + 1], ano=f"{mes:%y}", antes=f"{mes.year - 1}"[2:]))
+    corto = {n: k[:3].title() for n, k in NOMBRES.items()}
+    este, sigue, (dos, antes, ano) = corto[mes.month], corto[mes.month % 12 + 1], (f"{mes.year - i}"[2:] for i in (2, 1, 0))
+    return re.compile(t.columna.format(mes=NOMBRES[mes.month].title(), este=este, sigue=sigue, antes=antes, ano=ano, doce="" if mes.month == 12 else f"{sigue}{dos}-{este}{antes}"))
 
 
 def _renglones(hojas: Iterable[str], t: Tabla, mes: date) -> list[str]:
@@ -107,35 +109,33 @@ def _renglones(hojas: Iterable[str], t: Tabla, mes: date) -> list[str]:
     raise FuenteCambio(f"el informe del INEI ya no trae la tabla «{t.titulo}»")
 
 
-def _cifra(renglones: list[str], t: Tabla, nombre: str) -> float:
+def _cifras(renglones: list[str], t: Tabla, nombre: str) -> list[float]:
     """El renglón puede salir dos veces en la página; tiene que decir lo mismo."""
     renglon = re.compile(re.escape(_pega(nombre)) + rf"\d+[.,]\d{{{t.peso}}}((?:-?\d+[.,]\d\d)+)", re.I)
-    halladas = {re.findall(r"-?\d+[.,]\d\d", m[1])[t.cual] for x in renglones if (m := renglon.fullmatch(x))}
+    halladas = {m[1] for x in renglones if (m := renglon.fullmatch(x))}
     if len(halladas) != 1:
-        raise FuenteCambio(f"en «{t.titulo}» del INEI se esperaba una cifra de «{nombre}» y hay {len(halladas)}: {sorted(halladas)}")
-    valor = float(halladas.pop().replace(",", "."))
-    if not TODO <= valor <= MUCHO:
-        raise FuenteCambio(f"el INEI da {valor} en «{nombre}»: no es un cambio en por ciento")
-    return valor
+        raise FuenteCambio(f"en «{t.titulo}» del INEI se esperaba un renglón de «{nombre}» y hay {len(halladas)}: {sorted(halladas)}")
+    valores = [float(x.replace(",", ".")) for x in re.findall(r"-?\d+[.,]\d\d", halladas.pop())]
+    if not all(TODO <= v <= MUCHO for v in valores):
+        raise FuenteCambio(f"el INEI da {valores} en «{nombre}»: no son cambios en por ciento")
+    return valores
 
 
-def _caja(k: str, que: str, valor: float, de: Informe, salida: Salida, unidad: str = UNIDAD) -> dict:
-    return {"caja": k, "valor": round(valor, 1), "unidad": unidad, "mes": f"{salida.mes:%Y-%m}", "que": que, "quien": "INEI", "url": salida.url, "vence": vence(salida.mes, de.tarda).isoformat()}
-
-
+#: Cómo llama el INEI a lo de cada caja.
+FILAS = {"comida": "Agropecuario", "pesca": "Pesca", "pbi": "Economía Total"}
 #: La misma unidad que lleva en la cadena lo que otros esperan (``partes/arrastre.json``): van una al lado de la otra.
 SIN_COMER_FUERA = "% en 12 meses, sin comer fuera"
-#: Cómo llama el INEI a lo de cada caja.
-FILAS = {"comida": (SECTORES, "Agropecuario"), "pesca": (SECTORES, "Pesca"), "industria": (FABRIL, "Sector Fabril Primario"), "pbi": (SECTORES, "Economía Total")}
 
 
 def produccion(hojas: Iterable[str], salida: Salida) -> dict:
-    """Las cuatro cajas de ``datos_ultimos``. La industria, con la cuenta del INEI, que no es la del BCRP."""
-    hojas = iter(hojas)
-    de = {t: _renglones(hojas, t, salida.mes) for t in (SECTORES, FABRIL)}
-    return {"ultimos": [_caja(k, CAJAS[k].que, _cifra(de[t], t, nombre), PRODUCCION, salida) for k, (t, nombre) in FILAS.items()]}
+    """Las cajas de ``datos_ultimos``, menos la industria."""
+    renglones, de = _renglones(hojas, SECTORES, salida.mes), {"quien": "INEI", "url": salida.url}
+    cifras = {k: _cifras(renglones, SECTORES, nombre) for k, nombre in FILAS.items()}
+    return {"ultimos": [caja(k, salida.mes, c[-1], c[0], de) for k, c in cifras.items()]}
 
 
 def precios(hojas: Iterable[str], salida: Salida) -> dict:
-    valor = _cifra(_renglones(hojas, LIMA, salida.mes), LIMA, "01. ALIMENTOS Y BEBIDAS NO ALCOHÓLICAS")
-    return {"ultimos": [_caja("precios", "Comida comprada para la casa, en Lima", valor, PRECIOS, salida, SIN_COMER_FUERA)]}
+    valor, mes = _cifras(_renglones(hojas, LIMA, salida.mes), LIMA, "01. ALIMENTOS Y BEBIDAS NO ALCOHÓLICAS")[-1], salida.mes
+    dice = f"En {NOMBRES[mes.month]} de {mes.year}, la comida que se compra para la casa costaba en Lima {cuanto(valor)} un año antes."
+    return {"ultimos": [{"caja": "precios", "valor": round(valor, 1), "unidad": SIN_COMER_FUERA, "mes": f"{mes:%Y-%m}", "que": "Comida comprada para la casa, en Lima", "dice": dice,
+                         "quien": "INEI", "url": salida.url, "vence": vence(mes, PRECIOS.tarda).isoformat()}]}
