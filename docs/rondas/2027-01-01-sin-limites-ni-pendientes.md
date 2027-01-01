@@ -33,6 +33,8 @@ Junto a una cifra se quedan pocas palabras, las que hacen falta para leerla: fec
 | Una proyección nuestra se lee como aviso oficial | Fixed: conserva «no un aviso oficial» junto a la cifra. `con un pronóstico de radar, cada ciudad dice primero lo del radar y después lo del satélite, cada uno en su fila` |
 | «Sin datos» se lee como «no pasa nada» | Fixed: una lectura que falta sale «sin dato», sin color. `sin radar que sirva, la fila lo dice y no dice que no llueve` y `sin documento no dice que no hay tormentas` |
 | La probabilidad de lluvia se corrige y nadie se entera | Fixed: se dice que va corregida y cuántas veces pasó. `la probabilidad corregida se dice corregida, con lo que dio el modelo; sin corregir, que va como la da el modelo` |
+| La página crece en una laptop de 768 de alto, con la letra de GitHub | Pasó en la primera vuelta: 2 px. Fixed: los rótulos van algo más juntos. `test_con_lo_que_va_hasta_hoy_la_pantalla_entra` y `test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas`, también con DejaVu Sans como letra del sistema |
+| Las pruebas de navegador no terminan en los 90 minutos del trabajo | Pasó: se cortó al 97 %. Fixed: el límite es de 150. `test_ci_gate.py` |
 | El patrón marca comentarios del código o palabras de uso común | Fixed: `test_un_comentario_del_codigo_no_cuenta_y_una_direccion_no_es_un_comentario` y `test_deja_pasar_lo_que_ayuda_a_leer_la_cifra` |
 | El patrón no reconoce una frase nueva con otras palabras | Accepted: reconoce las que ya hubo; ver T1852 |
 

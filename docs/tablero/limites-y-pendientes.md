@@ -45,7 +45,10 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
 - El Tablero se actualiza cada hora: no sirve de alerta temprana y no reemplaza a la del SENAMHI, el INAIGEM o el INDECI.
 - Los huaicos ya ocurridos salen de los reportes del COEN y de lo que el equipo registra a mano.
 - El total de huaicos es un mínimo: un tramo reparado antes del 20 de diciembre de 2026 no está en la historia.
-- En la comparación de desbordes, que no se halle uno confirmado no es lo mismo que ninguno.
+- En la comparación de desbordes, que no se halle uno confirmado no es lo mismo que ninguno: no prueba que el río no se desborde ahí. Se
+  buscaron sobre todo crecidas que llegaron al rojo, así que puede faltar un desborde con menos agua.
+- El nivel de aviso sugerido para un río avisa antes que el rojo de hoy. No asegura que avise antes del desborde, y el rojo publicado
+  puede haber cambiado después de leerlo.
 
 ## Agua
 
