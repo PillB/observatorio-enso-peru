@@ -243,7 +243,7 @@ test('lo que hay que verificar se cuenta al pie de la pantalla, abre la lista en
 });
 
 test('una ventana con datos inventados dice cuáles', () => {
-  const d = { open: true, querySelector: () => ({ focus() {} }) };
+  const d = { open: true, dataset: {}, querySelector: () => ({ focus() {} }) };
   abrirDetalle(d, 'Lluvia', '', { interno: true, prospectiva: false });
   assert.match(texto(d.innerHTML), /Lluvia Frente interno: datos de ejemplo Cerrar/);
   abrirDetalle(d, 'Lluvia', '', { interno: false, prospectiva: false });

@@ -90,7 +90,7 @@ export function frenteAlResto(doc, leidas) {
 const COSTO = 'el costo de los alimentos básicos';
 function comparado(doc, leidas, v) {
   const x = v.tipo === 'conjunto' && SENALES.every((s) => s.id === 'cosecha' || leidas[s.id]) && frenteAlResto(doc, leidas);
-  return x ? html`<p class="tb-nota">En los ${x.cuantos} departamentos con algún ícono, ${COSTO} varió ${pct(x.con)}; en los demás, ${pct(x.sin)} (mediana).</p>` : '';
+  return x ? html`<p class="tb-nota" data-desde="2">En los ${x.cuantos} departamentos con algún ícono, ${COSTO} varió ${pct(x.con)}; en los demás, ${pct(x.sin)} (mediana).</p>` : '';
 }
 /** La leyenda de los íconos, con cuántos departamentos tiene cada uno, lo que no se pudo leer y la casilla para quitarlos. */
 export function leyendaSenales(e, v) {
@@ -110,7 +110,7 @@ export function enSuDepto({ doc, depto, senales, ahora }) {
   return html`<section class="tb-panel ali-ficha ali-que-mas"><h3>Qué más pasa en ${DEP_NAMES[depto]}</h3><ul class="ali-lista">${SENALES.map((s) => {
     const x = de(s.id), hasta = senales[s.id]?.hasta;
     return html`<li class="${x?.hay ? 'ali-hay' : ''}">${muestraSenal(s.id)}<span><b>${s.nombre}:</b> ${x ? `${x.hay ? 'sí' : 'no'}; ${x.dice}` : 's/d'} <small>${s.quien}${hasta ? html`, ${hora(hasta, ahora)}` : ''}</small></span></li>`;
-  })}</ul><p class="tb-pie">Puede influir en el precio: por una vía cerrada entra menos y sin combustible cuesta más llevarlo.</p></section>`;
+  })}</ul><p class="tb-pie" data-desde="2">Puede influir en el precio: por una vía cerrada entra menos y sin combustible cuesta más llevarlo.</p></section>`;
 }
 
 // --- La lectura -------------------------------------------------------------------------------------------------------------

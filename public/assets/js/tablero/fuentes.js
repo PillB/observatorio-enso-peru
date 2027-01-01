@@ -52,7 +52,7 @@ const nombre = (g) => (g.length === 1 ? html`${enlace(g[0].url, g[0].institucion
 
 const filaFuente = (g, ahora) => {
   const [f] = g;
-  return html`<tr><td>${f.alDia ? chip('conteo', 'Al día') : f.datosHasta ? chip('atrasado', 'Atrasada') : chip('sin_dato', 'Sin dato')}</td><th scope="row">${nombre(g)}${f.porque ? html`<p class="tb-nota">${f.porque}.</p>` : ''}</th>
+  return html`<tr><td>${f.alDia ? chip('conteo', 'Al día') : f.datosHasta ? chip('atrasado', 'Atrasada') : chip('sin_dato', 'Sin dato')}</td><th scope="row">${nombre(g)}${f.porque ? html`<p class="tb-nota" data-desde="1">${f.porque}.</p>` : ''}</th>
   <td>${hora(f.datosHasta, ahora)}</td><td>${plazo(f.maxAtrasoHoras)}</td><td>${f.afecta.join(', ') || '—'}</td></tr>`;
 };
 
@@ -60,7 +60,7 @@ export function detalleFuentes(externo, ahora) {
   const mano = externo.fuentes.filter((f) => f.clase === 'manual').map((f) => f.institucion);
   const callado = horasDesde(externo.generadoEn, ahora) > ROBOT_CALLADO;
   return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces no llegaron datos nuevos.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
-    ${mano.length ? html`<p class="tb-nota">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
+    ${mano.length ? html`<p class="tb-nota" data-desde="2">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
 }
 
 /** ``nombra(tipo, ambito)`` da el nombre de la sede o del departamento. */

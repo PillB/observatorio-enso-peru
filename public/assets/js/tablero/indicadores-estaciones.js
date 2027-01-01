@@ -23,10 +23,10 @@ export function dePluviometros(doc, ahora) {
     id: 'pluviometros', clase: 'desempeno', titulo: CERO, chip: estado(!(horasDesde(doc.generadoEn, ahora) <= PLAZO), 'Conteo'), hora: doc.generadoEn, origen: 'SENAMHI y satélite de la NOAA',
     texto: `${fmtNumber(de('cero_dudoso'))} con cero dudoso y ${fmtNumber(de('en_observacion'))} en observación, de ${fmtNumber(doc.estaciones.length)}. De ${fmtNumber(sinJuicio)} no se puede saber`,
     ir: { href: '#/detalle/lluvia', texto: 'Detalle' },
-    cuerpo: () => html`<p>Marcan cero en días en que, por el satélite y las estaciones vecinas, lo más probable era que lloviera.</p>
+    cuerpo: () => html`<p data-desde="3">Marcan cero en días en que, por el satélite y las estaciones vecinas, lo más probable era que lloviera.</p>
       ${dudosos.length ? tabla(['Estación', 'Por qué se duda'], dudosos.map((e) => html`<tr><th scope="row">${nombre(e)}<br><span class="tb-fuente">${lugar(e)}</span></th><td><b>${DUDA[e.estado]}.</b> ${e.texto}</td></tr>`)) : html`<p>Ninguno en esta revisión.</p>`}
-      <p>De ${fmtNumber(sinJuicio)} no se sabe: ${fmtNumber(de('sin_datos'))} sin datos y ${fmtNumber(de('sin_prueba'))} sin días de lluvia. Los otros ${fmtNumber(de('mide_lluvia'))} registran lluvia.</p>
-      <p class="tb-fuente">Lluvia publicada hasta el ${fechaCorta(doc.hasta)}; revisión: ${hora(doc.generadoEn, ahora)}. Fuentes: ${doc.fuentes.join('; ')}.</p>`,
+      <p data-desde="1">De ${fmtNumber(sinJuicio)} no se sabe: ${fmtNumber(de('sin_datos'))} sin datos y ${fmtNumber(de('sin_prueba'))} sin días de lluvia. Los otros ${fmtNumber(de('mide_lluvia'))} registran lluvia.</p>
+      <p class="tb-fuente" data-desde="1">Lluvia publicada hasta el ${fechaCorta(doc.hasta)}; revisión: ${hora(doc.generadoEn, ahora)}. Fuentes: ${doc.fuentes.join('; ')}.</p>`,
   }];
 }
 
@@ -55,6 +55,6 @@ export function deDesbordes(doc) {
     ir: { href: '#/detalle/rios', texto: 'Detalle' },
     cuerpo: () => html`<p><b>Son desbordes pasados, no lo que pasa hoy.</b> ${doc.aviso}</p>
       ${tabla(['Río y estación', 'Qué se sabe'], bajo.map(rio))}
-      <p class="tb-fuente">Casos revisados hasta el ${fmtDate(doc.casosHasta)}. ${doc.fuentes.join(' ')}</p>`,
+      <p class="tb-fuente" data-desde="1">Casos revisados hasta el ${fmtDate(doc.casosHasta)}. ${doc.fuentes.join(' ')}</p>`,
   }];
 }

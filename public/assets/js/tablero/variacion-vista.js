@@ -21,7 +21,7 @@ const tabla = (titulo, columnas, filas) => html`<h3>${titulo}</h3><div class="tb
 
 /** La neumonía y las respiratorias no traen su semana por departamento: una tabla con los 25 «sin número» diría que se ocultan. */
 function porDepto(m, v, filas) {
-  if (!m.lugar) return html`<p>Por semana, la fuente solo da el total del país: no se sabe en qué departamentos.</p>`;
+  if (!m.lugar) return html`<p data-desde="2">Por semana, la fuente solo da el total del país: no se sabe en qué departamentos.</p>`;
   const son = departamentosDe(m, filas), sin = son.filter((d) => d.ahora === 0).map((d) => d.nombre);
   return html`${tabla(`Por departamento, semana al ${fechaCorta(v.hasta)}`, ['Departamento', 'En la semana', 'Contra la anterior', 'Contra la primera de noviembre'], son.filter((d) => d.ahora !== 0).map(deDepto))}
     ${sin.length ? html`<p>Sin casos esa semana: ${sin.join(', ')}.</p>` : ''}`;
@@ -33,8 +33,8 @@ export function detalleVariacion(x, filas) {
   const v = x.variacion;
   if (!v) return '';
   const m = medidaDe(medidaDelNumero(x)), nov = v.noviembre === null ? '' : `, y ${conSigno(v.noviembre)} contra la primera de noviembre, que tuvo ${fmtNumber(v.primera)}`;
-  return html`<p><b>${conSigno(v.semana)}</b> en la última semana completa, al ${fechaCorta(v.hasta)}: ${fmtNumber(v.ahora)} contra ${fmtNumber(v.antes)} de la anterior${nov}.</p>
+  return html`<p data-desde="1"><b>${conSigno(v.semana)}</b> en la última semana completa, al ${fechaCorta(v.hasta)}: ${fmtNumber(v.ahora)} contra ${fmtNumber(v.antes)} de la anterior${nov}.</p>
     ${porSemana(semanasDe(m, filas))}
     ${porDepto(m, v, filas)}
-    <p class="tb-nota">«—»: no se calcula, porque falta una de las dos semanas o porque antes hubo muy pocos casos y el porcentaje engañaría. «Sin número»: hubo menos de 5, se oculta para que no se saque otro restando, o no llegó.</p>`;
+    <p class="tb-nota" data-desde="2">«—»: no se calcula, porque falta una de las dos semanas o porque antes hubo muy pocos casos y el porcentaje engañaría. «Sin número»: hubo menos de 5, se oculta para que no se saque otro restando, o no llegó.</p>`;
 }

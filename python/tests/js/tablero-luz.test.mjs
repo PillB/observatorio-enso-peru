@@ -78,7 +78,7 @@ test('si la tabla no existe todavía, la fila dice «sin dato» y la cinta no af
 
 test('el detalle dice de quién es el color, pliega los que ya no piden nada y enlaza a la fuente', () => {
   const dice = detalleDimension(fila(...DOS, corte('3-10', dep('10', 'Huánuco'), null), corte('3-19', dep('19', 'Pasco'), null), OLMOS), AHORA).toString();
-  assert.match(dice, /Color del equipo, no oficial\. En rojo, todo corte imprevisto/);
+  assert.match(dice, /Color del equipo, no oficial\. <span data-desde="3">En rojo, todo corte imprevisto/);
   assert.match(dice, /retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas/);
   assert.match(dice, /<summary>1 corte con retorno anotado, programados[\s\S]*Huánuco/);
   assert.doesNotMatch(dice, /<h3>Además/, 'no hay otra vista arriba');

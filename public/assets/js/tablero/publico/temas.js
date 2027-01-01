@@ -46,7 +46,7 @@ function deCuando(f, ahora) {
 
 const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahora, generadoEn))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
-const dePrecios = (doc, ahora) => html`<li>${chip(...(viejo(doc, ahora) ? ['atrasado', 'Atrasado'] : ['conteo', 'Al día']))} ${enlace(FUENTE_PRECIOS, 'OSINERGMIN')}: Precios que declaran los grifos. Registros hasta: ${fechaHora(doc.registrosHasta, ahora)}; leído: ${fechaHora(doc.leidoEn, ahora)}</li>`;
+const dePrecios = (doc, ahora) => html`<li data-desde="1">${chip(...(viejo(doc, ahora) ? ['atrasado', 'Atrasado'] : ['conteo', 'Al día']))} ${enlace(FUENTE_PRECIOS, 'OSINERGMIN')}: Precios que declaran los grifos. Registros hasta: ${fechaHora(doc.registrosHasta, ahora)}; leído: ${fechaHora(doc.leidoEn, ahora)}</li>`;
 
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
@@ -55,8 +55,8 @@ export function pagina(id, doc, ahora, vista = {}) {
   if (!suyas.length) return html`<h2 class="te-dice">Sin dato: no llegó la lectura de este tema.</h2>${susPrecios(tema, ahora, vista)}`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
-    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">Color del tablero, no oficial.</p>` : ''}
-    <p class="tb-nota">${nota}</p>
+    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota" data-desde="1">Color del tablero, no oficial.</p>` : ''}
+    <p class="tb-nota" data-desde="2">${nota}</p>
     <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
     <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}${vista.precios ? dePrecios(vista.precios, ahora) : ''}</ul></section>`;
 }
@@ -92,7 +92,7 @@ export async function montar(caja, { resto, anota }) {
 
   function dibuja() {
     if (!caja.isConnected) return;
-    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos, ...(precios && { precios: precios.doc('precios') }) })}`);
+    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status" data-desde="1">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos, ...(precios && { precios: precios.doc('precios') }) })}`);
     if (nuevo === dibujado) return; // quien lee con teclado o con lector de pantalla no pierde su lugar
     const antes = enUso(caja);
     caja.innerHTML = dibujado = nuevo;

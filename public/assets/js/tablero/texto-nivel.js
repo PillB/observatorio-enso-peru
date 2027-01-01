@@ -15,10 +15,10 @@ export const DETALLE = 4;
 export const DE_BASE_TEXTO = COMPLETO;
 /** De menos a más, como en el control. */
 export const TEXTOS = [
-  { nivel: ESENCIAL, nombre: 'Esencial', nota: 'La cifra, su título y cuánto varió.' },
-  { nivel: BREVE, nombre: 'Breve', nota: 'Además, de cuándo es y los fallecidos.' },
-  { nivel: COMPLETO, nombre: 'Completo', nota: 'Lo de siempre: además, el desglose de cada cifra.' },
-  { nivel: DETALLE, nombre: 'Con detalle', nota: 'Además, debajo de cada cifra, su nombre completo, qué cuenta y su fuente.' },
+  { nivel: ESENCIAL, nombre: 'Esencial', nota: 'Las cifras, sus títulos, cuánto variaron, su fecha y su fuente.' },
+  { nivel: BREVE, nombre: 'Breve', nota: 'Además, un renglón para leer cada mapa o gráfico, y los fallecidos.' },
+  { nivel: COMPLETO, nombre: 'Completo', nota: 'Lo de siempre: además, el desglose de cada cifra, qué significa y cómo se calcula.' },
+  { nivel: DETALLE, nombre: 'Con detalle', nota: 'Además, debajo de cada cifra, qué cuenta; debajo de cada mapa, qué muestra; y los métodos, abiertos.' },
 ];
 export const textoDe = (nivel) => TEXTOS.find((x) => x.nivel === nivel) || TEXTOS.find((x) => x.nivel === DE_BASE_TEXTO);
 
@@ -103,6 +103,6 @@ export function grupoTexto({ texto }) {
   return html`<section class="tb-grupo-p tb-cuanto"><h3 id="texto-titulo">Cuánto texto</h3>
     <input type="range" min="${ESENCIAL}" max="${DETALLE}" step="1" value="${nivel}" data-texto aria-labelledby="texto-titulo" aria-valuetext="${nombre}: ${nota}">
     <div class="tb-cuanto-n" aria-hidden="true">${TEXTOS.map((x) => html`<span${x.nivel === nivel ? html` class="tb-es"` : ''}>${x.nombre}</span>`)}</div>
-    <p class="tb-nota"><b>${nombre}.</b> ${nota}</p>
-    <p class="tb-nota">Vale en las tarjetas de los temas de «Cómo amaneció». Lo que está en rojo, lo que falta y lo atrasado se dicen siempre; lo demás sigue en la «i» de cada número.</p></section>`;
+    <p class="tb-nota" data-desde="1"><b>${nombre}.</b> ${nota}</p>
+    <p class="tb-nota" data-desde="3">Vale en todo el Tablero: páginas, mapas, gráficos y ventanas. Lo que está en rojo, lo que falta y lo atrasado se dicen siempre. Con menos texto, cada ventana tiene «Ver todo el texto».</p></section>`;
 }

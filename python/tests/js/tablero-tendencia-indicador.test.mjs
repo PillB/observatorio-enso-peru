@@ -195,7 +195,7 @@ function losQueHablan(f, periodo) {
   const base = cincoTemas(f), elige = (m) => base.flatMap((t) => conNumeros([t], f, { numeros: { [t.id]: [m.id] }, formulas: [] }));
   const todos = [base, ...MEDIDAS.map(elige)].flatMap((ts) => conPeriodo(ts, f, periodo)).flatMap((t) => [...t.numeros, ...t.despues]);
   return todos.flatMap((x) => {
-    const [, dicho, detalle] = String(notaPronostico(x, fechaReal)).match(/<b>Próx\. sem\. ≈ (.*?)<\/b>: (.*)<\/p>/) || [];
+    const [, dicho, detalle] = String(notaPronostico(x, fechaReal)).match(/<b>Próx\. sem\. ≈ (.*?)<\/b>, no oficial<span data-desde="3">: (.*)<\/span><\/p>/) || [];
     return dicho ? [{ id: x.id, que: x.que, numero: numeroEscrito(x.grande), dicho, detalle }] : [];
   });
 }
