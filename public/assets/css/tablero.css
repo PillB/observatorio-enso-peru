@@ -322,7 +322,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-sala .tb-nums .tb-kpi-r .tb-num .tb-certeza { display: none; }
 /* Todo lo que empieza un renglón va con mayúscula, venga de donde venga el texto: título, casilla, frase o lo que dice un número. Por estilo y no cambiando el texto, porque el mismo sigue a
    otra palabra en otro sitio («3 casos de dengue»). ``::first-letter`` solo vale en un bloque: lo que sigue en el mismo renglón no cambia. Los dibujos y las unidades de una casilla no llevan. */
-body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, button:not(.tb-i), .tb-hora, .tb-num > span, .tb-que, .tb-lejos, .tb-linea, .tb-nota, .tb-dato > span, .tb-bloque-num > :is(b, span), .tb-banda > span,
+body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, button:not(.tb-i, .tb-prueba), .tb-hora, .tb-num > span, .tb-que, .tb-lejos, .tb-linea, .tb-nota, .tb-dato > span, .tb-bloque-num > :is(b, span), .tb-banda > span,
   .den-nota, .den-leyenda > span, .tb-frase)::first-letter { text-transform: uppercase; }
 /* En una laptop de 768 de alto, con la letra de GitHub, «Proy. distritos con aviso de huaico» y «+48 % vs. 2 sem. antes» pasaban a otro renglón y la página se pasaba 2 px. */
 @media screen and (min-width: 1100px) and (max-height: 900px) { html:not(.tb-sala) .tb-main .tb-kpi:not(.tb-kpi-t, .tb-kpi-h) .tb-num > span:last-child { letter-spacing: -0.02em; } html:not(.tb-sala) .tb-main .tb-kpi:not(.tb-kpi-t, .tb-kpi-h) .tb-num > span:last-child small { letter-spacing: -0.03em; } }
