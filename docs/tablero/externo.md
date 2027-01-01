@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma cada 15 minutos el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
+`python -m enso.tablero.externo` arma en cada lectura el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos). El `nivel` de una fila va sin el nombre de su escala (`escala`):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
@@ -18,7 +18,10 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
   demás no cambian.
 - **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
   tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
-- **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
+- **Un rechazo se diagnostica antes de dar la fuente por perdida.** Un 403 pedido desde un solo lugar no dice por qué: se anota desde
+  dónde se pidió y con qué nombre, y se prueba con nuestro nombre fuera del Perú y en el Perú. Es un «no» si también rechaza al equipo del
+  Perú con nuestro nombre, si pide autorización o si muestra una comprobación de robots: eso no se rodea, y se busca otra fuente oficial, se
+  pide acceso o una persona anota el dato. Las causas y las rutas de hoy están en [`registry/RUTAS.md`](../../registry/RUTAS.md).
 - **De 1 a 4 personas no se da el número**, y tampoco el que dejaría saberlo restando del total (`ext_ocultos.py`).
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
@@ -59,6 +62,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-leptospirosis` | reporte | 7 días | Sala situacional diaria del CDC |
 | `cdc-leptospirosis-boletin` | reporte | 21 días | Boletín en PDF, que baja `tablero-lento.yml` una vez al día: el cambio frente al año anterior, que la sala diaria no da |
 | `minsa-camas-dengue` | observado | 48 h | Panel público de Power BI del MINSA (Dirección de Operaciones en Salud): camas que cada hospital declara por la mañana. No están EsSalud ni los privados |
+| `essalud-camas` | reporte | 62 días desde el fin del mes | Libro mensual «EsSalud en Cifras», en gob.pe: camas de cada hospital de EsSalud y cuántas estuvieron ocupadas en promedio ese mes (pacientes día entre los días del mes). No dice cuántas hay libres hoy y no se suma con las del MINSA. Los departamentos salen de la red o, en las que atienden en varios, de cada hospital |
 | `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal. El enlace de cada cifra lleva a la sala de donde salió (`Lectura.pagina` y `_enlaza`) |
 | `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
@@ -91,8 +95,8 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Ríos | Informe diario del PECHP (`servicios.regionpiura.gob.pe/datosh`) | 21 informes de 2017 a 2026 con las mismas 27 filas; el del 29 de diciembre ya estaba a las 10:17. El servidor no manda su certificado intermedio: va en `ca-intermedios.pem` y la verificación sigue puesta | **Sí**, en cada corrida: el de hoy o, si no salió, el de ayer |
 | Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
 | Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto. Se comparó el 29 de diciembre con los reportes del COEN. En los desastres grandes repite lo mismo, y más tarde: en San Gabán, 61 fallecidos y ningún desaparecido, contra 64 y 44. De 187 hechos de lluvia y suelo de diciembre, uno trae un establecimiento de salud inoperativo; 152 traen uno que sigue atendiendo. Entre el 1 y el 23, antes del primer reporte del COEN que leemos, tiene 10 fallecidos que ahí no están. Tiene una columna con el nombre de quien registra, que no se pidió | No: sumarlo contaría dos veces a los mismos fallecidos |
-| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
-| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
+| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo respondió 418, página de bloqueo, a GitHub. Desde el Perú no se probó: falta saber si la causa es el lugar | No: la sala del CDC publica antes |
+| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa. No cambia con el lugar ni con el nombre. En el Tablero va solo el enlace a su página | No |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
 | Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
@@ -100,11 +104,18 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Diarreas y respiratorias | Salas interactivas del CDC | SE 50 el 28 de diciembre, dos semanas por delante del PDF; diarreas en unos 40 s con sus 25 departamentos, respiratorias en 20 s | **Sí**, una vez por edición |
 | Respiratorias de toda la población | Las mismas salas y los boletines | El CDC las cuenta solo en menores de 5 años. La neumonía sí viene en cinco grupos que cubren todas las edades | La suma de los cinco, si llegaron los cinco |
 | Camas | Panel de Power BI del MINSA | Abierto, 1 s, corte de las 9:18 de ese día; 245 hospitales suman los totales de sus tarjetas | **Sí**, en cada corrida. Solo se piden cantidades de camas, los campos de una lista cerrada (`ext_camas.CAMPOS`) |
+| Camas de EsSalud | Libro mensual «EsSalud en Cifras», en gob.pe | El 1 de enero de 2027, el de noviembre, subido el 11 de diciembre: 102 establecimientos, 9 156 camas, 87,6 % de los días cama usados. Sus hospitales suman el total de cada red y del país | **Sí**, una vez por libro; sus páginas se miran cada 12 horas |
+| Camas de las clínicas | RENIPRESS, archivo mensual en datos abiertos | Responde y está al 31 de diciembre de 2026. Trae los establecimientos privados con internamiento, pero ya no el número de camas. La copia de 2017 sí tenía esa columna, vacía en todos los privados | No hay camas que leer |
+| Camas de las clínicas | Registro F500.2 de SUSALUD (libres y ocupadas, de todos los subsistemas) | La ficha abre; el archivo está en `drive.minsa.gob.pe` y responde 403 | No se lee |
+| Camas de las clínicas | REUNIS, del MINSA | 403 | No |
+| Camas de las clínicas | [Indecopi, reporte de medicamentos en clínicas](https://cdn.www.gob.pe/uploads/document/file/2153419/Reporte%20de%20mercado%20de%20comercializacion%20de%20medicamentos%20en%20clinicas.pdf), cuadro 5, con datos de SUSALUD | 5 521 camas de 215 clínicas en 2020, por departamento; el Callao no va aparte. Sus filas suman el total | No: es de 2020 |
+| Camas de las clínicas | Anuario 2025 y boletín del tercer trimestre de 2026 de SUSALUD | Responden. No traen camas por institución | No |
+| Camas de todos los sectores | INEI, compendio estadístico | 55 135 en 2024, por departamento y sin separar quién las tiene | No: no dice cuántas son de clínicas |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
 | Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, una vez por corte y cada 6 horas |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
-| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
-| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
+| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con nuestro nombre. Desde el Perú no se probó: el de `files.minsa.gob.pe` es del día y ya responde ahí | No |
+| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 desde fuera del Perú, sin anotar con qué nombre. Desde el Perú no se probó | No |
 | Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Su `robots.txt` prohíbe todo a todos los robots; en las entidades públicas del Perú no decide | **Sí**, una vez por noche y desde el Perú |
 | Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
 | Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera | No: el oficial responde desde el Perú |
@@ -163,7 +174,8 @@ Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
 | Jarumas (Tacna) | 15 de diciembre | Proyecto Especial Tacna: su sistema responde con una verificación antirobots, y no se rodea. COES: no lo trae |
 | Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
 
-El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú y no los mejora: su copia del 24 de diciembre
+(`data/tablero/fen-2026-12-24/tablas/embalses.csv`) traía Jarumas y Lagunillas con las mismas fechas que el SENAMHI, y no traía Lagunas.
 
 ## Caudales del Chira y del Piura
 
@@ -270,12 +282,19 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
 
 La tabla de la sala diaria omite al departamento sin casos. Si falta uno que ya tenía 20 o más en el año, no se usa: sigue el corte anterior, con su fecha,
-y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos.
+y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos. En las de hospitalizados y muertes, si falta uno así, esa tabla va como
+«no se sabe» (`sin_dato`) y los casos siguen. Al empezar el año, los 20 se cuentan en las cuatro últimas semanas completas del anterior, y solo desde que la
+semana 1 lleva siete días cerrada: antes, un departamento puede no haber notificado todavía.
 
 En enero la sala diaria deja de mostrar el año anterior: la última lectura de 2026 se guarda aparte y vale, con su corte, hasta que 2027 tenga una semana
 cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal. Las de leptospirosis, el
 Observatorio de Clima y Salud del CDC (`tools.lepto_cierre`, en `tablero-lento.yml`): 25 libros por edición, solo en enero y mientras falte una semana.
 De hospitalizados y muertes no hay otra fuente: `perdidas` dice qué semanas nadie va a completar, y el total desde noviembre se da sin ellas y las nombra («sin contar 13–26 dic»).
+
+Lo leído vive en la caché de la corrida, y en enero ya no se puede volver a leer. `data/tablero/semanas-2026.json` es la copia: semanas 41 a 52 de casos,
+hospitalizados, muertes y confirmados, por país y departamento, con `null` donde hay de 1 a 4 personas o restando se sabrían. `ext_fin_de_anio` la usa solo cuando
+la sala ya muestra 2027, para las semanas que la memoria no tiene o leyó antes. Para renovarla mientras la sala siga en 2026, con lo que entregó el lector:
+`python -m tools.semanas_anio CARPETA`.
 
 **Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
@@ -537,12 +556,14 @@ una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` d
 ([cuándo avisa](../tormentas.md#el-reloj)).
 
 GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
-`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 12 minutos (hasta el 31 de diciembre, 45), pero no alcanzó: entre las
+`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las
 06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
 
-En paralelo hay otro reloj en Cloudflare, escrito y todavía sin instalar: uno cubre al otro ([cómo funciona](reloj-respaldo.md)).
+En paralelo hay otro reloj en Cloudflare: uno cubre al otro ([cómo funciona](reloj-respaldo.md)).
+
+Cada 15 minutos lo lee Google Cloud, cuando está instalado, y todo lo anterior queda de respaldo ([cómo se reparten](nube.md)).
 
 Cada corrida lleva además un trabajo que no es del tablero, `pronostico`: compara la fecha de los pronósticos de 24 horas del SENAMHI
 con la del sitio y, si falta uno, pide una publicación ([operaciones](../operaciones.md)). No espera a `turno`, y es el único del flujo

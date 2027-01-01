@@ -4,7 +4,7 @@ Medido el 28 de diciembre de 2026 a las 21:50 de Lima, con una lectura completa 
 foto de ese día: lo de hoy está en la ventana de fuentes del tablero y en `freshness` de `data/dashboard.json`. Los plazos y de quién es cada
 atraso están en [externo](externo.md#fuentes-atrasadas).
 
-El tablero intenta leer todo cada 15 minutos (hasta el 31 de diciembre de 2026, cada hora). Leer más seguido no trae nada más nuevo de una fuente que publica una vez por semana o por mes: solo muestra antes lo que publique.
+Con [Google Cloud](nube.md) instalado el tablero lee todo cada 15 minutos; sin él, cada 75 a 90. Leer más seguido no trae nada más nuevo de una fuente que publica una vez por semana o por mes: solo muestra antes lo que publique.
 
 ## Lo que pasa de cuatro días
 
@@ -85,4 +85,5 @@ semana se corrigió después cerca de 10 % hacia arriba.
 1. El total nacional de daños en las [notas del INDECI](https://www.gob.pe/institucion/indeci/noticias), con la fecha de la nota.
 2. El reporte de embalses de la ANA (SNIRH), que solo abre desde el Perú: Sistema de Lagunas, Jarumas y Lagunillas.
 3. El almacenamiento de las lagunas de Lima, con SEDAPAL.
-4. La temperatura diaria frente a la costa, en la página del [IMARPE](https://www.imarpe.gob.pe/), que no permite leerla con un programa.
+4. La temperatura diaria frente a la costa, en la página del [IMARPE](https://www.imarpe.gob.pe/), que aún no tiene lector. La página
+   respondió 200 a nuestro nombre el 28 de diciembre desde GitHub, n8n y el Perú: falta escribirlo, no buscar otra ruta.
