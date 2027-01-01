@@ -2,6 +2,7 @@
 que se prueban con la parte de verdad son las suyas."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -109,3 +110,21 @@ def test_la_parte_de_verdad_trae_su_frase_sin_2027_o_dice_que_no_tiene():
     """Sin ``diceAntes`` el publicador falla el día que vence, no hoy. Y una frase del pasado que nombra 2027 seguiría prometiendo."""
     (x,) = json.loads(PARTE.read_text(encoding="utf-8"))["arrastre"]
     assert all("diceAntes" in c and "2027" not in (c["diceAntes"] or "") for c in x["cajas"])
+
+
+#: La huella de lo que la validación firmó, palabra por palabra y cifra por cifra: la parte con ``firma`` vacía, las claves en orden y sin espacios. Si cambia algo, se borra la firma, se
+#: vuelve a pedir y la huella nueva la da quien firma.
+FIRMADO = "fcd964401a02dfd69b615334180929010e356b279afa6493aaf37dcb5a85f66d"
+
+
+def _huella(parte):
+    sin = {"arrastre": [{**x, "firma": None} for x in parte["arrastre"]]}
+    return hashlib.sha256(json.dumps(sin, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def test_la_firma_vale_solo_para_el_texto_que_se_firmo():
+    """K25 acepta una frase cambiada si sigue siendo coherente: que sea la que alguien leyó en su fuente solo lo dice la huella."""
+    parte = json.loads(PARTE.read_text(encoding="utf-8"))
+    assert [bool(x["firma"]) for x in parte["arrastre"]] == [_huella(parte) == FIRMADO]
+    parte["arrastre"][0]["cajas"][0]["dice"] += " "
+    assert _huella(parte) != FIRMADO

@@ -698,9 +698,9 @@ SIN_2027 = {"caminos", "salud", "combustible"}
 
 @pytest.mark.parametrize(("generado", "dicen", "calladas"), [
     ("2027-01-02T04:59:00Z", 11, set()), ("2027-01-16T04:59:00Z", 11, set()), ("2027-01-16T05:00:00Z", 8, {"mar", "calor", "lluvia"}),
-    ("2027-02-02T05:00:00Z", 7, {"mar", "calor", "lluvia", "precios"}), ("2027-04-01T04:59:00Z", 7, {"mar", "calor", "lluvia", "precios"}), ("2027-04-01T05:00:00Z", 0, set())])
+    ("2027-02-02T05:00:00Z", 6, {"mar", "calor", "lluvia", "precios"}), ("2027-04-01T04:59:00Z", 6, {"mar", "calor", "lluvia", "precios"}), ("2027-04-01T05:00:00Z", 0, set())])
 def test_la_cadena_de_el_nino_pasa_la_revision_cada_dia_que_algo_vence(carpeta, tmp_path, generado, dicen, calladas):
-    """La parte de verdad, con firma. El ENFEN publica el 15 de enero y el INEI el 1 de febrero: al día siguiente su caja queda con lo que ya pasó. El 1 de abril, ninguna."""
+    """La parte de verdad, con firma. El ENFEN publica el 15 de enero y el INEI el 1 de febrero: al día siguiente su caja queda con lo que ya pasó. La pobreza no tiene con qué compararse y se va entera. El 1 de abril, ninguna."""
     (x,) = json.loads((d.REPO / "python/enso/data/cadenas/partes/arrastre.json").read_text(encoding="utf-8"))["arrastre"]
     partes = tmp_path / "partes"
     partes.mkdir()

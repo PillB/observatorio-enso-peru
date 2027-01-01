@@ -13,7 +13,7 @@ regla K25 y los ocho cuidados están en [contrato.md](../tablero/cadenas/contrat
 | R5 | La regla K25 en la página, `arrastre.py` en el publicador y la parte sin firma: no sale hasta que la validación la revise | `test_sin_firma_no_sale` |
 | R6 | 91 cambios malos a propósito en la regla y 20 en el publicador. Vive uno: dos maneras de escribir el mismo redondeo | `cadenas-documento.test.mjs`, `test_cadenas_arrastre` |
 | R7 | Si la cadena no pasa la revisión, la ronda la deja fuera y el resto sale. Si quedan menos de seis cajas con algo de 2027, se calla entera; el 1 de abril ya no queda ninguna | `test_con_menos_de_seis_cajas_que_digan_algo_de_2027_la_cadena_se_calla` |
-| R8 | Falta la firma de la validación y el dibujo. Después del 15 de enero hay que traer lo que diga el ENFEN | Sin prueba: lo hace una persona |
+| R8 | La validación abrió las 37 direcciones, encontró las 55 citas y la firmó con diez cambios de frase o de cifra: el más grande, que la pobreza sale de un cálculo de octubre que ya quedó viejo. Después del 15 de enero hay que traer lo que diga el ENFEN | `test_la_firma_vale_solo_para_el_texto_que_se_firmo` |
 
 ### Decision red team
 

@@ -128,9 +128,11 @@ Una prueba tan imprecisa que no vería ni un tercio del efecto va con `null`: qu
 3. **La fruta entra al campo y no al país:** ya está dentro de los 0,4 puntos del campo, y por su cuenta se sumaría dos veces.
 4. **La fruta de 2027 se compara con un año sin El Niño, no con 2026.** La baja de 2026 en dólares fue sobre todo el precio del cacao y del café. El año malo es el segundo.
 5. **El precio de la comida va sin comer fuera** en los dos lados. Con comer fuera, diciembre de 2026 no da 13,2 % y 2017 no da 6,5 %.
-6. **Los 0,7 puntos de pobreza son solo lo que pasa por los precios.** La simulación no cuenta el trabajo ni la cosecha que se pierden. El 28 % de la Universidad de Lima sale de otro modelo: restarle 27,8 no dice nada de la duración.
+6. **Los 0,7 puntos de pobreza son solo lo que pasa por los precios.** La simulación no cuenta el trabajo ni la cosecha que se pierden. El 28 % de la Universidad de Lima sale de otro modelo: restarle 27,8 no dice nada de la duración. Es de octubre y supone una inflación de hasta 5,4 %; en diciembre fue 7,5 %. Por eso la frase lo dice y la caja se retira el 1 de febrero, no el 31 de marzo.
 7. **En el dengue solo va lo contado.** El cálculo de muertes para 2027 es de una persona, que da de 1862 a 8400. Si algún día entra, va con su rango.
-8. **Las carreteras no llevan cifra de 2027.** El plan de obra del MTC no es un pronóstico.
+8. **Las carreteras no llevan cifra de 2027.** El plan de obra del MTC no es un pronóstico. Y solo va 2017: los 884 km de 1998 se contaron de otra manera, y juntos dirían que 2017 fue cuatro veces peor.
+9. **El crecimiento de 2027 va con el de 2026.** Son los dos años de un mismo El Niño. Sin el primero, 1,2 a 1,7 parece menos que lo de 1998.
+10. **La firma vale para ese texto y para ningún otro.** K25 revisa la forma, y una frase cambiada puede pasarla. La huella de lo firmado está en `test_la_firma_vale_solo_para_el_texto_que_se_firmo`: quien cambia una palabra borra la firma y vuelve a pedirla.
 
 **Lo que hay que saber para tocar `adaptacion`.** Tampoco va en la pantalla.
 
