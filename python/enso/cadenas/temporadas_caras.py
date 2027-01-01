@@ -5,7 +5,8 @@ Las reglas se escribieron antes de mirar cuánto duró ninguna (``docs/tablero/c
 * **Lo usual** de una semana es la mediana, entre los años de antes, del precio de esas mismas nueve semanas. Hacen falta dos años. Se mira solo lo de antes del alza, para que
   el alza no se cuente a sí misma.
 * Una **temporada cara** empieza la primera semana en que el promedio de cuatro semanas llega al doble de lo usual, sin otra así en las trece de antes.
-* A los tres meses, a los seis y al año se mira el promedio de cuatro semanas: **volvió** (un cuarto más que lo usual, o menos), **sigue al doble**, o entre las dos.
+* A los tres meses, a los seis y al año se mira el promedio de cuatro semanas: **volvió** (un cuarto más que lo usual, o menos), **sigue al doble**, o entre las dos. De las que
+  volvieron, cuántas quedaron **más baratas que siempre**: es lo que pasaría si todos sembraran lo que estaba caro.
 
 Uso, desde ``python/``: ``python -m enso.cadenas.temporadas_caras CARPETA antes`` solo cuenta los comienzos; sin ``antes``, abre; con ``examen``, mira si lo que empezó de julio de 2025 a
 junio de 2026 cabe en lo que salió.
@@ -31,8 +32,8 @@ from .inflacion import Ipc, carga
 from .menos_llega_otra_vez import VARIEDAD
 
 LUGAR = "lima-mayor"
-#: Cuántas veces lo usual es caro, y hasta cuántas es haber vuelto.
-CARA, VOLVIO = 2.0, 1.25
+#: Cuántas veces lo usual es caro, hasta cuántas es haber vuelto, y hasta cuántas es estar más barato que siempre: un cuarto más y su espejo.
+CARA, VOLVIO, BARATA = 2.0, 1.25, 0.8
 #: Semanas que se promedian y las que hacen falta; semanas a cada lado para lo usual y las que hacen falta de las nueve; años de antes; y semanas sin otra temporada.
 MES, DEL_MES, LADO, DE_NUEVE, ANIOS, CALMA = 4, 3, 4, 5, 2, 13
 ANIO = 52.18
@@ -171,13 +172,14 @@ def _sabidas(ts: Sequence[Temporada], n: int) -> tuple[list[Temporada], np.ndarr
 
 def a_las(ts: Sequence[Temporada], semanas: int) -> dict:
     quedan, v = _sabidas(ts, DESPUES.index(semanas))
-    return {"casos": len(quedan), "trimestres": len({t.trimestre for t in quedan}), "volvió": parte(quedan, v <= VOLVIO), "sigue al doble": parte(quedan, v >= CARA), "la del medio, en veces": round(float(np.median(v)), 2)}
+    return {"casos": len(quedan), "trimestres": len({t.trimestre for t in quedan}), "volvió": parte(quedan, v <= VOLVIO), "sigue al doble": parte(quedan, v >= CARA),
+            "más barata que siempre": parte(quedan, v <= BARATA), "la del medio, en veces": round(float(np.median(v)), 2)}
 
 
-def cualquiera(precios: Sequence[Precio], de: date, a: date) -> float:
-    """De cada 10 semanas cualesquiera, en cuántas el precio no pasaba de un cuarto más que lo usual."""
+def cualquiera(precios: Sequence[Precio], de: date, a: date) -> dict[str, float]:
+    """De cada 10 semanas cualesquiera, en cuántas el precio no pasaba de un cuarto más que lo usual, y en cuántas estaba más barato que siempre."""
     salen = [x for p in precios for t in range(len(p.semanas)) if de <= p.lunes(t) <= a and math.isfinite(x := veces(p.semanas, t))]
-    return round(10 * float(np.mean(np.array(salen) <= VOLVIO)), 1)
+    return {n: round(10 * float(np.mean(np.array(salen) <= tope)), 1) for n, tope in (("volvió", VOLVIO), ("más barata que siempre", BARATA))}
 
 
 def _volvio(ts: Sequence[Temporada]) -> float:

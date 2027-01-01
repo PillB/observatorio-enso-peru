@@ -107,9 +107,9 @@ def test_el_rango_es_el_mas_ancho_de_los_tres():
 
 
 def test_cuenta_las_que_volvieron_y_las_que_siguen_al_doble():
-    ts = [_t(f"v{n}", date(2021, 1, 4) + timedelta(days=91 * n), 3, x, math.nan) for n, x in enumerate((1.0, 1.25, 1.26, 1.99, 2.0))]
+    ts = [_t(f"v{n}", date(2021, 1, 4) + timedelta(days=91 * n), 3, x, math.nan) for n, x in enumerate((0.8, 0.81, 1.25, 1.26, 2.0))]
     a = tc.a_las(ts, 26)
-    assert (a["casos"], a["trimestres"], a["volvió"]["de 10"], a["sigue al doble"]["de 10"], a["la del medio, en veces"]) == (5, 5, 4.0, 2.0, 1.26)
+    assert (a["casos"], a["trimestres"], a["volvió"]["de 10"], a["sigue al doble"]["de 10"], a["más barata que siempre"]["de 10"], a["la del medio, en veces"]) == (5, 5, 6.0, 2.0, 2.0, 1.25)
 
 
 def _mundo():
@@ -145,7 +145,8 @@ def test_sin_cada_deja_fuera_un_ano_o_una_verdura():
 def test_una_semana_cualquiera_es_de_esos_anos():
     """De las semanas de 2020, a 3 veces lo usual estuvo la mitad: 22, y las tres en que el mes todavía las trae."""
     p = _precio(slice(313, 335))
-    assert tc.cualquiera([p], date(2019, 12, 30), date(2020, 12, 20)) == pytest.approx(5.0, abs=0.5) and tc.cualquiera([p], date(2018, 1, 1), date(2018, 12, 31)) == 10.0
+    assert tc.cualquiera([p], date(2019, 12, 30), date(2020, 12, 20))["volvió"] == pytest.approx(5.0, abs=0.5) and tc.cualquiera([p], date(2018, 1, 1), date(2018, 12, 31)) == {"volvió": 10.0, "más barata que siempre": 0.0}
+    assert tc.cualquiera([_precio(slice(313, 335), 0.5)], date(2019, 12, 30), date(2020, 12, 20))["más barata que siempre"] == pytest.approx(4.3, abs=0.5)
 
 
 # --- Lo que se decide --------------------------------------------------------------------------------------------------------
