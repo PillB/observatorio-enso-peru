@@ -113,10 +113,21 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 
 
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
+    monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
     ipc, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, vias.id, diesel.id) == ("bcrp-ipc", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc", "entrega de data-combustibles")
+    assert (ipc.id, vias.id, diesel.id) == ("bcrp-ipc", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
+
+
+def test_si_cambia_el_programa_que_calcula_una_parte_se_calcula_otra_vez(tmp_path):
+    """El 1 de enero de 2027 cambió cuánto suele mandar cada provincia y el documento siguió con las partes de antes: la fuente no había entregado nada nuevo."""
+    uno, otro = tmp_path / "origenes.py", tmp_path / "caminos.py"
+    uno.write_text("ANIOS = 5"), otro.write_text("x")
+    antes = t._cuenta((uno, otro))
+    assert t._cuenta((uno, otro)) == antes
+    uno.write_text("ANIOS = 4")
+    assert t._cuenta((uno, otro)) != antes and {x.name for x in t.CUENTAN} == {"origenes.py", "datos_caminos.py", "datos_hoy.py", "cadenas_hoy.py"}
 
 
 def test_la_firma_se_revisa_con_los_sellos_de_la_rama_y_queda_en_ella(tmp_path, monkeypatch):

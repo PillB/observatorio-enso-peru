@@ -17,11 +17,11 @@ import sys
 import tempfile
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Callable, TypeVar
+from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_diario, firma_viva, inflacion, pronostico_sello, ronda
+from enso.cadenas import cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, origenes, pronostico_sello, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
@@ -33,6 +33,8 @@ FIJOS = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas"
 FIRMADAS = FIJOS / "partes"
 #: Lo que hace falta de la historia para saber qué parte de lo usual viene por cada vía.
 DE_CAMINOS = ("siea-ingreso", "siea-origen")
+#: Quien calcula las partes de vías, caminos y diésel.
+CUENTAN = tuple(Path(m.__file__) for m in (origenes, datos_caminos, datos_hoy, cadenas_hoy))
 T = TypeVar("T")
 
 
@@ -117,12 +119,17 @@ def _diesel(trae: cadenas_hoy.Trae, rama: Path, hoy: date) -> dict:
     return cadenas_hoy.diesel(trae, hoy, json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None)["diesel"]
 
 
+def _cuenta(archivos: Iterable[Path]) -> str:
+    """La huella del programa que calcula una parte. Sin ella, si cambia una regla la parte vieja queda hasta la próxima entrega, al lado de otras hechas con la nueva."""
+    return hashlib.sha256(b"".join(x.read_bytes() for x in archivos)).hexdigest()[:8]
+
+
 def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
     trae = cadenas_hoy.de_github(cliente)
 
     def parte(ident: str, nombre: str, publica: str, de: str, lee: Callable[[cadenas_hoy.Trae, Path, date], dict]) -> Fuente:
-        """La marca es el número de la última entrega de su rama."""
-        return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: cadenas_hoy._entrega(de)), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
+        """La marca es el número de la última entrega de su rama y la huella del programa que la lee."""
+        return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: f"{cadenas_hoy._entrega(de)} {_cuenta(CUENTAN)}"), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
     return [_ipc(cliente, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
