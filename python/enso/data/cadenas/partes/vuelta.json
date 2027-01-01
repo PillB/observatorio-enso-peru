@@ -2,7 +2,7 @@
  "vuelta": [
   {
    "id": "otros-ninos",
-   "firma": null,
+   "firma": "Validación, 1 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
    "hecho": "2027-01-01",
    "vence": {
     "fecha": "2027-04-30",
@@ -12,8 +12,12 @@
     {
      "id": "conchas",
      "que": "La cosecha de conchas de abanico",
-     "dice": "Bajó a 11 927 toneladas en 2017 y subió a 31 890 en 2018. En 2023 bajó a 15 364, y en 2024 subió a 42 215.",
+     "dice": "Bajó de 20 975 toneladas en 2016 a 11 927 en 2017, y en 2018 fueron 31 890. En 2023 bajó a 15 364, y en 2024 fueron 42 215.",
      "cifras": [
+      {
+       "valor": 20975,
+       "unidad": "toneladas"
+      },
       {
        "valor": 11927,
        "unidad": "toneladas"
@@ -119,9 +123,52 @@
      ]
     },
     {
+     "id": "anchoveta-larga",
+     "que": "La pesca de anchoveta para harina",
+     "dice": "Con El Niño de 2014 a 2017 bajó de 4,8 millones de toneladas en 2013 a entre 2,3 y 3,6 cada año. En 2018 fueron 6,0.",
+     "cifras": [
+      {
+       "valor": 4.8,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 2.3,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 3.6,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 6.0,
+       "unidad": "millones de toneladas"
+      }
+     ],
+     "estado": "volvio",
+     "meses": 48,
+     "desde": "golpe",
+     "evento": "2014 a 2017",
+     "lugar": "Perú",
+     "clase": "medido",
+     "fuentes": [
+      {
+       "quien": "Ministerio de la Producción, en las series del Banco Central (RD15515DA)",
+       "fecha": "2026-04-30",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/RD15515DA/html",
+       "cita": "Desembarque de anchoveta para harina y aceite, total, en toneladas: 2013, 4 754 121; 2014, 2 264 084; 2015, 3 616 483; 2016, 2 732 731; 2017, 3 165 491; 2018, 6 038 649"
+      },
+      {
+       "quien": "Boletín del Instituto Geofísico del Perú (IGP), junio de 2023",
+       "fecha": "2023-06",
+       "url": "https://repositorio.igp.gob.pe/bitstreams/3d7ffebf-7b04-463d-9052-20521c7ae21b/download",
+       "cita": "se han producido los eventos de El Niño 2009, 2014-2017 y el actual 2023"
+      }
+     ]
+    },
+    {
      "id": "agroexport",
      "que": "Todo lo que exporta el agro",
-     "dice": "Según Fresh Fruit Perú, quedó 6,7 % por debajo de su tendencia en 2023 y 12,1 % en 2024. En 2025 subió 18 %.",
+     "dice": "Según Fresh Fruit Perú, quedó 6,7 % por debajo de su tendencia en 2023 y 12,1 % en 2024. En 2025 subió 18 %, y con eso no la alcanzó.",
      "cifras": [
       {
        "valor": -6.7,
@@ -136,7 +183,7 @@
        "unidad": "% anual de toneladas"
       }
      ],
-     "estado": "volvio",
+     "estado": "sigue",
      "meses": 24,
      "desde": "golpe",
      "evento": "2023-2024",
@@ -152,38 +199,13 @@
      ]
     },
     {
-     "id": "pbi",
-     "que": "Lo que produce el país (PBI)",
-     "dice": "Según un estudio, llega a lo más bajo en el segundo año, cerca de 5 % menos que antes.",
-     "cifras": [
-      {
-       "valor": -5,
-       "unidad": "% contra lo de antes"
-      }
-     ],
-     "estado": "sigue",
-     "meses": 24,
-     "desde": "empieza",
-     "evento": "Un El Niño fuerte, con datos de 1994 a 2019",
-     "lugar": "Perú",
-     "clase": "estudio",
-     "fuentes": [
-      {
-       "quien": "Economistas del Banco Central, documento de trabajo 1276 del Banco de Pagos Internacionales",
-       "fecha": "2025-07",
-       "url": "https://www.bis.org/publications/working-paper-1276-economic-activity-inflation-and-monetary-policy-after-extreme-weather-events-enso-and-its-economic.pdf",
-       "cita": "By the second year after the shock, GDP reaches its lowest point, with output nearly 5% below its pre-shock level."
-      }
-     ]
-    },
-    {
      "id": "precios",
      "que": "Los precios",
-     "dice": "Según el mismo estudio, tres años después siguen cerca de 4 % más altos.",
+     "dice": "Según un estudio, tres años después las cosas siguen costando cerca de 4 % más de lo que costarían sin El Niño.",
      "cifras": [
       {
        "valor": 4,
-       "unidad": "% sobre lo de antes"
+       "unidad": "% sobre lo que costarían sin El Niño"
       }
      ],
      "estado": "sigue",
@@ -204,7 +226,7 @@
     {
      "id": "hogares",
      "que": "El ingreso de los hogares pobres que se inundaron",
-     "dice": "Según un estudio, ganaron menos que otros parecidos por tres años, hasta donde llegan los datos.",
+     "dice": "Según un estudio, los que se inundaron en 2017 seguían ganando menos que otros parecidos en 2019.",
      "cifras": [],
      "estado": "sigue",
      "meses": 36,

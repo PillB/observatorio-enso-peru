@@ -148,14 +148,15 @@ Una prueba tan imprecisa que no vería ni un tercio del efecto va con `null`: qu
 
 **Lo que hay que saber para tocar `vuelta`.** Tampoco va en la pantalla.
 
-1. **No dice cuándo vuelve esta vez.** Casi todo lo medido es de 2017 y 2023, más cortos y más débiles que este. Si el golpe pega dos años, se cuenta desde el último.
+1. **No dice cuándo vuelve esta vez.** Casi todo lo medido es de 2017 y 2023, más cortos y más débiles que este. Si el golpe pega dos años, se cuenta desde el último. Encima de la lista, si hace falta una frase, está firmada esta: «Después de otros El Niño, lo que más rápido volvió tardó un año. La pesca de anchoveta llegó a tardar cuatro».
 2. **Los años de la pesca y de las cosechas son enteros.** «Volvió a los 12 meses» quiere decir que al año siguiente la cuenta del año ya pasaba la de antes del golpe.
-3. **La concha y la anchoveta volvieron en un año, y no en dos.** Las noticias de 2019 hablan de recuperación en ese año; la cuenta del ministerio la muestra en 2018. Contado desde que El Niño empieza, y no desde el año del golpe, toda la pesca tardó 25 meses, las dos veces (1997-98 y 2023-24, índice mensual del Banco Central, suma de 12 meses).
-4. **Los precios y el PBI son de un modelo**, para un El Niño de nueve meses más débil que este, con datos de 1994 a 2019. Los que lo hicieron son economistas del Banco Central; no es la posición del banco. Con otro método, para 1998 solo, a los mismos les sale un golpe al PBI de unos seis meses. A los tres años, el margen de error de los precios ya roza el cero.
-5. **Los hogares pobres siguen hasta donde llegan los datos.** El estudio acaba en 2019, así que no se sabe cuándo volvieron. Cuánto menos ganaron no va: con una medida salen 32,5 % y con otra 15,2 %.
-6. **En Poechos hay tres cuentas** de lo perdido, 50, 60 y 62 %, según a quién se lea. Va la del proyecto que lo opera, y el estudio de 2023 mide 58,5 % hasta 2017. El barro de los años normales también cuenta.
-7. **Los aceites no van.** Su precio sube en el mundo año y medio después, y no es lo que tarda en volver.
-8. **K28 deja pasar frases falsas** que son coherentes. Las detiene la huella, en `test_cadenas_vuelta.py`.
+3. **La concha volvió en un año, y la anchoveta, en uno o en cuatro.** Con El Niño de 2014 a 2017 la anchoveta solo volvió en 2018; con el de 2023, al año siguiente. Por eso lleva dos renglones, y los dos tienen que ir. Las noticias de 2019 dicen que la concha se recuperó ese año; la cuenta del ministerio la muestra en 2018. Contado desde que El Niño empieza, y no desde el año del golpe, toda la pesca tardó 25 meses, las dos veces (1997-98 y 2023-24, índice mensual del Banco Central, suma de 12 meses).
+4. **Los precios son de un modelo**, para un El Niño de nueve meses más débil que este, con datos de 1994 a 2019. Los que lo hicieron son economistas del Banco Central; no es la posición del banco. El PBI no va: ahí mismo cae 5 % a los seis trimestres y cerca de 1,5 a los nueve, y con otro método, para 1998 solo, casi nada. A los tres años, el margen de error de los precios ya roza el cero.
+5. **Todo lo que exporta el agro va como `sigue`.** Subir 18 % desde 12,1 % debajo solo alcanza la tendencia si esta crece menos de 3,7 % al año.
+6. **Los hogares pobres siguen hasta donde llegan los datos.** El estudio acaba en 2019, así que no se sabe cuándo volvieron. Cuánto menos ganaron no va: con una medida salen 32,5 % y con otra 15,2 %.
+7. **En Poechos hay tres cuentas** de lo perdido, 50, 60 y 62 %, según a quién se lea. Va la del proyecto que lo opera, y el estudio de 2023 mide 58,5 % hasta 2017. El barro de los años normales también cuenta.
+8. **Los aceites no van.** Su precio sube en el mundo año y medio después, y no es lo que tarda en volver.
+9. **K28 deja pasar frases falsas** que son coherentes. Las detiene la huella, en `test_cadenas_vuelta.py`.
 
 **Un aviso que llega antes que el precio de la página no se entrega.** Si el último precio que se muestra es de antes del salto, `documento.py` lo guarda hasta que coincidan. A la pantalla le queda una sola cosa:
 esconderlo cuando pasa `hasta` con la página abierta.
