@@ -172,6 +172,33 @@ def test_cada_episodio_cuenta_una_vez():
     assert not se_apoya_en_uno(m.hallazgo.cifra.valor, m.hallazgo.sin_uno) and _pasan(m)["E5"] is False
 
 
+def test_el_caso_cuenta_a_todas_las_bloqueadas_y_no_solo_a_las_que_subieron():
+    """c0 va de 12 a 40 % sobre lo usual, de octubre de 2022 a enero de 2023, y a 5 % en el enero de 2021; c1 no sube; c2 calla. El país se mueve igual para todas."""
+    semana, corte, sube = (lambda a, m, d: semana_de(date(a, m, d)) - PRIMERA), np.zeros((SEMANAS, CIUDADES), bool), np.zeros((SEMANAS, CIUDADES))
+    corte[semana(2022, 12, 5):semana(2022, 12, 5) + 5, :3] = True
+    corte[semana(2022, 12, 5):semana(2022, 12, 5) + 4, 3] = corte[semana(2023, 2, 6):semana(2023, 2, 6) + 6, 4] = True
+    sube[semana(2023, 1, 9):semana(2023, 1, 23) + 1, 0], sube[semana(2021, 1, 9):semana(2021, 1, 23) + 1, 0] = math.log(1.4), math.log(1.05)
+    sube[semana(2022, 10, 3):semana(2022, 10, 31) + 1, 0] = math.log(1.12)
+    x = _mercado(sube, 0)
+    x = x._replace(precio=np.repeat(x.precio, 3, 2))
+    x.precio[semana(2023, 1, 9):semana(2023, 1, 23) + 1, 2] = np.nan
+    x.precio[semana(2023, 1, 9):semana(2023, 1, 23) + 1, 1, :2] = np.nan
+    x.precio[semana(2021, 1, 9):semana(2021, 1, 23) + 1, 1, :3] = np.nan
+    dice, callan = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6"))
+    assert [*dice] == ["c0", "c1"] and callan == ["c2"], "c3 tuvo cuatro semanas; c4, seis, pero en febrero"
+    assert dice["c0"].sube == pytest.approx(25) and (dice["c0"].suben, dice["c0"].de) == (9, 9) and dice["c0"].otros_anios == pytest.approx({2020: 0, 2021: 5, 2022: 0, 2024: 0, 2025: 0})
+    assert dice["c1"].sube == pytest.approx(0) and dice["c1"].de == 7 and 2021 not in dice["c1"].otros_anios, "con seis alimentos ese año no se compara"
+
+
+def test_el_que_mas_sube_no_decide_el_caso():
+    semana, corte, x = semana_de(date(2023, 1, 9)) - PRIMERA, np.zeros((SEMANAS, CIUDADES), bool), _mercado(np.zeros((SEMANAS, CIUDADES)), 0)
+    corte[semana - 5:semana, 0] = True
+    x = x._replace(precio=np.repeat(x.precio, 3, 2))
+    x.precio[semana:semana + 3, 0, 4] += math.log(8)
+    dice = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6"))[0]["c0"]
+    assert dice.sube == pytest.approx(100 * math.expm1(math.log(8) / 9)) and dice.suben == 1 and dice.sin_el_mayor == pytest.approx(0)
+
+
 # --- La palabra ------------------------------------------------------------------------------------------------------------
 
 def _medido(valor=6.0, li95=4.0, previa=(0.5, 1.0), **pasa) -> ciudad.Medido:

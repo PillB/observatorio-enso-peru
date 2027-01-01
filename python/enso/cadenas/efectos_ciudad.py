@@ -252,6 +252,55 @@ def ancho_de_un_anio(t: Todo, casos: Sequence[Caso]) -> float:
     return 1.96 * float(np.nanstd(sale))
 
 
+# --- El caso que la regla deja fuera -----------------------------------------------------------------------------------------
+
+#: El bloqueo del sur: la regla pide seis semanas libres, y un corte corto de noviembre lo dejó fuera entero. Enero de 2023 contra octubre de 2022.
+BLOQUEO = date(2022, 12, 5), date(2023, 1, 29)
+OCTUBRE, ENERO = ((10, 3), (10, 31)), ((1, 9), (1, 23))
+#: Semanas con corte para contar como bloqueada; y alimentos con precio sin los cuales una ciudad no se compara.
+BLOQUEADA, CON_ALIMENTOS = 5, 7
+#: Las ocho que firmó Validación: Chachapoyas, Cajamarca, Chota, Jaén, Huancayo, Trujillo, Chiclayo y Cerro de Pasco. Solo la última no tuvo ningún corte; las otras, una semana.
+#: Piura y Tumbes también tuvieron una: con ellas Puerto Maldonado da 39 % en vez de 35 %, así que se queda la cuenta que dice menos.
+DEL_NORTE_Y_EL_CENTRO = ("01", "06", "0604", "0608", "12", "13", "14", "19")
+
+
+class EnElCaso(NamedTuple):
+    """De una ciudad: % que subió de más, cuántos alimentos subieron, de cuántos, y lo mismo en los otros años."""
+
+    sube: float
+    suben: int
+    de: int
+    sin_el_mayor: float
+    otros_anios: dict[int, float]
+
+
+def _de_octubre_a_enero(x: Ciudades, primera: int, anio: int, contra: Sequence[int]) -> np.ndarray:
+    """(ciudad, alimento): cuánto cambió de octubre a enero de ``anio``, menos lo que cambió en las ciudades ``contra``."""
+    def media(a: int, tramo: tuple[tuple[int, int], tuple[int, int]]) -> np.ndarray:
+        desde, hasta = (semana_de(date(a, *d)) - primera for d in tramo)
+        return _media(x.precio[desde:hasta + 1])
+
+    cambia = media(anio, ENERO) - media(anio - 1, OCTUBRE)
+    return cambia - _media(cambia[[*contra]])
+
+
+def caso_del_sur(x: Ciudades, corte: np.ndarray, primera: int, contra: Sequence[str] = DEL_NORTE_Y_EL_CENTRO, anios: Sequence[int] = (2020, 2021, 2022, 2024, 2025)) -> tuple[dict[str, EnElCaso], list[str]]:
+    """Cada ciudad bloqueada, también las que no subieron, y aparte las que casi no informaron. Es un caso y no un promedio: no tiene rango."""
+    desde, hasta = (semana_de(d) - primera for d in BLOQUEO)
+    semanas = corte[desde:hasta + 1].sum(0)
+    por_anio = {a: _de_octubre_a_enero(x, primera, a, [x.nombres.index(c) for c in contra]) for a in (2023, *anios)}
+
+    def sirve(a: int, c: int) -> bool:
+        return np.isfinite(por_anio[a][c]).sum() >= CON_ALIMENTOS
+
+    def de(c: int) -> EnElCaso:
+        z = np.sort(por_anio[2023][c][np.isfinite(por_anio[2023][c])])
+        return EnElCaso(por_ciento(z), int((z > 0).sum()), len(z), por_ciento(z[:-1]), {a: por_ciento(por_anio[a][c]) for a in anios if sirve(a, c)})
+
+    bloqueadas = np.flatnonzero(semanas >= BLOQUEADA)
+    return {x.nombres[c]: de(c) for c in bloqueadas if sirve(2023, c)}, [x.nombres[c] for c in bloqueadas if not sirve(2023, c)]
+
+
 # --- De los archivos a la cuenta -------------------------------------------------------------------------------------------
 
 def capital(ciudad: str) -> str:
@@ -403,7 +452,7 @@ def main(argv: Sequence[str]) -> int:
         print(f"{k}: al azar {v.mean():+.1f} %, entre {np.quantile(v, 0.025):+.1f} y {np.quantile(v, 0.975):+.1f}; se vería desde {2.8 * v.std():.1f} %")
     if len(argv) > 1:
         m = mide(t.ciudades, t.suyas()[0], t.ajena, t.suyas()[1], t.primera, falsos)
-        Path(argv[1]).write_text(json.dumps({**m.hallazgo._asdict(), "sin_otra_ruta": m.sin_otra_ruta, "sin_la_ultima": m.sin_la_ultima, "casos": m.casos}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        Path(argv[1]).write_text(json.dumps({**m.hallazgo._asdict(), "sin_otra_ruta": m.sin_otra_ruta, "sin_la_ultima": m.sin_la_ultima, "casos": m.casos, "bloqueo_del_sur": caso_del_sur(t.ciudades, t.suyas()[0].corte, t.primera)[0]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

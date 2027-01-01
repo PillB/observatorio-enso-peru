@@ -284,11 +284,21 @@ La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a �
 
 ## E5, en las ciudades · De un corte por protesta a la comida de la ciudad que queda detrás
 
-**No se ve que suba. Si sube, es menos de 2 %.** En las dos semanas que empiezan con el corte, la comida fresca sube 0,3 % más que en las ciudades sin corte (entre −0,6 y 1,3). Sin restar a las demás, 0,8 % (−0,2 a 1,8).
+**Un corte de pocos días no se ve. Uno de semanas, sí, y mucho.** Validación repitió las dos cosas con su propio programa, y las frases van **siempre juntas**:
+
+> «Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás.» (`no-se-ve`)
+>
+> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió en Puerto Maldonado 35 % más que en ocho ciudades del norte y el centro.» (`cuenta`: un caso, no un promedio)
+
+La primera versión de esta sección decía solo «si sube, es menos de 2 %». Quien la leyera así habría creído que los cortes no importan. Lo vio Validación.
+
+### El corte corto: 0,3 % (−0,6 a 1,3)
+
+En las dos semanas que empiezan con el corte, contra las ciudades sin corte. Sin restar a las demás, 0,8 % (−0,2 a 1,8). Validación obtiene 0,2 % (−0,7 a 0,9).
 
 * **Qué se mide:** papa, cebolla, limón, tomate, zanahoria, ajo, arveja verde, camote, choclo, plátano, yuca y zapallo, en el puesto de 26 ciudades, de 2019 a 2025. Fuera, lo que cada ciudad manda a Lima.
-* **Qué corte cuenta:** paso cerrado por protesta en la ruta usual a Lima, **en otro departamento** y tras seis semanas sin ninguno. Así el precio de la ciudad no pudo causar la protesta. Son 89 comienzos en 23 episodios.
-* **Se habría visto desde 1,4 %.** No es que falten casos.
+* **Qué corte cuenta:** paso cerrado por protesta en la ruta usual a Lima, **en otro departamento** y tras seis semanas sin ninguno. Así el precio de la ciudad no pudo causar la protesta. Son 89 comienzos en 23 episodios; la mitad dura dos días o menos.
+* **Se habría visto desde 1,4 %.**
 
 | La misma cuenta, de otra manera | Cuánto más sube |
 |---|---|
@@ -301,7 +311,40 @@ La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a �
 | Semana a semana, hasta la sexta después | Entre −0,7 y 0,5 %, siempre con el cero dentro |
 
 * **Concuerda con lo de afuera.** En Colombia, con 1 200 derrumbes, el precio sube [0,5 a 0,9 %](https://doi.org/10.1016/j.foodpol.2026.103051) en el mercado que queda detrás.
-* **Lo que no dice.** Es el promedio de cortes cortos: la mitad dura dos días o menos, y nueve de cada diez, menos de dos semanas. No dice qué pasa con uno de semanas, como el del verano de 2022-23 en Puno, ni con un huaico que se lleva un puente. Y a Provías le faltan las vías en concesión antes de 2023, lo que acerca la cifra a cero; la Defensoría no tiene ese hueco y da lo mismo.
+* **A Provías le faltan** las vías en concesión antes de 2023, y eso acerca la cifra a cero. La Defensoría no tiene ese hueco y da lo mismo.
 * **2026 no se abre:** con 8 comienzos en 3 semanas solo contestaría si la cifra fuera de 9 % o más.
 
-Programa: `python -m enso.cadenas.efectos_ciudad DATOS SALIDA.json`. La regla se publicó en el código (`6721f2cce`, 06:06 de Lima) antes de abrir el resultado.
+### Las dos crisis que la regla deja fuera
+
+La regla buscaba una causa limpia, y las dos más grandes no lo son. **No es una excusa: son justo las que importan.**
+
+| Crisis | Por qué queda fuera |
+|---|---|
+| Bloqueo del sur, diciembre de 2022 a febrero de 2023 | Pide seis semanas sin cortes, y uno corto de noviembre vino justo antes |
+| Paro de transportistas, marzo y abril de 2022 | Pide ocho ciudades sin corte, y quedaron cinco |
+
+**El bloqueo del sur.** De octubre de 2022 al 9 a 29 de enero de 2023, cada ciudad con cinco semanas de cortes o más, menos ocho del norte y el centro. **Van todas, también las que no subieron:**
+
+| Ciudad | Enero de 2023 | Alimentos que suben | Sin el que más subió | Los mismos meses, otros años |
+|---|---|---|---|---|
+| Puerto Maldonado | **+35 %** | 10 de 12 | +26 % | −7 a −1 |
+| Puno | **+32 %** | 10 de 11 | +29 % | −3 a 3 |
+| Abancay | **+31 %** | 11 de 12 | +27 % | −15 a 9 |
+| Pucallpa | +8 % | 8 de 12 | +5 % | −7 a 6 |
+| Moquegua | +5 % | 7 de 10 | +1 % | −10 a 1 |
+| Arequipa | +2 % | 5 de 7 | −1 % | −11 a 7 |
+| Cusco | +1 % | 7 de 12 | −2 % | −7 a 2 |
+| Tacna | −3 % | 6 de 11 | −5 % | −11 a 13 |
+| Ica | −3 % | 2 de 7 | −6 % | −4 a 8 |
+| Andahuaylas | −6 % | 5 de 12 | −9 % | −26 a −5 |
+| Juliaca | **Dejó de informar** el 19 de diciembre, por más de tres meses | | | |
+
+* **Tres de diez suben más de 30 %, y las otras siete entre −6 y 8.** No todo bloqueo largo encarece: no se sabe qué separó a Puerto Maldonado, Puno y Abancay de Cusco.
+* **Puerto Maldonado llegó al doble** la semana del 30 de enero, y volvió a lo usual a fines de febrero.
+* **Lo peor puede faltar:** en Juliaca nadie anotó precios.
+* **Siete de las ocho con que se compara también tuvieron una semana de cortes.** Solo Cerro de Pasco no tuvo ninguno. Eso achica la cifra, no la agranda.
+* **En Abancay, enero de 2025** dio +58 % con solo seis alimentos informados. No entra en la tabla, que pide siete, pero avisa que esa ciudad se mueve mucho.
+
+**El paro de 2022 no se puede separar.** Del 28 de marzo al 10 de abril, contra las cuatro semanas de antes, la comida fresca subió 16 % en las ciudades con corte y 18 % en las cinco sin corte; en los otros años, entre 0 y 8 %. Subió en todo el país a la vez, y esos meses también subían el diésel y los fertilizantes.
+
+Programa: `python -m enso.cadenas.efectos_ciudad DATOS SALIDA.json`. La regla del corte corto se publicó en el código (`6721f2cce`, 06:06 de Lima) antes de abrir el resultado. El caso del sur se miró después, porque Validación lo encontró: por eso es una `cuenta`.
