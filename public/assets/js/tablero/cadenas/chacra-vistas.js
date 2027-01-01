@@ -55,8 +55,8 @@ export function filas(f, m, dibujo, puesto) {
 /** Cada color se nombra si está: el claro, donde hay cultivo y lo usual pasa del límite lo bastante para verse. */
 const SE_VE = 0.5;
 export function clave(f, { sitios }) {
-  const { limite, pierde: con } = f.regla, vivos = sitios.filter((x) => x.vivo), hay = (texto, clase, si) => (si ? html`<span data-desde="2"><i class="${clase}"></i>${texto}</span>` : '');
-  return html`<p class="cad-clave" data-desde="1"><span>${CALOR} <i class="cha-c-sobre"></i>más de lo que le conviene</span>${hay('lo pasa también en un año normal', 'cha-c-cada', vivos.some((x) => x.valor > limite && x.usual >= limite + SE_VE))}${hay('lo usual en esas semanas', 'cha-c-usual', true)}${hay('lo que rinde de menos, según estudios', 'cha-c-menos', con && vivos.some((x) => x.pasa))}${hay('puede llegar hasta aquí', 'cha-c-hasta', con && vivos.some((x) => x.pasa))}${vivos.length < sitios.length ? html`<span data-desde="2">En gris claro, casi no hay cultivo en esa etapa.</span>` : ''}</p>`;
+  const { limite, pierde: con } = f.regla, vivos = sitios.filter((x) => x.vivo), hay = (texto, clase, si) => (si ? html`<span><i class="${clase}"></i>${texto}</span>` : '');
+  return html`<p class="cad-clave" data-desde="1"><span>${CALOR} <i class="cha-c-sobre"></i>más de lo que le conviene</span>${hay('lo pasa también en un año normal', 'cha-c-cada', vivos.some((x) => x.valor > limite && x.usual >= limite + SE_VE))}${hay('lo usual en esas semanas', 'cha-c-usual', true)}${hay('lo que rinde de menos, según estudios', 'cha-c-menos', con && vivos.some((x) => x.pasa))}${hay('puede llegar hasta aquí', 'cha-c-hasta', con && vivos.some((x) => x.pasa))}${vivos.length < sitios.length ? html`<span>En gris claro, casi no hay cultivo en esa etapa.</span>` : ''}</p>`;
 }
 
 // --- Los meses de la cosecha ------------------------------------------------------------------------------------------------------

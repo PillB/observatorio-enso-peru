@@ -14,8 +14,10 @@ function cuanto(c) {
 }
 export const menos = (c) => (pierdeAlgo(c) ? `${cuanto(c)} menos` : 'como cada año');
 const deNoche = ({ regla }) => regla.variable === 'minima';
+/** Por qué esos dos años: quien no los vivió no lo sabe. Va en el titular de la papa y en los botones de los demás. */
+const deElNino = (t) => t.replace(/ (de|en) (1983|1998)\b/g, ' $1 El Niño de $2');
 /** Cómo se llama cada caso en su botón y en la tabla. */
-export const suNombre = (f, i) => (esUsual(f.nombres[i]) ? `${deNoche(f) ? 'Noches usuales' : 'Calor usual'}` : `Como en ${f.nombres[i]}`);
+export const suNombre = (f, i) => (esUsual(f.nombres[i]) ? `${deNoche(f) ? 'Noches usuales' : 'Calor usual'}` : deElNino(`Como en ${f.nombres[i]}`));
 const como = (f, i) => `${deNoche(f) ? 'noches como las' : 'calor como el'} de ${f.nombres[i]}`, suOtro = (f) => `${deNoche(f) ? 'las' : 'el'} de ${f.nombres[2]}`;
 export const conCual = (f, i) => (esUsual(f.nombres[i]) ? `Con ${suNombre(f, i).toLowerCase()}` : `Con ${como(f, i)}`);
 
@@ -50,14 +52,19 @@ function queMandan(f, i) {
 
 const rendiria = (f, x) => [`En ${conZona(x)}, la hectárea${x.juntas ? '' : ` sembrada en ${mesDe(laPeor(x, 2).siembra)}`} rendiría `, menos(x.juntas ? suyo(x, 1) : laPeor(x, 2).da[1]), ` con ${como(f, 1)}, y `, menos(suyo(x, 2)), ` con ${suOtro(f)}.`];
 /** «de 2 a 7», o «menos de 1». */
-const faltarian = ([a, b]) => (b <= 1 ? 'menos de 1' : a === b ? `${a}` : `de ${a} a ${b}`);
-/** Lo que le importa a Lima, si el documento trae la suma de todas las provincias: con la hectárea de un solo lugar arriba, el que más pierde se leía como lo que faltaría en los mercados. */
+const deCada100 = ([a, b]) => (b <= 1 ? 'menos de 1' : a === b ? `${a}` : `de ${a} a ${b}`);
+/** Lo que le importa a Lima, si el documento trae la suma de todas las provincias: con la hectárea de un solo lugar arriba, el que más pierde se leía como lo que faltaría en los mercados. Tampoco dice
+ *  que eso falte en Lima: cuando los valles mandan menos, otras regiones mandan más. */
 const sumaDeLima = ({ regla: { casos: { lima } } }) => (lima?.da[2] ? lima : null);
+/** «de setiembre a diciembre de 2027»: sin el año, los lectores la tomaban por la temporada que acaba de terminar. */
+const deSuAno = (l) => `${deMesAMes(l)} de ${l.at(-1).slice(0, 4)}`;
 /** ``null`` no es un cero: con esas noches ningún lugar pierde. */
-const enLima = (f, { meses: l, da }) => [`${conCual(f, 2)}, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(l)} faltarían `, faltarian(da[2]), `. Con ${deNoche(f) ? 'las' : 'el'} de ${f.nombres[1]}, `, ...(da[1] ? [faltarian(da[1]), '.'] : ['ningún lugar', ' rendiría menos.'])];
+const enLima = (f, { meses: l, da }) => [`${conCual(f, 2).replace('noches como', 'noches tan calurosas como')}, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deSuAno(l)}, los valles de la costa dejarían de mandar `, deCada100(da[2]), `, solo por el calor. Con ${deNoche(f) ? 'las' : 'el'} de ${f.nombres[1]}, `, ...(da[1] ? [deCada100(da[1]), '.'] : ['ningún lugar', ' rendiría menos.'])];
+/** Lo que mandaron de verdad la última vez, esos valles y los demás, y si cayó más de lo que quita el calor: las frases del documento, que se renuevan solas cada temporada. */
+export const laUltimaVez = (f) => { const paso = sumaDeLima(f)?.paso; return [paso?.frase, paso?.calor?.frase].filter(Boolean); };
 const papa = {
-  pregunta: (f, x) => (sumaDeLima(f) ? `¿Cuánta ${f.nombre.toLowerCase()} faltaría en Lima ${deMesAMes(sumaDeLima(f).meses)}?` : `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`),
-  titular: (f, x) => (sumaDeLima(f) ? enLima(f, sumaDeLima(f)) : rendiria(f, x)),
+  pregunta: (f, x) => (sumaDeLima(f) ? `¿Cuánta ${f.nombre.toLowerCase()} dejarían de mandar los valles de la costa ${deSuAno(sumaDeLima(f).meses)}?` : `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`),
+  titular: (f, x) => (sumaDeLima(f) ? enLima(f, sumaDeLima(f)) : rendiria(f, x)).map(deElNino),
   gris: () => '',
   aparte: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
 };
@@ -117,7 +124,7 @@ export function antesODespues(f, x) {
   const par = mayoYJulio(f, x);
   if (!par) return [];
   const { luego: [a, b], ya: [c, d], ano } = par;
-  return [`${conCual(f, 2)}, una hectárea de ${x.nombre} sembrada en mayo rendiría ${menos(a)}, y una sembrada en julio, ${menos(b)}.`, `Con noches como las de ${ano}, ${casiIgual(c, d) ? `las dos habrían rendido ${lasDos(c, d)}` : `la de mayo habría rendido ${menos(c)}, y la de julio, ${menos(d)}`}.`];
+  return [`${conCual(f, 2)}, una hectárea de ${x.nombre} sembrada en mayo rendiría ${menos(a)}, y una sembrada en julio, ${menos(b)}.`, `Con las noches que hubo en ${ano}, ${casiIgual(c, d) ? `las dos habrían rendido ${lasDos(c, d)}` : `la de mayo habría rendido ${menos(c)}, y la de julio, ${menos(d)}`}.`];
 }
 export const gris = (f) => dice(f).gris(f);
 /** Lo que va con la tabla: «quita 7 %, de 4 a 13» junto a «de 7 a 23 % menos» se confundía. */

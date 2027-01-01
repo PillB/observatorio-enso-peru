@@ -196,7 +196,11 @@ La primera vez (2020 a 2025, con PISCO) las toneladas dieron −0,6 % (−12,2 a
 * **Hasta 2019 no se sabe de qué provincia venía cada carga.** Se usó lo usual de 2020 a 2025.
 * **Qué lo resolvería:** la lluvia de las estaciones del SENAMHI en las provincias que mandan, día por día. Con más años de la misma lluvia no se arregla.
 
-La regla está en `revision/que-mueve-pregunta-lluvia-larga.md`, en la carpeta del proyecto. Programa: `python -m enso.cadenas.efectos_lluvia_larga DATOS SALIDA.json`.
+* **Con el satélite en una sola versión da lo mismo.** La NASA corrige su lluvia con pluviómetros solo hasta el 30 de setiembre de 2025; desde entonces la serie que se usó seguía con la versión rápida, que en la costa marca más. Con la rápida en toda la historia, los trece años dan **0,0 (−9,5 a 9,5)** en vez de −2,2 (−14,4 a 9,9), y 2013 a 2019, 3,8 (−9,3 a 16,9). Se miró después, para comprobar: la cifra que vale sigue siendo la escrita de antemano. Las dos fuentes se parecen poco también así (0,41 en vez de 0,37, de dos en dos semanas).
+
+* **Una pista nueva, que no va a la pantalla.** Contando también las semanas solo lluviosas, y no las más raras de su fecha, esa semana llega menos (−6) y la siguiente más (+5). **Pero no es la misma carga, atrasada:** de 2020 a 2025, la provincia donde llovió vuelve a lo usual y no repone; lo de más viene de las otras. Se vio después de abrir. Se pregunta una sola vez, en mayo de 2027, con las lluvias de este verano: 2026 solo contestaría 28 de cada 100 veces, por 2 kilos de cada 100. La regla ya está escrita, en `revision/que-mueve-pregunta-una-semana-tarde.md`.
+
+La regla está en `revision/que-mueve-pregunta-lluvia-larga.md`, en la carpeta del proyecto. Programa: `python -m enso.cadenas.efectos_lluvia_larga DATOS SALIDA.json`; con una sola versión, `revision/lluvia_larga_rapida.py`, ahí mismo.
 
 ## E1 · De la lluvia dañina a la papa que sale de cada provincia
 
@@ -327,6 +331,7 @@ En las dos semanas que empiezan con el corte, contra las ciudades sin corte. Sin
 | Semana a semana, hasta la sexta después | Entre −0,7 y 0,5 %, siempre con el cero dentro |
 
 * **Concuerda con lo de afuera.** En Colombia, con 1 200 derrumbes, el precio sube [0,5 a 0,9 %](https://doi.org/10.1016/j.foodpol.2026.103051) en el mercado que queda detrás.
+* **La palabra «protesta» es menos segura antes de diciembre de 2022.** Hasta entonces Provías anotaba esos cierres como «por acción de terceros». Son 271 de 666 desde 2019. Del 72 % hay un bloqueo en la Defensoría, en el mismo departamento y a tres días o menos; de los que ya dicen «disturbio social», 88 %; en una fecha cualquiera, 16 %. Así que cerca de uno de cada cinco puede no ser una protesta, y eso también acerca la cifra a cero. El bloqueo del sur no depende de esto.
 * **A Provías le faltan** las vías en concesión antes de 2023, y eso acerca la cifra a cero. La Defensoría no tiene ese hueco y da lo mismo.
 * **2026 no se abre:** con 8 comienzos en 3 semanas solo contestaría si la cifra fuera de 9 % o más.
 

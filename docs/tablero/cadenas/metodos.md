@@ -153,20 +153,27 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 
 **4. La lluvia en la costa de Piura y el limón de setiembre. `asociacion`.** En 2017 y 2023 el limón faltó dos veces: en marzo, por el camino, y otra vez en agosto y setiembre. Para ver si era casualidad se usó la cosecha mensual del país, que el Banco Central publica desde 2007, en dos años lluviosos sin mirar, 2008 y 2012: agosto y setiembre dieron 51 % menos que mayo a julio, contra 29 % menos en los 15 años secos. La regla pedía 20 puntos de diferencia y salieron 22.
 
-* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje. Y al lado: «En esos cuatro años faltó de 22 a 64 %. De los otros 16, solo en 2013 faltó tanto: 28 %.»
-* **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve».
+* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las seis veces desde 2001: 2001, 2002, 2008, 2012, 2017 y 2023.» Sin porcentaje. Y al lado: «En esos seis años faltó de 22 a 64 %. De los otros 21, solo en 2000 y 2013 faltó tanto: 27 y 28 %.»
+* **2001 y 2002 se agregaron el 1 de enero de 2027, con la regla escrita antes:** los dos tenían que caer más que todos los años secos. Cayeron 58 y 72 % contra mayo a julio; los 21 secos, de 13 a 51. La cifra de 2001 ya se había visto
+  al buscar la fuente; **la prueba limpia fue 2002.** Salen de los informes mensuales del INEI, que traen la misma cosecha: en 2007, con las dos fuentes, se apartan 3 % o menos. Quien valida leyó los 84 meses por su cuenta.
+* **2000 va en la pantalla aunque moleste.** Llovió poco y también faltó. La lluvia de la NASA empieza en junio de ese año, así que se sabe que fue seco por otra fuente, el PISCO del SENAMHI: 52 mm de enero a abril. Decir «desde 2001» y callarlo lo escondería.
+* **Lo que se decía entonces no nombra la lluvia:** en 2001, el INEI escribe de «bajas temperaturas» que tumbaban los frutos chicos; en 2002, de una mala floración en febrero y marzo. Por eso sigue el «suele».
+* **Son seis casos,** y los dos primeros se vieron con otra fuente. 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve».
 * **En 2017 el limón ya venía bajo antes de la lluvia:** 23 % menos en diciembre de 2016 y 25 % en enero, contra los años de al lado. La cuenta no cambia, porque compara agosto y setiembre con mayo a julio del mismo año. Pero no todo lo que faltó en 2017 se lo llevó la lluvia.
 * **¿Lluvia o calor? Apunta a la lluvia, y no alcanza a probarlo.** Con las dos puestas a la vez, de 2007 a 2023, la caída va con la lluvia (0,36; la regla pedía 0,4) y nada con el calor (0,02). Los tres años calientes y secos, 1997, 2014 y 2015, dieron más limón que los de al lado. Lo midió Cultivos. Sigue siendo una asociación.
 * **La apuesta, escrita el 1 de enero de 2027.** Si de enero a abril de 2027 caen 400 mm o más en Sullana (satélite IMERG), en agosto y setiembre llegará a Lima 20 % menos limón por día, o más, que de mayo a julio. La señal se sabe a mediados de mayo. Si llueve menos, no corre; si llueve y no cae, falló y se dice.
-* **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 1998 a 2025 esos dos meses no pasaron de 27. Si el limón falta antes, mayo a julio ya vendrá bajo
+* **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 2000 a 2025 esos dos meses no pasaron de 65. Si el limón falta antes, mayo a julio ya vendrá bajo
   y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a agosto, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón
-  faltó antes de lo que dice la frase, **no cuenta como la quinta vez** y no va a la pantalla. Solo corre si se pasan los 400 mm. Quien valida la firmó con un cambio, antes de cualquier dato de 2027:
+  faltó antes de lo que dice la frase, **no cuenta como otra vez** y no va a la pantalla. Solo corre si se pasan los 400 mm. Quien valida la firmó con un cambio, antes de cualquier dato de 2027:
   setiembre y octubre quedaron fuera, porque esa falta ya la mira la primera. Así, de 2020 a 2026 no la habría cumplido ningún año, y en la cosecha del país, de 2009 a 2026, la cumplen 2017 y uno seco, 2009.
 * **Cuánto costó, y una tercera medida.** Firmado como asociación: «En 2012, 2017 y 2023 llovió mucho en Sullana de enero a abril, y el limón costó de 5 a 11 soles el kilo en agosto y setiembre, al por mayor en Lima.
   En otros diez años desde 2013 costó de 1,5 a 3,6» (limón sutil en bolsa, soles de noviembre de 2026; de 2015 y 2016 no hay precios). **Escrito el 1 de enero de 2027:** si caen los 400 mm, en agosto y setiembre de 2027 el kilo
   costará en promedio S/ 4 o más. Si no, falló y se dice. Lo encontró Datos y lo repitió Validación con su programa. No es una prueba nueva: la lluvia, la cosecha, lo que llega y el precio son los mismos pocos años vistos
   cuatro veces. Tampoco dice cuánto sube por milímetro. Las dos encuestas de precios, la de antes de 2019 y la de ahora, se apartan 37 % en limón; entre los dos grupos hay más que eso (3,56 y 5,06).
-* **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
+* **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 632, 515, 510, 654, 1 085 y 835 mm en los seis años, y 328 en el año seco que más tuvo.
+* **Toda la lluvia es de la versión rápida de la NASA, desde el 1 de enero de 2027.** Lo vio Cultivos: hasta setiembre de 2025 la historia venía de la definitiva (527, 574, 852 y 519 mm) y lo de después, de la rápida, que en los años de mucha
+  lluvia da más. Salen los mismos cuatro años y las mismas frases. Cambió una, que Validación volvió a firmar: decía «desde 1998, esos dos meses no habían pasado de 30 mm», y en la rápida fueron 65 en 2000, y antes de junio de ese año no hay nada. También 2001 y 2002 pasan los 400 mm, en las dos versiones, y la cosecha por mes empieza en 2007: por eso la frase dice «desde 2007». Ahora dice «Desde 2000, esos
+  dos meses no habían pasado de 70 mm». La raya de la apuesta no se mueve y se juzga con la rápida, que es la única que habrá en mayo.
 
 ### Las que quedan cerradas
 
@@ -280,11 +287,12 @@ Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con
 | El precio de otra verdura, al azar | de −0,4 a 0,4 en 20 vueltas |
 | **Enero a octubre de 2026** | **4,3.** Se escribió antes que caería entre 1,1 y 8,1 |
 
-**Las dos frases firmadas, y van juntas** ([`menos-llega.json`](../../../python/enso/data/cadenas/menos-llega.json)):
+**Las dos frases firmadas, y van juntas** ([`partes/menos-llega.json`](../../../python/enso/data/cadenas/partes/menos-llega.json)):
 
 * «En promedio de otras 25 verduras, cuando una semana llega a Lima 10 % menos, a la semana siguiente el precio al por mayor suele estar 3 % o más por encima del de antes de la falta.» «Otras» importa: al lado de la papa o el
   limón, sin esa palabra se leería como si fuera de ellos.
-* «Si después vuelve a llegar lo de siempre, a las cuatro semanas esa alza ya no se nota.» La falta vieja pesa 3,2, 2,3, 1,1 y 0,1 a una, dos, tres y cuatro semanas. Nunca sola, y nunca al lado del limón.
+* «Si después vuelve a llegar lo de siempre, a las cuatro semanas esa alza ya no se nota.» La falta vieja pesa 3,2, 2,3, 1,1 y 0,1 a una, dos, tres y cuatro semanas (con el otro programa, 3,1, 2,0, 0,9 y 0,0). Nunca sola, y nunca al lado del limón.
+  Es de una falta de una sola semana. Si sigue faltando 10 % o más, el precio sigue subiendo: 10,8, 14,6, 17,1 y 17,6 % en esas semanas, en la cuenta de quien valida. Por eso la línea que baja no se dibuja al lado de algo que todavía falta.
 
 **Dos cosas que no se dicen, porque 2026 cayó fuera de lo escrito antes:**
 
@@ -358,3 +366,90 @@ que venía poco. Es otra razón para no decir «efecto».
   aquí no se puede separar, medido.
 
 **Lo que se paga.** 2026 queda gastado para esta pregunta. Y es un promedio de 25: van de 0,1 (camote) a 12,4 (apio), y la cifra de una sola no se publica.
+
+## 8. Lleva un mes al doble de lo usual: ¿cuánto dura?
+
+Quien compra para un comedor o un hospital decide por meses, y el pronóstico llega a unas semanas. Desde la semana del 7 de diciembre de 2026 la papa promedia en cuatro semanas el doble de lo usual, y otras 17 verduras entraron en lo
+mismo desde agosto. Programas: [`temporadas_caras.py`](../../../python/enso/cadenas/temporadas_caras.py), la cuenta, y [`caras_hoy.py`](../../../python/enso/cadenas/caras_hoy.py), lo que sale cada día.
+
+**Las reglas se escribieron el 1 de enero de 2027, antes de mirar cuánto duró ninguna.**
+
+| Qué | Definición |
+|---|---|
+| Lo usual | La mediana, entre los años de antes, del precio de esas mismas nueve semanas del año. Solo lo de antes del alza, para que no se cuente a sí misma |
+| Temporada cara | La primera semana en que el promedio de cuatro semanas llega al doble, sin otra así en las trece de antes |
+| Cuáles | 31 verduras más papa, cebolla, limón, tomate y zanahoria, al por mayor en Lima. SIEA desde 2019 y precios del propio mercado antes, en soles de hoy |
+| Años | La cuenta, de 2017 a junio de 2025: 40 con precio a los seis meses. El examen, las 10 que empezaron de julio de 2025 a junio de 2026 |
+| Con una que fallara, nada | Menos de 30 casos o de 12 trimestres; un rango de la del medio que fuera de «volvió» a «sigue al doble»; que un año, una verdura, la raya de 1,75, las dos encuestas o las que tardan en crecer la sacaran de ese rango |
+
+### Qué salió: la mitad vuelve en seis meses, y una de cada siete no
+
+Abierta una vez. Pasó las seis condiciones. Quien valida la repitió con otro programa.
+
+| Cuántas veces lo usual costaba la del medio | Esta cuenta | La de quien valida |
+|---|---|---|
+| A los tres meses | 1,32 (0,97 a 1,71) | 1,41 |
+| **A los seis** | **0,98 (0,80 a 1,29)** | **0,98 (0,84 a 1,17)** |
+| Al año | 0,99 (0,79 a 1,35) | |
+| A los seis, 8 de cada 10 estaban entre | 0,66 y 2,03 | |
+
+* **El examen: 8 de 10 cayeron en esa banda,** en los dos programas. Con 5 o menos la frase no salía. Las dos de afuera son las últimas en empezar, el apio y la caigua, y sus seis meses terminaron dentro de este El Niño: 3,9 y 2,6 veces.
+* **Con las 50 juntas,** 26 costaban lo usual o menos y 7 seguían al doble, otra vez en los dos.
+* **Las que tardan en crecer vuelven más despacio.** Son 20 casos de las que necesitan 115 días o más de la siembra a la cosecha: a los tres meses, la del medio iba en 1,5; a los seis, en 1,15, y 13 costaban como mucho un cuarto más que lo usual.
+* **No hay vaivén que se vea.** Un año después, 2,9 de cada 10 costaban 0,8 veces lo usual o menos, contra 2,4 en una semana cualquiera: no se dice que después de una temporada cara sobre.
+
+**Las frases firmadas** ([`temporadas-caras.json`](../../../python/enso/data/cadenas/temporadas-caras.json)):
+
+* «Otras 50 veces que una verdura costó el doble de lo usual durante un mes, seis meses después la mitad ya costaba lo de siempre o menos, y 7 seguían al doble.» Dice «la mitad» y no «la del medio», que nadie lee bien de apuro.
+* Siempre al lado de la papa, la cebolla y el tomate: «De las 20 que tardan casi cuatro meses o más en crecer, 13 costaban como mucho un cuarto más que lo usual, y 3 seguían al doble. A los tres meses, la mitad costaba 1,5 veces lo usual o más.»
+* «En 23 de las 50 había El Niño a los seis meses, y 11 ya costaban lo de siempre o menos. En casi todas era más débil que el de ahora.» **Siempre al lado de la primera.** Abajo, de dónde sale.
+* «Las dos últimas, de abril y mayo de 2026, costaban más a los seis meses que al empezar: apio y caigua.» No «siguen caras»: la caigua había vuelto a 1,2 a los tres meses y subió otra vez.
+
+**Nunca al lado del limón.** De sus cinco temporadas, las dos que empezaron en marzo de un año de lluvia, 2017 y 2023, estaban en 0,9 y 1,2 a los tres meses, y en 3,2 y 4,0 a los seis: la segunda falta, la de setiembre.
+
+### ¿Y si El Niño sigue?
+
+La regla se escribió el 1 de enero de 2027, ya con la lista de las 50 a la vista y antes de cruzarla con el mar. El Niño es el índice costero del ENFEN (ICEN) sobre 0,5 tres meses seguidos o más; noviembre y diciembre de 2026 no estaban publicados y se tomaron
+como cálidos, igual que el ENFEN. Quien valida lo repitió: «no se ve que dure más».
+
+| A los seis meses | Casos | La del medio | Lo usual o menos | Al doble |
+|---|---|---|---|---|
+| Había El Niño | 23 | 1,01 | 11 | 4 |
+| No había o ya había terminado | 27 | entre 0,92 y 0,98 | 15 | 3 |
+
+* **1,05 veces no es diferencia:** con los calendarios de El Niño de otros años sale eso o más en 30 de 63.
+* **Y contesta solo la mitad de la pregunta.** De las 23, cuatro llegaron a los seis meses con el mar tan caliente como para llamarlo extraordinario, las cuatro en este El Niño: 0,9, 0,9, 2,6 y 3,9 veces. Y en 12 El Niño empezó después que el precio: por eso «había» y no «seguía». Por eso la frase dice que casi todas se contaron con uno más débil.
+* **Al año es una pista y nada más:** 1,48 contra 0,95, pero sale en 12 de 62 calendarios. Se sabrá con las 18 que empezaron de agosto a diciembre de 2026, entre agosto y diciembre de 2027.
+
+**1998, el que más se parece en fuerza.** El INEI trae los precios del Mercado Mayorista N.° 1 de Lima, por mes, desde 1995. Doce verduras y raíces contra el mismo mes de 1995 y 1996, sin la inflación:
+
+| 1998 | ene | feb | mar | abr | may | jun | jul | ago | set | oct | nov | dic |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| La del medio, % sobre lo usual | 0 | 1 | 33 | 90 | 74 | 89 | 36 | 21 | −1 | −11 | −5 | −4 |
+| **Papa blanca** | 11 | −1 | 45 | 63 | 82 | 97 | 126 | **134** | 132 | 55 | 1 | −9 |
+| Un cuarto más o más, de 12 | 3 | 4 | 6 | 8 | 8 | 9 | 6 | 6 | 4 | 3 | 4 | 4 |
+
+* **El mar llegó a lo más caliente en noviembre de 1997 y la comida, de cinco a diez meses después.** Firmado: «En 1998, en el mercado mayorista de Lima, lo más caro fue de abril a junio: cada mes, 8 o 9 de doce verduras y raíces costaron al menos un cuarto más que lo usual. En setiembre ya eran cuatro, y una era la papa, a más del doble. En noviembre la papa volvió a lo de siempre.»
+* **Siempre con 2023 detrás:** «En 2023 fue distinto: en octubre, con El Niño todavía ahí, la mitad ya costaba lo de siempre o menos.» Son dos casos con dos formas: se cuentan y no se promete. Por eso no dice «suele».
+* **Lo usual son dos años.** Con uno solo de los dos, de abril a junio sale de 51 a 105 % más. En todo el país ([cuadro 12.25](https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap12/cap12025.htm)) empieza el mismo mes, sube menos (de 25 a 40 %) y dura hasta setiembre: no se ponen juntos.
+* **De afuera, el mismo momento:** en cuatro El Niño costeros fuertes, los alimentos frescos llegan a lo más alto al terminar el primer año ([FMI 2025/144](https://www.imf.org/en/publications/wp/issues/2025/07/25/building-macroeconomic-resilience-to-natural-disasters-and-persistent-temperature-changes-568891)).
+
+### Cómo se va sola
+
+**Este año puede ser distinto, y hay señales.** De las 10 del examen, seis ya cumplieron un año, y ese día las seis estaban sobre lo usual: de 1,5 a 3,9 veces. Nunca hubo 18 comienzos en cinco meses. Por eso la frase no espera a que alguien la saque:
+
+* Cada una de las que empezaron desde julio de 2026 se mira al cumplir 13 y 26 semanas, contra la banda de las 40 primeras (de 0,83 a 2,05, y de 0,66 a 2,03). Si caben tan pocas que por azar pasaría menos de una de cada cien veces, no sale
+  nada, y el estado de la ronda dice por qué.
+* **Una de cada cien y no de cada veinte,** que era lo escrito: mirando cada vez que otra cumple, con veinte se iría una frase cierta de 20 a 39 veces de cada 100; con cien, de 4 a 23. Una en que de verdad solo cupiera la mitad se iría de 83 a 90.
+  La cuenta y el cambio son de quien valida.
+* El 1 de enero de 2027, cinco habían cumplido 13 semanas y cuatro cabían. La de afuera es el poro: 4,6 veces.
+
+**La prueba con fecha:** las 18, a los seis meses de cada una, hasta junio de 2027. **La papa, el 7 de junio.** Si no cabe, se dice.
+
+### Por qué un especialista lo rechazaría
+
+1. **«Escoges lo que está carísimo: por fuerza baja.»** `Trade-off:` cierto, y quien compra está mirando eso mismo. Por eso se cuenta lo que pasó y no se dice por qué.
+2. **«Cincuenta casos no son cincuenta.»** `Fixed:` cuentan juntos los del mismo trimestre, 18 en las primeras 40, y el rango sale de ahí (`test_cadenas_temporadas_caras.py`).
+3. **«La mitad consuela, y este año no se parece a ninguno.»** `Fixed:` van al lado las 7 que siguieron al doble, las dos últimas y que casi todas se contaron con un El Niño más débil, y la frase se va sola si este año deja de caber (`test_cadenas_caras_hoy.py`, `test_cadenas_ronda.py`).
+4. **«Un culantro no es una papa.»** `Fixed:` la cuenta de las que tardan en crecer va siempre al lado, y la página rechaza una sin la otra (`cadenas-documento.test.mjs`).
+5. **«Las 18 de este año comparten una misma causa.»** `Gap:` la regla que saca la frase las cuenta como sueltas, así que se iría antes de lo debido. Se prefiere ese error al otro.

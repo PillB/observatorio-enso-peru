@@ -1,10 +1,10 @@
 """Llueve fuerte en la costa de Piura en verano y en setiembre falta limón: los años en que pasó, y cómo va este. La lista ``repeticiones`` del documento.
 
-Cuando de enero a abril caen ``UMBRAL`` milímetros o más en la provincia de Sullana, la cosecha de agosto y setiembre suele ser menor. Es una asociación de cuatro casos,
+Cuando de enero a abril caen ``UMBRAL`` milímetros o más en la provincia de Sullana, la cosecha de agosto y setiembre suele ser menor. Es una asociación de seis casos,
 firmada por quien valida (``docs/tablero/cadenas/metodos.md``, sección 5). Cada semana de lluvia cuenta en el mes en que empieza, y en el año si empieza de enero a abril.
 
-Lo que no cambia viene con el código, en ``FIJO``: la lluvia por semana desde noviembre de 2006, la cosecha del país por mes, la frase y su firma. La ronda le pone encima lo
-que va llegando. Los años los elige la regla; si pasa uno que la frase no nombra, se detiene y lo dice: falta volver a contar.
+Lo que no cambia viene con el código, en ``FIJO``: la lluvia por semana desde noviembre de 2000, la cosecha del país por mes desde enero de 2000, la frase y su firma. La ronda le pone encima lo
+que va llegando. Las dos lluvias son la versión rápida de la NASA: la definitiva de un año llega meses después y da otra cifra, de 0,7 a 2,2 veces. Los años los elige la regla; si pasa uno que la frase no nombra, se detiene y lo dice: falta volver a contar.
 
 La **apuesta** se escribió el 1 de enero de 2027, antes de que hubiera un dato de ese año, y aquí queda como programa: ``apuesta`` y, la del precio, ``apuesta_del_precio``.
 """
@@ -26,14 +26,14 @@ from .inflacion import carga as carga_ipc
 from .refresco import ESCALA, Clave, Dato, Filas, FuenteCambio
 
 FIJO = Path(__file__).resolve().parents[1] / "data" / "cadenas" / "limon-lluvia.json"
-#: La lluvia que la ronda ya guarda: la del satélite en los campos de limón. Con la de todos los cultivos salen los mismos cuatro años.
+#: La lluvia que la ronda ya guarda: la del satélite en los campos de limón. Con la de todos los cultivos salen los mismos seis años.
 LLUVIA, LLUEVE, SULLANA = "clima-lluvia-imerg-alimento.csv.gz", "lluvia.total.imerg-limon", "2006"
 LLEGA, LLEGADA, LIMA = "siea-ingreso.csv.gz", "ingreso.limon", "lima-mayor"
 COSECHA, SERIE, PAIS, CODIGO = "bcrp-limon", "cosecha.limon", "PE", "PN01788AM"
 URL = f"https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{CODIGO}/json/2007-1/"
 NOMBRE = "Producción agropecuaria (miles de toneladas) - Agrícola - Limón"
-#: Desde 2007 ningún año tuvo de 319 a 518 mm: con cualquier raya entre esos dos números salen los mismos años.
-UMBRAL, MESES, PRIMERO = 400, (1, 4), 2007
+#: Desde 2001 ningún año tuvo de 329 a 509 mm: con cualquier raya entre esos dos números salen los mismos años.
+UMBRAL, MESES, PRIMERO = 400, (1, 4), 2001
 SEMANA, CERCA = timedelta(days=7), 3
 #: Lo que se pide para dar por cumplida la apuesta, en %. Cada mes necesita 8 de cada 10 días con dato.
 PIDE, PIDE_MES_A_MES, DIAS = -20, -25, 0.8
@@ -135,7 +135,7 @@ def _lo_que_dice(anos: list[dict], cosechas: list[dict]) -> list[int]:
     """Los números de la frase de los secos, en su orden: entre cuánto y cuánto faltó en los años de la raya, cuántos secos hay, y en cuáles de ellos faltó tanto y cuánto."""
     con_lluvia = [_falto(sum(a["cosecha"][7:9]), sum(a["usual"][7:9])) for a in anos]
     secos = [(x["ano"], f) for x in cosechas if (f := _falto(x["hay"], x["usual"])) >= min(con_lluvia)]
-    return [min(con_lluvia), max(con_lluvia), len(cosechas), *(n for uno in secos for n in uno)]
+    return [min(con_lluvia), max(con_lluvia), len(cosechas), *(a for a, _ in secos), *(f for _, f in secos)]
 
 
 def _numeros(frase: str) -> list[int]:
@@ -143,16 +143,22 @@ def _numeros(frase: str) -> list[int]:
 
 
 def _antes(x: Lluvia, fijo: dict, anio: int) -> dict:
-    """Noviembre y diciembre de antes, contra los de todos los años desde 1998. La frase sale solo mientras es cierta: el año que viene, lo más alto será lo de este."""
+    """Noviembre y diciembre de antes, contra los de todos los años desde 2000. La frase sale solo mientras es cierta: el año que viene, lo más alto será lo de este."""
     firmado, temporada = fijo["antes"], lambda a: sum(v or 0 for v in x.meses(a + 1)[:2])
     mayor = max([firmado["mayor"], *(round(temporada(a)) for a in range(firmado["hasta"] + 1, anio - 1))])
     desde, raya = _numeros(firmado["frase"])
     return {"desde": desde, "mayor": mayor, "frase": firmado["frase"] if mayor <= raya < temporada(anio - 1) else None}
 
 
+def _con_cosecha(fijo: dict, secos: list[int]) -> list[int]:
+    """Los secos de la cosecha. 2000 no está entre los de la lluvia porque la de la NASA empieza en junio; PISCO le da 52 mm de enero a abril, y 201 o más a los seis de la raya."""
+    return [*fijo["secosSinNasa"], *secos]
+
+
 def _los_secos(x: Lluvia, fijo: dict, cosecha: PorMes, secos: list[int], anos: list[dict]) -> dict:
     """``frase``: lo firmado de ellos. El BCRP corrige meses: si ya no son esos años, no va."""
-    cosechas = [c for a in secos if (c := _dos_meses(cosecha, secos, a))]
+    todos = _con_cosecha(fijo, secos)
+    cosechas = [c for a in todos if (c := _dos_meses(cosecha, todos, a))]
     dice = _lo_que_dice(anos, cosechas) == _numeros(fijo["fraseSecos"])
     return {"anos": len(secos), "semanas": _lo_mas_seco(x, secos), "cosechas": cosechas, "frase": fijo["fraseSecos"] if dice else None}
 
@@ -197,7 +203,7 @@ def apuesta(llega: PorDia, anio: int, secos: list[int], corte: date) -> dict:
     """``primera``: en agosto y setiembre llega a Lima por día 20 % menos limón, o más, que de mayo a julio. Se sabe en octubre.
 
     ``segunda``: dos meses seguidos, de mayo a agosto, con 25 % menos que esos mismos meses de los tres años secos de antes. Se sabe en setiembre. Va aparte porque a Sullana ya le
-    habían caído 590 mm antes de enero, lo que no pasó en ningún año desde 1998: si el limón falta antes, mayo a julio ya no sirven de comparación. Setiembre y octubre no
+    habían caído 590 mm antes de enero, lo que no pasó en ningún año desde 2000: si el limón falta antes, mayo a julio ya no sirven de comparación. Setiembre y octubre no
     entran: esa falta ya la mira la primera, y serían dos oportunidades más de acertar por suerte. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y no
     cuenta como la quinta vez. No va a la pantalla."""
     return {"primera": _resultado(_contra(_al_dia(llega, anio, (8, 9)), _al_dia(llega, anio, (5, 6, 7))), PIDE) if corte >= date(anio, 9, 30) else None,
@@ -250,9 +256,13 @@ def _misma_escala(firmada: PorDia, llega: PorDia) -> None:
         raise FuenteCambio(f"la cosecha de limón del BCRP vino multiplicada por {veces:.3g} en los meses que ya se tenían")
 
 
+def _seguidos(x: dict) -> PorDia:
+    """Un valor por mes. Hasta 2006 son los informes mensuales del INEI, con una décima; desde 2007, la serie del BCRP. En 2007, donde están los dos, se separan 2,2 % o menos."""
+    return {_mas(date.fromisoformat(x["desde"]), k): v for k, v in enumerate(x["miles"])}
+
+
 def _cosecha(carpeta: Path, fijo: dict) -> PorMes:
-    primero, llega = date.fromisoformat(fijo["cosecha"]["desde"]), _leida(carpeta / f"{COSECHA}.csv.gz", SERIE, PAIS)
-    firmada = {_mas(primero, k): v for k, v in enumerate(fijo["cosecha"]["miles"])}
+    firmada, llega = _seguidos(fijo["cosecha"]), _leida(carpeta / f"{COSECHA}.csv.gz", SERIE, PAIS)
     _misma_escala(firmada, llega)
     return {(m.year, m.month): v for m, v in {**firmada, **llega}.items()}
 
@@ -283,9 +293,9 @@ def arma(carpeta: Path, corte: date, ruta: Path = FIJO) -> dict:
     x, cosecha = _lluvia(carpeta, fijo, corte), _cosecha(carpeta, fijo)
     secos, mojados = _secos(x, anio), [a for a in range(PRIMERO, anio) if x.suma(a) >= UMBRAL]
     _nombra(fijo["frase"], mojados)
-    anos = [{"ano": a, **_del_anio(x, cosecha, secos, a)} for a in mojados]
+    anos = [{"ano": a, **_del_anio(x, cosecha, _con_cosecha(fijo, secos), a)} for a in mojados]
     return {"repeticiones": [{
         "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", **{k: fijo[k] for k in ("firma", "frase", "hecha", "fuenteLluvia", "fuenteCosecha")},
-        "lugar": SULLANA, "nombre": "Sullana", "zona": "Piura", "umbral": UMBRAL, "mesesDeLluvia": [*MESES], "anos": anos,
+        "lugar": SULLANA, "nombre": "Sullana", "zona": "Piura", "umbral": UMBRAL, "desde": PRIMERO, "mesesDeLluvia": [*MESES], "anos": anos,
         "secos": _los_secos(x, fijo, cosecha, secos, anos), "ahora": _ahora(x, fijo, cosecha, secos, anio, lambda: _apuestas(carpeta, anio, secos, corte)),
         "precio": _lo_que_costo(fijo, anio)}]}

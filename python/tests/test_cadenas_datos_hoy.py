@@ -102,6 +102,23 @@ def test_el_kilometro_es_el_de_la_via_nacional_y_no_el_de_la_concesion(suyo, sec
     assert _reporte(km_inicio=suyo, sector=sector).km == km
 
 
+@pytest.mark.parametrize("evento,ocurrencia,es,origen", [(*x, "Acción humana") for x in [
+    ("Obstrucción por disturbio social/huelga/paro", "", True), ("", "Debido a la huelga indefinida de transportistas se interrumpió el tránsito.", True),
+    ("", "Debido al Paro Nacional los manifestantes cerraron la vía.", True), ("", "Debido al paro de 48 horas, se interrumpió el tránsito.", True),
+    ("Accidente de tránsito", "Debido al despiste de un semirremolque se paró el tránsito.", False), ("Vandalismo / Daño por negligencia a terceros", "Debido a la acción humana registrada en el sector.", False),
+    ("Huaico", "El bloqueo de la vía por un derrumbe interrumpió el paso. El conductor no paro a tiempo.", False), ("", "", False)]] + [("", "", True, "Conflicto social")])
+def test_un_corte_es_de_una_protesta_solo_si_el_reporte_lo_dice(evento, ocurrencia, es, origen):
+    """«Acción humana» junta protestas con choques y daños: con esa palabra sola no se sabe, y no se marca."""
+    corte = _reporte(evento=evento, origen=origen, ocurrencia=ocurrencia)
+    assert corte.protesta is es
+    camino = c.Camino({corte.lugar: frozenset([corte.via])}, [corte.punto, corte.punto])
+    assert [x.get("protesta", "callado") for x in c._en_la_usual([camino], [corte])] == [True if es else "callado"]
+
+
+def test_ningun_corte_del_31_de_diciembre_es_de_una_protesta():
+    assert not any(x.protesta for estado in ("interrumpido", "restringido") for x in c.cortes(VIAS, estado)[0])
+
+
 def test_un_corte_sin_via_o_sin_provincia_se_cuenta_aparte():
     crudo = VIAS.replace("PE-1N,", ",").replace("100902", "")
     hay, sin = c.cortes(crudo)
@@ -162,14 +179,28 @@ def test_de_donde_viene_y_que_tiene_cortado():
 
 
 def test_la_parte_de_cada_provincia_no_salta_en_la_semana_de_la_fiesta():
-    """Arequipa manda 75 de cada 100 en la época; en las cinco semanas de Año Nuevo mandó 50. Con las 25 vecinas son (20 × 75 + 5 × 50) / 25 = 70."""
-    de, total = _semanas(_0401=75.0, _0402=25.0), _semanas(_x=100.0)["x"]
+    """Camaná manda 75 de cada 100 en la época; en las cinco semanas de Año Nuevo mandó 50. Con las 25 vecinas son (20 × 75 + 5 × 50) / 25 = 70."""
+    de, total = _semanas(_0401=25.0, _0402=75.0), _semanas(_x=100.0)["x"]
     for s in de["0401"]:
         if origenes.fiesta(s) == "Año Nuevo":
             de["0401"][s] = de["0402"][s] = 50.0
     assert origenes.fiesta(HOY - timedelta(days=HOY.weekday())) == "Año Nuevo" and list(de["0401"].values()).count(50.0) == 5
     sale = c.arma("cebolla", HOY, de, total, c.caminos(RUTAS, LINEAS), [], [])
-    assert [(o["lugar"], o["parte"]) for o in sale["origenes"]] == [("0401", 70.0), ("0402", 30.0), ("otros", 0.0)]
+    assert [(o["lugar"], o["parte"]) for o in sale["origenes"]] == [("0402", 70.0), ("0401", 30.0), ("otros", 0.0)]
+
+
+@pytest.mark.parametrize("mando, sale", [([0, 0, 0, 4.0], True), ([0, 0, 0, 3.9], False), ([1.0, 1.0, 1.0, 1.0], True), ([0, 0, 0, 0], False)])
+def test_el_que_no_suele_mandar_y_ahora_manda_sale_con_sus_cortes(mando, sale):
+    """De 0402 no venía nada en la época. Desde 1 de cada 100 en las últimas cuatro semanas enteras, su vía cortada se ve. Lo de la quinta semana de atrás no cuenta. Y 0401, que
+    suele mandarlo todo y en esas semanas no mandó nada, sigue ahí."""
+    lunes = HOY - timedelta(days=HOY.weekday())
+    de, total = _semanas(_0401=100.0), _semanas(_x=100.0)["x"]
+    ultimas = [lunes - timedelta(days=7 * n) for n in (5, 4, 3, 2, 1)]
+    total |= dict.fromkeys(ultimas, 100.0)
+    de["0402"] = dict(zip(ultimas, [90.0, *mando]))
+    salen = {o["lugar"]: o for o in c.arma("cebolla", HOY, de, total, c.caminos(RUTAS, LINEAS), [_corte()], [])["origenes"]}
+    assert ("0402" in salen) == sale and salen["0401"]["parte"] == 100.0
+    assert not sale or (salen["0402"]["parte"], len(salen["0402"]["cortes"])) == (0.0, 1)
 
 
 POR_LA_SIERRA = _corte("PE-3S", "0301", (-72.9, -13.6))

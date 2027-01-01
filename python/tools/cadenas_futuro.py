@@ -19,12 +19,13 @@ import shutil
 import sys
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Callable, Iterable
 
 import httpx
 
-from enso.cadenas import pronostico_canasta_sello, ronda
+from enso.cadenas import datos_riego, pronostico_canasta_sello, pronostico_sello, refresco, ronda
 from enso.cadenas.refresco import Clave, Dato, Filas
 from enso.tablero.alimentos_refresco import Fuente
 
@@ -88,6 +89,20 @@ def movida(parte: dict, hoy: date) -> dict:
     return sale
 
 
+def guardado(origen: Path, archivo: str) -> Filas:
+    """Como lo lee la ronda: lo que viene con el código y, encima, lo de la rama. El canal puede no estar en la rama: su fuente no siempre contesta."""
+    fijo = cadenas_refresca.FIJOS / f"{archivo}.csv.gz"
+    return (refresco.lee(fijo) if fijo.exists() else {}) | ronda.historia(origen, archivo)
+
+
+def entera(origen: Path, archivo: str, fin: date) -> Filas:
+    """El canal se mide cada día; las demás que se bajan enteras, cada mes."""
+    filas = guardado(origen, archivo)
+    if archivo != datos_riego.ARCHIVO:
+        return por_mes(filas, fin)
+    return {Clave(s, lugar, str(dia)): Dato(v, str(sale)) for suyas in por_dia(filas, fin).values() for s, lugar, dia, v, sale in suyas}
+
+
 # --- Las mismas piezas, con fuentes inventadas ----------------------------------------------------------------------------------
 
 class Mundo:
@@ -96,7 +111,7 @@ class Mundo:
     def __init__(self, origen: Path, archivos: Iterable[str], fin: date):
         self.origen = origen
         self.dias = {a: por_dia(ronda.historia(origen, a), fin) for a in archivos}
-        self.meses = {i: por_mes(ronda.historia(origen, i), fin) for i in ronda.ENTERAS}
+        self.meses = {i: entera(origen, i, fin) for i in ronda.ENTERAS}
 
     def _de_dias(self, f: ronda.DeDias, hoy: date) -> ronda.DeDias:
         def lee(desde: date, hasta: date) -> dict[str, list[tuple]]:
@@ -112,7 +127,14 @@ class Mundo:
 
     def piezas(self, p: ronda.Piezas, hoy: date, sella: bool) -> ronda.Piezas:
         p = p._replace(de_dias=[self._de_dias(f, hoy) for f in p.de_dias], otras=[self._otra(f, hoy) for f in p.otras], reemplazo=None)
-        return p if sella else p._replace(firma=lambda datos, rama, lunes: None, sella=_en_blanco("sellos"), sella_canasta=_en_blanco(pronostico_canasta_sello.SELLOS))
+        if sella:  # con la hora de esa fecha: un sello no acepta una semana que no ha empezado
+            return p._replace(sella=partial(pronostico_sello.en_la_rama, ahora=a_las_diez(hoy)), sella_canasta=partial(pronostico_canasta_sello.en_la_rama, ahora=a_las_diez(hoy)))
+        return p._replace(firma=lambda datos, rama, lunes: None, sella=_en_blanco("sellos"), sella_canasta=_en_blanco(pronostico_canasta_sello.SELLOS))
+
+
+def a_las_diez(hoy: date) -> datetime:
+    """De la mañana, en Lima."""
+    return datetime(hoy.year, hoy.month, hoy.day, 15, tzinfo=UTC)
 
 
 def _en_blanco(sellos: str) -> Callable[[Path, Path, date], None]:
@@ -135,7 +157,7 @@ def corre(origen: Path, sale: Path, fechas: list[date], reales: Reales, sella: b
     shutil.copytree(origen, rama)
     mundo, mal = Mundo(origen, {a for f in reales(rama, fechas[0]).de_dias for a in f.archivos}, fechas[-1]), {}
     for hoy in fechas:
-        estado = ronda.corre(rama, mundo.piezas(reales(rama, hoy), hoy, sella), datetime(hoy.year, hoy.month, hoy.day, 15, tzinfo=UTC))
+        estado = ronda.corre(rama, mundo.piezas(reales(rama, hoy), hoy, sella), a_las_diez(hoy))
         shutil.copyfile(rama / "cadenas.json", sale / f"{hoy}.json")
         mal[hoy] = _mal(estado, json.loads((rama / "cadenas.json").read_text(encoding="utf-8"))["datosHasta"], hoy)
         print(f"{hoy}: {'; '.join(mal[hoy]) or 'al día'}", flush=True)

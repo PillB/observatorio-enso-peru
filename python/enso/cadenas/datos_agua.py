@@ -6,7 +6,8 @@
 
 Un hueco no se escribe. Lo que se quita, y por qué:
 
-* **Un día que salta solo** y al día siguiente vuelve: una cifra mal escrita. El 30 de septiembre de 2026 las de Bamputañe y Chalhuanca están cambiadas entre sí.
+* **Un día que salta solo** y al día siguiente vuelve: una cifra mal escrita. El 30 de septiembre de 2026 las de Bamputañe y Chalhuanca están cambiadas entre sí. En Poechos se queda
+  si el mismo informe dice que ese día cambió eso: el 7 de diciembre de 2026 soltó 68 hm³ y el 8 recuperó 52.
 * **El mismo volumen más de 60 días seguidos,** si no es cero: nadie lo midió (Chalhuanca, de marzo a septiembre de 2011).
 * **El año en que llovió casi todos los días del invierno.** De 2005 a 2007 la columna de lluvia de Condoroma trae otra cosa: entre 2 y 7 mm cada día del año, como su evaporación.
 * **El río Chili no es una casilla, es la suma de tres** (central, compuerta y aliviadero). La de la central dice cero 22 días en que el agua salió por la compuerta.
@@ -69,8 +70,9 @@ def sin_islas(dias: PorDia) -> PorDia:
     return {d: dias[d] for a, d, s in zip([date.min, *orden], orden, [*orden[1:], date.max]) if min(d - a, s - d) <= ISLA}
 
 
-def volumen(dias: PorDia) -> PorDia:
-    return sin_congelados(sin_saltos(sin_islas(dias), SALTO * max(dias.values(), default=0)))
+def volumen(dias: PorDia, ciertos: Iterable[date] = ()) -> PorDia:
+    """``ciertos``: los días que se quedan aunque salten, porque otra cifra los confirma."""
+    return sin_congelados(sin_saltos(sin_islas(dias), SALTO * max(dias.values(), default=0)) | {d: dias[d] for d in ciertos})
 
 
 def _llueve_en_invierno(dias: PorDia, anio: int) -> bool:
@@ -193,6 +195,20 @@ def _cuadra(filas: Mapping[ext_pechp.Clave, dict]) -> bool:
     return None in (entra, sale, cambio) or abs((entra - sale) * ext_pechp.HM3_POR_M3S - cambio) <= ext_pechp.DESCUADRE
 
 
+#: Lo que el operador dice que cambió el volumen de Poechos desde la mañana anterior, en hm³. No se publica: sirve para saber si un salto ocurrió.
+CAMBIA = "cambia.poechos"
+
+
+def _cambio(filas: Mapping[ext_pechp.Clave, dict], dia: date) -> dict[str, tuple[date, float]]:
+    v = ext_pechp._valor(filas[ext_pechp.CAMBIO]["PROMEDIO24H"]) if ext_pechp.CAMBIO in filas else None
+    return {} if v is None else {CAMBIA: (dia, v)}
+
+
+def que_cuadran(dias: PorDia, cambios: PorDia) -> set[date]:
+    """Los días en que el volumen se movió lo que el operador dice. De los nueve saltos de Poechos de 2016 a 2026, siete; en los otros dos se movió 48 y 100 y él dice 3 y 2."""
+    return {d for d, c in cambios.items() if {d, d - UN_DIA} <= dias.keys() and abs(dias[d] - dias[d - UN_DIA] - c) <= ext_pechp.DESCUADRE}
+
+
 REDONDEO = 1.05
 
 
@@ -223,7 +239,11 @@ def informe(cuerpo: bytes, pedido: date) -> Informe:
         raise FuenteCaida("dio el informe de otro día", f"{dia} en vez de {pedido}")
     vale = {m: _casilla(filas, m.clave, m.columna, m.unidad) for m in PIURA}
     vale |= dict.fromkeys([*_al_reves(vale), *_corridos(vale), *([] if _cuadra(filas) else [ENTRA])])
-    return dia, {m.serie: (dia + m.dia, v) for m, v in vale.items() if v is not None}
+    return dia, {m.serie: (dia + m.dia, v) for m, v in vale.items() if v is not None} | _cambio(filas, dia)
+
+
+def _volumen_de_poechos(dias: PorDia, cambios: PorDia) -> PorDia:
+    return volumen(dias, que_cuadran(dias, cambios))
 
 
 def piura(informes: Iterable[Informe]) -> Iterator[Fila]:
@@ -232,7 +252,8 @@ def piura(informes: Iterable[Informe]) -> Iterator[Fila]:
     for dia, dice in informes:
         for serie, (de, v) in dice.items():
             series[serie][de] = v, dia + UN_DIA
+    cambios = {d: v for d, (v, _) in series.pop(CAMBIA, {}).items()}
     for serie, dias in sorted(series.items()):
-        quedan = volumen({d: v for d, (v, _) in dias.items()}) if serie.startswith("embalse.") else dias
+        quedan = _volumen_de_poechos({d: v for d, (v, _) in dias.items()}, cambios) if serie.startswith("embalse.") else dias
         for d in sorted(quedan):
             yield Fila(serie, "20", d, dias[d][0], dias[d][1])

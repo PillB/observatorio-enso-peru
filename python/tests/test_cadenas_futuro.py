@@ -13,6 +13,7 @@ from test_cadenas_documento import carpeta  # noqa: E402, F401 — fixture
 from test_cadenas_ronda import mundo  # noqa: E402, F401 — fixture
 
 from enso.cadenas import ronda as r  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven  # noqa: E402
 from enso.cadenas.refresco import Clave, Dato  # noqa: E402
 from tools import cadenas_futuro as f  # noqa: E402
 
@@ -53,6 +54,14 @@ def test_lo_mensual_repite_el_ano_anterior_y_no_cambia_lo_que_ya_salio():
     assert salen[Clave("i", "PE", "2027-11-01")].publicado == "2027-12-01"
 
 
+def test_el_canal_sigue_dia_a_dia_aunque_la_rama_no_lo_traiga(tmp_path):
+    """El 1 de enero de 2027 su fuente no contestaba y la rama no lo tenía: el ensayo decía que esa fuente fallaría, y en la ronda de verdad no falla. Pasa por un 29 de febrero."""
+    fin = D("2028-03-02")
+    filas = f.entera(tmp_path, r.datos_riego.ARCHIVO, fin)
+    por_serie = {k.serie: sorted(x.fecha for x in filas if x.serie == k.serie) for k in filas}
+    assert por_serie and all(dias[-1] == str(fin) and "2028-02-29" in dias for dias in por_serie.values())
+
+
 def test_un_reporte_se_corre_entero_y_su_serie_sigue_donde_estaba():
     parte = {"nodos": [{"id": "vias", "hoy": {"valor": 22, "fecha": "2026-12-31"}, "serie": [["2026-12-30", 14], ["2026-12-31", 22]]}], "caminos": [{"fecha": "2026-12-31", "cortes": [{"desde": "2026-12-29", "que": "huaico"}]}]}
     sale = f.movida(parte, D("2027-01-04"))
@@ -73,6 +82,21 @@ def test_en_cada_fecha_solo_se_sabe_lo_que_ya_se_habia_publicado(mundo):  # noqa
     filas = sorted(itertools.chain(*p.de_dias[0].lee(desde, hoy).values()), key=lambda x: x[2])
     assert desde <= filas[0][2] <= filas[-1][2] < hoy and max(x[4] for x in filas) <= hoy
     assert max(d.publicado for d in p.otras[0].lee()["filas"].values()) <= str(hoy)
+
+
+def test_el_ensayo_de_un_lunes_sella_con_la_hora_de_ese_lunes(mundo, tmp_path, monkeypatch):  # noqa: F811
+    """Con el reloj de verdad, los dos sellos se negaban: «solo se sella ese lunes o el martes». Aquí no hay datos, así que se detienen después, por eso."""
+    mundo.corre()
+    lunes = D("2099-01-05")
+    for sello in (f.pronostico_sello, f.pronostico_canasta_sello):
+        monkeypatch.setattr(sello, "codigo", lambda: "el guardado")
+    p = f.Mundo(mundo.rama, [], D("2027-01-31")).piezas(mundo.piezas(), lunes, sella=True)
+    for hace, con_el_de_verdad in ((p.sella, f.pronostico_sello.en_la_rama), (p.sella_canasta, f.pronostico_canasta_sello.en_la_rama)):
+        with pytest.raises((ValueError, OSError)) as ensayo:
+            hace(tmp_path, tmp_path / "rama", lunes)
+        with pytest.raises(DatosNoSirven, match="solo se sella ese lunes o el martes"):
+            con_el_de_verdad(tmp_path, tmp_path / "rama", lunes)
+        assert "solo se sella" not in str(ensayo.value)
 
 
 @pytest.fixture

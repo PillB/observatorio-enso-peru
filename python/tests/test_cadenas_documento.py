@@ -536,6 +536,12 @@ def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
     assert len(d.cierres([_punto("700"), otro])) == cuantos
 
 
+@pytest.mark.parametrize(("son", "sale"), [((True, True), True), ((True, None), None), ((None, None), None)])
+def test_un_tramo_es_de_una_protesta_solo_si_lo_son_todos_sus_puntos(son, sale):
+    puntos = [{**_punto(km), **({"protesta": x} if x else {})} for km, x in zip(("709", "736"), son, strict=True)]
+    assert d.cierres(puntos)[0].get("protesta") is sale
+
+
 def test_los_limites_de_los_cultivos_entran_como_una_parte_y_sin_ella_no_estan(carpeta, tmp_path):
     doc = d.arma(carpeta, date(2026, 12, 27), AHORA)
     assert "limites" not in d.con_partes(doc, tmp_path)
@@ -548,12 +554,28 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
     def con(pronosticos, limites):
         return {"datosHasta": "2026-12-27", "pronosticos": [{"semanas": [{"fecha": "2026-12-06"}, {"fecha": f}]} for f in pronosticos], "limites": [{"hasta": f} for f in limites]}
     assert d.vigente(con(["2026-12-27", "2027-01-03"], ["2026-12-13", "2026-12-12", "2026-12-27", None])) == con(["2027-01-03"], ["2026-12-13", "2026-12-27", None])
-    for lista in ("sustitutos", "calendario"):
+    for lista in ("sustitutos", "caras", "calendario"):
         assert d.vigente({**con([], []), lista: [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})[lista] == [{"hasta": "2026-12-13"}]
 
 
-def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):
-    """En la fixture todo sale de Barranca."""
+@pytest.mark.parametrize("generado, publicable, queda", [("2027-01-13T04:59:00Z", True, True), ("2027-01-13T05:00:00Z", True, False), ("2027-01-05T15:00:00Z", False, False)])
+def test_la_probabilidad_de_subir_caduca_el_martes_y_el_pronostico_sigue(generado, publicable, queda):
+    """La medianoche es la de Lima. Y si lo que pasó desmintió al pronóstico, tampoco va su probabilidad."""
+    p = {"nodo": "consumo-limon", "publicable": publicable, "semanas": [{"fecha": "2027-01-10"}, {"fecha": "2027-01-31"}]}
+    sale = d.vigente({"datosHasta": "2027-01-10", "generado": generado, "pronosticos": [{**p, "alza": {"vale": "2027-01-12"}}]})["pronosticos"]
+    assert sale == [{**p, "alza": {"vale": "2027-01-12"}} if queda else p]
+
+
+@pytest.mark.parametrize(("generado", "sale"), [("2028-02-05T12:00:00Z", True), ("2028-02-06T04:59:00Z", True), ("2028-02-06T05:01:00Z", False)])
+def test_la_cuenta_de_cada_enero_se_va_sola_a_los_400_dias_y_no_se_lleva_la_pagina(carpeta, tmp_path, generado, sale):
+    """Viene con el código: si nadie la rehace, la revisión de la página rechazaría el documento entero. El día 400 es el 5 de febrero de 2028, en Lima."""
+    (tmp_path / "menos-llega.json").write_text(json.dumps({"menosLlega": {"hecha": "2027-01-01", "frase": "una"}}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, tmp_path)
+    assert ("menosLlega" in doc) == sale and doc["examen"] is None and len(doc["nodos"]) > 10
+
+
+def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_mando(carpeta, tmp_path):
+    """En la fixture todo sale de Barranca, y no hay tres años para decir cuánto suele."""
     (tmp_path / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-27", "origenes": [{"lugar": "1502", "parte": 11}]}]}), encoding="utf-8")
     assert d.con_partes(d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path)["caminos"][0]["origenes"] == [{"lugar": "1502", "parte": 11, "ahora": 100.0}]
 
@@ -579,17 +601,20 @@ def test_la_vuelta_solo_se_cuenta_donde_hay_que_darla_y_con_el_diesel_de_estos_d
     assert doc == {"datosHasta": "2026-12-27", "caminos": [{"nodo": "abasto-papa", "origenes": [{**origenes[0], **({"viaje": viaje} if sale else {})}, origenes[1]]}]}
 
 
-def test_cada_origen_dice_tambien_cuanto_pesa_ahora():
-    """Arequipa suele mandar 4 de cada 100 y en las últimas cuatro semanas mandó 20 de 100: 76 de otros y 4 que vinieron sin lugar. Lo de antes no cuenta."""
-    def lugar(codigo, *serie):
-        return {"lugar": codigo, "serie": list(serie)}
-    papa = {"nodo": "abasto-papa", "departamentos": [lugar("04", 900, 5, 5, None, 12), lugar("10", 0, 19, 19, 19, 17)], "sinLugar": [900, 1, 1, None, 2],
-            "provincias": [lugar("0401", 900, 5, 5, None, 10)]}
-    origenes = [{"lugar": "0401", "parte": 4}, {"lugar": "1001", "parte": 90}, {"lugar": "otros", "parte": 6}]
-    doc = {"origenes": [papa], "caminos": [{"nodo": "abasto-papa", "origenes": origenes}, {"nodo": "abasto-limon", "origenes": origenes}]}
-    sale = d._con_ahora(doc)["caminos"]
-    assert sale[0]["origenes"] == [{"lugar": "0401", "parte": 4, "ahora": 20.0}, *origenes[1:]] and sale[1] == doc["caminos"][1]
-    assert d._ahora({**papa, "departamentos": [], "sinLugar": [1, 0, 0, 0, 0]}) == {}, "cuatro semanas sin nada no se reparten"
+def test_cada_origen_dice_lo_mismo_que_la_tabla_en_sus_cuatro_semanas():
+    """Arequipa mandó 20 de las 100 toneladas de las últimas cuatro semanas: 76 son de otros y 4 vinieron sin lugar. En esas suele mandar 3 de las 120 de los departamentos.
+    Lo de antes no cuenta, y ``parte``, que es de las semanas de alrededor del reporte, no se toca."""
+    def lugar(codigo, serie, usual):
+        return {"lugar": codigo, "serie": serie, "usual": usual}
+    papa = {"nodo": "abasto-papa", "departamentos": [lugar("04", [900, 5, 5, None, 12], [800, 1, 1, 1, 2]), lugar("10", [0, 19, 19, 19, 17], [0, 30, 30, 30, 25])],
+            "sinLugar": [900, 1, 1, None, 2], "provincias": [lugar("0401", [900, 5, 5, None, 10], [800, 1, 1, 1, 0])]}
+    suyos = [{"lugar": "0401", "parte": 4}, {"lugar": "1001", "parte": 90}, {"lugar": "otros", "parte": 6}]
+    doc = {"origenes": [papa], "caminos": [{"nodo": "abasto-papa", "origenes": suyos}, {"nodo": "abasto-limon", "origenes": suyos}]}
+    sale = d._con_lo_que_pesan(doc)["caminos"]
+    assert sale[0]["origenes"] == [{"lugar": "0401", "parte": 4, "ahora": 20.0, "suele": 2.5}, *suyos[1:]] and sale[1] == doc["caminos"][1]
+    sin_llegar, sin_usual = ({**papa, "departamentos": [lugar("04", *de)], "sinLugar": [1, 0, 0, 0, 0]} for de in (([9, 0, 0, 0, 0], [9, 1, 1, 1, 1]), ([9, 20, 20, 20, 20], [None] * 5)))
+    assert d._pesan(sin_llegar) == {"0401": {"suele": 75.0}}, "cuatro semanas sin nada no se reparten"
+    assert d._pesan(sin_usual) == {"0401": {"ahora": 25.0}}, "sin tres años no se sabe cuánto suele"
 
 
 @pytest.fixture

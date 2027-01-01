@@ -29,7 +29,7 @@ def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None, **mas):
     fijo = {"hecha": "2027-01-01", "firma": "otro programa", "frase": frase or f"Cuando llueve suele haber menos. Pasó desde 2007: {nombra}.",
             "fuenteLluvia": {"institucion": "NASA", "url": "https://x"}, "fuenteCosecha": {"institucion": "BCRP", "url": "https://x"},
             "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]},
-            "fraseSecos": "Faltó de 17 a 50 %. De los otros 18, solo en 2015 faltó tanto: 20 %.", "antes": {"hasta": 2025, "mayor": 27, "frase": "Desde 1998, esos dos meses no habían pasado de 30 mm."},
+            "secosSinNasa": [], "fraseSecos": "Faltó de 17 a 50 %. De los otros 18, solo en 2015 faltó tanto: 20 %.", "antes": {"hasta": 2025, "mayor": 27, "frase": "Desde 1998, esos dos meses no habían pasado de 30 mm."},
             "precio": {"hasta": 2026, "soles": "2026-11", "frase": "En 2012 costó 5.", "anos": [{"ano": 2012, "soles": 5.0}, {"ano": 2013, "soles": 2.0}], "fuente": {}}, **mas}
     (tmp_path / "fijo.json").write_text(json.dumps(fijo), encoding="utf-8")
     return tmp_path / "fijo.json"
@@ -94,7 +94,15 @@ def test_de_los_secos_se_dice_cuantos_dieron_tan_poco_y_si_el_banco_corrige_la_f
 
 def test_un_seco_en_que_falto_justo_lo_mismo_que_en_el_menor_tambien_cuenta():
     con_lluvia = [{"cosecha": [0] * 7 + [hay, 0], "usual": [0] * 7 + [10, 0]} for hay in (8, 5)]
-    assert x._lo_que_dice(con_lluvia, [{"ano": a, "hay": hay, "usual": 10} for a, hay in ((2009, 8.1), (2013, 8.0), (2019, 3.0))]) == [20, 50, 3, 2013, 20, 2019, 70]
+    assert x._lo_que_dice(con_lluvia, [{"ano": a, "hay": hay, "usual": 10} for a, hay in ((2009, 8.1), (2013, 8.0), (2019, 3.0))]) == [20, 50, 3, 2013, 2019, 20, 70]
+
+
+def test_un_ano_seco_sin_lluvia_de_la_nasa_cuenta_en_la_cosecha_y_no_en_la_lluvia(tmp_path):
+    """La lluvia inventada empieza en noviembre de 2006, así que de 2006 no se sabe si llegó a la raya. En él se cosechan 10: el usual de 2008 pasa de 30 a 26, entre cinco años."""
+    miles = {"desde": "2006-01-01", "miles": [10.0] * 12 + _cosecha(de2008=15, de2012=24)["miles"]}
+    sin, con = (_arma(tmp_path, date(2026, 12, 31), _fijo(tmp_path, cosecha=miles, secosSinNasa=anos)) for anos in ([], [2006]))
+    assert (sin["anos"][0]["usual"][8], con["anos"][0]["usual"][8]) == (30.0, 26.0) and (sin["secos"]["anos"], con["secos"]["anos"]) == (18, 18)
+    assert [c["ano"] for c in con["secos"]["cosechas"]][:2] == [2006, 2007] and con["secos"]["cosechas"][0]["hay"] == 20.0 and len(sin["secos"]["cosechas"]) == 18
 
 
 def _con_finales(**de):
@@ -118,6 +126,23 @@ def test_lo_que_llovio_antes_se_dice_este_ano_y_el_siguiente_ya_no(tmp_path, ani
 def test_lo_usual_mira_solo_tres_anos_a_cada_lado():
     cosecha = {(a, 1): float((a - 2000) ** 2) for a in range(2007, 2020)}
     assert x.usual(cosecha, 2013, [2009, 2010, 2011, 2014, 2016, 2017])[:2] == [168.2, None], "2010, 2011, 2014 y 2016: 673 entre 4"
+
+
+def test_la_lluvia_firmada_y_la_que_llega_cada_dia_son_la_misma_version():
+    """La historia venía de la versión definitiva de la NASA y lo nuevo, de la rápida, que en 2023 dio 834 mm donde la otra da 519: un año de ahora se comparaba con otra vara."""
+    firmada = x._seguidas(json.loads(x.FIJO.read_text(encoding="utf-8"))["lluvia"])
+    de_la_ronda = x._leida(x.FIJO.parent / "clima-inicio.csv.gz", x.LLUEVE, x.SULLANA)
+    juntas = {*firmada} & {*de_la_ronda}
+    assert len(juntas) > 400 and max(abs(firmada[d] - de_la_ronda[d]) for d in juntas) <= 0.1
+
+
+def test_lo_firmado_de_noviembre_y_diciembre_no_lo_desmiente_ningun_ano_que_este_en_el_archivo():
+    fijo = json.loads(x.FIJO.read_text(encoding="utf-8"))
+    mm = x._seguidas(fijo["lluvia"])
+    lluvia = x.Lluvia(mm, max(mm))
+    de_antes = [sum(lluvia.meses(a + 1)[:2]) for a in range(2007, fijo["antes"]["hasta"] + 1)]
+    desde, raya = x._numeros(fijo["antes"]["frase"])
+    assert max(de_antes) <= fijo["antes"]["mayor"] <= raya and desde == 2000, "la versión rápida empieza en junio de 2000"
 
 
 def test_el_primer_dia_del_ano_ya_habla_del_nuevo_con_la_lluvia_de_antes(tmp_path):
@@ -246,13 +271,21 @@ def test_si_el_banco_cambia_de_unidad_se_detiene_y_si_corrige_un_mes_no(tmp_path
 
 # --- Lo firmado ---------------------------------------------------------------------------------------------------------------
 
-def test_lo_que_viene_con_el_codigo_da_los_cuatro_anos_que_firmo_la_validacion(tmp_path):
-    """540, 586, 854 y 523 mm con la lluvia de todos los cultivos; con la de los campos de limón, que es la que la ronda guarda, unos pocos menos. Ningún año seco se acerca a la raya."""
+def test_lo_que_viene_con_el_codigo_da_los_seis_anos_y_en_los_seis_setiembre_fue_el_peor_mes(tmp_path):
+    """642, 531, 528, 659, 1 095 y 853 mm con la lluvia de todos los cultivos; con la de los campos de limón, que es la que la ronda guarda, unos pocos menos. Ningún año seco se acerca a la raya."""
     r = _arma(tmp_path, date(2026, 12, 31), x.FIJO)
-    assert [a["ano"] for a in r["anos"]] == [2008, 2012, 2017, 2023] and r["secos"]["anos"] == 16
-    assert all(abs(a["semanas"][-1] / otro - 1) < 0.03 for a, otro in zip(r["anos"], (540, 586, 854, 523))) and r["secos"]["semanas"][-1] < 330
+    assert [a["ano"] for a in r["anos"]] == [2001, 2002, 2008, 2012, 2017, 2023] and r["secos"]["anos"] == 20 and r["secos"]["frase"]
+    assert all(abs(a["semanas"][-1] / otro - 1) < 0.04 for a, otro in zip(r["anos"], (642, 531, 528, 659, 1095, 853))) and r["secos"]["semanas"][-1] < 330
     peor = [min(range(12), key=lambda m: a["cosecha"][m] / a["usual"][m]) + 1 for a in r["anos"]]
-    assert peor == [9, 9, 9, 9]
+    assert peor == [9] * 6
+
+
+def test_la_cosecha_del_inei_y_la_del_banco_empalman():
+    """Son dos fuentes de la misma cosecha. Aquí está lo que el INEI publicó de 2007, el primer año del Banco Central: si una fuera de otra cosa, 2001 y 2002 no se podrían comparar."""
+    fijo = json.loads(x.FIJO.read_text(encoding="utf-8"))["cosecha"]
+    banco = x._seguidos(fijo)
+    inei = {date(2007, m, 1): v for m, v in enumerate((28.5, 29.8, 32.3, 25.1, 25.0, 22.7, 19.3, 15.9, 16.0, 16.2, 17.6), 1)}
+    assert min(banco) == date(2000, 1, 1) and max(abs(banco[m] / v - 1) for m, v in inei.items()) < 0.03
 
 
 def test_la_frase_del_precio_dice_lo_que_costo_cada_ano(tmp_path):

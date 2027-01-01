@@ -24,11 +24,13 @@ from .origenes import PorSemana, nombres, usual, vecinas
 
 #: El punto que da el MTC puede caer a unas cuadras de la vía; a más de esto, es otra parte de la misma carretera.
 CERCA_KM = 5.0
-#: Un origen con menos que esto de lo que llega va en «otros».
-CHICO = 0.01
+#: Un origen con menos que esto de lo que suele llegar, y de lo que llegó en las últimas semanas, va en «otros».
+CHICO, ULTIMAS = 0.01, 4
 GRADO_KM = 111.2
 #: Las columnas que se usan de ``vias_mtc.csv``.
-DE_VIAS = {"vigente", "estado", "estado_desde", "ubigeo", "ruta", "tramo", "sector", "km_inicio", "evento", "origen", "fecha_evento", "latitud", "longitud", "primer_reporte"}
+DE_VIAS = {"vigente", "estado", "estado_desde", "ubigeo", "ruta", "tramo", "sector", "km_inicio", "evento", "origen", "ocurrencia", "fecha_evento", "latitud", "longitud", "primer_reporte"}
+#: Lo que el reporte escribe si cuenta una protesta. «Acción humana» no alcanza: también es un choque o un derrame. «Bloqueo», tampoco: un derrumbe bloquea.
+PROTESTA = re.compile(r"protesta|huelga|manifestantes|manifestaci[oó]n|conflictos? social|disturbios? social|medidas? de fuerza|\bparo (?:de|agrario|general|indefinido|nacional|provincial|regional)\b", re.I)
 Punto = tuple[float, float]  # longitud, latitud
 
 
@@ -40,6 +42,7 @@ class Corte(NamedTuple):
     que: str
     punto: Optional[Punto]
     entre: str = ""  # con las palabras del MTC: «entre Atico y Ocoña, en La Planchada»
+    protesta: bool = False  # solo si el reporte lo dice; callado no es un no
 
 
 class Camino(NamedTuple):
@@ -71,11 +74,15 @@ def _entre(f: dict[str, str]) -> str:
     return ", ".join(x for x in (f"entre {puntas[0]} y {puntas[-1]}" if len(puntas) > 1 else "", f"en {sector}" if sector and sector not in puntas else "") if x)
 
 
+def _es_protesta(f: dict[str, str]) -> bool:
+    return any(PROTESTA.search(f[k]) for k in ("evento", "origen", "ocurrencia"))
+
+
 def cortes(csv_vias: str, estado: str = "interrumpido") -> tuple[list[Corte], int]:
     """Los cortes totales vigentes y cuántos no dicen su vía o su provincia. Con ``estado="restringido"``, las vías con paso a medias."""
     vigentes = [f for f in csv.DictReader(io.StringIO(csv_vias)) if f["vigente"] == "si" and f["estado"] == estado]
     con = [f for f in vigentes if f["ruta"] and len(f["ubigeo"]) >= 4]
-    salen = [Corte(panamericana(f["ruta"], f["ubigeo"][:2]), f["ubigeo"][:4], _km(f), _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f)) for f in con]
+    salen = [Corte(panamericana(f["ruta"], f["ubigeo"][:2]), f["ubigeo"][:4], _km(f), _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f), _es_protesta(f)) for f in con]
     return sorted(salen, key=lambda c: (c.via, c.lugar, float(c.km or 0))), len(vigentes) - len(con)
 
 
@@ -128,7 +135,7 @@ def _desvio(suyos: list[Camino], hay: list[Corte]) -> str:
 
 def _en_la_usual(suyos: list[Camino], hay: list[Corte]) -> list[dict]:
     de = en_la_ruta(suyos[0], hay) if suyos else []
-    return [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que, "entre": c.entre} for c in de]
+    return [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que, "entre": c.entre, **({"protesta": True} if c.protesta else {})} for c in de]
 
 
 def _a_medias(suyos: list[Camino], desvio: str, medias: list[Corte]) -> dict:
@@ -144,17 +151,28 @@ def _origen(codigo: str, parte: float, suyos: list[Camino], hay: list[Corte], me
             **_a_medias(suyos, desvio, medias)}
 
 
+def _recientes(de: dict[str, PorSemana], total: PorSemana) -> set[str]:
+    """Las que mandaron algo en las últimas semanas, aunque no suelan. Sin ellas, su vía cortada no se vería: de 2022 a 2026, en 190 de las 1 270 semanas de los cinco alimentos
+    una que no suele mandar ni 1 de cada 100 puso 2 o más. En octubre de 2022 Arequipa mandó 15 de cada 100 tomates."""
+    semanas = sorted(total)[-ULTIMAS:]
+    todo = sum(total[s] for s in semanas)
+    return {c for c, suyo in de.items() if sum(suyo.get(s, 0.0) for s in semanas) >= CHICO * todo}
+
+
 def arma(alimento: str, dia: date, de: dict[str, PorSemana], total: PorSemana, rutas: dict[str, list[Camino]], hay: list[Corte], medias: list[Corte]) -> dict:
     """``de``: lugar → lunes → toneladas. ``total``: las semanas enteras, lunes → toneladas; las demás no cuentan para lo usual.
 
     La parte de cada provincia sale de las 25 semanas vecinas, también en Navidad y Año Nuevo: el feriado cambia cuánto llega y casi no cambia quién lo manda. Con solo las cinco
-    semanas de la fiesta se equivoca más (18,8 puntos contra 17,0 en las Navidades de 2021 a 2026; 14,5 contra 13,4 en Año Nuevo) y la parte salta de una semana a otra."""
+    semanas de la fiesta se equivoca más (18,8 puntos contra 17,0 en las Navidades de 2021 a 2026; 14,5 contra 13,4 en Año Nuevo) y la parte salta de una semana a otra.
+
+    Son las semanas de alrededor del reporte, y no las cuatro últimas de la tabla, que van aparte (``suele``, en ``documento.py``): lo que un corte deja detrás es lo que está por
+    salir. En 1 270 semanas de 2022 a 2026, la parte de las cuatro semanas siguientes se erró por 25 puntos con estas y por 31 con las de la tabla."""
     semana, validas = dia - timedelta(days=dia.weekday()), set(total)
     todo = usual(total, semana, validas, epoca=vecinas)
     if not todo:
         raise ValueError(f"no hay tres años de {alimento} para decir cuánto suele mandar cada lugar")
-    partes = {c: (usual(s, semana, validas, epoca=vecinas) or 0.0) / todo for c, s in de.items() if len(c) == 4}
-    grandes = sorted((c for c, p in partes.items() if p >= CHICO), key=lambda c: -partes[c])
+    partes, mandan = {c: (usual(s, semana, validas, epoca=vecinas) or 0.0) / todo for c, s in de.items() if len(c) == 4}, _recientes(de, total)
+    grandes = sorted((c for c, p in partes.items() if p >= CHICO or c in mandan), key=lambda c: (-partes[c], c))
     salen = [_origen(c, partes[c], rutas.get(c, []), hay, medias) for c in grandes]
     # Junta muchos caminos: no lleva cortes, y su desvío no dice nada (el documento pide uno de tres valores).
     otros = {"lugar": "otros", "nombre": "Otros lugares", "parte": max(0.0, round(100 - sum(x["parte"] for x in salen), 1)), "cortes": [], "desvio": "abierto"}

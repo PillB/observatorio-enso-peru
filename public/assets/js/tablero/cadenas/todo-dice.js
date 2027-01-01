@@ -19,27 +19,40 @@ const esUsual = (v) => Math.round(10 * v) === 10;
 const ancho = (largo, corto) => html`<span class="via-largo">${largo}</span><span class="cha-corto" aria-hidden="true">${corto}</span>`;
 const alComprar = ({ v }) => (esUsual(v) ? ancho('lo usual', 'usual') : v < 1 ? ancho(`${Math.round(100 * (1 - v))}\u00a0% menos`, cien(100 * (v - 1))) : ancho(veces(v), `${fmtNumber(v, 1)}×`));
 const CIFRA = {
-  chacra: (x) => (Math.round(x.v) ? entero(x.v) : ancho('sin calor de más', 'sin calor')),
+  chacra: (x) => (Math.round(x.v) ? html`<span class="cha-corto" aria-hidden="true">${entero(x.v)}</span>` : ancho('sin calor de más', 'sin calor')), // la cifra va al final de su frase
   camino: (x) => (Math.round(x.v) ? entero(x.v) : ancho('vía abierta', 'abierta')),
   llego: ({ v }) => (Math.round(v) ? ancho(`${Math.abs(Math.round(v))}\u00a0% ${v < 0 ? 'menos' : 'más'}`, cien(v)) : ancho('lo usual', 'usual')), mayor: alComprar, puesto: alComprar,
 };
 /** La cifra de una estación. ``luego``: la que no tiene dato de esa semana, pero sí de hoy, va vacía. */
 export const cifra = (e, x, luego = false) => (x ? CIFRA[e](x) : luego ? '' : SD);
 const cuantoMenos = (v) => `${Math.round(100 * (1 - v))}\u00a0% menos que lo usual`;
-const suKilo = (x) => (x.soles ? `${soles(x.soles)} el kilo` : '');
+/** «papa blanca», si no es el mismo nombre del alimento: en «Alimentos» el precio de la papa junta todas, y los dos parecían no coincidir. Sin lo que va tras la coma («en bolsa»). */
+const suVariedad = (x, nombre) => { const v = x.variedad.split(',')[0].toLowerCase(); return v === nombre.toLowerCase() ? '' : v; };
+function suKilo(x, nombre) {
+  if (!x.soles) return '';
+  const v = suVariedad(x, nombre);
+  return v ? html`${soles(x.soles)}<span class="visually-hidden"> el kilo</span>, ${v}` : `${soles(x.soles)} el kilo`;
+}
+/** Lo mismo en un teléfono, al lado del nombre del alimento: «S/ 5,38, blanca». */
+export function enCorto(x, nombre) {
+  const v = suVariedad(x, nombre);
+  return `${soles(x.soles)}${v ? `, ${v.replace(`${nombre.toLowerCase()} `, '')}` : ''}`;
+}
 const mm = (x) => `${fmtNumber(Math.round(x.mm))}\u00a0mm`;
-const MITAD = 50;
-/** En qué meses fueron sus noches, y si de la mitad o más no hay dato: con «13 %» solo, un lector entendió «está bien». */
+/** Desde qué parte sin dato, en %, se dice: con «8 %» solo, los lectores entendieron «está bien». */
+const CUENTA = 20;
+/** En qué meses fueron sus noches. */
 const deMeses = ({ desde, hasta }) => [...new Set([desde, hasta].map((f) => MES[Number(f.slice(5, 7)) - 1]))].join(' y ');
-const delCalor = ({ de, nose }) => `sale de donde ${de.siembra ? `hubo calor de más en ${deMeses(de)}` : 'ahora hace calor de más'}${Math.round(nose) >= MITAD ? `; del ${Math.round(nose)}\u00a0%, sin dato` : ''}`;
+/** Primero qué pasa y al final de cuánto: con «72 %» grande adelante, 4 de 4 lectores creían al comienzo que eso se había perdido. */
+const delCalor = ({ de, nose, v }) => `${de.siembra ? `Calor de más en ${deMeses(de)}` : 'Ahora hace calor de más'} donde se cosecha el ${entero(v)}${Math.round(nose) >= CUENTA ? `; del ${entero(nose)}, sin dato` : ''}`;
 /** Unas palabras bajo la cifra: de qué es. «85 % con la vía cerrada» se leía, sin el titular, como que ese 85 % no llegó. */
 const BAJO = {
-  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `sale de donde ya llovió ${mm(x)}` : delCalor(x)),
+  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `Ya llovió ${mm(x)} donde se cosecha el ${entero(x.v)}` : delCalor(x)),
   camino: (x) => (Math.round(x.v) ? 'sale de donde la vía está cerrada' : ''),
   llego: (x) => (!Math.round(x.v) ? '' : x.luz ? 'que lo usual' : 'dentro de lo ordinario'), // el mismo «9 % menos» se enciende en un alimento y en otro no
   mayor: suKilo, puesto: suKilo,
 };
-export const bajo = (e, x) => (x ? BAJO[e](x) : '');
+export const bajo = (e, x, nombre) => (x ? BAJO[e](x, nombre) : '');
 
 const contraLoUsual = (v) => (esUsual(v) ? 'lo usual' : v < 1 ? cuantoMenos(v) : `${veces(v)} lo usual`);
 const suPrecio = (x) => `${contraLoUsual(x.v)}${x.soles ? `, ${soles(x.soles)} ${elKilo(x.variedad)}`.replace(/,$/, '') : ''}`;
@@ -62,7 +75,7 @@ export const entera = (e, x) => (x ? `${ENTERA[e](x)}${x.luz ? ', fuera de lo or
 export const antes = (a, e) => `${a.nombre}, ${NOMBRE[e].charAt(0).toLowerCase()}${NOMBRE[e].slice(1)}: `;
 const contra = ({ v }) => (esUsual(v) ? ', ' : v < 1 ? ' que lo usual, ' : ' lo usual, ');
 export const entreDos = (e, x) => (!x ? 'sin dato' : 'variedad' in x ? contra(x) : ' ');
-export const despues = (x) => `${x?.es === 'calor' && Math.round(x.v) ? `; ${cuantoCalor(x)}` : ''}${x?.variedad ? elKilo(x.variedad).replace(/^el kilo/, '').replace(/,$/, '') : ''}${x?.luz ? ', fuera de lo ordinario' : ''}`;
+export const despues = (x) => `${x?.es === 'calor' && Math.round(x.v) ? `; ${cuantoCalor(x)}` : ''}${x?.luz ? ', fuera de lo ordinario' : ''}`;
 
 // --- El titular -------------------------------------------------------------------------------------------------------------------
 

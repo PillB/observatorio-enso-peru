@@ -308,7 +308,7 @@ Hectáreas que las oficinas agrarias informaron en todo el país, cada campaña 
 
 ### Decision red team
 
-1. **El peor caso se lee como lo que se espera.** `Fixed:` el orden es fijo, con el del ENFEN primero, y la página rechaza otro (K23). El tope no es un camino y su frase tiene que decir que ningún pronóstico lo da.
+1. **El peor caso se lee como lo que se espera.** `Fixed:` el orden es fijo, con el del ENFEN primero, y la página rechaza otro (K24). El tope no es un camino y su frase tiene que decir que ningún pronóstico lo da.
 2. **Un 0 se lee como «no pasa nada».** `Fixed:` cada alimento trae lo que se cosechó en 1998 y en 1983, y sin eso la página no lo acepta. `Gap:` son dos casos, contra un solo año anterior.
 3. **Lo que ya pasó se lee como un pronóstico.** `Fixed:` `decidida`, y no entra en `total`.
 4. **Alguien siembra o deja de sembrar por esto.** `Gap:` no se aconseja, pero se puede leer así: con 1983 lo de julio sale casi limpio, y si dura todo el año, no.

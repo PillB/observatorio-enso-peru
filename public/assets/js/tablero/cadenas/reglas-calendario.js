@@ -1,4 +1,4 @@
-// K23: lo que se siembra y se cosecha este año, según cuánto dure El Niño.
+// K24: lo que se siembra y se cosecha este año, según cuánto dure El Niño.
 import { dias, enlaceWeb, enLima, esFecha, exige, firmado, num, ordenados, unicos, VIEJO } from './reglas-base.js';
 
 /** Los tres caminos, en este orden: primero lo que espera el ENFEN. Ninguno lleva una probabilidad; la que hay es la del ENFEN y va en ``duracion``. */
@@ -50,20 +50,20 @@ const esAno = (a) => CAMINOS.slice(0, 2).includes(a.ano) && [1, 2].includes(a.pc
 const esEntonces = (e) => deAlguien(e?.fuente) && e.anos?.length > 0 && e.anos.every(esAno) && unicos(e.anos.map((a) => a.ano));
 
 function alLado(x, suyo, donde) {
-  exige(esLima(x.lima, x) && dicenLoMismo(x, suyo?.casos?.lima), 'K23', `${donde}: lo que faltaría en Lima no va de menos a más, pasa del tope o dice otra cosa que los tres casos`);
-  exige(esEntonces(x.entonces), 'K23', `${donde}: no dice qué pasó con la cosecha de aquellos años, o de dónde sale`);
-  exige(esLluvia(x.lluvia), 'K23', `${donde}: a la lluvia de aquellos años le falta un mes, un camino o su fuente`);
+  exige(esLima(x.lima, x) && dicenLoMismo(x, suyo?.casos?.lima), 'K24', `${donde}: lo que faltaría en Lima no va de menos a más, pasa del tope o dice otra cosa que los tres casos`);
+  exige(esEntonces(x.entonces), 'K24', `${donde}: no dice qué pasó con la cosecha de aquellos años, o de dónde sale`);
+  exige(esLluvia(x.lluvia), 'K24', `${donde}: a la lluvia de aquellos años le falta un mes, un camino o su fuente`);
 }
 
 export function calendario(x, doc) {
   const donde = `el calendario de «${x.alimento}»`;
-  exige(esCuenta(x), 'K23', `${donde} no dice que es una cuenta, de quién es la temperatura, qué calor mira o quién lo revisó aparte`);
-  exige(esDeHoy(x, doc), 'K23', `${donde} no es de este año, o es de hace más de dos semanas`);
-  exige(x.caminos?.join() === CAMINOS.join(), 'K23', `${donde}: los caminos no son los tres, con el que se espera primero`);
-  exige(esSobre(x.sobre), 'K23', `${donde}: a un mes le falta su calor en un camino y en otro no`);
-  exige(x.lugares.every(esLugar) && unicos(x.lugares.map((l) => l.lugar)) && suman(x), 'K23', `${donde}: lo que manda cada lugar no suma 100, o un lugar se repite`);
-  exige(x.siembras.length > 0 && x.siembras.every((s) => esSiembra(s, x)) && mismaEspera(x.siembras) && unicos(x.siembras.map((s) => s.siembra)), 'K23', `${donde}: una siembra está repetida, sus meses no van en orden o da por pasado lo que falta`);
-  exige(x.siembras.every((s) => sonDa(s, dicePerdida(x))) && puedeDecirla(x, suLimite(x, doc)), 'K23', `${donde}: una siembra dice que pasa más de lo que manda, o cuánto se pierde sin una pérdida probada`);
-  exige(cuadraTotal(x), 'K23', `${donde}: lo de todo el año no sale de sus siembras`);
+  exige(esCuenta(x), 'K24', `${donde} no dice que es una cuenta, de quién es la temperatura, qué calor mira o quién lo revisó aparte`);
+  exige(esDeHoy(x, doc), 'K24', `${donde} no es de este año, o es de hace más de dos semanas`);
+  exige(x.caminos?.join() === CAMINOS.join(), 'K24', `${donde}: los caminos no son los tres, con el que se espera primero`);
+  exige(esSobre(x.sobre), 'K24', `${donde}: a un mes le falta su calor en un camino y en otro no`);
+  exige(x.lugares.every(esLugar) && unicos(x.lugares.map((l) => l.lugar)) && suman(x), 'K24', `${donde}: lo que manda cada lugar no suma 100, o un lugar se repite`);
+  exige(x.siembras.length > 0 && x.siembras.every((s) => esSiembra(s, x)) && mismaEspera(x.siembras) && unicos(x.siembras.map((s) => s.siembra)), 'K24', `${donde}: una siembra está repetida, sus meses no van en orden o da por pasado lo que falta`);
+  exige(x.siembras.every((s) => sonDa(s, dicePerdida(x))) && puedeDecirla(x, suLimite(x, doc)), 'K24', `${donde}: una siembra dice que pasa más de lo que manda, o cuánto se pierde sin una pérdida probada`);
+  exige(cuadraTotal(x), 'K24', `${donde}: lo de todo el año no sale de sus siembras`);
   alLado(x, suLimite(x, doc), donde);
 }

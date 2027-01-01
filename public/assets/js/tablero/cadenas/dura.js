@@ -1,0 +1,57 @@
+// «El Niño en 2027»: la vista. Se abre siempre con lo que se espera; los otros caminos se escogen, y nunca salen sin él al lado.
+import { html } from '../../lib/dom.js';
+import { enlace } from '../piezas.js';
+import { fechaCorta } from '../tiempo.js';
+import { comoCuando, cuando, donde, laTablaDeViva, loSuyo, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
+import { elegido, suAlimento } from './dura-modelo.js';
+import { calor, caminos, cinta, cosechas, loCaro, meses, tubos } from './dura-vistas.js';
+import { cuenta, para } from './reloj.js';
+
+/** Lo que tarda en pasar de un camino a otro, y el año entero contado mes a mes: nada se mueve más de cinco segundos (efectos.md, regla 2). */
+const PASA = 900, ANO = 4800;
+export const QUIETO = Object.freeze({ camino: null, de: null, t: 1, hasta: 12, corre: false });
+
+/** Sale rápido y llega despacio. */
+const suave = (t) => 1 - (1 - t) ** 3;
+/** Escoge un camino, o cuenta el año en el que está. */
+export function alTocar(e, que, pinta, { quieto = false } = {}) {
+  const antes = e.dura.camino;
+  if (que === 'ano') return e.dura.corre ? alFinal(e, pinta) : cuenta(e, (ms) => { const sigue = ms < ANO; e.dura = { ...e.dura, t: 1, hasta: sigue ? (ms * 12) / ANO : 12, corre: sigue }; return sigue; }, pinta);
+  para(e);
+  if (quieto) { e.dura = { ...QUIETO, camino: que }; return pinta(); }
+  return cuenta(e, (ms) => { const t = Math.min(1, ms / PASA); e.dura = { ...QUIETO, camino: que, de: antes, t: suave(t) }; return t < 1; }, pinta);
+}
+function alFinal(e, pinta) { aQuieto(e); pinta(); }
+/** Al salir de la vista, o si se deja de contar: queda el año entero en el camino que se miraba. */
+export function aQuieto(e) { para(e); e.dura = { ...QUIETO, camino: e.dura.camino }; }
+
+const CLAVE = [['hay', 'de la siembra a la cosecha; más grueso, más llega a Lima'], ['pasa', 'viene de donde haría más calor del que le conviene'], ['menos', 'rendiría de menos, según estudios', (f) => f.lima], ['dura', 'lo que duraría El Niño']];
+const clave = (f) => html`<p class="cad-clave" data-desde="1">${CLAVE.filter(([, , si = () => true]) => si(f)).map(([id, dice]) => html`<span><i class="dur-c-${id}"></i>${dice}</span>`)}</p>`;
+/** Todo lo dibujado, en números. */
+function tabla(m) {
+  const cabeza = m.caminos.map((c) => html`<th scope="col">${siDurara(m, c)}</th>`);
+  return html`<p class="dur-de-viva" data-desde="1">${laTablaDeViva(m)} ${m.caminos.filter((c) => !c.base).map((c) => `${siDurara(m, c)}, el calor de cada mes sería ${comoCuando(c)}.`).join(' ')}</p><div class="tb-tabla"><table><thead><tr><th scope="col">Siembra</th><th scope="col">Cosecha</th>${cabeza}</tr></thead>${m.l.map((f) => html`<tbody><tr><th scope="rowgroup" colspan="${2 + m.caminos.length}">${f.nombre}: ${f.riesgo}</th></tr>${f.siembras.map((s) => html`<tr>${cuando(m, s).map((x) => html`<td>${x}</td>`)}${m.caminos.map((c) => html`<td>${loSuyo(f, s, c)}</td>`)}</tr>`)}</tbody>`)}</table></div>`;
+}
+/** El alimento que se mira: el calor de cada mes, del mar al campo, y de cada siembra a su cosecha. */
+const suCamino = (m, f, c, va, mide) => html`${c.mar ? html`<div class="dur-tramo"><p class="dur-quien" data-desde="1">Mar <small>°C sobre lo usual</small></p><div>${calor(m, (x) => x.mar ?? [], c, va, mide)}</div></div>` : ''}
+      <div class="dur-tramo"><p class="dur-quien" data-desde="1">Campo <small>°C sobre lo usual</small></p><div>${calor(m, (x) => f.sobre[f.en.get(x.id)], c, va, mide)}</div></div>
+      <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3><p data-desde="1">${donde(m, f, c)}</p></div>${tubos(m, f, va, mide)}</div>`;
+/** Un año que ya pasó, con su frase siempre al lado: sin ella, la fila se lee como lo que va a costar este año. */
+const losPrecios = (m, va, mide) => html`<div class="dur-tramo dur-lo-caro"><p class="dur-quien" data-desde="1">Precios, ${m.caro.ano} <small>% sobre lo usual</small><small>${m.caro.que}</small></p><div>${loCaro(m, m.caro, va, mide)}</div></div><p class="dur-frase" data-desde="1">${m.caro.frase}</p>`;
+/** Los alimentos, uno bajo otro, con cada cosecha en su mes. El que se toca es el que se dibuja de la siembra a la cosecha. */
+const losAlimentos = (m, f, c, va, mide) => html`${suCamino(m, f, c, va, mide)}
+      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">De cada 100\u00a0kg que llegan a Lima ese mes, cuántos vendrían de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}</ul>${m.caro ? losPrecios(m, va, mide) : ''}`;
+const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina"><div class="dur-tramo"><p class="dur-quien dur-de-100" data-desde="1"><span><i class="dur-c-calida"></i>Que siga, de 100 posibilidades</span><span><i class="dur-c-fuerte"></i>Que siga fuerte</span></p><div>${cinta(m, c, va, mide)}</div></div>
+      <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
+const cabeza = (m, c) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)}</p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m, c)}</p></div>`;
+const escoge = (m, c, { corre }, quieto) => html`<div class="dur-escoge">${caminos(m, c)}${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver el año entero' : '▶ Ver el año mes a mes'}</button>`}</div>`;
+export function pagina(e, mide) {
+  const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, c), mas = tope(m, c);
+  return html`<section class="tb-panel cad-panel dur-panel">${cabeza(m, c)}
+    ${escoge(m, c, e.dura, mide.quieto)}
+    ${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}
+    ${maquina(m, f, c, va, mide)}${mas ? html`<p class="dur-tope" data-desde="2">${mas}</p>` : ''}
+    ${f ? clave(f) : ''}</section>
+  ${f ? html`<details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(m)}</details>` : ''}
+  <p class="tb-nota" data-desde="1">Fuentes: ${enlace(m.fuente.url, m.fuente.institucion)}${f ? html`; ${enlace(f.fuente.url, f.fuente.institucion)}` : ''}${m.caro ? html`; ${enlace(m.caro.fuente.url, m.caro.fuente.institucion)}` : ''}. Próximo comunicado: ${fechaCorta(m.proximo)}.</p>`;
+}

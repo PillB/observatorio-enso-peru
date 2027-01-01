@@ -122,8 +122,8 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
     monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
-    ipc, limon, papa, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, limon.id, papa.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
+    ipc, limon, papa, canal, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, limon.id, papa.id, canal.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "pechp-riego", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
 
 

@@ -40,8 +40,8 @@
    "bota": 15,
    "toneladas": 11715,
    "ultimo": {
-    "fecha": "2026-12-31",
-    "valor": 5.46
+    "fecha": "2026-12-30",
+    "valor": 4.47
    }
   },
   {
@@ -53,8 +53,8 @@
    "bota": 17,
    "toneladas": 2334,
    "ultimo": {
-    "fecha": "2026-12-31",
-    "valor": 1.51
+    "fecha": "2026-12-30",
+    "valor": 1.49
    }
   },
   {
@@ -66,7 +66,7 @@
    "bota": 25,
    "toneladas": 1283,
    "ultimo": {
-    "fecha": "2026-12-31",
+    "fecha": "2026-12-30",
     "valor": 1.93
    }
   },
@@ -79,8 +79,8 @@
    "bota": null,
    "toneladas": 5382,
    "ultimo": {
-    "fecha": "2026-12-31",
-    "valor": 2.34
+    "fecha": "2026-12-30",
+    "valor": 2.29
    }
   },
   {
@@ -92,7 +92,7 @@
    "bota": null,
    "toneladas": 590,
    "ultimo": {
-    "fecha": "2026-12-31",
+    "fecha": "2026-12-30",
     "valor": 3.98
    }
   },
@@ -113,16 +113,18 @@
  "falta": {
   "toneladas": 2648,
   "usual": 14362,
+  "bastaria": 5691,
   "record": {
    "toneladas": 4046,
    "hasta": "2023-12-24"
   }
  },
  "frases": {
-  "titular": "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa, pero no alcanzan para cubrir la que falta.",
-  "kilo": "Del 30 de noviembre al 27 de diciembre, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca o más de dos y medio de camote.",
-  "energia": "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa.",
-  "olluco": "Por la misma energía, el olluco cuesta más que la papa.",
-  "falta": "El camote y la yuca no alcanzan para cubrir la papa que falta. Del 30 de noviembre al 27 de diciembre llegaron a Lima cada semana 2 600 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 600: harían falta 73 % más."
+  "titular": "Con yuca o camote, las mismas calorías cuestan cerca de la tercera parte que con papa, pero entre los dos no alcanzan para cubrir la papa que falta.",
+  "kilo": "Del 30 de noviembre al 27 de diciembre, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca o más de dos y medio de camote, y un kilo de cualquiera de los dos da más calorías que uno de papa.",
+  "energia": "Con yuca o camote, las mismas calorías cuestan cerca de la tercera parte que con papa.",
+  "olluco": "Por las mismas calorías, el olluco cuesta más que la papa.",
+  "arroz": "Por las mismas calorías, el arroz cuesta menos que los dos.",
+  "falta": "El camote y la yuca no alcanzan para cubrir la papa que falta. Del 30 de noviembre al 27 de diciembre llegaron a Lima cada semana 2600 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3600, que ya se consumen. Como tienen más calorías que la papa, bastaría que llegaran 5700, pero lo más que ha llegado en cuatro semanas, desde 2019, es 4000 por semana."
  }
 }

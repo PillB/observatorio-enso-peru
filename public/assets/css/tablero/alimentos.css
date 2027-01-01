@@ -53,6 +53,9 @@
 [data-subpestana=alimentos] .ali-cuatro { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 [data-subpestana=alimentos] .ali-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }
 [data-subpestana=alimentos] .ali-cab h2 { font-size: 1.4rem; }
+/* «Ruta de los alimentos», desde la ficha y desde el renglón de cada alimento que la tiene. */
+[data-subpestana=alimentos] .ali-ruta { display: inline-flex; align-items: center; text-decoration: none; }
+[data-subpestana=alimentos] .ali-su-ruta { display: inline-flex; align-items: center; min-height: 24px; margin-left: 0.5rem; font-size: 0.8rem; font-weight: 400; }
 [data-subpestana=alimentos] :is(.ali-cab, .ali-elige) select { font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--fg-3); border-radius: 8px; min-height: 2.2rem; padding: 0 0.5rem; max-width: 100%; }
 [data-subpestana=alimentos] .ali-fichas { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
 [data-subpestana=alimentos] .ali-ficha { gap: 0.35rem; margin: 0; }

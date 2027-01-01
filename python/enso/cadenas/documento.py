@@ -389,14 +389,16 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "calendario": ("alimento",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "calendario": ("alimento",)}
+#: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
+SUELTOS = ("examen", "menosLlega")
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
     """El documento con lo que entregó un equipo. Dos respuestas a lo mismo dentro de una entrega no se eligen aquí: es un error de esa entrega."""
-    if ajenas := sorted(set(parte) - set(MISMO) - {"examen"}):
-        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es de ninguna lista del documento")
-    salen = {**doc, "examen": parte.get("examen", doc["examen"])}
+    if ajenas := sorted(set(parte) - {*MISMO, *SUELTOS}):
+        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es nada que el documento lleve")
+    salen = doc | {k: parte[k] for k in SUELTOS if k in parte}
     for lista, claves in MISMO.items():
         nuevas = {tuple(x.get(k) for k in claves): x for x in parte.get(lista, [])}
         if len(nuevas) < len(parte.get(lista, [])):
@@ -432,6 +434,8 @@ def contrasta(doc: dict) -> dict:
 
 #: Pasados estos días la temperatura de una semana no habla de hoy: es el ``VIEJO`` de la revisión de la página, que la rechaza.
 VIEJO = 14
+#: Una cuenta firmada que se vuelve a hacer cada enero. Pasados estos días desde que se hizo (``hecha``), la revisión de la página la rechaza.
+CADA_ENERO = 400
 
 
 def _de_estos_dias(doc: dict, fecha: str) -> bool:
@@ -443,10 +447,21 @@ def vigente(doc: dict) -> dict:
     Un pronóstico vale mientras le quede una semana por venir: se examinó en las cuatro."""
     def de_ahora(x: dict) -> bool:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
-    de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos", "calendario") if k in doc}
-    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
+    de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos", "caras", "calendario") if k in doc}
+    doc = _sin_cuentas_viejas(doc)
+    return {**doc, "pronosticos": [_sin_alza_vieja(p, doc) for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
-            **({"basicos": [x for x in doc["basicos"] if x["vale"] >= _hoy(doc)]} if "basicos" in doc else {})}
+            **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
+
+
+def _sin_cuentas_viejas(doc: dict) -> dict:
+    x = doc.get("menosLlega")
+    return doc if not x or (date.fromisoformat(_hoy(doc)) - date.fromisoformat(x["hecha"])).days <= CADA_ENERO else {k: v for k, v in doc.items() if k != "menosLlega"}
+
+
+def _sin_alza_vieja(p: dict, doc: dict) -> dict:
+    """La probabilidad de subir habla de una semana, y el pronóstico, de cuatro: caduca antes que él. Tampoco queda en uno que dejó de ser publicable."""
+    return p if "alza" not in p or (p.get("publicable") and p["alza"]["vale"] >= _hoy(doc)) else {k: v for k, v in p.items() if k != "alza"}
 
 
 def _hoy(doc: dict) -> str:
@@ -477,7 +492,7 @@ def _cierre(puntos: list[dict]) -> dict:
         return {**puntos[0], "puntos": 1}
     primero, ultimo = puntos[0], puntos[-1]
     return {"via": primero["via"], "lugar": primero["lugar"], "km": primero["km"], "hasta": ultimo["km"], "desde": min(p["desde"] for p in puntos),
-            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos)}
+            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos), **({"protesta": True} if all(p.get("protesta") for p in puntos) else {})}
 
 
 def cierres(cortes: list[dict]) -> list[dict]:
@@ -499,20 +514,19 @@ def _con_cierres(doc: dict) -> dict:
     return {**doc, "caminos": caminos}
 
 
-def _ahora(origen: dict) -> dict[str, float]:
-    """provincia → qué parte puso de lo que llegó en las últimas cuatro semanas, en %."""
+def _pesan(origen: dict) -> dict[str, dict[str, float]]:
+    """provincia → qué parte puso de lo que llegó en las últimas cuatro semanas (``ahora``) y qué parte suele poner en esas mismas (``suele``), en %. Es la cuenta de la tabla
+    de «De dónde llega»: lo que llega sin lugar entra en lo que llegó, y lo usual es la suma de los departamentos."""
     def suma(serie: list) -> float:
         return sum(v or 0 for v in serie[-origenes.VENTANAS[0]:])
-    todo = sum(suma(x["serie"]) for x in origen["departamentos"]) + suma(origen["sinLugar"])
-    return {x["lugar"]: round(100 * suma(x["serie"]) / todo, 1) for x in origen["provincias"]} if todo else {}
+    todo = {"ahora": sum(suma(x["serie"]) for x in origen["departamentos"]) + suma(origen["sinLugar"]), "suele": sum(suma(x["usual"]) for x in origen["departamentos"])}
+    return {x["lugar"]: {k: round(100 * suma(x[campo]) / todo[k], 1) for k, campo in (("ahora", "serie"), ("suele", "usual")) if todo[k]} for x in origen["provincias"]}
 
 
-def _con_ahora(doc: dict) -> dict:
-    """Arequipa suele mandar 4 de cada 100 kilos de papa, y cubriendo lo que falta manda 13: con lo usual solo, su vía cortada parecería no importar."""
-    pesan = {o["nodo"]: _ahora(o) for o in doc["origenes"]}
-    def uno(o: dict, ahora: dict[str, float]) -> dict:
-        return {**o, "ahora": ahora[o["lugar"]]} if o["lugar"] in ahora else o
-    return {**doc, "caminos": [{**x, "origenes": [uno(o, pesan.get(x["nodo"], {})) for o in x["origenes"]]} for x in doc["caminos"]]}
+def _con_lo_que_pesan(doc: dict) -> dict:
+    """Arequipa suele mandar 3 de cada 100 kilos de papa, y cubriendo lo que falta manda 13: con lo usual solo, su vía cortada parecería no importar."""
+    pesan = {o["nodo"]: _pesan(o) for o in doc["origenes"]}
+    return {**doc, "caminos": [{**x, "origenes": [{**o, **pesan.get(x["nodo"], {}).get(o["lugar"], {})} for o in x["origenes"]]} for x in doc["caminos"]]}
 
 
 def _con_viaje(doc: dict) -> dict:
@@ -527,7 +541,7 @@ def _con_viaje(doc: dict) -> dict:
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return vigente(contrasta(_con_viaje(_con_ahora(_con_cierres(doc)))))
+    return vigente(contrasta(_con_viaje(_con_lo_que_pesan(_con_cierres(doc)))))
 
 
 def revisa(ruta: Path) -> str:

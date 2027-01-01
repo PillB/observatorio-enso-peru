@@ -10,7 +10,7 @@ import importlib.util
 import json
 import re
 import subprocess
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -51,6 +51,20 @@ def test_las_reglas_de_las_direcciones_con_node():
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
+def la_copia() -> dict:
+    """El documento de «Ruta de los alimentos» que viene con el sitio. Lo rehace cada ronda: sus pruebas usan su propia hora, que es la que miden sus plazos."""
+    return json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+
+
+def _su_hora(doc: dict) -> datetime:
+    return datetime.fromisoformat(doc["generado"].replace("Z", "+00:00"))
+
+
+def _su_dia(doc: dict) -> date:
+    """En Lima."""
+    return (_su_hora(doc) - timedelta(hours=5)).date()
+
+
 def rama_de_cadenas(route):
     """``/data/cadenas/cadenas.json`` como lo da ``functions/_lib/cadenas-datos.js`` cuando la rama responde."""
     nombre = route.request.url.split("?")[0].rsplit("/", 1)[1]
@@ -60,7 +74,7 @@ def rama_de_cadenas(route):
 
 def rama_con_limites(route):
     """El mismo documento con dos límites de ejemplo: una papa que se cosecha en dos meses y un tomate de ahora. El de la copia puede venir sin ninguno."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     estudio, fuente = {"cita": "Ejemplo 2020", "lugar": "Lima", "url": "https://ejemplo.pe/1"}, {"institucion": "Estimación de ejemplo", "url": "https://ejemplo.pe"}
     sitio = lambda valor, limite: {"lugar": "1502", "nombre": "Barranca", "valor": valor, "usual": 14, "sobre": valor - limite, "estado": "pasa", "usualPasa": False, "seguidas": 9, "enEtapa": 12, "cuenta": True}  # noqa: E731
     cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "desde": "2026-09-14", "hasta": "2026-10-18", "pct": -28, "menos": -16, "mas": -52, "alMenos": False}  # noqa: E731
@@ -74,9 +88,9 @@ def rama_con_limites(route):
 
 def rama_con_viaje(route):
     """El mismo documento con Arequipa dando la vuelta, con las cifras del 1 de enero de 2027. El de la copia puede no traer a nadie."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     camino = next(c for c in d["caminos"] if c["nodo"] == "abasto-cebolla")
-    d["generado"], camino["fecha"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}", f"{AHORA:%Y-%m-%d}"
+    camino["fecha"] = f"{_su_dia(d)}"
     origen = next(o for o in camino["origenes"] if o["lugar"] == "0401")
     origen["desvio"], origen["cortes"] = "abierto", [{"via": "PE-1S", "lugar": "0403", "km": "709", "desde": "2026-12-25", "que": "Huaico"}]
     hoy = {"fecha": d["datosHasta"], "valor": 21.1}
@@ -85,23 +99,41 @@ def rama_con_viaje(route):
     return route.fulfill(json=d)
 
 
+def en_frase(dia, otro=None):
+    """«29 de diciembre», o solo «8» si el mes es el de la fecha de al lado."""
+    meses = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
+    return f"{dia.day}" if otro and (dia.year, dia.month) == (otro.year, otro.month) else f"{dia.day} de {meses[dia.month - 1]}"
+
+
+def un_canal(doc):
+    """Un canal de ejemplo con 22 días casi sin agua, medido hasta el día antes de ese documento."""
+    fuente, hoy = {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}, _su_dia(doc) - timedelta(days=1)
+    corte, llovio = hoy - timedelta(days=21), hoy - timedelta(days=1)
+    return {"id": "ejemplo", "alimento": "limon", "evidencia": "cuenta", "firma": "Ejemplo", "unidad": "m³/s", "hoy": {"valor": 1.9, "fecha": f"{hoy}"}, "bajo": {"de": 5, "desde": f"{corte}", "dias": 22},
+            "normal": {"desde": 9.2, "hasta": 17.1, "anos": 10, "dentro": 8}, "usuales": [[f"{hoy - timedelta(days=7 * k)}", 9.2, 17.1] for k in range(4, -1, -1)], "vence": f"{hoy + timedelta(days=7)}", "causa": None, "fuente": fuente,
+            "serie": [[f"{hoy - timedelta(days=k)}", 20 if k > 21 else 1.9] for k in range(34, -1, -1)], "lluvia": {"desde": f"{corte}", "hasta": f"{corte + timedelta(days=20)}", "mm": 390, "fuente": fuente},
+            "frases": {"lleva": f"El canal llevó 1,9 m³/s el {en_frase(hoy)}, y menos de 5 desde el {en_frase(corte, hoy)}. En estas semanas, en 8 de los 10 años anteriores, llevó de 9 a 17.",
+                       "riega": f"De él riega un valle, donde del {en_frase(corte, llovio)} al {en_frase(llovio)} llovieron cerca de 390 mm. El otro valle riega de otra represa."}}
+
+
 def rama_con_lluvia(route):
     """El mismo documento con los años de lluvia de ejemplo. El de la copia puede no traerlos."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     nada, fuente = [None] * 12, {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}
     anio = lambda ano, mm: {"ano": ano, "lluvia": [2, 5, mm, 0, 0, 0, *[0] * 8], "semanas": [mm], "cosecha": [20] * 7 + [12, 10, 15, 18, 20], "usual": [20] * 12}  # noqa: E731
     ahora = {"ano": 2027, "lluvia": [200, 390, *nada], "semanas": [], "suma": 0, "completa": False, "cosecha": nada, "usual": [20] * 12, "hasta": d["datosHasta"], "apuesta": None}
     d["repeticiones"] = [{
-        "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", "firma": "Ejemplo", "hecha": "2027-01-01", "lugar": "2006", "nombre": "Sullana", "zona": "Piura", "umbral": 400,
+        "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", "firma": "Ejemplo", "hecha": "2027-01-01", "lugar": "2006", "nombre": "Sullana", "zona": "Piura", "umbral": 400, "desde": 2007,
         "frase": "Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.",
         "mesesDeLluvia": [1, 4], "anos": [anio(2008, 500), anio(2012, 600), anio(2017, 800), anio(2023, 450)], "secos": {"anos": 16, "semanas": [300] * 18}, "ahora": ahora,
         "fuenteLluvia": fuente, "fuenteCosecha": fuente}]
+    d["riego"] = [un_canal(d)]
     return route.fulfill(json=d)
 
 
 def rama_con_alza(route):
     """El mismo documento con un alza de golpe de ejemplo, el día antes del último precio del limón. El de la copia casi siempre viene sin ninguna."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     ultimo = date.fromisoformat(next(n for n in d["nodos"] if n["id"] == "precio-limon")["reciente"]["fecha"])
     d["avisos"] = [{
         "id": "alza-limon", "clase": "alza", "alimento": "limon", "nodo": "precio-limon", "evidencia": "cuenta", "firma": "Ejemplo",
@@ -144,7 +176,7 @@ def _con_tres(l):
 
 def rama_con_casos(route):
     """El mismo documento con los tres calores de los próximos meses, de ejemplo, en la papa y el tomate."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     for l in d["limites"]:
         if l["alimento"] in ("papa", "tomate") and l["lugares"]:
             l["casos"] = _con_tres(l)
@@ -179,7 +211,7 @@ def abre(browser, sitio):  # noqa: F811
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("console", lambda m: fallas.append(m.text) if m.type == "error" and "/me" not in m.location["url"] else None)
         page.on("response", lambda r: fallas.append(f"{r.status} {r.url}") if r.status >= 400 and "/me" not in r.url else None)
-        page.clock.install(time=AHORA)
+        page.clock.install(time=_su_hora(la_copia()) if "cadenas" in ruta else AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
         if rama:
@@ -353,8 +385,11 @@ def test_la_lluvia_y_el_limon_cumplen_la_misma_vara(abre):
     page, _, _ = abre("#/publico/cadenas/limon", ids=None, rama=rama_con_lluvia)
     page.get_by_role("button", name="En la chacra").click()
     page.locator(".llu-maquina").wait_for()
-    assert "pasó las cuatro veces desde 2007" in page.locator(".cad-dice").inner_text().replace("\u00a0", " ")
+    assert "pasó las cuatro veces desde 2007" in page.locator(".llu-panel .cad-dice").inner_text().replace("\u00a0", " ")
     assert page.locator(".llu-dibujo").count() == 5
+    dice = page.locator(".can-panel").inner_text().replace("\u00a0", " ")
+    assert page.locator(".can-panel a").evaluate_all("(l) => l.map((a) => a.href)") == ["https://ejemplo.pe/"]
+    assert "El canal llevó 1,9 m³/s" in dice and "riega de otra represa" in dice  # las dos frases, siempre juntas
 
 
 @pytest.mark.browser
@@ -372,7 +407,7 @@ def test_el_alza_de_golpe_se_abre_desde_el_precio(abre):
 
 def rama_con_suele(route):
     """El documento de hoy, con hasta dónde es ordinario cada precio si no lo trae: sin eso «Todo el camino» no se ofrece."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     for n in d["nodos"]:
         if n["grupo"] in ("precio", "consumo"):
             n["suele"] = n.get("suele") or [0.7, 1.6]
@@ -443,11 +478,23 @@ def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
     assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => getComputedStyle(x, '::first-letter').textTransform !== 'none').map((x) => x.textContent)") == []
 
 
+@pytest.mark.browser
+def test_con_poco_texto_la_clave_no_pierde_un_color(abre):
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    colores = "[...document.querySelectorAll('.cad-clave i')].filter((x) => x.getClientRects().length).length"
+    antes = page.evaluate(colores)
+    page.evaluate("document.documentElement.dataset.texto = '1'")
+    assert (antes, page.evaluate(colores)) == (7, 7)
+
+
 def rama_con_sustitutos(route):
     """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
-    d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
+    d, x = la_copia(), json.loads((ROOT / "python/tests/fixtures/cadenas/sustitutos-papa.json").read_text(encoding="utf-8"))
     hasta = date.fromisoformat(d["datosHasta"])
     x.update(desde=(hasta - timedelta(days=27)).isoformat(), hasta=d["datosHasta"])
+    for c in d["caminos"]:  # el reporte de vías, del día del reloj de la prueba: si no, ya venció y no avisa de ninguna
+        c["fecha"] = f"{_su_dia(d)}"
     for c in x["comidas"]:
         c["ultimo"]["fecha"] = d["datosHasta"]
     route.fulfill(status=200, content_type="application/json", body=json.dumps({**d, "sustitutos": [x]}))
@@ -457,13 +504,109 @@ def rama_con_sustitutos(route):
 def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
     assert revisa(abre, "cadenas/papa/sustitutos", ids=None, rama=rama_con_sustitutos) == []
     page, _, _ = abre("#/publico/cadenas/papa", ids=None, rama=rama_con_sustitutos)
+    page.get_by_role("button", name="En lugar de la papa").wait_for()
+    antes, cortada = str(page.locator("[data-alimento]").all_text_contents()), "Con una vía cortada"
     page.get_by_role("button", name="En lugar de la papa").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/sustitutos"
     assert page.locator(".cad-respuesta strong").all_inner_texts() == ["cerca de la tercera parte", "no alcanzan"]
     assert page.get_by_role("button", name="De dónde llega").get_attribute("aria-pressed") == "true"
+    assert cortada in antes and cortada not in str(page.locator("[data-alimento]").all_text_contents())  # el triángulo es de las vías, y aquí no hay ninguna
     page.get_by_role("button", name="Limón").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"  # de ese no hay, y no queda la dirección de una vista que no existe
     assert page.get_by_role("button", name="En lugar de").count() == 0
+
+
+def rama_con_basicos(route):
+    """El documento de hoy con lo básico de cuatro departamentos, que solo trae la semana del sello. Las cifras son de ejemplo; las fechas, las de ese día."""
+    d = la_copia()
+    hoy = (datetime.fromisoformat(d["generado"].replace("Z", "+00:00")) - timedelta(hours=5)).date()
+    lunes = hoy - timedelta(days=hoy.weekday())
+    dias = {"desde": lunes.isoformat(), "hasta": (lunes + timedelta(days=27)).isoformat(), "vale": (lunes + timedelta(days=8)).isoformat()}
+    cambio = {"p05": -12.0, "p10": -10.0, "p25": -4.0, "p50": 1.0, "p75": 5.0, "p90": 9.0, "p95": 12.0}
+    acierto = {"origenes": 150, "cobertura80": 80.0, "anchoMayor": 40, "mejora": 9.9, "li95": 5.8, "contra": "ultimo+propio"}
+    ya = {"desde": (lunes - timedelta(days=28)).isoformat(), "hasta": (lunes - timedelta(days=1)).isoformat()}
+    base = {"modelo": "arboles+propio", "clase": "modelo", **dias, "acierto": acierto}
+    dicen = [{"departamento": c, "nombre": n, **base, "cambio": cambio, "publicable": True, "firma": "Ejemplo", "yaCambio": {**ya, "pct": p, "usual": [-3.0, 4.0]}} for c, n, p in (("15", "Lima", 6.1), ("07", "Callao", 2.0), ("09", "Huancavelica", 14.3))]
+    callan = [{"departamento": "10", "nombre": "Huánuco", **base, "cambio": None, "publicable": False, "motivo": "su último precio es del 2026-12-18"}]
+    route.fulfill(json={**d, "basicos": [*dicen, *callan]})
+
+
+@pytest.mark.browser
+def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
+    assert revisa(abre, "cadenas/basico", ids=None, rama=rama_con_basicos) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
+    page.get_by_role("button", name="Comer lo básico").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en Huancavelica", "6\u00a0% en Lima"]
+    page.locator(".bas-fila", has_text="Huánuco").click()
+    assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
+    page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")
+    assert page.locator(".bas-suyo h3").inner_text() == "Callao" and page.evaluate("location.hash") == "#/publico/cadenas/basico/07"
+    assert page.locator('.bas-fila[aria-pressed="true"]').inner_text().split("\n")[0] == "Callao"
+
+
+#: Cuántos renglones traen dos letreros uno encima del otro, y cuánto se sale la página por el costado.
+ENCIMADOS = """() => {
+  const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const filas = [...document.querySelectorAll('.bas-fila')].filter((f) => { const c = [...f.querySelectorAll('b, i')].map((x) => x.getBoundingClientRect()); return c.some((a, k) => c.slice(k + 1).some((b) => choca(a, b))); });
+  return [filas.length, document.documentElement.scrollWidth - innerWidth];
+}"""
+
+
+@pytest.mark.browser
+def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abre):
+    page, _, _ = abre("#/publico/cadenas/basico", ids=None, rama=rama_con_basicos, ancho=390, alto=844)
+    page.locator(".bas-fila").first.wait_for()
+    assert page.evaluate(ENCIMADOS) == [0, 0]
+    page.evaluate("document.documentElement.style.setProperty('font-size', '200%', 'important'); dispatchEvent(new Event('resize'))")
+    page.locator("[data-subpestana=cadenas][data-angosta]").wait_for()
+    assert page.evaluate(ENCIMADOS) == [0, 0]
+    assert page.locator(".bas-ya").first.evaluate("(x) => getComputedStyle(x, '::before').content").startswith('"Ya cambió"')
+
+
+def rama_con_nino(route):
+    """El documento de hoy con la tabla del ENFEN y un calendario de ejemplo: sus cifras de los alimentos son inventadas."""
+    d, f = (json.loads((ROOT / x).read_text(encoding="utf-8")) for x in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/nino-2027.json"))
+    route.fulfill(json={**d, "duracion": f["duracion"], "calendario": f["calendario"]})
+
+
+# Cuántos letreros se enciman dentro de un mismo dibujo, y cuánto se sale la página a lo ancho.
+LETREROS = """() => {
+  const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+  const de = (svg) => [...svg.querySelectorAll('text')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect());
+  const malos = [...document.querySelectorAll('.dur-franja')].filter((s) => { const c = de(s); return c.some((a, k) => c.slice(k + 1).some((b) => choca(a, b))); });
+  return [malos.length, document.documentElement.scrollWidth - innerWidth];
+}"""
+
+
+@pytest.mark.browser
+def test_el_nino_en_2027_se_abre_con_lo_que_se_espera_y_el_peor_caso_no_lo_quita(abre):
+    assert revisa(abre, "cadenas/nino", ids=None, rama=rama_con_nino) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_nino)
+    page.get_by_role("button", name="El Niño en 2027", exact=True).click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/nino"
+    espera, peor = (page.get_by_role("button", name=re.compile(x)) for x in ("^Lo que se espera", "^El peor caso: todo 2027"))
+    assert [x.get_attribute("aria-pressed") for x in (espera, peor)] == ["true", "false"]
+    peor.click()
+    page.locator(".dur-con", has_text="si durara todo 2027").first.wait_for()
+    assert page.locator(".cad-respuesta").inner_text().startswith("Se espera que El Niño termine entre julio y agosto")
+    page.get_by_role("button", name="Limón", exact=True).click()
+    assert page.locator(".dur-suyo h3").inner_text() == "Limón" and peor.get_attribute("aria-pressed") == "true"
+    page.get_by_role("button", name="De dónde llega").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "100%"), (1366, 768, "200%"), (390, 844, "100%"), (390, 844, "200%")])
+def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
+    """Al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo."""
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_nino, ancho=ancho, alto=alto)
+    page.evaluate("(x) => { document.documentElement.style.setProperty('font-size', x, 'important'); dispatchEvent(new Event('resize')); }", letra)
+    page.get_by_role("button", name=re.compile("^Hasta noviembre")).click()
+    page.locator(".dur-largo", has_text="si durara hasta noviembre").wait_for(state="attached")
+    assert page.evaluate(LETREROS) == [0, 0]
+    angosta = (ancho, letra) == (390, "200%")
+    assert page.locator(".dur-letras").first.is_visible() == angosta and page.locator(".dur-cifra").first.is_visible() != angosta
 
 
 @pytest.mark.browser
@@ -477,12 +620,12 @@ def test_los_proximos_meses_de_la_papa_van_con_los_dos_anos_y_ninguno_marcado(ab
     """Los otros alimentos van con un calor a la vez, y se abren en la misma vista."""
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
-    assert "como cada año con noches como las de 1998, y de 8 a 26 % menos con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert "como cada año con noches como las de El Niño de 1998, y de 8 a 26 % menos con las de El Niño de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
     assert page.locator("[data-caso]").count() == 0
     assert [x.split("\n")[0] for x in page.locator(".cas-anos p").all_inner_texts()][1:] == ["Con noches como las de 1998", "Con noches como las de 1983"]
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
     page.get_by_role("button", name="Tomate").click()
-    page.get_by_role("button", name="Como en 1998").click()
+    page.get_by_role("button", name="Como en El Niño de 1998").click()
     assert "Con calor como el de 1998" in page.locator(".cad-segunda").inner_text()
     assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
     assert page.locator(".cas-calendario tbody tr").count() == 9

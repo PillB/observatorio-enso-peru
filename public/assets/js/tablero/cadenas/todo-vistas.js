@@ -1,9 +1,8 @@
 // «Todo el camino»: el dibujo. Cada alimento es una fila con dos tramos que no se tocan: lo que llega, en kilos, y lo que cuesta, en veces lo usual. Van separados porque ninguna cuenta dice
 // cuánto de lo uno es de lo otro. El vidrio es siempre lo usual: lo que no lo llena, falta; lo que lo desborda, está de más.
 import { html } from '../../lib/dom.js';
-import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta, MES } from '../tiempo.js';
-import { antes, bajo, CORTO, cifra, cuando, DE_QUE, despues, entera, entreDos, fecha, NOMBRE, pico } from './todo-dice.js';
+import { antes, bajo, CORTO, cifra, cuando, DE_QUE, despues, enCorto, entera, entreDos, fecha, NOMBRE, pico } from './todo-dice.js';
 import { entre, ESTACIONES, PRECIOS } from './todo-modelo.js';
 import { banda, orilla as raya } from './viaje-vistas.js';
 
@@ -57,22 +56,22 @@ const FINO = 1.5;
 const enFino = (e, x) => (PRECIOS.includes(e) && x?.v < FINO ? ' tod-fino' : '');
 /** Cada estación abre su parte del camino. En un teléfono queda la cifra, y lo demás está en la tabla. */
 function estacion(a, e, x, { luego, manda }) {
-  const pie = bajo(e, x);
+  const pie = bajo(e, x, a.nombre);
   return html`<button type="button" class="tod-e tod-e-${e}${x?.luz ? ' tod-luz' : ''}${manda ? ' tod-manda' : ''}${enFino(e, x)}" data-estacion="${a.id}:${e}" data-nombre="${NOMBRE[e]}">${oculto(antes(a, e))}${x || luego ? html`<b>${cifra(e, x, luego)}</b>` : html`<b aria-hidden="true">${cifra(e, x)}</b>`}${oculto(entreDos(e, x))}${pie ? html`<small>${pie}</small>` : ''}${oculto(despues(x))}</button>`;
 }
 /** En un teléfono los soles no caben sobre su tubo: van al lado del nombre, los dos. Con uno solo, «S/ 5,92» se leía como el precio del que habla el titular. */
-const enSoles = ({ mayor, puesto }) => (mayor?.soles && puesto?.soles ? html`<small class="tod-soles">mayorista ${soles(mayor.soles)}, puesto ${soles(puesto.soles)}</small>` : '');
+const enSoles = ({ mayor, puesto }, nombre) => (mayor?.soles && puesto?.soles ? html`<small class="tod-soles">mayorista ${enCorto(mayor, nombre)}; puesto ${enCorto(puesto, nombre)}</small>` : '');
 /** ``k``: por dónde va el dibujo; las cifras son las del cuadro ``en``. ``alto``: los píxeles de cada fila. */
 export function filas(m, { k, en }, { alto, noticia: { caro, llegada } }) {
   const manda = [caro, llegada].filter(Boolean).map((z) => `${z.a.id}:${z.e}`);
   const grupo = (a, l) => l.map((e) => estacion(a, e, a.cuadros[en][e], { luego: Boolean(a.cuadros.at(-1)[e]), manda: manda.includes(`${a.id}:${e}`) }));
-  return html`<div class="tod-filas">${m.l.map((a) => { const x = entre(a, k); return html`<div class="tod-fila" role="group" aria-label="${a.nombre}"><b class="tod-nombre" aria-hidden="true">${a.nombre}${enSoles(a.cuadros[en])}</b><div class="tod-llega">${loQueLlega(x, alto)}${grupo(a, LLEGAN)}</div><div class="tod-cuesta">${loQueCuesta(x, alto, m.tope)}${grupo(a, PRECIOS)}</div></div>`; })}</div>`;
+  return html`<div class="tod-filas">${m.l.map((a) => { const x = entre(a, k); return html`<div class="tod-fila" role="group" aria-label="${a.nombre}"><b class="tod-nombre" aria-hidden="true">${a.nombre}${enSoles(a.cuadros[en], a.nombre)}</b><div class="tod-llega">${loQueLlega(x, alto)}${grupo(a, LLEGAN)}</div><div class="tod-cuesta">${loQueCuesta(x, alto, m.tope)}${grupo(a, PRECIOS)}</div></div>`; })}</div>`;
 }
 const DE = [['tod-llega', 'De la chacra a Lima', LLEGAN], ['tod-cuesta', 'Cuánto cuesta el kilo, contra lo usual', PRECIOS]];
 /** ``deQue``: de una semana de la que no se sabe no se dice de qué es la cifra. */
 const deQue = (dia, e) => html`<small class="tod-dia" data-desde="1">${dia}</small><small class="tod-que">${dia === 'sin dato' ? dia : DE_QUE[e]}</small>`;
 export const cabeza = (m, en) => html`<div class="tod-fila tod-cabeza"><p class="tod-toque" data-desde="2">Toque un cuadro para ver el detalle</p>${DE.map(([clase, grupo, l]) => html`<div class="${clase}"><span class="tod-grupo">${grupo}</span>${l.map((e) => html`<span><b class="via-largo">${NOMBRE[e]}</b><b class="cha-corto">${CORTO[e]}</b> ${deQue(fecha(m, e, en), e)}</span>`)}</div>`)}</div>`;
-export const clave = () => html`<p class="cad-clave" data-desde="1"><span><i class="tod-c-usual"></i>lo usual</span><span><i class="tod-c-luz"></i>fuera de lo ordinario para ese alimento</span><span data-desde="2"><i class="tod-c-hueco"></i>falta más de lo ordinario</span><span data-desde="1"><i class="tod-c-calido"></i>calor de más para el cultivo<span data-desde="2">; el de ahora cuenta para lo que se coseche después</span></span><span><i class="tod-c-cerrado"></i>vía cerrada</span><span><i class="tod-c-nose"></i>sin dato</span><span data-desde="2"><i class="tod-c-manda"></i>lo más fuerte</span></p>`;
+export const clave = () => html`<p class="cad-clave" data-desde="1"><span><i class="tod-c-usual"></i>lo usual</span><span><i class="tod-c-luz"></i>fuera de lo ordinario para ese alimento</span><span><i class="tod-c-hueco"></i>falta más de lo ordinario</span><span><i class="tod-c-calido"></i>calor de más para el cultivo; el de ahora cuenta para lo que se coseche después</span><span><i class="tod-c-cerrado"></i>vía cerrada</span><span><i class="tod-c-nose"></i>sin dato</span><span><i class="tod-c-manda"></i>lo más fuerte</span></p>`;
 
 // --- Las 26 semanas ---------------------------------------------------------------------------------------------------------------
 
