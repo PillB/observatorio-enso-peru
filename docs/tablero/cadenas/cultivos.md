@@ -202,8 +202,15 @@ da lo mismo (81 % menos) y octubre, 11 % menos.
 
 Los dos años calurosos son los dos más bajos. 2023 cabe en lo esperado; 2026 queda apenas fuera. **2023 tampoco es una prueba:** −19 está cerca de lo que pasa sin calor (−13 en 2022). Lo repitió quien valida.
 
-**Lo que los valles dejan de mandar no es lo que falta en Lima.** Con Ica y Nazca, los siete valles de la cuenta mandaron 40 % menos del 1 de setiembre al 30 de diciembre de 2026 que en 2019 a 2022, 2024 y 2025; las demás regiones,
-29 % más, y a Lima entró 2 % más papa. Solo diciembre quedó corto: 11 % menos. Por eso la pantalla ya no dice «faltarían», y debajo va esa cuenta, que se hace sola con las toneladas de cada temporada (`paso`).
+**Lo que los valles dejan de mandar no es lo que falta en Lima.** Con Ica y Nazca, los siete valles de la cuenta mandaron 40 % menos que lo usual de setiembre a diciembre de 2026; las demás regiones,
+14 % más, y a Lima entró 6 % menos papa. El mes corto fue diciembre: 18 % menos. Por eso la pantalla ya no dice «faltarían», y debajo va esa cuenta, que se hace sola con las toneladas de cada temporada (`paso`).
+
+**La vara es la de «De dónde llega».** Antes se comparaba con seis años sin calor, y diciembre salía 11 % menos aquí y 18 % menos en la otra pantalla: los lectores de prueba no sabían cuál decir. Con «lo usual» (los cinco años
+anteriores, por lo que creció el mercado) hay una sola cifra.
+
+**Que cada hectárea rinda menos por el calor no alcanza para explicar diciembre, y la pantalla lo dice** (`paso.calor`). Cuatro de cuatro lectores de prueba se fueron pensando que el calor es la razón. Los siete valles mandaron 78 % menos, y
+la regla, con las noches que hubo, quita de 14 a 47 %. No dice que el calor no tenga que ver: la regla habla de lo que rinde una hectárea, no de cuántas se sembraron ni de cuándo se sacó la papa. La frase sale sola si, quitando lo más que da la
+regla, todavía falta 40 % o más de lo que quedaba; en diciembre de 2026 falta 58 %. Por azar pasaría en una temporada de cada cien. Las palabras y la vara son de quien valida (filas 98 y 99 de sus veredictos).
 
 La regla cuenta lo que una noche calurosa le quita al tubérculo. No cuenta la papa que se perdió entera ni la que no se sembró. De lo primero hubo este año: en julio, en Quilmaná (Cañete), agricultores
 [destruyeron su papa por una plaga que le atribuyen al calor](https://canaln.pe/actualidad/canete-agricultores-destruyen-cultivos-papa-plaga-agravada-cambio-climatico-n493564), y uno de ellos habla de unas 100 ha en el valle. Cuánto pesa
@@ -213,8 +220,10 @@ en diciembre no se sabe, y la noticia no dice qué plaga es. `Gap:` el MIDAGRI p
 |---|---|
 | La cuenta con las noches de 2026 no sale en la pantalla | Pondría «de 3 a 11» al lado de un 18 medido que tiene otra parte sin explicar. Se paga que el lector no ve cuánto de este año son las noches |
 | Los casos de 1998 y 1983 dicen «solo por el calor» y «dejarían de mandar» | Un año así puede quitar más, y otras regiones pueden cubrirlo. Las dos cosas pasaron en 2026 |
-| «Lo de siempre» es hasta 5 % más o menos, y un mes se nombra si entró 10 % menos o peor | En setiembre de 2026 entró 12 % más y no se nombra: a quien compra le importa cuándo falta |
-| «Otros años» deja fuera los que la regla ya veía calurosos | Con 2023 adentro, lo de 2026 saldría menos malo. Se paga que son seis años |
+| A Lima entró «lo usual» hasta 5 % más o menos, y se nombra solo el peor mes, si entró 10 % menos o peor | A quien compra le importa cuándo falta. Se paga que noviembre de 2026, 7 % menos, no se nombra |
+| «Lo usual» es el de toda la página, con 2023 adentro | Un mes tiene una sola cifra en todas las pantallas. Se paga que 2023 fue caluroso y lo de 2026 se ve un poco menos malo |
+| Un mes son las semanas cuyo domingo cae en él | Así diciembre de 2026 son las mismas cuatro semanas de «De dónde llega». Se paga que los últimos cuatro días del año cuentan en enero |
+| `calor` solo sale cuando el calor no alcanza | Si alcanza, el lector ya lo supone. Se paga que una caída en un año fresco sale sin explicación, y que la vara sale de seis temporadas |
 | De dónde falta papa se dice con toneladas (`origenes`), no con la regla | Lo que falta hoy sale de los valles que tuvieron noches calurosas. Eso dice de dónde, no por qué |
 
 ### ¿Conviene sembrar más tarde?
