@@ -22,7 +22,7 @@ import { sinMedida } from './modelo1.js';
 import { loTapado, palabraDe } from './nivel-tema.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
-import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
+import { colorPropio, esEvento, esProvisional, ordena, temaDe } from './reciente.js';
 import { senalGlp } from './senal-glp.js';
 import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
@@ -157,7 +157,7 @@ const desde = (i) => (esEvento(i) ? html`<span class="visually-hidden">${i.famil
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
-  const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
+  const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), esProvisional(i) && 'Corte provisional del equipo', i.motivo].filter(Boolean).join('. ');
   return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${desde(i)}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
@@ -192,7 +192,7 @@ const SEMANA = html`<p class="tb-nota" data-desde="3">«SE 49» es la semana epi
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { luz: 'todo corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno previsto no ha llegado; en naranja, los demás. Con un retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas; sin hora de retorno, dura 24', agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM: el suministro está en riesgo y se prioriza a los hogares' };
+const ACUERDO = { rios: 'el caudal máximo en 24 horas del Chira en Sullana, desde 2500 m³/s; en naranja, desde 1800. Es un corte provisional', luz: 'todo corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno previsto no ha llegado; en naranja, los demás. Con un retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas; sin hora de retorno, dura 24', agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM: el suministro está en riesgo y se prioriza a los hogares' };
 
 /** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común. */
 function detalleAgua(fila, ahora, vista) {

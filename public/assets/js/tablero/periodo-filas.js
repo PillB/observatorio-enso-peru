@@ -21,7 +21,7 @@ const elMayor = ([x]) => (x ? `el mayor, ${x.i.ambito.nombre}: ${dicePico(x)}` :
 
 /** «113.340 en total, 1 nov–19 dic; +98.000 (+640 %) vs. hace un año», o vacío. */
 export function enSuPeriodo(lista, filas, periodo) {
-  const m = periodo !== 'hoy' && MEDIDAS.find((x) => x.familia === lista[0].familia && !x.saca), i = m && indicadorDe(m, m.sitio || 'PE', filas);
+  const m = periodo !== 'hoy' && !PICOS.has(lista[0].familia) && MEDIDAS.find((x) => x.familia === lista[0].familia && !x.saca), i = m && indicadorDe(m, m.sitio || 'PE', filas);
   if (!i) return elMayor(picosDe(lista, periodo));
   const p = periodoDe(periodo), tramo = tramoEn(m, i, filas, periodo), hechos = Object.values(HECHOS).filter((h) => h.medida === m.id);
   return juntos(...hechos.map((h) => { const suyo = hechosEn(i, h.cual, periodo); return dice(comoSeLlama(h, suyo.valor).que.replace(', al menos', ''), { ...m, tipo: 'conteo' }, suyo, p, h.minimo); }), dice(m.junta?.[tramo.valor === 1 ? 0 : 1] || (tramo.promedio ? 'en promedio' : 'en total'), enPeriodo(m), tramo, p));

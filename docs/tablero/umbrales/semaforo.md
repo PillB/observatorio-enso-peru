@@ -577,6 +577,17 @@ El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacion
 
 Promedio de estaciones sobre su umbral. Los mismos 5 y 20, sin historia que los respalde. Ojo: El umbral de cada estación es del SENAMHI. Cuántas estaciones hacen un ámbar o un rojo lo decide el equipo.
 
+## Caudal del río Chira en Sullana, máximo en 24 horas, en m³/s
+
+`caudal-sullana`
+
+**Hoy.** undefined
+
+- Rojo: desde 2500 m³/s.
+- Ámbar: desde 1800 m³/s.
+
+Ninguna institución publica un caudal de desborde para este punto. Comparamos el máximo de 24 horas de los informes diarios desde 2016 con las noticias de desbordes: de 11 crecidas que llegaron a entre 1300 y 1800 m³/s, ninguna tuvo un desborde reportado; de 3 entre 1800 y 2500, una; de 6 desde 2500, cuatro. Son pocos casos. Ojo: Es un corte provisional. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.
+
 ## Precio de la papa al por mayor en Lima, en soles por kilo
 
 `precio-papa`
