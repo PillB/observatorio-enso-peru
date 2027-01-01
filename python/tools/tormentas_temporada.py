@@ -19,6 +19,7 @@ from pathlib import Path
 import httpx
 import numpy as np
 
+from enso.nombre import UA
 from enso.tablero.pro_red import FuenteError
 from enso.tormentas import modelo, rasgos, recalibra
 from tools import tormentas_ajuste as ajuste, tormentas_red
@@ -90,7 +91,7 @@ def no_aparece(intentos: Path, hoy: date) -> bool:
 def _orden_contar(a: argparse.Namespace) -> int:
     comprueba_pesos()
     hoy, mal = datetime.now(timezone.utc).date(), 0
-    with httpx.Client(timeout=60) as cliente:
+    with httpx.Client(timeout=60, headers={"User-Agent": UA}) as cliente:
         for n in range((min(a.hasta, hoy - timedelta(days=2), TOPE) - DESDE).days + 1):
             dia = DESDE + timedelta(days=n)
             destino = a.cache / "temporada" / f"{dia}.json"
