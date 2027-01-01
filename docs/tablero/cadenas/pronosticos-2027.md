@@ -28,12 +28,17 @@ Por qué cambian los rangos:
 * **Pobreza.** Desde 2012 cada punto de crecimiento la baja menos: con 3,0 % la cuenta da 0,5, no 1.
 * **Calorías.** El de arriba no tenía rango. El ancho sale de cuánto se mueve esa cifra en los otros 16 años: 1,3 puntos.
 
-## Uno más, el mismo día, sin firma
+## Uno más, el mismo día, firmado por la validación
 
-**La pota para congelar caerá en 2027 al menos 30 % contra 2026.** Lo vio el hilo de los expertos: la pota cae el año que sigue a un El Niño fuerte, no durante.
+**La pota para congelar caerá en 2027 al menos 30 % contra 2026: 65 de cada 100.** Lo vio el hilo de los expertos: la pota cae el año que sigue a un El Niño fuerte, no durante.
 
 * **A favor.** Desde 2006, la serie del Banco Central (PM05120AA) cayó más de 30 % solo dos veces: 2016 (−42 %) y 2024 (−74 %), los años que siguieron a 2015 y 2023. En los otros 18, la peor fue −27 % (2009).
 * **En contra.** Son dos casos. 1998 no cuenta: la pota ya se había ido en 1996, un año frío (INEI, cuadro 3.15: de 83 a 17 mil toneladas). Después de 1991-92 subió. Y hay una cuota.
+* **Lo que añadió la validación, el 1 de enero:**
+  * Si se miran todos los años desde 2006 y no solo los dos peores, el calor del año anterior va con la caída (r = −0,64). Sin 2016 y 2024 casi no queda nada (−0,26). Repetido aquí y da igual, con los cambios en logaritmos; en por ciento es −0,32, porque 2025 subió 350 % y pesa más que los demás.
+  * La pota también suele bajar después de un año muy alto (r = −0,64), y 2025 fue el récord: 681 mil toneladas. Si cae, no se sabrá cuál de las dos cosas fue.
+  * Después de El Niño costero de 2017 no cayó: 26 % más en 2018.
+* **Por qué 65.** Dos casos de dos darían cerca de 75. Se baja porque el 30 % se eligió después de ver los datos, y por la cuota.
 * **Cómo se lee.** PM05120AA de 2027 contra 2026, en su primera publicación, hacia el 30 de abril de 2028. Sí o no.
 
 La pregunta de todos es la misma: ¿pasó lo que se dijo? El que falle se queda aquí, fallado.
