@@ -11,8 +11,9 @@ Uso, desde ``python/``, para un lunes o para todos los de un tramo::
     python -m enso.cadenas.pronostico_repite CARPETA CARPETA_DE_SALIDA 2025-01-06
     python -m enso.cadenas.pronostico_repite CARPETA CARPETA_DE_SALIDA 2025-01-06 2026-12-28
 
-Deja un archivo por lunes, ``repite-AAAA-MM-DD.json``. Un lunes en que se habría negado también deja el suyo, con el motivo. Termina con 0 si repitió todos y 4 si
-alguno se habría negado.
+Deja un archivo por lunes, ``repite-AAAA-MM-DD.json``, con lo que respondió cada pregunta y, en ``calla``, por qué falta alguna. Un lunes en que se habría negado también
+deja el suyo, con el motivo. Termina con 0 si en todos respondió alguna pregunta y 4 si alguno se habría negado. Lo que ese lunes seguía en la pantalla desde el
+anterior no sale aquí.
 """
 
 from __future__ import annotations
@@ -25,9 +26,9 @@ from typing import Iterator
 
 from .pronostico_banco import Corrida, lunes_entre
 from .pronostico_cuestiones import CUESTIONES, al_dia, corrida, responden, tabla
-from .pronostico_panel import DatosNoSirven, Tabla, Uso
+from .pronostico_panel import Tabla, Uso
 from .pronostico_publica import examenes
-from .pronostico_sello import REGLAS, SE_NIEGA, Semana, nombres_de, responde
+from .pronostico_sello import DE_AQUI, REGLAS, SE_NIEGA, Semana, nombres_de, por_grupo, responde
 
 
 def hasta(c: Corrida, lunes: date) -> Corrida:
@@ -42,11 +43,11 @@ def _ese_lunes(t: Tabla, grupo: str, c: Corrida, lunes: date) -> Semana:
 
 
 def _un_lunes(tablas: dict[str, Tabla], largas: dict[str, Corrida], lunes: date) -> dict:
-    try:
-        semanas = [_ese_lunes(tablas[g], g, c, lunes) for g, c in largas.items()]
-    except DatosNoSirven as exc:
-        return {"lunes": lunes.isoformat(), "motivo": str(exc)}
-    return {"lunes": lunes.isoformat(), "respuestas": [r for s in semanas for r in s.respuestas],
+    calla: dict[str, str] = {}
+    semanas = por_grupo(largas, lambda g: _ese_lunes(tablas[g], g, largas[g], lunes), calla, DE_AQUI).values()
+    if not semanas:
+        return {"lunes": lunes.isoformat(), "motivo": f"ninguna pregunta puede responder: {calla}"}
+    return {"lunes": lunes.isoformat(), "calla": calla, "respuestas": [r for s in semanas for r in s.respuestas],
             "pantalla": {"pronosticos": [p for s in semanas for p in s.pantalla], "examen": examenes(lunes)}}
 
 
@@ -72,9 +73,9 @@ def main(argv: list[str]) -> int:
     salida.mkdir(parents=True, exist_ok=True)
     for dice in repite(Path(argv[0]), lunes):
         (salida / f"repite-{dice['lunes']}.json").write_text(json.dumps(dice, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        if "motivo" in dice:
-            niegan += 1
-            print(f"{dice['lunes']}: se habría negado. {dice['motivo']}")
+        niegan += "motivo" in dice
+        for que, motivo in ({"todo": dice["motivo"]} if "motivo" in dice else dice["calla"]).items():
+            print(f"{dice['lunes']}: se habría callado {que}. {motivo}")
     print(f"{len(lunes)} lunes repetidos; en {niegan} se habría negado")
     return SE_NIEGA if niegan else 0
 
