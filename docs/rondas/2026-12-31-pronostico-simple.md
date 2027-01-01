@@ -18,6 +18,8 @@ todavía con datos reales. El diseño está en [pronostico.md](../tablero/cadena
 **Dos correcciones fallidas antes de la buena.** La primera estiraba el rango con todos los errores anteriores por igual: pasó de 73,0 a 73,1. Los movimientos crecen con los años, y
 promediar los de antes se queda corto. La segunda la hizo quien coordina, y cumple con más pérdida.
 
+**Un rango para un alimento muy movido.** Cuatro formas escritas antes, elegidas con otros 23 alimentos. Una pasa (`reciente+corrige`) y va al examen; la mejor con los 23 se cae por medio punto en el limón.
+
 ### Decision red team
 
 1. **El rango cumple por 1,3 puntos.** `Fixed:` en el examen contuvo 81,3, y una firma no salva a uno que no cumple (`test_sin_firma_o_sin_cumplir_no_se_publica_y_una_firma_no_lo_salva`).
