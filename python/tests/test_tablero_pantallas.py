@@ -1204,7 +1204,7 @@ def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(
     page.reload()
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
-    assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
+    assert "No se pudieron leer los avisos oficiales" in page.locator("#detalle").inner_text()
     assert page.locator("[aria-labelledby=t-afuera] [data-tema]").count() == 5
 
 

@@ -73,7 +73,7 @@ export const CORTES = [
     ambar: [[{ mira: 'valor', hasta: -13 }]],
     mejora: [[{ mira: 'valor', desde: 10 }]],
     porque: 'Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura.',
-    ojo: 'Es un solo día y no descuenta los feriados. No prueba que falte comida.' },
+    ojo: 'Es un solo día y no descuenta los feriados.' },
   { medida: 'vias', estado: 'propuesta', minimo: 0,
     rojo: [[{ mira: 'valor', desde: 10 }]],
     ambar: [[{ mira: 'valor', desde: 3 }]],

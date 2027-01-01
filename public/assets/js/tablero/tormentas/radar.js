@@ -10,9 +10,9 @@ export const NO_VE = { LIM: 'Este radar está en los cerros, a 2880 m, y mira po
 /** Lo normal son 10 a 25 minutos: el SENAMHI tarda unos 7 en publicarla (Lima, hasta 22) y se pide cada 10. */
 export const ATRASADA = 45;
 const RELOJ_CORRIDO = 5;
-const SIN = 'Todavía no hay predicción con radar';
+const SIN = 'Sin predicción con radar';
 /** Hay imágenes, pero no se comprobó que lo que marcan sea lluvia (`sinComprobar`): no es que falte el dato ni que esté seco. */
-const NO_CONFIABLE = 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna.';
+const NO_CONFIABLE = 'Sin predicción con este radar.';
 
 const entrada = (doc, clave) => doc?.radares.find((r) => r.clave === clave);
 const conDia = (iso, ahora) => (diaDe(iso) === diaDe(new Date(ahora).toISOString()) ? reloj(iso) : `${reloj(iso)} del ${diaDe(iso)}`);
@@ -24,7 +24,7 @@ export function vigencia(doc, clave, ahora) {
   if (!r) return { vale: false, clase: 'sin', texto: doc ? 'Este radar no tiene imágenes recientes.' : `${SIN}.` };
   const edad = Math.floor((ahora - ms(r.imagen)) / MINUTO), hora = conDia(r.imagen, ahora);
   if (edad < -RELOJ_CORRIDO) return { vale: false, clase: 'sin', texto: `La hora de este equipo está atrasada: la imagen es de las ${hora}, hora de Lima.` };
-  if (ahora >= ms(r.venceEn)) return { vale: false, clase: 'vencido', texto: `Sin radar desde las ${hora}. No quiere decir que no llueva: mire el pronóstico por satélite, más abajo, y los avisos del SENAMHI.` };
+  if (ahora >= ms(r.venceEn)) return { vale: false, clase: 'vencido', texto: `Sin radar desde las ${hora}. Mire el pronóstico por satélite, más abajo, y los avisos del SENAMHI.` };
   if (edad > ATRASADA) return { vale: true, clase: 'demora', texto: `Última imagen de radar: ${hora}, hace ${dura(edad)}. Está atrasada, y cada minuto dice menos.` };
   return { vale: true, clase: 'normal', texto: `Imagen de radar de las ${hora}, hace ${Math.max(0, edad)} minutos.` };
 }
@@ -68,7 +68,7 @@ function conLluvia(r, l, ahora) {
 /** Lo que se dice de un lugar (la ciudad o un distrito de la entrada `r`): primero la lluvia fuerte; si no, la que haya; si no, hasta qué hora no se ve ninguna, o que no se sabe. */
 export function enLugar(r, l, ahora) {
   if (l.fuerte || l.lluvia) return conLluvia(r, l, ahora);
-  if (ms(l.seSabeHasta) <= ahora) return { estado: 'sin', hora: null, texto: r.imagenes > 1 ? 'no se sabe: el aire que llega viene de donde el radar no alcanza a ver' : `todavía no se sabe: ${UNA_SOLA}` };
+  if (ms(l.seSabeHasta) <= ahora) return { estado: 'sin', hora: null, texto: r.imagenes > 1 ? 'no se sabe: el aire que llega viene de donde el radar no alcanza a ver' : `no se sabe: ${UNA_SOLA}` };
   return { estado: 'nada', hora: null, texto: `el radar no ve lluvia que llegue antes de las ${reloj(l.seSabeHasta)}` };
 }
 
@@ -86,7 +86,7 @@ const UNA_SOLA = 'con una sola imagen no se ve hacia dónde va la lluvia';
 /** Una mancha de lluvia en palabras, como estaba en la imagen: por eso va en pasado y quien la use dice antes la hora. */
 export function describe(r, m) {
   const crece = TENDENCIA[m.tendencia], va = m.rumbo ? `iba al ${m.rumbo} a ${m.velocidadKmH} km/h` : r.imagenes > 1 ? 'casi no se movía' : '';
-  const como = va ? `${va}, ${crece ?? 'todavía no se sabe si crece'}` : 'todavía no se sabe hacia dónde va ni si crece';
+  const como = va ? `${va}, ${crece ?? 'no se sabe si crece'}` : 'no se sabe hacia dónde va ni si crece';
   return `${como}, ${cuanto(r, m.maximoMmH)} en ${m.areaKm2} km²`;
 }
 
@@ -123,7 +123,7 @@ export function sinSaber(r, n) {
 /** Cuánto acierta: la cuenta y no una fracción, que con pocos casos parecería que acierta siempre. Con pocos días se dice, y sin medir también. */
 export function acierta(r) {
   const a = r.aciertos;
-  if (!a) return 'Todavía no está medido cuánto acierta. Sirve para ver hacia dónde va la lluvia, no para decidir solo con esto.';
+  if (!a) return 'Sirve para ver hacia dónde va la lluvia.';
   if (!a.dijo && !a.llegaron) return `En ${a.dias} días de imágenes no hubo lluvias suficientes para medir cuánto acierta.`;
   const minutos = a.minutosDeError ? ` La hora falló por ${a.minutosDeError[0]} minutos o menos la mitad de las veces.` : '';
   return `En ${a.dias} días de imágenes, ${a.diasConLlegadas} con lluvia que llegó a algún distrito: llegadas anunciadas, ${a.dijo}, y se cumplieron ${a.dijoYLlego}; llegadas que hubo, ${a.llegaron}, y había anunciado ${a.dijoYLlego}. Se cuentan, cada media hora, las capitales de distrito que el radar alcanza a ver.${minutos}`;

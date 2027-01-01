@@ -12,6 +12,7 @@ import re
 import pytest
 from test_tablero_pantallas import abre, asentada, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
+from test_tablero_sin_pendientes import PENDIENTE
 
 pytestmark = pytest.mark.browser
 
@@ -62,7 +63,7 @@ EXPLICA = """async () => { const van = {}; for (const e of document.querySelecto
 
 def _reparos(van: dict) -> tuple[list, list]:
     """[lo que es para adentro], [lo que empieza con minúscula], cada uno con la ventana donde sale."""
-    adentro = [f"{donde}: …{t[max(0, m.start() - 50):m.end() + 50]!r}" for donde, x in van.items() for t in [x["texto"], *x["ayudas"]] for m in PARA_ADENTRO.finditer(t)]
+    adentro = [f"{donde}: …{t[max(0, m.start() - 50):m.end() + 50]!r}" for donde, x in van.items() for t in [x["texto"], *x["ayudas"]] for p in (PARA_ADENTRO, PENDIENTE) for m in p.finditer(t)]
     return adentro, sorted({c for x in van.values() for c in x["chicas"]})
 
 

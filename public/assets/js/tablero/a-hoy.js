@@ -58,7 +58,7 @@ function renglon(cuando, total, firmes) {
   const pct = Math.round(100 * firmes / total); // el otro, por resta: juntos dan 100
   return html`<tr><th scope="row">${cuando}</th><td>${parte(firmes, pct)}</td><td>${parte(resto, 100 - pct)}</td><td>${fmtNumber(total)}</td></tr>`;
 }
-const NOTA = '«Probable» es como el CDC llama al caso que todavía no está confirmado; muchos le dicen sospechoso. El número grande suma los dos. En los días más recientes hay más probables, porque el laboratorio tarda.';
+const NOTA = '«Probable» es como el CDC llama al caso sin resultado de laboratorio; muchos le dicen sospechoso. El número grande suma los dos. En los días más recientes hay más probables, porque el laboratorio tarda.';
 /** «Hasta hoy» y la semana que va en la tarjeta, si las dos lecturas son del mismo corte. En enero puede quedar solo la semana. */
 function renglones(x, lista) {
   const [firmes, total, semana, suyos] = ['a-hoy-confirmados', 'a-hoy', 'se', 'confirmados-se'].map((f) => delPais(lista, `${x.id}-${f}`));

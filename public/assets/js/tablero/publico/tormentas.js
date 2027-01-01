@@ -27,7 +27,7 @@ const FLECHAS = [['Oeste', '←', '-1,0'], ['Norte', '↑', '0,-1'], ['Sur', '�
 const ORDENADOS = Object.entries(DEP_NAMES).sort((a, b) => a[1].localeCompare(b[1], 'es'));
 const departamentos = (elegido) => ORDENADOS.map(([c, n]) => html`<option value="${c}" ${c === elegido ? html`selected` : ''}>${n}</option>`);
 
-const PARTES = html`<p class="to-que"><b>Proyección experimental del Observatorio ENSO Perú. No es un aviso oficial.</b> ${SENAMHI}</p>
+const PARTES = html`<p class="to-que"><b>Proyección del Observatorio ENSO Perú, no un aviso oficial.</b> ${SENAMHI}</p>
   <section class="ra" aria-labelledby="ra-h"></section>
   <h2>Satélite: lluvia fuerte en las próximas 6 horas, en todo el Perú</h2>
   <p class="to-estado"></p>
@@ -36,7 +36,7 @@ const PARTES = html`<p class="to-que"><b>Proyección experimental del Observator
   <div class="to-der"><section class="to-titular" aria-label="En resumen"></section>
     <section class="to-lugares" aria-labelledby="to-h-lugares"><h2 id="to-h-lugares">Mis lugares</h2><div class="to-lista"></div><p class="to-mensaje" role="status"></p><div class="to-agrega"></div></section>
     <section class="to-distritos"></section><section class="to-aciertos"></section></div></div>
-  <p class="to-aviso">Cálculo automático con imágenes de satélite. No reemplaza los avisos del SENAMHI ni las órdenes de Defensa Civil. Pronostica lluvia, no inundación ni huaico.
+  <p class="to-aviso">Cálculo automático con imágenes de satélite: lluvia, no inundación ni huaico.
     ${SENAMHI} · <a href="https://observatorio.senamhi.gob.pe/investigadores/tiempo/radar" rel="noopener" target="_blank">Radar del SENAMHI, cada 5 minutos</a>
     · Pronóstico del SENAMHI a 2 horas: <a href="https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar" rel="noopener" target="_blank">con radar, en Piura, Lima e Ica</a>, <a href="https://www.senamhi.gob.pe/?p=reportes-nowcasting" rel="noopener" target="_blank">con satélite</a></p>
   <p class="to-aviso">Datos: lluvia del satélite GOES-19 y modelo GFS, de la <a href="https://registry.opendata.aws/noaa-goes/" rel="noopener" target="_blank">NOAA</a>; modelo IFS, © <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" rel="noopener" target="_blank">ECMWF</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="noopener" target="_blank">CC BY 4.0</a>). Este observatorio los transforma; ninguno de los dos respalda el resultado.</p>`;
@@ -121,7 +121,7 @@ class Pagina {
 
   /** Lo que dice el satélite de una ciudad. Sin respuesta todavía, o con una falla, no se sabe si alguien envió un pronóstico. */
   porSatelite(clave) {
-    if (!this.doc && this.falla) return 'no se pudo leer el pronóstico, no quiere decir que no llueva';
+    if (!this.doc && this.falla) return 'no se pudo leer el pronóstico';
     return this.contesto ? porSatelite(this.doc, clave, Date.now()) : 'se está cargando el pronóstico';
   }
 
@@ -217,7 +217,7 @@ class Pagina {
 
   textoTormentas() {
     const { tormentas, tormentasVistas, modelo } = this.doc;
-    if (!tormentas.length) return html`<p class="tb-nota">${this.lluvia.includes(SIN_DATO) ? 'El satélite no ve ninguna tormenta donde hay dato. Hay zonas sin dato: ahí no se sabe.' : 'El satélite no ve ninguna tormenta.'}</p>`;
+    if (!tormentas.length) return html`<p class="tb-nota">${this.lluvia.includes(SIN_DATO) ? 'El satélite no ve ninguna tormenta donde hay dato. Hay zonas sin dato.' : 'El satélite no ve ninguna tormenta.'}</p>`;
     const enMapa = tormentas.length > CON_RECORRIDO ? `El mapa marca las ${CON_RECORRIDO} con más lluvia de ${tormentasVistas}. ` : '';
     return html`<p class="tb-nota">${enMapa}Línea azul: por dónde vino. Línea magenta: por dónde iría hasta la hora escrita si nada cambia; el círculo contuvo a 9 de cada 10 de las que siguieron. Más allá no se dibuja recorrido: una hora después solo ${Math.round(modelo.siguenPct)} de cada 100 siguen siendo la misma tormenta.</p>
       <details id="to-texto"><summary id="to-texto-abre">Las tormentas en texto (${tormentas.length} de ${tormentasVistas})</summary><ul>${tormentas.map((t) => html`<li>${describe(t)}. Está en ${t.centro.join(', ')}.</li>`)}</ul></details>`;
