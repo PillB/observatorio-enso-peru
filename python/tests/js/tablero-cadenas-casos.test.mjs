@@ -95,7 +95,7 @@ const yaFue = (lugar, mes, menos, mas, { ano = 2026, completa = true } = {}) => 
 const conPar = (...cosechas) => { const f = suya('papa', [{ ...PAPA(), cosechas }]); return (k = 0) => dice.antesODespues(f, f.lugares[k]).join(' '); };
 test('sembrar en mayo o en julio: las dos frases van siempre juntas, y ninguna aconseja', () => {
   const julio = yaFue('1502', '07', -15, -49), las4 = conPar(yaFue('1502', '05', -15, -48), yaFue('1502', '06', -1, -2), julio, yaFue('1101', '05', 0, 0), yaFue('1101', '07', 0, 0));
-  assert.equal(las4(), 'Con noches como las de 1983, una hectárea de Barranca sembrada en mayo rendiría de 16 a 52\u00a0% menos, y una sembrada en julio, de 4 a 12\u00a0% menos. Con noches como las de 2026, las dos habrían rendido de 15 a 49\u00a0% menos.');
+  assert.equal(las4(), 'Con noches como las de 1983, una hectárea de Barranca sembrada en mayo rendiría de 16 a 52\u00a0% menos, y una sembrada en julio, de 4 a 12\u00a0% menos. Con las noches que hubo en 2026, las dos habrían rendido de 15 a 49\u00a0% menos.');
   assert.equal(conPar(yaFue('1101', '05', -2, -5), yaFue('1101', '07', -3, -6))(1), ''); // en Ica, julio de 1983 no pierde: sin una de las cuatro no va ninguna
   const distinta = (...x) => conPar(yaFue('1502', '05', ...x), julio)(); // dos puntos ya no son la misma cifra, en ninguna de las dos puntas
   assert.match(distinta(-13, -49), /la de mayo habría rendido de 13 a 49\u00a0% menos, y la de julio, de 15 a 49\u00a0% menos\.$/); assert.match(distinta(-15, -47), /la de mayo habría/); assert.match(distinta(-14, -48), /las dos habrían rendido de 14 a 49/);
@@ -107,17 +107,17 @@ test('sembrar en mayo o en julio: las dos frases van siempre juntas, y ninguna a
 test('si falta una de las cuatro cifras, o son de dos años distintos, no va ninguna de las dos frases', () => {
   const mayo = yaFue('1502', '05', -15, -48), julio = yaFue('1502', '07', -15, -49);
   assert.deepEqual([conPar()(), conPar(mayo)(), conPar(julio)(), conPar(mayo, yaFue('1502', '07', -15, -49, { completa: false }))(), conPar(mayo, yaFue('1502', '07', -15, -49, { ano: 2025 }))(), conPar(mayo, yaFue('1101', '07', -1, -2))()], ['', '', '', '', '', '']);
-  assert.match(conPar(yaFue('1502', '05', -2, -3, { ano: 2025 }), yaFue('1502', '07', -2, -3, { ano: 2025 }), mayo, julio)(), /las de 2026, las dos habrían rendido de 15 a 49/); // la última de cada una
+  assert.match(conPar(yaFue('1502', '05', -2, -3, { ano: 2025 }), yaFue('1502', '07', -2, -3, { ano: 2025 }), mayo, julio)(), /las noches que hubo en 2026, las dos habrían rendido de 15 a 49/); // la última de cada una
   assert.deepEqual([conPar(mayo, yaFue('1502', '07', -0.4, -3))(), conPar(yaFue('1502', '05', -0.4, -3), julio)()], ['', '']); // «hasta 3 %» empieza en 0
 });
 
 test('si el documento trae la suma de Lima, esa es la respuesta, y no la hectárea de un solo lugar', () => {
   const lima = (...da) => [PAPA({ abasto: { temporadas: [['2024-10', '2024-12']], lugares: [{ lugar: '1502', pct: [5] }], pct: [23], sinNombrar: [], sinPerder: [] }, lima: { meses: ['2027-10', '2027-11', '2027-12'], da: [null, ...da] } })], dice_ = (...da) => { const f = suya('papa', lima(...da)); return dice.titular(f, f.lugares[0]).join('').replaceAll('\u00a0', ' '); };
-  assert.equal(dice_([0, 1], [2, 7]), 'Con noches como las de 1983, de cada 100 kg de papa que entran a Lima de octubre a diciembre faltarían de 2 a 7. Con las de 1998, menos de 1.');
+  assert.equal(dice_([0, 1], [2, 7]), 'Con noches tan calurosas como las de 1983, de cada 100 kg de papa que entran a Lima de octubre a diciembre de 2027 faltarían de 2 a 7. Con las de 1998, menos de 1.');
   assert.match(dice_([2, 2], [1, 3]), /faltarían de 1 a 3\. Con las de 1998, 2\.$/);
   assert.match(dice_(null, [2, 7]), /faltarían de 2 a 7\. Con las de 1998, ningún lugar rendiría menos\.$/); // null no es un cero
   assert.match(dice_(null, null), /^En Barranca, región Lima, la hectárea rendiría/); assert.match(sinMarcas(ver('papa', {}, lima(null, null))), /¿Cuánto rendiría la papa que se siembra/);
-  const h = ver('papa', {}, lima([0, 1], [2, 7])), t = sinMarcas(h); assert.match(t, /¿Cuánta papa faltaría en Lima de octubre a diciembre\?/); assert.match(h, /<strong>de 2 a 7<\/strong>.*<strong>menos de 1<\/strong>/);
+  const h = ver('papa', {}, lima([0, 1], [2, 7])), t = sinMarcas(h); assert.match(t, /¿Cuánta papa faltaría en Lima de octubre a diciembre de 2027\?/); assert.match(h, /<strong>de 2 a 7<\/strong>.*<strong>menos de 1<\/strong>/);
   assert.match(t, /Papa\. En Barranca, región Lima, la hectárea rendiría de 1 a 3 % menos/); assert.match(sinMarcas(ver('papa', { lugar: '1101' }, lima([0, 1], [2, 7]))), /Papa\. En la provincia de Ica, la hectárea rendiría/); // quien la oye sabe qué cambió al tocar otra provincia
 });
 

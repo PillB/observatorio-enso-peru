@@ -27,7 +27,7 @@ const cajas = (h) => [...h.matchAll(/<rect class="(sus-[^"]+)" x="([\d.]+)" y="(
 test('las dos mitades van en la misma escala: lo que falta mide lo mismo arriba y abajo', () => {
   const h = String(cuantoHay(suyo(), M)), l = cajas(h);
   assert.deepEqual(l.map(([clase, x, , w]) => [clase, x, w]), [['sus-llego', 0, 80], ['sus-falta', 80, 20], ['sus-llego', 0, 15], ['sus-llego sus-otra', 15, 10], ['sus-falta sus-luego', 25, 20]]); // la que falta empieza donde acaba lo que ya traen
-  assert.deepEqual([new Set(l.map((c) => c[4])).size, Math.round(l[2][2] + l[2][4])], [1, 268]); // del mismo grueso, y el de abajo deja justo dos renglones para su pie
+  assert.deepEqual([new Set(l.map((c) => c[4])).size, Math.round(l[2][2] + l[2][4])], [1, 252]); // del mismo grueso, y el de abajo deja justo tres renglones para su pie
   const [a, b] = [l[0][2] + l[0][4], l[2][2]], cae = h.match(/class="sus-baja" d="([^"]+)"/)[1], puntos = [...cae.matchAll(/([\d.]+) ([\d.]+)(?=[CLZ]|$)/g)].map((m) => [Number(m[1]), Number(m[2])]);
   const cerca = (x, y) => puntos.some((p) => p[0] === x && Math.abs(p[1] - y) < 0.2); assert.ok([[80, a], [100, a], [25, b], [45, b]].every(([x, y]) => cerca(x, y)), cae); // de borde a borde, sin estrecharse
   assert.match(h, /class="sus-record" d="M30 /);
@@ -39,12 +39,12 @@ test('si lo que tendrían que traer, o lo más que trajeron, pasa de lo usual, e
   const x = suyo({ falta: { ...PAPA().falta, record: { toneladas: 200000, hasta: '2023-12-24' } } }); assert.deepEqual([x.dibujo.record, x.dibujo.llego], [100, 40]);
 });
 
-test('cada tubo dice sus toneladas a la centena, como las frases, y quien lo oye, lo mismo', () => {
-  assert.deepEqual([miles(2648), miles(590), miles(1234567)], ['2\u00a0600', '600', '1\u00a0234\u00a0600']);
-  const h = String(cuantoHay(suyo(), M)); assert.match(sinMarcas(h), /Papa llegaron 80 000 faltan 20 000 harían falta 80 % más lo más que llegó: 30 000, dic 2023/);
-  assert.match(h.replaceAll('\u00a0', ' '), /aria-label="Papa: llegaron 80 000 toneladas por semana y faltaron 20 000\. Llegaron 15 000 de camote y 10 000 de yuca: para cubrir lo que falta tendrían que llegar 80 % más\. Lo más que llegó de los dos en cuatro semanas: 30 000 por semana, en diciembre de 2023\."/);
+test('cada tubo dice sus toneladas a la centena, como en el resto del Tablero, y quien lo oye, lo mismo', () => {
+  assert.deepEqual([miles(2648), miles(590), miles(1234567)], ['2600', '600', '1.234.600']);
+  const h = String(cuantoHay(suyo(), M)); assert.match(sinMarcas(h), /Papa llegaron 80\.000 faltan 20\.000 harían falta otras 20\.000 lo más que llegó de los dos en cuatro semanas: 30\.000, dic 2023/);
+  assert.match(h.replaceAll('\u00a0', ' '), /aria-label="Papa: llegaron 80\.000 toneladas por semana y faltaron 20\.000\. Llegaron 15\.000 de camote y 10\.000 de yuca: para cubrir lo que falta harían falta otras 20\.000\. Lo más que llegó de los dos en cuatro semanas: 30\.000 por semana, en diciembre de 2023\."/);
   assert.match(h, /<p class="sus-letras" data-desde="1">Papa: llegaron/); // con la letra al doble, en un teléfono, es lo que se lee
-  assert.match(sinMarcas(raices(suyo())), /Camote 15 000 Yuca 10 000/);
+  assert.match(sinMarcas(raices(suyo())), /^ ?Ya se consumen: Camote 15\.000 Yuca 10\.000/);
 });
 
 test('lo que falta cae una sola vez; si la persona pidió que nada se mueva, ya está abajo', () => {
@@ -78,7 +78,7 @@ test('quién lo recomienda y qué día; la página no aconseja', () => {
 
 test('el kilo, que es un promedio, va solo en la tabla; lo que no se sabe va «s/d»', () => {
   const arriba = ver().split('<details')[0]; assert.doesNotMatch(arriba, /S\/\s?3,00/);
-  const t = sinMarcas(tabla(suyo())); assert.match(t, /Papa y lo que va en su lugar, del 30 nov al 27 dic/); assert.match(t, /Papa 100 15 % S\/ 3,00 S\/ 4,00 \(31 dic\) S\/ 4,00 80 000/); assert.match(t, /Arroz superior 100 0 % S\/ 2,00 S\/ 3,00 \(29 dic\) S\/ 0,74 s\/d/); assert.match(t, /Olluco 100 s\/d/);
+  const t = sinMarcas(tabla(suyo())); assert.match(t, /Papa y lo que va en su lugar, del 30 nov al 27 dic/); assert.match(t, /Papa 100 15 % S\/ 3,00 S\/ 4,00 \(31 dic\) S\/ 4,00 80\.000/); assert.match(t, /Arroz superior 100 0 % S\/ 2,00 S\/ 3,00 \(29 dic\) S\/ 0,74 s\/d/); assert.match(t, /Olluco 100 s\/d/);
   assert.match(sinMarcas(ver()), /Fuentes: MIDAGRI .*; FAO/);
 });
 

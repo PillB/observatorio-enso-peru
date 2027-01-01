@@ -536,6 +536,12 @@ def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
     assert len(d.cierres([_punto("700"), otro])) == cuantos
 
 
+@pytest.mark.parametrize(("son", "sale"), [((True, True), True), ((True, None), None), ((None, None), None)])
+def test_un_tramo_es_de_una_protesta_solo_si_lo_son_todos_sus_puntos(son, sale):
+    puntos = [{**_punto(km), **({"protesta": x} if x else {})} for km, x in zip(("709", "736"), son, strict=True)]
+    assert d.cierres(puntos)[0].get("protesta") is sale
+
+
 def test_los_limites_de_los_cultivos_entran_como_una_parte_y_sin_ella_no_estan(carpeta, tmp_path):
     doc = d.arma(carpeta, date(2026, 12, 27), AHORA)
     assert "limites" not in d.con_partes(doc, tmp_path)
@@ -549,6 +555,14 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
         return {"datosHasta": "2026-12-27", "pronosticos": [{"semanas": [{"fecha": "2026-12-06"}, {"fecha": f}]} for f in pronosticos], "limites": [{"hasta": f} for f in limites]}
     assert d.vigente(con(["2026-12-27", "2027-01-03"], ["2026-12-13", "2026-12-12", "2026-12-27", None])) == con(["2027-01-03"], ["2026-12-13", "2026-12-27", None])
     assert d.vigente({**con([], []), "sustitutos": [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})["sustitutos"] == [{"hasta": "2026-12-13"}]
+
+
+@pytest.mark.parametrize(("generado", "sale"), [("2028-02-05T12:00:00Z", True), ("2028-02-06T04:59:00Z", True), ("2028-02-06T05:01:00Z", False)])
+def test_la_cuenta_de_cada_enero_se_va_sola_a_los_400_dias_y_no_se_lleva_la_pagina(carpeta, tmp_path, generado, sale):
+    """Viene con el código: si nadie la rehace, la revisión de la página rechazaría el documento entero. El día 400 es el 5 de febrero de 2028, en Lima."""
+    (tmp_path / "menos-llega.json").write_text(json.dumps({"menosLlega": {"hecha": "2027-01-01", "frase": "una"}}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, tmp_path)
+    assert ("menosLlega" in doc) == sale and doc["examen"] is None and len(doc["nodos"]) > 10
 
 
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):

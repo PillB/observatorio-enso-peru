@@ -10,7 +10,7 @@ import importlib.util
 import json
 import re
 import subprocess
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -443,11 +443,24 @@ def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
     assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => getComputedStyle(x, '::first-letter').textTransform !== 'none').map((x) => x.textContent)") == []
 
 
+@pytest.mark.browser
+def test_con_poco_texto_la_clave_no_pierde_un_color(abre):
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    colores = "[...document.querySelectorAll('.cad-clave i')].filter((x) => x.getClientRects().length).length"
+    antes = page.evaluate(colores)
+    page.evaluate("document.documentElement.dataset.texto = '1'")
+    assert (antes, page.evaluate(colores)) == (7, 7)
+
+
 def rama_con_sustitutos(route):
     """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
     d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
     hasta = date.fromisoformat(d["datosHasta"])
     x.update(desde=(hasta - timedelta(days=27)).isoformat(), hasta=d["datosHasta"])
+    d["generado"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"
+    for c in d["caminos"]:  # el reporte de vías, del día del reloj de la prueba: si no, ya venció y no avisa de ninguna
+        c["fecha"] = f"{AHORA:%Y-%m-%d}"
     for c in x["comidas"]:
         c["ultimo"]["fecha"] = d["datosHasta"]
     route.fulfill(status=200, content_type="application/json", body=json.dumps({**d, "sustitutos": [x]}))
@@ -457,13 +470,45 @@ def rama_con_sustitutos(route):
 def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
     assert revisa(abre, "cadenas/papa/sustitutos", ids=None, rama=rama_con_sustitutos) == []
     page, _, _ = abre("#/publico/cadenas/papa", ids=None, rama=rama_con_sustitutos)
+    page.get_by_role("button", name="En lugar de la papa").wait_for()
+    antes, cortada = str(page.locator("[data-alimento]").all_text_contents()), "Con una vía cortada"
     page.get_by_role("button", name="En lugar de la papa").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/sustitutos"
     assert page.locator(".cad-respuesta strong").all_inner_texts() == ["cerca de la tercera parte", "no alcanzan"]
     assert page.get_by_role("button", name="De dónde llega").get_attribute("aria-pressed") == "true"
+    assert cortada in antes and cortada not in str(page.locator("[data-alimento]").all_text_contents())  # el triángulo es de las vías, y aquí no hay ninguna
     page.get_by_role("button", name="Limón").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"  # de ese no hay, y no queda la dirección de una vista que no existe
     assert page.get_by_role("button", name="En lugar de").count() == 0
+
+
+def rama_con_basicos(route):
+    """El documento de hoy con lo básico de cuatro departamentos, que solo trae la semana del sello. Las cifras son de ejemplo; las fechas, las de ese día."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    hoy = (datetime.fromisoformat(d["generado"].replace("Z", "+00:00")) - timedelta(hours=5)).date()
+    lunes = hoy - timedelta(days=hoy.weekday())
+    dias = {"desde": lunes.isoformat(), "hasta": (lunes + timedelta(days=27)).isoformat(), "vale": (lunes + timedelta(days=8)).isoformat()}
+    cambio = {"p05": -12.0, "p10": -10.0, "p25": -4.0, "p50": 1.0, "p75": 5.0, "p90": 9.0, "p95": 12.0}
+    acierto = {"origenes": 150, "cobertura80": 80.0, "anchoMayor": 40, "mejora": 9.9, "li95": 5.8, "contra": "ultimo+propio"}
+    ya = {"desde": (lunes - timedelta(days=28)).isoformat(), "hasta": (lunes - timedelta(days=1)).isoformat()}
+    base = {"modelo": "arboles+propio", "clase": "modelo", **dias, "acierto": acierto}
+    dicen = [{"departamento": c, "nombre": n, **base, "cambio": cambio, "publicable": True, "firma": "Ejemplo", "yaCambio": {**ya, "pct": p, "usual": [-3.0, 4.0]}} for c, n, p in (("15", "Lima", 6.1), ("07", "Callao", 2.0), ("09", "Huancavelica", 14.3))]
+    callan = [{"departamento": "10", "nombre": "Huánuco", **base, "cambio": None, "publicable": False, "motivo": "su último precio es del 2026-12-18"}]
+    route.fulfill(json={**d, "basicos": [*dicen, *callan]})
+
+
+@pytest.mark.browser
+def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
+    assert revisa(abre, "cadenas/basico", ids=None, rama=rama_con_basicos) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
+    page.get_by_role("button", name="Comer lo básico").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en Huancavelica", "6\u00a0% en Lima"]
+    page.locator(".bas-fila", has_text="Huánuco").click()
+    assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
+    page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")
+    assert page.locator(".bas-suyo h3").inner_text() == "Callao" and page.evaluate("location.hash") == "#/publico/cadenas/basico/07"
+    assert page.locator('.bas-fila[aria-pressed="true"]').inner_text().split("\n")[0] == "Callao"
 
 
 @pytest.mark.browser

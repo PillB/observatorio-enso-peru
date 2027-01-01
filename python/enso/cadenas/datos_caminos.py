@@ -28,7 +28,9 @@ CERCA_KM = 5.0
 CHICO = 0.01
 GRADO_KM = 111.2
 #: Las columnas que se usan de ``vias_mtc.csv``.
-DE_VIAS = {"vigente", "estado", "estado_desde", "ubigeo", "ruta", "tramo", "sector", "km_inicio", "evento", "origen", "fecha_evento", "latitud", "longitud", "primer_reporte"}
+DE_VIAS = {"vigente", "estado", "estado_desde", "ubigeo", "ruta", "tramo", "sector", "km_inicio", "evento", "origen", "ocurrencia", "fecha_evento", "latitud", "longitud", "primer_reporte"}
+#: Lo que el reporte escribe si cuenta una protesta. «Acción humana» no alcanza: también es un choque o un derrame. «Bloqueo», tampoco: un derrumbe bloquea.
+PROTESTA = re.compile(r"protesta|huelga|manifestantes|manifestaci[oó]n|conflictos? social|disturbios? social|medidas? de fuerza|\bparo (?:de|agrario|general|indefinido|nacional|provincial|regional)\b", re.I)
 Punto = tuple[float, float]  # longitud, latitud
 
 
@@ -40,6 +42,7 @@ class Corte(NamedTuple):
     que: str
     punto: Optional[Punto]
     entre: str = ""  # con las palabras del MTC: «entre Atico y Ocoña, en La Planchada»
+    protesta: bool = False  # solo si el reporte lo dice; callado no es un no
 
 
 class Camino(NamedTuple):
@@ -71,11 +74,15 @@ def _entre(f: dict[str, str]) -> str:
     return ", ".join(x for x in (f"entre {puntas[0]} y {puntas[-1]}" if len(puntas) > 1 else "", f"en {sector}" if sector and sector not in puntas else "") if x)
 
 
+def _es_protesta(f: dict[str, str]) -> bool:
+    return any(PROTESTA.search(f[k]) for k in ("evento", "origen", "ocurrencia"))
+
+
 def cortes(csv_vias: str, estado: str = "interrumpido") -> tuple[list[Corte], int]:
     """Los cortes totales vigentes y cuántos no dicen su vía o su provincia. Con ``estado="restringido"``, las vías con paso a medias."""
     vigentes = [f for f in csv.DictReader(io.StringIO(csv_vias)) if f["vigente"] == "si" and f["estado"] == estado]
     con = [f for f in vigentes if f["ruta"] and len(f["ubigeo"]) >= 4]
-    salen = [Corte(panamericana(f["ruta"], f["ubigeo"][:2]), f["ubigeo"][:4], _km(f), _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f)) for f in con]
+    salen = [Corte(panamericana(f["ruta"], f["ubigeo"][:2]), f["ubigeo"][:4], _km(f), _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f), _es_protesta(f)) for f in con]
     return sorted(salen, key=lambda c: (c.via, c.lugar, float(c.km or 0))), len(vigentes) - len(con)
 
 
@@ -128,7 +135,7 @@ def _desvio(suyos: list[Camino], hay: list[Corte]) -> str:
 
 def _en_la_usual(suyos: list[Camino], hay: list[Corte]) -> list[dict]:
     de = en_la_ruta(suyos[0], hay) if suyos else []
-    return [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que, "entre": c.entre} for c in de]
+    return [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que, "entre": c.entre, **({"protesta": True} if c.protesta else {})} for c in de]
 
 
 def _a_medias(suyos: list[Camino], desvio: str, medias: list[Corte]) -> dict:

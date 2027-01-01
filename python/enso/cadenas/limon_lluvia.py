@@ -4,7 +4,7 @@ Cuando de enero a abril caen ``UMBRAL`` milímetros o más en la provincia de Su
 firmada por quien valida (``docs/tablero/cadenas/metodos.md``, sección 5). Cada semana de lluvia cuenta en el mes en que empieza, y en el año si empieza de enero a abril.
 
 Lo que no cambia viene con el código, en ``FIJO``: la lluvia por semana desde noviembre de 2006, la cosecha del país por mes, la frase y su firma. La ronda le pone encima lo
-que va llegando. Los años los elige la regla; si pasa uno que la frase no nombra, se detiene y lo dice: falta volver a contar.
+que va llegando. Las dos lluvias son la versión rápida de la NASA: la definitiva de un año llega meses después y da otra cifra, de 0,7 a 2,2 veces. Los años los elige la regla; si pasa uno que la frase no nombra, se detiene y lo dice: falta volver a contar.
 
 La **apuesta** se escribió el 1 de enero de 2027, antes de que hubiera un dato de ese año, y aquí queda como programa: ``apuesta`` y, la del precio, ``apuesta_del_precio``.
 """
@@ -32,7 +32,7 @@ LLEGA, LLEGADA, LIMA = "siea-ingreso.csv.gz", "ingreso.limon", "lima-mayor"
 COSECHA, SERIE, PAIS, CODIGO = "bcrp-limon", "cosecha.limon", "PE", "PN01788AM"
 URL = f"https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{CODIGO}/json/2007-1/"
 NOMBRE = "Producción agropecuaria (miles de toneladas) - Agrícola - Limón"
-#: Desde 2007 ningún año tuvo de 319 a 518 mm: con cualquier raya entre esos dos números salen los mismos años.
+#: Desde 2007 ningún año tuvo de 329 a 509 mm: con cualquier raya entre esos dos números salen los mismos años.
 UMBRAL, MESES, PRIMERO = 400, (1, 4), 2007
 SEMANA, CERCA = timedelta(days=7), 3
 #: Lo que se pide para dar por cumplida la apuesta, en %. Cada mes necesita 8 de cada 10 días con dato.
@@ -143,7 +143,7 @@ def _numeros(frase: str) -> list[int]:
 
 
 def _antes(x: Lluvia, fijo: dict, anio: int) -> dict:
-    """Noviembre y diciembre de antes, contra los de todos los años desde 1998. La frase sale solo mientras es cierta: el año que viene, lo más alto será lo de este."""
+    """Noviembre y diciembre de antes, contra los de todos los años desde 2000. La frase sale solo mientras es cierta: el año que viene, lo más alto será lo de este."""
     firmado, temporada = fijo["antes"], lambda a: sum(v or 0 for v in x.meses(a + 1)[:2])
     mayor = max([firmado["mayor"], *(round(temporada(a)) for a in range(firmado["hasta"] + 1, anio - 1))])
     desde, raya = _numeros(firmado["frase"])
@@ -197,7 +197,7 @@ def apuesta(llega: PorDia, anio: int, secos: list[int], corte: date) -> dict:
     """``primera``: en agosto y setiembre llega a Lima por día 20 % menos limón, o más, que de mayo a julio. Se sabe en octubre.
 
     ``segunda``: dos meses seguidos, de mayo a agosto, con 25 % menos que esos mismos meses de los tres años secos de antes. Se sabe en setiembre. Va aparte porque a Sullana ya le
-    habían caído 590 mm antes de enero, lo que no pasó en ningún año desde 1998: si el limón falta antes, mayo a julio ya no sirven de comparación. Setiembre y octubre no
+    habían caído 590 mm antes de enero, lo que no pasó en ningún año desde 2000: si el limón falta antes, mayo a julio ya no sirven de comparación. Setiembre y octubre no
     entran: esa falta ya la mira la primera, y serían dos oportunidades más de acertar por suerte. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y no
     cuenta como la quinta vez. No va a la pantalla."""
     return {"primera": _resultado(_contra(_al_dia(llega, anio, (8, 9)), _al_dia(llega, anio, (5, 6, 7))), PIDE) if corte >= date(anio, 9, 30) else None,

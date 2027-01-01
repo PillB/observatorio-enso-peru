@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import io
 import zipfile
 from datetime import date
@@ -13,6 +14,7 @@ openpyxl = pytest.importorskip("openpyxl")
 
 from enso.cadenas import cultivos_cosecha as c  # noqa: E402
 from enso.cadenas import cultivos_diario as diario  # noqa: E402
+from enso.cadenas import cultivos_limites as limites  # noqa: E402
 from enso.cadenas import cultivos_rinde as r  # noqa: E402
 from enso.cadenas.refresco import Clave, Dato, FuenteCambio, lee  # noqa: E402
 
@@ -191,3 +193,13 @@ def test_con_las_cifras_del_ministerio_2026_va_por_octubre_y_2023_no_desmintio_l
     f = lee(diario.FIJOS / f"{c.ARCHIVO}.csv.gz")
     assert "de setiembre a octubre, la región Lima rindió por hectárea 18 % menos" in r.frase(f)
     assert r.sostiene(f, 2023) and round(r.cambio(f, "15", 2024, r.TEMPORADA)) == -28 and round(r.cambio(f, "15", 2024, r.TEMPORADA, "-cierre")) == 16
+
+
+def test_lo_que_la_frase_fija_dice_de_2023_y_de_2017_es_lo_que_dicen_las_cifras_de_cierre():
+    """La firmó quien valida. Si el ministerio corrige esos años, hay que volver a escribirla."""
+    with open(limites.REGLAS, encoding="utf-8", newline="") as x:
+        fija, = (x["en_el_peru"] for x in csv.DictReader(x) if x["regla"] == "papa-noche")
+    f = r.filas(diario.FIJOS)
+    en_2023, en_2017 = (f"{-r.cambio(f, r.LIMA, a, r.TEMPORADA, '-cierre'):.0f} % menos" for a in (2023, 2017))
+    assert f"La región Lima rindió {en_2023} por hectárea de setiembre a diciembre de 2023, con noches calurosas" in fija
+    assert f"en 2017, con noches normales, también rindió {en_2017}." in fija
