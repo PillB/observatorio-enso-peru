@@ -73,7 +73,9 @@ cómo se hizo»).
   restarlos.
 * **Un precio vale siete días** para esa vista. Más viejo, ese día es «s/d», o va con su fecha si es el último que hay.
 * **El abanico de lo que viene** se abre desde el precio de hoy en el puesto, con la misma escala del tubo, y solo en la última visita. Ahí la franja dice «7 u 8 de cada 10 veces»;
-  al por mayor, «8 de cada 10» (Validación). De los alimentos sin pronóstico su casilla queda en blanco.
+  al por mayor, «8 de cada 10» (Validación). Un alimento sin pronóstico dice ahí «Lo usual en enero»: en blanco
+  parecía que no había cargado. Lo usual va solo si es de la misma variedad que el precio. No se dice «cae entre», que se leía como que el precio baja.
+* **«Más grueso, cambió más el precio del kilo»** va antes de los tubos. Leído después, 3 de 3 lectores ya habían tomado el grosor por la cantidad de comida.
 * **Si la fuente calla**, el último pronóstico sigue mientras hable de días que no han pasado, y dice «Sale de los precios hasta el…» cuando esos precios ya vencieron (`maxDias`).
   En la tira de las semanas va en su fecha: si llegaron semanas nuevas, quedan encima de la franja y se ve por dónde iba el precio. Con su última semana pasada, desaparece.
 
@@ -90,9 +92,16 @@ Sale de `limites` ([contrato.md](contrato.md), K13; [cultivos.md](cultivos.md)).
 * **Naranja claro**: lo que también se pasa en un año normal. Sullana pasa los 22 °C de la cebolla casi todo el año y ahí se siembra igual: el límite es donde un estudio empieza a
   ver daño, no donde la planta muere.
 * **Gris claro**: menos de 2 % de la siembra del año está en la etapa que ese calor daña. Ahí el calor no cuenta, ni para el titular ni para el mapa.
+* **«Le conviene», no «aguanta».** Con «aguanta», un lector entendió que pasado el límite la planta se muere. Rinde menos, o da peor.
 * **Más cerca de 0,9 °C del límite** no se dice que lo pasa: es lo que yerra la temperatura estimada de una semana.
 * **Cuánto rinde** va solo en la papa, por hectárea y «según estudios»: es la única regla cuya pérdida se sostuvo en el Perú. El rango es el del estudio contra lo usual de esos
-  meses. Con noches más calientes que las de cualquier estudio (21,7 °C) no hay peor caso, y se dice «al menos».
+  meses. Con noches más calientes que las de cualquier estudio (21,7 °C) no hay peor caso, y se dice «al menos». La
+  barra es lo que se pierde, como su texto. Lo que se cosecha este mes o después va en «rendiría».
+* **Donde no se pasa del límite no se dice cuánto rinde.** Decía «lo de siempre» en Arequipa, y en octubre de 2026 rindió 25,6 t/ha contra 34 a 36 de 2019 a 2022: bajó por otra
+  causa. En Arequipa y Huaura la temperatura junta el valle con las chacras altas, y su fila lo dice.
 * **Los meses de la papa** son los de la cosecha, y su temperatura, la de las noches en que formó los tubérculos. La altura es qué parte de lo sembrado en la campaña se cosecha ese
-  mes en la región del lugar que se mira.
+  mes en la región del lugar que se mira. Va en gris: en naranja, 6 de 6 dudaron si era calor o cosecha. Las noches llevan sus fechas (`desde` y `hasta` de cada cosecha); sin
+  ellas, 3 de 6 creyeron que eran las de hoy, y el renglón de «De dónde llega» no sale, porque al lado van las noches de estas semanas.
+* **Las 26 semanas** son del lugar que se mira, contra lo usual y contra el límite. Lo que pasa del límite no va en naranja: el cultivo no siempre estaba en la etapa que ese calor
+  daña. La papa no las lleva, porque se mira por cosechas.
 * **`cuidado` y `confianza` no salen**: son notas del trabajo. Están en [cultivos.md](cultivos.md).

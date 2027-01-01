@@ -3,7 +3,7 @@
 import { html } from '../../lib/dom.js';
 import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta } from '../tiempo.js';
-import { delDia, SD } from './origen-dice.js';
+import { delDia, SD, usualDelMes } from './origen-dice.js';
 import { conSigno, enPalabras } from './puesto-dice.js';
 import { aperturas, hasta } from './puesto-modelo.js';
 
@@ -43,9 +43,15 @@ export function puntas(arriba, abajo, alto) {
   const medio = Math.max(LETRA, Math.min(alto - LETRA, (arriba + abajo) / 2)), lejos = Math.max(LETRA / 2, Math.min((abajo - arriba) / 2, medio - LETRA / 2, alto - LETRA / 2 - medio));
   return [medio - lejos, medio + lejos];
 }
+/** Un alimento sin pronóstico dice, en su sitio, lo que cuesta de costumbre ese mes: vacío parecía que no había cargado. */
+function suele({ r }) {
+  const u = r.indice === r.valor ? usualDelMes(r) : null;
+  return html`<span class="pue-viene pue-suele">${u ? html`${oculto('. ')}<small>Lo usual en ${u.mes}: cerca de ${soles(u.valor)}</small>` : ''}</span>`;
+}
 /** Mientras se miran los días de antes, la franja no está: sale del precio de hoy. Las puntas van en soles solo si el rango es de la misma variedad que el precio. */
 function abanico(a, k, alto, cero, abre) {
-  if (!abre || !a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene"></span>`;
+  if (!abre) return html`<span class="pue-viene"></span>`;
+  if (!a.pronostico || a.cambiopuesto === null) return suele(a);
   const f = franja(a, k, abre), en = (v) => cero - (a.cambiopuesto + v) * k, y = puntas(en(f.fin.arriba), en(f.fin.abajo), alto), mismo = a.r.indice === a.r.valor;
   const punta = (v, en) => html`<text x="100%" dx="6" y="${n1(en)}" dy="0.35em">${soles(a.r.valor + v)}</text>`;
   return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${n1(-cero)} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
@@ -65,13 +71,17 @@ function fila(a, m, { k, alto, cero }) {
 }
 /** ``p``: lo que preparó puesto-modelo.js. ``e``: la escala. */
 export function filas(p, m, { k, altos, ceros }) {
-  const fin = p.l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha, desde = p.l[0].desde;
-  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b>Cambió al por mayor,</b> S/ por kilo, desde el ${fechaCorta(desde)}</span><b>En el puesto<span class="pue-largo">: precio y cambio</span></b>${m.viene ? html`<span>${fin ? `hasta el ${fechaCorta(fin)}` : ''}</span>` : ''}</div>
+  const desde = p.l[0].desde;
+  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b>Cambió al por mayor,</b> S/ por kilo, desde el ${fechaCorta(desde)}</span><b>En el puesto<span class="pue-largo">: precio y cambio</span></b>${m.viene ? html`<span></span>` : ''}</div>
     <ul>${p.l.map((a, i) => fila(a, m, { k, alto: altos[i], cero: ceros[i] }))}</ul></div>`;
 }
 /** De cada 10, las veces que el precio en el puesto cae en su franja. */
 export const VECES = '7 u 8';
-export const clave = (viene) => html`<p class="cad-clave" data-desde="1"><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span><span data-desde="2">Cuánto cambió el kilo: a la izquierda, al por mayor; a la derecha, en el puesto.</span>${viene ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo que viene, ${VECES} de cada 10 veces</span>` : ''}</p>`;
+/** Va antes de los tubos: leída después, el grosor ya se tomó por la cantidad de comida (probadores, rondas 5 y 6). */
+export function clave({ l }, viene) {
+  const fin = viene && l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha;
+  return html`<p class="cad-clave pue-clave" data-desde="1"><span><b>Más grueso, cambió más el precio del kilo:</b></span><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span>${fin ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo más probable hasta el ${fechaCorta(fin)}, ${VECES} de cada 10 veces</span>` : ''}</p>`;
+}
 
 // --- Las dos líneas del elegido -------------------------------------------------------------------------------------------
 

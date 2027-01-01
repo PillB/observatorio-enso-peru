@@ -240,7 +240,7 @@ def test_la_otra_vista_de_la_ruta_de_los_alimentos_cumple_la_misma_vara(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("alimento, dice", [("papa", "la hectárea rinde de 15 a 43"), ("tomate", "28 °C de promedio en Barranca")])
+@pytest.mark.parametrize("alimento, dice", [("papa", "la hectárea rendiría de 15 a 43"), ("tomate", "28 °C de promedio en Barranca")])
 def test_la_vista_de_la_chacra_cumple_la_misma_vara(abre, alimento, dice):
     assert revisa(abre, f"cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites) == []
     page, _, _ = abre(f"#/publico/cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites)
