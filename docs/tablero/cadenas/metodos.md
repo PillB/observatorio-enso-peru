@@ -147,13 +147,13 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 | **10 % más barato, o más** | **5** (4 a 6) | 2,4 |
 | 10 % más caro, o más | 2 (1 a 3) | 2,2 |
 
-* **La frase:** «En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.» No dice nada del limón.
+* **La frase:** «En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, 2 y 2.» No dice nada del limón.
 * **En 2026, abierto una vez,** hubo 9 alzas: más barato en 3,3 de 10 y más caro en 2,0, dentro de lo escrito antes.
 * **Cuánto tarda en volver a lo normal no va a la pantalla.** Hasta 2025 habían vuelto 4,3 de 10 a las dos semanas; en 2026, 1 de 10.
 
 **4. La lluvia en la costa de Piura y el limón de setiembre. `asociacion`.** En 2017 y 2023 el limón faltó dos veces: en marzo, por el camino, y otra vez en agosto y setiembre. Para ver si era casualidad se usó la cosecha mensual del país, que el Banco Central publica desde 2007, en dos años lluviosos sin mirar, 2008 y 2012: agosto y setiembre dieron 51 % menos que mayo a julio, contra 29 % menos en los 15 años secos. La regla pedía 20 puntos de diferencia y salieron 22.
 
-* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje.
+* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje. Y al lado: «En los otros 16 años faltó tanto una sola vez, en 2013.»
 * **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve».
 * **En 2017 el limón ya venía bajo antes de la lluvia:** 23 % menos en diciembre de 2016 y 25 % en enero, contra los años de al lado. La cuenta no cambia, porque compara agosto y setiembre con mayo a julio del mismo año. Pero no todo lo que faltó en 2017 se lo llevó la lluvia.
 * **¿Lluvia o calor? Apunta a la lluvia, y no alcanza a probarlo.** Con las dos puestas a la vez, de 2007 a 2023, la caída va con la lluvia (0,36; la regla pedía 0,4) y nada con el calor (0,02). Los tres años calientes y secos, 1997, 2014 y 2015, dieron más limón que los de al lado. Lo midió Cultivos. Sigue siendo una asociación.

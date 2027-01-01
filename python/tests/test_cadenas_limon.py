@@ -24,11 +24,12 @@ def _lluvia(mojados=(), cuanto=40.0, hasta=ULTIMA, sin=()):
     return {d: cuanto if d.year in mojados and d.month < 5 else 10.0 for d in semanas if d not in sin}
 
 
-def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None):
+def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None, **mas):
     nombra = ", ".join(map(str, mojados[:-1])) + f" y {mojados[-1]}"
     fijo = {"hecha": "2027-01-01", "firma": "otro programa", "frase": frase or f"Cuando llueve suele haber menos. Pasó desde 2007: {nombra}.",
             "fuenteLluvia": {"institucion": "NASA", "url": "https://x"}, "fuenteCosecha": {"institucion": "BCRP", "url": "https://x"},
-            "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]}}
+            "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]},
+            "fraseSecos": "En los otros 18 años faltó tanto una sola vez, en 2015.", **mas}
     (tmp_path / "fijo.json").write_text(json.dumps(fijo), encoding="utf-8")
     return tmp_path / "fijo.json"
 
@@ -74,6 +75,20 @@ def test_los_anos_los_elige_la_lluvia_y_los_secos_dan_lo_usual(tmp_path):
     assert r["secos"]["semanas"][-3:] == [160.0, 170.0, 180.0]
     largos = x._lo_mas_seco(x.Lluvia(_lluvia(), ULTIMA), [2019, 2021])
     assert len(largos) == 18 and largos[-2:] == [170.0, 170.0], "2019 y 2021 tienen 17 semanas: la última vale también para la 18"
+
+
+def _cosecha(**agosto_y_setiembre):
+    """30 cada mes, y en agosto y setiembre lo que se pida de cada año."""
+    return {"desde": "2007-01-01", "miles": [float(agosto_y_setiembre.get(f"de{a}", 30)) if m in (8, 9) else 30.0 for a in range(2007, 2027) for m in range(1, 13)]}
+
+
+def test_de_los_secos_se_dice_cuantos_dieron_tan_poco_y_si_el_banco_corrige_la_frase_se_calla(tmp_path):
+    """En 2008 faltó 50 % y en 2012, 20 %: «tanto» es 20. El usual de 2015 no lo cuenta a él: 30 y 30."""
+    def secos(**mas):
+        return _arma(tmp_path, date(2026, 12, 31), _fijo(tmp_path, cosecha=_cosecha(de2008=15, de2012=24, **mas)))["secos"]
+    x2015 = secos(de2015=24)
+    assert x2015["cosechas"][6] == {"ano": 2015, "hay": 48.0, "usual": 60.0} and len(x2015["cosechas"]) == 18 and x2015["frase"].endswith("en 2015.")
+    assert secos(de2015=25)["frase"] is None and secos(de2015=24, de2019=20)["frase"] is None and secos()["frase"] is None
 
 
 def test_lo_usual_mira_solo_tres_anos_a_cada_lado():

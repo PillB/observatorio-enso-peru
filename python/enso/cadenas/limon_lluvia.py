@@ -118,6 +118,25 @@ def usual(cosecha: PorMes, anio: int, secos: Iterable[int]) -> list[Optional[flo
     return [round(fmean(v), 1) if v else None for v in salen]
 
 
+def _dos_meses(cosecha: PorMes, secos: list[int], anio: int) -> Optional[dict]:
+    """Agosto y setiembre juntos de un año seco, contra lo usual sin él mismo."""
+    hay, de_siempre = (v[7:9] for v in (_cosechado(cosecha, anio), usual(cosecha, anio, [a for a in secos if a != anio])))
+    return None if None in (*hay, *de_siempre) else {"ano": anio, "hay": round(sum(hay), 1), "usual": round(sum(de_siempre), 1)}
+
+
+def _tan_bajos(anos: list[dict], cosechas: list[dict]) -> list[int]:
+    """Los años secos en que faltó tanto como en el que menos faltó de los que pasaron la raya."""
+    raya = max(sum(a["cosecha"][7:9]) / sum(a["usual"][7:9]) for a in anos)
+    return [x["ano"] for x in cosechas if x["hay"] / x["usual"] <= raya]
+
+
+def _los_secos(x: Lluvia, fijo: dict, cosecha: PorMes, secos: list[int], anos: list[dict]) -> dict:
+    """``frase``: lo firmado de ellos. El BCRP corrige meses: si ya no son esos años, no va."""
+    cosechas = [c for a in secos if (c := _dos_meses(cosecha, secos, a))]
+    dice = [len(cosechas), *_tan_bajos(anos, cosechas)] == [int(n) for n in re.findall(r"\d+", fijo["fraseSecos"])]
+    return {"anos": len(secos), "semanas": _lo_mas_seco(x, secos), "cosechas": cosechas, "frase": fijo["fraseSecos"] if dice else None}
+
+
 def _cosechado(cosecha: PorMes, anio: int) -> list[Optional[float]]:
     return [None if (v := cosecha.get((anio, m))) is None else round(v, 1) for m in range(1, 13)]
 
@@ -217,8 +236,9 @@ def arma(carpeta: Path, corte: date, ruta: Path = FIJO) -> dict:
     x, cosecha = _lluvia(carpeta, fijo, corte), _cosecha(carpeta, fijo)
     secos, mojados = _secos(x, anio), [a for a in range(PRIMERO, anio) if x.suma(a) >= UMBRAL]
     _nombra(fijo["frase"], mojados)
+    anos = [{"ano": a, **_del_anio(x, cosecha, secos, a)} for a in mojados]
     llega = {d: v for d, v in _leida(carpeta / LLEGA, LLEGADA, LIMA).items() if d <= corte}
     return {"repeticiones": [{
         "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", **{k: fijo[k] for k in ("firma", "frase", "hecha", "fuenteLluvia", "fuenteCosecha")},
-        "lugar": SULLANA, "nombre": "Sullana", "zona": "Piura", "umbral": UMBRAL, "mesesDeLluvia": [*MESES], "anos": [{"ano": a, **_del_anio(x, cosecha, secos, a)} for a in mojados],
-        "secos": {"anos": len(secos), "semanas": _lo_mas_seco(x, secos)}, "ahora": _ahora(x, cosecha, secos, anio, llega, corte)}]}
+        "lugar": SULLANA, "nombre": "Sullana", "zona": "Piura", "umbral": UMBRAL, "mesesDeLluvia": [*MESES], "anos": anos,
+        "secos": _los_secos(x, fijo, cosecha, secos, anos), "ahora": _ahora(x, cosecha, secos, anio, llega, corte)}]}

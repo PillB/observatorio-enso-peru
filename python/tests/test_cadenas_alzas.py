@@ -17,7 +17,7 @@ LUNES, DIA = date(2026, 3, 2), timedelta(days=1)
 #: El índice del limón al por mayor en Lima, tal como lo dio la fuente. Lo usual el 30 son S/ 1,50: la raya, S/ 2,24.
 LIMON = {date(2026, 11, 30): 1.102} | dict(zip([date(2026, 12, n) for n in (1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 14, 15, 17, 18, 19, 21, 22, 24, 26, 28, 29, 30)],
                  [1.441, 1.460, 1.607, 1.722, 1.748, 1.611, 1.512, 1.481, 1.458, 1.426, 1.481, 1.458, 1.481, 1.544, 1.512, 1.544, 1.512, 1.458, 1.512, 1.779, 2.007, 5.545], strict=True))
-CUENTA = {"hecha": "2026-01-15", "desde": "2019-01-01", "hasta": "2025-10-31", "verduras": 31, "casos": 142, "bloques": 69, "despues": {"baja": [5.0, 3.8, 6.1], "sube": [1.7, 1.0, 2.8]},
+CUENTA = {"hecha": "2026-01-15", "desde": "2019-01-01", "hasta": "2025-10-31", "verduras": 31, "casos": 142, "bloques": 69, "veces": [1.5, 1.6, 1.7, 2.5, 3.5], "despues": {"baja": [5.0, 3.8, 6.1], "sube": [1.7, 1.0, 2.8]},
           "cualquiera": {"baja": 2.3, "sube": 2.4}, "frase": "En otras 31 verduras…", "firma": "otro programa"}
 
 
@@ -91,7 +91,7 @@ def test_el_aviso_vale_una_semana_desde_el_segundo_dia_y_se_va_antes_si_el_preci
 def test_lo_que_se_dice_va_de_cada_diez_y_con_lo_de_un_dia_cualquiera():
     sale = a.aviso("papa", _precios((20, 2.0), (2, 5.0)), CUENTA, LUNES + 22 * DIA)
     assert sale["despues"] == {"baja": [5, 4, 6], "sube": [2, 1, 3]} and sale["cualquiera"] == {"baja": 2, "sube": 2} and sale["nodo"] == "precio-papa"
-    assert sale["cuenta"] == {"casos": 142, "verduras": 31, "desde": "2019-01-01", "hasta": "2025-10-31", "hecha": "2026-01-15"}
+    assert sale["cuenta"] == {"casos": 142, "verduras": 31, "desde": "2019-01-01", "hasta": "2025-10-31", "hecha": "2026-01-15", "mitad": 1.7, "asi": 2}, "saltó a 2,5 veces: dos de las cinco fueron así o más"
 
 
 @pytest.mark.parametrize(("cambia", "dice"), [({"firma": None}, "su firma"), ({"frase": ""}, "su firma"), ({"hecha": "2024-01-15"}, "falta volver a contar")])
@@ -120,7 +120,7 @@ def test_dos_alzas_de_las_mismas_cuatro_semanas_cuentan_una_vez():
     lejos = LUNES + 7 * 28 * DIA
     mundo = {"una": _precios((20, 2.0), (2, 5.0), (20, 3.0), desde=LUNES + 7 * DIA), "otra": _precios((20, 2.0), (2, 5.0), (20, 6.0), desde=LUNES + 17 * DIA), "tercera": _precios((20, 2.0), (2, 5.0), (20, 3.0), desde=lejos)}
     sale = a.cuenta(mundo, LUNES, lejos + 100 * DIA, lejos)
-    assert (sale["verduras"], sale["casos"], sale["bloques"]) == (3, 3, 2)
+    assert (sale["verduras"], sale["casos"], sale["bloques"], sale["veces"]) == (3, 3, 2, [2.5] * 3)
     assert (sale["despues"]["baja"][0], sale["despues"]["sube"][0]) == (7.5, 2.5) and sale["firma"] is None
     menos, mas = sale["despues"]["baja"][1:]
     assert menos < 2.5 and mas > 9.5, "con dos casos no se sabe casi nada, y el rango lo dice"
@@ -138,5 +138,6 @@ def test_la_frase_firmada_dice_lo_que_dice_su_cuenta():
     """Si en enero cambian los números y nadie cambia la frase, esta prueba lo nota."""
     cuenta = json.loads(a.CUENTA.read_text(encoding="utf-8"))
     dice = [int(n) for n in re.findall(r"\d+", cuenta["frase"])]
-    assert dice == [cuenta["verduras"], a.MUEVE, round(cuenta["despues"]["baja"][0]), 10, round(cuenta["despues"]["sube"][0]), round(cuenta["cualquiera"]["baja"]), round(cuenta["cualquiera"]["sube"])]
+    assert dice == [cuenta["verduras"], a.MUEVE, round(cuenta["despues"]["baja"][0]), 10, a.MUEVE, round(cuenta["despues"]["sube"][0]), round(cuenta["cualquiera"]["baja"]), round(cuenta["cualquiera"]["sube"])]
     assert cuenta["verduras"] == len(a.OTRAS) and not {*a.OTRAS} & {*a.ALIMENTOS}, "la cuenta es de otras verduras"
+    assert len(cuenta["veces"]) == cuenta["casos"] and min(cuenta["veces"]) >= a.SUBE
