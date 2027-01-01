@@ -1,11 +1,11 @@
-// El titular de «Cómo amaneció» cuando ya pasó algo grande: qué, cuánto, dónde, quién lo dice y a qué hora. Un aviso dice lo que puede
+// Lo más grave que ya pasó, primero en la cinta y arriba en papel: qué, cuánto, dónde, quién lo dice y a qué hora. Un aviso dice lo que puede
 // pasar; con 90 fallecidos, abrir con el aviso esconde la gravedad. Solo cuenta lo que una institución informó y sigue vigente.
 import { fmtNumber } from '../lib/format.js';
 import { leFaltan } from './cifras.js';
 import { cuando, turnoDe } from './tiempo.js';
 import { lugaresDeVia, seguros, tramoDe } from './vias.js';
 
-/** Desde cuánto un hecho abre la página. Son del Tablero y provisionales. */
+/** Desde cuánto un hecho va primero. Son del Tablero y provisionales. */
 export const DESDE = { fallecidos: 10, cierres: 3 };
 const CABEN = 2;
 
@@ -17,7 +17,7 @@ function fallecidos(lista, ahora) {
   const i = mayor(lista.filter((x) => /^fallecidos-(huaicos|lluvias)$/.test(x.familia) && x.ambito.codigo === 'PE' && vivo(x)));
   if (!i || i.valor < DESDE.fallecidos) return null;
   const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
-  return { texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}`, fuente: `COEN, ${leFaltan(i) && `${leFaltan(i)}; `}${desde ? `desde el ${desde}; ` : ''}${cuando(i.datosHasta, ahora)}` };
+  return { tema: i.dimension, emisor: 'COEN', hora: i.datosHasta, texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}${desde ? ` desde el ${desde}` : ''}`, fuente: `COEN, ${leFaltan(i) && `${leFaltan(i)}; `}${desde ? `desde el ${desde}; ` : ''}${cuando(i.datosHasta, ahora)}` };
 }
 
 /** Los registros de cierre de un departamento, si llegó la lista entera; si no, ``null``. */
@@ -41,7 +41,7 @@ function cerradas(lista, ahora) {
     return { donde: i.ambito.nombre, hora: i.datosHasta, cierres, valor: cierres ? lugaresDeVia(cierres) : i.valor };
   });
   const d = [deptos.flatMap(principales), deptos].map(mayor).find((x) => x?.valor >= DESDE.cierres);
-  return d ? { texto: diceCierre(d), fuente: `MTC, ${turnoDe(d.hora)}` } : null;
+  return d ? { tema: 'transporte', emisor: 'MTC', hora: d.hora, texto: diceCierre(d), fuente: `MTC, ${turnoDe(d.hora)}` } : null;
 }
 function diceCierre({ donde, valor, cierres, via }) {
   const k = `${cierres && !seguros(cierres) ? 'al menos ' : ''}${fmtNumber(valor)}`;
@@ -49,8 +49,16 @@ function diceCierre({ donde, valor, cierres, via }) {
   return cierres ? `Vías nacionales cerradas en ${k} lugares de ${donde}` : `${k} cierres de vía nacional registrados en ${donde}`;
 }
 
-/** ``{ texto, fuentes: [] }`` con lo más grave que ya pasó, o ``null`` si nada llega al corte: entonces abre el aviso, como siempre. */
+/** ``{ texto, fuentes: [], hechos: [] }`` con lo más grave que ya pasó, o ``null`` si nada llega al corte. ``texto``: todo junto, para el papel. */
 export function hechosGraves(filas, ahora) {
   const lista = filas.flatMap((f) => f.lista), hay = [fallecidos, cerradas].map((de) => de(lista, ahora)).filter(Boolean).slice(0, CABEN);
-  return hay.length ? { texto: hay.map((h) => h.texto).join('. '), fuentes: hay.map((h) => h.fuente) } : null;
+  return hay.length ? { texto: hay.map((h) => h.texto).join('. '), fuentes: hay.map((h) => h.fuente), hechos: hay } : null;
+}
+
+/** Lo mismo como lo lleva la cinta: cada hecho con su tema, quién lo informa y su hora. Uno cuyo tema no está en las filas no se puede abrir, y no va. */
+export function hechosEnCinta(graves, filas) {
+  return (graves?.hechos || []).flatMap(({ tema, emisor, hora, texto }) => {
+    const f = filas.find((x) => x.id === tema);
+    return f ? [{ tema, titulo: f.titulo, tipoOrigen: 'oficial', emisor, texto, hora }] : [];
+  });
 }

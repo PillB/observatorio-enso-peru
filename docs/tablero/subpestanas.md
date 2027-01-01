@@ -63,7 +63,7 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 
 ## Una subpestaña pública, en tres archivos
 
-Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](dengue.md#la-página).
+Entre las que ya hay: [Tormentas](../tormentas.md), [Dengue por distrito](dengue.md#la-página), Alimentos y Camas de hospital (`publico/camas.js`: camas ocupadas del país, por zona, en el mapa y por departamento).
 
 1. **El módulo:** `public/assets/js/tablero/publico/<id>.js`.
 

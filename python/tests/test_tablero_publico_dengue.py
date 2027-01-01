@@ -78,12 +78,18 @@ def test_un_distrito_tan_chico_que_se_borraria_al_simplificar_conserva_su_forma(
 
 @pytest.fixture
 def dengue(abre):  # noqa: F811
-    def _dengue(resto="", dia=None, **opciones):
+    def _dengue(resto="", dia=None, tarda=None, **opciones):
         page, api, fallas = abre("#/ingreso", ids=None, **opciones)
         for ruta, atiende in (dia or {}).items():
             page.route(ruta, atiende)
+        if tarda:  # en la página, y no en ``route``: ahí la espera detendría también a la prueba
+            page.evaluate("""(que) => { const pide = window.fetch, t = performance.now.bind(performance);
+              window.fetch = async (u, o) => { const r = await pide(u, o), fin = t() + 1500;
+                while (String(u?.url || u).includes(que) && t() < fin) await new Promise((ok) => { setTimeout(ok, 50); });
+                return r; }; }""", tarda)
         page.evaluate(f"location.hash = '#/publico/dengue{resto}'")
-        page.locator(f"{CAJA} h2, #publica .tb-avisos p").first.wait_for()
+        # «Cargando…» es también un aviso, y no dice que ya se pueda mirar.
+        page.locator(f"{CAJA} h2").or_(page.locator("#publica .tb-avisos p", has_not_text="cargando")).first.wait_for()
         page.wait_for_load_state("networkidle")
         page.locator(".den-falta", has_text="Cargando el mapa").wait_for(state="detached")
         return page, fallas
@@ -102,6 +108,13 @@ def en_pantalla(page, selector: str) -> dict:
 def toca(page, selector: str) -> None:
     c = en_pantalla(page, selector)
     page.mouse.click(c["x"] + c["width"] / 2, c["y"] + c["height"] / 2)
+
+
+@pytest.mark.browser
+def test_si_la_lista_tarda_las_pruebas_la_esperan(dengue):
+    """«Cargando «Dengue»…» también es un aviso: con el equipo lleno, una prueba miraba la página antes de que existiera."""
+    page, _ = dengue(tarda="tablero/dengue/lista.json")
+    assert page.locator(".den-lista").count() == 1
 
 
 @pytest.mark.browser
