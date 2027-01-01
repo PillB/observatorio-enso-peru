@@ -63,7 +63,7 @@ function cifras(c) {
 const suEstado = (c) => [c.esperado ? '' : 'arr-de-otros-anos', c.afuera ? 'arr-afuera' : ''].join(' ');
 export function caja(c, { ancha, puesta, va }) {
   const lejos = va && !va.cajas.has(c.id);
-  return html`<button type="button" class="arr-caja ${COLOR[c.id] ? `arr-de-${COLOR[c.id]}` : ''} ${lejos ? 'arr-lejos' : ''} ${suEstado(c)}" data-caja="${c.id}" aria-pressed="${String(puesta === c.id)}" aria-label="${enCorto(c, !ancha)}. ${deViva(c)}"><strong>${enCorto(c, !ancha)}</strong>${ancha ? html`${c.soloFrase ? html`<small class="arr-frase">${c.dice}</small>` : susCifras(c).length ? html`<small>${unidadCorta(c)}</small>${cifras(c)}` : ''}` : ''}</button>`;
+  return html`<button type="button" class="arr-caja ${COLOR[c.id] ? `arr-de-${COLOR[c.id]}` : ''} ${lejos ? 'arr-lejos' : ''} ${suEstado(c)}" data-caja="${c.id}" aria-pressed="${String(puesta === c.id)}" aria-label="${enCorto(c, !ancha)}. ${deViva(c)}"><strong>${enCorto(c, !ancha)}</strong>${ancha ? html`${c.soloFrase ? html`<small class="arr-frase">${c.dice}</small>${c.ultimo ? html`<span class="arr-cifras"><span><i>${suAno(c.ultimo)}</i> ${fue(c.ultimo)}</span></span>` : ''}` : susCifras(c).length ? html`<small>${unidadCorta(c)}</small>${cifras(c)}` : ''}` : ''}</button>`;
 }
 export const columnas = (m, mide, puesta, va) => m.columnas.map(({ l }) => html`<div class="arr-columna${sonPocas(l) ? ' arr-holgada' : ''}">${l.map((id) => (m.cajas.has(id) ? caja(m.cajas.get(id), { ...mide, puesta, va }) : html`<span class="arr-paso"></span>`))}</div>`);
 

@@ -112,7 +112,7 @@ test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega
 test('lo último que se contó va al lado si está en la misma unidad; si no, aparte y con su unidad; pasada su fecha, se va', () => {
   const caja = (id, x = m) => limpio(boton(ver(null, { x }), id)), sinSuUnidad = (id, x) => caja(id, x).replace(m.cajas.get(id).nombre, '').replace(m.cajas.get(id).unidad, '');
   assert.deepEqual(['precios', 'salud', 'combustible', 'comida'].map((id) => sinSuUnidad(id)), ['2027 8dic 2026 12,5', '2027 de 1000 a 50002026 1800', 'dic 2026 20', '2027 de −4 a 1,52023 −3,5']);
-  assert.match(limpio(ver('comida')), /Lo último, oct 2026: −7 % contra el mismo mes \(papa y arroz de ejemplo\)\./); assert.doesNotMatch(limpio(ver('precios')), /Lo último, /);
+  assert.match(limpio(ver('comida')), /Lo último, oct 2026: −7 % contra el mismo mes, papa y arroz de ejemplo\./); assert.doesNotMatch(limpio(ver('precios')), /Lo último, /);
   const feb = hace(PIEZA, '2027-02-02'); assert.equal(sinSuUnidad('precios', feb), '2017 5'); // ya no vale ni lo que se esperaba ni lo último; el día en que vence, sí
   assert.match(sinSuUnidad('precios', hace(PIEZA, '2027-02-01')), /dic 2026 12,5/);
 });
@@ -120,6 +120,9 @@ test('lo último que se contó va al lado si está en la misma unidad; si no, ap
 test('la caja que solo tiene frase lleva su frase, en el dibujo y al oído, y ninguna cifra suelta', () => {
   const lluvia = boton(ver(), 'lluvia'); assert.equal(limpio(lluvia), 'Lluvia en el nortePodría llover más que en 1998.'); assert.match(lluvia, /aria-label="Lluvia en el norte\. Podría llover más que en 1998\."/);
   assert.doesNotMatch(ver('lluvia'), /class="arr-historia"/); assert.match(limpio(ver('lluvia')), /Podría llover más que en 1998\./);
+  const ULTIMO = { valor: 90, unidad: 'mm en un solo día', mes: '2026-12', que: 'en un pueblo de ejemplo', quien: 'Un servicio de ejemplo', fecha: '2026-12-28', url: 'https://example.org/ser', vence: '2027-03-31' }, x = hace(con('lluvia', { ultimo: ULTIMO })), h = ver('lluvia', { x }); // lo ya contado va con su mes y sin vara: el récord está en la frase
+  assert.equal(limpio(boton(h, 'lluvia')), 'Lluvia en el nortePodría llover más que en 1998.dic 2026 90'); assert.doesNotMatch(boton(h, 'lluvia'), /arr-barra/); assert.match(boton(h, 'lluvia'), /aria-label="Lluvia en el norte\. Podría llover más que en 1998\. dic 2026, 90\."/);
+  assert.match(limpio(h), /Lo último, dic 2026: 90 mm en un solo día, en un pueblo de ejemplo\./); assert.doesNotMatch(h, /class="arr-historia"/);
 });
 
 test('la caja que no tiene cifra para este año se ve distinta, y la clave lo dice; la que no viene de El Niño, también', () => {

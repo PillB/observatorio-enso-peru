@@ -15,7 +15,7 @@ const comparable = (c) => (c.ultimo?.unidad === c.unidad ? [c.ultimo] : []);
 /** Las dos cifras que caben en una caja: la que se espera o la última contada, y la de la otra vez. */
 export const susCifras = (c) => [...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, 2);
 /** Lo último contado, si no se puede poner en la misma vara. */
-export const aparte = (c) => (c.ultimo && !comparable(c).length ? c.ultimo : null);
+export const aparte = (c) => (c.ultimo && (c.soloFrase || c.ultimo.unidad !== c.unidad) ? c.ultimo : null);
 /** Una flecha que sale de dos cajas son dos tubos con una sola frase. */
 const sueltas = (f) => [f.de].flat().map((de) => ({ ...f, de, una: f }));
 /** Con menos cajas que estas con su cifra de este año, lo que queda ya no es lo que se espera, y la vista no se ofrece. */

@@ -57,4 +57,4 @@ export function loUltimo(m) {
 /** Cómo se sabe lo que dice una flecha. */
 export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'alguien lo dice, sin contarlo' };
 /** Una caja entera, para quien no ve el dibujo. */
-export const deViva = (c) => (c.soloFrase ? c.dice : [[c.nombre, c.unidad].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? seEspera(c) : fue(x)}`)].join('; '));
+export const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, c.unidad].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? seEspera(c) : fue(x)}`)].join('; '));
