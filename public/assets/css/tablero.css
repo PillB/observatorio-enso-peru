@@ -225,6 +225,7 @@ button.tb-chip { cursor: help; }
 /* En la sala, Alimentos y Papa en su renglón; el rojo que nadie explica, junto a la cifra sola si es corto. */
 .tb-sala .tb-al-lado button { order: 1; } .tb-sala .tb-al-lado button:first-child { grid-column: 1; } .tb-sala .tb-al-lado > .tb-tema-mas:not(.tb-en-linea) { order: 2; } .tb-sala .tb-al-lado > .tb-tema-mas:not(.tb-en-linea):not(:has(> :nth-child(3))) { grid-column: 2; order: 0; } .tb-sala .tb-main .tb-al-lado :is(button, .tb-tema-mas, .tb-tema-mas > span) { line-height: 1; }
 @media screen and (min-width: 1100px) { .tb-main .tb-al-lado .tb-en-linea button { margin-block: -4px; } }
+@media screen and (min-width: 1100px) and (max-height: 800px) { .tb-segun { display: none; } } /* le quita alto al mapa; lo dice «Cómo se cuenta» */
 @media screen and (min-width: 1100px) and (max-height: 800px) { html:not(.tb-sala) .tb-nums:has(> .tb-al-lado) { row-gap: 0; } html:not(.tb-sala) .tb-main .tb-al-lado .tb-en-linea button { margin-block: -5px; } }
 /* Donde la altura es poca, de a dos por renglón y con lo breve. */
 @media screen and (min-width: 1100px) and (max-height: 900px) { .tb-en-linea { flex-flow: row wrap; column-gap: 0.7rem; } .tb-en-linea .tb-entero { display: none; } .tb-en-linea .tb-breve { display: inline; } }
@@ -951,6 +952,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-kpi:not(.tb-kpi-b, .tb-kpi-r):has(> .tb-giro) .tb-lejos { font-size: 0.88em; } /* la flecha caía sobre «camas con dengue» */
   .tb-sala .tb-giro { top: 0.1rem; width: auto; } /* ahí no hay «i», y el renglón de los fallecidos llega hasta el borde */
   .tb-sala .tb-mas-corto > span + span .tb-chip, .tb-sala .tb-bloque-nada .tb-bloque-cab .tb-chip { display: none; }
+  .tb-sala .tb-segun { display: none; }
   .tb-sala .tb-num small, .tb-sala .tb-capas, .tb-sala .tb-mapa-pie, .tb-sala .tb-lugares small, .tb-sala .tb-mapa-l > .tb-link, .tb-sala .tb-contexto .tb-agravan { display: none; }
   .tb-sala .tb-fila { grid-template: auto auto / auto 1fr; gap: 0 0.75rem; align-content: center; }
   .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }

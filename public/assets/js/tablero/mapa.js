@@ -107,7 +107,7 @@ const delNumero = (capa, numero, hoy) => numero && html`<li><span><i class="tb-m
 const SEGUN = { enfermedades: 'enfermedades, por 100\u00a0000 habitantes', sanitario: 'sanitario, por % de camas ocupadas' };
 function segunQue({ niveles, activos = [] }) {
   const van = niveles === 'temas' ? activos.map((t) => SEGUN[t]).filter(Boolean).join('; ') : '';
-  return van && html`<li class="tb-unidad" data-desde="2">${van[0].toUpperCase()}${van.slice(1)}.</li>`;
+  return van && html`<li class="tb-unidad tb-segun" data-desde="2">${van[0].toUpperCase()}${van.slice(1)}.</li>`;
 }
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
 export function leyendaMapa(capa, numero = null, hoy = false) {
