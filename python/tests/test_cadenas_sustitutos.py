@@ -41,34 +41,53 @@ def test_la_energia_es_la_de_lo_que_se_come():
 # --- Cada frase, mientras es cierta -----------------------------------------------------------------------------------------
 
 def test_el_kilo():
-    assert s._kilos(_visto(), "En diciembre") == "En diciembre, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca o más de dos y medio de camote."
+    assert s._kilos(_visto(), "En diciembre") == "En diciembre, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca o más de dos y medio de camote, y un kilo de cualquiera de los dos da más calorías que uno de papa."
     assert s._kilos(_visto(yuca=(2.3, 1)), "") is None, "para menos de kilo y medio no se dice"
     assert s._kilos(_visto(camote=(0.37, 1)), "") is None, "nueve kilos ya no es un número de esta frase"
 
 
-def test_la_misma_energia():
-    assert s._energia(_visto()) == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa"
-    assert s._energia(_visto(yuca=(2.2, 1))) == "Con yuca o camote, la misma energía cuesta menos de la mitad que con papa"
+def test_las_mismas_calorias():
+    assert s._energia(_visto()) == "Con yuca o camote, las mismas calorías cuestan cerca de la tercera parte que con papa"
+    assert s._energia(_visto(yuca=(2.2, 1))) == "Con yuca o camote, las mismas calorías cuestan menos de la mitad que con papa"
+
+
+def test_un_kilo_de_cualquiera_de_los_dos_da_mas_calorias_que_uno_de_papa():
+    """La frase lo dice siempre: tiene que ser cierto con lo que se bota al pelar, y también pelando la yuca y el camote el doble de mal."""
+    papa = s.COMIDAS["papa"]
+    for a in s.RAICES:
+        c = s.COMIDAS[a]
+        assert c.kcal * (1 - c.bota) > 1.1 * papa.kcal * (1 - papa.bota)
+
+
+@pytest.mark.parametrize(("x", "dice"), [(2648, "2600"), (9949, "9900"), (9950, "10.000"), (11715, "11.700")])
+def test_las_toneladas_se_escriben_como_en_todo_el_tablero(x, dice):
+    assert s.miles(x) == dice
+
+
+def test_el_arroz_se_nombra_solo_si_cuesta_menos_que_los_dos():
+    """Por mil calorías el camote cuesta 1,28: el arroz empata a 4,58 el kilo."""
+    assert s._arroz(_visto()) == "Por las mismas calorías, el arroz cuesta menos que los dos."
+    assert s._arroz(_visto(arroz=(4.57, None))) and s._arroz(_visto(arroz=(4.59, None))) is None
 
 
 def test_nunca_que_es_mas_barato_sin_decir_que_no_alcanza():
     """Con 1 400 toneladas menos, las dos tendrían que traer la cuarta parte más: eso ya pasó, y entonces no se dice nada."""
     dice = s._frases(_visto(), "En diciembre", 2648, 4046)
-    assert dice["titular"] == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa, pero no alcanzan para cubrir la que falta."
-    assert dice["energia"] == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa." and all(dice.values())
+    assert dice["titular"] == "Con yuca o camote, las mismas calorías cuestan cerca de la tercera parte que con papa, pero entre los dos no alcanzan para cubrir la papa que falta."
+    assert dice["energia"] == "Con yuca o camote, las mismas calorías cuestan cerca de la tercera parte que con papa." and all(dice.values())
     assert s._frases(_visto(), "En diciembre", 1400, 5000) is None
 
 
 def test_el_olluco_se_compara_sin_botar_nada():
     """La papa pelada a 3,36 son 4,08; el olluco empata con 4,08 × 0,62 = 2,53 por kilo."""
-    assert s._olluco(_visto(olluco=(2.54, 1))) == "Por la misma energía, el olluco cuesta más que la papa." and s._olluco(_visto(olluco=(2.52, 1))) is None
+    assert s._olluco(_visto(olluco=(2.54, 1))) == "Por las mismas calorías, el olluco cuesta más que la papa." and s._olluco(_visto(olluco=(2.52, 1))) is None
 
 
 def test_no_alcanzan_solo_si_pedirian_mas_que_nunca():
     """Faltan 2 648 y de los dos llegaron 3 617: 73 % más por kilo. Por energía, 57 % más: 5 692 en total. Ese es el que se compara con lo más que llegó."""
     dice = s._no_alcanzan(_visto(), "En diciembre", 2648, 4046)
-    assert dice == ("El camote y la yuca no alcanzan para cubrir la papa que falta. En diciembre llegaron a Lima cada semana 2 600 toneladas menos de papa que lo usual. "
-                    "Del camote y la yuca juntos llegaron 3 600: harían falta 73 % más.")
+    assert dice == ("El camote y la yuca no alcanzan para cubrir la papa que falta. En diciembre llegaron a Lima cada semana 2600 toneladas menos de papa que lo usual. "
+                    "Del camote y la yuca juntos llegaron 3600, que ya se consumen. Como tienen más calorías que la papa, bastaría que llegaran 5700, pero lo más que ha llegado en cuatro semanas, desde 2019, es 4000 por semana.")
     assert s._no_alcanzan(_visto(), "", 2648, 5690) is not None and s._no_alcanzan(_visto(), "", 2648, 5694) is None
 
 
@@ -103,15 +122,16 @@ def test_lo_que_entrega(carpeta):
     (x,) = s.arma(carpeta, CORTE, "quien valida")["sustitutos"]
     assert (x["desde"], x["hasta"], x["evidencia"], x["firma"]) == ("2026-11-30", "2026-12-27", "cuenta", "quien valida")
     assert x["recomienda"]["fecha"] == "2026-12-15" and {*x["recomienda"]["comidas"]} < {c["id"] for c in x["comidas"]}
-    assert x["falta"] == {"toneladas": 2800, "usual": 14000, "record": {"toneladas": 4900, "hasta": "2023-05-28"}}
+    assert x["falta"] == {"toneladas": 2800, "usual": 14000, "bastaria": 5670, "record": {"toneladas": 4900, "hasta": "2023-05-28"}}
     assert x["comidas"][1] == {"id": "camote", "nombre": "Camote", "kilo": 1.23, "energia": 1.28, "kcal": 116, "bota": 17, "toneladas": 2100, "ultimo": {"fecha": "2026-12-30", "valor": 9.0}}
     assert [c["toneladas"] for c in x["comidas"]] == [11200, 2100, 1400, 700, 700, None], "las del arroz son solo las de un mercado"
 
 
 def test_las_frases_que_entrega(carpeta):
     frases = s.arma(carpeta, CORTE, "quien valida")["sustitutos"][0]["frases"]
-    assert all(frases.values()) and frases["titular"].endswith("no alcanzan para cubrir la que falta.")
-    assert frases["falta"].endswith("2 800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 500: harían falta 80 % más.")
+    assert all(frases.values()) and "el arroz" in frases["arroz"] and frases["titular"].endswith("no alcanzan para cubrir la papa que falta.")
+    assert frases["falta"].endswith("2800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3500, que ya se consumen. Como tienen más calorías que la papa, "
+                                     "bastaría que llegaran 5700, pero lo más que ha llegado en cuatro semanas, desde 2019, es 4900 por semana.")
     assert frases["kilo"].startswith("Del 30 de noviembre al 27 de diciembre, ")
 
 
