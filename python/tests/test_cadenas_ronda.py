@@ -291,14 +291,18 @@ def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer_y_si_falla
     assert estado["documento"]["falla"] is None and salen == [papa, papa]
 
 
+def _enero(filas):
+    """Las semanas del 4 al 31, cada una igual a la última entera de diciembre."""
+    ultima = [f for f in filas if date(2026, 12, 21) <= f[2] <= date(2026, 12, 27)]
+    return [(s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 6) for s, lugar, dia, v, _ in ultima]
+
+
 def test_si_el_clima_y_el_sello_callan_un_mes_los_precios_siguen_y_lo_caducado_no_sale(mundo):
     """Casi todos los eneros calla alguna fuente. La revisión rechaza el documento entero por un solo pronóstico o una temperatura de hace más de dos semanas."""
     shutil.copyfile(cadenas_refresca.FIRMADAS / "pronosticos.json", mundo.firmadas / "pronosticos.json")
     mundo.corre()
     assert len(mundo.doc()["pronosticos"]) > 9 and mundo.doc()["limites"] == [PAPA]
-    for a, filas in mundo.dice.items():
-        ultima = [f for f in filas if date(2026, 12, 21) <= f[2] <= date(2026, 12, 27)]
-        mundo.dice[a] = [*filas, *((s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 6) for s, lugar, dia, v, _ in ultima)]
+    mundo.dice = {a: [*filas, *_enero(filas)] for a, filas in mundo.dice.items()}
     salen = []
     for dia in (24, 31):
         mundo.marca = f"{dia} de enero"
