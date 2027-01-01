@@ -158,8 +158,17 @@ def suple(c: Corrida, rival: str) -> Corrida:
 
 def desde(c: Corrida, primero: date = DESDE) -> Corrida:
     """Solo los lunes con nota."""
-    van = np.array([o >= primero for o in c.origenes])
-    return c._replace(origenes=[o for o in c.origenes if o >= primero], cuantiles=c.cuantiles[:, van], referencia=c.referencia[van], fallas=[f for f in c.fallas if f.origen >= primero])
+    return _de_lunes(c, [o for o in c.origenes if o >= primero])
+
+
+def con_todos(c: Corrida) -> Corrida:
+    """Solo los lunes en que respondieron todos los modelos."""
+    return _de_lunes(c, sorted({*c.origenes} - {f.origen for f in c.fallas}))
+
+
+def _de_lunes(c: Corrida, lunes: list[date]) -> Corrida:
+    van = np.isin(c.origenes, lunes)
+    return c._replace(origenes=lunes, cuantiles=c.cuantiles[:, van], referencia=c.referencia[van], fallas=[f for f in c.fallas if f.origen in lunes])
 
 
 # --- Poner notas -----------------------------------------------------------------------------------------------------------
