@@ -389,7 +389,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "calendario": ("alimento",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "ultimos": ("caja",), "calendario": ("alimento",)}
 #: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
 SUELTOS = ("examen", "menosLlega")
 
@@ -451,7 +451,7 @@ def vigente(doc: dict) -> dict:
     doc = _con_su_tabla(_por_venir(_sin_cuentas_viejas(doc)))
     return {**doc, "pronosticos": [_sin_alza_vieja(p, doc) for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
-            **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
+            **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence"), ("ultimos", "vence")) if k in doc}}
 
 
 def _por_venir(doc: dict) -> dict:

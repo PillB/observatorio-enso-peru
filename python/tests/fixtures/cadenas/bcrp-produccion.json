@@ -1,0 +1,67 @@
+{
+"config":
+{
+"title":"Producto bruto interno y demanda interna (variación porcentual interanual)",
+"series":
+[
+{
+"name":"Producto bruto interno y demanda interna (variación porcentual interanual) - PBI",
+"dec":"1"
+},
+{
+"name":"Producto bruto interno y demanda interna (variación porcentual interanual) - Manufactura - Procesadores Recursos Primarios",
+"dec":"1"
+},
+{
+"name":"Producto bruto interno y demanda interna (variación porcentual interanual) - Pesca",
+"dec":"1"
+},
+{
+"name":"Producto bruto interno y demanda interna (variación porcentual interanual) - Agropecuario",
+"dec":"1"
+}]
+},
+"periods":
+[
+{
+"name":"Ene.2026",
+"values":["3.7805662095401","1.68031902110283","-8.15005240771715","5.16414415651716"]
+},
+{
+"name":"Feb.2026",
+"values":["3.71765572569193","0.0523856814066722","0.169304635391693","0.947939475023119"]
+},
+{
+"name":"Mar.2026",
+"values":["3.40805885734821","10.3869227661383","-9.92181284961082","1.58458607905367"]
+},
+{
+"name":"Abr.2026",
+"values":["3.94621099300746","7.06356884643767","0.114854602437099","1.53496163093425"]
+},
+{
+"name":"May.2026",
+"values":["2.4438366459025","-33.4409160886715","-72.9087054299927","4.46028386235173"]
+},
+{
+"name":"Jun.2026",
+"values":["2.05587664153534","-21.8969927282764","-51.9371765516858","-5.38148156183976"]
+},
+{
+"name":"Jul.2026",
+"values":["3.65757839746836","-6.52018273486092","-27.43945740293","0.111353372967916"]
+},
+{
+"name":"Ago.2026",
+"values":["3.31675330625892","18.4451683560984","-17.327972909358","4.94560198292512"]
+},
+{
+"name":"Sep.2026",
+"values":["2.42898585225829","6.86048917329863","2.83983866560544","-5.43837730477388"]
+},
+{
+"name":"Oct.2026",
+"values":["1.58285749335984","-12.9279115315462","-28.7131358623915","-9.66182170633169"]
+}
+]
+}

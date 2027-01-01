@@ -331,7 +331,7 @@ Hectáreas que las oficinas agrarias informaron en todo el país, cada campaña 
 | Solo la papa dice cuánto se pierde | Es la única pérdida que se sostuvo con datos del Perú |
 | No se pone el tercer camino en `limites[].casos` | La pantalla de los tres casos ya está firmada y se entiende con dos años de verdad. El peor caso vive en una sola pantalla |
 | Lo que mandan esos lugares puede apartarse de «De dónde llega» hasta 6 puntos de más y la mitad de menos | Una cuenta es de cuatro años enteros y la otra de cinco; de 2022 a 2026 nunca se pasó de 4. De menos falta más porque un lugar que no sembró en su mes no está en ninguna siembra: la zanahoria, hasta 22 puntos. Lo que falte por menos lo ve la ronda, en el renglón que sigue |
-| Un alimento no sale si sus lugares mandan 2 kg de cada 100 más o menos que cuando se firmó | Sin Huaral y Barranca, o sin la temperatura de Nazca, todo lo demás cuadra y la cifra baja sola. Probado quitándolos: papa, tomate y cebolla salen de la lista y el estado dice quién falta. Se paga que una semana sin la temperatura de Nazca deja la papa fuera hasta que vuelva |
+| Un alimento no sale si sus lugares mandan 2 kg de cada 100 más o menos que cuando se firmó | Sin Huaral y Barranca, o sin la temperatura de Nazca, todo lo demás cuadra y la cifra baja sola. Probado quitándolos: papa, tomate y cebolla salen de la lista y el estado dice quién falta. Un lugar con semanas sueltas sin leer sigue, con el promedio de las que hay; con más de tres seguidas, no. Se paga que un mes sin la temperatura de Nazca deja la papa fuera hasta que vuelva |
 
 ### Decision red team
 
@@ -342,6 +342,7 @@ Hectáreas que las oficinas agrarias informaron en todo el país, cada campaña 
 5. **2027 pasa y nadie cambia el año.** `Fixed:` el 1 de enero de 2028, a la medianoche de Lima, sale del documento, y la página lo rechaza si quedara (probado con esa fecha). `Gap:` seguir en 2028 pide decidir otros caminos: es a mano.
 6. **El ENFEN cambia su pronóstico el 15 de enero.** `Gap:` los números de la tabla se renuevan solos; qué año se parece a lo esperado lo decide una persona.
 7. **De enero a marzo, 1983 y 1998 se leen como el peor caso y son menos.** `Fixed:` ese calor va en blanco, y hasta el 31 de marzo el calendario lleva la frase «Hasta marzo, el mar estaría más caliente que en 1983 y en 1998»: sin ella no entra. `Gap:` la lluvia de esos meses sí es la de esos años, y la pantalla tiene que decirlo.
+8. **La cuenta sirve hoy y la página la rechaza en julio.** `Fixed:` se simularon las rondas de 2027, semana por semana, con un año inventado y semanas sin leer: la página aceptó todas, los tres caminos se juntan a medida que se mide, y el 1 de enero de 2028 se calla. La primera vez un valle salía un mes entero por una sola semana sin leer.
 
 ## La cosecha de cada mes
 
