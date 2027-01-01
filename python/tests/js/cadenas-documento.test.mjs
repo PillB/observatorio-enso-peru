@@ -628,6 +628,26 @@ test('tres casos: lo que llega a Lima de esos lugares es de los meses de sus cos
     { lugares: [dos[0], dos[0]], pct: [40, 30] }, { lugares: [dos[0], { ...dos[1], nombre: '' }] }, { lugares: [dos[0], { ...dos[1], pct: [10] }] }, { lugares: [{ ...dos[0], pct: [101, 15] }, { ...dos[1], pct: [-71, 5.1] }] }], mal);
 });
 
+test('tres casos: lo que faltaría en Lima es de los meses de esas cosechas, va de menos a más y no pasa de lo que esos lugares mandan', () => {
+  const CANETE = { lugar: '1505', nombre: 'Cañete' }, mal = 'lo que faltaría en Lima', quieta = (x) => porVenir({ ...x, da: [caso(14, 0, 0, 0), caso(14, 0, 0, 0), porVenir().da[2]] });
+  const abasto = { temporadas: [['2025-09'], ['2026-09']], pct: [20, 15.2], lugares: [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15.2] }], sinPerder: [], sinNombrar: [] };
+  const lima = (x = {}, mas = {}) => conTres({ abasto, lima: { meses: ['2027-09'], da: [null, [1, 5], [2, 8]], ...x }, ...mas });
+  pasan(lima, [{}, { da: [null, [0, 0], [0, 20]] }]);
+  noPasan(lima, [{ meses: ['2027-10'] }, { meses: [] }, { meses: undefined }, { da: [[0, 1], [1, 5], [2, 8]] }, { da: [null, null, [2, 8]] }, { da: [null, [5, 1], [2, 8]] }, { da: [null, [1, 5], [2, 21]] }, { da: [null, [-1, 5], [2, 8]] },
+    { da: [null, [1, 5.5], [2, 8]] }, { da: [null, [1], [2, 8]] }, { da: [null, [1, 5]] }, { da: undefined }], mal);
+  noPasan((x) => lima({}, x), [{ abasto: undefined }], mal);
+  const conIslay = (da) => papa({ lugares: [sitio(), sitio(CANETE)], casos: tres({ cosechas: [quieta(), porVenir(CANETE)], abasto: { ...abasto, sinNombrar: ['Cañete'] }, lima: { meses: ['2027-09'], da } }) });
+  pasan(conIslay, [[null, null, [2, 8]]]); // solo pierde el que el mercado no nombra: un 0 diría que no falta nada
+  noPasan(conIslay, [[null, [0, 0], [2, 8]]], mal);
+});
+
+test('las provincias frescas están lejos del límite y salen una sola vez', () => {
+  const HUANCAYO = { lugar: '1201', nombre: 'Huancayo', valor: 8.1 }, mal = 'dice estar fresca', con = (x = {}) => papa({ frescas: [HUANCAYO], sinDecir: ['Huánuco'], ...x }), una = (x) => ({ frescas: [{ ...HUANCAYO, ...x }] });
+  pasan(con, [{}, { frescas: [], sinDecir: [] }, una({ valor: 14 })]);
+  noPasan(con, [una({ valor: 14.1 }), una({ valor: 16 }), una({ valor: null }), una({ lugar: '12' }), una({ nombre: '' }), { frescas: [HUANCAYO, HUANCAYO] }, { sinDecir: ['Huancayo'] }, { sinDecir: ['Barranca'] }, { sinDecir: [''] }, { sinDecir: undefined }, { frescas: undefined }, una({ nombre: 'Barranca' })], mal);
+  noPasan(agua, [{ limite: null, frescas: [], sinDecir: [] }], mal);
+});
+
 test('tres casos: los meses en que se pasa el límite salen de sus grados, y no ha empezado ninguno', () => {
   const con = (pasa, ...l) => ({ valores: l.map(([mes, ...da]) => ({ mes, da })), pasa }), mal = 'no salen de sus grados', abril = ['2027-04'], dos = ['2027-04', '2027-05'];
   pasan(conMeses, [[]]);

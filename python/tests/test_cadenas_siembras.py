@@ -192,3 +192,9 @@ def test_el_programa_va_del_excel_al_formato_comun(salida):
 def test_sin_el_boletin_de_julio_no_se_sabe_la_cosecha_de_agosto(salida):
     filas = _lee(salida / "cultivos-cosechas.csv.gz")
     assert filas["produccion.papa", "12", "2026-09-01"][0] == "12" and {f[2][5:7] for f in filas} == {"09"}
+
+
+def test_la_papa_de_las_tres_regiones_va_aparte_para_la_ronda(salida):
+    """De ahí sigue ``cultivos_cosecha``. Junín no entra, ni las siembras."""
+    todas, papa = _lee(salida / "cultivos-cosechas.csv.gz"), _lee(salida / "midagri-papa.csv.gz")
+    assert papa == {k: v for k, v in todas.items() if k[0].split(".")[1] == "papa" and k[1] in ("15", "11", "04")} and ("cosecha.papa", "15", "2026-09-01") in papa

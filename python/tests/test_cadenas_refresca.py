@@ -122,9 +122,19 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
     monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
-    ipc, limon, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, limon.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
+    ipc, limon, papa, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, limon.id, papa.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
+
+
+def test_la_papa_sigue_de_lo_que_la_rama_ya_tiene_y_la_primera_vez_de_lo_que_viene_con_el_codigo(rama, monkeypatch):
+    nueva, vistas = {Clave("cosecha.papa", "15", "2026-11-01"): Dato(900.0, "2027-01-30")}, []
+    monkeypatch.setattr(t.cultivos_cosecha, "lee", lambda trae, antes, hoy: vistas.append(antes) or antes | nueva)
+    papa = t._papa(httpx.Client(), rama, HOY)
+    assert papa.hasta(papa.lee()) == "2026-11-01" and max(k.fecha for k in vistas[0]) == "2026-10-01" and len(vistas[0]) == 1198
+    ronda.guarda(rama, papa.id, nueva)
+    papa.lee()
+    assert vistas[1].keys() == vistas[0].keys() | nueva.keys() and papa.id in ronda.ENTERAS
 
 
 def test_si_cambia_el_programa_que_calcula_una_parte_se_calcula_otra_vez(tmp_path):
