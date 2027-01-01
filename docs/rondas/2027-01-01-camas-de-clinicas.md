@@ -15,6 +15,7 @@ establecimientos. La tarjeta que la muestra va en otro cambio.
 | R5 | `ext_clinicas.py`, con su ritmo, su ficha en el catálogo y su entrada en el registro | `test_el_robot_la_lee` |
 | R6 | Leídos los 15 meses de septiembre de 2025 a noviembre de 2026: entre 6 423 y 7 156 camas. El diccionario las define como «camas hospitalarias habilitadas». 17 cambios puestos a propósito. Uno, no mirar el total de filas, no lo veía ninguna prueba: hoy sí. La suma por departamento da el total del archivo entero, 7 267 en 319, con Barton y Kaelin | `test_un_archivo_que_cambio_no_da_camas` |
 | R7 | Si un mes no llega o no se entiende, sigue el anterior con su mes y se avisa | `test_el_archivo_se_baja_una_vez_y_si_falla_sigue_el_mes_anterior` |
+| R7 | Si el recolector conservó la copia de otra noche, también se avisa. Lo vio la revisión automática del cambio | `test_si_el_recolector_conservo_una_copia_de_otra_noche_se_avisa` |
 | R8 | Este registro. Sin revisar por DOM, DSV, QRE ni ARC | Sin prueba: es un informe |
 
 ## Decision red team

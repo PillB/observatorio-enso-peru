@@ -104,6 +104,17 @@ def test_el_archivo_se_baja_una_vez_y_si_falla_sigue_el_mes_anterior():
     assert "de un mes anterior" in lectura.avisos[0][1]
 
 
+def test_si_el_recolector_conservo_una_copia_de_otra_noche_se_avisa():
+    """La marca es la de ``peru_collector.carry_forward``. Se avisa en la primera lectura y con el archivo ya leído, y se calla cuando vuelve a bajar."""
+    vieja = {"carried": True, "last_attempt": {"status": 503}}
+    estado: dict = {}
+    for ahora, mas, avisos in ((AHORA, vieja, 1), ("2027-01-01T12:00:00Z", {}, 0), ("2027-01-01T19:00:00Z", vieja, 1), ("2027-01-01T19:15:00Z", {}, 1)):
+        ids, lectura, _ = lee(ahora=ahora, estado=estado, **mas)
+        assert ids["clinicas-camas:PE"]["valor"] == 409 and ids["clinicas-camas:PE"]["estado"] == "vigente"
+        assert [a[0] for a in lectura.avisos] == ["tablero-fuente-caida"] * avisos
+        assert not avisos or "HTTP 503" in lectura.avisos[0][1]
+
+
 def test_si_cambia_el_lector_se_vuelve_a_leer(monkeypatch):
     estado: dict = {}
     lee(estado=estado)

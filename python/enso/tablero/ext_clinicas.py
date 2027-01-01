@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from .ext_base import LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, _json, ambito, campo, codigo_dep, horas, indicador, iso, reciente
-from .ext_defunciones import RAMA
+from .ext_defunciones import RAMA, _fallo
 
 #: Una página por año. La de 2027 se agrega cuando exista: trae los meses de 2027, y el primero sale a fines de febrero.
 PAGINAS = {2026: "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026"}
@@ -119,29 +119,31 @@ def lector() -> str:
 
 
 def _lee(ctx: Contexto, g: Optional[dict]) -> dict:
+    """Lo leído. ``falla``: por qué el archivo es una copia de otra noche, o ``None`` si el recolector lo bajó en la última."""
     mes, copia = _copia(ctx)
+    vieja = _fallo(copia)
+    falla = f"el equipo en el Perú no pudo bajar el archivo esta noche: {vieja}" if vieja else None
     if g and (g["sha256"], g["lector"]) == (copia["sha256"], lector()):
-        return g
+        return {**g, "falla": falla}
     if g and mes < tuple(g["mes"]):
         raise FuenteCaida("lo último que trajo el equipo en el Perú es de un mes anterior")
     cuerpo = ctx.pedir("clinicas-camas.csv", RAMA + copia["file"])
     if hashlib.sha256(cuerpo).hexdigest() != copia["sha256"]:  # GitHub guarda cada archivo unos minutos: puede ser el de antes
         raise FuenteCaida("el archivo y el índice del equipo en el Perú no son de la misma noche")
-    return {"sha256": copia["sha256"], "lector": lector(), **lee_archivo(cuerpo, mes)}
+    return {"sha256": copia["sha256"], "lector": lector(), "falla": falla, **lee_archivo(cuerpo, mes)}
 
 
 def _guardado(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     """(lo leído, avisos). Si el archivo nuevo no llega o no se entiende, sigue el anterior con su mes, y la falla se repite hasta que se vuelva a mirar."""
     g = ctx.estado.get("clinicas")
     if not (reciente(g, "mirado", ctx.ahora, CADA_HORAS) and g["miro"] == lector()):
-        falla = None
         try:
             g = _lee(ctx, g)
         except FuenteCaida as exc:
             if not g:
                 raise
-            falla = f"se sigue con el mes anterior: {exc}"
-        g = ctx.estado["clinicas"] = {**g, "mirado": iso(ctx.ahora), "miro": lector(), "falla": falla}
+            g = {**g, "falla": f"se sigue con el mes anterior: {exc}"}
+        g = ctx.estado["clinicas"] = {**g, "mirado": iso(ctx.ahora), "miro": lector()}
     return g, [("tablero-fuente-caida", g["falla"])] if g["falla"] else []
 
 
