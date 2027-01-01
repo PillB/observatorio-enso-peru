@@ -18,6 +18,9 @@ guardarse, y un reporte vencido se convertía en «Sin dato».
 | R7 | La tabla de permisos copiada a mano pasa de 180 a 200 celdas. Una fecha imposible, 31 de febrero, se leía como 3 de marzo: ahora se marca | `tablero_api.test.mjs`, `tablero_cuentas.test.mjs`, `tablero_directos.test.mjs` |
 | R8 | Informe en la PR. Las cifras las escribe en la consola quien administra | Sin prueba: es un informe |
 
+**Después de la revisión de #589.** Al crear un indicador, reintentar tras un corte de red lo guardaba dos veces: la clave se pedía en cada envío y ahora es una por
+formulario, `test_tablero_directos.py`. Un valor corregido con una hora de pocos minutos antes volvía a salir al día siguiente: ya no, `tablero_directos.test.mjs`.
+
 ## Rutas
 
 | Ruta | Qué pasa |
@@ -47,3 +50,4 @@ guardarse, y un reporte vencido se convertía en «Sin dato».
 | T1484 | 2026-12-31 | Un tema con totales escritos no muestra la cuenta agencia por agencia | Si las dos cosas se cargan, la segunda queda en la consola | Dos números de lo mismo se contradicen | Cuando las áreas carguen de verdad |
 | T1485 | 2026-12-31 | Se leen las 60 revisiones más nuevas de cada indicador | Los valores más viejos quedan en el historial, no en la ventana | Se leen en cada consulta de cada pantalla | Si se escribe más de una vez al día |
 | T1486 | 2026-12-31 | Las medidas y los bloques de ejemplo desaparecen del tablero publicado | Quien mostraba la demostración ya no la ve ahí | Se pidió no dejar datos inventados | Si hace falta una demostración aparte |
+| T1487 | 2026-12-31 | Las 60 revisiones se cuentan por cuándo se guardaron, no por la fecha del dato | Si se agregan de golpe más de 60 valores viejos, la comparación con la semana anterior toma otro valor | Elegirlas por fecha obliga a leer todo el historial en cada consulta | Si alguien carga más de 60 valores pasados de un indicador |

@@ -63,8 +63,8 @@ function leeFila(celdas, linea, { registros, ahora, nueva }) {
 }
 
 /** Lo pegado, una fila por valor: tema, indicador, valor, unidad, fecha y hora, comentario. La fila de títulos es opcional. No guarda nada. */
-export function leerVarios(texto, { registros, ahora, claveNueva }) {
-  const claves = new Map(); // dos filas del mismo indicador nuevo son el mismo indicador
+export function leerVarios(texto, { registros, ahora, claveNueva, claves = new Map() }) {
+  // dos filas del mismo indicador nuevo son el mismo indicador
   const nueva = (tema, nombre) => { const k = `${tema}|${llano(nombre)}`; if (!claves.has(k)) claves.set(k, claveNueva()); return claves.get(k); };
   const filas = leerTabla(texto).map((celdas, i) => ({ celdas, linea: i + 1 })).filter(({ celdas }) => llano(celdas[0]) !== 'tema');
   return filas.map(({ celdas, linea }) => leeFila(celdas, linea, { registros, ahora, nueva }));
