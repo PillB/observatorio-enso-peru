@@ -51,6 +51,20 @@ def test_las_reglas_de_las_direcciones_con_node():
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
+def la_copia() -> dict:
+    """El documento de «Ruta de los alimentos» que viene con el sitio. Lo rehace cada ronda: sus pruebas usan su propia hora, que es la que miden sus plazos."""
+    return json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+
+
+def _su_hora(doc: dict) -> datetime:
+    return datetime.fromisoformat(doc["generado"].replace("Z", "+00:00"))
+
+
+def _su_dia(doc: dict) -> date:
+    """En Lima."""
+    return (_su_hora(doc) - timedelta(hours=5)).date()
+
+
 def rama_de_cadenas(route):
     """``/data/cadenas/cadenas.json`` como lo da ``functions/_lib/cadenas-datos.js`` cuando la rama responde."""
     nombre = route.request.url.split("?")[0].rsplit("/", 1)[1]
@@ -60,7 +74,7 @@ def rama_de_cadenas(route):
 
 def rama_con_limites(route):
     """El mismo documento con dos límites de ejemplo: una papa que se cosecha en dos meses y un tomate de ahora. El de la copia puede venir sin ninguno."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     estudio, fuente = {"cita": "Ejemplo 2020", "lugar": "Lima", "url": "https://ejemplo.pe/1"}, {"institucion": "Estimación de ejemplo", "url": "https://ejemplo.pe"}
     sitio = lambda valor, limite: {"lugar": "1502", "nombre": "Barranca", "valor": valor, "usual": 14, "sobre": valor - limite, "estado": "pasa", "usualPasa": False, "seguidas": 9, "enEtapa": 12, "cuenta": True}  # noqa: E731
     cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "desde": "2026-09-14", "hasta": "2026-10-18", "pct": -28, "menos": -16, "mas": -52, "alMenos": False}  # noqa: E731
@@ -74,9 +88,9 @@ def rama_con_limites(route):
 
 def rama_con_viaje(route):
     """El mismo documento con Arequipa dando la vuelta, con las cifras del 1 de enero de 2027. El de la copia puede no traer a nadie."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     camino = next(c for c in d["caminos"] if c["nodo"] == "abasto-cebolla")
-    d["generado"], camino["fecha"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}", f"{AHORA:%Y-%m-%d}"
+    camino["fecha"] = f"{_su_dia(d)}"
     origen = next(o for o in camino["origenes"] if o["lugar"] == "0401")
     origen["desvio"], origen["cortes"] = "abierto", [{"via": "PE-1S", "lugar": "0403", "km": "709", "desde": "2026-12-25", "que": "Huaico"}]
     hoy = {"fecha": d["datosHasta"], "valor": 21.1}
@@ -91,9 +105,9 @@ def en_frase(dia, otro=None):
     return f"{dia.day}" if otro and (dia.year, dia.month) == (otro.year, otro.month) else f"{dia.day} de {meses[dia.month - 1]}"
 
 
-def un_canal(generado):
+def un_canal(doc):
     """Un canal de ejemplo con 22 días casi sin agua, medido hasta el día antes de ese documento."""
-    fuente, hoy = {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}, (datetime.fromisoformat(generado.replace("Z", "+00:00")) - timedelta(hours=5)).date() - timedelta(days=1)
+    fuente, hoy = {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}, _su_dia(doc) - timedelta(days=1)
     corte, llovio = hoy - timedelta(days=21), hoy - timedelta(days=1)
     return {"id": "ejemplo", "alimento": "limon", "evidencia": "cuenta", "firma": "Ejemplo", "unidad": "m³/s", "hoy": {"valor": 1.9, "fecha": f"{hoy}"}, "bajo": {"de": 5, "desde": f"{corte}", "dias": 22},
             "normal": {"desde": 9.2, "hasta": 17.1, "anos": 10, "dentro": 8}, "usuales": [[f"{hoy - timedelta(days=7 * k)}", 9.2, 17.1] for k in range(4, -1, -1)], "vence": f"{hoy + timedelta(days=7)}", "causa": None, "fuente": fuente,
@@ -104,7 +118,7 @@ def un_canal(generado):
 
 def rama_con_lluvia(route):
     """El mismo documento con los años de lluvia de ejemplo. El de la copia puede no traerlos."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     nada, fuente = [None] * 12, {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}
     anio = lambda ano, mm: {"ano": ano, "lluvia": [2, 5, mm, 0, 0, 0, *[0] * 8], "semanas": [mm], "cosecha": [20] * 7 + [12, 10, 15, 18, 20], "usual": [20] * 12}  # noqa: E731
     ahora = {"ano": 2027, "lluvia": [200, 390, *nada], "semanas": [], "suma": 0, "completa": False, "cosecha": nada, "usual": [20] * 12, "hasta": d["datosHasta"], "apuesta": None}
@@ -113,14 +127,13 @@ def rama_con_lluvia(route):
         "frase": "Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.",
         "mesesDeLluvia": [1, 4], "anos": [anio(2008, 500), anio(2012, 600), anio(2017, 800), anio(2023, 450)], "secos": {"anos": 16, "semanas": [300] * 18}, "ahora": ahora,
         "fuenteLluvia": fuente, "fuenteCosecha": fuente}]
-    d["generado"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"
-    d["riego"] = [un_canal(d["generado"])]
+    d["riego"] = [un_canal(d)]
     return route.fulfill(json=d)
 
 
 def rama_con_alza(route):
     """El mismo documento con un alza de golpe de ejemplo, el día antes del último precio del limón. El de la copia casi siempre viene sin ninguna."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     ultimo = date.fromisoformat(next(n for n in d["nodos"] if n["id"] == "precio-limon")["reciente"]["fecha"])
     d["avisos"] = [{
         "id": "alza-limon", "clase": "alza", "alimento": "limon", "nodo": "precio-limon", "evidencia": "cuenta", "firma": "Ejemplo",
@@ -163,7 +176,7 @@ def _con_tres(l):
 
 def rama_con_casos(route):
     """El mismo documento con los tres calores de los próximos meses, de ejemplo, en la papa y el tomate."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     for l in d["limites"]:
         if l["alimento"] in ("papa", "tomate") and l["lugares"]:
             l["casos"] = _con_tres(l)
@@ -198,7 +211,7 @@ def abre(browser, sitio):  # noqa: F811
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("console", lambda m: fallas.append(m.text) if m.type == "error" and "/me" not in m.location["url"] else None)
         page.on("response", lambda r: fallas.append(f"{r.status} {r.url}") if r.status >= 400 and "/me" not in r.url else None)
-        page.clock.install(time=AHORA)
+        page.clock.install(time=_su_hora(la_copia()) if "cadenas" in ruta else AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
         if rama:
@@ -394,7 +407,7 @@ def test_el_alza_de_golpe_se_abre_desde_el_precio(abre):
 
 def rama_con_suele(route):
     """El documento de hoy, con hasta dónde es ordinario cada precio si no lo trae: sin eso «Todo el camino» no se ofrece."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     for n in d["nodos"]:
         if n["grupo"] in ("precio", "consumo"):
             n["suele"] = n.get("suele") or [0.7, 1.6]
@@ -477,12 +490,11 @@ def test_con_poco_texto_la_clave_no_pierde_un_color(abre):
 
 def rama_con_sustitutos(route):
     """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
-    d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
+    d, x = la_copia(), json.loads((ROOT / "python/tests/fixtures/cadenas/sustitutos-papa.json").read_text(encoding="utf-8"))
     hasta = date.fromisoformat(d["datosHasta"])
     x.update(desde=(hasta - timedelta(days=27)).isoformat(), hasta=d["datosHasta"])
-    d["generado"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"
     for c in d["caminos"]:  # el reporte de vías, del día del reloj de la prueba: si no, ya venció y no avisa de ninguna
-        c["fecha"] = f"{AHORA:%Y-%m-%d}"
+        c["fecha"] = f"{_su_dia(d)}"
     for c in x["comidas"]:
         c["ultimo"]["fecha"] = d["datosHasta"]
     route.fulfill(status=200, content_type="application/json", body=json.dumps({**d, "sustitutos": [x]}))
@@ -506,7 +518,7 @@ def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
 
 def rama_con_basicos(route):
     """El documento de hoy con lo básico de cuatro departamentos, que solo trae la semana del sello. Las cifras son de ejemplo; las fechas, las de ese día."""
-    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    d = la_copia()
     hoy = (datetime.fromisoformat(d["generado"].replace("Z", "+00:00")) - timedelta(hours=5)).date()
     lunes = hoy - timedelta(days=hoy.weekday())
     dias = {"desde": lunes.isoformat(), "hasta": (lunes + timedelta(days=27)).isoformat(), "vale": (lunes + timedelta(days=8)).isoformat()}
