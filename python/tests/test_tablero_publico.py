@@ -112,6 +112,45 @@ def rama_con_alza(route):
     return route.fulfill(json=d)
 
 
+def _mes(dia, n):
+    """«2027-04»: ``n`` meses después del de ``dia``."""
+    k = dia.year * 12 + dia.month - 1 + n
+    return f"{k // 12}-{k % 12 + 1:02d}"
+
+
+def _siembra(lugar, limite, hasta, n, parte):
+    """Una que todavía no pasa por sus noches. Con 2 °C sobre el límite, a 4, 7 y 13 % por grado."""
+    empieza = hasta + timedelta(days=1 + 7 * (14 + 4 * n))
+    nada, pierde = {"pct": 0, "menos": 0, "mas": 0, "alMenos": False}, {"pct": -14, "menos": -8, "mas": -26, "alMenos": False}
+    return {"lugar": lugar["lugar"], "nombre": lugar["nombre"], "parte": parte, "siembra": _mes(empieza, -1), "cosecha": _mes(empieza, 4), "desde": f"{empieza}", "hasta": f"{empieza + timedelta(days=34)}",
+            "usual": limite - 1, "da": [{"valor": limite + g, "sobre": g, **p} for g, p in ((-1, nada), (0, nada), (2, pierde))]}
+
+
+def _junta(c):
+    """Las dos siembras de una provincia pierden lo mismo: juntas, también."""
+    return {"lugar": c["lugar"], "nombre": c["nombre"], "parte": 2 * c["parte"], "da": [{k: x[k] for k in ("pct", "menos", "mas", "alMenos")} for x in c["da"]]}
+
+
+def _con_tres(l):
+    """``casos`` de un límite: dos siembras por provincia si se sabe cuánto se pierde; si no, tres meses."""
+    hasta, comun = date.fromisoformat(l["hasta"]), {"nombres": ["usual", "1998", "1983"], "firma": "Ejemplo", "fuente": l["fuente"]}
+    if l["pierde"] is None:
+        meses = [_mes(hasta, n) for n in (1, 2, 3)]
+        suyo = {"valores": [{"mes": m, "da": [l["limite"] - 2, l["limite"] + 1.5, l["limite"] + 3]} for m in meses], "pasa": [[], meses, meses]}
+        return {**comun, "meses": [{"lugar": x["lugar"], "nombre": x["nombre"], **suyo} for x in l["lugares"]]}
+    todas = [_siembra(x, l["limite"], hasta, n, 20) for x in l["lugares"] for n in (0, 1)]
+    return {**comun, "cosechas": todas, "juntas": [_junta(c) for c in todas[::2]]}
+
+
+def rama_con_casos(route):
+    """El mismo documento con los tres calores de los próximos meses, de ejemplo, en la papa y el tomate."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    for l in d["limites"]:
+        if l["alimento"] in ("papa", "tomate") and l["lugares"]:
+            l["casos"] = _con_tres(l)
+    return route.fulfill(json=d)
+
+
 def rama_de_alimentos(route):
     """``/data/alimentos/*.json`` como lo da ``functions/_lib/alimentos-datos.js`` cuando la rama responde: el servidor de estas pruebas no corre
     funciones. Solo los archivos que esa función sirve, y cada uno con el formato que ella exige; otro nombre es un 404."""
@@ -328,7 +367,25 @@ def test_el_alza_de_golpe_se_abre_desde_el_precio(abre):
     assert page.evaluate("document.activeElement.className") == "alz"
     caja = page.locator(".alz").bounding_box()
     assert caja["y"] >= 0
-    assert caja["y"] + caja["height"] <= 844
+    assert caja["y"] + caja["height"] < 845  # el navegador la sube en píxeles enteros
+
+
+@pytest.mark.browser
+def test_los_proximos_meses_cumplen_la_misma_vara(abre):
+    """Los tres calores de lo que se siembra: se abre desde «En la chacra», se pasa de uno a otro, y otro alimento se abre en la misma vista."""
+    assert revisa(abre, "cadenas/papa/proximos", ids=None, rama=rama_con_casos) == []
+    assert revisa(abre, "cadenas/tomate/proximos", ids=None, rama=rama_con_casos) == []
+    page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
+    page.get_by_role("button", name="Próximos meses").click()
+    assert "Con noches como las de 1983" in page.locator(".cad-respuesta").inner_text()
+    assert "de 8 a 26 % menos" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
+    page.get_by_role("button", name="Como en 1998").click()
+    assert "Con noches como las de 1998" in page.locator(".cad-respuesta").inner_text()
+    page.get_by_role("button", name="Tomate").click()
+    assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
+    assert page.locator(".cas-calendario tbody tr").count() == 9
+    assert page.evaluate("location.hash") == "#/publico/cadenas/tomate/proximos"
 
 
 @pytest.mark.browser

@@ -2,7 +2,8 @@
 // coinciden, la de los orígenes y la de los cortes: no dice que la carga dejó de llegar, y ninguna frase de aquí lo sugiere.
 import { PROVINCIA } from '../lugares-peru.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { fechaCorta } from '../tiempo.js';
+import { fechaCorta, ms, DIA } from '../tiempo.js';
+import { fmtNumber, MESES } from '../../lib/format.js';
 import { contraSuDia } from './origen-modelo.js';
 import { conArticulo, conMayuscula } from './origen-nombres.js';
 
@@ -96,6 +97,17 @@ export function aviso(x, alimento, viejo = '') {
 export function sigueLlegando(sueltos, alimento) {
   const bien = sueltos?.length && sueltos.every((d) => ['igual', 'mas'].includes(contraSuDia(d)));
   return bien ? `Hasta el ${fechaCorta(sueltos.at(-1).fecha)} siguió llegando ${alimento.toLowerCase()}, no menos de lo normal para esos días.` : '';
+}
+const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+/** Con cuántos días iguales de antes se compara un día suelto: ``IGUALES`` de ``documento.py``. */
+const IGUALES = 'cinco';
+/** Si el día de mercado anterior al primer corte ya había traído menos que esos días iguales, va al lado del aviso: juntos, el corte del 29 y el alza del 30 se leían como
+ *  causa y efecto. Solo el hecho: cuánto sumó el corte no lo midió nadie. */
+export function yaVenia({ cierres }, sueltos, alimento) {
+  const corte = cierres.map((c) => c.desde).sort()[0], d = (sueltos ?? []).filter((x) => x.fecha < corte).at(-1);
+  if (!d || contraSuDia(d) !== 'menos') return '';
+  const cuantos = Math.round((ms(corte) - ms(d.fecha)) / DIA), dia = DIAS_LARGOS[new Date(ms(d.fecha)).getUTCDay()], fecha = `${Number(d.fecha.slice(8))} de ${MESES[Number(d.fecha.slice(5, 7)) - 1]}`;
+  return `El ${dia} ${fecha}, ${cuantos === 1 ? 'un día' : `${cuantos} días`} antes del corte, ya llegó menos ${alimento.toLowerCase()}: ${fmtNumber(d.valor)}\u00a0t. En los ${IGUALES} ${dia.replace(/o$/, 'os')} anteriores llegaron de ${fmtNumber(d.desde)} a ${fmtNumber(d.hasta)}.`;
 }
 /** «mandó el 85 %; suele mandar el 76 %»: las dos partes, la de ahora y la de esta época. */
 const sePesa = ({ suele, manda }, uno) => [manda === null ? '' : `${uno ? 'mandó' : 'mandaron'} ${elPorciento(manda)}`, `${uno ? 'suele' : 'suelen'} mandar ${elPorciento(suele)}`].filter(Boolean).join('; ');

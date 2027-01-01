@@ -540,6 +540,17 @@ test('«siguió llegando» pide que ningún día haya bajado de lo que suele tra
   assert.deepEqual([con(1) !== '', con(0), con(null), caminos.sigueLlegando([], 'Cebolla'), caminos.sigueLlegando(undefined, 'Cebolla')], [true, '', '', '', '']);
 });
 
+test('si el día de antes del corte ya había llegado menos, se dice junto al aviso; si no, no se dice nada', () => {
+  const con = (l, ...cortes) => caminos.yaVenia({ cierres: cortes.map((desde) => ({ desde })) }, l, 'Limón'), DICE = 'El lunes 28 de diciembre, un día antes del corte, ya llegó menos limón: 544\u00a0t. En los cinco lunes anteriores llegaron de 773 a 1358.';
+  assert.equal(con(SUELTOS, '2026-12-30', '2026-12-29'), DICE); // cuenta desde el primero de los cortes
+  assert.equal(con(SUELTOS, '2026-12-31'), ''); // el 30 trajo de más, aunque el 28 hubiera traído de menos
+  assert.match(con([{ ...SUELTOS[0], fecha: '2026-12-27' }], '2026-12-30'), /^El domingo 27 de diciembre, 3 días antes del corte, .*\. En los cinco domingos anteriores/);
+  assert.deepEqual([con(SUELTOS, '2026-12-28'), con([], '2026-12-29'), con(undefined, '2026-12-29'), con([{ ...SUELTOS[0], valor: 773 }], '2026-12-29'), con([{ ...SUELTOS[0], valor: null }], '2026-12-29')], ['', '', '', '', '']);
+  const cortes = caminos.cortadas(CAMINO), aviso = (l, mas) => String(vistas.avisoDe({ cortes, nombre: 'Limón', nodo: { sueltos: l, hoy: { fecha: DOMINGO } }, ...mas }, false)), antes = [{ ...SUELTOS[0], fecha: '2026-11-30' }];
+  assert.match(aviso(antes), /ya llegó menos limón/);
+  assert.doesNotMatch(aviso(antes, { cortes: null, vencidos: cortes }), /ya llegó menos/); // con el reporte vencido no se sabe si ese corte sigue
+});
+
 test('la placa tapa su parte del tubo desde abajo, echado o en un teléfono, y el letrero le deja sitio', () => {
   const c = de4(origen()), con = (cerrada) => ({ ...c, tomas: c.tomas.map((x) => ({ ...x, cerrada })) }), dos = { ...MEDIDAS, en: [40, 100, 180], boca: 150 };
   const alto = (x, eje) => { const l = puntos(x.compuerta.placa).map((p) => p[eje]); return Math.max(...l) - Math.min(...l); };

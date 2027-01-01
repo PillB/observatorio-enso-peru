@@ -2,6 +2,7 @@
 // firmó quien la revisó; el dibujo cuenta lo mismo con diez hilos que salen juntos y se abren. Ninguno habla del alimento que subió, porque de él no se sabe.
 import { html } from '../../lib/dom.js';
 import { MES, fechaCorta } from '../tiempo.js';
+import { soles } from '../publico/alimentos-modelo.js';
 import { conArticulo, conMayuscula, deSu } from './origen-nombres.js';
 
 /** El aviso de ese alimento, si todavía vale: cuenta una semana y dura una semana. ``hoy``: el día de Lima. */
@@ -48,11 +49,12 @@ function lasOtras({ asi, casos, mitad }) {
 export function mayor({ salto, cuenta }, nombre) {
   return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor${lasOtras(cuenta)}.` : '';
 }
-export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}: llegó a ${veces(x.salto.veces)} veces lo usual.`;
+/** ``precio``: el último al por mayor, en soles. Al lado del «88 % más» del puesto, «3,7 veces» solo no decía cuánto cuesta. El de la víspera no va. */
+export const titulo = (x, nombre, precio) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}: llegó a ${veces(x.salto.veces)} veces lo usual${precio?.fecha >= x.salto.fecha ? `; el ${fechaCorta(precio.fecha)}, ${soles(precio.valor)} el kilo` : ''}.`;
 /** ``abre``: cuánto van abiertos los hilos; null mientras se cuentan los días de antes, cuando el precio no había subido: su sitio queda, y nada salta. */
-export function dibuja(x, nombre, abre = 1) {
-  return html`<div class="alz${abre === null ? ' alz-espera' : ''}" tabindex="-1"><p class="alz-titulo" data-desde="1"><b>${titulo(x, nombre)}</b> ¿Qué pasó en otras verduras, de cada 10 veces?</p>
-    <div class="alz-casos">${caso('A la semana de subir 50 % o más', { baja: x.despues.baja[0], sube: x.despues.sube[0] }, abre ?? 1, 0)}${caso('En una semana cualquiera', x.cualquiera, abre ?? 1, 1)}</div><p class="alz-frase" data-desde="1">${x.frase} <b>${mayor(x, nombre)}</b></p></div>`;
+export function dibuja(x, nombre, abre = 1, precio = null) {
+  return html`<div class="alz${abre === null ? ' alz-espera' : ''}" tabindex="-1"><p class="alz-titulo" data-desde="1"><b>${titulo(x, nombre, precio)}</b> ${mayor(x, nombre)}</p><p class="alz-titulo" data-desde="1">¿Qué pasó en otras verduras, de cada 10 veces?</p>
+    <div class="alz-casos">${caso('A la semana de subir 50 % o más', { baja: x.despues.baja[0], sube: x.despues.sube[0] }, abre ?? 1, 0)}${caso('En una semana cualquiera', x.cualquiera, abre ?? 1, 1)}</div><p class="alz-frase" data-desde="1">${x.frase}</p></div>`;
 }
 
 // --- La tabla -------------------------------------------------------------------------------------------------------------

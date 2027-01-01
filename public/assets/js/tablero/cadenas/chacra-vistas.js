@@ -21,7 +21,7 @@ function termometro(x, { limite }, en) {
 }
 /** Lo que la hectárea rinde de menos, de la cosecha entera: lleno, lo menos que dan los estudios; claro, hasta dónde. La barra y su texto dicen lo mismo, lo que se
  *  pierde. Con más calor del que probó ningún estudio no se sabe hasta dónde, y el claro llega al final. */
-function pierde({ menos, mas, alMenos }) {
+export function pierde({ menos, mas, alMenos }) {
   const poco = Math.min(100, Math.abs(menos)), mucho = alMenos ? 100 : Math.min(100, Math.abs(mas));
   return html`<svg class="cha-tubo" aria-hidden="true"><rect class="cha-vidrio" x="0" y="2" width="100%" height="18" rx="3"/><rect class="cha-menos" x="0" y="4" width="${pct(poco)}" height="14"/><rect class="cha-hasta" x="${pct(poco)}" y="4" width="${pct(mucho - poco)}" height="14"/></svg>`;
 }

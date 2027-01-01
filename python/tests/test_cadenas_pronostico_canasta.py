@@ -65,16 +65,16 @@ def test_el_mes_es_la_media_de_cuatro_semanas_y_con_una_sola_no_hay_mes():
 
 
 def test_el_cambio_pesa_cada_alimento_por_lo_que_se_paga_por_el():
-    antes, despues = np.array([[2.0], [5.0]]), np.array([[3.0], [5.0]])
+    antes, despues = np.array([[[2.0], [5.0]]]), np.array([[[3.0], [5.0]]])
     # 6 kg de 2 y 4 kg de 5 son 32; con la primera a 3, son 38.
     assert math.exp(canasta.cambio(antes, despues, np.array([6.0, 4.0]))[0]) == pytest.approx(38 / 32)
 
 
 @pytest.mark.parametrize("sin_precio, hay", [(2, True), (3, False)])
 def test_con_menos_de_cuatro_de_cada_cinco_alimentos_no_hay_cambio(sin_precio, hay):
-    antes = np.full((10, 1), 2.0)
+    antes = np.full((1, 10, 1), 2.0)
     despues = antes * 1.1
-    despues[:sin_precio] = np.nan
+    despues[:, :sin_precio] = np.nan
     sale = canasta.cambio(antes, despues, np.ones(10))[0]
     assert sale == pytest.approx(math.log(1.1)) if hay else np.isnan(sale)
 
@@ -98,9 +98,18 @@ def test_un_precio_que_llega_tarde_atrasa_las_ocho_semanas_que_lo_usan_y_ninguna
 
 
 def test_con_varias_ciudades_va_la_del_medio():
-    filas = list(_filas(lambda a, c, d: {"04": 2.0, "0402": 3.0, "0403": 9.0}.get(c, 1.0)))
-    vista = Tabla(filas).vista(HOY)
-    assert canasta._del_medio(vista, "04", ["papa"], canasta._semanal)[0, -1] == 3
+    """La papa sube a 4 en dos de las tres: la del medio pasa de 3 a 4. Con la media pasaría de 4,67 a 5,67."""
+    antes, despues = np.array([2.0, 3.0, 9.0]), np.array([4.0, 4.0, 9.0])
+    assert math.exp(canasta.cambio(antes[:, None, None], despues[:, None, None], np.ones(1))[0]) == pytest.approx(4 / 3)
+
+
+def test_una_ciudad_que_entra_o_sale_no_cambia_el_costo():
+    """Ningún precio cambió. La ciudad cara dejó de informar una semana y volvió cinco después."""
+    sale = date(2021, 9, 6)
+    filas = [f for f in _filas(lambda a, c, d: {"04": 2.0, "0402": 3.0, "0403": 9.0}.get(c, 2.0)) if f[1] != "0403" or not sale <= f[2] < sale + 5 * SEMANA]
+    assert {round(f[3], 9) for f in canasta.resultados(Tabla(filas)) if f[1] == "04"} == {100.0}
+    m = canasta.mira(Tabla([*filas, *canasta.resultados(Tabla(filas))]).vista(HOY))
+    assert np.nanmax(np.abs(m.x[1, :, [canasta.RASGOS.index(n) for n in ("impulso", "mes", "anio")]])) < 1e-9
 
 
 # --- Lo que se mira --------------------------------------------------------------------------------------------------------

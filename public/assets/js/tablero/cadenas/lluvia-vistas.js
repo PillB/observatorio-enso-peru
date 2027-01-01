@@ -2,7 +2,7 @@
 // vidrio es lo usual de ese mes. Entre los dos hay aire: nada entra de la lluvia al tubo, porque no se sabe si uno trae al otro.
 import { html } from '../../lib/dom.js';
 import { MES } from '../tiempo.js';
-import { BAJO, corta, deMenos, enVoz, milimetros, redondo, ventana } from './lluvia-dice.js';
+import { BAJO, corta, deMenos, enVoz, mil, milimetros, redondo, ventana } from './lluvia-dice.js';
 import { ENERO, MENOS, MESES, veniaBajo } from './lluvia-modelo.js';
 
 /** Lo que mide un mes en el dibujo, que después se estira a lo ancho. A lo alto, un píxel es un píxel. */
@@ -38,13 +38,13 @@ function dibujo(x, f, { alto, letra, k }) {
     <rect class="llu-banda" x="${ENERO * M + (f.r.mesesDeLluvia[0] - 1) * M}" y="0" width="${(f.r.mesesDeLluvia[1] - f.r.mesesDeLluvia[0] + 1) * M}" height="${n(piso)}"></rect><rect class="llu-banda" x="${centro(MENOS[0]) - MEDIO}" y="0" width="${MENOS.length * M}" height="${Math.round(alto)}"></rect>
     <rect class="llu-vidrio" x="${ENERO * M}" y="${n(medio - vidrio / 2)}" width="${12 * M}" height="${n(vidrio)}"></rect>
     <path class="llu-suelo" d="M0 ${n(piso)}H${TODO}"></path><g clip-path="url(#${id})">${x.cosecha ? html`<rect class="llu-falta" x="${centro(MENOS[0]) - MEDIO}" y="${n(medio - vidrio / 2)}" width="${MENOS.length * M}" height="${n(vidrio)}"></rect>` : ''}${x.lluvia.map((g, i) => (g.mm > 0 ? html`<rect class="${g.cuenta ? 'llu-gota' : 'llu-gota llu-fuera'}" x="${i * M + (M - BARRA) / 2}" y="${n(piso - alta(g.mm))}" width="${BARRA}" height="${alta(g.mm)}"></rect>` : ''))}${tramos(x.llena).map((t) => html`<path class="llu-hay" d="${cinta(t, medio, vidrio)}"></path>`)}</g>
-    <path class="llu-borde" d="M${ENERO * M} ${n(medio - vidrio / 2)}H${TODO}M${ENERO * M} ${n(medio + vidrio / 2)}H${TODO}"></path></svg>${x.lluvia[j].mm > 0 && k > j ? html`<text class="llu-cifra" x="${n(((j + 0.5) * 100) / MESES)}%" y="${n(piso - alta(x.lluvia[j].mm) - 3)}">${redondo(x.lluvia[j].mm)}</text>` : ''}<text class="llu-antes" x="${n(100 / MESES)}%" y="${n(piso + letra * 1.1)}">${x.ano - 1}</text></svg>`;
+    <path class="llu-borde" d="M${ENERO * M} ${n(medio - vidrio / 2)}H${TODO}M${ENERO * M} ${n(medio + vidrio / 2)}H${TODO}"></path></svg>${x.lluvia[j].mm > 0 && k > j ? html`<text class="llu-cifra" x="${n(((j + 0.5) * 100) / MESES)}%" y="${n(piso - alta(x.lluvia[j].mm) - 3)}">${redondo(x.lluvia[j].mm)}</text>` : ''}</svg>`;
 }
 
 /** Los meses, con las dos ventanas que hay que mirar encima. ``k``: por cuál va, si se está contando. */
 function meses({ r }, { k, corre }) {
   const nombres = Array.from({ length: MESES }, (_, i) => MES[(i + 10) % 12]), va = Math.min(MESES - 1, Math.floor(k));
-  return html`<div class="llu-meses" aria-hidden="true"><b class="llu-v-lluvia">la lluvia que se cuenta</b><b class="llu-v-menos">menos cosecha</b>${nombres.map((m, i) => html`<span${corre && i === va ? html` class="llu-va"` : ''}>${m[0]}<i>${m.slice(1)}</i></span>`)}</div>`;
+  return html`<div class="llu-meses" aria-hidden="true"><b class="llu-v-antes">año anterior</b><b class="llu-v-lluvia">la lluvia que se cuenta</b><b class="llu-v-menos">menos cosecha</b>${nombres.map((m, i) => html`<span${corre && i === va ? html` class="llu-va"` : ''}>${m[0]}<i>${m.slice(1)}</i></span>`)}</div>`;
 }
 const cuando = (hay, x) => (hay ? x : html`<span class="llu-espera">${x}</span>`);
 /** La suma de la lluvia sale al pasar su ventana, y la cosecha, al pasar la suya: antes del dibujo serían el final contado al comienzo. */
@@ -54,7 +54,7 @@ function suma(x, { r }, k) {
 }
 function cosecha(x, k) {
   const c = x.cosecha;
-  return c ? cuando(k >= ENERO + MENOS.at(-1) + 1, html`<b>${deMenos(c)}</b> <small>${redondo(c.hay)} mil t; lo usual, ${redondo(c.usual)}</small>${veniaBajo(x) ? html` <small data-desde="2">${BAJO}</small>` : ''}`) : '';
+  return c ? cuando(k >= ENERO + MENOS.at(-1) + 1, html`<b>${deMenos(c)}</b> <small>${mil(c.hay)}; lo usual, ${mil(c.usual)}</small>${veniaBajo(x) ? html` <small data-desde="2">${BAJO}</small>` : ''}`) : '';
 }
 /** ``k``: hasta qué mes va el dibujo; quieto, hasta el último. */
 export function filas(f, { k, corre }, { alto, letra }) {
@@ -65,9 +65,9 @@ export const clave = ({ r }) => html`<p class="cad-clave" data-desde="1"><span><
 
 // --- La tabla -------------------------------------------------------------------------------------------------------------
 
-const mil = (v) => (v === null || v === undefined ? 's/d' : redondo(v));
+const suLluvia = (v) => (v === null || v === undefined ? 's/d' : redondo(v));
 const SIN = 'se cuenta desde enero';
 export function tabla(f) {
-  const { r } = f, fila = (x) => html`<tr><th scope="row">${x.ano}</th><td>${mil(x.antes)}</td><td>${x.suma === null ? SIN : redondo(x.suma)}</td><td>${x.cosecha ? redondo(x.cosecha.hay) : ''}</td><td>${x.cosecha ? redondo(x.cosecha.usual) : ''}</td></tr>`;
+  const { r } = f, fila = (x) => html`<tr><th scope="row">${x.ano}</th><td>${suLluvia(x.antes)}</td><td>${x.suma === null ? SIN : redondo(x.suma)}</td><td>${x.cosecha ? mil(x.cosecha.hay) : ''}</td><td>${x.cosecha ? mil(x.cosecha.usual) : ''}</td></tr>`;
   return html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>${f.nombre}: la lluvia en ${r.nombre} y la cosecha del Perú, año por año</caption><thead><tr><th scope="col">Año</th><th scope="col">Lluvia de noviembre y diciembre, mm</th><th scope="col">Lluvia de ${ventana(r)}, mm</th><th scope="col">Cosecha de agosto y setiembre, miles de t</th><th scope="col">Lo usual, miles de t</th></tr></thead><tbody>${f.filas.map(fila)}</tbody></table></div>`;
 }

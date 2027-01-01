@@ -134,11 +134,30 @@ llega» hay un botón que lleva ahí. Dura una semana, que es lo que se contó, 
 * **No dice nada del alimento que subió.** Son 142 alzas de otras 31 verduras. Por eso va aparte y no en el lugar de «lo más probable», donde se leería como el pronóstico del limón.
 * **Diez hilos y no un porcentaje.** Salen juntos, como de un tubo, y se abren en los que subieron, los que casi no cambiaron (menos de 10 % para cualquier lado) y los que bajaron. Al lado
   van los de una semana cualquiera: sin ellos, nadie sabe si 5 de cada 10 es mucho.
+* **El tamaño va antes del dibujo.** Al pie, 2 de 4 ya se habían ido con «5 bajaron». Y «3,7 veces» lleva al lado el precio en soles: junto al «88 % más» del puesto parecían dos cuentas del mismo precio.
 * **De qué tamaño fueron las otras.** Con «un alza así», 6 de 6 preguntaron de cuánto: el dibujo dice «subir 50 % o más», y si esta llegó a 2,5 veces lo usual o más, que es mucho mayor.
   Hasta 5 de cada 100 que llegaron a tanto son «casi ninguna», y con cero, «ninguna». De cada alza cuenta el más alto de sus dos primeros días: el apio llegó a 8,6 veces y el nabo a 4,9.
 * **Las cifras tienen rango**: 5 es de 4 a 6, y 2, de 1 a 3, al 95 %. Está en la tabla y no en el dibujo, que solo puede tener hilos enteros.
 * **En 2026 bajaron menos**: 3,3 de cada 10, dentro del rango escrito antes, con solo 9 alzas.
 * **Mientras se mira una visita de antes del alza, su sitio queda vacío**, para que las líneas no cambien de ancho.
+
+## Los próximos meses, en la chacra
+
+Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Está al lado de «Calor» y «Lluvia». Sin la firma de quien valida no viene en el documento, y entonces el botón no sale.
+
+* **Son tres calores que ya se vieron, y no un pronóstico:** lo usual, 1998 y 1983. Ninguna frase dice cuál es más probable. Una cuenta con el mar que espera el ENFEN se probó contra las
+  noches de agosto a noviembre de 2026 y se quedó 2 °C corta en los valles de Lima: por eso no está.
+* **Cada botón ya trae su respuesta.** Los tres se comparan sin tocar nada. Se abre en 1983, que es el que tiene algo de cada cosa que hay que explicar.
+* **1983 no es lo peor que puede pasar.** En vez de decirlo, la pantalla pone lo de este año contra las mismas semanas de esos dos: 7 °C sobre lo usual en Barranca en diciembre de 2026, 3,6 en 1982.
+* **La papa, en tubos.** Cada mes de siembra es un tubo tan grueso como lo que se siembra en él; las noches van en la boca, con un anillo que crece con los grados que pasan de 15; el morado es lo que se
+  pierde. Al tronco llegan enteros: su alto es la cosecha de un año normal, con lo perdido adentro. La primera versión juntaba los morados al pie, y se cruzaban por detrás de los verdes.
+* **La que más pierde va con su tamaño.** Abril perdería de 19 a 64 %, y es 1 de cada 100 hectáreas. Sin eso, la cifra más alta de la pantalla hablaba de casi nada.
+* **La cifra de todas juntas** (`juntas`) viene hecha y firmada: supone que una hectárea rinde lo mismo en cualquier mes, y eso se miró aparte. Si falta, el tronco va sin cifra y el titular habla de la siembra que
+  más pierde.
+* **`parte` es la de la región**, no la de la provincia, y de abril a julio no es todo el año: se dice «la que se siembra de abril a julio».
+* **Los otros cuatro, en un calendario.** No hay una pérdida que se sostenga en el Perú: se dice en qué meses pasaría su límite y no cuánto se perdería. Lo claro pasa también en un año normal; lo gris está al borde,
+  a menos de 0,9 °C, que es lo que yerra la temperatura.
+* **El orden de las provincias no cambia** al pasar de un calor a otro: primero, donde más se pierde en el peor de los tres o donde más meses se suman a los de siempre.
 
 ## La lluvia, en la chacra
 

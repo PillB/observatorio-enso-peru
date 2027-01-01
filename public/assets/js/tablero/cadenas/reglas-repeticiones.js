@@ -1,0 +1,32 @@
+// K15: años en que pasó lo mismo.
+import { CAUSA, enlaceWeb, enLima, EPISODIOS, esFecha, exige, firmado, JUNTAS, num, ordenados } from './reglas-base.js';
+
+/** Años en que pasó lo mismo, y cómo va este. Los elige la lluvia y no una persona: cada uno pasa la raya, y la frase los nombra a todos y a ninguno más.
+ *  ``lluvia`` va de noviembre del año anterior a diciembre; ``semanas``, sumando desde enero. */
+const CATORCE = 14, DOCE = 12, MAS_SEMANAS = 18;
+const conHuecos = (l, n) => l?.length === n && l.every((v) => v === null || (num(v) && v >= 0));
+const esAnio = (a) => Number.isInteger(a?.ano) && conHuecos(a.lluvia, CATORCE) && conHuecos(a.cosecha, DOCE) && conHuecos(a.usual, DOCE) && a.semanas?.length <= MAS_SEMANAS && conHuecos(a.semanas, a.semanas.length);
+const loMasQueSumo = (a) => Math.max(0, ...a.semanas.filter(num));
+/** Lo que suma por semanas es lo que suma por meses: dos cifras de la misma lluvia que no coinciden no se dibujan. Cada mes viene redondeado a una décima. */
+const cuadra = (a, [de, hasta]) => { const meses = a.lluvia.slice(de + 1, hasta + 2); return meses.includes(null) || Math.abs(meses.reduce((s, v) => s + v, 0) - loMasQueSumo(a)) < 0.5; };
+const losNombra = (r) => (r.frase.split(':').at(-1).match(/\b(19|20)\d\d\b/gu) ?? []).join() === r.anos.map((a) => a.ano).join();
+/** Un mes que no ha empezado es un hueco: un cero diría que no llovió. */
+const sinAdelantar = ({ ano, lluvia, hasta }) => lluvia.every((v, i) => v === null || new Date(Date.UTC(ano - 1, 10 + i, 1)).toISOString().slice(0, 10) <= hasta);
+const esDeAhora = (a, r, hoy) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && esFecha(a.hasta) && a.hasta <= hoy && sinAdelantar(a) && r.anos.every((x) => x.ano < a.ano);
+const loQueSalio = (p) => p === null || (num(p?.pide) && num(p.sale) && p.cumple === (p.sale <= p.pide));
+/** La apuesta corre solo si este año pasó la raya, y entonces va siempre: callarla sería esconder que falló. */
+const conApuesta = (a, umbral) => (loMasQueSumo(a) >= umbral ? [a.apuesta?.primera, a.apuesta?.segunda].every(loQueSalio) : a.apuesta === null);
+const conFirmaYFuentes = (r) => firmado(r) && r.alimento && r.nombre && [r.fuenteLluvia, r.fuenteCosecha].every((f) => f?.institucion && enlaceWeb(f.url));
+const pasoLaRaya = (a, r) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && loMasQueSumo(a) >= r.umbral;
+const sonSusAnos = (r) => r.anos?.length >= EPISODIOS.asociacion && r.anos.every((a, i) => pasoLaRaya(a, r) && (i === 0 || r.anos[i - 1].ano < a.ano));
+const sonSecos = ({ secos, umbral }) => secos?.anos > 0 && secos.semanas?.length === MAS_SEMANAS && ordenados(secos.semanas) && secos.semanas.at(-1) < umbral;
+export function repeticion(r, doc) {
+  const donde = `lo que se repite en «${r.id}»`, hoy = enLima(doc.generado);
+  exige(r.evidencia === 'asociacion' && conFirmaYFuentes(r), 'K15', `${donde} no dice que solo va junto, de quién son sus datos o quién lo revisó aparte`);
+  exige(r.frase && JUNTAS.test(r.frase) && !CAUSA.test(r.frase), 'K5', `${donde} solo va junto y su frase no lo dice así: «${r.frase}»`);
+  exige(sonSusAnos(r), 'K15', `${donde} trae menos de ${EPISODIOS.asociacion} años, uno que no pasó la raya, o uno sin sus meses`);
+  exige(losNombra(r), 'K15', `${donde}: la frase no nombra los mismos años que se dibujan`);
+  exige(sonSecos(r), 'K15', `${donde}: lo más que llovió en un año seco pasa la raya, o no va sumando`);
+  exige(esDeAhora(r.ahora, r, hoy), 'K15', `${donde}: el año que corre no trae sus meses, o dice lluvia de un día que no ha llegado`);
+  exige(conApuesta(r.ahora, r.umbral), 'K15', `${donde}: este año pasó la raya y no dice cómo salió lo que se escribió antes, o no la pasó y lo dice`);
+}
