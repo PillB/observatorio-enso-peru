@@ -78,7 +78,7 @@ todos sus errores anteriores por igual. El motivo que vio la validación es que 
 
 | Forma | Qué hace | Lo que queda fijo |
 |---|---|---|
-| `reciente` | Mide cada error anterior en veces lo que ese alimento se movía entonces, y lo estira a lo que se mueve hoy. Junta los cinco alimentos ([Barone-Adesi y otros, 1999](https://doi.org/10.1002/%28SICI%291096-9934%28199908%2919%3A5%3C583%3A%3AAID-FUT5%3E3.0.CO%3B2-S), para carteras) | Lo de hace 13 semanas pesa la mitad |
+| `reciente` | Mide cada error anterior en veces lo que ese alimento se movía entonces, y lo estira a lo que se mueve hoy. Junta los cinco alimentos ([Barone-Adesi y otros, 1999](https://econpapers.repec.org/RePEc:wly:jfutmk:v:19:y:1999:i:5:p:583-602), para carteras) | Lo de hace 13 semanas pesa la mitad |
 | `+corrige` | Cada lunes se ensancha si falló de más y se angosta si falló de menos, por horizonte ([Gibbs y Candès, 2021](https://arxiv.org/abs/2106.00170)) | Paso de 0,10 sobre el logaritmo del ancho, hacia 20 de cada 100 afuera |
 | `reciente+corrige` | Las dos: la primera pone el ancho y la segunda lo que le falte | Lo mismo |
 
