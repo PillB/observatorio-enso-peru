@@ -100,7 +100,7 @@ corta son dos páginas; los PDF se bajan si salió uno más, y otra vez al día 
 
 | | Con el reporte |
 |---|---|
-| El último precio al por mayor y los días sueltos de toneladas | Siguen. La línea de la fuente dice desde qué día son del reporte y que no trae los sábados |
+| El último precio al por mayor y los días sueltos de toneladas | Siguen. La línea de la fuente dice desde qué día son del reporte. No trae los sábados |
 | Las semanas, lo de cada región, los cambios de cuatro semanas | Se quedan en la última semana entera del SIEA. El reporte no dice de dónde vino la carga |
 | El pronóstico, su sello y su firma, las alzas de golpe, el flete | No lo ven: nadie midió esas cuentas con él |
 | La historia y `revisiones.csv` | No lo ven. Cuando el SIEA vuelve, manda él y no queda ninguna «corrección» |

@@ -137,7 +137,7 @@ def test_la_pagina_dice_de_donde_salieron_esos_dias_y_solo_de_lo_que_sale_de_ahi
     _, roto = dos
     _pasa(roto, 2)
     fuentes = {i: n["fuente"]["institucion"] for i, n in _nodos(roto).items() if n["fuente"]}
-    del_reporte = {i for i, dice in fuentes.items() if "desde el 30 de diciembre, su reporte diario del Gran Mercado, que no trae los sábados" in dice}
+    del_reporte = {i for i, dice in fuentes.items() if "desde el 30 de diciembre, su reporte diario del Gran Mercado" in dice}
     assert del_reporte == {f"{x}-{a}" for x in ("abasto", "precio") for a in documento.ALIMENTOS}, "los precios del puesto no los dice el reporte"
 
 

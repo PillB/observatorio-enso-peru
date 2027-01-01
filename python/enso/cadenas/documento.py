@@ -136,7 +136,7 @@ class PorDia(NamedTuple):
         if not (extra := self.todo.keys() - self.entera.keys()):
             return SIEA
         d = min(extra)
-        return {**SIEA, "institucion": f"{SIEA['institucion']} y, desde el {d.day} de {MESES[d.month - 1]}, su reporte diario del Gran Mercado, que no trae los sábados"}
+        return {**SIEA, "institucion": f"{SIEA['institucion']} y, desde el {d.day} de {MESES[d.month - 1]}, su reporte diario del Gran Mercado"}
 
 
 def con_reemplazo(carpeta: Path, m: Medida, series: Iterable[str]) -> dict[str, PorDia]:
