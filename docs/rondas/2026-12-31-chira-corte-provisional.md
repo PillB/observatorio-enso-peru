@@ -36,16 +36,16 @@ Cómo podría estar mal:
 2. Pasa por un aviso oficial. Fixed: no entra en la franja, ni en el titular, ni en la cuenta de estaciones; «el nivel del SENAMHI sigue mandando…».
 3. Nuestro verde tapa un rojo del SENAMHI. Fixed: manda el peor; la misma prueba.
 4. Falta el informe y el tema queda en verde. Fixed: cuenta como dato que falta; «un informe atrasado o sin la cifra no pinta ni da verde».
-5. El río ya bajó y sigue en rojo. Trade-off T1860.
-6. Con menos de 1800 también se inunda. Trade-off T1861.
-7. Son 9 crecidas desde 1800: un caso más mueve el corte. Trade-off T1862.
+5. El río ya bajó y sigue en rojo. Trade-off T1900.
+6. Con menos de 1800 también se inunda. Trade-off T1901.
+7. Son 9 crecidas desde 1800: un caso más mueve el corte. Trade-off T1902.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|
-| T1860 | El color es el del máximo de las 24 horas antes de las 07:00 | Puede seguir en rojo hasta un día después de que el río bajó | Es la cifra con que se hizo el estudio, y avisar de menos cuesta más que avisar de más |
-| T1861 | Bajo 1800, el número va en verde y su fila sin color | En 2023 hubo desbordes aguas abajo con unos 1325 a 1495 m³/s, y el verde podría leerse como «no pasa nada» | En todo el semáforo verde es «no llega a su corte»; la ventana dice que puede haber terrenos con agua y que manda el SENAMHI |
-| T1862 | Se publica con pocos casos | El corte puede cambiar | Lo pidió el dueño, rotulado; cambiarlo es una línea en `cortes-gravedad.js` |
-| T1863 | Si el PECHP no publica su informe, al tema le falta un dato | Sin ninguna alerta, el tema dice «Incompleto» y no verde | Un río que nadie midió no es un río tranquilo |
-| T1864 | La prueba de textos visibles deja pasar «corte provisional», y ninguna otra forma | Otro corte podría usar esa frase sin que la prueba lo note | El dueño pidió que el Chira lo diga; no dice que falte aprobarlo |
+| T1900 | El color es el del máximo de las 24 horas antes de las 07:00 | Puede seguir en rojo hasta un día después de que el río bajó | Es la cifra con que se hizo el estudio, y avisar de menos cuesta más que avisar de más |
+| T1901 | Bajo 1800, el número va en verde y su fila sin color | En 2023 hubo desbordes aguas abajo con unos 1325 a 1495 m³/s, y el verde podría leerse como «no pasa nada» | En todo el semáforo verde es «no llega a su corte»; la ventana dice que puede haber terrenos con agua y que manda el SENAMHI |
+| T1902 | Se publica con pocos casos | El corte puede cambiar | Lo pidió el dueño, rotulado; cambiarlo es una línea en `cortes-gravedad.js` |
+| T1903 | Si el PECHP no publica su informe, al tema le falta un dato | Sin ninguna alerta, el tema dice «Incompleto» y no verde | Un río que nadie midió no es un río tranquilo |
+| T1904 | La prueba de textos visibles deja pasar «corte provisional», y ninguna otra forma | Otro corte podría usar esa frase sin que la prueba lo note | El dueño pidió que el Chira lo diga; no dice que falte aprobarlo |
 
 **Queda.** Que un ingeniero del río confirme o cambie los dos cortes.
