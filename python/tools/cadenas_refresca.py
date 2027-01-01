@@ -22,7 +22,7 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_casos, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, ronda
+from enso.cadenas import cultivos_casos, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
@@ -77,10 +77,21 @@ def _clima(cliente: httpx.Client, hoy: date, que: str, nombre: str, lee: Callabl
 
 def de_dias(cliente: httpx.Client, hoy: date) -> list[ronda.DeDias]:
     """La lluvia puede faltar: con ella se dice cuánto está hoy bajo agua, y nada más depende de eso. La temperatura no: trae el calor de los valles de Lima."""
-    return [ronda.DeDias("siea", "MIDAGRI, SIEA", "una vez al día", con_causa(lambda: cadenas_datos.marca(cliente)),
+    return [ronda.DeDias(ronda.SIEA_ID, "MIDAGRI, SIEA", "una vez al día", con_causa(lambda: cadenas_datos.marca(cliente)),
                          lambda desde, hasta: con_causa(lambda: cadenas_datos.lee_siea(cliente, desde, hasta))(), ronda.SIEA),
             _clima(cliente, hoy, "temperatura", "NASA y aeropuertos, temperatura", cultivos_diario.lee_temperatura, True),
             _clima(cliente, hoy, "lluvia", "NASA, lluvia por satélite", cultivos_diario.lee_lluvia, False)]
+
+
+def del_gran_mercado(cliente: httpx.Client) -> reemplazo.Reemplazo:
+    """Los días que el SIEA todavía no da. La pregunta corta son dos páginas; los PDF se bajan solo si salió uno más."""
+    return reemplazo.Reemplazo("siea-reemplazo", "MIDAGRI, reporte diario del Gran Mercado", "un reporte cada día hábil",
+                               lambda desde, hoy: con_causa(lambda: cadenas_respaldo.marca_boletin(cliente, desde, hoy))(),
+                               lambda desde, hoy: con_causa(lambda: cadenas_respaldo.lee_boletin(cliente, desde, hoy, _avisa))())
+
+
+def _avisa(que: str) -> None:
+    print(f"::warning::{que}", flush=True)
 
 
 # --- Las otras ----------------------------------------------------------------------------------------------------------------
@@ -168,18 +179,21 @@ def firma(datos: Path, rama: Path, lunes: date) -> None:
 # --- La ronda -----------------------------------------------------------------------------------------------------------------
 
 def piezas(cliente: httpx.Client, rama: Path, hoy: date) -> ronda.Piezas:
-    return ronda.Piezas(de_dias(cliente, hoy), otras(cliente, rama, hoy), firma, pronostico_sello.en_la_rama, FIJOS, FIRMADAS)
+    return ronda.Piezas(de_dias(cliente, hoy), otras(cliente, rama, hoy), firma, pronostico_sello.en_la_rama, FIJOS, FIRMADAS, del_gran_mercado(cliente))
 
 
 def _renglon(x: dict) -> str:
     falla = x["falla"]
+    if x.get("enEspera"):
+        return f"{x['nombre']}: no hizo falta preguntarle"
     return f"::warning::{x['nombre']}: {falla['que']}. {falla['detalle']} (desde {falla['desde']}). {falla['quien']}" if falla else f"{x['nombre']}: al día, hasta {x['hasta']}"
 
 
 def sirve(estado: dict) -> bool:
     """¿Quedó un documento al día y respondió alguna fuente? Una sola caída no es una ronda perdida."""
     de = {x["id"]: x["falla"] for x in estado["fuentes"]}
-    return not de.pop("documento") and not all(de.values())
+    fuentes = [x["falla"] for x in estado["fuentes"] if x["id"] not in ronda.PROPIAS and not x.get("enEspera")]
+    return not de["documento"] and not all(fuentes)
 
 
 def main(argv: list[str] | None = None) -> int:

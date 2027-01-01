@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import re
 import sys
@@ -74,15 +75,27 @@ def _reportes(pagina: str, desde: date, hoy: date) -> dict[date, str]:
     return {d: url for d, url in dias.items() if desde <= d <= hoy}
 
 
-def boletines(cliente: httpx.Client, desde: date, hoy: date, pausa: float = 1.0) -> dict[date, list[datos_boletin.Renglon]]:
-    """Un PDF por día hábil, de unos 600 KB: se piden solo los días que hacen falta."""
+def publicados(cliente: httpx.Client, desde: date, hoy: date) -> dict[date, str]:
+    """Día → dirección de su PDF, sin bajar ninguno."""
     lista, de = _pide(cliente, GMML.lista).decode("utf-8", errors="replace"), {}
     for pagina in _paginas(lista, desde, hoy):
         de |= _reportes(_pide(cliente, f"https://www.gob.pe{pagina}").decode("utf-8", errors="replace"), desde, hoy)
     if not de:
         raise FuenteCaida("no hay reportes del Gran Mercado de esos días", f"del {desde} al {hoy}")
+    return de
+
+
+def marca_boletin(cliente: httpx.Client, desde: date, hoy: date) -> str:
+    """Cambia cuando sale un reporte más, cuando reemplazan uno y al día siguiente del último, que es cuando ``lee_boletin`` cuenta lo de ese día: el del viernes vale desde el
+    sábado, y el que sigue sale el lunes."""
+    de = publicados(cliente, desde - datos_diario.MARGEN, hoy)
+    return f"{len(de)} reportes, sirven hasta el {min(max(de), hoy - timedelta(days=1))}, {hashlib.sha256(repr(sorted(de.items())).encode()).hexdigest()[:8]}"
+
+
+def boletines(cliente: httpx.Client, desde: date, hoy: date, pausa: float = 1.0) -> dict[date, list[datos_boletin.Renglon]]:
+    """Un PDF por día hábil, de unos 600 KB: se piden solo los días que hacen falta."""
     salen = {}
-    for dia, url in sorted(de.items()):
+    for dia, url in sorted(publicados(cliente, desde, hoy).items()):
         salen[dia] = datos_boletin.renglones(pdf_text(_pide(cliente, url)), dia)
         time.sleep(pausa)
     return salen
