@@ -68,6 +68,11 @@ class Vista:
             raise DatosNoSirven(f"la serie «{serie}» de «{lugar}» no tiene ningún dato publicado antes del {self.origen}; hay {len(self._cubos)} series")
         return self._cubos[serie, lugar].copy()
 
+    def ultimo_dia(self, serie: str, lugar: str) -> date:
+        """El último con dato, sea de una semana entera o no."""
+        semana, dia = np.argwhere(np.isfinite(self.dias(serie, lugar)))[-1]
+        return lunes_de(self.primera + int(semana)) + timedelta(days=int(dia))
+
     def de(self, serie: str, lugar: str) -> np.ndarray:
         """La historia por semana, junta con la regla de su grupo (``series.py``)."""
         return regla_de(serie).junta(self.dias(serie, lugar), None)

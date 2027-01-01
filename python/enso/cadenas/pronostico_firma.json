@@ -74,18 +74,57 @@
    }
   },
   "firmados": [
+   "papa",
+   "limon",
    "cebolla",
    "zanahoria",
    "tomate"
   ],
-  "sinFirma": {
-   "papa": "Su precio se movió en las últimas cuatro semanas más que en cualquier otro momento desde 2022; el rango no se probó en algo así.",
-   "limon": "El precio del 30 de diciembre ya se salió de la banda de 90 %."
+  "sinFirma": {},
+  "freno": 1.6,
+  "movidas": {
+   "modelo": "reciente+corrige",
+   "codigo": "76fff5d5",
+   "firma": "Validación, 1 de enero de 2027",
+   "masDe": 1.6,
+   "hasta": 2.5,
+   "casos": 72,
+   "alimentos": 23,
+   "rangos": {
+    "en50": 53.8,
+    "en80": 77.4,
+    "en90": 87.5
+   },
+   "entre95": [
+    67.5,
+    88.4
+   ],
+   "losCinco": {
+    "casos": 16,
+    "en80": 82.8
+   },
+   "dibuja": [
+    50,
+    80,
+    90
+   ],
+   "porEncima": "Sin rango: solo hay 14 casos probados y se piden 20.",
+   "hastaFecha": "2026-11-30",
+   "desdeFecha": "2024-01-22"
   }
  },
  "ingreso": {
-  "modelo": "arima",
-  "clase": "simple",
-  "rechazo": "su rango salió demasiado ancho: el de 80 % contuvo 87,3 de cada 100 en el examen, y se piden de 75 a 85"
+  "firma": null,
+  "rechazados": [
+   {
+    "modelo": "arima",
+    "motivo": "La banda de 80 % contuvo 87,3 en el examen: demasiado ancha."
+   },
+   {
+    "modelo": "arima+ancho",
+    "motivo": "Del 29 de noviembre al 23 de enero la banda de 80 % contuvo 64, y en zanahoria 91,2 todo el año."
+   }
+  ],
+  "quedan": 1
  }
 }
