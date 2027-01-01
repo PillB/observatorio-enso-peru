@@ -123,7 +123,7 @@ def rama_con_lluvia(route):
     anio = lambda ano, mm: {"ano": ano, "lluvia": [2, 5, mm, 0, 0, 0, *[0] * 8], "semanas": [mm], "cosecha": [20] * 7 + [12, 10, 15, 18, 20], "usual": [20] * 12}  # noqa: E731
     ahora = {"ano": 2027, "lluvia": [200, 390, *nada], "semanas": [], "suma": 0, "completa": False, "cosecha": nada, "usual": [20] * 12, "hasta": d["datosHasta"], "apuesta": None}
     d["repeticiones"] = [{
-        "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", "firma": "Ejemplo", "hecha": "2027-01-01", "lugar": "2006", "nombre": "Sullana", "zona": "Piura", "umbral": 400,
+        "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", "firma": "Ejemplo", "hecha": "2027-01-01", "lugar": "2006", "nombre": "Sullana", "zona": "Piura", "umbral": 400, "desde": 2007,
         "frase": "Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.",
         "mesesDeLluvia": [1, 4], "anos": [anio(2008, 500), anio(2012, 600), anio(2017, 800), anio(2023, 450)], "secos": {"anos": 16, "semanas": [300] * 18}, "ahora": ahora,
         "fuenteLluvia": fuente, "fuenteCosecha": fuente}]

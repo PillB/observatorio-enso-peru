@@ -662,6 +662,7 @@ test('tres casos: lo que mandaron la última vez es de esa temporada, cuadra con
     { frase: undefined }, { frase: 'Mandaron 78 % menos.' }, { frase: 'Mandaron 81 % menos, y ese calor quita de 14 a 47 %.' }], 'lo que faltaría en Lima');
   noPasan((x) => con({ calor, ...x }), [{ porMes: [1] }], 'lo que faltaría en Lima');
   falla('K12', (d) => { d.limites = [con({ frase: `${bueno.frase} Cifra provisional.` })].flat(); }, 'habla del trabajo');
+  falla('K12', (d) => { d.limites = [conCalor({ frase: `${calor.frase} Cifra provisional.` })].flat(); }, 'habla del trabajo');
 });
 
 test('las provincias frescas están lejos del límite y salen una sola vez', () => {
