@@ -154,4 +154,12 @@ Validación pidió **una sola vara**: la pantalla ya compara la Navidad con las 
 | Limón | +16 % | 8 a 20 | No |
 
 * **El 25 % de la cebolla sale de un solo año.** En la Navidad de 2022 llegaron 6 464 t, después de 3 014 la semana anterior, cuando se levantaba un paro. Sin ese año es 11 %.
-* **La frase que se propone:** «En Navidad siempre llega menos. Este año faltó además papa, 28 % menos que lo usual en Navidad, y tomate, 18 %: menos que en cualquier Navidad desde 2019».
+* **El récord va solo con la papa.** El del tomate cuelga de 34 toneladas, y la fuente corrige hasta cuatro semanas después.
+
+**La frase, firmada por Validación el 1 de enero:** «En Navidad siempre llega menos. Este año faltó además papa: 28 % menos que en otras Navidades, y la menor cantidad desde 2019. De tomate llegó 18 % menos».
+
+La escribe el programa con las cifras del día (`frase_de_navidad`), porque pueden moverse hasta el 24 de enero:
+
+* Un alimento se nombra si ninguna Navidad desde 2019 trajo claramente menos: 3 %, que es lo que llega a corregir la fuente.
+* Se dice «la menor cantidad» solo si queda 3 % o más por debajo de todas. La papa tiene 8 %.
+* Si una corrección deja a la papa sin ese margen, **la frase no sale**: no hay otra firmada.
