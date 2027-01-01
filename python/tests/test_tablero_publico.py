@@ -54,7 +54,7 @@ def rama_de_alimentos(route):
     """``/data/alimentos/*.json`` como lo da ``functions/_lib/alimentos-datos.js`` cuando la rama responde: el servidor de estas pruebas no corre
     funciones. Solo los archivos que esa función sirve, y cada uno con el formato que ella exige; otro nombre es un 404."""
     nombre = route.request.url.split("?")[0].rsplit("/", 1)[1]
-    sirve = dict(re.findall(r"'(\w+\.json)': '([^']+)'", (ROOT / "functions/_lib/alimentos-datos.js").read_text(encoding="utf-8")))
+    sirve = dict(re.findall(r"'(\w+\.json)': '([^']+)'", (ROOT / "functions/_lib/alimentos-archivos.js").read_text(encoding="utf-8")))
     if nombre not in sirve:
         return route.fulfill(status=404, body="No existe")
     copia, hora = ROOT / "public/assets/tablero/alimentos" / nombre, f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"

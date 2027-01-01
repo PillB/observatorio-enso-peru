@@ -34,7 +34,7 @@ def test_la_foto_no_lleva_lo_que_no_es_publico():
     """Nada de personas, establecimientos ni medicinas; y cada enlace es de un sitio que se nombra aquí."""
     texto = json.dumps(DOC, ensure_ascii=False)
     assert not re.search(r"\bRUC\b|raz[oó]n social|@|digemid|\b(?:10|20)\d{9}\b", texto, re.IGNORECASE)
-    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe", "sistemas.midagri.gob.pe"}
+    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe"}
 
 
 @pytest.fixture
@@ -99,7 +99,7 @@ def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_e
     page = pagina(ahora=EL_30)
     page.locator(f"{TARJETAS} li").first.locator("button", has_text="Piura").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
-    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0138 en diciembre, S/\u00a020 más que en noviembre")
+    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0138 en diciembre, S/\u00a019 más que en noviembre")
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Arroz que cada departamento envía a Lima")
     assert page.evaluate("document.activeElement.name") == "vista"
@@ -126,7 +126,7 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     botones, globo = page.locator(f"{TARJETAS} .tb-i"), page.locator("#explica")
     assert botones.count() == page.locator(f"{TARJETAS} li.ali-critica").count() == 6
-    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona, Apurímac", "Alimento básico en riesgo: papa", "Papa en Jaén", "Tomate en Piura", "Pollo en Lambayeque", "Arroz: ingreso a Lima"]):
+    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona, Junín", "Alimento básico en riesgo: papa", "Papa en Jaén", "Tomate en Piura", "Pollo en Lambayeque", "Arroz: ingreso a Lima"]):
         botones.nth(i).click()
         expect(globo.locator("> b")).to_have_text(titulo)
         caja = globo.bounding_box()
@@ -138,11 +138,11 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
 @pytest.mark.browser
 def test_con_la_pestana_abierta_pasa_a_atrasado_sin_recargar(pagina):
     page = pagina(ahora=EL_30)
-    expect(page.locator(".tb-cab:visible h1")).to_have_text("Alimentos: reporte al 28 dic 2026")
+    expect(page.locator(".tb-cab:visible h1")).to_have_text("Alimentos: reporte al 30 dic 2026")
     expect(page.locator(".ali-frase")).not_to_contain_text("sin actualizar")
-    page.clock.set_fixed_time(datetime(2027, 1, 9, 15, tzinfo=timezone.utc))
+    page.clock.set_fixed_time(datetime(2027, 1, 11, 15, tzinfo=timezone.utc))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(page.locator(".ali-frase")).to_contain_text("Precios al 28 dic, sin actualizar desde entonces.")
+    expect(page.locator(".ali-frase")).to_contain_text("Precios al 30 dic, sin actualizar desde entonces.")
     expect(page.locator(TARJETAS)).to_contain_text("Atrasado")
 
 
@@ -171,7 +171,7 @@ def test_se_lee_en_cada_estilo(pagina, estilo, modo):
 @pytest.mark.browser
 @pytest.mark.parametrize("resto", ["/constructor", "/99/nada", "/toString/yuyo"])
 def test_una_direccion_mal_escrita_no_rompe_la_pagina(pagina, resto):
-    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Apurímac")
+    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Junín")
 
 
 @pytest.mark.browser
@@ -251,7 +251,7 @@ def test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse(pagina, anc
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     frase = page.locator(".ali-titulo")
     expect(frase).to_contain_text(FALTAN)
-    expect(frase).to_contain_text("Precios al 28 dic.")
+    expect(frase).to_contain_text("Precios al 30 dic.")
     caja = frase.bounding_box()
     assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto
 

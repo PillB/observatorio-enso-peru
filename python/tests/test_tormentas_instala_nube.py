@@ -379,12 +379,13 @@ def test_las_lineas_de_la_guia_no_borran_nada_y_una_sola_crea_el_proyecto(nube):
     assert mio.read_text() == "sin guardar"
 
 
-@pytest.mark.parametrize("viejo, nuevo", [("reloj-tormentas", "reloj"), ("enso-tormentas-", "Enso_"), ("-memoria", "-MEMORIA")])
+@pytest.mark.parametrize("viejo, nuevo", [("reloj-$NOMBRE", "reloj"), ("enso-$NOMBRE-", "Enso_"), ("-memoria", "-MEMORIA")])
 def test_el_google_de_mentira_no_acepta_un_nombre_que_el_de_verdad_rechaza(nube, tmp_path, viejo, nuevo):
     """La cuenta se llamaba «reloj»: cinco letras, y Google pide seis. Aquí pasaba, y se detuvo en la instalación de verdad."""
     guion = tmp_path / "copia" / "nube" / "tormentas" / "instala.sh"
     guion.parent.mkdir(parents=True)
-    guion.write_text(GUION.read_text().replace(viejo, nuevo))
+    for suyo in (guion, guion.parents[1] / "comun.sh"):
+        suyo.write_text((RAIZ / suyo.relative_to(tmp_path / "copia")).read_text().replace(viejo, nuevo))
     assert nube.instala(guion=guion).returncode != 0 and "INVALID_ARGUMENT: el nombre" in nube.dijo
 
 
