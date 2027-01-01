@@ -117,13 +117,18 @@ def rangos(hoy: Hoy, regla: str) -> list[int]:
     return [r for r, (de, a) in LIMITES.items() if de - PERDONA <= anio.contuvo(r) <= a + PERDONA]
 
 
+def _mismas(hoy: Hoy, regla: str, simple: str) -> list[tuple[Cuenta, Cuenta]]:
+    """Las del último año en que respondieron las dos, sobre los mismos casos. Con otras, perdería la que se atrevió en las semanas difíciles."""
+    suyas, otras = ({(c.alimento, c.semana, c.de): c for c in hoy.ultimas(ANIO, r).cuentas} for r in (regla, simple))
+    return [(c, otras[k]) for k, c in suyas.items() if k in otras and c.casos == otras[k].casos]
+
+
 def ya_no_gana(hoy: Hoy, regla: str, simple: str) -> bool:
-    """Si en el último año el modelo no perdió menos que la regla simple, en las mismas semanas y alimentos. Una vez por trimestre: cada lunes, caería por azar."""
+    """Si en el último año el modelo no perdió menos que la regla simple. Una vez por trimestre: mirándolo cada lunes, caería por azar."""
     if (hoy.lunes - PRIMERO) // SEMANA % CADA:
         return False
-    suyas, otras = ({(c.alimento, c.semana, c.de): c for c in hoy.ultimas(ANIO, r).cuentas} for r in (regla, simple))
-    juntas = [k for k in suyas if k in otras and suyas[k].casos == otras[k].casos]
-    return len({semana for _, semana, _ in juntas}) >= LARGA and sum(suyas[k].perdida for k in juntas) >= sum(otras[k].perdida for k in juntas)
+    parejas = _mismas(hoy, regla, simple)
+    return len({c.semana for c, _ in parejas}) >= LARGA and sum(c.perdida - otra.perdida for c, otra in parejas) >= 0
 
 
 def sueltos(hoy: Hoy, regla: str, antes: dict[str, date], alimentos: Iterable[str]) -> dict[str, date]:

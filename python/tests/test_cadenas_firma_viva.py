@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from datetime import date, timedelta
 
 import pytest
@@ -107,6 +108,9 @@ def test_solo_se_mira_si_gana_una_vez_por_trimestre_y_con_las_mismas_semanas():
     # La simple solo respondió en las veinte semanas fáciles: no alcanza para comparar, y el modelo no paga por las difíciles.
     faciles = pasaron(TRIMESTRE, [(52, 8)], perdida=3.0) + pasaron(TRIMESTRE, [(20, 8)], SIMPLE, perdida=1.0)
     assert decide(faciles, lunes=TRIMESTRE)["modelo"] == MODELO
+    # Respondió en todas, pero en las difíciles solo la mitad de los casos: la mitad de la pérdida no es perder menos.
+    a_medias = [c._replace(casos=5, perdida=c.perdida / 2) if c.regla == SIMPLE else c for c in parejas(TRIMESTRE, 0.9)]
+    assert decide(a_medias, lunes=TRIMESTRE)["modelo"] == MODELO
 
 
 def test_un_rango_que_se_salio_de_sus_limites_no_se_dibuja_y_los_otros_siguen():
@@ -222,15 +226,22 @@ def test_si_la_fuente_cambia_la_escala_de_toda_la_serie_la_nota_es_la_misma():
 
 # --- Con lo de verdad ------------------------------------------------------------------------------------------------------
 
-def test_el_examen_guardado_sirve_a_las_firmas_de_hoy():
-    """Cada regla firmada trae un año de notas, de lunes anteriores al primer sello, y sus rangos van uno dentro de otro."""
+def firmadas() -> list[tuple[str, str]]:
+    """(pregunta, regla) de todo lo que hoy lleva firma, con la de rango más ancho."""
+    con_ella = {p: f for p, f in json.loads(FIRMA.read_text(encoding="utf-8")).items() if f.get("firma")}
+    return [(p, r["modelo"]) for p, f in con_ella.items() for r in (f, f.get("movidas")) if r]
+
+
+def test_el_examen_guardado_trae_un_anio_de_cada_regla_firmada():
+    semanas = {(c.pregunta, c.regla, c.semana) for c in cuentas.del_examen() if c.semana >= PRIMERO - 53 * SEMANA}
+    hay = Counter((p, r) for p, r, _ in semanas)
+    assert firmadas() and min(hay[x] for x in firmadas()) >= 50
+
+
+def test_en_el_examen_guardado_los_rangos_van_uno_dentro_de_otro_y_no_hay_nada_de_despues():
     todas = cuentas.del_examen()
-    firmas = json.loads(FIRMA.read_text(encoding="utf-8"))
-    firmadas = {(p, r) for p, f in firmas.items() if f.get("firma") for r in (f["modelo"], *([f["movidas"]["modelo"]] if f.get("movidas") else []))}
-    for p, r in firmadas:
-        suyas = [c for c in todas if (c.pregunta, c.regla) == (p, r)]
-        assert len({c.semana for c in suyas if c.semana >= PRIMERO - 53 * SEMANA}) >= 50, (p, r)
-    assert all(0 <= c.en50 <= c.en80 <= c.en90 <= c.casos <= 4 and c.semana.weekday() == 0 and c.semana < PRIMERO for c in todas)
+    assert [c for c in todas if not 0 <= c.en50 <= c.en80 <= c.en90 <= c.casos <= 4] == []
+    assert [c for c in todas if c.semana.weekday() or c.semana >= PRIMERO] == []
 
 
 def test_el_primer_lunes_deja_una_firma_que_el_pronostico_sabe_leer(tmp_path, monkeypatch):
