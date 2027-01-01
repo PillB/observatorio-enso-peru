@@ -164,8 +164,12 @@ def _dice(r: Rango) -> str:
     return f"{r.valor:.2f} ({r.li95:.2f} a {r.ls95:.2f})"
 
 
-def _cruzan(a: Rango, b: Rango) -> bool:
-    return a.li95 <= b.ls95 and b.li95 <= a.ls95
+def coincide(otra: Rango, efecto: float) -> Optional[bool]:
+    """Medido de otra manera, también se ve y queda entre la mitad y el doble. Que los rangos se toquen no basta: así pasaba un cero.
+    ``None``, no dice nada: incluye el cero, y es tan ancho que con la mitad del efecto también lo incluiría."""
+    if otra.li95 <= 0 <= otra.ls95:
+        return None if (otra.ls95 - otra.li95) / 2 >= abs(efecto) / 2 else False
+    return 0.5 <= otra.valor / efecto <= 2
 
 
 def confusor(m: Medida, episodios: int) -> float:
@@ -197,7 +201,7 @@ def _pruebas(e: Encargo, c: _Cuenta) -> tuple[Prueba, ...]:
         Prueba("E3", f"lo que no debe moverse: {placebos}", _todos([quieto(r, c.cifra.valor) for r in c.placebos.values()])),
         Prueba("E4", f"con la causa de otras campañas sale algo así {100 * c.p_azar:.1f} de cada 100 veces", c.p_azar < 0.05),
         Prueba("E5", f"al quitar cada episodio, año y lugar queda entre {extremos[0]:.2f} y {extremos[-1]:.2f}", not se_apoya_en_uno(c.cifra.valor, c.sin_uno)),
-        Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in c.otros.items()), all(_cruzan(c.cifra, r) for r in c.otros.values())),
+        Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in c.otros.items()), _todos([coincide(r, c.cifra.valor) for r in c.otros.values()])),
         Prueba("E7", f"una causa escondida tendría que explicar {100 * confusor(c.principal, n):.0f} % de lo que queda sin explicar en las dos", None),
     )
 
