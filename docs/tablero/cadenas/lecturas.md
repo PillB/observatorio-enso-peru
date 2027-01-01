@@ -388,5 +388,5 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 
 ### Cómo se adapta el campo
 
-Sale de `adaptacion` (K27) y no aparece sin firma. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no. Al tocar una caja de la cadena se marca lo
+Sale de `adaptacion` (K27) y no aparece sin firma. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no, pero si solo queda eso el cuadro se va. Al tocar una caja de la cadena se marca lo
 que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve con las dos columnas. Qué no dicen esas cifras está en [`contrato.md`](contrato.md).
