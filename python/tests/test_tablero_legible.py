@@ -4,6 +4,7 @@ Los límites son los de WCAG 2.2 AA. La medida está en ``tools/tablero_legible.
 from __future__ import annotations
 
 import copy
+import time
 from itertools import combinations, pairwise
 
 import pytest
@@ -278,3 +279,24 @@ def test_lo_que_toca_solo_el_borde_de_la_franja_de_las_letras_no_es_su_fondo(fil
     foto = legible.Image.new("RGB", (40, 120), "white")
     foto.paste((90, 90, 90), (0, fila, 40, fila + 1))
     assert (len(legible._fondo(foto, [0, 86.4, 40, 100.4])) == 2) is se_ve
+
+
+@pytest.mark.browser
+def test_la_cinta_no_corre_entre_anotar_las_letras_y_la_foto_y_despues_sigue(abre, dia_con_modelos):  # noqa: F811
+    """Si corre, la raya entre dos avisos cae detrás de la hora del vecino y la medida falla sola de vez en cuando."""
+    page, _ = abre(copy.deepcopy(dia_con_modelos))
+    x = "() => document.querySelector('.tb-cinta-tren').getBoundingClientRect().x"
+
+    def avanza(hasta: float) -> bool:
+        """En la página el reloj es falso; la cinta corre con el de verdad, y una máquina lenta tarda en dar el primer paso."""
+        antes, fin = page.evaluate(x), time.monotonic() + hasta
+        while (anda := page.evaluate(x) != antes) is False and time.monotonic() < fin:
+            time.sleep(0.05)
+        return anda
+
+    assert avanza(5), "si la cinta no corre, no se prueba nada"
+    toma, corrio = page.screenshot, []
+    page.screenshot = lambda **como: (corrio.append(avanza(0.5)), toma(**como))[1]
+    assert legible.mide(page, solo=".tb-cinta"), "se midió algo de la cinta"
+    assert corrio == [False]
+    assert avanza(5), "la medida la deja como estaba"
