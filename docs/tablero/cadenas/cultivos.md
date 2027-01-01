@@ -81,7 +81,8 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | Con noches más frescas que lo usual, la pérdida es 0 | En Lima, Huaral, Barranca e Islay un año normal pasa los 15 °C por poco, y la cuenta daba hasta 7 % más de cosecha. Nadie probó que un año fresco dé más. Lo que se deja de decir es eso |
 | Más arriba de lo que probaron los estudios la pérdida no crece, y sale `al_menos` | No se inventa un daño que nadie midió. Con 23 °C de noche puede quedarse corta |
 | En la costa solo cuentan las siembras de papa de abril a setiembre | El MIDAGRI da la región junta. De marzo a junio Lima rinde 8 t/ha: esa papa es de la sierra |
-| Huaura y Arequipa salen como «costa y sierra» | Su promedio junta valle y altura: no dice lo que pasó en el valle |
+| En papa, Huaura y la provincia de Arequipa llevan solo su valle (`valle`) | La mitad de la papa de Huaura crece en la sierra, a 7 °C de noche en agosto, y el promedio escondía el valle, a 15. Cuentan los distritos que el INEI llama costa (`cultivos-valles.csv`: de 12 a 1 620 m). Se paga que de la otra parte no se dice nada: son la mitad de las hectáreas de Huaura y 4 de cada 5 de Arequipa, con noches muy lejos de 15 °C |
+| En los demás cultivos, Huaura y Arequipa siguen como «costa y sierra» | Su promedio junta valle y altura: no dice lo que pasó en el valle. Ninguno lleva cifra de pérdida |
 | «Arequipa» es la provincia, no la región | Islay, el valle caliente de la misma región, va aparte: tiene el 15 % de su papa. Para sumar un lugar a una regla: la tabla, y `aprende`. Su historia sale del archivo de inicio aunque la ronda ya ande |
 | Tomate, zanahoria, cebolla, camote, choclo y limón no llevan cifra | Hasta 2023 no se vio en el Perú que pasar su límite bajara el rendimiento, o no se pudo probar |
 | El limón dice que florece poco sin noches frescas, y no dice que se cosechará menos | De 13 cosechas de verano, de 2009 a 2021, las que vinieron tras los inviernos de noches más calientes no fueron menores (correlación +0,20; se había escrito que tenía que ser −0,5). Lo que sí acompaña a las caídas es la lluvia fuerte de enero a abril en Piura: 1983, 1998 y 2017. El invierno de 2026 fue más caliente que todos esos |
@@ -94,13 +95,20 @@ cuenta de arriba.
 
 **Papa de la provincia de Lima,** cuánto menos que en un año normal. Entre paréntesis, el rango del estudio:
 
-| Se siembra en | Se cosecha en | Parte de la siembra del año | Como en 1998 | Como en 1983 |
+| Se siembra en | Se cosecha en | De cada 100 ha que la región siembra de abril a setiembre | Como en 1998 | Como en 1983 |
 |---|---|---|---|---|
-| Abril | Setiembre | 1 % | −7 % (−4 a −13) | −33 % (−18 a −62) |
-| Mayo | Octubre | 11 % | −1 % (0 a −2) | −24 % (−14 a −45) |
-| Junio | Noviembre | 22 % | −1 % (0 a −2) | −7 % (−4 a −14) |
-| Julio | Diciembre | 27 % | 0 | −3 % (−2 a −5) |
-| **Las cuatro juntas** | | 61 % | **−1 %** (0 a −1) | **−9 %** (−5 a −17) |
+| Abril | Setiembre | 1 | −7 % (−4 a −13) | −33 % (−18 a −62) |
+| Mayo | Octubre | 11 | −1 % (0 a −2) | −24 % (−14 a −45) |
+| Junio | Noviembre | 22 | −1 % (0 a −2) | −7 % (−4 a −14) |
+| Julio | Diciembre | 27 | 0 | −3 % (−2 a −5) |
+| **Las cuatro juntas** | | 61 | **−1 %** (0 a −1) | **−9 %** (−5 a −17) |
+
+**Las cuatro juntas en los nueve lugares,** como en 1998 y como en 1983: Huaura, solo el valle, −6 y −15 % (−9 a −29); Barranca, −2 y −12; Huaral, 0 y −10; Cañete, −1 y −10; Lima, −1 y −9; Islay, 0 y −7; Nazca, 0 y −3; Ica,
+0 y −2. En la provincia de Arequipa nada: con las noches de 1983, La Joya, Vítor y Siguas llegan a 11,6 °C.
+
+**Hasta marzo los dos años iban casi iguales.** En los valles de Lima se llevaban de 0 a 0,9 °C; en abril, de 1,6 a 2,2; en mayo, de 2,8 a 3,3 (`anos`). Hasta entonces las noches no dicen a cuál se parece este.
+
+**De estos lugares salió el 38, 46, 40 y 34 %** de la papa que llegó a Lima de setiembre a diciembre de 2023 a 2026 (`abasto`; van dentro la sierra de Huaura y toda la provincia de Arequipa, a cuyo nombre llega también la papa de Islay). No es lo que faltaría: otras regiones también mandan.
 
 Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo con menos de un punto de diferencia en cinco
 provincias.
@@ -112,20 +120,33 @@ provincias.
 | «Un grado más» se dice con la regla, sin cifra por provincia | Cada grado sobre 15 quita 7 % (de 4 a 13). Quien tenga otro pronóstico de noches puede hacer la cuenta |
 | Lo usual es de esos mismos días | Por mes, mayo entero pesa lo mismo que su última semana, que es más fresca: a lo sembrado en abril le cambiaba hasta 2 puntos. En `lugares` y `cosechas` lo usual sigue siendo del mes, y puede diferir hasta 0,35 °C |
 | Las cosechas de un lugar se juntan por hectáreas sembradas | Supone que una hectárea rinde lo mismo sembrada en cualquiera de esos meses. De 2017 a 2023, de setiembre a diciembre, Lima rindió de 28 a 30 t por hectárea, Ica de 33 a 35 y Arequipa de 34 a 37. La parte de cada mes es de la región, no de la provincia |
-| Solo lo que se cosecha de aquí a un año | La de agosto y setiembre, 39 % de la siembra de Lima, entra cuando falte menos |
-| Los demás cultivos solo dicen en qué meses pasarían su límite | No tienen una pérdida que se sostenga en el Perú |
+| Solo lo que se cosecha de aquí a un año | La de agosto y setiembre, 39 de cada 100 ha, entra cuando falte menos |
+| Los demás cultivos no salen todavía | La firma dice qué alimentos cubre, y hoy es la papa. Cuatro lectores de prueba leyeron «8 de 12 meses» de cebolla en Chiclayo, que manda a Lima menos de 1 %. Vuelven cuando la lista vaya por lo que cada lugar manda y se cuente la línea que de verdad se cuenta (23 °C, no 22). Solo dirán en qué meses: no tienen una pérdida que se sostenga en el Perú |
 | Esos meses van de abril a diciembre | Lo pidió quien valida. En diciembre de 2026 el tomate de Barranca iba 6,3 °C sobre lo usual, contra 3,1 y 3,5 en esas semanas de 1997 y 1982: «enero como en 1998» diría que no pasa su límite, y sí lo pasaría. El verano que ya empezó lo dice el calor de hoy |
 
-**Firmado** el 1 de enero de 2027: quien valida repitió con otro programa las cosechas, las juntas, `ahora` y los 1 332 valores por mes. La firma está en `cultivos-casos.json`. Sin ella no sale nada: si la cuenta
-cambia, se borra y se pide otra vez.
+**La firma** está en `cultivos-casos.json`. Sin ella no sale nada: si la cuenta cambia, se borra y se pide otra vez. La primera, del 1 de enero de 2027, repitió con otro programa las cosechas, las juntas, `ahora` y los
+1 332 valores por mes; se borró al separar los valles.
+
+### ¿Conviene sembrar más tarde?
+
+**No lo aconsejamos ni lo desaconsejamos.** Tres de cuatro lectores de prueba lo concluyeron solos: «siembra en junio o julio, y no en abril o mayo». Lo que se puede decir es lo que hace el calor solo: con noches como las de 1983,
+una hectárea de Barranca sembrada en mayo rendiría de 16 a 52 % menos, y una sembrada en julio, de 4 a 11 %.
+
+| Lo que esa cuenta no mira | Lo que se sabe |
+|---|---|
+| Cuánto cambiaría | Poco: de cada 100 ha que la región Lima siembra de abril a setiembre, 12 son de abril y mayo. Las demás ya se siembran después |
+| El precio cuando se cosecha | No tiene un signo. Por mayor en Lima, el de diciembre contra el de setiembre fue de −54 % (2024) a +56 % (2023), de 2019 a 2025. Si muchos siembran a la vez, cae: en enero de 2025 en Cañete [ofrecían el kilo a unos S/ 0,20](https://gestion.pe/economia/agricultores-de-papa-en-crisis-midagri-apunta-a-descordinacion-de-gobiernos-regionales-canete-noticia/) tras «una excesiva siembra» |
+| El agua, la rancha y las plagas | No se midieron aquí. El calor también trae plagas |
+| El calor del final | La regla mira de 4 a 8 semanas después de sembrar. Lo sembrado en agosto y setiembre madura en verano |
 
 ### Decision red team
 
-1. **Un mes o una cosecha queda a medias, o una semana no se pudo leer.** `Fixed:` se repitió cada tres meses de 2020 a 2030 y la revisión de la página pasó en todas. Una semana que nadie leyó no vuelve a abrir una cosecha ya decidida.
-2. **Alguien lee 1983 como el peor caso.** `Fixed:` no lo es, y `ahora` pone al lado cuánto más calientes van las noches que en esas semanas de 1982.
-3. **El rango parece decir todo lo que puede pasar.** `Gap:` es solo el del estudio. La pantalla tiene que decirlo al lado.
-4. **La temperatura de 1983 sale de menos estaciones que la de hoy.** `Gap:` no se midió cuánto cambia. En los años calientes de 2015 y 2023, la estimación de hoy y el PISCOt difieren 0,4 °C o menos.
-5. **En los años que vienen habrá otro año caliente que mirar: este.** `Gap:` cuando el SENAMHI publique 2027, se suma a `ANOS` y se aparta otra vez (`python -m enso.cadenas.cultivos_casos`). Es a mano, una vez.
+1. **La temperatura del valle solo sale de menos hectáreas.** `Gap:` 748 en Huaura y 324 en Arequipa, del censo de 2012. En la provincia de Arequipa no cambia la respuesta: le faltan más de 3 °C para llegar al límite.
+2. **Un mes o una cosecha queda a medias, o una semana no se pudo leer.** `Fixed:` se repitió cada tres meses de 2020 a 2030 y la revisión de la página pasó en todas. Una semana que nadie leyó no vuelve a abrir una cosecha ya decidida.
+3. **Alguien lee 1983 como el peor caso.** `Fixed:` no lo es, y `ahora` pone al lado cuánto más calientes van las noches que en esas semanas de 1982.
+4. **El rango parece decir todo lo que puede pasar.** `Gap:` es solo el del estudio. La pantalla tiene que decirlo al lado.
+5. **La temperatura de 1983 sale de menos estaciones que la de hoy.** `Gap:` no se midió cuánto cambia. En los años calientes de 2015 y 2023, la estimación de hoy y el PISCOt difieren 0,4 °C o menos.
+6. **En los años que vienen habrá otro año caliente que mirar: este.** `Gap:` cuando el SENAMHI publique 2027, se suma a `ANOS` y se aparta otra vez (`python -m enso.cadenas.cultivos_casos`). Es a mano, una vez.
 
 ## Deslizamientos
 

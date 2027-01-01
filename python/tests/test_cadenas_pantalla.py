@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
+from enso.cadenas import cultivos_abasto as abasto  # noqa: E402
 from enso.cadenas import cultivos_casos as casos  # noqa: E402
 from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
@@ -169,10 +170,10 @@ def test_un_lugar_que_entra_con_la_ronda_andando_trae_su_historia(carpeta, tmp_p
 
 
 def test_islay_va_aparte_de_la_provincia_de_arequipa(carpeta):
-    """Las dos son de la misma región. En las noches de la cosecha de enero una no pasa de 15 °C y la otra sí."""
+    """Las dos son de la misma región. En las noches de la cosecha de enero, ni el valle de la provincia de Arequipa pasa de 15 °C, e Islay sí."""
     enero = {c["lugar"]: c for c in _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["cosechas"] if c["cosecha"] == "2027-01"}
     assert (enero["0407"]["nombre"], enero["0401"]["nombre"]) == ("Islay", "Arequipa")
-    assert enero["0401"]["valor"] < 10 and enero["0401"]["pct"] == 0 and enero["0407"]["valor"] > 17 and enero["0407"]["pct"] < -10
+    assert 10 < enero["0401"]["valor"] < 14 and enero["0401"]["pct"] == 0 and enero["0407"]["valor"] > 17 and enero["0407"]["pct"] < -10
 
 
 def test_la_tabla_de_reglas_no_tiene_una_coma_de_mas():
@@ -197,8 +198,8 @@ def test_cada_domingo_de_atras_dice_lo_que_la_pantalla_dijo_ese_dia(carpeta):
         domingo = date(2026, 12, 27) - atras * lim.SEMANA
         for x, antes in zip(hoy, pantalla.arma(carpeta, domingo), strict=True):
             assert x["semanas26"][-1 - atras:][:1] == ([domingo.isoformat()] if x["lugares"] else []), x["regla"]
-            vistos = [(a["lugar"], a["serie"][-1 - atras], a["usuales"][-1 - atras]) for a in x["lugares"]]
-            assert vistos == [(a["lugar"], a["valor"], a["usual"]) for a in antes["lugares"]], (x["regla"], domingo)
+            vistos = [(a["lugar"], a["serie"][-1 - atras], a["usuales"][-1 - atras], a["etapas"][-1 - atras]) for a in x["lugares"]]
+            assert vistos == [(a["lugar"], a["valor"], a["usual"], a["enEtapa"]) for a in antes["lugares"]], (x["regla"], domingo)
 
 
 def test_son_veintiseis_semanas_seguidas(carpeta):
@@ -250,15 +251,15 @@ for (const { dia, hasta, limites } of JSON.parse(readFileSync(0, 'utf8'))) {
 }"""
 
 
-#: Cada tres meses, de 2020 a 2030.
-CORTES = [date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 10)]
+#: Cada tres meses, de 2020 a 2030, y agosto, cuando las últimas cuatro semanas empiezan en julio.
+CORTES = [date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 8, 10)]
 
 
 @pytest.fixture(scope="module")
 def con_firma(tmp_path_factory):
     """La de los tres casos la pone quien valida, y puede quitarla. Aquí va una de mentira, para probar el camino entero."""
     ruta = tmp_path_factory.mktemp("firma") / casos.FIRMA.name
-    ruta.write_text('{"firma": "la prueba", "hecha": "2027-01-01"}', encoding="utf-8")
+    ruta.write_text('{"firma": "la prueba", "hecha": "2027-01-01", "alimentos": ["papa", "tomate", "zanahoria", "cebolla", "limon", "choclo", "camote"]}', encoding="utf-8")
     antes = casos.lee(ruta)
     with pytest.MonkeyPatch.context() as m:
         m.setattr(casos, "lee", lambda: antes)
@@ -276,6 +277,9 @@ def once_anios(carpeta, con_firma, tmp_path_factory):
             w = csv.DictWriter(g, Fila._fields, lineterminator="\n")
             w.writeheader()
             w.writerows(filas + corridas)
+    with gzip.open(d / abasto.ORIGEN, "wt", encoding="utf-8", newline="") as g:  # de Lima 60 t cada mes, y de ellas 1502 manda 20 y 1508 manda 10; de Junín, 40
+        csv.writer(g, lineterminator="\n").writerows([Fila._fields, *(("origen.papa", lugar, f"{a}-{m:02}-15", t, f"{a}-{m:02}-16")
+                                                     for a in range(2014, 2031) for m in range(1, 13) for lugar, t in (("15", 60), ("1502", 20), ("1508", 10), ("12", 40), ("1201", 40)))])
     return {corte: pantalla.arma(d, corte) for corte in CORTES}
 
 
@@ -310,6 +314,14 @@ def test_los_tres_casos_de_once_anios_traen_cosechas_sin_empezar_y_a_medias(once
     a_medias, todas = zip(*map(_empezadas, once_anios.values()))
     assert 0 < sum(a_medias) < sum(todas) and min(todas) > 0
     assert all(_de(lista, r.regla)["casos"] for lista in once_anios.values() for r in lim.reglas() if r.se_calcula)
+
+
+def test_en_cada_corte_se_dice_cuanto_llega_a_lima_de_esos_valles(once_anios):
+    """30 de cada 100 toneladas, en cuatro temporadas que ya terminaron y de los mismos meses que las cosechas que vienen."""
+    for corte, lista in once_anios.items():
+        tres = _de(lista, "papa-noche")["casos"]
+        assert tres["abasto"]["pct"] == [30] * 4 and max(m for t in tres["abasto"]["temporadas"] for m in t) < f"{corte:%Y-%m}", corte
+        assert {m[5:] for t in tres["abasto"]["temporadas"] for m in t} == {x["cosecha"][5:] for x in tres["cosechas"]}, corte
 
 
 def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):

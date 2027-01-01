@@ -428,7 +428,7 @@ def test_una_parte_que_la_revision_rechaza_sale_sola_y_vuelve_cuando_se_arregla(
     """El calendario corrido a marzo de 2027: una provincia sin temperatura rompía K13 y los precios se quedaban en los del 27 de diciembre."""
     mundo.corre()
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([ROTA], []))
-    nuevo = [(s, lugar, date(2026, 12, 31), v * 2, date(2026, 12, 31)) for s, lugar, d, v, _ in mundo.dice["siea-precio-lima"] if d == date(2026, 12, 30)]
+    nuevo = [(s, lugar, date(2026, 12, 31), v * 2, date(2026, 12, 31)) for s, lugar, d, v, _ in mundo.dice["siea-precio-lima"] if d == date(2026, 12, 29)]
     mundo.dice["siea-precio-lima"], mundo.marca = [*mundo.dice["siea-precio-lima"], *nuevo], "dos"
     estado, doc = mundo.corre(AHORA + UN_DIA), mundo.doc()
     assert "K13" in estado["limites"]["falla"]["detalle"] and [i for i, x in estado.items() if x["falla"]] == ["limites"]

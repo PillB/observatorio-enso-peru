@@ -56,6 +56,10 @@ def de_ese_ano(x: Mapping[date, float], dias: Iterable[date], ano: int) -> float
     return en_esos_dias(x, (_mismo_dia(d, ano) for d in dias))
 
 
+def _dias_de(primero: date) -> list[date]:
+    return [primero.replace(day=k + 1) for k in range(monthrange(primero.year, primero.month)[1])]
+
+
 class Lugar(NamedTuple):
     lugar: str
     nombre: str
@@ -74,7 +78,12 @@ class Lugar(NamedTuple):
 
     def mes(self, mes: str) -> tuple[float, ...]:
         primero = date.fromisoformat(f"{mes}-01")
-        return self._casos([primero.replace(day=k + 1) for k in range(monthrange(primero.year, primero.month)[1])])
+        return self._casos(_dias_de(primero))
+
+    def sobre_en(self, ano: int, mes: int) -> float:
+        """°C sobre lo usual, en ese mes de ese año."""
+        dias = _dias_de(date(ano, mes, 1))
+        return round(en_esos_dias(self.antes, dias) - en_esos_dias(self.usual, dias), 1) + 0.0
 
     def semana(self, lunes: date) -> tuple[float, ...]:
         """La que ya pasó es la misma en los tres."""
@@ -145,7 +154,8 @@ def _por_mes(r: lim.Regla, lugares: Iterable[Lugar], corte: date) -> list[dict]:
 
 
 def _de_aquel_verano(dias: Sequence[date], ano: int) -> list[date]:
-    primero = ano - (dias[-1].month >= ANTES_DEL_VERANO)
+    """De agosto a diciembre, las del año anterior; cuatro semanas que empiezan en julio todavía son las del mismo año: de julio de 1997 y de 1982 no se guarda la temperatura."""
+    primero = ano - (min(dias[0].month, dias[-1].month) >= ANTES_DEL_VERANO)
     return [_mismo_dia(d, primero + d.year - dias[-1].year) for d in dias]
 
 
@@ -170,12 +180,25 @@ def _ahora(lugares: Iterable[Lugar], ultimo: date) -> dict:
     return {**_tramo(dias), "entonces": [_tramo(x) for x in aquellos], "lugares": salen}
 
 
+def _ano_a_ano(lugares: Iterable[Lugar]) -> list[dict]:
+    """Por lugar, cuántos °C sobre lo usual fue cada mes de esos dos años, y desde cuál 1983 dejó atrás a 1998 por más de lo que falla la temperatura: hasta ahí, mirar las noches no dice a cuál se
+    parece este año."""
+    salen = []
+    for de in lugares:
+        sobre = [[de.sobre_en(a, m) for a in ANOS] for m in range(1, 13)]
+        aparte = (f"{m:02}" for m, (temprano, tarde) in enumerate(sobre, 1) if round(tarde - temprano, 1) > lim.ERROR)
+        salen.append({"lugar": de.lugar, "nombre": de.nombre, "sobre": sobre, "separan": next(aparte, None)})
+    return salen
+
+
 # --- Lo que va en el documento ------------------------------------------------------------------------------------------------
 
 class Antes(NamedTuple):
     """Lo que viene con el código."""
 
     firma: Optional[str]
+    alimentos: frozenset[str]
+    """Lo que esa firma cubre. Los demás no salen hasta que quien valida los firme."""
     calor: lim.Semanal
     usual: lim.Semanal
 
@@ -184,7 +207,8 @@ def lee(firma: Path = FIRMA, calor: Path = CALOR) -> Antes:
     with gzip.open(calor, "rt", encoding="utf-8", newline="") as f:
         filas = list(csv.DictReader(f))
     dos = (lim.semanal((x["serie"], x["lugar"], x["fecha"], float(x[que])) for x in filas) for que in ("valor", "usual"))
-    return Antes(json.loads(firma.read_text("utf-8"))["firma"], *dos)
+    firmado = json.loads(firma.read_text("utf-8"))
+    return Antes(firmado["firma"], frozenset(firmado["alimentos"]), *dos)
 
 
 class Leido(Protocol):
@@ -202,12 +226,12 @@ def _lugar(r: lim.Regla, x: Leido, antes: Antes, lugar: str, nombre: str) -> Lug
 
 
 def arma(r: lim.Regla, con_cifra: bool, x: Leido, antes: Antes, dias: tuple[date, date], nombres: Mapping[str, str]) -> Optional[dict]:
-    """``casos`` de una regla, o ``None``: sin firma, o de una regla que no mira el calor de cada semana. ``dias``: hoy, y el lunes de la última semana que se leyó."""
-    if not (antes.firma and r.se_calcula):
+    """``casos`` de una regla, o ``None``: sin firma, de un alimento que la firma no cubre, o de una regla que no mira el calor de cada semana. ``dias``: hoy, y el lunes de la última semana que se leyó."""
+    if not (antes.firma and r.alimento in antes.alimentos and r.se_calcula):
         return None
     lugares = [_lugar(r, x, antes, lugar, nombres[lugar]) for lugar in r.lugares]
     dice = {"cosechas": (suyas := _cosechas(r, lugares, dias[1])), "juntas": _juntas(suyas)} if con_cifra else {"meses": _por_mes(r, lugares, dias[0])}
-    return {"nombres": [*NOMBRES], "evidencia": "cuenta", "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), **dice}
+    return {"nombres": [*NOMBRES], "evidencia": "cuenta", "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), "anos": _ano_a_ano(lugares), **dice}
 
 
 # --- Apartar esos dos años ----------------------------------------------------------------------------------------------------
@@ -215,7 +239,7 @@ def arma(r: lim.Regla, con_cifra: bool, x: Leido, antes: Antes, dias: tuple[date
 def _hacen_falta(rs: Iterable[lim.Regla]) -> set[tuple[str, str, str]]:
     """(variable, campos, provincia). Para la media, la mínima y la máxima. De «campo» también: es lo que se usa si falta la del alimento."""
     dos = {"media": ("minima", "maxima")}
-    return {(v, campos, lugar) for r in rs if r.se_calcula for v in dos.get(r.variable, (r.variable,)) for campos in (r.alimento, "campo") for lugar in r.lugares}
+    return {(v, campos, lugar) for r in rs if r.se_calcula for v in dos.get(r.variable, (r.variable,)) for lugar in r.lugares for campos in lim.campos_de(r, lugar)}
 
 
 def _de(serie: str) -> tuple[str, str]:

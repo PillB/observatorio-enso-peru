@@ -29,6 +29,8 @@ SEMANA = timedelta(days=7)
 POCOS = 2.0
 #: «usual» es la normal de 1991 a 2020, la misma que usa el SENAMHI.
 USUAL = (1991, 2020)
+#: Qué dice ``lugares`` de cada provincia, y en qué columna de la tabla está.
+ALTURAS = {"costa": "costa", "valle": "valle", "costa y sierra": "mezcla"}
 Semanal = Mapping[tuple[str, str, str], Mapping[date, float]]
 """(variable, alimento o «campo», provincia) → lunes → °C."""
 Usuales = Mapping[tuple[str, str, str], Mapping[int, float]]
@@ -56,7 +58,7 @@ class Regla(NamedTuple):
     cosecha: int | None
     """Meses de la siembra a la cosecha, si se midió."""
     lugares: dict[str, str]
-    """provincia → «costa», o «costa y sierra» si sus campos están a alturas muy distintas."""
+    """provincia → «costa»; «valle» si también siembra en la sierra y aquí cuenta solo lo de abajo; o «costa y sierra» si todo va junto."""
 
     @property
     def se_calcula(self) -> bool:
@@ -78,7 +80,7 @@ def _pierde(f: Mapping[str, str]) -> tuple[float, float, float] | None:
 
 def _regla(x: Mapping[str, str]) -> Regla:
     cosecha = _numero(x["cosecha_meses"])
-    lugares = {**dict.fromkeys(x["costa"].split(), "costa"), **dict.fromkeys(x["mezcla"].split(), "costa y sierra")}
+    lugares = {p: altura for altura, columna in ALTURAS.items() for p in x[columna].split()}
     return Regla(x["regla"], x["alimento"], x["variable"], _numero(x["limite"]), _pierde(x), _numero(x["probado_hasta"]), int(x["desde_sem"] or 0),
                  int(x["hasta_sem"] or 0), _enteros(x["siembra"]), _enteros(x["meses"]), cosecha and int(cosecha), lugares)
 
@@ -106,9 +108,14 @@ def semanal(filas: Iterable[tuple[str, str, str, float]]) -> dict[tuple[str, str
     return dict(sale)
 
 
+def campos_de(r: Regla, lugar: str) -> tuple[str, ...]:
+    """De qué campos sirve la temperatura, de mejor a peor. Donde la regla mira solo el valle no hay segunda: el promedio de la provincia mezcla alturas."""
+    return (f"{r.alimento}-valle",) if r.lugares[lugar] == "valle" else (r.alimento, "campo")
+
+
 def serie_de(t: Semanal, r: Regla, lugar: str) -> tuple[str, Mapping[date, float]]:
     """La de los campos de ese alimento si existe; si no, la de toda la tierra de cultivo, y lo dice."""
-    for campos in (r.alimento, "campo"):
+    for campos in campos_de(r, lugar):
         if x := t.get((r.variable, campos, lugar)):
             return campos, x
     raise ValueError(f"{r.regla}: no hay temperatura {r.variable} de la provincia {lugar}")
@@ -233,15 +240,21 @@ def historia(t: Semanal, normales: Usuales, r: Regla, lugar: str, semanas: Itera
     return ([None if (v := _promedio(x, d)) is None else round(v, 1) for d in semanas], [round(_lo_usual(normal, d), 1) for d in semanas])
 
 
+def etapas(r: Regla, siembra: Siembras, lugar: str, semanas: Iterable[date]) -> list[float | None]:
+    """Lo mismo que ``en_etapa_pct`` de hoy, en cada semana de la lista."""
+    suyas = sembrado_en(r, siembra, lugar)
+    return [None if (v := en_etapa(r, suyas, d)) is None else round(v, 1) for d in semanas]
+
+
 def _ahora(t: Semanal, normales: Usuales, siembra: Siembras, r: Regla, lugar: str) -> Ahora:
     campos, x = serie_de(t, r, lugar)
     ultima = max(x)
     if (valor := _promedio(x, ultima)) is None:
         raise ValueError(f"{r.regla}, {lugar}: faltan las semanas {', '.join(d.isoformat() for d in _cuatro(ultima) if d not in x)}")
     lo_usual = _lo_usual(normales[r.variable, campos, lugar], ultima)
-    sobre, cuantos = valor - r.limite, en_etapa(r, sembrado_en(r, siembra, lugar), ultima)
+    sobre, [cuantos] = valor - r.limite, etapas(r, siembra, lugar, [ultima])
     return Ahora(r.regla, r.alimento, lugar, r.lugares[lugar], campos, ultima.isoformat(), round(valor, 1), round(lo_usual, 1), r.limite, round(sobre, 1),
-                 estado(sobre), lo_usual > r.limite, racha(x, r.limite, ultima), None if cuantos is None else round(cuantos, 1),
+                 estado(sobre), lo_usual > r.limite, racha(x, r.limite, ultima), cuantos,
                  estado(sobre) == "pasa" and (cuantos or 0) >= POCOS, *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor))
 
 

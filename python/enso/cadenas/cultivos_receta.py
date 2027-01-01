@@ -13,7 +13,7 @@ import numpy as np
 
 from enso.cadenas import cultivos_aeropuertos as aero
 from enso.cadenas.calor import VALLES
-from enso.cadenas.cultivos_limites import Regla
+from enso.cadenas.cultivos_limites import Regla, campos_de
 from enso.cadenas.cultivos_rejilla import Distrito, celda, por_provincia
 from enso.cadenas.cultivos_temperatura import Aprendido
 
@@ -25,6 +25,14 @@ Series = Mapping[str, set[str]]
 """serie → provincias."""
 
 
+def _sufijo(campos: Sequence[str], lugar: str, con_serie: Mapping[str, set[str]]) -> str:
+    if lugar in con_serie.get(campos[0], ()):
+        return f"-{campos[0]}"
+    if "campo" not in campos:
+        raise ValueError(f"{lugar}: tiene muy pocas hectáreas de {campos[0]} para decir su temperatura")
+    return ""
+
+
 def de_las_reglas(rs: Iterable[Regla], con_serie: Mapping[str, set[str]]) -> dict[str, set[str]]:
     """Qué temperaturas mira la tabla de límites y el nodo del calor. ``con_serie``: alimento → provincias con bastante de él; las demás usan toda la tierra de cultivo."""
     pide: dict[str, set[str]] = defaultdict(set)
@@ -32,7 +40,7 @@ def de_las_reglas(rs: Iterable[Regla], con_serie: Mapping[str, set[str]]) -> dic
     for r in rs:
         if r.se_calcula:
             for lugar in r.lugares:
-                de = f"-{r.alimento}" if lugar in con_serie.get(r.alimento, ()) else ""
+                de = _sufijo(campos_de(r, lugar), lugar, con_serie)
                 for cual in ("maxima", "minima") if r.variable == "media" else (r.variable,):
                     pide[f"temperatura.{cual}.estimada{de}"].add(lugar)
     return dict(pide)
