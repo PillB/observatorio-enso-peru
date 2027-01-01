@@ -296,6 +296,22 @@ Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con
 Las dos fallaron por arriba, y la primera por una décima. **El techo estaba mal puesto, y es culpa de cómo se escribió la pregunta:** una frase que dice «o más» no se cae porque suba más, y un año solo, sin que haya
 nada, ya se mueve más que los siete de donde salió ese techo. Pero estaba escrito, y no se mueve después de ver. En los cinco, 2026 no se parece a ningún año de antes, sobre todo la papa y la zanahoria.
 
+**Se repitió en años que nadie había mirado: 2013, 2014, 2017 y 2018.** La idea fue de Efectos. Son los precios y las toneladas que publicó el propio mercado antes del SIEA ([`menos_llega_otra_vez.py`](../../../python/enso/cadenas/menos_llega_otra_vez.py)),
+y 18 de las 25 verduras: las que esa fuente trae y llegan nueve de cada diez días. Las reglas se escribieron y se subieron antes, y podían sacar la frase de la pantalla.
+
+| Las mismas 18 | 2019 a 2025 | 2013 a 2018 |
+|---|---|---|
+| **La cuenta simple** | 5,4 % (3,7 a 7,1) | **4,9 % (3,2 a 6,7)**, p 0,01. Con el programa de quien valida, 5,2 (3,3 a 7,1) |
+| Las dos semanas de antes | 0,8 (−0,3 a 1,9) | **1,5 (0,8 a 2,2).** Con el otro programa, 1,2 (0,5 a 1,9) |
+| Sin las semanas de paros y de las lluvias de 2017 | | 4,8 |
+
+* **Las 18 salieron para arriba,** de 0,3 (ajo y zapallo) a 12,0 (lechuga). Sin cada campaña queda entre 4,4 y 5,1; sin cada verdura, entre 4,5 y 5,2.
+* **La frase se queda igual, con su 3,** que podía bajar y no subir. Sigue siendo `asociacion`.
+* **Lo que menos gusta: el precio ya venía subiendo.** El límite escrito antes era un tercio de la cifra, 1,6, y salió 1,5: pasó por poco. Quitándolo entero quedan 3,4, todavía más de lo que dice la frase. Es lo mismo que se ve abajo, día por día,
+  en los años de después, y otra razón para no decir «efecto».
+* **Los cinco alimentos principales no se abrieron.** Con esos años no se alcanzaría a ver si su precio ya venía subiendo, así que pasar no habría dicho nada. Quien valida sí vio esa cifra, antes de que se quitara la pregunta, y no la contó.
+  Por eso otra pregunta de los cinco con esos años la tiene que juzgar Efectos.
+
 **¿Y la causa de afuera que la volvería un efecto? Se buscó, sin abrir ningún precio, y no está.** Tendría que bajar lo que llega con una fuerza (F) de 10 o más, en ocho casos separados o más:
 
 | Causa | Casos, de 2019 a 2025 | Por qué no sirve |
