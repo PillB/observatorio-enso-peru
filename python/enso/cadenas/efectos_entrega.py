@@ -37,8 +37,6 @@ HIPOTESIS = 8
 #: Qué parte del cambio tiene que haber pasado para decir que ya pasó.
 CASI_TODO = 0.8
 DOCUMENTO = "docs/tablero/cadenas/efectos-resultados.md"
-#: Cuánto puede apartarse lo que sale hoy de lo firmado. Con datos nuevos puede pasarse sin que nada esté mal: entonces se firma otra vez, no se ensancha.
-IGUAL = 0.05
 #: De menos a más. Una palabra baja sola y nunca sube sola.
 PALABRAS = ("sin-dato", "no-se-ve", "asociacion", "efecto")
 
@@ -89,10 +87,11 @@ def evidencia(hallados: Mapping[str, tuple[Encargo, Hallazgo]]) -> dict[str, Dic
 
 
 def por_que_no_vale(firma: dict, medido: dict, dicho: Dicho, hoy: date) -> str:
-    """Vacío si la firma de un ``efecto`` sigue valiendo para lo que sale hoy."""
+    """Vacío si la firma de un ``efecto`` sigue valiendo: pasa todas sus pruebas y la cifra de hoy cae dentro del rango de 95 % que se firmó. Lo fijó quien valida: un trimestre
+    más mueve la cifra 0,035 por azar, y con un margen angosto perdería la palabra sin que nada esté mal."""
     valor, en = medido["efecto"]["valor"], firma["cifra"]
     motivos = {"ya no pasa todas sus pruebas": not dicho.candidato, f"su firma venció el {firma['vence']}": hoy.isoformat() > firma["vence"],
-               f"hoy sale {valor} y se firmó {en['valor']}: hay que firmarlo otra vez": abs(valor - en["valor"]) > IGUAL + 1e-9,
+               f"hoy sale {valor}, fuera de lo que se firmó ({en['li95']} a {en['ls95']})": not en["li95"] <= valor <= en["ls95"],
                "2026 lo desmintió": firma["prueba2026"]["responde"] == "falla"}
     return next((m for m, pasa in motivos.items() if pasa), "")
 
@@ -167,8 +166,8 @@ NOTA_VIAS = ("«No se ve» no quiere decir «no hay»: nadie anota cuánto duró
 
 
 def _peor(r: Rango, signo: int, lee: Callable[[float], float]) -> int:
-    """Lo más que todavía podría ser en el sentido que se esperaba, redondeado hacia afuera."""
-    return math.ceil(abs(lee(r.ls95 if signo > 0 else r.li95)))
+    """Lo más que todavía podría ser en el sentido que se esperaba, redondeado hacia afuera desde la cifra con un decimal, que es la que se publica."""
+    return math.ceil(round(abs(lee(r.ls95 if signo > 0 else r.li95)), 1))
 
 
 def _no_se_ve(que: str, sentido: str, peor: int, evidencia_: str) -> str:
