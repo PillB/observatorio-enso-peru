@@ -42,5 +42,5 @@ def version(trae: Trae, hoy: date) -> str:
     except (OSError, RuntimeError, ValueError, LookupError, TypeError, AttributeError):
         return SIN_COMPROBAR
     if otras := sorted(v for v in hay if v[:2] != VERSION):
-        raise Falla("forma", f"NASA IMERG: salió la versión {otras[-1]} y las cantidades con que se compara son de la {VERSION}. Hay que rehacerlas (docs/tablero/cadenas/cultivos.md, «Las dos versiones»)")
+        raise Falla("forma", f"NASA IMERG: salió la versión {otras[-1]} y las cantidades con que se compara son de la {VERSION}. Hay que rehacerlas (docs/tablero/cadenas/cultivos.md, «Las dos versiones del satélite»)")
     return max(hay, key=hay.get, default=SIN_COMPROBAR)

@@ -8,7 +8,7 @@ Lluvia y temperatura de cada semana en las 196 provincias, pesadas por las hect�
 | Serie | De dónde sale | Semanas | Para qué |
 |---|---|---|---|
 | `lluvia.total.pisco` | SENAMHI, [PISCOp v3.0](https://doi.org/10.6084/m9.figshare.32411886.v2), 0,1°, hecha con pluviómetros | 1981 a 2025 | Estimar y saber qué es lo normal |
-| `lluvia.total.imerg` | Satélite de la NASA, IMERG, 0,1° | 1998 a la semana pasada | Lo único que llega a hoy. Falla mucho: ver abajo |
+| `lluvia.total.imerg` | Satélite de la NASA, IMERG, 0,1°, [versión rápida](#las-dos-versiones-del-satélite) | Junio de 2000 a la semana pasada | Lo único que llega a hoy. Falla mucho: ver abajo |
 | `temperatura.*.pisco` | SENAMHI, [PISCOt v1.2.1](https://doi.org/10.6084/m9.figshare.35281606.v1), 0,1° | 1981 a 2025 | Estimar y saber qué es lo normal |
 | `temperatura.*.estimada` | Cálculo propio: aeropuertos y modelo de la NASA | 2012 a la semana pasada | 2026 en la costa. En la sierra casi no mejora a lo normal |
 
@@ -29,11 +29,37 @@ Con `-papa`, `-tomate` y demás al final, la misma serie pesada por un solo alim
 |---|---|---|
 | REDATAM del INEI (censo) | Con dos pedidos a la vez devuelve la tabla de otro departamento. El último distrito lleva pegado el resumen de todo | Se pide de a uno, se comprueba el departamento y se corta en el «Total» |
 | PISCO | Las dos versiones salieron en noviembre y diciembre de 2026: nadie las tuvo antes | `publicado` lo dice. Ningún examen de pronóstico puede usarlas como dato de ese día |
-| IMERG en AWS | El archivo `temporal` termina el 14-9-2026 (versión definitiva); los días recientes están en `spatial` (versión rápida) | Se juntan, y `publicado` cambia ahí |
+| IMERG en AWS | Hasta el 30 de setiembre de 2025 trae la versión definitiva y desde el día siguiente la rápida, en el mismo archivo y sin decirlo | La historia se rehízo entera en la rápida: [Las dos versiones del satélite](#las-dos-versiones-del-satélite) |
 | GEOS-IT en AWS | No trae ningún día de 2023 | Solo se usa en las semanas que MERRA-2 aún no tiene, llevado a lo que MERRA-2 diría (`_cosido`) |
 | PISCOt | El archivo diario da a Lima 8 °C de mínima en agosto, todos los años. Su propia normal y el aeropuerto dicen unos 15. En todo el país, de junio a octubre, la mínima sale baja y la máxima alta, hasta 5 °C | `a_nivel` conserva cuánto se aparta cada semana y la pone sobre la normal de cada mes |
 | PISCOt | En Huaral y Cañete la máxima salta a +7 °C en agosto de 1997, y la mínima no | Parece falla de una estación: no apoyarse en ese mes |
 | CHIRPS y las API de NASA POWER y de HydroShare | Su `robots.txt` no permite esas rutas a un programa | No se usan |
+
+## Las dos versiones del satélite
+
+La NASA calcula la misma lluvia dos veces: la **rápida**, al día siguiente, y la **definitiva**, meses después y corregida con pluviómetros. **La definitiva terminó el 30 de setiembre de 2025** y no hay otra:
+[la que sigue, la 08, se anunció para fines de 2026](https://gpm.nasa.gov/data/news/update-imerg-v08-transition-schedule-aug-2026) y el 1 de enero de 2027 no estaba en su catálogo. Lo que se lee cada día es la rápida. Hasta el 1 de enero de 2027 se comparaba con una historia en la definitiva.
+
+**Cómo se supo.** Se bajó la rápida de todos los años ([SERVIR, de la NASA y USAID](https://climateserv.servirglobal.net/)) y se comparó celda por celda con el archivo de la NASA. De junio de 2000 a setiembre de 2025
+coinciden de 32 a 79 de cada 100 celdas por mes; desde octubre de 2025, las 100.
+
+| Qué cambia | Cuánto |
+|---|---|
+| La lluvia de un año en la costa norte y centro | De 0,7 a 2,2 veces la definitiva. En los campos de limón de Sullana, de enero a abril de 2023, 834 mm contra 519 |
+| La de un año en la sierra y la selva | De 0,8 a 1,9 veces; en la suma de 24 años, de 3 a 6 % más |
+| Desde cuántos mm por semana hace daño | En la costa sube: en el limón de Sullana, de 58 a 73. En la sierra casi no cambia |
+| «Alimentos bajo lluvia dañina», 65 semanas desde octubre de 2025 | 9 de 325 cifras. La mayor, la papa del 16 de marzo de 2026: de 60,5 a 82,3 % de lo que llega a Lima. Las tres últimas de 2026, ninguna |
+| La raya de 400 mm del limón | Nada: los mismos cuatro años la pasan, y ninguno queda entre 328 y 510 mm |
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| Toda la historia va en la rápida, y no corregida con un factor | De un año a otro la razón va de 0,7 a 2,2: no hay factor que sirva. Se pierden 1998, 1999 y medio 2000, con El Niño de 1998 adentro |
+| Se usa la menos exacta de las dos | Con la rápida se encuentran 35 de cada 100 semanas de lluvia dañina de los pluviómetros (PISCO, 2000 a 2025), y con la definitiva 26. De lo que marcan, aciertan 31 y 33 de cada 100. Ninguna ve bien la lluvia fuerte |
+| 41 días se toman del archivo de la NASA | SERVIR no los tiene: mayo de 2024, la primera semana de junio de 2014 y tres sueltos. 40 están en la definitiva; son meses secos en la costa |
+| Si la NASA cambia de versión, la lluvia se detiene y lo dice | `cultivos_version.py` pregunta su catálogo en cada ronda. La 08 cambiaría las cantidades sin avisar. Mientras tanto sigue lo último bueno, con su fecha |
+
+**Cuando salga la versión 08:** `python -m enso.cadenas.cultivos_rapida CARPETA` rehace la historia (unos 50 minutos) y se detiene si no es la misma versión que la de hoy. Después `cultivos lluvia` y `cultivos aprende`,
+`efectos_entrega` para `lluvia-que-hace-dano.json`, la lluvia de `limon-lluvia.json`, y al final `VERSION` en `cultivos_version.py`. Lo que cambie pide otra firma.
 
 ## Siembras y cosechas del MIDAGRI
 
@@ -253,4 +279,4 @@ python -m enso.cadenas.cultivos limites CARPETA SALIDA
 `CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
 Para `siembras`, los Excel van en `boletines/AAAA-MM.xlsx` y `anuarios/AAAA.xls`, con `siea-origen.csv.gz` al lado.
 `aprende` usa además `clima-temperatura-pisco[-alimento].csv.gz`, lo ya entregado de lluvia y temperatura estimada, `cultivos-siembras.csv.gz`, `clima-provincias-servibles.csv` y `siea-origen.csv.gz`. `limites`, lo que lee la ronda.
-**Falta un programa que arme `imerg.npz` y `temperatura.npz` solo.** Hace falta una vez al año, no para la ronda.
+`imerg.npz` lo arma `python -m enso.cadenas.cultivos_rapida CARPETA`. **Falta un programa que arme `temperatura.npz` solo.** Hace falta una vez al año, no para la ronda.

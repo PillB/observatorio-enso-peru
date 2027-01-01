@@ -7,7 +7,8 @@ el día siguiente, en el mismo archivo y sin decirlo. SERVIR (NASA y USAID) entr
 
 Cada medio año queda en ``CARPETA/rapida/``: lo ya bajado no se pide otra vez, salvo el que está en curso. Trampas de la fuente:
 
-- No hay nada antes del 8 de junio de 2000, y falta el 31 de diciembre de 2023. Un día que falta se toma del archivo de la NASA, que de ese día tiene la definitiva, y se dice.
+- No hay nada antes del 8 de junio de 2000, y faltan 41 días: mayo de 2024, del 1 al 7 de junio de 2014 y tres sueltos. Un día que falta se toma del archivo de la NASA, que de
+  casi todos tiene la definitiva, y se dice cuáles fueron.
 - El pedido se hace, se espera y se recoge: son tres direcciones, y un pedido que falla contesta ``-1`` con un 200.
 - Los bordes de la rejilla no caen justo en los del Perú: se toma la celda por su centro.
 
