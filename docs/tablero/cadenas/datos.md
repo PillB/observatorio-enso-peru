@@ -30,7 +30,7 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `precio-chacra` (MIDAGRI, 2017 a octubre de 2026): por mes, alimento y departamento, la primera cifra y la de cierre | `datos_chacra.py`, `tools/cadenas_chacra.py` | Cada mes: se baja a mano el [boletín](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026), se guarda como `2026-11.zip` y se corre un comando |
 | `insumo-campo` (MIDAGRI, 2018 a octubre de 2026): fertilizantes, jornal y tractor por mes y departamento | `datos_insumos.py`, `tools/cadenas_chacra.py` | Con el mismo comando y el mismo zip que `precio-chacra` |
 | `emmsa` (EMMSA, julio de 2012 a 2018): precios y toneladas de Lima antes de que empiece el SIEA | `datos_emmsa.py`, `tools/cadenas_emmsa.py` | No hace falta: ya no cambia. La fuente llega a octubre de 2005, y el comando sigue desde donde se dejó, dos pedidos por día de mercado |
-| `agua` (AUTODEMA desde 1986 y PECHP): represas, ríos y canales de riego de Arequipa y Piura | `datos_agua.py`, `tools/cadenas_agua.py` | Con un comando, que pide solo lo nuevo |
+| `agua` (AUTODEMA desde 1986 y PECHP desde 2016): represas, ríos y canales de riego de Arequipa y Piura | `datos_agua.py`, `tools/cadenas_agua.py` | Con un comando, que pide solo lo nuevo |
 | `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
@@ -160,7 +160,7 @@ de las cifras se parecen. Tarda medio minuto.
 | EMMSA | Hasta el 25 de octubre de 2012 es el mercado de La Parada, y el tomate llegó a Santa Anita de a pocos hasta junio de 2014 | La nota lo dice, y el tomate empieza en julio de 2014 |
 | AUTODEMA | Un medidor detenido repite el mismo número meses, y dos represas vinieron con el nombre cambiado un día | De una racha de más de 60 días queda el primero; un salto que al día siguiente vuelve no sale |
 | AUTODEMA | La lluvia de Condoroma de 2005 a 2007 es evaporación: «llueve» los 365 días | El año en que llueve más de la mitad de los días de junio a agosto no sale |
-| PECHP | Cuando cierran el canal de Derivación, su salida queda en blanco y no en cero. En el kilómetro 29,9 sigue la medida: de 0,1 a 2,5 m³/s en los 25 días en que pasó | No se escribe un cero. Salen las tres medidas del canal, y si hay riego se mira en `riego.derivacion-km29`. Los otros tres canales no tienen con qué comprobarlo |
+| PECHP | Cuando cierran el canal de Derivación, su salida queda en blanco y no en cero. En el kilómetro 29,9 sigue la medida: de 0,1 a 2,5 m³/s en 36 de los 37 días en que pasó | No se escribe un cero. Salen las tres medidas del canal, y si hay riego se mira en `riego.derivacion-km29`. Los otros tres canales no tienen con qué comprobarlo |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
