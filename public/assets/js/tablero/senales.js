@@ -17,7 +17,7 @@ const PASO = 24, ABAJO = 24;
 /** Los íconos van debajo del número de cada departamento, o encima si abajo se acaba el mapa (Tacna). No se tocan: lo que se toca sigue siendo el departamento.
  * ``de(codigo)``: los suyos. */
 export function ponIconos(pais, de) {
-  return html`<g class="tb-senales" aria-hidden="true">${pais.departments.map(({ code, label: [x, y] }) => {
+  return html`<g class="tb-iconos" aria-hidden="true">${pais.departments.map(({ code, label: [x, y] }) => {
     const hay = de(code);
     return html`${hay.map((id, k) => html`<g transform="translate(${x + (k - (hay.length - 1) / 2) * PASO} ${y + (y + ABAJO + 12 > pais.height ? -ABAJO - 6 : ABAJO)})">${icono(id)}</g>`)}`;
   })}</g>`;
@@ -40,6 +40,6 @@ export const senalesDe = (capas, codigo) => SENALES.filter(([, , , suyas]) => en
 /** En cuántos departamentos está cada uno. Lo que no llegó dice «s/d». */
 export function leyendaIconos(capas) {
   const cuantos = (suyas) => { const son = Object.keys(DEP_NAMES).map((c) => enRojo(capas, suyas, c)); return son.every((x) => x === null) ? 's/d' : fmtNumber(son.filter(Boolean).length); };
-  return html`<ul class="tb-leyenda-m tb-leyenda-i" aria-label="Íconos del mapa, en cuántos departamentos">${SENALES.map(([id, nombre, entero, suyas]) => html`<li><span title="${entero}">${muestraSenal(id)}${nombre}: ${cuantos(suyas)}</span></li>`)}</ul>`;
+  return html`<ul class="tb-leyenda-i" aria-label="Íconos del mapa, en cuántos departamentos">${SENALES.map(([id, nombre, entero, suyas]) => html`<li><span title="${entero}">${muestraSenal(id)}${nombre}: ${cuantos(suyas)}</span></li>`)}</ul>`;
 }
 export const botonIconos = (m) => html`<button type="button" class="tb-btn" data-iconos aria-pressed="${String(m.iconos)}">Íconos</button>`;
