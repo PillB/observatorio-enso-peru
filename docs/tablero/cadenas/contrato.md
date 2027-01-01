@@ -2,7 +2,7 @@
 
 Una pantalla nueva del Tablero, en construcción, que muestra cómo se empujan la lluvia, las vías, el combustible, las cosechas, lo que llega a Lima y los
 precios. Esta página fija el documento que une los modelos con la pantalla, `tablero-cadenas/1`. Lo revisa
-`public/assets/js/tablero/cadenas/documento.js`: la misma revisión para la página, las pruebas y quien publica.
+`public/assets/js/tablero/cadenas/documento.js`, con cada regla en su archivo (`reglas-….js`): la misma revisión para la página, las pruebas y quien publica.
 
 ## Dos preguntas que no se mezclan
 
