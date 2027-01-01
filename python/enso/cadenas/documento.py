@@ -209,6 +209,12 @@ def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[di
     return nodos, cambios, de_donde
 
 
+def _precios(carpeta: Path, corte: date) -> tuple[list[dict], list[dict]]:
+    """Los del mayorista y los del puesto."""
+    de_cada = [_precio(carpeta, corte, cual) for cual in PRECIOS]
+    return [n for nodos, _ in de_cada for n in nodos], [a for _, cambios in de_cada for a in cambios]
+
+
 def _precio(carpeta: Path, corte: date, cual: str) -> tuple[list[dict], list[dict]]:
     """Los nodos y los cambios de un precio, al por mayor o al consumidor, cada uno con el último día de una variedad con nombre."""
     m, (de_la_semana, variedades), nodos, cambios = MEDIDAS[cual], PRECIOS[cual], [], []
@@ -227,8 +233,7 @@ def _calor(carpeta: Path, corte: date) -> dict:
 
 def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
     """``corte``: el último día con datos completos. Lo que sigue no entra."""
-    (abasto, cambios, de_donde), precios = _abasto(carpeta, corte), [_precio(carpeta, corte, cual) for cual in PRECIOS]
-    precio, otros = [n for nodos, _ in precios for n in nodos], [a for _, aportes in precios for a in aportes]
+    (abasto, cambios, de_donde), (precio, otros) = _abasto(carpeta, corte), _precios(carpeta, corte)
     return {"schema": ESQUEMA, "demo": False, "examen": None, "generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "datosHasta": max(n["serie"][-1][0] for n in [*abasto, *precio]), "nodos": [_calor(carpeta, corte), *(vacio(i) for i in FALTAN), *abasto, *precio],
             "enlaces": [e for (c, a), o in zip(ALIMENTOS.items(), de_donde, strict=True) for e in pendientes(c, a, o)], "juntos": [], "origenes": de_donde, "caminos": [],

@@ -152,24 +152,24 @@ describe('ingesta', () => {
   });
 });
 
-/** Un documento por hora, al minuto 23, desde `desde` (UTC) y durante `dias` días, con el reloj en cada envío. */
-async function publicarPorHora(desde, dias, salta = () => false) {
+/** Un documento cada `cada` minutos, desde `desde` (UTC) y durante `dias` días, con el reloj en cada envío. */
+async function publicarPorHora(desde, dias, salta = () => false, cada = 60) {
   mock.timers.enable({ apis: ['Date'], now: Date.parse(desde) });
-  for (let h = 0; h < dias * 24; h += 1) {
+  for (let h = 0; h < dias * 24 * 60; h += cada) {
     const g = new Date(Date.now()).toISOString().replace('.000Z', 'Z');
     if (!salta(g)) assert.equal((await ingestar(env, 'externo', doc(g))).status, 201, g);
-    mock.timers.tick(3600e3);
+    mock.timers.tick(cada * 60e3);
   }
 }
 
 describe('limpieza', () => {
   // Medianoche de Lima son las 05:00 UTC: los días del ejemplo empiezan a las 05:23Z.
-  it('cinco días a 24 documentos por día dejan 2 × 24 más 3 cortes de las 07:00', async () => {
-    await publicarPorHora('2027-01-01T05:23:00Z', 5);
-    assert.equal(cuantos(), 2 * 24 + 3);
+  it('cinco días a uno cada 15 minutos dejan 12 horas enteras y 5 cortes de las 07:00: lo mismo que ocupaban 2 días de uno por hora', async () => {
+    await publicarPorHora('2027-01-01T05:23:00Z', 5, undefined, 15);
+    assert.equal(cuantos(), 12 * 4 + 5);
     const cortes = filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima <= '2027-01-03' ORDER BY n").map((f) => f.generado_en);
-    // El corte de las 07:00 de Lima (12:00Z) viene en la corrida de las 07:23 (12:23Z), no en la de las 06:23.
-    assert.deepEqual(cortes, ['2027-01-01T12:23:00Z', '2027-01-02T12:23:00Z', '2027-01-03T12:23:00Z']);
+    // El corte de las 07:00 de Lima (12:00Z) viene en la corrida de las 07:08 (12:08Z), no en la de las 06:53.
+    assert.deepEqual(cortes, ['2027-01-01T12:08:00Z', '2027-01-02T12:08:00Z', '2027-01-03T12:08:00Z']);
   });
 
   it('si después de las 07:00 no llegó nada, queda el último de la madrugada: ningún día se pierde', async () => {

@@ -30,6 +30,11 @@ def _escalon(dia, segunda, primera, medio, ultima):
     return ultima if dia >= LUNES else medio if dia >= segunda else primera
 
 
+def _puesto(dia):
+    """Lo que se paga en dos ciudades: el archivo de la fuente las trae todas."""
+    return [[f"precio-consumidor.{v}", lugar, dia, pagan + (dia >= LUNES), dia] for v, _ in d.DE_CONSUMO.values() for lugar, pagan in (("15", 6), ("08", 1))]
+
+
 @pytest.fixture
 def carpeta(tmp_path):
     """Seis semanas, hasta el martes 29. Llegan 10 t al día en la primera, 20 en las de en medio y 8 en la última entera; el precio va de 2 a 5 y a 3 soles."""
@@ -40,7 +45,7 @@ def carpeta(tmp_path):
             ingreso.append([f"ingreso.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 10, 20, 8), dia])
             precio.append([f"precio-mayor.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 2, 5, 3), dia])
         precio += [[f"precio-mayor.{v}", "lima-mayor", dia, 1.5 + (dia >= LUNES), dia] for v, _ in d.VARIEDAD.values() if "." in v]
-        puesto += [[f"precio-consumidor.{v}", lugar, dia, pagan + (dia >= LUNES), dia] for v, _ in d.DE_CONSUMO.values() for lugar, pagan in (("15", 6), ("08", 1))]
+        puesto += _puesto(dia)
         dia += timedelta(days=1)
     _escribe(tmp_path / "siea-ingreso.csv.gz", ingreso)
     _escribe(tmp_path / "siea-precio-lima.csv.gz", precio)

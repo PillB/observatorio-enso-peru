@@ -22,6 +22,8 @@ navegador, aparte del de «Cómo amaneció».
 * **En la semana y hoy la cifra del país es un promedio de ciudades;** en lo demás, la ciudad que queda en la mitad. En pocos días la mayoría no se mueve y la
   mediana daría 0. La cabecera de la columna lo dice.
 * **Un dato que falta no es un cero:** dice «sin dato», y el departamento dice por qué.
+* **Cada mercado de Lima se atrasa por su cuenta.** Lo que llega de un alimento se cuenta hasta el último día en que reportó el mercado donde más entra, y la nota dice cuál es. Con una semana de
+  atraso queda sin dato.
 * **Un precio imposible se salta y se cuenta.** En el historial del SIEA hay seis, como un azúcar a S/ 204.
 * **«Hoy», frente al año pasado, es ese mismo día de la semana** (364 días antes), no el promedio de los días de al lado. Si ese día no se reportó, la columna dice «sin dato».
 * **Lo que llega a Lima en un día** se compara con el mismo día de la semana anterior. Un solo día no basta para decir que un alimento está en riesgo.
@@ -57,12 +59,12 @@ La franja trae seis y admite ocho. «Variaciones críticas» admite tres más, y
 
 | Dato | Fuente | Se renueva |
 |---|---|---|
-| Alza anual de los alimentos y de todos los precios, sueldo mínimo | INEI y BCRP, en las series del BCRP | A mano, cada mes |
+| Alza anual de los alimentos y de todos los precios, sueldo mínimo | INEI y BCRP, en las series del BCRP | Solo, cuando el BCRP publica |
 | Comer lo mínimo un mes, y qué parte es del sueldo mínimo y del ingreso formal | **Estimación del equipo:** línea de pobreza extrema de Lima 2025 del INEI (S/ 307 por persona) por cuatro y por el índice de alimentos | Con lo anterior |
-| Siembras de agosto a octubre frente a las cinco últimas campañas | MIDAGRI, Reporte de siembras N° 08-2026 | A mano, cuando sale otro |
-| Cultivos afectados y perdidos en Piura y Tumbes | MIDAGRI, Alerta Agropecuaria N° 5, preliminar | A mano |
+| Siembras de agosto a octubre frente a las cinco últimas campañas | MIDAGRI, Reporte de siembras N° 08-2026 | A mano; el robot avisa cuando sale otro |
+| Cultivos afectados y perdidos en Piura y Tumbes | MIDAGRI, Alerta Agropecuaria N° 5, preliminar | A mano; el robot avisa cuando sale otra |
 | Inseguridad alimentaria, 2025 | INEI | A mano, cada año |
-| Cultivo en riesgo alto o muy alto por el clima, en el país y por departamento | SENAMHI, geoservicio IDESEP | `python -m tools.alimentos_generales` |
+| Cultivo en riesgo alto o muy alto por el clima, en el país y por departamento | SENAMHI, geoservicio IDESEP | Solo, cuando el SENAMHI publica |
 
 **La estimación no es la canasta del INEI.** Dice cuánto cuesta comer lo mínimo, sin alquiler, transporte ni salud. Que pase de 100 % del sueldo mínimo quiere decir que con un solo
 sueldo mínimo no se alimentan cuatro personas.
@@ -90,28 +92,83 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 | Capa de frijol del SENAMHI | Pasa de 50 000 filas y el servidor la corta sin avisar |
 | SIAT, SISAP, GeoRural y el monitor de heladas del MIDAGRI; SINPAD del INDECI; agroclima del SENAMHI | No responden desde fuera del Perú |
 | `datosabiertos.gob.pe`, capas de GEOPERÚ | Rechazan al programa (418 y 403). No se rodeó |
-| Series del BCRP | Se leen en su página; al programa le muestra una comprobación contra robots. Se copiaron a mano a `datos/bcrp_alimentos.json` |
 | Alquiler y otros gastos del hogar | No son de alimentos |
 | Hasta 40 000 ha afectadas, según gremios | Sin evaluación de campo; se nombra en la nota del dato oficial |
 
 ## Cómo se renueva
 
-    cd python && python -m tools.alimentos_periodos      # SIEA, unos 20 segundos
-    cd python && python -m tools.alimentos_generales     # SENAMHI, y lo escrito a mano
+**Cada 15 minutos**, en el trabajo `alimentos` de `tablero.yml`, con el [reloj de Cloudflare](reloj-respaldo.md):
 
-Los dos escriben en `public/assets/tablero/alimentos/`, y con `--mira` solo dicen qué saldría. **Nadie los corre solos todavía:** la renovación diaria está en espera. Mientras tanto las fechas se
-ven y todo vence. Si uno de los dos archivos no llega, la página sigue con el último mes y lo dice.
+1. A cada fuente se le hace una pregunta corta: ¿cambió algo?
+2. Solo si cambió, o si la última lectura entera es de hace un día, se lee completa.
+3. Lo leído y `estado.json` van a la rama `data-alimentos`, sin publicar el sitio entero.
+4. La página los pide a `/data/alimentos/` (`functions/_lib/alimentos-datos.js`) al abrir, cada 15 minutos y al volver a la pestaña. Conserva el periodo, los indicadores y las fórmulas que
+   se hayan elegido.
+
+| Fuente | Pregunta corta | Lectura entera | Cada cuánto publica |
+|---|---|---|---|
+| MIDAGRI, SIEA | La hora en que renovó su tablero, 109 kB | 176 000 filas, 20 s | Una vez al día. Cada ciudad, tres por semana |
+| BCRP | Las cinco series, 5 kB | La misma | Una vez al mes |
+| SENAMHI | Mes y número de filas de cada cultivo | Cinco capas | Una vez al mes |
+| MIDAGRI, siembras y alerta | El número de la última edición | A mano: son PDF con cuadros dibujados | Cuando sale uno |
+
+**Revisar cada 15 minutos no hace más nuevo un dato.** Hace que lo nuevo se vea a los pocos minutos de publicado. La página dice cuándo se revisó y, en la nota «i», hasta qué día llega cada
+fuente.
+
+**Lo que este trabajo no renueva:** `precios.json`, el cuadro del último mes. Su lector lo prepara la otra parte del equipo, y la función ya acepta ese archivo en la rama. El dato de
+inseguridad alimentaria del INEI es anual: no hay otro hasta que publique el de 2026.
+
+A mano, para mirar o para la copia que va con el sitio (con `--mira` los dos últimos no escriben):
+
+    cd python && python -m tools.alimentos_refresca --carpeta /tmp/alimentos   # lo mismo que el robot
+    cd python && python -m tools.alimentos_periodos                            # la copia del SIEA
+    cd python && python -m tools.alimentos_generales                           # la copia de lo demás
+
+### Con qué nombre pregunta
+
+Todos los pedidos llevan `proyecto-datos-abiertos/1.0 (programa automatico)` (`enso/nombre.py`), sin nombre, correo ni cuenta de nadie. No se cambia para pasar un rechazo. El 31 de diciembre
+de 2026 las cinco fuentes respondieron desde la nube con ese nombre: ninguna necesita una dirección del Perú. El BCRP rechazaba al nombre de fábrica de la biblioteca, y por eso antes se copiaba
+a mano.
+
+### Si algo falla
+
+Una fuente que falla no frena a las otras ni borra lo último bueno. La página dice cuál, y la corrida, la causa y quién actúa. Con más de un día se abre la incidencia `enso-fp:alimentos`
+(`alimentos-vigila.cjs`), que se cierra sola.
+
+| Causa | Qué pasó | Quién actúa |
+|---|---|---|
+| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en 15 minutos |
+| `rechaza` | 401, 403, 429 y parecidos | El equipo: probar **una vez** desde el Perú con el mismo nombre. Si también rechaza, parar y pedir acceso |
+| `comprobacion` | Una página contra robots, aunque venga con un 200 | El equipo: no se rodea. Pedir acceso u otra fuente oficial |
+| `direccion` | 404 | El equipo: buscar la dirección nueva en la página de la institución |
+| `forma` | Cambió una columna, un nombre o la base de un índice | El equipo: corregir el lector. Se vuelve a bajar entero cada 2 horas, no cada 15 minutos |
+| `retenida` | La fecha retrocede, o llegó menos de 80 % de lo que había | El equipo: mirar la fuente |
+| `edicion` | Salió un PDF más nuevo | El equipo: escribir su cifra en `alimentos_generales.py` y su número en `EDICIONES` |
+
+Si la rama no responde, la función sirve la copia del sitio, y una página abierta no cambia lo que muestra por algo más viejo. Si nadie revisó en una hora, dice «Atrasado».
+
+### Rutas que se probaron y no se usan
+
+| Ruta | Por qué no |
+|---|---|
+| Publicar el sitio entero cada 15 minutos | La publicación tarda más de una hora |
+| Leer todo entero cada vez | 96 veces al día 176 000 filas para un dato que cambia una vez |
+| Que la página pregunte a las fuentes | Cada visita sería un pedido, y el sitio solo permite pedir a su propio dominio |
+| Rehacer la cuenta en Cloudflare | Dos cuentas de lo mismo, en dos lenguajes |
+| Una corrida de GitHub que nunca termina | Ocupa una máquina todo el día |
 
 ## Archivos y pruebas
 
 | Archivo | Qué hace |
 |---|---|
 | `python/enso/tablero/alimentos_periodos.py`, `alimentos_generales.py` | Las cuentas. Sin red |
+| `alimentos_bcrp.py`, `alimentos_refresco.py`, `tools/alimentos_refresca.py` | El lector del BCRP, las reglas de la renovación (sin red) y quien hace los pedidos |
+| `publico/alimentos-renueva.js` | Trae los archivos, los vuelve a pedir y dice cuándo se revisaron |
 | `publico/alimentos-periodos.js` | El mismo documento en otro periodo, y cómo se nombra cada uno |
 | `publico/alimentos-indicadores.js` | Los indicadores hechos y las fórmulas. Sin HTML |
 | `publico/alimentos-armador.js`, `alimentos-generales.js`, `alimentos-tabla.js` | El formulario, la franja y la lista con sus columnas |
 | `mandos-suyos.js` | Indicadores y fórmulas en la ventana de cualquier subpestaña ([cómo se usa](subpestanas.md#con-periodo-indicadores-y-fórmulas)) |
 
     node --test python/tests/js/tablero-alimentos-periodos.test.mjs
-    cd python && python -m pytest tests/test_tablero_alimentos_periodos.py
-    cd python && python -m pytest -m browser --site-dir=../public tests/test_tablero_alimentos_mandos.py
+    cd python && python -m pytest tests/test_tablero_alimentos_periodos.py tests/test_tablero_alimentos_refresco.py
+    cd python && python -m pytest -m browser --site-dir=../public tests/test_tablero_alimentos_mandos.py tests/test_tablero_alimentos_renueva.py
