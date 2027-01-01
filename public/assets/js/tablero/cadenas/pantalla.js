@@ -108,7 +108,7 @@ function pagina(e) {
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
     <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada al ${fechaCorta(a.cortes.fecha)}: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}${a.viejo ? html`<span>El último reporte de vías que llegó es del ${fechaCorta(a.camino.fecha)}: ya no dice cómo están hoy.</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
-    ${sinMedir(a.enlaces)}</section>
+    ${sinMedir(a.enlaces, e.i === ultima(a) ? null : semanas[e.i])}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}${a.cortes ? losCortes(a.cortes, a.vias) : ''}
     <p>${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p></details>
   <p class="tb-nota">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;

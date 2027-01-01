@@ -356,6 +356,18 @@ test('un dato lleva su unidad: los cortes no son grados ni una estimación', () 
   assert.match(con({ id: 'lluvia', unidad: 'mm', hoy: { valor: null } }), /¿La lluvia\? Sin dato todavía$/);
 });
 
+test('al mirar setiembre no se lee lo de diciembre: cada cosa va como estaba esa semana, y la que no se contaba lo dice', () => {
+  const con = (x, fecha) => String(vistas.sinMedir([{ de: x.id, frase: '', nodo: { nombre: 'N', fuente: { institucion: 'MTC' }, ...x } }], fecha)).replace(/<[^>]+>/g, '');
+  const calor = { id: 'calor', unidad: '°C de mínima', serie: [['2026-12-13', 20], ['2026-12-20', 21], ['2026-12-27', 23]], usuales: [['2026-12-13', 16], ['2026-12-20', 17]], hoy: { valor: 23, fecha: '2026-12-27' }, normal: { valor: 18 } };
+  const vias = { id: 'vias', unidad: 'cortes', serie: [['2026-12-20', 4], ['2026-12-21', 5], ['2026-12-31', 22]], hoy: { valor: 22, fecha: '2026-12-31' }, normal: { valor: 2 } };
+  assert.match(con(calor, '2026-12-20'), /N: 21\u00a0°C, semana al 20 dic; lo usual, 17\u00a0°C$/);
+  assert.match(con(vias, '2026-12-20'), /4 cortes, al 20 dic$/); // ni el 5 del lunes siguiente, ni lo usual, que es de ahora
+  assert.match(con(vias, '2026-12-13'), /cerradas\? Sin dato de esa semana$/);
+  assert.match(con({ ...vias, serie: [['2026-12-13', 3], ['2026-12-31', 22]] }, '2026-12-20'), /Sin dato de esa semana$/); // el domingo anterior es otra semana
+  assert.match(con({ id: 'lluvia', unidad: 'mm', serie: [], hoy: { valor: null }, normal: null }, '2026-12-13'), /Sin dato todavía$/); // esta no se cuenta nunca
+  assert.match(con(vias), /22 cortes, al 31 dic; lo usual, 2 cortes$/);
+});
+
 test('en el mapa, un triángulo por provincia con corte; una que el mapa no conoce no lo rompe', () => {
   const pais = { width: 10, height: 10, lonLat: { lon0: -80, lat1: 0, k: 1, cos: 1 }, departments: [], points: { '0403': [3, 4] } };
   assert.equal(String(mapa(pais, [], 1, '', ['0403', '9999'])).match(/cad-triangulo/g).length, 1);

@@ -7,7 +7,7 @@ import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
 import { cien, comparado, CONTRA_SU_DIA, loOrdinario, SD, saltoEnSoles, segunda, respuesta, t } from './origen-dice.js';
 import { aviso, porOrigen, sigueLlegando } from './origen-caminos.js';
-import { contraSuDia, salto } from './origen-modelo.js';
+import { contraSuDia, enSemana, salto } from './origen-modelo.js';
 import { conArticulo, nombreDe } from './origen-nombres.js';
 
 const n = (v) => ((v ?? null) === null ? SD : fmtNumber(v));
@@ -96,8 +96,10 @@ const conUnidad = (x, v) => (EN[x.unidad] ?? ((y) => `${fmtNumber(y)} ${x.unidad
 const porSemana = ({ serie: l }) => l?.length > 1 && Date.parse(l.at(-1)[0]) - Date.parse(l.at(-2)[0]) === 6048e5;
 const estimado = (x) => (/^Estimaci/.test(x.fuente.institucion) ? ', estimado' : '');
 /** La cifra lleva su unidad y su fecha: al mirar octubre, lo de diciembre no es de octubre. */
-const medido = ({ nodo: x }) => (x.hoy.valor === null ? 'Sin dato todavía' : `${SOBRA.has(x.id) ? '' : `${x.nombre}: `}${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`);
-export const sinMedir = (enlaces) => html`<div class="cad-falta"><p><b>Lo que todavía no está medido</b></p><ul>${enlaces.map((e) => html`<li title="${e.frase}"><i aria-hidden="true"></i><span><b>${PREGUNTA[e.de] ?? e.nodo.nombre}</b> ${medido(e)}</span></li>`)}</ul></div>`;
+const medido = (x, falta) => (x.hoy.valor === null ? falta : `${SOBRA.has(x.id) ? '' : `${x.nombre}: `}${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`);
+/** ``fecha``: la semana que se mira, si no es la última. Entonces cada cosa va como estaba esa semana, y la que no se contaba lo dice. */
+const enEsa = (nodo, fecha) => (fecha ? medido(enSemana(nodo, fecha), nodo.hoy.valor === null ? 'Sin dato todavía' : 'Sin dato de esa semana') : medido(nodo, 'Sin dato todavía'));
+export const sinMedir = (enlaces, fecha = null) => html`<div class="cad-falta"><p><b>Lo que todavía no está medido</b></p><ul>${enlaces.map((e) => html`<li title="${e.frase}"><i aria-hidden="true"></i><span><b>${PREGUNTA[e.de] ?? e.nodo.nombre}</b> ${enEsa(e.nodo, fecha)}</span></li>`)}</ul></div>`;
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------
 

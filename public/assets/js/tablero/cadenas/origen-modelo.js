@@ -1,5 +1,6 @@
 // La cuenta de «¿De dónde dejó de llegar?»: qué mandó cada lugar, qué suele mandar en esa época y cuánto falta. Es una resta con cifras del SIEA:
 // no dice por qué, y ninguna palabra de aquí lo sugiere. Solo calcula; dibujar es de origen-vistas.js.
+import { sumaDias } from '../tiempo.js';
 
 /** Cuántas semanas se juntan. Cuatro va primero: una sola salta por un feriado (la de Navidad trae menos todos los años) y se lee como escasez. */
 export const VENTANAS = [4, 1];
@@ -81,6 +82,12 @@ export const feriado = (fecha) => Array.from({ length: 7 }, (_, k) => FERIADOS[n
 
 /** Lo usual de un nodo en una semana. ``usuales`` trae null donde no hay tres años con qué comparar: ahí no se sabe. */
 export const usualDe = ({ usuales = [], normal, hoy }, fecha) => new Map(usuales).get(fecha) ?? (fecha === hoy.fecha ? normal?.valor ?? null : null);
+/** El nodo como se leía la semana que termina en ``fecha``: su último dato de esos siete días, o ninguno. El de otra semana no la explica. */
+export function enSemana(nodo, fecha) {
+  const desde = sumaDias(fecha, -6), [dia, valor] = (nodo.serie ?? []).filter(([f, v]) => f >= desde && f <= fecha && v !== null).at(-1) ?? [fecha, null];
+  const usual = new Map(nodo.usuales).get(dia) ?? null;
+  return { ...nodo, hoy: { valor, fecha: dia }, normal: usual === null ? null : { valor: usual } };
+}
 /** Un salto del precio en los días de después de la última semana entera, en %: desde aquí es otra noticia, y callarlo sería contar una historia vieja. */
 const SALTO = 25;
 export function salto({ hoy, reciente: r }) {
