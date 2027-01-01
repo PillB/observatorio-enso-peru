@@ -35,7 +35,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_cosecha, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
+from . import alzas, caras_hoy, cultivos_cosecha, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -285,6 +285,17 @@ def _deja_sustitutos(datos: Path, rama: Path, ahora: datetime) -> str:
     return sustitutos.hasta_cuando(datos, _ayer(ahora))
 
 
+def _deja_caras(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Los que llevan un mes o más al doble de lo usual. Si este año ya no se parece a los otros, la frase se va y el estado lo dice; con otra falla queda lo anterior, que caduca en dos semanas."""
+    try:
+        parte = caras_hoy.arma(datos, _ayer(ahora))
+    except caras_hoy.YaNoCabe:
+        _deja_parte(rama, "caras", {"caras": []})
+        raise
+    _deja_parte(rama, "caras", parte)
+    return caras_hoy.hasta_cuando(_ayer(ahora)).isoformat()
+
+
 def _ayer(ahora: datetime) -> date:
     """En Lima. El día de hoy está a medio informar."""
     return ahora.astimezone(LIMA).date() - timedelta(days=1)
@@ -444,7 +455,7 @@ def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
 CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
-              ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos))
+              ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos), ("caras", "Cuánto dura un precio al doble", _deja_caras))
 #: El renglón del estado que no se llama como su archivo.
 PARTE_DE = {"pronostico": "pronosticos"}
 #: Lo que hace la ronda por su cuenta. Su renglón no dice si alguna fuente respondió.

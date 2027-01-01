@@ -23,9 +23,15 @@ const tendrianQueTraer = (falta, papa, raices) => {
 };
 const nuncaTrajeronTanto = (f, papa, raices) => esFecha(f.record?.hasta) && f.record.toneladas > 0 && tendrianQueTraer(f.toneladas, papa, raices) > f.record.toneladas - NADA.toneladas;
 const PRECIO = /al por mayor en Lima/u, NO_ALCANZA = /no alcanzan/u;
-const lasDosMitades = (f) => /energía cuesta/u.test(f?.titular ?? '') && NO_ALCANZA.test(f.titular) && NO_ALCANZA.test(f.falta ?? '') && f.energia && (f.kilo === null || PRECIO.test(f.kilo ?? ''));
-/** El porcentaje que dice la frase es el de las toneladas de al lado. */
-const dicenLoMismo = (x, raices) => Math.abs(Number(/(\d+) % más/u.exec(x.frases.falta)?.[1]) - (100 * x.falta.toneladas) / raices.reduce((s, c) => s + c.toneladas, 0)) <= 1;
+const lasDosMitades = (f) => /mismas calorías cuestan/u.test(f?.titular ?? '') && NO_ALCANZA.test(f.titular) && NO_ALCANZA.test(f.falta ?? '') && f.energia && (f.kilo === null || PRECIO.test(f.kilo ?? ''));
+/** Las toneladas de la frase son las de al lado, a la centena y en su orden: lo que faltó, lo que llegó de los dos, lo que bastaría y lo más que ha llegado (desde 2019). */
+const cifras = (t) => (t.replace(/(\d)\.(\d{3})/gu, '$1$2').match(/\d+/gu) ?? []).map(Number).filter((n) => n !== 2019).slice(-4);
+const dicenLoMismo = (x, papa, raices) => {
+  const son = [x.falta.toneladas, raices.reduce((s, c) => s + c.toneladas, 0), tendrianQueTraer(x.falta.toneladas, papa, raices), x.falta.record.toneladas], dice = cifras(x.frases.falta);
+  return son.every((v, i) => Math.abs(v - dice[i]) <= 50 + NADA.toneladas);
+};
+/** Lo que se dice del arroz y del olluco es cierto con los precios de al lado. */
+const siguenCiertas = ({ arroz, olluco }, de, raices) => (!arroz || raices.every((c) => de('arroz')?.energia < c.energia)) && (!olluco || de('olluco')?.energia > de('papa').energia);
 const sinCausa = (frases) => Object.values(frases).every((t) => t === null || (typeof t === 'string' && !CAUSA.test(t)));
 
 export function sustituto(x, doc) {
@@ -37,5 +43,5 @@ export function sustituto(x, doc) {
   exige(raices.every((c) => c.energia <= CONVIENE * papa.energia + NADA.soles), 'K16', `${donde}: la misma energía no cuesta menos de la mitad`);
   exige(nuncaTrajeronTanto(x.falta, papa, raices), 'K16', `${donde}: dice que no alcanza y alguna vez llegó eso o más`);
   exige(lasDosMitades(x.frases) && sinCausa(x.frases), 'K16', `${donde}: dice que es más barato sin decir que no alcanza, no dice de qué precio habla, o cuenta una causa`);
-  exige(dicenLoMismo(x, raices), 'K16', `${donde}: cuánto más harían falta no sale de las toneladas que trae`);
+  exige(dicenLoMismo(x, papa, raices) && siguenCiertas(x.frases, de, raices), 'K16', `${donde}: una frase no sale de las toneladas o de los precios que trae`);
 }
