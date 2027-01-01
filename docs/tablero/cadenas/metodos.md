@@ -434,6 +434,24 @@ como cálidos, igual que el ENFEN. Quien valida lo repitió: «no se ve que dure
 * **Lo usual son dos años.** Con uno solo de los dos, de abril a junio sale de 51 a 105 % más. En todo el país ([cuadro 12.25](https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap12/cap12025.htm)) empieza el mismo mes, sube menos (de 25 a 40 %) y dura hasta setiembre: no se ponen juntos.
 * **De afuera, el mismo momento:** en cuatro El Niño costeros fuertes, los alimentos frescos llegan a lo más alto al terminar el primer año ([FMI 2025/144](https://www.imf.org/en/publications/wp/issues/2025/07/25/building-macroeconomic-resilience-to-natural-disasters-and-persistent-temperature-changes-568891)).
 
+**¿Por qué costó el doble, si el país cosechó más papa?** Lo preguntaron cuatro de cuatro lectores. El total del año esconde los meses ([INEI, 24 informes mensuales](https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0129/C1-202.htm),
+cuadro 1.202; la regla se escribió antes de abrirlos):
+
+| Papa, todo el país, miles de t | 1996 | 1997 | 1998 | 1998 contra 1997 |
+|---|---|---|---|---|
+| Todo el año | | 2 397 | 2 589 | +8 % |
+| Enero a abril | | 862 | 1 251 | **+45 %** |
+| Mayo y junio | 930 | 905 | 676 | −25 % |
+| **Julio a setiembre, cuando costó más** | 240 | 274 | 201 | **−27 %** |
+| Octubre a diciembre | 385 | 356 | 462 | +30 % |
+
+* **La cosecha vino antes.** Con las hectáreas sale igual: 48 % más de enero a abril y 26 % menos de julio a setiembre. Eso quita la contradicción.
+* **No prueba que por eso costara el doble,** y la pantalla no lo dice. En marzo y abril ya costaba 1,45 y 1,63 veces lo usual, con 44 % más de cosecha. A ese mercado entró solo 6,5 % menos de julio a setiembre que en 1995 a 1997: ni con la cifra más alta de los
+  estudios alcanza para más de un tercio. Y en once años de ahora (2013, 2014 y 2018 a 2026) cosechar menos en esos meses no va con papa más cara.
+* **Lo de más fue lejos de Lima:** en el año, La Libertad 93 % más y Cajamarca 30 % más; Huánuco 14 % menos y Junín 6 % menos. Los departamentos que hoy dan la papa de Lima, pesados por lo que mandan, quedan iguales (−0,5 %).
+* **No venía cara:** de julio a setiembre de 1997 costaba de 1,19 a 1,27 veces lo usual. Pero 1995 fue muy barato, y el «más del doble» se apoya en él: contra 1997 solo es casi el doble (1,9).
+* **Sin dato:** la cosecha por mes de cada departamento, así que no se puede decir si falló la costa. En junio y julio el INEI nombra lugares de la sierra.
+
 ### Cómo se va sola
 
 **Este año puede ser distinto, y hay señales.** De las 10 del examen, seis ya cumplieron un año, y ese día las seis estaban sobre lo usual: de 1,5 a 3,9 veces. Nunca hubo 18 comienzos en cinco meses. Por eso la frase no espera a que alguien la saque:
