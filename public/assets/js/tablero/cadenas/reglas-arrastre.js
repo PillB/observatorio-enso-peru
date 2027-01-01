@@ -40,6 +40,10 @@ function loEsperado(c, hoy, donde) {
 /** Lo que se dijo para 2027 se va entero al vencer: una fecha de vuelta o una segunda opinión sin la cifra no se entienden. */
 const sinSobras = (c) => !c.otrosEsperado && !c.vuelve && !c.porDuracion && !(c.partes ?? []).some((p) => p.esperado);
 
+/** «El país crece, pero menos que sin El Niño» solo vale si crece, con lo que se espera de un año que la caja trae y de quien lo calculó. Sus cifras son ese año y ese total. */
+const enDecimal = (v) => String(v).replace('.', ',');
+const suContraste = ({ ultimo: { valor, sinElNino: t }, esperado: e, partes }) => valor > 0 && Boolean(e) && escrito(t) && t.includes(quienEs(e)) && (partes ?? []).some((p) => p.esperado && t.match(/\d+(?:,\d+)?/gu)?.join(' ') === `${p.ano} ${enDecimal(p.total)}`);
+
 /** Lo último medido trae su propia unidad: no va en la misma escala que lo que se espera. */
 function loUltimo(u, hoy, donde) {
   exige(num(u.valor) && escrito(u.unidad, u.que, u.quien) && MES.test(u.mes) && u.mes < hoy.slice(0, 7) && enlaceWeb(u.url), 'K25', `${donde}: lo último medido no dice cuánto, de qué mes o quién lo mide`);
@@ -56,6 +60,7 @@ function caja(c, hoy) {
   exige((c.vuelve ?? []).every((v) => conFuente(v) && escrito(v.dice) && MES.test(v.desde)), 'K25', `${donde} dice cuándo se recupera y no quién lo dijo`);
   exige((c.partes ?? []).every((p) => suma(p) && suTotal(c)(p)), 'K25', `${donde}: sus partes no suman el total de ese año`);
   if (c.ultimo) loUltimo(c.ultimo, hoy, donde);
+  exige(c.ultimo?.sinElNino === undefined || suContraste(c), 'K25', `${donde}: dice que crece menos, y no crece o esa cifra no es la que se espera`);
   if (c.esperado) loEsperado(c, hoy, donde);
   else exige(sinSobras(c), 'K25', `${donde} ya no dice cuánto se espera, y le quedó algo de 2027`);
 }

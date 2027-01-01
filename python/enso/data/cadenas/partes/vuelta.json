@@ -58,9 +58,21 @@
     },
     {
      "id": "anchoveta",
-     "que": "La pesca de anchoveta para harina",
-     "dice": "Bajó de 4,3 a 2,0 millones de toneladas en 2023, y en 2024 fueron 4,6.",
+     "que": "La pesca de anchoveta, casi toda para harina",
+     "dice": "Bajó de 5,9 a 1,2 millones de toneladas en 1998, y en 1999 fueron 6,7. Bajó de 4,3 a 2,0 en 2023, y en 2024 fueron 4,6.",
      "cifras": [
+      {
+       "valor": 5.9,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 1.2,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 6.7,
+       "unidad": "millones de toneladas"
+      },
       {
        "valor": 4.3,
        "unidad": "millones de toneladas"
@@ -77,10 +89,22 @@
      "estado": "volvio",
      "meses": 12,
      "desde": "golpe",
-     "evento": "2023",
+     "evento": "1998 y 2023",
      "lugar": "Perú",
      "clase": "medido",
      "fuentes": [
+      {
+       "quien": "INEI, «Compendio de estadísticas económicas y financieras 1997-98», cuadro 3.5, con datos del Ministerio de Pesquería",
+       "fecha": "1999",
+       "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap03/cap0305.htm",
+       "cita": "ANCHOVETA 3 080 992 4 869 966 7 009 534 9 800 223 6 558 108 7 463 147 5 927 599 1 206 322"
+      },
+      {
+       "quien": "FAO, captura mundial, edición 2025.1.0",
+       "fecha": "2025-03",
+       "url": "https://www.fao.org/fishery/static/Data/Capture_2025.1.0.zip",
+       "cita": "Anchoveta, Perú, en toneladas: 1998, 1 206 322; 1999, 6 740 225"
+      },
       {
        "quien": "Ministerio de la Producción, en las series del Banco Central (RD15515DA)",
        "fecha": "2026-04-30",

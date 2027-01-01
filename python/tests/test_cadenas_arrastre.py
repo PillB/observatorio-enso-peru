@@ -94,6 +94,31 @@ def test_la_caja_que_solo_trae_lo_contado_pasa_a_su_frase_de_antes_cuando_eso_ve
     assert _de(queda, "dengue") == {"id": "dengue", "columna": 0, "dice": "En 2023 hubo 8", "diceAntes": "En 2023 hubo 8", "antes": {"valor": 8}}
 
 
+@pytest.fixture
+def pais():
+    """Lo que el Banco Central espera que El Niño le quite al país en dos años, con cifras inventadas, y lo último medido."""
+    return _caja("pais", 4, partes=[{"ano": 1998, "total": 9.9}, {"ano": 2026, "total": 0.7, "esperado": True}, {"ano": 2027, "total": 0.8, "esperado": True}],
+                 esperado={"valor": -0.8, "quien": "Banco Central (BCRP), en un diario", "vence": {"fecha": "2027-03-31"}}, ultimo={"valor": 2.5, "vence": "2027-04-15"})
+
+
+def test_el_pais_crece_pero_menos_que_sin_el_nino_y_la_frase_se_va_con_lo_que_se_esperaba(cadena, pais):
+    _de(cadena, "pais").update(pais)
+    cadena["cajas"] += [_caja(f"mar-{n}", 0, "2027-12-31") for n in range(6)]
+    (con,) = _hoy(cadena, "2027-03-31")
+    assert _de(con, "pais")["ultimo"] == {**pais["ultimo"], "sinElNino": "El país crece, pero menos que sin El Niño: en 2026, 0,7 puntos menos, según el Banco Central."}
+    assert _hoy(con, "2027-03-31") == [con], "publicarla otra vez no la cambia"
+    (queda,) = _hoy(con, "2027-04-01")
+    assert _de(queda, "pais")["ultimo"] == pais["ultimo"]
+
+
+@pytest.mark.parametrize("cambia", [{"ultimo": {"valor": 0, "vence": "2027-04-15"}}, {"ultimo": {"valor": -0.1, "vence": "2027-04-15"}}, {"partes": [{"ano": 1998, "total": 9.9}]},
+                                    {"esperado": {"valor": -0.8, "quien": "Ministerio de Economía", "vence": {"fecha": "2027-03-31"}}}])
+def test_si_el_pais_no_crece_o_no_lo_dijo_el_banco_central_no_hay_frase(cadena, pais, cambia):
+    _de(cadena, "pais").update({**pais, **cambia})
+    (con,) = _hoy(cadena)
+    assert "sinElNino" not in _de(con, "pais")["ultimo"]
+
+
 def test_sin_cadena_no_se_inventa_una_y_lo_suelto_no_llega_a_la_pagina(cadena):
     assert a.al_dia({"ultimos": [1], "otra": 1}, "2027-01-01") == {"otra": 1}
     assert a.al_dia({"arrastre": [cadena], "ultimos": [], "otra": 1}, "2027-01-01") == {"otra": 1, "arrastre": [cadena]}
@@ -114,7 +139,7 @@ def test_la_parte_de_verdad_trae_su_frase_sin_2027_o_dice_que_no_tiene():
 
 #: La huella de lo que la validación firmó, palabra por palabra y cifra por cifra: la parte con ``firma`` vacía, las claves en orden y sin espacios. Si cambia algo, se borra la firma, se
 #: vuelve a pedir y la huella nueva la da quien firma.
-FIRMADO = "fa5c75bc56d7229a9c814060432199078b56104ca81565c9e65e98b0e7b55def"
+FIRMADO = "bae4ce7c2839f5480f979fd65da17c814379c93c50432fb178113c0ea227c30f"
 
 
 def _huella(parte):
@@ -128,3 +153,10 @@ def test_la_firma_vale_solo_para_el_texto_que_se_firmo():
     assert [bool(x["firma"]) for x in parte["arrastre"]] == [_huella(parte) == FIRMADO]
     parte["arrastre"][0]["cajas"][0]["dice"] += " "
     assert _huella(parte) != FIRMADO
+
+
+def test_la_frase_del_pais_es_la_que_se_firmo():
+    """Con la parte de verdad y su última medida: la frase firmada, letra por letra."""
+    partes = {**json.loads(PARTE.read_text(encoding="utf-8")), **json.loads(PARTE.with_name("ultimos.json").read_text(encoding="utf-8"))}
+    (x,) = a.al_dia(partes, "2027-01-01")["arrastre"]
+    assert _de(x, "pbi")["ultimo"]["sinElNino"] == "El país crece, pero menos que sin El Niño: en 2026, 1,1 puntos menos, según el Banco Central."
