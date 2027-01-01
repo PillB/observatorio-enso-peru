@@ -251,21 +251,22 @@ def _arboles(con_mayor: bool, vista: Vista, p: Pregunta) -> np.ndarray:
     return _sale(m, entre(np.stack([lgb.train({**AJUSTES, "alpha": t}, datos, RONDAS).predict(m.x[:, -1]) for t in CON_NOTA], -1), p.niveles))
 
 
-def modelos() -> dict[str, Modelo]:
-    return {"nada": partial(_regla, 0.0), "ultimo": partial(_regla, 1.0),
-            **{n + cual: partial(de, con) for n, de in (("lineal", _lineal), ("arboles", _arboles)) for con, cual in ((True, ""), (False, SIN))}}
-
-
+MODELOS: dict[str, Modelo] = {
+    "nada": partial(_regla, 0.0), "ultimo": partial(_regla, 1.0),
+    **{n + cual: partial(de, con) for n, de in (("lineal", _lineal), ("arboles", _arboles)) for con, cual in ((True, ""), (False, SIN))}}
 SIMPLES = ("nada", "ultimo")
 MEDIAS = {"junta": ("ultimo", "lineal", "arboles"), f"junta{SIN}": ("ultimo", f"lineal{SIN}", f"arboles{SIN}")}
 
 
 # --- Poner nota ------------------------------------------------------------------------------------------------------------
 
-def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4) -> banco.Corrida:
-    c = banco.repite(t, modelos(), lunes, pregunta(), procesos)
-    for nombre, cuales in MEDIAS.items():
-        c = banco.promedia(c, nombre, cuales)
+def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4, cuales: Sequence[str] = (*MODELOS, *MEDIAS)) -> banco.Corrida:
+    """``cuales``, con los dos anchos. ``ultimo`` va siempre: es lo que se dice donde otro calla."""
+    medias = {m: MEDIAS[m] for m in cuales if m in MEDIAS}
+    sueltos = dict.fromkeys(["ultimo", *(x for m in cuales for x in medias.get(m, (m,)))])
+    c = banco.repite(t, {m: MODELOS[m] for m in sueltos}, lunes, pregunta(), procesos)
+    for nombre, suyos in medias.items():
+        c = banco.promedia(c, nombre, suyos)
     c, chica = banco.suple(c, "ultimo"), t.solo_de(pregunta().objetivos)
     return banco.desde(banco.une(que_corrige(c, chica), que_corrige_lo_propio(c, chica)))
 

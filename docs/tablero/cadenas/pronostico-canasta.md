@@ -114,6 +114,20 @@ entre las que sí cumplen: es la que iría a la pantalla si no hubiera modelo.
 * **Sí:** «en tal departamento lo básico costaría de A a B % más en las próximas cuatro semanas; lo más probable, C %», y qué departamentos tienen el rango más alto.
 * **No:** «tal departamento tiene 20 % de probabilidad de pasar a crítico», ni una lista de departamentos que pasarán de 10 %. Si el corte de 10 % cae dentro del rango de 80 %, se puede decir que el rango llega hasta ahí.
 
+## Cada lunes, sin que nadie lo toque
+
+```
+python -m enso.cadenas.pronostico_canasta_sello CARPETA RAMA 2027-01-04
+```
+
+Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lunes>.json` y deja `partes/canasta.json` para la pantalla. Tarda unos dos minutos. Va aparte del sello de los precios a propósito: si uno falla, el
+otro sale igual. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
+
+* **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale en `faltan`, con su motivo.
+* **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
+  Hoy no hay firma: todo sale con `publicable: false`.
+* **Siempre se sella también `ultimo+propio`,** la regla que iría sin modelo. Así cada semana se sabe si el modelo le sigue ganando.
+
 ## Con qué se paga
 
 * **Precisión por honestidad:** el ancho por departamento falla 2 a 3 % más que el común, a cambio de no quedarse corto en Piura, Cajamarca y Ucayali.

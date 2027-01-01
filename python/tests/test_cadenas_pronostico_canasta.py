@@ -168,7 +168,7 @@ def test_el_mayorista_pesa_por_lo_que_se_gasta_en_cada_alimento():
 # --- Los modelos -----------------------------------------------------------------------------------------------------------
 
 def _corre(t, cuales):
-    hay = canasta.modelos()
+    hay = canasta.MODELOS
     q, _, fallas = banco.corre(t, HOY, {m: hay[m] for m in cuales}, canasta.pregunta())
     assert not fallas
     return dict(zip(cuales, q[:, :, 0]))
@@ -218,7 +218,7 @@ def test_lineal_aprende_que_un_mes_caro_vuelve_a_lo_de_siempre():
     fila = {c: n for n, c in enumerate(("03", "04", "0402", "0403", "15", "20"))}
     t = _tabla(lambda a, c, d: 4.0 if a == "papa" and azar[fila[c], (d - INICIO).days // 7] else 2.0)
     lunes = [HOY - 2 * n * SEMANA for n in range(12, -1, -1)]
-    c = banco.repite(t, {m: canasta.modelos()[m] for m in ("nada", "ultimo", "lineal")}, lunes, canasta.pregunta())
+    c = banco.repite(t, {m: canasta.MODELOS[m] for m in ("nada", "ultimo", "lineal")}, lunes, canasta.pregunta())
     nada, ultimo, lineal = np.nanmean(banco.pon_notas(c, t).perdida, axis=(1, 2, 3))
     # Con semanas al azar, la teoría da 0,71 de lo que falla «nada».
     assert lineal < 0.85 * nada and lineal < 0.85 * ultimo
@@ -229,7 +229,7 @@ def test_la_corrida_trae_los_dos_anchos_y_las_medias_de_tres(con_ondas):
     t = Tabla([*con_ondas, *canasta.resultados(Tabla(con_ondas))])
     c = canasta.corre(t, [HOY - SEMANA, HOY], procesos=1)
     hechos = {m: c.cuantiles[k, ..., 9] for k, m in enumerate(c.modelos)}
-    assert set(hechos) == {m + como for m in (*canasta.modelos(), *canasta.MEDIAS) for como in ("+corrige", "+propio")}
+    assert set(hechos) == {m + como for m in (*canasta.MODELOS, *canasta.MEDIAS) for como in ("+corrige", "+propio")}
     for cual in ("", "-sin-mayorista"):
         tres = [hechos[m + "+propio"] for m in ("ultimo", "lineal" + cual, "arboles" + cual)]
         assert np.allclose(hechos[f"junta{cual}+propio"], np.mean(tres, axis=0))
@@ -237,7 +237,7 @@ def test_la_corrida_trae_los_dos_anchos_y_las_medias_de_tres(con_ondas):
 
 def test_con_poca_historia_lo_dice():
     with pytest.raises(DatosNoSirven, match="casos para aprender; hacen falta 500"):
-        canasta.modelos()["nada"](_tabla(_ondas).vista(INICIO + 60 * SEMANA), canasta.pregunta())
+        canasta.MODELOS["nada"](_tabla(_ondas).vista(INICIO + 60 * SEMANA), canasta.pregunta())
 
 
 # --- La probabilidad de pasar ----------------------------------------------------------------------------------------------
