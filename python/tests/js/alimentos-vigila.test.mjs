@@ -1,4 +1,4 @@
-// Vigilancia de los datos de «Alimentos» (.github/scripts/alimentos-vigila.cjs) con un `github` de mentira.
+// Vigilancia de los datos de «Alimentos» (.github/scripts/alimentos-vigila.cjs) con un `github` y un sitio de mentira.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
@@ -8,12 +8,15 @@ const AHORA = Date.parse('2027-01-10T12:00:00Z');
 const hace = (horas) => new Date(AHORA - horas * 36e5).toISOString();
 const fuente = (nombre, falla = null) => ({ id: nombre, nombre, hasta: '2027-01-08', falla: falla && { causa: 'rechaza', que: 'La fuente rechaza el pedido', quien: 'El equipo: probar desde el Perú', detalle: 'x, HTTP 403', desde: hace(1), ...falla } });
 const doc = (revisado, ...fuentes) => ({ revisado: hace(revisado), fuentes });
-const error = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
 
-async function mira(rama, issues = []) {
+async function mira(sitio, issues = []) {
   const hechos = [];
+  const fetch = async (url) => {
+    assert.equal(String(url), 'https://s.test/data/alimentos/estado.json');
+    if (sitio instanceof Error) throw sitio;
+    return sitio instanceof Response ? sitio : new Response(typeof sitio === 'string' ? sitio : JSON.stringify(sitio));
+  };
   const github = { rest: {
-    repos: { getContent: async (p) => { assert.equal(`${p.ref}/${p.path}`, 'data-alimentos/estado.json'); if (rama instanceof Error) throw rama; return { data: typeof rama === 'string' ? rama : JSON.stringify(rama) }; } },
     issues: {
       listForRepo: async () => ({ data: issues.filter((i) => i.state !== 'closed') }),
       create: async (p) => { hechos.push('abre'); issues.push({ number: 7, ...p }); },
@@ -21,7 +24,7 @@ async function mira(rama, issues = []) {
       update: async (p) => { hechos.push(p.state || 'actualiza'); Object.assign(issues.find((i) => i.number === p.issue_number), p); },
     },
   } };
-  await run({ github, context: { repo: { owner: 'o', repo: 'r' } }, core: { info() {} }, ahora: AHORA });
+  await run({ github, context: { repo: { owner: 'o', repo: 'r' } }, core: { info() {} }, fetch, env: { SITE_URL: 'https://s.test' }, ahora: AHORA });
   return { hechos, issues };
 }
 
@@ -46,9 +49,12 @@ test('un solo issue: no repite, lo pone al día y lo cierra cuando volvió', asy
   assert.deepEqual((await mira(doc(0.2, fuente('SIEA')), issues)).hechos, ['comenta', 'closed']);
 });
 
-test('antes de que exista la rama calla, y no poder leerla no se toma por silencio', async () => {
-  assert.deepEqual((await mira(error(404))).hechos, []);
-  await assert.rejects(mira(error(500)), /500/);
+test('si el sitio no da el estado también avisa: la página tampoco sabría cuándo se revisó', async () => {
+  for (const [sitio, dice] of [[new Response('No se sabe cuándo se revisó', { status: 503 }), /`HTTP 503`/], [new TypeError('red'), /`red`/]]) {
+    const { hechos, issues } = await mira(sitio);
+    assert.deepEqual(hechos, ['abre']);
+    assert.match(issues[0].body, dice);
+  }
 });
 
 test('lo que dijo la fuente no puede cerrar otro issue ni nombrar a nadie', async () => {

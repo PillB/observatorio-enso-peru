@@ -1,0 +1,35 @@
+/* Camas de hospital (#/publico/camas). Los colores son los del mapa: gris, amarillo, ámbar y rojo, con los cortes de «Camas ocupadas». */
+[data-subpestana=camas] .cam-pais { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-size: 1.1rem; }
+[data-subpestana=camas] .cam-pais .tb-cuenta { font-size: 1.9rem; }
+[data-subpestana=camas] .cam-vieja { background: none; color: var(--fg); border: 1px solid var(--line); }
+[data-subpestana=camas] .cam-zonas { list-style: none; margin: 0; padding: 0; }
+[data-subpestana=camas] .cam-zona { padding: 0.35rem 0; border-top: 1px solid var(--line-2); }
+[data-subpestana=camas] .cam-zona:first-child { border-top: 0; }
+[data-subpestana=camas] .cam-zona h3 { font-size: 1.05rem; }
+[data-subpestana=camas] .cam-grande .tb-cuenta { font-size: 1.5rem; }
+[data-subpestana=camas] .cam-zona dl { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; margin: 0.15rem 0; font-size: 0.85rem; }
+[data-subpestana=camas] .cam-zona dl div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; }
+[data-subpestana=camas] .cam-zona dd { margin: 0; }
+[data-subpestana=camas] .cam-zona dd .tb-cuenta { font-size: 0.95rem; }
+[data-subpestana=camas] .tb-mapa-caja { flex: 1 1 20rem; min-height: min(20rem, 34vh); }
+[data-subpestana=camas] .cam-elige { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+[data-subpestana=camas] .cam-elige select { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 8px; min-height: 2.2rem; padding: 0 0.5rem; max-width: 100%; }
+[data-subpestana=camas] .cam-elige option { color: #0a0a0a; background: #ffffff; }
+[data-subpestana=camas] .cam-corre { overflow: auto; flex: 1 1 20rem; min-height: min(20rem, 34vh); }
+[data-subpestana=camas] .cam-tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+[data-subpestana=camas] .cam-tabla :is(th, td) { padding: 0.15rem 0.3rem; border-bottom: 1px solid var(--line-2); text-align: center; }
+[data-subpestana=camas] .cam-tabla th:first-child { text-align: left; }
+[data-subpestana=camas] .cam-tabla thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-elev); }
+[data-subpestana=camas] .cam-tabla small { display: block; color: var(--fg-2); font-weight: 400; }
+[data-subpestana=camas] .cam-marcada > * { background: var(--bg-sunk); }
+@media (height < 740px) and (width >= 1100px) { /* en una portátil baja, el nombre de la zona y su cifra van en un renglón */
+  [data-subpestana=camas] .cam-zona { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.6rem; padding: 0.2rem 0; }
+  [data-subpestana=camas] .cam-zona :is(h3, p) { margin: 0; }
+  [data-subpestana=camas] .cam-zona :is(dl, .tb-nota) { grid-column: 1 / -1; margin: 0; }
+  [data-subpestana=camas] .cam-grande .tb-cuenta { font-size: 1.2rem; }
+}
+@media (width < 480px) {
+  [data-subpestana=camas] .cam-tabla { font-size: 0.78rem; }
+  [data-subpestana=camas] .cam-tabla :is(th, td) { padding: 0.15rem 0.1rem; }
+}
+@media print { [data-subpestana=camas] .cam-corre { overflow: visible; } }

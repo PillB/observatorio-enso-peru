@@ -39,7 +39,7 @@ expect = pytest.importorskip("playwright.sync_api").expect
 
 CLAVE = "enso-tablero-preferencias-v1"
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}, "marcas": False, "texto": 3, "estilo": "actual", "modo": "", "efectos": [], "periodo": "hoy", "lectura": {}, "pantallas": {}}
+BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}, "marcas": False, "cinta": True, "texto": 3, "estilo": "actual", "modo": "", "efectos": [], "periodo": "hoy", "lectura": {}, "pantallas": {}}
 #: Las secciones de la página por su lugar en la pantalla: arriba antes que abajo, izquierda antes que derecha.
 A_LA_VISTA = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [data-seccion]')].map((e) => ({ id: e.dataset.seccion, r: e.getBoundingClientRect() }))
   .sort((a, b) => Math.abs(a.r.top - b.r.top) > 4 ? a.r.top - b.r.top : a.r.left - b.r.left).map((x) => x.id)"""
@@ -987,7 +987,7 @@ def test_la_ventana_y_las_tiras_cumplen_wcag_segun_axe(abre, tema, ancho, alto):
 
 
 #: Dónde queda el texto de cada parte de la cabecera, no su caja: lo que se sale de la suya también se encima.
-TEXTOS_CABECERA = """() => [...document.querySelectorAll('.tb-cab-1 > h1, .tb-segun span, .tb-cab-1 > :is(.tb-personal, .tb-ejemplo-g)')].map((e) => {
+TEXTOS_CABECERA = """() => [...document.querySelectorAll('.tb-cab-1 > h1, .tb-cab-1 > :is(.tb-personal, .tb-ejemplo-g)')].map((e) => {
   const r = document.createRange(); r.selectNodeContents(e); const { left, right, top, bottom } = r.getBoundingClientRect(); return { que: e.textContent.slice(0, 30), left, right, top, bottom, cortado: e.scrollWidth > e.clientWidth }; })"""
 
 
@@ -1021,16 +1021,15 @@ RENGLONES_TITULAR = """() => { const h = document.querySelector('.tb-cab-1 > h1'
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho", [1100, 1280, 1366, 1440, 1920])
 @pytest.mark.parametrize("solo_interno", [True, False])
-def test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima(abre, request, letra, ancho, solo_interno):
-    """«Vista personal: anchos propios» tapaba la hora de quien informa el titular (visto el 29 de diciembre de 2026)."""
+def test_con_vista_personal_y_etiquetas_largas_nada_de_la_cabecera_se_encima(abre, request, letra, ancho, solo_interno):
+    """«Vista personal: anchos propios» tapaba lo que tenía al lado (visto el 29 de diciembre de 2026)."""
     docs = _con_hechos_graves()
-    next(i for i in docs["externo"]["indicadores"] if i["id"] == "fallecidos-huaicos:PE")["nombre"] += " desde el 24/12"  # con su fecha, la fuente es más ancha que su sitio
     docs["prospectiva"]["demo"] = docs["prospectiva"]["demo"] and not solo_interno
     page, _ = abre(docs, ancho=ancho, alto=900, nav=request.getfixturevalue(letra))
     _pon(page, _vista(plegadas=["adentro"]))
     expect(page.locator(".tb-personal")).to_have_text("Vista personal: 1 plegada")
     son = page.evaluate(TEXTOS_CABECERA)
-    assert len(son) == 5, son
+    assert len(son) == 3, son
     assert not _encimados(son), son
     titular = page.evaluate(RENGLONES_TITULAR)
     assert titular["hay"] < 2.5 and titular["falta"] <= (1 if ancho == 1920 else 400), titular

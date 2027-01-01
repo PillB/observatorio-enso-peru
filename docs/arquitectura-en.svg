@@ -862,9 +862,9 @@
   </g>
   <g class="ar-edge" id="af-e-121" data-edge="121" data-from="tablero-sources" data-to="tablero-robot" tabindex="0">
     <title>121. Tablero sources → Tablero robot: today: what they say today. The robot reads each source with its own reader. A level outside the known scale is not guessed: that value is not shown and the reason is given.</title>
-    <path class="ar-e ar-e-data" d="M286 2058 L366 2058 Q372 2058 372 2052 L372 1824 Q372 1818 378 1818 L399 1818" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="1938" r="11"/>
-    <text class="ar-t" x="372" y="1941.8" font-size="10.5" text-anchor="middle">121</text>
+    <path class="ar-e ar-e-data" d="M286 2058 L366 2058 Q372 2058 372 2052 L372 1848 Q372 1842 378 1842 L399 1842" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1950" r="11"/>
+    <text class="ar-t" x="372" y="1953.8" font-size="10.5" text-anchor="middle">121</text>
   </g>
   <g class="ar-edge" id="af-e-122" data-edge="122" data-from="tablero-sources" data-to="peru-collector" tabindex="0">
     <title>122. Tablero sources → Peru collector: SINADEF file. The Minsa does not answer outside Peru. The machine counts deaths by month and department while the file downloads and keeps no line: each one is a person.</title>
@@ -874,15 +874,15 @@
   </g>
   <g class="ar-edge" id="af-e-123" data-edge="123" data-from="data-peru-branch" data-to="tablero-robot" tabindex="0">
     <title>123. data-peru branch → Tablero robot: today: death totals. The robot reads the SINADEF totals from the branch and compares the last closed month with the same month a year earlier. They are deaths of any cause: they carry no level or colour, and a count that is not credible is not published.</title>
-    <path class="ar-e ar-e-data" d="M744 246 L684 246 Q678 246 678 252 L678 1752 Q678 1758 672 1758 L631 1758" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="678" cy="1002" r="11"/>
-    <text class="ar-t" x="678" y="1005.8" font-size="10.5" text-anchor="middle">123</text>
+    <path class="ar-e ar-e-data" d="M744 246 L684 246 Q678 246 678 252 L678 1758 Q678 1764 672 1764 L631 1764" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="678" cy="1005" r="11"/>
+    <text class="ar-t" x="678" y="1008.8" font-size="10.5" text-anchor="middle">123</text>
   </g>
   <g class="ar-edge" id="af-e-124" data-edge="124" data-from="live-site" data-to="tablero-robot" tabindex="0">
     <title>124. Live site (SITE_URL) → Tablero robot: today: ENFEN and headlines. ENFEN&#x27;s status and the grouped headlines are taken from what this site already published, so the Tablero and the site do not say two different things.</title>
-    <path class="ar-e ar-e-data" d="M1434 696 L1362 696 Q1356 696 1356 702 L1356 852 Q1356 858 1350 858 L1086 858 Q1080 858 1080 864 L1080 1050 Q1080 1056 1074 1056 L1056 1056 Q1050 1056 1050 1062 L1050 1812 Q1050 1818 1044 1818 L631 1818" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="840.5" cy="1818" r="11"/>
-    <text class="ar-t" x="840.5" y="1821.8" font-size="10.5" text-anchor="middle">124</text>
+    <path class="ar-e ar-e-data" d="M1434 696 L1362 696 Q1356 696 1356 702 L1356 852 Q1356 858 1350 858 L1086 858 Q1080 858 1080 864 L1080 1050 Q1080 1056 1074 1056 L1056 1056 Q1050 1056 1050 1062 L1050 1836 Q1050 1842 1044 1842 L631 1842" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1050" cy="1449" r="11"/>
+    <text class="ar-t" x="1050" y="1452.8" font-size="10.5" text-anchor="middle">124</text>
   </g>
   <g class="ar-edge" id="af-e-125" data-edge="125" data-from="tablero-sources" data-to="tablero-models" tabindex="0">
     <title>125. Tablero sources → What is coming: rain, rivers, landslides and dengue: ECMWF, SONICS, SILVIA and CDC dengue page. The new ECMWF runs and SENAMHI&#x27;s models four times a day, and the CDC&#x27;s daily dengue page twice a day.</title>
@@ -910,9 +910,9 @@
   </g>
   <g class="ar-edge" id="af-e-129" data-edge="129" data-from="tablero-robot" data-to="tablero-api" tabindex="0">
     <title>129. Tablero robot: today → Tablero API (/api/tablero/*): today&#x27;s document, with a token. It only gets in if it is newer than the last one and has the minimum shape: a broken robot does not replace the last good document.</title>
-    <path class="ar-e ar-e-data" d="M631 1878 L1062 1878 Q1068 1878 1068 1884 L1068 2010 Q1068 2016 1074 2016 L1404 2016 Q1410 2016 1410 2022 L1410 2118 Q1410 2124 1416 2124 L1434 2124" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="849.5" cy="1878" r="11"/>
-    <text class="ar-t" x="849.5" y="1881.8" font-size="10.5" text-anchor="middle">129</text>
+    <path class="ar-e ar-e-data" d="M631 1914 L1062 1914 Q1068 1914 1068 1920 L1068 2010 Q1068 2016 1074 2016 L1404 2016 Q1410 2016 1410 2022 L1410 2118 Q1410 2124 1416 2124 L1434 2124" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="849.5" cy="1914" r="11"/>
+    <text class="ar-t" x="849.5" y="1917.8" font-size="10.5" text-anchor="middle">129</text>
   </g>
   <g class="ar-edge" id="af-e-130" data-edge="130" data-from="tablero-models" data-to="tablero-api" tabindex="0">
     <title>130. What is coming: rain, rivers, landslides and dengue → Tablero API (/api/tablero/*): what is coming, with a token. The document with rain, rivers and landslides for the coming days.</title>
@@ -1257,9 +1257,9 @@
     <a class="ar-annex" href="anexos/a3-en.svg" data-annex="a3"><title>Annex A3: n8n in the cloud (AWS): second copy and helper workflows</title><rect class="ar-tag" x="595.6" y="1463.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="1475.9" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="af-n-tablero-robot" data-node="tablero-robot">
-    <title>Tablero robot: today. On GitHub Actions it builds one document with what the institutions say today on thirteen topics, checks its contract and sends it to the Tablero. It does not go through the daily publication. A failed source stays &#x27;no data&#x27;, with the reason, and leaves the rest alone. GitHub runs it every 3.5 to 8 h; the n8n clock, once active, asks every hour.</title>
-    <rect class="ar-node ar-g-channels" x="399" y="1718.5" width="232" height="200.4" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="1726.5" width="4" height="184.4" rx="2"/>
+    <title>Tablero robot: today. On GitHub Actions it builds one document with what the institutions say today on thirteen topics, checks its contract and sends it to the Tablero. It does not go through the daily publication. A failed source stays &#x27;no data&#x27;, with the reason, and leaves the rest alone. The same program can run every 15 minutes on Google Cloud; GitHub then stays as the backup. GitHub runs it every 3.5 to 8 h; the n8n clock, once active, asks every hour.</title>
+    <rect class="ar-node ar-g-channels" x="399" y="1718.5" width="232" height="246" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="1726.5" width="4" height="230" rx="2"/>
     <text class="ar-t" x="411" y="1743" font-size="12.5">Tablero robot: today</text>
     <text class="ar-s" x="411" y="1766" font-size="11">On GitHub Actions it builds one</text>
     <text class="ar-s" x="411" y="1781.2" font-size="11">document with what the institutions</text>
@@ -1268,9 +1268,12 @@
     <text class="ar-s" x="411" y="1826.7" font-size="11">Tablero. It does not go through the</text>
     <text class="ar-s" x="411" y="1841.9" font-size="11">daily publication. A failed source</text>
     <text class="ar-s" x="411" y="1857.1" font-size="11">stays &#x27;no data&#x27;, with the reason, and</text>
-    <text class="ar-s" x="411" y="1872.2" font-size="11">leaves the rest alone.</text>
-    <text class="ar-m" x="411" y="1891.4" font-size="10.5">GitHub runs it every 3.5 to 8 h; the n8n</text>
-    <text class="ar-m" x="411" y="1905.9" font-size="10.5">clock, once active, asks every hour</text>
+    <text class="ar-s" x="411" y="1872.2" font-size="11">leaves the rest alone. The same</text>
+    <text class="ar-s" x="411" y="1887.4" font-size="11">program can run every 15 minutes</text>
+    <text class="ar-s" x="411" y="1902.6" font-size="11">on Google Cloud; GitHub then stays</text>
+    <text class="ar-s" x="411" y="1917.8" font-size="11">as the backup.</text>
+    <text class="ar-m" x="411" y="1937" font-size="10.5">GitHub runs it every 3.5 to 8 h; the n8n</text>
+    <text class="ar-m" x="411" y="1951.5" font-size="10.5">clock, once active, asks every hour</text>
     <a class="ar-annex" href="anexos/a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="588.3" y="1725.5" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="605.6" y="1738" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="af-n-data-peru-branch" data-node="data-peru-branch">

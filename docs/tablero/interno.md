@@ -29,7 +29,7 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 | `GET cifrado`, `POST cifrado` `{huella}` | `admin` | Cómo van los indicadores cifrados y con qué conexión se entra; con la huella de la copia guardada, cifra hasta 100 de los que ya estaban ([cifrado](cifrado.md)) |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
 | `POST ingesta/externo`, `POST ingesta/publico`, `POST ingesta/prospectiva`, `POST ingesta/tormentas`, `POST ingesta/radar` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los tres primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas y el de radar, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardar esos y el público se borra el anterior |
-| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdePublico", "horasDesdeTormentas", "horasDesdeRadar", "indicadoresLegibles"}` |
+| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdePublico", "horasDesdeTormentas", "horasDesdeRadar", "horasDesdeAlimentos", "indicadoresLegibles"}` |
 | `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 | `GET radar` | Público | El último documento `tablero-radar/1` ([tormentas](../tormentas.md#radar-a-2-horas-qué-se-dice-y-qué-no)) o `null`; con la misma caché |
 | `GET publico` | Público | El último `tablero-publico/1` tal cual: agua, vías, combustible, medicinas, precios y protestas. Lo arma el robot (`ext_publico.py`) y, al recibirlo, se rechaza entero si trae una fuente fuera de la lista de `functions/_lib/tablero-publico.js`, algo anotado a mano o un campo fuera del contrato. `null` si no hay documento; se guarda 60 s |
@@ -64,6 +64,9 @@ los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`,
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
 valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan las áreas.
 
+`ingesta/alimentos` recibe los archivos de «Alimentos» en un solo documento, y se conserva solo el último. La abre `TABLERO_NUBE_TOKEN`, el token de las lecturas de
+[Google Cloud](nube.md), que además abre `externo` y `publico`, y ninguna otra.
+
 `ingesta/tormentas` e `ingesta/radar` tienen su propio token, `TABLERO_TORMENTAS_TOKEN`: vive en la computadora que las calcula
 ([tormentas](../tormentas.md#el-reloj)) y no abre las otras dos. `ingesta/tormentas` acepta además `TABLERO_TORMENTAS_RESPALDO_TOKEN`, el del
 [respaldo al lado de n8n](../tormentas.md#el-respaldo-al-lado-de-n8n): está en un servidor ajeno y se puede anular sin parar a los otros. Un secreto que se borra deja de valer al terminar la
@@ -97,7 +100,7 @@ documento entero siempre sale con la lista; una copia guardada antes de ese día
 ### Levantarlo en local
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
-memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
+memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_NUBE_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
 `TABLERO_MODO` y `TABLERO_HECHOS`.
 
 ## La consola
@@ -141,7 +144,7 @@ en ese orden, separadas por punto y coma o copiadas de Excel.
 - **Son siempre de verdad.** Se guardan con `demo: false` aunque `TABLERO_MODO` siga en demostración; con `demo: true` se rechazan (409). Aquí tampoco va
   ninguna cifra: los ejemplos de las pruebas son inventados.
 - **No vencen.** El último valor, por su fecha y hora, queda en el tablero hasta que alguien escriba otro, siempre con su fecha.
-- **No se borran.** Tampoco los de salud, que aquí no siguen la regla de los 90 días ni la de la segunda aprobación (T1488).
+- **No se borran.** Tampoco los de salud, que aquí no siguen la regla de los 90 días ni la de la segunda aprobación (T1532).
 - **Se guardan cifrados** cuando `TABLERO_CIFRADO` tiene una llave. Sin la que toca, `indicadores.ilegibles` dice cuántos no se pudieron leer y no sale ningún número de ellos ([cifrado](cifrado.md)).
 - **Cada hora es un valor.** Uno pasado entra en su lugar y no cambia el último. Guardar a la misma hora corrige, y «Quitar» deja esa hora sin valor. En el
   historial queda todo.

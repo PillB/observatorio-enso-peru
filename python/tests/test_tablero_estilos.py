@@ -6,11 +6,10 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timezone
-from itertools import pairwise
 from pathlib import Path
 
 import pytest
-from test_tablero_legible import SIN_LINDE
+from test_tablero_legible import SIN_LINDE, semaforo, tonos_del_mapa
 from test_tablero_maqueta import ENCIMADOS, _se_salen
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_periodo import dia_29  # noqa: F401
@@ -87,13 +86,10 @@ def _no_llegan(c: dict, trazo: str, detras: list[str]) -> list[tuple]:
 def test_el_mapa_y_el_foco_se_distinguen_en_cada_estilo(abre, dia_real, estilo, modo):  # noqa: F811
     page, _ = abre(dia_real)
     _con(page, estilo, modo)
-    tonos = [f"--tb-b{k}" for k in range(6)]
-    c = legible.colores(page, [*tonos, "--tb-linde", "--focus", "--bg", "--bg-elev", "--bg-sunk"])
-    luz = [float(legible.luminancia(c[t])) for t in tonos]
-    assert luz == sorted(luz, reverse=modo == "light")
-    pasos = [(max(a, b) + 0.05) / (min(a, b) + 0.05) for a, b in pairwise(luz)]
-    assert min(pasos) >= 1.12, pasos
-    assert _no_llegan(c, "--tb-linde", ["--tb-b0", "--tb-b1", "--tb-b2", "--bg-elev"]) + _no_llegan(c, "--focus", ["--bg", "--bg-elev", "--bg-sunk"]) == []
+    c = legible.colores(page, ["--tb-gris", "--tb-linde", "--focus", "--bg", "--bg-elev", "--bg-sunk"])
+    for cinco in (False, True):
+        semaforo(tonos_del_mapa(page, cinco), modo)
+    assert _no_llegan(c, "--tb-linde", ["--tb-gris", "--bg-elev"]) + _no_llegan(c, "--focus", ["--bg", "--bg-elev", "--bg-sunk"]) == []
     assert page.evaluate(SIN_LINDE)
 
 
