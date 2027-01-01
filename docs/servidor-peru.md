@@ -21,7 +21,7 @@ computadora en el Perú y hacer doble clic en `INSTALAR` y luego en
 
 | Hora (Lima) | Qué pasa |
 |---|---|
-| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, la lista de avisos meteorológicos del SENAMHI (`servicios.senamhi.gob.pe/api/risks/weather-warnings`) y la página de su observatorio, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), sus páginas anteriores hasta 72 horas atrás y la página y el PDF de hasta 80 publicaciones, el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
+| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, la lista de avisos meteorológicos del SENAMHI (`servicios.senamhi.gob.pe/api/risks/weather-warnings`) y la página de su observatorio, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), sus páginas anteriores hasta 72 horas atrás y la página y el PDF de hasta 80 publicaciones, el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda; lee el desvío que Provías escribe para cada vía nacional cortada, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
 | 21:00 + unos minutos | Pide a GitHub la actualización del sitio en el momento (`--dispatch`) |
 | 21:30 a 23:30 | Reintentos cada 30 minutos, solo si la de las 21:00 falló |
 | Al encender o iniciar sesión | Si esa noche no hubo copia (equipo apagado o sin internet), la recolecta en ese momento |
@@ -511,15 +511,24 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 6):
   el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
   su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.
+  Desde el kit 8, el equipo lee el desvío que Provías Nacional escribe para cada vía cortada (grupo
+  `desvios-escritos`, `enso/desvios_escritos.py`): las dos listas de su mapa y la ficha de cada cierre, hasta 80 por
+  noche, con 2 segundos entre una y otra y 6 minutos en total. Si el servidor se niega (HTTP 401, 403 o 429, o una
+  verificación antirobots), no pide ni una más en esa corrida. Lo leído vale hasta 7 días mientras el cierre siga en el mapa. El
+  sitio no lo exige: ninguna página lo muestra. Si el equipo sube su copia pero lleva más de 36 horas sin leerlo, o
+  leyéndolo a medias, se abre `relay-desvios-missing`. Para apagarlo sin tocar el equipo basta con quitar del
+  registro la lista del mapa de Provías (`GetEmergenciaList`): deja de pedirse todo lo de ese mapa.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
   no permite la ruta) no se pide; si está en la lista base, el equipo
   vuelve a leer ese robots.txt cada noche y la pide solo si ahora lo
   permite (`robots_recheck`).
-  Todo se guarda tal cual, salvo el archivo del SINADEF: el análisis se hace en
+  Todo se guarda tal cual, salvo el archivo del SINADEF y las fichas de Provías: el análisis se hace en
   GitHub Actions, así que corregir un lector no exige actualizar este equipo.
   El del SINADEF trae una línea por persona fallecida y la rama es pública: se
   cuenta mientras baja, se descarta y solo se suben totales. Si el Minsa cambia sus
-  columnas, hay que corregir `enso/sinadef.py` y ejecutar `ACTUALIZAR`. Las URL deben
+  columnas, hay que corregir `enso/sinadef.py` y ejecutar `ACTUALIZAR`. Las fichas de
+  Provías traen al contratista y relatos donde puede haber nombres y teléfonos: solo se sube el texto
+  del desvío, sin datos de contacto. Las URL deben
   coincidir con las que pide el pipeline (se buscan por URL y alias).
 - **Historial:** la rama `data-peru` guarda solo la última copia; el
   historial de git conserva las anteriores y la rama `data-archive`

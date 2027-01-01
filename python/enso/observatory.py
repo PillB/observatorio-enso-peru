@@ -2455,6 +2455,8 @@ def acquire_escenario(fetcher, fixtures: Optional[Path], offline: bool, only, pr
 
 RELAY_STALE_HOURS = 36
 RELAY_TOKEN_WARN_DAYS = 21
+#: Desde qué kit el recolector del Perú lee los desvíos escritos de Provías. No es un mínimo: ninguna página los muestra todavía.
+DESVIOS_CONTRACT = 8
 #: Lo mínimo que debe saber recolectar el kit del Perú (``tools.peru_collector.COLLECTOR_CONTRACT``, que el
 #: recolector anota en el índice y en el latido). Sube junto con el del kit cuando el sitio pasa a necesitar
 #: algo que solo baja un kit nuevo; un kit anterior (sin el número: 0) recibe el aviso «relay-kit-outdated».
@@ -3564,6 +3566,7 @@ def load_relay(relay_dir: Path, log: EventLog, plan: Optional[dict[str, list[str
                 f"{MIN_COLLECTOR_CONTRACT}): ejecutar otras-acciones/ACTUALIZAR en ese equipo (docs/servidor-peru.md, "
                 "«Mantenimiento»).")
     _warn_sinadef(log, relay_dir, contract, age)
+    _warn_desvios(log, relay_dir, contract, age, plan)
     return relay
 
 
@@ -3583,6 +3586,37 @@ def _warn_sinadef(log: EventLog, relay_dir: Path, contract: int, age: float) -> 
         log.add("warning", "relay-peru", "fetch", "relay-sinadef-missing",
                 f"El recolector del Perú sube su copia, pero no la cuenta de las muertes del SINADEF (última: {counted or 'ninguna'}): "
                 f"{sinadef.motivo(e)}.")
+
+
+def _warn_desvios(log: EventLog, relay_dir: Path, contract: int, age: float, plan: Optional[dict[str, list[str]]]) -> None:
+    """``relay-desvios-missing``: el equipo del Perú sube su copia, pero hace más de un día que no lee, o solo lee a medias, el desvío que
+    Provías escribe para cada vía cortada. Si el registro ya no trae la lista del mapa, el recolector no lo lee a propósito."""
+    if contract < DESVIOS_CONTRACT or age > RELAY_STALE_HOURS:
+        return
+    from .desvios_escritos import PROVIAS
+
+    why = "" if plan is not None and not plan.get(PROVIAS) else _por_que_sin_desvios(relay_dir)
+    if why:
+        log.add("warning", "relay-peru", "fetch", "relay-desvios-missing",
+                f"El recolector del Perú sube su copia, pero el desvío que Provías escribe para cada vía cortada {why}.")
+
+
+def _por_que_sin_desvios(relay_dir: Path) -> str:
+    """Qué le falta al resumen de los desvíos. Da el motivo y nunca el texto de Provías, que se publicaría en una incidencia."""
+    from . import desvios_escritos as D
+    from .fetch import Relay, _age_hours
+
+    entries = json.loads((relay_dir / "index.json").read_text(encoding="utf-8")).get("entries") or []
+    e = next((e for e in entries if e.get("url") == D.RESUMEN), {})
+    leido = e.get("fetched_at") if Relay.FILE_RE.match(str(e.get("file") or "")) else None
+    if _age_hours(leido) > RELAY_STALE_HOURS:
+        return f"no lo lee (última lectura: {leido or 'ninguna'}): {D.motivo(e)}"
+    try:
+        body = (relay_dir / e["file"]).read_bytes()
+    except OSError:
+        body = b""
+    falta = D.problema(body, datetime.now(timezone.utc), RELAY_STALE_HOURS)
+    return falta and f"lo lee a medias: {falta}"
 
 
 def _goal_why(goal: str, detail) -> str:

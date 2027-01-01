@@ -83,7 +83,9 @@ def _lee(cuerpo: bytes, clave: str, lee: Callable[[dict], Punto]) -> Lista:
         except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
             ilegibles += 1
         else:
-            puntos[p.id] = p
+            # Repetido con dos estados: vale el que dice que no se pasa.
+            if p.estado == INTERRUMPIDO or p.id not in puntos:
+                puntos[p.id] = p
     if len(puntos) + ilegibles < MINIMO:
         raise NoSeSabe(f"la lista trae {len(puntos) + ilegibles} puntos y se esperaban al menos {MINIMO}: no se sabe si faltan")
     if ilegibles > len(filas) * MAX_ILEGIBLES:
