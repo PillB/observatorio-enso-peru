@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip("numpy")  # el trabajo «non-browser» no la instala; con ella corre en «tablero-cadenas»
+
 AQUI = Path(__file__).resolve().parent
 #: Lo que cuenta es cuántos hilos abre de verdad quien multiplica, no lo que dice el entorno: si numpy se cargara antes, la variable llegaría tarde.
 CUENTA = "import conftest, numpy as np, os; np.ones((900, 900)) @ np.ones((900, 900)); print(len(os.listdir('/proc/self/task')))"

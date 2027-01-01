@@ -7,11 +7,15 @@ on:
   pull_request:
     paths:
       - 'python/enso/cadenas/**'
+      - 'python/enso/data/cadenas/**'
       - 'python/tools/cadenas_*.py'
       - 'python/tests/test_cadenas_*.py'
+      - 'python/tests/conftest.py'
+      - 'python/tests/test_hilos_de_calculo.py'
       - 'python/tests/js/cadenas-*.mjs'
       - 'python/requirements-cadenas.txt'
       - 'public/assets/js/tablero/cadenas/**'
+      - 'public/assets/tablero/cadenas/**'
       - '.github/workflows/tablero-cadenas.yml'
 
 permissions:
@@ -41,4 +45,4 @@ jobs:
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import h5py, numpy, scipy, statsforecast, numcodecs, openpyxl, xlrd"
       - working-directory: python
-        run: python -m pytest -q -rs -n 4 --dist worksteal --durations=10 tests/test_cadenas_*.py
+        run: python -m pytest -q -rs -n 4 --dist worksteal --durations=10 tests/test_cadenas_*.py tests/test_hilos_de_calculo.py
