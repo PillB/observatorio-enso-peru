@@ -44,6 +44,8 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 Cada una va con su número en [la validación](validacion.md), qué se miró y si pasó (`true`, `false`, o `null` si no dice nada). Un efecto con una prueba inventada, repetida o
 que falta no se dibuja.
 
+Una prueba tan imprecisa que no vería ni un tercio del efecto va con `null`: quedar quieto en ella no es pasar.
+
 | Tienen que pasar | Tienen que estar |
 |---|---|
 | `E1` episodios separados · `E2` antes de la causa no pasa nada · `E3` lo que no debe moverse no se mueve · `E4` al azar no sale · `E5` no depende de un caso · `E6` dos caminos dan lo mismo · `E9` corregido por todos los vínculos probados | `E7` qué tan fuerte tendría que ser una causa escondida: solo informa · `E8` lo calculado sin 2026 contra lo que pasó en 2026: si falla (`false`) ya no es un efecto; si no dice nada (`null`) la pantalla lo dice |

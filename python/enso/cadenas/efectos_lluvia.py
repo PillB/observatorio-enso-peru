@@ -16,7 +16,7 @@ import numpy as np
 
 from .efectos import Encargo, Episodio
 from .efectos_azar import Azar, reparto
-from .efectos_enlaces import DE_FABRICA, MAYORISTA, PAREJAS, Muestra, lee_solo, muestra
+from .efectos_enlaces import MAYORISTA, PAREJAS, Muestra, lee_solo, muestra
 from .efectos_lp import ANTES, REZAGOS_CAUSA, Panel, episodios
 from .efectos_panel import calendario, categorias, exposicion, fijos, normal, partes, porcentaje, semanal
 from .pronostico_panel import Vista, lunes_de
@@ -125,11 +125,11 @@ def _precio(datos: Path, productos: Sequence[str], m: Muestra) -> np.ndarray:
     return 100 * np.log(semanal(lee_solo(datos / "siea-precio-lima.csv.gz", claves), claves, m.primera, m.semanas))
 
 
-def _resultado(datos: Path, productos: Sequence[str], m: Muestra, que: str) -> np.ndarray:
+def _resultado(datos: Path, m: Muestra, que: str) -> np.ndarray:
     if que == "precio":
-        y = _precio(datos, productos, m)
+        y = _precio(datos, ALIMENTOS, m)
     else:
-        t = toneladas(datos, productos, m)
+        t = toneladas(datos, ALIMENTOS, m)
         y = porcentaje(t, normal(t, m.calendario))
     return np.where(m.calendario.anio[:, None] >= PRIMER_ANIO_E2, y, np.nan)
 
@@ -153,7 +153,7 @@ def expuesto(datos: Path, corte: Corte, filas: Optional[np.ndarray] = None) -> n
 def lima(datos: Path, que: str, corte: Corte = Corte(), por_semana: bool = True) -> tuple[Panel, Muestra]:
     """Cada alimento pesa lo mismo. ``que``: «toneladas», en % de lo normal, o «precio», como cambio desde la semana anterior a la lluvia."""
     m, n = muestra(), len(ALIMENTOS)
-    return Panel(_resultado(datos, ALIMENTOS, m, que), expuesto(datos, corte), np.ones((m.semanas, n)), fijos(m.calendario, n, por_semana), np.arange(n),
+    return Panel(_resultado(datos, m, que), expuesto(datos, corte), np.ones((m.semanas, n)), fijos(m.calendario, n, por_semana), np.arange(n),
                  -1 if que == "precio" else None), m
 
 
@@ -206,7 +206,7 @@ def encargo_lima(datos: Path, que: str, azar: Azar) -> Encargo:
     p, m = lima(datos, que)
     otros = {k: lima(datos, que, c)[0] for k, c in OTROS_CORTES.items()} | {"sin comparar en la misma semana": lima(datos, que, por_semana=False)[0]}
     vale = np.where(m.calendario.anio[:, None, None] >= PRIMER_ANIO_E2, p.causa, 0)
-    return Encargo(p, MEDIDA, 1 if que == "precio" else -1, azar, casos(vale, EXPUESTO), {"alimentos de fábrica": p._replace(resultado=_resultado(datos, DE_FABRICA, m, que))}, otros,
+    return Encargo(p, MEDIDA, 1 if que == "precio" else -1, azar, casos(vale, EXPUESTO), {}, otros,
                    m.calendario.anio, list(ALIMENTOS))
 
 

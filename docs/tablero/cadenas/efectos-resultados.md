@@ -25,6 +25,7 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D17 | 1 ene, 00:12 | Lo mismo | **Desde hoy E7 se mide con todo lo que haya, también 2026**, cada vez que se vuelven a medir los vínculos. Las demás preguntas siguen en 2025: 2026 está cerrado para ellas. Ninguna palabra sube sola; una firma vale si pasan todas las pruebas y la cifra de hoy cae dentro del rango que se firmó (0,58 a 1,66 en las bajas) | La prueba de E7 con 2026 ya se gastó. Lo pide quien dirige, para que la pantalla se mantenga al día. El margen lo fijó Validación: con 0,05, el azar le quitaría la palabra la mitad de las veces en un año |
 | D18 | 1 ene, 01:00 | Todo lo anterior y los feriados | **E3, E5, E8 y E10 no se corren.** E6 queda en la cuenta del costo ([flete.md](flete.md)) | La tabla de abajo dice qué falta en cada una. Correrlas igual daría un número que no se podría creer |
 | D19 | 1 ene, 04:40 | Cuántas hectáreas se perdieron y cuánto varía lo que manda cada departamento en meses **sin** pérdidas. No se miró qué llegó después de una pérdida | **E8 sigue sin correrse, ahora por otro motivo.** Datos consiguió hectáreas perdidas desde 2003, con un cero que es un cero. Ya no faltan datos: las pérdidas fueron chicas frente a lo que se siembra | Antes de correr se contó si alcanzaba. Detalle [abajo](#hectáreas-perdidas-por-qué-no-alcanza) |
+| D20 | 1 ene, 05:25 | Todo lo anterior | **Una prueba que no puede fallar no cuenta.** Lo que no debe moverse en E7 pasa a ser el puesto de los otros cuatro alimentos. Y en todos los vínculos, si la prueba es tan imprecisa que no vería ni un tercio del efecto, no dice nada: ni pasa ni falla | Efectos lo encontró al objetar una pregunta de Métodos; Validación lo repitió y lo pidió para todos. **Ninguna cifra ni ninguna palabra cambió** ([tabla](#qué-pruebas-podían-fallar)) |
 
 ## Lo que no se pudo contestar, y qué lo permitiría
 
@@ -56,6 +57,25 @@ cebolla, el tomate, la zanahoria o el limón de Lima.
 * **«No alcanza para medirlo» no es «no importa».** Si se pierde la mitad de un valle, llega menos. Lo que no se puede es decir cuánto por cada hectárea.
 
 Se repite con `revision/e8_alcance.py`, en la carpeta del proyecto.
+
+## Qué pruebas podían fallar
+
+La pregunta la puso Validación: si lo que no debe moverse se hubiera movido un tercio del efecto, ¿se habría visto? Donde no se ve ningún efecto, el tercio es del más chico que se podría ver.
+
+| Vínculo | Lo que no debe moverse | Su rango, más o menos | Un tercio del efecto | ¿Cuenta? |
+|---|---|---|---|---|
+| **Del mayorista al puesto** (E7), alzas y bajas | El puesto de los otros cuatro alimentos | 0,22 | 0,35 y 0,38 | **Sí, y pasa** |
+| Lluvia → toneladas en Lima (E2) | Alimentos de fábrica | 62 | 4 | No: salían toneladas de otro tamaño cada semana |
+| Lluvia → precio en Lima (E2) | Alimentos de fábrica | 3 | 9 | No: cambian de 1 a 2 % por semana, pase lo que pase. Los frescos, de 9 a 18 % |
+| Lluvia → papa de cada provincia (E1) | Lluvia donde no hay papa | 17 | 5 | No |
+| Lluvia en el camino (E9) | Lluvia en el camino de otros | 7 | 5 | No, por poco |
+| Cortes por protesta (E4) | Cortes en el camino de otros | 11 | 5 | No |
+| Feriados (E11) | La misma época sin feriado | 7 | 1; en fin de año, 4 | No |
+
+* **Solo E7 dice más que «no se ve», y es el único que tiene esta prueba.** A los demás no les quita nada: «no se ve» no se apoya en ella. Pero si alguno diera un efecto con más datos, **le faltaría una prueba** y no podría llamarse `efecto`.
+* Las semanas de antes de la causa (la prueba E2) tienen ahora la misma regla. En E7 cuenta. En la lluvia y en los cortes, no: los cortes la daban por pasada con un rango de ±10.
+* En E2 se quitaron los alimentos de fábrica y no se puso nada en su lugar: no hay otro fresco que llegue a Lima sin pasar por esa lluvia.
+* **Una prueba que queda floja:** que otro camino dé lo mismo (E6) solo pide que los dos rangos se toquen. En E7, el Callao habría fallado si fuera cero, pero no si fuera un tercio.
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
@@ -93,10 +113,12 @@ barajadas juntas, en 265 repartos las bajas nunca dieron más de 0,31. Ese año 
 * **El 1,12 puede estar algo alto.** El puesto venía subiendo antes de una baja: parte de lo que baja después puede ser un pico que se deshace.
 * **Por qué las alzas no llegan a `efecto`.** El consumidor ya venía subiendo antes del alza, cerca de S/ 0,20 por cada S/ 1. No es un defecto de la cuenta: con el precio mayorista
   verdadero y una tienda inventada que no se adelanta, sale cero. Algo mueve a los dos, o el consumidor se entera antes.
-* **Lo que no debe moverse no se mueve:** fideos, azúcar, lenteja, aceite y arroz, 0,03 y 0,05. **En el Callao** sale 0,74 y 1,00, dentro del rango.
-  * **Esa prueba casi no podía fallar,** y se vio el 1 de enero, ya firmado el resultado: esos cinco cambian de S/ 0,03 a 0,17 por semana en el puesto, y los de la papa a la zanahoria, de 0,10 a 0,69. Se repitió con **los otros cuatro frescos**, que se mueven igual de fuerte: por cada S/ 1 del mayorista de uno, el
-    puesto de los otros cambia −0,02 en alzas (−0,24 a 0,20) y 0,03 en bajas (−0,20 a 0,25). Pasa. Va sin comparar dentro de la misma semana: con esa comparación, el promedio de los otros cuatro da menos un cuarto de la cifra, por álgebra. Con ajo, arveja, yuca, choclo y pollo el rango es demasiado ancho
-    para decir algo (0,35, de −1,06 a 1,76; y −0,34, de −1,21 a 0,53). Se repite con `revision/e7_otros_frescos.py`.
+* **Lo que no debe moverse no se mueve.** Cuando cambia S/ 1 el mayorista de un alimento, el puesto de **los otros cuatro** cambia −0,02 en alzas (−0,24 a 0,20) y 0,03 en bajas (−0,20 a 0,25). Validación, con su programa: −0,04 (−0,20 a 0,12) y 0,04 (−0,12 a 0,21).
+  * **La prueba se cambió el 1 de enero, después de ver los datos** ([D20](#lo-que-se-apartó-del-diseño)). Antes eran fideos, azúcar, lenteja, aceite y arroz (0,03 y 0,05), que cambian de S/ 0,03 a 0,17 por semana en el puesto; los cinco de aquí, de 0,10 a 0,69. Casi no podía fallar.
+  * **Esta sí puede fallar:** si los otros cuatro se movieran un tercio de lo que se mueve el verdadero, se vería (0,33 y 0,41, con rangos que dejan fuera el cero; lo comprobó Validación).
+  * **Por qué sin comparar dentro de la misma semana.** Con esa comparación, el promedio de los otros cuatro da menos un cuarto de la cifra verdadera, por pura álgebra.
+  * **También se probó con ajo, arveja, yuca, choclo y pollo, y no dice nada:** 0,35 (−1,06 a 1,76) en alzas y −0,34 (−1,21 a 0,53) en bajas. El rango es demasiado ancho.
+  * **En el Callao** sale 0,74 y 1,00, dentro del rango.
 * **Otra cuenta, del BCRP, da algo parecido en las alzas:** cerca de S/ 0,50 esa semana y S/ 1 a las cuatro, con 41 variedades en mercados de Lima
   ([Gestión](https://gestion.pe/economia/precios-al-alza-asi-demora-en-pasar-de-los-mayoristas-al-bolsillo-de-los-hogares-noticia/)). La nota no dice a qué llama semana, qué años usó ni cuánto pasa de una baja: sirve para ver que el tamaño es creíble, no como prueba.
 * **Una tienda que pasa más de S/ 1** no es un error: cobra también lo que se malogra.
@@ -162,7 +184,7 @@ Papa, cebolla, limón, tomate y zanahoria, de 2020 a 2025; 11 episodios con 10 %
 Ocho provincias, de 2018 a 2025, 18 episodios. **−5,2 % de una semana normal** (80 %: −11,4 a 1,0; 95 %: −16,5 a 6,1); al azar sale algo así 19 de cada 100 veces: `no-se-ve`.
 
 * **Qué descarta:** que la provincia mande más de 17 % menos en esas dos semanas.
-* Antes de la lluvia no pasa nada (0,1), y la lluvia de provincias que no mandan papa, tampoco (1,0; −15,8 a 17,8).
+* Antes de la lluvia sale 0,1, y con la lluvia de provincias que no mandan papa, 1,0 (−15,8 a 17,8): un rango así no permite decir que no pasa nada.
 * **Con el satélite sale −22,7 (−44,4 a −1,0)**, con solo 11 semanas de lluvia dañina. Con otras cantidades de daño, −4,9 y −5,5. Quitando de a un episodio, año o lugar, entre −8,5 y −1,1.
 
 ## E9 · Lluvia dañina en el camino, con el campo seco
@@ -171,7 +193,7 @@ Ocho provincias, de 2018 a 2025, 18 episodios. **−5,2 % de una semana normal**
 (80 %: −12,0 a 0,0; 95 %: −15,7 a 3,7); al azar sale algo así 18 de cada 100 veces: `no-se-ve`.
 
 * **Qué descarta:** que ese origen mande más de 16 % menos en esas dos semanas.
-* La lluvia en el camino de otros no lo mueve: 0,5 (−7,0 a 8,0). En las semanas previas, −3,2 (−10,7 a 4,2). Quitando de a uno, entre −8,2 y −3,6. Con otras cantidades de daño, −7,0 y −2,6.
+* Con la lluvia en el camino de otros sale 0,5 (−7,0 a 8,0), un rango muy ancho para contar como prueba. En las semanas previas, −3,2 (−10,7 a 4,2). Quitando de a uno, entre −8,2 y −3,6. Con otras cantidades de daño, −7,0 y −2,6.
 * Con el satélite sale −15,2 (−26,9 a −3,5). No es una confirmación: ver lo que sigue.
 
 ## Las dos lluvias no se parecen
@@ -215,7 +237,7 @@ de lo que suele mandar ese origen en esas dos semanas; para pasar también la co
 22 de cada 100 veces: `no-se-ve`.
 
 * **Qué descarta:** que, en promedio, un origen mande más de 35 % menos en esas dos semanas. Es mucho lo que queda sin descartar.
-* Casi todo está en la semana del corte (−19,9; −45,2 a 5,4). En las previas no pasa nada (−0,4). Los cortes en el camino de otros, −2,3 (−13,5 a 9,0).
+* Casi todo está en la semana del corte (−19,9; −45,2 a 5,4). En las previas sale −0,4 (−10,7 a 9,9), y con los cortes en el camino de otros, −2,3 (−13,5 a 9,0): rangos muy anchos para contar como prueba.
 * **Se apoya en poco.** Sin 2022 queda en −4,8, y sin el tomate de Arequipa, en −2,7. Contando también los pasos restringidos, −7,6; sin comparar con los demás en la misma semana, −5,9.
 * Es lo que le pasa a **ese** origen. A Lima llega de varios: la cifra no es lo que pierde la ciudad.
 
