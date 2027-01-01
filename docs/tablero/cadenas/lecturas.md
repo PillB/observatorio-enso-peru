@@ -100,7 +100,7 @@ Sale de `limites` ([contrato.md](contrato.md), K13; [cultivos.md](cultivos.md)).
   barra es lo que se pierde, como su texto. Lo que se cosecha este mes o después va en «rendiría».
 * **Donde no se pasa del límite no se dice cuánto rinde.** Decía «lo de siempre» en la provincia de Arequipa. Lo que se sabe es de la región entera: en octubre de 2026 rindió 25,6 t/ha contra 34 a 36
   de 2019 a 2022, y nadie lo mide por provincia. En Arequipa y Huaura la temperatura junta el valle con las chacras altas, y su fila lo dice. «Arequipa» a secas se
-  leía como la región entera: una provincia que se llama como su región dice «provincia».
+  leía como la región entera: una provincia que se llama como su región dice «Provincia de Arequipa».
 * **Los meses de la papa** son los de la cosecha, y su temperatura, la de las noches en que formó los tubérculos. La altura es qué parte de lo sembrado en la campaña se cosecha ese
   mes en la región del lugar que se mira. Va en gris: en naranja, 6 de 6 dudaron si era calor o cosecha. Las noches llevan sus fechas (`desde` y `hasta` de cada cosecha); sin
   ellas, la mayoría creyó que eran las de ahora: una cosecha sin fechas no se muestra, y el renglón de «De dónde llega» no sale, porque al lado van las noches de estas semanas.
@@ -125,6 +125,18 @@ dar la vuelta. Con el reporte vencido no hay «hoy», y desaparece.
 * **«El galón baja»** sale si cuesta menos que hace cuatro semanas y 5 % menos que lo más caro desde la fecha con que se compara. Con «diésel caro» solo, nadie sabía si subía o bajaba.
 * **Las cifras de un dirigente transportista** (S/ 17 000 de flete) no van: es una sola fuente y no dice de cuántas toneladas.
 * **Ya no está en «Mientras tanto»** la vía cortada: va en el aviso de arriba, en las compuertas y aquí. La lluvia y los bloqueos, que no se ven en lo que llega, tampoco.
+
+## Un precio que subió de golpe
+
+Sale de `avisos` ([contrato.md](contrato.md), K14; [metodos.md](metodos.md), sección 5), en «Del mayorista al puesto», al lado de las líneas del alimento que subió. Desde el precio de «De dónde
+llega» hay un botón que lleva ahí. Dura una semana, que es lo que se contó, y después se va sola aunque no llegue otro documento.
+
+* **No dice nada del alimento que subió.** Son 142 alzas de otras 31 verduras. Por eso va aparte y no en el lugar de «lo más probable», donde se leería como el pronóstico del limón.
+* **Diez hilos y no un porcentaje.** Salen juntos, como de un tubo, y se abren en los que subieron, los que casi no cambiaron (menos de 10 % para cualquier lado) y los que bajaron. Al lado
+  van los de una semana cualquiera: sin ellos, nadie sabe si 5 de cada 10 es mucho.
+* **Las cifras tienen rango**: 5 es de 4 a 6, y 2, de 1 a 3, al 95 %. Está en la tabla y no en el dibujo, que solo puede tener hilos enteros.
+* **En 2026 bajaron menos**: 3,3 de cada 10, dentro del rango escrito antes, con solo 9 alzas.
+* **Mientras se mira una visita de antes del alza, su sitio queda vacío**, para que las líneas no cambien de ancho.
 
 ## La lluvia, en la chacra
 

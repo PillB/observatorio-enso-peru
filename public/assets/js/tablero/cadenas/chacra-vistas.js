@@ -31,11 +31,14 @@ function pierde({ menos, mas, alMenos }) {
 /** «126 semanas seguidas» hace preguntar desde cuándo: pasado el año, se dice así. */
 const seguidas = (x, limite) => (!x.pasa || !x.seguidas ? '' : x.seguidas > 52 ? html`más de un año<span class="cha-corto"> sobre ${grados(limite)}</span>` : html`${x.seguidas}<span class="cha-corto"> ${x.seguidas === 1 ? 'semana' : 'semanas seguidas'} sobre ${grados(limite)}</span>`);
 const estado = (x, puesto) => `cha-fila${x.vivo ? '' : ' cha-sin'}${x.lugar === puesto ? ' cha-puesta' : ''}`;
-const suZona = (x) => [x.zona === x.nombre ? 'provincia' : x.zona === 'Lima' ? 'región Lima' : x.zona, x.sierra ? 'valle y sierra' : ''].filter(Boolean).join(', ');
+const comoSuRegion = (x) => x.zona === x.nombre;
+const suZona = (x) => [comoSuRegion(x) ? '' : x.zona === 'Lima' ? 'región Lima' : x.zona, x.sierra ? 'valle y sierra' : ''].filter(Boolean).join(', ');
+/** «Arequipa» a secas se leía como la región entera. */
+const suNombre = (x) => (comoSuRegion(x) ? `Provincia de ${x.nombre}` : x.nombre);
 /** ``x``: las cifras del mes que se lee. ``d``: el dibujo, que entre dos meses va por el medio. */
 function fila(f, x, d, puesto, en) {
   const con = Boolean(f.regla.pierde), dos = con ? html`<span class="cha-rinde">${x.vivo && x.pasa ? pierde(d) : html`<span></span>`}<i>${x.vivo ? enLaHectarea(x, f.regla.limite) : ''}</i></span>` : html`<span class="cha-seguidas">${seguidas(x, f.regla.limite)}</span>`; // en una pantalla ancha lo dice la cabeza de la columna
-  return html`<li><button type="button" class="${estado(x, puesto)}" data-lugar="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${oculto(filaEnVoz(x, f.regla))}<span class="cha-nombre" aria-hidden="true"><b>${x.nombre}</b> <small>${suZona(x)}</small></span><span class="cha-grados" aria-hidden="true">${grados(x.valor)}</span>${termometro(d, f.regla, en)}<span class="cha-dos" aria-hidden="true">${dos}</span></button></li>`;
+  return html`<li><button type="button" class="${estado(x, puesto)}" data-lugar="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${oculto(filaEnVoz(x, f.regla))}<span class="cha-nombre" aria-hidden="true">${comoSuRegion(x) ? html`<small>Provincia de</small> ` : ''}<b>${x.nombre}</b> <small>${suZona(x)}</small></span><span class="cha-grados" aria-hidden="true">${grados(x.valor)}</span>${termometro(d, f.regla, en)}<span class="cha-dos" aria-hidden="true">${dos}</span></button></li>`;
 }
 /** Los grados redondos del termómetro, lejos de la raya del límite y de la columna de al lado para no pisar sus letreros. */
 function marcas([lo, hi], limite) {
@@ -82,8 +85,8 @@ export function historia({ regla }, lugar) {
   const { semanas26: d, limite, lugares } = regla, x = lugares.find((z) => z.lugar === lugar);
   if (!d?.length || !x?.serie) return '';
   const y = escala(regla), en = (q) => pct((100 * y(q)) / TIRA), pasa = x.serie.filter((q) => q !== null && sePasa(q, limite)).length;
-  return html`<div class="cha-historia"><p class="cad-rotulo" data-desde="1"><b>${x.nombre}, ${d.length} semanas</b><small>${grados(x.valor)} en las cuatro al ${fechaCorta(d.at(-1))}; suele ser ${grados(x.usual)}. <span data-desde="2">En gris, lo usual.</span></small></p>
-    <div class="cha-tira"><svg class="cad-tira" role="img" aria-label="${x.nombre}, del ${fechaCorta(d[0])} al ${fechaCorta(d.at(-1))}: ${pasa} de ${d.length} semanas con más calor del que le conviene. Está en la tabla de semanas, más abajo."><svg viewBox="0 0 100 ${TIRA}" width="100%" height="100%" preserveAspectRatio="none"><path class="cad-usual cha-suele" d="${linea(x.usuales, y)}"/><path class="cad-linea" d="${linea(x.serie, y)}"/></svg><line class="cha-limite cha-l-tira" x1="0" x2="100%" y1="${en(limite)}" y2="${en(limite)}"/><text class="cha-aguanta" x="0" y="${en(limite)}" dy="-4">le conviene hasta ${grados(limite)}</text><circle class="cad-punto" cx="${pct((100 * (d.length - 0.5)) / d.length)}" cy="${en(x.valor)}" r="4.5"/></svg>${ejeDeMeses(d)}</div></div>`;
+  return html`<div class="cha-historia"><p class="cad-rotulo" data-desde="1"><b>${suNombre(x)}, ${d.length} semanas</b><small>${grados(x.valor)} en las cuatro al ${fechaCorta(d.at(-1))}; suele ser ${grados(x.usual)}. <span data-desde="2">En gris, lo usual.</span></small></p>
+    <div class="cha-tira"><svg class="cad-tira" role="img" aria-label="${suNombre(x)}, del ${fechaCorta(d[0])} al ${fechaCorta(d.at(-1))}: ${pasa} de ${d.length} semanas con más calor del que le conviene. Está en la tabla de semanas, más abajo."><svg viewBox="0 0 100 ${TIRA}" width="100%" height="100%" preserveAspectRatio="none"><path class="cad-usual cha-suele" d="${linea(x.usuales, y)}"/><path class="cad-linea" d="${linea(x.serie, y)}"/></svg><line class="cha-limite cha-l-tira" x1="0" x2="100%" y1="${en(limite)}" y2="${en(limite)}"/><text class="cha-aguanta" x="0" y="${en(limite)}" dy="-4">le conviene hasta ${grados(limite)}</text><circle class="cad-punto" cx="${pct((100 * (d.length - 0.5)) / d.length)}" cy="${en(x.valor)}" r="4.5"/></svg>${ejeDeMeses(d)}</div></div>`;
 }
 /** Las mismas semanas, en números. */
 export function semanas({ regla }, lugar) {

@@ -13,6 +13,7 @@ import { alTocar as alTocarAnos, aQuieto as anosQuietos, elegido as enLosAnos, p
 import { prepara as preparaLluvia } from './lluvia-modelo.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
+import { vigente } from './alza.js';
 import { aviso, cierres, cortadas, GRAVE, vencido } from './origen-caminos.js';
 import { cien, enFrase, loUsual, pregunta, rango, titular } from './origen-dice.js';
 import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
@@ -135,6 +136,9 @@ function alOido(e, a, c) {
 }
 /** Del aviso al diésel de dar la vuelta, si se sabe cuánto es. */
 const alViaje = (e, a) => (e.viaje?.l.some((f) => f.id === a.id && f.origenes.length) ? html`<button type="button" class="cad-ver" data-vista="viaje">Ver cuánto más gasta un camión</button>` : '');
+/** Del precio que subió de golpe a lo que pasó con otras verduras, mientras el aviso valga. */
+const suAlza = (e, a) => (e.puesto?.l.some((x) => x.id === a.id) ? vigente(e.alzas, a.id, diaLima(Date.now())) : null);
+const alAlza = (e, a) => (e.i === ultima(a) && suAlza(e, a) ? html`<button type="button" class="cad-ver cad-al-alza" data-alza="${a.id}">Qué pasó con otras verduras que subieron así</button>` : '');
 /** El aviso de las vías, si pesan: el de hoy o, con el reporte vencido, lo último que dijo. */
 function suAviso(e, a) {
   const x = a.cortes ?? a.vencidos;
@@ -144,10 +148,11 @@ const enPapel = (hoy = diaLima(Date.now())) => `${fechaCorta(hoy)} de ${hoy.slic
 /** Un pedazo de la página que solo va si hay con qué. */
 const siEs = (hay, dibuja) => (hay ? dibuja() : '');
 const papel = (a) => html`<h1 class="cad-papel">Ruta de los alimentos: ${a.nombre.toLowerCase()} <small>Impreso el ${enPapel()}</small></h1>`;
-/** Los píxeles de las filas del puesto: en una pantalla ancha caben enteras, con la noticia arriba y las líneas abajo, que miden ``RESTO`` letras. */
-const RESTO = 33.5;
-function medidas() {
-  const letra = laLetra(), alto = innerHeight - RESTO * letra;
+/** Los píxeles de las filas del puesto: en una pantalla ancha caben enteras, con la noticia arriba y las líneas abajo, que miden ``RESTO`` letras, y algo más si al lado de las
+ *  líneas va un alza de golpe. */
+const RESTO = 33.5, CON_ALZA = 4;
+function medidas(e) {
+  const letra = laLetra(), alto = innerHeight - (RESTO + (suAlza(e, actual(e)) ? CON_ALZA : 0)) * letra;
   return ancha() ? { cabe: Math.max(18 * letra, alto), fila: Math.round(2.8 * letra), grueso: Math.max(7 * letra, alto / 3) } : { cabe: 420, fila: 52, grueso: 84 };
 }
 /** El dibujo del viaje: en una pantalla ancha, lo que queda entre la noticia y la barra del kilo, que miden ``RESTO_DEL_VIAJE`` letras. ``aire``: dos renglones sobre cada tubo. Con la
@@ -166,12 +171,12 @@ function deLaLluvia(e) {
 const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover() })}${papel(enLosAnos(e))}`;
 const enLaChacraHoy = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaChacra(e, { quieto: sinMover() })}${papel(enLaChacra(e))}`;
 const enElCamino = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelViaje(e)}${salidas(e)}</div>${paginaDelViaje(e, { ...delViaje(e), quieto: sinMover() })}${papel(enElViaje(e))}`;
-const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(), quieto: sinMover() })}${papel(actual(e))}`;
+const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(e), quieto: sinMover() })}${papel(actual(e))}`;
 export function pagina(e) {
   const a = actual(e), c = vista(e), semanas = a.origen.semanas, x = a.cortes ?? a.vencidos;
   return html`${mandos(e)}${suAviso(e, a)}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana" data-desde="1">${semanaDe(semanas, e.i, e.n)}${siEs(a.pasado, () => html` <span class="cad-hace">hace ${a.hace} días</span>`)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, c)}</p>
-    <div class="cad-maquina${siEs(a.vencidos, () => ' cad-vencida')}"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
+    <div class="cad-maquina${siEs(a.vencidos, () => ' cad-vencida')}"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i], alAlza(e, a))}</div></div>
     <p class="cad-clave" data-desde="1">${CLAVE.map(([id, dice]) => html`<span data-desde="2"><i class="cad-c-${id}"></i>${dice}</span>`)}${siEs(c.cortes, () => clave(x))}<span class="cad-toque" data-desde="2">Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${e.i === ultima(a) ? mientras(a.enlaces, null, calorEnLaChacra(e, diaLima(Date.now()))) : mientras(a.enlaces, semanas[e.i])}</section>
@@ -300,6 +305,7 @@ const MUEVE = { historia: (e) => cuenta(e, 0), sigue: (e) => cuenta(e, e.paso + 
 const HACE = {
   vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
   visita: (e, que) => MUEVE_VISITA[que](e, () => pinta(e)),
+  alza: (e) => { HACE.vista(e, 'puesto'); const x = $('.alz', e.caja); x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: 'nearest' }); },
   clima: (e, id) => { mesQuieto(e); anosQuietos(e); e.vista = id; e.anota(direccion(e)); pinta(e); },
   anos: (e) => alTocarAnos(e, () => pinta(e)),
   mes: (e, que) => alMes(e, que, () => pinta(e)),
@@ -314,7 +320,7 @@ const HACE = {
   mueve: (e, que) => MUEVE[que](e),
 };
 function alTocar(e, ev) {
-  const el = ev.target.closest('[data-vista], [data-clima], [data-anos], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
+  const el = ev.target.closest('[data-vista], [data-alza], [data-clima], [data-anos], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
   if (!el || el.getAttribute('aria-disabled') === 'true') return;
   const [que, valor] = Object.entries(el.dataset)[0];
   HACE[que](e, valor);
@@ -349,7 +355,7 @@ const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].i
 function lasOtras(doc, son, ahora) {
   const diesel = doc.nodos.find((n) => n.id === 'diesel');
   return {
-    chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)),
+    chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos,
     fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias },
   };
 }

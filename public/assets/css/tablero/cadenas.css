@@ -291,7 +291,22 @@
 [data-subpestana=cadenas][data-ancha] .pue-lineas { display: contents; }
 [data-subpestana=cadenas][data-ancha] .pue-rotulo { grid-area: 1 / 1; flex-direction: column; }
 [data-subpestana=cadenas][data-ancha] .pue-cuadro { grid-area: 1 / 2 / 3; }
-@media (forced-colors: active) { [data-subpestana=cadenas] :is(.via-panel svg, .cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
+/* El precio al por mayor subió de golpe: diez hilos que salen juntos y se abren, con los colores de los tubos de esta vista. */
+[data-subpestana=cadenas] .cad-al-alza { align-self: start; text-align: left; line-height: 1.25; }
+[data-subpestana=cadenas] .alz { min-width: 0; padding-top: 0.6rem; border-top: 1px solid var(--line, var(--cad-vidrio)); }
+[data-subpestana=cadenas] .alz-espera { visibility: hidden; }
+[data-subpestana=cadenas] .alz-titulo { margin: 0; line-height: 1.3; }
+[data-subpestana=cadenas] .alz-casos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.2rem 1rem; }
+[data-subpestana=cadenas] .alz-rotulo { margin: 0.25rem 0 0; font-size: 0.82rem; font-weight: 600; color: var(--fg-2); }
+[data-subpestana=cadenas] .alz-dibujo { display: block; width: 100%; height: 4.9rem; margin: 0.2rem 0; overflow: visible; }
+[data-subpestana=cadenas] .alz-sube { fill: var(--pue-sube); }
+[data-subpestana=cadenas] .alz-baja { fill: var(--pue-baja); }
+[data-subpestana=cadenas] .alz-igual { fill: var(--cad-vidrio); fill-opacity: 0.5; }
+[data-subpestana=cadenas] .alz-cifra { fill: var(--fg); font-size: 0.82rem; font-weight: 600; }
+[data-subpestana=cadenas] .alz-frase { margin: 0.25rem 0 0; font-size: 0.82rem; line-height: 1.35; color: var(--fg-2); }
+[data-subpestana=cadenas][data-ancha] .pue-con-alza { grid-template-columns: 14rem minmax(0, 1fr) minmax(0, 28rem); }
+[data-subpestana=cadenas][data-ancha] .alz { grid-area: 1 / 3 / 3; padding: 0 0 0 1rem; border: 0; border-left: 1px solid var(--line, var(--cad-vidrio)); }
+@media (forced-colors: active) { [data-subpestana=cadenas] :is(.alz-dibujo, .via-panel svg, .cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
 /* En papel: un título con su fecha, sin botones, con los colores que dicen algo y del tamaño de la pantalla (``alImprimir`` en pantalla.js). */
 [data-subpestana=cadenas] .cad-papel { display: none; }
 @media print {
