@@ -87,6 +87,21 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | Tomate, zanahoria, cebolla, camote, choclo y limón no llevan cifra | Hasta 2023 no se vio en el Perú que pasar su límite bajara el rendimiento, o no se pudo probar |
 | El limón dice que florece poco sin noches frescas, y no dice que se cosechará menos | De 13 cosechas de verano, de 2009 a 2021, las que vinieron tras los inviernos de noches más calientes no fueron menores (correlación +0,20; se había escrito que tenía que ser −0,5). Lo que sí acompaña a las caídas es la lluvia fuerte de enero a abril en Piura: 1983, 1998 y 2017. El invierno de 2026 fue más caliente que todos esos |
 
+### Las provincias frescas
+
+La tabla solo mira los lugares donde el límite puede pasarse, y la pantalla decía «sin dato» de Huancayo, que pone 64 de cada 100 kilos de zanahoria. `cultivos_frescas.py` mira a las demás que mandan al menos 0,5 % de lo que llegó a
+Lima en 24 meses: 21 entre papa, tomate, zanahoria y cebolla (`cultivos-frescas.csv`).
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| El promedio de la provincia no basta | La papa de Huánuco va de un valle tibio a la sierra alta: promedia menos de 15 °C, y su parte más baja ha llegado a estar 5,9 °C por encima de ese promedio. A cada provincia se le suma ese exceso (`de_mas`: el mayor de cuatro semanas desde 2012, sin contar el 5 % de hectáreas más calientes). Huánuco y Ambo quedan en «no se sabe» |
+| Se mira medio año, no hoy | Lo que se cosecha hoy formó tubérculos hace meses. Un mes caliente de agosto le quita lo fresca hasta febrero |
+| Con 0,9 °C de holgura, lo que falla la temperatura | Se calla de alguna que sí está fresca |
+| Hoy no se dice ninguna de las nueve de tomate y cebolla | A siete el censo de 2012 casi no les vio ese cultivo: no se sabe a qué altura está. Santa y Cañete se miden, y sus campos estuvieron cerca del límite |
+
+Probado mes por mes de 2019 a 2026: las ocho de papa y las dos de zanahoria salieron frescas en los 92 meses con dato, también en 2023 y 2026. Es una cuenta con la temperatura estimada, que en la sierra casi no mejora a lo normal
+(ver arriba): sirve porque a sus promedios les faltan más de 4 °C, no para decir cuánto se calentó una de ellas.
+
 ## Tres casos para lo que viene
 
 `cultivos_casos.py` responde qué pasaría con las siembras que siguen si las noches fueran como las de un año usual, como las de 1998 o como las de 1983. Son los años en que terminaron los dos
@@ -111,6 +126,9 @@ la provincia de Arequipa no se dice desde cuándo se separan: en enero de 1998 l
 
 **De los lugares que podrían perder salió el 34, 41, 35 y 23 %** de la papa que llegó a Lima de setiembre a diciembre de 2023 a 2026 (`abasto`; va dentro la sierra de Huaura). No es lo que faltaría: otras regiones también mandan. La
 provincia de Arequipa no suma porque no pierde en ningún caso: mandó otros 5, 6, 5 y 10 de cada 100, y a su nombre llega la papa de Islay.
+
+**En Lima faltarían de 2 a 7 de cada 100 kg de setiembre a diciembre con noches como las de 1983, y menos de 1 con las de 1998** (`lima`). Es la pérdida de cada lugar y mes por lo que ese lugar mandó, en cada una de esas
+cuatro temporadas: de la que menos a la que más. Nadie manda más para cubrirlo en esa cuenta, y en 2026 la región Lima rindió 18 % menos en setiembre y octubre y a la ciudad llegó 6 % menos. La papa de Islay no entra: el mercado no la nombra.
 
 Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo en los nueve
 lugares: la mayor diferencia es de 0,08 puntos.
@@ -174,6 +192,7 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 |---|---|
 | `clima-receta.json` | Cuánto pesa cada aeropuerto y cada celda de la NASA en cada provincia: 18 kB en vez de ocho años de descargas |
 | `clima-inicio.csv.gz` | Las semanas ya leídas, del 31 de diciembre de 2018 al 21 de diciembre de 2026. La primera ronda parte de ahí |
+| `cultivos-frescas.csv` | Las provincias que mandan a Lima y no están en una regla, cuánto mandan y cuánto más caliente llega a estar su parte baja |
 | `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
 | `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983 y de agosto de 1997 a diciembre de 1998, en los campos que miran las reglas, con lo usual de esos mismos días |
 | `cultivos-casos.json` | La firma de los tres casos |
@@ -213,5 +232,5 @@ python -m enso.cadenas.cultivos limites CARPETA SALIDA
 
 `CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
 Para `siembras`, los Excel van en `boletines/AAAA-MM.xlsx` y `anuarios/AAAA.xls`, con `siea-origen.csv.gz` al lado.
-`aprende` usa además `clima-temperatura-pisco[-alimento].csv.gz`, lo ya entregado de lluvia y temperatura estimada, `cultivos-siembras.csv.gz` y `clima-provincias-servibles.csv`. `limites`, lo que lee la ronda.
+`aprende` usa además `clima-temperatura-pisco[-alimento].csv.gz`, lo ya entregado de lluvia y temperatura estimada, `cultivos-siembras.csv.gz`, `clima-provincias-servibles.csv` y `siea-origen.csv.gz`. `limites`, lo que lee la ronda.
 **Falta un programa que arme `imerg.npz` y `temperatura.npz` solo.** Hace falta una vez al año, no para la ronda.
