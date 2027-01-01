@@ -879,6 +879,72 @@ test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con 
   assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
 });
 
+/** La cadena de El Niño a la gente, con cifras inventadas: seis cajas dicen algo de 2027, el mínimo; el dengue solo trae lo contado, y el combustible viene de afuera. */
+const DE_QUIEN = { quien: 'Uno', fecha: '2026-12-18', url: 'https://ejemplo.pe/uno', cita: 'lo que dijo' };
+const dijo = (valor, mas = {}) => ({ valor, cuando: '2027', unidad: 'u', seguridad: 'media', ...DE_QUIEN, ...mas }), midio = (valor, mas = {}) => dijo(valor, { cuando: '1998', evento: '1997-98', ...mas });
+const VENCE = { vence: { fecha: '2026-12-31', que: 'sale el que sigue' } }, CONTADO = { valor: 9, unidad: 'casos', mes: '2026-11', que: 'lo contado', quien: 'Otro', url: 'https://ejemplo.pe/otro', vence: '2026-12-31' };
+const unaCaja = (id, columna, mas = {}) => ({ id, columna, nombre: id, unidad: 'u', dice: `Lo que se espera de ${id}`, diceAntes: null, esperado: dijo(-1, VENCE), antes: midio(-2), fuentes: [DE_QUIEN], ...mas });
+const elAno = (ano, total, mas = {}) => ({ ano, total, campo: total / 2, pesca: total / 4, fabricas: total / 4, hidrocarburos: 0, otros: 0, ...mas });
+const tramo = (de, a, clase, texto, mas = {}) => ({ de, a, clase, texto, ...DE_QUIEN, ...mas });
+const cadena = () => ({ id: 'nino', firma: 'revisión aparte', quienes: 'Lo que ya publicaron otros', columnas: ['a', 'b', 'c', 'd', 'e'],
+  cajas: [unaCaja('mar', 0), unaCaja('calor', 1), unaCaja('lluvia', 1, { esperado: dijo(300, { masDe: true, ...VENCE }), antes: midio(320, { masDe: true }), soloFrase: true }), unaCaja('salud', 2, { esperado: undefined, ultimo: CONTADO }),
+    unaCaja('comida', 2, { otrosEsperado: [dijo(1)], otrosAntes: [midio(-3)], vuelve: [{ desde: '2027-07', dice: 'en la segunda mitad', ...DE_QUIEN }], porDuracion: { unidad: 'v', dice: 'Si dura más, el doble', central: dijo(-8), siDuraMas: dijo(-17) } }),
+    unaCaja('combustible', 3, { afuera: true, esperado: undefined, antes: undefined }), unaCaja('precios', 3), unaCaja('pbi', 4, { partes: [elAno(1998, 2), elAno(2027, 1, { esperado: true })] })],
+  flechas: [tramo('mar', 'calor', 'estudio', 'El mar calienta el aire'), tramo('mar', 'lluvia', 'estudio', 'Con el mar caliente llueve'), tramo(['lluvia', 'calor'], 'salud', 'estudio', 'Las dos, juntas'), tramo('calor', 'comida', 'van juntos', 'En los veranos calientes salió menos'),
+    tramo('lluvia', 'comida', 'medido', 'El agua arrasa sembríos', { cuando: 'marzo de 2017' }), tramo('comida', 'precios', 'lo dice', 'Según Uno, los precios pueden subir'), tramo('combustible', 'precios', 'lo dice', 'Según Uno, sube el flete', { cuando: 'diciembre' }), tramo('comida', 'pbi', 'cuenta', 'Es parte de lo que pierde el país')] });
+/** Cambia una caja, una flecha o la cadena entera. */
+const conCadena = (cambia = () => {}) => (d) => { const x = cadena(); cambia(x); d.arrastre = [x]; }, suCaja = (id, mas) => conCadena((x) => Object.assign(x.cajas.find((c) => c.id === id), mas)), suFlecha = (i, mas) => conCadena((x) => Object.assign(x.flechas[i], mas));
+const noEncadena = (palabra, ...malos) => malos.forEach((m) => falla('K25', m, palabra));
+
+test('la cadena de El Niño: cada caja con su cifra, su unidad y quién la dijo', () => {
+  for (const bien of [conCadena(), (d) => { d.arrastre = []; }, suCaja('mar', { esperado: dijo(-1, { vence: { fecha: '2026-12-21' } }) }), suCaja('pbi', { partes: undefined }), suCaja('mar', { esperado: dijo(-1, { fecha: '2026-12-21', ...VENCE }) }), suCaja('calor', { antes: undefined })]) assert.doesNotThrow(con(bien));
+  falla('K25', (d) => { d.arrastre = [cadena(), cadena()]; }, 'dos veces');
+  noEncadena('quién la revisó', conCadena((x) => { x.firma = ' '; }), conCadena((x) => { x.firma = null; }), conCadena((x) => { x.quienes = ''; }), conCadena((x) => { x.columnas.pop(); }));
+  noEncadena('repite una caja', conCadena((x) => { x.cajas.push(unaCaja('mar', 0)); }), conCadena((x) => { x.cajas = x.cajas.slice(0, 5); }), conCadena((x) => { for (let i = 0; i < 7; i += 1) x.cajas.push(unaCaja(`otra-${i}`, 0)); }));
+  assert.doesNotThrow(con(conCadena((x) => { for (let i = 0; i < 6; i += 1) x.cajas.push(unaCaja(`otra-${i}`, 0)); }))); // catorce
+  noEncadena('nombre, frase o columna', suCaja('mar', { nombre: '' }), suCaja('mar', { dice: null }), suCaja('mar', { columna: -1 }), suCaja('pbi', { columna: 5 }), suCaja('mar', { columna: 0.5 }));
+  noEncadena('ninguna cifra', suCaja('salud', { antes: undefined }));
+  noEncadena('misma unidad', suCaja('mar', { antes: midio(-2, { unidad: 'km' }) }), suCaja('comida', { otrosEsperado: [dijo(1, { unidad: '' })] }), suCaja('comida', { otrosAntes: [midio(1, { unidad: 'v' })] }), suCaja('mar', { unidad: 'km' }));
+  noEncadena('lo de otra vez', ...[{ evento: '' }, { valor: null }, { cuando: undefined }, { quien: '' }, { cita: '' }, { url: 'ejemplo.pe' }, { fecha: '18 de diciembre' }].map((m) => suCaja('mar', { antes: midio(-2, m) })), suCaja('comida', { otrosAntes: [midio(1, { evento: undefined })] }));
+  noEncadena('de dónde salen', suCaja('combustible', { fuentes: [] }), suCaja('mar', { fuentes: [{ quien: 'Uno' }] }), suCaja('mar', { fuentes: [{ ...DE_QUIEN, quien: '' }] }));
+  noEncadena('cuándo se recupera', ...[{ quien: '' }, { dice: '' }, { desde: 'julio' }, { desde: '2027-13' }].map((m) => suCaja('comida', { vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN, ...m }] })));
+  noEncadena('no suman', ...[elAno(1998, 2, { otros: 0.1 }), elAno(1998, 2, { otros: undefined }), elAno(1998, 2, { otros: -1, campo: 2 }), elAno(1998, 3), elAno(2027, 2, { esperado: true })].map((p) => suCaja('pbi', { partes: [p] })));
+  falla('K12', suCaja('mar', { dice: 'Una cifra provisional' }));
+  falla('K12', suFlecha(0, { texto: 'No se ha aprobado' }));
+});
+
+test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, y vence', () => {
+  const espera = (m) => suCaja('calor', { esperado: dijo(-1, { ...VENCE, ...m }) });
+  noEncadena('quién lo dijo o qué día', ...[{ valor: '1' }, { cuando: '' }, { quien: '' }, { cita: undefined }, { url: '' }, { fecha: '2026' }, { fecha: '2026-12-22' }].map(espera), suCaja('comida', { otrosEsperado: [dijo(1, { fecha: '2026-12' })] }));
+  noEncadena('ya venció', espera({ vence: { fecha: '2026-12-20' } }), espera({ vence: undefined }), espera({ vence: { fecha: 'pronto' } }));
+  const conSuRango = (mas, dice = 'Serían entre -3 y 0') => suCaja('calor', { dice, esperado: dijo(-1, { seguridad: 'baja', ...VENCE, ...mas }) });
+  assert.doesNotThrow(con(conSuRango({ rango: [-3, 0] })));
+  assert.doesNotThrow(con(suCaja('salud', { dice: 'Serían entre 1 y 9', esperado: dijo(5, { rango: [1, 9], ...VENCE }) })));
+  noEncadena('sin su rango', conSuRango({}), conSuRango({ rango: [-3] }), conSuRango({ rango: [0, -3] }), conSuRango({ rango: [-3, 0] }, 'Sería 1 menos'), suCaja('calor', { dice: 'Serían entre -9 y -2', esperado: dijo(-1, { seguridad: 'baja', rango: [-9, -2], ...VENCE }) }), suCaja('salud', { esperado: dijo(5, VENCE) }));
+  noEncadena('dos «más de»', suCaja('lluvia', { soloFrase: undefined }));
+  assert.doesNotThrow(con(suCaja('lluvia', { soloFrase: undefined, antes: midio(320) })));
+  const dura = cadena().cajas[4].porDuracion;
+  noEncadena('si dura más', ...[{ siDuraMas: dijo(-17, { quien: 'Otro' }) }, { siDuraMas: undefined }, { central: dijo(null) }, { dice: '' }, { unidad: undefined }].map((m) => suCaja('comida', { porDuracion: { ...dura, ...m } })));
+  const sinCifra = (mas) => suCaja('salud', mas);
+  noEncadena('le quedó algo de 2027', sinCifra({ otrosEsperado: [dijo(1)] }), sinCifra({ vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN }] }), sinCifra({ porDuracion: dura }), sinCifra({ partes: [elAno(2027, 1, { esperado: true })] }));
+  noEncadena('quién lo mide', ...[{ valor: null }, { unidad: '' }, { que: '' }, { mes: '2026-12' }, { mes: 'noviembre' }, { quien: undefined }, { url: '' }].map((m) => suCaja('salud', { ultimo: { ...CONTADO, ...m } })));
+  assert.doesNotThrow(con(suCaja('salud', { ultimo: { ...CONTADO, vence: '2026-12-21' } }))); // su último día vale
+  noEncadena('medido ya venció', suCaja('salud', { ultimo: { ...CONTADO, vence: '2026-12-20' } }), suCaja('salud', { ultimo: { ...CONTADO, vence: undefined } }));
+  noEncadena('menos de 6 cajas', suCaja('calor', { esperado: undefined }));
+});
+
+test('la cadena de El Niño: una flecha dice de dónde sale y no se presenta como lo que no es', () => {
+  noEncadena('una caja que no está', suFlecha(0, { a: 'nadie' }), suFlecha(0, { de: 'nadie' }), suFlecha(2, { de: ['lluvia', 'nadie'] }), suFlecha(2, { de: [] }), suFlecha(0, { de: 'calor' }));
+  noEncadena('hacia atrás', suFlecha(0, { de: 'pbi' }), suFlecha(2, { de: ['lluvia', 'pbi'] }), suFlecha(5, { a: 'combustible' }));
+  noEncadena('no dice de dónde sale', ...[{ texto: '' }, { cita: '' }, { quien: undefined }, { url: 'http://ejemplo.pe' }, { fecha: '' }].map((m) => suFlecha(0, m)));
+  assert.doesNotThrow(con(suFlecha(0, { fecha: '2017' }))); // un estudio dice el año
+  noEncadena('algo que no es', suFlecha(5, { clase: 'medido', cuando: 'marzo de 2017' }), suFlecha(5, { clase: 'estudio' }), suFlecha(5, { clase: 'cuenta' }), suFlecha(5, { texto: 'Los precios suben' }), suFlecha(4, { cuando: undefined }), suFlecha(0, { cuando: 'marzo de 2017' }), suFlecha(7, { cuando: 'marzo de 2017' }),
+    suFlecha(3, { texto: 'El calor baja lo que sale' }), suFlecha(3, { texto: 'Según Uno, salió menos' }), suFlecha(3, { cuando: 'verano' }), suFlecha(0, { clase: 'efecto' }), suFlecha(0, { clase: 'toString' }));
+  noEncadena('trae una cifra', suFlecha(0, { texto: 'El mar sube 3 grados' }));
+  noEncadena('la misma flecha', suFlecha(2, { de: ['lluvia', 'lluvia'] }), conCadena((x) => { x.flechas.push(tramo('calor', 'salud', 'estudio', 'Con más calor hay más')); }));
+  noEncadena('no llega ninguna flecha', conCadena((x) => { x.flechas.splice(0, 1); }));
+});
+
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
   const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
   // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
@@ -937,7 +1003,6 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
   noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: ' ' }, { fuente: { institucion: 'SENAMHI' } }, { estimada: undefined }, { riesgo: '' }, { de: 'cosecha' });
   noPasa('no es de este año', { hasta: '2026-12-05' }, { hasta: '2026-12-22' }, { ano: 2025 }, { ano: 2028 });
   falla('K24', (d) => { d.calendario = [bueno()]; }, 'sin una tabla del ENFEN');
-  falla('K24', (d) => { pon(bueno())(d); d.duracion = [{ ...tabla[0], caminos: [], meses: [{ ...tabla[0].meses[0], mes: '2028-01' }] }]; }, 'que hable de su año');
   noPasa('los caminos', { anos: undefined }, { anos: FIRMADOS.with(2, [[1, 1983], [7, 2026]]) }, { anos: FIRMADOS.with(2, [[1, 2026]]) }, { anos: [FIRMADOS[1], FIRMADOS[0], FIRMADOS[2]] }, { caminos: ['1983', '1998', 'largo'] }, { caminos: ['1998', '1983', 'tope'] }, { caminos: ['1998', '1983', 'largo', 'tope'] }, { caminos: undefined });
   noPasa('le falta su calor', { sobre: [doce(1), doce(1)] }, { sobre: [doce(1), doce(1), [null, ...doce(1).slice(1)]] }, { sobre: [doce(1), doce(1), doce(1).slice(1)] }, { sobre: [doce(1), doce(1), doce('1')] });
   noPasa('no suma 100', { otros: 61 }, { otros: -10, lugares: [{ ...lugares[0], manda: 100 }, lugares[1]] }, { lugares: [lugares[0], { ...lugares[1], lugar: '1502' }] }, { lugares: [{ ...lugares[0], pasa: ['tope'] }, lugares[1]] }, { lugares: [{ ...lugares[0], nombre: '' }, lugares[1]] });
@@ -945,8 +1010,9 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
     solo(ya({ da: [da(20, -10, -30), da(20, -10, -30), da(21, -10, -30)] })), solo(ya({ da: [null, null, null] })), solo(ya({ decidida: false })), { siembras: [abril(), abril()] }, { siembras: [ya({ cosecha: '2026-12' }), abril()] });
   noPasa('pasa más de lo que manda', ...[[da(52, -1, -2), da(31, -5, -17), da(41, -5, -18)], [da(6, -2, -1), da(31, -5, -17), da(41, -5, -18)], [da(6, 1, -2), da(31, -5, -17), da(41, -5, -18)], [null, da(31, -5, -17), da(41, -5, -18)], [da(6), da(31, -5, -17), da(41, -5, -18)], [da(0, -1, -2), da(31, -5, -17), da(41, -5, -18)], [da(6, -1, -101), da(31, -5, -17), da(41, -5, -18)], [da(6, -1, -2), da(31, -5, -17)]].map((x) => ({ siembras: [abril({ da: x })] })));
   noPasa('pasa más de lo que manda', { lima: undefined, siembras: [abril({ da: [6, 31, 41].map((v) => da(v, -1)) })] });
-  const cero = { siembras: [abril({ da: Array(3).fill({ pasa: 0 }) })], lima: undefined };
+  const cero = { siembras: [abril({ da: Array(3).fill({ pasa: 3 }) })], lima: undefined }; // en un año usual ya pasa 1: dos más es redondeo
   noPasa('de donde no se mira', cero);
+  assert.doesNotThrow(con(pon(bueno({ ...cero, siembras: [abril({ da: Array(3).fill({ pasa: 4 }) })] }))));
   assert.doesNotThrow(con(pon(bueno({ ...cero, otros: 40, lugares: [{ ...lugares[0], manda: 50 }, lugares[1]] }))));
   noPasa('se quedan cortos', { piso: undefined }, { piso: 'Hasta marzo, el mar estaría más caliente que en 1983.' });
   noPasa('no va de menos a más', ...[{ da: [null, [7, 2], [2, 8]] }, { da: [null, [2, 7]] }, { da: [null, [2, 7], [2, 14]] }, { meses: ['2028-01'] }, { tope: { da: [2, 13], frase: 'Si se repitiera el calor de 2026: de 2 a 13 de cada 100 kg de papa.' } }, { tope: { da: [2, 13], frase: 'Ningún pronóstico da: ningún pronóstico, de 2 a 12 de cada 100 kg.' } }].map(lima));
@@ -954,14 +1020,18 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
   noPasa('a la lluvia', lluvia({ usual: doce(5).slice(1) }), lluvia({ caminos: [doce(0), doce(100)] }), lluvia({ caminos: [doce(0), doce(0), doce(101)] }), lluvia({ caminos: [doce(0), doce(0), doce(null)] }), lluvia({ mm: undefined }), lluvia({ fuente: undefined }));
   falla('K12', pon(bueno({ riesgo: 'noches sin validar' })), 'habla del trabajo');
   falla('K12', pon(bueno({ piso: 'Hasta marzo, más que en 1983 y en 1998, sin validar.' })), 'habla del trabajo');
-  // «De dónde llega»: en setiembre, de 200 kg, Barranca 90: 45 de cada 100. Esas siembras mandan 4 de 8: 50. De 43 pasa de los 6 de más; de 76, de los 25 de menos.
-  const semanas = ['2026-08-24', '2026-08-31', '2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28'], solo24 = (x, doc) => calendario(bueno(x), { generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20', duracion: tabla, origenes: [], ...doc });
-  const cuadra = (kg, l = semanas, todo = 200) => solo24({}, { origenes: [{ nodo: 'abasto-papa', semanas: l, departamentos: [{ usual: l.map((_, i) => (i ? todo : 9000)) }], provincias: [{ lugar: '1502', usual: l.map(() => kg) }, { lugar: '1101', usual: l.map(() => 200 - kg) }] }] });
-  for (const kg of [90, 89, 149]) assert.doesNotThrow(() => cuadra(kg), `${kg}`);
-  for (const kg of [87, 151]) assert.throws(() => cuadra(kg), /K24: .*De dónde llega/u, `${kg}`);
+  // «De dónde llega»: en setiembre, de 200 kg, Barranca 90: 45 de cada 100. Esas siembras mandan 4 de 8: 50. Contra 43, son más de 6 de más. De menos, hasta la mitad.
+  const semanas = ['2026-08-24', '2026-08-31', '2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28'], HOY = { generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20', duracion: tabla, origenes: [] }, solo24 = (x, doc) => calendario(bueno(x), { ...HOY, ...doc });
+  const deSetiembre = (kg, l = semanas, todo = 200) => ({ ...HOY, origenes: [{ nodo: 'abasto-papa', semanas: l, departamentos: [{ usual: l.map((_, i) => (i ? todo : 9000)) }], provincias: [{ lugar: '1502', usual: l.map(() => kg) }, { lugar: '1101', usual: l.map(() => 200 - kg) }] }] }), cuadra = (...x) => calendario(bueno(), deSetiembre(...x));
+  for (const kg of [90, 89, 199]) assert.doesNotThrow(() => cuadra(kg), `${kg}`);
+  assert.throws(() => calendario(bueno({ siembras: [abril({ parte: 2, da: [da(6, -1, -2), da(21, -5, -17), da(21, -5, -18)] })] }), deSetiembre(102)), /K24: .*De dónde llega/u, '25 de cada 100 es menos de la mitad de 51');
+  assert.doesNotThrow(() => calendario(bueno({ siembras: [abril({ parte: 2, da: [da(6, -1, -2), da(21, -5, -17), da(21, -5, -18)] })] }), deSetiembre(100)));
+  for (const kg of [87]) assert.throws(() => cuadra(kg), /K24: .*De dónde llega/u, `${kg}`);
   assert.throws(() => cuadra(10), /K24/u);
   assert.doesNotThrow(() => cuadra(10, semanas.slice(0, 5)), 'con tres semanas de ese mes no alcanza para comparar');
   assert.doesNotThrow(() => cuadra(0, semanas, 0), 'si en ese mes no llegaba nada, no hay con qué comparar');
+  const conTabla = (x) => () => solo24({}, { duracion: [{ ...tabla[0], ...x }] }), desdeOctubre = tabla[0].caminos.map((c) => (c.anos ? { ...c, anos: [c.anos[0], { ...c.anos[1], desde: '2027-10' }] } : c));
+  for (const malo of [{ meses: [{ ...tabla[0].meses[0], mes: '2028-01' }] }, { caminos: desdeOctubre }, { caminos: [] }]) assert.throws(conTabla(malo), /K24: .*de su año y de los mismos caminos/u);
   // En julio de 2027: lo que ya pasó es igual en los tres, lo de la lluvia va en blanco, y lo de marzo ya no se dice.
   const julio = { generado: '2027-07-06T10:00:00Z', datosHasta: '2027-07-04' }, desde = (m, v) => [...doce(0.5).slice(0, m), ...doce(v).slice(m)], enBlanco = (m) => doce(0).map((v, i) => (i < m ? null : v));
   const pasado = (x) => ({ hasta: '2027-07-04', piso: undefined, sobre: [1, -2, 3].map((v) => desde(6, v)), siembras: [abril({ decidida: true, da: Array(3).fill(da(31, -5, -17)) }), abril({ siembra: '2027-06', riesgo: ['2027-07', '2027-08'], cosecha: '2027-11' })], ...lluvia({ caminos: [6, 6, 6].map(enBlanco) }), ...x });
@@ -1037,6 +1107,32 @@ test('un cierre por protesta: los días y las semanas juntos, con todas las ciud
   noPasa('todas las ciudades', semanas({ evidencia: 'efecto' }), semanas({ bloqueadas: 6 }), semanas({ ciudades: ciudades.toReversed() }), semanas({ sinInformar: ['Una'] }), semanas({ ciudades: ciudades.with(1, { nombre: 'Dos', valor: 12.4 }) }), semanas({ ciudades: ciudades.with(1, { nombre: '', valor: 12 }) }));
   noPasa('casi no subió', ...['Una 35 % más. En Tres, lo mismo.', 'Dos 12 % más. En Tres, lo mismo.', 'Una 30 % más.', 'Una 30 % más. En Dos, menos.'].map((frase) => semanas({ frase })));
   falla('K12', pon(semanas({ frase: `Cifra provisional. ${SEMANAS.frase}` })), 'habla del trabajo');
+});
+
+test('la cifra oficial de lo sembrado: la lluvia, el calor y el precio juntos, con sus cifras y sin decir que una cosa pasa por otra', async () => {
+  const de = (valor, rango, x = {}) => ({ valor, rango, campanas: 20, departamentos: 13, ...x });
+  const LLUVIA = { ...de(-4.4, [-7.4, -1.6]), evidencia: 'asociacion', porcentajeDeLluvia: -30, frase: 'Cuando llueve 30 % menos al sembrar, la cifra oficial suele ser 4 % menor (entre 2 y 7 %), en los 13 departamentos donde llueve.' };
+  const CALOR = { evidencia: 'no-se-ve', grados: 0.5, papa: de(-1.4, [-3.7, 1.1]), verduras: de(2.8, [-0.2, 5.8]), frase: 'No se ve que el calor cambie la cifra oficial: con medio grado más, fue de 4 % menor a 1 % mayor en la papa, y de igual a 6 % mayor en cebolla y tomate.' };
+  const PRECIO = { ...de(1.7, [-1.3, 4.7]), evidencia: 'no-se-ve', porcentajeDePrecio: 50, frase: 'Cuando valía 50 % más antes de sembrar, la cifra oficial fue casi la misma: entre 1 % menos y 5 % más.' };
+  const pieza = (x = {}) => ({ id: 'papa', firma: 'otro programa', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], titulo: 'Qué se sembró en otros años', campanas: '2000-01 a 2019-20', vence: '2026-12-31', lluvia: LLUVIA, calor: CALOR, precio: PRECIO, ...x });
+  const pon = (...l) => (d) => { d.siembra = l; }, lluvia = (x) => pieza({ lluvia: { ...LLUVIA, ...x } }), calor = (x) => pieza({ calor: { ...CALOR, ...x } }), precio = (x) => pieza({ precio: { ...PRECIO, ...x } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K26', pon(x), palabra)), dice = (x, a, b) => ({ frase: x.frase.replace(a, b) });
+  const deVerdad = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/siembra.json', import.meta.url))).siembra;
+  for (const bien of [[], [pieza()], [pieza({ vence: bueno().generado.slice(0, 10) })], [lluvia({ campanas: 4 })], [precio({ rango: [-1, 5] })], [lluvia({ valor: -5.4, rango: [-8.4, -3], departamentos: 9, frase: LLUVIA.frase.replace('4 %', '5 %').replace('2 y 7', '3 y 8').replace('13', '9') })], [calor({ papa: de(1, [0.4, 2.2].map((v) => v - 1)), frase: CALOR.frase.replace('4 % menor a 1 %', '1 % menor a 1 %') })], deVerdad]) assert.doesNotThrow(con(pon(...bien)));
+  falla('K26', pon(pieza(), pieza()), 'dos veces');
+  falla('K26', pon(pieza(), pieza({ id: 'otra' })), 'una sola vez');
+  noPasa('van juntos', pieza({ calor: undefined }), pieza({ precio: null }), pieza({ nota: 'ojo' }), lluvia({ comoMucho: 2 }), precio({ papa: 1 }), calor({ papa: undefined }), calor({ verduras: { ...CALOR.verduras, campanas: undefined, anos: 3 } }), calor({ tomate: 1 }));
+  noPasa('de quién son', pieza({ firma: ' ' }), pieza({ fuentes: [] }), pieza({ fuentes: [{ institucion: 'MIDAGRI' }] }));
+  noPasa('ya venció', pieza({ vence: '2026-10-01' }), pieza({ vence: 'nunca' }), ...['2000 a 2019', '2000-02 a 2019-20', '2000-01 a 2019-21', '2001-02 a 2019-20'].map((campanas) => pieza({ campanas })));
+  noPasa('toca el cero', lluvia({ evidencia: 'efecto' }), lluvia({ rango: [-7.4, 0] }), lluvia({ valor: -1.5 }), lluvia({ campanas: 3 }), lluvia({ departamentos: null }));
+  noPasa('la lluvia no dice', lluvia({ porcentajeDeLluvia: -20 }), lluvia({ valor: -5.4 }), lluvia({ rango: [-8.4, -1.6] }), lluvia({ rango: [-7.4, -2.6] }), lluvia({ departamentos: 12 }), lluvia({ frase: 'Con menos lluvia, la cifra oficial suele ser menor.' }), lluvia(dice(LLUVIA, 'suele ser', 'es')));
+  noPasa('con medio grado más no se ve nada', calor({ evidencia: 'asociacion' }), calor({ grados: 1 }), calor({ papa: de(-1.4, [-3.7, -0.1]) }), calor({ verduras: de(2.8, [0.1, 5.8]) }), calor({ verduras: de(2.8, [-0.2, 5.8], { campanas: 3 }) }), calor({ papa: de(-4, [-3.7, 1.1]) }));
+  noPasa('no da su tamaño', calor({ frase: 'No se ve que el calor cambie la cifra oficial.' }), calor(dice(CALOR, 'No se ve que', 'Es falso que')), calor({ papa: de(-1.4, [-2.7, 1.1]) }), calor({ papa: de(-1.4, [-3.7, 2.1]) }), calor({ verduras: de(2.8, [-1.2, 5.8]) }), calor({ verduras: de(2.8, [-0.2, 4.8]) }));
+  noPasa('de otros años', pieza({ titulo: 'Qué se sembrará este año' }), pieza({ titulo: 'En otros años, 4 % menos' }));
+  noPasa('pasa de 5 %', precio({ evidencia: 'asociacion' }), precio({ rango: [0.1, 4.7] }), precio({ rango: [-1.3, 5.1] }), precio({ rango: [-5.1, 4.7] }), precio({ campanas: 3 }));
+  noPasa('precio no dice', precio({ porcentajeDePrecio: 40 }), precio({ rango: [-2.3, 4.7] }), precio({ rango: [-1.3, 3.7] }), precio({ frase: 'Con la papa cara, la cifra oficial fue casi la misma.' }));
+  noPasa('pasa por otra', calor(dice(CALOR, 'cambie', 'reduce')), lluvia(dice(LLUVIA, 'donde llueve.', 'donde llueve, por culpa de la sequía.')), calor(dice(CALOR, 'oficial', 'usual')), precio(dice(PRECIO, 'la cifra', 'sembraron, y la cifra')), precio(dice(PRECIO, 'la cifra', 'se sembró, y la cifra')));
+  falla('K12', pon(calor({ frase: `${CALOR.frase} Cifra provisional.` })), 'habla del trabajo');
 });
 
 test('un corte es de una protesta solo si el reporte lo dice: callado no se marca', () => {

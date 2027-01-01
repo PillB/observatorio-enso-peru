@@ -219,9 +219,9 @@ def ayudan(salen: Sequence[Ayuda], senales: Iterable[str] = tuple(CONTRA)) -> li
 
 def veredicto(salen: Sequence[Ayuda], senal: str) -> str:
     """«No ayuda» no se dice nunca: se dice lo más que podría ayudar. Y eso, solo si la prueba vio al testigo."""
-    if senal in ayudan(salen):
+    if ayudan(salen, [senal]):
         return "ayuda"
-    if TESTIGO not in ayudan(salen):
+    if not ayudan(salen, [TESTIGO]):
         return "sin dato: la prueba tampoco vio al testigo"
     techo = max(a.toda.ls95 for a in salen if a.senal == senal)
     return f"no se ve; si ayuda, es menos de {100 * techo:.1f} %" if techo > 0 else "empeora"

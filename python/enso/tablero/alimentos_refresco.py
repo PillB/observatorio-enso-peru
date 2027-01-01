@@ -34,6 +34,7 @@ class Fuente(NamedTuple):
     lee: Callable[[], dict]
     hasta: Callable[[dict], str]  # hasta qué día o mes llega; se compara como texto, así que va del año al día
     cuantos: Callable[[dict], int]
+    no_baja: Callable[[dict], dict] = lambda d: {}  # qué más no puede retroceder ni faltar: otras fechas, cuántos departamentos
 
 
 class Falla(Exception):
@@ -114,6 +115,9 @@ def _creible(f: Fuente, nuevo: dict, viejo: Optional[dict]) -> dict:
         raise Falla("retenida", f"llega al {f.hasta(nuevo)} y ya se tenía hasta el {f.hasta(viejo)}")
     if f.cuantos(nuevo) < MINIMO * f.cuantos(viejo):
         raise Falla("retenida", f"trae {f.cuantos(nuevo)} datos y antes {f.cuantos(viejo)}")
+    ahora = f.no_baja(nuevo)
+    if menos := [f"{que}: {ahora[que]}, y ya se tenía {tenia}" for que, tenia in f.no_baja(viejo).items() if ahora[que] < tenia]:
+        raise Falla("retenida", "; ".join(menos))
     return nuevo
 
 

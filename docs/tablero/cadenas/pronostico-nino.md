@@ -3,7 +3,10 @@
 **No.** Ni dándole a cada modelo el índice de la costa que de verdad hubo le gana a lo usual, en la cosecha, en lo que llega a Lima ni en lo que cuesta la comida. Con la tabla del ENFEN, que sabe menos, tampoco se publica ningún pronóstico a seis o
 nueve meses. [Las cifras](#cómo-salió) están abajo.
 
-**Esto no dice que El Niño no haga daño.** Dice que con tres El Niño de historia nadie puede decir cuánto, tantos meses antes, mejor que mirando lo que suele haber ese mes.
+**Esto no dice que El Niño no haga daño.** Dice que con tres El Niño de historia estos modelos no pueden decir cuánto, tantos meses antes, mejor que una regla simple.
+
+**Las dos frases firmadas por la validación, siempre juntas** (si no caben las dos, ninguna): «Seis o nueve meses antes, ni sabiendo cómo venía El Niño se pudo decir la cosecha o el precio de la comida mejor que con lo usual de cada mes y lo que ya venía
+pasando. Eso no quiere decir que El Niño no haga daño.» Repitió las cifras con otro programa y le dan lo mismo hasta el decimal; lo que llega a Lima no lo repitió.
 
 Las reglas se escribieron el 1 de enero de 2027, antes de correrlo con datos de verdad (`a71392a78`). El código es `python/enso/cadenas/pronostico_nino.py`.
 
@@ -91,4 +94,5 @@ De cada 100 veces, en cuántas pasaría algún modelo si cada grado en la costa 
 * **Son tres El Niño.** Ninguno fue tan fuerte como este: el índice llegó a 5,1 en octubre de 2026, y desde 2007, cuando empiezan las cosechas, no había pasado de 2,9. Aunque gane, para 2027 estaría diciendo algo de un calor que nunca vio.
 * **Son series del país entero.** El daño de una provincia puede perderse en la suma.
 * **Cuenta el calor de los cinco meses hasta la cosecha.** Le queda bien a la papa, la cebolla, el tomate y el limón. El mango florece de mayo a agosto y se cosecha de diciembre a marzo: el calor de su floración queda fuera.
+  Con el calor de siete a once meses antes, la validación vio que el pronóstico de la **aceituna** falla 27 % menos. Es una de 17 y se miró después: una pista para Agricultura, no un resultado.
 * **Solo el calor de la costa.** La lluvia y los cierres de caminos no están: a seis meses nadie los anuncia.

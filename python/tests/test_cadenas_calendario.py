@@ -9,6 +9,7 @@ import sys
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -74,6 +75,22 @@ def test_una_semana_pasada_que_nadie_leyo_no_se_llena_con_la_de_otro_ano():
     assert c.en_dias(de, [date(2027, 5, 19)], LARGO) is None
 
 
+def test_una_etapa_que_ya_paso_sin_leerse_no_se_dice():
+    """El limón florece en junio y de ese mes no se leyó nada: al 11 de julio ya no se va a saber. La de julio sigue abierta."""
+    campo = _campo({10: 4.0, 11: 4.0}, a1983=22, visto={date(2027, 5, 24): 21.0, date(2027, 7, 5): 21.0})
+    limon = _cultivo(campo, regla=LIMON._replace(meses=(6, 7)))
+    assert c._siembra(limon, "2027-06") is None and c._siembra(limon, "2027-07")["decidida"] is False
+
+
+@pytest.mark.parametrize("ultima, sigue", [(date(2027, 5, 31), True), (date(2027, 5, 10), True), (date(2027, 5, 3), False)])
+def test_un_lugar_con_semanas_sin_leer_sigue_tres_semanas_y_lo_que_falta_no_se_llena(ultima, sigue):
+    """Hoy lo último es la semana del 31 de mayo. Lo que no se leyó desde entonces no se cambia por 1983."""
+    lugar = c._hasta_hoy(_lugar(a1983=18, visto={ultima: 11.0}), date(2027, 5, 31))
+    assert (lugar is not None) == sigue
+    if sigue:
+        assert c.en_dias(lugar, [ultima, date(2027, 6, 6)], OCHENTA_Y_TRES) == 11 and c.en_dias(lugar, [date(2027, 6, 7)], OCHENTA_Y_TRES) == 18
+
+
 def test_el_tope_repite_2026_desde_julio_y_su_ultima_semana_vale_la_anterior_si_no_se_leyo():
     de = _lugar(a1983=18)
     assert [c.en_dias(de, [d], c.TOPE) for d in (date(2027, 6, 30), date(2027, 7, 1), date(2027, 12, 31))] == [18, 20, 20]
@@ -96,9 +113,9 @@ def test_solo_cuentan_los_lugares_que_siembran_ese_mes_y_mandan_en_el_de_la_cose
 
 
 def test_lo_que_pasa_tambien_en_un_ano_usual_se_dice_aparte():
-    """Usual a 17: pasa siempre. La pérdida es contra ese año usual, y no hay."""
-    sale = c._siembra(_cultivo(_campo({9: 2.0}, usual=17)), "2027-04")
-    assert sale["siempre"] == 25 and sale["da"] == [{"pasa": 25, "menos": 0, "mas": 0}] * 3
+    """Usual a 17: pasa siempre, 2 de los 10 kg de ese mes. La pérdida es contra ese año usual, y no hay."""
+    sale = c._siembra(_cultivo(_campo({9: 2.0}, usual=17), todo=10.0), "2027-04")
+    assert sale["siempre"] == 20 and sale["da"] == [{"pasa": 20, "menos": 0, "mas": 0}] * 3
 
 
 def test_una_siembra_esta_decidida_cuando_se_leyo_la_ultima_de_sus_semanas_en_todos_los_lugares():
@@ -162,6 +179,39 @@ def test_manda_es_de_los_ultimos_cuatro_anos_enteros_y_el_total_son_los_departam
     assert c.manda(t, date(2026, 12, 31)) == sale and c.manda(t, date(2026, 12, 30)) != sale
 
 
+@pytest.mark.parametrize("huaral, arequipa, dice", [
+    (2.5, 9.0, ""), (0.5, 9.0, ""), (None, 9.0, "papa: los lugares que se miran mandan 9 de cada 100 kg, y se firmó con 12 (sin Huaral)"), (2.5, 6.9, "papa: los lugares que se miran mandan 9 de cada 100 kg, y se firmó con 12"),
+    (2.5, 11.1, "papa: los lugares que se miran mandan 14 de cada 100 kg, y se firmó con 12")])
+def test_si_falta_un_lugar_que_pesa_o_lo_que_manda_ya_no_es_lo_firmado_no_sale(huaral, arequipa, dice):
+    """Firmado con 11,5. Dos kilos de cada cien pueden moverse; más, ya son otras cifras."""
+    campos = [_campo({9: kg}, codigo=x) for x, kg in (("1506", huaral), ("0401", arequipa)) if kg]
+    assert c.le_falta(_cultivo(*campos), {"1506": 2.5, "0401": 9.0}, {"1506": "Huaral", "0401": "Arequipa"}) == dice
+
+
+@pytest.fixture
+def huaral(monkeypatch):
+    """Huaral manda 50 de cada 100 kg, y se leyó todo hasta ``lunes``. De Ica hay temperatura y nunca mandó nada. La cebolla no está firmada."""
+    def con(lunes, mandaba):
+        papa, desde = PAPA, date(2026, 12, 21)
+        leido = {desde + k * SEMANA: 14.0 for k in range(60) if desde + k * SEMANA <= lunes}
+        x = SimpleNamespace(semanal={("minima", lim.campos_de(papa, lugar)[0], lugar): leido for lugar in ("1506", "1101")})
+        todo = {lugar: {f"{a}-{m:02}-10": kg for a in range(2022, 2027) for m in range(1, 13)} for lugar, kg in (("15", 200.0), ("1506", 100.0))}
+        for donde, que, da in ((lim, "reglas", lambda: [papa, PAPA._replace(regla="cebolla-bulbo", alimento="cebolla")]), (c.pantalla, "lee", lambda *_: x), (c.pantalla, "al_dia", lambda *_: (lunes, [], ["1506"])),
+                               (c.pantalla, "hasta", lambda suyo, _: suyo), (casos, "lee", lambda: None), (casos, "lugar_de", lambda r, x, antes, lugar, nombre: _lugar(lugar, a1983=18, visto=leido)),
+                               (c.abasto, "por_dia", lambda *_: todo), (c, "firmas", lambda: {"papa": {"firma": "otro programa", "mandan": {"1506": mandaba}}})):
+            monkeypatch.setattr(donde, que, da)
+        return c.arma(Path("no-se-lee"), lunes + 6 * timedelta(days=1))
+    return con
+
+
+@pytest.mark.parametrize("lunes, mandaba, salen, faltan", [(ULTIMO, 50, ["papa"], 0), (ULTIMO, 80, [], 1), (date(2027, 12, 27), 50, ["papa"], 0), (date(2028, 1, 3), 50, [], 0)])
+def test_sale_lo_firmado_con_su_firma_hasta_que_pasa_el_ano_y_lo_que_ya_no_cuadra_se_dice(huaral, lunes, mandaba, salen, faltan):
+    """El lunes 27 de diciembre de 2027 todavía es de ese año."""
+    dos = huaral(lunes, mandaba)
+    assert ([x["alimento"] for x in dos[0]], len(dos[1])) == (salen, faltan)
+    assert [(x["firma"], x["hasta"]) for x in dos[0]] == [("otro programa", (lunes + timedelta(days=6)).isoformat())] * len(salen)
+
+
 # --- Lima y el tope -------------------------------------------------------------------------------------------------------------
 
 def _llega():
@@ -194,7 +244,7 @@ def test_la_lluvia_dice_que_parte_viene_de_donde_llovio_y_el_camino_largo_cambia
 
 @pytest.mark.parametrize("firmados, regla, sale", [({"limon", "lluvia"}, LIMON, True), ({"limon"}, LIMON, False), ({"papa", "lluvia"}, PAPA._replace(cosecha=None), False)])
 def test_la_lluvia_es_solo_del_limon_y_espera_su_propia_firma(monkeypatch, firmados, regla, sale):
-    monkeypatch.setattr(c, "firmas", lambda: dict.fromkeys(firmados, "otro programa"))
+    monkeypatch.setattr(c, "firmas", lambda: dict.fromkeys(firmados, {"firma": "otro programa"}))
     dos = c._mas(_cultivo(_campo({9: 2.0}, codigo="2006"), regla=regla), _llega(), ULTIMO, "2026-12-27", json.loads(c.ENTONCES.read_text("utf-8")))
     assert ("lluvia" in dos) == sale and dos["entonces"]["anos"][0]["pct"] == ([-36] if regla is LIMON else [1, 8])
 
@@ -203,7 +253,7 @@ def test_la_lluvia_es_solo_del_limon_y_espera_su_propia_firma(monkeypatch, firma
 
 def test_sin_firma_no_se_lee_ni_sale_nada(monkeypatch):
     monkeypatch.setattr(c, "firmas", dict)
-    assert c.arma(Path("no-existe"), ULTIMO) == []
+    assert c.arma(Path("no-existe"), ULTIMO) == ([], [])
 
 
 def test_trae_los_dias_de_2015_de_todos_los_lugares():
@@ -242,7 +292,12 @@ def test_la_cosecha_de_aquellos_anos_es_contra_el_anterior_y_lo_dudoso_va_con_y_
 
 def test_la_firma_del_calendario_es_por_alimento_y_dice_quien():
     suyos = {r.alimento for r in lim.reglas() if r.regla in c.REGLAS}
-    assert {*c.firmas()} <= suyos | {"lluvia"} and all(quien.strip() for quien in c.firmas().values())
+    assert {*c.firmas()} <= suyos | {"lluvia"} and all(x["firma"].strip() for x in c.firmas().values())
+
+
+def test_lo_que_mandaba_cada_lugar_al_firmar_es_de_los_lugares_de_su_regla():
+    lugares = {r.alimento: {*r.lugares} for r in lim.reglas() if r.regla in c.REGLAS}
+    assert {a for a in c.firmas() if a != "lluvia"} == {a for a, x in c.firmas().items() if "mandan" in x and {*x["mandan"]} <= lugares[a] and sum(x["mandan"].values()) <= 100.5}
 
 
 def test_cada_regla_del_calendario_existe_y_lo_probado_trae_sus_meses():

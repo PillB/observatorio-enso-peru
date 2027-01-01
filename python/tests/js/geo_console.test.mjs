@@ -284,7 +284,7 @@ describe('lo que guarda el ingreso', () => {
     // Cada evento del registro y la palabra con la que lo nombra la página. Uno nuevo se agrega aquí y en la frase.
     const said = { login: 'ingreso', 'login-fallido': 'intento', 'login-bloqueado': 'intento', logout: 'salida', correccion: 'cambio',
       'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga',
-      cuenta: 'cambio', 'clave-creada': 'cambio' };
+      cuenta: 'cambio', 'clave-creada': 'cambio', cifrar: 'cambio' };
     // Lo que solo se puede hacer en el tablero lo dicen sus dos páginas, y las otras tres no.
     const soloTablero = { 'pide-datos': 'pedido de datos' };
     // Cada llamada entera, aunque ocupe varias líneas: lo que va entre el usuario y la IP.

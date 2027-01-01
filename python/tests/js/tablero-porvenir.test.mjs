@@ -325,6 +325,12 @@ test('la ventana de un departamento dice también el día elegido en el mapa, y 
   assert.doesNotMatch(dice(JUNTOS), /elegido/);
 });
 
+test('con la semana elegida, una capa que solo trae un día lejano no lo da por el elegido', () => {
+  const l = lee(doc([lluvia('200401', 'Chulucanas', 1, 0.2), lluvia('200401', 'Chulucanas', 8, 0.4), rio('20', 5, 3)])), h = String(detalleDepto('20', delDepartamento('20', l, 'semana'), null, () => ''));
+  assert.doesNotMatch(h, /undefined|NaN/);
+  assert.equal(h.match(/elegido en el mapa/g).length, 1, 'solo la lluvia trae los días 8 a 14');
+});
+
 test('plegado, el mapa previsto dice que faltan días del modelo y nunca queda vacío', () => {
   const a_medias = (rango) => capaPrevista('rios-viene', JUNTOS, lee(doc([rio('20', 0, rango)], { corridas: [corrida('senamhi-sonics', '2027-01-04T06:00:00Z', 'error')] })));
   assert.ok(a_medias(0).tarde, 'la prueba necesita un modelo a medias');

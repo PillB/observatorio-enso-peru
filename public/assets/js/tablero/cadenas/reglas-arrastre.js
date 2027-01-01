@@ -1,0 +1,93 @@
+// K25: la cadena de El Niño a la gente, con cifras publicadas por otros: lo que esperan para 2027 al lado de lo mismo, medido otra vez que pasó.
+import { CAUSA, dentro, enLima, enlaceWeb, esFecha, exige, firmado, num, ordenados, unicos } from './reglas-base.js';
+
+/** Con menos cajas que digan algo de 2027 ya no es una cadena, y no se muestra. Con más de catorce nadie la lee. */
+export const MINIMO = 6;
+const MAXIMO = 14, COLUMNAS = 5, DIGITO = /\d/u, MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** El año solo, el mes o el día: un estudio dice el año. */
+const CUANDO = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+const escrito = (...l) => l.every((t) => typeof t === 'string' && t.trim().length > 0);
+const conFuente = (x) => escrito(x.quien, x.cita) && CUANDO.test(x.fecha) && enlaceWeb(x.url);
+const deOtraVez = (c) => [c.antes, ...(c.otrosAntes ?? [])].filter(Boolean);
+const deAhora = (c) => [c.esperado, ...(c.otrosEsperado ?? [])].filter(Boolean);
+
+/** Quién y qué día: un pronóstico sin el día en que se dijo no se puede comparar con lo que pasó después. */
+const esPronostico = (hoy) => (x) => num(x.valor) && escrito(x.cuando) && conFuente(x) && esFecha(x.fecha) && x.fecha <= hoy;
+const esMedida = (x) => num(x.valor) && escrito(x.cuando, x.evento) && conFuente(x);
+/** La enfermedad se calcula con mucho menos seguridad que lo demás, y lo que una sola persona calcula también: sin su rango se leería como segura. */
+const pideRango = (c) => c.id === 'salud' || c.esperado.seguridad === 'baja';
+/** El rango rodea su cifra, y la frase lo dice: la pantalla imprime la frase. */
+const suRango = ({ dice, esperado: { valor, rango } }) => rango?.length === 2 && ordenados(rango) && dentro(valor, rango) && dice.includes(`entre ${rango[0]} y ${rango[1]}`);
+/** «Más de 300» al lado de «más de 320» parece menos lluvia, y los dos son pisos: se imprime la frase y no las dos cifras. */
+const dosPisos = (c) => Boolean(c.esperado.masDe && c.antes?.masDe);
+/** Si dura lo que se espera y si dura más: solo compara dos números de quien calculó los dos. */
+const suDuracion = (p, bien) => escrito(p.unidad, p.dice) && [p.central, p.siDuraMas].every((x) => x && bien(x)) && p.central.quien === p.siDuraMas.quien;
+
+/** Las entradas del tubo de la economía se dibujan a escala: si no suman el total, el dibujo miente. Y el total de su año es la cifra de la caja. */
+const ENTRADAS = ['campo', 'pesca', 'fabricas', 'hidrocarburos', 'otros'];
+const suma = (p) => ENTRADAS.every((k) => num(p[k]) && p[k] >= 0) && Math.abs(ENTRADAS.reduce((s, k) => s + p[k], 0) - p.total) < 0.01;
+const suTotal = (c) => (p) => [c.esperado, c.antes].every((x) => !x || x.cuando !== String(p.ano) || Math.abs(x.valor) === p.total);
+
+function loEsperado(c, hoy, donde) {
+  const bien = esPronostico(hoy);
+  exige(deAhora(c).every(bien), 'K25', `${donde}: lo que se espera no dice cuánto, para cuándo, quién lo dijo o qué día`);
+  exige(esFecha(c.esperado.vence?.fecha) && hoy <= c.esperado.vence.fecha, 'K25', `${donde}: lo que se espera ya venció, o no dice hasta cuándo vale`);
+  exige(!pideRango(c) || suRango(c), 'K25', `${donde}: su cifra va sin su rango, o la frase no lo dice`);
+  exige(!dosPisos(c) || c.soloFrase === true, 'K25', `${donde} compara dos «más de»`);
+  exige(!c.porDuracion || suDuracion(c.porDuracion, bien), 'K25', `${donde}: lo que pasa si dura más no sale de quien calculó lo otro`);
+}
+/** Lo que se dijo para 2027 se va entero al vencer: una fecha de vuelta o una segunda opinión sin la cifra no se entienden. */
+const sinSobras = (c) => !c.otrosEsperado && !c.vuelve && !c.porDuracion && !(c.partes ?? []).some((p) => p.esperado);
+
+/** Lo último medido trae su propia unidad: no va en la misma escala que lo que se espera. */
+function loUltimo(u, hoy, donde) {
+  exige(num(u.valor) && escrito(u.unidad, u.que, u.quien) && MES.test(u.mes) && u.mes < hoy.slice(0, 7) && enlaceWeb(u.url), 'K25', `${donde}: lo último medido no dice cuánto, de qué mes o quién lo mide`);
+  exige(esFecha(u.vence) && hoy <= u.vence, 'K25', `${donde}: lo último medido ya venció`);
+}
+
+function caja(c, hoy) {
+  const donde = `la caja «${c.id}»`, cifras = [...deAhora(c), ...deOtraVez(c)];
+  exige(escrito(c.nombre, c.dice) && Number.isInteger(c.columna) && dentro(c.columna, [0, COLUMNAS - 1]), 'K25', `${donde} no trae nombre, frase o columna`);
+  exige(c.afuera === true || cifras.length > 0, 'K25', `${donde} no trae ninguna cifra`);
+  exige(cifras.every((x) => escrito(x.unidad) && x.unidad === c.unidad), 'K25', `${donde}: sus cifras no están todas en la misma unidad`);
+  exige(deOtraVez(c).every(esMedida), 'K25', `${donde}: lo de otra vez no dice cuánto, cuándo o quién lo midió`);
+  exige(c.fuentes?.length > 0 && c.fuentes.every((f) => escrito(f.quien) && enlaceWeb(f.url)), 'K25', `${donde} no dice de dónde salen las cifras de su frase`);
+  exige((c.vuelve ?? []).every((v) => conFuente(v) && escrito(v.dice) && MES.test(v.desde)), 'K25', `${donde} dice cuándo se recupera y no quién lo dijo`);
+  exige((c.partes ?? []).every((p) => suma(p) && suTotal(c)(p)), 'K25', `${donde}: sus partes no suman el total de ese año`);
+  if (c.ultimo) loUltimo(c.ultimo, hoy, donde);
+  if (c.esperado) loEsperado(c, hoy, donde);
+  else exige(sinSobras(c), 'K25', `${donde} ya no dice cuánto se espera, y le quedó algo de 2027`);
+}
+
+/** Cómo se sabe cada paso, y qué le toca decir. Lo contado una vez dice cuándo; lo que alguien dice sin contarlo empieza por «Según»; lo que solo va junto no cuenta
+ *  una causa; y ``cuenta`` es la suma o la definición de quien publica la cifra. */
+const SEGUN = /^Según /u;
+const CLASES = {
+  medido: (f) => escrito(f.cuando) && !SEGUN.test(f.texto),
+  estudio: (f) => !f.cuando && !SEGUN.test(f.texto),
+  cuenta: (f) => !f.cuando && !SEGUN.test(f.texto),
+  'lo dice': (f) => SEGUN.test(f.texto),
+  'van juntos': (f) => !f.cuando && !SEGUN.test(f.texto) && !CAUSA.test(f.texto),
+};
+/** Un paso puede salir de dos cajas a la vez: el estudio del dengue no separa la lluvia del calor. */
+const salen = (f) => [f.de].flat();
+
+function flecha(f, cajas) {
+  const donde = `la flecha de «${salen(f).join(' y ')}» a «${f.a}»`, [llega, ...vienen] = [f.a, ...salen(f)].map((id) => cajas.get(id));
+  exige(Boolean(llega) && vienen.length > 0 && vienen.every(Boolean) && !vienen.includes(llega), 'K25', `${donde} sale de una caja que no está, llega a una que no está o vuelve a la misma`);
+  exige(vienen.every((c) => c.columna <= llega.columna) && !llega.afuera, 'K25', `${donde} va hacia atrás, o entra a lo que viene de afuera`);
+  exige(escrito(f.texto) && conFuente(f), 'K25', `${donde} no dice de dónde sale`);
+  exige(Object.hasOwn(CLASES, f.clase) && CLASES[f.clase](f), 'K25', `${donde} se presenta como algo que no es: «${f.texto}» va como «${f.clase}»`);
+  exige(!DIGITO.test(f.texto), 'K25', `${donde} trae una cifra, que vence y la flecha no: «${f.texto}»`);
+}
+
+export function arrastre(x, doc) {
+  const donde = 'la cadena de El Niño', hoy = enLima(doc.generado), cajas = new Map((x.cajas ?? []).map((c) => [c.id, c]));
+  exige(firmado(x) && escrito(x.quienes) && x.columnas?.length === COLUMNAS, 'K25', `${donde} no dice quién la revisó aparte, de quiénes son las cifras o cómo se llaman sus cinco columnas`);
+  exige(cajas.size === x.cajas.length && dentro(x.cajas.length, [MINIMO, MAXIMO]), 'K25', `${donde} repite una caja, o no trae de ${MINIMO} a ${MAXIMO}`);
+  x.cajas.forEach((c) => caja(c, hoy));
+  exige(x.cajas.filter((c) => c.esperado).length >= MINIMO, 'K25', `${donde}: quedan menos de ${MINIMO} cajas que digan qué se espera`);
+  exige(unicos(x.flechas.flatMap((f) => salen(f).map((de) => `${de}>${f.a}`))), 'K25', `${donde} trae dos veces la misma flecha`);
+  x.flechas.forEach((f) => flecha(f, cajas));
+  exige(x.cajas.every((c) => c.columna === 0 || c.afuera || x.flechas.some((f) => f.a === c.id)), 'K25', `${donde}: a una caja no llega ninguna flecha`);
+}

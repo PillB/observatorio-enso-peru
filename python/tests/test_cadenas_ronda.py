@@ -468,21 +468,34 @@ def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etap
     assert {i for i, x in estado.items() if x["falla"]} == {etapa} and "falta volver a contar" in estado[etapa]["falla"]["detalle"] and mundo.doc()["nodos"]
 
 
-def test_el_calendario_firmado_llega_al_documento_y_sin_firma_va_vacio(mundo, monkeypatch):
-    assert mundo.corre()["calendario"]["hasta"] == "2026-12-30" and mundo.doc()["calendario"] == []
-    fuente, doce = {"institucion": "SENAMHI", "url": "https://ejemplo.pe"}, [1.0] * 12
-    uno = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "de": "siembra", "evidencia": "cuenta", "firma": "otro programa", "fuente": fuente, "estimada": fuente, "hasta": "2026-12-27", "ano": 2027,
-           "caminos": ["1998", "1983", "largo"], "anos": [[[1, 1998]], [[1, 1983]], [[1, 1983], [9, 2015]]], "piso": "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998.", "sobre": [doce] * 3, "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
+_SENAMHI = {"institucion": "SENAMHI", "url": "https://ejemplo.pe"}
+DEL_ANO = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "de": "siembra", "evidencia": "cuenta", "firma": "otro programa", "fuente": _SENAMHI, "estimada": _SENAMHI, "hasta": "2026-12-27",
+           "ano": 2027, "caminos": ["1998", "1983", "largo"], "anos": [[[1, 1998]], [[1, 1983]], [[1, 1983], [9, 2015]]], "piso": "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998.", "sobre": [[1.0] * 12] * 3,
+           "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
            "siembras": [{"siembra": "2027-04", "riesgo": ["2027-06", "2027-08"], "cosecha": "2027-09", "decidida": False, "parte": 4.0, "mes": 8.0, "siempre": 0, "da": [{"pasa": 0}, {"pasa": 12}, {"pasa": 25}]}],
-           "entonces": {"fuente": fuente, "anos": [{"ano": "1998", "pct": [-21], "ha": None}]}}
-    pedidos = []
-    monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: pedidos.append(corte) or [uno])
-    mundo.corre()
-    assert "calendario" in mundo.doc() and mundo.doc()["calendario"] == [], "sin la tabla del ENFEN no sale"
+           "entonces": {"fuente": _SENAMHI, "anos": [{"ano": "1998", "pct": [-21], "ha": None}]}}
+
+
+def _con_la_tabla_del_enfen(mundo):
     shutil.copyfile(cadenas_refresca.FIRMADAS / "duracion.json", mundo.firmadas / "duracion.json")
-    pedidos.clear()
+
+
+def test_el_calendario_firmado_llega_al_documento_y_sin_firma_o_sin_la_tabla_del_enfen_va_vacio(mundo, monkeypatch):
+    assert mundo.corre()["calendario"]["hasta"] == "2026-12-30" and mundo.doc()["calendario"] == []
+    pedidos = []
+    monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: pedidos.append(corte) or ([DEL_ANO], []))
+    mundo.corre()
+    assert mundo.doc()["calendario"] == []
+    _con_la_tabla_del_enfen(mundo)
     estado = mundo.corre()
-    assert mundo.doc()["calendario"] == [uno] and estado["calendario"] | {"hasta": "2026-12-27", "falla": None} == estado["calendario"] and estado["documento"]["falla"] is None and pedidos == [date(2026, 12, 30)]
+    assert mundo.doc()["calendario"] == [DEL_ANO] and estado["calendario"] | {"hasta": "2026-12-27", "falla": None} == estado["calendario"] and estado["documento"]["falla"] is None and {*pedidos} == {date(2026, 12, 30)}
+
+
+def test_un_alimento_del_calendario_al_que_le_falta_un_lugar_se_dice_y_los_otros_siguen(mundo, monkeypatch):
+    _con_la_tabla_del_enfen(mundo)
+    monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: ([DEL_ANO], ["papa: sin Huaral"]))
+    suyo = mundo.corre()["calendario"]
+    assert mundo.doc()["calendario"] == [DEL_ANO] and "papa: sin Huaral" in suyo["falla"]["detalle"] and suyo["hasta"] == "2026-12-27"
 
 
 CARA = {"id": "papa", "nodo": "precio-papa", "evidencia": "cuenta", "firma": "otro programa", "hecha": "2026-12-01", "fuentes": [{"institucion": "MIDAGRI", "url": "https://x.pe"}], "desde": "2026-12-07", "seisMeses": "2027-06-07",
