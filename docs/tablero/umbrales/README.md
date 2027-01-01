@@ -67,5 +67,6 @@ node prueba-pagina.mjs publicada.html nueva.html
 
 - No se pudieron abrir y por eso no se citan: el artículo de Bortman sobre el canal endémico, la nota técnica de percentiles del SENAMHI y los
   boletines en PDF del CDC. Con ellos se revisarían enfermedades y lluvia.
-- El caudal en Sullana usa un corte nuestro que nadie aprobó, y las hectáreas inundadas no tienen ni historia ni fuente.
+- El caudal en Sullana usa un corte nuestro, 1800 y 2500 m³/s, que el equipo aceptó como provisional el 31 de diciembre de 2026 (`auditoria/umbrales/chira.mjs` lo pone en su
+  ficha). Descansa en pocos casos y falta que lo confirme un ingeniero del río. Los de Poechos salen de él y no se probaron aparte. Las hectáreas inundadas no tienen ni historia ni fuente.
 - El COEN que lee el Tablero trae menos reportes que el catálogo: sus daños por semana pueden quedar un nivel por debajo.

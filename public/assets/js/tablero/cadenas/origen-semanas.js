@@ -74,7 +74,7 @@ function linea(nodo, fechas, i, p) {
 const marca = (ancho, alto) => ([x, y, clase]) => html`<svg class="${clase}" x="${((100 * x) / ancho).toFixed(2)}%" y="${((100 * y) / alto).toFixed(2)}%" overflow="visible">${clase === 'cad-punto' ? html`<circle r="4.5"/>` : html`<rect x="-4.5" y="-4.5" width="9" height="9"/>`}</svg>`;
 const dibujo = (cuerpo, ancho, alto, dice, marcas = []) => html`<svg class="cad-tira${alto === ALTO ? '' : ' cad-alta'}" role="img" aria-label="${dice} Está en la tabla de semanas, más abajo."><svg viewBox="0 0 ${ancho} ${alto}" width="100%" height="100%" preserveAspectRatio="none">${cuerpo}</svg>${marcas.map(marca(ancho, alto))}</svg>`;
 /** El mes va bajo su primera semana. Todas las columnas miden lo mismo, y así cada nombre cae en la suya. */
-const meses = (fechas) => html`<div class="cad-meses" aria-hidden="true">${fechas.map((f, k) => html`<span>${k === 0 || f.slice(5, 7) !== fechas[k - 1].slice(5, 7) ? MES[Number(f.slice(5, 7)) - 1] : ''}</span>`)}</div>`;
+export const meses = (fechas) => html`<div class="cad-meses" aria-hidden="true">${fechas.map((f, k) => html`<span>${k === 0 || f.slice(5, 7) !== fechas[k - 1].slice(5, 7) ? MES[Number(f.slice(5, 7)) - 1] : ''}</span>`)}</div>`;
 const conLoQueViene = (fechas) => [...fechas, ...Array.from({ length: FUTURO }, (_, k) => sumaDias(fechas.at(-1), 7 * (k + 1)))];
 const suRacha = (x, i) => (racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : '');
 /** «de 2021 a 2025». Un documento que no dice los años se queda con «de otros años». */
