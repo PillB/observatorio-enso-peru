@@ -421,8 +421,18 @@ como cálidos, igual que el ENFEN. Quien valida lo repitió: «no se ve que dure
 * **Y contesta solo la mitad de la pregunta.** De las 23, cuatro llegaron a los seis meses con el mar tan caliente como para llamarlo extraordinario, las cuatro en este El Niño: 0,9, 0,9, 2,6 y 3,9 veces. Y en 12 El Niño empezó después que el precio: por eso «había» y no «seguía». Por eso la frase dice que casi todas se contaron con uno más débil.
 * **Al año es una pista y nada más:** 1,48 contra 0,95, pero sale en 12 de 62 calendarios. Se sabrá con las 18 que empezaron de agosto a diciembre de 2026, entre agosto y diciembre de 2027.
 
-**1998, el que más se parece en fuerza.** El INEI trae precios al por mayor por mes de 1994 a 1999. Doce verduras y raíces, la del medio contra el mismo mes de 1994 a 1996: de 1,25 a 1,40 veces de marzo a setiembre de 1998, 1,13 en octubre, 1,05 en noviembre. El mar
-había llegado a lo más caliente en noviembre de 1997. En 2023 fue distinto: en octubre, con El Niño, la mitad ya costaba lo de siempre. Son dos casos con dos formas: se cuentan y no se promete.
+**1998, el que más se parece en fuerza.** El INEI trae los precios del Mercado Mayorista N.° 1 de Lima, por mes, desde 1995. Doce verduras y raíces contra el mismo mes de 1995 y 1996, sin la inflación:
+
+| 1998 | ene | feb | mar | abr | may | jun | jul | ago | set | oct | nov | dic |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| La del medio, % sobre lo usual | 0 | 1 | 33 | 90 | 74 | 89 | 36 | 21 | −1 | −11 | −5 | −4 |
+| **Papa blanca** | 11 | −1 | 45 | 63 | 82 | 97 | 126 | **134** | 132 | 55 | 1 | −9 |
+| Un cuarto más o más, de 12 | 3 | 4 | 6 | 8 | 8 | 9 | 6 | 6 | 4 | 3 | 4 | 4 |
+
+* **El mar llegó a lo más caliente en noviembre de 1997 y la comida, de cinco a diez meses después.** Firmado: «En 1998, en el mercado mayorista de Lima, lo más caro fue de abril a junio: cada mes, 8 o 9 de doce verduras y raíces costaron al menos un cuarto más que lo usual. En setiembre ya eran cuatro, y una era la papa, a más del doble. En noviembre la papa volvió a lo de siempre.»
+* **Siempre con 2023 detrás:** «En 2023 fue distinto: en octubre, con El Niño todavía ahí, la mitad ya costaba lo de siempre o menos.» Son dos casos con dos formas: se cuentan y no se promete. Por eso no dice «suele».
+* **Lo usual son dos años.** Con uno solo de los dos, de abril a junio sale de 51 a 105 % más. En todo el país ([cuadro 12.25](https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap12/cap12025.htm)) empieza el mismo mes, sube menos (de 25 a 40 %) y dura hasta setiembre: no se ponen juntos.
+* **De afuera, el mismo momento:** en cuatro El Niño costeros fuertes, los alimentos frescos llegan a lo más alto al terminar el primer año ([FMI 2025/144](https://www.imf.org/en/publications/wp/issues/2025/07/25/building-macroeconomic-resilience-to-natural-disasters-and-persistent-temperature-changes-568891)).
 
 ### Cómo se va sola
 
