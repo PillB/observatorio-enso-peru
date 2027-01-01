@@ -29,6 +29,12 @@ export function comparado(nodo, fecha) {
   return usual ? contraEl(hoy, usual, 'lo usual') : contraEl(hoy, antes, 'lo de un año antes');
 }
 
+/** Con qué se compara cada cosa. Lo dice el documento: las toneladas van contra un promedio y el precio contra una mediana, y uno no se lee como el otro. */
+export function loUsual(nodo, precio) {
+  const partes = [nodo.normal?.como && `en toneladas, ${nodo.normal.como}`, precio.normal?.como && `en el precio, ${precio.normal.como}, en soles de cada año, sin descontar la inflación`].filter(Boolean);
+  return partes.length ? `«Lo usual» es, ${partes.join('; ')}. La época son dos semanas a cada lado.` : '';
+}
+
 const cuanto = ({ cambio }) => `${cien(cambio).slice(1)} ${cambio < 0 ? 'menos' : 'más'}`;
 const masOMenos = (c) => (c.cambio === null ? 'no se sabe si más o menos que lo usual' : Math.round(c.cambio) === 0 ? 'lo usual' : `${cuanto(c)} que lo usual`);
 /** Lo que oye quien no ve la pantalla al cambiar de semana. */

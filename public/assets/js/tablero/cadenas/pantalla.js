@@ -9,7 +9,7 @@ import { revisa } from './documento.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
 import { cierres, cortadas, enPorciento, GRAVE, vencido } from './origen-caminos.js';
-import { cien, enFrase } from './origen-dice.js';
+import { cien, enFrase, loUsual } from './origen-dice.js';
 import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
 import { bajando, cifraEn, echados, guia } from './origen-tubos.js';
@@ -110,7 +110,7 @@ function pagina(e) {
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${sinMedir(a.enlaces)}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}${a.cortes ? losCortes(a.cortes, a.vias) : ''}
-    <p>«Lo usual» es el promedio de la misma época, dos semanas a cada lado, en los cinco años anteriores. El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p></details>
+    <p>${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p></details>
   <p class="tb-nota">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;
 }
 
