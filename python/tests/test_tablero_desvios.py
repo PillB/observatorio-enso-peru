@@ -152,11 +152,11 @@ def test_donde_no_hay_desvio_se_dice_y_se_ven_los_cierres(con_rutas):
     assert "No se encontró ninguna de los tipos elegidos. Última búsqueda" in page.locator(".tb-vacio").inner_text()
     page.locator("[data-cierres='20']").click()
     texto = page.locator(DIALOGO).inner_text()
-    assert "Puente Caído Inventado" in texto and "Eso no prueba que no exista" in texto
+    assert "Puente Caído Inventado" in texto and "sin desvío publicado. Pregunte antes de viajar" in texto
     _cierra(page)
     page.locator("[data-pais]").click()
     _acerca(page, "08")
-    assert "Todavía no se revisan los planes de este departamento" in page.locator(".tb-vacio").inner_text()
+    assert "Sin datos de desvíos en este departamento" in page.locator(".tb-vacio").inner_text()
 
 
 @pytest.mark.browser
@@ -460,7 +460,7 @@ def test_si_el_recorrido_llega_con_la_ventana_abierta_el_cierre_sale_solo(abre, 
     page.wait_for_selector(".tb-vacio:has-text('Cargando')", state="detached")
     _abre_ruta(page, "pun-02")
     aviso = page.locator(f"{DIALOGO} [data-cortes='pun-02']")
-    assert "su recorrido no ha cargado" in aviso.inner_text() and len(frenado) == 1
+    assert "El recorrido de esta ruta no ha cargado" in aviso.inner_text() and len(frenado) == 1
     frenado[0].fulfill(json=TRAZOS)
     page.wait_for_selector("[data-plano='pun-02'] .tb-cierre")
     assert "Esta ruta también tiene un cierre" in aviso.inner_text() and "no ha cargado" not in aviso.inner_text()

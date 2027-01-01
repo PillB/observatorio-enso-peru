@@ -28,7 +28,7 @@ const renglonDepto = (d) => html`<li><button type="button" data-depto="${d.codig
 function sinRutas({ doc, falla, donde, buscado, falta }, ahora) {
   if (!doc) return falla ? 'La lista de rutas no cargó; se vuelve a pedir cada minuto.' : 'Cargando las rutas…';
   if (!donde) return 'Ninguna ruta de los tipos elegidos.';
-  return buscado ? `No se encontró ninguna de los tipos elegidos. Última búsqueda: ${fechaConAno(buscado, ahora)}. ${falta}`.trim() : 'Todavía no se revisan los planes de este departamento. Puede haber desvíos que no salen aquí.';
+  return buscado ? `No se encontró ninguna de los tipos elegidos. Última búsqueda: ${fechaConAno(buscado, ahora)}. ${falta}`.trim() : 'Sin datos de desvíos en este departamento.';
 }
 
 /** Lima y el Callao tienen además un plano con todos sus desvíos. Se abre también desde el mapa del país. */
@@ -62,7 +62,7 @@ export function listaDesvios({ desvios: d }, ahora) {
 /** Debajo del mapa: qué es cada marca y qué no dice. */
 export function pieDesvios({ desvios: d, capa }) {
   if (!d) return '';
-  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar aproximado del cierre; las rutas de paso están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Ruta alterna; a rayas, es un plan o falta confirmarla hoy.` : ''} No indican que hoy haya un cierre.${d.verCierres && d.cierres.length ? html` <i class="tb-m-cruz">✕</i>Vía cerrada o con límite${d.cierres.every((c) => c.punto) ? '' : '; con aro, lugar aproximado'}.` : ''}</p>`;
+  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar aproximado del cierre; las rutas de paso están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Ruta alterna; a rayas, es un plan o va sin confirmar hoy.` : ''} No indican que hoy haya un cierre.${d.verCierres && d.cierres.length ? html` <i class="tb-m-cruz">✕</i>Vía cerrada o con límite${d.cierres.every((c) => c.punto) ? '' : '; con aro, lugar aproximado'}.` : ''}</p>`;
 }
 
 const rombo = ([x, y], r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
@@ -121,6 +121,6 @@ const filaCierre = (d, ahora) => (c) => html`<tr><th scope="row">${c.lugar}${c.p
 /** Cada vía cerrada con la ruta que la rodea. Donde nadie publicó una, se dice, y no se propone nada en su lugar. */
 export function tablaCierres(d, codigo, ahora) {
   const van = d.cerradas.filter((c) => esDe(c, codigo));
-  return html`<p class="tb-nota">Donde dice «No se encontró», nadie publicó un desvío que hayamos visto. Eso no prueba que no exista: pregunte antes de viajar.${oficial(d.doc)}</p>
+  return html`<p class="tb-nota">«No se encontró»: sin desvío publicado. Pregunte antes de viajar.${oficial(d.doc)}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Dónde</th><th scope="col">Vía</th><th scope="col">Estado</th><th scope="col">Por dónde ir</th><th scope="col">Qué pasa</th><th scope="col">Leído en</th></tr></thead><tbody>${van.map(filaCierre(d, ahora))}</tbody></table></div>`;
 }

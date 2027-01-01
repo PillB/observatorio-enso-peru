@@ -38,10 +38,10 @@ const sinBasePositiva = (c, u) => c.baseObservada <= 0 && !u.puntos && !u.minimo
 export function gradoDe(x, tono) {
   if (tono !== 'peor') return { grado: tono === 'mejor' ? 'verde' : 'gris', dice: '' };
   const u = (cuentaLugares(x) ? null : UMBRALES[x.cambio.umbral] || umbralDe(x)) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
-  if (sinBasePositiva(x.cambio, u)) return { grado: 'gris', dice: 'Sin base positiva para medir el porcentaje del umbral' };
+  if (sinBasePositiva(x.cambio, u)) return { grado: 'gris', dice: 'Antes no había ninguno: no se puede medir en porcentaje' };
   const cuanto = Number(cuantoCambio(x.cambio, u).toFixed(6)); // 2,3 − 2,1 da 0,1999…
   const grado = GRADOS[corte.filter((c) => cuanto >= c).length];
-  const magnitud = Number.isFinite(cuanto) ? `; magnitud para el umbral: ${enCifra(Number(cuanto.toFixed(2)), u)}` : '';
+  const magnitud = Number.isFinite(cuanto) ? `; cuenta como ${enCifra(Number(cuanto.toFixed(2)), u)}` : '';
   return { grado, dice: `${DICE[grado]} (medio desde ${enCifra(corte[0], u)}, alto desde ${enCifra(corte[1], u)})${magnitud}` };
 }
 /** La flecha de un tema que empeora lleva el color de la más seria de los números que mandan. Si ninguno dice cuánto cambió, va en ámbar: empeora, y no se sabe cuánto. */

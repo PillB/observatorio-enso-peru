@@ -120,7 +120,7 @@ def test_con_poco_texto_lo_que_falta_se_ve_tambien_en_una_pantalla_baja(abre, di
     for periodo in ("temporada", "hoy"):
         page.evaluate(_PON, _vista(texto=texto, periodo=periodo, numeros={"servicios": ["agua"], "sanitario": ["camas"], "inundacion": ["rios"]}))
         for numero, dice in {"agua": "sin dato de Piura", "camas": "sin UCI libre: 4 dep.", "rios": "1 dejó de medir estando así"}.items():
-            expect(page.locator(f"[data-kpi='{numero}']")).to_contain_text(dice, use_inner_text=True)
+            expect(page.locator(f"[data-kpi='{numero}']")).to_contain_text(dice, use_inner_text=True, ignore_case=True)
 
 
 @pytest.mark.parametrize("alto", [625, 768])

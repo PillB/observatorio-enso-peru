@@ -191,7 +191,7 @@ const SEMANA = html`<p class="tb-nota">«SE 49» es la semana epidemiológica 49
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { luz: 'todo corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno previsto no ha llegado; en naranja, los demás. Con un retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas; sin hora de retorno, dura 24. No prueba que siga cortado: la empresa pudo no anotar el retorno', agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
+const ACUERDO = { luz: 'todo corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno previsto no ha llegado; en naranja, los demás. Con un retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas; sin hora de retorno, dura 24', agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM: el suministro está en riesgo y se prioriza a los hogares' };
 
 /** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común. */
 function detalleAgua(fila, ahora, vista) {
@@ -212,14 +212,14 @@ function detalleVias(fila, ahora, vista) {
 function detalleLuz(fila, ahora) {
   const uno = (i) => /^luz-(sin-retorno|otro)$/.test(i.familia), cuentas = (i) => /^luz-(cortes|abiertos)$/.test(i.familia);
   const copia = fila.lista.find((i) => cuentas(i) && i.estado === 'atrasado')?.motivo;
-  return html`${copia ? html`<p class="tb-nota"><strong>${copia}.</strong> Pueden faltar los cortes de después.</p>` : ''}${comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
+  return html`${copia ? html`<p class="tb-nota"><strong>${copia}.</strong></p>` : ''}${comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
 }
 
 const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;
 /** Las lagunas en verde van plegadas, pero cuántas se leyeron y cuáles faltan se ve siempre. */
 function detalleLagunas(fila, ahora) {
   const suyas = fila.lista.filter((i) => i.familia === 'laguna'), leidas = suyas.filter((i) => i.estado === 'vigente').length; // si nunca respondió, hay una sola fila, de la fuente
-  return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
+  return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde.</p>${comun(fila, ahora)}`;
 }
 
 /** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
@@ -276,7 +276,7 @@ function comun(fila, ahora, debajo = false, alFinal) {
 function lugares(fila, ahora) {
   const { antiguos } = fila, lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
-  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
+  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color del equipo, no oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un dato más' : `los otros ${fmtNumber(resto.length)} datos`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;

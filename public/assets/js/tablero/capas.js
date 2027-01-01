@@ -132,7 +132,7 @@ const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
 function medicinas(lista) {
   const notas = eventosDe(lista, 'medicina-falta'), cuenta = lista.filter((i) => i.familia === 'medicinas' && vivo(i));
   const deptos = new Map([...junta(notas, dep, () => 0)].map(([c, v]) => [c, { tramo: 3, valor: v.cuantos, dice: n(v.cuantos, 'nota', 'notas') }]));
-  return { deptos, finos: new Map(), corte: 'departamento', de: cuenta.length ? cuenta : notas, nota: 'La trama no es «sin faltantes»: la Contraloría no visitó todo.' };
+  return { deptos, finos: new Map(), corte: 'departamento', de: cuenta.length ? cuenta : notas, nota: 'Con trama: sin notas de la Contraloría.' };
 }
 
 /** Un conteo por departamento, sin dividir: para fallecidos, cada uno cuenta. */
