@@ -385,13 +385,15 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
          "basicos": ("departamento",)}
+#: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
+SUELTOS = ("examen", "menosLlega")
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
     """El documento con lo que entregó un equipo. Dos respuestas a lo mismo dentro de una entrega no se eligen aquí: es un error de esa entrega."""
-    if ajenas := sorted(set(parte) - set(MISMO) - {"examen"}):
-        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es de ninguna lista del documento")
-    salen = {**doc, "examen": parte.get("examen", doc["examen"])}
+    if ajenas := sorted(set(parte) - {*MISMO, *SUELTOS}):
+        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es nada que el documento lleve")
+    salen = doc | {k: parte[k] for k in SUELTOS if k in parte}
     for lista, claves in MISMO.items():
         nuevas = {tuple(x.get(k) for k in claves): x for x in parte.get(lista, [])}
         if len(nuevas) < len(parte.get(lista, [])):
@@ -427,6 +429,8 @@ def contrasta(doc: dict) -> dict:
 
 #: Pasados estos días la temperatura de una semana no habla de hoy: es el ``VIEJO`` de la revisión de la página, que la rechaza.
 VIEJO = 14
+#: Una cuenta firmada que se vuelve a hacer cada enero. Pasados estos días desde que se hizo (``hecha``), la revisión de la página la rechaza.
+CADA_ENERO = 400
 
 
 def _de_estos_dias(doc: dict, fecha: str) -> bool:
@@ -439,9 +443,15 @@ def vigente(doc: dict) -> dict:
     def de_ahora(x: dict) -> bool:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos") if k in doc}
+    doc = _sin_cuentas_viejas(doc)
     return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
             **({"basicos": [x for x in doc["basicos"] if x["vale"] >= _hoy(doc)]} if "basicos" in doc else {})}
+
+
+def _sin_cuentas_viejas(doc: dict) -> dict:
+    x = doc.get("menosLlega")
+    return doc if not x or (date.fromisoformat(_hoy(doc)) - date.fromisoformat(x["hecha"])).days <= CADA_ENERO else {k: v for k, v in doc.items() if k != "menosLlega"}
 
 
 def _hoy(doc: dict) -> str:
