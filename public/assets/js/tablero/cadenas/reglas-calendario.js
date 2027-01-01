@@ -82,9 +82,10 @@ function conLoDemas(x, doc, donde) {
   exige(esPiso(x, enLima(doc.generado)), 'K24', `${donde}: hasta marzo falta decir que los tres años se quedan cortos, o se sigue diciendo después`);
 }
 
+const conSuTabla = (x, tablas = []) => tablas.some((t) => t.meses.some((m) => m.mes.startsWith(`${x.ano}-`)));
 function susCaminos(x, doc, donde) {
-  exige(doc.duracion?.length > 0, 'K24', `${donde} viene sin la tabla del ENFEN: el peor caso quedaría sin su número`);
   exige(esDeHoy(x, doc), 'K24', `${donde} no es de este año, o es de hace más de dos semanas`);
+  exige(conSuTabla(x, doc.duracion), 'K24', `${donde} viene sin una tabla del ENFEN que hable de su año: el peor caso quedaría sin su número`);
   exige(x.caminos?.join() === CAMINOS.join() && JSON.stringify(x.anos) === FIRMADOS, 'K24', `${donde}: los caminos no son los tres, con el que se espera primero, o no son de los años firmados`);
   exige(esSobre(x.sobre) && sinCaminosAtras(x), 'K24', `${donde}: a un mes le falta su calor en un camino y en otro no, o uno que ya pasó sale distinto en cada uno`);
 }

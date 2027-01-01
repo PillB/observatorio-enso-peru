@@ -668,12 +668,12 @@ def test_sin_un_informe_nuevo_en_cinco_semanas_o_sin_meses_por_venir_no_se_dice_
 
 
 @pytest.mark.parametrize("cambia, quedan", [
-    ({}, 1), ({"duracion": []}, 0), ({"duracion": None}, 0), ({"datosHasta": "2027-12-30"}, 1), ({"datosHasta": "2027-12-31"}, 0), ({"generado": "2028-01-01T04:59:00Z"}, 1), ({"generado": "2028-01-01T05:00:00Z"}, 0)])
-def test_el_calendario_de_siembras_calla_sin_la_tabla_del_enfen_y_el_1_de_enero_que_sigue(dura, cambia, quedan):
+    ({}, 1), ({"duracion": []}, 0), ({"duracion": None}, 0), ({"generado": "2027-12-20T12:00:01Z", "meses": ["2028-01"]}, 0), ({"datosHasta": "2027-12-30"}, 1), ({"datosHasta": "2027-12-31"}, 0), ({"generado": "2028-01-01T04:59:00Z"}, 1), ({"generado": "2028-01-01T05:00:00Z"}, 0)])
+def test_el_calendario_de_siembras_calla_sin_una_tabla_del_enfen_de_ese_ano_y_el_1_de_enero_que_sigue(dura, cambia, quedan):
     """Su última temperatura es del 16 de diciembre de 2027: el 30 va, el 31 no. El año cambia a la medianoche de Lima. Con la tabla vencida tampoco va: aquí ``vence`` se corre para mirar lo demás."""
-    tabla = {**dura, "vence": "2028-01-20", "meses": [{"mes": "2028-01"}]}
+    tabla = {**dura, "vence": "2028-01-20", "meses": [{"mes": m} for m in cambia.get("meses", ["2027-12", "2028-01"])]}
     doc = {"generado": "2027-12-20T12:00:00Z", "datosHasta": "2027-12-19", "nodos": [], "pronosticos": [], "duracion": [tabla], "calendario": [{"ano": 2027, "hasta": "2027-12-16"}], **cambia}
-    assert len(d.vigente({k: v for k, v in doc.items() if v is not None})["calendario"]) == quedan
+    assert len(d.vigente({k: v for k, v in doc.items() if v is not None and k != "meses"})["calendario"]) == quedan
     assert d.vigente({**doc, "duracion": [{**tabla, "vence": "2027-12-19"}]})["calendario"] == []
 
 

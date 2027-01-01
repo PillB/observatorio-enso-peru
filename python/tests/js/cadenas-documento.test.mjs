@@ -917,7 +917,8 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
   assert.doesNotThrow(con(pon(bueno(), bueno({ alimento: 'olluco', regla: 'olluco-noche' }))));
   noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: ' ' }, { fuente: { institucion: 'SENAMHI' } }, { estimada: undefined }, { riesgo: '' }, { de: 'cosecha' });
   noPasa('no es de este año', { hasta: '2026-12-05' }, { hasta: '2026-12-22' }, { ano: 2025 }, { ano: 2028 });
-  falla('K24', (d) => { d.calendario = [bueno()]; }, 'sin la tabla del ENFEN');
+  falla('K24', (d) => { d.calendario = [bueno()]; }, 'sin una tabla del ENFEN');
+  falla('K24', (d) => { pon(bueno())(d); d.duracion = [{ ...tabla[0], meses: [{ ...tabla[0].meses[0], mes: '2028-01' }] }]; }, 'que hable de su año');
   noPasa('los caminos', { anos: undefined }, { anos: FIRMADOS.with(2, [[1, 1983], [7, 2026]]) }, { anos: FIRMADOS.with(2, [[1, 2026]]) }, { anos: [FIRMADOS[1], FIRMADOS[0], FIRMADOS[2]] }, { caminos: ['1983', '1998', 'largo'] }, { caminos: ['1998', '1983', 'tope'] }, { caminos: ['1998', '1983', 'largo', 'tope'] }, { caminos: undefined });
   noPasa('le falta su calor', { sobre: [doce(1), doce(1)] }, { sobre: [doce(1), doce(1), [null, ...doce(1).slice(1)]] }, { sobre: [doce(1), doce(1), doce(1).slice(1)] }, { sobre: [doce(1), doce(1), doce('1')] });
   noPasa('no suma 100', { otros: 61 }, { otros: -10, lugares: [{ ...lugares[0], manda: 100 }, lugares[1]] }, { lugares: [lugares[0], { ...lugares[1], lugar: '1502' }] }, { lugares: [{ ...lugares[0], pasa: ['tope'] }, lugares[1]] }, { lugares: [{ ...lugares[0], nombre: '' }, lugares[1]] });
