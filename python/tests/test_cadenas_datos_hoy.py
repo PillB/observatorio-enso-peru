@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -28,20 +29,15 @@ def test_de_cada_dia_vale_el_reporte_de_la_noche_aunque_venga_antes_en_el_archiv
     assert h.reportes(REPORTES) == {date(2026, 12, 30): 15, HOY: 22}
 
 
-def _conteo(fecha, n, serie="via.interrumpidas.mimp", lugar="PE"):
-    return Fila(serie, lugar, fecha, n, fecha)
-
-
 def test_lo_usual_sale_de_la_misma_epoca_de_otros_anios_y_cruza_el_fin_de_anio():
-    historia = [_conteo(date(2026, 1, 10), 3), _conteo(date(2025, 12, 20), 5), _conteo(date(2026, 2, 1), 90), _conteo(date(2026, 12, 20), 90),
-                _conteo(date(2026, 1, 10), 90, "via.interrumpidas.coen"), _conteo(date(2026, 1, 10), 90, lugar="04")]
+    historia = h.conteos("fecha,interrumpidas\n2026-01-10,3\n2025-12-20,5\n2026-02-01,90\n2026-12-20,90\n")
     assert sorted(h.misma_epoca(historia, HOY)) == [3, 5]
 
 
 def test_con_pocos_conteos_no_se_dice_que_es_lo_usual():
-    nueve = [_conteo(date(2026, 1, 1) + n * DIA, n) for n in range(9)]
-    assert h.vias(REPORTES, nueve)["normal"] is None and h.vias(REPORTES, [])["normal"] is None
-    nodo = h.vias(REPORTES, nueve + [_conteo(date(2026, 1, 10), 9)])
+    nueve = {date(2026, 1, 1) + n * DIA: n for n in range(9)}
+    assert h.vias(REPORTES, nueve)["normal"] is None and h.vias(REPORTES, {})["normal"] is None
+    nodo = h.vias(REPORTES, nueve | {date(2026, 1, 10): 9})
     assert nodo["normal"]["valor"] == 4.5 and nodo["hoy"] == {"valor": 22, "fecha": "2026-12-31"} and nodo["serie"] == [["2026-12-30", 15], ["2026-12-31", 22]]
 
 
@@ -54,8 +50,12 @@ def test_los_departamentos_que_el_reporte_no_nombra_van_en_cero():
 
 
 def test_el_diesel_de_hoy_es_el_ultimo_dia_con_precio_y_no_dice_lo_usual():
-    nodo = h.diesel({"fechas": ["2026-12-29", "2026-12-30", "2026-12-31"], "serie": {"diesel": {"PE": [21.4, 21.1, None]}}})
+    antes = h.del_visor({"fechas": ["2026-12-29", "2026-12-30", "2026-12-31"], "serie": {"diesel": {"PE": [21.4, 21.1, None]}}})
+    nodo = h.diesel(antes)
     assert nodo["hoy"] == {"valor": 21.1, "fecha": "2026-12-30"} and nodo["normal"] is None and nodo["serie"][-1] == ["2026-12-31", None]
+    lectura = {"2026-12-31": 21.0}
+    nodo = h.diesel(antes, lectura)
+    assert nodo["hoy"] == {"valor": 21.0, "fecha": "2026-12-31"} and nodo["serie"] == h.diesel(nodo["serie"], lectura)["serie"], "leer dos veces el mismo día no repite el punto"
 
 
 # --- Los caminos -------------------------------------------------------------------------------------------------------------
@@ -79,17 +79,26 @@ def test_un_corte_sin_tramo_ni_sector_no_inventa_entre_donde_esta():
         "", "", "entre Cusco y Urcos", "entre Atico y Ocoña"]
 
 
-@pytest.mark.parametrize("suyo,sector,km", [("41.7", "Santa Lucia Km 41+700 - Km 41+900 (Km 1074+120 - Km 1074+320)", "1074"), ("1.13", "Puente Allahualla Km 1+130 (Local Km 26+790)", "1"),
-                                            ("103.2", "Badén Querpón Km 103+200 - Km 103+400 (Km 132+200 - Km 132+400)", "103"), ("1111.195", "Puente Pariñas I Km 1111+195 (Km local 78+700)", "1111"), ("", "Quebrada (Km 12+000)", "")])
-def test_el_kilometro_es_el_de_la_via_nacional_y_no_el_de_la_concesion(suyo, sector, km):
-    """Son sectores del reporte del 31 de diciembre de 2026."""
-    crudo = (AQUI / "vias-mtc-2026-12-31.csv").read_text(encoding="utf-8").splitlines()
-    fila = {**next(csv.DictReader(crudo)), "km_inicio": suyo, "sector": sector}
+def _reporte(**cambios):
+    """Un corte del reporte del 31 de diciembre de 2026, con lo que se le cambie."""
+    fila = {**next(csv.DictReader((AQUI / "vias-mtc-2026-12-31.csv").read_text(encoding="utf-8").splitlines())), **cambios}
     sale = io.StringIO()
     escribe = csv.DictWriter(sale, fila)
     escribe.writeheader()
     escribe.writerow(fila)
-    assert c.cortes(sale.getvalue())[0][0].km == km
+    return c.cortes(sale.getvalue())[0][0]
+
+
+def test_la_panamericana_es_la_del_departamento_aunque_el_reporte_diga_la_otra():
+    """El 31 de diciembre de 2026 el MTC puso PE-1N en Chala, Arequipa: ahí solo pasa la del sur, y la cebolla viene por ella."""
+    assert _reporte(ruta="PE-1N", ubigeo="040307").via == "PE-1S" and _reporte(ruta="PE-1N", ubigeo="200701").via == "PE-1N"
+
+
+@pytest.mark.parametrize("suyo,sector,km", [("41.7", "Santa Lucia Km 41+700 - Km 41+900 (Km 1074+120 - Km 1074+320)", "1074"), ("1.13", "Puente Allahualla Km 1+130 (Local Km 26+790)", "1"),
+                                            ("103.2", "Badén Querpón Km 103+200 - Km 103+400 (Km 132+200 - Km 132+400)", "103"), ("1111.195", "Puente Pariñas I Km 1111+195 (Km local 78+700)", "1111"), ("", "Quebrada (Km 12+000)", "")])
+def test_el_kilometro_es_el_de_la_via_nacional_y_no_el_de_la_concesion(suyo, sector, km):
+    """Son sectores del reporte del 31 de diciembre de 2026."""
+    assert _reporte(km_inicio=suyo, sector=sector).km == km
 
 
 def test_un_corte_sin_via_o_sin_provincia_se_cuenta_aparte():
@@ -106,6 +115,21 @@ LINEAS = {"0401-1": [OCONA], "0401-2": [(-72.9, -13.6)], "0402-1": [OCONA], "040
 
 def _corte(via="PE-1S", lugar="0402", punto=OCONA):
     return c.Corte(via, lugar, "736", HOY, "huaico", punto)
+
+
+def test_cerca_se_mide_al_trazo_y_no_a_sus_puntos():
+    """Dos puntos a 111 km uno del otro sobre la misma línea: uno a la mitad está encima; uno más allá del final, a lo que le falta."""
+    linea = [(-75.0, -10.0), (-75.0, -11.0)]
+    assert c._lejos_km((-75.0, -10.5), linea) == pytest.approx(0, abs=1e-9) and c._lejos_km((-75.0, -11.5), linea) == pytest.approx(55.6, abs=0.3)
+
+
+def test_el_trazo_recortado_no_se_aparta_mas_de_lo_que_dice():
+    """Un zigzag de 100 metros se vuelve recta. De media vuelta de 22 km de radio quedan pocos puntos, y los que se van estaban a menos de 300 metros."""
+    zigzag = [(-75.0 + 0.001 * (n % 2), -10.0 - 0.01 * n) for n in range(41)]
+    assert c.recorta(zigzag) == [zigzag[0], zigzag[-1]]
+    vuelta = [(-75.0 + 0.2 * math.cos(math.radians(g)), -10.0 + 0.2 * math.sin(math.radians(g))) for g in range(181)]
+    quedan = c.recorta(vuelta)
+    assert 5 < len(quedan) < 30 and max(c._lejos_km(p, quedan) for p in vuelta) <= 0.3 and (quedan[0], quedan[-1]) == (vuelta[0], vuelta[-1])
 
 
 def test_la_segunda_ruta_cuenta_solo_si_va_por_otra_provincia():
@@ -136,17 +160,25 @@ def test_de_donde_viene_y_que_tiene_cortado():
     assert otra["origenes"][0]["desvio"] == "cortado"
 
 
+POR_LA_SIERRA = _corte("PE-3S", "0301", (-72.9, -13.6))
+
+
+def _con_medias(hay, medias):
+    de, total = _semanas(_0401=75.0, _0402=20.0), _semanas(_x=100.0)["x"]
+    return c.arma("cebolla", HOY, de, total, c.caminos(RUTAS, LINEAS), hay, medias)["origenes"]
+
+
 def test_el_paso_restringido_va_aparte_de_los_cortes():
-    """De 0401, un tramo en la ruta usual y uno en la segunda; el de otra provincia no toca a nadie. Con la segunda cortada ya no importa que tenga otro a medias."""
-    de, total, rutas = _semanas(_0401=75.0, _0402=20.0), _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS)
-    sierra = _corte("PE-3S", "0301", (-72.9, -13.6))
-    medias = [_corte(), sierra, _corte(lugar="0403")]
-    uno, dos, otros = c.arma("cebolla", HOY, de, total, rutas, [], medias)["origenes"]
-    assert uno["cortes"] == [] and [x["lugar"] for x in uno["restringida"]] == ["0402"] and uno["restringida"][0].keys() == {"via", "lugar", "km", "desde", "que", "entre"}
-    assert (uno["desvio"], uno["desvioRestringido"]) == ("abierto", 1) and len(dos["restringida"]) == 1
+    """De 0401, un tramo en la ruta usual y uno en la segunda; el de otra provincia no toca a nadie."""
+    uno, dos, otros = _con_medias([], [_corte(), POR_LA_SIERRA, _corte(lugar="0403")])
+    assert uno["restringida"] == [{"via": "PE-1S", "lugar": "0402", "km": "736", "desde": "2026-12-31", "que": "huaico", "entre": ""}]
+    assert (uno["cortes"], uno["desvio"], uno["desvioRestringido"], len(dos["restringida"])) == ([], "abierto", 1, 1)
     assert "desvioRestringido" not in dos and "restringida" not in otros
-    cortado = c.arma("cebolla", HOY, de, total, rutas, [sierra], [sierra])["origenes"][0]
-    assert cortado["desvio"] == "cortado" and "restringida" not in cortado and "desvioRestringido" not in cortado
+
+
+def test_con_la_segunda_ruta_cortada_ya_no_importa_que_tenga_otro_tramo_a_medias():
+    uno = _con_medias([POR_LA_SIERRA], [POR_LA_SIERRA])[0]
+    assert uno["desvio"] == "cortado" and not {"restringida", "desvioRestringido"} & uno.keys()
 
 
 def test_sin_tres_anios_no_se_dice_cuanto_manda_cada_lugar():

@@ -15,7 +15,7 @@ import io
 from collections import Counter, defaultdict
 from datetime import date
 from statistics import median
-from typing import Iterable, Iterator
+from typing import Iterator
 
 from .datos_base import PAIS, Fila, codigo, departamentos
 
@@ -25,8 +25,8 @@ OSINERGMIN = {"institucion": "OSINERGMIN, último precio que declaró cada grifo
               "url": "https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop"}
 #: A cada lado de la fecha de hoy, los días de otros años que cuentan como la misma época, y cuántos conteos hacen falta para decir qué es lo usual.
 EPOCA, CONTEOS = 15, 10
-#: El MIMP copió cada día el cuadro del mismo centro del MTC. El boletín del COEN nombra solo algunas vías: no sirve para decir qué es lo usual.
-SEGUN_MIMP = "via.interrumpidas.mimp"
+#: Las columnas que se usan de ``vias_mtc_reportes.csv``.
+DE_REPORTES = {"reporte", "interrumpidos", "restringidos"}
 
 
 def reportes(csv_reportes: str) -> dict[date, int]:
@@ -56,18 +56,23 @@ def por_departamento(csv_historico: str, csv_vias: str) -> Iterator[Fila]:
             yield from (Fila(serie, d, dia, cuenta[d], dia) for d in departamentos())
 
 
-def misma_epoca(filas: Iterable[Fila], hoy: date) -> list[float]:
-    """Los conteos del país de otros años a ``EPOCA`` días o menos de esta fecha, aunque se cruce el 31 de diciembre."""
+def misma_epoca(antes: dict[date, int], hoy: date) -> list[int]:
+    """Los conteos de otros años a ``EPOCA`` días o menos de esta fecha, aunque se cruce el 31 de diciembre."""
     salen = []
-    for f in filas:
-        if f.lugar == PAIS and f.serie == SEGUN_MIMP and (hoy - f.fecha).days > 2 * EPOCA:
-            lejos = abs((f.fecha - hoy).days) % 365.25
-            if min(lejos, 365.25 - lejos) <= EPOCA:
-                salen.append(f.valor)
+    for dia, cuantas in antes.items():
+        lejos = abs((dia - hoy).days) % 365.25
+        if (hoy - dia).days > 2 * EPOCA and min(lejos, 365.25 - lejos) <= EPOCA:
+            salen.append(cuantas)
     return salen
 
 
-def vias(csv_reportes: str, historia: Iterable[Fila]) -> dict:
+def conteos(csv_mimp: str) -> dict[date, int]:
+    """``fecha,interrumpidas``: el cuadro del mismo centro del MTC que copió el MIMP, de enero de 2025 a abril de 2026. El boletín del COEN nombra solo algunas
+    vías: no sirve para decir qué es lo usual."""
+    return {date.fromisoformat(f["fecha"]): int(f["interrumpidas"]) for f in csv.DictReader(io.StringIO(csv_mimp))}
+
+
+def vias(csv_reportes: str, historia: dict[date, int]) -> dict:
     dias = reportes(csv_reportes)
     hoy = max(dias)
     antes = misma_epoca(historia, hoy)
@@ -77,8 +82,14 @@ def vias(csv_reportes: str, historia: Iterable[Fila]) -> dict:
             "serie": [[d.isoformat(), n] for d, n in dias.items()], "fuente": MTC, "maxDias": 2}
 
 
-def diesel(visor: dict) -> dict:
-    serie = [[dia, v] for dia, v in zip(visor["fechas"], visor["serie"]["diesel"][PAIS])]
+def del_visor(visor: dict) -> list[list]:
+    """La serie con que empezó: de febrero al 30 de diciembre de 2026."""
+    return [[dia, v] for dia, v in zip(visor["fechas"], visor["serie"]["diesel"][PAIS])]
+
+
+def diesel(antes: list[list], nuevo: dict[str, float] | None = None) -> dict:
+    """``antes``: la serie hasta ayer. ``nuevo``: día → la mediana de los grifos que declararon en los 30 días anteriores."""
+    serie = [[dia, v] for dia, v in sorted({**dict(antes), **(nuevo or {})}.items())]
     dia, valor = next(x for x in reversed(serie) if x[1] is not None)
     return {"id": "diesel", "nombre": "Diésel", "grupo": "combustible", "lugar": PAIS, "unidad": "soles por galón", "hoy": {"valor": valor, "fecha": dia},
             "normal": None, "serie": serie, "fuente": OSINERGMIN, "maxDias": 14}

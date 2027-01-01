@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 import pytest
 
 from enso.cadenas import datos_base as b
+from enso.cadenas import datos_canasta as k
 from enso.cadenas import datos_siea as s
 from enso.tablero.ext_base import FuenteCaida
 from tools import cadenas_datos as t
@@ -112,9 +113,13 @@ def _base(precio_a, precio_b, dias=10):
 def test_la_canasta_no_salta_cuando_un_dia_falta_la_variedad_cara():
     """Con «a» a 1 y «b» a 4 el precio es su media geométrica, 2. Un día solo con «a», que no cambió, sigue en 2; un promedio simple diría 1."""
     dias = _base(1.0, 4.0) | {LUNES: {"a": 1.0}, LUNES + DIA: {"a": 2.0, "b": 8.0}, LUNES + 2 * DIA: {"nueva": 50.0}}
-    sale = s.canasta(dias)
+    sale = k.en_soles(dias, k.de_base(dias, {}))
     assert sale[LUNES] == pytest.approx(2.0) and sale[LUNES + DIA] == pytest.approx(4.0)
     assert LUNES + 2 * DIA not in sale, "una variedad sin base no dice cuánto cambió el alimento"
+
+
+def _encadenada(dias, pesos):
+    return k.en_soles(dias, k.encadenada(dias, pesos))
 
 
 def _mes(anio, mes, **precios):
@@ -125,14 +130,14 @@ def test_la_serie_encadenada_pesa_cada_variedad_por_lo_que_entro_el_anio_anterio
     """Solo sube «b», al doble, en enero de 2020. Si «b» fue tres cuartos de lo que entró, el alimento sube 2^0,75; si fue un cuarto, 2^0,25. Ni antes
     ni al empalmar 2021, que se compara con otro año y con otros pesos, se mueve nada."""
     for de_a, de_b, sube in ((1.0, 3.0, 2 ** 0.75), (3.0, 1.0, 2 ** 0.25)):
-        sale = s.encadenada(_mes(2019, 12, a=1.0, b=4.0) | _mes(2020, 1, a=1.0, b=8.0) | _mes(2021, 1, a=1.0, b=8.0), {2019: {"a": de_a, "b": de_b}, 2020: {"a": 1.0, "b": 1.0}})
+        sale = _encadenada(_mes(2019, 12, a=1.0, b=4.0) | _mes(2020, 1, a=1.0, b=8.0) | _mes(2021, 1, a=1.0, b=8.0), {2019: {"a": de_a, "b": de_b}, 2020: {"a": 1.0, "b": 1.0}})
         assert sale[date(2020, 1, 1)] / sale[date(2019, 12, 28)] == pytest.approx(sube)
         assert sale[date(2019, 12, 1)] == pytest.approx(sale[date(2019, 12, 28)]) and sale[date(2021, 1, 1)] == pytest.approx(sale[date(2020, 1, 28)])
 
 
 def test_la_variedad_que_dejo_de_informarse_no_apaga_la_serie():
     """«b» era tres cuartos de lo que entraba y en 2020 ya no se informa: el precio sigue con «a», que subió una quinta parte."""
-    sale = s.encadenada(_mes(2019, 12, a=1.0, b=4.0) | _mes(2020, 1, a=1.2), {2019: {"a": 1.0, "b": 3.0}})
+    sale = _encadenada(_mes(2019, 12, a=1.0, b=4.0) | _mes(2020, 1, a=1.2), {2019: {"a": 1.0, "b": 3.0}})
     assert sale[date(2020, 1, 1)] / sale[date(2019, 12, 28)] == pytest.approx(1.2)
 
 
@@ -143,8 +148,8 @@ def test_al_empezar_2027_nada_cambia_de_escala_ni_de_peso():
     hasta_2026 |= {date(2019 + n, 6, 1): {"a": 1.0, "b": 4.0} for n in range(6)}
     enero = {date(2027, 1, 2): {"a": 2.0, "b": 9.0}, date(2027, 1, 4): {"a": 4.0, "b": 9.0}}
     pesos = {n: {"a": 1.0, "b": 1.0} for n in range(2019, 2026)} | {2026: {"a": 1.0, "b": 99.0}, 2027: {"b": 1.0}}
-    antes, despues = s.encadenada(hasta_2026, pesos), s.encadenada(hasta_2026 | enero, pesos)
-    sin_a = s.encadenada(hasta_2026 | _mes(2027, 1, b=9.0), pesos)
+    antes, despues = _encadenada(hasta_2026, pesos), _encadenada(hasta_2026 | enero, pesos)
+    sin_a = _encadenada(hasta_2026 | _mes(2027, 1, b=9.0), pesos)
     for sale in (despues, sin_a):
         assert antes == pytest.approx({d: p for d, p in sale.items() if d.year < 2027}), "aunque «a» deje de informarse en 2027"
     assert despues[date(2027, 1, 2)] == pytest.approx(despues[date(2026, 12, 31)]) and despues[date(2027, 1, 4)] / despues[date(2027, 1, 2)] == pytest.approx(2 ** 0.5)
@@ -160,13 +165,14 @@ def test_los_mercados_habituales_de_un_anio_nuevo_son_los_del_anterior():
 def test_la_variedad_que_falta_los_primeros_dias_del_anio_no_sale_de_la_canasta():
     """El 2 de enero solo hay precio de «a», que pesa un cuarto: ese día no dice el precio del alimento. El 3 vuelven las dos y todo sigue igual."""
     hasta_el_2, pesos = _mes(2019, 12, a=1.0, b=4.0) | {date(2020, 1, 2): {"a": 1.0}}, {2019: {"a": 1.0, "b": 3.0}}
-    sale = s.encadenada(hasta_el_2, pesos)
+    sale = _encadenada(hasta_el_2, pesos)
     assert date(2020, 1, 2) not in sale and sale[date(2019, 12, 28)] == pytest.approx(4 ** 0.75)
-    assert s.encadenada(hasta_el_2 | {date(2020, 1, 3): {"a": 1.0, "b": 4.0}}, pesos)[date(2020, 1, 3)] == pytest.approx(4 ** 0.75)
+    assert _encadenada(hasta_el_2 | {date(2020, 1, 3): {"a": 1.0, "b": 4.0}}, pesos)[date(2020, 1, 3)] == pytest.approx(4 ** 0.75)
 
 
 def _lima(precios, cargas, hasta):
-    return _valores(s.precios_de_lima(precios, cargas, hasta), "precio-mayor.papa"), {f.publicado - f.fecha for f in s.precios_de_lima(precios, cargas, hasta)}
+    filas = list(s.series(s.Leido(cargas, precios, []), hasta)[1]["siea-precio-lima"])
+    return _valores(filas, "precio-mayor.papa"), {f.publicado - f.fecha for f in filas}
 
 
 def test_el_precio_de_lima_sale_los_dias_en_que_hubo_mercado():
@@ -175,18 +181,18 @@ def test_el_precio_de_lima_sale_los_dias_en_que_hubo_mercado():
 
     def dia(n, x, mercado="M"):
         return _precios(lunes + n * DIA, mercado, a=x, b=x, c=x)
-    cargas = [_carga(lunes + n * DIA, "P", 10.0, variedad=v) for n in (0, 1, 3, 4) for v in "abc"] + [_carga(lunes + 2 * DIA, "Q", 0.1)]
+    cargas = [_carga(lunes + n * DIA, "P", 10.0 + n, variedad=v) for n in (0, 1, 3, 4) for v in "abc"] + [_carga(lunes + 2 * DIA, "Q", 0.1)]
     precios = dia(0, 1.0) + dia(1, 1.0) + dia(2, 2.0) + dia(3, 3.0) + dia(4, 1e6) + dia(3, 9.0, "otro") + dia(5, 5.0)
     hay, tarda = _lima(precios, cargas, lunes + 5 * DIA)
     assert hay == {("lima-mayor", lunes): pytest.approx(1.0), ("lima-mayor", lunes + 3 * DIA): pytest.approx(3.0)} and tarda == {DIA}
 
 
 def test_el_dia_de_la_semana_sin_carga_el_precio_sale_solo_si_cambio():
-    """Los domingos no entró papa. Con una sola variedad no se puede decir que el día sea copia; que sea domingo y repita, sí."""
+    """Los domingos solo entró zanahoria. Con una sola variedad no se puede decir que el día sea copia; que sea domingo y repita, sí."""
     lunes = date(2019, 3, 4)
     dias = [lunes + n * DIA for n in range(70)]
     domingos, sube = dias[6::7], lunes + 13 * DIA
-    cargas = [_carga(d, "P", 0.0 if d in domingos else 10.0, variedad="a") for d in dias]
+    cargas = [s.Carga(d, "P", "Zanahoria", "z", "Junin", "Tarma", 1.0) if d in domingos else _carga(d, "P", 10.0, variedad="a") for d in dias]
     hay, _ = _lima([_precios(d, a=2.0 if d >= sube else 1.0)[0] for d in dias], cargas, dias[-1] + DIA)
     assert {d for _, d in hay} & set(domingos) == {sube} and len(hay) == 61
 
@@ -195,7 +201,7 @@ def test_el_precio_de_una_ciudad_es_del_consumidor_o_del_mayorista_y_llega_con_s
     def precio(mercado, dia, cuanto=2.0):
         return s.Precio(dia, mercado, "Papa", "Papa Blanca", cuanto)
     crudos = [precio(m, d) for m in ("120000/1", "030201/2") for d in (date(2020, 1, 6), LUNES)] + [precio("120000/1", date(2020, 1, 8), 2000.0)]
-    assert {(f.serie, f.lugar, f.fecha.isoformat(), (f.publicado - f.fecha).days) for f in s.precios_de_ciudades(crudos, LUNES)} == {
+    assert {(f.serie, f.lugar, f.fecha.isoformat(), (f.publicado - f.fecha).days) for f in s.series(s.Leido([], [], crudos), LUNES)[1]["siea-precio-ciudad"]} == {
         ("precio-mayor.papa", "12", "2020-01-06", 7), ("precio-consumidor.papa", "0302", "2020-01-06", 3)}, "el lunes es hoy, y a 2 000 soles el kilo no se vende papa"
 
 
@@ -205,15 +211,22 @@ def test_el_relevo_de_una_variedad_no_es_un_cambio_de_precio():
         antes = {date(2023, 12, 1) + n * DIA: {"Tomate Marzano": base} for n in range(5)}
         return antes | {date(2024, 1, 10) + n * DIA: {"Tomate": p} for n, p in enumerate(despues)}
     ciudades = [ciudad(1.0, [2.0] * 4 + [3.0]), ciudad(2.0, [4.0] * 5), ciudad(3.0, [6.0] * 5)]
-    saltos = s.saltos_de_relevo(ciudades)
+    saltos = k.saltos_de_relevo(ciudades)
     assert saltos == {"Tomate": pytest.approx(math.log(2))}
-    sigue = s.releva(ciudades[0], saltos)
-    assert sigue[date(2024, 1, 10)] == {"Tomate Marzano": pytest.approx(1.0)} and sigue[date(2024, 1, 14)] == {"Tomate Marzano": pytest.approx(1.5)}
+    relevos = k.de_base(ciudades[0], saltos).relevos
+    assert [k.releva(ciudades[0][date(2024, 1, d)], relevos) for d in (10, 14)] == [{"Tomate Marzano": pytest.approx(x)} for x in (1.0, 1.5)]
 
 
 def test_una_variedad_que_llega_mucho_despues_no_releva_a_nadie():
     dias = {date(2023, 1, 1): {"Tomate Marzano": 1.0}, date(2024, 1, 10): {"Tomate": 2.0}}
-    assert s.saltos_de_relevo([dias]) == {} and s.releva(dias, {"Tomate": 0.7}) == dias
+    assert k.saltos_de_relevo([dias]) == {} and k.de_base(dias, {"Tomate": 0.7}).relevos == {}
+
+
+def test_el_precio_del_viernes_se_supo_el_lunes_en_lima_y_en_las_ciudades():
+    viernes = date(2026, 12, 18)
+    lima, ciudad = ([s.Precio(viernes, m, "Papa", v, 2.0) for v in ("Papa Blanca", "Papa Amarilla")] for m in ("2", "150000/1"))
+    salen = s.series(s.Leido([], lima, ciudad), viernes + DIA)[1]
+    assert [[f.publicado for f in salen[x]] for x in ("siea-precio-lima", "siea-precio-ciudad")] == [[date(2026, 12, 21)] * 2] * 2
 
 
 def test_cada_region_del_siea_es_su_departamento_o_su_provincia():
@@ -289,7 +302,7 @@ def rehace(tmp_path):
 
 def test_salen_las_cinco_series_sin_el_dia_de_hoy(tmp_path, rehace):
     assert rehace(_fuente()) == 0
-    hay = {a.name: list(b.lee(a)) for a in (tmp_path / "sale").iterdir()}
+    hay = {a.name: list(b.lee(a)) for a in (tmp_path / "sale").iterdir() if a.name != t.FIJO.name}
     assert set(hay) == {f"siea-{x}.csv.gz" for x in ("ingreso", "ingreso-variedad", "origen", "precio-ciudad", "precio-lima")}
     assert {max(filas, key=lambda f: f.fecha).fecha for filas in hay.values()} == {date(2019, 3, 13)} and {f.valor for f in hay["siea-ingreso.csv.gz"]} == {20.0}
 
