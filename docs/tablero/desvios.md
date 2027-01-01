@@ -31,6 +31,20 @@ Hasta las 17:41. Las notas se leyeron en la web; ninguna trae coordenadas.
 | Tumbes | El puente aéreo de la Fuerza Aérea y el cruce en botes entre Talara y Lobitos o El Ñuro | No hay paso por tierra. No se encontró el horario del buque anunciado |
 | Cierres sin desvío | 21, con su fuente | Uno más, Tarapoto a Yurimaguas, no se publica: no quedó una dirección que se pueda abrir |
 
+### Por provincia, el 31 de diciembre
+
+Ese día el MTC tenía vías cerradas en 10 provincias y paso restringido en otras 42. En esas 52 se buscó por su nombre; en las demás, en grupos de tres a ocho por búsqueda, así que ahí una nota local pudo escaparse. Solo valen notas de noviembre y diciembre de 2026. «No se encontró» no prueba que no exista.
+
+| Provincias | Con una ruta publicada | Sin ninguna |
+|---|---|---|
+| Con vías cerradas (10) | Camaná, Caravelí, Ilo, Jorge Basadre, Lambayeque, Talara y Ayabaca | **Cajatambo, Oxapampa y Puerto Inca** |
+| Con paso restringido (42) | Utcubamba, Cutervo, La Convención, Ascope, Chiclayo, Lima, Huarochirí, Piura, Carabaya, Tocache y Padre Abad | Bagua, Rodríguez de Mendoza, Pallasca, Sihuas, Grau, Islay, Huanta, La Mar, Contumazá, Quispicanchi, Huánuco, Marañón, Pachitea, Chanchamayo, Satipo, Otuzco, Gran Chimú, Tambopata, Mariscal Nieto, Huancabamba, Morropón, Sechura, Sullana, Puno, Sandia, Mariscal Cáceres, Rioja, Tacna, Tumbes, Contralmirante Villar y Coronel Portillo |
+| Sin vías nacionales afectadas (144) | Callao, Santa Cruz y Leoncio Prado | Las otras 141 |
+
+- Tener una ruta no es tener un plan para toda la provincia: en La Convención es solo para Inkawasi, y en Ascope, para la Costanera. Las de Cutervo, Ascope, Chiclayo, Santa Cruz, Leoncio Prado y Tocache están sin confirmar, y la de Padre Abad ya pasó. En Talara es un puente aéreo y el cruce en botes: por tierra no hay paso.
+- En Gran Chimú el gobierno regional estudiaba el 3 de diciembre una vía de 1 km en El Espinal; no estaba abierta. En Marañón se enviaron máquinas para abrir dos pasos, sin decir por dónde.
+- En Pachitea hay dos caminos señalados por la obra de Rancho a Panao, pero la nota es de junio y no es por lluvias: no se publica.
+
 El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa.
 
 ## El dibujo de cada recorrido
@@ -73,7 +87,13 @@ La ventana de esas rutas lo dice.
 
 ### Las vías cerradas y las rutas, juntas
 
-«Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz en el centro del distrito de cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso. Al tocarla se ve por dónde ir, o que no se encontró una ruta.
+«Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz por cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso.
+
+- **La cruz va en el punto que da el MTC**, si ese punto cae en el distrito que dice su fila, o a 150 m de su borde. El robot lo revisa con los límites del INDECI y lo manda en `ambito.punto`. Llega con cada reporte, así que tiene su misma fecha.
+- **Sin punto, va en el centro del distrito y lleva un aro.** Pasa cuando el MTC no lo escribe, cuando cae en otro lugar, cuando rige el libro de Excel porque falta la tabla, y con los cierres de la lista a mano. La tabla de cierres dice «Sin punto exacto».
+- **Dos cierres del mismo distrito que se taparían van en una cruz.** Al tocarla salen los dos.
+
+ Al tocarla se ve por dónde ir, o que no se encontró una ruta.
 
 De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Cada línea acaba a la entrada de la ciudad, hasta 2,5 km antes del punto: el distrito de cada punta va sin código, así que un cierre ahí también sale como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
 
@@ -136,7 +156,7 @@ Cada semana `tools.check_links` abre las páginas de donde salió cada ruta. Una
 
 ## Cómo se actualiza
 
-A mano, en `desvios.json`. Cada ruta lleva: `id`, `tipo`, `estado` (`previsto`, `indicada`, `limitada`, `duda`, `abriendo`, `pasada`), `lugar`, `codigo` (distrito o provincia del cierre), `pasa` (otros departamentos que atraviesa), `porque`, `sentidos`, `vehiculos`, `emisor`, `oficial` (`false` si no lo es), `fecha`, `confirmada`, `fuentes`, `aviso`, `ojo` y `nota`. Un sentido con `parcial` nombra solo algunas calles; con `lista`, sus piezas no son un orden de paso.
+A mano, en `desvios.json`. Cada ruta lleva: `id`, `tipo`, `estado` (`previsto`, `indicada`, `limitada`, `duda`, `abriendo`, `pasada`), `lugar`, `codigo` (distrito o provincia del cierre), `rodea` (los demás distritos o provincias de un corte largo), `pasa` (otros departamentos que atraviesa), `porque`, `sentidos`, `vehiculos`, `emisor`, `oficial` (`false` si no lo es), `fecha`, `confirmada`, `fuentes`, `aviso`, `ojo` y `nota`. Un sentido con `parcial` nombra solo algunas calles; con `lista`, sus piezas no son un orden de paso.
 
 Al revisar la lista se cambia también `revisado`, y `confirmada` en cada ruta que se volvió a ver. Ninguna fecha puede pasar de `revisado`.
 

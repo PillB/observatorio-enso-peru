@@ -1006,7 +1006,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .arr-tubo.arr-estudio { stroke-dasharray: 11 4; } [data-subpestana=cadenas] .arr-tubo.arr-van-juntos { stroke-dasharray: 11 4 2 4; } [data-subpestana=cadenas] .arr-tubo.arr-lo-dice { stroke-dasharray: 2 4; }
 [data-subpestana=cadenas] .arr-c-otros { stroke: var(--arr-otros); }
 [data-subpestana=cadenas] .arr-rotulo { fill: var(--fg-2); font-size: 0.74rem; }
-[data-subpestana=cadenas] .arr-quienes { color: var(--fg-2); font-size: 0.85rem; }
+[data-subpestana=cadenas] .arr-quienes { color: var(--fg-2); font-size: 0.85rem; } [data-subpestana=cadenas] .arr-soles { color: var(--fg); font-size: 1.05rem; }
 [data-subpestana=cadenas] .arr-caja.arr-afuera { border-style: dashed; }
 [data-subpestana=cadenas] .arr-punta { overflow: visible; stroke: none; fill: var(--arr-tubo); }
 [data-subpestana=cadenas] .arr-c-campo { stroke: var(--arr-campo); } [data-subpestana=cadenas] .arr-punta.arr-c-campo { stroke: none; fill: var(--arr-campo); }
