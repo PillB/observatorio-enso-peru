@@ -135,6 +135,7 @@ llega» hay un botón que lleva ahí. Dura una semana, que es lo que se contó, 
 * **Diez hilos y no un porcentaje.** Salen juntos, como de un tubo, y se abren en los que subieron, los que casi no cambiaron (menos de 10 % para cualquier lado) y los que bajaron. Al lado
   van los de una semana cualquiera: sin ellos, nadie sabe si 5 de cada 10 es mucho.
 * **De qué tamaño fueron las otras.** Con «un alza así», 6 de 6 preguntaron de cuánto: el dibujo dice «subir 50 % o más», y si esta llegó a 2,5 veces lo usual o más, que es mucho mayor.
+  Hasta 5 de cada 100 que llegaron a tanto son «casi ninguna», también con cero: la cuenta mira el primer día de cada alza, y el segundo el apio llegó a 8,6 veces y el nabo a 4,9.
 * **Las cifras tienen rango**: 5 es de 4 a 6, y 2, de 1 a 3, al 95 %. Está en la tabla y no en el dibujo, que solo puede tener hilos enteros.
 * **En 2026 bajaron menos**: 3,3 de cada 10, dentro del rango escrito antes, con solo 9 alzas.
 * **Mientras se mira una visita de antes del alza, su sitio queda vacío**, para que las líneas no cambien de ancho.

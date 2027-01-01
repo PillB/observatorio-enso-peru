@@ -46,8 +46,11 @@ test('dice qué alimento subió y cuándo, y que lo que sigue es de otras verdur
 test('un alza mucho mayor que las que se contaron lo dice, y contra qué', () => {
   const con = (veces, mas = {}) => mayor({ ...ALZA, salto: { ...ALZA.salto, veces }, cuenta: { ...ALZA.cuenta, ...mas } }, 'Limón');
   assert.deepEqual([con(2.5, { asi: 9 }), con(2.4, { asi: 12 })], ['El alza del limón es mucho mayor: la mitad de las otras no pasó de 1,6 veces lo usual.', '']);
+  const casi = 'El alza del limón es mucho mayor: casi ninguna de las otras llegó a tanto.';
+  assert.deepEqual([0, 2, 7].map((asi) => con(3.7, { asi })), [casi, casi, casi]); // de 142, hasta 7; con 8 ya no es «casi ninguna»
+  assert.match(con(3.7, { asi: 8 }), /la mitad de las otras/);
   assert.equal(con(3.7, { mitad: undefined, asi: undefined }), 'El alza del limón es mucho mayor.'); // un documento de antes
-  assert.ok(sinMarcas(dibuja(ALZA, 'Limón')).endsWith('El alza del limón es mucho mayor: ninguna de las otras llegó a tanto.'));
+  assert.ok(sinMarcas(dibuja(ALZA, 'Limón')).endsWith('El alza del limón es mucho mayor: casi ninguna de las otras llegó a tanto.'));
 });
 
 test('quien no ve el dibujo oye las mismas cifras, con de cada cuántas son', () => {
