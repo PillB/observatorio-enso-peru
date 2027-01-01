@@ -36,19 +36,23 @@ export function segunda(f, m, hoy) {
   return `Es ${conArticulo(f.nombre)} de la costa que se sembró en ${mesDe(m.siembra)} y ${cuandoEs(m.mes, hoy)} en ${mesDe(m.mes)}.${m.completa ? '' : ' Está en la etapa que el calor daña.'}`;
 }
 const pct = (v) => `${Math.round(Math.abs(v))}`;
-/** «de 18 a 58 % menos». Cero es cero en los dos lados: con ese calor no pierde. */
-export const rinde = ({ menos, mas }) => (Math.round(mas) ? `${pct(menos) === pct(mas) ? pct(mas) : `de ${pct(menos)} a ${pct(mas)}`}\u00a0% menos` : 'lo de siempre');
+const entreCuanto = ({ menos, mas, alMenos }) => (alMenos ? `al menos ${pct(menos)}` : pct(menos) === pct(mas) ? pct(mas) : `de ${pct(menos)} a ${pct(mas)}`);
+/** «de 18 a 58 % menos». Cero es cero en los dos lados: con ese calor no pierde. ``alMenos``: hace más calor del que probó ningún estudio, y hasta dónde cae no se
+ *  sabe. */
+export const rinde = (x) => (Math.round(x.mas) ? `${entreCuanto(x)}\u00a0% menos` : 'lo de siempre');
 /** Qué le pasa a la planta y, donde se puede decir, cuánto rinde. Siempre por hectárea y siempre según estudios. */
 export function gris(f, m) {
   const x = primero(m), cifra = f.regla.pierde && x.pasa && x.vivo ? `Según estudios, con ese calor la hectárea rinde ${rinde(x)}. ` : '';
   return `${cifra}${f.regla.quePasa}`;
 }
+/** «19,5 °C de noche en Barranca, región Lima; aguanta 15 °C», para la otra pantalla. Donde ahora no hay cultivo en esa etapa no dice nada. */
+export const enCorto = (f, m) => { const x = primero(m); return x.vivo ? cuantoHace(x, f.regla) : ''; };
 /** Lo que oye quien no ve la pantalla. */
 export const enVoz = (f, m, hoy) => { const [a, b] = titular(f, m); return `${f.nombre}. ${a}: ${b}. ${segunda(f, m, hoy)}`; };
+export const contraSuLimite = ({ sobre }) => (sobre >= MARGEN ? `${grados(sobre)} más de lo que aguanta` : Math.abs(sobre) < MARGEN ? 'al borde de lo que aguanta' : `${grados(-sobre)} menos de lo que aguanta`);
 /** La fila, entera, para quien no ve el termómetro. */
 export function filaEnVoz(x, { variable, limite, pierde }) {
-  const contra = x.sobre >= MARGEN ? `${grados(x.sobre)} más de lo que aguanta` : Math.abs(x.sobre) < MARGEN ? 'al borde de lo que aguanta' : `${grados(-x.sobre)} menos de lo que aguanta`;
-  return `${conZona(x)}: ${grados(x.valor)} ${DE[variable]}, y suele ser ${grados(x.usual)}; ${contra}, que son ${grados(limite)}${x.vivo ? '' : '; ahí casi no hay cultivo en esa etapa'}${pierde && x.vivo ? `; la hectárea rinde ${rinde(x)}, según estudios` : ''}`;
+  return `${conZona(x)}: ${grados(x.valor)} ${DE[variable]}, y suele ser ${grados(x.usual)}; ${contraSuLimite(x)}, que son ${grados(limite)}${x.vivo ? '' : '; ahí casi no hay cultivo en esa etapa'}${pierde && x.vivo ? `; la hectárea rinde ${rinde(x)}, según estudios` : ''}`;
 }
 /** «Región Lima: de cada 100 hectáreas de papa sembradas de abril a setiembre, cuántas se cosechan cada mes». */
 export const titularDeMeses = (f, x) => `${esLimaZona(x.zona) ? 'Región Lima' : x.zona || x.nombre}: de cada 100 hectáreas de ${f.nombre.toLowerCase()} sembradas de ${mesDe(f.momentos[0].siembra)} a ${mesDe(f.momentos.at(-1).siembra)}, cuántas se cosechan cada mes`;

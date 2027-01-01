@@ -43,7 +43,7 @@ export function entre(a, fechas, k) {
 // --- El grosor ------------------------------------------------------------------------------------------------------------
 
 /** Cuánto más lejos llega la franja de lo que viene, hacia arriba y hacia abajo, desde el último precio. */
-export const aperturas = ({ pronostico: p, r }) => (p ? p.semanas.map((s) => ({ fecha: s.fecha, abajo: s.p10 - r.indice, medio: s.p50 - r.indice, arriba: s.p90 - r.indice })) : []);
+export const aperturas = ({ pronostico: p, r }) => (p ? p.semanas.filter((s) => s.fecha > r.fecha).map((s) => ({ fecha: s.fecha, abajo: s.p10 - r.indice, medio: s.p50 - r.indice, arriba: s.p90 - r.indice })) : []);
 const abs = (v) => Math.abs(v ?? 0);
 /** Lo más alto y lo más bajo que llega a estar un alimento contra su cero, en cualquier visita y con lo que viene. En soles. */
 function lugarDe(a, fechas) {

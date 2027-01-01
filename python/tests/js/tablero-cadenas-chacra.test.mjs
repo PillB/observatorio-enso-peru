@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ deHoy, entre, pasados, prepara, primero }, dice, vistas, { aLos, alimentos, alMes, elegido, momento, pagina, QUIETO }] = await Promise.all(['chacra-modelo', 'chacra-dice', 'chacra-vistas', 'chacra'].map(de));
+const [{ deHoy, entre, pasados, prepara, primero }, dice, vistas, { aLos, alimentos, alMes, elegido, enElOrigen, momento, pagina, QUIETO }] = await Promise.all(['chacra-modelo', 'chacra-dice', 'chacra-vistas', 'chacra'].map(de));
 
 const sitio = (lugar, nombre, valor, usual, limite, mas = {}) => ({ lugar, nombre, valor, usual, sobre: valor - limite, estado: valor - limite > 0.9 ? 'pasa' : Math.abs(valor - limite) <= 0.9 ? 'en el límite' : 'dentro', usualPasa: usual > limite, seguidas: 7, enEtapa: 12, cuenta: valor - limite > 0.9, ...mas });
 const regla = (alimento, limite, lugares, mas = {}) => ({ regla: `${alimento}-calor`, alimento, etapa: 'cuando florece', variable: 'media', limite, unidad: '°C', pierde: null, quePasa: 'Cuajan menos flores.', enElPeru: '', estudio: { cita: 'Alguien 2020', lugar: 'Lima', url: 'https://ejemplo.pe/1' }, fuente: { institucion: 'Estimación de ejemplo', url: 'https://ejemplo.pe' }, hasta: '2026-12-27', lugares, cosechas: [], ...mas });
@@ -78,7 +78,7 @@ test('la papa dice qué papa es y cuánto rinde según estudios, por hectárea y
   assert.match(titulo('papa', 0), /se cosechó en diciembre/); assert.match(titulo('papa', 2), /se cosechará en febrero/);
   const f = suyo('papa', [{ ...PAPA, cosechas: PAPA.cosechas.map((c) => ({ ...c, completa: false })) }]);
   assert.match(dice.segunda(f, f.momentos[2], HOY), /febrero\. Está en la etapa que el calor daña\.$/);
-  assert.deepEqual([{ menos: -18, mas: -58 }, { menos: 0, mas: 0 }, { menos: 0, mas: -0.3 }, { menos: -5.1, mas: -5.4 }].map((x) => dice.rinde(x).replace('\u00a0', ' ')), ['de 18 a 58 % menos', 'lo de siempre', 'lo de siempre', '5 % menos']);
+  assert.deepEqual([{ menos: -18, mas: -58 }, { menos: 0, mas: 0 }, { menos: 0, mas: -0.3 }, { menos: -5.1, mas: -5.4 }, { menos: -27, mas: -87, alMenos: true }].map((x) => dice.rinde(x).replace('\u00a0', ' ')), ['de 18 a 58 % menos', 'lo de siempre', 'lo de siempre', '5 % menos', 'al menos 27 % menos']);
 });
 
 test('dentro de lo que aguanta, o al borde, no se anuncia calor ni se dice que rinda menos', () => {
@@ -116,15 +116,18 @@ test('el naranja empieza en lo que aguanta; lo que pasa también cada año va cl
 test('el tubo de la hectárea va del peor caso del estudio al mejor; sin una pérdida que se sostenga no hay tubo', () => {
   const h = fila(pagina(estado('papa'), P), 'Barranca'), x = (c) => h.match(new RegExp(`class="${c}" x="([\\d.]+)%?"[^>]*width="([\\d.]+)%"`)).slice(1).map(Number);
   assert.deepEqual([x('cha-da'), x('cha-puede')], [[0, 42], [42, 40]]);
+  const peor = fila(pagina(estado('papa', {}, [{ ...PAPA, cosechas: PAPA.cosechas.map((c) => ({ ...c, alMenos: true })) }]), P), 'Barranca');
+  assert.match(peor, /class="cha-da" x="0" y="4" width="0\.00%"/); assert.match(peor, /class="cha-puede" x="0\.00%" y="4" width="82\.00%"/); // más calor del que se probó: no hay peor caso
   const t = String(pagina(estado('tomate'), P));
-  assert.doesNotMatch(t, /cha-tubo|rinde/); assert.match(sinMarcas(t), /Semanas que lo pasa/);
+  assert.doesNotMatch(t, /cha-tubo|rinde/); assert.match(sinMarcas(t), /Semanas que lo pasa/); assert.match(sinMarcas(fila(t, 'Chiclayo')), / 7 semanas seguidas/); assert.doesNotMatch(sinMarcas(fila(t, 'Arequipa')), /semana/);
 });
 
 test('los meses: uno por cosecha, tan alto como lo que ahí se cosecha, y naranja solo si sus noches lo pasaron', () => {
-  const meses = (lugar) => [...String(pagina(estado('papa', { mes: { ...QUIETO, lugar } }), P)).matchAll(/data-mes="(\d)" aria-pressed="(\w+)"><small>(\d+)<\/small><svg[^>]*><rect class="([\w-]+)"[^>]*height="([\d.]+)"/g)].map((m) => m.slice(1));
+  const meses = (lugar) => [...String(pagina(estado('papa', { mes: { ...QUIETO, lugar } }), P)).matchAll(/data-mes="(\d)" aria-pressed="(\w+)"><small aria-hidden="true">(\d+)<\/small><svg[^>]*><rect class="([\w-]+)"[^>]*height="([\d.]+)"/g)].map((m) => m.slice(1));
   assert.deepEqual(meses(''), [['0', 'false', '30', 'cha-sobre', '46.0'], ['1', 'true', '27', 'cha-sobre', '41.4'], ['2', 'false', '12', 'cha-sobre', '18.4']]);
   assert.deepEqual(meses('1101').map((m) => m[3]), ['cha-hay', 'cha-sobre', 'cha-sobre']);
   assert.doesNotMatch(String(pagina(estado('tomate'), P)), /cha-meses/);
+  assert.match(sinMarcas(pagina(estado('papa'), P)), /ene : 27 de cada 100; 4,5 °C más de lo que aguanta/);
   assert.match(sinMarcas(pagina(estado('papa'), P)), /Región Lima: de cada 100 hectáreas de papa sembradas de julio a setiembre, cuántas se cosechan cada mes/);
 });
 
@@ -170,6 +173,15 @@ test('quien pidió que nada se mueva no ve un botón que no haría nada, y mient
 test('los botones marcan el alimento que pasa calor con una seña que también se oye', () => {
   const h = String(alimentos(estado('papa'), HOY)), uno = String(alimentos(estado('tomate', {}, [regla('tomate', 25, [sitio('1502', 'Barranca', 22, 20, 25)])]), HOY));
   assert.equal(h.match(/Con más calor del que aguanta/g).length, 2); assert.doesNotMatch(uno, /cha-calor/);
+});
+
+test('en la otra pantalla va un renglón con el calor de ese alimento, y solo si ahora hay cultivo al que le importe', () => {
+  const ve = (id, limites) => sinMarcas(enElOrigen(estado(id, {}, limites), HOY)).trim();
+  assert.equal(ve('papa'), 'Calor en la chacra: 19,5 °C de noche en Barranca, región Lima; aguanta 15 °C. Ver la chacra');
+  assert.equal(ve('tomate'), 'Calor en la chacra: 29 °C de promedio en Chiclayo, Lambayeque; aguanta 25 °C. Ver la chacra');
+  assert.equal(ve('limon'), ''); // sin límite en el documento: no se muestra el de otro alimento
+  assert.equal(ve('limon', [regla('limon', 20, [sitio('2006', 'Sullana', 25, 20, 20, { enEtapa: 0, cuenta: false })])]), '');
+  assert.equal(enElOrigen({ alimento: 'papa', chacra: null }, HOY), '');
 });
 
 test('una temperatura de hace semanas dice hace cuántos días es', () => {

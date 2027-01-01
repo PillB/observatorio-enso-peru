@@ -1,7 +1,7 @@
 // «En la chacra»: la vista. Qué se cuenta lo decide chacra-modelo.js, lo dice chacra-dice.js y lo dibuja chacra-vistas.js. Aquí se pasa de un mes de cosecha a otro.
 import { html } from '../../lib/dom.js';
 import { diaLima, fechaCorta } from '../tiempo.js';
-import { enVoz, gris, pregunta, segunda, titular } from './chacra-dice.js';
+import { enCorto, enVoz, gris, pregunta, segunda, titular } from './chacra-dice.js';
 import { deHoy, entre, pasados, primero } from './chacra-modelo.js';
 import { CALOR, clave, etapas, filas, meses, tabla } from './chacra-vistas.js';
 import { vencido } from './origen-caminos.js';
@@ -19,6 +19,12 @@ const ultimo = (f) => f.momentos.length - 1;
 export function momento(e, hoy) {
   const f = elegido(e), k = e.mes.k ?? deHoy(f, hoy), i = Math.floor(k + 1e-9), m = f.momentos[i];
   return { f, k, i, m, puesto: m.sitios.some((x) => x.lugar === e.mes.lugar) ? e.mes.lugar : primero(m).lugar, dibujo: entre(f, k) };
+}
+
+/** El renglón que va en «De dónde llega», entre lo que pasa en las mismas semanas. No va junto a los tubos: ahí se leía como la causa de lo que no llegó. */
+export function enElOrigen(e, hoy) {
+  const f = e.chacra?.l.find((x) => x.id === e.alimento), dice = f && enCorto(f, f.momentos[deHoy(f, hoy)]);
+  return dice ? html`<li><b>Calor en la chacra:</b> ${dice}. <button type="button" class="cad-ver" data-vista="chacra">Ver la chacra</button></li>` : '';
 }
 
 // --- La página ------------------------------------------------------------------------------------------------------------

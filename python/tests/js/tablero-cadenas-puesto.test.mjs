@@ -103,6 +103,11 @@ test('lo que suele pasar va en la ventana de la tabla: junto a un alimento se le
   assert.doesNotMatch(pantalla, /En el promedio/); assert.match(ventana, /En el promedio de los cinco alimentos, cuando/);
 });
 
+test('de un pronóstico con semanas ya vistas, la franja solo sigue con las que vienen', () => {
+  const r = { fecha: '2027-01-12', indice: 3 }, semanas = ['2027-01-10', '2027-01-17', '2027-01-24'].map((fecha) => ({ fecha, p10: 2, p50: 3, p90: 5 }));
+  assert.deepEqual(aperturas({ pronostico: { semanas }, r }).map((s) => s.fecha), ['2027-01-17', '2027-01-24']);
+});
+
 test('las flechas dicen a qué día llevan; la que no lleva a ninguno está apagada', () => {
   const de = (k) => [...String(pagina(estado({ va: k === null ? QUIETO : { k, abre: 0, corre: false } }), PAGINA)).matchAll(/data-visita="(-?1)"[^>]*?(aria-disabled="true")?\s*>([^<]*)</g)].map((m) => [m[1], Boolean(m[2]), m[3]]);
   assert.deepEqual(de(null), [['-1', false, '‹ 28 dic'], ['1', true, '›']]);

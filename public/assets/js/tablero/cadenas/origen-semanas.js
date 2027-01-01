@@ -12,6 +12,8 @@ const ALTO = 44, ALTO_PRECIO = 64;
 export const FUTURO = 4;
 const SEMANA = 6048e5;
 const enX = (k) => k * 10 + 5;
+/** Un día cualquiera, en la misma tira: entre dos semanas o después de la última. */
+const enDia = (fecha, fechas) => enX(fechas.length - 1) + (10 * (Date.parse(fecha) - Date.parse(fechas.at(-1)))) / SEMANA;
 export const semanaDe = (fechas, i, cuantas) => rangoDeDias({ desde: sumaDias(fechas[i], -7 * cuantas + 1), hasta: fechas[i] });
 
 // --- Las toneladas --------------------------------------------------------------------------------------------------------
@@ -42,23 +44,23 @@ const trazo = (que, d) => (d ? html`<path class="${que}" d="${d}"/>` : '');
 /** De los rangos que el documento deja dibujar, los dos que se distinguen a este tamaño: 8 de cada 10 y, dentro, la mitad. */
 const FRANJAS = { 80: ['p10', 'p90'], 50: ['p25', 'p75'] };
 const franjas = (p) => [80, 50].filter((n) => (p.rangos ?? [80]).includes(n));
-function franja(l, x0, desde, y, [abajo, arriba]) {
-  const van = l.map((s, j) => [enX(x0 + 1 + j), s]), ida = van.map(([x, s]) => `${x} ${y(s[arriba]).toFixed(1)}`), vuelta = [...van].reverse().map(([x, s]) => `${x} ${y(s[abajo]).toFixed(1)}`);
-  return `M${enX(x0)} ${y(desde).toFixed(1)}L${[...ida, ...vuelta].join('L')}Z`;
+function franja(van, inicio, y, [abajo, arriba]) {
+  const ida = van.map(([x, s]) => `${x} ${y(s[arriba]).toFixed(1)}`), vuelta = [...van].reverse().map(([x, s]) => `${x} ${y(s[abajo]).toFixed(1)}`);
+  return `M${inicio}L${[...ida, ...vuelta].join('L')}Z`;
 }
-/** El rango se abre desde el último precio. */
-function abanico(p, x0, y) {
-  const l = p.semanas, cerca = l[0].base, centro = `M${enX(x0)} ${y(cerca).toFixed(1)}${l.map((s, j) => `L${enX(x0 + 1 + j)} ${y(s.p50).toFixed(1)}`).join('')}`;
-  return html`${franjas(p).map((n) => trazo(`cad-abanico cad-abanico-${n}`, franja(l, x0, cerca, y, FRANJAS[n])))}${trazo('cad-linea cad-linea-p', centro)}`;
+/** El rango se abre desde el último precio con que se hizo, en su fecha: si hay semanas nuevas, van encima y se ve por dónde de la franja iba el precio. */
+function abanico(p, fechas, y) {
+  const van = p.semanas.map((s) => [enDia(s.fecha, fechas), s]), inicio = `${enDia(p.corte, fechas)} ${y(p.semanas[0].base).toFixed(1)}`;
+  return html`${franjas(p).map((n) => trazo(`cad-abanico cad-abanico-${n}`, franja(van, inicio, y, FRANJAS[n])))}${trazo('cad-linea cad-linea-p', `M${inicio}${van.map(([x, s]) => `L${x} ${y(s.p50).toFixed(1)}`).join('')}`)}`;
 }
 /** El último día suelto ya pasó: va siempre, haya o no pronóstico. Sin él, un salto de tres días no se vería. */
-const ultimoDia = ({ reciente: r }, fechas) => (r && r.fecha > fechas.at(-1) ? [enX(fechas.length - 1) + (10 * (Date.parse(r.fecha) - Date.parse(fechas.at(-1)))) / SEMANA, r.indice] : null);
+const ultimoDia = ({ reciente: r }, fechas) => (r && r.fecha > fechas.at(-1) ? [enDia(r.fecha, fechas), r.indice] : null);
 /** Hasta dónde sube el precio: lo que hubo, lo usual, lo de después y lo que viene, todo en la misma escala desde cero. */
 const techo = (v, usual, nodo, p) => 1.08 * Math.max(...[...v, ...usual, nodo.reciente?.indice ?? null, ...(p?.semanas ?? []).map((s) => s.p90)].filter((x) => x !== null));
 /** La línea y sus marcas, que van aparte: dentro de un dibujo que se estira, un punto sale ovalado en Safari. */
 function linea(nodo, fechas, i, p) {
   const en = new Map(nodo.serie), v = fechas.map((f) => en.get(f) ?? null), usual = [...fechas.map((f) => usualDe(nodo, f)), ...(nodo.usualesQueVienen ?? []).slice(0, FUTURO).map(([, q]) => q)], tope = techo(v, usual, nodo, p), y = (q) => ALTO_PRECIO * (1 - q / tope), fin = fechas.length - 1;
-  const despues = html`${trazo('cad-linea', raya(v, y, i, fin))}${p ? abanico(p, fin, y) : ''}`, ultimo = ultimoDia(nodo, fechas);
+  const despues = html`${trazo('cad-linea', raya(v, y, i, fin))}${p ? abanico(p, fechas, y) : ''}`, ultimo = ultimoDia(nodo, fechas);
   const hilo = ultimo && v[fin] !== null ? trazo(`cad-linea cad-hilo${i < fin ? ' cad-luego' : ''}`, `M${enX(fin)} ${y(v[fin]).toFixed(1)}L${ultimo.map((q, j) => (j ? y(q) : q).toFixed(1)).join(' ')}`) : ''; // sin él, el cuadro de un salto se leía como lo que viene
   return {
     cuerpo: html`${trazo('cad-suelo', suelo(usual, y))}${trazo('cad-usual', raya(usual, y, 0, usual.length - 1))}${hilo}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,

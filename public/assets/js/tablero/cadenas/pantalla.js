@@ -5,7 +5,7 @@ import { revisaMapa } from '../publico/alimentos-documento.js';
 import { pide } from '../publico/dengue-geo.js';
 import { pintor } from '../redibujo.js';
 import { diaLima, fechaCorta } from '../tiempo.js';
-import { alimentos as losDeLaChacra, alMes, aQuieto as mesQuieto, elegido as enLaChacra, momento as mesDeLaChacra, pagina as paginaDeLaChacra, QUIETO as MES_DE_HOY } from './chacra.js';
+import { alimentos as losDeLaChacra, alMes, aQuieto as mesQuieto, elegido as enLaChacra, enElOrigen as calorEnLaChacra, momento as mesDeLaChacra, pagina as paginaDeLaChacra, QUIETO as MES_DE_HOY } from './chacra.js';
 import { prepara as preparaChacra } from './chacra-modelo.js';
 import { mapa as mapaDeLaChacra } from './chacra-vistas.js';
 import { trae, vigila } from './datos.js';
@@ -39,9 +39,12 @@ function primerLugar(o, cortes) {
   if (o.departamentos.some((d) => d.lugar === deLaVia)) return deLaVia;
   return falto(c) ? c.bajaron[0].lugar : '';
 }
-/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Y vence como el precio del que sale: con sus semanas ya pasadas
- *  no es «lo que viene». */
-const suPronostico = ({ pronosticos }, nodo, ahora) => pronosticos.find((p) => p.nodo === nodo.id && p.publicable && !vencido({ fecha: p.corte }, nodo.maxDias, ahora)) ?? null;
+/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Si la fuente calla, el último sigue mientras hable de días que
+ *  no han pasado, y dice de cuándo son sus precios (``viejo``); con sus semanas ya pasadas no es «lo que viene». */
+function suPronostico({ pronosticos }, nodo, ahora) {
+  const p = pronosticos.find((x) => x.nodo === nodo.id && x.publicable && x.semanas.at(-1).fecha > diaLima(ahora));
+  return p ? { ...p, viejo: vencido({ fecha: p.corte }, nodo.maxDias, ahora) } : null;
+}
 /** Sus caminos y lo que tienen cortado. De un reporte vencido queda lo último que dijo, sin alarma y con su fecha: que desaparezca se lee como que se arregló. */
 function susVias({ caminos, nodos }, { nodo: abasto, departamentos }, ahora) {
   const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora), x = cortadas(camino, departamentos);
@@ -139,7 +142,7 @@ export function pagina(e) {
     <div class="cad-maquina${siEs(a.vencidos, () => ' cad-vencida')}"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
     <p class="cad-clave" data-desde="1">${CLAVE.map(([id, dice]) => html`<span data-desde="2"><i class="cad-c-${id}"></i>${dice}</span>`)}${siEs(c.cortes, () => clave(x))}<span class="cad-toque" data-desde="2">Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
-    ${mientras(a.enlaces, e.i === ultima(a) ? null : semanas[e.i])}</section>
+    ${e.i === ultima(a) ? mientras(a.enlaces, null, calorEnLaChacra(e, diaLima(Date.now()))) : mientras(a.enlaces, semanas[e.i])}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${siEs(!salto(a.precio), () => sueltos(a.nodo))}${siEs(x, () => losCortes(x, a.vias))}
     <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es hasta donde se aparta de lo usual en épocas tranquilas: 9 de cada 10 semanas no pasan de ahí. El precio es el de la última semana que se mira.</p>${porSemanas(mirado(a, e), a)}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>${papel(a)}`;
@@ -259,7 +262,7 @@ function empieza(e, id) {
 const direccion = (e) => `${e.alimento}${e.vista === 'origen' ? '' : `/${e.vista}`}`;
 const MUEVE = { historia: (e) => cuenta(e, 0), sigue: (e) => cuenta(e, e.paso + 1), atras: (e) => cuenta(e, Math.max(0, e.paso - 1)), fin: termina, 1: (e) => ponSemana(e, e.i + 1), '-1': (e) => ponSemana(e, e.i - 1) };
 const HACE = {
-  vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); empieza(e, e.alimento); e.vista = id; e.anota(direccion(e)); pinta(e); },
+  vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); empieza(e, e.alimento); e.vista = id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
   visita: (e, que) => MUEVE_VISITA[que](e, () => pinta(e)),
   mes: (e, que) => alMes(e, que, () => pinta(e)),
   lugar: (e, id) => { e.mes = { ...e.mes, lugar: id }; pinta(e); },
