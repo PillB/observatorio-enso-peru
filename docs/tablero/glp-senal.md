@@ -70,7 +70,9 @@ No se pudo compartir la bajada, así que se pide lo menos posible:
 La lista trae RUC, razón social y dirección de cada grifo. **Nada de eso se guarda.** El programa la lee al vuelo y se queda con la
 provincia y el día; el código del grifo solo vive en la memoria mientras cuenta. A la rama `data-glp` y al sitio llega un documento de
 cuentas ([esquema](contrato/glp-senal.schema.json), [ejemplo](contrato/ejemplos/glp-senal.json)) que rechaza cualquier campo de más.
-`test_glp_privacidad.py` lo prueba con filas inventadas: busca cada dato personal en los archivos, en lo que se imprime y en los errores.
+Desde febrero de 2027 esa rama guarda además `cuentas.json` ([Año nuevo](#año-nuevo)), que no se publica en el sitio: fechas, provincias
+y cuentas, nada más. Una provincia que nunca llega a 12 grifos solo entra en el total del país.
+`test_glp_privacidad.py` y `test_glp_diario.py` lo prueban con filas inventadas: busca cada dato personal en los archivos, en lo que se imprime y en los errores.
 
 Las cuentas de septiembre a diciembre de 2026 (`python/enso/tablero/datos/glp_semilla.csv`) las hizo el propietario en su computadora:
 son grifos por provincia y día. Con ellas la señal sale desde el primer día.
@@ -82,6 +84,22 @@ La lista puede empezar de nuevo el 1 de enero, con el mismo nombre o con otro. S
 * Mientras lo último que se juzgó tenga cuatro días o menos, se muestra eso, con su fecha.
 * Después dice «Aún faltan datos de GLP vehicular» y desde qué día sale la señal: el 29 de enero. **Nunca** «Ninguna provincia revisada se aparta…».
 * Si la lista del año nuevo tiene otro nombre, el programa lo busca en la página de OSINERGMIN, en el mismo servidor.
+
+### Para enero de 2028
+
+La regla necesita saber qué días registró **cada grifo**. Las cuentas por provincia no lo dicen: con las mismas cuentas de diciembre y
+la misma lista de enero, la respuesta puede ser la contraria. Por eso este enero queda sin señal, y para el siguiente hay dos caminos:
+
+1. **Si OSINERGMIN deja en línea la lista del año anterior,** leer el final de las dos. La regla es la misma.
+2. **Si no la deja,** una regla distinta, que solo use cuentas: cuántos grifos registraron en dos días seguidos frente a la mediana de los
+   28 días anteriores, menos lo que bajó el resto del país. **No está probada** y el programa no la aplica.
+
+Para poder probar la segunda durante 2027, al lado de la que se usa, cada lectura anota en `cuentas.json` cuántos grifos registraron ese
+día o el anterior, por provincia. Empieza el 1 de febrero de 2027, para no mostrar enero antes de juzgarlo, y guarda 400 días. Un día que
+no está es un día sin dato, no un cero. Si ese archivo no se puede guardar, la corrida sale en rojo y la señal sigue igual. Con la señal
+apagada no se pide la lista, y estas cuentas tampoco se guardan.
+
+### Con las dos listas en una computadora
 
 Para juzgar enero antes, con la lista de 2026 guardada en una computadora:
 
@@ -123,4 +141,5 @@ El flujo sale en rojo si no pudo leer la lista o si la señal quedó escondida, 
 | `red` | Esperar a la corrida siguiente |
 | `formato` | Comparar los encabezados con los de `glp_cuenta.py`. No aflojar la revisión sin ver qué cambió |
 | `cortado`, `atras` | Esperar un día. Si sigue, mirar la fecha del archivo en la página |
+| `las cuentas para enero no se guardaron` | Ver qué tiene `cuentas.json` en la rama `data-glp` y volver a la última versión buena. La señal no depende de él, pero cada lectura recupera solo los últimos días |
 | `pocos`, `pais` | Mirar la prensa antes que el programa: puede ser un desabastecimiento nacional |

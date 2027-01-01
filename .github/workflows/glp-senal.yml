@@ -97,6 +97,8 @@ jobs:
           fi
           cd "$RUNNER_TEMP/glp"
           git add senal.json
+          # Las cuentas que pasan de un año al otro; hasta febrero de 2027 no hay.
+          if [ -e cuentas.json ]; then git add cuentas.json; fi
           git diff --cached --quiet && exit 0
           git commit -qm "data(glp): lectura del $(TZ=America/Lima date +%F)"
           for i in 1 2 3; do

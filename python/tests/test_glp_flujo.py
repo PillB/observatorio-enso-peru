@@ -21,9 +21,9 @@ SUYOS = ("scripts/ci/trae-rama.sh", "docs/tablero/contrato/validar.py", "docs/ta
          "python/enso/data/ubigeo.json", "python/enso/tablero/datos/glp_semilla.csv")
 FLUJO = yaml.safe_load((ROOT / ".github/workflows/glp-senal.yml").read_text(encoding="utf-8"))
 LEER, GUARDAR, ABRIR = "Leer la lista y contar por provincia", "Guardar solo las cuentas", "Abrir la rama con la lectura anterior"
-#: La orden de lectura no sale a la red: deja el documento de ``$HOY`` y termina como diga ``$SALE``. Lo demás es el python de siempre.
+#: La orden de lectura no sale a la red: deja el documento de ``$HOY``, si hay las cuentas de ``$CUENTAS``, y termina como diga ``$SALE``. Lo demás es el python de siempre.
 PYTHON = f"""#!/bin/bash
-case "$*" in *"glp leer"*) echo "$*" >> "$PEDIDOS"; [ -z "$HOY" ] || cp "$HOY" "$5"; exit "${{SALE:-0}}";; esac
+case "$*" in *"glp leer"*) echo "$*" >> "$PEDIDOS"; [ -z "$HOY" ] || cp "$HOY" "$5"; [ -z "$CUENTAS" ] || cp "$CUENTAS" "${{5%/*}}/cuentas.json"; exit "${{SALE:-0}}";; esac
 exec "{sys.executable}" "$@"
 """
 
@@ -63,7 +63,7 @@ class Sitio:
         return repo
 
     def corre(self, paso: dict, repo: Path, **mas) -> subprocess.CompletedProcess:
-        entorno = {**os.environ, "PATH": self.camino, "RUNNER_TEMP": str(self.temp), "TRAE_RAMA_PAUSA": "0", "PEDIDOS": str(self.pedidos), "HOY": "", "FORZAR": "", **mas}
+        entorno = {**os.environ, "PATH": self.camino, "RUNNER_TEMP": str(self.temp), "TRAE_RAMA_PAUSA": "0", "PEDIDOS": str(self.pedidos), "HOY": "", "CUENTAS": "", "FORZAR": "", **mas}
         entorno.pop("PYTHONPATH", None)
         if os.environ.get("PYTHONPATH"):
             entorno["PYTHONPATH"] = os.environ["PYTHONPATH"]
@@ -183,6 +183,15 @@ def test_si_el_programa_se_cae_antes_de_escribir_no_hay_rama_ni_otra_falla(s):
     assert s.lee(None, sale=1) == {ABRIR: 0, LEER: 1, GUARDAR: 0} and s.rama() == []
 
 
+def test_las_cuentas_van_a_la_rama_y_no_al_sitio(s):
+    cuentas = s.base / "cuentas"
+    cuentas.write_text("{}")
+    assert s.lee(_hoy(), CUENTAS=str(cuentas)) == {ABRIR: 0, LEER: 0, GUARDAR: 0}
+    assert sorted(s.rama()) == ["cuentas.json", "senal.json"]
+    s.publica()
+    assert [p.name for p in (s.base / f"repo{s.n}" / "public/tablero/glp").iterdir()] == ["senal.json"]
+
+
 def test_sin_saber_cuando_se_pidio_la_ultima_vez_no_se_pide(s, monkeypatch):
     """La rama existe y no se puede bajar. Falla si eso se toma por «la primera vez» y se pide otra vez una lista ya pedida hoy."""
     s.lee(_hoy())
@@ -214,10 +223,10 @@ def test_nunca_hay_dos_lecturas_a_la_vez_y_ninguna_se_alarga():
 
 
 def test_la_lista_no_sale_de_la_corrida():
-    """Ni artefactos, ni caché, ni una orden que guarde lo que llega: solo se agrega ``senal.json``."""
+    """Ni artefactos, ni caché, ni una orden que guarde lo que llega: solo se agregan los dos documentos de cuentas."""
     texto = "\n".join(line for line in (ROOT / ".github/workflows/glp-senal.yml").read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#"))
     assert not re.search(r"upload-artifact|actions/cache|\btee\b|curl|wget|\.csv|--archivo", texto)
-    assert re.findall(r"git add (.+)", texto) == ["senal.json"]
+    assert re.findall(r"git add (.+)", texto) == ["senal.json", "cuentas.json; fi"]
 
 
 def test_el_vigilante_la_conoce():
