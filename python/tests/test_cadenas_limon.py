@@ -29,7 +29,8 @@ def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None, **mas):
     fijo = {"hecha": "2027-01-01", "firma": "otro programa", "frase": frase or f"Cuando llueve suele haber menos. Pasó desde 2007: {nombra}.",
             "fuenteLluvia": {"institucion": "NASA", "url": "https://x"}, "fuenteCosecha": {"institucion": "BCRP", "url": "https://x"},
             "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]},
-            "fraseSecos": "Faltó de 17 a 50 %. De los otros 18, solo en 2015 faltó tanto: 20 %.", "antes": {"hasta": 2025, "mayor": 27, "frase": "Desde 1998, esos dos meses no habían pasado de 30 mm."}, **mas}
+            "fraseSecos": "Faltó de 17 a 50 %. De los otros 18, solo en 2015 faltó tanto: 20 %.", "antes": {"hasta": 2025, "mayor": 27, "frase": "Desde 1998, esos dos meses no habían pasado de 30 mm."},
+            "precio": {"hasta": 2026, "soles": "2026-11", "frase": "En 2012 costó 5.", "anos": [{"ano": 2012, "soles": 5.0}, {"ano": 2013, "soles": 2.0}], "fuente": {}}, **mas}
     (tmp_path / "fijo.json").write_text(json.dumps(fijo), encoding="utf-8")
     return tmp_path / "fijo.json"
 
@@ -140,7 +141,7 @@ def test_si_este_ano_pasa_la_raya_sigue_en_ahora_y_al_cerrar_pide_contar_otra_ve
     _rama(tmp_path, x.LLUVIA, x.LLUEVE, x.SULLANA, {d: v for d, v in _lluvia([2027], hasta=date(2027, 12, 27)).items() if d > ULTIMA})
     mayo, diciembre = (_arma(tmp_path, d, ruta) for d in (date(2027, 5, 31), date(2027, 12, 30)))
     assert [a["ano"] for a in diciembre["anos"]] == [2008, 2012] and mayo["ahora"]["suma"] == 680.0 and mayo["ahora"]["completa"]
-    assert mayo["ahora"]["apuesta"] == {"primera": None, "segunda": None}, "ya corre, y todavía no se sabe"
+    assert mayo["ahora"]["apuesta"] == {"primera": None, "segunda": None, "precio": None}, "ya corre, y todavía no se sabe"
     with pytest.raises(ValueError, match="2027.*falta volver a contar"):
         x.arma(tmp_path, date(2027, 12, 31), ruta)
 
@@ -182,6 +183,38 @@ def test_no_se_juzga_antes_de_tiempo_ni_con_medio_mes():
     assert _juzga(100, 100, 100, 50, 50, 100, sin=6)[0] == (-50.0, True) and _juzga(100, 100, 100, 50, 50, 100, sin=7)[0] is None, "de 30 días, hacen falta 24"
 
 
+def _precio(agosto, setiembre, dias=(27, 27)):
+    """Soles por kilo desde el día 1 de cada mes."""
+    return {date(2027, mes, n): v for mes, v, hasta in ((8, agosto, dias[0]), (9, setiembre, dias[1])) for n in range(1, hasta + 1)}
+
+
+def test_la_apuesta_del_precio_pide_cuatro_soles_en_promedio():
+    fin = date(2027, 9, 30)
+    assert x.apuesta_del_precio(_precio(2.0, 6.0), 2027, fin) == {"pide": 4, "sale": 4.0, "cumple": True}
+    assert x.apuesta_del_precio(_precio(3.0, 4.98), 2027, fin) == {"pide": 4, "sale": 3.99, "cumple": False}
+    assert x.apuesta_del_precio({**_precio(5.0, 5.0), date(2027, 7, 31): 90.0, date(2026, 8, 1): 90.0}, 2027, fin)["sale"] == 5.0, "solo agosto y setiembre de ese año"
+
+
+def test_la_apuesta_del_precio_no_se_juzga_antes_de_tiempo_ni_con_medio_mes():
+    assert x.apuesta_del_precio(_precio(9.0, 9.0), 2027, date(2027, 9, 29)) is None
+    assert x.apuesta_del_precio(_precio(9.0, 9.0, (15, 15)), 2027, date(2027, 9, 30)) and not x.apuesta_del_precio(_precio(9.0, 9.0, (14, 27)), 2027, date(2027, 9, 30))
+
+
+def test_el_precio_se_juzga_en_soles_de_noviembre_de_2026(tmp_path):
+    """Los precios de 2027 valen 10 % menos que los de noviembre de 2026: 4,40 son 4,00."""
+    ruta, fin = _fijo(tmp_path), date(2027, 9, 30)
+    _rama(tmp_path, x.LLUVIA, x.LLUEVE, x.SULLANA, {d: v for d, v in _lluvia([2027], hasta=fin).items() if d > ULTIMA})
+    _rama(tmp_path, x.PRECIO, x.EN_BOLSA, x.LIMA, _precio(4.4, 4.4))
+    _rama(tmp_path, "bcrp-ipc.csv.gz", "ipc.lima", "15", {date(2026, 11, 1): 100.0, **{date(2027, m, 1): 110.0 for m in (8, 9)}})
+    assert _arma(tmp_path, fin, ruta)["ahora"]["apuesta"]["precio"] == {"pide": 4, "sale": 4.0, "cumple": True}
+
+
+def test_lo_que_costo_cada_ano_se_calla_cuando_falta_contar_uno(tmp_path):
+    ruta = _fijo(tmp_path)
+    va, calla = (_arma(tmp_path, d, ruta)["precio"] for d in (date(2027, 12, 30), date(2027, 12, 31)))
+    assert (va["pide"], va["anos"][0], "hasta" in va, calla) == (4, {"ano": 2012, "soles": 5.0}, False, None)
+
+
 # --- El Banco Central ---------------------------------------------------------------------------------------------------------
 
 def _bcrp(*valores, nombre=x.NOMBRE, meses=("Ago", "Sep", "Oct", "Nov", "Dic")):
@@ -220,3 +253,13 @@ def test_lo_que_viene_con_el_codigo_da_los_cuatro_anos_que_firmo_la_validacion(t
     assert all(abs(a["semanas"][-1] / otro - 1) < 0.03 for a, otro in zip(r["anos"], (540, 586, 854, 523))) and r["secos"]["semanas"][-1] < 330
     peor = [min(range(12), key=lambda m: a["cosecha"][m] / a["usual"][m]) + 1 for a in r["anos"]]
     assert peor == [9, 9, 9, 9]
+
+
+def test_la_frase_del_precio_dice_lo_que_costo_cada_ano(tmp_path):
+    """Las dos puntas de cada grupo salen de las cifras de al lado, y los años de lluvia son los que elige la regla."""
+    r = _arma(tmp_path, date(2026, 12, 31), x.FIJO)
+    costo = {a["ano"]: a["soles"] for a in r["precio"]["anos"]}
+    mojados = [costo.pop(a["ano"]) for a in r["anos"] if a["ano"] in costo]
+    assert (len(mojados), round(min(mojados)), round(max(mojados)), len(costo)) == (3, 5, 11, 10)
+    assert (min(costo.values()), max(costo.values())) == (pytest.approx(1.5, abs=0.06), pytest.approx(3.6, abs=0.06))
+    assert "de 5 a 11 soles" in r["precio"]["frase"] and "En otros diez años desde 2013 costó de 1,5 a 3,6" in r["precio"]["frase"]

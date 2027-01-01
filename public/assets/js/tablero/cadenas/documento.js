@@ -21,7 +21,7 @@ const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|re
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...[...(doc.avisos ?? []), ...(doc.repeticiones ?? [])].map((x) => x.frase), ...(doc.sustitutos ?? []).flatMap((x) => Object.values(x.frases ?? {})), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...[...(doc.avisos ?? []), ...(doc.repeticiones ?? [])].map((x) => x.frase), ...(doc.repeticiones ?? []).map((x) => x.precio?.frase), ...(doc.sustitutos ?? []).flatMap((x) => Object.values(x.frases ?? {})), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
