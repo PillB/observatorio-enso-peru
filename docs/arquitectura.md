@@ -1920,8 +1920,8 @@ Playwright), repartido en tres equipos: cada prueba corre en uno solo
 (`tests/partes.py`). El check `test` exige todos. Dentro de cada equipo las pruebas
 se reparten entre los procesadores (`pytest -n auto`). Antes de publicar,
 `observatory.yml` corre las marcadas `nucleo`; la suite completa corre sobre lo ya
-publicado en `despues-de-publicar.yml`, sin las marcadas `proceso` (documentos de
-trabajo como `AGENT.md`) y con el navegador solo en Chromium.
+publicado en `pruebas-del-sitio.yml`, que llama `despues-de-publicar.yml`, en cuatro
+equipos, sin las marcadas `proceso` (documentos de trabajo como `AGENT.md`) y con el navegador solo en Chromium.
 
 - `test_feeds_backtest.py`: cada lector contra respuestas reales actuales
   y contra versiones históricas del Internet Archive (2009–2026), para

@@ -1,0 +1,86 @@
+# La suite entera sobre el sitio recién publicado. La llama el trabajo «pruebas» de despues-de-publicar.yml, que le da su turno
+# y sus permisos; «aviso», allá, reúne los cuatro informes.
+#
+# En cuatro máquinas a la vez: en una, el navegador tardaba de 56 a 66 minutos, y el 1-1-2027 se cortó dos veces sin que fallara
+# ninguna prueba (docs/rondas/2027-01-01-pruebas-tras-publicar-en-partes.md).
+name: pruebas-del-sitio
+
+on:
+  workflow_call:
+
+permissions:
+  actions: read
+  contents: read
+
+# Cada paso largo tiene un límite propio, menor que el de su trabajo: si se cuelga, es una falla y se avisa.
+jobs:
+  unitarias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -r python/requirements-dev.txt
+      # Node 22 (node:sqlite) para las pruebas de la consola de lugares (functions/).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '22'
+      # Sin las pruebas de los documentos de trabajo («proceso»): esas corren en ci.yml, en cada PR.
+      - name: Unit and backtest suite
+        working-directory: python
+        timeout-minutes: 30
+        run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso" --junitxml=test-results/unitarias.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pruebas-tras-publicar-unitarias
+          path: python/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Cada prueba cae en una sola parte (python/tests/partes.py); python/tools/aviso_pruebas.py espera el informe de las tres.
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false  # si una parte falla, las otras dos igual dicen lo suyo
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -r python/requirements-dev.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: site
+          path: public
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      # Solo Chromium: WebKit y Firefox se prueban en ci.yml y en device-screens.yml.
+      - name: Browser checks against the published site
+        timeout-minutes: 40
+        run: scripts/ci/browser-checks.sh -m browser --site-dir=../public --parte=${{ matrix.parte }}/3 --junitxml=test-results/navegador-${{ matrix.parte }}.xml -k "not webkit and not firefox"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pruebas-tras-publicar-navegador-${{ matrix.parte }}
+          path: python/test-results
+          if-no-files-found: ignore
+          retention-days: 7
