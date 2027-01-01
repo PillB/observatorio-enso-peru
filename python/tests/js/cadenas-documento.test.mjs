@@ -19,7 +19,7 @@ const bueno = () => ({
   schema: 'tablero-cadenas/1', demo: true, examen: { abasto: null, precio: { modelo: 'm', usa: [], origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: rivales(), emergencia: { origenes: 26, mejora: -10, ls95: 4 } } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
   nodos: [nodo('lluvia', 'clima'), nodo('vias', 'vias'), nodo('diesel', 'combustible'), nodo('abasto', 'abasto'), { ...nodo('precio', 'precio'), reciente: { fecha: '2026-12-20', valor: 5, variedad: 'Una', indice: 3, antes: { fecha: '2026-11-22', valor: 2 } } }],
   origenes: [{ nodo: 'abasto', semanas: ['2026-12-13', '2026-12-20'], sinLugar: [0, 1], departamentos: [de('15', [1, 0], [9, 9]), de('12', [0, 2], [0, 1])], provincias: [de('1502', [1, 0], [8, 8])] }],
-  caminos: [{ nodo: 'abasto', fecha: '2026-12-21', origenes: [origenDe('0401', 60, [CORTE]), origenDe('2006', 30, [], 'no-hay'), origenDe('otros', 10)] }],
+  caminos: [{ nodo: 'abasto', fecha: '2026-12-21', origenes: [origenDe('0401', 60, [CORTE]), origenDe('2006', 30, [], 'no-hay'), { lugar: 'otros', parte: 10 }] }],
   enlaces: [
     { id: 'e1', de: 'lluvia', a: 'abasto', signo: -1, evidencia: 'efecto', efecto: cifra(-9, -7, -5, -3, -1), rezago: { dias: 7 }, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', frase: 'Más lluvia baja lo que llega' },
     { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(0.1, 0.5, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
@@ -318,6 +318,8 @@ test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', ()
   falla('K10', o((x) => { x.departamentos[0].serie = [1]; }), 'semanas');
   falla('K10', o((x) => { x.departamentos[0].usual[0] = -1; }), 'negativas');
   assert.doesNotThrow(con(o((x) => { x.departamentos[0].usual[0] = null; })), 'no hay años para decir lo usual');
+  for (const bien of [undefined, {}, { 4: [-9, 10], 1: null }, { 1: [-100, 0] }]) assert.doesNotThrow(con(o((x) => { x.suele = bien; })));
+  for (const mal of [{ 4: [10, -9] }, { 4: [-9] }, { 4: [-101, 3] }, { 0: [-1, 1] }, { 4: [-9, 'diez'] }]) falla('K10', o((x) => { x.suele = mal; }), 'suele moverse');
   falla('K1', (d) => { delete d.origenes; }, 'origenes');
 });
 

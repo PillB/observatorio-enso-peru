@@ -244,9 +244,12 @@ function lugar(l, digitos, largo, donde) {
 }
 /** De dónde salió lo que llegó. Es una cuenta y no un efecto: los departamentos y lo que vino sin lugar dan el total, y ninguna provincia pasa a su departamento.
  *  Cada cifra viene redondeada a la tonelada: se perdona media por sumando. */
+/** ``suele``: de cada 10 veces, 8 el alimento se aparta de lo usual entre estos dos números, en %. Dentro de ahí no es noticia. */
+const esSuele = (s) => s === undefined || Object.entries(s).every(([n, r]) => Number(n) > 0 && (r === null || (r.length === 2 && ordenados(r) && r[0] >= -100)));
 function origen(o, nodos) {
   const donde = `el origen de «${o.nodo}»`, suNodo = nodos.find((n) => n.id === o.nodo), serie = new Map(suNodo?.serie), deps = o.departamentos, provs = o.provincias;
   exige(suNodo?.grupo === 'abasto' && o.sinLugar?.length === o.semanas?.length, 'K10', `${donde} no es de toneladas, o no dice cuántas vinieron sin lugar cada semana`);
+  exige(esSuele(o.suele), 'K10', `${donde} no dice bien entre cuánto y cuánto suele moverse`);
   exige(serie.size > 0 && o.semanas?.length > 0 && o.semanas.every((f, i) => serie.has(f) && (i === 0 || o.semanas[i - 1] < f)), 'K10', `${donde} trae semanas que su total no tiene`);
   [[deps, 2], [provs, 4]].forEach(([l, digitos]) => { exige(Array.isArray(l) && unicos(l.map((x) => x.lugar)), 'K10', `${donde} repite un lugar`); l.forEach((x) => lugar(x, digitos, o.semanas.length, donde)); });
   exige(provs.every((p) => deps.some((d) => p.lugar.startsWith(d.lugar))), 'K10', `${donde} trae una provincia sin su departamento`);
@@ -264,10 +267,10 @@ const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.de
 function camino(x, doc) {
   const donde = `los caminos de «${x.nodo}»`, hoy = enLima(doc.generado), l = x.origenes;
   exige(doc.nodos.find((n) => n.id === x.nodo)?.grupo === 'abasto' && esFecha(x.fecha) && x.fecha <= hoy, 'K11', `${donde} no son de un alimento, o no dicen de qué día`);
-  exige(l?.length > 0 && unicos(l.map((o) => o.lugar)) && l.every((o) => o.nombre && o.parte >= 0 && DESVIOS.includes(o.desvio) && Array.isArray(o.cortes)), 'K11', `${donde} repiten un origen, o no dicen cuánto pesa o si hay otro camino`);
+  exige(l?.length > 0 && unicos(l.map((o) => o.lugar)) && l.every((o) => o.parte >= 0 && (o.lugar === OTROS || (o.nombre && DESVIOS.includes(o.desvio) && Array.isArray(o.cortes)))), 'K11', `${donde} repiten un origen, o no dicen cuánto pesa o si hay otro camino`);
   exige(Math.abs(l.reduce((s, o) => s + o.parte, 0) - 100) <= 0.05 * l.length + 0.051, 'K11', `${donde} no suman 100`);
-  l.forEach((o) => exige(o.cortes.every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
-  exige(l.every((o) => o.lugar !== OTROS || o.cortes.length === 0), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
+  l.forEach((o) => exige((o.cortes ?? []).every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
+  exige(l.every((o) => o.lugar !== OTROS || !o.cortes?.length), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */

@@ -15,7 +15,7 @@ import json
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, quantiles
 from typing import Iterable, NamedTuple, Optional
 
 NOMBRES = Path(__file__).resolve().parents[1] / "data" / "ubigeo.json"
@@ -24,6 +24,8 @@ ARCHIVO, SEMANA, SEMANAS, ANIOS = "siea-origen.csv.gz", timedelta(days=7), 26, 5
 PARTE = 0.02
 #: Los departamentos nunca suman más que el total (salvo redondeo), y lo que llega sin departamento no pasa de esta parte.
 REDONDEO, SIN_LUGAR = 0.01, 0.10
+#: Cuántas semanas se juntan en la pantalla, y con cuántos casos se puede decir entre qué y qué suele moverse un alimento.
+VENTANAS, CASOS = (4, 1), 104
 PorSemana = dict[date, float]
 
 
@@ -59,6 +61,29 @@ def usual(por_semana: PorSemana, semana: date, validas: set[date]) -> Optional[f
     if len({(semana - s).days // 350 for s in hay}) < 3:
         return None
     return fmean(por_semana.get(s, 0.0) for s in hay)
+
+
+def _usuales(total: dict[date, Optional[float]], antes_de: date) -> dict[date, float]:
+    """Lo usual de cada semana con dato, si se puede decir."""
+    validas = {s for s, v in total.items() if v is not None}
+    salen = {s: usual(total, s, validas) for s in validas if s < antes_de}
+    return {s: u for s, u in salen.items() if u}
+
+
+def _cambios(total: dict[date, Optional[float]], usuales: dict[date, float], juntas: int) -> list[float]:
+    """Cuánto se apartó de lo usual, en %, cada grupo de ``juntas`` semanas seguidas. Un grupo al que le falta una no es un caso."""
+    grupos = [g for s in usuales if usuales.keys() >= set(g := [s - SEMANA * k for k in range(juntas)])]
+    return [100 * (sum(total[s] for s in g) / sum(usuales[s] for s in g) - 1) for g in grupos]
+
+
+def suele(total: dict[date, Optional[float]], juntas: int, antes_de: date) -> Optional[list[int]]:
+    """Cuánto se aparta un alimento de lo usual, en %, 8 de cada 10 veces: el corte de 10 y el de 90, con semanas anteriores a ``antes_de``: lo que se está
+    mirando no fija su propia vara. Una caída de 5 % puede ser rara en un alimento y corriente en otro."""
+    cambios = _cambios(total, _usuales(total, antes_de), juntas)
+    if len(cambios) < CASOS:
+        return None
+    cortes = quantiles(cambios, n=10, method="inclusive")
+    return [round(cortes[0]), round(cortes[-1])]
 
 
 class Lugar(NamedTuple):
@@ -115,5 +140,6 @@ def arma(alimento: str, de: dict[str, PorSemana], total: dict[date, Optional[flo
     provincias = _que_pesan(_lugares(de, 4, semanas, validas), departamentos)
     codigos = nombres()
     return {"nodo": f"abasto-{alimento}", "semanas": [(s + timedelta(days=6)).isoformat() for s in semanas], "sinLugar": _red(_sin_lugar(alimento, departamentos, semanas, total)),
+            "suele": {str(n): suele(total, n, semanas[-1] - SEMANA * (n - 1)) for n in VENTANAS},
             "departamentos": [_sale(x, codigos) for x in departamentos],
             "provincias": [_sale(x, codigos) for x in provincias]}
