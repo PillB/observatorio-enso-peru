@@ -1,0 +1,2072 @@
+{
+ "leido": "2026-12-30T16:59:10Z",
+ "fichas": {
+  "dengue-se": {
+   "temporada": {
+    "dicho": "125 296",
+    "que": "casos de dengue",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "43,9 por 100 000 hab. por semana; subió 4696,1 % contra las mismas semanas del año pasado; del 1 nov al 12 dic",
+     "corte": "desde 25 por 100 000 hab. por semana y desde +100 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "70 170",
+    "que": "casos de dengue",
+    "desde": "2026-11-15",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "50,6 por 100 000 hab. por semana; subió 98,4 % contra el periodo anterior; del 15 nov al 12 dic",
+     "corte": "desde 25 por 100 000 hab. por semana y desde +45 % contra el periodo anterior",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "21 586",
+    "que": "casos de dengue",
+    "desde": "2026-12-06",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "62,3 por 100 000 hab. por semana; subió 11,9 % contra el periodo anterior; del 6 dic al 12 dic",
+     "corte": "desde 25 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   }
+  },
+  "dengue-hospital-se": {
+   "temporada": {
+    "dicho": "11 157",
+    "que": "hospitalizados por dengue",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "3,9 por 100 000 hab. por semana; del 1 nov al 12 dic",
+     "corte": "desde 1,5 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "6439",
+    "que": "hospitalizados por dengue",
+    "desde": "2026-11-15",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "4,6 por 100 000 hab. por semana; subió 119,2 % contra el periodo anterior; del 15 nov al 12 dic",
+     "corte": "desde 1,5 por 100 000 hab. por semana y desde +80 % contra el periodo anterior",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "2117",
+    "que": "hospitalizados por dengue",
+    "desde": "2026-12-06",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "6,1 por 100 000 hab. por semana; subió 18,4 % contra el periodo anterior; del 6 dic al 12 dic",
+     "corte": "desde 5 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   }
+  },
+  "dengue-muertes-se": {
+   "temporada": {
+    "dicho": "377",
+    "que": "muertes por dengue",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "0,0972 por 100 000 hab. por semana; del 1 nov al 12 dic",
+     "corte": "desde 0,025 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "161",
+    "que": "muertes por dengue",
+    "desde": "2026-11-15",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "0,1162 por 100 000 hab. por semana; subió 155,6 % contra el periodo anterior; del 15 nov al 12 dic",
+     "corte": "desde 0,1 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "63",
+    "que": "muertes por dengue",
+    "desde": "2026-12-06",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "0,1818 por 100 000 hab. por semana; del 6 dic al 12 dic",
+     "corte": "desde 0,1 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   }
+  },
+  "leptospirosis-se": {
+   "temporada": {
+    "dicho": "9497",
+    "que": "casos de leptospirosis",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "3,7 por 100 000 hab. por semana; del 1 nov al 12 dic",
+     "corte": "desde 2,5 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "5480",
+    "que": "casos de leptospirosis",
+    "desde": "2026-11-15",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "4 por 100 000 hab. por semana; subió 43,4 % contra el periodo anterior; del 15 nov al 12 dic",
+     "corte": "desde 2,5 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "1475",
+    "que": "casos de leptospirosis",
+    "desde": "2026-12-06",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "4,3 por 100 000 hab. por semana; subió 15,7 % contra el periodo anterior; del 6 dic al 12 dic",
+     "corte": "desde 2,5 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   }
+  },
+  "leptospirosis-hospital-se": {
+   "temporada": {
+    "dicho": "1006",
+    "que": "hospitalizados por leptospirosis",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "0,3839 por 100 000 hab. por semana; del 1 nov al 12 dic",
+     "corte": "desde 0,15 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "594",
+    "que": "hospitalizados por leptospirosis",
+    "desde": "2026-11-15",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "0,4286 por 100 000 hab. por semana; subió 72,7 % contra el periodo anterior; del 15 nov al 12 dic",
+     "corte": "desde 0,15 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "201",
+    "que": "hospitalizados por leptospirosis",
+    "desde": "2026-12-06",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "0,5802 por 100 000 hab. por semana; subió 39,6 % contra el periodo anterior; del 6 dic al 12 dic",
+     "corte": "desde 0,5 por 100 000 hab. por semana",
+     "deHoy": false
+    }
+   }
+  },
+  "leptospirosis-muertes-se": {
+   "temporada": {
+    "dicho": "31",
+    "que": "muertes por leptospirosis",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "16",
+    "que": "muertes por leptospirosis",
+    "desde": "2026-11-15",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "3",
+    "que": "muertes por leptospirosis",
+    "desde": "2026-12-06",
+    "hasta": "2026-12-12",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   }
+  },
+  "diarreas-se": {
+   "temporada": {
+    "dicho": "232 904",
+    "que": "episodios de diarrea",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-19",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "subió 19,9 % contra las mismas semanas del año pasado; del 1 nov al 5 dic",
+     "corte": "desde +15 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "136 925",
+    "que": "episodios de diarrea",
+    "desde": "2026-11-08",
+    "hasta": "2026-12-05",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "subió 21,5 % contra las mismas semanas del año pasado; subió 4,6 % contra el periodo anterior; del 8 nov al 5 dic",
+     "corte": "desde +15 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "33 525",
+    "que": "episodios de diarrea",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-05",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "subió 22,3 % contra las mismas semanas del año pasado; bajó 5 % contra el periodo anterior; del 29 nov al 5 dic",
+     "corte": "desde +15 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   }
+  },
+  "neumonias-se": {
+   "temporada": {
+    "dicho": "15 435",
+    "que": "casos de neumonía",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-19",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 8,3 % contra las mismas semanas del año pasado; del 1 nov al 5 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "9211",
+    "que": "casos de neumonía",
+    "desde": "2026-11-08",
+    "hasta": "2026-12-05",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 6,4 % contra las mismas semanas del año pasado; subió 10,1 % contra el periodo anterior; del 8 nov al 5 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "2373",
+    "que": "casos de neumonía",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-05",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 0,9 % contra las mismas semanas del año pasado; subió 3,1 % contra el periodo anterior; del 29 nov al 5 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "respiratorias-se": {
+   "temporada": {
+    "dicho": "246 445",
+    "que": "infecciones respiratorias en menores de 5",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-19",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 5,9 % contra las mismas semanas del año pasado; del 1 nov al 5 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "148 141",
+    "que": "infecciones respiratorias en menores de 5",
+    "desde": "2026-11-08",
+    "hasta": "2026-12-05",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 4,6 % contra las mismas semanas del año pasado; subió 10,2 % contra el periodo anterior; del 8 nov al 5 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "35 532",
+    "que": "infecciones respiratorias en menores de 5",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-05",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 2,9 % contra las mismas semanas del año pasado; bajó 5,9 % contra el periodo anterior; del 29 nov al 5 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "dengue-muertes-confirmadas": {
+   "hoy": {
+    "dicho": "335",
+    "que": "muertes por dengue ya confirmadas en el año",
+    "hora": "2026-12-29T13:00:00Z",
+    "semaforo": null
+   }
+  },
+  "diarreas-muertes": {
+   "hoy": {
+    "dicho": "32",
+    "que": "muertes por diarrea en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "neumonias-muertes": {
+   "hoy": {
+    "dicho": "3218",
+    "que": "muertes por neumonía en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "dengue-casos": {
+   "hoy": {
+    "dicho": "211 492",
+    "que": "casos de dengue en lo que va del año",
+    "hora": "2026-12-29T13:00:00Z",
+    "semaforo": null
+   }
+  },
+  "dengue-muertes": {
+   "hoy": {
+    "dicho": "499",
+    "que": "muertes por dengue en el año",
+    "hora": "2026-12-29T13:00:00Z",
+    "semaforo": null
+   }
+  },
+  "dengue-incidencia": {
+   "hoy": {
+    "dicho": "610,5",
+    "que": "casos de dengue por 100 000 habitantes en el año",
+    "hora": "2026-12-29T13:00:00Z",
+    "semaforo": null
+   }
+  },
+  "leptospirosis-casos": {
+   "hoy": {
+    "dicho": "25 264",
+    "que": "casos de leptospirosis en lo que va del año",
+    "hora": "2026-12-29T13:00:00Z",
+    "semaforo": null
+   }
+  },
+  "leptospirosis-muertes": {
+   "hoy": {
+    "dicho": "107",
+    "que": "muertes por leptospirosis en el año",
+    "hora": "2026-12-29T13:00:00Z",
+    "semaforo": null
+   }
+  },
+  "diarreas-casos": {
+   "hoy": {
+    "dicho": "1 496 224",
+    "que": "episodios de diarrea en lo que va del año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "diarreas-hospital": {
+   "hoy": {
+    "dicho": "13 578",
+    "que": "hospitalizados por diarrea en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "neumonias-casos": {
+   "hoy": {
+    "dicho": "110 945",
+    "que": "episodios de neumonía en lo que va del año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "neumonias-hospital": {
+   "hoy": {
+    "dicho": "33 806",
+    "que": "hospitalizados por neumonía en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "neumonias-60-muertes": {
+   "hoy": {
+    "dicho": "2617",
+    "que": "muertes por neumonía en personas de 60 o más en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "respiratorias-casos": {
+   "hoy": {
+    "dicho": "1 740 291",
+    "que": "infecciones respiratorias en menores de 5 en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "respiratorias-razon": {
+   "hoy": {
+    "dicho": "7790,3",
+    "que": "infecciones respiratorias por 10 000 menores de 5 en el año",
+    "hora": "2026-12-20T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "rio-umbral": {
+   "hoy": {
+    "dicho": "13",
+    "que": "estaciones de río sobre su umbral",
+    "hora": "2026-12-30T16:00:00Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "13",
+     "corte": "desde 5",
+     "deHoy": false
+    }
+   }
+  },
+  "fallecidos-lluvias": {
+   "temporada": {
+    "dicho": "5",
+    "que": "fallecidos por lluvias, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "heridos-lluvias": {
+   "temporada": {
+    "dicho": "2",
+    "que": "heridos por lluvias, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "damnificados-lluvias": {
+   "temporada": {
+    "dicho": "1726",
+    "que": "damnificados por lluvias, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "afectados-lluvias": {
+   "temporada": {
+    "dicho": "18 220",
+    "que": "afectados por lluvias, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "desaparecidos-lluvias": {
+   "temporada": {
+    "dicho": "1",
+    "que": "desaparecidos por lluvias, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "viviendas-destruidas-lluvias": {
+   "temporada": {
+    "dicho": "26",
+    "que": "viviendas destruidas por lluvias, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "avisos-lluvia-rojo-dias": {
+   "temporada": {
+    "dicho": "45",
+    "que": "días con aviso de lluvia rojo del SENAMHI",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "25",
+    "que": "días con aviso de lluvia rojo del SENAMHI",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "6",
+    "que": "días con aviso de lluvia rojo del SENAMHI",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   }
+  },
+  "avisos-lluvia-nuevos": {
+   "temporada": {
+    "dicho": "43",
+    "que": "avisos de lluvia que empezaron",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "22",
+    "que": "avisos de lluvia que empezaron",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "8",
+    "que": "avisos de lluvia que empezaron",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   }
+  },
+  "umbral-lluvia": {
+   "hoy": {
+    "dicho": "9",
+    "que": "estaciones que llegaron a su umbral de lluvia",
+    "hora": "2026-12-30T16:00:00Z",
+    "semaforo": null
+   }
+  },
+  "inundado-ha": {
+   "hoy": {
+    "dicho": "17 702",
+    "que": "hectáreas inundadas en Piura, como mínimo",
+    "hora": "2026-12-29T11:01:46Z",
+    "semaforo": null
+   }
+  },
+  "vias-crecida": {
+   "hoy": {
+    "dicho": "2025,7",
+    "que": "km de vía nacional con crecida prevista en rojo",
+    "hora": "2026-12-30T05:00:00Z",
+    "semaforo": null
+   }
+  },
+  "avisos-lluvia": {
+   "temporada": {
+    "dicho": "43",
+    "que": "avisos de lluvia que empezaron",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "22",
+    "que": "avisos de lluvia que empezaron",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "8",
+    "que": "avisos de lluvia que empezaron",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "hoy": {
+    "dicho": "3",
+    "que": "avisos de lluvia vigentes",
+    "hora": "2026-12-30T16:59:10Z",
+    "semaforo": null
+   }
+  },
+  "vias-cerradas": {
+   "temporada": {
+    "dicho": "28",
+    "que": "tramos de vía que se cerraron",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": true,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "hoy, 14",
+     "corte": "desde 10",
+     "deHoy": true
+    }
+   },
+   "mes": {
+    "dicho": "28",
+    "que": "tramos de vía que se cerraron",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": true,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "hoy, 14",
+     "corte": "desde 10",
+     "deHoy": true
+    }
+   },
+   "semana": {
+    "dicho": "22",
+    "que": "tramos de vía que se cerraron",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "hoy, 14",
+     "corte": "desde 10",
+     "deHoy": true
+    }
+   },
+   "hoy": {
+    "dicho": "14",
+    "que": "tramos de vía cerrados",
+    "hora": "2026-12-30T05:00:00Z",
+    "semaforo": {
+     "color": "rojo",
+     "dice": "14",
+     "corte": "desde 10",
+     "deHoy": false
+    }
+   }
+  },
+  "fallecidos-huaicos": {
+   "temporada": {
+    "dicho": "89",
+    "que": "fallecidos por huaicos y deslizamientos, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "desaparecidos-huaicos": {
+   "temporada": {
+    "dicho": "45",
+    "que": "desaparecidos por huaicos y deslizamientos, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "heridos-huaicos": {
+   "temporada": {
+    "dicho": "67",
+    "que": "heridos por huaicos y deslizamientos, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "damnificados-huaicos": {
+   "temporada": {
+    "dicho": "495",
+    "que": "damnificados por huaicos y deslizamientos, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "afectados-huaicos": {
+   "temporada": {
+    "dicho": "1039",
+    "que": "afectados por huaicos y deslizamientos, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "viviendas-destruidas-huaicos": {
+   "temporada": {
+    "dicho": "119",
+    "que": "viviendas destruidas por huaicos y deslizamientos, como mínimo",
+    "hora": "2026-12-29T22:20:00Z",
+    "semaforo": null,
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": true,
+    "nota": "",
+    "parcial": false
+   }
+  },
+  "quebradas-distritos": {
+   "hoy": {
+    "dicho": "835",
+    "que": "distritos con aviso de posible huaico, de cualquier color",
+    "hora": "2026-12-29T05:00:00Z",
+    "semaforo": null
+   }
+  },
+  "expuestos-ccpp": {
+   "hoy": {
+    "dicho": "14 546",
+    "que": "centros poblados en naranja o rojo por posible huaico",
+    "hora": "2026-12-29T05:00:00Z",
+    "semaforo": null
+   }
+  },
+  "expuestos-escuelas": {
+   "hoy": {
+    "dicho": "8435",
+    "que": "servicios educativos en naranja o rojo por posible huaico",
+    "hora": "2026-12-29T05:00:00Z",
+    "semaforo": null
+   }
+  },
+  "expuestos-salud": {
+   "hoy": {
+    "dicho": "1593",
+    "que": "establecimientos de salud en naranja o rojo por posible huaico",
+    "hora": "2026-12-29T05:00:00Z",
+    "semaforo": null
+   }
+  },
+  "expuestos-vias": {
+   "hoy": {
+    "dicho": "3830,6",
+    "que": "km de vía nacional en naranja o rojo por posible huaico",
+    "hora": "2026-12-29T05:00:00Z",
+    "semaforo": null
+   }
+  },
+  "mercado-total-cambio": {
+   "hoy": {
+    "dicho": "+8 %",
+    "que": "ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores",
+    "hora": "2026-12-29T11:00:00Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "+8 %",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "mercado-total": {
+   "temporada": {
+    "dicho": "6656",
+    "que": "toneladas de alimentos que entraron al mercado mayorista de Lima",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "6866",
+    "que": "toneladas de alimentos que entraron al mercado mayorista de Lima",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "7302",
+    "que": "toneladas de alimentos que entraron al mercado mayorista de Lima",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "hoy": {
+    "dicho": "7984",
+    "que": "toneladas de alimentos que entraron al mercado mayorista de Lima",
+    "hora": "2026-12-29T11:00:00Z",
+    "semaforo": null
+   }
+  },
+  "precio-papa": {
+   "temporada": {
+    "dicho": "S/ 2,54",
+    "que": "el kilo de papa al por mayor en Lima, en promedio",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 259,9 % contra las mismas semanas del año pasado, con dato en 7 de 8 semanas; del 1 nov al 26 dic",
+     "corte": "desde +100 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "S/ 3,26",
+    "que": "el kilo de papa al por mayor en Lima, en promedio",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 79,6 % contra el periodo anterior; subió 370,8 % contra las mismas semanas del año pasado; del 29 nov al 26 dic",
+     "corte": "desde +50 % contra el periodo anterior y desde +50 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "S/ 4,11",
+    "que": "el kilo de papa al por mayor en Lima, en promedio",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 54,5 % contra el periodo anterior; subió 487,1 % contra las mismas semanas del año pasado; del 20 dic al 26 dic",
+     "corte": "desde +20 % contra el periodo anterior y desde +50 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "S/ 4,33",
+    "que": "el kilo de papa al por mayor en Lima",
+    "hora": "2026-12-30T11:00:00Z",
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 79,6 % en las últimas 4 semanas contra las 4 anteriores; subió 397,8 % contra las mismas 2 semanas del año pasado; semanas completas, hasta el 26 dic",
+     "corte": "desde +50 % en las últimas 4 semanas contra las 4 anteriores y desde +50 % contra las mismas 2 semanas del año pasado",
+     "deHoy": false
+    }
+   }
+  },
+  "precio-cebolla": {
+   "temporada": {
+    "dicho": "S/ 2,76",
+    "que": "precio de la cebolla al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 121,1 % contra las mismas semanas del año pasado, con dato en 7 de 8 semanas; del 1 nov al 26 dic",
+     "corte": "desde +100 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "S/ 3,15",
+    "que": "precio de la cebolla al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "subió 33,1 % contra el periodo anterior; subió 144,2 % contra las mismas semanas del año pasado; del 29 nov al 26 dic",
+     "corte": "desde +25 % contra el periodo anterior y desde +25 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "S/ 3,10",
+    "que": "precio de la cebolla al por mayor en Lima, en soles por kilo",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "bajó 9,1 % contra el periodo anterior; subió 138,5 % contra las mismas semanas del año pasado; del 20 dic al 26 dic",
+     "corte": "desde +100 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "S/ 3,15",
+    "que": "precio de la cebolla al por mayor en Lima, en soles por kilo",
+    "hora": "2026-12-30T11:00:00Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "subió 33,1 % en las últimas 4 semanas contra las 4 anteriores; subió 150,4 % contra las mismas 2 semanas del año pasado; semanas completas, hasta el 26 dic",
+     "corte": "desde +25 % en las últimas 4 semanas contra las 4 anteriores y desde +25 % contra las mismas 2 semanas del año pasado",
+     "deHoy": false
+    }
+   }
+  },
+  "precio-limon": {
+   "temporada": {
+    "dicho": "S/ 1,34",
+    "que": "precio del limón al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 16,9 % contra las mismas semanas del año pasado, con dato en 7 de 8 semanas; del 1 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "S/ 1,45",
+    "que": "precio del limón al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 18,2 % contra el periodo anterior; subió 3,8 % contra las mismas semanas del año pasado; del 29 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "S/ 1,46",
+    "que": "precio del limón al por mayor en Lima, en soles por kilo",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 1,4 % contra el periodo anterior; subió 19,7 % contra las mismas semanas del año pasado; del 20 dic al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "S/ 5,47",
+    "que": "precio del limón al por mayor en Lima, en soles por kilo",
+    "hora": "2026-12-30T11:00:00Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 18,2 % en las últimas 4 semanas contra las 4 anteriores; subió 18,9 % contra las mismas 2 semanas del año pasado; semanas completas, hasta el 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "precio-tomate": {
+   "temporada": {
+    "dicho": "S/ 3,32",
+    "que": "precio del tomate al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 46,2 % contra las mismas semanas del año pasado, con dato en 7 de 8 semanas; del 1 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "S/ 3,43",
+    "que": "precio del tomate al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 6,8 % contra el periodo anterior; subió 72,5 % contra las mismas semanas del año pasado; del 29 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "S/ 3,73",
+    "que": "precio del tomate al por mayor en Lima, en soles por kilo",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "subió 10,4 % contra el periodo anterior; subió 52,2 % contra las mismas semanas del año pasado; del 20 dic al 26 dic",
+     "corte": "desde +10 % contra el periodo anterior y desde +25 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "S/ 4,21",
+    "que": "precio del tomate al por mayor en Lima, en soles por kilo",
+    "hora": "2026-12-30T11:00:00Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 6,8 % en las últimas 4 semanas contra las 4 anteriores; subió 52,2 % contra las mismas 2 semanas del año pasado; semanas completas, hasta el 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "precio-zanahoria": {
+   "temporada": {
+    "dicho": "S/ 2,79",
+    "que": "precio de la zanahoria al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 107,1 % contra las mismas semanas del año pasado, con dato en 7 de 8 semanas; del 1 nov al 26 dic",
+     "corte": "desde +100 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "S/ 2,37",
+    "que": "precio de la zanahoria al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 26,3 % contra el periodo anterior; subió 95,1 % contra las mismas semanas del año pasado; del 29 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "S/ 2,08",
+    "que": "precio de la zanahoria al por mayor en Lima, en soles por kilo",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "subió 20,2 % contra el periodo anterior; subió 77,8 % contra las mismas semanas del año pasado; del 20 dic al 26 dic",
+     "corte": "desde +20 % contra el periodo anterior y desde +50 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "S/ 2,38",
+    "que": "precio de la zanahoria al por mayor en Lima, en soles por kilo",
+    "hora": "2026-12-30T11:00:00Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 26,3 % en las últimas 4 semanas contra las 4 anteriores; subió 64,2 % contra las mismas 2 semanas del año pasado; semanas completas, hasta el 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "precio-pollo": {
+   "temporada": {
+    "dicho": "S/ 6,64",
+    "que": "precio del pollo vivo al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 5,2 % contra las mismas semanas del año pasado; del 1 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "S/ 7,23",
+    "que": "precio del pollo vivo al por mayor en Lima, en soles por kilo",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 19,5 % contra el periodo anterior; subió 3 % contra las mismas semanas del año pasado; del 29 nov al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "S/ 7,40",
+    "que": "precio del pollo vivo al por mayor en Lima, en soles por kilo",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 0 % contra el periodo anterior; subió 0 % contra las mismas semanas del año pasado; del 20 dic al 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "S/ 7,30",
+    "que": "precio del pollo vivo al por mayor en Lima, en soles por kilo",
+    "hora": "2026-12-29T11:00:00Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "subió 19,5 % en las últimas 4 semanas contra las 4 anteriores; subió 2,1 % contra las mismas 2 semanas del año pasado; semanas completas, hasta el 26 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "precios-anual": {
+   "hoy": {
+    "dicho": "+5,9 %",
+    "que": "alza de precios en un año",
+    "hora": "2026-12-01T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "combustible": {
+   "hoy": {
+    "dicho": "2",
+    "que": "emergencias abiertas de suministro de combustible o gas",
+    "hora": "2026-12-30T16:59:10Z",
+    "semaforo": null
+   }
+  },
+  "ayuda-alimentos": {
+   "temporada": {
+    "dicho": "17",
+    "que": "lugares con alimentos para los afectados, entregados o anunciados",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-30",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "15",
+    "que": "lugares con alimentos para los afectados, entregados o anunciados",
+    "desde": "2026-12-03",
+    "hasta": "2026-12-30",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "6",
+    "que": "lugares con alimentos para los afectados, entregados o anunciados",
+    "desde": "2026-12-24",
+    "hasta": "2026-12-30",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "hoy": {
+    "dicho": "15",
+    "que": "lugares con alimentos para los afectados, entregados o anunciados en 30 días",
+    "hora": "2026-12-30T16:59:10Z",
+    "semaforo": null
+   }
+  },
+  "agua-cortes": {
+   "temporada": {
+    "dicho": "2528",
+    "que": "cortes de agua nuevos",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "32,1 en promedio; subió 19,4 % contra las mismas semanas del año pasado, con dato en 57 de 59 días; del 1 nov al 29 dic",
+     "corte": "desde 32 en promedio",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "1169",
+    "que": "cortes de agua nuevos",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "30,6 en promedio; subió 25,8 % contra las mismas semanas del año pasado, con dato en 26 de 28 días; del 2 dic al 29 dic",
+     "corte": "desde 29 en promedio",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "247",
+    "que": "cortes de agua nuevos",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "25,6 en promedio; subió 26,7 % contra las mismas semanas del año pasado, con dato en 5 de 7 días; del 23 dic al 29 dic",
+     "corte": "desde +20 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "28",
+    "que": "cortes de agua",
+    "hora": "2026-12-30T16:57:35Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "28; subió 27 % contra las mismas 2 semanas del año pasado, con dato en 12 de 14 días; semanas completas, hasta el 29 dic",
+     "corte": "desde +20 % contra las mismas 2 semanas del año pasado",
+     "deHoy": false
+    }
+   }
+  },
+  "agua-imprevistos": {
+   "temporada": {
+    "dicho": "23",
+    "que": "cortes de agua imprevistos",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "23,1 en promedio; subió 27,5 % contra las mismas semanas del año pasado, con dato en 57 de 59 días; del 1 nov al 29 dic",
+     "corte": "desde 23 en promedio",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "22",
+    "que": "cortes de agua imprevistos",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "22,2 en promedio; subió 22,6 % contra las mismas semanas del año pasado, con dato en 26 de 28 días; del 2 dic al 29 dic",
+     "corte": "desde 20 en promedio",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "23",
+    "que": "cortes de agua imprevistos",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "23,2 en promedio; subió 36,5 % contra las mismas semanas del año pasado, con dato en 5 de 7 días; del 23 dic al 29 dic",
+     "corte": "desde 21 en promedio",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "21",
+    "que": "cortes de agua imprevistos",
+    "hora": "2026-12-30T16:57:35Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "21; subió 26,6 % contra las mismas 2 semanas del año pasado, con dato en 12 de 14 días; semanas completas, hasta el 29 dic",
+     "corte": "desde +20 % contra las mismas 2 semanas del año pasado",
+     "deHoy": false
+    }
+   }
+  },
+  "luz-cortes": {
+   "temporada": {
+    "dicho": "724",
+    "que": "registros de cortes de luz",
+    "desde": "2026-11-28",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": true,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "626",
+    "que": "registros de cortes de luz",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "201",
+    "que": "registros de cortes de luz",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": false,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "hoy": {
+    "dicho": "8",
+    "que": "cortes de luz en 24 horas",
+    "hora": "2026-12-30T16:33:44Z",
+    "semaforo": null
+   }
+  },
+  "cortes-anunciados": {
+   "hoy": {
+    "dicho": "8",
+    "que": "cortes de agua anunciados para los próximos 4 días",
+    "hora": "2026-12-30T16:57:35Z",
+    "semaforo": null
+   }
+  },
+  "hospitalizacion-ocupacion": {
+   "temporada": {
+    "dicho": "73,9 %",
+    "que": "camas de hospital ocupadas",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "73,9 % en promedio; del 1 nov al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "72,9 %",
+    "que": "camas de hospital ocupadas",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "72,9 % en promedio; del 2 dic al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "69,8 %",
+    "que": "camas de hospital ocupadas",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "69,8 % en promedio; del 23 dic al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "72,7 %",
+    "que": "camas de hospital ocupadas",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "72,7 %",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "uci-ocupacion": {
+   "temporada": {
+    "dicho": "85,2 %",
+    "que": "camas de cuidados intensivos ocupadas",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "85,2 % en promedio; del 1 nov al 29 dic",
+     "corte": "desde 85 % en promedio",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "84,8 %",
+    "que": "camas de cuidados intensivos ocupadas",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "84,8 % en promedio; del 2 dic al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "85,2 %",
+    "que": "camas de cuidados intensivos ocupadas",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "85,2 % en promedio; del 23 dic al 29 dic",
+     "corte": "desde 85 % en promedio",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "85,3 %",
+    "que": "camas de cuidados intensivos ocupadas",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "85,3 %",
+     "corte": "desde 85 %",
+     "deHoy": false
+    }
+   }
+  },
+  "camas-disponibles": {
+   "temporada": {
+    "dicho": "4002",
+    "que": "camas libres, en promedio",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "bajó 9,9 % contra las mismas semanas del año pasado, con dato en 57 de 59 días; del 1 nov al 29 dic",
+     "corte": "hasta −5 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "4125",
+    "que": "camas libres, en promedio",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "bajó 11,2 % contra las mismas semanas del año pasado, con dato en 27 de 28 días; del 2 dic al 29 dic",
+     "corte": "hasta −5 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "4458",
+    "que": "camas libres, en promedio",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "bajó 13,3 % contra las mismas semanas del año pasado, con dato en 6 de 7 días; del 23 dic al 29 dic",
+     "corte": "hasta −5 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "3781",
+    "que": "camas libres",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "bajó 13,6 % contra las mismas 2 semanas del año pasado, con dato en 13 de 14 días; semanas completas, hasta el 29 dic",
+     "corte": "hasta −5 % contra las mismas 2 semanas del año pasado",
+     "deHoy": false
+    }
+   }
+  },
+  "uci-disponibles": {
+   "temporada": {
+    "dicho": "167",
+    "que": "camas de cuidados intensivos libres",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 8,3 % contra las mismas semanas del año pasado, con dato en 57 de 59 días; del 1 nov al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "173",
+    "que": "camas de cuidados intensivos libres",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 5,2 % contra las mismas semanas del año pasado, con dato en 27 de 28 días; del 2 dic al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "165",
+    "que": "camas de cuidados intensivos libres",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 8,9 % contra las mismas semanas del año pasado, con dato en 6 de 7 días; del 23 dic al 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "155",
+    "que": "camas de cuidados intensivos libres",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": {
+     "color": "verde",
+     "dice": "bajó 2,8 % contra las mismas 2 semanas del año pasado, con dato en 13 de 14 días; semanas completas, hasta el 29 dic",
+     "corte": "no llega a ninguno de alerta",
+     "deHoy": false
+    }
+   }
+  },
+  "camas-dengue-ocupadas": {
+   "temporada": {
+    "dicho": "1028",
+    "que": "camas con dengue, en promedio",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "1027,9 en promedio; subió 2568,1 % contra las mismas semanas del año pasado; del 1 nov al 26 dic",
+     "corte": "desde 800 en promedio y desde +100 % contra las mismas semanas del año pasado",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "1435",
+    "que": "camas con dengue, en promedio",
+    "desde": "2026-11-29",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "rojo",
+     "dice": "1435,2 en promedio; subió 131,3 % contra el periodo anterior; del 29 nov al 26 dic",
+     "corte": "desde 800 en promedio y desde +30 % contra el periodo anterior",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "1804",
+    "que": "camas con dengue, en promedio",
+    "desde": "2026-12-20",
+    "hasta": "2026-12-26",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "1803,6 en promedio; subió 11,4 % contra el periodo anterior; del 20 dic al 26 dic",
+     "corte": "desde 450 en promedio",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "2128",
+    "que": "camas con dengue",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": {
+     "color": "rojo",
+     "dice": "2128; subió 47,6 % en las últimas 2 semanas contra las 2 anteriores; semanas completas, hasta el 26 dic",
+     "corte": "desde 800 y desde +20 % en las últimas 2 semanas contra las 2 anteriores",
+     "deHoy": false
+    }
+   }
+  },
+  "uviclin-ocupacion": {
+   "temporada": {
+    "dicho": "60 %",
+    "que": "camas solo para dengue ocupadas",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "60 % en promedio; del 1 nov al 29 dic",
+     "corte": "desde 60 % en promedio",
+     "deHoy": false
+    }
+   },
+   "mes": {
+    "dicho": "64,6 %",
+    "que": "camas solo para dengue ocupadas",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "64,6 % en promedio; del 2 dic al 29 dic",
+     "corte": "desde 60 % en promedio",
+     "deHoy": false
+    }
+   },
+   "semana": {
+    "dicho": "70,1 %",
+    "que": "camas solo para dengue ocupadas",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": {
+     "color": "ambar",
+     "dice": "70,1 % en promedio; del 23 dic al 29 dic",
+     "corte": "desde 60 % en promedio",
+     "deHoy": false
+    }
+   },
+   "hoy": {
+    "dicho": "78,9 %",
+    "que": "camas solo para dengue ocupadas",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": {
+     "color": "ambar",
+     "dice": "78,9 %",
+     "corte": "desde 60 %",
+     "deHoy": false
+    }
+   }
+  },
+  "camas-dengue-uci": {
+   "hoy": {
+    "dicho": "70",
+    "que": "camas de cuidados intensivos ocupadas por dengue",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": null
+   }
+  },
+  "medicinas": {
+   "hoy": {
+    "dicho": "3",
+    "que": "lugares con falta de medicinas",
+    "hora": "2026-12-30T16:59:10Z",
+    "semaforo": null
+   }
+  },
+  "camas-uviclin-libres": {
+   "temporada": {
+    "dicho": "232",
+    "que": "camas libres para dengue, en promedio",
+    "desde": "2026-11-01",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "mes": {
+    "dicho": "285",
+    "que": "camas libres para dengue, en promedio",
+    "desde": "2026-12-02",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "semana": {
+    "dicho": "277",
+    "que": "camas libres para dengue, en promedio",
+    "desde": "2026-12-23",
+    "hasta": "2026-12-29",
+    "promedio": true,
+    "sube": false,
+    "nota": "",
+    "parcial": false,
+    "semaforo": null
+   },
+   "hoy": {
+    "dicho": "177",
+    "que": "camas libres para dengue",
+    "hora": "2026-12-30T14:05:38Z",
+    "semaforo": null
+   }
+  },
+  "conflictos-activos": {
+   "hoy": {
+    "dicho": "155",
+    "que": "conflictos sociales activos",
+    "hora": "2026-12-01T04:59:59Z",
+    "semaforo": null
+   }
+  },
+  "protestas": {
+   "hoy": {
+    "dicho": "1",
+    "que": "notas de la Defensoría sobre protestas en 7 días",
+    "hora": "2026-12-30T14:38:52Z",
+    "semaforo": null
+   }
+  },
+  "conflictos": {
+   "hoy": {
+    "dicho": "183",
+    "que": "conflictos sociales, activos y latentes",
+    "hora": "2026-12-01T04:59:59Z",
+    "semaforo": null
+   }
+  }
+ }
+}
