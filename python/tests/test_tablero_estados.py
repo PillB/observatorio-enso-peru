@@ -273,3 +273,16 @@ def test_si_la_persona_mueve_la_pagina_al_volver_manda_ella(abre):  # noqa: F811
     page.mouse.wheel(0, 400)
     page.wait_for_timeout(2500)
     assert page.evaluate("scrollY") > 1200
+
+
+def test_al_recargar_las_columnas_miden_lo_mismo(abre, dia_real):  # noqa: F811
+    """Sostener el lugar guardaba también el alto de la página, y las columnas se estiraban más de un segundo."""
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    mide = "() => [...document.querySelectorAll('[data-pantalla=\"1\"] .tb-panel')].map((e) => Math.round(e.getBoundingClientRect().height))"
+    antes = page.evaluate(mide)
+    page.evaluate("document.querySelector('#tablero').style.paddingBottom = '300px'")  # la página que se deja era más alta
+    page.reload()
+    page.wait_for_selector("[data-pantalla='1'] .tb-tema")
+    assert page.evaluate("document.querySelector('#tablero').style.minHeight") == ""
+    page.wait_for_timeout(300)
+    assert page.evaluate(mide) == antes

@@ -679,7 +679,7 @@ function muestraTema() {
 /** A donde estaba, si volvió con Atrás, Adelante o al recargar. En la sala no: cada pantalla empieza arriba. */
 function vuelveA(lugar) {
   if (!lugar || modo.activo()) return false;
-  lugares.a(lugar, publico.listo());
+  lugares.a(lugar, publico.listo(), !$('#publica').hidden);
   return true;
 }
 

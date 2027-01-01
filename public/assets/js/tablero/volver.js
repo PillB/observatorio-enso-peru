@@ -19,10 +19,13 @@ export function volver(raiz) {
     /** Cambió la dirección: guarda dónde estaba y dice dónde estuvo en la que llega, o null. Va antes de dibujar. */
     llega: () => RUTA.llega(toma),
     suelta,
-    /** Lleva a ``lugar`` y lo sostiene hasta que ``listo`` se cumpla y se acomode lo que llegue, o hasta que la persona haga algo. */
-    a(lugar, listo) {
+    /** ``llegara``: lo que se ve aún se está pidiendo, y mientras tanto la página conserva su alto. Con lo ya dibujado no: estiraba las columnas, que
+     * toman el alto de la página.
+     * Lleva a ``lugar`` y lo sostiene hasta que ``listo`` se cumpla y se acomode lo que llegue, o hasta que la persona haga algo. */
+    a(lugar, listo, llegara) {
       suelta();
       const este = mio = sostiene(raiz, lugar);
+      if (!llegara || !lugar.y) raiz.style.minHeight = ''; // ni «0px»: taparía el alto de la hoja de estilo
       listo.then(() => { if (mio === este) { mio = null; este.termina(); } });
     },
   };
