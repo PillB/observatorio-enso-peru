@@ -162,6 +162,10 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
   y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a agosto, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón
   faltó antes de lo que dice la frase, **no cuenta como la quinta vez** y no va a la pantalla. Solo corre si se pasan los 400 mm. Quien valida la firmó con un cambio, antes de cualquier dato de 2027:
   setiembre y octubre quedaron fuera, porque esa falta ya la mira la primera. Así, de 2020 a 2026 no la habría cumplido ningún año, y en la cosecha del país, de 2009 a 2026, la cumplen 2017 y uno seco, 2009.
+* **Cuánto costó, y una tercera medida.** Firmado como asociación: «En 2012, 2017 y 2023 llovió mucho en Sullana de enero a abril, y el limón costó de 5 a 11 soles el kilo en agosto y setiembre, al por mayor en Lima.
+  En otros diez años desde 2013 costó de 1,5 a 3,6» (limón sutil en bolsa, soles de noviembre de 2026; de 2015 y 2016 no hay precios). **Escrito el 1 de enero de 2027:** si caen los 400 mm, en agosto y setiembre de 2027 el kilo
+  costará en promedio S/ 4 o más. Si no, falló y se dice. Lo encontró Datos y lo repitió Validación con su programa. No es una prueba nueva: la lluvia, la cosecha, lo que llega y el precio son los mismos pocos años vistos
+  cuatro veces. Tampoco dice cuánto sube por milímetro. Las dos encuestas de precios, la de antes de 2019 y la de ahora, se apartan 37 % en limón; entre los dos grupos hay más que eso (3,56 y 5,06).
 * **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
 
 ### Las que quedan cerradas
