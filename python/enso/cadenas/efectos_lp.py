@@ -40,6 +40,8 @@ class Panel(NamedTuple):
     #: Si se pone −1, el resultado es el cambio desde la semana anterior a la causa. Para lo que dura, como un precio; las semanas −6 a −2 siguen
     #: sirviendo de prueba. ``None``: el nivel, para lo que vuelve solo a lo normal, como las toneladas.
     desde: Optional[int] = None
+    #: Si se descuentan las semanas que siguen a la causa. No, cuando lo que sigue reacciona a lo que ya pasó, como el precio al por mayor de mañana.
+    aislada: bool = True
 
 
 class Tramo(NamedTuple):
@@ -119,9 +121,9 @@ def tramos(p: Panel, horizontes: Sequence[int] = HORIZONTES) -> dict[int, Tramo]
     return {h: tramo(p, h) for h in horizontes}
 
 
-def columnas_causa(causa: np.ndarray, t: Tramo) -> np.ndarray:
-    """La categoría que se mide va primero; después, las otras de esa semana, los rezagos y las intermedias."""
-    ks = [0, *range(-REZAGOS_CAUSA, 0), *range(1, max(t.h, 0) + 1)]
+def columnas_causa(causa: np.ndarray, t: Tramo, aislada: bool = True) -> np.ndarray:
+    """La categoría que se mide va primero; después, las otras de esa semana, los rezagos y, si se pide una semana ``aislada``, las intermedias."""
+    ks = [0, *range(-REZAGOS_CAUSA, 0), *range(1, max(t.h, 0) + 1 if aislada else 1)]
     return np.concatenate([causa[t.semana + k, t.unidad] for k in ks], axis=1) * t.raiz[:, None]
 
 
@@ -164,7 +166,7 @@ def respuesta(p: Panel, ts: Optional[Mapping[int, Tramo]] = None, rezagos: Seque
     salen = {}
     for h, t in (ts or tramos(p)).items():
         y = resultado_de(p, t)
-        x = np.hstack([columnas_causa(p.causa, t), columnas_resultado(p.resultado, t, rezagos)])
+        x = np.hstack([columnas_causa(p.causa, t, p.aislada), columnas_resultado(p.resultado, t, rezagos)])
         salen[h] = parte(t, y, x, p.grupo, len(p.resultado))
     return salen
 
