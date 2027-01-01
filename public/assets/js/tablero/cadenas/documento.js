@@ -32,7 +32,7 @@ const TRABAJO = /todav[ií]a(?! ahí)|aún(?!\p{L})|aprob|en prueba|sin (medir|v
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por, l.casos?.lima?.paso?.frase, l.casos?.lima?.paso?.calor?.frase];
-const deCaja = (c) => [c.nombre, c.unidad, c.dice, c.esperado?.enSoles?.dice, c.porDuracion?.dice, c.porDuracion?.unidad, c.ultimo?.que, ...(c.vuelve ?? []).map((v) => v.dice)];
+const deCaja = (c) => [c.nombre, c.unidad, c.dice, c.esperado?.enSoles?.dice, c.porDuracion?.dice, c.porDuracion?.unidad, c.ultimo?.que, c.ultimo?.sinElNino, ...(c.vuelve ?? []).map((v) => v.dice)];
 /** De cada lista, o cosa suelta, qué textos se leen en la pantalla. */
 const SE_LEE = {
   nodos: deNodo,

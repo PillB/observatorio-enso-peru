@@ -17,6 +17,8 @@ from typing import Optional
 MINIMO = 6
 #: Lo que se dijo para 2027 y se va con la cifra.
 DE_2027 = ("esperado", "otrosEsperado", "vuelve", "porDuracion")
+#: La frase que firmó la validación para ir debajo de lo último medido del país. Sus dos cifras son las de la caja.
+CONTRASTE = "El país crece, pero menos que sin El Niño: en {ano}, {puntos} puntos menos, según el Banco Central."
 
 
 def _sin(x: dict, *cuales: str) -> dict:
@@ -64,11 +66,27 @@ def _con_lo_ultimo(cajas: list[dict], ultimos: list[dict]) -> list[dict]:
     return [{**c, "ultimo": suyo[c["id"]]} if c["id"] in suyo else c for c in cajas]
 
 
+def _contraste(caja: dict) -> Optional[str]:
+    """«Produjo 3,0 % más» al lado de lo que El Niño quita se lee como que no quita nada. Solo mientras el país crece y quien calculó lo que quita es el Banco Central."""
+    esperado = [p for p in caja.get("partes", []) if p.get("esperado")]
+    if not esperado or caja["ultimo"]["valor"] <= 0 or not caja["esperado"]["quien"].startswith("Banco Central"):
+        return None
+    return CONTRASTE.format(ano=esperado[0]["ano"], puntos=str(esperado[0]["total"]).replace(".", ","))
+
+
+def _con_su_contraste(caja: dict) -> dict:
+    """Se pone otra vez cada día, después de quitar lo que venció: la frase se va con lo que se esperaba."""
+    if "ultimo" not in caja:
+        return caja
+    dice = _contraste(caja)
+    return {**caja, "ultimo": {**_sin(caja["ultimo"], "sinElNino"), **({"sinElNino": dice} if dice else {})}}
+
+
 def _cadena(x: dict, ultimos: list[dict], hoy: str) -> Optional[dict]:
     if not x.get("firma"):
         return None
     vivas = [c for caja in _con_lo_ultimo(x["cajas"], ultimos) if (c := _caja(caja, hoy))]
-    cajas, flechas = _unidas(vivas, x["flechas"])
+    cajas, flechas = _unidas([_con_su_contraste(c) for c in vivas], x["flechas"])
     return {**x, "cajas": cajas, "flechas": flechas} if sum("esperado" in c for c in cajas) >= MINIMO else None
 
 
