@@ -1,7 +1,7 @@
 // Los indicadores y las fórmulas de una pantalla aparte, en su ventana de «Personalizar»: las mismas piezas de «Cómo amaneció» (elegir.js) con lo que esa
 // pantalla ofrece. Qué se puede elegir y cómo se calcula lo dice su módulo; aquí se elige, se quita, se arma y se borra. Lo guardado, en pantallas-suyas.js.
 import { html } from '../lib/dom.js';
-import { armada, puesto } from './elegir.js';
+import { armada, puesto, QUEDA_UNO, quitar } from './elegir.js';
 import { CUANTAS_F } from './pantallas-suyas.js';
 import { nombreNuevo } from './preferencias.js';
 
@@ -33,7 +33,7 @@ export function mandosSuyos({ mandos, suya, pon, dice, alDia, dialogo }) {
 
   function deSeccion(sec, s) {
     const { son, ids, perdidos } = elegidosDe(sec, s), huecos = Math.min(sec.caben, ids.length + 1), abierto = borrador?.seccion === sec.id, t = { id: sec.id, titulo: sec.nombre };
-    return html`<section class="tb-elige"><h4>${sec.nombre}</h4>${Array.from({ length: huecos }, (_, k) => puesto(t, son, ids, k))}
+    return html`<section class="tb-elige"><h4>${sec.nombre}</h4>${Array.from({ length: huecos }, (_, k) => html`<div class="tb-numero-p">${puesto(t, son, ids, k)}${quitar(t, son, ids, k, sec.minimo)}</div>`)}
       ${perdidos.length ? html`<p class="tb-porque">${perdidos.length === 1 ? 'Uno que eligió ya no existe y no se ve.' : `${perdidos.length} que eligió ya no existen y no se ven.`}</p>` : ''}
       ${sec.formulas ? html`<button type="button" class="tb-link" data-arma="${sec.id}" aria-expanded="${String(abierto)}">${abierto ? 'Cerrar la fórmula' : html`Crear uno con una fórmula<span class="visually-hidden"> para ${sec.nombre}</span>`}</button>` : ''}
       ${abierto ? arma.html(borrador.x, sec.id, ids.length < sec.caben) : ''}</section>`;
@@ -54,6 +54,14 @@ export function mandosSuyos({ mandos, suya, pon, dice, alDia, dialogo }) {
     numero({ dataset, value }) {
       const [id, k] = dataset.numero.split(':'), sec = seccion(id);
       pon((s) => { const ids = enLugar(elegidosDe(sec, s).ids, Number(k), value); return ids.length < sec.minimo ? {} : { numeros: conIds(s.numeros, sec, ids) }; }, () => `${sec.nombre}: ${elegidosDe(sec, suya()).ids.length}.`);
+    },
+    /** Quita uno, por su nombre y no por su lugar. */
+    saca(cual) {
+      const [id, x] = cual.split(':'), sec = seccion(id), son = () => elegidosDe(sec, suya()).ids, k = son().indexOf(x);
+      let quedan = null;
+      pon((s) => { const { ids } = elegidosDe(sec, s); quedan = ids.includes(x) && ids.length > sec.minimo ? ids.filter((y) => y !== x) : null; return quedan ? { numeros: conIds(s.numeros, sec, quedan) } : {}; }, () => (quedan ? `${sec.nombre}: se quitó. Quedan ${son().length}.` : `${sec.nombre}: no se quitó. ${QUEDA_UNO}.`));
+      const botones = [...dialogo.querySelectorAll(`[data-saca^="${id}:"]`)];
+      (botones[k] || botones.at(-1) || dialogo.querySelector(`[data-numero="${id}:0"]`))?.focus();
     },
     metodo: ({ dataset, value }) => pon((s) => { const m = mandos.metodos.find((x) => x.id === dataset.metodo), { [m.id]: _, ...demas } = s.opciones; return { opciones: value === m.opciones[0][0] ? demas : { ...demas, [m.id]: value } }; }, () => 'Cambió la forma de comparar.'),
     campo(el) { if (!borrador) return; borrador = { ...borrador, x: arma.conCampo(borrador.x, el) }; this.alArmar(); },

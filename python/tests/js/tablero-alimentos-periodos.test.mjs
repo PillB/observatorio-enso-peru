@@ -199,7 +199,7 @@ test('todos los indicadores de siempre existen y son de alimentos, no de combust
 function ventana() {
   let suya = { ...VACIA };
   const dichos = [], mandos = mandosDeAlimentos(() => ({ doc: EN_SEMANA, extra: EXTRA, ahora: HOY })), pon = (hace, dicho = () => '') => { suya = { ...suya, ...hace(suya) }; dichos.push(dicho()); };
-  const foco = { focus() {} }, m = mandosSuyos({ mandos, suya: () => suya, pon, dice: (t) => dichos.push(t), alDia() {}, dialogo: { querySelector: () => foco } });
+  const foco = { focus() {} }, m = mandosSuyos({ mandos, suya: () => suya, pon, dice: (t) => dichos.push(t), alDia() {}, dialogo: { querySelector: () => foco, querySelectorAll: () => [foco] } });
   return { m, dichos, suya: () => suya, ids: (id) => elegidosDe(mandos.secciones.find((x) => x.id === id), suya).ids };
 }
 const pone = (v, que, value) => v.m.numero({ dataset: { numero: que }, value });
@@ -221,6 +221,22 @@ test('la última columna no se puede quitar, y una repetida no entra', () => {
   assert.equal(v.ids('columnas').length, 1);
   pone(v, 'columnas:1', v.ids('columnas')[0]);
   assert.equal(v.ids('columnas').length, 1);
+});
+
+test('cada indicador puesto tiene su botón «Quitar», que quita ese y no otro, y respeta cuántos tienen que quedar', () => {
+  const v = ventana(), [uno, dos] = v.ids('generales'), html = () => String(v.m.html(v.suya()));
+  assert.ok(html().includes(`data-saca="generales:${dos}"`));
+  v.m.saca(`generales:${dos}`);
+  assert.deepEqual([v.ids('generales')[0], v.ids('generales').includes(dos), v.ids('generales').length], [uno, false, DE_SIEMPRE_G.length - 1]);
+  v.m.saca(`generales:${dos}`);
+  assert.equal(v.ids('generales').length, DE_SIEMPRE_G.length - 1, 'el que ya no está no se lleva a su vecino');
+  for (const id of v.ids('columnas')) v.m.saca(`columnas:${id}`);
+  assert.equal(v.ids('columnas').length, 1);
+  assert.match(v.dichos.at(-1), /no se quitó/);
+  assert.match(html().split('data-saca="columnas:')[1].split('</button>')[0], /aria-disabled="true"/);
+  pone(v, 'criticas:0', 'g-canasta');
+  v.m.saca('criticas:g-canasta');
+  assert.deepEqual(v.ids('criticas'), [], 'esta sección sí puede quedar sin ninguno');
 });
 
 test('una fórmula se arma, se pone en su sección y al borrarla se va de todas', () => {
