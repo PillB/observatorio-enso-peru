@@ -2,7 +2,7 @@
  "arrastre": [
   {
    "id": "nino-2027",
-   "firma": null,
+   "firma": "Validación, 1 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
    "hecho": "2027-01-01",
    "quienes": "Lo que ya publicaron el Banco Central, el ENFEN, el SENAMHI y otros",
    "columnas": [
@@ -151,7 +151,7 @@
       "valor": 263,
       "unidad": "mm en un solo día",
       "mes": "2026-12",
-      "que": "el día de más lluvia, en Morropón (Piura)",
+      "que": "en Morropón (Piura), del 27 al 28 de diciembre",
       "quien": "SENAMHI, en Andina",
       "fecha": "2026-12-28",
       "url": "https://andina.pe/agencia/noticia-morropon-soporto-lluvia-extrema-sin-precedentes-registro-263-litros-metro-cuadrado-1105334.aspx",
@@ -176,7 +176,7 @@
      "columna": 2,
      "nombre": "Pesca",
      "unidad": "puntos del PBI",
-     "dice": "El golpe grande fue en 2026: la pesca cayó 35,7 %. En 2027 subiría 14,9 %, desde muy abajo.",
+     "dice": "El golpe grande es el de 2026: la pesca caería 35,7 %, según el Banco Central. En 2027 subiría 14,9 %, desde muy abajo.",
      "diceAntes": "En 1998 la caída de la pesca le quitó 0,2 puntos al crecimiento del país.",
      "esperado": {
       "valor": -0.1,
@@ -366,8 +366,8 @@
      "columna": 2,
      "nombre": "Producción del campo",
      "unidad": "% contra el año anterior",
-     "dice": "El campo bajaría 3,1 % en 2027, después de bajar 1,5 % en 2026. En 2023 bajó 2,9 %.",
-     "diceAntes": "En 2023, con El Niño costero, el campo bajó 2,9 %.",
+     "dice": "El Banco Central espera que el campo baje 1,5 % en 2026 y 3,1 % en 2027. En 2023, con El Niño costero, bajó 2,0 %.",
+     "diceAntes": "En 2023, con El Niño costero, el campo bajó 2,0 %.",
      "esperado": {
       "valor": -3.1,
       "cuando": "2027",
@@ -396,13 +396,13 @@
       }
      ],
      "antes": {
-      "valor": -2.9,
+      "valor": -2.0,
       "evento": "2023-24",
       "cuando": "2023",
-      "quien": "CooperAcción, con el Valor Bruto de la Producción del MIDAGRI, en Servindi",
-      "fecha": "2024-02-12",
-      "url": "https://servindi.org/actualidad-noticias/12/02/2024/produccion-agricola-cae-por-cambio-climatico",
-      "cita": "en acumulado en 2023, se habría tenido una caída del 2.9%, explicado, principalmente, por la disminución de la producción agrícola: -4.1%",
+      "quien": "Banco Central de Reserva (BCRP), producción por sectores",
+      "fecha": "2027-01-01",
+      "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04986AA/html",
+      "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Agropecuario: 2022, 34 450; 2023, 33 746",
       "seguridad": "alta",
       "unidad": "% contra el año anterior"
      },
@@ -413,9 +413,9 @@
        "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/"
       },
       {
-       "quien": "CooperAcción, con el Valor Bruto de la Producción del MIDAGRI, en Servindi",
-       "fecha": "2024-02-12",
-       "url": "https://servindi.org/actualidad-noticias/12/02/2024/produccion-agricola-cae-por-cambio-climatico"
+       "quien": "Banco Central de Reserva (BCRP), producción por sectores",
+       "fecha": "2027-01-01",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04986AA/html"
       },
       {
        "quien": "La República, con cifras del MIDAGRI, el MEF y Apoyo Consultoría",
@@ -429,38 +429,20 @@
      "columna": 2,
      "nombre": "Carreteras destruidas",
      "unidad": "km",
-     "dice": "En 1998 la lluvia destruyó 884 kilómetros de carretera. En 2017, cerca de 4000.",
-     "diceAntes": "En 1998 la lluvia destruyó 884 kilómetros de carretera. En 2017, cerca de 4000.",
+     "dice": "En 2017 la lluvia destruyó cerca de 4000 kilómetros de carretera y tumbó casi 500 puentes.",
+     "diceAntes": "En 2017 la lluvia destruyó cerca de 4000 kilómetros de carretera y tumbó casi 500 puentes.",
      "antes": {
-      "valor": 884,
-      "evento": "1997-98",
-      "cuando": "1998",
-      "quien": "Congreso de la República, datos sobre El Niño",
-      "fecha": "2003-03-06",
-      "url": "https://www3.congreso.gob.pe/Docs/sites/webs/cip/centro_doc/datas/Data-sobre-Fenomeno-El-Nino.pdf",
-      "cita": "884 kilómetros de vías se destruyeron, siendo afectados en total 6 393 kilómetros, 59 puentes destruidos y 89 puentes afectados",
+      "valor": 4000,
+      "evento": "2017",
+      "cuando": "2017",
+      "quien": "Gestión, sobre Ositrán y las vías concesionadas",
+      "fecha": "2026-07-12",
+      "url": "https://gestion.pe/economia/el-nino-y-los-danos-que-puede-causar-a-las-vias-concesionada-en-peru-esto-es-lo-que-mas-preocupa-a-ositran-noticia/",
+      "cita": "destruyeron cerca de 4,000 kilómetros en carreteras, afectaron otros 10,000 kilómetros de vías, colapsaron cerca de 493 puentes",
       "seguridad": "media",
       "unidad": "km"
      },
-     "otrosAntes": [
-      {
-       "valor": 4000,
-       "evento": "2017",
-       "cuando": "2017",
-       "quien": "Gestión, sobre Ositrán y las vías concesionadas",
-       "fecha": "2026-07-12",
-       "url": "https://gestion.pe/economia/el-nino-y-los-danos-que-puede-causar-a-las-vias-concesionada-en-peru-esto-es-lo-que-mas-preocupa-a-ositran-noticia/",
-       "cita": "destruyeron cerca de 4,000 kilómetros en carreteras, afectaron otros 10,000 kilómetros de vías, colapsaron cerca de 493 puentes",
-       "seguridad": "media",
-       "unidad": "km"
-      }
-     ],
      "fuentes": [
-      {
-       "quien": "Congreso de la República, datos sobre El Niño",
-       "fecha": "2003-03-06",
-       "url": "https://www3.congreso.gob.pe/Docs/sites/webs/cip/centro_doc/datas/Data-sobre-Fenomeno-El-Nino.pdf"
-      },
       {
        "quien": "Gestión, sobre Ositrán y las vías concesionadas",
        "fecha": "2026-07-12",
@@ -513,10 +495,10 @@
     {
      "id": "industria",
      "columna": 3,
-     "nombre": "Fábricas que procesan pesca y campo",
+     "nombre": "Fábricas de harina de pescado, azúcar, metales y petróleo",
      "unidad": "puntos del PBI",
-     "dice": "Estas fábricas le quitarían 0,3 puntos al crecimiento de 2027, después de 0,4 en 2026. En 1998 le quitaron 0,8.",
-     "diceAntes": "En 1998 estas fábricas le quitaron 0,8 puntos al crecimiento.",
+     "dice": "Lo que pierden estas fábricas con El Niño le restaría 0,3 puntos al crecimiento de 2027, después de 0,4 en 2026. En 1998 le restó 0,8.",
+     "diceAntes": "En 1998, lo que perdieron estas fábricas le restó 0,8 puntos al crecimiento.",
      "esperado": {
       "valor": -0.3,
       "cuando": "2027",
@@ -596,7 +578,7 @@
      "columna": 3,
      "nombre": "Empleos de la pesca",
      "unidad": "empleos, directos e indirectos",
-     "dice": "La Sociedad Nacional de Pesquería calcula 20 000 empleos menos en 2027, además de los 81 000 de 2026.",
+     "dice": "La Sociedad Nacional de Pesquería calcula 20 000 empleos menos en 2027 si la primera temporada empieza tarde, además de los 81 000 de 2026.",
      "diceAntes": null,
      "esperado": {
       "valor": -20000,
@@ -613,28 +595,11 @@
        "exacta": false
       }
      },
-     "otrosEsperado": [
-      {
-       "valor": -44000,
-       "cuando": "2027",
-       "quien": "Sociedad Nacional de Pesquería (SNP), en Canal N",
-       "fecha": "2026-09-25",
-       "url": "https://canaln.pe/actualidad/jessica-luna-advierte-que-fenomeno-nino-pone-riesgo-mas-120-mil-empleos-pesca-industrial-n495295",
-       "cita": "durante 2026 podrían perderse alrededor de 78 mil puestos de trabajo asociados al sector y otros 44 mil durante 2027 si las condiciones adversas persisten",
-       "seguridad": "media",
-       "unidad": "empleos, directos e indirectos"
-      }
-     ],
      "fuentes": [
       {
        "quien": "Sociedad Nacional de Pesquería (SNP) y Apoyo Consultoría, en SeafoodSource",
        "fecha": "2026-11-16",
        "url": "https://www.seafoodsource.com/news/peruvian-fishing-sector-faces-usd-3-billion-in-export-losses-due-to-el-ni-o-disrupted-anchovy-season"
-      },
-      {
-       "quien": "Sociedad Nacional de Pesquería (SNP), en Canal N",
-       "fecha": "2026-09-25",
-       "url": "https://canaln.pe/actualidad/jessica-luna-advierte-que-fenomeno-nino-pone-riesgo-mas-120-mil-empleos-pesca-industrial-n495295"
       }
      ]
     },
@@ -643,7 +608,7 @@
      "columna": 3,
      "nombre": "Precio de la comida",
      "unidad": "% en 12 meses, sin comer fuera",
-     "dice": "En diciembre la comida costaba 13,2 % más que un año antes. Bajaría despacio: seguiría sobre 10 % hasta febrero, y desde marzo menos.",
+     "dice": "En diciembre la comida costaba 13,2 % más que un año antes; en noviembre, 10 %. El BCP espera que siga sobre 10 % hasta febrero, y que desde marzo la inflación empiece a bajar.",
      "diceAntes": "Con El Niño de 2017 la comida llegó a costar 6,5 % más que un año antes.",
      "esperado": {
       "valor": 10,
@@ -675,7 +640,7 @@
      "vuelve": [
       {
        "desde": "2027-03",
-       "dice": "desde marzo",
+       "dice": "desde marzo, la inflación de todo",
        "quien": "BCP y Credicorp, en Infobae Perú",
        "fecha": "2026-12-22",
        "url": "https://www.infobae.com/peru/2026/12/22/inflacion-superaria-el-7-en-febrero-y-elevaria-aun-mas-la-presion-sobre-los-hogares-peruanos-alerta-bcp/",
@@ -748,7 +713,7 @@
      "columna": 4,
      "nombre": "Crecimiento que se pierde",
      "unidad": "puntos del PBI",
-     "dice": "El Niño le quitaría al país entre 1,2 y 1,7 puntos de crecimiento en 2027. En 1998 le quitó 1,7.",
+     "dice": "El Niño le quitaría al país entre 1,2 y 1,7 puntos de crecimiento en 2027, además de 1,0 a 1,2 en 2026. En 1998 le quitó 1,7.",
      "diceAntes": "En 1998 El Niño le quitó al país 1,7 puntos de crecimiento, y en 1983, 4,1.",
      "esperado": {
       "valor": -1.2,
@@ -779,7 +744,7 @@
       {
        "valor": -1.7,
        "cuando": "2027",
-       "quien": "Consenso de FocusEconomics, BBVA Research y ESAN, en Gestión",
+       "quien": "BBVA Research, en Gestión",
        "fecha": "2027-01-01",
        "url": "https://gestion.pe/economia/economia-peruana-creceria-menos-de-3-en-el-verano-del-2027-pero-esta-a-la-espera-de-repunte-en-segunda-parte-del-2027-los-sectores-que-destacarian-noticia/",
        "cita": "proyecta un crecimiento de 2.9%, producto del impacto del fenómeno El Niño, el cual restaría 1.7 puntos porcentuales al crecimiento de ese año",
@@ -940,9 +905,14 @@
        "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782"
       },
       {
-       "quien": "Consenso de FocusEconomics, BBVA Research y ESAN, en Gestión",
+       "quien": "BBVA Research, en Gestión",
        "fecha": "2027-01-01",
        "url": "https://gestion.pe/economia/economia-peruana-creceria-menos-de-3-en-el-verano-del-2027-pero-esta-a-la-espera-de-repunte-en-segunda-parte-del-2027-los-sectores-que-destacarian-noticia/"
+      },
+      {
+       "quien": "BBVA Research, «Situación Perú», diciembre",
+       "fecha": "2026-12-03",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/12/Situacion_Peru_Diciembre_2026.pdf"
       }
      ]
     },
@@ -951,7 +921,7 @@
      "columna": 4,
      "nombre": "Personas pobres",
      "unidad": "puntos de la población",
-     "dice": "El Niño le sumaría 0,7 puntos a la pobreza en 2027, solo por los precios: 27,8 % de la población en vez de 27,1 %.",
+     "dice": "En octubre, Hágase Instituto calculó que El Niño le sumaría 0,7 puntos a la pobreza en 2027, solo por los precios y con una inflación de hasta 5,4 %. En diciembre la inflación ya fue 7,5 %.",
      "diceAntes": null,
      "esperado": {
       "valor": 0.7,
@@ -963,9 +933,9 @@
       "seguridad": "media",
       "unidad": "puntos de la población",
       "vence": {
-       "fecha": "2027-03-31",
-       "que": "La fuente no anuncia cuándo lo actualiza: se retira al terminar el verano",
-       "exacta": false
+       "fecha": "2027-02-01",
+       "que": "El INEI publica los precios de enero",
+       "exacta": true
       }
      },
      "fuentes": [
@@ -973,6 +943,11 @@
        "quien": "Hágase Instituto, en El Comercio",
        "fecha": "2026-10-31",
        "url": "https://elcomercio.pe/economia/opinion/inflacion-el-nino-y-la-pobreza-por-luis-miguel-castilla-la-mirada-noticia/"
+      },
+      {
+       "quien": "INEI, en RPP",
+       "fecha": "2027-01-01",
+       "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270"
       }
      ]
     }
@@ -1169,7 +1144,7 @@
      "de": "combustible",
      "a": "pobreza",
      "clase": "lo dice",
-     "texto": "Según Hágase, el combustible y el transporte subieron la pobreza más que El Niño",
+     "texto": "Según Hágase, el combustible y el transporte suben la pobreza más que El Niño",
      "quien": "Hágase Instituto, en El Comercio",
      "fecha": "2026-10-31",
      "url": "https://elcomercio.pe/economia/opinion/inflacion-el-nino-y-la-pobreza-por-luis-miguel-castilla-la-mirada-noticia/",

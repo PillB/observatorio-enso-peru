@@ -3,6 +3,7 @@
 //
 // Lo que cuida, por orden de daño: que una coincidencia no se lea como causa; que un pronóstico sin probar no se lea como probado;
 // que lo que no se explica se vea; y que un hueco no sea un cero.
+import { adaptacion } from './reglas-adaptacion.js';
 import { arrastre } from './reglas-arrastre.js';
 import { aviso } from './reglas-avisos.js';
 import { enLima, exige, unicos } from './reglas-base.js';
@@ -47,6 +48,7 @@ const SE_LEE = {
   duracion: (x) => (x.caminos ?? []).flatMap(({ caro: c }) => [c?.que, c?.usual, c?.fuente?.institucion, ...(c?.frases ?? [])]),
   calendario: (x) => [x.riesgo, x.piso, x.lima?.tope?.frase],
   siembra: (s) => [s.titulo, s.lluvia?.frase, s.calor?.frase, s.precio?.frase],
+  adaptacion: (x) => x.hechos.flatMap((h) => [h.dice, ...h.cifras.map((c) => c.unidad)]),
   arrastre: (x) => [x.quienes, ...x.columnas, ...x.cajas.flatMap(deCaja), ...x.flechas.map((f) => f.texto)],
 };
 const seMuestra = (doc) => Object.entries(SE_LEE).flatMap(([lista, textos]) => [doc[lista] ?? []].flat().flatMap(textos));
@@ -64,7 +66,7 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22'], ['calendario', calendario, 'K24'], ['arrastre', arrastre, 'K25'], ['siembra', siembra, 'K26']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22'], ['calendario', calendario, 'K24'], ['arrastre', arrastre, 'K25'], ['siembra', siembra, 'K26'], ['adaptacion', adaptacion, 'K27']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
     exige(unicos(l.map((x) => x.id ?? x.departamento ?? x.alimento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));
