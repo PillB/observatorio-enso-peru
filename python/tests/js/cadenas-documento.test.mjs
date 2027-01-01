@@ -651,11 +651,16 @@ test('tres casos: lo que faltaría en Lima es de los meses de esas cosechas, va 
 
 test('tres casos: lo que mandaron la última vez es de esa temporada, cuadra con lo que entró y la frase lleva sus cifras', () => {
   const abasto = { temporadas: [['2025-09'], ['2026-09']], pct: [20, 15.2], lugares: [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15.2] }], sinPerder: [], sinNombrar: [] };
-  const bueno = { meses: ['2026-09'], hasta: '2026-09-30', contra: [2022, 2024, 2025], estos: -40, demas: 29, todo: 2, porMes: [2], frase: 'Mandaron 40 % menos, y las demás, 29 % más.' };
+  const bueno = { meses: ['2026-09'], hasta: '2026-09-27', estos: -40, demas: 14, todo: -6, porMes: [-6], frase: 'Mandaron 40 % menos, y las demás, 14 % más.' };
   const con = (x = {}) => conTres({ abasto, lima: { meses: ['2027-09'], da: [null, [1, 5], [2, 8]], paso: { ...bueno, ...x } } });
-  pasan(con, [{}, { hasta: '2026-09-12' }, { estos: 0, demas: 0, todo: 0, porMes: [0], frase: 'Mandaron lo mismo.' }]);
-  noPasan(con, [{ meses: ['2025-09'] }, { hasta: '2026-10-02' }, { hasta: undefined }, { contra: [2024, 2025] }, { contra: [2024, 2025, 2026] }, { contra: undefined }, { todo: 31 }, { todo: -42 }, { estos: -101 }, { demas: 29.3 }, { porMes: [] }, { porMes: [null] },
-    { frase: undefined }, { frase: 'Mandaron 40 % menos.' }, { frase: 'Mandaron 49 % menos, y las demás, 29 % más.' }], 'lo que faltaría en Lima');
+  pasan(con, [{}, { estos: 0, demas: 0, todo: 0, porMes: [0], frase: 'Mandaron lo usual.' }]);
+  noPasan(con, [{ meses: ['2025-09'] }, { hasta: '2026-10-04' }, { hasta: '2026-08-30' }, { hasta: undefined }, { todo: 16 }, { todo: -42 }, { estos: -101 }, { demas: 14.3 }, { porMes: [] }, { porMes: [null] },
+    { frase: undefined }, { frase: 'Mandaron 40 % menos.' }, { frase: 'Mandaron 49 % menos, y las demás, 14 % más.' }, { frase: 'Mandaron 140 % menos, y las demás, 14 % más.' }], 'lo que faltaría en Lima');
+  const calor = { mes: '2026-09', mandaron: -78, quita: [14, 47], frase: 'Mandaron 78 % menos, y ese calor quita de 14 a 47 %.' }, conCalor = (x = {}) => con({ calor: { ...calor, ...x } });
+  pasan(conCalor, [{}, { quita: [14, 77], frase: 'Mandaron 78 % menos, y ese calor quita de 14 a 77 %.' }]);
+  noPasan(conCalor, [{ mes: '2025-09' }, { mes: undefined }, { mandaron: -47 }, { mandaron: 78 }, { quita: [47, 14] }, { quita: [47] }, { quita: [-14, 47] }, { quita: [14, 78], frase: 'Mandaron 78 % menos, y ese calor quita de 14 a 78 %.' }, { quita: [14.4, 47] }, { quita: undefined },
+    { frase: undefined }, { frase: 'Mandaron 78 % menos.' }, { frase: 'Mandaron 81 % menos, y ese calor quita de 14 a 47 %.' }], 'lo que faltaría en Lima');
+  noPasan((x) => con({ calor, ...x }), [{ porMes: [1] }], 'lo que faltaría en Lima');
   falla('K12', (d) => { d.limites = [con({ frase: `${bueno.frase} Cifra provisional.` })].flat(); }, 'habla del trabajo');
 });
 
