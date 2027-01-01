@@ -35,7 +35,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_cosecha, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
+from . import alzas, cultivos_calendario, cultivos_cosecha, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -259,6 +259,13 @@ def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
     return hasta
 
 
+def _deja_calendario(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Lo que se siembra y se cosecha este año según cuánto dure El Niño. Si falla, lo que quedó caduca en dos semanas."""
+    salen = cultivos_calendario.arma(datos, _ayer(ahora))
+    _deja_parte(rama, "calendario", {"calendario": salen})
+    return max((x["hasta"] for x in salen), default=_ayer(ahora).isoformat())
+
+
 def _deja_flete(datos: Path, rama: Path, _ahora: datetime) -> str:
     """Cuánto pone el diésel en traer cada alimento y cuánto más si hay que dar la vuelta. Sin el precio de hoy queda lo anterior, con su fecha, hasta que caduque."""
     parte, hasta = flete.del_dia(datos, rama / "partes" / "diesel.json")
@@ -443,7 +450,7 @@ def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
 
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
-CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
+CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("calendario", "Siembras y cosechas del año", _deja_calendario), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
               ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos))
 #: El renglón del estado que no se llama como su archivo.
 PARTE_DE = {"pronostico": "pronosticos"}

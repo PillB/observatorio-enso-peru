@@ -743,6 +743,44 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   falla('K12', pon(sale({ frases: frases({ olluco: 'Cifra provisional del olluco.' }) })), 'habla del trabajo');
 });
 
+test('el calendario del año: tres caminos con el que se espera primero, y nada que se lea como más de lo que es', () => {
+  // En setiembre llegan 8 de cada 100 kg, 4 de esa siembra: no pueden pasar más de 50 de cada cien. Lo de enero ya se decidió. De más en el año: 8 × 5, 30 y 40 entre cien, 0, 2 y 3.
+  const da = (pasa, menos, mas) => ({ pasa, menos, mas }), fuente = { institucion: 'SENAMHI', url: 'https://ejemplo.pe' }, doce = (v) => Array(12).fill(v);
+  const ya = (x) => ({ siembra: '2026-08', riesgo: ['2026-09', '2026-10'], cosecha: '2027-01', decidida: true, parte: 2, mes: 8, siempre: 0, da: [da(20, -10, -30), da(20, -10, -30), da(20, -10, -30)], ...x });
+  const abril = (x) => ({ siembra: '2027-04', riesgo: ['2027-05', '2027-06'], cosecha: '2027-09', decidida: false, parte: 4, mes: 8, siempre: 1, da: [da(6, -1, -2), da(31, -5, -17), da(41, -5, -18)], ...x });
+  const marzo = { ...abril(), siembra: '2027-03', riesgo: ['2027-04', '2027-05'], cosecha: '2027-08', da: [null, null, null] };
+  const lugares = [{ lugar: '1502', nombre: 'Barranca', manda: 30, pasa: ['1983', 'largo'] }, { lugar: '0401', nombre: 'Arequipa', manda: 10, pasa: [] }];
+  const lima = (x) => ({ lima: { meses: ['2027-09'], da: [null, [2, 7], [2, 8]], tope: { da: [2, 13], frase: 'Si se repitiera, que ningún pronóstico da: de 2 a 13 de cada 100 kg de papa.' }, ...x } });
+  const entonces = (...anos) => ({ entonces: { fuente, anos: anos.map(([ano, ...pct]) => ({ ano, pct })) } }), lluvia = (x) => ({ lluvia: { fuente, caminos: [doce(0), doce(100), doce(100)], usual: doce(5), ...x } });
+  const bueno = (x) => ({ alimento: 'papa', regla: 'papa-noche', riesgo: 'noches de más de 15 °C', de: 'siembra', evidencia: 'cuenta', firma: 'otro programa', fuente, estimada: fuente, hasta: '2026-12-20', ano: 2027, caminos: ['1998', '1983', 'largo'],
+    total: [0, 2, 3], sobre: [doce(1), doce(-2), doce(3)], lugares, otros: 60, siembras: [ya(), marzo, abril()], ...entonces(['1998', 1, 8], ['1983', -23]), ...lima(), ...x });
+  const pon = (...l) => (d) => { d.calendario = l; }, sinPerdida = (s) => ({ ...s, da: s.da.map((d) => d && { pasa: d.pasa }) }), solo = (s, x) => ({ siembras: [s], total: [0, 0, 0], ...x });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K23', pon(bueno(x)), palabra));
+  for (const bien of [{}, lluvia(), { lima: undefined }, lima({ tope: undefined }), { lima: undefined, siembras: [ya(), marzo, abril()].map(sinPerdida) }, { ano: 2026, total: [0, 0, 0], lima: undefined }, { sobre: [0, 1, 2].map((v) => [null, null, null, ...doce(v).slice(3)]) }]) assert.doesNotThrow(con(pon(bueno(bien))), JSON.stringify(bien));
+  falla('K23', pon(bueno(), bueno()), 'dos veces');
+  assert.doesNotThrow(con(pon(bueno(), bueno({ alimento: 'olluco', regla: 'olluco-noche' }))));
+  noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: ' ' }, { fuente: { institucion: 'SENAMHI' } }, { estimada: undefined }, { riesgo: '' }, { de: 'cosecha' });
+  noPasa('no es de este año', { hasta: '2026-12-05' }, { hasta: '2026-12-22' }, { ano: 2025 }, { ano: 2028 });
+  noPasa('los caminos', { caminos: ['1983', '1998', 'largo'] }, { caminos: ['1998', '1983', 'tope'] }, { caminos: ['1998', '1983', 'largo', 'tope'] }, { caminos: undefined });
+  noPasa('le falta su calor', { sobre: [doce(1), doce(1)] }, { sobre: [doce(1), doce(1), [null, ...doce(1).slice(1)]] }, { sobre: [doce(1), doce(1), doce(1).slice(1)] }, { sobre: [doce(1), doce(1), doce('1')] });
+  noPasa('no suma 100', { otros: 61 }, { otros: -10, lugares: [{ ...lugares[0], manda: 100 }, lugares[1]] }, { lugares: [lugares[0], { ...lugares[1], lugar: '1502' }] }, { lugares: [{ ...lugares[0], pasa: ['tope'] }, lugares[1]] }, { lugares: [{ ...lugares[0], nombre: '' }, lugares[1]] });
+  noPasa('repetida', { siembras: [] }, ...[{ riesgo: ['2027-06', '2027-05'] }, { riesgo: ['2027-03', '2027-05'] }, { riesgo: ['2027-05', '2027-10'] }, { cosecha: '2027-13' }, { parte: 9 }, { parte: 0 }, { siempre: 52 }, { decidida: undefined }, { decidida: true }, { decidida: true, da: [da(6, -1, -2), da(6, -1, -2), da(6, -1, -2)] }].map((x) => solo(abril(x))),
+    solo(ya({ da: [da(20, -10, -30), da(20, -10, -30), da(21, -10, -30)] })), solo(ya({ da: [null, null, null] })), { siembras: [abril(), abril()], total: [1, 5, 6] }, { siembras: [ya({ cosecha: '2026-12' }), abril()] });
+  noPasa('pasa más de lo que manda', ...[[da(52, -1, -2), da(31, -5, -17), da(41, -5, -18)], [da(6, -2, -1), da(31, -5, -17), da(41, -5, -18)], [da(6, 1, -2), da(31, -5, -17), da(41, -5, -18)], [null, da(31, -5, -17), da(41, -5, -18)], [da(6), da(31, -5, -17), da(41, -5, -18)], [da(6, -1, -101), da(31, -5, -17), da(41, -5, -18)], [da(6, -1, -2), da(31, -5, -17)]].map((x) => ({ siembras: [abril({ da: x })] })));
+  noPasa('pasa más de lo que manda', { lima: undefined, siembras: [abril({ da: [6, 31, 41].map((v) => da(v, -1)) })] });
+  noPasa('no sale de sus siembras', { siembras: [abril({ siempre: 31 })], total: [1, 2, 3] }, { total: [0, 2, 5] }, { total: [2, 2, 3] }, { total: [0, 2] });
+  noPasa('no va de menos a más', ...[{ da: [null, [7, 2], [2, 8]] }, { da: [null, [2, 7]] }, { da: [null, [2, 7], [2, 14]] }, { meses: ['2028-01'] }, { tope: { da: [2, 13], frase: 'Si se repitiera el calor de 2026: de 2 a 13 de cada 100 kg de papa.' } }, { tope: { da: [2, 13], frase: 'Ningún pronóstico da: ningún pronóstico, de 2 a 12 de cada 100 kg.' } }].map(lima));
+  noPasa('aquellos años', { entonces: undefined }, entonces(), entonces(['2015', -3]), entonces(['1998', 8, 1]), entonces(['1998', -1], ['1998', -2]), entonces(['1998', -101]), { entonces: { anos: [{ ano: '1998', pct: [1] }] } });
+  noPasa('a la lluvia', lluvia({ usual: doce(5).slice(1) }), lluvia({ caminos: [doce(0), doce(100)] }), lluvia({ caminos: [doce(0), doce(0), doce(101)] }), lluvia({ fuente: undefined }));
+  falla('K12', pon(bueno({ riesgo: 'noches sin validar' })), 'habla del trabajo');
+  // La misma suma en las dos pantallas, y la pérdida solo si su límite la trae.
+  const abasto = { temporadas: [['2025-09'], ['2026-09']], pct: [20, 15.2], lugares: [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15.2] }], sinPerder: [], sinNombrar: [] };
+  const junto = (suyo, x) => con((d) => { d.limites = [papa(suyo)]; d.calendario = [bueno(x)]; }), enCasos = (da98, da83) => ({ casos: tres({ abasto, lima: { meses: ['2027-09'], da: [null, da98, da83] } }) });
+  assert.doesNotThrow(junto(enCasos([0, 1], [2, 7]), lima({ da: [[0, 1], [2, 7], [2, 8]] })));
+  assert.throws(junto(enCasos([0, 1], [2, 8]), lima({ da: [[0, 1], [2, 7], [2, 8]] })), /K23: .*otra cosa que los tres casos/u);
+  assert.throws(junto({ pierde: null, cosechas: [] }), /K23: .*sin una pérdida probada/u);
+});
+
 const PIURA = { departamento: '20', nombre: 'Piura', modelo: 'arboles+propio', clase: 'modelo', desde: '2026-12-21', hasta: '2027-01-17', vale: '2026-12-29', cambio: { p05: -3, p10: -2.1, p25: 0, p50: 2, p75: 5, p90: 8.9, p95: 11 },
   acierto: { origenes: 150, cobertura80: 79.5, anchoMayor: 40, mejora: 9.9, li95: 5.8, contra: 'ultimo+propio' }, publicable: true, firma: 'otro programa' };
 test('lo básico de un departamento: cuatro semanas desde un lunes, con su examen, y nunca una probabilidad de pasar un corte', () => {
