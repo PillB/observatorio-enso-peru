@@ -24,7 +24,7 @@ const enRango = (p) => { const [a, b] = p.rango.map((v) => enCifra(p, v)); retur
 function conValor(p) {
   return {
     breve: `Próx. sem. ≈ ${enCifra(p, p.valor)}${enRango(p)}${queMide(p)}`,
-    detalle: `${quePronostica(p)} de la semana del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, con datos hasta el ${fechaCorta(p.corte)}. ${porQue(p)} ${enRango(p) && 'Entre paréntesis va el rango: en nuestras pruebas, unas 8 de cada 10 semanas cayeron dentro de uno así. '}Es una estimación estadística, no un aviso oficial.`, propio: ', no oficial',
+    detalle: `${quePronostica(p)} de la semana del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, con datos hasta el ${fechaCorta(p.corte)}. ${porQue(p)} ${enRango(p) && 'Entre paréntesis va un rango orientativo: al probarlo en 13 indicadores, unas 3 de cada 4 semanas cayeron dentro; según el indicador, de 6 a 9 de cada 10. '}Es una estimación estadística, no un aviso oficial.`, propio: ', no oficial',
   };
 }
 const sinValor = (detalle, varia) => ({ breve: varia ? 'Pronóstico: aún no es confiable' : 'Pronóstico: aún faltan datos', detalle, propio: '' });

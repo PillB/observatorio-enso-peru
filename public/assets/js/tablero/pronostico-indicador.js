@@ -88,7 +88,7 @@ function elMejor(candidatos) {
 }
 /** Con un error de más de un tercio del valor no se da el número: con series al azar casi siempre pasa eso. */
 const TOPE_ERROR = 1 / 3;
-/** Cuántas veces el error promedio va a cada lado: en esas 581 fechas, lo que pasó cayó dentro en 81 de cada 100. */
+/** Cuántas veces el error promedio va a cada lado. Elegido con las fechas hasta junio de 2026; en las 248 de después, lo que pasó cayó dentro en 78 de cada 100. */
 const ANCHO = 2.5;
 const rangoDe = (valor, mae, tope) => [pos(valor - ANCHO * mae), Math.min(tope, valor + ANCHO * mae)];
 /** Por qué no se da el número que salió, o ``null`` si se da. */

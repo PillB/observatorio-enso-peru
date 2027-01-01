@@ -234,6 +234,8 @@ test('el rango va a los dos lados, no baja de cero ni pasa de 100 %, y la tarjet
   const p = pronosticoSemanal(t.numeros[0].seriePronostico, fechaReal), [a, b] = p.rango;
   assert.ok(a < p.valor && p.valor < b && b <= 100);
   assert.ok(Math.abs((p.valor - a) - 2.5 * p.mae) < 1e-9);
+  // Lo que cubrió en fechas que no se usaron para elegir el ancho: 78 de cada 100.
+  assert.match(String(notaPronostico(t.numeros[0], fechaReal)), /rango orientativo: .* unas 3 de cada 4 semanas cayeron dentro/);
   assert.match(String(tarjeta(t, fechaReal)), /Próx\. sem\. ≈ 84,4 % \(\d\d(,\d)?–\d\d(,\d)? %\)/);
 });
 test('ganar por menos de 10 % no alcanza: se repite el último valor, y la ventana dice por qué', () => {
