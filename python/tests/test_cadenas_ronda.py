@@ -468,8 +468,8 @@ def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etap
 
 
 CARA = {"id": "papa", "nodo": "precio-papa", "evidencia": "cuenta", "firma": "otro programa", "hecha": "2026-12-01", "fuentes": [{"institucion": "MIDAGRI", "url": "https://x.pe"}], "desde": "2026-12-07", "seisMeses": "2027-06-07",
-        "hasta": "2026-12-27", "todas": {"casos": 50, "usualOMenos": 26, "alDoble": 7}, "lentas": {"casos": 20, "hastaUnCuarto": 13, "alDoble": 3, "aLosTresMeses": 1.5},
-        "frases": {"todas": "Otras 50 veces, la mitad ya costaba lo de siempre, y 7 seguían al doble.", "lentas": "De las 20, 13 costaban poco más, y 3 seguían al doble. A los tres meses, 1,5 veces.", "ultimas": "Apio y caigua, más."}}
+        "hasta": "2026-12-27", "todas": {"casos": 50, "usualOMenos": 26, "alDoble": 7}, "lentas": {"casos": 20, "hastaUnCuarto": 13, "alDoble": 3, "aLosTresMeses": 1.5}, "conNino": {"casos": 23, "usualOMenos": 11},
+        "frases": {"todas": "Otras 50 veces, la mitad ya costaba lo de siempre, y 7 seguían al doble.", "lentas": "De las 20, 13 costaban poco más, y 3 seguían al doble. A los tres meses, 1,5 veces.", "ultimas": "Apio y caigua, más.", "nino": "En 23 de las 50 había El Niño, y 11 volvieron."}}
 
 
 def _papa_a_un_sol_hasta_2025(mundo):

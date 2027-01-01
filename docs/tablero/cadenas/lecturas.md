@@ -46,6 +46,8 @@ Lo que la pantalla no dice y hay que saber:
 * **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido, arriba dice «sin dato», y al llegar a hoy aparecen los dos.
 * **«Hoy» vale hasta cuatro días después del último precio**, que es lo que dura un feriado largo. Desde el quinto, la pregunta va en pasado y dice hace cuántos días.
 * **Las veces van aquí con un decimal**, porque se compara un alimento con otro: 1,9 y 1,8. En las otras vistas van enteras, «unas 4 veces», por lo que dice abajo «Las veces van sin decimales».
+* **El precio dice de qué variedad es, si no es el mismo nombre del alimento**: «S/ 5,38, papa blanca». En «Alimentos» el de la papa junta todas las variedades (S/ 4,65 ese mismo día), y sin el nombre los dos parecían no
+  coincidir. Lo que va tras la coma, «en bolsa», queda en el documento.
 * **«Al por mayor» abre «De dónde llega»**, que es donde está ese precio. «Del mayorista al puesto» se abre con el del puesto: quien tocaba «4,3 veces» caía en «unas 2 veces».
 * **Abajo, el nombre y su cifra van bajo la barra más alta**, que es de la que hablan. El de hoy va siempre: en un teléfono no se leía y 2 de 2 lectores creyeron que lo más caro de hoy era la zanahoria.
 * **La última semana y hoy no miden lo mismo.** Las semanas son del índice, que junta las variedades; hoy es el último día de la variedad que se nombra. Las dos van contra lo usual de lo suyo.
@@ -112,7 +114,7 @@ Lo que la pantalla no dice y hay que saber:
 Al pie, mirando hoy, en el alimento que lleva un mes al doble de lo usual (`caras`, K21, [metodos.md](metodos.md), sección 8). Una marca por vez, quieta: las que a los seis meses costaban lo de siempre o menos, las que no llegaban al
 doble y las que seguían ahí. Suman todas.
 
-- Las dos primeras frases van en el mismo párrafo y del mismo tamaño: las que tardan en crecer, como la papa, vuelven más despacio, y sin ellas la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
+- Las tres primeras frases van juntas y del mismo tamaño, la de El Niño en su propio renglón: las que tardan en crecer, como la papa, vuelven más despacio, y casi todas se contaron con un El Niño más débil que el de ahora. Sin eso, la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
 - No hay línea que baje ni fecha: es lo que pasó otras veces, no cuándo volverá este. Se va sola a los seis meses (`seisMeses`), y el documento la quita antes si el precio vuelve o si este año deja de parecerse a los otros.
 - Nunca al lado del limón.
 
@@ -323,3 +325,30 @@ Sale de `riego` ([contrato.md](contrato.md), K20): un canal que riega una parte 
 - Una barra por día, y el día sin medir, en blanco: un cero diría que no llevó nada. Lo usual va semana por semana, porque de enero a febrero casi se triplica.
 - Por qué se cortó va con quién lo cuenta y qué día. Si no hay quien lo cuente, no se dice.
 - Se esconde al pasar `vence`, unos días después de lo último medido, aunque la página esté abierta.
+
+## El Niño en 2027
+
+Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calendario` (cada siembra, sus meses de riesgo y su cosecha). Sin `duracion` vigente la vista no se ofrece; sin `calendario` queda solo lo del ENFEN.
+
+- **Lo que se espera manda en los tres caminos.** El titular empieza siempre por «Se espera que El Niño termine…», la vista se abre ahí y las dos rayas de esos meses no se mueven. Nadie tiene que salir diciendo que
+  dura todo el año.
+- **El peor caso lleva su posibilidad en el titular y en el botón**, la que da el ENFEN a que siga fuerte en el último mes de su tabla. El que termina más tarde, la del último mes en que se espera que termine.
+  Ningún camino tiene una posibilidad propia: nadie la ha calculado.
+- **Cuál es el que se espera lo decide la fecha del ENFEN**, no un nombre fijo: el que termina a un mes, a lo más, de lo que dice el comunicado. Si ninguno queda tan cerca, el más próximo se llama «lo más parecido a lo
+  que se espera». Si el comunicado no pone mes, manda el último en que es más probable que siga a que no (50 de 100 o más).
+- **El peor caso se va solo**: con 1 de 100 o menos de que siga fuerte ya no se ofrece, y con 20 o más deja de llamarse así.
+- **La tabla del ENFEN termina en setiembre y el dibujo lo dice ahí**: vacío, se leía como que ya había terminado.
+- **Una cifra del camino largo nunca va sola**: la que se espera va encima, con la misma letra. Las frases van en condicional.
+- **El camino de todo 2027 junta dos años**: 1983 de enero a agosto y 2015 de setiembre a diciembre, porque 1983 se enfrió antes de terminar. Repetir 2026 tal cual no es un camino: es la frase del tope, que va dentro del tercero y con su propia cifra (`lima.tope`).
+- **El número de cada cosecha es de cuánta viene de donde haría más calor del que le conviene**, de cada 100 kg que llegan a Lima **ese mes** (`mes`). La frase de al lado de los tubos es de todo el año (`total`). No es cuánto menos llegaría: eso se dice solo de la papa, que es la que tiene estudios, en la frase de
+  arriba y con lo morado. Lo que pasa cualquier año (`siempre`) va pálido: la cebolla de agosto, con 10 de 100 todos los años, no es noticia.
+- **Un solo número, a media altura**, es una cosecha que ya está decidida (`decidida`): su calor ya pasó y es la misma en los tres caminos.
+- **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
+- **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
+- **El mar y el campo van juntos** porque no se calientan a la vez: el mar es el del camino elegido (`mar`, el ICEN) y el campo, los grados sobre lo usual en los valles que siembran.
+- **Lo que costó cada alimento en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
+  cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y la fila lo dice. Se redondea de 5
+  en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.
+- **Los tres botones llevan su número de 100**, también el que se espera. Con cifra solo en los dos largos, quien compara se inclina por lo peor (Sarma y otros, CHI 2025).
+- **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
+- Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
