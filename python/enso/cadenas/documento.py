@@ -389,7 +389,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",)}
 #: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
 SUELTOS = ("examen", "menosLlega")
 
@@ -448,10 +448,19 @@ def vigente(doc: dict) -> dict:
     def de_ahora(x: dict) -> bool:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos", "caras") if k in doc}
-    doc = _sin_cuentas_viejas(doc)
+    doc = _por_venir(_sin_cuentas_viejas(doc))
     return {**doc, "pronosticos": [_sin_alza_vieja(p, doc) for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
             **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
+
+
+def _por_venir(doc: dict) -> dict:
+    """Cuánto puede durar El Niño, sin los meses que ya pasaron. El de ahora todavía cuenta. Sin un informe nuevo en cinco semanas, no se dice."""
+    if "duracion" not in doc:
+        return doc
+    hoy = _hoy(doc)
+    suyos = [{**x, "meses": [m for m in x["meses"] if m["mes"] >= hoy[:7]]} for x in doc["duracion"] if x["vence"] >= hoy]
+    return {**doc, "duracion": [x for x in suyos if x["meses"]]}
 
 
 def _sin_cuentas_viejas(doc: dict) -> dict:
