@@ -23,7 +23,7 @@ const dosPisos = (c) => Boolean(c.esperado.masDe && c.antes?.masDe);
 /** Si dura lo que se espera y si dura más: solo compara dos números de quien calculó los dos. */
 const suDuracion = (p, bien) => escrito(p.unidad, p.dice) && [p.central, p.siDuraMas].every((x) => x && bien(x)) && p.central.quien === p.siDuraMas.quien;
 /** Lo mismo en soles, que suele ser de otra fuente: va dentro de lo que se espera para irse con él. Su frase trae esa cifra y ninguna otra, y dice quién la calculó. */
-const SOLES = 'millones de soles', cifrasDe = (t) => (t.replace(/(?<=\d)\s(?=\d)/gu, '').match(/\d+/gu) ?? []).map(Number), quienEs = (x) => x.quien.split(/ \(|, /u)[0];
+const SOLES = 'millones de soles', cifrasDe = (t) => (t.replace(/(\d)\s(?=\d)/gu, '$1').match(/\d+/gu) ?? []).map(Number), quienEs = (x) => x.quien.split(/ \(|, /u)[0];
 const loDiceEnSoles = ({ valor, dice, quien }) => escrito(dice) && dice.includes(SOLES) && cifrasDe(dice).join() === `${Math.abs(valor)}` && dice.includes(quienEs({ quien }));
 const suCosto = ({ valor, enSoles: s }, bien) => bien(s) && s.unidad === SOLES && Math.sign(s.valor) === Math.sign(valor) && loDiceEnSoles(s);
 
