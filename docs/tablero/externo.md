@@ -265,12 +265,19 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
 
 La tabla de la sala diaria omite al departamento sin casos. Si falta uno que ya tenía 20 o más en el año, no se usa: sigue el corte anterior, con su fecha,
-y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos.
+y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos. En las de hospitalizados y muertes, si falta uno así, esa tabla va como
+«no se sabe» (`sin_dato`) y los casos siguen. Al empezar el año, los 20 se cuentan en las cuatro últimas semanas completas del anterior, y solo desde que la
+semana 1 lleva siete días cerrada: antes, un departamento puede no haber notificado todavía.
 
 En enero la sala diaria deja de mostrar el año anterior: la última lectura de 2026 se guarda aparte y vale, con su corte, hasta que 2027 tenga una semana
 cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal. Las de leptospirosis, el
 Observatorio de Clima y Salud del CDC (`tools.lepto_cierre`, en `tablero-lento.yml`): 25 libros por edición, solo en enero y mientras falte una semana.
 De hospitalizados y muertes no hay otra fuente: `perdidas` dice qué semanas nadie va a completar, y el total desde noviembre se da sin ellas y las nombra («sin contar 13–26 dic»).
+
+Lo leído vive en la caché de la corrida, y en enero ya no se puede volver a leer. `data/tablero/semanas-2026.json` es la copia: semanas 41 a 52 de casos,
+hospitalizados, muertes y confirmados, por país y departamento, con `null` donde hay de 1 a 4 personas o restando se sabrían. `ext_fin_de_anio` la usa solo cuando
+la sala ya muestra 2027, para las semanas que la memoria no tiene o leyó antes. Para renovarla mientras la sala siga en 2026, con lo que entregó el lector:
+`python -m tools.semanas_anio CARPETA`.
 
 **Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas

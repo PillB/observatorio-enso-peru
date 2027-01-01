@@ -71,8 +71,8 @@ def test_al_que_tenia_pocos_casos_o_en_un_anio_nuevo_si_se_le_cree():
 
     def leida(anio: int, **casos) -> ext_diaria.Diaria:
         return ext_diaria.Diaria(date(anio, 1, 5), anio, {"casos": casos}, 0)
-    ext_diaria._comprueba_que_esten(leida(2026, **{"17": [0], "20": [20]}), guardada)
-    ext_diaria._comprueba_que_esten(leida(2027, **{"17": [0], "20": [0]}), guardada)
-    ext_diaria._comprueba_que_esten(leida(2026, **{"17": [0], "20": [0]}), None)
+    ext_diaria._comprueba_que_esten(leida(2026, **{"17": [0], "20": [20]}), guardada, "dengue")
+    ext_diaria._comprueba_que_esten(leida(2027, **{"17": [0], "20": [0]}), guardada, "dengue")
+    ext_diaria._comprueba_que_esten(leida(2026, **{"17": [0], "20": [0]}), None, "dengue")
     with pytest.raises(FuenteCaida, match="Piura"):
-        ext_diaria._comprueba_que_esten(leida(2026, **{"17": [0], "20": [0]}), guardada)
+        ext_diaria._comprueba_que_esten(leida(2026, **{"17": [1], "20": [0]}), guardada, "dengue")
