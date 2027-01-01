@@ -5,8 +5,9 @@
 export const VENTANAS = [4, 1];
 /** Cuántos departamentos salen con su tubo. Los demás van en uno solo, que dice cuáles son. */
 export const TOMAS = 8;
-/** Hasta aquí, en %, se dice «casi lo usual»; y desde esta parte de lo usual, lo que unos dejaron de mandar es un cambio de origen. */
-export const CERCA = 5, CAMBIO = 0.1;
+/** Hasta aquí, en %, se dice «lo usual», y hasta donde cada alimento suele moverse si el documento lo trae en ``suele``: la papa se sale del 5 % casi siempre.
+ *  Desde CAMBIO, como parte de lo usual, lo que unos dejaron de mandar es un cambio de origen. Y quien explica menos de MAYOR no carga solo con el titular. */
+export const CERCA = 5, CAMBIO = 0.1, MAYOR = 0.5;
 /** «Por debajo de la mitad»: desde cuándo se cuenta una racha. */
 const MITAD = 0.5;
 /** Lo que pesa menos que esta parte del mayor no lleva tubo propio: sería una raya. */
@@ -56,15 +57,39 @@ export function corte(o, lista, i, n) {
   const son = lista.map((x) => medida(x, i, n)), zonas = o.departamentos.map((d) => medida(d, i, n)), sinLugar = tramo(o.sinLugar, i, n);
   const hay = entero([...zonas.map((z) => z.hay), sinLugar]), usual = entero(zonas.map((z) => z.usual)), faltaron = suma(zonas.map((z) => z.falta ?? 0));
   const orden = (campo) => zonas.filter((z) => z[campo] > 0).sort((a, b) => b[campo] - a[campo]);
-  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, bajaron: orden('falta'), subieron: orden('demas') };
+  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, demas: suma(zonas.map((z) => z.demas ?? 0)), bajaron: orden('falta'), subieron: orden('demas'), suele: o.suele?.[n] ?? [-CERCA, CERCA] };
 }
 
 /** Qué pasó, en una palabra: falta, sobra, cambió de origen o está como siempre. Lo decide la cuenta y no quien escribe la frase. */
-export function caso({ cambio, faltaron, usual }) {
+export function caso({ cambio, faltaron, usual, suele: [desde, hasta] }) {
   if (cambio === null) return 'sin-dato';
-  if (cambio < -CERCA) return 'falta';
-  if (cambio > CERCA) return 'sobra';
+  if (cambio < Math.min(-CERCA, desde)) return 'falta';
+  if (cambio > Math.max(CERCA, hasta)) return 'sobra';
   return faltaron > CAMBIO * usual ? 'otro-origen' : 'igual';
+}
+
+/** ¿Faltó en algún lugar, aunque otros lo cubrieran? */
+export const falto = (c) => ['falta', 'otro-origen'].includes(caso(c));
+/** ¿Uno solo explica la mitad o más de lo que se dejó de mandar? Si no, el titular no puede nombrar a uno. */
+export const deUno = (c) => c.bajaron[0].falta >= MAYOR * c.faltaron;
+/** De cada 10 toneladas que unos dejaron de mandar, cuántas pusieron otros. */
+export const cubierto = (c) => Math.min(10, Math.round((10 * c.demas) / c.faltaron));
+/** El feriado que cae en la semana que termina en ``fecha``: lo que entra se mueve, y una sola semana lo lee como escasez. */
+const FERIADOS = { '12-25': 'Navidad', '01-01': 'Año Nuevo' };
+export const feriado = (fecha) => Array.from({ length: 7 }, (_, k) => FERIADOS[new Date(Date.parse(fecha) - k * 864e5).toISOString().slice(5, 10)]).find(Boolean) ?? '';
+
+/** Lo usual de un nodo en una semana. ``usuales`` trae null donde no hay tres años con qué comparar: ahí no se sabe. */
+export const usualDe = ({ usuales = [], normal, hoy }, fecha) => new Map(usuales).get(fecha) ?? (fecha === hoy.fecha ? normal?.valor ?? null : null);
+/** Un salto del precio en los días de después de la última semana entera, en %: desde aquí es otra noticia, y callarlo sería contar una historia vieja. */
+const SALTO = 25;
+export function salto({ hoy, reciente: r }) {
+  const v = r && hoy.valor && r.fecha > hoy.fecha ? 100 * (r.indice / hoy.valor - 1) : 0;
+  return Math.abs(v) < SALTO ? 0 : v;
+}
+/** Un día suelto contra ese mismo día en las cinco semanas anteriores. */
+export function contraSuDia({ valor, desde, hasta }) {
+  if ([valor, desde, hasta].some((v) => (v ?? null) === null)) return 'sin-dato';
+  return valor < desde ? 'menos' : valor > hasta ? 'mas' : 'igual';
 }
 
 /** La primera semana que se puede mirar juntando ``n``. */
