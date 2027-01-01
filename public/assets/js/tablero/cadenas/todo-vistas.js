@@ -70,10 +70,11 @@ export const clave = () => html`<p class="cad-clave" data-desde="1"><span><i cla
 
 // --- Las 26 semanas ---------------------------------------------------------------------------------------------------------------
 
-/** Los meses bajo la raya del tiempo, cada uno donde empieza. */
+/** Los meses bajo la raya del tiempo, cada uno donde empieza, y al final, hoy. Uno que dura una sola semana no cabe en un teléfono: se montaba en el que sigue («julago»). */
 function meses(fechas) {
   const de = (f) => (f ? Number(f.slice(5, 7)) - 1 : null);
-  return fechas.flatMap((f, k) => (f && (k === 0 || de(f) !== de(fechas[k - 1])) ? [[k, MES[de(f)]]] : []));
+  const l = fechas.flatMap((f, k) => (!f ? [[k, 'hoy']] : k === 0 || de(f) !== de(fechas[k - 1]) ? [[k, MES[de(f)]]] : []));
+  return l.map(([k, dice], i) => html`<span${l[i + 1]?.[0] - k < 2 ? html` class="via-largo"` : ''} data-sitio-de="${k + 1}">${dice}</span>`);
 }
 /** Abajo, quién estuvo más caro cada semana y a cuántas veces lo usual: la historia, para quien no la pone a andar. Tocar un tramo lleva a su semana más alta; el de una sola semana, en un
  *  teléfono, es más angosto que un dedo: a ese se llega con la barra. */
@@ -89,7 +90,7 @@ export function tiempo(m, relevos, { en, corre }, quieto) {
   const ultimo = m.fechas.length - 1;
   return html`<div class="tod-tiempo"><div class="cad-botones">${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-paseo="corre">${corre ? 'Parar' : '▶ Ver cómo pasó'}</button>`}<b class="tod-va" aria-hidden="true">${cuando(m, en)}</b></div>
     <div class="tod-regla" data-cuadros="${m.fechas.length}"><p class="tod-de" data-desde="2">El más caro contra lo usual, semana por semana</p><div class="tod-relevo">${relevos.map((r) => tramo(r, m))}</div>
-    <input type="range" name="paseo" aria-label="Semana" min="0" max="${ultimo}" value="${en}" aria-valuetext="${cuando(m, en)}"><div class="tod-meses" aria-hidden="true">${meses(m.fechas).map(([k, mes]) => html`<span data-sitio-de="${k + 1}">${mes}</span>`)}<span data-sitio-de="${ultimo + 1}">hoy</span></div></div></div>`;
+    <input type="range" name="paseo" aria-label="Semana" min="0" max="${ultimo}" value="${en}" aria-valuetext="${cuando(m, en)}"><div class="tod-meses" aria-hidden="true">${meses(m.fechas)}</div></div></div>`;
 }
 
 /** Lo mismo en letras: con la letra al doble, en un teléfono es lo que se ve. */

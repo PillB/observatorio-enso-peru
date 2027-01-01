@@ -145,6 +145,11 @@ test('tocar un tramo del relevo lleva a su semana más alta, y la barra dice cu�
   alCuadro(e, 3, () => {}); assert.equal(e.paseo.k, null); // la última es hoy
 });
 
+test('bajo la barra va cada mes donde empieza, y el que dura una sola semana no se monta en el que sigue', () => {
+  const de = (fechas) => [...String(tiempo({ ...con().todo, fechas }, [], { en: 0, corre: false }, true)).matchAll(/<span( class="via-largo")? data-sitio-de="(\d+)">(\w+)</g)].map((m) => [m[3], Number(m[2]), Boolean(m[1])]);
+  assert.deepEqual(de(['2026-07-26', '2026-08-02', '2026-08-09', '2026-09-06', null]), [['jul', 1, true], ['ago', 2, false], ['set', 4, true], ['hoy', 5, false]]);
+});
+
 test('la historia pasa por todas las semanas, termina en hoy y dura menos de cinco segundos', () => {
   const { todo: m } = con(), ms = Array.from({ length: 500 }, (_, i) => i * 10), va = ms.map((t) => aLos(t, m));
   assert.deepEqual([...new Set(va.filter((x) => x.corre).map((x) => Math.round(x.k)))], [0, 1, 2, 3]);
