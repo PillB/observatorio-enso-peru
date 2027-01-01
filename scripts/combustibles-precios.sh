@@ -61,6 +61,12 @@ PY
 )
 baja "$ENLACE" "$TMP/evpc.xlsx"
 
+# Las cuentas de GLP por provincia salen del mismo archivo, sin otro pedido. Si fallan, lo dicen y los precios siguen igual.
+NOCHE=''
+if [ "$MIRA" = "1" ]; then NOCHE=--mira; fi
+( cd "$RAIZ/python" && "$PY" -m tools.combustibles_noche "$TMP/evpc.xlsx" ${NOCHE:+"$NOCHE"} ) ||
+  echo "AVISO: las cuentas de GLP de esta noche no se guardaron o no subieron. Los precios siguen." >&2
+
 ( cd "$RAIZ/python" && "$PY" -m tools.combustibles_precios "$TMP/evpc.xlsx" -o "$TMP/precios.json" )
 "$PY" "$RAIZ/docs/tablero/contrato/validar.py" combustibles-precios "$TMP/precios.json"
 echo "Excel: $ENLACE"

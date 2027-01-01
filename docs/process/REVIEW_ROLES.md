@@ -359,7 +359,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/estaciones/revisa.py`, `python/enso/estaciones/satelite.py`, `python/enso/estaciones/lluvia.py`, `python/enso/estaciones/registro.py`, `python/enso/estaciones/salida.py` | SEC |
 | `docs/estaciones/*` | ARC, SEC |
 | `python/tools/ajusta_lluvia.py` | DOM, DSV |
-| `python/tools/semanas_anio.py`, `python/tools/combustibles_*.py` | DOM, DSV |
+| `python/tools/semanas_anio.py`, `python/tools/combustibles_*.py`, `config/glp-noche.json` | DOM, DSV |
 | `data/rios/*`, `python/enso/estaciones/rios.py` (words about where and with how much water a river overflowed) | ADV |
 | `docs/tablero/contrato/**/*`, `python/enso/tablero/ext_base.py`, `python/enso/tablero/ext_envio.py`, `python/enso/tablero/pro_red.py` | SEC, PRL, ARC |
 | `python/enso/news*.py`, `python/enso/declaraciones.py`, `python/enso/geo_overrides.py`, `python/enso/retiradas.py`, `python/tools/retirar_nota.py`, `config/noticias-retiradas.json`, `python/enso/enlaces.py` | ADV, DOM, PRL |

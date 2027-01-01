@@ -10,7 +10,8 @@
 # (.github/scripts/tablero-vigila.cjs). Lo mismo si la revisión de estaciones
 # (estaciones.yml) lleva más de 36 horas sin renovarse en data-estaciones
 # (.github/scripts/estaciones-vigila.cjs), o si los precios de combustible no se
-# renuevan o el sitio no los recoge (.github/scripts/combustibles-vigila.cjs), o si una fuente de «Alimentos» falla hace
+# renuevan o el sitio no los recoge (.github/scripts/combustibles-vigila.cjs), o si las cuentas de GLP
+# de cada noche dejan de guardarse (.github/scripts/noche-vigila.cjs), o si una fuente de «Alimentos» falla hace
 # más de un día (.github/scripts/alimentos-vigila.cjs). También abre un issue si otro flujo
 # programado (SCHEDULED en watchdog.cjs) falló o dejó de correr.
 name: watchdog
@@ -89,6 +90,13 @@ jobs:
           script: |
             const { run } = require('./.github/scripts/combustibles-vigila.cjs');
             await run({ github, context, core, sitio: process.env.SITE_URL });
+      # Las cuentas de GLP de cada noche salen de la misma computadora, y si fallan los precios siguen: este paso es su único aviso.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        if: always()
+        with:
+          script: |
+            const { run } = require('./.github/scripts/noche-vigila.cjs');
+            await run({ github, context, core });
       # Las fuentes de «Alimentos» se revisan en tablero.yml, y una que falla no pone la corrida en rojo: aquí se abre y se cierra su incidencia.
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         if: always()
