@@ -57,15 +57,15 @@ const dibujo = (cuerpo, ancho, alto, dice) => html`<svg class="${alto === ALTO ?
 const meses = (fechas) => html`<div class="cad-meses" aria-hidden="true">${fechas.map((f, k) => html`<span>${k === 0 || f.slice(5, 7) !== fechas[k - 1].slice(5, 7) ? MES[Number(f.slice(5, 7)) - 1] : ''}</span>`)}</div>`;
 const conLoQueViene = (fechas) => [...fechas, ...Array.from({ length: FUTURO }, (_, k) => sumaDias(fechas.at(-1), 7 * (k + 1)))];
 const suRacha = (x, i) => (racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : '');
-const rotuloDelPrecio = ({ reciente: r }, dice, ultima) => html`<p class="cad-rotulo"><b>Precio al por mayor en Lima</b><small><strong>${dice || SD}</strong>, todas las variedades. En gris, lo usual de otros años${r && r.fecha > ultima ? `; el cuadro, el ${fechaCorta(r.fecha)}` : ''}</small></p>`;
-function viene({ pronostico: p, motivo, nombre }) {
-  const [hizo, ojo, paso] = loQueViene(p, motivo, conArticulo(nombre));
-  return html`<p class="cad-viene">${p && !p.publicable ? html`<span class="tb-ejemplo">En prueba</span> ` : ''}<b>Lo que viene.</b> ${hizo}<b>${ojo}</b>${paso}</p>`;
+const rotuloDelPrecio = ({ reciente: r }, dice, ultima) => html`<p class="cad-rotulo" data-desde="1"><b>Precio al por mayor en Lima</b><small><strong>${dice || SD}</strong>, todas las variedades. <span data-desde="2">En gris, lo usual de otros años${r && r.fecha > ultima ? `; el cuadro, el ${fechaCorta(r.fecha)}` : ''}</span></small></p>`;
+function viene({ pronostico: p, nombre }) {
+  const [hizo, ojo, paso] = loQueViene(p, conArticulo(nombre));
+  return html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${hizo}<b>${ojo}</b>${paso}</p>`;
 }
 /** ``x``: el lugar elegido o el total de Lima. ``a``: el alimento, con su precio y su pronóstico. ``botones``: los que mueven las semanas. */
 export function tiempo(x, a, { i, n, desde, botones }) {
   const fechas = a.origen.semanas, todas = conLoQueViene(fechas), ancho = todas.length * 10;
-  return html`<div class="cad-tiempo"><p class="cad-rotulo"><b>${nombreDe(x)}</b><small>${t(x.serie[i])} en la semana al ${fechaCorta(fechas[i])}; suele ser ${t(x.usual[i])}${suRacha(x, i)}</small></p>${dibujo(columnas(x, fechas, i, n), ancho, ALTO, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
+  return html`<div class="cad-tiempo"><p class="cad-rotulo" data-desde="1"><b>${nombreDe(x)}</b><small>${t(x.serie[i])} en la semana al ${fechaCorta(fechas[i])}; suele ser ${t(x.usual[i])}${suRacha(x, i)}</small></p>${dibujo(columnas(x, fechas, i, n), ancho, ALTO, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
     ${rotuloDelPrecio(a.precio, comparado(a.precio, fechas[i]), fechas.at(-1))}${dibujo(linea(a.precio, fechas, i, a.pronostico), ancho, ALTO_PRECIO, 'Precio al por mayor en las mismas semanas, y el usual.')}
     <div class="cad-botones">${botones}</div><div class="cad-regla">${meses(todas)}<input type="range" name="semana" aria-label="Semana" min="${desde}" max="${fechas.length - 1}" value="${i}" aria-valuetext="${semanaDe(fechas, i, n)}"></div>
     ${viene(a)}</div>`;

@@ -1,0 +1,30 @@
+# «Cómo se conecta»: lo que la pantalla no dice y hay que saber
+
+La pantalla muestra solo lo que está medido, con su fecha, su unidad, su fuente y qué es «lo usual». Lo que falta medir, lo que no pasó una prueba y lo que no se
+puede concluir va aquí. Un test revisa que ninguno de esos textos vuelva a la pantalla (`tablero-cadenas-origen.test.mjs`, «ningún texto de la pantalla habla de
+cómo se hizo»).
+
+## «¿De dónde dejó de llegar?»
+
+* **No dice por qué llegó menos.** Es una resta entre lo que mandó cada lugar y lo que suele mandar en esa época. Tampoco dice cuánto del precio se debe a lo que
+  llegó: ese enlace todavía no está medido.
+* **«Mientras tanto»** pone al lado el calor, las vías cortadas y el diésel de esas semanas. No llevan flecha, ni pregunta, ni entran por un tubo, porque su efecto
+  en este alimento no está medido. Las hipótesis están en `enlaces[].frase` del documento. La lluvia en los valles de origen no sale: su fuente no está conectada.
+* **El lugar** es desde donde se despachó la carga. Casi siempre es donde se cosechó, no siempre.
+* **El camino** de cada lugar a Lima es el más rápido en el mapa de carreteras. Nadie anotó por dónde va cada camión. Una vía cortada no es un camión detenido: puede
+  haber pase por horas, o carga que salió antes. Por eso la compuerta dice qué parte de lo usual tiene una vía cortada, nunca cuánto dejó de llegar.
+* **Un reporte de vías con más de tres días** no cierra ninguna compuerta. La pantalla dice solo de qué fecha es el último.
+* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios van en soles de cada año,
+  sin descontar la inflación. Contra el promedio, los «3,8 veces» de la papa serían 3,1, porque a fines de 2022 también estuvo cara.
+* **«Sin pronóstico»** sale cuando el del documento no es publicable. El motivo queda en `pronosticos[].motivo`.
+* **La franja de lo que viene** no es de un modelo: su centro repite el último precio. Dice cuántas veces de cada cien acertó y cómo le va en las últimas semanas.
+
+## Del mercado mayorista al puesto
+
+* **S/ 1 al por mayor suele ser S/ 1,06 en el puesto a las tres semanas** ([efectos-resultados.md](efectos-resultados.md), E7). El rango de 0,72 a 1,40 es el del
+  promedio de siete años y cinco alimentos, no el de un caso.
+* **Un caso se aparta mucho más.** En las alzas de 15 % o más en cuatro semanas (2019-2025, cinco alimentos, visitas que se traslapan), el puesto había subido entre
+  −0,26 y 1,95 soles por cada sol en 8 de cada 10 visitas.
+* **Lo que falta pasar no avisa de lo que viene.** La diferencia entre lo que subió el mayorista y lo que subió el puesto explica cerca de 1 % de lo que hace el
+  puesto en las tres semanas siguientes. Es una cuenta exploratoria del diseño, no un resultado firmado.
+* **Los dos precios no se restan.** No son de la misma variedad ni de los mismos días, y la diferencia no es la ganancia de nadie.
