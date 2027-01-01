@@ -68,6 +68,7 @@ cada alimento en épocas tranquilas (`origenes.CALMA`, 28 de junio de 2026): se 
 | El SIEA | El último precio y las toneladas de cada día, del reporte diario del MIDAGRI (`siea-reemplazo` en el estado). Uno de cada cinco reportes sale con un día o más de atraso | Las semanas, lo de cada región, el precio en el puesto y el pronóstico nuevo | Si dice «no responde», esperar. Si dice «cambió la forma», corregir `datos_siea.py`: el reemplazo da tiempo, no lo arregla |
 | El SIEA y el reporte | Lo último de los dos, con su fecha | Todo lo del mercado | Lo mismo. Son dos sitios del mismo ministerio: pueden caer juntos |
 | El BCRP | El índice de precios, del INEI | La cosecha de limón | Nada: se vuelve a preguntar en cada ronda |
+| Nadie, pero el estado dice «se retuvo: trae 3 datos y antes 4» | Lo que ya se tenía | Esa fuente | Si la fuente se cortó, nada: espera a que vuelva entera. Si el equipo cambió a propósito lo que se guarda de ella, borrar `partes/<fuente>.json` en la rama `data-cadenas`: se vuelve a leer a las pocas horas, y enseguida si se quita también su `falla` de `estado.json` |
 
 `siea-reemplazo` con `enEspera` no es una falla: no hizo falta preguntarle.
 
