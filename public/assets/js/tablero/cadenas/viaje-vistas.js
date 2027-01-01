@@ -19,7 +19,7 @@ export const causas = (v) => (v.sola ? ['via'] : ['via', 'diesel']);
 /** Cuántos píxeles mide cada 1 %, para que todo quepa en ``alto``. */
 export const escala = (v, { alto, aire }) => Math.max(0.5, (alto - (1 + causas(v).length) * aire) / (100 + causas(v).reduce((s, que) => s + v.pct[que], 0)));
 /** Una orilla que pasa por esos puntos y en cada uno va derecha. */
-const orilla = ([[x0, y0], ...l]) => l.reduce(([d, x, y], [a, b]) => [`${d}C${n1((x + a) / 2)} ${n1(y)} ${n1((x + a) / 2)} ${n1(b)} ${n1(a)} ${n1(b)}`, a, b], [`${n1(x0)} ${n1(y0)}`, x0, y0])[0];
+export const orilla = ([[x0, y0], ...l]) => l.reduce(([d, x, y], [a, b]) => [`${d}C${n1((x + a) / 2)} ${n1(y)} ${n1((x + a) / 2)} ${n1(b)} ${n1(a)} ${n1(b)}`, a, b], [`${n1(x0)} ${n1(y0)}`, x0, y0])[0];
 export const banda = (arriba, abajo) => `M${orilla(arriba)}L${orilla([...abajo].reverse())}Z`;
 /** Dónde va cada tubo a la entrada: uno bajo otro, cada uno con sus dos renglones encima. */
 function entradas(v, { k, aire }) {

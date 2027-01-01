@@ -4,6 +4,33 @@ La pantalla muestra solo lo que está medido, con su fecha, su unidad, su fuente
 puede concluir va aquí. Un test revisa que ninguno de esos textos vuelva a la pantalla (`tablero-cadenas-origen.test.mjs`, «ningún texto de la pantalla habla de
 cómo se hizo»).
 
+## Todo el camino, la pantalla que abre
+
+Responde una sola pregunta: dónde está el problema hoy, y de qué alimento. Cada alimento es una fila con cinco estaciones, en el orden de su viaje: chacra, camino, llegada a Lima, mercado
+mayorista y puesto. Tocar una lleva a su vista. Sin el `suele` de los diez precios no se ofrece, y la ruta se abre por «De dónde llega».
+
+**De dos bocetos quedó uno.** El otro era una tabla de colores de cinco por cinco. Se rechazó por tres razones. Primero, un solo color para grados, tantos por ciento y veces pide una escala común
+que nadie midió: 4,5 °C no es «más» ni «menos» que 85 %. Segundo, no se ve que algo viaja, y esta ruta se cuenta con flujos que pasan por un tubo. Tercero, no hay qué mover al contar las 26 semanas. Sus cifras
+están en la tabla de abajo. Con los dos bocetos desenfocados, los tubos perdían el cierre de la cebolla: por eso el tubo es más grueso y la parte cerrada va teñida hasta Lima.
+
+Lo que la pantalla no dice y hay que saber:
+
+* **Son dos tramos que no se tocan**, y entre ellos hay aire: lo que llega y lo que cuesta. Ninguna cuenta nuestra dice cuánto del precio es de la llegada, del calor o de la vía. El orden es el del
+  viaje, y no el de las causas.
+* **El vidrio es lo usual.** Del lado de lo que llega, el tubo entero son las toneladas usuales de cuatro semanas. Del lado del precio, la franja gris es una vez lo usual y el alto es a cuántas veces
+  está. La escala es la misma en las cinco filas y en las 26 semanas: la fija el precio más alto de todas.
+* **Qué se enciende.** Un precio, fuera de su `suele`, donde quedan 8 de cada 10 semanas corrientes. Lo que llegó, con la misma vara de «De dónde llega». La vía, desde 10 kilos de cada 100. El calor, si hay cultivo
+  en esa etapa, lo pasa y en un año usual no lo pasaría. La lluvia, si pasó su raya: entonces va en lugar del calor.
+* **El titular sale de una regla**, y cada frase compara cosas de la misma clase: arriba, el precio más caro contra lo usual; abajo, la parte más grande que falta o que viene de una vía cerrada. Si ningún
+  precio está caro, sube la llegada; si llega bien, el más barato. No hay una nota que mezcle las cinco estaciones. El marco negro señala en el dibujo lo que nombran las dos frases.
+* **Lo caro manda sobre lo barato.** El limón estuvo 60 % más barato en octubre y eso es un problema para quien lo siembra; no sale en el relevo de abajo, que solo cuenta quién estuvo más caro. Se ve en su tubo.
+* **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido y sin cifra, y al llegar a hoy aparecen los dos.
+* **La última semana y hoy no miden lo mismo.** Las semanas son del índice, que junta las variedades; hoy es el último día de la variedad que se nombra. Las dos van contra lo usual de lo suyo.
+* **La historia dura 4,7 segundos** y el titular cambia con ella. Se probó una entrada animada al abrir y no va: retrasaba un segundo la respuesta. Sin movimiento quedan la barra y el relevo, que
+  cuentan lo mismo quietos.
+* **Casi siempre habrá algo encendido.** Por construcción, 2 de cada 10 semanas corrientes quedan fuera de su `suele`, y son diez precios.
+  Por eso el titular nombra el que está más lejos, y no cuántos están encendidos.
+
 ## «¿De dónde dejó de llegar?»
 
 * **No dice por qué llegó menos.** Es una resta entre lo que mandó cada lugar y lo que suele mandar en esa época. Tampoco dice cuánto del precio se debe a lo que

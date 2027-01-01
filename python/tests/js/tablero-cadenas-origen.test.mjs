@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }, { pagina: deLaChacra }, { pagina: delViaje }, { prepara: preparaViaje }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto', 'chacra', 'viaje', 'viaje-modelo'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }, { pagina: deLaChacra }, { pagina: delViaje }, { prepara: preparaViaje }, { pagina: deTodo }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto', 'chacra', 'viaje', 'viaje-modelo', 'todo'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
 const AHORA = Date.parse('2027-01-01T12:00:00Z');
@@ -377,7 +377,7 @@ test('lo que viene dice entre qué y qué contra el último precio, y qué quier
 test('ninguna vista de la página, con el documento de hoy, habla de nuestro trabajo', () => {
   const NUESTRO = /prueba|revisi[oó]n|revisad|validaci|pendiente|no se pudo|todav[ií]a|\bmodelo|pron[oó]stico|acert[oó]|cayeron|aprobad|firmad|hip[oó]tesis|provisional|sin datos|l[ií]mite/i;
   const NUESTRO_EN_LA_CHACRA = new RegExp(NUESTRO.source.replace('l[ií]mite', 'pudo probar|estudio le[ií]do|esta regla|no se sabe'), 'i'); // ahí «límite» es lo que aguanta la planta
-  const limpia = (h) => String(h).replace(/ (?:class|data-[\w-]+|href|id)="[^"]*"/g, ''), e = conDocumento({ caja: { isConnected: true }, n: 4, meta: null, vista: 'origen' }, REAL, Date.parse(`${REAL.datosHasta}T12:00:00Z`) + 5 * 864e5);
+  const limpia = (h) => String(h).replace(/ (?:class|data-[\w-]+|href|id)="[^"]*"/g, ''), e = conDocumento({ caja: { isConnected: true }, n: 4, meta: null, vista: 'origen' }, CON_SUELE, Date.parse(`${REAL.datosHasta}T12:00:00Z`) + 5 * 864e5);
   let vistas_ = 0; const mira = (h, donde, no = NUESTRO) => { vistas_ += 1; const x = limpia(h); assert.deepEqual([donde, x.match(no)?.[0], x.match(/NaN|undefined/)?.[0]], [donde, undefined, undefined]); };
   for (const a of e.son) {
     Object.assign(e, { alimento: a.id, i: a.origen.semanas.length - 1, puesta: '', paso: -1, pasos: pasos(a, 4) });
@@ -386,6 +386,7 @@ test('ninguna vista de la página, con el documento de hoy, habla de nuestro tra
     e.paso = -1; e.puesto.fechas.forEach((_, k) => { e.va = { k, abre: 0, corre: false }; mira(delPuesto(e, { cabe: 400, fila: 38, grueso: 90, quieto: false }), `${a.id} en el puesto, visita ${k}`); });
     e.chacra?.l.find((f) => f.id === a.id)?.momentos.forEach((_, k) => { e.mes = { k, lugar: '', corre: false }; mira(deLaChacra(e, { quieto: false }), `${a.id} en la chacra, mes ${k}`, NUESTRO_EN_LA_CHACRA); });
   }
+  for (let k = 0; k < e.todo.fechas.length; k += 1) { e.paseo = { k, corre: false }; mira(deTodo(e, { alto: 60, quieto: false }), `todo el camino, cuadro ${k}`); }
   // El documento de hoy puede no traer a nadie dando la vuelta: van las cifras de la ronda del 1 de enero de 2027, y las mismas con el galón más barato.
   const DE_ENERO = { km: 992, kmLarga: 1619, antes: { fecha: '2026-02-04', valor: 14.49 }, hoy: { fecha: '2026-12-30', valor: 21.1 }, pct: { via: 63, diesel: 46, juntos: 138, extra: 29 }, centimos: { via: [2.9, 10.6], diesel: [2.1, 7.7], juntos: [6.4, 23] } };
   for (const v of [DE_ENERO, { ...DE_ENERO, hoy: { fecha: '2026-12-30', valor: 13.6 }, pct: { via: 63, diesel: -6, juntos: 53, extra: -4 }, centimos: { via: [2.9, 10.6], diesel: [-1, -0.3], juntos: [2.5, 9] } }]) {
@@ -400,7 +401,7 @@ test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hac
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
   const FIRMADAS = { 'lluvia-dice.js': /secos\.frase|ahora\.antes\??\.frase/g, 'alza.js': 'x.frase' }; // las frases del documento que se escribieron para la pantalla y vienen firmadas
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(alza|casos|origen|puesto|chacra|viaje|lluvia|reloj)/.test(x))) {
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(alza|casos|origen|puesto|chacra|viaje|lluvia|reloj|todo)/.test(x))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '').replace(FIRMADAS[f] ?? '', '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
@@ -666,6 +667,8 @@ test('en el mapa, un triángulo por provincia con corte; una que el mapa no cono
 // --- De dónde sale el documento --------------------------------------------------------------------------------------------
 
 const REAL = JSON.parse(readFileSync(new URL('../../../public/assets/tablero/cadenas/cadenas.json', import.meta.url), 'utf8'));
+/** El mismo, con hasta dónde es ordinario cada precio si no lo trae: sin eso «Todo el camino» no se ofrece. */
+const CON_SUELE = { ...REAL, nodos: REAL.nodos.map((n) => (/^(precio|consumo)-/.test(n.id) ? { suele: [0.7, 1.5], ...n } : n)) };
 const pedido = async (respuestas) => {
   const pidio = [], dijo = [], r = await trae(async (ruta) => { pidio.push(ruta); if (respuestas[ruta] instanceof Error) throw respuestas[ruta]; return structuredClone(respuestas[ruta]); }, (x) => dijo.push(x)).catch((e) => e);
   return { generado: r.generado, falla: r.message, pidio, dijo: dijo.join() };
