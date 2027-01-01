@@ -46,7 +46,7 @@ def test_cuanto_se_aparta_es_contra_la_mediana_de_ese_mes_en_cinco_anios_y_en_pa
     assert nino.se_aparta(nino.Serie("x", v, 1, False))[ENE + 11] == pytest.approx(-20.0), "de un logaritmo se resta"
 
 
-@pytest.mark.parametrize("h, atraso", [(6, 1), (9, 3)])
+@pytest.mark.parametrize("h, atraso", [(6, 1), (9, 3), (12, 1)])
 @pytest.mark.parametrize("regla", [*nino.SIMPLES, *nino.MODELOS])
 def test_nada_de_lo_que_se_supo_despues_mueve_el_pronostico(regla, h, atraso):
     """Desde enero de 2022, a seis meses es junio. Con un mes de atraso lo último que se sabe es diciembre: cambiar enero no mueve nada, y cambiar diciembre sí."""
@@ -66,7 +66,22 @@ def test_con_poca_historia_dice_lo_usual():
     aparta = np.full(nino.N, np.nan)
     aparta[ENE - 23 - 5: ENE] = 0.5
     c = nino.casos(aparta, 1, 6, np.ones(nino.N))
-    assert nino.recta(c, ENE + 5) != 0.0 and nino.recta(c, ENE) == 0.0
+    assert nino.recta(c, ENE + 1) != 0.0 and nino.recta(c, ENE) == 0.0
+
+
+def test_los_parecidos_son_de_esa_epoca_del_anio():
+    """Con el mismo calor siempre, lo que se aparta cada enero no se dice de julio. De los cinco primeros meses de verano, dos son enero."""
+    aparta = np.where(np.arange(nino.N) % 12 == 0, 1.0, 0.0)
+    c = nino.casos(aparta, 1, 6, np.ones(nino.N))._replace(de_antes=np.zeros((nino.N, 2)), calor=np.ones(nino.N))
+    assert nino.parecidos(c, ENE) == pytest.approx(2 / 8) and nino.parecidos(c, ENE + 6) == 0.0
+
+
+def test_el_mes_mas_parecido_no_se_usa_si_ese_dia_todavia_no_se_conocia():
+    """A doce meses, con uno de atraso: para enero, lo último conocido es el enero de antes. Febrero tuvo el mismo calor que va a haber, y no se sabía."""
+    aparta, calor = np.zeros(nino.N), np.zeros(nino.N)
+    aparta[ENE - 11], calor[[ENE - 11, ENE]] = 1.0, 9.0
+    c = nino.casos(aparta, 1, 12, calor)._replace(calor=calor)
+    assert nino.parecidos(c, ENE) == 0.0 and nino.parecidos(c._replace(sabido=11), ENE) > 0
 
 
 def _gana(series, modelo):

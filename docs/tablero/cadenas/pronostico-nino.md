@@ -1,6 +1,11 @@
 # ¿Saber cómo viene El Niño ayuda a pronosticar seis o nueve meses antes?
 
-Escrito el 1 de enero de 2027, **antes de correrlo con datos de verdad**. El código es `python/enso/cadenas/pronostico_nino.py`.
+**No.** Ni dándole a cada modelo el índice de la costa que de verdad hubo le gana a lo usual, en la cosecha, en lo que llega a Lima ni en lo que cuesta la comida. Con la tabla del ENFEN, que sabe menos, tampoco se publica ningún pronóstico a seis o
+nueve meses. [Las cifras](#cómo-salió) están abajo.
+
+**Esto no dice que El Niño no haga daño.** Dice que con tres El Niño de historia nadie puede decir cuánto, tantos meses antes, mejor que mirando lo que suele haber ese mes.
+
+Las reglas se escribieron el 1 de enero de 2027, antes de correrlo con datos de verdad (`a71392a78`). El código es `python/enso/cadenas/pronostico_nino.py`.
 
 ## Por qué se pregunta
 
@@ -50,7 +55,40 @@ no sirve.
 
 Ya se sabe, por series inventadas, que es una prueba difícil: con cuatro cultivos, 5 % de ruido y 20 % de daño por grado, `calido` falla la mitad que lo usual, y `parecidos` apenas 15 % menos.
 
+## Cómo salió
+
+Con el índice que de verdad hubo. Un número negativo es que falla **más** que la regla simple. Entre corchetes, el intervalo de 95 %.
+
+| Pregunta | Meses | `recta`, a 6 | a 9 | `calido`, a 6 | a 9 | `parecidos`, a 6 | a 9 |
+|---|---|---|---|---|---|---|---|
+| Lo que cuesta la comida fresca | 58 | 0,4 [−24 a 14] | 2,8 [−31 a 17] | −3,0 | 0,6 | −0,4 | −2,0 |
+| Cosecha de papa, cebolla, tomate y limón | 58 | −5,1 [−12 a 1] | −3,6 [−9 a 2] | −7,7 | −6,7 | −8,2 | −8,0 |
+| Cosecha de los otros 17 | 58 | −1,5 [−8 a 4] | −3,4 [−19 a 9] | −7,1 | −6,7 | −7,4 | −10,8 |
+| Lo que llega a Lima | 49 | −5,8 [−15 a −1] | −8,7 [−22 a −1] | −11,8 | −14,4 | −2,9 | −3,8 |
+
+* **Ninguno de los 24 llega a 5 %**, y 21 fallan más que la regla simple. Cultivo por cultivo tampoco pasa ninguno de los 21, ni de los cinco que llegan a Lima (esto se miró después).
+* **En 2026 el precio de la comida es donde peor les va:** fallan entre 52 y 149 % más que la regla simple. El índice llegó a 5,1 y lo más alto que habían visto era 4,0, en 1997: la recta se dispara.
+* **«Va a ser como el 98» tampoco ayuda:** mirar los meses más parecidos falla más que lo usual en las cuatro preguntas.
+* **Sin ningún pronóstico**, con el último índice conocido, tampoco gana nadie: lo mejor es 3,9 % en los otros 17, a seis meses [−4 a 11].
+* **Lo que llega a Lima empieza en octubre de 2016:** antes no hay tres años con que decir lo usual. De ese El Niño queda poco que aprender.
+
+### Qué se habría visto
+
+De cada 100 veces, en cuántas pasaría algún modelo si cada grado en la costa hiciera este daño en todas las series:
+
+| Daño por grado | Comida | Los cuatro | Los otros 17 | A Lima |
+|---|---|---|---|---|
+| 0 (uno que no sirve) | 0 | 0 | 0 | 0 |
+| 2 % y 5 % | 0 | 0 | 0 | 0 |
+| 10 % | 14 | 0 | 0 | 14 |
+| 20 % | 43 | 0 | 0 | 21 |
+| 30 % | 57 | 36 | 14 | 29 |
+
+**Con esta historia solo se vería un daño enorme, y a veces.** Por eso el «no» es sobre el pronóstico y no sobre el daño. Las filas de 20 y 30 % se agregaron después de ver que con 10 no alcanzaba.
+
 ## Lo que se cede
 
-* **Son tres El Niño.** Ninguno fue tan fuerte como este: el índice llegó a 5,1 en octubre de 2026 y lo más alto desde 2007 había sido la mitad. Aunque gane, para 2027 estaría diciendo algo de un calor que nunca vio.
+* **Son tres El Niño.** Ninguno fue tan fuerte como este: el índice llegó a 5,1 en octubre de 2026, y desde 2007, cuando empiezan las cosechas, no había pasado de 2,9. Aunque gane, para 2027 estaría diciendo algo de un calor que nunca vio.
 * **Son series del país entero.** El daño de una provincia puede perderse en la suma.
+* **Cuenta el calor de los cinco meses hasta la cosecha.** Le queda bien a la papa, la cebolla, el tomate y el limón. El mango florece de mayo a agosto y se cosecha de diciembre a marzo: el calor de su floración queda fuera.
+* **Solo el calor de la costa.** La lluvia y los cierres de caminos no están: a seis meses nadie los anuncia.

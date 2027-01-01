@@ -43,8 +43,8 @@ VENTANAS = {"2016 y 2017": (2016, 2017), "2023 y 2024": (2023, 2024), "2026": (2
 #: Cuántos casos de «no pasa nada» pesa lo aprendido, y con cuántos casos se empieza a aprender.
 FRENA, EMPIEZA, VECINOS = 24, 24, 5
 GANA, SUERTE = 5, 95
-#: Qué parte quitaría cada grado, para decir cuánto se alcanzaría a ver. Cero: cuántas veces pasaría uno que no sirve.
-DANOS = (0.0, 0.02, 0.05, 0.1)
+#: Qué parte quitaría cada grado, para decir cuánto se alcanzaría a ver. Cero: cuántas veces pasaría uno que no sirve. Los dos últimos se agregaron después de ver que con 10 % no alcanzaba.
+DANOS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3)
 
 
 def mes(anio: int, m: int) -> int:
@@ -279,10 +279,10 @@ def _notas(series: Sequence[Serie], calor: np.ndarray, h: int, meses: np.ndarray
 
 
 def examina(series: Sequence[Serie], indice: np.ndarray, h: int) -> tuple[list[Nota], list[Nota]]:
-    """Con el índice que de verdad hubo, y con el último que se conocía ese día."""
+    """Con el índice que de verdad hubo, y con el último que se conocía ese día. Esta segunda es solo para saberlo: no se gira, y sin esa prueba no cumple."""
     meses = meses_del_examen(indice, series)
     azar = [fallas(series, MODELOS, h, _media(x, CALOR), meses) for x in girados(indice)]
-    return _notas(series, _media(indice, CALOR), h, meses, azar), _notas(series, como_hoy(indice, h), h, meses)
+    return _notas(series, _media(indice, CALOR), h, meses, azar), [x._replace(suerte=float("nan")) for x in _notas(series, como_hoy(indice, h), h, meses)]
 
 
 def con_dano(s: Serie, calor: np.ndarray, parte: float) -> Serie:
@@ -321,8 +321,8 @@ def trae(carpeta: Path) -> None:
 
 
 def _renglon(x: Nota) -> str:
-    v = x.ventaja
-    return f"    {x.horizonte} meses  {x.modelo:10s} {100 * v.valor:+6.1f} % contra {x.contra:8s} [{100 * v.li95:+.1f}, {100 * v.ls95:+.1f}]  {x.por_ventana}  más que {x.suerte:.0f} de 100{'  CUMPLE' if x.cumple else ''}"
+    v, suerte = x.ventaja, "" if np.isnan(x.suerte) else f"  más que {x.suerte:.0f} de 100 giros"
+    return f"    {x.horizonte} meses  {x.modelo:10s} {100 * v.valor:+6.1f} % contra {x.contra:8s} [{100 * v.li95:+.1f}, {100 * v.ls95:+.1f}]  {x.por_ventana}{suerte}{'  CUMPLE' if x.cumple else ''}"
 
 
 def _dice(nombre: str, notas: Sequence[Nota]) -> None:
@@ -341,7 +341,7 @@ def main(argv: Sequence[str]) -> int:
     preguntas, indice = lee(Path(argv[1]))
     for nombre, series in preguntas.items():
         print(f"\n{nombre}: {len(meses_del_examen(indice, series))} meses")
-        for de_que, notas in zip(("Con el índice que de verdad hubo", "Con el último que se conocía, sin la prueba de los giros"), zip(*(examina(series, indice, h) for h in HORIZONTES))):
+        for de_que, notas in zip(("Con el índice que de verdad hubo", "Con el último que se conocía"), zip(*(examina(series, indice, h) for h in HORIZONTES))):
             _dice(de_que, [x for l in notas for x in l])
         print("  Si cada grado hiciera este daño, se vería: " + ", ".join(f"{100 * p:.0f} % en {se_veria(series, indice, p):.0f} de 100" for p in DANOS), flush=True)
     return 0
