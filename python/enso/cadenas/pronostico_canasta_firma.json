@@ -1,4 +1,19 @@
 {
  "modelo": "arboles+propio",
- "firma": null
+ "clase": "modelo",
+ "codigo": "e9847a79",
+ "firma": "Validación, 1 de enero de 2027",
+ "desde": "2024-01-22",
+ "hasta": "2026-11-30",
+ "origenes": 150,
+ "casos": 2696,
+ "rangos": {
+  "juntos": {"en50": 50.8, "en80": 79.5, "en90": 88.3},
+  "cada": {"03": 76.7, "04": 82.0, "05": 72.6, "06": 78.0, "07": 80.2, "09": 75.7, "10": 78.7, "11": 78.6, "12": 80.3, "13": 81.3, "14": 81.8, "15": 82.0, "16": 83.6, "17": 79.5, "18": 80.9, "19": 80.7, "20": 79.5, "23": 80.7, "25": 77.3},
+  "cumple": true
+ },
+ "ventaja": {"contra": "ultimo+propio", "valor": 9.9, "desde": 5.8, "hasta": 13.5},
+ "vence": "2027-01-25",
+ "otra": {},
+ "sinFirma": {}
 }

@@ -24,3 +24,5 @@ Cuánto costarán los alimentos básicos de 19 departamentos en las cuatro seman
 5. **Seis departamentos no están.** `Gap:` sin precio reciente o sin kilos no hay costo que pronosticar. La pantalla los nombra.
 6. **Los kilos son de 2025 y las notas, de 2022 y 2023.** `Accepted:` son los de la pantalla, que es lo que se quiere pronosticar. El costo mide precios, no lo que la gente dejó de comer.
 7. **Los datos del futuro podrían colarse.** `Fixed:` con 245 973 filas cambiadas desde el 13 de marzo de 2023, ningún pronóstico de ese lunes se movió (`test_lo_que_se_publica_desde_ese_lunes_no_cambia_el_pronostico`).
+8. **El modelo pasó su examen con datos que la ronda no guardaba.** `Fixed:` de los puestos, la ronda solo se quedaba con los de Lima, y el lunes los otros 18 departamentos habrían callado. Se vio al conectarlo, no en una prueba. Ahora el modelo y
+   la ronda filtran con la misma función, `del_puesto` (`test_de_los_departamentos_solo_lo_basico_y_del_origen_solo_los_cinco`). Lo que queda: un modelo se ensaya con la carpeta que deja la ronda, no con la del laboratorio.
