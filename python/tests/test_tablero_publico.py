@@ -341,8 +341,8 @@ def test_la_vista_del_viaje_cumple_la_misma_vara(abre):
     assert "63 % más en diésel: por el camino largo" in lee()
     assert page.locator("button[data-llave=diesel]").get_attribute("aria-pressed") == "false"
     page.evaluate("location.hash = '#/publico/cadenas'")
-    page.get_by_role("button", name="De dónde llega", pressed=True).wait_for()
-    page.get_by_role("button", name="En el camino").click()
+    page.get_by_role("button", name="Todo el camino", pressed=True).wait_for()
+    page.get_by_role("button", name="En el camino", exact=True).click()
     assert "un camión de Arequipa a Lima" in lee() and "#/publico/cadenas/cebolla/viaje" in page.url  # nadie escogió alimento: el que más pesa
 
 

@@ -80,7 +80,7 @@ export function aporte(a, probados, nodos) {
   exige(nodos.has(a.nodo) && num(a.total) && num(a.sinExplicar) && esFecha(a.desde) && esFecha(a.hasta), 'K6', `${donde} vinieron incompletos`);
   for (const p of a.partes) {
     exige(ordenados([p.li80, p.valor, p.ls80]), 'K6', `${donde}: el rango de «${p.de}» no está en orden`);
-    exige(probados.has(`${clave(p.de, p.con)}>${a.nodo}`), 'K6', `${donde} cuentan «${clave(p.de, p.con)}», y eso no está probado como efecto`);
+    exige(probados.has(`${clave(p.de, p.con)}>${a.nodo}`), 'K6', `${donde} cuentan «${clave(p.de, p.con)}», y ese par no es un efecto medido`);
   }
   const suma = a.partes.reduce((s, p) => s + p.valor, a.sinExplicar);
   exige(Math.abs(suma - a.total) <= 0.05 + 0.05 * a.partes.length, 'K6', `${donde} suman ${suma.toFixed(2)} y el cambio fue ${a.total}`);

@@ -101,7 +101,7 @@ test('un precio puede subir de una manera y bajar de otra: dos vínculos, uno po
 });
 
 test('lo que vale solo para las bajas no reparte un cambio ni dibuja una curva', () => {
-  falla('K6', (d) => { d.enlaces[0].sentido = 'baja'; d.respuestas = []; }, 'no está probado como efecto');
+  falla('K6', (d) => { d.enlaces[0].sentido = 'baja'; d.respuestas = []; }, 'ese par no es un efecto medido');
   falla('K8', (d) => { d.enlaces[0].sentido = 'baja'; d.aportes = []; }, 'no sale de un vínculo probado');
 });
 
@@ -224,7 +224,7 @@ test('una cuenta dice un costo, con sus datos y su firma, y no reparte un cambio
   for (const mal of [{ fuente: undefined }, { fuente: { cita: 'MTC', url: 'ejemplo' } }, { firma: ' ' }]) falla('K3', va(mal), 'con qué datos');
   for (const frase of ['Un diésel más caro agrega 2 céntimos a un kilo', 'Un diésel más caro sube el costo y el precio']) falla('K5', va({ frase }), 'cuenta del costo');
   falla('K8', (d) => { va()(d); Object.assign(d.respuestas[0], { de: 'abasto', a: 'precio', evidencia: 'cuenta' }); }, 'cuál de los dos');
-  falla('K6', (d) => { va()(d); d.aportes[0].nodo = 'precio'; d.aportes[0].partes[0].de = 'abasto'; }, 'no está probado');
+  falla('K6', (d) => { va()(d); d.aportes[0].nodo = 'precio'; d.aportes[0].partes[0].de = 'abasto'; }, 'no es un efecto medido');
 });
 
 test('los aportes y lo que no se explica suman el cambio', () => {
