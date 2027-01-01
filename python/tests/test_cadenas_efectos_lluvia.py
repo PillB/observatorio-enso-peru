@@ -129,6 +129,17 @@ def test_lo_expuesto_hoy_es_lo_que_suele_mandar_en_ese_mes_cada_lugar_con_lluvia
     assert ahora["nuncaVisto"] == (parte > ahora["masVisto"])
 
 
+@pytest.mark.parametrize("con_tormenta, sale", [("imerg", 50), ("pisco", 0)])
+def test_lo_mas_que_se_vio_lo_vio_el_mismo_satelite_que_mira_hoy(tmp_path, monkeypatch, con_tormenta, sale):
+    """Una sola tormenta en las dos provincias, en diciembre de 2021, que ve una sola de las dos fuentes. Mandan 30 y 20 de cada 100 toneladas."""
+    monkeypatch.setattr(campo, "ALIMENTOS", ("papa",))
+    _carpeta(tmp_path, ())
+    for fuente, desde in (("pisco", date(1990, 1, 1)), ("imerg", date(2000, 1, 3))):
+        lunes = [desde + timedelta(days=7 * k) for k in range((date(2026, 12, 21) - desde).days // 7 + 1)]
+        _escribe(tmp_path / f"clima-lluvia-{fuente}-alimento.csv.gz", [(f"lluvia.total.{fuente}-papa", p, x, 90 if fuente == con_tormenta and x == date(2021, 12, 13) else 1) for p in MANDAN for x in lunes])
+    assert hoy.que_hace_dano(tmp_path)["papa"]["masVisto"] == sale
+
+
 def test_a_diario_sale_danina_la_misma_semana_que_en_el_estudio(tmp_path, monkeypatch):
     """Semana por semana de 2020, con una lluvia que en verano es cuatro veces mayor: lo que es raro en agosto no lo es en febrero."""
     monkeypatch.setattr(campo, "ALIMENTOS", ("papa",))

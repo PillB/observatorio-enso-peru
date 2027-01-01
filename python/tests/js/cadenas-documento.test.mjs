@@ -782,6 +782,32 @@ test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un 
   assert.deepEqual([dice(-0.4, 6)[1], dice(-0.6, 6)[1], dice(-5, 0.3)[1], dice(-5, 0.5)[1]], ['de 2 % menos a 8 % más', 'de 1 % menos a 6 % más', 'de 7 % menos a 2 % más', 'de 5 % menos a 1 % más']);
 });
 
+test('un cierre por protesta: los días y las semanas juntos, con todas las ciudades y sin contar solo el peor caso', async () => {
+  const ciudades = [['Una', 30], ['Dos', 12], ['Tres', 5], ['Cuatro', -5]].map(([nombre, valor]) => ({ nombre, valor }));
+  const DIAS = { frase: 'Con pocos días, no se ve que suba.', evidencia: 'no-se-ve', valor: 0.3, rango: [-0.6, 1.3], episodios: 4, ciudades: 9, desde: '2019-01', hasta: '2025-12' };
+  const SEMANAS = { frase: 'Con el sur bloqueado, subió en Una 30 % más que en otras. En Tres, casi lo mismo.', evidencia: 'cuenta', bloqueadas: 5, ciudades, sinInformar: ['Cinco'], desde: '2022-10', hasta: '2026-12' };
+  const cierre = (x = {}) => ({ id: 'protesta', firma: 'otro programa', fuentes: [{ institucion: 'MTC', url: 'https://ejemplo.pe' }], dias: DIAS, semanas: SEMANAS, ...x });
+  const pon = (...l) => (d) => { d.bloqueos = l; }, dias = (x) => cierre({ dias: { ...DIAS, ...x } }), semanas = (x) => cierre({ semanas: { ...SEMANAS, ...x } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K19', pon(x), palabra));
+  for (const bien of [[], [cierre()], [dias({ rango: [0, 1.3] })], [semanas({ frase: SEMANAS.frase.replace('Tres', 'Cuatro') })], JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/bloqueos.json', import.meta.url))).bloqueos]) assert.doesNotThrow(con(pon(...bien)));
+  falla('K19', pon(cierre(), cierre()), 'dos veces');
+  falla('K19', pon(cierre(), cierre({ id: 'otro' })), 'una sola vez');
+  noPasa('van juntos', cierre({ dias: undefined }), cierre({ semanas: null }), cierre({ nota: 'ojo' }), dias({ comoMucho: 2 }), semanas({ sinInformar: undefined, callaron: [] }));
+  noPasa('de quién son', cierre({ firma: ' ' }), cierre({ fuentes: [] }), cierre({ fuentes: [{ institucion: 'MTC' }] }));
+  noPasa('de qué mes', dias({ desde: '2019' }), dias({ hasta: '2018-12' }), semanas({ hasta: '2027-01' }), semanas({ hasta: '2022-13' }));
+  noPasa('deja fuera el cero', dias({ evidencia: 'asociacion' }), dias({ rango: [0.1, 1.3] }), dias({ valor: 1.4 }), dias({ episodios: 3 }), dias({ ciudades: null }));
+  for (const frase of ['Con pocos días, todo sigue igual.', 'Con pocos días, no se ve, pero sube.', 'No se ve que suba más de 2 %.', 'No se ve: las protestas encarecen.']) falla('K5', pon(dias({ frase })), 'no lo dice así');
+  noPasa('todas las ciudades', semanas({ evidencia: 'efecto' }), semanas({ bloqueadas: 6 }), semanas({ ciudades: ciudades.toReversed() }), semanas({ sinInformar: ['Una'] }), semanas({ ciudades: ciudades.with(1, { nombre: 'Dos', valor: 12.4 }) }), semanas({ ciudades: ciudades.with(1, { nombre: '', valor: 12 }) }));
+  noPasa('casi no subió', ...['Una 35 % más. En Tres, lo mismo.', 'Dos 12 % más. En Tres, lo mismo.', 'Una 30 % más.', 'Una 30 % más. En Dos, menos.'].map((frase) => semanas({ frase })));
+  falla('K12', pon(semanas({ frase: `Cifra provisional. ${SEMANAS.frase}` })), 'habla del trabajo');
+});
+
+test('un corte es de una protesta solo si el reporte lo dice: callado no se marca', () => {
+  const marca = (protesta) => (d) => { d.caminos[0].origenes[0].cortes = [{ ...CORTE, protesta }]; };
+  assert.doesNotThrow(con(marca(true)));
+  for (const malo of [false, 'quizá']) falla('K11', marca(malo), 'sin vía, provincia, motivo');
+});
+
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
   falla('K1', (d) => { d.schema = 'tablero-cadenas/2'; });
   falla('K1', (d) => { delete d.demo; }, 'ejemplo');

@@ -102,6 +102,23 @@ def test_el_kilometro_es_el_de_la_via_nacional_y_no_el_de_la_concesion(suyo, sec
     assert _reporte(km_inicio=suyo, sector=sector).km == km
 
 
+@pytest.mark.parametrize("evento,ocurrencia,es,origen", [(*x, "Acción humana") for x in [
+    ("Obstrucción por disturbio social/huelga/paro", "", True), ("", "Debido a la huelga indefinida de transportistas se interrumpió el tránsito.", True),
+    ("", "Debido al Paro Nacional los manifestantes cerraron la vía.", True), ("", "Debido al paro de 48 horas, se interrumpió el tránsito.", True),
+    ("Accidente de tránsito", "Debido al despiste de un semirremolque se paró el tránsito.", False), ("Vandalismo / Daño por negligencia a terceros", "Debido a la acción humana registrada en el sector.", False),
+    ("Huaico", "El bloqueo de la vía por un derrumbe interrumpió el paso. El conductor no paro a tiempo.", False), ("", "", False)]] + [("", "", True, "Conflicto social")])
+def test_un_corte_es_de_una_protesta_solo_si_el_reporte_lo_dice(evento, ocurrencia, es, origen):
+    """«Acción humana» junta protestas con choques y daños: con esa palabra sola no se sabe, y no se marca."""
+    corte = _reporte(evento=evento, origen=origen, ocurrencia=ocurrencia)
+    assert corte.protesta is es
+    camino = c.Camino({corte.lugar: frozenset([corte.via])}, [corte.punto, corte.punto])
+    assert [x.get("protesta", "callado") for x in c._en_la_usual([camino], [corte])] == [True if es else "callado"]
+
+
+def test_ningun_corte_del_31_de_diciembre_es_de_una_protesta():
+    assert not any(x.protesta for estado in ("interrumpido", "restringido") for x in c.cortes(VIAS, estado)[0])
+
+
 def test_un_corte_sin_via_o_sin_provincia_se_cuenta_aparte():
     crudo = VIAS.replace("PE-1N,", ",").replace("100902", "")
     hay, sin = c.cortes(crudo)
