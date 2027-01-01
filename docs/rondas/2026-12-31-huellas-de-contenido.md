@@ -41,12 +41,12 @@ Perú, IMARPE: 25 fallas entre octubre y diciembre). Ya comprueban la regla y no
 | Un ZIP con una ficha cambiada pasa por igual | Fixed: `test_un_zip_con_otros_datos_detiene_la_construccion_y_no_toca_el_manifiesto` |
 | El manifiesto de hoy no tiene la huella del contenido, y se da por igual lo que no se sabe | Fixed: `test_sin_la_huella_del_contenido_anterior_se_detiene` |
 | Actualizar Python cambia todas las huellas | Fixed: `test_otra_version_de_python_no_cambia_la_huella` |
-| Alguien usa esta huella donde importa que el archivo no se haya tocado | Trade-off T1072 |
+| Alguien usa esta huella donde importa que el archivo no se haya tocado | Trade-off T1912 |
 
 ## Compensaciones
 
 | N.° | Decisión | Costo | Por qué se acepta |
 |---|---|---|---|
-| T1070 | Las tres huellas cambian una vez al publicar esto | Una relectura del comunicado y de los reportes del COEN, y una cuenta entera del SINADEF (690 MB) cuando la Mac actualice el kit | Es lo mismo que pasa hoy con cualquier edición de esos programas |
-| T1071 | El primer DesInventar que se baje se detiene una vez más | Hay que aceptarlo a mano, o esperar la cosecha, que lo anota | Nadie guardó qué traía el ZIP del 26-10; darlo por igual sería inventarlo |
-| T1072 | Las dos clases de huella conviven | Quien agrega una tiene que elegir | La regla de AGENT.md dice cuál: exacta para probar que nadie lo tocó; de contenido para saber si cambió algo que importa |
+| T1910 | Las tres huellas cambian una vez al publicar esto | Una relectura del comunicado y de los reportes del COEN, y una cuenta entera del SINADEF (690 MB) cuando la Mac actualice el kit | Es lo mismo que pasa hoy con cualquier edición de esos programas |
+| T1911 | El primer DesInventar que se baje se detiene una vez más | Hay que aceptarlo a mano, o esperar la cosecha, que lo anota | Nadie guardó qué traía el ZIP del 26-10; darlo por igual sería inventarlo |
+| T1912 | Las dos clases de huella conviven | Quien agrega una tiene que elegir | La regla de AGENT.md dice cuál: exacta para probar que nadie lo tocó; de contenido para saber si cambió algo que importa |
