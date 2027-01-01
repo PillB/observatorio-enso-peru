@@ -62,7 +62,7 @@ test('plegadas, las secciones dicen lo más lleno', () => {
   assert.match(plano(s['cam-mapa'].cuerpo), /No llegó el mapa \(HTTP 500\)/);
 });
 
-const essalud = (codigo, ocupadas, camas, mes = 'noviembre de 2026') => ({ ...cama(codigo, ocupadas, camas, 'essalud-camas-ocupadas'), nombre: `Camas de EsSalud ocupadas en promedio en ${mes}`, fuente: 'essalud-camas' });
+const essalud = (codigo, ocupadas, camas, mes = 'noviembre de 2026') => ({ ...cama(codigo, ocupadas, camas, 'essalud-camas-ocupadas'), nombre: `Camas de EsSalud ocupadas en promedio en ${mes}`, fuente: 'essalud-camas', datosHasta: '2026-12-01T04:59:59Z' });
 const CON_ESSALUD = [...DIA, essalud('PE', 800, 1000), essalud('15', 450, 500), essalud('07', 30, 100), essalud('23', 9, 8)];
 
 test('EsSalud va aparte, con su mes, y no se suma con las camas del MINSA', () => {

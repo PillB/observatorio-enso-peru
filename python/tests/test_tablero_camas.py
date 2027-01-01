@@ -27,8 +27,23 @@ def test_las_cuentas_con_node():
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
+def con_essalud(dia: dict) -> dict:
+    """El documento del 29 de diciembre con las camas de EsSalud de noviembre: 9000 en el país, 360 en cada departamento, con 300 ocupadas."""
+    mes, base = "2026-12-01T04:59:59Z", next(i for i in dia["externo"]["indicadores"] if i["id"] == "camas-disponibles:PE")
+    ficha = next(f for f in dia["externo"]["fuentes"] if f["id"] == "minsa-camas-dengue")
+    dia["externo"]["fuentes"].append({**ficha, "id": "essalud-camas", "institucion": "EsSalud", "datosHasta": mes, "maxAtrasoHoras": 1488, "url": "https://www.gob.pe/institucion/essalud/"})
+    for codigo in ("PE", *(f"{n:02}" for n in range(1, 26))):
+        ambito = base["ambito"] if codigo == "PE" else {"nivel": "departamento", "codigo": codigo, "nombre": codigo}
+        ocupadas, todas = (7500, 9000) if codigo == "PE" else (300, 360)
+        dia["externo"]["indicadores"].append({**{k: v for k, v in base.items() if k not in ("serie", "acumula", "anterior", "enlace")}, "id": f"essalud-camas-ocupadas:{codigo}", "ambito": ambito, "valor": ocupadas,
+                                              "denominador": todas, "nombre": "Camas de EsSalud ocupadas en promedio en noviembre de 2026", "fuente": "essalud-camas", "datosHasta": mes})
+    return dia
+
+
 @pytest.fixture
 def pagina(abre, dia_29):  # noqa: F811
+    con_essalud(dia_29)
+
     def _pagina(ancho=1366, alto=768, estilo=None, ahora=EL_29):
         page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=ahora)
         if estilo:
@@ -124,3 +139,15 @@ def test_plegar_y_quitar_se_anuncia_y_vuelve(pagina):
 def test_un_dia_despues_sin_datos_nuevos_dice_que_esta_atrasado(pagina):
     page = pagina(ahora=datetime(2026, 12, 31, 18, 20, tzinfo=timezone.utc))
     expect(page.locator(".cam-titulo [role=status]")).to_contain_text("Dato atrasado")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
+def test_las_camas_de_essalud_van_con_su_mes_y_no_cambian_las_del_minsa(pagina, dia_29, ancho, alto):  # noqa: F811
+    page = pagina(ancho, alto)
+    assert texto(page.locator(f"{CAJA} .cam-pais")).startswith(ocupadas(dia_29, "camas-disponibles", "PE"))
+    assert "83 % 7500 de 9000 camas ocupadas, en promedio en noviembre de 2026" in re.sub(r"\s+", " ", texto(page.locator(f"{CAJA} .cam-essalud")))
+    lima = page.locator(f"{CAJA} .cam-zona", has_text="Lima y Callao")
+    assert "EsSalud, noviembre de 2026 83 % 600 de 720" in re.sub(r"\s+", " ", texto(lima))
+    assert page.locator(f"{TABLA} [data-fila='23'] td").count() == 4
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
