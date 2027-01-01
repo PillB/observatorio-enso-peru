@@ -13,19 +13,19 @@ const menos = (a, b) => (a === null || b === null ? null : a - b);
 /** Cuánto cambió cada punta entre el día de partida y ``fecha``. */
 export const enDia = (a, fecha) => ({ mayor: menos(hasta(a.visitas.mayor, fecha), hasta(a.visitas.mayor, a.desde)), puesto: menos(hasta(a.visitas.puesto, fecha), hasta(a.visitas.puesto, a.desde)) });
 
-const pronosticoDe = ({ pronosticos }, nodo) => pronosticos.find((p) => p.nodo === nodo && p.publicable) ?? null;
-function alimento(doc, { id, nombre }) {
+function alimento(doc, { id, nombre }, suPronostico) {
   const nodo = doc.nodos.find((n) => n.id === `consumo-${id}`), r = nodo?.reciente, mayor = doc.nodos.find((n) => n.id === `precio-${id}`);
   if (!r?.antes || !nodo.visitas) return null;
-  const a = { id, nombre, nodo, mayor, r, visitas: nodo.visitas, desde: r.antes.fecha, hasta: r.fecha, pronostico: pronosticoDe(doc, nodo.id) };
+  const a = { id, nombre, nodo, mayor, r, visitas: nodo.visitas, desde: r.antes.fecha, hasta: r.fecha, pronostico: suPronostico(nodo) };
   return { ...a, ...Object.fromEntries(Object.entries(enDia(a, r.fecha)).map(([k, v]) => [`cambio${k}`, v])) };
 }
 /** Las fechas que se pueden mirar: las visitas de cualquiera, desde cuatro semanas antes. El primer día todo está en cero. */
-const visitasDe = (l) => [...new Set(l.flatMap((a) => a.visitas.puesto.map(([f]) => f).filter((f) => f >= a.desde && f <= a.hasta)))].sort();
+const visitasDe = (l) => [...new Set(l.flatMap((a) => a.visitas.puesto.map(([f]) => f).filter((f) => f >= a.desde)))].sort();
 /** Los alimentos con precio en el puesto, del que más subió ahí al que más bajó, siempre en ese orden: si cambiaran de sitio al pasar los días, no se vería
- *  cuál se movió. ``doc`` sin ninguno da null, y la pantalla no ofrece esta vista. */
-export function prepara(doc, alimentos) {
-  const l = alimentos.map((a) => alimento(doc, a)).filter(Boolean).sort((a, b) => (b.cambiopuesto ?? -Infinity) - (a.cambiopuesto ?? -Infinity));
+ *  cuál se movió. ``suPronostico(nodo)``: el que se puede mostrar, o null. ``doc`` sin ninguno da null, y la pantalla no
+ *  ofrece esta vista. */
+export function prepara(doc, alimentos, suPronostico) {
+  const l = alimentos.map((a) => alimento(doc, a, suPronostico)).filter(Boolean).sort((a, b) => (b.cambiopuesto ?? -Infinity) - (a.cambiopuesto ?? -Infinity));
   return l.length ? { l, fechas: visitasDe(l), enlaces: doc.enlaces.filter((e) => e.de === 'precio-cinco' && e.a === 'consumo-cinco' && e.efecto) } : null;
 }
 

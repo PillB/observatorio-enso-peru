@@ -3,12 +3,12 @@
 import { html } from '../../lib/dom.js';
 import { fechaCorta, rangoDeDias } from '../tiempo.js';
 import { vencido } from './origen-caminos.js';
-import { loQueViene, loUsual } from './origen-dice.js';
-import { conArticulo } from './origen-nombres.js';
+import { loUsual } from './origen-dice.js';
+import { viene } from './origen-semanas.js';
 import { fuente } from './origen-vistas.js';
 import { cuando, enPromedio, enVoz, pregunta, segunda, titular } from './puesto-dice.js';
 import { enDia, entre, escala } from './puesto-modelo.js';
-import { clave, filas, lineas, tabla, visitas } from './puesto-vistas.js';
+import { clave, filas, lineas, tabla, VECES, visitas } from './puesto-vistas.js';
 
 /** Nada se mueve más de cinco segundos seguidos (efectos.md, regla 2): los días, y luego la franja de lo que viene. */
 const DIAS = 4000, FRANJA = 800;
@@ -27,16 +27,12 @@ export function momento(e) {
 
 const mueve = (que, texto, clase, { nombre = '', apagado = false } = {}) => html`<button type="button" class="tb-btn ${clase}" data-visita="${que}" ${nombre ? html`aria-label="${nombre}"` : ''} ${apagado ? html`aria-disabled="true"` : ''}>${texto}</button>`;
 function botones(e, m, quieto) {
-  const ver = e.va.corre ? mueve('fin', 'Parar', 'tb-btn-1') : mueve('corre', '▶ Ver cómo pasó', 'tb-btn-1');
+  const ver = mueve('corre', e.va.corre ? 'Parar' : '▶ Ver cómo pasó', 'tb-btn-1'); // el mismo botón: si fuera otro, al tocarlo se perdería el foco
   return html`<div class="cad-botones">${quieto ? '' : ver}${mueve('-1', '‹', 'cad-flecha', { nombre: 'Visita anterior', apagado: m.i === 0 })}${mueve('1', '›', 'cad-flecha', { nombre: 'Visita siguiente', apagado: m.alFinal })}</div>`;
 }
 function dice(a, m) {
   const x = enDia(a, m.fecha), [grande, cifra] = titular(a, m.fecha, m.alFinal), g = m.alFinal ? cuando(a) : '';
   return html`<h2 class="cad-pregunta">${pregunta(a)}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}${cifra ? ',' : '.'}</strong> ${cifra ? `${cifra}.` : ''}</p><p class="cad-segunda" data-desde="1"><strong>${segunda(a, x, m.fecha, m.alFinal)}</strong> <span data-desde="2">${g}</span></p>`;
-}
-function viene(a) {
-  const [hasta, hizo, ojo, paso] = loQueViene(a.pronostico, conArticulo(a.nombre), a.r);
-  return html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${hasta}${hizo}<b>${ojo}</b>${paso}</p>`;
 }
 /** Lo que oye quien no ve la pantalla cambia al llegar, no en cada visita del camino. */
 function alOido(e, a, m) {
@@ -48,7 +44,7 @@ export function pagina(e, { cabe, fila, grueso, quieto, ahora = Date.now() }) {
   const p = e.puesto, a = elegido(e), m = momento(e), viejo = vencido(a.r, a.nodo.maxDias, ahora), prom = enPromedio(p.enlaces);
   return html`<section class="tb-panel cad-panel pue-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${m.i ? rangoDeDias({ desde: a.desde, hasta: m.fecha }) : fechaCorta(m.fecha)}${viejo ? html` <span class="cad-hace">hace ${Math.floor((ahora - Date.parse(`${a.r.fecha}T05:00:00Z`)) / DIA)} días</span>` : ''}</p>${dice(a, m)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, m)}</p>
     ${filas(p, m, escala(p, { cabe, fila, grueso }))}${clave(m.viene)}
-    <div class="pue-pie">${botones(e, m, quieto)}${lineas(a, m)}</div>${viene(a)}${prom ? html`<p class="cad-viene" data-desde="2">${prom}</p>` : ''}</section>
+    <div class="pue-pie">${botones(e, m, quieto)}${lineas(a, m)}</div>${viene({ ...a, precio: a.nodo, veces: VECES })}${prom ? html`<p class="cad-viene" data-desde="2">${prom}</p>` : ''}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad.</p>${visitas(a)}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Precios en los mercados de Lima, hasta el ${fechaCorta(a.hasta)}.</p>`;
 }
@@ -76,16 +72,15 @@ export function juega(e, pinta, reloj = requestAnimationFrame) {
   reloj(cuadro);
 }
 const para = (e) => { e.turno = null; };
+/** Al salir de la vista o cambiar de documento, lo que se estaba contando se acaba. */
+export const aQuieto = (e) => { para(e); e.va = QUIETO; };
 /** Una visita antes o después de la que se lee. La última es la de hoy, y con ella vuelve lo que viene. */
 function pasa(e, cuantas) {
   const i = Math.max(0, Math.min(ultima(e), momento(e).i + cuantas));
-  e.va = i === ultima(e) ? QUIETO : { k: i, abre: 1, corre: false };
+  e.va = i === ultima(e) ? QUIETO : { k: i, abre: 0, corre: false };
 }
 export const MUEVE = {
-  corre: (e, pinta) => juega(e, pinta),
-  fin: (e, pinta) => { para(e); e.va = QUIETO; pinta(); },
+  corre: (e, pinta) => { if (e.va.corre) { aQuieto(e); pinta(); } else juega(e, pinta); },
   1: (e, pinta) => { para(e); pasa(e, 1); pinta(); },
   '-1': (e, pinta) => { para(e); pasa(e, -1); pinta(); },
 };
-/** Al salir de la vista o cambiar de documento, lo que se estaba contando se acaba. */
-export const aQuieto = (e) => { para(e); e.va = QUIETO; };

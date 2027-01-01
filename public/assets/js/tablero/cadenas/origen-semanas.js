@@ -3,9 +3,9 @@
 import { html } from '../../lib/dom.js';
 import { fechaCorta, MES, rangoDeDias, sumaDias } from '../tiempo.js';
 import { anos } from './origen-anos.js';
-import { comparado, loQueViene, SD, t } from './origen-dice.js';
+import { comparado, loQueViene, loUsualQueViene, SD, t } from './origen-dice.js';
 import { cabe, racha, usualDe } from './origen-modelo.js';
-import { conArticulo, nombreDe } from './origen-nombres.js';
+import { nombreDe } from './origen-nombres.js';
 
 const ALTO = 44, ALTO_PRECIO = 64;
 /** Las semanas que vienen caben en la misma tira: el pronóstico sigue a la línea y no es otra figura. */
@@ -59,8 +59,9 @@ const techo = (v, usual, nodo, p) => 1.08 * Math.max(...[...v, ...usual, nodo.re
 function linea(nodo, fechas, i, p) {
   const en = new Map(nodo.serie), v = fechas.map((f) => en.get(f) ?? null), usual = [...fechas.map((f) => usualDe(nodo, f)), ...(nodo.usualesQueVienen ?? []).slice(0, FUTURO).map(([, q]) => q)], tope = techo(v, usual, nodo, p), y = (q) => ALTO_PRECIO * (1 - q / tope), fin = fechas.length - 1;
   const despues = html`${trazo('cad-linea', raya(v, y, i, fin))}${p ? abanico(p, fin, y) : ''}`, ultimo = ultimoDia(nodo, fechas);
+  const hilo = ultimo && v[fin] !== null ? trazo(`cad-linea cad-hilo${i < fin ? ' cad-luego' : ''}`, `M${enX(fin)} ${y(v[fin]).toFixed(1)}L${ultimo.map((q, j) => (j ? y(q) : q).toFixed(1)).join(' ')}`) : ''; // sin él, el cuadro de un salto se leía como lo que viene
   return {
-    cuerpo: html`${trazo('cad-suelo', suelo(usual, y))}${trazo('cad-usual', raya(usual, y, 0, usual.length - 1))}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,
+    cuerpo: html`${trazo('cad-suelo', suelo(usual, y))}${trazo('cad-usual', raya(usual, y, 0, usual.length - 1))}${hilo}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,
     marcas: [...(ultimo ? [[ultimo[0], y(ultimo[1]), `cad-cuadro${i < fin ? ' cad-luego' : ''}`]] : []), ...(v[i] === null ? [] : [[enX(i), y(v[i]), 'cad-punto']])],
   };
 }
@@ -80,13 +81,11 @@ const losAnos = ({ normal }) => (normal?.anos ? `de ${normal.anos.join(' a ')}` 
 function claveDelPrecio({ precio, pronostico: p }, ultima) {
   const r = precio.reciente;
   const puntos = p && (p.clase === 'simple' ? `los puntos siguen el precio del ${fechaCorta(p.corte)}` : 'los puntos, lo más probable');
-  return [`En gris, lo usual ${losAnos(precio)}`, r && r.fecha > ultima && `el cuadro, el ${fechaCorta(r.fecha)}`, puntos].filter(Boolean).join('; ');
+  return [`En gris, lo usual ${losAnos(precio)}${loUsualQueViene(precio)}`, r && r.fecha > ultima && `el cuadro, el ${fechaCorta(r.fecha)}`, puntos].filter(Boolean).join('; ');
 }
 const rotuloDelPrecio = (a, fecha, ultima) => html`<p class="cad-rotulo" data-desde="1"><b>Precio al por mayor en Lima</b><small>Semana al ${fechaCorta(fecha)}: <strong>${comparado(a.precio, fecha) || SD}</strong>, todas las variedades. <span data-desde="2">${claveDelPrecio(a, ultima)}.</span></small></p>`;
-function viene({ pronostico: p, nombre, precio }) {
-  const [hasta, hizo, ojo, paso] = loQueViene(p, conArticulo(nombre), precio.reciente);
-  return html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${hasta}${hizo}<b>${ojo}</b>${paso}</p>`;
-}
+/** ``precio``: el nodo del precio, al por mayor o en el puesto. Sin pronóstico no hay renglón. */
+export const viene = ({ pronostico: p, precio, veces }) => (p ? html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${loQueViene(p, precio.reciente, veces)}</p>` : '');
 /** ``x``: el lugar elegido o el total de Lima. ``a``: el alimento, con su precio y su pronóstico. ``botones``: los que mueven las semanas. */
 export function tiempo(x, a, { i, n, desde, botones }) {
   const fechas = a.origen.semanas, todas = conLoQueViene(fechas), ancho = todas.length * 10, precio = linea(a.precio, fechas, i, a.pronostico);

@@ -36,20 +36,21 @@ function primerLugar(o, cortes) {
   if (o.departamentos.some((d) => d.lugar === deLaVia)) return deLaVia;
   return falto(c) ? c.bajaron[0].lugar : '';
 }
-/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. */
-const suPronostico = ({ pronosticos }, precio) => pronosticos.find((p) => p.nodo === precio && p.publicable) ?? null;
+/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Y vence como el precio del que sale: con sus semanas ya pasadas
+ *  no es «lo que viene». */
+const suPronostico = ({ pronosticos }, nodo, ahora) => pronosticos.find((p) => p.nodo === nodo.id && p.publicable && !vencido({ fecha: p.corte }, nodo.maxDias, ahora)) ?? null;
 /** Sus caminos y lo que tienen cortado. De un reporte vencido queda lo último que dijo, sin alarma y con su fecha: que desaparezca se lee como que se arregló. */
-function susVias({ caminos, nodos }, abasto, ahora) {
-  const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora), x = cortadas(camino);
+function susVias({ caminos, nodos }, { nodo: abasto, departamentos }, ahora) {
+  const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora), x = cortadas(camino, departamentos);
   return { camino, cortes: viejo ? null : x, vencidos: viejo ? x : null, vias: fuente };
 }
 /** Una semana con días sin reportar llega sin valor y sin fecha: la fecha es la de su semana. */
 const fechado = (n) => (n.hoy.fecha ? n : { ...n, hoy: { ...n.hoy, fecha: n.serie.at(-1)[0] } });
 export function prepara(doc, origen, ahora = Date.now()) {
-  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => fechado(doc.nodos.find((n) => n.id === x)), nodo = de(origen.nodo), vias = susVias(doc, origen.nodo, ahora);
+  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => fechado(doc.nodos.find((n) => n.id === x)), nodo = de(origen.nodo), vias = susVias(doc, origen, ahora), precio = de(`precio-${id}`);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
-  return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], pasado: vencido(nodo.hoy, nodo.maxDias, ahora), hace: Math.floor((ahora - Date.parse(`${nodo.hoy.fecha}T05:00:00Z`)) / DIA), precio: de(`precio-${id}`), primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
-    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: doc.nodos.find((n) => n.id === e.de) })), pronostico: suPronostico(doc, `precio-${id}`) };
+  return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], pasado: vencido(nodo.hoy, nodo.maxDias, ahora), hace: Math.floor((ahora - Date.parse(`${nodo.hoy.fecha}T05:00:00Z`)) / DIA), precio, primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
+    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: doc.nodos.find((n) => n.id === e.de) })), pronostico: suPronostico(doc, precio, ahora) };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
@@ -78,11 +79,11 @@ const vistas = (e) => (e.puesto ? html`<div class="tb-periodo" role="group" aria
 const mandos = (e) => html`<div class="cad-mandos">${vistas(e)}<div class="tb-periodo" role="group" aria-label="Alimento">${e.son.map(pestana(e))}</div><div class="tb-periodo" role="group" aria-label="Cuántas semanas se juntan">${VENTANAS.map((n) => html`<button type="button" data-ventana="${n}" aria-pressed="${String(n === e.n)}">${VENTANA[n]}</button>`)}</div></div>`;
 
 /** El total de Lima o el lugar elegido, con sus 26 semanas. */
-function mirado(a, e) {
+export function mirado(a, e) {
   const x = [...a.lista, ...a.origen.departamentos].find((y) => y.lugar === e.puesta);
   if (x) return x;
   const en = new Map(a.nodo.serie), usual = (i) => a.origen.departamentos.reduce((s, d) => (d.usual[i] === null ? s : (s ?? 0) + d.usual[i]), null);
-  return { lugar: '', nombre: 'Todo lo que entra a Lima', serie: a.origen.semanas.map((f) => en.get(f) ?? null), usual: a.origen.semanas.map((_, i) => usual(i)) };
+  return { lugar: '', nombre: 'Todo lo que entra a Lima', serie: a.origen.semanas.map((f) => en.get(f) ?? null), usual: a.origen.semanas.map((_, i) => usual(i)), atras: a.origen.atras };
 }
 
 const boton = (que, texto, { clase = '', nombre = '', apagado = false } = {}) => html`<button type="button" class="tb-btn${clase}" data-mueve="${que}" ${nombre ? html`aria-label="${nombre}"` : ''} ${apagado ? html`aria-disabled="true"` : ''}>${texto}</button>`;
@@ -121,10 +122,14 @@ const enPapel = (hoy = diaLima(Date.now())) => `${fechaCorta(hoy)} de ${hoy.slic
 /** Un pedazo de la página que solo va si hay con qué. */
 const siEs = (hay, dibuja) => (hay ? dibuja() : '');
 const papel = (a) => html`<h1 class="cad-papel">Ruta de los alimentos: ${a.nombre.toLowerCase()} <small>Impreso el ${enPapel()}</small></h1>`;
-/** Los píxeles de las filas del puesto: en una pantalla ancha caben enteras, con la noticia arriba y las líneas abajo. */
-const medidas = () => (ancha() ? { cabe: Math.max(250, innerHeight - 500), fila: 38, grueso: 90 + Math.max(0, innerHeight - BAJA) * 0.1 } : { cabe: 420, fila: 52, grueso: 84 });
+/** Los píxeles de las filas del puesto: en una pantalla ancha caben enteras, con la noticia arriba y las líneas abajo, que miden ``RESTO`` letras. */
+const RESTO = 33.5;
+function medidas() {
+  const letra = parseFloat(getComputedStyle(document.documentElement).fontSize), alto = innerHeight - RESTO * letra;
+  return ancha() ? { cabe: Math.max(18 * letra, alto), fila: Math.round(2.8 * letra), grueso: Math.max(7 * letra, alto / 3) } : { cabe: 420, fila: 52, grueso: 84 };
+}
 const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(), quieto: sinMover() })}${papel(actual(e))}`;
-function pagina(e) {
+export function pagina(e) {
   const a = actual(e), c = vista(e), semanas = a.origen.semanas, x = a.cortes ?? a.vencidos;
   return html`${mandos(e)}${suAviso(e, a)}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana" data-desde="1">${semanaDe(semanas, e.i, e.n)}${siEs(a.pasado, () => html` <span class="cad-hace">hace ${a.hace} días</span>`)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, c)}</p>
@@ -133,7 +138,7 @@ function pagina(e) {
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${mientras(a.enlaces, e.i === ultima(a) ? null : semanas[e.i])}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${siEs(!salto(a.precio), () => sueltos(a.nodo))}${siEs(x, () => losCortes(x, a.vias))}
-    <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p>${porSemanas(mirado(a, e), a)}</details>
+    <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es hasta donde se aparta de lo usual en épocas tranquilas: 9 de cada 10 semanas no pasan de ahí. El precio es el de la última semana que se mira.</p>${porSemanas(mirado(a, e), a)}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>${papel(a)}`;
 }
 
@@ -269,9 +274,7 @@ async function pideMapa(e) {
   try {
     e.pais = revisaMapa(await pide('assets/peru-map.json'));
     if (e.caja.isConnected) pinta(e);
-  } catch {
-    $('.cad-mapa', e.caja)?.append('No llegó el mapa.'); // las cifras no dependen de él
-  }
+  } catch (x) { console.warn(`Ruta de los alimentos: va sin el mapa. ${x.message}`); } // las cifras no dependen de él
 }
 /** Otra semana sigue siendo esa, aunque ahora haya más; la última pasa a ser la nueva. */
 function suSemana(antes, a, { i, n }) {
@@ -284,7 +287,7 @@ const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].i
 export function conDocumento(e, doc, ahora = Date.now()) {
   const elDe = (l) => l?.find((a) => a.id === e.alimento), antes = elDe(e.son), son = doc.origenes.map((o) => prepara(doc, o, ahora)), a = elDe(son) ?? son[0];
   if (antes?.abierta) abre(a, antes.abierta);
-  const puesto = preparaPuesto(doc, son);
+  const puesto = preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora));
   return Object.assign(e, { son, puesto, vista: puesto ? e.vista ?? 'origen' : 'origen', va: HOY_EN_EL_PUESTO, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
 }
 const visitaDeHoy = (e) => !enPuesto(e) || visita(e).alFinal && !e.va.corre;

@@ -28,7 +28,8 @@ export function segunda(a, x, fecha, alFinal) {
 /** Cuándo pasó: si la mitad o más fue entre dos visitas. */
 export function cuando(a) {
   const g = deGolpe(a);
-  return g ? `Entre el ${fechaCorta(g.de)} y el ${fechaCorta(g.a)} ${verbo(g.cambio)} ${soles(Math.abs(g.cambio))} en el puesto.` : '';
+  const de = g && g.de.slice(0, 7) === g.a.slice(0, 7) ? Number(g.de.slice(8)) : g && fechaCorta(g.de);
+  return g ? `Entre el ${de} y el ${fechaCorta(g.a)} ${verbo(g.cambio)} ${soles(Math.abs(g.cambio))} en el puesto.` : '';
 }
 const cerca = ({ valor }) => `cerca de S/\u00a0${fmtNumber(valor, 1)}`;
 /** Lo que suele pasar con los cinco juntos. Va aparte y nombra al promedio: un alimento solo se aparta mucho de él. */

@@ -37,12 +37,18 @@ export function franja(a, k, abre = 1) {
   const l = aperturas(a), de = MS(a.r.fecha), fin = MS(l.at(-1).fecha), en = (s, v) => `${n1((100 * (MS(s.fecha) - de)) / (fin - de))} ${n1(-v * k * abre)}`;
   return { banda: `M0 0L${l.map((s) => en(s, s.arriba)).join('L')}L${[...l].reverse().map((s) => en(s, s.abajo)).join('L')}Z`, medio: `M0 0L${l.map((s) => en(s, s.medio)).join('L')}`, fin: l.at(-1) };
 }
-/** Las puntas van en soles solo si el rango es de la misma variedad que el precio; si no, en por ciento no se sabría de qué. */
+/** Dónde va el precio de cada punta de la franja: a su altura, sin pisarse y sin salirse de su fila. */
+const LETRA = 15;
+export function puntas(arriba, abajo, alto) {
+  const medio = Math.max(LETRA, Math.min(alto - LETRA, (arriba + abajo) / 2)), lejos = Math.max(LETRA / 2, Math.min((abajo - arriba) / 2, medio - LETRA / 2, alto - LETRA / 2 - medio));
+  return [medio - lejos, medio + lejos];
+}
+/** Mientras se miran los días de antes, la franja no está: sale del precio de hoy. Las puntas van en soles solo si el rango es de la misma variedad que el precio. */
 function abanico(a, k, alto, abre) {
-  if (!a.pronostico) return html`<span class="pue-viene"><small>Sin pronóstico</small></span>`;
-  const f = franja(a, k, abre), en = (v) => `${n1(50 - (100 * v * k) / alto)}%`, mismo = a.r.indice === a.r.valor;
-  const punta = (v, baja) => html`<text x="100%" dx="6" y="${en(v)}" dy="${baja ? '0.75em' : '0'}">${soles(a.r.valor + v)}</text>`;
-  return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${-alto / 2} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba)}${punta(f.fin.abajo, true)}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
+  if (!abre || !a.pronostico) return html`<span class="pue-viene"></span>`;
+  const f = franja(a, k, abre), y = puntas(alto / 2 - f.fin.arriba * k, alto / 2 - f.fin.abajo * k, alto), mismo = a.r.indice === a.r.valor;
+  const punta = (v, en) => html`<text x="100%" dx="6" y="${n1(en)}" dy="0.35em">${soles(a.r.valor + v)}</text>`;
+  return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${-alto / 2} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
 }
 
 // --- Las filas ------------------------------------------------------------------------------------------------------------
@@ -52,15 +58,17 @@ const TOLDO = html`<svg class="pue-toldo" viewBox="0 0 24 22" aria-hidden="true"
 /** ``m``: el momento. ``fecha``: la de la visita que se lee; ``dibujo(a)``: lo que cambió cada punta, que entre visitas va por el medio. */
 function fila(a, m, k, alto) {
   const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? delDia(a.nodo) : '';
-  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b> <i>${conSigno(x.puesto)}</i>${veces ? html`<small>${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, m.abre) : ''}</button></li>`;
+  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b> <i>${conSigno(x.puesto)}</i>${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, m.abre) : ''}</button></li>`;
 }
 /** ``p``: lo que preparó puesto-modelo.js. ``e``: la escala. */
 export function filas(p, m, { k, altos }) {
   const fin = p.l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha, desde = p.l[0].desde;
-  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span></span><b>Al por mayor</b><span>desde el ${fechaCorta(desde)}</span><b>En el puesto</b>${m.viene ? html`<span>${fin ? `hasta el ${fechaCorta(fin)}` : ''}</span>` : ''}</div>
+  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b>Al por mayor</b>, desde el ${fechaCorta(desde)}</span><b>En el puesto</b>${m.viene ? html`<span>${fin ? `hasta el ${fechaCorta(fin)}` : ''}</span>` : ''}</div>
     <ul>${p.l.map((a, i) => fila(a, m, k, altos[i]))}</ul></div>`;
 }
-export const clave = (viene) => html`<p class="cad-clave" data-desde="1"><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span><span data-desde="2">Más grueso, cambió más: a la izquierda, al por mayor; a la derecha, en el puesto.</span>${viene ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo que viene, 8 de cada 10 veces</span>` : ''}</p>`;
+/** De cada 10, las veces que el precio en el puesto cae en su franja. */
+export const VECES = '7 u 8';
+export const clave = (viene) => html`<p class="cad-clave" data-desde="1"><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span><span data-desde="2">Más grueso, cambió más: a la izquierda, al por mayor; a la derecha, en el puesto.</span>${viene ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo que viene, ${VECES} de cada 10 veces</span>` : ''}</p>`;
 
 // --- Las dos líneas del elegido -------------------------------------------------------------------------------------------
 
@@ -69,7 +77,7 @@ const cambios = (serie, desde) => { const base = hasta(serie, desde); return bas
 /** Marcas redondas para el eje: tres o cuatro, con el cero. */
 export function marcas(abajo, arriba) {
   const paso = [0.1, 0.2, 0.5, 1, 2, 5, 10].find((q) => (arriba - abajo) / q <= 4) ?? 20, l = [];
-  for (let v = Math.ceil(abajo / paso); v * paso <= arriba; v += 1) l.push(Math.round(v * paso * 100) / 100);
+  for (let v = Math.ceil(abajo / paso); v * paso <= arriba; v += 1) l.push(Math.round(v * paso * 100) / 100 || 0);
   return l;
 }
 /** Cuánto cambió cada punta desde el mismo día: las dos salen del mismo cero, y así se ve cuál se movió antes sin restar un precio de otro. */
@@ -93,8 +101,12 @@ export function tabla(p) {
   return html`<table class="tb-tabla cad-tabla"><caption>Del mayorista al puesto, soles por kilo</caption><thead><tr><th scope="col">Alimento</th><th scope="col" class="num">En el puesto</th><th scope="col">Día</th><th scope="col" class="num">Cuatro semanas antes</th><th scope="col" class="num">Cambió</th><th scope="col" class="num">Al por mayor cambió</th><th scope="col">En el puesto es</th><th scope="col">Al por mayor es</th></tr></thead>
     <tbody>${p.l.map((a) => html`<tr><th scope="row">${a.nombre}</th><td class="num">${celda(a.r.valor)}</td><td>${fechaCorta(a.hasta)}</td><td class="num">${celda(a.r.antes.valor)}</td><td class="num">${conSigno(a.cambiopuesto)}</td><td class="num">${conSigno(a.cambiomayor)}</td><td>${a.r.variedad}</td><td>${a.mayor?.reciente?.variedad ?? ''}</td></tr>`)}</tbody></table>`;
 }
+/** El de ese día o, si ese día no hubo, el último de esa semana con su fecha. */
+function deEseDia(serie, fecha) {
+  const v = hasta(serie, fecha), dia = serie.filter(([f, q]) => f <= fecha && q !== null).at(-1)?.[0];
+  return html`${celda(v)}${v !== null && dia !== fecha ? html` <small>(${fechaCorta(dia)})</small>` : ''}`;
+}
 export function visitas(a) {
-  const mayor = new Map(a.visitas.mayor);
-  return html`<table class="tb-tabla cad-tabla"><caption>${a.nombre}, visita por visita, soles por kilo</caption><thead><tr><th scope="col">Día</th><th scope="col" class="num">En el puesto</th><th scope="col" class="num">Al por mayor, ese día</th></tr></thead>
-    <tbody>${a.visitas.puesto.map(([f, v]) => html`<tr><th scope="row">${fechaCorta(f)}</th><td class="num">${celda(v)}</td><td class="num">${celda(mayor.get(f) ?? null)}</td></tr>`)}</tbody></table>`;
+  return html`<table class="tb-tabla cad-tabla"><caption>${a.nombre}, visita por visita, soles por kilo</caption><thead><tr><th scope="col">Día</th><th scope="col" class="num">En el puesto</th><th scope="col" class="num">Al por mayor</th></tr></thead>
+    <tbody>${a.visitas.puesto.map(([f, v]) => html`<tr><th scope="row">${fechaCorta(f)}</th><td class="num">${celda(v)}</td><td class="num">${deEseDia(a.visitas.mayor, f)}</td></tr>`)}</tbody></table>`;
 }

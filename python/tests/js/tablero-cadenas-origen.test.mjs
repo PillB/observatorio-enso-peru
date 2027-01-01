@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, noticia, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
+const AHORA = Date.parse('2027-01-01T12:00:00Z');
 const SEMANAS = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], DOMINGO = SEMANAS[5];
 /** Lima suele mandar 10 y se seca; Junín suele mandar 5 y sube. En las cuatro últimas: Lima 23 de 40, Junín 27 de 20, y 1 sin lugar. Entraron 51 de 60. */
 const origen = (cambia = () => {}) => {
@@ -19,7 +20,7 @@ const origen = (cambia = () => {}) => {
 };
 const total = (o) => o.semanas.map((_, i) => o.departamentos.reduce((s, d) => s + d.serie[i], o.sinLugar[i]));
 const nodo = (id, nombre, serie, mas = {}) => ({ id, nombre, serie, hoy: { valor: serie.at(-1)[1], fecha: serie.at(-1)[0] }, normal: null, fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, ...mas });
-const PRECIO = nodo('precio-papa', 'Papa, precio', [['2025-12-07', 2], ...SEMANAS.map((f, i) => [f, 3 + i / 100])], { normal: { valor: 1 }, reciente: { fecha: '2026-12-30', valor: 7.25, variedad: 'Papa blanca', indice: 3.1, antes: { fecha: '2026-12-02', valor: 2.65 }, normal: { valor: 2.5 } } });
+const PRECIO = nodo('precio-papa', 'Papa, precio', [['2025-12-07', 2], ...SEMANAS.map((f, i) => [f, 3 + i / 100])], { maxDias: 14, normal: { valor: 1 }, reciente: { fecha: '2026-12-30', valor: 7.25, variedad: 'Papa blanca', indice: 3.1, antes: { fecha: '2026-12-02', valor: 2.65 }, normal: { valor: 2.5 } } });
 const pronostico = (publicable) => ({ nodo: 'precio-papa', corte: '2026-12-27', clase: 'simple', publicable, motivo: publicable ? undefined : 'lo del 2026-12-30 se salió', acierto: { cobertura80: 80 }, semanas: [{ fecha: '2027-01-03', p10: 2, p25: 2.5, p50: 3, p75: 3.5, p90: 4, base: 3 }] });
 const doc = (o, publicable = true) => ({ nodos: [nodo('abasto-papa', 'Papa que llega a Lima', SEMANAS.map((f, i) => [f, total(o)[i]])), { ...PRECIO }], origenes: [o], caminos: [], pronosticos: [pronostico(publicable)],
   enlaces: [{ id: 'x', de: 'precio-papa', a: 'abasto-papa', evidencia: 'efecto' }] });
@@ -45,7 +46,7 @@ test('si la última semana viene sin dato, lo de después sigue diciendo despué
 test('una semana sin dato deja el total sin saber: ni cero ni una suma corta', () => {
   const c = de4(origen((o) => { for (const d of [...o.departamentos, ...o.provincias]) d.serie[4] = null; o.sinLugar[4] = null; }));
   assert.deepEqual([c.hay, c.cambio, caso(c)], [null, null, 'sin-dato']);
-  assert.match(dice.respuesta(c, DOMINGO).join(' '), /^Sin datos el mercado no reportó todos los días/);
+  assert.match(dice.respuesta(c, DOMINGO).join(' '), /^Faltan días el mercado no los reportó todos en cuatro semanas/);
   assert.match(String(vistas.filas(c, '')), /s\/d/);
   assert.doesNotMatch(String(vistas.filas(c, '')), /cad-hay">0</);
 });
@@ -214,12 +215,12 @@ test('los días sueltos salen todos, también el que no encaja; sin salto, van c
   for (const parte of [/lun 28\s+544\u00a0t, menos\s+suele traer de 773 a 1358/, /mar 29\s+130\u00a0t, como siempre/, /mié 30\s+361\u00a0t, más\s+suele traer de 1 a 170/, /Después del 27 dic\./]) assert.match(sinMarcas, parte);
   assert.equal(String(vistas.despues({ ...a, precio: PRECIO })), '');
   assert.match(String(vistas.sueltos(a.nodo)), /544/);
-  assert.match(String(vistas.despues({ ...a, nodo: { hoy: { fecha: DOMINGO } } })), /Lo que entró: sin datos\./);
+  assert.equal(String(vistas.despues({ ...a, nodo: { hoy: { fecha: DOMINGO } } })), ''); // sin días sueltos no hay bloque
   assert.match(dice.enDias([{ fecha: '2026-12-31', valor: null, desde: 1, hasta: 2 }]), /jue 31, s\/d, sin con qué comparar/);
 });
 
 const tira = (a, i = 5) => String(tiempo(a.lista[0], a, { i, n: 4, desde: 3, botones: '' }));
-const papa = (precio = {}, p = true) => { const o = origen(), d = doc(o, p); Object.assign(d.nodos[1], precio); return prepara(d, o); };
+const papa = (precio = {}, p = true, ahora = AHORA) => { const o = origen(), d = doc(o, p); Object.assign(d.nodos[1], precio); return prepara(d, o, ahora); };
 test('el índice de precios no se escribe en soles: nadie lo pagó', () => {
   const a = papa(), junto = String(vistas.llegada(de4(a.origen), a.precio, SEMANAS[5])) + tira(a);
   assert.match(junto, /S\/\u00a07,25/);
@@ -235,6 +236,16 @@ test('en las columnas lo usual es el gris de atrás, y lo que pasa de ahí va m�
   assert.deepEqual(mas, [['u', 22, 22], ['h', 22, 22], ['m', 0, 22]]);
   assert.deepEqual(menos.map(([k, , alto]) => [k, Math.round(alto * 10) / 10]), [['u', 22], ['h', 8.8]]);
   assert.deepEqual([justo, sinDato, sinUsual, nada].map((x) => x.map(([k]) => k).join('')), ['uh', 'u', 'h', 'u']);
+});
+
+test('lo que cuesta de costumbre el mes que viene va con el gris, en soles; sin pronóstico, «lo que viene» no sale', () => {
+  const con = (l, r = {}, p = false) => tira(papa({ normal: { valor: 1, anos: [2021, 2025] }, reciente: { ...PRECIO.reciente, usualesQueVienen: l, ...r } }, p)).replace(/<[^>]+>/g, ' ');
+  const l = [['2026-12-31', 9], ['2027-01-03', 1.5], ['2027-01-10', null], ['2027-01-24', 1.7]]; // solo cuentan las del último mes
+  assert.match(con(l, { valor: 2, indice: 2 }), /En gris, lo usual de 2021 a 2025: en enero, cerca de S\/\u00a01,60 el kilo[;.]/);
+  assert.match(con(l, { valor: 2, indice: 3, variedad: 'Papa blanca' }), /cerca de S\/\u00a01,60 el kilo de papa blanca[;.]/); // el gris es de todas juntas; el precio, de una
+  for (const nada of [undefined, [], [['2027-01-24', null]]]) assert.match(con(nada), /lo usual de 2021 a 2025[;.]/);
+  assert.doesNotMatch(con(l), /Lo que viene|[Pp]ronóstico/);
+  assert.match(con(l, {}, true), /Lo que viene\. +Hasta el /);
 });
 
 test('lo usual sigue en las semanas que vienen, y dice de qué años es', () => {
@@ -253,21 +264,38 @@ test('las mismas semanas de cada año: de cuánto a cuánto mandó, sin inventar
   assert.deepEqual(barras, [['cad-ano', '1.5', '48'], ['cad-ano', '21.5', '30'], ['cad-ano', '31.5', '60'], ['cad-ano-si', '41.5', '6']]); // 40 es todo el alto, 60
   assert.match(d, /2027: <strong>4\u00a0t<\/strong>\. De 2023 a 2026, entre 20\u00a0t y 40\u00a0t\./);
   assert.match(d, /2024: s\/d/);
+  assert.match(String(anos({ ...x, lugar: '15', nombre: 'Lima' }, fechas, 3, 4)), /<b>Región Lima, 14 dic–10 ene de cada año<\/b>/);
   assert.match(String(anos({ ...x, atras: x.atras.slice(0, 1) }, fechas, 3, 4)), /En 2026, 40\u00a0t\./);
   assert.match(String(anos({ ...x, serie: [1, null, 1, 1] }, fechas, 3, 4)), /2027: <strong>s\/d</);
   assert.deepEqual([{ serie: x.serie }, { ...x, atras: [[null, null, null, null]] }].map((y) => String(anos(y, fechas, 3, 4))), ['', '']);
 });
 
+test('el total de Lima también trae sus mismas semanas de otros años', () => {
+  const o = origen((x) => { x.atras = [[9, 9, 9, 9, 9, 9]]; }), a = prepara(doc(o), o, AHORA);
+  assert.match(tira({ ...a, lista: [mirado(a, { puesta: '' })] }), /Todo lo que entra a Lima, 30 nov–27 dic de cada año.*En 2025, 36\u00a0t\./s);
+});
+
+test('la provincia de la vía cortada lleva su departamento, que es el nombre de la fila; si se llaman igual, no', () => {
+  const nombres = caminos.cortadas({ ...CAMINO, origenes: [por('2403', 'Zarumilla', 20, [COMUN]), por('0401', 'Arequipa', 10, [COMUN])] }, [{ lugar: '24', nombre: 'Tumbes' }, { lugar: '04', nombre: 'Arequipa' }]).nombres;
+  assert.deepEqual(nombres, ['Zarumilla (Tumbes)', 'Arequipa']);
+});
+
+test('el rango va en soles si es de un precio que alguien paga, y en por ciento si es de varias variedades juntas', () => {
+  const p = { ...pronostico(true), semanas: [{ fecha: '2027-01-24', p10: 1.5, p50: 2.2, p90: 3.28, base: 2.2 }] }, f = (r) => dice.loQueViene(p, r).replaceAll('\u00a0', ' ');
+  assert.equal(f({ fecha: '2026-12-30', valor: 2, indice: 2 }), 'Hasta el 24 ene, 8 de cada 10 veces cae entre S/ 1,50 y S/ 3,28 el kilo.');
+  assert.equal(f({ fecha: '2026-12-30', valor: 2.4, indice: 2 }), 'Hasta el 24 ene, 8 de cada 10 veces cae entre 25 % menos y 64 % más que el 30 dic.');
+});
+
 test('lo que viene así desde hace meses se dice, y lo que recién empieza no', () => {
   const cuenta = (o) => dice.respuesta(corte(o, tomas(o), o.semanas.length - 1, 4), '2026-12-27')[2], v = (n, x) => Array(n).fill(x);
   const larga = (serie, sinLugar = 0) => { const fechas = serie.map((_, k) => new Date(Date.UTC(2026, 9, 4 + 7 * k)).toISOString().slice(0, 10)); return cuenta({ nodo: 'abasto-limon', semanas: fechas, sinLugar: serie.map(() => sinLugar), departamentos: [lugar('20', 'Piura', -5, serie, serie.map(() => 10))], provincias: [] }); };
-  assert.match(larga([...v(2, 9), ...v(8, 12)]), /Van 8 semanas por encima de lo usual\.$/);
-  assert.match(larga([...v(1, 12), ...v(9, 8)]), /Van 9 semanas por debajo de lo usual\.$/);
-  assert.match(larga(v(12, 12)), /Van 12 semanas o más por encima/);
-  assert.doesNotMatch(larga([...v(3, 9), ...v(7, 12)]), /Van/);
-  assert.doesNotMatch(larga(v(12, 10.4)), /Van/); // 4 % es lo de siempre
-  assert.doesNotMatch(larga([...v(9, 12), null, ...v(4, 12)]), /Van/); // no se salta una semana sin dato
-  assert.match(larga([...v(1, 7), ...v(9, 9)], 2), /Van 9 semanas por encima/); // lo que llegó sin lugar también cuenta: 11 de 10
+  assert.match(larga([...v(2, 9), ...v(8, 12)]), /Hace 8 semanas que llega más que lo usual\.$/);
+  assert.match(larga([...v(1, 12), ...v(9, 8)]), /Hace 9 semanas que llega menos que lo usual\.$/);
+  assert.match(larga(v(12, 12)), /Hace 12 semanas o más que llega más/);
+  assert.doesNotMatch(larga([...v(3, 9), ...v(7, 12)]), /Hace/);
+  assert.doesNotMatch(larga(v(12, 10.4)), /Hace/); // 4 % es lo de siempre
+  assert.doesNotMatch(larga([...v(9, 12), null, ...v(4, 12)]), /Hace/); // no se salta una semana sin dato
+  assert.match(larga([...v(1, 7), ...v(9, 9)], 2), /Hace 9 semanas que llega más/); // lo que llegó sin lugar también cuenta: 11 de 10
 });
 
 test('lo usual va detrás del precio y se corta donde no hay con qué comparar', () => {
@@ -283,10 +311,23 @@ test('lo usual va detrás del precio y se corta donde no hay con qué comparar',
 test('un pronóstico que no ganó su prueba no llega a la pantalla, y su motivo tampoco', () => {
   const no = papa({}, false);
   assert.equal(no.pronostico, null);
-  assert.match(tira(no), /Sin pronóstico\.</);
+  assert.doesNotMatch(tira(no), /cad-viene|pronóstico/); // ni pronóstico ni otros años: no hay renglón
   assert.doesNotMatch(tira(no), /cad-abanico|se salió|\d{4}-\d\d-\d\d(?!")/);
   assert.match(tira(no), /cad-cuadro/); // lo que ya pasó se ve igual
   assert.match(tira(papa()), /cad-abanico-80/);
+});
+
+test('un pronóstico con sus semanas ya pasadas no es lo que viene', () => {
+  assert.match(tira(papa({}, true, Date.parse('2027-01-10T12:00:00Z'))), /cad-abanico-80/);
+  assert.doesNotMatch(tira(papa({}, true, Date.parse('2027-01-20T12:00:00Z'))), /cad-abanico|cad-viene/);
+});
+
+test('del último punto al cuadro va un hilo: suelto, el cuadro se leía como lo que viene', () => {
+  const r = { ...PRECIO.reciente, indice: 6.1 }, hilo = (h) => h.match(/cad-hilo" d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/)?.slice(1).map(Number);
+  const [x0, y0, x1, y1] = hilo(tira(papa({ reciente: r }, false)));
+  assert.ok(x0 === 55 && Math.abs(x1 - 59.3) < 0.1 && y1 < y0, `${x0} ${y0} ${x1} ${y1}`); // tres días después del 27, y más arriba
+  assert.equal(hilo(tira(papa({ reciente: { ...r, fecha: DOMINGO } }, false))), undefined);
+  assert.equal(hilo(tira(papa({ reciente: r, serie: [...PRECIO.serie.slice(0, -1), [DOMINGO, null]] }, false))), undefined); // sin dato de dónde salir
 });
 
 test('se dibujan solo los rangos que pasaron su prueba', () => {
@@ -294,28 +335,35 @@ test('se dibujan solo los rangos que pasaron su prueba', () => {
   assert.deepEqual([con([80]), con([50, 80, 90]), con([80, 90])], [['80'], ['80', '50'], ['80']]);
 });
 
-test('lo que viene dice entre qué y qué contra el último precio, cómo le va ahora con sus casos, y si lo que pasó quedó en la franja que se ve', () => {
-  const r = { fecha: '2026-12-30', indice: 4 }, semana = (p10, p90, fecha = '2027-01-03') => ({ fecha, p10, p25: p10, p50: 3, p75: p90, p90, base: 3.2 });
-  const con = (mas, dia = r) => dice.loQueViene({ ...pronostico(true), semanas: [semana(2, 5)], acierto: { cobertura80: 75 }, ...mas }, 'la papa', dia).join('');
-  const ahora = (casos, cobertura80) => ({ acierto: { cobertura80: 75, ahora: { desde: '2026-11-30', hasta: '2026-12-27', casos, cobertura80 } } });
-  assert.equal(con({}), 'Hasta el 3 ene, entre 50\u00a0% menos y 25\u00a0% más que el 30 dic. En esa franja cayeron 75 de cada 100 precios.');
-  assert.match(con({ semanas: [semana(1, 9), semana(5, 6, '2027-01-10')] }), /^Hasta el 10 ene, entre 25\u00a0% y 50\u00a0% más que el 30 dic\./);
-  assert.match(con({ semanas: [semana(1, 3)] }), /, entre 25\u00a0% y 75\u00a0% menos que el 30 dic\./);
-  for (const dia of [null, { fecha: '2026-12-26', indice: 9 }]) assert.match(con({ semanas: [semana(1.6, 4.8)] }, dia), /, entre 50\u00a0% menos y 50\u00a0% más que el 27 dic\./); // sin un día posterior, contra el precio con que se hizo: 3,2
-  assert.match(con(ahora(7, 28.6)), /75 de cada 100 precios\. Con la papa, del 30 nov al 27 dic, solo 2 de 7\.$/);
-  assert.match(con(ahora(10, 80)), /75 de cada 100 precios; del 30 nov al 27 dic, 8 de 10\.$/);
-  const paso = (valor) => con({ paso: { fecha: '2026-12-30', valor, dentro: true } }).match(/ El del 30 dic (.*)\.$/)[1]; // manda la franja dibujada, diga lo que diga la otra
-  assert.deepEqual([5, 5.01, 2, 1.99].map(paso), ['quedó dentro', 'quedó por encima', 'quedó dentro', 'quedó por debajo']);
-  assert.match(con({ rangoAncho: true }), /precios\. La franja va más ancha: /);
+test('lo que viene dice entre qué y qué contra el último precio, y qué quiere decir la franja', () => {
+  const r = { fecha: '2026-12-30', valor: 7, indice: 4 }, semana = (p10, p90, fecha = '2027-01-03') => ({ fecha, p10, p25: p10, p50: 3, p75: p90, p90, base: 3.2 });
+  const con = (mas, dia = r) => dice.loQueViene({ ...pronostico(true), semanas: [semana(2, 5)], ...mas }, dia);
+  assert.equal(con({}), 'Hasta el 3 ene, 8 de cada 10 veces cae entre 50\u00a0% menos y 25\u00a0% más que el 30 dic.');
+  assert.match(con({ semanas: [semana(1, 9), semana(5, 6, '2027-01-10')] }), /^Hasta el 10 ene, .* entre 25\u00a0% y 50\u00a0% más que el 30 dic\./);
+  assert.match(con({ semanas: [semana(1, 3)] }), / entre 25\u00a0% y 75\u00a0% menos que el 30 dic\./);
+  for (const dia of [null, { fecha: '2026-12-26', valor: 7, indice: 9 }]) assert.match(con({ semanas: [semana(1.6, 4.8)] }, dia), / entre 50\u00a0% menos y 50\u00a0% más que el 27 dic\./); // sin un día posterior, contra el precio con que se hizo: 3,2
+  assert.match(con({ rangoAncho: true }), /30 dic\. La franja va más ancha: /);
   assert.doesNotMatch(con({}), /ancha/);
-  assert.equal(dice.loQueViene(null, 'la papa', r).join(''), 'Sin pronóstico.');
+});
+
+test('ninguna vista de la página, con el documento de hoy, habla de nuestro trabajo', () => {
+  const NUESTRO = /prueba|revisi[oó]n|revisad|validaci|pendiente|no se pudo|todav[ií]a|\bmodelo|pron[oó]stico|acert[oó]|cayeron|aprobad|firmad|hip[oó]tesis|provisional|sin datos|l[ií]mite/i;
+  const limpia = (h) => String(h).replace(/ (?:class|data-[\w-]+|href|id)="[^"]*"/g, ''), e = conDocumento({ caja: { isConnected: true }, n: 4, meta: null, vista: 'origen' }, REAL, Date.parse(`${REAL.datosHasta}T12:00:00Z`) + 5 * 864e5);
+  let vistas_ = 0; const mira = (h, donde) => { vistas_ += 1; const x = limpia(h); assert.deepEqual([donde, x.match(NUESTRO)?.[0], x.match(/NaN|undefined/)?.[0]], [donde, undefined, undefined]); };
+  for (const a of e.son) {
+    Object.assign(e, { alimento: a.id, i: a.origen.semanas.length - 1, puesta: '', paso: -1, pasos: pasos(a, 4) });
+    for (const n of [4, 1]) { e.n = n; mira(pagina(e), `${a.id}, ${n}`); }
+    e.n = 4; e.pasos.forEach((p, k) => { Object.assign(e, { paso: k, i: p.i }); mira(pagina(e), `${a.id}, paso ${k + 1}`); });
+    e.paso = -1; e.puesto.fechas.forEach((_, k) => { e.va = { k, abre: 0, corre: false }; mira(delPuesto(e, { cabe: 400, fila: 38, grueso: 90, quieto: false }), `${a.id} en el puesto, visita ${k}`); });
+  }
+  assert.ok(vistas_ > 60, `${vistas_}`);
 });
 
 /** Lo que se sabe del trabajo (qué falta medir, qué no pasó su prueba, qué creemos) va en docs/tablero/cadenas/lecturas.md. En la pantalla, solo lo medido. */
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || x.startsWith('origen-'))) {
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto)/.test(x))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
@@ -338,7 +386,6 @@ test('un cierre que les toca a dos orígenes cuenta una vez, y va primero el ori
 });
 
 const actualDe = (e) => e.son.find((a) => a.id === e.alimento);
-const AHORA = Date.parse('2027-01-01T12:00:00Z');
 test('un reporte de vías vencido deja de alarmar y no desaparece: lo último que dijo, en pasado y con su fecha', () => {
   const o = origen(), d = doc(o);
   d.caminos = [CAMINO];
@@ -354,8 +401,11 @@ test('un reporte de vías vencido deja de alarmar y no desaparece: lo último qu
 
 test('lo ordinario va junto al cambio, y donde no se sabe no se inventa', () => {
   const o = origen(), con = (suele) => String(vistas.llegada(corte({ ...o, suele }, tomas(o), 5, 4), PRECIO, DOMINGO));
-  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /−15\u00a0% <small>\(lo ordinario, de \+1 a \+14\u00a0%\)</);
-  assert.doesNotMatch(con({ 4: null, 1: [-6, 20] }), /lo ordinario/);
+  assert.match(con({ 4: [-14, 8], 1: [-6, 20] }), /−15\u00a0% <small>\(en épocas tranquilas, hasta 14\u00a0% menos\)</); // el lado del cambio, aunque el otro fuera más largo
+  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /\(en épocas tranquilas, casi nunca baja de lo usual\)</);
+  assert.doesNotMatch(con({ 4: null, 1: [-6, 20] }), /tranquilas/);
+  const dos = (cambio, suele) => dice.loOrdinario({ cambio, suele });
+  assert.deepEqual([dos(12, [0, 9]), dos(3, [-20, -1]), dos(0, [-5, 9]), dos(null, [-5, 9])], ['en épocas tranquilas, hasta 9\u00a0% más', 'en épocas tranquilas, casi nunca sube de lo usual', '', '']);
   const casi = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 10, 10, 10, 9]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele })));
   assert.match(casi({ 4: [-9, 10] }), /^Llegó lo de siempre/);
   assert.match(casi(undefined), /^Llegó casi lo usual/);
@@ -513,7 +563,7 @@ test('quien no ve la pantalla oye primero la noticia: la vía cerrada y el salto
   const o = origen(), d = doc(o);
   d.caminos = [CAMINO];
   const a = (ahora, indice = 3.1) => { const x = prepara(d, o, Date.parse(ahora)); return { ...x, precio: { ...x.precio, reciente: { ...x.precio.reciente, indice } } }; }, oye = (x) => noticia(x, de4(o), DOMINGO);
-  assert.match(oye(a('2027-01-01T12:00:00Z')), /^Cañete y Arequipa suelen mandar .*, y hay vías cerradas en su camino\. $/);
+  assert.match(oye(a('2027-01-01T12:00:00Z')), /^Cañete \(región Lima\) y Arequipa suelen mandar .*, y hay vías cerradas en su camino\. $/);
   assert.match(oye(a('2027-01-09T12:00:00Z', 6)), / y al 31 dic había vías cerradas en su camino\. El precio subió de golpe: S\/\u00a07,25 el kilo.*\. $/);
   for (const origenes of [[], [por('0401', 'Arequipa', 9, [COMUN])]]) {
     d.caminos = [{ ...CAMINO, origenes }];
@@ -540,13 +590,13 @@ test('lo que pasa a la vez va sin pregunta, sin flecha y sin la hipótesis del d
   assert.doesNotMatch(todo, /Creemos|¿|→|title=/);
 });
 
-test('al mirar setiembre no se lee lo de diciembre: cada cosa va como estaba esa semana, y la que no se contaba dice «sin datos»', () => {
+test('al mirar setiembre no se lee lo de diciembre: cada cosa va como estaba esa semana, y la que no se contaba no sale', () => {
   const calor = { unidad: '°C de mínima', serie: [['2026-12-13', 20], ['2026-12-20', 21], ['2026-12-27', 23]], usuales: [['2026-12-13', 16], ['2026-12-20', 17]], hoy: { valor: 23, fecha: '2026-12-27' }, normal: { valor: 18 } };
   const vias = { unidad: 'cortes', serie: [['2026-12-20', 4], ['2026-12-21', 5], ['2026-12-31', 22]], normal: { valor: 2 } };
   assert.match(alLado(calor, '2026-12-20'), /N: 21\u00a0°C, semana al 20 dic; lo usual, 17\u00a0°C$/);
   assert.match(alLado(vias, '2026-12-20'), /N: 4, al 20 dic$/); // ni el 5 del lunes siguiente, ni lo usual, que es de ahora
-  assert.match(alLado(vias, '2026-12-13'), /N: sin datos$/);
-  assert.match(alLado({ ...vias, serie: [['2026-12-13', 3], ['2026-12-31', 22]] }, '2026-12-20'), /sin datos$/); // el domingo anterior es otra semana
+  assert.equal(alLado(vias, '2026-12-13'), '');
+  assert.equal(alLado({ ...vias, serie: [['2026-12-13', 3], ['2026-12-31', 22]] }, '2026-12-20'), ''); // el domingo anterior es otra semana
   assert.match(alLado(vias), /N: 22, al 31 dic; lo usual, 2$/);
 });
 

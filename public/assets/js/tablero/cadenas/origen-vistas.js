@@ -31,7 +31,7 @@ const DE_LOS_DIAS = 'contra ese mismo día en las cinco semanas anteriores:';
 export const contado = (paso, k, total, que) => html`<h2 class="cad-pregunta">${que}</h2><p class="cad-respuesta" data-desde="1"><strong>${paso.titulo}</strong> <small>${k + 1} de ${total}</small></p>${paso.dias ? html`<p class="cad-resto" data-desde="1">Lo que entró, ${DE_LOS_DIAS}</p>${dias(paso.dias)}` : html`<p class="cad-resto cad-paso" data-desde="1">${paso.texto}</p>`}`;
 /** Los días de después de la última semana. Si el precio saltó van arriba, todos; si no, con la tabla. */
 export const sueltos = ({ sueltos: l }) => (l?.length ? html`<p data-desde="1">Después de la última semana entera entró a Lima, ${DE_LOS_DIAS}</p>${dias(l)}` : '');
-export const despues = ({ precio, nodo }) => (salto(precio) ? html`<div class="cad-ojo"><p data-desde="1"><b>Después del ${fechaCorta(nodo.hoy.fecha)}.</b> ${nodo.sueltos?.length ? `Lo que entró esos días, ${DE_LOS_DIAS}` : 'Lo que entró: sin datos.'}</p>${nodo.sueltos?.length ? dias(nodo.sueltos) : ''}</div>` : '');
+export const despues = ({ precio, nodo: { hoy, sueltos: l } }) => (salto(precio) && l?.length ? html`<div class="cad-ojo"><p data-desde="1"><b>Después del ${fechaCorta(hoy.fecha)}.</b> Lo que entró esos días, ${DE_LOS_DIAS}</p>${dias(l)}</div>` : '');
 
 // --- Los caminos de hoy ---------------------------------------------------------------------------------------------------
 
@@ -96,12 +96,12 @@ const conUnidad = (x, v) => (EN[x.unidad] ?? ((y) => `${fmtNumber(y)} ${x.unidad
 const porSemana = ({ serie: l }) => l?.length > 1 && Date.parse(l.at(-1)[0]) - Date.parse(l.at(-2)[0]) === 6048e5;
 const estimado = (x) => (/^Estimaci/.test(x.fuente.institucion) ? ', estimado' : '');
 /** La cifra lleva su unidad y su fecha: al mirar octubre, lo de diciembre no es de octubre. */
-const conDato = (x) => (x.hoy.valor === null ? 'sin datos' : `${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`);
-/** Lo que se mide en las mismas semanas y no es de este alimento. Va al lado y sin flecha ni pregunta: que coincida no dice que influya. Lo que nunca trajo
- *  un dato no sale. ``fecha``: la semana que se mira, si no es la última; entonces cada cosa va como estaba esa semana. */
+const conDato = (x) => `${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`;
+/** Lo que se mide en las mismas semanas y no es de este alimento. Va al lado y sin flecha ni pregunta: que coincida no dice que influya. Lo que no trajo
+ *  un dato esa semana no sale. ``fecha``: la semana que se mira, si no es la última; entonces cada cosa va como estaba esa semana. */
 export function mientras(enlaces, fecha = null) {
-  const son = enlaces.map((e) => e.nodo).filter((x) => x.hoy.valor !== null);
-  return son.length ? html`<div class="cad-mientras" data-desde="2"><h3>Mientras tanto</h3><ul>${son.map((x) => html`<li><b>${x.nombre}:</b> ${conDato(fecha ? enSemana(x, fecha) : x)}</li>`)}</ul></div>` : '';
+  const son = enlaces.map((e) => (fecha ? enSemana(e.nodo, fecha) : e.nodo)).filter((x) => x.hoy.valor !== null);
+  return son.length ? html`<div class="cad-mientras" data-desde="2"><h3>Mientras tanto</h3><ul>${son.map((x) => html`<li><b>${x.nombre}:</b> ${conDato(x)}</li>`)}</ul></div>` : '';
 }
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------
