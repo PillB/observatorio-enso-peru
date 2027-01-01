@@ -16,7 +16,7 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 |---|---|---|
 | `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, hechos, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
-| `GET estado` | Quien tiene alguna pantalla | `{externo, interno, hechos, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
+| `GET estado` | Quien tiene alguna pantalla | `{externo, interno, indicadores, hechos, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
 | `GET ayer` | Quien además ve lo interno | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
 | `GET actualizacion`, `POST actualizacion` | Quien tiene `pedir_datos` y alguna pantalla | Pedir una lectura de las fuentes de afuera, o por qué ahora no se puede ([pedir datos](pedir-datos.md)) |
 | `GET externo` | Quien escribe `registro_externo` | El documento oficial tal cual, con `ETag`, para que la consola compare antes de guardar. Pide *escribir* y no *leer*: nadie más lo necesita |
@@ -131,6 +131,27 @@ de falsas alarmas por la simplificación.
 En un campo con decimales, un número con dos lecturas posibles, como «3,800», se devuelve para que la persona lo escriba sin
 separar los miles. En un campo entero se lee 3800.
 
+## Los indicadores que se escriben directamente
+
+Un total del frente interno («Locales cerrados») se puede escribir sin pasar por las agencias, en la pestaña «Frente interno: indicadores» de la consola: tema,
+indicador de la lista o uno nuevo, valor, unidad si hace falta, fecha y hora, y comentario. «Pegar varios a la vez» acepta una fila por valor, con las columnas
+en ese orden, separadas por punto y coma o copiadas de Excel.
+
+- **Son siempre de verdad.** Se guardan con `demo: false` aunque `TABLERO_MODO` siga en demostración; con `demo: true` se rechazan (409). Aquí tampoco va
+  ninguna cifra: los ejemplos de las pruebas son inventados.
+- **No vencen.** El último valor, por su fecha y hora, queda en el tablero hasta que alguien escriba otro, siempre con su fecha.
+- **Cada hora es un valor.** Uno pasado entra en su lugar y no cambia el último. Guardar a la misma hora corrige, y «Quitar» deja esa hora sin valor. En el
+  historial queda todo.
+- **El cambio dice contra qué.** «+5 % (vs semana anterior)» si hay un valor de entre 7 y 14 días antes; si no, contra el anterior, con su fecha. Desde cero dice
+  «De 0 a 5».
+- **Reemplazan a la cuenta por agencia de su tema** en «Cómo amaneció». Los temas sin ningún dato van juntos en una línea.
+- **Quién los recibe.** Quien ve el frente interno entero. Una cuenta sin él, o con solo «Lo que viene», recibe `indicadores: null`.
+
+**Cómo viajan.** En `estado.indicadores` (`tablero-indicadores/1`: `{schema, generadoEn, indicadores: [{id, tema, nombre, unidad, sentido, corte, valor, comentario,
+serie}]}`), sin autor. `serie` trae los valores en orden, de las 60 revisiones más nuevas de cada uno. Lo arma `functions/_lib/tablero-indicadores.js`.
+
+Donde llegan, el frente interno de ejemplo deja de dibujarse junto a lo de verdad: sus bloques quedan sin dato (`sinInventado`, en `afuera.js`).
+
 ## Los hechos externos a mano
 
 Lo que dijo una fuente pública y el tablero no lee solo, o los detalles que le faltan a un dato oficial. Los campos están en
@@ -200,11 +221,12 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `entorno` | seguridad, gestion_riesgo, canales | lectura, seguimiento |
 | `inspeccion` | gestion_riesgo | lectura, seguimiento, mantenimiento |
 | `medida` | seguimiento, admin | todos |
+| `indicador` | seguimiento, admin | lectura, y toda cuenta con lo interno en «Cómo amaneció», «Detalle» o «Indicadores» |
 | `registro_externo` | externo; en las cuentas del secreto, también seguimiento y gestion_riesgo | todos |
 
 `pedir_datos` no lee ni escribe ningún tipo: solo da el botón [«Pedir datos»](pedir-datos.md) en las pantallas que la cuenta ya ve.
 
-`admin` configura, pero no ve la salud del personal. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
+`admin` configura, pero no ve la salud del personal, salvo los totales del país que se escriben como `indicador`. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
 «Detalle» o «Indicadores». Al dar uno de esos permisos la consola lo avisa, la cuenta queda con la marca «Lee salud del personal» y el registro lo dice.
 Eso alcanza en `demo`. Con `TABLERO_MODO=real` haría falta que lo apruebe una segunda persona, y mientras eso no esté hecho el servidor no la da a nadie desde la consola: ni al
 crear, cambiar, alargar, reactivar o invitar, ni al abrir una invitación que quedó pendiente. Una cuenta de la consola que la tenga desde `demo` queda cerrada: no entra, su sesión deja de valer y sale en «Por atender» hasta que se le

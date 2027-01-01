@@ -2,11 +2,14 @@
 
 Junta las series semanales con lo que entreguen los modelos. Aquí no se estima ni se pronostica nada: sin un efecto probado, todo el cambio
 queda «sin explicar», y sin un pronóstico examinado no va ninguno. Qué puede decir cada parte lo decide ``documento.js``, la misma revisión
-de la página; ``revisa`` la llama con Node.
+de la página; ``revisa`` la llama con Node. Cómo se junta una semana lo decide ``series.py``, igual que para los modelos.
 
 Uso, desde ``python/``::
 
-    python -m enso.cadenas.documento CARPETA salida.json     # CARPETA: siea-ingreso.csv.gz y siea-precio-lima.csv.gz
+    python -m enso.cadenas.documento CARPETA salida.json [PARTES]
+
+``CARPETA`` trae siea-ingreso.csv.gz, siea-origen.csv.gz y siea-precio-lima.csv.gz. ``PARTES``, si va, trae un JSON por equipo
+(efectos.json, pronosticos.json…) con las listas del documento que ese equipo llena.
 """
 
 from __future__ import annotations
@@ -20,7 +23,12 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import fmean, median
-from typing import Iterable, NamedTuple, Optional
+from typing import Callable, Iterable, NamedTuple, Optional
+
+import numpy as np
+
+from . import origenes
+from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
 REVISION = REPO / "public/assets/js/tablero/cadenas/documento.js"
@@ -28,9 +36,7 @@ ESQUEMA = "tablero-cadenas/1"
 SIEA = {"institucion": "MIDAGRI, tablero de abastecimiento y precios (SIEA)", "url": "https://siea.midagri.gob.pe/"}
 #: Los cinco de la primera cadena: se guardan poco, vienen de pocos lugares y pesan mucho.
 ALIMENTOS = {"papa": "Papa", "limon": "Limón", "cebolla": "Cebolla", "zanahoria": "Zanahoria", "tomate": "Tomate"}
-#: Con menos días, la suma de la semana parecería una caída. El precio se toma de lunes a sábado y aguanta más huecos.
-DIAS_INGRESO, DIAS_PRECIO = 7, 3
-ANIOS, SEMANAS_SERIE, ANTES, MAX_DIAS = 5, 104, 4, 14
+SEMANAS_SERIE, ANTES, MAX_DIAS = 104, 4, 14
 SEMANA = timedelta(days=7)
 
 
@@ -40,14 +46,17 @@ class Medida(NamedTuple):
     grupo: str
     nombre: str
     unidad: str
-    minimo: int
-    junta: object
     decimales: int
+    #: Días que la semana tiene que traer para mostrarse. Un modelo puede completar las toneladas que faltan; la pantalla no: diría que llegaron.
+    minimo: int
+    #: Lo usual. En las toneladas, el promedio: lo usual de los lugares suma lo usual del total.
+    resume: Callable
+    como: str
 
 
 MEDIDAS = {
-    "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", DIAS_INGRESO, sum, 0),
-    "precio": Medida("siea-precio-lima.csv.gz", "precio-mayor", "precio", "{}, precio al por mayor en Lima", "soles por kilo", DIAS_PRECIO, fmean, 2),
+    "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", 0, DIAS, fmean, "promedio"),
+    "precio": Medida("siea-precio-lima.csv.gz", "precio-mayor", "precio", "{}, precio al por mayor en Lima", "soles por kilo", 2, 0, median, "mediana"),
 }
 #: Lo que creemos que empuja y todavía no se mide. Se dibuja sin cifra: callarlo haría creer que no influye.
 FALTAN = {"lluvia": ("clima", "Lluvia en los valles de origen", "mm por semana", -1), "vias": ("vias", "Vías cerradas desde el origen", "días cerrados", -1),
@@ -72,29 +81,23 @@ def dias(ruta: Path, series: Iterable[str]) -> dict[str, dict[date, float]]:
     return dict(salen)
 
 
-def semanas(por_dia: dict[date, float], minimo: int, junta) -> dict[date, Optional[float]]:
-    """Lunes → lo de esa semana. Con menos días que ``minimo`` queda en None: la semana existe y no se sabe cuánto fue."""
-    grupos: dict[date, list[float]] = defaultdict(list)
+def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[date, Optional[float]]:
+    """Lunes → lo de esa semana, con la regla de ``series.py``. Si no alcanza queda en None: la semana existe y no se sabe cuánto fue."""
+    desde = lunes(min(por_dia))
+    cubo = np.full(((max(por_dia) - desde).days // DIAS + 1, DIAS), np.nan)
     for dia, v in por_dia.items():
-        grupos[lunes(dia)].append(v)
-    desde, hasta = min(grupos), max(grupos)
-    todas = [desde + SEMANA * n for n in range((hasta - desde).days // 7 + 1)]
-    return {s: junta(grupos[s]) if len(grupos.get(s, ())) >= minimo else None for s in todas}
+        cubo[divmod((dia - desde).days, DIAS)] = v
+    juntas = np.where(np.isfinite(cubo).sum(1) >= minimo, regla_de(serie).junta(cubo, None), np.nan)
+    return {desde + SEMANA * n: float(v) if np.isfinite(v) else None for n, v in enumerate(juntas)}
 
 
-def usual(por_semana: dict[date, Optional[float]], semana: date) -> Optional[dict]:
-    """La mediana de la misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice."""
-    valores, anios = [], set()
-    for n in range(1, ANIOS + 1):
-        centro = semana - timedelta(days=364 * n)
-        for k in range(-2, 3):
-            v = por_semana.get(centro + SEMANA * k)
-            if v is not None:
-                valores.append(v)
-                anios.add(centro.year)
-    if len(anios) < 3:
+def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida) -> Optional[dict]:
+    """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice."""
+    hay = [s for s in origenes.vecinas(semana) if por_semana.get(s) is not None]
+    anios = len({(semana - s).days // 350 for s in hay})
+    if anios < 3:
         return None
-    return {"valor": median(valores), "como": f"mediana de la misma época en los {len(anios)} años anteriores"}
+    return {"valor": m.resume(por_semana[s] for s in hay), "como": f"{m.como} de la misma época en los {anios} años anteriores"}
 
 
 # --- Las partes del documento -----------------------------------------------------------------------------------------------
@@ -109,11 +112,17 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
     ultima = max(por_semana)
     fin = {s: (s + timedelta(days=6)).isoformat() for s in por_semana}
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
-    v, normal = red(por_semana[ultima]), usual(por_semana, ultima)
+    v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m)
     hoy = {"valor": v, "fecha": fin[ultima]} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": "lima-mayor", "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
             "serie": [[fin[s], red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
+
+
+def ultimo_dia(por_dia: dict[date, float], corte: date, decimales: int) -> dict:
+    """El último día con precio. Una media semanal llega tarde: el limón pasó de 2,17 a 5,72 soles de un día al otro, y la semana aún no lo decía."""
+    dia = max(d for d in por_dia if d <= corte)
+    return {"valor": round(por_dia[dia], decimales), "fecha": dia.isoformat()}
 
 
 def vacio(ident: str) -> dict:
@@ -146,19 +155,49 @@ def pendientes(clave: str, alimento: str) -> list[dict]:
 
 def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
     """``corte``: el último día con datos completos. Lo que sigue no entra."""
-    nodos, aportes, enlaces, hasta = [], [], [], []
+    nodos, aportes, enlaces, hasta, de_donde = [], [], [], [], []
+    salidas = origenes.lee(carpeta, ALIMENTOS)
     for tipo, m in MEDIDAS.items():
         leidas = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS])
         for clave, alimento in ALIMENTOS.items():
-            serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.minimo, m.junta), corte)
+            serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.serie, m.minimo), corte)
             nodos.append(nodo(f"{tipo}-{clave}", m, alimento, serie))
+            if tipo == "precio":
+                nodos[-1]["reciente"] = ultimo_dia(leidas[f"{m.serie}.{clave}"], corte, m.decimales)
             aportes.append(aporte(f"{tipo}-{clave}", serie))
             hasta.append(max(serie) + timedelta(days=6))
+            if tipo == "abasto":
+                de_donde.append(origenes.arma(clave, salidas[clave], serie))
     for clave, alimento in ALIMENTOS.items():
         enlaces += pendientes(clave, alimento)
     return {"schema": ESQUEMA, "demo": False, "examen": None, "generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "datosHasta": max(hasta).isoformat(), "nodos": [*(vacio(i) for i in FALTAN), *nodos], "enlaces": enlaces, "juntos": [],
+            "datosHasta": max(hasta).isoformat(), "nodos": [*(vacio(i) for i in FALTAN), *nodos], "enlaces": enlaces, "juntos": [], "origenes": de_donde,
             "aportes": [a for a in aportes if a], "pronosticos": [], "respuestas": []}
+
+
+#: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
+MISMO = {"nodos": ("id",), "origenes": ("nodo",), "enlaces": ("de", "a"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
+         "respuestas": ("de", "a")}
+
+
+def une(doc: dict, parte: dict, nombre: str) -> dict:
+    """El documento con lo que entregó un equipo. Dos respuestas a lo mismo dentro de una entrega no se eligen aquí: es un error de esa entrega."""
+    if ajenas := sorted(set(parte) - set(MISMO) - {"examen"}):
+        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es de ninguna lista del documento")
+    salen = {**doc, "examen": parte.get("examen", doc["examen"])}
+    for lista, claves in MISMO.items():
+        nuevas = {tuple(x.get(k) for k in claves): x for x in parte.get(lista, [])}
+        if len(nuevas) < len(parte.get(lista, [])):
+            raise ValueError(f"{nombre} repite algo en «{lista}»: no se sabe cuál vale")
+        quedan = {tuple(x.get(k) for k in claves): x for x in doc[lista]}
+        salen[lista] = list({**quedan, **nuevas}.values())
+    return salen
+
+
+def con_partes(doc: dict, carpeta: Path) -> dict:
+    for ruta in sorted(carpeta.glob("*.json")):
+        doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
+    return doc
 
 
 def revisa(ruta: Path) -> str:
@@ -169,12 +208,13 @@ def revisa(ruta: Path) -> str:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    if len(argv) not in (2, 3):
         print(__doc__)
         return 2
     ahora, salida = datetime.now(timezone.utc), Path(argv[1])
     # La lectura del día puede estar a medias: se corta en ayer, hora de Lima.
     doc = arma(Path(argv[0]), (ahora - timedelta(hours=5)).date() - timedelta(days=1), ahora)
+    doc = con_partes(doc, Path(argv[2])) if len(argv) == 3 else doc
     salida.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if falla := revisa(salida):
         print(f"::error::El documento de «Cómo se conecta» no sirve: {falla}")

@@ -5,16 +5,29 @@
 // que lo que no se explica se vea; y que un hueco no sea un cero.
 
 export const ESQUEMA = 'tablero-cadenas/1';
-export const EVIDENCIAS = ['efecto', 'asociacion', 'estudio', 'sin-dato'];
+export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'sin-dato'];
 export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'precio'];
 /** Los cortes de la validación, fijados antes de probar ningún modelo (docs/tablero/cadenas/contrato.md). De todo el examen junto, la banda del
  *  80 % contiene de 75 a 85 de cada 100 valores reales; de un alimento solo, de 70 a 90; en las semanas de crisis, 65 o más. */
-export const JUNTO = [75, 85], SOLO = [70, 90], CRISIS = 65, MEJORA = 5, ORIGENES = 100, NIVELES = 5;
+export const JUNTO = [75, 85], SOLO = [70, 90], CRISIS = 65, MEJORA = 5, ORIGENES = 104, NIVELES = 5;
+/** En la emergencia de ahora un modelo no se aprueba, pero se frena si falla 25 % más que la referencia. Y un pronóstico de hace más de dos semanas ya no lo es. */
+export const FRENO = -25, VIEJO = 14;
 /** Un efecto se cuenta en episodios separados y no en semanas: doce semanas de un mismo bloqueo son un caso. */
-export const EPISODIOS = { efecto: 8, asociacion: 4 };
+export const EPISODIOS = { efecto: 8, asociacion: 4, 'no-se-ve': 4 };
+/** Los pronósticos simples a los que un modelo tiene que ganarles, uno por uno. Si mira otros indicadores, también a sí mismo sin ellos: es lo que dice si
+ *  las conexiones ayudan. */
+export const RIVALES = ['ultimo', 'ultimo-dia', 'estacional', 'ets', 'arima', 'promedio-4'], SIN_OTROS = 'sin-otros';
+/** Las pruebas de un efecto, con su número en la validación: episodios, antes de la causa, lo que no debe moverse, al azar, sin cada caso, dos caminos,
+ *  causa escondida, 2026 y muchos vínculos. Cada una responde sí (true), no (false) o no dice nada (null); aquí va con qué respuestas sigue siendo un
+ *  efecto. Lo que no sea un sí se muestra: la causa escondida solo informa, y 2026 lo desmiente si falla. */
+const SI = [true];
+export const PRUEBAS = { E1: SI, E2: SI, E3: SI, E4: SI, E5: SI, E6: SI, E7: [true, false, null], E8: [true, null], E9: SI };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
-/** Lo que una frase no puede decir si solo sabemos que dos cosas van juntas. */
-const CAUSA = /(?<!\p{L})(sub(e|en|ió|ieron)|baj(a|an|ó|aron)|empuj\p{L}+|caus\p{L}+|provoc\p{L}+|hacen? (subir|bajar)|por culpa|gener(a|an|ó)|encarec\p{L}+|abarat\p{L}+)(?!\p{L})/iu;
+/** Lo que una frase no puede decir si solo sabemos que dos cosas van juntas, y lo que tiene que decir. */
+const VERBO = '(a|an|ó|aron|ar\\p{L}*)', CAUSA = new RegExp(`(?:^|\\P{L})(${[
+  `(baj|aument|elev|dispar|explic|gener)${VERBO}`, 'sub(e|en|ió|ieron|ir\\p{L}*)', 'redu(c|j)(e|en|o|ir\\p{L}*|eron)', 'influ[iy]\\p{L}+', 'respond\\p{L}+',
+  '(empuj|caus|provoc|encarec|abarat|afect|impact)\\p{L}+', 'hacen? (que|subir|bajar)', 'por (culpa|eso|ello)', '(debid[oa]s?|gracias|llevan?) al?'].join('|')})(?!\\p{L})`, 'iu');
+const JUNTAS = /(?:^|\P{L})(suelen?|van? juntos?|coinciden?|a la vez|al mismo tiempo)(?!\p{L})/iu;
 
 class Falla extends Error {}
 const exige = (bien, regla, que) => { if (!bien) throw new Falla(`${regla}: ${que}`); };
@@ -23,18 +36,25 @@ const num = Number.isFinite;
 const esFecha = (f) => typeof f === 'string' && FECHA.test(f) && !Number.isNaN(Date.parse(f)) && new Date(f).toISOString().startsWith(f);
 const ordenados = (l) => l.every((v, i) => num(v) && (i === 0 || l[i - 1] <= v));
 const unicos = (l) => new Set(l).size === l.length;
+const dias = (desde, hasta) => (Date.parse(hasta) - Date.parse(desde)) / 864e5;
+const sinCero = (r) => r.li95 > 0 || r.ls95 < 0;
 const enlaceWeb = (u) => typeof u === 'string' && u.startsWith('https://');
 
+/** Un examen por pregunta: aprobar en precios no dice nada de las toneladas. */
+const EXAMINA = ['precio', 'abasto'];
+const esExamen = (x) => Boolean(x?.modelo) && Array.isArray(x.usa) && ordenados([x.li95, x.mejora, x.ls95]);
+const firmado = (x) => typeof x.firma === 'string' && x.firma.trim().length > 0;
 function portada(doc) {
   exige(doc?.schema === ESQUEMA, 'K1', `se esperaba ${ESQUEMA} y llegó «${doc?.schema}»`);
   exige(typeof doc.demo === 'boolean', 'K1', 'no dice si sus cifras son de ejemplo (demo)');
   exige(esFecha(doc.datosHasta) && !Number.isNaN(Date.parse(doc.generado)), 'K1', 'no dice cuándo se hizo o hasta qué día llegan sus datos');
-  exige(doc.examen === null || num(doc.examen?.mejora), 'K1', 'no trae el examen de los modelos, ni dice con null que no hubo');
-  for (const l of ['nodos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
+  exige(doc.examen === null || EXAMINA.every((g) => doc.examen?.[g] === null || esExamen(doc.examen?.[g])), 'K1', 'no trae el examen de los precios y el de las toneladas, ni dice con null que no hubo');
+  for (const l of ['nodos', 'origenes', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
 }
 
-/** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
+/** Una lectura sin valor se dice con null y su motivo; nunca con 0. ``reciente`` es el último día suelto, que puede ir después de la última semana entera. */
 function lectura(n) {
+  exige(!n.reciente || (num(n.reciente.valor) && esFecha(n.reciente.fecha) && n.reciente.fecha >= n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no trae valor`);
   exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
   exige(!n.normal || (num(n.normal.valor) && n.normal.como), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }
@@ -58,20 +78,40 @@ function nodo(n, hasta) {
 const cifra = (e, donde) => exige(ordenados([e?.li95, e?.li80, e?.valor, e?.ls80, e?.ls95]) && e.por && e.unidad, 'K4', `la cifra de ${donde} no trae sus rangos en orden, o no dice por cuánto de qué`);
 
 const visto = (e, donde) => exige(e.episodios >= EPISODIOS[e.evidencia], 'K3', `${donde} se vio en ${e.episodios} episodios y pide ${EPISODIOS[e.evidencia]}`);
+function distinto(e, donde) {
+  exige(sinCero(e.efecto), 'K4', `${donde} se llama ${e.evidencia} y su rango de 95 % incluye el cero`);
+  exige(Math.sign(e.efecto.valor) === e.signo, 'K4', `${donde} dice un signo y su cifra dice otro`);
+}
+/** Las pruebas que faltan o no pasaron, por su nombre: el error dice cuáles. */
+const pendientes = (l = []) => Object.entries(PRUEBAS).filter(([id, sirve]) => {
+  const suyas = l.filter((p) => p.id === id);
+  return suyas.length !== 1 || !suyas[0].que || !sirve.includes(suyas[0].pasa);
+}).map(([id]) => id);
+/** Lo que se dice como probado pasó sus pruebas y lo firmó quien no lo hizo. */
+function probado(x, regla, donde) {
+  exige(pendientes(x.pruebas).length === 0, regla, `${donde} se da por probado y no pasó, o no trae: ${pendientes(x.pruebas).join(', ')}`);
+  exige(firmado(x), regla, `${donde} se da por probado sin la firma de quien lo revisó aparte`);
+}
 /** Qué necesita cada clase de vínculo para poder decirse. */
 const PIDE = {
   efecto(e, donde) {
     cifra(e.efecto, donde);
     visto(e, donde);
-    exige(e.pruebas?.length && e.pruebas.every((p) => p.que && p.pasa === true), 'K3', `${donde} se llama efecto y le falta pasar alguna prueba`);
-    exige(e.firma, 'K3', `${donde} se llama efecto sin la firma de quien lo revisó aparte`);
-    const claro = e.efecto.li95 > 0 || e.efecto.ls95 < 0;
-    exige(!claro || Math.sign(e.efecto.valor) === e.signo, 'K4', `${donde} dice un signo y su cifra dice otro`);
+    probado(e, 'K3', donde);
+    distinto(e, donde);
   },
   asociacion(e, donde) {
     cifra(e.efecto, donde);
     visto(e, donde);
+    distinto(e, donde);
     exige(!CAUSA.test(e.frase), 'K5', `${donde} solo va junto y su frase lo cuenta como causa: «${e.frase}»`);
+    exige(JUNTAS.test(e.frase), 'K5', `${donde} solo va junto y su frase no lo dice («suele ir con»): «${e.frase}»`);
+  },
+  'no-se-ve'(e, donde) {
+    cifra(e.efecto, donde);
+    visto(e, donde);
+    exige(!sinCero(e.efecto), 'K4', `${donde} dice que no se ve y su rango de 95 % deja fuera el cero`);
+    exige(/no se ve/iu.test(e.frase) && !CAUSA.test(e.frase), 'K5', `${donde} se midió, no se ve, y su frase no lo dice así: «${e.frase}»`);
   },
   estudio(e, donde) {
     exige(e.estudio?.cita && enlaceWeb(e.estudio.url), 'K3', `${donde} viene de un estudio y no dice cuál`);
@@ -111,36 +151,66 @@ function semanas(p, donde) {
   exige(p.semanas.every((s) => Object.values(s.pasa ?? {}).every((v) => num(v) && v >= 0 && v <= 1)), 'K7', `${donde} trae una probabilidad que no está entre 0 y 1`);
 }
 const dentro = (v, [de, a]) => v >= de && v <= a;
-/** El examen de todos los alimentos juntos, que corre una sola vez quien valida: sin él, ningún modelo se publica. */
-const aprobo = (x) => Boolean(x) && x.origenes >= ORIGENES && x.mejora >= MEJORA && x.li95 > 0 && dentro(x.cobertura80, JUNTO);
+/** ``rivales``: cuánto menos falla que cada pronóstico simple, no solo que el elegido de antemano. */
+const ganaATodos = ({ rivales = [], usa }) => [...RIVALES, ...(usa.length ? [SIN_OTROS] : [])].every((m) => rivales.some((r) => r.modelo === m)) && rivales.every((r) => r.mejora > 0);
+/** ``emergencia``: lo mismo, solo en las semanas de ahora. Son pocas para aprobar y alcanzan para frenar. */
+const frenado = (x) => !(x?.origenes > 0 && x.mejora >= FRENO && x.ls95 >= 0);
+/** El examen de todos los alimentos juntos, que corre una sola vez quien valida: sin él, ningún modelo se publica. Vale para el modelo examinado. */
+const aprobo = (x, modelo) => x?.modelo === modelo && x.origenes >= ORIGENES && x.mejora >= MEJORA && x.li95 > 0 && dentro(x.cobertura80, JUNTO) && ganaATodos(x) && !frenado(x.emergencia);
 /** Con qué gana cada pronóstico su lugar. El simple (repetir el último precio) no presume de mejora: solo de que su margen es cierto. */
 const margen = (a) => a.origenes >= ORIGENES && dentro(a.cobertura80, SOLO) && a.crisis?.cobertura80 >= CRISIS && a.crisis.episodios > 0;
-const GANA = { simple: (a) => margen(a), modelo: (a, examen) => margen(a) && a.mejora > 0 && aprobo(examen) };
-function pronostico(p, nodos, examen) {
-  const donde = `el pronóstico de «${p.nodo}»`;
+const GANA = { simple: (a) => margen(a), modelo: (a, examen, modelo) => margen(a) && a.mejora > 0 && aprobo(examen, modelo) };
+/** El examen que le toca: el de su pregunta, precio o abasto. */
+const suExamen = (p, doc) => doc.examen?.[doc.nodos.find((n) => n.id === p.nodo)?.grupo];
+function pronostico(p, nodos, doc) {
+  const donde = `el pronóstico de «${p.nodo}»`, viejo = dias(p.corte, doc.datosHasta);
   exige(nodos.has(p.nodo) && esFecha(p.corte) && p.modelo && Object.hasOwn(GANA, p.clase), 'K7', `${donde} no dice de qué, desde cuándo o con qué modelo`);
+  exige(viejo >= 0 && viejo <= VIEJO, 'K7', `${donde} se hizo con datos hasta el ${p.corte}, y los de la página llegan al ${doc.datosHasta}`);
   exige(p.acierto && ['origenes', 'mejora', 'li95', 'ls95', 'cobertura80'].every((k) => num(p.acierto[k])), 'K7', `${donde} no dice cuánto acertó`);
   semanas(p, donde);
   exige(p.publicable === false ? Boolean(p.motivo) : p.publicable === true, 'K7', `${donde} no dice si se puede publicar, o por qué no`);
-  exige(!p.publicable || (GANA[p.clase](p.acierto, examen) && p.firma), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(!p.publicable || (GANA[p.clase](p.acierto, suExamen(p, doc), p.modelo) && firmado(p)), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
 }
 
 const curva = (c, n) => ['li95', 'valor', 'ls95'].every((k) => Array.isArray(c[k]) && c[k].length === n) && c.valor.every((v, i) => ordenados([c.li95[i], v, c.ls95[i]]));
 /** Un «qué pasaría» solo sale de un vínculo probado o publicado, y dentro de lo que ya se vio. */
 function respuesta(r, conCurva) {
   const donde = `la respuesta de «${r.a}» a «${r.de}»`;
-  exige(conCurva.has(`${r.de}>${r.a}`), 'K8', `${donde} sale de un vínculo que no está probado ni publicado`);
+  exige(conCurva.has(`${r.de}>${r.a} ${r.evidencia}`), 'K8', `${donde} no sale de un vínculo probado aquí (efecto) o publicado (estudio), o no dice de cuál de los dos`);
   exige(ordenados(r.visto ?? [NaN]) && r.visto.length === 2, 'K8', `${donde} no dice entre qué valores se vio`);
   exige(r.niveles?.length >= NIVELES && r.niveles.every((n) => n.nivel >= r.visto[0] && n.nivel <= r.visto[1]), 'K8', `${donde} trae menos de ${NIVELES} niveles o uno fuera de lo visto`);
   exige(r.semanas?.[0] === 0 && ordenados(r.semanas) && unicos(r.semanas), 'K8', `${donde} no empieza en la semana 0`);
   exige(r.niveles.every((n) => curva(n, r.semanas.length)), 'K8', `${donde} trae una curva incompleta o con sus rangos en desorden`);
 }
 
-/** «Se potencian» solo si el extra se distingue de cero. */
+/** «Se potencian» solo si el extra se distingue de cero en unidades y también en porcentaje: dos cosas que se suman en una escala parecen
+ *  multiplicarse en la otra. Si el rango lo distingue y aun así no se da por claro (pocos casos, una prueba que no pasó), se dice por qué. */
 function junto(j, nodos) {
-  exige([j.a, j.b, j.sobre].every((x) => nodos.has(x)) && ordenados([j.extra?.li95, j.extra?.valor, j.extra?.ls95]), 'K9', `«${j.a}» con «${j.b}» vino incompleto`);
-  exige(!j.claro || j.episodios >= EPISODIOS.efecto, 'K9', `«${j.a}» con «${j.b}» se da por claro con ${j.episodios} episodios`);
-  exige(j.claro === (j.extra.li95 > 0 || j.extra.ls95 < 0), 'K9', `«${j.a}» con «${j.b}» dice claro=${j.claro} y su rango dice lo contrario`);
+  const donde = `«${j.a}» con «${j.b}»`, escalas = [j.extra, j.extraPct];
+  exige([j.a, j.b, j.sobre].every((x) => nodos.has(x)) && escalas.every((x) => ordenados([x?.li95, x?.valor, x?.ls95])) && typeof j.claro === 'boolean', 'K9', `${donde} vino incompleto`);
+  const seVe = escalas.every(sinCero) && Math.sign(j.extra.valor) === Math.sign(j.extraPct.valor);
+  if (!j.claro) return exige(!seVe || j.motivo, 'K9', `${donde} se distingue de cero, no se da por claro y no dice por qué`);
+  exige(seVe, 'K9', `${donde} se da por claro y su rango incluye el cero en unidades o en porcentaje`);
+  exige(j.episodios >= EPISODIOS.efecto, 'K9', `${donde} se da por claro con ${j.episodios} episodios`);
+  return probado(j, 'K9', donde);
+}
+
+const suma = (l, i) => l.reduce((s, x) => s + (x.serie[i] ?? 0), 0);
+function lugar(l, digitos, largo, donde) {
+  exige(new RegExp(`^\\d{${digitos}}$`).test(l.lugar) && l.nombre && num(l.lat) && num(l.lon), 'K10', `${donde}: «${l.lugar}» vino sin su nombre, su punto en el mapa o con otro código`);
+  exige([l.serie, l.usual].every((s) => s?.length === largo && s.every((v) => v === null || v >= 0)), 'K10', `${donde}: «${l.nombre}» trae otra cantidad de semanas o toneladas negativas`);
+}
+/** De dónde salió lo que llegó. Es una cuenta y no un efecto: los departamentos y lo que vino sin lugar dan el total, y ninguna provincia pasa a su departamento.
+ *  Cada cifra viene redondeada a la tonelada: se perdona media por sumando. */
+function origen(o, nodos) {
+  const donde = `el origen de «${o.nodo}»`, serie = new Map(nodos.find((n) => n.id === o.nodo)?.serie), deps = o.departamentos, provs = o.provincias;
+  exige(serie.size > 0 && o.semanas?.length > 0 && o.semanas.every((f, i) => serie.has(f) && (i === 0 || o.semanas[i - 1] < f)), 'K10', `${donde} trae semanas que su total no tiene`);
+  [[deps, 2], [provs, 4]].forEach(([l, digitos]) => { exige(Array.isArray(l) && unicos(l.map((x) => x.lugar)), 'K10', `${donde} repite un lugar`); l.forEach((x) => lugar(x, digitos, o.semanas.length, donde)); });
+  o.semanas.forEach((f, i) => {
+    const llego = serie.get(f), dan = suma(deps, i) + (o.sinLugar[i] ?? 0);
+    exige(llego === null || Math.abs(dan - llego) <= 1 + deps.length / 2, 'K10', `${donde}, ${f}: los departamentos suman ${dan} y llegaron ${llego}`);
+    exige(deps.every((d) => suma(provs.filter((p) => p.lugar.startsWith(d.lugar)), i) <= (d.serie[i] ?? 0) + 1 + provs.length / 2), 'K10', `${donde}, ${f}: unas provincias suman más que su departamento`);
+  });
 }
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
@@ -149,12 +219,15 @@ export function revisa(doc) {
   const nodos = new Set(doc.nodos.map((n) => n.id));
   exige(nodos.size > 0 && nodos.size === doc.nodos.length && unicos(doc.enlaces.map((e) => e.id)), 'K2', 'no trae nodos, o repite un nodo o un vínculo');
   doc.nodos.forEach((n) => nodo(n, doc.datosHasta));
+  doc.origenes.forEach((o) => origen(o, doc.nodos));
   doc.enlaces.forEach((e) => enlace(e, nodos));
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia));
-  const pares = (l) => new Set(l.map((e) => `${e.de}>${e.a}`)), conCurva = pares(de('efecto', 'estudio')), probados = pares(de('efecto'));
+  const par = (e) => `${e.de}>${e.a}`, conCurva = new Set(de('efecto', 'estudio').map((e) => `${par(e)} ${e.evidencia}`)), probados = new Set(de('efecto').map(par));
   doc.juntos.filter((j) => j.claro).forEach((j) => probados.add(`${clave(j.a, j.b)}>${j.sobre}`));
+  exige(unicos(doc.enlaces.map(par)), 'K3', 'dos vínculos unen los mismos nodos: no se sabe cuál vale');
+  exige(unicos(doc.pronosticos.map((p) => p.nodo)), 'K7', 'un nodo trae dos pronósticos');
   doc.aportes.forEach((a) => aporte(a, probados, nodos));
-  doc.pronosticos.forEach((p) => pronostico(p, nodos, doc.examen));
+  doc.pronosticos.forEach((p) => pronostico(p, nodos, doc));
   doc.respuestas.forEach((r) => respuesta(r, conCurva));
   doc.juntos.forEach((j) => junto(j, nodos));
   return doc;
