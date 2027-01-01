@@ -12,6 +12,7 @@ dengue a su proyección de cuatro semanas (PR #540 y #542).
 | R4 | El borde del tercio, con el mismo error y distinto valor | «el tope del error, en su borde» |
 | R5 | La ventana no dice que un método «fue el que menos se equivocó» cuando se quedó el último valor por falta de ventaja | «ganar por menos de 10 % no alcanza» |
 | R6 | En Chromium, a 1366 y a 390 px | `test_personalizar_no_pierde_flecha_y_pronostico_en_uci` |
+| R6 | El rango cabe junto al número en los cuatro niveles de texto, sin cortarse; la prueba exigía el número solo y ahora exige también el rango | `test_la_flecha_el_pronostico_y_su_aviso_salen_en_los_cuatro_niveles` |
 | R7 | El rango no baja de cero ni pasa de 100 %, y escribe la unidad una vez | «el rango va a los dos lados» |
 | R7 | El rango se mide en fechas que no se usaron para elegirlo, y la ventana dice el resultado y no un 80 redondo | «el rango va a los dos lados» |
 | R8 | Lo que se acepta está abajo | Sin prueba: es el informe |
