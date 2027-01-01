@@ -34,7 +34,7 @@ def test_la_foto_no_lleva_lo_que_no_es_publico():
     """Nada de personas, establecimientos ni medicinas; y cada enlace es de un sitio que se nombra aquí."""
     texto = json.dumps(DOC, ensure_ascii=False)
     assert not re.search(r"\bRUC\b|raz[oó]n social|@|digemid|\b(?:10|20)\d{9}\b", texto, re.IGNORECASE)
-    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe", "sistemas.midagri.gob.pe"}
+    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe"}
 
 
 @pytest.fixture
