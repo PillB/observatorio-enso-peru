@@ -11,6 +11,8 @@ siguen, con su rango. Se contestan siempre dos cosas:
 1. ¿Le gana al mejor pronóstico simple?
 2. ¿Sirven de algo los otros indicadores (toneladas, lluvia, caminos, diésel), o basta la historia del precio?
 
+El precio en el puesto del mercado es otra pregunta, con su propio diseño: [pronostico-consumo.md](pronostico-consumo.md).
+
 Es un problema de **predicción**. Que un dato ayude a pronosticar no dice que sea la causa: eso va en `efectos.md`.
 
 ## Qué se sabe un lunes
