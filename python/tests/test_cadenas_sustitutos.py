@@ -47,8 +47,16 @@ def test_el_kilo():
 
 
 def test_la_misma_energia():
-    assert s._energia(_visto()) == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa."
-    assert s._energia(_visto(yuca=(2.2, 1))) == "Con yuca o camote, la misma energía cuesta menos de la mitad que con papa."
+    assert s._energia(_visto()) == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa"
+    assert s._energia(_visto(yuca=(2.2, 1))) == "Con yuca o camote, la misma energía cuesta menos de la mitad que con papa"
+
+
+def test_nunca_que_es_mas_barato_sin_decir_que_no_alcanza():
+    """Con 1 400 toneladas menos, las dos tendrían que traer la cuarta parte más: eso ya pasó, y entonces no se dice nada."""
+    dice = s._frases(_visto(), "En diciembre", 2648, 4046)
+    assert dice["titular"] == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa, pero no alcanzan para cubrir la que falta."
+    assert dice["energia"] == "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa." and all(dice.values())
+    assert s._frases(_visto(), "En diciembre", 1400, 5000) is None
 
 
 def test_el_olluco_se_compara_sin_botar_nada():
@@ -94,16 +102,38 @@ def carpeta(tmp_path, monkeypatch):
 def test_lo_que_entrega(carpeta):
     (x,) = s.arma(carpeta, CORTE, "quien valida")["sustitutos"]
     assert (x["desde"], x["hasta"], x["evidencia"], x["firma"]) == ("2026-11-30", "2026-12-27", "cuenta", "quien valida")
+    assert x["recomienda"]["fecha"] == "2026-12-15" and {*x["recomienda"]["comidas"]} < {c["id"] for c in x["comidas"]}
     assert x["falta"] == {"toneladas": 2800, "usual": 14000, "record": {"toneladas": 4900, "hasta": "2023-05-28"}}
     assert x["comidas"][1] == {"id": "camote", "nombre": "Camote", "kilo": 1.23, "energia": 1.28, "kcal": 116, "bota": 17, "toneladas": 2100, "ultimo": {"fecha": "2026-12-30", "valor": 9.0}}
     assert [c["toneladas"] for c in x["comidas"]] == [11200, 2100, 1400, 700, 700, None], "las del arroz son solo las de un mercado"
-    assert x["frases"]["falta"].endswith("2 800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 500: harían falta 80 % más.")
-    assert x["frases"]["kilo"].startswith("Del 30 de noviembre al 27 de diciembre, ") and x["frases"]["energia"] and x["frases"]["olluco"]
+
+
+def test_las_frases_que_entrega(carpeta):
+    frases = s.arma(carpeta, CORTE, "quien valida")["sustitutos"][0]["frases"]
+    assert all(frases.values()) and frases["titular"].endswith("no alcanzan para cubrir la que falta.")
+    assert frases["falta"].endswith("2 800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 500: harían falta 80 % más.")
+    assert frases["kilo"].startswith("Del 30 de noviembre al 27 de diciembre, ")
 
 
 def test_sin_firma_o_sin_falta_no_sale_nada(carpeta):
     assert s.arma(carpeta, CORTE, None) == {"sustitutos": []}
     assert s.arma(carpeta, date(2026, 11, 25), "quien valida") == {"sustitutos": []}
+    assert s.hasta_cuando(carpeta, date(2026, 11, 25)) == "2026-11-22", "aunque no salga nada, se sabe hasta cuándo se miró"
+
+
+def test_sin_tres_anios_de_historia_no_se_sabe_si_falta(carpeta):
+    assert s.arma(carpeta, date(2020, 3, 4), "quien valida") == {"sustitutos": []} and s.hasta_cuando(carpeta, date(2020, 3, 4)) == "2020-03-01"
+
+
+def test_si_no_es_bastante_mas_barato_no_sale_nada(carpeta, monkeypatch):
+    """La yuca cuesta 34 % de lo que cuesta la papa: con la raya en un tercio, ya no."""
+    monkeypatch.setattr(s, "CONVIENE", 1 / 3)
+    assert s.arma(carpeta, CORTE, "quien valida") == {"sustitutos": []}
+
+
+def test_si_los_otros_alcanzan_no_sale_nada(carpeta, monkeypatch):
+    monkeypatch.setattr(s, "record", lambda llega: (9999.0, date(2023, 5, 28)))
+    assert s.arma(carpeta, CORTE, "quien valida") == {"sustitutos": []}
 
 
 def test_las_cuatro_semanas_son_enteras_y_seguidas():
