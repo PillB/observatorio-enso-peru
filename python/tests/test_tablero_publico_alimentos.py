@@ -315,7 +315,7 @@ def test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice(pagina, dia_
     page.route("**/api/tablero/publico", lambda r: r.fulfill(json=dia_real["externo"]))
     page.reload()
     page.locator(f"{CAJA} [data-vista=costo]").first.click()
-    iconos, casilla = page.locator(f"{CAJA} [data-seccion=ali-mapa] .ali-senal-via"), page.locator(f"{CAJA} [name=senales]")
+    iconos, casilla = page.locator(f"{CAJA} [data-seccion=ali-mapa] .tb-senal-via"), page.locator(f"{CAJA} [name=senales]")
     expect(page.locator(f"{CAJA} .ali-leyenda")).to_contain_text("Vía nacional cerrada")
     puestos = iconos.count()
     assert puestos > 0

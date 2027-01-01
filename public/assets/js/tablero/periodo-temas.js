@@ -6,23 +6,27 @@ import { n } from './capas.js';
 import { colorDe } from './color-tema.js';
 import { cortesDe } from './cortes-periodo.js';
 import { capaDe, conHoy, dondeDe, FALLECIDOS_DE } from './donde.js';
+import { conTotalFijo, deLugares, enColumnas } from './dos-columnas.js';
 import { cifraDe, indicadorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
-import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
+import { DE_BASE_PERIODO, enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
 import { serieParaPronostico } from './pronostico-indicador.js';
 import { variacionPais } from './variacion.js';
 
+const OJO_COEN = 'Cuenta cada emergencia con reporte del COEN una vez, el día en que ocurrió.';
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
-  lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso de lluvia rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo. El color es el del aviso de hoy.' },
+  lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo. El color es el del aviso de hoy.' },
   'avisos-lluvia': { medida: 'avisos-lluvia', cual: 'nuevos', uno: { que: 'aviso de lluvia que empezó', lejos: 'aviso de lluvia' }, que: 'avisos de lluvia que empezaron', lejos: 'avisos de lluvia', hoy: 'vigentes hoy', ojo: 'Una ampliación lleva otro número y cuenta como otro aviso. No cuentan los cancelados ni los que otro reemplazó por completo.' },
   agua: { medida: 'agua-cortes', cual: 'nuevos', uno: { que: 'corte de agua nuevo', lejos: 'corte de agua' }, que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo. El color mira cuántos hay abiertos a la vez.' },
   luz: { medida: 'luz-cortes', cual: 'nuevos', uno: { que: 'registro de cortes de luz', lejos: 'registro de luz' }, que: 'registros de cortes de luz', lejos: 'registros de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
-  transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
-  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+  transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', dos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
+  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', sala: 'vías, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+  'emergencias-lluvias': { medida: 'emergencias-lluvias', cual: 'nuevos', uno: { que: 'emergencia por lluvias o inundaciones, al menos', corto: 'emergencia por lluvias o inundación', nota: 'al menos', lejos: 'evento, al menos' }, que: 'emergencias por lluvias o inundaciones, al menos', corto: 'emergencias por lluvias o inundación', nota: 'al menos', lejos: 'eventos, al menos', dos: 'emergencias por lluvias', hoy: 'desde noviembre', ojo: OJO_COEN },
+  'emergencias-huaicos': { medida: 'emergencias-huaicos', cual: 'nuevos', uno: { que: 'huaico o deslizamiento, al menos', corto: 'huaico o deslizamiento', nota: 'al menos', lejos: 'evento, al menos' }, que: 'huaicos y deslizamientos, al menos', corto: 'huaicos y deslizamientos', nota: 'al menos', lejos: 'eventos, al menos', hoy: 'desde noviembre', ojo: OJO_COEN },
 };
 /** Un número que hoy es una comparación, y en un periodo se mira con la cantidad. */
 const OTRA_MEDIDA = { alimentos: 'mercado-total' };
@@ -173,11 +177,18 @@ const flechaDe = (x, m, { h, variacion, cambio, pct, frente }) => (variacion ? {
   : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : x.elegido && !h && x.cambio || null);
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
-  return {
+  const con = {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(conSuContra(pct, tramo, p), tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
+  return conColumnas(con, { ...cuenta, de: x }, filas, p);
+}
+const conColumnas = (con, cuenta, filas, p) => (p.id === DE_BASE_PERIODO ? enColumnas(con, cuenta, filas) : conTotalFijo(con, desdeElInicio(cuenta.de, filas), cuenta, filas, p.id));
+/** El mismo número mirado desde noviembre: el total que la tarjeta deja fijo cuando se elige un mes o una semana. */
+function desdeElInicio(x, filas) {
+  const p = periodoDe(DE_BASE_PERIODO), cuenta = cuentaDe(x, filas, p);
+  return cuenta && conTramo(x, cuenta, filas, p);
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------
 
@@ -200,6 +211,11 @@ const ALTOS = {
   rios: { familia: 'rio-umbral', que: 'estaciones de río que llegaron a naranja o rojo', corto: 'estaciones de río', dice: (rojos, naranjas) => `${rojos} llegaron a rojo y ${naranjas}, a naranja` },
   quebradas: { familia: 'quebradas-distritos', que: 'distritos que tuvieron aviso de huaico naranja o rojo', corto: 'distritos con aviso', dice: (rojos, naranjas) => `${rojos} rojo, ${naranjas} naranja` },
 };
+/** Las dos columnas de esos lugares, con el total desde que se anotan. */
+function lugaresEnColumnas(x, altos, periodo, { dice, corto }) {
+  const c = deLugares(x, altos, periodo), fijo = altos.temporada;
+  return c && { columnas: { ...c, pie: juntos(fijo.minimo && 'al menos', dice(fmtNumber(fijo.rojos), fmtNumber(fijo.valor - fijo.rojos)), `desde ${fechaCorta(fijo.desde)}`), corto, lejos: corto } };
+}
 /** Cuántos lugares distintos estuvieron altos en el periodo, o ``null`` si el documento no lo trae. */
 function altosEn(x, filas, p) {
   const { familia, dice, ...nombre } = ALTOS[x.id] || {}, i = familia && filas.flatMap((f) => f.lista).find((y) => y.familia === familia && y.ambito.nivel === 'nacional'), suyo = i?.altos?.[p.id];
@@ -207,7 +223,7 @@ function altosEn(x, filas, p) {
   const tramo = tramoEn({}, { periodos: i.altos }, filas, p.id), extra = juntos(suyo.minimo && 'al menos', dice(fmtNumber(suyo.rojos), fmtNumber(suyo.valor - suyo.rojos)), tramo.parcial && `desde ${fechaCorta(tramo.desde)}`);
   const lugares = Object.entries(suyo.deptos).map(([codigo, valor]) => ({ codigo, depto: codigo, valor, que: `${fmtNumber(valor)} en el periodo, ${rangoDeDias(tramo)}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace })).sort((a, b) => b.valor - a.valor);
   const nota = `Cada lugar cuenta una vez, aunque haya estado alto varios días. El Tablero los anota desde el ${fechaCorta(i.altos.temporada.desde)}: su fuente no da los de antes.`;
-  return { ...x, ...nombre, lejos: nombre.corto, deHoy: x, certeza: 'ocurre', grande: fmtNumber(suyo.valor), hay: true, viejo: false, motivo: '', extra, breve: extra, largo: juntos(rangoDeDias(tramo), extra), cambio: null, tramo: { ...tramo, periodo: p.id },
+  return { ...x, ...nombre, ...lugaresEnColumnas(x, i.altos, p.id, { dice, corto: nombre.corto }), lejos: nombre.corto, deHoy: x, certeza: 'ocurre', grande: fmtNumber(suyo.valor), hay: true, viejo: false, motivo: '', extra, breve: extra, largo: juntos(rangoDeDias(tramo), extra), cambio: null, tramo: { ...tramo, periodo: p.id },
     donde: { capa: capaDe(x), que: nombre.que, lugares, porValor: true, cuenta: false, reparte: true, vacio: 'Ninguno en el periodo.', nota } };
 }
 

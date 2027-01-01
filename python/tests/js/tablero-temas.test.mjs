@@ -15,7 +15,7 @@ const dice = (id, d) => pagina(id, d, AHORA, { pestana: 'resumen', geo: {} }).to
 test('cada tema tiene su línea en el menú y sus fuentes en la lista pública; ninguna fuente pública queda sin página', () => {
   const con = SUBPESTANAS.filter((s) => s.estilo === 'temas.css').map((s) => s.id);
   assert.deepEqual(con, Object.keys(TEMAS));
-  const propia = { 'minsa-camas-dengue': 'camas' }; // tiene una pantalla suya, no una ficha de temas.js
+  const propia = { 'minsa-camas-dengue': 'camas', 'essalud-camas': 'camas' }; // tienen una pantalla suya, no una ficha de temas.js
   for (const [f, id] of Object.entries(propia)) assert.ok(FUENTES.has(f) && SUBPESTANAS.some((s) => s.id === id), f);
   for (const f of [...FUENTES].filter((x) => !(x in propia))) assert.equal(Object.values(TEMAS).filter((t) => t.fuentes.test(f)).length, 1, f);
 });
