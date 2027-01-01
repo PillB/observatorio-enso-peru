@@ -200,7 +200,7 @@ def test_el_examen_dice_las_tres_preguntas_y_con_la_firma_vencida_ninguna():
     """La pantalla exige las tres: la que responde una regla simple, o nadie, va con ``None`` y no en silencio."""
     vale, vencida = examenes(date(2027, 1, 18)), examenes(date(2027, 1, 25))
     assert set(vale) == {"precio", "abasto", "consumo"} and [k for k, v in vale.items() if v] == ["consumo"]
-    assert vale["consumo"]["emergencia"]["cobertura80"] == 71.6 and vencida == dict.fromkeys(vale)
+    assert vale["consumo"]["emergencia"]["cobertura80"] == 72.0 and vencida == dict.fromkeys(vale)
 
 
 def test_la_firma_de_un_modelo_dice_cuanto_gana_en_cada_alimento_aunque_el_rango_incluya_el_cero():
@@ -242,7 +242,7 @@ def _bajada() -> dict:
 def test_bajado_el_modelo_se_publica_la_regla_simple_con_su_examen_y_no_el_del_modelo(tmp_path):
     firmas = _viva(tmp_path, **{"precio-consumidor": _bajada()})
     va = publica.prueba_de("precio-consumidor", LUNES, firmas)
-    assert (va["modelo"], va["clase"], va["acierto"]["papa"]["mejora"], va["acierto"]["papa"]["cobertura80"]) == ("reciente+corrige", "simple", 0, 78.4)
+    assert (va["modelo"], va["clase"], va["acierto"]["papa"]["mejora"], va["acierto"]["papa"]["cobertura80"]) == ("reciente+corrige", "simple", 0, 78.1)
     assert va["firma"] and examenes(LUNES, firmas)["consumo"] is None
     assert publica.prueba_de("precio-consumidor", LUNES)["modelo"] == "junta+corrige"
 

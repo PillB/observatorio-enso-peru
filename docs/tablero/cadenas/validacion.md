@@ -40,17 +40,21 @@ Con datos reales de papa, limón, cebolla, zanahoria y tomate, 150 lunes del 22 
 
 ### El precio en el puesto: aprobado para los cinco alimentos
 
-Es otra pregunta, con su propio examen: los mismos 150 lunes, 2 920 casos, abierto una vez. `junta+corrige` se equivoca **6,8 % menos** que la mejor regla simple (entre 4,3 y 9,8), y gana los tres años (6,5, 9,3 y 4,7).
+Es otra pregunta, con su propio examen: los mismos 150 lunes, 2 920 casos, abierto una vez. `junta+corrige` se equivoca **8,0 % menos** que la mejor regla simple (entre 5,6 y 10,9), y gana los tres años (7,8, 9,5 y 6,8).
+
+**Estas cifras se rehicieron el mismo 1 de enero, con la misma regla y los mismos límites.** El examen se había corrido con fechas de publicación adelantadas dos días: un lunes ya usaba el precio del viernes, que recién sale ese lunes.
+Con el día de verdad el resultado es el mismo, aprobado; antes decía 6,8 % (entre 4,3 y 9,8). Al por mayor solo cambian los feriados: su banda pasa de contener 81,3 a 81,2 de cada 100, y ahí no se tocó la firma.
 
 | Su banda de 80 % contuvo | De cada 100 |
 |---|---|
 | Todo | 80 |
-| Por alimento | de 76 (tomate) a 86 (limón) |
-| En crisis, y a fin de año | 79 y 80 |
-| **Desde el 6 de julio de 2026** | **72**, y ahí solo se equivoca 1,4 % menos |
+| Por alimento | de 74 (tomate) a 89 (limón) |
+| En crisis, y a fin de año | 78 y 81 |
+| **Desde el 6 de julio de 2026** | **72**, y ahí se equivoca 4,2 % menos |
 
-* **Saber el mayorista ayuda poco:** 1,4 % menos error (entre 0,5 y 2,3). Con el precio de otro alimento, 0,1. En cebolla y zanahoria no se nota.
-* Cuando falla, falla más hacia arriba: 12 de cada 100 veces el precio sube más de lo que dice la banda, y 7 baja más.
+* **Saber el mayorista ayuda:** 3,6 % menos error (entre 2,2 y 5,1), y 3,2 en 2026 solo. Con el precio de otro alimento, 0,1. En cebolla y zanahoria no se nota. Antes decía «ayuda poco», 1,4 %: con el precio del viernes ya en la mano, el mayorista tenía
+  menos que contar. Las cinco condiciones para decir «ayuda» se escribieron antes del examen y se cumplen las cinco.
+* Cuando falla, falla más hacia arriba: 12 de cada 100 veces el precio sube más de lo que dice la banda, y 7 u 8 baja más.
 * **Papa no lleva rango por ahora**, por el mismo freno que al por mayor.
 
 Las reglas se escribieron el 1 de enero de 2027, sin haber visto ninguna nota.
