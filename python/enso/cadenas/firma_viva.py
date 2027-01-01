@@ -32,6 +32,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterator, NamedTuple, Optional, Sequence
 
+from . import firma_canasta as canasta
 from . import firma_cuentas as cuentas
 from .firma_cuentas import DEL_EXAMEN, MOVIDOS, PRIMERO, SELLO, SEMANA, Cuenta, Tramo, Tramos
 from .pronostico_firma import FIRMA
@@ -347,6 +348,15 @@ def renueva(bases: dict, todas: Sequence[Cuenta], malos: dict[date, str], lunes:
     return {p: decide(b, [c for c in todas if c.pregunta == p], malos, lunes) if b.get("firma") else b for p, b in bases.items()}
 
 
+def de_lo_basico(carpeta: Path, rama: Path, lunes: date) -> dict:
+    """La de lo básico por departamento, con las mismas reglas. Va aparte porque sus sellos y su primera firma van aparte. Retirada, lleva igual su examen: sin él no se
+    podría seguir sellando, y sin sellos no volvería nunca."""
+    base = canasta.primera()
+    if not base.get("firma"):
+        return base
+    return {**{k: base[k] for k in canasta.SU_EXAMEN}, **decide(base, *canasta.todas(carpeta, rama, lunes), lunes)}
+
+
 def _las_primeras(salida: Path) -> dict:
     """Las firmas de quien valida. Escribir encima de ellas haría que una retirada fuera para siempre."""
     bases = json.loads(FIRMA.read_text(encoding="utf-8"))
@@ -363,7 +373,7 @@ def deja(carpeta: Path, de_sellos: Path, salida: Path, lunes: date) -> dict:
     como = tramos(bases)
     buenos, malos = cuentas.sellos(de_sellos, lunes, como)
     todas = [*cuentas.del_examen(), *cuentas.de_sellos(buenos, verdades(carpeta, [p for p, b in bases.items() if b.get("firma")]), como)]
-    firmas = renueva(bases, todas, malos, lunes)
+    firmas = {**renueva(bases, todas, malos, lunes), canasta.PREGUNTA: de_lo_basico(carpeta, de_sellos.parent, lunes)}
     a_medias = salida.with_suffix(".nueva")
     a_medias.write_text(json.dumps(firmas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     a_medias.replace(salida)

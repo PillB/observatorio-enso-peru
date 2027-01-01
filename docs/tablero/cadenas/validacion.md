@@ -118,6 +118,27 @@ solo. Lo que sí avisa es que el precio se mueva rápido, y para eso está el fr
 **Quién la atacó.** Métodos y Modelos buscaron cómo romperla: lo que encontraron está corregido, con una prueba por falla. Métodos la escribió otra vez desde estas palabras, sin usar el código: las dos dijeron lo mismo en 40 400 lunes inventados. Quedan dos cosas a propósito: un rango que falla siempre por el mismo lado cuenta igual que uno que falla parejo, y dos alimentos en 50
 quedan tapados por tres en 90, aunque la pantalla da la cifra de cada uno.
 
+### Lo básico por departamento, con las mismas reglas
+
+Un caso es un departamento y un lunes, y se conoce cuatro semanas después (`firma_canasta.py`, sellos en `sellos-canasta/`). Los límites son los mismos; lo que cambia es cuánto se equivocan, porque los 19 departamentos se
+mueven juntos. El código de verdad sobre las notas de 2022 a 2026, puestas en otro orden por bloques de 13 semanas:
+
+| El rango de 80 % | La retira alguna vez en dos años | Semanas hasta retirarla (la del medio) |
+|---|---|---|
+| Como en el examen | 25 de 100, dos semanas en promedio | No se retira |
+| Un cuarto más angosto | 92 | 42 |
+| Dos quintos más angosto | 100 | 20 |
+
+* En el orden en que pasó, de enero de 2024 a noviembre de 2026, se renueva los 152 lunes y nunca aparta a más de tres departamentos.
+* **Lo que se paga:** en dos años, una de cada cuatro veces un pronóstico bueno se apaga unas semanas por una mala racha de todo el país. Pedir 40 en vez de 50 en las últimas 8 semanas casi no lo cambia (21 de 100), así que se
+  dejó el mismo límite de las otras preguntas.
+* **Un rango de más de 40 puntos no se publica ni cuenta.** De 2022 a 2026 solo 5 casos de 4 665 fueron más anchos. Los 92 de 20 puntos o más contuvieron 93 de cada 100. En las semanas agitadas el rango sale ancho de sobra, y no al revés.
+* **Cuando el rango queda entero de un lado del cero, la frase usa el de 90 %.** El de 80 contuvo ahí 70 de cada 100 cuando todo era subida y 54 cuando todo era bajada. Con el de 90, las subidas contienen 71 (58 a 83) y siguen siendo
+  subidas 83 de cada 100. Si aun así todo es bajada, ese departamento no sale: pasó 22 veces en cinco años y el costo bajó en 16.
+* **En las semanas tranquilas el rango es angosto de más.** Los de menos de 5 puntos contuvieron 67 de cada 100. Un piso de 4 puntos lo sube a 73 y pierde 0,5 % menos; se prueba sellado al lado antes de usarlo.
+* **Los cuatro lunes de diciembre de 2026** quedaron fuera del examen porque sus cuatro semanas no habían terminado. Se contestaron el 1 de enero de 2027 con lo que se sabía cada lunes (`firma_canasta_diciembre.json`). Sin ellos, en febrero
+  se sabría justo la mitad de las últimas ocho semanas, y un solo lunes perdido dejaría la pantalla vacía. La cuenta los pone del lado del examen, no de los sellos.
+
 ### Cuándo un modelo nuevo reemplaza al que está
 
 Los dos se sellan los mismos lunes, 26 semanas o más. Se mira cada 13 con todas las que comparten: entra si pierde menos y el intervalo, por bloques de ocho semanas, deja fuera el cero (99 % en las semanas 26 y 39; 95 % desde la 52),

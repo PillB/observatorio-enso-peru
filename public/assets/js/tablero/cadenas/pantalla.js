@@ -179,16 +179,18 @@ function deLaLluvia(e) {
   return { letra: 0.85 * letra, alto: ancha() ? Math.max(4.4 * letra, Math.min(8 * letra, (innerHeight - RESTO_DE_LA_LLUVIA * letra) / cuantos)) : 5.5 * letra };
 }
 const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover() })}${papel(enLosAnos(e))}`;
-/** Los próximos meses: los tubos se reparten lo que queda entre los tres calores y la clave, que miden ``RESTO_DE_LOS_PROXIMOS`` letras. */
-const RESTO_DE_LOS_PROXIMOS = 36;
+/** Los próximos meses: los tubos se reparten lo que queda entre la respuesta y la clave, que miden ``RESTO_DE_LOS_PROXIMOS`` letras. */
+const RESTO_DE_LOS_PROXIMOS = 35;
 function deLosProximos() {
   const letra = laLetra();
-  return { alto: ancha() ? Math.max(17 * letra, Math.min(34 * letra, innerHeight - RESTO_DE_LOS_PROXIMOS * letra)) : 22 * letra, aire: 1.7 * letra, ancha: ancha() };
+  return { alto: ancha() ? Math.max(16 * letra, Math.min(34 * letra, innerHeight - RESTO_DE_LOS_PROXIMOS * letra)) : 26 * letra, aire: (ancha() ? 1.7 : 3) * letra, letra, ancha: ancha() };
 }
 const enLosMeses = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLosProximos(e, deLosProximos())}${papel(enLosProximos(e))}`;
 /** Todo el camino: las cinco filas se reparten lo que queda entre la noticia y las semanas, que miden ``RESTO_DE_TODO`` letras. */
-const RESTO_DE_TODO = 33;
-const deTodo = () => { const letra = laLetra(); return ancha() ? Math.max(4.2 * letra, Math.min(7.5 * letra, (innerHeight - RESTO_DE_TODO * letra) / 5)) : 4.6 * letra; };
+const RESTO_DE_TODO = 34;
+/** Desde aquí caben dos renglones bajo la cifra, y la fila es más alta (``@container`` en cadenas.css). */
+const MEDIANA = 46;
+const deTodo = () => { const letra = laLetra(); return ancha() ? Math.max(4.2 * letra, Math.min(7.5 * letra, (innerHeight - RESTO_DE_TODO * letra) / 5)) : (innerWidth < MEDIANA * letra ? 4.6 : 6) * letra; };
 const enTodo = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDeTodo(e, { alto: deTodo(), quieto: sinMover() })}${papel({ nombre: 'los cinco' })}`;
 const enLaChacraHoy = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaChacra(e, { quieto: sinMover() })}${papel(enLaChacra(e))}`;
 const enElCamino = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelViaje(e)}${salidas(e)}</div>${paginaDelViaje(e, { ...delViaje(e), quieto: sinMover() })}${papel(enElViaje(e))}`;
@@ -252,6 +254,7 @@ const DESPUES = {
   todo: ({ caja }) => { // la política de la página no deja escribir estilos en el documento
     caja.querySelectorAll('[data-cuadros]').forEach((x) => x.style.setProperty('--cuadros', x.dataset.cuadros));
     caja.querySelectorAll('[data-sitio-de]').forEach((x) => { x.style.gridColumn = x.dataset.sitioDe; });
+    caja.querySelectorAll('.tod-quien').forEach((x) => { x.style.margin = x.dataset.lado === 'der' ? `0 ${x.dataset.en}% 0 0` : `0 0 0 ${x.dataset.en}%`; });
   },
   origen: (e) => { escala(e); ponTubos(e, vista(e)); },
   chacra: (e) => { if (e.pais) { const v = mesDeLaChacra(e, diaLima(Date.now())); $('.cha-mapa', e.caja).innerHTML = String(mapaDeLaChacra(e.pais, v.m, v.puesto)); } },
@@ -328,11 +331,16 @@ function empieza(e, id) {
 /** «limon» o «limon/puesto»: con esto se guarda o se envía lo que se está mirando. */
 const direccion = (e) => (e.vista === 'todo' ? '' : `${e.alimento}${e.vista === 'origen' ? '' : `/${e.vista}`}`);
 const MUEVE = { historia: (e) => cuenta(e, 0), sigue: (e) => cuenta(e, e.paso + 1), atras: (e) => cuenta(e, Math.max(0, e.paso - 1)), fin: termina, 1: (e) => ponSemana(e, e.i + 1), '-1': (e) => ponSemana(e, e.i - 1) };
-/** A dónde lleva cada estación de «Todo el camino». Si de ese alimento no hay, a de dónde llega. */
-const LLEVA = { chacra: 'chacra', camino: 'viaje', llego: 'origen', mayor: 'puesto', puesto: 'puesto' };
+/** A dónde lleva cada estación de «Todo el camino». El precio al por mayor está en «De dónde llega»: la del puesto abre con el precio del puesto. Si de ese alimento no hay, a de dónde llega. */
+const LLEVA = { chacra: 'chacra', camino: 'viaje', llego: 'origen', mayor: 'origen', puesto: 'puesto' };
 const tiene = (e, v, id) => Boolean(suyo(e, v, id) ?? (v === 'chacra' && suyo(e, 'lluvia', id)));
+/** La chacra se abre en la provincia y la cosecha de las que habla la estación. */
+function elMismoLugar(e) {
+  const x = e.todo?.l.find((a) => a.id === e.alimento)?.cuadros.at(-1).chacra;
+  if (e.vista === 'chacra' && x?.de) { e.mes = { ...e.mes, k: x.k, lugar: x.de.lugar }; pinta(e); }
+}
 const HACE = {
-  estacion: (e, cual) => { const [id, que] = cual.split(':'), v = LLEVA[que]; Object.assign(e, { alimento: id, escogio: true }); HACE.vista(e, tiene(e, v, id) ? v : 'origen'); },
+  estacion: (e, cual) => { const [id, que] = cual.split(':'), v = LLEVA[que]; Object.assign(e, { alimento: id, escogio: true }); HACE.vista(e, tiene(e, v, id) ? v : 'origen'); if (que === 'chacra') elMismoLugar(e); },
   paseo: (e) => alTocarPaseo(e, () => pinta(e)),
   pico: (e, k) => alCuadro(e, Number(k), () => pinta(e)),
   vista: (e, id) => { para(e); paseoQuieto(e); aQuieto(e); casoQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
@@ -389,7 +397,7 @@ const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].i
 function lasOtras(doc, son, ahora) {
   const diesel = doc.nodos.find((n) => n.id === 'diesel'), campo = { chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son) };
   return {
-    ...campo, todo: preparaTodo(doc, son, campo, { hoy: diaLima(ahora), ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos,
+    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos,
     fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias },
   };
 }

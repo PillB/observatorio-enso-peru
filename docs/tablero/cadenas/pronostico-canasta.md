@@ -125,8 +125,13 @@ Con todo publicado una semana más tarde gana 8,7 % [5,4 a 11,9]. El mayorista d
 
 ## Lo que se puede decir en la pantalla, y lo que no
 
-* **La frase firmada:** «En Piura, comer lo básico costaría de A a B % más en las próximas cuatro semanas que en las cuatro que terminaron». Si A es negativo, «de A % menos a B % más». A y B son los bordes del rango de 80 %.
+* **La frase firmada:** «En Piura, comer lo básico costaría de A a B % más en las próximas cuatro semanas que en las cuatro que terminaron». Si A es negativo, «de A % menos a B % más». A y B son los bordes del rango de 80 %, en enteros.
+* **Si ese rango queda todo de un lado del cero, va el de 90 %.** Esas veces el de 80 % contuvo menos de lo que dice: 70 de cada 100 cuando todo era alza y 54 cuando todo era baja.
+* **«Costaría menos» no se dice.** Si también el de 90 % es todo de baja, ese departamento no se publica: pasó 22 veces en cinco años, y bajó en 16.
+* **Un rango de más de 40 puntos tampoco se publica** (`anchoMayor`, en la firma): de 4665, solo 5 pasaron de ahí, y no se sabe cómo les va. Los de 20 a 40 puntos contuvieron 93 de cada 100: pecan de anchos.
 * **Siempre el rango, nunca «subirá».** La cifra del medio se equivoca en 2,1 puntos en promedio; decir «igual» se equivoca en 2,4. El rango de 80 % mide 7,4 puntos.
+* **En la emergencia el rango es mucho más ancho, y así tiene que ser.** En el ensayo del 4 de enero de 2027, con los datos hasta el 1, mide 20 puntos en promedio. En Piura y en Ayacucho pasa de 40, así que no salen. En Piura lo básico había subido 21 % en
+  cuatro semanas. El de la regla simple se ensancha igual (17 puntos): es lo que se mueven los precios y no un defecto del modelo.
 * **Un rango todo por encima de cero no es un alza segura.** Pasó en 94 casos, y subió en 79 de cada 100, no en 90 o más. No es una alerta.
 * **No:** «tal departamento tiene 20 % de probabilidad de pasar a crítico», ni una lista de departamentos que pasarán de 10 %. Si el corte de 10 % cae dentro del rango de 80 %, se puede decir que el rango llega hasta ahí.
 * **Loreto:** ahí el modelo pierde 10 % más que la regla simple (de 22,8 más a 0,7 menos). Su rango cumple (83,6), así que se queda. Se mira cada semana, y no se cambia después de verlo.
@@ -137,12 +142,18 @@ Con todo publicado una semana más tarde gana 8,7 % [5,4 a 11,9]. El mayorista d
 python -m enso.cadenas.pronostico_canasta_sello CARPETA RAMA 2027-01-04
 ```
 
-Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lunes>.json` y deja `partes/canasta.json` para la pantalla. Tarda unos dos minutos. Va aparte del sello de los precios a propósito: si uno falla, el
-otro sale igual. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
+Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lunes>.json` y deja `partes/canasta.json` para la pantalla. Tarda unos dos minutos. Lo llama la ronda (`ronda.py`, etapa `canasta`), después del sello de los
+precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que sigue, hasta el martes. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
 
-* **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale en `faltan`, con su motivo.
+* **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale sin cifra, con su motivo.
 * **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación, y cuando se renueva sola va en `firma.json` de la rama, en `canasta`: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
+  Trae además cómo le fue en el examen (`origenes`, `rangos.cada`, `ventaja`), que va con cada cifra hasta la página, y la revisión lo mira otra vez.
   Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
+* **En la página** es la lista `basicos` ([contrato.md](contrato.md), K17). La frase firmada la arma `costaria`, en `reglas-canasta.js`, sin decimales, para que nadie la escriba de otra manera. Un renglón con una probabilidad de
+  pasar un corte no pasa la revisión. Vale hasta el martes que sigue; sin sello nuevo, el miércoles no hay cifra, y no se ve la vieja.
+* **Lo que cuesta:** la ronda guarda también los precios de lo básico en 18 departamentos. Ese archivo pasa de 264 mil a 550 mil filas, y cada ronda tarda unos 3 segundos más.
+* **También se sella una candidata,** `arboles+propio+piso4`: la misma, con el rango de 80 % abierto hasta 4 puntos cuando sale más angosto. En semanas tranquilas el de siempre contuvo 67 de cada 100; con el piso, 73. No sale en la
+  pantalla. La validación la mira el 25 de enero, con semanas que nadie conocía.
 * **Siempre se sella también `ultimo+propio`,** la regla que iría sin modelo. Así cada semana se sabe si el modelo le sigue ganando.
 
 ## Con qué se paga

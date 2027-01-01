@@ -160,7 +160,7 @@ de las cifras se parecen. Tarda medio minuto.
 | EMMSA | Hasta el 25 de octubre de 2012 es el mercado de La Parada, y el tomate llegó a Santa Anita de a pocos hasta junio de 2014 | La nota lo dice, y el tomate empieza en julio de 2014 |
 | AUTODEMA | Un medidor detenido repite el mismo número meses, y dos represas vinieron con el nombre cambiado un día | De una racha de más de 60 días queda el primero; un salto que al día siguiente vuelve no sale |
 | AUTODEMA | La lluvia de Condoroma de 2005 a 2007 es evaporación: «llueve» los 365 días | El año en que llueve más de la mitad de los días de junio a agosto no sale |
-| PECHP | Desde diciembre de 2026 deja en blanco tres canales de riego | No se escribe un cero: no dice que estén cerrados |
+| PECHP | Cuando cierran el canal de Derivación, su salida queda en blanco y no en cero. En el kilómetro 29,9 sigue la medida: de 0,1 a 2,5 m³/s en los 25 días en que pasó | No se escribe un cero. Salen las tres medidas del canal, y si hay riego se mira en `riego.derivacion-km29`. Los otros tres canales no tienen con qué comprobarlo |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar

@@ -66,7 +66,7 @@ test('el departamento con más casos es el único del último tono, y lo dicen l
   assert.deepEqual(capa.niveles, [601, 1503, 3005, 6009]); // 10, 25 y 50 % de 6009, hacia arriba
   assert.deepEqual([de('15').tramo, de('20').tramo, de('11').tramo], [4, 3, 0]);
   assert.deepEqual([de('15').lider, de('20').lider], [true, false]); // Piura tiene 90 000 en la semana que aún sube, y no manda
-  assert.equal(de('15').dice, '6009 casos, 28 % del país; +35 % en 1 sem'); // 6009 de 21590; 6009 contra 4451
+  assert.equal(de('15').dice, '6009 casos, 28 % del país; +35 % vs. sem. antes'); // 6009 de 21590; 6009 contra 4451
   assert.match(String(leyendaMapa(capa)), /6009: Lima, donde hay más/);
   assert.match(String(leyendaMapa(capa)), /Casos en la semana al 12 dic/);
 });
@@ -80,7 +80,7 @@ test('si dos empatan, los dos van como primeros', () => {
 test('sin número no se dice «menos de 5» como si se supiera, ni se pinta como el tono más bajo', () => {
   const filas = conDeptos(LIMA, PIURA, lugar('18', [50, 60, null]), lugar('23', [50, 60, 40]), ...RESTO), v = capaDe(filas).deptos.get('18');
   assert.deepEqual([v.casos, v.dice, tinta(v)], [undefined, 'sin número: menos de 5, oculto o no llegó', 'tb-zsd']); // también se ocultan algunos con más de 5
-  assert.equal(capaDe(filas).deptos.get('23').dice, '40 casos, menos de 1 % del país; −33 % en 1 sem');
+  assert.equal(capaDe(filas).deptos.get('23').dice, '40 casos, menos de 1 % del país; −33 % vs. sem. antes');
   assert.equal(departamentosDe(medidaDe('dengue-se'), filas).find((d) => d.codigo === '18').semana, null);
 });
 

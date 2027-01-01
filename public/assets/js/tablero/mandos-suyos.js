@@ -34,11 +34,11 @@ export function mandosSuyos({ mandos, suya, pon, dice, alDia, dialogo }) {
   function deSeccion(sec, s) {
     const { son, ids, perdidos } = elegidosDe(sec, s), huecos = Math.min(sec.caben, ids.length + 1), abierto = borrador?.seccion === sec.id, t = { id: sec.id, titulo: sec.nombre };
     return html`<section class="tb-elige"><h4>${sec.nombre}</h4>${Array.from({ length: huecos }, (_, k) => html`<div class="tb-numero-p">${puesto(t, son, ids, k)}${quitar(t, son, ids, k, sec.minimo)}</div>`)}
-      ${perdidos.length ? html`<p class="tb-porque">${perdidos.length === 1 ? 'Uno que eligió ya no existe y no se ve.' : `${perdidos.length} que eligió ya no existen y no se ven.`}</p>` : ''}
+      ${perdidos.length ? html`<p class="tb-porque" data-desde="1">${perdidos.length === 1 ? 'Uno que eligió ya no existe y no se ve.' : `${perdidos.length} que eligió ya no existen y no se ven.`}</p>` : ''}
       ${sec.formulas ? html`<button type="button" class="tb-link" data-arma="${sec.id}" aria-expanded="${String(abierto)}">${abierto ? 'Cerrar la fórmula' : html`Crear uno con una fórmula<span class="visually-hidden"> para ${sec.nombre}</span>`}</button>` : ''}
       ${abierto ? arma.html(borrador.x, sec.id, ids.length < sec.caben) : ''}</section>`;
   }
-  const metodo = (s) => (m) => html`<section class="tb-elige"><h4>${m.nombre}</h4><label class="tb-campo"><span>Comparación<span class="visually-hidden">: ${m.nombre}</span></span><select data-metodo="${m.id}">${m.opciones.map(([id, n]) => opcion(id, n, s.opciones[m.id] ?? m.opciones[0][0]))}</select></label><p class="tb-nota">${m.nota}</p></section>`;
+  const metodo = (s) => (m) => html`<section class="tb-elige"><h4>${m.nombre}</h4><label class="tb-campo"><span>Comparación<span class="visually-hidden">: ${m.nombre}</span></span><select data-metodo="${m.id}">${m.opciones.map(([id, n]) => opcion(id, n, s.opciones[m.id] ?? m.opciones[0][0]))}</select></label><p class="tb-nota" data-desde="2">${m.nota}</p></section>`;
   const lasArmadas = (s) => (s.formulas.length ? html`<section class="tb-elige"><h4>Los que armó</h4><ul class="tb-armadas" aria-label="Los que armó">${s.formulas.map((f) => armada({ id: f.id, numero: { que: arma.titulo(f), grande: grandeDe(f) } }))}</ul></section>` : '');
   /** Una fórmula que hoy no se puede calcular se sigue viendo, para poder borrarla. */
   function grandeDe(f) {
@@ -48,7 +48,7 @@ export function mandosSuyos({ mandos, suya, pon, dice, alDia, dialogo }) {
   const guardada = (id) => suya().formulas.find((f) => f.id === id);
 
   return {
-    html: (s) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Los de esta pantalla. Elegir otro no quita ninguna alerta: las variaciones críticas se ven igual.</p>${mandos.secciones.map((x) => deSeccion(x, s))}${lasArmadas(s)}</section>
+    html: (s) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota" data-desde="3">Los de esta pantalla. Elegir otro no quita ninguna alerta: las variaciones críticas se ven igual.</p>${mandos.secciones.map((x) => deSeccion(x, s))}${lasArmadas(s)}</section>
       <section class="tb-grupo-p"><h3>Fórmulas de la página</h3>${mandos.metodos.map(metodo(s))}</section>`,
     /** Pone un número en un lugar de la sección; vacío, lo quita. */
     numero({ dataset, value }) {
