@@ -183,6 +183,12 @@ def test_dice_desde_que_mes_se_separan_los_dos_anos():
     assert x["sobre"][:5] == [[3, 3], [3, 3], [3, 3.4], [3, 6], [3, 6]] and len(x["sobre"]) == 12 and x["separan"] == "04"
 
 
+@pytest.mark.parametrize("enero, separan", [(16.1, "04"), (16, None), (17.9, "04"), (18, "01")])
+def test_si_antes_ya_se_distinguian_no_se_dice_desde_cuando(enero, separan):
+    """1998 va a 17. En enero de 1983 hay de −1 a 1 de distancia, hasta marzo ninguna, y desde abril 3. En Arequipa, enero de 1998 iba 1,7 por delante: «hasta abril iguales» sería falso."""
+    assert _anos(lambda d: 20 if d >= date(1983, 3, 28) else enero if d < date(1983, 1, 31) else 17)["separan"] == separan
+
+
 @pytest.mark.parametrize("grados, separan", [(17.9, None), (18, "01"), (14, None)])
 def test_se_separan_cuando_la_distancia_pasa_lo_que_falla_la_temperatura_y_gana_el_segundo(grados, separan):
     assert _anos(lambda d: grados)["separan"] == separan
@@ -235,13 +241,14 @@ def test_trae_los_dos_anos_enteros_de_cada_lugar_que_miran_las_reglas(tmp_path):
 
 #: Las de quien validó, con otro programa y los archivos largos: semanas repartidas por días, sin leer el de aquí. Por siembra de abril a julio, % con las noches de 1998 y de 1983.
 OTRO_PROGRAMA = {"1501": [(-7, -33), (-1, -24), (-1, -7), (0, -3)], "1502": [(-10, -33), (-4, -28), (-2, -10), (0, -6)], "1505": [(-8, -29), (-3, -25), (-1, -8), (0, -4)],
-                 "1506": [(-6, -32), (-1, -26), (0, -8), (0, -4)], "0407": [(-1, -22), (0, -12), (0, 0), (0, 0)]}
+                 "1506": [(-6, -32), (-1, -26), (0, -8), (0, -4)], "0407": [(-1, -22), (0, -12), (0, 0), (0, 0)],
+                 "1508": [(-8, -33), (-7, -30), (-9, -14), (-4, -9)], "0401": [(0, 0)] * 4}
 
 
 @pytest.mark.parametrize("lugar", OTRO_PROGRAMA)
 def test_la_papa_de_abril_a_julio_da_lo_mismo_que_otro_programa(tmp_path, lugar):
-    clave, antes = ("minima", "papa", lugar), _del_codigo(tmp_path)
-    papa = {r.regla: r for r in lim.reglas()}["papa-noche"]
+    antes, papa = _del_codigo(tmp_path), {r.regla: r for r in lim.reglas()}["papa-noche"]
+    clave = "minima", lim.serie_de(antes.calor, papa, lugar)[0], lugar
     salen = c._cosechas(papa, [c.Lugar(lugar, lugar, {}, antes.calor[clave], antes.usual[clave], dict.fromkeys(range(4, 8), 1.0))], ULTIMO)
     for k in (1, 2):
         assert [x["da"][k]["pct"] for x in salen] == pytest.approx([par[k - 1] for par in OTRO_PROGRAMA[lugar]], abs=0.8)

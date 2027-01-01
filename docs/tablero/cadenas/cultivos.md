@@ -106,12 +106,14 @@ cuenta de arriba.
 **Las cuatro juntas en los nueve lugares,** como en 1998 y como en 1983: Huaura, solo el valle, −6 y −15 % (−9 a −29); Barranca, −2 y −12; Huaral, 0 y −10; Cañete, −1 y −10; Lima, −1 y −9; Islay, 0 y −7; Nazca, 0 y −3; Ica,
 0 y −2. En la provincia de Arequipa nada: con las noches de 1983, La Joya, Vítor y Siguas llegan a 11,6 °C.
 
-**Hasta marzo los dos años iban casi iguales.** En los valles de Lima se llevaban de 0 a 0,9 °C; en abril, de 1,6 a 2,2; en mayo, de 2,8 a 3,3 (`anos`). Hasta entonces las noches no dicen a cuál se parece este.
+**Hasta marzo los dos años iban casi iguales.** En los valles de Lima se llevaban de 0 a 0,9 °C; en abril, de 1,6 a 2,2; en mayo, de 2,8 a 3,3 (`anos`). Hasta entonces las noches no dicen a cuál se parece este. En Nazca y en
+la provincia de Arequipa no se dice desde cuándo se separan: en enero de 1998 las noches iban 1,0 y 1,7 °C por delante de las de 1983.
 
-**De estos lugares salió el 38, 46, 40 y 34 %** de la papa que llegó a Lima de setiembre a diciembre de 2023 a 2026 (`abasto`; van dentro la sierra de Huaura y toda la provincia de Arequipa, a cuyo nombre llega también la papa de Islay). No es lo que faltaría: otras regiones también mandan.
+**De los lugares que podrían perder salió el 34, 41, 35 y 23 %** de la papa que llegó a Lima de setiembre a diciembre de 2023 a 2026 (`abasto`; va dentro la sierra de Huaura). No es lo que faltaría: otras regiones también mandan. La
+provincia de Arequipa no suma porque no pierde en ningún caso: mandó otros 5, 6, 5 y 10 de cada 100, y a su nombre llega la papa de Islay.
 
-Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo con menos de un punto de diferencia en cinco
-provincias.
+Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo en los nueve
+lugares: la mayor diferencia es de 0,08 puntos.
 
 | Decisión | Por qué, y qué se paga |
 |---|---|
@@ -125,12 +127,14 @@ provincias.
 | Esos meses van de abril a diciembre | Lo pidió quien valida. En diciembre de 2026 el tomate de Barranca iba 6,3 °C sobre lo usual, contra 3,1 y 3,5 en esas semanas de 1997 y 1982: «enero como en 1998» diría que no pasa su límite, y sí lo pasaría. El verano que ya empezó lo dice el calor de hoy |
 
 **La firma** está en `cultivos-casos.json`. Sin ella no sale nada: si la cuenta cambia, se borra y se pide otra vez. La primera, del 1 de enero de 2027, repitió con otro programa las cosechas, las juntas, `ahora` y los
-1 332 valores por mes; se borró al separar los valles.
+1 332 valores por mes; se borró al separar los valles. La segunda, del mismo día, repitió todo otra vez con los dos valles, la parte del año, `anos` y `abasto`, y cubre solo la papa. Pidió dos cambios, ya hechos: `separan` en blanco donde 1998 iba delante, y la
+provincia de Arequipa fuera de la suma de `abasto`.
 
 ### ¿Conviene sembrar más tarde?
 
 **No lo aconsejamos ni lo desaconsejamos.** Tres de cuatro lectores de prueba lo concluyeron solos: «siembra en junio o julio, y no en abril o mayo». Lo que se puede decir es lo que hace el calor solo: con noches como las de 1983,
-una hectárea de Barranca sembrada en mayo rendiría de 16 a 52 % menos, y una sembrada en julio, de 4 a 11 %.
+una hectárea de Barranca sembrada en mayo rendiría de 16 a 52 % menos, y una sembrada en julio, de 4 a 11 %. **Con noches como las de 2026, las dos habrían perdido lo mismo: de 15 a 48 %.** Quien valida firmó las dos frases
+juntas. La primera sola se lee como «siembre en julio», y el año pasado ese consejo no habría servido: en Huaral, Cañete y Lima lo sembrado en julio habría perdido más que lo de mayo (la temperatura de 2026 es estimada).
 
 | Lo que esa cuenta no mira | Lo que se sabe |
 |---|---|
