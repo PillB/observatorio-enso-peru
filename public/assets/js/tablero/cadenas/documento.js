@@ -262,7 +262,10 @@ function origen(o, nodos) {
 }
 
 const DESVIOS = ['abierto', 'cortado', 'no-hay'], OTROS = 'otros';
-const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.desde);
+const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.desde) && (c.hasta === undefined || Number(c.hasta) >= Number(c.km));
+/** Puntos dañados uno tras otro son un solo cierre: contarlos como cortes lo hace ver tantas veces peor. */
+const MISMO_CIERRE = 50;
+const separados = (cortes) => cortes.every((a) => cortes.every((b) => a === b || a.via !== b.via || !a.km || !b.km || Number(a.km) > Number(b.km) || Number(b.km) - Number(a.hasta ?? a.km) > MISMO_CIERRE));
 /** Qué parte de lo usual tiene hoy una vía cortada en su camino a Lima. Es una cuenta: el camino y el corte coinciden. No dice que la carga dejó de llegar. */
 function camino(x, doc) {
   const donde = `los caminos de «${x.nodo}»`, hoy = enLima(doc.generado), l = x.origenes;
@@ -270,6 +273,7 @@ function camino(x, doc) {
   exige(l?.length > 0 && unicos(l.map((o) => o.lugar)) && l.every((o) => o.parte >= 0 && (o.lugar === OTROS || (o.nombre && DESVIOS.includes(o.desvio) && Array.isArray(o.cortes)))), 'K11', `${donde} repiten un origen, o no dicen cuánto pesa o si hay otro camino`);
   exige(Math.abs(l.reduce((s, o) => s + o.parte, 0) - 100) <= 0.05 * l.length + 0.051, 'K11', `${donde} no suman 100`);
   l.forEach((o) => exige((o.cortes ?? []).every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
+  l.forEach((o) => exige(separados(o.cortes ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
   exige(l.every((o) => o.lugar !== OTROS || !o.cortes?.length), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
 

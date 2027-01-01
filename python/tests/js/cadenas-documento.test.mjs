@@ -1,6 +1,7 @@
 // El documento de «Cómo se conecta», sin navegador: node --test python/tests/js/cadenas-documento.test.mjs
 // El caso bueno está escrito a mano (cifras inventadas). Cada daño dice qué regla tiene que notarlo: si la nota otra, la prueba falla.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const { revisa } = await import(new URL('../../../public/assets/js/tablero/cadenas/documento.js', import.meta.url));
@@ -323,6 +324,12 @@ test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', ()
   falla('K1', (d) => { delete d.origenes; }, 'origenes');
 });
 
+test('el documento que va con la página pasa la misma revisión que se le pide a cualquiera', async () => {
+  const doc = JSON.parse(await readFile(new URL('../../../public/assets/tablero/cadenas/cadenas.json', import.meta.url), 'utf8'));
+  assert.equal(revisa(doc), doc);
+  assert.equal(doc.demo, false, 'lo que se publica no es de ejemplo');
+});
+
 test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice dónde', () => {
   const c = (cambia) => (d) => cambia(d.caminos[0], d.caminos[0].origenes);
   for (const [parte, bien] of [[59.8, true], [60.2, true], [59.7, false], [60.3, false]]) bien ? assert.doesNotThrow(con(c((_, l) => { l[0].parte = parte; }))) : falla('K11', c((_, l) => { l[0].parte = parte; }), 'no suman 100');
@@ -333,6 +340,10 @@ test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice d
   for (const mal of [{ via: '' }, { lugar: '04' }, { que: '' }, { desde: '2026-12-32' }, { desde: '2026-12-22' }]) falla('K11', c((_, l) => { l[0].cortes = [{ ...CORTE, ...mal }]; }), 'vino sin vía');
   assert.doesNotThrow(con(c((_, l) => { l[0].cortes = [{ ...CORTE, km: undefined }]; })), 'sin kilómetro se dibuja igual');
   falla('K11', c((_, l) => { l[2].cortes = [CORTE]; }), 'otros');
+  const tramo = { ...CORTE, km: '709', hasta: '782', puntos: 11 }, pone = (...cortes) => c((_, l) => { l[0].cortes = cortes; });
+  for (const bien of [[tramo], [tramo, { ...CORTE, km: '833' }], [tramo, { ...CORTE, km: '658' }], [tramo, { ...CORTE, via: 'PE-1N', km: '760' }], [tramo, { ...CORTE, km: undefined }]]) assert.doesNotThrow(con(pone(...bien)));
+  for (const mal of [[CORTE, { ...CORTE, km: '830' }], [{ ...CORTE, km: '830' }, CORTE], [CORTE, { ...CORTE }], [tramo, { ...CORTE, km: '832' }], [tramo, { ...CORTE, km: '760' }]]) falla('K11', pone(...mal), 'un mismo cierre');
+  falla('K11', pone({ ...CORTE, hasta: '779' }), 'vino sin vía');
   falla('K11', (d) => { d.caminos.push(d.caminos[0]); }, 'dos veces');
   falla('K1', (d) => { delete d.caminos; }, 'caminos');
 });

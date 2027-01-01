@@ -81,7 +81,7 @@ def prepara(p: Panel, ts: Mapping[int, Tramo], rezagos: Sequence[int] = ()) -> L
 
 def con_causa(a: Listo, causa: np.ndarray) -> dict[str, tuple[float, float]]:
     """Todas las medidas, con otra causa puesta en el mismo panel."""
-    partes = {h: parte(t, a.y[h], np.hstack([columnas_causa(causa, t), a.rezagos[h]]), a.p.grupo, len(causa)) for h, t in a.ts.items()}
+    partes = {h: parte(t, a.y[h], np.hstack([columnas_causa(causa, t, a.p.aislada), a.rezagos[h]]), a.p.grupo, len(causa)) for h, t in a.ts.items()}
     return {**{str(h): tuple(m) for h, m in por_semana(partes).items()}, **{n: tuple(m) for n, m in resumenes(partes, a.p.desde).items()}}
 
 
