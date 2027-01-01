@@ -48,9 +48,10 @@ function franja(van, inicio, y, [abajo, arriba]) {
   const ida = van.map(([x, s]) => `${x} ${y(s[arriba]).toFixed(1)}`), vuelta = [...van].reverse().map(([x, s]) => `${x} ${y(s[abajo]).toFixed(1)}`);
   return `M${inicio}L${[...ida, ...vuelta].join('L')}Z`;
 }
-/** El rango se abre desde el último precio con que se hizo, en su fecha: si hay semanas nuevas, van encima y se ve por dónde de la franja iba el precio. */
+/** El rango se abre desde el último precio con que se hizo, en su fecha: si hay semanas nuevas, van encima y se ve por dónde de la franja iba el precio.
+ *  El del lunes sabe más que las toneladas, a las que les falta el domingo: su última semana no cabe en la tira. */
 function abanico(p, fechas, y) {
-  const van = p.semanas.map((s) => [enDia(s.fecha, fechas), s]), inicio = `${enDia(p.corte, fechas)} ${y(p.semanas[0].base).toFixed(1)}`;
+  const van = p.semanas.map((s) => [enDia(s.fecha, fechas), s]).filter(([x]) => x < enX(fechas.length + FUTURO)), inicio = `${enDia(p.corte, fechas)} ${y(p.semanas[0].base).toFixed(1)}`;
   return html`${franjas(p).map((n) => trazo(`cad-abanico cad-abanico-${n}`, franja(van, inicio, y, FRANJAS[n])))}${trazo('cad-linea cad-linea-p', `M${inicio}${van.map(([x, s]) => `L${x} ${y(s.p50).toFixed(1)}`).join('')}`)}`;
 }
 /** El último día suelto ya pasó: va siempre, haya o no pronóstico. Sin él, un salto de tres días no se vería. */

@@ -323,6 +323,114 @@
     "ls95": 3.8,
     "cobertura80": 71.6
    }
+  },
+  "simple": {
+   "modelo": "reciente+corrige",
+   "clase": "simple",
+   "origenes": 150,
+   "casos": 2920,
+   "contra": null,
+   "mejora": null,
+   "examen": null,
+   "rangos": {
+    "juntos": {
+     "en50": 48.1,
+     "en80": 80.1,
+     "en90": 90.2
+    },
+    "cada": {
+     "papa": 78.4,
+     "cebolla": 81.0,
+     "limon": 84.6,
+     "tomate": 75.5,
+     "zanahoria": 80.8
+    },
+    "cumple": true
+   },
+   "acierto": {
+    "papa": {
+     "mejora": 0,
+     "li95": 0,
+     "ls95": 0,
+     "cobertura80": 78.4
+    },
+    "cebolla": {
+     "mejora": 0,
+     "li95": 0,
+     "ls95": 0,
+     "cobertura80": 81.0
+    },
+    "limon": {
+     "mejora": 0,
+     "li95": 0,
+     "ls95": 0,
+     "cobertura80": 84.6
+    },
+    "tomate": {
+     "mejora": 0,
+     "li95": 0,
+     "ls95": 0,
+     "cobertura80": 75.5
+    },
+    "zanahoria": {
+     "mejora": 0,
+     "li95": 0,
+     "ls95": 0,
+     "cobertura80": 80.8
+    }
+   },
+   "crisis": {
+    "episodios": 5,
+    "lunes": 28,
+    "cobertura80": 79.5
+   },
+   "finDeAnio": {
+    "lunes": 18,
+    "cobertura80": 85.7
+   },
+   "dibuja": [
+    50,
+    80,
+    90
+   ],
+   "ahora": {
+    "papa": {
+     "desde": "2026-11-30",
+     "hasta": "2026-12-27",
+     "casos": 14,
+     "cobertura80": 35.7
+    },
+    "cebolla": {
+     "desde": "2026-11-30",
+     "hasta": "2026-12-27",
+     "casos": 14,
+     "cobertura80": 92.9
+    },
+    "limon": {
+     "desde": "2026-11-30",
+     "hasta": "2026-12-27",
+     "casos": 14,
+     "cobertura80": 50.0
+    },
+    "tomate": {
+     "desde": "2026-11-30",
+     "hasta": "2026-12-27",
+     "casos": 14,
+     "cobertura80": 100.0
+    },
+    "zanahoria": {
+     "desde": "2026-11-30",
+     "hasta": "2026-12-27",
+     "casos": 14,
+     "cobertura80": 50.0
+    },
+    "juntos": {
+     "desde": "2026-11-30",
+     "hasta": "2026-12-27",
+     "casos": 70,
+     "cobertura80": 65.7
+    }
+   }
   }
  }
 }

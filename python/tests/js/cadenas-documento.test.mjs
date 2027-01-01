@@ -303,10 +303,10 @@ test('un pronóstico publicable lleva firma, y el que no, su motivo', () => {
   falla('K7', (d) => { d.pronosticos[0].semanas[1].p25 = 1.5; }, 'desorden');
 });
 
-test('un pronóstico hecho con datos de hace más de dos semanas ya no se muestra', () => {
+test('un pronóstico se muestra mientras le quede una semana por venir', () => {
   const hasta = (dia) => (d) => { d.datosHasta = dia; };
-  assert.doesNotThrow(con(hasta('2027-01-03')));
-  falla('K7', hasta('2027-01-04'), '2027-01-04');
+  assert.doesNotThrow(con(hasta('2027-01-02')));
+  falla('K7', hasta('2027-01-03'), '2027-01-03'); // su última semana ya pasó
   falla('K7', (d) => { d.pronosticos[0].corte = '2026-12-21'; }, '2026-12-21'); // con datos que la página no tiene
 });
 

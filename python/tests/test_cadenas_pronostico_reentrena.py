@@ -15,6 +15,7 @@ pytest.importorskip("statsforecast")
 from test_cadenas_pronostico_sello import _escribe  # noqa: E402
 
 from enso.cadenas import documento  # noqa: E402
+from enso.cadenas import documento  # noqa: E402
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_cuestiones as cuestiones  # noqa: E402
 from enso.cadenas import pronostico_reentrena as r  # noqa: E402
@@ -36,7 +37,7 @@ def corto():
         m.setattr(r, "codigo", lambda: "abc123")
         m.setitem(r.COMPITEN, "precio-consumidor", r.COMPITEN["precio-consumidor"]._replace(desde=date(2027, 1, 4), modelos=("reciente+corrige", "brecha+corrige")))
         del_puesto = cuestiones.CUESTIONES["precio-consumidor"]
-        m.setitem(cuestiones.CUESTIONES, "precio-consumidor", del_puesto._replace(medias={"junta": ("brecha", "lineal")}))
+        m.setitem(cuestiones.CUESTIONES, "precio-consumidor", del_puesto._replace(medias={"junta": ("brecha", "lineal"), "junta-sin-mayorista": ("brecha-sin-mayorista", "lineal-sin-mayorista")}))
         yield
 
 
@@ -82,6 +83,13 @@ def test_en_uso_esta_el_firmado_y_al_vencer_su_firma_ninguno():
     firma = json.loads(FIRMA.read_text(encoding="utf-8"))["precio-mayor"]
     vence = date.fromisoformat(firma["vence"])
     assert [r.en_uso("precio-mayor", d) for d in (vence - UN_DIA, vence)] == [firma["modelo"], None] and r.en_uso("ingreso", vence - UN_DIA) is None
+    assert r.en_uso("precio-mayor", vence - UN_DIA, {"precio-mayor": {"firma": None}}) is None
+
+
+def test_con_la_firma_de_la_rama_rota_no_hay_competencia(hecha, tmp_path, capsys):
+    (tmp_path / "firma.json").write_text("{", encoding="utf-8")
+    assert r.main([str(hecha[0]), str(tmp_path / "sale"), str(LUNES), str(tmp_path)]) == 4
+    assert "firma.json no se puede leer" in capsys.readouterr().out and not (tmp_path / "sale").exists()
 
 
 def test_la_ultima_semana_que_cuenta_es_la_que_ya_se_conocia_entera(hecha):
@@ -105,9 +113,17 @@ def test_una_receta_nueva_no_se_califica_con_semanas_de_antes_de_escribirla(hech
 
 
 def test_con_la_fuente_atrasada_no_hay_competencia_ni_archivos(tmp_path, capsys):
-    _escribe(tmp_path, LUNES - UN_DIA, "papa")
+    _escribe(tmp_path, LUNES - 15 * UN_DIA)
     assert r.main([str(tmp_path), str(tmp_path / "sale"), str(LUNES)]) == 4
     assert "sigue el que está" in capsys.readouterr().out and not (tmp_path / "sale").exists()
+
+
+def test_si_una_pregunta_viene_atrasada_las_otras_compiten(tmp_path):
+    """En enero suele pasar con el precio de los puestos. Aquí, con la papa del mercado y sus toneladas."""
+    _escribe(tmp_path, LUNES - UN_DIA, "papa")
+    assert r.main([str(tmp_path), str(tmp_path / "sale"), str(LUNES)]) == 0
+    notas = json.loads((tmp_path / "sale" / "notas.json").read_text(encoding="utf-8"))
+    assert notas["calla"].keys() == {"precio-mayor", "ingreso"} and notas["preguntas"].keys() == {"precio-consumidor"}
 
 
 # --- Caso por caso, y lo que dijo cada sello -------------------------------------------------------------------------------
@@ -134,6 +150,13 @@ def sellos(tmp_path_factory):
     sello = s.sella(d, date(2027, 1, 4), datetime(2027, 1, 4, 10, tzinfo=timezone.utc), "abc123")
     (d / "2027-01-04.json").write_text(json.dumps(sello), encoding="utf-8")
     return d
+
+
+def test_el_sello_trae_las_cuatro_del_puesto_que_cuenta_la_firma_que_se_renueva(sellos):
+    """Con las reglas de verdad. Si falta una, la firma deja de renovarse al tercer lunes."""
+    dicen = {(x["regla"], x["serie"]) for x in json.loads((sellos / "2027-01-04.json").read_text(encoding="utf-8"))["respuestas"]}
+    pide = ("junta+corrige", "reciente+corrige", "brecha+corrige", "junta-sin-mayorista+corrige")
+    assert {(regla, f"precio-consumidor.{a}") for regla in pide for a in documento.ALIMENTOS} <= dicen
 
 
 def _tabla(carpeta, grupo: str = "precio-mayor"):
@@ -183,6 +206,7 @@ def test_si_el_indice_cambia_de_nivel_o_la_fuente_corrige_un_dia_la_nota_del_sel
 def test_con_un_sello_tocado_no_hay_competencia(hecha, sellos, tmp_path, capsys):
     sello = json.loads((sellos / "2027-01-04.json").read_text(encoding="utf-8"))
     sello["respuestas"][0]["semanas"][0][0] *= 1.01
-    (tmp_path / "2027-01-04.json").write_text(json.dumps(sello), encoding="utf-8")
+    (tmp_path / "sellos").mkdir()
+    (tmp_path / "sellos" / "2027-01-04.json").write_text(json.dumps(sello), encoding="utf-8")
     assert r.main([str(hecha[0]), str(tmp_path / "sale"), str(LUNES), str(tmp_path)]) == 4
     assert "su huella no corresponde" in capsys.readouterr().out and not (tmp_path / "sale").exists()
