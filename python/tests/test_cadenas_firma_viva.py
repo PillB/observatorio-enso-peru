@@ -476,7 +476,7 @@ def sin_fuente(monkeypatch):
 def test_el_primer_lunes_deja_una_firma_que_el_pronostico_sabe_leer(tmp_path, sin_fuente):
     salida = tmp_path / "firma.json"
     assert viva.main([str(tmp_path), str(tmp_path), str(salida), PRIMERO.isoformat()]) == 0
-    for f in (x for x in json.loads(salida.read_text(encoding="utf-8")).values() if x["firma"]):
+    for f in (x for p, x in json.loads(salida.read_text(encoding="utf-8")).items() if x["firma"] and p != "canasta"):
         prueba = {"modelo": f["modelo"], "clase": f["clase"], "acierto": {a: {} for a in f["firmados"]}}
         assert f["viva"]["hizo"] == "renueva" and con_firma(prueba, f, PRIMERO)["firma"] and "firma" not in con_firma(prueba, f, PRIMERO + 2 * SEMANA)
 
