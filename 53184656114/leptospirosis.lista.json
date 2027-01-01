@@ -1,0 +1,78 @@
+{
+ "enfermedad": "leptospirosis",
+ "corte": "2026-12-31",
+ "anio": 2026,
+ "semanas": 52,
+ "totales": {
+  "casos": 25632,
+  "hospital": 2650,
+  "muertes": 112
+ },
+ "confirmados": 7649,
+ "nombre": "proyecto-datos-abiertos/1.0 (programa automatico)",
+ "respuestas": [
+  {
+   "archivo": "leptospirosis-000.txt",
+   "direccion": "https://app7.dge.gob.pe/robots.txt",
+   "hora": "2027-01-01T19:02:16+00:00",
+   "bytes": 190,
+   "sha256": "b429e25e7813a9e2b90dcec11d9cb5287751246128dd6c76a7349774829c5554"
+  },
+  {
+   "archivo": "leptospirosis-001.txt",
+   "direccion": "https://app7.dge.gob.pe/robots.txt",
+   "hora": "2027-01-01T19:02:18+00:00",
+   "bytes": 190,
+   "sha256": "b429e25e7813a9e2b90dcec11d9cb5287751246128dd6c76a7349774829c5554"
+  },
+  {
+   "archivo": "leptospirosis-002.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis",
+   "hora": "2027-01-01T19:02:19+00:00",
+   "bytes": 63251,
+   "sha256": "e48b432e38a43af7bfd4e8b4ee768d1c0dcd85be4c828d80e2590740150ba620"
+  },
+  {
+   "archivo": "leptospirosis-003.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/390/a45eb41a/xhr",
+   "hora": "2027-01-01T19:02:20+00:00",
+   "bytes": 2,
+   "sha256": "7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704"
+  },
+  {
+   "archivo": "leptospirosis-004.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/390/a45eb41a/xhr_send",
+   "hora": "2027-01-01T19:02:21+00:00",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "archivo": "leptospirosis-005.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/390/a45eb41a/xhr_send",
+   "hora": "2027-01-01T19:02:22+00:00",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "archivo": "leptospirosis-006.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/390/a45eb41a/xhr",
+   "hora": "2027-01-01T19:02:24+00:00",
+   "bytes": 48968,
+   "sha256": "5d49c4f45598892a3f3ee75865ce11841ccc797dbde7dce87537c39b410af4b5"
+  },
+  {
+   "archivo": "leptospirosis-007.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/390/a45eb41a/xhr_send",
+   "hora": "2027-01-01T19:02:25+00:00",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "archivo": "leptospirosis-008.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/390/a45eb41a/xhr",
+   "hora": "2027-01-01T19:02:26+00:00",
+   "bytes": 10814,
+   "sha256": "b56fd77b0216a2dcddc81ae54c7c5d71a78b29899bb420ab737f154e9298f291"
+  }
+ ]
+}

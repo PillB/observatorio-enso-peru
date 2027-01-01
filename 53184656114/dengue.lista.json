@@ -1,0 +1,78 @@
+{
+ "enfermedad": "dengue",
+ "corte": "2026-12-31",
+ "anio": 2026,
+ "semanas": 52,
+ "totales": {
+  "casos": 221281,
+  "hospital": 22707,
+  "muertes": 569
+ },
+ "confirmados": 139726,
+ "nombre": "proyecto-datos-abiertos/1.0 (programa automatico)",
+ "respuestas": [
+  {
+   "archivo": "dengue-000.txt",
+   "direccion": "https://app7.dge.gob.pe/robots.txt",
+   "hora": "2027-01-01T19:01:45+00:00",
+   "bytes": 190,
+   "sha256": "b429e25e7813a9e2b90dcec11d9cb5287751246128dd6c76a7349774829c5554"
+  },
+  {
+   "archivo": "dengue-001.txt",
+   "direccion": "https://app7.dge.gob.pe/robots.txt",
+   "hora": "2027-01-01T19:01:47+00:00",
+   "bytes": 190,
+   "sha256": "b429e25e7813a9e2b90dcec11d9cb5287751246128dd6c76a7349774829c5554"
+  },
+  {
+   "archivo": "dengue-002.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue",
+   "hora": "2027-01-01T19:01:48+00:00",
+   "bytes": 63251,
+   "sha256": "e48b432e38a43af7bfd4e8b4ee768d1c0dcd85be4c828d80e2590740150ba620"
+  },
+  {
+   "archivo": "dengue-003.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/161/728863bc/xhr",
+   "hora": "2027-01-01T19:01:49+00:00",
+   "bytes": 2,
+   "sha256": "7427d152005f9ed0fa31c76ef9963cf4bb47dce6e2768111d9eb0edbfe59c704"
+  },
+  {
+   "archivo": "dengue-004.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/161/728863bc/xhr_send",
+   "hora": "2027-01-01T19:01:50+00:00",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "archivo": "dengue-005.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/161/728863bc/xhr_send",
+   "hora": "2027-01-01T19:01:52+00:00",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "archivo": "dengue-006.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/161/728863bc/xhr",
+   "hora": "2027-01-01T19:01:53+00:00",
+   "bytes": 49010,
+   "sha256": "88ce136573421320455108c3542313d306ff44d51480640eff415854ad6c7ee7"
+  },
+  {
+   "archivo": "dengue-007.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/161/728863bc/xhr_send",
+   "hora": "2027-01-01T19:01:54+00:00",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "archivo": "dengue-008.txt",
+   "direccion": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/__sockjs__/161/728863bc/xhr",
+   "hora": "2027-01-01T19:01:55+00:00",
+   "bytes": 11169,
+   "sha256": "e259fce9a88eea728d4e7af36cdaf2e5faa4626709d8b28280524986566938f5"
+  }
+ ]
+}
