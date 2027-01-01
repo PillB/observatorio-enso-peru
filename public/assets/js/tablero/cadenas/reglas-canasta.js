@@ -12,6 +12,14 @@ const ordenada = (c) => c && Object.keys(c).join() === BANDAS.join() && ordenado
 const enSusSemanas = (b) => [b.desde, b.hasta, b.vale].every(esFecha) && new Date(b.desde).getUTCDay() === LUNES && dias(b.desde, b.hasta) === CUATRO && dias(b.desde, b.vale) === HASTA_EL_MARTES;
 const gana = (a) => a.mejora >= MEJORA && a.li95 > 0;
 const paso = ({ acierto: a, clase }) => a?.origenes >= ORIGENES && num(a.cobertura80) && dentro(a.cobertura80, SOLO) && (clase === 'simple' || (clase === 'modelo' && gana(a)));
+/** De cuánto a cuánto, sin decimales: el rango de 8 de cada 10. Si queda todo de un lado del cero va el de 9 de cada 10, porque esas veces el primero contuvo 70 de cada 100 alzas y
+ *  54 bajas. */
+export function rango(cambio) {
+  const [de, a, menos, mas] = ['p10', 'p90', 'p05', 'p95'].map((k) => Math.round(cambio[k]));
+  return de >= 0 || a <= 0 ? [menos, mas] : [de, a];
+}
+/** Un rango más ancho que los que se pudieron probar, o todo de baja, no se publica: no se sabe si se cumple. */
+const seFirmo = ({ cambio, acierto }) => cambio.p90 - cambio.p10 <= acierto.anchoMayor && rango(cambio)[1] > 0;
 export function basico(b, doc) {
   const donde = `lo básico de «${b.departamento}»`, hoy = enLima(doc.generado);
   const sobran = Object.keys(b).filter((k) => !CAMPOS.includes(k));
@@ -21,14 +29,11 @@ export function basico(b, doc) {
   exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K17', `${donde} no dice si se puede publicar, o por qué no`);
   exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K17', `${donde} trae sus rangos en desorden o incompletos`);
   exige(!b.publicable || (paso(b) && firmado(b)), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(!b.publicable || seFirmo(b), 'K17', `${donde} se da por publicable con un rango más ancho que los que se probaron, o todo de baja`);
 }
 
-function deCuantoACuanto(de, a) {
-  if (de >= 0) return `de ${de} a ${a} % más`;
-  return a <= 0 ? `de ${-a} a ${-de} % menos` : `de ${-de} % menos a ${a} % más`;
-}
-/** La frase firmada por quien valida, solo de uno publicable: su rango de 8 de cada 10. Sin decimales: el rango mide más de siete puntos. */
+/** La frase firmada por quien valida, solo de uno publicable. */
 export function costaria({ nombre, cambio }) {
-  const [de, a] = [cambio.p10, cambio.p90].map(Math.round);
-  return `En ${nombre === 'Callao' ? 'el Callao' : nombre}, comer lo básico costaría ${deCuantoACuanto(de, a)} en las próximas cuatro semanas que en las cuatro que terminaron.`;
+  const [de, a] = rango(cambio);
+  return `En ${nombre === 'Callao' ? 'el Callao' : nombre}, comer lo básico costaría de ${de < 0 ? `${-de} % menos` : de} a ${a} % más en las próximas cuatro semanas que en las cuatro que terminaron.`;
 }

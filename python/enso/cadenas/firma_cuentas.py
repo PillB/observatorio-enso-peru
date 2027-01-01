@@ -71,7 +71,7 @@ class Cuenta(NamedTuple):
     en90: int
 
 
-def _caso(q: Sequence[float], real: float, base: float) -> tuple[float, ...]:
+def caso(q: Sequence[float], real: float, base: float) -> tuple[float, ...]:
     """La pérdida, en partes del precio de que partió, y si cayó en cada rango."""
     pierde = [max(t * (real - x), (t - 1) * (real - x)) for t, x in zip(CON_NOTA, q)]
     return sum(pierde) / len(pierde) / base, *(int(q[CON_NOTA.index(a)] <= real <= q[CON_NOTA.index(b)]) for a, b in RANGOS.values())
@@ -81,7 +81,7 @@ def _caso(q: Sequence[float], real: float, base: float) -> tuple[float, ...]:
 
 def _sin_medir(sello: dict, tramos: Tramos) -> list[str]:
     """Las respuestas que no dicen cuánto se movía su precio, cuando de eso depende si se publicó. Suponer que poco contaría lo que nadie vio."""
-    return [r["serie"] for r in sello["respuestas"] if "movido" not in r and _de(r)[:2] in tramos]
+    return [r["serie"] for r in sello["respuestas"] if tramos and "movido" not in r and _de(r)[:2] in tramos]
 
 
 def _de(r: dict) -> tuple[str, str, str]:
@@ -150,7 +150,7 @@ def _de_una(r: dict, lunes: date, verdad: Vista) -> Iterable[tuple[date, tuple[f
         semana = lunes + n * SEMANA
         donde = semana_de(semana) - verdad.primera
         if donde < len(historia) and np.isfinite(historia[donde]):
-            yield semana, _caso([x * cambio for x in q], float(historia[donde]), base)
+            yield semana, caso([x * cambio for x in q], float(historia[donde]), base)
 
 
 def _conocidos(r: dict, lunes: date, verdad: Vista) -> list[tuple[date, tuple[float, ...]]]:

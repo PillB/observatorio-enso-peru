@@ -706,10 +706,10 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
 });
 
 const PIURA = { departamento: '20', nombre: 'Piura', modelo: 'arboles+propio', clase: 'modelo', desde: '2026-12-21', hasta: '2027-01-17', vale: '2026-12-29', cambio: { p05: -3, p10: -2.1, p25: 0, p50: 2, p75: 5, p90: 8.9, p95: 11 },
-  acierto: { origenes: 150, cobertura80: 79.5, mejora: 9.9, li95: 5.8, contra: 'ultimo+propio' }, publicable: true, firma: 'otro programa' };
+  acierto: { origenes: 150, cobertura80: 79.5, anchoMayor: 40, mejora: 9.9, li95: 5.8, contra: 'ultimo+propio' }, publicable: true, firma: 'otro programa' };
 test('lo básico de un departamento: cuatro semanas desde un lunes, con su examen, y nunca una probabilidad de pasar un corte', () => {
   const pon = (...l) => (d) => { d.basicos = l.map((x) => ({ ...PIURA, ...x })); }, examen = (x) => ({ acierto: { ...PIURA.acierto, ...x } });
-  const simple = { clase: 'simple', acierto: { origenes: 150, cobertura80: 72 } }, mudo = { departamento: '10', cambio: null, publicable: false, firma: undefined, motivo: 'su último precio es del 18' };
+  const simple = { clase: 'simple', acierto: { origenes: 150, cobertura80: 72, anchoMayor: 40 } }, mudo = { departamento: '10', cambio: null, publicable: false, firma: undefined, motivo: 'su último precio es del 18' };
   assert.doesNotThrow(con(pon({}, mudo, { ...simple, departamento: '04' })));
   falla('K17', pon({}, {}), 'dos veces');
   for (const x of [{ pasa: { 10: 0.2 } }, { frase: 'Subirá' }]) falla('K17', pon(x), 'solo va el rango');
@@ -719,14 +719,17 @@ test('lo básico de un departamento: cuatro semanas desde un lunes, con su exame
   for (const x of [{ publicable: undefined }, { ...mudo, motivo: '' }]) falla('K17', pon(x), 'por qué no');
   for (const cambio of [null, { ...PIURA.cambio, p50: 6 }, { p10: 1, p90: 2 }, { ...PIURA.cambio, pasa10: 0.2 }]) falla('K17', pon({ cambio }), 'desorden');
   for (const x of [{ firma: '' }, { clase: 'otra' }, { ...simple, clase: 'modelo' }, examen({ mejora: 4.9 }), examen({ li95: 0 }), examen({ cobertura80: 69.9 }), examen({ cobertura80: 90.1 }), examen({ cobertura80: null }), examen({ origenes: 103 }), { acierto: undefined }]) falla('K17', pon(x), 'sin haber ganado');
+  const cifras = (p05, p10, p90, p95) => ({ cambio: { ...PIURA.cambio, p05, p10, p25: p10, p50: p10, p75: p90, p90, p95 } });
+  for (const x of [cifras(-25, -20, 20.1, 30), cifras(-9, -8, -2, 0.4), examen({ anchoMayor: 10 }), examen({ anchoMayor: undefined })]) falla('K17', pon(x), 'más ancho');
+  for (const x of [cifras(-25, -20, 20, 30), cifras(-9, -8, -2, 0.5), { ...cifras(-50, -40, 40, 50), publicable: false, motivo: 'muy ancho' }]) assert.doesNotThrow(con(pon(x)));
   assert.doesNotThrow(con(pon({ ...examen({ mejora: 0 }), publicable: false, firma: undefined, motivo: 'bajó' }))); // sin publicarse puede no cumplir
 });
 
-test('la frase de lo básico da el rango con su signo, sin decimales', () => {
-  const dice = (p10, p90, nombre = 'Piura') => costaria({ nombre, cambio: { ...PIURA.cambio, p10, p90 } }).match(/^En (.+), comer lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
+test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un lado del cero, el de 9', () => {
+  const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En (.+), comer lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
   assert.deepEqual(dice(-2.1, 8.9), ['Piura', 'de 2 % menos a 9 % más']);
-  assert.deepEqual(dice(1.4, 8.6, 'Callao'), ['el Callao', 'de 1 a 9 % más']);
-  assert.deepEqual([dice(-7.6, -1.2)[1], dice(-0.4, 6)[1], dice(-5, 0.3)[1]], ['de 1 a 8 % menos', 'de 0 a 6 % más', 'de 0 a 5 % menos']);
+  assert.deepEqual(dice(3.4, 8.6, 'Callao'), ['el Callao', 'de 1 a 11 % más']);
+  assert.deepEqual([dice(-0.4, 6)[1], dice(-0.6, 6)[1], dice(-5, 0.3)[1], dice(-5, 0.5)[1]], ['de 2 % menos a 8 % más', 'de 1 % menos a 6 % más', 'de 7 % menos a 2 % más', 'de 5 % menos a 1 % más']);
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
