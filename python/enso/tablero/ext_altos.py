@@ -6,6 +6,8 @@ lugar el nivel más alto que tuvo ese día. Con eso, la fila del país dice cuá
     "altos": {"semana": {"valor": 12, "rojos": 5, "desde": "2026-12-30", "hasta": "2027-01-02", "deptos": {"20": 7, "24": 5}}, …}
 
 * Sumar los de cada día contaría siete veces un río que estuvo alto toda la semana: cada lugar cuenta una vez.
+* ``antes`` es cuántos hubo en los mismos días de justo antes, si se leyeron todos. ``bimestre``, los últimos 56 días, sale cuando hay tanta historia: es la otra
+  columna de la tarjeta.
 * ``desde`` es el primer día que se anotó, si es posterior al del periodo: la pantalla dice desde cuándo se sabe. Lo anterior no se puede recuperar.
 * Un día en que la fuente no se leyó no es un día sin ninguno: si falta alguno, la cifra es un mínimo.
 * Las lagunas se anotan igual, desde amarillo, que es desde donde las nombra el Tablero. No tienen una fila del país donde contarlas.
@@ -26,6 +28,7 @@ from .ext_dias import inicios
 MEMORIA = "altos"
 NARANJA, ROJO = 2, 3
 SI = "1"
+BIMESTRE = 56
 
 
 class Grupo(NamedTuple):
@@ -81,10 +84,10 @@ def _anota(memoria: dict, grupo: Grupo, filas: list[dict], hoy: date) -> None:
             son[_lugar(i)] = _marca(son.get(_lugar(i), ""), n, i["nivel"]["rango"])
 
 
-def _altos(memoria: dict, k: int) -> Iterator[tuple[str, int]]:
+def _altos(memoria: dict, k: int, fin: int | None = None) -> Iterator[tuple[str, int]]:
     """(lugar, su nivel más alto desde el día ``k``) de los que llegaron a naranja."""
     for lugar, dias in memoria["son"].items():
-        if (peor := max(map(int, dias[k:]), default=0)) >= NARANJA:
+        if (peor := max(map(int, dias[k:fin]), default=0)) >= NARANJA:
             yield lugar, peor
 
 
@@ -94,6 +97,12 @@ def _por_depto(lugares: Iterable[str]) -> dict[str, int]:
     return {dep: van[dep] for dep in sorted(van) if dep in valen}
 
 
+def _antes(memoria: dict, k: int, cuantos: int) -> dict:
+    """Cuántos lugares hubo en los ``cuantos`` días anteriores al ``k``. Con un día sin leer no se dice: parecería que después subió."""
+    completo = k >= cuantos and memoria["leidos"][k - cuantos:k].count(SI) == cuantos
+    return {"antes": sum(1 for _ in _altos(memoria, k - cuantos, k))} if completo else {}
+
+
 def _periodo(memoria: dict, inicio: date, hoy: date) -> dict:
     primero = date.fromisoformat(memoria["desde"])
     desde = max(inicio, primero)
@@ -101,7 +110,13 @@ def _periodo(memoria: dict, inicio: date, hoy: date) -> dict:
     son = dict(_altos(memoria, k))
     leidos = memoria["leidos"][k:].count(SI)
     return {"valor": len(son), "rojos": sum(peor == ROJO for peor in son.values()), "desde": desde.isoformat(), "hasta": hoy.isoformat(),
-            "deptos": _por_depto(son), **({"minimo": True} if leidos < cuantos else {})}
+            "deptos": _por_depto(son), **_antes(memoria, k, cuantos), **({"minimo": True} if leidos < cuantos else {})}
+
+
+def _cuales(memoria: dict, hoy: date) -> dict[str, date]:
+    """Los periodos que se cuentan, con su primer día."""
+    dos_meses = hoy - timedelta(days=BIMESTRE - 1)
+    return {**inicios(hoy), **({"bimestre": dos_meses} if memoria["desde"] <= dos_meses.isoformat() else {})}
 
 
 def agrega(estado: dict, filas: list[dict], ahora: datetime) -> None:
@@ -111,4 +126,4 @@ def agrega(estado: dict, filas: list[dict], ahora: datetime) -> None:
         memoria = estado.setdefault(MEMORIA, {}).setdefault(clave, {})
         _anota(memoria, grupo, filas, hoy)
         if grupo.fila in por_id and memoria.get("leidos") and date.fromisoformat(memoria["desde"]) + timedelta(len(memoria["leidos"]) - 1) <= hoy:
-            por_id[grupo.fila]["altos"] = {p: _periodo(memoria, inicio, hoy) for p, inicio in inicios(hoy).items()}
+            por_id[grupo.fila]["altos"] = {p: _periodo(memoria, inicio, hoy) for p, inicio in _cuales(memoria, hoy).items()}
