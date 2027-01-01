@@ -210,8 +210,8 @@ def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str
 
 # --- La ronda entera --------------------------------------------------------------------------------------------------------
 
-#: El pronóstico se sella el lunes desde esta hora de Lima, cuando la fuente ya trajo lo del sábado y todavía no lo del lunes.
-HORA_DEL_SELLO = 5
+#: El pronóstico se sella el lunes desde esta hora de Lima: la semana anterior ya cerró y todavía no hay un precio de esta.
+HORA_DEL_SELLO = 4
 IPC = "bcrp-ipc"
 
 

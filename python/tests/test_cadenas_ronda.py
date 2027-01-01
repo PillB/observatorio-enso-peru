@@ -67,13 +67,16 @@ def mundo(carpeta, tmp_path):  # noqa: F811
     return Mundo(carpeta, tmp_path / "mundo")
 
 
-def test_la_primera_ronda_lee_todo_y_deja_un_documento_que_pasa_la_revision(mundo):
+def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31), None)]
-    assert not [x["falla"] for x in estado.values() if x["falla"]] and estado["siea"]["hasta"] == "2026-12-29" and estado["documento"]["hasta"] == "2026-12-27"
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31), None)] and [x["falla"] for x in estado.values()] == [None] * 4
     assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted(r.SIEA)), "partes/diesel.json"]
-    assert json.loads((mundo.rama / "estado.json").read_text(encoding="utf-8"))["schema"] == "tablero-cadenas-estado/1"
-    assert mundo.doc()["datosHasta"] == "2026-12-27" and documento.revisa(mundo.rama / "cadenas.json") == ""
+
+
+def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
+    estado = mundo.corre()
+    assert (estado["siea"]["hasta"], estado["documento"]["hasta"], mundo.doc()["datosHasta"]) == ("2026-12-29", "2026-12-27", "2026-12-27")
+    assert json.loads((mundo.rama / "estado.json").read_text(encoding="utf-8"))["schema"] == "tablero-cadenas-estado/1" and documento.revisa(mundo.rama / "cadenas.json") == ""
 
 
 def test_de_las_ciudades_solo_lima_y_del_origen_solo_los_cinco(mundo):
@@ -207,11 +210,11 @@ def _a_las(hora, dia=date(2027, 1, 4)):
     return datetime(dia.year, dia.month, dia.day, hora + 5, 20, tzinfo=timezone.utc)
 
 
-def test_el_pronostico_se_sella_una_vez_el_lunes_desde_las_cinco_de_lima(mundo):
-    for hora, dia in ((4, date(2027, 1, 4)), (5, date(2027, 1, 4)), (8, date(2027, 1, 4)), (9, date(2027, 1, 5))):
+def test_el_pronostico_se_sella_una_vez_el_lunes_desde_las_cuatro_de_lima(mundo):
+    for hora, dia in ((3, date(2027, 1, 4)), (4, date(2027, 1, 4)), (8, date(2027, 1, 4)), (9, date(2027, 1, 5))):
         estado = mundo.corre(_a_las(hora, dia))
     assert [x[0] for x in mundo.sellos] == [date(2027, 1, 4)] and {"siea-precio-lima.csv.gz", "bcrp-ipc.csv.gz", calor.HECTAREAS} <= set(mundo.sellos[0][1])
-    assert estado["pronostico"]["hasta"] == "2027-01-04" and estado["pronostico"]["revisado"] == "2027-01-04T10:20:00Z"
+    assert estado["pronostico"]["hasta"] == "2027-01-04" and estado["pronostico"]["revisado"] == "2027-01-04T09:20:00Z"
 
 
 def test_un_sello_que_no_salio_se_intenta_otra_vez_ese_lunes_y_el_martes_sigue_dicho(mundo):
