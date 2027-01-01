@@ -39,15 +39,10 @@ const yaPaso = (f) => `${ventanaDe(f)} cayeron ${milimetros(f.ahora.suma)} en ${
 const noPaso = (f) => `${ventanaDe(f)} cayeron ${milimetros(f.ahora.suma)} en ${f.r.nombre}, menos de ${f.r.umbral}.`;
 /** Lo que se escribió antes de empezar el año, y cómo salió. Las dos cifras, salga como salga, y sin «pasó» ni «no pasó»: la cosecha del país va al lado y puede ir por su cuenta. */
 export const primera = (p, nombre) => `En agosto y setiembre llegó a Lima ${pct(p.sale)} ${nombre.toLowerCase()} por día que de mayo a julio; se esperaba ${pct(p.pide)}.`;
-export const segunda = (p, nombre) => `En ${p.meses.map((m) => LARGOS[m - 1]).join(' y ')} llegó a Lima ${pct(p.sale)} ${nombre.toLowerCase()} por día que en esos meses de años sin lluvia fuerte.`;
-/** Lo que salió, si ya se sabe. */
-function comoSalio({ nombre, r: { ahora: { apuesta: p } } }) {
-  const antes = p?.segunda?.cumple && !p.primera?.cumple ? segunda(p.segunda, nombre) : '';
-  return [p?.primera ? primera(p.primera, nombre) : '', antes].filter(Boolean).join(' ');
-}
 export function esteAnio(f) {
   if (f.ahora.suma === null) return antesDeSumar(f);
-  if (pasoLaRaya(f)) return [yaPaso(f), comoSalio(f)].filter(Boolean).join(' ');
+  const p = f.r.ahora.apuesta?.primera;
+  if (pasoLaRaya(f)) return [yaPaso(f), p ? primera(p, f.nombre) : ''].filter(Boolean).join(' ');
   return f.r.ahora.completa ? noPaso(f) : sumando(f);
 }
 

@@ -145,11 +145,12 @@ Sale de `repeticiones` ([contrato.md](contrato.md), K15; [metodos.md](metodos.md
 * **Van juntas y no se sabe si una trae a la otra.** La barra de lluvia no toca el tubo, no hay flecha, y ninguna frase dice «por la lluvia». El calor también cambia en esos años.
 * **No dice qué va a pasar este año**, ni con un signo de pregunta. Dice cuánto ha llovido, cuánto llevaban los otros a esa fecha y, cuando se sepa, cómo salió lo que se escribió el 1 de enero
   de 2027, con las dos cifras y sin «pasó» ni «no pasó» (`ahora.apuesta`): mira lo que llegó a Lima, y la cosecha del país, que va al lado, puede ir por su cuenta.
+  La segunda medida ([metodos.md](metodos.md)) no sale: no cuenta como otra vez, y dos medidas juntas hacen más fácil acertar por suerte.
 * **La regla va como la firmaron, sin porcentaje.** A la derecha de cada año va cuánto hubo de menos en miles de toneladas: es lo de ese año, no lo que se espera.
 * **Noviembre y diciembre van claros** porque no entran en la suma. En 2026 cayeron 593 mm en esos dos meses; sin decir que la suma empieza en enero, se leería que ya pasó los 400.
 * **El tubo es lo usual de cada mes**, y por eso es recto: la cosecha cambia mucho de un mes a otro y eso no es noticia.
 * **En 2017 la cosecha ya venía baja antes de la lluvia**, y la fila lo dice: no todo lo que hubo de menos ese año empezó con ella. Sale en cualquier año con todos los meses de enero a julio
-  por debajo de 85 % de lo usual.
+  por debajo de 85 % de lo usual; hoy, solo en 2017. En la fila de este año no: en noviembre y diciembre de 2026 ya había llovido fuerte. No se sabe por qué venía baja, y la fila no lo dice.
 * **Lo morado es lo mismo que en la papa**: lo que hubo de menos. Azul y morado se parecen para quien no distingue el rojo; no se tocan, uno es barra y el otro hueco, y cada año trae su cifra.
 * **Con cuál se abre**: un alimento con calor y lluvia abre en la lluvia, salvo que hoy tenga más calor del que le conviene. El otro está a un toque.
 * **Cada enero alguien vuelve a contar.** Si el año nuevo pasó la raya y la frase no lo nombra, la ronda se detiene y se queda con lo anterior.
