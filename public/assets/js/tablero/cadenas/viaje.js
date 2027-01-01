@@ -2,6 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
+import { MAPA } from './mapa-de.js';
 import { cuenta, para } from './reloj.js';
 import { delKilo, enVoz, gris, pregunta, segunda, titular } from './viaje-dice.js';
 import { centimos, suma } from './viaje-modelo.js';
@@ -36,7 +37,7 @@ function alOido(e, v, x, f) {
 }
 /** Con una sola causa, la llave del diésel no está y no cuenta. */
 const sinDiesel = (v, x) => (v.sola ? { ...x, diesel: 0 } : x);
-const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${vias ? html`; cortes, ${enlace(vias.url, vias.institucion)}` : ''}.</p>`;
+const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${vias ? html`; cortes, ${enlace(vias.url, vias.institucion)}` : ''}; kilómetros, ${MAPA}.</p>`;
 /** ``alto``: los píxeles que hay para el dibujo. ``aire``: los que pide el letrero de cada tubo. ``quieto``: la persona pidió que nada se mueva. */
 export function pagina(e, { alto, aire, ancha, quieto }) {
   const f = elegido(e), o = suOrigen(e), v = o.viaje, abre = sinDiesel(v, e.llaves), x = sinDiesel(v, e.llaves.hacia), [grande, cifra] = titular(v, x);

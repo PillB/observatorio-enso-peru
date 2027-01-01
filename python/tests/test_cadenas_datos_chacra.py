@@ -10,11 +10,12 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
-import openpyxl
 import pytest
 
-from enso.cadenas import datos_chacra as chacra
-from tools import cadenas_chacra as programa
+openpyxl = pytest.importorskip("openpyxl")
+
+from enso.cadenas import datos_chacra as chacra  # noqa: E402
+from tools import cadenas_chacra as programa  # noqa: E402
 
 AQUI = Path(__file__).parent / "fixtures" / "cadenas"
 BOLETINES = json.loads(gzip.decompress((AQUI / "chacra-boletines.json.gz").read_bytes()))
