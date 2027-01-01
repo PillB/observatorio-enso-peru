@@ -284,10 +284,13 @@ def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
 
 
 def _deja_calendario(datos: Path, rama: Path, ahora: datetime) -> str:
-    """Lo que se siembra y se cosecha este año según cuánto dure El Niño. Si falla, lo que quedó caduca en dos semanas."""
-    salen = cultivos_calendario.arma(datos, _ayer(ahora))
+    """Lo que se siembra y se cosecha este año según cuánto dure El Niño. Un alimento al que le falta un lugar que pesa sale hasta que vuelva; si falla todo, lo que quedó caduca en dos semanas."""
+    salen, faltan = cultivos_calendario.arma(datos, _ayer(ahora))
     _deja_parte(rama, "calendario", {"calendario": salen})
-    return max((x["hasta"] for x in salen), default=_ayer(ahora).isoformat())
+    hasta = max((x["hasta"] for x in salen), default=_ayer(ahora).isoformat())
+    if faltan:
+        raise Incompleta(hasta, "; ".join(faltan))
+    return hasta
 
 
 def _deja_flete(datos: Path, rama: Path, _ahora: datetime) -> str:
