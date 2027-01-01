@@ -174,9 +174,36 @@ FALLA = {"que": "La fuente no responde", "detalle": "x, HTTP 503", "desde": "202
 def test_una_caida_no_pierde_la_ronda_y_sin_documento_o_sin_ninguna_fuente_si(fallan, sale, tmp_path, monkeypatch, capsys):
     estado = {"fuentes": [{"id": i, "nombre": i.upper(), "hasta": "2026-12-31", "falla": FALLA if i in fallan else None} for i in ("siea", "vias", "documento")]}
     monkeypatch.setattr(t.ronda, "corre", lambda rama, piezas, ahora: estado if rama == tmp_path else {})
+    monkeypatch.setattr(t, "otro_piscot", lambda cliente, hoy: "salió otro PISCOt")
     assert t.main(["--rama", str(tmp_path)]) == sale
     dice = capsys.readouterr().out
+    assert "salió otro PISCOt" in dice
     assert all(f"::warning::{i.upper()}: La fuente no responde. x, HTTP 503 (desde 2026-12-31T15:00:00Z). Nadie" in dice for i in fallan) and dice.count("al día, hasta 2026-12-31") == 3 - len(fallan)
+
+
+LUNES = date(2027, 1, 4)
+
+
+def _figshare(hasta, codigo=200):
+    vistos = []
+
+    def responde(pedido):
+        vistos.append(pedido.method)
+        nombres = [f"{v}_{q}.nc" for v in ("tmax", "tmin") for q in (f"daily_1981_{hasta}_010", "mean_1991-2020_010", "mean_1991-2020_001")]
+        return httpx.Response(codigo, json=[{"id": 7}] if pedido.method == "POST" else {
+            "published_date": "2030-05-02T00:00:00Z", "files": [{"name": n, "download_url": "u", "computed_md5": "h"} for n in nombres]})
+    return httpx.Client(transport=httpx.MockTransport(responde)), vistos
+
+
+@pytest.mark.parametrize(("hasta", "codigo", "dice"), [(2029, 200, "::warning::El SENAMHI publicó un PISCOt que llega a 2029 (2030-05-02) y aquí se usa el que llega a 2025"),
+                                                       (2025, 200, "PISCOt: no hay uno más nuevo"), (2025, 503, "::warning::No se pudo preguntar si hay otro PISCOt: HTTPStatusError")])
+def test_los_lunes_se_pregunta_si_hay_temperatura_mas_larga_y_no_poder_preguntar_no_detiene_la_ronda(hasta, codigo, dice):
+    assert t.otro_piscot(_figshare(hasta, codigo)[0], LUNES).startswith(dice)
+
+
+def test_los_demas_dias_no_se_molesta_a_figshare():
+    cliente, vistos = _figshare(2029)
+    assert t.otro_piscot(cliente, date(2027, 1, 5)) == "" and not vistos
 
 
 def test_cada_fuente_con_historia_sabe_que_pedir_y_cuanto_puede_cambiar(monkeypatch):

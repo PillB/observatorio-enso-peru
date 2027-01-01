@@ -122,7 +122,7 @@ def test_lo_que_entrega(carpeta):
     (x,) = s.arma(carpeta, CORTE, "quien valida")["sustitutos"]
     assert (x["desde"], x["hasta"], x["evidencia"], x["firma"]) == ("2026-11-30", "2026-12-27", "cuenta", "quien valida")
     assert x["recomienda"]["fecha"] == "2026-12-15" and {*x["recomienda"]["comidas"]} < {c["id"] for c in x["comidas"]}
-    assert x["falta"] == {"toneladas": 2800, "usual": 14000, "record": {"toneladas": 4900, "hasta": "2023-05-28"}}
+    assert x["falta"] == {"toneladas": 2800, "usual": 14000, "bastaria": 5670, "record": {"toneladas": 4900, "hasta": "2023-05-28"}}
     assert x["comidas"][1] == {"id": "camote", "nombre": "Camote", "kilo": 1.23, "energia": 1.28, "kcal": 116, "bota": 17, "toneladas": 2100, "ultimo": {"fecha": "2026-12-30", "valor": 9.0}}
     assert [c["toneladas"] for c in x["comidas"]] == [11200, 2100, 1400, 700, 700, None], "las del arroz son solo las de un mercado"
 

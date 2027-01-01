@@ -536,6 +536,12 @@ def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
     assert len(d.cierres([_punto("700"), otro])) == cuantos
 
 
+@pytest.mark.parametrize(("son", "sale"), [((True, True), True), ((True, None), None), ((None, None), None)])
+def test_un_tramo_es_de_una_protesta_solo_si_lo_son_todos_sus_puntos(son, sale):
+    puntos = [{**_punto(km), **({"protesta": x} if x else {})} for km, x in zip(("709", "736"), son, strict=True)]
+    assert d.cierres(puntos)[0].get("protesta") is sale
+
+
 def test_los_limites_de_los_cultivos_entran_como_una_parte_y_sin_ella_no_estan(carpeta, tmp_path):
     doc = d.arma(carpeta, date(2026, 12, 27), AHORA)
     assert "limites" not in d.con_partes(doc, tmp_path)

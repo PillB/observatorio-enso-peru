@@ -150,7 +150,7 @@ precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que 
   Trae además cómo le fue en el examen (`origenes`, `rangos.cada`, `ventaja`), que va con cada cifra hasta la página, y la revisión lo mira otra vez.
   Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
 * **Lo que ya pasó va al lado** (`yaCambio`, en `pronostico_canasta_ya.py`): las cuatro semanas que terminaron contra las cuatro de antes. Lo pidió quien diseña, porque casi todos los rangos cruzan el cero y la página diría diecinueve veces
-  «puede subir o bajar». Al 28 de diciembre de 2026 subió en los 18 departamentos que se pueden contar, de 2,3 % en Madre de Dios a 18,0 en Piura, cuando lo usual es entre −3 y 4.
+  «puede subir o bajar». En las cuatro semanas que terminaron el 3 de enero de 2027 subió en los 17 departamentos que se pueden contar, de 2,3 % en Madre de Dios a 18,0 en Piura, cuando lo usual es entre −3 y 4 (con los datos del 1 de enero).
   * **Lo usual son todos los cambios de cuatro semanas desde 2019,** no los de la misma época: a fin de año el del medio fue de −1,3 a 2,3 según el departamento. Diciembre no sube siempre.
   * **No basta con contar alimentos, hay que pesarlos.** En Apurímac entran 13 de 14 y la cuenta daba 1,9 %. El que falta es la papa, que no tuvo precio en uno de los dos meses: es 37 de cada 100 soles, y la semana anterior, con ella, daba 28.
     Si lo que entra pesa menos de 90 de cada 100 soles, no se dice. Pasó en 1 de cada 100 semanas.

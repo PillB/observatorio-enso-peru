@@ -112,11 +112,16 @@ def _arroz(v: dict[str, Visto]) -> Optional[str]:
     return "Por las mismas calorías, el arroz cuesta menos que los dos." if v["arroz"].energia(COMIDAS["arroz"]) < min(v[a].energia(COMIDAS[a]) for a in RAICES) else None
 
 
-def _no_alcanzan(v: dict[str, Visto], cuando: str, falta: float, record: float) -> Optional[str]:
-    """Solo si pedirían más de lo que esos dos trajeron nunca en cuatro semanas. Por kilo o por calorías, lo que pida menos: con la cuenta que más los ayuda, tampoco alcanzan."""
+def lo_que_bastaria(v: dict[str, Visto], falta: float) -> float:
+    """Cuánto tendrían que traer los dos, por semana, para cubrir la papa que falta. Por kilo o por calorías, lo que pida menos: con la cuenta que más los ayuda."""
     juntos, comen = sum(v[a].llego for a in RAICES), lambda a, t: t * COMIDAS[a].kcal * (1 - COMIDAS[a].bota)
-    mas = min(falta / juntos, comen("papa", falta) / sum(comen(a, v[a].llego) for a in RAICES))
-    if (bastaria := juntos * (1 + mas)) <= record:
+    return juntos * (1 + min(falta / juntos, comen("papa", falta) / sum(comen(a, v[a].llego) for a in RAICES)))
+
+
+def _no_alcanzan(v: dict[str, Visto], cuando: str, falta: float, record: float) -> Optional[str]:
+    """Solo si pedirían más de lo que esos dos trajeron nunca en cuatro semanas."""
+    juntos = sum(v[a].llego for a in RAICES)
+    if (bastaria := lo_que_bastaria(v, falta)) <= record:
         return None
     return (f"El camote y la yuca no alcanzan para cubrir la papa que falta. {cuando} llegaron a Lima cada semana {miles(falta)} toneladas menos de papa que lo usual. "
             f"Del camote y la yuca juntos llegaron {miles(juntos)}, que ya se consumen. Como tienen más calorías que la papa, bastaría que llegaran {miles(bastaria)}, pero lo más que ha llegado en cuatro semanas, desde 2019, es {miles(record)} por semana.")
@@ -203,5 +208,5 @@ def arma(carpeta: Path, corte: date, firma: Optional[str] = FIRMA) -> dict:
     frases = _frases(v, f"Del {_dia(cuatro[0])} al {_dia(hasta)}", falta, mas)
     return {"sustitutos": [{
         "id": "papa", "nodo": "abasto-papa", "evidencia": "cuenta", "firma": firma, "desde": cuatro[0].isoformat(), "hasta": hasta.isoformat(), "recomienda": RECOMIENDA, "fuentes": FUENTES,
-        "comidas": [_comida(a, x) for a, x in v.items()], "falta": {"toneladas": round(falta), "usual": round(normal), "record": {"toneladas": round(mas), "hasta": cuando_mas.isoformat()}},
+        "comidas": [_comida(a, x) for a, x in v.items()], "falta": {"toneladas": round(falta), "usual": round(normal), "bastaria": round(lo_que_bastaria(v, falta)), "record": {"toneladas": round(mas), "hasta": cuando_mas.isoformat()}},
         "frases": frases}] if frases else []}

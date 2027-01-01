@@ -1,4 +1,4 @@
-// K19: un alimento que lleva un mes al doble de lo usual, y qué pasó las otras veces.
+// K20: un alimento que lleva un mes al doble de lo usual, y qué pasó las otras veces.
 import { CAUSA, dias, enlaceWeb, enLima, esFecha, exige, firmado, VIEJO } from './reglas-base.js';
 
 /** Cuenta lo que pasó, no lo que pasará: no nombra al que está caro ni dice cuándo volverá. Vale seis meses desde que empezó, que es lo que se contó, y mientras el precio de la
@@ -23,9 +23,9 @@ const soloCuenta = (x) => [x.frases?.todas, x.frases?.ultimas].every(Boolean) &&
 
 export function cara(x, doc) {
   const donde = `lo que dura caro «${x.id}»`;
-  exige(conFuentes(x) && x.id !== NUNCA, 'K19', `${donde} no dice que es una cuenta, de dónde sale o quién la revisó aparte, o es del limón`);
-  exige(enSuTiempo(x, doc), 'K19', `${donde} no empezó un lunes, es de hace más de ${VIEJO} días o ya pasó sus seis meses`);
-  exige(sigueCaro(doc.nodos.find((n) => n.id === x.nodo)), 'K19', `${donde}: el precio de la página ya no está sobre lo usual`);
-  exige(soloCuenta(x), 'K19', `${donde}: le falta una frase, nombra al que está caro, cuenta una causa o promete`);
-  exige(diceTodas(x) && (TARDAN.includes(x.id) ? diceLentas(x) : sinLentas(x)), 'K19', `${donde}: los números de la frase no son los de la cuenta, o falta la de los que tardan en crecer`);
+  exige(conFuentes(x) && x.id !== NUNCA, 'K20', `${donde} no dice que es una cuenta, de dónde sale o quién la revisó aparte, o es del limón`);
+  exige(enSuTiempo(x, doc), 'K20', `${donde} no empezó un lunes, es de hace más de ${VIEJO} días o ya pasó sus seis meses`);
+  exige(sigueCaro(doc.nodos.find((n) => n.id === x.nodo)), 'K20', `${donde}: el precio de la página ya no está sobre lo usual`);
+  exige(soloCuenta(x), 'K20', `${donde}: le falta una frase, nombra al que está caro, cuenta una causa o promete`);
+  exige(diceTodas(x) && (TARDAN.includes(x.id) ? diceLentas(x) : sinLentas(x)), 'K20', `${donde}: los números de la frase no son los de la cuenta, o falta la de los que tardan en crecer`);
 }

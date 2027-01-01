@@ -109,6 +109,19 @@ Sale de `sustitutos` ([sustitutos.md](sustitutos.md)), dentro de «De dónde lle
 * **La página no aconseja.** Dice quién recomendó alternar la papa, qué día y con qué, y enlaza la nota.
 * **El movimiento es uno solo:** lo que falta cae una vez, en menos de dos segundos. Quien pide menos movimiento lo encuentra abajo.
 
+## Comer lo básico
+
+Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia en cada departamento. Sale de `basicos` (K17, [pronostico-canasta.md](pronostico-canasta.md)).
+
+* **Primero lo que ya pasó, después el rango.** En el ensayo del 4 de enero de 2027 el rango cruzaba el cero en los 16 departamentos que hablan: solo, la pantalla habría dicho 16 veces «puede subir o bajar».
+  Lo que ya cambió (`yaCambio`) se contó, y es la noticia. Ese campo es opcional: mientras no venga firmado, la vista va con los rangos solos.
+* **Nunca se suman.** El rango se cuenta contra las cuatro semanas que terminaron, y la cabecera dice «desde ahí». El tubo del que se mira lo dibuja así: 100 es lo de antes, sube con lo que pasó y se abre desde ahí.
+* **Se ordena por lo que ya pasó, no por el rango.** Ordenar rangos se leería como «estos pasarán de 10 %», que se probó y no se sabe. Sin `yaCambio` van por su nombre. El mapa tampoco pinta rangos.
+* **Las dos columnas van en la misma escala,** para que 1 % mida lo mismo. Lo que pasó va lleno y con su orilla; lo que puede pasar, claro y a los dos lados del cero.
+* **Naranja es «más de lo que suele cambiar ese departamento»,** no «subió»: en Apurímac 2 % es lo de siempre. El más oscuro, desde 10 %, el corte de la pantalla Alimentos.
+* **El que calla deja su renglón con «s/d».** Al mirarlo dice por qué, si es cosa de sus precios: el último es viejo, o cambian demasiado. Los otros motivos son del trabajo y no salen (`calla`, en `basico-dice.js`).
+* **No va:** una probabilidad de pasar de 10 %, la cifra del medio, ni «subirá».
+
 ## Del mercado mayorista al puesto
 
 * **S/ 1 al por mayor suele ser S/ 1,06 en el puesto a las tres semanas** ([efectos-resultados.md](efectos-resultados.md), E7). El rango de 0,72 a 1,40 es el del

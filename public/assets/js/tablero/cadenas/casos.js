@@ -17,7 +17,7 @@ const puestoDe = (e, f) => f.lugares.find((x) => x.lugar === e.caso.lugar) ?? f.
 /** Las barras del calendario se reparten el mismo alto que los tubos: con tres provincias son más altas que con nueve. */
 const CHICA = 20, GRANDE = 64, CIFRA = 24;
 const deBarras = (f, alto) => Math.max(CHICA, Math.min(GRANDE, alto / f.lugares.length - CIFRA));
-const queMeses = (f, x) => (f.enSiembras ? `Se cosecha ${x.siembras.length > 1 ? 'de' : 'en'} ${corto(x.siembras.map((s) => s.cosecha))}` : `${corto(f.meses)} de ${f.meses.at(-1).slice(0, 4)}`);
+const queMeses = (f, x) => (f.enSiembras ? `Se cosecha ${x.siembras.length > 1 ? 'de' : 'en'} ${corto(x.siembras.map((s) => s.cosecha))} de ${x.siembras.at(-1).cosecha.slice(0, 4)}` : `${corto(f.meses)} de ${f.meses.at(-1).slice(0, 4)}`);
 /** Cómo va este año se queda aquí: arriba, con «hoy, 7; entonces, 3,6», 4 de 4 lectores apostaban a que viene 1983. */
 function aquiAbajo(f, x) {
   const ahora = esteAnio(f, x), dice = [f.enSiembras && f.regla.quePasa, aparte(f), ahora].filter(Boolean).join(' ');

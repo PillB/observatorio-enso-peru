@@ -384,7 +384,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "caras": ("id",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "caras": ("id",)}
 #: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
 SUELTOS = ("examen", "menosLlega")
 
@@ -482,7 +482,7 @@ def _cierre(puntos: list[dict]) -> dict:
         return {**puntos[0], "puntos": 1}
     primero, ultimo = puntos[0], puntos[-1]
     return {"via": primero["via"], "lugar": primero["lugar"], "km": primero["km"], "hasta": ultimo["km"], "desde": min(p["desde"] for p in puntos),
-            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos)}
+            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos), **({"protesta": True} if all(p.get("protesta") for p in puntos) else {})}
 
 
 def cierres(cortes: list[dict]) -> list[dict]:

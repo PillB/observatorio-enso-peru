@@ -2,7 +2,7 @@
 import { dentro, dias, enLima, esFecha, exige, num, ordenados, unicos, VIEJO } from './reglas-base.js';
 
 const DESVIOS = ['abierto', 'cortado', 'no-hay'], OTROS = 'otros';
-const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.desde) && (c.hasta === undefined || Number(c.hasta) >= Number(c.km));
+const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.desde) && (c.hasta === undefined || Number(c.hasta) >= Number(c.km)) && [undefined, true].includes(c.protesta);
 /** Puntos dañados uno tras otro son un solo cierre: contarlos como cortes lo hace ver tantas veces peor. */
 const MISMO_CIERRE = 50;
 const separados = (cortes) => cortes.every((a) => cortes.every((b) => a === b || a.via !== b.via || !a.km || !b.km || Number(a.km) > Number(b.km) || Number(b.km) - Number(a.hasta ?? a.km) > MISMO_CIERRE));

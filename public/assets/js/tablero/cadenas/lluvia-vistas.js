@@ -61,7 +61,7 @@ export function filas(f, { k, corre }, { alto, letra }) {
   return html`<div class="llu-maquina"><div class="llu-cabeza" aria-hidden="true"><span></span><b>Lluvia, ${corta(f.r)}</b>${meses(f, { k, corre })}<b>${f.nombre} del Perú, ago–set</b></div>
     ${f.filas.map((x) => html`<div class="llu-fila${x.corre ? ' llu-ahora' : ''}"><b class="llu-ano">${x.ano}</b><span class="llu-suma">${suma(x, f, k)}${x.suma === null ? '' : html`<span class="llu-corto"> de ${ventana(f.r)}</span>`}</span>${dibujo(x, f, { alto, letra, k })}<span class="llu-cosecha">${x.cosecha ? html`<span class="llu-corto">Ago–set: </span>` : ''}${cosecha(x, k)}</span></div>`)}</div>`;
 }
-export const clave = ({ r }) => html`<p class="cad-clave" data-desde="1"><span><i class="llu-c-gota"></i>lluvia del mes en ${r.nombre}</span><span><i class="llu-c-hay"></i>lo que se cosechó en el Perú</span><span data-desde="2"><i class="llu-c-vidrio"></i>lo usual de ese mes</span><span><i class="llu-c-falta"></i>lo que hubo de menos en agosto y setiembre</span></p>`;
+export const clave = ({ r }) => html`<p class="cad-clave" data-desde="1"><span><i class="llu-c-gota"></i>lluvia del mes en ${r.nombre}</span><span><i class="llu-c-hay"></i>lo que se cosechó en el Perú</span><span><i class="llu-c-vidrio"></i>lo usual de ese mes</span><span><i class="llu-c-falta"></i>lo que hubo de menos en agosto y setiembre</span></p>`;
 
 // --- La tabla -------------------------------------------------------------------------------------------------------------
 

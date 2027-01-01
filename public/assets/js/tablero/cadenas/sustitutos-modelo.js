@@ -5,7 +5,7 @@ export const RAICES = ['camote', 'yuca'];
 /** Todo el dibujo va en la misma escala, en % de la más larga de las tres: lo usual de lo que falta, lo que las dos tendrían que traer y lo más que trajeron. */
 function tramos({ falta: { toneladas: falta, usual, record } }, suya, raices) {
   const juntas = raices.reduce((s, c) => s + c.toneladas, 0), tope = Math.max(usual, juntas + falta, record.toneladas), en = (t) => (100 * t) / tope;
-  return { juntas, mas: (100 * falta) / juntas, llego: en(suya.toneladas), falta: en(falta), raices: raices.map((c) => en(c.toneladas)), record: en(record.toneladas) };
+  return { juntas, llego: en(suya.toneladas), falta: en(falta), raices: raices.map((c) => en(c.toneladas)), record: en(record.toneladas) };
 }
 function una(x) {
   const de = (id) => x.comidas.find((c) => c.id === id), suya = de(x.id), raices = RAICES.map(de);

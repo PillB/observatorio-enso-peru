@@ -77,7 +77,7 @@ export const VECES = '7 u 8';
 /** Va antes de los tubos: leída después, el grosor ya se tomó por la cantidad de comida (probadores, rondas 5 y 6). */
 export function clave({ l }, viene) {
   const fin = viene && l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha;
-  return html`<p class="cad-clave pue-clave" data-desde="1"><span><b>Más grueso, cambió más el precio del kilo:</b></span><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span>${fin ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo más probable hasta el ${fechaCorta(fin)}</span>` : ''}</p>`;
+  return html`<p class="cad-clave pue-clave" data-desde="1"><span><b>Más grueso, cambió más el precio del kilo:</b></span><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span>${fin ? html`<span><i class="pue-c-viene"></i>lo más probable hasta el ${fechaCorta(fin)}</span>` : ''}</p>`;
 }
 
 // --- Las dos líneas del elegido -------------------------------------------------------------------------------------------

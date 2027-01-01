@@ -710,7 +710,7 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   const frases = (cambia = {}) => ({ titular: 'Con yuca o camote, las mismas calorías cuestan menos de la mitad que con papa, pero entre los dos no alcanzan para cubrir la papa que falta.', kilo: 'Lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca.',
     energia: 'Las mismas calorías cuestan menos.', olluco: null, arroz: null, falta: 'El 27 de diciembre no alcanzan. Llegaron 2000 toneladas menos de papa. De los dos llegaron 2000: bastaría con 3600, pero lo más que ha llegado, desde 2019, es 3500.', ...cambia });
   const sale = (cambia = {}) => ({ id: 'papa', nodo: 'abasto', evidencia: 'cuenta', firma: 'otro programa', desde: '2026-11-23', hasta: '2026-12-20', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], comidas: comidas(),
-    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe', comidas: ['camote', 'olluco'] }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
+    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe', comidas: ['camote', 'olluco'] }, falta: { toneladas: 2000, usual: 10000, bastaria: 3600, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
   const pon = (...l) => (d) => { d.sustitutos = l; }, cambiaComida = (id, x) => ({ comidas: comidas().map((c) => (c.id === id ? { ...c, ...x } : c)) }), falta = (x) => ({ falta: { ...sale().falta, ...x } });
   const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K16', pon(sale(x)), palabra));
   for (const bien of [[], [sale()], [sale({ frases: frases({ kilo: null }) })], [sale(falta({ record: { toneladas: 3552, hasta: '2023-12-24' } }))], [sale({ ...falta({ record: { toneladas: 3601, hasta: '2023-12-24' } }), frases: frases({ falta: frases().falta.replace('3500', '3600') }) })], [sale({ desde: '2026-11-16', hasta: '2026-12-13' })]]) assert.doesNotThrow(con(pon(...bien)));
@@ -727,9 +727,9 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
     { olluco: 'El olluco subió porque no hay papa.' }].map((x) => ({ frases: frases(x) })), { frases: undefined });
   const dicho = frases().falta, conFrase = (x) => ({ frases: frases(x) });
   noPasa('no sale de las toneladas', ...[['menos de papa', '2000', '2100'], ['los dos', '2000', '2100'], ['', '3600', '4000'], ['', '3500', '3700']].map(([cerca, a, b]) => { const i = dicho.indexOf(a, cerca === 'los dos' ? dicho.indexOf('los dos') : 0); return conFrase({ falta: dicho.slice(0, i) + b + dicho.slice(i + 4) }); }),
-    conFrase({ falta: 'Las dos no alcanzan.' }), conFrase({ arroz: 'El arroz cuesta menos que los dos.' }), conFrase({ olluco: 'El olluco cuesta más que la papa.' }));
+    falta({ bastaria: 4000 }), falta({ bastaria: undefined }), { ...falta({ bastaria: 4000 }), ...conFrase({ falta: dicho.replace('3600', '4000') }) }, conFrase({ falta: 'Las dos no alcanzan.' }), conFrase({ arroz: 'El arroz cuesta menos que los dos.' }), conFrase({ olluco: 'El olluco cuesta más que la papa.' }));
   assert.doesNotThrow(con(pon(sale({ ...conFrase({ arroz: 'El arroz cuesta menos que los dos.', olluco: 'El olluco cuesta más que la papa.' }), comidas: comidas().map((c) => ({ ...c, ...({ arroz: { kilo: 2.9, energia: 0.97 }, olluco: { kilo: 3.1, energia: 5.17 } })[c.id] })) }))));
-  const grande = { comidas: comidas().map((c) => ({ ...c, toneladas: c.toneladas && 10 * c.toneladas })), falta: { toneladas: 20000, usual: 100000, record: { toneladas: 35000, hasta: '2023-12-24' } } };
+  const grande = { comidas: comidas().map((c) => ({ ...c, toneladas: c.toneladas && 10 * c.toneladas })), falta: { toneladas: 20000, usual: 100000, bastaria: 36000, record: { toneladas: 35000, hasta: '2023-12-24' } } };
   assert.doesNotThrow(con(pon(sale({ ...grande, ...conFrase({ falta: 'Los dos no alcanzan: 20.000 menos de papa; llegaron 20.000, bastaría con 36.000 y lo más, desde 2019, es 35.000.' }) }))));
   falla('K12', pon(sale({ frases: frases({ energia: 'Cifra provisional de las calorías.' }) })), 'habla del trabajo');
 });
@@ -757,16 +757,16 @@ test('un precio al doble desde hace un mes: lo que pasó otras veces, con los qu
   const semanas = (v) => ['2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20'].map((f, i) => [f, v[i]]), sale = (x = {}) => ({ id: 'papa', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }],
     desde: '2026-12-07', seisMeses: '2027-06-07', hasta: '2026-12-20', todas, lentas, frases, ...x });
   const pon = (x, serie = [3, 3, 3, 3], usuales = [1, 1, 1, 1]) => (d) => { Object.assign(d.nodos[4], { serie: semanas(serie), usuales: semanas(usuales), sueltos: undefined }); d.caras = [sale(x)]; };
-  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K19', pon(x), palabra)), dice = (cual, a, b) => ({ frases: { ...frases, [cual]: frases[cual].replace(a, b) } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K20', pon(x), palabra)), dice = (cual, a, b) => ({ frases: { ...frases, [cual]: frases[cual].replace(a, b) } });
   const sinLasLentas = { lentas: null, frases: { ...frases, lentas: null } };
   for (const bien of [{}, { id: 'cebolla' }, { id: 'zanahoria', ...sinLasLentas }, { hasta: '2026-12-13' }]) assert.doesNotThrow(con(pon(bien)));
-  falla('K19', (d) => { pon({})(d); d.caras.push(sale()); }, 'dos veces');
+  falla('K20', (d) => { pon({})(d); d.caras.push(sale()); }, 'dos veces');
   noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: '' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { id: 'limon', ...sinLasLentas });
   noPasa('sus seis meses', { desde: '2026-12-08', seisMeses: '2027-06-08' }, { hasta: '2026-12-19' }, { hasta: '2026-12-27' }, { desde: '2026-11-02', seisMeses: '2027-05-03', hasta: '2026-11-29' }, { seisMeses: '2027-06-14' }, { seisMeses: undefined }, { desde: '2026-06-15', seisMeses: '2026-12-14' });
   assert.doesNotThrow(con(pon({ desde: '2026-06-22', seisMeses: '2026-12-21' }))); // el último día de sus seis meses todavía vale
-  for (const [serie, usuales] of [[[3, 3, 3, 3], [3, 3, 3, 3]], [[3, 3, 3, 3], [null, null, null, null]], [[9, 1, 1, 1], [3.1, 3, 3, 3]]]) falla('K19', pon({}, serie, usuales), 'sobre lo usual');
+  for (const [serie, usuales] of [[[3, 3, 3, 3], [3, 3, 3, 3]], [[3, 3, 3, 3], [null, null, null, null]], [[9, 1, 1, 1], [3.1, 3, 3, 3]]]) falla('K20', pon({}, serie, usuales), 'sobre lo usual');
   assert.doesNotThrow(con(pon({}, [null, 3, 3, 3], [2, 2, 2, null])));
-  falla('K19', (d) => { pon({ nodo: 'abasto' })(d); d.nodos[3].serie = semanas([3, 3, 3, 3]); d.nodos[3].usuales = semanas([1, 1, 1, 1]); }, 'sobre lo usual'); // toneladas, no un precio
+  falla('K20', (d) => { pon({ nodo: 'abasto' })(d); d.nodos[3].serie = semanas([3, 3, 3, 3]); d.nodos[3].usuales = semanas([1, 1, 1, 1]); }, 'sobre lo usual'); // toneladas, no un precio
   noPasa('le falta una frase', { frases: undefined }, { frases: { ...frases, todas: '' } }, { frases: { ...frases, ultimas: undefined } }, dice('todas', 'una verdura', 'la papa'), dice('ultimas', 'costaban más', 'subieron'), dice('todas', 'la mitad ya costaba', 'la mitad ya costará'), dice('lentas', 'la mitad costaba', 'la mitad va a costar'), dice('lentas', 'costaban', 'volverán a costar'));
   noPasa('no son los de la cuenta', dice('todas', '50', '40'), dice('todas', '7 seguían', '5 seguían'), dice('todas', 'la mitad', 'la mayoría'), { todas: { ...todas, usualOMenos: 24 } }, { todas: undefined }, dice('lentas', '13', '14'), dice('lentas', '1,5', '1,3'), { lentas: undefined }, sinLasLentas, { id: 'tomate', ...sinLasLentas }, { id: 'zanahoria' }, { id: 'zanahoria', lentas: null }, { id: 'zanahoria', ...sinLasLentas, lentas });
   falla('K12', pon(dice('ultimas', 'Las dos', 'Dato provisional: las dos')), 'habla del trabajo');
@@ -806,6 +806,32 @@ test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un 
   assert.deepEqual(dice(-2.1, 8.9), ['Piura', 'de 2 % menos a 9 % más']);
   assert.deepEqual(dice(3.4, 8.6, 'Callao'), ['el Callao', 'de 1 a 11 % más']);
   assert.deepEqual([dice(-0.4, 6)[1], dice(-0.6, 6)[1], dice(-5, 0.3)[1], dice(-5, 0.5)[1]], ['de 2 % menos a 8 % más', 'de 1 % menos a 6 % más', 'de 7 % menos a 2 % más', 'de 5 % menos a 1 % más']);
+});
+
+test('un cierre por protesta: los días y las semanas juntos, con todas las ciudades y sin contar solo el peor caso', async () => {
+  const ciudades = [['Una', 30], ['Dos', 12], ['Tres', 5], ['Cuatro', -5]].map(([nombre, valor]) => ({ nombre, valor }));
+  const DIAS = { frase: 'Con pocos días, no se ve que suba.', evidencia: 'no-se-ve', valor: 0.3, rango: [-0.6, 1.3], episodios: 4, ciudades: 9, desde: '2019-01', hasta: '2025-12' };
+  const SEMANAS = { frase: 'Con el sur bloqueado, subió en Una 30 % más que en otras. En Tres, casi lo mismo.', evidencia: 'cuenta', bloqueadas: 5, ciudades, sinInformar: ['Cinco'], desde: '2022-10', hasta: '2026-12' };
+  const cierre = (x = {}) => ({ id: 'protesta', firma: 'otro programa', fuentes: [{ institucion: 'MTC', url: 'https://ejemplo.pe' }], dias: DIAS, semanas: SEMANAS, ...x });
+  const pon = (...l) => (d) => { d.bloqueos = l; }, dias = (x) => cierre({ dias: { ...DIAS, ...x } }), semanas = (x) => cierre({ semanas: { ...SEMANAS, ...x } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K19', pon(x), palabra));
+  for (const bien of [[], [cierre()], [dias({ rango: [0, 1.3] })], [semanas({ frase: SEMANAS.frase.replace('Tres', 'Cuatro') })], JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/bloqueos.json', import.meta.url))).bloqueos]) assert.doesNotThrow(con(pon(...bien)));
+  falla('K19', pon(cierre(), cierre()), 'dos veces');
+  falla('K19', pon(cierre(), cierre({ id: 'otro' })), 'una sola vez');
+  noPasa('van juntos', cierre({ dias: undefined }), cierre({ semanas: null }), cierre({ nota: 'ojo' }), dias({ comoMucho: 2 }), semanas({ sinInformar: undefined, callaron: [] }));
+  noPasa('de quién son', cierre({ firma: ' ' }), cierre({ fuentes: [] }), cierre({ fuentes: [{ institucion: 'MTC' }] }));
+  noPasa('de qué mes', dias({ desde: '2019' }), dias({ hasta: '2018-12' }), semanas({ hasta: '2027-01' }), semanas({ hasta: '2022-13' }));
+  noPasa('deja fuera el cero', dias({ evidencia: 'asociacion' }), dias({ rango: [0.1, 1.3] }), dias({ valor: 1.4 }), dias({ episodios: 3 }), dias({ ciudades: null }));
+  for (const frase of ['Con pocos días, todo sigue igual.', 'Con pocos días, no se ve, pero sube.', 'No se ve que suba más de 2 %.', 'No se ve: las protestas encarecen.']) falla('K5', pon(dias({ frase })), 'no lo dice así');
+  noPasa('todas las ciudades', semanas({ evidencia: 'efecto' }), semanas({ bloqueadas: 6 }), semanas({ ciudades: ciudades.toReversed() }), semanas({ sinInformar: ['Una'] }), semanas({ ciudades: ciudades.with(1, { nombre: 'Dos', valor: 12.4 }) }), semanas({ ciudades: ciudades.with(1, { nombre: '', valor: 12 }) }));
+  noPasa('casi no subió', ...['Una 35 % más. En Tres, lo mismo.', 'Dos 12 % más. En Tres, lo mismo.', 'Una 30 % más.', 'Una 30 % más. En Dos, menos.'].map((frase) => semanas({ frase })));
+  falla('K12', pon(semanas({ frase: `Cifra provisional. ${SEMANAS.frase}` })), 'habla del trabajo');
+});
+
+test('un corte es de una protesta solo si el reporte lo dice: callado no se marca', () => {
+  const marca = (protesta) => (d) => { d.caminos[0].origenes[0].cortes = [{ ...CORTE, protesta }]; };
+  assert.doesNotThrow(con(marca(true)));
+  for (const malo of [false, 'quizá']) falla('K11', marca(malo), 'sin vía, provincia, motivo');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
