@@ -6,6 +6,7 @@
 import { aviso } from './reglas-avisos.js';
 import { enLima, exige, unicos } from './reglas-base.js';
 import { bloqueos } from './reglas-bloqueos.js';
+import { calendario } from './reglas-calendario.js';
 import { camino } from './reglas-caminos.js';
 import { basico } from './reglas-canasta.js';
 import { cara } from './reglas-caras.js';
@@ -41,6 +42,7 @@ const SE_LEE = {
   menosLlega: (x) => [x.frase, x.vuelve?.frase],
   bloqueos: (b) => [b.dias?.frase, b.semanas?.frase],
   duracion: (x) => (x.caminos ?? []).flatMap(({ caro: c }) => [c?.que, c?.usual, c?.fuente?.institucion, ...(c?.frases ?? [])]),
+  calendario: (x) => [x.riesgo, x.piso, x.lima?.tope?.frase],
 };
 const seMuestra = (doc) => Object.entries(SE_LEE).flatMap(([lista, textos]) => [doc[lista] ?? []].flat().flatMap(textos));
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
@@ -57,9 +59,9 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22'], ['calendario', calendario, 'K24']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
-    exige(unicos(l.map((x) => x.id ?? x.departamento)), regla, `«${lista}» trae dos veces lo mismo`);
+    exige(unicos(l.map((x) => x.id ?? x.departamento ?? x.alimento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));
   });
   if (doc.menosLlega) menosLlega(doc.menosLlega, doc);

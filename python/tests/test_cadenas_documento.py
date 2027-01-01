@@ -675,6 +675,23 @@ def test_en_enero_de_2028_la_tabla_del_enfen_sigue_y_los_tres_caminos_se_van(dur
     assert [c["id"] for c in sale["caminos"]] == caminos and sale["meses"][-1]["mes"] == "2028-02"
 
 
+@pytest.mark.parametrize("cambia, quedan", [
+    ({}, 1), ({"duracion": []}, 0), ({"duracion": None}, 0), ({"generado": "2027-12-20T12:00:01Z", "meses": ["2028-01"]}, 0), ({"datosHasta": "2027-12-30"}, 1), ({"datosHasta": "2027-12-31"}, 0), ({"generado": "2028-01-01T04:59:00Z"}, 1), ({"generado": "2028-01-01T05:00:00Z"}, 0)])
+def test_el_calendario_de_siembras_calla_sin_una_tabla_del_enfen_de_ese_ano_y_el_1_de_enero_que_sigue(dura, cambia, quedan):
+    """Su última temperatura es del 16 de diciembre de 2027: el 30 va, el 31 no. El año cambia a la medianoche de Lima. Con la tabla vencida tampoco va: aquí ``vence`` se corre para mirar lo demás."""
+    tabla = {**dura, "vence": "2028-01-20", "meses": [{"mes": m} for m in cambia.get("meses", ["2027-12", "2028-01"])]}
+    doc = {"generado": "2027-12-20T12:00:00Z", "datosHasta": "2027-12-19", "nodos": [], "pronosticos": [], "duracion": [tabla], "calendario": [{"ano": 2027, "hasta": "2027-12-16"}], **cambia}
+    assert len(d.vigente({k: v for k, v in doc.items() if v is not None and k != "meses"})["calendario"]) == quedan
+    assert d.vigente({**doc, "duracion": [{**tabla, "vence": "2027-12-19"}]})["calendario"] == []
+
+
+@pytest.mark.parametrize(("generado", "sigue"), [("2027-04-01T04:59:00Z", True), ("2027-04-01T05:00:00Z", False)])
+def test_que_los_tres_anos_se_quedan_cortos_se_dice_solo_hasta_marzo(dura, generado, sigue):
+    suyo = {"ano": 2027, "hasta": "2027-03-28", "piso": "Hasta marzo, …"}
+    (sale,) = d.vigente({"generado": generado, "datosHasta": "2027-03-28", "nodos": [], "pronosticos": [], "duracion": [{**dura, "vence": "2027-04-20"}], "calendario": [suyo]})["calendario"]
+    assert sale == {k: v for k, v in suyo.items() if sigue or k != "piso"}
+
+
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [
     ("2027-01-06T04:59:00Z", "2027-01-05", "2026-12-29", 1), ("2027-01-06T05:00:00Z", "2027-01-05", "2026-12-29", 0),
     ("2027-01-02T15:00:00Z", "2027-01-05", "2026-12-27", 0), ("2027-01-02T15:00:00Z", "2027-01-05", None, 0)])

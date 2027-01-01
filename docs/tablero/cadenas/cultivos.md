@@ -248,6 +248,100 @@ juntas. La primera sola se lee como «siembre en julio», y el año pasado ese c
 5. **La temperatura de 1983 sale de menos estaciones que la de hoy.** `Gap:` no se midió cuánto cambia. En los años calientes de 2015 y 2023, la estimación de hoy y el PISCOt difieren 0,4 °C o menos.
 6. **En los años que vienen habrá otro año caliente que mirar: este.** `Gap:` cuando el SENAMHI publique 2027, se suma a `ANOS` y se aparta otra vez (`python -m enso.cadenas.cultivos_casos`). Es a mano, una vez.
 
+## 2027, según cuánto dure El Niño
+
+P lo pidió el 1 de enero de 2027: cuánto puede durar, qué hace con las siembras y el peor caso de todo el año. `cultivos_calendario.py` lo cuenta para papa, cebolla, tomate, zanahoria y limón, y deja la lista `calendario`.
+
+| Camino | Con el calor de | Por qué |
+|---|---|---|
+| Hasta julio o agosto | 1998 | Es lo que espera el ENFEN. Aquel terminó en agosto |
+| Hasta noviembre | 1983 | Es lo que duró aquel |
+| Todo 2027, el peor caso | 1983 hasta agosto y 2015 desde setiembre | Nunca pasó entero. El mar de esos meses de 2015 iba 2,0 a 2,2 °C sobre lo usual, como la más calurosa de las 15 corridas del ECMWF. En los cinco valles de Lima, las noches de setiembre a diciembre iban 2,4, 1,6, 1,6 y 1,1 °C sobre lo usual, contra 0,8, 0,9, 0,3 y 0,6 en 1983 |
+| El tope, que no es un camino | 1983 hasta junio y 2026 desde julio | Ningún pronóstico llega ahí. Va en una frase |
+
+**De cada 100 kg que llegan a Lima ese mes, cuántos vendrían de lugares que pasan su límite** (al 1 de enero de 2027; los meses que faltan salen igual que un año usual, ya se decidieron o dependen de este verano):
+
+| Se siembra (el limón, florece) | Se cosecha | 1998 | 1983 | Todo 2027 | Año usual |
+|---|---|---|---|---|---|
+| Limón, mayo | setiembre | 83 | 99 | 99 | 4 |
+| Limón, junio | octubre | 6 | 100 | 100 | 6 |
+| Limón, julio | noviembre | 13 | 87 | 87 | 0 |
+| Limón, agosto | diciembre | 20 | 20 | 20 | 0 |
+| Papa, abril | setiembre | 6 | 22 | 22 | 1 |
+| Papa, mayo | octubre | 1 | 16 | 16 | 0 |
+| Papa, junio | noviembre | 3 | 29 | 29 | 0 |
+| Papa, julio | diciembre | 0 | 2 | 28 | 0 |
+| Papa, agosto | enero de 2028 | 0 | 0 | 11 | 0 |
+| Papa, setiembre | febrero de 2028 | 0 | 3 | 5 | 0 |
+| Cebolla, marzo | julio | 5 | 19 | 19 | 1 |
+| Cebolla, abril | agosto | 9 | 14 | 14 | 9 |
+| Cebolla, mayo | setiembre | 12 | 22 | 22 | 0 |
+| Cebolla, agosto | diciembre | 0 | 0 | 2 | 0 |
+| Tomate, todas | julio a diciembre | 0 | 0 a 1 | 0 a 1 | 0 |
+
+**Lo que cosechó el país en esos dos años, contra el anterior** (INEI, con cifras del Ministerio de Agricultura):
+
+| | 1998 | 1983 |
+|---|---|---|
+| Limón | −36 %, con 7 % más hectáreas | −31 %, con 7 % menos |
+| Papa | de +1 a +8 %, con 8 % más | −23 %, **con 22 % menos hectáreas**: cada una rindió casi igual |
+| Cebolla | +10 %, con 3 % más | −11 %, con 10 % menos |
+| Tomate | −21 % (Ica, −44 %) | sin dato |
+| Zanahoria | −4 % | sin dato |
+
+* **Limón:** florece en mayo con noches de más de 20 °C en los tres caminos. Lo de junio y julio depende de cuánto dure. Pasar el límite no es perder esa parte: el invierno caliente de 2015 no trajo menos limón.
+  La lluvia es lo que más cambió: con 28 mm o más en una semana, de enero a abril, de 86 a 100 de cada 100 kg venían de provincias que la tuvieron; en un año usual son 16, 40, 39 y 18. Falta la firma de la lluvia, y mientras tanto no sale.
+* **Papa:** de setiembre a diciembre los valles dejarían de mandar a Lima de 0 a 1 de cada 100 kg con 1998, de 2 a 7 con 1983, de 2 a 8 si durara todo el año y de 2 a 13 con el tope. Lo que se siembra en abril pasa sus semanas de riesgo en mayo y junio,
+  justo en el segundo pico del mar. Los valles que pasan perderían de 9 a 29 % en lo de setiembre, de 15 a 48 % en lo de octubre y de 5 a 18 % en lo de noviembre. 72 de cada 100 kg vienen de donde esta regla no mira, casi todo de la sierra.
+* **Cebolla:** Arequipa manda 69 de cada 100 kg y no pasa en ningún camino.
+* **Tomate:** casi ningún campo pasa. No es una buena noticia: el de 1998 cayó 21 %. Esta cuenta solo mira un calor, y por eso va siempre con lo que se cosechó entonces.
+* **Zanahoria: no sale.** Da cero en todo, y 65 de cada 100 kg vienen de donde no hay límite puesto: ese cero no habla de ellos.
+
+**La sierra:** ni 1983 ni 1998 trajeron ahí más semanas de lluvia dañina que otros años. Lo de 1983 fue sequía: de enero a marzo llovió 74 % de lo usual donde se siembra la papa que llega a Lima, el cuarto verano más seco de 45, y de setiembre a diciembre,
+72 %, el tercero. En 1998 llovió lo de siempre, y la papa del país no bajó (PISCO v3, cada provincia con lo que manda).
+
+### ¿Cambiaron los agricultores lo que siembran?
+
+Hectáreas que las oficinas agrarias informaron en todo el país, cada campaña contra el promedio de las cinco anteriores. No son lo que se sembró: son lo que se informó.
+
+| Campaña | Papa | Cebolla | Tomate | Zanahoria |
+|---|---|---|---|---|
+| 2016-17, El Niño costero | 0 % | −7 % | 0 % | sin dato |
+| 2022-23, seca, y con El Niño al final | −5 % | −8 % | 0 % | +3 % |
+| 2023-24 | +1 % | +9 % | +22 % | +5 % |
+| 2025-26, primeras cifras | −1 % | −1 % | +3 % | −9 % |
+
+* **El mes en que se siembra no se movió.** La papa de la región Lima se siembra, en promedio, entre fines de junio y comienzos de julio: 7,2 en 2017, 7,0 en 2023 y 6,9 en 2026 (7 es julio), contra 6,7 a 7,2 en los demás años desde 2018. El SENAMHI cuenta que en 2023 el calor
+  atrasó labores en la costa; en cifras por mes no se ve.
+* **En agosto y setiembre de 2026 se informó 12 % menos papa** que el promedio de 2021 a 2025, primeras cifras contra primeras cifras; 10 % sin los departamentos que casi no informaron, y bajan 9 de 13. Con octubre es 8 %. El maíz de la sierra, 25 % menos. El IPE publicó 20 y 46 %: con las series de aquí no sale.
+* **1997-98 no va.** El libro del INEI dice 5 % menos papa sembrada, pero esa columna termina en abril (`datos/campo-viejo.md` en la carpeta del proyecto).
+* Lo que se siembra no ha avisado de lo que llega a Lima ([arriba](#siembras-y-cosechas-del-midagri)). Si la sequía o el calor lo mueven lo responde el equipo de efectos.
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| Lo que ya se midió va tal cual, y solo lo que falta se llena con otro año | Cada semana que pasa, los tres caminos se juntan. Se paga que la cifra de una siembra cambia cada lunes |
+| De enero a marzo no se dice nada hasta que pase | Diciembre de 2026 ya va más caluroso que el de 1982 y el de 1997: «como en 1998» sería una buena noticia falsa. Se paga que media tabla de cebolla, tomate y zanahoria sale en blanco hasta abril |
+| `pasa` va sobre todo lo que llega a Lima ese mes | Sobre la papa de la costa sola, setiembre decía 51 con 1983 y se leía como la mitad de la papa de Lima. Son 22 |
+| De la siembra a la cosecha, un número fijo de meses por alimento | 5, 4, 5 y 4: el que mejor junta lo sembrado y lo cosechado de 2016 a 2025. Con calor la planta se apura, y aquí no |
+| Lo que manda cada lugar es el promedio de los últimos cuatro años enteros | 2026 entra, con los valles mandando menos: pesa un poco menos lo que más calor pasa |
+| Ninguna cifra suma el año entero | En la papa saldrían «1, 6 y 8 kg» al lado de «de 0 a 1, de 2 a 7 y de 2 a 8»: dos cosas distintas casi con los mismos números. En el limón, «25 de cada 100 kg» se leería como lo que va a faltar. Se paga que nadie puede ordenar los alimentos con un solo número |
+| Lo que se pierde es de los que pasan su límite, no de toda la siembra | Con los que no pierden nada adentro, «16 de cada 100 kg perderían de 6 a 19 %». Pierden de 15 a 48 % |
+| La lluvia fuerte se cuenta por sus milímetros, aunque sea lo de siempre en esa época | Antes se pedía además que fuera rara, y lo usual salía de 5 a 14: El Niño parecía peor de lo que es |
+| Una semana pasada que nadie pudo leer no cuenta | Llenarla con 1983 sería decir un camino de lo que ya fue. Se paga que ese promedio sale de menos días |
+| Solo la papa dice cuánto se pierde | Es la única pérdida que se sostuvo con datos del Perú |
+| No se pone el tercer camino en `limites[].casos` | La pantalla de los tres casos ya está firmada y se entiende con dos años de verdad. El peor caso vive en una sola pantalla |
+| Lo que mandan esos lugares puede apartarse de «De dónde llega» hasta 6 puntos de más y 25 de menos | Una cuenta es de cuatro años enteros y la otra de cinco; de 2022 a 2026 nunca se pasó de 4. De menos falta más porque un lugar que no sembró en su mes no está en ninguna siembra: la zanahoria, hasta 22. Se paga que un error de menos de 25 puntos hacia abajo no se nota ahí |
+
+### Decision red team
+
+1. **El peor caso se lee como lo que se espera.** `Fixed:` el orden es fijo, con el del ENFEN primero, y la página rechaza otro (K24). Sin la tabla del ENFEN no sale ninguno. El tope no es un camino y su frase tiene que decir que ningún pronóstico lo da.
+2. **Un 0 se lee como «no pasa nada».** `Fixed:` cada alimento trae lo que se cosechó en 1998 y en 1983, y sin eso la página no lo acepta. Un alimento en cero del que se mira menos de la mitad tampoco entra. `Gap:` son dos casos, contra un solo año anterior.
+3. **Lo que ya pasó se lee como un pronóstico.** `Fixed:` `decidida`, y un mes que ya pasó tiene que salir igual en los tres caminos.
+4. **Alguien siembra o deja de sembrar por esto.** `Gap:` no se aconseja, pero se puede leer así: con 1983 lo de julio sale casi limpio, y si dura todo el año, no.
+5. **2027 pasa y nadie cambia el año.** `Fixed:` el 1 de enero de 2028, a la medianoche de Lima, sale del documento, y la página lo rechaza si quedara (probado con esa fecha). `Gap:` seguir en 2028 pide decidir otros caminos: es a mano.
+6. **El ENFEN cambia su pronóstico el 15 de enero.** `Gap:` los números de la tabla se renuevan solos; qué año se parece a lo esperado lo decide una persona.
+7. **De enero a marzo, 1983 y 1998 se leen como el peor caso y son menos.** `Fixed:` ese calor va en blanco, y hasta el 31 de marzo el calendario lleva la frase «Hasta marzo, el mar estaría más caliente que en 1983 y en 1998»: sin ella no entra. `Gap:` la lluvia de esos meses sí es la de esos años, y la pantalla tiene que decirlo.
+
 ## La cosecha de cada mes
 
 `cultivos_cosecha.py` mira en cada ronda si salió una edición nueva de «El Agro en Cifras» y suma ese mes de Lima, Ica y Arequipa a `midagri-papa.csv.gz`. `cultivos_rinde.py` escribe con eso la última parte de «En el Perú», y juzga
@@ -304,8 +398,9 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 | `midagri-papa.csv.gz` | La papa cosechada cada mes en Lima, Ica y Arequipa desde 2017, con la primera cifra y la de cierre |
 | `cultivos-frescas.csv` | Las provincias que mandan a Lima y no están en una regla, cuánto mandan y cuánto más caliente llega a estar su parte baja |
 | `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
-| `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983 y de agosto de 1997 a diciembre de 1998, en los campos que miran las reglas, con lo usual de esos mismos días |
-| `cultivos-casos.json` | La firma de los tres casos |
+| `cultivos-calendario-entonces.json` | La lluvia que hizo daño en los campos de limón en 1983, 1998 y 2015, y lo que se cosechó en el país en 1983 y 1998 contra el año anterior |
+| `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983, de agosto de 1997 a diciembre de 1998 y de setiembre a diciembre de 2015, en los campos que miran las reglas, con lo usual de esos mismos días |
+| `cultivos-casos.json` | La firma de los tres casos, y la del calendario, alimento por alimento |
 | `clima-umbral-dano.csv`, `clima-provincias-servibles.csv` | Hectáreas y milímetros de daño por provincia, y dónde se le cree al satélite |
 
 `cultivos_pantalla.arma` hace con eso la lista `limites` del documento.
