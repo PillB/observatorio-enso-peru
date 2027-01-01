@@ -74,7 +74,7 @@ def test_la_lluvia_sale_donde_se_juzgo_que_sirve(carpeta):
     with open(carpeta / "clima-provincias-servibles.csv", encoding="utf-8", newline="") as f:
         sirven = {(f"lluvia.total.imerg-{x['alimento']}", x["lugar"]) for x in csv.DictReader(f) if x["pisco"] in ("sirve", "duda")}
     pesos = {(s, p): sum(celdas.values()) for s, lugares in diario._receta(diario.FIJOS / diario.RECETA)["lluvia"].items() for p, celdas in lugares.items()}
-    assert len(sirven) == 19 and sirven | {("lluvia.total.imerg", p) for _, p in sirven} == set(pesos)
+    assert len(sirven) == 19 and sirven == set(pesos)
     assert list(pesos.values()) == pytest.approx([1] * len(pesos), abs=0.01), "los pesos de una provincia suman uno"
 
 

@@ -192,7 +192,6 @@ def _necesarias(carpeta: Path, c: Campo) -> dict[str, set[str]]:
     pide: dict[str, set[str]] = defaultdict(set, receta.de_las_reglas(lim.reglas(), con_serie))
     for x in _sirven(carpeta):
         pide[f"{LLUVIA}-{x['alimento']}"].add(x["lugar"])
-        pide[LLUVIA].add(x["lugar"])
     return dict(pide)
 
 
