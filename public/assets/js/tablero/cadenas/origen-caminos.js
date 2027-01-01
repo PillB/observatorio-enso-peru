@@ -17,7 +17,7 @@ const cierresDe = (origenes) => [...new Map(origenes.flatMap((o) => o.cortes).ma
 
 /** Un reporte de vías vale los días que dice su fuente: pasado eso, avisar «vía cortada» es mandar a mirar donde ya no es. */
 const DIAS = 2;
-export const vencido = (camino, maxDias, ahora) => Boolean(camino) && (ahora - Date.parse(`${camino.fecha}T05:00:00Z`)) / 864e5 > (maxDias ?? DIAS) + 1;
+export const vencido = (x, maxDias, ahora) => Boolean(x?.fecha) && (ahora - Date.parse(`${x.fecha}T05:00:00Z`)) / 864e5 > (maxDias ?? DIAS) + 1;
 
 /** Lo que tiene una vía cortada, o null si nada. ``sinOtra``: la parte que tampoco tiene otra ruta sin cortes. De mayor a menor. */
 export function cortadas(camino) {
@@ -44,10 +44,10 @@ export function cierres(camino, tomas) {
 
 const CONOCIDA = { 'PE-1S': 'la Panamericana Sur', 'PE-1N': 'la Panamericana Norte', 'PE-22': 'la Carretera Central' };
 const laVia = (via) => CONOCIDA[via] ?? `la ${via}`;
-const provincia = (codigo) => PROVINCIA[codigo] ?? codigo;
-/** Dónde: la provincia es la del kilómetro en que empieza; un cierre largo puede terminar en otra. */
-const donde = ({ km, hasta, lugar }) => (km && hasta && hasta !== km ? `del km ${km}, en ${provincia(lugar)}, al km ${hasta}` : `en ${km ? `el km ${km}, en ` : ''}${provincia(lugar)}`);
-const unCierre = (c) => `${donde(c)}, desde el ${fechaCorta(c.desde)}`;
+/** Dónde: entre qué lugares, si el reporte lo dice; si no, en qué provincia empieza. De una que la página no conoce no se escribe el código. */
+const enKm = ({ km, hasta }) => (!km ? '' : hasta && hasta !== km ? `del km ${km} al ${hasta}` : `en el km ${km}`);
+const enLugar = ({ entre, lugar }) => entre || (PROVINCIA[lugar] ? `en ${PROVINCIA[lugar]}` : '');
+const unCierre = (c) => [...(c.hasta ? [enLugar(c), enKm(c)] : [enKm(c), enLugar(c)]), `desde el ${fechaCorta(c.desde)}`].filter(Boolean).join(', ');
 export const enPorciento = (v) => (v < 1 ? 'menos de 1' : Math.round(v));
 /** El reporte anota cortes, no rutas abiertas: de una ruta sin cortes se dice eso y no que está abierta. Y sin otra en el mapa, «conocida»: puede haberla. */
 function otraRuta({ origenes, parte, sinOtra }) {
@@ -59,15 +59,18 @@ function otraRuta({ origenes, parte, sinOtra }) {
 const FRACCIONES = [[10, 'Una de cada diez'], [20, 'Una de cada cinco'], [25, 'Una de cada cuatro'], [33.3, 'Una de cada tres'], [50, 'Una de cada dos'], [66.7, 'Dos de cada tres'], [75, 'Tres de cada cuatro'], [80, 'Cuatro de cada cinco'], [90, 'Nueve de cada diez']];
 const PEGADA = 1.5;
 const del = (alimento) => `de ${conArticulo(alimento)}`.replace(/^de el /, 'del ');
+/** Con todo cortado la lista no cabe en un aviso: van los que más pesan y cuántos quedan. La lista entera está con la tabla. */
+const NOMBRADOS = 3;
+const conResto = (l, n, resto) => (l.length <= n + 1 ? lista(l) : lista([...l.slice(0, n), `${l.length - n} ${resto}`]));
 function deQuien({ parte, origenes }, alimento) {
-  const de = lista(origenes.map((o) => o.nombre)), [, en] = FRACCIONES.find(([v]) => Math.abs(v - parte) <= PEGADA) ?? [];
+  const de = conResto(origenes.map((o) => o.nombre), NOMBRADOS, 'provincias más'), [, en] = FRACCIONES.find(([v]) => Math.abs(v - parte) <= PEGADA) ?? [];
   return en ? `${en} toneladas de ${alimento.toLowerCase()} que llegan a Lima en esta época ${en.startsWith('Una') ? 'sale' : 'salen'} de ${de}` : `El ${Math.round(parte)}\u00a0% ${del(alimento)} que llega a Lima en esta época sale de ${de}`;
 }
 /** El aviso en sus tres partes: de quién depende y qué vía está cerrada, dónde, y si hay otra ruta. Dice de dónde suele venir y qué está cerrado; no dice que
  *  haya dejado de llegar. */
 export function aviso(x, alimento) {
   const [uno, ...mas] = x.cierres, reporte = `(MTC, ${fechaCorta(x.fecha)}).`;
-  const que = mas.length ? 'hay vías cerradas en su camino:' : `${laVia(uno.via)} está cerrada`, lugares = mas.length ? `${lista(x.cierres.map((c) => `${laVia(c.via)}, ${unCierre(c)}`))} ${reporte}` : `${unCierre(uno)} ${reporte}`;
+  const que = mas.length ? 'hay vías cerradas en su camino:' : `${laVia(uno.via)} está cerrada`, lugares = mas.length ? `${conResto(x.cierres.map((c) => `${laVia(c.via)}, ${unCierre(c)}`), 2, 'cierres más')} ${reporte}` : `${unCierre(uno)} ${reporte}`;
   return [`${deQuien(x, alimento)}, y ${que}`, lugares, otraRuta(x)];
 }
 /** Lo que entró después de la última semana, si ningún día bajó de lo que suele traer. Si alguno bajó, no se resume: van los días, uno por uno. */
