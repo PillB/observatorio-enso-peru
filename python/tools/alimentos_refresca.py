@@ -3,20 +3,21 @@
     cd python && python -m tools.alimentos_refresca --carpeta /tmp/alimentos
 
 La carpeta es la rama ``data-alimentos`` (``.github/workflows/tablero.yml``); si está vacía, parte de lo publicado en el repositorio. Deja
-``estado.json`` siempre, y ``periodos.json`` y ``generales.json`` con lo último bueno. Termina con 0 si alguna fuente respondió y con 1 si
+``estado.json`` siempre, y ``periodos.json``, ``precios.json`` y ``generales.json`` con lo último bueno. Termina con 0 si alguna fuente respondió y con 1 si
 ninguna; cada falla sale con su causa y quién actúa. Las reglas: ``enso/tablero/alimentos_refresco.py``.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import html
 import json
 import os
 import re
 import sys
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -25,6 +26,7 @@ import httpx
 from enso.nombre import UA
 from enso.tablero import alimentos_bcrp as bcrp
 from enso.tablero import alimentos_generales as generales
+from enso.tablero import alimentos_mes as del_mes
 from enso.tablero import alimentos_periodos as periodos
 from enso.tablero import alimentos_refresco as refresco
 from enso.tablero import alimentos_siea as siea
@@ -33,6 +35,8 @@ from enso.tablero.ext_base import LIMA
 from . import alimentos_generales, alimentos_periodos
 
 PUBLICADO = Path(__file__).resolve().parents[2] / "public/assets/tablero/alimentos"
+#: Kilos por persona al año de cada básico, por departamento, y en qué parte de los hogares del país se come. Cambia una vez al año.
+CONSUMO = Path(del_mes.__file__).parent / "datos/consumo_alimentos.json"
 
 
 # --- Las preguntas cortas -----------------------------------------------------------------------------------------------------
@@ -61,9 +65,34 @@ def _de_capa(cliente: httpx.Client, capa: str) -> str:
 
 # --- Las fuentes --------------------------------------------------------------------------------------------------------------
 
-def _siea(cliente: httpx.Client, hoy: date) -> dict:
-    van = (alimentos_periodos.todo(cliente, t, hoy) for t in (siea.CIUDADES, siea.PRECIOS_LIMA, siea.INGRESO_LIMA))
-    return periodos.documento(*van, hoy)
+def _filas_siea(cliente: httpx.Client, hoy: date) -> dict[str, list[list]]:
+    """Las 176 000 filas. De una sola bajada salen ``periodos.json`` y ``precios.json``: hablan de los mismos días."""
+    return {t: list(alimentos_periodos.todo(cliente, t, hoy)) for t in (siea.CIUDADES, siea.PRECIOS_LIMA, siea.INGRESO_LIMA)}
+
+
+def _siea(filas: dict[str, list[list]], hoy: date) -> dict:
+    return periodos.documento(filas[siea.CIUDADES], filas[siea.PRECIOS_LIMA], filas[siea.INGRESO_LIMA], hoy)
+
+
+def _de_donde(cliente: httpx.Client, t: periodos.Tramo) -> list[list]:
+    pide = siea.consulta_origen(t.desde, t.hasta + timedelta(days=1))
+    return siea.origenes(alimentos_periodos.pregunta(cliente, pide))
+
+
+def _mes(cliente: httpx.Client, filas: dict[str, list[list]], hoy: date) -> dict:
+    """El cuadro del último mes. Los cultivos y los enlaces salen de lo publicado en el repositorio, que se cambia con una PR."""
+    ciudades, ingreso = filas[siea.CIUDADES], filas[siea.INGRESO_LIMA]
+    corte = del_mes.corte(periodos.precios(ciudades)[0], ingreso, hoy)
+    return del_mes.documento(ciudades, ingreso, tuple(_de_donde(cliente, t) for t in corte.lima), corte, _publicado("precios.json"), _publicado(CONSUMO), hoy)
+
+
+def _hasta_mes(d: dict) -> str:
+    return next(f["datosHasta"] for f in d["fuentes"] if f["id"] == "precio")
+
+
+def _no_baja_siea(d: dict) -> dict:
+    """Una respuesta a medias trae el mismo día al por mayor y le faltan ciudades, o los últimos días de una de las tablas."""
+    return {"precios en las ciudades hasta": d["datosHasta"], "lo que llega a Lima hasta": d["limaHasta"], "departamentos con precio": len(d["hasta"])}
 
 
 def _bcrp(cliente: httpx.Client, hoy: date) -> dict:
@@ -102,9 +131,12 @@ def fuentes(cliente: httpx.Client, hoy: date) -> list[refresco.Fuente]:
         return hashlib.sha256(json.dumps(guarda["bcrp"], sort_keys=True).encode()).hexdigest()[:16]
 
     guarda: dict[str, dict] = {}
+    marca = functools.cache(lambda: marca_siea(cliente))  # una falla no se guarda: cada quien la vuelve a pedir y la cuenta
+    filas = functools.cache(lambda: _filas_siea(cliente, hoy))
     return [
-        refresco.Fuente("siea", "MIDAGRI, SIEA", "una vez al día; cada ciudad, tres por semana", lambda: marca_siea(cliente), lambda: _siea(cliente, hoy),
-                        lambda d: d["mayorHasta"], lambda d: len(d["periodos"]["semanas4"]["alimentos"])),
+        refresco.Fuente("siea", "MIDAGRI, SIEA", "una vez al día; cada ciudad, tres por semana", lambda: f"{marca()}, cuenta {periodos.CUENTA}", lambda: _siea(filas(), hoy),
+                        lambda d: d["mayorHasta"], lambda d: len(d["periodos"]["semanas4"]["alimentos"]), _no_baja_siea),
+        refresco.Fuente("mes", "MIDAGRI, SIEA: último mes", "una vez al día", marca, lambda: _mes(cliente, filas(), hoy), _hasta_mes, lambda d: len(d["alimentos"])),
         refresco.Fuente("bcrp", "BCRP e INEI", "una vez al mes", serie, lambda: guarda["bcrp"], _hasta_bcrp, lambda d: sum(map(len, d["series"].values()))),
         refresco.Fuente("senamhi", "SENAMHI, riesgo de cultivos", "una vez al mes", lambda: marca_senamhi(cliente), lambda: _senamhi(cliente),
                         lambda d: max(x["hasta"] for x in d["indicadores"]), lambda d: sum(map(len, d["riesgo"].values()))),
@@ -122,12 +154,17 @@ def _json(ruta: Path) -> Optional[dict]:
         return None
 
 
+def _publicado(archivo: str | Path) -> dict:
+    return json.loads((PUBLICADO / archivo).read_text(encoding="utf-8"))
+
+
 def guardado(carpeta: Path) -> dict[str, dict]:
     """Lo último bueno de cada fuente; lo que falta en la carpeta sale de lo publicado en el repositorio."""
-    publicado = json.loads((PUBLICADO / "generales.json").read_text(encoding="utf-8"))
+    publicado = _publicado("generales.json")
     campo = {"indicadores": [x for x in publicado["indicadores"] if x["id"].startswith("riesgo-")], "riesgo": publicado["riesgo"]}
     parte: dict[str, Callable[[], dict]] = {
-        "siea": lambda: _json(carpeta / "periodos.json") or json.loads((PUBLICADO / "periodos.json").read_text(encoding="utf-8")),
+        "siea": lambda: _json(carpeta / "periodos.json") or _publicado("periodos.json"),
+        "mes": lambda: _json(carpeta / "precios.json") or _publicado("precios.json"),
         "bcrp": lambda: _json(carpeta / "bcrp.json") or json.loads(generales.LEIDO.read_text(encoding="utf-8")),
         "senamhi": lambda: _json(carpeta / "cultivos.json") or campo}
     return {**{k: f() for k, f in parte.items()}, **{i: _copiada(i) for i in generales.EDICIONES}}
@@ -142,7 +179,7 @@ def deja(carpeta: Path, r: refresco.Ronda, hoy: date) -> None:
     unido, previo = generales.une(r.datos["bcrp"], r.datos["senamhi"], hoy), _json(carpeta / "generales.json")
     if refresco.sin_fecha(unido) != refresco.sin_fecha(previo):
         _escribe(carpeta / "generales.json", unido)
-    for ident, archivo in (("siea", "periodos.json"), ("bcrp", "bcrp.json"), ("senamhi", "cultivos.json")):
+    for ident, archivo in (("siea", "periodos.json"), ("mes", "precios.json"), ("bcrp", "bcrp.json"), ("senamhi", "cultivos.json")):
         if ident in r.nuevos or not (carpeta / archivo).exists():
             _escribe(carpeta / archivo, r.datos[ident])
     _escribe(carpeta / "estado.json", r.estado)

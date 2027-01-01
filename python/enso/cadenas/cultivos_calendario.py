@@ -50,6 +50,11 @@ ENTONCES = casos.DATOS / "cultivos-calendario-entonces.json"
 DUDOSO = {("papa", 1998): ("13",)}
 #: Cuántos años enteros dicen lo que suele mandar cada lugar.
 ANOS_DE_ABASTO = 4
+#: Si los lugares que se miran mandan esto más o menos, de cada 100 kg, que cuando se firmó, las cifras ya no son las firmadas. En 2027 los cuatro años no cambian: solo se mueve si falta un lugar o si el
+#: ministerio corrige. Huaral y Barranca juntos son 5.
+SE_CORRE = 2
+#: Un lugar sale si su última semana leída es de antes de estas. Con una suelta sin leer sigue: aquí se mira una etapa entera, y no las cuatro últimas como en ``limites``.
+CALLA = 3 * lim.SEMANA
 
 
 class Campo(NamedTuple):
@@ -87,7 +92,7 @@ def en_dias(de: casos.Lugar, dias: Iterable[date], camino: Camino) -> Optional[f
     for d in dias:
         lunes = d - timedelta(days=d.weekday())
         if lunes <= ultimo:
-            suman += [de.visto[lunes]] if lunes in de.visto else []
+            suman += [v] if (v := de.visto.get(lunes)) is not None else []
         elif _se_sabe(d):
             suman.append(_ese_dia(de, d, camino))
         else:
@@ -138,14 +143,21 @@ def _caso(r: lim.Regla, suyos: Sequence[tuple[Campo, float]], dias: Sequence[dat
 
 
 def _siembra(x: Cultivo, mes: str) -> Optional[dict]:
+    """``None`` si nadie siembra ese mes, o si su etapa ya pasó y de algún lugar no se leyó ninguna semana: eso ya no se va a saber."""
     r, cosecha = x.regla, siguiente(mes, REGLAS[x.regla.regla])
     suyos = [(c, kg) for c in x.campos if _se_siembra(r, c, mes) and (kg := c.manda.get(int(cosecha[5:]), 0))]
     if not suyos:
         return None
     dias, todo = _riesgo(r, mes), x.todo[int(cosecha[5:])]
-    siempre = sum(kg for c, kg in suyos if _pasa(r, c.de.usual_de(dias)))
-    return {"siembra": mes, "riesgo": [f"{dias[0]:%Y-%m}", f"{dias[-1]:%Y-%m}"], "cosecha": cosecha, "decidida": _ya_paso(dias, x.campos), "parte": round(sum(kg for _, kg in suyos), 1), "mes": round(todo, 1),
-            "siempre": round(100 * siempre / todo), "da": [_caso(r, suyos, dias, camino, todo) for camino in CAMINOS.values()]}
+    da, decidida = [_caso(r, suyos, dias, camino, todo) for camino in CAMINOS.values()], _ya_paso(dias, x.campos)
+    return None if decidida and None in da else {
+        "siembra": mes, "riesgo": [f"{dias[0]:%Y-%m}", f"{dias[-1]:%Y-%m}"], "cosecha": cosecha, "decidida": decidida, "parte": round(sum(kg for _, kg in suyos), 1), "mes": round(todo, 1),
+        "siempre": _siempre(r, suyos, dias, todo), "da": da}
+
+
+def _siempre(r: lim.Regla, suyos: Sequence[tuple[Campo, float]], dias: Sequence[date], todo: float) -> int:
+    """``pasa``, en un año usual."""
+    return round(100 * sum(kg for c, kg in suyos if _pasa(r, c.de.usual_de(dias))) / todo)
 
 
 def _ya_paso(dias: Sequence[date], campos: Sequence[Campo]) -> bool:
@@ -241,8 +253,14 @@ def de_una(x: Cultivo, hasta: str) -> dict:
             "otros": round(100 - sum(c.pesa() for c in x.campos), 1), "siembras": siembras}
 
 
-def _cultivo(r: lim.Regla, leido: casos.Leido, antes: casos.Antes, nombres: Mapping[str, str], suyo: Mapping[str, Mapping[int, float]]) -> Cultivo:
-    campos = [Campo(casos.lugar_de(r, leido, antes, lugar, nombres[lugar]), suyo[lugar]) for lugar in r.lugares if lugar in suyo]
+def _hasta_hoy(de: casos.Lugar, ultimo: date) -> Optional[casos.Lugar]:
+    """El lugar con todo lo que ya pasó hasta ese lunes, leído o no: la semana que le falta va en ``None`` y no se llena con la de otro año. ``None`` si calló."""
+    return de._replace(visto={ultimo: None, **de.visto}) if max(de.visto) >= ultimo - CALLA else None
+
+
+def _cultivo(r: lim.Regla, leido: casos.Leido, antes: casos.Antes, nombres: Mapping[str, str], suyo: Mapping[str, Mapping[int, float]], ultimo: date) -> Cultivo:
+    lugares = [lugar for lugar in r.lugares if lugar in suyo and any(leido.semanal.get((r.variable, campos, lugar)) for campos in lim.campos_de(r, lugar))]
+    campos = [Campo(de, suyo[lugar]) for lugar in lugares if (de := _hasta_hoy(casos.lugar_de(r, leido, antes, lugar, nombres[lugar]), ultimo))]
     return Cultivo(r, campos, {m: sum(meses.get(m, 0) for lugar, meses in suyo.items() if len(lugar) == 2) for m in range(1, 13)})
 
 
@@ -254,27 +272,39 @@ def _mas(x: Cultivo, t: abasto.PorDia, corte: date, hasta: str, aquel: Mapping) 
     return {"entonces": {"anos": cosecha["anos"][x.regla.alimento], "fuente": cosecha["fuente"]}, **({"lima": lima} if lima else {}), **({"lluvia": lluvia} if lluvia else {})}
 
 
-def firmas() -> dict[str, str]:
-    """Alimento → quién firmó su calendario. ``lluvia`` se firma aparte."""
+def firmas() -> dict[str, dict]:
+    """Alimento → ``firma``, quién repitió su calendario, y ``mandan``, lo que mandaba cada lugar ese día de cada 100 kg. ``lluvia`` se firma aparte."""
     return json.loads(casos.FIRMA.read_text("utf-8")).get("calendario", {})
 
 
-def arma(carpeta: Path, corte: date) -> list[dict]:
-    """Una entrada por alimento firmado. Vacía si no hay ninguno, y cuando pasa el año."""
+def le_falta(x: Cultivo, mandan: Mapping[str, float], nombres: Mapping[str, str]) -> str:
+    """Por qué ya no es lo que se firmó, o nada. Sin un lugar, porque calló su temperatura o porque cambió su código, todo lo demás cuadra y la cifra sale más baja de lo que es."""
+    hoy, antes, hay = sum(c.pesa() for c in x.campos), sum(mandan.values()), {c.de.lugar for c in x.campos}
+    if abs(hoy - antes) <= SE_CORRE:
+        return ""
+    sin = ", ".join(nombres[lugar] for lugar in mandan if lugar not in hay)
+    return f"{x.regla.alimento}: los lugares que se miran mandan {hoy:.0f} de cada 100 kg, y se firmó con {antes:.0f}{f' (sin {sin})' if sin else ''}"
+
+
+def arma(carpeta: Path, corte: date) -> tuple[list[dict], list[str]]:
+    """(Una entrada por alimento firmado, por qué no sale cada uno de los que faltan.) Vacías si no hay ninguno, y cuando pasa el año."""
     if not (quien := firmas()):
-        return []
+        return [], []
     x = pantalla.lee(carpeta, corte, diario.FIJOS / diario.INICIO)
-    ultimo, reglas, _ = pantalla.al_dia(x, lim.reglas())
+    ultimo, *_ = pantalla.al_dia(x, lim.reglas())
     if ultimo.year > ANO:
-        return []
-    x, antes, nombres, aquel, salen = pantalla.hasta(x, ultimo), casos.lee(), pantalla.nombres_de_provincias(), json.loads(ENTONCES.read_text("utf-8")), []
+        return [], []
+    x, antes, nombres, aquel, salen, faltan = pantalla.hasta(x, ultimo), casos.lee(), pantalla.nombres_de_provincias(), json.loads(ENTONCES.read_text("utf-8")), [], []
     hasta = (ultimo + casos.DIAS[-1]).isoformat()
-    for r in reglas:
+    for r in lim.reglas():
         if r.regla in REGLAS and r.alimento in quien:
             t = abasto.por_dia(carpeta, r.alimento)
-            suyo = _cultivo(r, x, antes, nombres, manda(t, corte))
-            salen.append({**de_una(suyo, hasta), "firma": quien[r.alimento], **_mas(suyo, t, corte, hasta, aquel)})
-    return salen
+            suyo = _cultivo(r, x, antes, nombres, manda(t, corte), ultimo)
+            if porque := le_falta(suyo, quien[r.alimento]["mandan"], nombres):
+                faltan.append(porque)
+            else:
+                salen.append({**de_una(suyo, hasta), "firma": quien[r.alimento]["firma"], **_mas(suyo, t, corte, hasta, aquel)})
+    return salen, faltan
 
 
 # --- La lluvia y la cosecha de esos años ---------------------------------------------------------------------------------------------------

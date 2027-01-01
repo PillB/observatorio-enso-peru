@@ -335,6 +335,7 @@ def test_el_plano_de_lima_abre_cada_desvio_desde_su_punto_y_desde_su_nombre(con_
     page.locator(".tb-plano-rutas > g[data-ruta='atu-higuereta'] circle").click()  # con el puntero de verdad
     page.wait_for_selector("[data-plano='atu-higuereta'] .tb-l")
     _cierra(page)
+    page.mouse.move(2, 2)  # el puntero quedó sobre otra cosa, y su globo tapa el botón
     page.locator(".tb-mapa-l > [data-planolima]").click()
     page.locator(f"{DIALOGO} [data-rutas='15']").click()
     assert page.locator(f"{DIALOGO} table").count() == 1

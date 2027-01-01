@@ -170,6 +170,13 @@ def test_solo_la_lleva_el_que_se_publica_con_la_regla_y_el_rango_que_se_examinar
     assert [p["nodo"] for p in sale if "alza" not in p] == ["consumo-limon"] and sale[2] == _pantalla(**cambia)[2]
 
 
+def test_la_firma_que_viene_con_el_codigo_trae_el_examen_entero_y_lo_cumple():
+    """Las cifras son las de la validación: 62 nombrados en 150 lunes, 31 de cada 100 subieron y suelen subir 16."""
+    firma = alza.firma_de(alza.FIRMA)
+    assert firma["firma"].startswith("Validación") and firma["acierto"] == {"lunes": 150, "casos": 62, "paso": 31, "usual": 16}
+    assert firma["acierto"]["paso"] >= alza.PIDE_VECES * firma["acierto"]["usual"]
+
+
 def test_sin_firma_no_hay_lista_ni_aviso(tmp_path):
     """El archivo no existe todavía: no se mira nada, ni los datos."""
     assert alza.agrega(None, None, _pantalla(), alza.firma_de(tmp_path / "no-esta.json")) == (_pantalla(), "")

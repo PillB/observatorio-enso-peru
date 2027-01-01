@@ -28,4 +28,7 @@ export const SUBPESTANAS = [
     secciones: [{ id: 'com-alzas', nombre: 'Mayor alza por combustible', normal: 33, minimo: 24 }, { id: 'com-mapa', nombre: 'Precio por departamento', normal: 34, minimo: 26 }, { id: 'com-evolucion', nombre: 'Evolución del precio', normal: 33, minimo: 26 }],
     listas: [{ id: 'tipos', nombre: 'Los combustibles' }] } },
   { id: 'cadenas', nombre: 'Ruta de los alimentos', desde: 'alimentos', carga: () => import('./cadenas/pantalla.js'), estilo: 'cadenas.css' },
+  { id: 'camas', nombre: 'Camas de hospital', enMenu: 'Camas', carga: () => import('./publico/camas.js'), estilo: 'camas.css', antesDe: 2, pantalla: {
+    secciones: [{ id: 'cam-zonas', nombre: 'Por zona', normal: 34, minimo: 26 }, { id: 'cam-mapa', nombre: 'Mapa', normal: 32, minimo: 24 }, { id: 'cam-deptos', nombre: 'Por departamento', normal: 34, minimo: 26 }],
+    listas: [{ id: 'zonas', nombre: 'Las zonas' }] } },
 ];

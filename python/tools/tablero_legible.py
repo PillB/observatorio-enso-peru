@@ -35,8 +35,8 @@ _RENGLONES = """([raiz, solo]) => {
     const escala = svg ? e.getScreenCTM()?.a || 1 : 1, halo = svg && s.stroke !== 'none' && parseFloat(s.strokeWidth) * escala >= 2 ? s.stroke : null;
     for (const l of r.getClientRects()) {
       const caja = [Math.max(c[0], l.left), l.top, Math.min(c[2], l.right), l.bottom], alto = l.bottom - l.top;
-      /* A un renglón que el borde de su lista o de la ventana deja cortado le falta deslizar, no contraste. */
-      if (caja[2] - caja[0] < 2 || alto < 4 || c[1] > l.top + 0.5 || c[3] < l.bottom - 0.5 || tapado(e, (caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)) continue;
+      /* A un renglón que el borde de su lista o de la ventana deja cortado, o que la cinta del pie tapa a medias, le falta deslizar, no contraste. */
+      if (caja[2] - caja[0] < 2 || alto < 4 || c[1] > l.top + 0.5 || c[3] < l.bottom - 0.5 || [0.15, 0.5, 0.85].some((k) => tapado(e, (caja[0] + caja[2]) / 2, caja[1] + k * alto))) continue;
       salen.push({ texto: nodos.currentNode.data.trim().slice(0, 40), clase: `${e.tagName.toLowerCase()}.${[...e.classList].join('.') || [...e.parentElement.classList].join('.')}`, caja, color: svg ? s.fill : s.color, opaca: opaca(e), halo, px: parseFloat(s.fontSize) * escala, peso: Number(s.fontWeight) });
     }
   }
@@ -46,6 +46,9 @@ _RENGLONES = """([raiz, solo]) => {
 _ICONOS = """(raiz) => [...document.querySelectorAll(`${raiz} .tb-luz`)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => { const r = e.getBoundingClientRect(); return { texto: e.textContent.trim().slice(0, 40), clase: [...e.classList].join('.'), caja: [r.left, r.top, r.right, r.bottom], color: getComputedStyle(e.querySelector('path') || e).stroke, opaca: 1, halo: null, px: 24, peso: 400 }; }).filter((x) => x.caja[0] >= 0 && x.caja[1] >= 0 && x.caja[2] <= innerWidth && x.caja[3] <= innerHeight && x.caja[2] - x.caja[0] > 3)"""
 #: Sin estilo en línea: la página no los admite.
 _BORRA = """(si) => { const h = window.__sinLetras ??= new CSSStyleSheet(); h.replaceSync(si ? '*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; } svg text, svg tspan { fill: transparent !important; } .tb-luz svg { visibility: hidden !important; }' : '*, *::before, *::after { transition: none !important; animation: none !important; }'); if (!document.adoptedStyleSheets.includes(h)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, h]; }"""
+#: La cinta corre con la API de animaciones, que la hoja de arriba no detiene: entre medir la caja y tomar la foto, el texto ya estaba en otro lugar.
+_QUIETA = "() => { window.__corrian = document.getAnimations().filter((a) => a.playState === 'running'); window.__corrian.forEach((a) => a.pause()); }"
+_SIGUE = "() => { window.__corrian.forEach((a) => a.play()); }"
 #: El navegador resuelve ``color-mix`` y ``oklch``: se pinta un punto y se lee.
 _RESUELVE = """(l) => { const x = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true }); return l.map((c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }); }"""
 
@@ -158,12 +161,14 @@ def mide(page, raiz: str = "body", solo: str | None = None, luz_de_sala: float =
     """Todos los textos e íconos a la vista dentro de ``raiz``, del menos al más legible. ``raiz`` es también lo que está encima: una ventana abierta.
     ``solo``: nada más lo que está dentro de ese selector. ``luz_de_sala``: cuánto aclara el negro, frente al blanco."""
     page.evaluate(_BORRA, False)
+    page.evaluate(_QUIETA)
     son = page.evaluate(_RENGLONES, [raiz, solo]) + ([] if solo else page.evaluate(_ICONOS, raiz))
     page.evaluate(_BORRA, True)
     try:
         foto = Image.open(io.BytesIO(page.screenshot(scale="css"))).convert("RGB")
     finally:
         page.evaluate(_BORRA, False)
+        page.evaluate(_SIGUE)
     tintas = page.evaluate(_RESUELVE, [x["color"] for x in son])
     halos = page.evaluate(_RESUELVE, [x["halo"] or "#000" for x in son])
     return sorted(Falla(_peor(foto, x, t, h if x["halo"] else None, luz_de_sala), _pide(x), x["texto"], x["clase"]) for x, t, h in zip(son, tintas, halos))

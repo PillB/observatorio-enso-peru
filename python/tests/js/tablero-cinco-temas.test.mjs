@@ -378,8 +378,8 @@ test('coinciden: lo que solo se sabe por departamento no se reparte a sus provin
 
 test('la leyenda dice qué sumas lleva cada tono, sin huecos ni repetidos, con cinco temas o con dos', () => {
   const dice = (activos) => texto(leyendaMapa(leeCapas(filas(...tranquilo()), activos).coinciden));
-  assert.match(dice(TEMAS_CON_LUGAR), /Intensidad, de 15: 13 a 15 10 a 12 7 a 9 4 a 6 1 a 3 0 Sin dato/);
-  assert.match(dice(['inundacion', 'huaicos']), /Intensidad, de 6: 5 a 6 4 3 2 1 0 Sin dato/);
+  assert.match(dice(TEMAS_CON_LUGAR), /Intensidad, de 0 a 15\. Cada tema en rojo suma 3; en ámbar o naranja, 2; en amarillo, 1: 13 a 15 10 a 12 7 a 9 4 a 6 1 a 3 0 Sin dato Enfermedades, por 100.000 habitantes; sanitario, por % de camas ocupadas\./);
+  assert.match(dice(['inundacion', 'huaicos']), /Intensidad, de 0 a 6\. .*amarillo, 1: 5 a 6 4 3 2 1 0 Sin dato/);
 });
 
 test('sanitario usa en el mapa el mismo corte de camas que la bandera de su número; sin informe, es sin dato', () => {
@@ -690,7 +690,7 @@ test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', (
 
 // --- El titular cuando ya pasó algo grande ---------------------------------------------------------------------------
 
-const { hechosGraves } = await import('../../../public/assets/js/tablero/hechos.js');
+const { hechosEnCinta, hechosGraves } = await import('../../../public/assets/js/tablero/hechos.js');
 const T_HECHO = Date.parse('2026-12-29T01:00:00Z');
 const hecho = (id, valor, mas = {}) => ({ id, familia: id.split(':')[0], valor, estado: 'vigente', datosHasta: '2026-12-28T23:21:00Z', nombre: 'x', ambito: { codigo: id.split(':')[1], nivel: id.endsWith(':PE') ? 'nacional' : 'departamento', nombre: { '04': 'Arequipa', 20: 'Piura' }[id.split(':')[1]] || 'Perú' }, ...mas });
 const tramoEn = (codigo, via, k, porque = 'derrumbe') => hecho(`tramo:${k}`, null, { nombre: `${via}, km ${k}, cerrada por ${porque}`, ambito: { codigo, nivel: 'distrito', nombre: 'x' } });
@@ -700,8 +700,19 @@ const km = (codigo, via, ...tramos) => tramos.map((t, k) => ({ ...tramoEn(codigo
 
 test('abre con lo que ya pasó, con quién lo dice y a qué hora', () => {
   const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = km('040307', 'Panamericana Sur', '1+000 a 2+000', '5+000 a 6+000', '9+000');
-  assert.deepEqual(abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur),
-    { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+  const { texto: dice, fuentes } = abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur);
+  assert.deepEqual({ texto: dice, fuentes }, { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+});
+
+test('en la cinta, lo grave que ya pasó va por separado: cada hecho con su tema, quién lo informa y su hora', () => {
+  const muertes = hecho('fallecidos-huaicos:PE', 90, { nombre: 'Fallecidos por huaicos desde el 01/11' }), vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = km('040307', 'Panamericana Sur', '1+000 a 2+000', '5+000 a 6+000', '9+000');
+  const graves = abre(muertes, vias, ...sur), van = [{ id: muertes.dimension, titulo: 'Emergencias' }, { id: 'transporte', titulo: 'Transporte' }];
+  assert.deepEqual(hechosEnCinta(graves, van), [
+    { tema: muertes.dimension, titulo: 'Emergencias', tipoOrigen: 'oficial', emisor: 'COEN', texto: 'Al menos 90 fallecidos por huaicos desde el 01/11', hora: muertes.datosHasta },
+    { tema: 'transporte', titulo: 'Transporte', tipoOrigen: 'oficial', emisor: 'MTC', texto: 'Panamericana Sur cerrada en 3 lugares de Arequipa', hora: vias.datosHasta },
+  ]);
+  assert.deepEqual(hechosEnCinta(graves, van.slice(1)).map((x) => x.tema), ['transporte'], 'un hecho cuyo tema no se puede abrir no va');
+  assert.deepEqual(hechosEnCinta(null, van), [], 'sin nada grave, la cinta lleva solo los avisos');
 });
 
 test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tres lugares', () => {

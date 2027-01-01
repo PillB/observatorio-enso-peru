@@ -50,14 +50,14 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
     assert.equal((await decide({ corridas: [corrida(17, { status: 'in_progress' })] })).en, 2);
   });
 
-  it('una sin terminar cuenta desde un minuto antes de los 12: pregunta si le toca al arrancar, no al crearse', async () => {
+  it('una sin terminar cuenta desde un minuto antes de los 45: pregunta si le toca al arrancar, no al crearse', async () => {
     const con = async (leido, hace) => (await decide({ leido, corridas: [corrida(hace, { status: 'in_progress', event: 'schedule' })] })).estado;
-    assert.deepEqual([await con(10.9, 0.2), await con(11, 0.2), await con(12.2, 0.4)], ['pedida', 'en-curso', 'en-curso']);
+    assert.deepEqual([await con(43.9, 0.2), await con(44, 0.2), await con(45.2, 0.4)], ['pedida', 'en-curso', 'en-curso']);
   });
 
-  it('una de siempre en cola cuenta siempre: cuando arranque puede tocarle leer, y serían dos', async () => {
+  it('una de siempre en cola cuenta desde los 30 minutos: cuando arranque puede tocarle leer, y serían dos', async () => {
     const con = async (leido, status) => (await decide({ leido, corridas: [corrida(2, { status, event: 'schedule' })] })).estado;
-    assert.deepEqual([await con(0, 'queued'), await con(0, 'pending'), await con(0, 'in_progress')], ['en-curso', 'en-curso', 'pedida']);
+    assert.deepEqual([await con(29.9, 'queued'), await con(30, 'queued'), await con(30, 'pending'), await con(30, 'in_progress')], ['pedida', 'en-curso', 'en-curso', 'pedida']);
   });
 
   it('la encuentra aunque no sea la más nueva', async () => {
@@ -66,27 +66,29 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
 
   it('una atascada de más de 3 horas, o un turno que se va a saltar, no cuentan', async () => {
     assert.equal((await decide({ corridas: [corrida(181, { status: 'queued' })] })).estado, 'pedida');
-    // Documento de hace 5 minutos: tablero-turno.cjs salta los turnos de GitHub y de n8n hasta los 12.
-    assert.equal((await decide({ leido: 5, corridas: [corrida(1, { status: 'in_progress', event: 'schedule' })] })).estado, 'pedida');
+    // Documento de hace 30 minutos: tablero-turno.cjs salta los turnos de GitHub y de n8n hasta los 45.
+    assert.equal((await decide({ corridas: [corrida(1, { status: 'in_progress', event: 'schedule' })] })).estado, 'pedida');
     assert.equal((await decide({ leido: 50, corridas: [corrida(1, { status: 'in_progress', event: 'schedule' })] })).estado, 'en-curso');
   });
 
-  /** A esa hora, con el documento y la última corrida de esas otras. El reloj despierta a las 12:15. */
-  const enPunto = (hora, documento, corridaDe) => {
-    const de = (h) => Date.parse(`2026-12-29T${h}Z`), ahora = de(hora);
-    return decide({ ahora, leido: (ahora - de(documento)) / MIN, corridas: [{ ...corrida(0), created_at: z(de(corridaDe)) }] });
-  };
-
-  it('si la de siempre empieza en 5 minutos o menos, no pide nada y da su hora; con 6, pide', async () => {
-    const r = await enPunto('12:10:00', '12:04:00', '12:00:00');
-    assert.deepEqual([r.estado, r.en, r.posts], ['programada', 10, []]);
-    assert.equal((await enPunto('12:09:00', '12:04:00', '12:00:00')).estado, 'pedida');
+  it('si la de siempre empieza en 15 minutos o menos, no pide nada y da su hora', async () => {
+    // Son las 12:01 y el reloj despierta a las 12:15. Pide si el documento pasa de 75 minutos: a las 12:15 los pasa el de las 10:59.
+    const r = await decide({ leido: 62, corridas: [corrida(65)] });
+    assert.deepEqual([r.estado, r.en, r.posts], ['programada', 19, []]);
+    // El de las 11:01 los cumple a las 12:16: le toca a las 12:30, y eso ya es lejos.
+    assert.equal((await decide({ leido: 60, corridas: [corrida(65)] })).estado, 'pedida');
   });
 
   it('no promete el turno que la hora redondeada hace saltar', async () => {
-    // A las 12:15 el documento tendría 3 minutos y 10 segundos: la API dice 0,05 horas y el reloj no pide hasta las 12:30.
-    assert.equal((await enPunto('12:12:00', '12:11:50', '12:05:00')).estado, 'pedida');
-    assert.equal((await enPunto('12:12:00', '12:11:30', '12:05:00')).estado, 'programada', 'con 3 minutos y medio ya dice 0,06');
+    // A las 12:15 el documento tendría 75 minutos y 10 segundos: la API dice 1,25 horas y el reloj no pide hasta las 12:30.
+    assert.equal((await decide({ leido: 61 + 10 / 60, corridas: [corrida(65)] })).estado, 'pedida');
+    assert.equal((await decide({ leido: 61.3, corridas: [corrida(65)] })).estado, 'programada', 'con 75 minutos y 18 segundos ya dice 1,26');
+  });
+
+  it('el borde: faltan 15 minutos justos espera; 16, pide', async () => {
+    // Documento de las 11:05 y corrida de las 11:02: su turno es a las 12:30.
+    const en = (hora) => { const ahora = Date.parse(`2026-12-29T${hora}:00Z`); return decide({ ahora, leido: (ahora - Date.parse('2026-12-29T11:05:00Z')) / MIN, corridas: [{ ...corrida(0), created_at: '2026-12-29T11:02:00Z' }] }); };
+    assert.deepEqual([(await en('12:14')).estado, (await en('12:15')).estado], ['pedida', 'programada']);
   });
 
   it('no promete un turno que ya pasó y no trajo nada: si el reloj no despierta, el pedido sale', async () => {
@@ -96,17 +98,18 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
   });
 
   it('en el minuto del turno todavía espera; dos minutos después, pide', async () => {
-    assert.deepEqual([(await enPunto('12:16:00', '12:04:00', '12:00:00')).estado, (await enPunto('12:17:00', '12:04:00', '12:00:00')).estado], ['programada', 'pedida']);
+    const en = (hora) => { const ahora = Date.parse(`2026-12-29T${hora}Z`); return decide({ ahora, leido: (ahora - Date.parse('2026-12-29T10:50:00Z')) / MIN, corridas: [{ ...corrida(0), created_at: '2026-12-29T10:47:00Z' }] }); };
+    assert.deepEqual([(await en('12:16:00')).estado, (await en('12:17:00')).estado], ['programada', 'pedida']);
   });
 
   it('cuenta con n8n solo si está pidiendo, y no con el turno que se va a saltar', async () => {
-    const ahora = T0 + 2 * MIN, n8n = (haceMin) => corrida(haceMin, { event: 'repository_dispatch', ahora }); // 12:03: n8n pide a las 12:07
-    const con = (leido, corridas) => decide({ ahora, leido, corridas });
-    const r = await con(20, [n8n(56)]);
-    assert.deepEqual([r.estado, r.en], ['programada', 9]);
-    assert.equal((await con(20, [corrida(25, { ahora })])).estado, 'pedida', 'sin n8n');
-    assert.equal((await con(20, [corrida(25, { ahora }), n8n(121)])).estado, 'pedida', 'n8n callado hace dos horas');
-    assert.equal((await con(5, [corrida(9, { ahora }), n8n(56)])).estado, 'pedida', 'a las 12:07 el documento tendría 9 minutos: se salta');
+    const n8n = (haceMin) => corrida(haceMin, { event: 'repository_dispatch' });
+    const con = (leido, corridas) => decide({ leido, corridas }); // 12:01: n8n pide a las 12:07
+    const r = await con(49, [n8n(54)]);
+    assert.deepEqual([r.estado, r.en], ['programada', 11]);
+    assert.equal((await con(49, [corrida(54)])).estado, 'pedida', 'sin n8n');
+    assert.equal((await con(49, [corrida(54), n8n(121)])).estado, 'pedida', 'n8n callado hace dos horas');
+    assert.equal((await con(20, [corrida(25), n8n(54)])).estado, 'pedida', 'a las 12:07 el documento tendría 26 minutos: se salta');
   });
 
   it('apagado no pregunta ni pide', async () => {

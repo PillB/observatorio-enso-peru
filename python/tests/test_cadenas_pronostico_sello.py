@@ -67,8 +67,10 @@ DEL_PUESTO = ("reciente+corrige", "junta+corrige", "brecha+corrige")
 
 @pytest.fixture(scope="module", autouse=True)
 def sin_los_lentos():
-    """En el puesto, una junta sin árboles: aprenden otra vez en cada lunes y tardan minutos. Y los anchos, con menos lunes de antes."""
+    """En el puesto, una junta sin árboles: aprenden otra vez en cada lunes y tardan minutos. Y los anchos, con menos lunes de antes.
+    La lista de los que subirían va sin firma: con esta historia tan corta no hay con qué ver si todavía sirve, y se callaría con un aviso en cada sello."""
     with pytest.MonkeyPatch.context() as m:
+        m.setattr(s.alza, "FIRMA", s.AQUI / "no-esta.json")
         m.setattr(banco, "PREVIO", date(2026, 6, 1))
         m.setitem(s.REGLAS, "precio-consumidor", DEL_PUESTO)
         del_puesto = cuestiones.CUESTIONES["precio-consumidor"]
