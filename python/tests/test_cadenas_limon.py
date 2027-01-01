@@ -29,7 +29,7 @@ def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None, **mas):
     fijo = {"hecha": "2027-01-01", "firma": "otro programa", "frase": frase or f"Cuando llueve suele haber menos. Pasó desde 2007: {nombra}.",
             "fuenteLluvia": {"institucion": "NASA", "url": "https://x"}, "fuenteCosecha": {"institucion": "BCRP", "url": "https://x"},
             "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]},
-            "fraseSecos": "En los otros 18 años faltó tanto una sola vez, en 2015.", **mas}
+            "fraseSecos": "Faltó de 17 a 50 %. De los otros 18, solo en 2015 faltó tanto: 20 %.", "antes": {"hasta": 2025, "mayor": 27, "frase": "Desde 1998, esos dos meses no habían pasado de 30 mm."}, **mas}
     (tmp_path / "fijo.json").write_text(json.dumps(fijo), encoding="utf-8")
     return tmp_path / "fijo.json"
 
@@ -83,12 +83,35 @@ def _cosecha(**agosto_y_setiembre):
 
 
 def test_de_los_secos_se_dice_cuantos_dieron_tan_poco_y_si_el_banco_corrige_la_frase_se_calla(tmp_path):
-    """En 2008 faltó 50 % y en 2012, 20 %: «tanto» es 20. El usual de 2015 no lo cuenta a él: 30 y 30."""
+    """En 2008 faltó 50 %. En 2012, 24 de 29, porque su usual cuenta a 2015: 17 %, y eso es «tanto». El usual de 2015 no cuenta a los que pasaron la raya: 30 y 30."""
     def secos(**mas):
         return _arma(tmp_path, date(2026, 12, 31), _fijo(tmp_path, cosecha=_cosecha(de2008=15, de2012=24, **mas)))["secos"]
     x2015 = secos(de2015=24)
-    assert x2015["cosechas"][6] == {"ano": 2015, "hay": 48.0, "usual": 60.0} and len(x2015["cosechas"]) == 18 and x2015["frase"].endswith("en 2015.")
+    assert x2015["cosechas"][6] == {"ano": 2015, "hay": 48.0, "usual": 60.0} and len(x2015["cosechas"]) == 18 and "en 2015 faltó tanto: 20 %" in x2015["frase"]
     assert secos(de2015=25)["frase"] is None and secos(de2015=24, de2019=20)["frase"] is None and secos()["frase"] is None
+
+
+def test_un_seco_en_que_falto_justo_lo_mismo_que_en_el_menor_tambien_cuenta():
+    con_lluvia = [{"cosecha": [0] * 7 + [hay, 0], "usual": [0] * 7 + [10, 0]} for hay in (8, 5)]
+    assert x._lo_que_dice(con_lluvia, [{"ano": a, "hay": hay, "usual": 10} for a, hay in ((2009, 8.1), (2013, 8.0), (2019, 3.0))]) == [20, 50, 3, 2013, 20, 2019, 70]
+
+
+def _con_finales(**de):
+    """3 mm cada semana y, en noviembre y diciembre de los años que se pidan, lo que se pida: 9 semanas de 3 son 27."""
+    return {d: de.get(f"de{d.year}", 3.0) if d.month > 10 else 3.0 for d in _lluvia(hasta=date(2027, 12, 27))}
+
+
+@pytest.mark.parametrize(("anio", "llueve", "mayor", "sale"), [
+    (2027, {"de2026": 60.0}, 27, True),
+    (2027, {}, 27, False),  # este año no llovió más que antes
+    (2028, {"de2026": 60.0}, 540, False),  # lo más alto ya es lo de 2026
+    (2028, {"de2026": 60.0, "de2027": 60.0}, 540, False),  # llueve dos años seguidos: lo de antes ya no fue poco
+])
+def test_lo_que_llovio_antes_se_dice_este_ano_y_el_siguiente_ya_no(tmp_path, anio, llueve, mayor, sale):
+    fijo = json.loads(_fijo(tmp_path).read_text(encoding="utf-8"))
+    mm = {d: v for d, v in _con_finales(**llueve).items() if d.year < anio}
+    dice = x._antes(x.Lluvia(mm, max(mm)), fijo, anio)
+    assert (dice["desde"], dice["mayor"], dice["frase"] == fijo["antes"]["frase"], dice["frase"] is None) == (1998, mayor, sale, not sale)
 
 
 def test_lo_usual_mira_solo_tres_anos_a_cada_lado():

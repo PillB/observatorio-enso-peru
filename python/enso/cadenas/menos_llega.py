@@ -72,11 +72,17 @@ class Calendario(NamedTuple):
 
 
 class Limpio(NamedTuple):
-    """Lo que queda de un alimento después de descontar lo escrito: una fila por caso. ``semana``: de qué semana es cada fila."""
+    """Lo que queda de un alimento después de descontar lo escrito: una fila por caso. ``semana``: de qué semana es cada fila.
+    ``z``: con qué se empuja la cuenta, si no es con ``x`` misma (variable instrumental)."""
 
     semana: np.ndarray
     y: np.ndarray
     x: np.ndarray
+    z: np.ndarray | None = None
+
+    @property
+    def empuja(self) -> np.ndarray:
+        return self.x if self.z is None else self.z
 
 
 class Cifra(NamedTuple):
@@ -158,8 +164,8 @@ def _sumas(l: Limpio, semanas: int) -> tuple[np.ndarray, np.ndarray]:
     """Por semana, lo que hace falta para la pendiente: así volver a sortear semanas es volver a sumar."""
     k = l.x.shape[1]
     xx, xy = np.zeros((semanas, k, k)), np.zeros((semanas, k))
-    np.add.at(xx, l.semana, l.x[:, :, None] * l.x[:, None, :])
-    np.add.at(xy, l.semana, l.x * l.y[:, None])
+    np.add.at(xx, l.semana, l.empuja[:, :, None] * l.x[:, None, :])
+    np.add.at(xy, l.semana, l.empuja * l.y[:, None])
     return xx, xy
 
 
@@ -220,11 +226,11 @@ def corridos(limpios: Sequence[Limpio], cal: Calendario, pesa: np.ndarray | None
     semanas = len(cal.mes)
     enteros = []
     for l in limpios:
-        y, x = np.zeros(semanas), np.zeros((semanas, l.x.shape[1]))
-        y[l.semana], x[l.semana] = l.y, l.x
-        enteros.append((y, x))
+        y, x, z = np.zeros(semanas), np.zeros((semanas, l.x.shape[1])), np.zeros((semanas, l.x.shape[1]))
+        y[l.semana], x[l.semana], z[l.semana] = l.y, l.x, l.empuja
+        enteros.append((y, x, z))
     def sale(k: int) -> float:
-        return float((np.array([_pendientes(x.T @ x, x.T @ np.roll(y, k)) for y, x in enteros]) * pesa).sum())
+        return float((np.array([_pendientes(z.T @ x, z.T @ np.roll(y, k)) for y, x, z in enteros]) * pesa).sum())
     azar = np.array([sale(k) for k in range(LEJOS, semanas - LEJOS)])
     return float((1 + (abs(azar) >= abs(sale(0))).sum()) / (1 + len(azar)))
 
