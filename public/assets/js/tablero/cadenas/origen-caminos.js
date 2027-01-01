@@ -20,7 +20,7 @@ export const vencido = (camino, maxDias, ahora) => Boolean(camino) && (ahora - D
 /** Lo que tiene una vía cortada, o null si nada. ``sinOtra``: la parte que tampoco tiene otra ruta abierta. */
 export function cortadas(camino) {
   const origenes = (camino?.origenes ?? []).filter(cortado), cortes = [...new Map(origenes.flatMap((o) => o.cortes).map((c) => [JSON.stringify(c), c])).values()];
-  return origenes.length ? { fecha: camino.fecha, origenes, anotados: cortes.length, parte: suma(origenes), sinOtra: suma(origenes.filter((o) => o.desvio !== 'abierto')), puntos: puntos(cortes), desde: cortes.map((c) => c.desde).sort()[0] } : null;
+  return origenes.length ? { fecha: camino.fecha, origenes, anotados: cortes.length, parte: suma(origenes), mayor: origenes.reduce((a, b) => (b.parte > a.parte ? b : a)).lugar, sinOtra: suma(origenes.filter((o) => o.desvio !== 'abierto')), puntos: puntos(cortes), desde: cortes.map((c) => c.desde).sort()[0] } : null;
 }
 
 /** El tubo de un origen: el de su provincia si está abierta, el de su departamento o, si no tiene, «Otros». */

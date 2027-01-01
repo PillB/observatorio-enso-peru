@@ -76,16 +76,20 @@ const conBoca = (x, y) => ({ ...x, boca: { x: -3, y: y - x.ancho / 2 - 3, ancho:
 /** Del punto de un lugar en el mapa a su fila. */
 export const guia = (desde, hasta) => `M${punto(desde)}C${punto([(desde[0] + hasta[0]) / 2, desde[1]])} ${punto([(desde[0] + hasta[0]) / 2, hasta[1]])} ${punto(hasta)}`;
 
-/** Dónde cabe el letrero de lo que falta: dentro de lo vacío, junto a la boca. Más angosto que una letra, no va. */
+/** Por dónde va el letrero de lo que falta: por el medio de lo vacío, y dobla con el tubo para no salirse. Más angosto que una letra, no va. */
 const LETRA = 22;
-const letrero = ({ hay, usual, falta, cerrada }, y, k) => (falta * k < LETRA ? null : { x: cerrada ? LEJOS + 14 : 12, y: y - (usual * k) / 2 + ((usual - hay) * k) / 2 });
+const letrero = (linea, { hay, usual, falta, cerrada }, k) => (falta * k < LETRA ? null : { linea: orilla(linea, (-hay * k) / 2), desde: cerrada ? LEJOS + 14 : 12 });
+const echado = (linea, x, y, k) => ({ ...conBoca(conCompuerta(linea, x, k), y), letrero: letrero(linea, x, k) });
+/** Cuánto de la cifra de Lima cabe dentro de lo lleno: toda, sin lo usual (la fila lo dice) o nada, y entonces va debajo del tronco. */
+const CABEN = [[80, ''], [56, 'corta']];
+export const cifraEn = (alto) => CABEN.find(([desde]) => alto >= desde)?.[1] ?? 'fuera';
 /** De izquierda a derecha. ``en``: a qué altura está cada fila; ``boca``: dónde se juntan; ``k``: píxeles por tonelada; ``libre``: lo que ya está ocupado
  *  arriba del tronco. ``entra``: el hueco del tronco donde va la cifra. */
 export function echados(corte, { ancho, alto, en, k, boca, libre = 0 }) {
   const anchos = corte.tomas.map(anchoDe(k)), junto = suma(anchos), centro = Math.max(alto / 2, libre + junto / 2), a = llegadas(anchos, centro - junto / 2), total = anchoDe(k)(corte), lleno = Math.min(corte.hay ?? 0, corte.usual ?? corte.hay ?? 0) * k;
   return {
     ancho, alto,
-    tomas: corte.tomas.map((x, i) => ({ ...conBoca(conCompuerta(curva([0, en[i]], [boca, a[i]]), x, k), en[i]), letrero: letrero(x, en[i], k) })),
+    tomas: corte.tomas.map((x, i) => echado(curva([0, en[i]], [boca, a[i]]), x, en[i], k)),
     anillo: { x: boca - 2, y: centro - junto / 2 - 4, ancho: ANILLO, alto: junto + 8 },
     tronco: tubo(recta([boca + ANILLO - 2, centro], [ancho, centro], [1, 0]), corte, k),
     entra: { 'tronco-x': ancho - boca - ANILLO, 'tronco-y': centro + total / 2 - lleno, 'tronco-alto': lleno },

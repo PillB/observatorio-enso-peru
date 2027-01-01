@@ -49,16 +49,23 @@ function elHueco(c) {
   const otros = c.subieron.length ? `${quienes(c.subieron)} ${c.subieron.length > 1 ? 'pusieron' : 'puso'} ${t(c.demas)} de más.` : 'nadie mandó de más.';
   return `${total}${uno}${uno ? otros : sube(otros)}`;
 }
-function quienFalto(c, y = '') {
+const contraLoSuyo = (z, q) => `${q.mandan} ${t(z.hay)} y ${q.suelen} mandar ${t(z.usual)}`;
+function quienFalto(c) {
   const [z] = c.bajaron, q = quien(z);
-  return deUno(c) ? [`De ${q.es}`, `${q.mandan} ${t(z.hay)} y ${q.suelen} mandar ${t(z.usual)}${y}`, elHueco(c)] : ['De varios lugares', `${mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`)}${y}`, elHueco(c)];
+  return deUno(c) ? [`De ${q.es}`, contraLoSuyo(z, q), elHueco(c)] : ['De varios lugares', mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`), elHueco(c)];
 }
+/** Llegó lo de siempre y cambió quién lo manda: eso va primero. Abrir con quien faltó lo contaba como una escasez. */
+function cambioDeOrigen(c) {
+  const [z] = c.bajaron;
+  return [`${deSiempre(c)}, de otros lugares`, deUno(c) ? `${laZona(z)} mandó ${t(z.hay)} y suele mandar ${t(z.usual)}` : mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`), elHueco(c)];
+}
+const deSiempre = ({ suele }) => (suele ? 'Llegó lo de siempre' : 'Llegó casi lo usual');
 const quienBajo = ({ bajaron: [z] }) => (z ? ` Quien más bajó: ${laZona(z)}, ${t(z.falta)} menos.` : '');
 const DICE = {
-  falta: (c) => quienFalto(c),
-  'otro-origen': (c) => quienFalto(c, '. Otros lo cubrieron'),
+  falta: quienFalto,
+  'otro-origen': cambioDeOrigen,
   sobra: (c) => ['No faltó', `llegó ${masOMenos(c)}`, `${masDe(c)}${quienBajo(c)}`],
-  igual: (c) => [c.suele ? 'Llegó lo de siempre' : 'Llegó casi lo usual', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
+  igual: (c) => [deSiempre(c), `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
   'sin-dato': (c) => ['No se sabe', 'falta el dato de una semana entera', `El mercado no reportó todos los días ${lapso(c.n)}: el total quedaría corto.`],
 };
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
@@ -78,7 +85,7 @@ function cuesta(precio, fecha, ultima) {
 /** El segundo renglón: cuánto llega y cuánto cuesta, uno al lado del otro. Juntos no dicen que uno traiga al otro. */
 export function segunda(c, precio, fecha, ultima) {
   const p = cuesta(precio, fecha, ultima), llega = falto(c) ? (ultima ? 'Llega' : 'Llegó') : '';
-  const cantidad = llega && `${llega} ${p.vara && Math.round(c.cambio) ? cuanto(c) : `${masOMenos(c)}${p.vara ? '' : EPOCA}`}`;
+  const cantidad = llega && `${llega} ${p.vara && Math.round(c.cambio) ? cuanto(c) : `${masOMenos(c)}${p.vara ? '' : EPOCA}`}${c.suele && caso(c) === 'otro-origen' ? ', dentro de lo ordinario,' : ''}`;
   const junto = [cantidad, p.dice].filter(Boolean).join(' y ');
   return junto && `${sube(junto)}.`;
 }

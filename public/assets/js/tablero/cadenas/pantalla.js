@@ -10,9 +10,9 @@ import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
 import { cierres, cortadas, enPorciento, GRAVE, vencido } from './origen-caminos.js';
 import { cien, enFrase } from './origen-dice.js';
-import { corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
+import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
-import { bajando, echados, guia } from './origen-tubos.js';
+import { bajando, cifraEn, echados, guia } from './origen-tubos.js';
 import { avisoDe, contado, despues, dicho, filas, fuente, llegada, losCortes, SENAL, sinMedir, sueltos, tabla, tubos } from './origen-vistas.js';
 
 const DATOS = 'assets/tablero/cadenas/cadenas.json';
@@ -26,9 +26,12 @@ const AIRE = 24;
 
 // --- Lo de un alimento que no cambia con la semana ------------------------------------------------------------------------
 
-/** El lugar que se mira al abrir: el que más dejó de mandar, si hay algo que contar de él. */
-function bajoMas(o) {
-  const c = corte(o, [], o.semanas.length - 1, VENTANAS[0]);
+/** De lo que llegó no hay noticia y de lo que puede no llegar, sí: entonces las vías cortadas mandan en la pantalla. */
+const sinNoticia = (c) => ['igual', 'otro-origen'].includes(caso(c));
+/** El lugar que se mira al abrir: el que tiene la vía cortada, si eso es lo que manda; si no, el que más dejó de mandar. */
+function primerLugar(o, cortes) {
+  const c = corte(o, [], o.semanas.length - 1, VENTANAS[0]), deLaVia = sinNoticia(c) && cortes?.parte >= GRAVE ? cortes.mayor.slice(0, 2) : '';
+  if (o.departamentos.some((d) => d.lugar === deLaVia)) return deLaVia;
   return falto(c) ? c.bajaron[0].lugar : '';
 }
 /** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Si no, sale su motivo: saber que no se sabe también sirve. */
@@ -37,8 +40,8 @@ export function prepara(doc, origen, ahora = Date.now()) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   const p = doc.pronosticos.find((x) => x.nodo === `precio-${id}`);
-  const camino = doc.caminos.find((x) => x.nodo === origen.nodo) ?? null, vias = de('vias'), viejo = vencido(camino, vias?.maxDias, ahora);
-  return { id, origen, camino, cortes: viejo ? null : cortadas(camino), viejo, vias: vias?.fuente ?? null, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: bajoMas(origen), abierta: '', lista: tomas(origen),
+  const camino = doc.caminos.find((x) => x.nodo === origen.nodo) ?? null, vias = de('vias'), viejo = vencido(camino, vias?.maxDias, ahora), cortes = viejo ? null : cortadas(camino);
+  return { id, origen, camino, cortes, viejo, vias: vias?.fuente ?? null, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: primerLugar(origen, cortes), abierta: '', lista: tomas(origen),
     enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: p && seMuestra(p) ? p : null, motivo: p?.motivo ?? '' };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
@@ -91,7 +94,7 @@ function alOido(e, a, c) {
 }
 function pagina(e) {
   const a = actual(e), c = vista(e), semanas = a.origen.semanas;
-  return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a.cortes, a.nombre) : ''}
+  return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a.cortes, a.nombre, sinNoticia(corteDe(a, ultima(a), e.n))) : ''}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status">${alOido(e, a, c)}</p>
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
     <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada al ${fechaCorta(a.cortes.fecha)}: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}${a.viejo ? html`<span>El último reporte de vías que llegó es del ${fechaCorta(a.camino.fecha)}: ya no dice cómo están hoy.</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
@@ -122,6 +125,7 @@ function ponTubos(e, c) {
   if (e.pais) $('.cad-mapa', e.caja).innerHTML = String(mapa(e.pais, c.tomas, Math.max(...a.altas), e.puesta, c.cortes));
   lugar.innerHTML = String(tubos(d, c.tomas, e.puesta, echada && e.pais ? guias(e, c, marco, en) : []));
   for (const [que, v] of Object.entries(d.entra ?? {})) maquina.style.setProperty(`--${que}`, `${Math.round(v)}px`);
+  maquina.dataset.cifra = d.entra ? cifraEn(d.entra['tronco-alto']) : '';
   maquina.parentElement.style.setProperty('--maquina-y', `${maquina.offsetTop}px`);
 }
 const grueso = (e) => (ancha() ? GRUESO + Math.max(0, innerHeight - BAJA) * CRECE : $('.cad-tubos', e.caja).clientWidth * EN_TELEFONO);
