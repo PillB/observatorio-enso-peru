@@ -387,6 +387,7 @@ def test_todo_el_camino_abre_la_ruta(abre):
     page.locator(".tod-filas").wait_for()
     assert page.locator(".tod-fila[role=group]").count() == 5
     assert page.locator(".tod-e").count() == 25
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent)") == []  # nada cortado con «…»
     barra = page.get_by_role("slider", name="Semana")
     barra.evaluate("(x) => { x.value = 2; x.dispatchEvent(new Event('input', { bubbles: true })); }")
     assert "Semana al" in page.locator(".cad-semana").inner_text()
@@ -406,17 +407,22 @@ def test_todo_el_camino_abre_la_ruta(abre):
 
 @pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
-    """Los tres calores de lo que se siembra: se abre desde «En la chacra», se pasa de uno a otro, y otro alimento se abre en la misma vista."""
-    assert revisa(abre, "cadenas/papa/proximos", ids=None, rama=rama_con_casos) == []
-    assert revisa(abre, "cadenas/tomate/proximos", ids=None, rama=rama_con_casos) == []
+    vistas = [f"cadenas/{x}/proximos" for x in ("papa", "tomate")]
+    assert {v: m for v in vistas if (m := revisa(abre, v, ids=None, rama=rama_con_casos))} == {}
+
+
+@pytest.mark.browser
+def test_los_proximos_meses_de_la_papa_van_con_los_dos_anos_y_ninguno_marcado(abre):
+    """Los otros alimentos van con un calor a la vez, y se abren en la misma vista."""
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
     assert "como cada año con noches como las de 1998, y de 8 a 26 % menos con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
-    assert "Con noches como las de 1983" in page.locator(".cad-segunda").inner_text()
+    assert page.locator("[data-caso]").count() == 0
+    assert [x.split("\n")[0] for x in page.locator(".cas-anos p").all_inner_texts()][1:] == ["Con noches como las de 1998", "Con noches como las de 1983"]
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
-    page.get_by_role("button", name="Como en 1998").click()
-    assert "Con noches como las de 1998" in page.locator(".cad-segunda").inner_text()
     page.get_by_role("button", name="Tomate").click()
+    page.get_by_role("button", name="Como en 1998").click()
+    assert "Con calor como el de 1998" in page.locator(".cad-segunda").inner_text()
     assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
     assert page.locator(".cas-calendario tbody tr").count() == 9
     assert page.evaluate("location.hash") == "#/publico/cadenas/tomate/proximos"

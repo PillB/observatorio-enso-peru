@@ -57,10 +57,16 @@ export function prepara(doc, alimentos) {
 export const deValle = ({ lugares }) => lugares.filter((x) => !x.sierra);
 /** En cuántas de ellas se pasa al menos un mes. */
 export const cuantosPasan = (f, i) => deValle(f).filter((x) => x.pasa[i].length > 0).length;
-/** La siembra que más le quita a lo de todo el año en ese caso, la que más pierde por hectárea y la más grande. */
-export const laQueMasQuita = ({ siembras }, i) => siembras.reduce((a, b) => (b.parte * b.da[i].pct < a.parte * a.da[i].pct ? b : a));
+/** La siembra que más pierde por hectárea en ese caso. */
 export const laPeor = ({ siembras }, i) => siembras.reduce((a, b) => (b.da[i].pct < a.da[i].pct ? b : a));
-export const laMayor = ({ siembras }) => siembras.reduce((a, b) => (b.parte > a.parte ? b : a));
+/** La siembra de mayo y la de julio, con las noches del más caliente de los dos años y con las del último que ya se cosechó. Van juntas o no van: con la primera sola se lee «siembre en julio», y en 2026
+ *  eso no habría servido. ``null`` si falta una de las cuatro, o si una empieza en 0: «de 2 a 5 % menos contra como cada año» ya es un consejo. */
+const PAR = ['05', '07'];
+export function mayoYJulio({ regla: { cosechas = [] } }, { lugar, siembras }) {
+  const suya = (l, mes) => l.filter((s) => s.lugar === lugar && s.siembra.slice(5) === mes), luego = PAR.map((m) => suya(siembras, m)[0]?.da.at(-1)), ya = PAR.map((m) => suya(cosechas, m).findLast((c) => c.completa));
+  const anos = new Set(ya.map((c) => c?.siembra.slice(0, 4)));
+  return [...luego, ...ya].every(Boolean) && anos.size === 1 && [...luego, ...ya].every((c) => Math.round(c.menos)) ? { luego, ya, ano: [...anos][0] } : null;
+}
 
 /** Cuánto calor fue ese, en ese lugar, sobre el de siempre. De las siembras, en las noches de cada una; de lo que va por mes, el promedio de los primeros cuatro que vienen. */
 const PRIMEROS = 4;

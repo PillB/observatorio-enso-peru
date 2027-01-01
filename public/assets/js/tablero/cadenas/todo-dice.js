@@ -10,7 +10,7 @@ import { conArticulo, conMayuscula, elKilo } from './origen-nombres.js';
 
 export const NOMBRE = { chacra: 'En la chacra', camino: 'En el camino', llego: 'Llegó a Lima', mayor: 'Al por mayor', puesto: 'En el puesto' };
 /** En un teléfono, bajo el nombre de la estación, de qué son sus cifras. */
-export const DE_QUE = { chacra: 'donde hace calor de más', camino: 'donde la vía está cerrada', llego: 'contra lo usual', mayor: '', puesto: '' };
+export const DE_QUE = { chacra: 'de provincias con calor de más', camino: 'donde la vía está cerrada', llego: 'contra lo usual', mayor: '', puesto: '' };
 export const CORTO = { chacra: 'Chacra', camino: 'Camino', llego: 'Llegó', mayor: 'Mayorista', puesto: 'Puesto' };
 const veces = (v) => `${fmtNumber(v, 1).replace(/,0$/, '')}\u00a0veces`, entero = (v) => `${Math.round(v)}\u00a0%`;
 /** «1 veces lo usual» no dice nada. */
@@ -30,7 +30,7 @@ const suKilo = (x) => (x.soles ? `${soles(x.soles)} el kilo` : '');
 const mm = (x) => `${fmtNumber(Math.round(x.mm))}\u00a0mm`;
 /** Unas palabras bajo la cifra: de qué es. «85 % con la vía cerrada» se leía, sin el titular, como que ese 85 % no llegó. */
 const BAJO = {
-  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `sale de donde ya llovió ${mm(x)}` : `sale de donde ${x.de.siembra ? 'hubo' : 'hace'} calor de más`),
+  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `sale de donde ya llovió ${mm(x)}` : `de ${x.de.siembra ? 'donde hubo' : 'provincias con'} calor de más`),
   camino: (x) => (Math.round(x.v) ? 'sale de donde la vía está cerrada' : ''),
   llego: (x) => (Math.round(x.v) ? 'que lo usual' : ''),
   mayor: suKilo, puesto: suKilo,
@@ -39,10 +39,11 @@ export const bajo = (e, x) => (x ? BAJO[e](x) : '');
 
 const contraLoUsual = (v) => (esUsual(v) ? 'lo usual' : v < 1 ? cuantoMenos(v) : `${veces(v)} lo usual`);
 const suPrecio = (x) => `${contraLoUsual(x.v)}${x.soles ? `, ${soles(x.soles)} ${elKilo(x.variedad)}`.replace(/,$/, '') : ''}`;
-/** Los grados y sus fechas, de la provincia que más manda de las que pasan. La papa se cosecha meses después de las noches que cuentan: las suyas llevan su propia fecha. */
-const cuantoCalor = ({ de, ceso }) => `de ahí, la que más manda es ${de.nombre}, ${de.siembra ? `con noches ${cuandoFue(de)} ` : ''}${grados(de.sobre)} sobre lo que le conviene${de.siembra ? '' : ` en las cuatro semanas al ${fechaCorta(ceso)}`}`;
+/** Los grados y sus fechas, de la provincia que más manda de las que pasan. La papa se cosecha meses después de las noches que cuentan: las suyas llevan su propia fecha. El calor de los otros es de
+ *  ahora, cuando florecen: toca a lo que se cosechará, y no a lo que ya llegó. */
+const cuantoCalor = ({ de, ceso }) => `de ahí, la que más manda es ${de.nombre}, ${de.siembra ? `con noches ${cuandoFue(de)} ` : ''}${grados(de.sobre)} sobre lo que le conviene${de.siembra ? '' : ` en las cuatro semanas al ${fechaCorta(ceso)}; es calor de ahora: cuenta para lo que se coseche después`}`;
 const sinSaber = ({ nose }) => (Math.round(nose) ? `; del ${Math.round(nose)} %, sin dato` : '');
-const laChacra = (x) => (!Math.round(x.v) ? 'nada sale de donde hace más calor del que le conviene' : x.es === 'lluvia' ? `el ${Math.round(x.v)} % sale de ${x.lugar}, donde ya llovió ${mm(x)}` : `el ${Math.round(x.v)} % sale de donde ${x.de.siembra ? 'hubo' : 'hace'} más calor del que le conviene; ${cuantoCalor(x)}`);
+const laChacra = (x) => (!Math.round(x.v) ? 'nada viene de provincias con más calor del que le conviene' : x.es === 'lluvia' ? `el ${Math.round(x.v)} % sale de ${x.lugar}, donde ya llovió ${mm(x)}` : `el ${Math.round(x.v)} % viene de provincias ${x.de.siembra ? 'que tuvieron' : 'con'} más calor del que le conviene; ${cuantoCalor(x)}`);
 const ENTERA = {
   chacra: (x) => `${laChacra(x)}${sinSaber(x)}`,
   camino: (x) => (Math.round(x.v) ? `el ${Math.round(x.v)} % sale de donde la vía está cerrada` : 'vía abierta'),

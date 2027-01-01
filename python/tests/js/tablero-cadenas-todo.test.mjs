@@ -74,8 +74,10 @@ test('la vía cerrada se enciende desde 10 de cada 100 kilos; un reporte vencido
 /** Un lugar donde se mide el calor: 3,4 °C sobre su límite, salvo que se diga otra cosa. Camaná manda 60 de cada 100 kg; Islay, 30; de los otros 10 no se sabe. */
 const sitio = (lugar, nombre, mas) => LIMITE({ lugar, nombre, ...mas }).lugares[0], CAMANA = (mas) => sitio('0401', 'Camaná', mas), ISLAY = (mas) => sitio('0403', 'Islay', mas), FRESCO = { estado: 'dentro', sobre: -3 };
 const chacraCon = (lugares, cambia = (d) => d) => suyo(conDocumento({ caja: { isConnected: true }, n: 4, vista: 'todo', alimento: '' }, cambia(doc({ limites: [{ ...LIMITE(), lugares }] })), AHORA), 'papa').cuadros.at(-1).chacra;
-test('en la chacra va qué parte de lo que llega sale de donde hace calor de más, y qué parte no se sabe', () => {
-  const de = (...l) => { const x = chacraCon(l); return x && [Math.round(x.v), Math.round(x.nose), x.luz, x.de?.nombre]; };
+/** Huancayo manda los otros 10 y se mide: 14,6 °C, lejos de su límite. */
+const conFrescas = (...l) => (d) => { d.limites[0].frescas = l.map((lugar) => ({ lugar, nombre: 'Otra', valor: 14.6 })); d.origenes[0].provincias.push({ lugar: '1201', nombre: 'Huancayo', serie: PAREJO.map(() => 1), usual: PAREJO }); return d; };
+test('en la chacra va qué parte de lo que llega viene de donde hace calor de más, y qué parte no se sabe', () => {
+  const de = (...l) => { const x = chacraCon(l, conFrescas()); return x && [Math.round(x.v), Math.round(x.nose), x.luz, x.de?.nombre]; };
   assert.deepEqual(de(CAMANA(), ISLAY(FRESCO)), [60, 10, 'mas', 'Camaná']);
   assert.deepEqual(de(ISLAY({ sobre: 7 }), CAMANA({ sobre: 2 })), [90, 10, 'mas', 'Camaná']); // se nombra al que más manda, y no al más caliente
   assert.deepEqual(de(CAMANA({ enEtapa: 0 }), ISLAY()), [30, 10, 'mas', 'Islay']); // sin cultivo en esa etapa, el calor no cuenta
@@ -84,8 +86,15 @@ test('en la chacra va qué parte de lo que llega sale de donde hace calor de má
   assert.deepEqual(de(ISLAY()), [30, 70, 'mas', 'Islay']);
 });
 test('de la provincia que junta valle y sierra no hay dato, aunque su promedio pase o no', () => {
-  const x = chacraCon([CAMANA({ altura: 'costa y sierra' }), ISLAY()]); assert.deepEqual([Math.round(x.v), Math.round(x.nose)], [30, 70]);
+  const x = chacraCon([CAMANA({ altura: 'costa y sierra' }), ISLAY()], conFrescas()); assert.deepEqual([Math.round(x.v), Math.round(x.nose)], [30, 70]);
   assert.equal(chacraCon([CAMANA({ altura: 'costa y sierra', ...FRESCO }), ISLAY(FRESCO)]), null);
+});
+test('de la provincia que se mide y está fresca sí hay dato; sin la lista, solo se pinta sin dato lo que junta valle y sierra', () => {
+  const nose = (l, cambia) => { const x = chacraCon(l, cambia); return x && Math.round(x.nose); }, MIXTA = CAMANA({ altura: 'costa y sierra' });
+  assert.deepEqual([nose([CAMANA()], conFrescas('1201', '0403')), nose([CAMANA()], conFrescas('1201')), nose([CAMANA(), ISLAY()], conFrescas('1201', '0403'))], [0, 30, 0]); // Islay en las dos listas no se cuenta dos veces
+  assert.deepEqual([nose([MIXTA, ISLAY()]), nose([ISLAY()]), nose([CAMANA(), ISLAY()])], [60, 0, 0]);
+  assert.equal(chacraCon([ISLAY(FRESCO)]), null); // ni una que pase, y del 70 % no dice nada el documento: «sin calor de más» sería una calma falsa
+  assert.deepEqual([nose([ISLAY(FRESCO)], conFrescas('1201')), nose([ISLAY(FRESCO)], conFrescas('1201', '0401'))], [null, 0]);
 });
 test('el calor se enciende desde 10 de cada 100 kg, como la vía, y el que hace todos los años no cuenta', () => {
   const manda = (v) => (d) => { Object.assign(d.origenes[0].provincias[1], { serie: PAREJO.map(() => v / 10) }); return d; }, luz = (l, v) => chacraCon(l, manda(v)).luz;
@@ -100,8 +109,8 @@ test('cuánto manda cada una es de las últimas cuatro semanas, y una que el doc
 test('la papa va con las noches de la que se cosechó en esas semanas, y con sus fechas', () => {
   const cosecha = (mes, desde, hasta, sobre) => ({ lugar: '0401', nombre: 'Camaná', siembra: '2026-07', cosecha: mes, desde, hasta, parte: 30, valor: 15 + sobre, usual: 13, sobre, completa: true, menos: -8, mas: -26 });
   const e = con({ limites: [{ ...LIMITE(), cosechas: [cosecha('2026-11', '2026-07-10', '2026-08-10', 1), cosecha('2026-12', '2026-08-10', '2026-09-13', 3.7), cosecha('2027-01', '2026-09-07', '2026-10-11', 4.5)] }] }), x = suyo(e, 'papa').cuadros.at(-1).chacra;
-  assert.deepEqual([x.k, x.de.sobre], [1, 3.7]); assert.equal(dice.bajo('chacra', x), 'sale de donde hubo calor de más');
-  assert.equal(dice.entera('chacra', x).replaceAll('\u00a0', ' '), 'el 60 % sale de donde hubo más calor del que le conviene; de ahí, la que más manda es Camaná, con noches del 10 ago al 13 set 3,7 °C sobre lo que le conviene; del 40 %, sin dato, fuera de lo ordinario');
+  assert.deepEqual([x.k, x.de.sobre], [1, 3.7]); assert.equal(dice.bajo('chacra', x), 'de donde hubo calor de más');
+  assert.equal(dice.entera('chacra', x).replaceAll('\u00a0', ' '), 'el 60 % viene de provincias que tuvieron más calor del que le conviene; de ahí, la que más manda es Camaná, con noches del 10 ago al 13 set 3,7 °C sobre lo que le conviene, fuera de lo ordinario');
 });
 
 test('la lluvia que ya pasó su raya manda sobre el calor: qué parte de lo que llega sale de ahí, y cuánto llovió', () => {
@@ -283,7 +292,7 @@ test('la vía cerrada tapa su parte del tubo; y de las semanas de antes, que no 
 });
 
 test('en la chacra el alto teñido es la parte con calor de más, y lo que no se sabe queda desteñido abajo', () => {
-  const g = 104 * 0.56, alto = (s, clase) => Number(s.match(new RegExp(`class="${clase}" x="[02]" y="[\\d.]+" width="[\\d.]+" height="([\\d.]+)"`))?.[1]), s = fila(dibujo(con({ limites: [{ ...LIMITE(), lugares: [CAMANA(FRESCO), ISLAY()] }] })), 'Papa');
+  const g = 104 * 0.56, alto = (s, clase) => Number(s.match(new RegExp(`class="${clase}" x="[02]" y="[\\d.]+" width="[\\d.]+" height="([\\d.]+)"`))?.[1]), s = fila(dibujo(con({ limites: [{ ...LIMITE(), lugares: [CAMANA(FRESCO), ISLAY()], frescas: [] }] })), 'Papa');
   assert.ok(Math.abs(alto(s, 'tod-calido') - 0.3 * g) < 0.1); assert.ok(Math.abs(alto(s, 'tod-hay') - 0.9 * g) < 0.1); assert.ok(Math.abs(alto(s, 'tod-calor') - 0.3 * g - 5) < 0.1);
 });
 
@@ -293,7 +302,7 @@ test('en la chacra el alto teñido es la parte con calor de más, y lo que no se
 const nombres = (s) => Object.fromEntries([...s.matchAll(/data-(?:estacion|pico)="([^"]+)"[^>]*>(.*?)<\/button>/gs)].map((m) => [m[1], m[2].replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replaceAll('\u00a0', ' ')]));
 test('cada estación dice en voz alta su alimento, su lugar y su cifra; sin dato, eso', () => {
   assert.deepEqual(nombres(dibujo(con({ caminos: [CAMINO(13)], limites: [LIMITE()] }))), {
-    'papa:chacra': 'Papa, en la chacra: 60 % sale de donde hace calor de más; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
+    'papa:chacra': 'Papa, en la chacra: 60 % de provincias con calor de más; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic; es calor de ahora: cuenta para lo que se coseche después, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
     'papa:llego': 'Papa, llegó a Lima: lo usual ', 'papa:mayor': 'Papa, al por mayor: 4 veces lo usual, S/ 6,00 el kilo de papa grande, fuera de lo ordinario', 'papa:puesto': 'Papa, en el puesto: 1,4 veces lo usual, S/ 5,60 el kilo de papa chica',
     'limon:chacra': 'Limón, en la chacra: sin dato', 'limon:camino': 'Limón, en el camino: sin dato', 'limon:llego': 'Limón, llegó a Lima: 25 % menos que lo usual, fuera de lo ordinario',
     'limon:mayor': 'Limón, al por mayor: lo usual, S/ 1,50 el kilo de limón grande', 'limon:puesto': 'Limón, en el puesto: 50 % menos que lo usual, S/ 2,00 el kilo de limón chica, fuera de lo ordinario' });
@@ -311,7 +320,7 @@ test('la cifra se lee sola: veces, o cuánto menos; lo que no se sabe va como s/
 test('arriba va de cuándo es cada estación, y la tabla trae lo mismo que el dibujo', () => {
   const e = con({ caminos: [CAMINO(13)] });
   assert.match(sinMarcas(cabeza(e.todo, 3)), /Llegó a Lima Llegó 4 semanas al 27 dic .* Al por mayor Mayorista al 31 dic En el puesto Puesto al 30 dic/);
-  assert.match(sinMarcas(cabeza(e.todo, 1)), /En la chacra Chacra donde hace calor de más En el camino Camino sin dato sin dato Llegó a Lima Llegó 4 semanas al 20 dic contra lo usual .* semana al 20 dic/);
+  assert.match(sinMarcas(cabeza(e.todo, 1)), /En la chacra Chacra de provincias con calor de más En el camino Camino sin dato sin dato Llegó a Lima Llegó 4 semanas al 20 dic contra lo usual .* semana al 20 dic/);
   assert.match(sinMarcas(tabla(e.todo, 3)), /Papa sin dato el 13 % sale de donde la vía está cerrada, fuera de lo ordinario lo usual en cuatro semanas 4 veces lo usual, S\/ 6,00/);
 });
 
