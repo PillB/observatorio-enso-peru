@@ -38,13 +38,13 @@ function repartida(porAnio) {
 function pasado(p) {
   const q = p.publicada;
   return html`<section class="tb-panel"><h2>En los años pasados</h2>
-    <p class="den-intro">De ${p.desde} a ${p.hasta}, cada año se pronosticó solo con lo que se sabía antes: ${p.origenes} fechas, ${miles(p.casos)} casos y ${p.inicios} brotes que empezaron. Se compara con lo que haría cualquiera sin modelo: mirar los distritos con más casos. ${brote}</p>
+    <p class="den-intro" data-desde="3">De ${p.desde} a ${p.hasta}, cada año se pronosticó solo con lo que se sabía antes: ${p.origenes} fechas, ${miles(p.casos)} casos y ${p.inicios} brotes que empezaron. Se compara con lo que haría cualquiera sin modelo: mirar los distritos con más casos. ${brote}</p>
     <div class="den-dos">${comparacion(MAS, p.alto['50'])}
     ${comparacion('Puede empezar: parte de los brotes que empezaron en esa lista', { modelo: q.parte[0], mapa: q.mapa[0], mapaDos: q.mapaDos[0] })}</div>
-    <ul><li><b>Para saber dónde habrá más casos, un mapa de casos sirve casi igual.</b> La ventaja del modelo es de ${puntos(p.diferencia.alto50.mapa)} sobre el mapa de 4 semanas y de ${puntos(p.diferencia.alto50.mapaDos)} sobre el de 2. Los mapas se miden con tantos distritos como tuvo la lista ese día: entre ${p.alto50PorFecha.menos} y ${p.alto50PorFecha.mas}.</li>
-    <li><b>Para saber dónde puede empezar un brote, el modelo ayuda más.</b> La ventaja es de ${puntos(q.ventaja.mapa)} sobre el mapa de 4 semanas y de ${puntos(q.ventaja.mapaDos)} sobre el de 2, marcando el mismo número de distritos.${repartida(p.porAnio)}</li>
-    <li>Un brote empezó en ${deCien(q.empezaron)} marcados. La lista cambia de largo: la mitad de las fechas tuvo ${q.porFecha.mediana} distritos o menos, y la más larga, ${q.porFecha.mas}.</li>
-    <li>Como pronóstico entero, su error es ${menor(p.error.contraRepetir)} que el de repetir los casos de las últimas cuatro semanas.</li></ul></section>`;
+    <ul><li data-desde="2"><b>Para saber dónde habrá más casos, un mapa de casos sirve casi igual.</b> La ventaja del modelo es de ${puntos(p.diferencia.alto50.mapa)} sobre el mapa de 4 semanas y de ${puntos(p.diferencia.alto50.mapaDos)} sobre el de 2. Los mapas se miden con tantos distritos como tuvo la lista ese día: entre ${p.alto50PorFecha.menos} y ${p.alto50PorFecha.mas}.</li>
+    <li data-desde="2"><b>Para saber dónde puede empezar un brote, el modelo ayuda más.</b> La ventaja es de ${puntos(q.ventaja.mapa)} sobre el mapa de 4 semanas y de ${puntos(q.ventaja.mapaDos)} sobre el de 2, marcando el mismo número de distritos.${repartida(p.porAnio)}</li>
+    <li data-desde="3">Un brote empezó en ${deCien(q.empezaron)} marcados. La lista cambia de largo: la mitad de las fechas tuvo ${q.porFecha.mediana} distritos o menos, y la más larga, ${q.porFecha.mas}.</li>
+    <li data-desde="3">Como pronóstico entero, su error es ${menor(p.error.contraRepetir)} que el de repetir los casos de las últimas cuatro semanas.</li></ul></section>`;
 }
 
 const porAnio = (p) => html`<section class="tb-panel"><h2>Año por año</h2>${tabla('Aciertos año por año',
@@ -66,17 +66,17 @@ const probabilidades = (p) => html`<section class="tb-panel"><h2>Qué quiere dec
 const renglon = (u) => [`Semana ${u.semana[1]} de ${u.semana[0]}`, miles(u.casos), parte(u.alto50.modelo), mapas(u.alto50), u.marcados, u.inicios, u.encontrados.modelo, `${u.encontrados.mapa} y ${u.encontrados.mapaDos}`];
 
 /** Los brotes se repiten de una lista a otra. Lo que los mapas del registro no ven está en docs/tablero/limites-y-pendientes.md. */
-const reparos = html`<p class="den-nota">Sale una lista por semana y cada una mira cuatro: un mismo brote se cuenta, en promedio, dos o tres veces.</p>`;
+const reparos = html`<p class="den-nota" data-desde="3">Sale una lista por semana y cada una mira cuatro: un mismo brote se cuenta, en promedio, dos o tres veces.</p>`;
 
 const perdidas = (n) => (n ? ` ${cuenta(n, 'lista no se pudo comprobar', 'listas no se pudieron comprobar')}: faltó alguna de sus semanas.` : '');
 
 function vivo(v) {
   if (!v.comprobadas) {
     const hay = v.emitidas === 1 ? 'Hay 1 lista guardada.' : `Hay ${v.emitidas} listas guardadas.`;
-    return html`<section class="tb-panel"><h2>Lo dicho contra lo que pasó</h2><p class="den-intro">${hay}${v.proximaComprobacion ? ` La primera se compara desde el ${fechaCorta(v.proximaComprobacion)}.` : ''}${perdidas(v.perdidas)}</p></section>`;
+    return html`<section class="tb-panel"><h2>Lo dicho contra lo que pasó</h2><p class="den-intro" data-desde="2">${hay}${v.proximaComprobacion ? ` La primera se compara desde el ${fechaCorta(v.proximaComprobacion)}.` : ''}${perdidas(v.perdidas)}</p></section>`;
   }
   return html`<section class="tb-panel"><h2>Lo dicho contra lo que pasó</h2>
-    <p class="den-intro">${cuenta(v.comprobadas, 'lista comprobada', 'listas comprobadas')} de ${v.emitidas}. En «Puede empezar» se marcaron ${cuenta(v.marcados, 'distrito', 'distritos')} y empezaron ${cuenta(v.inicios, 'brote', 'brotes')} en el país, contando los repetidos.${v.dentroDelRango === null ? '' : ` En ${cuenta(v.conRango, 'pronóstico', 'pronósticos')} con rango, lo ocurrido cayó dentro ${cien(v.dentroDelRango)} de cada 100 veces; se esperaban casi 80.`}${perdidas(v.perdidas)}</p>
+    <p class="den-intro" data-desde="2">${cuenta(v.comprobadas, 'lista comprobada', 'listas comprobadas')} de ${v.emitidas}. En «Puede empezar» se marcaron ${cuenta(v.marcados, 'distrito', 'distritos')} y empezaron ${cuenta(v.inicios, 'brote', 'brotes')} en el país, contando los repetidos.${v.dentroDelRango === null ? '' : ` En ${cuenta(v.conRango, 'pronóstico', 'pronósticos')} con rango, lo ocurrido cayó dentro ${cien(v.dentroDelRango)} de cada 100 veces; se esperaban casi 80.`}${perdidas(v.perdidas)}</p>
     <div class="den-dos">${comparacion(MAS, v.alto50)}${v.inicios ? comparacion('Puede empezar: parte de los brotes que empezaron en esa lista', v.entra) : ''}</div>${reparos}
     ${tabla('Las últimas listas comprobadas', ['Lista de la', 'Casos que hubo', 'Más casos: modelo', 'Mapas de 4 y de 2 semanas', 'Distritos marcados', 'Brotes que empezaron', 'Encontró el modelo', 'Los mapas de 4 y de 2 semanas'], v.ultimas.map(renglon), 'Las últimas listas comprobadas')}</section>`;
 }

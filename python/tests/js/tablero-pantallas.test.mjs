@@ -608,7 +608,7 @@ test('la probabilidad corregida se dice corregida, con lo que dio el modelo; sin
   const con = String(detalleVerificacion([], true)), sin = String(detalleVerificacion([], false));
   assert.match(con, /En las de 50 y 100 mm, un 27 % quiere decir.*va corregida/s);
   assert.doesNotMatch(con, /La de más de 20 mm va como la da/);
-  assert.match(sin, /<p>Un 27 % quiere decir.*La de más de 20 mm va como la da el modelo.*31 de cada 100/s);
+  assert.match(sin, /<span data-desde="3">Un 27 % quiere decir.*La de más de 20 mm va como la da el modelo.*31 de cada 100/s);
   const zona = (veinte) => String(detalleZona({ dias: [{ x: { probabilidades: [veinte, q(50, 0.3)], lectura: 'x' } }] }, [{ en: 0, dia: '2026-12-29' }]));
   assert.match(zona({ ...q(20, 0.46, { pModelo: 0.94 }), pVecindad: 0.48 }), /46 % de más de 20 mm \(hasta 48 % a unos 30 km; el modelo dio 94 %\)/);
   assert.match(zona(q(20, 0.46, { pModelo: 0.94 })), /46 % de más de 20 mm \(el modelo dio 94 %\)<.*30 % de más de 50 mm</s);
