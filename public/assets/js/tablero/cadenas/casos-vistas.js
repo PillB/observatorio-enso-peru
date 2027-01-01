@@ -14,7 +14,7 @@ const n1 = (v) => (Math.round(v * 10) / 10).toString(), oculto = (x) => html`<sp
 // --- Los tres calores ---------------------------------------------------------------------------------------------------------
 
 /** Cada botón ya dice su respuesta: los tres se comparan sin tocar nada. */
-export const calores = (f, x, k) => html`<div class="cas-calores" role="group" aria-label="${f.enSiembras ? 'Cómo serían las noches' : 'Cómo sería el calor'}">${f.nombres.map((_, i) => html`<button type="button" class="cas-calor" data-caso="${i}" aria-pressed="${String(i === k)}"><b>${suNombre(f, i)}</b><small data-desde="2">${queFue(f, i)}</small><span>${enElBoton(f, x, i)}</span></button>`)}</div>`;
+export const calores = (f, x, k) => html`<div class="cas-calores" role="group" aria-label="${f.enSiembras ? 'Cómo serían las noches' : 'Cómo sería el calor'}">${f.nombres.map((_, i) => html`<button type="button" class="cas-calor" data-caso="${i}" aria-pressed="${String(i === k)}"><b>${suNombre(f, i)}</b><small data-desde="2">${queFue(f, x, i)}</small><span>${enElBoton(f, x, i)}</span></button>`)}</div>`;
 
 // --- Los tubos de la papa -----------------------------------------------------------------------------------------------------
 

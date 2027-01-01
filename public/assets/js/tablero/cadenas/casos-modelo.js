@@ -46,6 +46,14 @@ export const cuantosPasan = ({ lugares }, i) => lugares.filter((x) => x.pasa[i].
 export const laPeor = ({ siembras }, i) => siembras.reduce((a, b) => (b.da[i].pct < a.da[i].pct ? b : a));
 export const laMayor = ({ siembras }) => siembras.reduce((a, b) => (b.parte > a.parte ? b : a));
 
+/** Cuánto calor fue ese, en ese lugar, sobre el de siempre. De las siembras, en las noches de cada una; de lo que va por mes, el promedio de los primeros cuatro que vienen. */
+const PRIMEROS = 4;
+export const sobreLoUsual = (x, i) => {
+  if (x.siembras) { const l = x.siembras.map((s) => s.da[i].valor - s.usual); return { de: Math.min(...l), a: Math.max(...l) }; }
+  const l = [...x.valores].slice(0, PRIMEROS), v = suma(l, ([, da]) => da[i] - da[0]) / l.length;
+  return { de: v, a: v, meses: l.map(([m]) => m) };
+};
+
 // --- De un caso a otro --------------------------------------------------------------------------------------------------------
 
 const mezcla = (a, b, t) => a + (b - a) * t;

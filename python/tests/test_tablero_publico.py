@@ -105,7 +105,7 @@ def rama_con_alza(route):
     ultimo = date.fromisoformat(next(n for n in d["nodos"] if n["id"] == "precio-limon")["reciente"]["fecha"])
     d["avisos"] = [{
         "id": "alza-limon", "clase": "alza", "alimento": "limon", "nodo": "precio-limon", "evidencia": "cuenta", "firma": "Ejemplo",
-        "frase": "En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.",
+        "frase": "En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, había bajado en 2 y había subido en 2.",
         "salto": {"fecha": f"{ultimo - timedelta(days=1)}", "veces": 3.7}, "ahora": {"fecha": f"{ultimo}", "veces": 3.7}, "desde": f"{ultimo}", "hasta": f"{ultimo + timedelta(days=7)}",
         "despues": {"baja": [5, 4, 6], "sube": [2, 1, 3]}, "cualquiera": {"baja": 2, "sube": 2},
         "cuenta": {"casos": 142, "verduras": 31, "desde": "2019-01-01", "hasta": "2025-10-31", "hecha": "2027-01-01"}}]
@@ -377,11 +377,11 @@ def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     assert revisa(abre, "cadenas/tomate/proximos", ids=None, rama=rama_con_casos) == []
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
-    assert "Con noches como las de 1983" in page.locator(".cad-respuesta").inner_text()
-    assert "de 8 a 26 % menos" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert "como cada año con noches como las de 1998, y de 8 a 26 % menos con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert "Con noches como las de 1983" in page.locator(".cad-segunda").inner_text()
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
     page.get_by_role("button", name="Como en 1998").click()
-    assert "Con noches como las de 1998" in page.locator(".cad-respuesta").inner_text()
+    assert "Con noches como las de 1998" in page.locator(".cad-segunda").inner_text()
     page.get_by_role("button", name="Tomate").click()
     assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
     assert page.locator(".cas-calendario tbody tr").count() == 9

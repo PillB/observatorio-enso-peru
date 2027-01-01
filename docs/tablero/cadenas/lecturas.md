@@ -147,14 +147,20 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 
 * **Son tres calores que ya se vieron, y no un pronóstico:** lo usual, 1998 y 1983. Ninguna frase dice cuál es más probable. Una cuenta con el mar que espera el ENFEN se probó contra las
   noches de agosto a noviembre de 2026 y se quedó 2 °C corta en los valles de Lima: por eso no está.
+* **El titular trae siempre los dos años.** Con 1983 solo, arriba y en la provincia que más pierde, se leía como el que viene, y eso nadie lo sabe. El botón cambia el detalle y el dibujo, no el titular.
 * **Cada botón ya trae su respuesta.** Los tres se comparan sin tocar nada. Se abre en 1983, que es el que tiene algo de cada cosa que hay que explicar.
-* **1983 no es lo peor que puede pasar.** En vez de decirlo, la pantalla pone lo de este año contra las mismas semanas de esos dos: 7 °C sobre lo usual en Barranca en diciembre de 2026, 3,6 en 1982.
+* **Cuánto calor fue se dice con la cifra del lugar.** «Aflojó desde abril» era cierto de Lima a Ica y falso en Sullana, donde 1998 siguió igual de abril a julio. Para la papa va lo de sus noches, de la siembra
+  que menos tuvo a la que más; para los otros, el promedio de los cuatro primeros meses que vienen.
+* **Diciembre no decide estas siembras.** La pantalla pone lo de este año contra las mismas semanas de esos dos (7 °C sobre lo usual en Barranca en diciembre de 2026, 3,6 en 1982) y dice qué noches cuentan para
+  ellas. Cuando esas noches empiecen, esa frase sale sola.
+* **De enero a marzo no hay casos en los cultivos que van por mes.** Este verano ya va más caliente que esos dos: «enero como en 1998» sería una buena noticia falsa. El calendario empieza en abril.
 * **La papa, en tubos.** Cada mes de siembra es un tubo tan grueso como lo que se siembra en él; las noches van en la boca, con un anillo que crece con los grados que pasan de 15; el morado es lo que se
   pierde. Al tronco llegan enteros: su alto es la cosecha de un año normal, con lo perdido adentro. La primera versión juntaba los morados al pie, y se cruzaban por detrás de los verdes.
 * **La que más pierde va con su tamaño.** Abril perdería de 19 a 64 %, y es 1 de cada 100 hectáreas. Sin eso, la cifra más alta de la pantalla hablaba de casi nada.
 * **La cifra de todas juntas** (`juntas`) viene hecha y firmada: supone que una hectárea rinde lo mismo en cualquier mes, y eso se miró aparte. Si falta, el tronco va sin cifra y el titular habla de la siembra que
   más pierde.
-* **`parte` es la de la región**, no la de la provincia, y de abril a julio no es todo el año: se dice «la que se siembra de abril a julio».
+* **`parte` es la de la región**, no la de la provincia, y de abril a julio no es todo el año (en Lima, 61 de cada 100 hectáreas): la cifra que las junta dice «todo lo sembrado de abr a jul». Los meses salen de las siembras
+  que vienen, y cambian solos.
 * **Los otros cuatro, en un calendario.** No hay una pérdida que se sostenga en el Perú: se dice en qué meses pasaría su límite y no cuánto se perdería. Lo claro pasa también en un año normal; lo gris está al borde,
   a menos de 0,9 °C, que es lo que yerra la temperatura.
 * **El orden de las provincias no cambia** al pasar de un calor a otro: primero, donde más se pierde en el peor de los tres o donde más meses se suman a los de siempre.
