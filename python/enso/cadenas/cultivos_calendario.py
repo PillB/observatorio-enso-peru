@@ -11,7 +11,10 @@ El limón trae además la lluvia: en qué meses de esos años cayeron en una sem
 ``entonces`` es lo que pasó con la cosecha del país en esos dos años: un año contra el anterior, dos casos y no un efecto. Va al lado porque no pasar el límite no es salvarse: en 1998 el tomate no lo
 habría pasado en casi ningún campo, y se cosechó 21 % menos. ``ha``, las hectáreas que se cosecharon: la papa de 1983 bajó 23 % porque hubo 22 % menos campo, y cada hectárea rindió casi igual.
 
-    python -m enso.cadenas.cultivos_calendario CARPETA SALIDA.json    # cuenta esas semanas de lluvia y esas cosechas: clima-lluvia-pisco-alimento.csv.gz, campo-1970-1998.csv
+``meses``, solo en la papa de 1998: el total del año escondía que la cosecha vino antes. Cuatro de cuatro lectores preguntaron por qué costó el doble en Lima si hubo más.
+
+    python -m enso.cadenas.cultivos_calendario CARPETA SALIDA.json
+    # cuenta esas semanas de lluvia y esas cosechas: clima-lluvia-pisco-alimento.csv.gz, campo-1970-1998.csv, cosecha-mes-1996-1999.csv
 """
 
 from __future__ import annotations
@@ -48,6 +51,8 @@ DEL_TOPE = "Si se repitiera el calor de julio a diciembre de 2026, que ningún p
 PISO = "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998."
 ENTONCES = casos.DATOS / "cultivos-calendario-entonces.json"
 DUDOSO = {("papa", 1998): ("13",)}
+#: De qué meses habla la frase firmada de la papa de 1998: el año entero, lo que vino de más y los meses en que costó más en Lima.
+PARTES = ((1, 12), (1, 4), (7, 9))
 #: Cuántos años enteros dicen lo que suele mandar cada lugar.
 ANOS_DE_ABASTO = 4
 #: Si los lugares que se miran mandan esto más o menos, de cada 100 kg, que cuando se firmó, las cifras ya no son las firmadas. En 2027 los cuatro años no cambian: solo se mueve si falta un lugar o si el
@@ -264,16 +269,24 @@ def _cultivo(r: lim.Regla, leido: casos.Leido, antes: casos.Antes, nombres: Mapp
     return Cultivo(r, campos, {m: sum(meses.get(m, 0) for lugar, meses in suyo.items() if len(lugar) == 2) for m in range(1, 13)})
 
 
+def _con_meses(alimento: str, cosecha: Mapping) -> list[dict]:
+    """Los años de ese alimento; el que tiene una frase firmada con sus meses la lleva."""
+    anos, suyos, firma = cosecha["anos"][alimento], cosecha["meses"], firmas().get("meses")
+    if not firma or alimento != suyos["alimento"]:
+        return anos
+    return [{**a, "meses": {"frase": firma["frase"], "firma": firma["firma"], "da": suyos["da"], "fuente": suyos["fuente"]}} if a["ano"] == suyos["ano"] else a for a in anos]
+
+
 def _mas(x: Cultivo, t: abasto.PorDia, corte: date, hasta: str, aquel: Mapping) -> dict:
     """La cosecha de aquellos años, y lo que solo trae uno: la papa, cuánto faltaría en Lima; el limón, la lluvia, si está firmada."""
     lima = _lima(x, t, corte) if x.regla.cosecha else None
     llovio, cosecha = aquel["lluvia"], aquel["cosecha"]
     lluvia = {**_llueve(x, llovio["anos"], hasta), "mm": llovio["mm"], "fuente": llovio["fuente"]} if x.regla.alimento == llovio["alimento"] and "lluvia" in firmas() else None
-    return {"entonces": {"anos": cosecha["anos"][x.regla.alimento], "fuente": cosecha["fuente"]}, **({"lima": lima} if lima else {}), **({"lluvia": lluvia} if lluvia else {})}
+    return {"entonces": {"anos": _con_meses(x.regla.alimento, cosecha), "fuente": cosecha["fuente"]}, **({"lima": lima} if lima else {}), **({"lluvia": lluvia} if lluvia else {})}
 
 
 def firmas() -> dict[str, dict]:
-    """Alimento → ``firma``, quién repitió su calendario, y ``mandan``, lo que mandaba cada lugar ese día de cada 100 kg. ``lluvia`` se firma aparte."""
+    """Alimento → ``firma``, quién repitió su calendario, y ``mandan``, lo que mandaba cada lugar ese día de cada 100 kg. ``lluvia`` y ``meses`` se firman aparte."""
     return json.loads(casos.FIRMA.read_text("utf-8")).get("calendario", {})
 
 
@@ -351,11 +364,22 @@ def cuenta_cosecha(carpeta: Path) -> dict:
     return {"fuente": {"institucion": "INEI, con cifras del Ministerio de Agricultura", "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap02.htm"}, "anos": anos}
 
 
+def cuenta_meses(carpeta: Path, alimento: str = "papa", ano: int = 1998) -> dict:
+    """Miles de toneladas del país en cada una de las ``PARTES``, ese año (``ese``) y el anterior (``antes``)."""
+    with open(carpeta / "cosecha-mes-1996-1999.csv", encoding="utf-8", newline="") as f:
+        t = {(int(x["ano"]), int(x["mes"])): float(x["valor"]) for x in csv.DictReader(f) if (x["que"], x["producto"]) == ("miles_t", alimento)}
+
+    def suma(de_ano: int, de: int, a: int) -> float:
+        return round(sum(t[de_ano, m] for m in range(de, a + 1)), 1)
+    return {"alimento": alimento, "ano": str(ano), "da": [{"de": de, "a": a, "antes": suma(ano - 1, de, a), "ese": suma(ano, de, a)} for de, a in PARTES],
+            "fuente": {"institucion": "INEI, informes mensuales de 1998 y 1999, cuadro 1.202", "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0129/C1-202.htm"}}
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__)
         return 2
-    Path(argv[1]).write_text(json.dumps({"lluvia": cuenta_lluvia(Path(argv[0])), "cosecha": cuenta_cosecha(Path(argv[0]))}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    Path(argv[1]).write_text(json.dumps({"lluvia": cuenta_lluvia(Path(argv[0])), "cosecha": {**cuenta_cosecha(Path(argv[0])), "meses": cuenta_meses(Path(argv[0]))}}, ensure_ascii=False, indent=1) + "\n", "utf-8")
     return 0
 
 
