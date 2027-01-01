@@ -327,9 +327,9 @@ const esCosecha = (c) => conSitio(c) && MES.test(c.siembra) && MES.test(c.cosech
 /** Ninguna se cosecha a más de un año de sembrada, ni se sembró hace más de un año. */
 const meses = (a, b) => 12 * (b.slice(0, 4) - a.slice(0, 4)) + Number(b.slice(5, 7)) - a.slice(5, 7);
 const deEsteAño = (c, l) => meses(c.siembra, c.cosecha) <= 12 && meses(c.siembra, l.hasta) <= 12 && l.lugares.some((x) => x.lugar === c.lugar);
-/** Cuánto se pierde es una cuenta: lo que quita cada grado sobre el límite, hasta lo más caliente que se probó, contra un año normal. Nadie la escribe a mano. */
+/** Cuánto se pierde es una cuenta: lo que quita cada grado sobre el límite, hasta lo más caliente que se probó, contra un año normal. Con noches más frescas que lo usual es 0. Nadie la escribe a mano. */
 const queda = (grados, cada, l) => Math.max(0, 100 + cada * Math.max(0, Math.min(grados, l.probadoHasta) - l.limite));
-const pierdeDe = (c, cada, l, d) => 100 * queda(c.valor + d, cada, l) / queda(c.usual - d, cada, l) - 100;
+const pierdeDe = (c, cada, l, d) => Math.min(0, 100 * queda(c.valor + d, cada, l) / queda(c.usual - d, cada, l) - 100);
 const saleDe = (c, l) => ['pct', 'menos', 'mas'].every((k) => c[k] >= pierdeDe(c, l.pierde[k], l, MEDIA) - MEDIA && c[k] <= pierdeDe(c, l.pierde[k], l, -MEDIA) + MEDIA);
 const conMinimo = (c, l) => seaCual(c.valor, (v) => c.alMenos === v > l.probadoHasta);
 const seProbo = (l) => num(l.limite) && num(l.probadoHasta) && l.probadoHasta > l.limite;
