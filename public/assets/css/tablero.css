@@ -507,7 +507,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 /* La marca de un departamento va en la tinta de su tono, con el borde de ese mismo tono: se lee también donde sale del dibujo. */
 .tb-main, .tb-dialogo { --tb-g0: var(--tb-gris); --tb-g1: var(--tb-claro); --tb-g2: var(--amap-r1); --tb-g3: var(--amap-r2); --tb-g4: var(--amap-r3-chip); --tb-g5: var(--amap-r3-chip); --tb-k2: var(--tb-oscura); --tb-k4: #fff; }
 .tb-de-5 { --tb-g2: var(--tb-segundo); --tb-g3: var(--tb-tercero); --tb-g4: var(--amap-r2); --tb-k2: var(--tb-tenue); --tb-k4: var(--tb-oscura); }
-.tb-mapa-svg .tb-marca { stroke-width: 5px; } .tb-mapa-svg :is(.tb-en-t0, .tb-en-t1) { fill: var(--fg); } .tb-mapa-svg .tb-en-t2 { fill: var(--tb-k2); } .tb-mapa-svg .tb-en-t3 { fill: var(--tb-oscura); } .tb-mapa-svg .tb-en-t4 { fill: var(--tb-k4); } .tb-mapa-svg .tb-en-t5 { fill: #fff; }
+.tb-mapa-svg .tb-marca { stroke-width: 6px; } .tb-mapa-svg :is(.tb-en-t0, .tb-en-t1) { fill: var(--fg); } .tb-mapa-svg .tb-en-t2 { fill: var(--tb-k2); } .tb-mapa-svg .tb-en-t3 { fill: var(--tb-oscura); } .tb-mapa-svg .tb-en-t4 { fill: var(--tb-k4); } .tb-mapa-svg .tb-en-t5 { fill: #fff; }
 .tb-mapa-svg .tb-en-t0 { stroke: var(--tb-g0); } .tb-mapa-svg .tb-en-t1 { stroke: var(--tb-g1); } .tb-mapa-svg .tb-en-t2 { stroke: var(--tb-g2); } .tb-mapa-svg .tb-en-t3 { stroke: var(--tb-g3); } .tb-mapa-svg .tb-en-t4 { stroke: var(--tb-g4); } .tb-mapa-svg .tb-en-t5 { stroke: var(--tb-g5); }
 .tb-mapa-svg .tb-en-1 { fill: #1d1600; stroke: var(--amap-r1); } .tb-mapa-svg .tb-en-2 { fill: #1d0d00; stroke: var(--amap-r2); } .tb-mapa-svg .tb-en-3 { fill: #ffffff; stroke: var(--amap-r3-chip); }
 .tb-mapa-svg .tb-z0 { fill: var(--tb-gris); }
@@ -966,7 +966,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-kpi:not(.tb-kpi-b, .tb-kpi-r):has(> .tb-giro) .tb-lejos { font-size: 0.88em; } /* la flecha caía sobre «camas con dengue» */
   .tb-sala .tb-giro { top: 0.1rem; width: auto; } /* ahí no hay «i», y el renglón de los fallecidos llega hasta el borde */
   .tb-sala .tb-mas-corto > span + span .tb-chip, .tb-sala .tb-bloque-nada .tb-bloque-cab .tb-chip { display: none; }
-  .tb-sala .tb-segun { display: none; } .tb-sala .tb-leyenda-i { gap: 0 0.5rem; } .tb-sala .tb-leyenda-i li > span { min-height: 0; line-height: 1.1; letter-spacing: -0.02em; }
+  .tb-sala [data-seccion='mapa'] .tb-mapa-caja { min-height: 11.5rem; } .tb-sala .tb-mapa-svg .tb-marca { font-size: 28px; stroke-width: 8px; } .tb-sala .tb-segun { display: none; } .tb-sala .tb-leyenda-i { gap: 0 0.5rem; } .tb-sala .tb-leyenda-i li > span { min-height: 0; line-height: 1.1; letter-spacing: -0.02em; }
   .tb-sala .tb-num small, .tb-sala .tb-capas, .tb-sala .tb-mapa-pie, .tb-sala .tb-lugares small, .tb-sala .tb-mapa-l > .tb-link, .tb-sala .tb-contexto .tb-agravan { display: none; }
   .tb-sala .tb-fila { grid-template: auto auto / auto 1fr; gap: 0 0.75rem; align-content: center; }
   .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }
