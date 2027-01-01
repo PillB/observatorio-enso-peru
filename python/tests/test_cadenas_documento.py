@@ -721,6 +721,22 @@ def test_la_revision_mira_la_cadena_que_sale_del_publicador(carpeta, tmp_path):
     assert d.revisa(tmp_path / "salida").startswith("K25: la caja «mar»")
 
 
+@pytest.mark.parametrize(("generado", "con_cadena", "hechos", "en_caja"), [
+    ("2027-01-02T04:59:00Z", True, 8, 8), ("2027-01-02T04:59:00Z", False, 8, 0), ("2027-04-01T04:59:00Z", True, 8, 8), ("2027-04-01T05:00:00Z", True, 0, 0)])
+def test_como_se_adaptan_pasa_la_revision_con_la_cadena_y_sin_ella(carpeta, tmp_path, generado, con_cadena, hechos, en_caja):
+    """Las dos partes de verdad, con firma y en la misma carpeta. Si la cadena no sale, los hechos quedan sin su caja; el 1 de abril no queda ninguno."""
+    partes = tmp_path / "partes"
+    partes.mkdir()
+    for nombre, firma in (("arrastre", "revisión aparte" if con_cadena else None), ("adaptacion", "revisión aparte")):
+        (x,) = json.loads((d.REPO / f"python/enso/data/cadenas/partes/{nombre}.json").read_text(encoding="utf-8"))[nombre]
+        (partes / f"{nombre}.json").write_text(json.dumps({nombre: [{**x, "firma": firma}]}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, partes)
+    salen = [h for x in doc["adaptacion"] for h in x["hechos"]]
+    assert (len(salen), sum("caja" in h for h in salen)) == (hechos, en_caja)
+    (tmp_path / "salida").write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida") == ""
+
+
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [
     ("2027-01-06T04:59:00Z", "2027-01-05", "2026-12-29", 1), ("2027-01-06T05:00:00Z", "2027-01-05", "2026-12-29", 0),
     ("2027-01-02T15:00:00Z", "2027-01-05", "2026-12-27", 0), ("2027-01-02T15:00:00Z", "2027-01-05", None, 0)])
