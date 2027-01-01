@@ -6,6 +6,7 @@ import { n } from './capas.js';
 import { conPrueba } from './en-prueba.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { enlace } from './piezas.js';
+import { viaGlp } from './senal-glp-via.js';
 import { DIA, diaLima, fechaConAno, fechaCorta, ms, reloj, sumaDias } from './tiempo.js';
 
 export const LECTURA_GLP = { id: 'glp', documento: 'glp/senal.json', minutos: 60 };
@@ -84,4 +85,4 @@ function cuerpo(doc, ahora) {
 }
 
 /** ``doc``: undefined mientras se lee, null si no llegó. Apagada en ``config/senal-glp.json`` no dibuja nada. */
-export const senalGlp = (doc, ahora) => (doc?.estado === 'apagado' ? '' : html`<section class="tb-glp" aria-labelledby="tb-h-glp"><h3 id="tb-h-glp">${conPrueba('GLP vehicular', 'glp')}</h3>${cuerpo(doc, ahora)}</section>`);
+export const senalGlp = (doc, ahora) => (doc?.estado === 'apagado' ? '' : html`<section class="tb-glp" aria-labelledby="tb-h-glp"><h3 id="tb-h-glp">${conPrueba('GLP vehicular', 'glp')}</h3>${cuerpo(doc, ahora)}${viaGlp(doc?.via, ahora)}</section>`);

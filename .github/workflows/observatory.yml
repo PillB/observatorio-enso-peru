@@ -211,6 +211,13 @@ jobs:
             cp "$RUNNER_TEMP/combustibles/precios.json" public/tablero/combustibles/
           else echo "::warning::Los precios de combustible no cumplen su contrato y no se publican: $(tail -n 1 <<< "$fallas")"; fi
 
+      # Los reportes de vías del MTC, para decir junto a la señal de GLP si la Panamericana Sur figura cerrada. Van en su propio paso:
+      # si no llegan, la señal sale igual y de la carretera dice «s/d».
+      - name: Fetch the road reports for the gas signal
+        timeout-minutes: 3
+        continue-on-error: true
+        run: scripts/ci/trae-rama.sh data-vias-mtc "$RUNNER_TEMP/vias" || echo "::warning::No se pudo bajar data-vias-mtc; de la carretera se dirá «s/d»."
+
       # La señal de GLP vehicular a prueba que arma glp-senal.yml (docs/tablero/glp-senal.md). Sin la rama sale la de la semilla,
       # con su fecha; con ``config/senal-glp.json`` apagada, un documento que no dibuja nada. Lo que no cumple su contrato no se publica.
       - name: Fetch the vehicle gas signal
@@ -220,7 +227,7 @@ jobs:
           rc=0; scripts/ci/trae-rama.sh data-glp "$RUNNER_TEMP/glp" || rc=$?
           if [ "$rc" = 2 ]; then echo "::notice::La rama data-glp no existe todavía."; fi
           if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then echo "::warning::No se pudo bajar data-glp: la publicación sale sin la señal de GLP."; exit 0; fi
-          (cd python && python -m enso.tablero.glp sitio --doc "$RUNNER_TEMP/glp/senal.json" --salida ../public/tablero/glp/senal.json)
+          (cd python && python -m enso.tablero.glp sitio --doc "$RUNNER_TEMP/glp/senal.json" --vias "$RUNNER_TEMP/vias" --salida ../public/tablero/glp/senal.json)
           if ! python docs/tablero/contrato/validar.py glp-senal public/tablero/glp/senal.json; then
             rm -f public/tablero/glp/senal.json
             echo "::warning::El documento de data-glp no cumple su contrato: no se publica."

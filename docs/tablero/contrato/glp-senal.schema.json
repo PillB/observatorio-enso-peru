@@ -17,6 +17,26 @@
    "type": "string",
    "pattern": "^\\d{4}$",
    "description": "UBIGEO del INEI"
+  },
+  "reporte": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "dia",
+    "turno"
+   ],
+   "properties": {
+    "dia": {
+     "$ref": "#/$defs/dia"
+    },
+    "turno": {
+     "enum": [
+      "dia",
+      "noche"
+     ]
+    }
+   },
+   "description": "Un reporte del MTC: el de la mañana («dia») o el de la noche"
   }
  },
  "type": "object",
@@ -283,6 +303,102 @@
        "$ref": "#/$defs/provincia"
       }
      }
+    }
+   }
+  },
+  "via": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "La Panamericana Sur entre los kilómetros 440 y 980, según el MTC. Es un hecho aparte: no cambia nada de las provincias. Falta si está apagada",
+   "required": [
+    "estado",
+    "motivo",
+    "reporte",
+    "desde",
+    "hasta",
+    "tramos",
+    "km"
+   ],
+   "properties": {
+    "estado": {
+     "enum": [
+      "cerrada",
+      "reabriendo",
+      "un_reporte",
+      "abierta",
+      "sin_datos"
+     ],
+     "description": "«cerrada»: la dan así dos reportes seguidos. «un_reporte»: solo el último. «reabriendo»: el último ya no la da, y falta otro que lo repita. «abierta»: sin cierres, que no quiere decir que haya GLP"
+    },
+    "motivo": {
+     "enum": [
+      null,
+      "no_llego",
+      "formato",
+      "a_medias",
+      "sin_km"
+     ],
+     "description": "Por qué no hay datos"
+    },
+    "reporte": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/reporte"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "El último reporte leído"
+    },
+    "desde": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/reporte"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "El primero de los reportes seguidos que la dan cerrada"
+    },
+    "hasta": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/reporte"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "«reabriendo»: el último reporte que dio un cierre"
+    },
+    "tramos": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "description": "Con el nombre que les da el MTC"
+    },
+    "km": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1400
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Del primer corte al último. En medio puede haber partes sin cortes"
     }
    }
   }

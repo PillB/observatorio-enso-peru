@@ -15,6 +15,7 @@ import yaml
 import glp_muestra as m
 from enso.tablero import glp
 from test_glp_senal import MARCA, _baja
+from test_glp_via import _deja, _hasta
 
 ROOT = Path(__file__).resolve().parents[2]
 SUYOS = ("scripts/ci/trae-rama.sh", "docs/tablero/contrato/validar.py", "docs/tablero/contrato/glp-senal.schema.json", "config/senal-glp.json",
@@ -74,10 +75,23 @@ class Sitio:
         repo = self.baja()
         prepara(repo)
         pasos = yaml.safe_load((ROOT / ".github/workflows/observatory.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
-        r = self.corre(next(p for p in pasos if p.get("name") == "Fetch the vehicle gas signal"), repo)
-        assert r.returncode == 0, r.stderr
+        vias, senal = (self.corre(next(p for p in pasos if p.get("name") == n), repo) for n in ("Fetch the road reports for the gas signal", "Fetch the vehicle gas signal"))
+        assert (vias.returncode, senal.returncode) == (0, 0), vias.stderr + senal.stderr
         llego = repo / "public/tablero/glp/senal.json"
-        return json.loads(llego.read_text(encoding="utf-8")) if llego.exists() else None, r.stdout
+        doc = json.loads(llego.read_text(encoding="utf-8")) if llego.exists() else None
+        self.via, self.dicho_vias = (doc or {}).pop("via", None), vias.stdout  # la carretera va aparte: lo demás es lo de los grifos
+        return doc, senal.stdout
+
+    def pone(self, rama: str, llena) -> None:
+        """Una rama de datos escrita por otro. ``llena(carpeta)`` deja sus archivos."""
+        suelto = self.base / f"suelto-{rama}"
+        _git(self.base, "clone", "-q", str(self.origen), str(suelto))
+        _git(suelto, "checkout", "-q", "--orphan", rama)
+        _git(suelto, "rm", "-rqf", ".")
+        llena(suelto)
+        _git(suelto, "add", "-A")
+        _git(suelto, "commit", "-qm", "a mano")
+        _git(suelto, "push", "-q", "origin", rama)
 
     def lee(self, doc=None, sale=0, **mas) -> dict[str, int]:
         """Los pasos con nombre de glp-senal.yml, uno tras otro, con sus condiciones: {paso: con qué terminó}."""
@@ -119,7 +133,7 @@ def _hoy(**cambios) -> dict:
 def test_lo_que_guarda_el_robot_es_lo_que_se_publica(s):
     assert s.lee(_hoy()) == {ABRIR: 0, LEER: 0, GUARDAR: 0}
     llego, dicho = s.publica()
-    assert llego == s.guardado() == _hoy() and "::" not in dicho
+    assert llego == s.guardado() == _hoy() and [x for x in dicho.splitlines() if "::" in x] == ["::warning::GLP, carretera: sin datos (no_llego): no está vias_mtc.csv"]
 
 
 def test_antes_de_la_primera_lectura_sale_la_semilla_con_su_fecha(s):
@@ -153,6 +167,21 @@ def test_lo_que_no_cumple_su_contrato_no_se_publica_y_queda_dicho(s):
 def test_sin_poder_bajar_la_rama_no_sale_la_semilla_como_si_fuera_de_hoy(s):
     llego, dicho = s.publica(lambda repo: _git(repo, "remote", "set-url", "origin", str(s.base / "no-existe")))
     assert llego is None and "::warning::No se pudo bajar data-glp" in dicho
+
+
+def test_los_reportes_del_mtc_llegan_a_la_pagina_desde_su_rama(s):
+    s.lee(_hoy())
+    s.pone("data-vias-mtc", lambda carpeta: _deja(carpeta, _hasta("2026-12-31 dia")))
+    llego, dicho = s.publica()
+    assert llego == _hoy() and "::" not in dicho + s.dicho_vias
+    assert (s.via["estado"], s.via["desde"]["dia"], s.via["km"]) == ("cerrada", "2026-12-25", [709, 782])
+
+
+def test_sin_la_rama_de_vias_la_cuenta_de_los_grifos_sale_igual(s):
+    s.lee(_hoy())
+    llego, _ = s.publica()
+    assert llego == _hoy() and (s.via["estado"], s.via["motivo"]) == ("sin_datos", "no_llego")
+    assert "::warning::No se pudo bajar data-vias-mtc" in s.dicho_vias
 
 
 # --- El robot --------------------------------------------------------------------------------------------------------

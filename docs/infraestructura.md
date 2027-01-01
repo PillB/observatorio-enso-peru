@@ -82,7 +82,7 @@ código:
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
 | `data-sanitario` | n8n de un colega ([datos sanitarios](../n8n/datos-sanitarios/README.md)): el flujo está apagado y la rama se crea cuando se encienda | Casos de dengue y leptospirosis hasta distrito (de 1 a 4 personas, sin número), camas e incidentes por revisar. Nada del sitio la lee todavía |
 | `data-cortes-agua` | Un flujo de n8n del equipo ([cortes de agua](../n8n/cortes-agua/README.md)), una vez al día si su computadora está encendida | Los cortes de agua de la SUNASS, uno por fila, con distrito, conexiones y horas. La lee `tablero.yml` |
-| `data-vias-mtc` | Un flujo de n8n del equipo ([vías](../n8n/vias-mtc/README.md)), con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La lee `tablero.yml` |
+| `data-vias-mtc` | Un flujo de n8n del equipo ([vías](../n8n/vias-mtc/README.md)), con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La leen `tablero.yml` y, para la carretera de la señal de GLP, `observatory.yml` ([glp-senal](tablero/glp-senal.md#la-carretera)) |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |
 | `bot/registry-pr/main` | `probe-sources.yml` (se crea la primera vez que GitHub no acepta el push a `main`) | El registro medido que espera un PR |

@@ -9,6 +9,7 @@ export const PRUEBAS = {
     ['Qué es', 'Una señal propia de este observatorio, no oficial. Sale si en una provincia menos grifos de lo habitual registraron su precio dos días seguidos.'],
     ['Qué incluye', 'Solo GLP para vehículos: los balones, la gasolina y el diésel no entran.'],
     ['Cómo se calcula', 'Compara cada provincia con el resto del país. Entran las que tienen 12 grifos habituales o más.'],
+    ['La carretera', 'Va aparte y no cambia la cuenta de los grifos. Figura cerrada cuando el MTC la da así en dos reportes seguidos. Un paso restringido no cuenta como cierre.'],
   ],
 };
 
