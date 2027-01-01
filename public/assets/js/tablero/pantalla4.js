@@ -24,7 +24,7 @@ const partes = (suyas) => Object.fromEntries(['externo', 'interno', 'prospectiva
 
 const panel = (filas, ahora) => ([id, titulo, nota]) => {
   const suyas = filas.filter((f) => f.clase === id);
-  return html`<section class="tb-panel tb-clase-${id}" aria-labelledby="t-${id}"><header><h2 id="t-${id}">${titulo}</h2><span class="tb-nota">${nota}</span>${ejemplo(partes(suyas))}<b class="tb-cuantos">${fmtNumber(suyas.length)}</b></header>${porGrupo(suyas, ahora)}</section>`;
+  return html`<section class="tb-panel tb-clase-${id}" aria-labelledby="t-${id}"><header><h2 id="t-${id}">${titulo}</h2><span class="tb-nota" data-desde="2">${nota}</span>${ejemplo(partes(suyas))}<b class="tb-cuantos">${fmtNumber(suyas.length)}</b></header>${porGrupo(suyas, ahora)}</section>`;
 };
 
 /** Piura y Lima van arriba y a todo el ancho: son las ciudades con radar. */

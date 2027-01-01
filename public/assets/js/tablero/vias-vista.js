@@ -39,10 +39,10 @@ const nota = (ahora) => (x) => html`<li data-id="${x.id}">${enlace(x.enlace, x.t
 /** Con un cierre de semanas las notas se juntan: las demás van plegadas para que no tapen los tramos. */
 const NOTAS_A_LA_VISTA = 2;
 /** Una nota puede decir que ya hay paso cuando el reporte dice que no: se dice de qué día es el reporte. */
-const notas = (l, v, ahora) => (l.length ? html`<div class="tb-notas-mtc"><p><strong>Lo que dicen las notas del MTC</strong> <span class="tb-linea">El reporte del ${fechaCorta(diaLima(ms(v.hora)))} todavía da el tramo por cerrado. El detalle está en cada nota. Confirme la ruta antes de salir.${l[0].aviso ? ` ${l[0].aviso}.` : ''}</span></p>
+const notas = (l, v, ahora) => (l.length ? html`<div class="tb-notas-mtc"><p data-desde="1"><strong>Lo que dicen las notas del MTC</strong> <span class="tb-linea" data-desde="2">El reporte del ${fechaCorta(diaLima(ms(v.hora)))} todavía da el tramo por cerrado. El detalle está en cada nota. Confirme la ruta antes de salir.${l[0].aviso ? ` ${l[0].aviso}.` : ''}</span></p>
   <ul>${l.slice(0, NOTAS_A_LA_VISTA).map(nota(ahora))}</ul>${l.length > NOTAS_A_LA_VISTA ? html`<details><summary>${l.length === NOTAS_A_LA_VISTA + 1 ? 'Ver una nota más' : `Ver otras ${fmtNumber(l.length - NOTAS_A_LA_VISTA)} notas`}</summary><ul>${l.slice(NOTAS_A_LA_VISTA).map(nota(ahora))}</ul></details>` : ''}</div>` : '');
 
-const ruta = (v, ahora) => (g) => html`<section class="tb-zona"><h3>${g.nombre} <span class="tb-nota">${cuentas(g)}</span></h3>${g.une ? html`<p class="tb-nota">${g.une}</p>` : ''}${notas(notasDeTramos(v.notas || [], g.tramos), v, ahora)}<ul>${g.tramos.map(linea(ahora, !g.une))}</ul></section>`;
+const ruta = (v, ahora) => (g) => html`<section class="tb-zona"><h3>${g.nombre} <span class="tb-nota">${cuentas(g)}</span></h3>${g.une ? html`<p class="tb-nota" data-desde="2">${g.une}</p>` : ''}${notas(notasDeTramos(v.notas || [], g.tramos), v, ahora)}<ul>${g.tramos.map(linea(ahora, !g.une))}</ul></section>`;
 
 const resumen = (v, ahora) => html`${datos(v)}<div class="tb-zonas-agua">${v.rutas.map(ruta(v, ahora))}
   ${v.otros.cuantos ? html`<section class="tb-zona"><h3>Otras vías con límite <span class="tb-nota">${fmtNumber(v.otros.cuantos)}</span></h3><p>${v.otros.donde.map(([d, k]) => `${d} ${fmtNumber(k)}`).join(', ')}. <span class="tb-nota">Una por una, en el mapa.</span></p></section>` : ''}</div>`;
@@ -92,5 +92,5 @@ export function vistaVias(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
   return html`<div class="tb-agua tb-vias"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${v.tarde ? html` <span class="tb-linea tb-tarde">${v.tarde}: el paso pudo cambiar desde entonces.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de las vías">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-transporte="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
     ${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
-    <p class="tb-nota">Fuente: ${enlace(v.enlace, 'reporte del centro de emergencias del MTC') || 'reporte del centro de emergencias del MTC'} del ${fechaCorta(diaLima(ms(v.hora)))}. Solo la red vial nacional.${pieDeNotas(v)}${v.demoran ? ` Otras ${fmtNumber(v.demoran)} vías solo demoran.` : ''} El punto del mapa es el centro del distrito. Color del equipo, no oficial.</p></div>`;
+    <p class="tb-nota" data-desde="1">Fuente: ${enlace(v.enlace, 'reporte del centro de emergencias del MTC') || 'reporte del centro de emergencias del MTC'} del ${fechaCorta(diaLima(ms(v.hora)))}. Solo la red vial nacional.${pieDeNotas(v)}${v.demoran ? ` Otras ${fmtNumber(v.demoran)} vías solo demoran.` : ''} Color del equipo, no oficial. <span data-desde="3">El punto del mapa es el centro del distrito.</span></p></div>`;
 }

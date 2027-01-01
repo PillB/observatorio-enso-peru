@@ -57,5 +57,5 @@ function renglones(x, lista) {
 /** Confirmados y probables, al abrir el número; vacío si su fuente no los separa. */
 export function detalleTipos(x, filas) {
   const son = x.boletin && renglones(x, deSalud(filas));
-  return son ? html`<h3>Confirmados y probables</h3><div class="tb-corre-x"><table class="tb-tabla tb-variacion"><thead><tr><th scope="col">Cuándo</th><th scope="col">Confirmados</th><th scope="col">Probables</th><th scope="col">Total</th></tr></thead><tbody>${son}</tbody></table></div><p class="tb-nota">${NOTA}</p>` : '';
+  return son ? html`<h3>Confirmados y probables</h3><div class="tb-corre-x"><table class="tb-tabla tb-variacion"><thead><tr><th scope="col">Cuándo</th><th scope="col">Confirmados</th><th scope="col">Probables</th><th scope="col">Total</th></tr></thead><tbody>${son}</tbody></table></div><p class="tb-nota" data-desde="3">${NOTA}</p>` : '';
 }

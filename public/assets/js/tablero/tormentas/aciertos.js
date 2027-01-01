@@ -62,7 +62,7 @@ function fiabilidad(filas) {
   return html`<h3>¿Los porcentajes se cumplen?</h3>
     <figure class="to-fiable"><svg viewBox="0 0 ${MARGEN.izq + LADO + MARGEN.der} ${MARGEN.arriba + LADO + MARGEN.abajo}" role="img" aria-label="Lo que se dijo contra lo que ocurrió, de 3 a 6 horas antes. Los números están en la tabla de abajo.">
       ${reticula}<path class="to-f-serie" d="M${puntos.join('L')}"/>${hay.map((f) => html`<g><title>${dicePunto(f)}</title><circle class="to-f-toca" cx="${enX(f[0])}" cy="${enY(f[1])}" r="5"/><circle class="to-f-punto" cx="${enX(f[0])}" cy="${enY(f[1])}" r="1.7"/></g>`)}</svg>
-    <figcaption>Cada punto junta las veces que dijo un porcentaje parecido, de 3 a 6 horas antes. Sobre la línea punteada, se cumple; por debajo, dijo de más. Donde más se aparta, dijo ${Math.round(peor[0])} % y ocurrió ${Math.round(peor[1])} %.</figcaption></figure>
+    <figcaption data-desde="3">Cada punto junta las veces que dijo un porcentaje parecido, de 3 a 6 horas antes. Sobre la línea punteada, se cumple; por debajo, dijo de más. Donde más se aparta, dijo ${Math.round(peor[0])} % y ocurrió ${Math.round(peor[1])} %.</figcaption></figure>
     <details><summary>Ver los números</summary><div class="to-tabla" id="to-t-fiable" role="region" tabindex="0" aria-label="Lo que se dijo y lo que ocurrió"><table class="tb-tabla"><thead><tr><th scope="col">Dijo</th><th scope="col">Ocurrió</th><th scope="col">Casos</th></tr></thead>
       <tbody>${hay.map(([dicho, ocurrio, casos]) => html`<tr><th scope="row">${Math.round(dicho)} %</th><td>${Math.round(ocurrio)} %</td><td>${veces(casos)}</td></tr>`)}</tbody></table></div></details>`;
 }
@@ -74,8 +74,8 @@ export const PLUVIOMETROS = { estaciones: 546, desde: '2026-12-13', hasta: '2026
 function conPluviometros(umbral) {
   const p = PLUVIOMETROS, [vistas, secos] = p.marcadas[umbral] ?? [];
   if (vistas === undefined) return '';
-  return html`<h3>¿Y si lo mide un pluviómetro?</h3>
-    <p>Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, ${p.estaciones} pluviómetros del SENAMHI midieron 20 mm o más en ${p.fuertes} casos (un pluviómetro en un día). Marcando desde ${umbral} %, en ${de10(vistas)} hubo una marca ahí 3 horas antes en algún momento del día. También la hubo en ${de10(secos)} casos sin lluvia. El satélite vio lluvia fuerte cerca en ${de10(p.vioElSatelite)}.</p>`;
+  return html`<h3 data-desde="3">¿Y si lo mide un pluviómetro?</h3>
+    <p data-desde="3">Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, ${p.estaciones} pluviómetros del SENAMHI midieron 20 mm o más en ${p.fuertes} casos (un pluviómetro en un día). Marcando desde ${umbral} %, en ${de10(vistas)} hubo una marca ahí 3 horas antes en algún momento del día. También la hubo en ${de10(secos)} casos sin lluvia. El satélite vio lluvia fuerte cerca en ${de10(p.vioElSatelite)}.</p>`;
 }
 
 /** Un número negativo es peor, y se dice con esa palabra. */
@@ -86,7 +86,7 @@ function enVivo(c, v) {
   const dias = `del ${fechaCorta(c.desde)} al ${fechaCorta(c.hasta)}`;
   const mejora = c.mejoraPct === null ? 'No hubo lluvia fuerte con que compararlos.'
     : `Donde no llovía al calcular, la ventana de 3 a 6 horas (como la de ${tramo(v)}) fue ${contra(c.mejoraPct)} decir lo habitual a esa hora (rango ${c.mejoraRango[0]} a ${c.mejoraRango[1]}).`;
-  return html`<p>En vivo, ${dias}: llegaron ${c.emitidos} pronósticos de ${c.esperados} esperados. ${mejora}</p>`;
+  return html`<p data-desde="3">En vivo, ${dias}: llegaron ${c.emitidos} pronósticos de ${c.esperados} esperados. ${mejora}</p>`;
 }
 
 const ZONAS = [['costa', 'Costa', 'la costa'], ['peru', 'Todo el Perú', 'todo el Perú']];
@@ -97,16 +97,16 @@ function peores(m, umbral) {
   const suyas = ZONAS.filter(([z]) => !igual(m.conTiempo[z], m.validacion[z]));
   if (!suyas.length) return '';
   const antes = juntas(suyas.map(([z, , donde]) => [m.validacion[z].find((x) => x.desdePct === umbral)?.vistasPct ?? null, 'lluvias fuertes', `en ${donde}`]));
-  return html`<p>En ${suyas.map(([, , donde]) => donde).join(' y en ')} la cifra sale de ${m.diasExamen} días aparte.${antes ? ` En la prueba más larga, con ${umbral} % se anunciaban ${antes}.` : ''}</p>`;
+  return html`<p data-desde="3">En ${suyas.map(([, , donde]) => donde).join(' y en ')} la cifra sale de ${m.diasExamen} días aparte.${antes ? ` En la prueba más larga, con ${umbral} % se anunciaban ${antes}.` : ''}</p>`;
 }
 
 export function aciertos(doc, umbral) {
   const m = doc.modelo;
   return html`<h2>¿Cuánto acierta?</h2>
-    <p>Probado en ${m.dias} días pasados, cada uno sin que el modelo lo hubiera visto. «Anunciada» quiere decir que alguno de los cálculos de 3 a 5 horas antes llegó al porcentaje. Entre paréntesis, el rango en que puede estar el valor (90 %).</p>
+    <p data-desde="3">Probado en ${m.dias} días pasados, cada uno sin que el modelo lo hubiera visto. «Anunciada» quiere decir que alguno de los cálculos de 3 a 5 horas antes llegó al porcentaje. Entre paréntesis, el rango en que puede estar el valor (90 %).</p>
     ${ZONAS.map(([z, nombre]) => tabla(z, nombre, m.conTiempo[z], umbral))}${peores(m, umbral)}
     ${fiabilidad(m.fiabilidad)}
     ${enVivo(doc.comprobacion, doc.ventanas[3])}
     ${conPluviometros(umbral)}
-    <p class="tb-nota">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI.</p>`;
+    <p class="tb-nota" data-desde="3">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI.</p>`;
 }
