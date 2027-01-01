@@ -201,3 +201,30 @@ def test_mientras_se_envian_varios_no_se_pueden_retocar(abre):  # noqa: F811
     page.locator("form:has(#ti-pegar) button[type=submit]").click()
     expect(page.locator("#t-estado")).to_contain_text("Guardados 2 valores")
     assert libres == [False, False]
+
+
+def test_si_se_guardan_varios_y_falla_la_recarga_el_cuadro_no_queda_bloqueado(abre):  # noqa: F811
+    page, envios = abre("admin1"), []
+
+    def corta(r):
+        if r.request.method == "POST":
+            envios.append(1)
+            r.continue_()
+        elif envios:
+            r.abort()
+        else:
+            r.continue_()
+    page.route("**/api/tablero/registros**", corta)
+    page.get_by_text("Pegar varios a la vez").click()
+    page.locator("#ti-pegar").fill("Entorno; Zonas sin acceso; 3")
+    boton = page.locator("form:has(#ti-pegar) button[type=submit]")
+    with page.expect_event("requestfailed"):
+        boton.click()
+    expect(page.locator("#ti-pegar")).to_be_enabled()
+    expect(boton).to_be_enabled()
+    # Con la red de vuelta, guardar otra vez solo recarga la lista: lo que ya entró no se vuelve a enviar.
+    page.unroute("**/api/tablero/registros**")
+    page.on("request", lambda q: envios.append(1) if q.method == "POST" and "/registros" in q.url else None)
+    boton.click()
+    expect(page.locator("#t-estado")).to_contain_text("Guardados 1 valor")
+    assert len(envios) == 1

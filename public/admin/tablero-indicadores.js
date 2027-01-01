@@ -158,7 +158,8 @@ function pegarVarios(cx, registros, { alGuardar }) {
       await alGuardar(`Guardados ${filas.length} ${filas.length === 1 ? 'valor' : 'valores'}.`);
     } catch (e) {
       cx.falla(e, (texto) => { alerta.textContent = `${e.data?.conflictos ? CHOQUE : texto}${cuantoEntro(e)}`; });
-      guardar.disabled = area.disabled = false;
+    } finally {
+      guardar.disabled = area.disabled = false; // también si se guardó y lo que falló fue recargar la lista
     }
   }
   return h('details', { class: 'ti-varios' }, h('summary', {}, 'Pegar varios a la vez'), h('form', { onsubmit: guarda },
