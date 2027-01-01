@@ -5,7 +5,7 @@
 // que lo que no se explica se vea; y que un hueco no sea un cero.
 
 export const ESQUEMA = 'tablero-cadenas/1';
-export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'sin-dato'];
+export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'cuenta', 'sin-dato'];
 export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'precio', 'consumo'];
 /** Los cortes de la validación, fijados antes de probar ningún modelo (docs/tablero/cadenas/contrato.md). De todo el examen junto, la banda del
  *  80 % contiene de 75 a 85 de cada 100 valores reales; de un alimento solo, de 70 a 90; en las semanas de crisis, 65 o más. */
@@ -148,6 +148,12 @@ const PIDE = {
   estudio(e, donde) {
     exige(e.estudio?.cita && enlaceWeb(e.estudio.url), 'K3', `${donde} viene de un estudio y no dice cuál`);
     exige(/según/iu.test(e.frase), 'K5', `${donde} viene de un estudio y su frase no lo dice`);
+  },
+  /** Una cuenta con datos publicados: dice un costo y no cuánto se mueve un precio. Por eso no reparte un cambio ni da una curva, aunque lleve firma. */
+  cuenta(e, donde) {
+    exige(!e.efecto && e.centimos?.por10?.length === 2 && ordenados([0, ...e.centimos.por10]), 'K3', `${donde} es una cuenta y no trae sus céntimos en orden, o trae un efecto`);
+    exige(e.fuente?.cita && enlaceWeb(e.fuente.url) && firmado(e), 'K3', `${donde} es una cuenta y no dice con qué datos, o no la firmó quien la repitió`);
+    exige(/costo/iu.test(e.frase) && !CAUSA.test(e.frase), 'K5', `${donde} es una cuenta del costo y su frase no lo dice, o promete un cambio: «${e.frase}»`);
   },
   'sin-dato'(e, donde) {
     exige(!e.efecto, 'K3', `${donde} no tiene dato y trae una cifra`);

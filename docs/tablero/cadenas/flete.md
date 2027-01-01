@@ -67,7 +67,7 @@ El nombre de cada índice sale de una [lista anterior del INEI](https://www.inei
 |---|---|---|---|
 | Kilómetros | De 92 a 1 619 | `rutas-a-lima.csv`, la ruta más rápida de un mapa | Que los camiones usen otra |
 | Kilómetros por galón | 5,75 a 8,71 | Peor y mejor promedio de una flota de 18 tractos en Lima-Huancayo y Lima-Arequipa, ida y vuelta, agosto y noviembre de 2022 ([Acuña, UCV](https://repositorio.ucv.edu.pe/bitstream/handle/20.500.12692/110533/Acu%C3%B1a_VHM-SD.pdf?sequence=1)) | Es una sola empresa. Un camión chico gasta menos por kilómetro y más por tonelada |
-| Toneladas | 30 | Configuración T3S3 del MTC ([DS 020-2021](https://busquedas.elperuano.pe/dispositivo/NL/1962212-2), anexo III) | Viajes a media carga |
+| Toneladas | 30, y la frase lo dice | Configuración T3S3 del MTC ([DS 020-2021](https://busquedas.elperuano.pe/dispositivo/NL/1962212-2), anexo III) | Viajes a media carga o en un camión chico: uno de 10 toneladas que vuelve vacío gastaría cerca de 40 % más por kilo que el caso más caro, si rinde 12 km por galón (un supuesto de Validación, no un dato) |
 | Regreso | De nada a todo | Con otra carga o vacío | |
 | Precio | Con IGV o sin él | La empresa formal lo recupera | No cuenta la devolución de S/ 4 por galón que hubo en mayo y junio de 2026 |
 
@@ -84,4 +84,6 @@ Un diésel 46 % más caro, lo que va de febrero a hoy, son de 1,8 a 6,5 céntimo
 |---|---|---|
 | Un rango de 1 a 4 | «Con un rango así no se decide» | Aun el extremo caro son céntimos: la decisión no cambia. Y los porcentajes de la vuelta son exactos |
 | Solo el combustible | «El flete sube por más cosas» | Se dice, con el flete que se cobra al lado |
-| La palabra `estudio` | «La cuenta es suya, no de un estudio» | Los datos son del Ministerio y de una tesis, y la frase empieza con «Según». La palabra la decide Validación |
+| La palabra `estudio` | «La cuenta es suya, no de un estudio» | **Validación le dio la razón:** quien abra el decreto no encuentra esos céntimos, y `estudio` deja dibujar curvas que mueven un precio. Es una clase aparte, `cuenta`, que no mueve nada |
+| Decir la vuelta de Arequipa, +138 % | «Nadie midió ese viaje» | Validación repitió la cuenta y la firmó con tres condiciones: se dice «combustible de un viaje» y desde qué día, solo mientras esa vía esté cortada y la otra abierta, y no va en `juntos` |
+| El flete de S/ 17 000 de la dirigente | «Es lo que de verdad se paga» | No va en la pantalla: es una sola fuente y no dijo cuántas toneladas |

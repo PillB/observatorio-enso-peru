@@ -604,6 +604,13 @@ test('un dato lleva su unidad: los cortes no son grados ni una estimación', () 
   assert.match(alLado({ unidad: '°C de mínima', serie: [['2026-12-24', 21], ['2026-12-31', 22]], fuente: { institucion: 'Estimación propia' } }), /N: 22\u00a0°C, estimado, semana al 31 dic$/);
 });
 
+test('lo que no mueve el dibujo va al lado, sin medir o con su cuenta del costo; lo que se probó, no', () => {
+  const o = origen(), d = doc(o);
+  d.nodos.push(nodo('diesel', 'Diésel', [['2026-12-30', 21.1]]));
+  d.enlaces = ['sin-dato', 'cuenta', 'efecto', 'estudio'].map((evidencia) => ({ id: evidencia, de: 'diesel', a: 'precio-papa', evidencia }));
+  assert.deepEqual(prepara(d, o, AHORA).enlaces.map((e) => [e.evidencia, e.nodo.nombre]), [['sin-dato', 'Diésel'], ['cuenta', 'Diésel']]);
+});
+
 test('lo que nunca trajo un dato no ocupa lugar, y sin nada que poner no queda el título solo', () => {
   assert.equal(alLado({ unidad: 'mm', hoy: { valor: null } }), '');
 });

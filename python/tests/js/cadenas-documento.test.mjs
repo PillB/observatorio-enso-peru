@@ -206,6 +206,18 @@ test('un estudio se nombra, y lo que no tiene dato no trae cifra', () => {
   falla('K3', (d) => { d.enlaces[3].efecto = cifra(1, 2, 3, 4, 5); }, 'e4');
 });
 
+test('una cuenta dice un costo, con sus datos y su firma, y no reparte un cambio ni da una curva', () => {
+  const CUENTA = { id: 'e3', de: 'abasto', a: 'precio', signo: -1, evidencia: 'cuenta', firma: 'Validación, 1 de enero', rezago: { dias: 0 }, centimos: { por10: [0.5, 2.1] }, fuente: { cita: 'MTC', url: 'https://ejemplo.pe/e' },
+    frase: 'Un diésel 10 % más caro agrega entre 0,5 y 2,1 céntimos al costo de traer un kilo' };
+  const va = (cambia = {}) => (d) => { d.enlaces[2] = { ...CUENTA, ...cambia }; d.respuestas = d.respuestas.filter((r) => r.evidencia !== 'estudio'); };
+  assert.doesNotThrow(con(va()));
+  for (const mal of [{ efecto: cifra(1, 2, 3, 4, 5) }, { centimos: undefined }, { centimos: { por10: [2.1, 0.5] } }, { centimos: { por10: [-1, 2] } }, { centimos: { por10: [1] } }]) falla('K3', va(mal), 'sus céntimos en orden');
+  for (const mal of [{ fuente: undefined }, { fuente: { cita: 'MTC', url: 'ejemplo' } }, { firma: ' ' }]) falla('K3', va(mal), 'con qué datos');
+  for (const frase of ['Un diésel más caro agrega 2 céntimos a un kilo', 'Un diésel más caro sube el costo y el precio']) falla('K5', va({ frase }), 'cuenta del costo');
+  falla('K8', (d) => { va()(d); Object.assign(d.respuestas[0], { de: 'abasto', a: 'precio', evidencia: 'cuenta' }); }, 'cuál de los dos');
+  falla('K6', (d) => { va()(d); d.aportes[0].nodo = 'precio'; d.aportes[0].partes[0].de = 'abasto'; }, 'no está probado');
+});
+
 test('los aportes y lo que no se explica suman el cambio', () => {
   falla('K6', (d) => { d.aportes[0].sinExplicar = -5; }, 'suman -9.00');
   assert.doesNotThrow(con((d) => { d.aportes[0].sinExplicar = -6.1; }), 'el redondeo a una cifra cabe');

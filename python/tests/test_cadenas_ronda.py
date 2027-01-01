@@ -310,7 +310,7 @@ def test_la_ronda_dice_cuanto_pone_el_diesel_y_cuanto_mas_gasta_quien_da_la_vuel
     assert mundo.doc()["caminos"][0]["origenes"][0]["viaje"] == {
         "km": 200, "kmLarga": 300, "antes": {"fecha": "2026-02-04", "valor": 14.0}, "hoy": {"fecha": "2026-12-30", "valor": 21.0},
         "pct": {"via": 50, "diesel": 50, "extra": 25, "juntos": 125}, "centimos": {"via": [0.4, 1.7], "diesel": [0.4, 1.7], "juntos": [1.1, 4.1]}}
-    assert {e["evidencia"] for e in mundo.doc()["enlaces"] if e["de"] == "diesel"} == {"estudio"}
+    assert {e["evidencia"] for e in mundo.doc()["enlaces"] if e["de"] == "diesel"} == {"cuenta"}
 
 
 def test_sin_el_diesel_no_hay_vuelta_y_la_pagina_sigue(mundo):

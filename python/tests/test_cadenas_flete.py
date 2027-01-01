@@ -88,7 +88,7 @@ def test_el_comando_pesa_cada_origen_por_lo_que_mando_el_ultimo_anio(carpeta):
     sale = json.loads((carpeta / "sale.json").read_text(encoding="utf-8"))
     cebolla = next(e for e in sale["enlaces"] if e["id"] == "diesel>precio-cebolla")
     assert cebolla["km"] == 800 and cebolla["centimos"] == {"por10": [0.5, 1.9], "hoy": [5.1, 18.6]}
-    assert cebolla["frase"] == "Según lo que gasta un camión y los kilómetros que hace, un diésel 10 % más caro agrega entre 0,5 y 1,9 céntimos al costo de traer un kilo de cebolla"
+    assert cebolla["frase"] == "Con un camión de 30 toneladas, un diésel 10 % más caro agrega entre 0,5 y 1,9 céntimos al costo de traer un kilo de cebolla"
     assert sale["viajes"] == [{"lugar": "0401", "km": 1000, "kmLarga": 1500, "antes": {"fecha": "2026-02-04", "valor": 10}, "hoy": {"fecha": "2026-12-30", "valor": 20},
                                "pct": {"via": 50, "diesel": 100, "juntos": 200, "extra": 50}, "centimos": {"via": [1.6, 5.8], "diesel": [3.2, 11.6], "juntos": [6.4, 23.2]}}]
 

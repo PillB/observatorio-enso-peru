@@ -34,6 +34,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `asociacion` | 4 episodios o más y un rango de 95 % que deja fuera el cero, del mismo signo | Tiene que decir «suele», «van juntos», «coinciden» o «a la vez». Un verbo de causa detiene el dibujo |
 | `no-se-ve` | 4 episodios o más y un rango de 95 % que incluye el cero. Se midió y no se nota: es un resultado, y la pantalla dice qué tan grande podría ser | Tiene que decir «no se ve» |
 | `estudio` | La cita y su enlace | «según…» |
+| `cuenta` | Una cuenta del **costo** con datos publicados, no un efecto: sus céntimos en orden (`centimos.por10`), de dónde salen los datos (`fuente`) y la firma de quien la repitió. No reparte un cambio ni da una curva | Tiene que decir «costo». Un verbo de causa detiene el dibujo |
 | `sin-dato` | Nada, y no trae cifra | No trae frase ni sale en la pantalla. Lo que se cree y por qué falta va en `motivo`, que es para quien trabaja en esto |
 
 ### Las pruebas de un efecto
@@ -53,7 +54,7 @@ que falta no se dibuja.
 | K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a cuando se hizo el documento, un último precio que no dice de qué variedad es, un día suelto sin con qué compararse, o precios día por día que no dicen de qué variedad son |
 | K3 | Un vínculo que dice más de lo que probó, une algo que no está, o dos que unen lo mismo sin decir cada uno su sentido |
 | K4 | Rangos en desorden, un efecto que no se distingue de cero, o un signo que su cifra contradice |
-| K5 | Una frase de causa sobre algo que solo va junto, una que no dice que solo va junto, o un estudio que no se dice |
+| K5 | Una frase de causa sobre algo que solo va junto, una que no dice que solo va junto, o un estudio que no se dice, o una cuenta del costo que promete un cambio |
 | K6 | Aportes que no suman el cambio, o de una causa no probada hacia ese mismo nodo |
 | K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página. Y uno que calla lo que se vio después, o que se da por publicable cuando eso ya lo desmintió |
 | K8 | Un «qué pasaría» de un vínculo no probado ni publicado, que no dice de cuál de los dos sale, o con valores que nunca se vieron |

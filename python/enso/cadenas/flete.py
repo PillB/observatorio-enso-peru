@@ -25,7 +25,9 @@ RINDE, CARGA = (5.75, 8.71), 30
 REGRESO = (0, 1)
 #: La empresa formal recupera el IGV del diésel; la que no, no.
 IGV = 1.18
-ESTUDIO = {"cita": "MTC, valores referenciales de transporte de carga, DS 020-2021-MTC y DS 022-2025-MTC", "lugar": "Perú", "url": "https://busquedas.elperuano.pe/dispositivo/NL/1962212-2"}
+FUENTE = {"cita": "MTC, valores referenciales de transporte de carga, DS 020-2021-MTC y DS 022-2025-MTC", "url": "https://busquedas.elperuano.pe/dispositivo/NL/1962212-2"}
+#: Firma la cuenta, no cada cifra: cambian con el diésel del día. Si cambia un supuesto de arriba, se firma otra vez.
+FIRMA = "Validación, 1 de enero de 2027: la cuenta repetida a mano"
 DOCUMENTO = "docs/tablero/cadenas/flete.md"
 NOMBRES = {"papa": "papa", "cebolla": "cebolla", "limon": "limón", "tomate": "tomate", "zanahoria": "zanahoria"}
 SEMANAS = 52
@@ -117,9 +119,9 @@ def _dice(x: float) -> str:
 
 def enlace(alimento: str, km: float, diesel: float) -> dict:
     menos, mas = _afuera(centimos(km, diesel).por(0.1))
-    return {"id": f"diesel>precio-{alimento}", "de": "diesel", "a": f"precio-{alimento}", "signo": 1, "evidencia": "estudio", "rezago": {"dias": 0},
-            "frase": f"Según lo que gasta un camión y los kilómetros que hace, un diésel 10 % más caro agrega entre {_dice(menos)} y {_dice(mas)} céntimos al costo de traer un kilo de {NOMBRES[alimento]}",
-            "nota": "Es una cuenta del costo, no del precio", "centimos": {"por10": [menos, mas], "hoy": _afuera(centimos(km, diesel))}, "km": round(km), "estudio": ESTUDIO, "documento": DOCUMENTO}
+    return {"id": f"diesel>precio-{alimento}", "de": "diesel", "a": f"precio-{alimento}", "signo": 1, "evidencia": "cuenta", "firma": FIRMA, "rezago": {"dias": 0},
+            "frase": f"Con un camión de {CARGA} toneladas, un diésel 10 % más caro agrega entre {_dice(menos)} y {_dice(mas)} céntimos al costo de traer un kilo de {NOMBRES[alimento]}",
+            "nota": "Es una cuenta del costo, no del precio", "centimos": {"por10": [menos, mas], "hoy": _afuera(centimos(km, diesel))}, "km": round(km), "fuente": FUENTE, "documento": DOCUMENTO}
 
 
 def da_la_vuelta(p: str, hay: Mapping[tuple[str, int], Ruta]) -> bool:

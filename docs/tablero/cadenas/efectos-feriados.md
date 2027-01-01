@@ -31,7 +31,7 @@
 | E5 | Nunca cambia de signo sin una clase de feriado, un año o un alimento |
 | E6 | Contra lo normal del mes, calculado sin semanas de feriado, sale algo dentro del rango |
 | E7 | Igual sin el paro de noviembre de 2022 a febrero de 2023 |
-| E8 | 2026, cerrado: lo abre Validación una vez. Navidad de 2026 no entra, porque es la que se quiere leer |
+| E8 | 2026, cerrado: lo abre Validación una vez. Navidad de 2026 no entra, porque es la que se quiere leer. **Abierto el 1 de enero de 2027: no cambia nada** ([abajo](#2026-abierto-una-vez)) |
 
 **El rango** es el más ancho entre el sorteo y el remuestreo de casos. Manda el sorteo: varios feriados comparten vara, y remuestrear diría «hay efecto» 16 de cada 100 veces donde no hay nada.
 Cada calendario falso se queda con cerca de la mitad de los casos, así que el rango sale más ancho de lo justo.
@@ -109,6 +109,21 @@ El hilo de Datos contó aparte, sin ver esta página, cuánto entra al Gran Merc
 * **Por eso fin de año baja y los demás no.** Con Navidad se pierde cerca de un día y cuarto de carga. En los demás el mercado trabaja casi igual.
 * **Semana Santa no se ve en la semana** (−0,1 %): el miércoles entra 21 % más y el Viernes Santo, la mitad. Lo que cambia es el día, no cuánto llega.
 * Mediana de ocho años, de todos los alimentos juntos y de un solo mercado; aquí son cinco alimentos y todos los mayoristas.
+
+## 2026, abierto una vez
+
+Lo abrió Validación el 1 de enero de 2027, con su programa. De las ocho semanas con feriado, seis tienen semanas libres a los dos lados; las del 29 de junio y el 3 de agosto, no. Promedio de los cinco alimentos contra las semanas libres de al lado:
+
+| Semana del lunes | % | Qué feriado |
+|---|---|---|
+| 29 de diciembre de 2025 | −19,1 | Año Nuevo |
+| 27 de julio | −12,5 | Fiestas Patrias |
+| 27 de abril | −4,5 | 1 de mayo |
+| 30 de marzo | −2,9 | Semana Santa |
+| 5 de octubre | −0,9 | Combate de Angamos |
+| 20 de julio | +0,7 | Día de la Fuerza Aérea, antes de Fiestas Patrias |
+
+Lo que se escribió antes de abrirlo: solo un −8 o peor, o un +8 o más, en los feriados corrientes cambiaría algo. El 30 de marzo, el 27 de abril y el 5 de octubre dan **−2,8**; con el 20 de julio, −1,9. Sigue en «no se ve», fin de año y Fiestas Patrias siguen siendo los que bajan, y 2026 **ya está gastado**: no puede confirmar otra pregunta sobre feriados.
 
 ## Navidad de 2026
 
