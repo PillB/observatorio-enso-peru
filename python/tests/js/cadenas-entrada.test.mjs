@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const SITIO = new URL('../../../public/assets/', import.meta.url);
-const { aLaRuta, suRuta } = await import(new URL('js/tablero/cadenas/entrada.js', SITIO));
+const { aLaRuta, deDondeViene, suRuta } = await import(new URL('js/tablero/cadenas/entrada.js', SITIO));
 const lee = async (ruta) => JSON.parse(await readFile(new URL(ruta, SITIO), 'utf8'));
 
 test('cada alimento de la ruta se abre desde el suyo en «Alimentos», y los demás no ofrecen lo que no hay', async () => {
@@ -18,7 +18,12 @@ test('cada alimento de la ruta se abre desde el suyo en «Alimentos», y los dem
 });
 
 test('el nombre de un alimento que no está no se confunde con algo del lenguaje', () => {
-  for (const n of ['Pollo', 'constructor', '']) assert.equal(`${aLaRuta(n)}${suRuta(n)}`, '');
+  for (const n of ['Pollo', 'constructor', '']) assert.equal(`${aLaRuta(n)}${suRuta(n)}${deDondeViene(n)}`, '');
+});
+
+test('el enlace se nombra con lo que se ve, y en la tarjeta dice de qué alimento es', () => {
+  const lee = (e) => /aria-label="([^"]+)"[^>]*>([^<]+)</.exec(String(e)).slice(1);
+  assert.deepEqual([aLaRuta, suRuta, deDondeViene].map((f) => lee(f('Limón'))), [['Ruta de los alimentos: limón', 'Ruta de los alimentos'], ['De dónde viene: limón', 'De dónde viene'], ['De dónde viene el limón', 'De dónde viene el limón']]);
 });
 
 test('donde se lee que de algo llega menos a Lima se abre la ruta de ese mismo alimento, y las demás tarjetas no la ofrecen', async () => {

@@ -2,7 +2,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
-import { suRuta } from '../cadenas/entrada.js';
+import { deDondeViene } from '../cadenas/entrada.js';
 import { mapaPais } from '../mapa.js';
 import { enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
@@ -62,7 +62,7 @@ const LUGAR = { conjunto: 'Costo de alimentos básicos', riesgo: 'Alimento bási
 const LLEGA_MENOS = ['riesgo', 'envio'];
 function critica(c, doc) {
   const [que, nota] = DICE[c.tipo](c, doc);
-  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p><span data-desde="2">${nota}</span> ${LLEGA_MENOS.includes(c.tipo) ? suRuta(c.alimento) : ''} ${motivoDe(c)}</p></li>`;
+  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p><span data-desde="2">${nota}</span> ${LLEGA_MENOS.includes(c.tipo) ? deDondeViene(c.alimento) : ''} ${motivoDe(c)}</p></li>`;
 }
 /** Plegada, la tira dice en una sola línea quién está crítico: con ocho departamentos no cabría uno por línea. */
 function loCritico(doc) {

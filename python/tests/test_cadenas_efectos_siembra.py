@@ -7,12 +7,13 @@ import json
 from math import log
 from pathlib import Path
 
-import numpy as np
 import pytest
 
-from enso.cadenas import documento
-from enso.cadenas import efectos_siembra as s
-from enso.cadenas import efectos_siembra_panel as sp
+np = pytest.importorskip("numpy")
+
+from enso.cadenas import documento  # noqa: E402
+from enso.cadenas import efectos_siembra as s  # noqa: E402
+from enso.cadenas import efectos_siembra_panel as sp  # noqa: E402
 
 CAMPANAS = range(2000, 2025)
 SIERRA, DE_COSTA = ("08", "12", "21", "10"), ("15", "04")
