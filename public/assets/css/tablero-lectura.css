@@ -100,8 +100,9 @@
 /* En papel y en la sala, el de siempre: lo de «Con detalle» no sale, y lo demás, entero. */
 html:not([data-texto='4']) [data-desde='4'] { display: none !important; }
 @media screen {
-  html[data-texto='1'] :is([data-desde='2'], [data-desde='3']):not([data-todo] *),
-  html[data-texto='2'] [data-desde='3']:not([data-todo] *) { display: none !important; }
+  /* Lo plegado que la persona abre se lee entero: abrirlo ya es pedirlo. El que llega abierto lleva ``data-abierto`` y sí obedece. */
+  html[data-texto='1'] :is([data-desde='2'], [data-desde='3']):not([data-todo] *, details[open]:not([data-abierto]) *),
+  html[data-texto='2'] [data-desde='3']:not([data-todo] *, details[open]:not([data-abierto]) *) { display: none !important; }
   html[data-texto='1'] .tb-dialogo:not([data-todo]):has(:is([data-desde='2'], [data-desde='3'])) .tb-ver-todo,
   html[data-texto='2'] .tb-dialogo:not([data-todo]):has([data-desde='3']) .tb-ver-todo { display: inline-block; }
 }

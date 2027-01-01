@@ -285,7 +285,7 @@ class Pagina {
   di(texto) { const voz = this.caja.ownerDocument.getElementById('anuncio'); if (voz && texto) voz.textContent = texto; }
 
   dibujaAgrega() {
-    this.pon('.to-agrega', html`<details ${this.propio.lugares.length ? '' : html`open`}><summary>Agregar un lugar</summary>
+    this.pon('.to-agrega', html`<details ${this.propio.lugares.length ? '' : html`open data-abierto`}><summary>Agregar un lugar</summary>
       <p class="to-ajuste"><label>Departamento <select id="to-lista-dep"><option value="">Elija…</option>${departamentos(this.dep)}</select></label>
         <label>Negocio, colegio, pueblo… <input id="to-busca" type="search" autocomplete="off" placeholder="p. ej. mercado Sullana"></label></p>
       <div class="to-hallados" aria-live="polite"></div>

@@ -47,6 +47,10 @@ Cómo podría estar mal:
 5. Una ventana queda sin su explicación justo para quien la abrió para leerla. Trade-off T1861.
 6. Lo escondido se descarga igual. Trade-off T1862.
 7. La red no ve un texto que llega entero en una variable. Trade-off T1863.
+8. Con «Esencial» el mapa callaba qué peligro no se pudo leer («Falta: posible huaico y ríos.»), y parecía completo. Fixed: cada capa separa
+   `nota` (lo que falta, siempre a la vista) de `explica` (desde «Breve»), `test_con_esencial_el_mapa_sigue_diciendo_lo_que_falta`.
+9. Un plegable se abría vacío con poco texto. Fixed: lo plegado que la persona abre se lee entero; el que llega abierto lleva `data-abierto`
+   y obedece el control, `test_lo_plegado_que_se_abre_se_lee_con_poco_texto`.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|

@@ -385,7 +385,8 @@ const botonesMapa = (m) => [
 ].filter(Boolean);
 /** En «Con detalle», debajo del mapa: qué quiere decir su capa. En los demás niveles sigue al tocar un nivel de la leyenda. */
 const queMuestra = (id) => (seExplica(id) ? html`<p class="tb-nota tb-que-muestra" data-desde="4">${explicaCifra(id).lineas.map(([que, dice]) => html`<b>${que}</b> ${dice} `)}</p>` : '');
-const notaMapa = (m, ahora) => html`<span class="tb-nota">${[m.capa.quien, m.capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')} ${deCuandoCapa(m.capa, ahora)} ${m.falta || ''}${m.capa.nota ? html` <span data-desde="2">${m.capa.nota}</span>` : ''}</span>${queMuestra(m.capa.id)}`;
+/** ``nota``: lo que falta, lo atrasado o lo que no tiene lugar; se lee en todos los niveles de texto. ``explica``: desde «Breve». */
+const notaMapa = (m, ahora) => html`<span class="tb-nota">${[m.capa.quien, m.capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')} ${deCuandoCapa(m.capa, ahora)} ${m.falta || ''} ${m.capa.explica ? html`<span data-desde="2">${m.capa.explica}</span> ` : ''}${m.capa.nota || ''}</span>${queMuestra(m.capa.id)}`;
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'peores' } = {}) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y${CAPAS[m.capa.id]?.tema === 'enfermedades' ? ' tb-de-salud' : ''}"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>

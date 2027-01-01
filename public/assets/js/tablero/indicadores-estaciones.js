@@ -25,7 +25,7 @@ export function dePluviometros(doc, ahora) {
     ir: { href: '#/detalle/lluvia', texto: 'Detalle' },
     cuerpo: () => html`<p data-desde="3">Marcan cero en días en que, por el satélite y las estaciones vecinas, lo más probable era que lloviera.</p>
       ${dudosos.length ? tabla(['Estación', 'Por qué se duda'], dudosos.map((e) => html`<tr><th scope="row">${nombre(e)}<br><span class="tb-fuente">${lugar(e)}</span></th><td><b>${DUDA[e.estado]}.</b> ${e.texto}</td></tr>`)) : html`<p>Ninguno en esta revisión.</p>`}
-      <p data-desde="2">De ${fmtNumber(sinJuicio)} no se sabe: ${fmtNumber(de('sin_datos'))} sin datos y ${fmtNumber(de('sin_prueba'))} sin días de lluvia. Los otros ${fmtNumber(de('mide_lluvia'))} registran lluvia.</p>
+      <p data-desde="1">De ${fmtNumber(sinJuicio)} no se sabe: ${fmtNumber(de('sin_datos'))} sin datos y ${fmtNumber(de('sin_prueba'))} sin días de lluvia. Los otros ${fmtNumber(de('mide_lluvia'))} registran lluvia.</p>
       <p class="tb-fuente" data-desde="1">Lluvia publicada hasta el ${fechaCorta(doc.hasta)}; revisión: ${hora(doc.generadoEn, ahora)}. Fuentes: ${doc.fuentes.join('; ')}.</p>`,
   }];
 }

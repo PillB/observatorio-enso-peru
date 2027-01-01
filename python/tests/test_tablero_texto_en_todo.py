@@ -180,6 +180,34 @@ def test_una_ventana_con_poco_texto_ofrece_verlo_todo_y_la_siguiente_vuelve_a_lo
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["#/publico/alimentos", "#/publico/combustibles", "#/publico/tormentas"])
+def test_lo_plegado_que_se_abre_se_lee_con_poco_texto(abre, dia_29, ruta):  # noqa: F811
+    """Abrir un plegable ya es pedir lo que lleva: con «Esencial» salía vacío, y ahí no hay «Ver todo el texto»."""
+    page, _ = abre(dia_29, ahora=EL_29)
+    _va(page, ruta)
+    page.evaluate(PON, 1)
+    vacios = page.evaluate("""() => { const l = [...document.querySelectorAll('#publica details')].filter((d) => d.checkVisibility() && d.textContent.length > d.querySelector('summary').textContent.length + 5);
+      for (const d of l) d.open = true;
+      return [l.length, l.filter((d) => d.innerText.trim().length <= d.querySelector('summary').innerText.trim().length + 5).map((d) => d.querySelector('summary').innerText)]; }""")
+    assert vacios[0] and not vacios[1], vacios
+
+
+@pytest.mark.browser
+def test_con_esencial_el_mapa_sigue_diciendo_lo_que_falta(abre, dia_29):  # noqa: F811
+    """Un color sin decir qué peligros no se pudieron leer parece completo."""
+    docs = json.loads(json.dumps(dia_29))
+    for i in docs["externo"]["indicadores"]:
+        if i["dimension"] in ("quebradas", "rios"):
+            i |= {"valor": None, "nivel": None, "datosHasta": None, "estado": "sin_dato", "motivo": "SENAMHI: no respondió a tiempo"}
+    page, _ = abre(docs, ahora=EL_29)
+    page.evaluate(PON, 1)
+    mapa = page.locator("[data-seccion='mapa']")
+    mapa.locator("[data-capa='grave']").first.click()
+    falta = mapa.get_by_text("Falta: posible huaico y ríos.")
+    assert falta.is_visible()
+
+
+@pytest.mark.browser
 def test_con_detalle_abre_los_metodos_y_explica_el_mapa(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, ahora=EL_29)
     que = page.locator(".tb-que-muestra")
