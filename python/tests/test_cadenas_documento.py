@@ -60,7 +60,7 @@ def carpeta(tmp_path):
     return tmp_path
 
 
-def _clima(carpeta, noches, hectareas=(1, 1, 1, 1, 1)):
+def _clima(carpeta, noches, hectareas=(1, 1, 1, 1)):
     """``noches``: provincia, lunes y °C. La máxima va también, en otra serie, para que confundirlas se note."""
     _escribe(carpeta / calor.TEMPERATURA, [[serie, lugar, lunes, grados + mas, lunes] for lugar, lunes, grados in noches
                                            for serie, mas in ((calor.SERIE, 0), (calor.SERIE.replace("minima", "maxima"), 10))])
@@ -315,10 +315,10 @@ def test_el_calor_de_los_valles_solo_se_pregunta_de_lo_que_sale_de_ahi(lima, hay
 # --- El calor en los valles de la región Lima ------------------------------------------------------------------------------
 
 def test_las_noches_pesan_por_hectareas_y_no_mezclan_la_maxima_ni_la_sierra(tmp_path):
-    """Un valle con seis hectáreas a 25 °C y cuatro con una a 20: 23 °C. Oyón (1507), con miles de hectáreas a 3 °C, no es de la costa."""
-    _clima(tmp_path, [("1501", LUNES, 20.0), ("1502", LUNES, 25.0), ("1505", LUNES, 20.0), ("1506", LUNES, 20.0), ("1508", LUNES, 20.0), ("1507", LUNES, 3.0)],
-           hectareas=(1, 6, 1, 1, 1))
-    assert calor.noches(tmp_path) == {LUNES: pytest.approx(23.0)}
+    """Un valle con siete hectáreas a 25 °C y tres con una a 20: 23,5 °C. Oyón (1507), a 3 °C, y Huaura (1508), que mezcla valle y altura, no cuentan."""
+    _clima(tmp_path, [("1501", LUNES, 20.0), ("1502", LUNES, 25.0), ("1505", LUNES, 20.0), ("1506", LUNES, 20.0), ("1508", LUNES, 14.0), ("1507", LUNES, 3.0)],
+           hectareas=(1, 7, 1, 1))
+    assert calor.noches(tmp_path) == {LUNES: pytest.approx(23.5)}
 
 
 def test_la_semana_en_que_falta_un_valle_no_sale(tmp_path):
@@ -332,7 +332,7 @@ def test_sin_los_valles_o_sin_sus_hectareas_falla_con_el_nombre(tmp_path):
     with pytest.raises(ValueError, match=f"no trae {calor.SERIE}"):
         calor.noches(tmp_path)
     (tmp_path / calor.HECTAREAS).write_text("lugar,alimento,hectareas_2012\n1501,papa,3\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="no trae la papa de 1502, 1505, 1506, 1508"):
+    with pytest.raises(ValueError, match="no trae la papa de 1502, 1505, 1506"):
         calor.noches(tmp_path)
 
 

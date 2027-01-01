@@ -92,7 +92,9 @@ def percentiles(lluvia: np.ndarray, c: Calendario, cuales: Sequence[int] = (MODE
 
 
 def categorias(lluvia: np.ndarray, dano: np.ndarray, c: Calendario) -> np.ndarray:
-    """(semana, lugar, 2) en 0 y 1: muy lluviosa y que hace daño; más que lo usual sin llegar a eso."""
+    """(semana, lugar, 2) en 0 y 1: muy lluviosa y que hace daño; más que lo usual sin llegar a eso. Una semana sin dato no es una semana seca."""
+    if not (np.isfinite(lluvia).all() and np.isfinite(dano).all()):
+        raise ValueError(f"faltan {np.count_nonzero(~np.isfinite(lluvia))} semanas de lluvia y {np.count_nonzero(~np.isfinite(dano))} cantidades de daño")
     p = percentiles(lluvia, c)
     alta = (lluvia > p[ALTA]) & (lluvia >= np.maximum(dano, PISO_MM))
     media = ~alta & (lluvia > p[MODERADA]) & (lluvia > 0)

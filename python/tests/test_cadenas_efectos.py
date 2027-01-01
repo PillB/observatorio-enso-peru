@@ -63,6 +63,13 @@ def test_medido_como_cambio_desde_la_semana_anterior_da_lo_mismo_y_esa_semana_no
     assert lp.resumenes(antes, desde=-1)["previas"].valor == 10 and lp.resumenes(antes)["previas"].valor == pytest.approx(50 / 6)
 
 
+def test_una_causa_que_nunca_ocurre_detiene_la_cuenta():
+    """Daba un cero exacto con un rango de cero a cero, y eso pasaba por «las dos fuentes coinciden»."""
+    p = _panel()
+    with pytest.raises(ValueError, match="no ocurre ninguna vez"):
+        lp.respuesta(p._replace(causa=p.causa * [0, 1]))
+
+
 def test_una_semana_sin_dato_se_queda_fuera_y_no_mueve_el_resultado():
     p = _panel()
     p.resultado[40:60, 2] = np.nan
@@ -238,6 +245,14 @@ def test_muy_lluviosa_pide_percentil_y_cantidad_y_lo_demas_va_aparte():
     assert cat[referencia, 0, 0].mean() == pytest.approx(0.05, abs=0.02)
     assert cat[:, 1, 0].sum() == 0 and cat[referencia, 1, 1].mean() == pytest.approx(0.25, abs=0.03)
     assert (cat.sum(-1) <= 1).all()
+
+
+@pytest.mark.parametrize("hueco,dano", [(True, 30.0), (False, np.nan)])
+def test_sin_dato_de_lluvia_o_de_dano_no_se_dice_que_estuvo_seco(hueco, dano):
+    mm = np.ones((SEMANAS, 1))
+    mm[-1] = np.nan if hueco else 1
+    with pytest.raises(ValueError, match="faltan"):
+        panel.categorias(mm, np.array([dano]), panel.calendario(2557, SEMANAS))
 
 
 def test_en_el_desierto_una_llovizna_no_cuenta():

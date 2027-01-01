@@ -171,8 +171,9 @@ def carpeta(tmp_path_factory):
     return datos
 
 
-@pytest.mark.parametrize("bajas,solo,pasa", [(False, None, 1.0), (True, None, -0.5), (False, "tomate", 1.0), (True, "papa", -0.5)])
+@pytest.mark.parametrize("bajas,solo,pasa", [(False, None, 1.0), (True, None, 0.5), (False, "tomate", 1.0), (True, "papa", 0.5)])
 def test_devuelve_cuanto_pasa_de_un_alza_y_de_una_baja(carpeta, bajas, solo, pasa):
+    """Las dos con el mismo signo: soles que sube por cada sol que sube, y soles que baja por cada sol que baja."""
     e = enlaces.encargo_precios(carpeta, bajas, azar.Azar((), np.empty((0, 0)), np.empty((0, 0))), solo)
     # La tolerancia es la de los cambios de mes: el efecto fijo de estación los quita solo en promedio.
     assert juicio.mide(e.panel, e.medida).valor == pytest.approx(pasa, abs=0.02)
@@ -203,6 +204,7 @@ def test_por_dias_cuenta_visitas(carpeta):
     assert list(dias)[:5] == [0, 2, 5, 7, 9]
     # Medio sol el mismo lunes y el otro medio el lunes siguiente.
     assert [dias[d].valor for d in (0, 5, 7, 14)] == pytest.approx([0.5, 0.5, 1, 1], abs=0.03)
+    assert enlaces.por_dias(carpeta, True)[7].valor == pytest.approx(0.5, abs=0.03)
 
 
 def test_cada_alimento_cuenta_sus_saltos_y_juntos_valen_los_del_que_menos_tiene():
@@ -220,6 +222,20 @@ def test_otras_campanias_mueve_campanias_enteras_de_cada_alimento():
         assert (sale[:, :, 0] % 10 == np.arange(3)).all()
         assert (sale[:, :, 0] // 10 != campania[:, None]).all()
         assert all(len(np.unique(sale[campania == k, u, 0])) == 1 for k in range(1, 6) for u in range(3))
+
+
+def test_la_ultima_semana_del_anio_esta_entera_aunque_la_serie_traiga_un_solo_dia(tmp_path):
+    """La lluvia trae una fecha por semana, la del lunes. Con la regla de «semana sin terminar» la última salía vacía, y con ella toda la comparación."""
+    lluvia = ("lluvia.total.imerg", "1501")
+    _escribe(tmp_path / "x.csv.gz", [(*lluvia, date(2025, 12, 15), 3.0), (*lluvia, date(2025, 12, 22), 7.0), (*lluvia, date(2025, 12, 29), 99.0), (*lluvia, date(2026, 1, 5), 99.0)])
+    assert enlaces.lee_solo(tmp_path / "x.csv.gz", [lluvia]).de(*lluvia).tolist() == [3.0, 7.0]
+
+
+def test_de_dos_versiones_de_un_dia_vale_la_ultima_aunque_se_publicara_despues(tmp_path):
+    clave = ("ingreso.papa", "lima-mayor")
+    with gzip.open(tmp_path / "x.csv.gz", "wt", encoding="utf-8") as f:
+        f.write("serie,lugar,fecha,valor,publicado\n" + "".join(f"{clave[0]},{clave[1]},2025-12-{d},{v},{p}\n" for d in range(22, 29) for v, p in ((20, "2026-03-01"), (10, "2025-12-29"))))
+    assert enlaces.lee_solo(tmp_path / "x.csv.gz", [clave]).de(*clave).tolist() == [140.0]
 
 
 def test_una_serie_que_cambio_de_nombre_detiene_la_cuenta_y_2026_no_se_lee(tmp_path):

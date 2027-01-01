@@ -404,11 +404,14 @@ test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice d
   const otra = (desvio, desvioRestringido) => c((_, l) => { Object.assign(l[0], { desvio, desvioRestringido }); });
   assert.doesNotThrow(con(otra('abierto', 3)));
   for (const mal of [['no-hay', 3], ['abierto', 0], ['abierto', 1.5]]) falla('K11', otra(...mal), 'otra ruta');
-  const pesa = (i, ahora) => c((_, l) => { l[i].ahora = ahora; });
-  for (const bien of [0, 13.2, 100]) assert.doesNotThrow(con(pesa(0, bien)));
-  for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
   falla('K11', (d) => { d.caminos.push(d.caminos[0]); }, 'dos veces');
   falla('K1', (d) => { delete d.caminos; }, 'caminos');
+});
+
+test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombre', () => {
+  const pesa = (i, ahora) => (d) => { d.caminos[0].origenes[i].ahora = ahora; };
+  for (const bien of [0, 13.2, 100]) assert.doesNotThrow(con(pesa(0, bien)));
+  for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
