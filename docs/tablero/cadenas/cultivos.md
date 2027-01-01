@@ -251,6 +251,20 @@ De 2019 a 2026 solo 2023 y 2026 tuvieron noches así; 2023 no la desmintió (34 
 
 Comprobado con el boletín de verdad: se le quitaron a la historia setiembre y octubre de 2026, los volvió a leer de la página y las 24 cifras salieron iguales.
 
+## Una apuesta escrita antes: el arroz de Piura
+
+Escrita el 1 de enero de 2027. Importa porque el arroz es lo más barato que se come en lugar de la papa ([sustitutos.md](sustitutos.md)).
+
+El canal que riega el Medio y Bajo Piura está casi seco desde el 8 de diciembre de 2026 (1,9 m³/s el día 29, contra unos 15 de lo corriente), porque la toma de Poechos
+[se tapó con barro y ramas](https://diariocorreo.pe/edicion/piura/no-hay-agua-para-la-poblacion-declaran-en-emergencia-el-sistema-chira-piura-por-obstruccion-de-captacion-en-poechos-noticia/). De enero a marzo se siembra casi
+todo el arroz grande de Piura: de 29 187 a 40 888 ha en los nueve años de 2017 a 2025 (cifra de cierre; promedio, 36 560). La junta de usuarios
+[dice que no se sembrarán unas 11 000](https://eltiempo.pe/local/lluvias-dejan-sin-trabajo-a-21-mil-agricultores/).
+
+* **Se apuesta:** de enero a marzo de 2027 se sembrarán **menos de 29 000 ha**, cerca de 25 600.
+* **Se pierde** si la cifra de cierre llega a 29 187 o más. También si el canal vuelve en enero: entonces la apuesta no prueba nada y se dice así.
+* **Manda la cifra de cierre,** que sale en 2028. La primera, de mayo de 2027, no basta: en 2020 dijo 15 224 y se corrigió a 33 899.
+* No sale en la pantalla.
+
 ## Deslizamientos
 
 `cultivos_umbral.py` trae desde cuántos milímetros por semana son probables, por región: un [estudio del SENAMHI](https://nhess.copernicus.org/articles/23/1191/2023/) con 377 casos del Perú.
