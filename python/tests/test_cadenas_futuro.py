@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import shutil
 from datetime import date, timedelta
 
 import pytest
@@ -67,6 +68,20 @@ def test_un_reporte_se_corre_entero_y_su_serie_sigue_donde_estaba():
     sale = f.movida(parte, D("2027-01-04"))
     assert sale["nodos"][0]["hoy"]["fecha"] == "2027-01-03" and sale["caminos"][0]["cortes"][0] == {"desde": "2027-01-01", "que": "huaico"}
     assert sale["nodos"][0]["serie"] == [["2026-12-30", 14], ["2026-12-31", 22], ["2027-01-01", 22], ["2027-01-02", 22], ["2027-01-03", 22]]
+
+
+def test_cada_fuente_de_verdad_tiene_como_adelantarse(tmp_path):
+    """El 1 de enero, tres que llegaron después (ENFEN y los dos informes del INEI) detenían el ensayo del lunes con «KeyError: nodos»."""
+    hoy, partes = D("2027-01-04"), tmp_path / "partes"
+    shutil.copytree(f.cadenas_refresca.FIJOS / "partes", partes)
+    for ident in ("vias", "diesel"):
+        (partes / f"{ident}.json").write_text(json.dumps({"nodos": [{"id": ident, "hoy": {"valor": 1, "fecha": "2026-12-31"}}]}), encoding="utf-8")
+    with f.httpx.Client(transport=f.httpx.MockTransport(f._sin_red)) as cliente:
+        fuentes = f.cadenas_refresca.otras(cliente, tmp_path, hoy)
+    mundo = f.Mundo(tmp_path, [], hoy)
+    hasta = {x.id: x.hasta(mundo._otra(x, hoy).lee()) for x in fuentes if x.id not in r.ENTERAS}
+    assert hasta.pop("vias") == hasta.pop("diesel") == "2027-01-03"
+    assert hasta and hasta == {x: next(y for y in fuentes if y.id == x).hasta(json.loads((partes / f"{x}.json").read_text(encoding="utf-8"))) for x in hasta}
 
 
 def _adelantadas(mundo, hoy):  # noqa: F811
