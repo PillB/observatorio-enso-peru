@@ -2,7 +2,7 @@
 
 Archivo generado por `python -m tools.build_registry`: no se edita a mano. Las causas son las de `python/enso/causas.py`.
 
-Medición más reciente: 2026-12-31. De 231 direcciones del registro, 203 responden fuera del Perú o se leen como lector de feeds, 20 solo responden en el Perú y 8 fallan por otra causa.
+Medición más reciente: 2026-12-31. De 233 direcciones del registro, 203 responden fuera del Perú o se leen como lector de feeds, 20 solo responden en el Perú y 10 fallan por otra causa.
 
 ## Solo responden en el Perú
 
@@ -34,6 +34,8 @@ Medición más reciente: 2026-12-31. De 231 direcciones del registro, 203 respon
 | Fuente | Causa | Ruta que se usa | Respondió bien | A quién le toca |
 |---|---|---|---|---|
 | [Prensa Chalaca](https://prensachalaca.com/feed/) | no respondió bien y falta saber por qué | corrida de GitHub, n8n | 2026-12-31 desde GitHub | la próxima medición: medirla desde el Perú |
+| [Emergencias en las vías nacionales: lugar, kilómetro y estado del paso](https://wsgcv.proviasnac.gob.pe/emergenciavial/EmergenciaVial/GetEmergenciaList?fecha=&idDepartamento=&idZonal=&idCondicionTransito=&idEvento=&idTipoAdministracion=1_2_4_5_6) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
+| [Eventos en las vías: lugar y estado](https://wssaecoe.mtc.gob.pe/api/ObtenerVialesMapa) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
 | [Wayback Machine: índice de notas de 1997-98](https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json) | su servidor falló o no terminó de responder | recolector del Perú | 2026-12-31 desde el Perú | nadie por ahora: esperar la siguiente corrida; si sigue así tres días, revisar la fuente |
 | [Catálogo de la BNP](https://www.bnp.gob.pe/colecciones/catalogo/) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
 | [INDECI: compendios estadísticos e informes de emergencia desde 2003](https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
@@ -79,5 +81,5 @@ Rechazaron un pedido alguna vez y hoy se usa otra ruta. Vienen de `registry/cand
 - **Marina, DHN: copia de los comunicados del ENFEN.** Sus PDF muestran una comprobación de robots desde n8n y desde el Perú, con nuestro nombre (28 de diciembre). La lista abre; los PDF no.
 - **Perú21.** Descartado por un 403 «a servidores», sin anotar desde dónde ni con qué nombre. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita): la nota más nueva era del 28 de diciembre. Falta medirlo con el recolector, que no es un navegador.
 - **ReliefWeb.** Su RSS respondió 202 con una comprobación de robots; su API pide registrarse. Registrarse en su API es una decisión del propietario.
-- **Provías Nacional, visor de emergencia vial.** Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector.
-- **MTC, visor de emergencias viales.** Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector.
+- **Provías Nacional, visor de emergencia vial.** Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector. La lista de puntos que carga ya está en el registro: provias-emergencias-viales.
+- **MTC, visor de emergencias viales.** Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector. La lista de puntos que carga ya está en el registro: mtc-eventos-viales.

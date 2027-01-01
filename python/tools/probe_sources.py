@@ -342,6 +342,9 @@ def _direcciones(reg: dict, solo: list[str]) -> tuple[set, list]:
     def de(fuentes):
         return {u for s in fuentes for u in [s["url"], *s.get("alt_urls", [])]}
 
+    # Un id mal escrito no mediría nada y la corrida saldría bien.
+    if faltan := set(solo) - {s["id"] for s in reg["sources"]}:
+        raise SystemExit("no están en el registro: " + ", ".join(sorted(faltan)))
     todas = de(reg["sources"]) | {c["url"] for c in reg["candidatas"]}
     return todas, sorted(de(s for s in reg["sources"] if s["id"] in solo) if solo else todas)
 
@@ -356,11 +359,11 @@ def main(argv=None) -> int:
     ap.add_argument("--import-vantage", default="n8n",
                     help="desde dónde corrió esa validación, p. ej. n8n-aws o n8n-actions-azure (n8n.yml)")
     ap.add_argument("--no-probe", action="store_true", help="solo importar mediciones")
-    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--only", nargs="*", default=[], help="solo estas fuentes, por su id")
     ap.add_argument("--out", type=Path, default=registry.REACHABILITY)
     a = ap.parse_args(argv)
     reg = registry.build(reach={})
-    every, urls = _direcciones(reg, a.only or [])
+    every, urls = _direcciones(reg, [] if a.no_probe else a.only)
     data = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"urls": {}}
     data["urls"] = {u: registry._groups(e) for u, e in data.get("urls", {}).items()}
     measured = {} if a.no_probe else probe(urls, a.vantage, expect=_expects(reg))

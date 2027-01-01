@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-31T04:22:12+00:00",
+ "generated_at": "2026-12-31T19:33:04+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -11560,6 +11560,102 @@
    "by_url": {
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0/query?where=FECHA+%3E%3D+timestamp+%272026-06-01+00%3A00%3A00%27&f=json&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22IDE_SINPAD%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22FECHA%22%2C%22outStatisticFieldName%22%3A%22ultima%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SFALLE%22%2C%22outStatisticFieldName%22%3A%22sfalle%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDESA%22%2C%22outStatisticFieldName%22%3A%22sdesa%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SLESI%22%2C%22outStatisticFieldName%22%3A%22slesi%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDAMNI%22%2C%22outStatisticFieldName%22%3A%22sdamni%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SAFECTA%22%2C%22outStatisticFieldName%22%3A%22safecta%22%7D%5D": {
      "status": "geoblocked",
+     "channels": [
+      "peru-server"
+     ],
+     "robots": "allowed"
+    }
+   }
+  },
+  {
+   "id": "provias-emergencias-viales",
+   "group": "vias",
+   "name": "Emergencias en las vías nacionales: lugar, kilómetro y estado del paso",
+   "institution": "Provías Nacional",
+   "url": "https://wsgcv.proviasnac.gob.pe/emergenciavial/EmergenciaVial/GetEmergenciaList?fecha=&idDepartamento=&idZonal=&idCondicionTransito=&idEvento=&idTipoAdministracion=1_2_4_5_6",
+   "expect": "json",
+   "method": "hidden-api",
+   "kind": "dataset",
+   "home": "https://wsgcv.proviasnac.gob.pe/emergenciavial",
+   "alt_urls": [],
+   "hazards": [],
+   "interval_minutes": 1440,
+   "needs_browser": false,
+   "archive": true,
+   "notes": "la lista que carga su mapa; no trae el código de la vía; la lee enso.vias_puntos, aún sin mostrarse en el tablero",
+   "tier": 3,
+   "geoblock": {
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
+    "open_from": [],
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
+    "peru": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
+    "n8n": null
+   },
+   "channels": [
+    "peru-server"
+   ],
+   "geoblocked": true,
+   "by_url": {
+    "https://wsgcv.proviasnac.gob.pe/emergenciavial/EmergenciaVial/GetEmergenciaList?fecha=&idDepartamento=&idZonal=&idCondicionTransito=&idEvento=&idTipoAdministracion=1_2_4_5_6": {
+     "status": "suspected-geoblock",
+     "channels": [
+      "peru-server"
+     ],
+     "robots": "allowed"
+    }
+   }
+  },
+  {
+   "id": "mtc-eventos-viales",
+   "group": "vias",
+   "name": "Eventos en las vías: lugar y estado",
+   "institution": "MTC",
+   "url": "https://wssaecoe.mtc.gob.pe/api/ObtenerVialesMapa",
+   "expect": "json",
+   "method": "hidden-api",
+   "kind": "dataset",
+   "home": "https://saecoe.mtc.gob.pe/visor",
+   "alt_urls": [],
+   "hazards": [],
+   "interval_minutes": 1440,
+   "needs_browser": false,
+   "archive": true,
+   "notes": "la lista que carga su mapa; no trae fecha ni vía, y el detalle de cada evento no se pide porque trae nombres y correos; la lee enso.vias_puntos, aún sin mostrarse en el tablero",
+   "tier": 3,
+   "geoblock": {
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
+    "open_from": [],
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
+    "peru": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
+    "n8n": null
+   },
+   "channels": [
+    "peru-server"
+   ],
+   "geoblocked": true,
+   "by_url": {
+    "https://wssaecoe.mtc.gob.pe/api/ObtenerVialesMapa": {
+     "status": "suspected-geoblock",
      "channels": [
       "peru-server"
      ],

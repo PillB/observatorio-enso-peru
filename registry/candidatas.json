@@ -157,7 +157,7 @@
    "sonda": true,
    "ruta": "reporte diario del MTC",
    "respaldo": "registro a mano con el enlace del visor",
-   "nota": "Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector."
+   "nota": "Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector. La lista de puntos que carga ya está en el registro: provias-emergencias-viales."
   },
   {
    "id": "mtc-visor",
@@ -168,7 +168,7 @@
    "sonda": true,
    "ruta": "reporte diario del MTC",
    "respaldo": "registro a mano con el enlace del visor",
-   "nota": "Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector."
+   "nota": "Desde la nube se corta la conexión o se agota el tiempo. El 30 de diciembre, a las 22:28 de Lima, abrió en un navegador Chrome en el Perú que llevaba nuestro nombre (una visita). Parece que solo responde en el Perú: falta medirlo con el recolector. La lista de puntos que carga ya está en el registro: mtc-eventos-viales."
   }
  ]
 }

@@ -21,6 +21,10 @@ name: probe-sources
 
 on:
   workflow_dispatch:
+    inputs:
+      solo:
+        description: 'Medir solo estas fuentes (sus id en el registro, separados por espacios). Vacío: todas'
+        default: ''
   schedule:
     - cron: '17 9 * * 1'
   push:
@@ -71,11 +75,15 @@ jobs:
           ls -l /tmp/n8n-index.json 2>/dev/null || echo "sin índice de n8n todavía"
       - name: Probe and rebuild the registry
         working-directory: python
+        env:
+          # Para medir una fuente nueva sin volver a pedirle nada a las demás.
+          SOLO: ${{ inputs.solo }}
         run: |
           args=""
           [ -s /tmp/peru-index.json ] && args="--peru-index /tmp/peru-index.json"
           [ -s /tmp/n8n-index.json ] && args="$args --n8n-index /tmp/n8n-index.json"
-          python -m tools.probe_sources $args
+          read -ra solo <<< "$SOLO"
+          python -m tools.probe_sources $args ${solo[@]:+--only "${solo[@]}"}
           # Un registro medido que no valida lo decide el paso «Test the new registry» (build_registry --check).
           python -m tools.build_registry || echo "::warning::El registro medido no valida: lo decide el paso «Test the new registry»"
       # Sin N8N_GITHUB_CRED_ID: el dist/ del repositorio lleva el id de credencial por omisión (docs/n8n.md).
