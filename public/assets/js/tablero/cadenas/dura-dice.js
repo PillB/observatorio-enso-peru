@@ -45,12 +45,9 @@ export function donde(m, f, c) {
   return quePasan(f, c).length ? `${espera} ${si}, ${ya ? '' : 'sí: '}${suSitio(f, c)}.` : `Ni ${minuscula(con)} ni ${minuscula(si)} haría calor de más en ningún lugar.`;
 }
 const pct = (v) => Math.abs(v), masOMenos = (l) => { const [a, b = a] = l.map(pct).sort((p, q) => p - q); return `${a === b ? a : `de ${a} a ${b}`}\u00a0% ${l[0] < 0 ? 'menos' : 'más'}`; };
-/** Lo que se cosechó de verdad esos años, en todo el país: «El país cosechó 21 % menos en 1998.» El año que trae sus meses lleva su frase firmada, entera: con el total solo, 4 de 4 lectores preguntaban por qué la papa costó el doble si hubo más. */
+/** Lo que se cosechó de verdad esos años, en todo el país: «El país cosechó 21 % menos en 1998.» */
 export function entonces(f) {
-  const todos = loDeEntonces(f), l = todos.filter((x) => !x.meses);
-  return [...todos.flatMap((x) => x.meses?.frase ?? []), delAno(l)].filter(Boolean).join(' ');
-}
-function delAno(l) {
+  const l = loDeEntonces(f);
   return l.length ? `El país cosechó ${lista(l.map((x) => `${masOMenos(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
 }
 /** Qué dicen las dos filas de la lluvia. Es cuánto viene de donde llueve fuerte: no dice que esa lluvia le haga daño. */

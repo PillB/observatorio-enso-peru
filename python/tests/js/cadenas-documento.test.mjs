@@ -1065,14 +1065,6 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
   noPasa('se quedan cortos', { piso: undefined }, { piso: 'Hasta marzo, el mar estaría más caliente que en 1983.' });
   noPasa('no va de menos a más', ...[{ da: [null, [7, 2], [2, 8]] }, { da: [null, [2, 7]] }, { da: [null, [2, 7], [2, 14]] }, { meses: ['2028-01'] }, { tope: { da: [2, 13], frase: 'Si se repitiera el calor de 2026: de 2 a 13 de cada 100 kg de papa.' } }, { tope: { da: [2, 13], frase: 'Ningún pronóstico da: ningún pronóstico, de 2 a 12 de cada 100 kg.' } }].map(lima));
   noPasa('aquellos años', { entonces: undefined }, entonces(), entonces(['2015', -3]), entonces(['1998', 8, 1]), entonces(['1998', -1], ['1998', -2]), entonces(['1998', -101]), conHa(undefined), conHa(-101), conHa('22'), { entonces: { anos: [{ ano: '1998', pct: [1] }] } });
-  // 27 % menos sale de 274 y 200,8; «algo más», de 2 397,1 y 2 589,3. La tira de precios de 1998 pasa de un cuarto más en marzo.
-  const partes = (enero = 1250.5, julio = 200.8, ano = 2589.3) => [{ de: 1, a: 12, antes: 2397.1, ese: ano }, { de: 1, a: 4, antes: 862.3, ese: enero }, { de: 7, a: 9, antes: 274, ese: julio }];
-  const DICE = 'En 1998 el país cosechó algo más de papa, pero vino antes: de enero a abril, 45 % más; de julio a setiembre, 27 % menos. La cosecha sola no lo explica: en Lima ya estaba cara desde marzo.';
-  const meses = (x, pct = [1, 8]) => ({ entonces: { fuente, anos: [{ ano: '1998', pct, ha: 8, meses: { frase: DICE, firma: 'otro programa', fuente, da: partes(), ...x } }] } });
-  assert.doesNotThrow(con(pon(bueno(meses()))));
-  noPasa('aquellos años', meses({ firma: '' }), meses({ fuente: undefined }), meses({ da: partes(1100) }), meses({ da: partes(1250.5, 250) }), meses({ da: partes(1250.5, 347.2) }), meses({ da: partes(1250.5, 200.8, 2200) }), meses({ da: partes().slice(1) }), meses({ da: partes().slice(0, 2) }), meses({}, [1, 5]),
-    meses({ frase: DICE.replace('La cosecha sola no lo explica', 'Por eso subió') }), meses({ frase: DICE.replace('algo más', 'algo menos') }), meses({ frase: DICE.replace('julio', 'junio') }));
-  noPasa('tira de precios', meses({ frase: DICE.replace('marzo', 'abril') }));
   noPasa('a la lluvia', lluvia({ usual: doce(5).slice(1) }), lluvia({ caminos: [doce(0), doce(100)] }), lluvia({ caminos: [doce(0), doce(0), doce(101)] }), lluvia({ caminos: [doce(0), doce(0), doce(null)] }), lluvia({ mm: undefined }), lluvia({ fuente: undefined }));
   falla('K12', pon(bueno({ riesgo: 'noches sin validar' })), 'habla del trabajo');
   falla('K12', pon(bueno({ piso: 'Hasta marzo, más que en 1983 y en 1998, sin validar.' })), 'habla del trabajo');
