@@ -138,10 +138,11 @@ def perdida(r: Regla, sobre: float) -> tuple[float, float, float] | None:
 
 
 def contra_lo_usual(r: Regla, valor: float, lo_usual: float) -> tuple[float, float, float] | None:
-    """Lo mismo, en % de la cosecha de un año normal. Donde lo usual ya pasa el límite, esa parte no es nueva y se descuenta."""
+    """Lo mismo, en % de la cosecha de un año normal. Donde lo usual ya pasa el límite, esa parte no es nueva y se descuenta.
+    Con noches más frescas que lo usual es 0: la regla dice cuánto quita el calor, y nadie probó que un año fresco dé más."""
     if not (hoy := perdida(r, valor - r.limite)):
         return None
-    return tuple(100 * (100 + h) / (100 + u) - 100 for h, u in zip(hoy, perdida(r, lo_usual - r.limite)))
+    return tuple(min(0.0, 100 * (100 + h) / (100 + u) - 100) for h, u in zip(hoy, perdida(r, lo_usual - r.limite)))
 
 
 def _al_menos(r: Regla, valor: float) -> bool:

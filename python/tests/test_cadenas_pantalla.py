@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 import re
 import shutil
+import subprocess
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -20,6 +22,7 @@ from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_pantalla as pantalla  # noqa: E402
 from enso.cadenas.datos_base import Fila  # noqa: E402
+from enso.cadenas.documento import REVISION  # noqa: E402
 
 JUEVES = date(2026, 12, 31)
 
@@ -213,3 +216,49 @@ def test_lo_que_se_lee_en_pantalla_no_habla_de_nuestro_trabajo(carpeta):
     de_trabajo = re.compile(r"le[ií]d[oa]|probar|prueba|regla|sin dato|no se pudo", re.I)
     for x in pantalla.arma(carpeta, JUEVES):
         assert not [t for k in ("etapa", "quePasa", "enElPeru", "cuidado") if (t := de_trabajo.search(x[k]))], x["regla"]
+
+
+# --- once años seguidos ---------------------------------------------------------------------------------------------------------
+
+#: 2018 a 2026 otra vez, a continuación: 417 semanas después. Los años que vienen no se conocen, y estos traen un Niño, años frescos y uno usual.
+OTRA_VEZ = timedelta(weeks=417)
+REVISA = """import { readFileSync } from 'node:fs'; const { revisa } = await import(process.argv[1]);
+const nodo = { id: 'calor', nombre: 'Calor', unidad: '°C', lugar: 'la costa', grupo: 'clima', fuente: null, hoy: { valor: null, motivo: 'no viene al caso' }, serie: [] };
+const listas = Object.fromEntries(['origenes', 'caminos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas'].map((l) => [l, []]));
+for (const { dia, hasta, limites } of JSON.parse(readFileSync(0, 'utf8'))) {
+  try { revisa({ schema: 'tablero-cadenas/1', demo: false, examen: null, generado: `${dia}T15:00:00Z`, datosHasta: hasta, nodos: [nodo], ...listas, limites }); } catch (e) { console.log(dia, e.message); }
+}"""
+
+
+@pytest.fixture(scope="module")
+def once_anios(carpeta, tmp_path_factory):
+    """Lo que la ronda armaría cada tres meses, de 2020 a 2030."""
+    d = shutil.copytree(carpeta, tmp_path_factory.mktemp("once") / "datos")
+    for nombre in pantalla.TEMPERATURA:
+        filas = list(pantalla.filas(d, nombre))
+        corridas = [{**x, **{k: (date.fromisoformat(x[k]) + OTRA_VEZ).isoformat() for k in ("fecha", "publicado")}} for x in filas]
+        with gzip.open(d / nombre, "wt", encoding="utf-8", newline="") as g:
+            w = csv.DictWriter(g, Fila._fields, lineterminator="\n")
+            w.writeheader()
+            w.writerows(filas + corridas)
+    return {corte: pantalla.arma(d, corte) for corte in (date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 10))}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="la revisión de la página corre en Node")
+def test_la_pagina_acepta_los_limites_de_cualquier_anio(once_anios):
+    """Un año fresco después de uno caliente detenía la página entera: la cuenta daba más cosecha que lo usual, y la revisión solo admite pérdidas."""
+    docs = [{"dia": (c + timedelta(days=1)).isoformat(), "hasta": c.isoformat(), "limites": x} for c, x in once_anios.items()]
+    r = subprocess.run(["node", "--input-type=module", "-e", REVISA, REVISION.as_uri()], input=json.dumps(docs), capture_output=True, text=True, timeout=60, check=True)
+    assert r.stdout.splitlines() == []
+
+
+def _de_abril(lista):
+    """Año → % de la papa que Lima sembró en abril, con su etapa ya completa."""
+    return {c["siembra"][:4]: c["pct"] for c in _de(lista, "papa-noche")["cosechas"] if (c["lugar"], c["siembra"][5:], c["completa"]) == ("1501", "04", True)}
+
+
+def test_en_once_anios_hay_cosechas_con_perdida_y_sin_ella(once_anios):
+    """Para que la de arriba pruebe algo: la papa de Lima pierde en los años calientes, y en los frescos sale 0."""
+    sale = {a: pct for lista in once_anios.values() for a, pct in _de_abril(lista).items()}
+    assert max(sale[a] for a in ("2023", "2026")) < -15
+    assert {sale[a] for a in ("2021", "2022", "2024", "2029", "2030")} == {0}
