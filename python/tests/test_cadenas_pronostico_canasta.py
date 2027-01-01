@@ -118,6 +118,13 @@ def test_el_impulso_es_el_precio_de_hoy_contra_su_mes():
     assert _rasgo(m, "otros", "15")[-1] == pytest.approx(_rasgo(m, "impulso")[-1] / 4)
 
 
+def test_una_ciudad_que_dejo_de_informar_no_tuerce_el_precio_de_hoy():
+    """De las tres ciudades de «04», la más cara calló hace cinco semanas. Nada cambió de precio en las otras dos: el impulso es cero."""
+    filas = [f for f in _filas(lambda a, c, d: {"04": 2.0, "0402": 3.0, "0403": 9.0}.get(c, 2.0)) if f[1] != "0403" or f[2] < HOY - 5 * SEMANA]
+    m = canasta.mira(Tabla([*filas, *canasta.resultados(Tabla(filas))]).vista(HOY))
+    assert _rasgo(m, "impulso", "04")[-1] == pytest.approx(0)
+
+
 def test_lo_de_la_epoca_es_lo_que_paso_en_esas_mismas_semanas_de_otros_anios():
     """Todos los años, desde la semana 24, la papa cuesta el doble por diez semanas."""
     def precio(a, c, d):
@@ -172,6 +179,12 @@ def test_sin_mayorista_no_lo_mira_y_con_el_si(con_ondas):
     assert np.array_equal(una["lineal-sin-mayorista"], otra["lineal-sin-mayorista"]) and not np.allclose(una["lineal"], otra["lineal"])
 
 
+def test_girada_cada_alimento_lleva_el_mayorista_de_otro_y_el_puesto_no_cambia():
+    vista = canasta.girada(_tabla(_ondas, mayor=lambda a, d: {"arroz": 1.0, "leche": 2.0, "papa": 3.0}[a])).vista(HOY)
+    assert [vista.de(f"precio-mayor.{a}", "lima-mayor")[-1] for a in ("arroz", "leche", "papa")] == [2, 3, 1]
+    assert np.array_equal(vista.de("precio-consumidor.papa", "03"), _tabla(_ondas).vista(HOY).de("precio-consumidor.papa", "03"))
+
+
 def test_con_ultimo_se_queda_el_alza_de_hoy_y_con_nada_no():
     """La papa de «03» pasa de 2 a 3 tres semanas antes: de las cuatro últimas, tres ya son caras."""
     sube = HOY - 3 * SEMANA
@@ -193,6 +206,17 @@ def test_lineal_aprende_que_un_mes_caro_vuelve_a_lo_de_siempre():
     nada, ultimo, lineal = np.nanmean(banco.pon_notas(c, t).perdida, axis=(1, 2, 3))
     # Con semanas al azar, la teoría da 0,71 de lo que falla «nada».
     assert lineal < 0.85 * nada and lineal < 0.85 * ultimo
+
+
+def test_la_corrida_trae_los_dos_anchos_y_las_medias_de_tres(con_ondas):
+    pytest.importorskip("lightgbm")
+    t = Tabla([*con_ondas, *canasta.resultados(Tabla(con_ondas))])
+    c = canasta.corre(t, [HOY - SEMANA, HOY], procesos=1)
+    hechos = {m: c.cuantiles[k, ..., 9] for k, m in enumerate(c.modelos)}
+    assert set(hechos) == {m + como for m in (*canasta.modelos(), *canasta.MEDIAS) for como in ("+corrige", "+propio")}
+    for cual in ("", "-sin-mayorista"):
+        tres = [hechos[m + "+propio"] for m in ("ultimo", "lineal" + cual, "arboles" + cual)]
+        assert np.allclose(hechos[f"junta{cual}+propio"], np.mean(tres, axis=0))
 
 
 def test_con_poca_historia_lo_dice():
@@ -237,6 +261,14 @@ def test_un_aviso_bueno_le_gana_a_decir_siempre_la_frecuencia_y_uno_ciego_no():
     pasaron = [o for o in lunes if _media(o, range(4)) / _media(o, range(-4, 0)) >= 1.1]
     assert [sabe.pasaron, ciego.pasaron, sabe.casos] == [len(pasaron), len(pasaron), 4 * len(lunes)] and len(pasaron) > 3
     assert sabe.brier < 1e-4 and sabe.ventaja.li95 > 0.5 > ciego.ventaja.valor
+
+
+def test_la_frecuencia_de_antes_es_la_que_se_sabia_ese_lunes():
+    """Un solo departamento dobla su precio una vez, y siete semanas seguidas salen más de 10 % sobre las cuatro de antes. La semana anterior al alza nadie lo sabía."""
+    sube = HOY - 10 * SEMANA
+    t = _tabla(lambda a, c, d: 4.0 if c == "15" and d >= sube else 2.0)
+    casos = ((HOY - INICIO).days // 7 - 5) * len(PESOS)  # la primera fila es la sexta semana: dos con precio de un lado y cuatro del otro
+    assert canasta._frecuencia(t, sube, 10) == 0 and canasta._frecuencia(t, HOY, 10) == pytest.approx(7 / casos)
 
 
 # --- Del archivo -----------------------------------------------------------------------------------------------------------

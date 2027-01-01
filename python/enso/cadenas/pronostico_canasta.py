@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import sys
 from collections import defaultdict
+from copy import copy
 from datetime import date, timedelta
 from functools import lru_cache, partial
 from pathlib import Path
@@ -144,7 +145,7 @@ class Mirada(NamedTuple):
 
 
 def _ultimo_dia(vista: Vista, serie: str, lugar: str) -> np.ndarray:
-    """El último precio conocido en cada semana, o el de hasta tres semanas antes."""
+    """El último precio conocido al terminar cada semana, si es de las cuatro últimas. Uno más viejo torcería la ciudad del medio: en el mes de esa ciudad ya no está."""
     dias = vista.dias_como_hoy(serie, lugar)
     plano = dias.reshape(-1)
     cual = np.maximum.accumulate(np.where(np.isfinite(plano), np.arange(len(plano)), -1))[SEMANA - 1::SEMANA]
@@ -264,6 +265,16 @@ def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4) -> banco.Corrida:
         c = banco.promedia(c, nombre, cuales)
     c, chica = banco.suple(c, "ultimo"), t.solo_de(pregunta().objetivos)
     return banco.desde(banco.une(que_corrige(c, chica), que_corrige_lo_propio(c, chica)))
+
+
+def girada(t: Tabla, pasos: int = 1) -> Tabla:
+    """La misma tabla con el mayorista de cada alimento puesto en otro. Si con ella la ayuda del mayorista es la misma, no venía de ese alimento."""
+    suyos = [k for k, (serie, _) in enumerate(t.claves) if serie.startswith(MAYOR)]
+    a_cual = np.arange(len(t.claves))
+    a_cual[suyos] = np.roll(suyos, pasos)
+    otra = copy(t)
+    otra.clave = a_cual[t.clave]
+    return otra
 
 
 def pasa(q: np.ndarray, niveles: Sequence[float], corte: float) -> np.ndarray:
