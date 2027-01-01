@@ -16,8 +16,8 @@ from pathlib import Path
 
 TEMPERATURA, HECTAREAS = "clima-temperatura-estimada-alimento.csv.gz", "clima-umbral-dano.csv"
 SERIE = "temperatura.minima.estimada-papa"
-#: Lima, Barranca, Cañete, Huaral y Huaura: los de la costa. Las provincias altas de la región siembran en otra época y a otra altura.
-VALLES = ("1501", "1502", "1505", "1506", "1508")
+#: Lima, Barranca, Cañete y Huaral: los de la costa. Huaura mezcla valle y chacras altas, con noches de 14 °C; las provincias de la sierra siembran en otra época.
+VALLES = ("1501", "1502", "1505", "1506")
 FUENTE = {"institucion": "Estimación propia con SENAMHI (PISCOt), NASA (MERRA-2) y aeropuertos", "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"}
 
 

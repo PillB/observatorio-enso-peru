@@ -31,6 +31,9 @@ Los pesos del índice del mayorista no siguen al año solo: 2027 conserva los de
 pronóstico de diciembre y su resultado de enero estén en los mismos soles. Un cambio de pesos es una decisión con fecha, no algo que pasa a medianoche. Una prueba
 compara el 31 de diciembre con el 1 de enero: el mismo precio da el mismo índice.
 
+El crecimiento de lo que llega (`origenes.CALMA`) también se revisa en enero: sus 52 semanas terminan el 28 de junio de 2026, antes de la emergencia, y solo se corren cuando haya
+un año tranquilo después.
+
 ## Cómo se prueba que sigue funcionando
 
 * **Repetir el pasado.** Cada lunes de 2025 y 2026, la cadena entera con solo lo que se sabía ese día (`publicado`). Tiene que salir un documento que pase la revisión, con el mismo

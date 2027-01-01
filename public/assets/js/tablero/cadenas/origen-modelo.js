@@ -77,8 +77,14 @@ export const deUno = (c) => c.bajaron[0].falta >= MAYOR * c.faltaron;
 /** De cada 10 toneladas que unos dejaron de mandar, cuántas pusieron otros. */
 export const cubierto = (c) => Math.min(10, Math.round((10 * c.demas) / c.faltaron));
 /** El feriado que cae en la semana que termina en ``fecha``: lo que entra se mueve, y una sola semana lo lee como escasez. */
-const FERIADOS = { '12-25': 'Navidad', '01-01': 'Año Nuevo' };
-export const feriado = (fecha) => Array.from({ length: 7 }, (_, k) => FERIADOS[new Date(Date.parse(fecha) - k * 864e5).toISOString().slice(5, 10)]).find(Boolean) ?? '';
+const FERIADOS = { '12-25': 'Navidad', '01-01': 'Año Nuevo', '07-28': 'Fiestas Patrias' };
+/** El domingo de Pascua de ese año (Meeus): la Semana Santa termina ahí y no tiene fecha fija. */
+function pascua(anio) {
+  const a = anio % 19, b = Math.floor(anio / 100), c = anio % 100, d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7, dias = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 21;
+  return sumaDias(`${anio}-03-01`, dias);
+}
+export const feriado = (fecha) => (pascua(Number(fecha.slice(0, 4))) === fecha ? 'Semana Santa' : Array.from({ length: 7 }, (_, k) => FERIADOS[sumaDias(fecha, -k).slice(5)]).find(Boolean) ?? '');
 
 /** Lo usual de un nodo en una semana. ``usuales`` trae null donde no hay tres años con qué comparar: ahí no se sabe. */
 export const usualDe = ({ usuales = [], normal, hoy }, fecha) => new Map(usuales).get(fecha) ?? (fecha === hoy.fecha ? normal?.valor ?? null : null);

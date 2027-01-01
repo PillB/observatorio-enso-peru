@@ -6,8 +6,8 @@ cambios se dividen entre lo que esa serie suele moverse en una semana (``escala`
 **Desde dónde se cuenta** (``base``): un precio, desde su último día; un ingreso, desde la media de ocho semanas, porque su última semana trae mucho ruido y
 las toneladas vuelven a su nivel de siempre.
 
-Los tres juegos van uno dentro del otro: ``P`` la propia historia y la del mercado; ``PI`` suma la otra mitad (toneladas si se pronostica el precio, precio si
-se pronostican las toneladas); ``PIC`` suma lluvia, caminos y diésel.
+Los tres juegos van uno dentro del otro: ``P`` la propia historia y la del mercado; ``PI`` suma la otra mitad (toneladas si se pronostica el precio mayorista, ese precio si
+se pronostican las toneladas o lo que cuesta en el puesto); ``PIC`` suma lluvia, caminos y diésel.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ HISTORIA = 104
 SE_MUEVE = 0.01
 #: Un cambio de más de estas veces lo normal se recorta al aprender: uno solo no decide el ajuste.
 TOPE = 4.0
-OTRA = {"precio-mayor": "ingreso", "ingreso": "precio-mayor"}
+OTRA = {"precio-mayor": "ingreso", "ingreso": "precio-mayor", "precio-consumidor": "precio-mayor"}
 
 
 class Causa(NamedTuple):
@@ -89,7 +89,7 @@ def _de_si_misma(h: Historia, s: np.ndarray) -> dict[str, np.ndarray]:
 
 def _nivel_de_otra(h: Historia, s: np.ndarray) -> dict[str, np.ndarray]:
     y, v = h.y, h.vista
-    r = {"otra-1": v - _antes(y, 1), "otra-4": v - _antes(_media_movil(y, 4), 1), "otra-26": v - _antes(_media_movil(y, 26), 1), "otra-52": v - _antes(_media_movil(y, 52), 1)}
+    r = {"otra-dia": h.dia - v, "otra-1": v - _antes(y, 1), "otra-4": v - _antes(_media_movil(y, 4), 1), "otra-26": v - _antes(_media_movil(y, 26), 1), "otra-52": v - _antes(_media_movil(y, 52), 1)}
     return {n: x / s for n, x in r.items()}
 
 

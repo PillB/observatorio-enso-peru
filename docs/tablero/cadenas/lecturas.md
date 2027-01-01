@@ -14,8 +14,13 @@ cómo se hizo»).
 * **El camino** de cada lugar a Lima es el más rápido en el mapa de carreteras. Nadie anotó por dónde va cada camión. Una vía cortada no es un camión detenido: puede
   haber pase por horas, o carga que salió antes. Por eso la compuerta dice qué parte de lo usual tiene una vía cortada, nunca cuánto dejó de llegar.
 * **Un reporte de vías con más de tres días** no cierra ninguna compuerta. La pantalla dice solo de qué fecha es el último.
-* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios van en soles de cada año,
-  sin descontar la inflación. Contra el promedio, los «3,8 veces» de la papa serían 3,1, porque a fines de 2022 también estuvo cara.
+* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios de cada año
+  se llevan a soles de la semana que se compara, con el índice de precios al consumidor de Lima (BCRP, PN38705PM; no el de alimentos, que tiene la papa adentro). Sin eso, la
+  papa saldría en 3,8 veces lo usual y son 3. El índice sale un mes después: mientras tanto vale el último. El precio de hoy y la línea de dos años van en lo que se pagó.
+* **Las toneladas usuales crecen con Lima.** El promedio de cinco años cubre la época y no la tendencia: de julio de 2024 a junio de 2026 una semana cualquiera salía 8 % por encima.
+  Se corrige con las 52 semanas que terminan 26 antes, contra esas mismas de los cinco años anteriores, sin pasar del 28 de junio de 2026: una escasez larga no se vuelve lo usual.
+  En otros 72 alimentos el error bajó de 25,7 a 20,5 %. En los precios la misma corrección lo subía, y no se hace. Los lugares crecen todos como el total: con su propio
+  crecimiento, lo usual de cada departamento se equivocaba más (22,5 % contra 21,5 en los cinco).
 * **«Sin pronóstico»** sale cuando el del documento no es publicable. El motivo queda en `pronosticos[].motivo`.
 * **La franja de lo que viene** no es de un modelo: su centro repite el último precio. Dice cuántas veces de cada cien acertó y cómo le va en las últimas semanas.
 

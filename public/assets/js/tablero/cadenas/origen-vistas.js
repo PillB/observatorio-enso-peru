@@ -7,7 +7,7 @@ import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
 import { cien, comparado, CONTRA_SU_DIA, loOrdinario, SD, saltoEnSoles, segunda, respuesta, t } from './origen-dice.js';
 import { aviso, porOrigen, sigueLlegando } from './origen-caminos.js';
-import { contraSuDia, enSemana, salto } from './origen-modelo.js';
+import { contraSuDia, enSemana, falto, salto } from './origen-modelo.js';
 import { conArticulo, nombreDe } from './origen-nombres.js';
 
 const n = (v) => ((v ?? null) === null ? SD : fmtNumber(v));
@@ -15,11 +15,12 @@ const contra = ({ hay, usual }) => (hay === null || !usual ? null : 100 * (hay /
 
 // --- La respuesta ---------------------------------------------------------------------------------------------------------
 
-const laPregunta = (alimento) => html`<h2 class="cad-pregunta">¿De dónde dejó de llegar ${conArticulo(alimento)}?</h2>`;
+/** «Dejó de llegar» solo si en algún lado faltó: en una semana tranquila la pregunta no anuncia una escasez. */
+const laPregunta = (alimento, conFalta) => html`<h2 class="cad-pregunta">¿De dónde ${conFalta ? 'dejó de llegar' : 'llega'} ${conArticulo(alimento)}?</h2>`
 /** ``fecha``: el domingo en que termina lo que se mira. ``ultima``: es la última semana entera. */
 export function dicho(c, { nombre, precio }, fecha, ultima) {
   const [grande, cifra, cuenta] = respuesta(c, fecha);
-  return html`${laPregunta(nombre)}<p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${segunda(c, precio, fecha, ultima)}</strong> <span data-desde="2">${cuenta}</span></p>`;
+  return html`${laPregunta(nombre, falto(c))}<p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${segunda(c, precio, fecha, ultima)}</strong> <span data-desde="2">${cuenta}</span></p>`;
 }
 /** Cada día suelto es una barra con lo que trajo ese mismo día en cinco semanas y una raya con lo de ahora. Todas a la misma escala. */
 function dias(l) {
@@ -29,7 +30,7 @@ function dias(l) {
 }
 const DE_LOS_DIAS = 'contra ese mismo día en las cinco semanas anteriores:';
 /** Un paso de la historia, en el mismo lugar que la respuesta. */
-export const contado = (paso, k, total, alimento) => html`${laPregunta(alimento)}<p class="cad-respuesta" data-desde="1"><strong>${paso.titulo}</strong> <small>${k + 1} de ${total}</small></p>${paso.dias ? html`<p class="cad-resto" data-desde="1">Lo que entró, ${DE_LOS_DIAS}</p>${dias(paso.dias)}` : html`<p class="cad-resto cad-paso" data-desde="1">${paso.texto}</p>`}`;
+export const contado = (paso, k, total, alimento, conFalta) => html`${laPregunta(alimento, conFalta)}<p class="cad-respuesta" data-desde="1"><strong>${paso.titulo}</strong> <small>${k + 1} de ${total}</small></p>${paso.dias ? html`<p class="cad-resto" data-desde="1">Lo que entró, ${DE_LOS_DIAS}</p>${dias(paso.dias)}` : html`<p class="cad-resto cad-paso" data-desde="1">${paso.texto}</p>`}`;
 /** Los días de después de la última semana. Si el precio saltó van arriba, todos; si no, con la tabla. */
 export const sueltos = ({ sueltos: l }) => (l?.length ? html`<p data-desde="1">Después de la última semana entera entró a Lima, ${DE_LOS_DIAS}</p>${dias(l)}` : '');
 export const despues = ({ precio, nodo }) => (salto(precio) ? html`<div class="cad-ojo"><p data-desde="1"><b>Después cambió.</b> ${saltoEnSoles(precio)} ${nodo.sueltos?.length ? `Lo que entró esos días, ${DE_LOS_DIAS}` : 'Toneladas de esos días: sin datos.'}</p>${nodo.sueltos?.length ? dias(nodo.sueltos) : ''}</div>` : '');
@@ -66,7 +67,10 @@ function porZona(tomas) {
   for (const x of tomas) van.set(x.depto, [...(van.get(x.depto) ?? []), x]);
   return [...van];
 }
-export const filas = (c, puesta) => html`<div class="cad-lista"><p class="cad-cab" data-desde="1" aria-hidden="true"><b>De norte a sur</b><span>Mandó, t</span><span>Suele</span><span>Diferencia</span></p><ol class="cad-tomas" aria-label="De dónde llega, de norte a sur">${porZona(c.tomas).map(zona(c, puesta))}</ol></div>`;
+/** Desde un millón de toneladas las cifras no caben en la columna de siempre: se ensancha para todas, y siguen alineadas. */
+const LARGA = 999_999.5;
+const largas = (c) => c.tomas.some((x) => Math.max(x.hay ?? 0, x.usual ?? 0) >= LARGA);
+export const filas = (c, puesta) => html`<div class="cad-lista${largas(c) ? ' cad-largas' : ''}"><p class="cad-cab" data-desde="1" aria-hidden="true"><b>De norte a sur</b><span>Mandó, t</span><span>Suele</span><span>Diferencia</span></p><ol class="cad-tomas" aria-label="De dónde llega, de norte a sur">${porZona(c.tomas).map(zona(c, puesta))}</ol></div>`;
 
 // --- Los tubos ------------------------------------------------------------------------------------------------------------
 

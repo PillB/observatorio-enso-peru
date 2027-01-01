@@ -62,10 +62,12 @@ function portada(doc) {
 /** ``reciente`` es el último día suelto, que puede ir después de la última semana entera. Es de una variedad con nombre, y trae al lado el índice que se pronostica. */
 const esDia = (x) => num(x?.valor) && esFecha(x.fecha);
 const esPrecio = (x) => esDia(x) && x.valor > 0;
-const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && r.fecha >= semana && r.indice > 0 && Boolean(r.variedad);
+const conNormal = (r) => !r.normal || (r.normal.valor > 0 && Boolean(r.normal.como));
+/** La semana termina en domingo y ese día no hay precio: el último puede ser de dentro de ella, y no de antes. */
+const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && dias(r.fecha, semana) < 7 && r.indice > 0 && Boolean(r.variedad) && conNormal(r);
 /** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
 function lectura(n) {
-  exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo o de qué variedad`);
+  exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo, de qué variedad o cómo se calculó lo usual`);
   exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
   exige(!n.normal || (num(n.normal.valor) && n.normal.como), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }
@@ -83,6 +85,10 @@ function alLado(n) {
   exige((n.sueltos ?? []).every((d) => esDia(d) && d.fecha > ultima && ordenados([0, d.desde, d.hasta])), 'K2', `los días sueltos de «${n.id}» no siguen a su última semana, o no dicen con qué se comparan`);
 }
 
+/** ``visitas``: los precios de una misma variedad al por mayor y en el puesto, día por día. */
+const diaADia = (l, hasta) => Array.isArray(l) && l.every(([f, v], i) => esFecha(f) && f <= hasta && v > 0 && (i === 0 || l[i - 1][0] < f));
+const esVisitas = (n, hasta) => n.visitas === undefined || (n.grupo === 'consumo' && Boolean(n.visitas.variedad) && diaADia(n.visitas.mayor, hasta) && diaADia(n.visitas.puesto, hasta));
+
 /** Sin ningún dato no hay fuente que nombrar; con uno solo, sí. */
 const sinNada = (n) => n.fuente === null && n.hoy?.valor === null && n.serie?.length === 0;
 const conFuente = (n) => Boolean(n.fuente?.institucion) && enlaceWeb(n.fuente.url) && num(n.maxDias);
@@ -92,6 +98,7 @@ function nodo(n, hasta) {
   lectura(n);
   serie(n, hasta);
   alLado(n);
+  exige(esVisitas(n, hasta), 'K2', `los precios día por día de «${n.id}» no dicen de qué variedad son, vienen en desorden o no son de un puesto`);
 }
 
 const cifra = (e, donde) => exige(ordenados([e?.li95, e?.li80, e?.valor, e?.ls80, e?.ls95]) && e.por && e.unidad, 'K4', `la cifra de ${donde} no trae sus rangos en orden, o no dice por cuánto de qué`);
@@ -141,6 +148,13 @@ const PIDE = {
   },
 };
 
+/** Un precio puede subir de una manera y bajar de otra. ``sentido`` dice de cuál de las dos habla el vínculo; sin él, habla de las dos. */
+const SENTIDOS = ['alza', 'baja'];
+function sinChoque(enlaces) {
+  const choca = (a, b) => a !== b && a.de === b.de && a.a === b.a && (!a.sentido || !b.sentido || a.sentido === b.sentido);
+  exige(enlaces.every((e) => e.sentido === undefined || SENTIDOS.includes(e.sentido)), 'K3', 'un vínculo dice un sentido que no es «alza» ni «baja»');
+  exige(!enlaces.some((a) => enlaces.some((b) => choca(a, b))), 'K3', 'dos vínculos unen los mismos nodos: no se sabe cuál vale');
+}
 function enlace(e, nodos) {
   const donde = `el vínculo «${e.id}»`;
   exige(nodos.has(e.de) && nodos.has(e.a) && e.de !== e.a, 'K3', `${donde} une algo que no está`);
@@ -217,8 +231,9 @@ function yaPaso(p, doc) {
   if (fecha <= p.corte) return;
   const s = p.semanas.find((x) => x.fecha >= fecha) ?? p.semanas.at(-1);
   exige(p.paso?.fecha === fecha && p.paso.valor === valor, 'K7', `${donde} es del ${p.corte} y calla lo que pasó el ${fecha}`);
-  exige(p.paso.dentro === (valor >= s.p05 && valor <= s.p95), 'K7', `${donde} no dice bien si lo que pasó quedó dentro de su rango`);
-  exige(p.paso.dentro || !p.publicable, 'K7', `${donde} ya se salió de su rango y se da por publicable`);
+  // ``dentro`` habla del rango que se dibuja; salirse del de 90 es lo que lo desmiente.
+  exige(p.paso.dentro === dentro(valor, [s.p10, s.p90]) && p.paso.dentro90 === dentro(valor, [s.p05, s.p95]), 'K7', `${donde} no dice bien si lo que pasó quedó dentro de su rango`);
+  exige(p.paso.dentro90 || !p.publicable, 'K7', `${donde} ya se salió de su rango y se da por publicable`);
 }
 
 const curva = (c, n) => ['li95', 'valor', 'ls95'].every((k) => Array.isArray(c[k]) && c[k].length === n) && c.valor.every((v, i) => ordenados([c.li95[i], v, c.ls95[i]]));
@@ -281,6 +296,7 @@ function camino(x, doc) {
   exige(Math.abs(l.reduce((s, o) => s + o.parte, 0) - 100) <= 0.05 * l.length + 0.051, 'K11', `${donde} no suman 100`);
   l.forEach((o) => exige([...(o.cortes ?? []), ...(o.restringida ?? [])].every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
   exige(l.every((o) => o.desvioRestringido === undefined || (o.desvio === 'abierto' && Number.isInteger(o.desvioRestringido) && o.desvioRestringido > 0)), 'K11', `${donde}: dice cuántos pasos a medias tiene la otra ruta, y no hay otra ruta o no es una cuenta`);
+  exige(l.every((o) => o.ahora === undefined || (o.lugar !== OTROS && num(o.ahora) && dentro(o.ahora, [0, 100]))), 'K11', `${donde}: dice cuánto pesa ahora un origen, y no es una parte de cien o no es de un lugar`);
   l.forEach((o) => exige(separados(o.cortes ?? []) && separados(o.restringida ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
   exige(l.every((o) => o.lugar !== OTROS || !(o.cortes?.length || o.restringida?.length)), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
@@ -288,7 +304,7 @@ function camino(x, doc) {
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
  *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
 const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
-const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.fuente?.institucion];
+const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
@@ -304,10 +320,11 @@ export function revisa(doc) {
   exige(unicos(doc.caminos.map((c) => c.nodo)), 'K11', 'un nodo trae dos veces sus caminos');
   doc.caminos.forEach((c) => camino(c, doc));
   doc.enlaces.forEach((e) => enlace(e, nodos));
-  const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia));
+  // El que vale en un solo sentido no reparte cambios ni dibuja curvas: se aplicaría también al otro.
+  const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia) && !e.sentido);
   const par = (e) => `${e.de}>${e.a}`, conCurva = new Set(de('efecto', 'estudio').map((e) => `${par(e)} ${e.evidencia}`)), probados = new Set(de('efecto').map(par));
   doc.juntos.filter((j) => j.claro).forEach((j) => probados.add(`${clave(j.a, j.b)}>${j.sobre}`));
-  exige(unicos(doc.enlaces.map(par)), 'K3', 'dos vínculos unen los mismos nodos: no se sabe cuál vale');
+  sinChoque(doc.enlaces);
   exige(unicos(doc.pronosticos.map((p) => p.nodo)), 'K7', 'un nodo trae dos pronósticos');
   doc.aportes.forEach((a) => aporte(a, probados, nodos));
   doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); });

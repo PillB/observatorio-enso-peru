@@ -44,7 +44,7 @@ function susVias({ caminos, nodos }, abasto, ahora) {
 export function prepara(doc, origen, ahora = Date.now()) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo), vias = susVias(doc, origen.nodo, ahora);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
-  return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
+  return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], pasado: vencido(nodo.hoy, nodo.maxDias, ahora), precio: de(`precio-${id}`), primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
     enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: suPronostico(doc, `precio-${id}`) };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
@@ -86,10 +86,10 @@ function botones(e, a) {
 }
 const CLAVE = [['hay', 'llegó'], ['falta', 'suele llegar y no llegó'], ['demas', 'llegó de más']];
 /** Arriba va la respuesta o, si se está contando, el paso. */
-function arriba(e, a, c) {
-  if (e.paso >= 0) return contado(e.pasos[e.paso], e.paso, e.pasos.length, a.nombre);
+export function arriba(e, a, c) {
+  if (e.paso >= 0) return contado(e.pasos[e.paso], e.paso, e.pasos.length, a.nombre, falto(corteDe(a, ultima(a), e.n)));
   const alFinal = e.i === ultima(a);
-  return html`${dicho(c, a, a.origen.semanas[e.i], alFinal)}${alFinal ? despues(a) : ''}`;
+  return html`${dicho(c, a, a.origen.semanas[e.i], alFinal && !a.pasado)}${alFinal ? despues(a) : ''}`;
 }
 /** Lo que oye quien no ve la pantalla: cambia al llegar, no en cada semana del camino. */
 function alOido(e, a, c) {

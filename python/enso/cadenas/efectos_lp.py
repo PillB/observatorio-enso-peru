@@ -46,6 +46,20 @@ class Panel(NamedTuple):
     aislada: bool = True
 
 
+class Base(NamedTuple):
+    """Una base ortonormal de los efectos fijos, por bloques: filas que no comparten ninguno con las de otro bloque, como las de dos alimentos."""
+
+    filas: tuple[np.ndarray, ...]
+    bloques: tuple[np.ndarray, ...]
+
+    @property
+    def columnas(self) -> int:
+        return sum(q.shape[1] for q in self.bloques)
+
+    def por(self, x: np.ndarray) -> list[np.ndarray]:
+        return [q.T @ x[f] for f, q in zip(self.filas, self.bloques)]
+
+
 class Tramo(NamedTuple):
     """Las filas de una distancia: en qué semana cae la causa y qué unidad es, y lo que no depende de la causa ni del resultado."""
 
@@ -53,7 +67,7 @@ class Tramo(NamedTuple):
     semana: np.ndarray
     unidad: np.ndarray
     raiz: np.ndarray
-    base: np.ndarray
+    base: Base
 
 
 class Parte(NamedTuple):
@@ -77,8 +91,20 @@ class Medida(NamedTuple):
 
 # --- Efectos fijos ---------------------------------------------------------------------------------------------------------
 
-def base_de(codigos: Sequence[np.ndarray], raiz: np.ndarray) -> np.ndarray:
-    """Una base ortonormal de los efectos fijos, ya pesada: quitar su parte a una columna es restarle ``base @ (base.T @ columna)``."""
+def _bloques(codigos: Sequence[np.ndarray]) -> np.ndarray:
+    """A qué bloque pertenece cada fila: dos filas van juntas si comparten un efecto fijo, aunque sea a través de otras."""
+    de = np.arange(len(codigos[0]))
+    while True:
+        antes = de
+        for k in codigos:
+            menor = np.full(k.max() + 1, len(de))
+            np.minimum.at(menor, k, de)
+            de = menor[k]
+        if (de == antes).all():
+            return de
+
+
+def _ortonormal(codigos: Sequence[np.ndarray], raiz: np.ndarray) -> np.ndarray:
     dums = []
     for c in codigos:
         _, k = np.unique(c, return_inverse=True)
@@ -91,8 +117,19 @@ def base_de(codigos: Sequence[np.ndarray], raiz: np.ndarray) -> np.ndarray:
     return todo @ (vectores[:, sirve] / np.sqrt(valores[sirve]))
 
 
-def limpia(base: np.ndarray, columnas: np.ndarray) -> np.ndarray:
-    return columnas - base @ (base.T @ columnas)
+def base_de(codigos: Sequence[np.ndarray], raiz: np.ndarray) -> Base:
+    """La base de los efectos fijos, ya pesada: quitar su parte a una columna es restarle su proyección."""
+    densos = [np.unique(c, return_inverse=True)[1] for c in codigos]
+    de = _bloques(densos)
+    filas = tuple(np.flatnonzero(de == b) for b in np.unique(de))
+    return Base(filas, tuple(_ortonormal([k[f] for k in densos], raiz[f]) for f in filas))
+
+
+def limpia(base: Base, columnas: np.ndarray) -> np.ndarray:
+    sale = columnas.copy()
+    for f, q, c in zip(base.filas, base.bloques, base.por(columnas)):
+        sale[f] -= q @ c
+    return sale
 
 
 # --- Las filas de una distancia --------------------------------------------------------------------------------------------
@@ -149,15 +186,18 @@ def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: in
     """El efecto es el de la primera columna de ``x``, o la suma de las columnas que diga ``combina``. ``y`` ya viene sin efectos fijos; a ``x`` se le quitan
     aquí, sin armar la matriz limpia: en la prueba de azar esto se repite miles de veces."""
     combina = np.eye(1, x.shape[1])[0] if combina is None else combina
-    en_base = t.base.T @ x
-    inversa = _inversa(x.T @ x - en_base.T @ en_base)
+    en_base = t.base.por(x)
+    inversa = _inversa(x.T @ x - sum(b.T @ b for b in en_base))
     coef = inversa @ (x.T @ y)
 
     def limpia_por(c: np.ndarray) -> np.ndarray:
-        return x @ c - t.base @ (en_base @ c)
+        sale = x @ c
+        for f, q, b in zip(t.base.filas, t.base.bloques, en_base):
+            sale[f] -= q @ (b @ c)
+        return sale
 
     resto = y - limpia_por(coef)
-    libres = len(y) - t.base.shape[1] - x.shape[1]
+    libres = len(y) - t.base.columnas - x.shape[1]
     suma = limpia_por(inversa @ combina) * resto * np.sqrt((len(y) - 1) / max(libres, 1))
     aporte = np.zeros((semanas, grupo.max() + 1))
     np.add.at(aporte, (t.semana, grupo[t.unidad] if grupo.ndim == 1 else grupo[t.semana, t.unidad]), suma)
@@ -165,7 +205,9 @@ def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: in
 
 
 def respuesta(p: Panel, ts: Optional[Mapping[int, Tramo]] = None, rezagos: Sequence[int] = ()) -> dict[int, Parte]:
-    """El efecto a cada distancia."""
+    """El efecto a cada distancia. Una causa que nunca ocurre es un error: la cuenta daría un cero exacto, y un cero exacto pasa por hallazgo."""
+    if not p.causa[:, :, 0].any():
+        raise ValueError("la causa no ocurre ninguna vez en este panel: revise de dónde salió")
     salen = {}
     for h, t in (ts or tramos(p)).items():
         y = resultado_de(p, t)

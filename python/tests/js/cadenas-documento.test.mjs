@@ -49,8 +49,9 @@ test('un hueco se dice con su motivo y no es un cero', () => {
 test('el último día suelto puede ir después de la semana, nunca antes', () => {
   const pon = (reciente) => (d) => { d.nodos[4].reciente = reciente; };
   const dia = (cambia = {}) => ({ valor: 5, fecha: '2026-12-20', indice: 4, variedad: 'Una', antes: { valor: 2, fecha: '2026-11-22' }, ...cambia });
-  assert.doesNotThrow(con(pon(dia())));
-  for (const malo of [{ fecha: '2026-12-19' }, { valor: undefined }, { fecha: '2026-12-32' }, { indice: undefined }, { variedad: '' }, { antes: undefined }, { antes: { valor: 2 } }, { antes: { valor: 2, fecha: '2026-12-20' } }, { valor: 0 }, { indice: -1 }, { antes: { valor: 0, fecha: '2026-11-22' } }]) falla('K2', pon(dia(malo)), 'último día');
+  for (const bien of [{}, { fecha: '2026-12-14' }, { normal: null }, { normal: { valor: 2, como: 'mediana' } }]) assert.doesNotThrow(con(pon(dia(bien))));
+  falla('K12', pon(dia({ normal: { valor: 2, como: 'una cifra provisional' } })));
+  for (const malo of [{ fecha: '2026-12-13' }, { normal: { valor: 0, como: 'mediana' } }, { normal: { valor: 2 } }, { valor: undefined }, { fecha: '2026-12-32' }, { indice: undefined }, { variedad: '' }, { antes: undefined }, { antes: { valor: 2 } }, { antes: { valor: 2, fecha: '2026-12-20' } }, { valor: 0 }, { indice: -1 }, { antes: { valor: 0, fecha: '2026-11-22' } }]) falla('K2', pon(dia(malo)), 'último día');
 });
 
 test('lo usual de cada semana y los días sueltos van al lado de la serie', () => {
@@ -63,16 +64,44 @@ test('lo usual de cada semana y los días sueltos van al lado de la serie', () =
   for (const mal of [{ fecha: '2026-12-20' }, { valor: null }, { desde: 5 }, { desde: undefined }, { desde: -1 }]) falla('K2', sueltos({ ...dia, ...mal }), 'sueltos');
 });
 
+test('el mayorista y el puesto van día por día, con el nombre de la variedad y solo en un puesto', () => {
+  const pon = (visitas, grupo = 'consumo') => (d) => { d.nodos.push({ ...nodo('puesto', grupo), visitas }); };
+  const dos = (cambia = {}) => ({ variedad: 'Una', mayor: [['2026-12-16', 1.5], ['2026-12-21', 1.6]], puesto: [['2026-12-18', 3]], ...cambia });
+  assert.doesNotThrow(con(pon(dos())));
+  falla('K2', pon(dos(), 'precio'), 'día por día de «puesto»');
+  for (const lado of ['mayor', 'puesto']) {
+    for (const mal of [undefined, [['2026-12-31', 1]], [['2026-12-16', 0]], [['2026-12-16', null]], [['2026-12-16', 1], ['2026-12-16', 2]], [['2026-02-31', 1]]]) falla('K2', pon(dos({ [lado]: mal })), 'día por día');
+  }
+  falla('K2', pon(dos({ variedad: '' })), 'variedad');
+  falla('K12', pon(dos({ variedad: 'Una, sin revisar' })));
+});
+
+test('un precio puede subir de una manera y bajar de otra: dos vínculos, uno por sentido', () => {
+  const sentidos = (...l) => (d) => { l.forEach((sentido, i) => d.enlaces.push({ ...d.enlaces[1], id: `s${i}`, de: 'abasto', a: 'diesel', ...(sentido === undefined ? {} : { sentido }) })); };
+  for (const bien of [['alza', 'baja'], ['baja'], [undefined]]) assert.doesNotThrow(con(sentidos(...bien)));
+  for (const mal of [['baja', 'baja'], ['alza', undefined], [undefined, 'alza'], ['alza', 'baja', 'alza']]) falla('K3', sentidos(...mal), 'mismos nodos');
+  falla('K3', sentidos('sube'), 'sentido');
+});
+
+test('lo que vale solo para las bajas no reparte un cambio ni dibuja una curva', () => {
+  falla('K6', (d) => { d.enlaces[0].sentido = 'baja'; d.respuestas = []; }, 'no está probado como efecto');
+  falla('K8', (d) => { d.enlaces[0].sentido = 'baja'; d.aportes = []; }, 'no sale de un vínculo probado');
+});
+
 test('lo que pasó después de hacerse un pronóstico va a su lado, también si lo desmiente', () => {
   const pasa = (fecha, indice, paso) => (d) => {
     d.nodos[4].reciente = { valor: 9, fecha, indice, variedad: 'Una', antes: { valor: 2, fecha: '2026-11-22' } };
     if (paso) d.pronosticos[0].paso = paso;
-    if (paso && !paso.dentro) Object.assign(d.pronosticos[0], { publicable: false, motivo: 'se salió de su rango' });
+    if (paso && !paso.dentro90) Object.assign(d.pronosticos[0], { publicable: false, motivo: 'se salió de su rango' });
   };
-  const el = (valor, dentro, fecha = '2026-12-23') => ({ fecha, valor, dentro });
+  const el = (valor, dentro90, fecha = '2026-12-23', dentro = valor >= 2 && valor <= 6) => ({ fecha, valor, dentro, dentro90 });
   for (const [valor, dentro] of [[1, true], [7, true], [7.01, false], [0.99, false]]) {
     assert.doesNotThrow(con(pasa('2026-12-23', valor, el(valor, dentro))));
     falla('K7', pasa('2026-12-23', valor, el(valor, !dentro)), 'no dice bien');
+  }
+  for (const [valor, bien] of [[2, true], [6, true], [6.01, false], [1.99, false]]) { // de 2 a 6 es lo que se dibuja: fuera de ahí el pronóstico sigue, y se dice
+    assert.doesNotThrow(con(pasa('2026-12-23', valor, el(valor, true, '2026-12-23', bien))));
+    falla('K7', pasa('2026-12-23', valor, el(valor, true, '2026-12-23', !bien)), 'no dice bien');
   }
   falla('K7', pasa('2026-12-23', 5), 'calla lo que pasó el 2026-12-23');
   falla('K7', pasa('2026-12-23', 5, el(5, true, '2026-12-22')), 'calla');
@@ -377,6 +406,12 @@ test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice d
   for (const mal of [['no-hay', 3], ['abierto', 0], ['abierto', 1.5]]) falla('K11', otra(...mal), 'otra ruta');
   falla('K11', (d) => { d.caminos.push(d.caminos[0]); }, 'dos veces');
   falla('K1', (d) => { delete d.caminos; }, 'caminos');
+});
+
+test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombre', () => {
+  const pesa = (i, ahora) => (d) => { d.caminos[0].origenes[i].ahora = ahora; };
+  for (const bien of [0, 13.2, 100]) assert.doesNotThrow(con(pesa(0, bien)));
+  for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {

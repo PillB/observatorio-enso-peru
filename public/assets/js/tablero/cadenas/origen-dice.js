@@ -14,11 +14,10 @@ const sube = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // --- Más o menos que lo usual ---------------------------------------------------------------------------------------------
 
-const coma = (v) => v.toFixed(1).replace('.', ',');
-/** «3,8 veces lo usual», «12 % más que lo usual» o «igual que lo usual». */
+/** «unas 4 veces lo usual», «12 % más que lo usual» o «igual que lo usual». Las veces van enteras: el decimal promete más de lo que da la vara. */
 function contraEl(hoy, antes, que) {
   const v = hoy / antes;
-  if (v >= 2) return `${coma(v)} veces ${que}`;
+  if (v >= 2) return `unas ${Math.round(v)} veces ${que}`;
   return Math.abs(v - 1) < 0.01 ? `igual que ${que}` : `${cien(100 * (v - 1)).slice(1)} ${v > 1 ? 'más' : 'menos'} que ${que}`;
 }
 /** El precio de una semana contra lo usual; sin tres años con qué comparar, contra la de un año antes. El índice junta todas las variedades y nadie lo
@@ -65,14 +64,16 @@ function cambioDeOrigen(c) {
   const [z] = c.bajaron;
   return [`${deSiempre(c)}, de otros lugares`, deUno(c) ? `${laZona(z)} mandó ${t(z.hay)} y suele mandar ${t(z.usual)}` : mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`), elHueco(c)];
 }
-const deSiempre = ({ suele }) => (suele ? 'Llegó lo de siempre' : 'Llegó casi lo usual');
+/** Hasta aquí, en %, es lo de siempre. Más lejos puede ser ordinario, y entonces se dice así: 12 % más no es «lo de siempre». */
+const SIEMPRE = 5;
+const deSiempre = ({ suele, cambio }) => (!suele ? 'Llegó casi lo usual' : Math.abs(Math.round(cambio)) <= SIEMPRE ? 'Llegó lo de siempre' : 'Llegó lo ordinario');
 const quienBajo = ({ bajaron: [z] }) => (z ? ` Quien más bajó: ${laZona(z)}, ${t(z.falta)} menos.` : '');
 const DICE = {
   falta: quienFalto,
   'otro-origen': cambioDeOrigen,
-  sobra: (c) => ['No faltó', `llegó ${masOMenos(c)}`, `${masDe(c)}${quienBajo(c)}`],
+  sobra: (c) => ['Llegó de más', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, `${masDe(c)}${quienBajo(c)}`],
   igual: (c) => [deSiempre(c), `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
-  'sin-dato': (c) => ['No se sabe', 'falta el dato de una semana entera', `El mercado no reportó todos los días ${lapso(c.n)}: el total quedaría corto.`],
+  'sin-dato': (c) => ['Sin datos', `el mercado no reportó todos los días ${lapso(c.n)}`, ''],
 };
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
 /** La respuesta en tres partes: el titular, su cifra y la cuenta. ``fecha``: el domingo en que termina lo que se mira. */
@@ -88,11 +89,14 @@ function cuesta(precio, fecha, ultima) {
   if (ultima && salto(precio)) return { dice: `el ${fechaCorta(r.fecha)} el kilo costaba ${contraEl(r.valor, r.antes.valor, 'lo de cuatro semanas antes')}` };
   return dice ? { dice: `${ultima ? 'cuesta' : 'costaba'} ${dice}${vara ? EPOCA : ''}`, vara } : {};
 }
+/** Cuánto llega, si faltó en algún lado. ``vara``: el precio va detrás contra lo mismo, y «que lo usual» se dice una vez. */
+function cuantoLlega(c, vara, ultima) {
+  const llega = ultima ? 'Llega' : 'Llegó', igual = !Math.round(c.cambio), dentro = c.suele && caso(c) === 'otro-origen' && !igual ? ', dentro de lo ordinario,' : '';
+  return `${llega} ${vara && !igual ? cuanto(c) : `${masOMenos(c)}${vara ? '' : EPOCA}`}${dentro}`;
+}
 /** El segundo renglón: cuánto llega y cuánto cuesta, uno al lado del otro. Juntos no dicen que uno traiga al otro. */
 export function segunda(c, precio, fecha, ultima) {
-  const p = cuesta(precio, fecha, ultima), llega = falto(c) ? (ultima ? 'Llega' : 'Llegó') : '';
-  const cantidad = llega && `${llega} ${p.vara && Math.round(c.cambio) ? cuanto(c) : `${masOMenos(c)}${p.vara ? '' : EPOCA}`}${c.suele && caso(c) === 'otro-origen' ? ', dentro de lo ordinario,' : ''}`;
-  const junto = [cantidad, p.dice].filter(Boolean).join(' y ');
+  const p = cuesta(precio, fecha, ultima), junto = [falto(c) ? cuantoLlega(c, p.vara, ultima) : '', p.dice].filter(Boolean).join(' y ');
   return junto && `${sube(junto)}.`;
 }
 
