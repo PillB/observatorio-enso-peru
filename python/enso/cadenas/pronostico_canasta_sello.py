@@ -18,13 +18,16 @@ from typing import NamedTuple, Optional
 
 import numpy as np
 
+from enso.boletin import DEP_NAMES
+
 from . import pronostico_banco as banco
 from . import pronostico_canasta as canasta
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import SEMANA, DatosNoSirven, Tabla, Uso, Vista
-from .pronostico_sello import SE_NIEGA, SELLADO, YA_SELLADO, _de_datos, _firme, _guarda, a_tiempo, cifra, codigo, el_que_esta, sin_empezar
+from .pronostico_sello import SE_NIEGA, SELLADO, TARDE, YA_SELLADO, _de_datos, _firme, _guarda, a_tiempo, cifra, codigo, el_que_esta, sin_empezar
 
 FIRMA = Path(__file__).with_name("pronostico_canasta_firma.json")
+SELLOS = "sellos-canasta"
 SIN_FIRMA, VENCIDA = "todavía no lo revisa quien valida", "la firma de quien valida venció"
 #: La regla que iría sin modelo: se sella siempre, para saber cada semana si el modelo le sigue ganando.
 SIMPLE = f"ultimo{banco.PROPIO}"
@@ -33,13 +36,17 @@ FRESCO = 2 * SEMANA
 
 
 class Firma(NamedTuple):
-    """Lo que dijo la validación: la regla que aprobó y hasta cuándo, los departamentos que llevan otra y los que no llevan ninguna, con su motivo."""
+    """Lo que dijo la validación: la regla que aprobó y hasta cuándo, los departamentos que llevan otra y los que no llevan ninguna, con su motivo. Y cómo le fue en su examen, que va
+    con cada cifra a la pantalla: la revisión de la página lo mira otra vez (K17)."""
 
     regla: str
     otra: dict[str, str]
     sin: dict[str, str]
     quien: Optional[str]
     vence: Optional[date]
+    origenes: int
+    contuvo: dict[str, float]
+    ventaja: dict
 
     def motivo(self, departamento: str, lunes: date) -> str:
         """Por qué no se publica, o vacío."""
@@ -50,13 +57,19 @@ class Firma(NamedTuple):
     def de(self, departamento: str) -> str:
         return self.otra.get(departamento, self.regla)
 
+    def acierto(self, departamento: str) -> dict:
+        """``cobertura80`` es la de ese departamento; lo que gana, de todos juntos, y solo de la regla que se examinó."""
+        gana = {"mejora": self.ventaja["valor"], "li95": self.ventaja["desde"], "contra": self.ventaja["contra"]} if self.de(departamento) == self.regla != SIMPLE else {}
+        return {"origenes": self.origenes, "cobertura80": self.contuvo.get(departamento), **gana}
+
 
 def firma_de(ruta: Path) -> Firma:
     """La que se renueva sola trae las de todas las preguntas, y esta va en ``canasta``. Si el archivo está y no se puede leer se niega: la del código podría publicar lo ya retirado."""
     try:
         f = json.loads(ruta.read_text(encoding="utf-8"))
         f = f.get("canasta", f)
-        return Firma(f["modelo"], f.get("otra", {}), f.get("sinFirma", {}), f.get("firma"), date.fromisoformat(f["vence"]) if f.get("vence") else None)
+        return Firma(f["modelo"], f.get("otra", {}), f.get("sinFirma", {}), f.get("firma"), date.fromisoformat(f["vence"]) if f.get("vence") else None,
+                     f["origenes"], f["rangos"]["cada"], f["ventaja"])
     except (ValueError, LookupError, TypeError, AttributeError) as exc:
         raise DatosNoSirven(f"{ruta.name} no se puede leer. {type(exc).__name__}: {exc}") from exc
 
@@ -112,21 +125,25 @@ def responde(t: Tabla, lunes: date, firma: Firma, procesos: int = 4) -> tuple[li
     return salen, calla
 
 
-def _a_la_pantalla(r: dict, firma: Firma, lunes: date) -> dict:
-    motivo = firma.motivo(r["departamento"], lunes)
-    dice = next(x for x in r["respuestas"] if x["regla"] == r["va"])
-    return {"departamento": r["departamento"], "modelo": r["va"], "cambio": {k: round(v, 1) for k, v in dice["cambio"].items()}, "publicable": not motivo, **({"motivo": motivo} if motivo else {"firma": firma.quien})}
+def a_la_pantalla(departamento: str, cambio: Optional[dict], calla: str, firma: Firma, lunes: date) -> dict:
+    """Un renglón de ``basicos`` (``contrato.md``, K17): las cuatro semanas desde el lunes, contra las cuatro anteriores. Vale hasta el martes que sigue: a más tardar ese día hay otro."""
+    motivo = calla or firma.motivo(departamento, lunes)
+    return {"departamento": departamento, "nombre": DEP_NAMES[departamento], "modelo": firma.de(departamento), "clase": "simple" if firma.de(departamento).split("+")[0] in canasta.SIMPLES else "modelo",
+            "desde": lunes.isoformat(), "hasta": (lunes + timedelta(weeks=canasta.MES, days=-1)).isoformat(), "vale": (lunes + timedelta(days=SEMANA + TARDE)).isoformat(),
+            "cambio": cambio and {k: round(v, 1) for k, v in cambio.items()}, "acierto": firma.acierto(departamento), "publicable": not motivo, **({"motivo": motivo} if motivo else {"firma": firma.quien})}
 
 
-def _dias(lunes: date, de: int, a: int) -> dict[str, str]:
-    return {"desde": (lunes + timedelta(weeks=de)).isoformat(), "hasta": (lunes + timedelta(weeks=a, days=-1)).isoformat()}
+def _basicos(respuestas: list[dict], calla: dict[str, str], firma: Firma, lunes: date) -> list[dict]:
+    """Los 19, también el que calla: con su motivo y sin cifra."""
+    dice = {r["departamento"]: next(x["cambio"] for x in r["respuestas"] if x["regla"] == r["va"]) for r in respuestas}
+    return [a_la_pantalla(d, dice.get(d), calla.get(d, ""), firma, lunes) for d in sorted({*dice, *calla})]
 
 
 def sella(carpeta: Path, lunes: date, ahora: datetime, commit: str, firma: Firma, procesos: int = 4) -> dict:
     tarde, t = a_tiempo(lunes, ahora), canasta.tabla(carpeta, Uso.PUBLICAR)
     sin_empezar(lunes, t)
     respuestas, calla = responde(t, lunes, firma, procesos)
-    pantalla = {"compara": {"antes": _dias(lunes, -canasta.MES, 0), "despues": _dias(lunes, 0, canasta.MES)}, "departamentos": [_a_la_pantalla(r, firma, lunes) for r in respuestas], "faltan": calla}
+    pantalla = {"basicos": _basicos(respuestas, calla, firma, lunes)}
     sello = {"lunes": lunes.isoformat(), "hecho": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "tarde": tarde, "commit": commit,
              "datos": {a: _de_datos(carpeta / a) for a in canasta.ARCHIVOS}, "respuestas": respuestas, "calla": calla, "pantalla": pantalla}
     return {**sello, "huella": _firme(sello)}
@@ -134,7 +151,7 @@ def sella(carpeta: Path, lunes: date, ahora: datetime, commit: str, firma: Firma
 
 def deja(carpeta: Path, rama: Path, lunes: date, firma: Path) -> bool:
     """Si ya estaba. Correrlo dos veces vuelve a escribir la pantalla con lo que dice el sello, y nada más."""
-    ruta, salida = rama / "sellos-canasta" / f"{lunes}.json", rama / "partes" / "canasta.json"
+    ruta, salida = rama / SELLOS / f"{lunes}.json", rama / "partes" / "canasta.json"
     estaba = ruta.exists()
     sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, datetime.now(timezone.utc), codigo(), firma_de(firma))
     if not estaba:

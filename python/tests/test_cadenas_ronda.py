@@ -77,7 +77,11 @@ class Mundo:
                  r.fuente_parte("diesel", "OSINERGMIN", "una vez al día", lambda: self.marca, lambda: self.diesel, lambda d: "2026-12-30")]
         de_dias = [r.DeDias("siea", "MIDAGRI, SIEA", "una vez al día", lambda: self.marca, lambda *x: self.lee(*x), r.SIEA),
                    r.DeDias("temperatura", "NASA", "una vez al día", lambda: self.clima, self.lee_clima, {TEMPERATURA: lambda k: True}, reescritas=1.0)]
-        return r.Piezas(de_dias, otras, lambda datos, rama, lunes: self.sellos.append(("firma", lunes)), sella, self.fijos, self.firmadas)
+        def sella_canasta(datos, rama, lunes):
+            self.sellos.append(("canasta", lunes))
+            (rama / "sellos-canasta").mkdir(exist_ok=True)
+            (rama / "sellos-canasta" / f"{lunes}.json").write_text("{}", encoding="utf-8")
+        return r.Piezas(de_dias, otras, lambda datos, rama, lunes: self.sellos.append(("firma", lunes)), sella, self.fijos, self.firmadas, sella_canasta=sella_canasta)
 
     def corre(self, ahora=AHORA):
         return {x["id"]: x for x in r.corre(self.rama, self.piezas(), ahora)["fuentes"]}
@@ -107,12 +111,13 @@ def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando
     assert json.loads((mundo.rama / "estado.json").read_text(encoding="utf-8"))["schema"] == "tablero-cadenas-estado/1" and documento.revisa(mundo.rama / "cadenas.json") == ""
 
 
-def test_de_las_ciudades_solo_lima_y_del_origen_solo_los_cinco(mundo):
-    """El Cusco está en el archivo de la fuente. Guardarlo multiplicaría la rama por quince."""
+def test_de_los_departamentos_solo_lo_basico_y_del_origen_solo_los_cinco(mundo):
+    """El Cusco está en el archivo de la fuente y de ahí no se pronostica nada. De Piura, solo lo que se come a diario: guardarlo todo multiplicaría la rama por ocho."""
+    mundo.dice["siea-precio-ciudad"] += [(s, lugar, LUNES, 5.0, LUNES) for s, lugar in (("precio-consumidor.arroz", "20"), ("precio-consumidor.papa", "0302"), ("precio-consumidor.arandano", "20"), ("precio-mayor.arroz", "20"), ("precio-consumidor.arroz", "08"))]
     mundo.dice["siea-origen"].append(("origen.yuca", "15", LUNES, 5.0, LUNES))
     mundo.dice["siea-precio-lima"].append(("precio-mayor.yuca", "lima-mayor", LUNES, 5.0, LUNES))
     mundo.corre()
-    assert {k.lugar for k in r.historia(mundo.rama, "siea-precio-ciudad")} == {"15"}
+    assert {(k.serie, k.lugar) for k in r.historia(mundo.rama, "siea-precio-ciudad") if k.lugar != "15"} == {("precio-consumidor.arroz", "20"), ("precio-consumidor.papa", "0302")}
     assert {k.serie.split(".")[1] for k in r.historia(mundo.rama, "siea-origen")} == set(documento.ALIMENTOS)
     assert "precio-mayor.yuca" in {k.serie for k in r.historia(mundo.rama, "siea-precio-lima")}, "las reglas aprenden también de otros alimentos"
 
@@ -494,8 +499,8 @@ LUNES_4, MARTES_5, MIERCOLES_6 = (date(2027, 1, n) for n in (4, 5, 6))
 def test_el_pronostico_se_sella_una_vez_el_lunes_desde_las_cuatro_de_lima_y_antes_se_revisa_su_firma(mundo):
     for hora, dia in ((3, LUNES_4), (4, LUNES_4), (8, LUNES_4), (9, MARTES_5), (9, MIERCOLES_6)):
         estado = mundo.corre(_a_las(hora, dia))
-    assert [x[:2] if x[0] == "firma" else x[0] for x in mundo.sellos] == [("firma", LUNES_4), LUNES_4] and {"siea-precio-lima.csv.gz", "bcrp-ipc.csv.gz", calor.HECTAREAS} <= set(mundo.sellos[1][1])
-    assert all((estado[x]["hasta"], estado[x]["revisado"]) == ("2027-01-04", "2027-01-04T09:20:00Z") for x in ("firma", "pronostico"))
+    assert _pasos(mundo) == ["firma", "pronostico", "canasta"] and mundo.sellos[0][1] == mundo.sellos[1][0] == mundo.sellos[2][1] == LUNES_4 and {"siea-precio-lima.csv.gz", "bcrp-ipc.csv.gz", calor.HECTAREAS} <= set(mundo.sellos[1][1])
+    assert all((estado[x]["hasta"], estado[x]["revisado"]) == ("2027-01-04", "2027-01-04T09:20:00Z") for x in ("firma", "pronostico", "canasta"))
 
 
 def test_los_sellos_hechos_a_mano_llegan_a_la_rama_y_no_reemplazan_a_los_suyos(mundo):
@@ -505,13 +510,24 @@ def test_los_sellos_hechos_a_mano_llegan_a_la_rama_y_no_reemplazan_a_los_suyos(m
         (carpeta / "sellos" / "2026-12-28.json").write_text(dice, encoding="utf-8")
     (mundo.fijos / "sellos" / "2027-01-04.json").write_text("a mano", encoding="utf-8")
     mundo.corre(_a_las(5))
-    assert {x.name: x.read_text("utf-8") for x in (mundo.rama / "sellos").iterdir()} == {"2026-12-28.json": "de la rama", "2027-01-04.json": "a mano"} and mundo.sellos == []
+    assert {x.name: x.read_text("utf-8") for x in (mundo.rama / "sellos").iterdir()} == {"2026-12-28.json": "de la rama", "2027-01-04.json": "a mano"} and mundo.sellos == [("firma", LUNES_4), ("canasta", LUNES_4)]
 
 
-def _sin_sellar(mundo):
+def _sin_sellar(mundo, cual="sella"):
     def no_sella(*_):
         raise ValueError("la fuente viene atrasada")
-    return mundo.piezas()._replace(sella=no_sella)
+    return mundo.piezas()._replace(**{cual: no_sella})
+
+
+def _pasos(mundo):
+    return [x[0] if isinstance(x[0], str) else "pronostico" for x in mundo.sellos]
+
+
+@pytest.mark.parametrize(("pieza", "falla", "sale"), [("sella", "pronostico", "canasta"), ("sella_canasta", "canasta", "pronostico")])
+def test_un_sello_que_falla_se_intenta_otra_vez_y_el_otro_ni_espera_ni_se_repite(mundo, pieza, falla, sale):
+    fuentes = r.corre(mundo.rama, _sin_sellar(mundo, pieza), _a_las(5))["fuentes"]
+    assert [x["id"] for x in fuentes if x["falla"]] == [falla] and _pasos(mundo) == ["firma", sale]
+    assert mundo.corre(_a_las(8))[falla]["falla"] is None and _pasos(mundo) == ["firma", sale, "firma", falla]
 
 
 @pytest.mark.parametrize(("hora", "dia", "sella"), [(2, MARTES_5, True), (23, MARTES_5, True), (0, MIERCOLES_6, False), (5, MIERCOLES_6, False)])
@@ -523,6 +539,12 @@ def test_un_sello_que_no_salio_se_intenta_hasta_el_martes_y_despues_queda_dicho(
     assert [x[0] for x in mundo.sellos] == (["firma", LUNES_4] if sella else []) and (pronostico["falla"] is None) == sella
     if not sella:
         assert "viene atrasada" in pronostico["falla"]["detalle"] and pronostico["falla"]["desde"] == "2027-01-04T10:20:00Z"
+
+
+def test_lo_que_hace_la_ronda_no_cuenta_como_una_fuente_que_respondio(mundo):
+    """Con todas las fuentes caídas y el sello hecho, la ronda no salió bien (``cadenas_refresca.sirve``)."""
+    p = mundo.piezas()
+    assert {*mundo.corre(_a_las(5))} - {f.id for f in [*p.de_dias, *p.otras]} == r.PROPIAS
 
 
 def test_si_la_firma_no_se_puede_revisar_se_sella_igual(mundo):
