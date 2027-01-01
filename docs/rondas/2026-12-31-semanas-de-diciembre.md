@@ -14,6 +14,7 @@ leído solo estaba en la caché de la corrida. Además, en enero una tabla vací
 | R6 | Mutación: 20 cambios en las reglas nuevas, y cada uno hace fallar una prueba. Cuatro sobrevivieron a la primera vuelta y se agregó lo que faltaba | `test_se_compara_con_las_cuatro_ultimas_semanas_completas_y_no_con_las_que_todavia_subian` |
 | R7 | 2025 tuvo semana 53, del 28 de diciembre al 3 de enero; 2026 tiene 52. Una 53 por una fecha mal escrita caería en el domingo de la semana 1 de 2027 | `test_una_semana_53_en_2026_que_solo_tuvo_52_no_cuenta_ni_pisa_la_1_de_2027` |
 | R8 | El mismo error estaba dentro del año: solo la tabla de casos cuidaba al que falta. Se corrigió junto | `test_en_el_mismo_anio_un_departamento_que_deja_la_tabla_de_hospitalizados_tampoco_pasa_a_cero` |
+| R9 | El 1 de enero, a las 14:01, la sala seguía en 2026, con corte del 31 de diciembre. Se renovó la copia: dengue pasó de 216 741 a 221 281 casos en el año y leptospirosis de 25 468 a 25 632. Subieron sobre todo las semanas 50 a 52; algunas de octubre a diciembre bajaron, porque el CDC corrige lo ya notificado | `test_en_la_copia_no_hay_un_departamento_con_menos_de_5_ni_sale_restando` |
 
 Las pruebas de enero usaban los números de enero de 2026, de otra época del brote. Ahora la semana 1 de 2027 lleva los de la 46 de 2026.
 
