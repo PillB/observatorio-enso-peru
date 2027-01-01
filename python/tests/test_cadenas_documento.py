@@ -11,6 +11,7 @@ import pytest
 
 pytest.importorskip("numpy")
 
+from enso.cadenas import calor  # noqa: E402
 from enso.cadenas import documento as d  # noqa: E402
 from enso.cadenas import origenes as o  # noqa: E402
 
@@ -25,6 +26,10 @@ def _escribe(ruta, filas):
         w.writerows(filas)
 
 
+def _escalon(dia, segunda, primera, medio, ultima):
+    return ultima if dia >= LUNES else medio if dia >= segunda else primera
+
+
 @pytest.fixture
 def carpeta(tmp_path):
     """Seis semanas, hasta el martes 29. Llegan 10 t al día en la primera, 20 en las de en medio y 8 en la última entera; el precio va de 2 a 5 y a 3 soles."""
@@ -32,13 +37,24 @@ def carpeta(tmp_path):
     segunda = dia + timedelta(days=7)
     while dia <= date(2026, 12, 29):
         for clave in d.ALIMENTOS:
-            ingreso.append([f"ingreso.{clave}", "lima-mayor", dia, 8 if dia >= LUNES else 20 if dia >= segunda else 10, dia])
-            precio.append([f"precio-mayor.{clave}", "lima-mayor", dia, 3 if dia >= LUNES else 5 if dia >= segunda else 2, dia])
+            ingreso.append([f"ingreso.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 10, 20, 8), dia])
+            precio.append([f"precio-mayor.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 2, 5, 3), dia])
+        precio += [[f"precio-mayor.{v}", "lima-mayor", dia, 1.5 + (dia >= LUNES), dia] for v, _ in d.VARIEDAD.values() if "." in v]
         dia += timedelta(days=1)
     _escribe(tmp_path / "siea-ingreso.csv.gz", ingreso)
     _escribe(tmp_path / "siea-precio-lima.csv.gz", precio)
     _escribe(tmp_path / o.ARCHIVO, [["origen" + s[len("ingreso"):], lugar, *lo] for s, _, *lo in ingreso for lugar in ("15", "1502")])
+    _clima(tmp_path, [(lugar, LUNES + n * d.SEMANA, 20.0 + n) for lugar in calor.VALLES for n in (-1, 0, 1)])
     return tmp_path
+
+
+def _clima(carpeta, noches, hectareas=(1, 1, 1, 1, 1)):
+    """``noches``: provincia, lunes y °C. La máxima va también, en otra serie, para que confundirlas se note."""
+    _escribe(carpeta / calor.TEMPERATURA, [[serie, lugar, lunes, grados + mas, lunes] for lugar, lunes, grados in noches
+                                           for serie, mas in ((calor.SERIE, 0), (calor.SERIE.replace("minima", "maxima"), 10))])
+    with open(carpeta / calor.HECTAREAS, "w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([["lugar", "alimento", "hectareas_2012"], ["1507", "papa", 9000],
+                                 *([lugar, "papa", n] for lugar, n in zip(calor.VALLES, hectareas, strict=True)), ["1501", "cinco", 9000]])
 
 
 def _por(lista, clave, valor):
@@ -137,12 +153,20 @@ def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_pa
     partes.mkdir()
     medido = {"de": "lluvia", "a": "abasto-papa", "evidencia": "asociacion"}
     (partes / "efectos.json").write_text(json.dumps({"enlaces": [medido]}), encoding="utf-8")
-    (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "precio-papa"}], "examen": {"mejora": 7}}), encoding="utf-8")
+    (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "abasto-papa"}], "examen": {"mejora": 7}}), encoding="utf-8")
     sale = d.con_partes(doc, partes)
     assert [e for e in sale["enlaces"] if (e["de"], e["a"]) == ("lluvia", "abasto-papa")] == [medido]
-    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 20 and sale["nodos"] == doc["nodos"]
-    assert sale["pronosticos"] == [{"nodo": "precio-papa"}] and sale["examen"] == {"mejora": 7}
+    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 25 and sale["nodos"] == doc["nodos"]
+    assert sale["pronosticos"] == [{"nodo": "abasto-papa"}] and sale["examen"] == {"mejora": 7}
     assert doc["pronosticos"] == [] and doc["examen"] is None, "el de partida no cambia"
+
+
+def test_lo_que_ya_paso_se_pone_al_unir_lo_de_los_equipos(carpeta, tmp_path):
+    doc, partes = d.arma(carpeta, date(2026, 12, 29), AHORA), tmp_path / "partes"
+    partes.mkdir()
+    simple = {"nodo": "precio-papa", "corte": "2026-12-27", "semanas": [{"fecha": "2027-01-03", "p05": 2, "p95": 2.9}]}
+    (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [simple]}), encoding="utf-8")
+    assert d.con_partes(doc, partes)["pronosticos"][0]["paso"] == {"fecha": "2026-12-29", "valor": 3, "dentro": False}
 
 
 @pytest.mark.parametrize("parte, dice", [({"enlace": []}, "enlace, que no es"), ({"pronosticos": [{"nodo": "a"}, {"nodo": "a"}]}, "repite algo en «pronosticos»")])
@@ -157,9 +181,65 @@ def test_el_documento_dice_de_donde_salieron_las_toneladas(carpeta):
     assert [x["nombre"] for x in papa["provincias"]] == ["Barranca"] and papa["semanas"][-1] == "2026-12-27"
 
 
-def test_el_precio_trae_tambien_su_ultimo_dia_suelto(carpeta):
-    """La fixture llega al martes 29. Lo de después del corte no entra."""
+def test_el_ultimo_dia_dice_la_variedad_y_cuanto_costaba_cuatro_semanas_antes(carpeta):
+    """La fixture llega al martes 29 y lo de después del corte no entra. La papa blanca vale 2,50 y costaba 1,50; la serie de la papa, que nadie paga, va en 3."""
     doc = d.arma(carpeta, date(2026, 12, 28), AHORA)
-    assert _por(doc["nodos"], "id", "precio-papa")["reciente"] == {"valor": 3, "fecha": "2026-12-28"}
+    assert _por(doc["nodos"], "id", "precio-papa")["reciente"] == {
+        "fecha": "2026-12-28", "valor": 2.5, "variedad": "Papa blanca", "indice": 3, "antes": {"fecha": "2026-11-30", "valor": 1.5}}
+    zanahoria = _por(doc["nodos"], "id", "precio-zanahoria")["reciente"]
+    assert (zanahoria["valor"], zanahoria["indice"], zanahoria["antes"]["valor"]) == (3, 3, 5)
     assert "reciente" not in _por(doc["nodos"], "id", "abasto-papa"), "las toneladas de un día no se comparan con las de una semana"
-    assert d.ultimo_dia({LUNES: 1.234, LUNES + timedelta(days=1): 9.0}, LUNES, 2) == {"valor": 1.23, "fecha": "2026-12-21"}
+
+
+def test_sin_precio_ese_dia_vale_el_anterior_y_se_dice_de_que_dia_es():
+    serie = {LUNES - timedelta(days=30): 1.0, LUNES: 1.234, LUNES + timedelta(days=1): 9.0}
+    sale = d.reciente(serie, serie, "Una", LUNES)
+    assert (sale["valor"], sale["fecha"], sale["antes"]) == (1.23, "2026-12-21", {"fecha": "2026-11-21", "valor": 1.0})
+    with pytest.raises(ValueError, match="«Una» no trae ningún precio hasta el 2026-11-23"):
+        d.reciente(serie, {LUNES: 1.0}, "Una", LUNES)
+
+
+# --- El calor en los valles de la región Lima ------------------------------------------------------------------------------
+
+def test_las_noches_pesan_por_hectareas_y_no_mezclan_la_maxima_ni_la_sierra(tmp_path):
+    """Un valle con seis hectáreas a 25 °C y cuatro con una a 20: 23 °C. Oyón (1507), con miles de hectáreas a 3 °C, no es de la costa."""
+    _clima(tmp_path, [("1501", LUNES, 20.0), ("1502", LUNES, 25.0), ("1505", LUNES, 20.0), ("1506", LUNES, 20.0), ("1508", LUNES, 20.0), ("1507", LUNES, 3.0)],
+           hectareas=(1, 6, 1, 1, 1))
+    assert calor.noches(tmp_path) == {LUNES: pytest.approx(23.0)}
+
+
+def test_la_semana_en_que_falta_un_valle_no_sale(tmp_path):
+    antes = LUNES - d.SEMANA
+    _clima(tmp_path, [(v, antes, 20.0) for v in calor.VALLES] + [(v, LUNES, 30.0) for v in calor.VALLES[1:]])
+    assert list(calor.noches(tmp_path)) == [antes]
+
+
+def test_sin_los_valles_o_sin_sus_hectareas_falla_con_el_nombre(tmp_path):
+    _clima(tmp_path, [("1507", LUNES, 3.0)])
+    with pytest.raises(ValueError, match=f"no trae {calor.SERIE}"):
+        calor.noches(tmp_path)
+    (tmp_path / calor.HECTAREAS).write_text("lugar,alimento,hectareas_2012\n1501,papa,3\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="no trae la papa de 1502, 1505, 1506, 1508"):
+        calor.noches(tmp_path)
+
+
+def test_el_nodo_del_calor_llega_hasta_la_ultima_semana_entera_y_dice_que_es_estimado(carpeta):
+    assert _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"], "id", "calor")["hoy"] == {"valor": 20.0, "fecha": "2026-12-27"}
+    nodo = _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"], "id", "calor")
+    assert nodo["fuente"]["institucion"].startswith("Estimación") and nodo["lugar"] == "valles-de-lima"
+    assert calor.hasta({LUNES: 1.0}, date(2026, 12, 26)) == {} and calor.hasta({LUNES: 1.0}, date(2026, 12, 27)) == {LUNES: 1.0}
+
+
+# --- Lo que pasó después de hacerse un pronóstico --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("indice, dentro", [(5.0, True), (2.0, True), (5.01, False), (1.99, False)])
+def test_lo_que_ya_paso_va_al_lado_del_pronostico_tambien_si_lo_desmiente(indice, dentro):
+    """El miércoles 30 cae en la primera semana, de 2 a 5 soles; la segunda, de 0 a 99, no tiene que salvarlo."""
+    semanas = [{"fecha": "2027-01-03", "p05": 2.0, "p95": 5.0}, {"fecha": "2027-01-10", "p05": 0.0, "p95": 99.0}]
+    doc = {"nodos": [{"id": "precio", "reciente": {"fecha": "2026-12-30", "valor": 77, "indice": indice}}, {"id": "abasto"}],
+           "pronosticos": [{"nodo": "precio", "corte": "2026-12-27", "semanas": semanas}, {"nodo": "abasto", "corte": "2026-12-27", "semanas": semanas}]}
+    precio, abasto = d.contrasta(doc)["pronosticos"]
+    assert precio["paso"] == {"fecha": "2026-12-30", "valor": indice, "dentro": dentro}
+    assert "paso" not in abasto and "paso" not in doc["pronosticos"][0], "el de partida no cambia"
+    doc["pronosticos"][0]["corte"] = "2026-12-30"
+    assert "paso" not in d.contrasta(doc)["pronosticos"][0], "lo que el pronóstico ya sabía no lo prueba"

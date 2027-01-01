@@ -52,9 +52,12 @@ function portada(doc) {
   for (const l of ['nodos', 'origenes', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
 }
 
-/** Una lectura sin valor se dice con null y su motivo; nunca con 0. ``reciente`` es el último día suelto, que puede ir después de la última semana entera. */
+/** ``reciente`` es el último día suelto, que puede ir después de la última semana entera. Es de una variedad con nombre, y trae al lado el índice que se pronostica. */
+const esDia = (x) => num(x?.valor) && esFecha(x.fecha);
+const esReciente = (r, semana) => esDia(r) && esDia(r.antes) && r.fecha >= semana && num(r.indice) && Boolean(r.variedad);
+/** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
 function lectura(n) {
-  exige(!n.reciente || (num(n.reciente.valor) && esFecha(n.reciente.fecha) && n.reciente.fecha >= n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no trae valor`);
+  exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo o de qué variedad`);
   exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
   exige(!n.normal || (num(n.normal.valor) && n.normal.como), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }
@@ -172,6 +175,14 @@ function pronostico(p, nodos, doc) {
   exige(!p.publicable || (GANA[p.clase](p.acierto, suExamen(p, doc), p.modelo) && firmado(p)), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
 }
 
+/** Lo que ya pasó después de hacerse un pronóstico va a su lado, también cuando lo desmiente. */
+function yaPaso(p, doc) {
+  const visto = doc.nodos.find((n) => n.id === p.nodo)?.reciente, s = p.semanas.find((x) => x.fecha >= visto?.fecha) ?? p.semanas.at(-1);
+  if (!visto || visto.fecha <= p.corte) return;
+  exige(p.paso?.fecha === visto.fecha && p.paso.valor === visto.indice, 'K7', `el pronóstico de «${p.nodo}» es del ${p.corte} y calla lo que pasó el ${visto.fecha}`);
+  exige(p.paso.dentro === (visto.indice >= s.p05 && visto.indice <= s.p95), 'K7', `el pronóstico de «${p.nodo}» no dice bien si lo que pasó quedó dentro de su rango`);
+}
+
 const curva = (c, n) => ['li95', 'valor', 'ls95'].every((k) => Array.isArray(c[k]) && c[k].length === n) && c.valor.every((v, i) => ordenados([c.li95[i], v, c.ls95[i]]));
 /** Un «qué pasaría» solo sale de un vínculo probado o publicado, y dentro de lo que ya se vio. */
 function respuesta(r, conCurva) {
@@ -227,7 +238,7 @@ export function revisa(doc) {
   exige(unicos(doc.enlaces.map(par)), 'K3', 'dos vínculos unen los mismos nodos: no se sabe cuál vale');
   exige(unicos(doc.pronosticos.map((p) => p.nodo)), 'K7', 'un nodo trae dos pronósticos');
   doc.aportes.forEach((a) => aporte(a, probados, nodos));
-  doc.pronosticos.forEach((p) => pronostico(p, nodos, doc));
+  doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); });
   doc.respuestas.forEach((r) => respuesta(r, conCurva));
   doc.juntos.forEach((j) => junto(j, nodos));
   return doc;

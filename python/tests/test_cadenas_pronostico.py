@@ -394,5 +394,6 @@ def test_con_las_ultimas_semanas_movidas_el_rango_es_mas_ancho_y_el_centro_el_mi
         assert q[1] == pytest.approx(y[-1])
         return q[2] - q[0]
 
+    assert rango(azar, bases.agitacion) == pytest.approx(2 * 1.2816 * 0.02, rel=0.25), "en calma, el ancho es el de sus propios errores"
     assert rango(movida, bases.agitacion) > 2.5 * rango(azar, bases.agitacion)
     assert rango(movida, bases.pareja) < 1.3 * rango(azar, bases.pareja)

@@ -44,10 +44,27 @@ test('un hueco se dice con su motivo y no es un cero', () => {
 
 test('el último día suelto puede ir después de la semana, nunca antes', () => {
   const pon = (reciente) => (d) => { d.nodos[4].reciente = reciente; };
-  for (const fecha of ['2026-12-20', '2026-12-23']) assert.doesNotThrow(con(pon({ valor: 5, fecha })));
-  falla('K2', pon({ valor: 5, fecha: '2026-12-19' }), 'último día');
-  falla('K2', pon({ fecha: '2026-12-23' }), 'último día');
-  falla('K2', pon({ valor: 5, fecha: '2026-12-32' }), 'último día');
+  const dia = (cambia = {}) => ({ valor: 5, fecha: '2026-12-20', indice: 4, variedad: 'Una', antes: { valor: 2, fecha: '2026-11-22' }, ...cambia });
+  assert.doesNotThrow(con(pon(dia())));
+  for (const malo of [{ fecha: '2026-12-19' }, { valor: undefined }, { fecha: '2026-12-32' }, { indice: undefined }, { variedad: '' }, { antes: undefined }, { antes: { valor: 2 } }]) falla('K2', pon(dia(malo)), 'último día');
+});
+
+test('lo que pasó después de hacerse un pronóstico va a su lado, también si lo desmiente', () => {
+  const pasa = (fecha, indice, paso) => (d) => {
+    d.nodos[4].reciente = { valor: 9, fecha, indice, variedad: 'Una', antes: { valor: 2, fecha: '2026-11-22' } };
+    if (paso) d.pronosticos[0].paso = paso;
+  };
+  const el = (valor, dentro, fecha = '2026-12-23') => ({ fecha, valor, dentro });
+  for (const [valor, dentro] of [[1, true], [7, true], [7.01, false], [0.99, false]]) {
+    assert.doesNotThrow(con(pasa('2026-12-23', valor, el(valor, dentro))));
+    falla('K7', pasa('2026-12-23', valor, el(valor, !dentro)), 'no dice bien');
+  }
+  falla('K7', pasa('2026-12-23', 5), 'calla lo que pasó el 2026-12-23');
+  falla('K7', pasa('2026-12-23', 5, el(5, true, '2026-12-22')), 'calla');
+  falla('K7', pasa('2026-12-23', 5, el(9, true)), 'calla'); // el precio de la variedad no es el de la serie pronosticada
+  falla('K7', (d) => { pasa('2026-12-23', 20, el(20, true))(d); d.pronosticos[0].semanas[1].p95 = 30; }, 'no dice bien'); // el ancho de la otra semana no lo salva
+  const segunda = (d) => { pasa('2026-12-29', 20, el(20, true, '2026-12-29'))(d); d.pronosticos[0].semanas[1].p95 = 30; };
+  assert.doesNotThrow(con(segunda)); // el 29 es de la semana que termina el 3 de enero, con su propio rango
 });
 
 test('fechas: inexistente, repetida o posterior a los datos', () => {
