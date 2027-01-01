@@ -57,11 +57,17 @@ test('en el mapa van los íconos de cada departamento, uno al lado del otro, y e
   assert.deepEqual(van, [['via', 88, 64], ['cosecha', 112, 64], ['combustible', 200, 60]]);
 });
 
+const NADA = Object.fromEntries(['via', 'combustible', 'agua'].map((id) => [id, { de: () => ({ hay: false }) }]));
 test('la comparación usa la mediana de cada grupo y calla con menos de tres departamentos de un lado', () => {
   const conCosto = (l) => ({ cosechas: { Arroz: Object.fromEntries(['01', '02', '03'].map((c) => [c, 80])) }, departamentos: l.map(([codigo, cambio]) => ({ codigo, conjunto: { cambio, costo: 100, mas: 1, empuja: [], kilos: {} } })) });
   const seis = [['01', 10], ['02', 12], ['03', 30], ['04', 1], ['05', 2], ['06', 6]];
-  assert.deepEqual(frenteAlResto(conCosto(seis), {}), { con: 12, sin: 2, cuantos: 3 });
-  assert.equal(frenteAlResto(conCosto(seis.slice(1)), {}), null);
+  assert.deepEqual(frenteAlResto(conCosto(seis), NADA), { con: 12, sin: 2, cuantos: 3 });
+  assert.equal(frenteAlResto(conCosto(seis.slice(1)), NADA), null);
+  for (const falta of ['via', 'combustible', 'agua']) {
+    const sinLeer = { ...NADA, [falta]: { de: (c) => (c === '06' ? null : { hay: false }) } };
+    assert.equal(frenteAlResto(conCosto(seis), sinLeer), null, `sin saber ${falta} en un departamento, no cuenta entre los que no tienen nada`);
+    assert.deepEqual(frenteAlResto(conCosto([...seis, ['07', 9]]), sinLeer), { con: 12, sin: 2, cuantos: 3 });
+  }
 });
 
 test('sin ningún cultivo en riesgo se da el más alto, y se dice que es solo uno', () => {

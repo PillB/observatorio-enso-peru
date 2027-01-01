@@ -58,20 +58,23 @@ export function lee(doc, ahora) {
   const filas = afuera({ externo: doc, interno: null, prospectiva: null }, ahora), capas = leeCapas(filas), { lista, antiguos } = filas.find((f) => f.id === 'salud');
   const fuente = doc.fuentes.find((f) => f.id === 'minsa-camas-dengue');
   const pais = (familia) => { const i = lista.find((x) => x.familia === familia && x.ambito.codigo === 'PE'); return i && camasOcupadas(i.valor, i.denominador) !== null ? conPct({ libres: i.valor, todas: i.denominador }) : null; };
+  const viejo = !fuente || !(horasDesde(doc.generadoEn, ahora) <= HORAS_SIN_ROBOT) || !(horasDesde(fuente.datosHasta, ahora) <= fuente.maxAtrasoHoras);
   return {
-    capas, fuente, demo: doc.demo, essalud: deEsSalud([...lista, ...antiguos]), paginaEsSalud: doc.fuentes.find((f) => f.id === 'essalud-camas')?.url, viejo: !fuente || !(horasDesde(doc.generadoEn, ahora) <= HORAS_SIN_ROBOT) || !(horasDesde(fuente.datosHasta, ahora) <= fuente.maxAtrasoHoras),
+    capas: Object.fromEntries(TIPOS.map((t) => [t.id, { ...capas[t.id], viejo }])), fuente, demo: doc.demo, viejo, essalud: deEsSalud([...lista, ...antiguos]), paginaEsSalud: doc.fuentes.find((f) => f.id === 'essalud-camas')?.url,
     tipos: Object.fromEntries(TIPOS.map((t) => [t.id, { deptos: porDepto(lista, t.familia), pais: pais(t.familia) }])),
   };
 }
 const tramo = (cortes, v) => cortes.filter((c) => v >= c).length;
-/** El color de lo más lleno, como lo pide la sección plegada: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 gris, ``null`` sin dato. */
-const rango = (capa, x) => (x?.pct == null ? null : [0, 1, 2, 2, 3][tramo(capa.niveles, x.pct)]);
-const resume = (capa, x, lugar) => (rango(capa, x) === null ? [['Sin dato', '']] : [[PCT(x.pct), `ocupadas en ${lugar}`, rango(capa, x) === 3]]);
+/** El color de lo más lleno, como lo pide la sección plegada: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 gris, ``null`` sin dato o con uno vencido. */
+const rango = (capa, x) => (x?.pct == null || capa.viejo ? null : [0, 1, 2, 2, 3][tramo(capa.niveles, x.pct)]);
+const resume = (capa, x, lugar) => (x?.pct == null ? [['Sin dato', '']] : [[PCT(x.pct), `ocupadas en ${lugar}`, rango(capa, x) === 3]]);
 
 // --- Las piezas -------------------------------------------------------------------------------------------------------------
 
 const PCT = (v) => (v === null || v === undefined ? 's/d' : `${sinSubir(v, 0)}\u00a0%`);
-const cifra = (capa, x) => html`<b class="tb-cuenta ${x?.pct == null ? 'tb-m-sd' : `tb-m-t${tramo(capa.niveles, x.pct)}`}">${PCT(x?.pct)}</b>`;
+/** Una cifra vencida dice lo último que se supo, sin color: el color sería de hoy. */
+const tono = (capa, x) => (capa.viejo ? 'cam-vieja' : `tb-m-t${tramo(capa.niveles, x.pct)}`);
+const cifra = (capa, x) => html`<b class="tb-cuenta ${x?.pct == null ? 'tb-m-sd' : tono(capa, x)}">${PCT(x?.pct)}</b>`;
 const quedan = (x) => (x?.pct == null ? 'ningún hospital informó' : `${x.libres === 1 ? 'queda' : 'quedan'} ${fmtNumber(x.libres)} de ${fmtNumber(x.todas)}`);
 const ocupadasDe = (x) => html`<b>${PCT(x.pct)}</b> <span>${fmtNumber(x.todas - x.libres)} de ${fmtNumber(x.todas)}</span>`;
 const nombres = (l) => l.map((c) => DEP_NAMES[c]).join(', ');
@@ -84,7 +87,7 @@ function zona(z, d) {
     <p class="tb-nota">${nombres(z.deptos)}.${faltan.length ? html` <strong>Sin dato: ${nombres(faltan)}.</strong>` : ''}</p></li>`;
 }
 const peorZona = (d) => ZONAS.map((z) => [z, juntas(d.tipos.camas.deptos, z.deptos)]).filter(([, x]) => x.pct !== null).sort((a, b) => b[1].pct - a[1].pct)[0];
-const gravedad = (d, z) => { const x = juntas(d.tipos.camas.deptos, z.deptos); return x.pct === null ? null : [0, 0, 0, 1, 2][tramo(d.capas.camas.niveles, x.pct)]; };
+const gravedad = (d, z) => { const x = juntas(d.tipos.camas.deptos, z.deptos); return x.pct === null || d.viejo ? null : [0, 0, 0, 1, 2][tramo(d.capas.camas.niveles, x.pct)]; };
 function porZona({ d }, visibles) {
   const { son, pie } = visibles('zonas', ZONAS.map((z) => ({ ...z, titulo: z.nombre, gravedad: gravedad(d, z) })));
   const [peor, x] = peorZona(d) || [];
