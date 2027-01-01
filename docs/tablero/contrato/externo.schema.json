@@ -753,7 +753,6 @@
         "required": [
          "rango",
          "texto",
-         "escala",
          "original"
         ],
         "properties": {
@@ -776,7 +775,8 @@
          },
          "escala": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Opcional: el robot ya no lo escribe, porque se repetía en cada lugar y ninguna pantalla lo lee"
          },
          "original": {
           "type": [
