@@ -17,6 +17,6 @@ pronóstico simple que dice su margen. Ningún vínculo está medido todavía.
 
 ## Lo que se descartó
 
-* **Un margen más ancho para todos.** Habría llegado a 80 de cada 100 a costa de no decir nada en las semanas quietas.
+* **Ensanchar el margen por igual hasta que contenga 80.** No se corrió: con el mismo ancho para todas, las semanas quietas dirían menos de lo que se sabe y las movidas seguirían cortas.
 * **Medir el calor con las semanas desde 2019.** Hay un solo año caliente, 2023: contaría semanas y no hechos. Se hará por campaña, con décadas de cosechas.
-* **Una fecha común en diciembre para todos los años de toneladas.** Diciembre de 2026 todavía recibe filas tarde; se vuelve a pedir el 4 de enero.
+* **Esconder el pronóstico del limón hasta el 4 de enero.** Ya se sabe que falló. Se muestra con el precio real encima: enseña qué es un margen mejor que cualquier explicación.
