@@ -1,9 +1,10 @@
 // «Del mayorista al puesto»: la vista. Qué se cuenta lo decide puesto-modelo.js, lo dice puesto-dice.js y lo dibuja puesto-vistas.js. Aquí se pasa de una visita a
 // otra y se cuentan las cuatro semanas: los tubos crecen visita por visita y al final se abre lo que viene.
 import { html } from '../../lib/dom.js';
-import { fechaCorta, rangoDeDias } from '../tiempo.js';
+import { diaLima, fechaCorta, rangoDeDias } from '../tiempo.js';
+import { dibuja as dibujaElAlza, tabla as tablaDelAlza, vigente } from './alza.js';
 import { vencido } from './origen-caminos.js';
-import { loUsual } from './origen-dice.js';
+import { loUsual, rango } from './origen-dice.js';
 import { viene } from './origen-semanas.js';
 import { fuente } from './origen-vistas.js';
 import { cuando, enPromedio, enVoz, losAnosDe, pregunta, segunda, titular } from './puesto-dice.js';
@@ -15,6 +16,8 @@ import { cuenta, para } from './reloj.js';
 const DIAS = 4000, FRANJA = 800;
 export const QUIETO = Object.freeze({ k: null, abre: 1, corre: false });
 const DIA = 864e5;
+/** El alza de golpe se cuenta al llegar al último día: antes, su sitio va vacío. */
+const elAlza = (x, a, m) => (x ? dibujaElAlza(x, a.nombre, m.alFinal ? m.abre : null) : '');
 
 export const elegido = (e) => e.puesto.l.find((a) => a.id === e.alimento) ?? e.puesto.l[0];
 const ultima = (e) => e.puesto.fechas.length - 1;
@@ -44,11 +47,11 @@ function alOido(e, a, m) {
 }
 /** ``alto``: los píxeles que hay para las filas. ``quieto``: la persona pidió que nada se mueva; entonces se pasa de visita en visita con las flechas. */
 export function pagina(e, { cabe, fila, grueso, quieto, ahora = Date.now() }) {
-  const p = e.puesto, a = elegido(e), m = momento(e), viejo = vencido(a.r, a.nodo.maxDias, ahora), prom = enPromedio(p.enlaces);
+  const p = e.puesto, a = elegido(e), m = momento(e), viejo = vencido(a.r, a.nodo.maxDias, ahora), prom = enPromedio(p.enlaces), alza = vigente(e.alzas, a.id, diaLima(ahora));
   return html`<section class="tb-panel cad-panel pue-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${m.i ? rangoDeDias({ desde: a.desde, hasta: m.fecha }) : fechaCorta(m.fecha)}${viejo ? html` <span class="cad-hace">hace ${Math.floor((ahora - Date.parse(`${a.r.fecha}T05:00:00Z`)) / DIA)} días</span>` : ''}</p>${dice(a, m, viejo)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, m)}</p>
-    ${filas(p, m, escala(p, { cabe, fila, grueso }))}${clave(m.viene)}
-    <div class="pue-pie">${botones(e, m, quieto)}${lineas(a, m)}</div>${viene({ ...a, precio: a.nodo, veces: VECES })}</section>
-  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad. ${prom}</p>${visitas(a)}</details>
+    ${clave(p, m.viene)}${filas(p, { ...m, abajo: alza ? a.id : '' }, escala(p, { cabe, fila, grueso }))}
+    <div class="pue-pie${alza ? ' pue-con-alza' : ''}">${botones(e, m, quieto)}${lineas(a, m)}${elAlza(alza, a, m)}</div>${viene({ ...a, precio: a.nodo })}</section>
+  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad. ${prom} ${m.viene ? rango(VECES) : ''}</p>${visitas(a)}${alza ? tablaDelAlza(alza) : ''}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Precios en los mercados de Lima, hasta el ${fechaCorta(a.hasta)}.</p>`;
 }
 

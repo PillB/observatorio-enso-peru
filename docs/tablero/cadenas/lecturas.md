@@ -72,8 +72,11 @@ cómo se hizo»).
 * **El orden** es por lo que cambió en el puesto, del que más subió al que más bajó. El nivel del precio al por mayor no sale en la fila: al lado del precio del puesto invita a
   restarlos.
 * **Un precio vale siete días** para esa vista. Más viejo, ese día es «s/d», o va con su fecha si es el último que hay.
-* **El abanico de lo que viene** se abre desde el precio de hoy en el puesto, con la misma escala del tubo, y solo en la última visita. Ahí la franja dice «7 u 8 de cada 10 veces»;
-  al por mayor, «8 de cada 10» (Validación). De los alimentos sin pronóstico su casilla queda en blanco.
+* **El abanico de lo que viene** se abre desde el precio de hoy en el puesto, con la misma escala del tubo, y solo en la última visita. En la pantalla
+  la franja es «lo más probable»; cuántas veces queda ahí el precio (7 u 8 de cada 10 en el puesto, 8 al por mayor, según Validación) va en «La tabla y cómo se cuenta», porque a 6 de 6
+  lectores los frenó («¿veces de qué?»). Un alimento sin pronóstico deja ese
+  sitio en blanco: lo que costó ese mes otros años, puesto ahí, se leía como su pronóstico (4 de 6 lectores y, con otras palabras, 4 de 4). Ya va «lo usual» bajo el precio. No se dice «cae entre», que se leía como que el precio baja.
+* **«Más grueso, cambió más el precio del kilo»** va antes de los tubos. Leído después, 3 de 3 lectores ya habían tomado el grosor por la cantidad de comida.
 * **Si la fuente calla**, el último pronóstico sigue mientras hable de días que no han pasado, y dice «Sale de los precios hasta el…» cuando esos precios ya vencieron (`maxDias`).
   En la tira de las semanas va en su fecha: si llegaron semanas nuevas, quedan encima de la franja y se ve por dónde iba el precio. Con su última semana pasada, desaparece.
 
@@ -90,9 +93,68 @@ Sale de `limites` ([contrato.md](contrato.md), K13; [cultivos.md](cultivos.md)).
 * **Naranja claro**: lo que también se pasa en un año normal. Sullana pasa los 22 °C de la cebolla casi todo el año y ahí se siembra igual: el límite es donde un estudio empieza a
   ver daño, no donde la planta muere.
 * **Gris claro**: menos de 2 % de la siembra del año está en la etapa que ese calor daña. Ahí el calor no cuenta, ni para el titular ni para el mapa.
+* **«Le conviene», no «aguanta».** Con «aguanta», un lector entendió que pasado el límite la planta se muere. Rinde menos, o da peor.
 * **Más cerca de 0,9 °C del límite** no se dice que lo pasa: es lo que yerra la temperatura estimada de una semana.
 * **Cuánto rinde** va solo en la papa, por hectárea y «según estudios»: es la única regla cuya pérdida se sostuvo en el Perú. El rango es el del estudio contra lo usual de esos
-  meses. Con noches más calientes que las de cualquier estudio (21,7 °C) no hay peor caso, y se dice «al menos».
+  meses. Con noches más calientes que las de cualquier estudio (21,7 °C) no hay peor caso, y se dice «al menos». La
+  barra es lo que se pierde, como su texto. Lo que se cosecha este mes o después va en «rendiría».
+* **Donde no se pasa del límite no se dice cuánto rinde.** Decía «lo de siempre» en la provincia de Arequipa. Lo que se sabe es de la región entera: en octubre de 2026 rindió 25,6 t/ha contra 34 a 36
+  de 2019 a 2022, y nadie lo mide por provincia. En Arequipa y Huaura la temperatura junta el valle con las chacras altas, y su fila lo dice. «Arequipa» a secas se
+  leía como la región entera: una provincia que se llama como su región dice «Provincia de Arequipa».
 * **Los meses de la papa** son los de la cosecha, y su temperatura, la de las noches en que formó los tubérculos. La altura es qué parte de lo sembrado en la campaña se cosecha ese
-  mes en la región del lugar que se mira.
+  mes en la región del lugar que se mira. Va en gris: en naranja, 6 de 6 dudaron si era calor o cosecha. Las noches llevan sus fechas (`desde` y `hasta` de cada cosecha); sin
+  ellas, la mayoría creyó que eran las de ahora: una cosecha sin fechas no se muestra, y el renglón de «De dónde llega» no sale, porque al lado van las noches de estas semanas.
+* **Las 26 semanas** son del lugar que se mira, contra lo usual y contra el límite. Lo que pasa del límite no va en naranja: el cultivo no siempre estaba en la etapa que ese calor
+  daña. La papa no las lleva, porque se mira por cosechas.
 * **`cuidado` y `confianza` no salen**: son notas del trabajo. Están en [cultivos.md](cultivos.md).
+
+## En el camino
+
+Sale de `viaje`, en los orígenes de `caminos` ([contrato.md](contrato.md), K11; [flete.md](flete.md)). La vista se ofrece solo si algún origen tiene su vía cortada en el reporte de hoy y otra por donde
+dar la vuelta. Con el reporte vencido no hay «hoy», y desaparece.
+
+* **Es una cuenta, no un efecto medido**: kilómetros por precio del galón. No dice que el alimento cueste más, ni que eso sea todo el flete. El diésel de un viaje sube más del doble, y el kilo lleva unos
+  céntimos más: por eso van las dos cosas, y la barra es lo que cuesta el kilo.
+* **Lo que suman por ir juntos** es lo naranja. No hay un acelerador escondido: son más kilómetros y cada uno cuesta más. Con una llave cerrada no existe.
+* **Contra qué se compara**: el viaje por la vía de siempre al precio de `antes.fecha`. Cuando haya un año de precios será el de 52 semanas antes. El día sale del dato y no está escrito en la página.
+* **Si el diésel bajó, o subió menos de 5 %**, no es una segunda causa. Queda el camino largo solo, contra el de siempre al precio de hoy, y se dice a cuánto está el galón.
+* **Los céntimos son un rango de dos camiones**: el que gasta poco y vuelve cargado, y el que gasta mucho y vuelve vacío. La punta baja de uno no se suma con la alta del otro.
+* **Todos los alimentos con caminos tienen su botón.** El limón viene por una vía cerrada sin otra, y se dice eso. Sin su botón, 3 de 4 lectores supusieron que no le pasaba nada.
+* **Cuánto viene de ahí** va siempre: «un kilo de papa» se leía como toda la papa, y de Arequipa llega el 13 %. Si nadie escogió alimento, se abre con el que más pesa.
+* **«Con la vía abierta»** es lo que costaría menos hoy: los kilómetros de más al precio de hoy. No es el total menos la parte del camino largo, que está al precio de antes.
+* **«El galón viene bajando»** sale si cuesta menos que hace cuatro semanas y 5 % menos que lo más caro desde la fecha con que se compara. Con «diésel caro» solo, nadie sabía si subía o bajaba.
+* **Las cifras de un dirigente transportista** (S/ 17 000 de flete) no van: es una sola fuente y no dice de cuántas toneladas.
+* **Ya no está en «Mientras tanto»** la vía cortada: va en el aviso de arriba, en las compuertas y aquí. La lluvia y los bloqueos, que no se ven en lo que llega, tampoco.
+
+## Un precio que subió de golpe
+
+Sale de `avisos` ([contrato.md](contrato.md), K14; [metodos.md](metodos.md), sección 5), en «Del mayorista al puesto», al lado de las líneas del alimento que subió. Desde el precio de «De dónde
+llega» hay un botón que lleva ahí. Dura una semana, que es lo que se contó, y después se va sola aunque no llegue otro documento.
+
+* **No dice nada del alimento que subió.** Son 142 alzas de otras 31 verduras. Por eso va aparte y no en el lugar de «lo más probable», donde se leería como el pronóstico del limón.
+* **Diez hilos y no un porcentaje.** Salen juntos, como de un tubo, y se abren en los que subieron, los que casi no cambiaron (menos de 10 % para cualquier lado) y los que bajaron. Al lado
+  van los de una semana cualquiera: sin ellos, nadie sabe si 5 de cada 10 es mucho.
+* **De qué tamaño fueron las otras.** Con «un alza así», 6 de 6 preguntaron de cuánto: el dibujo dice «subir 50 % o más», y si esta llegó a 2,5 veces lo usual o más, que es mucho mayor.
+  Hasta 5 de cada 100 que llegaron a tanto son «casi ninguna», y con cero, «ninguna». De cada alza cuenta el más alto de sus dos primeros días: el apio llegó a 8,6 veces y el nabo a 4,9.
+* **Las cifras tienen rango**: 5 es de 4 a 6, y 2, de 1 a 3, al 95 %. Está en la tabla y no en el dibujo, que solo puede tener hilos enteros.
+* **En 2026 bajaron menos**: 3,3 de cada 10, dentro del rango escrito antes, con solo 9 alzas.
+* **Mientras se mira una visita de antes del alza, su sitio queda vacío**, para que las líneas no cambien de ancho.
+
+## La lluvia, en la chacra
+
+Sale de `repeticiones` ([contrato.md](contrato.md), K15; [metodos.md](metodos.md), sección 5). Hoy trae una: la lluvia de Sullana y el limón.
+
+* **Van juntas y no se sabe si una trae a la otra.** La barra de lluvia no toca el tubo, no hay flecha, y ninguna frase dice «por la lluvia». El calor también cambia en esos años.
+* **No dice qué va a pasar este año**, ni con un signo de pregunta. Dice cuánto ha llovido, cuánto llevaban los otros a esa fecha y, cuando se sepa, cómo salió lo que se escribió el 1 de enero
+  de 2027, con las dos cifras y sin «pasó» ni «no pasó» (`ahora.apuesta`): mira lo que llegó a Lima, y la cosecha del país, que va al lado, puede ir por su cuenta.
+  La segunda medida ([metodos.md](metodos.md)) no sale: no cuenta como otra vez, y dos medidas juntas hacen más fácil acertar por suerte.
+* **La regla va como la firmaron, sin porcentaje.** A la derecha de cada año va cuánto hubo de menos en miles de toneladas: es lo de ese año, no lo que se espera.
+* **Noviembre y diciembre van claros** porque no entran en la suma. En 2026 cayeron 593 mm en esos dos meses: con 400 en el título, 4 de 6 lectores de prueba creyeron que la
+  raya ya había pasado. Por eso la frase dice primero de qué año son y que no entran, y cada fila lleva bajo esas barras el año anterior.
+* **También faltó un año de poca lluvia.** En 2013, con 80 mm, faltó tanto como en 2008. La frase viene firmada (`secos.frase`) y no sale si los datos dejan de sostenerla.
+* **El tubo es lo usual de cada mes**, y por eso es recto: la cosecha cambia mucho de un mes a otro y eso no es noticia.
+* **En 2017 la cosecha ya venía baja antes de la lluvia**, y la fila lo dice: no todo lo que hubo de menos ese año empezó con ella. Sale en cualquier año con todos los meses de enero a julio
+  por debajo de 85 % de lo usual; hoy, solo en 2017. En la fila de este año no: en noviembre y diciembre de 2026 ya había llovido fuerte. No se sabe por qué venía baja, y la fila no lo dice.
+* **Lo morado es lo mismo que en la papa**: lo que hubo de menos. Azul y morado se parecen para quien no distingue el rojo; no se tocan, uno es barra y el otro hueco, y cada año trae su cifra.
+* **Con cuál se abre**: un alimento con calor y lluvia abre en la lluvia, salvo que hoy tenga más calor del que le conviene. El otro está a un toque.
+* **Cada enero alguien vuelve a contar.** Si el año nuevo pasó la raya y la frase no lo nombra, la ronda se detiene y se queda con lo anterior.

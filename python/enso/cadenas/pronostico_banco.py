@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date, datetime, timezone
 from multiprocessing import get_context
 from pathlib import Path
-from typing import Iterator, NamedTuple, Optional, Sequence
+from typing import Collection, Iterator, NamedTuple, Optional, Sequence
 from uuid import uuid4
 
 import numpy as np
@@ -31,6 +31,8 @@ PREVIO = date(2021, 7, 5)
 RIVAL = {"precio-mayor": "ultimo-dia", "ingreso": "arima"}
 #: Lo que se agrega al nombre de un modelo cuando su rango se corrige solo (``pronostico_rango.py``).
 CORRIGE = "+corrige"
+#: Lo mismo, con un ancho para cada alimento.
+PROPIO = "+propio"
 #: Un modelo que falla en más lunes que esta parte no se aprueba.
 FALLAS = 0.05
 #: El ingreso se compara con el de un año entero: su última semana puede ser de feriado o de bloqueo.
@@ -90,6 +92,23 @@ def corre(tabla: Tabla, origen: date, modelos: dict[str, Modelo], p: Pregunta) -
         except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
             fallas.append(Falla(nombre, origen, f"{type(exc).__name__}: {exc}"))
     return salen, np.array([referencia(vista, o) for o in p.objetivos]), fallas
+
+
+def sin_los_que_faltan(c: Corrida, tabla: Tabla, origen: date, modelos: dict[str, Modelo], faltan: Collection[str]) -> Corrida:
+    """Ese lunes otra vez, sin las series que ``faltan``, para los modelos que callaron. De ellas no queda número, y los demás alimentos no se pierden."""
+    callaron = [f.modelo for f in c.fallas if f.origen == origen]
+    hay = [k for k, (serie, _) in enumerate(c.pregunta.objetivos) if serie not in faltan]
+    q, _, fallas = corre(tabla, origen, {m: modelos[m] for m in callaron}, c.pregunta._replace(objetivos=tuple(c.pregunta.objetivos[k] for k in hay)))
+    salen = c.cuantiles.copy()
+    salen[np.ix_([c.modelos.index(m) for m in callaron], [c.origenes.index(origen)], hay)] = q[:, None]
+    return c._replace(cuantiles=salen, fallas=[*(f for f in c.fallas if f.origen != origen), *fallas])
+
+
+def solo(c: Corrida, modelos: Sequence[str], series: Collection[str]) -> Corrida:
+    """Esos modelos y esos alimentos."""
+    hay = [k for k, (serie, _) in enumerate(c.pregunta.objetivos) if serie in series]
+    return c._replace(modelos=list(modelos), pregunta=c.pregunta._replace(objetivos=tuple(c.pregunta.objetivos[k] for k in hay)),
+                      cuantiles=c.cuantiles[np.ix_([c.modelos.index(m) for m in modelos], range(len(c.origenes)), hay)], referencia=c.referencia[:, hay])
 
 
 def _varios(tabla: Tabla, fechas: list[date], modelos: dict[str, Modelo], p: Pregunta) -> list[tuple]:
@@ -209,8 +228,8 @@ class Registro(NamedTuple):
 
 def _contra(c: Corrida, modelo: str, rival: str) -> str:
     """Un modelo con el rango corregido se mide con el rival corregido igual: si no, ganaría algo que no es suyo."""
-    igual = rival + CORRIGE
-    return igual if modelo.endswith(CORRIGE) and igual in c.modelos else rival
+    igual = next((rival + como for como in (CORRIGE, PROPIO) if modelo.endswith(como)), rival)
+    return igual if igual in c.modelos else rival
 
 
 def resultados(c: Corrida, tabla: Tabla, rival: str, registro: Registro) -> list[Fila]:

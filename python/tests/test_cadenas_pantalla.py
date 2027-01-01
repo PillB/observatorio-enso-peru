@@ -4,22 +4,28 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 import re
 import shutil
+import subprocess
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
+from enso.cadenas import cultivos_casos as casos  # noqa: E402
 from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_pantalla as pantalla  # noqa: E402
+from enso.cadenas.cultivos_siembras import siguiente  # noqa: E402
 from enso.cadenas.datos_base import Fila  # noqa: E402
+from enso.cadenas.documento import REVISION  # noqa: E402
 
 JUEVES = date(2026, 12, 31)
 
@@ -53,6 +59,7 @@ def test_con_los_archivos_fijos_sale_la_cosecha_que_se_sello_antes(carpeta):
     """La cosecha de enero de 2027 se escribió y selló el 1 de enero, antes de este programa: 30 % menos en los tres valles juntos, con noches de 19,3 contra 13,8."""
     enero = [c for c in _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["cosechas"] if c["cosecha"] == "2027-01" and c["lugar"] in ("1502", "1505", "1506")]
     assert [sum(c[k] for c in enero) / 3 for k in ("valor", "usual", "pct")] == pytest.approx([19.3, 13.8, -30.4], abs=0.11)
+    assert {(c["siembra"], c["desde"], c["hasta"]) for c in enero} == {("2026-08", "2026-09-07", "2026-10-11")}, "sembrada en agosto: esas noches ya pasaron, no son las de hoy"
 
 
 def test_salen_todas_las_reglas_y_el_nodo_del_calor_sin_una_semana_en_blanco(carpeta):
@@ -128,6 +135,29 @@ def test_una_semana_que_falta_detiene_la_lista(carpeta, tmp_path):
         pantalla.arma(tmp_path / "x", JUEVES)
 
 
+def _sin_semanas(carpeta, tmp_path, quita):
+    """La misma carpeta, sin las filas de las que ``quita`` dice que sí."""
+    shutil.copytree(carpeta, tmp_path, dirs_exist_ok=True)
+    for nombre in pantalla.TEMPERATURA:
+        filas = [x for x in pantalla.filas(carpeta, nombre) if not quita(x)]
+        with gzip.open(tmp_path / nombre, "wt", encoding="utf-8", newline="") as g:
+            csv.writer(g).writerows([filas[0].keys(), *(x.values() for x in filas)])
+    return tmp_path
+
+
+def test_un_lugar_que_entra_con_la_ronda_andando_trae_su_historia(carpeta, tmp_path):
+    """La ronda solo relee cinco semanas: sin esto, sumar Islay detendría la lista entera durante medio año."""
+    nuevo = _sin_semanas(carpeta, tmp_path, lambda x: x["lugar"] == "0407" and x["fecha"] < "2026-11-23")
+    assert pantalla.arma(nuevo, JUEVES) == pantalla.arma(carpeta, JUEVES)
+
+
+def test_islay_va_aparte_de_la_provincia_de_arequipa(carpeta):
+    """Las dos son de la misma región. En las noches de la cosecha de enero una no pasa de 15 °C y la otra sí."""
+    enero = {c["lugar"]: c for c in _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["cosechas"] if c["cosecha"] == "2027-01"}
+    assert (enero["0407"]["nombre"], enero["0401"]["nombre"]) == ("Islay", "Arequipa")
+    assert enero["0401"]["valor"] < 10 and enero["0401"]["pct"] == 0 and enero["0407"]["valor"] > 17 and enero["0407"]["pct"] < -10
+
+
 def test_la_tabla_de_reglas_no_tiene_una_coma_de_mas():
     """Pasó el 1 de enero de 2027: un texto con coma y sin comillas dejó su segunda mitad fuera de la tabla."""
     for nombre in ("cultivos_limites.csv", "cultivos_limites_estudios.csv"):
@@ -189,3 +219,95 @@ def test_lo_que_se_lee_en_pantalla_no_habla_de_nuestro_trabajo(carpeta):
     de_trabajo = re.compile(r"le[ií]d[oa]|probar|prueba|regla|sin dato|no se pudo", re.I)
     for x in pantalla.arma(carpeta, JUEVES):
         assert not [t for k in ("etapa", "quePasa", "enElPeru", "cuidado") if (t := de_trabajo.search(x[k]))], x["regla"]
+
+
+# --- once años seguidos ---------------------------------------------------------------------------------------------------------
+
+#: 2018 a 2026 otra vez, a continuación: 417 semanas después. Los años que vienen no se conocen, y estos traen un Niño, años frescos y uno usual.
+OTRA_VEZ = timedelta(weeks=417)
+REVISA = """import { readFileSync } from 'node:fs'; const { revisa } = await import(process.argv[1]);
+const nodo = { id: 'calor', nombre: 'Calor', unidad: '°C', lugar: 'la costa', grupo: 'clima', fuente: null, hoy: { valor: null, motivo: 'no viene al caso' }, serie: [] };
+const listas = Object.fromEntries(['origenes', 'caminos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas'].map((l) => [l, []]));
+for (const { dia, hasta, limites } of JSON.parse(readFileSync(0, 'utf8'))) {
+  try { revisa({ schema: 'tablero-cadenas/1', demo: false, examen: null, generado: `${dia}T15:00:00Z`, datosHasta: hasta, nodos: [nodo], ...listas, limites }); } catch (e) { console.log(dia, e.message); }
+}"""
+
+
+#: Cada tres meses, de 2020 a 2030.
+CORTES = [date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 10)]
+
+
+def _informes():
+    """Uno por corte, una semana antes, y de nueve meses: por turnos, un mar frío, uno usual, uno caliente y uno extraordinario."""
+    for k, corte in enumerate(CORTES):
+        dia, categoria = (corte - timedelta(days=7)).isoformat(), ("fria_fuerte", "neutro", "calida_fuerte", "calida_extraordinaria")[k % 4]
+        for n in range(9):
+            yield Fila(f"enfen.{dia}.{categoria}", "nino12", f"{siguiente(dia[:7], n)}-01", 100, dia)
+
+
+@pytest.fixture(scope="module")
+def con_firma(tmp_path_factory):
+    """La de los tres casos la pone quien valida. Aquí va una de mentira, para probar el camino entero."""
+    ruta = tmp_path_factory.mktemp("firma") / casos.FIJO.name
+    ruta.write_text(json.dumps({**json.loads(casos.FIJO.read_text("utf-8")), "firma": "la prueba"}), encoding="utf-8")
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(casos, "FIJO", ruta)
+        yield
+
+
+@pytest.fixture(scope="module")
+def once_anios(carpeta, con_firma, tmp_path_factory):
+    """Lo que la ronda armaría en cada corte, con los tres casos."""
+    d = shutil.copytree(carpeta, tmp_path_factory.mktemp("once") / "datos")
+    with gzip.open(d / f"{casos.ARCHIVO}.csv.gz", "wt", encoding="utf-8", newline="") as g:
+        csv.writer(g, lineterminator="\n").writerows([Fila._fields, *_informes()])
+    for nombre in pantalla.TEMPERATURA:
+        filas = list(pantalla.filas(d, nombre))
+        corridas = [{**x, **{k: (date.fromisoformat(x[k]) + OTRA_VEZ).isoformat() for k in ("fecha", "publicado")}} for x in filas]
+        with gzip.open(d / nombre, "wt", encoding="utf-8", newline="") as g:
+            w = csv.DictWriter(g, Fila._fields, lineterminator="\n")
+            w.writeheader()
+            w.writerows(filas + corridas)
+    return {corte: pantalla.arma(d, corte) for corte in CORTES}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="la revisión de la página corre en Node")
+def test_la_pagina_acepta_los_limites_de_cualquier_anio(once_anios):
+    """Un año fresco después de uno caliente detenía la página entera: la cuenta daba más cosecha que lo usual, y la revisión solo admite pérdidas."""
+    docs = [{"dia": (c + timedelta(days=1)).isoformat(), "hasta": c.isoformat(), "limites": x} for c, x in once_anios.items()]
+    r = subprocess.run(["node", "--input-type=module", "-e", REVISA, REVISION.as_uri()], input=json.dumps(docs), capture_output=True, text=True, timeout=60, check=True)
+    assert r.stdout.splitlines() == []
+
+
+def _de_abril(lista):
+    """Año → % de la papa que Lima sembró en abril, con su etapa ya completa."""
+    return {c["siembra"][:4]: c["pct"] for c in _de(lista, "papa-noche")["cosechas"] if (c["lugar"], c["siembra"][5:], c["completa"]) == ("1501", "04", True)}
+
+
+def test_en_once_anios_hay_cosechas_con_perdida_y_sin_ella(once_anios):
+    """Para que la de arriba pruebe algo: la papa de Lima pierde en los años calientes, y en los frescos sale 0."""
+    sale = {a: pct for lista in once_anios.values() for a, pct in _de_abril(lista).items()}
+    assert max(sale[a] for a in ("2023", "2026")) < -15
+    assert {sale[a] for a in ("2021", "2022", "2024", "2029", "2030")} == {0}
+
+
+def _empezadas(lista):
+    """De cuántas cosechas de los tres casos ya pasó alguna semana."""
+    hasta, tres = _de(lista, "papa-noche")["hasta"], _de(lista, "papa-noche")["casos"]["cosechas"]
+    return sum(c["desde"] <= hasta for c in tres), len(tres)
+
+
+def test_los_tres_casos_de_once_anios_traen_cosechas_sin_empezar_y_a_medias(once_anios):
+    """Para que la revisión de la página vea las dos clases, y todos los mares."""
+    a_medias, todas = (sum(x) for x in zip(*map(_empezadas, once_anios.values())))
+    assert 0 < a_medias < todas
+    sobre = {v["da"][1] - v["da"][0] for lista in once_anios.values() for x in _de(lista, "tomate-cuajado")["casos"]["meses"] if x["lugar"] == "1501" for v in x["valores"]}
+    assert min(sobre) < -1 and max(sobre) > 3.5, "con el mar frío y con el extraordinario"
+
+
+def test_sin_la_firma_de_quien_valida_la_lista_sale_igual_y_sin_los_tres_casos(carpeta, con_firma, monkeypatch, tmp_path):
+    con = pantalla.arma(carpeta, JUEVES)
+    monkeypatch.setattr(casos, "FIJO", sin := tmp_path / "sin.json")
+    sin.write_text('{"firma": null, "grados": {}}', encoding="utf-8")
+    assert pantalla.arma(carpeta, JUEVES) == [{k: v for k, v in x.items() if k != "casos"} for x in con]
+    assert {x["regla"] for x in con if "casos" in x} == {*casos.PROBADAS}

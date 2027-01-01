@@ -3,7 +3,7 @@
 import { html } from '../../lib/dom.js';
 import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta } from '../tiempo.js';
-import { delDia, SD } from './origen-dice.js';
+import { SD } from './origen-dice.js';
 import { conSigno, enPalabras } from './puesto-dice.js';
 import { aperturas, hasta } from './puesto-modelo.js';
 
@@ -44,8 +44,10 @@ export function puntas(arriba, abajo, alto) {
   return [medio - lejos, medio + lejos];
 }
 /** Mientras se miran los días de antes, la franja no está: sale del precio de hoy. Las puntas van en soles solo si el rango es de la misma variedad que el precio. */
-function abanico(a, k, alto, cero, abre) {
-  if (!abre || !a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene"></span>`;
+/** ``abajo``: este no tiene lo que viene, y su alza de golpe está al pie. */
+function abanico(a, k, alto, cero, abre, abajo) {
+  if (!abre) return html`<span class="pue-viene"></span>`;
+  if (!a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene">${abajo ? html`<small>Abajo, qué pasó en otras verduras</small>` : ''}</span>`;
   const f = franja(a, k, abre), en = (v) => cero - (a.cambiopuesto + v) * k, y = puntas(en(f.fin.arriba), en(f.fin.abajo), alto), mismo = a.r.indice === a.r.valor;
   const punta = (v, en) => html`<text x="100%" dx="6" y="${n1(en)}" dy="0.35em">${soles(a.r.valor + v)}</text>`;
   return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${n1(-cero)} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
@@ -55,23 +57,28 @@ function abanico(a, k, alto, cero, abre) {
 
 /** El toldo de un puesto: dice qué punta es esa sin leer. */
 const TOLDO = html`<svg class="pue-toldo" viewBox="0 0 24 22" aria-hidden="true"><path class="pue-caja" d="M3.5 8V21H20.5V8"/><path class="pue-tela" d="M1 1H23V8A2.75 2.75 0 0 1 17.5 8A2.75 2.75 0 0 1 12 8A2.75 2.75 0 0 1 6.5 8A2.75 2.75 0 0 1 1 8Z"/><path class="pue-raya" d="M6.5 1V8A2.75 2.75 0 0 0 12 8V1ZM17.5 1V8A2.75 2.75 0 0 0 23 8V1Z"/></svg>`;
-/** «bajó 2,40», y debajo «sigue en 93 % más que lo usual»: con el signo solo, bajar y seguir caro se leía como un error. */
+/** «bajó 2,40», y debajo «lo usual, S/ 2,66»: con el signo solo, bajar y seguir caro se leía como un error. En soles, los cinco se comparan; con uno en por ciento y otro
+ *  en «veces», no. */
 const cambioEn = (v) => (v === null ? '' : html` <i>${enPalabras(v)}</i>`);
-const sigue = (veces, v) => (v < 0 && /más|veces/.test(veces) ? `sigue en ${veces}` : veces);
+const loUsualDe = ({ normal }) => (normal ? `lo usual, ${soles(normal.valor)}` : '');
 /** ``m``: el momento. ``fecha``: la de la visita que se lee; ``dibujo(a)``: lo que cambió cada punta, que entre visitas va por el medio. */
 function fila(a, m, { k, alto, cero }) {
-  const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? sigue(delDia(a.nodo), x.puesto) : '';
-  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto, cero)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambioEn(x.puesto)}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, cero, precio === null ? 0 : m.abre) : ''}</button></li>`;
+  const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? loUsualDe(a.r) : '';
+  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto, cero)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambioEn(x.puesto)}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, cero, precio === null ? 0 : m.abre, a.id === m.abajo) : ''}</button></li>`;
 }
 /** ``p``: lo que preparó puesto-modelo.js. ``e``: la escala. */
 export function filas(p, m, { k, altos, ceros }) {
-  const fin = p.l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha, desde = p.l[0].desde;
-  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b>Cambió al por mayor,</b> S/ por kilo, desde el ${fechaCorta(desde)}</span><b>En el puesto<span class="pue-largo">: precio y cambio</span></b>${m.viene ? html`<span>${fin ? `hasta el ${fechaCorta(fin)}` : ''}</span>` : ''}</div>
+  const desde = p.l[0].desde;
+  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b class="pue-corto">Al por mayor</b><span class="pue-ancho"><b>Cambió al por mayor,</b> S/ por kilo, desde el ${fechaCorta(desde)}</span></span><b>En el puesto<span class="pue-largo">: precio y cambio</span></b>${m.viene ? html`<span></span>` : ''}</div>
     <ul>${p.l.map((a, i) => fila(a, m, { k, alto: altos[i], cero: ceros[i] }))}</ul></div>`;
 }
 /** De cada 10, las veces que el precio en el puesto cae en su franja. */
 export const VECES = '7 u 8';
-export const clave = (viene) => html`<p class="cad-clave" data-desde="1"><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span><span data-desde="2">Cuánto cambió el kilo: a la izquierda, al por mayor; a la derecha, en el puesto.</span>${viene ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo que viene, ${VECES} de cada 10 veces</span>` : ''}</p>`;
+/** Va antes de los tubos: leída después, el grosor ya se tomó por la cantidad de comida (probadores, rondas 5 y 6). */
+export function clave({ l }, viene) {
+  const fin = viene && l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha;
+  return html`<p class="cad-clave pue-clave" data-desde="1"><span><b>Más grueso, cambió más el precio del kilo:</b></span><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span>${fin ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo más probable hasta el ${fechaCorta(fin)}</span>` : ''}</p>`;
+}
 
 // --- Las dos líneas del elegido -------------------------------------------------------------------------------------------
 

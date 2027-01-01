@@ -94,6 +94,7 @@ def test_la_perdida_empieza_en_el_limite_y_no_se_estira_mas_alla_de_lo_probado()
 def test_lo_que_un_anio_normal_ya_pierde_no_es_nuevo():
     assert lim.contra_lo_usual(PAPA, 18.0, 14.0) == (-21.0, -12.0, -39.0)
     assert lim.contra_lo_usual(PAPA, 17.0, 17.0) == (0, 0, 0)
+    assert lim.contra_lo_usual(PAPA, 16.0, 17.0) == (0, 0, 0), "más fresco que lo usual: no se promete más cosecha"
     assert lim.contra_lo_usual(PAPA, 19.0, 17.0)[0] == pytest.approx(100 * 72 / 86 - 100)
     assert lim.contra_lo_usual(LIMON, 25.0, 17.0) is None
 
@@ -148,6 +149,8 @@ def test_cosechas_pone_cada_siembra_en_su_mes_y_avisa_si_la_etapa_no_termino():
     assert (junio.siembra, junio.etapa_desde, junio.etapa_hasta, junio.cosecha, junio.parte_pct) == ("2026-06", "2026-07-13", "2026-08-10", "2026-11", 30.0)
     assert (junio.valor, junio.sobre, junio.completa, junio.pierde_pct, junio.al_menos) == (17.3, 2.3, True, -16.1, False)
     assert (julio.cosecha, julio.valor, julio.completa, julio.al_menos) == ("2026-12", 21.9, False, True)
+    assert (junio.vista_desde, junio.vista_hasta) == ("2026-07-13", "2026-08-16"), "cinco semanas enteras, de lunes a domingo"
+    assert (julio.vista_desde, julio.vista_hasta) == ("2026-08-10", "2026-09-06"), "la quinta no pasó todavía: no se dice que sí"
 
 
 def test_calendario_es_la_mediana_de_los_cierres_hasta_2023():

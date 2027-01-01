@@ -160,16 +160,24 @@ function hastaDonde(p, puntas, r) {
   const [contra, dia] = r?.fecha > p.corte ? [r.indice, r.fecha] : [p.semanas[0].base, p.corte];
   return `${extremos(puntas, contra)} que el ${fechaCorta(dia)}`;
 }
+/** Lo que cuesta de costumbre en el mes de la última semana que viene: su nombre y el promedio de sus semanas. */
+export function usualDelMes(r) {
+  const l = r?.usualesQueVienen ?? [], mes = l.at(-1)?.[0].slice(0, 7), v = l.filter(([f, q]) => f.startsWith(mes) && q !== null).map(([, q]) => q);
+  return v.length ? { mes: MESES[Number(mes.slice(5)) - 1], valor: v.reduce((a, b) => a + b, 0) / v.length } : null;
+}
 /** «en enero, cerca de S/ 1,56 el kilo»: el promedio de las semanas de ese mes, de la variedad del precio grande. Va con el gris, que es de otros años: junto a «Lo
  *  que viene» se leería que el precio vuelve ahí. */
 export function loUsualQueViene({ reciente: r }) {
-  const l = r?.usualesQueVienen ?? [], mes = l.at(-1)?.[0].slice(0, 7), v = l.filter(([f, q]) => f.startsWith(mes) && q !== null).map(([, q]) => q);
-  return v.length ? `: en ${MESES[Number(mes.slice(5)) - 1]}, cerca de ${soles(v.reduce((a, b) => a + b, 0) / v.length)} ${r.indice === r.valor ? 'el kilo' : elKilo(r.variedad)}`.replace(/,$/, '') : '';
+  const u = usualDelMes(r);
+  return u ? `: en ${u.mes}, cerca de ${soles(u.valor)} ${r.indice === r.valor ? 'el kilo' : elKilo(r.variedad)}`.replace(/,$/, '') : '';
 }
 const MAS_ANCHA = ' La franja va más ancha: en estas semanas el precio se mueve más que de costumbre.';
-/** Lo que viene: hasta dónde va la franja que se ve, y qué quiere decir. ``veces``: de cada 10, las que cae ahí; en el puesto son 7 u 8. Cuánto acertó y por qué no
+/** Lo que viene: entre qué y qué. Sin «cae entre», que se leía como que el precio baja. Cuántas veces queda ahí va en «La tabla y cómo se cuenta», con ``rango``: a
+ *  6 de 6 lectores «8 de cada 10 veces» los frenó en seco («¿veces de qué?»). Cuánto acertó y por qué no
  *  hay pronóstico van en lecturas.md. */
-export function loQueViene(p, r, veces = '8') {
+/** ``veces``: de cada 10, las que el precio queda en el rango; en el puesto son 7 u 8. */
+export const rango = (veces = '8') => `«Lo más probable» es un rango: el precio queda ahí ${veces} de cada 10 veces.`;
+export function loQueViene(p, r) {
   const fin = p.semanas.at(-1);
-  return `Hasta el ${fechaCorta(fin.fecha)}, ${veces} de cada 10 veces cae ${hastaDonde(p, [fin.p10, fin.p90], r)}.${p.viejo ? ` Sale de los precios hasta el ${fechaCorta(p.corte)}.` : ''}${p.rangoAncho ? MAS_ANCHA : ''}`;
+  return `Lo más probable el ${fechaCorta(fin.fecha)}: ${hastaDonde(p, [fin.p10, fin.p90], r)}.${p.viejo ? ` Sale de los precios hasta el ${fechaCorta(p.corte)}.` : ''}${p.rangoAncho ? MAS_ANCHA : ''}`;
 }

@@ -12,6 +12,7 @@ import pytest
 from enso.cadenas import datos_caminos as c
 from enso.cadenas import datos_combustible as comb
 from enso.cadenas import datos_hoy as h
+from enso.cadenas import origenes
 from enso.cadenas.datos_base import Fila
 from tools import cadenas_rutas as r
 
@@ -158,6 +159,17 @@ def test_de_donde_viene_y_que_tiene_cortado():
     assert sale["nodo"] == "abasto-cebolla" and sale["origenes"][0]["cortes"] == [{"via": "PE-1S", "lugar": "0402", "km": "736", "desde": "2026-12-31", "que": "huaico", "entre": ""}]
     otra = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte(), _corte("PE-3S", "0301", (-72.9, -13.6))], [])
     assert otra["origenes"][0]["desvio"] == "cortado"
+
+
+def test_la_parte_de_cada_provincia_no_salta_en_la_semana_de_la_fiesta():
+    """Arequipa manda 75 de cada 100 en la época; en las cinco semanas de Año Nuevo mandó 50. Con las 25 vecinas son (20 × 75 + 5 × 50) / 25 = 70."""
+    de, total = _semanas(_0401=75.0, _0402=25.0), _semanas(_x=100.0)["x"]
+    for s in de["0401"]:
+        if origenes.fiesta(s) == "Año Nuevo":
+            de["0401"][s] = de["0402"][s] = 50.0
+    assert origenes.fiesta(HOY - timedelta(days=HOY.weekday())) == "Año Nuevo" and list(de["0401"].values()).count(50.0) == 5
+    sale = c.arma("cebolla", HOY, de, total, c.caminos(RUTAS, LINEAS), [], [])
+    assert [(o["lugar"], o["parte"]) for o in sale["origenes"]] == [("0401", 70.0), ("0402", 30.0), ("otros", 0.0)]
 
 
 POR_LA_SIERRA = _corte("PE-3S", "0301", (-72.9, -13.6))

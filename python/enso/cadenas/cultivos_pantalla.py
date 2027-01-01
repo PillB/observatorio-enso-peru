@@ -14,6 +14,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Iterator, Mapping, NamedTuple
 
+from enso.cadenas import cultivos_casos as casos
+from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_limites as lim
 from enso.cadenas.calor import FUENTE
 from enso.cadenas.cultivos_siembras import siguiente
@@ -53,10 +55,21 @@ def _por_mes(ruta: Path, claves: tuple[str, ...], que: str) -> dict[tuple, dict[
     return dict(sale)
 
 
-def lee(carpeta: Path, corte: date = date.max) -> Leido:
-    """Lo que se sabe hasta el día ``corte``: una semana entra cuando pasó su domingo."""
+def _de_antes(vienen: Iterable[Mapping[str, str]], inicio: Path) -> Iterator[dict[str, str]]:
+    """Un lugar que entró a la tabla cuando la ronda ya andaba trae solo sus últimas semanas. Las de antes de su primera están en ``inicio``, el archivo que va con el código."""
+    primera: dict[tuple[str, str], str] = {}
+    for x in vienen:
+        primera[x["serie"], x["lugar"]] = min(x["fecha"], primera.get((x["serie"], x["lugar"]), x["fecha"]))
+    for f in diario.lee_inicio(inicio):
+        if f.fecha.isoformat() < primera.get((f.serie, f.lugar), ""):
+            yield {k: str(v) for k, v in f._asdict().items()}
+
+
+def lee(carpeta: Path, corte: date = date.max, inicio: Path | None = None) -> Leido:
+    """Lo que se sabe hasta el día ``corte``: una semana entra cuando pasó su domingo. Con ``inicio``, un lugar recién sumado trae también su historia."""
     ultimo = (corte - timedelta(days=6)).isoformat()
-    estimada = [x for x in filas(carpeta, *TEMPERATURA) if x["fecha"] <= ultimo]
+    vienen = [*filas(carpeta, *TEMPERATURA)]
+    estimada = [x for x in (*(_de_antes(vienen, inicio) if inicio else ()), *vienen) if x["fecha"] <= ultimo]
     return Leido(lim.semanal(cuatro(estimada)), _por_mes(carpeta / USUAL, ("variable", "campos", "lugar"), "valor"),
                  _por_mes(carpeta / CALENDARIO, ("alimento", "lugar"), "hectareas"), {x["fecha"]: x["publicado"] for x in estimada})
 
@@ -71,7 +84,7 @@ def _ahora(a: lim.Ahora, nombre: str, historia: tuple[list, list]) -> dict:
 
 
 def _cosecha(c: lim.Cosecha, nombre: str) -> dict:
-    return {"lugar": c.lugar, "nombre": nombre, "siembra": c.siembra, "cosecha": c.cosecha, "parte": c.parte_pct, "valor": c.valor, "usual": c.usual, "sobre": c.sobre,
+    return {"lugar": c.lugar, "nombre": nombre, "siembra": c.siembra, "cosecha": c.cosecha, "desde": c.vista_desde, "hasta": c.vista_hasta, "parte": c.parte_pct, "valor": c.valor, "usual": c.usual, "sobre": c.sobre,
             "completa": c.completa, "pct": c.pierde_pct, "menos": c.pierde_menos, "mas": c.pierde_mas, "alMenos": c.al_menos}
 
 
@@ -98,14 +111,16 @@ def _cosechas(x: Leido, r: lim.Regla, hasta: date, nombres: Mapping[str, str]) -
 def arma(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> list[dict]:
     """Una entrada por regla. ``serie`` y ``usuales`` de cada lugar son ``valor`` y ``usual`` en cada domingo de ``semanas26``, el último el de hoy. ``lugares`` y
     ``cosechas`` vacías: esa regla no se puede mirar cada semana, o es de algo que aquí no se mide."""
-    x, nombres, salen = lee(carpeta, corte), _nombres(), []
+    x, nombres, salen = lee(carpeta, corte, diario.FIJOS / diario.INICIO), _nombres(), []
     if not x.salio:
         raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
     ultimo = date.fromisoformat(max(x.salio))
+    mar, fijo = casos.lee(carpeta, corte), json.loads(casos.FIJO.read_text("utf-8"))
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
     for texto, r in zip(textos, lim.reglas(ruta), strict=True):
         regla = _regla(texto, r)
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
-        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas})
+        tres = casos.arma(r, bool(regla["pierde"]), x, mar, corte, nombres, fijo)
+        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **({"casos": tres} if tres else {})})
     return salen

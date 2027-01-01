@@ -31,8 +31,6 @@ PAREJAS = {
     "tomate": ("tomate", "tomate"),
     "zanahoria": ("zanahoria", "zanahoria"),
 }
-#: Vienen de fábrica o de afuera: el precio mayorista de la papa no los mueve. Uno por alimento, en el mismo orden.
-DE_FABRICA = ("fideos", "azucar", "lenteja", "aceite", "arroz")
 LIMA, CALLAO, MAYORISTA = "15", "07", "lima-mayor"
 #: Un cambio semanal del mayorista que cuenta como episodio, en parte del precio de la semana anterior.
 SALTO = 0.10
@@ -98,8 +96,7 @@ def _saltos(mayor: np.ndarray, bajas: bool) -> list[list[Episodio]]:
 @lru_cache(maxsize=4)
 def _consumidor(datos: Path, hasta: date) -> tuple[dict[str, np.ndarray], np.ndarray]:
     m = muestra(hasta=hasta)
-    nombres = {"Lima": [(f"precio-consumidor.{c}", LIMA) for c, _ in PAREJAS.values()], "Callao": [(f"precio-consumidor.{c}", CALLAO) for c, _ in PAREJAS.values()],
-               "de fábrica": [(f"precio-consumidor.{x}", LIMA) for x in DE_FABRICA]}
+    nombres = {"Lima": [(f"precio-consumidor.{c}", LIMA) for c, _ in PAREJAS.values()], "Callao": [(f"precio-consumidor.{c}", CALLAO) for c, _ in PAREJAS.values()]}
     v = lee_solo(datos / "siea-precio-ciudad.csv.gz", [k for ks in nombres.values() for k in ks], hasta)
     mayor = [(f"precio-mayor.{x}", MAYORISTA) for _, x in PAREJAS.values()]
     return {k: semanal(v, ks, m.primera, m.semanas) for k, ks in nombres.items()}, semanal(lee_solo(datos / "siea-precio-lima.csv.gz", mayor, hasta), mayor, m.primera, m.semanas)
@@ -133,17 +130,27 @@ def causas_precios(datos: Path, bajas: bool, semilla: int, veces: int, hasta: da
     return (otras_campanias(x.panel.causa, x.muestra.calendario.campania, rng) for _ in range(veces))
 
 
+def otros_frescos(puesto: np.ndarray) -> np.ndarray:
+    """Por alimento, el promedio de los otros en el puesto, con el vaivén de ese alimento: se mueven igual de fuerte, y el mayorista de uno no los debe mover. Con fideos o
+    azúcar, que casi no se mueven, la prueba no podía fallar (``efectos-resultados.md``, D20)."""
+    vaiven = np.nanstd(np.diff(puesto, axis=0), axis=0)
+    suyos = puesto / vaiven
+    return (suyos.sum(1, keepdims=True) - suyos) / (puesto.shape[1] - 1) * vaiven
+
+
 def encargo_precios(datos: Path, bajas: bool, azar: Azar, solo: Optional[str] = None, hasta: date = ULTIMA) -> Encargo:
     """Por cada sol que cambia el mayorista en una semana, cuánto cambió el consumidor ``SEMANA`` semanas después, sin contar lo que el mayorista haga luego.
 
     Los cinco juntos cuentan los episodios del alimento que menos tiene: los del tomate no son pruebas nuevas de lo que hace la papa."""
     x = precios(datos, bajas, solo, hasta)
     p, c, saltos = x.panel, x.muestra.calendario, _saltos(x.mayor, bajas)
+    # Comparados dentro de la misma semana, los otros cuatro darían menos un cuarto del efecto, por álgebra.
+    sin_semana = p._replace(fijos=fijos(c, len(PAREJAS), False))
     otros = {"precio en el Callao": p._replace(resultado=x.consumidor["Callao"])}
     if solo is None:
-        otros["sin comparar en la misma semana"] = p._replace(fijos=fijos(c, len(PAREJAS), False))
+        otros["sin comparar en la misma semana"] = sin_semana
     suyos = min(saltos, key=len) if solo is None else saltos[list(PAREJAS).index(solo)]
-    return Encargo(p, {SEMANA: 1.0}, 1, azar, suyos, {"alimentos de fábrica": p._replace(resultado=x.consumidor["de fábrica"])}, otros, c.anio,
+    return Encargo(p, {SEMANA: 1.0}, 1, azar, suyos, {"los otros cuatro alimentos": sin_semana._replace(resultado=otros_frescos(x.consumidor["Lima"]))}, otros, c.anio,
                    list(PAREJAS) if solo is None else [solo])
 
 

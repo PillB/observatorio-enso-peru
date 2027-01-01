@@ -18,21 +18,26 @@ import tempfile
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, TypeVar
+from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_diario, firma_viva, inflacion, limon_lluvia, pronostico_sello, ronda
+from enso.cadenas import cultivos_casos, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, ronda
+from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
-from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, revisa_respuesta
+from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
 
-from . import cadenas_datos, cadenas_hoy
+from . import cadenas_datos, cadenas_hoy, cadenas_respaldo
 
 FIJOS = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas"
 FIRMADAS = FIJOS / "partes"
 #: Lo que hace falta de la historia para saber qué parte de lo usual viene por cada vía.
 DE_CAMINOS = ("siea-ingreso", "siea-origen")
+#: Quien calcula la temperatura y la lluvia de cada lugar, y de qué lugares.
+DEL_CLIMA = (Path(cultivos_diario.__file__), FIJOS / cultivos_diario.RECETA)
+#: Quien calcula las partes de vías, caminos y diésel.
+CUENTAN = tuple(Path(m.__file__) for m in (origenes, datos_caminos, datos_hoy, cadenas_hoy))
 T = TypeVar("T")
 
 
@@ -58,10 +63,15 @@ def con_causa(hace: Callable[[], T]) -> Callable[[], T]:
 
 # --- Las fuentes con historia -------------------------------------------------------------------------------------------------
 
+def _cuenta(archivos: Iterable[Path]) -> str:
+    """La huella del programa que calcula algo de una fuente. Sin ella, si cambia una regla o entra un lugar, lo viejo queda hasta la próxima entrega, al lado de lo nuevo."""
+    return hashlib.sha256(b"".join(x.read_bytes() for x in archivos)).hexdigest()[:8]
+
+
 def _clima(cliente: httpx.Client, hoy: date, que: str, nombre: str, lee: Callable, hace_falta: bool) -> ronda.DeDias:
     """La NASA rehace semanas enteras de una vez: se acepta que vengan todas corregidas."""
     archivos = {cultivos_diario.archivo(s): lambda k: True for s in cultivos_diario._receta(FIJOS / cultivos_diario.RECETA)[que]}
-    return ronda.DeDias(que, nombre, "una vez al día", con_causa(lambda: cultivos_diario.marca(cliente, hoy, que)),
+    return ronda.DeDias(que, nombre, "una vez al día", con_causa(lambda: f"{cultivos_diario.marca(cliente, hoy, que)} {_cuenta(DEL_CLIMA)}"),
                         lambda desde, hasta: con_causa(lambda: lee(cliente, desde, hasta))(), archivos, reescritas=1.0, hace_falta=hace_falta)
 
 
@@ -75,15 +85,46 @@ def de_dias(cliente: httpx.Client, hoy: date) -> list[ronda.DeDias]:
 
 # --- Las otras ----------------------------------------------------------------------------------------------------------------
 
-def _del_bcrp(cliente: httpx.Client, hoy: date, ident: str, nombre: str, de: ModuleType) -> Fuente:
+def _del_bcrp(cliente: httpx.Client, hoy: date, de: ModuleType) -> Filas:
+    return de.filas(revisa_respuesta(cliente.get(f"{de.URL}{hoy.year}-12", headers={"User-Agent": UA})).json())
+
+
+def _del_indice(cliente: httpx.Client, hoy: date) -> Filas:
+    """Del BCRP; si no contesta o pide comprobar que no es un programa, del INEI, que es quien lo calcula (96 de 96 meses iguales). Si cambió de forma no se busca
+    en otro lado: eso se mira."""
+    try:
+        return _del_bcrp(cliente, hoy, inflacion)
+    except (Falla, httpx.HTTPError, json.JSONDecodeError) as e:  # lo último, una página con un 200: no es un índice que cambió de forma
+        try:
+            filas = cadenas_respaldo.lee_ipc(cliente)
+        except (FuenteCaida, FuenteCambio, httpx.HTTPError) as otra:
+            raise Falla(de_que(e).causa, f"{de_que(e).detalle}; y el INEI: {type(otra).__name__}: {otra}"[:300]) from e
+        print(f"::warning::El BCRP no dio el índice de precios ({de_que(e).detalle}): va el del INEI.")
+        return filas
+
+
+def _mensual(ident: str, nombre: str, lee: Callable[[], Filas]) -> Fuente:
     """Cien líneas, o doscientas: la pregunta corta es la misma lectura, y la marca, su huella. También ve una corrección vieja."""
-    leido: dict[str, dict] = {}
+    leido: dict[str, Filas] = {}
 
     def marca() -> str:
-        r = revisa_respuesta(cliente.get(f"{de.URL}{hoy.year}-12", headers={"User-Agent": UA}))
-        leido["filas"] = de.filas(r.json())
+        leido["filas"] = lee()
         return hashlib.sha256(repr(sorted(leido["filas"].items())).encode()).hexdigest()[:16]
     return Fuente(ident, nombre, "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
+
+
+def _enfen(cliente: httpx.Client, rama: Path) -> Fuente:
+    """Lo que el sitio ya leyó y revisó del informe del ENFEN. Se suma a los anteriores: con todos se sabrá un día cuánto acierta. Otra lectura del mismo informe no es una novedad."""
+    leido: dict[str, Filas] = {}
+
+    def hasta(d: dict) -> str:
+        return max(x.publicado for x in d["filas"].values())
+
+    def marca() -> str:
+        doc = revisa_respuesta(cliente.get(cultivos_casos.URL, headers={"User-Agent": UA})).json()
+        leido["filas"] = {**cultivos_casos.con_el_codigo(FIJOS), **ronda.historia(rama, cultivos_casos.ARCHIVO), **cultivos_casos.filas(doc)}
+        return hasta(leido)
+    return Fuente(cultivos_casos.ARCHIVO, "ENFEN, probabilidades del mar por mes", "cada dos semanas", marca, lambda: dict(leido), hasta, lambda d: len(d["filas"]))
 
 
 def _dia(nodos: list[dict]) -> str:
@@ -108,10 +149,11 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
     trae = cadenas_hoy.de_github(cliente)
 
     def parte(ident: str, nombre: str, publica: str, de: str, lee: Callable[[cadenas_hoy.Trae, Path, date], dict]) -> Fuente:
-        """La marca es el número de la última entrega de su rama."""
-        return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: cadenas_hoy._entrega(de)), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
-    return [_del_bcrp(cliente, hoy, ronda.IPC, "BCRP, índice de precios de Lima", inflacion),
-            _del_bcrp(cliente, hoy, limon_lluvia.COSECHA, "BCRP, cosecha de limón", limon_lluvia),
+        """La marca es el número de la última entrega de su rama y la huella del programa que la lee."""
+        return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: f"{cadenas_hoy._entrega(de)} {_cuenta(CUENTAN)}"), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
+    return [_mensual(ronda.IPC, "Índice de precios de Lima, BCRP o INEI", lambda: _del_indice(cliente, hoy)),
+            _mensual(limon_lluvia.COSECHA, "BCRP, cosecha de limón", lambda: _del_bcrp(cliente, hoy, limon_lluvia)),
+            _enfen(cliente, rama),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 

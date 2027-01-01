@@ -26,6 +26,9 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `semanas-crisis`, `crisis` | `datos_crisis.py` | Sale de las vías y de la lluvia |
 | `combustible-diesel`, `mercado-diario` (MINEM y BCRP) | `datos_combustible.py` | El diésel de hoy lo lee el Tablero cada día |
 | `emergencias`, `cultivo-danado`, `emergencias-lista` (INDECI) y `seguro-agricola` (MIDAGRI) | `datos_emergencias.py`, `tools/cadenas_emergencias.py` | Con un comando, cuando se vuelva a cosechar el catálogo (`public/assets/historico/eventos.zip`). Hoy llega al 27 de octubre de 2026 |
+| `cultivo-perdido`, `perdidas-lista` (INDECI, base abierta, 2003 a junio de 2026) | `datos_perdidas.py`, `tools/cadenas_emergencias.py --perdidas` | Dos veces al año, cuando el INDECI la actualice: se baja a mano y se corre un comando |
+| `precio-chacra` (MIDAGRI, 2017 a octubre de 2026): por mes, alimento y departamento, la primera cifra y la de cierre | `datos_chacra.py`, `tools/cadenas_chacra.py` | Cada mes: se baja a mano el [boletín](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026), se guarda como `2026-11.zip` y se corre un comando |
+| `insumo-campo` (MIDAGRI, 2018 a octubre de 2026): fertilizantes, jornal y tractor por mes y departamento | `datos_insumos.py`, `tools/cadenas_chacra.py` | Con el mismo comando y el mismo zip que `precio-chacra` |
 | `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
@@ -77,6 +80,24 @@ Otra unidad en el SIEA, meses reescritos o una serie que falta los ve la junta (
 entra en el índice hasta que alguien rehaga lo fijo; su precio tampoco sale aparte. Y el diésel depende de un flujo que corre en la computadora de un colega (`docs/tablero/combustibles.md`): si se apaga, a
 los catorce días se detiene y lo dice.
 
+## Cuando la primera fuente calla
+
+Buscamos otra publicación oficial de cada cifra de la que depende la página, y la comparamos cifra por cifra antes de pensar en usarla. Leída el 1 de enero de 2027, con el nombre genérico del programa y sin
+pasar ninguna comprobación de las que piden ser una persona.
+
+| Cifra | Segunda fuente | Qué tan cerca está | Cuándo sale |
+|---|---|---|---|
+| Precio y toneladas del mercado mayorista | [Reporte del Gran Mercado](https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima), MIDAGRI: un PDF por día hábil. `tools.cadenas_respaldo.lee_boletin` | 6 181 de 6 184 precios iguales en 86 días de 2023 a 2026. Ya en series, los cinco alimentos de la página fueron iguales los 49 días de 2026 que se compararon | El mismo día, entre las 9:00 y las 17:00. Uno de cada cinco, con uno o más días de atraso |
+| Índice de precios de Lima | [Excel del INEI](https://www.inei.gob.pe/estadisticas/indice-tematico/price-indexes/), de donde lo copia el BCRP. `tools.cadenas_respaldo.lee_ipc` | 96 de 96 meses; uno difiere en el cuarto decimal | El primer día del mes que sigue |
+| Toneladas del Gran Mercado | [Su operador, EMMSA](https://rpdiarios.emmsa.com.pe/view/precios/precios.php), todos los días desde octubre de 2005 | En 96 días, 167 927 t de papa contra 167 914. **Su precio es otra encuesta:** se aparta 10 % en papa, 19 % en cebolla y 37 % en limón. No se mezcla con el del SIEA | El precio, antes de la una de la mañana; las toneladas, después |
+| Precio en el puesto | **Ninguna.** Ni el INEI, ni Indecopi, ni la municipalidad publican uno diario o semanal | — | El SIEA lo deja de traer en Lima casi todos los eneros: volvió el 20 en 2023, el 15 en 2025 y el 21 en 2026. Las otras ciudades volvieron entre el 3 y el 5 |
+
+**Lo que el reporte del MIDAGRI no da:** de dónde vino cada carga, las ciudades, lo que entra por otro mercado (arroz, aceite, casi toda la fruta) y el sábado. Del domingo da las toneladas y no el precio,
+porque sin el sábado no se sabe si es una copia. Un alimento sale solo si están todas las variedades que pesan en él: son 40.
+
+**Un respaldo que nadie prueba falla el día que hace falta.** `python -m tools.cadenas_respaldo --datos CARPETA` lee las dos segundas fuentes, las compara con la historia y termina con error si menos de 95 %
+de las cifras se parecen. Tarda medio minuto.
+
 ## Trampas de las fuentes
 
 | Fuente | Trampa | Qué se hace |
@@ -85,6 +106,8 @@ los catorce días se detiene y lo dice.
 | SIEA, precios | Casi todos los domingos y feriados repite los del día anterior | El día en que un mercado repite 95 % de sus precios no sale |
 | SIEA, ciudades | En enero de 2024 cambió los nombres de variedades | `RELEVOS` las une y descuenta lo que una cuesta de más que la otra |
 | SIEA, los envases | Un envase sin precio viene en 0 y baja el promedio | El 0 no cuenta |
+| Reporte del Gran Mercado, MIDAGRI | Le faltan variedades que sí pesan: olluco redondo, manzanilla, hierba luisa y maíces. El olluco saldría 28 % más bajo | Esos alimentos no salen de ahí |
+| Reporte del Gran Mercado, MIDAGRI | Si falta un renglón, el alimento parecería haber entrado en cero. El 16 de diciembre de 2026 el PDF pegó «acelga» al título | El renglón pegado se lee, y a un alimento incompleto le falta el día |
 | Defensoría | El archivo de octubre de 2025 trae el reporte de marzo de 2024. Desde septiembre de 2026 ya no hay lista con fechas | El mes sale de las fechas de sus filas; después de agosto no se inventa nada |
 | Boletín del COEN | Cambió de forma dos veces, y a veces mira un solo departamento | `miro` dice cuáles miró: de los demás no se escribe un cero |
 | Cuadro del MIMP | Deja en blanco los ceros: «Pasco 1 13 14» puede ser una vía interrumpida o una restringida | Se lee por la posición, y si sus sumas no dan no se usa (10 de 308) |
@@ -97,6 +120,13 @@ los catorce días se detiene y lo dice.
 | SINPAD del INDECI | Dice cuándo pasó cada emergencia, no cuándo la registraron | Se estima con su código, que corre, y con la fecha del reporte del COEN |
 | SINPAD del INDECI | Cada año se registran más: por lluvia, 3 677 en 2019 y 12 005 en 2025 | La cantidad no mide el golpe; para eso van las hectáreas |
 | SINPAD del INDECI | Solo una emergencia de cada ocho trae hectáreas | Si hubo emergencias y ninguna las trae, la semana no sale: no es un cero |
+| Base abierta del INDECI | En una de cada siete emergencias lo perdido y lo afectado son la misma cifra | Van en dos series. Sumarlas cuenta dos veces |
+| Base abierta del INDECI | Hasta 2024 escribe la fecha con el día primero y desde 2025 con el mes primero | El nombre del mes, que viene aparte, tiene que coincidir. Si no, se detiene |
+| Base abierta del INDECI | Antes de 2015 registró poco: 276 hectáreas perdidas en todo 2009 | No se comparan años por el total |
+| «El agro en cifras», MIDAGRI | El título del cuadro puede mentir: el de abril de 2022 dice abril y trae marzo; el de septiembre de 2026 dice «enero 2025 - setiembre 2026» y trae septiembre | Manda la fila nacional, que tiene que ser la del mes en el otro cuadro del mismo Excel. Si no, la edición no entra |
+| «El agro en cifras», MIDAGRI | Precios mal tecleados: todo Cajamarca por 2,4 en octubre de 2019, papa a 12 soles en la chacra de Cusco en julio de 2026 | Se quita la región que salta entera (1,7 veces) y el precio que salta solo (5 veces), y se dice cuáles |
+| «El agro en cifras», MIDAGRI | Un 0 es que no hubo precio | No sale |
+| «El agro en cifras», insumos | Una columna que repite la del mes anterior, ocho veces, y un cuadro del tractor que trae los jornales | Con 8 de cada 10 precios idénticos es una copia, y no sale |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
@@ -112,14 +142,17 @@ los catorce días se detiene y lo dice.
 | No se dice qué es lo usual del diésel | Un lector quiere comparar | OSINERGMIN se guarda desde febrero de 2026: en un año se podrá |
 | Una provincia sale si mandó 0,5 % o más; lo de las demás va en `.resto` | Casi nadie mirará ese resto | Con él las partes suman el total todos los días, y se nota si falta un origen |
 | El día en que se supo cada emergencia es una estimación | Nadie lo anotó | Contra 9 000 reportes del COEN con fecha, 9 de cada 10 caen ese día o antes. Solo se usa desde 2021, cuando el 99 % ya estaba registrado al martes siguiente |
+| El precio en chacra va en dos series, la primera cifra y la de cierre | Son dos números para lo mismo | Una de cada doce primeras cifras cambia más de 10 % un año después. Probar un modelo con la de cierre le daría algo que nadie tenía |
 | No se suman las hectáreas que pasan del 70 % de un distrito | El tope es nuestro | Son cinco, y dos son más grandes que el distrito entero. En la lista siguen, marcadas |
 
 ## Lo que no hay
 
 * Bloqueos de la Defensoría con fecha desde septiembre de 2026. Los de Provías llegan a diciembre, sin las vías en concesión.
-* Emergencias después del 27 de octubre de 2026, y hectáreas dañadas después de abril. El portal del INDECI responde solo desde el Perú.
+* Emergencias después del 27 de octubre de 2026, y hectáreas dañadas después de junio. El portal del INDECI responde solo desde el Perú.
 * Los días en que cerró el mercado mayorista: su operador no los publica. En el SIEA tiene carga en 2 921 de los 2 922 días de 2019 a 2026.
 * Por dónde viajó cada carga, ni lo que se perdió en el camino.
+* Una segunda fuente del precio en el puesto.
+* El precio en chacra de las últimas semanas: el MIDAGRI lo publica unos dos meses después. Sirve para medir cuánto queda entre la chacra y Lima, no para pronosticar.
 * Cuánto tardó de verdad en publicarse cada precio antes de diciembre de 2026.
 
 Las pruebas están en `python/tests/test_cadenas_datos*.py`, con pedazos de los boletines publicados en `python/tests/fixtures/cadenas`.

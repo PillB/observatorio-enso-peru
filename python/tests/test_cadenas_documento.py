@@ -448,7 +448,7 @@ def test_sin_los_valles_o_sin_sus_hectareas_falla_con_el_nombre(tmp_path):
 def test_el_nodo_del_calor_llega_hasta_la_ultima_semana_entera_y_dice_que_es_estimado(carpeta):
     assert _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"], "id", "calor")["hoy"] == {"valor": 20.0, "fecha": "2026-12-27"}
     nodo = _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"], "id", "calor")
-    assert nodo["fuente"]["institucion"].startswith("Estimación") and nodo["lugar"] == "valles-de-lima"
+    assert nodo["fuente"]["institucion"].startswith("Estimado con datos de SENAMHI") and nodo["lugar"] == "valles-de-lima"
     assert calor.hasta({LUNES: 1.0}, date(2026, 12, 26)) == {} and calor.hasta({LUNES: 1.0}, date(2026, 12, 27)) == {LUNES: 1.0}
 
 
@@ -523,6 +523,16 @@ def test_al_unir_lo_de_los_equipos_los_puntos_ya_van_como_cierres(carpeta, tmp_p
     de_arequipa, otros = d.con_partes(doc, partes)["caminos"][0]["origenes"]
     assert [(c["km"], c["hasta"], c["puntos"]) for c in de_arequipa["cortes"]] == [("709", "736", 2)] and len(de_arequipa["restringida"]) == 1 and otros == suelto
     assert "ahora" not in de_arequipa, "no mandó papa en las últimas semanas"
+
+
+@pytest.mark.parametrize("origen, dia, sale", [
+    ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-13", True), ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-12", False), ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-30", True),
+    ({"cortes": [], "desvio": "abierto"}, "2026-12-27", False), ({"cortes": ["uno"], "desvio": "cortado"}, "2026-12-27", False), ({}, "2026-12-27", False)])
+def test_la_vuelta_solo_se_cuenta_donde_hay_que_darla_y_con_el_diesel_de_estos_dias(origen, dia, sale):
+    viaje = {"pct": {"juntos": 138}, "hoy": {"fecha": dia, "valor": 21.1}}
+    origenes = [{"lugar": "0401", **origen}, {"lugar": "1001", "cortes": ["otro"], "desvio": "abierto"}]
+    doc = d._con_viaje({"datosHasta": "2026-12-27", "viajes": [{"lugar": "0401", **viaje}], "caminos": [{"nodo": "abasto-papa", "origenes": origenes}]})
+    assert doc == {"datosHasta": "2026-12-27", "caminos": [{"nodo": "abasto-papa", "origenes": [{**origenes[0], **({"viaje": viaje} if sale else {})}, origenes[1]]}]}
 
 
 def test_cada_origen_dice_tambien_cuanto_pesa_ahora():

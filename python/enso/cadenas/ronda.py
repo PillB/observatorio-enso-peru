@@ -8,7 +8,7 @@ La carpeta es la rama ``data-cadenas``::
 
     historia/<archivo>/<año>.csv   lo leído, con el día en que se supo cada fila
     revisiones.csv                 lo que la fuente corrigió o retiró después
-    partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel
+    partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel, y lo que se calcula con ella: límites y flete
     sellos/<lunes>.json            cada pronóstico, antes de que existiera la semana que pronostica. No se reescribe
     firma.json                     qué pronóstico se puede publicar: se renueva, baja o retira sola cada lunes
     cadenas.json, estado.json      lo que toma la página, y lo que mira quien vigila
@@ -33,7 +33,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_pantalla, documento, efectos_hoy, limon_lluvia, pronostico_sello
+from . import alzas, cultivos_casos, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_sello
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -232,6 +232,13 @@ def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
     return max(x["hasta"] for x in limites if x["hasta"])
 
 
+def _deja_flete(datos: Path, rama: Path, _ahora: datetime) -> str:
+    """Cuánto pone el diésel en traer cada alimento y cuánto más si hay que dar la vuelta. Sin el precio de hoy queda lo anterior, con su fecha, hasta que caduque."""
+    parte, hasta = flete.del_dia(datos, rama / "partes" / "diesel.json")
+    _deja_parte(rama, "flete", parte)
+    return hasta
+
+
 def _deja_alzas(datos: Path, rama: Path, ahora: datetime) -> str:
     """Si saltó el precio de uno de los cinco. Cada aviso trae hasta cuándo vale: si esto falla, el de ayer se va solo."""
     _deja_parte(rama, "alzas", alzas.arma(datos, _ayer(ahora)))
@@ -284,8 +291,8 @@ def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str
 #: El pronóstico se sella el lunes desde esta hora de Lima: la semana anterior ya cerró y todavía no hay un precio de esta.
 HORA_DEL_SELLO = 4
 IPC = "bcrp-ipc"
-#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón puede faltar: viene con el código hasta el día en que se contó.
-ENTERAS = (IPC, limon_lluvia.COSECHA)
+#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón y lo que espera el ENFEN pueden faltar: vienen con el código hasta el día en que se contaron.
+ENTERAS = (IPC, limon_lluvia.COSECHA, cultivos_casos.ARCHIVO)
 
 
 class Piezas(NamedTuple):
@@ -342,7 +349,8 @@ def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
 
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
-CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon))
+CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
+              ("flete", "Diésel de cada viaje", _deja_flete))
 
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
