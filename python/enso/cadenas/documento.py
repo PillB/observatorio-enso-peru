@@ -193,6 +193,12 @@ def hasta(por_semana: dict[date, Optional[float]], semana: date) -> dict[date, O
     return {s: v for s, v in por_semana.items() if s <= semana}
 
 
+def enteras(por_dia: dict[date, float], m: Medida, corte: date) -> dict[date, Optional[float]]:
+    """Sus semanas, hasta la última de la que se sabe cuánto fue."""
+    serie = cerrada(semanas(por_dia, m.serie, m.minimo), corte)
+    return hasta(serie, entera(serie))
+
+
 def suele(por_semana: dict[date, Optional[float]], m: Medida, lleva: Lleva) -> Optional[list[float]]:
     """Entre cuántas veces y cuántas veces lo usual queda un precio en 8 de cada 10 semanas corrientes: el corte de 10 y el de 90, igual que ``origenes.suele`` en las
     toneladas, y cada semana contra lo usual que se podía decir entonces. Vale también para un día: un precio suelto no se aparta más que su semana (``datos.md``)."""
@@ -303,8 +309,7 @@ def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[di
     leidas, crece = con_reemplazo(carpeta, m, [f"{m.serie}.{c}" for c in ALIMENTOS]), crecimiento.carga(carpeta)
     for clave, alimento in ALIMENTOS.items():
         suya = leidas[f"{m.serie}.{clave}"]
-        serie = cerrada(semanas(suya.entera, m.serie, m.minimo), corte)
-        serie = hasta(serie, entera(serie))
+        serie = enteras(suya.entera, m, corte)
         nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie, al_tamanio_de_hoy(crece)), "fuente": suya.fuente(), "sueltos": sueltos(suya.todo, max(serie) + timedelta(days=6), corte)})
         cambios.append(aporte(f"abasto-{clave}", serie))
         de_donde.append(origenes.arma(clave, salidas[clave], serie, crece))

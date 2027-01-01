@@ -14,12 +14,14 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Iterator, Mapping, NamedTuple, Sequence
 
+from enso.cadenas import crecimiento
 from enso.cadenas import cultivos_abasto as abasto
 from enso.cadenas import cultivos_casos as casos
 from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
 from enso.cadenas import cultivos_rinde as rinde
+from enso.cadenas import documento
 from enso.cadenas.calor import FUENTE
 from enso.cadenas.cultivos_siembras import siguiente
 from enso.cadenas.datos_base import UBIGEO
@@ -101,8 +103,6 @@ def _regla(x: Mapping[str, str], r: lim.Regla) -> dict:
 
 #: En ``en_el_peru``, dónde va lo que dice la última cosecha del MIDAGRI.
 RINDE = "{rinde}"
-#: Un año en que la regla ya esperaba perder esto, en %, no sirve para saber qué pasa en los otros.
-CALUROSO = -5.0
 
 
 def _esperaba(x: Leido, r: lim.Regla) -> dict[int, float]:
@@ -134,6 +134,19 @@ def _cosechas(x: Leido, r: lim.Regla, hasta: date, nombres: Mapping[str, str]) -
     return [_cosecha(c, nombres[c.lugar]) for c in lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(f"{hasta:%Y-%m}", -MESES_ATRAS))]
 
 
+def _llega(carpeta: Path, alimento: str, corte: date) -> abasto.Llega:
+    """Lo mismo que lee «De dónde llega», para que un mes no tenga dos cifras."""
+    m = documento.MEDIDAS["abasto"]
+    serie = f"{m.serie}.{alimento}"
+    return abasto.Llega(documento.enteras(documento.dias(carpeta / m.archivo, [serie], m.lugar)[serie], m, corte), crecimiento.carga(carpeta))
+
+
+def _quito(x: Leido, r: lim.Regla, temporada: Sequence[str]) -> dict[tuple[str, str], tuple[float, float]]:
+    """(lugar, mes de cosecha) → lo menos y lo más que la regla quita, en %, con las noches que hubo."""
+    cosechas = lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(temporada[0], -r.cosecha))
+    return {(c.lugar, c.cosecha): (c.pierde_menos, c.pierde_mas) for c in cosechas}
+
+
 def _con_abasto(carpeta: Path, tres: dict, x: Leido, r: lim.Regla, corte: date) -> dict:
     """Con ``abasto``, qué parte de lo que llega a Lima sale de esos lugares en los meses de esas cosechas, y lo que de verdad mandaron la última vez."""
     if not (tres.get("cosechas") and (carpeta / abasto.ORIGEN).exists()):
@@ -142,8 +155,8 @@ def _con_abasto(carpeta: Path, tres: dict, x: Leido, r: lim.Regla, corte: date) 
     dice = abasto.arma(abasto.por_mes(dias), tres["cosechas"], corte)
     if not dice:
         return tres
-    calurosos = {a for a, v in _esperaba(x, r).items() if v <= CALUROSO}
-    paso = abasto.paso(dias, r.alimento, [y["lugar"] for y in dice["lugares"]], dice["temporadas"][-1], calurosos)
+    temporada = dice["temporadas"][-1]
+    paso = abasto.paso(dias, r.alimento, [y["lugar"] for y in dice["lugares"]], temporada, _llega(carpeta, r.alimento, corte), _quito(x, r, temporada))
     return {**tres, "lima": {**dice.pop("lima"), **({"paso": paso} if paso else {})}, "abasto": dice}
 
 

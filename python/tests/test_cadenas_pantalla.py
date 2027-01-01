@@ -12,6 +12,7 @@ import sys
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -24,6 +25,7 @@ from enso.cadenas import cultivos_casos as casos  # noqa: E402
 from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_pantalla as pantalla  # noqa: E402
+from enso.cadenas.cultivos_siembras import siguiente  # noqa: E402
 from enso.cadenas.datos_base import Fila  # noqa: E402
 from enso.cadenas.documento import REVISION  # noqa: E402
 
@@ -316,9 +318,11 @@ def once_anios(carpeta, con_firma, tmp_path_factory):
             w = csv.DictWriter(g, Fila._fields, lineterminator="\n")
             w.writeheader()
             w.writerows(filas + corridas)
-    with gzip.open(d / abasto.ORIGEN, "wt", encoding="utf-8", newline="") as g:  # de Lima 60 t cada mes, y de ellas 1502 manda 20 y 1508 manda 10; de Junín, 40
-        csv.writer(g, lineterminator="\n").writerows([Fila._fields, *(("origen.papa", lugar, f"{a}-{m:02}-15", t, f"{a}-{m:02}-16")
-                                                     for a in range(2014, 2031) for m in range(1, 13) for lugar, t in (("15", 60), ("1502", 20), ("1508", 10), ("12", 40), ("1201", 40)))])
+    dias = [(date(2014, 1, 1) + timedelta(days=n)).isoformat() for n in range(365 * 17)]
+    de = {("origen.papa", lugar): t for lugar, t in (("15", 420), ("1502", 140), ("1508", 70), ("12", 280), ("1201", 280))}  # de Lima 420 t cada miércoles, y de ellas 1502 manda 140 y 1508 manda 70; de Junín, 280
+    for nombre, cargas, cuando in ((abasto.ORIGEN, de, dias[::7]), ("siea-ingreso.csv.gz", {("ingreso.papa", "lima-mayor"): 100}, dias)):
+        with gzip.open(d / nombre, "wt", encoding="utf-8", newline="") as g:
+            csv.writer(g, lineterminator="\n").writerows([Fila._fields, *((*que, x, t, x) for x in cuando for que, t in cargas.items())])
     return {corte: pantalla.arma(d, corte) for corte in CORTES}
 
 
@@ -370,27 +374,37 @@ def test_lo_que_faltaria_en_lima_va_con_los_tres_casos(once_anios):
     assert max(x["lima"]["da"][2][1] for x in de) > 5
 
 
-def test_lo_que_mandaron_esos_valles_sale_de_la_ultima_temporada_y_sin_los_anos_calurosos(once_anios):
-    """La papa inventada llega pareja: lo que cambia entre cortes es qué temporada es y contra cuáles se compara. 2023 y 2026 fueron calurosos y nunca son «otro año»."""
-    vistos = 0
-    for lista in once_anios.values():
-        tres = _de(lista, "papa-noche")["casos"]
-        if paso := tres["lima"].get("paso"):
-            vistos += 1
-            assert paso["meses"] == tres["abasto"]["temporadas"][-1] and not {2023, 2026} & {*paso["contra"]} and max(paso["contra"]) < int(paso["meses"][0][:4])
-    assert vistos > 2
+def test_lo_que_mandaron_esos_valles_sale_de_la_ultima_temporada(once_anios):
+    """La papa inventada llega pareja: lo que cambia entre cortes es qué temporada es."""
+    pasos = [(x["lima"]["paso"], x["abasto"]["temporadas"][-1]) for x in (_de(lista, "papa-noche")["casos"] for lista in once_anios.values()) if "paso" in x["lima"]]
+    assert len(pasos) > 2 and all(paso["meses"] == ultima and paso["hasta"][:7] == ultima[-1] for paso, ultima in pasos)
 
 
-def test_lo_que_mandaron_es_de_los_lugares_que_podrian_perder(tmp_path, monkeypatch):
-    """Barranca manda la mitad en 2026 y Huaura, que no pierde en ningún caso, lo de siempre: 50 % menos, no 25."""
-    monkeypatch.setattr(pantalla, "_esperaba", lambda x, r: {2023: -17.0, 2024: -4.0})
-    with gzip.open(tmp_path / abasto.ORIGEN, "wt", encoding="utf-8", newline="") as g:
-        csv.writer(g, lineterminator="\n").writerows([Fila._fields, *(("origen.papa", lugar, f"{a}-{m}-15", t, f"{a}-{m}-16") for a in range(2019, 2027) for m in ("08", "09")
-                                                     for lugar, t in (("15", 30 if a == 2026 else 40), ("1502", 10 if a == 2026 else 20), ("1508", 20), ("12", 60)))])
+@pytest.fixture
+def con_cargas(tmp_path):
+    """Cada miércoles desde 2019, en t: Barranca 20, Huaura 20, el resto de Lima 0 y Junín 60. En diciembre de 2026, Barranca manda 2 y Huaura no cambia."""
+    dias = [date(2019, 1, 2) + timedelta(days=7 * n) for n in range(417)]
+    barranca = {d: 2 if d >= date(2026, 11, 30) else 20 for d in dias}
+    origen = [("origen.papa", lugar, d, t, d) for d in dias for lugar, t in (("15", 20 + barranca[d]), ("1502", barranca[d]), ("1508", 20), ("12", 60))]
+    ingreso = [("ingreso.papa", "lima-mayor", d + timedelta(days=k), (80 + barranca[d]) / 7, d) for d in dias for k in range(-2, 5)]
+    for nombre, filas in ((abasto.ORIGEN, origen), ("siea-ingreso.csv.gz", ingreso)):
+        with gzip.open(tmp_path / nombre, "wt", encoding="utf-8", newline="") as g:
+            csv.writer(g, lineterminator="\n").writerows([Fila._fields, *filas])
+    return tmp_path
+
+
+def test_lo_que_mandaron_es_de_los_lugares_que_podrian_perder(con_cargas, monkeypatch):
+    """Huaura no pierde en ningún caso: diciembre es 92 % menos de Barranca, no 56 de las dos. Y lo que quita el calor es lo de la regla en esa cosecha, no en la que viene. El mercado creció 25 %: lo usual también."""
+    pedidas = []
+    monkeypatch.setattr(lim, "cosechas", lambda t, n, s, rs, desde: pedidas.append(desde) or [SimpleNamespace(lugar="1502", cosecha=m, pierde_menos=menos, pierde_mas=mas) for m, menos, mas in (("2026-12", -14.0, -47.0), ("2027-01", -1.0, -2.0))])
+    monkeypatch.setattr(pantalla.crecimiento, "carga", lambda carpeta: {date(2018, 12, 31) + timedelta(days=7 * n): 1.25 for n in range(417)})
     caso = lambda mas: {"pct": mas / 2, "menos": 0.0, "mas": mas, "alMenos": False}  # noqa: E731
-    cosechas = [{"lugar": x, "nombre": n, "cosecha": "2027-09", "da": [caso(0.0), caso(0.0), caso(mas)]} for x, n, mas in (("1502", "Barranca", -9.0), ("1508", "Huaura", 0.0))]
-    paso = pantalla._con_abasto(tmp_path, {"cosechas": cosechas}, None, lim.reglas()[0], date(2027, 1, 1))["lima"]["paso"]
-    assert (paso["estos"], paso["demas"], paso["todo"], paso["contra"]) == (-50, 0, -10, [2019, 2020, 2021, 2022, 2024, 2025])
+    cosechas = [{"lugar": x, "nombre": n, "cosecha": m, "da": [caso(0.0), caso(0.0), caso(mas)]} for x, n, mas in (("1502", "Barranca", -9.0), ("1508", "Huaura", 0.0)) for m in ("2027-11", "2027-12")]
+    regla = lim.reglas()[0]
+    leido = pantalla.Leido({}, {}, {}, {})
+    paso = pantalla._con_abasto(con_cargas, {"cosechas": cosechas}, leido, regla, date(2026, 12, 31))["lima"]["paso"]
+    assert (paso["porMes"], paso["demas"], paso["hasta"]) == ([-20, -34], -20, "2026-12-27")
+    assert (paso["calor"]["mandaron"], paso["calor"]["quita"], pedidas) == (-92, [14, 47], [siguiente("2026-11", -regla.cosecha)])
 
 
 def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):
