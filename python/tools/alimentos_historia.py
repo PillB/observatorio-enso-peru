@@ -18,6 +18,7 @@ from pathlib import Path
 
 import httpx
 
+from enso.nombre import UA
 from enso.tablero import alimentos_periodos as arma
 from enso.tablero import alimentos_siea as siea
 from enso.tablero.ext_base import LIMA
@@ -76,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     pieza = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     pieza.add_argument("salida", type=Path)
     salida, hoy = pieza.parse_args(argv).salida, datetime.now(LIMA).date()
-    with httpx.Client(timeout=120) as cliente:
+    with httpx.Client(headers={"User-Agent": UA}, timeout=120) as cliente:
         ciudades, mayor, lima = (baja(cliente, t, hoy) for t in (siea.CIUDADES, siea.PRECIOS_LIMA, siea.INGRESO_LIMA))
     p, imposibles = arma.precios(ciudades)
     cerradas = [x for x in lima if x[0] < hoy]

@@ -1,4 +1,5 @@
-# Tablero estratégico, mitad externa: cada 15 minutos lee al SENAMHI, al CDC, a la Defensoría y la copia publicada del
+# Tablero estratégico, mitad externa: el respaldo de Google Cloud, que hace las lecturas de cada 15 minutos (docs/tablero/nube.md).
+# Si falta un documento hace 45 minutos, lee al SENAMHI, al CDC, a la Defensoría y la copia publicada del
 # observatorio, arma el documento tablero-externo/2, comprueba el contrato y lo envía a la API del tablero.
 # Sin el secreto TABLERO_INGESTA_TOKEN no envía nada: el tablero aún no está configurado. Un documento donde ninguna
 # fuente respondió también se envía (la pantalla tiene que decirlo) y después la corrida falla.
@@ -28,6 +29,9 @@ jobs:
   turno:
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read  # cuándo dejó su memoria la última lectura de GitHub
     outputs:
       toca: ${{ steps.turno.outputs.toca }}
     steps:
@@ -41,7 +45,7 @@ jobs:
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-turno.cjs');
-            await run({ context, core });
+            await run({ github, context, core });
 
   externo:
     needs: turno
@@ -135,9 +139,10 @@ jobs:
       - name: Check the contract
         run: python docs/tablero/contrato/validar.py externo "$RUNNER_TEMP/externo.json"
 
+      # Con «revisa», Google ya envió uno: aquí se leyó para ver qué fuente falta y que este respaldo sirve.
       - name: Send the document
         id: envio
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && needs.turno.outputs.toca != 'revisa'
         working-directory: python
         env:
           TABLERO_INGESTA_TOKEN: ${{ secrets.TABLERO_INGESTA_TOKEN }}
@@ -182,6 +187,15 @@ jobs:
           path: ${{ runner.temp }}/tablero-estado.json
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
           fail-on-cache-miss: true
+      # Los boletines que GitHub baja una vez al día: Google Cloud no alcanza su caché y los toma de esta rama. Sin ellos queda la copia anterior.
+      - name: Restore the slow bulletins
+        id: lento
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tablero-lento.json
+          key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: enso-tablero-lento-
       # La rama nueva empieza sin historia; una que no se pudo consultar detiene el trabajo: con una carpeta vacía se pisaría lo guardado.
       - name: Open data-tablero
         env:
@@ -204,7 +218,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add memoria.json
+          if [ -s ../tablero-lento.json ]; then cp ../tablero-lento.json lento.json; fi
+          git add -A
           git diff --cached --quiet && exit 0
           git commit -qm "data(tablero): memoria del $(TZ=America/Lima date '+%F %H:%M')"
           for i in 1 2 3; do
@@ -247,12 +262,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - name: Ask whether Google has already checked the sources
+        id: turno
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: |
+            const { alimentos } = require('./.github/scripts/tablero-turno.cjs');
+            await alimentos({ context, core });
       # Sin `cache: pip`, por lo mismo que en `externo`: este trabajo puede escribir.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: steps.turno.outputs.toca != 'false'
         with:
           python-version: '3.12'
       - run: pip install -q --no-cache-dir -r python/requirements.txt -c python/requirements-dev.txt
+        if: steps.turno.outputs.toca != 'false'
       - name: Fetch what was read before
+        if: steps.turno.outputs.toca != 'false'
         run: |
           rc=0; scripts/ci/trae-rama.sh data-alimentos "$RUNNER_TEMP/alimentos" || rc=$?
           case "$rc" in
@@ -262,6 +287,7 @@ jobs:
           esac
       - name: Ask each source, and read what changed
         id: lee
+        if: steps.turno.outputs.toca != 'false'
         working-directory: python
         timeout-minutes: 4
         run: python -m tools.alimentos_refresca --carpeta "$RUNNER_TEMP/alimentos"
