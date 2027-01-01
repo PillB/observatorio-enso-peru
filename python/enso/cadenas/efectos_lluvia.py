@@ -10,7 +10,7 @@ import csv
 import gzip
 from functools import lru_cache
 from pathlib import Path
-from typing import NamedTuple, Optional, Sequence
+from typing import Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
@@ -185,16 +185,24 @@ def encargo_lima(datos: Path, que: str, azar: Azar) -> Encargo:
 
 
 @lru_cache(maxsize=4)
-def lejanas(datos: Path, de: tuple[str, ...], horas: tuple[tuple[str, float], ...], alimento: str = "papa") -> tuple[str, ...]:
-    """Para cada origen, una provincia que no manda ese alimento, de otro departamento que cualquiera de ellos, a las horas de Lima más parecidas. Sin repetir."""
-    a_lima = dict(horas)
+def _mandan(datos: Path, alimento: str) -> frozenset[str]:
+    """Todas las provincias y departamentos que mandan ese alimento a Lima."""
     with gzip.open(datos / "siea-origen.csv.gz", "rt", encoding="utf-8", newline="") as f:
-        mandan = {x[1] for x in csv.reader(f) if x[0] == f"origen.{alimento}"}
-    libres = [p for p in tabla(datos / "clima-umbral-dano.csv", "cinco") if p in a_lima and p not in mandan and p[:2] not in {x[:2] for x in de}]
+        return frozenset(x[1] for x in csv.reader(f) if x[0] == f"origen.{alimento}")
+
+
+def parecidas(de: Sequence[str], libres: Sequence[str], horas: Mapping[str, float]) -> tuple[str, ...]:
+    """Para cada una, en orden, la libre con las horas de viaje más parecidas. Sin repetir."""
     sale: list[str] = []
     for x in de:
-        sale.append(min((p for p in libres if p not in sale), key=lambda p: (abs(a_lima[p] - a_lima[x]), p)))
+        sale.append(min((p for p in libres if p not in sale), key=lambda p: (abs(horas[p] - horas[x]), p)))
     return tuple(sale)
+
+
+def lejanas(datos: Path, de: tuple[str, ...], horas: Mapping[str, float], alimento: str = "papa") -> tuple[str, ...]:
+    """Una provincia por origen que no manda ese alimento, de un departamento sin ningún origen, a las horas de Lima más parecidas."""
+    fuera, mandan = {x[:2] for x in de}, _mandan(datos, alimento)
+    return parecidas(de, [p for p in tabla(datos / "clima-umbral-dano.csv", "cinco") if p in horas and p not in mandan and p[:2] not in fuera], horas)
 
 
 def encargo_origen(datos: Path, azar: Azar, otra_lluvia: Optional[Lluvia] = None) -> Encargo:
