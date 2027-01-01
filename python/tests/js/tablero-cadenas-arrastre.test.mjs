@@ -111,6 +111,14 @@ test('al tocar una caja queda encendido su camino entero, de los dos lados; toca
   assert.equal(ver('no-esta'), ver()); // la dirección de una caja que ya se fue abre la cadena entera
 });
 
+test('que el país crezca no quita que pierda: la frase va con lo último contado, del mismo año, y se va si deja de crecer o si vence lo que se espera', () => {
+  const pbi = PIEZA.cajas.find((c) => c.id === 'pbi'), HASTA = { valor: 3, unidad: '% en doce meses', mes: '2026-10', que: 'Todo el país', dice: 'Produjo 3 % más.', quien: 'x', url: 'https://example.org/x', vence: '2027-03-31' }, otro = { ...pbi.partes.at(-1), ano: 2026, total: 1.3 };
+  const de = (ultimo, mas = {}) => limpio(ver('pbi', { x: hace(con('pbi', { ultimo: { ...HASTA, ...ultimo }, partes: [...pbi.partes, otro], ...mas })) })), FRASE = /Produjo 3 % más\.El país crece, pero menos que sin El Niño: en 2026, 1,3 puntos menos, según el Banco de ejemplo\./;
+  assert.match(de({}), FRASE); assert.match(de({ mes: '2027-01' }), /en 2027, 1,1 puntos menos/);
+  const vencido = { esperado: { ...pbi.esperado, vence: { fecha: '2026-12-31' } } };
+  for (const sin of [de({ valor: 0 }), de({ valor: -1 }), de({ mes: '2023-10' }), de({ vence: '2026-12-31' }), de({}, vencido), de({}, { partes: undefined })]) assert.doesNotMatch(sin, /El país crece/);
+});
+
 test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega y a dónde lleva', () => {
   const pesca = limpio(ver('pesca')); assert.match(pesca, /La pesca bajaría\.La pesca mejoraría en mayo o junio, según las empresas; en la segunda mitad del año, según el Instituto de ejemplo\./);
   const precios = limpio(ver('precios', { x: hace(con('precios', { vuelve: [{ desde: '2027-04', dice: 'desde abril, la inflación de todo', quien: 'Banco Mundial' }] })) })); assert.match(precios, /\.Desde abril, todo subiría más despacio, según el Banco Mundial\./); assert.doesNotMatch(precios, /mejoraría/i); // un precio que «mejora» se leía como que iba a costar menos

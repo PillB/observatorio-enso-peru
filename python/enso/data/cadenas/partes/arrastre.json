@@ -578,7 +578,7 @@
      "columna": 3,
      "nombre": "Empleos de la pesca",
      "unidad": "empleos, directos e indirectos",
-     "dice": "La Sociedad Nacional de Pesquería calcula 20 000 empleos menos en 2027 si la primera temporada empieza tarde, además de los 81 000 de 2026.",
+     "dice": "Si la primera temporada de pesca de 2027 empieza tarde, serían 20 000 empleos menos ese año, según la Sociedad Nacional de Pesquería. Se suman a los 81 000 de 2026.",
      "diceAntes": null,
      "esperado": {
       "valor": -20000,
@@ -816,11 +816,11 @@
      "vuelve": [
       {
        "desde": "2027-07",
-       "dice": "en la segunda mitad de 2027",
+       "dice": "en la segunda mitad de 2027, si el clima vuelve a lo normal",
        "quien": "BBVA Research, «Situación Perú», diciembre",
        "fecha": "2026-12-03",
        "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/12/Situacion_Peru_Diciembre_2026.pdf",
-       "cita": "Crecimiento entre 1,0 % y 1,5 % interanual. […] Crecimiento entre 4,0 % y 4,5 %"
+       "cita": "Segunda mitad del año: disipación de la anomalía del clima y reconstrucción de la infraestructura dañada. Inicio del rebote. Crecimiento entre 4,0 % y 4,5 %"
       }
      ],
      "partes": [
