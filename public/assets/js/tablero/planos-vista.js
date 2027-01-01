@@ -27,7 +27,7 @@ const sentidos = ({ lados }, lado) => html`<div class="tb-capas tb-lados" role="
 const acerca = (zoom) => html`<div class="tb-capas tb-acerca" role="group" aria-label="Tamaño del plano"><button type="button" class="tb-capa" data-acerca="1" ${zoom >= PASOS - 1 ? html`aria-disabled="true"` : ''}>Acercar</button><button type="button" class="tb-capa" data-acerca="-1" ${zoom <= 0 ? html`aria-disabled="true"` : ''}>Alejar</button></div>`;
 
 const FUENTE = (osm) => html`Trazado nuestro sobre las calles de © colaboradores de OpenStreetMap (${osm.split('-').reverse().join('/')}). Las autoridades no publican sus coordenadas: siga la señalización y a la Policía de Tránsito.`;
-const pie = (osm, nota) => html`${nota ? html`<p class="tb-plano-ojo">${nota}</p>` : ''}<p class="tb-nota">${FUENTE(osm)}</p>`;
+const pie = (osm, nota) => html`${nota ? html`<p class="tb-plano-ojo">${nota}</p>` : ''}<p class="tb-nota" data-desde="1">${FUENTE(osm)}</p>`;
 const enOsm = ([lon, lat]) => enlace(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`, 'Ver el punto en OpenStreetMap');
 const pasaPor = ({ lados }, lado) => html`<ul class="tb-calles">${lados.map((l, k) => (lado < 0 || lado === k ? html`<li><i class="tb-m-l${k}"></i><strong>${l.hacia}:</strong> ${l.calles.join(' → ')}</li>` : ''))}</ul>`;
 
@@ -36,7 +36,7 @@ export function planoCiudad(doc, { lado, zoom }, osm) {
   const { ancho, alto } = doc, letra = ancho * LETRA;
   return html`<div class="tb-plano-mando">${sentidos(doc, lado)}${acerca(zoom)}</div>
     ${marco(ancho, alto, zoom, `Plano de ${doc.titulo} con el desvío de cada sentido. Las calles están escritas debajo.`, html`${capas(doc.calles)}${doc.inunda.map(punto(ancho * 0.016))}${doc.lados.map(linea(doc, lado))}${doc.rotulos.map(rotulo(letra))}`)}
-    <p class="tb-nota tb-clave"><i class="tb-m-inunda"></i>Punto que se puede inundar <i class="tb-m-sale"></i>Empieza el desvío <i class="tb-m-llega"></i>Vuelve a su ruta ${doc.calles.tunel ? html`<i class="tb-m-tunel"></i>Paso a desnivel: no va por ahí el desvío ` : ''}${enOsm(doc.donde)}</p>
+    <p class="tb-nota tb-clave" data-desde="1"><i class="tb-m-inunda"></i>Punto que se puede inundar <i class="tb-m-sale"></i>Empieza el desvío <i class="tb-m-llega"></i>Vuelve a su ruta ${doc.calles.tunel ? html`<i class="tb-m-tunel"></i>Paso a desnivel: no va por ahí el desvío ` : ''}${enOsm(doc.donde)}</p>
     ${pasaPor(doc, lado)}${pie(osm, doc.nota)}`;
 }
 
@@ -55,7 +55,7 @@ export function planoCarretera(ruta, pais, { zoom }, osm, { planeada, cortes }) 
 /** Todos los desvíos de Lima y Callao en un plano. Cada punto y su nombre en la lista abren el suyo. */
 export function planoTodas(doc, { zoom }, osm) {
   const r = doc.ancho * 0.009;
-  return html`<div class="tb-plano-mando"><span class="tb-nota">Toque un punto, o su nombre en la lista, para ver sus calles.</span>${acerca(zoom)}</div>
+  return html`<div class="tb-plano-mando"><span class="tb-nota" data-desde="2">Toque un punto, o su nombre en la lista, para ver sus calles.</span>${acerca(zoom)}</div>
     ${marco(doc.ancho, doc.alto, zoom, `Plano de Lima y Callao con ${doc.rutas.length} desvíos. La lista de abajo dice lo mismo.`, html`${capas(doc.calles)}<g class="tb-l tb-l0">${doc.rutas.map((x) => html`<path class="tb-orla" d="${x.d}"/><path class="tb-via" d="${x.d}"/>`)}</g><g class="tb-plano-rutas">${doc.rutas.map((x) => html`<g data-ruta="${x.id}"><title>${x.titulo}</title>${x.xy.map(punto(r))}</g>`)}</g>`)}
     <ul class="tb-plano-lista">${doc.rutas.map((x) => html`<li><button type="button" class="tb-link" data-ruta="${x.id}">${x.titulo}</button></li>`)}</ul>${pie(osm)}`;
 }
@@ -63,4 +63,4 @@ export function planoTodas(doc, { zoom }, osm) {
 /** Mientras el plano llega, o si no llegó. */
 export const sinPlano = (falla) => html`<p class="tb-vacio" role="status">${falla ? html`El plano no cargó. <button type="button" class="tb-link" data-otravez>Volver a pedirlo</button>` : 'Cargando el plano…'}</p>`;
 /** La ruta que no tiene línea lo dice, para que nadie la espere. */
-export const sinLinea = () => html`<p class="tb-nota">Aquí no se dibuja su recorrido. Siga la señalización y a la Policía de Tránsito.</p>`;
+export const sinLinea = () => html`<p class="tb-nota" data-desde="2">Aquí no se dibuja su recorrido. Siga la señalización y a la Policía de Tránsito.</p>`;

@@ -43,7 +43,7 @@ test('cada orden baja por lo que dice; los empates quedan como vienen y el filtr
 
 test('ordenada por habitante, cada fila muestra el número que la ordena y se dice que solo compara a los de la lista', () => {
   const con = (orden) => plano(vistas.lista('', DOC.alto.slice(0, 1), { completa: true, nombre: '', orden }));
-  assert.match(con('tasa'), /Se ordenan solo los distritos de esta lista\. Fuera de ella puede haber otros con un número mayor\. Este orden no se probó aparte.*entre 3 500 y 16 000; 620 por cada 100 000 habitantes/);
+  assert.match(con('tasa'), /Se ordenan solo los distritos de esta lista\..*entre 3 500 y 16 000; 620 por cada 100 000 habitantes/);
   assert.doesNotMatch(con('casos'), /por cada|Se ordenan/);
 });
 
@@ -55,7 +55,7 @@ test('la tabla sale con las quince primeras y dice cuántas faltan; vacía, no d
   assert.match(con(16), /Ver el que falta/);
   assert.match(con(50), /Ver los otros 35/);
   assert.equal(cuenta(con(50, true)), 50);
-  assert.match(plano(vistas.lista('', [], { completa: false, nombre: 'Tacna' })), /Ningún distrito de Tacna está en esta lista\. Eso no quiere decir que no haya dengue ahí/);
+  assert.match(plano(vistas.lista('', [], { completa: false, nombre: 'Tacna' })), /Ningún distrito de Tacna está en esta lista\./);
 });
 
 test('cada fila dice su rango, sus casos y por qué está, y el nombre raro de la fuente no se vuelve página', () => {
@@ -211,14 +211,14 @@ test('la prueba con los años pasados dice la ventaja con su intervalo y contra 
     '13,3 puntos (entre 4,2 y 19,4) sobre el mapa de 4 semanas y de 8,1 puntos (entre 0,6 y 12,7) sobre el de 2', 'pasó de 10 puntos en 2023 y 2024; no hubo ventaja en 2021 y 2025',
     'Un brote empezó en 14 de cada 100 (entre 8 y 21) marcados', 'su error es 23 % menor (entre 14 y 32) que', 'Marcas en 76 fechas', 'Aquí, «brote» es llegar a 30 casos o más en cuatro semanas', '30 % o más 171 29 de cada 100 (entre 11 y 43)', '300 o más 342 76 de cada 100 (entre 64 y 83)']) assert.ok(t.includes(dice), dice);
   assert.doesNotMatch(t, /De 5 a 10 %/); // esa banda no está en la lista
-  assert.match(t, /Aún sin comprobar\. Hay 1 lista guardada.*desde el 6 feb/);
+  assert.match(t, /Hay 1 lista guardada\. La primera se compara desde el 6 feb/);
 });
 
-test('los puntos que se restan a la ventaja del registro son los que mide el documento del método', () => {
+test('los puntos que se restan a la ventaja del registro están en la documentación, con los que mide el método', () => {
   const guia = readFileSync(new URL('../../../docs/tablero/dengue.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
   const [, cuatro, dos] = /encuentran ([\d,]+) puntos más de los inicios \(el de cuatro semanas\) y ([\d,]+) más \(el de dos\)/.exec(guia);
-  const vivo = { ...DOC.acierto.vivo, comprobadas: 1, conRango: 1, dentroDelRango: 1 };
-  assert.ok(plano(aciertos.aciertos({ ...DOC.acierto, vivo })).includes(`${cuatro} puntos más de los brotes (el de 4 semanas) y ${dos} (el de 2)`));
+  const limites = readFileSync(new URL('../../../docs/tablero/limites-y-pendientes.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(limites.includes(`${cuatro} puntos más de los brotes (el de 4 semanas) y ${dos} (el de 2)`));
 });
 
 test('en qué años ganó se cuenta contra el mejor de los dos mapas', () => {
@@ -231,7 +231,7 @@ test('lo comprobado sale con lo que falló: lo que no se sabe no se dibuja y las
   const vivo = { emitidas: 9, comprobadas: 2, perdidas: 1, proximaComprobacion: '2027-02-20', alto50: { ...partes(0.61, 0.63, 0.64), tope: 0.7 }, marcados: 41, inicios: 0, entra: partes(null, null, null), conRango: 312, dentroDelRango: 0.58,
     ultimas: [{ semana: [2026, 50], casos: 1200, alto50: { ...partes(0.61, 0.63, 0.64), tope: 0.7 }, marcados: 41, inicios: 0, encontrados: partes(0, 0, 0) }] };
   const t = plano(aciertos.aciertos({ ...DOC.acierto, vivo })).split('En los años pasados')[0];
-  for (const dice of ['2 listas comprobadas de 9', 'se marcaron 41 distritos y empezaron 0 brotes', 'En 312 pronósticos con rango, lo ocurrido cayó dentro 58 de cada 100 veces; se esperaban casi 80', 'un mismo brote se cuenta, en promedio, dos o tres veces', '1,2 puntos más de los brotes (el de 4 semanas) y 2,4 (el de 2)', '1 lista no se pudo comprobar', 'Este modelo 61 %', 'Semana 50 de 2026 1 200 61 % 63 % y 64 % 41 0 0 0 y 0']) assert.ok(t.includes(dice), `${dice} // ${t}`);
+  for (const dice of ['2 listas comprobadas de 9', 'se marcaron 41 distritos y empezaron 0 brotes', 'En 312 pronósticos con rango, lo ocurrido cayó dentro 58 de cada 100 veces; se esperaban casi 80', 'un mismo brote se cuenta, en promedio, dos o tres veces', '1 lista no se pudo comprobar', 'Este modelo 61 %', 'Semana 50 de 2026 1 200 61 % 63 % y 64 % 41 0 0 0 y 0']) assert.ok(t.includes(dice), `${dice} // ${t}`);
   assert.ok(!t.includes('en esa lista'), 'sin brotes no hay nada que comparar');
 });
 

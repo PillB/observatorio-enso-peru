@@ -25,7 +25,7 @@ export const VISTAS = {
     nombre: 'Más casos esperados', filas: 'alto', grises: ['otros'], valor: (f) => f.esperado, max: mayor,
     titulo: (doc) => `Dónde se esperan más casos de dengue, ${tramo(doc.periodo)}`,
     nota: (doc) => `Aquí ya hay transmisión: sirve para decidir dónde reforzar la atención y el control del zancudo. ${notificados(doc)}`,
-    orden: { casos: ['Casos esperados', (f) => f.esperado], tasa: ['Casos esperados por habitante', tasa, ' Este orden no se probó aparte: lo probado son los casos esperados.'], agua },
+    orden: { casos: ['Casos esperados', (f) => f.esperado], tasa: ['Casos esperados por habitante', tasa], agua },
     columnas: ['Distrito', 'Casos esperados', 'Notificados en 4 semanas; siguen llegando', 'El agua en las viviendas'],
     celdas: (f, orden) => [html`<b>${miles(f.esperado)}</b> <span class="den-nota">${entre(f.rango)}${orden === 'tasa' ? `; ${miles(tasa(f))} por cada 100\u00a0000 habitantes` : ''}</span>`,
       html`${conteo(f.ultimas4)} <span class="den-nota">en las 4 anteriores, ${conteo(f.anteriores4)}</span>`, junto(f.contexto.agua)],
@@ -82,13 +82,13 @@ export function filas(doc, vista, { depto = '', orden = 'casos' } = {}) {
   return doc[v.filas].filter((f) => f.codigo.startsWith(depto)).map((f, i) => [f, i]).sort(([a, i], [b, j]) => de(b) - de(a) || i - j).map(([f]) => f);
 }
 
-const vacia = (nombre) => html`<p class="den-falta">Ningún distrito ${nombre ? `de ${nombre} ` : ''}está en esta lista. Eso no quiere decir que no haya dengue ahí.</p>`;
+const vacia = (nombre) => html`<p class="den-falta" data-desde="1">Ningún distrito ${nombre ? `de ${nombre} ` : ''}está en esta lista.</p>`;
 
 /** La tabla de la vista. ``nombre``: el del departamento elegido, para decirlo si no tiene ninguno. */
 export function lista(vista, todas, { completa, nombre, orden = 'casos' }) {
   if (!todas.length) return vacia(nombre);
-  const v = VISTAS[vista], [, , reparo = ''] = v.orden[orden], salen = completa ? todas : todas.slice(0, PRIMERAS), quedan = todas.length - salen.length;
-  return html`${orden === 'casos' ? '' : html`<p class="den-nota">Se ordenan solo los distritos de esta lista. Fuera de ella puede haber otros con un número mayor.${reparo}</p>`}
+  const v = VISTAS[vista], salen = completa ? todas : todas.slice(0, PRIMERAS), quedan = todas.length - salen.length;
+  return html`${orden === 'casos' ? '' : html`<p class="den-nota" data-desde="2">Se ordenan solo los distritos de esta lista.</p>`}
     ${tabla(`${v.nombre}: tabla por distrito`, `den-tabla-${v.filas}`, v.columnas, salen.map((f) => fila(v.columnas, f, v.celdas(f, orden))))}
     ${quedan ? html`<button type="button" class="tb-btn" data-mas>Ver ${quedan === 1 ? 'el que falta' : `los otros ${quedan}`}</button>` : ''}`;
 }
@@ -99,11 +99,11 @@ const cuantos = (n) => (n === 1 ? '1 distrito' : `${n} distritos`);
 /** «¿Y el mío?»: los que tienen 10 casos o más y no están en la lista que se ve, y qué quiere decir no salir en ninguna parte. */
 export function otros(doc, vista, depto, nombre) {
   const de = grises(doc, vista).filter((f) => f.codigo.startsWith(depto));
-  if (!depto) return html`<p class="den-nota">Hay ${cuantos(de.length)} más con 10 casos o más, en gris en el mapa. Elija un departamento, o tóquelo en el mapa, para verlos.</p>`;
+  if (!depto) return html`<p class="den-nota" data-desde="2">Hay ${cuantos(de.length)} más con 10 casos o más, en gris en el mapa. Elija un departamento, o tóquelo en el mapa, para verlos.</p>`;
   const otra = vista ? '' : 'puede-empezar', n = filas(doc, otra, { depto }).length;
   return html`${de.length ? html`<h3>Otros distritos de ${nombre} con casos</h3>
     ${tabla(`Otros distritos de ${nombre} con casos`, 'den-tabla-otros', OTROS, de.map((f) => fila(OTROS, f, [html`<b>${miles(f.esperado)}</b> <span class="den-nota">${entre(f.rango)}</span>`])))}` : ''}
-    <p class="den-nota">En ${nombre}, <a href="${ruta(otra, depto)}">«${VISTAS[otra].nombre}»</a> tiene ${cuantos(n)}. El que no sale en ninguna lista tuvo menos de 10 casos en cuatro semanas y poca probabilidad de un brote.</p>`;
+    <p class="den-nota" data-desde="2">En ${nombre}, <a href="${ruta(otra, depto)}">«${VISTAS[otra].nombre}»</a> tiene ${cuantos(n)}. El que no sale en ninguna lista tuvo menos de 10 casos en cuatro semanas y poca probabilidad de un brote.</p>`;
 }
 
 /** Lo que cambió al elegir un departamento o un orden, en una frase para quien no ve la pantalla. */

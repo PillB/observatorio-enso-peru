@@ -383,7 +383,8 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
-         "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",)}
+         "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
+         "basicos": ("departamento",)}
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
@@ -439,12 +440,18 @@ def vigente(doc: dict) -> dict:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos") if k in doc}
     return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
-            **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {})}
+            **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
+            **({"basicos": [x for x in doc["basicos"] if x["vale"] >= _hoy(doc)]} if "basicos" in doc else {})}
+
+
+def _hoy(doc: dict) -> str:
+    """En Lima."""
+    return (datetime.fromisoformat(doc["generado"]) - timedelta(hours=5)).date().isoformat()
 
 
 def _vale_hoy(doc: dict) -> Callable[[dict], bool]:
     """Un aviso vale hasta su día. Y habla de un alza que el precio de la página ya muestra: si ese precio es de antes, los dos no hablan de lo mismo y el aviso espera."""
-    hoy = (datetime.fromisoformat(doc["generado"]) - timedelta(hours=5)).date().isoformat()
+    hoy = _hoy(doc)
     ultimo = {n["id"]: (n.get("reciente") or {}).get("fecha", "") for n in doc["nodos"]}
     return lambda x: x["hasta"] >= hoy and ultimo.get(x["nodo"], "") >= x["salto"]["fecha"]
 

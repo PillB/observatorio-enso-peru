@@ -17,6 +17,7 @@
 [data-subpestana=combustibles] .com-tarjeta .tb-i { display: inline-grid; vertical-align: middle; margin: -4px 0; }
 [data-subpestana=combustibles] .com-tarjeta p { grid-column: 1 / -1; margin: 0; color: var(--fg-2); font-size: 0.85rem; }
 [data-subpestana=combustibles] .com-cifra { align-self: center; font-size: 1.6rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-subpestana=combustibles] .com-cifra small { display: block; margin-top: 0.2rem; font-size: 0.8rem; font-weight: 400; color: var(--fg-2); }
 
 [data-subpestana=combustibles] .com-mandos { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; min-width: 0; }
 [data-subpestana=combustibles] .com-elige { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; min-width: 0; font-size: 0.85rem; }

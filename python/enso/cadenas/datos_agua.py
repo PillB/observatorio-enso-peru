@@ -149,7 +149,10 @@ def arequipa(leidas: Casillas) -> Iterator[Fila]:
 # --- Piura --------------------------------------------------------------------------------------------------------------------
 
 #: Lo que se reparte de Poechos y de las presas de abajo: (cuenca, estación) como las escribe el informe → cómo se llama aquí.
+#: El canal de Derivación (Daniel Escobar) se mide tres veces: a la salida, en el kilómetro 29,9 y al llegar a Curumuy. Cuando lo cierran, la salida queda en blanco y las
+#: otras dos siguen: en los 25 días de 2018 a 2026 en que pasó, el kilómetro 29,9 no llevó más de 2,5 m³/s. Para saber si hay riego se mira ahí.
 CANALES = {("SALIDA DE RESERVORIO", "C. MIGUEL CHECA"): "miguel-checa", ("SALIDA DE RESERVORIO", "C. DERIVACIÓN"): "derivacion",
+           ("PUNTOS DE CONTROL CD", "CHECK(KM 29+900)"): "derivacion-km29", ("PUNTOS DE CONTROL CD", "CURUMUY"): "derivacion-curumuy",
            ("PRESA SULLANA", "CANAL NORTE"): "canal-norte", ("PRESA EJIDOS", "CANAL PRINCIPAL"): "bajo-piura"}
 RIOS = {"PECHP-SANCHEZ-CERRO": "piura-sanchez-cerro", "PECHP-TAMBOGRANDE": "piura-tambogrande", "PECHP-NACARA": "piura-nacara", "PECHP-SULLANA": "chira-sullana",
         "PECHP-ARDILLA": "chira-ardilla", "PECHP-EL-CIRUELO": "chira-el-ciruelo", "PECHP-MACARA": "macara", "PECHP-PARAJE-GRANDE": "quiroz"}
@@ -200,12 +203,12 @@ def _al_reves(vale: Mapping[DelInforme, float | None]) -> Iterator[DelInforme]:
             yield from (promedio, maximo)
 
 
-#: m³/s que no caben en cada canal. Lo más que llevaron de verdad fue 20,6, 67 y 25,5.
-NO_CABE = {"riego.miguel-checa": 30, "riego.derivacion": 100, "riego.canal-norte": 40}
+#: m³/s que no caben en cada canal. Lo más que llevaron de verdad fue 20,6, 67, 57,3, 46,3 y 25,5.
+NO_CABE = {"riego.miguel-checa": 30, "riego.derivacion": 100, "riego.derivacion-km29": 100, "riego.derivacion-curumuy": 100, "riego.canal-norte": 40}
 
 
 def _corridos(vale: Mapping[DelInforme, float | None]) -> list[DelInforme]:
-    """Los cuatro canales del informe en que uno trae más agua de la que le cabe: el 1 y el 4 de marzo de 2024 las filas vinieron corridas, y el canal norte decía lo del río Chira."""
+    """Todos los canales del informe en que uno trae más agua de la que le cabe: el 1 y el 4 de marzo de 2024 las filas vinieron corridas, y el canal norte decía lo del río Chira."""
     canales = [m for m in vale if m.serie.startswith("riego.")]
     return canales if any((vale[m] or 0) > NO_CABE.get(m.serie, float("inf")) for m in canales) else []
 

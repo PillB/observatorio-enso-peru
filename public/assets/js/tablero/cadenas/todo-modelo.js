@@ -1,10 +1,9 @@
 // «Todo el camino»: los cinco alimentos, cada uno en un tubo con cinco estaciones, de la chacra al puesto. El orden es el del viaje del alimento, y no una cadena de causas: cada estación se
 // compara solo con lo suyo. Se enciende la que se sale de lo ordinario, y por eso una semana tranquila se ve tranquila.
-import { loQueManda } from './casos-modelo.js';
-import { deHoy, pasados, primero } from './chacra-modelo.js';
+import { deHoy } from './chacra-modelo.js';
 import { pasoLaRaya } from './lluvia-modelo.js';
 import { GRAVE, vencido } from './origen-caminos.js';
-import { caso, corte, primera, usualDe, VENTANAS } from './origen-modelo.js';
+import { caso, corte, loQueManda, primera, usualDe, VENTANAS } from './origen-modelo.js';
 
 export const ESTACIONES = ['chacra', 'camino', 'llego', 'mayor', 'puesto'];
 export const PRECIOS = ['mayor', 'puesto'];
@@ -14,14 +13,26 @@ const N = VENTANAS[0];
 // --- Una estación -------------------------------------------------------------------------------------------------------------
 // ``v``: su cifra. ``luz``: 'mas' o 'menos' si se sale de lo ordinario por arriba o por abajo, o '' si no. Una estación sin dato es null.
 
-/** De los lugares con calor de más, el que más manda a Lima: el más caliente podía ser Chiclayo, que manda 1 de cada 200 tomates. */
-const elQuePesa = (m, manda) => pasados(m).noticia.toSorted((a, b) => (manda(b.lugar) ?? 0) - (manda(a.lugar) ?? 0))[0] ?? primero(m);
-/** Cuánto calor de más tiene el cultivo, o la lluvia si ya pasó su raya. Un calor que pasa todos los años no enciende nada, ni el de un lugar que casi no manda. */
-function enLaChacra(calor, lluvia, { hoy, manda }) {
-  if (lluvia && pasoLaRaya(lluvia)) return { v: lluvia.ahora.suma, es: 'lluvia', lugar: lluvia.r.nombre, luz: 'mas' };
+/** De la lluvia que ya pasó su raya, qué parte de lo que llega sale de ahí. De las otras provincias no se sabe cuánto llovió. */
+const laLluvia = ({ ahora, r }, { hasta, manda }) => { const v = manda(r.lugar); return { v, nose: 100 - v, es: 'lluvia', hasta, mm: ahora.suma, lugar: r.nombre, luz: 'mas' }; };
+const MITAD = 50;
+/** De lo que no sale de un valle medido, qué parte queda sin dato. El documento nombra en ``frescas`` las provincias medidas que están bajo el límite: lo demás no se midió. Si no las trae, solo se
+ *  pinta sin dato lo de donde se juntan valle y sierra: el 86 % de la zanahoria sale de Huancayo, que sí se mide, y decir «sin dato» era falso. ``nadie``: lo que de veras puede no estar medido. */
+function sinDato(sitios, frescas, parte) {
+  const otras = 100 - parte(sitios.filter((x) => !x.sierra));
+  if (!frescas) return { nose: parte(sitios.filter((x) => x.sierra)), nadie: otras };
+  const nose = otras - parte(frescas.filter((x) => !sitios.some((s) => s.lugar === x.lugar)));
+  return { nose, nadie: nose };
+}
+/** Lo que llegó en cuatro semanas, en tres partes de cien: la que sale de donde hace más calor del que le conviene al cultivo (``v``), la de donde no, y la de donde no hay dato (``nose``). Es la misma cuenta que la de la vía cerrada. No dice que por eso llegue menos. ``de``: de las primeras, la que más manda.
+ *  Se enciende con la vara de la vía, sin contar donde ese calor hace todos los años. Si no hay calor de más y de la mitad no se sabe, no hay dato. */
+function enLaChacra(calor, lluvia, { hasta, manda }) {
+  if (lluvia && pasoLaRaya(lluvia) && Math.round(manda(lluvia.r.lugar) ?? 0)) return laLluvia(lluvia, { hasta, manda });
   if (!calor) return null;
-  const x = elQuePesa(calor.momentos[deHoy(calor, hoy)], manda), pasa = x.vivo && x.pasa;
-  return { v: pasa ? x.sobre : 0, es: 'calor', lugar: x.nombre, desde: x.desde, hasta: x.hasta ?? calor.regla.hasta, luz: pasa && !x.usualPasa && manda(x.lugar) !== null ? 'mas' : '' };
+  const k = deHoy(calor, hasta), { sitios } = calor.momentos[k], parte = (l) => l.reduce((s, x) => s + (manda(x.lugar) ?? 0), 0);
+  const pasan = sitios.filter((x) => !x.sierra && x.vivo && x.pasa).toSorted((a, b) => (b.manda ?? 0) - (a.manda ?? 0)), v = parte(pasan), { nose, nadie } = sinDato(sitios, calor.regla.frescas, parte);
+  if (!Math.round(v) && nadie >= MITAD) return null;
+  return { v, nose, es: 'calor', hasta, k, de: pasan[0] ?? null, ceso: calor.regla.hasta, luz: parte(pasan.filter((x) => !x.usualPasa)) >= GRAVE ? 'mas' : '' };
 }
 /** Qué parte de lo que llega viene de donde la vía está cerrada. Un reporte vencido no enciende nada. */
 function enElCamino({ camino, cortes, vencidos }, maxDias, ahora) {
@@ -47,27 +58,30 @@ function elPrecio(nodo, fecha) {
 
 // --- Los cinco, semana por semana y hoy -----------------------------------------------------------------------------------------
 
-function alimento(a, puesto, { chacra, lluvia }, { hoy, ahora, maxDias, manda }) {
+function alimento(a, puesto, { chacra, lluvia }, { ahora, maxDias, manda }) {
   const de = (otra) => otra?.l.find((f) => f.id === a.id), semanas = a.origen.semanas.map((f, i) => [f, i]).slice(primera(N)), ultima = a.origen.semanas.length - 1;
   const antes = semanas.map(([f, i]) => ({ chacra: null, camino: null, llego: loQueLlego(a, i), mayor: elPrecio(a.precio, f), puesto: elPrecio(puesto, f) }));
-  const ya = { chacra: enLaChacra(de(chacra), de(lluvia), { hoy, manda }), camino: enElCamino(a, maxDias, ahora), llego: loQueLlego(a, ultima), mayor: elPrecio(a.precio, null), puesto: elPrecio(puesto, null) };
+  const ya = { chacra: enLaChacra(de(chacra), de(lluvia), { hasta: a.origen.semanas[ultima], manda }), camino: enElCamino(a, maxDias, ahora), llego: loQueLlego(a, ultima), mayor: elPrecio(a.precio, null), puesto: elPrecio(puesto, null) };
   return { id: a.id, nombre: a.nombre, cuadros: [...antes, ya], cortes: a.cortes };
 }
 const DIA = 864e5;
-/** ``hace``: cuántos días tiene el último precio, si ya venció: entonces nada se dice de hoy. ``son``: los alimentos ya preparados para «De dónde llega». Sin saber hasta dónde es ordinario un precio no se ofrece: nada diría cuál se enciende. */
-export function prepara(doc, son, otras, { hoy, ahora }) {
+/** El mercado publica de lunes a sábado: con un feriado largo, el último precio tiene cuatro días. Desde cinco ya no se dice «hoy». */
+const DE_HOY = 4;
+const dias = (fecha, ahora) => Math.floor((ahora - Date.parse(`${fecha}T05:00:00Z`)) / DIA);
+/** ``hace``: cuántos días tiene el último precio, si ya no es de hoy. ``son``: los alimentos ya preparados para «De dónde llega». Sin saber hasta dónde es ordinario un precio no se ofrece: nada diría cuál se enciende. */
+export function prepara(doc, son, otras, { ahora }) {
   const de = (id) => doc.nodos.find((n) => n.id === id), puestos = son.map((a) => de(`consumo-${a.id}`));
   if (!son.length || son.some((a, i) => a.precio?.suele === undefined || puestos[i]?.suele === undefined)) return null;
-  const l = son.map((a, i) => alimento(a, puestos[i], otras, { hoy, ahora, maxDias: de('vias')?.maxDias, manda: loQueManda(doc, a.id) }));
+  const l = son.map((a, i) => alimento(a, puestos[i], otras, { ahora, maxDias: de('vias')?.maxDias, manda: loQueManda(doc, a.id, N) }));
   const dia = l.map((a) => a.cuadros.at(-1).mayor?.hasta).filter(Boolean).sort().at(-1), fuentes = ['calor', 'vias', `abasto-${son[0].id}`, `precio-${son[0].id}`, `consumo-${son[0].id}`].map((id) => de(id)?.fuente).filter(Boolean);
-  return { l, hace: dia && vencido({ fecha: dia }, son[0].precio.maxDias, ahora) ? Math.floor((ahora - Date.parse(`${dia}T05:00:00Z`)) / DIA) : 0, fuentes: [...new Map(fuentes.map((f) => [f.institucion, f])).values()], fechas: [...son[0].origen.semanas.slice(primera(N)), null], tope: Math.max(1, ...l.flatMap((a) => a.cuadros.flatMap((c) => PRECIOS.map((e) => c[e]?.v ?? 0)))) };
+  return { l, dia, hace: dia && dias(dia, ahora) > DE_HOY ? dias(dia, ahora) : 0, fuentes: [...new Map(fuentes.map((f) => [f.institucion, f])).values()], fechas: [...son[0].origen.semanas.slice(primera(N)), null], tope: Math.max(1, ...l.flatMap((a) => a.cuadros.flatMap((c) => PRECIOS.map((e) => c[e]?.v ?? 0)))) };
 }
 
 // --- Dónde está el problema -----------------------------------------------------------------------------------------------------
 
 const elMayor = (l, de) => l.reduce((a, b) => (a && de(a) >= de(b) ? a : b), null);
 /** Las noticias de un cuadro. Cada una compara cosas de la misma clase: de los precios encendidos, el más ``caro`` contra lo usual y el más ``barato``; y de lo que llega, la parte más grande que
- *  falta o que viene de donde la vía está cerrada. No hay una nota que mezcle grados, tantos por ciento y soles: habría que inventarla. */
+ *  falta o que viene de donde la vía está cerrada; ``sobra``, lo que llegó de más, que no es un problema y por eso va al final. No hay una nota que mezcle grados, tantos por ciento y soles: habría que inventarla. */
 export function noticia({ l }, k) {
   const todas = (es) => l.flatMap((a) => es.map((e) => ({ a, e, x: a.cuadros[k][e] })).filter(({ x }) => x?.luz));
   const precios = (luz) => todas(PRECIOS).filter(({ x }) => x.luz === luz);
@@ -75,6 +89,7 @@ export function noticia({ l }, k) {
     caro: elMayor(precios('mas'), ({ x }) => x.v),
     barato: elMayor(precios('menos'), ({ x }) => -x.v),
     llegada: elMayor(todas(['camino', 'llego']).filter(({ e, x }) => e === 'camino' || x.luz === 'menos'), ({ x }) => Math.abs(x.v)),
+    sobra: elMayor(todas(['llego']).filter(({ x }) => x.luz === 'mas'), ({ x }) => x.v),
     chacra: todas(['chacra']),
   };
 }
