@@ -675,6 +675,35 @@ def test_en_enero_de_2028_la_tabla_del_enfen_sigue_y_los_tres_caminos_se_van(dur
     assert [c["id"] for c in sale["caminos"]] == caminos and sale["meses"][-1]["mes"] == "2028-02"
 
 
+#: Las cajas de la cadena que no esperan nada de 2027 desde el primer día: su frase habla de lo que ya pasó o de lo de afuera.
+SIN_2027 = {"caminos", "salud", "combustible"}
+
+
+@pytest.mark.parametrize(("generado", "dicen", "calladas"), [
+    ("2027-01-02T04:59:00Z", 11, set()), ("2027-01-16T04:59:00Z", 11, set()), ("2027-01-16T05:00:00Z", 8, {"mar", "calor", "lluvia"}),
+    ("2027-02-02T05:00:00Z", 7, {"mar", "calor", "lluvia", "precios"}), ("2027-04-01T04:59:00Z", 7, {"mar", "calor", "lluvia", "precios"}), ("2027-04-01T05:00:00Z", 0, set())])
+def test_la_cadena_de_el_nino_pasa_la_revision_cada_dia_que_algo_vence(carpeta, tmp_path, generado, dicen, calladas):
+    """La parte de verdad, con firma. El ENFEN publica el 15 de enero y el INEI el 1 de febrero: al día siguiente su caja queda con lo que ya pasó. El 1 de abril, ninguna."""
+    (x,) = json.loads((d.REPO / "python/enso/data/cadenas/partes/arrastre.json").read_text(encoding="utf-8"))["arrastre"]
+    partes = tmp_path / "partes"
+    partes.mkdir()
+    (partes / "arrastre.json").write_text(json.dumps({"arrastre": [{**x, "firma": "revisión aparte"}]}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, partes)
+    cajas = [c for sale in doc["arrastre"] for c in sale["cajas"]]
+    assert sum("esperado" in c for c in cajas) == dicen and {c["id"] for c in cajas if "esperado" not in c} == (calladas | SIN_2027 if dicen else set())
+    (tmp_path / "salida").write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida") == ""
+
+
+def test_la_revision_mira_la_cadena_que_sale_del_publicador(carpeta, tmp_path):
+    """Lo de arriba no dice nada si la revisión no llega a la cadena: con una cifra sin quién la dijo, la rechaza."""
+    parte = json.loads((d.REPO / "python/enso/data/cadenas/partes/arrastre.json").read_text(encoding="utf-8"))
+    parte["arrastre"][0].update(firma="revisión aparte")
+    parte["arrastre"][0]["cajas"][0]["esperado"]["quien"] = ""
+    (tmp_path / "salida").write_text(json.dumps({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": "2027-01-02T04:59:00Z", **parte}), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida").startswith("K25: la caja «mar»")
+
+
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [
     ("2027-01-06T04:59:00Z", "2027-01-05", "2026-12-29", 1), ("2027-01-06T05:00:00Z", "2027-01-05", "2026-12-29", 0),
     ("2027-01-02T15:00:00Z", "2027-01-05", "2026-12-27", 0), ("2027-01-02T15:00:00Z", "2027-01-05", None, 0)])

@@ -29,7 +29,7 @@ import numpy as np
 
 from enso.tablero.ext_defensoria import MESES
 
-from . import calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo
+from . import arrastre, calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -389,7 +389,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "ultimos": ("caja",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "ultimos": ("caja",), "arrastre": ("id",)}
 #: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
 SUELTOS = ("examen", "menosLlega")
 
@@ -550,7 +550,7 @@ def _con_viaje(doc: dict) -> dict:
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return vigente(contrasta(_con_viaje(_con_lo_que_pesan(_con_cierres(doc)))))
+    return arrastre.al_dia(vigente(contrasta(_con_viaje(_con_lo_que_pesan(_con_cierres(doc))))), _hoy(doc))
 
 
 def revisa(ruta: Path) -> str:
