@@ -40,7 +40,7 @@ test('sin precio en una punta, su cambio no se sabe, y el de la otra sí', () =>
   const a = limonDe(listo()), sin = { ...a, visitas: { ...a.visitas, mayor: [] } };
   assert.deepEqual(enDia(sin, DIAS[3]), { mayor: null, puesto: 3 });
   assert.match(dice.segunda(a, enDia(sin, DIAS[3]), DIAS[3], true), /^En cuatro semanas subió S\/\u00a03,00 en el puesto y al por mayor, s\/d\.$/);
-  assert.match(sinMarcas(filas({ l: [sin], fechas: DIAS }, { ...momento(estado()), cifras: (x) => enDia(x, DIAS[3]), dibujo: (x) => enDia(x, DIAS[3]) }, { k: 10, altos: [40] })), /al por mayor s\/d/);
+  assert.match(sinMarcas(filas({ l: [sin], fechas: DIAS }, { ...momento(estado()), cifras: (x) => enDia(x, DIAS[3]), dibujo: (x) => enDia(x, DIAS[3]) }, { k: 10, altos: [40], ceros: [35] })), /al por mayor s\/d/);
 });
 
 test('entre dos visitas el dibujo va por el medio', () => {
@@ -50,9 +50,10 @@ test('entre dos visitas el dibujo va por el medio', () => {
 });
 
 test('un sol mide lo mismo en todas las filas, y las filas caben', () => {
-  const p = listo([PRONOSTICO]), { k, altos } = escala(p, { cabe: 1000, fila: 38, grueso: 80 });
+  const p = listo([PRONOSTICO]), { k, altos, ceros } = escala(p, { cabe: 1000, fila: 38, grueso: 80 });
   assert.equal(k, 20); // el más ancho cambió 4 soles
-  assert.deepEqual(altos, [130, 38, 50]); // limón: la franja baja 3, que a cada lado son 6 soles; zanahoria: 2 soles
+  assert.deepEqual(altos, [110, 38, 50]); // limón: sube 3 y su franja, 2 más; zanahoria: baja 2
+  assert.deepEqual(ceros, [105, 29, 5]); // el cero va abajo en lo que solo subió y arriba en lo que solo bajó
   const chica = escala(p, { cabe: 160, fila: 38, grueso: 80 });
   assert.ok(chica.k < 20 && chica.altos.reduce((s, x) => s + x, 0) <= 160, JSON.stringify(chica));
   const pasado = con({ ...doc(), nodos: nodos('papa', [4, 9, 4, 4], [2, 2, 2, 2]) });
@@ -85,16 +86,36 @@ test('lo que cambió cada punta: juntas si fue para el mismo lado, cada una con 
   assert.equal(f(-2.4, -0.77), 'En cuatro semanas bajó S/ 2,40 en el puesto y S/ 0,77 al por mayor.');
   assert.equal(f(0.5, -0.2), 'En cuatro semanas subió S/ 0,50 en el puesto y bajó S/ 0,20 al por mayor.');
   assert.equal(f(0.004, 0.69), 'En cuatro semanas no cambió en el puesto y subió S/ 0,69 al por mayor.');
+  assert.equal(dice.segunda(a, { puesto: 0, mayor: 0 }, DIAS[0], false), ''); // el primer día nada ha cambiado
   assert.equal(f(1, 1, false), 'Desde el 2 dic subió S/ 1,00 en el puesto y S/ 1,00 al por mayor.');
   assert.deepEqual([3.4, -0.77, 0, 0.004, null].map(dice.conSigno), ['+3,40', '−0,77', '0,00', '0,00', 's/d']);
 });
 
+test('lo que bajó y sigue caro lo dice con las dos cosas; lo que subió, no', () => {
+  const fila = (id, l) => sinMarcas(String(pagina(estado({ puesto: con({ ...doc(), nodos: nodos(id, l, [2, 2, 2, 2]) }), alimento: id }), PAGINA)).match(/<button[^>]*data-alimento.*?<\/button>/s)[0]);
+  assert.match(fila('papa', [7, 7, 7, 5]), /S\/ 5,00 bajó 2,00 sigue en unas 3 veces lo usual/);
+  assert.match(fila('papa', [4, 4, 4, 5]), /S\/ 5,00 subió 1,00 unas 3 veces lo usual/);
+  assert.match(fila('papa', [4, 4, 4, 4]), /S\/ 4,00 no cambió/);
+});
+
+test('lo que suele pasar va en la ventana de la tabla: junto a un alimento se leía como lo que le va a pasar', () => {
+  const h = String(pagina(estado(), PAGINA)), [pantalla, ventana] = h.split('<details');
+  assert.doesNotMatch(pantalla, /En el promedio/); assert.match(ventana, /En el promedio de los cinco alimentos, cuando/);
+});
+
+test('las flechas dicen a qué día llevan; la que no lleva a ninguno está apagada', () => {
+  const de = (k) => [...String(pagina(estado({ va: k === null ? QUIETO : { k, abre: 0, corre: false } }), PAGINA)).matchAll(/data-visita="(-?1)"[^>]*?(aria-disabled="true")?\s*>([^<]*)</g)].map((m) => [m[1], Boolean(m[2]), m[3]]);
+  assert.deepEqual(de(null), [['-1', false, '‹ 28 dic'], ['1', true, '›']]);
+  assert.deepEqual(de(1), [['-1', false, '‹ 2 dic'], ['1', false, '28 dic ›']]);
+  assert.deepEqual(de(0), [['-1', true, '‹'], ['1', false, '4 dic ›']]);
+});
+
 test('lo que suele pasar es del promedio de los cinco, y sale de lo medido', () => {
   const f = (l) => dice.enPromedio(l).replaceAll('\u00a0', ' ');
-  assert.equal(f(ENLACES), 'En el promedio de los cinco alimentos, cuando el mayorista cambia S/ 1, el puesto suele cambiar cerca de S/ 1,1, casi todo en la primera semana.');
+  assert.equal(f(ENLACES), 'En el promedio de los cinco alimentos, cuando el mayorista cambia S/ 1, el puesto suele cambiar cerca de S/ 1,10, casi todo en la primera semana.');
   const otro = structuredClone(ENLACES); otro[1].efecto.valor = 0.6; otro[0].curva[1].valor = 0.5;
-  assert.equal(f(otro), 'En el promedio de los cinco alimentos, cuando el mayorista sube S/ 1, el puesto suele subir cerca de S/ 1,1; cuando el mayorista baja S/ 1, el puesto suele bajar cerca de S/ 0,6.');
-  assert.equal(f([ENLACES[1]]), 'En el promedio de los cinco alimentos, cuando el mayorista baja S/ 1, el puesto suele bajar cerca de S/ 1,1, casi todo en la primera semana.');
+  assert.equal(f(otro), 'En el promedio de los cinco alimentos, cuando el mayorista sube S/ 1, el puesto suele subir cerca de S/ 1,10; cuando el mayorista baja S/ 1, el puesto suele bajar cerca de S/ 0,60.');
+  assert.equal(f([ENLACES[1]]), 'En el promedio de los cinco alimentos, cuando el mayorista baja S/ 1, el puesto suele bajar cerca de S/ 1,10, casi todo en la primera semana.');
   assert.equal(f([]), '');
   assert.deepEqual(porSol(ENLACES), { alza: { valor: 1.06, pronto: true }, baja: { valor: 1.12, pronto: true } });
 });
@@ -104,20 +125,20 @@ test('lo que suele pasar es del promedio de los cinco, y sale de lo medido', () 
 test('el tubo es tan grueso en cada punta como cambió ahí el kilo; si una subió y la otra bajó, son dos', () => {
   const [uno, ...mas] = partes({ mayor: 4, puesto: 3 }, 10);
   assert.deepEqual([uno.clase, mas.length], ['pue-sube', 0]);
-  assert.match(uno.d, /^M0 -20\.0C.* 100 -15\.0L100 15\.0C.* 0 20\.0Z$/);
-  assert.deepEqual(partes({ mayor: -1, puesto: -2 }, 10).map((x) => x.clase), ['pue-baja']);
+  assert.match(uno.d, /^M0 0V-40\.0C.* 100 -30\.0V0Z$/); // lo que subió, del cero hacia arriba
+  const [baja] = partes({ mayor: -1, puesto: -2 }, 10); assert.equal(baja.clase, 'pue-baja'); assert.match(baja.d, /^M0 0V10\.0C.* 100 20\.0V0Z$/); // lo que bajó, hacia abajo
   assert.deepEqual(partes({ mayor: 0, puesto: -2 }, 10).map((x) => x.clase), ['pue-baja']);
   const dos = partes({ mayor: 1, puesto: -2 }, 10);
   assert.deepEqual(dos.map((x) => x.clase), ['pue-sube', 'pue-baja']);
-  assert.match(dos[0].d, / 50 -?0\.0L50 0\.0C/);
-  assert.match(dos[1].d, /^M50 -?0\.0C.* 100 -10\.0L100 10\.0C/);
+  assert.match(dos[0].d, /^M0 0V-10\.0C.* 50 -?0\.0V0Z$/);
+  assert.match(dos[1].d, /^M50 0V-?0\.0C.* 100 20\.0V0Z$/);
 });
 
-test('la franja de lo que viene sale del precio de hoy, con la misma escala del tubo', () => {
+test('la franja de lo que viene sale de donde quedó el precio en el puesto, con la misma escala del tubo', () => {
   const a = limonDe(listo([PRONOSTICO]));
   assert.deepEqual(aperturas(a), [{ fecha: '2027-01-06', abajo: -1, medio: 0, arriba: 1 }, { fecha: '2027-01-13', abajo: -3, medio: -1, arriba: 2 }]);
-  assert.equal(franja(a, 10).banda, 'M0 0L50.0 -10.0L100.0 -20.0L100.0 30.0L50.0 10.0Z'); // el 6 está a la mitad del 30 al 13
-  assert.equal(franja(a, 10, 0.5).banda, 'M0 0L50.0 -5.0L100.0 -10.0L100.0 15.0L50.0 5.0Z');
+  assert.equal(franja(a, 10).banda, 'M0 -30.0L50.0 -40.0L100.0 -50.0L100.0 0.0L50.0 -20.0Z'); // el 6 está a la mitad del 30 al 13
+  assert.equal(franja(a, 10, 0.5).banda, 'M0 -30.0L50.0 -35.0L100.0 -40.0L100.0 -15.0L50.0 -25.0Z');
 });
 
 test('los precios de las puntas no se pisan ni salen de su fila', () => {
@@ -145,10 +166,10 @@ test('las dos líneas salen del mismo cero, y lo de después de la visita que se
 
 test('la página: cada fila dice sus dos cambios, y el elegido manda en el titular', () => {
   const t = sinMarcas(pagina(estado({}, [PRONOSTICO]), PAGINA));
-  for (const parte of [/2–30 dic/, /¿Cuánto cuesta el limón en el puesto\?/, /S\/ 8,00 el kilo, unas 4 veces lo usual en esta época\./, /Limón al por mayor \+4,00 \. En el puesto, S\/ 8,00 \+3,00/, /Zanahoria al por mayor −0,50 \. En el puesto, S\/ 5,00 −2,00/, /El 13 ene, entre S\/ 5,00 y S\/ 10,00/, /limon de puesto limon al por mayor/]) assert.match(t, parte);
+  for (const parte of [/2–30 dic/, /¿Cuánto cuesta el limón en los puestos de Lima\?/, /S\/ 8,00 el kilo, unas 4 veces lo usual en esta época\./, /Limón al por mayor \+4,00 \. En el puesto, S\/ 8,00 subió 3,00/, /Zanahoria al por mayor −0,50 \. En el puesto, S\/ 5,00 bajó 2,00/, /El 13 ene, entre S\/ 5,00 y S\/ 10,00/, /limon de puesto limon al por mayor/]) assert.match(t, parte);
   assert.doesNotMatch(t, /NaN|undefined|null|Infinity/);
   assert.match(String(pagina(estado(), PAGINA)), /data-alimento="limon" aria-pressed="true"/);
-  assert.match(sinMarcas(pagina(estado({ alimento: 'papa' }), PAGINA)), /¿Cuánto cuesta la papa en el puesto\?/);
+  assert.match(sinMarcas(pagina(estado({ alimento: 'papa' }), PAGINA)), /¿Cuánto cuesta la papa en los puestos de Lima\?/);
 });
 
 test('sin pronósticos no hay columna vacía; con alguno, los otros quedan en blanco', () => {
@@ -168,20 +189,21 @@ test('si el rango no es de la misma variedad que el precio, sus puntas no van en
 });
 
 test('un precio viejo dice hace cuántos días es', () => {
-  assert.match(sinMarcas(pagina(estado(), { ...PAGINA, ahora: Date.parse('2027-01-20T12:00:00Z') })), /2–30 dic hace 21 días/);
+  const viejo = sinMarcas(pagina(estado(), { ...PAGINA, ahora: Date.parse('2027-01-20T12:00:00Z') }));
+  assert.match(viejo, /2–30 dic hace 21 días/); assert.match(viejo, /¿Cuánto costaba el limón en los puestos de Lima\?/);
   assert.doesNotMatch(sinMarcas(pagina(estado(), PAGINA)), /hace \d+ días/);
 });
 
 test('un alimento cuya última visita es de antes lleva su fecha en la fila', () => {
   const d = doc(), n = d.nodos.find((x) => x.id === 'consumo-papa'); n.visitas.puesto.pop(); n.reciente = { ...n.reciente, fecha: DIAS[2], valor: 4.7, indice: 4.7 };
-  assert.match(sinMarcas(pagina(estado({ puesto: con(d) }), PAGINA)), /Papa al por mayor \+1,00 \. En el puesto, S\/ 4,70 \+0,70 unas 2 veces lo usual al 28 dic/);
+  assert.match(sinMarcas(pagina(estado({ puesto: con(d) }), PAGINA)), /Papa al por mayor \+1,00 \. En el puesto, S\/ 4,70 subió 0,70 unas 2 veces lo usual al 28 dic/);
 });
 
 test('sin dato en una punta no hay tubo, que se leería como que ahí no cambió, ni franja desde un precio que no se sabe', () => {
   const fila = (toca) => { const d = doc([PRONOSTICO]); toca(d.nodos.find((x) => x.id === 'consumo-limon').visitas); return String(pagina(estado({ puesto: con(d) }), PAGINA)).match(/<button[^>]*data-alimento="limon".*?<\/button>/s)[0]; };
   const sinMayor = fila((v) => { v.mayor = v.mayor.slice(1); }), sinPuesto = fila((v) => { v.puesto = [['2026-11-20', 5]]; }), todo = fila(() => {});
   assert.deepEqual([todo, sinMayor, sinPuesto].map((h) => ['pue-hueco', 'pue-sube', 'pue-banda', 'pue-aro'].map((c) => h.split(`class="${c}"`).length - 1)), [[0, 1, 1, 2], [1, 0, 1, 1], [1, 0, 0, 1]]);
-  assert.match(sinMarcas(sinMayor), /al por mayor s\/d \. En el puesto, S\/ 8,00 \+3,00/);
+  assert.match(sinMarcas(sinMayor), /al por mayor s\/d \. En el puesto, S\/ 8,00 subió 3,00/);
   assert.match(sinMarcas(sinPuesto), /En el puesto, s\/d (?!s\/d)/); // una vez basta
 });
 

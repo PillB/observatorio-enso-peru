@@ -124,6 +124,7 @@
 [data-subpestana=cadenas] .cad-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; order: -1; }
 [data-subpestana=cadenas] .cad-botones .tb-btn { min-height: 44px; }
 [data-subpestana=cadenas] .cad-botones .cad-flecha { min-width: 44px; font-size: 1.3rem; line-height: 1; }
+[data-subpestana=cadenas] .cad-botones .cad-flecha[data-visita] { font-size: 0.95rem; white-space: nowrap; }
 [data-subpestana=cadenas] .cad-regla { min-width: 0; }
 [data-subpestana=cadenas] .cad-meses { display: flex; font-size: 0.75rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-meses span { flex: 1 1 0; width: 0; white-space: nowrap; }
@@ -206,9 +207,10 @@
 /* Con los colores del sistema, lo lleno, lo vacío y lo de más se verían iguales: el dibujo y su leyenda conservan los suyos. */
 /* Del mayorista al puesto. Una fila por alimento: lo que cambió al por mayor, el tubo, el puesto y lo que viene. Los tubos se estiran solos: nada se mide. */
 [data-subpestana=cadenas] { --pue-sube: var(--tb-b3); --pue-baja: var(--tb-b2); }
-[data-subpestana=cadenas] .pue-cabeza, [data-subpestana=cadenas] .pue-fila { display: grid; grid-template-columns: minmax(0, 1fr) 6.1rem 6.4rem; gap: 0 0.6rem; align-items: center; }
+[data-subpestana=cadenas] .pue-cabeza, [data-subpestana=cadenas] .pue-fila { display: grid; grid-template-columns: minmax(0, 1fr) 6.9rem 6.2rem; gap: 0 0.6rem; align-items: center; }
 [data-subpestana=cadenas] .pue-sin-viene :is(.pue-cabeza, .pue-fila) { grid-template-columns: minmax(0, 1fr) 6.6rem; }
 [data-subpestana=cadenas] .pue-cabeza { font-size: 0.8rem; color: var(--fg-2); }
+[data-subpestana=cadenas]:not([data-ancha]) .pue-largo { display: none; }
 [data-subpestana=cadenas]:not([data-ancha]) .pue-cabeza > :first-child { visibility: hidden; white-space: nowrap; }
 [data-subpestana=cadenas] .pue-fila { width: 100%; padding: 0.3rem; border: 0; border-left: 4px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .pue-fila:hover { background: var(--bg-sunk); }
@@ -222,7 +224,6 @@
 [data-subpestana=cadenas] .pue-puesto > span > b { white-space: nowrap; }
 [data-subpestana=cadenas] .pue-puesto i { font-style: normal; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
 [data-subpestana=cadenas] .pue-puesto i { display: block; }
-[data-subpestana=cadenas]:not([data-ancha]) .pue-veces { display: none; }
 [data-subpestana=cadenas] .pue-puesto small { display: block; font-size: 0.75rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .pue-toldo { flex: none; width: 1.7rem; height: 1.56rem; }
 [data-subpestana=cadenas] .pue-viene { grid-area: 2 / 3; min-width: 0; padding-right: 3.6rem; color: var(--fg-2); }
@@ -233,12 +234,12 @@
 [data-subpestana=cadenas][data-angosta] .pue-cabeza { display: none; }
 [data-subpestana=cadenas][data-angosta] .pue-fila > * { grid-area: auto; }
 [data-subpestana=cadenas][data-angosta] .pue-mayor { padding-left: 0; }
+[data-subpestana=cadenas][data-angosta] .pue-dia-1 { display: none; } /* se encima con el de al lado */
 [data-subpestana=cadenas] .pue-sube { fill: var(--pue-sube); }
 [data-subpestana=cadenas] .pue-baja { fill: var(--pue-baja); }
 [data-subpestana=cadenas] :is(.pue-sube, .pue-baja) { stroke: var(--cad-vidrio); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .pue-hueco { fill: none; stroke: var(--cad-vidrio); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .pue-hueco ~ .pue-eje { stroke: none; }
-[data-subpestana=cadenas] .pue-eje { fill: none; stroke: var(--bg-elev); stroke-opacity: 0.35; stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-eje { fill: none; stroke: var(--cad-vidrio); stroke-width: 1; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .pue-aro { fill: var(--cad-vidrio); }
 [data-subpestana=cadenas] .pue-banda { fill: var(--pue-sube); fill-opacity: 0.28; stroke: var(--pue-sube); stroke-width: 1; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .pue-medio { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
@@ -296,3 +297,70 @@
   [data-subpestana=cadenas] :is(.cad-aviso, .cad-entra, .cad-clave i, .cad-lista button) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   [data-subpestana=cadenas] .cad-panel { break-inside: avoid; }
 }
+
+/* En la chacra: un termómetro por provincia, con una raya en lo que aguanta el cultivo. El naranja es del calor y de nada más; el verde azulado, de la hectárea. */
+[data-subpestana=cadenas] { --cha-calor: var(--s1); --cha-da: var(--s2); }
+[data-subpestana=cadenas] .cha-maquina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1rem; }
+[data-subpestana=cadenas] .cha-mapa { display: none; }
+[data-subpestana=cadenas] .cha-filas li { overflow: clip; } /* la raya del límite llega al borde de su fila y sigue en la otra */
+[data-subpestana=cadenas] .cha-cabeza, [data-subpestana=cadenas] .cha-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.6rem; align-items: center; }
+[data-subpestana=cadenas] .cha-cabeza { padding: 0 0.5rem; font-size: 0.8rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cha-fila { box-sizing: border-box; width: 100%; padding: 0.3rem 0.5rem; border: 0; border-left: 4px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cha-fila:hover { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cha-fila[aria-pressed=true] { border-left-color: var(--brand); background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cha-fila:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+[data-subpestana=cadenas] .cha-nombre { font-size: 0.95rem; }
+[data-subpestana=cadenas] .cha-nombre small { color: var(--fg-2); font-size: 0.8rem; }
+[data-subpestana=cadenas] .cha-grados { font-weight: 700; text-align: right; }
+[data-subpestana=cadenas] .cha-termo { grid-column: 1 / -1; display: block; padding-left: 12px; }
+[data-subpestana=cadenas] .cha-termo svg, [data-subpestana=cadenas] .cha-tubo, [data-subpestana=cadenas] .cha-eje { display: block; width: 100%; height: 22px; overflow: visible; }
+[data-subpestana=cadenas]:not([data-ancha]) .cha-termo svg { clip-path: inset(-1px -2px -1px -12px); }
+[data-subpestana=cadenas] .cha-eje { height: 18px; }
+[data-subpestana=cadenas]:not([data-ancha]) .cha-cabeza { grid-template-columns: minmax(0, 1fr); }
+[data-subpestana=cadenas]:not([data-ancha]) .cha-cabeza > span { display: none; }
+[data-subpestana=cadenas]:not([data-ancha]) .cha-cabeza .cha-eje { width: calc(100% - 12px); margin-left: 12px; }
+[data-subpestana=cadenas] .cha-eje text { fill: var(--fg-2); font-size: 0.78rem; text-anchor: middle; }
+[data-subpestana=cadenas] .cha-eje .cha-eje-limite { fill: var(--fg); font-weight: 700; }
+[data-subpestana=cadenas] .cha-vidrio { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.2; }
+[data-subpestana=cadenas] :is(.cha-hay, .cha-bulbo) { fill: var(--na); }
+[data-subpestana=cadenas] .cha-sobre { fill: var(--cha-calor); }
+[data-subpestana=cadenas] .cha-cada { fill-opacity: 0.45; }
+[data-subpestana=cadenas] .cha-usual { stroke: var(--bg-elev); stroke-width: 2; stroke-dasharray: 3 2; }
+[data-subpestana=cadenas] .cha-limite { stroke: var(--fg); stroke-width: 2; }
+[data-subpestana=cadenas] .cha-da { fill: var(--cha-da); }
+[data-subpestana=cadenas] .cha-puede { fill: var(--cha-da); fill-opacity: 0.35; }
+[data-subpestana=cadenas] .cha-dos { grid-column: 1 / -1; }
+[data-subpestana=cadenas] .cha-rinde { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: 0.6rem; align-items: center; }
+[data-subpestana=cadenas] .cha-rinde i { font-style: normal; font-size: 0.88rem; }
+[data-subpestana=cadenas] .cha-sin { color: var(--fg-2); }
+[data-subpestana=cadenas] .cha-sin svg { opacity: 0.35; }
+[data-subpestana=cadenas] .cha-calor { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+[data-subpestana=cadenas] .cha-calor-v { fill: var(--cha-calor); stroke: var(--bg-elev); stroke-width: 1.5; }
+[data-subpestana=cadenas] .cha-calor-l { fill: none; stroke: var(--bg-elev); stroke-width: 2; stroke-linecap: round; }
+[data-subpestana=cadenas] .cad-clave .cha-c-sobre { background: var(--cha-calor); }
+[data-subpestana=cadenas] .cad-clave .cha-c-cada { background: color-mix(in srgb, var(--cha-calor) 45%, transparent); }
+[data-subpestana=cadenas] .cad-clave .cha-c-da { background: var(--cha-da); }
+[data-subpestana=cadenas] .cad-clave .cha-c-puede { background: color-mix(in srgb, var(--cha-da) 35%, transparent); }
+[data-subpestana=cadenas] .cad-clave .cha-c-usual { background: repeating-linear-gradient(180deg, var(--bg-elev) 0 3px, var(--na) 3px 5px) center / 3px 100% no-repeat var(--na); }
+[data-subpestana=cadenas] .cha-punto { fill: var(--bg-elev); stroke: var(--na); stroke-width: 4; }
+[data-subpestana=cadenas] .cha-punto.cha-sobre { fill: var(--cha-calor); stroke: var(--bg-elev); stroke-width: 2; }
+[data-subpestana=cadenas] .cha-punto-si { stroke: var(--fg); stroke-width: 5; }
+[data-subpestana=cadenas] .cha-punto-si.cha-sobre { stroke: var(--fg); stroke-width: 5; }
+[data-subpestana=cadenas] .cha-pie { display: grid; gap: 0.4rem 1rem; }
+[data-subpestana=cadenas] .cha-columnas { display: flex; gap: 4px; max-width: 46rem; }
+[data-subpestana=cadenas] .cha-mes { flex: 1 1 0; display: grid; justify-items: center; gap: 2px; min-height: 44px; padding: 2px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-size: 0.82rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cha-mes:hover { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cha-mes[aria-pressed=true] { border-bottom-color: var(--brand); background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cha-mes:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+[data-subpestana=cadenas] .cha-mes svg { display: block; width: 100%; }
+[data-subpestana=cadenas] .cha-mes small { color: var(--fg-2); }
+[data-subpestana=cadenas][data-ancha] .cha-maquina { grid-template-columns: 11.5rem minmax(0, 1fr); align-items: center; }
+[data-subpestana=cadenas][data-ancha] .cha-mapa { display: block; }
+[data-subpestana=cadenas][data-ancha] .cha-mapa svg { display: block; width: 100%; max-height: 17rem; }
+[data-subpestana=cadenas][data-ancha] :is(.cha-cabeza, .cha-fila) { grid-template-columns: 11rem 3.6rem minmax(0, 1fr) 6rem; gap: 0 1rem; }
+[data-subpestana=cadenas][data-ancha] .cha-con-cosecha :is(.cha-cabeza, .cha-fila) { grid-template-columns: 11rem 3.6rem minmax(0, 1fr) minmax(0, 38%); }
+[data-subpestana=cadenas][data-ancha] :is(.cha-termo, .cha-dos) { grid-column: auto; }
+[data-subpestana=cadenas][data-ancha] .cha-fila { min-height: clamp(1.9rem, calc((100vh - 31rem) / 9), 3.4rem); }
+[data-subpestana=cadenas][data-ancha] .cha-con-cosecha .cha-fila { min-height: clamp(1.9rem, calc((100vh - 36.5rem) / 8), 3.4rem); }
+[data-subpestana=cadenas][data-ancha] .cha-cabeza .cha-eje { grid-column: 3; margin-left: 12px; width: calc(100% - 12px); }
+[data-subpestana=cadenas][data-ancha] .cha-pie { grid-template-columns: 14rem minmax(0, 1fr); align-items: end; }
