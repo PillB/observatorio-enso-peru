@@ -21,6 +21,7 @@ from enso.cadenas.pronostico_panel import lunes_de, semana_de  # noqa: E402
 
 NADA = Path("no-existe")
 ANTES = larga.REZAGOS_CAUSA + larga.ANTES
+SOLA = larga.Corte(larga.PISCO)
 
 
 @pytest.fixture(autouse=True)
@@ -75,7 +76,11 @@ def test_hasta_2019_va_lo_usual_de_los_anios_de_despues_y_desde_2020_lo_suyo(ori
 
 
 def _llueve(monkeypatch, categoria, primera):
-    monkeypatch.setattr(larga, "lluvia", lambda d, a, c=None: campo.Lluvia(("0101",), categoria[a] if isinstance(categoria, dict) else categoria, primera))
+    """``categoria``: la de todos, o una por alimento, o una por satélite, que entonces trae también su primera semana."""
+    def lluvia(d, a, c=None):
+        de, desde = categoria.get(c.fuente, categoria.get(a)) if isinstance(categoria, dict) else categoria, primera
+        return campo.Lluvia(("0101",), *(de if isinstance(de, tuple) else (de, desde)))
+    monkeypatch.setattr(larga, "lluvia", lluvia)
 
 
 def test_la_lluvia_de_cada_semana_es_la_suya_o_la_de_la_semana_que_se_le_ponga(origenes, monkeypatch):
@@ -83,22 +88,39 @@ def test_la_lluvia_de_cada_semana_es_la_suya_o_la_de_la_semana_que_se_le_ponga(o
     categoria = np.zeros((historia + m.semanas + 5, 1, 2))
     categoria[historia + 40, 0, 0] = categoria[7, 0, 0] = 1
     _llueve(monkeypatch, categoria, m.primera - historia)
-    assert np.flatnonzero(larga.expuesto(NADA)[:, 0, 0]).tolist() == [40]
-    otras = np.full(m.semanas, 3)
-    otras[12] = 7
-    assert np.flatnonzero(larga.expuesto(NADA, filas=otras)[:, 0, 0]).tolist() == [12]
+    assert np.flatnonzero(larga.expuesto(NADA, SOLA)[:, 0, 0]).tolist() == [40]
+    otras = np.full(m.semanas, m.primera - historia + 3)
+    otras[12] += 4
+    assert np.flatnonzero(larga.expuesto(NADA, SOLA, otras)[:, 0, 0]).tolist() == [12]
 
 
-def test_al_azar_ninguna_campania_se_queda_con_su_propia_lluvia(origenes, monkeypatch):
-    """Cada semana lleva de lluvia el año de su campaña: la que salga igual a la suya es la verdadera."""
+def test_dos_satelites_se_promedian_aunque_empiecen_en_otro_anio(origenes, monkeypatch):
+    """PISCO empieza 200 semanas antes y el otro 50. En la 9 llueve en los dos; en la 30, solo en uno: vale la mitad."""
+    m, cada = larga.larga(), {}
+    for f, antes, cuando in (("pisco", 200, (9,)), ("imerg", 50, (9, 30))):
+        cada[f] = np.zeros((antes + m.semanas, 1, 2)), m.primera - antes
+        cada[f][0][[antes + k for k in cuando], 0, 0] = 1
+    _llueve(monkeypatch, cada, None)
+    sale = larga.expuesto(NADA, larga.Corte(larga.LAS_DOS))[:, 0, 0]
+    assert np.flatnonzero(sale).tolist() == [9, 30] and sale[30] == pytest.approx(sale[9] / 2)
+
+
+def _cada_semana_dice_su_campania(primera, fin):
+    campania = larga.calendario(primera, fin - primera).campania
+    return np.stack([campania, campania], axis=-1)[:, None].astype(float), primera
+
+
+def test_al_azar_ninguna_campania_se_queda_con_su_propia_lluvia_y_las_dos_llevan_la_misma(origenes, monkeypatch):
+    """Cada semana lleva de lluvia el año de su campaña: si sale el suyo, es la verdadera; si sale a medias, cada satélite puso la de otro año."""
     m = larga.larga()
-    primera = semana_de(date(1990, 7, 2))
-    campania = suerte.reparto.__globals__["np"].asarray(larga.calendario(primera, m.primera + m.semanas - primera).campania)
-    _llueve(monkeypatch, np.stack([campania, campania], axis=-1)[:, None].astype(float), primera)
+    fin = m.primera + m.semanas
+    _llueve(monkeypatch, {"pisco": _cada_semana_dice_su_campania(semana_de(date(1990, 7, 2)), fin), "imerg": _cada_semana_dice_su_campania(semana_de(date(2000, 7, 3)), fin + 30)}, None)
     parte = larga.de_donde(NADA, campo.DUDOSAS)[0][:, 0]
-    for causa in larga.causas(NADA, 3, 5):
-        puesta = np.round(causa[:, 0, 0] / parte).astype(int)
-        assert (puesta != m.calendario.campania).all() and len(np.unique(puesta)) > 10
+    for fuentes, desde in ((larga.PISCO, 1991), (larga.LAS_DOS, 2001)):
+        puestas = np.array([causa[:, 0, 0] / parte for causa in larga.causas(NADA, fuentes, 3, 8)])
+        enteras = np.round(puestas).astype(int)
+        assert np.allclose(puestas, enteras) and (enteras != m.calendario.campania).all()
+        assert desde <= enteras.min() < desde + 4 and len(np.unique(enteras)) > 15
 
 
 # --- La cuenta entera ------------------------------------------------------------------------------------------------------
@@ -107,13 +129,13 @@ COMIDAS = ("papa", "limon", "ajo")
 
 
 def _mundo(monkeypatch, en_la_semana, en_la_siguiente, solo=None):
-    """Tres alimentos de una provincia cada uno. Si llueve fuerte, llega ese tanto más o menos esa semana y la siguiente. ``solo``: en qué años pasa."""
+    """Tres alimentos de una provincia cada uno. Si llueve fuerte, llega ese tanto más o menos esa semana y la siguiente. ``solo``: en qué semanas pasa."""
     m, azar, historia = larga.larga(), np.random.default_rng(8), 1100
     categoria = {a: np.zeros((historia + m.semanas, 1, 2)) for a in COMIDAS}
     for x in categoria.values():
         x[azar.choice(len(x), len(x) // 25, replace=False), 0, 0] = 1
     cae = np.stack([categoria[a][historia:, 0, 0] for a in COMIDAS], axis=1)
-    vale = 1.0 if solo is None else np.isin(m.calendario.anio, solo)[:, None]
+    vale = 1.0 if solo is None else solo(m.calendario)[:, None]
     efecto = en_la_semana * cae * vale + en_la_siguiente * np.roll(cae * vale, 1, axis=0)
     t = np.array([1000, 400, 50]) * (1 + efecto + azar.normal(0, 0.05, cae.shape))
     monkeypatch.setattr(larga, "ALIMENTOS", COMIDAS)
@@ -124,13 +146,13 @@ def _mundo(monkeypatch, en_la_semana, en_la_siguiente, solo=None):
 
 def _juzga(cual, pregunta):
     p = larga.panel(NADA, cual, np.zeros((larga.larga().semanas, len(COMIDAS), 2)))
-    z = suerte.sortea(suerte.prepara(p, larga.tramos(p)), larga.causas(NADA, 1, 40), {larga.TARDE: larga.PREGUNTAS[larga.TARDE]})
+    z = suerte.sortea(suerte.prepara(p, larga.tramos(p)), larga.causas(NADA, larga.PISCO, 1, 40), {pregunta: larga.PREGUNTAS[pregunta].medida})
     return examina(larga.encargo(NADA, cual, pregunta, z), pregunta)
 
 
 def _cifra(cual, pregunta):
     """La cifra sola, sin su prueba de azar."""
-    return mide(larga.panel(NADA, cual, larga.expuesto(NADA)), larga.PREGUNTAS[pregunta]).valor
+    return mide(larga.panel(NADA, cual, larga.expuesto(NADA, SOLA)), larga.PREGUNTAS[pregunta].medida).valor
 
 
 @pytest.mark.parametrize("siguiente,menos,tarde", [(0.2, 0, -40), (-0.2, -20, 0)])
@@ -142,15 +164,22 @@ def test_atrasarse_no_es_llegar_menos_ni_al_reves(monkeypatch, siguiente, menos,
 
 def test_los_anios_nuevos_no_saben_nada_de_los_ya_vistos(monkeypatch):
     """La caída está solo de 2020 a 2025. En los nuevos no sale, y juntos sale a medias."""
-    _mundo(monkeypatch, -0.3, -0.3, range(2020, 2026))
+    _mundo(monkeypatch, -0.3, -0.3, lambda c: c.anio >= 2020)
     nuevo, visto, junto = (_cifra(k, larga.NOMBRE) for k in ("nuevo", "visto", "junto"))
     assert abs(nuevo) < 2 and visto < -25 and visto < junto < nuevo
 
 
+def test_la_campania_de_el_ninio_costero_va_aparte(monkeypatch):
+    """Solo cae de julio de 2016 a junio de 2017. No entra a los años nuevos ni a la cuenta de todos, salvo en la que la pide."""
+    _mundo(monkeypatch, -0.9, -0.9, lambda c: c.campania == 2017)
+    nuevo, junto, con = (_cifra(k, larga.NOMBRE) for k in ("nuevo", "junto", "junto, con 2016-17"))
+    assert abs(nuevo) < 1 and abs(junto) < 1 and con < junto - 1
+
+
 def test_lo_que_depende_de_un_solo_anio_no_pasa(monkeypatch):
-    _mundo(monkeypatch, -0.5, -0.5, (2017,))
+    _mundo(monkeypatch, -0.5, -0.5, lambda c: c.anio == 2014)
     h = _juzga("nuevo", larga.NOMBRE)
-    assert abs(h.sin_uno["año 2017"]) < abs(h.cifra.valor) / 2 and {x.id: x.pasa for x in h.pruebas}["E5"] is False
+    assert abs(h.sin_uno["año 2014"]) < abs(h.cifra.valor) / 2 and {x.id: x.pasa for x in h.pruebas}["E5"] is False
 
 
 def test_los_episodios_son_los_de_los_anios_que_se_preguntan(monkeypatch):
@@ -159,17 +188,28 @@ def test_los_episodios_son_los_de_los_anios_que_se_preguntan(monkeypatch):
     for cual, p in larga.PERIODOS.items():
         anios = {int(c.anio[s]) for x in larga.encargo(NADA, cual, larga.NOMBRE, None).episodios for s in (x.desde, x.hasta)}
         assert anios == set(range(p.primero, p.ultimo + 1))
+        campanias = {int(c.campania[s]) for x in larga.encargo(NADA, cual, larga.NOMBRE, None).episodios for s in (x.desde, x.hasta)}
+        assert (2017 in campanias) is (cual == "junto, con 2016-17")
 
 
-def test_cada_otra_manera_cambia_lo_que_dice_y_nada_mas(monkeypatch):
+@pytest.mark.parametrize("pregunta,suya,otras", [(larga.NOMBRE, larga.LAS_DOS, [larga.PISCO, larga.SATELITE]), (larga.TARDE, larga.PISCO, [larga.SATELITE, larga.LAS_DOS])])
+def test_cada_otra_manera_cambia_lo_que_dice_y_nada_mas(monkeypatch, pregunta, suya, otras):
     """Con otro corte cambia la lluvia, no las toneladas; sin comparar en la misma semana cambia solo con quién se compara."""
     _mundo(monkeypatch, -0.2, -0.2)
     de_verdad, pedidos = larga.expuesto, []
-    monkeypatch.setattr(larga, "expuesto", lambda d, corte=campo.Corte(), filas=None: pedidos.append(corte) or de_verdad(d, corte, filas) * (1 + len(pedidos)))
-    e = larga.encargo(NADA, "nuevo", larga.NOMBRE, None)
-    assert pedidos == [campo.Corte(), *campo.OTROS_CORTES.values()]
-    assert [np.nanmax(p.causa) for p in e.otros.values()] == [3, 4, 5, 6, 2] and np.nanmax(e.panel.causa) == 2
-    assert [len(p.fijos) for p in (e.panel, *e.otros.values())] == [3, 3, 3, 3, 3, 2]
+    monkeypatch.setattr(larga, "expuesto", lambda d, corte, semanas=None: pedidos.append(corte) or de_verdad(d, corte, semanas) * (1 + len(pedidos)))
+    e = larga.encargo(NADA, "nuevo", pregunta, None)
+    propia = larga.Corte(suya)
+    assert pedidos == [propia, *(larga.Corte(f) for f in otras), propia._replace(dano="mm_bajo"), propia._replace(dano="mm_alto"), propia._replace(cuales=campo.SIRVEN)]
+    assert [np.nanmax(p.causa) for p in e.otros.values()] == [3, 4, 5, 6, 7, 2] and np.nanmax(e.panel.causa) == 2
+    assert [len(p.fijos) for p in (e.panel, *e.otros.values())] == [3, 3, 3, 3, 3, 3, 2] and e.medida == larga.PREGUNTAS[pregunta].medida
+
+
+def test_la_fuente_la_cantidad_y_las_provincias_llegan_a_cada_lluvia(origenes, monkeypatch):
+    pedidas, m = [], larga.larga()
+    monkeypatch.setattr(larga, "lluvia", lambda d, a, c: pedidas.append(c) or campo.Lluvia(("0101",), np.zeros((m.semanas, 1, 2)), m.primera))
+    larga.expuesto(NADA, larga.Corte(larga.LAS_DOS, "mm_alto", campo.SIRVEN))
+    assert pedidas == [campo.Corte("pisco", "mm_alto", campo.SIRVEN), campo.Corte("imerg", "mm_alto", campo.SIRVEN)]
 
 
 def test_una_lluvia_en_pleno_paro_no_es_un_episodio(monkeypatch):
@@ -201,8 +241,9 @@ def test_lo_escrito_se_puede_leer_y_lleva_la_correccion_por_quince(monkeypatch):
 def test_sin_salida_solo_dice_que_se_veria_y_no_abre_nada(monkeypatch, capsys, tmp_path):
     """Con los repartos hechos, pedir el encargo es abrir la pregunta."""
     z = suerte.Azar(("semanas-0-1", "semana-tarde"), np.random.default_rng(1).normal(0, 3, (200, 2)), np.full((200, 2), 3.0))
-    monkeypatch.setattr(larga, "reparte", lambda *a: z)
+    pedidos = []
+    monkeypatch.setattr(larga, "reparte", lambda d, cual, pregunta: pedidos.append((cual, pregunta)) or z)
     monkeypatch.setattr(larga, "encargo", lambda *a: pytest.fail("abrió la pregunta"))
     assert larga.main([str(tmp_path)]) == 0
     dicho = [int(x) for x in re.findall(r"(?:desde|corrección,) (\d+)", capsys.readouterr().out)]
-    assert len(dicho) == 12 and all(a < b for a, b in zip(dicho[::2], dicho[1::2]))
+    assert len(dicho) == 16 and len(set(pedidos)) == 8 and all(a < b for a, b in zip(dicho[::2], dicho[1::2]))

@@ -1,7 +1,11 @@
 """E2 otra vez, con los siete años que suman las toneladas de EMMSA: cuando llueve fuerte en los campos, ¿llega menos a Lima?, ¿o llega una semana tarde?
 
 La pregunta y sus reglas se escribieron antes de cruzar ninguna lluvia con ninguna tonelada de 2013 a 2019. Deciden esos años solos: los de 2020 a 2025 ya se habían
-visto, y de ellos salió la pista de la semana tarde. Los trece años juntos dan el rango que se publica, no una prueba.
+visto, y de ellos salió la pista de la semana tarde. Los trece años juntos dan el rango que se publica, no una prueba. La campaña de El Niño costero, de julio de 2016 a
+junio de 2017, va aparte: se sabía que en marzo casi no entró limón.
+
+Los dos satélites coinciden poco en qué semana llovió fuerte. Si uno de los dos acierta, el promedio recupera todo el efecto y uno solo, la cuarta parte cuando el que
+acierta es el otro (Validación). Por eso la primera pregunta usa el promedio. La segunda se queda con PISCO: una pista se repite con la regla que la dio.
 
 Uso, desde ``python/``: ``python -m enso.cadenas.efectos_lluvia_larga DATOS [SALIDA.json]``. Sin ``SALIDA`` solo dice qué se vería, con la lluvia de otras campañas.
 """
@@ -22,9 +26,10 @@ import numpy as np
 from .efectos import Encargo, Hallazgo, examina
 from .efectos_azar import Azar, Listo, detectable, prepara, reparto, sortea
 from .efectos_enlaces import MAYORISTA, Muestra, en_partes, lee_solo, muestra
-from .efectos_lluvia import ALIMENTOS, DUDOSAS, EXPUESTO, MEDIDA, NOMBRE, OTROS_CORTES, PRIMER_ANIO_E2, Corte, casos, lluvia, partes_de, toneladas
+from .efectos_lluvia import ALIMENTOS, DUDOSAS, EXPUESTO, MEDIDA, NOMBRE, PRIMER_ANIO_E2, SIRVEN, casos, lluvia, partes_de, toneladas
+from .efectos_lluvia import Corte as CorteDeUna
 from .efectos_lp import ANTES, REZAGOS_CAUSA, Panel, tramos
-from .efectos_panel import calendario, exposicion, fijos, normal, porcentaje, semanal
+from .efectos_panel import Calendario, calendario, exposicion, fijos, normal, porcentaje, semanal
 from .pronostico_panel import semana_de
 
 #: Antes de esta semana el mercado se estaba mudando de La Parada a Santa Anita.
@@ -38,17 +43,34 @@ PAROS = ((date(2013, 8, 19), date(2013, 8, 19)), (date(2015, 8, 10), date(2015, 
 #: Con esta van quince hipótesis, y las que vengan.
 HIPOTESIS = 15
 TARDE = "semana-tarde"
-#: Las dos preguntas: qué distancias suma cada cifra y con qué peso.
-PREGUNTAS: Mapping[str, Mapping[int, float]] = {NOMBRE: MEDIDA, TARDE: {0: 1.0, 1: -1.0}}
 SORTEOS, TANDAS = 1000, 20
+#: La campaña que va aparte, con el año en que termina.
+EL_NINIO_COSTERO = 2017
+
+
+class Corte(NamedTuple):
+    """Con qué lluvia (si son varias, su promedio), qué cantidad de daño y qué provincias."""
+
+    fuentes: tuple[str, ...]
+    dano: str = "mm_medio"
+    cuales: tuple[str, ...] = DUDOSAS
+
+
+class Pregunta(NamedTuple):
+    #: Qué distancias suma la cifra, y con qué peso.
+    medida: Mapping[int, float]
+    corte: Corte
 
 
 class Periodo(NamedTuple):
     primero: int
     ultimo: int
+    sin: Optional[int] = EL_NINIO_COSTERO
 
 
-PERIODOS = {"nuevo": Periodo(2013, 2019), "visto": Periodo(2020, 2025), "junto": Periodo(2013, 2025)}
+PISCO, SATELITE, LAS_DOS = ("pisco",), ("imerg",), ("pisco", "imerg")
+PREGUNTAS = {NOMBRE: Pregunta(MEDIDA, Corte(LAS_DOS)), TARDE: Pregunta({0: 1.0, 1: -1.0}, Corte(PISCO))}
+PERIODOS = {"nuevo": Periodo(2013, 2019), "visto": Periodo(2020, 2025), "junto": Periodo(2013, 2025), "junto, con 2016-17": Periodo(2013, 2025, None)}
 
 
 # --- Las series ------------------------------------------------------------------------------------------------------------
@@ -89,63 +111,74 @@ def de_donde(datos: Path, cuales: tuple[str, ...]) -> tuple[np.ndarray, ...]:
     return tuple(salen)
 
 
-def expuesto(datos: Path, corte: Corte = Corte(), filas: Optional[np.ndarray] = None) -> np.ndarray:
-    """(semana, alimento, categoría): qué parte de la oferta está bajo esa lluvia. ``filas``: de qué semana de la historia sale la lluvia de cada una."""
+def expuesto(datos: Path, corte: Corte, semanas: Optional[np.ndarray] = None) -> np.ndarray:
+    """(semana, alimento, categoría): qué parte de la oferta está bajo esa lluvia. ``semanas``: de qué semana, contada desde siempre, sale la lluvia de cada una."""
     m, salen = larga(), []
+    semanas = np.arange(m.primera, m.primera + m.semanas) if semanas is None else semanas
     for a, p in zip(ALIMENTOS, de_donde(datos, corte.cuales)):
-        x = lluvia(datos, a, corte)
-        salen.append(exposicion(p, x.categoria[m.primera - x.primera:][:m.semanas] if filas is None else x.categoria[filas]))
+        cada = [lluvia(datos, a, CorteDeUna(f, corte.dano, corte.cuales)) for f in corte.fuentes]
+        salen.append(np.mean([exposicion(p, x.categoria[semanas - x.primera]) for x in cada], axis=0))
     return np.stack(salen, axis=1)
 
 
 # --- El panel --------------------------------------------------------------------------------------------------------------
 
-def dentro(anio: np.ndarray, p: Periodo) -> np.ndarray:
-    return (anio >= p.primero) & (anio <= p.ultimo)
+def dentro(c: Calendario, p: Periodo) -> np.ndarray:
+    return (c.anio >= p.primero) & (c.anio <= p.ultimo) & (c.campania != p.sin)
 
 
 def panel(datos: Path, cual: str, causa: np.ndarray, por_semana: bool = True) -> Panel:
     """Lo normal de un mes se saca siempre de los trece años; solo cambia qué semanas entran a la cuenta."""
     c, t, n = larga().calendario, llega(datos), len(ALIMENTOS)
-    y = np.where(dentro(c.anio, PERIODOS[cual])[:, None], porcentaje(t, normal(t, c)), np.nan)
+    y = np.where(dentro(c, PERIODOS[cual])[:, None], porcentaje(t, normal(t, c)), np.nan)
     return Panel(y, causa, np.ones(y.shape), fijos(c, n, por_semana), np.arange(n))
 
 
+def otras_maneras(corte: Corte) -> dict[str, Corte]:
+    """La misma pregunta con las otras lluvias, otras cantidades de daño y menos provincias."""
+    fuentes = {"lluvia de PISCO": PISCO, "lluvia de IMERG": SATELITE, "promedio de las dos": LAS_DOS}
+    return {**{k: corte._replace(fuentes=f) for k, f in fuentes.items() if f != corte.fuentes}, "cantidad de daño baja": corte._replace(dano="mm_bajo"),
+            "cantidad de daño alta": corte._replace(dano="mm_alto"), "sin las provincias dudosas": corte._replace(cuales=SIRVEN)}
+
+
 def encargo(datos: Path, cual: str, pregunta: str, azar: Azar) -> Encargo:
-    c, causa = larga().calendario, expuesto(datos)
-    otros = {k: panel(datos, cual, expuesto(datos, x)) for k, x in OTROS_CORTES.items()} | {"sin comparar en la misma semana": panel(datos, cual, causa, False)}
+    medida, corte = PREGUNTAS[pregunta]
+    causa = expuesto(datos, corte)
     p = panel(datos, cual, causa)
+    otros = {k: panel(datos, cual, expuesto(datos, x)) for k, x in otras_maneras(corte).items()} | {"sin comparar en la misma semana": panel(datos, cual, causa, False)}
     vale = np.where(np.isfinite(p.resultado)[:, :, None], causa, 0)
-    return Encargo(p, PREGUNTAS[pregunta], -1, azar, casos(vale, EXPUESTO), {}, otros, c.anio, list(ALIMENTOS))
+    return Encargo(p, medida, -1, azar, casos(vale, EXPUESTO), {}, otros, larga().calendario.anio, list(ALIMENTOS))
 
 
 # --- El azar ---------------------------------------------------------------------------------------------------------------
 
-def causas(datos: Path, semilla: int, veces: int) -> Iterator[np.ndarray]:
-    """La exposición con la lluvia de otras campañas, enteras: ninguna en su lugar."""
-    rng, x, m = np.random.default_rng(semilla), lluvia(datos, "papa", Corte()), larga()
-    campania, desde = calendario(x.primera, len(x.categoria)).campania, m.primera - x.primera
-    return (expuesto(datos, filas=reparto(campania, desde, desde + m.semanas, rng)) for _ in range(veces))
+def causas(datos: Path, fuentes: tuple[str, ...], semilla: int, veces: int) -> Iterator[np.ndarray]:
+    """La exposición con la lluvia de otras campañas, enteras: ninguna en su lugar. Con dos lluvias, la misma campaña en las dos, de las que tienen ambas."""
+    rng, m = np.random.default_rng(semilla), larga()
+    cada = [lluvia(datos, ALIMENTOS[0], CorteDeUna(f)) for f in fuentes]
+    primera, fin = max(x.primera for x in cada), min(x.primera + len(x.categoria) for x in cada)
+    campania, desde = calendario(primera, fin - primera).campania, m.primera - primera
+    return (expuesto(datos, Corte(fuentes), primera + reparto(campania, desde, desde + m.semanas, rng)) for _ in range(veces))
 
 
 #: Lo que no cambia entre repartos. Los procesos lo heredan ya armado.
 _LISTO: Optional[Listo] = None
 
 
-def _tanda(datos: Path, semilla: int) -> Azar:
-    return sortea(_LISTO, causas(datos, semilla, SORTEOS // TANDAS), {TARDE: PREGUNTAS[TARDE]})
+def _tanda(datos: Path, pregunta: str, semilla: int) -> Azar:
+    medida, corte = PREGUNTAS[pregunta]
+    return sortea(_LISTO, causas(datos, corte.fuentes, semilla, SORTEOS // TANDAS), {pregunta: medida})
 
 
-def reparte(datos: Path, cual: str) -> Azar:
-    """La lluvia verdadera no entra: la causa del panel va vacía."""
+def reparte(datos: Path, cual: str, pregunta: str) -> Azar:
+    """La lluvia verdadera no entra: la causa del panel va vacía. Lo que tarda en leerse se lee antes de repartir el trabajo."""
     global _LISTO
     p = panel(datos, cual, np.zeros((larga().semanas, len(ALIMENTOS), 2)))
-    de_donde(datos, DUDOSAS)
-    lluvia(datos, ALIMENTOS[-1], Corte())
+    next(causas(datos, PREGUNTAS[pregunta].corte.fuentes, 0, 1))
     _LISTO = prepara(p, tramos(p))
     try:
         with multiprocessing.get_context("fork").Pool(os.cpu_count()) as procesos:
-            return en_partes(procesos.map(partial(_tanda, datos), range(TANDAS), chunksize=1))
+            return en_partes(procesos.map(partial(_tanda, datos, pregunta), range(TANDAS), chunksize=1))
     finally:
         _LISTO = None
 
@@ -165,12 +198,13 @@ def escribe(h: Hallazgo) -> dict:
 
 def main(argv: Sequence[str]) -> int:
     datos = Path(argv[0])
-    falsos = {cual: reparte(datos, cual) for cual in PERIODOS}
-    for cual, z in falsos.items():
-        print(cual, {k: f"se vería desde {detectable(z, k):.0f}; con la corrección, {detectable(z, k, nivel=0.05 / HIPOTESIS):.0f}" for k in PREGUNTAS})
+    falsos = {(cual, k): reparte(datos, cual, k) for cual in PERIODOS for k in PREGUNTAS}
+    for (cual, k), z in falsos.items():
+        print(f"{cual}, {k}: se vería desde {detectable(z, k):.0f}; con la corrección, {detectable(z, k, nivel=0.05 / HIPOTESIS):.0f}")
     if len(argv) > 1:
-        salen = {cual: {k: escribe(examina(encargo(datos, cual, k, z), k)) for k in PREGUNTAS} for cual, z in falsos.items()}
-        Path(argv[1]).write_text(json.dumps(salen | {"tipico": tipico(expuesto(datos)[dentro(larga().calendario.anio, PERIODOS["junto"])])}, ensure_ascii=False, indent=1), "utf-8")
+        salen = {cual: {k: escribe(examina(encargo(datos, cual, k, falsos[cual, k]), k)) for k in PREGUNTAS} for cual in PERIODOS}
+        de_siempre = tipico(expuesto(datos, PREGUNTAS[NOMBRE].corte)[dentro(larga().calendario, PERIODOS["junto"])])
+        Path(argv[1]).write_text(json.dumps(salen | {"tipico": de_siempre}, ensure_ascii=False, indent=1), "utf-8")
     return 0
 
 
