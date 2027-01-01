@@ -17,7 +17,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | Lista | Qué es |
 |---|---|
 | `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad. `usuales` es lo usual de cada una de las últimas 26 semanas; `sueltos`, los días que siguen a la última semana entera, cada uno contra ese mismo día de las cinco anteriores |
-| `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por» |
+| `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por». `suele` es cuánto se aparta ese alimento de lo usual 8 de cada 10 veces, en %, juntando una y cuatro semanas: dentro de ahí no es noticia |
 | `caminos` | Qué parte de lo usual de cada alimento tiene hoy una vía nacional cortada en su camino a Lima, dónde, desde cuándo y si hay otro camino. Es una cuenta: dice «tiene una vía cortada», nunca «dejó de llegar» |
 | `enlaces` | Qué se sabe del vínculo entre dos nodos, con su signo, su tamaño con rangos de 80 y 95 %, cuánto tarda y sus pruebas |
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |

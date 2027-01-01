@@ -1,7 +1,7 @@
 """La firma de quien valida: cambia la nota con que se eligió una regla por la de su examen, y dice qué rangos se pueden dibujar.
 
 ``pronostico_firma.json`` lo escribe la validación, no quien hace el pronóstico. Vale para la regla que examinó y hasta la fecha que ella puso: otra regla,
-o la misma después de vencer, vuelve a salir sin firma.
+o la misma después de vencer, vuelve a salir sin firma. También dice qué alimentos no firmó (``sinFirma``) y qué regla rechazó (``rechazo``), con su motivo.
 """
 
 from __future__ import annotations
@@ -28,8 +28,11 @@ def con_firma(prueba: dict, firma: Optional[dict], origen: date) -> dict:
     """``prueba``: lo que eligió ``pronostico_prueba.py``. Una firma a la que le falta algo es un error, no una firma."""
     if firma is None:
         return prueba
+    if "rechazo" in firma:
+        return {**prueba, "rechazo": firma["rechazo"]} if firma["modelo"] == prueba["modelo"] else prueba
     if faltan := [k for k in PIDE if k not in firma]:
         raise ValueError(f"la firma de {firma.get('modelo')} no trae {', '.join(faltan)}")
     if not vale(prueba, firma, origen):
         return prueba
-    return {**prueba, "firma": firma["firma"], "rangos": firma["rangos"], "dibuja": firma["dibuja"], "acierto": {a: _nota(firma, a) for a in prueba["acierto"]}}
+    return {**prueba, "firma": firma["firma"], "rangos": firma["rangos"], "dibuja": firma["dibuja"], "sinFirma": firma.get("sinFirma", {}),
+            "acierto": {a: _nota(firma, a) for a in prueba["acierto"]}}

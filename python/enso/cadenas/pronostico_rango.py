@@ -24,8 +24,21 @@ from .pronostico_notas import dentro, media
 from .pronostico_panel import Tabla, semana_de
 
 PASO = 0.10
+#: Cuánto puede moverse un alimento, en veces la mitad de su rango de 80 % a una semana, antes de que no demos pronóstico (protocolo de la validación, v10).
+#: Por encima, ese rango contuvo 66 de cada 100 entre 2022 y 2026; por debajo, 80.
+FRENO, CAMBIOS = 1.6, 4
 #: El rango que se persigue: el que lleva la pantalla.
 PARTE = 0.80
+
+
+def lo_que_se_mueve(c: Corrida, modelo: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Por objetivo, en el último lunes: cuánto cambió cada semana el centro del pronóstico en las cuatro últimas, en %, y cuántas veces es eso la mitad del rango."""
+    if len(c.origenes) <= CAMBIOS:
+        raise ValueError(f"para saber cuánto se mueve hacen falta {CAMBIOS + 1} lunes seguidos, y hay {len(c.origenes)}")
+    q, niveles = np.log(c.cuantiles[modelo, -CAMBIOS - 1:, :, 0]), list(c.pregunta.niveles)
+    cambio = np.abs(np.diff(q[..., niveles.index(0.5)], axis=0)).mean(0)
+    medio_rango = (q[-1, :, niveles.index(0.9)] - q[-1, :, niveles.index(0.1)]) / 2
+    return 100 * np.expm1(cambio), cambio / medio_rango
 
 
 def _conocido(tabla: Tabla, origen: date, fechas: Sequence[date], p: Pregunta) -> np.ndarray:
