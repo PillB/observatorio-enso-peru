@@ -134,7 +134,7 @@ export const PROPUESTAS = {
   'alimentos-suben-10': historia('Cuántos de unos 25 alimentos subieron 10 % o más en cuatro semanas.', { periodo: 'en cuatro semanas', cambio: POCOS('alimentos') }),
   'alimentos-lima-menos': historia('Cuántos de hasta 18 alimentos entraron a Lima 10 % menos en cuatro semanas. Navidad y Año Nuevo bajan el ingreso de casi todos: en esas semanas conviene mirar «Último mes».', { periodo: 'en cuatro semanas' }),
   'alimentos-lima-cambio': historia('Lo malo es que baje. Navidad y Año Nuevo bajan el ingreso de casi todo: en esas semanas conviene mirar «Último mes».', { periodo: 'en cuatro semanas', nivel: [-4, -11] }),
-  'alimentos-mayor-alza': historia('Siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas.', { periodo: 'en cuatro semanas' }),
+  'alimentos-mayor-alza': historia('Siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas. Cada variedad cuenta según sus toneladas de 2025.', { periodo: 'en cuatro semanas' }),
   'precios-lima-anual': publicada([3, 6], `3 % es el techo del rango meta de inflación del ${F.bcrp}. El doble, para el alto, es juicio nuestro.`, { cambio: comoEl('precios-anual') }),
   'comer-minimo': publicada([3, 6], `Se mira cuánto subió en un año, en %, y no los soles: 3 % es el techo del rango meta de inflación del ${F.bcrp} y 6 %, el doble, es juicio nuestro.`, { mira: 'anual', cambio: comoEl('precio-alimentos-anual') }),
   'comer-minimo-sueldo': parteDelIngreso('Aquí se divide entre un solo sueldo mínimo y no entre el gasto del hogar: es una referencia, y con ella sale siempre alto. Más de 100 % quiere decir que no alcanza.'),

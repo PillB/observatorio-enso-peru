@@ -371,8 +371,8 @@ def test_only_the_process_documents_are_left_out_of_the_publication():
 @pytest.mark.parametrize("path, command", [
     ("workflows/ci.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30'),
     ("workflows/observatory.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "nucleo and not browser"'),
-    ("workflows/despues-de-publicar.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'
-                                          ' --junitxml=test-results/unitarias.xml'),
+    ("workflows/pruebas-del-sitio.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'
+                                        ' --junitxml=test-results/unitarias.xml'),
     ("scripts/registry-gate.sh", '(cd python && python -m tools.build_registry --check && python -m pytest -q -p no:cacheprovider'
                                  ' -n auto --dist worksteal -m "not browser and not proceso")'),
 ])
