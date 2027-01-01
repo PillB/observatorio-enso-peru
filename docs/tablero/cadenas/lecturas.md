@@ -291,3 +291,14 @@ Sale de `repeticiones` ([contrato.md](contrato.md), K15; [metodos.md](metodos.md
 * **Lo morado es lo mismo que en la papa**: lo que hubo de menos. Azul y morado se parecen para quien no distingue el rojo; no se tocan, uno es barra y el otro hueco, y cada año trae su cifra.
 * **Con cuál se abre**: un alimento con calor y lluvia abre en la lluvia, salvo que hoy tenga más calor del que le conviene. El otro está a un toque.
 * **Cada enero alguien vuelve a contar.** Si el año nuevo pasó la raya y la frase no lo nombra, la ronda se detiene y se queda con lo anterior.
+
+### El canal del riego
+
+Sale de `riego` ([contrato.md](contrato.md), K20): un canal que riega una parte del limón y lleva más de una semana casi sin agua en una época en que suele llevar más. Va en su propio recuadro, debajo de los años.
+
+- **Es un hecho y no toca el dibujo de la cosecha:** ninguna flecha ni tubo va del canal al limón. En los cortes de antes el precio no se movió con él, y por eso ahí no se habla del precio.
+- **Las dos frases van siempre juntas y con cualquier cantidad de texto.** La primera sola se lee «al limón le falta agua», y en esas semanas le cayeron unos 390 mm. El valle con más limón de Piura riega de otra
+  represa.
+- Una barra por día, y el día sin medir, en blanco: un cero diría que no llevó nada. Lo usual va semana por semana, porque de enero a febrero casi se triplica.
+- Por qué se cortó va con quién lo cuenta y qué día. Si no hay quien lo cuente, no se dice.
+- Se esconde al pasar `vence`, unos días después de lo último medido, aunque la página esté abierta.

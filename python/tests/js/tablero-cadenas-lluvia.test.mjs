@@ -202,3 +202,8 @@ test('la gota en el botón sale solo si este año pasó la raya: entonces es not
   assert.doesNotMatch(b(), /svg|visually-hidden/); assert.match(b({ semanas: [1, 410] }), /llu-gota-i.*Con lluvia fuerte este año/s);
   assert.equal(elegido({ alimento: 'papa', lluvia: { l: [con()] } }).id, 'limon');
 });
+
+test('el canal del riego va aparte, entre el dibujo de los años y la tabla; sin él no queda nada', () => {
+  const con_ = String(pagina(estado(), { ...M, canal: 'AQUI VA' })), sin = String(pagina(estado(), M));
+  assert.match(con_, /<\/section>AQUI VA\s*<details/); assert.equal(con_.replace('AQUI VA', ''), sin);
+});

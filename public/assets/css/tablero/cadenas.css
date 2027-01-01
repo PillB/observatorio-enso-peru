@@ -802,3 +802,19 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .men-rango { fill: var(--cad-hay); opacity: 0.25; }
 [data-subpestana=cadenas] .men-base { fill: none; stroke: var(--cad-vidrio); stroke-width: 1; }
 [data-subpestana=cadenas] .men-precio { fill: none; stroke: var(--fg); stroke-width: 2; }
+
+/* --- El canal del riego, debajo de la lluvia -------------------------------------------------------------------------------- */
+[data-subpestana=cadenas] .can-panel .cad-dice { min-height: 0; }
+[data-subpestana=cadenas] .can-panel h3 { margin: 0 0 0.4rem; font-size: 1rem; font-weight: 700; }
+[data-subpestana=cadenas] .can-junto p { margin: 0 0 0.4rem; }
+[data-subpestana=cadenas] .can-marco { display: grid; grid-template: 6rem 1.4rem / minmax(0, 1fr) 8rem; gap: 0 0.6rem; }
+[data-subpestana=cadenas] .can-marco > svg { width: 100%; height: 100%; overflow: visible; }
+[data-subpestana=cadenas] .can-dibujo { border-bottom: 1px solid var(--cad-vidrio); }
+[data-subpestana=cadenas] .can-agua { fill: var(--cad-hay); }
+[data-subpestana=cadenas] .can-usual { fill: var(--cad-vidrio); opacity: 0.35; }
+[data-subpestana=cadenas] .can-corte { fill: none; stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .can-marco text { font-size: 0.8rem; fill: var(--fg-2); }
+[data-subpestana=cadenas] .can-marco .can-hoy { fill: var(--fg); font-weight: 700; }
+[data-subpestana=cadenas] .can-c-agua { background: var(--cad-hay); }
+[data-subpestana=cadenas] .can-c-usual { background: color-mix(in srgb, var(--cad-vidrio) 35%, transparent); }
+[data-subpestana=cadenas][data-ancha] .can-junto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2rem; }
