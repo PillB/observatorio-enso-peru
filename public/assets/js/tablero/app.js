@@ -308,6 +308,11 @@ function cierraLoQuitado(e) {
   conAcceso = e.acceso;
 }
 
+/** El mapa deja el número que la persona quitó. En el papel y en la sala van los de siempre, y lo elegido espera: imprimir no puede cambiar lo que se mira. */
+function sueltaElNumero(temas) {
+  if (!enPapel && !modo.activo()) mapa.deja(temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
+}
+
 function dibuja(e) {
   ayer.sigue(e.sesion && e.acceso.interno);
   propios.sigue(e.sesion);
@@ -323,8 +328,7 @@ function dibuja(e) {
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   atencion.sigue({ ...vista, bloques: estaciones && vista.bloques }, v.temas); // sin saber dónde queda cada agencia, sus cuentas todavía cambian solas
   const novedades = enPapel ? '' : atencion.barra(vista, modo.activo());
-  // En el papel y en la sala van los números de siempre, y lo elegido espera: imprimir no puede cambiar lo que se mira.
-  if (!enPapel && !modo.activo()) mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
+  sueltaElNumero(v.temas);
   // Las dos primeras van siempre, para el papel; solo las que la cuenta incluye.
   const siempre = { 1: () => pantalla1({ ...v, selector: elPeriodo(enPanel), novedades }, v.t), 2: () => pantalla2(v, v.t) };
   pantallas.pinta(sinEnlaces(html`${cabecera(vista, e, enPanel)}
