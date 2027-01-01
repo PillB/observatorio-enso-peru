@@ -16,15 +16,22 @@ const N = VENTANAS[0];
 /** De la lluvia que ya pasó su raya, qué parte de lo que llega sale de ahí. De las otras provincias no se sabe cuánto llovió. */
 const laLluvia = ({ ahora, r }, { hasta, manda }) => { const v = manda(r.lugar); return { v, nose: 100 - v, es: 'lluvia', hasta, mm: ahora.suma, lugar: r.nombre, luz: 'mas' }; };
 const MITAD = 50;
-/** Lo que llegó en cuatro semanas, en tres partes de cien: la que sale de donde hace más calor del que le conviene al cultivo (``v``), la de donde no, y la de donde no hay dato (``nose``), que es la
- *  de las provincias que no se miden o que juntan valle y sierra. Es la misma cuenta que la de la vía cerrada. No dice que por eso llegue menos. ``de``: de las primeras, la que más manda.
+/** De lo que no sale de un valle medido, qué parte queda sin dato. El documento nombra en ``frescas`` las provincias medidas que están bajo el límite: lo demás no se midió. Si no las trae, solo se
+ *  pinta sin dato lo de donde se juntan valle y sierra: el 86 % de la zanahoria sale de Huancayo, que sí se mide, y decir «sin dato» era falso. ``nadie``: lo que de veras puede no estar medido. */
+function sinDato(sitios, frescas, parte) {
+  const otras = 100 - parte(sitios.filter((x) => !x.sierra));
+  if (!frescas) return { nose: parte(sitios.filter((x) => x.sierra)), nadie: otras };
+  const nose = otras - parte(frescas.filter((x) => !sitios.some((s) => s.lugar === x.lugar)));
+  return { nose, nadie: nose };
+}
+/** Lo que llegó en cuatro semanas, en tres partes de cien: la que sale de donde hace más calor del que le conviene al cultivo (``v``), la de donde no, y la de donde no hay dato (``nose``). Es la misma cuenta que la de la vía cerrada. No dice que por eso llegue menos. ``de``: de las primeras, la que más manda.
  *  Se enciende con la vara de la vía, sin contar donde ese calor hace todos los años. Si no hay calor de más y de la mitad no se sabe, no hay dato. */
 function enLaChacra(calor, lluvia, { hasta, manda }) {
   if (lluvia && pasoLaRaya(lluvia) && Math.round(manda(lluvia.r.lugar) ?? 0)) return laLluvia(lluvia, { hasta, manda });
   if (!calor) return null;
-  const k = deHoy(calor, hasta), claras = calor.momentos[k].sitios.filter((x) => !x.sierra), parte = (l) => l.reduce((s, x) => s + (x.manda ?? 0), 0);
-  const pasan = claras.filter((x) => x.vivo && x.pasa).toSorted((a, b) => (b.manda ?? 0) - (a.manda ?? 0)), v = parte(pasan), nose = 100 - parte(claras);
-  if (!Math.round(v) && nose >= MITAD) return null;
+  const k = deHoy(calor, hasta), { sitios } = calor.momentos[k], parte = (l) => l.reduce((s, x) => s + (manda(x.lugar) ?? 0), 0);
+  const pasan = sitios.filter((x) => !x.sierra && x.vivo && x.pasa).toSorted((a, b) => (b.manda ?? 0) - (a.manda ?? 0)), v = parte(pasan), { nose, nadie } = sinDato(sitios, calor.regla.frescas, parte);
+  if (!Math.round(v) && nadie >= MITAD) return null;
   return { v, nose, es: 'calor', hasta, k, de: pasan[0] ?? null, ceso: calor.regla.hasta, luz: parte(pasan.filter((x) => !x.usualPasa)) >= GRAVE ? 'mas' : '' };
 }
 /** Qué parte de lo que llega viene de donde la vía está cerrada. Un reporte vencido no enciende nada. */

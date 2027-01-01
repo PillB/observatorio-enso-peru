@@ -1,7 +1,8 @@
 // «En la chacra», los próximos meses: la vista. Las cuentas son de casos-modelo.js, las frases de casos-dice.js y el dibujo de casos-vistas.js. Aquí se pasa de un calor a otro.
 import { html } from '../../lib/dom.js';
-import { antesDeElegir, aparte, corto, enVoz, esteAnio, gris, pregunta, segunda, titular } from './casos-dice.js';
-import { cabezas, calendario, calores, clave, filas, maquina, tabla } from './casos-vistas.js';
+import { antesODespues, aparte, corto, enVoz, esteAnio, gris, pregunta, queNoches, segunda, titular } from './casos-dice.js';
+import { cabezas, filas, maquina } from './casos-siembras.js';
+import { calendario, calores, clave, tabla } from './casos-vistas.js';
 import { fuente } from './origen-vistas.js';
 import { cuenta, para } from './reloj.js';
 
@@ -22,14 +23,24 @@ function aquiAbajo(f, x) {
   const ahora = esteAnio(f, x), dice = [f.enSiembras && f.regla.quePasa, aparte(f), ahora].filter(Boolean).join(' ');
   return f.enSiembras || ahora ? html`<details class="cad-datos"><summary>${f.enSiembras ? 'La tabla' : 'Cómo va este año'}</summary>${tabla(f)}<p data-desde="3">${dice}</p></details>` : '';
 }
-/** ``alto`` y ``aire``: los píxeles del dibujo y del renglón sobre cada tubo. */
-export function pagina(e, { alto, aire, ancha }) {
-  const f = elegido(e), k = enCual(e, f), x = puestoDe(e, f), camino = { ...e.caso, k }, separan = antesDeElegir(f, x);
-  const dibujo = f.enSiembras ? html`<div class="cas-junto">${filas(f, x.lugar, camino)}<div>${cabezas(x)}${maquina(x, camino, { alto, aire, ancha })}</div></div>` : calendario(f, x.lugar, camino, deBarras(f, alto));
-  return html`<section class="tb-panel cad-panel cas-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${queMeses(f, x)}</p><h2 class="cad-pregunta">${pregunta(f, x)}</h2><p class="cad-respuesta" data-desde="1">${titular(f, x).map((s, i) => (i % 2 ? html`<strong>${s}</strong>` : s))}</p><p class="cad-segunda" data-desde="1"><strong>${segunda(f, x, k)}</strong>${gris(f) ? html` <span data-desde="2">${gris(f)}</span>` : ''}</p></div><p class="visually-hidden" role="status" data-desde="1">${enVoz(f, x, k)}</p>
-    <p class="cas-ahora" data-desde="1"><b>${f.enSiembras ? 'Elija unas noches.' : 'Elija un calor.'}</b>${separan ? ` ${separan}` : ''}</p>${calores(f, x, k)}${dibujo}${clave(f)}</section>
+/** La papa: los dos años a la vez, y nada que escoger salvo la provincia. ``mide``: los píxeles del dibujo, del renglón y de lo que va sobre cada tubo. */
+function deLaPapa(f, x, mide) {
+  const par = antesODespues(f, x), de = queNoches(f, x);
+  return { dos: [par, gris(f)].filter(Boolean).join(' '), dibujo: html`${de ? html`<p class="cas-ahora" data-desde="1">${de}</p>` : ''}<div class="cas-junto">${filas(f, x.lugar)}<div>${cabezas(f, x)}${maquina(f, x, mide)}</div></div>` };
+}
+/** Los que van por mes: un calor a la vez, que se escoge. */
+function porMeses(e, f, x, { alto }) {
+  const k = enCual(e, f);
+  return { dos: html`<strong>${segunda(f, x, k)}</strong> <span data-desde="2">${gris(f)}</span>`, dibujo: html`<p class="cas-ahora" data-desde="1"><b>Elija un calor.</b></p>${calores(f, x, k)}${calendario(f, x.lugar, { ...e.caso, k }, deBarras(f, alto))}` };
+}
+/** De quién son los datos, sin el nombre de su serie: 2 de 4 lectores preguntaron qué es PISCOt. */
+const deQuien = ({ casos, fuente: otra }) => { const x = casos.fuente ?? otra; return { fuente: { ...x, institucion: x.institucion.split(',')[0] } }; };
+export function pagina(e, mide) {
+  const f = elegido(e), x = puestoDe(e, f), { dos, dibujo } = f.enSiembras ? deLaPapa(f, x, mide) : porMeses(e, f, x, mide);
+  return html`<section class="tb-panel cad-panel cas-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${queMeses(f, x)}</p><h2 class="cad-pregunta">${pregunta(f, x)}</h2><p class="cad-respuesta" data-desde="1">${titular(f, x).map((s, i) => (i % 2 ? html`<strong>${s}</strong>` : s))}</p>${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}</div><p class="visually-hidden" role="status" data-desde="1">${enVoz(f, x, enCual(e, f))}</p>
+    ${dibujo}${clave(f)}</section>
   ${aquiAbajo(f, x)}
-  <p class="tb-nota" data-desde="1">${fuente(f.regla.casos.fuente ? f.regla.casos : f.regla)}.</p>`;
+  <p class="tb-nota" data-desde="1">${fuente(deQuien(f.regla))}.</p>`;
 }
 
 // --- De un calor a otro -------------------------------------------------------------------------------------------------------

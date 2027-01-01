@@ -506,20 +506,23 @@
 [data-subpestana=cadenas] .cas-junto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 1.2rem; }
 [data-subpestana=cadenas] .cas-junto > div { min-width: 0; }
 [data-subpestana=cadenas] .cas-provincias { order: 2; }
-[data-subpestana=cadenas] .cas-cabeza { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 0.8rem; align-items: end; margin: 0 0 0.2rem; padding: 0 0.5rem 0 0.7rem; font-size: 0.78rem; line-height: 1.25; color: var(--fg-2); }
-[data-subpestana=cadenas] .cas-cabeza :last-child { text-align: right; }
+[data-subpestana=cadenas] :is(.cas-cabeza, .cas-provincias .cas-fila) { grid-template-columns: minmax(0, 1fr) 5.4rem 5.4rem; }
+[data-subpestana=cadenas] .cas-cabeza { display: grid; gap: 0 0.8rem; align-items: end; margin: 0 0 0.2rem; padding: 0 0.5rem 0 0.7rem; font-size: 0.78rem; line-height: 1.25; color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-provincias :is(.cas-fila, .cas-cabeza) { column-gap: 0.7rem; }
+[data-subpestana=cadenas] .cas-provincias .cas-fila i { text-align: left; white-space: nowrap; }
+[data-subpestana=cadenas] .cas-provincias .cas-alta i { grid-column: 2 / -1; }
+[data-subpestana=cadenas] .cas-provincias .cas-fila :is(b, small) { display: block; line-height: 1.15; }
 [data-subpestana=cadenas] .cas-alta, [data-subpestana=cadenas] .cas-alta .cas-fila { cursor: default; color: var(--fg-2); }
 [data-subpestana=cadenas] .cas-alta:hover, [data-subpestana=cadenas] .cas-alta .cas-fila:hover { background: none; }
-[data-subpestana=cadenas] .cas-llave { stroke: var(--fg-2); stroke-width: 1.5; }
 [data-subpestana=cadenas]:not([data-angosta]) .cas-letras, [data-subpestana=cadenas]:not([data-angosta]) .cas-nada { display: none; }
-[data-subpestana=cadenas][data-angosta] :is(.cas-maquina, .cas-cabezas, .cas-calendario thead, .cas-calendario svg, .cas-calendario td:not(.cas-pasa, .cas-nada)) { display: none; }
+[data-subpestana=cadenas][data-angosta] :is(.cas-maquina, .cas-calendario thead, .cas-calendario svg, .cas-calendario td:not(.cas-pasa, .cas-nada)) { display: none; }
 [data-subpestana=cadenas][data-angosta] .cas-calores { grid-template-columns: minmax(0, 1fr); }
 [data-subpestana=cadenas][data-angosta] .cas-calendario :is(tbody, tr, th:first-child) { display: block; width: 100%; }
 [data-subpestana=cadenas][data-angosta] .cas-calendario, [data-subpestana=cadenas][data-angosta] .cas-calendario caption { display: block; }
 [data-subpestana=cadenas][data-angosta] .cas-calendario th:first-child { border: 0; }
 [data-subpestana=cadenas][data-angosta] .cas-calendario td { display: inline-block; padding: 0 0.6rem 0.2rem 0.5rem; border: 0; }
 [data-subpestana=cadenas][data-angosta] .cas-calendario .cas-pasa::before { content: attr(data-mes) ' '; font-weight: 400; }
-[data-subpestana=cadenas][data-angosta] .cas-fila { grid-template-columns: minmax(0, 1fr); }
+[data-subpestana=cadenas][data-angosta] :is(.cas-provincias .cas-fila, .cas-cabeza, .cas-anos) { grid-template-columns: minmax(0, 1fr); }
 [data-subpestana=cadenas][data-angosta] .cas-fila i { text-align: left; }
 [data-subpestana=cadenas] .cas-filas { margin: 0; padding: 0; list-style: none; }
 [data-subpestana=cadenas] .cas-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.5rem; align-items: center; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0.15rem 0.5rem; border: 0; border-left: 4px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -529,7 +532,11 @@
 [data-subpestana=cadenas] .cas-fila i { font-style: normal; font-size: 0.85rem; text-align: right; }
 [data-subpestana=cadenas] .cas-barra { grid-column: 1 / -1; display: block; width: 100%; height: 8px; border-radius: 2px; }
 [data-subpestana=cadenas] .cas-papel { fill: var(--bg-elev); }
-[data-subpestana=cadenas] .cas-cabezas { display: grid; grid-template-columns: 30% 24% auto; font-size: 0.78rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-anos { display: grid; grid-template-columns: 47% 47%; justify-content: space-between; gap: 0.3rem 0; }
+[data-subpestana=cadenas] .cas-anos p { display: grid; align-content: end; margin: 0; line-height: 1.25; }
+[data-subpestana=cadenas] .cas-anos p:first-child { grid-column: 1 / -1; font-size: 0.85rem; }
+[data-subpestana=cadenas] .cas-anos strong { font-size: 1rem; }
+[data-subpestana=cadenas] .cas-anos small { color: var(--fg-2); font-size: 0.8rem; }
 [data-subpestana=cadenas] .cas-calendario th i { font-style: normal; }
 [data-subpestana=cadenas][data-ancha] .cas-entero { display: none; }
 [data-subpestana=cadenas] .cad-clave .cas-c-borde { background: var(--na); }
@@ -539,8 +546,6 @@
 [data-subpestana=cadenas] .cas-fresca { fill: var(--na); }
 [data-subpestana=cadenas] .cas-rotulo { fill: var(--fg); font-size: 0.82rem; }
 [data-subpestana=cadenas] .cas-mes { font-weight: 700; }
-[data-subpestana=cadenas] .cas-fin { text-anchor: end; }
-[data-subpestana=cadenas] .cas-suma { font-size: 1.05rem; font-weight: 800; }
 [data-subpestana=cadenas] .cad-clave .cas-c-hay { background: var(--cas-hay); }
 [data-subpestana=cadenas] .cas-calendario { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cas-calendario caption { text-align: left; color: var(--fg-2); font-size: 0.82rem; }
@@ -554,10 +559,12 @@
 [data-subpestana=cadenas] .cas-calendario td { color: var(--fg-2); }
 [data-subpestana=cadenas] .cas-calendario .cas-pasa { color: var(--fg); font-weight: 700; }
 [data-subpestana=cadenas][data-ancha] .cas-calendario th:first-child { width: 24%; }
-[data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 21rem minmax(0, 1fr); align-items: start; }
+[data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 24rem minmax(0, 1fr); align-items: start; }
 [data-subpestana=cadenas][data-ancha] .cas-provincias { order: 0; }
 [data-subpestana=cadenas][data-ancha] .cas-fila { min-height: 0; padding-block: 0.1rem; }
-[data-subpestana=cadenas][data-ancha] .cas-cabezas { grid-template-columns: 24% 18% auto; }
+[data-subpestana=cadenas][data-ancha] .cas-anos { grid-template-columns: 19% 43% 38%; }
+[data-subpestana=cadenas][data-ancha] .cas-anos p:first-child { grid-column: 1; }
+[data-subpestana=cadenas][data-ancha] .cas-anos strong { font-size: 1.25rem; }
 
 /* «Todo el camino»: cinco tubos, de la chacra al puesto. El vidrio es lo usual; naranja, lo que se sale de lo ordinario; rojo, solo la vía cerrada. Las cifras van encima del tubo: por eso sus
    colores son claros (u oscuros, de noche) y el texto es siempre el de la página. */
