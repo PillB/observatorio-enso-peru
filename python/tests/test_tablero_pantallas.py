@@ -470,7 +470,7 @@ def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
 @pytest.mark.browser
 @pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "reabre el mié 6", "600", "Agencia de ejemplo 1"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
                                         ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
-                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
+                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["no una lista oficial", "7. Aniegos"])])
 def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
     docs = copy.deepcopy(EJEMPLOS)
     next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")["vence"] = "2027-01-03"
@@ -1001,7 +1001,7 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
-    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
+    assert "Km de vía" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1018,7 +1018,7 @@ def _con_lluvia_corregida() -> dict:
 def test_lo_que_viene_cabe_con_la_lluvia_corregida(abre, request, letra, ancho, alto):
     """Corregida, el número cambia de nombre («con 40 % o más de lluvia fuerte») y es más largo."""
     page, _ = abre(_con_lluvia_corregida(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert re.search(r"ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
+    assert re.search(r"Ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1200,7 +1200,7 @@ def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(
     page.reload()
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
-    assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
+    assert "No se pudieron leer los avisos oficiales" in page.locator("#detalle").inner_text()
     assert page.locator("[aria-labelledby=t-afuera] [data-tema]").count() == 5
 
 

@@ -18,6 +18,7 @@ import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumer
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
 import { periodoDe, PERIODOS } from './periodo.js';
+import { miniTexto } from './texto-en-pagina.js';
 import { grupoTexto, textoDe } from './texto-nivel.js';
 import { ARRASTRE, pantallaSuya } from './pantalla-suya.js';
 import { pintor } from './redibujo.js';
@@ -70,11 +71,11 @@ function grupoAnchos(pref, apilada, faltan) {
 /** El cuadrado, el rombo, la barra y el círculo. De siempre no se ven: el color de cada número sale al pasar por él y en su «i». */
 const grupoMarcas = (pref) => html`<section class="tb-grupo-p"><h3>Marcas de color</h3>
     <label class="tb-ver"><input type="checkbox" data-marcas ${pref.marcas ? html`checked` : ''}> <span>Mostrar una marca de color junto a cada número</span></label>
-    <p class="tb-nota">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
+    <p class="tb-nota" data-desde="3">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
 
-const elige = (clase, x, es) => html`<label class="tb-diseno"><input type="radio" name="${clase}" data-${clase}="${x.id}" ${x.id === es ? html`checked` : ''}> <span><strong>${x.nombre}</strong>${x.nota ? html` <small>${x.nota}</small>` : ''}</span></label>`;
+const elige = (clase, x, es) => html`<label class="tb-diseno"><input type="radio" name="${clase}" data-${clase}="${x.id}" ${x.id === es ? html`checked` : ''}> <span><strong>${x.nombre}</strong>${x.nota ? html` <small data-desde="2">${x.nota}</small>` : ''}</span></label>`;
 /** El estilo y el modo. ``sitio``: el modo elegido en el resto del sitio. */
-const grupoAspecto = (pref, sitio) => html`<section class="tb-grupo-p"><h3>Aspecto</h3><p class="tb-nota">Cambia los colores de fondo, las letras y las formas de todo el Tablero, también en el Modo sala. Los números, el semáforo y lo que significa no cambian. En papel sale siempre el de siempre.</p>
+const grupoAspecto = (pref, sitio) => html`<section class="tb-grupo-p"><h3>Aspecto</h3><p class="tb-nota" data-desde="3">Cambia los colores de fondo, las letras y las formas de todo el Tablero, también en el Modo sala. Los números, el semáforo y lo que significa no cambian. En papel sale siempre el de siempre.</p>
     <div class="tb-disenos" role="radiogroup" aria-label="Estilo">${ESTILOS.map((e) => elige('estilo', e, pref.estilo))}</div>
     <div class="tb-disenos tb-modos" role="radiogroup" aria-label="Claro u oscuro">${MODOS.map((m) => elige('modo', m, modoDe(pref.modo, sitio)))}</div></section>`;
 
@@ -82,11 +83,12 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y, en la sala, el aspecto, los efectos y, de «Lectura», el contraste y el movimiento.</p>
+      <p data-desde="3">Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y, en la sala, el aspecto, los efectos y, de «Lectura», el contraste y el movimiento.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
+      ${grupoTexto(pref)}
       ${grupoAspecto(pref, sitio)}
       ${grupoLectura(pref.lectura, pide)}
-      ${amanecio ? html`${grupoDiseno(pref)}${grupoTexto(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
+      ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
       ${grupoMarcas(pref)}
       ${amanecio ? grupoEfectos(pref, sinMovimiento()) : ''}
       ${amanecio ? grupoAnchos(pref, apilada, faltan) : ''}
@@ -130,7 +132,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!dialogo.open) return;
     const cual = PANTALLA[pantalla()];
     if (!otra && (!entera || !cual)) { dialogo.close(); return; }
-    cuerpo.pinta((otra ? otra.ventana({ aviso, aspecto: html`${grupoAspecto(pref, sitio())}${grupoLectura(pref.lectura, pide())}`, nada: mismaVista(pref, deshace(pref, hechos)) }) : ventana({ v: entera, pref: enUso(), guardada: pref, faltan: faltan(), altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador, sitio: sitio(), pide: pide() })).toString());
+    cuerpo.pinta((otra ? otra.ventana({ aviso, aspecto: html`${grupoAspecto(pref, sitio())}${grupoTexto(pref)}${grupoLectura(pref.lectura, pide())}`, nada: mismaVista(pref, deshace(pref, hechos)) }) : ventana({ v: entera, pref: enUso(), guardada: pref, faltan: faltan(), altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador, sitio: sitio(), pide: pide() })).toString());
     // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve. El control de texto, igual.
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
     for (const x of dialogo.querySelectorAll('input[type=range], select')) x.value = elValor(x);
@@ -486,7 +488,11 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       const { id, nombre } = PERIODOS[(PERIODOS.findIndex((p) => p.id === pref.periodo) + 1) % PERIODOS.length];
       return html`<button type="button" class="tb-btn" data-periodo="${id}">Ver ${nombre.toLowerCase()}</button>`;
     },
-    boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
+    /** El botón de la ventana; en una pantalla sin ella, el control de texto. */
+    boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : miniTexto(pref.texto)),
+    texto: () => pref.texto,
+    /** Lo eligió en el control de una página. */
+    ponTexto: (nivel) => { cuantoTexto({ value: nivel }); },
     avisos: () => (aviso ? [aviso] : []),
     /** Qué quiere decir el número elegido ``id``, para la explicación que sale al tocarlo; null si ya no está. */
     explica(id) {

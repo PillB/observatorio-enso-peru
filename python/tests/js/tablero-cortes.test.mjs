@@ -58,7 +58,7 @@ test('un corte que pasó su hora prevista ya no se muestra en curso', () => {
 test('un corte sin distrito se cuenta y se dice', () => {
   const sin = corte('6', { nivel: 'departamento', codigo: '08', nombre: 'Cusco' }, null, null);
   const dice = detalleDimension(agua(...TODOS, sin), AHORA).toString();
-  assert.match(dice, /1 todavía no tiene su distrito/);
+  assert.match(dice, /1 sin distrito/);
   assert.match(dice, /Distrito por confirmar/);
 });
 
@@ -185,7 +185,7 @@ const dichoDe = (texto, { ahora = HOY, pestana = 'resumen', ...cuando } = {}) =>
   externo.externo.generadoEn = new Date(ahora - 6e4).toISOString();
   return detalleDimension(afuera(externo, ahora).find((f) => f.id === 'agua'), ahora, { pestana }).toString().replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 };
-const SE_JUNTAN = /Los registros seguidos de una misma zona se cuentan como un solo corte: no se sabe si el agua volvió entre uno y otro\./;
+const SE_JUNTAN = /Los registros seguidos de una misma zona se cuentan como un solo corte\./;
 
 test('«35 días» dice de cuándo a cuándo, cuánto va, cuánto falta y que junta dos registros', () => {
   // Del 1 dic 9:00 al 5 ene 18:00: 35 días y 9 horas. Al 30 dic a las 14:00 van 29 días y 5 horas; faltan 6 días y 4 horas.
@@ -320,8 +320,8 @@ test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca
 test('en el horario, «conexiones» acompaña solo a una cifra', () => {
   const dice = String(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} })), celdas = [...dice.matchAll(/<td class="([^"]*)"><b>([^<]*)<\/b><\/td>/g)].map(([, c, b]) => [c, b]);
   assert.equal(celdas.length, 5);
-  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'sin dato', texto);
-  assert.ok(celdas.some(([, b]) => b === 'sin dato'));
+  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'Sin dato', texto);
+  assert.ok(celdas.some(([, b]) => b === 'Sin dato'));
 });
 
 // EPS GRAU dejó de anotar el 11 de diciembre de 2026 y EMAPICA, el 15. El 30, la página pública pintaba Piura e Ica como los que no tienen cortes.
@@ -333,7 +333,7 @@ test('donde la empresa dejó de anotar, las dos pestañas dicen que no se sabe',
   const lista = agua(cuenta('PE', 1), cuenta('15', 1, 'Lima'), cuenta('23', 0, 'Tacna'), ATE, EMAPICA, GRAU);
   for (const pestana of ['resumen', 'mapa']) {
     const dice = detalleDimension(lista, AHORA, { pestana, geo: { pais: PAIS, distritos: {} } }).toString(), arriba = dice.slice(0, dice.indexOf('SUNASS'));
-    assert.match(arriba, /Sin dato de Ica y Piura: puede haber cortes que aquí no salen/);
+    assert.match(arriba, /Sin dato de Ica y Piura\./);
     for (const { motivo } of [GRAU, EMAPICA]) assert.ok(arriba.includes(motivo), motivo);
     assert.match(plegado(dice), /Tacna/);
     assert.doesNotMatch(plegado(dice), /Piura|Ica/);

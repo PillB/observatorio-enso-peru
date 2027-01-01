@@ -251,7 +251,7 @@ def test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse(pagina, anc
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     frase = page.locator(".ali-titulo")
     expect(frase).to_contain_text(FALTAN)
-    expect(frase).to_contain_text("Precios al 28 dic; hoy pueden ser otros.")
+    expect(frase).to_contain_text("Precios al 28 dic.")
     caja = frase.bounding_box()
     assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto
 
