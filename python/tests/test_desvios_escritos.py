@@ -236,8 +236,9 @@ def test_la_lista_del_mapa_que_la_corrida_ya_bajo_no_se_pide_otra_vez():
     D.noche(lambda u: urls.append(u) or s(u), mapa=bien(s.mapa), espera=s.pausas.append, ahora=AHORA)
     assert PROVIAS not in urls and D.PANEL in urls
     urls.clear()
-    D.noche(lambda u: urls.append(u) or s(u), mapa={"status": None, "class": "timeout", "body": b""}, espera=s.pausas.append, ahora=AHORA)
-    assert PROVIAS in urls, "la de la corrida falló: se pide"
+    with pytest.raises(NoSeSabe, match="lista del mapa: HTTP 403"):
+        D.noche(lambda u: urls.append(u) or s(u), mapa={"status": 403, "class": "http-403", "body": b""}, espera=s.pausas.append, ahora=AHORA)
+    assert urls == [], "la de la corrida falló: no se insiste ni se pide lo demás"
 
 
 def test_un_cierre_que_termina_sale_con_su_texto():

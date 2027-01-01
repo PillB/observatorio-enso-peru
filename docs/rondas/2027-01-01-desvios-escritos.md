@@ -31,6 +31,7 @@ lo lea cada noche, robusto, con los casos raros listados antes de escribir el le
 | Emergencias de 2023 que siguen en el panel y no en el mapa | No son cierres de hoy; se cuentan | `test_lo_que_el_mapa_ya_no_dibuja_no_es_un_cierre_de_hoy_pero_se_cuenta` |
 | El mismo lugar con dos números | Se leen los dos y uno apunta al otro | `test_el_mismo_lugar_con_dos_numeros_se_lee_dos_veces_y_se_dice` |
 | Falta una lista, llega corta o no se parecen | No se pide ninguna ficha y vale el resumen de ayer | `test_sin_las_dos_listas_no_se_dice_nada_y_no_se_pide_ninguna_ficha` |
+| La corrida ya pidió la lista del mapa, con o sin éxito | No se pide otra vez. Lo vio la integración continua: si fallaba, se pedía dos veces | `test_la_lista_del_mapa_que_la_corrida_ya_bajo_no_se_pide_otra_vez`, `test_registry_sources_are_fetched_once_and_enfen_pdfs_are_followed` |
 | Un cierre termina | Sale, con su texto | `test_un_cierre_que_termina_sale_con_su_texto` |
 | Un número pasa a otra vía | No hereda el texto | `test_un_numero_que_paso_a_otra_via_no_hereda_el_desvio` |
 | Una noche sin cierres | Resumen vacío y completo | `test_una_noche_sin_cierres_es_un_resumen_vacio_y_completo` |

@@ -379,7 +379,7 @@ def resumen(c: Cierres, falta: str, antes: dict, ahora: datetime) -> bytes:
 
 def _lista(pide: Pide, url: str, nombre: str, ya: Optional[dict] = None) -> bytes:
     try:
-        return _cuerpo(ya if ya and ya.get("class") == "ok" else pide(url))
+        return _cuerpo(ya or pide(url))
     except NoSeSabe as exc:
         raise NoSeSabe(f"no se pudo leer la lista del {nombre}: {exc}") from None
 
@@ -387,7 +387,7 @@ def _lista(pide: Pide, url: str, nombre: str, ya: Optional[dict] = None) -> byte
 def noche(pide: Pide, antes: bytes = b"", mapa: Optional[dict] = None, *, queda: Callable[[], float] = lambda: float("inf"),
           espera: Callable[[float], None] = time.sleep, ahora: Optional[datetime] = None) -> bytes:
     """El resumen de esta noche. ``antes``: el publicado, para no perder lo ya leído de los cierres que siguen. ``mapa``: la respuesta con la
-    lista del mapa, si la corrida ya la pidió. Sin las dos listas lanza ``NoSeSabe`` y sigue valiendo el resumen anterior."""
+    lista del mapa, si la corrida ya la pidió: no se pide dos veces, tampoco si falló. Sin las dos listas lanza ``NoSeSabe`` y sigue valiendo el resumen anterior."""
     ahora = ahora or datetime.now(timezone.utc)
     hoy = (ahora - timedelta(hours=5)).date()  # Lima no cambia de hora
     try:
