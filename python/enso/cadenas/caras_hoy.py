@@ -35,6 +35,8 @@ SE_MIRAN = tuple(a for a in ALIMENTOS if a != "limon")
 DESDE = date(2026, 7, 1)
 #: Cada cuántas veces se iría por puro azar, mirando una sola vez.
 AZAR = 0.01
+#: Cuándo hubo El Niño en la costa: tres meses seguidos o más con el índice del ENFEN (ICEN) sobre 0,5. El último sigue; cada enero se mira si terminó.
+NINO = ((date(2017, 1, 1), date(2017, 4, 30)), (date(2018, 11, 1), date(2019, 1, 31)), (date(2023, 3, 1), date(2024, 2, 29)), (date(2026, 3, 1), None))
 MERCADO = {"institucion": "Gran Mercado Mayorista de Lima, precios de antes de 2019", "url": "https://rpdiarios.emmsa.com.pe"}
 IPC = {"institucion": "Banco Central de Reserva del Perú, índice de precios", "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN38705PM/html"}
 
@@ -73,7 +75,7 @@ def una(t: Temporada, cuenta: dict, hasta: date) -> dict:
     lenta, frases = t.alimento in LENTAS, cuenta["frases"]
     return {"id": t.alimento, "nodo": f"precio-{t.alimento}", "evidencia": "cuenta", "firma": cuenta["firma"], "hecha": cuenta["hecha"], "fuentes": [SIEA, MERCADO, IPC],
             "desde": t.empieza.isoformat(), "seisMeses": (t.empieza + timedelta(weeks=DECIDE)).isoformat(), "hasta": hasta.isoformat(), "todas": cuenta["todas"],
-            "lentas": cuenta["lentas"] if lenta else None, "frases": {"todas": frases["todas"], "lentas": frases["lentas"] if lenta else None, "ultimas": frases["ultimas"]}}
+            "lentas": cuenta["lentas"] if lenta else None, "conNino": cuenta["conNino"], "frases": {**frases, "lentas": frases["lentas"] if lenta else None}}
 
 
 def _precios(carpeta: Path, hasta: date) -> list[Precio]:
@@ -103,11 +105,21 @@ def _banda(ts: Sequence[Temporada], semanas: int) -> list[float]:
     return np.quantile(_sabidas(ts, DESPUES.index(semanas))[1], OCHO).round(2).tolist()
 
 
+def con_nino(t: Temporada) -> bool:
+    """Si a los seis meses de empezar todavía había El Niño en la costa."""
+    dia = t.empieza + timedelta(weeks=DECIDE)
+    return any(de <= dia and (a is None or dia <= a) for de, a in NINO)
+
+
+def _vuelven(v: np.ndarray) -> dict:
+    return {"casos": len(v), "usualOMenos": int((v <= 1).sum())}
+
+
 def cuenta(ts: Sequence[Temporada]) -> dict:
     """Las cifras que dicen las frases."""
     lentas = [t for t in ts if t.alimento in LENTAS]
     v, suyas, a_los_tres = _a_los_seis(ts), _a_los_seis(lentas), _sabidas(lentas, DESPUES.index(13))[1]
-    return {"todas": {"casos": len(v), "usualOMenos": int((v <= 1).sum()), "alDoble": int((v >= CARA).sum())},
+    return {"todas": {**_vuelven(v), "alDoble": int((v >= CARA).sum())}, "conNino": _vuelven(_a_los_seis([t for t in ts if con_nino(t)])),
             "lentas": {"casos": len(suyas), "hastaUnCuarto": int((suyas <= VOLVIO).sum()), "alDoble": int((suyas >= CARA).sum()), "aLosTresMeses": math.floor(10 * float(np.median(a_los_tres))) / 10}}
 
 

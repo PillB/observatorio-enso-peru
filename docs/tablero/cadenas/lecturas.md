@@ -114,7 +114,7 @@ Lo que la pantalla no dice y hay que saber:
 Al pie, mirando hoy, en el alimento que lleva un mes al doble de lo usual (`caras`, K21, [metodos.md](metodos.md), sección 8). Una marca por vez, quieta: las que a los seis meses costaban lo de siempre o menos, las que no llegaban al
 doble y las que seguían ahí. Suman todas.
 
-- Las dos primeras frases van en el mismo párrafo y del mismo tamaño: las que tardan en crecer, como la papa, vuelven más despacio, y sin ellas la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
+- Las tres primeras frases van juntas y del mismo tamaño, la de El Niño en su propio renglón: las que tardan en crecer, como la papa, vuelven más despacio, y casi todas se contaron con un El Niño más débil que el de ahora. Sin eso, la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
 - No hay línea que baje ni fecha: es lo que pasó otras veces, no cuándo volverá este. Se va sola a los seis meses (`seisMeses`), y el documento la quita antes si el precio vuelve o si este año deja de parecerse a los otros.
 - Nunca al lado del limón.
 
@@ -346,7 +346,9 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
 - **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
 - **El mar y el campo van juntos** porque no se calientan a la vez: el mar es el del camino elegido (`mar`, el ICEN) y el campo, los grados sobre lo usual en los valles que siembran.
-- **Lo que costaron las verduras en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. Son doce verduras y raíces del INEI, al por mayor, sobre lo usual de ese mes, y
-  se redondea de 5 en 5. Su frase va siempre con la fila: dice cuántas de las doce subieron y que en 2023 fue distinto. Los cinco alimentos por separado no se muestran.
+- **Lo que costó cada alimento en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
+  cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y la fila lo dice. Se redondea de 5
+  en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.
+- **Los tres botones llevan su número de 100**, también el que se espera. Con cifra solo en los dos largos, quien compara se inclina por lo peor (Sarma y otros, CHI 2025).
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.

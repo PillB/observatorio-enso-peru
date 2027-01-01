@@ -877,10 +877,10 @@ test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a l
 });
 
 test('un precio al doble desde hace un mes: lo que pasó otras veces, con los que tardan en crecer al lado, y nunca del limón', async () => {
-  const { frases, todas, lentas } = JSON.parse(await readFile(new URL('../../enso/data/cadenas/temporadas-caras.json', import.meta.url), 'utf8'));
+  const { frases, todas, lentas, conNino } = JSON.parse(await readFile(new URL('../../enso/data/cadenas/temporadas-caras.json', import.meta.url), 'utf8'));
   // El precio de las cuatro últimas semanas va en 3 y lo usual en 1. El caso es del 21 de diciembre de 2026.
   const semanas = (v) => ['2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20'].map((f, i) => [f, v[i]]), sale = (x = {}) => ({ id: 'papa', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }],
-    desde: '2026-12-07', seisMeses: '2027-06-07', hasta: '2026-12-20', todas, lentas, frases, ...x });
+    desde: '2026-12-07', seisMeses: '2027-06-07', hasta: '2026-12-20', todas, lentas, conNino, frases, ...x });
   const pon = (x, serie = [3, 3, 3, 3], usuales = [1, 1, 1, 1]) => (d) => { Object.assign(d.nodos[4], { serie: semanas(serie), usuales: semanas(usuales), sueltos: undefined }); d.caras = [sale(x)]; };
   const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K21', pon(x), palabra)), dice = (cual, a, b) => ({ frases: { ...frases, [cual]: frases[cual].replace(a, b) } });
   const sinLasLentas = { lentas: null, frases: { ...frases, lentas: null } };
@@ -892,8 +892,8 @@ test('un precio al doble desde hace un mes: lo que pasó otras veces, con los qu
   for (const [serie, usuales] of [[[3, 3, 3, 3], [3, 3, 3, 3]], [[3, 3, 3, 3], [null, null, null, null]], [[9, 1, 1, 1], [3.1, 3, 3, 3]]]) falla('K21', pon({}, serie, usuales), 'sobre lo usual');
   assert.doesNotThrow(con(pon({}, [null, 3, 3, 3], [2, 2, 2, null])));
   falla('K21', (d) => { pon({ nodo: 'abasto' })(d); d.nodos[3].serie = semanas([3, 3, 3, 3]); d.nodos[3].usuales = semanas([1, 1, 1, 1]); }, 'sobre lo usual'); // toneladas, no un precio
-  noPasa('le falta una frase', { frases: undefined }, { frases: { ...frases, todas: '' } }, { frases: { ...frases, ultimas: undefined } }, dice('todas', 'una verdura', 'la papa'), dice('ultimas', 'costaban más', 'subieron'), dice('todas', 'la mitad ya costaba', 'la mitad ya costará'), dice('lentas', 'la mitad costaba', 'la mitad va a costar'), dice('lentas', 'costaban', 'volverán a costar'));
-  noPasa('no son los de la cuenta', dice('todas', '50', '40'), dice('todas', '7 seguían', '5 seguían'), dice('todas', 'la mitad', 'la mayoría'), { todas: { ...todas, usualOMenos: 24 } }, { todas: undefined }, dice('lentas', '13', '14'), dice('lentas', '1,5', '1,3'), { lentas: undefined }, sinLasLentas, { id: 'tomate', ...sinLasLentas }, { id: 'zanahoria' }, { id: 'zanahoria', lentas: null }, { id: 'zanahoria', ...sinLasLentas, lentas });
+  noPasa('le falta una frase', { frases: undefined }, { frases: { ...frases, todas: '' } }, { frases: { ...frases, ultimas: undefined } }, { frases: { ...frases, nino: undefined } }, dice('nino', 'había', 'habrá'), dice('todas', 'una verdura', 'la papa'), dice('ultimas', 'costaban más', 'subieron'), dice('todas', 'la mitad ya costaba', 'la mitad ya costará'), dice('lentas', 'la mitad costaba', 'la mitad va a costar'), dice('lentas', 'costaban', 'volverán a costar'));
+  noPasa('no son los de la cuenta', dice('nino', '23', '24'), dice('nino', '11', '12'), { conNino: undefined }, { conNino: { casos: 23, usualOMenos: 12 } }, dice('todas', '50', '40'), dice('todas', '7 seguían', '5 seguían'), dice('todas', 'la mitad', 'la mayoría'), { todas: { ...todas, usualOMenos: 24 } }, { todas: undefined }, dice('lentas', '13', '14'), dice('lentas', '1,5', '1,3'), { lentas: undefined }, sinLasLentas, { id: 'tomate', ...sinLasLentas }, { id: 'zanahoria' }, { id: 'zanahoria', lentas: null }, { id: 'zanahoria', ...sinLasLentas, lentas });
   falla('K12', pon(dice('ultimas', 'Las dos', 'Dato provisional: las dos')), 'habla del trabajo');
 });
 

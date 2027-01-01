@@ -3,11 +3,9 @@ import { html } from '../../lib/dom.js';
 import { mesDe } from './chacra-dice.js';
 import { deMesAMes, menos } from './casos-dice.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { quePasan, suLima, suParte, suTotal } from './dura-modelo.js';
+import { quePasan, suLima, suParte, suTotal, yaTermino } from './dura-modelo.js';
 
 const entre = ([a, b]) => (a === b ? `en ${mesDe(a)}` : `entre ${mesDe(a)} y ${mesDe(b)}`);
-/** «en julio o agosto», para el botón. */
-const enUnoUOtro = ([a, b]) => (a === b ? `en ${mesDe(a)}` : `en ${mesDe(a)} o ${mesDe(b)}`);
 export const pregunta = () => '¿Hasta cuándo dura El Niño y a qué siembras alcanza?';
 const loQueSeEspera = ({ termina, fin }) => (termina ? html`Se espera que El Niño termine <strong>${entre(fin)}</strong>, según el ENFEN.` : html`Lo más probable es que El Niño siga <strong>hasta ${mesDe(fin[1])}</strong>, según el ENFEN.`);
 export const titular = (m, c) => html`${loQueSeEspera(m)} Tiene <strong>${c.sigue.fuerte} posibilidades de 100</strong> de seguir fuerte en ${mesDe(c.sigue.mes)}.`;
@@ -17,8 +15,13 @@ export const siDurara = (m, c) => (c.base ? `Con ${comoSeLlama(c).toLowerCase()}
 const comoSeLlama = (c) => (c.esperado ? 'Lo que se espera' : 'Lo más parecido a lo que se espera');
 const minuscula = (t) => t[0].toLowerCase() + t.slice(1), mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
 /** Lo que dice cada botón: cómo se llama, a qué año se parece y qué tan posible es. */
+/** El que se espera también lleva su número: con cifra solo en los dos largos, los dos largos pesan más. */
+function elQueSeEspera(m, c) {
+  const ya = yaTermino(m), l = c.esperado ? [...new Set(m.fin)] : [c.termina];
+  return { nombre: `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}`, dice: `Como El Niño de ${c.id}${ya ? `; haber terminado en ${mesDe(ya.mes)}: ${ya.de100} de 100` : ''}` };
+}
 export function enElBoton(m, c) {
-  if (c.base) return { nombre: comoSeLlama(c), dice: `Termina ${enUnoUOtro(m.fin)}, como El Niño de ${c.id}` };
+  if (c.base) return elQueSeEspera(m, c);
   const nombre = `${c.peor ? 'El peor caso: ' : ''}${suLargo(m, c)}`, posible = `seguir fuerte en ${mesDe(c.sigue.mes)}: ${c.sigue.fuerte} de 100`;
   return { nombre: c.peor ? nombre : mayuscula(nombre), dice: c.termina ? `Como El Niño de ${c.id}; ${posible}` : mayuscula(posible) };
 }
