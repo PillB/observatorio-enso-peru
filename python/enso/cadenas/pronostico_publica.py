@@ -101,16 +101,38 @@ def pronostica(t: Tabla, grupo: str, origen: date, prueba: dict, procesos: int =
     return arma(t, grupo, corridas(t, grupo, origen, reglas_de(prueba), procesos), prueba)
 
 
-def prueba_de(grupo: str, origen: date) -> dict:
-    """La regla elegida en ese grupo, con lo que respondió la validación."""
-    acierto, firmas = (json.loads(f.read_text(encoding="utf-8")) for f in (ACIERTO, FIRMA))
-    return con_firma(acierto[grupo], firmas.get(grupo), origen)
+def _json(ruta: Path) -> dict:
+    return json.loads(ruta.read_text(encoding="utf-8"))
 
 
-def examenes(origen: date) -> dict[str, Optional[dict]]:
+def firmas_de(ruta: Optional[Path], origen: date) -> dict[str, dict]:
+    """Por pregunta, la firma que se renovó sola (``firma_viva.py``); de la que no esté en ``ruta``, la primera, que viene con el código y vence sola. Si el archivo está
+    y no se puede leer, se niega: usar la del código podría publicar lo que ya se retiró."""
+    primeras = _json(FIRMA)
+    if ruta is None or not ruta.exists():
+        return primeras
+    try:
+        firmas = {**primeras, **_json(ruta)}
+        for grupo in NODO:
+            prueba_de(grupo, origen, firmas)
+    except (ValueError, LookupError, TypeError, AttributeError) as exc:
+        raise DatosNoSirven(f"{ruta.name} no se puede leer. {type(exc).__name__}: {exc}") from exc
+    return firmas
+
+
+def prueba_de(grupo: str, origen: date, firmas: Optional[dict[str, dict]] = None) -> dict:
+    """La regla elegida en ese grupo, con lo que respondió la validación. Sin ``firmas``, las primeras."""
+    return con_firma(_json(ACIERTO)[grupo], (_json(FIRMA) if firmas is None else firmas).get(grupo), origen)
+
+
+def _su_examen(firma: Optional[dict], prueba: dict) -> Optional[dict]:
+    return firma.get("examen") if firma and prueba["firma"] and prueba["clase"] == "modelo" else None
+
+
+def examenes(origen: date, firmas: Optional[dict[str, dict]] = None) -> dict[str, Optional[dict]]:
     """Por pregunta, el examen del modelo que se publica, como lo escribió la validación; ``None`` si la responde una regla simple, que no dice ganarle a nadie."""
-    firmas = json.loads(FIRMA.read_text(encoding="utf-8"))
-    return {grupo: firmas[g].get("examen") if g in firmas and prueba_de(g, origen)["firma"] else None for g, (grupo, _) in NODO.items()}
+    firmas = _json(FIRMA) if firmas is None else firmas
+    return {grupo: _su_examen(firmas.get(g), prueba_de(g, origen, firmas)) for g, (grupo, _) in NODO.items()}
 
 
 def main(argv: list[str]) -> int:

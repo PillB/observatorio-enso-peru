@@ -18,7 +18,7 @@ from enso.cadenas import pronostico_publica as publica  # noqa: E402
 from enso.cadenas.pronostico_banco import Corrida, Fila  # noqa: E402
 from enso.cadenas.pronostico_bases import Pregunta  # noqa: E402
 from enso.cadenas.pronostico_cuestiones import pregunta  # noqa: E402
-from enso.cadenas.pronostico_firma import con_firma, movido  # noqa: E402
+from enso.cadenas.pronostico_firma import FIRMA, con_firma, movido  # noqa: E402
 from enso.cadenas.pronostico_notas import NIVELES  # noqa: E402
 from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla, Uso  # noqa: E402
 from enso.cadenas.pronostico_publica import examenes  # noqa: E402
@@ -223,6 +223,56 @@ def test_lo_rechazado_sale_con_su_motivo_y_otro_modelo_no_lo_hereda():
     no = {"firma": None, "rechazados": [{"modelo": "otro", "motivo": "falló"}, {"modelo": "ultimo-dia+corrige", "motivo": "salió muy ancho"}]}
     assert con_firma(_hecha(), no, LUNES) == {**_hecha(), "rechazo": "salió muy ancho"}
     assert con_firma(_hecha(modelo="un tercero"), no, LUNES) == _hecha(modelo="un tercero")
+
+
+# --- La firma que se renueva sola ------------------------------------------------------------------------------------------
+
+def _viva(tmp_path, **grupos):
+    (tmp_path / "firma.json").write_text(json.dumps(grupos), encoding="utf-8")
+    return publica.firmas_de(tmp_path / "firma.json", LUNES)
+
+
+def _bajada() -> dict:
+    """Lo que deja ``firma_viva.py`` al bajar el modelo del puesto: la misma firma con lo de su regla simple encima. Aquí, sin decir que esa no tiene examen: el del
+    modelo queda debajo."""
+    base = json.loads(FIRMA.read_text(encoding="utf-8"))["precio-consumidor"]
+    return {**base, **{k: v for k, v in base["simple"].items() if k != "examen"}, "viva": {"es": "bajada"}}
+
+
+def test_bajado_el_modelo_se_publica_la_regla_simple_con_su_examen_y_no_el_del_modelo(tmp_path):
+    firmas = _viva(tmp_path, **{"precio-consumidor": _bajada()})
+    va = publica.prueba_de("precio-consumidor", LUNES, firmas)
+    assert (va["modelo"], va["clase"], va["acierto"]["papa"]["mejora"], va["acierto"]["papa"]["cobertura80"]) == ("reciente+corrige", "simple", 0, 78.4)
+    assert va["firma"] and examenes(LUNES, firmas)["consumo"] is None
+    assert publica.prueba_de("precio-consumidor", LUNES)["modelo"] == "junta+corrige"
+
+
+def test_una_bajada_a_otro_modelo_o_ya_vencida_no_vale(tmp_path):
+    elegida = publica.prueba_de("precio-consumidor", date(2027, 1, 25))
+    assert elegida["firma"] is None and elegida["modelo"] == "junta+corrige"
+    for cambia in ({"clase": "modelo"}, {"vence": str(LUNES)}):
+        assert publica.prueba_de("precio-consumidor", LUNES, _viva(tmp_path, **{"precio-consumidor": {**_bajada(), **cambia}})) == elegida
+
+
+@pytest.mark.parametrize("regla", ["junta+corrige", "reciente+corrige"], ids=["el modelo", "la simple a la que bajó"])
+def test_retirada_no_se_publica_y_dice_por_que(tmp_path, regla):
+    firmas = _viva(tmp_path, **{"precio-consumidor": {"modelo": "junta+corrige", "firma": None, "rechazados": [{"modelo": regla, "motivo": "contuvo 60"}], "viva": {"es": "retirada"}}})
+    va = publica.prueba_de("precio-consumidor", LUNES, firmas)
+    assert publica.firma_de(va, "papa", 1.0, 0.5)["motivo"] == "contuvo 60" and examenes(LUNES, firmas)["consumo"] is None
+
+
+def test_la_pregunta_que_no_esta_en_el_archivo_y_el_archivo_que_no_esta_usan_la_primera_firma(tmp_path):
+    primeras = publica.firmas_de(None, LUNES)
+    assert publica.firmas_de(tmp_path / "no-hay.json", LUNES) == primeras == _viva(tmp_path)
+    firmas = _viva(tmp_path, **{"precio-mayor": {"firma": None}})
+    assert firmas["precio-mayor"] == {"firma": None} and firmas["precio-consumidor"] == primeras["precio-consumidor"]
+
+
+@pytest.mark.parametrize("dice", ["{", "[]", '{"precio-mayor": {"modelo": "ultimo-dia+corrige", "clase": "simple", "firma": "x"}}', '{"precio-mayor": [1]}'], ids=["a medias", "lista", "incompleta", "otra forma"])
+def test_un_archivo_de_firmas_roto_no_se_cambia_por_el_del_codigo(tmp_path, dice):
+    (tmp_path / "firma.json").write_text(dice, encoding="utf-8")
+    with pytest.raises(DatosNoSirven, match="firma.json no se puede leer"):
+        publica.firmas_de(tmp_path / "firma.json", LUNES)
 
 
 #: Lo que respondía el código que examinó la validación (1315b6f0 y 76fff5d5), para la primera y la última semana: p05, p10, p50, p90 y p95.
