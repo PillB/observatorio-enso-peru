@@ -93,8 +93,9 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | En Lima, los otros cultivos casi no se movieron en 2023 | Arequipa rindió 16 % menos en setiembre y octubre de 2023 y 15 % menos en los de 2026, sus dos únicas bajas en diez años. De sus valles solo Islay, con 15 % de la papa, pasó los 15 °C: la regla espera de 4 a 6 % |
 | **Setiembre y octubre de 2026, región Lima: 18 % menos** (23,5 t/ha contra 28,6), lo más bajo de diez años. Se había escrito antes de mirar: cerca de 21 %. Ica, 2 % más; se esperaba 0 | En setiembre casi no bajó (5 %) y en octubre bajó 35 %, con solo 177 hectáreas |
 | | **Noviembre de 2024, región Lima: 30 % menos con noches normales,** y la cifra no cambió un año después. Diciembre salió en 18 t/ha y se corrigió a 54; ninguna de las dos se parece a lo de siempre (32) |
+| | **Setiembre a diciembre de 2017 y de 2018, región Lima: 17 y 12 % menos,** con noches normales (14,9 y 14,3 °C en Barranca de mayo a setiembre; en 2023, 18,2). En 2023 fue 34 % menos. Son cifras de cierre, contra 2019 a 2022; lo repitió quien valida |
 
-**No sirve para decir cuántas toneladas llegarán a Lima.** En esos dos meses las hectáreas cosechadas bajaron mucho más que el rendimiento, y aun así Lima recibió solo 6 % menos papa.
+**No sirve para decir cuántas toneladas llegarán a Lima.** En esos dos meses las hectáreas cosechadas bajaron mucho más que el rendimiento, y aun así a la ciudad llegó más papa que lo usual (de 7 a 16 % más, según los años con que se compare): otras regiones mandaron más.
 
 **Que Lima vuelva a bajar no prueba la regla.** De setiembre a diciembre de 2024 la primera cifra decía 28 % menos, sin calor; un año después, 16 % más. Lo que sí puede hacer una cosecha es desmentirla.
 
@@ -157,7 +158,7 @@ la provincia de Arequipa no se dice desde cuándo se separan: en enero de 1998 l
 provincia de Arequipa no suma porque no pierde en ningún caso: mandó otros 5, 6, 5 y 10 de cada 100, y a su nombre llega la papa de Islay.
 
 **En Lima faltarían de 2 a 7 de cada 100 kg de setiembre a diciembre con noches como las de 1983, y menos de 1 con las de 1998** (`lima`). Es la pérdida de cada lugar y mes por lo que ese lugar mandó, en cada una de esas
-cuatro temporadas: de la que menos a la que más. Nadie manda más para cubrirlo en esa cuenta, y en 2026 la región Lima rindió 18 % menos en setiembre y octubre y a la ciudad llegó 6 % menos. La papa de Islay no entra: el mercado no la nombra.
+cuatro temporadas: de la que menos a la que más. Nadie manda más para cubrirlo en esa cuenta, y en 2026 otros lugares sí mandaron más (ver [Lo que llegó de verdad en 2026](#lo-que-llegó-de-verdad-en-2026)). La papa de Islay no entra: el mercado no la nombra.
 
 Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo en los nueve
 lugares: la mayor diferencia es de 0,08 puntos.
@@ -176,6 +177,31 @@ lugares: la mayor diferencia es de 0,08 puntos.
 **La firma** está en `cultivos-casos.json`. Sin ella no sale nada: si la cuenta cambia, se borra y se pide otra vez. La primera, del 1 de enero de 2027, repitió con otro programa las cosechas, las juntas, `ahora` y los
 1 332 valores por mes; se borró al separar los valles. La segunda, del mismo día, repitió todo otra vez con los dos valles, la parte del año, `anos` y `abasto`, y cubre solo la papa. Pidió dos cambios, ya hechos: `separan` en blanco donde 1998 iba delante, y la
 provincia de Arequipa fuera de la suma de `abasto`.
+
+### Lo que llegó de verdad en 2026
+
+La misma cuenta, con las noches que hubo en 2026: de setiembre a diciembre faltarían de 3 a 11 de cada 100 kg. Como esos meses ya pasaron, se puede comparar. Papa que mandaron los valles de Lima (Lima, Barranca,
+Cañete, Huaral y Huaura), contra el promedio de esos meses de 2023 a 2025; diciembre, hasta el 30:
+
+| | Lo que la regla espera | Lo que mandaron | Toda la papa que llegó a Lima |
+|---|---|---|---|
+| Setiembre | de 13 a 43 % menos | 40 % menos | 6 % más |
+| Octubre | de 11 a 36 % menos | 7 % más | 2 % más |
+| Noviembre | de 15 a 48 % menos | 32 % menos | 10 % menos |
+| **Diciembre** | de 15 a 48 % menos | **81 % menos** | 18 % menos |
+
+**Diciembre no lo explican las noches.** De cada 100 kg que suelen llegar faltaron 27 de los valles de Lima, y los demás lugares pusieron 9 más: por eso la ciudad quedó en 18 menos. Contra 2019 a 2022, 2024 y 2025, diciembre
+da lo mismo (81 % menos) y octubre, 11 % menos.
+
+La regla cuenta lo que una noche calurosa le quita al tubérculo. No cuenta la papa que se perdió entera ni la que no se sembró. De lo primero hubo este año: en julio, en Quilmaná (Cañete), agricultores
+[destruyeron su papa por una plaga que le atribuyen al calor](https://canaln.pe/actualidad/canete-agricultores-destruyen-cultivos-papa-plaga-agravada-cambio-climatico-n493564), y uno de ellos habla de unas 100 ha en el valle. Cuánto pesa
+en diciembre no se sabe, y la noticia no dice qué plaga es. `Gap:` el MIDAGRI publica en febrero cuántas hectáreas se cosecharon en diciembre; ahí se verá si faltó papa por hectárea o faltaron hectáreas.
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| La cuenta con las noches de 2026 no sale en la pantalla | Pondría «de 3 a 11» al lado de un 18 medido que tiene otra parte sin explicar. Se paga que el lector no ve cuánto de este año son las noches |
+| Los dos casos de 1998 y 1983 dicen que cuentan solo las noches | Un año tan caliente puede quitar más de lo que dicen: en diciembre de 2026 quitó más |
+| De dónde falta papa se dice con toneladas (`origenes`), no con la regla | Lo que falta hoy sale de los valles que tuvieron noches calurosas. Eso dice de dónde, no por qué |
 
 ### ¿Conviene sembrar más tarde?
 
@@ -210,7 +236,8 @@ De 2019 a 2026 solo 2023 y 2026 tuvieron noches así; 2023 no la desmintió (34 
 | Lo usual es de 2019 a 2022, todas las hectáreas juntas | Son los años con primera cifra, y se compara primera con primera. Con los cierres de 2017 a 2022, lo usual de Lima de setiembre a diciembre sale igual: 30,3 t/ha |
 | La cifra de cierre manda en cuanto sale | La primera puede estar muy mal. Se paga que la pantalla puede quitar la cifra en febrero y volver a ponerla un año después |
 | No se exige nada a un año de noches normales | Si baja sin calor, no es culpa de la regla. Se paga que la frase fija de «En el Perú» tiene que decir que eso también pasa |
-| Se retira sola, sin esperar a quien valida | Dejar de decir es lo prudente. Volver a poner la cifra con otra pérdida sí pide su firma |
+| Se retira sola, sin esperar a quien valida | Dejar de decir es lo prudente. Volver a ponerla pide su firma |
+| Puede quitar una cifra buena: cerca de 1 vez en 5 | Sin calor, Lima se mueve unos 12 puntos de un año a otro, y una pérdida verdadera de 21 % se vería como menos de 10. Es el error más barato (lo midió quien valida) |
 | Una cosecha de 4 a 90 t/ha se cree | Fuera de ahí es otra unidad o columna, y la fuente sale con su falla. Diciembre de 2024, 54, pasa: está mal, y así lo publicó el ministerio |
 
 Comprobado con el boletín de verdad: se le quitaron a la historia setiembre y octubre de 2026, los volvió a leer de la página y las 24 cifras salieron iguales.
@@ -255,7 +282,17 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 | Se acepta que la NASA corrija todas las semanas de una vez (`junta(…, reescritas=1.0)`) | El 17 de agosto de 2026 rehízo desde el 1 de julio. Si un día las corrige mal, entran: quedan anotadas en `revisiones.csv` |
 | La última semana de MERRA-2 cambia al pasar a GEOS-IT, hasta 1 °C | En los años que no vieron, los dos fallan lo mismo (0,9 °C) |
 
-**Una vez al año, a mano:** cuando el SENAMHI alargue el PISCOt, `aprende` vuelve a hacer la receta. Hasta entonces sirve la de 2012 a 2025.
+**Cuando el SENAMHI publique otro PISCOt, a mano:** los lunes la ronda le pregunta a figshare si ya salió uno más largo y lo dice en su registro. No es cada año: el que llega a 2020 salió en mayo de 2023 y el que llega a 2025, en diciembre de 2026.
+
+**La receta aguanta la espera.** Error en 2025, en °C (raíz del error cuadrático medio de todos los distritos), según hasta qué año aprendió:
+
+| Aprendió de 2012 a | Mínima | Mínima, valles de Lima | Máxima | Máxima, valles de Lima |
+|---|---|---|---|---|
+| 2017 | 0,96 | 0,78 | 1,14 | 1,17 |
+| 2021 | 0,89 | 0,75 | 1,10 | 1,17 |
+| 2024 | 0,85 | 0,74 | 1,09 | 1,13 |
+
+Siete años sin aprender le quitan una décima. Por eso volver a hacerla sigue a mano: cambia cifras firmadas, y quien valida las mira antes.
 
 ### Decision red team
 
@@ -279,4 +316,7 @@ python -m enso.cadenas.cultivos limites CARPETA SALIDA
 `CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
 Para `siembras`, los Excel van en `boletines/AAAA-MM.xlsx` y `anuarios/AAAA.xls`, con `siea-origen.csv.gz` al lado.
 `aprende` usa además `clima-temperatura-pisco[-alimento].csv.gz`, lo ya entregado de lluvia y temperatura estimada, `cultivos-siembras.csv.gz`, `clima-provincias-servibles.csv` y `siea-origen.csv.gz`. `limites`, lo que lee la ronda.
-`imerg.npz` lo arma `python -m enso.cadenas.cultivos_rapida CARPETA`. **Falta un programa que arme `temperatura.npz` solo.** Hace falta una vez al año, no para la ronda.
+`imerg.npz` lo arma `python -m enso.cadenas.cultivos_rapida CARPETA`, y `temperatura.npz`, `python -m enso.cadenas.cultivos_piscot CARPETA`. Los dos piden `h5py` (`requirements-estaciones.txt`) y ninguno hace falta para la ronda.
+
+`cultivos_piscot` busca en figshare la edición más larga, baja 2,4 GB y comprueba la huella de cada archivo; luego los aeropuertos, MERRA-2 y GEOS-IT. Con lo ya bajado tarda unos cuatro minutos. Corrido el 1 de enero de 2027 dio lo mismo
+que lo hecho a mano en cada uno de los 1 891 distritos y 782 semanas, y `aprende` sacó la misma receta, letra por letra.
