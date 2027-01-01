@@ -289,8 +289,20 @@ Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con
 | Que sube más en lo que no se guarda (5,9 %) que en lo que se guarda (1,9 %) | 3,9 (1,7 a 6,2) de diferencia | 1,6 y 5,0 | 5,1 |
 | La cifra de los cinco del tablero | 6,5 | 2,1 y 10,9 | 13,3 |
 
-Las dos fallaron por arriba, y la primera por una décima. El límite estaba escrito: no se mueve después de ver. La de lo que se guarda se vuelve a preguntar con 2027, pidiendo solo 1,6 o más. En los cinco, 2026 no se
-parece a ningún año de antes, sobre todo la papa y la zanahoria: lo que se midió hasta 2025 se queda corto.
+Las dos fallaron por arriba, y la primera por una décima. **El techo estaba mal puesto, y es culpa de cómo se escribió la pregunta:** una frase que dice «o más» no se cae porque suba más, y un año solo, sin que haya
+nada, ya se mueve más que los siete de donde salió ese techo. Pero estaba escrito, y no se mueve después de ver. En los cinco, 2026 no se parece a ningún año de antes, sobre todo la papa y la zanahoria.
+
+**La apuesta de 2027, escrita el 1 de enero de 2027, antes de cualquier dato de ese año** ([`menos_llega_apuesta.py`](../../../python/enso/cadenas/menos_llega_apuesta.py)). De enero a octubre, por cada 10 % menos que llega:
+
+| | Tiene que dar | Por qué esa raya | De 2019 a 2026 |
+|---|---|---|---|
+| Las 25 | 1,4 o más | Si no hay nada, un año solo la pasa 1 de cada 40 veces | de 3,4 a 6,7 |
+| Lo que no se guarda menos lo que se guarda | 2,6 o más | Igual | de 2,8 a 5,1 |
+| Los cinco | 3,7 o más | Igual | de 4,3 a 13,3 |
+
+* **Solo piso, sin techo.** Los ocho años de antes la habrían pasado, y se sabía al escribirla: por eso solo vale 2027.
+* **Si las 25 no pasan, su frase sale de la pantalla** y de las otras dos no se dice nada. Si pasan, cada una de las otras se gana sola, siempre como `asociacion`.
+* **Se abre una vez, el 8 de noviembre de 2027.** Antes, el programa no lee los datos.
 
 **Los otros tres aceleradores no se ven:** que ya viniera faltando (0,2, entre −1,6 y 1,9), lo que falta contra lo que sobra (−0,8, entre −2,2 y 0,5), y que falten muchas a la vez (−0,9, entre −1,7 y 0,0).
 
