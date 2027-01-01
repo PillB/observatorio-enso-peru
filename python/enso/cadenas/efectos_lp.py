@@ -143,9 +143,10 @@ def _inversa(m: np.ndarray) -> np.ndarray:
     return np.linalg.pinv(m, rcond=1e-10, hermitian=True)
 
 
-def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: int) -> Parte:
-    """El efecto es el de la primera columna de ``x``. ``y`` ya viene sin efectos fijos; a ``x`` se le quitan aquí, sin armar la matriz limpia: en la prueba
-    de azar esto se repite miles de veces."""
+def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: int, combina: Optional[np.ndarray] = None) -> Parte:
+    """El efecto es el de la primera columna de ``x``, o la suma de las columnas que diga ``combina``. ``y`` ya viene sin efectos fijos; a ``x`` se le quitan
+    aquí, sin armar la matriz limpia: en la prueba de azar esto se repite miles de veces."""
+    combina = np.eye(1, x.shape[1])[0] if combina is None else combina
     en_base = t.base.T @ x
     inversa = _inversa(x.T @ x - en_base.T @ en_base)
     coef = inversa @ (x.T @ y)
@@ -155,10 +156,10 @@ def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: in
 
     resto = y - limpia_por(coef)
     libres = len(y) - t.base.shape[1] - x.shape[1]
-    suma = limpia_por(inversa[0]) * resto * np.sqrt((len(y) - 1) / max(libres, 1))
+    suma = limpia_por(inversa @ combina) * resto * np.sqrt((len(y) - 1) / max(libres, 1))
     aporte = np.zeros((semanas, grupo.max() + 1))
     np.add.at(aporte, (t.semana, grupo[t.unidad]), suma)
-    return Parte(t.h, float(coef[0]), aporte, len(y))
+    return Parte(t.h, float(coef @ combina), aporte, len(y))
 
 
 def respuesta(p: Panel, ts: Optional[Mapping[int, Tramo]] = None, rezagos: Sequence[int] = ()) -> dict[int, Parte]:
@@ -169,6 +170,19 @@ def respuesta(p: Panel, ts: Optional[Mapping[int, Tramo]] = None, rezagos: Seque
         x = np.hstack([columnas_causa(p.causa, t, p.aislada), columnas_resultado(p.resultado, t, rezagos)])
         salen[h] = parte(t, y, x, p.grupo, len(p.resultado))
     return salen
+
+
+def de_una_vez(p: Panel, pesos: Mapping[int, float]) -> Medida:
+    """La misma medida por otro camino: una sola regresión con la causa de esta semana y de las 12 anteriores. Con ``desde`` explica el cambio de una semana
+    a otra y suma los coeficientes. Solo mide hacia adelante."""
+    cambio = p if p.desde is None else p._replace(resultado=np.diff(p.resultado, axis=0, prepend=np.nan), desde=None)
+    t = tramo(cambio, 0)
+    dentro = t.semana >= DESPUES
+    t = Tramo(0, t.semana[dentro], t.unidad[dentro], t.raiz[dentro], base_de([f[t.semana, t.unidad][dentro] for f in p.fijos], t.raiz[dentro]))
+    x = np.concatenate([p.causa[t.semana - k, t.unidad] for k in range(DESPUES + 1)], axis=1) * t.raiz[:, None]
+    por_rezago = np.array([pesos.get(k, 0.0) if p.desde is None else sum(w for h, w in pesos.items() if h >= k) for k in range(DESPUES + 1)])
+    combina = np.kron(por_rezago, np.eye(1, p.causa.shape[2])[0])
+    return junta({0: parte(t, resultado_de(cambio, t), x, p.grupo, len(p.resultado), combina)}, {0: 1.0})
 
 
 def _varianza(aporte: np.ndarray) -> float:
