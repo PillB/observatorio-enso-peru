@@ -446,9 +446,12 @@ cuadro 1.202; la regla se escribió antes de abrirlos):
 | Octubre a diciembre | 385 | 356 | 462 | +30 % |
 
 * **La cosecha vino antes.** Con las hectáreas sale igual: 48 % más de enero a abril y 26 % menos de julio a setiembre. Eso quita la contradicción.
-* **No prueba que por eso costara el doble,** y la pantalla no lo dice. En marzo y abril ya costaba 1,45 y 1,63 veces lo usual, con 44 % más de cosecha. A ese mercado entró solo 6,5 % menos de julio a setiembre que en 1995 a 1997: ni con la cifra más alta de los
+* **Firmado, y va en la fila de la papa de «El Niño en 2027»:** «En 1998 el país cosechó algo más de papa que en 1997, pero vino antes: de enero a abril, 45 % más; de julio a setiembre, 27 % menos. La cosecha sola no lo explica: en Lima ya estaba cara
+  desde marzo.» K24 compara cada cifra con sus toneladas, y «desde marzo» con la tira de precios.
+* **No prueba que por eso costara el doble.** En marzo y abril ya costaba 1,45 y 1,63 veces lo usual, con 44 % más de cosecha. A ese mercado entró solo 6,5 % menos de julio a setiembre que en 1995 a 1997: ni con la cifra más alta de los
   estudios alcanza para más de un tercio. Y en once años de ahora (2013, 2014 y 2018 a 2026) cosechar menos en esos meses no va con papa más cara.
 * **Lo de más fue lejos de Lima:** en el año, La Libertad 93 % más y Cajamarca 30 % más; Huánuco 14 % menos y Junín 6 % menos. Los departamentos que hoy dan la papa de Lima, pesados por lo que mandan, quedan iguales (−0,5 %).
+* **La Libertad se duplica y nadie lo explica.** Si todo lo suyo de más (164 mil t) fuera de enero a abril y no fuera cierto, esos meses quedarían en 26 % más y no en 45 %. La cosecha vino antes de todos modos, y de julio a setiembre no cambia.
 * **No venía cara:** de julio a setiembre de 1997 costaba de 1,19 a 1,27 veces lo usual. Pero 1995 fue muy barato, y el «más del doble» se apoya en él: contra 1997 solo es casi el doble (1,9).
 * **Sin dato:** la cosecha por mes de cada departamento, así que no se puede decir si falló la costa. En junio y julio el INEI nombra lugares de la sierra.
 

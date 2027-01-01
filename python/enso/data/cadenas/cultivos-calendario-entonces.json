@@ -258,6 +258,34 @@
      "ha": -7
     }
    ]
+  },
+  "meses": {
+   "alimento": "papa",
+   "ano": "1998",
+   "da": [
+    {
+     "de": 1,
+     "a": 12,
+     "antes": 2397.1,
+     "ese": 2589.3
+    },
+    {
+     "de": 1,
+     "a": 4,
+     "antes": 862.3,
+     "ese": 1250.5
+    },
+    {
+     "de": 7,
+     "a": 9,
+     "antes": 274.0,
+     "ese": 200.8
+    }
+   ],
+   "fuente": {
+    "institucion": "INEI, informes mensuales de 1998 y 1999, cuadro 1.202",
+    "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0129/C1-202.htm"
+   }
   }
  }
 }
