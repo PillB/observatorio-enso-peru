@@ -3151,7 +3151,7 @@
   "puntos": true,
   "minimo": 0,
   "pieNivel": "Apoyado en una fuente publicada. El [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md) llama alta a un alza de la canasta de 10 % o más en un mes. 5 %, la mitad, es juicio nuestro. No descuenta la estación, como sí hace el [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf). Contra la historia: en 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,88 y 19 de cada 20, de 5,53. Con esta propuesta, el nivel habría sido medio o alto en 7 de cada 100, y alto, en menos de 1.",
-  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 0,82 y 19 de cada 20, de 2,16: quedan 0,75 y 2 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 2,7 y 19 de cada 20, de 4,8: quedan 3 y 5 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 3,91 y 19 de cada 20, de 8,15: quedan 4 y 7 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 0,82 y 19 de cada 20, de 2,16: quedan 0,75 y 2 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 2,7 y 19 de cada 20, de 4,8: quedan 3 y 5 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 3,95 y 19 de cada 20, de 8,15: quedan 4 y 7 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
  },
  "alimentos-suben-10": {
   "nombre": "Alimentos que suben 10 % o más",
@@ -3251,8 +3251,8 @@
   "peor": "sube",
   "base": "historia",
   "nivel": [
-   66,
-   96
+   73,
+   99
   ],
   "cambio": {
    "semana": [
@@ -3264,14 +3264,14 @@
     50
    ],
    "ano": [
-    30,
+    40,
     50
    ]
   },
   "puntos": true,
   "minimo": 0,
-  "pieNivel": "Calculado con su propia historia. Siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas. En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 66,2 y 19 de cada 20, de 96,4; redondeado, 66 y 96. Lo más alto fue 212 (8 feb 2026).",
-  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 12,2 y 19 de cada 20, de 36,8: quedan 10 y 40 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 27,3 y 19 de cada 20, de 66,7: quedan 25 y 50 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 30,6 y 19 de cada 20, de 69,8: quedan 30 y 50 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+  "pieNivel": "Calculado con su propia historia. Siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas. Cada variedad cuenta según sus toneladas de 2025. En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 72,5 y 19 de cada 20, de 98,7; redondeado, 73 y 99. Lo más alto fue 206 (8 feb 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 10,9 y 19 de cada 20, de 43,3: quedan 10 y 40 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 23,1 y 19 de cada 20, de 76,4: quedan 25 y 50 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 38,2 y 19 de cada 20, de 77,9: quedan 40 y 50 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
  },
  "precios-lima-anual": {
   "nombre": "Alza de todos los precios en un año, Lima",

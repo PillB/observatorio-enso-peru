@@ -20,7 +20,7 @@ EL_29 = datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc)
 DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
 ESTILOS = ["actual", "informe", "prensa", "control", "senal", "fichas"]
 PERIODOS = ["temporada", "mes", "semana", "hoy"]
-PERIODO_DICHO = {"temporada": "Desde el 1 nov", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
+PERIODO_DICHO = {"temporada": "Total", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
 PLEGADAS = [[], ["afuera"], ["mapa"], ["adentro"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]]
 TEMAS = ["enfermedades", "inundacion", "huaicos", "servicios", "sanitario"]
 #: Cambios de sobra para que «Vista personal» no entre junto al titular.
@@ -96,6 +96,23 @@ def test_cada_diseno_con_cada_estilo_se_aplica_entra_y_no_pisa_nada(abre, reques
     page = _abre(abre, dia_29, request, ancho, alto)
     cruce = list(enumerate(itertools.product(DISENOS, ESTILOS)))
     _revisa(page, [_vista(diseno=d, estilo=e, marcas=(i + i // 6) % 2 == 0, plegadas=PLEGADAS[i % 7], periodo=PERIODOS[(i + i // 6) % 4], modo="dark" if (i // 2) % 2 else "light") for i, (d, e) in cruce], ancho)
+
+
+ANGOSTAS = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-kpi-dos')].flatMap((e) => {
+  const caja = (x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); }, pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4;
+  const dos = e.querySelector('.tb-dos').getBoundingClientRect(), b = e.querySelector('.tb-num > b'), que = [...e.querySelectorAll('.tb-que, .tb-lejos')].map(caja).filter((r) => r.width > 1.5);
+  return [pisa(caja(b), dos) && `${b.textContent} debajo de sus columnas`, que.some((r) => pisa(r, dos)) && `el nombre de ${b.textContent} debajo de sus columnas`, que.some((r) => r.height > 5 * parseFloat(getComputedStyle(e.querySelector('.tb-que')).fontSize)) && `el nombre de ${b.textContent} en más de tres renglones`].filter(Boolean); })"""
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 600), (1366, 768), (1536, 730), (1920, 1080)])
+def test_en_cinco_tiras_el_numero_el_nombre_y_sus_columnas_no_se_pisan(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
+    """En una tira la tarjeta tiene 122 px: el nombre salía de a una letra por renglón, y el número quedaba debajo de «2 meses»."""
+    page = _abre(abre, dia_29, request, ancho, alto, letra)
+    for diseno in ("temas", "tira"):
+        _revisa(page, [_vista(diseno=diseno, periodo="temporada", modo="light")], ancho)
+        assert page.locator(".tb-hoja:not([hidden]) .tb-kpi-dos").count() >= 8
+        assert page.evaluate(ANGOSTAS) == [], diseno
 
 
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])

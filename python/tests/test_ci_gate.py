@@ -217,7 +217,7 @@ def test_only_a_job_that_writes_gets_permission_to_write():
 
 def test_the_tool_that_publishes_the_site_has_a_version():
     """La acción de Cloudflare está fija por su commit, pero ella instala Wrangler, y sin versión trae el último."""
-    steps = [s for p in FLUJOS for job in yaml.safe_load(p.read_text(encoding="utf-8"))["jobs"].values() for s in job["steps"]
+    steps = [s for p in FLUJOS for job in yaml.safe_load(p.read_text(encoding="utf-8"))["jobs"].values() for s in job.get("steps", [])
              if s.get("uses", "").startswith("cloudflare/wrangler-action@")]
     assert steps and all(re.fullmatch(r"\d+\.\d+\.\d+", s["with"].get("wranglerVersion", "")) for s in steps)
 
