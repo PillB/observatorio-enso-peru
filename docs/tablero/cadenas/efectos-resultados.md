@@ -16,6 +16,10 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D8 | 31 dic, 19:31 | El resultado de E7. Nada de E1 ni de E2 | Lo que no debe moverse en E2 son cinco alimentos de fábrica o de afuera (fideos, azúcar, lenteja, aceite y arroz), uno por alimento medido, y no dos. El 2019 lleva sus propias partes por origen, solo para descontar las semanas de antes de enero de 2020. En IMERG, los percentiles son de 1998 a 2020, que es lo que hay | El diseño necesita un placebo por alimento; lo demás no lo decía |
 | D9 | 31 dic, 19:33 | El resultado de E7 y el de E2. Nada de E1 ni de E9 | En E1, la lluvia que no debe mover nada es la de una provincia que no manda papa, de un departamento sin ninguno de los orígenes, con las horas de viaje a Lima más parecidas (`rutas-a-lima.csv`); una por origen, sin repetir | El diseño decía «a la misma distancia» sin decir cómo se elige |
 | D10 | 31 dic, 19:33 | Lo mismo | E9 junta los cinco alimentos: 2 % o más de lo que llega, cada alimento con el mismo peso. «Lluvia en la ruta» es lluvia dañina en alguna provincia que cruza la ruta usual, con el campo de origen sin lluvia dañina. La del campo se descuenta. Aquí entran los valles secos de la costa: lo que se mide es su camino | El diseño no decía qué alimentos ni qué ruta: las rutas llegaron hoy |
+| D11 | 31 dic, 23:31 | Los resultados de E7, E2 y E1. Nada de E9 | En E9, lo que no debe mover nada es la lluvia dañina en el camino de otro origen, que no comparte ninguna provincia con el suyo y dura lo más parecido. La lluvia del camino propio y la del campo se siguen descontando | El diseño no le daba a E9 su prueba de lo que no debe moverse |
+| D12 | 31 dic, 23:31 | Lo mismo | Un vínculo cuyo rango de 95 % incluye el cero se entrega como `no-se-ve`, con lo más grande que todavía podría ser | El documento de la pantalla ganó esa palabra después del diseño. Antes salía como `asociacion` y eso decía de más |
+| D13 | 31 dic, 23:36 | Los resultados de E7, E2, E1 y E9 | Una causa que nunca ocurre, o una semana de lluvia sin dato, detienen la cuenta. La última semana de una serie que trae un solo día por semana se lee entera | En E9 la segunda fuente de lluvia daba **cero exacto, con un rango de cero a cero**, y eso pasaba la prueba de «dos caminos dan lo mismo». Una regla compartida, nueva, borraba la última semana del satélite y con ella la cantidad de daño. Lo ya abierto (E1, E2 y E7) se calculó antes de esa regla y vuelve a salir igual |
+| D14 | 31 dic, 23:45 | Lo mismo, y 2026 en E7 | E7 no se repite usando la lluvia como empujón del precio mayorista, que es lo que prometía el diseño | En E2 la lluvia no mueve el mayorista (0,1, con un error de 6,4): es un empujón que no empuja, y dividir por él da cualquier número. En su lugar, Validación miró las 179 bajas que llegaron con más toneladas: 1,23 (0,61 a 1,85) |
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
@@ -26,6 +30,7 @@ La tabla del diseño dice qué caída pasaría **una** prueba. Para la palabra `
 | E1, papa, semanas 0 y 1, % de una semana normal | −15 | −19,5 | **−23,5** |
 | E2, toneladas, si toda la oferta estuviera bajo lluvia dañina | −13 | −18 | **−20** |
 | E2, precio, igual | +26 % | +38 % | **+55 %** |
+| E9, lluvia en el camino con el campo seco (36 salidas, 19 episodios; 1 000 repartos, sin el verdadero) | −16 | −21 | sin calcular |
 
 Lo esperado era de −10 a −40 %: solo la mitad más fuerte puede llegar a llamarse `efecto`.
 
@@ -40,19 +45,105 @@ Papa yungay, cebolla roja, limón, tomate y zanahoria, de enero de 2019 a diciem
 
 | | S/ por cada S/ 1 | Rango de 80 % | Rango de 95 % | Esa misma semana | Antes de la causa | Palabra |
 |---|---|---|---|---|---|---|
-| **Alzas** | 1,06 | 0,83 a 1,29 | 0,72 a 1,40 | 0,80 | −0,18; dos semanas sobresalen: **no pasa** | `asociacion` |
-| **Bajas** | 1,13 | 0,79 a 1,48 | 0,59 a 1,67 | 0,59 | −0,16; ninguna sobresale | `asociacion`; candidata a `efecto` si pasa 2026 y Validación la firma |
+| **Alzas:** soles que sube el puesto | 1,06 | 0,83 a 1,29 | 0,72 a 1,40 | 0,80 | El puesto ya venía subiendo, 0,18; dos semanas sobresalen: **no pasa** | `asociacion` |
+| **Bajas:** soles que baja el puesto | 1,13 | 0,79 a 1,48 | 0,59 a 1,67 | 0,59 | El puesto venía **subiendo**, 0,16; ninguna semana sobresale | **`efecto`**, firmado por Validación el 1 de enero de 2027 hasta el 30 de junio |
+| Bajas, con 2026 dentro: la cifra que se publica | **1,12** | 0,82 a 1,42 | 0,58 a 1,66 | | | |
 
-* **No se ve que suba más de lo que baja.** La diferencia a 3 semanas es −0,07 (−0,66 a 0,52). Descarta que de un alza pase S/ 0,52 más que de una baja, o más; no descarta diferencias menores. A 1 y 6 semanas tampoco se ve.
+**En 2026**, que no se había mirado, Validación midió 0,82 en bajas (podía salir de 0,27 a 1,99) y 1,08 en alzas (de 0,49 a 1,64). Las dos pasan. Con las campañas de los cinco alimentos
+barajadas juntas, en 265 repartos las bajas nunca dieron más de 0,31. Ese año ya se gastó: ninguna versión nueva de E7 puede usarlo como prueba.
+
+* **No se ve que suba más de lo que baja, ni al revés.** La diferencia a 3 semanas es −0,07 (−0,66 a 0,52). Una es `efecto` y la otra no por **una** prueba, no porque la tienda pase mejor las bajas.
 * **Tarda poco.** Más de 80 % pasa dentro de la semana siguiente. Contado por visitas de lunes, miércoles y viernes, la mitad se ve el mismo día.
-* **Por qué las alzas no llegan a `efecto`.** En las seis semanas antes de un alza del mayorista, el consumidor ya venía subiendo, cerca de S/ 0,20 por cada S/ 1. No es un defecto de la cuenta: con el precio mayorista verdadero y una tienda inventada que no se adelanta, sale cero. Algo mueve a los dos, o el consumidor se entera antes.
-* **Lo que no debe moverse no se mueve:** fideos, azúcar, lenteja, aceite y arroz, +0,03 y −0,05. **En el Callao** sale 0,74 y 1,00, dentro del rango.
-* **Una tienda que pasa más de S/ 1** no es un error: cobra también lo que se malogra. En el limón, 1,30 en alzas y 1,68 en bajas.
+* **El 1,12 puede estar algo alto.** El puesto venía subiendo antes de una baja: parte de lo que baja después puede ser un pico que se deshace.
+* **Por qué las alzas no llegan a `efecto`.** El consumidor ya venía subiendo antes del alza, cerca de S/ 0,20 por cada S/ 1. No es un defecto de la cuenta: con el precio mayorista
+  verdadero y una tienda inventada que no se adelanta, sale cero. Algo mueve a los dos, o el consumidor se entera antes.
+* **Lo que no debe moverse no se mueve:** fideos, azúcar, lenteja, aceite y arroz, 0,03 y 0,05. **En el Callao** sale 0,74 y 1,00, dentro del rango.
+* **Una tienda que pasa más de S/ 1** no es un error: cobra también lo que se malogra.
 
-| Alimento | Alzas | Bajas |
-|---|---|---|
-| Papa | 0,94 (0,63 a 1,24) | 0,84 (0,60 a 1,08) |
-| Cebolla | 0,91 (0,53 a 1,29), no pasa la prueba de antes | 0,64 (0,32 a 0,96) |
-| Limón | 1,30 (1,05 a 1,56), no pasa la prueba de antes | 1,68 (1,40 a 1,97), no pasa la prueba de antes |
-| Tomate | 1,16 (0,86 a 1,46) | 1,08 (0,82 a 1,34) |
-| Zanahoria | 1,17 (0,63 a 1,71) | 1,46 (0,61 a 2,31), no pasa la prueba de antes |
+### Una cifra no sirve para los cinco
+
+Las diferencias entre alimentos no son azar (Validación: menos de una vez en 10 000). Por eso lo probado es **el promedio de los cinco**, y nunca va en la línea de uno solo.
+
+| Alimento | Alzas, misma semana | Alzas, solo | Bajas, misma semana | Bajas, solo |
+|---|---|---|---|---|
+| Papa | 0,87 | 0,94 | **0,78** | 0,84 |
+| Cebolla | 0,85 | 0,91 * | 0,64 | 0,64 |
+| Limón | 1,29 | 1,30 * | 1,65 | 1,68 * |
+| Tomate | 1,15 | 1,16 | 1,06 | 1,08 |
+| Zanahoria | 1,17 | 1,17 | 1,42 | 1,46 * |
+
+«Misma semana» compara el alimento con los otros cuatro en esa semana, descontando lo que hizo el mayorista de los otros. «Solo» lo compara consigo mismo en otras semanas. * No pasa la prueba de antes.
+
+**En las bajas de la papa defiendo 0,78 y no 0,84.** Es la misma comparación que la cifra principal, y descuenta lo que esa semana movió a todos a la vez (un feriado, un paro). Validación obtiene 0,58 con
+la misma semana y 0,73 sin ella; su cuenta no descuenta el mayorista de los otros cuatro. Dicho con honestidad: **entre 0,6 y 0,8, según la cuenta**, y ninguna está probada aparte.
+
+### Un episodio suelto se aparta mucho del promedio
+
+De 2019 a 2025, 111 alzas de 15 % o más en cuatro semanas, una fila por episodio, en su semana más alta. Lo que había subido el puesto por cada S/ 1: **la mitad, menos de 0,71; 8 de cada 10, entre −0,26 y 1,59**.
+En bajas (103): 0,53, entre −0,03 y 1,06. Y lo que «falta» por pasar casi no dice qué hará el puesto en las tres semanas siguientes: explica 5 de cada 100 partes de lo que cambia (10 en las alzas).
+Por eso la pantalla no puede decir «todavía falta tanto» de un alimento. Es una descripción hecha después de ver el resultado, a pedido de quien diseña la pantalla.
+
+## E2 · De la lluvia dañina en los campos a lo que llega y cuesta en Lima
+
+Papa, cebolla, limón, tomate y zanahoria, de 2020 a 2025; 11 episodios con 10 % o más de la oferta de un alimento bajo lluvia dañina. Promedio de la semana de la lluvia y la siguiente, **si todos los campos de ese alimento estuvieran bajo esa lluvia**:
+
+| | Cifra | Rango de 80 % | Rango de 95 % | Al azar sale algo así | Con el satélite | Palabra |
+|---|---|---|---|---|---|---|
+| Toneladas, % de una semana normal | −0,6 | −7,0 a 5,7 | −12,2 a 10,9 | 86 de cada 100 | 4,1 (−21,3 a 29,6) | `no-se-ve` |
+| Precio al por mayor, % | 0,1 | −9,3 a 10,4 | −16,3 a 19,6 | 99 de cada 100 | 28 (−20 a 105) | `no-se-ve` |
+
+* **Qué descarta:** que llegue más de 13 % menos, o que el precio suba más de 20 %, con toda la oferta bajo esa lluvia. Como la papa suele tener 16 % de su oferta ahí en una semana así, para Lima eso es cerca de 2 % de toneladas y 3 % de precio.
+* **Qué no descarta.** Una caída más chica. Ni una lluvia que pase de lo visto: en la papa, lo más fue 63 % de la oferta.
+* **El tomate no entra en la respuesta.** Llega de valles donde casi nunca cae lluvia dañina: lo más fue 0,2 % de su oferta. Para él no es «no se ve», es que no se puede medir.
+* **Una pista, no un resultado.** La semana de la lluvia da −12,1 (−32,7 a 8,5) y la siguiente, +10,8 (1,3 a 20,4): como si la carga llegara una semana tarde. Se vio después de abrir el resultado, entre 13 semanas.
+* **El precio de antes.** Comparado con la semana anterior a la lluvia, en las cinco previas estaba 7 % más alto (−17 a 32): la base sobre la que se mide también se mueve.
+* **La lluvia que se usa se equivoca de semana** ([más abajo](#las-dos-lluvias-no-se-parecen)). Un error así empuja la cifra hacia cero: el efecto verdadero puede ser mayor que el medido.
+
+## E1 · De la lluvia dañina a la papa que sale de cada provincia
+
+Ocho provincias, de 2018 a 2025, 18 episodios. **−5,2 % de una semana normal** (80 %: −11,4 a 1,0; 95 %: −16,5 a 6,1); al azar sale algo así 19 de cada 100 veces: `no-se-ve`.
+
+* **Qué descarta:** que la provincia mande más de 17 % menos en esas dos semanas.
+* Antes de la lluvia no pasa nada (0,1), y la lluvia de provincias que no mandan papa, tampoco (1,0; −15,8 a 17,8).
+* **Con el satélite sale −22,7 (−44,4 a −1,0)**, con solo 11 semanas de lluvia dañina. Con otras cantidades de daño, −4,9 y −5,5. Quitando de a un episodio, año o lugar, entre −8,5 y −1,1.
+
+## E9 · Lluvia dañina en el camino, con el campo seco
+
+36 salidas (un alimento desde una provincia), 439 semanas de una salida con lluvia dañina en alguna provincia del camino y nada en el campo, 17 episodios con toneladas. **−6,0 % de lo que suele mandar**
+(80 %: −12,0 a 0,0; 95 %: −15,7 a 3,7); al azar sale algo así 18 de cada 100 veces: `no-se-ve`.
+
+* **Qué descarta:** que ese origen mande más de 16 % menos en esas dos semanas.
+* La lluvia en el camino de otros no lo mueve: 0,5 (−7,0 a 8,0). En las semanas previas, −3,2 (−10,7 a 4,2). Quitando de a uno, entre −8,2 y −3,6. Con otras cantidades de daño, −7,0 y −2,6.
+* Con el satélite sale −15,2 (−26,9 a −3,5). No es una confirmación: ver lo que sigue.
+
+## Las dos lluvias no se parecen
+
+La fuente principal es PISCO y se eligió antes de mirar. Con el satélite IMERG, E1 y E9 daban caídas fuertes (−22,7 y −15,2), y antes de creerlas se buscó por qué. **Todo esto se hizo después de ver esos resultados.**
+
+| Semanas de lluvia dañina, 8 provincias de papa | PISCO | IMERG | En las dos |
+|---|---|---|---|
+| 1998 a 2004 | 64 | 170 | 35 |
+| 2005 a 2011 | 71 | 39 | 11 |
+| 2012 a 2017 | 74 | 39 | 14 |
+| 2018 a 2025, la muestra | 94 | **26** | 11 |
+
+El satélite ve cada vez menos lluvia ahí (14, 12 y 9 mm por semana en los tres tramos); PISCO no cambia. Un corte calculado con toda la historia le deja en la muestra solo las semanas más extremas. Dándole **tantas semanas dañinas
+por provincia como a PISCO**, las más lluviosas suyas de esos mismos años:
+
+| | PISCO | IMERG, con las mismas semanas | Solo donde las dos coinciden |
+|---|---|---|---|
+| E1, papa | −5,2 (−16,5 a 6,1) | −2,5 (−17,9 a 12,8) | −6,9 (−22,7 a 8,9) |
+| E9, camino | −6,0 (−15,7 a 3,7) | **+2,7** (−7,8 a 13,2) | −7,4 (−25,0 a 10,3) |
+
+* **La caída del satélite no se sostiene.** Salía de pocas semanas muy extremas, elegidas por una fuente que cambió con los años.
+* Aun así, coinciden en 31 de 85 semanas de E1. Si ninguna ve bien la lluvia dañina, **ningún «no se ve» de aquí quiere decir «no hay»**. Los aparatos del SENAMHI en cada provincia serían una tercera fuente.
+
+## Los cierres de vía por lluvia: por qué no se intentan
+
+Datos contó, con el registro de Provías de 2018 a 2026, los cortes totales por lluvia, derrumbe o erosión en el camino usual a Lima de cada origen, separados por 4 semanas o más: **Arequipa 3, Huánuco 4,
+Huamanga 2, Zarumilla 3, Sullana 1, Chiclayo 1, Huancayo y Tarma ninguno.** Para `efecto` hacen falta 8. La cebolla, la papa y el limón no pueden pasar de `asociacion` por esta vía, con ningún método: **no lo vuelva a intentar hasta que
+haya más episodios.** Por departamento son muchos más (Huánuco 28, La Libertad 26), pero casi todos en caminos locales que no llevan carga a Lima.
+
+* Solo llegan a 8 Moyobamba (16) y Pucallpa (14): plátano y arroz de la selva, que no están entre los cinco.
+* En ese registro faltan las vías concesionadas antes de 2023, que son casi toda la Panamericana cerca de Lima y la Carretera Central. `fin` es cuando la vía quedó como antes, no cuando volvieron a pasar los camiones: no sirve de duración.
+* Los cortes por protesta en esos mismos caminos sí alcanzan: Moyobamba 17, Arequipa 13, Zarumilla 12, Huánuco 11, Huamanga 8. Son los de E4.

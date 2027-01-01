@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import csv
 import gzip
-from datetime import date
+from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Mapping, NamedTuple, Optional, Sequence
 
@@ -49,16 +50,17 @@ def muestra(antes: int = 0, desde: date = PRIMERA, hasta: date = ULTIMA) -> Mues
     return Muestra(a, n, calendario(a, n))
 
 
-def lee_solo(ruta: Path, claves: Iterable[tuple[str, str]]) -> Vista:
-    """Las series pedidas de un archivo grande, sin pasar por las demás. Lo de 2026 no se lee."""
-    pide = set(claves)
+def lee_solo(ruta: Path, claves: Iterable[tuple[str, str]], hasta: date = ULTIMA) -> Vista:
+    """Las series pedidas de un archivo grande, sin pasar por las demás, hasta el domingo de la semana ``hasta``. Lo de 2026 no se lee si no se pide. Cortada en
+    un domingo, la última semana está entera aunque la serie traiga un solo día (la lluvia, con fecha de lunes) o tres (el precio al consumidor)."""
+    pide, sigue = set(claves), hasta + timedelta(days=7)
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
-        filas = [(s, lugar, date.fromisoformat(d), float(v), date.fromisoformat(p)) for s, lugar, d, v, p in csv.reader(f)
-                 if (s, lugar) in pide and d <= f"{ULTIMA.year}-12-28"]
-    faltan = pide - {(s, lugar) for s, lugar, *_ in filas}
+        filas = sorted((p, s, lugar, d, v) for s, lugar, d, v, p in csv.reader(f) if (s, lugar) in pide and d < sigue.isoformat())
+    faltan = pide - {(s, lugar) for _, s, lugar, *_ in filas}
     if faltan:
         raise DatosNoSirven(f"{ruta.name} no trae {sorted(faltan)[:5]} ({len(faltan)} series): revise si la fuente les cambió el nombre")
-    return Tabla(filas, Uso.PUBLICAR).verdad()
+    # La última versión de cada día, aunque se publicara después.
+    return Tabla([(s, lugar, date.fromisoformat(d), float(v), min(date.fromisoformat(p), sigue - timedelta(days=1))) for p, s, lugar, d, v in filas], Uso.PUBLICAR).vista(sigue)
 
 
 # --- E7: del precio al por mayor al precio al consumidor -------------------------------------------------------------------
@@ -91,7 +93,9 @@ def _saltos(mayor: np.ndarray, bajas: bool) -> list[list[Episodio]]:
     return [[Episodio(a, b, (u,)) for a, b in episodios(hay[:, u])] for u in range(mayor.shape[1])]
 
 
-def _consumidor(datos: Path, m: Muestra) -> tuple[dict[str, np.ndarray], np.ndarray]:
+@lru_cache(maxsize=4)
+def _consumidor(datos: Path) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    m = muestra()
     nombres = {"Lima": [(f"precio-consumidor.{c}", LIMA) for c, _ in PAREJAS.values()], "Callao": [(f"precio-consumidor.{c}", CALLAO) for c, _ in PAREJAS.values()],
                "de fábrica": [(f"precio-consumidor.{x}", LIMA) for x in DE_FABRICA]}
     v = lee_solo(datos / "siea-precio-ciudad.csv.gz", [k for ks in nombres.values() for k in ks])
@@ -107,9 +111,12 @@ class Precios(NamedTuple):
 
 
 def precios(datos: Path, bajas: bool, solo: Optional[str] = None) -> Precios:
-    """Con ``solo``, un alimento contra sí mismo en otras semanas: no hay con quién compararlo en la misma, y los golpes se cuentan por campaña."""
+    """Alzas: soles que sube el puesto por cada sol que sube el mayorista. Bajas: soles que **baja**, para que las dos se lean igual.
+
+    Con ``solo``, un alimento contra sí mismo en otras semanas: no hay con quién compararlo en la misma, y los golpes se cuentan por campaña."""
     m = muestra()
-    consumidor, mayor = _consumidor(datos, m)
+    consumidor, mayor = _consumidor(datos)
+    consumidor = {k: v * (-1 if bajas else 1) for k, v in consumidor.items()}
     c, n = m.calendario, len(PAREJAS)
     peso = 1 / np.nanvar(np.diff(mayor, axis=0), axis=0)
     p = Panel(consumidor["Lima"], cambios(mayor, bajas), np.tile(peso / peso.mean(), (m.semanas, 1)), fijos(c, n), np.arange(n), -1)
@@ -135,8 +142,13 @@ def encargo_precios(datos: Path, bajas: bool, azar: Azar, solo: Optional[str] = 
     if solo is None:
         otros["sin comparar en la misma semana"] = p._replace(fijos=fijos(c, len(PAREJAS), False))
     suyos = min(saltos, key=len) if solo is None else saltos[list(PAREJAS).index(solo)]
-    return Encargo(p, {semana: 1.0}, -1 if bajas else 1, azar, suyos, {"alimentos de fábrica": p._replace(resultado=x.consumidor["de fábrica"])}, otros, c.anio,
+    return Encargo(p, {semana: 1.0}, 1, azar, suyos, {"alimentos de fábrica": p._replace(resultado=x.consumidor["de fábrica"])}, otros, c.anio,
                    list(PAREJAS) if solo is None else [solo])
+
+
+def saltos(datos: Path, bajas: bool) -> dict[str, list[Episodio]]:
+    """Los episodios de cada alimento."""
+    return dict(zip(PAREJAS, _saltos(precios(datos, bajas).mayor, bajas)))
 
 
 def suben_y_bajan(datos: Path, semanas: Sequence[int] = (1, 3, 6)) -> dict[int, Rango]:
@@ -165,7 +177,7 @@ def por_dias(datos: Path, bajas: bool) -> dict[int, Rango]:
     w = _visitas(lee_solo(datos / "siea-precio-lima.csv.gz", mayor), mayor, m, True)
     x, n = Calendario(*(np.repeat(y, len(VISITAS)) for y in m.calendario)), len(PAREJAS)
     peso = 1 / np.nanvar(np.diff(w, axis=0), axis=0)
-    p = Panel(c, cambios(w, bajas), np.tile(peso / peso.mean(), (len(c), 1)), fijos(x, n), np.arange(n), -1)
+    p = Panel(c * (-1 if bajas else 1), cambios(w, bajas), np.tile(peso / peso.mean(), (len(c), 1)), fijos(x, n), np.arange(n), -1)
     return {d: rango(x, libres_de(p)) for d, x in de_una_vez(p, {round(7 * k / len(VISITAS)): {k: 1.0} for k in range(DESPUES + 1)}).items()}
 
 
