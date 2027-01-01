@@ -55,15 +55,7 @@ const llueve = (x) => (c) => c.length === DOCE.length && c.every((v, m) => (yaFu
 const esLluvia = (l, x) => l === undefined || (deAlguien(l.fuente) && l.mm > 0 && deTres(l.caminos, llueve(x)) && l.usual?.length === DOCE.length && l.usual.every((v) => entero(v)));
 /** ``entonces``: la cosecha del país en esos dos años contra el anterior, y las hectáreas; en ``null`` si nadie las publicó. Son dos casos: no dice por qué. */
 const esCambio = (v) => Number.isInteger(v) && v >= -TODO;
-/** ``meses``, si el total del año esconde cuándo se cosechó: la frase firmada dice cada parte con la cifra que sale de sus toneladas. La del año va sin cifra si es menos de 10 %, porque con y sin un departamento dudoso salen dos.
- *  Lo que se cosechó no explica un precio él solo, y la frase lo dice. */
-const LOS_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'], ALGO = 10;
-const suCambio = ({ antes, ese }) => Math.round(TODO * (ese / antes - 1)), masOMenos = (v) => (v < 0 ? 'menos' : 'más');
-const esDelAno = (p) => p.de === 1 && p.a === DOCE.length;
-const diceParte = (frase) => (p) => { const v = suCambio(p); return esDelAno(p) ? v !== 0 && Math.abs(v) < ALGO && frase.includes(`algo ${masOMenos(v)}`) : frase.includes(`de ${LOS_MESES[p.de - 1]} a ${LOS_MESES[p.a - 1]}, ${Math.abs(v)} % ${masOMenos(v)}`); };
-const cuantasCifras = (frase) => frase.match(/\d+ %/gu)?.length ?? 0;
-const esMeses = (m, a) => m === undefined || (firmado(m) && deAlguien(m.fuente) && m.da?.length > 1 && m.da.every(diceParte(m.frase)) && m.da.filter(esDelAno).some((p) => a.pct.includes(suCambio(p))) && cuantasCifras(m.frase) === m.da.length - 1 && m.frase.includes('no lo explica'));
-const esAno = (a) => (a.ha === null || esCambio(a.ha)) && CAMINOS.slice(0, 2).includes(a.ano) && [1, 2].includes(a.pct?.length) && a.pct.every(esCambio) && ordenados(a.pct) && esMeses(a.meses, a);
+const esAno = (a) => (a.ha === null || esCambio(a.ha)) && CAMINOS.slice(0, 2).includes(a.ano) && [1, 2].includes(a.pct?.length) && a.pct.every(esCambio) && ordenados(a.pct);
 const esEntonces = (e) => deAlguien(e?.fuente) && e.anos?.length > 0 && e.anos.every(esAno) && unicos(e.anos.map((a) => a.ano));
 
 /** Lo que mandan esos lugares cada mes es lo que dice «De dónde llega» de los mismos meses de otros años. Una cuenta es de cuatro años y la otra de cinco: se llevan hasta 4 de cada 100.
@@ -78,10 +70,6 @@ function cuadraMes(s, origen, suyos) {
 }
 const cuadraOrigen = (x, origen) => !origen || x.siembras.every((s) => cuadraMes(s, origen, new Set(x.lugares.map((l) => l.lugar))));
 
-/** «En Lima ya estaba cara desde marzo»: el primer mes en que ese alimento costó un cuarto más que lo usual, en la tira de precios de ese mismo año. */
-const CARA = 25, tiraDe = (doc, x, ano) => (doc.duracion ?? []).flatMap((t) => t.caminos).find((c) => `${c.caro?.ano}` === ano)?.caro.alimentos?.[x.alimento];
-const desdeCuando = ({ ano, meses: m }, x, doc) => { const tira = m && tiraDe(doc, x, ano); return !tira || m.frase.endsWith(`desde ${LOS_MESES[tira.findIndex((v) => v >= CARA)]}.`); };
-
 function alLado(x, suyo, donde) {
   exige(esLima(x.lima, x) && dicenLoMismo(x, suyo?.casos?.lima), 'K24', `${donde}: lo que faltaría en Lima no va de menos a más, pasa del tope o dice otra cosa que los tres casos`);
   exige(esEntonces(x.entonces), 'K24', `${donde}: no dice qué pasó con la cosecha de aquellos años, o de dónde sale`);
@@ -89,7 +77,6 @@ function alLado(x, suyo, donde) {
 }
 
 function conLoDemas(x, doc, donde) {
-  exige(x.entonces.anos.every((a) => desdeCuando(a, x, doc)), 'K24', `${donde}: dice que estaba caro desde un mes que no es el de su tira de precios`);
   exige(hablaDeCasiTodo(x), 'K24', `${donde}: dice que nada pasa su límite, y más de la mitad viene de donde no se mira`);
   exige(cuadraOrigen(x, doc.origenes.find((o) => o.nodo === `abasto-${x.alimento}`)), 'K24', `${donde}: lo que mandan esos lugares no cuadra con «De dónde llega»`);
   exige(esPiso(x, enLima(doc.generado)), 'K24', `${donde}: hasta marzo falta decir que los tres años se quedan cortos, o se sigue diciendo después`);
