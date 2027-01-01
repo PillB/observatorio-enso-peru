@@ -62,7 +62,7 @@ test('el costo de lo básico en otro periodo: los mismos kilos con los dos preci
 test('con menos de cuatro de cada cinco alimentos con precio no se da el costo, y se dice por qué', () => {
   const piura = EN_SEMANA.departamentos.find((d) => d.codigo === '20'); // le falta el pollo: 2 de 3
   assert.equal(piura.conjunto, null);
-  assert.match(plano(departamento({ doc: EN_SEMANA, depto: '20', ahora: HOY })), /Sin nivel: faltan precios de sus alimentos básicos en uno de los dos tramos\. No significa que esté estable/);
+  assert.match(plano(departamento({ doc: EN_SEMANA, depto: '20', ahora: HOY })), /Sin nivel: faltan precios de sus alimentos básicos en uno de los dos tramos\./);
 });
 
 test('cada periodo dice qué días compara; el último mes se puede contar de otra manera', () => {

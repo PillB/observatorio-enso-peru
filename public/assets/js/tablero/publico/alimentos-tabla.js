@@ -67,7 +67,7 @@ export function alimentos({ doc, ahora, orden = 'precio', columnas = null }) {
   const deLinea = { precio: (x) => (x.mes === null ? 'sin dato' : `${pct(x.mes)} ${dice(doc).enEl}`), lima: (x) => (x.lima ? `${pct(x.lima.mes)} de ingreso a Lima` : 'sin dato'), anual: (x) => (x.anual === null ? 'sin dato' : `${pct(x.anual)} en un año`), mayor: (x) => (x.mayor ? `${pct(x.mayor.cambio)} al por mayor en Lima` : 'sin dato') }[orden];
   return {
     junto: elOrden(orden), resumen: () => l.slice(0, TOPE_CORTO).map((x) => [x.n, deLinea(x)]),
-    cuerpo: html`<p class="tb-nota">Precio: mercados minoristas de ${doc.ciudades} ciudades, hasta el ${fechaCorta(fuente(doc, 'precio').datosHasta)}. No es un promedio de todo el Perú. Llega a Lima: ${limaFrente(doc)}. <button type="button" class="tb-link" data-personalizar="columnas">Elegir columnas</button></p>${comoLeer(doc)}
+    cuerpo: html`<p class="tb-nota">Precio: mercados minoristas de ${doc.ciudades} ciudades, hasta el ${fechaCorta(fuente(doc, 'precio').datosHasta)}. Llega a Lima: ${limaFrente(doc)}. <button type="button" class="tb-link" data-personalizar="columnas">Elegir columnas</button></p>${comoLeer(doc)}
       <div class="ali-corre" role="region" tabindex="0" aria-label="Alimentos. ${ORDENES[orden][0]}, primero"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th>${cols.map((c) => html`<th scope="col">${c.titulo(doc)}<small>${c.bajo(doc)}</small></th>`)}</tr></thead><tbody>${l.map(fila)}</tbody></table></div>
       <p class="tb-nota">${alPie(doc, ahora)}</p>`,
   };

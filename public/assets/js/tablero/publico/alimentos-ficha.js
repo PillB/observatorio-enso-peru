@@ -22,7 +22,7 @@ export function cambio(v, malo = 1, decimales = 0) {
 export const comparar = (vista, depto, texto) => html`<button type="button" class="tb-link" data-vista="${vista}" data-de="${depto}" title="Comparar en el mapa">${texto}</button>`;
 
 /** Por qué pasó, con quién lo dice y cuándo. Si nadie lo ha dicho, se dice: el alimento que empuja o el lugar que envía menos no son la causa. */
-export const motivoDe = ({ motivo: m } = {}) => (m ? html`<small class="ali-motivo"><b>Motivo:</b> ${m.texto} (${enlace(m.url, m.fuente)}, ${fechaCorta(m.fecha)})</small>` : html`<small class="ali-motivo">Motivo sin confirmar</small>`);
+export const motivoDe = ({ motivo: m } = {}) => (m ? html`<small class="ali-motivo"><b>Motivo:</b> ${m.texto} (${enlace(m.url, m.fuente)}, ${fechaCorta(m.fecha)})</small>` : '');
 
 // --- El sello ----------------------------------------------------------------------------------------------------------------
 
@@ -33,7 +33,7 @@ export const sello = (doc) => { const dia = fuente(doc, 'precio').datosHasta; re
 const sinPeriodos = ({ per, suya }) => (per.falla && suya.periodo !== 'mes' ? html`<b class="ali-viejo">No llegaron los precios de otros periodos (${per.falla}): se ve el último mes.</b> ` : '');
 export function titular(e) {
   const { doc, ahora } = e, callados = sinCosto(doc), al = (id) => diaDe(doc, id);
-  return html`<p class="tb-nota ali-frase">${vigente(fuente(doc, 'precio'), ahora) ? html`<b>Precios al ${al('precio')}; hoy pueden ser otros.</b>` : html`<b class="ali-viejo">Precios al ${al('precio')}, sin actualizar desde entonces.</b>`} ${sinPeriodos(e)}<b>${quePeriodo(doc)}</b> Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
+  return html`<p class="tb-nota ali-frase">${vigente(fuente(doc, 'precio'), ahora) ? html`<b>Precios al ${al('precio')}.</b>` : html`<b class="ali-viejo">Precios al ${al('precio')}, sin actualizar desde entonces.</b>`} ${sinPeriodos(e)}<b>${quePeriodo(doc)}</b> Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
 }
 
 // --- Esta semana ----------------------------------------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ export function estaSemana({ doc }) {
   const hasta = doc.semanaHasta ?? fuente(doc, 'precio').datosHasta, con = doc.alimentos.filter((x) => x.semana), orden = [...con].sort((a, b) => b.semana.cambio - a.semana.cambio);
   const suben = orden.filter((x) => x.semana.cambio >= QUIETO), bajan = orden.filter((x) => x.semana.cambio <= -QUIETO).reverse();
   const linea = (que, l) => (l.length ? html`<p><b>${que}</b> (${Math.min(MUEVEN, l.length)} de ${l.length}): ${conComas(l.slice(0, MUEVEN))}.</p>` : html`<p><b>${que}:</b> ninguno.</p>`);
-  const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p>Hechos de la semana: ninguno registrado todavía con fuente oficial.</p>`;
+  const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p>Hechos de la semana: ninguno.</p>`;
   return html`<h3>Esta semana, del ${fechaCorta(sumaDias(hasta, -6))} al ${fechaCorta(hasta)}</h3><div class="ali-dos">${linea('Lo que más subió', suben)}${linea('Lo que más bajó', bajan)}${hechos}</div>
     <p class="tb-nota">Precio al consumidor frente a los siete días anteriores. Este cuadro no cambia con el periodo que elija.</p>`;
 }
@@ -70,7 +70,7 @@ function dePrecio(doc, x) {
 }
 const deMayus = (s) => s[0].toUpperCase() + s.slice(1);
 const enQueDias = (doc) => (esDelMes(doc) ? dice(doc).ahora : dice(doc).id === 'hoy' ? `el ${diaDe(doc, 'lima')}` : `en 7 días, al ${diaDe(doc, 'lima')}`);
-const deVolumen = (doc, { lima: l }) => (l ? html`<p class="ali-grande"><b>${toneladas(l.toneladas)}</b> ${enQueDias(doc)}</p><p>${dice(doc).id === 'hoy' ? 'Frente al mismo día de la semana anterior' : deMayus(dice(doc).frente)}: ${cambio(l.mes, -1)}. En un año: ${cambio(l.anual, -1)}.</p><p class="tb-nota">Llegar menos a Lima no prueba que falte: puede venderse en otro lugar.</p>` : html`<p>La fuente no publica cuánto llega de este alimento.</p>`);
+const deVolumen = (doc, { lima: l }) => (l ? html`<p class="ali-grande"><b>${toneladas(l.toneladas)}</b> ${enQueDias(doc)}</p><p>${dice(doc).id === 'hoy' ? 'Frente al mismo día de la semana anterior' : deMayus(dice(doc).frente)}: ${cambio(l.mes, -1)}. En un año: ${cambio(l.anual, -1)}.</p>` : html`<p>La fuente no publica cuánto llega de este alimento.</p>`);
 const deOrigen = (doc, { lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llegó a Lima ${delMes(doc).ahora}.</p><p class="tb-nota">Los tres que más envían, desde 5\u00a0%.</p>` : html`<p>Sin origen publicado.</p>`);
 const deProduccion = ({ produccion: p }) => (p ? html`<p>${cambio(p.cambio, -1)} frente al año anterior, de enero a octubre.</p><p>Los que más producen: ${partes(p.principales)}.</p>` : html`<p>Sin producción publicada para este alimento.</p>`);
 
