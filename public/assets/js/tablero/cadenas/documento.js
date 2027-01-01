@@ -30,7 +30,7 @@ const SE_LEE = {
   caminos: (c) => c.origenes.flatMap(deCamino),
   limites: deLimite,
   avisos: (x) => [x.frase],
-  repeticiones: (x) => [x.frase, x.precio?.frase],
+  repeticiones: (x) => [x.frase, x.precio?.frase, x.ahora?.antes?.frase],
   sustitutos: (x) => Object.values(x.frases ?? {}),
   menosLlega: (x) => [x.frase, x.vuelve?.frase],
   bloqueos: (b) => [b.dias?.frase, b.semanas?.frase],
