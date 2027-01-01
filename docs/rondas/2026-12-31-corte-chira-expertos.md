@@ -22,3 +22,6 @@
 4. Un experto ya guardó otro corte. Does not apply: lo guardado vive con el nombre de la ficha y manda sobre la propuesta.
 5. El río se desborda con menos de 1800. Gap: La Huaca se inundó en 1993, un año cuyo mayor caudal diario fue 1400. Lo debe resolver un ingeniero del río.
 6. El enlace no dice lo que se le atribuye: la noticia del 12 de marzo de 2026 da el caudal de otro punto. Fixed: lo halló la revisión automática de la #602. El 1850 cita el informe del operador de ese día, leído, y la noticia queda solo para el daño.
+
+**Después, el 1 de enero.** El Tablero muestra el indicador desde la #605, y la ficha decía que no. Ahora lleva lo que dice el Tablero en cada periodo, con los datos hasta el 30 de diciembre, como las demás fichas:
+`el Chira en Sullana dice en cada periodo lo mismo que el Tablero, con el mismo color`.
