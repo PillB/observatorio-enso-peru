@@ -424,16 +424,29 @@ def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo):
 ROTA = {**PAPA, "estudio": {}}
 
 
+def _sube_el_jueves(mundo):
+    """El 31 de diciembre todo cuesta el doble que el 29."""
+    nuevo = [(s, lugar, date(2026, 12, 31), v * 2, date(2026, 12, 31)) for s, lugar, d, v, _ in mundo.dice["siea-precio-lima"] if d == date(2026, 12, 29)]
+    mundo.dice["siea-precio-lima"], mundo.marca = [*mundo.dice["siea-precio-lima"], *nuevo], "dos"
+
+
+def _fallan(estado):
+    return {i: x["falla"]["detalle"][:3] for i, x in estado.items() if x["falla"]}
+
+
+def _nodo(doc, ident):
+    return next(n for n in doc["nodos"] if n["id"] == ident)
+
+
 def test_una_parte_que_la_revision_rechaza_sale_sola_y_vuelve_cuando_se_arregla(mundo, monkeypatch):
     """El calendario corrido a marzo de 2027: una provincia sin temperatura rompía K13 y los precios se quedaban en los del 27 de diciembre."""
     mundo.corre()
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([ROTA], []))
-    nuevo = [(s, lugar, date(2026, 12, 31), v * 2, date(2026, 12, 31)) for s, lugar, d, v, _ in mundo.dice["siea-precio-lima"] if d == date(2026, 12, 29)]
-    mundo.dice["siea-precio-lima"], mundo.marca = [*mundo.dice["siea-precio-lima"], *nuevo], "dos"
+    _sube_el_jueves(mundo)
     estado, doc = mundo.corre(AHORA + UN_DIA), mundo.doc()
-    assert "K13" in estado["limites"]["falla"]["detalle"] and [i for i, x in estado.items() if x["falla"]] == ["limites"]
-    assert doc["limites"] == [] and next(n for n in doc["nodos"] if n["id"] == "precio-papa")["reciente"]["fecha"] == "2026-12-31"
-    assert next(n for n in doc["nodos"] if n["id"] == "diesel")["hoy"] == DIESEL["hoy"], "las otras partes se quedan"
+    assert _fallan(estado) == {"limites": "K13"}
+    assert (doc["limites"], _nodo(doc, "precio-papa")["reciente"]["fecha"]) == ([], "2026-12-31")
+    assert _nodo(doc, "diesel")["hoy"] == DIESEL["hoy"], "las otras partes se quedan"
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
     assert mundo.corre(AHORA + 2 * UN_DIA)["limites"]["falla"] is None and mundo.doc()["limites"] == [PAPA]
 
@@ -442,7 +455,7 @@ def test_dos_partes_rotas_salen_las_dos_y_lo_que_llega_de_una_fuente_se_vuelve_a
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([ROTA], []))
     mundo.diesel = {"nodos": [{**DIESEL, "unidad": ""}]}
     estado = mundo.corre()
-    assert {i: x["falla"]["detalle"][:3] for i, x in estado.items() if x["falla"]} == {"diesel": "K2:", "limites": "K13"}
+    assert _fallan(estado) == {"diesel": "K2:", "limites": "K13"}
     assert estado["diesel"]["marca"] is None and [n["id"] for n in mundo.doc()["nodos"] if n["grupo"] == "precio"]
     mundo.diesel = {"nodos": [DIESEL]}
     assert mundo.corre(AHORA + timedelta(hours=3))["diesel"]["falla"] is None

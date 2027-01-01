@@ -124,9 +124,12 @@ def al_dia(x: Leido, rs: Sequence[lim.Regla]) -> tuple[date, list[lim.Regla], li
     for lunes in sorted(map(date.fromisoformat, x.salio), reverse=True):
         callan = {(r.regla, lugar) for r, lugar in pares if not lim.tiene(x.semanal, r, lugar, lunes)}
         if 2 * len(callan) <= len(pares):
-            quedan = [r._replace(lugares={k: v for k, v in r.lugares.items() if (r.regla, k) not in callan}) for r in rs]
-            return lunes, quedan, sorted({lugar for _, lugar in callan})
+            return lunes, [_sin(r, callan) for r in rs], sorted({lugar for _, lugar in callan})
     raise ValueError("ninguna semana tiene temperatura de la mitad de los lugares")
+
+
+def _sin(r: lim.Regla, callan: set[tuple[str, str]]) -> lim.Regla:
+    return r._replace(lugares={lugar: altura for lugar, altura in r.lugares.items() if (r.regla, lugar) not in callan})
 
 
 def _hasta(x: Leido, lunes: date) -> Leido:

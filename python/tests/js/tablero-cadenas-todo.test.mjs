@@ -13,7 +13,7 @@ const nodos = (id, nombre, llega, mayor, puesto, mas = {}) => {
     suele: [0.7, 1.5], reciente: { fecha: que === 'precio' ? '2026-12-31' : '2026-12-30', valor: usual * l[6], indice: 99, variedad, antes: { fecha: '2026-12-03', valor: 1 }, normal: { valor: usual } }, ...mas });
   return [{ id: `abasto-${id}`, nombre: `${nombre} que llega a Lima`, maxDias: 14, fuente: FUENTE, serie: SEMANAS.map((f, i) => [f, llega[i]]), hoy: { fecha: SEMANAS[5], valor: llega[5] }, normal: null }, precio('precio', mayor, 1.5, `${nombre} grande`), precio('consumo', puesto, 4, `${nombre} chica`)];
 };
-const origen = (id, llega) => ({ nodo: `abasto-${id}`, semanas: SEMANAS, sinLugar: Array(6).fill(0), suele: { 4: [-10, 10], 1: [-20, 20] }, departamentos: [{ lugar: '04', nombre: 'Arequipa', lat: -16, lon: -72, serie: llega, usual: Array(6).fill(10) }], provincias: [] });
+const origen = (id, llega) => ({ nodo: `abasto-${id}`, semanas: SEMANAS, sinLugar: Array(6).fill(0), suele: { 4: [-10, 10], 1: [-20, 20] }, departamentos: [{ lugar: '04', nombre: 'Arequipa', lat: -16, lon: -72, serie: llega, usual: Array(6).fill(10) }], provincias: [{ lugar: '0401', nombre: 'Camaná', lat: -16, lon: -72, serie: llega.map((v) => 0.6 * v), usual: Array(6).fill(6) }, { lugar: '0403', nombre: 'Islay', lat: -17, lon: -72, serie: llega.map((v) => 0.3 * v), usual: Array(6).fill(3) }] });
 const PAREJO = Array(6).fill(10), UNO = Array(7).fill(1);
 /** La papa se encarece al final y llega bien; del limón falta la mitad en las últimas dos semanas, y estuvo caro al comienzo. */
 const PAPA = { llega: PAREJO, mayor: [1, 1, 1, 1, 1, 2, 4], puesto: [1, 1, 1, 1, 1, 1.2, 1.4] }, LIMON = { llega: [10, 10, 10, 10, 5, 5], mayor: [1, 1, 1, 3, 2, 1, 1], puesto: [1, 1, 1, 1.6, 1, 1, 0.5] };
@@ -77,6 +77,14 @@ test('el calor se enciende si hay cultivo, lo pasa y en un año usual no', () =>
   assert.deepEqual(chacra({ usualPasa: true }), [3.4, '']);
   assert.deepEqual(chacra({ enEtapa: 0 }), [0, '']);
   assert.deepEqual(chacra({ estado: 'cerca', sobre: 0.5 }), [0, '']);
+});
+
+test('de los lugares con calor de más habla del que más manda a Lima, y uno que casi no manda no enciende nada', () => {
+  const sitio = (lugar, nombre, sobre) => ({ ...LIMITE().lugares[0], lugar, nombre, sobre, valor: 20 + sobre }), de = (...l) => { const x = suyo(con({ limites: [{ ...LIMITE(), lugares: l }] }), 'papa').cuadros.at(-1).chacra; return [x.lugar, x.v, x.luz]; };
+  const chiclayo = sitio('1401', 'Chiclayo', 7), islay = sitio('0403', 'Islay', 5), camana = sitio('0401', 'Camaná', 2);
+  assert.deepEqual(de(chiclayo, islay, camana), ['Camaná', 2, 'mas']); // 7 °C en Chiclayo, que manda menos de 2 de cada 100 kg
+  assert.deepEqual(de(chiclayo, islay), ['Islay', 5, 'mas']);
+  assert.deepEqual(de(chiclayo), ['Chiclayo', 7, '']);
 });
 
 test('la lluvia que ya pasó su raya manda sobre el calor, en milímetros', () => {

@@ -140,14 +140,19 @@ def _donde_estan(limites):
     return {x["regla"]: {y["lugar"] for y in x["lugares"]} for x in limites}
 
 
+def _con_cosecha(limites):
+    return {c["lugar"] for x in limites for c in x["cosechas"]}
+
+
 def test_un_lugar_que_calla_sale_de_la_lista_y_los_demas_siguen_al_dia(carpeta, tmp_path):
     """Sin la última semana de un lugar se mostraba la lista entera de antes, o la página rechazaba el documento con los precios dentro."""
-    todos, _ = pantalla.arma_con_los_que_hay(carpeta, JUEVES)
-    callado = next(x["lugar"] for x in _de(todos, "papa-noche")["lugares"])
-    sin, callan = pantalla.arma_con_los_que_hay(_sin_semanas(carpeta, tmp_path / "x", lambda x: x["lugar"] == callado and x["fecha"] == ULTIMA), JUEVES)
-    assert callan == [next(x["nombre"] for x in _de(todos, "papa-noche")["lugares"] if x["lugar"] == callado)]
-    assert _donde_estan(sin) == {k: v - {callado} for k, v in _donde_estan(todos).items()} and callado not in {c["lugar"] for x in sin for c in x["cosechas"]}
-    assert [x for x in _de(sin, "papa-noche")["lugares"]] == [x for x in _de(todos, "papa-noche")["lugares"] if x["lugar"] != callado]
+    todos = pantalla.arma(carpeta, JUEVES)
+    primero, *resto = _de(todos, "papa-noche")["lugares"]
+    callado = primero["lugar"]
+    sin, callan = pantalla.arma_con_los_que_hay(_sin_semanas(carpeta, tmp_path / "x", lambda x: (x["lugar"], x["fecha"]) == (callado, ULTIMA)), JUEVES)
+    assert (callan, _de(sin, "papa-noche")["lugares"]) == ([primero["nombre"]], resto)
+    assert _donde_estan(sin) == {k: v - {callado} for k, v in _donde_estan(todos).items()}
+    assert callado not in _con_cosecha(sin)
 
 
 def test_si_a_todos_les_falta_una_semana_la_lista_es_la_de_la_anterior(carpeta, tmp_path):
