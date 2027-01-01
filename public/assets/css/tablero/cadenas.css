@@ -442,7 +442,7 @@
 [data-subpestana=cadenas] :is(.llu-suma, .llu-cosecha) small { color: var(--fg-2); font-size: 0.82rem; }
 [data-subpestana=cadenas]:not([data-ancha]) .llu-suma { justify-self: end; }
 [data-subpestana=cadenas]:not([data-ancha]) .llu-cosecha { grid-column: 1 / -1; margin-bottom: 0.5rem; }
-[data-subpestana=cadenas]:not([data-ancha]) .llu-cosecha small { display: inline-block; margin-left: 0.4em; }
+[data-subpestana=cadenas]:not([data-ancha]) .llu-cosecha small { display: inline-block; margin-right: 0.4em; }
 [data-subpestana=cadenas] .llu-espera { visibility: hidden; }
 [data-subpestana=cadenas] .llu-banda { fill: var(--bg-sunk); }
 [data-subpestana=cadenas] .llu-vidrio { fill: var(--bg-elev); }
