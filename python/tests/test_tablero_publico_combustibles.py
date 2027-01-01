@@ -182,7 +182,7 @@ def test_cada_combustible_periodo_y_departamento_se_dibuja(pagina, ancho, alto):
 
     def sano(que):
         assert not re.search(r"undefined|NaN|\[object|Infinity", page.locator(CAJA).inner_text()), que
-    for p in ("Desde el 1 nov", "Último mes", "Última semana", "Hoy"):
+    for p in ("Total", "Último mes", "Última semana", "Hoy"):
         page.locator(".tb-cab:visible button", has_text=p).click()
         for q in page.locator(f"{MAPA} select[name=producto] option").evaluate_all("(l) => l.map((o) => o.value)"):
             page.locator(f"{MAPA} select[name=producto]").select_option(q)

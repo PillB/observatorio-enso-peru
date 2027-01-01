@@ -50,7 +50,7 @@ def _numero(page, cual):
 def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia_numero_y_variacion(abre, dia_real):  # noqa: F811
     page, _ = abre(_con_historia(dia_real), periodo=None)
     agua, dengue = _numero(page, "agua"), _numero(page, "dengue")
-    expect(page.get_by_role("button", name="Desde el 1 nov")).to_have_attribute("aria-pressed", "true")
+    expect(page.get_by_role("button", name="Total")).to_have_attribute("aria-pressed", "true")
     expect(dengue.locator("> b")).to_have_text("126.000")  # 10 + 11 + … + 18
     # Debajo, sus dos cambios, que son los mismos en los tres periodos: 18 000 contra 17 000 y contra los 10 000 de la primera semana de noviembre.
     cambios = "+6 % en 1 sem al 2 ene; +80 % vs. 1.ª sem. nov"
@@ -157,7 +157,7 @@ def test_el_mapa_del_dengue_cuenta_el_periodo_elegido(abre, dia_29):  # noqa: F8
     mapa = page.locator("[data-seccion='mapa']")
     mapa.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
     primero = mapa.locator(".tb-lugares li").first
-    for boton, casos in (("Último mes", "15.155"), ("Última semana", "6009"), ("Desde el 1 nov", "27.304")):
+    for boton, casos in (("Último mes", "15.155"), ("Última semana", "6009"), ("Total", "27.304")):
         page.get_by_role("button", name=boton).click()
         expect(primero).to_contain_text(re.compile(rf"{casos}\s*Lima"))
         expect(mapa.locator(".tb-leyenda-m")).to_contain_text(f"{casos}: Lima, donde hay más")
@@ -210,7 +210,7 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     expect(sin_numero.locator(".tb-cuadro")).to_have_class(re.compile("tb-m-sd"))
     # La lista de un departamento queda a la vista, sin las tablas del país delante.
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="Desde el 1 nov").click()
+    page.get_by_role("button", name="Total").click()
     page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
     expect(ventana.locator("table")).not_to_have_count(1)
     ventana.locator("[data-lista='dengue:15']").first.click()
@@ -242,7 +242,7 @@ def test_lo_elegido_queda_al_volver_vale_en_indicadores_y_no_es_una_vista_person
     page.get_by_role("link", name="Indicadores").click()
     hoja = page.locator("[data-pantalla='4']")
     expect(hoja).to_contain_text("18.000 en total")
-    page.get_by_role("button", name="Desde el 1 nov").click()
+    page.get_by_role("button", name="Total").click()
     expect(hoja).to_contain_text("126.000 en total")
 
 
@@ -259,7 +259,7 @@ def test_en_la_sala_el_panel_dice_el_periodo_y_un_boton_pasa_al_siguiente(abre, 
     page, _ = abre(_con_historia(dia_con_modelos), ancho=1920, alto=1080, periodo=None)
     _en_sala(page)
     dice, dengue = page.locator("[data-seccion='afuera'] > header"), _numero(page, "dengue")
-    expect(dice).to_contain_text("Desde el 1 nov")
+    expect(dice).to_contain_text("Total")
     assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
     page.get_by_role("button", name="Ver último mes").click()
     expect(dice).to_contain_text("Último mes")

@@ -20,7 +20,7 @@ EL_29 = datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc)
 DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
 ESTILOS = ["actual", "informe", "prensa", "control", "senal", "fichas"]
 PERIODOS = ["temporada", "mes", "semana", "hoy"]
-PERIODO_DICHO = {"temporada": "Desde el 1 nov", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
+PERIODO_DICHO = {"temporada": "Total", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
 PLEGADAS = [[], ["afuera"], ["mapa"], ["adentro"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]]
 TEMAS = ["enfermedades", "inundacion", "huaicos", "servicios", "sanitario"]
 #: Cambios de sobra para que «Vista personal» no entre junto al titular.

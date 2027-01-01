@@ -152,7 +152,7 @@ def test_en_el_mapa_se_marca_solo_el_departamento_que_cambio_y_cambiar_de_capa_n
 def test_cambiar_de_periodo_no_es_una_novedad(abre):  # noqa: F811
     page, _ = _con(abre, ["brillo", "mapa", "rojo", "novedades"])
     antes = page.evaluate("document.querySelectorAll('.tb-ef-cambio, .tb-ef-rojo, .tb-ondas').length")
-    for nombre in ("Último mes", "Desde el 1 nov", "Hoy"):
+    for nombre in ("Último mes", "Total", "Hoy"):
         page.get_by_role("button", name=nombre, exact=True).click()
         assert page.evaluate("document.querySelectorAll('.tb-ef-cambio, .tb-ef-rojo, .tb-ondas').length") == antes == 0
     assert _movidos(page) == []
