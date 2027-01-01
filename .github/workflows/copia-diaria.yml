@@ -1,4 +1,5 @@
 # Una copia de lo que hoy muestra la sala diaria del CDC, antes de que cambie de año. Solo corre en esta rama.
+# Lecturas: 31 de diciembre de 2026 y 1 de enero de 2027. Una al día como máximo, y solo mientras la sala siga en 2026.
 name: copia-diaria
 on:
   push:
