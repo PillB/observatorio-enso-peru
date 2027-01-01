@@ -22,7 +22,7 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, ronda
+from enso.cadenas import cultivos_casos, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
@@ -113,6 +113,20 @@ def _mensual(ident: str, nombre: str, lee: Callable[[], Filas]) -> Fuente:
     return Fuente(ident, nombre, "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
 
 
+def _enfen(cliente: httpx.Client, rama: Path) -> Fuente:
+    """Lo que el sitio ya leyó y revisó del informe del ENFEN. Se suma a los anteriores: con todos se sabrá un día cuánto acierta. Otra lectura del mismo informe no es una novedad."""
+    leido: dict[str, Filas] = {}
+
+    def hasta(d: dict) -> str:
+        return max(x.publicado for x in d["filas"].values())
+
+    def marca() -> str:
+        doc = revisa_respuesta(cliente.get(cultivos_casos.URL, headers={"User-Agent": UA})).json()
+        leido["filas"] = {**cultivos_casos.con_el_codigo(FIJOS), **ronda.historia(rama, cultivos_casos.ARCHIVO), **cultivos_casos.filas(doc)}
+        return hasta(leido)
+    return Fuente(cultivos_casos.ARCHIVO, "ENFEN, probabilidades del mar por mes", "cada dos semanas", marca, lambda: dict(leido), hasta, lambda d: len(d["filas"]))
+
+
 def _dia(nodos: list[dict]) -> str:
     return max(n["hoy"]["fecha"] for n in nodos)
 
@@ -139,6 +153,7 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
         return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: f"{cadenas_hoy._entrega(de)} {_cuenta(CUENTAN)}"), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
     return [_mensual(ronda.IPC, "Índice de precios de Lima, BCRP o INEI", lambda: _del_indice(cliente, hoy)),
             _mensual(limon_lluvia.COSECHA, "BCRP, cosecha de limón", lambda: _del_bcrp(cliente, hoy, limon_lluvia)),
+            _enfen(cliente, rama),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
