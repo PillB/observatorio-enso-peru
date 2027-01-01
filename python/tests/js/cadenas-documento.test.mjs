@@ -440,13 +440,14 @@ test('la vuelta por un corte: sus partes dan el total, el total sale de los kil�
   const corta = { km: 76, kmLarga: 133, antes: dia('2026-02-04', 10.43), hoy: dia('2026-12-20', 18.14), pct: { via: 76, diesel: 74, extra: 57, juntos: 207 }, centimos: { via: [0.1, 0.7], diesel: [0.1, 0.7], juntos: [0.5, 1.9] } };
   assert.doesNotThrow(con(va(corta)), 'en una ruta corta, medio kilómetro redondeado pesa');
   falla('K11', va({ ...barato, centimos: { ...barato.centimos, diesel: [-1.7, -6.4] } }), 'no dan el total');
-  for (const mal of [{ extra: 28 }, { juntos: 137 }, { via: 62.6, extra: 29.4 }, { via: 80, extra: 40, juntos: 166 }]) falla('K11', va(pct(mal)), 'no dan el total');
+  for (const mal of [{ extra: 28 }, { juntos: 137 }, { via: 62.6, extra: 29.4 }, { extra: 31, juntos: 140 }]) falla('K11', va(pct(mal)), 'no dan el total');
   for (const mal of [{ kmLarga: 992 }, { km: 0 }, { pct: undefined }, { centimos: undefined }]) falla('K11', va(mal), 'no dan el total');
-  for (const mal of [{ via: [10.6, 2.9] }, { juntos: [23] }, { juntos: undefined }, { via: [4.2, 10.6] }, { diesel: [2.1, 15.4] }]) falla('K11', va(centimos(mal)), 'no dan el total');
+  for (const mal of [{ via: [10.6, 2.9] }, { juntos: [23] }, { juntos: undefined }, { via: [4.2, 10.6] }, { diesel: [2.1, 15.4] }, { via: [10.6, 2.9], diesel: [7.7, 2.1], juntos: [23, 6.4] }]) falla('K11', va(centimos(mal)), 'no dan el total');
   for (const mal of [{ antes: undefined }, { antes: dia('2026-12-20', 14.49) }, { hoy: dia('2026-12-22', 21.1) }, { hoy: dia('2026-12-05', 21.1) }, { hoy: dia('2026-12-20', 0) }]) falla('K11', va(mal), 'de qué días');
   assert.doesNotThrow(con(va({ hoy: dia('2026-12-06', 21.1) })), 'a los 14 días todavía vale');
   falla('K11', va({}, 1), 'no tiene la vía cortada');
   falla('K11', (d) => { va()(d); d.caminos[0].origenes[0].desvio = 'cortado'; }, 'no tiene la vía cortada');
+  falla('K11', (d) => { va()(d); d.caminos[0].origenes[0].cortes = []; }, 'no tiene la vía cortada');
 });
 
 test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombre', () => {
