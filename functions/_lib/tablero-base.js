@@ -29,11 +29,14 @@ export const SOLO_DEL_PANEL = `CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_pa
 export const ACTUALIZACIONES = `CREATE TABLE IF NOT EXISTS actualizaciones (n INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, en INTEGER NOT NULL,
      estado TEXT NOT NULL, hacia INTEGER, hasta INTEGER NOT NULL, antes INTEGER NOT NULL)`;
 
+/** Solo cifrar lo guardado (tablero-cifrado-admin.js) lo quita, y lo repone en la misma transacción. */
+export const REGISTROS_SIN_CAMBIOS = `CREATE TRIGGER IF NOT EXISTS registros_sin_cambios BEFORE UPDATE ON registros
+     BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`;
+
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS registros ${REVISIONES}`,
   `CREATE TABLE IF NOT EXISTS registros_salud ${REVISIONES}`,
-  `CREATE TRIGGER IF NOT EXISTS registros_sin_cambios BEFORE UPDATE ON registros
-     BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`,
+  REGISTROS_SIN_CAMBIOS,
   `CREATE TRIGGER IF NOT EXISTS registros_sin_borrado BEFORE DELETE ON registros
      BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`,
   `CREATE TABLE IF NOT EXISTS vigentes (demo INTEGER NOT NULL, tipo TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL,
@@ -90,8 +93,10 @@ export const parteDe = (env, tipo, ejemplo = false) => (SIEMPRE_DE_VERDAD.has(ti
 /** Los dos documentos de tormentas, el del satélite y el del radar: los calcula una computadora con su propio token, los lee cualquiera y solo
  * sirve el último. Son de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
 export const ES_DE_TORMENTAS = new Set(['tormentas', 'radar']);
-/** ¿Se admite un ejemplo de este documento? De las tormentas y del radar nunca: son públicas y se leen sin cuenta. */
-export const admiteEjemplo = (env, tipo) => (ES_DE_TORMENTAS.has(tipo) ? 0 : esDemo(env));
+/** Sin ejemplos: se leen sin cuenta, y nadie sabría que son inventados. */
+const SIN_EJEMPLOS = new Set([...ES_DE_TORMENTAS, 'alimentos']);
+/** ¿Se admite un ejemplo de este documento? */
+export const admiteEjemplo = (env, tipo) => (SIN_EJEMPLOS.has(tipo) ? 0 : esDemo(env));
 
 /**
  * El último documento de un tipo que trajo un robot. Lo de las instituciones es de verdad también en demostración, y cada

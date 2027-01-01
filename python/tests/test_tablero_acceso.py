@@ -43,9 +43,9 @@ def documentos(pantallas: list[str], interno: bool) -> dict:
 
 
 def menu_de(pantallas: list[str]) -> list[str]:
-    """Las pantallas de la cuenta, con lo público en su lugar: «Alimentos», «Visores» y «Combustibles» a la izquierda de «Lo que viene»."""
+    """Las pantallas de la cuenta, con lo público en su lugar: «Alimentos», «Visores», «Combustibles» y «Camas» a la izquierda de «Lo que viene»."""
     propias, lugar = [NOMBRE[p] for p in pantallas], int("amanecio" in pantallas)
-    return [*propias[:lugar], "Alimentos", "Visores", "Combustibles", *propias[lugar:], "Datos públicos"]
+    return [*propias[:lugar], "Alimentos", "Visores", "Combustibles", "Camas", *propias[lugar:], "Datos públicos"]
 
 
 def pestanas(page) -> list[str]:
@@ -182,5 +182,6 @@ def test_elegir_una_vista_lista_no_abre_lo_que_otra_cuenta_dejo_plegado(abre):  
 @pytest.mark.parametrize("ancho", [390, 1366])
 @pytest.mark.parametrize("pantallas, interno", [(["amanecio"], False), (["viene"], True), (["detalle"], False), (["indicadores"], False)])
 def test_sin_fallas_de_accesibilidad(abre, pantallas, interno, ancho):  # noqa: F811
-    page, _ = abre(documentos(pantallas, interno), ancho=ancho)
+    # La página entera a la vista: la cinta va pegada al pie, y lo que tapa al abrir se alcanza al deslizar. Que no tape lo enfocado, en test_tablero_cinta_pie.py.
+    page, _ = abre(documentos(pantallas, interno), ancho=ancho, alto=3000 if ancho < 480 else 768)
     assert _violations(page, _axe_source()) == []

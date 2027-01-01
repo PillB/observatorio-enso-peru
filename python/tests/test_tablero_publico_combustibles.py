@@ -56,7 +56,7 @@ def pagina(abre):  # noqa: F811
 def test_va_al_costado_de_alimentos_y_se_llega_por_el_menu(pagina):
     page = pagina()
     menu = page.locator(".tb-cab:visible nav a")
-    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Visores", "Combustibles", "Lo que viene", "Datos públicos"]
+    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Visores", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
     menu.filter(has_text="Alimentos").click()
     expect(page.locator(".tb-cab:visible nav a[aria-current=page]")).to_have_text("Alimentos")
     page.locator(".tb-cab:visible nav a", has_text="Combustibles").click()

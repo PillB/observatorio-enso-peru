@@ -30,7 +30,7 @@ test('son diez, con su número, y todos tienen con qué abrir', () => {
 
 test('van justo después de Alimentos en el menú', () => {
   const menu = SUBPESTANAS.filter((s) => s.antesDe === 2).map((s) => s.enMenu ?? s.nombre);
-  assert.deepEqual(menu, ['Alimentos', 'Visores', 'Combustibles']);
+  assert.deepEqual(menu, ['Alimentos', 'Visores', 'Combustibles', 'Camas']);
 });
 
 test('lo publicado cumple, y no es más viejo que la copia de la prueba', () => {

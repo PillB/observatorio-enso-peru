@@ -107,7 +107,7 @@ def _guarda(page, nombre):
 def test_va_entre_alimentos_y_combustibles_y_se_llega_por_el_menu(pagina):
     page, _ = pagina()
     menu = page.locator(".tb-cab:visible nav a")
-    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Visores", "Combustibles", "Lo que viene", "Datos públicos"]
+    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Visores", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
     menu.filter(has_text="Alimentos").click()
     expect(page.locator(".tb-cab:visible nav a[aria-current=page]")).to_have_text("Alimentos")
     page.locator(".tb-cab:visible nav a", has_text="Visores").click()

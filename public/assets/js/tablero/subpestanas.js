@@ -8,7 +8,7 @@
 //   pantalla: { secciones: [{ id: 'ej-temas', nombre: 'Temas', normal: 45, minimo: 30 }, …], listas: [{ id: 'temas', nombre: 'Los temas' }] },
 
 // ``antesDe``: además va en el menú de pantallas, a la izquierda de la que lleva ese número (acceso.js); se usa si su tema
-// se mira todos los días. Hoy son tres. Sin ``antesDe`` queda solo entre los datos públicos: mover una es cambiar su línea.
+// se mira todos los días. Hoy son cuatro. Sin ``antesDe`` queda solo entre los datos públicos: mover una es cambiar su línea.
 
 export const SUBPESTANAS = [
   { id: 'tormentas', nombre: 'Tormentas', carga: () => import('./publico/tormentas.js'), estilo: 'tormentas.css' },
@@ -26,4 +26,7 @@ export const SUBPESTANAS = [
   { id: 'combustibles', nombre: 'Combustibles', carga: () => import('./publico/combustibles.js'), estilo: 'combustibles.css', antesDe: 2, pantalla: { periodo: 'semana',
     secciones: [{ id: 'com-alzas', nombre: 'Mayor alza por combustible', normal: 33, minimo: 24 }, { id: 'com-mapa', nombre: 'Precio por departamento', normal: 34, minimo: 26 }, { id: 'com-evolucion', nombre: 'Evolución del precio', normal: 33, minimo: 26 }],
     listas: [{ id: 'tipos', nombre: 'Los combustibles' }] } },
+  { id: 'camas', nombre: 'Camas de hospital', enMenu: 'Camas', carga: () => import('./publico/camas.js'), estilo: 'camas.css', antesDe: 2, pantalla: {
+    secciones: [{ id: 'cam-zonas', nombre: 'Por zona', normal: 34, minimo: 26 }, { id: 'cam-mapa', nombre: 'Mapa', normal: 32, minimo: 24 }, { id: 'cam-deptos', nombre: 'Por departamento', normal: 34, minimo: 26 }],
+    listas: [{ id: 'zonas', nombre: 'Las zonas' }] } },
 ];

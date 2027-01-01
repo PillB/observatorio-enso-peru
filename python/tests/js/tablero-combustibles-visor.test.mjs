@@ -146,7 +146,7 @@ test('la dirección guarda lo elegido y lo mal escrito se ignora', () => {
 });
 
 test('en el menú va junto a «Alimentos», con los visores en medio', () => {
-  assert.deepEqual(renglones([1, 2], SUBPESTANAS).map((r) => r.nombre), ['Cómo amaneció', 'Alimentos', 'Visores', 'Combustibles', 'Lo que viene', 'Datos públicos']);
+  assert.deepEqual(renglones([1, 2], SUBPESTANAS).map((r) => r.nombre), ['Cómo amaneció', 'Alimentos', 'Visores', 'Combustibles', 'Camas', 'Lo que viene', 'Datos públicos']);
 });
 
 test('un documento a medias no se dibuja: dice qué le falta', () => {
