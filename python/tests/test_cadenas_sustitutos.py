@@ -13,7 +13,7 @@ from enso.cadenas import sustitutos as s  # noqa: E402
 CORTE = date(2026, 12, 30)
 CUATRO = (date(2026, 11, 30), date(2026, 12, 27))
 #: Lo que de verdad pasó en diciembre de 2026: soles por kilo y toneladas por semana.
-DICIEMBRE = {"papa": (3.36, 11715), "camote": (1.23, 2334), "yuca": (1.69, 1283), "platano": (2.34, 5382), "olluco": (3.93, 590), "arroz": (2.65, 4654)}
+DICIEMBRE = {"papa": (3.36, 11715), "camote": (1.23, 2334), "yuca": (1.69, 1283), "platano": (2.34, 5382), "olluco": (3.93, 590), "arroz": (2.65, None)}
 
 
 def _visto(**cambia):
@@ -86,7 +86,7 @@ def carpeta(tmp_path, monkeypatch):
         return fijo.get(a, 100)
     def cuesta(a, d):
         return DICIEMBRE[a][0] if CUATRO[0] <= d <= CUATRO[1] else 9.0
-    _escribe(tmp_path, "siea-ingreso.csv.gz", "ingreso", "lima-mayor", {c.llega: {d: llega(a, d) for d in dias} for a, c in s.COMIDAS.items()})
+    _escribe(tmp_path, "siea-ingreso.csv.gz", "ingreso", "lima-mayor", {c.llega: {d: llega(a, d) for d in dias} for a, c in s.COMIDAS.items() if c.llega})
     _escribe(tmp_path, "siea-precio-lima.csv.gz", "precio-mayor", "lima-mayor", {c.precio: {d: cuesta(a, d) for d in dias if d.weekday() < 6} for a, c in s.COMIDAS.items()})
     return tmp_path
 
@@ -96,6 +96,7 @@ def test_lo_que_entrega(carpeta):
     assert (x["desde"], x["hasta"], x["evidencia"], x["firma"]) == ("2026-11-30", "2026-12-27", "cuenta", "quien valida")
     assert x["falta"] == {"toneladas": 2800, "usual": 14000, "record": {"toneladas": 4900, "hasta": "2023-05-28"}}
     assert x["comidas"][1] == {"id": "camote", "nombre": "Camote", "kilo": 1.23, "energia": 1.28, "kcal": 116, "bota": 17, "toneladas": 2100, "ultimo": {"fecha": "2026-12-30", "valor": 9.0}}
+    assert [c["toneladas"] for c in x["comidas"]] == [11200, 2100, 1400, 700, 700, None], "las del arroz son solo las de un mercado"
     assert x["frases"]["falta"].endswith("2 800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 500: harían falta 80 % más.")
     assert x["frases"]["kilo"].startswith("Del 30 de noviembre al 27 de diciembre, ") and x["frases"]["energia"] and x["frases"]["olluco"]
 

@@ -20,7 +20,7 @@ from . import crecimiento
 from .documento import MEDIDAS, SEMANA, SIEA, al_tamanio_de_hoy, cerrada, dias, semanas, usual
 
 CUANTAS = 4
-FIRMA = None
+FIRMA = "Validación, 1 de enero de 2027"
 FUENTES = [SIEA, {"institucion": "INEI, calorías de cada alimento (nota 02)", "url": "https://www.inei.gob.pe/media/cifras_de_pobreza/nota02.pdf"},
            {"institucion": "FAO, lo que se bota al pelar", "url": "https://www.fao.org/4/X5557E/x5557e0h.htm"}]
 
@@ -28,7 +28,8 @@ FUENTES = [SIEA, {"institucion": "INEI, calorías de cada alimento (nota 02)", "
 class Comida(NamedTuple):
     nombre: str
     precio: str
-    llega: str
+    #: ``None``: lo que llega al Gran Mercado no es todo lo que come Lima, y al lado de las demás se leería así.
+    llega: Optional[str]
     #: Por 100 gramos, ya pelado.
     kcal: float
     #: Qué parte se bota al pelar. ``None``: la FAO no lo da.
@@ -37,7 +38,7 @@ class Comida(NamedTuple):
 
 COMIDAS = {"papa": Comida("Papa", "papa", "papa", 97, 0.15), "camote": Comida("Camote", "camote", "camote", 116, 0.17), "yuca": Comida("Yuca", "yuca", "yuca", 162, 0.25),
            "platano": Comida("Plátano bellaco", "platano.platano-bellaco", "platano", 152, None), "olluco": Comida("Olluco", "olluco", "olluco", 62, None),
-           "arroz": Comida("Arroz superior", "arroz.arroz-superior", "arroz", 358.5, 0.0)}
+           "arroz": Comida("Arroz superior", "arroz.arroz-superior", None, 358.5, 0.0)}
 RAICES = ("camote", "yuca")
 #: Solo se dice si falta papa (10 % o más bajo lo usual) y sale a cuenta cambiarla (con camote y con yuca, la misma energía por menos de la mitad).
 FALTA, CONVIENE = 0.1, 0.5
@@ -50,7 +51,7 @@ class Visto(NamedTuple):
     """De una comida, en las cuatro semanas: soles por kilo, toneladas por semana, y el último precio."""
 
     kilo: float
-    llego: float
+    llego: Optional[float]
     ultimo: tuple[date, float]
 
     def energia(self, c: Comida) -> float:
@@ -111,22 +112,29 @@ def _no_alcanzan(v: dict[str, Visto], cuando: str, falta: float, record: float) 
 
 # --- Los datos --------------------------------------------------------------------------------------------------------------
 
-def _enteras(toneladas: dict[str, dict], corte: date) -> dict[str, dict[date, Optional[float]]]:
-    m = MEDIDAS["abasto"]
-    return {a: cerrada(semanas(toneladas[c.llega], m.serie, m.minimo), corte) for a, c in COMIDAS.items()}
+def _series(carpeta: Path, medida: str, series: list[str]) -> dict[str, dict[date, float]]:
+    m = MEDIDAS[medida]
+    return {s.split(".", 1)[1]: v for s, v in dias(carpeta / m.archivo, [f"{m.serie}.{x}" for x in series], m.lugar).items()}
+
+
+def _llegadas(carpeta: Path, corte: date) -> dict[str, dict[date, Optional[float]]]:
+    """Toneladas de cada semana ya cerrada, de las comidas que tienen esa cuenta."""
+    con, m = {a: c.llega for a, c in COMIDAS.items() if c.llega}, MEDIDAS["abasto"]
+    toneladas = _series(carpeta, "abasto", [*con.values()])
+    return {a: cerrada(semanas(toneladas[x], m.serie, m.minimo), corte) for a, x in con.items()}
 
 
 def las_ultimas(llega: dict[str, dict[date, Optional[float]]]) -> list[date]:
-    """Las cuatro últimas semanas seguidas en que se sabe cuánto llegó de todas."""
+    """Las cuatro últimas semanas seguidas en que se sabe cuánto llegó de cada una."""
     hay = {s for s in llega["papa"] if all(x.get(s) is not None for x in llega.values())}
     fin = max(s for s in hay if all(s - SEMANA * n in hay for n in range(CUANTAS)))
     return [fin - SEMANA * n for n in reversed(range(CUANTAS))]
 
 
-def _visto(precios: dict[date, float], llega: dict[date, float], cuatro: list[date], corte: date) -> Visto:
+def _visto(precios: dict[date, float], llega: Optional[dict[date, float]], cuatro: list[date], corte: date) -> Visto:
     hasta = cuatro[-1] + timedelta(days=6)
     ultimo = max(d for d in precios if d <= corte)
-    return Visto(fmean(v for d, v in precios.items() if cuatro[0] <= d <= hasta), fmean(llega[s] for s in cuatro), (ultimo, precios[ultimo]))
+    return Visto(fmean(v for d, v in precios.items() if cuatro[0] <= d <= hasta), llega and fmean(llega[s] for s in cuatro), (ultimo, precios[ultimo]))
 
 
 def record(llega: dict[str, dict[date, Optional[float]]]) -> tuple[float, date]:
@@ -145,17 +153,15 @@ def _conviene(v: dict[str, Visto], falta: float, normal: float) -> bool:
 def _comida(a: str, v: Visto) -> dict:
     c = COMIDAS[a]
     return {"id": a, "nombre": c.nombre, "kilo": round(v.kilo, 2), "energia": round(v.energia(c), 2), "kcal": c.kcal, "bota": None if c.bota is None else round(100 * c.bota),
-            "toneladas": round(v.llego), "ultimo": {"fecha": v.ultimo[0].isoformat(), "valor": round(v.ultimo[1], 2)}}
+            "toneladas": v.llego and round(v.llego), "ultimo": {"fecha": v.ultimo[0].isoformat(), "valor": round(v.ultimo[1], 2)}}
 
 
 def arma(carpeta: Path, corte: date, firma: Optional[str] = FIRMA) -> dict:
     """La lista ``sustitutos`` del documento: vacía si no falta papa, si no conviene cambiarla o si nadie firmó."""
-    m, p = MEDIDAS["abasto"], MEDIDAS["precio"]
-    llega = _enteras({s.split(".", 1)[1]: v for s, v in dias(carpeta / m.archivo, [f"{m.serie}.{c.llega}" for c in COMIDAS.values()], m.lugar).items()}, corte)
-    precios = {s.split(".", 1)[1]: v for s, v in dias(carpeta / p.archivo, [f"{p.serie}.{c.precio}" for c in COMIDAS.values()], p.lugar).items()}
+    llega, precios = _llegadas(carpeta, corte), _series(carpeta, "precio", [c.precio for c in COMIDAS.values()])
     cuatro, lleva = las_ultimas(llega), al_tamanio_de_hoy(crecimiento.carga(carpeta))
-    v = {a: _visto(precios[c.precio], llega[a], cuatro, corte) for a, c in COMIDAS.items()}
-    normal = fmean(usual(llega["papa"], s, m, lleva)["valor"] for s in cuatro)
+    v = {a: _visto(precios[c.precio], llega.get(a), cuatro, corte) for a, c in COMIDAS.items()}
+    normal = fmean(usual(llega["papa"], s, MEDIDAS["abasto"], lleva)["valor"] for s in cuatro)
     falta, (mas, cuando_mas), hasta = normal - v["papa"].llego, record(llega), cuatro[-1] + timedelta(days=6)
     if not (firma and _conviene(v, falta, normal)):
         return {"sustitutos": []}
