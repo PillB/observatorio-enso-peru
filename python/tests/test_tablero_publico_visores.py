@@ -108,26 +108,37 @@ def test_va_entre_alimentos_y_combustibles_y_se_llega_por_el_menu(pagina):
     expect(page.locator(f"{CAJA} .vis-quien strong")).to_have_text("1. El motor")
 
 
+def _elige(page, id_, ancho):
+    """En una laptop se toca la tira de dibujos; en un teléfono, la lista."""
+    if ancho > 900:
+        page.locator(f"{CAJA} [data-visor={id_}]").click()
+    else:
+        page.locator(f"{CAJA} .vis-salto select").select_option(id_)
+
+
+def _recorre(page, id_) -> set[str]:
+    """Abre cada escena: la dirección y el foco la siguen. Devuelve los títulos que se leyeron."""
+    pasos, titulos = page.locator(f"{CAJA} .vis-pasos button"), set()
+    assert pasos.count() >= 4, id_
+    for n in range(pasos.count()):
+        pasos.nth(n).click()
+        titulos.add(page.locator(f"{CAJA} .vis-dice h2").inner_text())
+        assert page.evaluate("location.hash") == f"{RUTA}/{id_}" + (f"/{n + 1}" if n else "")
+        assert page.evaluate("document.activeElement.dataset.paso") == str(n), "el foco sigue en la escena elegida"
+    return titulos
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
 def test_los_diez_se_dibujan_y_cada_escena_cambia_lo_que_dice(pagina, ancho, alto):
     page, fallas = pagina(ancho=ancho, alto=alto)
-    titulos = set()
-    for k, id_ in enumerate(DIEZ):
-        if ancho > 900:
-            page.locator(f"{CAJA} [data-visor={id_}]").click()
-        else:
-            page.locator(f"{CAJA} .vis-salto select").select_option(id_)
-        pasos = page.locator(f"{CAJA} .vis-pasos button")
-        assert pasos.count() >= 4, id_
-        for n in range(pasos.count()):
-            pasos.nth(n).click()
-            titulos.add(page.locator(f"{CAJA} .vis-dice h2").inner_text())
-            assert page.evaluate("location.hash") == f"{RUTA}/{id_}" + (f"/{n + 1}" if n else "")
-            assert page.evaluate("document.activeElement.dataset.paso") == str(n), "el foco sigue en la escena elegida"
+    titulos, donde = set(), "laptop" if ancho > 900 else "celular"
+    for k, id_ in enumerate(DIEZ, 1):
+        _elige(page, id_, ancho)
+        titulos |= _recorre(page, id_)
         _dibujado(page)
         page.wait_for_timeout(1500)
-        _guarda(page, f"{'laptop' if ancho > 900 else 'celular'}-{k + 1:02d}-{id_}")
+        _guarda(page, f"{donde}-{k:02d}-{id_}")
         assert page.evaluate("document.documentElement.scrollWidth") <= ancho, id_
     assert len(titulos) >= 40, "cada escena dice lo suyo"
     assert _propias(fallas) == []
