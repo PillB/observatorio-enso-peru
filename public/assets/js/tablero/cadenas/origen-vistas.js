@@ -37,7 +37,7 @@ const DICE = {
 export const respuesta = (c, alimento) => DICE[caso(c)](c, alimento.toLowerCase());
 export function dicho(c, alimento) {
   const [grande, cifra, resto] = respuesta(c, alimento);
-  return html`<h2 class="cad-pregunta">¿De dónde dejó de llegar ${ARTICULO[alimento] ?? ''}${alimento.toLowerCase()}?</h2><p class="cad-respuesta"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-resto">${resto}${desdeCuando(c)}</p>`;
+  return html`<h2 class="cad-pregunta">¿De dónde dejó de llegar ${ARTICULO[alimento] ?? ''}${alimento.toLowerCase()}?</h2><p class="cad-respuesta"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-resto">${resto}</p>`;
 }
 
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
@@ -141,13 +141,11 @@ function viene(p) {
 /** ``x``: el lugar elegido o el total de Lima. ``botones``: los que mueven las semanas. ``p``: el pronóstico del precio, si hay uno que se pueda mostrar. */
 export function tiempo({ x, precio, fechas, i, n: cuantas, desde, botones, p }) {
   const todas = conLoQueViene(fechas), ancho = todas.length * 10;
-  return html`<div class="cad-tiempo"><p class="cad-rotulo"><b>${nombreDe(x)}</b><small>${n(x.serie[i])} t en la última semana; suele ser ${n(x.usual[i])}</small></p>${dibujo(columnas(x, fechas, i, cuantas), ancho, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
+  return html`<div class="cad-tiempo"><p class="cad-rotulo"><b>${nombreDe(x)}</b><small>${n(x.serie[i])} t en la última semana; suele ser ${n(x.usual[i])}${racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : ''}</small></p>${dibujo(columnas(x, fechas, i, cuantas), ancho, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
     <p class="cad-rotulo"><b>Precio al por mayor en Lima</b><small>índice de todas las variedades; ${comparado(precio, fechas[i]) || SD}</small></p>${dibujo(linea(precio, fechas, i, p), ancho, 'Precio al por mayor en las mismas semanas.')}
     <div class="cad-botones">${botones}</div><div class="cad-regla">${meses(todas)}<input type="range" name="semana" aria-label="Semana" min="${desde}" max="${fechas.length - 1}" value="${i}" aria-valuetext="${semanaDe(fechas, i, cuantas)}"></div>
     <p class="cad-viene">${viene(p)}</p></div>`;
 }
-const dichaRacha = (z, r) => `${QUIEN[z.lugar] ? 'La región Lima lleva' : `${z.nombre} lleva`} ${r} semanas seguidas mandando menos de la mitad de lo usual.`;
-export const desdeCuando = (c) => { const [z] = c.bajaron, r = z ? racha(z, c.i) : 0; return r > 1 ? ` ${dichaRacha(z, r)}` : ''; };
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------
 

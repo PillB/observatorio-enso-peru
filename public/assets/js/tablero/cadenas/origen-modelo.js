@@ -37,19 +37,19 @@ export function tomas(o, abre = '') {
   return [...van.sort(deNorteASur).flatMap((d) => (d.lugar === abre ? abierto(d, o.provincias) : [d])), ...(hayAlgo(ultima) ? [ultima] : [])].map((x) => ({ depto: x.lugar, ...x }));
 }
 
-/** Lo que mandó, lo que suele mandar y la diferencia: ``falta`` o ``demas``, nunca las dos. */
-function medida(x, i, n) {
-  const hay = tramo(x.serie, i, n), usual = tramo(x.usual, i, n), sabe = hay !== null && usual !== null;
-  return { ...x, hay, usual, falta: sabe ? Math.max(0, usual - hay) : null, demas: sabe ? Math.max(0, hay - usual) : null };
-}
-const pct = (hay, usual) => (hay === null || !usual ? null : 100 * (hay / usual - 1));
-
 /** Cuántas semanas seguidas, hasta la ``i``, llegó menos de la mitad de lo usual. */
 export function racha(x, i) {
   let n = 0;
   while (i - n >= 0 && x.serie[i - n] !== null && x.usual[i - n] > 0 && x.serie[i - n] < MITAD * x.usual[i - n]) n += 1;
   return n;
 }
+
+/** Lo que mandó, lo que suele mandar y la diferencia: ``falta`` o ``demas``, nunca las dos. */
+function medida(x, i, n) {
+  const hay = tramo(x.serie, i, n), usual = tramo(x.usual, i, n), sabe = hay !== null && usual !== null;
+  return { ...x, hay, usual, falta: sabe ? Math.max(0, usual - hay) : null, demas: sabe ? Math.max(0, hay - usual) : null };
+}
+const pct = (hay, usual) => (hay === null || !usual ? null : 100 * (hay / usual - 1));
 
 /** Un alimento en una semana: sus tomas, el total que entró a Lima y quién explica el cambio, en la cuenta y no en las causas. */
 export function corte(o, lista, i, n) {
