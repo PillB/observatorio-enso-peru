@@ -135,9 +135,15 @@ def _provincia(fila: dict) -> str:
     return codigo if codigo.startswith(dep) and codigo in provincias() else codigo_provincia(dep, fila["provincia"], fila["distrito"])
 
 
-def _via(ruta: str, departamento: str) -> str:
+def panamericana(ruta: str, departamento: str) -> str:
+    """El código de la vía, con la Panamericana que le toca a ese departamento."""
     if (ruta, True) in (("PE-1N", departamento in _AL_SUR), ("PE-1S", departamento in _AL_NORTE)):
-        ruta = "PE-1S" if ruta == "PE-1N" else "PE-1N"
+        return "PE-1S" if ruta == "PE-1N" else "PE-1N"
+    return ruta
+
+
+def _via(ruta: str, departamento: str) -> str:
+    ruta = panamericana(ruta, departamento)
     return NOMBRES.get(ruta, ruta) or "Vía nacional"
 
 

@@ -11,10 +11,9 @@ El boletín cambió de forma dos veces, y de alcance:
 from __future__ import annotations
 
 import re
-from datetime import date
-from typing import Iterable, NamedTuple
+from typing import NamedTuple
 
-from .datos_base import Fila, _lugares, codigo, ficha
+from .datos_base import _lugares, codigo, ficha
 
 INTERRUMPIDO, RESTRINGIDO, NORMAL = "interrumpido", "restringido", "normal"
 MARCA = r"^[^\w\n(«\"]*"  # la viñeta, sea cual sea su dibujo
