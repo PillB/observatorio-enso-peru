@@ -14,13 +14,13 @@ const pieza = (renglones = L, mas = {}) => ({ vuelta: [{ firma: 'x', vence: { fe
 const limpio = (x) => String(x).replace(/<[^>]+>/g, '').replace(/ \(se abre en otra pestaña\)/g, '').replace(/[\s\u00a0]+/g, ' ').trim();
 const ver = ({ l = L, ancha = true, quieto = false, dura = {} } = {}) => String(pagina({ vuelta: hace(l), dura: { ...QUIETO, ...dura } }, { ancha, quieto }));
 /** Cada renglón: hasta dónde llega su vara, cómo termina y lo que lleva escrito en el dibujo. */
-const varas = (h) => [...h.matchAll(/<li class="vue-fila">[\s\S]*?<h4>([^<]*)<\/h4>[\s\S]*?(<svg class="vue-vara"[\s\S]*?)<p class="vue-dice">/g)].map(([, que, svg]) => [que, Number(svg.match(/<rect class="vue-mal" x="0"[^>]* width="([\d.]+)%"/)[1]), svg.includes('vue-volvio') ? 'volvió' : svg.includes('fill-opacity') ? 'se deshace' : 'de largo', [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(([, t]) => t)]);
+const varas = (h) => [...h.matchAll(/<li class="vue-fila">[\s\S]*?<h4>([^<]*)<\/h4>[\s\S]*?(<svg class="vue-vara"[\s\S]*?)<p class="vue-dice">/g)].map(([, que, svg]) => [que, svg.includes('vue-de-largo') ? null : Number(svg.match(/<rect class="vue-mal" x="0"[^>]* width="([\d.]+)%"/)[1]), svg.includes('vue-volvio') ? 'volvió' : svg.includes('fill-opacity') ? 'se deshace' : 'de largo', [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(([, t]) => t)]);
 
 test('cada vara mide sus meses con la misma regla, dice desde cuándo se cuentan y cómo terminó', () => {
   assert.equal(losAnos(hace()), 4); // un año de más: ahí va lo que dice la vara de tres
   assert.deepEqual(varas(ver()), [
     ['La cosecha de algo', 25, 'volvió', ['desde el golpe', 'volvió en un año']], ['Las ventas', 62.5, 'volvió', ['desde el golpe', 'volvió en 30 meses']],
-    ['El empleo', 50, 'se deshace', ['desde que El Niño empieza', 'a los dos años seguía así']], ['Los fletes', 75, 'se deshace', ['desde el golpe', 'a los tres años seguía así']], ['El espacio del canal', 99.2, 'de largo', ['no vuelve']]]);
+    ['El empleo', 50, 'se deshace', ['desde que El Niño empieza', 'a los dos años seguía así']], ['Los fletes', 75, 'se deshace', ['desde el golpe', 'a los tres años seguía así']], ['El espacio del canal', null, 'de largo', ['no vuelve']]]);
   assert.deepEqual([...ver().match(/vue-eje[\s\S]*?<\/svg>/)[0].matchAll(/x="([\d.]+)%"[^>]*>([^<]*)</g)].map(([, x, t]) => [Number(x), t]), [[25, '1 año'], [50, '2 años'], [75, '3 años']]);
   assert.doesNotMatch(ver().match(/vue-eje[\s\S]*?<\/svg>/)[0], /20\d\d/); // sin fechas: no es un pronóstico
   assert.deepEqual([12, 24, 30, 72].map(cuanto), ['un año', 'dos años', '30 meses', '72 meses']);
@@ -30,6 +30,11 @@ test('lo que volvió dos veces, una pronto y otra tarde, va seguido, cada vez co
   const l = [renglon('x', 'La pesca, casi toda para harina', 'volvio', 12, { evento: '2023' }), renglon('y', 'La fruta', 'volvio', 12), renglon('z', 'La miel', 'volvio', 12), renglon('w', 'La pesca para harina', 'volvio', 48, { evento: '2014 a 2017' }), renglon('v', 'La pesca', 'sigue', 12), renglon('u', 'La sal', 'sigue', 12), renglon('t', 'La cal', 'no-vuelve')];
   assert.equal(hace(l).l.map((r) => r.id).join(''), 'yzxwuvt'); assert.deepEqual(varas(ver({ l })).slice(2, 4).map(([que, ancho]) => [que, ancho]), [['La pesca, casi toda para harina', 20], ['La pesca para harina', 80]]);
   assert.match(ver({ l }), /La pesca, casi toda para harina<\/h4><small>2023<[\s\S]*La pesca para harina<\/h4><small>2014 a 2017</);
+});
+
+test('lo que volvió dice que son toneladas, si todo lo son: no dice que volviera el trabajo', () => {
+  const titulos = (l) => [...ver({ l }).matchAll(/<h3>([^<]*)</g)].map(([, t]) => t), t = (x) => ({ ...x, dice: 'Bajó a 3 toneladas.' });
+  assert.deepEqual([titulos([t(L[0]), t(L[1]), t(L[2])]), titulos([t(L[0]), L[1]])], [['Volvió, en toneladas', 'Seguía así la última vez que se miró'], ['Volvió']]);
 });
 
 test('en un teléfono, y para quien escucha, lo que dice la vara va en palabras', () => {
@@ -43,7 +48,7 @@ test('lo primero que se lee no deja creer que en un año vuelve todo: cuánto ta
   assert.equal(limpio(titular(hace([renglon('x', 'La pesca', 'volvio', 12), renglon('y', 'La pesca de algo para harina', 'volvio', 48)]))), 'Después de otros El Niño, lo que más rápido volvió tardó un año. La pesca de algo llegó a tardar cuatro.');
   const PRECIOS = renglon('precios', 'Los precios', 'sigue', 36), HOGARES = renglon('hogares', 'El ingreso', 'sigue', 36), POECHOS = renglon('poechos', 'El espacio', 'no-vuelve'), dos = (...l) => loQueSigue(hace(l));
   assert.equal(dos(...L, PRECIOS, HOGARES, POECHOS), 'A los tres años, los precios seguían más altos que sin El Niño y los hogares pobres que se inundaron seguían ganando menos. El espacio que perdió el reservorio Poechos no vuelve.');
-  assert.deepEqual([dos({ ...PRECIOS, meses: 24 }, HOGARES), dos({ ...PRECIOS, meses: 12 })], ['A los tres años, los hogares pobres que se inundaron seguían ganando menos.', 'A los 12 meses, los precios seguían más altos que sin El Niño.']); // solo lo que se miró más tarde
+  assert.deepEqual([dos({ ...PRECIOS, meses: 24 }, HOGARES), dos({ ...PRECIOS, meses: 12 }), dos({ ...PRECIOS, meses: 12 }, HOGARES)], ['A los dos años, los precios seguían más altos que sin El Niño. A los tres, los hogares pobres que se inundaron seguían ganando menos.', 'A los 12 meses, los precios seguían más altos que sin El Niño.', 'A los 12 meses, los precios seguían más altos que sin El Niño. A los tres años, los hogares pobres que se inundaron seguían ganando menos.']); // cada cosa con sus años
   assert.deepEqual([dos(...L), dos({ ...L[3], meses: 60 }, PRECIOS), dos({ ...PRECIOS, estado: 'volvio' }), dos({ ...POECHOS, estado: 'sigue', meses: 36 })], ['', 'A los tres años, los precios seguían más altos que sin El Niño.', '', '']); // el que no tiene sus palabras, o ya no está como ellas dicen, no entra
   assert.match(ver({ l: [...L, PRECIOS] }), /<p class="cad-segunda" data-desde="1">A los tres años/); assert.doesNotMatch(ver(), /cad-segunda/);
 });

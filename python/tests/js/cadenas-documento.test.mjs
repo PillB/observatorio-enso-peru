@@ -1008,7 +1008,7 @@ test('cómo se adaptan: son hechos y no consejos, y lo que pensaban sembrar no e
 
 /** Cuánto tardó en volver cada cosa, con renglones inventados: uno de cada estado. */
 const unRenglon = (id, estado, meses, mas = {}) => ({ id, que: 'La cosecha', dice: 'Bajó de 1200 a 300 toneladas en 2017, y en 2018 fueron 1250.', cifras: [1200, 300, 1250].map((valor) => ({ valor, unidad: 'toneladas' })), estado, ...(meses ? { meses, desde: 'golpe' } : {}), evento: '2017', lugar: 'Perú', clase: 'medido', fuentes: [DE_QUIEN], ...mas });
-const seDemora = () => ({ id: 'otros', firma: 'revisión aparte', vence: { ...VENCE.vence }, renglones: [unRenglon('pronto', 'volvio', 12), unRenglon('tarde', 'volvio', 24),
+const seDemora = () => ({ id: 'otros', firma: 'revisión aparte', vence: { ...VENCE.vence }, renglones: [unRenglon('pronto', 'volvio', 12), unRenglon('tarde', 'volvio', 24, { dice: 'Bajó de 1200 a 300 toneladas en 2017, y en 2019 fueron 1250.' }),
   unRenglon('precios', 'sigue', 18, { clase: 'estudio', dice: 'Según Uno, siguen 4 % más altos.', cifras: [{ valor: 4, unidad: '%' }], desde: 'empieza' }), unRenglon('barro', 'no-vuelve', null, { dice: 'El barro le quitó la mitad.', cifras: [] })] });
 const conVuelta = (cambia = () => {}) => (d) => { const x = seDemora(); cambia(x); d.vuelta = [x]; }, suRenglon = (i, mas) => conVuelta((x) => Object.assign(x.renglones[i], mas));
 const noVuelve = (palabra, ...malos) => malos.forEach((m) => falla('K28', m, palabra));
@@ -1021,6 +1021,12 @@ test('cuánto tarda en volver: firmado, sin vencer, y cada renglón dice qué es
   noVuelve('no dice qué es', ...['que', 'dice', 'evento', 'lugar'].map((c) => suRenglon(0, { [c]: ' ' })));
   noVuelve('de dónde sale', ...[undefined, [], [DE_QUIEN, { ...DE_QUIEN, quien: '' }], [{ ...DE_QUIEN, cita: '' }], [{ ...DE_QUIEN, fecha: 'mayo' }], [{ ...DE_QUIEN, url: 'http://ejemplo.pe' }]].map((fuentes) => suRenglon(0, { fuentes })));
   noVuelve('las cifras de al lado', suRenglon(0, { cifras: [] }), suRenglon(3, { cifras: [{ valor: 50, unidad: '%' }] }), suRenglon(2, { cifras: [{ valor: 4, unidad: '' }] }), suRenglon(2, { cifras: [{ valor: '4', unidad: '%' }] }), suRenglon(2, { dice: 'Según Uno, siguen 5 % más altos.' }));
+});
+
+test('cuánto tarda en volver: los años de la vara son los que van en su frase, desde que empezó el último El Niño que nombra', () => {
+  const de = (meses, evento, dice, mas = {}) => conVuelta((x) => { x.renglones = [unRenglon('uno', 'sigue', meses, { evento, dice, cifras: [], ...mas })]; });
+  for (const bien of [de(24, '2017', 'Seguía igual en 2019.'), de(13, '2017', 'Seguía igual en 2019.'), de(48, '2014 a 2017', 'Bajó en 2015 y 2016, y en 2018 volvió.'), de(12, '1998 y 2023', 'Bajó en 1998, y en 1999 volvió. Bajó en 2023, y en 2024 volvió.'), de(12, '2023-2024', 'La campaña de 2023-2024 fue mala.'), de(36, 'Uno fuerte, de 1994 a 2019', 'Siguen altos.', { desde: 'empieza' })]) assert.doesNotThrow(con(bien));
+  noVuelve('no son los años', de(36, '2017', 'Seguía igual en 2019.'), de(12, '2017', 'Seguía igual en 2019.'), de(25, '2017', 'Seguía igual en 2019.'), de(12, '2014 a 2017', 'En 2018 volvió.'), de(12, '2017', 'Volvió.'));
 });
 
 test('cuánto tarda en volver: lo que ya pasó, de lo que volvió primero a lo que no vuelve, y sin fecha para lo que viene', () => {

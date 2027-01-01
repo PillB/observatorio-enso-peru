@@ -413,7 +413,8 @@ que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve co
 Sale de `vuelta` (K28) y no aparece sin firma. Todo lo que dice ya pasó: **no es un pronóstico de este El Niño**, y por eso el eje cuenta años desde el golpe y no lleva fechas.
 
 - **El titular dice lo más rápido y lo que más tardó.** Con lo primero solo se leía «en un año todo vuelve». Debajo va lo que seguía mal y lo que no vuelve. Esa línea lleva las palabras firmadas de tres
-  renglones (`CON_SUS_PALABRAS`, en `vuelta.js`): «seguían así los precios» no decía si altos o bajos. Un renglón nuevo no entra en ella hasta que tenga las suyas.
+  renglones (`CON_SUS_PALABRAS`, en `vuelta.js`): «seguían así los precios» no decía si altos o bajos. Cada uno va con sus años, del que menos lleva al que más. Un renglón nuevo no entra en ella hasta que tenga las suyas.
+- **«Volvió, en toneladas»:** de otra manera se entendía que también volvieron el trabajo y lo que se ganaba. Lo dice solo si todas las frases del grupo hablan de toneladas.
 - **La pesca de anchoveta va dos veces, seguidas, cada una con sus años:** en 2023 volvió en uno y de 2014 a 2017, en cuatro. Una sola engaña para un lado o para el otro. Los cuatro años cuentan desde que bajó, con El Niño todavía ahí.
 - **Cómo termina cada vara es lo que se sabe:** la marca verde es que volvió; la que se deshace, que seguía así la última vez que alguien miró, y no que siga; la flecha, que no vuelve.
 - **No todas se cuentan desde lo mismo:** las más, desde el año del golpe; los precios, desde que El Niño empieza. Lo lleva escrito cada vara. Comparar dos con distinto comienzo es solo aproximado.
