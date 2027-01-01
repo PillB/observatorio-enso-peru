@@ -12,9 +12,11 @@ El diseño y lo que hay que creer: ``docs/tablero/cadenas/efectos.md``.
 
 from __future__ import annotations
 
-from typing import Mapping, NamedTuple, Optional, Sequence
+from typing import Mapping, NamedTuple, Optional, Sequence, TypeVar
 
 import numpy as np
+
+K = TypeVar("K")
 
 ANTES, DESPUES = 6, 12
 REZAGOS_CAUSA = 10
@@ -35,7 +37,7 @@ class Panel(NamedTuple):
     peso: np.ndarray
     #: Códigos enteros (semana, unidad) de cada efecto fijo.
     fijos: tuple[np.ndarray, ...]
-    #: A qué departamento, u otro grupo con golpes comunes, pertenece cada unidad.
+    #: A qué departamento, u otro grupo con golpes comunes, pertenece cada unidad; o cada (semana, unidad), si los golpes se cuentan por campaña.
     grupo: np.ndarray
     #: Si se pone −1, el resultado es el cambio desde la semana anterior a la causa. Para lo que dura, como un precio; las semanas −6 a −2 siguen
     #: sirviendo de prueba. ``None``: el nivel, para lo que vuelve solo a lo normal, como las toneladas.
@@ -158,7 +160,7 @@ def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: in
     libres = len(y) - t.base.shape[1] - x.shape[1]
     suma = limpia_por(inversa @ combina) * resto * np.sqrt((len(y) - 1) / max(libres, 1))
     aporte = np.zeros((semanas, grupo.max() + 1))
-    np.add.at(aporte, (t.semana, grupo[t.unidad]), suma)
+    np.add.at(aporte, (t.semana, grupo[t.unidad] if grupo.ndim == 1 else grupo[t.semana, t.unidad]), suma)
     return Parte(t.h, float(coef @ combina), aporte, len(y))
 
 
@@ -172,17 +174,20 @@ def respuesta(p: Panel, ts: Optional[Mapping[int, Tramo]] = None, rezagos: Seque
     return salen
 
 
-def de_una_vez(p: Panel, pesos: Mapping[int, float]) -> Medida:
-    """La misma medida por otro camino: una sola regresión con la causa de esta semana y de las 12 anteriores. Con ``desde`` explica el cambio de una semana
+def de_una_vez(p: Panel, medidas: Mapping[K, Mapping[int, float]]) -> dict[K, Medida]:
+    """Las mismas medidas por otro camino: una sola regresión con la causa de esta semana y de las 12 anteriores. Con ``desde`` explica el cambio de una semana
     a otra y suma los coeficientes. Solo mide hacia adelante."""
     cambio = p if p.desde is None else p._replace(resultado=np.diff(p.resultado, axis=0, prepend=np.nan), desde=None)
     t = tramo(cambio, 0)
     dentro = t.semana >= DESPUES
     t = Tramo(0, t.semana[dentro], t.unidad[dentro], t.raiz[dentro], base_de([f[t.semana, t.unidad][dentro] for f in p.fijos], t.raiz[dentro]))
     x = np.concatenate([p.causa[t.semana - k, t.unidad] for k in range(DESPUES + 1)], axis=1) * t.raiz[:, None]
-    por_rezago = np.array([pesos.get(k, 0.0) if p.desde is None else sum(w for h, w in pesos.items() if h >= k) for k in range(DESPUES + 1)])
-    combina = np.kron(por_rezago, np.eye(1, p.causa.shape[2])[0])
-    return junta({0: parte(t, resultado_de(cambio, t), x, p.grupo, len(p.resultado), combina)}, {0: 1.0})
+    y, primera = resultado_de(cambio, t), np.eye(1, p.causa.shape[2])[0]
+
+    def una(pesos: Mapping[int, float]) -> Medida:
+        por_rezago = [pesos.get(k, 0.0) if p.desde is None else sum(w for h, w in pesos.items() if h >= k) for k in range(DESPUES + 1)]
+        return junta({0: parte(t, y, x, p.grupo, len(p.resultado), np.kron(por_rezago, primera))}, {0: 1.0})
+    return {k: una(w) for k, w in medidas.items()}
 
 
 def _varianza(aporte: np.ndarray) -> float:

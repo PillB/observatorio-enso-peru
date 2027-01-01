@@ -12,7 +12,7 @@ from typing import Mapping, NamedTuple, Optional, Sequence
 import numpy as np
 
 from .efectos_azar import Azar, p_valor, vara
-from .efectos_lp import HORIZONTES, PREVIAS, Medida, Panel, de_una_vez, junta, por_semana, respuesta, tramos
+from .efectos_lp import PREVIAS, Medida, Panel, de_una_vez, junta, por_semana, respuesta, tramos
 
 EPISODIOS_EFECTO, EPISODIOS_ASOCIACION = 8, 4
 #: Semanas después de un episodio que salen con él.
@@ -98,7 +98,8 @@ def p_t(t: float, libres: int) -> float:
 
 def libres_de(p: Panel) -> int:
     """Grupos que aportan, menos uno."""
-    return len(np.unique(p.grupo[(p.peso > 0).any(0)])) - 1
+    grupos = p.grupo[(p.peso > 0).any(0)] if p.grupo.ndim == 1 else p.grupo[p.peso > 0]
+    return len(np.unique(grupos)) - 1
 
 
 def rango(m: Medida, libres: int, varas: Optional[Mapping[float, float]] = None) -> Rango:
@@ -128,7 +129,8 @@ def sin_uno(e: Encargo) -> dict[str, float]:
     s = np.arange(len(e.panel.resultado))
     sale = {f"episodio {n + 1}": sin_semanas(e.panel, (s >= x.desde) & (s <= x.hasta + COLA)) for n, x in enumerate(e.episodios)}
     sale |= {f"año {a}": sin_semanas(e.panel, e.anio == a) for a in np.unique(e.anio) if (e.anio == a).sum() > COLA}
-    sale |= {nombre: sin_unidad(e.panel, u) for u, nombre in enumerate(e.nombres)}
+    if len(e.nombres) > 1:
+        sale |= {nombre: sin_unidad(e.panel, u) for u, nombre in enumerate(e.nombres)}
     return {k: mide(p, e.medida).valor for k, p in sale.items()}
 
 
@@ -166,34 +168,52 @@ def confusor(m: Medida, episodios: int) -> float:
     return 0.5 * (math.sqrt(f ** 4 + 4 * f ** 2) - f ** 2)
 
 
+class _Cuenta(NamedTuple):
+    """Lo que ya se calculó de un encargo, antes de ponerle sus pruebas."""
+
+    principal: Medida
+    cifra: Rango
+    previas: Rango
+    sobresalen: list[int]
+    sin_uno: dict[str, float]
+    otros: dict[str, Rango]
+    placebos: dict[str, Rango]
+    p_azar: float
+
+
+def _pruebas(e: Encargo, c: _Cuenta) -> tuple[Prueba, ...]:
+    n, extremos = len(e.episodios), sorted(c.sin_uno.values())
+    placebos = "; ".join(f"{k} {_dice(r)}" for k, r in c.placebos.items())
+    return (
+        Prueba("E1", f"{n} episodios separados por 4 semanas o más", n >= EPISODIOS_EFECTO),
+        Prueba("E2", f"antes de la causa: {_dice(c.previas)} en promedio; {len(c.sobresalen)} semanas sobresalen", _quieto(c.previas, c.cifra.valor) and not c.sobresalen),
+        Prueba("E3", f"lo que no debe moverse: {placebos}", all(_quieto(r, c.cifra.valor) for r in c.placebos.values()) if c.placebos else None),
+        Prueba("E4", f"con la causa de otras campañas sale algo así {100 * c.p_azar:.1f} de cada 100 veces", c.p_azar < 0.05),
+        Prueba("E5", f"al quitar cada episodio, año y lugar queda entre {extremos[0]:.2f} y {extremos[-1]:.2f}", not se_apoya_en_uno(c.cifra.valor, c.sin_uno)),
+        Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in c.otros.items()), all(_cruzan(c.cifra, r) for r in c.otros.values())),
+        Prueba("E7", f"una causa escondida tendría que explicar {100 * confusor(c.principal, n):.0f} % de lo que queda sin explicar en las dos", None),
+    )
+
+
+def _otros(e: Encargo) -> dict[str, Rango]:
+    una_vez = de_una_vez(e.panel, {"una sola regresión": e.medida})
+    return {k: rango(m, libres_de(e.panel)) for k, m in una_vez.items()} | {k: rango(mide(q, e.medida), libres_de(q)) for k, q in e.otros.items()}
+
+
 def examina(e: Encargo, medida: str) -> Hallazgo:
     """``medida``: con qué nombre sale la cifra principal en los sorteos."""
     p, libres = e.panel, libres_de(e.panel)
     partes = respuesta(p)
     principal = junta(partes, e.medida)
-    varas = lambda nombre: {n: vara(e.azar, nombre, 1 - n) for n in (0.80, 0.95)}  # noqa: E731
-    cifra = rango(principal, libres, varas(medida))
-    previas_h = [h for h in PREVIAS if h != p.desde]
-    previas = rango(junta(partes, {h: 1 / len(previas_h) for h in previas_h}), libres, varas("previas"))
-    curva = {h: Rango(0.0, 0.0, 0.0, 0.0, 0.0) if h == p.desde else rango(m, libres, varas(str(h))) for h, m in por_semana(partes).items() if h in HORIZONTES}
-    placebos = {k: rango(mide(q, e.medida), libres_de(q)) for k, q in e.placebos.items()}
-    otros = {"una sola regresión": rango(de_una_vez(p, e.medida), libres)} | {k: rango(mide(q, e.medida), libres_de(q)) for k, q in e.otros.items()}
-    quitados = sin_uno(e)
-    fuera = _sobresalen(partes, e.azar, p.desde)
-    carga = se_apoya_en_uno(cifra.valor, quitados)
-    p_error, p_azar = p_t(principal.t, libres), p_valor(e.azar, medida, principal.t)
-    extremos = sorted(quitados.values())
-    pruebas = (
-        Prueba("E1", f"{len(e.episodios)} episodios separados por 4 semanas o más", len(e.episodios) >= EPISODIOS_EFECTO),
-        Prueba("E2", f"antes de la causa: {_dice(previas)} en promedio; {len(fuera)} semanas sobresalen", _quieto(previas, cifra.valor) and not fuera),
-        Prueba("E3", "lo que no debe moverse: " + "; ".join(f"{k} {_dice(r)}" for k, r in placebos.items()),
-               all(_quieto(r, cifra.valor) for r in placebos.values()) if placebos else None),
-        Prueba("E4", f"con la causa de otras campañas sale algo así {100 * p_azar:.1f} de cada 100 veces", p_azar < 0.05),
-        Prueba("E5", f"al quitar cada episodio, año y lugar queda entre {extremos[0]:.2f} y {extremos[-1]:.2f}", not carga),
-        Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in otros.items()), all(_cruzan(cifra, r) for r in otros.values())),
-        Prueba("E7", f"una causa escondida tendría que explicar {100 * confusor(principal, len(e.episodios)):.0f} % de lo que queda sin explicar en las dos", None),
-    )
-    return Hallazgo(cifra, curva, previas, p_error, p_azar, pruebas, len(e.episodios), quitados, otros, placebos)
+    previas = [h for h in PREVIAS if h != p.desde]
+
+    def con_azar(m: Medida, nombre: str) -> Rango:
+        return rango(m, libres, {n: vara(e.azar, nombre, 1 - n) for n in (0.80, 0.95)})
+
+    c = _Cuenta(principal, con_azar(principal, medida), con_azar(junta(partes, {h: 1 / len(previas) for h in previas}), "previas"), _sobresalen(partes, e.azar, p.desde),
+                sin_uno(e), _otros(e), {k: rango(mide(q, e.medida), libres_de(q)) for k, q in e.placebos.items()}, p_valor(e.azar, medida, principal.t))
+    curva = {h: Rango(0.0, 0.0, 0.0, 0.0, 0.0) if h == p.desde else con_azar(m, str(h)) for h, m in por_semana(partes).items()}
+    return Hallazgo(c.cifra, curva, c.previas, p_t(principal.t, libres), c.p_azar, _pruebas(e, c), len(e.episodios), c.sin_uno, c.otros, c.placebos)
 
 
 # --- La palabra ------------------------------------------------------------------------------------------------------------
