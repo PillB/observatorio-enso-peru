@@ -144,9 +144,18 @@ def _cliente(de_la_red, pedidos=None):
 def test_la_ronda_mira_la_lista_y_baja_el_pdf_solo_para_leerlo():
     pedidos = []
     f = t._comida(_cliente({**LISTAS, "https://www.inei.gob.pe/media/": PDF}, pedidos), HOY)
-    assert f.marca() == "2027-01-01 https://www.inei.gob.pe/media/MenuRecursivo/boletines/precios-al-consumidor-diciembre-2026.pdf" and pedidos == [d.PRECIOS.pagina]
+    assert f.marca() == f"2027-01-01 https://www.inei.gob.pe/media/MenuRecursivo/boletines/precios-al-consumidor-diciembre-2026.pdf {t._cuenta(t.DEL_INEI)}" and pedidos == [d.PRECIOS.pagina]
     sale = f.lee()
     assert [x["valor"] for x in sale["ultimos"]] == [13.2] and (f.id, f.hasta(sale), f.cuantos(sale)) == ("ultimos-precios", "2026-12-01", 1)
+
+
+def test_si_cambia_el_programa_se_vuelve_a_leer_el_mismo_informe(tmp_path, monkeypatch):
+    """El 1 de enero la frase pasó a doce meses, y la ronda siguió con la cifra de un mes: el informe era el mismo."""
+    fuentes = (lambda: t._comida(_cliente(LISTAS), HOY), lambda: t._ultimos(_cliente(LISTAS), tmp_path, HOY))
+    antes = [f().marca() for f in fuentes]
+    assert antes == [f().marca() for f in fuentes] and {x.name for x in t.DEL_INEI} == {"datos_inei.py", "datos_ultimos.py"}
+    monkeypatch.setattr(t, "_cuenta", lambda archivos: "otro programa")
+    assert not {*antes} & {f().marca() for f in fuentes}
 
 
 def test_un_pdf_a_medias_es_otra_forma_y_no_detiene_la_ronda():

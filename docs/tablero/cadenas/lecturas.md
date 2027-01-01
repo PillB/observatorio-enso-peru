@@ -6,8 +6,9 @@ cómo se hizo»).
 
 ## Dónde se abre
 
-Desde cada alimento de «Alimentos» que tiene ruta: papa, limón, cebolla, zanahoria y tomate. En la lista, el enlace «Ruta» al lado del nombre; en la ficha, el botón «Ruta de los alimentos». No tiene
-entrada en el menú principal. Lo decidió P el 1 de enero de 2027. **Lo que se paga:** quien no abre «Alimentos» no sabe que existe, y quien busca «todos los alimentos a la vez» entra por uno de ellos
+Desde cada alimento de «Alimentos» que tiene ruta: papa, limón, cebolla, zanahoria y tomate. En la lista, «De dónde viene» debajo del nombre; en la tarjeta
+que dice que algo llega menos, «De dónde viene la papa»; en la ficha, el botón «Ruta de los alimentos». No tiene entrada en el menú principal. «Ruta» solo se leía como un mapa de carreteras, y «De dónde
+viene» solo, después de una frase que nombra también al zapallo, no decía de cuál de los dos era. Lo decidió P el 1 de enero de 2027. **Lo que se paga:** quien no abre «Alimentos» no sabe que existe, y quien busca «todos los alimentos a la vez» entra por uno de ellos
 y toca «Todo el camino».
 
 ## Todo el camino, la pantalla que abre
@@ -352,3 +353,6 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **Los tres botones llevan su número de 100**, también el que se espera. Con cifra solo en los dos largos, quien compara se inclina por lo peor (Sarma y otros, CHI 2025).
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
+- **No hay precio ni cosecha de 2027**, y la pantalla no lo explica. Los modelos lo intentaron con la historia entera y no salió. Las dos frases firmadas, siempre juntas: «Seis o nueve meses antes, ni
+  sabiendo cómo venía El Niño se pudo decir la cosecha o el precio de la comida mejor que con lo usual de cada mes y lo que ya venía pasando. Eso no quiere decir que El Niño no haga daño.»
+  Las cifras, en [`pronostico-nino.md`](pronostico-nino.md).

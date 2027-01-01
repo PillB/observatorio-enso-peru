@@ -1,6 +1,7 @@
 // «Todo el camino»: los cinco alimentos, cada uno en un tubo con cinco estaciones, de la chacra al puesto. El orden es el del viaje del alimento, y no una cadena de causas: cada estación se
 // compara solo con lo suyo. Se enciende la que se sale de lo ordinario, y por eso una semana tranquila se ve tranquila.
 import { deHoy } from './chacra-modelo.js';
+import { losQueDestacan } from './todo-alzas.js';
 import { pasoLaRaya } from './lluvia-modelo.js';
 import { GRAVE, vencido } from './origen-caminos.js';
 import { caso, corte, loQueManda, primera, usualDe, VENTANAS } from './origen-modelo.js';
@@ -76,7 +77,7 @@ export function prepara(doc, son, otras, { ahora }) {
   if (!son.length || son.some((a, i) => a.precio?.suele === undefined || puestos[i]?.suele === undefined)) return null;
   const l = son.map((a, i) => alimento(a, puestos[i], otras, { ahora, maxDias: de('vias')?.maxDias, manda: loQueManda(doc, a.id, N) }));
   const dia = l.map((a) => a.cuadros.at(-1).mayor?.hasta).filter(Boolean).sort().at(-1), fuentes = ['calor', 'vias', `abasto-${son[0].id}`, `precio-${son[0].id}`, `consumo-${son[0].id}`].map((id) => de(id)?.fuente).filter(Boolean);
-  return { l, dia, hace: dia && dias(dia, ahora) > DE_HOY ? dias(dia, ahora) : 0, fuentes: [...new Map(fuentes.map((f) => [f.institucion, f])).values()], fechas: [...son[0].origen.semanas.slice(primera(N)), null], tope: Math.max(1, ...l.flatMap((a) => a.cuadros.flatMap((c) => PRECIOS.map((e) => c[e]?.v ?? 0)))) };
+  return { l, suben: losQueDestacan(doc, son, ahora), dia, hace: dia && dias(dia, ahora) > DE_HOY ? dias(dia, ahora) : 0, fuentes: [...new Map(fuentes.map((f) => [f.institucion, f])).values()], fechas: [...son[0].origen.semanas.slice(primera(N)), null], tope: Math.max(1, ...l.flatMap((a) => a.cuadros.flatMap((c) => PRECIOS.map((e) => c[e]?.v ?? 0)))) };
 }
 
 // --- Dónde está el problema -----------------------------------------------------------------------------------------------------

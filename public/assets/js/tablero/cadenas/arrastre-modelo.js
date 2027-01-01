@@ -7,8 +7,22 @@ const puesto = (id) => { const i = ORDEN.indexOf(id); return i < 0 ? ORDEN.lengt
 const enOrden = (a, b) => puesto(a) - puesto(b);
 
 /** Una cifra de este año vale hasta el día en que su fuente publica la siguiente. El documento ya la quita; si la página sigue abierta desde antes, la quita ella. */
-const vencida = ({ esperado: x }, hoy) => Boolean(x?.vence && hoy >= x.vence.fecha);
-const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [], ...c, ...(vencida(c, hoy) ? { esperado: null, otrosEsperado: [], vuelve: [], dice: c.diceAntes, partes: c.partes?.filter((p) => !p.esperado) } : {}) });
+const vencida = ({ esperado: x }, hoy) => Boolean(x?.vence && hoy > x.vence.fecha);
+const SIN_LO_DE_ESTE_ANO = { esperado: null, otrosEsperado: [], vuelve: [], porDuracion: null };
+const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [], ...c, ultimo: c.ultimo && hoy <= c.ultimo.vence ? c.ultimo : null, ...(vencida(c, hoy) ? { ...SIN_LO_DE_ESTE_ANO, dice: c.diceAntes, partes: c.partes?.filter((p) => !p.esperado) } : {}) });
+/** Lo último que se contó va con lo demás solo si está en la misma unidad; si no, aparte. */
+const comparable = (c) => (c.ultimo?.unidad === c.unidad ? [c.ultimo] : []);
+/** Cómo se llama cada una en la cuenta de la economía. Solo valen al lado de su caja si van en la misma unidad. */
+const EN_LA_CUENTA = { pbi: 'total', pesca: 'pesca', industria: 'fabricas' };
+/** El otro año del mismo El Niño, si la cuenta de la economía lo trae: son dos años de un solo golpe, y con uno parecería que la otra vez fue peor. */
+function conSuOtroAno(l) {
+  const pbi = l.find((c) => c.id === 'pbi'), p = pbi?.esperado && pbi.partes?.findLast((x) => x.esperado && x.ano < Number(pbi.esperado.cuando));
+  return l.map((c) => (p && c.esperado && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { ...c, otroAno: { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano) } } : c));
+}
+/** Las cifras que caben en una caja, dos o tres: los dos años de este El Niño, o el que haya, la última contada y la de la otra vez. */
+export const susCifras = (c) => [...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, c.otroAno ? 3 : 2);
+/** Lo último contado, si no se puede poner en la misma vara: va aparte, como lo que ya pasó. */
+export const aparte = (c) => (c.ultimo && (c.soloFrase || c.ultimo.unidad !== c.unidad) ? c.ultimo : null);
 /** Una flecha que sale de dos cajas son dos tubos con una sola frase. */
 const sueltas = (f) => [f.de].flat().map((de) => ({ ...f, de, una: f }));
 /** Con menos cajas que estas con su cifra de este año, lo que queda ya no es lo que se espera, y la vista no se ofrece. */
@@ -17,7 +31,7 @@ const VIVAS = 6;
 export function prepara({ arrastre }, hoy) {
   const [d] = [arrastre ?? []].flat();
   if (!d) return null;
-  const l = d.cajas.map(conHoy(hoy)).filter((c) => c.esperado || c.antes || c.dice), cajas = new Map(l.map((c) => [c.id, c])), flechas = d.flechas.flatMap(sueltas).filter((f) => cajas.has(f.de) && cajas.has(f.a));
+  const l = conSuOtroAno(d.cajas.map(conHoy(hoy)).filter((c) => c.esperado || c.antes || c.dice)), cajas = new Map(l.map((c) => [c.id, c])), flechas = d.flechas.flatMap(sueltas).filter((f) => cajas.has(f.de) && cajas.has(f.a));
   return l.filter((c) => c.esperado).length < VIVAS ? null : { quienes: d.quienes ?? '', cajas, flechas, columnas: lasColumnas(cajas, flechas) };
 }
 /** Las columnas que un tubo cruza sin parar. */
@@ -31,8 +45,8 @@ function lasColumnas(cajas, flechas) {
   return [...en.entries()].sort(([a], [b]) => a - b).map(([k, l]) => ({ k, l: l.sort(enOrden) }));
 }
 
-/** Todas las cifras de una caja, del año más viejo al más nuevo: lo que se midió y, al final, lo que se espera. */
-export const suHistoria = (c) => [...[...c.otrosAntes, ...(c.antes ? [c.antes] : [])].sort((a, b) => a.evento.localeCompare(b.evento)), ...(c.esperado ? [c.esperado] : [])];
+/** Todas las cifras de una caja, de la más vieja a la más nueva: lo que pasó y, al final, lo que se espera. */
+export const suHistoria = (c) => (c.soloFrase ? [] : [...[...c.otrosAntes, ...(c.antes ? [c.antes] : [])].sort((a, b) => a.evento.localeCompare(b.evento)), ...comparable(c), ...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : [])]);
 /** Entre qué valores va lo que se espera: con lo que dicen otras instituciones y con el rango de la propia. */
 export function suRango({ esperado: x, otrosEsperado: otros }) {
   if (x.rango) return [...x.rango];
