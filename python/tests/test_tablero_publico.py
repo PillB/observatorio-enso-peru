@@ -609,6 +609,53 @@ def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
     assert page.locator(".dur-letras").first.is_visible() == angosta and page.locator(".dur-cifra").first.is_visible() != angosta
 
 
+def rama_con_arrastre(route):
+    """La misma tabla del ENFEN, con una cadena del mar a la gente de cifras inventadas."""
+    d, f, a = (json.loads((ROOT / x).read_text(encoding="utf-8")) for x in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/nino-2027.json", "python/tests/fixtures/cadenas/arrastre.json"))
+    route.fulfill(json={**d, "duracion": f["duracion"], "calendario": f["calendario"], "arrastre": a["arrastre"]})
+
+
+# Qué cajas se pisan, a cuáles se les sale algo escrito, y cuánto se sale la página a lo ancho. La unidad puede ir cortada: entera está abajo, al tocar su caja.
+CAJAS = """() => {
+  const l = [...document.querySelectorAll('.arr-caja')], de = (x) => x.getBoundingClientRect();
+  const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const pisan = l.flatMap((a, i) => l.slice(i + 1).filter((b) => choca(de(a), de(b))).map((b) => `${a.dataset.caja} y ${b.dataset.caja}`));
+  const sale = (x, c) => x.width && (x.right > c.right + 1 || x.left < c.left - 1 || x.bottom > c.bottom + 1 || x.top < c.top - 1);
+  const salen = l.filter((c) => [...c.querySelectorAll('strong, .arr-cifras b')].some((x) => sale(de(x), de(c)) || x.scrollWidth > x.clientWidth + 1 && x.clientWidth)).map((c) => c.dataset.caja);
+  return [pisan, salen, Math.max(0, document.documentElement.scrollWidth - innerWidth)];
+}"""
+
+
+@pytest.mark.browser
+def test_del_mar_a_la_gente_cumple_la_vara_y_al_tocar_una_caja_se_prende_su_camino(abre):
+    assert revisa(abre, "cadenas/nino/arrastre", ids=None, rama=rama_con_arrastre) == []
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_arrastre)
+    page.get_by_role("button", name="Del mar a la gente", exact=True).click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/nino/arrastre"
+    assert page.get_by_role("button", name="El Niño en 2027", exact=True).get_attribute("aria-pressed") == "true"
+    assert page.locator(".arr-caja.arr-lejos").count() == 0
+    pesca = page.locator("[data-caja=pesca]")
+    pesca.focus()
+    page.keyboard.press("Enter")
+    page.locator(".arr-caja.arr-lejos").first.wait_for()
+    assert [pesca.get_attribute("aria-pressed"), page.evaluate("document.activeElement.dataset.caja"), page.locator(".arr-otras h3").inner_text().split()[0]] == ["true", "pesca", "Pesca"]
+    assert [page.locator(f"[data-caja={x}].arr-lejos").count() for x in ("caminos", "mar")] == [1, 0]
+    page.get_by_role("button", name="Siembras y cosechas", exact=True).click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/nino" and page.locator(".dur-panel").count() == 1
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, letra, queda", [(1366, 768, "100%", ".arr-echada"), (1366, 768, "160%", ":not(.arr-echada)"), (390, 844, "100%", ":not(.arr-echada)"), (320, 700, "100%", ":not(.arr-echada)"), (390, 844, "200%", ":not(.arr-echada)")])
+def test_del_mar_a_la_gente_no_encima_sus_cajas(abre, ancho, alto, letra, queda):
+    """Con la letra grande, la cadena se pone de pie; al doble, en un teléfono, es una lista."""
+    page, _, _ = abre("#/publico/cadenas/nino/arrastre", ids=None, rama=rama_con_arrastre, ancho=ancho, alto=alto)
+    page.evaluate("(x) => { document.documentElement.style.setProperty('font-size', x, 'important'); dispatchEvent(new Event('resize')); }", letra)
+    lista = letra == "200%"
+    page.locator(f"[data-subpestana=cadenas]{'[data-angosta]' if lista else ':not([data-angosta])'} .arr-panel{queda}").wait_for()
+    assert page.evaluate(CAJAS) == [[], [], 0]
+    assert page.locator(".arr-tubos").is_visible() != lista
+
+
 @pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     vistas = [f"cadenas/{x}/proximos" for x in ("papa", "tomate")]

@@ -15,6 +15,8 @@ import { mapa as mapaDeLaChacra } from './chacra-vistas.js';
 import { trae, vigila } from './datos.js';
 import { alTocar as alTocarDura, aQuieto as duraQuieta, pagina as paginaDeLoQueDura, QUIETO as LO_QUE_SE_ESPERA } from './dura.js';
 import { prepara as preparaDura } from './dura-modelo.js';
+import { alTocarCaja, pagina as paginaDeLoQueArrastra } from './arrastre.js';
+import { prepara as preparaArrastre } from './arrastre-modelo.js';
 import { alLugar as alLugarDelCaso, alTocar as alTocarCaso, aQuieto as casoQuieto, elegido as enLosProximos, pagina as paginaDeLosProximos, QUIETO as CASO_AL_ABRIR } from './casos.js';
 import { prepara as preparaProximos } from './casos-modelo.js';
 import { alTocar as alTocarAnos, aQuieto as anosQuietos, elegido as enLosAnos, pagina as paginaDeLaLluvia, pestana as conLluvia, QUIETO as ANOS_ENTEROS } from './lluvia.js';
@@ -115,7 +117,9 @@ function clima(e) {
   return trae.length > 1 ? html`<div class="tb-periodo" role="group" aria-label="Qué se mira">${trae.map(([v, dice]) => html`<button type="button" data-clima="${v}" aria-pressed="${String(v === e.vista)}">${dice}</button>`)}</div>` : '';
 }
 /** Lo de «De dónde llega»: lo que llega y, si falta mucho, qué se come en su lugar. */
-const dentroDe = (v) => (v in CAMPO ? 'chacra' : v === 'sustitutos' ? 'origen' : v);
+const dentroDe = (v) => (v in CAMPO ? 'chacra' : ({ sustitutos: 'origen', arrastre: 'nino' })[v] ?? v);
+/** Las dos mitades de «El Niño en 2027»: cuánto dura y a qué siembras alcanza, y lo que arrastra hasta la gente. */
+const dosMitades = (e) => (e.arrastre ? html`<div class="tb-periodo" role="group" aria-label="Qué se mira">${[['nino', 'Siembras y cosechas'], ['arrastre', 'Del mar a la gente']].map(([v, dice]) => html`<button type="button" data-vista="${v}" aria-pressed="${String(v === e.vista)}">${dice}</button>`)}</div>` : '');
 const enOtro = (e) => (suyo(e, 'sustitutos', e.alimento) ? html`<div class="tb-periodo" role="group" aria-label="Qué se mira">${[['origen', 'Lo que llega'], ['sustitutos', `En lugar de la ${actual(e).nombre.toLowerCase()}`]].map(([v, dice]) => html`<button type="button" data-vista="${v}" aria-pressed="${String(v === e.vista)}">${dice}</button>`)}</div>` : '');
 /** Los alimentos de las dos, cada uno una vez. */
 const losDelCampo = (e) => losDeLaChacra(e, diaLima(Date.now()), (e.lluvia?.l ?? []).filter((f) => !suyo(e, 'chacra', f.id)).map(conLluvia(e)));
@@ -229,7 +233,11 @@ const sobra = () => (ancha() ? Math.min(360, Math.max(0, innerHeight - BAJA)) : 
 /** Con la letra a más de una vez y media, los letreros del dibujo van cortos, como en un teléfono. */
 const GRANDE = 24;
 const deLoQueDura = () => { const letra = laLetra() * 0.8; return { letra, ancha: ancha(), corta: !ancha() || laLetra() > GRANDE, alto: (ancha() ? 3.2 : 5) * laLetra() + sobra() * 0.3, tubos: (ancha() ? 6 : 6.5) * laLetra() + sobra() * 0.5, fila: 1.1 * laLetra(), quieto: sinMover() }; };
-const enLoQueDura = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDeLoQueDura(e, deLoQueDura())}${papel({ nombre: `El Niño en ${e.nino.ano}` })}`;
+const enLoQueDura = (e) => html`<div class="cad-mandos">${vistas(e)}${dosMitades(e)}</div>${paginaDeLoQueDura(e, deLoQueDura())}${papel({ nombre: `El Niño en ${e.nino.ano}` })}`;
+/** La cadena va echada, hacia la derecha, mientras en cada caja quepan sus cifras: con la letra muy grande va de pie, como en un teléfono. */
+const ECHADA = 64;
+const deLoQueArrastra = () => { const letra = laLetra(); return { letra, ancha: ancha() && innerWidth >= ECHADA * letra, sobra: sobra() * 0.6, quieto: sinMover() }; };
+const enLoQueArrastra = (e) => html`<div class="cad-mandos">${vistas(e)}${dosMitades(e)}</div>${paginaDeLoQueArrastra(e, deLoQueArrastra())}${papel({ nombre: `El Niño en ${e.nino.ano}` })}`;
 const enLaChacraHoy = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaChacra(e, { quieto: sinMover() })}${papel(enLaChacra(e))}`;
 const enElCamino = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelViaje(e)}${salidas(e)}</div>${paginaDelViaje(e, { ...delViaje(e), quieto: sinMover() })}${papel(enElViaje(e))}`;
 const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(e), quieto: sinMover() })}${papel(actual(e))}`;
@@ -286,7 +294,7 @@ function escala(e) {
   $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${grueso(e) + AIRE}px` : '');
   e.caja.querySelectorAll('.cad-toma').forEach((x, i) => x.style.setProperty('min-height', `${Math.round(a.altas[i] * e.k + 4)}px`));
 }
-const PAGINA = { todo: enTodo, chacra: enLaChacraHoy, proximos: enLosMeses, lluvia: enLaLluvia, viaje: enElCamino, origen: pagina, sustitutos: enLosSustitutos, puesto: enElPuesto, basico: enLaMesa, nino: enLoQueDura };
+const PAGINA = { todo: enTodo, chacra: enLaChacraHoy, proximos: enLosMeses, lluvia: enLaLluvia, viaje: enElCamino, origen: pagina, sustitutos: enLosSustitutos, puesto: enElPuesto, basico: enLaMesa, nino: enLoQueDura, arrastre: enLoQueArrastra };
 /** Lo que va después de escribir la página, porque mide o porque lo llena otro. */
 const DESPUES = {
   todo: ({ caja }) => { // la política de la página no deja escribir estilos en el documento
@@ -302,6 +310,7 @@ const DESPUES = {
   puesto: () => {},
   viaje: () => {},
   nino: () => {},
+  arrastre: ({ caja }) => { const x = $('.arr-maquina', caja); x.style.setProperty('--alto', `${x.dataset.alto}px`); },
   basico: (e) => {
     const lista = $('.bas-lista', e.caja), letra = laLetra();
     for (const c of ['ya', 'va']) lista.style.setProperty(`--${c}`, `${lista.dataset[c]}fr`);
@@ -375,7 +384,7 @@ function empieza(e, id) {
   e.i = ultima(actual(e));
 }
 /** «limon» o «limon/puesto»: con esto se guarda o se envía lo que se está mirando. */
-const direccion = (e) => (e.vista === 'todo' ? '' : e.vista === 'basico' ? `basico/${enSuMesa(e).id}` : e.vista === 'nino' ? e.vista : `${e.alimento}${e.vista === 'origen' ? '' : `/${e.vista}`}`);
+const direccion = (e) => (e.vista === 'todo' ? '' : e.vista === 'basico' ? `basico/${enSuMesa(e).id}` : e.vista === 'nino' ? e.vista : e.vista === 'arrastre' ? 'nino/arrastre' : `${e.alimento}${e.vista === 'origen' ? '' : `/${e.vista}`}`);
 const MUEVE = { historia: (e) => cuenta(e, 0), sigue: (e) => cuenta(e, e.paso + 1), atras: (e) => cuenta(e, Math.max(0, e.paso - 1)), fin: termina, 1: (e) => ponSemana(e, e.i + 1), '-1': (e) => ponSemana(e, e.i - 1) };
 /** A dónde lleva cada estación de «Todo el camino». El precio al por mayor está en «De dónde llega»: la del puesto abre con el precio del puesto. Si de ese alimento no hay, a de dónde llega. */
 const LLEVA = { chacra: 'chacra', camino: 'viaje', llego: 'origen', mayor: 'origen', puesto: 'puesto' };
@@ -399,6 +408,7 @@ const HACE = {
   sitioCaso: (e, id) => alLugarDelCaso(e, id, () => pinta(e)),
   clima: (e, id) => { casoQuieto(e); mesQuieto(e); anosQuietos(e); e.vista = id; e.anota(direccion(e)); pinta(e); },
   anos: (e) => alTocarAnos(e, () => pinta(e)),
+  caja: (e, id) => alTocarCaja(e, id, () => pinta(e)),
   dura: (e, que) => alTocarDura(e, que, () => pinta(e), { quieto: sinMover() }),
   mes: (e, que) => alMes(e, que, () => pinta(e)),
   junta: (e, que) => alTocarLlave(e, que, () => pinta(e)),
@@ -413,7 +423,7 @@ const HACE = {
   mueve: (e, que) => MUEVE[que](e),
 };
 function alTocar(e, ev) {
-  const el = ev.target.closest('[data-estacion], [data-depto], [data-paseo], [data-pico], [data-vista], [data-alza], [data-clima], [data-caso], [data-sitio-caso], [data-anos], [data-dura], [data-cosecha], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
+  const el = ev.target.closest('[data-estacion], [data-depto], [data-paseo], [data-pico], [data-vista], [data-alza], [data-clima], [data-caso], [data-sitio-caso], [data-anos], [data-dura], [data-caja], [data-cosecha], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
   if (!el || el.getAttribute('aria-disabled') === 'true') return;
   const [que, valor] = Object.entries(el.dataset)[0];
   HACE[que](e, valor);
@@ -448,7 +458,7 @@ const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].i
 function lasOtras(doc, son, ahora) {
   const diesel = doc.nodos.find((n) => n.id === 'diesel'), campo = { chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son) };
   return {
-    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, riego: doc.riego ?? [], caras: doc.caras ?? [], bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc), nino: preparaDura(doc, new Map(son.map((a) => [a.id, a.nombre])), diaLima(ahora)),
+    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, riego: doc.riego ?? [], caras: doc.caras ?? [], bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc), nino: preparaDura(doc, new Map(son.map((a) => [a.id, a.nombre])), diaLima(ahora)), arrastre: preparaArrastre(doc, diaLima(ahora)),
     fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias, puesto: doc.nodos.find((n) => n.id.startsWith('consumo-'))?.fuente },
   };
 }
@@ -465,7 +475,7 @@ export function conDocumento(e, doc, ahora = Date.now()) {
   return Object.assign(e, { son, ...otras, vista: laQueHay(e.vista, otras, a.id), paseo: PASEO_EN_HOY, va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, llaves: LLAVES_DE_HOY, anos: ANOS_ENTEROS, caso: CASO_AL_ABRIR, dura: { ...LO_QUE_SE_ESPERA, camino: e.dura?.camino ?? null }, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
 }
 /** Nadie está mirando otra fecha ni se está contando nada: se puede cambiar el documento. */
-const LIBRE = { todo: (e) => e.paseo === PASEO_EN_HOY, origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, lluvia: (e) => !e.anos.corre, proximos: (e) => e.caso === CASO_AL_ABRIR, sustitutos: () => true, basico: () => true, nino: (e) => !e.dura.corre, viaje: (e) => e.llaves === LLAVES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };
+const LIBRE = { todo: (e) => e.paseo === PASEO_EN_HOY, origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, lluvia: (e) => !e.anos.corre, proximos: (e) => e.caso === CASO_AL_ABRIR, sustitutos: () => true, basico: () => true, nino: (e) => !e.dura.corre, arrastre: (e) => !e.dura.corre, viaje: (e) => e.llaves === LLAVES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };
 /** Cambió el ancho: los tubos del origen se vuelven a medir; las otras vistas se estiran solas, y solo cambian al pasar de teléfono a pantalla ancha o con otra letra. */
 function alMedir(e) {
   if (!e.caja.isConnected || e.meta !== null) return;
@@ -477,7 +487,8 @@ function alMedir(e) {
 /** «limon/puesto», o «basico/20»: esa vista es de todos los alimentos juntos, y lo que se escoge es un departamento. */
 function deLaDireccion(resto) {
   const [uno, dos] = resto.split('/'), vista = dos ?? (uno ? 'origen' : 'todo');
-  return uno === 'basico' || uno === 'nino' ? { vista: uno, depto: dos } : { vista: vista in PAGINA ? vista : 'origen', alimento: uno, escogio: Boolean(uno) };
+  if (uno === 'nino') return { vista: dos === 'arrastre' ? dos : uno };
+  return uno === 'basico' ? { vista: uno, depto: dos } : { vista: vista in PAGINA ? vista : 'origen', alimento: uno, escogio: Boolean(uno) };
 }
 export async function montar(caja, { resto = '', anota = () => {} } = {}) {
   const doc = await trae();
