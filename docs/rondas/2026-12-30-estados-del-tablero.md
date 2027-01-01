@@ -14,7 +14,8 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 | R6 | Lo parecido: el cierre con otra cuenta estaba igual en las consolas de carga y de lugares. Una prueba esperaba «Sesión cerrada» con la de otra persona abierta: ahora pide que se diga | `si en el navegador ya entró otra cuenta, no se dice «cerrada» a secas: esa sigue abierta` |
 | R7 | Recorrido de cada control en siete pantallas, 24 recorridos al azar de 200 pasos y quince páginas del sitio publicado | `test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado`, que salió de ahí |
 | R7b | La CI falló una vez en el contraste de una hora (4,46 de 4,5). No era el color: la herramienta medía la cinta de avisos mientras corría, y en un equipo lento la foto salía unos píxeles después. Ahora la detiene para medir | `test_lo_que_corre_se_mide_contra_su_propio_fondo` |
-| R8 | Diez máquinas nuevas (24 a 33) con sus diagramas, y las filas E27 a E36 | Sin prueba: es documentación |
+| R7c | Con Atrás la página volvía siempre arriba (E37). Se usa lo que el sitio ya tenía. No se repone lo elegido en mapas ni filtros: cada pantalla guarda lo suyo, y apretarlo otra vez lo cambiaba | `test_atras_y_adelante_vuelven_a_donde_se_estaba` y los tres que le siguen |
+| R8 | Diez máquinas nuevas (24 a 33) con sus diagramas, y las filas E27 a E37 | Sin prueba: es documentación |
 
 ## Equipo rojo: qué hacer si en otra pestaña entró otra cuenta
 

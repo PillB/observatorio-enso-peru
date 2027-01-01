@@ -68,6 +68,7 @@ import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumer
 import { detalleTipos } from './a-hoy.js';
 import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
+import { volver } from './volver.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
 
@@ -132,6 +133,7 @@ const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-apa
 const PREVISTO = { capa: 'lluvia-viene', dia: JUNTOS };
 let previsto = PREVISTO;
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
+const lugares = volver($('#tablero'));
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, pantallas: () => (c.estado().sesion ? lasQueVe(acceso()) : [1, 2]), empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra(), texto: () => propia.texto() });
 const textos = textoEnPagina({ cambia: (nivel) => propia.ponTexto(nivel) });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
@@ -674,9 +676,19 @@ function muestraTema() {
   if ($('#t-detalle').getBoundingClientRect().bottom > window.innerHeight / 2) menu.scrollIntoView();
 }
 
+/** A donde estaba, si volvió con Atrás, Adelante o al recargar. En la sala no: cada pantalla empieza arriba. */
+function vuelveA(lugar) {
+  if (!lugar || modo.activo()) return false;
+  lugares.a(lugar, publico.listo());
+  return true;
+}
+
 function alNavegar() {
   cierraDetalle($('#detalle')); // un enlace del detalle lleva a otra página
+  const lugar = lugares.llega(); // antes de dibujar: después ya no está lo que se veía
   dibuja(c.estado());
+  if (vuelveA(lugar)) return;
+  lugares.suelta();
   window.scrollTo(0, 0);
   muestraTema();
 }
@@ -759,7 +771,9 @@ async function empieza() {
   noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
-  $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
+  const estaba = lugares.empieza(), esPublica = publico.abre(location.hash);
+  $('#publica').hidden = !esPublica; // lo público no espera a la sesión ni a la API
+  if (esPublica) vuelveA(estaba);
   if (cierre.pendiente()) dibuja(c.estado());
   c.empieza();
   traeEstaciones();
@@ -767,8 +781,8 @@ async function empieza() {
   const lento = setTimeout(siTarda, LENTO);
   await primero();
   clearTimeout(lento);
-  if (vista) muestraTema();
-  else dibuja(c.estado());
+  if (!vista) dibuja(c.estado());
+  else if (!esPublica && !vuelveA(estaba)) muestraTema();
 }
 
 empieza();

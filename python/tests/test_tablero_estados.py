@@ -1,4 +1,4 @@
-"""Estados errados del tablero (docs/maquinas-de-estado.md, E27 a E34): los que solo se ven con la página andando.
+"""Estados errados del tablero (docs/maquinas-de-estado.md, E27 a E34 y E37): los que solo se ven con la página andando.
 
 Cada prueba llega al estado como llegaría una persona y mira lo que se lee en la pantalla.
 """
@@ -185,3 +185,91 @@ def test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado(abre):  # 
                 b.evaluate("(x) => { x.focus(); x.click(); }")  # Playwright no toca un botón apagado; una persona sí
                 assert (page.evaluate(vista) == antes) is apagado, nombre
                 assert page.evaluate("document.activeElement.getAttribute('aria-label')") == nombre, "el foco no se pierde al redibujar"
+
+
+#: Qué título se ve más cerca de arriba, y a qué altura: dos lecturas iguales son el mismo lugar aunque cambie el largo de la página.
+ARRIBA = """() => [...document.querySelectorAll('#tablero :is(h2, h3, h4)')].filter((e) => e.getClientRects().length)
+  .map((e) => [e.textContent.trim().slice(0, 60), Math.round(e.getBoundingClientRect().top)]).filter(([, y]) => y >= 0)[0]"""
+
+
+def _en(abre, ruta: str):  # noqa: F811
+    """En un teléfono, con esa página ya dibujada."""
+    page, _ = abre(ancho=360, alto=740)
+    if ruta != "#/":
+        page.evaluate("(h) => { location.hash = h; }", ruta)
+        page.locator("#publica .tb-publica :is(h2, h3)").first.wait_for()
+    return page
+
+
+def _baja(page, a: int) -> list:
+    """Baja como una persona, con la rueda, y espera a que la página quede ahí."""
+    page.mouse.move(150, 400)
+    page.mouse.wheel(0, a)
+    expect(page.locator("#tablero")).to_be_visible()
+    for _ in range(50):
+        if page.evaluate("scrollY") >= a - 2:
+            break
+        page.wait_for_timeout(50)
+    assert page.evaluate("scrollY") > 200, "había a dónde bajar"
+    page.wait_for_timeout(1500)  # lo que aún se acomode al terminar de cargar
+    return page.evaluate(ARRIBA)
+
+
+def _mismo_lugar(page, lugar: list) -> None:
+    for _ in range(60):
+        y = page.evaluate(ARRIBA)
+        if y and y[0] == lugar[0] and abs(y[1] - lugar[1]) <= 3:
+            break
+        page.wait_for_timeout(50)
+    page.wait_for_timeout(1500)  # y se queda: lo que llega después no lo mueve
+    titulo, y = page.evaluate(ARRIBA)
+    assert titulo == lugar[0] and abs(y - lugar[1]) <= 3, (titulo, y, lugar)
+
+
+@pytest.mark.parametrize("ruta, otra", [("#/publico/alimentos", "#/publico/tormentas"), ("#/", "#/viene"), ("#/publico/camas", "#/")])
+def test_atras_y_adelante_vuelven_a_donde_se_estaba(abre, ruta, otra):  # noqa: F811
+    """E37. Con Atrás la página volvía siempre arriba: en un teléfono había que buscar otra vez el alimento que se miraba."""
+    page = _en(abre, ruta)
+    lugar = _baja(page, 900)
+    page.evaluate("(h) => { const a = Object.assign(document.createElement('a'), { href: h }); document.body.append(a); a.click(); a.remove(); }", otra)
+    page.wait_for_timeout(600)
+    assert page.evaluate("scrollY") == 0, "un enlace nuevo empieza arriba"
+    alla = _baja(page, 300)
+    page.go_back()
+    _mismo_lugar(page, lugar)
+    page.go_forward()
+    _mismo_lugar(page, alla)
+
+
+def test_atras_vuelve_al_lugar_aunque_la_pagina_haya_cambiado_su_direccion(abre):  # noqa: F811
+    """Elegir un departamento escribe en la dirección sin dar un paso: borraba la seña del lugar."""
+    page = _en(abre, "#/publico/tormentas")
+    page.select_option("#to-dep", "15")
+    page.wait_for_url("**/#/publico/tormentas/15")
+    lugar = _baja(page, 500)
+    page.evaluate("location.hash = '#/viene'")
+    page.wait_for_timeout(600)
+    page.go_back()
+    _mismo_lugar(page, lugar)
+
+
+def test_al_recargar_se_queda_a_la_altura_que_tenia(abre):  # noqa: F811
+    page = _en(abre, "#/publico/alimentos")
+    _baja(page, 900)
+    antes = page.evaluate("scrollY")
+    page.reload()
+    page.wait_for_selector(".ali-depto")
+    page.wait_for_timeout(2500)
+    assert abs(page.evaluate("scrollY") - antes) <= 3
+
+
+def test_si_la_persona_mueve_la_pagina_al_volver_manda_ella(abre):  # noqa: F811
+    page = _en(abre, "#/publico/alimentos")
+    _baja(page, 900)
+    page.evaluate("location.hash = '#/publico/tormentas'")
+    page.wait_for_timeout(600)
+    page.go_back()
+    page.wait_for_selector(".ali-depto")
+    page.mouse.wheel(0, 400)
+    page.wait_for_timeout(2500)
+    assert page.evaluate("scrollY") > 1200

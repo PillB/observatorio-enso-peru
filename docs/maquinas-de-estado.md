@@ -673,6 +673,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 | E34 | 29 Mapas | En el mapa de tormentas, con todo el Perú a la vista, las cuatro flechas y «Alejar» parecen encendidas y no hacen nada | El límite se aplicaba al calcular el recuadro y el botón no lo sabía | Cinco botones que parecen rotos al entrar | Cada botón calcula a dónde llevaría; si es a lo mismo, se ve apagado y conserva el foco | `test_tablero_estados.py::test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado` |
 | E35 | 33 Reportes | Guardar un reporte mientras se lee la imagen elegida lo guarda sin ella, y la imagen aparece en el borrador siguiente | Leer la imagen tarda y guardar no lo espera | Un reporte sin su captura | Lo corrigió el #578: guardar espera la imagen, y si no se puede leer el formulario queda abierto y lo dice | `test_reportes_consola.py::test_la_imagen_que_aun_carga_va_en_su_reporte_y_no_en_el_siguiente` |
 | E36 | 30 Pedir datos | El botón queda en «Pidiendo…» sin haber pedido nada | La pregunta que dejó programada la ventana anterior ocupa el turno; el pedido se descarta y la respuesta, igual a la que había, no se vuelve a escribir | Hay que cerrar la ventana para pedir | Lo corrigió el #514: lo programado no ocupa el turno | `js/tablero-pedido.test.mjs` |
+| E37 | 26 Pantalla | Con Atrás, el Tablero volvía siempre arriba; al recargar una página pública, también. Lo hallaron quienes leen «Alimentos» en un teléfono | Cada cambio de dirección hacía `scrollTo(0, 0)` y la página se dibujaba de nuevo, sin distinguir «va a otra» de «vuelve» | Hay que buscar otra vez el alimento que se miraba | Lo mismo que el sitio (`lib/ruta.js`, `lib/lugar.js`), desde `tablero/volver.js`: cada paso del historial recuerda su lugar, y se sostiene hasta que la página termina de cargar o la persona la mueve | `test_tablero_estados.py::test_atras_y_adelante_vuelven_a_donde_se_estaba` |
 
 ## Lo que se revisó y se deja así
 
@@ -687,7 +688,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 
 - **Tablero: hasta 2 segundos en blanco al cargar.** Mientras no se sabe si hay sesión no se muestra ni el ingreso ni un dato. Pasado ese
   tiempo sale el ingreso y dice que el servidor tarda. También pasa cuando una página de más de una hora se vuelve a cargar sola.
-- **Tablero: al cambiar de pantalla el foco del teclado empieza arriba**, como al abrir otra página.
+- **Tablero: al ir a otra pantalla el foco del teclado empieza arriba**, como al abrir otra página. Con Atrás vuelve a donde estaba.
 - **Tablero: la marca de la sala es del navegador y no de la persona**: es el televisor el que vuelve a la sala.
 - **Tablero: la vista personal es del navegador y no de la cuenta.** Dos personas en la misma computadora comparten orden y diseño, nunca
   datos ni permisos.
@@ -890,6 +891,8 @@ flowchart TD
 
 Invariante: después de cargar se ve exactamente uno de los tres (ingreso, pantallas, página pública) y, en las pantallas, una sola hoja. «Cómo amaneció» y «Lo que viene» están siempre
 en la página, escondidas, para que el papel las lleve: quien busque algo por su clase tiene que decir en qué hoja (E30).
+
+Un enlace nuevo empieza arriba. Atrás, Adelante y recargar devuelven a donde se estaba; en la sala, no (E37).
 
 ## 27. Tablero: modo sala
 
