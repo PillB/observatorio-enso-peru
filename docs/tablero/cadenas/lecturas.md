@@ -370,6 +370,7 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
   en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.
 - **Por qué la papa costó el doble si se cosechó más** (`caro.cosecha`) va debajo de su fila, solo con la papa: cuatro lectores lo preguntaron. Es la cosecha del país según el INEI, en miles de toneladas: de enero a abril, 862 en 1997 y 1251
   en 1998; de julio a setiembre, 274 y 201; en el año, 2397 y 2589. Es un solo año, y otro mercado que el de hoy. K22 vuelve a sacar los dos porcentajes y el mes desde el que ya estaba cara.
+  En la fila de su cosecha 1998 dice «algo más», sin cifra: el INEI y el ministerio dan 8 y 1 %, y «de 1 a 8 %» se leía como el rango de un pronóstico.
 - **Lo que se sembró en otros años** (`siembra`) son tres frases que van siempre juntas, cada una con lo que cambió delante (lluvia, calor, precio). Sus cuatro varas están en la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas. La llena no toca el cero.
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.

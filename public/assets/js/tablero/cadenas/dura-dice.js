@@ -44,14 +44,18 @@ export function donde(m, f, c) {
   if (c.base) return espera;
   return quePasan(f, c).length ? `${espera} ${si}, ${ya ? '' : 'sí: '}${suSitio(f, c)}.` : `Ni ${minuscula(con)} ni ${minuscula(si)} haría calor de más en ningún lugar.`;
 }
-const pct = (v) => Math.abs(v), masOMenos = (l) => { const [a, b = a] = l.map(pct).sort((p, q) => p - q); return `${a === b ? a : `de ${a} a ${b}`}\u00a0% ${l[0] < 0 ? 'menos' : 'más'}`; };
-/** Lo que se cosechó de verdad esos años, en todo el país: «El país cosechó 21 % menos en 1998.» El año que trae sus meses lleva su frase firmada, entera: con el total solo, 4 de 4 lectores preguntaban por qué la papa costó el doble si hubo más. */
-export function entonces(f) {
-  const todos = loDeEntonces(f), l = todos.filter((x) => !x.meses);
-  return [...todos.flatMap((x) => x.meses?.frase ?? []), delAno(l)].filter(Boolean).join(' ');
+/** Dos cuentas del mismo año, las dos chicas y para el mismo lado, son «algo más»: «de 1 a 8 % más» se leía como el rango de un pronóstico, y a cuatro lectores los dejó preguntando por qué la papa costó el doble. */
+const ALGO = 10, pct = (v) => Math.abs(v), masOMenos = (v) => (v < 0 ? 'menos' : 'más');
+function cambio(l) {
+  const [a, b = a] = l.toSorted((p, q) => p - q), [poco, mucho] = [a, b].map(pct).sort((p, q) => p - q);
+  if (a < 0 && b > 0) return `de ${pct(a)}\u00a0% menos a ${b}\u00a0% más`;
+  if (l.length > 1 && mucho < ALGO) return `algo ${masOMenos(a)}`;
+  return `${poco === mucho ? poco : `de ${poco} a ${mucho}`}\u00a0% ${masOMenos(a)}`;
 }
-function delAno(l) {
-  return l.length ? `El país cosechó ${lista(l.map((x) => `${masOMenos(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
+/** Lo que se cosechó de verdad esos años, en todo el país: «El país cosechó 21 % menos en 1998.» */
+export function entonces(f) {
+  const l = loDeEntonces(f);
+  return l.length ? `El país cosechó ${lista(l.map((x) => `${cambio(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
 }
 /** Qué dicen las dos filas de la lluvia. Es cuánto viene de donde llueve fuerte: no dice que esa lluvia le haga daño. */
 export const llueve = () => 'De cada 100\u00a0kg que se cosechan ese mes:';

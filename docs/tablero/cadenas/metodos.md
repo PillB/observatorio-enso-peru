@@ -446,8 +446,8 @@ cuadro 1.202; la regla se escribió antes de abrirlos):
 | Octubre a diciembre | 385 | 356 | 462 | +30 % |
 
 * **La cosecha vino antes.** Con las hectáreas sale igual: 48 % más de enero a abril y 26 % menos de julio a setiembre. Eso quita la contradicción.
-* **Firmado, y va en la fila de la papa de «El Niño en 2027»:** «En 1998 el país cosechó algo más de papa que en 1997, pero vino antes: de enero a abril, 45 % más; de julio a setiembre, 27 % menos. La cosecha sola no lo explica: en Lima ya estaba cara
-  desde marzo.» K24 compara cada cifra con sus toneladas, y «desde marzo» con la tira de precios.
+* **Firmado, y va debajo de lo que costó la papa en 1998:** «En 1998 el país cosechó algo más de papa que en 1997, pero vino antes: de enero a abril, 45 % más; de julio a setiembre, 27 % menos. La cosecha sola no lo explica: en Lima ya estaba cara
+  desde marzo.» K22 saca cada cifra de sus toneladas, y «desde marzo», de la tira de precios.
 * **No prueba que por eso costara el doble.** En marzo y abril ya costaba 1,45 y 1,63 veces lo usual, con 44 % más de cosecha. A ese mercado entró solo 6,5 % menos de julio a setiembre que en 1995 a 1997: ni con la cifra más alta de los
   estudios alcanza para más de un tercio. Y en once años de ahora (2013, 2014 y 2018 a 2026) cosechar menos en esos meses no va con papa más cara.
 * **Lo de más fue lejos de Lima:** en el año, La Libertad 93 % más y Cajamarca 30 % más; Huánuco 14 % menos y Junín 6 % menos. Los departamentos que hoy dan la papa de Lima, pesados por lo que mandan, quedan iguales (−0,5 %).

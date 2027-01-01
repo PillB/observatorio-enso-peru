@@ -250,23 +250,6 @@ def test_la_lluvia_es_solo_del_limon_y_espera_su_propia_firma(monkeypatch, firma
     assert ("lluvia" in dos) == sale and dos["entonces"]["anos"][0]["pct"] == ([-36] if regla is LIMON else [1, 8])
 
 
-# --- Los meses de la cosecha de 1998 ------------------------------------------------------------------------------------------------
-
-def test_los_meses_suman_cada_parte_de_ese_ano_y_del_anterior(tmp_path):
-    """1997: 10 cada mes. 1998: 20 de enero a abril y 5 los demás. Las hectáreas y la cebolla no cuentan."""
-    filas = [("miles_t", "papa", 1997, m, 10) for m in range(1, 13)] + [("miles_t", "papa", 1998, m, 20 if m < 5 else 5) for m in range(1, 13)] + [("ha", "papa", 1998, 7, 900), ("miles_t", "cebolla", 1998, 7, 700)]
-    (tmp_path / "cosecha-mes-1996-1999.csv").write_text("que,producto,ano,mes,valor,informe\n" + "".join(f"{q},{p},{a},{m},{v},1\n" for q, p, a, m, v in filas), "utf-8")
-    assert [(x["de"], x["a"], x["antes"], x["ese"]) for x in c.cuenta_meses(tmp_path)["da"]] == [(1, 12, 120, 120), (1, 4, 40, 80), (7, 9, 30, 15)]
-
-
-@pytest.mark.parametrize("firmados, alimento, sale", [({"papa", "meses"}, "papa", True), ({"papa"}, "papa", False), ({"cebolla", "meses"}, "cebolla", False)])
-def test_los_meses_van_solo_en_la_papa_de_1998_y_con_su_propia_firma(monkeypatch, firmados, alimento, sale):
-    monkeypatch.setattr(c, "firmas", lambda: dict.fromkeys(firmados, {"firma": "otro programa", "frase": "vino antes"}))
-    cosecha = json.loads(c.ENTONCES.read_text("utf-8"))["cosecha"]
-    assert [(a["ano"], "meses" in a) for a in c._con_meses(alimento, cosecha)] == [("1998", sale), ("1983", False)]
-    assert all("meses" not in a for a in cosecha["anos"]["papa"])
-
-
 # --- Lo que va con el código ----------------------------------------------------------------------------------------------------
 
 def test_sin_firma_no_se_lee_ni_sale_nada(monkeypatch):
@@ -311,12 +294,12 @@ def test_la_cosecha_de_aquellos_anos_es_contra_el_anterior_y_lo_dudoso_va_con_y_
 
 def test_la_firma_del_calendario_es_por_alimento_y_dice_quien():
     suyos = {r.alimento for r in lim.reglas() if r.regla in c.REGLAS}
-    assert {*c.firmas()} <= suyos | {"lluvia", "meses"} and all(x["firma"].strip() for x in c.firmas().values())
+    assert {*c.firmas()} <= suyos | {"lluvia"} and all(x["firma"].strip() for x in c.firmas().values())
 
 
 def test_lo_que_mandaba_cada_lugar_al_firmar_es_de_los_lugares_de_su_regla():
     lugares = {r.alimento: {*r.lugares} for r in lim.reglas() if r.regla in c.REGLAS}
-    assert {a for a in c.firmas() if a not in ("lluvia", "meses")} == {a for a, x in c.firmas().items() if "mandan" in x and {*x["mandan"]} <= lugares[a] and sum(x["mandan"].values()) <= 100.5}
+    assert {a for a in c.firmas() if a != "lluvia"} == {a for a, x in c.firmas().items() if "mandan" in x and {*x["mandan"]} <= lugares[a] and sum(x["mandan"].values()) <= 100.5}
 
 
 def test_cada_regla_del_calendario_existe_y_lo_probado_trae_sus_meses():
