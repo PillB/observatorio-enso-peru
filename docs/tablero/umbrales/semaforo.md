@@ -327,7 +327,7 @@ Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y
 - Ámbar: hasta −13 % frente a las cuatro semanas anteriores.
 - Mejora: desde +10 % frente a las cuatro semanas anteriores.
 
-Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura. Ojo: Es un solo día y no descuenta los feriados. No prueba que falte comida.
+Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura. Ojo: Es un solo día y no descuenta los feriados.
 
 **Una semana.** Propuesta: falta que el equipo lo apruebe.
 
@@ -335,7 +335,7 @@ Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −
 - Ámbar: hasta −8 % en promedio frente a las cuatro semanas anteriores.
 - Mejora: desde +10 % en promedio frente a las cuatro semanas anteriores.
 
-Promedio de los días del periodo. En una semana, bajó de −8 % cerca de 1 de cada 10 veces y de −12 %, 3 de cada 100. Ojo: Es un solo día y no descuenta los feriados. No prueba que falte comida.
+Promedio de los días del periodo. En una semana, bajó de −8 % cerca de 1 de cada 10 veces y de −12 %, 3 de cada 100. Ojo: Es un solo día y no descuenta los feriados.
 
 ## Tramos de vía nacional cerrados
 

@@ -40,13 +40,13 @@ const tabla = (filas, ahora) => html`<table class="tb-tabla"><thead><tr>${['Nive
 const lectura = (o, ahora) => html`<p>${o.leido ? html`Última lectura: ${hora(o.leido, ahora)}. ` : ''}El nivel es el que dio cada institución. Uno por zonas muestra el más alto de hoy: no rige igual en todos los departamentos que nombra.</p>
   ${o.dudas.length ? html`<p><strong>Puede haber más avisos:</strong> ${o.dudas.join('; ')}.</p>` : ''}`;
 
-const NO_LEIDO = html`<p>No se pudieron leer los avisos oficiales: este tablero no sabe si hay alguno. Véalos en ${enlace('https://www.senamhi.gob.pe/?p=aviso-meteorologico', 'el SENAMHI')}, ${enlace('https://www.gob.pe/indeci', 'el INDECI')} y ${enlace('https://www.dhn.mil.pe/portal/boletin-sismo-tsunami', 'la DHN')}.</p>`;
+const NO_LEIDO = html`<p>No se pudieron leer los avisos oficiales. Véalos en ${enlace('https://www.senamhi.gob.pe/?p=aviso-meteorologico', 'el SENAMHI')}, ${enlace('https://www.gob.pe/indeci', 'el INDECI')} y ${enlace('https://www.dhn.mil.pe/portal/boletin-sismo-tsunami', 'la DHN')}.</p>`;
 
 /** Todos los avisos que rigen y los que suben, o solo los de un peligro (``motivo``). */
 export function detalleOficiales(o, ahora, motivo = '') {
   if (!o || o.estado === 'sin_dato') return NO_LEIDO;
   const de = (l) => (motivo ? l.filter((f) => f.motivo === motivo) : l), rigen = de(o.filas), vienen = de(o.proximos);
   return html`${lectura(o, ahora)}
-    ${rigen.length ? tabla(rigen, ahora) : html`<p>No se leyó ningún aviso vigente. Eso no quiere decir que no haya peligro.</p>`}
+    ${rigen.length ? tabla(rigen, ahora) : html`<p>No se leyó ningún aviso vigente.</p>`}
     ${vienen.length ? html`<h3>Suben o empiezan en los próximos días</h3>${tabla(vienen, ahora)}` : ''}`;
 }
