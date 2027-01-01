@@ -29,11 +29,14 @@ export const SOLO_DEL_PANEL = `CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_pa
 export const ACTUALIZACIONES = `CREATE TABLE IF NOT EXISTS actualizaciones (n INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, en INTEGER NOT NULL,
      estado TEXT NOT NULL, hacia INTEGER, hasta INTEGER NOT NULL, antes INTEGER NOT NULL)`;
 
+/** Solo cifrar lo guardado (tablero-cifrado-admin.js) lo quita, y lo repone en la misma transacción. */
+export const REGISTROS_SIN_CAMBIOS = `CREATE TRIGGER IF NOT EXISTS registros_sin_cambios BEFORE UPDATE ON registros
+     BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`;
+
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS registros ${REVISIONES}`,
   `CREATE TABLE IF NOT EXISTS registros_salud ${REVISIONES}`,
-  `CREATE TRIGGER IF NOT EXISTS registros_sin_cambios BEFORE UPDATE ON registros
-     BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`,
+  REGISTROS_SIN_CAMBIOS,
   `CREATE TRIGGER IF NOT EXISTS registros_sin_borrado BEFORE DELETE ON registros
      BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`,
   `CREATE TABLE IF NOT EXISTS vigentes (demo INTEGER NOT NULL, tipo TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL,

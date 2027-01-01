@@ -1,6 +1,7 @@
 // «Frente interno: indicadores»: escribir directamente el total de un indicador, crear uno nuevo, agregar un valor de una fecha pasada o corregirlo.
 // Se guarda un valor por hora y nada vence: el último queda vigente hasta que alguien escribe otro.
 import { TEMAS_INTERNOS, valoresDe } from '../assets/js/tablero/indicadores-base.js';
+import { cuadroCifrado } from './tablero-cifrado.js';
 import { claveNueva, editable, enviar, quizaLlego } from './tablero-guardar.js';
 import { marcaFallas } from './tablero-form.js';
 import { claveDe, enTandas, fallasDe, leerVarios, opcionesDe, porNombre, registroDe, temaDe } from './tablero-indicadores-datos.js';
@@ -10,7 +11,8 @@ import { ahoraZ, aLima, api, aUtc, cuando, h, pon, tabla } from './tablero-pieza
 const CREAR = '+';
 const cifra = (v, unidad) => `${v.toLocaleString('es-PE')}${unidad ? ` ${unidad}` : ''}`;
 const boton = (texto, onclick, clase = '') => h('button', { type: 'button', class: `btn ${clase}`, onclick }, texto);
-const pideRegistros = async () => (await api('registros?tipo=indicador')).registros;
+const pideTodo = () => api('registros?tipo=indicador');
+const pideRegistros = async () => (await pideTodo()).registros;
 
 /** Un campo con su etiqueta, su ayuda y el lugar de su falla: el mismo dibujo que los demás formularios de la consola. */
 const campo = (id, etiqueta, control, ayuda) => h('div', { class: 'tc-campo', 'data-campo': id }, h('label', { class: 'tc-etiqueta', for: `ti-${id}` }, etiqueta),
@@ -191,7 +193,7 @@ function filaDe(r, acciones) {
 }
 
 export async function vistaIndicadores(raiz, cx, mensaje = '', elegido = null) {
-  const registros = await pideRegistros();
+  const { registros, ilegibles = [] } = await pideTodo();
   const alGuardar = (texto, cual) => cx.trae(() => vistaIndicadores(raiz, cx, texto, cual));
   const guardaUno = async (registro, r, texto) => { await enviar(cx, 'indicador', [{ clave: claveDe(r), expectedRev: r.rev, registro }]); await alGuardar(texto, null); };
   const f = formulario(cx, registros, { alGuardar });
@@ -206,7 +208,9 @@ export async function vistaIndicadores(raiz, cx, mensaje = '', elegido = null) {
   const deTema = (t) => { const suyos = opcionesDe(t.id, registros).filter((o) => o.vigente); return suyos.length > 0 && h('section', {}, h('h2', {}, temaDe(t.id).nombre), h('ol', { class: 'gc-list' }, suyos.map((o) => filaDe(o.vigente, acciones)))); };
   cx.muestra();
   pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Indicadores del frente interno'), h('p', { class: 'muted' }, 'El último valor queda en el tablero hasta que se escriba otro, con su fecha.')),
-    f.form, pegarVarios(cx, registros, { alGuardar }), registros.length ? TEMAS_INTERNOS.map(deTema) : h('p', { class: 'muted' }, 'Todavía no hay ningún valor guardado.'));
+    ilegibles.length > 0 && h('div', { class: 'tc-aviso', role: 'alert' }, h('h2', {}, `No se pueden leer ${ilegibles.length === 1 ? 'un indicador' : `${ilegibles.length} indicadores`}`), [...new Set(ilegibles.map((x) => x.dice))].map((x) => h('p', {}, x))),
+    f.form, pegarVarios(cx, registros, { alGuardar }), registros.length ? TEMAS_INTERNOS.map(deTema) : !ilegibles.length && h('p', { class: 'muted' }, 'Todavía no hay ningún valor guardado.'),
+    cx.me.roles.includes('admin') && cuadroCifrado(cx));
   if (elegido) f.elige(elegido);
   else raiz.querySelector('h1').focus();
   cx.di(mensaje);

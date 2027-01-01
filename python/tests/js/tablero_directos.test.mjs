@@ -92,10 +92,10 @@ describe('guardar un total', () => {
     assert.equal((await estado(lee, { 'If-None-Match': etag })).status, 200);
   });
 
-  it('se leen como mucho las 60 revisiones más nuevas de cada uno', async () => {
-    for (let i = 0; i < 63; i++) assert.equal((await pon({ valor: i, corte: hace(100 - i) }, i)).status, 201);
+  it('se leen como mucho las 30 revisiones más nuevas de cada uno', async () => {
+    for (let i = 0; i < 33; i++) assert.equal((await pon({ valor: i, corte: hace(100 - i) }, i)).status, 201);
     const [x] = (await llega(await entrar(env, 'lectura'))).indicadores;
-    assert.deepEqual([x.valor, x.serie.length, x.serie[0].valor], [62, 60, 3]);
+    assert.deepEqual([x.valor, x.serie.length, x.serie[0].valor], [32, 30, 3]);
   });
 });
 

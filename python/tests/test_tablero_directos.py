@@ -228,3 +228,89 @@ def test_si_se_guardan_varios_y_falla_la_recarga_el_cuadro_no_queda_bloqueado(ab
     boton.click()
     expect(page.locator("#t-estado")).to_contain_text("Guardados 1 valor")
     assert len(envios) == 1
+
+
+# --- El cifrado ---------------------------------------------------------------------------------------------------
+
+LLAVE = "tablero1_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"  # los bytes 0 a 31: inventada
+OTRA = "tablero1_ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8"
+
+
+@pytest.fixture
+def con_llave(monkeypatch):
+    monkeypatch.setenv("TABLERO_CIFRADO", LLAVE)
+
+
+def _comprueba(page, copia: str, dice: str) -> None:
+    page.locator("#ti-copia").fill(copia)
+    page.locator("form:has(#ti-copia) button").click()
+    expect(page.locator("form:has(#ti-copia) [role=status]")).to_contain_text(dice)
+
+
+def test_la_llave_se_crea_en_el_navegador_y_no_sale_de_el(abre):  # noqa: F811
+    page, enviado = abre("admin1"), []
+    page.on("request", lambda r: enviado.append(f"{r.url} {r.post_data or ''}"))
+    page.get_by_text("Cifrado: falta crear la llave").click()
+    page.get_by_role("button", name="Crear la llave").click()
+    primera = page.locator("#ti-llave").input_value()
+    assert len(primera) == 52 and primera.startswith("tablero1_")
+    assert _violations(page, _axe_source()) == []
+    page.get_by_role("button", name="Crear la llave").click()
+    assert page.locator("#ti-llave").input_value() != primera
+    page.locator("#t-tipos [data-tipo=cuentas]").click()
+    expect(page.get_by_role("dialog")).to_contain_text("sin guardar")
+    assert not any("tablero1_" in x for x in enviado)
+    assert page.evaluate("JSON.stringify([{...localStorage}, {...sessionStorage}])").count("tablero1_") == 0
+
+
+def test_comprobar_la_copia_no_la_envia(con_llave, abre):  # noqa: F811
+    page, enviado = abre("admin1"), []
+    page.on("request", lambda r: enviado.append(f"{r.url} {r.post_data or ''}"))
+    _escribe(page, "Infraestructura", "Locales cerrados", "21")
+    _guarda(page, "Guardado.")
+    page.get_by_text("Cifrado: todo cifrado").click()
+    _comprueba(page, LLAVE[:-3], "no es una llave entera")
+    _comprueba(page, OTRA, "Es otra llave")
+    _comprueba(page, LLAVE, "La copia sirve")
+    assert page.locator("#ti-copia").input_value() == ""
+    assert not any("tablero1_" in x for x in enviado)
+    t = _tablero(abre("jefa1"))
+    expect(t.locator("[data-bloque=infraestructura]")).to_contain_text("21 Locales cerrados")
+
+
+def test_cifrar_lo_guardado_sigue_hasta_acabar_y_no_gira_sin_avanzar(con_llave, abre):  # noqa: F811
+    page, quedan, pedidos = abre("admin1"), [130, 30, 0], []
+    base = {"llave": "4384db0c4667", "problema": None, "total": 130, "danados": 0, "conOtra": 0, "faltan": [], "cerrado": False, "conexiones": []}
+
+    def responde(r):
+        if r.request.method == "POST":
+            pedidos.append(r.request.post_data_json)
+        r.fulfill(json={**base, "sinCifrar": quedan[min(len(pedidos), len(quedan) - 1)]})
+    page.route("**/api/tablero/cifrado", responde)
+    page.reload()
+    page.get_by_text("Cifrado: faltan 130 valores").click()
+    _comprueba(page, OTRA, "Es otra llave")
+    assert pedidos == []
+    page.locator("#ti-copia").fill(LLAVE)
+    page.get_by_role("button", name="Comprobar la copia y cifrar").click()
+    expect(page.locator("#ti-cifrado summary")).to_have_text("Cifrado: todo cifrado")
+    assert pedidos == [{"huella": "4384db0c4667"}] * 2
+    pedidos.clear()
+    quedan[:] = [130, 130, 130]
+    page.reload()
+    page.get_by_text("Cifrado: faltan 130 valores").click()
+    _comprueba(page, LLAVE, "Siguen sin cifrar 130 valores")
+    assert len(pedidos) == 2
+
+
+def test_sin_la_llave_la_consola_y_el_tablero_lo_dicen(abre):  # noqa: F811
+    page = abre("admin1")
+    dice = "Falta la llave 4384db0c4667 de los indicadores guardados."
+    page.route("**/api/tablero/registros?tipo=indicador", lambda r: r.fulfill(json={"registros": [], "ilegibles": [{"id": "indicador:x", "dice": dice}]}))
+    page.route("**/api/tablero/cifrado", lambda r: r.fulfill(json={"llave": None, "problema": None, "total": 1, "sinCifrar": 0, "danados": 0, "conOtra": 0, "faltan": ["4384db0c4667"], "cerrado": True, "conexiones": []}))
+    page.reload()
+    expect(page.get_by_role("alert").filter(has_text=dice)).to_be_visible()
+    expect(page.locator("#t-vista")).not_to_contain_text("Todavía no hay ningún valor")
+    expect(page.locator("#ti-cifrado")).to_contain_text("una llave que ya no está en Cloudflare (huella 4384db0c4667)")
+    expect(page.get_by_role("button", name="Crear la llave")).to_have_count(0)
+    _comprueba(page, LLAVE, "La copia sirve")
