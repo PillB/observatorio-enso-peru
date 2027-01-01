@@ -7,7 +7,7 @@ import { fmtNumber } from '../lib/format.js';
 import { aHoyDe, deSalud, loQueVa, porQueNoSuma, semanaCorta } from './a-hoy.js';
 import { cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
-import { deptosSinLluvia, rangoDe } from './modelo1.js';
+import { CON_VENTANA, deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
 
 /** ``filas``: los temas de detalle que lleva cada uno; ``capas``: las suyas en el mapa; ``corto``: su nombre donde no cabe el
@@ -38,7 +38,7 @@ export const CERTEZA = { ocurre: '', aviso: 'Proy.', modelo: 'Proy.' };
 const corto = (x) => x.split(/ \(|: hay |; /)[0];
 const falta = (base, i) => { const motivo = i?.motivo || 'No llegó su fuente'; return { ...base, grande: 's/d', hay: false, extra: corto(motivo), motivo, rango: null, hora: i?.datosHasta || null }; };
 /** Lo último de un boletín que se atrasó. Se da con su fecha y su trama: a diferencia de un aviso, una cifra semanal sigue sirviendo. */
-const viejo = (base, grande, i) => ({ ...base, ...(base.linea && { breve: `(${i.datosHasta ? `atrasado, ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}` : 'dato atrasado'})` }), grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
+const viejo = (base, grande, i) => ({ ...base, grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
 const dado = (base, grande, extra, i, mas = {}) => ({ ...base, grande, hay: true, extra, rango: null, hora: i.datosHasta, quien: i.institucion, ...mas });
 
 /** Siempre cuenta lo mismo, naranja y rojo juntos, y dice cuántos son rojos: si contara solo el peor nivel del día, bajar de
@@ -287,25 +287,6 @@ function enMedicinas({ lista }) {
   return dado(base, fmtNumber(lugaresDe(lista.filter((x) => x.familia === 'medicina-falta' && vivo(x)), i.valor)), 'Contraloría, 30 días', i, { largo: 'en notas de la Contraloría de los últimos 30 días; la visita suele ser anterior', cambio: desdeAntes(i) });
 }
 
-/** Cuánta comida llega al mercado mayorista de Lima frente a los mismos días de las cuatro semanas anteriores: lo único diario que se publica de abastecimiento. */
-function enAlimentos({ lista }) {
-  const de = (familia) => lista.find((i) => i.familia === familia), i = de('mercado-total-cambio'), total = de('mercado-total');
-  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'en Lima vs. 4 sem. antes', certeza: 'ocurre' };
-  if (!i || !vivo(i) || i.valor === null) return falta(base, i);
-  return dado(base, `${i.valor > 0 ? '+' : i.valor < 0 ? '−' : ''}${fmtNumber(Math.abs(i.valor))} %`, i.nombre.replace(/^.*?(?=frente a)/, ''), i, { largo: juntos(total && vivo(total) && `${fmtNumber(total.valor)} toneladas`, i.nombre.replace(/^.*?(?=frente a)/, '')) });
-}
-
-/** Lo que cuesta la papa al por mayor en Lima. Si su boletín se atrasa, sigue con su fecha. */
-function enPapa({ lista }) {
-  const de = (familia) => lista.find((i) => i.familia === familia), i = de('precio-papa'), antes = de('precio-papa-cambio');
-  const base = { id: 'papa', que: 'el kilo de papa al por mayor en Lima', corto: 'el kilo al por mayor en Lima,', lejos: 'el kilo de papa en Lima', linea: 'Papa', breve: '', certeza: 'ocurre' };
-  if (!i || i.valor === null) return falta(base, i);
-  if (!vivo(i)) return viejo(base, cifra(i), i);
-  if (!antes || !vivo(antes) || antes.valor === null) return dado(base, cifra(i), '', i);
-  const v = Math.round(antes.valor);
-  return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} vs. hace 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
-}
-
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
  * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. Si el último quedó viejo, sigue a la vista con su fecha: nadie
  * deja de haber muerto porque una fuente calle. */
@@ -330,7 +311,8 @@ export const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
-  servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
+  // Los alimentos tienen su propia ventana (#/publico/alimentos): aquí no van (CON_VENTANA).
+  servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz]],
   sanitario: [['salud', enCamasLibres], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
     ['salud', enCamasDengue], ['medicinas', enMedicinas]],
 };
@@ -378,11 +360,11 @@ const CHIP = { true: 'crisis', false: 'riesgo' };
  * las reglas de la vista de cada persona (disposicion.js). ``numerosDe``: los que ella eligió (elegidos.js), con la misma forma. */
 export function cincoTemas(todas, numerosDe = NUMEROS) {
   return TEMAS.map(({ id, titulo, filas, capas }) => {
-    const suyas = todas.filter((f) => filas.includes(f.id)), leidas = suyas.filter(seEspera);
+    const suyas = todas.filter((f) => filas.includes(f.id)), propias = suyas.filter((f) => !CON_VENTANA.has(f.id)), leidas = propias.filter(seEspera);
     const numeros = cuentan(numerosDe[id], todas);
     const nivel = peorDe(leidas) || sinNivel(leidas, numeros);
     const t = {
-      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id, todas)), numeros), despues: cuentan(DESPUES[id], todas),
+      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(propias.filter((f) => !deOtroTema(f, id, todas)), numeros), despues: cuentan(DESPUES[id], todas),
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
       texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
       falta: leidas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),

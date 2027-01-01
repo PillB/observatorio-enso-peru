@@ -34,9 +34,7 @@
    "titulo": "Servicios esenciales",
    "numeros": [
     "agua",
-    "transporte",
-    "alimentos",
-    "papa"
+    "transporte"
    ],
    "alAbrir": []
   },

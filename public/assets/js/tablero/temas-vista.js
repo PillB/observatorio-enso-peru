@@ -193,15 +193,8 @@ const NOMBRADOS = 3; // los demás, al abrir el tema
 /** Un rojo del equipo en un número que no se ve se nombra igual: el que la persona quitó y el que solo sale al abrir el tema. Si el país no está en rojo y algún departamento sí, se dice cuántos. */
 const BREVES = [[/ en una semana$/, ''], [/^camas de hospital/, 'camas'], [/^camas de cuidados intensivos ocupadas/, 'UCI ocupada'], [/^camas solo para dengue/, 'camas para dengue']];
 const enBreve = (que) => BREVES.reduce((x, [largo, corto]) => x.replace(largo, corto), que);
-/** Los precios en rojo, en un solo nombre: «precios de papa, cebolla y pollo». Uno por uno pasaban de tres y los demás quedaban en «y 3 más». */
-const DE_PRECIO = /^(?:el kilo|precio) (?:de la|del|de) (\S+)(?: vivo)? al por mayor en Lima.*$/;
-const enLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0]);
-function juntaPrecios(l) {
-  const precios = l.filter((x) => DE_PRECIO.test(x)), otros = l.filter((x) => !DE_PRECIO.test(x));
-  return precios.length ? [`${precios.length > 1 ? 'precios' : 'precio'} de ${enLista(precios.map((x) => DE_PRECIO.exec(x)[1]))}`, ...otros] : l;
-}
-const enRojo = (l) => juntaPrecios(l.filter((x) => x.semaforo).map((x) => [x.semaforo.provisional ? `${deLejos(x)} (corte provisional)` : x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
-  .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`)));
+const enRojo = (l) => l.filter((x) => x.semaforo).map((x) => [x.semaforo.provisional ? `${deLejos(x)} (corte provisional)` : x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
+  .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`));
 /** En la sala, los rojos que no se ven: los de un número a la vista que solo va en rojo en algunos departamentos, y cuántos hay sin número. */
 function rojosDeSala({ numeros, despues }) {
   const son = numeros.map((x) => [deLejos(x), x.semaforo ? peorAdentro(x.semaforo) : 0]).filter(([, k]) => k), nombrados = son.slice(0, NOMBRADOS - 1);
@@ -278,12 +271,12 @@ export function deQueFecha(numeros) {
 const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** Los números grandes de un tema. ``al`` es lo que va en la misma rejilla, después de los fallecidos. */
 const rejilla = (grandes, { ahora, filas, puesto, al }) => html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}${al}</div>`;
-/** Con un número impar de cifras grandes queda media fila vacía: ahí van los datos de un renglón, y la tarjeta casi no crece. */
+/** Con un número impar de cifras grandes queda media fila vacía: ahí van los datos de un renglón y lo que está en alerta sin número, y la tarjeta casi no crece. */
 const sobraUna = (grandes) => grandes.length % 2 === 1 && grandes.every((x) => !x.renglon);
 /** Dónde va lo que no tiene un número: junto a los fallecidos, si cierran la rejilla; en la media fila que deja una cifra sola, o en los renglones de abajo. */
 function dondeVaLoDemas(t, { grandes, lineas, suelta }) {
   if (suelta && grandes.at(-1)?.renglon) return { al: masDe(t), abajo: lineas };
-  if (suelta && lineas && sobraUna(grandes)) return { al: html`<div class="tb-al-lado">${lineas}${masDe(t, false)}</div>`, abajo: '' };
+  if (suelta && (lineas || t.mas.length) && sobraUna(grandes)) return { al: html`<div class="tb-al-lado">${lineas}${masDe(t, false)}</div>`, abajo: '' };
   return { al: '', abajo: html`${lineas}${masDe(t)}` };
 }
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. ``texto``: cuánto dice cada número (texto-nivel.js). */
