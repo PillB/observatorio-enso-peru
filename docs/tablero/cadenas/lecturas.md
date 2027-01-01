@@ -36,8 +36,8 @@ cómo se hizo»).
   provincias no lleva esa figura.
 * **«Hace 26 semanas o más que llega más que lo usual»** sale desde ocho semanas seguidas y si el cambio pasa de 5 %. Dice que no es de ahora, no que vaya a seguir.
   Con «Van 26 semanas…» hubo lectores de prueba que creyeron que se hablaba del precio.
-* **«En épocas tranquilas, hasta 9 % más»** es el corte de `suele` del lado del cambio: 9 de cada 10 semanas no pasan de ahí, medido hasta el 28 de junio de 2026. Del lado
-  al que ese alimento casi nunca va, la frase es «casi nunca baja de lo usual». Si algo es noticia se decide con los dos cortes, no con la frase.
+* **«En épocas tranquilas llega hasta 9 % más»** sale si el cambio se sale de ahí. Es el corte de `suele` del lado del cambio: 9 de cada 10 semanas no pasan de ahí, medido hasta el 28 de junio de 2026. Del lado
+  al que ese alimento casi nunca va, la frase es «casi nunca llega menos que lo usual». Si algo es noticia se decide con los dos cortes, no con la frase.
 * **De dónde salen los datos:** la página pide `/data/cadenas/cadenas.json`, lo último que armó el robot. Si no llega o no pasa `documento.js`, usa la copia que se
   publicó con el sitio y deja el motivo en la consola. Abierta, vuelve a preguntar cada media hora, nunca cambia a un documento más viejo y no interrumpe la historia.
 * **Un salto** es un cambio de 25 % o más entre el promedio de la última semana entera y el último día. Cuando lo hay, abre la pantalla.

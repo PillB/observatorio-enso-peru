@@ -125,7 +125,7 @@ const papel = (a) => html`<h1 class="cad-papel">Ruta de los alimentos: ${a.nombr
 /** Los píxeles de las filas del puesto: en una pantalla ancha caben enteras, con la noticia arriba y las líneas abajo, que miden ``RESTO`` letras. */
 const RESTO = 33.5;
 function medidas() {
-  const letra = parseFloat(getComputedStyle(document.documentElement).fontSize), alto = innerHeight - RESTO * letra;
+  const letra = laLetra(), alto = innerHeight - RESTO * letra;
   return ancha() ? { cabe: Math.max(18 * letra, alto), fila: Math.round(2.8 * letra), grueso: Math.max(7 * letra, alto / 3) } : { cabe: 420, fila: 52, grueso: 84 };
 }
 const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(), quieto: sinMover() })}${papel(actual(e))}`;
@@ -145,6 +145,13 @@ export function pagina(e) {
 // --- Los tubos: se dibujan después de que la página puso las filas ---------------------------------------------------------
 
 const ancha = () => matchMedia(ANCHA).matches;
+const laLetra = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+/** Con la letra al doble, en un teléfono entran menos de 17 letras: las filas del puesto van en una sola columna. */
+const ANGOSTA = 17;
+function ponAncho({ caja }) {
+  caja.toggleAttribute('data-ancha', ancha());
+  caja.toggleAttribute('data-angosta', caja.clientWidth < ANGOSTA * laLetra());
+}
 /** Del punto de cada lugar en el mapa a su fila, en los píxeles de los tubos. */
 function guias(e, c, marco, en) {
   const pais = $('.cad-pais', e.caja)?.getBoundingClientRect(), izquierda = $('.cad-tomas', e.caja).getBoundingClientRect().left - marco.left - 2;
@@ -175,7 +182,7 @@ function escala(e) {
 }
 const enPuesto = (e) => e.vista === 'puesto';
 function pinta(e) {
-  e.caja.toggleAttribute('data-ancha', ancha());
+  ponAncho(e);
   e.pintor.pinta(String((enPuesto(e) ? enElPuesto : pagina)(e)));
   if (!enPuesto(e)) { escala(e); ponTubos(e, vista(e)); }
 }
@@ -294,8 +301,8 @@ const visitaDeHoy = (e) => !enPuesto(e) || visita(e).alFinal && !e.va.corre;
 /** Cambió el ancho: los tubos del origen se vuelven a medir; los del puesto se estiran solos, y solo cambian al pasar de teléfono a pantalla ancha. */
 function alMedir(e) {
   if (!e.caja.isConnected || e.meta !== null) return;
-  if (enPuesto(e)) { if (e.caja.hasAttribute('data-ancha') !== ancha()) pinta(e); return; }
-  e.caja.toggleAttribute('data-ancha', ancha());
+  if (enPuesto(e)) { if (e.caja.hasAttribute('data-ancha') !== ancha()) pinta(e); else ponAncho(e); return; }
+  ponAncho(e);
   escala(e);
   ponTubos(e, vista(e));
 }

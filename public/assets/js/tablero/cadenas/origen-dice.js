@@ -43,14 +43,6 @@ const suPrecio = ({ reciente: r }) => `el ${fechaCorta(r.fecha)}, ${soles(r.valo
 /** Lo que oye quien no ve la pantalla al cambiar de semana. ``alFinal``: es la última, y el precio es el del último día. */
 export const enFrase = (c, precio, fecha, alFinal) => `a Lima llegaron ${t(c.hay)}, ${masOMenos(c)}. ${alFinal && precio.reciente ? `Precio al por mayor: ${suPrecio(precio)}, ${delDia(precio) || SD}` : `El precio, ${comparado(precio, fecha) || SD}`}.`;
 
-/** «en épocas tranquilas, hasta 9 % más»: hasta dónde se aparta de lo usual hacia el lado del cambio. Sin esto no se sabe si un 5 % es noticia. De un lado al que
- *  casi nunca va se dice eso, y donde no hay semanas para saberlo, nada. */
-export function loOrdinario({ suele, cambio }) {
-  if (!suele || !cambio) return '';
-  const menos = cambio < 0, hasta = Math.round(menos ? -suele[0] : suele[1]);
-  return `en épocas tranquilas, ${hasta > 0 ? `hasta ${hasta}\u00a0% ${menos ? 'menos' : 'más'}` : `casi nunca ${menos ? 'baja' : 'sube'} de lo usual`}`;
-}
-
 // --- El titular -----------------------------------------------------------------------------------------------------------
 
 const CUANTAS = { 4: 'cuatro' };
@@ -86,7 +78,7 @@ const quienBajo = ({ bajaron: [z] }) => (z ? ` Quien más bajó: ${laZona(z)}, $
 const DICE = {
   falta: quienFalto,
   'otro-origen': cambioDeOrigen,
-  sobra: (c) => ['Llegó de más', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, `${masDe(c)}${quienBajo(c)}`],
+  sobra: (c) => ['Llegó de más', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, `${sube(masDe(c))}${quienBajo(c)}`],
   igual: (c) => [deSiempre(c), `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
   'sin-dato': (c) => ['Faltan días', `el mercado no los reportó todos ${lapso(c.n)}`, ''],
 };
@@ -94,11 +86,19 @@ const DICE = {
  *  «llega», al lado del precio, se leía que era el precio. */
 const LARGA = 8;
 const vanAsi = ({ cambio, seguidas: { n, va, todas } }) => (n >= LARGA && va * cambio > SIEMPRE ? ` Hace ${n} semanas${todas ? ' o más' : ''} que llega ${va > 0 ? 'más' : 'menos'} que lo usual.` : '');
+/** Contra qué es raro: «En épocas tranquilas llega hasta 9 % más.» Va solo si el cambio, como se escribe, se sale de ahí; si no, el titular ya dice «dentro de lo
+ *  ordinario». */
+function enCalma({ suele, cambio }) {
+  const c = Math.round(cambio);
+  if (!suele || cambio === null || (c >= suele[0] && c <= suele[1])) return '';
+  const menos = c < suele[0], hasta = Math.round(menos ? -suele[0] : suele[1]), va = menos ? 'menos' : 'más';
+  return ` En épocas tranquilas ${hasta > 0 ? `llega hasta ${hasta}\u00a0% ${va}` : `casi nunca llega ${va} que lo usual`}.`;
+}
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
 /** La respuesta en tres partes: el titular, su cifra y la cuenta. ``fecha``: el domingo en que termina lo que se mira. */
 export function respuesta(c, fecha) {
   const [grande, cifra, cuenta] = DICE[caso(c)](c);
-  return [grande, cifra, `${cuenta}${vanAsi(c)}${conFeriado(c, fecha)}`.trim()];
+  return [grande, cifra, `${cuenta}${vanAsi(c)}${enCalma(c)}${conFeriado(c, fecha)}`.trim()];
 }
 
 const EPOCA = ' en esta época';

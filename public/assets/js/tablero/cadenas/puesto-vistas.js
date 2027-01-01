@@ -17,16 +17,18 @@ function tramo(x0, x1, a, b) {
   return `M${x0} ${n1(-a)}C${m} ${n1(-a)} ${m} ${n1(-b)} ${x1} ${n1(-b)}L${x1} ${n1(b)}C${m} ${n1(b)} ${m} ${n1(a)} ${x0} ${n1(a)}Z`;
 }
 const que = (v) => (v < 0 ? 'pue-baja' : 'pue-sube');
-/** Las dos puntas con el mismo sentido son un solo tubo. Si una subió y la otra bajó, se cierra al medio y cambia de color: no es la misma corriente. */
+/** Las dos puntas con el mismo sentido son un solo tubo. Si una subió y la otra bajó, se cierra al medio y cambia de color: no es la misma corriente. Sin dato en
+ *  una, una línea de puntos: un tubo que se cierra se leería como que ahí no cambió. */
 export function partes({ mayor, puesto }, k) {
-  const a = (Math.abs(mayor ?? 0) * k) / 2, b = (Math.abs(puesto ?? 0) * k) / 2;
-  if ((mayor ?? 0) * (puesto ?? 0) >= 0) return [{ clase: que(mayor || puesto || 0), d: tramo(0, 100, a, b) }];
+  if (mayor === null || puesto === null) return [{ clase: 'pue-hueco', d: 'M0 0H100' }];
+  const a = (Math.abs(mayor) * k) / 2, b = (Math.abs(puesto) * k) / 2;
+  if (mayor * puesto >= 0) return [{ clase: que(mayor || puesto), d: tramo(0, 100, a, b) }];
   return [{ clase: que(mayor), d: tramo(0, 50, a, 0) }, { clase: que(puesto), d: tramo(50, 100, 0, b) }];
 }
 /** El tubo lleno, con su vidrio y el brillo de arriba. ``x``: lo que cambió cada punta. */
 function tubo(x, k, alto) {
-  const son = partes(x, k), h = (v) => Math.max(5, (Math.abs(v ?? 0) * k) / 2 + 3);
-  const aro = (donde, v) => html`<svg x="${donde}" overflow="visible"><rect class="pue-aro" x="-3" width="6" rx="2" y="${n1(alto / 2 - h(v))}" height="${n1(2 * h(v))}"/></svg>`;
+  const son = partes(x, k), h = (v) => Math.max(5, (Math.abs(v) * k) / 2 + 3);
+  const aro = (donde, v) => v === null ? '' : html`<svg x="${donde}" overflow="visible"><rect class="pue-aro" x="-3" width="6" rx="2" y="${n1(alto / 2 - h(v))}" height="${n1(2 * h(v))}"/></svg>`;
   return html`<svg class="pue-tubo" height="${alto}" aria-hidden="true"><svg viewBox="0 ${-alto / 2} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none">${son.map((s) => html`<path class="${s.clase}" d="${s.d}"/>`)}<path class="pue-eje" d="M0 0H100"/></svg>${aro('0%', x.mayor)}${aro('100%', x.puesto)}</svg>`;
 }
 
@@ -57,8 +59,8 @@ function abanico(a, k, alto, abre) {
 const TOLDO = html`<svg class="pue-toldo" viewBox="0 0 24 22" aria-hidden="true"><path class="pue-caja" d="M3.5 8V21H20.5V8"/><path class="pue-tela" d="M1 1H23V8A2.75 2.75 0 0 1 17.5 8A2.75 2.75 0 0 1 12 8A2.75 2.75 0 0 1 6.5 8A2.75 2.75 0 0 1 1 8Z"/><path class="pue-raya" d="M6.5 1V8A2.75 2.75 0 0 0 12 8V1ZM17.5 1V8A2.75 2.75 0 0 0 23 8V1Z"/></svg>`;
 /** ``m``: el momento. ``fecha``: la de la visita que se lee; ``dibujo(a)``: lo que cambió cada punta, que entre visitas va por el medio. */
 function fila(a, m, k, alto) {
-  const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? delDia(a.nodo) : '';
-  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b> <i>${conSigno(x.puesto)}</i>${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, m.abre) : ''}</button></li>`;
+  const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? delDia(a.nodo) : '', cambio = x.puesto === null ? '' : html` <i>${conSigno(x.puesto)}</i>`;
+  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambio}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, precio === null ? 0 : m.abre) : ''}</button></li>`;
 }
 /** ``p``: lo que preparó puesto-modelo.js. ``e``: la escala. */
 export function filas(p, m, { k, altos }) {

@@ -98,7 +98,6 @@
 [data-subpestana=cadenas] .cad-lima > * > .cad-solo { font-size: 1.15rem; white-space: normal; }
 [data-subpestana=cadenas] .cad-lima small { font-size: 0.82rem; color: var(--fg-2); font-weight: 600; }
 [data-subpestana=cadenas] .cad-cambio { font-weight: 700; }
-[data-subpestana=cadenas] .cad-lima .cad-cambio small { font-size: 0.8rem; font-weight: 400; color: inherit; }
 
 /* Debajo de todo y lejos de los tubos: al lado, se leía como lo que había hecho caer la carga. */
 [data-subpestana=cadenas] .cad-mientras { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; padding-top: 0.35rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--fg-2); }
@@ -229,9 +228,16 @@
 [data-subpestana=cadenas] .pue-viene { grid-area: 2 / 3; min-width: 0; padding-right: 3.6rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .pue-abanico { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .pue-abanico text { fill: var(--fg); font-size: 0.8rem; font-weight: 600; }
+/* Con la letra al doble en un teléfono, todo en una columna: nada se corta ni sale de la pantalla. */
+[data-subpestana=cadenas][data-angosta] :is(.pue-filas, .pue-sin-viene) .pue-fila { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+[data-subpestana=cadenas][data-angosta] .pue-cabeza { display: none; }
+[data-subpestana=cadenas][data-angosta] .pue-fila > * { grid-area: auto; }
+[data-subpestana=cadenas][data-angosta] .pue-mayor { padding-left: 0; }
 [data-subpestana=cadenas] .pue-sube { fill: var(--pue-sube); }
 [data-subpestana=cadenas] .pue-baja { fill: var(--pue-baja); }
 [data-subpestana=cadenas] :is(.pue-sube, .pue-baja) { stroke: var(--cad-vidrio); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-hueco { fill: none; stroke: var(--cad-vidrio); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .pue-hueco ~ .pue-eje { stroke: none; }
 [data-subpestana=cadenas] .pue-eje { fill: none; stroke: var(--bg-elev); stroke-opacity: 0.35; stroke-width: 1; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .pue-aro { fill: var(--cad-vidrio); }
 [data-subpestana=cadenas] .pue-banda { fill: var(--pue-sube); fill-opacity: 0.28; stroke: var(--pue-sube); stroke-width: 1; vector-effect: non-scaling-stroke; }

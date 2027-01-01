@@ -161,6 +161,7 @@ test('si llegó más de lo usual no se busca a quién le faltó', () => {
   const c = de4(origen((o) => { o.departamentos[1].serie = [5, 5, 20, 20, 20, 20]; }));
   assert.equal(caso(c), 'sobra');
   assert.match(todo(c), /^Llegó de más 104\u00a0t, y suelen ser 60\u00a0t/);
+  assert.match(todo(de4(origen((o) => { o.departamentos[0].serie = [10, 10, 40, 40, 40, 40]; }))), / La región Lima y Junín mandaron [\d.]+\u00a0t más que de costumbre\./); // empieza frase
 });
 
 test('una sola semana con feriado avisa; cuatro, o una sin feriado, no', () => {
@@ -399,13 +400,13 @@ test('un reporte de vías vencido deja de alarmar y no desaparece: lo último qu
   assert.deepEqual(con('2027-02-01T12:00:00Z'), [null, null]);
 });
 
-test('lo ordinario va junto al cambio, y donde no se sabe no se inventa', () => {
-  const o = origen(), con = (suele) => String(vistas.llegada(corte({ ...o, suele }, tomas(o), 5, 4), PRECIO, DOMINGO));
-  assert.match(con({ 4: [-14, 8], 1: [-6, 20] }), /−15\u00a0% <small>\(en épocas tranquilas, hasta 14\u00a0% menos\)</); // el lado del cambio, aunque el otro fuera más largo
-  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /\(en épocas tranquilas, casi nunca baja de lo usual\)</);
-  assert.doesNotMatch(con({ 4: null, 1: [-6, 20] }), /tranquilas/);
-  const dos = (cambio, suele) => dice.loOrdinario({ cambio, suele });
-  assert.deepEqual([dos(12, [0, 9]), dos(3, [-20, -1]), dos(0, [-5, 9]), dos(null, [-5, 9])], ['en épocas tranquilas, hasta 9\u00a0% más', 'en épocas tranquilas, casi nunca sube de lo usual', '', '']);
+test('un cambio raro dice contra qué lo es; uno ordinario no, y donde no se sabe no se inventa', () => {
+  const o = origen(), con = (suele) => todo(corte({ ...o, suele }, tomas(o), 5, 4)); // 15 % menos
+  assert.match(con({ 4: [-14, 20], 1: [-6, 2] }), /En épocas tranquilas llega hasta 14\u00a0% menos\./); // el lado del cambio, aunque el otro sea más largo
+  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /En épocas tranquilas casi nunca llega menos que lo usual\./);
+  for (const suele of [{ 4: null, 1: [-6, 20] }, { 4: [-15, 2], 1: [-6, 20] }]) assert.doesNotMatch(con(suele), /tranquilas/);
+  const mas = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[1].serie = [5, 5, 20, 20, 20, 20]; }), { suele: { 4: suele } })));
+  assert.match(mas([-3, 9]), /tranquilas llega hasta 9\u00a0% más\./); assert.match(mas([-20, -1]), /tranquilas casi nunca llega más que lo usual\./);
   const casi = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 10, 10, 10, 9]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele })));
   assert.match(casi({ 4: [-9, 10] }), /^Llegó lo de siempre/);
   assert.match(casi(undefined), /^Llegó casi lo usual/);

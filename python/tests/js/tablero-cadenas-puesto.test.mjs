@@ -177,6 +177,14 @@ test('un alimento cuya última visita es de antes lleva su fecha en la fila', ()
   assert.match(sinMarcas(pagina(estado({ puesto: con(d) }), PAGINA)), /Papa al por mayor \+1,00 \. En el puesto, S\/ 4,70 \+0,70 unas 2 veces lo usual al 28 dic/);
 });
 
+test('sin dato en una punta no hay tubo, que se leería como que ahí no cambió, ni franja desde un precio que no se sabe', () => {
+  const fila = (toca) => { const d = doc([PRONOSTICO]); toca(d.nodos.find((x) => x.id === 'consumo-limon').visitas); return String(pagina(estado({ puesto: con(d) }), PAGINA)).match(/<button[^>]*data-alimento="limon".*?<\/button>/s)[0]; };
+  const sinMayor = fila((v) => { v.mayor = v.mayor.slice(1); }), sinPuesto = fila((v) => { v.puesto = [['2026-11-20', 5]]; }), todo = fila(() => {});
+  assert.deepEqual([todo, sinMayor, sinPuesto].map((h) => ['pue-hueco', 'pue-sube', 'pue-banda', 'pue-aro'].map((c) => h.split(`class="${c}"`).length - 1)), [[0, 1, 1, 2], [1, 0, 1, 1], [1, 0, 0, 1]]);
+  assert.match(sinMarcas(sinMayor), /al por mayor s\/d \. En el puesto, S\/ 8,00 \+3,00/);
+  assert.match(sinMarcas(sinPuesto), /En el puesto, s\/d (?!s\/d)/); // una vez basta
+});
+
 test('las tablas traen todo: cada alimento y cada visita, y lo que no hay es s/d', () => {
   const p = listo(), a = limonDe(p);
   assert.match(sinMarcas(tabla(p)), /Limón S\/ 8,00 30 dic S\/ 5,00 \+3,00 \+4,00 limon de puesto limon al por mayor/);
