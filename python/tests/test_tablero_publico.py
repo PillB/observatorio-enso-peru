@@ -458,6 +458,9 @@ def rama_con_sustitutos(route):
     d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
     hasta = date.fromisoformat(d["datosHasta"])
     x.update(desde=(hasta - timedelta(days=27)).isoformat(), hasta=d["datosHasta"])
+    d["generado"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"
+    for c in d["caminos"]:  # el reporte de vías, del día del reloj de la prueba: si no, ya venció y no avisa de ninguna
+        c["fecha"] = f"{AHORA:%Y-%m-%d}"
     for c in x["comidas"]:
         c["ultimo"]["fecha"] = d["datosHasta"]
     route.fulfill(status=200, content_type="application/json", body=json.dumps({**d, "sustitutos": [x]}))
@@ -467,6 +470,7 @@ def rama_con_sustitutos(route):
 def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
     assert revisa(abre, "cadenas/papa/sustitutos", ids=None, rama=rama_con_sustitutos) == []
     page, _, _ = abre("#/publico/cadenas/papa", ids=None, rama=rama_con_sustitutos)
+    page.get_by_role("button", name="En lugar de la papa").wait_for()
     antes, cortada = str(page.locator("[data-alimento]").all_text_contents()), "Con una vía cortada"
     page.get_by_role("button", name="En lugar de la papa").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/sustitutos"
