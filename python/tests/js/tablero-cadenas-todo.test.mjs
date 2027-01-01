@@ -317,9 +317,15 @@ const nombres = (s) => Object.fromEntries([...s.matchAll(/data-(?:estacion|pico)
 test('cada estación dice en voz alta su alimento, su lugar y su cifra; sin dato, eso', () => {
   assert.deepEqual(nombres(dibujo(con({ caminos: [CAMINO(13)], limites: [LIMITE()] }))), {
     'papa:chacra': 'Papa, en la chacra:  Ahora hace calor de más donde se cosecha el 60 %; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic; cuenta para lo que se coseche después, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
-    'papa:llego': 'Papa, llegó a Lima: lo usual ', 'papa:mayor': 'Papa, al por mayor: 4 veces lo usual, S/ 6,00 el kilo de papa grande, fuera de lo ordinario', 'papa:puesto': 'Papa, en el puesto: 1,4 veces lo usual, S/ 5,60 el kilo de papa chica',
+    'papa:llego': 'Papa, llegó a Lima: lo usual ', 'papa:mayor': 'Papa, al por mayor: 4 veces lo usual, S/ 6,00 el kilo, papa grande, fuera de lo ordinario', 'papa:puesto': 'Papa, en el puesto: 1,4 veces lo usual, S/ 5,60 el kilo, papa chica',
     'limon:chacra': 'Limón, en la chacra: sin dato', 'limon:camino': 'Limón, en el camino: sin dato', 'limon:llego': 'Limón, llegó a Lima: 25 % menos que lo usual, fuera de lo ordinario',
-    'limon:mayor': 'Limón, al por mayor: lo usual, S/ 1,50 el kilo de limón grande', 'limon:puesto': 'Limón, en el puesto: 50 % menos que lo usual, S/ 2,00 el kilo de limón chica, fuera de lo ordinario' });
+    'limon:mayor': 'Limón, al por mayor: lo usual, S/ 1,50 el kilo, limón grande', 'limon:puesto': 'Limón, en el puesto: 50 % menos que lo usual, S/ 2,00 el kilo, limón chica, fuera de lo ordinario' });
+});
+
+test('un precio de una variedad dice de cuál; el que es del alimento entero no repite su nombre, y «en bolsa» no va', () => {
+  const ve = (variedad, nombre) => [dice.bajo('mayor', { soles: 5.38, variedad }, nombre), dice.enCorto({ soles: 5.38, variedad }, nombre)].map((x) => String(x).replace(/<(span)[^>]*visually-hidden[^>]*>.*?<\/\1>/g, '').replaceAll('\u00a0', ' '));
+  assert.deepEqual([ve('Papa blanca', 'Papa'), ve('Limón sutil, en bolsa', 'Limón'), ve('Cebolla', 'Cebolla'), ve('Camote', 'Papa')], [['S/ 5,38, papa blanca', 'S/ 5,38, blanca'], ['S/ 5,38, limón sutil', 'S/ 5,38, sutil'], ['S/ 5,38 el kilo', 'S/ 5,38'], ['S/ 5,38, camote', 'S/ 5,38, camote']]);
+  assert.match(dibujo(con({})), /class="tod-soles">mayorista S\/\u00a06,00, grande; puesto S\/\u00a05,60, chica</);
 });
 
 test('la cifra se lee sola: veces, o cuánto menos; lo que no se sabe va como s/d, y lo que solo se sabe hoy, en blanco', () => {

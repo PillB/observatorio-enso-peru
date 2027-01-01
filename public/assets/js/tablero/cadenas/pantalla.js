@@ -178,7 +178,7 @@ function alPie(e, a) {
 const enPapel = (hoy = diaLima(Date.now())) => `${fechaCorta(hoy)} de ${hoy.slice(0, 4)}`;
 /** Un pedazo de la página que solo va si hay con qué. */
 const siEs = (hay, dibuja) => (hay ? dibuja() : '');
-const papel = (a) => html`<h1 class="cad-papel">Ruta de los alimentos: ${a.nombre.toLowerCase()} <small>Impreso el ${enPapel()}</small></h1>`;
+const papel = (a) => html`<h1 class="cad-papel">Ruta de los alimentos: ${a.nombre.includes('Niño') ? a.nombre : a.nombre.toLowerCase()} <small>Impreso el ${enPapel()}</small></h1>`;
 /** Los píxeles de las filas del puesto: en una pantalla ancha caben enteras, con la noticia arriba y las líneas abajo, que miden ``RESTO`` letras, y algo más si al lado de las
  *  líneas va un alza de golpe. */
 const RESTO = 33.5, CON_ALZA = 4;

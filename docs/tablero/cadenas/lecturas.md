@@ -46,6 +46,8 @@ Lo que la pantalla no dice y hay que saber:
 * **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido, arriba dice «sin dato», y al llegar a hoy aparecen los dos.
 * **«Hoy» vale hasta cuatro días después del último precio**, que es lo que dura un feriado largo. Desde el quinto, la pregunta va en pasado y dice hace cuántos días.
 * **Las veces van aquí con un decimal**, porque se compara un alimento con otro: 1,9 y 1,8. En las otras vistas van enteras, «unas 4 veces», por lo que dice abajo «Las veces van sin decimales».
+* **El precio dice de qué variedad es, si no es el mismo nombre del alimento**: «S/ 5,38, papa blanca». En «Alimentos» el de la papa junta todas las variedades (S/ 4,65 ese mismo día), y sin el nombre los dos parecían no
+  coincidir. Lo que va tras la coma, «en bolsa», queda en el documento.
 * **«Al por mayor» abre «De dónde llega»**, que es donde está ese precio. «Del mayorista al puesto» se abre con el del puesto: quien tocaba «4,3 veces» caía en «unas 2 veces».
 * **Abajo, el nombre y su cifra van bajo la barra más alta**, que es de la que hablan. El de hoy va siempre: en un teléfono no se leía y 2 de 2 lectores creyeron que lo más caro de hoy era la zanahoria.
 * **La última semana y hoy no miden lo mismo.** Las semanas son del índice, que junta las variedades; hoy es el último día de la variedad que se nombra. Las dos van contra lo usual de lo suyo.
@@ -337,10 +339,14 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **El peor caso se va solo**: con 1 de 100 o menos de que siga fuerte ya no se ofrece, y con 20 o más deja de llamarse así.
 - **La tabla del ENFEN termina en setiembre y el dibujo lo dice ahí**: vacío, se leía como que ya había terminado.
 - **Una cifra del camino largo nunca va sola**: la que se espera va encima, con la misma letra. Las frases van en condicional.
-- **El número de cada cosecha es de cuánta viene de donde haría más calor del que le conviene**, de cada 100 kg. No es cuánto menos llegaría: eso se dice solo de la papa, que es la que tiene estudios, en la frase de
+- **El camino de todo 2027 junta dos años**: 1983 de enero a agosto y 2015 de setiembre a diciembre, porque 1983 se enfrió antes de terminar. Repetir 2026 tal cual no es un camino: es la frase del tope, que va dentro del tercero y con su propia cifra (`lima.tope`).
+- **El número de cada cosecha es de cuánta viene de donde haría más calor del que le conviene**, de cada 100 kg que llegan a Lima **ese mes** (`mes`). La frase de al lado de los tubos es de todo el año (`total`). No es cuánto menos llegaría: eso se dice solo de la papa, que es la que tiene estudios, en la frase de
   arriba y con lo morado. Lo que pasa cualquier año (`siempre`) va pálido: la cebolla de agosto, con 10 de 100 todos los años, no es noticia.
+- **Un solo número, a media altura**, es una cosecha que ya está decidida (`decidida`): su calor ya pasó y es la misma en los tres caminos.
 - **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
 - **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
-- **Lo que costó la comida en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. No dice que El Niño lo haya causado.
+- **El mar y el campo van juntos** porque no se calientan a la vez: el mar es el del camino elegido (`mar`, el ICEN) y el campo, los grados sobre lo usual en los valles que siembran.
+- **Lo que costaron las verduras en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. Son doce verduras y raíces del INEI, al por mayor, sobre lo usual de ese mes, y
+  se redondea de 5 en 5. Su frase va siempre con la fila: dice cuántas de las doce subieron y que en 2023 fue distinto. Los cinco alimentos por separado no se muestran.
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.

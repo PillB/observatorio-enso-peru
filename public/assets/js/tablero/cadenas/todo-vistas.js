@@ -1,9 +1,8 @@
 // «Todo el camino»: el dibujo. Cada alimento es una fila con dos tramos que no se tocan: lo que llega, en kilos, y lo que cuesta, en veces lo usual. Van separados porque ninguna cuenta dice
 // cuánto de lo uno es de lo otro. El vidrio es siempre lo usual: lo que no lo llena, falta; lo que lo desborda, está de más.
 import { html } from '../../lib/dom.js';
-import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta, MES } from '../tiempo.js';
-import { antes, bajo, CORTO, cifra, cuando, DE_QUE, despues, entera, entreDos, fecha, NOMBRE, pico } from './todo-dice.js';
+import { antes, bajo, CORTO, cifra, cuando, DE_QUE, despues, enCorto, entera, entreDos, fecha, NOMBRE, pico } from './todo-dice.js';
 import { entre, ESTACIONES, PRECIOS } from './todo-modelo.js';
 import { banda, orilla as raya } from './viaje-vistas.js';
 
@@ -57,16 +56,16 @@ const FINO = 1.5;
 const enFino = (e, x) => (PRECIOS.includes(e) && x?.v < FINO ? ' tod-fino' : '');
 /** Cada estación abre su parte del camino. En un teléfono queda la cifra, y lo demás está en la tabla. */
 function estacion(a, e, x, { luego, manda }) {
-  const pie = bajo(e, x);
+  const pie = bajo(e, x, a.nombre);
   return html`<button type="button" class="tod-e tod-e-${e}${x?.luz ? ' tod-luz' : ''}${manda ? ' tod-manda' : ''}${enFino(e, x)}" data-estacion="${a.id}:${e}" data-nombre="${NOMBRE[e]}">${oculto(antes(a, e))}${x || luego ? html`<b>${cifra(e, x, luego)}</b>` : html`<b aria-hidden="true">${cifra(e, x)}</b>`}${oculto(entreDos(e, x))}${pie ? html`<small>${pie}</small>` : ''}${oculto(despues(x))}</button>`;
 }
 /** En un teléfono los soles no caben sobre su tubo: van al lado del nombre, los dos. Con uno solo, «S/ 5,92» se leía como el precio del que habla el titular. */
-const enSoles = ({ mayor, puesto }) => (mayor?.soles && puesto?.soles ? html`<small class="tod-soles">mayorista ${soles(mayor.soles)}, puesto ${soles(puesto.soles)}</small>` : '');
+const enSoles = ({ mayor, puesto }, nombre) => (mayor?.soles && puesto?.soles ? html`<small class="tod-soles">mayorista ${enCorto(mayor, nombre)}; puesto ${enCorto(puesto, nombre)}</small>` : '');
 /** ``k``: por dónde va el dibujo; las cifras son las del cuadro ``en``. ``alto``: los píxeles de cada fila. */
 export function filas(m, { k, en }, { alto, noticia: { caro, llegada } }) {
   const manda = [caro, llegada].filter(Boolean).map((z) => `${z.a.id}:${z.e}`);
   const grupo = (a, l) => l.map((e) => estacion(a, e, a.cuadros[en][e], { luego: Boolean(a.cuadros.at(-1)[e]), manda: manda.includes(`${a.id}:${e}`) }));
-  return html`<div class="tod-filas">${m.l.map((a) => { const x = entre(a, k); return html`<div class="tod-fila" role="group" aria-label="${a.nombre}"><b class="tod-nombre" aria-hidden="true">${a.nombre}${enSoles(a.cuadros[en])}</b><div class="tod-llega">${loQueLlega(x, alto)}${grupo(a, LLEGAN)}</div><div class="tod-cuesta">${loQueCuesta(x, alto, m.tope)}${grupo(a, PRECIOS)}</div></div>`; })}</div>`;
+  return html`<div class="tod-filas">${m.l.map((a) => { const x = entre(a, k); return html`<div class="tod-fila" role="group" aria-label="${a.nombre}"><b class="tod-nombre" aria-hidden="true">${a.nombre}${enSoles(a.cuadros[en], a.nombre)}</b><div class="tod-llega">${loQueLlega(x, alto)}${grupo(a, LLEGAN)}</div><div class="tod-cuesta">${loQueCuesta(x, alto, m.tope)}${grupo(a, PRECIOS)}</div></div>`; })}</div>`;
 }
 const DE = [['tod-llega', 'De la chacra a Lima', LLEGAN], ['tod-cuesta', 'Cuánto cuesta el kilo, contra lo usual', PRECIOS]];
 /** ``deQue``: de una semana de la que no se sabe no se dice de qué es la cifra. */
