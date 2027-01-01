@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import csv
+import gzip
+import json
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -270,9 +273,39 @@ def test_un_feriado_que_no_se_ve_dice_hasta_cuanto_podria_ser_y_uno_que_se_ve_es
     assert algo["evidencia"] == "asociacion" and algo["frase"] == ""
 
 
+def test_la_frase_del_promedio_dice_siempre_cuanto_es_fin_de_anio_y_cuanto_los_demas():
+    llega = _mercado({}, 0.0)
+    llega[[s for s in range(len(llega)) if X.clase[s] == "fin de año"]] *= 0.7
+    medido = fer.mide(llega, PRIMERA, NOMBRES, 49)
+    ancho = medido._replace(hallazgo=medido.hallazgo._replace(cifra=fer.Rango(-5.0, -8.0, 1.0, -11.2, 1.2)))
+    assert fer.vinculo(ancho)["frase"].endswith("sea de menos de 12 %. Ese promedio junta fin de año (−30 %) y todos los demás (0 %)")
+
+
 def test_la_ultima_navidad_se_compara_con_las_anteriores_y_dice_si_trajo_menos_que_todas():
     filas = {2024: [-10.0, 5, 0, 0, 0, -8], 2025: [-4.0, -5, 0, 0, 0, -6], 2023: [-6.0, 0, 0, 0, 0, -12], 2026: [-10.5, -5, 1, 0, 0, -11]}
     sale = fer.navidad({a: np.array(v) for a, v in filas.items()})
     assert (sale["anio"], sale["anteriores"]) == (2026, [2023, 2024, 2025])
     assert sale["de"]["papa"] == {"ahora": -10.5, "medio": -6, "menor": -10, "mayor": -4, "menosQueTodas": True}
     assert not sale["de"]["cebolla"]["menosQueTodas"] and sale["de"][fer.CINCO] == {"ahora": -11, "medio": -8, "menor": -12, "mayor": -6, "menosQueTodas": False}
+
+
+@pytest.fixture
+def carpeta(tmp_path, monkeypatch):
+    """Cada feriado trae 10 % menos hasta 2025 y 90 % menos en 2026. La quincena de Navidad de 2026 está en el archivo aunque el corte sea anterior."""
+    largo = semana_de(date(2026, 12, 28)) + 1 - PRIMERA
+    dias = fer.semanas(PRIMERA, largo).dias
+    de_la_semana = [100 * (1 if not d else 0.1 if s >= SEMANAS else 0.9) for s, d in enumerate(dias)]
+    with gzip.open(tmp_path / "siea-ingreso.csv.gz", "wt", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([(f"ingreso.{x}", "lima-mayor", date(2019, 1, 7) + timedelta(days=7 * s + k), v / 7, date(2019, 1, 7) + timedelta(days=7 * s + k))
+                                 for x in fer.NOMBRES for s, v in enumerate(de_la_semana) for k in range(7)])
+    monkeypatch.setattr(fer.mide, "__defaults__", (49,))
+    return tmp_path
+
+
+@pytest.mark.parametrize("corte, anio, ahora", [(date(2026, 12, 21), 2026, -90), (date(2026, 12, 14), 2025, -10)])
+def test_el_comando_no_mira_2026_para_la_cifra_y_solo_cuenta_navidades_terminadas(carpeta, monkeypatch, corte, anio, ahora):
+    monkeypatch.setattr(fer, "ultima_semana", lambda _: corte)
+    assert fer.main([str(carpeta), str(carpeta / "sale.json")]) == 0
+    sale = json.loads((carpeta / "sale.json").read_text(encoding="utf-8"))
+    assert sale["enlace"]["efecto"]["valor"] == pytest.approx(-10, abs=0.1) and [x["semana"] for x in sale["enlace"]["curva"]] == [0, 1]
+    assert (sale["navidad"]["anio"], sale["navidad"]["de"]["papa"]["ahora"], sale["navidad"]["de"]["papa"]["medio"]) == (anio, pytest.approx(ahora, abs=0.1), pytest.approx(-10, abs=0.1))
