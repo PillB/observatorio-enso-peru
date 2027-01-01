@@ -254,22 +254,31 @@ def _cuentan(antes: dict[str, date], nuevas: dict[str, date]) -> dict[str, date]
     return {**antes, **{a: max(d, antes.get(a, d)) for a, d in nuevas.items()}}
 
 
+def _sin(hoy: Hoy, fuera: dict, vuelven: dict[str, date]) -> Hoy:
+    return hoy._replace(quienes=tuple(a for a in hoy.quienes if a not in fuera), cuentan=_cuentan(hoy.cuentan, vuelven))
+
+
+def _aparta(antes: Estado, hoy: Hoy, regla: str) -> tuple[Estado, Hoy]:
+    """Saca de la cuenta a los que fallan y devuelve a los que ya se sostienen, sin lo malo de antes."""
+    fuera = sueltos(hoy, regla, antes.sueltos)
+    vuelven = {a: d for a, d in antes.sueltos.items() if a not in fuera}
+    return antes._replace(sueltos=fuera, cuentan=_cuentan(antes.cuentan, vuelven)), _sin(hoy, fuera, vuelven)
+
+
 def _un_lunes(base: dict, anterior: dict, antes: Estado, hoy: Hoy, motivo: str) -> tuple[dict, Estado]:
     """La firma de ese lunes y cómo queda. ``motivo``: por qué faltan sellos, o vacío."""
     regla = _regla(base, antes.baja)
     callan = callados(hoy, regla)
-    if motivo := motivo or ("" if len(callan) < len(hoy.quienes) else f"no se sabe qué pasó en {CORTA // 2} de las últimas {CORTA} semanas con ningún alimento"):
+    if not motivo and len(callan) == len(hoy.quienes):
+        motivo = f"no se sabe qué pasó en {CORTA // 2} de las últimas {CORTA} semanas con ningún alimento"
+    if motivo:
         return {**anterior, "viva": _viva(antes, hoy, regla, "no renueva", motivo)}, antes
-    hoy = hoy._replace(quienes=tuple(a for a in hoy.quienes if a not in callan))
-    fuera = sueltos(hoy, regla, antes.sueltos)
-    vuelven = {a: d for a, d in antes.sueltos.items() if a not in fuera}
-    antes = antes._replace(sueltos=fuera, cuentan=_cuentan(antes.cuentan, vuelven))
-    fallan = dict.fromkeys(fuera, f"en sus últimas {LARGA} semanas el rango de 80 % contuvo menos de {UN_ALIMENTO} de cada 100 valores")
-    hoy = hoy._replace(quienes=tuple(a for a in hoy.quienes if a not in fuera), cuentan=_cuentan(hoy.cuentan, vuelven))
+    antes, hoy = _aparta(antes, _sin(hoy, callan, {}), regla)
     ahora, porque = siguiente(antes, hoy, base)
     viva = {"viva": _viva(ahora, hoy, regla, _hizo(antes, ahora), porque)}
     if ahora.es == RETIRADA:
         return {"modelo": base["modelo"], "firma": None, "rechazados": [{"modelo": regla, "motivo": porque}], **viva}, ahora
+    fallan = dict.fromkeys(ahora.sueltos, f"en sus últimas {LARGA} semanas el rango de 80 % contuvo menos de {UN_ALIMENTO} de cada 100 valores")
     return {**_firmada(base, ahora, hoy, {**fallan, **callan}), **viva}, ahora
 
 

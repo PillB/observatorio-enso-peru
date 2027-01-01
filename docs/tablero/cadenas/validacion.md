@@ -112,7 +112,7 @@ solo. Lo que sí avisa es que el precio se mueva rápido, y para eso está el fr
 
 **Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver; después de una racha mala de doce semanas, unas 35. En 5 de cada 100 semanas algún alimento queda aparte sin merecerlo.
 
-**Quién la atacó.** Métodos y Modelos buscaron cómo romperla: encontraron 18 fallas entre los dos y 16 están corregidas con su prueba. Quedan dos, a propósito: un rango que falla siempre por el mismo lado cuenta igual que uno que falla parejo, y dos alimentos en 50
+**Quién la atacó.** Métodos y Modelos buscaron cómo romperla: lo que encontraron está corregido, con una prueba por falla. Quedan dos cosas a propósito: un rango que falla siempre por el mismo lado cuenta igual que uno que falla parejo, y dos alimentos en 50
 quedan tapados por tres en 90, aunque la pantalla da la cifra de cada uno.
 
 ### Cuándo un modelo nuevo reemplaza al que está
