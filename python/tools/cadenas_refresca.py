@@ -23,7 +23,7 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_riego, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.fetch import ssl_context
 from enso.nombre import UA
@@ -179,6 +179,19 @@ def _duracion(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
     return ronda.fuente_parte("duracion", "ENFEN, Informe Técnico", "unas dos veces al mes", con_causa(marca), con_causa(lee), lambda d: d["duracion"][0]["fecha"])
 
 
+def _ultimos(cliente: httpx.Client, hoy: date) -> Fuente:
+    """Lo último medido en el campo, la pesca y la industria. Cuatro series cortas: la pregunta corta es la misma lectura. Si el mes que tocaba no salió, lo dice: la página se queda sin él."""
+    def lee() -> dict:
+        return datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy), headers={"User-Agent": UA})).json())
+
+    def marca() -> str:
+        sale = lee()["ultimos"]
+        if tarde := [x for x in sale if x["vence"] < hoy.isoformat()]:
+            raise FuenteCaida("el BCRP no da el mes que sigue", "; ".join(f"{x['que']}: el último es {x['mes']}" for x in tarde))
+        return hashlib.sha256(json.dumps(sale, sort_keys=True).encode()).hexdigest()[:16]
+    return ronda.fuente_parte("ultimos", "BCRP, producción por sector", "una vez al mes", con_causa(marca), con_causa(lee), lambda d: f"{min(x['mes'] for x in d['ultimos'])}-01")
+
+
 def _dia(nodos: list[dict]) -> str:
     return max(n["hoy"]["fecha"] for n in nodos)
 
@@ -208,6 +221,7 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
             _papa(cliente, rama, hoy),
             _riego(cliente, rama, hoy),
             _duracion(cliente, rama, hoy),
+            _ultimos(cliente, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
