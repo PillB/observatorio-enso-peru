@@ -213,8 +213,8 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
 
 
 def _sin_vacios(filas: list[dict]) -> list[dict]:
-    """Las filas como van en ``tablero-externo/2``: sin los campos que serían ``null``. ``valor`` y ``datosHasta`` se escriben siempre: que falte un dato se dice."""
-    return [{k: v for k, v in i.items() if v is not None or k not in ext_publico.VACIOS} for i in filas]
+    """Las filas como van en ``tablero-externo/2``: sin los campos que serían ``null`` ni el nombre de cada escala. ``valor`` y ``datosHasta`` se escriben siempre: que falte un dato se dice."""
+    return [{k: v for k, v in ext_publico.sin_escala(i).items() if v is not None or k not in ext_publico.VACIOS} for i in filas]
 
 
 def _pesa(doc) -> int:
