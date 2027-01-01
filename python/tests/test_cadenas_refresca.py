@@ -57,6 +57,38 @@ def test_el_indice_de_precios_se_pide_una_vez_y_su_marca_cambia_si_corrigen_un_m
         _ipc((1, 1, 1), "Tipo de cambio")[0].marca()
 
 
+def _sin_bcrp(monkeypatch, responde, del_inei):
+    def inei(cliente):
+        if isinstance(del_inei, Exception):
+            raise del_inei
+        return del_inei
+    monkeypatch.setattr(t.cadenas_respaldo, "lee_ipc", inei)
+    return t._ipc(httpx.Client(transport=httpx.MockTransport(responde)), HOY)
+
+
+def _no_contesta(pedido):
+    raise httpx.ConnectTimeout("x")
+
+
+@pytest.mark.parametrize("responde", [_no_contesta, lambda pedido: httpx.Response(503), lambda pedido: httpx.Response(200, text="<title>Just a moment...</title>"),
+                                      lambda pedido: httpx.Response(200, text="<html>Estamos en mantenimiento</html>")])
+def test_si_el_bcrp_no_contesta_el_indice_va_del_inei_y_se_avisa(monkeypatch, capsys, responde):
+    """El 1 de enero de 2027 el BCRP pidió comprobar que no éramos un programa. No se rodea: se le pregunta a quien calcula el índice."""
+    del_bcrp, _ = _ipc((115, 116, 116.5))
+    del_bcrp.marca()
+    fuente = _sin_bcrp(monkeypatch, responde, del_bcrp.lee()["filas"])
+    assert fuente.marca() == del_bcrp.marca() and fuente.lee() == del_bcrp.lee(), "las mismas cifras no cuentan como algo nuevo"
+    assert "va el del INEI" in capsys.readouterr().out
+
+
+def test_si_callan_los_dos_se_dice_la_causa_del_primero_y_un_cambio_de_forma_no_se_tapa_con_el_segundo(monkeypatch):
+    with pytest.raises(Falla, match="HTTP 503; y el INEI: FuenteCambio: otra base") as e:
+        _sin_bcrp(monkeypatch, lambda pedido: httpx.Response(503), FuenteCambio("otra base")).marca()
+    assert e.value.causa == "caida"
+    with pytest.raises(FuenteCambio, match="se pidió el índice de precios de Lima"):
+        _sin_bcrp(monkeypatch, lambda pedido: httpx.Response(200, json={"config": {"series": [{"name": "Tipo de cambio"}]}, "periods": []}), {}).marca()
+
+
 @pytest.fixture
 def rama(tmp_path):
     for archivo in ("siea-ingreso", "siea-origen"):

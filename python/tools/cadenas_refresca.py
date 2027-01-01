@@ -22,11 +22,12 @@ from typing import Callable, TypeVar
 import httpx
 
 from enso.cadenas import cultivos_diario, firma_viva, inflacion, pronostico_sello, ronda
+from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
-from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, revisa_respuesta
+from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
 
-from . import cadenas_datos, cadenas_hoy
+from . import cadenas_datos, cadenas_hoy, cadenas_respaldo
 
 FIJOS = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas"
 FIRMADAS = FIJOS / "partes"
@@ -74,15 +75,28 @@ def de_dias(cliente: httpx.Client, hoy: date) -> list[ronda.DeDias]:
 
 # --- Las otras ----------------------------------------------------------------------------------------------------------------
 
+def _meses_del_indice(cliente: httpx.Client, hoy: date) -> Filas:
+    """Del BCRP; si no contesta o pide comprobar que no es un programa, del INEI, que es quien lo calcula (96 de 96 meses iguales). Si cambió de forma no se busca
+    en otro lado: eso se mira."""
+    try:
+        return inflacion.filas(revisa_respuesta(cliente.get(f"{inflacion.URL}{hoy.year}-12", headers={"User-Agent": UA})).json())
+    except (Falla, httpx.HTTPError, json.JSONDecodeError) as e:  # lo último, una página con un 200: no es un índice que cambió de forma
+        try:
+            filas = cadenas_respaldo.lee_ipc(cliente)
+        except (FuenteCaida, FuenteCambio, httpx.HTTPError) as otra:
+            raise Falla(de_que(e).causa, f"{de_que(e).detalle}; y el INEI: {type(otra).__name__}: {otra}"[:300]) from e
+        print(f"::warning::El BCRP no dio el índice de precios ({de_que(e).detalle}): va el del INEI.")
+        return filas
+
+
 def _ipc(cliente: httpx.Client, hoy: date) -> Fuente:
     """Cien líneas: la pregunta corta es la misma lectura, y la marca, su huella. También ve una corrección vieja."""
     leido: dict[str, dict] = {}
 
     def marca() -> str:
-        r = revisa_respuesta(cliente.get(f"{inflacion.URL}{hoy.year}-12", headers={"User-Agent": UA}))
-        leido["filas"] = inflacion.filas(r.json())
+        leido["filas"] = _meses_del_indice(cliente, hoy)
         return hashlib.sha256(repr(sorted(leido["filas"].items())).encode()).hexdigest()[:16]
-    return Fuente(ronda.IPC, "BCRP, índice de precios de Lima", "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
+    return Fuente(ronda.IPC, "Índice de precios de Lima, BCRP o INEI", "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
 
 
 def _dia(nodos: list[dict]) -> str:

@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from typing import Iterable, NamedTuple, Optional
 
 from ..tablero.ext_mtc_tabla import panamericana
-from .origenes import PorSemana, nombres, usual
+from .origenes import PorSemana, nombres, usual, vecinas
 
 #: El punto que da el MTC puede caer a unas cuadras de la vía; a más de esto, es otra parte de la misma carretera.
 CERCA_KM = 5.0
@@ -145,12 +145,15 @@ def _origen(codigo: str, parte: float, suyos: list[Camino], hay: list[Corte], me
 
 
 def arma(alimento: str, dia: date, de: dict[str, PorSemana], total: PorSemana, rutas: dict[str, list[Camino]], hay: list[Corte], medias: list[Corte]) -> dict:
-    """``de``: lugar → lunes → toneladas. ``total``: las semanas enteras, lunes → toneladas; las demás no cuentan para lo usual."""
+    """``de``: lugar → lunes → toneladas. ``total``: las semanas enteras, lunes → toneladas; las demás no cuentan para lo usual.
+
+    La parte de cada provincia sale de las 25 semanas vecinas, también en Navidad y Año Nuevo: el feriado cambia cuánto llega y casi no cambia quién lo manda. Con solo las cinco
+    semanas de la fiesta se equivoca más (18,8 puntos contra 17,0 en las Navidades de 2021 a 2026; 14,5 contra 13,4 en Año Nuevo) y la parte salta de una semana a otra."""
     semana, validas = dia - timedelta(days=dia.weekday()), set(total)
-    todo = usual(total, semana, validas)
+    todo = usual(total, semana, validas, epoca=vecinas)
     if not todo:
         raise ValueError(f"no hay tres años de {alimento} para decir cuánto suele mandar cada lugar")
-    partes = {c: (usual(s, semana, validas) or 0.0) / todo for c, s in de.items() if len(c) == 4}
+    partes = {c: (usual(s, semana, validas, epoca=vecinas) or 0.0) / todo for c, s in de.items() if len(c) == 4}
     grandes = sorted((c for c, p in partes.items() if p >= CHICO), key=lambda c: -partes[c])
     salen = [_origen(c, partes[c], rutas.get(c, []), hay, medias) for c in grandes]
     # Junta muchos caminos: no lleva cortes, y su desvío no dice nada (el documento pide uno de tres valores).

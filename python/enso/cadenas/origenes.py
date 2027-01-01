@@ -16,7 +16,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 from statistics import fmean, quantiles
-from typing import Iterable, NamedTuple, Optional
+from typing import Callable, Iterable, NamedTuple, Optional
 
 NOMBRES = Path(__file__).resolve().parents[1] / "data" / "ubigeo.json"
 ARCHIVO, SEMANA, SEMANAS, ANIOS = "siea-origen.csv.gz", timedelta(days=7), 26, 5
@@ -70,10 +70,10 @@ def iguales(semana: date) -> list[date]:
     return [s for s in vecinas(semana) if fiesta(s) == fiesta(semana)]
 
 
-def usual(por_semana: PorSemana, semana: date, validas: set[date], crece: float = 1.0) -> Optional[float]:
+def usual(por_semana: PorSemana, semana: date, validas: set[date], crece: float = 1.0, epoca: Callable[[date], list[date]] = iguales) -> Optional[float]:
     """El promedio, y no la mediana: así lo usual de los lugares suma lo usual del total. Con menos de tres años no se dice. ``crece``:
-    ``crecimiento.py``, el mismo para el total y para cada lugar."""
-    hay = [s for s in iguales(semana) if s in validas]
+    ``crecimiento.py``, el mismo para el total y para cada lugar. ``epoca``: ``iguales`` para decir cuánto suele llegar; ``vecinas`` para repartirlo por provincia."""
+    hay = [s for s in epoca(semana) if s in validas]
     if len({(semana - s).days // 350 for s in hay}) < 3:
         return None
     return crece * fmean(por_semana.get(s, 0.0) for s in hay)
