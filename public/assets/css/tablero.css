@@ -370,7 +370,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 .tb-m-sale, .tb-m-llega { display: inline-block; width: 0.75em; height: 0.75em; margin: 0 0.35em 0 0.8em; border-radius: 50%; border: 3px solid var(--fg-2); background: var(--fg-2); vertical-align: middle; } .tb-m-llega { background: none; }
 .tb-l.tb-atras { opacity: 0.18; } .tb-plan .tb-via { stroke-dasharray: 12 9; }
 /* Una vía cerrada: la cruz se lee sin color. */
-:is(.tb-plano-svg, .tb-mapa-svg .tb-desvios) .tb-aspa { fill: none; stroke: var(--fg); stroke-width: 3.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; } :is(.tb-plano-svg, .tb-mapa-svg .tb-desvios) .tb-cierre .tb-orla { fill: none; stroke: var(--bg-elev); stroke-width: 7px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .tb-cierre .tb-toca { fill: transparent; } .tb-mapa-svg .tb-desvios .tb-aspa { stroke-width: 2.5px; } .tb-mapa-svg .tb-desvios .tb-cierre .tb-orla { stroke-width: 5.5px; } .tb-mapa-svg .tb-desvios .tb-cierre:hover .tb-aspa { stroke: var(--focus); }
+:is(.tb-plano-svg, .tb-mapa-svg .tb-desvios) .tb-aspa { fill: none; stroke: var(--fg); stroke-width: 3.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; } :is(.tb-plano-svg, .tb-mapa-svg .tb-desvios) .tb-cierre .tb-orla { fill: none; stroke: var(--bg-elev); stroke-width: 7px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .tb-cierre .tb-toca { fill: transparent; } .tb-mapa-svg .tb-desvios .tb-cierre .tb-aro { stroke: var(--fg-2); stroke-width: 1.2px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; } .tb-mapa-svg .tb-desvios .tb-aspa { stroke-width: 2.5px; } .tb-mapa-svg .tb-desvios .tb-cierre .tb-orla { stroke-width: 5.5px; } .tb-mapa-svg .tb-desvios .tb-cierre:hover .tb-aspa { stroke: var(--focus); }
 .tb-pie-rutas i.tb-m-cruz { width: auto; height: auto; margin-left: 0.8em; background: none; transform: none; font-style: normal; font-weight: 700; } .tb-cortes ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
 .tb-inunda { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 3px; vector-effect: non-scaling-stroke; } .tb-pueblo { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .tb-rotulo { fill: var(--fg-2); stroke: var(--bg-elev); stroke-width: 3px; vector-effect: non-scaling-stroke; paint-order: stroke; text-anchor: middle; dominant-baseline: middle; pointer-events: none; } .tb-rotulo-1 { fill: var(--fg); font-weight: 700; }
@@ -597,7 +597,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
   .tb-p1 .tb-contexto .tb-agravan { display: none; } /* están en «Lo que viene», con su cifra */
   .tb-tema-cab h3 button { min-height: 0; line-height: 1.08; } .tb-p1 .tb-tema-cab { line-height: 1.08; } .tb-p1 .tb-tema { row-gap: 0; }
   .tb-main .tb-kpi .tb-num { line-height: 1.08; }
-  .tb-p1 .tb-bloque-num b { font-size: 1.3rem; } .tb-mapa-caja { min-height: 9.5rem; }
+  .tb-p1 .tb-bloque-num b { font-size: 1.3rem; } .tb-mapa-caja { min-height: 9.5rem; } .tb-mapa-c:has(> .tb-pie-rutas) > .tb-mapa-caja { min-height: 8rem; } /* con los desvíos, el pie y la leyenda de la suma no dejaban más con una letra ancha */
   .tb-cab h1 { line-height: 1.1; font-size: 1.4rem; } .tb-main > .tb-cinta { padding-block: 0; font-size: 1rem; }
   .tb-main .tb-p1 .tb-grupo { margin-block: 0.1rem 0; }
   .tb-p1 .tb-agravan { margin-top: 0.1rem; }

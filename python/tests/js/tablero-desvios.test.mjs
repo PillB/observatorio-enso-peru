@@ -220,7 +220,7 @@ test('ningún campo cambiado por cualquier cosa detiene la página, y si no se e
 
 test('lo que casi está bien tampoco pasa: el motivo nombra el campo', async () => {
   const paso = (mas) => ({ sentidos: [{ hacia: 'Ambos sentidos', por: ['Calle Falsa Uno'], ...mas }] });
-  const CASI = [['id', { id: 'x' }], ['codigo', { codigo: '990101' }], ['codigo', { codigo: '15010' }], ['pasa', { pasa: ['12', '99'] }], ['confirmada', { confirmada: '2026-12-27' }], ['confirmada', { confirmada: '2026-12-30' }],
+  const CASI = [['id', { id: 'x' }], ['codigo', { codigo: '990101' }], ['codigo', { codigo: '15010' }], ['pasa', { pasa: ['12', '99'] }], ['rodea', { rodea: ['04'] }], ['rodea', { rodea: [] }], ['rodea', { rodea: '040206' }], ['confirmada', { confirmada: '2026-12-27' }], ['confirmada', { confirmada: '2026-12-30' }],
     ['fecha', { fecha: '2026-12-30' }], ['sentidos', paso({ hacia: '' })], ['sentidos', paso({ por: ['Calle Falsa Uno', ''] })], ['sentidos', paso({ por: [] })], ['fuentes', { fuentes: ['f', 'nadie'] }], ['fuentes', { fuentes: ['http'] }], ['fuentes', { fuentes: ['sindia'] }], ['aviso', { ojo: 'Un corte.' }]];
   const fuentes = { ...DOC.fuentes, http: { ...DOC.fuentes.f, url: 'http://x.pe/nota' }, sindia: { ...DOC.fuentes.f, fecha: '28/12/2026' } };
   for (const [campo, mas] of CASI) {
