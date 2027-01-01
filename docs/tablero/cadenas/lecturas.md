@@ -19,12 +19,22 @@ Lo que la pantalla no dice y hay que saber:
   viaje, y no el de las causas.
 * **El vidrio es lo usual.** Del lado de lo que llega, el tubo entero son las toneladas usuales de cuatro semanas. Del lado del precio, la franja gris es una vez lo usual y el alto es a cuántas veces
   está. La escala es la misma en las cinco filas y en las 26 semanas: la fija el precio más alto de todas.
-* **Qué se enciende.** Un precio, fuera de su `suele`, donde quedan 8 de cada 10 semanas corrientes. Lo que llegó, con la misma vara de «De dónde llega». La vía, desde 10 kilos de cada 100. El calor, si hay cultivo
-  en esa etapa, lo pasa y en un año usual no lo pasaría. La lluvia, si pasó su raya: entonces va en lugar del calor.
+* **Qué se enciende.** Un precio, fuera de su `suele`, donde quedan 8 de cada 10 semanas corrientes. Lo que llegó, con la misma vara de «De dónde llega». La vía y el calor, desde 10 kilos de cada 100.
+  El calor que hace todos los años no suma para encender. La lluvia, si pasó su raya y de ahí llega algo: entonces va en lugar del calor.
+* **En la chacra va qué parte de lo que llegó en cuatro semanas sale de donde hace más calor del que le conviene al cultivo.** Antes iban los grados del lugar más caliente, y 4 de 4 lectores los
+  leyeron contra lo usual; además era Chiclayo, que manda 1 de cada 200 tomates. Ahora el ancho quiere decir lo mismo en las tres primeras estaciones. Los grados y sus fechas, de la provincia que más manda de las
+  que pasan, van en la tabla y en voz alta. No dice que por eso llegue menos.
+* **Lo desteñido de la chacra es lo que viene de donde no hay dato:** provincias que no se miden, y las que juntan valle y sierra, cuya temperatura no es la de ninguna de las dos. De la cebolla es el 85 %, que es
+  Arequipa. Sin eso, 13 % se leería como que el resto está bien. Si no hay calor de más y de la mitad o más no se sabe, va «s/d».
+* **La papa va con las noches de la que se cosechó en esas semanas**, que son de meses antes: «hubo calor de más», y al tocarla se abre esa cosecha, no la de hoy.
 * **El titular sale de una regla**, y cada frase compara cosas de la misma clase: arriba, el precio más caro contra lo usual; abajo, la parte más grande que falta o que viene de una vía cerrada. Si ningún
   precio está caro, sube la llegada; si llega bien, el más barato. No hay una nota que mezcle las cinco estaciones. El marco negro señala en el dibujo lo que nombran las dos frases.
 * **Lo caro manda sobre lo barato.** El limón estuvo 60 % más barato en octubre y eso es un problema para quien lo siembra; no sale en el relevo de abajo, que solo cuenta quién estuvo más caro. Se ve en su tubo.
-* **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido y sin cifra, y al llegar a hoy aparecen los dos.
+* **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido, arriba dice «sin dato», y al llegar a hoy aparecen los dos.
+* **«Hoy» vale hasta cuatro días después del último precio**, que es lo que dura un feriado largo. Desde el quinto, la pregunta va en pasado y dice hace cuántos días.
+* **Las veces van aquí con un decimal**, porque se compara un alimento con otro: 1,9 y 1,8. En las otras vistas van enteras, «unas 4 veces», por lo que dice abajo «Las veces van sin decimales».
+* **«Al por mayor» abre «De dónde llega»**, que es donde está ese precio. «Del mayorista al puesto» se abre con el del puesto: quien tocaba «4,3 veces» caía en «unas 2 veces».
+* **Abajo, el nombre y su cifra van bajo la barra más alta**, que es de la que hablan. El de hoy va siempre: en un teléfono no se leía y 2 de 2 lectores creyeron que lo más caro de hoy era la zanahoria.
 * **La última semana y hoy no miden lo mismo.** Las semanas son del índice, que junta las variedades; hoy es el último día de la variedad que se nombra. Las dos van contra lo usual de lo suyo.
 * **La historia dura 4,7 segundos** y el titular cambia con ella. Se pensó en una entrada animada al abrir y no se hizo: retrasaría la respuesta. Sin movimiento quedan la barra y el relevo, que
   cuentan lo mismo quietos.

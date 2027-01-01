@@ -341,8 +341,8 @@ def test_la_vista_del_viaje_cumple_la_misma_vara(abre):
     assert "63 % más en diésel: por el camino largo" in lee()
     assert page.locator("button[data-llave=diesel]").get_attribute("aria-pressed") == "false"
     page.evaluate("location.hash = '#/publico/cadenas'")
-    page.get_by_role("button", name="De dónde llega", pressed=True).wait_for()
-    page.get_by_role("button", name="En el camino").click()
+    page.get_by_role("button", name="Todo el camino", pressed=True).wait_for()
+    page.get_by_role("button", name="En el camino", exact=True).click()
     assert "un camión de Arequipa a Lima" in lee() and "#/publico/cadenas/cebolla/viaje" in page.url  # nadie escogió alimento: el que más pesa
 
 
@@ -392,9 +392,12 @@ def test_todo_el_camino_abre_la_ruta(abre):
     assert "Semana al" in page.locator(".cad-semana").inner_text()
     page.locator("[data-pico]").last.click()
     assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
-    page.locator('[data-estacion="papa:mayor"]').click()
+    page.locator('[data-estacion="papa:puesto"]').click()
     page.locator(".pue-panel, .cad-panel").first.wait_for()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/puesto"
+    page.get_by_role("button", name="Todo el camino").click()
+    page.locator('[data-estacion="papa:mayor"]').click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa"  # el precio al por mayor está en «De dónde llega»
     page.get_by_role("button", name="Todo el camino").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas"
     page.locator('[data-estacion="limon:llego"]').click()

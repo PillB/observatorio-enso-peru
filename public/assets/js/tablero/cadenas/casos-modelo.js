@@ -1,6 +1,7 @@
 // «En la chacra», los próximos meses: lo que puede cambiar todavía, con tres calores que ya se vieron, el usual y los de dos años después de un verano extraordinario.
 // Son calores que pasaron, no un pronóstico: aquí nada dice cuál de los tres es más probable.
 import { AMBAS, zonasDe } from './chacra-modelo.js';
+import { loQueManda } from './origen-modelo.js';
 
 /** El primero de los tres es siempre el usual; los otros son años. */
 export const esUsual = (nombre) => nombre === 'usual';
@@ -24,13 +25,6 @@ const porMes = ({ meses }) => meses.map(({ lugar, nombre, valores, pasa }) => ({
 
 // --- El alimento ------------------------------------------------------------------------------------------------------------
 
-/** De cada 100 kg que entraron a Lima en las semanas del documento, los de cada provincia. El documento nombra a las que mandan 2 o más; de otra no se sabe cuántos. */
-export function loQueManda({ origenes }, id) {
-  const o = origenes.find((x) => x.nodo === `abasto-${id}`), toneladas = (x) => suma(x.serie, (v) => v ?? 0);
-  if (!o) return () => null;
-  const todo = suma(o.departamentos, toneladas) + suma(o.sinLugar, (v) => v ?? 0), suyas = new Map(o.provincias.map((p) => [p.lugar, (100 * toneladas(p)) / todo]));
-  return (lugar) => suyas.get(lugar) ?? null;
-}
 const promedio = (l) => suma(l, (v) => v) / l.length;
 /** De dónde sale la papa de Lima en los meses de esas cosechas, si el documento lo trae: cuánto mandó cada provincia en cada una de las últimas temporadas. Las últimas 26 semanas son de otros
  *  meses. ``sinNombre``: el mercado no la nombra, y su papa entra a nombre de otra. */

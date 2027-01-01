@@ -561,9 +561,9 @@
 
 /* «Todo el camino»: cinco tubos, de la chacra al puesto. El vidrio es lo usual; naranja, lo que se sale de lo ordinario; rojo, solo la vía cerrada. Las cifras van encima del tubo: por eso sus
    colores son claros (u oscuros, de noche) y el texto es siempre el de la página. */
-[data-subpestana=cadenas] .tod-panel { --tod-hay: #a9cbe4; --tod-usual: #c3cedb; --tod-sube: #dfe5ec; --tod-luz: #f4a673; --tod-cerrado: #f2a3a3; container-type: inline-size; }
-[data-theme=dark] [data-subpestana=cadenas] .tod-panel { --tod-hay: #24506f; --tod-usual: #3b4c60; --tod-sube: #22303f; --tod-luz: #96420f; --tod-cerrado: #8e2a35; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .tod-panel { --tod-hay: #24506f; --tod-usual: #3b4c60; --tod-sube: #22303f; --tod-luz: #96420f; --tod-cerrado: #8e2a35; } }
+[data-subpestana=cadenas] .tod-panel { --tod-hay: #a9cbe4; --tod-usual: #c3cedb; --tod-sube: #dfe5ec; --tod-luz: #f4a673; --tod-cerrado: #f2a3a3; --tod-calido: #f0d67c; container-type: inline-size; }
+[data-theme=dark] [data-subpestana=cadenas] .tod-panel { --tod-hay: #24506f; --tod-usual: #3b4c60; --tod-sube: #22303f; --tod-luz: #96420f; --tod-cerrado: #8e2a35; --tod-calido: #6d5a14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .tod-panel { --tod-hay: #24506f; --tod-usual: #3b4c60; --tod-sube: #22303f; --tod-luz: #96420f; --tod-cerrado: #8e2a35; --tod-calido: #6d5a14; } }
 [data-subpestana=cadenas] .tod-filas { display: grid; gap: 0.35rem; }
 [data-subpestana=cadenas] .tod-fila { display: grid; grid-template-columns: 3fr 2fr; gap: 0 0.7rem; }
 [data-subpestana=cadenas] .tod-nombre { grid-column: 1 / -1; font-size: 1.02rem; line-height: 1.2; }
@@ -574,6 +574,7 @@
 [data-subpestana=cadenas] .tod-cabeza > div { align-items: end; }
 [data-subpestana=cadenas] .tod-cabeza span { padding-left: 0.5rem; }
 [data-subpestana=cadenas] .tod-cabeza b { display: block; }
+[data-subpestana=cadenas] .tod-cabeza .tod-toque { grid-column: 1 / -1; margin: 0 0 0.3rem; color: var(--fg-2); line-height: 1.2; }
 [data-subpestana=cadenas] .tod-cabeza .tod-grupo { grid-column: 1 / -1; margin-bottom: 0.15rem; padding: 0 0 0.1rem; border-bottom: 1.5px solid var(--cad-vidrio); color: var(--fg-2); }
 [data-subpestana=cadenas] .tod-cabeza small { color: var(--fg-2); font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .tod-e { grid-row: 1; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; min-height: 44px; padding: 0 0 0 0.75rem; border: 0; border-radius: 6px; background: none; color: var(--fg-2); font: inherit; line-height: 1.15; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
@@ -584,6 +585,7 @@
 [data-subpestana=cadenas] .tod-e.tod-luz { color: var(--fg); }
 [data-subpestana=cadenas] .tod-e.tod-luz b { font-size: 0.95rem; font-weight: 800; }
 [data-subpestana=cadenas] .tod-e small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; }
+[data-subpestana=cadenas] .tod-e.tod-fino :is(b, small) { padding: 0 0.25rem; border-radius: 3px; background: var(--bg-elev); }
 [data-subpestana=cadenas] .tod-e.tod-manda { box-shadow: inset 0 0 0 2px var(--fg); }
 [data-subpestana=cadenas] .tod-e:hover { box-shadow: inset 0 0 0 2px var(--cad-vidrio); }
 [data-subpestana=cadenas] .tod-e:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
@@ -595,7 +597,8 @@
 [data-subpestana=cadenas] .tod-hueco { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .tod-hueco.tod-luz { stroke: var(--cha-calor); stroke-width: 2; stroke-dasharray: 5 3; }
 [data-subpestana=cadenas] .tod-calor { fill: var(--cha-calor); }
-[data-subpestana=cadenas] .tod-cada { fill: var(--na); }
+[data-subpestana=cadenas] .tod-calido { fill: var(--tod-calido); }
+[data-subpestana=cadenas] .tod-mojado { fill: var(--tod-usual); }
 [data-subpestana=cadenas] .tod-lluvia { fill: var(--cad-hay); }
 [data-subpestana=cadenas] .tod-cerrado { fill: var(--tod-cerrado); }
 [data-subpestana=cadenas] .tod-reja { fill: var(--alert); }
@@ -606,25 +609,42 @@
 [data-subpestana=cadenas] .tod-baja { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .cad-clave .tod-c-usual { background: var(--tod-usual); }
 [data-subpestana=cadenas] .cad-clave .tod-c-luz { background: var(--tod-luz); }
+[data-subpestana=cadenas] .cad-clave .tod-c-calido { background: var(--tod-calido); border-left: 4px solid var(--cha-calor); }
+[data-subpestana=cadenas] .cad-clave .tod-c-nose { background: var(--tod-hay); opacity: 0.35; }
+[data-subpestana=cadenas] .cad-clave .tod-c-manda { background: none; border: 2px solid var(--fg); border-radius: 4px; }
 [data-subpestana=cadenas] .cad-clave .tod-c-cerrado { background: var(--tod-cerrado); border-left: 4px solid var(--alert); }
 [data-subpestana=cadenas] .tod-tiempo { display: grid; gap: 0.4rem 1rem; }
 [data-subpestana=cadenas] .tod-regla { --cuadros: 24; min-width: 0; }
 [data-subpestana=cadenas] .tod-de { font-size: 0.82rem; color: var(--fg-2); }
 [data-subpestana=cadenas] :is(.tod-relevo, .tod-meses) { display: grid; grid-template-columns: repeat(var(--cuadros), minmax(0, 1fr)); }
-[data-subpestana=cadenas] .tod-tramo { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 40px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 0.8rem; text-align: left; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .tod-tramo { min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; height: 53px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 0.8rem; text-align: left; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] button.tod-tramo { cursor: pointer; }
 [data-subpestana=cadenas] .tod-tramo i { font-style: normal; }
-[data-subpestana=cadenas]:not([data-ancha]) :is(.tod-tramo i, .tod-e .via-largo) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-subpestana=cadenas]:not([data-ancha]) .tod-e .via-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-subpestana=cadenas]:not([data-ancha]) .tod-e .via-largo { display: inline; }
 [data-subpestana=cadenas]:not([data-ancha]) .tod-corto { opacity: 0; }
 [data-subpestana=cadenas] .tod-tramo svg { display: block; flex: none; width: 100%; fill: var(--tod-luz); }
-[data-subpestana=cadenas] .tod-tramo span { min-width: 0; overflow: hidden; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+[data-subpestana=cadenas] .tod-pico { fill: var(--cha-calor); }
+[data-subpestana=cadenas] .tod-tramo .tod-quien { align-self: flex-start; line-height: 1.1; white-space: nowrap; }
+[data-subpestana=cadenas] .tod-tramo .tod-quien[data-lado=der] { align-self: flex-end; text-align: right; }
+[data-subpestana=cadenas] .tod-tramo :is(b, i) { display: block; }
 [data-subpestana=cadenas] .tod-tramo:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 [data-subpestana=cadenas] .tod-regla input { display: block; width: 100%; height: 24px; margin: 0; accent-color: var(--brand); }
 [data-subpestana=cadenas] .tod-meses { font-size: 0.82rem; line-height: 1.1; color: var(--fg-2); }
 [data-subpestana=cadenas] .tod-meses span { white-space: nowrap; }
 [data-subpestana=cadenas]:not([data-ancha]) .tod-e { padding-left: 0.5rem; }
-[data-subpestana=cadenas]:not([data-ancha], [data-angosta]) .tod-e:not(.tod-e-chacra) small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Entre un teléfono y una pantalla ancha caben las palabras bajo la cifra, en dos renglones; en un teléfono, no: de qué es cada columna va arriba. */
+@container (width < 44rem) {
+  [data-subpestana=cadenas]:not([data-ancha], [data-angosta]) .tod-e small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-subpestana=cadenas]:not([data-ancha]) .tod-dia { display: none; }
+}
+@container (width >= 44rem) {
+  [data-subpestana=cadenas]:not([data-ancha]) :is(.tod-e .cha-corto, .tod-que, .tod-soles) { display: none; }
+  [data-subpestana=cadenas]:not([data-ancha]) .tod-e .via-largo { position: static; width: auto; height: auto; clip-path: none; }
+  [data-subpestana=cadenas]:not([data-ancha]) .tod-e { padding-left: 1.1rem; }
+  [data-subpestana=cadenas]:not([data-ancha]) .tod-e small { overflow: visible; white-space: normal; }
+}
+[data-subpestana=cadenas] .tod-cabeza .tod-que { display: block; line-height: 1.15; }
 [data-subpestana=cadenas] .tod-nombre small { float: right; color: var(--fg-2); font-size: 0.82rem; font-weight: 400; }
 [data-subpestana=cadenas]:not([data-ancha]) .tod-tramo { min-height: 44px; }
 [data-subpestana=cadenas][data-angosta] .tod-fila, [data-subpestana=cadenas][data-angosta] :is(.tod-llega, .tod-cuesta) { grid-template-columns: minmax(0, 1fr); }
@@ -636,7 +656,8 @@
 [data-subpestana=cadenas][data-ancha] .tod-va { display: none; }
 [data-subpestana=cadenas][data-ancha] .tod-filas { gap: 0.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-fila { grid-template-columns: 6.2rem 3fr 2fr; gap: 0 1rem; align-items: center; }
-[data-subpestana=cadenas][data-ancha] .tod-cabeza > :first-child { grid-column: 2; }
+[data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-toque { grid-column: 1; align-self: end; }
+[data-subpestana=cadenas][data-ancha] :is(.tod-que, .tod-soles) { display: none; }
 [data-subpestana=cadenas][data-ancha] .tod-nombre { grid-column: 1; font-size: 1.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e { padding-left: 2.4rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e:not(.tod-e-chacra, .tod-e-camino) { flex-flow: row wrap; justify-content: flex-start; align-content: center; align-items: baseline; gap: 0 0.6rem; }

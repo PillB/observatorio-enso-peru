@@ -126,3 +126,12 @@ export const cabe = ({ hay, usual }) => Math.max(hay ?? 0, usual ?? 0);
 export const rango = (semanas, n) => Array.from({ length: semanas - n + 1 }, (_, k) => k + primera(n));
 /** El tubo más ancho que tendrá cada toma: reserva su sitio, y al pasar las semanas ninguna empuja a otra. */
 export const mayores = (lista, semanas, n) => lista.map((x) => Math.max(...rango(semanas, n).map((i) => cabe(medida(x, i, n)))));
+
+/** De cada 100 kg que entraron a Lima en las ``n`` últimas semanas del documento (sin ``n``, en todas), los de cada provincia. El documento nombra a las que mandan 2 o más; de otra no se sabe
+ *  cuántos. */
+export function loQueManda({ origenes }, id, n = 0) {
+  const o = origenes.find((x) => x.nodo === `abasto-${id}`), toneladas = (serie) => suma(serie.slice(-n).map((v) => v ?? 0));
+  if (!o) return () => null;
+  const todo = suma(o.departamentos.map((d) => toneladas(d.serie))) + toneladas(o.sinLugar), suyas = new Map(o.provincias.map((p) => [p.lugar, (100 * toneladas(p.serie)) / todo]));
+  return (lugar) => suyas.get(lugar) ?? null;
+}
