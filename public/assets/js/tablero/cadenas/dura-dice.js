@@ -53,6 +53,8 @@ export function entonces(f) {
   const l = loDeEntonces(f);
   return l.length ? `El país cosechó ${lista(l.map((x) => `${masOMenos(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
 }
+/** Qué dicen las dos filas de la lluvia. Es cuánto viene de donde llueve fuerte: no dice que esa lluvia le haga daño. */
+export const llueve = (f, c) => `De cada 100\u00a0kg de ${f.nombre.toLowerCase()} de ese mes, cuántos vendrían de donde caen ${f.lluvia.mm}\u00a0mm o más en una semana, si lloviera ${comoCuando(c)}, y cuántos en un año usual:`;
 /** Hasta cuándo este verano le gana a los dos años de los caminos: sale con el que no termina. */
 export const piso = (m, c) => (c.termina ? '' : m.l.map((f) => f.piso).find(Boolean) ?? '');
 /** Cómo se dice que no pasa del límite: nunca un cero, que se lee como que no le pasa nada. */

@@ -2,9 +2,9 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { CLASES, enCorto, fue, loUltimo, pregunta, seEspera, segun, suAno, titular } from './arrastre-dice.js';
-import { suCadena } from './arrastre-modelo.js';
-import { claveDeTomas, columnas, entradas, historia, medidas, siDurara, tubos, velo } from './arrastre-vistas.js';
+import { CLASES, enCorto, enSiglas, fue, loUltimo, pregunta, seEspera, segun, suAno, titular } from './arrastre-dice.js';
+import { aparte, suCadena } from './arrastre-modelo.js';
+import { claveDeTomas, columnas, entradas, historia, medidas, tubos, velo } from './arrastre-vistas.js';
 
 /** Tocar la caja que ya está puesta la suelta. */
 export const alTocarCaja = (e, id, pinta) => { e.dura = { ...e.dura, caja: e.dura.caja === id ? null : id }; pinta(); };
@@ -13,17 +13,23 @@ const clase = (f) => html`<small class="arr-clase">(${CLASES[f.clase]})</small>`
 /** Cada frase una vez, con las cajas que nombra: una flecha que sale de dos es una sola frase. */
 const frases = (m, l, otra) => [...new Set(l.map((f) => f.una))].map((x) => ({ x, son: lista(l.filter((f) => f.una === x).map((f) => enCorto(m.cajas.get(f[otra])))) }));
 const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> ${x.texto} ${clase(x)}</li>`)}</ul></div>` : '');
-const suVuelta = (c) => (c.vuelve.length ? html`<p data-desde="1">Mejoraría ${c.vuelve.map((v, i) => html`${i ? '; ' : ''}<strong>${v.dice}</strong>${segun(v)}`)}.</p>` : '');
+/** Lo que calcula una misma fuente si dura más. Va su frase entera: a la cifra sola se le cae con qué más cuenta. */
+const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="1">${d.dice} Lo calcula ${enSiglas(d.central.quien)}.</p>` : '');
+const loUltimoDe = (c) => { const x = aparte(c); return x ? html`<p data-desde="1">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad} (${x.que}).</p>` : ''; };
+const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="1">Mejoraría ${c.vuelve.map((v, i) => html`${i ? '; ' : ''}<strong>${v.dice}</strong>${segun(v)}`)}.</p>` : '');
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
-  const dibujo = c.partes?.length > 1 ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : html`${historia(c)}${siDurara(c)}`;
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice ? html`<p data-desde="1">${c.dice}</p>` : ''}${suVuelta(c)}</div>
+  const dibujo = c.partes?.length > 1 ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice ? html`<p data-desde="1">${c.dice}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */
 const COMO = [[['medido', 'cuenta'], 'medido'], [['estudio'], 'estudio'], [['van juntos'], 'van-juntos'], [['lo dice'], 'lo-dice']];
 const lasQueHay = (m) => COMO.map(([son, dibujo]) => [dibujo, son.filter((x) => m.flechas.some((f) => f.clase === x && f.a !== 'pbi')).map((x) => CLASES[x]).join(' o ')]).filter(([, dice]) => dice);
-const clave = (m) => html`<p class="cad-clave arr-clave" data-desde="1">${[...lasQueHay(m), ['medida', 'más grueso, más le quita a la economía']].map(([id, dice]) => html`<span><i class="arr-i-${id}"></i>${dice}</span>`)}</p>`;
+/** Lo que dice cómo está dibujada una caja, si hay alguna así. */
+const LAS_CAJAS = [['de-otros-anos', 'solo cifras de otros años', (c) => !c.esperado && !c.afuera], ['afuera', 'no viene de El Niño', (c) => c.afuera]];
+const susCajas = (m) => LAS_CAJAS.filter(([, , asi]) => [...m.cajas.values()].some(asi));
+const clave = (m) => html`<p class="cad-clave arr-clave" data-desde="1">${[...lasQueHay(m), ['medida', 'más grueso, más le quita a la economía'], ...susCajas(m)].map(([id, dice]) => html`<span><i class="arr-i-${id}"></i>${dice}</span>`)}</p>`;
 
 // --- La tabla y las fuentes -------------------------------------------------------------------------------------------------
 

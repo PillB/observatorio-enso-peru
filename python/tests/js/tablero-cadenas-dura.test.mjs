@@ -162,6 +162,16 @@ test('la tabla se corta en setiembre y lo dice ahí mismo; el calor de cada mes 
   const sinMar = con({ caminos: DOC.duracion[0].caminos.map(({ mar, caro, ...c }) => c) }); assert.doesNotMatch(ver(null, { doc: sinMar }), />Mar <|En 1998, |NaN|undefined/);
 });
 
+test('la lluvia de los lugares del limón va al lado de la de un año usual, con la misma vara, y no dice que le haga daño', () => {
+  const dos = (h) => [...h.matchAll(/<p class="dur-quien" data-desde="1">(Lluvia fuerte|En un año usual) [\s\S]*?aria-label="([^"]*)"/g)].map(([, quien, dice]) => [quien, dice.split('; ').slice(0, 5).join('; ')]);
+  const fuerza = (h) => [...h.matchAll(/<rect class="dur-celda dur-fresca" fill-opacity="([\d.]+)"/g)].map(([, v]) => Number(v)).slice(-24), limon = { alimento: 'limon' };
+  assert.deepEqual(dos(ver(null, limon)), [['Lluvia fuerte', 'enero, 90; febrero, 80; marzo, 70; abril, 60; mayo, 0'], ['En un año usual', 'enero, 10; febrero, 30; marzo, 20; abril, 5; mayo, 0']]);
+  assert.deepEqual(dos(ver('1983', limon)).map(([, x]) => x), ['enero, 50; febrero, 60; marzo, 70; abril, 80; mayo, 90', 'enero, 10; febrero, 30; marzo, 20; abril, 5; mayo, 0']); // el año usual no cambia con el camino
+  assert.deepEqual([0, 1, 12, 13].map((i) => fuerza(ver('largo', limon))[i]), [0.39, 0.46, 0.11, 0.25]);
+  assert.equal(trozo(ver(null, limon), 'dur-que-es'), 'De cada 100 kg de limón de ese mes, cuántos vendrían de donde caen 25 mm o más en una semana, si lloviera como en 1998, y cuántos en un año usual:'); assert.match(trozo(ver('1983', limon), 'dur-que-es'), /si lloviera como en 1983, y cuántos/);
+  assert.match(ver(null, limon), /Lluvia de ejemplo</); assert.doesNotMatch(ver(), /Lluvia fuerte|Lluvia de ejemplo|NaN/); // la papa no la trae
+});
+
 test('el peor caso no se dice en ninguna parte como lo que va a pasar', () => {
   for (const c of [null, '1983', 'largo']) {
     const t = limpio(ver(c)).replace(/El peor caso: todo 2027/g, '').replace(/si durara todo 2027/gi, '');

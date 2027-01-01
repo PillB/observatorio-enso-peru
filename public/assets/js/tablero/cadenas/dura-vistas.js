@@ -67,6 +67,8 @@ export function calor(m, de, c, va, mide) {
   const mucho = Math.max(...m.caminos.flatMap(de));
   return tira(m, va, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / mucho, { ...mide, clase: 'dur-tibia', bajo: 'dur-fresca', cifra: mide.ancha ? conMas : (v) => conMas(v).replace('+', '') });
 }
+/** De cada 100 kg, cuántos vendrían de donde llueve fuerte. Son partes de cien: la casilla se enciende con su cifra. ``de``: los doce meses de un camino, o los de un año usual para todos. */
+export const agua = (m, de, c, va, mide) => tira(m, va, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / 100, { ...mide, clase: 'dur-fresca', bajo: 'dur-fresca', cifra: String });
 /** Lo que costó de más en un año que ya pasó: es lo mismo en los tres caminos. De 5 en 5: lo usual son dos años. Del doble para arriba, la casilla va encendida del todo: la misma vara para todos los alimentos. */
 export const loCaro = (m, l, va, mide) => tira(m, va, l, (i) => l[i] / 100, { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
 const deA5 = (v) => Math.round(Math.abs(v) / 5) * 5, conSigno = (v, ancha) => (deA5(v) ? `${v < 0 ? '−' : ancha ? '+' : ''}${deA5(v)}` : '0');

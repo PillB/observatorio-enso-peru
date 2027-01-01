@@ -28,12 +28,12 @@ test('lo primero que se lee es cuánto le quitaría a la economía y cuánto le 
 });
 
 test('una cifra de este año se va el día en que su fuente publica la siguiente: la caja queda con lo que pasó, y con menos de seis vivas no hay cadena', () => {
-  const [antes, luego] = ['2027-03-17', '2027-03-18'].map((d) => hace(PIEZA, d)); // ese día vence el banco: pesca, campo, fábricas y economía
+  const [antes, luego] = ['2027-03-18', '2027-03-19'].map((d) => hace(PIEZA, d)); // ese día todavía vale lo del banco: pesca, campo, fábricas y economía
   assert.deepEqual([antes, luego].map((x) => x && Boolean(x.cajas.get('comida').esperado)), [true, null]);
-  const solo = hace(con('comida', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'comida').esperado, vence: { fecha: HOY } } })), campo = boton(ver('comida', { x: solo }), 'comida');
+  const AYER = '2026-12-31', solo = hace(con('comida', { ultimo: null, esperado: { ...PIEZA.cajas.find((c) => c.id === 'comida').esperado, vence: { fecha: AYER } } })), campo = boton(ver('comida', { x: solo }), 'comida');
   assert.doesNotMatch(campo, /2027/); assert.match(limpio(campo), /2023 −3,5$/); assert.match(limpio(ver('comida', { x: solo })), /El campo bajó 3,5 % en 2023\./);
-  const pbi = hace(con('pbi', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'pbi').esperado, vence: { fecha: HOY } } })), h = ver(null, { x: pbi });
-  assert.equal(trozo(h, 'cad-respuesta'), 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.'); assert.deepEqual([cuantos(h, 'arr-medida'), (h.match(/<li><svg viewBox="0 0 100/g) ?? []).length], [0, 2]); // sin la cuenta de este año, ni tubos a la medida ni su dibujo
+  const pbi = hace(con('pbi', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'pbi').esperado, vence: { fecha: AYER } } })), h = ver(null, { x: pbi });
+  assert.equal(trozo(h, 'cad-respuesta'), 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.'); assert.deepEqual([cuantos(h, 'arr-medida'), (h.match(/<li><svg viewBox="0 0 100/g) ?? []).length, h.includes('Crecería 4 %')], [0, 2, false]); // sin la cuenta de este año, ni tubos a la medida ni su dibujo
   assert.deepEqual([hace({ ...PIEZA, cajas: PIEZA.cajas.slice(0, 6) }) !== null, hace({ ...PIEZA, cajas: PIEZA.cajas.slice(0, 5) }), M.prepara({}, HOY), M.prepara({ arrastre: [] }, HOY)], [true, null, null, null]);
 });
 
@@ -47,7 +47,7 @@ test('lo medido, lo de un estudio, lo que va junto y lo que solo alguien dice se
   const h = ver(), flechas = m.flechas.filter((f) => f.a !== 'pbi'), de = (c) => flechas.filter((f) => f.clase === c).length;
   assert.deepEqual(['medido', 'estudio', 'lo-dice', 'van-juntos'].map((c) => cuantos(h, `arr-${c}`)), ['medido', 'estudio', 'lo dice', 'van juntos'].map(de)); assert.equal((h.match(/class="arr-hueco"/g) ?? []).length, de('estudio'));
   assert.equal((h.match(/class="arr-punta/g) ?? []).length, flechas.length - 1); assert.doesNotMatch(h, /arr-punta[^"]*arr-van-juntos/); // una línea sin punta no dice hacia dónde
-  assert.equal(trozo(h, 'arr-clave'), 'con datos o cuenta publicadaun estudiovan juntos, sin decir que uno traiga al otroalguien lo dice, sin contarlomás grueso, más le quita a la economía');
+  assert.equal(trozo(h, 'arr-clave'), 'con datos o cuenta publicadaun estudiovan juntos, sin decir que uno traiga al otroalguien lo dice, sin contarlomás grueso, más le quita a la economíasolo cifras de otros añosno viene de El Niño');
   const sin = ver(null, { x: hace({ ...PIEZA, flechas: PIEZA.flechas.filter((f) => !['estudio', 'cuenta'].includes(f.clase)) }) }); assert.match(trozo(sin, 'arr-clave'), /^con datosvan juntos/);
 });
 
@@ -104,8 +104,30 @@ test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega
   assert.equal(tubos(ver('salud')).filter((t) => t.clase.includes('arr-estudio') && !t.clase.includes('arr-lejos')).length, 3); assert.equal(mitad(ver('mar'), 'De dónde le llega'), '');
   const anos = (id) => [...ver(id).match(/class="arr-historia"[\s\S]*?<\/ul>/)[0].matchAll(/<li><span>([^<]+)<\/span><span><svg[\s\S]*?<\/svg>(?:<b>)?([^<]+)</g)].map(([, a, v]) => `${a}: ${v}`);
   assert.deepEqual([anos('pesca'), anos('agroexport'), anos('mar')], [['1983: −0,5', '1998: −0,4', '2027: −0,2'], ['2023: −5', '2024: −10', '2027: −20'], ['1997-98: 5', '2026-27: 9']]);
-  const fruta = ver('agroexport').match(/<h4>[\s\S]*?<\/ul>/)[0]; assert.equal(limpio(fruta.replace(/<\/li>/g, ' | ')), 'Si El Niño durara más % en dólares, contra 2026lo que se espera−6 | si durara más−15 |'); assert.doesNotMatch(ver('pesca'), /<h4>/);
-  const fuel = ver('combustible'); assert.match(boton(fuel, 'combustible'), /arr-afuera/); assert.doesNotMatch(fuel, /NaN|Infinity|undefined|null|<small><\/small>|class="arr-historia"/); assert.match(limpio(fuel), /El diésel subió en 2026\./); // viene de fuera, sin cifra
+  assert.match(limpio(ver('agroexport')), /En dólares, 6 % menos; si dura más, 15 % menos\. Lo calcula Consultora de ejemplo\.Mejoraría en 2028, según el IDE\./); assert.match(limpio(ver()), /Crecería 4 %; si dura más y el mundo va mal, 1 %\. Lo calcula la Universidad de ejemplo\./); // la frase entera: la cifra sola no dice con qué más cuenta
+  assert.doesNotMatch(limpio(ver('mar')), /Mejoraría|algún día/); // El Niño no mejora: termina, y eso lo dice su frase
+  const fuel = ver('combustible'); assert.match(boton(fuel, 'combustible'), /arr-afuera/); assert.doesNotMatch(fuel, /NaN|Infinity|undefined|null|<small><\/small>/); assert.match(limpio(fuel), /El diésel subió en 2026\./); // viene de fuera, sin cifra
+});
+
+test('lo último que se contó va al lado si está en la misma unidad; si no, aparte y con su unidad; pasada su fecha, se va', () => {
+  const caja = (id, x = m) => limpio(boton(ver(null, { x }), id)), sinSuUnidad = (id, x) => caja(id, x).replace(m.cajas.get(id).nombre, '').replace(m.cajas.get(id).unidad, '');
+  assert.deepEqual(['precios', 'salud', 'combustible', 'comida'].map((id) => sinSuUnidad(id)), ['2027 8dic 2026 12,5', '2027 de 1000 a 50002026 1800', 'dic 2026 20', '2027 de −4 a 1,52023 −3,5']);
+  assert.match(limpio(ver('comida')), /Lo último, oct 2026: −7 % contra el mismo mes \(papa y arroz de ejemplo\)\./); assert.doesNotMatch(limpio(ver('precios')), /Lo último, /);
+  const feb = hace(PIEZA, '2027-02-02'); assert.equal(sinSuUnidad('precios', feb), '2017 5'); // ya no vale ni lo que se esperaba ni lo último; el día en que vence, sí
+  assert.match(sinSuUnidad('precios', hace(PIEZA, '2027-02-01')), /dic 2026 12,5/);
+});
+
+test('la caja que solo tiene frase lleva su frase, en el dibujo y al oído, y ninguna cifra suelta', () => {
+  const lluvia = boton(ver(), 'lluvia'); assert.equal(limpio(lluvia), 'Lluvia en el nortePodría llover más que en 1998.'); assert.match(lluvia, /aria-label="Lluvia en el norte\. Podría llover más que en 1998\."/);
+  assert.doesNotMatch(ver('lluvia'), /class="arr-historia"/); assert.match(limpio(ver('lluvia')), /Podría llover más que en 1998\./);
+});
+
+test('la caja que no tiene cifra para este año se ve distinta, y la clave lo dice; la que no viene de El Niño, también', () => {
+  const grises = (h) => [...h.matchAll(/<button[^>]*class="arr-caja[^"]*arr-de-otros-anos[^"]*" data-caja="([^"]+)"/g)].map(([, id]) => id), sin = PIEZA.cajas.filter((c) => !c.esperado).map((c) => c.id);
+  assert.ok(sin.includes('combustible') && sin.length < 5); assert.deepEqual(grises(ver()).sort(), [...sin].sort());
+  const vencida = hace(con('calor', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'calor').esperado, vence: { fecha: '2026-12-31' } } })); assert.deepEqual(grises(ver(null, { x: vencida })).sort(), ['calor', ...sin].sort());
+  assert.match(trozo(ver(), 'arr-clave'), /solo cifras de otros años\s*no viene de El Niño$/); assert.equal((ver().match(/arr-afuera/g) ?? []).length, 1);
+  const todas = hace({ ...PIEZA, cajas: PIEZA.cajas.filter((c) => c.esperado) }); assert.doesNotMatch(trozo(ver(null, { x: todas }), 'arr-clave'), /otros años|no viene/);
 });
 
 test('un rango va siempre entero, también cuando un banco dice que baja y otro que sube', () => {
@@ -116,6 +138,8 @@ test('un rango va siempre entero, también cuando un banco dice que baja y otro 
 test('en un teléfono cada caja lleva una palabra, y sus cifras se oyen; con la pantalla ancha, las lleva escritas', () => {
   assert.equal(limpio(boton(ver(null, { mide: FONO }), 'agroexport')), 'Fruta'); assert.match(boton(ver(null, { mide: FONO }), 'agroexport'), /aria-label="Fruta\. Fruta y verdura de ejemplo para vender afuera, % de toneladas contra lo esperado; 2027, −20; 2024, −10"/);
   assert.equal(limpio(boton(ver(), 'agroexport')), 'Fruta para exportar% de toneladas contra lo esperado2027 −202024 −10'); assert.equal(limpio(boton(ver(), 'comida')).startsWith('Producción del campo%'), true); // el nombre entero, si cabe
+  const LARGA = '% de toneladas contra lo esperado sin El Niño', x = hace(con('agroexport', { unidad: LARGA })), h = ver('agroexport', { x }); // la que no cabe se corta en una palabra, y entera se lee al tocar la caja
+  assert.match(limpio(boton(h, 'agroexport')), /^Fruta para exportar% de toneladas2027/); assert.ok(limpio(h).includes(`afuera ${LARGA}`));
 });
 
 test('al contar cómo baja, cada columna espera entera antes de que se llenen los tubos, y al final no queda nada tapado', () => {
@@ -132,5 +156,5 @@ test('todo lo dibujado está en la tabla con su fuente, y debajo van las de la c
 });
 
 test('quién lo dice va en corto: la sigla si la trae, o el nombre sin el diario en que salió', () => {
-  assert.deepEqual(['Instituto de ejemplo (IDE), para un diario', 'ENFEN, comunicado 1', 'BBVA Research, en un diario', 'Banco Mundial'].map(D.enSiglas), ['el IDE', 'el ENFEN', 'el BBVA', 'Banco Mundial']);
+  assert.deepEqual(['Instituto de ejemplo (IDE), para un diario', 'ENFEN, comunicado 1', 'Banco Mundial, en un diario', 'Universidad de Lima, Observatorio', 'Fresh Fruit'].map(D.enSiglas), ['el IDE', 'el ENFEN', 'el Banco Mundial', 'la Universidad de Lima', 'Fresh Fruit']);
 });
