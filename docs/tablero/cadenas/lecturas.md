@@ -381,7 +381,9 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
   porque nadie mostró que uno traiga al otro.
 - **Una cifra de unos meses dice cuáles.** «Más de 10» es de enero y febrero de 2027, no del año. Los casos de dengue de 2023 llegan hasta noviembre.
 - **Lo que sube lleva «+».** De +13,2 a más de +10 la comida no baja: sube más despacio.
-- **El titular junta tres cuentas**: 1,2 es del Banco Central, 1,5 del Ministerio de Economía y 1,7 de BBVA Research. El dibujo de abajo es solo del Banco Central, y por eso termina en 1,2.
+- **El titular suma los dos años**, cada suma con su autor: 2,3 el Banco Central y 2,7 el Ministerio de Economía. Con un «entre» por año, los lectores sumaban lo menor con lo menor, y salía una cifra que nadie publicó.
+- **En soles** (`esperado.enSoles`) es producción que se deja de hacer, no el costo de lo que se destruye. Lo calculó el Instituto Peruano de Economía en octubre, y se va con lo demás que se espera.
+- **La barra de 2027 de la economía junta tres cuentas**: 1,2 es del Banco Central, 1,5 del Ministerio de Economía y 1,7 de BBVA Research; lo dice el renglón debajo de su dibujo. Ese dibujo es solo del Banco Central, y por eso termina en 1,2.
 - **La cifra de un El Niño más largo** la tienen solo la fruta para exportar y la economía, cada una de una sola fuente, y la frase va entera: la de la economía cuenta también con que al mundo le vaya mal.
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
 - **En un teléfono** las cajas llevan una palabra y las cifras salen al tocarlas.

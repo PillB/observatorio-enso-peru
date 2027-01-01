@@ -26,8 +26,10 @@ test('lo primero que se lee es la frase de la economía como se firmó, con los 
   assert.equal(trozo(h, 'cad-respuesta'), DICE); assert.deepEqual([...h.match(/cad-respuesta[\s\S]*?<\/p>/)[0].matchAll(/<strong>([^<]*)</g)].map(([, x]) => x), ['1,1 y 1,9', '1,0 a 1,2', '2,5']);
   assert.equal(limpio(h).split(DICE).length, 2); // ya se leyó arriba: abajo no se repite
   assert.equal(trozo(ver(), 'cad-segunda'), 'Lo último en recuperarse sería la fruta para exportar, en 2028, según el Instituto de ejemplo.');
-  assert.equal(trozo(ver(), 'arr-quienes'), 'En 2027, 1,1 lo calcula el Banco de ejemplo; 1,9, Otro banco de ejemplo.'); // el titular las junta en un «entre»
-  const sinLoDeEsteAno = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pbi' ? { ...c, esperado: undefined } : c)) }); assert.equal(trozo(ver(null, { x: sinLoDeEsteAno }), 'arr-quienes'), 'Lo que ya publicaron un banco y un comité de ejemplo.');
+  assert.match(limpio(ver().match(/class="arr-otras"[\s\S]*?<\/div>/)[0]), /En 2027, 1,1 lo calcula el Banco de ejemplo; 1,9, Otro banco de ejemplo\./); assert.doesNotMatch(ver(), /arr-quienes/); // su barra las junta en un «de … a …»
+  const suPbi = PIEZA.cajas.find((c) => c.id === 'pbi'), SOLES = { dice: 'Son casi 40 000 millones de soles, según un instituto.' }, enSoles = (esperado) => ver(null, { x: hace(con('pbi', { esperado: { ...suPbi.esperado, enSoles: SOLES, ...esperado } })) });
+  assert.deepEqual([trozo(enSoles(), 'arr-soles'), enSoles().match(/arr-soles[\s\S]*?<strong>([^<]*)</)[1], trozo(ver(), 'arr-soles'), trozo(enSoles({ vence: { fecha: '2026-12-31' } }), 'arr-soles')], [SOLES.dice, '40\u00a0000 millones de soles', '', '']); // se va con lo que se espera
+  const sinLoDeEsteAno = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pbi' ? { ...c, esperado: undefined } : c)) }); assert.equal(trozo(ver(null, { x: sinLoDeEsteAno }), 'arr-quienes'), 'Lo que ya publicaron un banco y un comité de ejemplo.'); assert.doesNotMatch(ver(null, { x: sinLoDeEsteAno }), /lo calcula|Las cifras/);
  
   assert.equal(trozo(ver(null, { x: hace({ ...PIEZA, quienes: undefined, cajas: PIEZA.cajas.map(({ vuelve, ...c }) => c) }) }), 'cad-segunda'), '');
 });
