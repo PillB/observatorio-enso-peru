@@ -558,6 +558,14 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
         assert d.vigente({**con([], []), lista: [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})[lista] == [{"hasta": "2026-12-13"}]
 
 
+@pytest.mark.parametrize("generado, publicable, queda", [("2027-01-13T04:59:00Z", True, True), ("2027-01-13T05:00:00Z", True, False), ("2027-01-05T15:00:00Z", False, False)])
+def test_la_probabilidad_de_subir_caduca_el_martes_y_el_pronostico_sigue(generado, publicable, queda):
+    """La medianoche es la de Lima. Y si lo que pasó desmintió al pronóstico, tampoco va su probabilidad."""
+    p = {"nodo": "consumo-limon", "publicable": publicable, "semanas": [{"fecha": "2027-01-10"}, {"fecha": "2027-01-31"}]}
+    sale = d.vigente({"datosHasta": "2027-01-10", "generado": generado, "pronosticos": [{**p, "alza": {"vale": "2027-01-12"}}]})["pronosticos"]
+    assert sale == [{**p, "alza": {"vale": "2027-01-12"}} if queda else p]
+
+
 @pytest.mark.parametrize(("generado", "sale"), [("2028-02-05T12:00:00Z", True), ("2028-02-06T04:59:00Z", True), ("2028-02-06T05:01:00Z", False)])
 def test_la_cuenta_de_cada_enero_se_va_sola_a_los_400_dias_y_no_se_lleva_la_pagina(carpeta, tmp_path, generado, sale):
     """Viene con el código: si nadie la rehace, la revisión de la página rechazaría el documento entero. El día 400 es el 5 de febrero de 2028, en Lima."""

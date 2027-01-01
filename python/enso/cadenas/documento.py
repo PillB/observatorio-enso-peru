@@ -444,7 +444,7 @@ def vigente(doc: dict) -> dict:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos", "caras") if k in doc}
     doc = _sin_cuentas_viejas(doc)
-    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
+    return {**doc, "pronosticos": [_sin_alza_vieja(p, doc) for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
             **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
 
@@ -452,6 +452,11 @@ def vigente(doc: dict) -> dict:
 def _sin_cuentas_viejas(doc: dict) -> dict:
     x = doc.get("menosLlega")
     return doc if not x or (date.fromisoformat(_hoy(doc)) - date.fromisoformat(x["hecha"])).days <= CADA_ENERO else {k: v for k, v in doc.items() if k != "menosLlega"}
+
+
+def _sin_alza_vieja(p: dict, doc: dict) -> dict:
+    """La probabilidad de subir habla de una semana, y el pronóstico, de cuatro: caduca antes que él. Tampoco queda en uno que dejó de ser publicable."""
+    return p if "alza" not in p or (p.get("publicable") and p["alza"]["vale"] >= _hoy(doc)) else {k: v for k, v in p.items() if k != "alza"}
 
 
 def _hoy(doc: dict) -> str:

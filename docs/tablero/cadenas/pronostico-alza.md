@@ -34,6 +34,15 @@ Pasa si cumple las cuatro; si falta una, no hay lista en la página:
 **Esas semanas no son del todo nuevas.** Los rangos de `junta+corrige` ya se examinaron en ellas una vez (fila 19 de los veredictos) y pasaron. Nadie miró ahí esta pregunta ni esta lista, y los 10 puntos, el 5 % y los límites de arriba
 salieron de 2022 y 2023. Las primeras semanas intactas son las que empiezan el 4 de enero de 2027: cada lunes sellado la sigue midiendo.
 
+## Cada lunes, sola
+
+Va dentro del pronóstico del puesto que ya se sella (`alza`, en [contrato.md](contrato.md)), así que se renueva, caduca y se calla con él. Además se apaga sola: cada lunes se vuelve a mirar cómo le fue en los últimos 104 que ya se saben,
+con lo que se conocía en cada uno, y sale solo si falló al menos 3 % menos que lo usual y los nombrados subieron 1,25 veces o más. Si no alcanza, el sello dice por qué y los pronósticos salen igual.
+
+Se probó con 1.000 historias de 104 semanas armadas con tramos de 2022 y 2023. La de verdad queda prendida en 99 de 100. Una que reparte al azar lo que dijo, en 15. Si fuera siempre como 2022, en 54: un año así la apagaría la mitad de las veces.
+
+Mientras no exista `pronostico_alza_firma.json`, que escribe quien valida después del examen (`firma`, y en `acierto`, `lunes`, `casos`, `paso` y `usual`), no sale en ninguna parte.
+
 ## Cómo salió en los años de elegir
 
 104 lunes de 2022 y 2023, 495 casos. Subió 19 de cada 100.

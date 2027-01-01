@@ -37,7 +37,9 @@ from typing import Callable, Iterable, NamedTuple, Optional, TypeVar
 
 import numpy as np
 
+from . import pronostico_alza as alza
 from .pronostico_banco import Corrida
+from .pronostico_consumo import CONSUMO
 from .pronostico_cuestiones import CUESTIONES, corridas, faltan, tabla
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lunes_de
@@ -148,13 +150,20 @@ def _corridas(t: Tabla, grupo: str, lunes: date, firmas: Firmas) -> Corrida:
     return corridas(t, grupo, lunes, nombres_de(grupo, lunes, firmas), procesos=4, piden=reglas_de(prueba_de(grupo, lunes, firmas)))
 
 
+def _con_alza(t: Tabla, grupo: str, c: Corrida, pantalla: list[dict]) -> tuple[list[dict], dict[str, str]]:
+    """Solo el puesto dice cuántas de cada 100 veces va a costar más."""
+    pantalla, motivo = alza.agrega(t, c, pantalla, alza.firma_de(alza.FIRMA)) if grupo == CONSUMO else (pantalla, "")
+    return pantalla, {"alza": motivo} if motivo else {}
+
+
 def responde(t: Tabla, grupo: str, c: Corrida, firmas: Firmas = None) -> Semana:
     """El último lunes de la corrida. En los precios, cada respuesta lleva cuánto se mueve ese alimento, como en la pantalla: por encima del freno nadie la vio."""
     lunes = c.origenes[-1]
     vista, pantalla, motivos = t.vista(lunes), arma(t, grupo, c, prueba_de(grupo, lunes, firmas)), {f.modelo: f.motivo for f in c.fallas if f.origen == lunes}
     mueve = [{"movido": p["movido"]} if "movido" in p else {} for p in pantalla]
     respuestas = [{"grupo": grupo, **r, **suyo} for regla in REGLAS[grupo] if regla in c.modelos for r, suyo in zip(_de_una_regla(c, vista, regla), mueve)]
-    return Semana(respuestas, pantalla, {**faltan(vista, grupo), **{f"{grupo}:{r}": motivos[r] for r in REGLAS[grupo] if r not in c.modelos}})
+    pantalla, sin_alza = _con_alza(t, grupo, c, pantalla)
+    return Semana(respuestas, pantalla, {**faltan(vista, grupo), **{f"{grupo}:{r}": motivos[r] for r in REGLAS[grupo] if r not in c.modelos}, **sin_alza})
 
 
 def por_grupo(grupos: Iterable[str], hace: Callable[[str], T], calla: dict[str, str], detienen: tuple[type[Exception], ...]) -> dict[str, T]:
@@ -196,7 +205,7 @@ def _nodos(faltan: Iterable[str]) -> set[str]:
 
 def los_de_antes(anterior: Optional[dict], faltan: Iterable[str], lunes: date, firmas: Firmas) -> list[dict]:
     """Lo que se dijo el lunes pasado de las preguntas y los alimentos que hoy callan: son cuatro semanas, y no hay un precio nuevo que lo cambie. Solo el lunes
-    siguiente, y solo si hoy vale la misma firma con el mismo examen."""
+    siguiente, y solo si hoy vale la misma firma con el mismo examen. Sin su ``alza``, que hablaba de la semana que ya terminó."""
     dijo, examen, callan = (anterior or {}).get("pantalla", {"pronosticos": [], "examen": {}}), examenes(lunes, firmas), _nodos(faltan)
     pruebas = {nodo: prueba_de(g, lunes, firmas) for g, (nodo, _) in NODO.items() if examen[nodo] == dijo["examen"].get(nodo)}
     corte = (lunes - timedelta(days=8)).isoformat()
@@ -205,7 +214,7 @@ def los_de_antes(anterior: Optional[dict], faltan: Iterable[str], lunes: date, f
         pregunta = p["nodo"].split("-")[0]
         return p["corte"] == corte and pregunta in pruebas and not callan.isdisjoint((pregunta, p["nodo"])) and _sigue(p, pruebas[pregunta])
 
-    return [p for p in dijo["pronosticos"] if queda(p)]
+    return [{k: v for k, v in p.items() if k != "alza"} for p in dijo["pronosticos"] if queda(p)]
 
 
 def _semanas(carpeta: Path, lunes: date, firmas: Firmas, calla: dict[str, str], todos: bool) -> tuple[list[str], list[Semana]]:

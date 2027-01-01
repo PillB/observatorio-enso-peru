@@ -1,7 +1,7 @@
 """Qué alimentos van a costar 5 % más en el puesto esta semana: cuántas de cada 100 veces, al lado de cuántas suele pasar.
 
 No es un modelo nuevo. La probabilidad sale de los cuantiles que ya se sellan y se publican para el puesto (``junta+corrige``, ``pronostico_publica.pasa``); aquí se
-mide si sirve, y se escoge cuáles vale la pena nombrar. Qué contaba como pasar quedó escrito antes del examen, en ``docs/tablero/cadenas/pronostico-alza.md``.
+mide si sirve, se escoge cuáles vale la pena nombrar y se agrega a lo que se sella cada lunes (``agrega``). Qué contaba como pasar quedó escrito antes del examen, en ``docs/tablero/cadenas/pronostico-alza.md``.
 
 Uso, desde ``python/``. Sin ``examen``, con los lunes de 2022 y 2023; con ``examen``, los de 2024 a 2026, que corre una sola vez quien valida::
 
@@ -10,8 +10,9 @@ Uso, desde ``python/``. Sin ``examen``, con los lunes de 2022 y 2023; con ``exam
 
 from __future__ import annotations
 
+import json
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import NamedTuple, Optional, Sequence
 
@@ -35,6 +36,14 @@ SABIDO = 2
 EXAMEN, ESTE_ANIO = (date(2024, 1, 22), date(2026, 11, 30)), date(2026, 1, 1)
 #: Lo que se pidió antes del examen.
 PIDE_BRIER, PIDE_VECES, PIDE_CASOS, PIDE_PUNTOS, TRAMOS = 5, 1.5, 40, 10, (0.0, 0.1, 0.2, 0.3, 0.4, 1.01)
+
+
+#: Se apaga sola: lo que se le pide en los últimos lunes que ya se saben. Uno que no ve nada lo cumple 15 de cada 100 veces; este, como le fue en 2022 y 2023, 99.
+SIGUE, SIGUE_BRIER, SIGUE_VECES = 104, 3, 1.25
+#: Lo que respondió quien valida: ``firma`` y ``acierto``, lo que pasó en su examen. Mientras no exista, la lista no sale.
+FIRMA = Path(__file__).with_name("pronostico_alza_firma.json")
+#: Hasta el martes de la semana que sigue, como lo básico: a más tardar ese día hay otra.
+VALE = timedelta(days=8)
 
 
 class Alzas(NamedTuple):
@@ -122,10 +131,11 @@ class Lista(NamedTuple):
 
 
 def lista(a: Alzas, semilla: int = 7) -> Optional[Lista]:
+    """Nada si no se nombró a nadie, o si los nombrados nunca habían subido: no hay con qué comparar."""
     van = a.nombra & np.isfinite(a.subio)
-    if not van.any():
-        return None
     suma = np.array([np.where(van, x, 0.0).sum(1) for x in (a.subio, a.usual)])
+    if not suma[1].any():
+        return None
     sortea = _bloques(len(a.lunes), VECES, BLOQUE, semilla)
     paso, usual = (x[sortea].sum(1) for x in suma)
     veces = np.divide(paso, usual, out=np.full(len(paso), np.nan), where=usual > 0)
@@ -145,6 +155,56 @@ def le_falta(a: Alzas) -> list[str]:
             f"que en ningún tramo de {PIDE_CASOS} casos o más lo dicho y lo que pasó se aparten más de {PIDE_PUNTOS} puntos": not any(map(_corto, calibra(a))),
             "no fallar más que lo usual en 2026": not de_ahora.lunes or brier(de_ahora).valor >= 0}
     return [que for que, cumple in pide.items() if not cumple]
+
+
+# --- Cada lunes ------------------------------------------------------------------------------------------------------------
+
+def ya_no_sirve(a: Alzas) -> str:
+    """Por qué se apaga hoy, o vacío: con los últimos ``SIGUE`` lunes que ya se saben, como se los habría visto cada lunes."""
+    sabidos = a.solo(np.isfinite(a.subio).any(1) & np.isfinite(a.usual).any(1))
+    de_ahora = sabidos.solo(np.arange(len(sabidos.lunes)) >= len(sabidos.lunes) - SIGUE)
+    if len(de_ahora.lunes) < SIGUE:
+        return f"solo hay {len(de_ahora.lunes)} lunes con que ver si todavía sirve"
+    gana, l = 100 * brier(de_ahora).valor, lista(de_ahora)
+    if gana >= SIGUE_BRIER and l and l.veces[0] >= SIGUE_VECES:
+        return ""
+    return f"en los últimos {SIGUE} lunes falló {gana:.0f} % menos que lo usual, y los nombrados subieron {l.veces[0] if l else 0:.1f} veces lo usual: ya no alcanza"
+
+
+def firma_de(ruta: Path) -> dict:
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+
+
+def _mira_hoy(t: Tabla, c: banco.Corrida) -> tuple[str, Optional[Alzas]]:
+    """Si no se puede, lo dice y los pronósticos salen igual."""
+    if callan := [r for r in (REGLA, ULTIMO) if r not in c.modelos]:
+        return f"{callan[0]} no respondió", None
+    try:
+        a = mira(t, c)
+    except DatosNoSirven as exc:
+        return str(exc), None
+    return ya_no_sirve(a), a
+
+
+def _su_alza(a: Alzas, alimento: str, firma: dict) -> dict:
+    k, lunes = a.alimentos.index(alimento), a.lunes[-1]
+    return {"corte": CORTE, "usual": float(f"{a.usual[-1, k]:.6g}"), "destaca": bool(a.nombra[-1, k]), "vale": (lunes + VALE).isoformat(), "acierto": firma["acierto"], "firma": firma["firma"]}
+
+
+def _la_lleva(p: dict) -> bool:
+    """La probabilidad se examinó con esa regla y con su rango de siempre: con otra, o con el ancho de las semanas agitadas, no es la misma cifra."""
+    return p["publicable"] and p["modelo"] == REGLA and not p.get("rangoAncho")
+
+
+def agrega(t: Tabla, c: banco.Corrida, pantalla: list[dict], firma: dict) -> tuple[list[dict], str]:
+    """Los pronósticos del puesto con su ``alza`` (``contrato.md``, K23), y por qué hoy no la llevan. Sin firma no la llevan y no hay nada que avisar: todavía no existe.
+    La probabilidad es la de ``semanas[0].pasa``."""
+    if not firma:
+        return pantalla, ""
+    motivo, a = _mira_hoy(t, c)
+    if motivo:
+        return pantalla, motivo
+    return [{**p, "alza": _su_alza(a, p["nodo"].split("-", 1)[1], firma)} if _la_lleva(p) else p for p in pantalla], ""
 
 
 def _dice(nombre: str, a: Alzas) -> None:

@@ -925,3 +925,35 @@ test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', 
   falla('K2', (d) => { d.nodos.push(d.nodos[0]); }, 'repite');
   falla('K3', (d) => { d.enlaces[0].a = 'otro'; });
 });
+
+/** El mismo pronóstico, del puesto y con la regla que se examinó: dice 30 de cada 100, y lo usual es 17. */
+const ALZA = { corte: 5, usual: 0.17, destaca: true, vale: '2026-12-29', firma: 'revisión aparte', acierto: { lunes: 150, casos: 90, paso: 44, usual: 17 } };
+const delPuesto = (d, mas = {}) => {
+  const p = d.pronosticos[0], regla = 'junta+corrige';
+  Object.assign(d.nodos[4], { grupo: 'consumo' });
+  d.examen = { ...d.examen, precio: null, consumo: { ...d.examen.precio, modelo: regla } };
+  Object.assign(p, { modelo: regla, alza: { ...ALZA, ...mas } });
+  p.semanas[0].pasa = { 5: 0.3, 10: 0.2 };
+  return p;
+};
+
+test('a quién se nombra porque va a costar más: pasa de lo usual por 10 puntos, con firma, con su examen y solo esta semana', () => {
+  const con2 = (mas, despues = () => {}) => (d) => { despues(delPuesto(d, mas), d); }, dice = (v) => (p) => { p.semanas[0].pasa[5] = v; };
+  for (const bien of [con2({}), con2({ destaca: false }, dice(0.26)), con2({}, dice(0.27)), con2({ usual: 0 }), con2({ usual: 0.2 }), con2({}, (p, d) => { d.generado = '2026-12-30T04:59:00Z'; })]) assert.doesNotThrow(con(bien));
+  for (const mas of [{ destaca: false }, { destaca: undefined }, { usual: 0.21 }, { usual: -0.01 }, { usual: null }]) falla('K23', con2(mas), mas.destaca === undefined && 'destaca' in mas ? '' : 'nombra|calla');
+  falla('K23', con2({}, dice(0.26)), 'nombra');
+  for (const destaca of [true, false]) falla('K23', con2({ destaca }, (p) => { delete p.semanas[0].pasa; }), 'nombra');
+  for (const mas of [{ corte: 10 }, { seguro: true }]) falla('K23', con2(mas), 'otro corte');
+  for (const mas of [{ firma: ' ' }, { acierto: undefined }, { acierto: { ...ALZA.acierto, paso: 25 } }, { acierto: { ...ALZA.acierto, lunes: 103 } }, { acierto: { ...ALZA.acierto, casos: 0 } }, { acierto: { ...ALZA.acierto, usual: 0 } }]) falla('K23', con2(mas), 'firma');
+  for (const vale of ['2026-12-28', '2027-01-05', undefined]) falla('K23', con2({ vale }), 'vale hasta');
+  falla('K23', con2({}, (p, d) => { d.generado = '2026-12-30T05:00:00Z'; }), 'ya no habla de esta semana');
+  falla('K23', con2({}, (p) => { p.alza = null; }), 'otro corte');
+});
+
+test('esa probabilidad solo va con el pronóstico que se examinó', () => {
+  const con2 = (despues) => (d) => { despues(delPuesto(d), d); };
+  falla('K23', con2((p) => { Object.assign(p, { publicable: false, motivo: 'se mueve demasiado' }); }), 'no se publica');
+  falla('K23', con2((p, d) => { p.modelo = 'brecha+corrige'; d.examen.consumo.modelo = p.modelo; }), 'distinto');
+  falla('K23', con2((p) => { Object.assign(p, { clase: 'simple', rangoAncho: true, movido: 2, acierto: { ...p.acierto, origenes: 20, cobertura80: 80 } }); }), 'distinto');
+  falla('K23', (d) => { const p = delPuesto(d); d.nodos[4].grupo = 'precio'; d.examen.precio = d.examen.consumo; p.semanas[0].pasa = { 5: 0.3 }; }, 'distinto');
+});
