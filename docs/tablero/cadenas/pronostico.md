@@ -168,13 +168,55 @@ Todo lo anterior se probó con semanas que alguien ya conocía. La única prueba
 python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 2027-01-04
 ```
 
-`CARPETA` tiene los dos archivos del SIEA recién leídos. Escribe el pronóstico de la pantalla y `2027-01-04.json`, que no se vuelve a escribir.
+`CARPETA` tiene los archivos del SIEA recién leídos. Escribe el pronóstico de la pantalla y `2027-01-04.json`, que no se vuelve a escribir. Corre solo, sin preguntar nada, y termina con un número que dice qué pasó:
 
-* **Qué guarda:** lo que respondió cada regla en cada alimento, publicada o no, el precio y el día de que parte, la hora, el commit y las huellas de los datos y del propio sello.
-* **Cuándo se niega:** si en Lima no es ese lunes, si los datos ya traen un día de esa semana, si la fuente viene atrasada, si el código tiene cambios sin guardar o si ya hay sello. Un lunes sin sello se pierde y
-  se dice; no se sella después.
+| Termina con | Quiere decir | Qué deja |
+|---|---|---|
+| 0 | Selló | El sello y la pantalla |
+| 3 | Ese lunes ya tenía sello | La pantalla, sacada del sello que está. Correrlo dos veces no cambia nada |
+| 4 | Se negó, y dice por qué | Nada. Sigue valiendo el pronóstico anterior |
+| Otro | Una falla del programa | Nada |
+
+* **Qué guarda:** lo que respondió cada regla en cada alimento, publicada o no, el precio y el día de que parte, la hora, el commit y las huellas de los datos y del propio sello. Las que compiten y no se publican
+  también van, para que sus semanas cuenten como semanas que nadie vio.
+* **Si una pregunta no puede responder** (falta un archivo, una biblioteca o los últimos días de un precio), se niega entero y se intenta otra vez en la ronda que sigue. Desde las seis de la tarde del lunes ya no espera: sella las
+  que pueden y dice en `calla` por qué falta la otra. Lo que se paga: una falla en una atrasa a las tres unas horas; a cambio, no se pierde la semana de un precio por sellar antes de que llegue.
+* **En la ronda que corre sola** lo llama `ronda.py` con `en_la_rama(datos, rama, lunes)`. Deja `sellos/<lunes>.json` y `partes/pronosticos.json` en la rama de datos.
+* **Cuándo se niega:** si en Lima todavía no es ese lunes o ya pasó el martes, si los datos ya traen un día de esa semana, si la fuente viene atrasada, si el código tiene cambios sin guardar o si alguien tocó el sello que está.
+* **Hasta el martes, y no más.** El precio de un día sale al día siguiente por la tarde. El miércoles el del lunes ya es público aunque el archivo no lo traiga. Lo que se paga: si el robot falla lunes y martes, esa semana
+  no tiene pronóstico nuevo. El sello dice cuántos días tarde fue.
 * **Lo que se paga:** la hora la pone la máquina que corre, y eso no prueba nada. Lo prueba subir el archivo a GitHub ese mismo día.
-* **Por qué el día de partida:** el índice se vuelve a empalmar cada enero y cambia de nivel. Para poner la nota, el precio de partida y el que llegó se toman de una misma edición.
+* **Por qué el día de partida:** si el índice se vuelve a empalmar, cambia de nivel. Para poner la nota, el precio de partida y el que llegó se toman de una misma edición.
+
+### Repetir un lunes que ya pasó
+
+```
+python -m enso.cadenas.pronostico_repite CARPETA CARPETA_DE_SALIDA 2025-01-06 2026-12-28
+```
+
+Un archivo por lunes, con el pronóstico que habría salido ese día: las mismas reglas, los mismos pasos y solo lo publicado hasta entonces. Un lunes en que se habría negado deja el motivo.
+
+* **Para qué sirve:** probar que lo que corre cada semana funciona en cualquier semana. El lunes del sello, repetido, dice lo mismo que el sello.
+* **Para qué no sirve:** decir si el método es bueno. Las reglas de hoy se eligieron después de muchos de esos lunes; eso lo dice el examen.
+* **En qué no es igual a lo que se habría visto:** antes de 2027 el día de publicación es un atraso supuesto, y los valores traen las correcciones que la fuente hizo después.
+
+## La competencia de cada semana
+
+```
+python -m enso.cadenas.pronostico_reentrena CARPETA CARPETA_DE_SALIDA 2027-01-11 CARPETA_DE_SELLOS
+```
+
+* **Ningún modelo guarda lo que aprendió.** Cada lunes aprende otra vez desde cero con todo lo publicado hasta ese día. No hay un archivo de pesos que envejezca o se pierda, y el pronóstico se puede repetir con los datos y el commit.
+  Lo que se paga son minutos: con el precio en el puesto, unos cuatro con cuatro núcleos y cinco y medio con dos (324 segundos el 28 de diciembre, las tres preguntas). El trabajo se corta a los 30.
+* **Quiénes compiten:** el que está en uso, repetir el último precio y los candidatos, en los mismos lunes, 104 como máximo.
+* **Con qué semanas:** la nota de un lunes sale de semanas que ese modelo no conocía. Además, cada pregunta cuenta desde un lunes posterior a los datos con que se escribieron sus recetas. Si el examen está pendiente, cuenta desde
+  el 4 de enero de 2027: poner notas antes sería abrirlo.
+* **No decide.** Deja `notas.json`, con la pérdida de cada lunes y cuánto contuvo cada rango, y `detalle-*.csv`, con cada pronóstico y lo que pasó. Con eso la validación decide.
+* **Caso por caso.** `preguntas.*.casos` trae un renglón por lunes, alimento, semana y regla: lo que pasó, la pérdida y si cayó dentro de los rangos de 50, 80 y 90. Son pronósticos repetidos hoy.
+* **Lo que de verdad se dijo.** `sellados.*` trae los mismos renglones para los sellos que ya tienen respuesta. Un sello que alguien tocó detiene la competencia.
+* **Si el índice cambia de nivel** después de sellar, el sello se lleva al nivel nuevo con la mediana de los diez días que guardó en `parteDe.ultimos`. Una corrección de la fuente en un solo día no lo mueve.
+  Lo que se paga: si la fuente corrige más de la mitad de esos diez días, se toma por otro nivel y la nota perdona ese error.
+* **Si falla** (fuente atrasada, falta una biblioteca), no escribe nada, termina con 4 y sigue el que estaba.
 
 ## Qué espero, escrito antes
 
