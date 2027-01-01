@@ -73,25 +73,34 @@ en palabras. La primera firma de cada pregunta la sigue poniendo quien valida, c
 | Qué encuentra | Qué hace |
 |---|---|
 | El rango de 80 % contuvo 65 o más de cada 100 valores en las últimas 26 semanas, y 50 o más en las últimas 8 | Renueva por 14 días |
-| Menos que eso en cualquiera de las dos, o en el año salió de 70 a 90 | Retira. Vuelve sola cuando contiene 75 en 8 semanas nuevas |
-| En las últimas 52 semanas el modelo no perdió menos que la regla simple (se mira cada 13) | Baja a la regla simple. No vuelve solo: compite |
+| Menos que eso en cualquiera de las dos, o en el año salió de 70 a 90 | Retira. Vuelve sola cuando, desde que se retiró, contuvo de 75 a 90 en 8 semanas o más |
+| En las últimas 52 semanas el modelo no perdió menos que la regla simple, y el rango de ella sí es cierto (se mira cada 13) | Baja a la regla simple, y ahí sigue aunque se retire y vuelva. Para volver a ser el modelo, compite |
 | Un rango, de 50, 80 o 90 %, salió en el año de sus límites por más de 5 puntos | Ese rango no se dibuja |
-| Un alimento contuvo menos de 45 en sus últimas 26 semanas | Ese alimento se queda sin pronóstico |
-| Faltan 3 sellos de los últimos 13 lunes, o no se sabe qué pasó en la mitad de las últimas 8 semanas | No renueva. La firma anterior vence sola |
+| Un alimento contuvo menos de 45 en sus últimas 26 semanas, o solo se sabe qué pasó con él en menos de 4 de las últimas 8 | Ese alimento se queda sin pronóstico y deja de contar contra los otros |
+| El rango más ancho contuvo menos de 60 en 20 o más de los casos agitados en que se usa | Se quita ese rango. El resto sigue |
+| Faltan 3 de los últimos 4 sellos, o no se sabe qué pasó con ningún alimento | No renueva. La firma anterior vence sola |
 
-Lo que el freno no dejó publicar no cuenta: nadie lo vio, y un alimento en plena crisis les quitaría el pronóstico a los otros cuatro. Un sello que falta, que se hizo otro día, que dice otra fecha o que no coincide con su huella no cuenta. Hasta que haya bastantes sellados, la lista se completa con los lunes del examen, y la firma dice cuántas semanas hay de
+**No guarda memoria.** Cada lunes vuelve a contar desde el primero, con los sellos y con lo que hoy se sabe que pasó. Si el archivo se pierde o queda a medias, si un lunes no corrió o si la fuente corrige un dato, el lunes siguiente sale
+lo que tenía que salir. Y nunca escribe encima de la primera firma: una retirada guardada ahí sería para siempre.
+
+Lo que el freno no dejó publicar no cuenta: nadie lo vio, y un alimento en plena crisis les quitaría el pronóstico a los otros cuatro. Un sello que falta, que se hizo después del martes, que dice otra fecha, que no coincide con su huella o que no dice cuánto se movía cada precio no cuenta. Si la fuente corrige un solo día, lo sellado no se mueve; si cambia toda la serie, se lleva al nivel nuevo. Hasta que haya bastantes sellados, la lista se completa con los lunes del examen, y la firma dice cuántas semanas hay de
 cada uno.
 
 **Cuántas veces se equivoca.** El código de verdad, lunes a lunes, sobre notas verdaderas de 2022 a 2026 puestas en otro orden por bloques de ocho semanas:
 
-| Si de verdad contiene | La retira alguna vez en un año |
-|---|---|
-| 80 (como en el examen) | 2 de 100 |
-| 75 | 22 |
-| 70 | 81 |
-| 65 o menos | 100 |
+| Si de verdad contiene | La retira alguna vez en un año | Está a la vista, de cada 100 semanas en tres años |
+|---|---|---|
+| 80 (como en el examen) | 1 de 100 (0 a 11) | 100 |
+| 75 | 20 | 96 |
+| 70 | 86 | 50 |
+| 65 | 100 | 4 |
+| 95, demasiado ancho | 100 | 0 |
 
-* Un modelo que gana 7 % de verdad no baja nunca en dos años; uno que no gana nada baja 92 de cada 100 veces.
+* Entre paréntesis, lo que cambia si la historia hubiera sido otra: lo midió Métodos con precios inventados. Con su programa, uno que contiene 80 se retira 3 de cada 100 años; uno de 75, 28; uno de 70, 98.
+* **Retirar uno malo toma medio año.** Si uno bueno pasa a contener 65, la mitad de las veces sale antes de 23 lunes, y 1 de cada 10 tarda más de 39.
+* Con 20 de cada 100 sellos perdidos al azar, uno bueno sigue a la vista 99 de cada 100 semanas.
+* Si un solo alimento contiene 30, se queda aparte 99 de cada 100 semanas y los otros cuatro siguen.
+* Un modelo que gana 7 % de verdad no baja nunca en tres años; uno que no gana nada baja siempre.
 * **Ajustar otra vez el mismo modelo cada lunes no es un modelo nuevo:** el examen se corrió así. Nuevo es otro código, otras entradas u otra lista de alimentos.
 * **No es automático:** la primera firma de una pregunta, un vínculo que sube a `efecto`, ni un cambio de estos límites.
 
@@ -101,7 +110,10 @@ al año entre dos modelos iguales. Y volver con 65 dejaría que uno malo entrara
 **Por qué un alimento solo no sale por una mala racha.** De 2022 a 2026, cuando un alimento había contenido menos de 45 en 8 semanas, su pronóstico **siguiente** contuvo 82 de cada 100 (32 lunes), igual que los demás lunes (80). El ancho se corrige
 solo. Lo que sí avisa es que el precio se mueva rápido, y para eso está el freno.
 
-**Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver. En un alimento suelto, 7 de cada 100 años alguno se queda sin pronóstico sin merecerlo.
+**Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver; después de una racha mala de doce semanas, unas 35. En 5 de cada 100 semanas algún alimento queda aparte sin merecerlo.
+
+**Quién la atacó.** Métodos y Modelos buscaron cómo romperla: lo que encontraron está corregido, con una prueba por falla. Quedan dos cosas a propósito: un rango que falla siempre por el mismo lado cuenta igual que uno que falla parejo, y dos alimentos en 50
+quedan tapados por tres en 90, aunque la pantalla da la cifra de cada uno.
 
 ### Cuándo un modelo nuevo reemplaza al que está
 

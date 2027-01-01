@@ -232,7 +232,7 @@ def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
     return max(x["hasta"] for x in limites if x["hasta"])
 
 
-def _deja_flete(datos: Path, rama: Path, ahora: datetime) -> str:
+def _deja_flete(datos: Path, rama: Path, _ahora: datetime) -> str:
     """Cuánto pone el diésel en traer cada alimento y cuánto más si hay que dar la vuelta. Sin el precio de hoy queda lo anterior, con su fecha, hasta que caduque."""
     parte, hasta = flete.del_dia(datos, rama / "partes" / "diesel.json")
     _deja_parte(rama, "flete", parte)
@@ -349,8 +349,8 @@ def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
 
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
-CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("flete", "Diésel de cada viaje", _deja_flete),
-              ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon))
+CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
+              ("flete", "Diésel de cada viaje", _deja_flete))
 
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:

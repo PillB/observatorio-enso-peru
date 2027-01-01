@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import subprocess
 from datetime import date
+from pathlib import Path
 
 import httpx
 import pytest
@@ -45,7 +46,7 @@ def _ipc(valores, nombre=inflacion.NOMBRE, de=inflacion):
         vistos.append(str(pedido.url))
         meses = [{"name": f"{m}.2026", "values": [str(v)]} for m, v in zip(("Sep", "Oct", "Nov"), valores)]
         return httpx.Response(200, json={"config": {"series": [{"name": nombre}]}, "periods": meses})
-    return t._del_bcrp(httpx.Client(transport=httpx.MockTransport(responde)), HOY, ronda.IPC, "BCRP", de), vistos
+    return t.otras(httpx.Client(transport=httpx.MockTransport(responde)), Path("x"), HOY)[0 if de is inflacion else 1], vistos
 
 
 def test_el_indice_de_precios_se_pide_una_vez_y_su_marca_cambia_si_corrigen_un_mes_viejo():
@@ -55,6 +56,38 @@ def test_el_indice_de_precios_se_pide_una_vez_y_su_marca_cambia_si_corrigen_un_m
     assert marca == _ipc((115, 116, 116.5))[0].marca() != _ipc((115.1, 116, 116.5))[0].marca()
     with pytest.raises(FuenteCambio, match="se pidió el índice de precios de Lima"):
         _ipc((1, 1, 1), "Tipo de cambio")[0].marca()
+
+
+def _sin_bcrp(monkeypatch, responde, del_inei):
+    def inei(cliente):
+        if isinstance(del_inei, Exception):
+            raise del_inei
+        return del_inei
+    monkeypatch.setattr(t.cadenas_respaldo, "lee_ipc", inei)
+    return t.otras(httpx.Client(transport=httpx.MockTransport(responde)), Path("x"), HOY)[0]
+
+
+def _no_contesta(pedido):
+    raise httpx.ConnectTimeout("x")
+
+
+@pytest.mark.parametrize("responde", [_no_contesta, lambda pedido: httpx.Response(503), lambda pedido: httpx.Response(200, text="<title>Just a moment...</title>"),
+                                      lambda pedido: httpx.Response(200, text="<html>Estamos en mantenimiento</html>")])
+def test_si_el_bcrp_no_contesta_el_indice_va_del_inei_y_se_avisa(monkeypatch, capsys, responde):
+    """El 1 de enero de 2027 el BCRP pidió comprobar que no éramos un programa. No se rodea: se le pregunta a quien calcula el índice."""
+    del_bcrp, _ = _ipc((115, 116, 116.5))
+    del_bcrp.marca()
+    fuente = _sin_bcrp(monkeypatch, responde, del_bcrp.lee()["filas"])
+    assert fuente.marca() == del_bcrp.marca() and fuente.lee() == del_bcrp.lee(), "las mismas cifras no cuentan como algo nuevo"
+    assert "va el del INEI" in capsys.readouterr().out
+
+
+def test_si_callan_los_dos_se_dice_la_causa_del_primero_y_un_cambio_de_forma_no_se_tapa_con_el_segundo(monkeypatch):
+    with pytest.raises(Falla, match="HTTP 503; y el INEI: FuenteCambio: otra base") as e:
+        _sin_bcrp(monkeypatch, lambda pedido: httpx.Response(503), FuenteCambio("otra base")).marca()
+    assert e.value.causa == "caida"
+    with pytest.raises(FuenteCambio, match="se pidió el índice de precios de Lima"):
+        _sin_bcrp(monkeypatch, lambda pedido: httpx.Response(200, json={"config": {"series": [{"name": "Tipo de cambio"}]}, "periods": []}), {}).marca()
 
 
 def test_la_cosecha_de_limon_se_pide_por_su_propio_numero():
@@ -87,10 +120,34 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 
 
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
+    monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
     ipc, limon, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, limon.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc", "entrega de data-combustibles")
+    assert (ipc.id, limon.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
+
+
+def test_si_cambia_el_programa_que_calcula_una_parte_se_calcula_otra_vez(tmp_path):
+    """El 1 de enero de 2027 cambió cuánto suele mandar cada provincia y el documento siguió con las partes de antes: la fuente no había entregado nada nuevo."""
+    uno, otro = tmp_path / "origenes.py", tmp_path / "caminos.py"
+    uno.write_text("ANIOS = 5"), otro.write_text("x")
+    antes = t._cuenta((uno, otro))
+    assert t._cuenta((uno, otro)) == antes
+    uno.write_text("ANIOS = 4")
+    assert t._cuenta((uno, otro)) != antes and {x.name for x in t.CUENTAN} == {"origenes.py", "datos_caminos.py", "datos_hoy.py", "cadenas_hoy.py"}
+
+
+def test_un_lugar_nuevo_en_la_receta_se_lee_en_la_misma_ronda(monkeypatch, tmp_path):
+    """Islay entró el 1 de enero de 2027: la NASA no tenía nada nuevo, así que no se leyó, y la lista del calor se detuvo por falta de ese lugar."""
+    assert [x.name for x in t.DEL_CLIMA] == ["cultivos_diario.py", "clima-receta.json"] and all(x.exists() for x in t.DEL_CLIMA)
+    monkeypatch.setattr(t.cultivos_diario, "marca", lambda cliente, hoy, que: f"{que} de ayer")
+    receta = tmp_path / "receta.json"
+    receta.write_text('["0401"]')
+    monkeypatch.setattr(t, "DEL_CLIMA", (receta,))
+    _, temperatura, lluvia = t.de_dias(httpx.Client(), HOY)
+    antes = temperatura.marca(), lluvia.marca()
+    receta.write_text('["0401", "0407"]')
+    assert antes[0].startswith("temperatura de ayer ") and all(a != b for a, b in zip(antes, (temperatura.marca(), lluvia.marca())))
 
 
 def test_la_firma_se_revisa_con_los_sellos_de_la_rama_y_queda_en_ella(tmp_path, monkeypatch):
