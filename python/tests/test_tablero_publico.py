@@ -10,6 +10,7 @@ import importlib.util
 import json
 import re
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -81,6 +82,33 @@ def rama_con_viaje(route):
     hoy = {"fecha": d["datosHasta"], "valor": 21.1}
     origen["viaje"] = {"km": 992, "kmLarga": 1619, "antes": {"fecha": "2026-02-04", "valor": 14.49}, "hoy": hoy, "pct": {"via": 63, "diesel": 46, "juntos": 138, "extra": 29},
                        "centimos": {"via": [2.9, 10.6], "diesel": [2.1, 7.7], "juntos": [6.4, 23.0]}}
+    return route.fulfill(json=d)
+
+
+def rama_con_lluvia(route):
+    """El mismo documento con los años de lluvia de ejemplo. El de la copia puede no traerlos."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    nada, fuente = [None] * 12, {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}
+    anio = lambda ano, mm: {"ano": ano, "lluvia": [2, 5, mm, 0, 0, 0, *[0] * 8], "semanas": [mm], "cosecha": [20] * 7 + [12, 10, 15, 18, 20], "usual": [20] * 12}  # noqa: E731
+    ahora = {"ano": 2027, "lluvia": [200, 390, *nada], "semanas": [], "suma": 0, "completa": False, "cosecha": nada, "usual": [20] * 12, "hasta": d["datosHasta"], "apuesta": None}
+    d["repeticiones"] = [{
+        "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", "firma": "Ejemplo", "hecha": "2027-01-01", "lugar": "2006", "nombre": "Sullana", "zona": "Piura", "umbral": 400,
+        "frase": "Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.",
+        "mesesDeLluvia": [1, 4], "anos": [anio(2008, 500), anio(2012, 600), anio(2017, 800), anio(2023, 450)], "secos": {"anos": 16, "semanas": [300] * 18}, "ahora": ahora,
+        "fuenteLluvia": fuente, "fuenteCosecha": fuente}]
+    return route.fulfill(json=d)
+
+
+def rama_con_alza(route):
+    """El mismo documento con un alza de golpe de ejemplo, el día antes del último precio del limón. El de la copia casi siempre viene sin ninguna."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    ultimo = date.fromisoformat(next(n for n in d["nodos"] if n["id"] == "precio-limon")["reciente"]["fecha"])
+    d["avisos"] = [{
+        "id": "alza-limon", "clase": "alza", "alimento": "limon", "nodo": "precio-limon", "evidencia": "cuenta", "firma": "Ejemplo",
+        "frase": "En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.",
+        "salto": {"fecha": f"{ultimo - timedelta(days=1)}", "veces": 3.7}, "ahora": {"fecha": f"{ultimo}", "veces": 3.7}, "desde": f"{ultimo}", "hasta": f"{ultimo + timedelta(days=7)}",
+        "despues": {"baja": [5, 4, 6], "sube": [2, 1, 3]}, "cualquiera": {"baja": 2, "sube": 2},
+        "cuenta": {"casos": 142, "verduras": 31, "desde": "2019-01-01", "hasta": "2025-10-31", "hecha": "2027-01-01"}}]
     return route.fulfill(json=d)
 
 
@@ -273,6 +301,34 @@ def test_la_vista_del_viaje_cumple_la_misma_vara(abre):
     page.keyboard.press("Enter")
     assert "63 % más en diésel: por el camino largo" in lee()
     assert page.locator("button[data-llave=diesel]").get_attribute("aria-pressed") == "false"
+    page.evaluate("location.hash = '#/publico/cadenas'")
+    page.get_by_role("button", name="De dónde llega", pressed=True).wait_for()
+    page.get_by_role("button", name="En el camino").click()
+    assert "un camión de Arequipa a Lima" in lee() and "#/publico/cadenas/cebolla/viaje" in page.url  # nadie escogió alimento: el que más pesa
+
+
+@pytest.mark.browser
+def test_la_lluvia_y_el_limon_cumplen_la_misma_vara(abre):
+    """Los cuatro años, uno debajo del otro: se abre desde «En la chacra», y de la lluvia se pasa al calor si el limón también lo trae."""
+    assert revisa(abre, "cadenas/limon/lluvia", ids=None, rama=rama_con_lluvia) == []
+    page, _, _ = abre("#/publico/cadenas/limon", ids=None, rama=rama_con_lluvia)
+    page.get_by_role("button", name="En la chacra").click()
+    page.locator(".llu-maquina").wait_for()
+    assert "pasó las cuatro veces desde 2007" in page.locator(".cad-dice").inner_text().replace("\u00a0", " ")
+    assert page.locator(".llu-dibujo").count() == 5
+
+
+@pytest.mark.browser
+def test_el_alza_de_golpe_se_abre_desde_el_precio(abre):
+    """Del precio que subió, a lo que pasó en otras verduras: en un teléfono queda a la vista y con el foco, que está al final de la página."""
+    assert revisa(abre, "cadenas/limon/puesto", ids=None, rama=rama_con_alza) == []
+    page, _, _ = abre("#/publico/cadenas/limon", ids=None, rama=rama_con_alza, ancho=390, alto=844)
+    page.get_by_role("button", name="Qué pasó con otras verduras").click()
+    page.locator(".alz").wait_for()
+    assert page.evaluate("document.activeElement.className") == "alz"
+    caja = page.locator(".alz").bounding_box()
+    assert caja["y"] >= 0
+    assert caja["y"] + caja["height"] <= 844
 
 
 @pytest.mark.browser

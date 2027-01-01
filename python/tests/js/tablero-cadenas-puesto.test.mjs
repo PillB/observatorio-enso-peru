@@ -182,13 +182,12 @@ test('qué quiere decir el grosor se lee antes que los tubos', () => {
   assert.ok(clave > 0 && clave < h.indexOf('pue-filas'), `${clave}`); assert.match(sinMarcas(h), /lo más probable hasta el 13 ene/); assert.doesNotMatch(h, /\bcae\b/);
 });
 
-test('sin pronósticos no hay columna vacía; con alguno, los otros dicen lo que suelen costar ese mes', () => {
+test('sin pronósticos no hay columna; con alguno, el sitio de los otros va en blanco y no con lo de otros años', () => {
   const sin = String(pagina(estado(), PAGINA)), uno = String(pagina(estado({}, [PRONOSTICO]), PAGINA));
   assert.match(sin, /pue-sin-viene/); assert.doesNotMatch(sin, /hasta el 13 ene|en enero:/);
-  const usuales = [['2026-12-27', 9], ['2027-01-03', 2], ['2027-01-10', null], ['2027-01-17', 2.5]], otro = (mas) => { const e = estado({}, [PRONOSTICO]); for (const a of e.puesto.l) a.r = { ...a.r, normal: { valor: 2, anos: [2021, 2025] }, usualesQueVienen: usuales, ...mas }; return String(pagina(e, PAGINA)); };
-  assert.equal(sinMarcas(otro()).match(/De 2021 a 2025, en enero: cerca de S\/ 2,25/g).length, 2); // papa y zanahoria; el limón lleva su franja
-  assert.doesNotMatch(otro({ normal: { valor: 2 } }), /en enero:|undefined/); // sin decir de qué años no se sabe de cuándo es
-  assert.doesNotMatch(otro({ indice: 1 }), /en enero:/); // lo usual es de otra mezcla de variedades que el precio de al lado
+  // Lo que costó ese mes otros años, en esa columna, se leía como el pronóstico de ese alimento: 4 de 6 lectores y después 4 de 4. Ya va «lo usual» bajo el precio.
+  const lleno = estado({}, [PRONOSTICO]); for (const a of lleno.puesto.l) a.r = { ...a.r, normal: { valor: 2, anos: [2021, 2025] }, usualesQueVienen: [['2027-01-03', 2]] };
+  assert.doesNotMatch(String(pagina(lleno, PAGINA)).split('<details')[0], /en enero/);
   assert.doesNotMatch(uno, /pue-sin-viene/); assert.equal(uno.match(/pue-banda/g).length, 1);
   const [pantalla, ventana] = uno.split('<details'); assert.doesNotMatch(pantalla, /de cada 10/); assert.match(ventana, /el precio queda ahí 7 u 8 de cada 10 veces/); assert.doesNotMatch(sin, /de cada 10/); // «¿veces de qué?»
   assert.doesNotMatch(String(pagina(estado({}, [{ ...PRONOSTICO, publicable: false }]), PAGINA)), /pue-banda/);

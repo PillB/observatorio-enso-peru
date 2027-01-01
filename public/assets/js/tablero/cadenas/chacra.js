@@ -29,8 +29,11 @@ export function enElOrigen(e, hoy) {
 
 // --- La página ------------------------------------------------------------------------------------------------------------
 
-const pestana = (e, f, hoy) => { const pasa = pasados(f.momentos[deHoy(f, hoy)]).l.length > 0; return html`<button type="button" data-alimento="${f.id}" aria-pressed="${String(f === elegido(e))}">${f.nombre}${pasa ? html` ${CALOR}<span class="visually-hidden"> Con más calor del que le conviene</span>` : ''}</button>`; };
-export const alimentos = (e, hoy) => html`<div class="tb-periodo" role="group" aria-label="Alimento">${e.chacra.l.map((f) => pestana(e, f, hoy))}</div>`;
+const pestana = (e, f, hoy) => { const pasa = conCalor(f, hoy); return html`<button type="button" data-alimento="${f.id}" aria-pressed="${String(f.id === (e.vista === 'lluvia' ? e.alimento : elegido(e).id))}">${f.nombre}${pasa ? html` ${CALOR}<span class="visually-hidden"> Con más calor del que le conviene</span>` : ''}</button>`; };
+/** ``otros``: los que no traen calor y sí lluvia. */
+export const alimentos = (e, hoy, otros = '') => html`<div class="tb-periodo" role="group" aria-label="Alimento">${(e.chacra?.l ?? []).map((f) => pestana(e, f, hoy))}${otros}</div>`;
+/** Ese alimento tiene hoy, en algún lugar, más calor del que le conviene. */
+export const conCalor = (f, hoy) => pasados(f.momentos[deHoy(f, hoy)]).l.length > 0;
 const mueve = (que, texto, clase, { nombre = '', apagado = false } = {}) => html`<button type="button" class="tb-btn ${clase}" data-mes="${que}" ${nombre ? html`aria-label="${nombre}"` : ''} ${apagado ? html`aria-disabled="true"` : ''}>${texto}</button>`;
 /** El mismo botón al contar y al parar: si fuera otro, al tocarlo se perdería el foco. Las flechas dicen a qué mes llevan. */
 function botones(e, { f, i }, quieto) {

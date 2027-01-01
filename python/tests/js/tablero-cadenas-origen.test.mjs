@@ -392,7 +392,7 @@ test('ninguna vista de la página, con el documento de hoy, habla de nuestro tra
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto|chacra|viaje|reloj)/.test(x))) {
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto|chacra|viaje|lluvia|reloj)/.test(x))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
@@ -692,6 +692,8 @@ test('una vista que el documento nuevo ya no trae lleva a la de los orígenes, y
   const conVia = { caminos: [{ nodo: 'abasto-papa', fecha: '2026-12-31', origenes: [{ lugar: '12', nombre: 'Junín', parte: 40, desvio: 'abierto', viaje: VIAJE, cortes: [{ via: 'PE-22', lugar: '1201', km: '100', desde: '2026-12-30', que: 'Huaico' }] }] }] };
   const d = doc(origen()), con = de('viaje', { ...conVia, nodos: [...d.nodos, nodo('diesel', 'Diésel', [['2026-12-30', 15]], { fuente: { institucion: 'OSINERGMIN', url: 'https://ejemplo.pe/d' } }), nodo('vias', 'Vías', [['2026-12-31', 1]], { fuente: MTC })] });
   assert.deepEqual([con.vista, con.fuentes.diesel?.institucion, con.fuentes.vias], ['viaje', 'OSINERGMIN', con.son[0].vias]); assert.ok(con.son[0].vias);
+  const aviso = (viaje) => /Ver cuánto más gasta un camión/.test(String(pagina(Object.assign(con, { vista: 'origen', viaje }))));
+  assert.deepEqual([aviso(con.viaje), aviso({ l: [{ id: 'papa', origenes: [] }] }), aviso(null)], [true, false, false]); // el botón no lleva a donde no hay vuelta que contar
 });
 test('al entrar datos nuevos, la última semana pasa a ser la nueva, y quien miraba otra sigue en la suya', () => {
   const otra = () => origen((o) => { o.semanas = [...SEMANAS.slice(1), '2027-01-03']; }), con = (mas) => conDocumento({ n: 4, ...mas }, doc(origen()), AHORA);
