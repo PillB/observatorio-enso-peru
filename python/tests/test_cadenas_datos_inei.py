@@ -1,6 +1,6 @@
-"""Los dos informes mensuales del INEI. Las cifras que se esperan se copiaron a mano de los PDF: «Producción nacional» de diciembre, octubre y marzo de 2026, cuadro 1 y sector manufactura;
-«Informe de precios» de enero de 2027, y de noviembre y marzo de 2026, variación porcentual en Lima. Con 40 informes (marzo de 2025 a diciembre de 2026), las 100 cifras fueron iguales a las
-que saca otro lector de PDF (pdftotext)."""
+"""Los dos informes mensuales del INEI. Las cifras que se esperan se copiaron a mano de los PDF: «Producción nacional» de diciembre, octubre, marzo y febrero de 2026, cuadro 1; «Informe de
+precios» de enero de 2027, y de noviembre y marzo de 2026, variación porcentual en Lima. Con 40 informes (marzo de 2025 a diciembre de 2026), las 140 cifras fueron iguales a las que saca otro
+lector de PDF (pdftotext)."""
 
 import json
 from copy import deepcopy
@@ -34,10 +34,11 @@ def _cuentas(cajas):
     return {x["caja"]: {k: v for k, v in x.items() if k not in ("quien", "url", "serie")} for x in cajas}
 
 
-@pytest.mark.parametrize("mes, campo, pesca, industria, pais", [("2026-10", -9.7, -28.7, -13.7, 1.6), ("2026-08", 3.4, -17.3, 18.5, 3.2), ("2026-01", 4.0, -9.6, 0.4, 3.5)])
-def test_la_produccion_es_la_del_mes_y_no_la_de_al_lado(mes, campo, pesca, industria, pais):
-    """Agosto: la industria subió 18,54 %. Pegada a su peso, 24,95, se leía 8,54. Enero no trae la columna de lo que va del año."""
-    assert {x["caja"]: x["valor"] for x in _lee("produccion", mes)} == {"comida": campo, "pesca": pesca, "industria": industria, "pbi": pais}
+@pytest.mark.parametrize("mes, campo, pesca, pais", [("2026-10", (0.1, -9.7), (-23.7, -28.7), (3.0, 1.6)), ("2026-08", (1.4, 3.4), (-20.9, -17.3), (3.3, 3.2)),
+                                                    ("2026-01", (4.8, 4.0), (0.2, -9.6), (3.4, 3.5)), ("2025-12", (4.8, 2.5), (2.9, 0.6), (3.4, 3.8))])
+def test_de_cada_sector_los_doce_meses_y_el_mes_solo(mes, campo, pesca, pais):
+    """En medio va lo que va del año, −29,35 en la pesca de octubre: no es ninguna de las dos. Enero no lo trae. En diciembre el año es los doce meses, y es la última columna."""
+    assert {x["caja"]: (x["valor"], x["delMes"]) for x in _lee("produccion", mes)} == {"comida": campo, "pesca": pesca, "pbi": pais}
 
 
 @pytest.mark.parametrize("mes, valor", [("2026-12", 13.2), ("2026-10", 6.0), ("2026-02", 4.0)])
@@ -48,11 +49,15 @@ def test_la_comida_es_la_de_lima_en_doce_meses(mes, valor):
 
 
 def test_lleva_lo_mismo_que_la_copia_del_banco_y_dice_de_donde_es():
-    """El INEI separa la industria de otra manera. En lo demás, los dos dicen lo mismo."""
+    """El INEI imprime los doce meses; los del BCRP se suman aquí, de su índice. La industria, solo del BCRP."""
     leido = _lee("produccion", "2026-10")
     inei, banco = _cuentas(leido), _cuentas(datos_ultimos.arma(deepcopy(BCRP))["ultimos"])
-    assert (inei.pop("industria")["valor"], banco.pop("industria")["valor"]) == (-13.7, -12.9)
-    assert inei == banco and {x["quien"] for x in leido} == {"INEI"}
+    assert banco.keys() - inei.keys() == {"industria"} and inei == {k: banco[k] for k in inei}
+    assert {x["quien"] for x in leido} == {"INEI"}
+
+
+def test_la_frase_de_la_comida_se_entiende_sola():
+    assert _lee("precios", "2026-12")[0]["dice"] == "En diciembre de 2026, la comida que se compra para la casa costaba en Lima 13,2 % más que un año antes."
 
 
 def test_la_comida_va_en_la_unidad_de_lo_que_se_espera():
@@ -86,12 +91,14 @@ def test_la_lista_de_otra_cosa_no_sirve():
 
 @pytest.mark.parametrize("que, mes, busca, pone, dice", [
     ("produccion", "2026-10", "Nacional: Octubre 2026", "Nacional: Setiembre 2026", "es de 2026-09 y se esperaba 2026-10"),
-    ("produccion", "2026-10", "Primario: Octubre 2026", "Primario: Octubre 2025", "es de 2025-10 y se esperaba 2026-10"),
+    ("produccion", "2026-10", "Nacional: Octubre 2026", "Nacional: Octubre 2025", "es de 2025-10 y se esperaba 2026-10"),
     ("produccion", "2026-10", "Octubre Enero-Octubre", "Enero-Octubre Octubre", "las columnas de siempre"),
+    ("produccion", "2026-10", "Nov 24-Oct 25", "", "las columnas de siempre"), ("produccion", "2026-10", "Nov 24-Oct 25", "Nov 23-Oct 24", "las columnas de siempre"),
+    ("produccion", "2026-01", "Feb 2025-Ene 2026", "Enero-Enero", "las columnas de siempre"), ("produccion", "2025-12", "Enero-Diciembre", "Enero-Noviembre", "las columnas de siempre"),
     ("produccion", "2026-10", "Evolución del Índice Mensual", "Evolución del Indicador", "ya no trae la tabla «Evolución"),
-    ("produccion", "2026-10", "\nPesca 0,74 -28,71 -29,35 -23,67", "", "una cifra de «Pesca» y hay 0"),
-    ("produccion", "2026-10", "\nPesca 0,74 -28,71", "\nPesca 0,74 -2,10 1,00\nPesca 0,74 -28,71", "una cifra de «Pesca» y hay 2"),
-    ("produccion", "2026-10", "\nPesca 0,74 -28,71", "\nPesca 0,74 -128,71", "no es un cambio"),
+    ("produccion", "2026-10", "\nPesca 0,74 -28,71 -29,35 -23,67", "", "un renglón de «Pesca» y hay 0"),
+    ("produccion", "2026-10", "\nPesca 0,74 -28,71", "\nPesca 0,74 -2,10 1,00\nPesca 0,74 -28,71", "un renglón de «Pesca» y hay 2"),
+    ("produccion", "2026-10", "\nPesca 0,74 -28,71", "\nPesca 0,74 -128,71", "no son cambios"),
     ("precios", "2026-10", "Nov.25 - Oct.26", "Oct.25 - Oct.26", "las columnas de siempre"), ("precios", "2026-12", "Ene. - Dic.26", "Ene. - Nov.26", "las columnas de siempre"),
     ("precios", "2026-10", "de Lima Metropolitana", "de la Costa", "ya no trae la tabla «Variación")])
 def test_si_el_inei_cambia_algo_se_detiene_y_dice_que(que, mes, busca, pone, dice):
@@ -116,7 +123,7 @@ def test_del_pdf_se_lee_solo_hasta_donde_hace_falta():
     def hojas():
         yield from LEIDO["produccion"]["2026-10"]["hojas"]
         raise AssertionError("siguió leyendo")
-    assert len(d.produccion(hojas(), d.Salida("x", date(2026, 12, 15), date(2026, 10, 1)))["ultimos"]) == 4
+    assert len(d.produccion(hojas(), d.Salida("x", date(2026, 12, 15), date(2026, 10, 1)))["ultimos"]) == 3
 
 
 # --- La ronda -----------------------------------------------------------------------------------------------------------------
@@ -137,9 +144,18 @@ def _cliente(de_la_red, pedidos=None):
 def test_la_ronda_mira_la_lista_y_baja_el_pdf_solo_para_leerlo():
     pedidos = []
     f = t._comida(_cliente({**LISTAS, "https://www.inei.gob.pe/media/": PDF}, pedidos), HOY)
-    assert f.marca() == "2027-01-01 https://www.inei.gob.pe/media/MenuRecursivo/boletines/precios-al-consumidor-diciembre-2026.pdf" and pedidos == [d.PRECIOS.pagina]
+    assert f.marca() == f"2027-01-01 https://www.inei.gob.pe/media/MenuRecursivo/boletines/precios-al-consumidor-diciembre-2026.pdf {t._cuenta(t.DEL_INEI)}" and pedidos == [d.PRECIOS.pagina]
     sale = f.lee()
     assert [x["valor"] for x in sale["ultimos"]] == [13.2] and (f.id, f.hasta(sale), f.cuantos(sale)) == ("ultimos-precios", "2026-12-01", 1)
+
+
+def test_si_cambia_el_programa_se_vuelve_a_leer_el_mismo_informe(tmp_path, monkeypatch):
+    """El 1 de enero la frase pasó a doce meses, y la ronda siguió con la cifra de un mes: el informe era el mismo."""
+    fuentes = (lambda: t._comida(_cliente(LISTAS), HOY), lambda: t._ultimos(_cliente(LISTAS), tmp_path, HOY))
+    antes = [f().marca() for f in fuentes]
+    assert antes == [f().marca() for f in fuentes] and {x.name for x in t.DEL_INEI} == {"datos_inei.py", "datos_ultimos.py"}
+    monkeypatch.setattr(t, "_cuenta", lambda archivos: "otro programa")
+    assert not {*antes} & {f().marca() for f in fuentes}
 
 
 def test_un_pdf_a_medias_es_otra_forma_y_no_detiene_la_ronda():
@@ -156,12 +172,17 @@ def test_si_el_informe_que_tocaba_no_sale_el_estado_lo_dice(tmp_path):
 
 # --- El respaldo --------------------------------------------------------------------------------------------------------------
 
-BANCO = {"https://estadisticas.bcrp.gob.pe/": json.dumps(BCRP)}
+#: Como responde el BCRP si no se le pide la industria.
+SIN_INDUSTRIA = [i for i, s in enumerate(BCRP["config"]["series"]) if "Manufactura" not in s["name"]]
+RESPALDO = {"config": {"series": [BCRP["config"]["series"][i] for i in SIN_INDUSTRIA]}, "periods": [{"name": p["name"], "values": [p["values"][i] for i in SIN_INDUSTRIA]} for p in BCRP["periods"]]}
+BANCO = {"https://estadisticas.bcrp.gob.pe/": json.dumps(RESPALDO)}
 
 
 def _con_noviembre():
-    doc = deepcopy(BCRP)
-    doc["periods"].append({"name": "Nov.2026", "values": ["2.0", "-3.0", "4.0", "5.0"]})
+    """Como si en noviembre se hubiera producido lo mismo que un año antes."""
+    doc = deepcopy(RESPALDO)
+    antes = next(p["values"] for p in doc["periods"] if p["name"] == "Nov.2025")
+    doc["periods"].append({"name": "Nov.2026", "values": ["0", "0", "0", *antes[3:]]})
     return {"https://estadisticas.bcrp.gob.pe/": json.dumps(doc)}
 
 
@@ -183,9 +204,11 @@ def test_el_banco_no_entra_mientras_lo_que_se_muestra_sirva(tmp_path):
 
 def test_vencido_lo_que_habia_entra_el_banco_y_lo_dice(tmp_path, capsys):
     _deja(tmp_path, "2027-01-31")
-    f = t._ultimos(_cliente(_con_noviembre()), tmp_path, date(2027, 2, 1))
+    pedidos = []
+    f = t._ultimos(_cliente(_con_noviembre(), pedidos), tmp_path, date(2027, 2, 1))
     assert f.marca() == t._ultimos(_cliente(_con_noviembre()), tmp_path, date(2027, 2, 1)).marca()
-    assert {x["caja"]: x["valor"] for x in f.lee()["ultimos"]} == {"comida": 5.0, "pesca": 4.0, "industria": -3.0, "pbi": 2.0}
+    assert {x["caja"]: (x["mes"], x["delMes"], x["quien"][:5]) for x in f.lee()["ultimos"]} == dict.fromkeys(("comida", "pesca", "pbi"), ("2026-11", 0.0, "Banco"))
+    assert len([x for x in pedidos if "bcrp" in x]) == 1, "se le pide una vez en cada ronda"
     assert "::warning::El INEI no dio la producción del mes (www.inei.gob.pe, HTTP 503): va la del BCRP." in capsys.readouterr().out
 
 
@@ -210,8 +233,10 @@ def test_lo_que_vino_con_el_codigo_cuenta_si_la_rama_no_tiene_nada(tmp_path, mon
 def test_lo_que_viene_con_el_codigo_es_lo_que_dicen_los_informes():
     """Para que la caja no quede vacía si las dos fuentes se niegan el primer día."""
     junto = dict.fromkeys(documento.MISMO, [])
-    for nombre, que in (("ultimos", "produccion"), ("ultimos-precios", "precios")):
+    industria = [x for x in datos_ultimos.arma(deepcopy(BCRP))["ultimos"] if x["caja"] == "industria"]
+    for nombre, leido in (("ultimos", _lee("produccion", "2026-10")), ("ultimos-industria", industria), ("ultimos-precios", _lee("precios", "2026-12"))):
         parte = json.loads((t.FIRMADAS / f"{nombre}.json").read_text(encoding="utf-8"))
-        assert _cuentas(parte["ultimos"]) == _cuentas(_lee(que, parte["ultimos"][0]["mes"]))
+        assert _cuentas(parte["ultimos"]) == _cuentas(leido)
         junto = documento.une(junto, parte, nombre)
-    assert [(x["caja"], x["url"][:29]) for x in junto["ultimos"]] == [(x, "https://www.inei.gob.pe/media") for x in ("comida", "pesca", "industria", "pbi", "precios")]
+    de = {x["caja"]: x["url"].split("/")[2] for x in junto["ultimos"]}
+    assert de == {**dict.fromkeys(("comida", "pesca", "pbi", "precios"), "www.inei.gob.pe"), "industria": "estadisticas.bcrp.gob.pe"}

@@ -1,0 +1,17 @@
+{
+ "ultimos": [
+  {
+   "caja": "industria",
+   "valor": -5.2,
+   "unidad": "% en doce meses, contra los doce anteriores",
+   "mes": "2026-10",
+   "delMes": -12.9,
+   "que": "La industria que procesa pescado, azúcar, metales y petróleo",
+   "dice": "En los doce meses hasta octubre de 2026, la industria que procesa pescado, azúcar, metales y petróleo produjo 5,2 % menos que en los doce anteriores. En octubre solo, 12,9 % menos que un año antes.",
+   "quien": "Banco Central de Reserva (BCRP)",
+   "serie": "PN01763AM",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01763AM/html",
+   "vence": "2027-01-31"
+  }
+ ]
+}

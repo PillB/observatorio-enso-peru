@@ -879,6 +879,18 @@ test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con 
   assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
 });
 
+test('los meses cálidos seguidos suman desde su primer mes, y «si acaba» es en los meses que dice el ENFEN', () => {
+  const julio = { mes: '2027-07', meses: 17 }, agosto = { mes: '2027-08', meses: 18 }, diciembre = { mes: '2027-12', meses: 22 };
+  const calido = { desde: '2026-03', hasta: '2026-10', meses: 8, umbral: 0.5, siAcaba: [julio, agosto], siSigue: diciembre, masLargos: { meses: 17, desde: ['1997-04'] }, dice: 'Van 8. Si acaba, 17 o 18; los más largos, 17. Si sigue, 22, y ninguno duró tanto.',
+    fuente: { institucion: 'IGP', url: 'https://ejemplo.pe/icen' }, firma: 'revisión aparte' };
+  const lleva = (x, mas = {}) => ({ calido: { ...calido, ...x }, ...mas }), sinMes = { termina: null, comunicado: { ...dura().comunicado, cita: null } };
+  const enDiciembre = { termina: ['2027-12', '2027-12'], comunicado: { ...dura().comunicado, cita: 'Acabaría en diciembre de 2027.' } }, corto = 'Van 8. Si acaba, 17 o 18; los más largos, 17.';
+  for (const bien of [lleva({}), lleva({ siAcaba: [] }), lleva({ siAcaba: [] }, sinMes), lleva({ siSigue: null, dice: corto }), lleva({ siAcaba: [diciembre], siSigue: null }, enDiciembre)]) assert.doesNotThrow(con(conDura(dura(bien))));
+  noPasaDura('los meses cálidos', lleva({}, sinMes), lleva({ siAcaba: [diciembre] }, enDiciembre), ...[{ hasta: '2026-010' }, { firma: null }, { meses: 9 }, { meses: 9, dice: `${calido.dice} 9` }, { umbral: 0.4 }, { desde: '2026-02' }, { desde: undefined }, { fuente: undefined },
+    { dice: 'Van 8. Si acaba, 17 o 18. Si sigue, más.' }, { dice: 'Van 8. Si acaba, 17 o 118; los más largos, 17. Si sigue, 22.' }, { masLargos: undefined }, { masLargos: { meses: 16 } }, { siAcaba: [agosto] }, { siAcaba: [julio] }, { siAcaba: [agosto, julio] }, { siAcaba: undefined },
+    { siAcaba: [julio, { ...agosto, meses: 17 }] }, { siSigue: undefined }, { siSigue: { mes: '2027-11', meses: 21 }, dice: `${calido.dice} 21` }, { siSigue: null, dice: `${corto.slice(0, -1)}, y ninguno duró tanto.` }, { hasta: '2026-12', meses: 10, dice: `${calido.dice} 10` }].map((x) => lleva(x)));
+});
+
 /** La cadena de El Niño a la gente, con cifras inventadas: seis cajas dicen algo de 2027, el mínimo; el dengue solo trae lo contado, y el combustible viene de afuera. */
 const DE_QUIEN = { quien: 'Uno', fecha: '2026-12-18', url: 'https://ejemplo.pe/uno', cita: 'lo que dijo' };
 const dijo = (valor, mas = {}) => ({ valor, cuando: '2027', unidad: 'u', seguridad: 'media', ...DE_QUIEN, ...mas }), midio = (valor, mas = {}) => dijo(valor, { cuando: '1998', evento: '1997-98', ...mas });
@@ -943,6 +955,36 @@ test('la cadena de El Niño: una flecha dice de dónde sale y no se presenta com
   noEncadena('trae una cifra', suFlecha(0, { texto: 'El mar sube 3 grados' }));
   noEncadena('la misma flecha', suFlecha(2, { de: ['lluvia', 'lluvia'] }), conCadena((x) => { x.flechas.push(tramo('calor', 'salud', 'estudio', 'Con más calor hay más')); }));
   noEncadena('no llega ninguna flecha', conCadena((x) => { x.flechas.splice(0, 1); }));
+});
+
+/** Cómo se adaptan, con hechos inventados: uno de cada clase y de cada grupo. */
+const unHecho = (id, grupo, mas = {}) => ({ id, grupo, hace: 'empresas', clase: 'lo dice', dice: 'Según Uno, cosecharon antes.', cifras: [], fuentes: [DE_QUIEN], ...(grupo === 'otras-veces' ? { cuando: '1998' } : VENCE), ...mas });
+const seAdaptan = () => ({ id: 'nino', firma: 'revisión aparte', hechos: [unHecho('antes', 'haciendo', { caja: 'comida' }),
+  unHecho('arroz', 'haciendo', { hace: 'agricultores', clase: 'encuesta', dice: 'En mayo de 2026 pensaban sembrar 21,2 % menos arroz.', cifras: [{ valor: -21.2, unidad: '%' }] }),
+  unHecho('cuesta', 'cuesta', { dice: 'Según Uno, cuesta más de 100 000 dólares.', cifras: [{ valor: 100000, unidad: 'dólares', masDe: true }] }),
+  unHecho('entonces', 'otras-veces', { clase: 'medido', dice: 'En 1998 salieron 890 mil toneladas; lo usual eran 780 mil.', cifras: [{ valor: 890, unidad: 'mil t' }, { valor: 780, unidad: 'mil t' }] })] });
+const conHechos = (cambia = () => {}) => (d) => { const x = seAdaptan(); cambia(x); d.arrastre = [cadena()]; d.adaptacion = [x]; }, suHecho = (i, mas) => conHechos((x) => Object.assign(x.hechos[i], mas));
+const noSeAdapta = (palabra, ...malos) => malos.forEach((m) => falla('K27', m, palabra));
+
+test('cómo se adaptan: cada hecho dice quién, de dónde sale y hasta cuándo vale, y solo sus números', () => {
+  for (const bien of [conHechos(), (d) => { d.adaptacion = []; }, suHecho(0, { vence: { fecha: '2026-12-21', que: 'hoy' } }), suHecho(0, { caja: undefined }), suHecho(1, { dice: 'En mayo de 2026 pensaban sembrar un área 21,2 % menor.' }), conHechos((x) => { x.hechos = x.hechos.slice(0, 1); }), conHechos((x) => { for (let i = 0; i < 4; i += 1) x.hechos.unshift(unHecho(`otro-${i}`, 'haciendo')); })]) assert.doesNotThrow(con(bien));
+  noSeAdapta('quién lo revisó', conHechos((x) => { x.firma = null; }));
+  noSeAdapta('repite un hecho', conHechos((x) => { x.hechos[1].id = 'antes'; }), conHechos((x) => { x.hechos = []; }), conHechos((x) => { for (let i = 0; i < 5; i += 1) x.hechos.unshift(unHecho(`otro-${i}`, 'haciendo')); }));
+  noSeAdapta('quién lo hace', ...[{ hace: 'gobierno' }, { grupo: 'consejos' }, { dice: ' ' }].map((m) => suHecho(0, m)));
+  noSeAdapta('de dónde sale', ...[undefined, [], [DE_QUIEN, { ...DE_QUIEN, quien: '' }], [{ ...DE_QUIEN, cita: '' }], [{ ...DE_QUIEN, fecha: 'mayo' }], [{ ...DE_QUIEN, url: 'http://ejemplo.pe' }]].map((fuentes) => suHecho(0, { fuentes })));
+  noSeAdapta('las cifras de al lado', suHecho(1, { dice: 'En mayo de 2026 pensaban sembrar 21 % menos arroz.' }), suHecho(1, { dice: 'En mayo de 2026 pensaban sembrar 21,2 % más arroz.' }), suHecho(1, { cifras: [] }), suHecho(0, { cifras: [{ valor: 3, unidad: '%' }] }),
+    suHecho(2, { dice: 'Según Uno, cuesta 100 000 dólares.' }), suHecho(1, { cifras: [{ valor: -21.2, unidad: '' }] }), suHecho(1, { cifras: [{ valor: '-21.2', unidad: '%' }] }), suHecho(3, { cifras: [{ valor: 890, unidad: 'mil t' }, { valor: 890, unidad: 'mil t' }] }));
+  noSeAdapta('ya venció', suHecho(0, { vence: { fecha: '2026-12-20', que: 'ayer' } }), suHecho(0, { vence: undefined }), suHecho(0, { vence: { fecha: '2026-12-31' } }), suHecho(0, { vence: { fecha: 'pronto', que: 'x' } }), suHecho(0, { cuando: '1998' }), suHecho(3, { cuando: undefined }), suHecho(3, VENCE));
+  noSeAdapta('una caja de la cadena que no está', suHecho(0, { caja: 'nadie' }), (d) => { d.adaptacion = [seAdaptan()]; });
+  noSeAdapta('no empieza por lo que ya hacen', conHechos((x) => { x.hechos = x.hechos.slice(2); }), conHechos((x) => { x.hechos.reverse(); }), conHechos((x) => { x.hechos.push(unHecho('tarde', 'haciendo')); }));
+});
+
+test('cómo se adaptan: son hechos y no consejos, y lo que pensaban sembrar no es lo sembrado', () => {
+  for (const consejo of ['conviene esperar', 'convendría esperar', 'deben esperar', 'debería esperar', 'debemos esperar', 'hay que esperar', 'habría que esperar', 'tienen que esperar', 'recomiendan esperar', 'recomendaron esperar', 'aconsejan esperar', 'lo mejor es esperar', 'es mejor esperar']) noSeAdapta('da un consejo', suHecho(0, { dice: `Según Uno, ${consejo}.` }));
+  for (const hecho of ['lo debido ya se pagó', 'salió mejor', 'eran deberes', 'su gremio mantiene que es poco']) assert.doesNotThrow(con(suHecho(0, { dice: `Según Uno, ${hecho}.` })));
+  noSeAdapta('algo que no es', suHecho(0, { dice: 'Cosecharon antes.' }), suHecho(0, { dice: 'Fue poco, Según Uno.' }), suHecho(0, { clase: 'medido' }), suHecho(0, { clase: 'toString' }), suHecho(1, { clase: 'medido' }), suHecho(0, { clase: 'encuesta' }), suHecho(0, { dice: 'Según Uno, sembraron antes.' }), suHecho(0, { dice: 'Según Uno, se sembró antes.' }));
+  falla('K12', suHecho(0, { dice: 'Según Uno, falta aprobarlo.' }), 'habla del trabajo');
+  falla('K12', suHecho(1, { cifras: [{ valor: -21.2, unidad: '%, provisional' }] }), 'habla del trabajo');
 });
 
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
