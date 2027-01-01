@@ -15,18 +15,27 @@ export function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
 
 export function decimalsFor(units) { return units === 'm' ? 1 : units === 'dimensionless' ? 1 : 2; }
 
+/** Armar un formato cuesta unas veinte veces más que usarlo, y ``toLocaleString`` arma uno en cada llamada: el tablero pedía miles por carga. */
+const FORMATOS = new Map();
+export function fmtDecimales(v, min, max) {
+  const clave = `${min}-${max}`;
+  let f = FORMATOS.get(clave);
+  if (!f) FORMATOS.set(clave, f = new Intl.NumberFormat(NUM_LOCALE, { minimumFractionDigits: min, maximumFractionDigits: max }));
+  return f.format(v);
+}
+
 /** Valor con signo explícito y unidad: «+1,37 °C». */
 export function fmtValue(v, units, { sign = true, unit = true, digits } = {}) {
   if (!isNum(v)) return 'N/D';
   const d = digits ?? decimalsFor(units);
-  const n = Math.abs(v).toLocaleString(NUM_LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const n = fmtDecimales(Math.abs(v), d, d);
   const s = v > 0 && sign ? '+' : v < 0 ? '−' : '';
   const u = unit && unitLabel(units) ? ` ${unitLabel(units)}` : '';
   return `${s}${n}${u}`;
 }
 
 export function fmtNumber(v, digits = 0) {
-  return isNum(v) ? v.toLocaleString(NUM_LOCALE, { maximumFractionDigits: digits }) : 'N/D';
+  return isNum(v) ? fmtDecimales(v, 0, digits) : 'N/D';
 }
 
 /** «2026-06» → «junio 2026». */
