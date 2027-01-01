@@ -40,10 +40,11 @@ const porSemana = (v) => `${fmtNumber(v, v < 1 ? 4 : 1)} por 100 000 hab. por se
 const deCrece = (n) => deCambio(crecimiento, n, PERIODO[n], (m) => Boolean(m.serie));
 /** « frente a las cuatro semanas anteriores», si la medida ya es un cambio: «+38 %» solo no dice contra qué. */
 const contraQue = (m) => / frente a .+$/.exec(m.que)?.[0] || '';
+const enSuUnidad = (v, m) => `${cifraDe(m, v)}${m.unidad ? ` ${m.unidad}` : ''}${contraQue(m)}`;
 /** Qué puede mirar una condición. ``lee``: {v, pocos, piso}, con ``v`` nulo si no se sabe, y ``piso`` si es un mínimo que todavía puede subir;
  * ``sirve``: con qué medidas tiene sentido; ``completas``: si solo cuenta semanas completas. */
 const MIRA = {
-  valor: { lee: ({ i, m }) => ({ v: valorDe(m, i), piso: Boolean(m.alMenos) || puedeSubir(i) }), dice: (v, m) => `${cifraDe(m, v)}${contraQue(m)}`, corte: (v, m) => `${cifraDe(m, v)}${contraQue(m)}`, sirve: (m) => m.tipo !== 'nivel' },
+  valor: { lee: ({ i, m }) => ({ v: valorDe(m, i), piso: Boolean(m.alMenos) || puedeSubir(i) }), dice: enSuUnidad, corte: enSuUnidad, sirve: (m) => m.tipo !== 'nivel' },
   tasa: {
     completas: true,
     lee({ i, m, serie, filas }) { const t = reciente(serie, 2), g = gente(m, i, filas); return t.falta || !g ? SIN : { v: CIEN_MIL * t.valor / g }; },
@@ -58,7 +59,7 @@ const MIRA = {
 };
 
 // Que un corte falte por acordar va en docs/tablero/umbrales/semaforo.md y no en la pantalla: a quien lee le basta con que no es oficial.
-const DE_QUIEN = { propuesta: 'un criterio del equipo', acordado: 'un criterio del equipo' };
+const DE_QUIEN = { propuesta: 'un criterio del equipo', provisional: 'un corte provisional del equipo', acordado: 'un criterio del equipo' };
 
 /** Un corte en casos o en camas es del país: 1000 camas libres son pocas para el Perú y muchas para Tacna. En un departamento solo vale lo que no
  * depende de su tamaño: un porcentaje, una tasa o un cambio. */
@@ -127,7 +128,7 @@ function rumboDe(corte, de) {
 }
 /** El color y con qué se explica. ``mejora`` y ``rumbo`` no lo cambian. */
 function explica([color, regla, parcial], corte, de) {
-  return { color, parcial, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno de alerta', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], porque: corte.porque, ojo: corte.ojo || null };
+  return { color, parcial, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno de alerta', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], ...(corte.estado === 'provisional' && { provisional: true }), porque: corte.porque, ojo: corte.ojo || null };
 }
 
 function conCorte(corte, de) {

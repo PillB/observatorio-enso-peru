@@ -19,6 +19,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
 | «Cómo amaneció» | Elegir hasta seis números por tema, solo de los de ese tema, o dejar menos; queda al menos uno ([quitar](../rondas/2026-12-31-quitar-numeros-de-un-tema.md), [agregar](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Indicadores»; para quitar uno, su botón «Quitar»; para agregar, el último puesto |
 | «Cómo amaneció» | Elegir cuánto texto lleva cada número, de «Esencial» (cifra, título y variación) a «Con detalle»; de siempre, «Completo» ([ronda](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Cuánto texto» |
+| Todo el Tablero | Ese mismo nivel vale en cada página, mapa, gráfico y ventana ([ronda](../rondas/2027-01-01-cuanto-texto-en-todo.md)) | «Personalizar», «Cuánto texto»; donde no hay «Personalizar», el control de arriba. En una ventana, «Ver todo el texto» |
 | «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 | «Cómo amaneció» | Elegir cómo se calcula el color de cada tema y cuánto cuenta cada indicador | «Personalizar», «Color de cada tema» |
 
@@ -87,7 +88,7 @@ en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es
 franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
 
 **Para cambiar un corte** se cambia `cortes-gravedad.js`, y nada más. Ahí está el formato. Hoy son una propuesta, y la pantalla lo dice; al acordarlos se pone
-`estado: 'acordado'`. El cambio se ve cuando se publica el sitio.
+`estado: 'acordado'`. El del Chira en Sullana ya lo aceptó el equipo, pero con pocos datos: va con `estado: 'provisional'` y la pantalla lo dice. El cambio se ve cuando se publica el sitio.
 
 - Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar ámbar o rojo, o si el indicador no tiene corte. Si el ámbar ya se cumple y solo falta saber si es rojo, sale en ámbar y dice que podría ser rojo.
 - Lo que tiene corte y no llegó cuenta como dato que falta, aunque la fuente no lo haya mencionado: su tema no puede quedar en verde.
