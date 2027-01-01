@@ -6,46 +6,46 @@ import { enlace } from '../piezas.js';
 import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { fechaCorta, MES, rangoDeDias, sumaDias } from '../tiempo.js';
 import { cabe, caso, racha } from './origen-modelo.js';
+import { conArticulo, nombreDe, nombresDe, quien } from './origen-nombres.js';
 
-const LIMA = '15', SD = 's/d';
-const ARTICULO = { Papa: 'la ', Cebolla: 'la ', Zanahoria: 'la ', Limón: 'el ', Tomate: 'el ' };
+const SD = 's/d';
 export const cien = (v) => (v === null ? SD : `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmtNumber(Math.abs(Math.round(v)))}\u00a0%`);
 const contra = ({ hay, usual }) => (hay === null || !usual ? null : 100 * (hay / usual - 1));
 const t = (v) => (v === null ? SD : toneladas(v));
 
 // --- La respuesta ---------------------------------------------------------------------------------------------------------
 
-/** «los valles de la región Lima», para que no se confunda con la ciudad a la que todo llega. */
-const QUIEN = { [LIMA]: { es: 'los valles de la región Lima', mandan: 'mandaron', suelen: 'suelen' } };
-const quien = (z) => QUIEN[z.lugar] ?? { es: z.nombre, mandan: 'mandó', suelen: 'suele' };
-const nombres = (l) => lista(l.map((z) => (z.lugar === LIMA ? 'la región Lima' : z.nombre)));
 const lapso = (n) => (n === 1 ? 'en la semana' : `en ${['', '', 'dos', 'tres', 'cuatro'][n]} semanas`);
 const parteDe = (z, c) => Math.round((10 * z.falta) / c.faltaron);
 /** «De cada 10 t que faltaron, 9 son de ahí». Con todo el hueco en un solo lugar se dice así. */
 const deCadaDiez = (z, c) => (parteDe(z, c) >= 10 ? 'Todo lo que faltó es de ahí.' : `De cada 10 toneladas que faltaron, ${parteDe(z, c)} son de ahí.`);
-const masDe = (c) => (c.subieron.length ? ` ${c.subieron.length > 1 ? 'Mandaron' : 'Mandó'} más que de costumbre ${nombres(c.subieron.slice(0, 2))}.` : '');
-const llego = (c, que) => `A Lima llegaron ${t(c.hay)} de ${que} ${lapso(c.n)}: ${cien(c.cambio).slice(1)} ${c.cambio < 0 ? 'menos' : 'más'} que lo usual en esta época.`;
+const masDe = (c) => (c.subieron.length ? ` ${c.subieron.length > 1 ? 'Mandaron' : 'Mandó'} más que de costumbre ${nombresDe(c.subieron.slice(0, 2))}.` : '');
+const masOMenos = ({ cambio }) => (cambio === null ? 'no se sabe si más o menos que lo usual' : Math.round(cambio) === 0 ? 'lo usual' : `${cien(cambio).slice(1)} ${cambio < 0 ? 'menos' : 'más'} que lo usual`);
+const llego = (c, que) => `A Lima llegaron ${t(c.hay)} de ${que} ${lapso(c.n)}: ${masOMenos(c)} en esta época.`;
+/** Lo que oye quien no ve la pantalla al cambiar de semana. */
+export const enFrase = (c) => `a Lima llegaron ${t(c.hay)}, ${masOMenos(c)}.`;
 
 const DICE = {
   falta: (c, que) => { const [z] = c.bajaron, q = quien(z); return [`De ${q.es}`, `${q.mandan} ${t(z.hay)} y ${q.suelen} mandar ${t(z.usual)}`, `${llego(c, que)} ${deCadaDiez(z, c)}${masDe(c)}`]; },
   'otro-origen': (c, que) => { const [z] = c.bajaron, q = quien(z); return [`De ${q.es}, y otros lo cubrieron`, `${q.mandan} ${t(z.hay)} y ${q.suelen} mandar ${t(z.usual)}`, `${llego(c, que)}${masDe(c)}`]; },
-  sobra: (c, que) => ['No faltó', `llegó ${cien(c.cambio).slice(1)} más que lo usual`, `${llego(c, que)}${masDe(c)}${c.bajaron.length ? ` Quien más bajó: ${nombres(c.bajaron.slice(0, 1))}, ${t(c.bajaron[0].falta)} menos.` : ''}`],
+  sobra: (c, que) => ['No faltó', `llegó ${masOMenos(c)}`, `${llego(c, que)}${masDe(c)}${c.bajaron.length ? ` Quien más bajó: ${nombresDe(c.bajaron.slice(0, 1))}, ${t(c.bajaron[0].falta)} menos.` : ''}`],
   igual: (c, que) => ['Llegó lo de siempre', 'y de los mismos lugares', llego(c, que)],
   'sin-dato': (c) => ['No se sabe', `falta el dato de una semana entera`, `El mercado no reportó todos los días ${lapso(c.n)}: el total quedaría corto.`],
 };
 /** La respuesta en tres partes: el titular, su cifra y el total. Las tres salen de la cuenta. */
 export const respuesta = (c, alimento) => DICE[caso(c)](c, alimento.toLowerCase());
+const laPregunta = (alimento) => html`<h2 class="cad-pregunta">¿De dónde dejó de llegar ${conArticulo(alimento)}?</h2>`;
 export function dicho(c, alimento) {
   const [grande, cifra, resto] = respuesta(c, alimento);
-  return html`<h2 class="cad-pregunta">¿De dónde dejó de llegar ${ARTICULO[alimento] ?? ''}${alimento.toLowerCase()}?</h2><p class="cad-respuesta"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-resto">${resto}</p>`;
+  return html`${laPregunta(alimento)}<p class="cad-respuesta"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-resto">${resto}</p>`;
 }
+/** Un paso de la historia, en el mismo lugar que la respuesta. */
+export const contado = (paso, k, total, alimento) => html`${laPregunta(alimento)}<p class="cad-respuesta"><strong>${paso.titulo}</strong> <small>${k + 1} de ${total}</small></p><p class="cad-resto cad-paso">${paso.texto}</p>`;
 
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
 
 const dif = (x) => (x.hay === null || x.usual === null ? SD : x.demas > 0 ? `+${fmtNumber(x.demas)}` : x.falta > 0 ? `−${fmtNumber(x.falta)}` : '0');
 const n = (v) => (v === null ? SD : fmtNumber(v));
-/** «Lima» es la ciudad a la que llega todo, un departamento que siembra y una provincia: cada vez se dice cuál. */
-export const nombreDe = (x) => (x.resto ? 'Otras, o sin decir cuál' : x.lugar === LIMA ? 'Región Lima' : x.lugar === '1501' ? 'Lima (provincia)' : x.nombre);
 const leido = (x) => `${nombreDe(x)}: ${t(x.hay)}, suele mandar ${t(x.usual)}`;
 const cifras = (x) => html`<span class="cad-hay">${n(x.hay)}</span><span class="cad-de"><i>de </i>${n(x.usual)}</span><span class="cad-dif${x.falta > x.demas ? ' cad-menos' : ''}">${dif(x)}</span>`;
 const boton = (x, puesta, abre) => html`<button type="button" data-toma="${x.lugar}" aria-pressed="${String(x.lugar === puesta)}" ${abre === undefined ? '' : html`aria-expanded="${String(abre)}"`} aria-label="${leido(x)}"><b>${nombreDe(x)}</b>${cifras(x)}</button>`;
@@ -61,7 +61,7 @@ function porZona(tomas) {
   for (const x of tomas) van.set(x.depto, [...(van.get(x.depto) ?? []), x]);
   return [...van];
 }
-export const filas = (c, puesta) => html`<div class="cad-lista"><p class="cad-cab" aria-hidden="true"><b>De norte a sur</b><span>Mandó</span><span>Suele</span><span>Diferencia, t</span></p><ol class="cad-tomas" aria-label="De dónde llega, de norte a sur">${porZona(c.tomas).map(zona(c, puesta))}</ol></div>`;
+export const filas = (c, puesta) => html`<div class="cad-lista"><p class="cad-cab" aria-hidden="true"><b>De norte a sur</b><span>Mandó, t</span><span>Suele</span><span>Diferencia</span></p><ol class="cad-tomas" aria-label="De dónde llega, de norte a sur">${porZona(c.tomas).map(zona(c, puesta))}</ol></div>`;
 
 // --- Los tubos ------------------------------------------------------------------------------------------------------------
 
@@ -83,7 +83,7 @@ const contraEl = (hoy, antes, que) => { const v = hoy / antes; return v >= 2 ? `
 export function comparado(nodo, fecha) {
   const en = new Map(nodo.serie), hoy = en.get(fecha), usual = fecha === nodo.hoy.fecha ? nodo.normal?.valor : null, antes = en.get(sumaDias(fecha, -364));
   if (!hoy || !(usual || antes)) return '';
-  return usual ? contraEl(hoy, usual, 'lo usual en esta época') : contraEl(hoy, antes, 'un año antes');
+  return usual ? contraEl(hoy, usual, 'lo usual en esta época') : contraEl(hoy, antes, 'lo de un año antes');
 }
 const delKilo = ({ reciente: r }) => html`<b>${soles(r.valor)}</b><span>${r.variedad}, el kilo, ${fechaCorta(r.fecha)}</span><span>hace cuatro semanas, ${soles(r.antes.valor)}</span>`;
 function precioDe(nodo, fecha) {
@@ -100,7 +100,9 @@ export function despues({ hoy, reciente: r }) {
 
 /** Lo que creemos que influye, como pregunta y con su cifra si ya se lee. Ninguna flecha: todavía no se sabe. */
 const PREGUNTA = { calor: '¿Fue el calor?', lluvia: '¿La lluvia?', vias: '¿Las vías cerradas?', diesel: '¿El diésel?' };
-const medido = ({ nodo: x }) => (x.hoy.valor === null ? 'Sin dato todavía' : `${x.nombre}: ${x.hoy.valor.toLocaleString('es')}\u00a0°C, estimado${x.normal ? `; lo usual, ${x.normal.valor.toLocaleString('es')}` : ''}`);
+const grados = (v) => `${v.toLocaleString('es')}\u00a0°C`;
+/** La cifra lleva su fecha: al mirar octubre, lo de diciembre no es de octubre. */
+const medido = ({ nodo: x }) => (x.hoy.valor === null ? 'Sin dato todavía' : `${x.nombre}, semana al ${fechaCorta(x.hoy.fecha)}: ${grados(x.hoy.valor)}, estimado${x.normal ? `; lo usual, ${grados(x.normal.valor)}` : ''}`);
 export const sinMedir = (enlaces) => html`<div class="cad-falta"><p><b>Lo que todavía no está medido</b></p><ul>${enlaces.map((e) => html`<li title="${e.frase}"><i aria-hidden="true"></i><span><b>${PREGUNTA[e.de] ?? e.nodo.nombre}</b> ${medido(e)}</span></li>`)}</ul></div>`;
 
 // --- Semana por semana ----------------------------------------------------------------------------------------------------
@@ -141,7 +143,7 @@ function viene(p) {
 /** ``x``: el lugar elegido o el total de Lima. ``botones``: los que mueven las semanas. ``p``: el pronóstico del precio, si hay uno que se pueda mostrar. */
 export function tiempo({ x, precio, fechas, i, n: cuantas, desde, botones, p }) {
   const todas = conLoQueViene(fechas), ancho = todas.length * 10;
-  return html`<div class="cad-tiempo"><p class="cad-rotulo"><b>${nombreDe(x)}</b><small>${n(x.serie[i])} t en la última semana; suele ser ${n(x.usual[i])}${racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : ''}</small></p>${dibujo(columnas(x, fechas, i, cuantas), ancho, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
+  return html`<div class="cad-tiempo"><p class="cad-rotulo"><b>${nombreDe(x)}</b><small>${t(x.serie[i])} en la semana al ${fechaCorta(fechas[i])}; suele ser ${t(x.usual[i])}${racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : ''}</small></p>${dibujo(columnas(x, fechas, i, cuantas), ancho, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
     <p class="cad-rotulo"><b>Precio al por mayor en Lima</b><small>índice de todas las variedades; ${comparado(precio, fechas[i]) || SD}</small></p>${dibujo(linea(precio, fechas, i, p), ancho, 'Precio al por mayor en las mismas semanas.')}
     <div class="cad-botones">${botones}</div><div class="cad-regla">${meses(todas)}<input type="range" name="semana" aria-label="Semana" min="${desde}" max="${fechas.length - 1}" value="${i}" aria-valuetext="${semanaDe(fechas, i, cuantas)}"></div>
     <p class="cad-viene">${viene(p)}</p></div>`;
@@ -149,6 +151,6 @@ export function tiempo({ x, precio, fechas, i, n: cuantas, desde, botones, p }) 
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------
 
-const renglon = (x) => html`<tr><th scope="row">${nombreDe(x)}${x.enDepto ? html` <small>${x.enDepto === 'Lima' ? 'región Lima' : x.enDepto}</small>` : ''}${x.son?.length ? html` <small>${lista(x.son)}</small>` : ''}</th><td>${n(x.hay)}</td><td>${n(x.usual)}</td><td>${dif(x)}</td></tr>`;
+const renglon = (x) => html`<tr><th scope="row">${nombreDe(x)}${x.enDepto ? html` <small>${x.depto === '15' ? 'región Lima' : x.enDepto}</small>` : ''}${x.son?.length ? html` <small>${lista(x.son)}</small>` : ''}</th><td>${n(x.hay)}</td><td>${n(x.usual)}</td><td>${dif(x)}</td></tr>`;
 export const tabla = (c) => html`<table class="tb-tabla cad-tabla"><thead><tr><th scope="col">Lugar</th><th scope="col">Mandó (t)</th><th scope="col">Suele mandar (t)</th><th scope="col">Diferencia (t)</th></tr></thead><tbody>${c.tomas.map(renglon)}</tbody></table>`;
 export const fuente = (nodo) => html`Fuente: ${enlace(nodo.fuente.url, nodo.fuente.institucion)}`;
