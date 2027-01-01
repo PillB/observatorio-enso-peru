@@ -698,10 +698,15 @@ const anio = (ano, cambia = {}) => { const l = LLUVIA[ano], s = l[2] + l[3] + l[
 const deLluvia = () => {
   const vacio = Array(12).fill(null), FRASE = 'Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.';
   const ahora = (cambia = {}) => ({ ano: 2026, lluvia: [5, 15, 40, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [40, 100, 170, 190], cosecha: vacio, usual: vacio, hasta: '2026-12-20', apuesta: null, ...cambia });
-  const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
+  const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, desde: 2007, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
     secos: { anos: 16, semanas: [...Array(17).fill(200), 318] }, ahora: ahora(), fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe' }, ...cambia });
   return { FRASE, ahora, limon };
 };
+test('«las seis veces» dice desde qué año se miró, y ningún año dibujado es de antes', () => {
+  const { FRASE, limon } = deLluvia(), pon = (x) => (d) => { d.repeticiones = [limon(x)]; };
+  assert.doesNotThrow(con(pon({})));
+  [{ desde: undefined }, { desde: 2001 }, { desde: 2009, frase: FRASE.replace('desde 2007', 'desde 2009') }].forEach((malo) => falla('K15', pon(malo), 'desde cuándo se miró'));
+});
 test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a todos y el que corre no se adelanta', () => {
   const { FRASE, ahora, limon } = deLluvia();
   const precio = (cambia = {}, ...mas) => ({ pide: 4, soles: '2026-11', frase: 'En 2012 y 2017 llovió y el limón costó 5.', fuente: { institucion: 'EMMSA', url: 'https://ejemplo.pe' }, anos: [[2012, 5], [2013, 3], [2017, 11], ...mas].map(([ano, soles]) => ({ ano, soles })), ...cambia });

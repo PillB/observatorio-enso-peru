@@ -4,7 +4,7 @@ import { html } from '../../lib/dom.js';
 import { MES_CORTO } from '../../lib/format.js';
 import { conMas, mesDe } from './chacra-dice.js';
 import { deViva, enElBoton, laTablaDeViva, siDurara, suLargo } from './dura-dice.js';
-import { deMas, enElEje, hastaDonde, suParte } from './dura-modelo.js';
+import { deMas, enElEje, hastaDonde, suParte, suPasa } from './dura-modelo.js';
 import { banda } from './viaje-vistas.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString(), n2 = (v) => (Math.round(v * 100) / 100).toString();
@@ -67,9 +67,9 @@ export function calor(m, de, c, va, mide) {
   const mucho = Math.max(...m.caminos.flatMap(de));
   return tira(m, va, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / mucho, { ...mide, clase: 'dur-tibia', bajo: 'dur-fresca', cifra: mide.ancha ? conMas : (v) => conMas(v).replace('+', '') });
 }
-/** Lo que costó de más la comida en un año que ya pasó: es el mismo en los tres caminos. */
+/** Lo que costó de más la comida en un año que ya pasó: es el mismo en los tres caminos. De 5 en 5: lo usual son pocos años, y quitar uno mueve algún mes en 10. */
 export const loCaro = (m, { meses: l }, va, mide) => tira(m, va, l, (i) => l[i] / Math.max(...l.map(Math.abs)), { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
-const conSigno = (v, ancha) => `${v < -0.5 ? '−' : v >= 0.5 && ancha ? '+' : ''}${Math.round(Math.abs(v))}`;
+const deA5 = (v) => Math.round(Math.abs(v) / 5) * 5, conSigno = (v, ancha) => (deA5(v) ? `${v < 0 ? '−' : ancha ? '+' : ''}${deA5(v)}` : '0');
 
 // --- De la siembra a la cosecha -----------------------------------------------------------------------------------------------------
 
@@ -88,7 +88,7 @@ function tuboDe(m, f, s, va, { alto, mayor }) {
   const de = [s.siembra, s.cosecha].map((ym) => (enElEje(m, ym) + 0.5) * MES), ancho = Math.max(4, (LLENO * s.parte) / mayor), a = Math.max(de[0], enElEje(m, s.riesgo[0]) * MES), b = Math.max(a + 1, Math.min(de[1], (enElEje(m, s.riesgo[1]) + 1) * MES));
   const lleva = (x) => Math.max(0, Math.min(1, (x - a) / (b - a))), nada = () => 0, hasta = (v) => (x) => v * lleva(x), parte = (v) => entreDos(va, (c) => v(suParte(f, s, c)));
   const trozo = (clase, v) => (v > 0.004 ? html`<path class="${clase}" d="${baja(de, ancho, alto, nada, hasta(v))}"/>` : '');
-  return html`<path class="${suParte(f, s, va.a) ? 'dur-hay' : 'dur-segun'}" d="${baja(de, ancho, alto, nada, () => 1)}"/>${trozo('dur-pasa', parte((x) => (x?.pasa ?? 0) / 100))}${trozo('dur-papel', parte((x) => pierde(x, 'mas')))}${trozo('dur-quiza', parte((x) => pierde(x, 'mas')))}${trozo('dur-menos', parte((x) => pierde(x, 'menos')))}`;
+  return html`<path class="${suParte(f, s, va.a) ? 'dur-hay' : 'dur-segun'}" d="${baja(de, ancho, alto, nada, () => 1)}"/>${trozo('dur-pasa', parte((x) => suPasa(s, x)))}${trozo('dur-papel', parte((x) => pierde(x, 'mas')))}${trozo('dur-quiza', parte((x) => pierde(x, 'mas')))}${trozo('dur-menos', parte((x) => pierde(x, 'menos')))}`;
 }
 export function tubos(m, f, va, { tubos: alto }) {
   const mayor = Math.max(...f.siembras.map((s) => s.parte));
@@ -106,20 +106,25 @@ function segun(f, c) {
 /** En cuántos meses seguidos cabe el letrero. */
 const CABE = { larga: 3, corta: 5 };
 /** Es lo mismo en los tres caminos: va una sola vez, a todo el alto. */
-const delVerano = (f, c, { letra, corta }, alto) => { const l = segun(f, c); return {
-  dibujo: l.map((z) => html`<rect class="dur-segun" x="${z.desde * MES + 3}" y="2" width="${(z.hasta - z.desde) * MES - 6}" height="${n1(alto - 4)}"/>`),
-  rotulos: l.filter((z) => z.hasta - z.desde >= CABE[corta ? 'corta' : 'larga']).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">${corta ? 'según este verano' : 'según el calor de este verano'}</text>`),
-}; };
-function renglon(f, c, { k, letra, fila }) {
-  const y = k * fila, hay = f.cosechas.map((s, i) => ({ s, i, x: s && suParte(f, s, c) })).filter(({ x }) => x);
+function delVerano(f, c, { letra, corta }, alto) {
+  const l = segun(f, c);
   return {
-    dibujo: html`${hay.map(({ s, i, x }) => html`<rect class="dur-pasa dur-celda" fill-opacity="${n2(Math.min(0.75, (deMas(s, x) / 100) * 0.7 + (deMas(s, x) ? 0.08 : 0)))}" x="${i * MES + 3}" y="${n1(y + 2)}" width="${MES - 6}" height="${n1(fila - 4)}"/>`)}`,
-    rotulos: html`${hay.map(({ s, i, x }) => html`<text class="dur-cifra ${deMas(s, x) ? 'dur-c-fuerte' : 'dur-nada'}" x="${en(i + 0.5)}" y="${n1(y + fila / 2 + letra * 0.35)}" text-anchor="middle">${x.pasa}</text>`)}`,
+    dibujo: l.map((z) => html`<rect class="dur-segun" x="${z.desde * MES + 3}" y="2" width="${(z.hasta - z.desde) * MES - 6}" height="${n1(alto - 4)}"/>`),
+    rotulos: l.filter((z) => z.hasta - z.desde >= CABE[corta ? 'corta' : 'larga']).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">${corta ? 'según este verano' : 'según el calor de este verano'}</text>`),
+  };
+}
+/** Una casilla por cosecha, con su cifra: más encendida mientras más pasa de lo de un año cualquiera. ``cuales``: las que van en este renglón. */
+function renglon(f, c, cuales, { y, alto, letra }) {
+  const hay = f.cosechas.map((s, i) => ({ s, i, x: s && suParte(f, s, c) })).filter(({ s, x }) => x && cuales(s)), fuerza = (v) => n2(v ? Math.min(0.75, (v / 100) * 0.7 + 0.08) : 0);
+  return {
+    dibujo: hay.map(({ s, i, x }) => html`<rect class="dur-pasa dur-celda" fill-opacity="${fuerza(deMas(s, x))}" x="${i * MES + 3}" y="${n1(y + 2)}" width="${MES - 6}" height="${n1(alto - 4)}"/>`),
+    rotulos: hay.map(({ s, i, x }) => html`<text class="dur-cifra ${deMas(s, x) ? 'dur-c-fuerte' : 'dur-nada'}" x="${en(i + 0.5)}" y="${n1(y + alto / 2 + letra * 0.35)}" text-anchor="middle">${x.pasa}</text>`),
   };
 }
 /** Un alimento: cada cosecha con lo que se espera y, debajo y con la misma letra, con el camino elegido. */
 export function cosechas(m, f, c, va, mide, puesto) {
-  const l = c.base ? [c] : [m.base, c], alto = 2 * mide.fila, r = [delVerano(f, c, mide, alto), ...l.map((x, k) => renglon(f, x, { ...mide, k: l.length > 1 ? k : 0.5 }))];
+  const l = c.base ? [c] : [m.base, c], alto = 2 * mide.fila, suyo = (k) => ({ ...mide, y: k * mide.fila, alto: mide.fila }), entero = { ...mide, y: 0, alto };
+  const r = [delVerano(f, c, mide, alto), renglon(f, c, (s) => s.decidida, entero), ...l.map((x, k) => renglon(f, x, (s) => !s.decidida, l.length > 1 ? suyo(k) : entero))]; // lo que ya se decidió es uno solo
   return html`<li class="dur-alimento"><button type="button" class="dur-quien" data-cosecha="${f.alimento}" aria-pressed="${String(f === puesto)}">${f.nombre}</button><span class="dur-con" aria-hidden="true">${l.map((x) => html`<span>${siDurara(m, x).replace(/^Con /, '').toLowerCase()}</span>`)}</span><div>${franja(m, va, alto, r.map((x) => x.dibujo), { rotulos: r.map((x) => x.rotulos), dice: l.map((x) => deViva(m, f, x)).join(' ') })}</div></li>`;
 }
 

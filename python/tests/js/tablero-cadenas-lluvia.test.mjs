@@ -10,7 +10,7 @@ const doce = (v, mas = {}) => Array.from({ length: 12 }, (_, m) => mas[m + 1] ??
 const anio = (ano, semanas, ago, set, mas = {}) => ({ ano, lluvia: [5, 10, 100, 200, 100, 0, 30, 0, 0, 0, 0, 0, 0, 0], semanas, cosecha: doce(20, { 8: ago, 9: set }), usual: doce(20), ...mas });
 const AHORA = { ano: 2027, lluvia: [200, 390, ...NADA], semanas: [], suma: 0, completa: false, cosecha: NADA, usual: doce(20), hasta: '2026-12-27', apuesta: null };
 const R = { id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', frase: 'Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.',
-  lugar: '2006', nombre: 'Sullana', zona: 'Piura', umbral: 400, mesesDeLluvia: [1, 4], secos: { anos: 16, semanas: [16, 58, 60, 300] }, ahora: AHORA,
+  lugar: '2006', nombre: 'Sullana', zona: 'Piura', umbral: 400, desde: 2007, mesesDeLluvia: [1, 4], secos: { anos: 16, semanas: [16, 58, 60, 300] }, ahora: AHORA,
   anos: [anio(2008, [7, 20, 500], 12, 10), anio(2012, [30, 40, 600], 15, 15, { lluvia: [0, 2, 100, 300, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0] }), anio(2017, [10, 11, 800], 5, 5), anio(2023, [2, 3, 450], 18, 12)],
   fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe/l' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe/c' } };
 const SON = [{ id: 'papa', nombre: 'Papa' }, { id: 'limon', nombre: 'Limón' }];

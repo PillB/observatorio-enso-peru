@@ -305,7 +305,7 @@ Sale de `repeticiones` ([contrato.md](contrato.md), K15; [metodos.md](metodos.md
 * **La regla va como la firmaron, sin porcentaje.** A la derecha de cada año va cuánto hubo de menos en miles de toneladas: es lo de ese año, no lo que se espera.
 * **Noviembre y diciembre van claros** porque no entran en la suma. En 2026 cayeron 593 mm en esos dos meses: con 400 en el título, 4 de 6 lectores de prueba creyeron que la
   raya ya había pasado. Por eso la frase dice primero de qué año son y que no entran, y cada fila lleva bajo esas barras el año anterior.
-* **También faltó un año de poca lluvia.** En 2013, con 80 mm, faltó tanto como en 2008. La frase viene firmada (`secos.frase`) y no sale si los datos dejan de sostenerla.
+* **También faltó en dos años de poca lluvia,** 2000 y 2013, tanto como en los más suaves de los seis. 2000 es de antes de la lluvia que se dibuja, y se dice igual. La frase viene firmada (`secos.frase`) y no sale si los datos dejan de sostenerla.
 * **El tubo es lo usual de cada mes**, y por eso es recto: la cosecha cambia mucho de un mes a otro y eso no es noticia.
 * **En 2017 la cosecha ya venía baja antes de la lluvia**, y la fila lo dice: no todo lo que hubo de menos ese año empezó con ella. Sale en cualquier año con todos los meses de enero a julio
   por debajo de 85 % de lo usual; hoy, solo en 2017. En la fila de este año no: en noviembre y diciembre de 2026 ya había llovido fuerte. No se sabe por qué venía baja, y la fila no lo dice.

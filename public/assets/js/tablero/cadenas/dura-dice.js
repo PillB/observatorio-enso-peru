@@ -3,7 +3,7 @@ import { html } from '../../lib/dom.js';
 import { mesDe } from './chacra-dice.js';
 import { deMesAMes, menos } from './casos-dice.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { quePasan, suLima, suParte } from './dura-modelo.js';
+import { quePasan, suLima, suParte, suTotal } from './dura-modelo.js';
 
 const entre = ([a, b]) => (a === b ? `en ${mesDe(a)}` : `entre ${mesDe(a)} y ${mesDe(b)}`);
 /** «en julio o agosto», para el botón. */
@@ -31,19 +31,18 @@ export function segunda(m, c) {
   if (!f) return '';
   return html`De cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>, solo por el calor.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
 }
-const kilos = (l) => { const n = Math.round(l.reduce((s, x) => s + x.manda, 0)); return n < 1 ? 'menos de 1' : `${n}`; };
+/** El tope del camino que no termina: qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y solo sale en ese camino. */
+export const tope = (m, c) => (c.termina ? '' : m.l.map((f) => f.lima?.tope?.frase).find(Boolean) ?? '');
 /** Los que más mandan, con su nombre, y cuántos más son. */
 const NOMBRES = 3;
 const quienes = (l) => (l.length > NOMBRES + 1 ? `${l.slice(0, NOMBRES).map((x) => x.nombre).join(', ')} y ${l.length - NOMBRES} lugares más` : lista(l.map((x) => x.nombre)));
-const mandan = (l) => `${quienes(l)} (${kilos(l)} de cada 100\u00a0kg que llegan a Lima)`;
-/** El tope del camino que no termina: qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y solo sale en ese camino. */
-export const tope = (m, c) => (c.termina ? '' : m.l.map((f) => f.lima?.tope?.frase).find(Boolean) ?? '');
-/** En qué lugares haría más calor del que le conviene, con lo que se espera y en el camino elegido. */
+const alAno = (n) => `${n < 1 ? 'menos de 1' : n}`;
+/** Cuánto de lo que Lima recibe en el año vendría de donde haría más calor del que le conviene, y de dónde: con lo que se espera y en el camino elegido. */
 export function donde(m, f, c) {
-  const a = quePasan(f, m.base), b = quePasan(f, c), con = siDurara(m, m.base), si = siDurara(m, c);
-  if (!b.length) return `En ningún lugar haría calor de más${c.base ? '' : `, ni ${minuscula(con)} ni ${minuscula(si)}`}.`;
-  if (c.base) return `${con}, haría calor de más en ${mandan(b)}.`;
-  return `${con}, haría calor de más en ${a.length ? `${kilos(a)} de cada 100\u00a0kg` : 'ningún lugar'}. ${si}, en ${mandan(b)}.`;
+  const l = quePasan(f, c), con = siDurara(m, m.base), si = siDurara(m, c), espera = `${con}, ${alAno(suTotal(f, m.base))} de cada 100\u00a0kg del año`;
+  if (!l.length) return `En ningún lugar haría calor de más${c.base ? '' : `, ni ${minuscula(con)} ni ${minuscula(si)}`}.`;
+  const cola = ` vendría${suTotal(f, c) > 1 ? 'n' : ''} de donde haría calor de más: ${quienes(l)}.`;
+  return c.base ? espera + cola : `${espera}. ${si}, ${alAno(suTotal(f, c))}${cola}`;
 }
 const DE = { siembra: ['Sembrada en', 'Se siembra'], flor: ['Florece en', 'Florece'] };
 export const suComienzo = ({ de }) => DE[de][1];
@@ -57,5 +56,5 @@ export function loSuyo(f, s, c) {
 }
 const suVerano = (s) => `del verano de ${s.riesgo[1].slice(0, 4)}`;
 /** Un alimento entero, para quien no ve el dibujo. */
-export const deViva = (m, f, c) => `${f.nombre}, de cada 100\u00a0kg de cada cosecha, cuántos vendrían de donde haría calor de más. ${siDurara(m, c)}: ${f.cosechas.filter(Boolean).map((s) => `${mesDe(s.cosecha)}, ${suParte(f, s, c)?.pasa ?? `según el calor ${suVerano(s)}`}`).join('; ')}.`;
+export const deViva = (m, f, c) => `${f.nombre}, de cada 100\u00a0kg que llegan a Lima en cada mes de cosecha, cuántos vendrían de donde haría calor de más. ${siDurara(m, c)}: ${f.cosechas.filter(Boolean).map((s) => `${mesDe(s.cosecha)}, ${suParte(f, s, c)?.pasa ?? `según el calor ${suVerano(s)}`}`).join('; ')}.`;
 export const laTablaDeViva = (m) => `De cada 100 posibilidades, cuántas de que El Niño siga, y cuántas de que siga fuerte: ${m.tabla.map((x) => `${mesDe(x.mes)}, ${x.calida} y ${x.fuerte}`).join('; ')}.`;
