@@ -96,18 +96,22 @@ def test_un_seco_en_que_falto_justo_lo_mismo_que_en_el_menor_tambien_cuenta():
     assert x._lo_que_dice(con_lluvia, [{"ano": a, "hay": hay, "usual": 10} for a, hay in ((2009, 8.1), (2013, 8.0), (2019, 3.0))]) == [20, 50, 3, 2013, 20, 2019, 70]
 
 
-def test_lo_que_llovio_antes_se_dice_este_ano_y_el_siguiente_ya_no(tmp_path):
-    """Noviembre y diciembre: 9 semanas de 3 mm son 27. En 2026 llueve 60 por semana: 480 en las ocho que se saben. En 2028 lo más alto ya es lo de 2026, y la frase sobra."""
-    lluvia = {d: 60.0 if (d.year, d.month > 10) == (2026, True) else 3.0 for d in _lluvia(hasta=date(2027, 12, 27))}
-    ruta = _fijo(tmp_path, mm=[v for d, v in lluvia.items() if d <= ULTIMA], mojados=(2008, 2012))
-    def antes(anio, mm):
-        return x._antes(x.Lluvia(mm, max(mm)), json.loads(ruta.read_text(encoding="utf-8")), anio)
-    hoy = {d: v for d, v in lluvia.items() if d <= ULTIMA}
-    assert antes(2027, hoy) == {"desde": 1998, "mayor": 27, "frase": "Desde 1998, esos dos meses no habían pasado de 30 mm."}
-    assert antes(2028, lluvia) == {"desde": 1998, "mayor": 540, "frase": None}
-    assert antes(2027, dict.fromkeys(hoy, 3.0))["frase"] is None, "si este año no llovió más, tampoco"
-    moja_otra_vez = {d: 60.0 if (d.year, d.month > 10) == (2027, True) else v for d, v in lluvia.items()}
-    assert antes(2028, moja_otra_vez) == {"desde": 1998, "mayor": 540, "frase": None}, "si llueve dos años seguidos, lo de antes ya no fue poco"
+def _con_finales(**de):
+    """3 mm cada semana y, en noviembre y diciembre de los años que se pidan, lo que se pida: 9 semanas de 3 son 27."""
+    return {d: de.get(f"de{d.year}", 3.0) if d.month > 10 else 3.0 for d in _lluvia(hasta=date(2027, 12, 27))}
+
+
+@pytest.mark.parametrize(("anio", "llueve", "mayor", "sale"), [
+    (2027, {"de2026": 60.0}, 27, True),
+    (2027, {}, 27, False),  # este año no llovió más que antes
+    (2028, {"de2026": 60.0}, 540, False),  # lo más alto ya es lo de 2026
+    (2028, {"de2026": 60.0, "de2027": 60.0}, 540, False),  # llueve dos años seguidos: lo de antes ya no fue poco
+])
+def test_lo_que_llovio_antes_se_dice_este_ano_y_el_siguiente_ya_no(tmp_path, anio, llueve, mayor, sale):
+    fijo = json.loads(_fijo(tmp_path).read_text(encoding="utf-8"))
+    mm = {d: v for d, v in _con_finales(**llueve).items() if d.year < anio}
+    dice = x._antes(x.Lluvia(mm, max(mm)), fijo, anio)
+    assert (dice["desde"], dice["mayor"], dice["frase"] == fijo["antes"]["frase"], dice["frase"] is None) == (1998, mayor, sale, not sale)
 
 
 def test_lo_usual_mira_solo_tres_anos_a_cada_lado():
