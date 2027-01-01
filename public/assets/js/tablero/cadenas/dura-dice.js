@@ -11,7 +11,7 @@ const loQueSeEspera = ({ termina, fin }) => (termina ? html`Se espera que El Ni�
 /** Lo mismo con cualquier camino: son las posibilidades de El Niño y no las del botón. Van las dos, la de que siga y la de que siga fuerte: con la segunda sola, parece que pasar de agosto fuera casi imposible. */
 export function titular(m) {
   const { mes, calida, fuerte } = m.tabla.at(-1);
-  return html`${loQueSeEspera(m)} <span class="dur-posible">En ${mesDe(mes)}, <strong>${calida} posibilidades de 100</strong> de que siga y <strong>${fuerte}</strong> de que siga fuerte.</span>`;
+  return html`${loQueSeEspera(m)} <span class="dur-posible" data-desde="1">En ${mesDe(mes)}, <strong>${calida} posibilidades de 100</strong> de que siga y <strong>${fuerte}</strong> de que siga fuerte.</span>`;
 }
 /** «hasta noviembre», «todo 2027». */
 export const suLargo = (m, c) => (c.termina ? `hasta ${mesDe(c.termina)}` : `todo ${m.ano}`);

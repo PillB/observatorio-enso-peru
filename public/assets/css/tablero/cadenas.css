@@ -106,6 +106,7 @@
 [data-subpestana=cadenas] .cad-ver { min-height: 24px; padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 [data-subpestana=cadenas] .cad-clave { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; font-size: 0.82rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cad-clave small { font-size: inherit; }
 [data-subpestana=cadenas] .cad-clave i { display: inline-block; width: 1.5em; height: 0.8em; margin-right: 0.35em; border: 1px solid var(--cad-vidrio); border-radius: 2px; vertical-align: -0.05em; }
 [data-subpestana=cadenas] .cad-c-hay { background: var(--cad-hay); }
 [data-subpestana=cadenas] .cad-c-demas { background: var(--cad-demas); }

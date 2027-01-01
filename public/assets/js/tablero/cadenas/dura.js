@@ -45,7 +45,7 @@ const elMar = (f, x) => (x.mar ?? []).map((v, i) => (Number.isFinite(f.sobre[f.e
 /** El alimento que se mira: el calor de cada mes, del mar al campo, y de cada siembra a su cosecha. */
 const suCamino = (m, f, c, va, mide) => html`<p class="dur-que-es" data-desde="1">El calor de cada mes, si fuera ${comoCuando(c)}. ${piso(m)}</p>${c.mar ? html`<div class="dur-tramo"><p class="dur-quien" data-desde="1">Mar <small>°C sobre lo usual</small></p><div>${calor(m, (x) => elMar(f, x), c, va, mide)}</div></div>` : ''}
       <div class="dur-tramo"><p class="dur-quien" data-desde="1">Campo <small>°C sobre lo usual</small></p><div>${calor(m, (x) => f.sobre[f.en.get(x.id)], c, va, mide)}</div></div>
-      <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3><p data-desde="1">${donde(m, f, c)}</p></div>${tubos(m, f, va, mide)}</div>${clave(f, m, c)}`;
+      <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3><p data-desde="2">${donde(m, f, c)}</p></div>${tubos(m, f, va, mide)}</div>${clave(f, m, c)}`;
 /** Los alimentos, uno bajo otro, con cada cosecha en su mes. El que se toca es el que se dibuja de la siembra a la cosecha. */
 const losAlimentos = (m, f, c, va, mide) => html`${suCamino(m, f, c, va, mide)}
       <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">Cuánto de lo que llega a Lima ese mes vendría de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}</ul>${suLluvia(m, f, c, va, mide)}`;

@@ -34,6 +34,13 @@ test('lo primero que se lee es la frase de la economía como se firmó, con los 
   assert.equal(trozo(ver(null, { x: hace({ ...PIEZA, quienes: undefined, cajas: PIEZA.cajas.map(({ vuelve, ...c }) => c) }) }), 'cad-segunda'), '');
 });
 
+test('con lo esencial, de una caja quedan sus cifras, con qué se une y cuándo mejoraría; las frases que explican vienen desde «Breve»', () => {
+  const quita = (h) => limpio(h.match(/<div class="arr-cerca"[\s\S]*?<\/section>/)[0].replace(/<(p|span) data-desde="2">[\s\S]*?<\/\1>/g, '')), DICE = 'La fruta explica algo.', ULTIMO = { ...PIEZA.cajas.find((c) => c.id === 'comida').ultimo, dice: 'Hasta octubre, algo menos.' };
+  const h = ver('agroexport', { x: hace(con('agroexport', { dice: DICE, ultimo: ULTIMO, porDuracion: { dice: 'Si dura más, menos.', central: { quien: 'Una casa' }, siDuraMas: { quien: 'Una casa' } } })) }), todo = limpio(h), poco = quita(h), suya = PIEZA.flechas.find((f) => f.de === 'agroexport' || f.a === 'agroexport');
+  for (const x of [DICE, ULTIMO.dice, 'Si dura más, menos.', suya.texto]) assert.deepEqual([todo.includes(x), poco.includes(x)], [true, false], x);
+  assert.match(poco, /Las cifras: [\s\S]*Mejoraría en 2028[\s\S]*(De dónde le llega|A dónde lleva)/);
+});
+
 test('una cifra de este año se va el día en que su fuente publica la siguiente: la caja queda con lo que pasó, y con menos de seis vivas no hay cadena', () => {
   const [antes, luego] = ['2027-03-18', '2027-03-19'].map((d) => hace(PIEZA, d)); // ese día todavía vale lo del banco: pesca, campo, fábricas y economía
   assert.deepEqual([antes, luego].map((x) => x && Boolean(x.cajas.get('comida').esperado)), [true, null]);

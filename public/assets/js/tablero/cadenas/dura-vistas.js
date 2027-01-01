@@ -159,7 +159,7 @@ const vara = ([dice, n, clase], ya, todo) => html`<li><span>${dice}</span><svg a
 export function cuantoDuraria({ calido: c, ano }) {
   if (!c) return '';
   const suyos = c.siAcaba.map((x) => x.meses), l = [['Los más largos desde 1950', [c.masLargos.meses], 'dur-otro'], suyos.length && [`Si acaba en ${c.siAcaba.map((x) => mesDe(x.mes)).join(' o ')}`, suyos, 'dur-seria'], c.siSigue && [`Si llegara a ${mesDe(c.siSigue.mes)} de ${ano}`, [c.siSigue.meses], 'dur-seria']].filter(Boolean), todo = Math.max(...l.flatMap(([, n]) => n));
-  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido, de cualquier fuerza</h3><p class="cad-clave" data-desde="1"><span><i class="dur-c-fuerte"></i>ya van ${c.meses}, hasta ${mesDe(c.hasta)}</span></p><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="1">${entera(c.dice)}</p></div>`;
+  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido, de cualquier fuerza</h3><p class="cad-clave" data-desde="1"><span><i class="dur-c-fuerte"></i>ya van ${c.meses}, hasta ${mesDe(c.hasta)}</span></p><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="2">${entera(c.dice)}</p></div>`;
 }
 
 // --- Los caminos -------------------------------------------------------------------------------------------------------------------
