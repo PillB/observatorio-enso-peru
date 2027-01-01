@@ -69,7 +69,7 @@ const sonJuntas = ({ juntas, cosechas }) => Array.isArray(juntas) && unicos(junt
 const sonLugares = (ms, l) => ms.every((m) => sonMeses(m, l) && cuadraPasa(m, l)) && unicos(ms.map((m) => m.lugar));
 /** ``ahora``: las últimas cuatro semanas contra las mismas de aquellos años, en °C sobre lo usual. Lo usual de ``lugares`` es del mes y el de aquí, de esos días: por eso medio grado de holgura. */
 const CUATRO = 27, esTramo = (t) => [t?.desde, t?.hasta].every(esFecha) && dias(t.desde, t.hasta) === CUATRO;
-const deAquelVerano = (t, hasta, ano) => esTramo(t) && t.hasta.slice(5) === hasta.slice(5) && ano - t.hasta.slice(0, 4) === (hasta.slice(5, 7) >= '08' ? 1 : 0);
+const deAquelVerano = (t, hasta, ano) => esTramo(t) && t.hasta.slice(5) === hasta.slice(5) && ano - t.hasta.slice(0, 4) === ([t.desde, t.hasta].every((d) => d.slice(5, 7) >= '08') ? 1 : 0);
 const vaAsi = (x, l) => { const s = l.lugares.find((y) => y.lugar === x.lugar); return s !== undefined && Boolean(x.nombre) && sonTres(x.da) && Math.abs(x.da[0] - (s.valor - s.usual)) < 0.6; };
 const sonAhora = (a, k, l) => esTramo(a) && a.hasta === l.hasta && a.entonces?.length === 2 && a.entonces.every((t, i) => deAquelVerano(t, a.hasta, k.nombres[i + 1]))
   && a.lugares.every((x) => vaAsi(x, l)) && unicos(a.lugares.map((x) => x.lugar));

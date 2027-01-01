@@ -29,7 +29,7 @@ from .pronostico_notas import CON_NOTA, ventaja
 from .pronostico_panel import SEMANA, DatosNoSirven, Tabla, Uso, Vista, _filas, lunes_de
 from .pronostico_prueba import gana, rangos
 from .pronostico_rango import que_corrige, que_corrige_lo_propio
-from .pronostico_rasgos import TOPE
+from .pronostico_rasgos import TOPE, de_causa
 
 KILOS = Path(__file__).parents[1] / "data" / "cadenas" / "canasta-kilos.csv"
 ARCHIVOS = ("siea-precio-ciudad.csv.gz", "siea-precio-lima.csv.gz")
@@ -127,12 +127,17 @@ def _publicado(t: Tabla) -> dict[int, date]:
     return {int(s): date.fromordinal(int(por[max(0, k + 1 - 2 * MES):k + 1].max())) for k, s in enumerate(semanas)}
 
 
-def tabla(carpeta: Path, uso: Uso = Uso.ELEGIR) -> Tabla:
+def filas(carpeta: Path, uso: Uso) -> list[tuple]:
+    """Los precios de los dos archivos y lo que cuestan juntos en cada departamento."""
     basicos = {a for k in pesos().values() for a in k}
     ciudad, lima = (carpeta / a for a in ARCHIVOS)
-    filas = [*_filas(ciudad, lambda s, _: s.split(".", 1)[0] == PUESTO and s.split(".", 1)[1] in basicos),
+    salen = [*_filas(ciudad, lambda s, _: s.split(".", 1)[0] == PUESTO and s.split(".", 1)[1] in basicos),
              *_filas(lima, lambda s, lugar: s.split(".", 1)[0] == MAYOR and s.split(".", 1)[1] in basicos and lugar == "lima-mayor")]
-    return Tabla([*filas, *resultados(Tabla(filas, uso))], uso)
+    return [*salen, *resultados(Tabla(salen, uso))]
+
+
+def tabla(carpeta: Path, uso: Uso = Uso.ELEGIR) -> Tabla:
+    return Tabla(filas(carpeta, uso), uso)
 
 
 # --- Lo que se mira un lunes -----------------------------------------------------------------------------------------------
@@ -233,8 +238,21 @@ def _sin(m: Mirada, con_mayor: bool) -> Mirada:
     return m if con_mayor else m._replace(x=m.x[..., [k for k, n in enumerate(RASGOS) if n != "mayorista"]])
 
 
-def _lineal(con_mayor: bool, vista: Vista, p: Pregunta) -> np.ndarray:
-    m = _sin(mira(vista), con_mayor)
+def _con(vista: Vista, m: Mirada, causas: Sequence[str]) -> Mirada:
+    """Con causas de fuera (``pronostico_canasta_senales.py``): cada una, una serie por departamento, contra lo usual de su propio año. Un departamento puede no tenerla; si
+    no le llega a ninguno desde hace un mes, el modelo que la pide no contesta: vacía pasaría por «lo de siempre»."""
+    claves, vacia = set(vista.claves), np.full(len(vista.semanas), np.nan)
+    for serie in causas:
+        ys = np.array([vista.de(serie, d) if (serie, d) in claves else vacia for d in sorted(pesos())])
+        if not np.isfinite(ys[:, -MES:]).any():
+            raise DatosNoSirven(f"de «{serie}» no hay nada en las últimas {MES} semanas")
+        x = [[*de_causa(y, serie).values()] for y in ys]
+        m = m._replace(x=np.concatenate([m.x, np.moveaxis(np.array(x), 1, -1)], -1))
+    return m
+
+
+def _lineal(con_mayor: bool, vista: Vista, p: Pregunta, causas: Sequence[str] = ()) -> np.ndarray:
+    m = _con(vista, _sin(mira(vista), con_mayor), causas)
     x, z, semana = _filas_utiles(m)
     x, z = limpia(x), np.clip(z, -TOPE, TOPE)
     pena, errores = elige(x, z, semana, MES)
@@ -242,30 +260,31 @@ def _lineal(con_mayor: bool, vista: Vista, p: Pregunta) -> np.ndarray:
     return _sale(m, centro[:, None] + np.quantile(errores, p.niveles))
 
 
-def _arboles(con_mayor: bool, vista: Vista, p: Pregunta) -> np.ndarray:
+def _arboles(con_mayor: bool, vista: Vista, p: Pregunta, causas: Sequence[str] = ()) -> np.ndarray:
     import lightgbm as lgb
 
-    m = _sin(mira(vista), con_mayor)
+    m = _con(vista, _sin(mira(vista), con_mayor), causas)
     x, z, _ = _filas_utiles(m)
     datos = lgb.Dataset(x, np.clip(z, -TOPE, TOPE), params={"verbose": -1}, free_raw_data=False)
     return _sale(m, entre(np.stack([lgb.train({**AJUSTES, "alpha": t}, datos, RONDAS).predict(m.x[:, -1]) for t in CON_NOTA], -1), p.niveles))
 
 
-def modelos() -> dict[str, Modelo]:
-    return {"nada": partial(_regla, 0.0), "ultimo": partial(_regla, 1.0),
-            **{n + cual: partial(de, con) for n, de in (("lineal", _lineal), ("arboles", _arboles)) for con, cual in ((True, ""), (False, SIN))}}
-
-
+MODELOS: dict[str, Modelo] = {
+    "nada": partial(_regla, 0.0), "ultimo": partial(_regla, 1.0),
+    **{n + cual: partial(de, con) for n, de in (("lineal", _lineal), ("arboles", _arboles)) for con, cual in ((True, ""), (False, SIN))}}
 SIMPLES = ("nada", "ultimo")
 MEDIAS = {"junta": ("ultimo", "lineal", "arboles"), f"junta{SIN}": ("ultimo", f"lineal{SIN}", f"arboles{SIN}")}
 
 
 # --- Poner nota ------------------------------------------------------------------------------------------------------------
 
-def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4) -> banco.Corrida:
-    c = banco.repite(t, modelos(), lunes, pregunta(), procesos)
-    for nombre, cuales in MEDIAS.items():
-        c = banco.promedia(c, nombre, cuales)
+def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4, cuales: Sequence[str] = (*MODELOS, *MEDIAS)) -> banco.Corrida:
+    """``cuales``, con los dos anchos. ``ultimo`` va siempre: es lo que se dice donde otro calla."""
+    medias = {m: MEDIAS[m] for m in cuales if m in MEDIAS}
+    sueltos = dict.fromkeys(["ultimo", *(x for m in cuales for x in medias.get(m, (m,)))])
+    c = banco.repite(t, {m: MODELOS[m] for m in sueltos}, lunes, pregunta(), procesos)
+    for nombre, suyos in medias.items():
+        c = banco.promedia(c, nombre, suyos)
     c, chica = banco.suple(c, "ultimo"), t.solo_de(pregunta().objetivos)
     return banco.desde(banco.une(que_corrige(c, chica), que_corrige_lo_propio(c, chica)))
 

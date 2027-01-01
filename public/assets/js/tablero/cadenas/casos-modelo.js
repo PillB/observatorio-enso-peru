@@ -25,7 +25,7 @@ const porMes = ({ meses }) => meses.map(({ lugar, nombre, valores, pasa }) => ({
 // --- El alimento ------------------------------------------------------------------------------------------------------------
 
 /** De cada 100 kg que entraron a Lima en las semanas del documento, los de cada provincia. El documento nombra a las que mandan 2 o más; de otra no se sabe cuántos. */
-function loQueManda({ origenes }, id) {
+export function loQueManda({ origenes }, id) {
   const o = origenes.find((x) => x.nodo === `abasto-${id}`), toneladas = (x) => suma(x.serie, (v) => v ?? 0);
   if (!o) return () => null;
   const todo = suma(o.departamentos, toneladas) + suma(o.sinLugar, (v) => v ?? 0), suyas = new Map(o.provincias.map((p) => [p.lugar, (100 * toneladas(p)) / todo]));

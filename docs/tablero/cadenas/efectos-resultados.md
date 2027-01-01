@@ -26,13 +26,14 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D18 | 1 ene, 01:00 | Todo lo anterior y los feriados | **E3, E5, E8 y E10 no se corren.** E6 queda en la cuenta del costo ([flete.md](flete.md)) | La tabla de abajo dice qué falta en cada una. Correrlas igual daría un número que no se podría creer |
 | D19 | 1 ene, 04:40 | Cuántas hectáreas se perdieron y cuánto varía lo que manda cada departamento en meses **sin** pérdidas. No se miró qué llegó después de una pérdida | **E8 sigue sin correrse, ahora por otro motivo.** Datos consiguió hectáreas perdidas desde 2003, con un cero que es un cero. Ya no faltan datos: las pérdidas fueron chicas frente a lo que se siembra | Antes de correr se contó si alcanzaba. Detalle [abajo](#hectáreas-perdidas-por-qué-no-alcanza) |
 | D20 | 1 ene, 05:10 | Todo lo anterior | **Una prueba que no puede fallar no cuenta.** Lo que no debe moverse en E7 pasa a ser el puesto de los otros cuatro alimentos. Y en todos los vínculos, si la prueba es tan imprecisa que no vería ni un tercio del efecto, no dice nada: ni pasa ni falla | Efectos lo encontró al objetar una pregunta de Métodos; Validación lo repitió y lo pidió para todos. **Ninguna cifra ni ninguna palabra cambió** ([tabla](#qué-pruebas-podían-fallar)) |
+| D21 | 1 ene, 06:05 | Nada del resultado: se escribió antes de abrirlo | **La parte de E5 que faltaba, la brecha con la ciudad cortada, se corre con otro diseño:** doce alimentos frescos en 26 ciudades, solo cortes en otro departamento, y contra las vecinas con la vía abierta | El diseño pedía tres alimentos al por mayor. Con doce en el puesto se ve desde 1,4 %. Lo demás lo pidieron Métodos y Validación al atacarla ([detalle](#e5-en-las-ciudades--de-un-corte-por-protesta-a-la-comida-de-la-ciudad-que-queda-detrás)) |
 
 ## Lo que no se pudo contestar, y qué lo permitiría
 
 | Pregunta | Por qué no | Qué la reabriría |
 |---|---|---|
 | **E3** · Cuánto sube el precio si llega menos | La única causa de afuera que mueve lo que llega era la lluvia dañina, y no lo mueve (−0,6 %, entre −12,2 y 10,9). Una causa así necesita una fuerza (F) de 10 o más; aquí es casi cero. Comparar sin más lo que llega con el precio mezcla las dos direcciones: cuando el precio sube, también se manda más | Una causa que quite mucho de golpe y no dependa del precio: un cierre largo de una vía con fecha de inicio y de fin |
-| **E5** · Cuánto sube el precio si se cierra una vía | Los bloqueos quitan 12 % a los orígenes de atrás, sin distinguirse de cero. En el total de Lima es todavía menos, y en los precios de Lima la prueba de la lluvia solo vería alzas de 26 % o más | Lo mismo. El corte de la Panamericana Sur es un caso, y se cuenta como caso |
+| **E5** · Cuánto sube el precio **en Lima** si se cierra una vía | Los bloqueos quitan 12 % a los orígenes de atrás, sin distinguirse de cero. En el total de Lima es todavía menos, y en los precios de Lima la prueba de la lluvia solo vería alzas de 26 % o más | Lo mismo. El corte de la Panamericana Sur es un caso, y se cuenta como caso |
 | **E6** · Cuánto sube el precio si sube el diésel | Son céntimos por kilo: ningún método los vería en precios que se mueven de a soles | Nada razonable. Queda la cuenta del costo |
 | **E8** · Cuánto menos llega por cada hectárea perdida | Solo se vería una caída de 24 % o más, y la pérdida del medio fue de 5 % de lo sembrado ([detalle](#hectáreas-perdidas-por-qué-no-alcanza)) | Hectáreas perdidas **por cultivo y distrito**, de las agencias agrarias; o una pérdida mucho mayor que las de 2019 a 2025 |
 | **E10** · Cuánto rinde menos la papa de la costa con calor | La cosecha por departamento va de 2017 a 2025, y en ese tiempo los valles de Lima tuvieron **una** temporada con noches calientes, 2023 (+2,4 a +2,6 °C de junio a noviembre; los demás años, menos de 0,7). Lo de 2026 (+4,6) no sirve: de ahí salió la idea. Queda lo que dicen los estudios ([cultivos.md](cultivos.md)) | Cosechas por valle de 1983, 1997 y 2015, las otras tres temporadas calientes desde 1981 |
@@ -189,6 +190,27 @@ Ocho provincias, de 2018 a 2025, 18 episodios. **−5,2 % de una semana normal**
 * Antes de la lluvia sale 0,1, y con la lluvia de provincias que no mandan papa, 1,0 (−15,8 a 17,8): un rango así no permite decir que no pasa nada.
 * **Con el satélite sale −22,7 (−44,4 a −1,0)**, con solo 11 semanas de lluvia dañina. Con otras cantidades de daño, −4,9 y −5,5. Quitando de a un episodio, año o lugar, entre −8,5 y −1,1.
 
+### En todos los alimentos hay casos de sobra, pero el corte no baja lo que llega
+
+Se volvió a mirar el 1 de enero de 2027 con 37 alimentos, no solo los cinco. Validación ya firmó que, cuando llega 10 % menos de una verdura, la semana siguiente su precio suele estar 3 % o más arriba. Un corte por lluvia o derrumbe sería la causa de afuera que lo
+convertiría en `efecto`. **No sirve, y no se abrió ningún precio.**
+
+| Qué se contó, de 2019 a 2025 | Episodios con 10 % o más de algún alimento detrás | Por cada 100 toneladas que venían por ahí, llegan | Fuerza (F); hace falta 10 |
+|---|---|---|---|
+| Cortes totales naturales, en 23 de las 25 verduras (haba y pimiento no traen origen) | 19 | +2 (±6) | 0,3 |
+| Lo mismo, con papa, cebolla, limón, tomate, zanahoria y las frutas | 19 | +1 (±3) | 0,5 |
+| Solo los de 3 días o más | 21 | +2 (±4) | 0,8 |
+| Solo los de 7 días o más | 12 | +5 (±5) | 3,3 |
+| Solo los de 30 días o más | 8 | +13 (±5) | 17,6, pero **al revés** |
+| Por protesta, de 7 días o más | 7 | −11 (±13) | 6,1 |
+
+* **Un corte que no quita comida no puede probar qué hace la falta de comida.** La mitad de las vías queda como antes en dos días o menos. Puede que el camión espere o dé la vuelta: los datos no lo dicen.
+* **El de 30 días o más no es una causa:** nadie manda más porque se le cerró la vía. Son ocho casos, y lo más probable es que sea la temporada; no se averiguó.
+* **Faltan los que más cargan.** La Panamericana y la Carretera Central son de concesión y casi no están en Provías antes de 2023.
+* **Qué lo permitiría:** ocho cierres largos de una vía que carga, con el registro diario del MTC, que sí las trae y se guarda desde el 20 de diciembre de 2026. El de la Panamericana Sur es el primero, y se cuenta como caso ([regla](caso-panamericana-sur.md)).
+
+Programas: `corte_natural_cuenta.py`, `corte_natural_llega.py` y `corte_natural_largos.py`, en `interrelacion/revision/`.
+
 ## E9 · Lluvia dañina en el camino, con el campo seco
 
 36 salidas (un alimento desde una provincia), 439 semanas de una salida con lluvia dañina en alguna provincia del camino y nada en el campo, 17 episodios con toneladas. **−6,0 % de lo que suele mandar**
@@ -259,3 +281,70 @@ La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a �
 * No es azar, pero **es un solo lugar**: sin el tomate de Arequipa pierde más de la mitad. No pasa la prueba que se le pide a todos (que no dependa de uno), y se eligió mirando.
 * No se sabe si uno más largo quita más: los de 4 días o más son muy pocos.
 * **Lo que sí se puede decir:** es una pista para Arequipa, no una regla para el país. La pregunta nueva sería «bloqueos de dos días o más entre Arequipa y Lima», con semanas que nadie vio. En 2026 solo hay dos: no alcanza.
+
+## E5, en las ciudades · De un corte por protesta a la comida de la ciudad que queda detrás
+
+**Un corte de pocos días no se ve. Uno de semanas, sí, y mucho.** Validación repitió las dos cosas con su propio programa, y las frases van **siempre juntas**:
+
+> «Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás.» (`no-se-ve`)
+>
+> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió en Puerto Maldonado 35 % más que en ocho ciudades del norte y el centro.» (`cuenta`: un caso, no un promedio)
+
+La primera versión de esta sección decía solo «si sube, es menos de 2 %». Quien la leyera así habría creído que los cortes no importan. Lo vio Validación.
+
+### El corte corto: 0,3 % (−0,6 a 1,3)
+
+En las dos semanas que empiezan con el corte, contra las ciudades sin corte. Sin restar a las demás, 0,8 % (−0,2 a 1,8). Validación obtiene 0,2 % (−0,7 a 0,9).
+
+* **Qué se mide:** papa, cebolla, limón, tomate, zanahoria, ajo, arveja verde, camote, choclo, plátano, yuca y zapallo, en el puesto de 26 ciudades, de 2019 a 2025. Fuera, lo que cada ciudad manda a Lima.
+* **Qué corte cuenta:** paso cerrado por protesta en la ruta usual a Lima, **en otro departamento** y tras seis semanas sin ninguno. Así el precio de la ciudad no pudo causar la protesta. Son 89 comienzos en 23 episodios; la mitad dura dos días o menos.
+* **Se habría visto desde 1,4 %.**
+
+| La misma cuenta, de otra manera | Cuánto más sube |
+|---|---|
+| Con todos los cortes, también los del propio departamento | 0,2 % (−0,6 a 1,1) |
+| Con los bloqueos de la Defensoría, de dos días o más | −0,1 % (−1,0 a 0,8) |
+| Contra las vecinas a menos de 400 km con la vía abierta | 1,0 % (−0,3 a 2,4) |
+| Contra las seis ciudades más cercanas | 0,5 % (−0,4 a 1,4) |
+| Con cada episodio pesando igual | 0,0 % |
+| Sin otra ruta, menos con otra ruta | 1,5 puntos (−0,0 a 3,0): tampoco se ve |
+| Semana a semana, hasta la sexta después | Entre −0,7 y 0,5 %, siempre con el cero dentro |
+
+* **Concuerda con lo de afuera.** En Colombia, con 1 200 derrumbes, el precio sube [0,5 a 0,9 %](https://doi.org/10.1016/j.foodpol.2026.103051) en el mercado que queda detrás.
+* **A Provías le faltan** las vías en concesión antes de 2023, y eso acerca la cifra a cero. La Defensoría no tiene ese hueco y da lo mismo.
+* **2026 no se abre:** con 8 comienzos en 3 semanas solo contestaría si la cifra fuera de 9 % o más.
+
+### Las dos crisis que la regla deja fuera
+
+La regla buscaba una causa limpia, y las dos más grandes no lo son. **No es una excusa: son justo las que importan.**
+
+| Crisis | Por qué queda fuera |
+|---|---|
+| Bloqueo del sur, diciembre de 2022 a febrero de 2023 | Pide seis semanas sin cortes, y uno corto de noviembre vino justo antes |
+| Paro de transportistas, marzo y abril de 2022 | Pide ocho ciudades sin corte, y quedaron cinco |
+
+**El bloqueo del sur.** De octubre de 2022 al 9 a 29 de enero de 2023, cada ciudad con cinco semanas de cortes o más, menos ocho del norte y el centro. **Van todas, también las que no subieron:**
+
+| Ciudad | Enero de 2023 | Alimentos que suben | Sin el que más subió | Los mismos meses, otros años |
+|---|---|---|---|---|
+| Puerto Maldonado | **+35 %** | 10 de 12 | +26 % | −7 a −1 |
+| Puno | **+32 %** | 10 de 11 | +29 % | −3 a 3 |
+| Abancay | **+31 %** | 11 de 12 | +27 % | −15 a 9 |
+| Pucallpa | +8 % | 8 de 12 | +5 % | −7 a 6 |
+| Moquegua | +5 % | 7 de 10 | +1 % | −10 a 1 |
+| Arequipa | +2 % | 5 de 7 | −1 % | −11 a 7 |
+| Cusco | +1 % | 7 de 12 | −2 % | −7 a 2 |
+| Tacna | −3 % | 6 de 11 | −5 % | −11 a 13 |
+| Ica | −3 % | 2 de 7 | −6 % | −4 a 8 |
+| Andahuaylas | −6 % | 5 de 12 | −9 % | −26 a −5 |
+| Juliaca | **Dejó de informar** el 19 de diciembre, por más de tres meses | | | |
+
+* **Tres de diez suben más de 30 %, y las otras siete entre −6 y 8.** No todo bloqueo largo encarece: no se sabe qué separó a Puerto Maldonado, Puno y Abancay de Cusco.
+* **Puerto Maldonado llegó al doble** la semana del 30 de enero, y volvió a lo usual a fines de febrero.
+* **Lo peor puede faltar:** en Juliaca nadie anotó precios.
+* **Siete de las ocho con que se compara también tuvieron una semana de cortes.** Solo Cerro de Pasco no tuvo ninguno. Eso achica la cifra, no la agranda.
+* **En Abancay, enero de 2025** dio +58 % con solo seis alimentos informados. No entra en la tabla, que pide siete, pero avisa que esa ciudad se mueve mucho.
+
+**El paro de 2022 no se puede separar.** Del 28 de marzo al 10 de abril, contra las cuatro semanas de antes, la comida fresca subió 16 % en las ciudades con corte y 18 % en las cinco sin corte; en los otros años, entre 0 y 8 %. Subió en todo el país a la vez. El diésel venía subiendo hasta marzo y la urea siguió hasta mayo: tampoco se sabe cuánto es del paro.
+
+Programa: `python -m enso.cadenas.efectos_ciudad DATOS SALIDA.json`. La regla del corte corto se publicó en el código (`6721f2cce`, 06:06 de Lima) antes de abrir el resultado. El caso del sur se miró después, porque Validación lo encontró: por eso es una `cuenta`.

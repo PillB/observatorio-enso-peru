@@ -154,7 +154,8 @@ def _por_mes(r: lim.Regla, lugares: Iterable[Lugar], corte: date) -> list[dict]:
 
 
 def _de_aquel_verano(dias: Sequence[date], ano: int) -> list[date]:
-    primero = ano - (dias[-1].month >= ANTES_DEL_VERANO)
+    """De agosto a diciembre, las del año anterior; cuatro semanas que empiezan en julio todavía son las del mismo año: de julio de 1997 y de 1982 no se guarda la temperatura."""
+    primero = ano - (min(dias[0].month, dias[-1].month) >= ANTES_DEL_VERANO)
     return [_mismo_dia(d, primero + d.year - dias[-1].year) for d in dias]
 
 

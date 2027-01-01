@@ -157,6 +157,13 @@ def test_diciembre_se_compara_con_el_de_antes_de_aquel_verano_y_enero_con_el_de_
     assert enero["lugares"][0]["da"] == [6, 2.7, 3.4], "8 días de la semana del 29 de diciembre o antes, a 2, y 20 a 3; 6 a 1, y 22 a 4"
 
 
+def test_cuatro_semanas_que_empiezan_en_julio_se_comparan_con_las_del_mismo_anio():
+    """De julio de 1997 no hay temperatura guardada: el 25 de agosto de 2027 la lista entera se habría quedado sin hacer."""
+    agosto, setiembre = (c._ahora([], date(2027, *dia))["entonces"] for dia in ((8, 16), (8, 23)))
+    assert agosto == [{"desde": "1998-07-26", "hasta": "1998-08-22"}, {"desde": "1983-07-26", "hasta": "1983-08-22"}]
+    assert setiembre == [{"desde": "1997-08-02", "hasta": "1997-08-29"}, {"desde": "1982-08-02", "hasta": "1982-08-29"}]
+
+
 def test_donde_falta_una_de_las_cuatro_semanas_no_se_compara():
     visto = _cuatro(ULTIMO)
     del visto[date(2026, 12, 7)]

@@ -36,7 +36,7 @@ def _tabla(pega: float) -> Tabla:
     return Tabla(filas)
 
 
-LUNES = [INICIO + s * SEMANA for s in range(145, 216)]
+LUNES = [INICIO + s * SEMANA for s in range(170, 216)]
 
 
 @pytest.fixture(scope="module")
@@ -64,6 +64,12 @@ def test_la_ruta_de_otro_alimento_no_sirve(hecho):
     assert ayudas["cortes"].toda.valor > 0.08 and ayudas["cortes-girada"].toda.valor < 0.01
 
 
+@pytest.mark.parametrize("con, sin", [("PI", "P"), ("lluvia", "PI"), ("cortes", "PI"), ("diesel", "PI"), ("cortes-girada", "PI")])
+def test_cada_senal_se_mide_contra_el_mismo_modelo_sin_ella(hecho, con, sin):
+    pierde = {x["modelo"]: float(x["perdida"]) for x in hecho[2]}
+    assert hecho[0]["mitad" if con == "PI" else con].toda.valor == pytest.approx(1 - pierde[f"lineal-{con}+propio"] / pierde[f"lineal-{sin}+propio"], abs=1e-4)
+
+
 def test_se_ve_a_una_semana_y_no_despues(hecho):
     """El cierre de la semana que terminó pega en la que empieza, y nada más."""
     primera, *otras = (v.valor for v in hecho[0]["cortes"].semanas)
@@ -87,11 +93,20 @@ def test_una_senal_ayuda_si_mejora_a_las_dos_familias_y_no_a_una():
     assert senales.ayudan(dos) == ["lluvia"]
 
 
-@pytest.mark.parametrize("ultimo, prende", [(0.0, False), (1.0, False), (3.0, True), (-3.0, True)])
+@pytest.mark.parametrize("ultimo, prende", [(0.0, False), (2.0, False), (4.0, True), (-4.0, True)])
 def test_encendida_es_lejos_de_su_media_del_anio_para_cualquier_lado(ultimo, prende):
-    """Un año de −1, 0 y 1 con cuatro semanas de ±2: cuatro de cada cinco semanas se apartan 1 o menos."""
-    anio = [-1.0, 0.0, 1.0, 0.0] * 12 + [2.0, -2.0, 2.0, -2.0]
+    """Un año con 36 semanas a 1 de la media y 16 a 3: hay que apartarse más de 3 para pasar a cuatro de cada cinco."""
+    anio = [1.0, -1.0] * 18 + [3.0, -3.0] * 8
     assert senales.encendida(np.array([50.0] * 5 + anio + [ultimo, np.nan])) is prende  # lo de hace más de un año no cuenta, y un hueco tampoco
+
+
+def test_cada_alimento_mira_su_ruta_y_el_diesel_es_uno_para_todos():
+    lunes = LUNES[-1]
+    filas = [("causa.cortes", a, INICIO + s * SEMANA, 9.0 if (a, INICIO + s * SEMANA) == ("limon", lunes - SEMANA) else float(s % 2), lunes - UN_DIA) for a in ALIMENTOS for s in range(216)]
+    filas += [("causa.diesel", "lima-mayor", INICIO + s * SEMANA, 9.0 if INICIO + s * SEMANA == lunes - SEMANA else float(s % 2), lunes - UN_DIA) for s in range(216)]
+    t = Tabla(filas)
+    assert senales.encendidas(t, "ingreso", "cortes", [lunes]).tolist() == [[a == "limon" for a in ALIMENTOS]]
+    assert senales.encendidas(t, "ingreso", "diesel", [lunes]).all()
 
 
 def test_con_menos_de_un_anio_no_se_dice_que_este_encendida():

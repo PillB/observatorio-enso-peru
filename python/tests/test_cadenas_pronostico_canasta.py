@@ -103,6 +103,13 @@ def test_con_varias_ciudades_va_la_del_medio():
     assert math.exp(canasta.cambio(antes[:, None, None], despues[:, None, None], np.ones(1))[0]) == pytest.approx(4 / 3)
 
 
+def test_las_ciudades_de_provincia_cuentan_como_la_capital():
+    """En «04» la capital no se mueve y las otras dos duplican sus precios: la del medio se duplica."""
+    sube = date(2021, 9, 6)
+    salen = {f[2]: f[3] for f in canasta.resultados(Tabla(list(_filas(lambda a, c, d: 4.0 if c in ("0402", "0403") and d >= sube else 2.0)))) if f[1] == "04"}
+    assert salen[sube - SEMANA] == pytest.approx(100) and salen[sube + 3 * SEMANA] == pytest.approx(200)
+
+
 def test_una_ciudad_que_entra_o_sale_no_cambia_el_costo():
     """Ningún precio cambió. La ciudad cara dejó de informar una semana y volvió cinco después."""
     sale = date(2021, 9, 6)
@@ -161,7 +168,7 @@ def test_el_mayorista_pesa_por_lo_que_se_gasta_en_cada_alimento():
 # --- Los modelos -----------------------------------------------------------------------------------------------------------
 
 def _corre(t, cuales):
-    hay = canasta.modelos()
+    hay = canasta.MODELOS
     q, _, fallas = banco.corre(t, HOY, {m: hay[m] for m in cuales}, canasta.pregunta())
     assert not fallas
     return dict(zip(cuales, q[:, :, 0]))
@@ -211,7 +218,7 @@ def test_lineal_aprende_que_un_mes_caro_vuelve_a_lo_de_siempre():
     fila = {c: n for n, c in enumerate(("03", "04", "0402", "0403", "15", "20"))}
     t = _tabla(lambda a, c, d: 4.0 if a == "papa" and azar[fila[c], (d - INICIO).days // 7] else 2.0)
     lunes = [HOY - 2 * n * SEMANA for n in range(12, -1, -1)]
-    c = banco.repite(t, {m: canasta.modelos()[m] for m in ("nada", "ultimo", "lineal")}, lunes, canasta.pregunta())
+    c = banco.repite(t, {m: canasta.MODELOS[m] for m in ("nada", "ultimo", "lineal")}, lunes, canasta.pregunta())
     nada, ultimo, lineal = np.nanmean(banco.pon_notas(c, t).perdida, axis=(1, 2, 3))
     # Con semanas al azar, la teoría da 0,71 de lo que falla «nada».
     assert lineal < 0.85 * nada and lineal < 0.85 * ultimo
@@ -222,7 +229,7 @@ def test_la_corrida_trae_los_dos_anchos_y_las_medias_de_tres(con_ondas):
     t = Tabla([*con_ondas, *canasta.resultados(Tabla(con_ondas))])
     c = canasta.corre(t, [HOY - SEMANA, HOY], procesos=1)
     hechos = {m: c.cuantiles[k, ..., 9] for k, m in enumerate(c.modelos)}
-    assert set(hechos) == {m + como for m in (*canasta.modelos(), *canasta.MEDIAS) for como in ("+corrige", "+propio")}
+    assert set(hechos) == {m + como for m in (*canasta.MODELOS, *canasta.MEDIAS) for como in ("+corrige", "+propio")}
     for cual in ("", "-sin-mayorista"):
         tres = [hechos[m + "+propio"] for m in ("ultimo", "lineal" + cual, "arboles" + cual)]
         assert np.allclose(hechos[f"junta{cual}+propio"], np.mean(tres, axis=0))
@@ -230,7 +237,7 @@ def test_la_corrida_trae_los_dos_anchos_y_las_medias_de_tres(con_ondas):
 
 def test_con_poca_historia_lo_dice():
     with pytest.raises(DatosNoSirven, match="casos para aprender; hacen falta 500"):
-        canasta.modelos()["nada"](_tabla(_ondas).vista(INICIO + 60 * SEMANA), canasta.pregunta())
+        canasta.MODELOS["nada"](_tabla(_ondas).vista(INICIO + 60 * SEMANA), canasta.pregunta())
 
 
 # --- La probabilidad de pasar ----------------------------------------------------------------------------------------------

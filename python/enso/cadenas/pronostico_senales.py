@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 from datetime import date
 from pathlib import Path
-from typing import NamedTuple, Sequence
+from typing import Iterable, NamedTuple, Sequence
 
 import numpy as np
 
@@ -121,9 +121,9 @@ def ayudas(t: Tabla, c: banco.Corrida, n: banco.Notas, grupo: str) -> list[Ayuda
     return salen
 
 
-def ayudan(salen: Sequence[Ayuda]) -> list[str]:
+def ayudan(salen: Sequence[Ayuda], senales: Iterable[str] = tuple(CONTRA)) -> list[str]:
     """Las señales que mejoran a las dos familias."""
-    return [s for s in CONTRA if sum(a.clara for a in salen if a.senal == s) == len(FAMILIAS)]
+    return [s for s in senales if sum(a.clara for a in salen if a.senal == s) == len(FAMILIAS)]
 
 
 def _dice(v: Ventaja) -> str:
