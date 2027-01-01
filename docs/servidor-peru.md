@@ -716,6 +716,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | `python/tools/collector_service.py` | La corrida programada: `.env`, registro, candado, horario, comprobación del token, alarmas, `estado.json` |
 | `python/tools/collector_schedule.py` | Horas locales de los disparos, agente de launchd, crontab; estado y disparo de la tarea en los tres sistemas |
 | `python/tools/collector_check.py` | La verificación |
+| `python/tools/collector_noche.py` | El disparo de las 0:20: decide si toca, baja el Excel de últimos precios y se lo da a `combustibles_noche.py` |
 | `python/tools/radar_senamhi.py` | Las imágenes de radar del SENAMHI, sin dependencias y con su propia tarea de launchd: los pedidos y las opciones |
 | `python/tools/radar_plan.py`, `radar_archivo.py`, `radar_dibujo.py` | Qué imagen conviene pedir; índice, paquetes, tope y disco externo; leer la lluvia del PNG y juntar varios en un `.xz` |
 | `python/tools/radar_vivo.py` | El pronóstico de radar a 2 horas ([tormentas](tormentas.md#radar-a-2-horas-qué-se-dice-y-qué-no)): lee las imágenes guardadas, calcula y envía |
