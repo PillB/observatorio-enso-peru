@@ -19,12 +19,12 @@ from typing import Iterator, NamedTuple
 from .pronostico_rasgos import Causa
 
 ORIGEN, CORTES, RUTAS, DIESEL = ("siea-origen.csv.gz", "via-provias.csv.gz", "rutas-a-lima.csv", "combustible-diesel.csv.gz")
-#: La que usan los modelos sale del satélite, que llega hasta hoy. La de estaciones es mejor y termina en 2025: solo dice cuánto se pierde con la otra.
+#: La que usan los modelos sale del satélite en su versión rápida, la misma que se lee cada lunes. La de estaciones es mejor y termina en 2025: solo dice cuánto se pierde con la otra.
 LLUVIA, DE_ESTACIONES = "causa.lluvia", "causa.lluvia-estaciones"
 LLUVIAS = {LLUVIA: "clima-lluvia-imerg.csv.gz", DE_ESTACIONES: "clima-lluvia-pisco.csv.gz"}
 #: Los años con que se sabe de dónde viene cada alimento, y desde qué parte cuenta una provincia.
 PARTES, CUENTA = (2019, 2021), 0.02
-#: Los años con que se sabe cuánto suele llover esa semana.
+#: Los años con que se sabe cuánto suele llover esa semana. La versión rápida empieza en junio de 2000.
 USUAL = (1998, 2018)
 #: Desde cuándo hay filas: la primera semana con precios. Antes, los modelos verían un año vacío.
 DESDE = date(2018, 12, 31)

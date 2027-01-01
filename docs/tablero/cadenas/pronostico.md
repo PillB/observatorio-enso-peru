@@ -61,8 +61,9 @@ que de verdad tengan historia desde 2019, las tres de «Con qué entran las caus
 común puede ser más complejo que uno por serie sin aprenderse el ruido ([Montero-Manso y Hyndman, 2021](https://arxiv.org/pdf/2008.00444)). Advertencia de los mismos autores: si las series se mueven
 juntas, la ventaja teórica se debilita, y aquí se mueven juntas.
 
-**La lluvia, con trampa a favor.** La versión final del satélite (IMERG) sale unos tres meses y medio después, y la rápida de aquellas semanas no está guardada: se usa la final como si se hubiera conocido
-a los dos días, que es cuando hoy llega la rápida. Si ayuda, falta demostrarlo con lo que de verdad se sabía, y hasta entonces no se publica. Si no ayuda, se dirá «no se ve mejora» y no «la lluvia no sirve»: 104 lunes
+**La lluvia, como se sabía ese lunes.** Del satélite (IMERG) hay dos versiones: una rápida, a los dos días, y una final, tres meses y medio después, que no miden igual: en la costa, de un año a otro, la rápida da de 0,7 a 2,2 veces
+la final. Un lunes de verdad solo está la rápida, así que toda la historia es la rápida, desde junio de 2000. Hasta el 1 de enero de 2027 este documento usaba la final hasta setiembre de 2025 y la rápida después: se aprendía con una y se
+pronosticaba con otra. Quien ve el clima encontró ese día el archivo de la rápida, y **los modelos con causas se corrieron de nuevo antes de la primera nota.** Si no ayuda, se dirá «no se ve mejora» y no «la lluvia no sirve»: 104 lunes
 pueden no alcanzar para ver una ventaja que aparece en pocas semanas.
 
 **Los tres de referencia no se pueden elegir con 2022 y 2023**: se entrenaron con datos de esos años. Su nota se escribe con la palabra «contaminado» y no
@@ -76,7 +77,7 @@ Escrito el 1 de enero de 2027, **antes de poner una sola nota a un modelo** en e
 
 | Causa | Qué número entra, por alimento y semana | Desde cuándo se supone conocida |
 |---|---|---|
-| Lluvia en los campos | Milímetros por encima o por debajo de lo usual de esa semana del año (1998 a 2018), en las provincias que mandan 2 % o más, cada una con su parte de las toneladas de 2019 a 2021 (satélite, IMERG) | Dos días después de terminar la semana, como hoy la versión rápida |
+| Lluvia en los campos | Milímetros por encima o por debajo de lo usual de esa semana del año (junio de 2000 a 2018), en las provincias que mandan 2 % o más, cada una con su parte de las toneladas de 2019 a 2021 (satélite, IMERG, versión rápida) | Dos días después de terminar la semana |
 | Caminos | Cierres totales nuevos, de lunes a sábado, en los departamentos que cruza la ruta usual de cada una de esas provincias, con la misma parte (Provías Nacional) | El día siguiente. No incluye las vías en concesión: ni la Panamericana ni la Carretera Central |
 | Diésel | El precio de Lima del último mes publicado (BCRP). No hay uno semanal antes de mayo de 2024 | Siete días después de terminar el mes |
 
@@ -98,6 +99,11 @@ Escrito el 1 de enero de 2027, **antes de poner una sola nota a un modelo** en e
 * **Los que vienen entrenados** (`pronostico_previos.py`): Toto 2.0 en su versión de 313 millones, la mayor que corre sin tarjeta gráfica en un segundo, y los Chronos reciben lo mismo que `var`, los cinco alimentos juntos. Chronos
   acepta los feriados de las semanas que vienen; Toto, no. Toto no da el 5 ni el 95 %: se completan como en una normal. TabPFN recibe los rasgos de los árboles. Versiones exactas, en `PESOS`.
 * **`tirex-2` y `timesfm-2.5` no se corren.** Como `chronos-2`, vieron series públicas de esos años y no pueden elegirse: uno de los tres basta de referencia.
+* **Agregado el mismo 1 de enero, también antes de la primera nota: tres que ven las toneladas desde 2012.** El SIEA empieza en 2019, y al pronosticar 2022 un modelo solo vio tres fines de año, que es justo donde falló `arima`.
+  El operador del mercado, EMMSA, las publica desde antes, y en los 96 días que dan las dos fuentes suman lo mismo. Van del 29 de octubre de 2012, primer lunes entero en Santa Anita, a 2018, en 25 alimentos (`pronostico_largo.py`).
+  * Son `lineal-largo`, `arboles-largo` y **`arima-largo`, que cuenta como regla simple:** si los años de más le sirven también a ella, a ella hay que ganarle. Lo que ayudan se dice contra el mismo modelo sin ellos (`largo` contra `P`).
+  * Solo ven su propia historia: los precios de entonces son otra encuesta y no se pegan, y de las causas no hay todo desde 2012. Los feriados de esos años son los doce de la ley, calculados.
+  * Lo que se paga: dos oportunidades más de que uno gane por azar. La regla no cambia: pasa uno, el de menos pérdida entre los que cumplen sus rangos, y tiene que ganarle a la mejor regla simple por 5 %.
 * **Cuántos pasan:** dos al examen de los precios y uno al de las toneladas. En cada pregunta, el de menos pérdida entre los que cumplen sus rangos; el segundo de los precios, el mejor de otra familia.
 
 **Lo que esperamos, para no acomodarlo después.** En los precios, poco: unos puntos menos que `ultimo-dia`, y nada claro por las causas. En las toneladas, que el calendario ayude en las semanas de feriado y

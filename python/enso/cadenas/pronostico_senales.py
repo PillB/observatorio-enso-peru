@@ -30,14 +30,17 @@ from .pronostico_panel import Tabla, Uso, lunes_de, lunes_entre
 from .pronostico_rasgos import OTRA, Causa, de_causa
 
 FAMILIAS = {"lineal": lineal, "arboles": arboles}
-MITAD, TESTIGO = "mitad", "testigo"
-CAUSA = {**dict(zip(("lluvia", "cortes", "diesel"), CAUSAS)), TESTIGO: Causa(f"causa.{TESTIGO}", "", por_alimento=True)}
+MITAD, TESTIGO, FINO = "mitad", "testigo", "testigo-fino"
+#: Cada testigo, con su sorteo.
+SORTEO = {TESTIGO: 11, FINO: 12}
+CAUSA = {**dict(zip(("lluvia", "cortes", "diesel"), CAUSAS)), **{t: Causa(f"causa.{t}", "", por_alimento=True) for t in SORTEO}}
 #: señal → el juego que la ve y el que no.
 CONTRA = {MITAD: ("PI", "P"), **{c: (c, "PI") for c in CAUSA}}
 #: Con la señal de otro: cada alimento lleva la del que está a 1, 2, 3 o 4 lugares.
 GIRADA, GIROS = "-girada", (1, 2, 3, 4)
-#: Cuánto ruido lleva el testigo, en veces lo que se mueve lo que pasó. Puesto con ``antes`` para que ``lineal`` mejore cerca de 2 % en los lunes de 2021, que no se califican.
-RUIDO = {"precio-mayor": 5.0, "ingreso": 1.0}
+#: Cuánto ruido lleva cada testigo, en veces lo que se mueve lo que pasó. Puesto con ``antes`` en los lunes de 2021, que no se califican: con ``TESTIGO`` mejora ``lineal`` cerca de
+#: 4 %, y si la prueba no lo ve ningún «no ayuda» cuenta; con ``FINO``, cerca de 2 %, y no decide nada: dice qué tan fina es la prueba.
+RUIDO = {"precio-mayor": {TESTIGO: 3.5, FINO: 5.0}, "ingreso": {TESTIGO: 0.7, FINO: 1.0}}
 ANTES, SEMILLAS = (date(2021, 2, 1), date(2021, 12, 27)), (1, 2, 3)
 #: Encendida: se aparta de su media del año más que en esta parte de las semanas de ese año.
 ANIO, ENCENDIDA = 52, 0.8
@@ -70,7 +73,7 @@ def _lo_que_viene(y: np.ndarray) -> np.ndarray:
     return sale
 
 
-def testigo(t: Tabla, quienes: Mapping[tuple[str, str], str], viene: Callable[[np.ndarray], np.ndarray], ruido: float, semilla: int = 11) -> list[tuple]:
+def testigo(t: Tabla, quienes: Mapping[tuple[str, str], str], viene: Callable[[np.ndarray], np.ndarray], ruido: float, semilla: int, cual: str = TESTIGO) -> list[tuple]:
     """Una señal que sí ayuda, porque hace trampa: lo que de verdad pasó después, con ruido. Si la prueba no la ve, tampoco vería una señal buena de ese tamaño.
     ``quienes``: de cada serie, con qué nombre de lugar la busca el modelo."""
     verdad, azar, salen = t.verdad(), np.random.default_rng(semilla), []
@@ -78,21 +81,29 @@ def testigo(t: Tabla, quienes: Mapping[tuple[str, str], str], viene: Callable[[n
     for clave, lugar in quienes.items():
         sigue = viene(verdad.de(*clave))
         dice = sigue + azar.normal(0, ruido * np.nanstd(sigue), len(sigue))
-        salen += [(CAUSA[TESTIGO].serie, lugar, d, float(v), d + timedelta(days=6)) for d, v in zip(lunes, dice) if np.isfinite(v)]
+        salen += [(CAUSA[cual].serie, lugar, d, float(v), d + timedelta(days=6)) for d, v in zip(lunes, dice) if np.isfinite(v)]
     return salen
 
 
-def con_testigo(carpeta: Path, grupo: str, ruido: float, uso: Uso = Uso.ELEGIR, semilla: int = 11) -> Tabla:
+def testigos(t: Tabla, quienes: Mapping[tuple[str, str], str], viene: Callable[[np.ndarray], np.ndarray], ruidos: Mapping[str, float]) -> list[tuple]:
+    return [f for cual, ruido in ruidos.items() for f in testigo(t, quienes, viene, ruido, SORTEO[cual], cual)]
+
+
+def con_testigos(carpeta: Path, grupo: str, uso: Uso = Uso.ELEGIR) -> Tabla:
     filas = rivales.filas(carpeta)
     t = Tabla(filas, uso)
-    return Tabla([*filas, *testigo(t, {c: c[0].split(".")[1] for c in t.claves if c[0].startswith(f"{grupo}.")}, _lo_que_viene, ruido, semilla)], uso)
+    return Tabla([*filas, *testigos(t, _del_grupo(t, grupo), _lo_que_viene, RUIDO[grupo])], uso)
+
+
+def _del_grupo(t: Tabla, grupo: str) -> dict[tuple[str, str], str]:
+    return {c: c[0].split(".")[1] for c in t.claves if c[0].startswith(f"{grupo}.")}
 
 
 def tabla_de(carpeta: Path, grupo: str, nombre: str, uso: Uso = Uso.ELEGIR) -> tuple[Tabla, str]:
     """La que ve ese modelo, y el modelo sin el giro. ``lineal-cortes-girada2``: los cierres del que está a dos lugares."""
     modelo, _, pasos = nombre.partition(GIRADA)
-    juego = modelo.split("-")[1]
-    t = con_testigo(carpeta, grupo, RUIDO[grupo], uso) if juego == TESTIGO else Tabla(rivales.filas(carpeta), uso)
+    juego = modelo.partition("-")[2]
+    t = con_testigos(carpeta, grupo, uso) if juego in SORTEO else Tabla(rivales.filas(carpeta), uso)
     return girada(t, grupo, MITAD if juego == "PI" else juego, int(pasos)) if pasos else t, modelo
 
 
@@ -222,13 +233,13 @@ def _dice(v: Ventaja) -> str:
 
 def dice_ayudas(salen: Sequence[Ayuda]) -> None:
     for a in salen:
-        print(f"{a.senal:10s} {a.familia:8s} {_dice(a.toda)} | " + " | ".join(map(_dice, a.semanas)) + f" | encendida ({a.casos}) {_dice(a.encendida)} | apagada {_dice(a.apagada)}")
+        print(f"{a.senal:12s} {a.familia:8s} {_dice(a.toda)} | " + " | ".join(map(_dice, a.semanas)) + f" | encendida ({a.casos}) {_dice(a.encendida)} | apagada {_dice(a.apagada)}")
     for senal in dict.fromkeys(a.senal for a in salen):
         print(f"{senal}: {veredicto(salen, senal)}")
 
 
 def compara(carpeta: Path, corridas: Path, grupo: str, intentos: Path) -> list[Ayuda]:
-    grande = con_testigo(carpeta, grupo, RUIDO[grupo])
+    grande = con_testigos(carpeta, grupo)
     t = grande.solo_de(pregunta(grupo).objetivos)
     c = rivales.con_rango(rivales.lee(corridas, grupo), t, grupo, "lineal-P")
     registro = banco.Registro(intentos, "Modelos", f"{grupo} de 5 alimentos, 1 a 4 semanas", "señales de una en una: solo informan (pronostico-senales.md)")
@@ -243,12 +254,13 @@ def compara(carpeta: Path, corridas: Path, grupo: str, intentos: Path) -> list[A
 
 def antes(carpeta: Path, grupo: str, ruidos: Iterable[float]) -> None:
     """Lo que se escribe antes de la primera nota."""
-    t, cuales = rivales.tabla(carpeta), {j: modelos()[f"lineal-{j}"] for j in ("PI", TESTIGO)}
+    filas, cuales = rivales.filas(carpeta), {j: modelos()[f"lineal-{j}"] for j in ("PI", TESTIGO)}
+    t = Tabla(filas)
     for senal in (MITAD, "lluvia", "cortes"):
         r = parecido(t, grupo, senal)
         print(f"{grupo} {senal}: los {len(r)} pares, de {r.min():+.2f} a {r.max():+.2f}, media {r.mean():+.2f}", flush=True)
     for ruido in ruidos:
-        salen = [100 * mejora(con_testigo(carpeta, grupo, ruido, semilla=s), cuales, pregunta(grupo)) for s in SEMILLAS]
+        salen = [100 * mejora(Tabla([*filas, *testigo(t, _del_grupo(t, grupo), _lo_que_viene, ruido, s)]), cuales, pregunta(grupo)) for s in SEMILLAS]
         print(f"{grupo} ruido {ruido:g}: {np.mean(salen):+.1f} % " + " ".join(f"{x:+.1f}" for x in salen), flush=True)
 
 

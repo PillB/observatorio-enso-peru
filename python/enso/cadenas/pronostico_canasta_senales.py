@@ -23,13 +23,13 @@ from .pronostico_bases import Modelo
 from .pronostico_causas import LLUVIA, LLUVIAS, RUTAS, Partes, cortes, diesel, lluvia
 from .pronostico_panel import Tabla, Uso, _filas
 from .pronostico_rango import que_corrige_lo_propio
-from .pronostico_senales import CAUSA, SEMILLAS, TESTIGO, Ayuda, ayuda, dice_ayudas, encendida, mejora, testigo
+from .pronostico_senales import CAUSA, FINO, SEMILLAS, SORTEO, TESTIGO, Ayuda, ayuda, dice_ayudas, encendida, mejora, testigo, testigos
 
 FAMILIAS = {"lineal": canasta._lineal, "arboles": canasta._arboles}
 MAYORISTA = "mayorista"
-CAUSAS = {"lluvia": LLUVIA, "cortes": "causa.cortes", "diesel": "causa.diesel", TESTIGO: CAUSA[TESTIGO].serie}
-#: Como ``pronostico_senales.RUIDO``: para que ``lineal`` mejore cerca de 2 % en los lunes de 2021.
-RUIDO = 2.5
+CAUSAS = {"lluvia": LLUVIA, "cortes": "causa.cortes", "diesel": "causa.diesel", **{t: CAUSA[t].serie for t in SORTEO}}
+#: Como ``pronostico_senales.RUIDO``: para que ``lineal`` mejore cerca de 4 y de 2 % en los lunes de 2021.
+RUIDO = {TESTIGO: 1.9, FINO: 2.5}
 #: Lima y el Callao no tienen camino a Lima. Loreto tampoco, y eso lo dice el archivo de rutas.
 SIN_CAMINO = ("07", "15")
 
@@ -61,12 +61,13 @@ def _lo_que_viene(y: np.ndarray) -> np.ndarray:
     return np.concatenate([np.log(y[canasta.MES:] / 100), np.full(canasta.MES, np.nan)])
 
 
-def con_testigo(filas: list[tuple], ruido: float, uso: Uso = Uso.ELEGIR, semilla: int = 11) -> Tabla:
-    return Tabla([*filas, *testigo(Tabla(filas, uso), {o: o[1] for o in canasta.pregunta().objetivos}, _lo_que_viene, ruido, semilla)], uso)
+def _los_19() -> dict[tuple[str, str], str]:
+    return {o: o[1] for o in canasta.pregunta().objetivos}
 
 
 def tabla(carpeta: Path, uso: Uso = Uso.ELEGIR) -> Tabla:
-    return con_testigo([*canasta.filas(carpeta, uso), *causas(carpeta)], RUIDO, uso)
+    filas = [*canasta.filas(carpeta, uso), *causas(carpeta)]
+    return Tabla([*filas, *testigos(Tabla(filas, uso), _los_19(), _lo_que_viene, RUIDO)], uso)
 
 
 # --- Con y sin cada una ----------------------------------------------------------------------------------------------------
@@ -103,7 +104,7 @@ def antes(carpeta: Path, ruidos: Iterable[float]) -> None:
     """Cuánto mejora ``lineal`` con el testigo, con cada ruido, en lunes que no se califican."""
     filas, cuales = [*canasta.filas(carpeta, Uso.ELEGIR), *causas(carpeta)], {m: modelos()[m] for m in ("lineal", f"lineal-{TESTIGO}")}
     for ruido in ruidos:
-        salen = [100 * mejora(con_testigo(filas, ruido, semilla=s), cuales, canasta.pregunta()) for s in SEMILLAS]
+        salen = [100 * mejora(Tabla([*filas, *testigo(Tabla(filas), _los_19(), _lo_que_viene, ruido, s)]), cuales, canasta.pregunta()) for s in SEMILLAS]
         print(f"lo básico, ruido {ruido:g}: {np.mean(salen):+.1f} % " + " ".join(f"{x:+.1f}" for x in salen), flush=True)
 
 
