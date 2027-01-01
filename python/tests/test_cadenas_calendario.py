@@ -171,6 +171,22 @@ def test_si_falta_un_lugar_que_pesa_o_lo_que_manda_ya_no_es_lo_firmado_no_sale(h
     assert c.le_falta(_cultivo(*campos), {"1506": 2.5, "0401": 9.0}, {"1506": "Huaral", "0401": "Arequipa"}) == dice
 
 
+@pytest.mark.parametrize("lunes, mandaba, salen, faltan", [(ULTIMO, 50, ["papa"], 0), (ULTIMO, 80, [], 1), (date(2027, 12, 27), 50, ["papa"], 0), (date(2028, 1, 3), 50, [], 0)])
+def test_sale_lo_firmado_con_su_firma_hasta_que_pasa_el_ano_y_lo_que_ya_no_cuadra_se_dice(monkeypatch, lunes, mandaba, salen, faltan):
+    """Huaral manda 50 de cada 100 kg. La cebolla no está firmada. El lunes 27 de diciembre de 2027 todavía es de ese año."""
+    leido = {date(2027, 1, 4) + k * SEMANA: 14.0 for k in range(60) if date(2027, 1, 4) + k * SEMANA <= lunes}
+    todo = {lugar: {f"{a}-{m:02}-10": kg for a in range(2022, 2027) for m in range(1, 13)} for lugar, kg in (("15", 200.0), ("1506", 100.0))}
+    for que, da in (("lee", lambda *_: None), ("al_dia", lambda *_: (lunes, [PAPA._replace(lugares={"1506": "costa"}), PAPA._replace(regla="cebolla-bulbo", alimento="cebolla")], [])), ("hasta", lambda x, _: x)):
+        monkeypatch.setattr(c.pantalla, que, da)
+    monkeypatch.setattr(casos, "lee", lambda: None)
+    monkeypatch.setattr(casos, "lugar_de", lambda r, x, antes, lugar, nombre: _lugar(lugar, a1983=18, visto=leido))
+    monkeypatch.setattr(c.abasto, "por_dia", lambda *_: todo)
+    monkeypatch.setattr(c, "firmas", lambda: {"papa": {"firma": "otro programa", "mandan": {"1506": mandaba}}})
+    dos = c.arma(Path("no-se-lee"), lunes + 6 * timedelta(days=1))
+    assert ([x["alimento"] for x in dos[0]], len(dos[1])) == (salen, faltan)
+    assert [(x["firma"], x["hasta"]) for x in dos[0]] == [("otro programa", (lunes + timedelta(days=6)).isoformat())] * len(salen)
+
+
 # --- Lima y el tope -------------------------------------------------------------------------------------------------------------
 
 def _llega():
