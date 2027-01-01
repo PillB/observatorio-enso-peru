@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-31T19:33:04+00:00",
+ "generated_at": "2027-01-01T16:46:07+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -11658,6 +11658,53 @@
      "status": "suspected-geoblock",
      "channels": [
       "peru-server"
+     ],
+     "robots": "allowed"
+    }
+   }
+  },
+  {
+   "id": "susalud-recursos-2026",
+   "group": "susalud",
+   "name": "Recursos de salud por establecimiento, 2026: consultorios, camas y personal",
+   "institution": "SUSALUD",
+   "url": "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026",
+   "expect": "html",
+   "method": "html",
+   "kind": "document-list",
+   "home": "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026",
+   "alt_urls": [],
+   "hazards": [],
+   "interval_minutes": 1440,
+   "needs_browser": false,
+   "follow": {
+    "pattern": "[^\\\"'\\s<>]*/Consulta_A_Recursos_Salud_\\d{4}_\\d{1,2}\\.csv",
+    "max": 1,
+    "order": "desc"
+   },
+   "archive": true,
+   "notes": "una página por año y un archivo por mes: se toma el último, y lo lee enso.tablero.ext_clinicas",
+   "tier": 2,
+   "geoblock": {
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
+    "peru": null,
+    "actions": null,
+    "n8n": null
+   },
+   "channels": [
+    "actions",
+    "n8n"
+   ],
+   "geoblocked": null,
+   "by_url": {
+    "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
      ],
      "robots": "allowed"
     }
