@@ -7,7 +7,7 @@ import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
 import { MAPA } from './mapa-de.js';
 import { cien, comparado, CONTRA_SU_DIA, delDia, SD, segunda, t, titular } from './origen-dice.js';
-import { aviso, enLeyenda, porOrigen, sigueLlegando } from './origen-caminos.js';
+import { aviso, enLeyenda, porOrigen, sigueLlegando, yaVenia } from './origen-caminos.js';
 import { contraSuDia, enSemana, salto } from './origen-modelo.js';
 import { nombreDe } from './origen-nombres.js';
 
@@ -44,7 +44,7 @@ export const SENAL = html`<svg class="cad-senal" viewBox="0 0 24 24" aria-hidden
  *  venció: lo último que dijo va con su fecha, sin rojo ni triángulos. */
 /** ``mas``: un botón a la vista que sigue la noticia, si la hay. */
 export function avisoDe({ cortes, vencidos, nombre, nodo }, manda, mas = '') {
-  const viejo = cortes ? '' : nodo.hoy.fecha, { titulo, donde, otra } = aviso(cortes ?? vencidos, nombre, viejo), sigue = sigueLlegando(nodo.sueltos, nombre);
+  const viejo = cortes ? '' : nodo.hoy.fecha, { titulo, donde, otra } = aviso(cortes ?? vencidos, nombre, viejo), sigue = sigueLlegando(nodo.sueltos, nombre) || (viejo ? '' : yaVenia(cortes, nodo.sueltos, nombre));
   return html`<div class="cad-aviso${viejo ? ' cad-aviso-viejo' : manda ? ' cad-aviso-manda' : ''}">${viejo ? '' : SENAL}<div><h2>${titulo}</h2> ${sigue ? html`<p data-desde="1">${sigue}</p>` : ''} <p data-desde="1">${donde} ${otra} ${mas}</p></div></div>`;
 }
 export const clave = (x) => html`<span>${SENAL} ${enLeyenda(x)}</span>`;

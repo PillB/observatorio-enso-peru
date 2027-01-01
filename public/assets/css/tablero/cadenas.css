@@ -441,18 +441,21 @@
 /* «En la chacra», la lluvia: una fila por año y los mismos catorce meses en todas. */
 [data-subpestana=cadenas] .llu-panel { --llu-hay: #6f8f12; }
 [data-theme=dark] [data-subpestana=cadenas] .llu-panel { --llu-hay: #9ab83c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .llu-panel { --llu-hay: #9ab83c; } }
 [data-subpestana=cadenas] .llu-maquina { display: grid; }
 [data-subpestana=cadenas] :is(.llu-cabeza, .llu-fila) { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: center; }
 [data-subpestana=cadenas] .llu-cabeza { position: relative; font-size: 0.78rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .llu-cabeza > :not(.llu-meses) { display: none; }
 [data-subpestana=cadenas] .llu-meses { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); text-align: center; line-height: 1.3; }
 [data-subpestana=cadenas] .llu-meses > b { grid-row: 1; justify-self: center; white-space: nowrap; color: var(--fg); font-size: min(0.78rem, 3.4cqw); }
+[data-subpestana=cadenas] .llu-meses > .llu-v-antes { grid-column: 1 / 3; align-self: end; white-space: normal; line-height: 1.1; color: var(--fg-2); font-weight: 600; }
 [data-subpestana=cadenas] .llu-v-lluvia { grid-column: 3 / 7; }
 [data-subpestana=cadenas] .llu-v-menos { grid-column: 9 / 13; }
 [data-subpestana=cadenas] .llu-meses > span { grid-row: 2; font-size: min(0.78rem, 4.5cqw); }
 [data-subpestana=cadenas] .llu-meses i { font-style: normal; }
 [data-subpestana=cadenas] .llu-meses .llu-va { font-weight: 800; color: var(--fg); box-shadow: inset 0 -2px var(--fg); }
 [data-subpestana=cadenas]:not([data-ancha]) .llu-meses i { display: none; }
+[data-subpestana=cadenas]:not([data-ancha]) .llu-meses > b { align-self: end; white-space: normal; line-height: 1.1; }
 [data-subpestana=cadenas] .llu-panel { container-type: inline-size; }
 [data-subpestana=cadenas] .llu-dibujo { grid-column: 1 / -1; grid-row: 2; display: block; overflow: visible; }
 [data-subpestana=cadenas] .llu-ano { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
@@ -471,7 +474,6 @@
 [data-subpestana=cadenas] .llu-falta { fill: var(--cha-menos); }
 [data-subpestana=cadenas] .llu-suelo { stroke: var(--line, var(--cad-vidrio)); stroke-width: 1; stroke-opacity: 0.5; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .llu-ahora .llu-borde { stroke-dasharray: 3 4; }
-[data-subpestana=cadenas] .llu-antes { fill: var(--fg-2); font-size: min(0.78rem, 4cqw); text-anchor: middle; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .llu-cifra { fill: var(--fg-2); font-size: min(0.78rem, 4cqw); text-anchor: middle; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cad-clave .llu-c-gota { background: var(--cad-hay); }
 [data-subpestana=cadenas] .cad-clave .llu-c-hay { background: var(--llu-hay); }
@@ -489,3 +491,51 @@
 [data-subpestana=cadenas][data-ancha] .llu-pie { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
 [data-subpestana=cadenas][data-ancha] .llu-pie > .cad-viene:only-child { grid-column: 1 / -1; }
 @media print { [data-subpestana=cadenas][data-ancha] .llu-pie { grid-template-columns: minmax(0, 1fr); } }
+/* «En la chacra», los próximos meses */
+[data-subpestana=cadenas] .cas-panel { --cas-hay: #6f8f12; }
+[data-theme=dark] [data-subpestana=cadenas] .cas-panel { --cas-hay: #9ab83c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .cas-panel { --cas-hay: #9ab83c; } }
+[data-subpestana=cadenas] .cas-calores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.3rem 0 0.4rem; }
+[data-subpestana=cadenas] .cas-ahora { margin: 0 0 0.5rem; font-size: 0.88rem; line-height: 1.35; }
+[data-subpestana=cadenas] .cas-calor { display: grid; grid-template-rows: auto auto 1fr; gap: 0 0.6rem; min-height: 44px; padding: 0.35rem 0.7rem; border: 2px solid var(--cad-vidrio); border-radius: 8px; background: var(--bg-elev); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+[data-subpestana=cadenas] .cas-calor small { color: var(--fg-2); font-size: 0.8rem; line-height: 1.25; }
+[data-subpestana=cadenas] .cas-calor span { font-size: 0.95rem; }
+[data-subpestana=cadenas] .cas-calor:hover { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cas-calor[aria-pressed=true] { border-color: var(--brand); background: var(--bg-sunk); }
+[data-subpestana=cadenas] :is(.cas-calor, .cas-fila):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[data-subpestana=cadenas] .cas-junto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 1.2rem; }
+[data-subpestana=cadenas] .cas-junto > div { min-width: 0; }
+[data-subpestana=cadenas] .cas-filas { margin: 0; padding: 0; list-style: none; order: 2; }
+[data-subpestana=cadenas] .cas-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.5rem; align-items: center; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0.15rem 0.5rem; border: 0; border-left: 4px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+[data-subpestana=cadenas] .cas-fila:hover { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cas-fila[aria-pressed=true] { border-left-color: var(--brand); background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cas-fila small { color: var(--fg-2); font-size: 0.8rem; }
+[data-subpestana=cadenas] .cas-fila i { font-style: normal; font-size: 0.85rem; text-align: right; }
+[data-subpestana=cadenas] .cas-barra { grid-column: 1 / -1; display: block; width: 100%; height: 8px; border-radius: 2px; }
+[data-subpestana=cadenas] .cas-papel { fill: var(--bg-elev); }
+[data-subpestana=cadenas] .cas-cabezas { display: grid; grid-template-columns: 30% 24% auto; font-size: 0.78rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-calendario th i { font-style: normal; }
+[data-subpestana=cadenas][data-ancha] .cas-entero { display: none; }
+[data-subpestana=cadenas] .cad-clave .cas-c-borde { background: var(--na); }
+[data-subpestana=cadenas] .cas-maquina { display: block; width: 100%; overflow: visible; }
+[data-subpestana=cadenas] .cas-hay { fill: var(--cas-hay); }
+[data-subpestana=cadenas] .cas-maquina .cas-hay { stroke: var(--bg-elev); stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .cas-fresca { fill: var(--na); }
+[data-subpestana=cadenas] .cas-rotulo { fill: var(--fg); font-size: 0.82rem; }
+[data-subpestana=cadenas] .cas-mes { font-weight: 700; }
+[data-subpestana=cadenas] .cas-fin { text-anchor: end; }
+[data-subpestana=cadenas] .cas-suma { font-size: 1.05rem; font-weight: 800; }
+[data-subpestana=cadenas] .cad-clave .cas-c-hay { background: var(--cas-hay); }
+[data-subpestana=cadenas] .cas-calendario { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cas-calendario caption { text-align: left; color: var(--fg-2); font-size: 0.82rem; }
+[data-subpestana=cadenas] .cas-calendario :is(th, td) { padding: 2px 1px; border-bottom: 1px solid var(--line, var(--cad-vidrio)); text-align: center; font-size: 0.82rem; vertical-align: bottom; }
+[data-subpestana=cadenas] .cas-calendario th:first-child { width: 24%; padding: 0; text-align: left; vertical-align: middle; }
+[data-subpestana=cadenas] .cas-puesta { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .cas-calendario th small { font-weight: 400; }
+[data-subpestana=cadenas] .cas-calendario td svg { display: block; width: 100%; }
+[data-subpestana=cadenas] .cas-calendario td { color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-calendario .cas-pasa { color: var(--fg); font-weight: 700; }
+[data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 19rem minmax(0, 1fr); align-items: start; }
+[data-subpestana=cadenas][data-ancha] .cas-filas { order: 0; }
+[data-subpestana=cadenas][data-ancha] .cas-fila { min-height: 0; }
+[data-subpestana=cadenas][data-ancha] .cas-cabezas { grid-template-columns: 24% 18% auto; }

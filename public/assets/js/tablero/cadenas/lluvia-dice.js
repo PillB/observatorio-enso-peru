@@ -1,4 +1,5 @@
 // «En la chacra», la lluvia: las frases. La regla es la que firmó quien la revisó y va tal cual; lo demás cuenta lo que ya pasó. Ninguna dice qué va a pasar este año.
+import { fmtNumber } from '../../lib/format.js';
 import { fechaCorta, MES } from '../tiempo.js';
 import { aEstaAltura, pasoLaRaya, veniaBajo } from './lluvia-modelo.js';
 import { conArticulo } from './origen-nombres.js';
@@ -7,6 +8,9 @@ const LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 
 const CUANTOS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
 const cuantos = (n) => CUANTOS[n] ?? String(n);
 export const redondo = (v) => String(Math.round(v));
+/** La cosecha va con una cifra más: redondeadas, 41 menos 31 daba 11. La diferencia sale de las dos como se escriben. */
+const decima = (v) => Math.round(v * 10) / 10;
+export const mil = (v) => fmtNumber(v, 1);
 export const milimetros = (v) => `${redondo(v)} mm`;
 const pct = (v) => `${redondo(Math.abs(v))} % ${v <= 0 ? 'menos' : 'más'}`;
 
@@ -22,7 +26,7 @@ export const ventana = ({ mesesDeLluvia: [de, a] }) => `${LARGOS[de - 1]} a ${LA
 export const corta = ({ mesesDeLluvia: [de, a] }) => `${MES[de - 1]}–${MES[a - 1]}`;
 
 /** «7 mil t menos». La resta es de las dos cifras sin redondear. */
-export const deMenos = ({ hay, usual }) => `${redondo(Math.abs(usual - hay))} mil t ${hay <= usual ? 'menos' : 'más'}`;
+export const deMenos = ({ hay, usual }) => `${mil(Math.abs(decima(usual) - decima(hay)))} mil t ${hay <= usual ? 'menos' : 'más'}`;
 
 // --- Este año -------------------------------------------------------------------------------------------------------------
 
@@ -57,5 +61,5 @@ const suLluvia = (x, r) => {
   return x.antes === null ? 'sin lluvia medida' : `${milimetros(x.antes)} en noviembre y diciembre`;
 };
 export const BAJO = 'venía bajo desde enero';
-const suCosecha = (x, nombre) => (x.cosecha ? `; en agosto y setiembre, ${redondo(x.cosecha.hay)} mil toneladas de ${nombre.toLowerCase()}, y lo usual son ${redondo(x.cosecha.usual)}${veniaBajo(x) ? `; ${BAJO}` : ''}` : '');
+const suCosecha = (x, nombre) => (x.cosecha ? `; en agosto y setiembre, ${mil(x.cosecha.hay)} mil toneladas de ${nombre.toLowerCase()}, y lo usual son ${mil(x.cosecha.usual)}${veniaBajo(x) ? `; ${BAJO}` : ''}` : '');
 export const enVoz = (x, { nombre, r }) => `${x.ano}: ${suLluvia(x, r)}${suCosecha(x, nombre)}.`;
