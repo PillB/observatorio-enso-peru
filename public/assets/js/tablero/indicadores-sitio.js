@@ -33,7 +33,7 @@ function escenario(doc, ahora) {
     id: 'escenario', clase: 'riesgo', titulo: 'Distritos en riesgo por lluvias', chip: estado(vencido || viejo(doc, ahora), 'Escenario'), hora: null, origen: 'CENEPRED',
     texto: `${fmtNumber(e.muyAlto)} en riesgo muy alto y ${fmtNumber(e.alto)} en alto, de ${fmtNumber(e.districts)}. De ${fmtMonth(e.from)} a ${fmtMonth(e.until)}`,
     ir: { href: '../#/boletin', texto: 'Boletín' },
-    cuerpo: () => html`<p>Es un escenario para la temporada, no un aviso para hoy. Lo preparó el CENEPRED en ${fmtMonth(e.prepared)}. ${enlace(e.url, 'Ver el escenario')}</p>
+    cuerpo: () => html`<p data-desde="1"><span data-desde="3">Es un escenario para la temporada, no un aviso para hoy.</span> Lo preparó el CENEPRED en ${fmtMonth(e.prepared)}. ${enlace(e.url, 'Ver el escenario')}</p>
       <h3>Dónde hay más distritos en riesgo muy alto</h3>${tabla(['Departamento', 'Distritos'], e.top.map((d) => html`<tr><th scope="row">${d.name}</th><td>${fmtNumber(d.muyAlto)}</td></tr>`))}`,
   };
 }
@@ -45,7 +45,7 @@ function emergencias(doc, ahora) {
     id: 'emergencias', clase: 'riesgo', titulo: 'Emergencias ocurridas en 72 horas', chip: estado(viejo(doc, ahora), 'Conteo'), hora: l[0]?.date || doc.generatedAt, origen: 'INDECI',
     texto: l.length ? `${fmtNumber(l.length)} ${l.length === 1 ? 'reporte' : 'reportes'}. El último: ${l[0].title}${mas}` : `Este sitio no leyó ningún reporte con fecha de ese plazo${mas}`,
     ir: { href: '../#/boletin', texto: 'Boletín' },
-    cuerpo: () => html`<p>Son los reportes de lluvias, huaicos, inundaciones y oleaje que publicó el INDECI y leyó este sitio. Se cuentan por la fecha del hecho; los reportes de hechos anteriores, de peligro inminente o sin fecha legible están en el Boletín. Lectura: ${hora(doc.generatedAt, ahora)}.</p>
+    cuerpo: () => html`<p data-desde="3">Son los reportes de lluvias, huaicos, inundaciones y oleaje que publicó el INDECI y leyó este sitio. Se cuentan por la fecha del hecho; los reportes de hechos anteriores, de peligro inminente o sin fecha legible están en el Boletín. Lectura: ${hora(doc.generatedAt, ahora)}.</p>
       ${tabla(['Reportado', 'Qué', 'Dónde'], l.map((r) => html`<tr><td>${hora(r.date, ahora)}</td><th scope="row">${enlace(r.url, r.title)}</th><td>${r.deps.map((d) => DEP_NAMES[d]).join(', ')}</td></tr>`))}`,
   };
 }
@@ -71,7 +71,7 @@ function noaa(doc, ahora) {
   return {
     id: 'noaa', clase: 'alerta', titulo: 'Estado de El Niño según la NOAA', chip: estado(n.stale || viejo(doc, ahora), 'Estado'), hora: `${n.issued}T17:00:00Z`, boletin: true, origen: n.institution,
     texto: n.statusEs || n.status, ir: { href: '../#/pacifico', texto: 'Pacífico' },
-    cuerpo: () => html`<p><b>${n.statusEs || n.status}</b>. Emitido el ${fmtDate(n.issued)}; el próximo, el ${fmtDate(n.nextIssue)}. ${enlace(n.url, 'Ver el comunicado')}</p><p>Es del Pacífico central. El de la costa del Perú lo da el ENFEN.</p>`,
+    cuerpo: () => html`<p><b>${n.statusEs || n.status}</b>. Emitido el ${fmtDate(n.issued)}; el próximo, el ${fmtDate(n.nextIssue)}. ${enlace(n.url, 'Ver el comunicado')}</p><p data-desde="2">Es del Pacífico central. El de la costa del Perú lo da el ENFEN.</p>`,
   };
 }
 
@@ -85,7 +85,7 @@ function senal(doc, ahora) {
   return {
     id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Del equipo'), hora: null, origen: 'Criterio del equipo',
     texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin color`, ir: { href: '../#/oceano', texto: 'Océano' },
-    cuerpo: () => html`<p>Es la lectura del equipo de gestión del riesgo, no un nivel oficial del ENFEN ni de la NOAA.</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${LECTURA[s.level] || s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${reglaDe(s.basis)}</td></tr>`))}`,
+    cuerpo: () => html`<p data-desde="1">Es la lectura del equipo de gestión del riesgo, no un nivel oficial del ENFEN ni de la NOAA.</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${LECTURA[s.level] || s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${reglaDe(s.basis)}</td></tr>`))}`,
   };
 }
 

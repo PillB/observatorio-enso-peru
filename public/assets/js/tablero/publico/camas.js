@@ -74,7 +74,7 @@ function zona(z, d) {
   const de = Object.fromEntries(TIPOS.map((t) => [t.id, juntas(d.tipos[t.id].deptos, z.deptos)])), faltan = de.camas.faltan;
   return html`<li class="cam-zona"><h3>${z.nombre}</h3><p class="cam-grande">${cifra(d.capas.camas, de.camas)} <span>ocupadas; ${quedan(de.camas)}</span></p>
     <dl>${TIPOS.slice(1).map((t) => html`<div><dt>${t.nombre}</dt><dd>${cifra(d.capas[t.id], de[t.id])} <span>${quedan(de[t.id])}</span></dd></div>`)}</dl>
-    <p class="tb-nota">${nombres(z.deptos)}.${faltan.length ? html` <strong>Sin dato: ${nombres(faltan)}.</strong>` : ''}</p></li>`;
+    <p class="tb-nota" data-desde="1">${nombres(z.deptos)}.${faltan.length ? html` <strong>Sin dato: ${nombres(faltan)}.</strong>` : ''}</p></li>`;
 }
 const peorZona = (d) => ZONAS.map((z) => [z, juntas(d.tipos.camas.deptos, z.deptos)]).filter(([, x]) => x.pct !== null).sort((a, b) => b[1].pct - a[1].pct)[0];
 const gravedad = (d, z) => { const x = juntas(d.tipos.camas.deptos, z.deptos); return x.pct === null || d.viejo ? null : [0, 0, 0, 1, 2][tramo(d.capas.camas.niveles, x.pct)]; };
@@ -116,7 +116,7 @@ export function titular({ d, ahora }) {
   const { pais } = d.tipos.camas;
   return html`${d.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}${d.viejo ? html`<p class="tb-falta" role="status">Dato atrasado: hoy puede haber cambiado.</p>` : ''}
     <p class="cam-pais">${cifra(d.capas.camas, pais)} <span><b>de las camas de hospital del país están ocupadas</b>; ${quedan(pais)}.</span></p>
-    <p class="tb-nota">${DE} ${d.fuente ? html`${enlace(d.fuente.url, 'MINSA')}, ${hora(d.fuente.datosHasta, ahora)}.` : ''}</p>`;
+    <p class="tb-nota" data-desde="1">${DE} ${d.fuente ? html`${enlace(d.fuente.url, 'MINSA')}, ${hora(d.fuente.datosHasta, ahora)}.` : ''}</p>`;
 }
 
 // --- La página --------------------------------------------------------------------------------------------------------------

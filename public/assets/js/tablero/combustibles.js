@@ -61,7 +61,7 @@ const mandos = ({ producto, depto }) => html`<div class="tb-precios-e">
   <label>Combustible <select data-precio="producto">${Object.entries(PRODUCTOS).map(([id, [texto]]) => opcion(id, texto, producto))}</select></label>
   <label>Departamento <select data-precio="depto">${opcion('', 'Todo el país', depto)}${POR_NOMBRE.map(([id, texto]) => opcion(id, texto, depto))}</select></label></div>`;
 
-const deCuando = (doc, ahora) => html`<p class="tb-nota">${viejo(doc, ahora) ? html`${chip('atrasado', 'Atrasado')} ` : ''}<strong>Precios declarados.</strong> Registros hasta: ${fechaHora(doc.registrosHasta, ahora)}. Archivo leído: ${fechaHora(doc.leidoEn, ahora)}${viejo(doc, ahora) ? ` (${hace(horasDesde(doc.leidoEn, ahora))})` : ''}. Los declara cada grifo a ${enlace(FUENTE_PRECIOS, 'OSINERGMIN')}.</p>`;
+const deCuando = (doc, ahora) => html`<p class="tb-nota" data-desde="1">${viejo(doc, ahora) ? html`${chip('atrasado', 'Atrasado')} ` : ''}<strong>Precios declarados.</strong> Registros hasta: ${fechaHora(doc.registrosHasta, ahora)}. Archivo leído: ${fechaHora(doc.leidoEn, ahora)}${viejo(doc, ahora) ? ` (${hace(horasDesde(doc.leidoEn, ahora))})` : ''}. Los declara cada grifo a ${enlace(FUENTE_PRECIOS, 'OSINERGMIN')}.</p>`;
 
 /** Las que tienen suficientes grifos: las más caras a la vista y el resto plegado; de un solo departamento, todas. */
 function lasFirmes(filas, pais, unidad, depto) {
@@ -76,8 +76,8 @@ const lasDeUno = (filas) => (filas.length ? html`<details class="tb-resto"><summ
 function cuerpo(doc, elegido) {
   const { producto, depto } = elegido, [texto, unidad] = PRODUCTOS[producto], [pais, grifos] = doc.pais[producto], g = grupos(doc, elegido);
   return html`<p>Mediana del país: <b>${enSoles(pais)}</b> por ${unidad}, en ${fmtNumber(grifos)} grifos. Hay registro de ${cuantas(g.todas)}${depto ? ` de ${DEP_NAMES[depto]}` : ''}.</p>
-    ${g.todas ? html`${lasFirmes(g.firmes, pais, unidad, depto)}${lasDePocos(g.pocos, pais, unidad)}${lasDeUno(g.solos)}` : html`<p>Ningún grifo registró un precio de ${texto} que se pueda usar en los últimos ${doc.ventanaDias} días.</p>`}
-    <p class="tb-nota">Cuenta un precio por grifo, de los registrados en los ${doc.ventanaDias} días anteriores al último. La mediana es el precio del medio. «La mayoría cobra» deja fuera al 10 % más barato y al 10 % más caro. «Sin rango»: hay menos de 11 grifos, y un extremo sería el precio de uno.</p>`;
+    ${g.todas ? html`${lasFirmes(g.firmes, pais, unidad, depto)}${lasDePocos(g.pocos, pais, unidad)}${lasDeUno(g.solos)}` : html`<p data-desde="1">Ningún grifo registró un precio de ${texto} que se pueda usar en los últimos ${doc.ventanaDias} días.</p>`}
+    <p class="tb-nota" data-desde="3">Cuenta un precio por grifo, de los registrados en los ${doc.ventanaDias} días anteriores al último. La mediana es el precio del medio. «La mayoría cobra» deja fuera al 10 % más barato y al 10 % más caro. «Sin rango»: hay menos de 11 grifos, y un extremo sería el precio de uno.</p>`;
 }
 
 /** ``doc``: undefined mientras se lee por primera vez, null si no llegó. */

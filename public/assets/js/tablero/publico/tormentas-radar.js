@@ -15,10 +15,10 @@ const PACIENCIA = 20e3, CADA = 5 * 60e3, EN_LISTA = 5;
 const ALTO = 0.6;
 const MOTIVO = { TimeoutError: 'el servidor no contesta', TypeError: 'sin conexión', SyntaxError: 'la respuesta no se entiende' };
 
-const MARCO = html`<h2 id="ra-h">Radar: la lluvia de las próximas 2 horas en Piura y Lima</h2><p class="ra-falla tb-nota"></p>
+const MARCO = html`<h2 id="ra-h">Radar: la lluvia de las próximas 2 horas en Piura y Lima</h2><p class="ra-falla tb-nota" data-desde="1"></p>
   <div class="ra-dos">${CIUDADES.map(([clave, nombre]) => html`<section class="ra-uno" data-radar="${clave}" aria-label="Radar de ${nombre}"><div class="ra-cab"></div><div class="ra-cuerpo"></div></section>`)}</div>
-  <p class="tb-nota">Pronóstico de este observatorio, no oficial: mueve la lluvia que vio el radar. El oficial a 2 horas es el del
-    <a href="${OFICIAL}" rel="noopener" target="_blank">SENAMHI, con radar</a>. <span class="ra-credito"></span></p>`;
+  <p class="tb-nota" data-desde="1">Pronóstico de este observatorio, no oficial. <span data-desde="2">Mueve la lluvia que vio el radar. El oficial a 2 horas es el del
+    <a href="${OFICIAL}" rel="noopener" target="_blank">SENAMHI, con radar</a>.</span> <span class="ra-credito"></span></p>`;
 
 /** Cómo volver a encontrar el elemento con el foco cuando se redibuja: un botón de hora o el título de una lista plegada. */
 const marca = (e) => (e.dataset.paso ? `[data-paso="${e.dataset.paso}"]` : `#${e.parentElement.id} > summary`);
@@ -110,14 +110,14 @@ export class Radar {
   mientras(clave, nombre) {
     return html`<p class="ra-titular"><b>${nombre}, por satélite:</b> ${this.porSatelite(clave)}.</p>
       <p>Con radar, a 2 horas: <a href="${OFICIAL}" rel="noopener" target="_blank">el pronóstico del SENAMHI</a>.</p>
-      <p class="tb-nota">Del radar de ${nombre} se publica solo la señal sin filtrar.</p>`;
+      <p class="tb-nota" data-desde="3">Del radar de ${nombre} se publica solo la señal sin filtrar.</p>`;
   }
 
   uno(clave, nombre, ahora) {
     const r = this.doc.radares.find((x) => x.clave === clave), ciudad = enLugar(r, r.ciudad, ahora), pct = porcentajes(r, r.ciudad, this.doc.ventanas, ahora);
-    return html`<p class="ra-titular ra-${ciudad.estado}"><b>${nombre}:</b> ${ciudad.texto}.</p>${NO_VE[clave] ? html`<p class="tb-nota ra-no-ve">${NO_VE[clave]}</p>` : ''}
+    return html`<p class="ra-titular ra-${ciudad.estado}"><b>${nombre}:</b> ${ciudad.texto}.</p>${NO_VE[clave] ? html`<p class="tb-nota ra-no-ve" data-desde="2">${NO_VE[clave]}</p>` : ''}
       ${pct.length ? html`<p class="ra-pct">Probabilidad de ${pct[0].que === 'fuerte' ? 'lluvia fuerte' : 'lluvia'} a menos de ${r.radar.cercaKm} km: ${pct.map((x) => html`<span class="to-dato">${tramo(x)} <b>${x.p} %</b></span> `)}</p>` : ''}
-      ${this.mapa(r, ahora)}${this.manchas(r)}${this.distritos(r, ahora)}<p class="tb-nota ra-acierta">${acierta(r)}</p>`;
+      ${this.mapa(r, ahora)}${this.manchas(r)}${this.distritos(r, ahora)}<p class="tb-nota ra-acierta" data-desde="3">${acierta(r)}</p>`;
   }
 
   mapa(r, ahora) {
@@ -131,9 +131,9 @@ export class Radar {
   }
 
   manchas(r) {
-    if (!r.manchas.length) return html`<p>A las ${reloj(r.imagen)} el radar no veía ninguna mancha de lluvia que se pueda seguir.</p>`;
+    if (!r.manchas.length) return html`<p data-desde="1">A las ${reloj(r.imagen)} el radar no veía ninguna mancha de lluvia que se pueda seguir.</p>`;
     const { titulo, nota } = listaDeManchas(r);
-    return html`<p>La más intensa, a las ${reloj(r.imagen)}: ${describe(r, r.manchas[0])}.</p>${r.manchas.length > 1 ? html`<details id="ra-m-${r.clave}"><summary>${titulo}</summary><ul>${r.manchas.map((m) => html`<li>${describe(r, m)}</li>`)}</ul>${nota ? html`<p class="tb-nota">${nota}</p>` : ''}</details>` : ''}`;
+    return html`<p>La más intensa, a las ${reloj(r.imagen)}: ${describe(r, r.manchas[0])}.</p>${r.manchas.length > 1 ? html`<details id="ra-m-${r.clave}"><summary>${titulo}</summary><ul>${r.manchas.map((m) => html`<li>${describe(r, m)}</li>`)}</ul>${nota ? html`<p class="tb-nota" data-desde="2">${nota}</p>` : ''}</details>` : ''}`;
   }
 
   distritos(r, ahora) {
