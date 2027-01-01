@@ -250,13 +250,14 @@ def carpeta_con(tmp_path, *ediciones, nombre="4.- COMERCIO INTERNO.xlsx") -> Pat
     return zips
 
 
-def test_el_programa_lee_los_zip_y_escribe_la_serie(tmp_path, capsys):
+def test_el_programa_lee_los_zip_y_escribe_la_serie(tmp_path):
     anuarios = tmp_path / "anuarios"
     anuarios.mkdir()
     excel(anuarios / "cuadros-del-anuario-2022(2).xlsx", ANUARIOS["2022"])
     zips = carpeta_con(tmp_path, "2022-04", "2026-09", "2026-10", nombre="boletin/4.- COMER INTERNO OCTUBRE.xlsx")
-    assert programa.main(["--boletines", str(zips), "--anuarios", str(anuarios), "--sale", str(tmp_path / "sale")]) == 0
-    dicho = capsys.readouterr().out
+    hecho = programa.rehace_chacra(tmp_path / "sale", zips, anuarios)
+    dicho = "\n".join(hecho.lineas)
+    assert hecho.al_dia
     assert "2022-04: no se pudo leer: el cuadro por región del boletín 2022-04 es de otro mes" in dicho
     with gzip.open(tmp_path / "sale" / "precio-chacra.csv.gz", "rt") as f:
         filas = {(x["serie"], x["lugar"], x["fecha"]): float(x["valor"]) for x in csv.DictReader(f)}
@@ -265,10 +266,9 @@ def test_el_programa_lee_los_zip_y_escribe_la_serie(tmp_path, capsys):
     assert not [k for k in filas if k[2].startswith("2022-04") and k[0].startswith("precio-chacra.")]
 
 
-def test_el_programa_quita_lo_mal_armado_y_lo_dice(tmp_path, capsys):
-    zips = carpeta_con(tmp_path, "2019-03", "2020-03")
-    assert programa.main(["--boletines", str(zips), "--sale", str(tmp_path)]) == 0
-    assert "2020-03: la columna de 2019-03 no se parece" in capsys.readouterr().out
+def test_el_programa_quita_lo_mal_armado_y_lo_dice(tmp_path):
+    hecho = programa.rehace_chacra(tmp_path, carpeta_con(tmp_path, "2019-03", "2020-03"), None)
+    assert hecho.al_dia and "2020-03: la columna de 2019-03 no se parece" in hecho.lineas[0]
     with gzip.open(tmp_path / "precio-chacra.csv.gz", "rt") as f:
         cierre = [x["fecha"] for x in csv.DictReader(f) if x["serie"] == "precio-chacra-cierre.papa"]
     assert set(cierre) == {"2018-03-01"}
@@ -285,8 +285,8 @@ def test_si_la_edicion_mas_nueva_no_entra_termina_con_error_pero_escribe(tmp_pat
 def test_un_zip_sin_el_excel_de_comercio_dice_que_trae(tmp_path):
     with zipfile.ZipFile(tmp_path / "2026-11.zip", "w") as z:
         z.writestr("1.- AGRICOLA.xlsx", b"x")
-    with pytest.raises(ValueError, match="2026-11.zip no trae el Excel de comercio interno; trae .*AGRICOLA"):
-        programa.libro_de(tmp_path / "2026-11.zip")
+    with pytest.raises(ValueError, match="2026-11.zip no trae el Excel que se busca .*comer.*; trae .*AGRICOLA"):
+        programa.libro_de(tmp_path / "2026-11.zip", programa.COMERCIO)
 
 
 def test_una_carpeta_sin_boletines_no_escribe_nada(tmp_path, capsys):

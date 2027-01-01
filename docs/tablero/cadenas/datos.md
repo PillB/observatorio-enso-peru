@@ -28,6 +28,7 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `emergencias`, `cultivo-danado`, `emergencias-lista` (INDECI) y `seguro-agricola` (MIDAGRI) | `datos_emergencias.py`, `tools/cadenas_emergencias.py` | Con un comando, cuando se vuelva a cosechar el catálogo (`public/assets/historico/eventos.zip`). Hoy llega al 27 de octubre de 2026 |
 | `cultivo-perdido`, `perdidas-lista` (INDECI, base abierta, 2003 a junio de 2026) | `datos_perdidas.py`, `tools/cadenas_emergencias.py --perdidas` | Dos veces al año, cuando el INDECI la actualice: se baja a mano y se corre un comando |
 | `precio-chacra` (MIDAGRI, 2017 a octubre de 2026): por mes, alimento y departamento, la primera cifra y la de cierre | `datos_chacra.py`, `tools/cadenas_chacra.py` | Cada mes: se baja a mano el [boletín](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026), se guarda como `2026-11.zip` y se corre un comando |
+| `insumo-campo` (MIDAGRI, 2018 a octubre de 2026): fertilizantes, jornal y tractor por mes y departamento | `datos_insumos.py`, `tools/cadenas_chacra.py` | Con el mismo comando y el mismo zip que `precio-chacra` |
 | `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
@@ -125,6 +126,7 @@ de las cifras se parecen. Tarda medio minuto.
 | «El agro en cifras», MIDAGRI | El título del cuadro puede mentir: el de abril de 2022 dice abril y trae marzo; el de septiembre de 2026 dice «enero 2025 - setiembre 2026» y trae septiembre | Manda la fila nacional, que tiene que ser la del mes en el otro cuadro del mismo Excel. Si no, la edición no entra |
 | «El agro en cifras», MIDAGRI | Precios mal tecleados: todo Cajamarca por 2,4 en octubre de 2019, papa a 12 soles en la chacra de Cusco en julio de 2026 | Se quita la región que salta entera (1,7 veces) y el precio que salta solo (5 veces), y se dice cuáles |
 | «El agro en cifras», MIDAGRI | Un 0 es que no hubo precio | No sale |
+| «El agro en cifras», insumos | Una columna que repite la del mes anterior, ocho veces, y un cuadro del tractor que trae los jornales | Con 8 de cada 10 precios idénticos es una copia, y no sale |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
