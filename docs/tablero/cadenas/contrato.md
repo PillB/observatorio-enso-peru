@@ -18,6 +18,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 |---|---|
 | `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad. `usuales` es lo usual de cada una de las últimas 26 semanas; `sueltos`, los días que siguen a la última semana entera, cada uno contra ese mismo día de las cinco anteriores |
 | `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por» |
+| `caminos` | Qué parte de lo usual de cada alimento tiene hoy una vía nacional cortada en su camino a Lima, dónde, desde cuándo y si hay otro camino. Es una cuenta: dice «tiene una vía cortada», nunca «dejó de llegar» |
 | `enlaces` | Qué se sabe del vínculo entre dos nodos, con su signo, su tamaño con rangos de 80 y 95 %, cuánto tarda y sus pruebas |
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
@@ -48,7 +49,7 @@ que falta no se dibuja.
 | Regla | Qué detiene |
 |---|---|
 | K1 | Otro esquema, una lista que falta, o un documento que no dice si sus cifras son de ejemplo |
-| K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a los datos, un último precio que no dice de qué variedad es, o un día suelto sin con qué compararse |
+| K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a cuando se hizo el documento, un último precio que no dice de qué variedad es, o un día suelto sin con qué compararse |
 | K3 | Un vínculo que dice más de lo que probó, o une algo que no está |
 | K4 | Rangos en desorden, un efecto que no se distingue de cero, o un signo que su cifra contradice |
 | K5 | Una frase de causa sobre algo que solo va junto, una que no dice que solo va junto, o un estudio que no se dice |
@@ -57,6 +58,7 @@ que falta no se dibuja.
 | K8 | Un «qué pasaría» de un vínculo no probado ni publicado, que no dice de cuál de los dos sale, o con valores que nunca se vieron |
 | K9 | «Se potencian» si el extra no se distingue de cero en unidades **y** en porcentaje, con menos de 8 episodios, sin las pruebas o sin firma. Y también callarlo sin decir por qué cuando el rango lo distingue |
 | K10 | Lugares que no suman lo que llegó, más de 10 % sin lugar, una provincia sin su departamento, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
+| K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, o un corte colgado de «otros», que junta caminos distintos |
 
 ## Cuándo se publica un pronóstico
 
@@ -92,6 +94,7 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
   el limón sutil en bolsa, la cebolla roja. Las dos cifras no coinciden, y el documento trae las dos (`valor` e `indice`).
 * `paso` compara el precio de un día con el rango del promedio de su semana. Un salto que se deshace en dos días saldrá «fuera» aunque la semana termine dentro; se prefiere avisar.
 * El calor de las noches en los valles de Lima es una estimación: la malla del SENAMHI termina en 2025. En un año caliente se queda corta ([`calor.py`](../../../python/enso/cadenas/calor.py)).
+* Una vía cortada en el camino no es un camión detenido: puede haber pase por horas, otra vía local o carga que salió antes. `caminos` dice dónde mirar hoy y no cuánto va a faltar.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
 ### Decision red team

@@ -39,6 +39,8 @@ const exige = (bien, regla, que) => { if (!bien) throw new Falla(`${regla}: ${qu
 const num = Number.isFinite;
 /** El 31 de febrero no pasa: Date lo corre a marzo y el texto deja de coincidir. */
 const esFecha = (f) => typeof f === 'string' && FECHA.test(f) && !Number.isNaN(Date.parse(f)) && new Date(f).toISOString().startsWith(f);
+/** El día en Lima, cinco horas detrás. */
+const enLima = (hora) => new Date(Date.parse(hora) - 5 * 36e5).toISOString().slice(0, 10);
 const ordenados = (l) => l.every((v, i) => num(v) && (i === 0 || l[i - 1] <= v));
 const unicos = (l) => new Set(l).size === l.length;
 const dias = (desde, hasta) => (Date.parse(hasta) - Date.parse(desde)) / 864e5;
@@ -54,7 +56,7 @@ function portada(doc) {
   exige(typeof doc.demo === 'boolean', 'K1', 'no dice si sus cifras son de ejemplo (demo)');
   exige(esFecha(doc.datosHasta) && !Number.isNaN(Date.parse(doc.generado)), 'K1', 'no dice cuándo se hizo o hasta qué día llegan sus datos');
   exige(doc.examen === null || EXAMINA.every((g) => doc.examen?.[g] === null || esExamen(doc.examen?.[g])), 'K1', 'no trae el examen de los precios y el de las toneladas, ni dice con null que no hubo');
-  for (const l of ['nodos', 'origenes', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
+  for (const l of ['nodos', 'origenes', 'caminos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
 }
 
 /** ``reciente`` es el último día suelto, que puede ir después de la última semana entera. Es de una variedad con nombre, y trae al lado el índice que se pronostica. */
@@ -71,7 +73,7 @@ function lectura(n) {
 function serie(n, hasta) {
   exige(Array.isArray(n.serie) && n.serie.every(([f, v]) => esFecha(f) && (v === null || num(v))), 'K2', `la serie de «${n.id}» trae una fecha o un valor que no se lee`);
   exige(n.serie.every(([f], i) => i === 0 || n.serie[i - 1][0] < f), 'K2', `la serie de «${n.id}» repite o desordena fechas`);
-  exige(n.serie.every(([f]) => f <= hasta), 'K2', `la serie de «${n.id}» trae días posteriores a ${hasta}`);
+  exige(n.serie.every(([f]) => f <= hasta), 'K2', `la serie de «${n.id}» trae días posteriores al ${hasta}, cuando se hizo el documento`);
 }
 /** ``usuales``: lo usual de cada semana, al lado de la serie. ``sueltos``: los días después de la última semana entera, cada uno con lo menos y lo más que trajo
  *  ese mismo día en las cinco semanas anteriores. */
@@ -256,14 +258,28 @@ function origen(o, nodos) {
   });
 }
 
+const DESVIOS = ['abierto', 'cortado', 'no-hay'], OTROS = 'otros';
+const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.desde);
+/** Qué parte de lo usual tiene hoy una vía cortada en su camino a Lima. Es una cuenta: el camino y el corte coinciden. No dice que la carga dejó de llegar. */
+function camino(x, doc) {
+  const donde = `los caminos de «${x.nodo}»`, hoy = enLima(doc.generado), l = x.origenes;
+  exige(doc.nodos.find((n) => n.id === x.nodo)?.grupo === 'abasto' && esFecha(x.fecha) && x.fecha <= hoy, 'K11', `${donde} no son de un alimento, o no dicen de qué día`);
+  exige(l?.length > 0 && unicos(l.map((o) => o.lugar)) && l.every((o) => o.nombre && o.parte >= 0 && DESVIOS.includes(o.desvio) && Array.isArray(o.cortes)), 'K11', `${donde} repiten un origen, o no dicen cuánto pesa o si hay otro camino`);
+  exige(Math.abs(l.reduce((s, o) => s + o.parte, 0) - 100) <= 0.05 * l.length + 0.051, 'K11', `${donde} no suman 100`);
+  l.forEach((o) => exige(o.cortes.every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
+  exige(l.every((o) => o.lugar !== OTROS || o.cortes.length === 0), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
+}
+
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
 export function revisa(doc) {
   portada(doc);
   const nodos = new Set(doc.nodos.map((n) => n.id));
   exige(nodos.size > 0 && nodos.size === doc.nodos.length && unicos(doc.enlaces.map((e) => e.id)), 'K2', 'no trae nodos, o repite un nodo o un vínculo');
-  doc.nodos.forEach((n) => nodo(n, doc.datosHasta));
+  doc.nodos.forEach((n) => nodo(n, enLima(doc.generado)));
   exige(unicos(doc.origenes.map((o) => o.nodo)), 'K10', 'un nodo trae dos orígenes');
   doc.origenes.forEach((o) => origen(o, doc.nodos));
+  exige(unicos(doc.caminos.map((c) => c.nodo)), 'K11', 'un nodo trae dos veces sus caminos');
+  doc.caminos.forEach((c) => camino(c, doc));
   doc.enlaces.forEach((e) => enlace(e, nodos));
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia));
   const par = (e) => `${e.de}>${e.a}`, conCurva = new Set(de('efecto', 'estudio').map((e) => `${par(e)} ${e.evidencia}`)), probados = new Set(de('efecto').map(par));

@@ -222,12 +222,12 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
     (abasto, cambios, de_donde), (precio, otros) = _abasto(carpeta, corte), _precio(carpeta, corte)
     return {"schema": ESQUEMA, "demo": False, "examen": None, "generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "datosHasta": max(n["serie"][-1][0] for n in [*abasto, *precio]), "nodos": [_calor(carpeta, corte), *(vacio(i) for i in FALTAN), *abasto, *precio],
-            "enlaces": [e for (c, a), o in zip(ALIMENTOS.items(), de_donde, strict=True) for e in pendientes(c, a, o)], "juntos": [], "origenes": de_donde,
+            "enlaces": [e for (c, a), o in zip(ALIMENTOS.items(), de_donde, strict=True) for e in pendientes(c, a, o)], "juntos": [], "origenes": de_donde, "caminos": [],
             "aportes": [a for a in [*cambios, *otros] if a], "pronosticos": [], "respuestas": []}
 
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
-MISMO = {"nodos": ("id",), "origenes": ("nodo",), "enlaces": ("de", "a"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
+MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a")}
 
 

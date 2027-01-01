@@ -14,6 +14,10 @@ import numpy as np
 KM_POR_GRADO = 30.0
 CERCANOS, FRENO, MINIMO = 3, 0.05, 100
 MEDIO = np.timedelta64(3, "D")
+#: Día del año en que cae el centro de cada mes, con el diciembre anterior y el enero siguiente para unir un año con otro.
+CENTROS = np.array([-15.5, 15.5, 45, 74.5, 105, 135.5, 166, 196.5, 227.5, 258, 288.5, 319, 349.5, 380.5])
+#: Unir los centros con rectas recorta el mes más alto y el más bajo: se repite con lo que falta hasta que cada mes da su normal.
+VUELTAS = 8
 
 
 class Fuentes(NamedTuple):
@@ -45,6 +49,22 @@ def normal(semanas: np.ndarray, x: np.ndarray, aprende: np.ndarray) -> np.ndarra
         if hay.sum() >= MINIMO:
             sale[:, j] = a @ np.linalg.lstsq(a[hay], x[hay, j], rcond=None)[0]
     return sale
+
+
+def a_nivel(semanas: np.ndarray, x: np.ndarray, normal_mes: np.ndarray, referencia: tuple[int, int] = (1991, 2020)) -> np.ndarray:
+    """Pone ``x`` sobre la normal de cada mes (12 por distrito) sin tocar cuánto se aparta cada semana de las mismas semanas de otros años.
+
+    Hace falta con PISCOt v1.2.1: su archivo diario da a Lima 8 °C de mínima en agosto, y su propia normal y el aeropuerto, unos 15.
+    """
+    jueves = semanas + MEDIO
+    mes, y = jueves.astype("datetime64[M]").astype(int) % 12, anio(semanas)
+    usa = (y >= referencia[0]) & (y <= referencia[1])
+    dia = (jueves - jueves.astype("datetime64[Y]")).astype("timedelta64[D]").astype(float)
+    for _ in range(VUELTAS):
+        falta = np.stack([normal_mes[m] - x[usa & (mes == m)].mean(axis=0) for m in range(12)])
+        vuelta = np.vstack([falta[-1:], falta, falta[:1]])
+        x = x + np.column_stack([np.interp(dia, CENTROS, vuelta[:, k]) for k in range(x.shape[1])])
+    return x
 
 
 def lejania(km: np.ndarray, media_aeropuerto: np.ndarray, media_distrito: np.ndarray) -> np.ndarray:
