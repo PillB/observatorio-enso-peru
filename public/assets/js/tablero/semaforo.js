@@ -41,7 +41,7 @@ export function semaforoDe(x, filas, cortes = CORTES) {
   const id = medidaDelNumero(x);
   if (!id) return null;
   const en = porDepto(id, filas, cortes), pais = (x.hay && !x.viejo && gravedadDe(id, null, filas, cortes)) || (hayPeores(en) ? SIN_PAIS : null);
-  return pais && { ...pais, en, enLima: medidaDe(id).sitio === '15', fuente: x.quien || '', hora: x.hora || null };
+  return pais && { ...pais, en, unSitio: Boolean(medidaDe(id).sitio), fuente: x.quien || '', hora: x.hora || null };
 }
 /** Qué tan rápido va, «subió 39 % en 2 sem al 12 dic», y cuánto suma, «113.340 desde nov». Lo que suma llega hasta la semana que
  * dice su renglón. Lo que creció termina antes, porque solo mira semanas completas, y por eso lleva su propio día. Se calla si el renglón ya compara con la semana anterior, porque dos cambios en un número confunden, y si
@@ -95,7 +95,7 @@ export function peorAdentro({ color, en }) {
 const lista = (titulo, l) => l.length > 0 && [titulo, l.join(', ')];
 /** Todo lo que hay que saber del color, para su explicación y su ventana: [título, texto]. */
 export const lineasDe = (s) => [
-  [`${nombreDe(s)}${s.enLima ? '' : ' en el país'}`, `${s.dice}${s.parcial ? '. Falta un dato: podría ser rojo' : ''}`],
+  [`${nombreDe(s)}${s.unSitio ? '' : ' en el país'}`, `${s.dice}${s.parcial ? '. Falta un dato: podría ser rojo' : ''}`],
   [{ rojo: 'Corte para el rojo', ambar: 'Corte para el ámbar' }[s.color] || 'Corte', `${s.corte}. Es ${s.quien}, no un aviso oficial.`],
   ['Dato', s.fuente && `${s.fuente}${s.hora ? `, hasta el ${fechaCorta(diaLima(Date.parse(s.hora)))}` : ''}.`],
   ['Ojo', s.ojo],

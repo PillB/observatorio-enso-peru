@@ -612,6 +612,7 @@ const QUE_MIDE = {
   'camas-ocupacion': ['camas-disponibles', 'porcentaje', null], 'camas-uci-ocupacion': ['camas-uci-disponibles', 'porcentaje', null], 'camas-uviclin-ocupacion': ['camas-uviclin-libres', 'porcentaje', null],
   'camas-disponibles': ['camas-disponibles', 'conteo', 'promedio'], 'camas-uci-disponibles': ['camas-uci-disponibles', 'conteo', 'promedio'], 'camas-dengue-ocupadas': ['camas-dengue-ocupadas', 'conteo', 'promedio'], ...Object.fromEntries(['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((x) => [`precio-${x}`, [`precio-${x}`, 'precio', 'promedio']])),
   'rio-umbral': ['rio-umbral', 'conteo', null],
+  'caudal-sullana': ['caudal-maximo', 'conteo', null],
 };
 test('cada medida con corte lee la familia, la unidad y la historia que le tocan', () => {
   for (const c of CORTES) { const m = medidaDe(c.medida); assert.deepEqual([c.medida, m.familia, m.tipo, m.serie ?? null], [c.medida, ...(QUE_MIDE[c.medida] || ['falta en la lista de esta prueba'])]); }
@@ -621,9 +622,9 @@ test('cada medida con corte lee la familia, la unidad y la historia que le tocan
 test('con los cortes publicados, estar peor nunca da un color más suave, y los dos extremos no son iguales', () => {
   const PESA = { verde: 0, ambar: 1, rojo: 2 };
   // De lo mejor a lo peor. La ocupación se lee de las camas libres de cada 100.
-  const casos = { 'mercado-total-cambio': ['alimentos', '15', [20, 0, -5, -14, -20, -30, -60]], vias: ['transporte', 'PE', [0, 2, 5, 9, 15, 60]], 'rio-umbral': ['rios', 'PE', [0, 3, 8, 15, 30, 90]], 'camas-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uci-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uviclin-ocupacion': ['salud', 'PE', [90, 60, 30, 10, 0]] };
+  const casos = { 'mercado-total-cambio': ['alimentos', '15', [20, 0, -5, -14, -20, -30, -60]], vias: ['transporte', 'PE', [0, 2, 5, 9, 15, 60]], 'rio-umbral': ['rios', 'PE', [0, 3, 8, 15, 30, 90]], 'caudal-sullana': ['rios', 'PECHP-SULLANA', [0, 1300, 1799, 1800, 2499, 2500, 3386]], 'camas-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uci-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uviclin-ocupacion': ['salud', 'PE', [90, 60, 30, 10, 0]] };
   for (const [medida, [dimension, sitio, valores]] of Object.entries(casos)) {
-    const pesos = valores.map((valor) => PESA[gravedadDe(medida, null, filas(ind(QUE_MIDE[medida][0], sitio, dimension, { valor, denominador: 100 })), CORTES)?.color]);
+    const pesos = valores.map((valor) => PESA[gravedadDe(medida, null, filas(ind(QUE_MIDE[medida][0], sitio, dimension, { valor, denominador: Math.max(100, valor) })), CORTES)?.color]);
     assert.deepEqual(pesos, [...pesos].sort(), `${medida}: ${pesos}`);
     assert.deepEqual([pesos[0], pesos.at(-1)], [0, 2], medida);
   }
@@ -662,7 +663,7 @@ test('un corte mal escrito no pinta, y los que se publican están bien escritos,
   const roto = (mas) => esCorte({ ...CORTE, ...mas });
   assert.ok(roto({}));
   assert.deepEqual([{ medida: 'x' }, { porque: '' }, { rojo: [] , ambar: [] }, { rojo: [[]] }, { rojo: [[{ mira: 'crece-3', desde: 1 }]] }, { rojo: [[{ mira: 'tasa' }]] }, { rojo: [[{ mira: 'tasa', desde: 1, hasta: 2 }]] }, { medida: 'neumonias-se' }].map(roto), Array(8).fill(false));
-  assert.deepEqual([{ minimo: undefined }, { minimo: 'cien' }, { minimo: -5 }, { minimo: NaN }, { estado: 'provisional' }, { estado: 'constructor' }, { rojo: [[{ mira: 'tasa', desde: 1, hasta: null }]] }, { rojo: [null] }, { rojo: [[null]] }, { rojo: ['abc'] }, { rojo: 'abc' }, { ambar: undefined }].map(roto), Array(12).fill(false));
+  assert.deepEqual([{ minimo: undefined }, { minimo: 'cien' }, { minimo: -5 }, { minimo: NaN }, { estado: 'aprobado' }, { estado: 'constructor' }, { rojo: [[{ mira: 'tasa', desde: 1, hasta: null }]] }, { rojo: [null] }, { rojo: [[null]] }, { rojo: ['abc'] }, { rojo: 'abc' }, { ambar: undefined }].map(roto), Array(12).fill(false));
   assert.ok(roto({ minimo: undefined, rojo: [[{ mira: 'tasa', desde: 1 }]], ambar: [] }), 'sin mirar un alza no hace falta el mínimo');
   assert.deepEqual(CORTES.filter((c) => !esCorte(c)).map((c) => c.medida), []);
   assert.equal(new Set(CORTES.map((c) => c.medida)).size, CORTES.length);

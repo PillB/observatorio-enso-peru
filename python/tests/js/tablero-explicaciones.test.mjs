@@ -42,6 +42,6 @@ test('un número con color dice su color, su corte, de quién es y si ya pasa, y
   assert.equal(titulo, 'Tramos de vía cerrados', 'qué cuenta ese 15, y no el nombre de su capa');
   assert.deepEqual(que, ['Rojo en el país', 'Corte para el rojo', 'Dato', '¿Ya pasa?']);
   assert.match(lineas[1][1], /desde 10\. Es una propuesta del equipo, no un aviso oficial/);
-  assert.equal(explicaNumero({ que: 'x', semaforo: { ...semaforo, enLima: true } }, null).lineas[0][0], 'Rojo', 'un precio de Lima no es del país');
+  assert.equal(explicaNumero({ que: 'x', semaforo: { ...semaforo, unSitio: true } }, null).lineas[0][0], 'Rojo', 'un precio de Lima no es del país');
   assert.deepEqual(explicaNumero({ que: 'x' }, textoDe('rios:3')), textoDe('rios:3'), 'sin color del equipo, lo que dice su aviso');
 });

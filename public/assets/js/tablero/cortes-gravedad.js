@@ -1,6 +1,7 @@
 // Desde qué valor un indicador va en ámbar o en rojo. Es el único lugar donde están: para cambiar un corte se cambia aquí, y nada más.
 //
-// Son criterios del equipo y no avisos oficiales: la pantalla lo dice junto al color. Mientras ``estado`` sea «propuesta», también dice que falta acordarlo.
+// Son criterios del equipo y no avisos oficiales: la pantalla lo dice junto al color. Mientras ``estado`` sea «propuesta», también dice que falta acordarlo; «provisional» es uno que el equipo
+// ya aceptó con pocos datos, y así se rotula.
 //
 // ``medida``: el id de medidas.js. ``ambar`` y ``rojo``: listas de reglas. Basta con que se cumpla una, y una se cumple si se cumplen todas sus
 // condiciones. Una condición mira:
@@ -117,5 +118,13 @@ export const CORTES = [
     mejora: [],
     porque: 'El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacional es una primera idea nuestra, sin historia que la respalde.',
     ojo: 'Cuántas estaciones hacen un ámbar o un rojo es una primera idea, sin historia que la respalde.' },
+  // Solo el máximo de 24 horas en la presa Sullana, que es con lo que se hizo el estudio. El de las 07:00 es menor: en 25 de los 58 días con 1800 o más daría un color más
+  // bajo. Tampoco vale para Poechos, La Ardilla o El Ciruelo.
+  { medida: 'caudal-sullana', estado: 'provisional', minimo: 0,
+    rojo: [[{ mira: 'valor', desde: 2500 }]],
+    ambar: [[{ mira: 'valor', desde: 1800 }]],
+    mejora: [],
+    porque: 'Ninguna institución publica un caudal de desborde para este punto. Comparamos el máximo de 24 horas de los informes diarios desde 2016 con las noticias de desbordes: de 11 crecidas que llegaron a entre 1300 y 1800 m³/s, ninguna tuvo un desborde reportado; de 3 entre 1800 y 2500, una; de 6 desde 2500, cuatro. Son pocos casos.',
+    ojo: 'Es provisional y sale de pocas crecidas. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.' },
   ...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria'].map((x) => precio(x, [50, 25, 100])), precio('pollo', [25, 15, 50]),
 ];

@@ -365,7 +365,7 @@ const comunDe = (id, m) => ({ id, certeza: m.certeza, boletin: Boolean(m.boletin
 
 // --- Dónde está lo que cuenta ---------------------------------------------------------------------------------------------
 
-const SOLO_PAIS = 'La fuente solo da el total del país: no se sabe en qué departamentos.';
+const SOLO_PAIS = 'La fuente solo da el total del país: no se sabe en qué departamentos.', UN_SITIO = 'Se mide en un solo lugar: el que dice su nombre.';
 const CUENTA_LUGARES = ['contar', 'parte', 'crecen'];
 /** Un lugar de la lista. Si la fórmula cuenta lugares, cada uno vale uno; si suma, vale lo suyo. Un porcentaje o una tasa no se suman. */
 function enLista(m, i, porValor) {
@@ -382,11 +382,12 @@ const enOrden = (m, signo, son, porValor) => son.filter((i) => !porValor || i.va
   .sort((a, b) => signo * ((valorDe(m, b) ?? 0) - (valorDe(m, a) ?? 0))).map((i) => enLista(m, i, porValor));
 /** Las fórmulas cuyo total sale de sumar sus lugares: solo esas dicen cuánto pone cada departamento. */
 const REPARTEN = ['listo', 'total', 'contar'];
+const sinDeptos = (m) => (m.sitio ? UN_SITIO : SOLO_PAIS);
 /** Los lugares de un número, para su lista, sus pines y sus departamentos (donde.js). ``van``: los que cumplen, o todos. */
 function dondeEsta(m, { formula = 'listo' }, van) {
   const cuenta = CUENTA_LUGARES.includes(formula), porValor = !cuenta && m.tipo === 'conteo';
   const base = { capa: m.capa, nota: m.nota || '', porValor, cuenta: formula === 'contar', ...(!cuenta && { que: m.que }) };
-  if (!m.lugar) return { ...base, lugares: [], vacio: SOLO_PAIS, reparte: false };
+  if (!m.lugar) return { ...base, lugares: [], vacio: sinDeptos(m), reparte: false };
   const lugares = enOrden(m, formula === 'minimo' ? -1 : 1, van, porValor);
   return { ...base, lugares, vacio: cuenta ? 'No hay ninguno en lo que se leyó.' : 'Ningún lugar trae el dato.', reparte: REPARTEN.includes(formula) && (base.cuenta || porValor) };
 }
