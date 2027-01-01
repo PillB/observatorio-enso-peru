@@ -14,6 +14,7 @@ allá: el INEI no publica sus doce meses.
 from __future__ import annotations
 
 import io
+import logging
 import re
 from datetime import date
 from typing import Iterable, Iterator, NamedTuple
@@ -64,6 +65,7 @@ def paginas(pdf: bytes) -> Iterator[str]:
     from pypdf import PdfReader
     from pypdf.errors import PyPdfError
 
+    logging.getLogger("pypdf").setLevel(logging.ERROR)  # Los del INEI traen nombres repetidos, y por cada uno escribe un renglón.
     try:
         for p in PdfReader(io.BytesIO(pdf)).pages:
             yield p.extract_text() or ""

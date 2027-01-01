@@ -23,7 +23,7 @@ from typing import Callable, Iterable, Optional, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_calido, datos_caminos, datos_duracion, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_calido, datos_caminos, datos_duracion, datos_hogares, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.fetch import ssl_context
 from enso.nombre import UA
@@ -44,6 +44,8 @@ DEL_CLIMA = (Path(cultivos_diario.__file__), FIJOS / cultivos_diario.RECETA)
 CUENTAN = tuple(Path(m.__file__) for m in (origenes, datos_caminos, datos_hoy, cadenas_hoy))
 #: Quien lee los informes del INEI y escribe su frase.
 DEL_INEI = tuple(Path(m.__file__) for m in (datos_inei, datos_ultimos))
+#: Quien lee los dos informes de cada tres meses sobre la gente.
+DE_LA_GENTE = tuple(Path(m.__file__) for m in (datos_hogares, datos_inei, datos_ultimos))
 #: Quien lee el informe del canal.
 DEL_RIEGO = tuple(Path(m.__file__) for m in (ext_pechp, datos_agua, datos_riego))
 T = TypeVar("T")
@@ -261,6 +263,26 @@ def _comida(cliente: httpx.Client, hoy: date) -> Fuente:
     return ronda.fuente_parte("ultimos-precios", "INEI, informe de precios", "el primer día del mes", con_causa(marca), con_causa(lee), _desde_cuando)
 
 
+def _de_la_gente(cliente: httpx.Client, hoy: date, ident: str, nombre: str, de: datos_hogares.Lista, lee: Callable[[datos_hogares.Trae, dict[date, datos_hogares.Informe]], dict]) -> Fuente:
+    """Un informe del INEI de cada tres meses, de gob.pe: la lista, la página de cada informe y su PDF. La pregunta corta es la lista."""
+    def pagina(url: str) -> httpx.Response:
+        return revisa_respuesta(cliente.get(url, headers={"User-Agent": UA}))
+
+    def hay() -> dict[date, datos_hogares.Informe]:
+        sale = datos_hogares.informes(pagina(de.pagina).text, de)
+        if datos_hogares.vence(ultimo := max(sale), de) < hoy:
+            raise FuenteCaida("el INEI no da el informe que sigue", f"{nombre}: el último es del {sale[ultimo].dia}, con datos hasta {ultimo:%Y-%m}")
+        return sale
+
+    def trae(x: datos_hogares.Informe) -> Iterable[str]:
+        return datos_inei.paginas(pagina(datos_hogares.documento(pagina(x.url).text)).content)
+
+    def marca() -> str:
+        x = max(hay().values(), key=lambda x: x.mes)
+        return f"{x.dia} {x.url} {_cuenta(DE_LA_GENTE)}"
+    return ronda.fuente_parte(ident, nombre, "cada tres meses", con_causa(marca), con_causa(lambda: lee(trae, hay())), _desde_cuando)
+
+
 def _huella(parte: dict) -> str:
     return hashlib.sha256(json.dumps(parte, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -301,6 +323,8 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
             _ultimos(cliente, rama, hoy),
             _industria(cliente, hoy),
             _comida(cliente, hoy),
+            _de_la_gente(cliente, hoy, "ultimos-trabajo", "INEI, mercado laboral", datos_hogares.TRABAJO, datos_hogares.trabajo),
+            _de_la_gente(cliente, hoy, "ultimos-vida", "INEI, condiciones de vida", datos_hogares.VIDA, datos_hogares.vida),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
