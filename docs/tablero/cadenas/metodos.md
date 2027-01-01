@@ -292,6 +292,17 @@ Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con
 Las dos fallaron por arriba, y la primera por una décima. **El techo estaba mal puesto, y es culpa de cómo se escribió la pregunta:** una frase que dice «o más» no se cae porque suba más, y un año solo, sin que haya
 nada, ya se mueve más que los siete de donde salió ese techo. Pero estaba escrito, y no se mueve después de ver. En los cinco, 2026 no se parece a ningún año de antes, sobre todo la papa y la zanahoria.
 
+**¿Y la causa de afuera que la volvería un efecto? Se buscó, sin abrir ningún precio, y no está.** Tendría que bajar lo que llega con una fuerza (F) de 10 o más, en ocho casos separados o más:
+
+| Causa | Casos, de 2019 a 2025 | Por qué no sirve |
+|---|---|---|
+| Vía cortada por lluvia o derrumbe | 19 | No baja lo que llega: +2 por cada 100 t que venían por ahí (±6). F de 0,3 |
+| Lo mismo, 7 días o más, todos los alimentos | 12 | +5 (±5). F de 3,3 |
+| Bloqueo por protesta, 7 días o más, todos los alimentos | 7 | −11 (±13). F de 6,1 |
+| El mismo mercado, parado por sus comerciantes contra una tarifa a los vehículos: [14 y 15 de julio](https://agraria.pe/noticias/comerciantes-del-mercado-mayorista-acatan-paro-de-48-horas-32531) y [3 y 4 de agosto de 2023](https://www.exitosanoticias.pe/actualidad/gran-mercado-mayorista-lima-comerciantes-acatan-paro-segundo-dia-consecutivo-n105203) | 2 | Es la más limpia: esos días entró de 55 a 100 % menos, y nada tiene que ver con una cosecha. Pero son dos, y se anunciaron días antes |
+
+Mientras no haya más paros del mercado, la palabra se queda en `asociacion`.
+
 **La apuesta de 2027, escrita el 1 de enero de 2027, antes de cualquier dato de ese año** ([`menos_llega_apuesta.py`](../../../python/enso/cadenas/menos_llega_apuesta.py)). De enero a octubre, por cada 10 % menos que llega:
 
 | | Tiene que dar | Por qué esa raya | De 2019 a 2026 |
