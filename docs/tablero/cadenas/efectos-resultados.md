@@ -345,6 +345,6 @@ La regla buscaba una causa limpia, y las dos más grandes no lo son. **No es una
 * **Siete de las ocho con que se compara también tuvieron una semana de cortes.** Solo Cerro de Pasco no tuvo ninguno. Eso achica la cifra, no la agranda.
 * **En Abancay, enero de 2025** dio +58 % con solo seis alimentos informados. No entra en la tabla, que pide siete, pero avisa que esa ciudad se mueve mucho.
 
-**El paro de 2022 no se puede separar.** Del 28 de marzo al 10 de abril, contra las cuatro semanas de antes, la comida fresca subió 16 % en las ciudades con corte y 18 % en las cinco sin corte; en los otros años, entre 0 y 8 %. Subió en todo el país a la vez, y esos meses también subían el diésel y los fertilizantes.
+**El paro de 2022 no se puede separar.** Del 28 de marzo al 10 de abril, contra las cuatro semanas de antes, la comida fresca subió 16 % en las ciudades con corte y 18 % en las cinco sin corte; en los otros años, entre 0 y 8 %. Subió en todo el país a la vez. El diésel venía subiendo hasta marzo y la urea siguió hasta mayo: tampoco se sabe cuánto es del paro.
 
 Programa: `python -m enso.cadenas.efectos_ciudad DATOS SALIDA.json`. La regla del corte corto se publicó en el código (`6721f2cce`, 06:06 de Lima) antes de abrir el resultado. El caso del sur se miró después, porque Validación lo encontró: por eso es una `cuenta`.
