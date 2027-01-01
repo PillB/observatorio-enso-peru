@@ -174,6 +174,14 @@ test('el segundo renglón pone lo que llega al lado de lo que cuesta, con una so
   assert.equal(segunda(origen(), { ...PRECIO, usuales: [], normal: null }), 'Llega 15\u00a0% menos que lo usual en esta época.');
 });
 
+test('«lo usual» dice con qué se compara cada cosa, como lo trae el documento: el precio no va contra un promedio', () => {
+  const con = (como) => ({ normal: como && { valor: 1, como } });
+  const dos = dice.loUsual(con('promedio de 5 años'), con('mediana de 4 años'));
+  assert.match(dos, /en toneladas, promedio de 5 años; en el precio, mediana de 4 años, en soles de cada año, sin descontar la inflación\./);
+  assert.doesNotMatch(dice.loUsual(con('promedio de 5 años'), con(null)), /precio|inflación/); // sin vara no se promete ninguna
+  assert.equal(dice.loUsual(con(null), con(null)), '');
+});
+
 test('si el precio saltó después de la última semana, el segundo renglón es del último día y no de una semana vieja', () => {
   const saltado = { ...PRECIO, reciente: { ...PRECIO.reciente, indice: 6 } };
   assert.equal(segunda(origen(), saltado), 'Llega 15\u00a0% menos que lo usual en esta época y el 30 dic el kilo costaba 2,7 veces lo de cuatro semanas antes.'); // 7,25 sobre 2,65
