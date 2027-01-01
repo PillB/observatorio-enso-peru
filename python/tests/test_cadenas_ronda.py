@@ -420,12 +420,12 @@ def _salta(mundo):
     mundo.dice["siea-precio-lima"] = [(s, lugar, dia, suyos.get(s, lambda _, v=v: v)(dia), p) for s, lugar, dia, v, p in mundo.dice["siea-precio-lima"]]
 
 
-def test_un_alza_de_golpe_sale_con_su_dia_y_el_limon_con_sus_cuatro_anos(mundo):
+def test_un_alza_de_golpe_sale_con_su_dia_y_el_limon_con_sus_seis_anos(mundo):
     _salta(mundo)
     estado = mundo.corre()
     (aviso,), (limon,) = mundo.doc()["avisos"], mundo.doc()["repeticiones"]
     assert (aviso["id"], aviso["salto"], aviso["desde"], aviso["hasta"]) == ("alza-tomate", {"fecha": "2026-12-28", "veces": 3.0}, "2026-12-29", "2027-01-05") and estado["alzas"]["hasta"] == "2026-12-29"
-    assert [a["ano"] for a in limon["anos"]] == [2008, 2012, 2017, 2023] and estado["limon-lluvia"]["hasta"] == "2026-12-27"
+    assert [a["ano"] for a in limon["anos"]] == [2001, 2002, 2008, 2012, 2017, 2023] and estado["limon-lluvia"]["hasta"] == "2026-12-27"
 
 
 def test_lo_que_se_come_en_lugar_de_la_papa_sale_y_se_va_solo(mundo, monkeypatch):
