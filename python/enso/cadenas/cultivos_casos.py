@@ -32,6 +32,9 @@ ANOS = (1998, 1983)
 NOMBRES = ("usual", *map(str, ANOS))
 #: De agosto a diciembre, las semanas de ahora se comparan con las de antes de aquel verano, que son del año anterior.
 ANTES_DEL_VERANO = 8
+#: Los casos por mes van de abril a diciembre. El verano que ya empezó lo dice el calor de hoy: en diciembre de 2026 los campos de tomate de Barranca iban 6,3 °C sobre lo usual, contra 3,1 y 3,5 de
+#: entonces, y «como en 1998» habría sido una buena noticia falsa.
+PASADO_EL_VERANO = 4
 #: Las cosechas y los meses de un año: después se repite el calendario.
 MESES = 12
 FUENTE = {"institucion": "SENAMHI, PISCOt", "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"}
@@ -133,10 +136,10 @@ def _hay_cultivo(r: lim.Regla, de: Lugar, mes: str) -> bool:
 
 
 def _por_mes(r: lim.Regla, lugares: Iterable[Lugar], corte: date) -> list[dict]:
-    """De los doce meses que no han empezado, los que tienen cultivo en esa etapa."""
+    """De los doce meses que no han empezado, los que no son de verano y tienen cultivo en esa etapa."""
     vienen, salen = [siguiente(f"{corte:%Y-%m}", k) for k in range(1, MESES + 1)], []
     for de in lugares:
-        valores = [{"mes": m, "da": [round(v, 1) for v in de.mes(m)]} for m in vienen if _hay_cultivo(r, de, m)]
+        valores = [{"mes": m, "da": [round(v, 1) for v in de.mes(m)]} for m in vienen if int(m[5:]) >= PASADO_EL_VERANO and _hay_cultivo(r, de, m)]
         salen.append({"lugar": de.lugar, "nombre": de.nombre, "valores": valores, "pasa": [_pasa(r, valores, k) for k in range(len(NOMBRES))]})
     return salen
 
@@ -204,7 +207,7 @@ def arma(r: lim.Regla, con_cifra: bool, x: Leido, antes: Antes, dias: tuple[date
         return None
     lugares = [_lugar(r, x, antes, lugar, nombres[lugar]) for lugar in r.lugares]
     dice = {"cosechas": (suyas := _cosechas(r, lugares, dias[1])), "juntas": _juntas(suyas)} if con_cifra else {"meses": _por_mes(r, lugares, dias[0])}
-    return {"nombres": [*NOMBRES], "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), **dice}
+    return {"nombres": [*NOMBRES], "evidencia": "cuenta", "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), **dice}
 
 
 # --- Apartar esos dos años ----------------------------------------------------------------------------------------------------

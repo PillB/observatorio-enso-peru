@@ -374,7 +374,7 @@ const conHistoria = ({ semanas26: d, lugares, hasta }) => d === undefined || (lu
 /** ``casos``: lo que puede pasar con lo que todavía no pasó, si el calor fuera el de un año usual o el que de verdad hubo en otros dos años. */
 const unDeAntes = (a, doc) => /^(19|20)\d\d$/u.test(a) && a < doc.generado.slice(0, 4);
 const nombrados = ([usual, ...anos], doc) => usual === 'usual' && anos.length === 2 && unicos(anos) && anos.every((a) => unDeAntes(a, doc));
-const deAntes = (k, doc) => nombrados(k.nombres ?? [], doc) && k.fuente?.institucion && enlaceWeb(k.fuente.url) && firmado(k);
+const deAntes = (k, doc) => nombrados(k.nombres ?? [], doc) && k.fuente?.institucion && enlaceWeb(k.fuente.url) && k.evidencia === 'cuenta' && firmado(k);
 const TRES = [0, 1, 2], sonTres = (da) => da?.length === TRES.length && da.every(num);
 const esCasoDe = (c, l) => (x) => cuadraSobre(x, l.limite) && esPerdida(x) && saleDe({ ...x, usual: c.usual }, l) && conMinimo(x, l);
 /** De aquí a un año, y un mes más: la última semana que se leyó puede ser del mes anterior. */
@@ -387,7 +387,8 @@ const conSitioDe = (c, l) => Boolean(c.nombre) && l.lugares.some((x) => x.lugar 
 const esCosechaDeCasos = (c, l) => conSitioDe(c, l) && num(c.usual) && sonTres(c.da?.map((x) => x?.valor)) && porPasar(c, l) && c.da.every(esCasoDe(c, l)) && empiezaUsual(c, l);
 /** Los meses en que se pasa el límite salen de sus grados. Uno a una centésima del margen puede ir de los dos lados. */
 const cuadraPasa = ({ valores, pasa }, l) => TRES.every((i) => valores.every(({ mes, da }) => seaCual(da[i] - l.limite, (v) => pasa[i].includes(mes) === v > ERROR)));
-const mesesPorVenir = ({ valores }, l) => valores.every(({ mes }, i) => enUnAno(mes, l) && `${mes}-01` > l.hasta && (i === 0 || valores[i - 1].mes < mes));
+/** De abril a diciembre: el verano que ya empezó lo dice el calor de hoy, no el de otro año. */
+const mesesPorVenir = ({ valores }, l) => valores.every(({ mes }, i) => enUnAno(mes, l) && mes.slice(5) >= '04' && `${mes}-01` > l.hasta && (i === 0 || valores[i - 1].mes < mes));
 const sonMeses = (m, l) => conSitioDe(m, l) && Array.isArray(m.valores) && m.pasa?.length === TRES.length && mesesPorVenir(m, l) && m.valores.every(({ da }) => sonTres(da));
 /** Lo que tiene una pérdida que se sostiene se cuenta por cosecha; lo demás, por mes. */
 const unaLista = (k, l) => (l.pierde === null ? [k.meses, k.cosechas] : [k.cosechas, k.meses]);
@@ -408,7 +409,7 @@ const sonAhora = (a, k, l) => esTramo(a) && a.hasta === l.hasta && a.entonces?.l
   && a.lugares.every((x) => vaAsi(x, l)) && unicos(a.lugares.map((x) => x.lugar));
 function casos(l, doc) {
   const k = l.casos, donde = `los tres casos de «${l.regla}»`;
-  exige(deAntes(k, doc), 'K13', `${donde} no dicen de qué años son, de quién es esa temperatura o quién los revisó aparte`);
+  exige(deAntes(k, doc), 'K13', `${donde} no dicen de qué años son, de quién es esa temperatura o quién los revisó aparte, o no son una cuenta`);
   exige(k.ahora === undefined || sonAhora(k.ahora, k, l), 'K13', `${donde}: las últimas semanas no son las de hoy, o no se comparan con las mismas de aquellos años`);
   const [una, otra] = unaLista(k, l);
   exige(Array.isArray(una) && otra === undefined, 'K13', `${donde}: solo lo que tiene una pérdida que se sostiene se cuenta por cosecha`);

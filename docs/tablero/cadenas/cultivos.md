@@ -114,8 +114,10 @@ provincias.
 | Las cosechas de un lugar se juntan por hectáreas sembradas | Supone que una hectárea rinde lo mismo sembrada en cualquiera de esos meses. De 2017 a 2023, de setiembre a diciembre, Lima rindió de 28 a 30 t por hectárea, Ica de 33 a 35 y Arequipa de 34 a 37. La parte de cada mes es de la región, no de la provincia |
 | Solo lo que se cosecha de aquí a un año | La de agosto y setiembre, 39 % de la siembra de Lima, entra cuando falte menos |
 | Los demás cultivos solo dicen en qué meses pasarían su límite | No tienen una pérdida que se sostenga en el Perú |
+| Esos meses van de abril a diciembre | Lo pidió quien valida. En diciembre de 2026 el tomate de Barranca iba 6,3 °C sobre lo usual, contra 3,1 y 3,5 en esas semanas de 1997 y 1982: «enero como en 1998» diría que no pasa su límite, y sí lo pasaría. El verano que ya empezó lo dice el calor de hoy |
 
-**Para que salga en la pantalla:** quien valida escribe su nombre de rol y la fecha en `firma` y `hecha`, en `cultivos-casos.json`.
+**Firmado** el 1 de enero de 2027: quien valida repitió con otro programa las cosechas, las juntas, `ahora` y los 1 332 valores por mes. La firma está en `cultivos-casos.json`. Sin ella no sale nada: si la cuenta
+cambia, se borra y se pide otra vez.
 
 ### Decision red team
 
