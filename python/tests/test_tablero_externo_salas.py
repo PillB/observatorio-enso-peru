@@ -57,11 +57,20 @@ def _recortada(datos: dict, semanas: int) -> dict:
     return {k: [f[n] for f in con_casos] for n, k in enumerate(["Departamento", *cortas, "Total"])}
 
 
+#: Enero de 2027 se parece a diciembre de 2026, no a enero de 2026: su semana 1 lleva los casos de la 46, y así hasta la 6.
+SIGUE = 45
+
+
+def _siguiente(datos: dict) -> dict:
+    return {k: datos[str(int(k) + SIGUE)] if k.isdigit() else v for k, v in datos.items() if not k.isdigit() or str(int(k) + SIGUE) in datos}
+
+
 def diaria(enfermedad: str, corte: str, semanas: int, anio: int = 2026) -> dict:
     """La respuesta archivada de la sala diaria, como si llegara solo hasta esa semana. Una tabla sin casos no trae filas."""
     d = json.loads(RESPUESTAS[f"cdc-diaria-{enfermedad}"])
     for t in d["tablas"].values():
-        t["titulo"], t["datos"] = t["titulo"].replace("2026", str(anio)), _recortada(t["datos"], semanas)
+        datos = _siguiente(t["datos"]) if anio > 2026 and semanas < 7 else t["datos"]
+        t["titulo"], t["datos"] = t["titulo"].replace("2026", str(anio)), _recortada(datos, semanas)
     muertes = sum(d["tablas"]["muertes"]["datos"]["Total"])
     d.update(corte=corte, detalle={ext_diaria.CONFIRMADAS: [0], ext_diaria.FALLECIDOS: [muertes]})
     return {f"cdc-diaria-{enfermedad}": d}
@@ -267,7 +276,7 @@ def test_leptospirosis_no_se_queda_sin_dato_en_enero(corte, semanas):
 
 def test_leptospirosis_pasa_a_2027_con_la_semana_1_sin_compararla():
     ids, _, _ = _cambio_de_anio(ext_boletines.leptospirosis, "leptospirosis", "2027-01-19", 3)
-    primera = sum(json.loads(RESPUESTAS["cdc-diaria-leptospirosis"])["tablas"]["casos"]["datos"]["1"])
+    primera = sum(json.loads(RESPUESTAS["cdc-diaria-leptospirosis"])["tablas"]["casos"]["datos"][str(1 + SIGUE)])
     assert ids["leptospirosis-se:PE"]["valor"] == primera and "SE 1, del 03/01 al 09/01" in ids["leptospirosis-se:PE"]["nombre"]
     assert ids["leptospirosis-se-cambio:PE"]["valor"] is None and ids["leptospirosis-se-cambio:PE"]["estado"] == "sin_dato"
 

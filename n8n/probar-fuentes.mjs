@@ -2,6 +2,7 @@
 // no escribe nada y no tiene horario. Lo construye y comprueba build.mjs, como a los demás.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { NOMBRE } from './nombre.mjs';
 
 function nodo(name, tipo, typeVersion, position, parameters, extra = {}) {
   const h = createHash('sha256').update(`probar:${tipo}:${name}`).digest('hex');
@@ -12,6 +13,7 @@ function nodo(name, tipo, typeVersion, position, parameters, extra = {}) {
 // Un solo pedido a cada una, sin reintentos. Si una falla, las demás se prueban igual.
 const pedir = (name, x, parameters) => nodo(name, 'httpRequest', 4.2, [x, 0], {
   ...parameters,
+  sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: NOMBRE }] },
   options: { timeout: 120000, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } } },
 }, { onError: 'continueRegularOutput' });
 
