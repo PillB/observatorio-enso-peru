@@ -165,7 +165,7 @@ No se prueba otro ancho hasta que haya datos nuevos.
 Todo lo anterior se probó con semanas que alguien ya conocía. La única prueba a ciegas es la que empieza el lunes 4 de enero de 2027: guardar cada pronóstico antes de que existan sus precios.
 
 ```
-python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 2027-01-04
+python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 2027-01-04 firma.json
 ```
 
 `CARPETA` tiene los archivos del SIEA recién leídos. Escribe el pronóstico de la pantalla y `2027-01-04.json`, que no se vuelve a escribir. Corre solo, sin preguntar nada, y termina con un número que dice qué pasó:
@@ -179,8 +179,14 @@ python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 20
 
 * **Qué guarda:** lo que respondió cada regla en cada alimento, publicada o no, el precio y el día de que parte, la hora, el commit y las huellas de los datos y del propio sello. Las que compiten y no se publican
   también van, para que sus semanas cuenten como semanas que nadie vio.
-* **Si una pregunta no puede responder** (falta un archivo, una biblioteca o los últimos días de un precio), se niega entero y se intenta otra vez en la ronda que sigue. Desde las seis de la tarde del lunes ya no espera: sella las
-  que pueden y dice en `calla` por qué falta la otra. Lo que se paga: una falla en una atrasa a las tres unas horas; a cambio, no se pierde la semana de un precio por sellar antes de que llegue.
+* **Si falta un archivo o una biblioteca, o un archivo está roto,** se niega entero y se intenta otra vez en la ronda que sigue. Desde las seis de la tarde del lunes ya no espera: sella las que pueden y dice en `calla` por qué
+  falta la otra. Lo que se paga: una falla nuestra en una atrasa a las tres unas horas; a cambio, no se pierde su semana.
+* **Si a una pregunta le faltan los precios de la semana que terminó,** las otras salen sin esperarla. Esperar no sirve: un precio que se ve por primera vez el lunes ya no cuenta para ese lunes.
+* **Pasó con los puestos en tres de los cuatro últimos eneros.** Entre el 31 de diciembre de 2022 y el 22 de enero de 2023 solo hay precio de dos días; del 28 de diciembre de 2024 al 14 de enero de 2025 y del 1 al 20 de enero de
+  2026, de ninguno. En 2024 y de 2020 a 2022 no pasó. En la pantalla sigue una semana más lo que se dijo el lunes anterior, si su firma es la misma: son cuatro semanas y no hay un precio nuevo que lo cambie. Después, nada, hasta que vuelvan los precios.
+* **Con qué firma:** la de `firma.json`, que `firma_viva.py` renueva, baja o retira antes de cada sello. De la pregunta que no esté ahí, la que viene con el código, que vence sola. Con el archivo roto se espera igual, y al final se sella sin
+  publicar nada: usar la del código podría publicar lo que ya se retiró.
+* **Cuánto se mueve cada alimento** va en cada respuesta de un precio (`movido`). Por encima del freno nadie vio ese pronóstico, y la firma que se renueva sola no lo cuenta.
 * **En la ronda que corre sola** lo llama `ronda.py` con `en_la_rama(datos, rama, lunes)`. Deja `sellos/<lunes>.json` y `partes/pronosticos.json` en la rama de datos.
 * **Cuándo se niega:** si en Lima todavía no es ese lunes o ya pasó el martes, si los datos ya traen un día de esa semana, si la fuente viene atrasada, si el código tiene cambios sin guardar o si alguien tocó el sello que está.
 * **Hasta el martes, y no más.** El precio de un día sale al día siguiente por la tarde. El miércoles el del lunes ya es público aunque el archivo no lo traiga. Lo que se paga: si el robot falla lunes y martes, esa semana
@@ -203,11 +209,11 @@ Un archivo por lunes, con el pronóstico que habría salido ese día: las mismas
 ## La competencia de cada semana
 
 ```
-python -m enso.cadenas.pronostico_reentrena CARPETA CARPETA_DE_SALIDA 2027-01-11 CARPETA_DE_SELLOS
+python -m enso.cadenas.pronostico_reentrena CARPETA CARPETA_DE_SALIDA 2027-01-11 CARPETA_DE_LA_RAMA
 ```
 
 * **Ningún modelo guarda lo que aprendió.** Cada lunes aprende otra vez desde cero con todo lo publicado hasta ese día. No hay un archivo de pesos que envejezca o se pierda, y el pronóstico se puede repetir con los datos y el commit.
-  Lo que se paga son minutos: con el precio en el puesto, unos cuatro con cuatro núcleos y cinco y medio con dos (324 segundos el 28 de diciembre, las tres preguntas). El trabajo se corta a los 30.
+  Lo que se paga son minutos: con el precio en el puesto, el pronóstico del 28 de diciembre, con las tres preguntas, tardó once en dos núcleos, y la competencia de 104 lunes, siete. El trabajo se corta a los 30.
 * **Quiénes compiten:** el que está en uso, repetir el último precio y los candidatos, en los mismos lunes, 104 como máximo.
 * **Con qué semanas:** la nota de un lunes sale de semanas que ese modelo no conocía. Además, cada pregunta cuenta desde un lunes posterior a los datos con que se escribieron sus recetas. Si el examen está pendiente, cuenta desde
   el 4 de enero de 2027: poner notas antes sería abrirlo.
