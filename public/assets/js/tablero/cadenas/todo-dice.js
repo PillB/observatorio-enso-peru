@@ -3,12 +3,14 @@ import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta } from '../tiempo.js';
-import { conMas } from './chacra-dice.js';
+import { cuandoFue, grados } from './chacra-dice.js';
 import { aviso } from './origen-caminos.js';
 import { cien, SD } from './origen-dice.js';
 import { conArticulo, conMayuscula, elKilo } from './origen-nombres.js';
 
 export const NOMBRE = { chacra: 'En la chacra', camino: 'En el camino', llego: 'Llegó a Lima', mayor: 'Al por mayor', puesto: 'En el puesto' };
+/** En un teléfono, bajo el nombre de la estación, de qué son sus cifras. */
+export const DE_QUE = { chacra: 'donde hace calor de más', camino: 'donde la vía está cerrada', llego: 'contra lo usual', mayor: '', puesto: '' };
 export const CORTO = { chacra: 'Chacra', camino: 'Camino', llego: 'Llegó', mayor: 'Mayorista', puesto: 'Puesto' };
 const veces = (v) => `${fmtNumber(v, 1).replace(/,0$/, '')}\u00a0veces`, entero = (v) => `${Math.round(v)}\u00a0%`;
 /** «1 veces lo usual» no dice nada. */
@@ -17,7 +19,7 @@ const esUsual = (v) => Math.round(10 * v) === 10;
 const ancho = (largo, corto) => html`<span class="via-largo">${largo}</span><span class="cha-corto" aria-hidden="true">${corto}</span>`;
 const alComprar = ({ v }) => (esUsual(v) ? ancho('lo usual', 'usual') : v < 1 ? ancho(`${Math.round(100 * (1 - v))}\u00a0% menos`, cien(100 * (v - 1))) : ancho(veces(v), `${fmtNumber(v, 1)}×`));
 const CIFRA = {
-  chacra: (x) => (!x.v ? ancho('sin calor de más', 'normal') : x.es === 'lluvia' ? `${Math.round(x.v)}\u00a0mm` : `${conMas(x.v)}\u00a0°C`),
+  chacra: (x) => (Math.round(x.v) ? entero(x.v) : ancho('sin calor de más', 'sin calor')),
   camino: (x) => (Math.round(x.v) ? entero(x.v) : ancho('vía abierta', 'abierta')),
   llego: ({ v }) => (Math.round(v) ? ancho(`${Math.abs(Math.round(v))}\u00a0% ${v < 0 ? 'menos' : 'más'}`, cien(v)) : ancho('lo usual', 'usual')), mayor: alComprar, puesto: alComprar,
 };
@@ -25,10 +27,11 @@ const CIFRA = {
 export const cifra = (e, x, luego = false) => (x ? CIFRA[e](x) : luego ? '' : SD);
 const cuantoMenos = (v) => `${Math.round(100 * (1 - v))}\u00a0% menos que lo usual`;
 const suKilo = (x) => (x.soles ? `${soles(x.soles)} el kilo` : '');
-/** Dos palabras bajo el tubo: de qué es la cifra. */
+const mm = (x) => `${fmtNumber(Math.round(x.mm))}\u00a0mm`;
+/** Unas palabras bajo la cifra: de qué es. «85 % con la vía cerrada» se leía, sin el titular, como que ese 85 % no llegó. */
 const BAJO = {
-  chacra: (x) => (!x.v ? '' : x.es === 'lluvia' ? x.lugar : html`<span class="via-largo">de más en </span>${x.lugar}`),
-  camino: (x) => (Math.round(x.v) ? 'con la vía cerrada' : ''),
+  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `sale de donde ya llovió ${mm(x)}` : `sale de donde ${x.de.siembra ? 'hubo' : 'hace'} calor de más`),
+  camino: (x) => (Math.round(x.v) ? 'sale de donde la vía está cerrada' : ''),
   llego: (x) => (Math.round(x.v) ? 'que lo usual' : ''),
   mayor: suKilo, puesto: suKilo,
 };
@@ -36,8 +39,12 @@ export const bajo = (e, x) => (x ? BAJO[e](x) : '');
 
 const contraLoUsual = (v) => (esUsual(v) ? 'lo usual' : v < 1 ? cuantoMenos(v) : `${veces(v)} lo usual`);
 const suPrecio = (x) => `${contraLoUsual(x.v)}${x.soles ? `, ${soles(x.soles)} ${elKilo(x.variedad)}`.replace(/,$/, '') : ''}`;
+/** Los grados y sus fechas, de la provincia que más manda de las que pasan. La papa se cosecha meses después de las noches que cuentan: las suyas llevan su propia fecha. */
+const cuantoCalor = ({ de, ceso }) => `de ahí, la que más manda es ${de.nombre}, ${de.siembra ? `con noches ${cuandoFue(de)} ` : ''}${grados(de.sobre)} sobre lo que le conviene${de.siembra ? '' : ` en las cuatro semanas al ${fechaCorta(ceso)}`}`;
+const sinSaber = ({ nose }) => (Math.round(nose) ? `; del ${Math.round(nose)} %, sin dato` : '');
+const laChacra = (x) => (!Math.round(x.v) ? 'nada sale de donde hace más calor del que le conviene' : x.es === 'lluvia' ? `el ${Math.round(x.v)} % sale de ${x.lugar}, donde ya llovió ${mm(x)}` : `el ${Math.round(x.v)} % sale de donde ${x.de.siembra ? 'hubo' : 'hace'} más calor del que le conviene; ${cuantoCalor(x)}`);
 const ENTERA = {
-  chacra: (x) => (!x.v ? 'no hace más calor del que le conviene' : x.es === 'lluvia' ? `${Math.round(x.v)} mm de lluvia en ${x.lugar}` : `${conMas(x.v).replace('+', '')} °C más de lo que le conviene en ${x.lugar}`),
+  chacra: (x) => `${laChacra(x)}${sinSaber(x)}`,
   camino: (x) => (Math.round(x.v) ? `el ${Math.round(x.v)} % sale de donde la vía está cerrada` : 'vía abierta'),
   llego: (x) => `${Math.round(x.v) ? `${Math.abs(Math.round(x.v))} % ${x.v < 0 ? 'menos' : 'más'} que lo usual` : 'lo usual'} en cuatro semanas`,
   mayor: suPrecio, puesto: suPrecio,
@@ -48,7 +55,7 @@ export const entera = (e, x) => (x ? `${ENTERA[e](x)}${x.luz ? ', fuera de lo or
 export const antes = (a, e) => `${a.nombre}, ${NOMBRE[e].charAt(0).toLowerCase()}${NOMBRE[e].slice(1)}: `;
 const contra = ({ v }) => (esUsual(v) ? ', ' : v < 1 ? ' que lo usual, ' : ' lo usual, ');
 export const entreDos = (e, x) => (!x ? 'sin dato' : 'variedad' in x ? contra(x) : ' ');
-export const despues = (x) => `${x?.variedad ? elKilo(x.variedad).replace(/^el kilo/, '').replace(/,$/, '') : ''}${x?.luz ? ', fuera de lo ordinario' : ''}`;
+export const despues = (x) => `${x?.es === 'calor' && Math.round(x.v) ? `; ${cuantoCalor(x)}` : ''}${x?.variedad ? elKilo(x.variedad).replace(/^el kilo/, '').replace(/,$/, '') : ''}${x?.luz ? ', fuera de lo ordinario' : ''}`;
 
 // --- El titular -------------------------------------------------------------------------------------------------------------------
 
@@ -57,16 +64,17 @@ export const pico = ({ v }) => veces(v);
 const DONDE = { mayor: 'al por mayor', puesto: 'en los puestos de Lima' };
 const elPrecio = ({ a, e, x }, hoy) => ['', conMayuscula(conArticulo(a.nombre)), ` ${hoy ? 'cuesta' : 'costó'} ${DONDE[e]} `, x.v < 1 ? cuantoMenos(x.v) : veces(x.v), x.v < 1 ? '.' : ' lo usual.'];
 /** La de las vías es la misma frase de «De dónde llega». */
-const laLlegada = ({ a, e, x }) => (e === 'camino' ? aviso(a.cortes, a.nombre).titulo : `En cuatro semanas llegó a Lima ${Math.abs(Math.round(x.v))}\u00a0% menos ${a.nombre.toLowerCase()} que lo usual.`);
+const laLlegada = ({ a, e, x }) => (e === 'camino' ? aviso(a.cortes, a.nombre).titulo : `En cuatro semanas llegó a Lima ${Math.abs(Math.round(x.v))}\u00a0% ${x.v < 0 ? 'menos' : 'más'} ${a.nombre.toLowerCase()} que lo usual.`);
 export const pregunta = (hoy) => (hoy ? '¿Dónde está el problema hoy, y de qué alimento?' : '¿Dónde estaba el problema, y de qué alimento?');
 /** Un pedazo sí y uno no resalta, desde el segundo. Arriba va el precio más caro contra lo usual; si ninguno lo está, lo que no llega; si llega bien, el más barato; y si nada se sale de lo ordinario, eso. */
-export function titular({ caro, llegada, barato, chacra }, hoy) {
+export function titular({ caro, llegada, barato, sobra, chacra }, hoy) {
   if (caro) return elPrecio(caro, hoy);
   if (llegada) return ['', laLlegada(llegada), ''];
   if (barato) return elPrecio(barato, hoy);
-  return chacra.length ? ['Precio y llegada, ', 'dentro de lo ordinario', ' en los cinco.'] : ['Los cinco, ', 'dentro de lo ordinario', '.'];
+  return chacra.length || sobra ? ['Los cinco precios, ', 'dentro de lo ordinario', '.'] : ['Los cinco, ', 'dentro de lo ordinario', '.'];
 }
-export const segunda = ({ caro, llegada }) => (caro && llegada ? laLlegada(llegada) : '');
+/** Con los precios en calma, lo que llegó de más también se dice: está encendido en el dibujo. */
+export const segunda = ({ caro, llegada, barato, sobra }) => (caro && llegada ? laLlegada(llegada) : !caro && !llegada && !barato && sobra ? laLlegada(sobra) : '');
 /** Si hay cómo llegar por otro lado: sin esto, «cerrada» se leía como que no llega nada. */
 export const gris = ({ llegada }) => (llegada?.e === 'camino' ? aviso(llegada.a.cortes, llegada.a.nombre).otra : '');
 export const enFrase = (n, hoy) => [titular(n, hoy).join(''), segunda(n)].filter(Boolean).join(' ');
@@ -76,9 +84,9 @@ export const enFrase = (n, hoy) => [titular(n, hoy).join(''), segunda(n)].filter
 /** La última fecha de una estación, entre los cinco. */
 const ultima = (l, e, k) => l.map((a) => a.cuadros[k][e]?.hasta).filter(Boolean).sort().at(-1);
 export function fecha({ l }, e, k) {
-  const hoy = k === l[0].cuadros.length - 1, dia = ultima(l, e, k) ?? (hoy ? null : ultima(l, e, l[0].cuadros.length - 1));
-  if (!dia) return '';
-  if (e === 'llego') return `4 semanas al ${fechaCorta(dia)}`;
-  return hoy || !l.some((a) => a.cuadros[k][e]) ? `al ${fechaCorta(dia)}` : `semana al ${fechaCorta(dia)}`;
+  const hoy = k === l[0].cuadros.length - 1, dia = ultima(l, e, k);
+  if (!dia) return ultima(l, e, l[0].cuadros.length - 1) ? 'sin dato' : ''; // de esas semanas no se sabe: con la fecha de hoy encima, el tubo vacío se leía como que no pasó nada
+  if (['chacra', 'llego'].includes(e)) return `4 semanas al ${fechaCorta(dia)}`;
+  return hoy ? `al ${fechaCorta(dia)}` : `semana al ${fechaCorta(dia)}`;
 }
 export const cuando = ({ l, fechas }, k) => (fechas[k] ? `Semana al ${fechaCorta(fechas[k])}` : `Al ${fechaCorta(['camino', 'mayor', 'puesto', 'llego'].map((e) => ultima(l, e, k)).filter(Boolean).sort().at(-1))}`);

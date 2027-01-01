@@ -392,9 +392,12 @@ def test_todo_el_camino_abre_la_ruta(abre):
     assert "Semana al" in page.locator(".cad-semana").inner_text()
     page.locator("[data-pico]").last.click()
     assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
-    page.locator('[data-estacion="papa:mayor"]').click()
+    page.locator('[data-estacion="papa:puesto"]').click()
     page.locator(".pue-panel, .cad-panel").first.wait_for()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/puesto"
+    page.get_by_role("button", name="Todo el camino").click()
+    page.locator('[data-estacion="papa:mayor"]').click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa"  # el precio al por mayor está en «De dónde llega»
     page.get_by_role("button", name="Todo el camino").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas"
     page.locator('[data-estacion="limon:llego"]').click()
