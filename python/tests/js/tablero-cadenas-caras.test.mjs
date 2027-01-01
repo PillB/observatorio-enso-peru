@@ -6,15 +6,15 @@ import { readFileSync } from 'node:fs';
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
 const [{ cuandoCaro }, { conDocumento, pagina }] = await Promise.all(['caras', 'pantalla'].map(de));
 const DOC = JSON.parse(readFileSync(new URL('../../../public/assets/tablero/cadenas/cadenas.json', import.meta.url), 'utf8'));
-const TODAS = 'Otras 40 veces estuvo así: la mitad volvió.', LENTAS = 'De las 9 lentas, 5 volvieron.', ULTIMAS = 'Las dos últimas, no.';
-const caro = (id, mas = {}) => ({ id, desde: '2026-12-07', seisMeses: '2027-06-07', todas: { casos: 40, usualOMenos: 21, alDoble: 6 }, lentas: { casos: 9 }, fuentes: [{ institucion: 'Uno', url: 'https://uno.pe' }, { institucion: 'Dos', url: 'https://dos.pe' }], frases: { todas: TODAS, lentas: LENTAS, ultimas: ULTIMAS }, ...mas });
-const CARAS = [caro('papa'), caro('zanahoria', { lentas: null, frases: { todas: TODAS, lentas: null, ultimas: ULTIMAS } })];
+const TODAS = 'Otras 40 veces estuvo así: la mitad volvió.', LENTAS = 'De las 9 lentas, 5 volvieron.', ULTIMAS = 'Las dos últimas, no.', NINO = 'En 18 de las 40 seguía.';
+const caro = (id, mas = {}) => ({ id, desde: '2026-12-07', seisMeses: '2027-06-07', todas: { casos: 40, usualOMenos: 21, alDoble: 6 }, lentas: { casos: 9 }, fuentes: [{ institucion: 'Uno', url: 'https://uno.pe' }, { institucion: 'Dos', url: 'https://dos.pe' }], frases: { todas: TODAS, lentas: LENTAS, nino: NINO, ultimas: ULTIMAS }, ...mas });
+const CARAS = [caro('papa'), caro('zanahoria', { lentas: null, frases: { todas: TODAS, lentas: null, nino: NINO, ultimas: ULTIMAS } })];
 const ver = (id = 'papa', hoy = '2027-01-01', l = CARAS) => String(cuandoCaro(l, id, hoy));
 const sinMarcas = (x) => String(x).replace(/<(svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0]+/g, ' ').trim();
 
-test('las dos frases van en el mismo párrafo, y las dos últimas a la vista con sus fuentes; la que no tarda en crecer no deja un «null»', () => {
-  assert.ok(ver().includes(`<p data-desde="2">${TODAS} ${LENTAS}</p>`)); assert.match(sinMarcas(ver()), /Las dos últimas, no\. Uno.*; Dos.*\.$/);
-  assert.ok(ver('zanahoria').includes(`<p data-desde="2">${TODAS}</p>`)); assert.doesNotMatch(ver('zanahoria'), /null|undefined/);
+test('las frases van juntas y del mismo tamaño, con cuántas tenían El Niño debajo, y las dos últimas a la vista con sus fuentes; la que no tarda en crecer no deja un «null»', () => {
+  assert.ok(ver().includes(`<p data-desde="2">${TODAS} ${LENTAS}</p><p data-desde="2">${NINO}</p>`)); assert.match(sinMarcas(ver()), /Las dos últimas, no\. Uno.*; Dos.*\.$/);
+  assert.ok(ver('zanahoria').includes(`<p data-desde="2">${TODAS}</p><p data-desde="2">${NINO}</p>`)); assert.doesNotMatch(ver('zanahoria'), /null|undefined/);
   assert.match(sinMarcas(ver()), /^Otras 40 veces al doble de lo usual, seis meses después/);
 });
 

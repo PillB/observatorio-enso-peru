@@ -13,10 +13,10 @@ const dibujo = (todas) => html`<ul class="car-dibujo" data-desde="2">${grupos(to
 
 // --- En la página ---------------------------------------------------------------------------------------------------------------
 
-/** ``hoy``: lo que se cuenta vale seis meses desde que empezó. Las dos primeras frases van siempre juntas y del mismo tamaño: las que tardan en crecer vuelven más despacio, y sin ellas la primera tranquiliza de más. */
+/** ``hoy``: lo que se cuenta vale seis meses desde que empezó. Las tres primeras van siempre juntas y del mismo tamaño: las que tardan en crecer vuelven más despacio, y casi todas se contaron con un El Niño más débil; sin eso la primera tranquiliza de más. */
 export function cuandoCaro(caras, id, hoy) {
   const x = (caras ?? []).find((c) => c.id === id && hoy <= c.seisMeses);
   if (!x) return '';
-  const { todas, lentas, ultimas } = x.frases;
-  return html`<div class="cad-caras" data-desde="2"><h3>Otras ${x.todas.casos} veces al doble de lo usual, seis meses después</h3>${dibujo(x.todas)}<p data-desde="2">${[todas, lentas].filter(Boolean).join(' ')}</p><p data-desde="2"><small>${ultimas} ${x.fuentes.map((f, i) => html`${i ? '; ' : ''}${enlace(f.url, f.institucion)}`)}.</small></p></div>`;
+  const { todas, lentas, nino, ultimas } = x.frases;
+  return html`<div class="cad-caras" data-desde="2"><h3>Otras ${x.todas.casos} veces al doble de lo usual, seis meses después</h3>${dibujo(x.todas)}<p data-desde="2">${[todas, lentas].filter(Boolean).join(' ')}</p><p data-desde="2">${nino}</p><p data-desde="2"><small>${ultimas} ${x.fuentes.map((f, i) => html`${i ? '; ' : ''}${enlace(f.url, f.institucion)}`)}.</small></p></div>`;
 }

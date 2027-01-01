@@ -126,11 +126,27 @@ def test_las_frases_firmadas_dicen_las_cifras_de_al_lado():
     assert not [a for a in c.ALIMENTOS if a in " ".join(frases.values()).lower()], "ninguna nombra a los de la página"
 
 
+def test_la_frase_de_el_nino_dice_de_cuantas_y_que_casi_todas_eran_con_uno_mas_debil():
+    nino, frase = FIRMADO["conNino"], FIRMADO["frases"]["nino"]
+    assert _numeros(frase) == [nino["casos"], FIRMADO["todas"]["casos"], nino["usualOMenos"]] and "más débil que el de ahora" in frase
+
+
 def test_la_cuenta_dice_cuantas_volvieron_y_cuantas_siguen_y_aparte_las_que_tardan():
     def t(a, tres, seis):
         return tc.Temporada(a, date(2020, 1, 6), 2.0, (tres, seis, math.nan))
     ts = [t("papa", 1.58, 1.0), t("apio", 1.9, 1.25), t("yuca", 1.2, 2.0), t("nabo", 9.0, 1.01), t("nabo", 9.0, 0.5), t("nabo", 9.0, math.nan)]
-    assert c.cuenta(ts) == {"todas": {"casos": 5, "usualOMenos": 2, "alDoble": 1}, "lentas": {"casos": 3, "hastaUnCuarto": 2, "alDoble": 1, "aLosTresMeses": 1.5}}
+    assert c.cuenta(ts) == {"todas": {"casos": 5, "usualOMenos": 2, "alDoble": 1}, "conNino": {"casos": 0, "usualOMenos": 0}, "lentas": {"casos": 3, "hastaUnCuarto": 2, "alDoble": 1, "aLosTresMeses": 1.5}}
+
+
+@pytest.mark.parametrize(("empieza", "habia"), [
+    (date(2023, 9, 4), False),  # El Niño estaba cuando empezó, pero a los seis meses, el 4 de marzo de 2024, ya había terminado
+    (date(2023, 8, 28), True),  # seis meses después es 26 de febrero: el último mes
+    (date(2022, 8, 29), False), (date(2022, 9, 5), True),  # 27 de febrero y 6 de marzo de 2023: no había cuando empezó, y a los seis meses sí
+    (date(2026, 6, 29), True),  # el de ahora no ha terminado
+    (date(2019, 7, 1), False)])
+def test_con_el_nino_cuenta_el_que_lo_tenia_a_los_seis_meses_y_no_al_empezar(empieza, habia):
+    t = tc.Temporada("papa", empieza, 2.0, (1.5, 0.8, math.nan))
+    assert c.con_nino(t) is habia and c.cuenta([t] * 3)["conNino"] == ({"casos": 3, "usualOMenos": 3} if habia else {"casos": 0, "usualOMenos": 0})
 
 
 def test_contar_otra_vez_borra_las_frases_y_la_firma_y_la_banda_no_mira_el_examen(tmp_path, monkeypatch):

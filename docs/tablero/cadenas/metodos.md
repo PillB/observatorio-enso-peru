@@ -402,9 +402,27 @@ Abierta una vez. Pasó las seis condiciones. Quien valida la repitió con otro p
 
 * «Otras 50 veces que una verdura costó el doble de lo usual durante un mes, seis meses después la mitad ya costaba lo de siempre o menos, y 7 seguían al doble.» Dice «la mitad» y no «la del medio», que nadie lee bien de apuro.
 * Siempre al lado de la papa, la cebolla y el tomate: «De las 20 que tardan casi cuatro meses o más en crecer, 13 costaban como mucho un cuarto más que lo usual, y 3 seguían al doble. A los tres meses, la mitad costaba 1,5 veces lo usual o más.»
+* «En 23 de las 50 había El Niño a los seis meses, y 11 ya costaban lo de siempre o menos. En casi todas era más débil que el de ahora.» **Siempre al lado de la primera.** Abajo, de dónde sale.
 * «Las dos últimas, de abril y mayo de 2026, costaban más a los seis meses que al empezar: apio y caigua.» No «siguen caras»: la caigua había vuelto a 1,2 a los tres meses y subió otra vez.
 
 **Nunca al lado del limón.** De sus cinco temporadas, las dos que empezaron en marzo de un año de lluvia, 2017 y 2023, estaban en 0,9 y 1,2 a los tres meses, y en 3,2 y 4,0 a los seis: la segunda falta, la de setiembre.
+
+### ¿Y si El Niño sigue?
+
+La regla se escribió el 1 de enero de 2027, ya con la lista de las 50 a la vista y antes de cruzarla con el mar. El Niño es el índice costero del ENFEN (ICEN) sobre 0,5 tres meses seguidos o más; noviembre y diciembre de 2026 no estaban publicados y se tomaron
+como cálidos, igual que el ENFEN. Quien valida lo repitió: «no se ve que dure más».
+
+| A los seis meses | Casos | La del medio | Lo usual o menos | Al doble |
+|---|---|---|---|---|
+| Había El Niño | 23 | 1,01 | 11 | 4 |
+| No había o ya había terminado | 27 | entre 0,92 y 0,98 | 15 | 3 |
+
+* **1,05 veces no es diferencia:** con los calendarios de El Niño de otros años sale eso o más en 30 de 63.
+* **Y contesta solo la mitad de la pregunta.** De las 23, cuatro llegaron a los seis meses con el mar tan caliente como para llamarlo extraordinario, las cuatro en este El Niño: 0,9, 0,9, 2,6 y 3,9 veces. Y en 12 El Niño empezó después que el precio: por eso «había» y no «seguía». Por eso la frase dice que casi todas se contaron con uno más débil.
+* **Al año es una pista y nada más:** 1,48 contra 0,95, pero sale en 12 de 62 calendarios. Se sabrá con las 18 que empezaron de agosto a diciembre de 2026, entre agosto y diciembre de 2027.
+
+**1998, el que más se parece en fuerza.** El INEI trae precios al por mayor por mes de 1994 a 1999. Doce verduras y raíces, la del medio contra el mismo mes de 1994 a 1996: de 1,25 a 1,40 veces de marzo a setiembre de 1998, 1,13 en octubre, 1,05 en noviembre. El mar
+había llegado a lo más caliente en noviembre de 1997. En 2023 fue distinto: en octubre, con El Niño, la mitad ya costaba lo de siempre. Son dos casos con dos formas: se cuentan y no se promete.
 
 ### Cómo se va sola
 
@@ -422,6 +440,6 @@ Abierta una vez. Pasó las seis condiciones. Quien valida la repitió con otro p
 
 1. **«Escoges lo que está carísimo: por fuerza baja.»** `Trade-off:` cierto, y quien compra está mirando eso mismo. Por eso se cuenta lo que pasó y no se dice por qué.
 2. **«Cincuenta casos no son cincuenta.»** `Fixed:` cuentan juntos los del mismo trimestre, 18 en las primeras 40, y el rango sale de ahí (`test_cadenas_temporadas_caras.py`).
-3. **«La mitad consuela, y este año no se parece a ninguno.»** `Fixed:` van al lado las 7 que siguieron al doble y las dos últimas, y la frase se va sola si este año deja de caber (`test_cadenas_caras_hoy.py`, `test_cadenas_ronda.py`).
+3. **«La mitad consuela, y este año no se parece a ninguno.»** `Fixed:` van al lado las 7 que siguieron al doble, las dos últimas y que casi todas se contaron con un El Niño más débil, y la frase se va sola si este año deja de caber (`test_cadenas_caras_hoy.py`, `test_cadenas_ronda.py`).
 4. **«Un culantro no es una papa.»** `Fixed:` la cuenta de las que tardan en crecer va siempre al lado, y la página rechaza una sin la otra (`cadenas-documento.test.mjs`).
 5. **«Las 18 de este año comparten una misma causa.»** `Gap:` la regla que saca la frase las cuenta como sueltas, así que se iría antes de lo debido. Se prefiere ese error al otro.
