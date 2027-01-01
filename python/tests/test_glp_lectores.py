@@ -232,6 +232,13 @@ def test_si_github_esta_negado_lee_el_peru_tambien_los_domingos_y_tarde(tmp_path
     assert glp_equipo.noche(tmp_path / "m.json", _a(sabado + timedelta(1), 22, 50), _trae(doc=negado), peru)["dias"] and peru.pedidos == 1
 
 
+def test_mientras_github_espera_sus_siete_dias_valen_las_cuentas_del_peru(tmp_path):
+    negado = glp.corre(None, _a(AYER, 22, 45), [], Servidor(falla=NoLlego("negado", "HTTP 403")))
+    github = Servidor(m.lista())
+    doc = _una_noche(tmp_path, m.HOY, negado, Servidor(m.lista(callan=SECA)), github)
+    assert (doc["lector"], doc["leidoEn"], m.ubigeos(doc), github.pedidos) == ("peru", iso(_a(m.HOY)), ["2301"], 0)
+
+
 def test_la_lista_mala_que_recibio_el_peru_no_se_baja_otra_vez(tmp_path):
     github = Servidor(m.lista())
     doc = _una_noche(tmp_path, m.HOY, None, Servidor(falla=glp.NoSeCree("formato", "x")), github)
@@ -274,7 +281,8 @@ DAÑOS = {
     "una provincia que no existe": lambda c: c["dias"]["2026-12-29"].update({"9999": c["dias"]["2026-12-29"].pop("2301")}),
     "las provincias suman más que el país": lambda c: c["dias"]["2026-12-29"].update({"1501": [5000, 0]}),
     "una cuenta con texto": lambda c: c["dias"]["2026-12-29"].update({"2301": ["20", 1]}),
-    "una provincia con menos de doce": lambda c: c["dias"]["2026-12-29"].update({"2301": [3, 1]}),
+    "una provincia con menos de doce": lambda c: c["dias"]["2026-12-29"].update({"2301": [11, 0]}),
+    "más callados que grifos en el país": lambda c: c["dias"]["2026-12-29"].update({"PE": [*c["dias"]["2026-12-29"]["PE"][:2], 9999]}),
     "un día después del último": lambda c: c.update(hasta="2026-12-27"),
     "sin los días": lambda c: c.pop("dias"),
 }
