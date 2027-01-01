@@ -274,8 +274,8 @@
      "id": "agroexport",
      "columna": 2,
      "nombre": "Fruta y verdura para exportar",
-     "unidad": "% de toneladas contra lo esperado sin El Niño",
-     "dice": "En 2027 saldrían 13,5 % menos toneladas que en un año sin El Niño. Después del anterior, en 2024, salieron 12,1 % menos. El segundo año es el peor.",
+     "unidad": "% de toneladas contra lo esperado",
+     "dice": "En 2027 saldrían 13,5 % menos toneladas que en un año sin El Niño. Después del anterior, en 2024, salieron 12,1 % menos que la tendencia. El segundo año es el peor.",
      "diceAntes": "Después del El Niño anterior, en 2024, salieron 12,1 % menos toneladas que lo esperado.",
      "esperado": {
       "valor": -13.5,
@@ -285,7 +285,7 @@
       "url": "https://freshfruit.pe/2026/09/16/el-nino-extraordinario-influye-pero-no-determina/",
       "cita": "El volumen cae −13.5% en 2027 y el valor −8.9%",
       "seguridad": "media",
-      "unidad": "% de toneladas contra lo esperado sin El Niño",
+      "unidad": "% de toneladas contra lo esperado",
       "vence": {
        "fecha": "2027-03-31",
        "que": "La fuente no anuncia cuándo lo actualiza: se retira al terminar el verano",
@@ -301,7 +301,7 @@
       "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/",
       "cita": "Pero fue 2024 el año que registró el peor desvío de toda la serie, -12.1% bajo tendencia, pese a que el calentamiento ya se estaba disipando",
       "seguridad": "alta",
-      "unidad": "% de toneladas contra lo esperado sin El Niño"
+      "unidad": "% de toneladas contra lo esperado"
      },
      "otrosAntes": [
       {
@@ -313,7 +313,7 @@
        "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/",
        "cita": "Pero fue 2024 el año que registró el peor desvío de toda la serie, -12.1% bajo tendencia, pese a que el calentamiento ya se estaba disipando",
        "seguridad": "alta",
-       "unidad": "% de toneladas contra lo esperado sin El Niño"
+       "unidad": "% de toneladas contra lo esperado"
       }
      ],
      "vuelve": [
@@ -608,7 +608,7 @@
      "columna": 3,
      "nombre": "Precio de la comida",
      "unidad": "% en 12 meses, sin comer fuera",
-     "dice": "En diciembre la comida costaba 13,2 % más que un año antes; en noviembre, 10 %. El BCP espera que siga sobre 10 % hasta febrero, y que desde marzo la inflación empiece a bajar.",
+     "dice": "En diciembre, en Lima, la comida costaba 13,2 % más que un año antes; en noviembre, 10 %. El banco BCP espera que siga sobre 10 % hasta febrero, y que desde marzo los precios de todo suban más despacio.",
      "diceAntes": "Con El Niño de 2017 la comida llegó a costar 6,5 % más que un año antes.",
      "esperado": {
       "valor": 10,
@@ -651,7 +651,7 @@
       "valor": 13.2,
       "unidad": "% en 12 meses, sin comer fuera",
       "mes": "2026-12",
-      "que": "comida, contra diciembre de 2025",
+      "que": "Comida comprada para la casa, en Lima",
       "quien": "INEI, en RPP",
       "fecha": "2027-01-01",
       "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270",
@@ -713,7 +713,7 @@
      "columna": 4,
      "nombre": "Crecimiento que se pierde",
      "unidad": "puntos del PBI",
-     "dice": "El Niño le quitaría al país entre 1,2 y 1,7 puntos de crecimiento en 2027, además de 1,0 a 1,2 en 2026. En 1998 le quitó 1,7.",
+     "dice": "El Niño le quitaría al país 2,3 puntos de crecimiento en 2026 y 2027, según el Banco Central, y 2,7 según el Ministerio de Economía. En 1998 le quitó 1,7.",
      "diceAntes": "En 1998 El Niño le quitó al país 1,7 puntos de crecimiento, y en 1983, 4,1.",
      "esperado": {
       "valor": -1.2,
@@ -728,6 +728,17 @@
        "fecha": "2027-03-31",
        "que": "El BCRP publica su Reporte de Inflación de marzo",
        "exacta": false
+      },
+      "enSoles": {
+       "valor": -30000,
+       "unidad": "millones de soles",
+       "cuando": "2026 y 2027",
+       "dice": "Son casi 30 000 millones de soles entre los dos años, según el Instituto Peruano de Economía.",
+       "quien": "Instituto Peruano de Economía (IPE), en RCR",
+       "fecha": "2026-10-22",
+       "url": "https://www.rcrperu.com/ipe-fenomeno-de-el-nino-en-el-peru-produciria-perdidas-de-casi-30-mil-millones-de-soles-en-el-2026-y-en-el-2027/",
+       "cita": "el fenómeno de El Niño en el Perú produciría perdidas de casi 30 mil millones de soles en el 2026 y en el 2027",
+       "seguridad": "media"
       }
      },
      "otrosEsperado": [
@@ -895,6 +906,11 @@
        "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782"
       },
       {
+       "quien": "Ministerio de Economía y Banco Central, las dos sumas, en RPP",
+       "fecha": "2026-12-22",
+       "url": "https://rpp.pe/economia/economia/mef-actualiza-impacto-de-el-nino-restara-27-puntos-a-la-economia-peruana-hasta-el-2027-mas-que-lo-previsto-por-el-bcr-noticia-1723927"
+      },
+      {
        "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
        "fecha": "2026-10-12",
        "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf"
@@ -913,6 +929,11 @@
        "quien": "BBVA Research, «Situación Perú», diciembre",
        "fecha": "2026-12-03",
        "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/12/Situacion_Peru_Diciembre_2026.pdf"
+      },
+      {
+       "quien": "Instituto Peruano de Economía (IPE), en RCR",
+       "fecha": "2026-10-22",
+       "url": "https://www.rcrperu.com/ipe-fenomeno-de-el-nino-en-el-peru-produciria-perdidas-de-casi-30-mil-millones-de-soles-en-el-2026-y-en-el-2027/"
       }
      ]
     },

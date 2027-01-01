@@ -27,7 +27,7 @@ export function tramoDe(i) {
   const m = TEXTO.exec(i.nombre);
   if (!m) return null;
   const [, lugar, departamento = i.ambito.nombre] = /^(.*?)(?: \((.*)\))?$/.exec(i.ambito.nombre), ruta = rutaDe(m[1]);
-  return { id: i.id, codigo: i.ambito.codigo, nombre: i.ambito.nombre, lugar, departamento, via: ruta?.[1] || m[1], km: m[2], que: [m[3], m[4]].filter(Boolean).join(', '),
+  return { id: i.id, codigo: i.ambito.codigo, nombre: i.ambito.nombre, punto: i.ambito.punto, lugar, departamento, via: ruta?.[1] || m[1], km: m[2], que: [m[3], m[4]].filter(Boolean).join(', '),
     desde: desdeDe(m[5], i), incierta: Boolean(m[6]), entre: m[7] || '', alterna: m[8] || '', rango: colorPropio(i), principal: Boolean(ruta) };
 }
 
