@@ -177,20 +177,19 @@ def red():
         yield cliente, pedidos, estado
 
 
-def test_cada_dia_se_pide_en_sus_dos_consultas_con_todos_los_productos(red, tmp_path, monkeypatch):
+def test_cada_dia_se_pide_en_sus_dos_consultas_con_todos_los_productos(red, tmp_path):
     cliente, pedidos, _ = red
-    monkeypatch.setattr(t, "DESDE", date(2026, 12, 31))
-    assert t.baja(cliente, tmp_path, date(2026, 12, 31), pausa=0) == 1
+    assert t.baja(cliente, tmp_path, date(2026, 12, 31), date(2026, 12, 31), pausa=0) == 1
     todos = {"productos[]": [f"{n:02}" for n in range(1, 100)]}
     assert pedidos == [("consultar_precios", {"anoenc": ["2026"], "mesenc": ["12"], "numero": ["31"], **todos}), ("consultar_volumen", {"ano": ["2026"], "mes": ["12"], "dia": ["31"], **todos})]
 
 
-def test_pide_lo_que_falta_y_vuelve_a_pedir_los_ultimos_tres(red, tmp_path, monkeypatch):
+def test_pide_lo_que_falta_y_vuelve_a_pedir_los_ultimos_tres(red, tmp_path):
     cliente, pedidos, _ = red
-    monkeypatch.setattr(t, "DESDE", date(2026, 12, 25))
-    assert t.baja(cliente, tmp_path, date(2026, 12, 31), pausa=0) == 7
+    desde = date(2026, 12, 25)
+    assert t.baja(cliente, tmp_path, desde, date(2026, 12, 31), pausa=0) == 7
     pedidos.clear()
-    assert t.baja(cliente, tmp_path, date(2027, 1, 1), pausa=0) == 3
+    assert t.baja(cliente, tmp_path, desde, date(2027, 1, 1), pausa=0) == 3
     assert {cuerpo["numero"][0] for operacion, cuerpo in pedidos if operacion == "consultar_precios"} == {"30", "31", "01"}
 
 
@@ -199,7 +198,7 @@ def test_si_emmsa_responde_otra_cosa_se_dice_y_no_se_guarda(red, tmp_path, codig
     cliente, _, estado = red
     estado.update(codigo=codigo, cuerpo=cuerpo)
     with pytest.raises(FuenteCaida) as que:
-        t.baja(cliente, tmp_path, t.DESDE, pausa=0)
+        t.baja(cliente, tmp_path, t.DESDE, t.DESDE, pausa=0)
     assert f"HTTP {codigo}" in que.value.tecnico and not list(tmp_path.iterdir())
 
 
@@ -207,7 +206,7 @@ def test_una_respuesta_que_no_se_entiende_no_queda_guardada(red, tmp_path):
     cliente, _, estado = red
     estado["cuerpo"] = json.dumps({"success": False})
     with pytest.raises(FuenteCambio):
-        t.baja(cliente, tmp_path, t.DESDE, pausa=0)
+        t.baja(cliente, tmp_path, t.DESDE, t.DESDE, pausa=0)
     assert not list(tmp_path.iterdir())
 
 
@@ -227,6 +226,14 @@ def test_si_emmsa_no_responde_se_rehace_con_lo_que_habia_y_termina_con_error(tmp
     sale = capsys.readouterr()
     assert "HTTP 503" in sale.err and f"{len(CRUDOS)} días" in sale.out
     assert {f.fecha for f in lee(tmp_path / "emmsa.csv.gz") if f.serie == "emmsa-ingreso.papa"} == set(CRUDOS)
+
+
+@pytest.mark.parametrize("pide, primero", [([], date(2005, 10, 1)), (["--desde", "2024-01-01"], date(2024, 1, 1))])
+def test_se_puede_pedir_solo_desde_un_dia(tmp_path, monkeypatch, pide, primero):
+    _guarda(tmp_path / "crudos", CRUDOS)
+    desde = []
+    monkeypatch.setattr(t, "baja", lambda _, __, primer_dia, hoy: desde.append(primer_dia) or 0)
+    assert t.main(["--crudos", str(tmp_path / "crudos"), "--sale", str(tmp_path), *pide]) == 0 and desde == [primero]
 
 
 def test_sin_fallas_termina_bien_y_con_un_crudo_cambiado_deja_la_serie_anterior(tmp_path, monkeypatch, capsys):

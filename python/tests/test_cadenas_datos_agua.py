@@ -181,6 +181,23 @@ def test_si_el_promedio_pasa_al_maximo_no_sale_ninguno_de_los_dos():
     assert casi != INFORMES[abril] and a.informe(casi, abril)[1]["rio.quiroz"][1] == 10.5
 
 
+def test_si_un_canal_lleva_mas_agua_de_la_que_le_cabe_no_sale_ninguno_de_ese_informe():
+    """1 de marzo de 2024: 123 m³/s en el Miguel Checa, que lleva 20, y en el canal norte los 89,61 del río Chira. El 2 de marzo todo vuelve a su sitio."""
+    corrido, bien = (a.informe(INFORMES[date(2024, 3, d)], date(2024, 3, d))[1] for d in (1, 2))
+    assert not [s for s in corrido if s.startswith("riego.")] and corrido["rio.chira-sullana"][1] == 89.61
+    assert {s: v for s, (_, v) in bien.items() if s.startswith("riego.")} == {"riego.miguel-checa": 12.77, "riego.derivacion": 60.0, "riego.canal-norte": 22.9, "riego.bajo-piura": 35.5}
+
+
+@pytest.mark.parametrize("canal, lleva, cabe", [(b"C. MIGUEL CHECA", b"12.77", 30), ("C. DERIVACIÓN".encode(), b"60.00", 100), (b"CANAL NORTE", b"22.90", 40)])
+def test_lo_que_cabe_en_cada_canal(canal, lleva, cabe):
+    dia = date(2024, 3, 2)
+    def con(cuanto):
+        fila = next(f for f in INFORMES[dia].splitlines() if canal in f)
+        assert lleva in fila
+        return [s for s in a.informe(INFORMES[dia].replace(fila, fila.replace(lleva, str(cuanto).encode())), dia)[1] if s.startswith("riego.")]
+    assert len(con(cabe)) == 4 and con(cabe + 1) == []
+
+
 @pytest.mark.parametrize("antes, despues, falla, dice", [
     (b"", b"", FuenteCaida, "otro día"),
     ("\"RÍO QUIROZ\",\"PARAJE GRANDE\",m3/s".encode(), "\"RÍO QUIROZ\",\"PARAJE GRANDE\",l/s".encode(), FuenteCambio, "cambió la unidad de PARAJE GRANDE"),
