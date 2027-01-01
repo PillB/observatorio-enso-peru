@@ -50,7 +50,7 @@ const anunciado = (ahora) => (c) => html`<li>${color(c.rango)}<span><strong>${c.
 function resumen(v, ahora) {
   const mayor = Math.max(1, ...v.zonas.flatMap((z) => z.lineas.map((l) => l.conexiones ?? 0)));
   return html`${datos(v, ahora)}<div class="tb-zonas-agua">${v.zonas.map(zona(mayor, ahora))}
-    ${v.anunciados.length ? html`<section class="tb-zona tb-vienen"><h3>Lo que viene <span class="tb-nota">los anunciados más grandes, en conexiones</span></h3><ul>${v.anunciados.map(anunciado(ahora))}</ul></section>` : ''}</div>`;
+    ${v.anunciados.length ? html`<section class="tb-zona tb-vienen"><h3>Lo que viene <span class="tb-nota" data-desde="2">los anunciados más grandes, en conexiones</span></h3><ul>${v.anunciados.map(anunciado(ahora))}</ul></section>` : ''}</div>`;
 }
 
 // --- Mapa y horario -----------------------------------------------------------------------------------------------
@@ -107,11 +107,11 @@ function notas(v) {
 }
 
 /** «Sin dato de Ica y Piura»: va arriba, porque lo que no sale en la lista ni en el mapa se lee como que no hay. */
-const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
+const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota" data-desde="1"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
 
 export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
   return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
     ${noSeSabe(v)}${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
-    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa.${v.curso.some((c) => c.juntado) ? ' Los registros seguidos de una misma zona se cuentan como un solo corte.' : ''} Una conexión no es una persona. Color del equipo, no oficial. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</p></div>`;
+    <p class="tb-nota" data-desde="1">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. Color del equipo, no oficial. <span data-desde="3">El retorno es el que anuncia la empresa.${v.curso.some((c) => c.juntado) ? ' Los registros seguidos de una misma zona se cuentan como un solo corte.' : ''} Una conexión no es una persona. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</span></p></div>`;
 }

@@ -36,7 +36,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
-| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales |
+| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales. El máximo en Sullana lleva un color provisional del equipo |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
@@ -171,8 +171,13 @@ El SENAMHI dice si una estación pasó su umbral, no cuántos metros cúbicos ll
 opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chira en Sullana, 1 742 en el Piura en el puente Sánchez Cerro y
 2 100 saliendo de Poechos.
 
-- **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
-  el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
+- **Solo un caudal tiene color, y es provisional.** El máximo de 24 horas en la presa Sullana va en ámbar desde 1800 m³/s y en rojo desde 2500. El equipo lo aceptó el
+  31 de diciembre de 2026 como provisional, porque ninguna institución publica un caudal de desborde para ese punto y los casos son pocos: desde 2016, con un máximo de 1300 a
+  1799 hubo 0 desbordes reportados en 11 crecidas; de 1800 a 2499, 1 en 3; desde 2500, 4 en 6. El robot sigue sin enviar nivel: el corte está en `cortes-gravedad.js` y la
+  pantalla dice que es del equipo y provisional. No cambia el nivel del SENAMHI, no entra en la franja de avisos ni en el titular y no cuenta como estación en rojo.
+- **Por qué el máximo y no el de las 07:00.** Los cortes salieron de comparar máximos. En 25 de los 58 días con un máximo de 1800 o más, el de las 07:00 daría un color más bajo.
+- **Los demás puntos no tienen color.** La Ardilla y El Ciruelo están antes de Poechos, y de los otros no hay evidencia. En el puente Simón Rodríguez, aguas abajo,
+  `data/rios/casos.json` tiene desbordes de 2023 con unos 1325 a 1495 m³/s: bajo 1800 también puede haber agua afuera, y por eso el verde no dice «sin peligro». Una sede puede usar el caudal de las 07:00: si alguien confirma su umbral con el código del punto
   (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
 - **Desde noviembre.** El lector pide los informes viejos de a 20 por corrida, del más nuevo al más viejo, y los recuerda. El caudal de las 07:00 y lo que entró
   a Poechos llevan `serie`, un valor por día y `null` donde el informe no lo trae. El máximo de 24 horas y la lluvia llevan `periodos`: el mayor y la suma. La

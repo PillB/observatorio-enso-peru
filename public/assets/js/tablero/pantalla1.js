@@ -22,7 +22,7 @@ import { sinMedida } from './modelo1.js';
 import { loTapado, palabraDe } from './nivel-tema.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
-import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
+import { colorPropio, esEvento, esProvisional, ordena, temaDe } from './reciente.js';
 import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinProvincias, sinVias, viasDe } from './vias.js';
@@ -156,7 +156,7 @@ const desde = (i) => (esEvento(i) ? html`<span class="visually-hidden">${i.famil
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
-  const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
+  const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), esProvisional(i) && 'Corte provisional del equipo', i.motivo].filter(Boolean).join('. ');
   return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${desde(i)}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
@@ -186,12 +186,12 @@ function plegado(resto) {
   return [...cuenta].map(([p, n]) => `${fmtNumber(n)} ${p}${nota(p)}`).join(', ');
 }
 
-const SEMANA = html`<p class="tb-nota">«SE 49» es la semana epidemiológica 49 del año, de domingo a sábado: así cuentan los casos el CDC y la OMS. «Corte» es hasta dónde llega la edición.</p>`;
+const SEMANA = html`<p class="tb-nota" data-desde="3">«SE 49» es la semana epidemiológica 49 del año, de domingo a sábado: así cuentan los casos el CDC y la OMS. «Corte» es hasta dónde llega la edición.</p>`;
 
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { luz: 'todo corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno previsto no ha llegado; en naranja, los demás. Con un retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas; sin hora de retorno, dura 24', agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM: el suministro está en riesgo y se prioriza a los hogares' };
+const ACUERDO = { rios: 'el caudal máximo en 24 horas del Chira en Sullana, desde 2500 m³/s; en naranja, desde 1800. Es un corte provisional', luz: 'todo corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno previsto no ha llegado; en naranja, los demás. Con un retorno anunciado que no ha llegado, el color sigue aunque pasen las 24 horas; sin hora de retorno, dura 24', agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM: el suministro está en riesgo y se prioriza a los hogares' };
 
 /** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común. */
 function detalleAgua(fila, ahora, vista) {
@@ -212,14 +212,14 @@ function detalleVias(fila, ahora, vista) {
 function detalleLuz(fila, ahora) {
   const uno = (i) => /^luz-(sin-retorno|otro)$/.test(i.familia), cuentas = (i) => /^luz-(cortes|abiertos)$/.test(i.familia);
   const copia = fila.lista.find((i) => cuentas(i) && i.estado === 'atrasado')?.motivo;
-  return html`${copia ? html`<p class="tb-nota"><strong>${copia}.</strong></p>` : ''}${comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
+  return html`${copia ? html`<p class="tb-nota" data-desde="1"><strong>${copia}.</strong></p>` : ''}${comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
 }
 
 const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;
 /** Las lagunas en verde van plegadas, pero cuántas se leyeron y cuáles faltan se ve siempre. */
 function detalleLagunas(fila, ahora) {
   const suyas = fila.lista.filter((i) => i.familia === 'laguna'), leidas = suyas.filter((i) => i.estado === 'vigente').length; // si nunca respondió, hay una sola fila, de la fuente
-  return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde.</p>${comun(fila, ahora)}`;
+  return html`<p class="tb-nota" data-desde="1"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> <span data-desde="3">El color es el del INAIGEM. Un nivel crítico no es un desborde.</span></p>${comun(fila, ahora)}`;
 }
 
 /** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
@@ -262,7 +262,7 @@ function calmados(id, lista, visibles, ahora) {
 /** Lo que solo es una parte de lo que pasa, por familia: dónde está escrito qué le falta. */
 const PARCIAL = { 'inundado-ha': ['Tierra inundada', 'inundado-ha'], 'ayuda-alimentos': ['Ayuda en alimentos', 'ayuda-alimentos'], 'ayuda-alimento': ['Ayuda en alimentos', 'ayuda-alimentos'] };
 /** Una nota por cada señal parcial de la lista, aunque sus filas estén plegadas. */
-const parciales = (lista) => [...new Map(lista.filter((i) => PARCIAL[i.familia]).map((i) => PARCIAL[i.familia]))].map(([titulo, id]) => html`<p class="tb-nota"><strong>${titulo}.</strong> ${medidaDe(id).nota}</p>`);
+const parciales = (lista) => [...new Map(lista.filter((i) => PARCIAL[i.familia]).map((i) => PARCIAL[i.familia]))].map(([titulo, id]) => html`<p class="tb-nota" data-desde="2"><strong>${titulo}.</strong> ${medidaDe(id).nota}</p>`);
 
 /** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. ``alFinal``: lo que va antes de «Para mirar». */
 function comun(fila, ahora, debajo = false, alFinal) {
@@ -276,7 +276,7 @@ function comun(fila, ahora, debajo = false, alFinal) {
 function lugares(fila, ahora) {
   const { antiguos } = fila, lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
-  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color del equipo, no oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
+  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota" data-desde="1">Color del equipo, no oficial. <span data-desde="3">En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</span></p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un dato más' : `los otros ${fmtNumber(resto.length)} datos`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;

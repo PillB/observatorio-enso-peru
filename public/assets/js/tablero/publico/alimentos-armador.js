@@ -56,9 +56,9 @@ export function armadorDe(doc, b, id, cabe) {
   return html`<div class="tb-armador" role="group" aria-label="Crear un indicador con una fórmula">
     ${campo('Dato', elige('dato', Object.entries(DATOS).map(([k, d]) => [k, d.nombre]), b.dato))}
     ${b.dato === 'canasta' ? canasta(doc, b) : deAlimento(doc, b)}
-    ${campo('Fórmula', elige('cuenta', cuentasDe(b.dato), b.cuenta))}<p class="tb-nota">En Excel: ${CUENTAS[b.cuenta].excel}. Sigue el periodo que elija arriba.</p>
+    ${campo('Fórmula', elige('cuenta', cuentasDe(b.dato), b.cuenta))}<p class="tb-nota" data-desde="2">En Excel: ${CUENTAS[b.cuenta].excel}. Sigue el periodo que elija arriba.</p>
     ${b.dato === 'canasta' ? '' : condicion(b)}${donde(b)}
-    ${f ? resultado(calculaDe(doc, f)) : html`<p class="tb-porque">${queFaltaDe(b)}</p>`}
+    ${f ? resultado(calculaDe(doc, f)) : html`<p class="tb-porque" data-desde="1">${queFaltaDe(b)}</p>`}
     <button type="button" class="tb-btn tb-si" data-agrega="${id}" ${f ? '' : html`aria-disabled="true"`}>${cabe ? 'Agregar a esta sección' : 'Poner en lugar del último'}</button></div>`;
 }
 
