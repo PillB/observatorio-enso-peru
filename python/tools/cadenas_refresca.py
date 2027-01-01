@@ -21,7 +21,7 @@ from typing import Callable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_diario, inflacion, pronostico_sello, ronda
+from enso.cadenas import cultivos_diario, firma_viva, inflacion, pronostico_sello, ronda
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
@@ -116,19 +116,15 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
 
 # --- El lunes -----------------------------------------------------------------------------------------------------------------
 
-def sella(datos: Path, rama: Path, lunes: date) -> None:
-    """Primero el sello, que no se reescribe; después, lo que toma la pantalla."""
-    sello, listos = pronostico_sello.sella(datos, lunes, datetime.now(UTC), pronostico_sello.codigo())
-    for ruta, doc, modo in ((rama / "sellos" / f"{lunes}.json", sello, "x"), (rama / "partes" / "pronosticos.json", {"pronosticos": listos}, "w")):
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        with open(ruta, modo, encoding="utf-8") as f:
-            f.write(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+def firma(datos: Path, rama: Path, lunes: date) -> None:
+    """Antes de sellar: con lo que dijeron los sellos anteriores y lo que pasó, qué pronóstico se puede publicar esta semana."""
+    firma_viva.deja(datos, rama / "sellos", rama / "firma.json", lunes)
 
 
 # --- La ronda -----------------------------------------------------------------------------------------------------------------
 
 def piezas(cliente: httpx.Client, rama: Path, hoy: date) -> ronda.Piezas:
-    return ronda.Piezas(de_dias(cliente, hoy), otras(cliente, rama, hoy), sella, FIJOS, FIRMADAS)
+    return ronda.Piezas(de_dias(cliente, hoy), otras(cliente, rama, hoy), firma, pronostico_sello.en_la_rama, FIJOS, FIRMADAS)
 
 
 def _renglon(x: dict) -> str:

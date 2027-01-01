@@ -47,10 +47,8 @@ function susVias({ caminos, nodos }, { nodo: abasto, departamentos }, ahora) {
   const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora), x = cortadas(camino, departamentos);
   return { camino, cortes: viejo ? null : x, vencidos: viejo ? x : null, vias: fuente };
 }
-/** Una semana con días sin reportar llega sin valor y sin fecha: la fecha es la de su semana. */
-const fechado = (n) => (n.hoy.fecha ? n : { ...n, hoy: { ...n.hoy, fecha: n.serie.at(-1)[0] } });
 export function prepara(doc, origen, ahora = Date.now()) {
-  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => fechado(doc.nodos.find((n) => n.id === x)), nodo = de(origen.nodo), vias = susVias(doc, origen, ahora), precio = de(`precio-${id}`);
+  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo), vias = susVias(doc, origen, ahora), precio = de(`precio-${id}`);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], pasado: vencido(nodo.hoy, nodo.maxDias, ahora), hace: Math.floor((ahora - Date.parse(`${nodo.hoy.fecha}T05:00:00Z`)) / DIA), precio, primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
     enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: doc.nodos.find((n) => n.id === e.de) })), pronostico: suPronostico(doc, precio, ahora) };

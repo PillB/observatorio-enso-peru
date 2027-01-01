@@ -74,10 +74,12 @@ class Medida(NamedTuple):
     resume: Callable
     como: str
     lugar: str = "lima-mayor"
+    #: Con qué semanas de otros años se compara. En los precios, apartar el fin de año no acierta más.
+    epoca: Callable[[date], list[date]] = origenes.vecinas
 
 
 MEDIDAS = {
-    "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", 0, DIAS, fmean, "promedio"),
+    "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", 0, DIAS, fmean, "promedio", epoca=origenes.iguales),
     "precio": Medida("siea-precio-lima.csv.gz", "precio-mayor", "precio", "{}, precio al por mayor en Lima", "soles por kilo", 2, 0, median, "mediana"),
     "consumo": Medida("siea-precio-ciudad.csv.gz", "precio-consumidor", "consumo", "{}, precio al consumidor en Lima", "soles por kilo", 2, 0, median, "mediana", "15"),
 }
@@ -127,11 +129,12 @@ def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[dat
 
 def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = TAL_CUAL, este: Optional[int] = None) -> Optional[dict]:
     """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice. ``este``: el año del que se habla; si no, el del domingo."""
-    hay = [s for s in origenes.vecinas(semana) if por_semana.get(s) is not None]
+    hay = [s for s in m.epoca(semana) if por_semana.get(s) is not None]
     atras = {(semana - s).days // 350 for s in hay}
     if (anios := len(atras)) < 3:
         return None
-    return {"valor": m.resume([lleva.lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de la misma época en los {anios} años anteriores{lleva.dice(semana)}",
+    epoca = f"la semana de {cual}" if m.epoca is origenes.iguales and (cual := origenes.fiesta(semana)) else "la misma época"
+    return {"valor": m.resume([lleva.lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de {epoca} en los {anios} años anteriores{lleva.dice(semana)}",
             "anos": [(este or (semana + timedelta(days=6)).year) - n for n in (max(atras), min(atras))]}
 
 
@@ -159,7 +162,7 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
     fin = lambda s: (s + timedelta(days=6)).isoformat()  # noqa: E731
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
     v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m, lleva)
-    hoy = {"valor": v, "fecha": fin(ultima)} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
+    hoy = {"valor": v, "fecha": fin(ultima), **({"motivo": "la última semana vino con días sin reportar"} if v is None else {})}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
             "usuales": usuales(por_semana, sorted(por_semana)[-origenes.SEMANAS:], m, lleva),
@@ -176,7 +179,8 @@ def _el_de(por_dia: dict[date, float], corte: date, que: str) -> tuple[date, flo
 def reciente(indice: dict[date, float], de_la_variedad: dict[date, float], variedad: str, corte: date) -> dict:
     """El último día con precio y el de cuatro semanas antes, de una variedad con nombre: ``precio-mayor.<alimento>`` es un índice y nadie lo pagó. ``indice``
     dice dónde quedó la serie que se pronostica. Una media semanal llega tarde: el 30 de diciembre el limón saltó de un día al otro y la semana no lo decía."""
-    (dia, ahora), (_, serie) = _el_de(de_la_variedad, corte, variedad), _el_de(indice, corte, variedad)
+    dia, ahora = _el_de(de_la_variedad, corte, variedad)
+    _, serie = _el_de(indice, dia, variedad)
     antes, costaba = _el_de(de_la_variedad, dia - SEMANA * ANTES, variedad)
     return {"fecha": dia.isoformat(), "valor": round(ahora, 2), "variedad": variedad, "indice": round(serie, 2), "antes": {"fecha": antes.isoformat(), "valor": round(costaba, 2)}}
 
@@ -185,6 +189,14 @@ def _de_ese_dia(de_la_variedad: dict[date, float], dia: date, m: Medida, lleva: 
     """Lo usual de esa variedad en la época de ese día. Lo de la semana anterior no sirve al lado de su precio: el limón estaba en lo usual el 27 y el 30 no."""
     usual_ = usual(semanas(de_la_variedad, m.serie, m.minimo), lunes(dia), m, lleva, dia.year)
     return usual_ and {**usual_, "valor": round(usual_["valor"], m.decimales)}
+
+
+def _el_ultimo_dia(indice: dict[date, float], suya: dict[date, float], variedad: str, corte: date, m: Medida, lleva: Lleva, semana: date) -> dict:
+    """``reciente``, con lo usual a su lado. Si la variedad no tiene precio desde antes de la última semana entera no va: el alimento puede seguir vendiéndose en otras."""
+    dia, _ = _el_de(suya, corte, variedad)
+    if dia < semana:
+        return {}
+    return {"reciente": {**reciente(indice, suya, variedad, corte), "normal": _de_ese_dia(suya, dia, m, lleva), "usualesQueVienen": usuales(semanas(suya, m.serie, m.minimo), que_vienen(semana), m, lleva)}}
 
 
 def sueltos(por_dia: dict[date, float], cerrado: date, corte: date) -> list[dict]:
@@ -290,10 +302,8 @@ def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[d
     for clave, alimento in ALIMENTOS.items():
         indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
-        ultimo = reciente(indice, suya := leidas[f"{m.serie}.{variedad}"], nombre, corte)
-        ultimo["normal"] = _de_ese_dia(suya, date.fromisoformat(ultimo["fecha"]), m, lleva)
-        ultimo["usualesQueVienen"] = usuales(semanas(suya, m.serie, m.minimo), que_vienen(max(serie)), m, lleva)
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": ultimo})
+        ultimo = _el_ultimo_dia(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte, m, lleva, max(serie))
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), **ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
@@ -343,7 +353,9 @@ def contrasta(doc: dict) -> dict:
     nodos = {n["id"]: n for n in doc["nodos"]}
 
     def uno(p: dict) -> dict:
-        fecha, valor = _lo_ultimo(nodos[p["nodo"]])
+        fecha, valor = _lo_ultimo(nodo := nodos[p["nodo"]])
+        if p.get("publicable") and nodo["grupo"] in PRECIOS and not nodo.get("reciente"):
+            return {**p, "publicable": False, "motivo": "la variedad que se sigue no tiene precio en la última semana: no se sabe si lo que pasó ya lo desmiente"}
         if fecha <= p["corte"]:
             return p
         s = next((x for x in p["semanas"] if x["fecha"] >= fecha), p["semanas"][-1])

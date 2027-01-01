@@ -13,8 +13,13 @@ np = pytest.importorskip("numpy")
 pytest.importorskip("statsforecast")
 
 from enso.cadenas import documento  # noqa: E402
+from enso.cadenas import pronostico_banco as banco  # noqa: E402
+from enso.cadenas import pronostico_consumo as consumo  # noqa: E402
+from enso.cadenas import pronostico_cuestiones as cuestiones  # noqa: E402
+from enso.cadenas import pronostico_repite as repite  # noqa: E402
 from enso.cadenas import pronostico_sello as s  # noqa: E402
-from enso.cadenas.pronostico_panel import DatosNoSirven  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven, Uso  # noqa: E402
+from enso.cadenas.pronostico_publica import examenes  # noqa: E402
 
 LUNES, UN_DIA = date(2027, 1, 4), timedelta(days=1)
 #: La una de la madrugada del lunes en Lima.
@@ -27,6 +32,21 @@ def _camina(k: int, hasta: date) -> list[tuple]:
     return list(zip(dias, np.exp(np.cumsum([0.03 * np.sin(k * n * n) for n in range(len(dias))]))))
 
 
+def _archivo(ruta, filas) -> None:
+    with gzip.open(ruta, "wt", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([["serie", "lugar", "fecha", "valor", "publicado"], *filas])
+
+
+def _del_puesto(hasta: date) -> tuple[list, list]:
+    """Lo que pide el precio en el puesto: los dos precios de los cinco, y una fila de los alimentos que solo enseñan."""
+    puesto, mayor = [], []
+    for k, (a, (suyo, del_mayor)) in enumerate(consumo.PARES.items(), start=1):
+        dias = _camina(k, hasta) if a in consumo.PAREJAS else _camina(k, date(2018, 12, 31))
+        puesto += [[f"precio-consumidor.{suyo}", "15", x, f"{1.5 + v:.5f}", x + UN_DIA] for x, v in dias if x.weekday() in (0, 2, 4)]
+        mayor += [[f"precio-mayor.{del_mayor}", "lima-mayor", x, f"{v:.5f}", x + UN_DIA] for x, v in dias if x.weekday() < 6 and del_mayor not in documento.ALIMENTOS]
+    return puesto, mayor
+
+
 def _escribe(carpeta, hasta: date, menos: str = "") -> None:
     """Precios de lunes a sábado y toneladas de todos los días, hasta ``hasta``. ``menos`` deja de informar dos semanas antes."""
     precio, ingreso = [], []
@@ -34,45 +54,94 @@ def _escribe(carpeta, hasta: date, menos: str = "") -> None:
         suyos = _camina(k, hasta - 15 * UN_DIA if a == menos else hasta)
         precio += [[f"precio-mayor.{a}", "lima-mayor", x, f"{v:.5f}", x + UN_DIA] for x, v in suyos if x.weekday() < 6]
         ingreso += [[f"ingreso.{a}", "lima-mayor", x, f"{100 * v:.2f}", x + 2 * UN_DIA] for x, v in suyos]
-    for nombre, filas in (("siea-precio-lima.csv.gz", precio), ("siea-ingreso.csv.gz", ingreso)):
-        with gzip.open(carpeta / nombre, "wt", encoding="utf-8", newline="") as f:
-            csv.writer(f).writerows([["serie", "lugar", "fecha", "valor", "publicado"], *filas])
+    puesto, mayor = _del_puesto(hasta)
+    _archivo(carpeta / "siea-precio-lima.csv.gz", [*precio, *mayor])
+    _archivo(carpeta / "siea-ingreso.csv.gz", ingreso)
+    _archivo(carpeta / "siea-precio-ciudad.csv.gz", puesto)
+
+
+DEL_PUESTO = ("reciente+corrige", "junta+corrige", "brecha+corrige")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def sin_los_lentos():
+    """En el puesto, una junta sin árboles: aprenden otra vez en cada lunes y tardan minutos. Y los anchos, con menos lunes de antes."""
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(banco, "PREVIO", date(2026, 6, 1))
+        m.setitem(s.REGLAS, "precio-consumidor", DEL_PUESTO)
+        del_puesto = cuestiones.CUESTIONES["precio-consumidor"]
+        m.setitem(cuestiones.CUESTIONES, "precio-consumidor", del_puesto._replace(medias={"junta": ("brecha", "lineal")}))
+        yield
 
 
 @pytest.fixture(scope="module")
 def sellado(tmp_path_factory):
     d = tmp_path_factory.mktemp("siea")
     _escribe(d, date(2027, 1, 3))
-    return d, *s.sella(d, LUNES, AHORA, "abc123")
+    return d, s.sella(d, LUNES, AHORA, "abc123")
 
 
 def test_guarda_lo_que_respondio_cada_regla_en_cada_alimento_publicada_o_no(sellado):
-    _, sello, listos = sellado
-    reglas = ["ultimo-dia+corrige"] * 5 + ["reciente+corrige"] * 5 + ["arima"] * 5
-    assert [r["regla"] for r in sello["respuestas"]] == reglas
-    assert [r["serie"].split(".")[1] for r in sello["respuestas"]] == list(documento.ALIMENTOS) * 3
-    assert sello["publicados"] == {p["nodo"]: p["modelo"] if p["publicable"] else None for p in listos} and len(listos) == 10
+    sello = sellado[1]
+    van = {(r["grupo"], r["regla"]): [] for r in sello["respuestas"]}
+    for r in sello["respuestas"]:
+        van[r["grupo"], r["regla"]].append(r["serie"].split(".")[1])
+    del_mercado, del_puesto = list(documento.ALIMENTOS), list(consumo.PAREJAS)
+    assert van == {("precio-mayor", "ultimo-dia+corrige"): del_mercado, ("precio-mayor", "reciente+corrige"): del_mercado, ("ingreso", "ultimo"): del_mercado, ("ingreso", "arima"): del_mercado,
+                   **{("precio-consumidor", regla): del_puesto for regla in DEL_PUESTO}}
+    assert sello["calla"] == {} and sello["tarde"] == 0
+
+
+def test_van_a_la_pantalla_las_tres_preguntas_y_el_examen_de_la_que_lleva_modelo(sellado):
+    pantalla = sellado[1]["pantalla"]["pronosticos"]
+    assert sellado[1]["publicados"] == {p["nodo"]: p["modelo"] if p["publicable"] else None for p in pantalla}
+    assert sorted(p["nodo"] for p in pantalla) == sorted(f"{g}-{a}" for g in ("precio", "abasto", "consumo") for a in documento.ALIMENTOS)
+    assert sellado[1]["pantalla"]["examen"] == examenes(LUNES)
+
+
+def _a_mano(k: int, semana: list[float]) -> float:
+    viernes = [1.5 + v for d, v in _camina(k, date(2027, 1, 3)) if d.weekday() == 4][-5:]
+    return np.abs(np.diff(np.log(viernes))).mean() / (np.log(semana[5] / semana[1]) / 2)
+
+
+def test_cuanto_se_mueve_el_puesto_sale_de_sus_precios_y_no_de_lo_que_pronostica_el_modelo(sellado):
+    """A mano: el cambio medio entre el último precio conocido de cada uno de los cinco lunes, sobre la mitad del rango de una semana que sale publicado."""
+    sello = sellado[1]
+    semanas = {r["serie"].split(".")[1]: r["semanas"][0] for r in sello["respuestas"] if r["regla"] == "junta+corrige"}
+    suyos = [p for p in sello["pantalla"]["pronosticos"] if p["nodo"].startswith("consumo")]
+    assert [p["movido"] for p in suyos] == [pytest.approx(_a_mano(k, semanas[a]), abs=0.011) for k, a in enumerate(consumo.PAREJAS, start=1)]
+    assert {(p["clase"], p["modelo"]) for p in suyos} == {("modelo", "junta+corrige")}
+
+
+def test_dos_corridas_con_los_mismos_datos_sellan_lo_mismo(sellado):
+    otra = s.sella(sellado[0], LUNES, AHORA, "abc123")
+    assert otra == sellado[1]
 
 
 def test_dice_de_que_dia_y_de_que_precio_parte(sellado):
-    _, sello, _ = sellado
+    sello = sellado[1]
     dia, sabado = _camina(1, date(2027, 1, 2))[-1]
     papa = sello["respuestas"][0]
-    assert papa["parteDe"] == {"fecha": str(dia), "valor": pytest.approx(sabado, rel=1e-4)}
-    assert [len(x) for x in papa["semanas"]] == [7] * 4 and papa["semanas"] == [sorted(x) for x in papa["semanas"]]
+    dias = [[str(d), pytest.approx(v, rel=1e-4)] for d, v in _camina(1, date(2027, 1, 2)) if d.weekday() < 6][-10:]
+    assert papa["parteDe"] == {"fecha": str(dia), "valor": pytest.approx(sabado, rel=1e-4), "ultimos": dias}
     assert papa["semanas"][0][3] == papa["parteDe"]["valor"] and papa["niveles"][3] == 0.5
     assert (sello["lunes"], sello["hecho"], sello["commit"]) == ("2027-01-04", "2027-01-04T06:00:00Z", "abc123")
 
 
+def test_cada_respuesta_trae_cuatro_semanas_con_sus_siete_niveles_en_orden(sellado):
+    for r in sellado[1]["respuestas"]:
+        assert [len(x) for x in r["semanas"]] == [7] * 4 and r["semanas"] == [sorted(x) for x in r["semanas"]]
+
+
 def test_lo_sellado_de_la_regla_publicada_es_lo_que_sale_en_la_pantalla(sellado):
-    _, sello, listos = sellado
-    suyo = {(r["regla"], r["serie"].split(".")[1]): r["semanas"] for r in sello["respuestas"] if r["serie"].startswith("precio")}
-    for p in (p for p in listos if p["nodo"].startswith("precio")):
+    sello = sellado[1]
+    suyo = {(r["regla"], r["serie"].split(".")[1]): r["semanas"] for r in sello["respuestas"] if r["grupo"] == "precio-mayor"}
+    for p in (p for p in sello["pantalla"]["pronosticos"] if p["nodo"].startswith("precio")):
         assert [x["p90"] for x in p["semanas"]] == pytest.approx([x[5] for x in suyo[p["modelo"], p["nodo"].split("-")[1]]], abs=0.0051)
 
 
 def test_un_sello_tocado_se_nota(sellado):
-    _, sello, _ = sellado
+    sello = sellado[1]
     assert s.intacto(json.loads(json.dumps(sello)))
     otro = json.loads(json.dumps(sello))
     otro["respuestas"][3]["semanas"][0][0] += 0.01
@@ -80,7 +149,7 @@ def test_un_sello_tocado_se_nota(sellado):
 
 
 def test_la_huella_de_los_datos_no_depende_de_como_se_comprimio(sellado, tmp_path):
-    carpeta, sello, _ = sellado
+    carpeta, sello = sellado
     dice = gzip.decompress((carpeta / "siea-ingreso.csv.gz").read_bytes())
     (tmp_path / "igual.gz").write_bytes(gzip.compress(dice, compresslevel=1, mtime=5))
     (tmp_path / "otro.gz").write_bytes(gzip.compress(dice.replace(b"100", b"101", 1)))
@@ -88,8 +157,8 @@ def test_la_huella_de_los_datos_no_depende_de_como_se_comprimio(sellado, tmp_pat
 
 
 @pytest.mark.parametrize("ahora, hasta, menos, motivo", [
-    (AHORA - timedelta(hours=2), date(2027, 1, 3), "", "en Lima es 2027-01-03 y se pide sellar el 2027-01-04"),  # en Londres ya es lunes
-    (AHORA + timedelta(hours=23), date(2027, 1, 3), "", "en Lima es 2027-01-05"),
+    (AHORA - timedelta(hours=2), date(2027, 1, 3), "", "en Lima es 2027-01-03 y el 2027-01-04 solo se sella ese lunes o el martes"),  # en Londres ya es lunes
+    (AHORA + timedelta(hours=47), date(2027, 1, 3), "", "en Lima es 2027-01-06"),
     (AHORA, date(2027, 1, 4), "", "los datos ya traen el 2027-01-04"),
     (AHORA, date(2027, 1, 3), "tomate", "precio-mayor.tomate es del 2026-12-19: la fuente viene atrasada"),
 ])
@@ -99,21 +168,93 @@ def test_se_niega_y_dice_por_que(tmp_path, ahora, hasta, menos, motivo):
         s.sella(tmp_path, LUNES, ahora, "abc123")
 
 
-def test_hasta_el_ultimo_minuto_del_lunes_en_lima_vale(sellado):
-    from enso.cadenas.pronostico_panel import Uso
-    t = s.tabla(sellado[0], "precio-mayor", Uso.PUBLICAR)
-    assert s.a_tiempo(LUNES, AHORA + timedelta(hours=22, minutes=59), t) is None
+def test_el_lunes_y_el_martes_valen_y_el_sello_dice_cuanto_tarde_fue():
+    """De la primera hora del lunes en Lima a la última del martes."""
+    assert [s.a_tiempo(LUNES, AHORA + timedelta(hours=h)) for h in (-1, 22.9, 23, 46.9)] == [0, 0, 1, 1]
 
 
-def test_un_sello_no_se_vuelve_a_escribir(tmp_path, monkeypatch, capsys):
+#: Las seis de la tarde del lunes en Lima: se deja de esperar por la que falta.
+YA_NO_ESPERA = datetime(2027, 1, 4, 23, tzinfo=timezone.utc)
+
+
+def _sin_lightgbm(t, grupo, *_, **__):
+    raise ImportError("falta lightgbm")
+
+
+@pytest.mark.parametrize("quita, motivo", [("siea-precio-ciudad.csv.gz", "FileNotFoundError"), (None, "ImportError: falta lightgbm")])
+def test_si_una_no_puede_se_espera_hasta_la_tarde_y_despues_se_sellan_las_otras(sellado, tmp_path, monkeypatch, quita, motivo):
+    for ruta in (x for x in sellado[0].iterdir() if x.name != quita):
+        (tmp_path / ruta.name).write_bytes(ruta.read_bytes())
+    de_verdad = s.corridas
+    monkeypatch.setattr(s, "corridas", lambda t, grupo, *a, **k: (_sin_lightgbm if grupo == "precio-consumidor" and not quita else de_verdad)(t, grupo, *a, **k))
+    with pytest.raises(DatosNoSirven, match=f"precio-consumidor no puede responder. {motivo}"):
+        s.sella(tmp_path, LUNES, YA_NO_ESPERA - timedelta(minutes=1), "abc123")
+    sello = s.sella(tmp_path, LUNES, YA_NO_ESPERA, "abc123")
+    assert sello["calla"].keys() == {"precio-consumidor"} and motivo in sello["calla"]["precio-consumidor"]
+    assert sello["pantalla"]["pronosticos"] == sellado[1]["pantalla"]["pronosticos"][:10]
+
+
+def test_si_ninguna_puede_no_hay_sello_ni_de_tarde(tmp_path):
+    with pytest.raises(DatosNoSirven, match="ninguna pregunta puede responder"):
+        s.sella(tmp_path, LUNES, YA_NO_ESPERA, "abc123")
+
+
+def test_si_se_niega_termina_con_cuatro_y_no_deja_nada(sellado, tmp_path, monkeypatch, capsys):
+    (tmp_path / "siea-precio-lima.csv.gz").write_bytes((sellado[0] / "siea-precio-lima.csv.gz").read_bytes())
     monkeypatch.setattr(s, "codigo", lambda: "abc123")
-    monkeypatch.setattr(s, "sella", lambda *_: ({"respuestas": [], "huella": "nueva"}, []))
-    orden = [str(tmp_path), str(tmp_path / "sellos"), str(tmp_path / "salida.json"), "2027-01-04"]
-    assert s.main(orden) == 0
+    monkeypatch.setattr(s, "a_tiempo", lambda *_: 0)
+    monkeypatch.setattr(s, "espera", lambda *_: True)
+    assert s.main([str(tmp_path), str(tmp_path / "sellos"), str(tmp_path / "salida.json"), "2027-01-04"]) == s.SE_NIEGA == 4
+    assert "siea-ingreso.csv.gz" in capsys.readouterr().out and not (tmp_path / "sellos").exists() and not (tmp_path / "salida.json").exists()
+
+
+def test_una_regla_que_no_respondio_no_sale_con_el_pronostico_de_su_rival(sellado, monkeypatch):
+    """Al poner notas, donde una calla va la del rival. En la pantalla no: sería firmar con un nombre lo que dijo otro."""
+    def calla(vista, p):
+        raise ValueError("faltan semanas")
+    de_verdad = cuestiones.CUESTIONES["precio-mayor"]
+    monkeypatch.setitem(cuestiones.CUESTIONES, "precio-mayor", de_verdad._replace(modelos={**de_verdad.modelos, "reciente": calla}))
+    with pytest.raises(DatosNoSirven, match="precio-mayor, 2027-01-04: ValueError: faltan semanas"):
+        cuestiones.corridas(s.tabla(sellado[0], "precio-mayor", Uso.PUBLICAR), "precio-mayor", LUNES, ["reciente"])
+
+
+@pytest.fixture
+def orden(tmp_path, monkeypatch, sellado) -> list[str]:
+    monkeypatch.setattr(s, "codigo", lambda: "abc123")
+    monkeypatch.setattr(s, "sella", lambda *_: sellado[1])
+    return [str(tmp_path), str(tmp_path / "sellos"), str(tmp_path / "salida.json"), "2027-01-04"]
+
+
+def test_correrlo_otra_vez_no_cambia_el_sello_y_vuelve_a_dar_la_pantalla(tmp_path, monkeypatch, capsys, orden):
+    assert s.main(orden) == s.SELLADO == 0
+    ruta, salida = tmp_path / "sellos" / "2027-01-04.json", tmp_path / "salida.json"
+    primero, pantalla = ruta.read_bytes(), salida.read_bytes()
+    salida.unlink()
+    monkeypatch.setattr(s, "sella", lambda *_: pytest.fail("ya estaba sellado"))
+    assert s.main(orden) == s.YA_SELLADO == 3
+    assert (ruta.read_bytes(), salida.read_bytes()) == (primero, pantalla) and len(json.loads(pantalla)["pronosticos"]) == 15
+    assert "ya estaba sellado" in capsys.readouterr().out
+
+
+def test_la_ronda_deja_el_sello_y_la_parte_en_la_rama(tmp_path, monkeypatch, orden):
+    """Como la llama ``ronda.py``: (datos, rama, lunes). Sin poder, el motivo y ningún archivo."""
+    s.en_la_rama(tmp_path, tmp_path / "rama", LUNES)
+    sello, parte = (json.loads((tmp_path / "rama" / x).read_text(encoding="utf-8")) for x in ("sellos/2027-01-04.json", "partes/pronosticos.json"))
+    assert parte == sello["pantalla"] and s.intacto(sello)
+    monkeypatch.undo()
+    monkeypatch.setattr(s, "codigo", lambda: "abc123")
+    with pytest.raises(DatosNoSirven, match="solo se sella ese lunes o el martes"):
+        s.en_la_rama(tmp_path, tmp_path / "otra", LUNES - 7 * UN_DIA)
+    assert not (tmp_path / "otra").exists()
+
+
+@pytest.mark.parametrize("cambia", [lambda x: x.replace('"tarde": 0', '"tarde": 1'), lambda x: x[:200]], ids=["cambiado", "a medias"])
+def test_con_un_sello_que_alguien_toco_se_niega(tmp_path, capsys, orden, cambia):
+    s.main(orden)
     ruta = tmp_path / "sellos" / "2027-01-04.json"
-    ruta.write_text("el primero", encoding="utf-8")
-    assert s.main(orden) == 1 and ruta.read_text(encoding="utf-8") == "el primero"
-    assert "ya está sellado" in capsys.readouterr().out
+    ruta.write_text(tocado := cambia(ruta.read_text(encoding="utf-8")), encoding="utf-8")
+    assert s.main(orden) == s.SE_NIEGA and ruta.read_text(encoding="utf-8") == tocado
+    assert "su huella no corresponde" in capsys.readouterr().out
 
 
 def test_con_el_codigo_cambiado_no_sella(tmp_path, monkeypatch):
@@ -128,3 +269,29 @@ def test_con_el_codigo_cambiado_no_sella(tmp_path, monkeypatch):
     (tmp_path / "regla.py").write_text("PASO = 0.11", encoding="utf-8")
     with pytest.raises(DatosNoSirven, match="cambios sin guardar en el código: .*regla.py"):
         s.codigo()
+
+
+# --- Repetir un lunes ------------------------------------------------------------------------------------------------------
+
+def test_el_lunes_repetido_dice_lo_mismo_que_su_sello(sellado):
+    (dice,) = repite.repite(sellado[0], [LUNES], procesos=1)
+    assert dice["respuestas"] == sellado[1]["respuestas"] and dice["pantalla"] == sellado[1]["pantalla"]
+
+
+def test_repetir_un_tramo_es_igual_que_repetir_cada_lunes_y_no_mira_lo_que_vino_despues(sellado, tmp_path):
+    """El de tres semanas antes, sacado del tramo con todos los datos y solo, con los datos cortados ese domingo."""
+    antes = LUNES - 21 * UN_DIA
+    _escribe(tmp_path, antes - UN_DIA)
+    del_tramo, *_, ultimo = repite.repite(sellado[0], [antes + 7 * n * UN_DIA for n in range(4)], procesos=1)
+    (solo,) = repite.repite(tmp_path, [antes], procesos=1)
+    assert del_tramo == solo and ultimo["respuestas"] == sellado[1]["respuestas"]
+
+
+def test_un_lunes_con_la_fuente_atrasada_dice_que_se_habria_negado_y_los_demas_salen(tmp_path, capsys):
+    """El tomate deja de informar el 19 de diciembre: el 21 todavía se puede y el 28 no."""
+    _escribe(tmp_path, date(2027, 1, 3), "tomate")
+    assert repite.main([str(tmp_path), str(tmp_path / "sale"), "2026-12-21", "2026-12-28"]) == 4
+    bien, mal = (json.loads((tmp_path / "sale" / f"repite-2026-12-{d}.json").read_text(encoding="utf-8")) for d in (21, 28))
+    assert len(bien["pantalla"]["pronosticos"]) == 15 and "respuestas" not in mal and "tomate es del 2026-12-19: la fuente viene atrasada" in mal["motivo"]
+    assert "en 1 se habría negado" in capsys.readouterr().out
+    assert repite.main([str(tmp_path), str(tmp_path / "sale"), "2026-12-22"]) == 2

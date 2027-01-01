@@ -7,6 +7,8 @@ Es lo único que lee la firma que se renueva sola (``firma_viva.py``). Sale de d
 * **el examen** (``firma_examen.csv``), con los lunes de antes del primer sello, hasta que haya bastantes sellados. Nunca se mezclan dos notas de un mismo lunes.
 
 La fuente corrige precios viejos y el índice se vuelve a empalmar cada año. Por eso lo sellado se lleva a la edición de hoy con el cambio del día de que partió.
+
+Lo que el freno no deja publicar no cuenta: nadie lo vio, y un solo alimento en plena crisis le quitaría el pronóstico a los otros cuatro.
 """
 
 from __future__ import annotations
@@ -110,13 +112,18 @@ def _de_una(r: dict, lunes: date, verdad: Vista) -> Iterable[tuple[date, tuple[f
             yield semana, _caso([x * cambio for x in q], float(historia[donde]), hoy)
 
 
-def de_sellos(buenos: dict[date, dict], verdades: dict[str, Vista]) -> list[Cuenta]:
-    """``verdades``: pregunta → lo que pasó. Una pregunta que no está no se cuenta."""
+def _se_vio(r: dict, frenos: dict[tuple[str, str], float]) -> bool:
+    """``movido``: cuánto se movía ese alimento ese lunes, en veces la mitad de su rango. Una regla sin freno cuenta entera."""
+    return r.get("movido", 0) <= frenos.get((r["serie"].split(".", 1)[0], r["regla"]), math.inf)
+
+
+def de_sellos(buenos: dict[date, dict], verdades: dict[str, Vista], frenos: dict[tuple[str, str], float]) -> list[Cuenta]:
+    """``verdades``: pregunta → lo que pasó; una que no está no se cuenta. ``frenos``: (pregunta, regla) → desde cuánto movimiento no se publica."""
     suma: dict[tuple, list] = defaultdict(list)
     for lunes, sello in buenos.items():
         for r in sello["respuestas"]:
             pregunta, alimento = r["serie"].split(".", 1)
-            if pregunta in verdades:
+            if pregunta in verdades and _se_vio(r, frenos):
                 for semana, caso in _de_una(r, lunes, verdades[pregunta]):
                     suma[pregunta, r["regla"], alimento, semana].append(caso)
     return [junta(clave, SELLO, casos) for clave, casos in sorted(suma.items())]

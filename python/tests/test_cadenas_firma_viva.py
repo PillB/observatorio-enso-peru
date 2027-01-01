@@ -173,10 +173,10 @@ def test_la_pregunta_que_nadie_firmo_sigue_sin_firma():
 
 # --- Los sellos ------------------------------------------------------------------------------------------------------------
 
-def sello(lunes: date = PRIMERO, hecho: str = "2027-01-04T10:00:00Z") -> dict:
+def sello(lunes: date = PRIMERO, hecho: str = "2027-01-04T10:00:00Z", **suyo) -> dict:
     """La papa parte de 2 soles el sábado; las tres semanas siguientes se dijo lo mismo: de 1,8 a 2,2 en el rango de 80 %."""
     q = [1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3]
-    papa = {"regla": MODELO, "serie": "precio-mayor.papa", "lugar": "lima-mayor", "parteDe": {"fecha": "2027-01-02", "valor": 2.0}, "semanas": [q, q, q]}
+    papa = {"regla": MODELO, "serie": "precio-mayor.papa", "lugar": "lima-mayor", "parteDe": {"fecha": "2027-01-02", "valor": 2.0}, "semanas": [q, q, q], **suyo}
     s = {"lunes": lunes.isoformat(), "hecho": hecho, "respuestas": [papa]}
     return {**s, "huella": _firme(s)}
 
@@ -209,7 +209,7 @@ def dias(lunes: date, valor: float, cuantos: int = 6) -> dict[date, float]:
 
 def test_lo_sellado_se_compara_con_lo_que_paso_y_solo_con_semanas_terminadas():
     paso = {**dias(PRIMERO - SEMANA, 2.0), **dias(PRIMERO, 2.15), **dias(PRIMERO + SEMANA, 2.25), **dias(PRIMERO + 2 * SEMANA, 9.0, cuantos=2)}
-    una, otra = cuentas.de_sellos({PRIMERO: sello()}, {"precio-mayor": verdad(paso)})
+    una, otra = cuentas.de_sellos({PRIMERO: sello()}, {"precio-mayor": verdad(paso)}, {})
     assert (una.alimento, una.semana, una.casos, una.en50, una.en80, una.en90) == ("papa", PRIMERO, 1, 0, 1, 1)
     # 2,25 está entre el 90 y el 95: fuera del rango de 80 % y dentro del de 90 %.
     assert (otra.semana, otra.en50, otra.en80, otra.en90) == (PRIMERO + SEMANA, 0, 0, 1)
@@ -220,8 +220,15 @@ def test_lo_sellado_se_compara_con_lo_que_paso_y_solo_con_semanas_terminadas():
 def test_si_la_fuente_cambia_la_escala_de_toda_la_serie_la_nota_es_la_misma():
     """Cada enero el índice se vuelve a empalmar. Comparar lo sellado en la escala vieja con precios en la nueva haría fallar a todos a la vez."""
     paso = {**dias(PRIMERO - SEMANA, 2.0), **dias(PRIMERO, 2.15), **dias(PRIMERO + SEMANA, 2.5)}
-    antes, despues = (cuentas.de_sellos({PRIMERO: sello()}, {"precio-mayor": verdad({d: k * v for d, v in paso.items()})}) for k in (1, 1.3))
+    antes, despues = (cuentas.de_sellos({PRIMERO: sello()}, {"precio-mayor": verdad({d: k * v for d, v in paso.items()})}, {}) for k in (1, 1.3))
     assert [c._replace(perdida=round(c.perdida, 9)) for c in antes] == [c._replace(perdida=round(c.perdida, 9)) for c in despues] and len(antes) == 2
+
+
+@pytest.mark.parametrize("movido, regla, cuenta", [(1.6, MODELO, 1), (1.61, MODELO, 0), (2.4, "ancha", 1)])
+def test_lo_que_el_freno_no_dejo_publicar_no_cuenta_contra_los_demas(movido, regla, cuenta):
+    bases = {"precio-mayor": base(movidas={"modelo": "ancha"}), "ingreso": {"firma": None}}
+    paso = {**dias(PRIMERO - SEMANA, 2.0), **dias(PRIMERO, 2.15)}
+    assert len(cuentas.de_sellos({PRIMERO: sello(movido=movido, regla=regla)}, {"precio-mayor": verdad(paso)}, viva.frenos(bases))) == cuenta
 
 
 # --- Con lo de verdad ------------------------------------------------------------------------------------------------------

@@ -10,6 +10,7 @@ La carpeta es la rama ``data-cadenas``::
     revisiones.csv                 lo que la fuente corrigió o retiró después
     partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel
     sellos/<lunes>.json            cada pronóstico, antes de que existiera la semana que pronostica. No se reescribe
+    firma.json                     qué pronóstico se puede publicar: se renueva, baja o retira sola cada lunes
     cadenas.json, estado.json      lo que toma la página, y lo que mira quien vigila
 
 La historia va en texto y por año: cada ronda cambia unas líneas del año en curso, y Git guarda solo esas líneas.
@@ -30,7 +31,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas
 from enso.tablero.ext_base import LIMA, iso
 
-from . import cultivos_pantalla, documento, efectos_hoy
+from . import cultivos_pantalla, documento, efectos_hoy, pronostico_sello
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -261,7 +262,9 @@ class Piezas(NamedTuple):
 
     de_dias: list[DeDias]
     otras: list[Fuente]
-    #: (carpeta de datos, carpeta de la rama, lunes) → deja ``sellos/<lunes>.json`` y ``partes/pronosticos.json``
+    #: Las dos, (carpeta de datos, carpeta de la rama, lunes): ``firma`` renueva, baja o retira cada pronóstico y deja ``firma.json``; ``sella`` deja
+    #: ``sellos/<lunes>.json`` y ``partes/pronosticos.json``.
+    firma: Callable[[Path, Path, date], None]
     sella: Callable[[Path, Path, date], None]
     #: Lo que no cambia de un día a otro y viene con el código: archivos de datos y partes ya firmadas.
     fijos: Path
@@ -297,10 +300,11 @@ def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], p: Piezas) -> Path:
 
 
 def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
-    """El lunes de hoy, si falta su sello y ya es hora."""
-    en_lima = ahora.astimezone(LIMA)
-    hoy = en_lima.date()
-    return hoy if hoy.weekday() == 0 and en_lima.hour >= HORA_DEL_SELLO and not (rama / "sellos" / f"{hoy}.json").exists() else None
+    """El lunes de esta semana, si falta su sello y todavía se puede: desde las cuatro de ese lunes y todo el martes (``pronostico_sello.TARDE``)."""
+    desde_las_cuatro = ahora.astimezone(LIMA) - timedelta(hours=HORA_DEL_SELLO)
+    lunes = documento.lunes(desde_las_cuatro.date())
+    a_tiempo = (ahora.astimezone(LIMA).date() - lunes).days <= pronostico_sello.TARDE
+    return lunes if a_tiempo and not (rama / "sellos" / f"{lunes}.json").exists() else None
 
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
@@ -308,17 +312,17 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
         def carpeta() -> Path:
             return _carpeta_de_datos(Path(tmp), datos, p)
 
-        def sella() -> str:
-            p.sella(carpeta(), rama, lunes)
+        def cada_lunes(hace: Callable[[Path, Path, date], None]) -> str:
+            hace(carpeta(), rama, lunes)
             return lunes.isoformat()
 
         def documenta() -> str:
             doc = arma(carpeta(), [p.firmadas, rama / "partes"], ahora)
             publica(rama, doc)
             return doc["datosHasta"]
-        lunes, pronostico = _toca_sellar(rama, ahora), antes.get("pronostico")
-        salen = [etapa("pronostico", "Pronóstico del lunes", pronostico, sella, ahora)] if lunes else [pronostico] if pronostico else []
-        return [*salen, etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
+        lunes, del_lunes = _toca_sellar(rama, ahora), (("firma", "Firma de cada pronóstico", p.firma), ("pronostico", "Pronóstico del lunes", p.sella))
+        salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace), ahora) if lunes else antes.get(i) for i, nombre, hace in del_lunes]
+        return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 
 
 def _lee(rama: Path, fuentes: list[Fuente], estado: Optional[dict], datos: dict[str, dict], ahora: datetime) -> tuple[list[dict], dict[str, dict]]:

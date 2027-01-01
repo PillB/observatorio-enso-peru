@@ -28,6 +28,9 @@ cómo se hizo»).
     10,7 % sin corregir, 9,7 con el de cada uno y 9,2 con el de todos, que además gana en los cinco.
   * **Lo que cuesta.** La papa crece más que el resto: su escasez se ve 3 o 4 puntos menor de lo que puede ser. Para un alimento fuera de los cinco hay que volver a mirarlo.
   * **El piso.** Nunca menos que la tendencia de todos los años. Si la emergencia dura un año más, lo que llega de menos no se vuelve lo usual. Un cambio de más de dos años, sí.
+  * **Fin de año.** Cada Navidad y cada Año Nuevo llega cerca de 13 % menos. La semana de Navidad se compara con semanas de Navidad, la de Año Nuevo con las suyas y las demás sin
+    ninguna de las dos. En los cinco, lo usual se pasaba 7 puntos en Navidad y 15 en Año Nuevo; así, 2 y 4. Lo de cuatro semanas casi no cambia: la papa pasa de −17 a −18. De los
+    otros feriados no se ve que llegue menos (`efectos-feriados.md`), y en los precios apartar el fin de año no acierta más.
   * **En los precios no se hace:** las dos correcciones que se probaron subían el error.
 * **Las veces van sin decimales**: «unas 3 veces». Según se use la mediana o el promedio, la papa da 3,4 o menos, y un decimal promete más de lo que se sabe.
 * **En la tira de semanas** lo gris es siempre lo usual de esa semana del año: sube y baja con la temporada. Lo de este año va encima, en azul o en negro, y lo que pasa

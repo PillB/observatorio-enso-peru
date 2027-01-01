@@ -27,7 +27,7 @@ JUEVES = date(2026, 12, 31)
 def carpeta(tmp_path_factory):
     """Los archivos fijos y las semanas ya leídas, como los arma la ronda: un ``.csv.gz`` por archivo."""
     d = tmp_path_factory.mktemp("datos")
-    for f in diario.FIJOS.iterdir():
+    for f in filter(Path.is_file, diario.FIJOS.iterdir()):
         shutil.copy(f, d / f.name)
     por_archivo = defaultdict(list)
     for fila in diario.lee_inicio(diario.FIJOS / diario.INICIO):

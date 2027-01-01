@@ -17,11 +17,13 @@ from typing import Sequence
 import numpy as np
 
 from . import pronostico_banco as banco
-from .documento import ALIMENTOS
+from . import pronostico_consumo as consumo
 from .pronostico_bases import BASES, Modelo
 from .pronostico_clasicos import CLASICOS
+from .pronostico_cuestiones import ARCHIVOS, pregunta, tabla
+from .pronostico_notas import media, ventaja
 from .pronostico_panel import Tabla, Uso
-from .pronostico_publica import ACIERTO, ARCHIVOS, pregunta, tabla
+from .pronostico_publica import ACIERTO
 from .pronostico_rango import que_corrige
 
 #: Los que pueden publicarse si ningún modelo gana, escritos antes de correrlos (docs/tablero/cadenas/pronostico.md, «Los rangos»).
@@ -30,6 +32,8 @@ SIMPLES: dict[str, dict[str, Modelo]] = {"precio-mayor": {n: BASES[n] for n in (
 #: Cuánto tiene que contener cada rango, en %: con todo junto, y el de 80 por alimento.
 JUNTOS = {"en50": (43, 57), "en80": (75, 85), "en90": (85, 95)}
 CADA_UNO = (70, 90)
+#: Cuánta pérdida menos que el mejor simple pide un modelo.
+MENOS = 0.05
 
 
 def corre(t: Tabla, grupo: str, modelos: dict[str, Modelo], procesos: int = 4) -> banco.Corrida:
@@ -50,7 +54,7 @@ def rangos(c: banco.Corrida, n: banco.Notas, modelo: str) -> dict:
     """Cuánto de cada cien contuvo cada rango, y si cumple lo pedido."""
     k = c.modelos.index(modelo)
     juntos = {r: _cien(getattr(n, r)[k]) for r in JUNTOS}
-    cada = {a: _cien(n.en80[k][:, i]) for i, a in enumerate(ALIMENTOS)}
+    cada = {o[0].split(".")[1]: _cien(n.en80[k][:, i]) for i, o in enumerate(c.pregunta.objetivos)}
     dentro = [de <= v <= a for v, (de, a) in [*((juntos[r], JUNTOS[r]) for r in JUNTOS), *((v, CADA_UNO) for v in cada.values())]]
     return {"juntos": juntos, "cada": cada, "cumple": all(dentro)}
 
@@ -66,14 +70,6 @@ def acierto(c: banco.Corrida, medido: dict) -> dict[str, dict]:
     return {a: {"origenes": len(c.origenes), "mejora": 0, "li95": 0, "ls95": 0, "cobertura80": v} for a, v in medido["cada"].items()}
 
 
-def muestra(filas: Sequence[banco.Fila]) -> str:
-    """Una línea por modelo, del mejor al peor."""
-    def ventaja(f: banco.Fila) -> str:
-        return "el rival" if f.ventaja is None else f"{100 * f.ventaja.valor:+.1f} % [{100 * f.ventaja.li95:+.1f}, {100 * f.ventaja.ls95:+.1f}]"
-
-    return "\n".join(f"{f.modelo:22s} {f.perdida:.5f}  {ventaja(f):26s} en 50/80/90: {f.en50:.3f} {f.en80:.3f} {f.en90:.3f}  fallas {f.fallas}" for f in filas)
-
-
 def _de_un_grupo(carpeta: Path, intentos: Path, grupo: str) -> dict:
     t = tabla(carpeta, grupo, Uso.ELEGIR)
     c = prepara(corre(t, grupo, SIMPLES[grupo]), t, grupo)
@@ -81,16 +77,48 @@ def _de_un_grupo(carpeta: Path, intentos: Path, grupo: str) -> dict:
     filas, n = banco.resultados(c, t, banco.RIVAL[grupo], registro), banco.pon_notas(c, t)
     medidos = {m: rangos(c, n, m) for m in c.modelos}
     elegido = elige(CANDIDATOS[grupo], filas, medidos)
-    print(f"{grupo}\n{muestra(filas)}\nElegido: {elegido} {medidos[elegido]}\n")
+    print(f"{grupo}\n{banco.muestra(filas)}\nElegido: {elegido} {medidos[elegido]}\n")
     return {"modelo": elegido, "clase": "simple", "firma": None, "desde": c.origenes[0].isoformat(), "hasta": c.origenes[-1].isoformat(),
             "rangos": medidos[elegido], "acierto": acierto(c, medidos[elegido])}
+
+
+def gana(f: banco.Fila, medido: dict) -> bool:
+    """Lo escrito antes de la primera nota en ``pronostico-consumo.md``: 5 % menos pérdida que el mejor simple, sin el cero en el intervalo, y sus rangos cumplen."""
+    return f.ventaja is not None and f.ventaja.valor >= MENOS and f.ventaja.li95 > 0 and medido["cumple"]
+
+
+def _por_alimento(c: banco.Corrida, n: banco.Notas, modelo: str, rival: str) -> dict[str, dict]:
+    """De cada alimento, cuánto le gana al rival, con su intervalo, y cuánto contuvo."""
+    k, r, sale = c.modelos.index(modelo), c.modelos.index(rival), {}
+    for i, (serie, _) in enumerate(c.pregunta.objetivos):
+        v = ventaja(media(n.perdida[k][:, i], 1), media(n.perdida[r][:, i], 1))
+        sale[serie.split(".")[1]] = {"origenes": len(c.origenes), **{d: round(100 * x, 1) for d, x in (("mejora", v.valor), ("li95", v.li95), ("ls95", v.ls95))},
+                                     "cobertura80": _cien(n.en80[k][:, i])}
+    return sale
+
+
+def elige_en_el_puesto(t: Tabla, c: banco.Corrida, registro: banco.Registro) -> dict:
+    """El modelo con menos pérdida entre los que ganan. Si ninguno gana, el mejor simple."""
+    n = banco.pon_notas(c, t)
+    simple = consumo.mejor_simple(c, n)
+    filas, medidos = banco.resultados(c, t, simple, registro), {m: rangos(c, n, m) for m in c.modelos}
+    elegido = next((f.modelo for f in filas if gana(f, medidos[f.modelo])), simple)
+    print(f"{consumo.CONSUMO}\n{banco.muestra(filas)}\nElegido: {elegido} {medidos[elegido]}\n")
+    suyo = acierto(c, medidos[elegido]) if elegido == simple else _por_alimento(c, n, elegido, simple)
+    return {"modelo": elegido, "clase": "simple" if elegido == simple else "modelo", "firma": None, "desde": c.origenes[0].isoformat(),
+            "hasta": c.origenes[-1].isoformat(), "rangos": medidos[elegido], "acierto": suyo}
+
+
+def _del_puesto(carpeta: Path, intentos: Path) -> dict:
+    t = consumo.tabla(carpeta, Uso.ELEGIR)
+    return elige_en_el_puesto(t, consumo.corre(t, banco.origenes()), consumo.registro(intentos))
 
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__)
         return 2
-    sale = {g: _de_un_grupo(Path(argv[0]), Path(argv[1]), g) for g in ARCHIVOS}
+    sale = {**{g: _de_un_grupo(Path(argv[0]), Path(argv[1]), g) for g in ARCHIVOS}, consumo.CONSUMO: _del_puesto(Path(argv[0]), Path(argv[1]))}
     ACIERTO.write_text(json.dumps(sale, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import gzip
 import math
+from copy import copy
 from datetime import date, timedelta
 from enum import Enum
 from pathlib import Path
@@ -136,6 +137,14 @@ class Tabla:
         if hasta <= self.primera:
             raise DatosNoSirven(f"el {origen} es anterior a los datos, que empiezan el {lunes_de(self.primera)}")
         return Vista(origen, self.primera, self._cubos(np.flatnonzero((self.publicado < hoy) & (self.dia < hoy)), hasta))
+
+    def sabida(self, origen: date) -> Tabla:
+        """La tabla que se tenía al empezar ese lunes, para poner las notas que se habrían puesto entonces."""
+        hoy, otra = origen.toordinal(), copy(self)
+        van = (self.publicado < hoy) & (self.dia < hoy)
+        for columna in ("clave", "dia", "valor", "publicado"):
+            setattr(otra, columna, getattr(self, columna)[van])
+        return otra
 
     def verdad(self) -> Vista:
         """Todo, con su última versión: solo para poner notas. La última semana de cada serie no cuenta si todavía no llega su último día: a medias no es lo
