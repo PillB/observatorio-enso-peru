@@ -48,9 +48,9 @@ export function delMtc(filas) {
   const { lista, fecha, enlace } = vigentesDelMtc(filas);
   return lista.filter(({ t }) => t.alterna).map(({ i, t }) => ({
     id: `mtc:${t.id}`, tipo: 'alterna', estado: 'indicada', lugar: `${t.via}, ${t.km}, ${t.lugar}`, codigo: t.codigo, porque: `Vía afectada por ${t.que}`,
-    sentidos: [{ hacia: t.entre ? `Tramo ${t.entre}` : 'La fuente no dice el sentido', por: t.alterna.split(/\s+-\s+/) }], vehiculos: '', emisor: 'MTC', fecha,
+    sentidos: [{ hacia: t.entre ? `Tramo ${t.entre}` : 'Recorrido', por: t.alterna.split(/\s+-\s+/) }], vehiculos: '', emisor: 'MTC', fecha,
     tarde: i.estado === 'atrasado', enlace, delDia: true,
-    nota: 'Va como la escribió el MTC. No se revisó si en esa ruta hay otro cierre.',
+    nota: 'Puede haber otro cierre en esta ruta: pregunte antes de ir.',
   }));
 }
 
