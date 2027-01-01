@@ -8,7 +8,7 @@ Uso, desde ``python/``::
 
     python -m enso.cadenas.documento CARPETA salida.json [PARTES]
 
-``CARPETA`` trae siea-ingreso, siea-origen, siea-precio-lima, siea-precio-ciudad, la temperatura y las hectáreas de cada provincia. ``PARTES``, si va, trae un JSON por equipo
+``CARPETA`` trae siea-ingreso, siea-origen, siea-precio-lima, siea-precio-ciudad, el índice de precios (``inflacion.py``), la temperatura y las hectáreas de cada provincia. ``PARTES``, si va, trae un JSON por equipo
 (efectos.json, pronosticos.json…) con las listas del documento que ese equipo llena.
 """
 
@@ -27,7 +27,7 @@ from typing import Callable, Iterable, NamedTuple, Optional
 
 import numpy as np
 
-from . import calor, origenes
+from . import calor, inflacion, origenes
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -40,6 +40,14 @@ SEMANAS_SERIE, ANTES, MAX_DIAS, IGUALES = 104, 4, 14, 5
 #: Desde qué parte de lo usual de un alimento, el calor de los valles de la región Lima puede tener que ver con él. El limón viene de Piura y Tumbes.
 DE_LOS_VALLES, REGION_LIMA = 0.1, "15"
 SEMANA = timedelta(days=7)
+#: Cuántos días de precios van uno por uno, para poner al lado el mayorista y el puesto.
+VISITAS = timedelta(weeks=9)
+#: Cómo se dice un valor de otro año en la semana que se mira. Las toneladas y los grados no cambian; los soles, sí.
+Lleva = Callable[[float, date, date], float]
+
+
+def tal_cual(valor: float, desde: date, hasta: date) -> float:
+    return valor
 
 
 class Medida(NamedTuple):
@@ -66,7 +74,9 @@ CALOR = Medida(calor.TEMPERATURA, calor.SERIE, "clima", "Noches en los valles de
 #: La variedad que más toneladas trajo en 2025 y cómo se llama. Zanahoria y tomate vienen de una sola.
 VARIEDAD = {"papa": ("papa.papa-blanca", "Papa blanca"), "limon": ("limon.limon-sutil-bolsa", "Limón sutil, en bolsa"),
             "cebolla": ("cebolla.cebolla-cabeza-roja", "Cebolla roja"), "zanahoria": ("zanahoria", "Zanahoria"), "tomate": ("tomate", "Tomate")}
-#: La misma variedad con que se midió cuánto de un cambio al por mayor llega al puesto (``efectos_enlaces.PAREJAS``). Aquí no hay índice: se sigue esa serie.
+#: La variedad con que se midió cuánto de un cambio al por mayor llega al puesto (``efectos_enlaces.PAREJAS``), al por mayor y en el puesto. Del puesto no hay
+#: índice: se sigue esa serie.
+MAYOR_DE = {"papa": "papa.papa-yungay", "limon": "limon.limon-sutil-bolsa", "cebolla": "cebolla.cebolla-cabeza-roja", "zanahoria": "zanahoria", "tomate": "tomate"}
 DE_CONSUMO = {"papa": ("papa.papa-yungay", "Papa yungay"), "limon": ("limon.limon-sutil-bolsa", "Limón sutil"), "cebolla": ("cebolla", "Cebolla"),
               "zanahoria": ("zanahoria", "Zanahoria"), "tomate": ("tomate", "Tomate")}
 #: De qué serie es la semana de cada alimento, y de qué variedad su último día.
@@ -104,13 +114,14 @@ def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[dat
     return {desde + SEMANA * n: float(v) if np.isfinite(v) else None for n, v in enumerate(juntas)}
 
 
-def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida) -> Optional[dict]:
+def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = tal_cual) -> Optional[dict]:
     """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice."""
     hay = [s for s in origenes.vecinas(semana) if por_semana.get(s) is not None]
     anios = len({(semana - s).days // 350 for s in hay})
     if anios < 3:
         return None
-    return {"valor": m.resume(por_semana[s] for s in hay), "como": f"{m.como} de la misma época en los {anios} años anteriores"}
+    sin_inflacion = "" if lleva is tal_cual else ", descontada la inflación"
+    return {"valor": m.resume([lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de la misma época en los {anios} años anteriores{sin_inflacion}"}
 
 
 # --- Las partes del documento -----------------------------------------------------------------------------------------------
@@ -120,16 +131,16 @@ def cerrada(por_semana: dict[date, Optional[float]], corte: date) -> dict[date, 
     return {s: v for s, v in por_semana.items() if s + timedelta(days=6) <= corte}
 
 
-def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]]) -> dict:
+def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = tal_cual) -> dict:
     """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice."""
     ultima = max(por_semana)
     fin = {s: (s + timedelta(days=6)).isoformat() for s in por_semana}
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
-    v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m)
+    v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m, lleva)
     hoy = {"valor": v, "fecha": fin[ultima]} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
-            "usuales": [[fin[s], red((usual(por_semana, s, m) or {}).get("valor"))] for s in sorted(por_semana)[-origenes.SEMANAS:]],
+            "usuales": [[fin[s], red((usual(por_semana, s, m, lleva) or {}).get("valor"))] for s in sorted(por_semana)[-origenes.SEMANAS:]],
             "serie": [[fin[s], red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
 
 
@@ -209,20 +220,48 @@ def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[di
     return nodos, cambios, de_donde
 
 
+def visitas(mayor: dict[date, float], puesto: dict[date, float], variedad: str, corte: date) -> dict:
+    """Los dos precios de una misma variedad, día por día: cuándo se movió uno y cuándo el otro. No se restan."""
+    def dias_de(serie: dict[date, float]) -> list[list]:
+        return [[d.isoformat(), round(v, 2)] for d, v in sorted(serie.items()) if corte - VISITAS < d <= corte]
+    return {"variedad": variedad, "mayor": dias_de(mayor), "puesto": dias_de(puesto)}
+
+
+def promedio(de_cada: list[dict[date, Optional[float]]]) -> dict[date, Optional[float]]:
+    """El de varios alimentos, semana por semana. Si falta uno, esa semana no se dice: sin la papa el promedio subiría solo."""
+    juntas = [(s, [x.get(s) for x in de_cada]) for s in sorted(set().union(*de_cada))]
+    return {s: fmean(v) if None not in v else None for s, v in juntas}
+
+
+def _parejas(carpeta: Path, corte: date, lleva: Lleva) -> tuple[dict[str, dict], list[dict]]:
+    """Las mismas variedades al por mayor y en el puesto: las visitas de cada alimento y el promedio de los cinco, que es para lo que vale lo medido."""
+    series, cinco = {}, []
+    for cual, de in (("precio", MAYOR_DE), ("consumo", PRECIOS["consumo"][0])):
+        m = MEDIDAS[cual]
+        leidas = dias(carpeta / m.archivo, [f"{m.serie}.{v}" for v in de.values()], m.lugar)
+        series[cual] = {c: leidas[f"{m.serie}.{v}"] for c, v in de.items()}
+        juntas = promedio([cerrada(semanas(x, m.serie, m.minimo), corte) for x in series[cual].values()])
+        cinco.append(nodo(f"{cual}-cinco", m, "Promedio de los cinco alimentos", juntas, lleva))
+    return {f"consumo-{c}": visitas(series["precio"][c], series["consumo"][c], nombre, corte) for c, (_, nombre) in DE_CONSUMO.items()}, cinco
+
+
 def _precios(carpeta: Path, corte: date) -> tuple[list[dict], list[dict]]:
     """Los del mayorista y los del puesto."""
-    de_cada = [_precio(carpeta, corte, cual) for cual in PRECIOS]
-    return [n for nodos, _ in de_cada for n in nodos], [a for _, cambios in de_cada for a in cambios]
+    lleva = inflacion.carga(carpeta).lleva
+    de_cada = [_precio(carpeta, corte, cual, lleva) for cual in PRECIOS]
+    de_las_visitas, cinco = _parejas(carpeta, corte, lleva)
+    nodos = [{**n, "visitas": de_las_visitas[n["id"]]} if n["id"] in de_las_visitas else n for suyos, _ in de_cada for n in suyos]
+    return [*nodos, *cinco], [a for _, cambios in de_cada for a in cambios]
 
 
-def _precio(carpeta: Path, corte: date, cual: str) -> tuple[list[dict], list[dict]]:
+def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[dict], list[dict]]:
     """Los nodos y los cambios de un precio, al por mayor o al consumidor, cada uno con el último día de una variedad con nombre."""
     m, (de_la_semana, variedades), nodos, cambios = MEDIDAS[cual], PRECIOS[cual], [], []
     leidas = dias(carpeta / m.archivo, [f"{m.serie}.{s}" for s in {*de_la_semana.values(), *(v for v, _ in variedades.values())}], m.lugar)
     for clave, alimento in ALIMENTOS.items():
         indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie), "reciente": reciente(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte)})
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": reciente(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte)})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
@@ -241,7 +280,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
-MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
+MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a")}
 
 

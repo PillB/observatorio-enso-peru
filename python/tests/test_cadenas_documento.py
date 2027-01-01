@@ -13,6 +13,7 @@ pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
 from enso.cadenas import documento as d  # noqa: E402
+from enso.cadenas import efectos_enlaces, inflacion  # noqa: E402
 from enso.cadenas import origenes as o  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
@@ -30,6 +31,9 @@ def _escalon(dia, segunda, primera, medio, ultima):
     return ultima if dia >= LUNES else medio if dia >= segunda else primera
 
 
+VARIEDADES = {v for v in [*(v for v, _ in d.VARIEDAD.values()), *d.MAYOR_DE.values()] if "." in v}
+
+
 def _puesto(dia):
     """Lo que se paga en dos ciudades: el archivo de la fuente las trae todas."""
     return [[f"precio-consumidor.{v}", lugar, dia, pagan + (dia >= LUNES), dia] for v, _ in d.DE_CONSUMO.values() for lugar, pagan in (("15", 6), ("08", 1))]
@@ -44,12 +48,13 @@ def carpeta(tmp_path):
         for clave in d.ALIMENTOS:
             ingreso.append([f"ingreso.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 10, 20, 8), dia])
             precio.append([f"precio-mayor.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 2, 5, 3), dia])
-        precio += [[f"precio-mayor.{v}", "lima-mayor", dia, 1.5 + (dia >= LUNES), dia] for v, _ in d.VARIEDAD.values() if "." in v]
+        precio += [[f"precio-mayor.{v}", "lima-mayor", dia, 1.5 + (dia >= LUNES) + 3 * (v == "papa.papa-yungay"), dia] for v in VARIEDADES]
         puesto += _puesto(dia)
         dia += timedelta(days=1)
     _escribe(tmp_path / "siea-ingreso.csv.gz", ingreso)
     _escribe(tmp_path / "siea-precio-lima.csv.gz", precio)
     _escribe(tmp_path / "siea-precio-ciudad.csv.gz", puesto)
+    _escribe(tmp_path / inflacion.ARCHIVO, [[inflacion.SERIE, "15", "2026-11-01", 100, "2026-12-01"]])
     _escribe(tmp_path / o.ARCHIVO, [["origen" + s[len("ingreso"):], lugar, *lo] for s, _, *lo in ingreso for lugar in ("15", "1502")])
     _clima(tmp_path, [(lugar, LUNES + n * d.SEMANA, 20.0 + n) for lugar in calor.VALLES for n in (-1, 0, 1)])
     return tmp_path
@@ -109,6 +114,47 @@ def test_lo_usual_mira_la_misma_epoca_y_pide_tres_anios():
     assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) is None
     fuera = {LUNES - timedelta(days=364 * n) + 3 * d.SEMANA: 7.0 for n in (1, 2, 3)}
     assert d.usual(fuera, LUNES, precio) is None, "tres semanas al lado ya es otra época"
+
+
+def test_lo_usual_de_un_precio_va_en_soles_de_la_semana_que_se_mira_y_lo_de_las_toneladas_no_cambia(carpeta, monkeypatch):
+    """Cada año atrás, un sol valía el doble: 1, 2 y 9 soles de hace uno, dos y tres años son 2, 8 y 72 de hoy."""
+    def lleva(v, desde, hasta):
+        return v * 2 ** ((hasta - desde).days // 364)
+    hace = {LUNES: 50.0} | {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
+    como = "mediana de la misma época en los 3 años anteriores, descontada la inflación"
+    assert d.usual(hace, LUNES, d.MEDIDAS["precio"], lleva) == {"valor": 8.0, "como": como}
+    sale = d.nodo("precio-papa", d.MEDIDAS["precio"], "Papa", hace, lleva)
+    assert sale["normal"] == {"valor": 8.0, "como": como} and sale["usuales"][-1] == ["2026-12-27", 8.0] and sale["serie"][-1] == ["2026-12-27", 50.0]
+
+
+def test_en_soles_de_la_semana_van_todos_los_precios_y_nada_mas(carpeta, monkeypatch):
+    con, de_verdad = {}, d.nodo
+    monkeypatch.setattr(d, "nodo", lambda ident, *x: con.update({ident: x[3:]}) or de_verdad(ident, *x))
+    d.arma(carpeta, date(2026, 12, 27), AHORA)
+    assert {i.split("-")[0] for i, x in con.items() if not x} == {"abasto", "calor"}
+    assert len(en_soles := [x[0] for x in con.values() if x]) == 12 and all(f(3.0, LUNES, LUNES) == 3.0 for f in en_soles)
+
+
+def test_el_mayorista_y_el_puesto_van_dia_por_dia_y_de_la_misma_variedad(carpeta):
+    """En el mayorista la pantalla muestra papa blanca; aquí, yungay en los dos lados. Nueve semanas hasta el corte, y lo que sigue no."""
+    doc = d.arma(carpeta, date(2026, 12, 28), AHORA)
+    v = _por(doc["nodos"], "id", "consumo-papa")["visitas"]
+    assert (v["variedad"], v["mayor"][-1], v["puesto"][-1]) == ("Papa yungay", ["2026-12-28", 5.5], ["2026-12-28", 7])
+    assert "visitas" not in _por(doc["nodos"], "id", "precio-papa")
+    serie = {date(2026, 12, 28) - timedelta(days=n): 1.234 for n in (-1, 0, 62, 63)}
+    assert d.visitas(serie, {}, "Una", date(2026, 12, 28)) == {"variedad": "Una", "mayor": [["2026-10-27", 1.23], ["2026-12-28", 1.23]], "puesto": []}
+    assert {c: (d.DE_CONSUMO[c][0], v) for c, v in d.MAYOR_DE.items()} == efectos_enlaces.PAREJAS, "las mismas con que se midió"
+
+
+def test_el_promedio_de_los_cinco_es_de_las_variedades_medidas_y_pide_las_cinco(carpeta):
+    """Al por mayor, la última semana: yungay 5,5 (y no la blanca, 2,5, ni el índice, 3), limón y cebolla 2,5, zanahoria y tomate 3. Son 3,3. En el puesto, 7."""
+    nodos = d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"]
+    dicen = {cual: _por(nodos, "id", f"{cual}-cinco") for cual in ("precio", "consumo")}
+    assert {c: (n["hoy"], n["grupo"], n["lugar"]) for c, n in dicen.items()} == {
+        "precio": ({"valor": 3.3, "fecha": "2026-12-27"}, "precio", "lima-mayor"), "consumo": ({"valor": 7, "fecha": "2026-12-27"}, "consumo", "15")}
+    assert dicen["consumo"]["nombre"] == "Promedio de los cinco alimentos, precio al consumidor en Lima"
+    otra = LUNES - d.SEMANA
+    assert d.promedio([{LUNES: 1.0, otra: 2.0}, {LUNES: 4.0}]) == {otra: None, LUNES: 2.5} and d.promedio([{LUNES: None}, {LUNES: 4.0}]) == {LUNES: None}
 
 
 @pytest.mark.parametrize("corte, ultima", [(date(2026, 12, 27), "2026-12-27"), (date(2026, 12, 26), "2026-12-20")])
@@ -174,6 +220,12 @@ def test_lo_que_ya_paso_se_pone_al_unir_lo_de_los_equipos(carpeta, tmp_path):
     simple = {"nodo": "precio-papa", "corte": "2026-12-27", "semanas": [{"fecha": "2027-01-03", "p05": 2, "p95": 2.9}]}
     (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [simple]}), encoding="utf-8")
     assert d.con_partes(doc, partes)["pronosticos"][0]["paso"] == {"fecha": "2026-12-29", "valor": 3, "dentro": False}
+
+
+def test_la_subida_y_la_bajada_de_un_mismo_precio_son_dos_vinculos():
+    alza, baja = ({"de": "a", "a": "b", "sentido": s} for s in ("alza", "baja"))
+    vacio = {"examen": None, **{lista: [] for lista in d.MISMO}}
+    assert d.une(vacio, {"enlaces": [alza, baja]}, "efectos.json")["enlaces"] == [alza, baja]
 
 
 @pytest.mark.parametrize("parte, dice", [({"enlace": []}, "enlace, que no es"), ({"pronosticos": [{"nodo": "a"}, {"nodo": "a"}]}, "repite algo en «pronosticos»")])

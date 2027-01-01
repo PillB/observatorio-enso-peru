@@ -83,6 +83,10 @@ function alLado(n) {
   exige((n.sueltos ?? []).every((d) => esDia(d) && d.fecha > ultima && ordenados([0, d.desde, d.hasta])), 'K2', `los días sueltos de «${n.id}» no siguen a su última semana, o no dicen con qué se comparan`);
 }
 
+/** ``visitas``: los precios de una misma variedad al por mayor y en el puesto, día por día. */
+const diaADia = (l, hasta) => Array.isArray(l) && l.every(([f, v], i) => esFecha(f) && f <= hasta && v > 0 && (i === 0 || l[i - 1][0] < f));
+const esVisitas = (n, hasta) => n.visitas === undefined || (n.grupo === 'consumo' && Boolean(n.visitas.variedad) && diaADia(n.visitas.mayor, hasta) && diaADia(n.visitas.puesto, hasta));
+
 /** Sin ningún dato no hay fuente que nombrar; con uno solo, sí. */
 const sinNada = (n) => n.fuente === null && n.hoy?.valor === null && n.serie?.length === 0;
 const conFuente = (n) => Boolean(n.fuente?.institucion) && enlaceWeb(n.fuente.url) && num(n.maxDias);
@@ -92,6 +96,7 @@ function nodo(n, hasta) {
   lectura(n);
   serie(n, hasta);
   alLado(n);
+  exige(esVisitas(n, hasta), 'K2', `los precios día por día de «${n.id}» no dicen de qué variedad son, vienen en desorden o no son de un puesto`);
 }
 
 const cifra = (e, donde) => exige(ordenados([e?.li95, e?.li80, e?.valor, e?.ls80, e?.ls95]) && e.por && e.unidad, 'K4', `la cifra de ${donde} no trae sus rangos en orden, o no dice por cuánto de qué`);
@@ -141,6 +146,13 @@ const PIDE = {
   },
 };
 
+/** Un precio puede subir de una manera y bajar de otra. ``sentido`` dice de cuál de las dos habla el vínculo; sin él, habla de las dos. */
+const SENTIDOS = ['alza', 'baja'];
+function sinChoque(enlaces) {
+  const choca = (a, b) => a !== b && a.de === b.de && a.a === b.a && (!a.sentido || !b.sentido || a.sentido === b.sentido);
+  exige(enlaces.every((e) => e.sentido === undefined || SENTIDOS.includes(e.sentido)), 'K3', 'un vínculo dice un sentido que no es «alza» ni «baja»');
+  exige(!enlaces.some((a) => enlaces.some((b) => choca(a, b))), 'K3', 'dos vínculos unen los mismos nodos: no se sabe cuál vale');
+}
 function enlace(e, nodos) {
   const donde = `el vínculo «${e.id}»`;
   exige(nodos.has(e.de) && nodos.has(e.a) && e.de !== e.a, 'K3', `${donde} une algo que no está`);
@@ -288,7 +300,7 @@ function camino(x, doc) {
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
  *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
 const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
-const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.fuente?.institucion];
+const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
@@ -304,10 +316,11 @@ export function revisa(doc) {
   exige(unicos(doc.caminos.map((c) => c.nodo)), 'K11', 'un nodo trae dos veces sus caminos');
   doc.caminos.forEach((c) => camino(c, doc));
   doc.enlaces.forEach((e) => enlace(e, nodos));
-  const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia));
+  // El que vale en un solo sentido no reparte cambios ni dibuja curvas: se aplicaría también al otro.
+  const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia) && !e.sentido);
   const par = (e) => `${e.de}>${e.a}`, conCurva = new Set(de('efecto', 'estudio').map((e) => `${par(e)} ${e.evidencia}`)), probados = new Set(de('efecto').map(par));
   doc.juntos.filter((j) => j.claro).forEach((j) => probados.add(`${clave(j.a, j.b)}>${j.sobre}`));
-  exige(unicos(doc.enlaces.map(par)), 'K3', 'dos vínculos unen los mismos nodos: no se sabe cuál vale');
+  sinChoque(doc.enlaces);
   exige(unicos(doc.pronosticos.map((p) => p.nodo)), 'K7', 'un nodo trae dos pronósticos');
   doc.aportes.forEach((a) => aporte(a, probados, nodos));
   doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); });
