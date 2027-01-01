@@ -18,6 +18,16 @@ La persona a cargo eligió Google Cloud el 31 de diciembre para el reloj de 15 m
 De paso, dos arreglos de «Alimentos»: una respuesta a medias del SIEA, que retrocede una fecha o trae menos departamentos, se retiene
 (`test_tablero_alimentos_refresco.py`), y lo que llega a Lima se cuenta hasta el último día del mercado más atrasado por donde entra al menos la décima parte de un alimento.
 
+Y el promedio de Lima al por mayor, que la persona a cargo eligió pesar por toneladas. El manual de precios al consumidor del FMI y la OIT pide usar pesos cuando se conocen; el promedio simple
+solo sirve si las variedades se parecen (`test_la_papa_que_mas_llega_pesa_mas`).
+
+| En cuatro semanas, al 31 de diciembre | Todas iguales | Por toneladas |
+|---|---|---|
+| Papa | +50 % | +77 % |
+| Limón | +106 % | +121 % |
+| Camote | +14 % | +23 % |
+| Arroz | +1 % | +3 % |
+
 ## Revisión en contra
 
 | Qué puede salir mal | Qué se hizo |
@@ -42,5 +52,8 @@ De paso, dos arreglos de «Alimentos»: una respuesta a medias del SIEA, que ret
 | T1078 | Google y GitHub recuerdan cada uno lo suyo | Una memoria común | Lo que cada uno anotó de un día puede diferir en alguna lectura intermedia. Al pasar de uno a otro, un máximo del día puede cambiar |
 | T1079 | Las incidencias de cada fuente las abre GitHub, cada cinco horas y media | Que las abra Google | Una fuente caída se ve en la pantalla a los 15 minutos, y en las incidencias hasta seis horas después. Google no guarda ninguna clave de GitHub |
 | T1080 | Una fuente de «Alimentos» que no contesta solo a Google, sin rechazarlo, se envía como caída | No enviar ante cualquier falla | Se ve lo último bueno, con aviso, aunque GitHub pudiera leerla. No enviar por cada caída dejaría sin renovar a las otras cuatro |
+| T1081 | Lima al por mayor se promedia con las toneladas de 2025, fijas | Las de cada semana, o todas iguales | Si este año llega otra mezcla, el peso no es el de hoy. Con pesos que cambian, el promedio se movería sin que cambie ningún precio |
+| T1082 | Una variedad sin toneladas publicadas no cuenta si otras del mismo alimento sí las tienen | Darle un peso supuesto | En arroz, tres de las cinco con precio quedan fuera, entre ellas el extra y el superior: la cifra es casi solo la del corriente |
+| T1083 | Lima al por mayor va por toneladas y las demás ciudades no | Todas iguales en todas partes | Lima y una ciudad no se pueden comparar cifra a cifra. El MIDAGRI no publica cuánto llega de cada variedad a las otras ciudades |
 
 T1072 sigue en lo que toca a las fuentes: reciben cuatro veces más pedidos. Ya no usa las máquinas de GitHub, y T1071 queda en unos pocos commits al día.

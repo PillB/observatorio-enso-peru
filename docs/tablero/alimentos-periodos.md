@@ -19,6 +19,10 @@ navegador, aparte del de «Cómo amaneció».
 * **«Hoy» no es siempre el día de hoy.** Las ciudades reportan lunes, miércoles y viernes. El día de referencia es el último con precio en la mitad de las que siguen
   reportando. En la lectura del 30 de diciembre era el lunes 28; en la del 31, el miércoles 30. Lima al por mayor llega casi a diario y lleva su propia fecha.
 * **Se comparan las mismas variedades.** Si una deja de reportarse, el promedio se movería sin que cambie ningún precio.
+* **En Lima al por mayor cada variedad cuenta según cuánto llega de ella.** Las toneladas son las de 2025, el último año completo antes de la emergencia
+  (`data/tablero/alimentos-pesos-lima.json`). La papa blanca es ocho de cada diez toneladas: contando igual que las demás, el alza de la papa en cuatro semanas salía 50 % y es 77 %. Solo entran
+  las variedades con precio en los dos tramos, y los pesos se reparten entre ellas. Una sin toneladas no cuenta; en aceite, fideos y frijol no se publican las de ninguna, y todas cuentan igual.
+  La papa seca queda fuera. En las demás ciudades no se publica cuánto llega de cada variedad: ahí todas cuentan igual.
 * **En la semana y hoy la cifra del país es un promedio de ciudades;** en lo demás, la ciudad que queda en la mitad. En pocos días la mayoría no se mueve y la
   mediana daría 0. La cabecera de la columna lo dice.
 * **Un dato que falta no es un cero:** dice «sin dato», y el departamento dice por qué.
@@ -38,7 +42,7 @@ navegador, aparte del de «Cómo amaneció».
 Son criterio del equipo. Con 30 % en una semana no saldría casi ninguna. **Los cortes del costo de lo básico (5 % y 10 %) no cambian con el periodo:** son de un mes,
 y con menos días es más difícil llegar. «Ningún departamento crítico en la semana» no quiere decir que esté bien: hay que mirar también el mes.
 
-Hay una tarjeta nueva, **la mayor alza al por mayor en Lima**. El 30 de diciembre el limón pasó ahí de S/ 2,38 a 5,92 y en las ciudades todavía no se veía.
+Hay una tarjeta nueva, **la mayor alza al por mayor en Lima**. El 30 de diciembre el limón pasó ahí de S/ 2,02 a 5,55 y en las ciudades todavía no se veía.
 
 ### Alternativas que se descartaron
 
