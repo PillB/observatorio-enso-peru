@@ -16,14 +16,14 @@ const entreDos = ({ de, a, t }, cual) => mezcla(cual(de), cual(a), t);
 
 // --- El año, debajo de todo --------------------------------------------------------------------------------------------------------
 
-/** Lo que tienen todas las franjas: el fondo de lo que dura, el sitio en que se espera que termine y las rayas de los meses. ``baja``: desde dónde van las dos rayas; más arriba hay un letrero, y cruzado por ellas parece tachado. */
-function fondo(m, va, alto, baja = 0) {
+/** Lo que tienen todas las franjas: el fondo de lo que dura, el sitio en que se espera que termine y las rayas de los meses. ``baja``: desde dónde van las dos rayas; más arriba hay un letrero, y cruzado por ellas parece tachado. ``sin``: desde qué mes no van las de los meses, por lo mismo. */
+function fondo(m, va, alto, { baja = 0, sin = 12 }) {
   const [a, b] = m.fin.map((ym, k) => enElEje(m, ym) + k), hasta = entreDos(va, (c) => hastaDonde(m, c));
-  return html`<rect class="dur-dura" x="0" y="0" width="${n1(hasta * MES)}" height="${n1(alto)}"/>${m.eje.slice(1).map((_, i) => html`<path class="dur-raya" d="M${(i + 1) * MES} 0V${n1(alto)}"/>`)}<rect class="dur-fin" x="${n1(a * MES)}" y="0" width="${n1((b - a) * MES)}" height="${n1(alto)}"/><path class="dur-orilla" d="M${n1(a * MES)} ${n1(baja)}V${n1(alto)}M${n1(b * MES)} ${n1(baja)}V${n1(alto)}"/>`;
+  return html`<rect class="dur-dura" x="0" y="0" width="${n1(hasta * MES)}" height="${n1(alto)}"/>${m.eje.slice(1, sin).map((_, i) => html`<path class="dur-raya" d="M${(i + 1) * MES} 0V${n1(alto)}"/>`)}<rect class="dur-fin" x="${n1(a * MES)}" y="0" width="${n1((b - a) * MES)}" height="${n1(alto)}"/><path class="dur-orilla" d="M${n1(a * MES)} ${n1(baja)}V${n1(alto)}M${n1(b * MES)} ${n1(baja)}V${n1(alto)}"/>`;
 }
 /** Con la letra al doble, en un teléfono las cifras no caben en su mes: ``dice`` va escrito debajo.
  *  ``hasta``: por qué mes va el año cuando se cuenta mes a mes. Lo que no ha llegado queda tapado a medias. */
-const franja = (m, va, alto, dibujo, { rotulos = '', clase = '', dice = '', baja = 0 } = {}) => html`<svg class="dur-franja ${clase}" height="${n1(alto)}" ${dice ? html`role="img" aria-label="${dice}"` : html`aria-hidden="true"`}><svg viewBox="0 0 ${TODO} ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">${fondo(m, va, alto, baja)}${dibujo}</svg>${rotulos}${va.hasta < 12 ? html`<rect class="dur-luego" x="${en(va.hasta)}" width="${en(12 - va.hasta)}" height="100%"/><rect class="dur-ahora" x="${en(va.hasta)}" width="2" height="100%"/>` : ''}</svg>${dice ? html`<p class="dur-letras" data-desde="1" aria-hidden="true">${dice}</p>` : ''}`;
+const franja = (m, va, alto, dibujo, { rotulos = '', clase = '', dice = '', ...rayas } = {}) => html`<svg class="dur-franja ${clase}" height="${n1(alto)}" ${dice ? html`role="img" aria-label="${dice}"` : html`aria-hidden="true"`}><svg viewBox="0 0 ${TODO} ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">${fondo(m, va, alto, rayas)}${dibujo}</svg>${rotulos}${va.hasta < 12 ? html`<rect class="dur-luego" x="${en(va.hasta)}" width="${en(12 - va.hasta)}" height="100%"/><rect class="dur-ahora" x="${en(va.hasta)}" width="2" height="100%"/>` : ''}</svg>${dice ? html`<p class="dur-letras" data-desde="1" aria-hidden="true">${dice}</p>` : ''}`;
 
 // --- La tabla del ENFEN ------------------------------------------------------------------------------------------------------------
 
@@ -47,7 +47,7 @@ export function cinta(m, c, va, { corta, letra, alto }) {
   const sobre = letra * (corta ? 2.65 : 1.5), fila = letra * 1.25, arriba = sobre + fila, medio = arriba + alto / 2, todo = arriba + alto + fila, x = (q) => en(enElEje(m, q.mes) + 0.5), fin = (enElEje(m, m.tabla.at(-1).mes) + 1) * MES;
   const cifras = (que, y, clase) => m.tabla.map((q) => html`<text class="dur-cifra ${clase}" x="${x(q)}" y="${n1(y)}" text-anchor="middle">${q[que]}</text>`);
   return franja(m, va, todo, html`<path class="dur-calida" d="${tubo(m, 'calida', { arriba, alto })}"/><path class="dur-fuerte" d="${tubo(m, 'fuerte', { arriba, alto })}"/><path class="dur-corte" d="M${fin} ${n1(arriba)}V${n1(arriba + alto)}"/>`, {
-    clase: 'dur-cinta', baja: sobre, dice: laTablaDeViva(m), rotulos: html`${letreros(m, c, { corta, letra })}${cifras('calida', sobre + fila * 0.8, '')}${cifras('fuerte', arriba + alto + fila * 0.8, 'dur-c-fuerte')}${hastaAhi(m, { corta, letra, medio })}`,
+    clase: 'dur-cinta', baja: sobre, sin: enElEje(m, m.tabla.at(-1).mes) + 1, dice: laTablaDeViva(m), rotulos: html`${letreros(m, c, { corta, letra })}${cifras('calida', sobre + fila * 0.8, '')}${cifras('fuerte', arriba + alto + fila * 0.8, 'dur-c-fuerte')}${hastaAhi(m, { corta, letra, medio })}`,
   });
 }
 /** Un año que ya pasó: sin el fondo ni las rayas de este, que lo harían leer como lo que viene. */
@@ -139,6 +139,17 @@ export function cosechas(m, f, c, va, mide, puesto) {
   const l = c.base ? [c] : [m.base, c], alto = 2 * mide.fila, suyo = (k) => ({ ...mide, y: k * mide.fila, alto: mide.fila }), entero = { ...mide, y: 0, alto };
   const r = [delVerano(f, c, mide, alto), renglon(f, c, (s) => s.decidida, entero), ...l.map((x, k) => renglon(f, x, (s) => !s.decidida, l.length > 1 ? suyo(k) : entero))]; // lo que ya se decidió es uno solo
   return html`<li class="dur-alimento"><button type="button" class="dur-quien" data-cosecha="${f.alimento}" aria-pressed="${String(f === puesto)}">${f.nombre}</button><span class="dur-con" aria-hidden="true">${l.map((x) => html`<span>${siDurara(m, x).replace(/^Con /, '').toLowerCase()}</span>`)}</span><div>${franja(m, va, alto, r.map((x) => x.dibujo), { rotulos: r.map((x) => x.rotulos), dice: l.map((x) => deViva(m, f, x)).join(' ') })}</div>${entonces(f) ? html`<p class="dur-entonces" data-desde="1">${entonces(f)}</p>` : ''}</li>`;
+}
+
+// --- Cuántos meses seguidos --------------------------------------------------------------------------------------------------------
+
+/** Una vara por lo que duraría: lleno, lo que ya pasó; claro, hasta donde llegaría; más claro, lo que va del primero al último mes en que se espera que acabe. */
+const vara = ([dice, n, clase], ya, todo) => html`<li><span>${dice}</span><svg aria-hidden="true">${[...n].reverse().map((v, i) => html`<rect class="${clase}" fill-opacity="${n.length > 1 && !i ? 0.5 : 1}" width="${n1((v / todo) * 100)}%" height="100%"/>`)}${ya ? html`<rect class="dur-ya" width="${n1((ya / todo) * 100)}%" height="100%"/>` : ''}</svg><b>${n.join(' o ')}</b></li>`;
+/** Cuántos meses seguidos llevaría cálido el mar, al lado de los que más duraron. La frase viene firmada y va entera. */
+export function cuantoDuraria({ calido: c, ano }) {
+  if (!c) return '';
+  const suyos = c.siAcaba.map((x) => x.meses), l = [['Los más largos desde 1950', [c.masLargos.meses], 'dur-otro'], suyos.length && [`Si acaba en ${c.siAcaba.map((x) => mesDe(x.mes)).join(' o ')}`, suyos, 'dur-seria'], c.siSigue && [`Si llegara a ${mesDe(c.siSigue.mes)} de ${ano}`, [c.siSigue.meses], 'dur-seria']].filter(Boolean), todo = Math.max(...l.flatMap(([, n]) => n));
+  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido</h3><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="1">${c.dice}</p></div>`;
 }
 
 // --- Los caminos -------------------------------------------------------------------------------------------------------------------

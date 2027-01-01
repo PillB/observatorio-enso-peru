@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ entre, noticia, prepara, relevo }, dice, { cabeza, filas, clave, tabla, tiempo }, { aLos, alCuadro, alTocar, aQuieto, pagina, QUIETO }, { conDocumento }] = await Promise.all(['todo-modelo', 'todo-dice', 'todo-vistas', 'todo', 'pantalla'].map(de));
+const [{ entre, noticia, prepara, relevo }, dice, { cabeza, filas, clave, tabla, tiempo }, { aLos, alCuadro, alTocar, aQuieto, pagina, QUIETO }, { conDocumento }, { losQueDestacan, losQueSuben }] = await Promise.all(['todo-modelo', 'todo-dice', 'todo-vistas', 'todo', 'pantalla', 'todo-alzas'].map(de));
 
 const AHORA = Date.parse('2027-01-01T12:00:00Z');
 const SEMANAS = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], FUENTE = { institucion: 'Una', url: 'https://ejemplo.pe' };
@@ -345,3 +345,31 @@ test('arriba va de cuándo es cada estación, y la tabla trae lo mismo que el di
 });
 
 test('cada fuente va una vez', () => assert.match(sinMarcas(pagina(con(), M)), /Fuentes: Una \(se abre en otra pestaña\) ; Otra \(se abre en otra pestaña\) \.$/));
+
+// --- Los que tienen más probabilidad de subir ----------------------------------------------------------------------------
+
+const SON = [{ id: 'papa', nombre: 'Papa' }, { id: 'limon', nombre: 'Limón' }, { id: 'tomate', nombre: 'Tomate' }], LUNES = Date.parse('2027-01-04T15:00:00Z');
+const alza = (id, pasa, usual, destaca, mas = {}) => ({ nodo: `consumo-${id}`, corte: '2027-01-03', publicable: true, semanas: [{ fecha: '2027-01-10', pasa: { 5: pasa, 10: 0.01 } }], alza: { corte: 5, usual, destaca, vale: '2027-01-12' }, ...mas });
+const limpio = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0]+/g, ' ').trim(), dicen = (l, ahora = LUNES) => limpio(losQueSuben(losQueDestacan({ pronosticos: l }, SON, ahora)));
+
+test('se nombra solo a los que destacan, del más probable al menos, y siempre con lo de una semana cualquiera al lado', () => {
+  const l = [alza('papa', 0.3, 0.16, true), alza('limon', 0.25, 0.2, false), alza('tomate', 0.34, 0.2, true)];
+  assert.equal(dicen(l), 'Probabilidad de costar en el puesto 5 % más que en la última visita, en la semana del 4 al 10 de enero: El tomate 34 de 100 ; en una semana cualquiera, 20 La papa 30 de 100 ; en una semana cualquiera, 16');
+  assert.match(dicen([alza('papa', 0.3, 0.16, true, { corte: '2026-12-27', semanas: [{ fecha: '2027-01-03', pasa: { 5: 0.3 } }] })]), /en la semana del 28 de diciembre al 3 de enero:/);
+  const h = String(losQueSuben(losQueDestacan({ pronosticos: l }, SON, LUNES))); assert.deepEqual([...h.matchAll(/tod-suyas" width="(\d+)%"[\s\S]*?x1="(\d+)%"/g)].map(([, a, b]) => [Number(a), Number(b)]), [[34, 20], [30, 16]]); assert.doesNotMatch(limpio(h), /va a subir|subirá|pronóstico/);
+});
+
+test('más arriba de 40 no se da la cifra, que en su examen exageró', () => {
+  assert.deepEqual([0.4, 0.41, 0.63].map((v) => dicen([alza('papa', v, 0.2, true)]).match(/La papa (.*?) ;/)[1]), ['40 de 100', 'unas 40 de cada 100', 'unas 40 de cada 100']);
+  assert.match(String(losQueSuben(losQueDestacan({ pronosticos: [alza('papa', 0.63, 0.2, true)] }, SON, LUNES))), /tod-suyas" width="40%"/);
+});
+
+test('si ninguno destaca se dice; si nadie trae la cuenta, o ya pasó su día, no se dice nada', () => {
+  const NINGUNO = 'Esta semana ningún alimento tiene más probabilidad de subir que lo usual.', uno = alza('papa', 0.2, 0.2, false), { alza: _, ...sin } = uno;
+  assert.deepEqual([dicen([uno]), dicen([uno], Date.parse('2027-01-13T04:00:00Z')), dicen([uno], Date.parse('2027-01-13T06:00:00Z')), dicen([sin]), dicen([]), dicen([{ ...uno, publicable: false }]), dicen([{ ...uno, nodo: 'precio-papa' }])], [NINGUNO, NINGUNO, '', '', '', '', '']); // vale hasta la medianoche de Lima
+});
+
+test('la lista de los que pueden subir va con lo de hoy, y no con las semanas que ya pasaron', () => {
+  const e = conDocumento({}, { ...doc(), pronosticos: [alza('papa', 0.3, 0.16, true, { corte: '2026-12-27', semanas: [{ fecha: '2027-01-03', pasa: { 5: 0.3 } }], alza: { corte: 5, usual: 0.16, destaca: true, vale: '2027-01-05' } })] }, AHORA), ver = (k) => String(pagina({ ...e, paseo: { k, corre: false } }, { alto: 40, quieto: true }));
+  assert.match(ver(null), /tod-suben/); assert.doesNotMatch(ver(1), /tod-suben/);
+});

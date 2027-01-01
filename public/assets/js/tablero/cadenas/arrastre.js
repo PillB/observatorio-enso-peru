@@ -15,12 +15,12 @@ const frases = (m, l, otra) => [...new Set(l.map((f) => f.una))].map((x) => ({ x
 const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> ${x.texto} ${clase(x)}</li>`)}</ul></div>` : '');
 /** Lo que calcula una misma fuente si dura más. Va su frase entera: a la cifra sola se le cae con qué más cuenta. */
 const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="1">${d.dice} Lo calcula ${enSiglas(d.central.quien)}.</p>` : '');
-const loUltimoDe = (c) => { const x = aparte(c); return x ? html`<p data-desde="1">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que}.</p>` : ''; };
+const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p data-desde="1">${x.dice}</p>`; return x ? html`<p data-desde="1">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que[0].toLowerCase()}${x.que.slice(1)}.</p>` : ''; };
 const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="1">Mejoraría ${c.vuelve.map((v, i) => html`${i ? '; ' : ''}<strong>${v.dice}</strong>${segun(v)}`)}.</p>` : '');
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
   const dibujo = c.partes?.length > 1 ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice ? html`<p data-desde="1">${c.dice}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice && c.id !== 'pbi' ? html`<p data-desde="1">${c.dice}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */
