@@ -6,6 +6,9 @@ const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { conTexto, textoDe, variacionDe } = await import(new URL('texto-nivel.js', JS));
 const { tarjeta } = await import(new URL('temas-vista.js', JS));
 const { mismaVista, deshace } = await import(new URL('deshacer.js', JS));
+const { CAPAS } = await import(new URL('capas.js', JS));
+const { conNivel } = await import(new URL('filas-explica.js', JS));
+const { explicaCifra } = await import(new URL('niveles.js', JS));
 const P = await import(new URL('preferencias.js', JS));
 
 const AHORA = Date.parse('2027-01-04T12:10:00Z'), HOY = '2027-01-04T12:00:00Z';
@@ -114,4 +117,13 @@ test('el nivel se guarda, uno que no existe es el de siempre, y «Deshacer» y �
   const otra = P.conMarcas(uno, true); // otra pestaña prendió las marcas después
   assert.ok(mismaVista(deshace(otra, [[P.DE_SIEMPRE, uno]]), P.conMarcas(P.DE_SIEMPRE, true)));
   assert.equal(textoDe(99).nivel, 3);
+});
+
+test('una explicación se acorta con «Esencial» sin callar quién lo dice, su fecha ni lo que falta, y nunca queda vacía', () => {
+  const niveles = (l) => conNivel(l).map(([, , desde]) => desde);
+  assert.deepEqual(niveles([['Qué dice', 'x'], ['¿Ya pasa?', 'x'], ['Por qué aparece', 'x'], ['Quién lo dice', 'x'], ['Sustento', 'x'], ['Sin dato', 'x']]), [1, 2, 3, 1, 1, 1]);
+  assert.deepEqual(niveles([['Otras ciudades de Piura', 'x'], ['Otros plazos en Lima', 'x'], ['Fuente', 'x']]), [2, 2, 1]);
+  assert.deepEqual(niveles([['Cómo leerlo', 'x'], ['Por qué aparece', 'x']]), [1, 3]);
+  for (const no of ['Es un criterio del equipo, no un aviso oficial.', 'La suma la hace el equipo, no es un nivel oficial.', 'Lo armó usted. No es un aviso oficial.']) assert.deepEqual(niveles([['Cifra', '3'], ['Ojo', no], ['Ojo', 'x']]), [1, 1, 3], no);
+  for (const capa of Object.keys(CAPAS)) assert.ok(niveles(explicaCifra(capa).lineas).includes(1), capa);
 });

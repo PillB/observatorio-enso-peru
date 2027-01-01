@@ -156,7 +156,7 @@ const VIENE = { href: '#/viene', texto: 'Lo que viene' };
 
 const deAvance = (a) => ({
   id: `avance-${a.id}`, clase: 'riesgo', titulo: a.titulo, chip: a.hay ? ['conteo', 'Modelo'] : ['sin_dato', 'Sin señal'], texto: a.texto, hora: null, origen: 'Modelo propio', ir: a.enlace ? { href: a.enlace, texto: 'Ver el mapa' } : VIENE,
-  cuerpo: () => html`<p>${a.texto}</p><p>Es un pronóstico de este tablero, no un aviso oficial. «Sin señal»: el modelo no marca nada o no hay dato.</p>${a.enlace ? html`<p><a href="${a.enlace}">Abrir la página completa</a></p>` : ''}`,
+  cuerpo: () => html`<p>${a.texto}</p><p>Es un pronóstico de este tablero, no un aviso oficial. <span data-desde="2">«Sin señal»: el modelo no marca nada o no hay dato.</span></p>${a.enlace ? html`<p><a href="${a.enlace}">Abrir la página completa</a></p>` : ''}`,
 });
 
 const deLluvia = ({ proximo, demo }) => ({
@@ -196,7 +196,7 @@ function deAcierto({ docs, demo, sinProyeccion }) {
 function deCalidad({ docs, demo, t }) {
   const f = fuentesAlDia(docs.externo, t);
   return [
-    { id: 'fuentes', clase: 'desempeno', titulo: 'Fuentes externas al día', chip: f ? ['conteo', 'Conteo'] : ['sin_dato', 'Sin dato'], texto: f ? `${f.bien} de ${f.total}` : 'No llegó el corte externo', hora: docs.externo?.corte || null, origen: 'Tablero', ejemplo: demo.externo && 'externo', ...(f ? { abre: ['fuentes', ''] } : { cuerpo: () => html`<p>No llegó el corte externo.</p>` }) },
+    { id: 'fuentes', clase: 'desempeno', titulo: 'Fuentes externas al día', chip: f ? ['conteo', 'Conteo'] : ['sin_dato', 'Sin dato'], texto: f ? `${f.bien} de ${f.total}` : 'No llegó el corte externo', hora: docs.externo?.corte || null, origen: 'Tablero', ejemplo: demo.externo && 'externo', ...(f ? { abre: ['fuentes', ''] } : { cuerpo: () => html`<p data-desde="1">No llegó el corte externo.</p>` }) },
   ];
 }
 

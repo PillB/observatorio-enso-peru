@@ -12,10 +12,10 @@ export const SEVERIDAD = [
 ];
 
 const QUEBRADAS = html`<section class="tb-leyenda"><h3>Qué significa cada nivel</h3>
-  <p><strong>Es un aviso de lo que puede pasar, no un huaico confirmado.</strong> Que una quebrada se active quiere decir que baja un huaico: un flujo rápido de agua, lodo o piedras.</p>
+  <p data-desde="2"><strong>Es un aviso de lo que puede pasar, no un huaico confirmado.</strong> Que una quebrada se active quiere decir que baja un huaico: un flujo rápido de agua, lodo o piedras.</p>
   <ul>${SEVERIDAD.map(([rango, dice]) => html`<li>${chip(`r${rango}`, PALABRA[rango])} <strong>Nivel ${rango + 1}:</strong> ${dice}.</li>`)}<li><strong>Nivel 1:</strong> sin aviso.</li></ul>
-  <p>Los huaicos que ya ocurrieron los informan el ${enlace('https://www.gob.pe/indeci', 'INDECI y el COEN')}; sus víctimas y daños van en «Impacto humano».</p>
-  <p class="tb-nota">Definiciones: ${enlace(DEFINE, 'SENAMHI')}.</p></section>`;
+  <p data-desde="3">Los huaicos que ya ocurrieron los informan el ${enlace('https://www.gob.pe/indeci', 'INDECI y el COEN')}; sus víctimas y daños van en «Impacto humano».</p>
+  <p class="tb-nota" data-desde="1">Definiciones: ${enlace(DEFINE, 'SENAMHI')}.</p></section>`;
 
 const LEYENDAS = { quebradas: QUEBRADAS };
 export const leyenda = (id) => LEYENDAS[id] || '';

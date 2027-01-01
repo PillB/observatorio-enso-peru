@@ -19,6 +19,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
 | «Cómo amaneció» | Elegir hasta seis números por tema, solo de los de ese tema, o dejar menos; queda al menos uno ([quitar](../rondas/2026-12-31-quitar-numeros-de-un-tema.md), [agregar](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Indicadores»; para quitar uno, su botón «Quitar»; para agregar, el último puesto |
 | «Cómo amaneció» | Elegir cuánto texto lleva cada número, de «Esencial» (cifra, título y variación) a «Con detalle»; de siempre, «Completo» ([ronda](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Cuánto texto» |
+| Todo el Tablero | Ese mismo nivel vale en cada página, mapa, gráfico y ventana ([ronda](../rondas/2027-01-01-cuanto-texto-en-todo.md)) | «Personalizar», «Cuánto texto»; donde no hay «Personalizar», el control de arriba. En una ventana, «Ver todo el texto» |
 | «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 | «Cómo amaneció» | Elegir cómo se calcula el color de cada tema y cuánto cuenta cada indicador | «Personalizar», «Color de cada tema» |
 

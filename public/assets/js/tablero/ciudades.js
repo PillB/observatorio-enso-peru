@@ -31,12 +31,12 @@ function satelite(doc, { lat, lon }, ahora) {
   const vs = ventanas(doc), p = enPunto(vs, lat, lon), hay = p.some((x) => typeof x === 'number');
   return {
     chip: hay ? ['conteo', 'Modelo'] : ['sin_dato', 'Sin dato'], texto: resumen(vs, p), hora: doc.imagen.hora,
-    cuerpo: () => html`<p>${v.texto} ${NO_OFICIAL}</p><p>Es la ${QUE} del centro de la ciudad. Sale de imágenes de satélite y modelos del tiempo, no del radar.</p>
+    cuerpo: () => html`<p>${v.texto} ${NO_OFICIAL}</p><p data-desde="3">Es la ${QUE} del centro de la ciudad. Sale de imágenes de satélite y modelos del tiempo, no del radar.</p>
       <table class="tb-tabla"><thead><tr><th scope="col">Horas</th><th scope="col">Probabilidad</th></tr></thead><tbody>${vs.map((x, k) => html`<tr><th scope="row">${tramo(x)}</th><td>${dice(p[k])}</td></tr>`)}</tbody></table>`,
   };
 }
 
-const sinRadar = (texto) => ({ ...sinSaber(texto), cuerpo: () => html`<p>${texto}.</p><p>Mire la línea del satélite y los avisos del SENAMHI.</p>` });
+const sinRadar = (texto) => ({ ...sinSaber(texto), cuerpo: () => html`<p>${texto}.</p><p data-desde="3">Mire la línea del satélite y los avisos del SENAMHI.</p>` });
 
 function radar(doc, { clave }, ahora) {
   if (doc === SIN_LEER) return sinRadar('No se pudo leer el pronóstico de radar');
@@ -46,7 +46,7 @@ function radar(doc, { clave }, ahora) {
   const r = doc.radares.find((x) => x.clave === clave), acierto = acierta(r);
   return {
     chip: ['conteo', 'Modelo'], texto: c.texto, hora: r.imagen,
-    cuerpo: () => html`<p>${c.texto}. ${NO_OFICIAL}</p><p>Mueve la lluvia que vio el radar del SENAMHI en sus últimas imágenes, hasta 2 horas adelante.</p>
+    cuerpo: () => html`<p>${c.texto}. ${NO_OFICIAL}</p><p data-desde="3">Mueve la lluvia que vio el radar del SENAMHI en sus últimas imágenes, hasta 2 horas adelante.</p>
       <table class="tb-tabla"><tbody>${c.detalle.map((d) => html`<tr><th scope="row">${d.nombre}</th><td>${d.valor}</td></tr>`)}</tbody></table><p>${acierto}</p>`,
   };
 }
