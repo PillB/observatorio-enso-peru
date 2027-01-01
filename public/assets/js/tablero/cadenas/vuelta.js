@@ -22,19 +22,22 @@ export function prepara({ vuelta }, hoy) {
 const ANO = 12, NUMEROS = ['', 'un año', 'dos años', 'tres años', 'cuatro años', 'cinco años'];
 export const cuanto = (meses) => (meses % ANO ? null : NUMEROS[meses / ANO]) ?? `${meses} meses`;
 const de = (l, estado) => l.filter((r) => r.estado === estado);
-/** «Los precios» en medio de una frase es «los precios». */
-const nombres = (l) => lista(l.map((r) => r.que[0].toLowerCase() + r.que.slice(1))), mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
-const sonVarios = (l) => l.length > 1 || /^l[oa]s /iu.test(l[0].que);
+const mayuscula = (t) => t[0].toUpperCase() + t.slice(1), sonVarios = ({ que }) => /^l[oa]s /iu.test(que);
 const alCabo = (meses) => `a los ${cuanto(meses).replace(/^un año$/, '12 meses')}`;
 /** Cuánto tardó lo que antes volvió y, si algo que volvió tardó más, cuánto: con lo primero solo, se leía que en un año vuelve todo. */
 export function titular({ l }) {
   const volvio = de(l, 'volvio'), [uno, mucho] = [Math.min, Math.max].map((f) => f(...volvio.map((r) => r.meses))), tarde = volvio.find((r) => r.meses === mucho);
-  return !volvio.length ? 'Después de otros El Niño, nada de esto había vuelto.' : html`Después de otros El Niño, lo que más rápido volvió tardó <strong>${cuanto(uno)}</strong>.${mucho > uno ? html` ${deQue(tarde)} ${sonVarios([tarde]) ? 'llegaron' : 'llegó'} a tardar <strong>${cuanto(mucho).replace(/ años$/, '')}</strong>.` : ''}`;
+  return !volvio.length ? 'Después de otros El Niño, nada de esto había vuelto.' : html`Después de otros El Niño, lo que más rápido volvió tardó <strong>${cuanto(uno)}</strong>.${mucho > uno ? html` ${deQue(tarde)} ${sonVarios(tarde) ? 'llegaron' : 'llegó'} a tardar <strong>${cuanto(mucho).replace(/ años$/, '')}</strong>.` : ''}`;
 }
+/** Las palabras firmadas de cada renglón: «seguían así los precios» no dice si altos o bajos, ni «no vuelve» que se perdió. El que no tiene las suyas no entra en la línea; su vara lo dice igual. */
+const CON_SUS_PALABRAS = {
+  sigue: { precios: 'los precios seguían más altos que sin El Niño', hogares: 'los hogares pobres que se inundaron seguían ganando menos' },
+  'no-vuelve': { poechos: 'el espacio que perdió el reservorio Poechos no vuelve' },
+};
 /** Lo que seguía mal al cabo de más tiempo, y lo que no vuelve. */
 export function loQueSigue({ l }) {
-  const sigue = de(l, 'sigue'), mucho = Math.max(...sigue.map((r) => r.meses)), suyos = sigue.filter((r) => r.meses === mucho), nunca = de(l, 'no-vuelve');
-  return [suyos.length && `${mayuscula(alCabo(mucho))} ${sonVarios(suyos) ? 'seguían' : 'seguía'} así ${nombres(suyos)}.`, nunca.length && `${mayuscula(nombres(nunca))} no ${sonVarios(nunca) ? 'vuelven' : 'vuelve'}.`].filter(Boolean).join(' ');
+  const [sigue, nunca] = ['sigue', 'no-vuelve'].map((k) => de(l, k).flatMap((r) => (CON_SUS_PALABRAS[k][r.id] ? { dice: CON_SUS_PALABRAS[k][r.id], meses: r.meses } : []))), mucho = Math.max(...sigue.map((r) => r.meses)), son = (x) => lista(x.map((r) => r.dice));
+  return [sigue.length && `${mayuscula(alCabo(mucho))}, ${son(sigue.filter((r) => r.meses === mucho))}.`, nunca.length && `${mayuscula(son(nunca))}.`].filter(Boolean).join(' ');
 }
 /** Qué le pasó, al final de su vara. */
 const FIN = { volvio: (r) => `volvió en ${cuanto(r.meses)}`, sigue: (r) => `${alCabo(r.meses)} seguía así`, 'no-vuelve': () => 'no vuelve' };

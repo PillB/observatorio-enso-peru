@@ -41,9 +41,11 @@ test('lo primero que se lee no deja creer que en un año vuelve todo: cuánto ta
   const solo = (...ids) => hace(L.filter((r) => ids.includes(r.id))), dice = (...ids) => limpio(titular(solo(...ids)));
   assert.deepEqual([dice('a', 'b', 'c', 'd', 'e'), dice('a'), dice('c')], ['Después de otros El Niño, lo que más rápido volvió tardó un año. Las ventas llegaron a tardar 30 meses.', 'Después de otros El Niño, lo que más rápido volvió tardó un año.', 'Después de otros El Niño, nada de esto había vuelto.']);
   assert.equal(limpio(titular(hace([renglon('x', 'La pesca', 'volvio', 12), renglon('y', 'La pesca de algo para harina', 'volvio', 48)]))), 'Después de otros El Niño, lo que más rápido volvió tardó un año. La pesca de algo llegó a tardar cuatro.');
-  assert.deepEqual([loQueSigue(solo('c', 'd', 'e')), loQueSigue(solo('c')), loQueSigue(solo('a'))], ['A los tres años seguían así los fletes. El espacio del canal no vuelve.', 'A los dos años seguía así el empleo.', '']);
-  assert.equal(loQueSigue(hace([renglon('x', 'El empleo', 'sigue', 12), renglon('y', 'La pesca', 'sigue', 12)])), 'A los 12 meses seguían así el empleo y la pesca.');
-  assert.match(ver(), /<p class="cad-segunda" data-desde="1">A los tres años/); assert.doesNotMatch(ver({ l: L.slice(0, 2) }), /cad-segunda/);
+  const PRECIOS = renglon('precios', 'Los precios', 'sigue', 36), HOGARES = renglon('hogares', 'El ingreso', 'sigue', 36), POECHOS = renglon('poechos', 'El espacio', 'no-vuelve'), dos = (...l) => loQueSigue(hace(l));
+  assert.equal(dos(...L, PRECIOS, HOGARES, POECHOS), 'A los tres años, los precios seguían más altos que sin El Niño y los hogares pobres que se inundaron seguían ganando menos. El espacio que perdió el reservorio Poechos no vuelve.');
+  assert.deepEqual([dos({ ...PRECIOS, meses: 24 }, HOGARES), dos({ ...PRECIOS, meses: 12 })], ['A los tres años, los hogares pobres que se inundaron seguían ganando menos.', 'A los 12 meses, los precios seguían más altos que sin El Niño.']); // solo lo que se miró más tarde
+  assert.deepEqual([dos(...L), dos({ ...L[3], meses: 60 }, PRECIOS), dos({ ...PRECIOS, estado: 'volvio' }), dos({ ...POECHOS, estado: 'sigue', meses: 36 })], ['', 'A los tres años, los precios seguían más altos que sin El Niño.', '', '']); // el que no tiene sus palabras, o ya no está como ellas dicen, no entra
+  assert.match(ver({ l: [...L, PRECIOS] }), /<p class="cad-segunda" data-desde="1">A los tres años/); assert.doesNotMatch(ver(), /cad-segunda/);
 });
 
 test('van en tres grupos, en el orden en que vienen; el grupo vacío no sale, y de cada uno se ve en qué El Niño, dónde y quién lo dice', () => {
