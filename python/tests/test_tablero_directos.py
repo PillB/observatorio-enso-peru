@@ -182,6 +182,22 @@ def test_un_corte_de_red_al_pegar_varios_no_repite_ninguno(abre, vez):  # noqa: 
     envia.click()
     page.get_by_text("Sin conexión").first.wait_for()
     expect(page.locator("form:has(#ti-pegar)")).not_to_contain_text("No se guardó nada")
+    expect(pega).to_be_enabled()
     envia.click()
     expect(page.locator("#t-estado")).to_contain_text("Guardados 3 valores")
     assert sorted((r["nombre"], r["valor"], r["rev"]) for r in guardados(page, "indicador").values()) == [("Hospitalizados", 12, 1), ("Zonas sin acceso", 3, 2)]
+
+
+def test_mientras_se_envian_varios_no_se_pueden_retocar(abre):  # noqa: F811
+    page, libres = abre("admin1"), []
+
+    def mira(r):
+        if r.request.method == "POST":
+            libres.append(page.locator("#ti-pegar").is_enabled())
+        r.continue_()
+    page.route("**/api/tablero/registros**", mira)
+    page.get_by_text("Pegar varios a la vez").click()
+    page.locator("#ti-pegar").fill(f"Entorno; Zonas sin acceso; 3\nEntorno; Zonas sin acceso; 2; ; {_dias(1).strftime('%d/%m/%Y %H:%M')}")
+    page.locator("form:has(#ti-pegar) button[type=submit]").click()
+    expect(page.locator("#t-estado")).to_contain_text("Guardados 2 valores")
+    assert libres == [False, False]

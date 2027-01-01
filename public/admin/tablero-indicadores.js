@@ -152,13 +152,13 @@ function pegarVarios(cx, registros, { alGuardar }) {
   async function guarda(ev) {
     ev.preventDefault();
     alerta.textContent = '';
-    guardar.disabled = true;
+    guardar.disabled = area.disabled = true; // retocar lo pegado a mitad del envío volvería a empezar por la primera tanda
     try {
       await manda();
       await alGuardar(`Guardados ${filas.length} ${filas.length === 1 ? 'valor' : 'valores'}.`);
     } catch (e) {
       cx.falla(e, (texto) => { alerta.textContent = `${e.data?.conflictos ? CHOQUE : texto}${cuantoEntro(e)}`; });
-      guardar.disabled = false;
+      guardar.disabled = area.disabled = false;
     }
   }
   return h('details', { class: 'ti-varios' }, h('summary', {}, 'Pegar varios a la vez'), h('form', { onsubmit: guarda },

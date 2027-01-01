@@ -140,6 +140,7 @@ en ese orden, separadas por punto y coma o copiadas de Excel.
 - **Son siempre de verdad.** Se guardan con `demo: false` aunque `TABLERO_MODO` siga en demostración; con `demo: true` se rechazan (409). Aquí tampoco va
   ninguna cifra: los ejemplos de las pruebas son inventados.
 - **No vencen.** El último valor, por su fecha y hora, queda en el tablero hasta que alguien escriba otro, siempre con su fecha.
+- **No se borran.** Tampoco los de salud, que aquí no siguen la regla de los 90 días ni la de la segunda aprobación (T1488).
 - **Cada hora es un valor.** Uno pasado entra en su lugar y no cambia el último. Guardar a la misma hora corrige, y «Quitar» deja esa hora sin valor. En el
   historial queda todo.
 - **El cambio dice contra qué.** «+5 % (vs semana anterior)» si hay un valor de entre 7 y 14 días antes; si no, contra el anterior, con su fecha. Desde cero dice
