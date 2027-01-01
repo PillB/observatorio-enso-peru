@@ -28,6 +28,6 @@ El mapa decía cuánto subió y no qué pasaba ahí. Una vía cerrada, una emerg
 
 | Nº | Qué | Por qué se acepta |
 |---|---|---|
-| T1484 | «Media cosecha o más en riesgo» es un corte del equipo, no del SENAMHI | Con menos, el ícono sale en casi todos. Es provisional, como los demás umbrales |
-| T1485 | El ícono de huaico o río sale solo en rojo; el naranja se lee en el departamento | En una temporada de lluvias el naranja cubre medio país y no separaría nada |
-| T1486 | El ícono va en el departamento y no en el punto de la vía | El precio se mide por departamento. El punto está en la capa de vías |
+| T1874 | «Media cosecha o más en riesgo» es un corte del equipo, no del SENAMHI | Con menos, el ícono sale en casi todos. Es provisional, como los demás umbrales |
+| T1875 | El ícono de huaico o río sale solo en rojo; el naranja se lee en el departamento | En una temporada de lluvias el naranja cubre medio país y no separaría nada |
+| T1876 | El ícono va en el departamento y no en el punto de la vía | El precio se mide por departamento. El punto está en la capa de vías |

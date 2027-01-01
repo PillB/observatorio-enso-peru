@@ -29,6 +29,6 @@ La tarjeta dice «Tacna 95 %» y no cuántas camas quedan en el país ni en qué
 
 | Nº | Qué | Por qué se acepta |
 |---|---|---|
-| T1487 | Las cinco zonas son del equipo, no una división oficial | Se nombra cada departamento, y la tabla los da uno por uno |
+| T1877 | Las cinco zonas son del equipo, no una división oficial | Se nombra cada departamento, y la tabla los da uno por uno |
 | T1488 | Una cama libre en la zona puede estar a un día de camino | Es capacidad, no una derivación. La tabla dice en qué departamento está |
 | T1489 | El porcentaje de la zona cuenta solo a los departamentos que informaron | Inventar el que falta sería peor, y se dice cuál falta |
