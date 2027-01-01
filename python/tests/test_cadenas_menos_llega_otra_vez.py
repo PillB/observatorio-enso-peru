@@ -42,7 +42,7 @@ def cortado():
 
 def test_son_las_mismas_verduras_y_no_los_cinco():
     assert len(o.OTRA_VEZ) == 18 and {*o.OTRA_VEZ} < {*s.VERDURAS} and "coliflor" not in o.OTRA_VEZ
-    assert not {*o.OTRA_VEZ} & {*o.ALIMENTOS} and {*o.ALIMENTOS} < {*o.VARIEDAD}
+    assert {*o.VARIEDAD} - {*o.OTRA_VEZ} == {"papa", "cebolla", "limon", "tomate", "zanahoria"}
 
 
 def _escribe(carpeta, filas):
@@ -56,15 +56,6 @@ def test_lee_la_suma_de_la_semana_y_el_precio_de_su_variedad(tmp_path):
     _escribe(tmp_path, [[serie, "lima-mayor", d, v + 900 * (d < o.DESDE), d] for d in dias for serie, v in (("emmsa-ingreso.ajo", 10), ("emmsa-precio.ajo.criollo", 4), ("emmsa-precio.ajo.otro", 99), ("emmsa-ingreso.ajo.criollo", 7))])
     (a,) = o.lee(tmp_path, ["ajo"]).values()
     assert len(a.llega) == len(a.precio) == 320 and {*a.llega} == {70.0} and {*a.precio} == {4.0} and a.dias_llega.shape == (320, 7)
-
-
-def test_lo_que_llega_de_los_demas_no_se_pierde_cuando_falta_uno():
-    """El tomate empieza después: hasta entonces, el promedio es de los otros."""
-    todos = mundo(4)
-    assert all(np.allclose(a.otros, b.otros, equal_nan=True) for a, b in zip(o.con_los_que_hay(todos, CAL), con_los_demas(todos, CAL)))
-    tarde = [*todos[:3], todos[3]._replace(llega=np.where(np.arange(SEMANAS) < 100, np.nan, todos[3].llega))]
-    sale, tres = o.con_los_que_hay(tarde, CAL)[0].otros, con_los_demas(todos[:3], CAL)[0].otros
-    assert np.allclose(sale[:100], tres[:100], equal_nan=True) and np.allclose(sale[110:], todos[0].otros[110:], equal_nan=True)
 
 
 def test_los_huecos_se_cierran_y_cada_caso_sigue_en_su_mes():
@@ -144,29 +135,30 @@ def test_antes_de_abrir_no_da_ninguna_cifra(cortado):
 # --- Lo que se decide -------------------------------------------------------------------------------------------------------
 
 def _r(cifra=Cifra(4.0, (2.8, 5.2), 0.01), **cambia):
-    return {"cifra": cifra, "sin paradas": cifra.sube, "sin lo de todos": Cifra(4.0, (2.5, 5.5)), "lunes y martes": Cifra(2.0, (-5, 9)), "las dos semanas de antes": Cifra(0.2, (-1, 1.4)), "sin cada": {"sin papa": 2.0}, **cambia}
+    return {"cifra": cifra, "sin paradas": cifra.sube, "sin lo de todos": Cifra(4.0, (2.5, 5.5)), "lunes y martes": Cifra(2.0, (-5, 9)), "las dos semanas de antes": Cifra(0.2, (-0.8, 1.2)), "sin cada": {"sin papa": 2.0}, **cambia}
 
 
 @pytest.mark.parametrize(("cifra", "dice"), [
-    (Cifra(4.0, (2.8, 5.2), 0.01), "se repite"), (Cifra(4.0, (2.8, 5.2), 0.026), "no alcanza"), (Cifra(4.0, (-0.1, 8.1), 0.01), "no alcanza"), (Cifra(1.5, (0.1, 2.9), 0.01), "la desmiente"),
-    (Cifra(1.6, (0.1, 3.1), 0.01), "no alcanza"), (Cifra(2.6, (1.1, 4.1), 0.01), "se repite"), (Cifra(2.0, (0.5, 3.5), 0.01), "no alcanza"), (Cifra(9.0, (8.0, 10.0), 0.01), "no alcanza")])
+    (Cifra(4.0, (2.8, 5.2), 0.01), "se repite"), (Cifra(4.0, (2.8, 5.2), 0.051), "no alcanza"), (Cifra(4.0, (-0.1, 8.1), 0.01), "no alcanza"), (Cifra(1.5, (0.1, 2.9), 0.01), "la desmiente"),
+    (Cifra(1.6, (0.1, 3.1), 0.01), "no alcanza"), (Cifra(3.4, (2.2, 4.6), 0.01), "se repite"), (Cifra(3.2, (2.0, 4.4), 0.01), "no alcanza"), (Cifra(9.0, (8.0, 10.0), 0.01), "no alcanza")])
 def test_se_repite_la_desmiente_o_no_alcanza(cifra, dice):
-    """Las dos caben si se apartan menos que los dos rangos juntos: con 1,5 y 1,4 de lado, 2,05 puntos."""
+    """Las dos caben si se apartan menos que la raíz de la suma de los cuadrados de sus lados: con 1,2 y 1,7, 2,08 puntos."""
     assert o.las_verduras(_r(cifra)) == dice
 
 
-def test_si_el_precio_ya_venia_subiendo_no_se_repite():
-    assert o.las_verduras(_r(**{"las dos semanas de antes": Cifra(1.4, (0.1, 2.7))})) == "no alcanza"
-    assert o.las_verduras(_r(**{"las dos semanas de antes": Cifra(1.2, (0.1, 2.3))})) == "se repite", "menos de un tercio de la cifra"
-    assert o.las_verduras(_r(**{"las dos semanas de antes": Cifra(1.5, (-0.1, 3.1))})) == "se repite", "no se distingue de cero"
+@pytest.mark.parametrize(("previas", "dice"), [
+    (Cifra(1.4, (0.1, 2.7)), "no alcanza"), (Cifra(1.2, (0.1, 2.3)), "se repite"), (Cifra(-1.4, (-2.7, -0.1)), "no alcanza"), (Cifra(0.0, (-1.3, 1.3)), "se repite"), (Cifra(0.0, (-1.4, 1.4)), "no alcanza")])
+def test_el_precio_no_venia_subiendo_y_se_alcanza_a_ver(previas, dice):
+    """Con una cifra de 4, hay que poder ver 1,33. Un cero con un rango más ancho que eso no dice nada, y no pasa."""
+    assert o.las_verduras(_r(**{"las dos semanas de antes": previas})) == dice
 
 
 def test_si_sale_de_las_semanas_paradas_no_se_repite():
     assert [o.las_verduras(_r(Cifra(4.2, (2.8, 5.6), 0.01), **{"sin paradas": v})) for v in (2.7, 2.9)] == ["no alcanza", "se repite"]
 
 
-@pytest.mark.parametrize(("cambia", "falla"), [
-    ({}, []), ({"cifra": Cifra(4.0, (1.9, 5.2), 0.01)}, ["piso"]), ({"sin lo de todos": Cifra(4.0, (1.9, 6.1))}, ["piso"]), ({"cifra": Cifra(4.0, (2.8, 5.2), 0.025)}, ["azar"]),
-    ({"las dos semanas de antes": Cifra(1.4, (0.1, 2.7))}, ["antes"]), ({"sin paradas": 2.6}, ["paradas"]), ({"lunes y martes": Cifra(1.9, (-5, 9))}, ["lunes y martes"]), ({"sin cada": {"sin papa": 1.9, "sin 2016-2017": 4.0}}, ["sin cada uno"])])
-def test_de_los_cinco_no_se_dice_nada_si_falla_una_sola(cambia, falla):
-    assert o.los_cinco(_r(**cambia)) == falla
+@pytest.mark.parametrize(("cifra", "numero"), [
+    (Cifra(5.4, (3.7, 7.1)), 3), (Cifra(9.0, (8.0, 10.0)), 3), (Cifra(3.0, (1.3, 4.7)), 2), (Cifra(1.5, (0.5, 2.5)), 1), (Cifra(4.0, (2.3, 5.7)), 2), (Cifra(5.4, (2.4, 8.4)), 3)])
+def test_el_numero_de_la_frase_baja_o_se_queda(cifra, numero):
+    """Con dos cuentas iguales de 1,7 de lado, el rango de las dos juntas es de 1,2: 5,4 menos 1,2, por 0,85, son 3,6. Con 5,4 y 3,0: 4,2 menos 1,2, por 0,85, son 2,5."""
+    assert o.el_numero(cifra) == numero
