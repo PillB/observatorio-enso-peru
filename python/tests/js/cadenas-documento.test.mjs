@@ -72,6 +72,14 @@ test('lo usual de cada semana y los días sueltos van al lado de la serie', () =
   for (const mal of [{ fecha: '2026-12-20' }, { valor: null }, { desde: 5 }, { desde: undefined }, { desde: -1 }]) falla('K2', sueltos({ ...dia, ...mal }), 'sueltos');
 });
 
+test('entre cuántas veces lo usual suele quedar un precio: dos números en orden, o null, y solo en un precio', () => {
+  const pon = (suele, grupo = 'precio') => (d) => { d.nodos.push({ ...nodo('otro', grupo), suele }); };
+  for (const bien of [undefined, null, [0.62, 1.55], [1.1, 1.1]]) assert.doesNotThrow(con(pon(bien)));
+  assert.doesNotThrow(con(pon([0.9, 1.4], 'consumo')));
+  for (const mal of [[1.55, 0.62], [0, 1.5], [-0.3, 1.5], [0.62], [0.62, 1, 1.55], [0.62, '1,55'], [null, 1.55]]) falla('K2', pon(mal), 'veces lo usual');
+  for (const grupo of ['abasto', 'clima']) falla('K2', pon([0.62, 1.55], grupo), 'veces lo usual');
+});
+
 test('el mayorista y el puesto van día por día, con el nombre de la variedad y solo en un puesto', () => {
   const pon = (visitas, grupo = 'consumo') => (d) => { d.nodos.push({ ...nodo('puesto', grupo), visitas }); };
   const dos = (cambia = {}) => ({ variedad: 'Una', mayor: [['2026-12-16', 1.5], ['2026-12-21', 1.6]], puesto: [['2026-12-18', 3]], ...cambia });

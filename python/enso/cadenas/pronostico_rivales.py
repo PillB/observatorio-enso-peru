@@ -58,25 +58,29 @@ def modelos() -> dict[str, Modelo]:
 
 # --- Correr ----------------------------------------------------------------------------------------------------------------
 
-def _archivo(corridas: Path, grupo: str, modelo: str) -> Path:
-    return corridas / f"{grupo}~{modelo}.pkl"
-
-
 def corre(carpeta: Path, corridas: Path, grupo: str, nombres: Sequence[str], procesos: int = 4) -> None:
     """Cada modelo en su archivo: si algo se detiene, lo hecho queda."""
     t, todos = tabla(carpeta), modelos()
-    corridas.mkdir(parents=True, exist_ok=True)
     for nombre in nombres or todos:
         c = banco.repite(t, {nombre: todos[nombre]}, banco.origenes(), pregunta(grupo), procesos)
-        _archivo(corridas, grupo, nombre).write_bytes(pickle.dumps(c))
-        print(f"{grupo} {nombre}: {len(c.fallas)} lunes sin respuesta", *{f.motivo for f in c.fallas[:3]})
+        guarda(corridas, grupo, nombre, c)
+
+
+def guarda(corridas: Path, grupo: str, nombre: str, c: banco.Corrida) -> None:
+    corridas.mkdir(parents=True, exist_ok=True)
+    (corridas / f"{grupo}~{nombre}.pkl").write_bytes(pickle.dumps(c))
+    print(f"{grupo} {nombre}: {len(c.fallas)} lunes sin respuesta", *{f.motivo for f in c.fallas[:3]})
+
+
+def lee(corridas: Path, grupo: str) -> banco.Corrida:
+    """Todo lo corrido de un grupo."""
+    return banco.une(*(pickle.loads(r.read_bytes()) for r in sorted(corridas.glob(f"{grupo}~*.pkl"))))  # noqa: S301 (las escribió ``guarda``)
 
 
 def junta(corridas: Path, grupo: str) -> banco.Corrida:
-    """Todo lo corrido de un grupo, con los promedios que se puedan sacar."""
-    hechas = {r.stem.split("~")[1]: pickle.loads(r.read_bytes()) for r in sorted(corridas.glob(f"{grupo}~*.pkl"))}  # noqa: S301 (las escribió ``corre``)
-    c = banco.une(*hechas.values())
-    for nombre, cuales in medias(list(hechas)).items():
+    """Y los promedios que se puedan sacar."""
+    c = lee(corridas, grupo)
+    for nombre, cuales in medias(list(c.modelos)).items():
         c = banco.promedia(c, nombre, cuales)
     return c
 
@@ -101,10 +105,10 @@ class Aporte(NamedTuple):
     ventaja: Ventaja
 
 
-def _con_rango(c: banco.Corrida, t: Tabla, grupo: str) -> banco.Corrida:
-    """Los precios, con un ancho para todos; las toneladas, con uno por alimento. Solo lunes con nota."""
+def con_rango(c: banco.Corrida, t: Tabla, grupo: str, suple: str) -> banco.Corrida:
+    """Donde uno calló va ``suple``. Los precios, con un ancho para todos; las toneladas, con uno por alimento. Solo lunes con nota."""
     corrige = que_corrige if grupo == "precio-mayor" else que_corrige_lo_propio
-    return banco.desde(corrige(banco.suple(c, banco.RIVAL[grupo]), t))
+    return banco.desde(corrige(banco.suple(c, suple), t))
 
 
 def aportes(c: banco.Corrida, n: banco.Notas) -> list[Aporte]:
@@ -120,7 +124,7 @@ def aportes(c: banco.Corrida, n: banco.Notas) -> list[Aporte]:
 
 def compara(carpeta: Path, corridas: Path, grupo: str, intentos: Path) -> None:
     t = tabla(carpeta).solo_de(pregunta(grupo).objetivos)  # poner notas no mira los demás alimentos
-    c = _con_rango(junta(corridas, grupo), t, grupo)
+    c = con_rango(junta(corridas, grupo), t, grupo, banco.RIVAL[grupo])
     n = banco.pon_notas(c, t)
     sufijo = banco.CORRIGE if grupo == "precio-mayor" else banco.PROPIO
     simples = [m + sufijo for m in (*BASES, *CLASICOS, "promedio-4") if m + sufijo in c.modelos]

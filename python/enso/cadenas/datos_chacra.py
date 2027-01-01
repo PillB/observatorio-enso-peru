@@ -9,14 +9,14 @@ Es el eslabón que va antes del mercado mayorista: con los dos precios se ve cu�
 capital: dos precios no se suman como dos superficies, y en la capital casi no se cosecha.
 
 Los boletines traen errores de armado. ``boletin`` no lee el cuadro que es de otro mes, aunque su título diga lo contrario. ``sin_errores`` quita, y dice cuáles son, los que
-solo se ven al poner las ediciones en fila: una región entera multiplicada por dos o tres, un precio suelto (papa a 12 soles en la chacra, en Cusco), y una columna del año
-anterior que no es la de ese mes.
+solo se ven al poner las ediciones en fila: una región entera multiplicada por dos o tres, un precio suelto (papa a 12 soles en la chacra, en Cusco), una columna del año
+anterior que no es la de ese mes, y una región que nadie midió y repite los precios del mes de antes.
 """
 
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from statistics import median
 from typing import Iterable, Iterator, NamedTuple
@@ -50,6 +50,11 @@ SALTO = 1.7
 SUELTO = 5.0
 #: La cifra de un año después cambia más de 10 % en a lo sumo 15 de cada 100 precios. La columna que no era de ese mes, en 59.
 CAMBIA, CAMBIAN = 0.10, 0.35
+
+
+#: Una región copió el mes anterior si repite, con sus cuatro decimales, la mitad de sus promedios y al menos cinco. Entre 2 179 regiones y meses buenos lo más fue uno repetido; en
+#: las 15 copiadas, de 5 a 21, y en todas menos una, todos. Pasó de febrero de 2020 a mayo de 2021.
+REPITE, REPETIDOS = 0.5, 5
 
 
 class Precio(NamedTuple):
@@ -163,6 +168,25 @@ def _sueltos(veces: Precios) -> Iterator[tuple[str, str]]:
     return (c for c, v in sorted(veces.items()) if v >= SUELTO * usual[c[0]])
 
 
+def _es_promedio(soles: float) -> bool:
+    """Con más de dos decimales salió de juntar varios informes. Un precio redondo puede repetirse de verdad: lo hace uno de cada cinco, también en la cifra de cierre."""
+    return round(soles, 2) != round(soles, 4)
+
+
+def _promedios(precios: Precios, claves: Iterable[tuple[str, str]]) -> Counter:
+    """Cuántos hay en cada región."""
+    return Counter(c[1] for c in claves if _es_promedio(precios[c]))
+
+
+def _repetidos(ahora: Precios, mes_antes: Precios) -> set[tuple[str, str]]:
+    """Los que solo repiten el mes anterior, en las regiones que copiaron. No son un precio que no se movió: nadie lo midió. Lo que la región sí cambió, queda."""
+    juntos = ahora.keys() & mes_antes.keys()
+    iguales = {c for c in juntos if ahora[c] == mes_antes[c]}
+    pares, suyos = _promedios(ahora, juntos), _promedios(ahora, iguales)
+    copiaron = {lugar for lugar, n in suyos.items() if n >= max(REPETIDOS, REPITE * pares[lugar])}
+    return {c for c in iguales if c[1] in copiaron}
+
+
 def _malos(ahora: Precios, antes: list[Precios], mes: str, primera: bool) -> tuple[set[tuple[str, str]], list[str]]:
     """Los precios que no se usan y por qué. Los sueltos se miran solo en la primera cifra: si un año después el MIDAGRI sigue diciendo lo mismo, lo está confirmando."""
     veces = _veces(ahora, antes)
@@ -173,18 +197,33 @@ def _malos(ahora: Precios, antes: list[Precios], mes: str, primera: bool) -> tup
     return {c for c in ahora if c[1] in regiones} | set(sueltos), avisos
 
 
+def _sin_malos(edicion: str, precios: list[Precio], meses: dict[str, Precios]) -> tuple[dict[str, Precios], list[str]]:
+    """Las dos columnas de una edición, la de hace un año y la suya."""
+    quedan, avisos = {}, []
+    for mes in (siguiente(edicion, -12), edicion):
+        suyos = _del_mes(precios, mes)
+        malos, dichos = _malos(suyos, _anteriores(meses, mes), mes, mes == edicion)
+        quedan[mes] = {c: v for c, v in suyos.items() if c not in malos}
+        avisos += [f"{edicion}: {d}" for d in dichos]
+    return quedan, avisos
+
+
+def _dice_copias(edicion: str, copias: set[tuple[str, str]]) -> list[str]:
+    cuantas = Counter(lugar for _, lugar in copias)
+    return [f"{edicion}: {lugar} repite {n} precios del mes anterior: nadie los midió; no se usan" for lugar, n in sorted(cuantas.items())]
+
+
 def sin_errores(boletines: dict[str, list[Precio]]) -> tuple[dict[str, list[Precio]], list[str]]:
     """Los boletines sin lo que está mal armado, y una línea por cada cosa que se quitó. Solo mira ediciones anteriores: el día que sale una se decide igual."""
     buenos: dict[str, list[Precio]] = {}
     avisos: list[str] = []
     meses: dict[str, Precios] = {}
+    crudos = {edicion: _del_mes(precios, edicion) for edicion, precios in boletines.items()}
     for edicion, precios in sorted(boletines.items()):
-        hace_un_anio, quedan = siguiente(edicion, -12), {}
-        for mes in (hace_un_anio, edicion):
-            suyos = _del_mes(precios, mes)
-            malos, dichos = _malos(suyos, _anteriores(meses, mes), mes, mes == edicion)
-            quedan[mes] = {c: v for c, v in suyos.items() if c not in malos}
-            avisos += [f"{edicion}: {d}" for d in dichos]
+        hace_un_anio, (quedan, dichos) = siguiente(edicion, -12), _sin_malos(edicion, precios, meses)
+        copias = _repetidos(crudos[edicion], crudos.get(siguiente(edicion, -1), {}))
+        quedan[edicion] = {c: v for c, v in quedan[edicion].items() if c not in copias}
+        avisos += dichos + _dice_copias(edicion, copias)
         if (cambian := _cambian(quedan[hace_un_anio], meses.get(hace_un_anio, {}))) > CAMBIAN:
             avisos.append(f"{edicion}: la columna de {hace_un_anio} no se parece a lo que se publicó ese mes ({cambian:.0%} cambia más de 10 %); no se usa")
             quedan[hace_un_anio] = {}

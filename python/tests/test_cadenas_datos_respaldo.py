@@ -181,6 +181,22 @@ def test_se_piden_solo_los_dias_que_hacen_falta(red):
     assert {str(f.fecha) for f in filas["siea-ingreso"]} == {"2026-12-30", "2026-12-31"}
 
 
+def test_la_pregunta_corta_no_baja_ningun_reporte_y_cambia_cuando_bajarlos_traeria_algo_mas(red):
+    """El del jueves 31 dice lo de ese día, que recién se cuenta el viernes. Y el viernes, feriado, no sale ninguno."""
+    cliente, pedidas, _ = red
+    miercoles, jueves, viernes, sabado = (respaldo.marca_boletin(cliente, date(2026, 12, 30), JUEVES + timedelta(days=n)) for n in range(-1, 3))
+    assert [u for u in pedidas if u.endswith(".pdf")] == [] and len(pedidas) == 8
+    assert [x.rsplit(", ", 1)[0] for x in (miercoles, jueves)] == ["3 reportes, sirven hasta el 2026-12-29", "4 reportes, sirven hasta el 2026-12-30"]
+    assert viernes == sabado == jueves.replace("2026-12-30", "2026-12-31")
+
+
+def test_la_pregunta_corta_cambia_si_reemplazan_un_reporte(red, monkeypatch):
+    antes = respaldo.marca_boletin(red[0], date(2026, 12, 30), JUEVES)
+    monkeypatch.setitem(globals(), "DICIEMBRE", DICIEMBRE.replace("file/11231/", "file/99931/"))
+    despues = respaldo.marca_boletin(red[0], date(2026, 12, 30), JUEVES)
+    assert despues != antes and despues.rsplit(", ", 1)[0] == antes.rsplit(", ", 1)[0]
+
+
 def test_sin_reportes_de_esos_dias_lo_dice_y_un_rechazo_no_se_insiste(red):
     cliente, pedidas, rotas = red
     with pytest.raises(FuenteCaida, match="no hay reportes"):
