@@ -77,6 +77,24 @@ Otra unidad en el SIEA, meses reescritos o una serie que falta los ve la junta (
 entra en el índice hasta que alguien rehaga lo fijo; su precio tampoco sale aparte. Y el diésel depende de un flujo que corre en la computadora de un colega (`docs/tablero/combustibles.md`): si se apaga, a
 los catorce días se detiene y lo dice.
 
+## Cuando la primera fuente calla
+
+Buscamos otra publicación oficial de cada cifra de la que depende la página, y la comparamos cifra por cifra antes de pensar en usarla. Leída el 1 de enero de 2027, con el nombre genérico del programa y sin
+pasar ninguna comprobación de las que piden ser una persona.
+
+| Cifra | Segunda fuente | Qué tan cerca está | Cuándo sale |
+|---|---|---|---|
+| Precio y toneladas del mercado mayorista | [Reporte del Gran Mercado](https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima), MIDAGRI: un PDF por día hábil. `tools.cadenas_respaldo.lee_boletin` | 6 181 de 6 184 precios iguales en 86 días de 2023 a 2026. Ya en series, los cinco alimentos de la página fueron iguales los 49 días de 2026 que se compararon | El mismo día, entre las 9:00 y las 17:00. Uno de cada cinco, con uno o más días de atraso |
+| Índice de precios de Lima | [Excel del INEI](https://www.inei.gob.pe/estadisticas/indice-tematico/price-indexes/), de donde lo copia el BCRP. `tools.cadenas_respaldo.lee_ipc` | 96 de 96 meses; uno difiere en el cuarto decimal | El primer día del mes que sigue |
+| Toneladas del Gran Mercado | [Su operador, EMMSA](https://rpdiarios.emmsa.com.pe/view/precios/precios.php), todos los días desde octubre de 2005 | En 96 días, 167 927 t de papa contra 167 914. **Su precio es otra encuesta:** se aparta 10 % en papa, 19 % en cebolla y 37 % en limón. No se mezcla con el del SIEA | El precio, antes de la una de la mañana; las toneladas, después |
+| Precio en el puesto | **Ninguna.** Ni el INEI, ni Indecopi, ni la municipalidad publican uno diario o semanal | — | El SIEA lo deja de traer en Lima casi todos los eneros: volvió el 20 en 2023, el 15 en 2025 y el 21 en 2026. Las otras ciudades volvieron entre el 3 y el 5 |
+
+**Lo que el reporte del MIDAGRI no da:** de dónde vino cada carga, las ciudades, lo que entra por otro mercado (arroz, aceite, casi toda la fruta) y el sábado. Del domingo da las toneladas y no el precio,
+porque sin el sábado no se sabe si es una copia. Un alimento sale solo si están todas las variedades que pesan en él: son 40.
+
+**Un respaldo que nadie prueba falla el día que hace falta.** `python -m tools.cadenas_respaldo --datos CARPETA` lee las dos segundas fuentes, las compara con la historia y termina con error si menos de 95 %
+de las cifras se parecen. Tarda medio minuto.
+
 ## Trampas de las fuentes
 
 | Fuente | Trampa | Qué se hace |
@@ -85,6 +103,8 @@ los catorce días se detiene y lo dice.
 | SIEA, precios | Casi todos los domingos y feriados repite los del día anterior | El día en que un mercado repite 95 % de sus precios no sale |
 | SIEA, ciudades | En enero de 2024 cambió los nombres de variedades | `RELEVOS` las une y descuenta lo que una cuesta de más que la otra |
 | SIEA, los envases | Un envase sin precio viene en 0 y baja el promedio | El 0 no cuenta |
+| Reporte del Gran Mercado, MIDAGRI | Le faltan variedades que sí pesan: olluco redondo, manzanilla, hierba luisa y maíces. El olluco saldría 28 % más bajo | Esos alimentos no salen de ahí |
+| Reporte del Gran Mercado, MIDAGRI | Si falta un renglón, el alimento parecería haber entrado en cero. El 16 de diciembre de 2026 el PDF pegó «acelga» al título | El renglón pegado se lee, y a un alimento incompleto le falta el día |
 | Defensoría | El archivo de octubre de 2025 trae el reporte de marzo de 2024. Desde septiembre de 2026 ya no hay lista con fechas | El mes sale de las fechas de sus filas; después de agosto no se inventa nada |
 | Boletín del COEN | Cambió de forma dos veces, y a veces mira un solo departamento | `miro` dice cuáles miró: de los demás no se escribe un cero |
 | Cuadro del MIMP | Deja en blanco los ceros: «Pasco 1 13 14» puede ser una vía interrumpida o una restringida | Se lee por la posición, y si sus sumas no dan no se usa (10 de 308) |
@@ -120,6 +140,7 @@ los catorce días se detiene y lo dice.
 * Emergencias después del 27 de octubre de 2026, y hectáreas dañadas después de abril. El portal del INDECI responde solo desde el Perú.
 * Los días en que cerró el mercado mayorista: su operador no los publica. En el SIEA tiene carga en 2 921 de los 2 922 días de 2019 a 2026.
 * Por dónde viajó cada carga, ni lo que se perdió en el camino.
+* Una segunda fuente del precio en el puesto.
 * Cuánto tardó de verdad en publicarse cada precio antes de diciembre de 2026.
 
 Las pruebas están en `python/tests/test_cadenas_datos*.py`, con pedazos de los boletines publicados en `python/tests/fixtures/cadenas`.
