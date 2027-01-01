@@ -297,4 +297,11 @@ parece a ningún año de antes, sobre todo la papa y la zanahoria: lo que se mid
 **Lo que no queda limpio.** Día por día, el precio sube 2,0 el día que falta y 0,7 el siguiente. Pero ya venía subiendo 0,4 tres días antes (0,1 a 0,7) y 0,7 el día anterior (−0,2 a 1,6): es lo que se vería si alguien ya sabía
 que venía poco. Es otra razón para no decir «efecto».
 
+**¿Se parece a lo que midieron otros?** Dos estudios, y ninguno es de Lima:
+
+* **Derrumbes en Colombia, 2013 a 2020** ([Nino, 2026](https://doi.org/10.1016/j.foodpol.2026.103051), leído solo el resumen). En una semana, el mercado que queda detrás del derrumbe recibe 2 a 3 % menos y paga 0,5 a 0,9 % más. Por cada 10 % menos, son
+  unos 2 a 4,5 %. Aquí, 3,2 a 6,0. Un derrumbe sí es una causa de afuera: eso dice que el tamaño es creíble, no que lo de Lima ya sea un efecto.
+* **Tifones en Taiwán, 66 verduras día por día** ([Yu, McCarl y Zhu, 2022](https://jiandazhu.github.io/doc/Typhoon.pdf)). Con los tifones que se anunciaron y nunca llegaron, el precio subió 3,8 % y no faltó nada. Es el enredo que
+  aquí no se puede separar, medido.
+
 **Lo que se paga.** 2026 queda gastado para esta pregunta. Y es un promedio de 25: van de 0,1 (camote) a 12,4 (apio), y la cifra de una sola no se publica.
