@@ -1,0 +1,136 @@
+// «Del mar a la gente»: cada tubo sale de una caja y llega a otra, lo que solo alguien dice se ve más débil que lo medido, y la cadena se arma con las cajas que haya. Las cifras son inventadas.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
+const [{ alTocarCaja, pagina }, M, D, V, { QUIETO }] = await Promise.all(['arrastre', 'arrastre-modelo', 'arrastre-dice', 'arrastre-vistas', 'dura'].map(de));
+const { arrastre: [PIEZA] } = JSON.parse(readFileSync(new URL('../fixtures/cadenas/arrastre.json', import.meta.url), 'utf8')), HOY = '2027-01-01';
+const hace = (pieza = PIEZA, hoy = HOY) => M.prepara({ arrastre: [pieza] }, hoy), m = hace();
+/** La misma pieza con otra cosa en una caja. */
+const con = (id, mas) => ({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === id ? { ...c, ...mas } : c)) });
+const MIDE = { letra: 16, ancha: true, sobra: 0, quieto: true }, FONO = { ...MIDE, ancha: false };
+const ver = (caja = null, { mide = MIDE, dura = {}, x = m } = {}) => String(pagina({ arrastre: x, dura: { ...QUIETO, caja, ...dura } }, mide));
+const limpio = (x) => String(x).replace(/<[^>]+>/g, '').replace(/ \(se abre en otra pestaña\)/g, '').replace(/[\s\u00a0]+/g, ' ').trim();
+const trozo = (h, clase) => limpio(h.match(new RegExp(`<(\\w+)[^>]*class="[^"]*${clase}[^"]*"[^>]*>([\\s\\S]*?)</\\1>`))?.[2] ?? '');
+const boton = (h, id) => h.match(new RegExp(`<button[^>]*data-caja="${id}"[\\s\\S]*?</button>`))?.[0] ?? '';
+const mitad = (h, titulo) => limpio(h.match(new RegExp(`<h3>${titulo}</h3>([\\s\\S]*?)</ul>`))?.[1].replace(/<\/li>/g, ' | ') ?? '');
+/** Cada tubo del dibujo: su clase, su grosor si lo lleva, y sus puntos. */
+const tubos = (h) => [...h.matchAll(/<path class="(arr-tubo[^"]*)" d="([^"]+)"(?: stroke-width="([\d.]+)")?/g)].map(([, clase, d, g]) => ({ clase, d, g: g ? Number(g) : null }));
+const cuantos = (h, clase) => tubos(h).filter((t) => t.clase.split(' ').includes(clase)).length;
+
+test('lo primero que se lee es cuánto le quitaría a la economía y cuánto le quitó la otra vez, y después qué se recupera al final', () => {
+  assert.equal(trozo(ver(), 'cad-respuesta'), 'Le quitaría a la economía entre 1,1 y 1,9 puntos en 2027. En 1998 fueron 2.');
+  assert.equal(trozo(ver(), 'cad-segunda'), 'Lo último en recuperarse sería la fruta para exportar, en 2028, según el IDE.');
+  assert.equal(trozo(ver(), 'arr-quienes'), 'Lo que ya publicaron un banco y un comité de ejemplo.');
+  const uno = hace(con('pbi', { otrosEsperado: [], antes: undefined })); assert.equal(trozo(ver(null, { x: uno }), 'cad-respuesta'), 'Le quitaría a la economía 1,1 puntos en 2027.');
+  assert.equal(trozo(ver(null, { x: hace({ ...PIEZA, quienes: undefined, cajas: PIEZA.cajas.map(({ vuelve, ...c }) => c) }) }), 'cad-segunda'), '');
+});
+
+test('una cifra de este año se va el día en que su fuente publica la siguiente: la caja queda con lo que pasó, y con menos de seis vivas no hay cadena', () => {
+  const [antes, luego] = ['2027-03-17', '2027-03-18'].map((d) => hace(PIEZA, d)); // ese día vence el banco: pesca, campo, fábricas y economía
+  assert.deepEqual([antes, luego].map((x) => x && Boolean(x.cajas.get('comida').esperado)), [true, null]);
+  const solo = hace(con('comida', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'comida').esperado, vence: { fecha: HOY } } })), campo = boton(ver('comida', { x: solo }), 'comida');
+  assert.doesNotMatch(campo, /2027/); assert.match(limpio(campo), /2023 −3,5$/); assert.match(limpio(ver('comida', { x: solo })), /El campo bajó 3,5 % en 2023\./);
+  const pbi = hace(con('pbi', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'pbi').esperado, vence: { fecha: HOY } } })), h = ver(null, { x: pbi });
+  assert.equal(trozo(h, 'cad-respuesta'), 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.'); assert.deepEqual([cuantos(h, 'arr-medida'), (h.match(/<li><svg viewBox="0 0 100/g) ?? []).length], [0, 2]); // sin la cuenta de este año, ni tubos a la medida ni su dibujo
+  assert.deepEqual([hace({ ...PIEZA, cajas: PIEZA.cajas.slice(0, 6) }) !== null, hace({ ...PIEZA, cajas: PIEZA.cajas.slice(0, 5) }), M.prepara({}, HOY), M.prepara({ arrastre: [] }, HOY)], [true, null, null, null]);
+});
+
+test('la cadena se arma con las cajas que haya: si una se va, se van sus flechas; una que no se conoce también se dibuja', () => {
+  const sin = hace({ ...PIEZA, cajas: PIEZA.cajas.filter((c) => c.id !== 'pesca') }); assert.ok(sin.flechas.every((f) => f.de !== 'pesca' && f.a !== 'pesca')); assert.doesNotMatch(ver(null, { x: sin }), /data-caja="pesca"|undefined|NaN/);
+  const nueva = hace({ ...PIEZA, cajas: [...PIEZA.cajas, { id: 'luz', columna: 3, nombre: 'Luz', unidad: 'horas', dice: 'Habría menos luz.', antes: { valor: 3, cuando: '1998', quien: 'x', url: 'https://example.org/luz' }, fuentes: [] }], flechas: [...PIEZA.flechas, { de: 'lluvia', a: 'luz', clase: 'medido', texto: 'x', quien: 'x', url: 'https://example.org/luz' }] });
+  assert.match(boton(ver(null, { x: nueva }), 'luz'), />Luz</); assert.equal(tubos(ver(null, { x: nueva })).length, tubos(ver()).length + 1);
+});
+
+test('lo medido, lo de un estudio, lo que va junto y lo que solo alguien dice se dibujan distinto, y la clave trae solo lo que hay', () => {
+  const h = ver(), flechas = m.flechas.filter((f) => f.a !== 'pbi'), de = (c) => flechas.filter((f) => f.clase === c).length;
+  assert.deepEqual(['medido', 'estudio', 'lo-dice', 'van-juntos'].map((c) => cuantos(h, `arr-${c}`)), ['medido', 'estudio', 'lo dice', 'van juntos'].map(de)); assert.equal((h.match(/class="arr-hueco"/g) ?? []).length, de('estudio'));
+  assert.equal((h.match(/class="arr-punta/g) ?? []).length, flechas.length - 1); assert.doesNotMatch(h, /arr-punta[^"]*arr-van-juntos/); // una línea sin punta no dice hacia dónde
+  assert.equal(trozo(h, 'arr-clave'), 'con datos o cuenta publicadaun estudiovan juntos, sin decir que uno traiga al otroalguien lo dice, sin contarlomás grueso, más le quita a la economía');
+  const sin = ver(null, { x: hace({ ...PIEZA, flechas: PIEZA.flechas.filter((f) => !['estudio', 'cuenta'].includes(f.clase)) }) }); assert.match(trozo(sin, 'arr-clave'), /^con datosvan juntos/);
+});
+
+test('los tubos que entran a la economía van a la medida, cada uno con su color, y con los demás sectores suman lo que dice la cuenta', () => {
+  for (const mide of [MIDE, FONO]) {
+    const l = tubos(ver(null, { mide })).filter((t) => t.clase.includes('arr-medida')), g = Object.fromEntries(l.map((t) => [t.clase.match(/arr-c-(\w+)/)[1], t.g]));
+    assert.deepEqual(g, { campo: 12, pesca: 6, fabricas: 9, otros: 6 }); assert.equal(Object.values(g).reduce((a, b) => a + b), 1.1 * 30);
+  }
+  const sinPesca = tubos(ver(null, { x: hace({ ...PIEZA, cajas: PIEZA.cajas.filter((c) => c.id !== 'pesca') }) })).filter((t) => t.g).map((t) => t.clase.match(/arr-c-(\w+)/)[1]); assert.deepEqual(sinPesca, ['campo', 'fabricas', 'otros']); // el color es el de la caja de donde sale
+  assert.match(ver(), />los demás sectores<\/text>/);
+  const tomas = ver().match(/class="arr-entradas"[\s\S]*?<\/ol>/)[0]; assert.deepEqual([...tomas.matchAll(/aria-label="([^"]+)"/g)].map(([, x]) => x), ['1998: el campo, 0,2; la pesca, 0,4; las fábricas, 0,9; lo demás, 0,5', '2023: el campo, 0,3; la pesca, 0,1; las fábricas, 0,3; lo demás, 0,4', '2027: el campo, 0,4; la pesca, 0,2; las fábricas, 0,3; lo demás, 0,2']);
+  assert.deepEqual([...tomas.matchAll(/<b>([^<]+)<\/b><span>(\d+)( <small>se espera)?/g)].map(([, v, ano, x]) => [v, ano, Boolean(x)]), [['2', '1998', false], ['1,1', '2023', false], ['1,1', '2027', true]]);
+});
+
+/** Las cajas y los tubos donde caen: ``avance``, hacia dónde va la cadena; de ``de`` a ``a``, lo que ocupa a lo largo de su columna. */
+function enSuSitio(mide) {
+  const k = V.medidas(m, mide), { tubos: l, donde } = M.sitios(m, { todo: k.todo, cajaDe: k.cajaDe, paso: k.paso, fondo: mide.ancha ? k.fondo : (k.fondo * 16 * 100) / k.alto });
+  return { todo: k.todo, l, cajas: [...m.cajas.keys()].map((id) => { const { avance, medio, mide: q } = donde(id); return { id, avance, de: medio - q / 2, a: medio + q / 2 }; }) };
+}
+const dentro = (v, { de, a }) => v > de && v < a, cerca = (v, { de, a }) => Math.min(Math.abs(v - de), Math.abs(v - a)) < 0.01;
+test('ninguna caja pisa a otra ni se sale del dibujo', () => {
+  for (const { todo, cajas } of [MIDE, FONO].map(enSuSitio)) {
+    assert.deepEqual(cajas.filter((x) => x.de < -0.01 || x.a > todo + 0.01).map((x) => x.id), []);
+    assert.deepEqual(cajas.flatMap((x) => cajas.filter((y) => x.id < y.id && x.avance[0] === y.avance[0] && x.a > y.de && y.a > x.de).map((y) => `${x.id} y ${y.id}`)), []);
+  }
+});
+test('cada tubo sale del borde de una caja y llega al de otra, y ninguno atraviesa una tercera', () => {
+  for (const { l, cajas } of [MIDE, FONO].map(enSuSitio)) {
+    const caja = (id) => cajas.find((x) => x.id === id), toca = ([x, y]) => cajas.filter((c) => x > c.avance[0] - 0.01 && x < c.avance[1] + 0.01 && dentro(y, c)).map((c) => c.id);
+    for (const { f, l: puntos } of l.filter((t) => !t.parado)) { const [p, q] = [puntos[0], puntos.at(-1)]; assert.deepEqual([p[0], q[0], dentro(p[1], caja(f.de)), dentro(q[1], caja(f.a)), puntos.slice(1, -1).flatMap(toca)], [caja(f.de).avance[1], caja(f.a).avance[0], true, true, []], `${f.de} a ${f.a}`); }
+    const enMedio = ({ l: [[x, p], [, q]] }) => cajas.filter((c) => x > c.avance[0] && x < c.avance[1] && dentro((c.de + c.a) / 2, { de: Math.min(p, q), a: Math.max(p, q) })).map((c) => c.id);
+    const derechos = l.filter((t) => t.parado); assert.deepEqual(derechos.flatMap(enMedio), []); assert.deepEqual(derechos.map(({ f, l: [p, q] }) => [f.de, f.a, cerca(p[1], caja(f.de)) && cerca(q[1], caja(f.a))]), [['agroexport', 'comida', true], ['combustible', 'precios', true]]); // las dos que están en la misma columna, juntas
+  }
+});
+
+test('los tubos casi no se cruzan: con estas flechas, una sola vez', () => {
+  const pasos = enSuSitio(MIDE).l.filter((t) => !t.parado).flatMap(({ l }) => l.slice(1).map((q, i) => [l[i], q]).filter(([p, q]) => q[0] - p[0] < 15)), cruza = ([p, q], [r, s]) => p[0] === r[0] && (p[1] - r[1]) * (q[1] - s[1]) < 0;
+  assert.equal(pasos.flatMap((a, i) => pasos.slice(i + 1).filter((b) => cruza(a, b))).length, 1);
+});
+
+test('al tocar una caja queda encendido su camino entero, de los dos lados; tocarla otra vez la suelta', () => {
+  const lejos = (h) => [...h.matchAll(/arr-caja [^"]*arr-lejos[^"]*" data-caja="(\w+)"/g)].map(([, id]) => id), h = ver('agroexport');
+  assert.deepEqual(lejos(ver()), []); assert.deepEqual(lejos(h), ['lluvia', 'pesca', 'salud', 'caminos', 'industria', 'combustible']); assert.match(boton(h, 'agroexport'), /aria-pressed="true"/);
+  const vivos = tubos(h).filter((t) => !t.clase.includes('arr-lejos')); assert.equal(vivos.length, 6 + 1); // del mar al calor, a la fruta, al campo, y de ahí al precio, a la pobreza y a la economía, que lleva también lo demás
+  assert.ok(tubos(ver('caminos')).filter((t) => t.clase.includes('arr-medida')).every((t) => t.clase.includes('arr-lejos'))); // las carreteras no llegan a esa cuenta
+  const e = { dura: { ...QUIETO, caja: null } }; let pintado = 0; const pinta = () => { pintado += 1; }; alTocarCaja(e, 'pesca', pinta); assert.equal(e.dura.caja, 'pesca'); alTocarCaja(e, 'pesca', pinta); assert.deepEqual([e.dura.caja, pintado], [null, 2]);
+  assert.equal(ver('no-esta'), ver()); // la dirección de una caja que ya se fue abre la cadena entera
+});
+
+test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega y a dónde lleva', () => {
+  const pesca = limpio(ver('pesca')); assert.match(pesca, /La pesca bajaría\.Mejoraría en mayo o junio, según las empresas; en la segunda mitad del año, según el IDE\./);
+  assert.equal(mitad(ver('pesca'), 'A dónde lleva'), 'Fábricas. Según un banco de ejemplo, sin pescado paran las plantas (alguien lo dice, sin contarlo) | Economía. Cuando cae la pesca, el país crece menos (cuenta publicada) |');
+  assert.equal(mitad(ver('salud'), 'De dónde le llega'), 'Lluvia en el norte y Calor en la ciudad. Después de lluvia y calor hay más dengue (un estudio) |'); // dos tubos, una sola frase
+  assert.equal(tubos(ver('salud')).filter((t) => t.clase.includes('arr-estudio') && !t.clase.includes('arr-lejos')).length, 3); assert.equal(mitad(ver('mar'), 'De dónde le llega'), '');
+  const anos = (id) => [...ver(id).match(/class="arr-historia"[\s\S]*?<\/ul>/)[0].matchAll(/<li><span>([^<]+)<\/span><span><svg[\s\S]*?<\/svg>(?:<b>)?([^<]+)</g)].map(([, a, v]) => `${a}: ${v}`);
+  assert.deepEqual([anos('pesca'), anos('agroexport'), anos('mar')], [['1983: −0,5', '1998: −0,4', '2027: −0,2'], ['2023: −5', '2024: −10', '2027: −20'], ['1997-98: 5', '2026-27: 9']]);
+  const fruta = ver('agroexport').match(/<h4>[\s\S]*?<\/ul>/)[0]; assert.equal(limpio(fruta.replace(/<\/li>/g, ' | ')), 'Si El Niño durara más % en dólares, contra 2026lo que se espera−6 | si durara más−15 |'); assert.doesNotMatch(ver('pesca'), /<h4>/);
+  const fuel = ver('combustible'); assert.match(boton(fuel, 'combustible'), /arr-afuera/); assert.doesNotMatch(fuel, /NaN|Infinity|undefined|null|<small><\/small>|class="arr-historia"/); assert.match(limpio(fuel), /El diésel subió en 2026\./); // viene de fuera, sin cifra
+});
+
+test('un rango va siempre entero, también cuando un banco dice que baja y otro que sube', () => {
+  const dice = (id) => D.seEspera(m.cajas.get(id)); assert.deepEqual(['salud', 'comida', 'pbi', 'calor', 'pesca'].map(dice), ['de 1000 a 5000', 'de −4 a 1,5', 'de −1,1 a −1,9', 'más de 40', '−0,2']);
+  const barras = (id) => [...boton(ver(), id).matchAll(/arr-espera( arr-hasta)?" width="([\d.]+)%"/g)].map(([, , w]) => Number(w)); assert.deepEqual([barras('salud'), barras('comida'), barras('pesca')], [[100, 20], [100, 0], [50, 50]]); // lo seguro, lleno; hasta dónde podría llegar, más claro
+});
+
+test('en un teléfono cada caja lleva una palabra, y sus cifras se oyen; con la pantalla ancha, las lleva escritas', () => {
+  assert.equal(limpio(boton(ver(null, { mide: FONO }), 'agroexport')), 'Fruta'); assert.match(boton(ver(null, { mide: FONO }), 'agroexport'), /aria-label="Fruta\. Fruta y verdura de ejemplo para vender afuera, % de toneladas contra lo esperado; 2027, −20; 2024, −10"/);
+  assert.equal(limpio(boton(ver(), 'agroexport')), 'Fruta para exportar% de toneladas contra lo esperado2027 −202024 −10'); assert.equal(limpio(boton(ver(), 'comida')).startsWith('Producción del campo%'), true); // el nombre entero, si cabe
+});
+
+test('al contar cómo baja, cada columna espera entera antes de que se llenen los tubos, y al final no queda nada tapado', () => {
+  const ver2 = (hasta, mide = MIDE) => ver(null, { mide, dura: { hasta, corre: hasta < 12 } }).match(/class="arr-velo"[^>]*><rect ([xy])="([\d.]+)%"/)?.slice(1) ?? null, va = Array.from({ length: 121 }, (_, i) => V.frente(i / 120, 5, 15));
+  assert.ok(va.every((v, i) => !i || v >= va[i - 1])); assert.deepEqual([va[0], va.at(-1)], [15, 100]); assert.deepEqual([ver2(0)[0], ver2(0, FONO)[0], ver2(11.9)[0], ver2(12)], ['x', 'y', 'x', null]);
+  for (const k of [0, 1, 2, 3, 4]) { const fin = k * (15 + 25 / 4) + 15; assert.ok(va.filter((v) => Math.abs(v - fin) < 1e-9).length >= 10, `columna ${k}`); }
+  assert.match(ver(null, { mide: { ...MIDE, quieto: false } }), /▶ Ver cómo baja/); assert.doesNotMatch(ver(), /Ver cómo baja/);
+});
+
+test('todo lo dibujado está en la tabla con su fuente, y debajo van las de la caja que se mira y cuántas más hay', () => {
+  const [cajas, flechas] = [...ver().matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].map(([, x]) => x.match(/<tr>[\s\S]*?<\/tr>/g)); assert.deepEqual([cajas.length, flechas.length], [PIEZA.cajas.length, PIEZA.flechas.length]);
+  assert.equal(limpio(cajas.find((x) => x.includes('Carreteras'))), 'Carreteras destruidas, kms/d1998: 700. Ministerio de ejemplo'); assert.ok(flechas.every((x, i) => /<a href/.test(x) && x.includes(PIEZA.flechas[i].quien))); assert.match(limpio(flechas.find((x) => x.includes('dengue'))), /^Lluvia en el norte y Calor en la ciudadCasos de dengue/);
+  const todas = new Set([...PIEZA.cajas.flatMap((c) => c.fuentes), ...PIEZA.flechas].map((x) => x.url)).size; assert.equal(trozo(ver('salud'), 'tb-nota'), `Fuentes: Un médico de ejemplo; Ministerio de ejemplo, y ${todas - 2} más en la tabla.`);
+});
+
+test('quién lo dice va en corto: la sigla si la trae, o el nombre sin el diario en que salió', () => {
+  assert.deepEqual(['Instituto de ejemplo (IDE), para un diario', 'ENFEN, comunicado 1', 'BBVA Research, en un diario', 'Banco Mundial'].map(D.enSiglas), ['el IDE', 'el ENFEN', 'el BBVA', 'Banco Mundial']);
+});
