@@ -1,0 +1,44 @@
+{
+ "ultimos": [
+  {
+   "caja": "comida",
+   "valor": -9.7,
+   "unidad": "% contra un año antes",
+   "mes": "2026-10",
+   "que": "Todo el campo",
+   "quien": "INEI",
+   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
+   "vence": "2027-01-31"
+  },
+  {
+   "caja": "pesca",
+   "valor": -28.7,
+   "unidad": "% contra un año antes",
+   "mes": "2026-10",
+   "que": "Pesca",
+   "quien": "INEI",
+   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
+   "vence": "2027-01-31"
+  },
+  {
+   "caja": "industria",
+   "valor": -13.7,
+   "unidad": "% contra un año antes",
+   "mes": "2026-10",
+   "que": "Industria que procesa pescado, azúcar, metales y petróleo",
+   "quien": "INEI",
+   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
+   "vence": "2027-01-31"
+  },
+  {
+   "caja": "pbi",
+   "valor": 1.6,
+   "unidad": "% contra un año antes",
+   "mes": "2026-10",
+   "que": "Todo el país",
+   "quien": "INEI",
+   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
+   "vence": "2027-01-31"
+  }
+ ]
+}
