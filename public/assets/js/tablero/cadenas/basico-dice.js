@@ -28,7 +28,7 @@ export function titular(m, x) {
 export function segunda({ con }) {
   const suben = con.filter(subio), fuera = con.filter(({ ya }) => deMas(ya)).length;
   if (!suben.length) return '';
-  return `Subió en ${suben.length === con.length ? enTodos(con) : `${suben.length} de los ${con.length} lugares con precio`}${fuera ? `; en ${fuera === con.length ? 'todos' : fuera}, más de lo ordinario` : ''}.`;
+  return `Subió en ${suben.length === con.length ? `${lugares(con)}, ${con.length > 1 ? 'todos los que tienen' : 'el único con'} precio` : `${suben.length} de los ${con.length} lugares con precio`}${fuera ? `; en ${fuera === con.length ? 'todos' : fuera}, más de lo ordinario` : ''}.`;
 }
 /** Por qué un departamento no dice lo que viene, si es algo que le pasa a sus precios. */
 export function calla({ motivo }) {

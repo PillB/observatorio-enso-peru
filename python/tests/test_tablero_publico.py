@@ -469,8 +469,9 @@ def rama_con_basicos(route):
     dias = {"desde": lunes.isoformat(), "hasta": (lunes + timedelta(days=27)).isoformat(), "vale": (lunes + timedelta(days=8)).isoformat()}
     cambio = {"p05": -12.0, "p10": -10.0, "p25": -4.0, "p50": 1.0, "p75": 5.0, "p90": 9.0, "p95": 12.0}
     acierto = {"origenes": 150, "cobertura80": 80.0, "anchoMayor": 40, "mejora": 9.9, "li95": 5.8, "contra": "ultimo+propio"}
+    ya = {"desde": (lunes - timedelta(days=28)).isoformat(), "hasta": (lunes - timedelta(days=1)).isoformat()}
     base = {"modelo": "arboles+propio", "clase": "modelo", **dias, "acierto": acierto}
-    dicen = [{"departamento": c, "nombre": n, **base, "cambio": cambio, "publicable": True, "firma": "Ejemplo"} for c, n in (("15", "Lima"), ("07", "Callao"), ("09", "Huancavelica"))]
+    dicen = [{"departamento": c, "nombre": n, **base, "cambio": cambio, "publicable": True, "firma": "Ejemplo", "yaCambio": {**ya, "pct": p, "usual": [-3.0, 4.0]}} for c, n, p in (("15", "Lima", 6.1), ("07", "Callao", 2.0), ("09", "Huancavelica", 14.3))]
     callan = [{"departamento": "10", "nombre": "Huánuco", **base, "cambio": None, "publicable": False, "motivo": "su último precio es del 2026-12-18"}]
     route.fulfill(json={**d, "basicos": [*dicen, *callan]})
 
@@ -481,6 +482,7 @@ def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
     page.get_by_role("button", name="Comer lo básico").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en Huancavelica", "6\u00a0% en Lima"]
     page.locator(".bas-fila", has_text="Huánuco").click()
     assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
     page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")

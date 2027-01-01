@@ -97,10 +97,10 @@ test('el titular dice el que más subió y Lima', () => {
   assert.equal(t(...sinYa(TODOS)), 'En Lima, comer lo básico costaría de 10 % menos a 10 % más en las próximas cuatro semanas que en las cuatro que terminaron.');
 });
 
-test('en cuántos subió: nunca «todos» si de alguno no hay precio o no subió', () => {
+test('en cuántos subió: los que no tienen precio no cuentan, y nunca «todos» si alguno no subió', () => {
   const s = (...l) => segunda(prepara({ basicos: l })), con = (x, pct) => ({ ...x, yaCambio: ya(pct) });
-  assert.deepEqual([s(PIURA, LIMA, CALLAO), s(PIURA, LIMA), s(PIURA, con(LIMA, 0), CALLAO)], ['Subió en los 2 departamentos y el Callao; en 2, más de lo ordinario.', 'Subió en los 2 departamentos; en todos, más de lo ordinario.', 'Subió en 2 de los 3 lugares con precio; en 1, más de lo ordinario.']);
-  assert.deepEqual([s(CALLAO, con(LIMA, 1)), s(con(LIMA, -2)), s(...sinYa(TODOS))], ['Subió en 1 departamento y el Callao.', '', '']);
+  assert.deepEqual([s(PIURA, LIMA, CALLAO), s(PIURA, LIMA), s(PIURA, con(LIMA, 0), CALLAO)], ['Subió en 2 departamentos y el Callao, todos los que tienen precio; en 2, más de lo ordinario.', 'Subió en 2 departamentos, todos los que tienen precio; en todos, más de lo ordinario.', 'Subió en 2 de los 3 lugares con precio; en 1, más de lo ordinario.']);
+  assert.deepEqual([s(CALLAO, con(LIMA, 1)), s(CALLAO), s(con(LIMA, -2)), s(...sinYa(TODOS))], ['Subió en 1 departamento y el Callao, todos los que tienen precio.', 'Subió en el Callao, el único con precio.', '', '']);
 });
 
 test('lo que ya pasó va siempre con las fechas de sus cuatro semanas', () => {
