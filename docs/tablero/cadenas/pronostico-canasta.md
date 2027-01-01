@@ -1,6 +1,6 @@
 # En qué departamentos subiría más lo básico en las próximas cuatro semanas
 
-**Estado, 1 de enero de 2027: receta escrita antes de poner una sola nota.** Se miraron las semanas de 2019 a 2021 y ninguna de 2022 en adelante.
+**Estado, 1 de enero de 2027: primera ronda con nota; nadie cumple todo. Segunda ronda escrita, sin correr.** La receta se escribió antes de la primera nota, con solo las semanas de 2019 a 2021.
 
 ## La pregunta
 
@@ -45,3 +45,37 @@ Lo mismo que en el [precio del puesto](pronostico-consumo.md): 5 % menos pérdid
 * `lineal` y `junta`, de 2 a 8 % mejor que `ultimo`, porque aprenden cuánto de ese impulso se queda. `arboles`, igual o peor.
 * El mayorista de Lima ayuda poco: la mayor parte pasa la misma semana.
 * En la crisis de 2022 y 2023 (bloqueos, lluvias) el rango quedará corto en algunas semanas.
+
+## Primera ronda: 104 lunes de 2022 y 2023, 1918 casos
+
+Pérdida contra `ultimo`, que es la mejor regla simple, con su intervalo de 95 %. Lo que contuvo el rango de 80 % se da con todos juntos y en el peor departamento.
+
+| | Menos pérdida | Contuvo 80 % | Peor departamento |
+|---|---|---|---|
+| `arboles` | **6,9 %** [2,4 a 12,1] | 76,3 | Piura, 63,5 |
+| `junta` | **6,4 %** [3,5 a 9,7] | 76,6 | Piura, 67,3 |
+| `junta-sin-mayorista` | 3,4 % [0,1 a 6,5] | 76,1 | Cajamarca, 66,3 |
+| `arboles-sin-mayorista` | 1,9 % [−3,1 a 7,1] | 75,1 | Piura, 66,3 |
+| `lineal` | 1,5 % [−5,5 a 8,2] | 75,6 | Cajamarca, 65,4 |
+| `ultimo` | la regla | 77,2 | Cajamarca, 67,3 |
+| `lineal-sin-mayorista` | −1,6 % [−9,0 a 5,0] | 75,4 | Cajamarca, 65,4 |
+| `nada` | −6,1 % [−12,3 a −0,3] | 77,5 | Callao, 71,1 |
+
+* **Por la regla escrita, no gana nadie.** `arboles` y `junta` aciertan más, pero en algún departamento su rango contiene menos de 70 de cada 100. `ultimo` tampoco cumple; solo `nada`.
+* **El mayorista de Lima sí ayuda,** y se esperaba que casi no: con él, `arboles` y `junta` fallan menos que sin él.
+* **La probabilidad de pasar de 5 % no sirve todavía.** Pasó en 233 casos de 1918, 12 de cada 100, contra 6 en 2019 a 2021. Contra decir siempre la frecuencia conocida, `junta` mejora 1,6 %
+  [−16,4 a 11,5]: no se distingue de cero. La de 10 % (40 casos) sale peor que la frecuencia.
+
+## Segunda ronda, escrita antes de correrla
+
+Dos cambios, y nada más. Los modelos y lo que miran quedan igual.
+
+1. **Un ancho por departamento** (`+propio`), como en las toneladas. El ancho común deja corto a Piura, que se mueve distinto, y largo a otros. Van los dos, `+corrige` y `+propio`.
+2. **La probabilidad no se detiene en 5 %.** Más allá del último cuantil seguía diciendo 5 %, aunque el corte quedara lejísimos. Ahora se apaga a la mitad cada vez que avanza lo que hay entre los
+   dos últimos cuantiles.
+
+**Qué espero.** El peor departamento sube a 72 o más. La pérdida casi no cambia, o empeora hasta 1 %, porque cada ancho aprende de pocos casos. La probabilidad de 10 % mejora y queda cerca de la frecuencia; la de
+5 % casi no cambia, y lo más probable es que siga sin ganar.
+
+**Lo que puede salir mal por azar.** Las ventanas de cuatro semanas se pisan: 104 lunes valen por unos 26. Un rango perfecto de 80 %, medido así, se mueve unos 8 puntos en cada departamento, y con 19
+departamentos es casi seguro que alguno caiga fuera de 70 a 90. La regla no se cambia después de ver la nota: se avisa a la validación, que decide.

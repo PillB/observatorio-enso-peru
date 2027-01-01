@@ -204,10 +204,17 @@ def test_con_poca_historia_lo_dice():
 
 def test_la_probabilidad_se_lee_de_los_cuantiles():
     niveles = canasta.pregunta().niveles
-    medio, bajo, alto = (np.array([c + (n - 0.5) for n in niveles]) for c in (105.0, 90.0, 120.0))
-    assert canasta.pasa(medio, niveles, 5) == pytest.approx(0.5)
-    assert canasta.pasa(bajo, niveles, 5) == pytest.approx(1 - max(niveles)) and canasta.pasa(alto, niveles, 5) == pytest.approx(1 - min(niveles))
+    medio, alto = (100 * np.exp(c + 0.1 * (np.array(niveles) - 0.5)) for c in (math.log(1.05), 0.2))
+    assert canasta.pasa(medio, niveles, 5) == pytest.approx(0.5) and canasta.pasa(medio, niveles, 7) == pytest.approx(0.5 - 10 * math.log(1.07 / 1.05))
     assert canasta.pasa(np.array([medio, alto]), niveles, 5).shape == (2,)
+
+
+def test_mas_alla_del_ultimo_cuantil_la_probabilidad_baja_a_la_mitad_con_cada_paso_y_es_igual_de_los_dos_lados():
+    """De 90 a 95 hay un punto: un punto más allá queda 2,5 %, y dos más allá, 1,25."""
+    niveles = canasta.pregunta().niveles
+    sube = lambda c: 100 * np.exp(np.log(1.1) + c + (np.array(niveles) - 0.5) / 5)  # noqa: E731
+    assert [round(float(canasta.pasa(sube(c), niveles, 10)), 6) for c in (-0.09, -0.10, -0.11)] == [0.05, 0.025, 0.0125]
+    assert [round(float(canasta.pasa(sube(c), niveles, 10)), 6) for c in (0.09, 0.10, 0.11)] == [0.95, 0.975, 0.9875]
 
 
 def _cara(d):
@@ -229,7 +236,7 @@ def test_un_aviso_bueno_le_gana_a_decir_siempre_la_frecuencia_y_uno_ciego_no():
     sabe, ciego = (a for a in canasta.avisos(c, t) if a.corte == 10)
     pasaron = [o for o in lunes if _media(o, range(4)) / _media(o, range(-4, 0)) >= 1.1]
     assert [sabe.pasaron, ciego.pasaron, sabe.casos] == [len(pasaron), len(pasaron), 4 * len(lunes)] and len(pasaron) > 3
-    assert sabe.brier == pytest.approx(0.05 ** 2, rel=0.05) and sabe.ventaja.li95 > 0.5 > ciego.ventaja.valor
+    assert sabe.brier < 1e-4 and sabe.ventaja.li95 > 0.5 > ciego.ventaja.valor
 
 
 # --- Del archivo -----------------------------------------------------------------------------------------------------------

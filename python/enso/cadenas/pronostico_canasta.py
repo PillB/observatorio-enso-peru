@@ -28,7 +28,7 @@ from .pronostico_lineal import elige, limpia, pesos_de, predice
 from .pronostico_notas import CON_NOTA, ventaja
 from .pronostico_panel import SEMANA, DatosNoSirven, Tabla, Uso, Vista, _filas, lunes_de
 from .pronostico_prueba import gana, rangos
-from .pronostico_rango import que_corrige
+from .pronostico_rango import que_corrige, que_corrige_lo_propio
 from .pronostico_rasgos import TOPE
 
 KILOS = Path(__file__).parents[1] / "data" / "cadenas" / "canasta-kilos.csv"
@@ -262,13 +262,23 @@ def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4) -> banco.Corrida:
     c = banco.repite(t, modelos(), lunes, pregunta(), procesos)
     for nombre, cuales in MEDIAS.items():
         c = banco.promedia(c, nombre, cuales)
-    return banco.desde(que_corrige(banco.suple(c, "ultimo"), t.solo_de(pregunta().objetivos)))
+    c, chica = banco.suple(c, "ultimo"), t.solo_de(pregunta().objetivos)
+    return banco.desde(banco.une(que_corrige(c, chica), que_corrige_lo_propio(c, chica)))
 
 
 def pasa(q: np.ndarray, niveles: Sequence[float], corte: float) -> np.ndarray:
-    """(..., cuantil) → la probabilidad de subir ``corte`` % o más. Entre cuantiles, en línea recta; fuera de ellos, 5 o 95 %."""
-    arriba = np.log(1 + corte / 100)
-    return 1 - np.apply_along_axis(lambda v: np.interp(arriba, v, niveles), -1, np.log(q / 100))
+    """(..., cuantil) → la probabilidad de subir ``corte`` % o más. Entre cuantiles, en línea recta. Más allá del primero y del último se apaga a la mitad cada vez que
+    avanza lo que hay entre los dos últimos: parar en 5 % sería decir que un alza de 10 % pasa una de cada veinte veces, y pasó 4 de 2506."""
+    arriba, x = np.log(1 + corte / 100), np.log(q / 100)
+    return np.where(arriba > x[..., -1], _cola(arriba, x, niveles), np.where(arriba < x[..., 0], 1 - _cola(-arriba, -x[..., ::-1], niveles),
+                                                                          1 - np.apply_along_axis(lambda v: np.interp(arriba, v, niveles), -1, x)))
+
+
+def _cola(arriba: float, x: np.ndarray, niveles: Sequence[float]) -> np.ndarray:
+    """Lo que queda por encima de ``arriba``, que está más allá del último cuantil. Los niveles son parejos a los dos lados."""
+    queda, antes = 1 - niveles[-1], 1 - niveles[-2]
+    largo = np.maximum(x[..., -1] - x[..., -2], 1e-9) / np.log(antes / queda)
+    return queda * np.exp(-np.maximum(arriba - x[..., -1], 0) / largo)
 
 
 class Aviso(NamedTuple):
