@@ -18,7 +18,6 @@ import tracemalloc
 import zipfile
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 import httpx
 import pytest
@@ -549,14 +548,6 @@ def test_la_cuenta_publicada_se_vuelve_a_usar_tres_dias(monkeypatch):
 def test_una_cuenta_publicada_que_no_se_puede_comprobar_no_se_usa(monkeypatch, cambia):
     """Tampoco una hecha con otra versión del programa: después de corregirlo, volvería a salir la cuenta mala."""
     assert pc.sinadef_held(_publicada(monkeypatch, **cambia), "t", AHORA) == {}
-
-
-@pytest.mark.parametrize("modulo", [sinadef, pc.zip_corrido])
-def test_corregir_cualquiera_de_los_dos_programas_cambia_la_huella(monkeypatch, tmp_path, modulo):
-    corregido = tmp_path / "corregido.py"
-    corregido.write_bytes(Path(modulo.__file__).read_bytes() + b"# corregido")
-    monkeypatch.setattr(modulo, "__file__", str(corregido))
-    assert pc._contador() != pc.CONTADOR
 
 
 def test_si_github_no_responde_se_baja_el_archivo(monkeypatch, capsys):

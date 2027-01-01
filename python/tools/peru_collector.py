@@ -54,7 +54,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from enso import causas, desvios_escritos, error_con_200, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
+from enso import causas, desvios_escritos, error_con_200, huella, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -612,7 +612,7 @@ def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], hel
 
 def _contador() -> str:
     """Con qué programa se hizo una cuenta. Si cambia, la que ya está publicada no vale, aunque el archivo sea el mismo."""
-    return hashlib.sha256(b"".join(Path(m.__file__).read_bytes() for m in (sinadef, zip_corrido))).hexdigest()[:16]
+    return huella.de_programas(sinadef.__file__, zip_corrido.__file__)[:16]
 
 
 CONTADOR = _contador()
