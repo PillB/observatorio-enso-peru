@@ -1,6 +1,7 @@
 # Cuánto costará en el puesto del mercado en las próximas cuatro semanas
 
-**Estado, 1 de enero de 2027: escrito antes de poner una sola nota.** De 2022 en adelante no se miró nada; el diseño sale de las semanas de 2019 a 2021. Lo que salga va al final.
+**Estado, 1 de enero de 2027: un modelo le gana a la regla simple en 2022 y 2023, y espera su examen.** Todo hasta «Lo que rechazo» se escribió antes de poner una sola nota, con las semanas de 2019 a 2021 a la
+vista y ninguna de 2022 en adelante (commit `59f80f9b`). Lo que salió va al final.
 
 ## La pregunta
 
@@ -61,3 +62,63 @@ Si sale mucho mejor, lo primero es buscar una fuga de datos del futuro.
 * **Logaritmos en `brecha`.** Con ellos, 10 % en el mayorista sería siempre el mismo porcentaje en el puesto. Pero si el margen es S/ 1,50 fijo, pesa distinto con el limón a S/ 2 que a S/ 6.
 * **Una velocidad por alimento.** Con tres años al empezar, cada una saldría de pocas semanas movidas. Lo que se paga: si el limón va más rápido que la papa, `brecha` no lo ve.
 * **Subidas y bajadas aparte.** Efectos buscó la diferencia y no la encontró. Serían dos números más que aprender de lo mismo.
+
+## Lo que salió con los lunes de 2022 y 2023
+
+1980 casos: 104 lunes, cinco alimentos, cuatro semanas, menos los 100 en que hubo una sola visita o ninguna. Pérdida contra el mejor simple, que es `reciente`:
+
+| Modelo | Menos pérdida que el mejor simple | Menos pérdida que sí mismo sin mayorista | Su rango de 80 % contuvo | Cumple todo |
+|---|---|---|---|---|
+| `arboles` | 8,1 % [4,8 a 10,9] | 1,4 % [−0,3 a 3,1] | 78,8 | No: cebolla 69,4 |
+| **`junta`** | **7,6 % [5,0 a 10,3]** | **3,3 % [1,6 a 4,9]** | **79,5** | **Sí** |
+| `arboles` sin mayorista | 6,7 % [4,4 a 8,8] | | 78,6 | No: cebolla 67,4 |
+| `junta` sin mayorista | 4,5 % [2,7 a 6,2] | | 79,1 | No: no llega a 5 % |
+| `var` | 2,3 % [−5,4 a 9,1] | 2,5 % [−2,2 a 6,8] | 81,2 | No |
+| `brecha` | 2,0 % [0,9 a 2,9] | 2,1 % [1,2 a 3,0] | 78,7 | No |
+| `lineal` | 1,9 % [−2,1 a 5,4] | 1,1 % [−0,4 a 2,7] | 77,8 | No |
+
+De los simples, `ultimo-dia` queda a 0,1 % de `reciente`. Los otros siete pierden entre 4,5 y 31 % más.
+
+**1. ¿Le gana al mejor simple? Sí, `junta`, y va sola al examen.** Es la primera vez que un modelo supera a la regla simple en este proyecto. En palabras: el centro del pronóstico se aleja del precio que hubo 9,0 % en vez de 9,7.
+Gana en las cuatro semanas (de 6,3 a 8,1 %). No gana parejo: 3,3 % en 2022 y 10,3 en 2023, y por alimento limón 11,1, zanahoria 9,4, cebolla 5,5, tomate 5,0 y **papa −1,2**.
+Sin cualquiera de los cinco sigue ganando: lo mínimo es 6,3 %, sin el limón.
+
+**2. ¿Sirve la conexión? Sí, y poco.** `brecha` pierde 2,1 % menos con el mayorista que sin él. El intervalo deja fuera el cero, así que por la regla escrita antes la respuesta es sí, pero es menos que el 3 a 8 % que
+esperaba. Sin cualquiera de los cinco alimentos sigue por encima de cero (lo mínimo, 1,2 %, sin la zanahoria). La frase que corresponde es «saber el precio mayorista ayuda un poco». De los 7,6 puntos de `junta`, 4,5 salen sin mirar el mayorista: de aprender de 17 alimentos a la vez, de la época del año y de cuánto se
+alejó cada precio de lo usual.
+
+**Cuándo sirve más (mirado después, no decide nada).** En la mitad de los casos con el puesto cerca de su margen de siempre, el mayorista casi no agrega (0,4 %). En el 10 % con la brecha más grande, `junta` pierde 10,4 % menos con
+él que sin él. Es lo que se esperaría de una demora: solo sirve cuando hay algo por llegar.
+
+### En qué me equivoqué
+
+* Esperaba que los árboles quedaran atrás y son los de menos pérdida. Un resultado mejor de lo previsto pide buscar una fuga antes de celebrarlo:
+  con todo lo publicado desde ese lunes cambiado por ruido, los ocho modelos dan lo mismo, cifra por cifra; con todos los precios por tres, dan el triple; y con precios inventados que nadie puede predecir, **ninguno le
+  gana a repetir el último día** (los árboles pierden 4,4 %). No se encontró ninguna.
+* Esperaba la ventaja de la conexión en la primera semana, y es pareja en las cuatro.
+* `lineal` no fue igual a `brecha`: falla más en papa y cebolla.
+
+### Cuando el mayorista ya saltó y el puesto todavía no
+
+La validación pidió contar los lunes en que el mayorista de esa variedad pasaba su freno (1,6 veces). Son 22 de 520, casi todos de limón y cebolla. Ahí el rango de 80 % de la regla simple contuvo 81,8 de 100, así que no se
+agrega otro freno. Con el puesto por encima del suyo (70 de 520) el rango contiene menos, 75,7, y no hay pronóstico.
+
+### Lo que se paga
+
+* **Cuatro modelos en lugar de una regla.** `junta` tarda unos cinco segundos cada lunes y pide LightGBM, que la regla simple no necesita. Si la biblioteca falta, no hay pronóstico y se dice; no se reemplaza por otro en silencio.
+* **No se puede explicar en una línea.** `brecha` sí («el puesto cierra cada semana una parte de la distancia»), y gana bastante menos.
+* **La papa sale algo peor** que con la regla simple. Elegir otro modelo solo para la papa después de ver esto sería elegir con la respuesta a la vista, así que no se hace.
+* **Casi toda la ventaja es de 2023**, el año del limón a precio récord. El examen dirá si se repite.
+
+## Qué cambió después del diseño
+
+* **Una semana con menos de dos visitas no lleva nota** (100 casos). Lo pidió la validación antes de ver ninguna nota. Con la primera cuenta, que las incluía, el orden y las decisiones son las mismas: `junta` 7,2 % contra
+  `ultimo-dia`, `brecha` 2,0 % contra sí misma. Las dos cuentas están en el registro de intentos.
+* **`brecha` con y sin mayorista va al examen pase lo que pase**, y no ocupa lugar: si fuera solo cuando gana, la cifra estaría elegida. También lo pidió la validación, que dirá «ayuda» solo si además se cumple en 2026
+  solo, sin cualquiera de los alimentos, y si con el mayorista de **otro** alimento la ventaja desaparece (`tabla(..., gira=1)` a `gira=4`).
+
+Repetir las notas, desde `python/`, en unos dos minutos:
+
+```
+python -m enso.cadenas.pronostico_consumo CARPETA CARPETA_DE_INTENTOS
+```

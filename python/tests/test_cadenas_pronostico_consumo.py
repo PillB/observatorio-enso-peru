@@ -12,7 +12,7 @@ np = pytest.importorskip("numpy")
 
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_consumo as k  # noqa: E402
-from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla, Uso  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla, Uso, semana_de  # noqa: E402
 
 INICIO, UN_DIA, LUNES = date(2018, 12, 31), timedelta(days=1), date(2022, 6, 6)
 CINCO = list(k.PAREJAS)
@@ -120,6 +120,39 @@ def test_cada_puesto_se_junta_con_el_mayorista_de_su_variedad_y_solo_el_de_lima(
         k.tabla(tmp_path, Uso.ELEGIR)
 
 
+def test_girado_cada_alimento_lleva_el_mayorista_de_otro_y_el_puesto_no_cambia(tmp_path):
+    dia = date(2022, 1, 3), 5.0, date(2022, 1, 4)
+    _archivo(tmp_path / "siea-precio-ciudad.csv.gz", [(f"precio-consumidor.{par[0]}", "15", *dia) for par in k.PARES.values()])
+    _archivo(tmp_path / "siea-precio-lima.csv.gz", [(f"precio-mayor.{par[1]}", "lima-mayor", dia[0], 1.0 + n, dia[2]) for n, par in enumerate(k.PARES.values())])
+    salen = []
+    for gira in range(5):
+        t = k.tabla(tmp_path, Uso.ELEGIR, gira)
+        dice = {t.claves[c][0]: v for c, v in zip(t.clave, t.valor)}
+        assert all(v == 5 for s, v in dice.items() if s.startswith(k.CONSUMO)) and dice["precio-mayor.ajo"] == 1 + list(k.PARES).index("ajo")
+        salen.append([dice[f"precio-mayor.{a}"] for a in CINCO])
+    assert salen[0] == [1, 2, 3, 4, 5] and all(len(set(de_uno)) == 5 for de_uno in zip(*salen))
+
+
+def test_una_semana_con_una_sola_visita_no_lleva_nota_pero_los_modelos_la_ven(sigue):
+    filas = [f for f in _filas(sigue) if not (f[0].endswith(".papa") and LUNES < f[2] < LUNES + 7 * UN_DIA)]
+    t, papa = k.TablaDelPuesto(filas), (f"{k.CONSUMO}.papa", k.AQUI)
+    semana = semana_de(LUNES) - t.primera
+    assert np.isnan(t.verdad().de(*papa)[semana]) and np.isfinite(np.delete(t.verdad().de(*papa), semana)).all()
+    assert np.isfinite(t.vista(LUNES + 7 * UN_DIA).de(*papa)[semana])
+    assert np.isfinite(t.verdad().dias(f"{k.MAYOR}.papa", k.AQUI)[semana]).sum() == 1, "la regla de las visitas es solo del puesto"
+
+
+@pytest.mark.parametrize("nombre", ["brecha", "lineal", "var", "arboles"])
+def test_sin_mayorista_es_sin_mayorista_ni_una_cifra_cambia_si_ahi_hay_ruido(sigue, nombre):
+    if nombre == "arboles":
+        pytest.importorskip("lightgbm")
+    azar, filas = np.random.default_rng(5), _filas(sigue)
+    ruido = [(*f[:3], float(azar.uniform(0.5, 50)), f[4]) if f[0].startswith(k.MAYOR) else f for f in filas]
+    lunes = LUNES + 364 * UN_DIA  # la recta pide más filas que las que hay antes
+    con, sin = ([k.modelos()[nombre + cual](Tabla(x).vista(lunes), k.pregunta()) for x in (filas, ruido)] for cual in ("", k.SIN))
+    assert np.array_equal(*sin) and not np.array_equal(*con)
+
+
 def test_cada_modelo_va_con_y_sin_mayorista_y_se_compara_consigo_mismo(sigue):
     nombres = list(k.modelos())
     assert [n for n in nombres if n.endswith(k.SIN)] == [n + k.SIN for n in nombres if not n.endswith(k.SIN)]
@@ -140,3 +173,22 @@ def test_la_brecha_es_cero_cuando_el_puesto_cobra_su_margen_de_siempre_sea_cual_
     sube = {a: (np.r_[m[:-4], m[-4:] + 1], c) for a, (m, c) in quieto.items()}
     brechas = [[k.lado(Tabla(_filas(p)).vista(LUNES), f"{k.CONSUMO}.{a}", k.AQUI, True).x[-1, 2] * p[a][1][-1] for a in p] for p in (quieto, sube)]
     assert np.allclose(brechas, [[0, 0], [1, 1]], atol=1e-9)
+
+
+def test_la_corrida_entera_pone_nota_deja_constancia_y_dice_cuanto_sirve_la_conexion(tmp_path, sigue, monkeypatch, capsys):
+    """Con los archivos como vienen y pocos lunes: los simples que no piden otra biblioteca, y la brecha."""
+    de_fabrica = [(f"{g}.{k.PARES[a][0]}", k.AQUI, INICIO, 1.0, INICIO) for g in (k.CONSUMO, k.MAYOR) for a in k.ENSENAN]
+    for grupo, lado, lugar in ((k.CONSUMO, 0, "15"), (k.MAYOR, 1, "lima-mayor")):
+        suyas = [f for f in [*_filas(sigue), *de_fabrica] if f[0].startswith(grupo)]
+        _archivo(tmp_path / k.ARCHIVOS[grupo], [(f"{grupo}.{k.PARES[s.split('.')[1]][lado]}", lugar, *resto) for s, _, *resto in suyas])
+    bases, todos = {n: m for n, m in k.simples().items() if n in ("ultimo", "ultimo-dia", "reciente", "epoca")}, k.modelos()
+    monkeypatch.setattr(k, "simples", lambda: bases)
+    monkeypatch.setattr(k, "CUATRO", tuple(bases))
+    monkeypatch.setattr(k, "modelos", lambda: {n: m for n, m in todos.items() if n.startswith("brecha")})
+    monkeypatch.setattr(banco, "origenes", lambda: banco.lunes_entre(date(2021, 7, 5), date(2022, 9, 26)))
+    assert k.main([str(tmp_path), str(tmp_path / "intentos")]) == 0
+    dice, hechos = capsys.readouterr().out, banco.intentos(tmp_path / "intentos")
+    assert {f["modelo"].removesuffix(banco.CORRIGE) for f in hechos} == {*bases, "promedio-4", "brecha", "brecha" + k.SIN, "junta", "junta" + k.SIN}
+    assert {f["origenes"] for f in hechos} == {"39"}, "los lunes de 2021 preparan el rango y no llevan nota"
+    gana = float(dice.split("sin él:\nbrecha")[1].split("%")[0])
+    assert gana > 5

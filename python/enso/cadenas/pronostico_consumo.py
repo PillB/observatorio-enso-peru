@@ -15,6 +15,7 @@ Uso, desde ``python/``, para poner nota a todos con los lunes de 2022 y 2023::
 from __future__ import annotations
 
 import sys
+from datetime import date
 from functools import partial
 from pathlib import Path
 from typing import NamedTuple
@@ -40,6 +41,8 @@ ARCHIVOS = {CONSUMO: "siea-precio-ciudad.csv.gz", MAYOR: "siea-precio-lima.csv.g
 #: Otros alimentos con los dos precios. No llevan nota: enseñan a los modelos que aprenden de muchos a la vez.
 ENSENAN = ("aceite", "ajo", "arroz", "arveja-verde", "azucar", "camote", "choclo", "huevos", "platano", "pollo", "yuca", "zapallo")
 PARES = {**PAREJAS, **{a: (a, a) for a in ENSENAN}}
+#: Una semana con menos visitas que estas no lleva nota: la media de un día no es la de la semana (protocolo, 5b).
+VISITAS = 2
 #: Las semanas que dicen cuál es el margen de siempre, y cuántas hacen falta.
 MARGEN, MINIMO = 26, 13
 #: Filas para aprender: cuarenta semanas de los cinco.
@@ -50,14 +53,35 @@ def pregunta() -> Pregunta:
     return Pregunta(tuple((f"{CONSUMO}.{a}", AQUI) for a in PAREJAS))
 
 
-def _de(ruta: Path, grupo: str, lado: int, lugar: str) -> list[tuple]:
-    nombre = {f"{grupo}.{par[lado]}": f"{grupo}.{a}" for a, par in PARES.items()}
+class TablaDelPuesto(Tabla):
+    """Los modelos ven cada semana como llegó. La nota se pone solo con las que tienen sus visitas."""
+
+    def verdad(self) -> Vista:
+        todo = super().verdad()
+        cubos = {c: todo.dias(*c) for c in todo.claves}
+        for (serie, _), cubo in cubos.items():
+            if serie.startswith(CONSUMO):
+                cubo[np.isfinite(cubo).sum(1) < VISITAS] = np.nan
+        return Vista(todo.origen, todo.primera, cubos)
+
+
+def _de(ruta: Path, grupo: str, lugar: str, series: dict[str, str]) -> list[tuple]:
+    """``series``: de cada alimento, su variedad en ese archivo."""
+    nombre = {f"{grupo}.{variedad}": f"{grupo}.{a}" for a, variedad in series.items()}
     return [(nombre[s], AQUI, *resto) for s, _, *resto in solo(ruta, set(nombre), lugar)]
 
 
-def tabla(carpeta: Path, uso: Uso) -> Tabla:
+def _mayoristas(gira: int) -> dict[str, str]:
+    """La variedad mayorista de cada alimento. Con ``gira``, cada uno de los cinco lleva la de otro: la prueba de que lo que sirve es la suya y no cualquiera."""
+    cinco = list(PAREJAS)
+    de_quien = {a: cinco[(n + gira) % len(cinco)] for n, a in enumerate(cinco)}
+    return {a: PARES[de_quien.get(a, a)][1] for a in PARES}
+
+
+def tabla(carpeta: Path, uso: Uso, gira: int = 0) -> Tabla:
     """El precio en el puesto y el mayorista de la misma variedad, con el mismo nombre."""
-    return Tabla([*_de(carpeta / ARCHIVOS[CONSUMO], CONSUMO, 0, LIMA), *_de(carpeta / ARCHIVOS[MAYOR], MAYOR, 1, MAYORISTA)], uso)
+    return TablaDelPuesto([*_de(carpeta / ARCHIVOS[CONSUMO], CONSUMO, LIMA, {a: par[0] for a, par in PARES.items()}),
+                           *_de(carpeta / ARCHIVOS[MAYOR], MAYOR, MAYORISTA, _mayoristas(gira))], uso)
 
 
 # --- La brecha -------------------------------------------------------------------------------------------------------------
@@ -159,8 +183,10 @@ def junta(c: banco.Corrida) -> banco.Corrida:
     return c
 
 
-def prepara(c: banco.Corrida, t: Tabla) -> banco.Corrida:
-    """Suple a los que callaron y deja solo los rangos que se corrigen: con y sin corregir no se mezclan."""
+def corre(t: Tabla, lunes: list[date], procesos: int = 4) -> banco.Corrida:
+    """Todos, con el rango que se corrige. Los que callaron llevan el pronóstico del último día. ``lunes`` empieza antes de los que llevan nota, para que el
+    rango llegue corregido; esos primeros salen de la corrida."""
+    c = junta(banco.repite(t, {**simples(), **modelos()}, lunes, pregunta(), procesos))
     return banco.desde(que_corrige(banco.suple(c, "ultimo-dia"), t))
 
 
@@ -182,7 +208,7 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     t = tabla(Path(argv[0]), Uso.ELEGIR)
-    c = prepara(junta(banco.repite(t, {**simples(), **modelos()}, banco.origenes(), pregunta(), 4)), t)
+    c = corre(t, banco.origenes())
     n = banco.pon_notas(c, t)
     registro = banco.Registro(Path(argv[1]), "Modelos", "precio al consumidor de 5 alimentos, 1 a 4 semanas", "lista cerrada en pronostico-consumo.md")
     print(muestra(banco.resultados(c, t, mejor_simple(c, n), registro)))
