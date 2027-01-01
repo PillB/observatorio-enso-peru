@@ -327,8 +327,10 @@ test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   for (const id of ['caj-01', 'caj-02', 'huc-01', 'sma-01', 'lam-02', 'lib-01']) assert.equal(de(id).estado, 'duda', `${id}: nadie lo confirmó estos días`);
   assert.match(de('pun-02').aviso, /Cortada/);
   for (const id of ['moq-01', 'tac-01']) assert.match(de(id).ojo, /deducción nuestra/, id);
-  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
-  for (const id of ['cen-01', 'cen-02', 'cen-03', 'cen-04', 'cen-05']) assert.equal(de(id).estado, 'previsto', `${id}: la vía principal reabrió`);
+  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'cen-05', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
+  for (const id of ['cen-01', 'cen-02', 'cen-03', 'cen-04']) assert.equal(de(id).estado, 'previsto', `${id}: la vía principal reabrió`);
+  assert.equal(de('cen-05').estado, 'duda', 'Sutran marca interrumpida la PE-28A, que esta ruta usa hasta Rumichaca');
+  assert.match(de('cen-05').ojo, /PE-28A/);
   for (const id of ['pun-02', 'caj-01', 'tac-01', 'lam-02']) assert.equal(de(id).oficial, false, id);
 });
 
