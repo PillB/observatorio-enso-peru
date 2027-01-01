@@ -97,6 +97,21 @@ Lo que la pantalla no dice y hay que saber:
   `AGENT.md`); lo que no se contaba en la semana que se mira no sale.
 * **En papel** sale como se ve en la pantalla, achicado por el navegador, con la fecha en que se imprimió. Está mirado en el PDF de Chromium, no en una impresora.
 
+### Cuando llega menos
+
+Debajo de «Mientras tanto», mirando hoy. Son las dos frases de `menosLlega`, siempre juntas, y un dibujo sin cifras: el precio contra el de antes de la falta, a una, dos, tres y cuatro semanas. La franja es el
+rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de ella.
+
+- Es de otras 25 verduras en promedio y solo va junto: no es el pronóstico del alimento que se mira. Por eso la frase empieza por ahí y el dibujo no lleva números.
+- El dibujo es de una falta de **una sola semana**. Si al alimento le falta 10 % o más en la última semana o en las cuatro últimas, o no se sabe cuánto llegó, van solo las frases: mientras sigue corto, el precio
+  sigue subiendo, y la línea que baja diría lo contrario.
+- Al lado del limón no sale: su alza vino por otro lado.
+
+### Detrás de otros cierres por protesta
+
+Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. Van solo si el reporte del ministerio escribe
+que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
+
 ## En lugar de la papa
 
 Sale de `sustitutos` ([sustitutos.md](sustitutos.md)), dentro de «De dónde llega» y solo en el alimento que la trae. Casi siempre viene vacía y el botón no sale.
