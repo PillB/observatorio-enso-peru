@@ -101,8 +101,36 @@ Queda `ultimo-dia+corrige`: el centro es el último precio y el ancho se corrige
 
 * **Lo que se paga: cumple por poco.** Uno de 80 % perfecto contendría 80 y este contiene 76, porque al empezar sale corto: 69 en el primer medio año y 80, 80 y 76 en los
   otros tres. `reciente+corrige` contiene más, con 2,3 % más pérdida. La regla estaba escrita antes y no se cambia al ver el resultado.
-* En el examen puede no cumplir. Entonces no se publica, y se dice.
-* Las toneladas van con `arima` sin corregir: contuvo 50,8, 80,1 y 88,6.
+* Las toneladas iban con `arima` sin corregir: contuvo 50,8, 80,1 y 88,6.
+
+**El examen**, que corrió la validación una sola vez con 150 lunes, del 22 de enero de 2024 al 30 de noviembre de 2026:
+
+* **Precio, `ultimo-dia+corrige`: firmado** hasta el 25 de enero de 2027. Contuvo 51,3, 81,3 y 90,6. El de 80, en semanas de crisis, 74,1; en fin de año, 83,1.
+* **Toneladas, `arima`: rechazado.** El de 80 contuvo 87,3, muy ancho, y en zanahoria 93,8.
+* **La firma es de esta regla con este paso.** Si cambia, falla `test_el_pronostico_firmado_sigue_siendo_el_que_se_firmo` y hay que pedir otra.
+* **Un alimento que se mueve más de lo probado no lleva pronóstico ese lunes.** El freno es de la validación: si en las cuatro últimas semanas cambió en promedio más de 1,6 veces la mitad de su
+  rango de una semana. Ahí el de 80 % contuvo 66 de cada 100. El 28 de diciembre de 2026 la papa iba en 2,9, con 36 % de cambio por semana.
+* **Toneladas: queda un lugar de tres en el examen, y se guarda para los modelos.** Quien lo use tiene que tratar el fin de año a propósito (otro rango o el calendario de feriados) y dar a la zanahoria
+  su propio ancho, elegido con 2023 y antes. Hasta entonces las toneladas no llevan pronóstico.
+* **Una semana sin terminar no pone nota**: completar los días que faltan es estimar, no medir.
+
+### Cuando un alimento se mueve mucho
+
+Escrito el 1 de enero de 2027, **antes de correr nada**. La pregunta es si alguna regla acierta en las semanas en que hoy se frena un alimento. En los cinco alimentos esas semanas
+son pocas, y elegir con ellas sería elegir al más suertudo. Por eso se elige con **otros** alimentos del mismo mercado, y los cinco solo confirman.
+
+* **Con cuáles:** los demás alimentos con precio en nueve de cada diez semanas de 2019 a 2023 y que hasta 2021 se movían tanto como alguno de los cinco, del más quieto al más movido.
+* **Cuándo:** los lunes de 2022 y 2023. «Movida» es la semana en que el freno detendría a la regla firmada.
+
+| Candidata (todas parten del último precio y se corrigen cada lunes) | Con qué calcula el ancho |
+|---|---|
+| `ultimo-dia+corrige` | La firmada: uno solo para todas las semanas |
+| `reciente+corrige` | Lo que se movió, con 13 semanas de vida media |
+| `reciente-corto+corrige` | Lo mismo, con 6,6 semanas: lo de una semana pesa 0,9 de la siguiente |
+| `saltos+corrige` | Lo que se movió la última semana, las 4 últimas, las 13 últimas y siempre, cada cosa con el peso que tuvo antes ([Corsi, 2009](https://doi.org/10.1093/jjfinec/nbp001)) |
+
+**Cómo se elige:** el rango de 80 % contiene de 75 a 85 en las movidas y también en las demás. Entre las que cumplen, la de menos pérdida. Después tiene que cumplir con los cinco lo mismo que la
+firmada. Si ninguna pasa, el alimento frenado se queda sin pronóstico. No se prueba una quinta.
 
 ## Qué espero, escrito antes
 

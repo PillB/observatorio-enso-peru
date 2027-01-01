@@ -15,10 +15,11 @@ np = pytest.importorskip("numpy")
 from enso.cadenas import calor, documento  # noqa: E402
 from enso.cadenas import pronostico_prueba as prueba  # noqa: E402
 from enso.cadenas import pronostico_publica as publica  # noqa: E402
-from enso.cadenas.pronostico_banco import Fila  # noqa: E402
+from enso.cadenas.pronostico_banco import Corrida, Fila  # noqa: E402
 from enso.cadenas.pronostico_firma import con_firma  # noqa: E402
 from enso.cadenas.pronostico_notas import NIVELES  # noqa: E402
-from enso.cadenas.pronostico_panel import DatosNoSirven, Uso  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla, Uso  # noqa: E402
+from enso.cadenas.pronostico_rango import lo_que_se_mueve  # noqa: E402
 
 LUNES, UN_DIA = date(2026, 12, 28), timedelta(days=1)
 BIEN = {"juntos": {"en50": 50.0, "en80": 79.0, "en90": 90.0}, "cada": {a: 80.0 for a in documento.ALIMENTOS}, "cumple": True}
@@ -90,12 +91,52 @@ def test_las_toneladas_se_comparan_con_la_ultima_semana_entera(carpeta):
 
 @pytest.mark.parametrize("cambia, sale", [
     ({}, {"publicable": False, "motivo": publica.SIN_FIRMA}),
-    ({"firma": "validación", "dibuja": [80]}, {"publicable": True, "firma": "validación", "rangos": [80]}),
+    ({"rechazo": "salió muy ancho"}, {"publicable": False, "motivo": "salió muy ancho"}),
+    ({"firma": "validación", "dibuja": [80], "sinFirma": {"papa": "otro"}}, {"publicable": True, "firma": "validación", "rangos": [80]}),
+    ({"firma": "validación", "dibuja": [80], "sinFirma": {"limon": "no se probó"}}, {"publicable": False, "motivo": "no se probó"}),
     ({"firma": "validación", "rangos": {**BIEN, "juntos": {**BIEN["juntos"], "en80": 73.1}, "cumple": False}},
      {"publicable": False, "motivo": "no cumplió los rangos pedidos: el de 80 % contuvo 73,1 de cada 100 en la prueba"}),
 ])
 def test_sin_firma_o_sin_cumplir_no_se_publica_y_una_firma_no_lo_salva(cambia, sale):
-    assert publica.firma_de(_hecha(**cambia)) == sale
+    assert publica.firma_de(_hecha(**cambia), "limon", 5.0, 1.0) == sale
+
+
+def test_con_firma_tampoco_va_un_alimento_que_se_mueve_mas_de_lo_probado():
+    hecha = _hecha(firma="validación", dibuja=[80], sinFirma={})
+    assert publica.firma_de(hecha, "papa", 36.3, 1.6)["publicable"] is True
+    frenado = publica.firma_de(hecha, "papa", 36.3, 1.61)
+    assert frenado["publicable"] is False and "cambió 36 % por semana en el último mes" in frenado["motivo"]
+
+
+def _cinco_lunes(precios, medio_rango) -> Corrida:
+    """Un pronóstico por lunes: el centro en cada precio y el rango de 80 % a esa distancia, en logaritmo. El de dos semanas es diez veces más ancho."""
+    de80 = np.log(precios)[:, None] + medio_rango * (np.array(NIVELES) - 0.5) / 0.4
+    q = np.exp(np.stack([de80, 10 * de80], axis=1))
+    return Corrida(["m"], [LUNES] * len(precios), publica.Pregunta((("precio-mayor.papa", "lima-mayor"),), (1, 2)), q[None, :, None], np.ones((len(precios), 1)), [])
+
+
+def test_cuanto_se_mueve_a_mano():
+    """Duplicarse y volver, cuatro veces: 0,693 por semana en logaritmo, 100 % de cambio. El primer salto, de hace cinco semanas, ya no cuenta."""
+    cambio, veces = lo_que_se_mueve(_cinco_lunes(np.array([90.0, 1, 2, 1, 2, 1]), 0.5))
+    assert cambio == pytest.approx([100]) and veces == pytest.approx([np.log(2) / 0.5])
+    with pytest.raises(ValueError, match="hacen falta 5 lunes seguidos, y hay 4"):
+        lo_que_se_mueve(_cinco_lunes(np.ones(4), 0.5))
+
+
+def _saltando(fila: list[str]) -> list[str]:
+    """El limón al triple en la semana del 30 de noviembre, la del 14 de diciembre y la del 28."""
+    semana = (date.fromisoformat(fila[2]) - date(2026, 11, 30)).days // 7
+    return [*fila[:3], f"{3 * float(fila[3])}", fila[4]] if fila[0] == "precio-mayor.limon" and semana in (0, 2, 4) else fila
+
+
+def test_el_limon_que_viene_saltando_se_frena_y_los_demas_no(carpeta, tmp_path):
+    """Con los mismos archivos, el limón se triplica y vuelve, una semana sí y otra no. Nada más cambia."""
+    with gzip.open(carpeta / "siea-precio-lima.csv.gz", "rt", encoding="utf-8") as f, gzip.open(tmp_path / "siea-precio-lima.csv.gz", "wt", encoding="utf-8", newline="") as g:
+        encabezado, *filas = csv.reader(f)
+        csv.writer(g).writerows([encabezado, *map(_saltando, filas)])
+    listos = publica.pronostica(publica.tabla(tmp_path, "precio-mayor", Uso.PUBLICAR), "precio-mayor", LUNES, con_firma(_hecha(), _firma(), LUNES))
+    assert {p["nodo"] for p in listos if not p["publicable"]} == {"precio-limon"}
+    assert "por semana en el último mes" in next(p["motivo"] for p in listos if p["nodo"] == "precio-limon")
 
 
 def _firma(**cambia) -> dict:
@@ -106,6 +147,7 @@ def _firma(**cambia) -> dict:
 
 
 def test_la_firma_trae_la_nota_del_examen_y_no_la_de_la_eleccion():
+    assert con_firma(_hecha(), _firma(sinFirma={"papa": "no"}), LUNES)["sinFirma"] == {"papa": "no"}
     sale = con_firma(_hecha(), _firma(), LUNES)
     assert sale["firma"] == "quien valida" and sale["dibuja"] == [80, 90] and sale["rangos"]["juntos"]["en80"] == 81.0
     assert sale["acierto"]["limon"] == {"origenes": 150, "mejora": 0, "li95": 0, "ls95": 0, "cobertura80": 71.0, "crisis": {"episodios": 5, "cobertura80": 74.1},
@@ -118,6 +160,26 @@ def test_la_firma_trae_la_nota_del_examen_y_no_la_de_la_eleccion():
 def test_una_firma_de_otra_cosa_o_vencida_no_vale(firma, origen):
     assert con_firma(_hecha(), firma, origen) == _hecha()
     assert con_firma(_hecha(), _firma(), date(2027, 1, 24))["firma"] == "quien valida"
+
+
+def test_lo_rechazado_sale_con_su_motivo_y_otro_modelo_no_lo_hereda():
+    no = {"modelo": "ultimo-dia+corrige", "clase": "simple", "rechazo": "salió muy ancho"}
+    assert con_firma(_hecha(), no, LUNES) == {**_hecha(), "rechazo": "salió muy ancho"}
+    assert con_firma(_hecha(), {**no, "modelo": "otro"}, LUNES) == _hecha()
+
+
+#: Lo que respondía el código 1315b6f0, el que examinó la validación, para la primera y la última semana: p05, p10, p50, p90 y p95.
+SELLO = [[1178.79, 1189.68, 1253.85, 1321.49, 1333.69], [1095.92, 1109.62, 1253.85, 1416.84, 1434.55]]
+
+
+def test_el_pronostico_firmado_sigue_siendo_el_que_se_firmo():
+    """Si falla, cambió la regla o su paso, y la firma del 1 de enero de 2027 ya no vale: vacíe ``pronostico_firma.json`` y pida otra. Copiar aquí los números
+    nuevos sin esa firma es publicar algo que nadie revisó."""
+    dias = [date(2018, 12, 31) + n * UN_DIA for n in range((LUNES - date(2018, 12, 31)).days)]
+    filas = [(f"precio-mayor.{a}", "lima-mayor", x, 1000 * float(v), x + UN_DIA) for k, a in enumerate(documento.ALIMENTOS, start=1)
+             for x, v in zip(dias, np.exp(np.cumsum([0.03 * np.sin(k * n * n) for n in range(len(dias))]))) if x.weekday() < 6]
+    papa = publica.pronostica(Tabla(filas, Uso.PUBLICAR), "precio-mayor", LUNES, _hecha())[0]["semanas"]
+    assert [[s[k] for k in ("p05", "p10", "p50", "p90", "p95")] for s in papa[::3]] == [pytest.approx(x, abs=0.02) for x in SELLO]
 
 
 def test_una_firma_incompleta_es_un_error_y_dice_que_le_falta():

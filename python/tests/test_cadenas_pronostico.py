@@ -473,6 +473,15 @@ def test_un_archivo_que_no_sirve_dice_por_que(tmp_path, texto, dice):
         lee([_archivo(tmp_path, texto)])
 
 
+@pytest.mark.parametrize("serie, hasta, cuenta", [("ingreso.papa", 6, False), ("ingreso.papa", 7, True), ("precio-mayor.papa", 5, False), ("precio-mayor.papa", 6, True)])
+def test_una_semana_sin_terminar_no_pone_nota(serie, hasta, cuenta):
+    """Con sábado pero sin domingo, las toneladas alcanzaban el mínimo y se completaban: eso es una estimación, no lo que pasó. Un precio cierra el sábado."""
+    primero = date(2023, 1, 2)
+    filas = [f for n in range(8) for f in _dias(primero + timedelta(weeks=n), [3.0] * 7, serie=serie)] + _dias(primero + timedelta(weeks=8), [9.0] * hasta, serie=serie)
+    y = Tabla(filas).verdad().de(serie, "lima-mayor")
+    assert np.isfinite(y[:8]).all() and bool(np.isfinite(y[8])) is cuenta
+
+
 def test_otras_columnas_no_se_adivinan(tmp_path):
     ruta = tmp_path / "x.csv"
     ruta.write_text("serie,lugar,fecha,valor\na,b,2022-01-03,1\n", encoding="utf-8")
