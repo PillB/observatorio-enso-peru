@@ -74,7 +74,7 @@ Alternativas: borrarlo (se vuelve a proponer sin saber qué pasó), o anotarlo e
 - **T976.** Las dos mediciones que se comparan pueden tener hasta una semana de diferencia. Medir GitHub cada noche daría la causa el mismo día, a cambio de unos
   200 pedidos más por noche a las fuentes. Para una duda puntual se corre la sonda a mano.
 - **T977.** Un 403 no guarda el texto de la respuesta, así que «no autorizado» se distingue por el código (401 y 407) o porque una persona lo anotó con su
-  prueba, como con la SUTRAN. Se acepta: el texto de un rechazo puede traer datos del pedido.
+  prueba. Se acepta: el texto de un rechazo puede traer datos del pedido.
 - **T978.** Que una fuente que rechazaba vuelva a abrir se ve en `registry/RUTAS.md`, y no manda un aviso. No es urgente, y un aviso más por cada cambio
   taparía los que sí lo son.
 - **T979.** Las pruebas de la medición tienen 30 minutos, y el trabajo 80. Una prueba colgada ocupa un equipo de GitHub más tiempo que antes.
@@ -86,6 +86,9 @@ responde en el Perú». Corregido, con sus pruebas. De paso, la tabla ya no olvi
 **Lecturas de la noche del 30 de diciembre.** Desde una computadora en el Perú, a las 22:28 de Lima, una visita a cada una en un navegador Chrome con
 nuestro nombre: abrieron la portada de datosabiertos.gob.pe, el feed de Perú21, el mapa público de la SUTRAN y los visores de Provías Nacional y del MTC,
 que desde la nube no responden. Un navegador no pide igual que el recolector: se anotan como pista, y los dos visores entran a la lista para medirlos.
+
+**La SUTRAN sale de la lista.** El dueño decidió el 1 de enero de 2027 que en el Tablero va solo el enlace a su página, que ya está. No queda nada pendiente
+con ella, así que `registry/RUTAS.md` ya no la nombra; su respuesta sigue anotada en `docs/tablero/externo.md`, para que nadie vuelva a probar.
 
 **Las direcciones que ya no servían.** Cinco no tenían nombre en internet, ni pedidas desde GitHub ni desde el Perú, y el SPIJ contestaba en el Perú con
 una página de 172 bytes que se leía como «HTML casi vacío». Se buscó dónde está hoy cada una:
