@@ -194,7 +194,7 @@ def _lluvia(alimento: str, que: str, hallados: Mapping, dice: Mapping[str, Dicho
     a, peor, n = f"{grupo}-{alimento}", _peor(h.cifra, e.signo, lee), NOMBRES[alimento]
     if hoy[alimento]["masVisto"] < 100 * campo.EXPUESTO:
         return {"id": f"lluvia>{a}", "de": "lluvia", "a": a, "signo": e.signo, "evidencia": "sin-dato", "hoy": hoy[alimento], "documento": DOCUMENTO,
-                "frase": f"No se puede medir: el {n} llega de valles donde casi nunca cae lluvia dañina"}
+                "motivo": f"No se puede medir: el {n} llega de valles donde casi nunca cae lluvia dañina"}
     primera = precios.muestra().primera
     tambien = {"tambien": [{"que": "Lluvia dañina en el camino y no en el campo", "evidencia": dice["ruta"].evidencia, "episodios": camino.episodios,
                             "efecto": {**rangos(camino.cifra, 1), "por": "una semana de lluvia dañina en alguna provincia del camino", "unidad": "% de lo que suele mandar ese origen"}}]}

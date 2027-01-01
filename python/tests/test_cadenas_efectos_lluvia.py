@@ -222,7 +222,7 @@ def test_cada_alimento_dice_cuanto_esta_expuesto_hoy_y_lo_mas_que_podria_ser(ent
 def test_donde_casi_nunca_llueve_no_se_dice_que_no_se_ve(entregado):
     """El tomate nunca tuvo 10 % de su oferta bajo lluvia dañina: «no se ve» haría creer que se miró."""
     tomate = next(e for e in entregado if e["id"] == "lluvia>abasto-tomate")
-    assert tomate["evidencia"] == "sin-dato" and "efecto" not in tomate and "No se puede medir" in tomate["frase"]
+    assert tomate["evidencia"] == "sin-dato" and "efecto" not in tomate and "No se puede medir" in tomate["motivo"] and "frase" not in tomate
 
 
 def test_la_frase_de_un_efecto_firmado_tambien_pasa(monkeypatch):
