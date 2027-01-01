@@ -23,7 +23,7 @@ const conHoras = (i) => CORTES.has(i.familia) && Boolean(i.nivel);
 const CHIRA = SEMAFORO.find((c) => c.medida === 'caudal-sullana'), desde = ([[{ desde: v }]]) => v;
 const deCorteChira = (v) => (v >= desde(CHIRA.rojo) ? 3 : v >= desde(CHIRA.ambar) ? 2 : 0);
 /** Con un decimal, como se lee y como lo compara el semáforo (gravedad.js): si no, 2499,95 iría en rojo arriba y en naranja aquí. */
-const deChira = (i) => (i.id !== 'caudal-maximo:PECHP-SULLANA' || i.valor === null ? 0 : deCorteChira(comoSeVe(i.valor)));
+const deChira = (i) => (i.familia !== 'caudal-maximo' || i.ambito.codigo !== 'PECHP-SULLANA' || i.valor === null ? 0 : deCorteChira(comoSeVe(i.valor)));
 export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.familia] ?? deChira(i));
 /** Un corte del que falta la densidad, o uno programado sin horas: ni verde ni rojo. */
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
