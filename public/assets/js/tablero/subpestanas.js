@@ -25,4 +25,5 @@ export const SUBPESTANAS = [
   { id: 'combustibles', nombre: 'Combustibles', carga: () => import('./publico/combustibles.js'), estilo: 'combustibles.css', antesDe: 2, pantalla: { periodo: 'semana',
     secciones: [{ id: 'com-alzas', nombre: 'Mayor alza por combustible', normal: 33, minimo: 24 }, { id: 'com-mapa', nombre: 'Precio por departamento', normal: 34, minimo: 26 }, { id: 'com-evolucion', nombre: 'Evolución del precio', normal: 33, minimo: 26 }],
     listas: [{ id: 'tipos', nombre: 'Los combustibles' }] } },
+  { id: 'cadenas', nombre: 'Cómo se conecta', carga: () => import('./cadenas/pantalla.js'), estilo: 'cadenas.css' },
 ];

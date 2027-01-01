@@ -113,7 +113,19 @@ def test_lo_que_se_mira_no_fija_su_propia_vara_y_con_pocos_casos_no_se_dice(monk
 def test_cada_alimento_dice_su_vara_de_una_y_de_cuatro_semanas(monkeypatch):
     """La de cuatro termina antes de las cuatro semanas que se muestran."""
     pedidas = []
+    monkeypatch.setattr(o, "CALMA", date(2100, 1, 4))
     monkeypatch.setattr(o, "suele", lambda total, juntas, antes_de: pedidas.append((juntas, antes_de)) or [-1, 1])
     lugares, total = _historia(d15=(1, 1), d1501=(1, 1))
     assert o.arma("papa", lugares, total)["suele"] == {"4": [-1, 1], "1": [-1, 1]}
     assert pedidas == [(4, max(total) - o.SEMANA * 3), (1, max(total))]
+
+
+@pytest.mark.parametrize(("ultima", "de_cuatro", "de_una"), [
+    (date(2026, 6, 29), date(2026, 6, 8), date(2026, 6, 29)), (date(2026, 7, 6), date(2026, 6, 15), date(2026, 6, 29)), (date(2026, 12, 21), date(2026, 6, 29), date(2026, 6, 29))])
+def test_los_meses_de_la_emergencia_no_estiran_la_vara(monkeypatch, ultima, de_cuatro, de_una):
+    """La última semana que cuenta es la que termina el domingo 28 de junio de 2026."""
+    pedidas = {}
+    monkeypatch.setattr(o, "suele", lambda total, juntas, antes_de: pedidas.update({juntas: antes_de}))
+    de = {c: {ultima - o.SEMANA * n: 1.0 for n in range(300)} for c in ("15", "1501")}
+    o.arma("papa", de, {ultima - o.SEMANA * n: 1.0 for n in range(300)})
+    assert pedidas == {4: de_cuatro, 1: de_una}

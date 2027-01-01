@@ -15,6 +15,7 @@ donde se conoce la respuesta: dicen cuánto se equivoca cada regla, no cuánto a
 | La banda de 80 % contiene entre 75 y 85 % de lo que pasó; en un solo alimento, entre 70 y 90 % | Con 156 semanas, una banda perfecta pasa 94 de cada 100 veces y una que cubre 70 %, 4 |
 | En semanas de crisis falla con menos de 65 %. Con más no se dice que pasa: se dice en cuántas se comprobó | Con 24 semanas, hasta una banda perfecta sale de «75 a 85 %» 4 de cada 10 veces |
 | Del 29 de noviembre al 23 de enero la banda de 80 % contiene 70 % o más, o no se publica en esas semanas | La temporada se conoce de antemano. Esta regla es del 1 de enero de 2027 y se escribió **después** de ver que las toneladas fallaban ahí: solo hace más difícil aprobar |
+| Si en las últimas cuatro semanas un alimento se movió, en promedio, más de 1,6 veces la mitad de su banda de una semana, ese lunes no lleva ese pronóstico | Ahí la banda de 80 % contuvo 66 de cada 100 (44 casos); en el resto, 80. Escrita el 1 de enero de 2027, **después** de ver la papa. Una mala racha sola no basta: después de una, la banda contuvo 79 |
 | Si un precio ya se salió de la banda de 90 %, ese pronóstico se retira hasta rehacerlo con ese dato | El limón pasó de S/ 2,01 a S/ 5,54 el kilo de un día para otro (30 de diciembre de 2026) |
 | La emergencia de ahora puede frenar un modelo, no aprobarlo | Son pocas semanas y todos ya saben qué pasó |
 | Si nadie le gana, se publica el simple con el margen con que suele fallar. Ese margen pasa la misma prueba de la banda | Ayuda más que un espacio vacío. Sin ajustar, la banda de 80 % de repetir el último precio contuvo 73 de cada 100 en 2022 y 2023 (datos reales, cinco alimentos) |
@@ -32,7 +33,9 @@ Con datos reales de papa, limón, cebolla, zanahoria y tomate, 150 lunes del 22 
 | Resultado | **Aprobado** | **Todavía no** |
 
 * **El precio** supone que mañana será como hoy. Dice cuánto podría moverse, no hacia dónde. A una semana, lo más alto de la banda es 1,4 veces lo más bajo; a cuatro, el doble.
-* **Ahora le va peor:** desde el 30 de noviembre de 2026 acertó 61 de cada 100, y en papa 29. Se revisa el 25 de enero de 2027, y se retira si este fin de año termina debajo de 70.
+* **Ahora le va peor:** del 30 de noviembre al 27 de diciembre de 2026 acertó 60 de cada 100 (50 casos): papa 20, zanahoria 30, cebolla 70, limón 80, tomate 100. Se revisa el 25 de enero de 2027, y se retira si este fin de año termina debajo de 70.
+* **Papa no lleva rango por ahora.** Su precio cambió 36 % por semana en el último mes, más que en cualquier otro desde 2022: 2,9 veces la mitad de su banda.
+* **Para un alimento que se mueve mucho hay otro rango, más ancho** (`reciente+corrige`), aprobado solo entre 1,6 y 2,5 veces. Los límites se escribieron antes de correr su único examen. En otros 23 alimentos del mismo mercado, 2024 a 2026, su banda de 80 % contuvo 77 de cada 100 (72 casos; entre 67 y 88), y en los cinco, 83 (16 casos). Por encima de 2,5 hay 14 casos en cinco años y se piden 20: ahí no hay rango.
 * **Las toneladas** sin ajustar tampoco pasaron: su banda contuvo 87, demasiado ancha. Queda un solo intento de los tres.
 
 **Nadie ve el futuro.** Todo lo publicado el día del pronóstico o después se cambia por ruido, y parte se borra. El pronóstico tiene que salir

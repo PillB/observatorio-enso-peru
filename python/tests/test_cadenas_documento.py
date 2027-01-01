@@ -273,3 +273,29 @@ def test_lo_que_ya_paso_va_al_lado_del_pronostico_tambien_si_lo_desmiente(indice
     assert d.contrasta(doc)["pronosticos"][1]["paso"] == {"fecha": "2027-01-03", "valor": indice, "dentro": dentro}, "las toneladas, con su semana siguiente"
     doc["pronosticos"][0]["corte"] = "2026-12-30"
     assert "paso" not in d.contrasta(doc)["pronosticos"][0], "lo que el pronóstico ya sabía no lo prueba"
+
+
+def _punto(km, desde="2026-12-26", via="PE-1S", lugar="0402", que="huaico"):
+    return {"via": via, "lugar": lugar, "km": km, "desde": desde, "que": que}
+
+
+def test_puntos_seguidos_de_una_via_son_un_solo_cierre():
+    """El caso del 31 de diciembre entre Atico y Ocoña, en desorden como llega. El kilómetro es texto: 1111 va después de 709."""
+    salen = d.cierres([_punto("782"), _punto("736", "2026-12-28"), _punto("709", "2026-12-25", lugar="0403"), _punto("1111", "2026-12-29", que="colapso de puente")])
+    assert salen == [{"via": "PE-1S", "lugar": "0403", "km": "709", "hasta": "782", "desde": "2026-12-25", "que": "3 puntos dañados", "puntos": 3},
+                     {**_punto("1111", "2026-12-29", que="colapso de puente"), "puntos": 1}]
+
+
+@pytest.mark.parametrize(("otro", "cuantos"), [(_punto("750"), 1), (_punto("751"), 2), (_punto("700", via="PE-1N"), 2), (_punto(None), 2)])
+def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
+    assert len(d.cierres([_punto("700"), otro])) == cuantos
+
+
+def test_al_unir_lo_de_los_equipos_los_puntos_ya_van_como_cierres(carpeta, tmp_path):
+    doc, partes = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "partes"
+    partes.mkdir()
+    suelto = {"lugar": "otros", "nombre": "Otros", "parte": 40}
+    (partes / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-27", "origenes": [
+        {"lugar": "0401", "nombre": "Arequipa", "parte": 60, "desvio": "abierto", "cortes": [_punto("709"), _punto("736")]}, suelto]}]}), encoding="utf-8")
+    de_arequipa, otros = d.con_partes(doc, partes)["caminos"][0]["origenes"]
+    assert [(c["km"], c["hasta"], c["puntos"]) for c in de_arequipa["cortes"]] == [("709", "736", 2)] and otros == suelto
