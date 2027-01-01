@@ -21,6 +21,7 @@ import numpy as np
 
 from .pronostico_bases import ANIO, Historia, Pregunta, _de_la_epoca, historia_de
 from .datos_feriados import feriados
+from .pronostico_largo import CON_ARCHIVO, de_ley
 from .pronostico_panel import DatosNoSirven, Vista, lunes_de
 
 #: Cuántas semanas seguidas puede faltar una causa.
@@ -156,8 +157,8 @@ def con_causas(vista: Vista, p: Pregunta, causas: Sequence[Causa]) -> None:
 @lru_cache(maxsize=None)
 def feriados_de(desde: date, semanas: int) -> np.ndarray:
     """(semana, 2): cuántos feriados trae, y si cae en ella Navidad o Año Nuevo."""
-    salen, enero = np.zeros((semanas, 2)), date((desde + timedelta(days=3)).year, 1, 1)
-    for dia in {f.fecha for f in feriados(max(desde, enero), desde + timedelta(weeks=semanas, days=-1)) if f.tipo == "feriado" and "PE" in f.lugares}:
+    salen, hasta = np.zeros((semanas, 2)), desde + timedelta(weeks=semanas, days=-1)
+    for dia in de_ley(desde, hasta) | {f.fecha for f in feriados(max(desde, CON_ARCHIVO), hasta) if f.tipo == "feriado" and "PE" in f.lugares}:
         fila = salen[(dia - desde).days // 7]
         fila[0] += 1
         fila[1] = max(fila[1], float((dia.month, dia.day) in ((12, 25), (1, 1))))

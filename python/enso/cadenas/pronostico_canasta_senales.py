@@ -3,6 +3,7 @@
 La receta, escrita antes de la primera nota, está en ``docs/tablero/cadenas/pronostico-senales.md``. Solo informa: los modelos que se publican no miran las tres últimas.
 
     python -m enso.cadenas.pronostico_canasta_senales CARPETA INTENTOS
+    python -m enso.cadenas.pronostico_canasta_senales antes CARPETA 3 5 7   # cuánto ruido lleva el testigo
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import sys
 from datetime import date
 from functools import partial
 from pathlib import Path
-from typing import Sequence
+from typing import Iterable, Sequence
 
 import numpy as np
 
@@ -20,14 +21,15 @@ from . import pronostico_banco as banco
 from . import pronostico_canasta as canasta
 from .pronostico_bases import Modelo
 from .pronostico_causas import LLUVIA, LLUVIAS, RUTAS, Partes, cortes, diesel, lluvia
-from .pronostico_notas import Ventaja
 from .pronostico_panel import Tabla, Uso, _filas
 from .pronostico_rango import que_corrige_lo_propio
-from .pronostico_senales import Ayuda, ayuda, ayudan, encendida
+from .pronostico_senales import CAUSA, FINO, SEMILLAS, SORTEO, TESTIGO, Ayuda, ayuda, dice_ayudas, encendida, mejora, testigo, testigos
 
 FAMILIAS = {"lineal": canasta._lineal, "arboles": canasta._arboles}
 MAYORISTA = "mayorista"
-CAUSAS = {"lluvia": LLUVIA, "cortes": "causa.cortes", "diesel": "causa.diesel"}
+CAUSAS = {"lluvia": LLUVIA, "cortes": "causa.cortes", "diesel": "causa.diesel", **{t: CAUSA[t].serie for t in SORTEO}}
+#: Como ``pronostico_senales.RUIDO``: para que ``lineal`` mejore cerca de 4 y de 2 % en los lunes de 2021.
+RUIDO = {TESTIGO: 1.9, FINO: 2.5}
 #: Lima y el Callao no tienen camino a Lima. Loreto tampoco, y eso lo dice el archivo de rutas.
 SIN_CAMINO = ("07", "15")
 
@@ -54,8 +56,18 @@ def causas(carpeta: Path) -> list[tuple]:
     return [*lluvia(carpeta, _provincias(carpeta)), *cortes(carpeta, _capitales(carpeta)), *un_diesel]
 
 
+def _lo_que_viene(y: np.ndarray) -> np.ndarray:
+    """La respuesta de esta pregunta está cuatro semanas después, en la misma serie."""
+    return np.concatenate([np.log(y[canasta.MES:] / 100), np.full(canasta.MES, np.nan)])
+
+
+def _los_19() -> dict[tuple[str, str], str]:
+    return {o: o[1] for o in canasta.pregunta().objetivos}
+
+
 def tabla(carpeta: Path, uso: Uso = Uso.ELEGIR) -> Tabla:
-    return Tabla([*canasta.filas(carpeta, uso), *causas(carpeta)], uso)
+    filas = [*canasta.filas(carpeta, uso), *causas(carpeta)]
+    return Tabla([*filas, *testigos(Tabla(filas, uso), _los_19(), _lo_que_viene, RUIDO)], uso)
 
 
 # --- Con y sin cada una ----------------------------------------------------------------------------------------------------
@@ -88,22 +100,26 @@ def corre(t: Tabla, cuales: dict[str, Modelo], procesos: int = 4) -> banco.Corri
     return banco.desde(que_corrige_lo_propio(banco.suple(c, "ultimo"), t.solo_de(canasta.pregunta().objetivos)))
 
 
-def _dice(v: Ventaja) -> str:
-    return f"{100 * v.valor:+.1f} [{100 * v.li95:+.1f}, {100 * v.ls95:+.1f}]"
+def antes(carpeta: Path, ruidos: Iterable[float]) -> None:
+    """Cuánto mejora ``lineal`` con el testigo, con cada ruido, en lunes que no se califican."""
+    filas, cuales = [*canasta.filas(carpeta, Uso.ELEGIR), *causas(carpeta)], {m: modelos()[m] for m in ("lineal", f"lineal-{TESTIGO}")}
+    for ruido in ruidos:
+        salen = [100 * mejora(Tabla([*filas, *testigo(Tabla(filas), _los_19(), _lo_que_viene, ruido, s)]), cuales, canasta.pregunta()) for s in SEMILLAS]
+        print(f"lo básico, ruido {ruido:g}: {np.mean(salen):+.1f} % " + " ".join(f"{x:+.1f}" for x in salen), flush=True)
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    if len(argv) < 2:
         print(__doc__)
         return 2
+    if argv[0] == "antes":
+        antes(Path(argv[1]), map(float, argv[2:]))
+        return 0
     t = tabla(Path(argv[0]))
     c, chica = corre(t, modelos()), t.solo_de(canasta.pregunta().objetivos)
     registro = banco.Registro(Path(argv[1]), "Modelos", "costo de lo básico en 19 departamentos, 4 semanas contra 4", "señales de una en una: solo informan (pronostico-senales.md)")
     print(banco.muestra(banco.resultados(c, chica, f"ultimo{banco.PROPIO}", registro)))
-    salen = ayudas(t, c, banco.pon_notas(c, chica))
-    for a in salen:
-        print(f"{a.senal:10s} {a.familia:8s} {_dice(a.toda)} | encendida ({a.casos}) {_dice(a.encendida)} | apagada {_dice(a.apagada)}")
-    print("ayudan:", ayudan(salen, [MAYORISTA, *CAUSAS]) or "ninguna")
+    dice_ayudas(ayudas(t, c, banco.pon_notas(c, chica)))
     return 0
 
 

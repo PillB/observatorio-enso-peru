@@ -1,0 +1,128 @@
+{
+ "id": "papa",
+ "nodo": "abasto-papa",
+ "evidencia": "cuenta",
+ "firma": "Validación, 1 de enero de 2027",
+ "desde": "2026-11-30",
+ "hasta": "2026-12-27",
+ "recomienda": {
+  "institucion": "INS",
+  "fecha": "2026-12-15",
+  "comidas": [
+   "camote",
+   "yuca",
+   "olluco",
+   "platano"
+  ],
+  "url": "https://elperuano.pe/noticia/311090-subio-el-precio-de-la-papa-ins-recomienda-reemplazarla-por-camote-yuca-oca-mashua-olluco-chuno-y-platano"
+ },
+ "fuentes": [
+  {
+   "institucion": "MIDAGRI, tablero de abastecimiento y precios (SIEA)",
+   "url": "https://siea.midagri.gob.pe/"
+  },
+  {
+   "institucion": "INEI, calorías de cada alimento (nota 02)",
+   "url": "https://www.inei.gob.pe/media/cifras_de_pobreza/nota02.pdf"
+  },
+  {
+   "institucion": "FAO, lo que se bota al pelar",
+   "url": "https://www.fao.org/4/X5557E/x5557e0h.htm"
+  }
+ ],
+ "comidas": [
+  {
+   "id": "papa",
+   "nombre": "Papa",
+   "kilo": 3.36,
+   "energia": 4.08,
+   "kcal": 97,
+   "bota": 15,
+   "toneladas": 11715,
+   "ultimo": {
+    "fecha": "2026-12-31",
+    "valor": 5.46
+   }
+  },
+  {
+   "id": "camote",
+   "nombre": "Camote",
+   "kilo": 1.23,
+   "energia": 1.28,
+   "kcal": 116,
+   "bota": 17,
+   "toneladas": 2334,
+   "ultimo": {
+    "fecha": "2026-12-31",
+    "valor": 1.51
+   }
+  },
+  {
+   "id": "yuca",
+   "nombre": "Yuca",
+   "kilo": 1.69,
+   "energia": 1.39,
+   "kcal": 162,
+   "bota": 25,
+   "toneladas": 1283,
+   "ultimo": {
+    "fecha": "2026-12-31",
+    "valor": 1.93
+   }
+  },
+  {
+   "id": "platano",
+   "nombre": "Plátano bellaco",
+   "kilo": 2.34,
+   "energia": 1.54,
+   "kcal": 152,
+   "bota": null,
+   "toneladas": 5382,
+   "ultimo": {
+    "fecha": "2026-12-31",
+    "valor": 2.34
+   }
+  },
+  {
+   "id": "olluco",
+   "nombre": "Olluco",
+   "kilo": 3.93,
+   "energia": 6.34,
+   "kcal": 62,
+   "bota": null,
+   "toneladas": 590,
+   "ultimo": {
+    "fecha": "2026-12-31",
+    "valor": 3.98
+   }
+  },
+  {
+   "id": "arroz",
+   "nombre": "Arroz superior",
+   "kilo": 2.65,
+   "energia": 0.74,
+   "kcal": 358.5,
+   "bota": 0,
+   "toneladas": null,
+   "ultimo": {
+    "fecha": "2026-12-29",
+    "valor": 2.69
+   }
+  }
+ ],
+ "falta": {
+  "toneladas": 2648,
+  "usual": 14362,
+  "record": {
+   "toneladas": 4046,
+   "hasta": "2023-12-24"
+  }
+ },
+ "frases": {
+  "titular": "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa, pero no alcanzan para cubrir la que falta.",
+  "kilo": "Del 30 de noviembre al 27 de diciembre, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca o más de dos y medio de camote.",
+  "energia": "Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa.",
+  "olluco": "Por la misma energía, el olluco cuesta más que la papa.",
+  "falta": "El camote y la yuca no alcanzan para cubrir la papa que falta. Del 30 de noviembre al 27 de diciembre llegaron a Lima cada semana 2 600 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 600: harían falta 73 % más."
+ }
+}

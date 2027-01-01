@@ -27,6 +27,7 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D19 | 1 ene, 04:40 | Cuántas hectáreas se perdieron y cuánto varía lo que manda cada departamento en meses **sin** pérdidas. No se miró qué llegó después de una pérdida | **E8 sigue sin correrse, ahora por otro motivo.** Datos consiguió hectáreas perdidas desde 2003, con un cero que es un cero. Ya no faltan datos: las pérdidas fueron chicas frente a lo que se siembra | Antes de correr se contó si alcanzaba. Detalle [abajo](#hectáreas-perdidas-por-qué-no-alcanza) |
 | D20 | 1 ene, 05:10 | Todo lo anterior | **Una prueba que no puede fallar no cuenta.** Lo que no debe moverse en E7 pasa a ser el puesto de los otros cuatro alimentos. Y en todos los vínculos, si la prueba es tan imprecisa que no vería ni un tercio del efecto, no dice nada: ni pasa ni falla | Efectos lo encontró al objetar una pregunta de Métodos; Validación lo repitió y lo pidió para todos. **Ninguna cifra ni ninguna palabra cambió** ([tabla](#qué-pruebas-podían-fallar)) |
 | D21 | 1 ene, 06:05 | Nada del resultado: se escribió antes de abrirlo | **La parte de E5 que faltaba, la brecha con la ciudad cortada, se corre con otro diseño:** doce alimentos frescos en 26 ciudades, solo cortes en otro departamento, y contra las vecinas con la vía abierta | El diseño pedía tres alimentos al por mayor. Con doce en el puesto se ve desde 1,4 %. Lo demás lo pidieron Métodos y Validación al atacarla ([detalle](#e5-en-las-ciudades--de-un-corte-por-protesta-a-la-comida-de-la-ciudad-que-queda-detrás)) |
+| D22 | 1 ene, 09:42 | De 2020 a 2025, todo E2. De 2013 a 2019, nada: la regla y el programa se escribieron antes (`abd4c43bb`) | **E2 se vuelve a preguntar con las toneladas de 2013 a 2019, con el promedio de las dos fuentes de lluvia** y sin la campaña de 2016-17. Y de la lluvia ya no se dice hasta cuánto podría ser | Datos consiguió esas toneladas. Lo de las dos fuentes y 2016-17 lo pidió Validación; quitar los paros, Métodos. Con una sola fuente, «menos de 13 %» podía esconder una caída casi cuatro veces mayor |
 
 ## Lo que no se pudo contestar, y qué lo permitiría
 
@@ -77,7 +78,7 @@ La pregunta la puso Validación: si lo que no debe moverse se hubiera movido un 
 
 * **Solo E7 dice más que «no se ve», y es el único que tiene esta prueba.** A los demás no les quita nada: «no se ve» no se apoya en ella. Pero si alguno diera un efecto con más datos, **le faltaría una prueba** y no podría llamarse `efecto`.
 * Las semanas de antes de la causa (la prueba E2) tienen ahora la misma regla. En E7 cuenta. En la lluvia y en los cortes, no: los cortes la daban por pasada con un rango de ±10.
-* En E2 se quitaron los alimentos de fábrica y no se puso nada en su lugar: no hay otro fresco que llegue a Lima sin pasar por esa lluvia.
+* En E2 se quitaron los alimentos de fábrica y no se puso nada en su lugar. Lechuga, betarraga y apio vienen de los valles de Lima y no pasan por esa lluvia, pero con ellos solo se vería un 15 % (Validación): tampoco dice nada.
 * **Que otro camino dé lo mismo (E6) pedía poco:** que los dos rangos se tocaran. Desde las 05:30 del 1 de enero el otro camino también tiene que dejar fuera el cero y quedar entre la mitad y el doble. En E7 los tres pasan, en alzas y en bajas; en el Callao, 0,92 (0,43 a 1,40) y 1,01 (0,44 a 1,58). En lluvia y en vías no dice nada o falla, y ahí la palabra ya era «no se ve».
 
 ## El efecto más chico que se podría ver, con todas las pruebas
@@ -168,19 +169,34 @@ Por eso la pantalla no puede decir «todavía falta tanto» de un alimento. Es u
 
 ## E2 · De la lluvia dañina en los campos a lo que llega y cuesta en Lima
 
-Papa, cebolla, limón, tomate y zanahoria, de 2020 a 2025; 11 episodios con 10 % o más de la oferta de un alimento bajo lluvia dañina. Promedio de la semana de la lluvia y la siguiente, **si todos los campos de ese alimento estuvieran bajo esa lluvia**:
+**No se ve, y no se puede decir hasta cuánto podría ser.** Papa, cebolla, limón, tomate y zanahoria. Promedio de la semana de la lluvia y la siguiente, **si todos los campos de ese alimento estuvieran bajo esa lluvia**:
 
-| | Cifra | Rango de 80 % | Rango de 95 % | Al azar sale algo así | Con el satélite | Palabra |
-|---|---|---|---|---|---|---|
-| Toneladas, % de una semana normal | −0,6 | −7,0 a 5,7 | −12,2 a 10,9 | 86 de cada 100 | 4,1 (−21,3 a 29,6) | `no-se-ve` |
-| Precio al por mayor, % | 0,1 | −9,3 a 10,4 | −16,3 a 19,6 | 99 de cada 100 | 28 (−20 a 105) | `no-se-ve` |
+| | Años | Episodios | Cifra | Rango de 80 % | Rango de 95 % | Al azar sale algo así | Palabra |
+|---|---|---|---|---|---|---|---|
+| Toneladas, % de una semana normal | 2013 a 2025 | 23 | −2,2 | −8,9 a 4,5 | −14,4 a 9,9 | 55 de cada 100 | `no-se-ve` |
+| Precio al por mayor, % | 2020 a 2025 | 11 | 0,1 | −9,3 a 10,4 | −16,3 a 19,6 | 99 de cada 100 | `no-se-ve` |
 
-* **Qué descarta:** que llegue más de 13 % menos, o que el precio suba más de 20 %, con toda la oferta bajo esa lluvia. Como la papa suele tener 16 % de su oferta ahí en una semana así, para Lima eso es cerca de 2 % de toneladas y 3 % de precio.
-* **Qué no descarta.** Una caída más chica. Ni una lluvia que pase de lo visto: en la papa, lo más fue 63 % de la oferta.
+* **Por qué no se dice «menos de tanto».** Las dos fuentes de lluvia coinciden poco en qué semana fue dañina: correlación 0,36, y no mejora si se promedian dos semanas (limón 0,79; zanahoria 0,21; papa 0,20). Si acierta la que no se usa, la cifra recoge solo la cuarta parte del efecto. Hasta
+  las 09:42 del 1 de enero la pantalla decía «si hay una caída, lo más probable es que sea de menos de 13 %», con una sola fuente. **Era prometer de más.** Ahora dice «puede haber una caída y no notarse».
 * **El tomate no entra en la respuesta.** Llega de valles donde casi nunca cae lluvia dañina: lo más fue 0,2 % de su oferta. Para él no es «no se ve», es que no se puede medir.
-* **Una pista, no un resultado.** La semana de la lluvia da −12,1 (−32,7 a 8,5) y la siguiente, +10,8 (1,3 a 20,4): como si la carga llegara una semana tarde. Se vio después de abrir el resultado, entre 13 semanas.
 * **El precio de antes.** Comparado con la semana anterior a la lluvia, en las cinco previas estaba 7 % más alto (−17 a 32): la base sobre la que se mide también se mueve.
-* **La lluvia que se usa se equivoca de semana** ([más abajo](#las-dos-lluvias-no-se-parecen)). Un error así empuja la cifra hacia cero: el efecto verdadero puede ser mayor que el medido.
+
+### Otra vez, en años que nadie había mirado
+
+La primera vez (2020 a 2025, con PISCO) las toneladas dieron −0,6 % (−12,2 a 10,9). Y dejaron una pista, vista después de abrir: la semana de la lluvia −12 y la siguiente +11, como si la carga llegara una semana tarde. Las dos cosas se preguntaron en **2013 a 2019**, con las toneladas de EMMSA:
+
+| | Episodios | Cifra | Rango de 95 % | Al azar sale algo así | Se habría visto desde |
+|---|---|---|---|---|---|
+| ¿Llega menos? Con el promedio de las dos fuentes | 16 | −1,6 % | −16,5 a 13,3 | 77 de cada 100 | 12 % |
+| ¿Llega tarde? La semana de la lluvia menos la siguiente, con PISCO | 18 | −3,8 puntos | −17,6 a 9,9 | 43 de cada 100 | 16 puntos (la pista daba 23) |
+
+* **La pista no se repitió, y tampoco se puede descartar.** Estaba escrito que se enterraba solo si su rango dejaba fuera 12, la mitad de lo que dio. Llega a 17,6. Con los trece años juntos da −18 (−38 a 2), pero la mitad de eso es la pista misma. **No va a la pantalla.**
+* **La campaña de 2016-17 va aparte,** porque ya se sabía que en marzo de 2017 casi no entró limón. Con ella, «llega menos» pasa de −2,2 a −6,6 % (−19,2 a 6,0): un solo año la triplica y sigue sin verse.
+* **Fuera, las semanas de paro** que cerraron la Carretera Central: agosto de 2013, agosto de 2015 y del 8 de enero al 11 de febrero de 2018. En una llovió fuerte donde está el 73 % de la zanahoria mientras Huancayo estaba cerrado: el paro habría pasado por lluvia.
+* **Hasta 2019 no se sabe de qué provincia venía cada carga.** Se usó lo usual de 2020 a 2025.
+* **Qué lo resolvería:** la lluvia de las estaciones del SENAMHI en las provincias que mandan, día por día. Con más años de la misma lluvia no se arregla.
+
+La regla está en `revision/que-mueve-pregunta-lluvia-larga.md`, en la carpeta del proyecto. Programa: `python -m enso.cadenas.efectos_lluvia_larga DATOS SALIDA.json`.
 
 ## E1 · De la lluvia dañina a la papa que sale de cada provincia
 
@@ -288,7 +304,7 @@ La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a �
 
 > «Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás.» (`no-se-ve`)
 >
-> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió en Puerto Maldonado 35 % más que en ocho ciudades del norte y el centro.» (`cuenta`: un caso, no un promedio)
+> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió en Puerto Maldonado 35 % más que en ocho ciudades del norte y el centro. En Cusco, también bloqueado, subió casi lo mismo que en ellas.» (`cuenta`: un caso, no un promedio)
 
 La primera versión de esta sección decía solo «si sube, es menos de 2 %». Quien la leyera así habría creído que los cortes no importan. Lo vio Validación.
 

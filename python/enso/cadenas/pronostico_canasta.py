@@ -297,7 +297,7 @@ def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4, cuales: Sequence[s
 
 def girada(t: Tabla, pasos: int = 1) -> Tabla:
     """La misma tabla con el mayorista de cada alimento puesto en otro. Si con ella la ayuda del mayorista es la misma, no venía de ese alimento."""
-    return t.girada(lambda serie: serie.startswith(MAYOR), pasos)
+    return t.girada(lambda serie, _: serie.startswith(MAYOR), pasos)
 
 
 def pasa(q: np.ndarray, niveles: Sequence[float], corte: float) -> np.ndarray:

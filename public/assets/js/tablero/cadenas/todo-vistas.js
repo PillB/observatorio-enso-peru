@@ -70,9 +70,9 @@ export function filas(m, { k, en }, { alto, noticia: { caro, llegada } }) {
 }
 const DE = [['tod-llega', 'De la chacra a Lima', LLEGAN], ['tod-cuesta', 'Cuánto cuesta el kilo, contra lo usual', PRECIOS]];
 /** ``deQue``: de una semana de la que no se sabe no se dice de qué es la cifra. */
-const deQue = (dia, e) => html`<small class="tod-dia" data-desde="2">${dia}</small><small class="tod-que">${dia === 'sin dato' ? dia : DE_QUE[e]}</small>`;
+const deQue = (dia, e) => html`<small class="tod-dia" data-desde="1">${dia}</small><small class="tod-que">${dia === 'sin dato' ? dia : DE_QUE[e]}</small>`;
 export const cabeza = (m, en) => html`<div class="tod-fila tod-cabeza"><p class="tod-toque" data-desde="2">Toque un cuadro para ver el detalle</p>${DE.map(([clase, grupo, l]) => html`<div class="${clase}"><span class="tod-grupo">${grupo}</span>${l.map((e) => html`<span><b class="via-largo">${NOMBRE[e]}</b><b class="cha-corto">${CORTO[e]}</b> ${deQue(fecha(m, e, en), e)}</span>`)}</div>`)}</div>`;
-export const clave = () => html`<p class="cad-clave" data-desde="1"><span><i class="tod-c-usual"></i>lo usual</span><span><i class="tod-c-luz"></i>fuera de lo ordinario para ese alimento</span><span><i class="tod-c-calido"></i>calor de más: sobre lo que le conviene al cultivo</span><span><i class="tod-c-cerrado"></i>vía cerrada</span><span data-desde="2"><i class="tod-c-nose"></i>sin dato</span><span data-desde="2"><i class="tod-c-manda"></i>lo más fuerte</span></p>`;
+export const clave = () => html`<p class="cad-clave" data-desde="1"><span><i class="tod-c-usual"></i>lo usual</span><span><i class="tod-c-luz"></i>fuera de lo ordinario para ese alimento</span><span data-desde="2"><i class="tod-c-hueco"></i>falta más de lo ordinario</span><span data-desde="1"><i class="tod-c-calido"></i>calor de más para el cultivo<span data-desde="2">; el de ahora cuenta para lo que se coseche después</span></span><span><i class="tod-c-cerrado"></i>vía cerrada</span><span><i class="tod-c-nose"></i>sin dato</span><span data-desde="2"><i class="tod-c-manda"></i>lo más fuerte</span></p>`;
 
 // --- Las 26 semanas ---------------------------------------------------------------------------------------------------------------
 
@@ -102,7 +102,7 @@ function tramo(r, m) {
 export function tiempo(m, relevos, { en, corre }, quieto) {
   const ultimo = m.fechas.length - 1;
   return html`<div class="tod-tiempo"><div class="cad-botones">${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-paseo="corre">${corre ? 'Parar' : '▶ Ver cómo pasó'}</button>`}<b class="tod-va" aria-hidden="true">${cuando(m, en)}</b></div>
-    <div class="tod-regla" data-cuadros="${m.fechas.length}"><p class="tod-de" data-desde="2">El más caro contra lo usual, semana por semana</p><div class="tod-relevo">${relevos.map((r) => tramo(r, m))}</div>
+    <div class="tod-regla" data-cuadros="${m.fechas.length}"><p class="tod-de" data-desde="1">El más caro contra lo usual, semana por semana</p><div class="tod-relevo">${relevos.map((r) => tramo(r, m))}</div>
     <input type="range" name="paseo" aria-label="Semana" min="0" max="${ultimo}" value="${en}" aria-valuetext="${cuando(m, en)}"><div class="tod-meses" aria-hidden="true">${meses(m)}</div></div></div>`;
 }
 

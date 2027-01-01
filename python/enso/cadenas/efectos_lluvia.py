@@ -135,7 +135,7 @@ def _resultado(datos: Path, m: Muestra, que: str) -> np.ndarray:
 
 
 @lru_cache(maxsize=8)
-def _partes(datos: Path, cuales: tuple[str, ...]) -> tuple[np.ndarray, ...]:
+def partes_de(datos: Path, cuales: tuple[str, ...]) -> tuple[np.ndarray, ...]:
     """Por alimento, (semana, provincia): qué parte suya se espera de cada una."""
     m = muestra()
     lugares = {a: provincias(datos, a, cuales) for a in ALIMENTOS}
@@ -147,7 +147,7 @@ def expuesto(datos: Path, corte: Corte, filas: Optional[np.ndarray] = None) -> n
     """(semana, alimento, categoría): qué parte de la oferta está bajo esa lluvia. ``filas``: de qué semana de la historia sale la lluvia de cada una."""
     m = muestra()
     return np.stack([exposicion(p, _de_la_muestra(x, m) if filas is None else x.categoria[filas])
-                     for p, x in ((p, lluvia(datos, a, corte)) for p, a in zip(_partes(datos, corte.cuales), ALIMENTOS))], axis=1)
+                     for p, x in ((p, lluvia(datos, a, corte)) for p, a in zip(partes_de(datos, corte.cuales), ALIMENTOS))], axis=1)
 
 
 def lima(datos: Path, que: str, corte: Corte = Corte(), por_semana: bool = True) -> tuple[Panel, Muestra]:

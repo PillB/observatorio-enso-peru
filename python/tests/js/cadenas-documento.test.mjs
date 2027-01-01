@@ -710,13 +710,14 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   const frases = (cambia = {}) => ({ titular: 'Con yuca o camote, las mismas calorías cuestan menos de la mitad que con papa, pero entre los dos no alcanzan para cubrir la papa que falta.', kilo: 'Lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca.',
     energia: 'Las mismas calorías cuestan menos.', olluco: null, arroz: null, falta: 'El 27 de diciembre no alcanzan. Llegaron 2000 toneladas menos de papa. De los dos llegaron 2000: bastaría con 3600, pero lo más que ha llegado, desde 2019, es 3500.', ...cambia });
   const sale = (cambia = {}) => ({ id: 'papa', nodo: 'abasto', evidencia: 'cuenta', firma: 'otro programa', desde: '2026-11-23', hasta: '2026-12-20', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], comidas: comidas(),
-    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe' }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
+    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe', comidas: ['camote', 'olluco'] }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
   const pon = (...l) => (d) => { d.sustitutos = l; }, cambiaComida = (id, x) => ({ comidas: comidas().map((c) => (c.id === id ? { ...c, ...x } : c)) }), falta = (x) => ({ falta: { ...sale().falta, ...x } });
   const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K16', pon(sale(x)), palabra));
   for (const bien of [[], [sale()], [sale({ frases: frases({ kilo: null }) })], [sale(falta({ record: { toneladas: 3552, hasta: '2023-12-24' } }))], [sale({ ...falta({ record: { toneladas: 3601, hasta: '2023-12-24' } }), frases: frases({ falta: frases().falta.replace('3500', '3600') }) })], [sale({ desde: '2026-11-16', hasta: '2026-12-13' })]]) assert.doesNotThrow(con(pon(...bien)));
   falla('K16', pon(sale(), sale()), 'dos veces');
   noPasa('es una cuenta', { firma: ' ' }, { evidencia: 'efecto' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { recomienda: undefined }, { recomienda: { ...sale().recomienda, fecha: '2026-12-22' } }, { recomienda: { ...sale().recomienda, fecha: '2026-02-31' } });
   noPasa('cuatro semanas', { nodo: 'precio' }, { nodo: 'otro' }, { desde: '2026-11-30' }, { desde: '2026-11-22', hasta: '2026-12-19' }, { desde: '2026-11-30', hasta: '2026-12-27' }, { desde: '2026-11-02', hasta: '2026-11-29' });
+  noPasa('no nombra ninguna', ...[undefined, [], ['camote', 'mashua']].map((l) => ({ recomienda: { ...sale().recomienda, comidas: l } })));
   noPasa('a una comida', { comidas: undefined }, { comidas: comidas().slice(1) }, { comidas: comidas().filter((c) => c.id !== 'yuca') }, { comidas: [...comidas(), comidas()[4]] });
   noPasa('a una comida', ...[{ toneladas: null }, { bota: 100 }, { bota: undefined }, { energia: 1.03 }, { kilo: 0, energia: 0 }, { nombre: '' }, { ultimo: { fecha: '2026-12-22', valor: 1 } }, { ultimo: undefined }].map((x) => cambiaComida('camote', x)));
   noPasa('menos de 10 %', { falta: undefined }, falta({ usual: 9000 }), falta({ toneladas: 2010 }), { ...falta({ toneladas: 990, usual: 10000 }), ...cambiaComida('papa', { toneladas: 9010 }) });
@@ -789,6 +790,15 @@ test('lo básico de un departamento: cuatro semanas desde un lunes, con su exame
   for (const x of [cifras(-25, -20, 20.1, 30), cifras(-9, -8, -2, 0.4), examen({ anchoMayor: 10 }), examen({ anchoMayor: undefined })]) falla('K17', pon(x), 'más ancho');
   for (const x of [cifras(-25, -20, 20, 30), cifras(-9, -8, -2, 0.5), { ...cifras(-50, -40, 40, 50), publicable: false, motivo: 'muy ancho' }]) assert.doesNotThrow(con(pon(x)));
   assert.doesNotThrow(con(pon({ ...examen({ mejora: 0 }), publicable: false, firma: undefined, motivo: 'bajó' }))); // sin publicarse puede no cumplir
+});
+
+test('lo que ya cambió lo básico lleva las cuatro semanas que terminan el día antes del pronóstico y entre qué cifras suele andar', () => {
+  const ya = { desde: '2026-11-23', hasta: '2026-12-20', pct: 18, usual: [-3.4, 4.5] }, pon = (x, y = {}) => (d) => { d.basicos = [{ ...PIURA, ...y, yaCambio: x }]; };
+  const mudo = { publicable: false, firma: undefined, motivo: 'su rango mide 41 puntos' };
+  for (const [x, y] of [[ya], [{ ...ya, pct: -2 }], [ya, mudo], [undefined, { ...mudo, cambio: null }]]) assert.doesNotThrow(con(pon(x, y)));
+  const malas = [null, 18, { ...ya, desde: '2026-11-16', hasta: '2026-12-13' }, { ...ya, desde: '2026-11-22' }, { ...ya, hasta: undefined }, { ...ya, pct: null }, { ...ya, usual: undefined }, { ...ya, usual: [4.5, -3.4] }, { ...ya, usual: [1] }, { ...ya, suma: 20 }];
+  for (const x of malas) falla('K17', pon(x), 'cuánto cambió ya');
+  falla('K17', pon(ya, { ...mudo, cambio: null }), 'cuánto cambió ya');
 });
 
 test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un lado del cero, el de 9', () => {

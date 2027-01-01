@@ -362,3 +362,62 @@ que venía poco. Es otra razón para no decir «efecto».
   aquí no se puede separar, medido.
 
 **Lo que se paga.** 2026 queda gastado para esta pregunta. Y es un promedio de 25: van de 0,1 (camote) a 12,4 (apio), y la cifra de una sola no se publica.
+
+## 8. Lleva un mes al doble de lo usual: ¿cuánto dura?
+
+Quien compra para un comedor o un hospital decide por meses, y el pronóstico llega a unas semanas. Desde la semana del 7 de diciembre de 2026 la papa promedia en cuatro semanas el doble de lo usual, y otras 17 verduras entraron en lo
+mismo desde agosto. Programas: [`temporadas_caras.py`](../../../python/enso/cadenas/temporadas_caras.py), la cuenta, y [`caras_hoy.py`](../../../python/enso/cadenas/caras_hoy.py), lo que sale cada día.
+
+**Las reglas se escribieron el 1 de enero de 2027, antes de mirar cuánto duró ninguna.**
+
+| Qué | Definición |
+|---|---|
+| Lo usual | La mediana, entre los años de antes, del precio de esas mismas nueve semanas del año. Solo lo de antes del alza, para que no se cuente a sí misma |
+| Temporada cara | La primera semana en que el promedio de cuatro semanas llega al doble, sin otra así en las trece de antes |
+| Cuáles | 31 verduras más papa, cebolla, limón, tomate y zanahoria, al por mayor en Lima. SIEA desde 2019 y precios del propio mercado antes, en soles de hoy |
+| Años | La cuenta, de 2017 a junio de 2025: 40 con precio a los seis meses. El examen, las 10 que empezaron de julio de 2025 a junio de 2026 |
+| Con una que fallara, nada | Menos de 30 casos o de 12 trimestres; un rango de la del medio que fuera de «volvió» a «sigue al doble»; que un año, una verdura, la raya de 1,75, las dos encuestas o las que tardan en crecer la sacaran de ese rango |
+
+### Qué salió: la mitad vuelve en seis meses, y una de cada siete no
+
+Abierta una vez. Pasó las seis condiciones. Quien valida la repitió con otro programa.
+
+| Cuántas veces lo usual costaba la del medio | Esta cuenta | La de quien valida |
+|---|---|---|
+| A los tres meses | 1,32 (0,97 a 1,71) | 1,41 |
+| **A los seis** | **0,98 (0,80 a 1,29)** | **0,98 (0,84 a 1,17)** |
+| Al año | 0,99 (0,79 a 1,35) | |
+| A los seis, 8 de cada 10 estaban entre | 0,66 y 2,03 | |
+
+* **El examen: 8 de 10 cayeron en esa banda,** en los dos programas. Con 5 o menos la frase no salía. Las dos de afuera son las últimas en empezar, el apio y la caigua, y sus seis meses terminaron dentro de este El Niño: 3,9 y 2,6 veces.
+* **Con las 50 juntas,** 26 costaban lo usual o menos y 7 seguían al doble, otra vez en los dos.
+* **Las que tardan en crecer vuelven más despacio.** Son 20 casos de las que necesitan 115 días o más de la siembra a la cosecha: a los tres meses, la del medio iba en 1,5; a los seis, en 1,15, y 13 costaban como mucho un cuarto más que lo usual.
+* **No hay vaivén que se vea.** Un año después, 2,9 de cada 10 costaban 0,8 veces lo usual o menos, contra 2,4 en una semana cualquiera: no se dice que después de una temporada cara sobre.
+
+**Las frases firmadas** ([`temporadas-caras.json`](../../../python/enso/data/cadenas/temporadas-caras.json)):
+
+* «Otras 50 veces que una verdura costó el doble de lo usual durante un mes, seis meses después la mitad ya costaba lo de siempre o menos, y 7 seguían al doble.» Dice «la mitad» y no «la del medio», que nadie lee bien de apuro.
+* Siempre al lado de la papa, la cebolla y el tomate: «De las 20 que tardan casi cuatro meses o más en crecer, 13 costaban como mucho un cuarto más que lo usual, y 3 seguían al doble. A los tres meses, la mitad costaba 1,5 veces lo usual o más.»
+* «Las dos últimas, de abril y mayo de 2026, costaban más a los seis meses que al empezar: apio y caigua.» No «siguen caras»: la caigua había vuelto a 1,2 a los tres meses y subió otra vez.
+
+**Nunca al lado del limón.** De sus cinco temporadas, las dos que empezaron en marzo de un año de lluvia, 2017 y 2023, estaban en 0,9 y 1,2 a los tres meses, y en 3,2 y 4,0 a los seis: la segunda falta, la de setiembre.
+
+### Cómo se va sola
+
+**Este año puede ser distinto, y hay señales.** De las 10 del examen, seis ya cumplieron un año, y ese día las seis estaban sobre lo usual: de 1,5 a 3,9 veces. Nunca hubo 18 comienzos en cinco meses. Por eso la frase no espera a que alguien la saque:
+
+* Cada una de las que empezaron desde julio de 2026 se mira al cumplir 13 y 26 semanas, contra la banda de las 40 primeras (de 0,83 a 2,05, y de 0,66 a 2,03). Si caben tan pocas que por azar pasaría menos de una de cada cien veces, no sale
+  nada, y el estado de la ronda dice por qué.
+* **Una de cada cien y no de cada veinte,** que era lo escrito: mirando cada vez que otra cumple, con veinte se iría una frase cierta de 20 a 39 veces de cada 100; con cien, de 4 a 23. Una en que de verdad solo cupiera la mitad se iría de 83 a 90.
+  La cuenta y el cambio son de quien valida.
+* El 1 de enero de 2027, cinco habían cumplido 13 semanas y cuatro cabían. La de afuera es el poro: 4,6 veces.
+
+**La prueba con fecha:** las 18, a los seis meses de cada una, hasta junio de 2027. **La papa, el 7 de junio.** Si no cabe, se dice.
+
+### Por qué un especialista lo rechazaría
+
+1. **«Escoges lo que está carísimo: por fuerza baja.»** `Trade-off:` cierto, y quien compra está mirando eso mismo. Por eso se cuenta lo que pasó y no se dice por qué.
+2. **«Cincuenta casos no son cincuenta.»** `Fixed:` cuentan juntos los del mismo trimestre, 18 en las primeras 40, y el rango sale de ahí (`test_cadenas_temporadas_caras.py`).
+3. **«La mitad consuela, y este año no se parece a ninguno.»** `Fixed:` van al lado las 7 que siguieron al doble y las dos últimas, y la frase se va sola si este año deja de caber (`test_cadenas_caras_hoy.py`, `test_cadenas_ronda.py`).
+4. **«Un culantro no es una papa.»** `Fixed:` la cuenta de las que tardan en crecer va siempre al lado, y la página rechaza una sin la otra (`cadenas-documento.test.mjs`).
+5. **«Las 18 de este año comparten una misma causa.»** `Gap:` la regla que saca la frase las cuenta como sueltas, así que se iría antes de lo debido. Se prefiere ese error al otro.

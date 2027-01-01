@@ -399,13 +399,18 @@ CARA = {"id": "papa", "nodo": "precio-papa", "evidencia": "cuenta", "firma": "ot
         "frases": {"todas": "Otras 50 veces, la mitad ya costaba lo de siempre, y 7 seguían al doble.", "lentas": "De las 20, 13 costaban poco más, y 3 seguían al doble. A los tres meses, 1,5 veces.", "ultimas": "Apio y caigua, más."}}
 
 
+def _papa_a_un_sol_hasta_2025(mundo):
+    """La página tiene contra qué ver que hoy sigue cara."""
+    papas = sorted({f[0] for f in mundo.dice["siea-precio-lima"] if ".papa" in f[0]})
+    mundo.dice["siea-precio-lima"] += [(s, "lima-mayor", date(anio, 10, 1) + n * UN_DIA, 1.0, date(anio, 12, 31)) for s in papas for anio in range(2021, 2026) for n in range(92)]
+    (como, dato), = mundo.ipc.items()
+    mundo.ipc |= {como._replace(fecha=f"{anio}-{m:02d}-01"): dato for anio in range(2021, 2027) for m in range(1, 13)}
+
+
 @pytest.mark.parametrize(("error", "quedan"), [(caras_hoy.YaNoCabe, 0), (ValueError, 1)])
 def test_si_este_ano_no_se_parece_la_frase_se_borra_y_con_otra_falla_queda(mundo, monkeypatch, error, quedan):
     """Si este año lo desmiente, dejarla dos semanas más sería peor que no decir nada. Las dos se ven en el estado."""
-    de_antes = [date(anio, 10, 1) + n * UN_DIA for anio in range(2021, 2026) for n in range(92)]  # a un sol: la página tiene contra qué ver que sigue cara
-    mundo.dice["siea-precio-lima"] += [(s, "lima-mayor", dia, 1.0, dia) for s in {f[0] for f in mundo.dice["siea-precio-lima"]} if ".papa" in s for dia in de_antes]
-    (como, dato), = mundo.ipc.items()
-    mundo.ipc |= {como._replace(fecha=f"{anio}-{m:02d}-01"): dato for anio in range(2021, 2027) for m in range(1, 13)}
+    _papa_a_un_sol_hasta_2025(mundo)
     monkeypatch.setattr(r.caras_hoy, "arma", lambda datos, corte: {"caras": [CARA]})
     assert mundo.corre()["documento"]["falla"] is None and len(mundo.doc()["caras"]) == 1
 

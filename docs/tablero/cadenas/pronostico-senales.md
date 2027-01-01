@@ -1,6 +1,7 @@
 # Qué señal ayuda a pronosticar, cuándo y a cuántas semanas
 
-**Estado, 1 de enero de 2027: receta escrita antes de ver una sola nota** de un modelo en el precio mayorista o en las toneladas, con o sin estas señales.
+**Estado, 1 de enero de 2027: receta escrita antes de ver una sola nota** de un modelo en el precio mayorista o en las toneladas, con o sin estas señales. La validación pidió cinco cambios, y están puestos: el testigo, que sean dos, los cuatro giros, la
+repetición y lo que esta prueba no puede decir. En [lo básico por departamento](#lo-mismo-para-lo-que-cuesta-comer-en-cada-departamento) las notas se vieron antes de tener testigo, y ahí se dice.
 
 ## La pregunta
 
@@ -24,11 +25,48 @@ pasará donde llega**, de una a cuatro semanas. Es un problema de predicción. C
   cinco veces.
 * **A cuántas semanas,** de 1 a 4, y **cuándo:** en las semanas en que la señal está encendida y en las demás. Encendida quiere decir que su última semana se aparta de su media del año más que en cuatro de cada cinco
   semanas de ese año. Una causa que solo importa en las crisis no se ve en el promedio. Esto describe; no decide.
-* **Si una señal ayuda, se prueba con la de otro alimento** (`girada`). Si con la ruta de la cebolla el limón mejora igual, lo que servía no era su ruta. Con el diésel no se puede: hay un solo precio.
 
-**A favor de la lluvia:** hasta setiembre de 2026 se usa la versión final del satélite, que llega tres meses y medio después. Un lunes de verdad solo está la rápida. Si ayuda por poco, no decide.
+### El testigo: una señal que sí ayuda
+
+Un «no ayuda» puede ser cierto, o puede ser que la prueba no alcance a ver nada. Por eso corre también una señal que hace trampa (`testigo`): lo que de verdad pasó en las cuatro semanas que siguen, con ruido. Entra por el mismo camino que la
+lluvia o los cierres.
+
+* **Son dos, y el ruido de cada uno se decidió antes,** con los lunes de febrero a diciembre de 2021, que no se califican, hasta que `lineal` mejorara lo que se buscaba:
+
+| | `testigo`, cerca de 4 % | `testigo-fino`, cerca de 2 % |
+|---|---|---|
+| Precio mayorista | 3,5 veces lo que se mueve la respuesta: 3,7 % en promedio de tres sorteos (0,6, 5,2 y 5,2) | 5 veces: 2,1 % (de −0,2 a 3,3) |
+| Toneladas | 0,7 veces: 4,2 % (de 3,3 a 5,2) | 1 vez: 2,4 % (de 1,5 a 3,6) |
+| Lo básico por departamento | 1,9 veces: 4,1 % (de 1,9 a 5,4) | 2,5 veces, entre 2 (3,6 %) y 3 (1,5 %) |
+
+* **Manda el de 4 %. Si las dos familias no lo ven, ningún «no ayuda» cuenta:** esa señal queda «sin dato». Lo pidió la validación: con rangos de ±2 puntos, las dos familias verían una señal de 2 % en 35 de 100 pruebas, y una de 4 %, en 96. Con el
+  de 2 % solo, casi todo habría terminado «sin dato» por azar.
+* **El fino no decide nada:** dice qué tan chica es la señal que esta prueba alcanza a ver.
+* **Si lo ven, no se dice «no ayuda» sino cuánto podría ayudar:** «si ayuda, es menos de X %», con el borde de arriba del intervalo más alto de las dos.
+
+### ¿Es su ruta, o es cualquier ruta?
+
+Si una señal ayuda, se prueba con la de otro alimento. Cada uno de los cinco lleva la del que está a 1, 2, 3 y 4 lugares (`girada1` a `girada4`), y los que solo enseñan cambian entre ellos. Se compara la suya contra la media de los cuatro giros. Solo si
+el intervalo deja fuera el cero en las dos familias se dice que lo que sirve es la ruta **de ese alimento**; si no, «cierres en las rutas a Lima».
+
+Qué tan parecidas son entre los cinco, medido antes de la primera nota, en los 104 lunes y como las mira el modelo:
+
+| Señal | Correlación de los 10 pares | Qué puede decir el giro |
+|---|---|---|
+| Cierres | De 0,80 a 0,95; media 0,86 | Casi nada: las rutas comparten los mismos tramos. Lo más que se dirá es «cierres en las rutas a Lima» |
+| Lluvia | De −0,09 a 0,76; media 0,23 | Bastante |
+| La otra mitad del mercado | Las toneladas, al pronosticar el precio: de 0,16 a 0,66; media 0,33. Los precios, al pronosticar las toneladas: de −0,58 a 0,25; media −0,11 | Bastante |
+| Diésel | Es un solo precio | Nada. Si ayuda, se prueba corrido 26 semanas o más |
+
+### Después de estas notas
+
+* **Lo que pase en 2022 y 2023 se repite una vez en 2024 a 2026,** lo corre la validación, con la misma regla y las mismas funciones (`tabla_de`). Solo si pasa las dos veces se escribe «ayuda».
+* **La lluvia es la versión rápida del satélite,** la que de verdad se conoce un lunes ([pronostico.md](pronostico.md)). Desde el 1 de enero de 2027 hay historia de ella, y se corrió antes de la primera nota.
+* **Esta prueba puede agregar a una flecha «ayuda a pronosticar». No puede quitar una flecha ni cambiar su clase,** que es de [efectos.md](efectos.md): un cierre puede bajar lo que llega y no ayudar a pronosticarlo, porque el precio ya lo trae.
 
 ## Lo mismo, para lo que cuesta comer en cada departamento
+
+**Estas notas se vieron el 1 de enero de 2027, antes de que la validación pidiera el testigo.** La receta estaba escrita antes de correrlas (`22e60ffa`), y no decía qué hacer si la prueba no alcanzaba a ver.
 
 Es la pregunta de [pronostico-canasta.md](pronostico-canasta.md): cuánto costarán los básicos de un departamento en las cuatro semanas que siguen contra las cuatro que terminaron. Cuatro señales, una por una, con las mismas dos familias y la misma
 regla de «ayuda». Ya se conocen sus notas de 2022 y 2023 sin lluvia, cierres ni diésel; con ellos, ninguna.
@@ -42,6 +80,18 @@ regla de «ayuda». Ya se conocen sus notas de 2022 y 2023 sin lluvia, cierres n
 
 Cada una entra como la última semana, la media de 4 y la de 12, contra su propio año. La prueba con la señal de otro departamento se hace solo con las que ayuden. **Estas señales solo informan:** los modelos que van al examen de los
 departamentos ya están elegidos y no las miran.
+
+Lo que salió en 2022 y 2023, en %, cuánto menos falla con la señal:
+
+| Señal | `lineal` | `arboles` |
+|---|---|---|
+| El mayorista de Lima | **+2,6** [1,5 a 4,0] | **+4,9** [3,1 a 7,2] |
+| Lluvia | −1,0 [−1,7 a −0,3] | −0,4 [−2,5 a 1,5] |
+| Cierres en el camino a Lima | −2,2 [−4,3 a −0,3] | −0,5 [−3,3 a 1,8] |
+| Diésel | +0,5 [−2,8 a 4,2] | +0,9 [−3,8 a 6,1] |
+
+El mayorista ayuda, y en el examen de 2024 a 2026 también: 4,4 % [2,1 a 6,7]. De las otras tres no se dice nada hasta que corran los testigos. La lluvia de esta tabla es
+la versión final del satélite: se corre de nuevo con la rápida, y vale lo que salga.
 
 ## Qué espero, escrito antes
 

@@ -24,6 +24,8 @@ function sinDato(sitios, frescas, parte) {
   const nose = otras - parte(frescas.filter((x) => !sitios.some((s) => s.lugar === x.lugar)));
   return { nose, nadie: nose };
 }
+/** Los nombres de las que quedan sin dato: las que juntan valle y sierra, y las que el documento dice que tienen campos tibios y fríos o que el censo casi no vio. */
+const deQuienNo = (sitios, { sinDecir = [] }) => [...new Set([...sitios.filter((x) => x.sierra && Math.round(x.manda ?? 0)).map((x) => x.nombre), ...sinDecir])];
 /** Lo que llegó en cuatro semanas, en tres partes de cien: la que sale de donde hace más calor del que le conviene al cultivo (``v``), la de donde no, y la de donde no hay dato (``nose``). Es la misma cuenta que la de la vía cerrada. No dice que por eso llegue menos. ``de``: de las primeras, la que más manda.
  *  Se enciende con la vara de la vía, sin contar donde ese calor hace todos los años. Si no hay calor de más y de la mitad no se sabe, no hay dato. */
 function enLaChacra(calor, lluvia, { hasta, manda }) {
@@ -32,7 +34,7 @@ function enLaChacra(calor, lluvia, { hasta, manda }) {
   const k = deHoy(calor, hasta), { sitios } = calor.momentos[k], parte = (l) => l.reduce((s, x) => s + (manda(x.lugar) ?? 0), 0);
   const pasan = sitios.filter((x) => !x.sierra && x.vivo && x.pasa).toSorted((a, b) => (b.manda ?? 0) - (a.manda ?? 0)), v = parte(pasan), { nose, nadie } = sinDato(sitios, calor.regla.frescas, parte);
   if (!Math.round(v) && nadie >= MITAD) return null;
-  return { v, nose, es: 'calor', hasta, k, de: pasan[0] ?? null, ceso: calor.regla.hasta, luz: parte(pasan.filter((x) => !x.usualPasa)) >= GRAVE ? 'mas' : '' };
+  return { v, nose, sinDecir: deQuienNo(sitios, calor.regla), es: 'calor', hasta, k, de: pasan[0] ?? null, ceso: calor.regla.hasta, luz: parte(pasan.filter((x) => !x.usualPasa)) >= GRAVE ? 'mas' : '' };
 }
 /** Qué parte de lo que llega viene de donde la vía está cerrada. Un reporte vencido no enciende nada. */
 function enElCamino({ camino, cortes, vencidos }, maxDias, ahora) {

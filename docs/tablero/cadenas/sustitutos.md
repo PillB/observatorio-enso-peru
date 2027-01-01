@@ -30,12 +30,17 @@ Lima, al por mayor. Diciembre es del 30 de noviembre al 27 de diciembre de 2026;
 
 **Firmado por Validación el 1 de enero de 2027, que repitió la cuenta con su propio programa. Clase `cuenta`.**
 
-1. «En diciembre, lo que costaba un kilo de papa al por mayor alcanzaba para dos de yuca o más de dos y medio de camote.»
-2. «Con yuca o camote, la misma energía cuesta cerca de la tercera parte que con papa.» (Ya pelados, 31 y 34 %.)
-3. «Por la misma energía, el olluco cuesta más que la papa.»
-4. «El camote y la yuca no alcanzan para cubrir la papa que falta. En diciembre llegaron a Lima cada semana 2 600 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 600: harían falta 73 % más.»
+1. «Del 30 de noviembre al 27 de diciembre, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca o más de dos y medio de camote, y un kilo de cualquiera de los dos da más calorías que uno de papa.» (Ya pelados,
+   1 215 y 963 kcal contra 825.)
+2. «Con yuca o camote, las mismas calorías cuestan cerca de la tercera parte que con papa.» (34 y 31 %.) En el titular sigue: «pero entre los dos no alcanzan para cubrir la papa que falta.»
+3. «Por las mismas calorías, el olluco cuesta más que la papa.» Y «Por las mismas calorías, el arroz cuesta menos que los dos.»
+4. «El camote y la yuca no alcanzan para cubrir la papa que falta. Del 30 de noviembre al 27 de diciembre llegaron a Lima cada semana 2600 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3600, que ya se consumen.
+   Como tienen más calorías que la papa, bastaría que llegaran 5700, pero lo más que ha llegado en cuatro semanas, desde 2019, es 4000 por semana.»
 
-**El mejor argumento de la 4:** harían falta 6 257 toneladas por semana de los dos juntos (5 692 por energía, ya pelados: 57 % más), y lo más que llegó en cuatro semanas seguidas desde 2019 fue 4 046, en diciembre de 2023.
+**Se escribieron dos veces.** La primera decía «la misma energía», y los cuatro lectores de prueba pensaron en luz o combustible; «la tercera parte» al lado de «dos kilos» les pareció una contradicción; y «harían falta 73 % más» iba por kilo al
+lado de un titular por calorías, donde son 57. «Para alimentarse lo mismo» se descartó: la yuca tiene menos proteína que la papa.
+
+**El mejor argumento de la 4:** por kilo harían falta 6 257 toneladas por semana de los dos juntos; por calorías, que es la cuenta que más los ayuda, 5 692. Lo más que llegó en cuatro semanas seguidas desde 2019 fue 4 046, en diciembre de 2023.
 
 **Lo que no se firmó.** «El olluco cuesta más que la papa», por kilo: era cierto en el promedio del mes y dejó de serlo la última semana (3,64 contra 4,14). «No es una salida» es un consejo, no una cuenta. «No alcanza para todos» deja fuera el plátano y el arroz, y olvida que esas 3 600 ya se las come alguien.
 
@@ -63,7 +68,7 @@ Lima, al por mayor. Diciembre es del 30 de noviembre al 27 de diciembre de 2026;
 Con las últimas cuatro semanas enteras, y solo si todo esto es cierto:
 
 * Falta 10 % o más de la papa que es usual.
-* La misma energía cuesta, con camote y con yuca, menos de la mitad.
+* Las mismas calorías cuestan, con camote y con yuca, menos de la mitad.
 * Los dos tendrían que traer más de lo que trajeron nunca en cuatro semanas, por kilo y por energía.
 
 Repetido cada miércoles desde 2022, habría salido tres veces: el 16, el 23 y el 30 de diciembre de 2026. La quincena anterior faltaba 9 %. En la pantalla las fechas van completas («Del 30 de noviembre al 27 de diciembre»), y dura

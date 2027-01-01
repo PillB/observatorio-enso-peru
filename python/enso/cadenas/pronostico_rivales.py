@@ -11,12 +11,14 @@ from __future__ import annotations
 import pickle
 import sys
 from functools import partial
+from itertools import groupby
 from pathlib import Path
 from typing import NamedTuple, Sequence
 
 import numpy as np
 
 from . import pronostico_banco as banco
+from . import pronostico_largo as largo
 from .pronostico_arboles import arboles
 from .pronostico_bases import BASES, Modelo
 from .pronostico_causas import CAUSAS, CON_ESTACIONES, filas_de
@@ -34,6 +36,9 @@ from .pronostico_var import var
 #: Con qué datos. El último es ``PIC`` con la lluvia de estaciones, que termina en 2025: no puede ir al examen, solo informa.
 JUEGOS = {"P": ("P", ()), "PI": ("PI", ()), "PIC": ("PIC", CAUSAS), "ESTACIONES": ("PIC", CON_ESTACIONES)}
 PROMEDIO = ("ultimo", "estacional", "ets", "arima")
+#: Con las toneladas desde 2012. ``arima-largo`` es una regla simple más: si la historia le sirve también a ella, a ella hay que ganarle.
+LARGO = "-largo"
+LARGOS = {f"arima{LARGO}": CLASICOS["arima"], f"lineal{LARGO}": lineal("P"), f"arboles{LARGO}": arboles("P")}
 PROPIOS = {"lineal": lineal, "var": partial(var, sigue=True), "arboles": arboles, "red": red}
 
 
@@ -46,24 +51,37 @@ def _series(ruta: Path) -> set[str]:
         return {x["serie"] for x in csv.DictReader(f) if x["serie"].count(".") == 1}
 
 
-def tabla(carpeta: Path) -> Tabla:
+def filas(carpeta: Path) -> list[tuple]:
     """Todos los alimentos, sus precios y toneladas, y las tres causas."""
-    de_lima = [f for archivo in ARCHIVOS.values() for f in solo(carpeta / archivo, _series(carpeta / archivo))]
-    return Tabla([*de_lima, *filas_de(carpeta)], Uso.ELEGIR)
+    return [*(f for archivo in ARCHIVOS.values() for f in solo(carpeta / archivo, _series(carpeta / archivo))), *filas_de(carpeta)]
 
 
-def modelos() -> dict[str, Modelo]:
-    return {**BASES, **CLASICOS, **{f"{n}-{j}": de(*con) for n, de in {**PROPIOS, **PREVIOS}.items() for j, con in JUEGOS.items()}}
+def tabla(carpeta: Path) -> Tabla:
+    return Tabla(filas(carpeta), Uso.ELEGIR)
+
+
+def tabla_larga(carpeta: Path) -> Tabla:
+    """Solo toneladas. Las que no se anotaban antes de 2019 empiezan ahí, como siempre."""
+    ruta = carpeta / ARCHIVOS["ingreso"]
+    series, antes = _series(ruta), {s.removeprefix(largo.DELANTE) for s in _series(carpeta / largo.ARCHIVO)}
+    return Tabla([*solo(ruta, series), *largo.toneladas(carpeta, series & antes)], Uso.ELEGIR)
+
+
+def modelos(grupo: str) -> dict[str, Modelo]:
+    """Los precios no tienen historia larga: los de antes de 2019 son otra encuesta."""
+    de_siempre = {**BASES, **CLASICOS, **{f"{n}-{j}": de(*con) for n, de in {**PROPIOS, **PREVIOS}.items() for j, con in JUEGOS.items()}}
+    return {**de_siempre, **LARGOS} if grupo == "ingreso" else de_siempre
 
 
 # --- Correr ----------------------------------------------------------------------------------------------------------------
 
 def corre(carpeta: Path, corridas: Path, grupo: str, nombres: Sequence[str], procesos: int = 4) -> None:
     """Cada modelo en su archivo: si algo se detiene, lo hecho queda."""
-    t, todos = tabla(carpeta), modelos()
-    for nombre in nombres or todos:
-        c = banco.repite(t, {nombre: todos[nombre]}, banco.origenes(), pregunta(grupo), procesos)
-        guarda(corridas, grupo, nombre, c)
+    todos = modelos(grupo)
+    for de, suyos in groupby(nombres or todos, lambda n: tabla_larga if n.endswith(LARGO) else tabla):
+        t = de(carpeta)
+        for nombre in suyos:
+            guarda(corridas, grupo, nombre, banco.repite(t, {nombre: todos[nombre]}, banco.origenes(), pregunta(grupo), procesos))
 
 
 def guarda(corridas: Path, grupo: str, nombre: str, c: banco.Corrida) -> None:
@@ -112,9 +130,9 @@ def con_rango(c: banco.Corrida, t: Tabla, grupo: str, suple: str) -> banco.Corri
 
 
 def aportes(c: banco.Corrida, n: banco.Notas) -> list[Aporte]:
-    """Las toneladas en el precio o el precio en las toneladas (PI contra P), y las tres causas (PIC contra PI, y con la otra lluvia)."""
+    """Las toneladas en el precio o el precio en las toneladas (PI contra P), las tres causas (PIC contra PI, y con la otra lluvia) y los años de antes."""
     lunes, salen = dict(zip(c.modelos, banco.por_lunes(n.perdida))), []
-    for con, sin in (("PI", "P"), ("PIC", "PI"), ("ESTACIONES", "PI")):
+    for con, sin in (("PI", "P"), ("PIC", "PI"), ("ESTACIONES", "PI"), ("largo", "P")):
         for m in c.modelos:
             familia, _, cola = m.partition(f"-{con}+")
             if cola and f"{familia}-{sin}+{cola}" in lunes:
@@ -127,7 +145,7 @@ def compara(carpeta: Path, corridas: Path, grupo: str, intentos: Path) -> None:
     c = con_rango(junta(corridas, grupo), t, grupo, banco.RIVAL[grupo])
     n = banco.pon_notas(c, t)
     sufijo = banco.CORRIGE if grupo == "precio-mayor" else banco.PROPIO
-    simples = [m + sufijo for m in (*BASES, *CLASICOS, "promedio-4") if m + sufijo in c.modelos]
+    simples = [m + sufijo for m in (*BASES, *CLASICOS, f"arima{LARGO}", "promedio-4") if m + sufijo in c.modelos]
     pierde = dict(zip(c.modelos, np.nanmean(n.perdida, axis=(1, 2, 3))))
     mejor = min(simples, key=pierde.__getitem__)
     registro = banco.Registro(intentos, "Modelos", f"{grupo} de 5 alimentos, 1 a 4 semanas", "lista cerrada en pronostico.md, con causas y calendario")

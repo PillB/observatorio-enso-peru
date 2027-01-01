@@ -5,6 +5,8 @@ import { CAUSA, dias, enlaceWeb, enLima, esFecha, exige, firmado, unicos, VIEJO 
  *  «cuesta la tercera parte» sin «no hay» manda a comprar lo que no está. ``NADA``: lo que las cifras redondeadas pueden apartarse de la cuenta. */
 const FALTA = 0.1, CONVIENE = 0.5, CUATRO_SEMANAS = 27, RAICES = ['camote', 'yuca'], NADA = { soles: 0.02, toneladas: 2 };
 const deAlguien = (f, hoy) => f?.institucion && enlaceWeb(f.url) && (!hoy || (esFecha(f.fecha) && f.fecha <= hoy));
+/** Lo que nombra quien lo recomienda está entre las comidas: la pantalla lo escribe con sus nombres. */
+const nombraDeAqui = ({ recomienda, comidas }) => recomienda.comidas?.length > 0 && recomienda.comidas.every((id) => comidas.some((c) => c.id === id));
 const conFirmaYFuentes = (x, hoy) => x.evidencia === 'cuenta' && firmado(x) && x.fuentes?.length > 0 && x.fuentes.every((f) => deAlguien(f)) && deAlguien(x.recomienda, hoy);
 /** Lo que queda de un kilo al pelarlo, en miles de kilocalorías. */
 const rinde = (c) => (c.kcal / 100) * (1 - (c.bota ?? 0) / 100);
@@ -39,6 +41,7 @@ export function sustituto(x, doc) {
   exige(conFirmaYFuentes(x, hoy), 'K16', `${donde} no dice que es una cuenta, de dónde sale, quién lo recomienda y cuándo, o quién la revisó aparte`);
   exige(doc.nodos.some((n) => n.id === x.nodo && n.grupo === 'abasto') && sonCuatroSemanas(x, doc), 'K16', `${donde} no es de las últimas cuatro semanas, o de algo que no está en la página`);
   exige(papa && raices.every((c) => c?.toneladas > 0) && unicos(x.comidas.map((c) => c.id)) && x.comidas.every((c) => esComida(c, hoy)), 'K16', `${donde}: a una comida le falta algo, o su precio por energía no sale de su precio por kilo`);
+  exige(nombraDeAqui(x), 'K16', `${donde}: quien lo recomienda no nombra ninguna comida, o nombra una que no está`);
   exige(x.falta && faltaDeVerdad(x.falta, papa.toneladas), 'K16', `${donde}: falta menos de 10 % de lo usual, o lo que falta no es lo usual menos lo que llegó`);
   exige(raices.every((c) => c.energia <= CONVIENE * papa.energia + NADA.soles), 'K16', `${donde}: la misma energía no cuesta menos de la mitad`);
   exige(nuncaTrajeronTanto(x.falta, papa, raices), 'K16', `${donde}: dice que no alcanza y alguna vez llegó eso o más`);

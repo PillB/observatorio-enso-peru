@@ -2,7 +2,7 @@
 // lo que se siembra en ella; las noches van en la boca y, de ahí en adelante, lo de abajo es lo que se pierde. El tubo entero es un año normal.
 import { html } from '../../lib/dom.js';
 import { grados, mesDe } from './chacra-dice.js';
-import { conCual, entero, juntas, losSuyos, manda, menos, queFue, siembras, todoLoSembrado } from './casos-dice.js';
+import { conCual, entero, losSuyos, manda, menos, queFue, siembras, todoLoSembrado } from './casos-dice.js';
 import { suyo } from './casos-modelo.js';
 import { banda } from './viaje-vistas.js';
 
@@ -67,4 +67,4 @@ function suAno(f, x, i) {
 const nombreDe = (x) => html`<span><b>${x.nombre}</b> <small>${[manda(x), x.valle && 'solo el valle'].filter(Boolean).join(', ')}</small></span>`;
 export const filas = (f, puesto) => html`<div class="cas-provincias"><p class="cas-cabeza" data-desde="1"><span>Manda, ${losSuyos(f)}</span>${ANOS.map((i) => html`<span>Menos, como en ${f.nombres[i]}</span>`)}</p><ul class="cas-filas" aria-label="Provincias, de la que más cambiaría lo que llega a Lima a la que menos">${f.lugares.map((x) => (x.sierra
     ? html`<li class="cas-fila cas-alta">${nombreDe(x)}<i>costa y sierra</i></li>`
-    : html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${nombreDe(x)}${ANOS.map((i) => suAno(f, x, i))}</button></li>`))}</ul>${juntas(f) ? html`<p class="cas-todas" data-desde="1">${juntas(f)}</p>` : ''}</div>`;
+    : html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${nombreDe(x)}${ANOS.map((i) => suAno(f, x, i))}</button></li>`))}</ul></div>`;

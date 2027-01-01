@@ -79,13 +79,23 @@ def test_cada_ayuda_se_mide_contra_el_mismo_modelo_sin_ella(comparado):
     assert ayuda["lineal", "PI", "contra", "P:"] == pytest.approx(75, abs=6) and ayuda["lineal", "PIC", "contra", "PI:"] < -50
 
 
+def test_los_anios_de_antes_se_miden_contra_el_mismo_modelo_y_arima_con_ellos_tambien_es_rival(t, tmp_path, capsys, monkeypatch):
+    monkeypatch.setitem(ERRA, "lineal-largo", 2)
+    monkeypatch.setitem(ERRA, "arima-largo", 2.5)
+    _guarda(t, tmp_path, "ingreso")
+    rivales.compara(tmp_path, tmp_path, "ingreso", tmp_path / "intentos")
+    dijo = [x.split() for x in capsys.readouterr().out.splitlines()]
+    assert [x[0] for x in dijo if x[2:4] == ["el", "rival"]] == ["arima-largo+propio"]
+    assert [float(x[4]) for x in dijo if x[:4] == ["lineal", "largo", "contra", "P:"]] == [pytest.approx(50, abs=8)]
+
+
 @pytest.mark.parametrize("juego, pide", [("PIC", "causa.lluvia»"), ("ESTACIONES", "causa.lluvia-estaciones»")])
 def test_cada_juego_pide_su_lluvia_y_sin_causas_no_pide_ninguna(t, juego, pide):
     p, vista = pregunta("ingreso"), t.vista(date(2022, 12, 5))
     with pytest.raises(DatosNoSirven, match=pide):
-        rivales.modelos()[f"lineal-{juego}"](vista, p)
+        rivales.modelos("ingreso")[f"lineal-{juego}"](vista, p)
     with pytest.raises(DatosNoSirven, match="filas para aprender"):  # dos años no alcanzan: llegó hasta ahí sin pedir lluvia
-        rivales.modelos()["lineal-PI"](vista, p)
+        rivales.modelos("ingreso")["lineal-PI"](vista, p)
 
 
 def test_las_variedades_no_entran_ademas_de_su_alimento(tmp_path):
@@ -97,7 +107,7 @@ def test_las_variedades_no_entran_ademas_de_su_alimento(tmp_path):
 def test_cada_modelo_se_corre_solo_y_al_juntarlos_es_lo_mismo_que_correrlos_a_la_vez(t, tmp_path, monkeypatch):
     p = pregunta("precio-mayor")
     monkeypatch.setattr(rivales, "PROMEDIO", ("ultimo", "quieto"))
-    monkeypatch.setattr(rivales, "modelos", lambda: hay)
+    monkeypatch.setattr(rivales, "modelos", lambda _: hay)
     hay = {"ultimo": lambda v, p: np.full((5, 4, len(p.niveles)), 50.0), "quieto": lambda v, p: np.full((5, 4, len(p.niveles)), 70.0 + v.origen.day)}
     rivales.corre(tmp_path, tmp_path / "c", "precio-mayor", ["ultimo"], procesos=1)
     rivales.corre(tmp_path, tmp_path / "c", "precio-mayor", ["quieto"], procesos=1)

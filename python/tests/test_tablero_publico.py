@@ -387,12 +387,28 @@ def test_todo_el_camino_abre_la_ruta(abre):
     page.locator(".tod-filas").wait_for()
     assert page.locator(".tod-fila[role=group]").count() == 5
     assert page.locator(".tod-e").count() == 25
-    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent)") == []  # nada cortado con «…»
     barra = page.get_by_role("slider", name="Semana")
     barra.evaluate("(x) => { x.value = 2; x.dispatchEvent(new Event('input', { bubbles: true })); }")
     assert "Semana al" in page.locator(".cad-semana").inner_text()
     page.locator("[data-pico]").last.click()
     assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
+
+
+@pytest.mark.browser
+def test_con_cualquier_cuanto_texto_cada_rotulo_sigue_sobre_su_columna(abre):
+    """Con «Esencial» se va una línea de la cabeza, y los rótulos se corrían: «Cuánto cuesta el kilo» quedaba sobre lo que llegó."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    corridos = """() => ['tod-llega', 'tod-cuesta'].map((c) => {
+      const [cabeza, fila] = ['.tod-cabeza', '[role=group].tod-fila'].map((f) => document.querySelector(`${f} .${c}`).getBoundingClientRect());
+      return Math.abs(cabeza.left - fila.left) + Math.abs(cabeza.width - fila.width);
+    })"""
+    control = page.locator("#publica").get_by_role("slider", name="Cuánto texto")
+    for nivel in ("1", "2", "3", "4"):
+        control.evaluate("(x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }", nivel)
+        page.locator(f"html[data-texto='{nivel}']" if nivel != "3" else "html:not([data-texto='2'])").wait_for(state="attached")
+        assert max(page.evaluate(corridos)) < 1, nivel
+        assert all(x.is_visible() for x in page.locator(".tod-dia").all()), "la fecha de cada columna se ve siempre"
 
 
 @pytest.mark.browser
@@ -409,6 +425,45 @@ def test_cada_estacion_de_todo_el_camino_lleva_a_su_detalle(abre):
     assert page.evaluate("location.hash") == "#/publico/cadenas"
     page.locator('[data-estacion="limon:llego"]').click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
+
+
+@pytest.mark.browser
+def test_todo_el_camino_no_corta_ninguna_frase(abre):
+    """«viene de provincias que tuvieron calor…» salió cortada, y la prueba de las frases no lo ve."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => x.scrollWidth > Math.max(x.clientWidth, x.offsetWidth)).map((x) => x.textContent)") == []
+
+
+@pytest.mark.browser
+def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
+    """El Tablero pone con mayúscula lo que empieza un renglón, y salía «18 % menos Que lo usual»."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => getComputedStyle(x, '::first-letter').textTransform !== 'none').map((x) => x.textContent)") == []
+
+
+def rama_con_sustitutos(route):
+    """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
+    d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
+    hasta = date.fromisoformat(d["datosHasta"])
+    x.update(desde=(hasta - timedelta(days=27)).isoformat(), hasta=d["datosHasta"])
+    for c in x["comidas"]:
+        c["ultimo"]["fecha"] = d["datosHasta"]
+    route.fulfill(status=200, content_type="application/json", body=json.dumps({**d, "sustitutos": [x]}))
+
+
+@pytest.mark.browser
+def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
+    assert revisa(abre, "cadenas/papa/sustitutos", ids=None, rama=rama_con_sustitutos) == []
+    page, _, _ = abre("#/publico/cadenas/papa", ids=None, rama=rama_con_sustitutos)
+    page.get_by_role("button", name="En lugar de la papa").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa/sustitutos"
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["cerca de la tercera parte", "no alcanzan"]
+    assert page.get_by_role("button", name="De dónde llega").get_attribute("aria-pressed") == "true"
+    page.get_by_role("button", name="Limón").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"  # de ese no hay, y no queda la dirección de una vista que no existe
+    assert page.get_by_role("button", name="En lugar de").count() == 0
 
 
 @pytest.mark.browser
