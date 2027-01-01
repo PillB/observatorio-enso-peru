@@ -19,11 +19,16 @@ const cierresDe = (origenes) => [...new Map(origenes.flatMap((o) => o.cortes).ma
 const DIAS = 2;
 export const vencido = (x, maxDias, ahora) => Boolean(x?.fecha) && (ahora - Date.parse(`${x.fecha}T05:00:00Z`)) / 864e5 > (maxDias ?? DIAS) + 1;
 
+/** «Zarumilla (Tumbes)»: la fila y el tubo llevan el nombre del departamento, y sin él no se sabe cuál es. */
+function conDepto({ lugar, nombre }, deptos) {
+  const d = deptos.find((x) => x.lugar === lugar.slice(0, 2))?.nombre;
+  return d && d !== nombre ? `${nombre} (${d === 'Lima' ? 'región Lima' : d})` : nombre;
+}
 /** Lo que tiene una vía cortada, o null si nada. ``suele`` es su parte en esta época y ``manda``, la de las cuatro últimas semanas: cuenta la mayor, ``parte``,
  *  porque quien cubre un hueco pesa más que otros años. Un origen sin ``ahora`` mandó muy poco para salir aparte: no suma ni se nombra entre los de ahora.
  *  ``sinOtra``: la parte que tampoco tiene otra ruta sin cortes. De mayor a menor. */
-export function cortadas(camino) {
-  const son = (camino?.origenes ?? []).filter(cortado), deHoy = son.filter((o) => num(o.ahora));
+export function cortadas(camino, deptos = []) {
+  const son = (camino?.origenes ?? []).filter(cortado).map((o) => ({ ...o, nombre: conDepto(o, deptos) })), deHoy = son.filter((o) => num(o.ahora));
   if (!son.length) return null;
   const suele = suma(son, 'parte'), manda = deHoy.length ? suma(deHoy, 'ahora') : null, deAhora = manda > suele, peso = deAhora ? 'ahora' : 'parte';
   const origenes = [...son].sort((x, y) => (y[peso] ?? 0) - (x[peso] ?? 0));

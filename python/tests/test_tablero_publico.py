@@ -221,6 +221,11 @@ def test_la_vara_deja_pasar_la_buena_y_detecta_cada_incumplimiento(abre, cual, r
 
 
 @pytest.mark.browser
+def test_la_otra_vista_de_la_ruta_de_los_alimentos_cumple_la_misma_vara(abre):
+    assert revisa(abre, "cadenas/limon/puesto", ids=None, rama=True) == []
+
+
+@pytest.mark.browser
 def test_cada_subpestana_registrada_cumple_la_vara(abre):
     ids = re.findall(r"^\s*\{ id: '([^']+)'", REGISTRO.read_text(encoding="utf-8"), re.MULTILINE)
     assert {i: m for i in ids if (m := revisa(abre, i, ids=None, rama=True))} == {}
