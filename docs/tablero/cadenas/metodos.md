@@ -180,3 +180,43 @@ No se reabren sin un dato nuevo, y la pregunta se escribe otra vez antes de mira
 **La respuesta para la pantalla.** Lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir. Lo que sí se repite cada año es fin de año, y ya está dentro de «lo usual».
 
 **Lo que se paga.** Los tamaños valen para un efecto igual en todos los casos. La escasez se mide con la misma vara de la pantalla y eso deja fuera 2019 a 2022: se repite con esos años como segundo camino. Y 2026 no está del todo cerrado para ella: quien valida ya lo usó para juzgar pronósticos de toneladas.
+
+## 6. Si llega menos, ¿cuánto sube el precio?
+
+Es la unión que le falta al dibujo: de lo que manda cada origen al precio. Estaba cerrada porque, cuando el precio sube, también se manda más, y no hay una causa de afuera que separe las dos cosas.
+Se reabre con otra pregunta: **cuánto sube, por lo menos**. Casi todo lo que enreda la cuenta la achica, así que da un piso. Programas: [`menos_llega.py`](../../../python/enso/cadenas/menos_llega.py) y
+[`menos_llega_corrige.py`](../../../python/enso/cadenas/menos_llega_corrige.py).
+
+**Escrito el 1 de enero de 2027, antes de juntar una sola tonelada con un precio.** El resultado irá debajo, salga lo que salga.
+
+| Qué | Definición |
+|---|---|
+| La cifra | Cuánto sube el precio al por mayor en una semana en que llega 10 % menos. Promedio de papa, cebolla, limón, tomate y zanahoria, con el mismo peso |
+| Lo que llega | Toneladas de la semana contra el promedio de las cuatro de antes, en logaritmo. Más de la mitad menos, o más del doble, cuenta como la mitad o el doble |
+| El precio | Media de lunes a sábado contra la semana anterior, en logaritmo |
+| Lo que se descuenta | Las cuatro semanas anteriores de las dos cosas, qué tan lejos está el precio de su promedio de 26 semanas, el mes de cada alimento, y lo que llegó de los otros cuatro |
+| Semanas | De 2019 a 2025, sin la cuarentena de 2020, Navidad, Año Nuevo, Fiestas Patrias ni Semana Santa. **2026 queda cerrado:** lo abre quien valida, una vez |
+| El rango | El más ancho entre sortear bloques de 4, 8 y 13 semanas, y sacar una campaña cada vez |
+
+**Tres caminos.** Por semana; por día, porque la carga de esta noche salió ayer y no responde al precio de hoy; y por semana quitando lo que les pasó a los cinco a la vez.
+**Y una corregida:** se busca cuánto responden los orígenes al precio, que es la respuesta con la que lo de un origen deja de tener que ver con lo de otro
+([instrumentos granulares, versión robusta](https://arxiv.org/html/2304.01273v3)). Lo que se publica es **el más bajo** de los tres bordes de abajo y la corregida.
+
+**Lo que la haría caer, decidido antes**
+
+| | Qué se pide |
+|---|---|
+| Casos | 8 faltas separadas de 10 % o más, por alimento |
+| El precio de antes | No sube la semana anterior: menos de un tercio de la cifra. Si falla, la palabra baja a `asociacion` |
+| Lo que no debería moverse | El precio de los otros cuatro: menos de un tercio. Si falla, `asociacion` |
+| El azar | Correr los precios medio año o más: p menor que 0,05 entre 11 preguntas |
+| Sin cada cosa | No baja de la mitad sin cada alimento, sin cada campaña, con limón y tomate solos, sin las semanas de falta general, ni con el origen mayor aparte. Sin paros ni vías cortadas, no baja más de un tercio |
+| El mínimo | 2 % o más. Con menos, una noticia que hace esperar a los que guardan basta para inventarlo |
+
+**Probada en mundos inventados.** En 420 sin ningún efecto no publicó nada. En 480 con efecto nunca dijo más que la verdad: donde es 5,5 % dice «4 % o más».
+
+**Lo que se paga: calla de más.** Si los orígenes responden rápido al precio, o el efecto es de 2 a 3 %, saldrá «no se ve» aunque exista. Y «no se ve» no es «no sube».
+Tampoco es un valor del medio: no dibuja una curva ni se suma con otras causas.
+
+**Por qué un especialista la rechazaría.** «Precio contra cantidad es el error de primer curso.» Lo es si se vende como la cifra exacta. Aquí va como piso, cada cosa que lo enreda se probó,
+y las dos que lo exageran tienen su prueba: el que guarda, con limón y tomate solos y con la corregida; el anuncio de un paro, sin esas semanas y con los otros frescos.
