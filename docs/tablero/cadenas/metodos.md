@@ -221,3 +221,44 @@ Tampoco es un valor del medio: no dibuja una curva ni se suma con otras causas.
 
 **Por qué un especialista la rechazaría.** «Precio contra cantidad es el error de primer curso.» Lo es si se vende como la cifra exacta. Aquí va como piso, cada cosa que lo enreda se probó,
 y las dos que lo exageran tienen su prueba: el que guarda, con limón y tomate solos y con la corregida; el anuncio de un paro, sin esas semanas y con los otros frescos.
+
+### Qué salió: «no se ve»
+
+Abierta una vez, el 1 de enero de 2027. Quien valida la repitió con otro programa.
+
+| | Cuánto sube esa semana |
+|---|---|
+| La cuenta simple | 2,2 % (0,6 a 3,8), p 0,003 |
+| Por día | 3,0 (1,5 a 4,6) |
+| Sin lo de los cinco a la vez | 2,1 (0,6 a 3,6) |
+| La corregida | 11,7 (−16,9 a 15,4): no dice nada |
+| **El más bajo** | **0,6. Se pedía 2** |
+
+Pasó todo lo demás, y por el mínimo escrito antes no se publica. La zanahoria sola da 5,7; sin ella, 1,3.
+
+**Por qué, mirado después.** El precio tarda unos cinco días en subir, así que el promedio de esa misma semana agarra solo una parte. A la semana siguiente, en los cinco, está 6,8 % más arriba (4,1 a 9,5). Eso se vio
+mirando: no prueba nada en estos cinco, y dio la pregunta que sigue.
+
+## 7. Una semana después de que llega menos, ¿cuánto más arriba está el precio?
+
+**Escrito el 1 de enero de 2027, antes de juntar las toneladas y los precios de estas verduras.** El resultado irá debajo, salga lo que salga. Programa: [`menos_llega_semana.py`](../../../python/enso/cadenas/menos_llega_semana.py).
+
+| Qué | Definición |
+|---|---|
+| Cuáles | 25 verduras que no son los cinco: las de la cuenta de las alzas que llegan nueve de cada diez días o más. Todas pesan igual |
+| La cifra | El precio al por mayor de la semana siguiente contra el de la semana anterior a la falta, por cada 10 % menos que llega |
+| Lo que se descuenta | Lo de la sección 6, y cómo cerró la semana de antes |
+| Lo que se publica | El más bajo de tres bordes de abajo: la simple; la que empuja solo lo que llegó lunes y martes, que salió sin saber el precio; y la simple sin lo que les pasó a todas |
+| El rango | El más ancho entre bloques de semanas, quitar una campaña cada vez y las diferencias entre verduras |
+
+**Lo que la haría caer, y con una basta.** El precio cambió en las dos semanas de antes, o cambió el de las otras 24: en los dos casos, menos de un tercio de la cifra y con un rango que dejaría ver ese tercio. Menos de la
+mitad sin una campaña, sin las semanas de falta general, con la verdura del medio, pesando por toneladas, solo con las semanas de menos, con las 17 que no se guardan, o con las 6 que se pasan en la planta. Menos de dos
+tercios sin paros ni vías cortadas. Un azar de más de 0,05 entre 12. O un piso de menos de 2 %.
+
+**La palabra no pasa de `asociacion`.** Una noticia grande que suba el precio y haga esperar a los que mandan da lo mismo sin que falte nada: en mundos inventados, 34 de 36 veces. Con enredos más chicos, 0 de 108.
+Y la lechuga no se guarda en un almacén, pero espera en la tierra. Haría falta una causa de afuera, como una vía cortada.
+
+**Qué no se dirá.** Que el precio baja cuando vuelve la comida, salvo que se vea: se mide cuánto pesa la falta vieja a las cuatro semanas contra la primera, y todo su rango tiene que quedar debajo de la mitad. En los cinco
+fue 0,54, y se sabía al poner esa raya. Y la cifra no se suma al pronóstico del precio, que ya parte del último.
+
+**Los aceleradores.** Cuatro, y solo si la cifra pasa: que ya viniera faltando, lo que falta contra lo que sobra, que falten nueve o más a la vez, y lo que no se guarda contra lo que se guarda.
