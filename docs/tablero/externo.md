@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma en cada lectura el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
+`python -m enso.tablero.externo` arma en cada lectura el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos). El `nivel` de una fila va sin el nombre de su escala (`escala`):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
@@ -108,6 +108,7 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Camas de las clínicas | RENIPRESS, archivo mensual en datos abiertos | Responde y está al 31 de diciembre de 2026. Trae los establecimientos privados con internamiento, pero ya no el número de camas. La copia de 2017 sí tenía esa columna, vacía en todos los privados | No hay camas que leer |
 | Camas de las clínicas | Registro F500.2 de SUSALUD (libres y ocupadas, de todos los subsistemas) | La ficha abre; el archivo está en `drive.minsa.gob.pe` y responde 403 | No se lee |
 | Camas de las clínicas | REUNIS, del MINSA | 403 | No |
+| Camas de las clínicas | [Indecopi, reporte de medicamentos en clínicas](https://cdn.www.gob.pe/uploads/document/file/2153419/Reporte%20de%20mercado%20de%20comercializacion%20de%20medicamentos%20en%20clinicas.pdf), cuadro 5, con datos de SUSALUD | 5 521 camas de 215 clínicas en 2020, por departamento; el Callao no va aparte. Sus filas suman el total | No: es de 2020 |
 | Camas de las clínicas | Anuario 2025 y boletín del tercer trimestre de 2026 de SUSALUD | Responden. No traen camas por institución | No |
 | Camas de todos los sectores | INEI, compendio estadístico | 55 135 en 2024, por departamento y sin separar quién las tiene | No: no dice cuántas son de clínicas |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |

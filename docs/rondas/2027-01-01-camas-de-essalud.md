@@ -3,7 +3,7 @@
 **Pedido.** La capacidad instalada de EsSalud y de las clínicas privadas: buscar si alguna fuente la da y, si se puede leer, agregarla.
 
 **Qué entra.** La fuente `essalud-camas`: de cada departamento y del país, las camas de hospital de EsSalud y cuántas estuvieron ocupadas en promedio en el último mes publicado. En noviembre de
-2026, 8 017 de 9 156. La tarjeta que la muestra va en otro cambio. De las clínicas no hay una cuenta de camas que se pueda leer: las rutas están en [externo.md](../tablero/externo.md).
+2026, 8 017 de 9 156. La tarjeta que la muestra va en otro cambio. De las clínicas, la cuenta por departamento que se pudo leer es de 2020: las rutas están en [externo.md](../tablero/externo.md).
 
 | Paso | Qué se hizo | Prueba |
 |---|---|---|
@@ -39,4 +39,3 @@
 |---|---|---|---|---|---|
 | T1890 | 2027-01-01 | Se publica la cifra preliminar del mes | Puede cambiar unas camas cuando EsSalud saca la definitiva | La definitiva de 2025 salió en marzo de 2026: esperar dejaría el dato con un año de atraso | Si la preliminar y la definitiva se apartan más de 2 % |
 | T1891 | 2027-01-01 | El plazo de 62 días sale de una sola edición (noviembre, subida el 11 de diciembre) | Si EsSalud suele tardar más, saldrá «atrasada» sin estarlo | No hay un historial de las fechas de subida | Con tres ediciones más |
-| T1892 | 2027-01-01 | El documento de un día archivado puede pesar 600 kB en la prueba; antes, 580 | 9 kB más en cada lectura | Son 26 filas sin nada que recortar, y la ingesta acepta 1,5 MB | Si pasa de 600 kB |
