@@ -157,7 +157,7 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 * **La papa, en tubos.** Cada mes de siembra es un tubo tan grueso como lo que se siembra en él; las noches van en la boca, con un anillo que crece con los grados que pasan de 15; el morado es lo que se
   pierde. Van derechos, y una llave los junta en la cifra de todos. La primera versión cruzaba los morados por detrás de los verdes; la segunda los llevaba hacia un tronco, y 3 de 4 lectores creyeron
   que algo subía.
-* **La línea de abajo nombra la siembra que más quita** (lo que pierde por lo que se siembra), y no la que más pierde por hectárea. Abril perdería de 19 a 64 % y es 1 de cada 100 hectáreas; mayo carga con el
+* **La línea de abajo nombra la siembra que más quita** (lo que pierde por lo que se siembra), y no la que más pierde por hectárea. Abril perdería de 19 a 64 % y es 1 de cada 100 hectáreas de la temporada (de abril a setiembre); mayo carga con el
   42 % de lo que se pierde en Barranca, y la pantalla se lo saltaba.
 * **La cifra de todas juntas** (`juntas`) viene hecha y firmada: supone que una hectárea rinde lo mismo en cualquier mes, y eso se miró aparte. Si falta, el tronco va sin cifra y el titular habla de la siembra que
   más pierde.

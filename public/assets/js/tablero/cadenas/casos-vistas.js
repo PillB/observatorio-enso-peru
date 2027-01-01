@@ -49,14 +49,14 @@ function juntos(x, k, { salen, fin }, aire) {
 }
 /** Con la letra al doble, en un teléfono los rótulos no caben en el dibujo: lo mismo, en renglones. */
 const enLetras = (l, k) => html`<ul class="cas-letras">${l.map((s) => html`<li><b>${mesDe(s.siembra)}</b>, ${entero(s.parte)} de cada 100 ha: ${grados(s.da[k].valor)}, ${menos(s.da[k])}</li>`)}</ul>`;
-/** «61 de cada 100 ha del año». Sin eso, los lectores sumaban los tubos y preguntaban por el resto. */
-const deTodas = (x) => `${entero(x.parte)} de cada 100 ha del año`;
+/** «61 de cada 100 ha de abril a setiembre», la temporada de la costa. Sin eso, los lectores sumaban los tubos y preguntaban por el resto. */
+const deTodas = (x) => `${entero(x.parte)} de cada 100 ha de abr a set`;
 export const cabezas = (x) => html`<div class="cas-cabezas" aria-hidden="true"><span><b>Siembra</b><span class="via-largo">: ${deTodas(x)}</span><span class="cha-corto"> de cada 100 ha</span></span><span><b>Noches</b><span class="via-largo"> en que forma los tubérculos</span></span><span><b>Rinde</b></span></div>`;
 const suRegion = (x) => (x.zona === x.nombre ? 'provincia' : x.zona === 'Lima' ? 'región Lima' : x.zona);
 const barra = ({ menos: a, mas: b, alMenos }) => { const poco = Math.min(100, Math.abs(a)), mucho = alMenos ? 100 : Math.min(100, Math.abs(b)); return html`<svg class="cas-barra" aria-hidden="true"><rect class="cas-hay" width="100%" height="100%"/><rect class="cas-papel" x="${n1(100 - mucho)}%" width="${n1(mucho)}%" height="100%"/><rect class="cha-hasta" x="${n1(100 - mucho)}%" width="${n1(mucho - poco)}%" height="100%"/><rect class="cha-menos" x="${n1(100 - poco)}%" width="${n1(poco)}%" height="100%"/></svg>`; };
 /** Cuánto manda a Lima va en cada provincia: sin eso, la que más pierde se leía como lo que le faltará a Lima. La que mezcla valle y sierra no dice cuánto rinde: «como cada año», de
  *  Huaura, no lo creyó ninguno de 4 lectores, y tenían razón. */
-const nombreDe = (x) => html`<span><b>${x.nombre}</b> <small>${manda(x)}</small></span>`;
+const nombreDe = (x) => html`<span><b>${x.nombre}</b> <small>${manda(x)}${x.valle ? ', solo el valle' : ''}</small></span>`;
 /** La barra entera es la cosecha de un año normal. */
 export const filas = (f, puesto, camino) => html`<div class="cas-provincias"><p class="cas-cabeza" data-desde="1"><span>Manda, ${losSuyos(f)}</span><span>${todoLoSembrado(f.lugares[0]).join(' ')}</span></p><ul class="cas-filas" aria-label="Provincias, de la que más cambiaría lo que llega a Lima a la que menos">${f.lugares.map((x) => (x.sierra
     ? html`<li class="cas-fila cas-alta">${nombreDe(x)}<i>costa y sierra</i></li>`
@@ -74,7 +74,7 @@ function celda(x, mes, f, camino, { hasta, alto: todo }) {
   return html`<td class="${pasa ? 'cas-pasa' : ''}" data-mes="${mesDe(mes)}"><svg height="${n1(todo)}" aria-hidden="true"><rect class="${de} cha-cada" x="0" y="${n1(todo - cada)}" width="100%" height="${n1(cada)}"/><rect class="${de}" x="0" y="${n1(todo - h)}" width="100%" height="${n1(h - cada)}"/></svg>${cifra(da[camino.k])}${pasa ? oculto(', más de lo que le conviene') : ''}</td>`;
 }
 const DE = { minima: 'de noche', media: 'del mes', maxima: 'de día' };
-const deFila = (x, puesto) => { const dice = html`<span><b>${x.nombre}</b> <small>${manda(x)}${x.sierra ? '; costa y sierra' : ''}</small></span>`; return x.sierra ? html`<span class="cas-fila">${dice}</span>` : html`<button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${dice}</button>`; };
+const deFila = (x, puesto) => { const dice = html`<span><b>${x.nombre}</b> <small>${manda(x)}${x.sierra ? '; costa y sierra' : x.valle ? '; solo el valle' : ''}</small></span>`; return x.sierra ? html`<span class="cas-fila">${dice}</span>` : html`<button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${dice}</button>`; };
 /** ``alto``: los píxeles de las barras de una fila. */
 export function calendario(f, puesto, camino, alto) {
   const mide = { hasta: tope(f), alto };

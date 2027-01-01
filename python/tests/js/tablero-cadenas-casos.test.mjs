@@ -66,6 +66,7 @@ test('de una provincia que mezcla valle y sierra no se dice que queda como cada 
   const papa = [conSierra(PAPA(), '1502')], h = ver('papa', {}, papa); // Barranca es la que más perdería
   assert.deepEqual(nombres(suya('papa', papa)), ['Ica', 'Barranca']); assert.match(h, /data-sitio-caso="1101" aria-pressed="true"/); assert.doesNotMatch(h, /data-sitio-caso="1502"/);
   assert.match(sinMarcas(h), /Barranca 30 de cada 100 kg costa y sierra /);
+  const valle = [{ ...PAPA(), lugares: [{ lugar: '1502', altura: 'valle' }] }]; assert.match(sinMarcas(ver('papa', {}, valle)), /Barranca 30 de cada 100 kg, solo el valle de 7 a 22 % menos/); assert.match(ver('papa', {}, valle), /data-sitio-caso="1502" aria-pressed="true"/); // su valle aparte sí dice algo
   const cebolla = [conSierra(CEBOLLA, '1101', '0401')], f = suya('cebolla', cebolla), t = String(calendario(f, '0402', { de: 0, k: 2, t: 1 }, 20)), ica = t.split('<tr').find((x) => x.includes('<b>Ica</b>'));
   assert.deepEqual(nombres(f), ['Camaná', 'Sullana', 'Ica', 'Arequipa']);
   assert.match(sinMarcas(ica), /Ica 15 de cada 100 kg; costa y sierra 26/); assert.doesNotMatch(ica, /<button|cas-pasa|más de lo que|height="[1-9][\d.]*"\/>/); // la cifra queda, sin barra ni aviso
@@ -91,9 +92,9 @@ test('el titular trae los dos años, toque lo que toque: con uno solo, ese se le
 
 test('la línea de abajo nombra la siembra que más quita, y no la que más pierde por hectárea', () => {
   const f = suya('papa'), [barranca, ica] = f.lugares, chica = { siembras: [{ ...barranca.siembras[0], parte: 2 }, barranca.siembras[1]] };
-  assert.equal(dice.segunda(f, barranca, 2), 'Con noches como las de 1983, la siembra de mayo es la que más quita: rendiría de 16 a 52\u00a0% menos, y es 10 de cada 100 hectáreas del año en la región.'); // 10 × 28 contra 30 × 6,3
+  assert.equal(dice.segunda(f, barranca, 2), 'Con noches como las de 1983, la siembra de mayo es la que más quita: rendiría de 16 a 52\u00a0% menos, y es 10 de cada 100 hectáreas que la región siembra de abril a setiembre.'); // 10 × 28 contra 30 × 6,3
   assert.match(dice.segunda(f, chica, 2), /la siembra de julio es la que más quita: rendiría de 4 a 12\u00a0% menos, y es 30 de cada 100/); // 2 × 28: la que más pierde casi no se siembra
-  assert.equal(dice.segunda(f, barranca, 0), 'Con noches usuales, cada siembra rendiría como cada año; la más grande es la de julio: 30 de cada 100 hectáreas del año en la región.');
+  assert.equal(dice.segunda(f, barranca, 0), 'Con noches usuales, cada siembra rendiría como cada año; la más grande es la de julio: 30 de cada 100 hectáreas que la región siembra de abril a setiembre.');
   assert.match(dice.segunda(f, ica, 2), /la siembra de mayo es la que más quita/);
   assert.match(sinMarcas(ver('papa')), /Cuajan menos flores\. Cada grado sobre 15 °C de noche quita 7 % \(de 4 a 13\), según estudios\./); // con la tabla, y no arriba
 });

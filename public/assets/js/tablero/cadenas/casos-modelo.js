@@ -39,8 +39,8 @@ const pesa = (x) => [x.sierra ? 0 : 1, cambia(x) * (x.manda ?? 1), x.manda ?? 1]
 const enOrden = (a, b) => { const [x, y] = [pesa(a), pesa(b)], k = x.findIndex((v, i) => v !== y[i]); return k < 0 ? 0 : y[k] - x[k]; };
 const conCasos = (l, id) => l.find((r) => r.alimento === id && (r.casos?.cosechas?.length || r.casos?.meses?.length));
 function una(regla, { id, nombre }, doc, zonas) {
-  const { casos } = regla, enSiembras = Boolean(casos.cosechas), manda = loQueManda(doc, id), altas = new Set(regla.lugares.filter((x) => x.altura === AMBAS).map((x) => x.lugar));
-  const lugares = (enSiembras ? porSiembra : porMes)(casos).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '', manda: manda(x.lugar), sierra: altas.has(x.lugar) }));
+  const { casos } = regla, enSiembras = Boolean(casos.cosechas), manda = loQueManda(doc, id), altura = new Map(regla.lugares.map((x) => [x.lugar, x.altura]));
+  const lugares = (enSiembras ? porSiembra : porMes)(casos).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '', manda: manda(x.lugar), sierra: altura.get(x.lugar) === AMBAS, valle: altura.get(x.lugar) === 'valle' }));
   return { id, nombre, regla, enSiembras, semanas: doc.origenes.find((x) => x.nodo === `abasto-${id}`)?.semanas ?? [], nombres: casos.nombres, lugares: lugares.toSorted(enOrden), meses: enSiembras ? [] : [...new Set(casos.meses.flatMap((m) => m.valores.map((v) => v.mes)))].sort() };
 }
 /** Los alimentos que traen los tres. Sin ninguno da null, y la vista no se ofrece. */

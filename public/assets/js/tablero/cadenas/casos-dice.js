@@ -42,7 +42,7 @@ const queMandan = (f) => `que mandan ${entreTodas(f) > 98 ? 'casi todo lo que ll
 
 // --- La papa: cuánto rendiría cada siembra ------------------------------------------------------------------------------------
 
-const deCadaCien = (s) => `${entero(s.parte)} de cada 100 hectáreas del año en la región`;
+const deCadaCien = (s) => `${entero(s.parte)} de cada 100 hectáreas que la región siembra de abril a setiembre`;
 const papa = {
   pregunta: (f, x) => `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`,
   titular: (f, x) => [`En ${conZona(x)}, la hectárea${x.juntas ? '' : ` sembrada en ${mesDe(laPeor(x, 2).siembra)}`} rendiría `, menos(x.juntas ? suyo(x, 1) : laPeor(x, 2).da[1]), ` con ${como(f, 1)}, y `, menos(suyo(x, 2)), ` con ${suOtro(f)}.`],
