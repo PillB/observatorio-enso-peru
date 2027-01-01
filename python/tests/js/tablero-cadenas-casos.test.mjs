@@ -23,7 +23,11 @@ const MESES = [lugarDe('0401', 'Arequipa', [mes(1, 17, 18, 19), mes(2, 17, 18, 1
 const CEBOLLA = regla('cebolla', 22, 'media', { ...comun, meses: MESES });
 const SON = [{ id: 'papa', nombre: 'Papa' }, { id: 'cebolla', nombre: 'Cebolla' }, { id: 'limon', nombre: 'Limón' }];
 const DEPTOS = [['15', 'Lima'], ['11', 'Ica'], ['04', 'Arequipa'], ['20', 'Piura']].map(([lugar, nombre]) => ({ lugar, nombre }));
-const doc = (limites = [PAPA(), CEBOLLA]) => ({ limites, origenes: [{ departamentos: DEPTOS }] });
+/** De cada 100 kg de cebolla, 60 de Arequipa, 20 de Camaná, 15 de Ica y 5 de Sullana; de papa, 30 de Barranca, y de Ica no se sabe. Dos semanas, y una sin dato. */
+const SEMANAS = ['2026-07-05', '2026-12-27'], entra = (lugar, t) => ({ lugar, serie: [t, null] });
+const deLima = (id, l) => ({ nodo: `abasto-${id}`, semanas: SEMANAS, sinLugar: [20, 0], departamentos: DEPTOS.map((d, i) => ({ ...d, serie: [i ? 0 : 180, null] })), provincias: l });
+const ORIGENES = [deLima('papa', [entra('1502', 60)]), deLima('cebolla', [entra('0401', 120), entra('0402', 40), entra('1101', 30), entra('2006', 10)])];
+const doc = (limites = [PAPA(), CEBOLLA], origenes = ORIGENES) => ({ limites, origenes });
 const estado = (alimento, caso = {}, limites) => ({ caja: { isConnected: true }, alimento, proximos: prepara(doc(limites), SON), caso: { ...QUIETO, ...caso }, turno: null });
 const suya = (id, limites) => prepara(doc(limites), SON).l.find((f) => f.id === id);
 const sinMarcas = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0]+/g, ' ');
@@ -40,20 +44,34 @@ test('van los alimentos que traen los tres calores; sin ninguno, la vista no se 
   assert.equal(suya('cebolla', [sin, CEBOLLA]).regla, CEBOLLA); // de dos reglas, la que los trae
 });
 
-test('primero va donde más cambia, y el orden es el mismo con los tres', () => {
+test('primero va donde más cambiaría lo que llega a Lima, y el orden es el mismo con los tres', () => {
   assert.deepEqual(nombres(suya('papa')), ['Barranca', 'Ica']);
-  assert.deepEqual(nombres(suya('cebolla')), ['Ica', 'Camaná', 'Sullana', 'Arequipa']); // 2 meses más, 1 más, 0 con 3 y 0 con ninguno
+  assert.deepEqual(nombres(suya('cebolla')), ['Ica', 'Camaná', 'Arequipa', 'Sullana']); // 2 meses más por 15 kg, 1 por 20, y ninguno: Arequipa manda 60, y Sullana, 5
+  const menos = ORIGENES.map((o) => ({ ...o, provincias: o.provincias.map((p) => (p.lugar === '1101' ? entra('1101', 10) : p)) }));
+  assert.deepEqual(nombres(prepara(doc(undefined, menos), SON).l[1]).slice(0, 2), ['Camaná', 'Ica']); // con 5 kg, los dos meses más de Ica pesan menos que uno de Camaná
   assert.deepEqual(suya('papa').lugares[0].siembras.map((s) => s.siembra), ['2027-05', '2027-07']);
 });
 
-test('lo de una provincia es lo firmado de todas sus siembras; si no viene, lo de la que más pierde', () => {
-  assert.equal(suyo(suya('papa').lugares[0], 2).pct, -11.7);
-  const x = suya('papa', [PAPA({ juntas: undefined })]).lugares[0];
-  assert.equal(suyo(x, 2).pct, -28);
-  assert.equal(dice.titular(suya('papa'), x).join(''), 'En Barranca, región Lima, la hectárea sembrada en mayo rendiría de 4 a 13\u00a0% menos con noches como las de 1998, y de 16 a 52\u00a0% menos con las de 1983.');
+test('cada provincia dice cuánto manda a Lima; la que el documento no nombra manda menos de 2', () => {
+  const [barranca, ica] = suya('papa').lugares; assert.deepEqual([barranca, ica].map(dice.manda), ['30 de cada 100\u00a0kg', 'menos de 2']);
+  assert.deepEqual([0.4, 1.6].map((manda) => dice.manda({ manda })), ['1 de cada 100\u00a0kg', '2 de cada 100\u00a0kg']);
+  assert.match(sinMarcas(ver('papa')), /Manda, de la papa que entró a Lima de julio a diciembre Todo lo sembrado de may a jul Barranca 30 de cada 100 kg de 7 a 22 % menos Ica menos de 2 de 2 a 5 % menos/);
+  assert.match(sinMarcas(ver('papa')), /De las provincias con barra salieron 30 de cada 100 kg de la papa que entró a Lima de julio a diciembre\./);
+  assert.equal(prepara({ ...doc(), origenes: [] }, SON).l[0].lugares[0].manda, null); // sin los orígenes no se sabe, y no se rompe
 });
 
-// --- Qué se dice ------------------------------------------------------------------------------------------------------------
+/** Como viene en el documento: lo que mezcla valle y sierra lo dice el límite de hoy. */
+const conSierra = (r, ...l) => ({ ...r, lugares: l.map((lugar) => ({ lugar, altura: 'costa y sierra' })) });
+test('de una provincia que mezcla valle y sierra no se dice que queda como cada año, ni se puede escoger', () => {
+  const papa = [conSierra(PAPA(), '1502')], h = ver('papa', {}, papa); // Barranca es la que más perdería
+  assert.deepEqual(nombres(suya('papa', papa)), ['Ica', 'Barranca']); assert.match(h, /data-sitio-caso="1101" aria-pressed="true"/); assert.doesNotMatch(h, /data-sitio-caso="1502"/);
+  assert.match(sinMarcas(h), /Barranca 30 de cada 100 kg valle y sierra /);
+  const cebolla = [conSierra(CEBOLLA, '1101', '0401')], f = suya('cebolla', cebolla), t = String(calendario(f, '0402', { de: 0, k: 2, t: 1 }, 20)), ica = t.split('<tr').find((x) => x.includes('<b>Ica</b>'));
+  assert.deepEqual(nombres(f), ['Camaná', 'Sullana', 'Ica', 'Arequipa']);
+  assert.match(sinMarcas(ica), /Ica 15 de cada 100 kg; valle y sierra 26/); assert.doesNotMatch(ica, /<button|cas-pasa|más de lo que|height="[1-9][\d.]*"\/>/); // la cifra queda, sin barra ni aviso
+  assert.equal(dice.segunda(f, f.lugares[0], 2), 'Con calor como el de 1983, haría demasiado calor algún mes en las 2 provincias de la costa, que mandan 25 de cada 100\u00a0kg.');
+  assert.equal(prepara(doc([conSierra(CEBOLLA, '0401', '2006', '0402', '1101')]), SON), null); // si todas mezclan, no hay de qué hablar
+});
 
 test('sin la cifra de todas, el titular habla de una misma siembra en los dos años, aunque en 1998 otra perdiera más', () => {
   const pierde = (v) => con(16, { pct: -v, menos: -v, mas: -v }), una = siembra('1502', 'Barranca', 5, 10, [con(14), pierde(2), pierde(30)]), otra = siembra('1502', 'Barranca', 7, 30, [con(14), pierde(9), pierde(5)]);
@@ -71,12 +89,13 @@ test('el titular trae los dos años, toque lo que toque: con uno solo, ese se le
   assert.equal(dice.pregunta(f, { siembras: [BARRANCA[0]] }), '¿Cuánto rendiría la papa que se siembra en julio?');
 });
 
-test('la siembra que más pierde va con su tamaño, y al lado, la más grande', () => {
-  const f = suya('papa'), [barranca, ica] = f.lugares, grande = (parte) => ({ siembras: [{ ...barranca.siembras[0], parte }, barranca.siembras[1]] });
-  assert.equal(dice.segunda(f, barranca, 2), 'Con noches como las de 1983, la de mayo perdería más, de 16 a 52\u00a0%, pero es 10 de cada 100 hectáreas del año en la región; la de julio, que es 30, rendiría de 4 a 12\u00a0% menos.');
+test('la línea de abajo nombra la siembra que más quita, y no la que más pierde por hectárea', () => {
+  const f = suya('papa'), [barranca, ica] = f.lugares, chica = { siembras: [{ ...barranca.siembras[0], parte: 2 }, barranca.siembras[1]] };
+  assert.equal(dice.segunda(f, barranca, 2), 'Con noches como las de 1983, la siembra de mayo es la que más quita: rendiría de 16 a 52\u00a0% menos, y es 10 de cada 100 hectáreas del año en la región.'); // 10 × 28 contra 30 × 6,3
+  assert.match(dice.segunda(f, chica, 2), /la siembra de julio es la que más quita: rendiría de 4 a 12\u00a0% menos, y es 30 de cada 100/); // 2 × 28: la que más pierde casi no se siembra
   assert.equal(dice.segunda(f, barranca, 0), 'Con noches usuales, cada siembra rendiría como cada año; la más grande es la de julio: 30 de cada 100 hectáreas del año en la región.');
-  assert.equal(dice.segunda(f, ica, 2), 'Con noches como las de 1983, la de mayo perdería más, de 2 a 5\u00a0%, y es la más grande: 44 de cada 100 hectáreas del año en la región.');
-  assert.match(dice.segunda(f, grande(15), 2), /, y es 15 de cada 100/); assert.match(dice.segunda(f, grande(14), 2), /, pero es 14 de cada 100/); // la mitad de 30
+  assert.match(dice.segunda(f, ica, 2), /la siembra de mayo es la que más quita/);
+  assert.match(sinMarcas(ver('papa')), /Cuajan menos flores\. Cada grado sobre 15 °C de noche quita 7 % \(de 4 a 13\), según estudios\./); // con la tabla, y no arriba
 });
 
 test('un rango que empieza en cero, uno que no se abre y uno sin tope', () => {
@@ -85,15 +104,18 @@ test('un rango que empieza en cero, uno que no se abre y uno sin tope', () => {
 });
 
 test('de los otros alimentos, cuántos meses pasaría su límite en la provincia que se mira y en cuántas provincias', () => {
-  const f = suya('cebolla'), [ica, , , arequipa] = f.lugares;
-  const titular = (pasa) => dice.titular(f, { ...ica, pasa: pasa.map((n) => ['2027-01', '2027-02', '2027-03'].slice(0, n)) }).join('');
-  assert.equal(dice.titular(f, ica).join(''), 'En la provincia de Ica, 1 de 3 meses pasaría de 22\u00a0°C con calor como el de 1998, y 3 con el de 1983.');
-  assert.equal(titular([0, 2, 0]), 'En la provincia de Ica, 2 de 3 meses pasarían de 22\u00a0°C con calor como el de 1998, y ninguno con el de 1983.');
-  assert.equal(titular([0, 2, 2]), 'En la provincia de Ica, 2 de 3 meses pasarían de 22\u00a0°C, tanto con calor como el de 1998 como con el de 1983.');
-  assert.equal(dice.titular(f, arequipa).join(''), 'En la provincia de Arequipa, ninguno de 2 meses pasaría de 22\u00a0°C, ni con calor como el de 1998 ni con el de 1983.');
-  assert.equal(dice.segunda(f, ica, 2), 'Con calor como el de 1983, algún mes pasaría de 22\u00a0°C en 3 de 4 provincias.');
-  assert.equal(dice.segunda({ ...f, lugares: [ica, f.lugares[1]] }, ica, 2), 'Con calor como el de 1983, algún mes pasaría de 22\u00a0°C en las 2 provincias.');
-  assert.equal(dice.segunda({ ...f, lugares: [arequipa] }, arequipa, 2), 'Con calor como el de 1983, ningún mes pasaría de 22\u00a0°C en ninguna provincia.');
+  const f = suya('cebolla'), [ica, camana, arequipa] = f.lugares;
+  const titular = (pasa) => dice.titular(f, { ...ica, pasa: pasa.map((n) => ['2027-01', '2027-02', '2027-03'].slice(0, n)) }).join('').replaceAll('\u00a0', ' ');
+  assert.equal(titular([1, 1, 3]), 'En la provincia de Ica, haría demasiado calor para la cebolla 1 de 3 meses con calor como el de 1998, y 3 con el de 1983.');
+  assert.equal(titular([0, 0, 2]), 'En la provincia de Ica, haría demasiado calor para la cebolla 2 de 3 meses con calor como el de 1983, y ninguno con el de 1998.');
+  assert.equal(titular([0, 2, 0]), 'En la provincia de Ica, haría demasiado calor para la cebolla 2 de 3 meses con calor como el de 1998, y ninguno con el de 1983.');
+  assert.equal(titular([0, 2, 2]), 'En la provincia de Ica, haría demasiado calor para la cebolla 2 de 3 meses, tanto con calor como el de 1998 como con el de 1983.');
+  assert.equal(titular([0, 0, 0]), 'En la provincia de Ica, ninguno de 3 meses haría demasiado calor para la cebolla, ni con calor como el de 1998 ni con el de 1983.');
+  assert.match(dice.titular(suya('papa'), suya('papa').lugares[0]).join(''), /las de 1998.*las de 1983/);
+  const con_ = (...l) => dice.segunda({ ...f, lugares: l }, ica, 2);
+  assert.equal(dice.segunda(f, ica, 2), 'Con calor como el de 1983, haría demasiado calor algún mes en 3 de 4 provincias de la costa, que mandan casi todo lo que llega.');
+  assert.equal(con_(ica, camana), 'Con calor como el de 1983, haría demasiado calor algún mes en las 2 provincias de la costa, que mandan 35 de cada 100\u00a0kg.');
+  assert.equal(con_(arequipa), 'Con calor como el de 1983, no haría demasiado calor en ninguna provincia de la costa.');
   assert.equal(dice.pregunta(f, ica), '¿Cuántos meses haría más calor del que le conviene a la cebolla cuando florece?');
 });
 
@@ -127,22 +149,24 @@ test('ninguna frase dice cuál de los tres vendrá', () => {
 // --- El dibujo --------------------------------------------------------------------------------------------------------------
 
 const numeros = (d) => [...d.matchAll(/-?[\d.]+/g)].map(Number);
-test('el grueso de cada tubo es lo que se siembra, y el tronco, la cosecha de un año normal', () => {
+test('el grueso de cada tubo es lo que se siembra, y van derechos: si subieran, parecería que algo sube', () => {
   const x = suya('papa').lugares[0], t = traza(x.siembras, x.siembras.map((s) => s.da[2]), M); // 200 menos dos renglones de 20: 160 para 40 hectáreas
-  assert.deepEqual(t.salen.map(({ y, fin, g }) => [y, fin, g]), [[20, 20, 40], [80, 60, 120]]);
+  assert.deepEqual(t.salen.map(({ y, g }) => [y, g]), [[20, 40], [80, 120]]);
   assert.deepEqual(t.salen.map(({ seguro, quiza }) => [seguro, quiza].map((v) => Math.round(v * 100) / 100)), [[6.4, 20.8], [4.32, 14.04]]); // 16 y 52 % de 40; 3,6 y 11,7 % de 120
   const d = numeros(t.trazos[0].seguro);
   assert.deepEqual([d.slice(0, 2), d.slice(-2)], [[30, 60], [30, 60]]); // en las noches, nada se ha perdido: nace del borde de abajo
-  assert.ok(t.trazos[0].seguro.includes('100 53.6L100 60')); // y al tronco llega con 6,4 de los 40
+  assert.ok(t.trazos[0].seguro.includes('78 53.6L78 60')); // y termina con 6,4 de los 40
+  assert.deepEqual([...new Set(numeros(t.trazos[1].hay).filter((_, i) => i % 2))], [80, 200]); // ni sube ni baja
   assert.equal(traza(x.siembras, x.siembras.map((s) => s.da[0]), M).trazos[0].seguro, ''); // sin pérdida no hay morado
-  const una = traza(x.siembras.slice(0, 1), [x.siembras[0].da[0]], M); assert.deepEqual([una.tronco, una.arriba], [160, 20]); // con una sola también cabe su letrero arriba y su suma abajo
   const sinTope = traza(x.siembras, x.siembras.map(() => ({ menos: -60, mas: -70, alMenos: true })), M); assert.equal(sinTope.salen[0].quiza, 40); // no se sabe hasta dónde: el claro llega al otro borde
 });
 
 test('cada tubo dice su mes, su parte, sus noches y lo que rinde; el anillo crece con el calor', () => {
   const x = suya('papa').lugares[0], de_ = (k) => String(maquina(x, { de: 0, k, t: 1 }, M));
   assert.match(sinMarcas(de_(2)), /mayo 10 de cada 100 ha 19 °C de 16 a 52 % menos/); assert.match(de_(2), /aria-label="mayo, 19\u00a0°C: de 16 a 52\u00a0% menos; julio, 15,9\u00a0°C: de 4 a 12\u00a0% menos"/);
-  assert.match(sinMarcas(de_(2)), /Todo lo sembrado de may a jul de 7 a 22 % menos/);
+  assert.match(sinMarcas(de_(2)), /Todo lo sembrado de may a jul de 7 a 22 % menos/); assert.match(de_(2), /cas-llave" x1="80%" y1="20" x2="80%" y2="200"/); // la llave los abarca a todos
+  assert.match(sinMarcas(de_(2)), /mayo , 10 de cada 100 ha: 19 °C, de 16 a 52 % menos julio , 30/); // y en renglones, para la letra al doble
+  assert.doesNotMatch(String(maquina(x, { de: 0, k: 2, t: 1 }, { ...M, ancha: false })), /cas-suma/); // en un teléfono la cifra está en el titular
   assert.doesNotMatch(String(maquina({ ...x, juntas: undefined }, { de: 0, k: 2, t: 1 }, M)), /cas-suma/); // sin la cifra firmada, el tronco no dice cuánto
   const anillos = (k) => [...de_(k).matchAll(/class="(cha-sobre|cas-fresca)" x="[\d.]+" y="[\d.]+" width="([\d.]+)"/g)].map((m) => [m[1], Number(m[2])]);
   assert.deepEqual(anillos(2), [['cha-sobre', 1.8], ['cha-sobre', 0.7]]); // 4 °C y 0,9 °C sobre 15: a 0,9 ya se dice que lo pasa
@@ -156,10 +180,12 @@ test('en el calendario, lo claro es lo que pasa también en un año normal y lo 
   assert.deepEqual(altos(2, 'Ica').slice(0, 2), [['cha-sobre cha-cada', 15, 5], ['cha-sobre', 0, 15]]); // 26 contra los 23 de siempre
   assert.deepEqual(altos(1, 'Camaná').slice(4), [['cha-hay cha-cada', 20, 0], ['cha-hay', 17.5, 2.5]]); // 22,5: pasa menos de lo que yerra la temperatura
   assert.deepEqual(altos(1, 'Sullana').slice(2, 4), [['cha-sobre cha-cada', 10, 10], ['cha-sobre', 10, 0]]); // un mes de 1998 más fresco que el de siempre no es más alto que él
-  assert.match(fila(2, 'Ica'), /<td class="cas-pasa">.*?26.*?, más de lo que le conviene/s);
+  const apenas = { ...f, lugares: [{ ...f.lugares[0], valores: new Map([['2027-01', [22.5, 23, 26]]]), pasa: [[], ['2027-01'], ['2027-01']] }] }; // 22,5 no cuenta como demasiado: no va en claro, y el botón dice «ningún mes»
+  assert.match(String(calendario({ ...apenas, meses: ['2027-01'] }, '1101', { de: 0, k: 2, t: 1 }, 20)), /cha-cada" x="0" y="20" width="100%" height="0"/);
+  assert.match(fila(2, 'Ica'), /<td class="cas-pasa" data-mes="enero">.*?26.*?, más de lo que le conviene/s);
   assert.equal(fila(2, 'Arequipa').match(/casi no hay cultivo en esa etapa/g).length, 1); // no tiene marzo
   assert.match(sinMarcas(clave(f)), /Un espacio vacío es un mes/);
-  assert.doesNotMatch(sinMarcas(clave({ ...f, lugares: f.lugares.slice(0, 3) })), /Un espacio vacío/);
+  assert.doesNotMatch(sinMarcas(clave({ ...f, lugares: f.lugares.filter((x) => x.nombre !== 'Arequipa') })), /Un espacio vacío/);
   assert.match(h(2), /<th scope="col" aria-label="enero">e<i/);
 });
 

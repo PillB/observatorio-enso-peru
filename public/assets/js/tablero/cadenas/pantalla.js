@@ -177,7 +177,7 @@ function deLaLluvia(e) {
 }
 const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover() })}${papel(enLosAnos(e))}`;
 /** Los próximos meses: los tubos se reparten lo que queda entre los tres calores y la clave, que miden ``RESTO_DE_LOS_PROXIMOS`` letras. */
-const RESTO_DE_LOS_PROXIMOS = 34.5;
+const RESTO_DE_LOS_PROXIMOS = 36;
 function deLosProximos() {
   const letra = laLetra();
   return { alto: ancha() ? Math.max(17 * letra, Math.min(34 * letra, innerHeight - RESTO_DE_LOS_PROXIMOS * letra)) : 22 * letra, aire: 1.7 * letra, ancha: ancha() };

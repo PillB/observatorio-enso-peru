@@ -2,8 +2,8 @@
 import { fmtNumber } from '../../lib/format.js';
 import { MES } from '../tiempo.js';
 import { conZona, grados, mesDe } from './chacra-dice.js';
-import { aSu, conArticulo } from './origen-nombres.js';
-import { cuantosPasan, esUsual, laMayor, laPeor, pierdeAlgo, sobreLoUsual, suyo } from './casos-modelo.js';
+import { aSu, conArticulo, deSu } from './origen-nombres.js';
+import { cuantosPasan, deValle, esUsual, laMayor, laPeor, laQueMasQuita, pierdeAlgo, sobreLoUsual, suyo } from './casos-modelo.js';
 
 export const entero = (v) => Math.round(Math.abs(v));
 /** «de 10 a 35 %». Si lo que se pierde de menos da cero, «hasta 3 %»; con más calor del que probó ningún estudio no se sabe hasta dónde, «al menos 60 %». */
@@ -32,24 +32,28 @@ export function queFue(f, x, i) {
 }
 export const siembras = (x) => x.siembras.map((s) => s.siembra);
 /** De qué habla la cifra que junta las siembras de un lugar: no son todas las del año, y los meses cambian con él. */
-export const todoLoSembrado = (x) => `${x.siembras.length > 1 ? 'Todo lo sembrado de' : 'Lo sembrado en'} ${corto(siembras(x))}`;
+export const todoLoSembrado = (x) => [x.siembras.length > 1 ? 'Todo lo sembrado' : 'Lo sembrado', `${x.siembras.length > 1 ? 'de' : 'en'} ${corto(siembras(x))}`];
+
+/** Qué son los «3 de cada 100 kg» de cada provincia. */
+export const losSuyos = ({ nombre, semanas: l }) => `${deSu(nombre)} que entró a Lima ${deMesAMes([l[0], l.at(-1)])}`;
+/** Lo que mandan, entre todas, las provincias de las que se puede decir algo: cuánto de lo de Lima está en juego. */
+const entreTodas = (f) => Math.round(deValle(f).reduce((s, x) => s + (x.manda ?? 0), 0));
+const queMandan = (f) => `que mandan ${entreTodas(f) > 98 ? 'casi todo lo que llega' : `${entreTodas(f)} de cada 100\u00a0kg`}`;
 
 // --- La papa: cuánto rendiría cada siembra ------------------------------------------------------------------------------------
 
-/** Una siembra es chica al lado de otra si no llega a la mitad. */
-const CHICA = 0.5;
 const deCadaCien = (s) => `${entero(s.parte)} de cada 100 hectáreas del año en la región`;
 const papa = {
   pregunta: (f, x) => `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`,
   titular: (f, x) => [`En ${conZona(x)}, la hectárea${x.juntas ? '' : ` sembrada en ${mesDe(laPeor(x, 2).siembra)}`} rendiría `, menos(x.juntas ? suyo(x, 1) : laPeor(x, 2).da[1]), ` con ${como(f, 1)}, y `, menos(suyo(x, 2)), ` con ${suOtro(f)}.`],
-  /** La siembra que más pierde puede ser muy chica: va con su tamaño, y al lado, la más grande. */
+  /** La que más quita, y no la que más pierde por hectárea: abril perdería de 19 a 64 % y es 1 de cada 100 hectáreas. */
   segunda(f, x, i) {
-    const peor = laPeor(x, i), mayor = laMayor(x), c = peor.da[i], su = (s) => `a de ${mesDe(s.siembra)}`;
-    if (!pierdeAlgo(c)) return `cada siembra rendiría como cada año; la más grande es l${su(mayor)}: ${deCadaCien(mayor)}.`;
-    if (peor === mayor) return `l${su(peor)} perdería más, ${cuanto(c)}, y es la más grande: ${deCadaCien(peor)}.`;
-    return `l${su(peor)} perdería más, ${cuanto(c)}, ${peor.parte < mayor.parte * CHICA ? 'pero' : 'y'} es ${deCadaCien(peor)}; l${su(mayor)}, que es ${entero(mayor.parte)}, rendiría ${menos(mayor.da[i])}.`;
+    const s = laQueMasQuita(x, i), mayor = laMayor(x);
+    if (!pierdeAlgo(s.da[i])) return `cada siembra rendiría como cada año; la más grande es la de ${mesDe(mayor.siembra)}: ${deCadaCien(mayor)}.`;
+    return `la siembra de ${mesDe(s.siembra)} es la que más quita: rendiría ${menos(s.da[i])}, y es ${deCadaCien(s)}.`;
   },
-  gris: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
+  gris: (f) => `De las provincias con barra salieron ${entreTodas(f)} de cada 100\u00a0kg ${losSuyos(f)}.`,
+  aparte: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
   enElBoton: (f, x, i) => menos(suyo(x, i)),
 };
 
@@ -60,14 +64,17 @@ const meses = (n) => (n ? `${n} ${n === 1 ? 'mes' : 'meses'}` : 'ningún mes');
 const otros = {
   pregunta: (f) => `¿Cuántos meses haría más calor del que le conviene ${aSu(f.nombre)}${enSuEtapa(f.regla.etapa)}?`,
   titular(f, x) {
-    const [, a, b] = x.pasa.map((l) => l.length), n = x.valores.size, paso = (k) => ` pasaría${k > 1 ? 'n' : ''} de ${grados(f.regla.limite)}`, deTodos = (k) => `${k || 'ninguno'} de ${n} meses`, en = `En ${conZona(x)}, `;
-    return a === b ? [en, deTodos(a), `${paso(a)}, ${a ? 'tanto' : 'ni'} con ${como(f, 1)} ${a ? 'como' : 'ni'} con ${suOtro(f)}.`] : [en, deTodos(a), `${paso(a)} con ${como(f, 1)}, y `, `${b || 'ninguno'}`, ` con ${suOtro(f)}.`];
+    const [, a, b] = x.pasa.map((l) => l.length), n = x.valores.size, en = `En ${conZona(x)}, `, mucho = `haría demasiado calor para ${conArticulo(f.nombre)}`, dos = [[a, 1], [b, 2]].sort(([p], [q]) => (p === 0) - (q === 0));
+    if (!a && !b) return [en, `ninguno de ${n} meses`, ` ${mucho}, ni con ${como(f, 1)} ni con ${suOtro(f)}.`];
+    if (a === b) return [`${en}${mucho} `, `${a}\u00a0de\u00a0${n}\u00a0meses`, `, tanto con ${como(f, 1)} como con ${suOtro(f)}.`];
+    return [`${en}${mucho} `, `${dos[0][0]}\u00a0de\u00a0${n}\u00a0meses`, ` con ${como(f, dos[0][1])}, y `, `${dos[1][0] || 'ninguno'}`, ` con ${deNoche(f) ? 'las' : 'el'} de ${f.nombres[dos[1][1]]}.`];
   },
   segunda(f, x, i) {
-    const n = cuantosPasan(f, i), todas = f.lugares.length, que = `pasaría de ${grados(f.regla.limite)}`;
-    return n ? `algún mes ${que} en ${n === todas ? `las ${todas}` : `${n} de ${todas}`} provincias.` : `ningún mes ${que} en ninguna provincia.`;
+    const n = cuantosPasan(f, i), todas = deValle(f).length;
+    return n ? `haría demasiado calor algún mes en ${n === todas ? `las ${todas}` : `${n} de ${todas}`} provincias de la costa, ${queMandan(f)}.` : `no haría demasiado calor en ninguna provincia de la costa.`;
   },
   gris: ({ regla }) => regla.quePasa,
+  aparte: () => '',
   enElBoton: (f, x, i) => meses(x.pasa[i].length),
 };
 const dice = (f) => (f.enSiembras ? papa : otros);
@@ -92,5 +99,8 @@ export const titular = (f, x) => dice(f).titular(f, x);
 /** El detalle del calor que se escogió. */
 export const segunda = (f, x, i) => `${conCual(f, i)}, ${dice(f).segunda(f, x, i)}`;
 export const gris = (f) => dice(f).gris(f);
+/** Lo que va con la tabla: «quita 7 %, de 4 a 13» junto a «de 7 a 23 % menos» se confundía. */
+export const aparte = (f) => dice(f).aparte(f);
+export const manda = ({ manda: v }) => (v === null ? 'menos de 2' : `${Math.max(1, Math.round(v))} de cada 100\u00a0kg`);
 export const enElBoton = (f, x, i) => dice(f).enElBoton(f, x, i);
 export const enVoz = (f, x, i) => `${f.nombre} en ${conZona(x)}: ${enElBoton(f, x, i)}. ${segunda(f, x, i)}`;

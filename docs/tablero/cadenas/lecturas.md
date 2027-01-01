@@ -155,15 +155,24 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
   ellas. Cuando esas noches empiecen, esa frase sale sola.
 * **De enero a marzo no hay casos en los cultivos que van por mes.** Este verano ya va más caliente que esos dos: «enero como en 1998» sería una buena noticia falsa. El calendario empieza en abril.
 * **La papa, en tubos.** Cada mes de siembra es un tubo tan grueso como lo que se siembra en él; las noches van en la boca, con un anillo que crece con los grados que pasan de 15; el morado es lo que se
-  pierde. Al tronco llegan enteros: su alto es la cosecha de un año normal, con lo perdido adentro. La primera versión juntaba los morados al pie, y se cruzaban por detrás de los verdes.
-* **La que más pierde va con su tamaño.** Abril perdería de 19 a 64 %, y es 1 de cada 100 hectáreas. Sin eso, la cifra más alta de la pantalla hablaba de casi nada.
+  pierde. Van derechos, y una llave los junta en la cifra de todos. La primera versión cruzaba los morados por detrás de los verdes; la segunda los llevaba hacia un tronco, y 3 de 4 lectores creyeron
+  que algo subía.
+* **La línea de abajo nombra la siembra que más quita** (lo que pierde por lo que se siembra), y no la que más pierde por hectárea. Abril perdería de 19 a 64 % y es 1 de cada 100 hectáreas; mayo carga con el
+  42 % de lo que se pierde en Barranca, y la pantalla se lo saltaba.
 * **La cifra de todas juntas** (`juntas`) viene hecha y firmada: supone que una hectárea rinde lo mismo en cualquier mes, y eso se miró aparte. Si falta, el tronco va sin cifra y el titular habla de la siembra que
   más pierde.
 * **`parte` es la de la región**, no la de la provincia, y de abril a julio no es todo el año (en Lima, 61 de cada 100 hectáreas): la cifra que las junta dice «todo lo sembrado de abr a jul». Los meses salen de las siembras
   que vienen, y cambian solos.
 * **Los otros cuatro, en un calendario.** No hay una pérdida que se sostenga en el Perú: se dice en qué meses pasaría su límite y no cuánto se perdería. Lo claro pasa también en un año normal; lo gris está al borde,
   a menos de 0,9 °C, que es lo que yerra la temperatura.
-* **El orden de las provincias no cambia** al pasar de un calor a otro: primero, donde más se pierde en el peor de los tres o donde más meses se suman a los de siempre.
+* **Primero va donde más cambiaría lo que llega a Lima**: lo que se pierde en el peor de los tres, o los meses que se suman a los de siempre, por los kilos que manda. Con Chiclayo arriba, que manda 1 de cada
+  100 kg de cebolla, 4 de 4 lectores preguntaron por qué. El orden no cambia al pasar de un calor a otro, y cada provincia dice cuánto manda en las 26 semanas del documento. Si manda menos de 2 de cada
+  100 kg, el documento no trae su cifra, y se dice así.
+* **De una provincia que mezcla valle y sierra no se dice nada más que su temperatura.** «Como cada año», de Huaura, no lo creyó ninguno de 4 lectores, y con razón: su promedio es más frío que el del valle. Van
+  al final, sin barra, y no se pueden escoger. Con la cebolla pesa: Arequipa manda 60 de cada 100 kg. Por eso la línea de abajo dice cuánto mandan las otras.
+* **«Demasiado calor» es 0,9 °C sobre el límite o más**, que es como cuenta el documento. «8 de 12 meses sobre 22 °C» era falso al lado de un 22,6. Lo que pasa por menos va en gris, y lo claro sale solo en los
+  meses que cuentan en un año normal: así el dibujo y el botón dicen el mismo número.
+* **Con la letra al doble, en un teléfono**, los tubos pasan a renglones y el calendario a una lista por provincia con los meses que pasan.
 
 ## La lluvia, en la chacra
 
