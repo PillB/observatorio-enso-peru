@@ -303,6 +303,13 @@ def test_puntos_seguidos_de_una_via_son_un_solo_cierre():
                      {**_punto("1111", "2026-12-29", que="colapso de puente"), "puntos": 1}]
 
 
+@pytest.mark.parametrize(("dicen", "sale"), [
+    (["entre Atico y Ocoña, en La Planchada", "entre Atico y Ocoña"], "entre Atico y Ocoña"), (["entre Atico y Ocoña", "entre Chala y Atico"], None), (["entre Atico y Ocoña", None], None), ([None, None], None)])
+def test_el_tramo_dice_entre_que_lugares_esta_solo_si_todos_sus_puntos_coinciden(dicen, sale):
+    puntos = [{**_punto(km), **({"entre": x} if x else {})} for km, x in zip(("709", "736"), dicen, strict=True)]
+    assert d.cierres(puntos)[0].get("entre") == sale
+
+
 @pytest.mark.parametrize(("otro", "cuantos"), [(_punto("750"), 1), (_punto("751"), 2), (_punto("700", via="PE-1N"), 2), (_punto(None), 2)])
 def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
     assert len(d.cierres([_punto("700"), otro])) == cuantos
@@ -313,6 +320,6 @@ def test_al_unir_lo_de_los_equipos_los_puntos_ya_van_como_cierres(carpeta, tmp_p
     partes.mkdir()
     suelto = {"lugar": "otros", "nombre": "Otros", "parte": 40}
     (partes / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-27", "origenes": [
-        {"lugar": "0401", "nombre": "Arequipa", "parte": 60, "desvio": "abierto", "cortes": [_punto("709"), _punto("736")]}, suelto]}]}), encoding="utf-8")
+        {"lugar": "0401", "nombre": "Arequipa", "parte": 60, "desvio": "abierto", "cortes": [_punto("709"), _punto("736")], "restringida": [_punto("900"), _punto("901")]}, suelto]}]}), encoding="utf-8")
     de_arequipa, otros = d.con_partes(doc, partes)["caminos"][0]["origenes"]
-    assert [(c["km"], c["hasta"], c["puntos"]) for c in de_arequipa["cortes"]] == [("709", "736", 2)] and otros == suelto
+    assert [(c["km"], c["hasta"], c["puntos"]) for c in de_arequipa["cortes"]] == [("709", "736", 2)] and len(de_arequipa["restringida"]) == 1 and otros == suelto

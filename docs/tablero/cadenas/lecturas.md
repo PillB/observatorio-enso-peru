@@ -9,7 +9,7 @@ cómo se hizo»).
 * **No dice por qué llegó menos.** Es una resta entre lo que mandó cada lugar y lo que suele mandar en esa época. Tampoco dice cuánto del precio se debe a lo que
   llegó: ese enlace todavía no está medido.
 * **«Mientras tanto»** pone al lado el calor, las vías cortadas y el diésel de esas semanas. No llevan flecha, ni pregunta, ni entran por un tubo, porque su efecto
-  en este alimento no está medido. Las hipótesis están en `enlaces[].frase` del documento. La lluvia en los valles de origen no sale: su fuente no está conectada.
+  en este alimento no está medido. Las hipótesis están en `enlaces[].motivo` del documento. La lluvia en los valles de origen no sale: su fuente no está conectada.
 * **El lugar** es desde donde se despachó la carga. Casi siempre es donde se cosechó, no siempre.
 * **El camino** de cada lugar a Lima es el más rápido en el mapa de carreteras. Nadie anotó por dónde va cada camión. Una vía cortada no es un camión detenido: puede
   haber pase por horas, o carga que salió antes. Por eso la compuerta dice qué parte de lo usual tiene una vía cortada, nunca cuánto dejó de llegar.
