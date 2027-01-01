@@ -79,7 +79,7 @@ en palabras. La primera firma de cada pregunta la sigue poniendo quien valida, c
 | Un alimento contuvo menos de 45 en sus últimas 26 semanas | Ese alimento se queda sin pronóstico |
 | Faltan 3 sellos de los últimos 13 lunes, o no se sabe qué pasó en la mitad de las últimas 8 semanas | No renueva. La firma anterior vence sola |
 
-Un sello que falta, que se hizo otro día, que dice otra fecha o que no coincide con su huella no cuenta. Hasta que haya bastantes sellados, la lista se completa con los lunes del examen, y la firma dice cuántas semanas hay de
+Lo que el freno no dejó publicar no cuenta: nadie lo vio, y un alimento en plena crisis les quitaría el pronóstico a los otros cuatro. Un sello que falta, que se hizo otro día, que dice otra fecha o que no coincide con su huella no cuenta. Hasta que haya bastantes sellados, la lista se completa con los lunes del examen, y la firma dice cuántas semanas hay de
 cada uno.
 
 **Cuántas veces se equivoca.** El código de verdad, lunes a lunes, sobre notas verdaderas de 2022 a 2026 puestas en otro orden por bloques de ocho semanas:
@@ -97,6 +97,9 @@ cada uno.
 
 **Lo que se descartó.** «Ocho semanas bajo 65 retiran la firma» era mi regla: apagaría un pronóstico bueno 43 de cada 100 años, y después de una racha así el rango volvió a contener 77. «No fue peor en las últimas 26 semanas» cambiaría dos veces
 al año entre dos modelos iguales. Y volver con 65 dejaría que uno malo entrara y saliera tres veces en dos años.
+
+**Por qué un alimento solo no sale por una mala racha.** De 2022 a 2026, cuando un alimento había contenido menos de 45 en 8 semanas, su pronóstico **siguiente** contuvo 82 de cada 100 (32 lunes), igual que los demás lunes (80). El ancho se corrige
+solo. Lo que sí avisa es que el precio se mueva rápido, y para eso está el freno.
 
 **Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver. En un alimento suelto, 7 de cada 100 años alguno se queda sin pronóstico sin merecerlo.
 

@@ -237,6 +237,11 @@ def verdades(carpeta: Path) -> dict[str, Vista]:
             "precio-consumidor": pronostico_consumo.tabla(carpeta, Uso.PUBLICAR).verdad()}
 
 
+def frenos(bases: dict) -> dict[tuple[str, str], float]:
+    """El de cada regla firmada, y el mismo para la simple a la que bajaría. El rango más ancho es justo para los frenados: no lleva."""
+    return {(p, r["modelo"]): b["freno"] for p, b in bases.items() if b.get("firma") for r in (b, b.get("simple")) if r}
+
+
 def renueva(bases: dict, anteriores: dict, todas: Sequence[Cuenta], malos: dict[date, str], lunes: date) -> dict:
     """Cada pregunta con firma, por separado. La que nunca se firmó sigue como estaba: la primera firma no es automática."""
     return {p: decide(b, anteriores.get(p), [c for c in todas if c.pregunta == p], malos, lunes) if b.get("firma") else b for p, b in bases.items()}
@@ -251,7 +256,8 @@ def deja(carpeta: Path, de_sellos: Path, salida: Path, lunes: date) -> dict:
     if lunes.weekday():
         raise DatosNoSirven(f"la firma se revisa los lunes, y el {lunes} no lo es")
     buenos, malos = cuentas.sellos(de_sellos, lunes)
-    firmas = renueva(_json(FIRMA), _json(salida), [*cuentas.del_examen(), *cuentas.de_sellos(buenos, verdades(carpeta))], malos, lunes)
+    bases = _json(FIRMA)
+    firmas = renueva(bases, _json(salida), [*cuentas.del_examen(), *cuentas.de_sellos(buenos, verdades(carpeta), frenos(bases))], malos, lunes)
     salida.write_text(json.dumps(firmas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return firmas
 
