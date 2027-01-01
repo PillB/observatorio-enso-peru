@@ -6,7 +6,7 @@ firmada por quien valida (``docs/tablero/cadenas/metodos.md``, sección 5). Cada
 Lo que no cambia viene con el código, en ``FIJO``: la lluvia por semana desde noviembre de 2006, la cosecha del país por mes, la frase y su firma. La ronda le pone encima lo
 que va llegando. Los años los elige la regla; si pasa uno que la frase no nombra, se detiene y lo dice: falta volver a contar.
 
-La **apuesta** se escribió el 1 de enero de 2027, antes de que hubiera un dato de ese año, y aquí queda como programa: ``apuesta``.
+La **apuesta** se escribió el 1 de enero de 2027, antes de que hubiera un dato de ese año, y aquí queda como programa: ``apuesta`` y, la del precio, ``apuesta_del_precio``.
 """
 
 from __future__ import annotations
@@ -18,10 +18,11 @@ from datetime import date, timedelta
 from itertools import accumulate
 from pathlib import Path
 from statistics import fmean, median
-from typing import Iterable, NamedTuple, Optional
+from typing import Callable, Iterable, NamedTuple, Optional
 
 from .documento import dias, lunes
 from .inflacion import _mes
+from .inflacion import carga as carga_ipc
 from .refresco import ESCALA, Clave, Dato, Filas, FuenteCambio
 
 FIJO = Path(__file__).resolve().parents[1] / "data" / "cadenas" / "limon-lluvia.json"
@@ -36,6 +37,8 @@ UMBRAL, MESES, PRIMERO = 400, (1, 4), 2007
 SEMANA, CERCA = timedelta(days=7), 3
 #: Lo que se pide para dar por cumplida la apuesta, en %. Cada mes necesita 8 de cada 10 días con dato.
 PIDE, PIDE_MES_A_MES, DIAS = -20, -25, 0.8
+#: La del precio: S/ 4 o más el kilo de limón sutil en bolsa, al por mayor en Lima, en agosto y setiembre, en soles de noviembre de 2026. Cada mes necesita 15 días con precio.
+PRECIO, EN_BOLSA, SOLES_DE, PIDE_SOLES, DIAS_CON_PRECIO = "siea-precio-lima.csv.gz", "precio-mayor.limon.limon-sutil-bolsa", date(2026, 11, 1), 4, 15
 PorDia = dict[date, float]
 PorMes = dict[tuple[int, int], float]
 
@@ -201,6 +204,28 @@ def apuesta(llega: PorDia, anio: int, secos: list[int], corte: date) -> dict:
             "segunda": _mes_a_mes(llega, anio, secos) if corte >= date(anio, 8, 31) else None}
 
 
+def apuesta_del_precio(reales: PorDia, anio: int, corte: date) -> Optional[dict]:
+    """En agosto y setiembre el kilo cuesta en promedio ``PIDE_SOLES`` o más. En 2012, 2017 y 2023 costó de 5 a 11; en los otros diez años con precio, 3,56 o menos. No es una
+    prueba nueva del vínculo: la lluvia, la cosecha, lo que llega y el precio son los mismos pocos años vistos cuatro veces. ``reales``: ya en soles de noviembre de 2026."""
+    meses = [[v for d, v in reales.items() if (d.year, d.month) == (anio, m)] for m in (8, 9)]
+    if corte < date(anio, 9, 30) or min(map(len, meses)) < DIAS_CON_PRECIO:
+        return None
+    sale = round(fmean(v for mes in meses for v in mes), 2)
+    return {"pide": PIDE_SOLES, "sale": sale, "cumple": sale >= PIDE_SOLES}
+
+
+def _reales(carpeta: Path, corte: date) -> PorDia:
+    precio = {d: v for d, v in _leida(carpeta / PRECIO, EN_BOLSA, LIMA).items() if d <= corte}
+    ipc = carga_ipc(carpeta) if precio else None
+    return {d: ipc.lleva(v, d, SOLES_DE) for d, v in precio.items()} if ipc else {}
+
+
+def _lo_que_costo(fijo: dict, anio: int) -> Optional[dict]:
+    """Cuánto costó en agosto y setiembre de cada año, con su frase firmada. Cuando se cierra un año que no está ahí, se calla hasta que alguien lo vuelva a contar."""
+    firmado = fijo["precio"]
+    return {k: v for k, v in firmado.items() if k != "hasta"} | {"pide": PIDE_SOLES} if firmado["hasta"] == anio - 1 else None
+
+
 # --- Lo que sale --------------------------------------------------------------------------------------------------------------
 
 def _seguidas(x: dict) -> PorDia:
@@ -242,9 +267,14 @@ def _del_anio(x: Lluvia, cosecha: PorMes, secos: list[int], anio: int) -> dict:
     return {"lluvia": x.meses(anio), "semanas": x.semanas(anio), "cosecha": _cosechado(cosecha, anio), "usual": usual(cosecha, anio, secos)}
 
 
-def _ahora(x: Lluvia, fijo: dict, cosecha: PorMes, secos: list[int], anio: int, llega: PorDia, corte: date) -> dict:
+def _apuestas(carpeta: Path, anio: int, secos: list[int], corte: date) -> dict:
+    llega = {d: v for d, v in _leida(carpeta / LLEGA, LLEGADA, LIMA).items() if d <= corte}
+    return {**apuesta(llega, anio, secos, corte), "precio": apuesta_del_precio(_reales(carpeta, corte), anio, corte)}
+
+
+def _ahora(x: Lluvia, fijo: dict, cosecha: PorMes, secos: list[int], anio: int, apuestas: Callable[[], dict]) -> dict:
     return {"ano": anio, "antes": _antes(x, fijo, anio), **_del_anio(x, cosecha, secos, anio), "suma": x.suma(anio), "completa": x.completa(anio), "hasta": (x.ultima + timedelta(days=6)).isoformat(),
-            "apuesta": apuesta(llega, anio, secos, corte) if x.suma(anio) >= UMBRAL else None}
+            "apuesta": apuestas() if x.suma(anio) >= UMBRAL else None}
 
 
 def arma(carpeta: Path, corte: date, ruta: Path = FIJO) -> dict:
@@ -254,8 +284,8 @@ def arma(carpeta: Path, corte: date, ruta: Path = FIJO) -> dict:
     secos, mojados = _secos(x, anio), [a for a in range(PRIMERO, anio) if x.suma(a) >= UMBRAL]
     _nombra(fijo["frase"], mojados)
     anos = [{"ano": a, **_del_anio(x, cosecha, secos, a)} for a in mojados]
-    llega = {d: v for d, v in _leida(carpeta / LLEGA, LLEGADA, LIMA).items() if d <= corte}
     return {"repeticiones": [{
         "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", **{k: fijo[k] for k in ("firma", "frase", "hecha", "fuenteLluvia", "fuenteCosecha")},
         "lugar": SULLANA, "nombre": "Sullana", "zona": "Piura", "umbral": UMBRAL, "mesesDeLluvia": [*MESES], "anos": anos,
-        "secos": _los_secos(x, fijo, cosecha, secos, anos), "ahora": _ahora(x, fijo, cosecha, secos, anio, llega, corte)}]}
+        "secos": _los_secos(x, fijo, cosecha, secos, anos), "ahora": _ahora(x, fijo, cosecha, secos, anio, lambda: _apuestas(carpeta, anio, secos, corte)),
+        "precio": _lo_que_costo(fijo, anio)}]}

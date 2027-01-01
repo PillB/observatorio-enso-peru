@@ -26,14 +26,13 @@ from typing import Callable, Mapping, NamedTuple, Optional, Sequence
 
 from . import efectos_enlaces as precios
 from . import efectos_lluvia as campo
-from .efectos import Encargo, Episodio, Hallazgo, Rango, holm, palabra
+from . import efectos_lluvia_larga as larga
+from .efectos import HIPOTESIS, Encargo, Episodio, Hallazgo, Rango, holm, palabra
 from .efectos_hoy import FIJO, hoy_de_la_lluvia, que_hace_dano
 from .efectos_sorteos import PREGUNTAS, azar, hasta, mide
 from .pronostico_panel import lunes_de
 
 NOMBRES = {"papa": "papa", "cebolla": "cebolla", "limon": "limón", "tomate": "tomate", "zanahoria": "zanahoria"}
-#: Las hipótesis principales del diseño. Las que aún no se estiman también cuentan en la corrección.
-HIPOTESIS = 8
 #: Qué parte del cambio tiene que haber pasado para decir que ya pasó.
 CASI_TODO = 0.8
 DOCUMENTO = "docs/tablero/cadenas/efectos-resultados.md"
@@ -156,11 +155,12 @@ def _pasa_al_puesto(datos: Path, lado: str, hallados: Mapping, dice: Mapping[str
 
 # --- De la lluvia a Lima ---------------------------------------------------------------------------------------------------
 
-#: A qué nodo va, cómo se dice, en qué sentido podría ir lo que no se ve y cómo se lee la cifra. El precio se estima en logaritmos.
-LLEGADAS = {"toneladas": ("abasto", "lo que llega de {} a Lima", "una caída", "% de una semana normal", float),
-            "precio": ("precio", "el precio al por mayor de {} en Lima", "un alza", "% del precio", en_por_ciento)}
+#: A qué nodo va, cómo se dice, en qué sentido podría ir lo que no se ve, cómo se lee la cifra y desde qué semana se cuentan sus episodios. El precio se estima en logaritmos.
+LLEGADAS = {"toneladas": ("abasto", "lo que llega de {} a Lima", "una caída", "% de una semana normal", float, larga.larga),
+            "precio": ("precio", "el precio al por mayor de {} en Lima", "un alza", "% del precio", en_por_ciento, precios.muestra)}
 #: Lo que la pantalla no muestra y quien revisa tiene que saber.
-NOTA = "«No se ve» no quiere decir «no hay»: dos fuentes de lluvia coinciden en 31 de 85 semanas dañinas. Se midió con cinco alimentos juntos"
+NOTA = ("«No se ve» no quiere decir «no hay»: las dos fuentes de lluvia coinciden poco en qué semana llovió fuerte, y el efecto verdadero podría ser bastante mayor. Por eso no se dice hasta "
+        "cuánto. Se midió con cinco alimentos juntos")
 NOTA_VIAS = ("«No se ve» no quiere decir «no hay»: nadie anota cuánto duró cada corte, y faltan las vías concesionadas antes de 2023. Con bloqueos de dos días o más sí hay una caída, "
              "pero se apoya casi solo en el tomate de Arequipa. Se midió con cinco alimentos juntos")
 
@@ -175,6 +175,11 @@ def _no_se_ve(que: str, sentido: str, peor: int, evidencia_: str) -> str:
     return f"No se ve que {que}. Si hay {sentido}, lo más probable es que sea de menos de {peor} %" if evidencia_ == "no-se-ve" else ""
 
 
+def _no_se_nota(que: str, sentido: str, evidencia_: str) -> str:
+    """Como ``_no_se_ve``, donde la causa se mide mal. Ahí el borde del rango no es «lo más que podría ser»: la cifra entera está empujada hacia cero (Validación)."""
+    return f"No se ve que {que}. Puede haber {sentido} y no notarse" if evidencia_ == "no-se-ve" else ""
+
+
 def _medido(de: str, a: str, e: Encargo, h: Hallazgo, dicho: Dicho, lee: Callable[[float], float]) -> dict:
     """Lo que llevan igual todos los que se midieron con los cinco alimentos juntos."""
     return {"id": f"{de}>{a}", "de": de, "a": a, "signo": e.signo, "evidencia": dicho.evidencia, "episodios": h.episodios, "rezago": {"dias": 0}, "curva": curva(h, 1, lee),
@@ -182,7 +187,7 @@ def _medido(de: str, a: str, e: Encargo, h: Hallazgo, dicho: Dicho, lee: Callabl
 
 
 def _lluvia(alimento: str, que: str, hallados: Mapping, dice: Mapping[str, Dicho], hoy: Mapping) -> dict:
-    grupo, nombre, sentido, unidad, lee = LLEGADAS[que]
+    grupo, nombre, sentido, unidad, lee, desde = LLEGADAS[que]
     (e, h), (_, camino), a, n = hallados[que], hallados["ruta"], f"{grupo}-{alimento}", NOMBRES[alimento]
     if hoy["masVisto"] < 100 * campo.EXPUESTO:
         return {"id": f"lluvia>{a}", "de": "lluvia", "a": a, "signo": e.signo, "evidencia": "sin-dato", "hoy": hoy, "documento": DOCUMENTO,
@@ -190,9 +195,10 @@ def _lluvia(alimento: str, que: str, hallados: Mapping, dice: Mapping[str, Dicho
     sale = _medido("lluvia", a, e, h, dice[que], lee)
     tambien = {"tambien": [{"que": "Lluvia dañina en el camino y no en el campo", "evidencia": dice["ruta"].evidencia, "episodios": camino.episodios,
                             "efecto": {**rangos(camino.cifra, 1), "por": "una semana de lluvia dañina en alguna provincia del camino", "unidad": "% de lo que suele mandar ese origen"}}]}
-    return {**sale, "frase": _no_se_ve(f"la lluvia dañina en los campos cambie {nombre.format(n)}, ni esa semana ni la siguiente", sentido, sale["comoMucho"], sale["evidencia"]),
+    sale.pop("comoMucho")
+    return {**sale, "frase": _no_se_nota(f"la lluvia dañina en los campos cambie {nombre.format(n)}, ni esa semana ni la siguiente", sentido, sale["evidencia"]),
             "efecto": {**rangos(h.cifra, 1, lee), "por": "una semana de lluvia dañina en todos sus campos", "unidad": unidad},
-            "casos": episodios(e.episodios, precios.muestra().primera, list(NOMBRES.values())), "hoy": hoy, "nota": NOTA, **(tambien if que == "toneladas" else {})}
+            "casos": episodios(e.episodios, desde().primera, list(NOMBRES.values())), "hoy": hoy, "nota": NOTA, **(tambien if que == "toneladas" else {})}
 
 
 def _vias(alimento: str, e: Encargo, h: Hallazgo, dicho: Dicho) -> dict:

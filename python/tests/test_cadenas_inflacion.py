@@ -30,6 +30,12 @@ def test_un_sol_de_antes_vale_mas_soles_de_hoy_y_mientras_no_sale_el_mes_vale_el
     assert ipc.de(date(2027, 4, 30)) == 104
 
 
+def test_los_meses_de_mas_atras_van_en_su_propio_archivo(tmp_path):
+    escribe(tmp_path / "bcrp-ipc-desde-2012-1.csv.gz", i.filas(doc(("Ene.2012", 74), ("Feb.2012", 75))))
+    escribe(tmp_path / i.ARCHIVO, i.filas(BCRP))
+    assert i.carga(tmp_path, "2012-1").de(date(2012, 1, 31)) == 74 and i.carga(tmp_path).de(date(2026, 10, 1)) == 121.5486
+
+
 @pytest.mark.parametrize("dia", [date(2027, 5, 1), date(2026, 10, 31)])
 def test_un_indice_que_dejo_de_salir_no_se_estira(dia):
     ipc = i.Ipc({i._meses(date(2026, 11, 1)): 100.0, i._meses(date(2026, 12, 1)): 104.0})

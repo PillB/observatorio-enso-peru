@@ -681,9 +681,10 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   const ahora = (cambia = {}) => ({ ano: 2026, lluvia: [5, 15, 40, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [40, 100, 170, 190], cosecha: vacio, usual: vacio, hasta: '2026-12-20', apuesta: null, ...cambia });
   const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
     secos: { anos: 16, semanas: [...Array(17).fill(200), 318] }, ahora: ahora(), fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe' }, ...cambia });
+  const precio = (cambia = {}, ...mas) => ({ pide: 4, soles: '2026-11', frase: 'En 2012 y 2017 llovió y el limón costó 5.', fuente: { institucion: 'EMMSA', url: 'https://ejemplo.pe' }, anos: [[2012, 5], [2013, 3], [2017, 11], ...mas].map(([ano, soles]) => ({ ano, soles })), ...cambia });
   const pon = (...l) => (d) => { d.repeticiones = l; }, mojado = { lluvia: [5, 15, 140, 160, 170, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [140, 300, 470, 490] };
-  const salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
-  for (const bien of [{}, { ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null } }) }, { ahora: ahora({ ...mojado, apuesta: { primera: salio(-20, true), segunda: salio(-10, false, -25) } }) },
+  const costo = (sale, cumple) => ({ pide: 4, sale, cumple }), salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
+  for (const bien of [{}, { ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null, precio: null } }) }, { ahora: ahora({ ...mojado, apuesta: { primera: salio(-20, true), segunda: salio(-10, false, -25), precio: costo(4, true) } }) }, { precio: null }, { precio: precio() }, { precio: precio({}, [2026, 7]), ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null, precio: costo(3.99, false) } }) },
     { ahora: ahora({ lluvia: [5, 15, null, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [null, 60, 130, 150] }) }]) assert.doesNotThrow(con(pon(limon(bien))));
   falla('K15', pon(limon(), limon()), 'dos veces');
   for (const malo of [{ firma: undefined }, { evidencia: 'efecto' }, { fuenteLluvia: { institucion: 'NASA' } }, { nombre: '' }]) falla('K15', pon(limon(malo)), 'solo va junto');
@@ -697,7 +698,9 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   falla('K15', pon(limon({ ahora: enero })), 'no ha llegado'); // un cero en febrero, el 25 de enero, diría que no llovió
   assert.doesNotThrow(con(pon(limon({ ahora: { ...enero, lluvia: [5, 15, 40, ...Array(11).fill(null)] } }))));
   for (const malo of [{ hasta: '2026-12-27' }, { ano: 2023 }, { lluvia: [1] }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'el año que corre');
-  for (const malo of [{ apuesta: { primera: null, segunda: null } }, mojado, { ...mojado, apuesta: { primera: salio(-19, true), segunda: null } }, { ...mojado, apuesta: { primera: salio(-30, true) } }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
+  for (const malo of [{ apuesta: { primera: null, segunda: null, precio: null } }, mojado, ...[{ primera: salio(-19, true) }, { segunda: undefined }, { precio: undefined }, { precio: costo(3.99, true) }, { precio: costo(4, false) }].map((x) => ({ ...mojado, apuesta: { primera: null, segunda: null, precio: null, ...x } }))]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
+  for (const malo of [precio({}, [2026, 4]), precio({}, [2023, 3.9], [2026, 2]), precio({ frase: '' }), precio({ frase: 'El limón subió por la lluvia' }), precio({ soles: undefined }), precio({ fuente: { institucion: 'EMMSA' } }), precio({ anos: [] }), precio({}, [2011, 2])]) falla('K15', pon(limon({ precio: malo })), 'no separan');
+  falla('K12', pon(limon({ precio: precio({ frase: 'Cifra provisional del limón.' }) })), 'habla del trabajo');
 });
 
 test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ninguna', () => {

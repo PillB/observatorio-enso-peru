@@ -46,10 +46,13 @@ def _series(ruta: Path) -> set[str]:
         return {x["serie"] for x in csv.DictReader(f) if x["serie"].count(".") == 1}
 
 
-def tabla(carpeta: Path) -> Tabla:
+def filas(carpeta: Path) -> list[tuple]:
     """Todos los alimentos, sus precios y toneladas, y las tres causas."""
-    de_lima = [f for archivo in ARCHIVOS.values() for f in solo(carpeta / archivo, _series(carpeta / archivo))]
-    return Tabla([*de_lima, *filas_de(carpeta)], Uso.ELEGIR)
+    return [*(f for archivo in ARCHIVOS.values() for f in solo(carpeta / archivo, _series(carpeta / archivo))), *filas_de(carpeta)]
+
+
+def tabla(carpeta: Path) -> Tabla:
+    return Tabla(filas(carpeta), Uso.ELEGIR)
 
 
 def modelos() -> dict[str, Modelo]:

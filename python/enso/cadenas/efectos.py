@@ -15,6 +15,8 @@ from .efectos_azar import Azar, p_valor, vara
 from .efectos_lp import PREVIAS, Medida, Panel, de_una_vez, junta, por_semana, respuesta, tramos
 
 EPISODIOS_EFECTO, EPISODIOS_ASOCIACION = 8, 4
+#: Preguntas del proyecto cuyo resultado alguien ya abrió: entre todas se corrige. La cuenta la lleva Validación.
+HIPOTESIS = 15
 #: Semanas después de un episodio que salen con él.
 COLA = 4
 
