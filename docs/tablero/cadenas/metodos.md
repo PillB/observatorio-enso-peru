@@ -122,6 +122,7 @@ Pregunta nueva, con las definiciones escritas antes de contar. **Ninguna causa s
 | Por puro azar | 5,5 (3,8 a 7,1) | | | | |
 | Segundo camino, 2019 a 2025: 69 caídas | 7,1 (5,8 a 8,1) | 8,3 | 9,4 | 9,6 | |
 
+* **Validación la repitió con otro programa:** 15 y 20 en vez de 16 y 21, por una caída de cebolla justo en el límite, y la misma respuesta. De enero a junio de 2026, que estaba cerrado, hubo 3 caídas: muy pocas para decir algo.
 * **No se dice «vuelve en X semanas».** El rango de X va de 1 a más de 8, y la regla escrita antes lo prohíbe. Tampoco es un pronóstico: eso pide su propio examen.
 * **La mitad es cebolla.** Sin ella, 8 de cada 10 vuelven en 1 semana y no en 3. En el segundo camino la cebolla no cambia nada.
 * **Ahora es distinto.** Desde julio de 2026, una caída de cebolla y una de zanahoria duraron 11 semanas, y la de papa que empezó el 23 de noviembre lleva cinco sin volver. De las 41 de antes, contando las de feriado, solo 4 duraron 5 semanas o más, todas empezadas entre julio y noviembre de 2023. Es una pista vista después: no dice que El Niño las alargue.

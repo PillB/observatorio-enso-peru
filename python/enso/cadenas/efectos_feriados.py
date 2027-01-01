@@ -20,6 +20,7 @@ from typing import Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
+from . import crecimiento, origenes
 from .efectos import Hallazgo, Prueba, Rango
 from .efectos_enlaces import muestra, ultima_semana
 from .efectos_lluvia import toneladas
@@ -267,15 +268,56 @@ def navidades(llega: np.ndarray, primera: int, anios: Sequence[int]) -> dict[int
     return sale
 
 
-# --- Lo que se entrega -----------------------------------------------------------------------------------------------------
-
 NOMBRES = {"papa": "papa", "cebolla": "cebolla", "limon": "limón", "tomate": "tomate", "zanahoria": "zanahoria"}
 CINCO = "los cinco"
 DOCUMENTO = "docs/tablero/cadenas/efectos-feriados.md"
+#: Cuánto corrige la fuente unas toneladas hasta cuatro semanas después (Validación). Con menos margen que esto no se dice que una Navidad fue la menor.
+CORRIGE = 0.03
+
+
+class EnNavidad(NamedTuple):
+    """De un alimento: lo que llegó esta Navidad, lo usual en Navidad como lo calcula la pantalla, y lo que menos llegó en las anteriores."""
+
+    llego: float
+    usual: float
+    menor: float
+
+    def menos(self) -> int:
+        return round(100 - 100 * self.llego / self.usual)
+
+
+def en_navidad(llega: np.ndarray, primera: int, anios: Sequence[int], crece: Mapping[date, float]) -> dict[str, EnNavidad]:
+    """``anios``: las Navidades terminadas. Aquí entran todas, también la que cayó domingo: lo usual de la pantalla las junta."""
+    de = [lunes_de(semana_de(date(a, 12, 25))) for a in anios]
+    semanas_ = {lunes_de(primera + s) for s in range(len(llega))}
+    return {nombre: EnNavidad(hay[de[-1]], usual, min(hay[d] for d in de[:-1])) for j, nombre in enumerate(NOMBRES.values())
+            if (hay := {lunes_de(primera + s): float(v) for s, v in enumerate(llega[:, j])}) and (usual := origenes.usual(hay, de[-1], semanas_, crece[de[-1]]))}
+
+
+def frase_de_navidad(de: Mapping[str, EnNavidad], desde: int) -> str:
+    """La que firmó Validación, con las cifras del día. Un alimento se nombra si en ninguna Navidad llegó claramente menos: el 25 % de la cebolla salía de un solo año.
+    Sin ninguno que sea el menor con margen, no hay frase firmada y sale vacía."""
+    faltan = sorted((x for x in de.items() if x[1].llego < x[1].menor * (1 + CORRIGE) and x[1].menos() > 0), key=lambda x: -x[1].menos())
+    menores = [x for x in faltan if x[1].llego < x[1].menor * (1 - CORRIGE)]
+    if not menores:
+        return ""
+    primero, cuanto = menores[0]
+    return " ".join([f"En Navidad siempre llega menos. Este año faltó además {primero}: {cuanto.menos()} % menos que en otras Navidades, y la menor cantidad desde {desde}.",
+                     *(f"De {n} llegó {x.menos()} % menos." for n, x in faltan if n != primero)])
+
+
+# --- Lo que se entrega -----------------------------------------------------------------------------------------------------
 
 
 def _rango(r: Rango) -> dict:
     return {k: round(v, 1) + 0.0 for k, v in r._asdict().items()}
+
+
+def _frase(m: Medido, peor: int) -> str:
+    """El promedio junta dos cosas distintas, y dicho solo se leería «los feriados no bajan nada»: fin de año va siempre al lado."""
+    fin, demas = (f"{round(v) + 0:+d} %".replace("-", "−").replace("+0", "0") for v in (m.al_lado["fin de año"], m.hallazgo.sin_uno["sin fin de año"]))
+    return (f"En promedio no se ve que un feriado cambie lo que llega a Lima en la semana: si hay una caída, lo más probable es que sea de menos de {peor} %. "
+            f"Ese promedio junta fin de año ({fin}) y todos los demás ({demas})")
 
 
 def vinculo(m: Medido) -> dict:
@@ -283,7 +325,7 @@ def vinculo(m: Medido) -> dict:
     h, no_se_ve = m.hallazgo, not m.hallazgo.cifra.sin_cero()
     peor = math.ceil(round(abs(h.cifra.li95), 1))
     return {"id": "feriado>abasto-cinco", "de": "feriado", "a": "abasto-cinco", "signo": -1, "evidencia": "no-se-ve" if no_se_ve else "asociacion",
-            "frase": f"No se ve que un feriado cambie lo que llega a Lima en la semana. Si hay una caída, lo más probable es que sea de menos de {peor} %" if no_se_ve else "",
+            "frase": _frase(m, peor) if no_se_ve else "",
             "efecto": {**_rango(h.cifra), "por": "una semana con feriado de lunes a sábado", "unidad": "% de las semanas libres de alrededor"}, "episodios": h.episodios, "rezago": {"dias": 0},
             "curva": [{"semana": s, **_rango(r)} for s, r in sorted(h.curva.items()) if s >= 0], "pruebas": [x._asdict() for x in h.pruebas], "comoMucho": peor, "juntos": list(NOMBRES),
             "alLado": {k: round(v, 1) + 0.0 for k, v in m.al_lado.items()}, "documento": DOCUMENTO}
@@ -305,9 +347,12 @@ def main(argv: Sequence[str]) -> int:
     m, hoy = muestra(), muestra(hasta=ultima_semana(datos))
     anios = range(lunes_de(hoy.primera).year, lunes_de(hoy.primera + hoy.semanas - 1).year + 1)
     terminadas = [a for a in anios if semana_de(date(a, 12, 25)) < hoy.primera + hoy.semanas]
-    doc = {"enlace": vinculo(mide(toneladas(datos, list(NOMBRES), m), m.primera, list(NOMBRES))), "navidad": navidad(navidades(toneladas(datos, list(NOMBRES), hoy), hoy.primera, terminadas))}
+    llega = toneladas(datos, list(NOMBRES), hoy)
+    de = en_navidad(llega, hoy.primera, terminadas, crecimiento.carga(datos))
+    doc = {"enlace": vinculo(mide(toneladas(datos, list(NOMBRES), m), m.primera, list(NOMBRES))), "navidad": navidad(navidades(llega, hoy.primera, terminadas)),
+           "frase": frase_de_navidad(de, terminadas[0]), "contraNavidades": {n: {**{k: round(v) for k, v in x._asdict().items()}, "menos": x.menos()} for n, x in de.items()}}
     salida.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(doc["enlace"]["frase"], doc["enlace"]["efecto"], *doc["navidad"]["de"].items(), sep="\n")
+    print(doc["frase"], doc["enlace"]["frase"], doc["enlace"]["efecto"], *doc["navidad"]["de"].items(), sep="\n")
     return 0
 
 

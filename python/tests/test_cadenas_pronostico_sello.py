@@ -124,9 +124,13 @@ def test_dice_de_que_dia_y_de_que_precio_parte(sellado):
     papa = sello["respuestas"][0]
     dias = [[str(d), pytest.approx(v, rel=1e-4)] for d, v in _camina(1, date(2027, 1, 2)) if d.weekday() < 6][-10:]
     assert papa["parteDe"] == {"fecha": str(dia), "valor": pytest.approx(sabado, rel=1e-4), "ultimos": dias}
-    assert [len(x) for x in papa["semanas"]] == [7] * 4 and papa["semanas"] == [sorted(x) for x in papa["semanas"]]
     assert papa["semanas"][0][3] == papa["parteDe"]["valor"] and papa["niveles"][3] == 0.5
     assert (sello["lunes"], sello["hecho"], sello["commit"]) == ("2027-01-04", "2027-01-04T06:00:00Z", "abc123")
+
+
+def test_cada_respuesta_trae_cuatro_semanas_con_sus_siete_niveles_en_orden(sellado):
+    for r in sellado[1]["respuestas"]:
+        assert [len(x) for x in r["semanas"]] == [7] * 4 and r["semanas"] == [sorted(x) for x in r["semanas"]]
 
 
 def test_lo_sellado_de_la_regla_publicada_es_lo_que_sale_en_la_pantalla(sellado):

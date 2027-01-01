@@ -72,6 +72,9 @@ La cuenta: `python/enso/cadenas/efectos_feriados.py`. Las fechas se compararon u
 | E6 | Contra lo normal del mes, −3,5 % | Sí |
 | E7 | Sin el paro de 2022 y 2023, −3,1 % | Sí |
 
+* **Validación lo repitió con su propio programa** y le sale lo mismo: −3,2 en todos, −12,5 en fin de año, −7,2 en Fiestas Patrias y −0,2 en los demás.
+* **El «no se ve» descansa en E2 y E3, no en E4.** Los calendarios falsos de aquí se quedan con la mitad de los casos. Con todos, como los hizo Validación, el rango es de ±1,8 y p queda por debajo de 0,001. La regla se escribió antes, así que manda.
+* **Por eso nunca se escribe «los feriados no bajan nada».** Se escribe que el promedio junta dos cosas: fin de año, con 13 % menos, y 42 semanas en cero.
 * **Qué descarta:** que, en promedio, un feriado quite más de 7,4 % de la semana. Un día de mercado de siete son 14 %: lo que no entra ese día **entra casi todo en los otros**.
 * La semana siguiente llega 2,4 % más, y las tres juntas dan −0,4 %. Uno o dos días de feriado, lo mismo (−3,2 y −2,9).
 
@@ -87,8 +90,25 @@ La pregunta aprobada pedía publicar las clases aparte. El promedio junta dos co
 | **Todos los demás juntos** | 42 | **−0,1 %** (−4,4 a 4,3) | 81 de cada 100 |
 
 * **Son 13 clases miradas a la vez.** Corrigiendo por eso, fin de año queda (1 de cada 100) y Fiestas Patrias no.
+* **Fin de año se describe y no lleva palabra propia** (Validación, 1 de enero). Es grande y real, pero es la temporada. En la pantalla ya trabaja dentro de «lo usual». Fiestas Patrias queda solo en esta página.
 * **No se puede llamar efecto del feriado.** En esas semanas siempre hay también fiestas, viajes y otra forma de comprar, y no hay una Navidad sin feriado. Lo que se puede decir es que **en esas semanas suele llegar menos**.
 * Por alimento en fin de año: cebolla −23, tomate −12, papa −11, limón −10, zanahoria −7.
+
+## Otra cuenta, por día, dice lo mismo
+
+El hilo de Datos contó aparte, sin ver esta página, cuánto entra al Gran Mercado cada día de feriado contra ese mismo día de la semana sin feriado. Sus fechas y las de aquí coinciden una por una de 2019 a 2027.
+
+| | El día antes | El día | El día después |
+|---|---|---|---|
+| Navidad | 96 % | **16 %** | 60 % |
+| Año Nuevo | 92 % | **10 %** | 37 % |
+| Viernes Santo | 97 % | 52 % | 85 % |
+| Fiestas Patrias, 28 y 29 de julio | 99 % | 81 y 74 % | 84 % |
+| Los demás, sin contar el Jueves Santo | 94 a 108 % | 92 a 104 % | 85 a 105 % |
+
+* **Por eso fin de año baja y los demás no.** Con Navidad se pierde cerca de un día y cuarto de carga. En los demás el mercado trabaja casi igual.
+* **Semana Santa no se ve en la semana** (−0,1 %): el miércoles entra 21 % más y el Viernes Santo, la mitad. Lo que cambia es el día, no cuánto llega.
+* Mediana de ocho años, de todos los alimentos juntos y de un solo mercado; aquí son cinco alimentos y todos los mayoristas.
 
 ## Navidad de 2026
 
@@ -118,5 +138,28 @@ Se miró después de escribir la cifra principal. Contra las dos semanas libres 
 * Con seis Navidades, 2026 quedaría por debajo de todas 1 de cada 7 veces por puro azar, y se miran cinco alimentos.
 * **Puede cambiar:** la fuente corrige toneladas hasta cuatro semanas después.
 
-**Lo que la tabla de arriba no previó.** Decía qué escribir si «el feriado no se ve»: que lo de Navidad no se le puede cargar al feriado. Sería falso: el promedio no se ve, pero fin de año sí baja. La frase que se propone no habla de feriados ni de causas:
-«En la semana de Navidad suele llegar menos: entre 5 y 12 % en las seis anteriores. Este año llegó 15 % menos, y de papa, 21 %».
+**Lo que la tabla de arriba no previó.** Decía qué escribir si «el feriado no se ve»: que lo de Navidad no se le puede cargar al feriado. Sería falso: el promedio no se ve, pero en fin de año sí llega menos.
+
+## Qué se dice en la pantalla
+
+Validación pidió **una sola vara**: la pantalla ya compara la Navidad con las cinco anteriores, llevadas al tamaño de ahora (`lecturas.md`). Con dos varas, la misma papa saldría −21 y −28. Las seis Navidades contra noviembre, desde 2019 y sin la de
+2022, que cayó domingo, quedan aquí como apoyo.
+
+| Contra lo usual en Navidad | 2026 | Quitando una de las cinco | ¿Menos que en todas desde 2019? |
+|---|---|---|---|
+| **Papa** | **−28 %** | −27 a −29 | Sí: 9 707 t; la que menos, 10 596 |
+| **Tomate** | **−18 %** | −13 a −20 | Sí, por poco: 1 512 t contra 1 546 |
+| Cebolla | −25 % | **−11** a −32 | **No**: en 2023 llegaron 2 247 t, y ahora 3 152 |
+| Zanahoria | −11 % | −9 a −13 | No |
+| Limón | +16 % | 8 a 20 | No |
+
+* **El 25 % de la cebolla sale de un solo año.** En la Navidad de 2022 llegaron 6 464 t, después de 3 014 la semana anterior, cuando se levantaba un paro. Sin ese año es 11 %.
+* **El récord va solo con la papa.** El del tomate cuelga de 34 toneladas, y la fuente corrige hasta cuatro semanas después.
+
+**La frase, firmada por Validación el 1 de enero:** «En Navidad siempre llega menos. Este año faltó además papa: 28 % menos que en otras Navidades, y la menor cantidad desde 2019. De tomate llegó 18 % menos».
+
+La escribe el programa con las cifras del día (`frase_de_navidad`), porque pueden moverse hasta el 24 de enero:
+
+* Un alimento se nombra si ninguna Navidad desde 2019 trajo claramente menos: 3 %, que es lo que llega a corregir la fuente.
+* Se dice «la menor cantidad» solo si queda 3 % o más por debajo de todas. La papa tiene 8 %.
+* Si una corrección deja a la papa sin ese margen, **la frase no sale**: no hay otra firmada.

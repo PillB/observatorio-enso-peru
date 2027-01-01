@@ -25,6 +25,7 @@ import subprocess
 import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 
@@ -219,15 +220,26 @@ def con_lo_de_hoy(doc: dict, hoy: Mapping[str, dict]) -> dict:
     return {**doc, "enlaces": [uno(e) for e in doc["enlaces"]]}
 
 
+def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Cuánto calor está pasando cada cultivo, como parte del documento. Va aparte: una estación que falta deja lo de la semana anterior con su fecha, y la página sigue."""
+    limites = cultivos_pantalla.arma(datos, _ayer(ahora))
+    _si_cambio(rama / "partes" / "limites.json", json.dumps({"limites": limites}, ensure_ascii=False, indent=1) + "\n")
+    return max(x["hasta"] for x in limites if x["hasta"])
+
+
+def _ayer(ahora: datetime) -> date:
+    """En Lima. El día de hoy está a medio informar."""
+    return ahora.astimezone(LIMA).date() - timedelta(days=1)
+
+
 def arma(datos: Path, partes: Iterable[Path], ahora: datetime) -> dict:
-    """Con lo que se sabe hasta ayer en Lima: el día de hoy está a medio informar. Las partes del repositorio, primero; lo de la rama manda."""
-    corte = ahora.astimezone(LIMA).date() - timedelta(days=1)
+    """Con lo que se sabe hasta ayer. Las partes del repositorio, primero; lo de la rama manda."""
+    corte = _ayer(ahora)
     doc = documento.arma(datos, corte, ahora)
     with tempfile.TemporaryDirectory() as tmp:
         for carpeta in partes:
             for ruta in carpeta.glob("*.json"):
                 (Path(tmp) / ruta.name).write_bytes(ruta.read_bytes())
-        (Path(tmp) / "limites.json").write_text(json.dumps({"limites": cultivos_pantalla.arma(datos, corte)}, ensure_ascii=False), encoding="utf-8")
         return con_lo_de_hoy(documento.con_partes(doc, Path(tmp)), _lluvia_de_hoy(datos, corte))
 
 
@@ -309,6 +321,7 @@ def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
     with tempfile.TemporaryDirectory() as tmp:
+        @cache
         def carpeta() -> Path:
             return _carpeta_de_datos(Path(tmp), datos, p)
 
@@ -322,6 +335,7 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
             return doc["datosHasta"]
         lunes, del_lunes = _toca_sellar(rama, ahora), (("firma", "Firma de cada pronóstico", p.firma), ("pronostico", "Pronóstico del lunes", p.sella))
         salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace), ahora) if lunes else antes.get(i) for i, nombre, hace in del_lunes]
+        salen.append(etapa("limites", "Calor de cada cultivo", antes.get("limites"), lambda: _deja_limites(carpeta(), rama, ahora), ahora))
         return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 
 

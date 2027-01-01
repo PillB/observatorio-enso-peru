@@ -25,6 +25,8 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `provias-emergencias`, `via-provias` (Provías Nacional, 2018 a 2026) | A mano, una vez | No se rehace: su archivo solo responde desde el Perú, y nada programado lo pide |
 | `semanas-crisis`, `crisis` | `datos_crisis.py` | Sale de las vías y de la lluvia |
 | `combustible-diesel`, `mercado-diario` (MINEM y BCRP) | `datos_combustible.py` | El diésel de hoy lo lee el Tablero cada día |
+| `emergencias`, `cultivo-danado`, `emergencias-lista` (INDECI) y `seguro-agricola` (MIDAGRI) | `datos_emergencias.py`, `tools/cadenas_emergencias.py` | Con un comando, cuando se vuelva a cosechar el catálogo (`public/assets/historico/eventos.zip`). Hoy llega al 27 de octubre de 2026 |
+| `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
 
@@ -92,6 +94,10 @@ los catorce días se detiene y lo dice.
 | Reporte de vías del MTC | Cuenta cortes, no vías: una sola carretera puede sumar once | La pantalla dice «cortes» |
 | Reporte de vías del MTC | Escribe «PE-1N» en tramos de Arequipa, donde la Panamericana es la Sur, y a veces pone primero el kilómetro de la concesión | El departamento decide cuál es; el kilómetro es el de la vía nacional |
 | Archivo de Provías | No trae las vías en concesión antes de febrero de 2023, y después a medias: falta el puente de Chancay, de febrero de 2025. La fecha de término es la del paso normal, no la de la reapertura | Sirve para comparar años en vías que no son concesión, no para decir cuántos cortes hubo |
+| SINPAD del INDECI | Dice cuándo pasó cada emergencia, no cuándo la registraron | Se estima con su código, que corre, y con la fecha del reporte del COEN |
+| SINPAD del INDECI | Cada año se registran más: por lluvia, 3 677 en 2019 y 12 005 en 2025 | La cantidad no mide el golpe; para eso van las hectáreas |
+| SINPAD del INDECI | Solo una emergencia de cada ocho trae hectáreas | Si hubo emergencias y ninguna las trae, la semana no sale: no es un cero |
+| Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
 
@@ -105,10 +111,14 @@ los catorce días se detiene y lo dice.
 | «Otro camino» es uno que va por otra provincia y tarda menos del doble | Un camión puede aceptar más, o usar una trocha | El doble deja dentro el desvío oficial y fuera ir de Piura a Lima por Tarapoto. Donde no hay, la pantalla no debe decir «sin salida» |
 | No se dice qué es lo usual del diésel | Un lector quiere comparar | OSINERGMIN se guarda desde febrero de 2026: en un año se podrá |
 | Una provincia sale si mandó 0,5 % o más; lo de las demás va en `.resto` | Casi nadie mirará ese resto | Con él las partes suman el total todos los días, y se nota si falta un origen |
+| El día en que se supo cada emergencia es una estimación | Nadie lo anotó | Contra 9 000 reportes del COEN con fecha, 9 de cada 10 caen ese día o antes. Solo se usa desde 2021, cuando el 99 % ya estaba registrado al martes siguiente |
+| No se suman las hectáreas que pasan del 70 % de un distrito | El tope es nuestro | Son cinco, y dos son más grandes que el distrito entero. En la lista siguen, marcadas |
 
 ## Lo que no hay
 
 * Bloqueos de la Defensoría con fecha desde septiembre de 2026. Los de Provías llegan a diciembre, sin las vías en concesión.
+* Emergencias después del 27 de octubre de 2026, y hectáreas dañadas después de abril. El portal del INDECI responde solo desde el Perú.
+* Los días en que cerró el mercado mayorista: su operador no los publica. En el SIEA tiene carga en 2 921 de los 2 922 días de 2019 a 2026.
 * Por dónde viajó cada carga, ni lo que se perdió en el camino.
 * Cuánto tardó de verdad en publicarse cada precio antes de diciembre de 2026.
 
