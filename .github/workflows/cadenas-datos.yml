@@ -1,0 +1,56 @@
+# Los datos de «Ruta de los alimentos»: cada tres horas pregunta a cada fuente si trae algo nuevo, junta lo que cambió, sella el pronóstico
+# los lunes y deja en data-cadenas un documento que pasó la revisión. De ahí lo toma la página (functions/_lib/cadenas-datos.js) sin
+# publicar el sitio entero. Etapas, reglas y qué hacer si falla: docs/tablero/cadenas/operacion.md.
+name: cadenas-datos
+
+on:
+  schedule:
+    # En Lima: 02:20, 05:20, 08:20… El lunes, la de las 05:20 sella el pronóstico; si no puede, lo intentan las que siguen.
+    - cron: '20 1-22/3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nunca dos a la vez, y ninguna se corta a la mitad.
+concurrency:
+  group: cadenas-datos
+  cancel-in-progress: false
+
+jobs:
+  ronda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write  # solo la rama data-cadenas, desde el último paso
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Sin `cache: pip`: este trabajo puede escribir.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -q --no-cache-dir -r python/requirements-cadenas.txt -c python/requirements-dev.txt
+      - name: Fetch what was read before
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-cadenas "$RUNNER_TEMP/cadenas" || rc=$?
+          case "$rc" in
+            0) ;;
+            2) git worktree add --orphan -b data-cadenas "$RUNNER_TEMP/cadenas" ;;  # la primera vez: lee ocho años, unos diez minutos
+            *) echo "::error::No se pudo bajar data-cadenas: no se lee nada, para no empezar de cero."; exit 1 ;;
+          esac
+      - name: Ask each source, join, seal and build
+        id: ronda
+        working-directory: python
+        timeout-minutes: 30
+        run: python -m tools.cadenas_refresca --rama "$RUNNER_TEMP/cadenas"
+      # También si algo falló: el estado dice qué y desde cuándo. Fuera de main hace todo y no guarda.
+      - name: Save it for the page
+        if: ${{ !cancelled() && steps.ronda.outcome != 'skipped' && github.ref == 'refs/heads/main' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          scripts/ci/sube-rama.sh data-cadenas "$RUNNER_TEMP/cadenas" "data(cadenas): ronda"

@@ -11,7 +11,7 @@
 # (estaciones.yml) lleva más de 36 horas sin renovarse en data-estaciones
 # (.github/scripts/estaciones-vigila.cjs), o si los precios de combustible no se
 # renuevan o el sitio no los recoge (.github/scripts/combustibles-vigila.cjs), o si una fuente de «Alimentos» falla hace
-# más de un día (.github/scripts/alimentos-vigila.cjs). También abre un issue si otro flujo
+# más de un día (.github/scripts/alimentos-vigila.cjs), o una de «Ruta de los alimentos» (.github/scripts/cadenas-vigila.cjs). También abre un issue si otro flujo
 # programado (SCHEDULED en watchdog.cjs) falló o dejó de correr.
 name: watchdog
 
@@ -95,6 +95,13 @@ jobs:
         with:
           script: |
             const { run } = require('./.github/scripts/alimentos-vigila.cjs');
+            await run({ github, context, core });
+      # Lo mismo con «Ruta de los alimentos»: sus fuentes, el sello del lunes y el documento (cadenas-datos.yml).
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        if: always()
+        with:
+          script: |
+            const { run } = require('./.github/scripts/cadenas-vigila.cjs');
             await run({ github, context, core });
       # Correo a las direcciones de ALERT_EMAILS si el vigilante abrió o cerró sus issues, o comentó el del sitio
       # atrasado o el recordatorio diario de un recolector callado (ver tools/alert_email.py).
