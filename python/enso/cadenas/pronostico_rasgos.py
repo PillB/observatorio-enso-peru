@@ -7,17 +7,21 @@ cambios se dividen entre lo que esa serie suele moverse en una semana (``escala`
 las toneladas vuelven a su nivel de siempre.
 
 Los tres juegos van uno dentro del otro: ``P`` la propia historia y la del mercado; ``PI`` suma la otra mitad (toneladas si se pronostica el precio mayorista, ese precio si
-se pronostican las toneladas o lo que cuesta en el puesto); ``PIC`` suma lluvia, caminos y diésel.
+se pronostican las toneladas o lo que cuesta en el puesto); ``PIC`` suma lluvia, caminos y diésel (``pronostico_causas.py``). En las toneladas los tres ven además los
+feriados de la semana que se pronostica: se conocen años antes.
 """
 
 from __future__ import annotations
 
+from datetime import date, timedelta
+from functools import lru_cache
 from typing import NamedTuple, Sequence
 
 import numpy as np
 
 from .pronostico_bases import ANIO, Historia, Pregunta, _de_la_epoca, historia_de
-from .pronostico_panel import DatosNoSirven, Vista
+from .datos_feriados import feriados
+from .pronostico_panel import DatosNoSirven, Vista, lunes_de
 
 #: Semanas con dato para que un alimento ayude a aprender.
 HISTORIA = 104
@@ -25,6 +29,8 @@ HISTORIA = 104
 SE_MUEVE = 0.01
 #: Un cambio de más de estas veces lo normal se recorta al aprender: uno solo no decide el ajuste.
 TOPE = 4.0
+#: Los que cambian según cuántas semanas adelante se pronostica. Los demás son los mismos para las cuatro.
+POR_HORIZONTE = ("epoca", "feriados", "fiestas")
 OTRA = {"precio-mayor": "ingreso", "ingreso": "precio-mayor", "precio-consumidor": "precio-mayor"}
 
 
@@ -130,6 +136,29 @@ def _epocas(h: Historia, s: np.ndarray, horizontes: Sequence[int]) -> np.ndarray
     return np.stack([(_de_la_epoca(h, k) - h.vista) / s for k in horizontes], -1)
 
 
+def _causa(vista: Vista, c: Causa, alimento: str, vacia: np.ndarray) -> np.ndarray:
+    """De un alimento sin orígenes conocidos no se sabe si llovió: va vacía, no en cero."""
+    clave = (c.serie, alimento if c.por_alimento else c.lugar)
+    return vista.de(*clave) if clave in vista.claves else vacia
+
+
+@lru_cache(maxsize=None)
+def _feriados(desde: date, semanas: int) -> np.ndarray:
+    """(semana, 2): cuántos feriados trae, y si cae en ella Navidad o Año Nuevo."""
+    salen, enero = np.zeros((semanas, 2)), date((desde + timedelta(days=3)).year, 1, 1)
+    for dia in {f.fecha for f in feriados(max(desde, enero), desde + timedelta(weeks=semanas, days=-1)) if f.tipo == "feriado" and "PE" in f.lugares}:
+        fila = salen[(dia - desde).days // 7]
+        fila[0] += 1
+        fila[1] = max(fila[1], float((dia.month, dia.day) in ((12, 25), (1, 1))))
+    return salen
+
+
+def _del_calendario(vista: Vista, semanas: int, horizontes: Sequence[int]) -> np.ndarray:
+    """(semana, horizonte, 2): los de la semana que se pronostica."""
+    todas = _feriados(lunes_de(vista.primera), semanas + max(horizontes))
+    return np.stack([todas[k:k + semanas] for k in horizontes], 1)
+
+
 def _columnas(vista: Vista, alimento: str, h: Historia, s: np.ndarray, grupo: str, lugar: str, juego: str, causas: Sequence[Causa]) -> dict[str, np.ndarray]:
     r = _de_si_misma(h, s)
     if juego == "P":
@@ -138,7 +167,7 @@ def _columnas(vista: Vista, alimento: str, h: Historia, s: np.ndarray, grupo: st
     otra = _historia(vista, f"{OTRA[grupo]}.{alimento}", lugar) or Historia(vacia, vacia, vacia)
     r.update(_nivel_de_otra(otra, escala_de(otra.y)))
     for c in causas if juego == "PIC" else ():
-        r.update(_de_causa(vista.de(c.serie, alimento if c.por_alimento else c.lugar), c.serie))
+        r.update(_de_causa(_causa(vista, c, alimento, vacia), c.serie))
     return r
 
 
@@ -176,9 +205,13 @@ def filas(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa] = ()) -
     x = np.concatenate([x, _del_mercado(x, nombres)], -1)
     epoca = np.stack([_epocas(h, s, p.horizontes) for h, s in zip(historias.values(), escala)])
     x = np.concatenate([np.broadcast_to(x[:, :, None, :], (*epoca.shape, x.shape[-1])), epoca[..., None]], -1)
+    del_calendario = []
+    if grupo == "ingreso":
+        dias, del_calendario = _del_calendario(vista, x.shape[1], p.horizontes), ["feriados", "fiestas"]
+        x = np.concatenate([x, np.broadcast_to(dias, (*epoca.shape, 2))], -1)
     z = np.stack([_objetivo(h, b, s, p.horizontes) for h, b, s in zip(historias.values(), base, escala)])
     # El nivel del índice cambia cada año al empalmarlo. Nada de aquí depende de él, salvo la última cifra de la cuenta: redondeada, un árbol no cambia de rama.
-    return Filas(list(historias), [*nombres, "mercado-1", "mercado-8", "epoca"], np.round(x, 9), np.round(z, 9), base, escala)
+    return Filas(list(historias), [*nombres, "mercado-1", "mercado-8", "epoca", *del_calendario], np.round(x, 9), np.round(z, 9), base, escala)
 
 
 def aprende(f: Filas, h: int) -> Aprende:
