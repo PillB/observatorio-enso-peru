@@ -320,6 +320,13 @@ test('lo publicado: fechas que existen y no pasan de la última revisión, y fue
   }
 });
 
+test('lo publicado: ningún texto cuenta qué no pudo leer el proyecto', () => {
+  const { faltan, rutas, cierres } = publicada();
+  const textos = [...Object.values(faltan), ...[...rutas, ...cierres].flatMap((x) => [x.lugar, x.porque, x.vehiculos, x.aviso, x.ojo, x.nota, x.dice])].filter(Boolean);
+  assert.ok(textos.length > 100);
+  assert.deepEqual(textos.filter((x) => /no se pud[oi]|No encontramos|pendiente|por revisar/i.test(x)), []);
+});
+
 test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   const doc = publicada(), de = (id) => doc.rutas.find((r) => r.id === id);
   assert.deepEqual([de('piu-01').estado, de('aqp-02').estado, de('uca-01').estado], ['duda', 'abriendo', 'pasada']);
@@ -327,8 +334,11 @@ test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   for (const id of ['caj-01', 'caj-02', 'huc-01', 'sma-01', 'lam-02', 'lib-01']) assert.equal(de(id).estado, 'duda', `${id}: nadie lo confirmó estos días`);
   assert.match(de('pun-02').aviso, /Cortada/);
   for (const id of ['moq-01', 'tac-01']) assert.match(de(id).ojo, /deducción nuestra/, id);
-  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
+  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'cen-05', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
   for (const id of ['cen-01', 'cen-02', 'cen-03', 'cen-04', 'cen-05']) assert.equal(de(id).estado, 'previsto', `${id}: la vía principal reabrió`);
+  assert.match(de('cen-05').ojo, /PE-28A.*emergencia.*paso restringido.*antes de ir/, 'la vía de la que depende, y qué hacer');
+  assert.match(de('cen-05').aviso, /restringido/, 'también para quien solo mira la lista');
+  for (const f of ['infobae-1230_l', 'provias-emergencias']) assert.ok(de('cen-05').fuentes.includes(f), `cen-05: sin ${f}, su advertencia no se puede comprobar`);
   for (const id of ['pun-02', 'caj-01', 'tac-01', 'lam-02']) assert.equal(de(id).oficial, false, id);
 });
 

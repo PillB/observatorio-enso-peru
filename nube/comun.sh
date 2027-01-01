@@ -46,6 +46,13 @@ Después, repetir la misma línea.
 FIN
 }
 
+# Desde otra cuenta de Google el proyecto que ya existe no se ve, y parece una primera vez.
+nada_instalado() {
+  echo "no hay nada instalado en esta cuenta de Google, y no se creó nada. Si ya estaba instalado:"
+  otra_cuenta
+  echo "Si es la primera vez, repetir la línea con  --nuevo  al final."
+}
+
 elige_cuenta() {
   CUENTA="${ENSO_CUENTA:-}"
   [[ -n "$CUENTA" ]] || CUENTA="$(gcloud billing accounts list --filter=open=true --format='value(name.basename())')" ||
@@ -59,6 +66,7 @@ prepara_proyecto() {
   elige_cuenta
   PROYECTO="$(busca_proyecto)" || exit 1  # sin saberlo se crearía otro, y dos pasan de lo gratis
   if [[ -z "$PROYECTO" ]]; then
+    [[ "${1:-}" == nuevo ]] || falla "$(nada_instalado)"
     PROYECTO="enso-$NOMBRE-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
     gcloud projects create "$PROYECTO" --name="Observatorio ENSO $NOMBRE" --labels="uso=$ETIQUETA"
     printf '%s' "$PROYECTO" >"$RECUERDO"
@@ -151,7 +159,7 @@ sube_programa() {
 
 usa_instalado() {
   PROYECTO="$(busca_proyecto)" || exit 1
-  [[ -n "$PROYECTO" ]] || falla "no hay nada instalado en esta cuenta de Google"
+  [[ -n "$PROYECTO" ]] || falla "$(nada_instalado)"
   export CLOUDSDK_CORE_PROJECT="$PROYECTO"
 }
 

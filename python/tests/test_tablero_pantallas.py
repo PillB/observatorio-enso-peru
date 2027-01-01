@@ -7,21 +7,19 @@ Los documentos son los ejemplos sintéticos del contrato, servidos por rutas de 
 from __future__ import annotations
 
 import copy
-import functools
-import http.server
 import importlib.util
 import json
 import os
 import re
 import subprocess
 import sys
-import threading
 import time
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
+import sitio_local
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from enso.tablero import externo
 from enso.tablero.ext_base import LIMA, Contexto, desde_iso, pedir_de
@@ -53,18 +51,13 @@ def test_el_contrato_detecta_sus_danos():
 
 # --- En el navegador ----------------------------------------------------------------------------------------------
 
-class _Callado(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
 @pytest.fixture(scope="module")
 def sitio(request):
-    carpeta = request.config.getoption("--site-dir") or str(ROOT / "public")
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Callado, directory=str(Path(carpeta).resolve())))
-    threading.Thread(target=s.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{s.server_port}"
-    s.shutdown()
+    with sitio_local.sirve(request.config.getoption("--site-dir") or ROOT / "public") as url:
+        yield url
+
+
+API = "**/api/tablero/**"
 
 
 #: La página se llama siempre igual, pase lo que pase.
@@ -77,8 +70,42 @@ class Api:
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
-        self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
+        self._pagina, self._falla = None, None
         self.falla_en: dict[str, int] = {}  # una sola ruta que falla, con su código
+
+    @property
+    def falla(self):
+        """«red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error."""
+        return self._falla
+
+    @falla.setter
+    def falla(self, cual):
+        """Cortar y colgar son de Playwright: su ruta se pone solo mientras hace falta (``sitio_local.py``)."""
+        if self._pagina:
+            antes, ahora = (x in ("red", "cuelga") for x in (self._falla, cual))
+            if ahora and not antes:
+                self._pagina.route(API, self.atiende)
+            elif antes and not ahora:
+                self._pagina.unroute(API, self.atiende)
+        self._falla = cual
+
+    def en(self, page, documentos: bool = True) -> None:
+        """Contesta desde el servidor de las pruebas a lo que pida el contexto de ``page``. Sin ``documentos``, solo la API."""
+        self._pagina = page
+        sitio_local.responde(page.context, self._contesta if documentos else self._solo_api)
+
+    def _solo_api(self, route) -> None:
+        if "/api/tablero/" in route.request.url:
+            self.atiende(route)
+
+    def _contesta(self, route) -> None:
+        camino = route.request.url.split("?")[0]
+        if "/api/tablero/" in camino:
+            self.atiende(route)
+        elif camino.endswith("/data/feed.json"):
+            route.fulfill(json=_avisos())  # el del sitio construido cambia con cada captura
+        elif re.search(r"/tablero/[^/]+/[^/]+\.json$", camino):
+            documentos_publicos(route)
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
@@ -162,10 +189,10 @@ def abre(browser, sitio, request):
         page.on("request", page.pendientes.add)
         for fin in ("requestfinished", "requestfailed"):
             page.on(fin, page.pendientes.discard)
+        # De un error la página no lee el cuerpo, y sin leerlo Chromium no lo da por terminado: con que haya contestado, basta.
+        page.on("response", lambda r: page.pendientes.discard(r.request) if r.status >= 400 else None)
         page.clock.install(time=ahora)
-        page.route("**/api/tablero/**", api.atiende)
-        page.route("**/tablero/*/*.json", documentos_publicos)
-        page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos()))  # el del sitio construido cambia con cada captura
+        api.en(page)
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después

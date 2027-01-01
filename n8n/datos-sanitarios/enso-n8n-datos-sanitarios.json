@@ -79,7 +79,7 @@
             {
               "id": "afb812d3",
               "name": "agente",
-              "value": "Observatorio-ENSO-Peru/4.0 (+https://github.com/PillB/observatorio-enso-peru; datos abiertos; n8n)",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)",
               "type": "string"
             }
           ]
