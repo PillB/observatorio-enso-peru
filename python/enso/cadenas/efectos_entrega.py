@@ -22,6 +22,7 @@ from typing import Callable, Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
+from . import efectos_cortes as cortes
 from . import efectos_enlaces as precios
 from . import efectos_lluvia as campo
 from . import efectos_ruta as ruta
@@ -51,6 +52,11 @@ class Pregunta(NamedTuple):
 def _sortea_ruta(datos: Path) -> Azar:
     p = ruta.panel(datos)[0]
     return sortea(prepara(p, tramos(p)), ruta.causas(datos, 1, precios.SORTEOS))
+
+
+def _sortea_cortes(datos: Path) -> Azar:
+    p = cortes.panel_cortes(datos)[0]
+    return sortea(prepara(p, tramos(p)), cortes.causas(datos, 1, precios.SORTEOS))
 
 
 def _precio(bajas: bool) -> Pregunta:
