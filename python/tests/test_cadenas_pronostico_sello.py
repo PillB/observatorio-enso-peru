@@ -277,6 +277,48 @@ def test_con_las_firmas_rotas_se_espera_y_despues_se_sella_sin_publicar(sellado,
 
 # --- Cuando una fuente calla ------------------------------------------------------------------------------------------------
 
+def _sin_alza(pronosticos):
+    return [{k: v for k, v in p.items() if k != "alza"} for p in pronosticos]
+
+
+@pytest.fixture
+def con_alzas(sellado, tmp_path, monkeypatch):
+    """Sella el mismo lunes con la firma de las alzas. ``apagada``: por qué dejó de servir, o vacío."""
+    (tmp_path / "f.json").write_text(json.dumps({"firma": "quien valida", "acierto": {"lunes": 150, "casos": 90, "paso": 44, "usual": 17}}), encoding="utf-8")
+    monkeypatch.setattr(s.alza, "FIRMA", tmp_path / "f.json")
+
+    def con(apagada):
+        monkeypatch.setattr(s.alza, "ya_no_sirve", lambda a: apagada)
+        return s.sella(sellado[0], LUNES, AHORA, "abc123")
+    return con
+
+
+def test_con_la_firma_de_las_alzas_el_sello_las_lleva_y_sin_ella_no(sellado, con_alzas):
+    """Solo cambian los del puesto que se publican: ganan ``alza`` y nada más."""
+    de_antes, ahora = (x["pantalla"]["pronosticos"] for x in (sellado[1], con_alzas("")))
+    les_toca = {p["nodo"] for p in de_antes if p["nodo"].startswith("consumo") and p["publicable"] and not p.get("rangoAncho")}
+    assert {p["nodo"] for p in ahora if "alza" in p} == les_toca != set()
+    assert _sin_alza(ahora) == de_antes == _sin_alza(de_antes)
+
+
+def test_se_nombra_con_la_probabilidad_que_ya_iba(con_alzas):
+    llevan = [p for p in con_alzas("")["pantalla"]["pronosticos"] if "alza" in p]
+    assert [p["alza"]["destaca"] for p in llevan] == [p["semanas"][0]["pasa"]["5"] >= p["alza"]["usual"] + 0.1 - 1e-9 for p in llevan] and {p["alza"]["vale"] for p in llevan} == {"2027-01-12"}
+
+
+def test_si_la_lista_dejo_de_servir_el_sello_dice_por_que_y_los_pronosticos_salen_igual(sellado, con_alzas):
+    sin, apagada = sellado[1], con_alzas("ya no alcanza")
+    assert apagada["pantalla"] == sin["pantalla"] and apagada["calla"] == {**sin["calla"], "alza": "ya no alcanza"}
+
+
+def test_lo_que_sigue_del_lunes_pasado_va_sin_su_probabilidad_de_subir(sellado):
+    """Hablaba de la semana que ya terminó."""
+    _, sello = sellado
+    p = next(p for p in sello["pantalla"]["pronosticos"] if p["nodo"].startswith("consumo") and p["publicable"])
+    antes = {**sello, "pantalla": {**sello["pantalla"], "pronosticos": [{**p, "alza": {"vale": "2027-01-12"}}]}}
+    assert s.los_de_antes(antes, [f"precio-consumidor.{p['nodo'].split('-')[1]}"], LUNES + 7 * UN_DIA, None) == [p]
+
+
 @pytest.fixture(scope="module")
 def sin_tomate(sellado, tmp_path_factory):
     """El mayorista del tomate deja de informar el 19 de diciembre. Las toneladas, no."""

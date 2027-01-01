@@ -130,7 +130,7 @@ va a tardar, siga «Volver a una publicación anterior» en [operaciones.md](../
 
 ### Una fuente pública nueva
 
-1. Abra la fuente y guarde una respuesta real en `python/tests/fixtures/`. Compruebe la licencia y cada cuánto se actualiza. Un 403 o una verificación no se rodea.
+1. Abra la fuente y guarde una respuesta real en `python/tests/fixtures/`. Compruebe la licencia y cada cuánto se actualiza. Ante un 403, anote desde dónde pidió y con qué nombre, y pruebe con el nombre del proyecto fuera del Perú y en el Perú antes de darla por cerrada (`AGENT.md`, «When a source refuses us»). Una comprobación de robots no se pasa.
 2. Escriba el lector `python/enso/tablero/ext_<fuente>.py`, con su lista `LECTORES`, y súmelo a `LECTORES` en `externo.py`. Use otro lector como modelo.
 3. Diga hasta cuándo vale el dato (`max_horas`) y, si la fuente tiene un ritmo, cuándo toca el siguiente (`RITMOS`, en `ext_ritmo.py`). Un plazo no se alarga para esconder un atraso.
 4. Un hueco es `sin_dato` con su motivo, nunca cero. Un nivel fuera de escala no se adivina (`RANGOS`, en `ext_base.py`). De 1 a 4 personas no se da el número.

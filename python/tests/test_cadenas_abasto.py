@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import gzip
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -12,6 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso.cadenas import cultivos_abasto as a  # noqa: E402
+from enso.cadenas import origenes  # noqa: E402
 
 def _caso(mas):
     return {"pct": mas / 2, "menos": 0.0, "mas": mas, "alMenos": False}
@@ -124,68 +125,120 @@ def test_lee_solo_el_alimento_que_se_pide_y_suma_los_dias_del_mes(tmp_path):
 
 # --- Lo que de verdad mandaron ------------------------------------------------------------------------------------------------
 
-TEMPORADA = ["2026-09", "2026-10"]
+TEMPORADA = ["2026-09", "2026-10", "2026-11", "2026-12"]
+LUNES = [date(2020, 1, 6) + timedelta(days=7 * n) for n in range(364)]
+SIN_REGLA: dict = {}
 
 
-def _dias(**cambia):
-    """Cada día 15 de agosto a octubre, y cada 31 de octubre, desde 2019: Barranca manda 10; el resto de Lima, 20; Junín, 70. ``cambia``: año → (Barranca, Junín)."""
-    sale = {"15": {}, "1502": {}, "12": {}}
-    for anio in range(2019, 2027):
-        barranca, junin = cambia.get(f"de_{anio}", (10.0, 70.0))
-        for dia in ("08-15", "09-15", "10-15", "10-31"):
-            sale["1502"][f"{anio}-{dia}"], sale["15"][f"{anio}-{dia}"], sale["12"][f"{anio}-{dia}"] = barranca, 20 + barranca, junin
+def _mes_de(lunes):
+    return f"{lunes + timedelta(days=6):%Y-%m}"
+
+
+def _papa(barranca=None, junin=None):
+    """Cada miércoles desde 2020 hasta el 27 de diciembre de 2026: Barranca manda 40; el resto de Lima, 20; Junín, 140. Cada argumento: mes del domingo → lo que manda ese mes."""
+    barranca, junin, sale = barranca or {}, junin or {}, {"15": {}, "1502": {}, "12": {}}
+    for s in LUNES:
+        dia, suyo = (s + timedelta(days=2)).isoformat(), barranca.get(_mes_de(s), 40.0)
+        sale["1502"][dia], sale["15"][dia], sale["12"][dia] = suyo, 20 + suyo, junin.get(_mes_de(s), 140.0)
     return sale
 
 
+def _llega(t, crece=1.0, sin=()):
+    """El total, de las mismas cargas. ``sin``: lunes de semanas que el mercado no reportó."""
+    total = {s: None if s in sin else t["15"][(s + timedelta(days=2)).isoformat()] + t["12"][(s + timedelta(days=2)).isoformat()] for s in LUNES}
+    return a.Llega(total, dict.fromkeys(LUNES, crece))
+
+
+def _paso(t, llega=None, pierde=None, temporada=TEMPORADA):
+    return a.paso(t, "papa", ["1502"], temporada, llega or _llega(t), pierde or SIN_REGLA)
+
+
 def test_lo_que_mandaron_esos_lugares_los_demas_y_lo_que_entro_a_lima():
-    """Barranca baja de 10 a 4 y Junín sube de 70 a 79: los demás, de 90 a 99. A Lima entran 103 en vez de 100. 2023, caluroso, no cuenta; con él, Barranca saldría menos abajo."""
-    x = a.paso(_dias(de_2026=(4.0, 79.0), de_2023=(3.0, 10.0)), "papa", ["1502"], TEMPORADA, {2023, 2026})
-    assert (x["estos"], x["demas"], x["todo"], x["porMes"]) == (-60, 10, 3, [3, 3]) and x["contra"] == [2019, 2020, 2021, 2022, 2024, 2025] and x["hasta"] == "2026-10-31"
-    assert x["frase"] == "De setiembre a octubre de 2026 esos valles mandaron 60 % menos papa que en otros años, y las demás regiones, 10 % más: a Lima entró lo de siempre."
+    """Barranca baja de 40 a 20 y Junín sube de 140 a 156: los demás, de 160 a 176. A Lima entran 196 en vez de 200."""
+    x = _paso(_papa(dict.fromkeys(TEMPORADA, 20.0), dict.fromkeys(TEMPORADA, 156.0)))
+    assert (x["estos"], x["demas"], x["todo"], x["porMes"], x["hasta"]) == (-50, 10, -2, [-2] * 4, "2026-12-27")
+    assert x["frase"] == "De setiembre a diciembre de 2026 esos valles mandaron 50 % menos papa que lo usual, y las demás regiones, 10 % más: a Lima entró lo usual."
 
 
-def test_si_falta_el_ultimo_dia_tampoco_cuenta_en_los_otros_anos():
-    """Mutante: comparar hasta el 30 con meses enteros. Diría que octubre bajó a la mitad sin que nada cambiara."""
-    t = _dias()
-    for dias in t.values():
-        del dias["2026-10-31"]
-    x = a.paso(t, "papa", ["1502"], TEMPORADA, set())
-    assert x["hasta"] == "2026-10-15" and (x["estos"], x["demas"], x["todo"], x["porMes"]) == (0, 0, 0, [0, 0])
+def test_lo_usual_crece_con_el_mercado_y_trae_todos_los_anos():
+    """Sin nada raro y con el mercado 25 % más grande, lo de siempre es 20 % menos que lo usual. Y 2023 cuenta como cualquier otro: es la vara de «De dónde llega»."""
+    assert _paso(_papa(), _llega(_papa(), crece=1.25))["estos"] == -20
+    malo = _paso(_papa({f"2023-{m}": 0.0 for m in ("08", "09", "10", "11", "12")} | {"2024-01": 0.0}))
+    assert malo["estos"] == 25
 
 
-def test_se_nombra_el_mes_en_que_si_falto_y_si_todo_cambio_no_se_dice_lo_de_siempre():
-    de = {"meses": ["2026-09", "2026-10", "2026-11", "2026-12"], "estos": -40, "demas": 29}
-    cola = lambda todo, *por_mes: a.frase("papa", {**de, "todo": todo, "porMes": por_mes}).split("más: ")[1]  # noqa: E731
-    assert cola(2, 12, 8, -2, -11) == "a Lima entró lo de siempre, menos en diciembre, cuando entró 11 % menos."
-    assert cola(-5, 2, 8, -14, -10) == "a Lima entró lo de siempre, menos en noviembre y diciembre, cuando entró 14 y 10 % menos."
-    assert cola(-5, 2, 8, -9, -9) == "a Lima entró lo de siempre." and cola(-6, 2, 8, -14, -10) == "a Lima entró 6 % menos." and cola(9, 2, 8, 9, 9) == "a Lima entró 9 % más."
+def _con_navidades(t):
+    """En las semanas de Navidad y Año Nuevo, Junín manda 40 % menos todos los años."""
+    for s in filter(origenes.fiesta, LUNES):
+        t["12"][(s + timedelta(days=2)).isoformat()] *= 0.6
+    return t
+
+
+def test_diciembre_tiene_la_misma_cifra_que_de_donde_llega():
+    """Un lector vio 11 % menos en una pantalla y 18 % menos en la otra. Mutante: otros años, sin crecimiento, o mezclar la Navidad con las demás semanas."""
+    junin = {f"{y}-{m:02}": 100.0 + 9 * (y - 2020) + 5 * m - (60 if (y, m) == (2026, 12) else 0) for y in range(2020, 2027) for m in range(1, 13)}
+    t = _con_navidades(_papa({"2026-12": 10.0, "2023-12": 33.0}, junin))
+    llega = _llega(t, crece=1.045)
+    de = {lugar: {s: dias[(s + timedelta(days=2)).isoformat()] for s in LUNES} for lugar, dias in t.items()}
+    pantalla = origenes.arma("papa", de, llega.total, llega.crece)["departamentos"]
+    llego, usual = (sum(sum(d[k][-4:]) for d in pantalla) for k in ("serie", "usual"))
+    assert _paso(t, llega)["porMes"][-1] == round(100 * (llego / usual - 1)) < -20
+
+
+def test_una_semana_sin_reporte_no_cuenta_y_un_mes_sin_ninguna_calla():
+    """Mutante: contar como cero la semana que el mercado no reportó."""
+    diciembre = [s for s in LUNES if _mes_de(s) == "2026-12"]
+    assert _paso(_papa(), _llega(_papa(), sin=diciembre[:1]))["porMes"] == [0] * 4
+    assert _paso(_papa(), _llega(_papa(), sin=diciembre)) is None
 
 
 def test_con_menos_de_tres_anos_para_comparar_no_se_dice():
-    t = {lugar: {d: v for d, v in dias.items() if d >= "2023"} for lugar, dias in _dias().items()}
-    assert a.paso(t, "papa", ["1502"], TEMPORADA, {2023}) is None and a.paso(t, "papa", ["1502"], TEMPORADA, set())["contra"] == [2023, 2024, 2025]
+    pocos = a.Llega({s: v for s, v in _llega(_papa()).total.items() if s >= date(2024, 7, 1)}, {})
+    assert _paso(_papa(), pocos) is None
 
 
-def test_una_temporada_que_cruza_el_ano_se_compara_con_las_que_lo_cruzan():
-    t = {x: {f"{y}-{m}-10": v for y in range(2019, 2028) for m in ("12", "01")} for x, v in (("15", 30.0), ("1502", 10.0), ("12", 70.0))}
-    assert a.paso(t, "papa", ["1502"], ["2026-12", "2027-01"], set())["contra"] == list(range(2019, 2026))
+def test_una_temporada_que_cruza_el_ano_va_con_el_ano_en_que_termina():
+    assert _paso(_papa(), temporada=["2025-12", "2026-01"])["frase"].startswith("De diciembre a enero de 2026 esos valles mandaron lo usual de papa, y las demás regiones, lo usual:")
 
 
-#: Toneladas de papa de setiembre, octubre, noviembre y del 1 al 30 de diciembre, sumadas aparte de ``siea-origen`` el 1 de enero de 2027: las de Barranca, Cañete, Huaral, Huaura, Lima, Ica y Nazca, y todas.
-VALLES = {2019: [20017, 20615, 21533, 21074], 2020: [20991, 24954, 25199, 24960], 2021: [23249, 24177, 22039, 19490], 2022: [21617, 18237, 18775, 20213],
-          2023: [18220, 18807, 18944, 20526], 2024: [25938, 28129, 24639, 22666], 2025: [22237, 22055, 20156, 21106], 2026: [17998, 17448, 13678, 4332]}
-LIMA = {2019: [49042, 53528, 50385, 54412], 2020: [49889, 54190, 49798, 53220], 2021: [55115, 56718, 55255, 58428], 2022: [51694, 52888, 50793, 53855],
-        2023: [54213, 55155, 55713, 60865], 2024: [57752, 64694, 62461, 64829], 2025: [58564, 63872, 61835, 61743], 2026: [60380, 62515, 54082, 51182]}
-FIRMADA = ("De setiembre a diciembre de 2026 esos valles mandaron 40 % menos papa que en otros años, y las demás regiones, 29 % más: "
-           "a Lima entró lo de siempre, menos en diciembre, cuando entró 11 % menos.")
+#: La región pierde de 20 a 50 % en lo que se cosecha en diciembre.
+CALOR = {("1502", "2026-12"): (-20.0, -50.0), ("1502", "2026-11"): (-1.0, -2.0)}
 
 
-def test_con_las_toneladas_de_verdad_sale_la_frase_que_se_firmo():
-    """Quien valida contó 40, 30 y 12 con su propio programa y aceptó hasta dos puntos de diferencia."""
-    dias = {"15": {}, "1502": {}, "12": {"2019-08-15": 0.0}}
-    for anio in VALLES:
-        for mes, valles, todo in zip(("09", "10", "11", "12"), VALLES[anio], LIMA[anio], strict=True):
-            dias["1502"][f"{anio}-{mes}-15"] = dias["15"][f"{anio}-{mes}-15"] = valles
-            dias["12"][f"{anio}-{mes}-15"] = todo - valles
-    x = a.paso(dias, "papa", ["1502"], [f"2026-{m}" for m in ("09", "10", "11", "12")], {2023, 2026})
-    assert x["porMes"] == [12, 8, -2, -11] and x["frase"] == FIRMADA
+def test_el_calor_no_alcanza_para_explicar_diciembre():
+    """Diciembre: Barranca manda 8 de 40 y a Lima entran 168 de 200. La regla quita de 20 a 50 %, y faltó 80."""
+    x = _paso(_papa({"2026-12": 8.0}), pierde=CALOR)
+    assert x["porMes"] == [0, 0, 0, -16] and x["frase"].endswith("a Lima entró lo usual. El peor mes fue diciembre, con 16 % menos.")
+    assert x["calor"] == {"mes": "2026-12", "mandaron": -80, "quita": [20, 50],
+                          "frase": "Que cada hectárea rinda menos por el calor de las noches no alcanza para explicar diciembre: quita de 20 a 50 %, y esos valles mandaron 80 % menos."}
+
+
+@pytest.mark.parametrize(("manda", "pierde", "sale"), [(11.9, CALOR, True), (12.1, CALOR, False), (11.9, {("1502", "2026-12"): (-20.0, -51.0)}, False), (8.0, {}, False)],
+                         ids=["de 20 quedan 11,9", "de 20 quedan 12,1", "la regla quita 51: de 19,6 quedan 11,9", "sin noches calurosas no hay de qué hablar"])
+def test_solo_se_dice_si_falto_bastante_mas_de_lo_que_quita_el_calor(manda, pierde, sale):
+    """De 40, la regla quita a lo más 50 %: quedan 20. Falta bastante si llegó menos del 60 % de eso. Mutante: restar los puntos, 70 − 50 = 20."""
+    x = _paso(_papa({"2026-12": manda}), pierde=pierde)
+    assert x["porMes"][-1] <= -10 and ("calor" in x) is sale
+
+
+def test_lo_que_quita_el_calor_pesa_cada_lugar_por_lo_que_suele_mandar():
+    """Ica no pierde y manda la cuarta parte: de 40 % en Barranca queda 30 % entre los dos. Mutante: el promedio simple, 20."""
+    t = _papa({"2026-12": 2.0})
+    t["1101"] = {d: 40 / 3 if d < "2026-11-30" else 1.0 for d in t["1502"]}
+    t["11"], t["12"] = t["1101"], {d: v - t["1101"][d] for d, v in t["12"].items()}
+    x = a.paso(t, "papa", ["1502", "1101"], TEMPORADA, _llega(_papa({"2026-12": 2.0})), {("1502", "2026-12"): (-20.0, -40.0)})
+    assert x["calor"]["quita"] == [15, 30] and x["calor"]["mandaron"] == -94
+
+
+def test_sin_un_mes_que_nombrar_no_se_habla_del_calor():
+    x = _paso(_papa({"2026-12": 8.0}, {"2026-12": 172.0}), pierde=CALOR)
+    assert x["porMes"][-1] == 0 and "calor" not in x and "peor mes" not in x["frase"]
+
+
+def test_la_frase_con_las_cifras_de_2026():
+    """Las cifras, contadas aparte en ``papa-regla-contra-lo-enviado/temporada_lo_usual.py``: 39, 15, 6 y 18."""
+    x = {"meses": TEMPORADA, "estos": -40, "demas": 14, "todo": -6, "porMes": [2, 0, -7, -18]}
+    assert a.frase("papa", x) == ("De setiembre a diciembre de 2026 esos valles mandaron 40 % menos papa que lo usual, y las demás regiones, 14 % más: a Lima entró 6 % menos. "
+                                  "El peor mes fue diciembre, con 18 % menos.")
+    assert a.frase("papa", {**x, "todo": -5, "porMes": [2, 0, -7, -9]}).endswith("más: a Lima entró lo usual.")
+    assert a.frase("papa", {**x, "meses": ["2026-12"], "porMes": [-18], "todo": -18}).startswith("En diciembre de 2026 esos") and "peor" not in a.frase("papa", {**x, "meses": ["2026-12"], "porMes": [-18]})

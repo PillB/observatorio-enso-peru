@@ -13,6 +13,7 @@ from test_cadenas_documento import carpeta  # noqa: E402, F401 — fixture
 from test_cadenas_ronda import mundo  # noqa: E402, F401 — fixture
 
 from enso.cadenas import ronda as r  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven  # noqa: E402
 from enso.cadenas.refresco import Clave, Dato  # noqa: E402
 from tools import cadenas_futuro as f  # noqa: E402
 
@@ -73,6 +74,21 @@ def test_en_cada_fecha_solo_se_sabe_lo_que_ya_se_habia_publicado(mundo):  # noqa
     filas = sorted(itertools.chain(*p.de_dias[0].lee(desde, hoy).values()), key=lambda x: x[2])
     assert desde <= filas[0][2] <= filas[-1][2] < hoy and max(x[4] for x in filas) <= hoy
     assert max(d.publicado for d in p.otras[0].lee()["filas"].values()) <= str(hoy)
+
+
+def test_el_ensayo_de_un_lunes_sella_con_la_hora_de_ese_lunes(mundo, tmp_path, monkeypatch):  # noqa: F811
+    """Con el reloj de verdad, los dos sellos se negaban: «solo se sella ese lunes o el martes». Aquí no hay datos, así que se detienen después, por eso."""
+    mundo.corre()
+    lunes = D("2099-01-05")
+    for sello in (f.pronostico_sello, f.pronostico_canasta_sello):
+        monkeypatch.setattr(sello, "codigo", lambda: "el guardado")
+    p = f.Mundo(mundo.rama, [], D("2027-01-31")).piezas(mundo.piezas(), lunes, sella=True)
+    for hace, con_el_de_verdad in ((p.sella, f.pronostico_sello.en_la_rama), (p.sella_canasta, f.pronostico_canasta_sello.en_la_rama)):
+        with pytest.raises((ValueError, OSError)) as ensayo:
+            hace(tmp_path, tmp_path / "rama", lunes)
+        with pytest.raises(DatosNoSirven, match="solo se sella ese lunes o el martes"):
+            con_el_de_verdad(tmp_path, tmp_path / "rama", lunes)
+        assert "solo se sella" not in str(ensayo.value)
 
 
 @pytest.fixture

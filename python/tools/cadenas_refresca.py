@@ -78,13 +78,13 @@ def _clima(cliente: httpx.Client, hoy: date, que: str, nombre: str, lee: Callabl
     """La NASA rehace semanas enteras de una vez: se acepta que vengan todas corregidas."""
     archivos = {cultivos_diario.archivo(s): lambda k: True for s in cultivos_diario._receta(FIJOS / cultivos_diario.RECETA)[que]}
     return ronda.DeDias(que, nombre, "una vez al día", con_causa(lambda: f"{cultivos_diario.marca(cliente, hoy, que)} {_cuenta(DEL_CLIMA)}"),
-                        lambda desde, hasta: con_causa(lambda: lee(cliente, desde, hasta))(), archivos, reescritas=1.0, hace_falta=hace_falta)
+                        lambda desde, hasta: con_causa(lambda: lee(cliente, desde, hasta))(), archivos, reescritas=1.0, hace_falta=hace_falta, guarda=_cuenta([FIJOS / cultivos_diario.RECETA]))
 
 
 def de_dias(cliente: httpx.Client, hoy: date) -> list[ronda.DeDias]:
     """La lluvia puede faltar: con ella se dice cuánto está hoy bajo agua, y nada más depende de eso. La temperatura no: trae el calor de los valles de Lima."""
     return [ronda.DeDias(ronda.SIEA_ID, "MIDAGRI, SIEA", "una vez al día", con_causa(lambda: cadenas_datos.marca(cliente)),
-                         lambda desde, hasta: con_causa(lambda: cadenas_datos.lee_siea(cliente, desde, hasta))(), ronda.SIEA),
+                         lambda desde, hasta: con_causa(lambda: cadenas_datos.lee_siea(cliente, desde, hasta))(), ronda.SIEA, guarda=ronda.que_guarda()),
             _clima(cliente, hoy, "temperatura", "NASA y aeropuertos, temperatura", cultivos_diario.lee_temperatura, True),
             _clima(cliente, hoy, "lluvia", "NASA, lluvia por satélite", cultivos_diario.lee_lluvia, False)]
 

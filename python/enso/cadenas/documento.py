@@ -193,6 +193,12 @@ def hasta(por_semana: dict[date, Optional[float]], semana: date) -> dict[date, O
     return {s: v for s, v in por_semana.items() if s <= semana}
 
 
+def enteras(por_dia: dict[date, float], m: Medida, corte: date) -> dict[date, Optional[float]]:
+    """Sus semanas, hasta la última de la que se sabe cuánto fue."""
+    serie = cerrada(semanas(por_dia, m.serie, m.minimo), corte)
+    return hasta(serie, entera(serie))
+
+
 def suele(por_semana: dict[date, Optional[float]], m: Medida, lleva: Lleva) -> Optional[list[float]]:
     """Entre cuántas veces y cuántas veces lo usual queda un precio en 8 de cada 10 semanas corrientes: el corte de 10 y el de 90, igual que ``origenes.suele`` en las
     toneladas, y cada semana contra lo usual que se podía decir entonces. Vale también para un día: un precio suelto no se aparta más que su semana (``datos.md``)."""
@@ -303,8 +309,7 @@ def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[di
     leidas, crece = con_reemplazo(carpeta, m, [f"{m.serie}.{c}" for c in ALIMENTOS]), crecimiento.carga(carpeta)
     for clave, alimento in ALIMENTOS.items():
         suya = leidas[f"{m.serie}.{clave}"]
-        serie = cerrada(semanas(suya.entera, m.serie, m.minimo), corte)
-        serie = hasta(serie, entera(serie))
+        serie = enteras(suya.entera, m, corte)
         nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie, al_tamanio_de_hoy(crece)), "fuente": suya.fuente(), "sueltos": sueltos(suya.todo, max(serie) + timedelta(days=6), corte)})
         cambios.append(aporte(f"abasto-{clave}", serie))
         de_donde.append(origenes.arma(clave, salidas[clave], serie, crece))
@@ -444,7 +449,7 @@ def vigente(doc: dict) -> dict:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos", "caras") if k in doc}
     doc = _por_venir(_sin_cuentas_viejas(doc))
-    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
+    return {**doc, "pronosticos": [_sin_alza_vieja(p, doc) for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
             **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
 
@@ -461,6 +466,11 @@ def _por_venir(doc: dict) -> dict:
 def _sin_cuentas_viejas(doc: dict) -> dict:
     x = doc.get("menosLlega")
     return doc if not x or (date.fromisoformat(_hoy(doc)) - date.fromisoformat(x["hecha"])).days <= CADA_ENERO else {k: v for k, v in doc.items() if k != "menosLlega"}
+
+
+def _sin_alza_vieja(p: dict, doc: dict) -> dict:
+    """La probabilidad de subir habla de una semana, y el pronóstico, de cuatro: caduca antes que él. Tampoco queda en uno que dejó de ser publicable."""
+    return p if "alza" not in p or (p.get("publicable") and p["alza"]["vale"] >= _hoy(doc)) else {k: v for k, v in p.items() if k != "alza"}
 
 
 def _hoy(doc: dict) -> str:

@@ -4,7 +4,7 @@ Dice de dónde viene, no cuánto faltará: una parte que se pierde en la chacra 
 Y no nombra todas: de la región Arequipa casi todo sale a nombre de la provincia de Arequipa, y de Islay, nada. Esas van en ``sinNombrar``: un cero diría que de ahí no llega.
 La que no pierde nada en ninguno de los casos tampoco entra en la suma, y va en ``sinPerder``: lo suyo llega igual.
 ``lima`` junta las dos cosas: lo que cada lugar perdería en su chacra, por lo que ese lugar mandó a Lima en esos meses. Es lo que esos lugares dejarían de mandar, no lo que faltaría en Lima: en 2026 mandaron
-40 % menos y las demás regiones, 29 % más. Eso lo cuenta ``paso``, con las toneladas de la última temporada.
+40 % menos y las demás regiones, 14 % más. Eso lo cuenta ``paso``, con las toneladas de la última temporada.
 """
 
 from __future__ import annotations
@@ -12,26 +12,25 @@ from __future__ import annotations
 import gzip
 from collections import defaultdict
 from datetime import date, timedelta
-from itertools import count, takewhile
 from pathlib import Path
-from statistics import fmean
-from typing import Callable, Collection, Iterable, Mapping, Optional, Sequence
+from typing import Iterable, Mapping, NamedTuple, Optional, Sequence
 
+from . import origenes
 from .cultivos_siembras import siguiente
 
 ORIGEN = "siea-origen.csv.gz"
 MES = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
 TEMPORADAS = 4
-#: Con menos temporadas que estas no hay «otros años».
-OTRAS = 3
-#: Hasta cuánto, en %, a Lima entró «lo de siempre», y desde cuánto menos se nombra un mes.
+#: Hasta cuánto, en %, a Lima entró «lo usual», y desde cuánto menos se nombra un mes.
 DE_SIEMPRE, SE_NOMBRA = 5, 10
+#: Si el calor quitó lo más que dice la regla, qué parte de lo que quedaba falta todavía para decir que no alcanza. Sin noches calurosas, el azar llega a eso en una temporada de cada cien (lo midió quien valida).
+SIN_EXPLICAR = 0.40
 PorMes = Mapping[str, Mapping[str, float]]
 """lugar → mes → toneladas. De dos números, un departamento; de cuatro, una provincia."""
 PorDia = Mapping[str, Mapping[str, float]]
 """Lo mismo, por día."""
-Meses = Sequence[tuple[float, float]]
-"""Por mes, lo que mandaron esos lugares y lo que entró a Lima."""
+Par = tuple[float, float]
+"""Cuántas toneladas hubo y cuántas son lo usual; en la regla, lo menos y lo más que quita."""
 
 
 def por_dia(carpeta: Path, alimento: str) -> PorDia:
@@ -124,60 +123,107 @@ def arma(t: PorMes, cosechas: Sequence[Mapping], corte: date) -> Optional[dict]:
 
 # --- Lo que pasó --------------------------------------------------------------------------------------------------------------
 
-def _otras(temporada: Sequence[str], primer_dia: str, calurosos: Collection[int]) -> list[list[str]]:
-    """Los mismos meses de cada año anterior con dato entero, sin los calurosos, del más viejo al último."""
-    atras = ([siguiente(m, -12 * k) for m in temporada] for k in count(1))
-    hay = takewhile(lambda t: f"{t[0]}-01" >= primer_dia, atras)
-    return [t for t in hay if int(t[0][:4]) not in calurosos][::-1]
+class Llega(NamedTuple):
+    """Lo que entra a Lima cada semana y cuánto creció, de donde la pantalla saca «lo usual». Con otra vara, diciembre de 2026 salía 11 % menos aquí y 18 % menos en «De dónde llega»."""
+
+    total: Mapping[date, Optional[float]]
+    crece: Mapping[date, float]
+
+    def validas(self) -> set[date]:
+        return {s for s, v in self.total.items() if v is not None}
+
+    def contra(self, serie: Mapping[date, Optional[float]], semanas: Sequence[date]) -> Par:
+        """Lo de esas semanas y lo usual en ellas. ``ValueError``: alguna no tiene con qué compararse."""
+        usuales = [origenes.usual(serie, s, self.validas(), self.crece.get(s, 1.0)) for s in semanas]
+        if None in usuales:
+            raise ValueError("menos de tres años para comparar")
+        return sum(serie.get(s, 0.0) for s in semanas), sum(usuales)
 
 
-def _sumas(t: PorDia, lugares: Sequence[str], temporada: Sequence[str], dia: str) -> Meses:
-    """Por mes: lo de esos lugares y lo de toda la región. Del último mes, hasta ese día, también en los otros años."""
-    def suma(cuales: Iterable[str], mes: str) -> float:
-        hasta = f"{mes}-{dia if mes == temporada[-1] else 31}"
-        return sum(v for x in cuales for d, v in t.get(x, {}).items() if d[:7] == mes and d <= hasta)
-    return [(suma(lugares, m), suma((x for x in t if len(x) == 2), m)) for m in temporada]
+def _domingo(lunes: date) -> date:
+    return lunes + timedelta(days=6)
+
+
+def _por_semana(dias: Mapping[str, float]) -> dict[date, float]:
+    sale: dict[date, float] = defaultdict(float)
+    for dia, v in dias.items():
+        d = date.fromisoformat(dia)
+        sale[d - timedelta(days=d.weekday())] += v
+    return dict(sale)
+
+
+def _nombre(mes: str) -> str:
+    return MES[int(mes[5:]) - 1]
 
 
 def _dice(v: int) -> str:
-    return "lo mismo" if v == 0 else f"{abs(v)} % {'más' if v > 0 else 'menos'}"
+    return f"{abs(v)} % {'más' if v > 0 else 'menos'}" if v else "lo usual"
 
 
-def _nombrados(meses: Sequence[str], por_mes: Sequence[int]) -> str:
-    bajos = [(MES[int(m[5:]) - 1], -v) for m, v in zip(meses, por_mes) if v <= -SE_NOMBRA]
-    if not bajos:
-        return ""
-    cuales, cuanto = (" y ".join(map(str, x)) for x in zip(*bajos))
-    return f", menos en {cuales}, cuando entró {cuanto} % menos"
+def _el_peor(por_mes: Sequence[int]) -> Optional[int]:
+    """Cuál de sus meses se nombra: el que más bajó, si bajó bastante y no es el único."""
+    i = min(range(len(por_mes)), key=por_mes.__getitem__)
+    return i if len(por_mes) > 1 and por_mes[i] <= -SE_NOMBRA else None
 
 
 def frase(alimento: str, x: Mapping) -> str:
-    """La firmó quien valida, con las cifras de 2026."""
-    primero, ultimo = x["meses"][0], x["meses"][-1]
-    cuando = f"De {MES[int(primero[5:]) - 1]} a {MES[int(ultimo[5:]) - 1]} de {ultimo[:4]}" if primero != ultimo else f"En {MES[int(ultimo[5:]) - 1]} de {ultimo[:4]}"
-    entro = f"lo de siempre{_nombrados(x['meses'], x['porMes'])}" if abs(x["todo"]) <= DE_SIEMPRE else _dice(x["todo"])
-    return f"{cuando} esos valles mandaron {_dice(x['estos'])} {alimento} que en otros años, y las demás regiones, {_dice(x['demas'])}: a Lima entró {entro}."
+    primero, ultimo, peor = x["meses"][0], x["meses"][-1], _el_peor(x["porMes"])
+    cuando = f"{f'De {_nombre(primero)} a' if primero != ultimo else 'En'} {_nombre(ultimo)} de {ultimo[:4]}"
+    mandaron = f"{_dice(x['estos'])} {alimento} que lo usual" if x["estos"] else f"lo usual de {alimento}"
+    entro = "lo usual" if abs(x["todo"]) <= DE_SIEMPRE else _dice(x["todo"])
+    cola = "" if peor is None else f" El peor mes fue {_nombre(x['meses'][peor])}, con {_dice(x['porMes'][peor])}."
+    return f"{cuando} esos valles mandaron {mandaron}, y las demás regiones, {_dice(x['demas'])}: a Lima entró {entro}.{cola}"
 
 
-def _cuentas(este: Meses, otros: Sequence[Meses]) -> dict:
-    """En %, contra el promedio de los otros años."""
-    def contra(de: Callable[[Meses], float]) -> int:
-        return round(100 * (de(este) / fmean(map(de, otros)) - 1))
+class _Mes(NamedTuple):
+    """Lo que entró a Lima y lo que mandó cada uno de esos lugares, los dos con lo usual al lado."""
 
-    def suyo(x: Meses) -> float:
-        return sum(a for a, _ in x)
-
-    def todo(x: Meses) -> float:
-        return sum(b for _, b in x)
-    return {"estos": contra(suyo), "demas": contra(lambda x: todo(x) - suyo(x)), "todo": contra(todo), "porMes": [contra(lambda x, i=i: x[i][1]) for i in range(len(este))]}
+    mes: str
+    hasta: date
+    todo: Par
+    suyo: Mapping[str, Par]
 
 
-def paso(t: PorDia, alimento: str, lugares: Sequence[str], temporada: Sequence[str], calurosos: Collection[int]) -> Optional[dict]:
-    """La última temporada que terminó, contra los mismos días de los otros años: cuánto más o menos mandaron esos lugares y los demás, y cuánto entró a Lima."""
-    dias = set().union(*t.values())
-    hasta, otras = max(d for d in dias if d[:7] <= temporada[-1]), _otras(temporada, min(dias), calurosos)
-    if len(otras) < OTRAS:
+def _meses(t: PorDia, lugares: Iterable[str], temporada: Sequence[str], llega: Llega) -> list[_Mes]:
+    """Un mes son las semanas con dato cuyo domingo cae en él. ``ValueError``: a uno le faltan todas, o no hay con qué compararlo."""
+    series = {x: _por_semana(t.get(x, {})) for x in lugares}
+    sale = []
+    for m in temporada:
+        suyas = [s for s in sorted(llega.validas()) if f"{_domingo(s):%Y-%m}" == m]
+        sale.append(_Mes(m, _domingo(max(suyas)), llega.contra(llega.total, suyas), {x: llega.contra(serie, suyas) for x, serie in series.items()}))
+    return sale
+
+
+def _suma(pares: Iterable[Par]) -> Par:
+    hay, usual = map(sum, zip(*pares))
+    return hay, usual
+
+
+def _cambio(x: Par) -> int:
+    return round(100 * (x[0] / x[1] - 1))
+
+
+def _calor(x: _Mes, pierde: Mapping[tuple[str, str], Par]) -> Optional[dict]:
+    """Lo que mandaron ese mes al lado de lo que la regla quita con las noches que hubo, cada lugar por lo que suele mandar. Solo si, quitando lo más que da la regla, todavía falta bastante."""
+    hay, usual = _suma(x.suyo.values())
+    mandaron = _cambio((hay, usual))
+    menos, mas = (round(-sum(u * pierde.get((lugar, x.mes), (0.0, 0.0))[k] for lugar, (_, u) in x.suyo.items()) / usual) for k in (0, 1))
+    if not mas or hay / usual > (1 - SIN_EXPLICAR) * (1 - mas / 100):
         return None
-    este, *demas = (_sumas(t, lugares, x, hasta[8:]) for x in (temporada, *otras))
-    sale = {"meses": list(temporada), "hasta": hasta, "contra": [int(x[0][:4]) for x in otras], **_cuentas(este, demas)}
-    return {**sale, "frase": frase(alimento, sale)}
+    return {"mes": x.mes, "mandaron": mandaron, "quita": [menos, mas],
+            "frase": f"Que cada hectárea rinda menos por el calor de las noches no alcanza para explicar {_nombre(x.mes)}: quita de {menos} a {mas} %, y esos valles mandaron {-mandaron} % menos."}
+
+
+def paso(t: PorDia, alimento: str, lugares: Sequence[str], temporada: Sequence[str], llega: Llega, pierde: Mapping[tuple[str, str], Par]) -> Optional[dict]:
+    """La última temporada que terminó, contra lo usual de la pantalla: cuánto mandaron esos lugares y los demás, y cuánto entró a Lima. ``pierde``: (lugar, mes de cosecha) → lo menos y lo más que la
+    regla quita, en %, con las noches que hubo; de ahí sale ``calor``, si el peor mes bajó más que eso. ``None`` si a un mes le falta dato o con qué compararse."""
+    try:
+        meses = _meses(t, lugares, temporada, llega)
+    except ValueError:
+        return None
+    todo, suyo = _suma(x.todo for x in meses), _suma(par for x in meses for par in x.suyo.values())
+    sale = {"meses": list(temporada), "hasta": meses[-1].hasta.isoformat(), "estos": _cambio(suyo), "demas": _cambio((todo[0] - suyo[0], todo[1] - suyo[1])), "todo": _cambio(todo),
+            "porMes": [_cambio(x.todo) for x in meses]}
+    peor = _el_peor(sale["porMes"])
+    calor = None if peor is None else _calor(meses[peor], pierde)
+    return {**sale, "frase": frase(alimento, sale), **({"calor": calor} if calor else {})}

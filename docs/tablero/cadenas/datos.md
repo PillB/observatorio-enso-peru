@@ -142,6 +142,7 @@ de las cifras se parecen. Tarda medio minuto.
 | Boletín del COEN | Cambió de forma dos veces, y a veces mira un solo departamento | `miro` dice cuáles miró: de los demás no se escribe un cero |
 | Cuadro del MIMP | Deja en blanco los ceros: «Pasco 1 13 14» puede ser una vía interrumpida o una restringida | Se lee por la posición, y si sus sumas no dan no se usa (10 de 308) |
 | Registro de peajes del MTC | 838 meses en 0 son peajes que no cobraron, no vías sin camiones | No se escriben |
+| Cosecha de limón del INEI, 2000-2006 | Cada informe mensual corrige los anteriores: agosto de 2001 pasó de 5,9 a 9,4 mil t de un informe al siguiente | Va la de un informe de fin de ese año o posterior, que trae los doce meses ya corregidos. Desde 2007 se usa la del BCRP, que es la misma cosecha: en 2007 se apartan 3 % o menos de enero a noviembre |
 | Diésel del BCRP | Es un índice sin la inflación | Se le devuelve con el IPC y se lleva a soles con los meses en común con el MINEM |
 | MINEM y OSINERGMIN | Uno es el promedio de los grifos y el otro su mediana: el salto entre ambos no existió | Nunca en una misma línea |
 | Reporte de vías del MTC | Cuenta cortes, no vías: una sola carretera puede sumar once | La pantalla dice «cortes» |

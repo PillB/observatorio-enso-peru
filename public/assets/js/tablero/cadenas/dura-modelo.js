@@ -1,0 +1,63 @@
+// «El Niño en 2027»: hasta cuándo dura y a qué siembras alcanza. La tabla del ENFEN dice qué tan probable es cada mes; los caminos son años que ya pasaron, puestos en los meses de este.
+// Uno es el que se espera, y lo decide la fecha del ENFEN y no un nombre fijo: si el próximo comunicado la mueve, la marca se mueve sola.
+
+const CALIDA = ['extraordinaria', 'fuerte', 'moderada', 'debil'], FUERTE = ['extraordinaria', 'fuerte'];
+/** Un camino es «lo que se espera» si termina a lo más a un mes de lo que dice el ENFEN. */
+const CERCA = 1;
+/** Si en el último mes de la tabla queda esto o menos de que siga fuerte, el peor caso ya no se ofrece; con esto o más, deja de ser el peor caso y es uno más. */
+const YA_NO = 1, UNO_MAS = 20;
+/** De 50 para arriba es más probable que siga a que no. */
+const MAS_QUE_NO = 50;
+
+const suma = (m, que) => que.reduce((s, x) => s + m[x], 0);
+/** Los meses contados desde el año cero: la resta entre dos son meses. */
+const enMeses = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
+const doce = (ano) => Array.from({ length: 12 }, (_, i) => `${ano}-${String(i + 1).padStart(2, '0')}`);
+/** Entre qué meses termina: lo que dice el ENFEN o, si su comunicado no pone mes, el último en que es más probable que siga. */
+function suFin({ termina }, tabla) {
+  if (termina) return termina;
+  const ultimo = tabla.filter((m) => m.calida >= MAS_QUE_NO).at(-1)?.mes;
+  return ultimo ? [ultimo, ultimo] : null;
+}
+/** Cuántos meses hay entre el fin de un camino y lo que se espera. */
+function lejos({ termina }, [a, b]) {
+  const t = enMeses(termina);
+  return Math.max(enMeses(a) - t, t - enMeses(b), 0);
+}
+function losCaminos(d, tabla, fin) {
+  const conFecha = d.caminos.filter((c) => c.termina), base = [...conFecha].sort((p, q) => lejos(p, fin) - lejos(q, fin))[0], ultimo = tabla.at(-1);
+  /** Con qué mes se dice qué tan posible es: uno que termina más tarde, con el último en que se espera que termine; los demás, con el último de la tabla. */
+  const medida = (c) => (c.termina && c !== base ? tabla.find((m) => m.mes === fin[1]) ?? ultimo : ultimo);
+  return d.caminos
+    .map((c, i) => ({ ...c, i, base: c === base, esperado: c === base && lejos(c, fin) <= CERCA, peor: !c.termina && ultimo.fuerte < UNO_MAS, sigue: medida(c) }))
+    .filter((c) => c.termina || ultimo.fuerte > YA_NO);
+}
+/** Lo de un alimento: en cada mes del año, la siembra que se cosecha en él. */
+const suyo = (f, { caminos, eje, nombres }) => ({ ...f, nombre: nombres.get(f.alimento), en: new Map(caminos.map((c) => [c.id, f.caminos.indexOf(c.id)])), cosechas: eje.map((ym) => f.siembras.find((s) => s.cosecha === ym) ?? null) });
+const vale = (d, hoy) => Boolean(d?.meses.length && d.caminos.length && hoy <= d.vence);
+/** A cuántos kilos, de cada 100 que Lima recibe en el año, alcanza un camino, sin contar los de un año cualquiera. Con eso se ordenan, del que más al que menos. */
+export const suTotal = (f, c) => f.total[f.caminos.indexOf(c.id)];
+/** ``null``: no hay tabla que siga vigente, y la vista no se ofrece. ``nombres``: cómo se llama cada alimento. */
+export function prepara({ duracion: [d] = [], calendario = [] }, nombres, hoy) {
+  if (!vale(d, hoy)) return null;
+  const ano = d.meses[0].mes.slice(0, 4), tabla = d.meses.filter((m) => m.mes.startsWith(ano)).map((m) => ({ mes: m.mes, calida: suma(m, CALIDA), fuerte: suma(m, FUERTE) })), fin = suFin(d, tabla);
+  if (!fin) return null;
+  const caminos = losCaminos(d, tabla, fin), eje = doce(ano), l = calendario.filter((f) => nombres.has(f.alimento)).map((f) => suyo(f, { caminos, eje, nombres })).sort((p, q) => suTotal(q, caminos.at(-1)) - suTotal(p, caminos.at(-1)));
+  return { ...d, ano, eje, tabla, fin, caminos, base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l };
+}
+export const elegido = (m, id) => m.caminos.find((c) => c.id === id) ?? m.base;
+/** El alimento que se mira: el que se escogió o, si no está, el primero. */
+export const suAlimento = (m, id) => m.l.find((f) => f.alimento === id) ?? m.l[0] ?? null;
+/** Lo que le pasa a una siembra en un camino. ``null``: depende de un verano que no ha pasado, y es lo mismo en los tres. */
+export const suParte = (f, s, c) => s.da[f.en.get(c.id)] ?? null;
+export const suLima = (f, c) => f.lima?.da[f.en.get(c.id)] ?? null;
+/** Qué parte de una siembra pasa calor de más, de 0 a 1: ``pasa`` va contra todo lo que llega ese mes, y el tubo es solo lo que viene de los lugares que se miran. */
+export const suPasa = (s, x) => (x ? Math.min(1, (x.pasa * s.mes) / (100 * s.parte)) : 0);
+/** Cuánto de más, de cada 100 kg, contra un año cualquiera. Lo que pasa todos los años no es noticia. */
+export const deMas = (s, x) => (x ? Math.max(0, x.pasa - s.siempre) : 0);
+/** Los lugares en que un camino pasa de lo que le conviene, del que más manda al que menos. */
+export const quePasan = (f, c) => f.lugares.filter((x) => x.pasa.includes(c.id)).sort((a, b) => b.manda - a.manda);
+/** En qué parte del año cae un mes: su comienzo, de 0 a 12. Los del año anterior dan menos de 0. */
+export const enElEje = ({ ano }, ym) => enMeses(ym) - enMeses(`${ano}-01`);
+/** Hasta dónde llega un camino en el eje: el final de su último mes, o el del año si no termina. */
+export const hastaDonde = (m, c) => (c.termina ? Math.min(12, enElEje(m, c.termina) + 1) : 12);

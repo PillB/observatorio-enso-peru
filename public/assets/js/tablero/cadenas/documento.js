@@ -16,6 +16,7 @@ import { menosLlega } from './reglas-menos-llega.js';
 import { nodo, portada } from './reglas-nodos.js';
 import { origen } from './reglas-origenes.js';
 import { pronostico, yaPaso } from './reglas-pronosticos.js';
+import { alza } from './reglas-alza.js';
 import { repeticion } from './reglas-repeticiones.js';
 import { riego } from './reglas-riego.js';
 import { sustituto } from './reglas-sustitutos.js';
@@ -25,12 +26,22 @@ import { sustituto } from './reglas-sustitutos.js';
 const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
-const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
-const de = (doc, ...listas) => listas.flatMap((l) => doc[l] ?? []);
-/** Las frases que vienen firmadas y se imprimen tal cual. */
-const firmadas = (doc) => [...de(doc, 'avisos', 'repeticiones').map((x) => x.frase), ...de(doc, 'repeticiones').flatMap((x) => [x.precio?.frase, x.ahora?.antes?.frase]), ...de(doc, 'sustitutos', 'riego', 'caras').flatMap((x) => Object.values(x.frases ?? {})),
-  ...[doc.menosLlega, doc.menosLlega?.vuelve].map((x) => x?.frase), ...de(doc, 'bloqueos').flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...de(doc, 'limites').map((l) => l.casos?.lima?.paso?.frase)];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...firmadas(doc), ...de(doc, 'limites').flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por, l.casos?.lima?.paso?.frase, l.casos?.lima?.paso?.calor?.frase];
+/** De cada lista, o cosa suelta, qué textos se leen en la pantalla. */
+const SE_LEE = {
+  nodos: deNodo,
+  enlaces: (e) => [e.frase, e.efecto?.por, e.efecto?.unidad],
+  caminos: (c) => c.origenes.flatMap(deCamino),
+  limites: deLimite,
+  avisos: (x) => [x.frase],
+  repeticiones: (x) => [x.frase, x.precio?.frase, x.ahora?.antes?.frase],
+  sustitutos: (x) => Object.values(x.frases ?? {}),
+  riego: (x) => Object.values(x.frases ?? {}),
+  caras: (x) => Object.values(x.frases ?? {}),
+  menosLlega: (x) => [x.frase, x.vuelve?.frase],
+  bloqueos: (b) => [b.dias?.frase, b.semanas?.frase],
+};
+const seMuestra = (doc) => Object.entries(SE_LEE).flatMap(([lista, textos]) => [doc[lista] ?? []].flat().flatMap(textos));
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
@@ -59,7 +70,7 @@ export function revisa(doc) {
   sinChoque(doc.enlaces);
   exige(unicos(doc.pronosticos.map((p) => p.nodo)), 'K7', 'un nodo trae dos pronósticos');
   doc.aportes.forEach((a) => aporte(a, probados, nodos));
-  doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); });
+  doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); alza(p, doc); });
   doc.respuestas.forEach((r) => respuesta(r, conCurva));
   doc.juntos.forEach((j) => junto(j, nodos));
   sinTrabajo(doc);

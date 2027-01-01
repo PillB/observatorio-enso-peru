@@ -67,12 +67,33 @@ function reparos(lista) {
     ids.indexOf(s.id) !== i && `${s.id}: id repetido`,
     !s.nombre && `${s.id}: falta el nombre`,
     typeof s.carga !== 'function' && `${s.id}: «carga» tiene que ser () => import(...)`,
+    s.desde && !lista.some((x) => x.id === s.desde && !x.desde) && `${s.id}: se abre desde «${s.desde}», que no está en ningún menú`,
     s.estilo && !existsSync(new URL(`../../css/tablero/${s.estilo}`, JS)) && `${s.id}: no existe css/tablero/${s.estilo}`,
   ]).filter(Boolean);
 }
 
 test('la lista del sitio está bien escrita, y la revisión sí encuentra lo que está mal', () => {
   const carga = () => {};
-  assert.equal(reparos([{ id: 'Foto 1', nombre: 'x', carga }, { id: 'a', carga }, { id: 'a', nombre: 'x', carga: 'a.js', estilo: 'no-existe.css' }]).length, 5);
+  assert.equal(reparos([{ id: 'Foto 1', nombre: 'x', carga }, { id: 'a', carga }, { id: 'a', nombre: 'x', carga: 'a.js', estilo: 'no-existe.css' }, { id: 'b', nombre: 'x', carga, desde: 'z' }]).length, 6);
   assert.deepEqual(reparos(SUBPESTANAS), []);
+});
+
+/** El menú de una subpestaña: [texto de cada renglón, cuál está marcado]. */
+function suMenu(hash, lista) {
+  const raiz = { innerHTML: '', querySelector: () => ({ isConnected: true, replaceChildren() {} }), replaceChildren() {} };
+  anfitrion({ raiz, lista, reloj: { setTimeout() {}, clearTimeout() {} }, direccion: { hash }, historia: {}, registra() {} }).abre(hash);
+  const nav = /<nav.*?<\/nav>/s.exec(raiz.innerHTML)[0], enlaces = [...nav.matchAll(/<a href="([^"]*)" ?([^>]*)>([^<]*)</g)];
+  return { nombres: enlaces.map((x) => x[3]), marcado: enlaces.filter((x) => x[2].includes('aria-current')).map((x) => x[1]), titulo: /<h1>(.*?)<\/h1>/.exec(raiz.innerHTML)[1] };
+}
+
+test('«Ruta de los alimentos» no está en ningún menú: lleva el de «Alimentos», que queda marcado para volver', () => {
+  const ruta = suMenu('#/publico/cadenas/papa', SUBPESTANAS), alimentos = suMenu('#/publico/alimentos', SUBPESTANAS), dengue = suMenu('#/publico/dengue', SUBPESTANAS);
+  assert.equal(ruta.titulo, 'Ruta de los alimentos');
+  assert.deepEqual([ruta.nombres, ruta.marcado], [alimentos.nombres, ['#/publico/alimentos']]);
+  for (const { nombres } of [ruta, dengue]) assert.ok(nombres.length > 2 && !nombres.includes('Ruta de los alimentos'), nombres.join());
+});
+
+test('la que se abre desde una sin lugar en el menú de pantallas lleva el de los datos públicos, sin nombrarse', () => {
+  const carga = () => new Promise(() => {}), lista = [{ id: 'uno', nombre: 'Uno', carga }, { id: 'dos', nombre: 'Dos', carga }, { id: 'tres', nombre: 'Tres', carga, desde: 'dos' }];
+  assert.deepEqual(suMenu('#/publico/tres', lista), { nombres: ['Uno', 'Dos', 'Pantallas (con cuenta)'], marcado: ['#/publico/dos'], titulo: 'Tres' });
 });

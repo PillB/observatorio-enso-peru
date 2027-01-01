@@ -176,6 +176,59 @@ def test_manda_el_archivo_que_va_mas_atras(mundo):
     assert mundo.pedidos[-1][0] == date(2026, 12, 23) - r.REPASA
 
 
+class _Guarda:
+    """El SIEA del mundo de prueba, con los precios de Lima solo de las series que se pidan."""
+
+    def __init__(self, mundo):
+        self.mundo, self.series = mundo, sorted({x[0] for x in mundo.dice["siea-precio-lima"]})[:2]
+
+    def corre(self, cuantas, guarda, ahora):
+        piezas, solo = self.mundo.piezas(), self.series[:cuantas]
+        siea = piezas.de_dias[0]
+        nueva = siea._replace(archivos={**siea.archivos, "siea-precio-lima": lambda k: k.serie in solo}, guarda=guarda)
+        estado = r.corre(self.mundo.rama, piezas._replace(de_dias=[nueva, *piezas.de_dias[1:]]), ahora)
+        return next(x["falla"] for x in estado["fuentes"] if x["id"] == "siea")
+
+    def tiene(self, serie):
+        return {k.fecha: d for k, d in r.historia(self.mundo.rama, "siea-precio-lima").items() if k.serie == serie}
+
+
+def test_lo_que_se_empieza_a_guardar_entra_con_toda_su_historia_y_lo_demas_no_se_toca(mundo):
+    """Pasó ensayando el lunes 4 de enero de 2027: los precios de 23 departamentos entraron con cinco semanas, y lo básico por departamento no se pudo sellar."""
+    g = _Guarda(mundo)
+    una, otra = g.series
+    g.corre(1, "a", AHORA)
+    antes, dice = g.tiene(una), mundo.dice["siea-precio-lima"]
+    mundo.dice["siea-precio-lima"] = [(s, lugar, dia, v, p + int(s == una) * UN_DIA) for s, lugar, dia, v, p in dice]
+    assert g.corre(2, "b", AHORA + UN_DIA) is None
+    assert {dia: d.publicado for dia, d in g.tiene(otra).items()} == {str(x[2]): str(x[4]) for x in dice if x[0] == otra}, "con el día en que se publicó, y no con el de hoy"
+    assert g.tiene(una) == antes
+
+
+def test_con_la_misma_huella_se_pide_solo_lo_ultimo(mundo):
+    g, desde = _Guarda(mundo), []
+    for dia, huella in enumerate("abb"):
+        mundo.marca = str(dia)
+        g.corre(2, huella, AHORA + dia * UN_DIA)
+        desde.append(mundo.pedidos[-1][0])
+    assert desde[:2] == [r.INICIO] * 2 and desde[2] > r.INICIO
+
+
+def test_si_la_lectura_entera_falla_queda_lo_que_habia(mundo, monkeypatch):
+    g = _Guarda(mundo)
+    g.corre(1, "a", AHORA)
+    antes = g.tiene(g.series[0])
+    monkeypatch.setattr(mundo, "lee", lambda desde, hoy: {})
+    assert g.corre(2, "b", AHORA + UN_DIA)["detalle"] and g.tiene(g.series[0]) == antes
+
+
+def test_la_huella_de_lo_que_se_guarda_cambia_con_los_kilos_de_un_departamento(monkeypatch):
+    antes, pesos = r.que_guarda(), r.pronostico_canasta.pesos()
+    assert antes == r.que_guarda()
+    monkeypatch.setattr(r.pronostico_canasta, "pesos", lambda: {**pesos, "20": {**pesos["20"], "quinua": 1.0}})
+    assert r.que_guarda() != antes
+
+
 def test_si_se_pierde_un_archivo_de_la_historia_se_lee_todo_otra_vez_aunque_la_fuente_diga_lo_mismo(mundo):
     mundo.corre()
     antes = mundo.archivos()
@@ -367,12 +420,12 @@ def _salta(mundo):
     mundo.dice["siea-precio-lima"] = [(s, lugar, dia, suyos.get(s, lambda _, v=v: v)(dia), p) for s, lugar, dia, v, p in mundo.dice["siea-precio-lima"]]
 
 
-def test_un_alza_de_golpe_sale_con_su_dia_y_el_limon_con_sus_cuatro_anos(mundo):
+def test_un_alza_de_golpe_sale_con_su_dia_y_el_limon_con_sus_seis_anos(mundo):
     _salta(mundo)
     estado = mundo.corre()
     (aviso,), (limon,) = mundo.doc()["avisos"], mundo.doc()["repeticiones"]
     assert (aviso["id"], aviso["salto"], aviso["desde"], aviso["hasta"]) == ("alza-tomate", {"fecha": "2026-12-28", "veces": 3.0}, "2026-12-29", "2027-01-05") and estado["alzas"]["hasta"] == "2026-12-29"
-    assert [a["ano"] for a in limon["anos"]] == [2008, 2012, 2017, 2023] and estado["limon-lluvia"]["hasta"] == "2026-12-27"
+    assert [a["ano"] for a in limon["anos"]] == [2001, 2002, 2008, 2012, 2017, 2023] and estado["limon-lluvia"]["hasta"] == "2026-12-27"
 
 
 def test_lo_que_se_come_en_lugar_de_la_papa_sale_y_se_va_solo(mundo, monkeypatch):
