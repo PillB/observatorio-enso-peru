@@ -648,6 +648,7 @@ test('tres casos: lo que mandaron la última vez es de esa temporada, cuadra con
   pasan(con, [{}, { hasta: '2026-09-12' }, { estos: 0, demas: 0, todo: 0, porMes: [0], frase: 'Mandaron lo mismo.' }]);
   noPasan(con, [{ meses: ['2025-09'] }, { hasta: '2026-10-02' }, { hasta: undefined }, { contra: [2024, 2025] }, { contra: [2024, 2025, 2026] }, { contra: undefined }, { todo: 31 }, { todo: -42 }, { estos: -101 }, { demas: 29.3 }, { porMes: [] }, { porMes: [null] },
     { frase: undefined }, { frase: 'Mandaron 40 % menos.' }, { frase: 'Mandaron 49 % menos, y las demás, 29 % más.' }], 'lo que faltaría en Lima');
+  falla('K12', (d) => { d.limites = [con({ frase: `${bueno.frase} Cifra provisional.` })].flat(); }, 'habla del trabajo');
 });
 
 test('las provincias frescas están lejos del límite y salen una sola vez', () => {
@@ -756,6 +757,57 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   falla('K12', pon(sale({ frases: frases({ energia: 'Cifra provisional de las calorías.' }) })), 'habla del trabajo');
 });
 
+/** Un día por fila desde el 1 de diciembre: con agua hasta el 9 y casi sin agua desde el 10. Las cifras son inventadas. */
+const canal = (cambia = {}) => ({ id: 'poechos-piura', alimento: 'limon', evidencia: 'cuenta', firma: 'otro programa', unidad: 'm³/s', hoy: { valor: 1.86, fecha: '2026-12-19' }, bajo: { de: 5, desde: '2026-12-10', dias: 10 },
+  normal: { desde: 9.2, hasta: 17.1, anos: 10, dentro: 8 }, usuales: [['2026-12-05', 10, 20], ['2026-12-12', 9.5, 18], ['2026-12-19', 9.2, 17.1]], vence: '2026-12-24', causa: null,
+  serie: Array.from({ length: 19 }, (_, i) => [`2026-12-${String(i + 1).padStart(2, '0')}`, i < 9 ? 15 : 1.86]), fuente: { institucion: 'Quien lo opera', url: 'https://ejemplo.pe' },
+  lluvia: { desde: '2026-12-07', hasta: '2026-12-20', mm: 236.4, fuente: { institucion: 'Un satélite', url: 'https://ejemplo.pe' } }, frases: {
+    lleva: 'El canal llevó 1,9 m³/s el 19 de diciembre, y menos de 5 desde el 10. En estas semanas, en 8 de los 10 años anteriores, llevó de 9 a 17.',
+    riega: 'De él riega un valle, donde del 7 al 20 de diciembre llovieron cerca de 240 mm. El otro riega de otra represa.' }, ...cambia });
+const enCanal = (dia, v) => ({ serie: canal().serie.map(([f, x]) => [f, f === dia ? v : x]) });
+const enFrases = (k, antes, despues) => ({ frases: { ...canal().frases, [k]: canal().frases[k].replace(antes, despues) } });
+const TAPADA = { que: 'barro tapó la toma', fuentes: [{ institucion: 'Un diario', fecha: '2026-12-12', url: 'https://ejemplo.pe/n' }] };
+const seTapo = { causa: TAPADA, ...enFrases('lleva', 'desde el 10.', 'desde el 10: barro tapó la toma.') };
+const conCanal = (...l) => (d) => { d.riego = l; }, noPasaCanal = (palabra, ...malos) => malos.forEach((x) => falla('K20', conCanal(canal(x)), palabra));
+test('el canal casi sin agua: más de una semana, en una época en que suele llevar más, y vence', () => {
+  for (const bien of [[], [canal()], [canal(enCanal('2026-12-15', null))], [canal(enCanal('2026-12-10', 4.99))], [canal({ vence: '2026-12-26' })], [canal({ vence: '2026-12-21' })]]) assert.doesNotThrow(con(conCanal(...bien)));
+  falla('K20', conCanal(canal(), canal()), 'dos veces');
+  noPasaCanal('es una cuenta', { firma: ' ' }, { evidencia: 'efecto' }, { alimento: '' }, { unidad: '' }, { fuente: { institucion: 'Quien lo opera' } }, { fuente: undefined });
+  noPasaCanal('uno por uno', { hoy: { valor: 1.86, fecha: '2026-12-22' }, serie: [...canal().serie, ['2026-12-20', 1.86], ['2026-12-21', 1.86], ['2026-12-22', 1.86]] }, { hoy: { valor: 1.86, fecha: '2026-12-18' } }, { hoy: { valor: 2, fecha: '2026-12-19' } },
+    { serie: canal().serie.slice(0, -1) }, { serie: canal().serie.filter((_, i) => i !== 14) }, { serie: undefined }, enCanal('2026-12-15', -1));
+  noPasaCanal('venció', { vence: '2026-12-20' }, { vence: '2026-12-27' }, { vence: undefined });
+  noPasaCanal('más de una semana', enCanal('2026-12-15', 5), enCanal('2026-12-10', null), enCanal('2026-12-09', 4.9), { bajo: { de: 5, desde: '2026-12-10', dias: 11 } }, { bajo: undefined },
+    { serie: canal().serie.map(([f]) => [f, f < '2026-12-13' ? 15 : 1.86]), bajo: { de: 5, desde: '2026-12-13', dias: 7 } });
+  noPasaCanal('suele llevar así de poco', ...[{ anos: 7, dentro: 5 }, { dentro: 9 }, { desde: 5 }, { desde: 18 }].map((x) => ({ normal: { ...canal().normal, ...x } })), { normal: { ...canal().normal, desde: 5 }, usuales: [['2026-12-19', 5, 17.1]] }, { usuales: [] },
+    { usuales: [['2026-12-19', 9, 17.1]] }, { usuales: [['2026-12-12', 9.2, 17.1]] }, { usuales: [['2026-12-12', 20, 10], ['2026-12-19', 9.2, 17.1]] });
+});
+
+test('las dos frases del canal van juntas, dicen las cifras de al lado, la lluvia de esas semanas y nada del precio', () => {
+  noPasaCanal('una frase sin la otra', { frases: undefined }, { frases: { riega: canal().frases.riega } }, { frases: { lleva: canal().frases.lleva } }, enFrases('riega', ' El otro riega de otra represa.', ''));
+  noPasaCanal('las cifras de al lado', ...[['1,9', '2,0'], ['menos de 5', 'menos de 6'], ['en 8 de', 'en 9 de'], ['los 10 años', 'los 11 años'], ['de 9 a', 'de 10 a'], ['a 17', 'a 18'], ['el 19 de', 'el 18 de'], ['desde el 10', 'desde el 9']].map((x) => enFrases('lleva', ...x)));
+  const llovio = (x) => ({ lluvia: { ...canal().lluvia, ...x } }), dice = (...x) => enFrases('riega', ...x), seco = dice('llovieron cerca de 240 mm', 'casi no llovió');
+  for (const bien of [{ ...llovio({ mm: 3 }), ...seco }, { ...llovio({ hasta: '2026-12-13' }), ...dice('al 20', 'al 13') }]) assert.doesNotThrow(con(conCanal(canal(bien))));
+  noPasaCanal('cuánto llovió', { lluvia: undefined }, seco, llovio({ mm: 3 }), { ...llovio({ mm: 10 }), ...seco }, dice('240', '250'), dice('al 20', 'al 19'), dice('del 7', 'del 6'), dice(', donde del 7 al 20 de diciembre llovieron cerca de 240 mm', ''), llovio({ fuente: undefined }), llovio({ fuente: { institucion: 'Un satélite' } }),
+    { ...llovio({ desde: '2026-11-30' }), ...dice('del 7', 'del 30 de noviembre') }, { ...llovio({ desde: '2026-12-14' }), ...dice('del 7', 'del 14') }, { ...llovio({ hasta: '2026-12-19' }), ...dice('al 20', 'al 19') }, { ...llovio({ hasta: '2026-12-27' }), ...dice('al 20', 'al 27') });
+  noPasaCanal('habla del precio', ...['Por eso faltó agua.', 'El limón subió.', 'El precio del limón es otro.', 'El limón está caro.'].map((x) => dice('otra represa.', `otra represa. ${x}`)));
+  falla('K12', conCanal(canal(dice('otra represa.', 'otra represa. Cifra provisional.'))), 'habla del trabajo');
+});
+
+test('un corte que viene del mes anterior nombra los dos meses', () => {
+  const dia = (i) => new Date(Date.UTC(2026, 10, 16 + i)).toISOString().slice(0, 10), largo = {
+    serie: Array.from({ length: 34 }, (_, i) => [dia(i), i < 9 ? 15 : 1.86]), bajo: { de: 5, desde: '2026-11-25', dias: 25 }, lluvia: { ...canal().lluvia, desde: '2026-11-23' } };
+  const frases = (corte, llovio) => ({ frases: { lleva: canal().frases.lleva.replace('desde el 10', `desde el ${corte}`), riega: canal().frases.riega.replace('del 7', `del ${llovio}`) } });
+  assert.doesNotThrow(con(conCanal(canal({ ...largo, ...frases('25 de noviembre', '23 de noviembre') }))));
+  noPasaCanal('las cifras de al lado', { ...largo, ...frases('25', '23 de noviembre') });
+  noPasaCanal('cuánto llovió', { ...largo, ...frases('25 de noviembre', '23') });
+});
+
+test('por qué se cortó el canal solo se dice con quién lo cuenta', () => {
+  assert.doesNotThrow(con(conCanal(canal(seTapo))));
+  noPasaCanal('no quién lo cuenta', { causa: undefined }, ...[[], undefined, [{ ...TAPADA.fuentes[0], url: 'ejemplo.pe' }], [{ ...TAPADA.fuentes[0], fecha: undefined }], [{ ...TAPADA.fuentes[0], institucion: '' }]].map((fuentes) => ({ ...seTapo, causa: { ...TAPADA, fuentes } })), { ...seTapo, causa: { ...TAPADA, que: '' } });
+  noPasaCanal('las cifras de al lado', { causa: TAPADA }, { ...seTapo, causa: null }, { ...seTapo, causa: { ...TAPADA, que: 'otra cosa tapó la toma' } });
+});
+
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
   const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
   // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
@@ -779,16 +831,16 @@ test('un precio al doble desde hace un mes: lo que pasó otras veces, con los qu
   const semanas = (v) => ['2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20'].map((f, i) => [f, v[i]]), sale = (x = {}) => ({ id: 'papa', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }],
     desde: '2026-12-07', seisMeses: '2027-06-07', hasta: '2026-12-20', todas, lentas, frases, ...x });
   const pon = (x, serie = [3, 3, 3, 3], usuales = [1, 1, 1, 1]) => (d) => { Object.assign(d.nodos[4], { serie: semanas(serie), usuales: semanas(usuales), sueltos: undefined }); d.caras = [sale(x)]; };
-  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K20', pon(x), palabra)), dice = (cual, a, b) => ({ frases: { ...frases, [cual]: frases[cual].replace(a, b) } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K21', pon(x), palabra)), dice = (cual, a, b) => ({ frases: { ...frases, [cual]: frases[cual].replace(a, b) } });
   const sinLasLentas = { lentas: null, frases: { ...frases, lentas: null } };
   for (const bien of [{}, { id: 'cebolla' }, { id: 'zanahoria', ...sinLasLentas }, { hasta: '2026-12-13' }]) assert.doesNotThrow(con(pon(bien)));
-  falla('K20', (d) => { pon({})(d); d.caras.push(sale()); }, 'dos veces');
+  falla('K21', (d) => { pon({})(d); d.caras.push(sale()); }, 'dos veces');
   noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: '' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { id: 'limon', ...sinLasLentas });
   noPasa('sus seis meses', { desde: '2026-12-08', seisMeses: '2027-06-08' }, { hasta: '2026-12-19' }, { hasta: '2026-12-27' }, { desde: '2026-11-02', seisMeses: '2027-05-03', hasta: '2026-11-29' }, { seisMeses: '2027-06-14' }, { seisMeses: undefined }, { desde: '2026-06-15', seisMeses: '2026-12-14' });
   assert.doesNotThrow(con(pon({ desde: '2026-06-22', seisMeses: '2026-12-21' }))); // el último día de sus seis meses todavía vale
-  for (const [serie, usuales] of [[[3, 3, 3, 3], [3, 3, 3, 3]], [[3, 3, 3, 3], [null, null, null, null]], [[9, 1, 1, 1], [3.1, 3, 3, 3]]]) falla('K20', pon({}, serie, usuales), 'sobre lo usual');
+  for (const [serie, usuales] of [[[3, 3, 3, 3], [3, 3, 3, 3]], [[3, 3, 3, 3], [null, null, null, null]], [[9, 1, 1, 1], [3.1, 3, 3, 3]]]) falla('K21', pon({}, serie, usuales), 'sobre lo usual');
   assert.doesNotThrow(con(pon({}, [null, 3, 3, 3], [2, 2, 2, null])));
-  falla('K20', (d) => { pon({ nodo: 'abasto' })(d); d.nodos[3].serie = semanas([3, 3, 3, 3]); d.nodos[3].usuales = semanas([1, 1, 1, 1]); }, 'sobre lo usual'); // toneladas, no un precio
+  falla('K21', (d) => { pon({ nodo: 'abasto' })(d); d.nodos[3].serie = semanas([3, 3, 3, 3]); d.nodos[3].usuales = semanas([1, 1, 1, 1]); }, 'sobre lo usual'); // toneladas, no un precio
   noPasa('le falta una frase', { frases: undefined }, { frases: { ...frases, todas: '' } }, { frases: { ...frases, ultimas: undefined } }, dice('todas', 'una verdura', 'la papa'), dice('ultimas', 'costaban más', 'subieron'), dice('todas', 'la mitad ya costaba', 'la mitad ya costará'), dice('lentas', 'la mitad costaba', 'la mitad va a costar'), dice('lentas', 'costaban', 'volverán a costar'));
   noPasa('no son los de la cuenta', dice('todas', '50', '40'), dice('todas', '7 seguían', '5 seguían'), dice('todas', 'la mitad', 'la mayoría'), { todas: { ...todas, usualOMenos: 24 } }, { todas: undefined }, dice('lentas', '13', '14'), dice('lentas', '1,5', '1,3'), { lentas: undefined }, sinLasLentas, { id: 'tomate', ...sinLasLentas }, { id: 'zanahoria' }, { id: 'zanahoria', lentas: null }, { id: 'zanahoria', ...sinLasLentas, lentas });
   falla('K12', pon(dice('ultimas', 'Las dos', 'Dato provisional: las dos')), 'habla del trabajo');

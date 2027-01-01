@@ -35,7 +35,8 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, caras_hoy, cultivos_cosecha, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
+from . import alzas, caras_hoy, cultivos_cosecha, cultivos_pantalla, datos_riego, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta
+from . import pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -296,6 +297,12 @@ def _deja_caras(datos: Path, rama: Path, ahora: datetime) -> str:
     return caras_hoy.hasta_cuando(_ayer(ahora)).isoformat()
 
 
+def _deja_riego(datos: Path, rama: Path, ahora: datetime) -> str:
+    """El canal de Poechos a Piura, si lleva más de una semana casi sin agua. Casi siempre va vacía. Si falla, lo que quedó caduca a los cinco días de lo medido."""
+    _deja_parte(rama, "riego", datos_riego.arma(datos, ahora.astimezone(LIMA).date()))
+    return datos_riego.hasta_cuando(datos)
+
+
 def _ayer(ahora: datetime) -> date:
     """En Lima. El día de hoy está a medio informar."""
     return ahora.astimezone(LIMA).date() - timedelta(days=1)
@@ -390,8 +397,8 @@ def con_rechazos(fuentes: list[dict], fuera: dict[str, str], antes: dict[str, di
 #: El pronóstico se sella el lunes desde esta hora de Lima: la semana anterior ya cerró y todavía no hay un precio de esta.
 HORA_DEL_SELLO = 4
 IPC = "bcrp-ipc"
-#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón y la de papa pueden faltar: vienen con el código hasta el día en que se contaron.
-ENTERAS = (IPC, limon_lluvia.COSECHA, cultivos_cosecha.ARCHIVO)
+#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón, la de papa y el canal pueden faltar: vienen con el código hasta el día en que se contaron.
+ENTERAS = (IPC, limon_lluvia.COSECHA, cultivos_cosecha.ARCHIVO, datos_riego.ARCHIVO)
 
 
 class Piezas(NamedTuple):
@@ -455,7 +462,8 @@ def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
 CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
-              ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos), ("caras", "Cuánto dura un precio al doble", _deja_caras))
+              ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos),
+              ("riego", "El canal de Poechos a Piura", _deja_riego), ("caras", "Cuánto dura un precio al doble", _deja_caras))
 #: El renglón del estado que no se llama como su archivo.
 PARTE_DE = {"pronostico": "pronosticos"}
 #: Lo que hace la ronda por su cuenta. Su renglón no dice si alguna fuente respondió.

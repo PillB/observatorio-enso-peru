@@ -16,6 +16,7 @@ import { nodo, portada } from './reglas-nodos.js';
 import { origen } from './reglas-origenes.js';
 import { pronostico, yaPaso } from './reglas-pronosticos.js';
 import { repeticion } from './reglas-repeticiones.js';
+import { riego } from './reglas-riego.js';
 import { sustituto } from './reglas-sustitutos.js';
 
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
@@ -24,10 +25,11 @@ const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|re
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
-const todos = (doc, ...listas) => listas.flatMap((l) => doc[l] ?? []);
-const conFrase = (doc) => [...todos(doc, 'avisos', 'repeticiones').map((x) => x.frase), ...todos(doc, 'repeticiones').flatMap((x) => [x.precio?.frase, x.ahora?.antes?.frase]), ...todos(doc, 'sustitutos', 'caras').flatMap((x) => Object.values(x.frases ?? {})),
-  ...todos(doc, 'bloqueos').flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...todos(doc, 'menosLlega').flatMap((x) => [x.frase, x.vuelve?.frase])];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...conFrase(doc), ...todos(doc, 'limites').flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const de = (doc, ...listas) => listas.flatMap((l) => doc[l] ?? []);
+/** Las frases que vienen firmadas y se imprimen tal cual. */
+const firmadas = (doc) => [...de(doc, 'avisos', 'repeticiones').map((x) => x.frase), ...de(doc, 'repeticiones').flatMap((x) => [x.precio?.frase, x.ahora?.antes?.frase]), ...de(doc, 'sustitutos', 'riego', 'caras').flatMap((x) => Object.values(x.frases ?? {})),
+  ...[doc.menosLlega, doc.menosLlega?.vuelve].map((x) => x?.frase), ...de(doc, 'bloqueos').flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...de(doc, 'limites').map((l) => l.casos?.lima?.paso?.frase)];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...firmadas(doc), ...de(doc, 'limites').flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
@@ -42,7 +44,7 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['caras', cara, 'K20']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
     exige(unicos(l.map((x) => x.id ?? x.departamento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));
