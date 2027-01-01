@@ -7,11 +7,12 @@ import { pintor } from '../redibujo.js';
 import { revisa } from './documento.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
+import { cierres, cortadas, enPorciento, GRAVE } from './origen-caminos.js';
 import { cien, enFrase } from './origen-dice.js';
 import { corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
 import { bajando, echados, guia } from './origen-tubos.js';
-import { contado, despues, dicho, filas, fuente, llegada, sinMedir, sueltos, tabla, tubos } from './origen-vistas.js';
+import { avisoDe, contado, despues, dicho, filas, fuente, llegada, losCortes, SENAL, sinMedir, sueltos, tabla, tubos } from './origen-vistas.js';
 
 const DATOS = 'assets/tablero/cadenas/cadenas.json';
 const ANCHA = '(min-width: 1000px)', QUIETO = '(prefers-reduced-motion: reduce)';
@@ -19,6 +20,8 @@ const ANCHA = '(min-width: 1000px)', QUIETO = '(prefers-reduced-motion: reduce)'
 const PASO = 420, TRAMO = 4600;
 /** Cuánto mide el tronco lleno: en una pantalla baja, lo que deja ver todo sin desplazarse; en una más alta, crece. */
 const GRUESO = 124, CRECE = 0.25, BAJA = 768, EN_TELEFONO = 0.78;
+/** Lo que separa al tronco de lo que va encima y de lo que va debajo. */
+const AIRE = 24;
 
 // --- Lo de un alimento que no cambia con la semana ------------------------------------------------------------------------
 
@@ -33,16 +36,27 @@ export function prepara(doc, origen) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   const p = doc.pronosticos.find((x) => x.nodo === `precio-${id}`);
-  return { id, origen, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: bajoMas(origen), abierta: '', lista: tomas(origen),
+  const camino = doc.caminos.find((x) => x.nodo === origen.nodo) ?? null;
+  return { id, origen, camino, cortes: cortadas(camino), vias: de('vias')?.fuente ?? null, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: bajoMas(origen), abierta: '', lista: tomas(origen),
     enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: p && seMuestra(p) ? p : null, motivo: p?.motivo ?? '' };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
 const ultima = (a) => a.origen.semanas.length - 1;
+/** Las compuertas son de hoy: mirando octubre, o contando noviembre, no van. */
+const esHoy = (e) => e.i === ultima(actual(e)) && e.meta === null && (e.paso < 0 || Boolean(e.pasos[e.paso].hoy));
+/** La cuenta de la semana que se mira y, si es la última, con las vías que hoy están cortadas. */
+function vista(e) {
+  const a = actual(e), c = corteDe(a, e.i, e.n);
+  if (!a.cortes || !esHoy(e)) return c;
+  const pone = (l) => { const van = cierres(a.camino, l); return l.map((x, k) => ({ ...x, cerrada: van[k] })); };
+  return { ...c, tomas: pone(c.tomas), deptos: pone(c.deptos), cortes: [...new Set(a.cortes.puntos.map((p) => p.lugar))] };
+}
 
 // --- La página ------------------------------------------------------------------------------------------------------------
 
-const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} <small>${cien(corteDe(a, ultima(a), e.n).cambio)}</small></button>`;
+const esGrave = (a) => a.cortes?.parte >= GRAVE;
+const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} <small>${cien(corteDe(a, ultima(a), e.n).cambio)}</small>${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada hoy</span>` : ''}</button>`;
 const VENTANA = { 4: 'Cuatro semanas', 1: 'Una semana' };
 const mandos = (e) => html`<div class="cad-mandos"><div class="tb-periodo" role="group" aria-label="Alimento">${e.son.map(pestana(e))}</div><div class="tb-periodo" role="group" aria-label="Cuántas semanas se juntan">${VENTANAS.map((n) => html`<button type="button" data-ventana="${n}" aria-pressed="${String(n === e.n)}">${VENTANA[n]}</button>`)}</div></div>`;
 
@@ -75,14 +89,14 @@ function alOido(e, a, c) {
   return e.oido;
 }
 function pagina(e) {
-  const a = actual(e), c = corteDe(a, e.i, e.n), semanas = a.origen.semanas;
-  return html`${mandos(e)}
+  const a = actual(e), c = vista(e), semanas = a.origen.semanas;
+  return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a.cortes, a.nombre) : ''}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status">${alOido(e, a, c)}</p>
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
-    <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
+    <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada hoy: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${sinMedir(a.enlaces)}</section>
-  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}
+  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}${a.cortes ? losCortes(a.cortes, a.vias) : ''}
     <p>«Lo usual» es el promedio de la misma época, dos semanas a cada lado, en los cinco años anteriores. El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. El precio es el de la última semana que se mira.</p></details>
   <p class="tb-nota">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;
 }
@@ -104,7 +118,7 @@ function ponTubos(e, c) {
   const en = [...e.caja.querySelectorAll('.cad-toma')].map((x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 - marco.top; });
   const medidas = { ancho: Math.round(marco.width), alto: Math.round(marco.height), en, k: e.k };
   const d = echada ? echados(c, { ...medidas, boca: marco.width * 0.56, libre: $('.cad-falta', e.caja).offsetHeight + 12 }) : bajando(c, { ...medidas, baja: 34 });
-  if (e.pais) $('.cad-mapa', e.caja).innerHTML = String(mapa(e.pais, c.tomas, Math.max(...a.altas), e.puesta));
+  if (e.pais) $('.cad-mapa', e.caja).innerHTML = String(mapa(e.pais, c.tomas, Math.max(...a.altas), e.puesta, c.cortes));
   lugar.innerHTML = String(tubos(d, c.tomas, e.puesta, echada && e.pais ? guias(e, c, marco, en) : []));
   for (const [que, v] of Object.entries(d.entra ?? {})) maquina.style.setProperty(`--${que}`, `${Math.round(v)}px`);
   maquina.parentElement.style.setProperty('--maquina-y', `${maquina.offsetTop}px`);
@@ -116,12 +130,13 @@ function escala(e) {
   a.altas = mayores(a.lista, semanas, e.n);
   e.k = grueso(e) / tope(a.lista, semanas, e.n);
   e.caja.style.setProperty('--desde', primera(e.n));
+  $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${$('.cad-falta', e.caja).offsetHeight + grueso(e) + AIRE}px` : '');
   e.caja.querySelectorAll('.cad-toma').forEach((x, i) => x.style.setProperty('min-height', `${Math.round(a.altas[i] * e.k + 4)}px`));
 }
 function pinta(e) {
   e.pintor.pinta(String(pagina(e)));
   escala(e);
-  ponTubos(e, corteDe(actual(e), e.i, e.n));
+  ponTubos(e, vista(e));
 }
 
 // --- Las semanas ----------------------------------------------------------------------------------------------------------
@@ -214,6 +229,6 @@ export async function montar(caja, { resto = '', anota = () => {} } = {}) {
   pinta(e);
   caja.addEventListener('click', (ev) => alTocar(e, ev));
   caja.addEventListener('input', ({ target }) => { if (target.name === 'semana') { e.paso = -1; ponSemana(e, Number(target.value)); } });
-  new ResizeObserver(() => { if (caja.isConnected && e.meta === null) { escala(e); ponTubos(e, corteDe(actual(e), e.i, e.n)); } }).observe(caja);
+  new ResizeObserver(() => { if (caja.isConnected && e.meta === null) { escala(e); ponTubos(e, vista(e)); } }).observe(caja);
   pideMapa(e);
 }

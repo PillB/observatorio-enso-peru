@@ -6,6 +6,7 @@ import { enlace } from '../piezas.js';
 import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
 import { cien, comparado, CONTRA_SU_DIA, SD, saltoEnSoles, segunda, respuesta, t } from './origen-dice.js';
+import { aviso, porOrigen } from './origen-caminos.js';
 import { contraSuDia, salto } from './origen-modelo.js';
 import { conArticulo, nombreDe } from './origen-nombres.js';
 
@@ -33,12 +34,24 @@ export const contado = (paso, k, total, alimento) => html`${laPregunta(alimento)
 export const sueltos = ({ sueltos: l }) => (l?.length ? html`<p>Después de la última semana entera entró a Lima, ${DE_LOS_DIAS}</p>${dias(l)}` : '');
 export const despues = ({ precio, nodo }) => (salto(precio) ? html`<div class="cad-ojo"><p><b>Después cambió.</b> ${saltoEnSoles(precio)} ${nodo.sueltos?.length ? `Lo que entró esos días, ${DE_LOS_DIAS}` : 'Las toneladas de esos días todavía no están aquí.'}</p>${nodo.sueltos?.length ? dias(nodo.sueltos) : ''}</div>` : '');
 
+// --- Los caminos de hoy ---------------------------------------------------------------------------------------------------
+
+/** Un triángulo de vía cortada: el mismo en el aviso, el botón, la fila, el tubo y el mapa. */
+const triangulo = (x, y, r) => html`<path class="cad-triangulo" d="M${x} ${y - r}L${x + r * 1.1} ${y + r * 0.9}H${x - r * 1.1}Z"/><path class="cad-exclama" d="M${x} ${y - r * 0.3}V${y + r * 0.25}M${x} ${y + r * 0.6}v.01"/>`;
+export const SENAL = html`<svg class="cad-senal" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${triangulo(12, 12.5, 9.5)}</svg>`;
+/** La línea de arriba de todo: lo único de la pantalla que es de hoy y no de la última semana entera. */
+export function avisoDe(x, alimento) {
+  const [cuanto, donde, otra] = aviso(x, alimento);
+  return html`<p class="cad-aviso">${SENAL}<span><strong>${cuanto}</strong> ${donde} <strong>${otra}</strong></span></p>`;
+}
+export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}: ${x.anotados} daños anotados en ${x.puntos.length} ${x.puntos.length === 1 ? 'punto' : 'puntos'}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p>El camino es el más rápido en el mapa de carreteras; nadie anotó por dónde va cada camión. Una vía cortada no es un camión detenido: puede haber pase por horas o carga que salió antes.${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
+
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
 
 const dif = (x) => (x.hay === null || x.usual === null ? SD : x.demas > 0 ? `+${fmtNumber(x.demas)}` : x.falta > 0 ? `−${fmtNumber(x.falta)}` : '0');
-const leido = (x) => `${nombreDe(x)}: ${t(x.hay)}, suele mandar ${t(x.usual)}`;
+const leido = (x) => `${nombreDe(x)}: ${t(x.hay)}, suele mandar ${t(x.usual)}${x.cerrada ? '. Hoy, con una vía cortada en su camino' : ''}`;
 const cifras = (x) => html`<span class="cad-hay">${n(x.hay)}</span><span class="cad-de"><i>de </i>${n(x.usual)}</span><span class="cad-dif${x.falta > x.demas ? ' cad-menos' : ''}">${dif(x)}</span>`;
-const boton = (x, puesta, abre) => html`<button type="button" data-toma="${x.lugar}" aria-pressed="${String(x.lugar === puesta)}" ${abre === undefined ? '' : html`aria-expanded="${String(abre)}"`} aria-label="${leido(x)}"><b>${nombreDe(x)}</b>${cifras(x)}</button>`;
+const boton = (x, puesta, abre) => html`<button type="button" data-toma="${x.lugar}" aria-pressed="${String(x.lugar === puesta)}" ${abre === undefined ? '' : html`aria-expanded="${String(abre)}"`} aria-label="${leido(x)}"><b>${nombreDe(x)}${x.cerrada ? SENAL : ''}</b>${cifras(x)}</button>`;
 const toma = (puesta) => (x) => html`<li class="cad-toma">${boton(x, puesta, x.lugar.length === 2 ? false : undefined)}</li>`;
 /** Un departamento abierto: su suma arriba y sus provincias, cada una con su tubo. */
 const zona = (c, puesta) => ([depto, son]) => {
@@ -57,7 +70,7 @@ export const filas = (c, puesta) => html`<div class="cad-lista"><p class="cad-ca
 
 const trazo = (clase, d) => (d ? html`<path class="${clase}" d="${d}"/>` : '');
 const caja = (clase, r) => html`<rect class="${clase}" x="${r.x}" y="${r.y}" width="${r.ancho}" height="${r.alto}" rx="2.5"/>`;
-const unTubo = (x, clase = '', falta = 0) => html`<g class="cad-tubo${clase}">${trazo('cad-vidrio', x.vidrio)}${trazo('cad-lleno', x.lleno)}${trazo('cad-demas', x.demas)}${trazo('cad-raya', x.raya)}${trazo('cad-brillo', x.brillo)}${trazo('cad-borde', x.vidrio)}${x.boca ? caja('cad-anillo', x.boca) : ''}${x.letrero ? html`<text class="cad-letrero" x="${x.letrero.x}" y="${x.letrero.y}" dy="0.35em">faltan ${toneladas(Math.round(falta))}</text>` : ''}</g>`;
+const unTubo = (x, clase = '', falta = 0) => html`<g class="cad-tubo${clase}">${trazo('cad-vidrio', x.vidrio)}${trazo('cad-lleno', x.lleno)}${trazo('cad-demas', x.demas)}${trazo('cad-raya', x.raya)}${trazo('cad-brillo', x.brillo)}${trazo('cad-borde', x.vidrio)}${x.boca ? caja('cad-anillo', x.boca) : ''}${x.compuerta ? html`<g class="cad-compuerta">${trazo('cad-placa', x.compuerta.placa)}${triangulo(...x.compuerta.senal, 9)}</g>` : ''}${x.letrero ? html`<text class="cad-letrero" x="${x.letrero.x}" y="${x.letrero.y}" dy="0.35em">faltan ${toneladas(Math.round(falta))}</text>` : ''}</g>`;
 /** ``guias``: del punto de cada lugar en el mapa a su fila. */
 export function tubos(d, tomas, puesta, guias = []) {
   return html`<svg viewBox="0 0 ${d.ancho} ${d.alto}" width="${d.ancho}" height="${d.alto}" aria-hidden="true" focusable="false">${guias.map((g) => trazo('cad-guia', g))}${d.tomas.map((x, i) => unTubo(x, tomas[i].lugar === puesta || tomas[i].depto === puesta ? ' cad-puesto' : '', tomas[i].falta))}${unTubo(d.tronco, ' cad-tronco')}${caja('cad-anillo', d.anillo)}</svg>`;
@@ -73,9 +86,13 @@ function precioDe(nodo, fecha) {
 export const llegada = (c, precio, fecha) => html`<button type="button" class="cad-entra" data-toma="" aria-label="Entró a Lima: ${t(c.hay)} de ${t(c.usual)} usuales. Ver sus semanas"><small>Entró a Lima</small><b>${t(c.hay)}</b><span>de ${t(c.usual)} usuales</span><span class="cad-cambio">${cien(c.cambio)}</span></button>${precioDe(precio, fecha)}`;
 /** Lo que creemos que influye, como pregunta y con su cifra si ya se lee. Ninguna flecha: todavía no se sabe. */
 const PREGUNTA = { calor: '¿Fue el calor?', lluvia: '¿La lluvia?', vias: '¿Las vías cerradas?', diesel: '¿El diésel?' };
-const grados = (v) => `${v.toLocaleString('es')}\u00a0°C`;
-/** La cifra lleva su fecha: al mirar octubre, lo de diciembre no es de octubre. */
-const medido = ({ nodo: x }) => (x.hoy.valor === null ? 'Sin dato todavía' : `${x.nombre}, semana al ${fechaCorta(x.hoy.fecha)}: ${grados(x.hoy.valor)}, estimado${x.normal ? `; lo usual, ${grados(x.normal.valor)}` : ''}`);
+/** Lo que la pregunta ya dice no se repite; «calor» no dice que son las noches de unos valles. */
+const SOBRA = new Set(['vias', 'diesel']);
+const EN = { '°C de mínima': (v) => `${v.toLocaleString('es')}\u00a0°C`, 'soles por galón': (v) => `${soles(v)} el galón` };
+const conUnidad = (x, v) => (EN[x.unidad] ?? ((y) => `${fmtNumber(y)} ${x.unidad}`))(v);
+const estimado = (x) => (/^Estimaci/.test(x.fuente.institucion) ? ', estimado' : '');
+/** La cifra lleva su unidad y su fecha: al mirar octubre, lo de diciembre no es de octubre. */
+const medido = ({ nodo: x }) => (x.hoy.valor === null ? 'Sin dato todavía' : `${SOBRA.has(x.id) ? '' : `${x.nombre}: `}${conUnidad(x, x.hoy.valor)}${estimado(x)}, al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`);
 export const sinMedir = (enlaces) => html`<div class="cad-falta"><p><b>Lo que todavía no está medido</b></p><ul>${enlaces.map((e) => html`<li title="${e.frase}"><i aria-hidden="true"></i><span><b>${PREGUNTA[e.de] ?? e.nodo.nombre}</b> ${medido(e)}</span></li>`)}</ul></div>`;
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------

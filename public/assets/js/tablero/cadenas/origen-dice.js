@@ -93,13 +93,13 @@ export const saltoEnSoles = ({ reciente: r }) => `El ${fechaCorta(r.fecha)} ${el
 const conFechas = (s) => s.replace(/\d{4}-\d{2}-\d{2}/g, fechaCorta);
 /** Cómo le va ahora, que no es cómo le fue en la prueba. Con pocos casos se cuentan: «2 de 7» no presume lo que «29 %» sí. */
 function ahora({ ahora: a }, alimento) {
-  if (!a) return '';
-  const de = a.casos ?? 100, bien = Math.round((a.cobertura80 * de) / 100);
-  return a.cobertura80 < CRISIS ? ` Ojo: desde el ${fechaCorta(a.desde)}, con ${alimento} solo ${bien} de ${de}.` : ` Desde el ${fechaCorta(a.desde)}, ${bien} de ${de}.`;
+  if (!a) return ['', ''];
+  const bien = Math.round((a.cobertura80 * a.casos) / 100), desde = ` Desde el ${fechaCorta(a.desde)},`;
+  return a.cobertura80 < CRISIS ? ['', `${desde} con ${alimento}, solo ${bien} de ${a.casos}: tómelo con cuidado.`] : [`${desde} ${bien} de ${a.casos}.`, ''];
 }
-/** Lo que viene, en tres partes: qué se hizo, cuánto acierta y qué pasó después. ``motivo``: por qué no hay, si no hay. */
+/** Lo que viene, en tres partes: qué se hizo y cuánto acierta, si ahora le va mal y qué pasó después. ``motivo``: por qué no hay, si no hay. */
 export function loQueViene(p, motivo, alimento) {
   if (!p) return [`Sin pronóstico. ${motivo ? sube(conFechas(motivo)).replace(/\.?$/, '.') : 'Todavía ninguno pasó su prueba.'}`, '', ''];
-  const { paso, acierto } = p, hizo = p.clase === 'simple' ? 'Todavía no hay un modelo aprobado. Este rango supone que el precio se queda como está.' : 'Según el modelo.';
-  return [`${hizo} En la prueba, ${Math.round(acierto.cobertura80)} de cada 100 precios cayeron en la franja.`, ahora(acierto, alimento), paso ? ` El precio del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro de' : 'se salió de'} este rango.` : ''];
+  const { paso, acierto } = p, [bien, mal] = ahora(acierto, alimento), hizo = p.clase === 'simple' ? 'Todavía no hay un modelo aprobado. Este rango supone que el precio se queda como está.' : 'Según el modelo.';
+  return [`${hizo} En la prueba, ${Math.round(acierto.cobertura80)} de cada 100 precios cayeron en la franja${(p.rangos ?? []).includes(50) ? ' ancha' : ''}.${bien}`, mal, paso ? ` El precio del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro de' : 'se salió de'} este rango.` : ''];
 }

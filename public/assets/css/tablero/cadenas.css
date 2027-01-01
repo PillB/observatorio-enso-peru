@@ -7,6 +7,15 @@
 [data-subpestana=cadenas] .cad-mandos small { font-weight: 400; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cad-panel { position: relative; gap: 0.4rem; }
 
+/* Hoy: el rojo es de las vías cortadas y de nada más en esta pantalla. */
+[data-subpestana=cadenas] .cad-aviso { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.35rem 0.7rem; border-left: 4px solid var(--alert); border-radius: 4px; background: var(--alert-bg); font-size: 0.95rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cad-senal { flex: none; width: 1.25em; height: 1.25em; margin-left: 0.25em; vertical-align: -0.25em; }
+[data-subpestana=cadenas] .cad-aviso .cad-senal { margin: 0; }
+[data-subpestana=cadenas] .cad-triangulo { fill: var(--alert); stroke: var(--bg-elev); stroke-width: 1.5; stroke-linejoin: round; }
+[data-subpestana=cadenas] .cad-exclama { fill: none; stroke: var(--bg-elev); stroke-width: 2; stroke-linecap: round; }
+[data-subpestana=cadenas] .cad-placa { fill: var(--alert); stroke: var(--bg-elev); stroke-width: 1.5; stroke-linejoin: round; }
+[data-subpestana=cadenas] .cad-pais .cad-triangulo { stroke-width: 4; }
+
 [data-subpestana=cadenas] .cad-pregunta { font-size: 0.95rem; font-weight: 600; color: var(--fg-2); white-space: normal; }
 [data-subpestana=cadenas] .cad-respuesta { font-size: clamp(1.15rem, 0.9rem + 1vw, 1.8rem); line-height: 1.2; text-wrap: balance; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cad-segunda { color: var(--fg-2); font-size: 0.95rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
@@ -110,6 +119,7 @@
 [data-subpestana=cadenas] .cad-punto-ya { stroke-linecap: square; stroke: var(--brand); }
 
 [data-subpestana=cadenas] .cad-datos summary { min-height: 24px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+[data-subpestana=cadenas] .cad-datos :is(h3, ul) { font-size: 0.88rem; margin: 0.6rem 0 0.3rem; max-width: 90ch; }
 [data-subpestana=cadenas] .cad-datos p { font-size: 0.88rem; margin: 0.4rem 0; max-width: 70ch; }
 [data-subpestana=cadenas] .cad-tabla { font-variant-numeric: tabular-nums; }
 
@@ -155,3 +165,10 @@
   [data-subpestana=cadenas] .cad-rotulo { flex-direction: column; }
   [data-subpestana=cadenas] .cad-viene { grid-column: 2; }
 }
+/* En el último paso de la historia las compuertas se cierran una vez; quien pide menos movimiento las encuentra cerradas. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-subpestana=cadenas] .cad-contando .cad-placa { transform-box: fill-box; transform-origin: 50% 0; animation: cad-cierra 0.7s cubic-bezier(0.3, 0, 0.2, 1) both; }
+  [data-subpestana=cadenas] .cad-contando .cad-compuerta :not(.cad-placa) { animation: cad-aparece 0.3s 0.55s both; }
+}
+@keyframes cad-cierra { from { transform: scaleY(0); } }
+@keyframes cad-aparece { from { opacity: 0; } }
