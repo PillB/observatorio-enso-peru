@@ -3,8 +3,9 @@ import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { lista } from '../publico/alimentos-modelo.js';
 import { loQueHacen } from './adapta.js';
-import { CLASES, enCorto, enSiglas, fue, loUltimo, pregunta, seEspera, segun, suAno, titular } from './arrastre-dice.js';
+import { CLASES, deQuienEs, enCorto, entera, fue, loUltimo, pregunta, quienEs, quienesLoCalculan, seEspera, segun, suAno, titular } from './arrastre-dice.js';
 import { aparte, suCadena } from './arrastre-modelo.js';
+import { mesDe } from './chacra-dice.js';
 import { claveDeTomas, columnas, entradas, historia, medidas, tubos, velo } from './arrastre-vistas.js';
 
 /** Tocar la caja que ya está puesta la suelta. */
@@ -13,15 +14,20 @@ export const alTocarCaja = (e, id, pinta) => { e.dura = { ...e.dura, caja: e.dur
 const clase = (f) => html`<small class="arr-clase">(${CLASES[f.clase]})</small>`;
 /** Cada frase una vez, con las cajas que nombra: una flecha que sale de dos es una sola frase. */
 const frases = (m, l, otra) => [...new Set(l.map((f) => f.una))].map((x) => ({ x, son: lista(l.filter((f) => f.una === x).map((f) => enCorto(m.cajas.get(f[otra])))) }));
-const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> ${x.texto} ${clase(x)}</li>`)}</ul></div>` : '');
+const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> ${entera(x.texto)} ${clase(x)}</li>`)}</ul></div>` : '');
 /** Lo que calcula una misma fuente si dura más. Va su frase entera: a la cifra sola se le cae con qué más cuenta. */
-const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="1">${d.dice} Lo calcula ${enSiglas(d.central.quien)}.</p>` : '');
-const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p data-desde="1">${x.dice}</p>`; return x ? html`<p data-desde="1">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que[0].toLowerCase()}${x.que.slice(1)}.</p>` : ''; };
-const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="1">Mejoraría ${c.vuelve.map((v, i) => html`${i ? '; ' : ''}<strong>${v.dice}</strong>${segun(v)}`)}.</p>` : '');
+const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="1">${entera(d.dice)} Lo calcula ${quienEs(d.central.quien)}.</p>` : '');
+const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p data-desde="1">${entera(x.dice)}</p>`; return x ? html`<p data-desde="1">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que[0].toLowerCase()}${x.que.slice(1)}.</p>` : ''; };
+/** Cuándo mejoraría. De un precio, eso es que sube menos: «mejoraría» se leía como que iba a costar menos. */
+const DE_PRECIOS = /inflación/;
+const vuelta = (v, i) => html`${i ? '; ' : ''}${DE_PRECIOS.test(v.dice) ? html`<strong>Desde ${mesDe(v.desde)}</strong>, todo subiría más despacio` : html`${i ? '' : 'Mejoraría '}<strong>${v.dice}</strong>`}${segun(v)}`;
+const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="1">${c.vuelve.map(vuelta)}.</p>` : '');
+/** De quién son las cifras: al lado de su unidad si todas son de uno, y si no, debajo. */
+const suUnidad = (c, tomas) => [c.unidad, tomas ? `según ${quienEs((c.esperado ?? c.antes).quien)}` : ''].filter(Boolean).join(', ');
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
-  const dibujo = c.partes?.length > 1 ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice && c.id !== 'pbi' ? html`<p data-desde="1">${c.dice}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
+  const tomas = c.partes?.length > 1, dibujo = tomas ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre} <small>${suUnidad(c, tomas)}</small></h3>${dibujo}${tomas ? '' : html`<p class="tb-nota" data-desde="1">Las cifras: ${deQuienEs(c)}.</p>`}${c.dice && c.id !== 'pbi' ? html`<p data-desde="1">${entera(c.dice)}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */
@@ -30,7 +36,9 @@ const lasQueHay = (m) => COMO.map(([son, dibujo]) => [dibujo, son.filter((x) => 
 /** Lo que dice cómo está dibujada una caja, si hay alguna así. */
 const LAS_CAJAS = [['de-otros-anos', 'solo cifras de otros años', (c) => !c.esperado && !c.afuera], ['afuera', 'no viene de El Niño', (c) => c.afuera]];
 const susCajas = (m) => LAS_CAJAS.filter(([, , asi]) => [...m.cajas.values()].some(asi));
-const clave = (m) => html`<p class="cad-clave arr-clave" data-desde="1">${[...lasQueHay(m), ['medida', 'más grueso, más le quita a la economía'], ...susCajas(m)].map(([id, dice]) => html`<span><i class="arr-i-${id}"></i>${dice}</span>`)}</p>`;
+/** Una línea de la clave es la misma línea del dibujo. */
+const linea = ([id, dice]) => html`<span class="arr-de-linea"><svg viewBox="0 0 34 8" aria-hidden="true"><path class="arr-tubo arr-${id}" d="M0 4H34"/></svg>${dice}</span>`;
+const clave = (m) => html`<p class="cad-clave arr-clave" data-desde="1">${lasQueHay(m).map(linea)}<span class="arr-de-linea"><i class="arr-i-medida"></i>más grueso, más le quita a la economía</span>${susCajas(m).map(([id, dice]) => html`<span><i class="arr-i-${id}"></i>${dice}</span>`)}</p>`;
 
 // --- La tabla y las fuentes -------------------------------------------------------------------------------------------------
 
@@ -43,10 +51,12 @@ function fuentes(m, c) {
   const de = (l) => new Map(l.filter(Boolean).map((x) => [x.url, x.quien])), suyas = de(c.fuentes), todas = de([...m.cajas.values()].flatMap((x) => x.fuentes).concat(m.flechas));
   return html`<p class="tb-nota" data-desde="1">Fuentes: ${[...suyas].map(([url, quien], i) => html`${i ? '; ' : ''}${enlace(url, quien)}`)}${todas.size > suyas.size ? `, y ${todas.size - suyas.size} más en la tabla` : ''}.</p>`;
 }
-const elBoton = ({ corre }, quieto) => (quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver la cadena entera' : '▶ Ver cómo baja'}</button>`);
+/** Debajo del titular, de quién es cada una de sus cifras. Sin lo que se espera, quiénes publicaron lo demás. */
+const suAutor = (m) => { const c = m.cajas.get('pbi'), dice = c?.esperado ? quienesLoCalculan(c) : m.quienes; return dice ? html`<p class="arr-quienes" data-desde="1">${dice}.</p>` : ''; };
+const elBoton = ({ corre }, quieto) => (quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver la cadena entera' : '▶ Ver paso a paso'}</button>`);
 export function pagina(e, mide) {
   const m = e.arrastre, puesta = m.cajas.has(e.dura.caja) ? e.dura.caja : null, c = m.cajas.get(puesta ?? 'pbi') ?? [...m.cajas.values()].at(-1), va = puesta ? suCadena(m, puesta) : null, k = { ...mide, ...medidas(m, mide) };
-  return html`<section class="tb-panel cad-panel arr-panel${mide.ancha ? ' arr-echada' : ''}"><div class="cad-dice"><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1">${titular(m)}</p><p class="cad-segunda" data-desde="1">${loUltimo(m)}</p>${m.quienes ? html`<p class="arr-quienes" data-desde="1">${m.quienes}.</p>` : ''}</div>
-    <div class="arr-maquina" data-alto="${Math.round(k.alto)}">${tubos(m, k, va)}${columnas(m, k, puesta, va)}${velo(e.dura, m.columnas.length, k)}${elBoton(e.dura, mide.quieto)}</div>${clave(m)}
+  return html`<section class="tb-panel cad-panel arr-panel${mide.ancha ? ' arr-echada' : ''}"><div class="cad-dice"><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1">${titular(m)}</p><p class="cad-segunda" data-desde="1">${loUltimo(m)}</p>${suAutor(m)}</div>
+    ${clave(m)}<div class="arr-maquina" data-alto="${Math.round(k.alto)}">${tubos(m, k, va)}${columnas(m, k, puesta, va)}${velo(e.dura, m.columnas.length, k)}${elBoton(e.dura, mide.quieto)}</div>
     ${deCerca(m, c, k)}</section>${m.hacen ? loQueHacen(m.hacen, puesta && c) : ''}<details class="cad-datos"><summary>La tabla y sus fuentes</summary>${tabla(m)}</details>${fuentes(m, c)}`;
 }

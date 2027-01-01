@@ -914,7 +914,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-ahora { stroke: var(--fg); stroke-width: 2; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .dur-pasa { fill: var(--cha-calor); }
 [data-subpestana=cadenas] .dur-celda { opacity: var(--dur-celda, 1); } /* la cifra va encima: en oscuro, el naranja más apagado la deja leer */
-[data-subpestana=cadenas] .dur-caro { fill: var(--pue-sube); }
+[data-subpestana=cadenas] .dur-caro { fill: var(--fg-2); } /* lo que ya pasó va en gris, como en la otra mitad */
 [data-subpestana=cadenas] .dur-barato { fill: var(--cad-vidrio); }
 [data-subpestana=cadenas] :is(.dur-frase, .dur-calido) { font-size: 0.9rem; }
 /* Cuántos meses seguidos: lo que ya pasó, lleno; lo que sería, claro; los más largos, en gris. */
@@ -930,7 +930,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-nada { fill: var(--fg-2); }
 [data-subpestana=cadenas] .cad-clave .dur-c-pasa { background: var(--cha-calor); }
 [data-subpestana=cadenas] .dur-ahora { fill: var(--fg); }
-[data-subpestana=cadenas] :is(.dur-panel, .arr-panel) .cad-segunda strong { margin: 0; }
+[data-subpestana=cadenas] :is(.dur-panel, .arr-panel) .cad-segunda strong { margin: 0; font-size: inherit; } /* lo grande es solo el titular */
 [data-subpestana=cadenas]:not([data-ancha]) .dur-con { display: none; }
 [data-subpestana=cadenas]:not([data-ancha]) .dur-cifra { font-size: 0.74rem; letter-spacing: -0.03em; }
 [data-subpestana=cadenas] p.dur-quien small { display: inline; }
@@ -957,8 +957,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-otros { margin-top: 0.8rem; }
 [data-subpestana=cadenas] .dur-dos { display: grid; gap: 1rem 2rem; }
 [data-subpestana=cadenas][data-ancha] .dur-dos { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
-[data-subpestana=cadenas] .dur-otros h3 { margin: 0.3rem 0; font-size: 0.95rem; }
-[data-subpestana=cadenas] .dur-otros h3 small { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; }
+[data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 { margin: 0.3rem 0; font-size: 0.95rem; }
+[data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 small { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; }
 [data-subpestana=cadenas] .dur-varas li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 6rem; align-items: center; gap: 0 0.6rem; }
 [data-subpestana=cadenas] .dur-cuando { font-size: 0.85rem; line-height: 1.2; }
 [data-subpestana=cadenas] .dur-cuando b { font-weight: 600; } [data-subpestana=cadenas] .dur-cuando small { display: block; color: var(--fg-2); font-size: 0.76rem; }
@@ -971,6 +971,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-lados i { font-style: normal; }
 [data-subpestana=cadenas][data-ancha] .dur-alimento > button { grid-row: span 2; }
 [data-subpestana=cadenas][data-ancha] .dur-entonces { grid-column: 3; }
+[data-subpestana=cadenas] .dur-llueve { padding-top: 0.4rem; border-top: 1px solid var(--cad-vidrio); } [data-subpestana=cadenas] .dur-llueve h3 { margin: 0.2rem 0; font-size: 0.95rem; } [data-subpestana=cadenas] .dur-llueve h3 small { color: var(--fg-2); font-weight: 400; }
+[data-subpestana=cadenas] .dur-dicho { margin: 0; font-size: 0.85rem; }
 [data-subpestana=cadenas] .dur-entonces { margin: 0 0 0.25rem; color: var(--fg-2); font-size: 0.8rem; }
 [data-subpestana=cadenas] .dur-suyo h3 { margin: 0; font-size: 1rem; }
 [data-subpestana=cadenas] .dur-suyo p { font-size: 0.78rem; font-weight: 400; color: var(--fg-2); }
@@ -996,10 +998,9 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .arr-maquina { position: relative; height: var(--alto); display: grid; grid-auto-flow: column; grid-auto-columns: 15%; justify-content: space-between; margin: 0.3rem 0; }
 [data-subpestana=cadenas] .arr-tubos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 [data-subpestana=cadenas] .arr-tubo { fill: none; stroke: var(--arr-tubo); vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .arr-hueco { fill: none; stroke: var(--bg-elev); stroke-width: 2; vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .arr-tubo:not(.arr-medida) { stroke-width: 5; }
-[data-subpestana=cadenas] .arr-tubo.arr-lo-dice { stroke-width: 2; stroke-dasharray: 2 4; }
-[data-subpestana=cadenas] .arr-tubo.arr-van-juntos { stroke-width: 2; }
+/* Todas del mismo grueso: el grueso es lo que le quita a la economía, y una gris más gruesa se leía como más daño. */
+[data-subpestana=cadenas] .arr-tubo:not(.arr-medida) { stroke-width: 2.5; }
+[data-subpestana=cadenas] .arr-tubo.arr-estudio { stroke-dasharray: 11 4; } [data-subpestana=cadenas] .arr-tubo.arr-van-juntos { stroke-dasharray: 11 4 2 4; } [data-subpestana=cadenas] .arr-tubo.arr-lo-dice { stroke-dasharray: 2 4; }
 [data-subpestana=cadenas] .arr-c-otros { stroke: var(--arr-otros); }
 [data-subpestana=cadenas] .arr-rotulo { fill: var(--fg-2); font-size: 0.74rem; }
 [data-subpestana=cadenas] .arr-quienes { color: var(--fg-2); font-size: 0.85rem; }
@@ -1038,7 +1039,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .arr-cerca h3 small { color: var(--fg-2); font-weight: 400; }
 [data-subpestana=cadenas] .arr-echada .arr-cerca { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 [data-subpestana=cadenas] .arr-echada .arr-cerca:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
-[data-subpestana=cadenas] .arr-historia li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .arr-historia li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); align-items: center; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .arr-flechas { display: grid; gap: 0.25rem; }
 /* Cómo se adapta el campo: agricultores a un lado y empresas al otro, con lo que cuesta cambiar en el medio. */
 [data-subpestana=cadenas] .adp-panel { margin-top: 0.8rem; font-size: 0.88rem; }
@@ -1060,14 +1061,12 @@ body.tb [data-subpestana=cadenas] :is(.arr-caja small, .arr-clase, .arr-cerca h3
 [data-subpestana=cadenas] .arr-entradas span { grid-column: 1 / -1; color: var(--fg-2); font-size: 0.82rem; }
 [data-subpestana=cadenas] .arr-f-campo { fill: var(--arr-campo); } [data-subpestana=cadenas] .arr-f-pesca { fill: var(--arr-pesca); } [data-subpestana=cadenas] .arr-f-fabricas { fill: var(--arr-fabricas); } [data-subpestana=cadenas] .arr-f-otros { fill: var(--arr-otros); }
 [data-subpestana=cadenas] .cad-clave .arr-i-campo { background: var(--arr-campo); } [data-subpestana=cadenas] .cad-clave .arr-i-pesca { background: var(--arr-pesca); } [data-subpestana=cadenas] .cad-clave .arr-i-fabricas { background: var(--arr-fabricas); } [data-subpestana=cadenas] .cad-clave .arr-i-otros { background: var(--arr-otros); }
-[data-subpestana=cadenas] .cad-clave :is(.arr-i-medido, .arr-i-cuenta, .arr-i-van-juntos, .arr-i-estudio, .arr-i-lo-dice, .arr-i-medida) { width: 1.8rem; height: 5px; border-radius: 0; background: var(--arr-tubo); vertical-align: 0.2rem; }
-[data-subpestana=cadenas] .cad-clave .arr-i-estudio { box-sizing: border-box; height: 6px; border: solid var(--arr-tubo); border-width: 2px 0; background: none; vertical-align: 0.15rem; }
-[data-subpestana=cadenas] .cad-clave .arr-i-van-juntos { height: 2px; border: 0; vertical-align: 0.28rem; }
-[data-subpestana=cadenas] .cad-clave .arr-i-lo-dice { height: 0; border: 0; border-top: 2px dotted var(--arr-tubo); background: none; }
+[data-subpestana=cadenas] .arr-de-linea svg { width: 34px; height: 8px; margin-right: 0.35rem; }
 [data-subpestana=cadenas] .cad-clave :is(.arr-i-de-otros-anos, .arr-i-afuera) { box-sizing: border-box; width: 1.2rem; height: 0.8rem; border: 1px solid var(--cad-vidrio); border-radius: 3px; background: var(--arr-gris); }
 [data-subpestana=cadenas] .cad-clave .arr-i-afuera { border-style: dashed; }
-[data-subpestana=cadenas] .cad-clave .arr-i-medida { height: 9px; background: linear-gradient(90deg, var(--arr-campo) 33%, var(--arr-pesca) 33% 66%, var(--arr-fabricas) 66%); }
-/* En un teléfono la cadena baja: una fila por columna, y las cifras van en la caja que se toca. */
+[data-subpestana=cadenas] .cad-clave .arr-i-medida { width: 1.8rem; height: 9px; border-radius: 0; background: linear-gradient(90deg, var(--arr-campo) 33%, var(--arr-pesca) 33% 66%, var(--arr-fabricas) 66%); }
+/* En un teléfono la cadena baja: una fila por columna, y las cifras van en la caja que se toca. El botón va debajo: encima tapaba la primera. */
+[data-subpestana=cadenas] .arr-panel:not(.arr-echada) .arr-maquina > button { top: calc(100% + 0.4rem); max-width: none; } [data-subpestana=cadenas]:not([data-angosta]) .arr-panel:not(.arr-echada) .arr-maquina:has(> button) { margin-bottom: 3.4rem; }
 [data-subpestana=cadenas] :where(.arr-panel:not(.arr-echada)) .arr-maquina { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: 3.3rem; justify-content: stretch; align-content: space-between; }
 [data-subpestana=cadenas] :where(.arr-panel:not(.arr-echada)) .arr-columna { flex-direction: row; }
 [data-subpestana=cadenas] :where(.arr-panel:not(.arr-echada)) .arr-caja { width: 18.6%; height: 3.3rem; padding: 0.15rem; text-align: center; }
@@ -1078,6 +1077,7 @@ body.tb [data-subpestana=cadenas] :is(.arr-caja small, .arr-clase, .arr-cerca h3
 /* Con la letra al doble en un teléfono no hay sitio para los tubos: quedan las cajas en lista, y al tocar una se lee de dónde le llega y a dónde lleva. */
 [data-subpestana=cadenas][data-angosta] .arr-maquina { display: grid; grid-auto-rows: auto; gap: 0.3rem; height: auto; }
 [data-subpestana=cadenas][data-angosta] .arr-maquina > :is(button, svg), [data-subpestana=cadenas][data-angosta] .arr-paso { display: none; }
+[data-subpestana=cadenas][data-angosta] .arr-de-linea { display: none; } /* en la lista no hay líneas */
 [data-subpestana=cadenas][data-angosta] .arr-columna { flex-direction: column; gap: 0.3rem; }
 [data-subpestana=cadenas][data-angosta] .arr-columna .arr-caja { width: 100%; height: auto; min-height: 44px; text-align: left; }
 [data-subpestana=cadenas][data-angosta] .arr-columna .arr-caja strong { font-size: 0.9rem; }

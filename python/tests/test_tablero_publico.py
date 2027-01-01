@@ -684,11 +684,16 @@ def test_del_mar_a_la_gente_cumple_la_vara_y_al_tocar_una_caja_se_prende_su_cami
     page.locator(".arr-caja.arr-lejos").first.wait_for()
     assert [pesca.get_attribute("aria-pressed"), page.evaluate("document.activeElement.dataset.caja"), page.locator(".arr-otras h3").inner_text().split()[0]] == ["true", "pesca", "Pesca"]
     assert [page.locator(f"[data-caja={x}].arr-lejos").count() for x in ("caminos", "mar")] == [1, 0]
+    page.get_by_role("button", name="Siembras y cosechas", exact=True).click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/nino" and page.locator(".dur-panel").count() == 1
+
+
+@pytest.mark.browser
+def test_al_tocar_una_caja_se_marca_lo_que_le_toca_de_como_se_adapta_el_campo(abre):
+    page, _, _ = abre("#/publico/cadenas/nino/arrastre", ids=None, rama=rama_con_arrastre)
     assert page.locator(".adp-suyo").count() == 0
     page.locator("[data-caja=agroexport]").click()
     assert [x.split(" Un gremio")[0] for x in page.locator(".adp-suyo").all_inner_texts()] == ["Según su gremio, ya cosecharon."]
-    page.get_by_role("button", name="Siembras y cosechas", exact=True).click()
-    assert page.evaluate("location.hash") == "#/publico/cadenas/nino" and page.locator(".dur-panel").count() == 1
 
 
 @pytest.mark.browser

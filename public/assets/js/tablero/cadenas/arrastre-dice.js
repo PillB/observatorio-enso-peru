@@ -1,7 +1,8 @@
 // Las frases de «Lo que arrastra El Niño». Las cifras y lo que dice cada flecha vienen del documento, con su fuente; aquí solo se juntan. Lo que se espera va en condicional.
 import { html } from '../../lib/dom.js';
-import { fmtNumber } from '../../lib/format.js';
-import { suRango, susCifras } from './arrastre-modelo.js';
+import { MES_CORTO, fmtNumber } from '../../lib/format.js';
+import { lista } from '../publico/alimentos-modelo.js';
+import { suHistoria, suRango, susCifras } from './arrastre-modelo.js';
 import { mesDe } from './chacra-dice.js';
 
 /** Cuántas letras caben en un renglón de una caja. */
@@ -18,37 +19,59 @@ export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánt
 export const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
 const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
-const conMas = ({ valor, masDe: mas }) => `${mas ? 'más de ' : ''}${num(valor)}`;
+/** Lo que dice cuánto sube o baja algo lleva su signo siempre: «13,2 y después más de 10» se leía como que la comida iba a costar menos. */
+const CAMBIA = / en 12 meses|^puntos de la población|^% contra /;
+const conSigno = (v, unidad) => `${v > 0 && CAMBIA.test(unidad ?? '') ? '+' : ''}${num(v)}`;
+const conMas = ({ valor, masDe: mas, unidad }) => `${mas ? 'más de ' : ''}${conSigno(valor, unidad)}`;
 /** «de −1,2 a −1,7»: del que menos al que más. Si uno baja y otro sube, del que baja al que sube. */
-const entre = ([a, b]) => { const [x, y] = a * b < 0 ? [Math.min(a, b), Math.max(a, b)] : [a, b]; return `de ${num(x)} a ${num(y)}`; };
+const entre = ([a, b], unidad) => { const [x, y] = a * b < 0 ? [Math.min(a, b), Math.max(a, b)] : [a, b]; return `de ${conSigno(x, unidad)} a ${conSigno(y, unidad)}`; };
 /** Lo que se espera: una cifra o, si hay más de una fuente o la fuente da un rango, de cuánto a cuánto. */
 export function seEspera(c) {
   const [a, b] = suRango(c);
-  return a === b ? conMas(c.esperado) : c.esperado.masDe ? `de ${num(a)} a más de ${num(b)}` : entre([a, b]);
+  return a === b ? conMas({ ...c.esperado, unidad: c.unidad }) : c.esperado.masDe ? `de ${conSigno(a, c.unidad)} a más de ${conSigno(b, c.unidad)}` : entre([a, b], c.unidad);
 }
 export const fue = (x) => conMas(x);
 const DE_TODO_EL_ANO = /en el año/;
-/** De qué año es una cifra, o de qué mes si es la última que se contó: el que nombra su fuente o, si habla de dos, el evento o los dos. */
+const suMes = (t) => (t === 'verano' ? t : MES_CORTO.find((_, i) => mesDe(`2000-${String(i + 1).padStart(2, '0')}`) === t));
+/** «enero y febrero de 2027» es «ene y feb 2027»: puesta solo como «2027», la cifra de dos meses se leía como la de todo el año. */
+function deUnosMeses(cuando) {
+  const [, a, y, b, ano] = cuando.match(/^(\p{L}+)(?: (a|y) (\p{L}+))? de (\d{4})/u) ?? [], desde = suMes(a), hasta = suMes(b);
+  return desde ? `${desde}${hasta ? ` ${y} ${hasta}` : ''} ${ano}` : null;
+}
+/** De cuándo es una cifra: el año o los meses que nombra su fuente, el mes si es la última que se contó o, si habla de dos años, el evento o los dos. */
 export function suAno({ cuando, evento, mes, unidad }) {
   if (mes) return DE_TODO_EL_ANO.test(unidad) ? mes.slice(0, 4) : `${mesDe(mes).slice(0, 3)} ${mes.slice(0, 4)}`;
   const l = [...new Set(cuando.match(/\d{4}/g) ?? [])];
-  return l.length === 1 ? l[0] : evento ?? l.map((x, i) => (i ? x.slice(2) : x)).join('-');
+  return l.length === 1 ? deUnosMeses(cuando) ?? l[0] : evento ?? l.map((x, i) => (i ? x.slice(2) : x)).join('-');
 }
 /** Las cifras de una frase, sin los años: «1,2 y 1,7». */
 const CIFRAS = /(\d+,\d+(?: (?:y|a) \d+,\d+)?)/;
 /** Lo primero que se lee es la frase de la economía tal como se firmó: trae los dos años de este El Niño, y con uno solo parecería que cuesta menos que el de 1998. Sin esa caja, de qué se habla. */
 export function titular(m) {
   const { dice } = m.cajas.get('pbi') ?? {};
-  return dice ? dice.split(CIFRAS).map((x, i) => (i % 2 ? html`<strong>${x}</strong>` : x)) : 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.';
+  return dice ? entera(dice).split(CIFRAS).map((x, i) => (i % 2 ? html`<strong>${x}</strong>` : x)) : 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.';
 }
-const LA = /^(Universidad|Sociedad|FAO|Organización|Cámara)/, EL = /^(Instituto|Ministerio|Banco|Fondo|Consejo|Observatorio)/;
+const LA = /^(Universidad|Sociedad|FAO|Organización|Cámara)/, EL = /^(Instituto|Ministerio|Banco|Fondo|Consejo|Observatorio|CDC|[A-ZÑ]{4,}$)/;
 const conSuArticulo = (q) => (LA.test(q) ? `la ${q}` : EL.test(q) ? `el ${q}` : q);
-/** «el IPE», «el ENFEN», «la Universidad de Lima»: quién lo dice, sin el documento ni el diario en que salió. */
-export function enSiglas(quien) {
-  const sigla = quien.match(/\(([A-ZÑ]{2,})\)/)?.[1] ?? quien.match(/^([A-ZÑ]{4,})\b/)?.[1];
-  return sigla ? `el ${sigla}` : conSuArticulo(quien.split(',')[0]);
+/** Una misma casa firma de tres maneras, y con dos nombres parecerían dos. */
+const EL_BANCO = /BCRP|^Banco Central/;
+/** «el Banco Central», «el Instituto Peruano de Economía», «la Universidad de Lima»: quién lo dice, con su nombre y sin el documento ni el diario en que salió. */
+export const quienEs = (quien) => { const [q] = quien.split(','); return EL_BANCO.test(q) ? 'el Banco Central' : conSuArticulo(q.replace(/ \([^)]*\)/, '')); };
+export const segun = ({ dice, quien }) => (dice.includes('según') ? '' : `, según ${quienEs(quien)}`);
+/** De quién es cada cifra de lo que se espera: «1,2 lo calcula el Banco Central; 1,7, BBVA Research». El titular junta varias en un «entre». */
+export function quienesLoCalculan({ esperado: x, otrosEsperado: otros }) {
+  const l = [x, ...otros].map((o) => ({ v: num(Math.abs(o.valor)), quien: quienEs(o.quien) }));
+  return html`${l.map(({ v, quien }, i) => html`${i ? '; ' : ''}<b>${v}</b>${i ? ',' : ' lo calcula'} ${quien}`)}`;
 }
-export const segun = ({ dice, quien }) => (dice.includes('según') ? '' : `, según ${enSiglas(quien)}`);
+/** De quién es cada cifra de una caja: cada quien una vez, con sus años. */
+export function deQuienEs(c) {
+  const suyos = new Map(), l = c.soloFrase ? [c.esperado, c.ultimo, c.antes].filter(Boolean) : suHistoria(c).concat(c.otrosEsperado).filter((x) => x.quien).reverse();
+  for (const x of l) suyos.set(quienEs(x.quien), new Set([...(suyos.get(quienEs(x.quien)) ?? []), suAno(x)]));
+  return [...suyos].map(([quien, anos]) => `${lista([...anos])}, ${quien}`).join('; ');
+}
+const SIN_CORTAR = /(\d) (?=%|\d{3}(?!\d))/g;
+/** Una frase del documento, tal cual, sin que el renglón separe «3» de «%» ni «249» de «952». */
+export const entera = (t) => t.replace(SIN_CORTAR, '$1\u00a0');
 /** Lo último en recuperarse, de las que tienen quién lo diga. */
 export function loUltimo(m) {
   const [x] = [...m.cajas.values()].filter((c) => c.columna > 0).flatMap((c) => c.vuelve.map((v) => ({ c, v }))).sort((p, q) => q.v.desde.localeCompare(p.v.desde));
@@ -56,5 +79,6 @@ export function loUltimo(m) {
 }
 /** Cómo se sabe lo que dice una flecha. */
 export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'alguien lo dice, sin contarlo' };
-/** Una caja entera, para quien no ve el dibujo. */
-export const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, c.unidad].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? seEspera(c) : fue(x)}`)].join('; '));
+/** Lo que no se lee en una caja porque no cabe: sin dibujo, con sus cifras; con él, su nombre o su unidad si van cortados. */
+export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && unidadCorta(c) === c.unidad ? '' : `. ${c.nombre}${c.unidad ? `, ${c.unidad}` : ''}`);
+const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, c.unidad].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? seEspera(c) : fue(x)}`)].join('; '));

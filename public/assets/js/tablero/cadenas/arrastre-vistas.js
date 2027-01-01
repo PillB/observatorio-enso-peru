@@ -2,7 +2,7 @@
 // Un tubo no dice cuánto pasa, salvo los que entran a la economía: esos van a la medida de los puntos que le quitan, y con color.
 import { html } from '../../lib/dom.js';
 import { esPaso, sitios, suHistoria, suRango, susCifras } from './arrastre-modelo.js';
-import { deViva, enCorto, fue, seEspera, suAno, unidadCorta } from './arrastre-dice.js';
+import { enCorto, entera, fue, loQueNoSeLee, seEspera, suAno, unidadCorta } from './arrastre-dice.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
 /** Lo que mide cada cosa, en letras. ``caja``: a lo ancho de su columna; ``fondo``: hacia donde avanza la cadena. */
@@ -32,7 +32,7 @@ const loQueEntra = (m) => { const c = m.cajas.get('pbi'), ano = c?.esperado && s
 function tubo({ f, l, parado }, { pon, punta, cuenta, va }) {
   const parte = cuenta?.[PARTE[`${f.de}>${f.a}`]], clase = `arr-tubo arr-${f.clase.replace(' ', '-')} ${parte ? `arr-c-${PARTE[`${f.de}>${f.a}`]}` : ''} ${va && !va.flechas.has(f) ? 'arr-lejos' : ''}`, d = trazo(l, pon);
   const con = f.clase !== 'van juntos';
-  return { dibujo: parte ? html`<path class="${clase} arr-medida" d="${d}" stroke-width="${n1(parte * PUNTO)}"/>` : html`<path class="${clase}" d="${d}"/>${f.clase === 'estudio' ? html`<path class="arr-hueco" d="${d}"/>` : ''}`, cabeza: con && !parte ? punta(l, parado, clase) : '' };
+  return { dibujo: parte ? html`<path class="${clase} arr-medida" d="${d}" stroke-width="${n1(parte * PUNTO)}"/>` : html`<path class="${clase}" d="${d}"/>`, cabeza: con && !parte ? punta(l, parado, clase) : '' };
 }
 /** Lo que le quitan a la economía los demás sectores, que no son una caja: un tubo corto que entra por arriba. Sin él, lo que entra no suma lo que dice la caja. */
 function loDemas(cuenta, donde, { ancha, alto, lejos }) {
@@ -65,12 +65,12 @@ function cifras(c) {
 const suEstado = (c) => [c.esperado ? '' : 'arr-de-otros-anos', c.afuera ? 'arr-afuera' : ''].join(' ');
 /** Lo que lleva escrito una caja en una pantalla ancha: su frase y lo último contado, o sus cifras con su unidad. Con tres renglones, la unidad va al lado del nombre. */
 function loEscrito(c) {
-  if (c.soloFrase) return html`<small class="arr-frase">${c.dice}</small>${c.ultimo ? html`<span class="arr-cifras"><span><i>${suAno(c.ultimo)}</i> ${fue(c.ultimo)}</span></span>` : ''}`;
+  if (c.soloFrase) return html`<small class="arr-frase">${entera(c.dice)}</small>${c.ultimo ? html`<span class="arr-cifras"><span><i>${suAno(c.ultimo)}</i> ${fue(c.ultimo)}</span></span>` : ''}`;
   return susCifras(c).length ? html`${c.otroAno ? '' : html`<small>${unidadCorta(c)}</small>`}${cifras(c)}` : '';
 }
 export function caja(c, { ancha, puesta, va }) {
   const lejos = va && !va.cajas.has(c.id);
-  return html`<button type="button" class="arr-caja ${COLOR[c.id] ? `arr-de-${COLOR[c.id]}` : ''} ${lejos ? 'arr-lejos' : ''} ${suEstado(c)}" data-caja="${c.id}" aria-pressed="${String(puesta === c.id)}" aria-label="${enCorto(c, !ancha)}. ${deViva(c)}"><strong>${enCorto(c, !ancha)}${ancha && c.otroAno ? html` <small>${unidadCorta(c)}</small>` : ''}</strong>${ancha ? loEscrito(c) : ''}</button>`;
+  return html`<button type="button" class="arr-caja ${COLOR[c.id] ? `arr-de-${COLOR[c.id]}` : ''} ${lejos ? 'arr-lejos' : ''} ${suEstado(c)}" data-caja="${c.id}" aria-pressed="${String(puesta === c.id)}"><strong>${enCorto(c, !ancha)}${ancha && c.otroAno ? html` <small>${unidadCorta(c)}</small>` : ''}</strong>${ancha ? loEscrito(c) : ''}<span class="visually-hidden">${loQueNoSeLee(c, ancha)}</span></button>`;
 }
 export const columnas = (m, mide, puesta, va) => m.columnas.map(({ l }) => html`<div class="arr-columna${sonPocas(l) ? ' arr-holgada' : ''}">${l.map((id) => (m.cajas.has(id) ? caja(m.cajas.get(id), { ...mide, puesta, va }) : html`<span class="arr-paso"></span>`))}</div>`);
 

@@ -234,8 +234,10 @@ const sobra = () => (ancha() ? Math.min(360, Math.max(0, innerHeight - BAJA)) : 
 const GRANDE = 24;
 /** Lo que mide un mes, en puntos: la pantalla sin los bordes ni la columna de los nombres, entre doce. Dice si un letrero cabe en su casilla. */
 const BORDES = 3.7, QUIEN = 15.5;
+/** Desde qué ancho de mes, en letras, llevan palabras las casillas: con menos, el segundo renglón de alto sobra. */
+const CON_LETRERO = 4.6;
 const suMes = () => (innerWidth - (BORDES + (ancha() ? QUIEN : 0)) * laLetra()) / 12;
-const deLoQueDura = () => { const letra = laLetra() * 0.8; return { letra, mes: suMes(), ancha: ancha(), corta: !ancha() || laLetra() > GRANDE, alto: (ancha() ? 3.2 : 5) * laLetra() + sobra() * 0.3, tubos: (ancha() ? 6 : 6.5) * laLetra() + sobra() * 0.5, fila: 1.1 * laLetra(), quieto: sinMover() }; };
+const deLoQueDura = () => { const letra = laLetra() * 0.8; return { letra, mes: suMes(), ancha: ancha(), corta: !ancha() || laLetra() > GRANDE, alto: (ancha() ? 3.2 : 5) * laLetra() + sobra() * 0.3, tubos: (ancha() ? 6 : 6.5) * laLetra() + sobra() * 0.5, fila: 1.1 * laLetra(), doble: (ancha() || suMes() > CON_LETRERO * laLetra() ? 2 : 1.1) * laLetra(), quieto: sinMover() }; };
 const enLoQueDura = (e) => html`<div class="cad-mandos">${vistas(e)}${dosMitades(e)}</div>${paginaDeLoQueDura(e, deLoQueDura())}${papel({ nombre: `El Niño en ${e.nino.ano}` })}`;
 /** La cadena va echada, hacia la derecha, mientras en cada caja quepan sus cifras: con la letra muy grande va de pie, como en un teléfono. */
 const ECHADA = 64;

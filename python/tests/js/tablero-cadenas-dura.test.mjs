@@ -16,7 +16,7 @@ const SEMBRADO = {
 /** El mismo documento con otra cosa en la tabla del ENFEN. */
 const con = (mas, calendario = DOC.calendario) => ({ duracion: [{ ...DOC.duracion[0], ...mas }], calendario });
 const hace = (doc = DOC, hoy = HOY) => M.prepara(doc, NOMBRES, hoy), m = hace();
-const MIDE = { letra: 13, ancha: true, corta: false, mes: 100, alto: 50, tubos: 90, fila: 17, quieto: true };
+const MIDE = { letra: 13, ancha: true, corta: false, mes: 100, alto: 50, tubos: 90, fila: 17, doble: 33, quieto: true };
 const ver = (camino = null, { mide = {}, alimento = 'papa', dura = {}, doc = DOC } = {}) => String(pagina({ nino: hace(doc), alimento, dura: { ...QUIETO, camino, ...dura } }, { ...MIDE, ...mide }));
 const limpio = (x) => String(x).replace(/<svg[\s\S]*?<\/svg>\s*<\/svg>/g, ' ').replace(/<[^>]+>/g, '').replace(/[\s\u00a0]+/g, ' ').trim();
 const trozo = (h, clase) => limpio(h.match(new RegExp(`<(\\w+)[^>]*class="[^"]*${clase}[^"]*"[^>]*>([\\s\\S]*?)</\\1>`))?.[2] ?? '');
@@ -28,7 +28,7 @@ test('se abre con lo que se espera; el titular dice cuándo termina y las dos po
   const dice = 'Se espera que El Niño termine entre julio y agosto, según el ENFEN. En setiembre, 38 posibilidades de 100 de que siga y 5 de que siga fuerte.';
   assert.deepEqual([null, '1998', '1983', 'largo'].map((c) => trozo(ver(c), 'cad-respuesta')), [dice, dice, dice, dice]);
   assert.match(trozo(ver(null, { doc: con({ meses: DOC.duracion[0].meses.filter((x) => x.mes < '2027-09') }) }), 'cad-respuesta'), /En agosto, 49 posibilidades de 100 de que siga y 9 de que siga fuerte\.$/);
-  assert.deepEqual(botones(ver()), [['1998', 'true', 'Lo que se espera: hasta julio o agosto · Como El Niño de 1998'], ['1983', 'false', 'Hasta noviembre · Como El Niño de 1983'], ['largo', 'false', 'El peor caso: todo 2027 · Como El Niño de 1983 y, desde setiembre, el de 2015']]);
+  assert.deepEqual(botones(ver()), [['1998', 'true', 'Lo que se espera: hasta julio o agosto · Con el calor de 1998'], ['1983', 'false', 'Hasta noviembre · Con el calor de 1983'], ['largo', 'false', 'El peor caso: todo 2027 · Con el calor de 1983 y, desde setiembre, el de 2015']]);
   for (const [, , x] of botones(ver('largo'))) assert.doesNotMatch(x, /posibilidad|de 100|fuerte/); // un número en el botón se lee como la posibilidad del botón
   assert.deepEqual(botones(ver('largo')).map(([, puesto]) => puesto), ['false', 'false', 'true']);
   assert.equal(trozo(ver(), 'cad-semana'), 'ENFEN, 30 dic Próximo comunicado: 15 ene');
@@ -45,7 +45,7 @@ test('cuál es el que se espera lo decide la fecha del ENFEN: si la mueve, la ma
 test('un comunicado que no pone mes de término: manda el último en que es más probable que siga', () => {
   const x = con({ termina: null }), h = ver(null, { doc: x });
   assert.match(trozo(h, 'cad-respuesta'), /^Lo más probable es que El Niño siga hasta julio, según el ENFEN\. En setiembre, 38 /); assert.match(h, /es más probable que siga</); assert.doesNotMatch(h, /se espera que termine/);
-  assert.deepEqual(hace(x).fin, ['2027-07', '2027-07']); assert.equal(botones(h)[0][2], 'Lo que se espera: hasta julio · Como El Niño de 1998');
+  assert.deepEqual(hace(x).fin, ['2027-07', '2027-07']); assert.equal(botones(h)[0][2], 'Lo que se espera: hasta julio · Con el calor de 1998');
 });
 
 test('el peor caso se va si ya casi no es posible, y deja de llamarse así si pasa a ser uno más', () => {
@@ -63,41 +63,48 @@ test('vencida la tabla, o sin ella, la vista no está', () => {
 
 test('lo de la papa va con lo que se espera primero y el otro camino después; sin la cuenta de un camino no se dice nada', () => {
   const espera = 'Solo por el calor, de cada 100 kg de papa que entran a Lima de setiembre a diciembre, los valles de la costa dejarían de mandar menos de 1.';
+  assert.equal(trozo(ver('largo', { alimento: 'limon' }), 'cad-segunda'), ''); // con otro alimento abierto no se habla de papa
   assert.deepEqual([null, '1983', 'largo'].map((c) => trozo(ver(c), 'cad-segunda')), [espera, `${espera} Si durara hasta noviembre, de 2 a 7.`, `${espera} Si durara todo 2027, de 3 a 12.`]);
   const [papa, ...otros] = DOC.calendario, TOPE = 'Si se repitiera 2026, de 4 a 15.', conTope = con({}, [{ ...papa, lima: { ...papa.lima, tope: { frase: TOPE } } }, ...otros]);
   for (const c of [null, '1983', 'largo']) { const [arriba, tabla] = ver(c, { doc: conTope }).split('<details'); assert.deepEqual([arriba.includes(TOPE), tabla.includes(TOPE)], [false, true]); } // no es ninguno de los caminos: va con la tabla
   const sin = con({}, [{ ...papa, lima: { ...papa.lima, da: papa.lima.da.slice(0, 2) } }, ...otros]);
   assert.deepEqual(['1983', 'largo'].map((c) => trozo(ver(c, { doc: sin }), 'cad-segunda') !== ''), [true, false]);
+  const sinLaBase = con({}, [{ ...papa, lima: { ...papa.lima, da: [null, ...papa.lima.da.slice(1)] } }, ...otros]); assert.equal(trozo(ver('1983', { doc: sinLaBase }), 'cad-segunda'), ''); // ni sin lo que se espera, que va siempre primero
 });
 
 /** Un alimento en el dibujo: lo que dice cada renglón, de arriba abajo, con el mes en que empieza, y cada casilla con cuánto lleva de anaranjado. */
 const enMeses = (x, w) => [Math.round(x / 100) + 1, Math.round((Number(x) + Number(w)) / 100)];
 function renglones(h, id) {
   const li = h.match(new RegExp(`data-cosecha="${id}"[\\s\\S]*?</li>`))[0], filas = new Map(), cajas = (clase) => [...li.matchAll(new RegExp(`class="dur-celda ${clase}" x="(\\d+)" y="([\\d.]+)" width="([\\d.]+)"`, 'g'))];
-  for (const [, x, y, t] of li.matchAll(/class="dur-cifra" x="([\d.]+)%" y="([\d.]+)"[^>]*>([^<]+)</g)) filas.set(y, [...(filas.get(y) ?? []), [(Number(x) * 12) / 100 + 0.5, t].map((v) => (typeof v === 'number' ? Math.round(v * 2) / 2 : v))]);
+  const texto = [...li.matchAll(/class="dur-cifra" x="([\d.]+)%" y="([\d.]+)"[^>]*>([^<]+)</g)].map(([, ...x]) => x), escritos = texto.flatMap(([x, y, t], i) => (t === 'calor en' ? [[x, (Number(y) + Number(texto[i + 1][1])) / 2, `calor en ${texto[i + 1][2]}`]] : texto[i - 1]?.[2] === 'calor en' ? [] : [[x, y, t]])); // en dos renglones es un solo letrero
+  for (const [x, suY, t] of escritos) { const y = Math.round(suY); filas.set(y, [...(filas.get(y) ?? []), [(Number(x) * 12) / 100 + 0.5, t].map((v) => (typeof v === 'number' ? Math.round(v * 2) / 2 : v))]); }
   const parte = (clase) => cajas(clase).map(([, x, y, w]) => [enMeses(x, 0)[0], Number(y), Math.round(Number(w) / 0.94)]);
   return { con: [...li.matchAll(/<span>([^<]+)<\/span>/g)].map(([, t]) => t), filas: [...filas.values()], pasa: parte('dur-pasa'), siempre: parte('dur-siempre'), enteras: cajas('dur-entera').map(([, x, , w]) => enMeses(x, w)), gris: [...li.matchAll(/class="dur-segun" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map(([, x, w]) => enMeses(x, w)) };
 }
 test('cada alimento lleva sus cosechas en su mes, lo que se espera arriba y el otro camino debajo; lo que depende del verano va una sola vez', () => {
   const cebolla = renglones(ver('largo'), 'cebolla'); assert.deepEqual([cebolla.con, cebolla.gris], [['lo que se espera', 'si durara todo 2027'], [[1, 6]]]);
-  assert.deepEqual(cebolla.filas, [[[7, 'poco'], [8, 'como siempre'], [9, 'poco'], [10, 'como siempre'], [11.5, 'sin calor de más']], [[7, 'una parte'], [8, 'una parte'], [9, 'una parte'], [10, 'poco'], [11, 'poco'], [12, 'una parte']]]);
-  const papa = renglones(ver('largo'), 'papa'); assert.deepEqual(papa.filas, [[[1, 'poco']], [[9, 'poco'], [10, 'poco'], [11, 'poco'], [12, 'nada de más']], [[9, 'una parte'], [10, 'una parte'], [11, 'una parte'], [12, 'una parte']]]); // la de enero ya se decidió: una sola vez, a la mitad del alto; la de enero de 2028 no cabe en este año
-  assert.deepEqual(renglones(ver(), 'papa').con, ['lo que se espera']); assert.equal(ver('largo').match(/según el calor de este verano</g).length, 2); // cebolla y tomate
+  assert.deepEqual(cebolla.filas, [[[7, 'calor en poco'], [8, 'como siempre'], [9, 'calor en poco'], [10, 'como siempre'], [11.5, 'sin calor de más']], [[7, 'calor en una parte'], [8, 'calor en una parte'], [9, 'calor en una parte'], [10, 'calor en poco'], [11, 'calor en poco'], [12, 'calor en una parte']]]);
+  const papa = renglones(ver('largo'), 'papa'); assert.deepEqual(papa.filas, [[[1, 'calor en poco']], [[9, 'calor en poco'], [10, 'calor en poco'], [11, 'calor en poco'], [12, 'nada de más']], [[9, 'calor en una parte'], [10, 'calor en una parte'], [11, 'calor en una parte'], [12, 'calor en una parte']]]); // la de enero ya se decidió: una sola vez, a la mitad del alto; la de enero de 2028 no cabe en este año
+  assert.deepEqual(renglones(ver(), 'papa').con, ['calor de más']); // con un solo renglón, su nombre es lo que cuenta
+  const gris = (h) => [...h.matchAll(/class="dur-rotulo" x="([\d.]+)%"[^>]*>sin dato</g)].map(([, x]) => Number(x)); assert.deepEqual([renglones(ver(), 'limon').gris, renglones(ver(), 'papa').gris, gris(ver())], [[[1, 8]], [[2, 8]], [33.3, 37.5]]); // en blanco se leía como que no pasaba nada
+  assert.equal(ver('largo').match(/según el calor de este verano</g).length, 2); // cebolla y tomate
 });
 
 test('cada casilla son los 100 kg enteros, y lo anaranjado es la parte que dice el documento: no se lee como lo que va a faltar', () => {
   const limon = renglones(ver(), 'limon'); assert.deepEqual([limon.enteras, limon.pasa.map(([mes, , v]) => [mes, v]), limon.siempre.map(([mes, , v]) => [mes, v])], [[[9, 9], [10, 10], [11, 11], [12, 12]], [[9, 80], [11, 10], [12, 20]], [[10, 6]]]);
-  assert.deepEqual(limon.filas, [[[9, 'casi todo'], [10, 'como siempre'], [11, 'poco'], [12, 'una parte']]]);
+  assert.deepEqual(limon.filas.flat().sort(([a], [b]) => a - b), [[9, 'calor en casi todo'], [10, 'como siempre'], [11, 'calor en poco'], [12, 'calor en una parte']]);
   assert.deepEqual([...new Set([...ver('largo').matchAll(/class="dur-celda dur-entera" x="\d+" y="[\d.]+" width="([\d.]+)"/g)].map(([, w]) => Number(w) % 100))], [94]); // la casilla entera, también la que junta varios meses
   const dibujo = ver('largo').match(/dur-alimentos[\s\S]*?<\/ul>/)[0]; assert.deepEqual([...dibujo.matchAll(/<text[^>]*>([^<]*\d[^<]*)<\/text>/g)].map(([, t]) => t), []); // las cifras van en la tabla
-  const de = (pasa, siempre = 0) => D.enPalabras({ siempre }, { pasa }); assert.deepEqual([100, 99, 75, 74, 60, 59, 40, 39, 15, 14, 1].map((v) => de(v)[0]), ['todo', 'casi todo', 'casi todo', 'la mayoría', 'la mayoría', 'la mitad', 'la mitad', 'una parte', 'una parte', 'poco', 'poco']);
-  assert.deepEqual([de(0), de(9, 9), de(9, 8), de(5, 9)], [['sin calor de más', 'nada de más'], ['como siempre'], ['poco'], ['como siempre']]);
+  const de = (pasa, siempre = 0) => D.enPalabras({ siempre }, { pasa }); assert.deepEqual([100, 99, 75, 74, 60, 59, 40, 39, 15, 14, 1].map((v) => de(v).at(-1)[0]), ['todo', 'casi todo', 'casi todo', 'la mayoría', 'la mayoría', 'la mitad', 'la mitad', 'una parte', 'una parte', 'poco', 'poco']);
+  assert.deepEqual([de(0), de(9, 9), de(9, 8), de(5, 9)], [[['sin calor de más'], ['nada de más']], [['como siempre']], [['calor en poco'], ['calor en', 'poco'], ['poco']], [['como siempre']]]);
 });
 
 test('los meses seguidos sin calor de más llevan un solo letrero; donde un letrero no cabe, no va', () => {
   const sin = (h, id) => renglones(h, id).filas.flat().filter(([, t]) => t === 'sin calor de más').map(([x]) => x), fono = { mide: { ancha: false, corta: true, mes: 27, letra: 11 } };
   assert.deepEqual([sin(ver(), 'tomate'), sin(ver(), 'cebolla'), sin(ver('largo'), 'cebolla'), sin(ver(), 'papa')], [[10], [11.5], [11.5], []]);
   assert.deepEqual([renglones(ver(null, fono), 'tomate').filas, renglones(ver(null, fono), 'cebolla').filas, renglones(ver(null, fono), 'cebolla').pasa.length], [[[[10, 'sin calor de más']]], [], 2]); // en un teléfono queda el dibujo
+  const dicho = (h) => [...h.matchAll(/class="dur-dicho" data-desde="1">([^<]*)</g)].map(([, t]) => t); assert.deepEqual(dicho(ver()), []); // ahí las casillas no llevan palabras: se dice debajo
+  assert.deepEqual(dicho(ver(null, fono)), ['Calor de más: setiembre, en casi todo; noviembre, en poco; diciembre, en una parte.', 'Calor de más: enero, en poco; setiembre, en poco; octubre, en poco; noviembre, en poco.', 'Calor de más: julio, en poco; setiembre, en poco.']); assert.match(dicho(ver('largo', fono))[0], /^Si durara todo 2027, calor de más: setiembre, en todo; octubre, en todo; noviembre, en casi todo; /);
   assert.match(ver(), /aria-label="Tomate, [^"]*diciembre, sin calor de más\./); assert.match(ver(null, fono), /aria-label="Limón, [^"]*setiembre, 80; octubre, 6;/);
 });
 
@@ -188,24 +195,24 @@ test('lo de otros años va en su propio cuadro, con sus meses y sin las rayas de
 });
 
 test('lo sembrado en otros años: cada vara dice cuánto cambió qué, las tres frases van juntas, y solo la que no toca el cero va llena', () => {
-  const conEso = (x = SEMBRADO) => ({ ...DOC, siembra: [x] }), h = ver(null, { doc: conEso() }), filas = [...h.matchAll(/<li><span class="dur-cuando">([\s\S]*?)<\/span><svg[^>]*><rect class="([\w-]+)" x="([\d.]+)%" y="25%" width="([\d.]+)%"[\s\S]*?cx="([\d.]+)%"[\s\S]*?class="dur-de-a">([^<]*)</g)].map(([, a, clase, x, w, c, t]) => [limpio(a), clase, [x, w, c].map(Number), limpio(t)]);
+  const conEso = (x = SEMBRADO) => ({ ...DOC, siembra: [x] }), h = ver(null, { doc: conEso() }), [arriba, tabla] = h.split('<details'), filas = [...h.matchAll(/<li><span class="dur-cuando">([\s\S]*?)<\/span><svg[^>]*><rect class="([\w-]+)" x="([\d.]+)%" y="25%" width="([\d.]+)%"[\s\S]*?cx="([\d.]+)%"[\s\S]*?class="dur-de-a">([^<]*)</g)].map(([, a, clase, x, w, c, t]) => [limpio(a), clase, [x, w, c].map(Number), limpio(t)]);
   assert.deepEqual(filas, [
     ['40 % menos de lluvia papa', 'dur-fue', [0, 40, 25], 'de −10 a −2 %'], ['0,5 °C más de calor papa', 'dur-pudo', [30, 25, 45], 'de −4 a +1 %'],
     ['0,5 °C más de calor cebolla, tomate y zanahoria', 'dur-pudo', [49, 31, 65], 'de 0 a +6 %'], ['Papa 60 % más cara papa', 'dur-pudo', [45, 30, 60], 'de −1 a +5 %']]);
-  assert.match(limpio(h), /Qué se sembró de ejemplo cifra oficial de lo sembrado[\s\S]*Con poca lluvia, menos\. Con calor, no se ve\. Con precio, igual\./); assert.match(h, /data-desde="2">Con poca lluvia, menos\. Con calor, no se ve\. Con precio, igual\.</); assert.match(h, /Campañas 2000-01 a 2024-25\. <a[^>]*>Siembras de ejemplo</);
+  assert.match(limpio(arriba), /Qué se sembró de ejemplo Con poca lluvia, menos\. Con calor, no se ve\. Con precio, igual\./); assert.match(tabla, /class="dur-varas"/); assert.doesNotMatch(arriba, /dur-vara/); // las varas, con la tabla assert.match(h, /data-desde="2">Con poca lluvia, menos\. Con calor, no se ve\. Con precio, igual\.</); assert.match(h, /Campañas 2000-01 a 2024-25\. <a[^>]*>Siembras de ejemplo</);
   const sinNada = con({ caminos: DOC.duracion[0].caminos.map(({ caro, ...c }) => c) }), hay = (x, hoy) => String(pagina({ nino: hace(x, hoy), alimento: 'papa', dura: QUIETO }, MIDE)).includes('dur-sembrado');
   assert.deepEqual([hay(conEso()), hay(conEso({ ...SEMBRADO, vence: HOY })), hay(conEso({ ...SEMBRADO, vence: '2026-12-31' })), ver(null, { doc: sinNada }).includes('dur-otros'), hay({ ...sinNada, siembra: [SEMBRADO] })], [true, true, false, false, true]);
 });
 
-test('la lluvia de los lugares del limón va al lado de la de un año usual, con la misma vara, y no dice que le haga daño', () => {
-  const dos = (h) => [...h.matchAll(/<p class="dur-quien" data-desde="1">(Lluvia fuerte|En un año usual) [\s\S]*?aria-label="([^"]*)"/g)].map(([, quien, dice]) => [quien, dice.split('; ').slice(0, 5).join('; ')]);
+test('la lluvia de los lugares del limón va debajo de sus cosechas, al lado de la de un año usual y con la misma vara, y no dice que le haga daño', () => {
+  const dos = (h) => [...h.matchAll(/<p class="dur-quien" data-desde="1">(Si llueve [^<]*|En un año usual)<[\s\S]*?aria-label="([^"]*)"/g)].map(([, quien, dice]) => [quien, dice.split('; ').slice(0, 5).join('; ')]);
   const fuerza = (h) => [...h.matchAll(/<rect class="dur-celda dur-fresca" fill-opacity="([\d.]+)"/g)].map(([, v]) => Number(v)).slice(-24), limon = { alimento: 'limon' };
-  assert.deepEqual(dos(ver(null, limon)), [['Lluvia fuerte', 'enero, 90; febrero, 80; marzo, 70; abril, 60; mayo, 0'], ['En un año usual', 'enero, 10; febrero, 30; marzo, 20; abril, 5; mayo, 0']]);
+  assert.deepEqual(dos(ver(null, limon)), [['Si llueve como en 1998', 'enero, 90; febrero, 80; marzo, 70; abril, 60; mayo, 0'], ['En un año usual', 'enero, 10; febrero, 30; marzo, 20; abril, 5; mayo, 0']]);
   assert.deepEqual(dos(ver('1983', limon)).map(([, x]) => x), ['enero, 50; febrero, 60; marzo, 70; abril, 80; mayo, 90', 'enero, 10; febrero, 30; marzo, 20; abril, 5; mayo, 0']); // el año usual no cambia con el camino
   assert.deepEqual([0, 1, 12, 13].map((i) => fuerza(ver('largo', limon))[i]), [0.39, 0.46, 0.11, 0.25]);
-  const suya = (h) => limpio([...h.matchAll(/<p class="dur-que-es" data-desde="1">([^<]*)</g)][1][1]);
-  assert.equal(suya(ver(null, limon)), 'De cada 100 kg de limón de ese mes, cuántos vendrían de donde caen 25 mm o más en una semana, si lloviera como en 1998, y cuántos en un año usual:'); assert.match(suya(ver('1983', limon)), /si lloviera como en 1983, y cuántos/);
-  assert.match(ver(null, limon), /Lluvia de ejemplo</); assert.doesNotMatch(ver(), /Lluvia fuerte|Lluvia de ejemplo|NaN/); // la papa no la trae
+  const [arriba, tabla] = ver(null, limon).split('<details'); assert.match(limpio(arriba), /Limón de donde llueve fuerte De cada 100 kg que se cosechan ese mes:/); assert.ok(arriba.indexOf('dur-llueve') > arriba.indexOf('dur-alimentos'));
+  assert.deepEqual([arriba, tabla].map((x) => /25\u00a0mm/.test(x)), [false, true]); assert.match(limpio(tabla), /Limón de donde llueve fuerte: de donde caen 25 mm o más en una semana\./); // cuánto es «fuerte» va con la tabla
+  assert.match(ver(null, limon), /Lluvia de ejemplo</); assert.doesNotMatch(ver(), /dur-llueve|Lluvia de ejemplo|NaN/); // la papa no la trae
 });
 
 test('cuántos meses seguidos llevaría cálido el mar, al lado de los que más duraron: con la frase firmada entera, y se va si no viene', () => {

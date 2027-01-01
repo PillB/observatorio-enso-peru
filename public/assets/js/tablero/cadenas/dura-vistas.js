@@ -3,8 +3,9 @@
 import { html } from '../../lib/dom.js';
 import { MES_CORTO } from '../../lib/format.js';
 import { conMas, mesDe } from './chacra-dice.js';
-import { deViva, enElBoton, enPalabras, entonces, laTablaDeViva, siDurara, suLargo } from './dura-dice.js';
+import { deViva, enElBoton, enPalabras, enUnaLinea, entonces, laTablaDeViva, siDurara, suLargo } from './dura-dice.js';
 import { deMas, enElEje, hastaDonde, seguidos, suParte, suPasa } from './dura-modelo.js';
+import { entera } from './arrastre-dice.js';
 import { banda } from './viaje-vistas.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString(), n2 = (v) => (Math.round(v * 100) / 100).toString();
@@ -117,6 +118,14 @@ function delVerano(f, c, { letra, corta }, alto) {
     rotulos: l.filter((z) => z.hasta - z.desde >= CABE[corta ? 'corta' : 'larga']).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">${corta ? 'según este verano' : 'según el calor de este verano'}</text>`),
   };
 }
+/** Los meses de los que no hay cuenta: en blanco se leían como que no pasa nada, o como que no hay cosecha. */
+function sinDato(f, { letra }, alto) {
+  const l = seguidos(f.cosechas, (s) => !s);
+  return {
+    dibujo: l.map((z) => html`<rect class="dur-segun" x="${z.desde * MES + 3}" y="2" width="${(z.hasta - z.desde) * MES - 6}" height="${n1(alto - 4)}"/>`),
+    rotulos: l.filter((z) => z.hasta - z.desde >= CABE.larga).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">sin dato</text>`),
+  };
+}
 /** Los meses seguidos sin calor de más van en una sola casilla; los demás, cada uno en la suya. */
 function juntos(hay) {
   const l = [];
@@ -125,20 +134,21 @@ function juntos(hay) {
 }
 /** Lo ancho de una letra, contra su alto, para saber si un letrero cabe en su casilla; en la que no cabe queda el dibujo. */
 const LETRA = 0.55;
-const cabe = (t, n, { letra, mes }) => t.length * letra * LETRA <= n * mes - 6;
+/** ``t``: sus renglones. Caben a lo ancho, y uno sobre otro en lo alto de la casilla. */
+const RENGLON = 1.1, cabe = (t, n, { letra, mes, alto }) => t.length * letra * RENGLON <= alto && t.every((x) => x.length * letra * LETRA <= n * mes - 6);
 /** Una casilla por cosecha, y es siempre la de 100 kg entera: lo verde viene de otros lugares y lo anaranjado, de donde haría calor de más. Con una cifra suelta se leía que eso iba a faltar. ``cuales``: las que van en este renglón. */
 function renglon(f, c, cuales, { y, alto, ...mide }) {
   const hay = juntos(f.cosechas.map((s, i) => ({ s, i, x: s && suParte(f, s, c) })).filter(({ s, x }) => x && cuales(s))), caja = (clase, z, parte) => html`<rect class="dur-celda ${clase}" x="${z.desde * MES + 3}" y="${n1(y + 2)}" width="${n1(((z.hasta - z.desde) * MES - 6) * parte)}" height="${n1(alto - 4)}"/>`;
   return {
     dibujo: hay.map((z) => html`${caja('dur-entera', z, 1)}${z.x.pasa ? caja(deMas(z.s, z.x) ? 'dur-pasa' : 'dur-siempre', z, z.x.pasa / 100) : ''}`),
-    rotulos: hay.map((z) => { const t = enPalabras(z.s, z.x).find((x) => cabe(x, z.hasta - z.desde, mide)); return t ? html`<text class="dur-cifra" x="${en((z.desde + z.hasta) / 2)}" y="${n1(y + alto / 2 + mide.letra * 0.35)}" text-anchor="middle">${t}</text>` : ''; }),
+    rotulos: hay.map((z) => { const t = enPalabras(z.s, z.x).find((x) => cabe(x, z.hasta - z.desde, { ...mide, alto })) ?? []; return t.map((x, k) => html`<text class="dur-cifra" x="${en((z.desde + z.hasta) / 2)}" y="${n1(y + alto / 2 + mide.letra * (0.35 + (k - (t.length - 1) / 2) * RENGLON))}" text-anchor="middle">${x}</text>`); }),
   };
 }
-/** Un alimento: cada cosecha con lo que se espera y, debajo y con la misma letra, con el camino elegido. */
+/** Un alimento: cada cosecha con lo que se espera y, debajo y con la misma letra, con el camino elegido. ``doble``: lo que mide un renglón cuando van dos, para que en los dos quepa «calor en casi todo». */
 export function cosechas(m, f, c, va, mide, puesto) {
-  const l = c.base ? [c] : [m.base, c], alto = 2 * mide.fila, suyo = (k) => ({ ...mide, y: k * mide.fila, alto: mide.fila }), entero = { ...mide, y: 0, alto };
-  const r = [delVerano(f, c, mide, alto), renglon(f, c, (s) => s.decidida, entero), ...l.map((x, k) => renglon(f, x, (s) => !s.decidida, l.length > 1 ? suyo(k) : entero))]; // lo que ya se decidió es uno solo
-  return html`<li class="dur-alimento"><button type="button" class="dur-quien" data-cosecha="${f.alimento}" aria-pressed="${String(f === puesto)}">${f.nombre}</button><span class="dur-con" aria-hidden="true">${l.map((x) => html`<span>${siDurara(m, x).replace(/^Con /, '').toLowerCase()}</span>`)}</span><div>${franja(m, va, alto, r.map((x) => x.dibujo), { rotulos: r.map((x) => x.rotulos), dice: l.map((x) => deViva(m, f, x)).join(' ') })}</div>${entonces(f) ? html`<p class="dur-entonces" data-desde="1">${entonces(f)}</p>` : ''}</li>`;
+  const l = c.base ? [c] : [m.base, c], fila = c.base ? mide.fila : mide.doble, alto = 2 * fila, suyo = (k) => ({ ...mide, y: k * fila, alto: fila }), entero = { ...mide, y: 0, alto };
+  const r = [sinDato(f, mide, alto), delVerano(f, c, mide, alto), renglon(f, c, (s) => s.decidida, entero), ...l.map((x, k) => renglon(f, x, (s) => !s.decidida, l.length > 1 ? suyo(k) : entero))]; // lo que ya se decidió es uno solo
+  return html`<li class="dur-alimento"><button type="button" class="dur-quien" data-cosecha="${f.alimento}" aria-pressed="${String(f === puesto)}">${f.nombre}</button><span class="dur-con" aria-hidden="true">${c.base ? html`<span>calor de más</span>` : l.map((x) => html`<span>${siDurara(m, x).replace(/^Con /, '').toLowerCase()}</span>`)}</span><div>${franja(m, va, alto, r.map((x) => x.dibujo), { rotulos: r.map((x) => x.rotulos), dice: l.map((x) => deViva(m, f, x)).join(' ') })}</div>${!mide.ancha && enUnaLinea(m, f, c) ? html`<p class="dur-dicho" data-desde="1">${enUnaLinea(m, f, c)}</p>` : ''}${entonces(f) ? html`<p class="dur-entonces" data-desde="1">${entonces(f)}</p>` : ''}</li>`;
 }
 
 // --- Cuántos meses seguidos --------------------------------------------------------------------------------------------------------
@@ -149,7 +159,7 @@ const vara = ([dice, n, clase], ya, todo) => html`<li><span>${dice}</span><svg a
 export function cuantoDuraria({ calido: c, ano }) {
   if (!c) return '';
   const suyos = c.siAcaba.map((x) => x.meses), l = [['Los más largos desde 1950', [c.masLargos.meses], 'dur-otro'], suyos.length && [`Si acaba en ${c.siAcaba.map((x) => mesDe(x.mes)).join(' o ')}`, suyos, 'dur-seria'], c.siSigue && [`Si llegara a ${mesDe(c.siSigue.mes)} de ${ano}`, [c.siSigue.meses], 'dur-seria']].filter(Boolean), todo = Math.max(...l.flatMap(([, n]) => n));
-  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido</h3><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="1">${c.dice}</p></div>`;
+  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido</h3><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="1">${entera(c.dice)}</p></div>`;
 }
 
 // --- Los caminos -------------------------------------------------------------------------------------------------------------------

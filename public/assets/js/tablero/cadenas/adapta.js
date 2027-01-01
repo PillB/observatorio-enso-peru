@@ -2,7 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
-import { conArticulo } from './arrastre-dice.js';
+import { conArticulo, entera } from './arrastre-dice.js';
 
 const QUIENES = [['agricultores', 'Agricultores'], ['empresas', 'Empresas']];
 /** En este orden. Lo que cuesta cambiar se lee hasta con el mínimo de texto: ahí está la diferencia entre unos y otras. */
@@ -10,8 +10,8 @@ const GRUPOS = [['haciendo', 'Lo que ya hacen', 2], ['cuesta', 'Lo que cuesta ca
 
 /** Las cifras de la frase, sin los años. */
 const CIFRA = /(\d{1,3}(?:[ \u00a0]\d{3})+(?!\d)|\d+(?:,\d+)?)((?:[ \u00a0]%)?)/g, ANO = /^(?:19|20)\d{2}$/;
-function conSusCifras(t) {
-  const l = [];
+function conSusCifras(dice) {
+  const l = [], t = entera(dice);
   let va = 0;
   for (const x of t.matchAll(CIFRA)) if (!ANO.test(x[0])) { l.push(t.slice(va, x.index), html`<strong>${x[0]}</strong>`); va = x.index + x[0].length; }
   return [...l, t.slice(va)];
