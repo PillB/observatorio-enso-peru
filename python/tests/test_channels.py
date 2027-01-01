@@ -2037,13 +2037,13 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     base = "-m browser --site-dir=../public"
     assert _args_navegador("observatory.yml") == '-m "nucleo and browser" --site-dir=../public'
     assert _args_navegador("despues-de-publicar.yml") == f"{base} --junitxml=test-results/navegador.xml"
-    # El PR parte la suite en dos trabajos (recorridos y accesibilidad) y pide diagnóstico por prueba: lo que agrega
+    # El PR reparte la suite entre varios equipos (test_ci_gate.py mira que no falte ninguna prueba) y pide diagnóstico: lo que agrega
     # solo elige pruebas o informa, nunca cambia el entorno (ni navegadores, ni imagen, ni letras).
     pr = _args_navegador("ci.yml")
     assert pr.startswith(base), pr
-    extra = [t for t in pr[len(base):].split() if t != "\\"]
+    extra = [t for t in pr[len(base):].replace("--parte=${{ matrix.parte }}/3", "").split() if t != "\\"]
     assert set(extra) <= {"-vv", "--durations=30", "-o", "faulthandler_timeout=120",
-                          "--junitxml=test-results/browser.xml", '"${selection[@]}"'}, extra
+                          "--junitxml=test-results/browser.xml"}, extra
 
 
 def test_the_browser_script_brings_the_wide_letter():
