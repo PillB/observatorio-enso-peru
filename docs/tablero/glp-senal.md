@@ -90,7 +90,8 @@ La lista puede empezar de nuevo el 1 de enero, con el mismo nombre o con otro. S
 La regla necesita saber qué días registró **cada grifo**. Las cuentas por provincia no lo dicen: con las mismas cuentas de diciembre y
 la misma lista de enero, la respuesta puede ser la contraria. Por eso este enero queda sin señal, y para el siguiente hay dos caminos:
 
-1. **Si OSINERGMIN deja en línea la lista del año anterior,** leer el final de las dos. La regla es la misma.
+1. **Si OSINERGMIN deja en línea la lista del año anterior,** leer el final de las dos. La regla es la misma. No se cuenta con eso: el 1 de enero de
+   2027, a las 7:25 de la mañana, la dirección de siempre quedó vacía.
 2. **Si no la deja,** una regla distinta, que solo use cuentas: cuántos grifos registraron en dos días seguidos frente a la mediana de los
    28 días anteriores, menos lo que bajó el resto del país. **No está probada** y el programa no la aplica.
 
