@@ -49,3 +49,7 @@ el código de la página. Se eligió rehacerlo: 112 semanas.
 **Después, el mismo día.** El hilo de alimentos halló que el 30 de diciembre un mercado de Lima no había reportado y seis alimentos contaban como 0 toneladas (#580). La foto se rehízo con ese código: cambian
 «Alimentos que llegan menos» y el ingreso en los periodos que terminan el 30, y 7 de las 112 semanas. Ningún nivel cambia; en «Alimentos que llegan menos», el cambio alto baja de 60 a 50 % en un mes y de 40 a 30 % en un año. `tools/alimentos_historia.py` funciona con `main` y con la #580:
 `test_un_mercado_que_no_reporto_el_sabado_cuenta_hasta_su_ultimo_dia_y_no_como_cero`. Además, dos fichas de antes decían que el Tablero no las muestra, y la página de alimentos sí las muestra.
+
+**El 1 de enero.** El precio al por mayor en Lima pasa a promediarse con las toneladas de cada variedad en 2025 (#603), y la foto se rehízo con ese código, con los datos hasta el 30 de diciembre. En «La mayor alza al por mayor
+en Lima» cambian las cifras de los cuatro periodos, los cortes de nivel (de 66 y 96 % a 73 y 99 %) y el cambio medio en un año (de 30 a 40 puntos). En las otras fichas se mueven algunas cifras de «Último mes» y de «Hoy», porque el
+código de ahora junta dos días más, y ningún corte: `cada ficha de alimentos dice de dónde sale y qué discutir, y su color usa los mismos cortes que su nivel propuesto`.

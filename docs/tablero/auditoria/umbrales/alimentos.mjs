@@ -66,9 +66,9 @@ function semanal(h) {
       corte: corte('baja', [-4, -11], 'Sale de dos años de semanas: 1 de cada 4 bajó 4 % o más y 1 de cada 20, 11 % o más.'),
       exactitud: exac('exacto', 'Es lo que registran los mercados mayoristas al entrar cada camión. No cuenta lo que se vende fuera de ellos.') }),
     de('alimentos-mayor-alza', { nombre: 'La mayor alza al por mayor en Lima', que: 'El alimento básico que más subió de precio en los mercados mayoristas de Lima', unidad: '%',
-      escala: 'Porcentaje de alza del alimento que más subió, que cambia de una semana a otra.', alcance: 'Solo los mercados mayoristas de Lima.', evid: { p: ['Se compara el precio promedio de las mismas variedades en los dos tramos, y se toma la mayor alza.', 'Lima informa casi a diario: un salto aparece aquí antes que en las otras ciudades.'] },
+      escala: 'Porcentaje de alza del alimento que más subió, que cambia de una semana a otra.', alcance: 'Solo los mercados mayoristas de Lima.', evid: { p: ['Se compara el precio promedio de las mismas variedades en los dos tramos, y se toma la mayor alza. Cada variedad cuenta según las toneladas que entraron a Lima en 2025.', 'Lima informa casi a diario: un salto aparece aquí antes que en las otras ciudades.'] },
       enlaces: [ALPS, FAO], dano: sin(`Un solo alimento que salta es común, sobre todo el limón. ${OTROS}`),
-      corte: corte('sube', [66, 96], 'Sale de dos años de semanas: siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas.'),
+      corte: corte('sube', [73, 99], 'Sale de dos años de semanas: siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas.'),
       exactitud: exac('exacto', 'Es el precio que registran los mercados mayoristas de Lima.') }),
   ];
 }
