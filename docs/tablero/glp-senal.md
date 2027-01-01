@@ -22,7 +22,7 @@ señal cuenta cuántos grifos que registraban seguido callaron.
 | ¿Dónde? | Unas 15 provincias. En las demás hay menos de 12 grifos con GLP y no se compara |
 | ¿De cuándo? | De ayer o de anteayer. La fecha de los datos se ve siempre |
 | ¿Y si falta en todo el país? | **No lo ve.** Compara cada provincia con las demás. Si callan grifos en todo el país, la señal se esconde y dice por qué |
-| ¿«Ninguna señal» quiere decir que hay gas? | No. Quiere decir que no callaron más grifos que en el resto del país |
+| ¿«Ninguna provincia revisada se aparta del resto del país» quiere decir que hay gas? | No. Quiere decir que en ninguna callaron muchos más grifos que en el resto: la diferencia no llegó a 25 puntos |
 | ¿Por qué más puede callar un grifo? | Un feriado, una falla del registro o un cierre. Por eso se dice «posible» |
 
 ## La regla
@@ -80,7 +80,7 @@ son grifos por provincia y día. Con ellas la señal sale desde el primer día.
 La lista puede empezar de nuevo el 1 de enero, con el mismo nombre o con otro. Sin 28 días atrás no hay con qué comparar:
 
 * Mientras lo último que se juzgó tenga cuatro días o menos, se muestra eso, con su fecha.
-* Después dice «Aún faltan datos de GLP vehicular» y desde qué día sale la señal: el 29 de enero. **Nunca** «ninguna señal».
+* Después dice «Aún faltan datos de GLP vehicular» y desde qué día sale la señal: el 29 de enero. **Nunca** «Ninguna provincia revisada se aparta…».
 * Si la lista del año nuevo tiene otro nombre, el programa lo busca en la página de OSINERGMIN, en el mismo servidor.
 
 Para juzgar enero antes, con la lista de 2026 guardada en una computadora:

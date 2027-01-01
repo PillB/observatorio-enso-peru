@@ -122,8 +122,20 @@ def test_sin_dato_lo_dice_y_el_combustible_sigue(browser, sitio, senal, dice):  
     ctx, page = _abre(browser, sitio, senal)
     s = page.locator(".tb-glp", has_text=dice)
     s.wait_for()
-    assert "Sin datos de GLP vehicular" in s.inner_text() and "Ninguna señal" not in s.inner_text() and "Arequipa" not in s.inner_text()
+    assert "Sin datos de GLP vehicular" in s.inner_text() and "Ninguna provincia" not in s.inner_text() and "Arequipa" not in s.inner_text()
     assert page.locator(".tb-lugares-t").count() >= 1
+    ctx.close()
+
+
+@pytest.mark.parametrize("tamano", TAMANOS)
+def test_sin_senal_dice_que_se_comparo_y_no_que_hay_gas(browser, sitio, tamano):  # noqa: F811
+    nada = {**DOC, "provincias": [{**p, "posible": False} for p in DOC["provincias"]], "dias": [{**d, "posibles": []} for d in DOC["dias"]]}
+    ctx, page = _abre(browser, sitio, lambda r: r.fulfill(json=nada), viewport=TAMANOS[tamano])
+    s = page.locator(".tb-glp", has_text="Ninguna provincia revisada se aparta del resto del país (28 dic y 29 dic)")
+    s.wait_for()
+    assert "ninguna provincia se apartó" in s.inner_text() and not re.search("señal en|normal|abastecid|Posible", s.inner_text())
+    assert page.evaluate(DE_LADO) == []
+    _captura(page, f"{tamano}-sin-senal")
     ctx.close()
 
 

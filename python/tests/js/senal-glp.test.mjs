@@ -44,10 +44,11 @@ test('con el texto más corto, lo que falta se sigue diciendo', () => {
   assert.match(conEsencial(con({ estado: 'sin_historia', datosHasta: null, desde: '2027-01-29', provincias: [], pais: null })), /Aún faltan datos de GLP vehicular: la señal sale desde el 29 ene 2027\./);
 });
 
-test('ninguna señal nunca se dice como que hay gas', () => {
+test('sin señal se dice qué se comparó, y nunca que hay gas', () => {
   const t = dice(sinSenal());
-  assert.match(t, /Ninguna señal en 13 provincias revisadas \(28 dic y 29 dic\)\. Señal nuestra, no oficial\. Cuenta qué grifos registraron su precio, no cuánto GLP queda\./);
-  assert.doesNotMatch(t, /Posible desabastecimiento|sin desabastecimiento|normal|abastecid/i);
+  assert.match(t, /Ninguna provincia revisada se aparta del resto del país \(28 dic y 29 dic\)\. Señal nuestra, no oficial\. Cuenta qué grifos registraron su precio, no cuánto GLP queda\./);
+  assert.match(t, /13 provincias revisadas de 196/);
+  assert.doesNotMatch(t, /Posible desabastecimiento|sin desabastecimiento|normal|abastecid|ninguna señal/i);
 });
 
 test('los datos valen cuatro días; al quinto la señal se esconde con su motivo', () => {
@@ -76,7 +77,7 @@ test('cada motivo del contrato tiene su frase, y ninguno muestra provincias', ()
   assert.equal(new Set(frases).size, ocultos.length);
   for (const t of frases) {
     assert.match(t, /Sin datos de GLP vehicular: .+ \(30 dic, 21:26\)\./);
-    assert.doesNotMatch(t, /Posible|Ninguna señal|no se pudo usar/);
+    assert.doesNotMatch(t, /Posible|Ninguna|no se pudo usar/);
   }
 });
 
@@ -89,10 +90,10 @@ test('si la última lectura falló, se muestra lo de antes y se dice por qué', 
   assert.doesNotMatch(dice(EJEMPLO), /falló/);
 });
 
-test('en enero, con la lista nueva: aún faltan datos, que no es ninguna señal', () => {
+test('en enero, con la lista nueva: aún faltan datos, y no se dice nada de ninguna provincia', () => {
   const t = dice(con({ estado: 'sin_historia', datosHasta: null, desde: '2027-01-29', provincias: [], pais: null }), Date.parse('2027-01-06T15:00:00Z'));
   assert.match(t, /Aún faltan datos de GLP vehicular: la señal sale desde el 29 ene 2027\. Cada día se compara con los 28 anteriores/);
-  assert.doesNotMatch(t, /Ninguna señal|Posible/);
+  assert.doesNotMatch(t, /Ninguna|Posible/);
 });
 
 test('mientras llega, si no llega, si es de otra versión o si viene mal armado: lo dice y no inventa', () => {
@@ -139,8 +140,8 @@ test('sus clases no son de nadie más: «tb-junto» ya era de la leyenda y le co
 test('la historia separa los días con señal de los que no se pudieron revisar', () => {
   const dias = [{ dia: '2026-12-27', juzgadas: null, posibles: [] }, { dia: '2026-12-28', juzgadas: 15, posibles: ['2301'] }, { dia: '2026-12-29', juzgadas: 15, posibles: [] }];
   const t = dice(con({ dias }));
-  assert.match(t, /Últimos 3 días: 1 con señal, 1 sin datos 28 dic 2026: Tacna Sin datos: 1 día/);
-  assert.match(dice(con({ dias: dias.slice(2) })), /Últimos 1 días: ninguno con señal/);
+  assert.match(t, /Últimos 3 días: 1 con señal, 1 día sin datos 28 dic 2026: Tacna Sin datos: 1 día/);
+  assert.match(dice(con({ dias: dias.slice(2) })), /Últimos 1 días: ninguna provincia se apartó/);
 });
 
 test('«e» delante de Ica y de Ilo, «y» en lo demás', () => {

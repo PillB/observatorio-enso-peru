@@ -79,7 +79,8 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
 - **No ve un desabastecimiento de todo el país.** Compara cada provincia con las demás. Si callan grifos en todo el país, la señal se
   esconde, y no distingue si falló el registro o si falta GLP. Uno nacional que callara a menos de la cuarta parte de los grifos no la
   esconde.
-- «Ninguna señal» no quiere decir que haya GLP: dice que no callaron más grifos que en el resto del país.
+- «Ninguna provincia revisada se aparta del resto del país» no quiere decir que haya GLP: dice que en ninguna callaron muchos más grifos que en el
+  resto.
 - Un grifo puede callar por un feriado, una falla del registro o un cierre. Por eso se dice «posible».
 - No mira balones, gasolina ni diésel. Revisa unas 15 provincias; en las demás hay menos de 12 grifos con GLP.
 - Cómo se calcula, de dónde sale y cómo se apaga: [glp-senal.md](glp-senal.md).

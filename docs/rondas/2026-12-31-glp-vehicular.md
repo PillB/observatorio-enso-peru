@@ -16,7 +16,7 @@
 
 ## Decision red team
 
-1. «Ninguna señal» se lee como «hay gas». Fixed: con cualquier nivel de texto, el renglón siguiente dice que se cuentan precios registrados y no cuánto GLP queda, y ninguna pantalla dice «abastecido» ni «normal» (`senal-glp.test.mjs`).
+1. «Ninguna señal» se lee como «hay gas». Fixed: la pantalla dice qué se comparó, «Ninguna provincia revisada se aparta del resto del país»; con cualquier nivel de texto, el renglón siguiente dice que se cuentan precios registrados y no cuánto GLP queda, y ninguna pantalla dice «abastecido» ni «normal» (`senal-glp.test.mjs`).
 2. Un desabastecimiento en todo el país no se ve y la señal sale tranquila. Fixed: si callan grifos en todo el país, se esconde y dice por qué (`test_glp_senal.py`). Gap: uno nacional que callara a menos de la cuarta parte de los grifos no la esconde, y la pantalla ya no lo dice. Trade-off T934.
 3. Un día de feriado da una alarma falsa. Fixed: compara con el resto del país, que también tuvo feriado. Gap: un feriado de una sola provincia no se distingue; por eso dice «posible».
 4. Se publica un dato personal. Fixed: el documento no admite ningún campo de más y se busca cada dato inventado en todo lo que sale (`test_glp_privacidad.py`).
@@ -38,6 +38,6 @@
 | T995 | 2026-12-31 | Tras un «no» de OSINERGMIN se espera siete días | Si fue un tropiezo de un día, se pierde una semana | Insistir ante una negativa es peor | Si ocurre |
 | T996 | 2026-12-31 | No se comparte la bajada con los precios de combustible (#501) | El mismo servidor recibe tres lecturas al día: dos de su Excel y una de esta lista | El Excel de ese flujo no trae los días que registró cada grifo | Si OSINERGMIN publica un archivo por día |
 | T997 | 2026-12-31 | El mapa del Tablero no se vuelve a copiar en este PR | El mapa no muestra el bloque nuevo hasta la próxima copia | Copiarlo pide un navegador que aquí no había; no cambia ningún lugar, se suma al detalle de combustible | En el próximo PR que lo copie |
-| T934 | 2027-01-01 | La pantalla no dice que la señal no ve un desabastecimiento de todo el país | Si faltara GLP en casi todo el país y callaran menos de la cuarta parte de los grifos, se leería «ninguna señal» sin esa advertencia al lado | Es la regla del propietario para todo el Tablero: los límites van en `limites-y-pendientes.md`. El renglón que dice qué se cuenta se queda | En febrero de 2027, con los registros de enero |
+| T934 | 2027-01-01 | La pantalla no dice que la señal no ve un desabastecimiento de todo el país | Si faltara GLP en casi todo el país y callaran menos de la cuarta parte de los grifos, se leería «Ninguna provincia revisada se aparta del resto del país», que es cierto, sin advertir que falta en todos lados | Es la regla del propietario para todo el Tablero: los límites van en `limites-y-pendientes.md`. El renglón que dice qué se cuenta se queda | En febrero de 2027, con los registros de enero |
 
 Not reviewed by DOM, DSV, UXA, PRL, QRE.

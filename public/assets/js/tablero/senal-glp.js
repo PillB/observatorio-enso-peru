@@ -1,6 +1,6 @@
 // La señal de posible desabastecimiento de GLP vehicular por provincia, a prueba (docs/tablero/glp-senal.md). Solo dibuja el documento
-// que arma ``python -m enso.tablero.glp``. No es un nivel: no lleva color y no entra a ningún aviso, mensaje ni resumen. «Ninguna señal»
-// nunca se dice como «hay gas», y lo que falta o quedó viejo se dice con su motivo. Lo que no ve va en docs/tablero/limites-y-pendientes.md.
+// que arma ``python -m enso.tablero.glp``. No es un nivel: no lleva color y no entra a ningún aviso, mensaje ni resumen. Sin señal se dice
+// qué se comparó, nunca «hay gas» ni «ninguna señal», y lo que falta o quedó viejo se dice con su motivo. Lo que no ve va en docs/tablero/limites-y-pendientes.md.
 import { html } from '../lib/dom.js';
 import { n } from './capas.js';
 import { conPrueba } from './en-prueba.js';
@@ -40,14 +40,14 @@ const uno = (p) => html`<li><strong>${nombre(p.ubigeo)}:</strong> ${p.sin2} de $
 
 function dice(doc) {
   const alarma = doc.provincias.filter((p) => p.posible), hasta = doc.datosHasta, dos = `${fechaCorta(sumaDias(hasta, -1))} y ${fechaCorta(hasta)}`;
-  if (!alarma.length) return html`<p class="tb-glp-dice" data-desde="1"><strong>Ninguna señal en ${n(doc.provincias.length, 'provincia revisada', 'provincias revisadas')}</strong> (${dos}).</p>`;
+  if (!alarma.length) return html`<p class="tb-glp-dice" data-desde="1"><strong>Ninguna provincia revisada se aparta del resto del país</strong> (${dos}).</p>`;
   return html`<p class="tb-glp-dice" data-desde="1"><strong>Posible desabastecimiento en ${juntos(alarma.map((p) => nombre(p.ubigeo)))}</strong> (${dos}).</p><ul>${alarma.map(uno)}</ul>`;
 }
 
 /** Los días con señal de las últimas dos semanas, y cuántos no se pudieron revisar: un hueco no es un día sin señal. */
 function historia(dias) {
   const con = dias.filter((d) => d.posibles.length).reverse(), sin = dias.filter((d) => d.juzgadas === null).length;
-  return html`<details class="tb-resto"><summary>Últimos ${dias.length} días: ${con.length ? n(con.length, 'con señal', 'con señal') : 'ninguno con señal'}${sin ? `, ${sin} sin datos` : ''}</summary>
+  return html`<details class="tb-resto"><summary>Últimos ${dias.length} días: ${con.length ? n(con.length, 'con señal', 'con señal') : 'ninguna provincia se apartó'}${sin ? `, ${n(sin, 'día', 'días')} sin datos` : ''}</summary>
     <ul>${con.map((d) => html`<li>${elDia(d.dia)}: ${juntos(d.posibles.map(nombre))}</li>`)}${sin ? html`<li>Sin datos: ${n(sin, 'día', 'días')}</li>` : ''}</ul></details>`;
 }
 
