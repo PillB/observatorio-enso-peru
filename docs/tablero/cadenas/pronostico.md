@@ -12,6 +12,7 @@ siguen, con su rango. Se contestan siempre dos cosas:
 2. ¿Sirven de algo los otros indicadores (toneladas, lluvia, caminos, diésel), o basta la historia del precio?
 
 El precio en el puesto del mercado es otra pregunta, con su propio diseño: [pronostico-consumo.md](pronostico-consumo.md).
+Y en qué departamentos subiría más lo básico, otra: [pronostico-canasta.md](pronostico-canasta.md).
 
 Es un problema de **predicción**. Que un dato ayude a pronosticar no dice que sea la causa: eso va en `efectos.md`.
 
