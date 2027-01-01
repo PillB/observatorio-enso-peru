@@ -129,6 +129,29 @@ def test_una_semana_que_falta_detiene_la_lista(carpeta, tmp_path):
         pantalla.arma(tmp_path / "x", JUEVES)
 
 
+def _sin_semanas(carpeta, tmp_path, quita):
+    """La misma carpeta, sin las filas de las que ``quita`` dice que sí."""
+    shutil.copytree(carpeta, tmp_path, dirs_exist_ok=True)
+    for nombre in pantalla.TEMPERATURA:
+        filas = [x for x in pantalla.filas(carpeta, nombre) if not quita(x)]
+        with gzip.open(tmp_path / nombre, "wt", encoding="utf-8", newline="") as g:
+            csv.writer(g).writerows([filas[0].keys(), *(x.values() for x in filas)])
+    return tmp_path
+
+
+def test_un_lugar_que_entra_con_la_ronda_andando_trae_su_historia(carpeta, tmp_path):
+    """La ronda solo relee cinco semanas: sin esto, sumar Islay detendría la lista entera durante medio año."""
+    nuevo = _sin_semanas(carpeta, tmp_path, lambda x: x["lugar"] == "0407" and x["fecha"] < "2026-11-23")
+    assert pantalla.arma(nuevo, JUEVES) == pantalla.arma(carpeta, JUEVES)
+
+
+def test_islay_va_aparte_de_la_provincia_de_arequipa(carpeta):
+    """Las dos son de la misma región. En las noches de la cosecha de enero una no pasa de 15 °C y la otra sí."""
+    enero = {c["lugar"]: c for c in _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["cosechas"] if c["cosecha"] == "2027-01"}
+    assert (enero["0407"]["nombre"], enero["0401"]["nombre"]) == ("Islay", "Arequipa")
+    assert enero["0401"]["valor"] < 10 and enero["0401"]["pct"] == 0 and enero["0407"]["valor"] > 17 and enero["0407"]["pct"] < -10
+
+
 def test_la_tabla_de_reglas_no_tiene_una_coma_de_mas():
     """Pasó el 1 de enero de 2027: un texto con coma y sin comillas dejó su segunda mitad fuera de la tabla."""
     for nombre in ("cultivos_limites.csv", "cultivos_limites_estudios.csv"):
