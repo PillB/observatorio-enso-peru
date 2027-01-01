@@ -25,7 +25,7 @@ const bueno = () => ({
     { id: 'e1', de: 'lluvia', a: 'abasto', signo: -1, evidencia: 'efecto', efecto: cifra(-9, -7, -5, -3, -1), rezago: { dias: 7 }, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', frase: 'Más lluvia baja lo que llega' },
     { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(0.1, 0.5, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
     { id: 'e3', de: 'abasto', a: 'precio', signo: -1, evidencia: 'estudio', estudio: { cita: 'Alguien (2020)', url: 'https://ejemplo.pe/e' }, rezago: { dias: 0 }, frase: 'Según estudios, menos ingreso sube el precio' },
-    { id: 'e4', de: 'vias', a: 'abasto', signo: -1, evidencia: 'sin-dato', frase: 'No hay historia de cierres para medirlo' }],
+    { id: 'e4', de: 'vias', a: 'abasto', signo: -1, evidencia: 'sin-dato', motivo: 'No hay historia de cierres para medirlo' }],
   juntos: [{ a: 'lluvia', b: 'vias', sobre: 'abasto', extra: { li95: -1, valor: 1, ls95: 3 }, extraPct: { li95: -2, valor: 1, ls95: 4 }, episodios: 8, claro: false }],
   aportes: [{ nodo: 'abasto', desde: '2026-11-22', hasta: '2026-12-20', total: -10, partes: [{ de: 'lluvia', valor: -4, li80: -6, ls80: -2 }], sinExplicar: -6 }],
   pronosticos: [{ nodo: 'precio', corte: '2026-12-20', modelo: 'm', clase: 'modelo', semanas: [{ fecha: '2026-12-27', base: 4, pasa: { 10: 0.2 }, ...BANDA }, { fecha: '2027-01-03', base: 4, ...BANDA }],
@@ -335,6 +335,18 @@ test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', ()
   falla('K1', (d) => { delete d.origenes; }, 'origenes');
 });
 
+test('lo que se muestra habla de lo que pasa y no del trabajo; lo que falta va en el motivo', () => {
+  const textos = [(d, t) => { d.nodos[0].nombre = t; }, (d, t) => { d.nodos[0].unidad = t; }, (d, t) => { d.nodos[0].normal.como = t; }, (d, t) => { d.nodos[4].reciente.variedad = t; }, (d, t) => { d.nodos[0].fuente.institucion = t; },
+    (d, t) => { d.enlaces[0].frase = t; }, (d, t) => { d.enlaces[0].efecto.por = t; }, (d, t) => { d.enlaces[0].efecto.unidad = t; }, (d, t) => { d.caminos[0].origenes[0].nombre = t; },
+    (d, t) => { d.caminos[0].origenes[0].cortes = [{ ...CORTE, entre: t }]; }, (d, t) => { d.caminos[0].origenes[0].restringida = [{ ...CORTE, que: t }]; }];
+  for (const pon of textos) falla('K12', (d) => pon(d, 'Todavía no está medido'), 'habla del trabajo');
+  for (const t of ['Aún no se sabe', 'cifra por aprobar', 'modelo en prueba', 'sin validar', 'Creemos que baja', 'pendiente', 'en validación', 'dato provisional', 'cifra sin firmar', 'No revisado']) falla('K12', (d) => { d.nodos[0].nombre = t; }, 'habla del trabajo');
+  for (const t of ['Aúnan esfuerzos', 'Lluvia en la cuenca', 'mediana de la misma época']) assert.doesNotThrow(con((d) => { d.nodos[0].nombre = t; }), t);
+  falla('K3', (d) => { d.enlaces[3].frase = 'Una vía cerrada y lo que llega'; }, 'una frase para mostrar');
+  falla('K3', (d) => { delete d.enlaces[3].motivo; }, 'no dice por qué');
+  falla('K3', (d) => { delete d.enlaces[0].frase; }, 'no trae su frase');
+});
+
 test('el documento que va con la página pasa la misma revisión que se le pide a cualquiera', async () => {
   const doc = JSON.parse(await readFile(new URL('../../../public/assets/tablero/cadenas/cadenas.json', import.meta.url), 'utf8'));
   assert.equal(revisa(doc), doc);
@@ -355,6 +367,14 @@ test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice d
   for (const bien of [[tramo], [tramo, { ...CORTE, km: '833' }], [tramo, { ...CORTE, km: '658' }], [tramo, { ...CORTE, via: 'PE-1N', km: '760' }], [tramo, { ...CORTE, km: undefined }]]) assert.doesNotThrow(con(pone(...bien)));
   for (const mal of [[CORTE, { ...CORTE, km: '830' }], [{ ...CORTE, km: '830' }, CORTE], [CORTE, { ...CORTE }], [tramo, { ...CORTE, km: '832' }], [tramo, { ...CORTE, km: '760' }]]) falla('K11', pone(...mal), 'un mismo cierre');
   falla('K11', pone({ ...CORTE, hasta: '779' }), 'vino sin vía');
+  const medio = (...x) => c((_, l) => { l[0].restringida = x; });
+  assert.doesNotThrow(con(medio(CORTE, { ...CORTE, km: '900' })), 'un paso a medias en el mismo punto que un cierre no se cuenta dos veces: son listas distintas');
+  falla('K11', medio({ ...CORTE, que: '' }), 'vino sin vía');
+  falla('K11', medio(CORTE, { ...CORTE, km: '790' }), 'un mismo cierre');
+  falla('K11', c((_, l) => { l[2].restringida = [CORTE]; }), 'otros');
+  const otra = (desvio, desvioRestringido) => c((_, l) => { Object.assign(l[0], { desvio, desvioRestringido }); });
+  assert.doesNotThrow(con(otra('abierto', 3)));
+  for (const mal of [['no-hay', 3], ['abierto', 0], ['abierto', 1.5]]) falla('K11', otra(...mal), 'otra ruta');
   falla('K11', (d) => { d.caminos.push(d.caminos[0]); }, 'dos veces');
   falla('K1', (d) => { delete d.caminos; }, 'caminos');
 });

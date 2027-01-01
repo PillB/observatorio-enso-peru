@@ -144,7 +144,8 @@ const PIDE = {
 function enlace(e, nodos) {
   const donde = `el vínculo «${e.id}»`;
   exige(nodos.has(e.de) && nodos.has(e.a) && e.de !== e.a, 'K3', `${donde} une algo que no está`);
-  exige(Object.hasOwn(PIDE, e.evidencia) && [1, -1].includes(e.signo) && e.frase, 'K3', `${donde} no dice qué se sabe de él, su signo o su frase`);
+  exige(Object.hasOwn(PIDE, e.evidencia) && [1, -1].includes(e.signo), 'K3', `${donde} no dice qué se sabe de él, o su signo`);
+  exige(e.evidencia === 'sin-dato' ? e.motivo && !e.frase : e.frase, 'K3', `${donde} no trae su frase; o no tiene dato y no dice por qué, o trae una frase para mostrar`);
   PIDE[e.evidencia](e, donde);
   exige(e.evidencia === 'sin-dato' || (num(e.rezago?.dias) && e.rezago.dias >= 0), 'K3', `${donde} no dice cuánto tarda`);
 }
@@ -278,10 +279,19 @@ function camino(x, doc) {
   exige(doc.nodos.find((n) => n.id === x.nodo)?.grupo === 'abasto' && esFecha(x.fecha) && x.fecha <= hoy, 'K11', `${donde} no son de un alimento, o no dicen de qué día`);
   exige(l?.length > 0 && unicos(l.map((o) => o.lugar)) && l.every((o) => o.parte >= 0 && (o.lugar === OTROS || (o.nombre && DESVIOS.includes(o.desvio) && Array.isArray(o.cortes)))), 'K11', `${donde} repiten un origen, o no dicen cuánto pesa o si hay otro camino`);
   exige(Math.abs(l.reduce((s, o) => s + o.parte, 0) - 100) <= 0.05 * l.length + 0.051, 'K11', `${donde} no suman 100`);
-  l.forEach((o) => exige((o.cortes ?? []).every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
-  l.forEach((o) => exige(separados(o.cortes ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
-  exige(l.every((o) => o.lugar !== OTROS || !o.cortes?.length), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
+  l.forEach((o) => exige([...(o.cortes ?? []), ...(o.restringida ?? [])].every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
+  exige(l.every((o) => o.desvioRestringido === undefined || (o.desvio === 'abierto' && Number.isInteger(o.desvioRestringido) && o.desvioRestringido > 0)), 'K11', `${donde}: dice cuántos pasos a medias tiene la otra ruta, y no hay otra ruta o no es una cuenta`);
+  l.forEach((o) => exige(separados(o.cortes ?? []) && separados(o.restringida ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
+  exige(l.every((o) => o.lugar !== OTROS || !(o.cortes?.length || o.restringida?.length)), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
+
+/** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
+ *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
+const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
+const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.fuente?.institucion];
+const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
 export function revisa(doc) {
@@ -303,5 +313,6 @@ export function revisa(doc) {
   doc.pronosticos.forEach((p) => { pronostico(p, nodos, doc); yaPaso(p, doc); });
   doc.respuestas.forEach((r) => respuesta(r, conCurva));
   doc.juntos.forEach((j) => junto(j, nodos));
+  sinTrabajo(doc);
   return doc;
 }

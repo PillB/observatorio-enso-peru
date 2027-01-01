@@ -89,12 +89,9 @@
 [data-subpestana=cadenas] .cad-cambio { font-weight: 700; }
 [data-subpestana=cadenas] .cad-lima .cad-cambio small { font-size: 0.8rem; font-weight: 400; color: inherit; }
 
-[data-subpestana=cadenas] .cad-falta { font-size: 0.85rem; color: var(--fg-2); }
-[data-subpestana=cadenas] .cad-falta ul { display: flex; flex-direction: column; gap: 0.15rem; }
-[data-subpestana=cadenas] .cad-falta li { display: flex; gap: 0.45rem; }
-[data-subpestana=cadenas] .cad-falta li b { color: var(--fg); }
-/* Una toma tapada: punteada y cerrada a la derecha, donde seguiría el tubo. */
-[data-subpestana=cadenas] .cad-falta i { flex: none; width: 1.5rem; height: 0.7rem; margin-top: 0.28rem; border: 1.5px dashed var(--na); border-right: 4px solid var(--na); }
+[data-subpestana=cadenas] .cad-mientras { font-size: 0.85rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cad-mientras :is(h3, b) { color: var(--fg); font-size: inherit; font-weight: 700; }
+[data-subpestana=cadenas] .cad-mientras ul { display: flex; flex-direction: column; gap: 0.15rem; }
 
 [data-subpestana=cadenas] .cad-clave { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; font-size: 0.82rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-clave i { display: inline-block; width: 1.5em; height: 0.8em; margin-right: 0.35em; border: 1px solid var(--cad-vidrio); border-radius: 2px; vertical-align: -0.05em; }
@@ -156,8 +153,8 @@
   [data-subpestana=cadenas] .cad-cab :first-child { text-align: left; }
   [data-subpestana=cadenas] .cad-de { text-align: right; }
   [data-subpestana=cadenas] .cad-de i { display: none; }
-  /* Encima del tronco: son tomas que todavía no entran a ninguna parte. */
-  [data-subpestana=cadenas] .cad-falta { position: absolute; right: calc(14.8rem + 0.8rem); top: var(--maquina-y); width: 17rem; }
+  /* Encima del tronco, en el aire que dejan los tubos. */
+  [data-subpestana=cadenas] .cad-mientras { position: absolute; right: calc(14.8rem + 0.8rem); top: var(--maquina-y); width: 17rem; }
   [data-subpestana=cadenas] .cad-dice { min-height: 5.2rem; }
   [data-subpestana=cadenas] .cad-aviso-manda + .cad-panel .cad-dice { min-height: 3.9rem; }
   [data-subpestana=cadenas] .cad-contando .cad-dice { min-height: 6.5rem; }

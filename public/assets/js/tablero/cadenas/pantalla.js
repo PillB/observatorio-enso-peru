@@ -13,7 +13,7 @@ import { cien, enFrase, loUsual } from './origen-dice.js';
 import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
 import { bajando, cifraEn, echados, guia } from './origen-tubos.js';
-import { avisoDe, contado, despues, dicho, filas, fuente, llegada, losCortes, SENAL, sinMedir, sueltos, tabla, tubos } from './origen-vistas.js';
+import { avisoDe, contado, despues, dicho, filas, fuente, llegada, losCortes, mientras, SENAL, sueltos, tabla, tubos } from './origen-vistas.js';
 
 const DATOS = 'assets/tablero/cadenas/cadenas.json';
 const ANCHA = '(min-width: 1000px)', QUIETO = '(prefers-reduced-motion: reduce)';
@@ -34,12 +34,8 @@ function primerLugar(o, cortes) {
   if (o.departamentos.some((d) => d.lugar === deLaVia)) return deLaVia;
   return falto(c) ? c.bajaron[0].lugar : '';
 }
-/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Si no, sale su motivo: saber que no se sabe también sirve. */
-const seMuestra = (p) => p.publicable;
-function suPronostico({ pronosticos }, precio) {
-  const p = pronosticos.find((x) => x.nodo === precio);
-  return p && seMuestra(p) ? { pronostico: p, motivo: '' } : { pronostico: null, motivo: p?.motivo ?? '' };
-}
+/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. */
+const suPronostico = ({ pronosticos }, precio) => pronosticos.find((p) => p.nodo === precio && p.publicable) ?? null;
 /** Sus caminos y lo que tienen cortado. Un reporte vencido no avisa de nada, y se dice de cuándo es. */
 function susVias({ caminos, nodos }, abasto, ahora) {
   const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora);
@@ -49,7 +45,7 @@ export function prepara(doc, origen, ahora = Date.now()) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo), vias = susVias(doc, origen.nodo, ahora);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
-    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), ...suPronostico(doc, `precio-${id}`) };
+    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: suPronostico(doc, `precio-${id}`) };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
@@ -104,19 +100,21 @@ function alOido(e, a, c) {
 function pagina(e) {
   const a = actual(e), c = vista(e), semanas = a.origen.semanas;
   return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a, sinNoticia(corteDe(a, ultima(a), e.n))) : ''}
-  <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status">${alOido(e, a, c)}</p>
+  <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana" data-desde="1">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, c)}</p>
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
-    <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada al ${fechaCorta(a.cortes.fecha)}: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}${a.viejo ? html`<span>El último reporte de vías que llegó es del ${fechaCorta(a.camino.fecha)}: ya no dice cómo están hoy.</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
+    <p class="cad-clave" data-desde="1">${CLAVE.map(([id, dice]) => html`<span data-desde="2"><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada al ${fechaCorta(a.cortes.fecha)}: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}${a.viejo ? html`<span>Último reporte de vías: ${fechaCorta(a.camino.fecha)}.</span>` : ''}<span data-desde="2">Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
-    ${sinMedir(a.enlaces)}</section>
+    ${mientras(a.enlaces, e.i === ultima(a) ? null : semanas[e.i])}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}${a.cortes ? losCortes(a.cortes, a.vias) : ''}
-    <p>${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p></details>
-  <p class="tb-nota">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;
+    <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p></details>
+  <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;
 }
 
 // --- Los tubos: se dibujan después de que la página puso las filas ---------------------------------------------------------
 
 const ancha = () => matchMedia(ANCHA).matches;
+/** Lo que ocupa «Mientras tanto» encima del tronco. Si no hay nada que poner, no va. */
+const alLado = (e) => $('.cad-mientras', e.caja)?.offsetHeight ?? 0;
 /** Del punto de cada lugar en el mapa a su fila, en los píxeles de los tubos. */
 function guias(e, c, marco, en) {
   const pais = $('.cad-pais', e.caja)?.getBoundingClientRect(), izquierda = $('.cad-tomas', e.caja).getBoundingClientRect().left - marco.left - 2;
@@ -130,7 +128,7 @@ function ponTubos(e, c) {
   const a = actual(e), lugar = $('.cad-tubos', e.caja), maquina = $('.cad-maquina', e.caja), marco = lugar.getBoundingClientRect(), echada = ancha();
   const en = [...e.caja.querySelectorAll('.cad-toma')].map((x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 - marco.top; });
   const medidas = { ancho: Math.round(marco.width), alto: Math.round(marco.height), en, k: e.k };
-  const d = echada ? echados(c, { ...medidas, boca: marco.width * 0.56, libre: $('.cad-falta', e.caja).offsetHeight + 12 }) : bajando(c, { ...medidas, baja: 34 });
+  const d = echada ? echados(c, { ...medidas, boca: marco.width * 0.56, libre: alLado(e) + 12 }) : bajando(c, { ...medidas, baja: 34 });
   if (e.pais) $('.cad-mapa', e.caja).innerHTML = String(mapa(e.pais, c.tomas, Math.max(...a.altas), e.puesta, c.cortes));
   lugar.innerHTML = String(tubos(d, c.tomas, e.puesta, echada && e.pais ? guias(e, c, marco, en) : []));
   for (const [que, v] of Object.entries(d.entra ?? {})) maquina.style.setProperty(`--${que}`, `${Math.round(v)}px`);
@@ -144,7 +142,7 @@ function escala(e) {
   a.altas = mayores(a.lista, semanas, e.n);
   e.k = grueso(e) / tope(a.lista, semanas, e.n);
   e.caja.style.setProperty('--desde', primera(e.n));
-  $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${$('.cad-falta', e.caja).offsetHeight + grueso(e) + AIRE}px` : '');
+  $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${alLado(e) + grueso(e) + AIRE}px` : '');
   e.caja.querySelectorAll('.cad-toma').forEach((x, i) => x.style.setProperty('min-height', `${Math.round(a.altas[i] * e.k + 4)}px`));
 }
 function pinta(e) {
@@ -231,7 +229,7 @@ async function pideMapa(e) {
     e.pais = revisaMapa(await pide('assets/peru-map.json'));
     if (e.caja.isConnected) pinta(e);
   } catch {
-    $('.cad-mapa', e.caja)?.append('No llegó el mapa. La lista de al lado dice lo mismo.'); // las cifras no dependen de él
+    $('.cad-mapa', e.caja)?.append('No llegó el mapa.'); // las cifras no dependen de él
   }
 }
 export async function montar(caja, { resto = '', anota = () => {} } = {}) {

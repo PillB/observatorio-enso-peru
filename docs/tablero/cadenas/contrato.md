@@ -33,7 +33,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `asociacion` | 4 episodios o más y un rango de 95 % que deja fuera el cero, del mismo signo | Tiene que decir «suele», «van juntos», «coinciden» o «a la vez». Un verbo de causa detiene el dibujo |
 | `no-se-ve` | 4 episodios o más y un rango de 95 % que incluye el cero. Se midió y no se nota: es un resultado, y la pantalla dice qué tan grande podría ser | Tiene que decir «no se ve» |
 | `estudio` | La cita y su enlace | «según…» |
-| `sin-dato` | Nada, y no trae cifra | Que no se puede medir todavía |
+| `sin-dato` | Nada, y no trae cifra | No trae frase ni sale en la pantalla. Lo que se cree y por qué falta va en `motivo`, que es para quien trabaja en esto |
 
 ### Las pruebas de un efecto
 
@@ -59,6 +59,7 @@ que falta no se dibuja.
 | K9 | «Se potencian» si el extra no se distingue de cero en unidades **y** en porcentaje, con menos de 8 episodios, sin las pruebas o sin firma. Y también callarlo sin decir por qué cuando el rango lo distingue |
 | K10 | Lugares que no suman lo que llegó, más de 10 % sin lugar, una provincia sin su departamento, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
 | K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, un mismo cierre contado varias veces, o un corte colgado de «otros», que junta caminos distintos |
+| K12 | Un texto para la pantalla que habla del trabajo: qué falta medir, qué está en prueba, qué se cree o qué falta aprobar. Eso va en `motivo` y en [lecturas.md](lecturas.md) |
 
 ## Cuándo se publica un pronóstico
 
@@ -99,6 +100,7 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 * El calor de las noches en los valles de Lima es una estimación: la malla del SENAMHI termina en 2025. En un año caliente se queda corta ([`calor.py`](../../../python/enso/cadenas/calor.py)).
 * Una vía cortada en el camino no es un camión detenido: puede haber pase por horas, otra vía local o carga que salió antes. `caminos` dice dónde mirar hoy y no cuánto va a faltar.
 * Los puntos dañados de una misma vía a 50 km o menos uno de otro son **un** cierre (`km`, `hasta`, `puntos`). «11 cortes» por 11 puntos entre Atico y Ocoña lo haría ver once veces peor.
+* `restringida` es la misma lista para las vías con paso a medias: por horas, un carril o por un desvío. No es un corte.
 * `desvio: abierto` quiere decir que hay otra ruta **sin cortes en el reporte**. Nadie comprobó que se pueda pasar: la pantalla lo dice así.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
