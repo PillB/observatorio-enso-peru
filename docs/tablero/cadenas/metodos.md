@@ -147,6 +147,10 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 * **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje.
 * **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve». Y la lluvia llega con el calor, así que no se sabe cuál de los dos lo hace.
 * **La apuesta, escrita el 1 de enero de 2027.** Si de enero a abril de 2027 caen 400 mm o más en Sullana (satélite IMERG), en agosto y setiembre llegará a Lima 20 % menos limón por día, o más, que de mayo a julio. La señal se sabe a mediados de mayo. Si llueve menos, no corre; si llueve y no cae, falló y se dice.
+* **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 1998 a 2025 esos dos meses no pasaron de 27. Si el limón falta antes, mayo a julio ya vendrá bajo
+  y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a octubre, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y **no cuenta como la quinta vez**.
+  De 2020 a 2026 solo la habría cumplido 2023. En la cosecha del país, que empieza en 2007, también la habrían cumplido 2 de 15 años secos: tener dos medidas hace más fácil acertar por suerte.
+* **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
 
 ### Las que quedan cerradas
 

@@ -494,6 +494,48 @@ test('cuánto aguanta cada cultivo: de un estudio, en un lugar con nombre y con 
   falla('K12', pon(regla({ cuidado: 'Cifra provisional' })), 'habla del trabajo');
 });
 
+test('un precio que saltó: lo que pasó con otras verduras, al lado de un día cualquiera y por una semana', () => {
+  const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
+  const alza = (cambia = {}) => ({ id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', frase: FRASE, salto: { fecha: '2026-12-18', veces: 3.7 }, ahora: { fecha: '2026-12-20', veces: 3.3 },
+    desde: '2026-12-19', hasta: '2026-12-26', despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 2 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2026-01-15' }, ...cambia });
+  const pon = (...l) => (d) => { d.avisos = l; };
+  assert.doesNotThrow(con(pon()));
+  for (const bien of [{}, { desde: '2026-12-14', hasta: '2026-12-21', salto: { fecha: '2026-12-12', veces: 1.5 } }]) assert.doesNotThrow(con(pon(alza(bien)))); // el 21 es hoy: vale ese día entero
+  falla('K14', pon(alza(), alza()), 'dos veces');
+  for (const malo of [{ firma: '' }, { evidencia: 'efecto' }, { clase: 'otra' }]) falla('K14', pon(alza(malo)), 'no es un alza');
+  for (const malo of [{ cualquiera: undefined }, { cualquiera: { baja: 2 } }, { despues: { baja: [5, 6, 4], sube: [2, 1, 3] } }, { despues: { baja: [50, 40, 60], sube: [2, 1, 3] } }, { cuenta: { ...alza().cuenta, hecha: undefined } }, { cuenta: { ...alza().cuenta, casos: 0 } }]) falla('K14', pon(alza(malo)), 'una semana cualquiera');
+  for (const frase of ['', `El limón bajará. ${FRASE}`, FRASE.replace('31', '30'), FRASE.replace('otras 31 verduras', 'las verduras'), `${FRASE} La próxima semana subirá`]) falla('K14', pon(alza({ frase })), 'otras verduras');
+  for (const malo of [{ salto: { fecha: '2026-12-18', veces: 1.4 } }, { desde: '2026-12-13', hasta: '2026-12-20', salto: { fecha: '2026-12-12', veces: 2 } }, { hasta: '2026-12-27' }, { ahora: { fecha: '2026-12-22', veces: 3 } }, { ahora: { fecha: '2026-12-18', veces: 3 } }, { desde: '2026-12-18', hasta: '2026-12-25' }]) falla('K14', pon(alza(malo)), 'ya pasó la semana');
+  falla('K14', (d) => { pon(alza({ nodo: 'abasto' }))(d); }, 'no muestra');
+  falla('K14', (d) => { pon(alza())(d); d.nodos[4].reciente.fecha = '2026-12-17'; }, 'no muestra');
+});
+
+const LLUVIA = { 2008: [3, 13, 33, 227, 235, 31], 2012: [6, 5, 81, 290, 139, 64], 2017: [1, 4, 126, 217, 477, 32], 2023: [1, 4, 8, 35, 257, 219] };
+const anio = (ano, cambia = {}) => { const l = LLUVIA[ano], s = l[2] + l[3] + l[4] + l[5]; return { ano, lluvia: [...l, 5, 1, 0, 0, 0, 0, 1, 2], semanas: [l[2], l[2] + l[3], s], cosecha: Array(12).fill(20), usual: Array(12).fill(25), ...cambia }; };
+test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a todos y el que corre no se adelanta', () => {
+  const vacio = Array(12).fill(null), FRASE = 'Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.';
+  const ahora = (cambia = {}) => ({ ano: 2026, lluvia: [5, 15, 40, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [40, 100, 170, 190], cosecha: vacio, usual: vacio, hasta: '2026-12-20', apuesta: null, ...cambia });
+  const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
+    secos: { anos: 16, semanas: [...Array(17).fill(200), 318] }, ahora: ahora(), fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe' }, ...cambia });
+  const pon = (...l) => (d) => { d.repeticiones = l; }, mojado = { lluvia: [5, 15, 140, 160, 170, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [140, 300, 470, 490] };
+  const salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
+  for (const bien of [{}, { ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null } }) }, { ahora: ahora({ ...mojado, apuesta: { primera: salio(-20, true), segunda: salio(-10, false, -25) } }) },
+    { ahora: ahora({ lluvia: [5, 15, null, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [null, 60, 130, 150] }) }]) assert.doesNotThrow(con(pon(limon(bien))));
+  falla('K15', pon(limon(), limon()), 'dos veces');
+  for (const malo of [{ firma: undefined }, { evidencia: 'efecto' }, { fuenteLluvia: { institucion: 'NASA' } }, { nombre: '' }]) falla('K15', pon(limon(malo)), 'solo va junto');
+  for (const frase of [FRASE.replace('suele ser', 'será'), FRASE.replace('suele ser menor', 'suele bajar por eso'), undefined]) falla('K5', pon(limon({ frase })), 'no lo dice');
+  falla('K12', pon(limon({ frase: `Cifra provisional. ${FRASE}` })), 'habla del trabajo');
+  for (const frase of [FRASE.replace('2012, ', ''), FRASE.replace('y 2023', ', 2023 y 2027')]) falla('K15', pon(limon({ frase })), 'no nombra los mismos');
+  const tres = { anos: limon().anos.slice(0, 3), frase: FRASE.replace(' y 2023', '') };
+  for (const malo of [tres, { umbral: 530 }, { anos: limon().anos.toReversed() }, { anos: cambiaAno(0, { semanas: [33, 260, 700] }) }, { anos: cambiaAno(0, { cosecha: [20] }) }, { anos: cambiaAno(0, { usual: Array(12).fill('25') }) }]) falla('K15', pon(limon(malo)), 'no pasó la raya');
+  for (const semanas of [[...Array(17).fill(200), 400], [...Array(17).fill(200), 100], [318]]) falla('K15', pon(limon({ secos: { anos: 16, semanas } })), 'año seco');
+  const enero = ahora({ lluvia: [5, 15, 40, 0, ...Array(10).fill(null)], semanas: [40], hasta: '2026-01-25' });
+  falla('K15', pon(limon({ ahora: enero })), 'no ha llegado'); // un cero en febrero, el 25 de enero, diría que no llovió
+  assert.doesNotThrow(con(pon(limon({ ahora: { ...enero, lluvia: [5, 15, 40, ...Array(11).fill(null)] } }))));
+  for (const malo of [{ hasta: '2026-12-27' }, { ano: 2023 }, { lluvia: [1] }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'el año que corre');
+  for (const malo of [{ apuesta: { primera: null, segunda: null } }, mojado, { ...mojado, apuesta: { primera: salio(-19, true), segunda: null } }, { ...mojado, apuesta: { primera: salio(-30, true) } }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
+});
+
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
   falla('K1', (d) => { d.schema = 'tablero-cadenas/2'; });
   falla('K1', (d) => { delete d.demo; }, 'ejemplo');

@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import subprocess
 from datetime import date
+from pathlib import Path
 
 import httpx
 import pytest
 
 pytest.importorskip("numpy")
 
-from enso.cadenas import inflacion, ronda  # noqa: E402
+from enso.cadenas import inflacion, limon_lluvia, ronda  # noqa: E402
 from enso.cadenas.refresco import Clave, Dato, FuenteCambio  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla  # noqa: E402
 from enso.tablero.ext_base import FuenteCaida  # noqa: E402
@@ -38,14 +39,14 @@ def test_git_que_no_contesta_es_una_fuente_caida_y_un_cambio_de_forma_sigue_sien
     assert _falla(cambio) is cambio and t.con_causa(lambda: 7)() == 7
 
 
-def _ipc(valores, nombre=inflacion.NOMBRE):
+def _ipc(valores, nombre=inflacion.NOMBRE, de=inflacion):
     vistos = []
 
     def responde(pedido):
         vistos.append(str(pedido.url))
         meses = [{"name": f"{m}.2026", "values": [str(v)]} for m, v in zip(("Sep", "Oct", "Nov"), valores)]
         return httpx.Response(200, json={"config": {"series": [{"name": nombre}]}, "periods": meses})
-    return t._ipc(httpx.Client(transport=httpx.MockTransport(responde)), HOY), vistos
+    return t.otras(httpx.Client(transport=httpx.MockTransport(responde)), Path("x"), HOY)[0 if de is inflacion else 1], vistos
 
 
 def test_el_indice_de_precios_se_pide_una_vez_y_su_marca_cambia_si_corrigen_un_mes_viejo():
@@ -63,7 +64,7 @@ def _sin_bcrp(monkeypatch, responde, del_inei):
             raise del_inei
         return del_inei
     monkeypatch.setattr(t.cadenas_respaldo, "lee_ipc", inei)
-    return t._ipc(httpx.Client(transport=httpx.MockTransport(responde)), HOY)
+    return t.otras(httpx.Client(transport=httpx.MockTransport(responde)), Path("x"), HOY)[0]
 
 
 def _no_contesta(pedido):
@@ -87,6 +88,12 @@ def test_si_callan_los_dos_se_dice_la_causa_del_primero_y_un_cambio_de_forma_no_
     assert e.value.causa == "caida"
     with pytest.raises(FuenteCambio, match="se pidió el índice de precios de Lima"):
         _sin_bcrp(monkeypatch, lambda pedido: httpx.Response(200, json={"config": {"series": [{"name": "Tipo de cambio"}]}, "periods": []}), {}).marca()
+
+
+def test_la_cosecha_de_limon_se_pide_por_su_propio_numero():
+    fuente, vistos = _ipc((23.9, 24.7, 25), limon_lluvia.NOMBRE, limon_lluvia)
+    assert fuente.hasta(fuente.lee() | {"filas": limon_lluvia.filas({"config": {"series": [{"name": limon_lluvia.NOMBRE}]}, "periods": [{"name": "Oct.2026", "values": ["24.7"]}]})}) == "2026-10-01"
+    assert fuente.marca() and vistos == [f"{limon_lluvia.URL}2026-12"] and "PN01788AM" in vistos[0]
 
 
 @pytest.fixture
@@ -115,8 +122,8 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
     monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
-    ipc, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, vias.id, diesel.id) == ("bcrp-ipc", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
+    ipc, limon, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, limon.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
 
 
