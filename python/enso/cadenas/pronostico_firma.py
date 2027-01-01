@@ -5,6 +5,7 @@ o la misma después de vencer, vuelve a salir sin firma. También trae:
 
 * ``sinFirma``: los alimentos que no firmó, con su motivo, y ``rechazados``: las reglas que no pasaron su examen, con el suyo.
 * ``freno``: cuánto puede moverse un alimento, en veces la mitad de su rango, para que la regla firmada le sirva.
+* ``simple``: la regla a la que baja un modelo que deja de ganar, con el examen de ella.
 * ``movidas``: la regla de rango más ancho, con su propio examen, para los que se mueven de ``masDe`` a ``hasta``. Por encima no hay pronóstico.
 """
 
@@ -31,20 +32,32 @@ def _nota(firma: dict, alimento: str) -> dict:
             "crisis": firma["crisis"], "finDeAnio": firma["finDeAnio"], "ahora": firma["ahora"][alimento]}
 
 
-def _sin_firma(prueba: dict, rechazados: list[dict]) -> dict:
-    """Lo elegido, con el motivo si esa misma regla fue rechazada."""
-    return {**prueba, **{"rechazo": r["motivo"] for r in rechazados if r["modelo"] == prueba["modelo"]}}
+def _como_quedo(firma: dict) -> str:
+    """``firmada``, ``bajada`` o ``retirada``: lo dice la que se renueva sola (``firma_viva.py``). La primera, que viene con el código, no trae nada de esto."""
+    return firma.get("viva", {}).get("es", "")
+
+
+def _sin_firma(prueba: dict, firma: dict) -> dict:
+    """Lo elegido, con el motivo si esa misma regla fue rechazada o si se retiró la firma de esa pregunta."""
+    motivos = [r["motivo"] for r in firma.get("rechazados", []) if r["modelo"] == prueba["modelo"] or _como_quedo(firma) == "retirada"]
+    return {**prueba, **({"rechazo": motivos[-1]} if motivos else {})}
+
+
+def _la_que_va(prueba: dict, firma: dict) -> dict:
+    """La elegida o, si la validación bajó ese modelo, la regla simple que dejó en su lugar."""
+    return {**prueba, "modelo": firma["modelo"], "clase": "simple"} if _como_quedo(firma) == "bajada" else prueba
 
 
 def con_firma(prueba: dict, firma: Optional[dict], origen: date) -> dict:
     """``prueba``: lo que eligió ``pronostico_prueba.py``. Una firma a la que le falta algo es un error, no una firma."""
     if not firma or not firma.get("firma"):
-        return _sin_firma(prueba, (firma or {}).get("rechazados", []))
+        return _sin_firma(prueba, firma or {})
     if faltan := [k for k in (*PIDE, *(("acierto",) if firma.get("clase") == "modelo" else ())) if k not in firma]:
         raise ValueError(f"la firma de {firma.get('modelo')} no trae {', '.join(faltan)}")
-    if not vale(prueba, firma, origen):
+    va = _la_que_va(prueba, firma)
+    if not vale(va, firma, origen):
         return prueba
-    return {**prueba, "firma": firma["firma"], "rangos": firma["rangos"], "dibuja": firma["dibuja"], "sinFirma": firma.get("sinFirma", {}), "freno": firma["freno"],
+    return {**va, "firma": firma["firma"], "rangos": firma["rangos"], "dibuja": firma["dibuja"], "sinFirma": firma.get("sinFirma", {}), "freno": firma["freno"],
             "ancha": firma.get("movidas"), "acierto": {a: _nota(firma, a) for a in prueba["acierto"]}}
 
 

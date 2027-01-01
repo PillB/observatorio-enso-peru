@@ -2,7 +2,7 @@
 -r requirements.txt
 numpy==2.5.5
 statsforecast==2.1.1
-lightgbm==4.7.0  # los árboles de pronostico_arboles.py: uno de los tres que promedia el pronóstico del puesto. Un lunes entero, 5,4 minutos en dos núcleos
+lightgbm==4.7.0  # los árboles de pronostico_arboles.py: uno de los tres que promedia el pronóstico del puesto. Un lunes entero, once minutos en dos núcleos
 numcodecs==0.18.0  # descomprimir los archivos zarr de la NASA (cultivos_nasa.py)
 openpyxl==3.1.5  # los boletines del MIDAGRI (cultivos_boletin.py)
 et_xmlfile==2.0.0  # lo que trae openpyxl
