@@ -33,7 +33,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_sello
+from . import alzas, cultivos_casos, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_sello
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -291,8 +291,8 @@ def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str
 #: El pronóstico se sella el lunes desde esta hora de Lima: la semana anterior ya cerró y todavía no hay un precio de esta.
 HORA_DEL_SELLO = 4
 IPC = "bcrp-ipc"
-#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón puede faltar: viene con el código hasta el día en que se contó.
-ENTERAS = (IPC, limon_lluvia.COSECHA)
+#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón y lo que espera el ENFEN pueden faltar: vienen con el código hasta el día en que se contaron.
+ENTERAS = (IPC, limon_lluvia.COSECHA, cultivos_casos.ARCHIVO)
 
 
 class Piezas(NamedTuple):
