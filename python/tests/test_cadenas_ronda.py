@@ -277,7 +277,7 @@ def test_sin_la_temperatura_la_primera_vez_no_hay_documento(mundo):
 def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer_y_si_falla_queda_lo_de_antes_con_su_fecha(mundo, monkeypatch):
     """Una estación que falta no puede congelar los precios ni las vías."""
     cortes, salen = [], []
-    papa = [PAPA, {**PAPA, "regla": "papa-agua", "hasta": None}]
+    papa = [PAPA, {**PAPA, "regla": "papa-agua", "hasta": None}, {**PAPA, "regla": "papa-dia", "hasta": "2026-12-20"}]
     monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or papa)
     monkeypatch.setattr(r, "publica", lambda rama, doc: salen.append(doc["limites"]))
     assert mundo.corre()["limites"]["hasta"] == "2026-12-27"
