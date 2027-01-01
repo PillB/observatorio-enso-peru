@@ -1,6 +1,6 @@
 // La señal de posible desabastecimiento de GLP vehicular por provincia, a prueba (docs/tablero/glp-senal.md). Solo dibuja el documento
 // que arma ``python -m enso.tablero.glp``. No es un nivel: no lleva color y no entra a ningún aviso, mensaje ni resumen. «Ninguna señal»
-// nunca se dice como «hay gas», y lo que falta o quedó viejo se dice con su motivo.
+// nunca se dice como «hay gas», y lo que falta o quedó viejo se dice con su motivo. Lo que no ve va en docs/tablero/limites-y-pendientes.md.
 import { html } from '../lib/dom.js';
 import { n } from './capas.js';
 import { conPrueba } from './en-prueba.js';
@@ -18,10 +18,9 @@ const OCULTO = {
   cortado: 'la lista de OSINERGMIN llegó incompleta',
   atras: 'OSINERGMIN publicó una lista más vieja que la anterior',
   pocos: 'la lista de OSINERGMIN trae muchos menos grifos que lo habitual',
-  pais: 'callaron grifos en todo el país, y la señal no distingue una falla del registro de un desabastecimiento nacional',
+  pais: 'en todo el país muchos grifos no registraron precio y no hay con qué comparar',
 };
 const FALLO = { negado: 'OSINERGMIN no dejó leer la lista', mudado: 'la lista de OSINERGMIN no está donde siempre', red: 'OSINERGMIN no respondió' };
-const NO_SE_SABE = 'Por ahora no se sabe si falta GLP.';
 
 const nombre = (ubigeo) => PROVINCIA[ubigeo] ?? `Provincia ${ubigeo}`;
 /** «Arequipa e Ica», «Lima, Pisco y Tacna». */
@@ -41,33 +40,34 @@ const uno = (p) => html`<li><strong>${nombre(p.ubigeo)}:</strong> ${p.sin2} de $
 
 function dice(doc) {
   const alarma = doc.provincias.filter((p) => p.posible), hasta = doc.datosHasta, dos = `${fechaCorta(sumaDias(hasta, -1))} y ${fechaCorta(hasta)}`;
-  if (!alarma.length) return html`<p class="tb-glp-dice"><strong>Ninguna señal en ${n(doc.provincias.length, 'provincia revisada', 'provincias revisadas')}</strong> (${dos}). No quiere decir que haya GLP.</p>`;
-  return html`<p class="tb-glp-dice"><strong>Posible desabastecimiento en ${juntos(alarma.map((p) => nombre(p.ubigeo)))}</strong> (${dos}). Sin confirmar.</p><ul>${alarma.map(uno)}</ul>`;
+  if (!alarma.length) return html`<p class="tb-glp-dice" data-desde="1"><strong>Ninguna señal en ${n(doc.provincias.length, 'provincia revisada', 'provincias revisadas')}</strong> (${dos}).</p>`;
+  return html`<p class="tb-glp-dice" data-desde="1"><strong>Posible desabastecimiento en ${juntos(alarma.map((p) => nombre(p.ubigeo)))}</strong> (${dos}).</p><ul>${alarma.map(uno)}</ul>`;
 }
 
 /** Los días con señal de las últimas dos semanas, y cuántos no se pudieron revisar: un hueco no es un día sin señal. */
 function historia(dias) {
   const con = dias.filter((d) => d.posibles.length).reverse(), sin = dias.filter((d) => d.juzgadas === null).length;
-  return html`<details class="tb-resto"><summary>Últimos ${dias.length} días: ${con.length ? n(con.length, 'con señal', 'con señal') : 'ninguno con señal'}${sin ? `, ${sin} sin revisar` : ''}</summary>
-    <ul>${con.map((d) => html`<li>${elDia(d.dia)}: ${juntos(d.posibles.map(nombre))}</li>`)}${sin ? html`<li>${n(sin, 'día no se pudo revisar', 'días no se pudieron revisar')}: no se sabe si hubo señal.</li>` : ''}</ul></details>`;
+  return html`<details class="tb-resto"><summary>Últimos ${dias.length} días: ${con.length ? n(con.length, 'con señal', 'con señal') : 'ninguno con señal'}${sin ? `, ${sin} sin datos` : ''}</summary>
+    <ul>${con.map((d) => html`<li>${elDia(d.dia)}: ${juntos(d.posibles.map(nombre))}</li>`)}${sin ? html`<li>Sin datos: ${n(sin, 'día', 'días')}</li>` : ''}</ul></details>`;
 }
 
 const revisadas = (doc) => html`<details class="tb-resto"><summary>${n(doc.provincias.length, 'provincia revisada', 'provincias revisadas')} de ${Object.keys(PROVINCIA).length}</summary>
   <p>${juntos(doc.provincias.map((p) => nombre(p.ubigeo)).sort((a, b) => a.localeCompare(b, 'es')))}. En las demás hay muy pocos grifos con GLP para comparar.</p></details>`;
 
-const intentoFallido = (doc, ahora) => (FALLO[doc.intento?.motivo] ? html`<p>La última lectura falló (${cuandoLeyo(doc.intento.en, ahora)}): ${FALLO[doc.intento.motivo]}.</p>` : '');
+const intentoFallido = (doc, ahora) => (FALLO[doc.intento?.motivo] ? html`<p data-desde="1">La última lectura falló (${cuandoLeyo(doc.intento.en, ahora)}): ${FALLO[doc.intento.motivo]}.</p>` : '');
 
 const conDatos = (doc, ahora) => html`${dice(doc)}
-  <p>Datos hasta el <time datetime="${doc.datosHasta}">${elDia(doc.datosHasta)}</time>, de ${enlace(FUENTE, 'OSINERGMIN')}: llegan uno o dos días tarde.</p>${intentoFallido(doc, ahora)}
-  <p>Solo mira GLP para vehículos en ${n(doc.provincias.length, 'provincia', 'provincias')}. No ve balones, gasolina ni diésel, ni un desabastecimiento de todo el país.</p>
+  <p data-desde="1">Señal nuestra, no oficial. Cuenta qué grifos registraron su precio, no cuánto GLP queda.</p>
+  <p data-desde="1">Datos hasta el <time datetime="${doc.datosHasta}">${elDia(doc.datosHasta)}</time>, de ${enlace(FUENTE, 'OSINERGMIN')}<span data-desde="2">: llegan uno o dos días tarde</span>.</p>${intentoFallido(doc, ahora)}
   ${historia(doc.dias)}${revisadas(doc)}`;
 
-const falta = (porque) => html`<p class="tb-glp-dice"><strong>Sin señal que mostrar:</strong> ${porque}. ${NO_SE_SABE}</p>`;
+const falta = (porque) => html`<p class="tb-glp-dice" data-desde="1"><strong>Sin datos de GLP vehicular:</strong> ${porque}.</p>`;
 
 const VISTAS = {
-  bien: (doc, ahora) => (vigente(doc, ahora) ? conDatos(doc, ahora) : html`${falta(`los últimos datos son del ${elDia(doc.datosHasta)} y ya no dicen nada de hoy`)}${intentoFallido(doc, ahora)}`),
+  bien: (doc, ahora) => (vigente(doc, ahora) ? conDatos(doc, ahora) : html`${falta(`los últimos son del ${elDia(doc.datosHasta)}`)}${intentoFallido(doc, ahora)}`),
   oculto: (doc, ahora) => falta(`${OCULTO[doc.motivo] ?? 'la última lectura no se pudo usar'} (${cuandoLeyo(doc.leidoEn, ahora)})`),
-  sin_historia: (doc) => html`<p class="tb-glp-dice"><strong>Todavía no hay datos suficientes.</strong> La señal compara cada día con los 28 anteriores, y la lista de OSINERGMIN empezó de nuevo: se podrá revisar desde el ${elDia(doc.desde)}. ${NO_SE_SABE}</p>`,
+  sin_historia: (doc) => html`<p class="tb-glp-dice" data-desde="1"><strong>Aún faltan datos de GLP vehicular:</strong> la señal sale desde el ${elDia(doc.desde)}.</p>
+  <p data-desde="2">Cada día se compara con los 28 anteriores, y la lista de OSINERGMIN empezó de nuevo.</p>`,
 };
 
 const seEntiende = (doc) => doc?.schema === ESQUEMA && Object.hasOwn(VISTAS, doc.estado);

@@ -10,6 +10,9 @@ detalle no aparezca.
 
 ## Qué mira y qué no
 
+Esto es para el equipo. La pantalla dice solo cómo leer la señal; lo que no ve está también en
+[limites-y-pendientes.md](limites-y-pendientes.md#glp-vehicular).
+
 Cada grifo registra su precio en OSINERGMIN, casi siempre todos los días. Cuando se queda sin producto suele dejar de registrarlo. La
 señal cuenta cuántos grifos que registraban seguido callaron.
 
@@ -77,7 +80,7 @@ son grifos por provincia y día. Con ellas la señal sale desde el primer día.
 La lista puede empezar de nuevo el 1 de enero, con el mismo nombre o con otro. Sin 28 días atrás no hay con qué comparar:
 
 * Mientras lo último que se juzgó tenga cuatro días o menos, se muestra eso, con su fecha.
-* Después dice «Todavía no hay datos suficientes» y desde qué día se podrá revisar: el 29 de enero. **Nunca** «ninguna señal».
+* Después dice «Aún faltan datos de GLP vehicular» y desde qué día sale la señal: el 29 de enero. **Nunca** «ninguna señal».
 * Si la lista del año nuevo tiene otro nombre, el programa lo busca en la página de OSINERGMIN, en el mismo servidor.
 
 Para juzgar enero antes, con la lista de 2026 guardada en una computadora:
@@ -91,12 +94,12 @@ python -m enso.tablero.glp leer --doc senal.json --archivo GLP-2026.csv --archiv
 
 | Qué pasa | Qué se ve | Motivo en el documento |
 |---|---|---|
-| Los datos tienen más de cuatro días | «Los últimos datos son del … y ya no dicen nada de hoy» | Lo decide la pantalla |
+| Los datos tienen más de cuatro días | «Sin datos de GLP vehicular: los últimos son del …» | Lo decide la pantalla |
 | Cambió una columna, el formato de una fecha o los nombres de las provincias | «La lista de OSINERGMIN cambió de formato» | `formato` |
 | El archivo llegó incompleto o faltan días al final | «Llegó incompleta» | `cortado` |
 | Termina antes que la última que se leyó | «Una lista más vieja que la anterior» | `atras` |
 | Menos de 600 grifos habituales en el país | «Trae muchos menos grifos que lo habitual» | `pocos` |
-| Callan grifos en todo el país | «No distingue una falla del registro de un desabastecimiento nacional» | `pais` |
+| Callan grifos en todo el país | «En todo el país muchos grifos no registraron precio y no hay con qué comparar» | `pais` |
 | No llegó el documento, o no se entiende | «No llegó la última lectura» | — |
 
 Una falla de la red o una negativa no la esconde: queda lo anterior, con su fecha, y se dice que la última lectura falló.

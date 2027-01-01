@@ -71,6 +71,19 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
 - Una emergencia de suministro del MINEM no quiere decir que ya no haya: se prioriza a los hogares.
 - La comparación con meses pasados no dice cuánto costará.
 
+## GLP vehicular
+
+- **Es una señal a prueba, sin confirmar.** Con los registros de septiembre a diciembre de 2026 dio cinco señales en 1821 días de
+  provincia: cuatro del desabastecimiento de fines de diciembre y una sin explicación conocida. Son pocos casos.
+- En febrero de 2027 se revisa si acertó, con los registros de enero y la misma regla. Si no pasa, se apaga.
+- **No ve un desabastecimiento de todo el país.** Compara cada provincia con las demás. Si callan grifos en todo el país, la señal se
+  esconde, y no distingue si falló el registro o si falta GLP. Uno nacional que callara a menos de la cuarta parte de los grifos no la
+  esconde.
+- «Ninguna señal» no quiere decir que haya GLP: dice que no callaron más grifos que en el resto del país.
+- Un grifo puede callar por un feriado, una falla del registro o un cierre. Por eso se dice «posible».
+- No mira balones, gasolina ni diésel. Revisa unas 15 provincias; en las demás hay menos de 12 grifos con GLP.
+- Cómo se calcula, de dónde sale y cómo se apaga: [glp-senal.md](glp-senal.md).
+
 ## Medicinas
 
 - La Contraloría visita pocos establecimientos: donde no hay nota, no se sabe. Su lista no trae a todos los que tienen faltantes.

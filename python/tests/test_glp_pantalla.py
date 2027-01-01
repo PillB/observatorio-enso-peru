@@ -53,7 +53,7 @@ def test_se_ve_junto_al_combustible_y_nada_corre_de_lado(browser, sitio, tamano)
     ctx, page = _abre(browser, sitio, viewport=TAMANOS[tamano])
     s = page.locator(".tb-glp")
     s.get_by_text("Posible desabastecimiento en Arequipa y Tacna").wait_for()
-    assert re.search(r"15 de 49.*10 de 20.*Datos hasta el 29 dic 2026.*Solo mira GLP para vehículos en 13 provincias", s.inner_text(), re.S)
+    assert re.search(r"15 de 49.*10 de 20.*no oficial.*no cuánto GLP queda.*Datos hasta el 29 dic 2026.*13 provincias revisadas", s.inner_text(), re.S)
     orden = page.evaluate("() => [...document.querySelectorAll('.te-detalle :is(.tb-lugares-t, .tb-glp, .tb-precios)')].map((e) => ['tb-lugares-t', 'tb-glp', 'tb-precios'].find((c) => e.classList.contains(c)))")
     assert orden == ["tb-lugares-t", "tb-glp", "tb-precios"], "después de las emergencias y antes de los precios"
     assert page.evaluate(DE_LADO) == []
@@ -81,7 +81,7 @@ def _explica(page):
     globo = page.locator("#explica")
     globo.wait_for()
     texto = globo.inner_text()
-    assert "En prueba" in texto and "no oficial" in texto and "Un desabastecimiento de todo el país" in texto and "febrero de 2027" in texto
+    assert "En prueba" in texto and "no oficial" in texto and "Solo GLP para vehículos" in texto and "el resto del país" in texto
     return globo
 
 
@@ -116,14 +116,27 @@ def test_apagada_no_deja_rastro_y_el_combustible_sigue(browser, sitio):  # noqa:
 @pytest.mark.parametrize("senal, dice", [
     (lambda r: r.fulfill(status=404, body=""), "no llegó la última lectura"),
     (lambda r: r.fulfill(json={**DOC, "provincias": None}), "la última lectura no se entiende"),
-    (lambda r: r.fulfill(json={**DOC, "datosHasta": "2026-12-26"}), "los últimos datos son del 26 dic 2026"),
+    (lambda r: r.fulfill(json={**DOC, "datosHasta": "2026-12-26"}), "los últimos son del 26 dic 2026"),
 ], ids=["no llegó", "mal armado", "viejo"])
-def test_sin_dato_se_dice_que_no_se_sabe_y_el_combustible_sigue(browser, sitio, senal, dice):  # noqa: F811
+def test_sin_dato_lo_dice_y_el_combustible_sigue(browser, sitio, senal, dice):  # noqa: F811
     ctx, page = _abre(browser, sitio, senal)
     s = page.locator(".tb-glp", has_text=dice)
     s.wait_for()
-    assert "Por ahora no se sabe si falta GLP" in s.inner_text() and "Arequipa" not in s.inner_text()
+    assert "Sin datos de GLP vehicular" in s.inner_text() and "Ninguna señal" not in s.inner_text() and "Arequipa" not in s.inner_text()
     assert page.locator(".tb-lugares-t").count() >= 1
+    ctx.close()
+
+
+@pytest.mark.parametrize("nivel, se_va", [(1, ["llegan uno o dos días tarde"]), (3, [])])
+def test_con_poco_texto_sigue_diciendo_posible_no_oficial_que_cuenta_y_la_fecha(browser, sitio, nivel, se_va):  # noqa: F811
+    ctx, page = _abre(browser, sitio)
+    page.evaluate("(n) => localStorage.setItem('enso-tablero-preferencias-v1', JSON.stringify({ v: 1, texto: n }))", nivel)
+    page.reload()
+    s = page.locator(".tb-glp", has_text="Posible desabastecimiento en Arequipa y Tacna")
+    s.wait_for()
+    visible = s.inner_text()
+    assert all(x in visible for x in ("no oficial", "no cuánto GLP queda", "Datos hasta el 29 dic 2026", "13 provincias revisadas")), visible
+    assert ("llegan uno o dos días tarde" in visible) is not se_va
     ctx.close()
 
 

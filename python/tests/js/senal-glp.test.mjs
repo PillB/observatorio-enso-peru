@@ -19,22 +19,34 @@ const dice = (doc, ahora = AHORA) => seLee(senalGlp(doc, ahora));
 const INTENTO = (motivo) => ({ en: '2026-12-31T02:26:00Z', como: 'nada', motivo });
 const sinSenal = (...mas) => con({ provincias: EJEMPLO.provincias.map((p) => ({ ...p, posible: false })), ...Object.assign({}, ...mas) });
 
-test('con señal: posible y sin confirmar, dónde, cuántos grifos, qué días y hasta cuándo llegan los datos', () => {
+test('con señal: posible, dónde, cuántos grifos, qué días y hasta cuándo llegan los datos', () => {
   const t = dice(EJEMPLO);
-  assert.match(t, /Posible desabastecimiento en Arequipa y Tacna \(28 dic y 29 dic\)\. Sin confirmar\./);
+  assert.match(t, /Posible desabastecimiento en Arequipa y Tacna \(28 dic y 29 dic\)\./);
   assert.match(t, /Arequipa: 15 de 49 grifos habituales no registraron precio dos días seguidos/);
   assert.match(t, /Datos hasta el 29 dic 2026/);
   assert.match(t, /uno o dos días tarde/);
 });
 
-test('los límites se leen sin tocar nada', () => {
-  const visible = seLee(String(senalGlp(EJEMPLO, AHORA)).replace(/<details.*?<\/details>/gs, ''));
-  for (const x of [/Solo mira GLP para vehículos en 13 provincias/, /No ve balones, gasolina ni diésel/, /ni un desabastecimiento de todo el país/]) assert.match(visible, x);
+/** Lo que queda con «Esencial» y sin abrir nada. Lo que espera más texto va en ``span`` o en ``p``, sin otro igual adentro. */
+const conEsencial = (doc, ahora = AHORA) => seLee(String(senalGlp(doc, ahora)).replace(/<details.*?<\/details>/gs, '').replace(/<(span|p) data-desde="[234]">.*?<\/\1>/gs, ''));
+
+test('con el texto más corto y sin abrir nada se lee qué se cuenta, que no es oficial y de cuándo es', () => {
+  for (const doc of [EJEMPLO, sinSenal()]) {
+    const t = conEsencial(doc);
+    for (const x of [/no oficial/, /Cuenta qué grifos registraron su precio, no cuánto GLP queda\./, /Datos hasta el 29 dic 2026/]) assert.match(t, x);
+    assert.doesNotMatch(t, /uno o dos días tarde/);
+  }
+});
+
+test('con el texto más corto, lo que falta se sigue diciendo', () => {
+  assert.match(conEsencial(con({ datosHasta: '2026-12-20' })), /Sin datos de GLP vehicular: los últimos son del 20 dic 2026\./);
+  assert.match(conEsencial(con({ intento: INTENTO('negado') })), /La última lectura falló/);
+  assert.match(conEsencial(con({ estado: 'sin_historia', datosHasta: null, desde: '2027-01-29', provincias: [], pais: null })), /Aún faltan datos de GLP vehicular: la señal sale desde el 29 ene 2027\./);
 });
 
 test('ninguna señal nunca se dice como que hay gas', () => {
   const t = dice(sinSenal());
-  assert.match(t, /Ninguna señal en 13 provincias revisadas \(28 dic y 29 dic\)\. No quiere decir que haya GLP\./);
+  assert.match(t, /Ninguna señal en 13 provincias revisadas \(28 dic y 29 dic\)\. Señal nuestra, no oficial\. Cuenta qué grifos registraron su precio, no cuánto GLP queda\./);
   assert.doesNotMatch(t, /Posible desabastecimiento|sin desabastecimiento|normal|abastecid/i);
 });
 
@@ -43,7 +55,7 @@ test('los datos valen cuatro días; al quinto la señal se esconde con su motivo
   assert.match(dice(EJEMPLO, el('2027-01-02')), /Posible desabastecimiento/);
   const t = dice(con({ intento: INTENTO('red') }), el('2027-01-03'));
   assert.doesNotMatch(t, /Posible|Arequipa|Tacna/);
-  assert.match(t, /Sin señal que mostrar: los últimos datos son del 29 dic 2026 y ya no dicen nada de hoy\. Por ahora no se sabe si falta GLP\./);
+  assert.match(t, /Sin datos de GLP vehicular: los últimos son del 29 dic 2026\./);
   assert.match(t, /La última lectura falló \(30 dic 2026, 21:26\): OSINERGMIN no respondió/);
   assert.doesNotMatch(dice(con({ datosHasta: 'mañana' })), /Posible/, 'una fecha que no se entiende no está vigente');
 });
@@ -63,7 +75,7 @@ test('cada motivo del contrato tiene su frase, y ninguno muestra provincias', ()
   const frases = ocultos.map((motivo) => dice(con({ estado: 'oculto', motivo, leidoEn: '2026-12-31T02:26:00Z', provincias: [], pais: null })));
   assert.equal(new Set(frases).size, ocultos.length);
   for (const t of frases) {
-    assert.match(t, /Sin señal que mostrar: .+ \(30 dic, 21:26\)\. Por ahora no se sabe si falta GLP\./);
+    assert.match(t, /Sin datos de GLP vehicular: .+ \(30 dic, 21:26\)\./);
     assert.doesNotMatch(t, /Posible|Ninguna señal|no se pudo usar/);
   }
 });
@@ -77,18 +89,18 @@ test('si la última lectura falló, se muestra lo de antes y se dice por qué', 
   assert.doesNotMatch(dice(EJEMPLO), /falló/);
 });
 
-test('en enero, con la lista nueva: no hay datos suficientes, que no es ninguna señal', () => {
+test('en enero, con la lista nueva: aún faltan datos, que no es ninguna señal', () => {
   const t = dice(con({ estado: 'sin_historia', datosHasta: null, desde: '2027-01-29', provincias: [], pais: null }), Date.parse('2027-01-06T15:00:00Z'));
-  assert.match(t, /Todavía no hay datos suficientes.*se podrá revisar desde el 29 ene 2027.*no se sabe si falta GLP/);
+  assert.match(t, /Aún faltan datos de GLP vehicular: la señal sale desde el 29 ene 2027\. Cada día se compara con los 28 anteriores/);
   assert.doesNotMatch(t, /Ninguna señal|Posible/);
 });
 
 test('mientras llega, si no llega, si es de otra versión o si viene mal armado: lo dice y no inventa', () => {
   assert.match(dice(undefined), /Cargando…/);
-  for (const malo of [null, {}, con({ schema: 'glp-senal/2' }), con({ estado: 'toString' })]) assert.match(dice(malo), /no llegó la última lectura\. Por ahora no se sabe/);
+  for (const malo of [null, {}, con({ schema: 'glp-senal/2' }), con({ estado: 'toString' })]) assert.match(dice(malo), /Sin datos de GLP vehicular: no llegó la última lectura\./);
   const queja = console.error;
   console.error = () => {};
-  try { assert.match(dice(con({ provincias: null })), /la última lectura no se entiende\. Por ahora no se sabe/); } finally { console.error = queja; }
+  try { assert.match(dice(con({ provincias: null })), /Sin datos de GLP vehicular: la última lectura no se entiende\./); } finally { console.error = queja; }
 });
 
 test('apagada no dibuja nada, y el resto de la página queda igual', () => {
@@ -98,7 +110,7 @@ test('apagada no dibuja nada, y el resto de la página queda igual', () => {
   const viva = con_(EJEMPLO), apagada = con_({ ...EJEMPLO, estado: 'apagado' });
   assert.match(viva, /class="tb-glp"/);
   assert.equal(viva.replace(/<section class="tb-glp".*?<\/section>/s, ''), apagada);
-  assert.match(String(pagina('combustible', { fuentes: [] }, AHORA, { glp: EJEMPLO })), /todavía no llegó[\s\S]*Posible desabastecimiento/, 'sin lo del MINEM también sale');
+  assert.match(String(pagina('combustible', { fuentes: [] }, AHORA, { glp: EJEMPLO })), /no llegó la lectura de este tema[\s\S]*Posible desabastecimiento/, 'sin lo del MINEM también sale');
 });
 
 test('sale junto al combustible y en ningún otro tema', () => {
@@ -127,7 +139,7 @@ test('sus clases no son de nadie más: «tb-junto» ya era de la leyenda y le co
 test('la historia separa los días con señal de los que no se pudieron revisar', () => {
   const dias = [{ dia: '2026-12-27', juzgadas: null, posibles: [] }, { dia: '2026-12-28', juzgadas: 15, posibles: ['2301'] }, { dia: '2026-12-29', juzgadas: 15, posibles: [] }];
   const t = dice(con({ dias }));
-  assert.match(t, /Últimos 3 días: 1 con señal, 1 sin revisar 28 dic 2026: Tacna 1 día no se pudo revisar: no se sabe si hubo señal/);
+  assert.match(t, /Últimos 3 días: 1 con señal, 1 sin datos 28 dic 2026: Tacna Sin datos: 1 día/);
   assert.match(dice(con({ dias: dias.slice(2) })), /Últimos 1 días: ninguno con señal/);
 });
 
@@ -157,7 +169,7 @@ test('la «t»: chica en el nombre, entera para el lector de pantalla, con su ex
   assert.doesNotMatch(seLee(h.replace(/<h3.*?<\/h3>/s, '')), /en prueba|a prueba/i);
   const e = explicaPrueba('glp');
   assert.equal(e.titulo, 'En prueba');
-  assert.match(JSON.stringify(e.lineas), /no oficial.*todo el país.*balones.*enero/);
+  assert.match(JSON.stringify(e.lineas), /no oficial.*Solo GLP para vehículos.*resto del país/);
 });
 
 test('lo que no tiene explicación no puede llevar la marca', () => {

@@ -1,5 +1,5 @@
 // Lo que se muestra a prueba lleva una «t» pequeña junto a su nombre, como un superíndice, y no un rótulo escrito (AGENT.md). Al
-// tocarla, enfocarla o pasar el puntero sale qué es, qué no ve y hasta cuándo (explica.js); un lector de pantalla oye «en prueba».
+// tocarla, enfocarla o pasar el puntero sale qué es y cómo leerlo (explica.js); un lector de pantalla oye «en prueba». Qué no ve y cuándo se revisa van en docs/tablero/limites-y-pendientes.md.
 // Va en el nombre y nunca en una cifra: ahí se leería como toneladas. Para otra cosa a prueba: su fila en PRUEBAS y ``conPrueba``.
 import { html } from '../lib/dom.js';
 
@@ -7,8 +7,8 @@ import { html } from '../lib/dom.js';
 export const PRUEBAS = {
   glp: [
     ['Qué es', 'Una señal propia de este observatorio, no oficial. Sale si en una provincia menos grifos de lo habitual registraron su precio dos días seguidos.'],
-    ['Qué no ve', 'Un desabastecimiento de todo el país, ni balones, gasolina o diésel. Revisa unas 15 provincias y llega uno o dos días tarde.'],
-    ['Hasta cuándo', 'En febrero de 2027 se revisa con los datos de enero si acertó.'],
+    ['Qué incluye', 'Solo GLP para vehículos: los balones, la gasolina y el diésel no entran.'],
+    ['Cómo se calcula', 'Compara cada provincia con el resto del país. Entran las que tienen 12 grifos habituales o más.'],
   ],
 };
 
