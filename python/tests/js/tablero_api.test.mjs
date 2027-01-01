@@ -29,7 +29,8 @@ describe('revisiones que solo se agregan', () => {
   });
 
   it('ni el código ni la base pueden cambiar o borrar una revisión', async () => {
-    const codigo = readdirSync(LIB).filter((f) => f.startsWith('tablero')).map((f) => readFileSync(new URL(f, LIB), 'utf8')).join('\n');
+    // Una sola excepción, con su propia prueba (tablero_cifrado.test.mjs): cifrar lo guardado, que repone el disparador en la misma transacción.
+    const codigo = readdirSync(LIB).filter((f) => f.startsWith('tablero') && f !== 'tablero-cifrado-admin.js').map((f) => readFileSync(new URL(f, LIB), 'utf8')).join('\n');
     assert.match(codigo, /INSERT INTO \$\{tablaDe\(tipo\)\}/);
     assert.doesNotMatch(codigo, /\b(UPDATE|DELETE\s+FROM)\s+(registros\b|\$\{tablaDe)/i);
     await conSedes(env);
@@ -289,10 +290,10 @@ describe('nada sin sesión', () => {
   it('la ruta pública de salud dice las horas de cada documento y nada más', async () => {
     await sembrar();
     const r = await pedir(env, 'salud');
-    assert.deepEqual(await r.json(), { configurado: true, horasDesdeExterno: 2, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null });
+    assert.deepEqual(await r.json(), { configurado: true, horasDesdeExterno: 2, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null, indicadoresLegibles: null });
     await env.TABLERO_DB.prepare('UPDATE publicaciones SET generado_en = ?').bind(new Date(Date.now() - 181 * 60e3).toISOString()).run();
     assert.equal((await (await pedir(env, 'salud')).json()).horasDesdeExterno, 3.02, 'a las 3 h 01 min ya se debe ver que pasó de 3 horas');
-    assert.deepEqual(await (await handle(new Request(`${ORIGEN}/api/tablero/salud`), {})).json(), { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null });
+    assert.deepEqual(await (await handle(new Request(`${ORIGEN}/api/tablero/salud`), {})).json(), { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null, indicadoresLegibles: null });
   });
 
   it('los errores con sesión tampoco repiten lo que se envió', async () => {

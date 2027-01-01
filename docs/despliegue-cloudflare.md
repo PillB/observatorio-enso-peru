@@ -184,7 +184,7 @@ escrituras a las consolas. `ASSETS` (los archivos del sitio, con el que las cons
 | `functions/_lib/uso.js` (`/api/uso/*`) | `GEO_DB` (tabla `uso_daily`); `GEO_USERS` para la sesión que pide la lectura |
 | `functions/_lib/boletin-subs.js` (`/api/boletin/*`) | `GEO_DB` (tablas `boletin_subs`, `boletin_limits` y `boletin_flujo`), `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `SITE_URL`, `BOLETIN_DAILY_CAP` |
 | `functions/_lib/sesion.js` | Nada propio: recibe la base, la cookie y las cuentas de cada consola |
-| `functions/_lib/tablero*.js` (`/api/tablero/*`) | `TABLERO_DB`, `RELOJ` (vínculo de servicio), `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_NUBE_TOKEN`, `TABLERO_TORMENTAS_TOKEN`, `TABLERO_TORMENTAS_RESPALDO_TOKEN`, `TABLERO_MODO`, `TABLERO_HECHOS`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD`, `ASSETS` (la lista de distritos) |
+| `functions/_lib/tablero*.js` (`/api/tablero/*`) | `TABLERO_DB`, `RELOJ` (vínculo de servicio), `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_NUBE_TOKEN`, `TABLERO_TORMENTAS_TOKEN`, `TABLERO_TORMENTAS_RESPALDO_TOKEN`, `TABLERO_MODO`, `TABLERO_HECHOS`, `TABLERO_CIFRADO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD`, `ASSETS` (la lista de distritos) |
 | `functions/_lib/qa*.js` (`/api/qa/*`) | `QA_DB`, `QA_SECRETO`, `QA_AVISOS`, `QA_PUBLICO`; la sesión, de `TABLERO_DB`; el correo, de `BOLETIN_MAIL_WEBHOOK` y `BOLETIN_MAIL_WEBHOOK_SECRET` |
 | `python/enso/geo_overrides.py` | `GEO_OVERRIDES_URL` (lo fija el flujo diario con Cloudflare) |
 | `.github/workflows/watchdog.yml` | `SITE_URL`, `TORMENTAS` (con `no`, no avisa de las tormentas) |
