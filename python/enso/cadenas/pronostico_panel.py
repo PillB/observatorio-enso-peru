@@ -156,9 +156,9 @@ class Tabla:
         otra.clave = numero[self.clave[van]]
         return otra
 
-    def girada(self, cuales: Callable[[str], bool], pasos: int = 1) -> Tabla:
+    def girada(self, cuales: Callable[[str, str], bool], pasos: int = 1) -> Tabla:
         """La misma tabla con cada una de esas series puesta donde iba otra de ellas. Si un modelo mejora igual con la de otro alimento, lo que le servía no era la suya."""
-        suyas = [k for k, (serie, _) in enumerate(self.claves) if cuales(serie)]
+        suyas = [k for k, (serie, lugar) in enumerate(self.claves) if cuales(serie, lugar)]
         otra, donde = copy(self), np.arange(len(self.claves))
         donde[suyas] = np.roll(suyas, pasos)
         otra.clave = donde[self.clave]
