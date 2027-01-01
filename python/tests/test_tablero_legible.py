@@ -284,8 +284,11 @@ def test_lo_que_toca_solo_el_borde_de_la_franja_de_las_letras_no_es_su_fondo(fil
 def test_lo_que_corre_se_mide_contra_su_propio_fondo(browser, monkeypatch):
     """La cinta de avisos sigue andando mientras se toma la foto: en un equipo lento, el borde de al lado quedaba donde estaba la hora."""
     page = browser.new_page()
-    page.set_content("""<div id="tren" style="display:flex;width:max-content"><span style="color:#555">10:00</span><i style="width:900px;background:#555"></i></div>""")
-    page.evaluate("document.querySelector('#tren').animate([{ transform: 'translateX(200px)' }, { transform: 'translateX(-600px)' }], { duration: 4000, iterations: Infinity })")
+    # Va y viene sin salir de la ventana, con una raya a cada lado: así da igual en qué momento se mida.
+    raya = '<i style="width:600px;background:#555"></i>'
+    page.set_content(f"""<div id="tren" style="display:flex;width:max-content;margin-left:-600px">{raya}<span style="color:#555;margin:0 3px">10:00</span>{raya}</div>""")
+    page.evaluate("document.querySelector('#tren').animate([{ transform: 'translateX(20px)' }, { transform: 'translateX(620px)' }], { duration: 3000, iterations: Infinity, direction: 'alternate' })")
+    page.wait_for_timeout(300)  # ya andando, como la cinta: la que se para en su primer cuadro se dibuja unos píxeles corrida
     foto = page.screenshot
     monkeypatch.setattr(page, "screenshot", lambda **k: (page.wait_for_timeout(400), foto(**k))[1])
     assert [f.texto for f in legible.mide(page)] == ["10:00"]

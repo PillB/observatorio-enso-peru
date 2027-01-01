@@ -47,8 +47,8 @@ _ICONOS = """(raiz) => [...document.querySelectorAll(`${raiz} .tb-luz`)].filter(
 #: Sin estilo en línea: la página no los admite.
 _BORRA = """(si) => { const h = window.__sinLetras ??= new CSSStyleSheet(); h.replaceSync(si ? '*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; } svg text, svg tspan { fill: transparent !important; } .tb-luz svg { visibility: hidden !important; }' : '*, *::before, *::after { transition: none !important; animation: none !important; }'); if (!document.adoptedStyleSheets.includes(h)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, h]; }"""
 #: La cinta de avisos corre con ``animate()``, que no es CSS: seguía entre medir dónde está cada renglón y tomar la foto, y a una hora le tocaba de
-#: fondo el borde de lo que venía detrás. Se para lo que corre y después sigue.
-_QUIETA = """(si) => { if (si) { window.__corrian = document.getAnimations().filter((a) => a.playState === 'running'); window.__corrian.forEach((a) => a.pause()); } else { window.__corrian.forEach((a) => a.play()); } }"""
+#: fondo el borde de lo que venía detrás. Se para lo que corre, se espera a que pare (``pause()`` tarda un cuadro) y después sigue.
+_QUIETA = """async (si) => { if (si) { window.__corrian = document.getAnimations().filter((a) => a.playState === 'running'); window.__corrian.forEach((a) => a.pause()); await Promise.allSettled(window.__corrian.map((a) => a.ready)); } else { window.__corrian.forEach((a) => a.play()); } }"""
 #: El navegador resuelve ``color-mix`` y ``oklch``: se pinta un punto y se lee.
 _RESUELVE = """(l) => { const x = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true }); return l.map((c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }); }"""
 
