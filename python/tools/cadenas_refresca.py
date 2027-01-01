@@ -42,6 +42,8 @@ DE_CAMINOS = ("siea-ingreso", "siea-origen")
 DEL_CLIMA = (Path(cultivos_diario.__file__), FIJOS / cultivos_diario.RECETA)
 #: Quien calcula las partes de vías, caminos y diésel.
 CUENTAN = tuple(Path(m.__file__) for m in (origenes, datos_caminos, datos_hoy, cadenas_hoy))
+#: Quien lee los informes del INEI y escribe su frase.
+DEL_INEI = tuple(Path(m.__file__) for m in (datos_inei, datos_ultimos))
 #: Quien lee el informe del canal.
 DEL_RIEGO = tuple(Path(m.__file__) for m in (ext_pechp, datos_agua, datos_riego))
 T = TypeVar("T")
@@ -199,7 +201,7 @@ def _del_inei(cliente: httpx.Client, de: datos_inei.Informe, lee: Callable[[Iter
     def entero() -> dict:
         s = salida()
         return lee(datos_inei.paginas(revisa_respuesta(cliente.get(s.url, headers={"User-Agent": UA})).content), s)
-    return lambda: "{0.dia} {0.url}".format(salida()), entero
+    return lambda: "{0.dia} {0.url} {1}".format(salida(), _cuenta(DEL_INEI)), entero
 
 
 def _del_banco(cliente: httpx.Client, hoy: date, cuales: Iterable[str]) -> dict:
