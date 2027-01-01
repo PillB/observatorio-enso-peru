@@ -4,10 +4,12 @@
 * **El precio es otra encuesta** que la del SIEA (se aparta 10 % en papa, 19 % en cebolla y 37 % en limón): cada una sirve contra su propio pasado. Las toneladas sí son las mismas.
 * **Cada variedad va con su código y su nombre.** Si a un código le cambian el nombre, no se adivina: es un error.
 
-Lo que se quita de los precios:
+**Su sistema se escribe encima.** Cuando corrigen el mínimo o el máximo de un día, el cambio cae también en ese mismo día de los meses anteriores del año. El 30 de diciembre de 2026 el limón costó 7,14 y
+desde entonces la consulta da 7,14 para los días 30 de abril a noviembre. El último mes de cada año es el que dice la verdad. Las toneladas no lo tienen. De los precios se quita:
 
-* **El año en que los meses vienen mezclados.** En 2015 y 2016 la consulta devuelve, para el 23 de abril, el precio del 23 de mayo, del 23 de febrero o de otro 23 del año: la papa blanca salta de 0,65 a 2,18
-  y vuelve, varias veces al mes. No se puede saber cuál es cuál, y el año entero no sale. ``mezcla`` lo mide en cualquier año, sin decirle en cuál buscar. Las toneladas no lo tienen.
+* **El año en que eso pasó a cada rato**: 2015 y 2016. No se puede saber qué decía cada día, y el año entero no sale. ``mezcla`` lo mide en cualquier año, sin decirle en cuál buscar.
+* **En los demás años, el precio pisado**: el que se aparta de los días de al lado y trae el mínimo o el máximo de ese mismo día de un mes posterior. El 15 de marzo de 2017 el limón sale a 2,31 con el
+  máximo de julio; la prensa de esa semana dio 1,25, que es lo que costó la víspera.
 * Un precio que en un día se duplica o se parte en dos y al siguiente vuelve.
 * El día en que se repitieron casi todos los de la víspera (Navidad y Año Nuevo). Los domingos se mide menos: en 2017 y 2018, ocho de cada diez precios del domingo son los del sábado. Salen, porque son los
   que dice la fuente.
@@ -18,7 +20,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date, timedelta
 from math import log
-from statistics import fmean
+from statistics import fmean, median
 from typing import Iterable, Iterator, Mapping, NamedTuple
 
 from .datos_agua import PorDia, sin_saltos
@@ -76,12 +78,18 @@ REPITE, COMUNES = 0.95, 20
 #: Cuánto más se repite un precio en el mismo día de otro mes que en los tres días de cada lado. Sin mezcla sale de 0 a 0,2 puntos de cien en un año; en 2015 fue 8,7 y en 2016, 1,3.
 #: Con menos precios que comparar (unos cuatro meses de días) la diferencia es azar.
 MEZCLA, CORRIDOS, COMPARA = 0.01, (-3, -2, -1, 1, 2, 3), 5000
+#: Cuánto se aparta un precio (en logaritmo, cerca de 28 %) de la mediana de cinco días para mirar si lo pisaron, y cuántos días van a cada lado.
+APARTE, LADO = 0.25, 2
+
+
+Clave = tuple[str, str]
 
 
 class Dia(NamedTuple):
-    """Clave de la variedad → soles por kilo, y → toneladas."""
-    precio: dict[tuple[str, str], float]
-    toneladas: dict[tuple[str, str], float]
+    """Clave de la variedad → soles por kilo, → toneladas y → los dos extremos del precio, el menor y el mayor."""
+    precio: dict[Clave, float]
+    toneladas: dict[Clave, float]
+    extremos: dict[Clave, tuple[float, float]] = {}
 
 
 def _leidos(respuesta: Mapping, columna: str) -> dict[tuple[str, str], float]:
@@ -101,7 +109,8 @@ def _leidos(respuesta: Mapping, columna: str) -> dict[tuple[str, str], float]:
 def dia(crudo: Mapping) -> Dia:
     """``crudo``: las dos respuestas de su consulta, ``precio`` y ``volumen``. Un precio en cero es que no se tomó."""
     precio = {k: v for k, v in _leidos(crudo["precio"], "precio_prom").items() if v > 0 and k in VARIEDADES}
-    return Dia(precio, _leidos(crudo["volumen"], "volumen"))
+    menor, mayor = (_leidos(crudo["precio"], f"precio_{cual}") for cual in ("min", "max"))
+    return Dia(precio, _leidos(crudo["volumen"], "volumen"), {k: (menor[k], mayor[k]) for k in precio})
 
 
 def _copia(este: Mapping, antes: Mapping) -> bool:
@@ -130,16 +139,35 @@ def mezclados(dias: Mapping[date, Dia]) -> set[int]:
     return {a for a in {d.year for d in dias} if mezcla(dias, a) > MEZCLA}
 
 
-def _precios(dias: Mapping[date, Dia]) -> Iterator[Fila]:
-    """El precio de un día sale esa misma madrugada."""
-    por_variedad: dict[tuple[str, str], PorDia] = defaultdict(dict)
-    fuera = mezclados(dias)
+def _gemelo(dias: Mapping[date, Dia], d: date, clave: Clave) -> bool:
+    """Si trae el mínimo o el máximo que tuvo ese mismo día de un mes posterior del año."""
+    luego = (x.extremos[clave] for otro, x in dias.items() if otro.year == d.year and otro.month > d.month and otro.day == d.day and clave in x.extremos)
+    return any(a == b for otro in luego for a, b in zip(dias[d].extremos[clave], otro))
+
+
+def _aparte(suyos: PorDia) -> Iterator[date]:
+    """Los días que no se parecen a los de al lado."""
+    orden = sorted(suyos)
+    for n, d in enumerate(orden):
+        if abs(log(suyos[d] / median(suyos[x] for x in orden[max(0, n - LADO):n + LADO + 1]))) > APARTE:
+            yield d
+
+
+def _por_variedad(dias: Mapping[date, Dia]) -> dict[Clave, PorDia]:
+    """Sin los días copiados ni los años mezclados."""
+    fuera, salen = mezclados(dias), defaultdict(dict)
     for d in sorted(d for d in dias.keys() - copiados(dias) if d.year not in fuera):
         for clave, v in dias[d].precio.items():
-            por_variedad[clave][d] = v
-    for clave, suyos in por_variedad.items():
+            salen[clave][d] = v
+    return salen
+
+
+def _precios(dias: Mapping[date, Dia]) -> Iterator[Fila]:
+    """El precio de un día sale esa misma madrugada."""
+    for clave, suyos in _por_variedad(dias).items():
         alimento, variedad, _ = VARIEDADES[clave]
-        for d in sin_saltos({d: log(v) for d, v in suyos.items()}, DOBLE):
+        pisados = {d for d in _aparte(suyos) if _gemelo(dias, d, clave)}
+        for d in sin_saltos({d: log(v) for d, v in suyos.items() if d not in pisados}, DOBLE):
             yield Fila(f"emmsa-precio.{alimento}.{variedad}", LIMA_MAYOR, d, suyos[d], d)
 
 

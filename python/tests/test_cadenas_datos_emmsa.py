@@ -125,6 +125,44 @@ def test_el_dia_que_repite_los_precios_de_la_vispera_no_trae_precios_y_si_tonela
     assert NAVIDAD not in sale["emmsa-precio.papa.blanca"] and VISPERA in sale["emmsa-precio.papa.blanca"] and sale["emmsa-ingreso.papa.blanca"][NAVIDAD].valor == 60
 
 
+MARZO = [date(2017, 3, d) for d in (13, 14, 15, 16, 18)]
+LIMON = ("30", "02")
+
+
+def _del_limon(dias):
+    return {d.day: f.valor for d, f in por_serie(e.series(dias.items()))["emmsa-precio.limon.bolsa"].items() if d.month == 3}
+
+
+def test_no_sale_el_precio_que_pisaron_desde_un_mes_posterior():
+    """El 15 de marzo de 2017 el limón trae un máximo de 5,11, que es el del 15 de julio, entre días de 1,25 y 1,33. Sin julio a la vista no hay cómo saberlo."""
+    dias = {d: e.dia(CRUDOS[d]) for d in MARZO}
+    julio = {date(2017, 7, 15): e.dia(CRUDOS[date(2017, 7, 15)])}
+    assert dias[MARZO[2]].extremos[LIMON] == (1.22, 5.11) and julio[date(2017, 7, 15)].extremos[LIMON] == (2.67, 5.11)
+    assert _del_limon(dias) == {13: 1.47, 14: 1.25, 15: 2.31, 16: 1.33, 18: 17.78}
+    assert _del_limon(dias | julio) == {13: 1.47, 14: 1.25, 16: 1.33, 18: 17.78}
+
+
+@pytest.mark.parametrize("otro, extremos, sale", [
+    (date(2017, 7, 15), (1.22, 9.0), False), (date(2017, 7, 15), (9.0, 5.11), False), (date(2017, 7, 15), (5.11, 1.22), True),
+    (date(2017, 7, 16), (1.22, 5.11), True), (date(2018, 7, 15), (1.22, 5.11), True), (date(2017, 2, 15), (1.22, 5.11), True),
+])
+def test_lo_pisan_solo_el_mismo_dia_de_un_mes_que_sigue_en_el_anio_y_en_el_mismo_extremo(otro, extremos, sale):
+    dias = {d: e.dia(CRUDOS[d]) for d in MARZO} | {otro: e.Dia({}, {}, {LIMON: extremos})}
+    assert (15 in _del_limon(dias)) is sale
+
+
+@pytest.mark.parametrize("precios, desentonan", [((1, 1, 1, 1.6, 1.6, 1, 1, 1), [4, 5]), ((1, 1, 0.6, 1, 1), [3]), ((1, 1, 1.25, 1, 1), []), ((1.6, 1, 1, 1, 1), [1])])
+def test_que_dia_no_se_parece_a_los_de_al_lado(precios, desentonan):
+    """Contra la mediana de cinco días; en las puntas, de los que haya."""
+    assert [d.day for d in e._aparte({date(2017, 3, n): v for n, v in enumerate(precios, 1)})] == desentonan
+
+
+def test_un_precio_igual_al_de_otro_mes_que_no_desentona_se_queda():
+    """El 14 de marzo también repite el mínimo de otro mes, y no se aparta de sus vecinos: los precios son redondos y se repiten."""
+    dias = {d: e.dia(CRUDOS[d]) for d in MARZO}
+    assert 14 in _del_limon(dias | {date(2017, 9, 14): e.Dia({}, {}, {LIMON: dias[MARZO[1]].extremos[LIMON]})})
+
+
 @pytest.mark.parametrize("cuantos, distintos, copia", [(20, 1, True), (19, 0, False), (20, 2, False)])
 def test_con_cuantos_precios_iguales_es_una_copia(cuantos, distintos, copia):
     claves = list(e.VARIEDADES)[:cuantos]
@@ -177,20 +215,19 @@ def red():
         yield cliente, pedidos, estado
 
 
-def test_cada_dia_se_pide_en_sus_dos_consultas_con_todos_los_productos(red, tmp_path, monkeypatch):
+def test_cada_dia_se_pide_en_sus_dos_consultas_con_todos_los_productos(red, tmp_path):
     cliente, pedidos, _ = red
-    monkeypatch.setattr(t, "DESDE", date(2026, 12, 31))
-    assert t.baja(cliente, tmp_path, date(2026, 12, 31), pausa=0) == 1
+    assert t.baja(cliente, tmp_path, date(2026, 12, 31), date(2026, 12, 31), pausa=0) == 1
     todos = {"productos[]": [f"{n:02}" for n in range(1, 100)]}
     assert pedidos == [("consultar_precios", {"anoenc": ["2026"], "mesenc": ["12"], "numero": ["31"], **todos}), ("consultar_volumen", {"ano": ["2026"], "mes": ["12"], "dia": ["31"], **todos})]
 
 
-def test_pide_lo_que_falta_y_vuelve_a_pedir_los_ultimos_tres(red, tmp_path, monkeypatch):
+def test_pide_lo_que_falta_y_vuelve_a_pedir_los_ultimos_tres(red, tmp_path):
     cliente, pedidos, _ = red
-    monkeypatch.setattr(t, "DESDE", date(2026, 12, 25))
-    assert t.baja(cliente, tmp_path, date(2026, 12, 31), pausa=0) == 7
+    desde = date(2026, 12, 25)
+    assert t.baja(cliente, tmp_path, desde, date(2026, 12, 31), pausa=0) == 7
     pedidos.clear()
-    assert t.baja(cliente, tmp_path, date(2027, 1, 1), pausa=0) == 3
+    assert t.baja(cliente, tmp_path, desde, date(2027, 1, 1), pausa=0) == 3
     assert {cuerpo["numero"][0] for operacion, cuerpo in pedidos if operacion == "consultar_precios"} == {"30", "31", "01"}
 
 
@@ -199,7 +236,7 @@ def test_si_emmsa_responde_otra_cosa_se_dice_y_no_se_guarda(red, tmp_path, codig
     cliente, _, estado = red
     estado.update(codigo=codigo, cuerpo=cuerpo)
     with pytest.raises(FuenteCaida) as que:
-        t.baja(cliente, tmp_path, t.DESDE, pausa=0)
+        t.baja(cliente, tmp_path, t.DESDE, t.DESDE, pausa=0)
     assert f"HTTP {codigo}" in que.value.tecnico and not list(tmp_path.iterdir())
 
 
@@ -207,7 +244,7 @@ def test_una_respuesta_que_no_se_entiende_no_queda_guardada(red, tmp_path):
     cliente, _, estado = red
     estado["cuerpo"] = json.dumps({"success": False})
     with pytest.raises(FuenteCambio):
-        t.baja(cliente, tmp_path, t.DESDE, pausa=0)
+        t.baja(cliente, tmp_path, t.DESDE, t.DESDE, pausa=0)
     assert not list(tmp_path.iterdir())
 
 
@@ -226,7 +263,15 @@ def test_si_emmsa_no_responde_se_rehace_con_lo_que_habia_y_termina_con_error(tmp
     assert t.main(["--crudos", str(tmp_path / "crudos"), "--sale", str(tmp_path)]) == 1
     sale = capsys.readouterr()
     assert "HTTP 503" in sale.err and f"{len(CRUDOS)} días" in sale.out
-    assert {f.fecha for f in lee(tmp_path / "emmsa.csv.gz") if f.serie == "emmsa-ingreso.papa"} == set(CRUDOS)
+    assert {f.fecha for f in lee(tmp_path / "emmsa.csv.gz") if f.serie.startswith("emmsa-ingreso.")} == set(CRUDOS)
+
+
+@pytest.mark.parametrize("pide, primero", [([], date(2005, 10, 1)), (["--desde", "2024-01-01"], date(2024, 1, 1))])
+def test_se_puede_pedir_solo_desde_un_dia(tmp_path, monkeypatch, pide, primero):
+    _guarda(tmp_path / "crudos", CRUDOS)
+    desde = []
+    monkeypatch.setattr(t, "baja", lambda _, __, primer_dia, hoy: desde.append(primer_dia) or 0)
+    assert t.main(["--crudos", str(tmp_path / "crudos"), "--sale", str(tmp_path), *pide]) == 0 and desde == [primero]
 
 
 def test_sin_fallas_termina_bien_y_con_un_crudo_cambiado_deja_la_serie_anterior(tmp_path, monkeypatch, capsys):

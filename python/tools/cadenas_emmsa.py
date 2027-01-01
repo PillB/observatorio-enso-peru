@@ -45,10 +45,10 @@ def _respuesta(cliente: httpx.Client, operacion: str, campos: tuple[str, ...], d
         raise FuenteCaida("EMMSA no dio su consulta", f"{dia}, HTTP {r.status_code}, {len(r.content)} bytes") from exc
 
 
-def baja(cliente: httpx.Client, carpeta: Path, hoy: date, pausa: float = 1.5) -> int:
+def baja(cliente: httpx.Client, carpeta: Path, desde: date, hoy: date, pausa: float = 1.5) -> int:
     """Cuántos días se pidieron, del más nuevo al más viejo. Uno que no se entiende no se guarda: se volvería a leer para siempre."""
     carpeta.mkdir(parents=True, exist_ok=True)
-    todos = (hoy - UN_DIA * n for n in range((hoy - DESDE).days + 1))
+    todos = (hoy - UN_DIA * n for n in range((hoy - desde).days + 1))
     faltan = [d for d in todos if hoy - d < REVISA or not (carpeta / f"{d}.json.gz").exists()]
     for dia in faltan:
         crudo = {}
@@ -76,10 +76,11 @@ def main(argv: Iterable[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--crudos", type=Path, required=True, help="donde se guarda lo que da EMMSA; lo que ya está no se vuelve a pedir")
     p.add_argument("--sale", type=Path, required=True, help="donde queda emmsa.csv.gz")
+    p.add_argument("--desde", type=date.fromisoformat, default=DESDE, help="el primer día que se pide; por omisión, el primero que ofrece")
     a, mal = p.parse_args(argv), []
     try:
         with httpx.Client(timeout=90, headers={"User-Agent": UA}) as cliente:
-            print(f"EMMSA: {baja(cliente, a.crudos, datetime.now(LIMA).date())} días pedidos")
+            print(f"EMMSA: {baja(cliente, a.crudos, a.desde, datetime.now(LIMA).date())} días pedidos")
     except (FuenteCaida, FuenteCambio) as exc:
         mal.append(f"EMMSA: {exc}. {getattr(exc, 'tecnico', '')}")
     try:

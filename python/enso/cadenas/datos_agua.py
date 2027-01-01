@@ -200,6 +200,16 @@ def _al_reves(vale: Mapping[DelInforme, float | None]) -> Iterator[DelInforme]:
             yield from (promedio, maximo)
 
 
+#: m³/s que no caben en cada canal. Lo más que llevaron de verdad fue 20,6, 67 y 25,5.
+NO_CABE = {"riego.miguel-checa": 30, "riego.derivacion": 100, "riego.canal-norte": 40}
+
+
+def _corridos(vale: Mapping[DelInforme, float | None]) -> list[DelInforme]:
+    """Los cuatro canales del informe en que uno trae más agua de la que le cabe: el 1 y el 4 de marzo de 2024 las filas vinieron corridas, y el canal norte decía lo del río Chira."""
+    canales = [m for m in vale if m.serie.startswith("riego.")]
+    return canales if any((vale[m] or 0) > NO_CABE.get(m.serie, float("inf")) for m in canales) else []
+
+
 Informe = tuple[date, dict[str, tuple[date, float]]]
 
 
@@ -209,7 +219,7 @@ def informe(cuerpo: bytes, pedido: date) -> Informe:
     if (dia := ext_pechp._fecha(filas)) != pedido:
         raise FuenteCaida("dio el informe de otro día", f"{dia} en vez de {pedido}")
     vale = {m: _casilla(filas, m.clave, m.columna, m.unidad) for m in PIURA}
-    vale |= dict.fromkeys([*_al_reves(vale), *([] if _cuadra(filas) else [ENTRA])])
+    vale |= dict.fromkeys([*_al_reves(vale), *_corridos(vale), *([] if _cuadra(filas) else [ENTRA])])
     return dia, {m.serie: (dia + m.dia, v) for m, v in vale.items() if v is not None}
 
 
