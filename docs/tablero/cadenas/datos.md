@@ -169,6 +169,7 @@ de las cifras se parecen. Tarda medio minuto.
 | Una provincia sale si mandó 0,5 % o más; lo de las demás va en `.resto` | Casi nadie mirará ese resto | Con él las partes suman el total todos los días, y se nota si falta un origen |
 | El día en que se supo cada emergencia es una estimación | Nadie lo anotó | Contra 9 000 reportes del COEN con fecha, 9 de cada 10 caen ese día o antes. Solo se usa desde 2021, cuando el 99 % ya estaba registrado al martes siguiente |
 | El precio en chacra va en dos series, la primera cifra y la de cierre | Son dos números para lo mismo | Una de cada doce primeras cifras cambia más de 10 % un año después. Probar un modelo con la de cierre le daría algo que nadie tenía |
+| «Lo corriente» de un precio es de 0,6 a 1,7 veces lo usual al por mayor, y de 0,9 a 1,5 en el puesto (`suele`): ahí quedan 8 de cada 10 semanas | Es tan ancho que solo avisa cuando el precio casi se duplica, y sale de cuatro años y medio, de diciembre de 2021 a junio de 2026 | Así se mueven: la zanahoria estuvo a 1,8 veces lo usual una semana de cada diez. No es una promesa para el año que sigue: con lo sabido hasta 2023, el 2024 dejó fuera de 1 a 46 semanas de cada 100, según el alimento. Un día suelto no se aparta más que su semana (0,65 a 1,74 contra 0,65 a 1,72 en la papa blanca), así que el mismo rango sirve para los dos |
 | No se suman las hectáreas que pasan del 70 % de un distrito | El tope es nuestro | Son cinco, y dos son más grandes que el distrito entero. En la lista siguen, marcadas |
 
 ## Lo que no hay

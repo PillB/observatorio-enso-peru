@@ -43,6 +43,9 @@ function alLado(n) {
   exige([n, n.reciente].every((x) => (x?.usualesQueVienen ?? []).every(([f, v], k) => esFecha(f) && dias(ultima, f) === 7 * (k + 1) && (v === null || num(v)))), 'K2', `lo usual de las semanas que vienen de «${n.id}» no sigue a la última, una por una`);
   exige((n.sueltos ?? []).every((d) => esDia(d) && d.fecha > ultima && ordenados([0, d.desde, d.hasta])), 'K2', `los días sueltos de «${n.id}» no siguen a su última semana, o no dicen con qué se comparan`);
 }
+/** ``suele``: entre cuántas veces y cuántas veces lo usual queda un precio en 8 de cada 10 semanas corrientes; null, si no hay con qué decirlo. */
+const esRango = (r) => r === null || (r.length === 2 && ordenados(r) && r[0] > 0);
+const esSuele = ({ suele: r, grupo }) => r === undefined || (['precio', 'consumo'].includes(grupo) && esRango(r));
 /** ``visitas``: los precios de una misma variedad al por mayor y en el puesto, día por día. */
 const diaADia = (l, hasta) => Array.isArray(l) && l.every(([f, v], i) => esFecha(f) && f <= hasta && v > 0 && (i === 0 || l[i - 1][0] < f));
 const esVisitas = (n, hasta) => n.visitas === undefined || (n.grupo === 'consumo' && Boolean(n.visitas.variedad) && diaADia(n.visitas.mayor, hasta) && diaADia(n.visitas.puesto, hasta));
@@ -55,5 +58,6 @@ export function nodo(n, hasta) {
   lectura(n);
   serie(n, hasta);
   alLado(n);
+  exige(esSuele(n), 'K2', `«${n.id}» no dice bien entre cuántas veces lo usual suele quedar, o no es un precio`);
   exige(esVisitas(n, hasta), 'K2', `los precios día por día de «${n.id}» no dicen de qué variedad son, vienen en desorden o no son de un puesto`);
 }
