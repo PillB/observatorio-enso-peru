@@ -1,0 +1,73 @@
+// «En la chacra»: cuánto calor aguanta cada cultivo y cuánto hace donde se siembra. El límite viene de un estudio y la temperatura es de las últimas cuatro semanas.
+// La papa de la costa se mira por el mes en que se cosecha: el calor que cuenta es el de las noches en que formó sus tubérculos, meses antes.
+// Solo prepara: no dice que por el calor llegue menos a Lima. Eso no se sabe.
+
+/** La temperatura estimada de una semana yerra 0,9 °C: más cerca que eso del límite, no se dice que lo pasa. Es el mismo margen de ``estado`` en el documento. */
+export const MARGEN = 0.9;
+/** Un lugar cuenta si en esa etapa tiene al menos esta parte de su siembra del año, en %. */
+const PARTE = 2;
+
+// --- De qué regla se habla --------------------------------------------------------------------------------------------------
+
+const cuentan = (r) => r.lugares.some((x) => x.cuenta), enEtapa = (r) => r.lugares.some((x) => x.enEtapa > 0);
+/** La que se ve en una cosecha; si no, una que se esté pasando; si no, la de la etapa en que está el cultivo. */
+const elige = (l) => l.find((r) => r.cosechas.length) ?? l.find(cuentan) ?? l.find(enEtapa) ?? l[0];
+
+/** Un lugar en un momento. ``vivo``: hay cultivo en la etapa que el calor daña. */
+const deAhora = (x) => ({ ...x, vivo: x.enEtapa >= PARTE, pasa: x.estado === 'pasa' });
+const deCosecha = (c) => ({ ...c, vivo: c.parte >= PARTE, pasa: c.sobre >= MARGEN });
+function porCosecha({ cosechas }) {
+  const meses = [...new Set(cosechas.map((c) => c.cosecha))].sort();
+  return meses.map((mes) => { const sitios = cosechas.filter((c) => c.cosecha === mes).map(deCosecha); return { mes, siembra: sitios[0].siembra, completa: sitios.every((c) => c.completa), sitios }; });
+}
+
+// --- El orden y la escala, que no cambian al pasar los meses ----------------------------------------------------------------
+
+const mayor = (momentos, lugar) => Math.max(...momentos.flatMap((m) => m.sitios.filter((x) => x.lugar === lugar).map((x) => (x.vivo ? x.sobre : x.sobre - 1000)))); // sin cultivo en ningún mes, al final
+function enOrden(momentos) {
+  const lugares = [...new Set(momentos.flatMap((m) => m.sitios.map((x) => x.lugar)))], de = new Map(lugares.map((l) => [l, mayor(momentos, l)]));
+  return lugares.sort((a, b) => de.get(b) - de.get(a));
+}
+/** De dónde a dónde va el termómetro: caben lo de ahora, lo usual y el límite de todos los lugares y todos los meses, con aire a los lados. */
+function termometro(momentos, limite) {
+  const v = [limite, ...momentos.flatMap((m) => m.sitios.flatMap((x) => [x.valor, x.usual]))];
+  return [Math.floor(Math.min(...v)) - 1, Math.ceil(Math.max(...v)) + 1];
+}
+
+function suyo(limites, zonas, { id, nombre }) {
+  const reglas = limites.filter((r) => r.alimento === id), con = reglas.filter((r) => r.lugares.length);
+  if (!con.length) return null;
+  const regla = elige(con), momentos = regla.cosechas.length ? porCosecha(regla) : [{ mes: null, completa: true, sitios: regla.lugares.map(deAhora) }], orden = enOrden(momentos);
+  const ordena = (sitios) => orden.map((l) => sitios.find((x) => x.lugar === l)).filter(Boolean).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '' }));
+  return { id, nombre, regla, otras: reglas.filter((r) => r !== regla), termometro: termometro(momentos, regla.limite), momentos: momentos.map((m) => ({ ...m, sitios: ordena(m.sitios) })) };
+}
+/** Los alimentos de la ruta con un límite que se pueda mirar cada semana. Sin ninguno da null, y la pantalla no ofrece esta vista. */
+export function prepara(doc, alimentos) {
+  const zonas = new Map(doc.origenes.flatMap((o) => o.departamentos.map((d) => [d.lugar, d.nombre]))), l = alimentos.map((a) => suyo(doc.limites ?? [], zonas, a)).filter(Boolean);
+  return l.length ? { l } : null;
+}
+
+// --- Un momento --------------------------------------------------------------------------------------------------------------
+
+/** El mes que se abre: el de hoy; si no hay cosecha, la que sigue; si no, la última. */
+export function deHoy({ momentos }, hoy) {
+  const k = momentos.findIndex((m) => m.mes === null || m.mes >= hoy.slice(0, 7));
+  return k < 0 ? momentos.length - 1 : k;
+}
+/** Los que pasan lo que aguanta su cultivo. ``noticia``: los que en un año normal no; si en todos pasa cada año, todos. */
+export function pasados({ sitios }) {
+  const l = sitios.filter((x) => x.vivo && x.pasa), nuevos = l.filter((x) => !x.usualPasa);
+  return { l, noticia: (nuevos.length ? nuevos : l).toSorted((a, b) => b.sobre - a.sobre) };
+}
+/** El que se mira al abrir: el que más lo pasa o, si ninguno, el que está más cerca. */
+export function primero(m) {
+  const { noticia } = pasados(m), vivos = m.sitios.filter((x) => x.vivo);
+  return noticia[0] ?? (vivos.length ? vivos : m.sitios).toSorted((a, b) => b.sobre - a.sobre)[0];
+}
+const mezcla = (x, y, t) => (x === undefined || y === undefined ? x : x + (y - x) * t);
+/** El dibujo entre un mes y el que sigue. Las cifras, en cambio, son siempre las de uno. */
+export function entre({ momentos }, k) {
+  const i = Math.floor(k), a = momentos[i], b = momentos[i + 1];
+  if (k === i || !b) return a.sitios;
+  return a.sitios.map((x) => { const y = b.sitios.find((z) => z.lugar === x.lugar) ?? x; return { ...x, ...Object.fromEntries(['valor', 'usual', 'sobre', 'menos', 'mas'].map((c) => [c, mezcla(x[c], y[c], k - i)])) }; });
+}
