@@ -24,7 +24,11 @@ const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|re
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...[...(doc.avisos ?? []), ...(doc.repeticiones ?? [])].map((x) => x.frase), ...(doc.repeticiones ?? []).flatMap((x) => [x.precio?.frase, x.ahora?.antes?.frase]), ...[...(doc.sustitutos ?? []), ...(doc.riego ?? [])].flatMap((x) => Object.values(x.frases ?? {})), doc.menosLlega?.frase, doc.menosLlega?.vuelve?.frase, ...(doc.bloqueos ?? []).flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const de = (doc, ...listas) => listas.flatMap((l) => doc[l] ?? []);
+/** Las frases que vienen firmadas y se imprimen tal cual. */
+const firmadas = (doc) => [...de(doc, 'avisos', 'repeticiones').map((x) => x.frase), ...de(doc, 'repeticiones').flatMap((x) => [x.precio?.frase, x.ahora?.antes?.frase]), ...de(doc, 'sustitutos', 'riego').flatMap((x) => Object.values(x.frases ?? {})),
+  ...[doc.menosLlega, doc.menosLlega?.vuelve].map((x) => x?.frase), ...de(doc, 'bloqueos').flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...de(doc, 'limites').map((l) => l.casos?.lima?.paso?.frase)];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...firmadas(doc), ...de(doc, 'limites').flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
