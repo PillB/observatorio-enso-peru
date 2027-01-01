@@ -1,5 +1,5 @@
-enso-n8n-validacion fef53852d3
-enso-n8n-recolector 8d06a90229
+enso-n8n-validacion e41d629c46
+enso-n8n-recolector e1a8354326
 enso-n8n-vigilante 16fb625aa5
 enso-n8n-reloj fde2105000
 enso-n8n-extractor 94725b2538

@@ -310,7 +310,11 @@ nadie está mirando.
   ni se intenta evadir. Tampoco se guarda una respuesta con otro formato
   que el que el registro espera (`expect`): por ejemplo, una página HTML
   donde debía llegar un PDF o un JSON, que suele ser una página de error
-  servida con 200. Si la URL principal de una fuente del registro no
+  servida con 200. Tampoco un mensaje de error que llega con 200, como los
+  de los servidores de mapas (`{"error": …}` o `ServiceExceptionReport`), ni
+  un JSON o un XML cortado: el latido dice qué error fue, y queda la copia
+  buena anterior con su fecha. Una capa sin elementos sí se guarda, porque
+  puede no haber ningún aviso. Si la URL principal de una fuente del registro no
   sirve, se prueban sus alternativas (`alt_urls`), en orden.
 - **Si una fuente falla esta noche,** se conserva su última copia buena
   de las 72 horas anteriores (contadas desde que se bajó), marcada

@@ -30,6 +30,7 @@ from urllib.parse import urlparse
 import httpx
 from httpx import Client as HTTPClient
 
+from . import error_con_200
 from .nombre import AGENTES_ROBOTS
 
 #: Marcas de una página de bloqueo o de verificación en lugar del contenido, por familia: las de
@@ -221,11 +222,26 @@ def _feed_items(body: bytes, detected: str) -> int:
     """Entradas de un feed (como ``feedStats`` en n8n: sin un lector XML completo)."""
     if detected == "jsonfeed":
         try:
-            items = json.loads(body.decode("utf-8-sig")).get("items")
+            items = error_con_200.lee_json(body).get("items")
         except (ValueError, AttributeError):
             return 0
         return len(items) if isinstance(items, list) else 0
     return len(re.findall(rb"<(?:item|entry)[\s>]", body, re.I))
+
+
+def _otro_formato(exp: str, body: bytes, detected: str) -> str:
+    """Por qué lo que llegó no es lo que el registro espera, o ``""``."""
+    formatos = {"feed": (FEEDS, "un feed"), "pdf": (("pdf",), "un PDF"), "zip": (("zip",), "un ZIP"),
+                "json": (("json", "jsonfeed"), "JSON")}
+    if exp in formatos and detected not in formatos[exp][0]:
+        return f"se esperaba {formatos[exp][1]} y llegó {detected}"
+    if exp == "feed" and not _feed_items(body, detected):
+        return "feed sin entradas"
+    if exp == "text" and detected in ("html", "binary"):
+        return f"se esperaba texto y llegó {detected}"
+    if exp == "html" and detected in ("html", "xml") and len(body) < 500:
+        return "HTML casi vacío"
+    return ""
 
 
 def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Optional[str] = None,
@@ -235,8 +251,8 @@ def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Op
 
     Sobre ``classify``, cuenta lo que el registro espera (``expect``): una página HTML con una marca de verificación
     lo es aunque sea grande si llega en lugar del PDF, el feed o el JSON esperado (un PDF o un feed que menciona
-    «captcha» no lo es); y otro formato que el esperado, un feed sin entradas, un JSON ilegible o un HTML casi vacío
-    cuentan como ``empty``: responde, pero sin contenido útil (suele ser una página de error servida con 200). El
+    «captcha» no lo es); y otro formato que el esperado, un feed sin entradas, un JSON ilegible, un HTML casi vacío o un
+    mensaje de error con 200 (``enso.error_con_200``) cuentan como ``empty``: responde, pero sin contenido útil. El
     motivo dice por qué no sirve."""
     if headers is None and content_type:
         headers = {"content-type": content_type}
@@ -249,29 +265,9 @@ def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Op
         why = {"challenge": "página de verificación antirobots: no se guarda (no se evade)",
                "empty": "respuesta vacía"}.get(cls, "")
         return cls, detected, why
-    wanted = ""
-    if exp == "feed" and detected not in FEEDS:
-        wanted = "un feed"
-    elif exp == "feed" and not _feed_items(body, detected):
-        return "empty", detected, "feed sin entradas"
-    elif exp == "pdf" and detected != "pdf":
-        wanted = "un PDF"
-    elif exp == "zip" and detected != "zip":
-        wanted = "un ZIP"
-    elif exp == "json" and detected not in ("json", "jsonfeed"):
-        wanted = "JSON"
-    elif exp == "json":
-        try:
-            json.loads(body.decode("utf-8-sig"))
-        except ValueError:
-            return "empty", detected, "JSON inválido"
-    elif exp == "text" and detected in ("html", "binary"):
-        wanted = "texto"
-    elif exp == "html" and detected in ("html", "xml") and len(body) < 500:
-        return "empty", detected, "HTML casi vacío"
-    if wanted:
-        return "empty", detected, f"se esperaba {wanted} y llegó {detected}"
-    return "ok", detected, ""
+    error, roto = error_con_200.lee(body, detected)
+    why = error or _otro_formato(exp, body, detected) or (roto if exp in ("json", "any") or detected == "xml" else "")
+    return ("empty", detected, why) if why else ("ok", detected, "")
 
 
 _UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
