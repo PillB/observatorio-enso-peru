@@ -52,23 +52,65 @@ Trae todo el año en un solo archivo de unos 1,2 GB, que se genera cerca del med
 
 | Ruta | A favor | En contra | Decisión |
 |---|---|---|---|
-| **Una corrida diaria en GitHub** | No depende de que alguien prenda una computadora; deja registro y el vigilante la mira | La página de OSINERGMIN respondió a GitHub, pero el archivo grande no se probó antes de fusionar | **La que se usa** |
-| Una Mac | Ya bajó el archivo entero. Es la única que puede juntar diciembre con enero | Alguien tiene que tenerla prendida | La segunda: el mismo programa lee archivos ya bajados |
+| **El recolector del Perú** ([servidor-peru.md](../servidor-peru.md)) | Ya bajó el archivo entero. Es el único que puede juntar diciembre con enero | Alguien tiene que tenerlo prendido | **El primero** |
+| **Una corrida diaria en GitHub** | No depende de que alguien prenda una computadora; deja registro y el vigilante la mira | La página de OSINERGMIN respondió a GitHub, pero el archivo grande no se probó antes de fusionar | **El relevo**, y quien arma la señal cada noche |
+| Un archivo ya bajado (`--archivo`) | Sirve si los dos lectores fallan | Lo hace una persona | La última |
 | El flujo de n8n de los precios ([combustibles.md](combustibles.md)) | Compartiría una sola bajada | Lee otro archivo, un Excel con el último precio de cada grifo: no dice qué días registró, y sin eso no hay regla | No sirve para esta señal |
 
 No se pudo compartir la bajada, así que se pide lo menos posible:
 
-* **Un pedido al día**, a las 21:25 de Lima, nunca dos a la vez. No se vuelve a pedir en 20 horas, aunque alguien lance el flujo a mano.
+* **Un solo lector por noche**, nunca los dos a la vez. Ninguno vuelve a pedirla en 20 horas, aunque alguien lance el flujo a mano.
 * El primero es de 64 KB. Si la lista no cambió, termina ahí. Si el servidor acepta pedidos por partes, se pide solo el final, 200 MB, que
   alcanza para los 43 días que hacen falta. Si no acepta, se lee entera. Se pide comprimida cuando va entera.
 * La primera corrida mide cuál de los tres casos es y lo escribe en su registro.
 * **Si OSINERGMIN dice que no (401, 403 o 429), se detiene siete días.** No prueba con otro nombre ni por otro lado.
 * El programa se presenta como `proyecto-datos-abiertos/1.0 (programa automatico)`, sin correo ni nombre de nadie.
 
+## Dos lectores y su orden
+
+OSINERGMIN se negó una vez a un servidor de fuera del Perú. Por eso la lista tiene dos lectores, que usan el mismo programa y la misma regla.
+
+| Orden | Quién | Cuándo | Qué deja |
+|---|---|---|---|
+| 1 | El recolector del Perú (`glp_equipo.py`) | Entre las 20:00 y las 22:30, menos los domingos | Cuentas por provincia y día en `data-peru` |
+| 2 | GitHub (`glp-senal.yml`, `glp_orden.py`) | 22:45 | Con las cuentas del Perú arma la señal sin pedir nada. Si no llegaron, pide la lista |
+
+* **Los domingos** lee GitHub, para saber antes de necesitarlo que todavía puede. En diciembre y enero no: un día sin anotar en la memoria del
+  equipo es un día que falta para cruzar el año.
+* **Si OSINERGMIN se niega** (401, 403, 429 o una verificación antirobots), ese lector descansa siete días. El otro no la pide esa misma noche: empieza
+  en la siguiente. Nadie cambia de nombre ni de camino para pasar.
+* **Si al equipo del Perú no le alcanza el tiempo**, también descansa siete días. Repetirlo cada noche sería bajar la lista dos veces al día.
+* **Una copia de anoche no cuenta como lectura de hoy.** `data-peru` conserva lo último bueno hasta tres días; aquí se mira la hora del intento.
+* **Las cuentas que llegan se revisan** antes de usarlas: esquema, provincias, sumas y fechas. Si no cuadran, lee GitHub.
+* **Si el equipo nunca leyó**, porque no se instaló o está apagado, lee GitHub como siempre y no se dice que faltó nadie.
+
+La lista de últimos precios ([combustibles.md](combustibles.md)) y las fuentes que no son de OSINERGMIN no reemplazan a la
+lista: ninguna dice cuántos días seguidos calló un grifo.
+
+### Ningún cambio de lector es callado
+
+| Qué pasa | Qué se ve |
+|---|---|
+| Leyó el Perú | «…y se leyeron desde el Perú» |
+| Leyó GitHub en su lugar | «Se leyó desde GitHub:» y el motivo (`relevo` en el documento) |
+| Las dos lecturas del mismo día señalan provincias distintas | Se muestra la última, con «Las dos lecturas del … no coinciden en …» (`difieren`) |
+| Las dos lecturas del mismo día cuentan distinto el país, por más de 5 % | La señal se esconde: «dos lecturas de la misma lista de OSINERGMIN no coinciden» (`discrepan`) |
+
+El documento guarda el último intento de cada uno en `lecturas`, con su hora y su motivo.
+
+### La memoria del equipo
+
+En `.glp-memoria.json`, en la carpeta del recolector, queda qué días registró precio cada grifo en los últimos 45 días. El grifo va con un
+código al azar que solo sirve en esa computadora. El archivo lo lee solo su dueño, no sube nunca y no entra en el repositorio. Con ella la regla sigue
+después del 1 de enero sin esperar 28 días, si de los 28 anteriores no faltan más de dos.
+
+**En enero de 2027 no se usa para adelantar la señal:** la memoria empieza vacía y la lista de 2026 no se le carga. Enero es el mes con el que se
+juzga la regla, y verla antes le quitaría valor a esa prueba. Sale el 29 de enero, igual que sin memoria.
+
 ## Datos de terceros
 
 La lista trae RUC, razón social y dirección de cada grifo. **Nada de eso se guarda.** El programa la lee al vuelo y se queda con la
-provincia y el día; el código del grifo solo vive en la memoria mientras cuenta. A la rama `data-glp` y al sitio llega un documento de
+provincia y el día; el código del grifo solo vive en la memoria mientras cuenta, y en el equipo del Perú queda cambiado por otro al azar. A la rama `data-glp` y al sitio llega un documento de
 cuentas ([esquema](contrato/glp-senal.schema.json), [ejemplo](contrato/ejemplos/glp-senal.json)) que rechaza cualquier campo de más.
 `test_glp_privacidad.py` lo prueba con filas inventadas: busca cada dato personal en los archivos, en lo que se imprime y en los errores.
 
@@ -102,6 +144,7 @@ python -m enso.tablero.glp leer --doc senal.json --archivo GLP-2026.csv --archiv
 | Termina antes que la última que se leyó | «Una lista más vieja que la anterior» | `atras` |
 | Menos de 600 grifos habituales en el país | «Trae muchos menos grifos que lo habitual» | `pocos` |
 | Callan grifos en todo el país | «En todo el país muchos grifos no registraron precio y no hay con qué comparar» | `pais` |
+| Las dos lecturas del mismo día no cuentan lo mismo | «Dos lecturas de la misma lista de OSINERGMIN no coinciden» | `discrepan` |
 | No llegó el documento, o no se entiende | «No llegó la última lectura» | — |
 
 Una falla de la red o una negativa no la esconde: queda lo anterior, con su fecha, y se dice que la última lectura falló.
@@ -110,7 +153,9 @@ grifos. No se insiste esa noche; se pide otra vez en la siguiente.
 
 ## Apagarla
 
-Ponga `"encendida": false` en `config/senal-glp.json`. Desde esa publicación no se pide la lista y el bloque desaparece; el resto del
+Para que lea solo GitHub, ponga `"equipo": false` en `config/senal-glp.json`: esa misma noche el equipo del Perú ya no la pide.
+
+Para apagarla entera, ponga `"encendida": false` en el mismo archivo. Desde esa publicación no se pide la lista y el bloque desaparece; el resto del
 detalle de combustible queda igual. Si el archivo falta o no se entiende, también queda apagada.
 
 Para quitarla del todo: el flujo `glp-senal.yml`, el paso «Fetch the vehicle gas signal» de `observatory.yml`, los archivos `glp*` y
@@ -122,7 +167,9 @@ El flujo sale en rojo si no pudo leer la lista o si la señal quedó escondida, 
 
 | Qué dice la corrida | Qué hacer |
 |---|---|
-| `negado` | Nada en siete días. Si sigue, usar la segunda ruta: bajar la lista en la Mac y leerla con `--archivo` |
+| `negado` | Nada en siete días: la noche siguiente lee el otro. Si se niega a los dos, bajar la lista en una computadora y leerla con `--archivo` |
+| `plazo` | Nada en siete días: lee GitHub. Si se repite, ver cuánto tardó en `logs/recolector.log` y quitarle la lista al equipo con `"equipo": false` |
+| `discrepan` | Mirar `lecturas` en el documento: dos cuentas del mismo día. Se va sola cuando una lectura nueva coincide |
 | `mudado` | Mirar en la página de OSINERGMIN qué nombre tiene ahora la lista |
 | `red` | Esperar a la corrida siguiente |
 | `formato` | Comparar los encabezados con los de `glp_cuenta.py`. No aflojar la revisión sin ver qué cambió |

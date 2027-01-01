@@ -131,9 +131,15 @@ def test_una_falla_tampoco_se_repite_la_misma_noche(tmp_path, falla, motivo):
 
 
 def test_si_la_corrida_muere_a_mitad_del_pedido_queda_anotado_que_se_pidio(tmp_path):
-    with pytest.raises(KeyboardInterrupt):
-        glp_equipo.noche(tmp_path / "m.json", _a(m.HOY), _trae(), Servidor(falla=KeyboardInterrupt()))
-    assert glp_equipo.abre(tmp_path / "m.json").intento == {"en": iso(_a(m.HOY)), "motivo": "red"}
+    """Un corte de luz no da tiempo de anotar nada: tiene que estar escrito antes de pedir."""
+    ruta, durante = tmp_path / "m.json", []
+
+    def se_corta(marca, quieta):
+        durante.append(glp_equipo.abre(ruta).intento)
+        raise NoLlego("red", "x")
+    with pytest.raises(NoLlego):
+        glp_equipo.noche(ruta, _a(m.HOY), _trae(), se_corta)
+    assert durante == [{"en": iso(_a(m.HOY)), "motivo": "red"}]
 
 
 def _omitida(tmp_path, cuando, **mas) -> str:
@@ -162,6 +168,18 @@ def test_con_poco_tiempo_no_empieza_y_no_queda_anotado_como_pedido(tmp_path):
 
 def test_si_github_ya_la_pidio_esta_noche_no_la_pide(tmp_path):
     doc = glp.corre(None, _a(m.HOY, 20, 30), [], Servidor(m.lista()))
+    assert _omitida(tmp_path, _a(m.HOY), doc=doc) == "turno"
+
+
+def test_que_github_haya_leido_ayer_no_le_da_el_domingo_al_peru(tmp_path):
+    sabado = date(2026, 11, 28)
+    doc = {"lecturas": {"peru": None, "github": {"en": iso(_a(sabado, 22, 45)), "motivo": None, "cuenta": None}}}
+    assert _omitida(tmp_path, _a(sabado + timedelta(1)), doc=doc) == "turno"
+
+
+def test_si_osinergmin_se_nego_a_github_esta_noche_el_peru_no_la_pide(tmp_path):
+    """Lo mismo que al revés: una negativa de esta noche no se prueba desde otro lado."""
+    doc = glp.corre(None, _a(m.HOY, 20, 30), [], Servidor(falla=NoLlego("negado", "HTTP 403")))
     assert _omitida(tmp_path, _a(m.HOY), doc=doc) == "turno"
 
 
@@ -236,7 +254,9 @@ def test_una_copia_de_anoche_no_pasa_por_la_de_hoy(tmp_path):
     buena = glp_equipo.noche(tmp_path / "otra.json", _a(AYER), _trae(), Servidor(m.lista(hasta=AYER)))
     sin_pedir = _sube(tmp_path / "a", buena, cuando=_a(AYER), carried=True, last_attempt={"note": "no se pidió esta noche"})
     con_falla = _sube(tmp_path / "b", buena, cuando=_a(AYER), carried=True, last_attempt={"at": iso(_a(m.HOY)), "class": "empty", "error": "GLP red: HTTP 500"})
-    assert [(d["relevo"], n) for d, n in (_lee_con(tmp_path, sin_pedir, antes), _lee_con(tmp_path, con_falla, antes))] == [("sin_llegar", 1), ("red", 1)]
+    equipo_apagado = _sube(tmp_path / "c", buena, cuando=_a(AYER))
+    dicho = [_lee_con(tmp_path, rama, antes) for rama in (sin_pedir, con_falla, equipo_apagado)]
+    assert [(d["relevo"], n) for d, n in dicho] == [("sin_llegar", 1), ("red", 1), ("sin_llegar", 1)]
 
 
 def test_sin_rama_o_con_un_kit_de_antes_lee_github_y_no_dice_que_falto_nadie(tmp_path):
@@ -251,7 +271,7 @@ def test_sin_rama_o_con_un_kit_de_antes_lee_github_y_no_dice_que_falto_nadie(tmp
 DAÑOS = {
     "otro esquema": lambda c: c.update(schema="glp-equipo/9"),
     "más callados que grifos": lambda c: c["dias"]["2026-12-29"].update({"2301": [20, 21]}),
-    "una provincia que no existe": lambda c: c["dias"]["2026-12-29"].update({"9999": [20, 1]}),
+    "una provincia que no existe": lambda c: c["dias"]["2026-12-29"].update({"9999": c["dias"]["2026-12-29"].pop("2301")}),
     "las provincias suman más que el país": lambda c: c["dias"]["2026-12-29"].update({"1501": [5000, 0]}),
     "una cuenta con texto": lambda c: c["dias"]["2026-12-29"].update({"2301": ["20", 1]}),
     "una provincia con menos de doce": lambda c: c["dias"]["2026-12-29"].update({"2301": [3, 1]}),
@@ -335,6 +355,14 @@ def test_con_la_memoria_enero_se_puede_contar_desde_los_primeros_dias(tmp_path):
     assert sale["dias"]["2027-01-09"]["2301"] == [20, 12] and sale["dias"]["2027-01-09"]["0401"] == [40, 0]
 
 
+@pytest.mark.parametrize("sin_leer, se_juzga", [(1, True), (2, False)])
+def test_de_los_28_dias_de_atras_pueden_faltar_dos_y_no_tres(tmp_path, sin_leer, se_juzga):
+    """Sin la lectura del 31 se pierden el 30 y el 31; sin la del 30 tampoco, también el 29."""
+    pierde = m.dias(date(2027, 1, 1) - timedelta(sin_leer), date(2026, 12, 31))
+    sale = _cruza(tmp_path, pierde=pierde)[date(2027, 1, 10)]
+    assert ("2027-01-09" in sale["dias"], sale["desde"] is None) == (se_juzga, se_juzga)
+
+
 def test_con_mas_de_dos_dias_perdidos_no_se_juzga_y_dice_desde_cuando(tmp_path):
     sale = _cruza(tmp_path, pierde=m.dias(date(2026, 12, 29), date(2026, 12, 31)))[date(2027, 1, 10)]
     assert not [d for d in sale["dias"] if d > "2026-12-28"] and "2027-01-10" < sale["desde"] <= "2027-01-29"
@@ -372,7 +400,7 @@ def test_la_memoria_no_guarda_de_quien_es_nada_y_solo_la_lee_su_dueno(tmp_path):
 def test_la_memoria_no_pasa_de_45_dias(tmp_path):
     glp_equipo.noche(tmp_path / "m.json", _a(m.HOY), _trae(), Servidor(m.lista(desde=date(2026, 8, 1))))
     x = glp_equipo.abre(tmp_path / "m.json")
-    assert len(x.vistos) == glp_equipo.RECUERDA and min(min(d) for d in x.registros.values()) >= min(x.vistos)
+    assert len(x.vistos) == 45 and min(min(d) for d in x.registros.values()) >= min(x.vistos)
 
 
 @pytest.mark.parametrize("daño", ["", "{", "[]", '{"esquema": "otro"}', '{"esquema": "glp-memoria/1", "sal": "zz"}'])
@@ -380,6 +408,28 @@ def test_una_memoria_danada_se_empieza_de_nuevo(tmp_path, daño):
     ruta = tmp_path / "m.json"
     ruta.write_text(daño, encoding="utf-8")
     assert glp_equipo.noche(ruta, _a(m.HOY), _trae(), Servidor(m.lista()))["hasta"] == AYER.isoformat()
+
+
+def test_una_memoria_de_otra_version_no_se_usa(tmp_path):
+    ruta = tmp_path / "m.json"
+    glp_equipo.noche(ruta, _a(m.HOY), _trae(), Servidor(m.lista()))
+    ruta.write_text(ruta.read_text(encoding="utf-8").replace("glp-memoria/1", "glp-memoria/2"), encoding="utf-8")
+    assert glp_equipo.abre(ruta)[1:] == ({}, frozenset(), {}, None)
+
+
+def test_la_lista_de_hoy_corrige_lo_que_decia_la_de_ayer(tmp_path):
+    """OSINERGMIN quita registros de días pasados: vale lo que dice hoy, no la suma de las dos."""
+    ruta = tmp_path / "m.json"
+    sin = glp_equipo.noche(ruta, _a(m.HOY), _trae(), Servidor(m.lista()))
+    con = glp_equipo.noche(ruta, _a(m.HOY + timedelta(1)), _trae(), Servidor(m.lista(hasta=m.HOY + timedelta(1), callan=SECA)))
+    assert [c["dias"][AYER.isoformat()]["2301"] for c in (sin, con)] == [[20, 0], [20, 12]]
+
+
+def test_una_lista_que_no_se_entiende_no_entra_en_la_memoria(tmp_path):
+    malas = m.lista().replace(b"2026/12/", b"12-2026-")
+    with pytest.raises((glp.NoSeCree, glp_cuenta.ArchivoRaro)) as e:
+        glp_equipo.noche(tmp_path / "m.json", _a(m.HOY), _trae(), Servidor(malas))
+    assert e.value.motivo == "formato" and not glp_equipo.abre(tmp_path / "m.json").registros
 
 
 def test_una_lista_mas_vieja_que_la_de_ayer_no_entra_en_la_memoria(tmp_path):

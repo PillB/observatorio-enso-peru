@@ -19,7 +19,7 @@ from typing import Callable, NamedTuple
 
 from . import glp_regla as regla
 from .ext_base import desde_iso, iso
-from .glp import ENTRE_LECTURAS, MUESTRA, QUIETA, TRAS_NEGATIVA, NoSeCree, revisa, tramo
+from .glp import MUESTRA, QUIETA, TRAS_NEGATIVA, NoSeCree, revisa, tramo
 from .glp_cuenta import ArchivoRaro, Lector
 from .glp_red import ARCHIVO, NoLlego, SinTiempo
 
@@ -185,14 +185,13 @@ def _encendida(trae: Callable[[str, str], dict]) -> None:
 
 
 def _descansa(m: Memoria, ahora: datetime) -> None:
-    """Una lectura por día. Después de una negativa o de una descarga que no cabe en la corrida, siete días sin pedir."""
+    """Después de una negativa o de una descarga que no cabe en la corrida, siete días sin pedir. Una sola lectura por noche ya la
+    aseguran ``_ya_esta_noche`` y ``DESDE``: entre dos noches pasan más de 20 horas."""
     if not m.intento:
         return
     hace, motivo = ahora - desde_iso(m.intento["en"]), m.intento["motivo"]
     if motivo in ("negado", "plazo") and hace < TRAS_NEGATIVA:
         raise Omitida("espera" if motivo == "negado" else "plazo", "no se vuelve a pedir hasta que pasen siete días")
-    if hace < ENTRE_LECTURAS:
-        raise Omitida("turno", "ya se pidió en las últimas 20 horas")
 
 
 def _le_toca(trae: Callable[[str, str], dict], m: Memoria, ahora: datetime) -> None:
