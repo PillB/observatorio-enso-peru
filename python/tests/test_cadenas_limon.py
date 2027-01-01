@@ -126,7 +126,7 @@ def _juzga(*por_mes, corte=date(2027, 10, 31), **mas):
 
 
 def test_lo_escrito_se_cumple_con_veinte_por_ciento_menos_y_no_con_diecinueve():
-    assert _juzga(100, 100, 100, 80, 80, 100) == [(-20.0, True), (-20.0, False)]
+    assert _juzga(100, 100, 100, 80, 80, 100) == [(-20.0, True), (-10.0, False)]
     assert _juzga(100, 100, 100, 81, 81, 100)[0] == (-19.0, False)
 
 
