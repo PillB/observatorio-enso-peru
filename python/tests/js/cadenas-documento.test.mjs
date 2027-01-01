@@ -937,6 +937,12 @@ test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, 
   assert.doesNotThrow(con(suCaja('lluvia', { soloFrase: undefined, antes: midio(320) })));
   const dura = cadena().cajas[4].porDuracion;
   noEncadena('si dura más', ...[{ siDuraMas: dijo(-17, { quien: 'Otro' }) }, { siDuraMas: undefined }, { central: dijo(null) }, { dice: '' }, { unidad: undefined }].map((m) => suCaja('comida', { porDuracion: { ...dura, ...m } })));
+  const COSTO = dijo(-30000, { unidad: 'millones de soles', cuando: '2026 y 2027', quien: 'Uno (U), en Radio', dice: 'Son casi 30 000 millones de soles, según Uno.' });
+  const cuesta = (m) => suCaja('pbi', { partes: undefined, esperado: dijo(-1, { ...VENCE, enSoles: { ...COSTO, ...m } }) });
+  for (const bien of [{}, { dice: 'Son casi 30\u00a0000 millones de soles, según Uno.' }, { valor: -900, dice: 'Uno calcula 900 millones de soles.' }]) assert.doesNotThrow(con(cuesta(bien)));
+  noEncadena('lo que cuesta en soles', ...[{ valor: 30000 }, { valor: '-30000' }, { valor: -3000 }, { cuando: '' }, { quien: '' }, { quien: 'Otro' }, { cita: '' }, { url: 'ejemplo.pe' }, { fecha: '2026-12-22' }, { fecha: '2026' }, { unidad: 'soles' }, { dice: '' }, { dice: undefined },
+    { dice: 'Son casi 30 000 millones de dólares, según Uno.' }, { dice: 'Son casi 30 000 millones de soles.' }, { dice: 'Son 20 000 o 30 000 millones de soles, según Uno.' }, { dice: 'Son muchos millones de soles, según Uno.' }].map(cuesta));
+  falla('K12', cuesta({ dice: 'Son casi 30 000 millones de soles, según Uno, cifra provisional.' }));
   const sinCifra = (mas) => suCaja('salud', mas);
   noEncadena('le quedó algo de 2027', sinCifra({ otrosEsperado: [dijo(1)] }), sinCifra({ vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN }] }), sinCifra({ porDuracion: dura }), sinCifra({ partes: [elAno(2027, 1, { esperado: true })] }));
   noEncadena('quién lo mide', ...[{ valor: null }, { unidad: '' }, { que: '' }, { mes: '2026-12' }, { mes: 'noviembre' }, { quien: undefined }, { url: '' }].map((m) => suCaja('salud', { ultimo: { ...CONTADO, ...m } })));
