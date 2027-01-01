@@ -16,7 +16,7 @@ const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const conBarras = (x) => x.split('/').map((p, i) => (i ? html`/<wbr>${p}` : p));
 /** «4515 conexiones», «4515 conexiones o más» si a algún corte le falta la cifra, o que no hay ninguna. */
 const conexiones = ({ conexiones: k, parcial }) => (k === null ? 'conexiones sin dato' : `${n(k, 'conexión', 'conexiones')}${parcial ? ' o más' : ''}`);
-const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
+const cifra = (v) => (v === null ? 'Sin dato' : fmtNumber(v));
 
 // --- Resumen ------------------------------------------------------------------------------------------------------
 
@@ -103,15 +103,15 @@ const cuantosImprevistos = ({ curso, imprevistos }) => (imprevistos === curso.le
 
 function notas(v) {
   const sin = v.curso.filter((c) => !c.preciso).length;
-  return [v.curso.length ? cuantosImprevistos(v) : '', sin ? `${n(sin, 'todavía no tiene', 'todavía no tienen')} su distrito` : '', v.sinCifra ? `${n(v.sinCifra, 'no tiene', 'no tienen')} una cifra de conexiones confiable` : ''].filter(Boolean).join('; ');
+  return [v.curso.length ? cuantosImprevistos(v) : '', sin ? `${fmtNumber(sin)} sin distrito` : '', v.sinCifra ? `${fmtNumber(v.sinCifra)} sin cifra de conexiones` : ''].filter(Boolean).join('; ');
 }
 
 /** «Sin dato de Ica y Piura»: va arriba, porque lo que no sale en la lista ni en el mapa se lee como que no hay. */
-const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}: puede haber cortes que aquí no salen.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
+const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
 
 export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
   return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
     ${noSeSabe(v)}${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
-    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa: no confirma que el agua volvió.${v.curso.some((c) => c.juntado) ? ' Los registros seguidos de una misma zona se cuentan como un solo corte: no se sabe si el agua volvió entre uno y otro.' : ''} Una conexión no es una persona. El color es un acuerdo del equipo, no un nivel oficial. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</p></div>`;
+    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa.${v.curso.some((c) => c.juntado) ? ' Los registros seguidos de una misma zona se cuentan como un solo corte.' : ''} Una conexión no es una persona. Color del equipo, no oficial. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</p></div>`;
 }

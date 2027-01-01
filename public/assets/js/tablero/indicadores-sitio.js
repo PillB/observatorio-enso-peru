@@ -16,7 +16,7 @@ export const tabla = (columnas, filas) => html`<table class="tb-tabla"><thead><t
 /** Lo que se dice cuando falta el documento entero. */
 export const falta = (doc, id, clase, titulo) => ({
   id, clase, titulo, chip: ['sin_dato', 'Sin dato'], hora: null, texto: doc === undefined ? 'Leyendo…' : 'No se pudo leer el documento del sitio',
-  cuerpo: () => html`<p>${doc === undefined ? 'Todavía se está leyendo.' : 'No llegó el documento. Se vuelve a pedir cada cinco minutos.'} No se sabe cuánto vale ahora.</p>`,
+  cuerpo: () => html`<p>${doc === undefined ? 'Cargando…' : 'No llegó el documento. Se vuelve a pedir cada cinco minutos.'}</p>`,
 });
 
 /** La etiqueta de un dato sin nivel oficial: lo viejo se marca siempre. */
@@ -45,7 +45,7 @@ function emergencias(doc, ahora) {
     id: 'emergencias', clase: 'riesgo', titulo: 'Emergencias ocurridas en 72 horas', chip: estado(viejo(doc, ahora), 'Conteo'), hora: l[0]?.date || doc.generatedAt, origen: 'INDECI',
     texto: l.length ? `${fmtNumber(l.length)} ${l.length === 1 ? 'reporte' : 'reportes'}. El último: ${l[0].title}${mas}` : `Este sitio no leyó ningún reporte con fecha de ese plazo${mas}`,
     ir: { href: '../#/boletin', texto: 'Boletín' },
-    cuerpo: () => html`<p>Son los reportes de lluvias, huaicos, inundaciones y oleaje que publicó el INDECI y leyó este sitio. Se cuentan por la fecha del hecho; los reportes de hechos anteriores, de peligro inminente o sin fecha legible están en el Boletín. No son todas las emergencias del país. Lectura: ${hora(doc.generatedAt, ahora)}.</p>
+    cuerpo: () => html`<p>Son los reportes de lluvias, huaicos, inundaciones y oleaje que publicó el INDECI y leyó este sitio. Se cuentan por la fecha del hecho; los reportes de hechos anteriores, de peligro inminente o sin fecha legible están en el Boletín. Lectura: ${hora(doc.generatedAt, ahora)}.</p>
       ${tabla(['Reportado', 'Qué', 'Dónde'], l.map((r) => html`<tr><td>${hora(r.date, ahora)}</td><th scope="row">${enlace(r.url, r.title)}</th><td>${r.deps.map((d) => DEP_NAMES[d]).join(', ')}</td></tr>`))}`,
   };
 }
@@ -55,7 +55,7 @@ function lecturaSitio(doc, ahora) {
   return {
     id: 'fuentes-sitio', clase: 'desempeno', titulo: 'Fuentes de avisos que respondieron', chip: estado(viejo(doc, ahora), 'Conteo'), hora: doc.generatedAt, origen: 'Este sitio',
     texto: `${fmtNumber(s.ok)} de ${fmtNumber(s.total)}`, ir: { href: '../#/metodologia', texto: 'Método' },
-    cuerpo: () => html`<p>${s.failed.length ? `No respondieron: ${s.failed.map((f) => f.name || f.id || f).join('; ')}. Puede haber avisos que este sitio no leyó.` : 'Todas respondieron en la última lectura.'}</p>`,
+    cuerpo: () => html`<p>${s.failed.length ? `No respondieron: ${s.failed.map((f) => f.name || f.id || f).join('; ')}.` : 'Todas respondieron en la última lectura.'}</p>`,
   };
 }
 
@@ -75,14 +75,17 @@ function noaa(doc, ahora) {
   };
 }
 
-/** Las señales del equipo de gestión del riesgo son un criterio en borrador: no llevan el color de un nivel oficial. */
+/** Las señales del equipo de gestión del riesgo son su criterio: no llevan el color de un nivel oficial. Que la tabla sigue en borrador, y qué le falta confirmar, va en el
+ * documento de la política (config/) y no aquí. */
+const LECTURA = { ok: 'Normal', watch: 'Amarillo', alert: 'Rojo', unclassified: 'Sin color', na: 'Sin dato' };
+const reglaDe = (basis) => basis.replace(/^Regla(?: sin aplicar)?: /, '');
 function senal(doc, ahora) {
-  const { signals, disclaimer } = doc.grd;
+  const { signals } = doc.grd;
   const rojas = signals.filter((s) => s.level === 'alert'), sinRegla = signals.filter((s) => s.level === 'unclassified');
   return {
-    id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Borrador'), hora: null, origen: 'Criterio del equipo',
-    texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin regla todavía`, ir: { href: '../#/oceano', texto: 'Océano' },
-    cuerpo: () => html`<p>${disclaimer}</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${s.basis}</td></tr>`))}`,
+    id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Del equipo'), hora: null, origen: 'Criterio del equipo',
+    texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin color`, ir: { href: '../#/oceano', texto: 'Océano' },
+    cuerpo: () => html`<p>Es la lectura del equipo de gestión del riesgo, no un nivel oficial del ENFEN ni de la NOAA.</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${LECTURA[s.level] || s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${reglaDe(s.basis)}</td></tr>`))}`,
   };
 }
 

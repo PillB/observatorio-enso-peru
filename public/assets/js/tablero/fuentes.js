@@ -4,6 +4,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { esDeclaracion } from './declaraciones.js';
 import { alDia, DIMENSIONES, fuentesAlDia, vencidos } from './modelo1.js';
+import { sinCodigo } from './entrada.js';
 import { esNotaMtc } from './notas-mtc.js';
 import { enCabecera } from './oficiales.js';
 import { chip, enlace, hora } from './piezas.js';
@@ -22,7 +23,7 @@ const ROBOT_CALLADO = 3;
 const frase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Por qué una fuente no está al día. La que venció con el tablero ya leído no trae motivo: se dice a la hora de mirar. */
-const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venció después de nuestra última lectura, ${cuando(externo.generadoEn, ahora)}` : frase(f.detalle ?? ''));
+const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venció después de nuestra última lectura, ${cuando(externo.generadoEn, ahora)}` : frase(sinCodigo(f.detalle ?? '')));
 
 /** Las fuentes que lee el robot, las atrasadas primero, con los temas que alimentan. */
 export function estadoFuentes(externo, ahora) {
@@ -58,7 +59,7 @@ const filaFuente = (g, ahora) => {
 export function detalleFuentes(externo, ahora) {
   const mano = externo.fuentes.filter((f) => f.clase === 'manual').map((f) => f.institucion);
   const callado = horasDesde(externo.generadoEn, ahora) > ROBOT_CALLADO;
-  return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces nuestro robot no trajo datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
+  return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces no llegaron datos nuevos.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
     ${mano.length ? html`<p class="tb-nota">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
 }
 

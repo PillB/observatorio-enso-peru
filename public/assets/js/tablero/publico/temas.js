@@ -19,10 +19,10 @@ const CADA = 5 * 60e3;
 
 /** Id en la dirección → tema del tablero y de qué instituciones sale. */
 export const TEMAS = {
-  agua: { tema: 'agua', fuentes: /^sunass/, nota: 'El retorno es el que anuncia la empresa: no confirma que el agua ya volvió.' },
+  agua: { tema: 'agua', fuentes: /^sunass/, nota: 'El retorno es el que anuncia la empresa.' },
   vias: { tema: 'transporte', fuentes: /^mtc/, nota: 'Solo la red vial nacional. Antes de viajar, confirme con el MTC o la SUTRAN.' },
-  combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Las emergencias son las que declara el MINEM. Ni ellas ni los precios dicen qué grifo se quedó sin combustible.' },
-  medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría, no todos los que tienen faltantes. Cada nota lleva su enlace.' },
+  combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Las emergencias son las que declara el MINEM.' },
+  medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría. Cada nota lleva su enlace.' },
   precios: { tema: 'alimentos', fuentes: /^(?:inei|midagri)/, nota: 'El alza por ciudad es de todos los precios, no solo de los alimentos. El ingreso es el del Gran Mercado Mayorista de Lima.' },
   protestas: { tema: 'social', fuentes: /^defensoria/, nota: 'Conflictos y protestas que registra la Defensoría del Pueblo. El conteo por departamento es mensual; los que abarcan varias regiones o todo el país van solo en el total de Perú.' },
 };
@@ -52,10 +52,10 @@ const dePrecios = (doc, ahora) => html`<li>${chip(...(viejo(doc, ahora) ? ['atra
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
   const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id)) ?? [];
-  if (!suyas.length) return html`<h2 class="te-dice">Sin dato: todavía no llegó la lectura de este tema.</h2>${susPrecios(tema, ahora, vista)}`;
+  if (!suyas.length) return html`<h2 class="te-dice">Sin dato: no llegó la lectura de este tema.</h2>${susPrecios(tema, ahora, vista)}`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
-    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
+    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">Color del tablero, no oficial.</p>` : ''}
     <p class="tb-nota">${nota}</p>
     <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
     <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}${vista.precios ? dePrecios(vista.precios, ahora) : ''}</ul></section>`;

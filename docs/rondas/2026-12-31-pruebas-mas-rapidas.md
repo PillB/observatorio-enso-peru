@@ -12,7 +12,7 @@
 | R5 | Cinco cambios, abajo | `test_sitio_local.py`, `test_entre_todos.py`, `format.test.mjs` |
 | R6 | Las 2500 pruebas de navegador que se pueden comparar suman 124 minutos en la máquina de desarrollo; las mismas sumaron 211 y 230 en dos corridas de GitHub del 30 de diciembre. No es la misma máquina: la carga suelta, medida antes y después en la misma, bajó de 3,2 a 1,7 segundos. Ocho cambios a propósito, y los ocho hacen fallar una prueba | Las de R1, R4 y R5 |
 | R7 | Si alguien cambia el número de partes en un solo lugar, o pide una parte que no existe, la prueba falla | `test_the_browser_job_runs_every_browser_test_between_its_machines` |
-| R8 | Informe en la PR. Falta medir en GitHub, y Firefox y WebKit solo corren allá | Sin prueba: es un informe |
+| R8 | Medido en GitHub el 1 de enero: las tres partes tardaron 16, 16 y 19 minutos a la vez; antes, 66 de mediana en un equipo. Sumadas, las pruebas bajaron de 256 a 176 minutos. Son las mismas 2944, con las mismas 33 omitidas. El límite de 45 minutos por parte reemplaza el de 150 que la PR 590 puso al equipo único | Sin prueba: es un informe |
 
 ## Los cinco cambios
 
