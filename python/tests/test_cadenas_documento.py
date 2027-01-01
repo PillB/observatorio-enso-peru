@@ -512,6 +512,16 @@ def test_al_unir_lo_de_los_equipos_los_puntos_ya_van_como_cierres(carpeta, tmp_p
     assert "ahora" not in de_arequipa, "no mandó papa en las últimas semanas"
 
 
+@pytest.mark.parametrize("origen, dia, sale", [
+    ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-13", True), ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-12", False), ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-30", True),
+    ({"cortes": [], "desvio": "abierto"}, "2026-12-27", False), ({"cortes": ["uno"], "desvio": "cortado"}, "2026-12-27", False), ({}, "2026-12-27", False)])
+def test_la_vuelta_solo_se_cuenta_donde_hay_que_darla_y_con_el_diesel_de_estos_dias(origen, dia, sale):
+    viaje = {"pct": {"juntos": 138}, "hoy": {"fecha": dia, "valor": 21.1}}
+    origenes = [{"lugar": "0401", **origen}, {"lugar": "1001", "cortes": ["otro"], "desvio": "abierto"}]
+    doc = d._con_viaje({"datosHasta": "2026-12-27", "viajes": [{"lugar": "0401", **viaje}], "caminos": [{"nodo": "abasto-papa", "origenes": origenes}]})
+    assert doc == {"datosHasta": "2026-12-27", "caminos": [{"nodo": "abasto-papa", "origenes": [{**origenes[0], **({"viaje": viaje} if sale else {})}, origenes[1]]}]}
+
+
 def test_cada_origen_dice_tambien_cuanto_pesa_ahora():
     """Arequipa suele mandar 4 de cada 100 y en las últimas cuatro semanas mandó 20 de 100: 76 de otros y 4 que vinieron sin lugar. Lo de antes no cuenta."""
     def lugar(codigo, *serie):

@@ -426,6 +426,29 @@ test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice d
   falla('K1', (d) => { delete d.caminos; }, 'caminos');
 });
 
+test('la vuelta por un corte: sus partes dan el total, el total sale de los kilómetros y los precios, y solo va donde hay que darla', () => {
+  const dia = (fecha, valor) => ({ fecha, valor });
+  const VIAJE = { km: 992, kmLarga: 1619, antes: dia('2026-02-04', 14.49), hoy: dia('2026-12-20', 21.1), pct: { via: 63, diesel: 46, extra: 29, juntos: 138 },
+    centimos: { via: [2.9, 10.6], diesel: [2.1, 7.7], juntos: [6.4, 23] } };
+  const pct = (cambia) => ({ pct: { ...VIAJE.pct, ...cambia } }), centimos = (cambia) => ({ centimos: { ...VIAJE.centimos, ...cambia } });
+  const va = (cambia = {}, i = 0) => (d) => { d.caminos[0].origenes[i].viaje = { ...VIAJE, ...cambia }; };
+  assert.doesNotThrow(con(va()));
+  const barato = { hoy: dia('2026-12-20', 9), pct: { via: 63, diesel: -38, extra: -24, juntos: 1 }, centimos: { via: [2.9, 10.6], diesel: [-6.4, -1.7], juntos: [0, 0.3] } };
+  assert.doesNotThrow(con(va(barato)), 'con un diésel más barato, la vuelta sale casi igual');
+  const igual = { km: 1000, kmLarga: 1003, hoy: dia('2026-12-20', 14.49), pct: { via: 0, diesel: 0, extra: 0, juntos: 0 }, centimos: { via: [0, 0.1], diesel: [0, 0], juntos: [0, 0.1] } };
+  assert.doesNotThrow(con(va(igual)), 'una vuelta de tres kilómetros no se lleva la página');
+  const corta = { km: 76, kmLarga: 133, antes: dia('2026-02-04', 10.43), hoy: dia('2026-12-20', 18.14), pct: { via: 76, diesel: 74, extra: 57, juntos: 207 }, centimos: { via: [0.1, 0.7], diesel: [0.1, 0.7], juntos: [0.5, 1.9] } };
+  assert.doesNotThrow(con(va(corta)), 'en una ruta corta, medio kilómetro redondeado pesa');
+  falla('K11', va({ ...barato, centimos: { ...barato.centimos, diesel: [-1.7, -6.4] } }), 'no dan el total');
+  for (const mal of [{ extra: 28 }, { juntos: 137 }, { via: 62.6, extra: 29.4 }, { via: 80, extra: 40, juntos: 166 }]) falla('K11', va(pct(mal)), 'no dan el total');
+  for (const mal of [{ kmLarga: 992 }, { km: 0 }, { pct: undefined }, { centimos: undefined }]) falla('K11', va(mal), 'no dan el total');
+  for (const mal of [{ via: [10.6, 2.9] }, { juntos: [23] }, { juntos: undefined }, { via: [4.2, 10.6] }, { diesel: [2.1, 15.4] }]) falla('K11', va(centimos(mal)), 'no dan el total');
+  for (const mal of [{ antes: undefined }, { antes: dia('2026-12-20', 14.49) }, { hoy: dia('2026-12-22', 21.1) }, { hoy: dia('2026-12-05', 21.1) }, { hoy: dia('2026-12-20', 0) }]) falla('K11', va(mal), 'de qué días');
+  assert.doesNotThrow(con(va({ hoy: dia('2026-12-06', 21.1) })), 'a los 14 días todavía vale');
+  falla('K11', va({}, 1), 'no tiene la vía cortada');
+  falla('K11', (d) => { va()(d); d.caminos[0].origenes[0].desvio = 'cortado'; }, 'no tiene la vía cortada');
+});
+
 test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombre', () => {
   const pesa = (i, ahora) => (d) => { d.caminos[0].origenes[i].ahora = ahora; };
   for (const bien of [0, 13.2, 100]) assert.doesNotThrow(con(pesa(0, bien)));

@@ -17,29 +17,49 @@ Cada origen pesa por lo que mandó en las últimas 52 semanas.
 
 ## Una vía cortada y un diésel caro se multiplican
 
-Cada kilómetro de la vuelta se paga al precio del día. Combustible de un viaje, contra el de febrero por la vía de siempre (S/ 14,49 el galón, el 4 de febrero de 2026):
+Cada kilómetro de la vuelta se paga al precio del día. Combustible de un viaje, contra el de febrero por la vía de siempre (S/ 14,49 el galón, el 4 de febrero de 2026, el primer precio que se guarda; cuando haya un año, se compara con el de un año antes):
 
-| Desde | La vuelta sola | El diésel solo | Los dos juntos | De más por ir juntos | Céntimos por kilo que agrega la vuelta, hoy |
+| Desde | La vuelta sola | El diésel solo | Los dos juntos | De más por ir juntos | Céntimos por kilo que agregan los dos |
 |---|---|---|---|---|---|
-| **Arequipa** (992 km; 1 619 por la sierra) | +63 % | +46 % | **+138 %** | 29 puntos | 4,2 a 15,4 |
-| Jauja | +71 % | +46 % | +149 % | 32 | 1,1 a 4,3 |
-| Tarma | +61 % | +46 % | +134 % | 27 | 0,9 a 3,4 |
-| Ambo | +56 % | +46 % | +127 % | 25 | 1,4 a 5,2 |
-| Huancayo | +47 % | +46 % | +114 % | 21 | 0,9 a 3,4 |
-| Huánuco | +41 % | +46 % | +105 % | 18 | 1,1 a 4,1 |
+| **Arequipa** (992 km; 1 619 por la sierra) | +63 % | +46 % | **+138 %** | 29 puntos | 6,4 a 23,0 |
+| Jauja | +71 % | +46 % | +149 % | 32 | 1,7 a 6,2 |
+| Tarma | +61 % | +46 % | +134 % | 27 | 1,4 a 5,1 |
+| Ambo | +56 % | +46 % | +127 % | 25 | 2,2 a 8,1 |
+| Huancayo | +47 % | +46 % | +114 % | 21 | 1,5 a 5,6 |
+| Huánuco | +41 % | +46 % | +105 % | 18 | 1,9 a 7,1 |
 
 * **Los porcentajes no dependen de cuánto rinde el camión**, solo de los kilómetros y del precio. Si por la sierra gasta más por kilómetro, la vuelta cuesta más que esto.
 * En soles pesan juntos más que sumados. En proporción es una multiplicación simple: **no hay un acelerador escondido**, y no se anota en `juntos`, que es para lo medido.
 * Solo están los orígenes con otra ruta más larga **y por otras provincias**. Limón, Ica, Nazca y los valles de Lima no tienen: ahí un corte no encarece el viaje, lo impide.
+
+Se renueva solo: es una etapa de la ronda (`ronda.py`), que toma el diésel del día y lo que mandó cada origen. En la pantalla la vuelta sale **solo en los orígenes con la vía cortada hoy y otra abierta** (`caminos[].origenes[].viaje`), y se va si el precio del
+diésel tiene más de dos semanas.
 
 ## Lo que dicen los transportistas
 
 El 31 de diciembre de 2026 una dirigente dijo que el flete entre Lima y Arequipa pasó de S/ 9 000 a cerca de S/ 17 000, con más de 1 600 km de recorrido ([Revelación](https://revelacion.pe/uncategorized/2026/12/31/fletes-de-carga-pesada-casi-duplican-costos-y-amenazan-precios-de-alimentos-149168)).
 
 * **Calza con lo oficial.** S/ 9 000 en 30 toneladas son S/ 300 por tonelada; el valor del Ministerio, llevado a 2025, da S/ 296. Los kilómetros también calzan: 1 619.
-* **El combustible es una parte.** El flete subió unos 27 céntimos por kilo, y la vuelta explica de 4 a 15 en diésel. Lo demás son días, chofer y riesgo.
+* **El combustible es una parte.** El flete subió unos 27 céntimos por kilo, y la vuelta explica de 4 a 15 en diésel, al precio de hoy. Lo demás son días, chofer y riesgo.
 * En esa semana la cebolla pasó de S/ 2,68 a 3,15 en el mayorista. No se dice cuánto es por el flete: su caso se sigue [aparte](caso-panamericana-sur.md).
 * **Es una sola fuente, y no dijo cuántas toneladas lleva el camión.** Las 30 son un supuesto.
+
+## No hay una cifra oficial del flete que sirva para la pantalla
+
+Se buscó un flete que publique el Estado, por ruta y al día. No hay. Buscado el 1 de enero de 2027:
+
+| Fuente | Qué da | Por qué no sirve |
+|---|---|---|
+| INEI, índice unificado 32, flete terrestre, de los precios de la construcción | Un índice al mes, en 13 áreas | No da soles ni ruta. Lo declaran cada trimestre empresas de Lima y Callao ([RJ 025-2023](https://busquedas.elperuano.pe/dispositivo/NL/2147274-1)): de marzo a mayo de 2026 salió **el mismo número** en las 13 áreas. Un corte de diciembre se vería en febrero. Y El Peruano le pide a un programa que pruebe que es una persona |
+| MTC, valores referenciales (DS 020-2021, DS 022-2025) | Soles por tonelada, por ruta | Cambia una vez al año o menos, y es un piso para el impuesto, no lo que se cobra |
+| MTC, Observatorio de Transporte Terrestre (DS 020-2025) | Publicaría los fletes | Está en marcha por etapas. No se encontró ninguna cifra ni la fecha de la primera |
+| OSITRAN | Tránsito y peajes | No se encontró ningún flete. Sus boletines no se pudieron abrir para confirmarlo |
+
+**Lo que sí cuenta el índice del INEI, y no va en la pantalla.** De diciembre de 2025 a agosto de 2026 el flete subió 10 % en Lima y el diésel (índice 53) 61 % ([RJ 200-2026](https://actualidadcivil.pe/normas-legales/resolucion-jefatural-200-2026-INEI/e2a436e8-36a5-49a9-bf87-b44dca5c6080)); en las
+13 áreas, de 6 a 13 % contra 54 a 81 %. Si el combustible pesa 23,33 %, ese diésel solo ya ponía 14 % en Lima. **El costo no pasó entero al flete, o todavía no**: otra razón para decir «costo» y nunca «precio». Es una sola subida y una encuesta: no mide cuánto pasa.
+El nombre de cada índice sale de una [lista anterior del INEI](https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1162/Cap13.pdf); la resolución de 2026 trae solo el número.
+
+**Qué reabriría la pregunta:** que el Observatorio del MTC publique fletes por ruta, al menos cada mes.
 
 ## De dónde sale cada número
 

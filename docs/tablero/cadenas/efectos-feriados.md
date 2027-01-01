@@ -156,7 +156,8 @@ Validación pidió **una sola vara**: la pantalla ya compara la Navidad con las 
 * **El 25 % de la cebolla sale de un solo año.** En la Navidad de 2022 llegaron 6 464 t, después de 3 014 la semana anterior, cuando se levantaba un paro. Sin ese año es 11 %.
 * **El récord va solo con la papa.** El del tomate cuelga de 34 toneladas, y la fuente corrige hasta cuatro semanas después.
 
-**La frase, firmada por Validación el 1 de enero:** «En Navidad siempre llega menos. Este año faltó además papa: 28 % menos que en otras Navidades, y la menor cantidad desde 2019. De tomate llegó 18 % menos».
+**La frase, firmada por Validación el 1 de enero:** «En Navidad siempre llega menos. En la de 2026 faltó además papa: 28 % menos que en otras Navidades, y la menor cantidad desde 2019. De tomate llegó 18 % menos».
+(Decía «este año»; en enero ya no es cierto. Solo cambió eso.) Se muestra hasta que Navidad sale de las cuatro semanas de la pantalla: con datos hasta el 17 de enero de 2027.
 
 La escribe el programa con las cifras del día (`frase_de_navidad`), porque pueden moverse hasta el 24 de enero:
 

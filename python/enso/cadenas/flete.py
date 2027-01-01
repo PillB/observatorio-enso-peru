@@ -28,7 +28,9 @@ IGV = 1.18
 ESTUDIO = {"cita": "MTC, valores referenciales de transporte de carga, DS 020-2021-MTC y DS 022-2025-MTC", "lugar": "Perú", "url": "https://busquedas.elperuano.pe/dispositivo/NL/1962212-2"}
 DOCUMENTO = "docs/tablero/cadenas/flete.md"
 NOMBRES = {"papa": "papa", "cebolla": "cebolla", "limon": "limón", "tomate": "tomate", "zanahoria": "zanahoria"}
-SEMANAS, PARTE = 52, 0.02
+SEMANAS = 52
+#: (día, soles por galón).
+Dia = tuple[str, float]
 
 
 class Entre(NamedTuple):
@@ -115,7 +117,7 @@ def _dice(x: float) -> str:
 
 def enlace(alimento: str, km: float, diesel: float) -> dict:
     menos, mas = _afuera(centimos(km, diesel).por(0.1))
-    return {"id": f"diesel>precio-{alimento}", "de": "diesel", "a": f"precio-{alimento}", "signo": 1, "evidencia": "estudio",
+    return {"id": f"diesel>precio-{alimento}", "de": "diesel", "a": f"precio-{alimento}", "signo": 1, "evidencia": "estudio", "rezago": {"dias": 0},
             "frase": f"Según lo que gasta un camión y los kilómetros que hace, un diésel 10 % más caro agrega entre {_dice(menos)} y {_dice(mas)} céntimos al costo de traer un kilo de {NOMBRES[alimento]}",
             "nota": "Es una cuenta del costo, no del precio", "centimos": {"por10": [menos, mas], "hoy": _afuera(centimos(km, diesel))}, "km": round(km), "estudio": ESTUDIO, "documento": DOCUMENTO}
 
@@ -125,19 +127,27 @@ def da_la_vuelta(p: str, hay: Mapping[tuple[str, int], Ruta]) -> bool:
     return (p, 2) in hay and hay[p, 2].km > hay[p, 1].km and bool(hay[p, 2].cruza - hay[p, 1].cruza)
 
 
-def _desvio(p: str, hay: Mapping[tuple[str, int], Ruta], antes: float, hoy: float) -> dict:
+def agrega(km: float, km_larga: float, antes: float, hoy: float) -> dict[str, Entre]:
+    """Céntimos por kilo que pone cada cosa sobre el viaje de antes, con el mismo camión en los dos: el que gasta poco y vuelve cargado, y el que gasta mucho y vuelve vacío."""
+    era = centimos(km, antes)
+    def mas(otro: Entre) -> Entre:
+        return Entre(*sorted((otro.menos - era.menos, otro.mas - era.mas)))
+    return {"via": mas(centimos(km_larga, antes)), "diesel": mas(centimos(km, hoy)), "juntos": mas(centimos(km_larga, hoy))}
+
+
+def _viaje(p: str, hay: Mapping[tuple[str, int], Ruta], antes: Dia, hoy: Dia) -> dict:
     km, larga = hay[p, 1].km, hay[p, 2].km
-    pct = {k: round(x) for k, x in vuelta(km, larga, antes, hoy)._asdict().items()}
-    return {"lugar": p, "km": round(km), "kmLarga": round(larga), "centimosMas": _afuera(centimos(larga - km, hoy)), "viajePct": {**pct, "extra": Vuelta(**pct).extra()}}
+    pct = {k: round(x) for k, x in vuelta(km, larga, antes[1], hoy[1])._asdict().items()}
+    return {"lugar": p, "km": round(km), "kmLarga": round(larga), **{k: {"fecha": fecha, "valor": valor} for k, (fecha, valor) in (("antes", antes), ("hoy", hoy))},
+            "pct": {**pct, "extra": Vuelta(**pct).extra()}, "centimos": {k: _afuera(x) for k, x in agrega(km, larga, antes[1], hoy[1]).items()}}
 
 
-def desvios(partes: Mapping[str, Mapping[str, float]], hay: Mapping[tuple[str, int], Ruta], antes: float, hoy: float) -> list[dict]:
-    """De los orígenes que mandan 2 % o más de un alimento, los que pueden dar la vuelta."""
-    grandes = {p for x in partes.values() for p, parte in x.items() if parte >= PARTE}
-    return [_desvio(p, hay, antes, hoy) for p in sorted(grandes) if da_la_vuelta(p, hay)]
+def viajes(mandan_algo: Iterable[str], hay: Mapping[tuple[str, int], Ruta], antes: Dia, hoy: Dia) -> list[dict]:
+    """El combustible de un viaje dando la vuelta, de cada origen que puede darla. Cuál tiene hoy su vía cortada lo sabe el documento (``documento.con_partes``)."""
+    return [_viaje(p, hay, antes, hoy) for p in sorted(set(mandan_algo)) if da_la_vuelta(p, hay)]
 
 
-def hace_un_anio(serie: Sequence[Sequence]) -> tuple[str, float]:
+def hace_un_anio(serie: Sequence[Sequence]) -> Dia:
     """El precio de hace 52 semanas o, si la serie es más corta, el primero que hay."""
     con = [(d, v) for d, v in serie if v is not None]
     desde = (date.fromisoformat(con[-1][0]) - timedelta(days=7 * SEMANAS)).isoformat()
@@ -145,11 +155,18 @@ def hace_un_anio(serie: Sequence[Sequence]) -> tuple[str, float]:
 
 
 def arma(datos: Path, diesel: dict) -> dict:
-    hoy, (dia, antes) = diesel["hoy"]["valor"], hace_un_anio(diesel["serie"])
+    hoy, antes = (diesel["hoy"]["fecha"], diesel["hoy"]["valor"]), hace_un_anio(diesel["serie"])
     fecha, hay = date.fromisoformat(diesel["hoy"]["fecha"]), rutas(datos / "rutas-a-lima.csv")
     partes = mandan(datos / "siea-origen.csv.gz", NOMBRES, fecha - timedelta(days=fecha.isoweekday() % 7))
-    return {"diesel": {"hoy": [diesel["hoy"]["fecha"], hoy], "antes": [dia, antes]}, "enlaces": [enlace(a, recorre(partes[a], hay), hoy) for a in NOMBRES],
-            "desvios": desvios(partes, hay, antes, hoy)}
+    return {"enlaces": [enlace(a, recorre(partes[a], hay), hoy[1]) for a in NOMBRES], "viajes": viajes((p for x in partes.values() for p in x), hay, antes, hoy)}
+
+
+def del_dia(datos: Path, parte: Path) -> tuple[dict, str]:
+    """Lo que va en ``partes/flete.json`` y de qué día es el precio del diésel. ``parte``: ``partes/diesel.json``, que lee OSINERGMIN."""
+    hay = {n["id"]: n for n in json.loads(parte.read_text(encoding="utf-8")).get("nodos", [])}
+    if "diesel" not in hay:
+        raise ValueError(f"{parte.name} no trae el precio del diésel")
+    return arma(datos, hay["diesel"]), hay["diesel"]["hoy"]["fecha"]
 
 
 def main(argv: Sequence[str]) -> int:
@@ -157,10 +174,9 @@ def main(argv: Sequence[str]) -> int:
         print(__doc__)
         return 2
     datos, parte, salida = (Path(x) for x in argv)
-    nodo = next(n for n in json.loads(parte.read_text(encoding="utf-8"))["nodos"] if n["id"] == "diesel")
-    doc = arma(datos, nodo)
+    doc, _ = del_dia(datos, parte)
     salida.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(*(e["frase"] for e in doc["enlaces"]), *doc["desvios"], sep="\n")
+    print(*(e["frase"] for e in doc["enlaces"]), *doc["viajes"], sep="\n")
     return 0
 
 
