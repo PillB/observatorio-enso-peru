@@ -140,3 +140,48 @@ def test_se_usa_en_el_telefono_y_con_lector_de_pantalla(abre, ancho):  # noqa: F
     page.get_by_text("Pegar varios a la vez").click()
     assert page.evaluate("document.documentElement.scrollWidth") <= ancho
     assert _violations(page, _axe_source()) == []
+
+
+def _pierde_la(vez: int, enviados: list):
+    """El envío número ``vez`` llega y se guarda, pero su respuesta no vuelve."""
+    def ruta(r):
+        if r.request.method != "POST":
+            return r.continue_()
+        enviados.append(r.request.post_data_json)
+        if len(enviados) != vez:
+            return r.continue_()
+        assert r.fetch().ok
+        return r.abort("connectionreset")
+    return ruta
+
+
+def test_un_corte_de_red_al_crear_no_deja_dos_indicadores(abre):  # noqa: F811
+    page, enviados = abre("admin1"), []
+    page.route("**/api/tablero/registros", _pierde_la(1, enviados))
+    _escribe(page, "Entorno", "Crear uno nuevo…", "3")
+    page.locator("#ti-nombre").fill("Zonas sin acceso")
+    envia = page.locator("form:has(#ti-valor) button[type=submit]")
+    envia.click()
+    page.get_by_text("Sin conexión").first.wait_for()
+    page.wait_for_timeout(1100)  # la hora del dato va al segundo
+    envia.click()
+    expect(page.locator("#t-estado")).to_contain_text("Ya estaba guardado. Zonas sin acceso: 3")
+    assert enviados[0] == enviados[1], "el reenvío es el mismo indicador a la misma hora"
+    assert [(r["nombre"], r["rev"]) for r in guardados(page, "indicador").values()] == [("Zonas sin acceso", 1)]
+
+
+@pytest.mark.parametrize("vez", [1, 2])
+def test_un_corte_de_red_al_pegar_varios_no_repite_ninguno(abre, vez):  # noqa: F811
+    page, enviados = abre("admin1"), []
+    page.route("**/api/tablero/registros**", _pierde_la(vez, enviados))
+    page.route("**/api/tablero/registros/lote", _pierde_la(vez, enviados))
+    page.get_by_text("Pegar varios a la vez").click()
+    pega, envia = page.locator("#ti-pegar"), page.locator("form:has(#ti-pegar) button[type=submit]")
+    ayer = _dias(1).strftime("%d/%m/%Y %H:%M")
+    pega.fill(f"Entorno; Zonas sin acceso; 3\nEntorno; Zonas sin acceso; 2; ; {ayer}\nColaboradores; Hospitalizados; 12; ; {ayer}")
+    envia.click()
+    page.get_by_text("Sin conexión").first.wait_for()
+    expect(page.locator("form:has(#ti-pegar)")).not_to_contain_text("No se guardó nada")
+    envia.click()
+    expect(page.locator("#t-estado")).to_contain_text("Guardados 3 valores")
+    assert sorted((r["nombre"], r["valor"], r["rev"]) for r in guardados(page, "indicador").values()) == [("Hospitalizados", 12, 1), ("Zonas sin acceso", 3, 2)]
