@@ -26,6 +26,8 @@ PARTE = 0.02
 REDONDEO, SIN_LUGAR = 0.01, 0.10
 #: Cuántas semanas se juntan en la pantalla, y con cuántos casos se puede decir entre qué y qué suele moverse un alimento.
 VENTANAS, CASOS = (4, 1), 104
+#: Lo corriente se mide hasta el domingo 28 de junio de 2026. Con los meses de la emergencia adentro, la vara se estira y lo raro deja de verse.
+CALMA = date(2026, 6, 29)
 PorSemana = dict[date, float]
 
 
@@ -140,6 +142,6 @@ def arma(alimento: str, de: dict[str, PorSemana], total: dict[date, Optional[flo
     provincias = _que_pesan(_lugares(de, 4, semanas, validas), departamentos)
     codigos = nombres()
     return {"nodo": f"abasto-{alimento}", "semanas": [(s + timedelta(days=6)).isoformat() for s in semanas], "sinLugar": _red(_sin_lugar(alimento, departamentos, semanas, total)),
-            "suele": {str(n): suele(total, n, semanas[-1] - SEMANA * (n - 1)) for n in VENTANAS},
+            "suele": {str(n): suele(total, n, min(CALMA, semanas[-1] - SEMANA * (n - 1))) for n in VENTANAS},
             "departamentos": [_sale(x, codigos) for x in departamentos],
             "provincias": [_sale(x, codigos) for x in provincias]}

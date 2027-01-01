@@ -266,10 +266,40 @@ def contrasta(doc: dict) -> dict:
     return {**doc, "pronosticos": [uno(p) for p in doc["pronosticos"]]}
 
 
+#: Dos puntos de la misma vía a menos de estos kilómetros son un solo cierre: entre ellos tampoco se pasa.
+MISMO_CIERRE = 50
+
+
+def _cierre(puntos: list[dict]) -> dict:
+    """Los puntos dañados de un tramo, dichos como lo que son para quien maneja: una vía cerrada de tal a tal kilómetro."""
+    if len(puntos) == 1:
+        return {**puntos[0], "puntos": 1}
+    primero, ultimo = puntos[0], puntos[-1]
+    return {"via": primero["via"], "lugar": primero["lugar"], "km": primero["km"], "hasta": ultimo["km"], "desde": min(p["desde"] for p in puntos),
+            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos)}
+
+
+def cierres(cortes: list[dict]) -> list[dict]:
+    """Once puntos dañados seguidos no son once cortes. Un punto sin kilómetro no se junta con nadie."""
+    con_km = sorted((c for c in cortes if c.get("km")), key=lambda c: (c["via"], float(c["km"])))
+    tramos: list[list[dict]] = []
+    for c in con_km:
+        if tramos and tramos[-1][-1]["via"] == c["via"] and float(c["km"]) - float(tramos[-1][-1]["km"]) <= MISMO_CIERRE:
+            tramos[-1].append(c)
+        else:
+            tramos.append([c])
+    return [_cierre(t) for t in [*tramos, *([c] for c in cortes if not c.get("km"))]]
+
+
+def _con_cierres(doc: dict) -> dict:
+    caminos = [{**x, "origenes": [{**o, "cortes": cierres(o["cortes"])} if o.get("cortes") else o for o in x["origenes"]]} for x in doc["caminos"]]
+    return {**doc, "caminos": caminos}
+
+
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return contrasta(doc)
+    return contrasta(_con_cierres(doc))
 
 
 def revisa(ruta: Path) -> str:
