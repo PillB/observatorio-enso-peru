@@ -4,6 +4,7 @@ Con el índice de alimentos no: la papa está adentro, y se descontaría parte d
 deja de salir, pasados ``ATRASO`` meses es un error y no un dato viejo.
 
 Uso, desde ``python/``: ``python -m enso.cadenas.inflacion CARPETA`` deja ``bcrp-ipc.csv.gz`` con todos los meses. Es un archivo de cien líneas: se baja entero cada vez.
+``python -m enso.cadenas.inflacion CARPETA 2012-1`` deja aparte los de más atrás, en ``bcrp-ipc-desde-2012-1.csv.gz``. La ronda de cada día no lo usa.
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ from typing import NamedTuple
 from .refresco import Clave, Dato, Filas, FuenteCambio, escribe, lee
 
 ARCHIVO, SERIE, LUGAR, CODIGO = "bcrp-ipc.csv.gz", "ipc.lima", "15", "PN38705PM"
-URL = f"https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{CODIGO}/json/2018-12/"
+DESDE = "2018-12"
+API = f"https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{CODIGO}/json"
+URL = f"{API}/{DESDE}/"
 NOMBRE = "Índice de precios Lima Metropolitana (índice Dic.2021 = 100) - Índice de Precios al Consumidor (IPC)"
 MESES = ("Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic")
 #: Cuántos meses puede venir atrasado, y cuánto puede moverse de un mes a otro. El mes que más se movió desde 2018 fue 2,4 %.
@@ -70,8 +73,12 @@ def filas(doc: dict) -> Filas:
     return {Clave(SERIE, LUGAR, m.isoformat()): Dato(round(v, 4), date(m.year + m.month // 12, m.month % 12 + 1, 1).isoformat()) for m, v in zip(meses, valores)}
 
 
-def carga(carpeta: Path) -> Ipc:
-    return Ipc({_meses(date.fromisoformat(k.fecha)): d.valor for k, d in lee(carpeta / ARCHIVO).items()})
+def archivo(desde: str = DESDE) -> str:
+    return ARCHIVO if desde == DESDE else f"bcrp-ipc-desde-{desde}.csv.gz"
+
+
+def carga(carpeta: Path, desde: str = DESDE) -> Ipc:
+    return Ipc({_meses(date.fromisoformat(k.fecha)): d.valor for k, d in lee(carpeta / archivo(desde)).items()})
 
 
 def main(argv: list[str]) -> int:
@@ -79,15 +86,16 @@ def main(argv: list[str]) -> int:
 
     from enso.nombre import UA
     from enso.red_publica import only_public
-    if len(argv) != 1:
+    if len(argv) not in (1, 2):
         print(__doc__)
         return 2
+    desde = argv[1] if argv[1:] else DESDE
     with only_public(httpx.Client(timeout=60, headers={"User-Agent": UA})) as cliente:
-        r = cliente.get(f"{URL}{date.today().year}-12")
+        r = cliente.get(f"{API}/{desde}/{date.today().year}-12")
     r.raise_for_status()
     nuevas = filas(r.json())
-    escribe(Path(argv[0]) / ARCHIVO, nuevas)
-    print(f"{ARCHIVO}: {len(nuevas)} meses, hasta {max(nuevas).fecha}")
+    escribe(Path(argv[0]) / archivo(desde), nuevas)
+    print(f"{archivo(desde)}: {len(nuevas)} meses, hasta {max(nuevas).fecha}")
     return 0
 
 
