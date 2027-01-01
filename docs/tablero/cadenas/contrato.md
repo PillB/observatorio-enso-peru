@@ -23,7 +23,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
 | `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba. `paso` es lo que ya ocurrió después de hacerse, y si quedó dentro del rango que se dibuja, el de 8 de cada 10 (`dentro`), y del de 9 de cada 10 (`dentro90`). Salirse del primero pasa 2 de cada 10 veces; salirse del segundo lo desmiente |
-| `limites` | Cuánto aguanta cada cultivo: el límite, en qué etapa, de qué estudio sale, en qué provincias se pasa (`lugares`, con el promedio de las últimas cuatro semanas enteras, hasta el domingo `hasta`; `serie` y `usuales` dicen lo mismo en cada domingo de `semanas26`, y el último es el de hoy) y, solo para la papa de la costa, en qué mes se vería en la cosecha (`cosechas`). Puede faltar. `cuenta` dice si hay campos en esa etapa: pasar el límite fuera de ella no daña nada. La temperatura es una estimación ([cultivos.md](cultivos.md)) |
+| `limites` | Cuánto aguanta cada cultivo: el límite, en qué etapa, de qué estudio sale, en qué provincias se pasa (`lugares`, con el promedio de las últimas cuatro semanas enteras, hasta el domingo `hasta`; `serie` y `usuales` dicen lo mismo en cada domingo de `semanas26`, y el último es el de hoy) y, solo para la papa de la costa, en qué mes se vería en la cosecha (`cosechas`; `desde` y `hasta` son el primer y el último día de las semanas que entran en su temperatura, no los de hoy). Puede faltar. `cuenta` dice si hay campos en esa etapa: pasar el límite fuera de ella no daña nada. La temperatura es una estimación ([cultivos.md](cultivos.md)) |
 | `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más, y si sale de un efecto medido aquí o de un estudio |
 
 ## Qué se sabe de cada vínculo
@@ -61,7 +61,7 @@ que falta no se dibuja.
 | K10 | Lugares que no suman lo que llegó, más de 10 % sin lugar, una provincia sin su departamento, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
 | K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, un mismo cierre contado varias veces, o un corte colgado de «otros», que junta caminos distintos |
 | K12 | Un texto para la pantalla que habla del trabajo: qué falta medir, qué está en prueba, qué se cree o qué falta aprobar. Eso va en `motivo` y en [lecturas.md](lecturas.md) |
-| K13 | Un límite sin estudio o sin etapa, un lugar que dice pasarlo y no lo pasa, unas semanas de atrás que no son seguidas o que no terminan en lo de hoy, una temperatura de hace más de dos semanas, o cuánto se pierde en un cultivo donde eso no se sostuvo |
+| K13 | Un límite sin estudio, sin unidad o sin etapa; un lugar cuyo «pasa», «en el límite» o «dentro» no es lo que dicen sus grados, o que dice contar sin campos en esa etapa (o al revés); unas semanas de atrás que no son 26 domingos seguidos hasta hoy; una temperatura de hace más de dos semanas; cuánto se pierde donde eso no se sostuvo, o sin decir hasta dónde se probó; y una cosecha repetida, de otro año, de un lugar que no está en la lista, cuya pérdida no sale de sus grados o cuyos días no son semanas ya pasadas entre la siembra y la cosecha |
 
 ## Cuándo se publica un pronóstico
 

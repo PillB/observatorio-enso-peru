@@ -432,30 +432,73 @@ test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombr
   for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
 });
 
-test('cuánto aguanta cada cultivo: de un estudio, en un lugar con nombre y con la pérdida solo donde se sostiene', () => {
-  const sitio = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', valor: 18.3, usual: 14, sobre: 3.3, estado: 'pasa', cuenta: true, ...cambia });
-  const cosecha = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', siembra: '2026-08', cosecha: '2027-01', valor: 19, usual: 14, completa: true, mas: -50, pct: -28, menos: -16, ...cambia });
-  const regla = (cambia = {}) => ({ regla: 'papa-noche', alimento: 'papa', etapa: 'al formar tubérculos', limite: 15, quePasa: 'Forma menos tubérculos', estudio: { cita: 'FAO', url: 'https://ejemplo.pe/e' },
-    fuente: { institucion: 'Estimación' }, hasta: '2026-12-20', pierde: { pct: -7, menos: -4, mas: -13, por: '°C' }, lugares: [sitio()], cosechas: [cosecha()], ...cambia });
-  const pon = (...l) => (d) => { d.limites = l; };
-  const sinCifra = { regla: 'papa-agua', pierde: null, lugares: [], cosechas: [], hasta: null, fuente: null, limite: 2 };
-  for (const bien of [{}, sinCifra, { lugares: [sitio({ estado: 'pasa', cuenta: false })] }, { lugares: [sitio({ valor: 15, sobre: 0.1, estado: 'en el límite', cuenta: false })] }]) assert.doesNotThrow(con(pon(regla(bien))));
-  assert.doesNotThrow(con(pon(regla(), regla(sinCifra))));
-  falla('K13', pon(regla(), regla()), 'dos veces');
-  for (const malo of [{ estudio: { cita: 'FAO', url: '' } }, { etapa: '' }, { quePasa: undefined }]) falla('K13', pon(regla(malo)), 'de qué estudio sale');
-  for (const malo of [{ estado: 'en el límite' }, { estado: 'mal', cuenta: false }, { nombre: '' }, { lugar: '15' }, { sobre: 4 }, { valor: null }, { cuenta: undefined }]) falla('K13', pon(regla({ lugares: [sitio(malo)] })), 'un lugar repetido');
-  falla('K13', pon(regla({ lugares: [sitio(), sitio()] })), 'un lugar repetido');
-  for (const malo of [{ hasta: null }, { hasta: '2026-12-05' }, { hasta: '2027-02-01' }, { fuente: null }]) falla('K13', pon(regla(malo)), 'de quién es la temperatura');
-  for (const malo of [{ pierde: null }, { pierde: { pct: -7, menos: -13, mas: -4, por: '°C' } }, { pierde: { pct: 7, menos: 13, mas: 4, por: '°C' } }, { pierde: { pct: -7, menos: -4, mas: -13 } }]) falla('K13', pon(regla(malo)), 'sin una pérdida que se sostenga');
-  const semanas26 = ['2026-12-06', '2026-12-13', '2026-12-20'], { valor, usual } = sitio(), deTres = { serie: [17.1, null, valor], usuales: [14, 14.2, usual] };
-  const conSemanas = (l = {}, x = {}) => pon(regla({ semanas26, lugares: [sitio({ ...deTres, ...x })], ...l }));
-  assert.doesNotThrow(con(conSemanas()));
-  for (const malas of [['2026-11-29', '2026-12-13', '2026-12-20'], ['2026-11-29', '2026-12-06', '2026-12-13'], []]) falla('K13', conSemanas({ semanas26: malas }), 'las semanas de atrás');
-  for (const malo of [{ serie: [17.1, 18, valor + 1] }, { usuales: [14, 14.2, usual + 1] }, { serie: [valor] }, { usuales: [14, null, usual] }, { serie: ['17', 18, valor] }, { usuales: undefined }]) falla('K13', conSemanas({}, malo), 'las semanas de atrás');
-  assert.doesNotThrow(con(pon(regla({ ...sinCifra, semanas26: [] }))));
-  falla('K13', pon(regla({ ...sinCifra, semanas26, hasta: '2026-12-20' })), 'las semanas de atrás');
-  for (const malo of [{ cosecha: '2026-07' }, { siembra: '2026-13' }, { valor: null }, { pct: -60 }, { completa: undefined }]) falla('K13', pon(regla({ cosechas: [cosecha(malo)] })), 'una cosecha sin');
-  falla('K12', pon(regla({ cuidado: 'Cifra provisional' })), 'habla del trabajo');
+/** Una papa a mano: 19 °C son 4 sobre 15, y a 7 % por grado pierde 28. Veintiséis domingos hasta el 20 de diciembre. */
+const DOMINGOS = Array.from({ length: 26 }, (_, i) => new Date(Date.UTC(2026, 11, 20 - 7 * (25 - i))).toISOString().slice(0, 10));
+const sitio = (cambia = {}) => { const x = { lugar: '1502', nombre: 'Barranca', valor: 18.3, usual: 14, sobre: 3.3, estado: 'pasa', enEtapa: 12, cuenta: true, ...cambia };
+  return { serie: DOMINGOS.map((_, k) => (k === 25 ? x.valor : k === 3 ? null : 17.1)), usuales: DOMINGOS.map((_, k) => (k === 25 ? x.usual : 14.2)), ...x }; };
+const cosecha = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', siembra: '2026-08', cosecha: '2027-01', desde: '2026-09-07', hasta: '2026-10-11', valor: 19, usual: 14, sobre: 4, completa: true, mas: -52, pct: -28, menos: -16, alMenos: false, ...cambia });
+const papa = (cambia = {}) => ({ regla: 'papa-noche', alimento: 'papa', unidad: '°C', etapa: 'al formar tubérculos', limite: 15, probadoHasta: 21.7, quePasa: 'Forma menos tubérculos', estudio: { cita: 'FAO', url: 'https://ejemplo.pe/e' },
+  fuente: { institucion: 'SENAMHI' }, hasta: '2026-12-20', semanas26: DOMINGOS, pierde: { pct: -7, menos: -4, mas: -13, por: '°C' }, lugares: [sitio()], cosechas: [cosecha()], ...cambia });
+const agua = (cambia = {}) => papa({ regla: 'papa-agua', unidad: 'días', pierde: null, lugares: [], cosechas: [], hasta: null, fuente: null, limite: 2, semanas26: [], ...cambia });
+const limites = (...l) => con((d) => { d.limites = l; });
+const pasan = (hace, buenos) => buenos.forEach((x) => assert.doesNotThrow(limites(hace(x)), JSON.stringify(x)));
+const noPasan = (hace, malos, que) => malos.forEach((x) => falla('K13', (d) => { d.limites = [hace(x)].flat(); }, que));
+const conSitio = (x) => papa({ lugares: [sitio(x)], cosechas: [] }), conCosecha = (x) => papa({ cosechas: [cosecha(x)] });
+
+test('cuánto aguanta cada cultivo: de un estudio, con su unidad y de estos días', () => {
+  pasan((x) => x, [papa(), agua(), papa({ semanas26: undefined })]);
+  assert.doesNotThrow(limites(papa(), agua()));
+  noPasan(() => [papa(), papa()], [0], 'dos veces');
+  noPasan(papa, [{ estudio: { cita: 'FAO', url: '' } }, { etapa: '' }, { unidad: '' }, { quePasa: undefined }], 'de qué estudio sale');
+  noPasan(papa, [{ hasta: null }, { hasta: '2026-12-05' }, { hasta: '2027-02-01' }, { fuente: null }], 'de quién es la temperatura');
+  falla('K12', (d) => { d.limites = [papa({ cuidado: 'Cifra provisional' })]; }, 'habla del trabajo');
+});
+
+test('pasar el límite, estar en el borde o no pasarlo es lo que dicen los grados', () => {
+  pasan(conSitio, [{ enEtapa: 0, cuenta: false }, { enEtapa: null, cuenta: false }, { valor: 15.1, sobre: 0.1, estado: 'en el límite', cuenta: false }, { valor: 12, sobre: -3, estado: 'dentro', cuenta: false },
+    { valor: 15.9, sobre: 0.9, estado: 'pasa' }, { valor: 15.9, sobre: 0.9, estado: 'en el límite', cuenta: false }, { enEtapa: 2, cuenta: false }, { enEtapa: 2 }]);
+  noPasan(conSitio, [{ estado: 'en el límite', cuenta: false }, { estado: 'mal', cuenta: false }, { nombre: '' }, { lugar: '15' }, { sobre: 4 }, { valor: null }], 'un lugar repetido');
+  noPasan(conSitio, [{ valor: 12, sobre: -3 }, { valor: 20, sobre: 5, estado: 'dentro', cuenta: false }, { valor: 16.1, sobre: 1.1, estado: 'en el límite', cuenta: false }, { valor: 13.9, sobre: -1.1, estado: 'en el límite', cuenta: false }], 'un lugar repetido');
+  noPasan(conSitio, [{ cuenta: undefined }, { cuenta: false }, { enEtapa: 0 }, { enEtapa: 1.9 }, { enEtapa: 2.1, cuenta: false }, { enEtapa: undefined }], 'un lugar repetido');
+  noPasan(papa, [{ lugares: [sitio(), sitio()] }, { limite: null, pierde: null, cosechas: [] }], 'un lugar repetido');
+});
+
+test('las semanas de atrás son veintiséis domingos seguidos y terminan en lo de hoy', () => {
+  const corre = (n) => DOMINGOS.map((f) => new Date(Date.parse(f) + n * 864e5).toISOString().slice(0, 10));
+  const sabados = corre(-1), tres = (x) => x.slice(-3);
+  noPasan(papa, [{ semanas26: [...DOMINGOS.slice(0, 3), '2026-07-20', ...DOMINGOS.slice(4)] }, { semanas26: corre(-7) }, { semanas26: [] }, { semanas26: sabados, hasta: '2026-12-19' }], 'las semanas de atrás');
+  noPasan(papa, [{ semanas26: tres(DOMINGOS), lugares: [sitio({ serie: [17, 17, 18.3], usuales: [14, 14, 14] })] }], 'las semanas de atrás');
+  const cambia = (k, i, v) => ({ [k]: sitio()[k].with(i, v) });
+  noPasan(conSitio, [cambia('serie', 25, 19.3), cambia('usuales', 25, 15), cambia('usuales', 1, null), cambia('serie', 0, '17'), { serie: [18.3] }, { usuales: undefined }], 'las semanas de atrás');
+  noPasan(agua, [{ semanas26: DOMINGOS, hasta: '2026-12-20' }], 'las semanas de atrás');
+});
+
+test('cuánto se pierde solo va donde se sostiene, y dice hasta dónde se probó', () => {
+  noPasan(papa, [{ pierde: null }, { pierde: { pct: -7, menos: -13, mas: -4, por: '°C' } }, { pierde: { pct: 7, menos: 13, mas: 4, por: '°C' } }, { pierde: { pct: -7, menos: -4, mas: -13 } }], 'sin una pérdida que se sostenga');
+  noPasan(papa, [{ probadoHasta: null }, { probadoHasta: 15 }, { limite: null, lugares: [], semanas26: [] }], 'hasta dónde se probó');
+});
+
+test('una cosecha es de un lugar de la lista, de este año y una sola vez', () => {
+  noPasan(conCosecha, [{ cosecha: '2026-07' }, { siembra: '2026-13' }, { valor: null }, { pct: -60 }, { completa: undefined }], 'una cosecha sin');
+  noPasan(conCosecha, [{ siembra: '2020-01', cosecha: '2020-06' }, { cosecha: '2029-06' }, { lugar: '2501', nombre: 'Otro' }], 'repetida, de otro año');
+  noPasan(papa, [{ cosechas: [cosecha(), cosecha()] }], 'repetida, de otro año');
+});
+
+test('cuánto se pierde en una cosecha sale de sus grados', () => {
+  const nada = { pct: 0, menos: 0, mas: 0 }, tope = { valor: 23, sobre: 8, pct: -46.9, menos: -26.8, mas: -87.1 };
+  // A 17 en un año normal ya se pierde 14: de 86 a 72 es 16,3 menos, y no 28.
+  pasan(conCosecha, [{}, { valor: 14.5, sobre: -0.5, ...nada }, { ...tope, alMenos: true }, { usual: 17, pct: -16.3, menos: -8.7, mas: -35.1 }, { pct: -28.3 }]);
+  const mal = 'no sale de su temperatura';
+  noPasan(conCosecha, [{ sobre: 9 }, { sobre: undefined }, { valor: 13, sobre: -2 }, { pct: -30 }, { menos: -14 }, { mas: -56 }, { ...nada }], mal);
+  noPasan(conCosecha, [{ ...tope, alMenos: false }, { alMenos: true }, { ...tope, alMenos: true, pct: -56 }, { usual: 17 }, { pct: -130, menos: -16, mas: -170 }], mal);
+});
+
+test('los días de la temperatura de una cosecha son semanas enteras, ya pasadas, entre la siembra y la cosecha', () => {
+  const van = ([desde, hasta, mes = '2027-01']) => conCosecha({ desde, hasta, cosecha: mes });
+  pasan(van, [['2026-09-07', '2026-10-11'], ['2026-12-14', '2026-12-20'], [undefined, undefined]]);
+  const sueltos = [['2026-09-12', '2026-10-10'], ['2026-10-12', '2026-10-11'], ['2026-09-07', undefined], ['7 set', '11 oct']];
+  const fuera = [['2026-07-27', '2026-10-11'], ['2026-11-30', '2026-12-27'], ['2026-09-07', '2026-10-11', '2026-10']];
+  noPasan(van, [...sueltos, ...fuera], 'los días de la temperatura');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
