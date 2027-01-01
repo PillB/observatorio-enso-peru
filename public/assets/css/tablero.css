@@ -911,8 +911,8 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 }
 .tb-resto { margin-top: 0.6rem; }
 /* La «t» de lo que está a prueba (en-prueba.js): un superíndice pegado al nombre. Se ve chica y se toca en 24 px. */
-.tb-con-prueba { display: inline-flex; align-items: flex-start; max-width: 100%; }
-.tb-prueba { position: relative; flex: none; display: inline-flex; align-items: flex-start; min-width: 24px; min-height: 24px; margin: 0 0 -0.4em; padding: 0 0.2em; border: 0; background: none; color: var(--fg-2); font: 600 max(0.72em, 11px)/1.1 system-ui, sans-serif; text-transform: none; cursor: pointer; }
+.tb-con-prueba { white-space: nowrap; }
+.tb-prueba { position: relative; display: inline-block; vertical-align: super; text-align: left; min-width: 24px; min-height: 24px; margin: 0 0 -0.4em; padding: 0 0.2em max(0px, 24px - 1.1em); border: 0; background: none; color: var(--fg-2); font: 600 max(0.72em, 11px)/1.1 system-ui, sans-serif; text-transform: none; cursor: pointer; }
 .tb-prueba:hover { color: var(--brand); }
 /* La señal de GLP vehicular (senal-glp.js). Ningún color de nivel: no es una alerta. */
 .tb-glp { margin-block: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
