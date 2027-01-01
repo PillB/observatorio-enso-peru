@@ -9,6 +9,7 @@
 //   node n8n/test/experimento-http.mjs --resultado out.log
 
 import { readFileSync } from 'node:fs';
+import { NOMBRE } from '../nombre.mjs';
 
 const URLS = [
   'https://andina.pe/agencia/rss/3.xml',
@@ -19,7 +20,6 @@ const URLS = [
   'https://www.proycontra.com.pe/rss.xml',
   'https://elcomercio.pe/arcio/rss/',
 ];
-const UA = 'Observatorio-ENSO-Peru/4.0 (+https://github.com/PillB/observatorio-enso-peru; datos abiertos; n8n)';
 const VARIANTS = {
   'actual': {},
   'sin-timeout': { timeout: null },
@@ -69,7 +69,7 @@ for (const [name, v] of Object.entries(VARIANTS)) {
   const parameters = { url: '={{ $json.url }}', options };
   if (!v.noHeaders) {
     parameters.sendHeaders = true;
-    parameters.headerParameters = { parameters: [{ name: 'User-Agent', value: UA }, { name: 'Accept', value: '*/*' }, ...(v.headers || [])] };
+    parameters.headerParameters = { parameters: [{ name: 'User-Agent', value: NOMBRE }, { name: 'Accept', value: '*/*' }, ...(v.headers || [])] };
   }
   nodes.push({ id: name, name, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [450, y], parameters, onError: 'continueRegularOutput' });
   connections.URL.main[0].push({ node: name, type: 'main', index: 0 });

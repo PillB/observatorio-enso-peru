@@ -67,7 +67,7 @@ from urllib.parse import urlsplit
 import httpx
 import yaml
 
-from enso import huella, retiradas
+from enso import huella, nombre, retiradas
 from enso.fetch import ssl_context
 from enso.historico import cosecha as C, conciliacion as CO, desinventar, enlace, esquema as E, fuentes as F
 from enso.historico.enso import GREAT, NAMED, PIRCC_2017_URL, EnsoCalendar
@@ -86,7 +86,7 @@ OUT = ROOT / "public" / "assets" / "historico"
 FIX = ROOT / "python" / "tests" / "fixtures" / "sources"
 CACHE = Path.home() / ".cache" / "enso-historico"
 REPO = "github.com/PillB/observatorio-enso-peru"
-UA = {"User-Agent": f"observatorio-enso-peru (catalogo historico; https://{REPO})"}  # solo ASCII
+UA = {"User-Agent": nombre.UA}
 #: Índices ENSO vigentes (los mismos que lee el observatorio, ``enso.observatory``) y su copia en las pruebas.
 INDICES = {"icen": ("http://met.igp.gob.pe/datos/ICEN.txt", FIX / "igp-icen.txt"),  # por https no responde
            "oni": ("https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt", FIX / "cpc-oni.txt")}

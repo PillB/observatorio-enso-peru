@@ -61,7 +61,9 @@
     "ultimas4",
     "anteriores4",
     "estimado4",
-    "estimadoAnteriores4"
+    "estimadoAnteriores4",
+    "proyeccion",
+    "sinProyeccion"
    ],
    "properties": {
     "ultimas4": {
@@ -87,6 +89,24 @@
     "estimadoAnteriores4": {
      "type": "integer",
      "minimum": 0
+    },
+    "proyeccion": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/proyeccion"
+      }
+     ]
+    },
+    "sinProyeccion": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 10,
+     "description": "Por qué hoy no hay proyección; null si la hay"
     }
    }
   },
@@ -115,6 +135,88 @@
      "type": "array",
      "items": {
       "$ref": "#/$defs/distrito"
+     }
+    }
+   }
+  },
+  "proyeccion": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Cuántos casos se notificarían en el país en «periodo». Estimación de este observatorio, no un pronóstico oficial",
+   "required": [
+    "esperado",
+    "rango",
+    "sinPrecedente",
+    "prueba",
+    "segundoMes"
+   ],
+   "properties": {
+    "esperado": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "El centro, redondeado a dos cifras"
+    },
+    "rango": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Entre qué y qué. Va siempre con el centro"
+    },
+    "sinPrecedente": {
+     "type": "boolean",
+     "description": "El país parte de un nivel más alto que cualquier semana de la historia con que se probó"
+    },
+    "prueba": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "temporadas",
+      "fechas",
+      "dentro",
+      "contraIgual"
+     ],
+     "properties": {
+      "temporadas": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "fechas": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "dentro": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1,
+       "description": "En qué parte de las fechas de prueba lo ocurrido cayó en un rango como este"
+      },
+      "contraIgual": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Su error entre el de suponer que todo sigue igual: menos de 1 es mejor"
+      }
+     }
+    },
+    "segundoMes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "seDa",
+      "veces"
+     ],
+     "properties": {
+      "seDa": {
+       "const": false
+      },
+      "veces": {
+       "type": "number",
+       "minimum": 1,
+       "description": "Cuántas veces el mínimo cabe en el máximo del rango del segundo mes: por eso no se da"
+      }
      }
     }
    }

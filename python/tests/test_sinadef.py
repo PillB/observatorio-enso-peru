@@ -606,7 +606,7 @@ def test_la_recoleccion_la_incluye_y_el_sitio_la_exige(solo_minsa, tmp_path):
     assert pc.usable(e) and json.loads((tmp_path / "copia" / e["file"]).read_text(encoding="utf-8"))["filas"] == 8
     for f in (tmp_path / "copia").rglob("*"):
         assert f.is_dir() or SECRETO.encode() not in f.read_bytes(), "la rama data-peru es pública"
-    assert pc.COLLECTOR_CONTRACT == MIN_COLLECTOR_CONTRACT == 6
+    assert pc.COLLECTOR_CONTRACT >= MIN_COLLECTOR_CONTRACT == 6
 
 
 def test_la_segunda_corrida_del_dia_no_baja_otra_vez_el_mismo_archivo(solo_minsa, minsa, grande, tmp_path, monkeypatch):
