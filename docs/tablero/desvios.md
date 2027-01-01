@@ -45,7 +45,7 @@ Ese día el MTC tenía vías cerradas en 10 provincias y paso restringido en otr
 - En Gran Chimú el gobierno regional estudiaba el 3 de diciembre una vía de 1 km en El Espinal; no estaba abierta. En Marañón se enviaron máquinas para abrir dos pasos, sin decir por dónde.
 - En Pachitea hay dos caminos señalados por la obra de Rancho a Panao, pero la nota es de junio y no es por lluvias: no se publica.
 
-El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa. Para usar sus líneas hay que pedírselas a Sutran.
+El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa.
 
 ## El dibujo de cada recorrido
 

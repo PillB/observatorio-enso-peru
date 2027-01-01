@@ -216,6 +216,21 @@ def toneladas(filas: Iterable[list]) -> dict[str, dict[date, float]]:
     return salen
 
 
+def ultimo_reporte(filas: Iterable[list], hasta: date) -> dict[str, date]:
+    """alimento → el último día en que reportó el mercado donde más entra. Cada mercado se atrasa por su cuenta: el 30 de diciembre de 2026 el de
+    productores todavía no había mandado nada, y el arroz, el aceite y los huevos salían con 0 toneladas y −100 %. Que un mercado no reporte no es
+    que no haya entrado nada."""
+    dia_de: dict[str, date] = {}
+    entra: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for dia, mercado, grupo, t in filas:
+        if t is None:
+            continue
+        dia_de[mercado] = max(dia_de.get(mercado, date.min), dia)
+        if grupo in GRUPOS and dia > hasta - 4 * SEMANA:
+            entra[GRUPOS[grupo]][mercado] += float(t)
+    return {a: dia_de[max(m, key=lambda x: (m[x], x))] for a, m in entra.items()}
+
+
 def _tramos_lima(periodo: str, dia: date) -> tuple[Tramo, Tramo]:
     """Lo de un día se compara con el mismo día de la semana anterior: los domingos entra menos que los martes."""
     if periodo == "hoy":
@@ -231,13 +246,19 @@ def _contra(ahora: float, antes: float) -> Optional[float]:
     return _r(100 * (ahora / antes - 1)) if antes else None
 
 
-def a_lima(t: dict[str, dict[date, float]], periodo: str, dia: date) -> dict[str, dict]:
-    ahora, antes = _tramos_lima(periodo, dia)
+def a_lima(t: dict[str, dict[date, float]], periodo: str, dia: date, reporta: dict[str, date]) -> dict[str, dict]:
+    """Cada alimento, hasta el último día en que reportó su mercado; si es anterior a ``dia``, lo dice. Con una semana de atraso no entra."""
     salen = {}
     for alimento, dias in sorted(t.items()):
-        va = _suma(dias, ahora)
-        salen[alimento] = {"toneladas": round(va), "cambio": _contra(va, _suma(dias, antes)), "anual": _contra(va, _suma(dias, ahora.antes(UN_ANO)))}
+        suyo = min(dia, reporta.get(alimento, date.min))
+        if dia - suyo < SEMANA:
+            salen[alimento] = {**_entra(dias, *_tramos_lima(periodo, suyo)), **({"hasta": suyo.isoformat()} if suyo < dia else {})}
     return salen
+
+
+def _entra(dias: dict[date, float], ahora: Tramo, antes: Tramo) -> dict:
+    va, venia = _suma(dias, ahora), _suma(dias, antes)
+    return {"toneladas": round(va), "antes": round(venia), "cambio": _contra(va, venia), "anual": _contra(va, _suma(dias, ahora.antes(UN_ANO)))}
 
 
 # --- Las variaciones críticas ------------------------------------------------------------------------------------------------
@@ -329,16 +350,17 @@ def ultimo_dia(p: Precios) -> date:
 
 
 class Dias(NamedTuple):
-    """Hasta qué día llega cada cosa: las ciudades, Lima al por mayor y lo que entra a Lima."""
+    """Hasta qué día llega cada cosa: las ciudades, Lima al por mayor y lo que entra a Lima, en general y por alimento."""
 
     ciudades: date
     mayor: date
     lima: date
+    reporta: dict[str, date]
 
 
 def periodo(p: Precios, t: dict, cual: str, son: Dias) -> dict:
-    dia, _, dia_lima = son
-    consumidor, mayorista, lima = cambios(p, cual, MINORISTA, dia), cambios(p, cual, MAYORISTA, dia), a_lima(t, cual, dia_lima)
+    dia, _, dia_lima, reporta = son
+    consumidor, mayorista, lima = cambios(p, cual, MINORISTA, dia), cambios(p, cual, MAYORISTA, dia), a_lima(t, cual, dia_lima, reporta)
     mayor, tl = _de_lima(cambios(p, cual, LIMA_MAYOR, son.mayor)), _tramos_lima(cual, dia_lima)
     cae = None if cual == "hoy" else cae_lima(lima, SEMANA.days)  # un solo día engaña: el limón pasó de 1190 t a 170 en dos días
     dias = {} if cual == "hoy" else _escrito(tramos(dia)[cual])
@@ -359,8 +381,10 @@ def documento(filas_ciudades: Iterable[list], filas_mayor: Iterable[list], filas
     """El último día de Lima es el anterior al de la lectura: lo de hoy todavía llega a medias."""
     p, imposibles = precios(filas_ciudades)
     lima = en_lima(filas_mayor)
-    t = toneladas(x for x in filas_lima if x[0] < extraido)
-    son = Dias(dia_de_referencia(p), ultimo_dia(lima), max(d for dias in t.values() for d in dias))
+    cerradas = [x for x in filas_lima if x[0] < extraido]
+    t = toneladas(cerradas)
+    llega = max(d for dias in t.values() for d in dias)
+    son = Dias(dia_de_referencia(p), ultimo_dia(lima), llega, ultimo_reporte(cerradas, llega))
     dia, juntos = son.ciudades, {**p, **lima}
     return {"schema": ESQUEMA, "extraido": extraido.isoformat(), "datosHasta": dia.isoformat(), "mayorHasta": son.mayor.isoformat(), "limaHasta": son.lima.isoformat(), "saltados": len(imposibles),
             "hasta": ultimos_dias(p), "semanas": semanas(p, dia), "periodos": {cual: periodo(juntos, t, cual, son) for cual in ("temporada", "semanas4", "semana", "hoy")}}

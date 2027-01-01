@@ -265,3 +265,42 @@ def test_si_tampoco_hay_fecha_del_pais_no_hay_serie():
     fila = {"id": "dengue-se:24", "datosHasta": None, "estado": "sin_dato", "valor": None}
     ext_serie.agrega(estado, [fila, {**fila, "id": "dengue-se:PE"}], desde_iso(AHORA))
     assert "serie" not in fila
+
+
+@pytest.mark.parametrize("id_", ["vias:PE", "camas-dengue-uci:PE"])
+def test_fotos_pronostico_acumulan_una_lectura_por_dia_sin_imputar_faltantes(id_):
+    estado, inicio = {}, date(2027, 1, 1)
+    for n in range(56):
+        dia = inicio + timedelta(n)
+        hora = f"{dia}T17:00:00Z"
+        fila = _dia(id_, 30, hora)
+        if n == 5:
+            fila["estado"] = "atrasado"
+        if n == 6:
+            fila["valor"] = None
+        ext_serie.agrega(estado, [fila], desde_iso(hora))
+    serie = fila["serie"]
+    assert (serie["dias"], serie["incompletos"]) == (1, 0)
+    assert _en(serie, "2027-01-06") is None and _en(serie, "2027-01-07") is None
+    assert serie["valores"][-48:] == [30] * 48
+    assert _en(serie, "2027-01-01") == 30
+    # Nacional, no se amplía por defecto a provincias ni a series de acumulados.
+    assert "totales" not in serie
+
+
+def test_previos_son_las_semanas_seguidas_de_antes_y_solo_en_el_pais():
+    # 2026-10-11 menos 3 semanas = 2026-09-20. La del 27 de septiembre no llegó: solo va la de después de ese hueco.
+    vistas = {"2026-09-20": 30, "2026-10-04": 32, "2026-10-11": 40, "2026-10-18": 41}
+    serie = ext_serie.semanal("respiratorias-se:PE", vistas, date(2026, 11, 8))
+    assert serie["previos"] == [32]
+    sin_la_ultima = ext_serie.semanal("respiratorias-se:PE", {k: v for k, v in vistas.items() if k != "2026-10-04"}, date(2026, 11, 8))
+    assert "previos" not in sin_la_ultima, "un hueco pegado a la temporada: nada de antes sirve"
+    assert (serie["desde"], serie["valores"]) == ("2026-10-11", [40, 41])
+    assert "previos" not in ext_serie.semanal("diarreas-se:15", vistas, date(2026, 11, 8))
+
+
+def test_previos_nunca_pasan_de_medio_anio():
+    muchas = {(date(2026, 10, 18) - timedelta(weeks=n)).isoformat(): 100 + n for n in range(60)}
+    serie = ext_serie.semanal("respiratorias-se:PE", muchas, date(2026, 11, 8))
+    # la del 11 de octubre es n = 1; la anterior, n = 2; la más vieja de las 26, n = 27
+    assert (len(serie["previos"]), serie["previos"][0], serie["previos"][-1]) == (26, 127, 102)
