@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { enlace } from '../piezas.js';
 import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
-import { cien, comparado, CONTRA_SU_DIA, SD, saltoEnSoles, segunda, respuesta, t } from './origen-dice.js';
+import { cien, comparado, CONTRA_SU_DIA, loOrdinario, SD, saltoEnSoles, segunda, respuesta, t } from './origen-dice.js';
 import { aviso, porOrigen } from './origen-caminos.js';
 import { contraSuDia, salto } from './origen-modelo.js';
 import { conArticulo, nombreDe } from './origen-nombres.js';
@@ -39,7 +39,7 @@ export const despues = ({ precio, nodo }) => (salto(precio) ? html`<div class="c
 /** Un triángulo de vía cortada: el mismo en el aviso, el botón, la fila, el tubo y el mapa. */
 const triangulo = (x, y, r) => html`<path class="cad-triangulo" d="M${x} ${y - r}L${x + r * 1.1} ${y + r * 0.9}H${x - r * 1.1}Z"/><path class="cad-exclama" d="M${x} ${y - r * 0.3}V${y + r * 0.25}M${x} ${y + r * 0.6}v.01"/>`;
 export const SENAL = html`<svg class="cad-senal" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${triangulo(12, 12.5, 9.5)}</svg>`;
-/** La línea de arriba de todo: lo único de la pantalla que es de hoy y no de la última semana entera. */
+/** La línea de arriba de todo: lo único de la pantalla que es del último reporte y no de la última semana entera. */
 export function avisoDe(x, alimento) {
   const [cuanto, donde, otra] = aviso(x, alimento);
   return html`<p class="cad-aviso">${SENAL}<span><strong>${cuanto}</strong> ${donde} <strong>${otra}</strong></span></p>`;
@@ -49,7 +49,7 @@ export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCo
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
 
 const dif = (x) => (x.hay === null || x.usual === null ? SD : x.demas > 0 ? `+${fmtNumber(x.demas)}` : x.falta > 0 ? `−${fmtNumber(x.falta)}` : '0');
-const leido = (x) => `${nombreDe(x)}: ${t(x.hay)}, suele mandar ${t(x.usual)}${x.cerrada ? '. Hoy, con una vía cortada en su camino' : ''}`;
+const leido = (x) => `${nombreDe(x)}: ${t(x.hay)}, suele mandar ${t(x.usual)}${x.cerrada ? '. Con una vía cortada en su camino' : ''}`;
 const cifras = (x) => html`<span class="cad-hay">${n(x.hay)}</span><span class="cad-de"><i>de </i>${n(x.usual)}</span><span class="cad-dif${x.falta > x.demas ? ' cad-menos' : ''}">${dif(x)}</span>`;
 const boton = (x, puesta, abre) => html`<button type="button" data-toma="${x.lugar}" aria-pressed="${String(x.lugar === puesta)}" ${abre === undefined ? '' : html`aria-expanded="${String(abre)}"`} aria-label="${leido(x)}"><b>${nombreDe(x)}${x.cerrada ? SENAL : ''}</b>${cifras(x)}</button>`;
 const toma = (puesta) => (x) => html`<li class="cad-toma">${boton(x, puesta, x.lugar.length === 2 ? false : undefined)}</li>`;
@@ -83,7 +83,7 @@ function precioDe(nodo, fecha) {
   const dice = comparado(nodo, fecha);
   return html`<p class="cad-precio"><small>Precio al por mayor en Lima</small>${fecha === nodo.hoy.fecha && nodo.reciente ? html`${delKilo(nodo)}${dice ? html`<span>todas las variedades, esa semana: <strong>${dice}</strong></span>` : ''}` : html`<b class="cad-solo">${dice || SD}</b><span>esa semana</span>`}</p>`;
 }
-export const llegada = (c, precio, fecha) => html`<button type="button" class="cad-entra" data-toma="" aria-label="Entró a Lima: ${t(c.hay)} de ${t(c.usual)} usuales. Ver sus semanas"><small>Entró a Lima</small><b>${t(c.hay)}</b><span>de ${t(c.usual)} usuales</span><span class="cad-cambio">${cien(c.cambio)}</span></button>${precioDe(precio, fecha)}`;
+export const llegada = (c, precio, fecha) => html`<button type="button" class="cad-entra" data-toma="" aria-label="Entró a Lima: ${t(c.hay)} de ${t(c.usual)} usuales, ${cien(c.cambio)}${loOrdinario(c) ? `; ${loOrdinario(c)}` : ''}. Ver sus semanas"><small>Entró a Lima</small><b>${t(c.hay)}</b><span>de ${t(c.usual)} usuales</span><span class="cad-cambio">${cien(c.cambio)}${loOrdinario(c) ? html` <small>${loOrdinario(c)}</small>` : ''}</span></button>${precioDe(precio, fecha)}`;
 /** Lo que creemos que influye, como pregunta y con su cifra si ya se lee. Ninguna flecha: todavía no se sabe. */
 const PREGUNTA = { calor: '¿Fue el calor?', lluvia: '¿La lluvia?', vias: '¿Las vías cerradas?', diesel: '¿El diésel?' };
 /** Lo que la pregunta ya dice no se repite; «calor» no dice que son las noches de unos valles. */

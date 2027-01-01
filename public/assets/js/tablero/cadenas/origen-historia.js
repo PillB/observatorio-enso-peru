@@ -50,8 +50,8 @@ function cuesta({ precio: { reciente: r } }, i) {
   return r ? [{ titulo: 'Y el precio', texto: `E${elKilo(r.variedad).slice(1)} pasó de ${soles(r.antes.valor)} el ${fechaCorta(r.antes.fecha)} a ${soles(r.valor)} el ${fechaCorta(r.fecha)}. Cuánto tiene que ver con lo que llegó todavía no está medido.`, i, puesta: '' }] : [];
 }
 
-/** Lo de hoy cierra la historia, si pesa: deja de ser lo que pasó y pasa a ser dónde mirar. Aquí se cierran las compuertas. */
-const hoy = ({ cortes: x, nombre }, i) => (x && x.parte >= GRAVE ? [{ titulo: `Y hoy, ${fechaCorta(x.fecha)}`, texto: aviso(x, nombre).join(' '), i, puesta: '', hoy: true }] : []);
+/** Las vías cortadas cierran la historia, si pesan: deja de ser lo que pasó y pasa a ser dónde mirar. Aquí se cierran las compuertas. */
+const vias = ({ cortes: x, nombre }, i) => (x && x.parte >= GRAVE ? [{ titulo: `Y las vías, al ${fechaCorta(x.fecha)}`, texto: aviso(x, nombre).join(' '), i, puesta: '', hoy: true }] : []);
 
 /** Los pasos, en orden de semanas: cada uno dice qué semana y qué lugar se miran. ``a``: el alimento como lo prepara pantalla.js. */
 export function pasos(a, n) {
@@ -59,5 +59,5 @@ export function pasos(a, n) {
   if (c.hay === null) return [];
   const z = falto(c) && o.departamentos.find((d) => d.lugar === c.bajaron[0].lugar);
   const suyos = z ? [...leToca(z, o, n), mandaMenos(z, o, c)].sort((x, y) => x.i - y.i) : [];
-  return [...empieza(a, n), ...suyos, ...termina(c, o.semanas[ultima]), ...siguen(a, ultima), ...cuesta(a, ultima), ...hoy(a, ultima)];
+  return [...empieza(a, n), ...suyos, ...termina(c, o.semanas[ultima]), ...siguen(a, ultima), ...cuesta(a, ultima), ...vias(a, ultima)];
 }

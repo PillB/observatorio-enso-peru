@@ -72,7 +72,7 @@ test('una racha cuenta semanas por debajo de la mitad; la mitad justa no entra',
 });
 
 test('qué pasó: 5 % es casi lo usual, y un cambio de origen pide que falte la décima parte', () => {
-  const c = (cambio, faltaron, suele = [-5, 5]) => caso({ cambio, faltaron, usual: 100, suele });
+  const c = (cambio, faltaron, suele = null) => caso({ cambio, faltaron, usual: 100, suele });
   assert.deepEqual([c(-5, 0), c(-5.1, 20), c(5, 10), c(5.1, 0), c(-4, 10.1), c(null, 0)], ['igual', 'falta', 'igual', 'sobra', 'otro-origen', 'sin-dato']);
   // La cebolla se mueve de −9 a 10 % casi siempre: −5,1 no es que falte. Y a una que solo suele subir no se le dice que faltó por llegar lo usual.
   assert.deepEqual([c(-5.1, 0, [-9, 10]), c(-9.1, 0, [-9, 10]), c(9.9, 0, [-9, 10]), c(-2, 0, [3, 14]), c(-5.1, 0, [3, 14])], ['igual', 'falta', 'igual', 'igual', 'falta']);
@@ -240,6 +240,25 @@ test('los cortes se cuentan por punto: el que les toca a dos orígenes y los dos
   assert.equal(caminos.cortadas(null), null);
 });
 
+const AHORA = Date.parse('2027-01-01T12:00:00Z');
+test('un reporte de vías vencido no avisa: se dice de cuándo es', () => {
+  const o = origen(), d = doc(o);
+  d.caminos = [CAMINO];
+  const con = (ahora) => { const a = prepara(d, o, Date.parse(ahora)); return [a.viejo, a.cortes?.parte ?? null]; };
+  assert.deepEqual([con('2027-01-01T12:00:00Z'), con('2027-01-03T04:59:00Z'), con('2027-01-03T05:01:00Z')], [[false, 50], [false, 50], [true, null]]); // dos días enteros en Lima
+  d.caminos = [];
+  assert.deepEqual(con('2027-02-01T12:00:00Z'), [false, null]);
+});
+
+test('lo ordinario va junto al cambio, y donde no se sabe no se inventa', () => {
+  const o = origen(), con = (suele) => String(vistas.llegada(corte({ ...o, suele }, tomas(o), 5, 4), PRECIO, DOMINGO));
+  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /−15\u00a0% <small>lo ordinario, de \+1 a \+14\u00a0%</);
+  assert.doesNotMatch(con({ 4: null, 1: [-6, 20] }), /lo ordinario/);
+  const casi = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 10, 10, 10, 9]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele })));
+  assert.match(casi({ 4: [-9, 10] }), /^Llegó lo de siempre/);
+  assert.match(casi(undefined), /^Llegó casi lo usual/);
+});
+
 test('la compuerta cierra la parte del tubo que tiene la vía cortada, cerrado o abierto por provincias', () => {
   const o = origen(), con = (abre) => caminos.cierres(CAMINO, tomas(o, abre)).map((v) => Math.round(100 * v));
   // Junín no está en los caminos; Lima: 30 de 70. Arequipa no tiene tubo, y aquí no hay «Otros» con departamentos: cae en la última toma.
@@ -250,12 +269,13 @@ test('la compuerta cierra la parte del tubo que tiene la vía cortada, cerrado o
 test('el aviso dice cuánto, dónde y si queda otra ruta; nunca que dejó de llegar', () => {
   const de = (cambia) => { const y = structuredClone(CAMINO); cambia(y.origenes); return caminos.aviso(caminos.cortadas(y), 'Limón').join(' '); };
   const texto = de(() => {});
-  assert.equal(texto, 'El 50\u00a0% del limón que suele llegar a Lima tiene hoy una vía cortada en su camino: la Panamericana Sur, en 2 puntos de Cañete y Caravelí, desde el 25 dic. Para el 30\u00a0% no queda otra ruta abierta; para el resto, sí.');
-  assert.match(de((l) => { l[0].desvio = 'abierto'; }), / Hay otra ruta abierta\.$/);
-  assert.match(de((l) => { l[1].desvio = 'cortado'; }), / No queda otra ruta abierta\.$/); // «cortado» y «no hay» dejan lo mismo: ninguna
+  assert.equal(texto, 'Al 31 dic, el 50\u00a0% del limón que suele llegar a Lima tiene una vía cortada en su camino: la Panamericana Sur, en 2 puntos de Cañete y Caravelí, desde el 25 dic. El 30\u00a0% no tiene otra ruta conocida sin cortes; el resto, sí.');
+  assert.match(de((l) => { l[0].desvio = 'abierto'; }), / Hay otra ruta, sin cortes en ese reporte\.$/);
+  assert.match(de((l) => { l[1].desvio = 'cortado'; }), / Sin otra ruta conocida que no tenga cortes\.$/);
+  assert.match(de((l) => { l[1].desvio = 'no-hay'; }), / Sin otra ruta conocida\.$/);
   assert.match(de((l) => { l[1].cortes = [corta('PE-3S', '0501', undefined, '2026-12-30')]; }), /la Panamericana Sur, en 1 punto de Cañete y la PE-3S, en 1 punto de Huamanga, desde el 28 dic/);
   for (const frase of [texto, ...caminos.porOrigen(caminos.cortadas(CAMINO))]) assert.doesNotMatch(frase, /dej(ó|aron) de|falt|por (culpa|eso)|debid|caus/iu);
-  assert.match(caminos.porOrigen(caminos.cortadas(CAMINO))[1], /^Arequipa \(20\u00a0% de lo usual; hay otra ruta abierta\): .*km 140.*km 709.*huaico.*km 709.*derrumbe/);
+  assert.match(caminos.porOrigen(caminos.cortadas(CAMINO))[1], /^Arequipa \(20\u00a0% de lo usual; hay otra ruta, sin cortes en ese reporte\): .*km 140.*km 709.*huaico.*km 709.*derrumbe/);
 });
 
 test('la placa tapa su parte del tubo desde abajo, echado o en un teléfono, y el letrero le deja sitio', () => {
@@ -311,8 +331,8 @@ test('un salto después de la última semana tiene su paso, con todos los días;
 });
 
 test('la historia termina en hoy solo si pesa: desde la décima parte', () => {
-  const o = origen(), con = (parte) => { const d = doc(o); d.caminos = [{ ...CAMINO, origenes: [por('1505', 'Cañete', parte, [COMUN], 'no-hay'), por('1502', 'Barranca', 100 - parte)] }]; return pasos(prepara(d, o), 4).at(-1); };
-  assert.deepEqual([con(10).titulo, con(10).hoy, con(9.9).titulo], ['Y hoy, 31 dic', true, 'Y el precio']);
+  const o = origen(), con = (parte) => { const d = doc(o); d.caminos = [{ ...CAMINO, origenes: [por('1505', 'Cañete', parte, [COMUN], 'no-hay'), por('1502', 'Barranca', 100 - parte)] }]; return pasos(prepara(d, o, AHORA), 4).at(-1); };
+  assert.deepEqual([con(10).titulo, con(10).hoy, con(9.9).titulo], ['Y las vías, al 31 dic', true, 'Y el precio']);
 });
 
 test('si nadie mandó de más, el hueco queda entero y se dice', () => {

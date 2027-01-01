@@ -80,6 +80,7 @@
 [data-subpestana=cadenas] .cad-lima > * > .cad-solo { font-size: 1.15rem; white-space: normal; }
 [data-subpestana=cadenas] .cad-lima small { font-size: 0.82rem; color: var(--fg-2); font-weight: 600; }
 [data-subpestana=cadenas] .cad-cambio { font-weight: 700; }
+[data-subpestana=cadenas] .cad-lima .cad-cambio small { font-size: 0.8rem; font-weight: 400; color: inherit; }
 
 [data-subpestana=cadenas] .cad-falta { font-size: 0.85rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-falta ul { display: flex; flex-direction: column; gap: 0.15rem; }

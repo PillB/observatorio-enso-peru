@@ -4,10 +4,11 @@ import { $, html } from '../../lib/dom.js';
 import { revisaMapa } from '../publico/alimentos-documento.js';
 import { pide } from '../publico/dengue-geo.js';
 import { pintor } from '../redibujo.js';
+import { fechaCorta } from '../tiempo.js';
 import { revisa } from './documento.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
-import { cierres, cortadas, enPorciento, GRAVE } from './origen-caminos.js';
+import { cierres, cortadas, enPorciento, GRAVE, vencido } from './origen-caminos.js';
 import { cien, enFrase } from './origen-dice.js';
 import { corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
@@ -32,18 +33,18 @@ function bajoMas(o) {
 }
 /** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Si no, sale su motivo: saber que no se sabe también sirve. */
 const seMuestra = (p) => p.publicable;
-export function prepara(doc, origen) {
+export function prepara(doc, origen, ahora = Date.now()) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   const p = doc.pronosticos.find((x) => x.nodo === `precio-${id}`);
-  const camino = doc.caminos.find((x) => x.nodo === origen.nodo) ?? null;
-  return { id, origen, camino, cortes: cortadas(camino), vias: de('vias')?.fuente ?? null, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: bajoMas(origen), abierta: '', lista: tomas(origen),
+  const camino = doc.caminos.find((x) => x.nodo === origen.nodo) ?? null, vias = de('vias'), viejo = vencido(camino, vias?.maxDias, ahora);
+  return { id, origen, camino, cortes: viejo ? null : cortadas(camino), viejo, vias: vias?.fuente ?? null, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: bajoMas(origen), abierta: '', lista: tomas(origen),
     enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: p && seMuestra(p) ? p : null, motivo: p?.motivo ?? '' };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
 const ultima = (a) => a.origen.semanas.length - 1;
-/** Las compuertas son de hoy: mirando octubre, o contando noviembre, no van. */
+/** Las compuertas son del último reporte: mirando octubre, o contando noviembre, no van. */
 const esHoy = (e) => e.i === ultima(actual(e)) && e.meta === null && (e.paso < 0 || Boolean(e.pasos[e.paso].hoy));
 /** La cuenta de la semana que se mira y, si es la última, con las vías que hoy están cortadas. */
 function vista(e) {
@@ -56,7 +57,7 @@ function vista(e) {
 // --- La página ------------------------------------------------------------------------------------------------------------
 
 const esGrave = (a) => a.cortes?.parte >= GRAVE;
-const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} <small>${cien(corteDe(a, ultima(a), e.n).cambio)}</small>${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada hoy</span>` : ''}</button>`;
+const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} <small>${cien(corteDe(a, ultima(a), e.n).cambio)}</small>${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada</span>` : ''}</button>`;
 const VENTANA = { 4: 'Cuatro semanas', 1: 'Una semana' };
 const mandos = (e) => html`<div class="cad-mandos"><div class="tb-periodo" role="group" aria-label="Alimento">${e.son.map(pestana(e))}</div><div class="tb-periodo" role="group" aria-label="Cuántas semanas se juntan">${VENTANAS.map((n) => html`<button type="button" data-ventana="${n}" aria-pressed="${String(n === e.n)}">${VENTANA[n]}</button>`)}</div></div>`;
 
@@ -93,11 +94,11 @@ function pagina(e) {
   return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a.cortes, a.nombre) : ''}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status">${alOido(e, a, c)}</p>
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
-    <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada hoy: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
+    <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada al ${fechaCorta(a.cortes.fecha)}: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}${a.viejo ? html`<span>El último reporte de vías que llegó es del ${fechaCorta(a.camino.fecha)}: ya no dice cómo están hoy.</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${sinMedir(a.enlaces)}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}${a.cortes ? losCortes(a.cortes, a.vias) : ''}
-    <p>«Lo usual» es el promedio de la misma época, dos semanas a cada lado, en los cinco años anteriores. El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. El precio es el de la última semana que se mira.</p></details>
+    <p>«Lo usual» es el promedio de la misma época, dos semanas a cada lado, en los cinco años anteriores. El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. «Lo ordinario» es cuánto se aparta de lo usual 8 de cada 10 veces. El precio es el de la última semana que se mira.</p></details>
   <p class="tb-nota">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;
 }
 
