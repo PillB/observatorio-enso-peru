@@ -59,6 +59,10 @@ Las series van en la carpeta `datos/` del proyecto, no en el repositorio.
 La campaña 2015-16 apareció después de medir las otras 24. Antes de abrirla se escribió que la regla no cambiaba, que se publicaría la cifra con 25 y que, si diferían, valía lo más débil. Las cinco respuestas son las mismas con 24 y con 25.
 Apurímac 2023-24 no entra: le falta diciembre, uno de sus meses de siembra.
 
+**Mayo y junio de 2015 están mal repartidos en el boletín.** El acumulado de mayo vino incompleto: mayo sale de menos, a veces negativo, y junio de más; la papa no sale negativa y también está mal (11 411 y 23 653 hectáreas; el INEI,
+corregidas, 14 565 y 19 678). Aquí la campaña es el acumulado de julio, que está bien. Esos dos meses solo entran al calendario de siembra, que dice cuánto pesa el clima de cada mes. Repartidos como en otros años, las cinco
+respuestas son las mismas y ninguna cifra se mueve más de 0,1 puntos. Quien use meses sueltos tiene que juntarlos.
+
 ## Qué midieron otros
 
 | Estudio | Qué encontró | Por qué no se contradice |
