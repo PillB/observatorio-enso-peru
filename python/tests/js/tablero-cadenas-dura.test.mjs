@@ -51,6 +51,7 @@ test('el peor caso se va si ya casi no es posible, y deja de llamarse así si pa
 test('vencida la tabla, o sin ella, la vista no está', () => {
   const vence = con({ vence: '2027-02-02' });
   assert.deepEqual([hace(vence, '2027-02-02') !== null, hace(vence, '2027-02-03'), hace({}), hace(con({ meses: [] }))], [true, null, null, null]);
+  for (const quedan of [DOC.calendario.slice(1), DOC.calendario.slice(2)]) { const h = ver('largo', { doc: con({}, quedan) }); assert.equal((h.match(/data-cosecha=/g) ?? []).length, quedan.length); assert.doesNotMatch(h, /undefined|NaN|de papa/); } // un alimento puede salir de la lista por un tiempo
   const solo = ver(null, { doc: con({}, []) }); assert.match(solo, /Se espera que El Niño termine/); assert.doesNotMatch(solo, /undefined|null|Se cosecha/); // sin alimentos queda lo del ENFEN
 });
 

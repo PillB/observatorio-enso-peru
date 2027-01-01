@@ -65,6 +65,10 @@ def _su_dia(doc: dict) -> date:
     return (_su_hora(doc) - timedelta(hours=5)).date()
 
 
+# Las ramas de ejemplo, con cifras inventadas: se dibujan sin pasar por las reglas del documento, que tienen sus propias pruebas (cadenas-documento.test.mjs).
+SIN_REGLAS = []
+
+
 def rama_de_cadenas(route):
     """``/data/cadenas/cadenas.json`` como lo da ``functions/_lib/cadenas-datos.js`` cuando la rama responde."""
     nombre = route.request.url.split("?")[0].rsplit("/", 1)[1]
@@ -217,6 +221,7 @@ def abre(browser, sitio):  # noqa: F811
         if rama:
             page.route("**/data/alimentos/*.json", rama_de_alimentos)
             page.route("**/data/cadenas/*.json", rama if callable(rama) else rama_de_cadenas)
+            page.route("**/tablero/cadenas/documento.js", lambda r: r.fulfill(content_type="text/javascript", body="export const revisa = (d) => d;") if rama in SIN_REGLAS else r.fallback())
         if ids is not None:
             lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
             page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))
@@ -564,14 +569,21 @@ def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abr
     assert page.locator(".bas-ya").first.evaluate("(x) => getComputedStyle(x, '::before').content").startswith('"Ya cambió"')
 
 
-def rama_con_nino(route):
+def con_nino() -> dict:
     """El documento de hoy con la tabla del ENFEN del 30 de diciembre de 2026, como si hubiera salido ayer, y un calendario de ejemplo: sus cifras de los alimentos son inventadas.
     Son de 2027: en enero de 2028 la vista se retira, y estas pruebas con ella."""
     d, f = la_copia(), json.loads((ROOT / "python/tests/fixtures/cadenas/nino-2027.json").read_text(encoding="utf-8"))
     hoy, (dura,) = _su_dia(d), f["duracion"]
     ayer = f"{hoy - timedelta(days=1)}"
     dura |= {"fecha": ayer, "vence": f"{hoy + timedelta(days=30)}", "proximo": f"{hoy + timedelta(days=14)}", "meses": [m for m in dura["meses"] if m["mes"] >= f"{hoy:%Y-%m}"]}
-    route.fulfill(json={**d, "duracion": [{**dura, "comunicado": {**dura["comunicado"], "fecha": ayer}}], "calendario": f["calendario"]})
+    return {**d, "duracion": [{**dura, "comunicado": {**dura["comunicado"], "fecha": ayer}}], "calendario": f["calendario"]}
+
+
+def rama_con_nino(route):
+    route.fulfill(json=con_nino())
+
+
+SIN_REGLAS += [rama_con_nino]
 
 
 # Cuántos letreros se enciman dentro de un mismo dibujo, y cuánto se sale la página a lo ancho.
@@ -613,10 +625,26 @@ def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
     assert page.locator(".dur-letras").first.is_visible() == angosta and page.locator(".dur-cifra").first.is_visible() != angosta
 
 
+def la_cadena() -> dict:
+    """Una cadena del mar a la gente de cifras inventadas. Lo que se espera vence un mes después del documento."""
+    a = json.loads((ROOT / "python/tests/fixtures/cadenas/arrastre.json").read_text(encoding="utf-8"))["arrastre"][0]
+    vence = {"fecha": f"{_su_dia(la_copia()) + timedelta(days=30)}", "que": "ejemplo", "exacta": False}
+    return {**a, "cajas": [{**c, "esperado": {**c["esperado"], "vence": vence}} if "esperado" in c else c for c in a["cajas"]]}
+
+
 def rama_con_arrastre(route):
-    """La misma tabla del ENFEN, con una cadena del mar a la gente de cifras inventadas."""
-    d, f, a = (json.loads((ROOT / x).read_text(encoding="utf-8")) for x in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/nino-2027.json", "python/tests/fixtures/cadenas/arrastre.json"))
-    route.fulfill(json={**d, "duracion": f["duracion"], "calendario": f["calendario"], "arrastre": a["arrastre"]})
+    route.fulfill(json={**con_nino(), "arrastre": [la_cadena()]})
+
+
+def descompone(parte: dict):
+    """La misma cadena, con una parte de otra forma."""
+    def rama(route):
+        route.fulfill(json={**con_nino(), "arrastre": [{**la_cadena(), **parte}]})
+    return rama
+
+
+rama_rota_al_leerla, rama_rota_al_dibujarla = descompone({"cajas": 3}), descompone({"cajas": [{**c, "nombre": None} for c in la_cadena()["cajas"]]})
+SIN_REGLAS += [rama_con_arrastre, rama_rota_al_leerla, rama_rota_al_dibujarla]
 
 
 # Qué cajas se pisan, a cuáles se les sale algo escrito, y cuánto se sale la página a lo ancho. La unidad puede ir cortada: entera está abajo, al tocar su caja.
@@ -658,6 +686,18 @@ def test_del_mar_a_la_gente_no_encima_sus_cajas(abre, ancho, alto, letra, queda)
     page.locator(f"[data-subpestana=cadenas]{'[data-angosta]' if lista else ':not([data-angosta])'} .arr-panel{queda}").wait_for()
     assert page.evaluate(CAJAS) == [[], [], 0]
     assert page.locator(".arr-tubos").is_visible() != lista
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("rama", [rama_rota_al_leerla, rama_rota_al_dibujarla], ids=["al leerla", "al dibujarla"])
+def test_una_parte_que_no_se_sabe_dibujar_se_va_sola_y_las_demas_vistas_se_abren(abre, rama):
+    """La primera se rompe al leerla y la segunda recién al dibujarla: en las dos queda la otra mitad, y el resto de la ruta se abre."""
+    page, _, fallas = abre("#/publico/cadenas/nino/arrastre", ids=None, rama=rama)
+    page.locator(".dur-panel").wait_for()
+    assert page.get_by_role("button", name="Del mar a la gente", exact=True).count() == 0
+    page.get_by_role("button", name="En la chacra", exact=True).click()
+    page.locator(".cha-mapa").wait_for()
+    assert fallas == []
 
 
 @pytest.mark.browser

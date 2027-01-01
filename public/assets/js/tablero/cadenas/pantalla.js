@@ -257,12 +257,14 @@ export function pagina(e) {
 // --- Los tubos: se dibujan después de que la página puso las filas ---------------------------------------------------------
 
 const ancha = () => matchMedia(ANCHA).matches;
+/** Lo que decide cómo se arma una vista: si la pantalla es ancha, el tamaño de la letra y si la cadena cabe echada. */
+const suForma = () => `${ancha()} ${laLetra()} ${deLoQueArrastra().ancha}`;
 const laLetra = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 /** Con la letra al doble, en un teléfono entran menos de 17 letras: las filas del puesto van en una sola columna. */
 const ANGOSTA = 17;
 function ponAncho(e) {
   const { caja } = e;
-  e.letra = laLetra();
+  e.forma = suForma();
   caja.toggleAttribute('data-ancha', ancha());
   caja.toggleAttribute('data-angosta', caja.clientWidth < ANGOSTA * laLetra());
 }
@@ -318,9 +320,20 @@ const DESPUES = {
     if (e.pais) $('.bas-mapa', e.caja).innerHTML = String(mapaDeLoBasico(e.pais, e.basico, enSuMesa(e).id));
   },
 };
+/** Las vistas que pueden no estar. Si su parte del documento viene con una forma que no se sabe dibujar, se va solo esa, y las demás se abren igual. */
+const SUELTAS = ['nino', 'arrastre', 'basico'];
+const seFue = (vista, x) => { console.warn(`Ruta de los alimentos: va sin «${vista}». ${x.message}`); return null; };
+function suPagina(e) {
+  try { return String(PAGINA[e.vista](e)); } catch (x) {
+    if (!SUELTAS.includes(e.vista)) throw x;
+    const quedan = { ...e, [e.vista]: seFue(e.vista, x) };
+    Object.assign(e, quedan, sinSuMitad(quedan), { vista: laQueHay(e.vista, { ...quedan, ...sinSuMitad(quedan) }, e.alimento) });
+    return suPagina(e);
+  }
+}
 function pinta(e) {
   ponAncho(e);
-  e.pintor.pinta(String(PAGINA[e.vista](e)));
+  e.pintor.pinta(suPagina(e));
   DESPUES[e.vista](e);
 }
 
@@ -454,16 +467,22 @@ function suSemana(antes, a, { i, n }) {
 }
 /** «Todo» ('') es una elección. Un lugar que ya no está, no. */
 const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].includes(puesta);
+const intenta = (vista, f) => { try { return f(); } catch (x) { return seFue(vista, x); } };
+/** «Del mar a la gente» es la segunda mitad de «El Niño en 2027»: sin la primera no se abre. */
+const sinSuMitad = ({ nino, arrastre }) => ({ nino, arrastre: nino && arrastre });
 /** Las otras vistas del mismo documento, y de dónde salen el diésel y las vías. */
 function lasOtras(doc, son, ahora) {
   const diesel = doc.nodos.find((n) => n.id === 'diesel'), campo = { chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son) };
   return {
-    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, riego: doc.riego ?? [], caras: doc.caras ?? [], bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc), nino: preparaDura(doc, new Map(son.map((a) => [a.id, a.nombre])), diaLima(ahora)), arrastre: preparaArrastre(doc, diaLima(ahora)),
+    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, riego: doc.riego ?? [], caras: doc.caras ?? [], bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: intenta('basico', () => preparaBasico(doc)),
+    ...sinSuMitad({ nino: intenta('nino', () => preparaDura(doc, new Map(son.map((a) => [a.id, a.nombre])), diaLima(ahora))), arrastre: intenta('arrastre', () => preparaArrastre(doc, diaLima(ahora))) }),
     fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias, puesto: doc.nodos.find((n) => n.id.startsWith('consumo-'))?.fuente },
   };
 }
+/** La segunda mitad que ya no está lleva a la primera. */
+const laQueHay = (vista, otras, id) => laQueQueda(vista === 'arrastre' && !otras.arrastre ? 'nino' : vista, otras, id);
 /** Una vista que este documento ya no trae (se abrió la vía, se acabó el calor) lleva a la de los orígenes. */
-function laQueHay(vista = 'origen', otras, id) {
+function laQueQueda(vista = 'origen', otras, id) {
   if (vista in CAMPO && !suyo(otras, vista, id)) return otras.chacra || suyo(otras, 'lluvia', id) ? enElCampo(otras, id) : 'origen';
   return (vista in otras && !otras[vista]) || (vista === 'sustitutos' && !suyo(otras, vista, id)) ? 'origen' : vista;
 }
@@ -479,7 +498,7 @@ const LIBRE = { todo: (e) => e.paseo === PASEO_EN_HOY, origen: (e) => e.paso < 0
 /** Cambió el ancho: los tubos del origen se vuelven a medir; las otras vistas se estiran solas, y solo cambian al pasar de teléfono a pantalla ancha o con otra letra. */
 function alMedir(e) {
   if (!e.caja.isConnected || e.meta !== null) return;
-  if (e.vista !== 'origen') { if (e.caja.hasAttribute('data-ancha') !== ancha() || e.letra !== laLetra()) pinta(e); else ponAncho(e); return; }
+  if (e.vista !== 'origen') { if (e.forma !== suForma()) pinta(e); else ponAncho(e); return; }
   ponAncho(e);
   escala(e);
   ponTubos(e, vista(e));
