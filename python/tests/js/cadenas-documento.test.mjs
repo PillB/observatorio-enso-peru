@@ -924,6 +924,36 @@ test('un cierre por protesta: los días y las semanas juntos, con todas las ciud
   falla('K12', pon(semanas({ frase: `Cifra provisional. ${SEMANAS.frase}` })), 'habla del trabajo');
 });
 
+test('lo que se informa sembrado: la lluvia, el calor y el precio juntos, con sus cifras y sin decir que una cosa pasa por otra', async () => {
+  const de = (valor, rango, x = {}) => ({ valor, rango, campanas: 20, departamentos: 13, ...x });
+  const LLUVIA = { ...de(-4.4, [-7.4, -1.6]), evidencia: 'asociacion', porcentajeDeLluvia: -30, frase: 'Cuando llueve 30 % menos al sembrar, las oficinas suelen informar 4 % menos papa (entre 2 y 7 % menos), en los 13 departamentos donde llueve.' };
+  const CALOR = { evidencia: 'no-se-ve', grados: 0.5, papa: de(-1.4, [-3.7, 1.1]), verduras: de(2.8, [-0.2, 5.8]), frase: 'No se ve que el calor cambie cuánto se informa.' };
+  const PRECIO = { ...de(1.7, [-1.3, 4.7]), evidencia: 'no-se-ve', porcentajeDePrecio: 50, frase: 'Cuando valía 50 % más antes de sembrar, se informó casi lo mismo: entre 1 % menos y 5 % más.' };
+  const TITULO = 'De 2000 a 2020, no se ve que se informe menos con el calor ni con el precio. Con la falta de lluvia, las oficinas suelen informar 4 % menos.';
+  const pieza = (x = {}) => ({ id: 'papa', firma: 'otro programa', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], frase: TITULO, campanas: '2000-01 a 2019-20', vence: '2026-12-31', lluvia: LLUVIA, calor: CALOR, precio: PRECIO, ...x });
+  const pon = (...l) => (d) => { d.siembra = l; }, lluvia = (x) => pieza({ lluvia: { ...LLUVIA, ...x } }), calor = (x) => pieza({ calor: { ...CALOR, ...x } }), precio = (x) => pieza({ precio: { ...PRECIO, ...x } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K24', pon(x), palabra)), dice = (x, a, b) => ({ frase: x.frase.replace(a, b) });
+  const deVerdad = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/siembra.json', import.meta.url))).siembra;
+  const otra = pieza({ campanas: '2001-02 a 2020-21', frase: TITULO.replace('2000', '2001').replace('2020', '2021').replace('4 %', '5 %'), lluvia: { ...LLUVIA, valor: -5.4, frase: LLUVIA.frase.replace('4 %', '5 %') } });
+  for (const bien of [[], [pieza()], [pieza({ vence: bueno().generado.slice(0, 10) })], [lluvia({ campanas: 4 })], [precio({ rango: [-1, 5] })], [otra], deVerdad]) assert.doesNotThrow(con(pon(...bien)));
+  falla('K24', pon(pieza(), pieza()), 'dos veces');
+  falla('K24', pon(pieza(), pieza({ id: 'otra' })), 'una sola vez');
+  noPasa('van juntos', pieza({ calor: undefined }), pieza({ precio: null }), pieza({ nota: 'ojo' }), lluvia({ comoMucho: 2 }), precio({ papa: 1 }), calor({ papa: undefined }), calor({ verduras: { ...CALOR.verduras, campanas: undefined, anos: 3 } }), calor({ tomate: 1 }));
+  noPasa('de quién son', pieza({ firma: ' ' }), pieza({ fuentes: [] }), pieza({ fuentes: [{ institucion: 'MIDAGRI' }] }));
+  noPasa('ya venció', pieza({ vence: '2026-10-01' }), pieza({ vence: 'nunca' }), ...['2000 a 2019', '2000-02 a 2019-20', '2000-01 a 2019-21', '2001-02 a 2019-20'].map((campanas) => pieza({ campanas })));
+  noPasa('toca el cero', lluvia({ evidencia: 'efecto' }), lluvia({ rango: [-7.4, 0] }), lluvia({ valor: -1.5 }), lluvia({ campanas: 3 }), lluvia({ departamentos: null }));
+  noPasa('la lluvia no dice', lluvia({ porcentajeDeLluvia: -20 }), lluvia({ valor: -5.4 }), lluvia({ rango: [-8.4, -1.6] }), lluvia({ rango: [-7.4, -2.6] }), lluvia({ departamentos: 12 }), lluvia({ frase: 'Con menos lluvia suelen informar menos papa.' }));
+  noPasa('con el calor no se ve nada', calor({ evidencia: 'asociacion' }), calor({ grados: null }), calor({ papa: de(-1.4, [-3.7, -0.1]) }), calor({ verduras: de(2.8, [0.1, 5.8]) }), calor({ verduras: de(2.8, [-0.2, 5.8], { campanas: 3 }) }), calor({ papa: de(-4, [-3.7, 1.1]) }));
+  noPasa('no lo dice así', calor({ frase: 'El calor no cambia cuánto se informa.' }));
+  noPasa('pasa de 5 %', precio({ evidencia: 'asociacion' }), precio({ rango: [0.1, 4.7] }), precio({ rango: [-1.3, 5.1] }), precio({ rango: [-5.1, 4.7] }), precio({ campanas: 3 }));
+  noPasa('precio no dice', precio({ porcentajeDePrecio: 40 }), precio({ rango: [-2.3, 4.7] }), precio({ rango: [-1.3, 3.7] }), precio({ frase: 'Con la papa cara, se informó casi lo mismo.' }));
+  noPasa('el título no dice', ...[['2000', '2001'], ['2020', '2019'], ['4 %', '5 %'], ['no se ve que', 'es falso que'], [' ni con el precio', '']].map(([a, b]) => pieza(dice(pieza(), a, b))));
+  noPasa('pasa por otra', calor(dice(CALOR, 'cambie', 'reduce')), calor(dice(CALOR, 'se informa', 'se siembra')), precio(dice(PRECIO, 'se informó', 'se informó, y sembraron,')), precio(dice(PRECIO, 'se informó', 'se informó, o se sembró,')), pieza(dice(pieza(), 'menos con', 'menos, por culpa del clima, con')));
+  falla('K5', pon(lluvia(dice(LLUVIA, 'suelen ', 'van a '))), 'solo van juntas');
+  falla('K5', pon(pieza(dice(pieza(), 'suelen ', 'van a '))), 'solo van juntas');
+  falla('K12', pon(calor({ frase: `${CALOR.frase} Cifra provisional.` })), 'habla del trabajo');
+});
+
 test('un corte es de una protesta solo si el reporte lo dice: callado no se marca', () => {
   const marca = (protesta) => (d) => { d.caminos[0].origenes[0].cortes = [{ ...CORTE, protesta }]; };
   assert.doesNotThrow(con(marca(true)));

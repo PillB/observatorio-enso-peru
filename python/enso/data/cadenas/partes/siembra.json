@@ -1,0 +1,76 @@
+{
+ "siembra": [
+  {
+   "id": "papa",
+   "firma": "Validación, 1 de enero de 2027",
+   "fuentes": [
+    {
+     "institucion": "MIDAGRI, siembras y precio en chacra (SIEA)",
+     "url": "https://siea.midagri.gob.pe/"
+    },
+    {
+     "institucion": "Boletines del ministerio de 2001 a 2015, reunidos por Crofils, Gallic y Vermandel (2024)",
+     "url": "https://3wen.github.io/weather-peru/"
+    },
+    {
+     "institucion": "SENAMHI, lluvia PISCOp v3.0",
+     "url": "https://doi.org/10.6084/m9.figshare.32411886.v2"
+    },
+    {
+     "institucion": "SENAMHI, temperatura PISCOt v1.2.1",
+     "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"
+    }
+   ],
+   "frase": "De 2000 a 2025, no se ve que se informe menos papa sembrada con el calor ni con el precio. Con la falta de lluvia, las oficinas de agricultura suelen informar 4 % menos.",
+   "campanas": "2000-01 a 2024-25",
+   "vence": "2027-12-31",
+   "lluvia": {
+    "frase": "Cuando llueve 30 % menos antes y durante la siembra, las oficinas de agricultura suelen informar 4 % menos papa sembrada (entre 2 y 7 % menos), en los 13 departamentos donde suele llover en esa época.",
+    "evidencia": "asociacion",
+    "porcentajeDeLluvia": -30,
+    "valor": -4.4,
+    "rango": [
+     -7.0,
+     -1.7
+    ],
+    "campanas": 25,
+    "departamentos": 13
+   },
+   "calor": {
+    "frase": "No se ve que un año más caluroso cambie cuánto se informa sembrado de papa, ni de cebolla, tomate y zanahoria. En ninguno de esos años el mar del norte se calentó tanto como en 2026.",
+    "evidencia": "no-se-ve",
+    "grados": 0.5,
+    "papa": {
+     "valor": -1.4,
+     "rango": [
+      -3.7,
+      1.1
+     ],
+     "campanas": 25,
+     "departamentos": 19
+    },
+    "verduras": {
+     "valor": 2.8,
+     "rango": [
+      -0.2,
+      5.8
+     ],
+     "campanas": 25,
+     "departamentos": 15
+    }
+   },
+   "precio": {
+    "frase": "Cuando la papa valía 50 % más antes de la siembra, se informó casi la misma papa sembrada: entre 1 % menos y 5 % más.",
+    "evidencia": "no-se-ve",
+    "porcentajeDePrecio": 50,
+    "valor": 1.7,
+    "rango": [
+     -1.3,
+     4.7
+    ],
+    "campanas": 22,
+    "departamentos": 19
+   }
+  }
+ ]
+}
