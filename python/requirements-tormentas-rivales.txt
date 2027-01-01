@@ -20,5 +20,5 @@ packaging==26.4
 pillow==13.0.0
 pyparsing==3.3.4
 python-dateutil==4.0.0
-setuptools==78.1.0
+setuptools==84.2.1
 sympy==1.14.0
