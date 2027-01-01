@@ -63,9 +63,10 @@ def _compara(campo: str, clase: int, dia: date) -> dict:
     return {"Condition": {"Comparison": {"ComparisonKind": clase, "Left": _campo(campo), "Right": {"Literal": {"Value": f"datetime'{dia}T00:00:00'"}}}}}
 
 
-def consulta(tabla: str, desde: date, hasta: date, modelo: int = MODELO) -> dict:
-    """El cuerpo de ``POST {API}querydata?synchronous=true``, con ``X-PowerBI-ResourceKey: RECURSO``. ``hasta`` no entra."""
-    fecha, campos, numero, resumen = CAMPOS[tabla]
+def consulta(tabla: str, desde: date, hasta: date, modelo: int = MODELO, de: dict = CAMPOS) -> dict:
+    """El cuerpo de ``POST {API}querydata?synchronous=true``, con ``X-PowerBI-ResourceKey: RECURSO``. ``hasta`` no entra. ``de``: los campos, como en
+    ``CAMPOS``; «cadenas» pide además la procedencia y el envase."""
+    fecha, campos, numero, resumen = de[tabla]
     pide = [_campo(fecha), *(_campo(c) for c in campos), {"Aggregation": {"Expression": _campo(numero), "Function": resumen}}]
     q = {"Version": 2, "From": [{"Name": "t", "Entity": tabla, "Type": 0}], "Select": [{**p, "Name": f"s{n}"} for n, p in enumerate(pide)],
          "Where": [_compara(fecha, 2, desde), _compara(fecha, 3, hasta)]}
