@@ -76,7 +76,7 @@ def test_hasta_2019_va_lo_usual_de_los_anios_de_despues_y_desde_2020_lo_suyo(ori
 
 
 def _llueve(monkeypatch, categoria, primera):
-    """``categoria``: la de todos, o una por alimento, o una por satélite, que entonces trae también su primera semana."""
+    """``categoria``: la de todos, o una por alimento, o una por fuente, que entonces trae también su primera semana."""
     def lluvia(d, a, c=None):
         de, desde = categoria.get(c.fuente, categoria.get(a)) if isinstance(categoria, dict) else categoria, primera
         return campo.Lluvia(("0101",), *(de if isinstance(de, tuple) else (de, desde)))
@@ -94,7 +94,7 @@ def test_la_lluvia_de_cada_semana_es_la_suya_o_la_de_la_semana_que_se_le_ponga(o
     assert np.flatnonzero(larga.expuesto(NADA, SOLA, otras)[:, 0, 0]).tolist() == [12]
 
 
-def test_dos_satelites_se_promedian_aunque_empiecen_en_otro_anio(origenes, monkeypatch):
+def test_dos_fuentes_se_promedian_aunque_empiecen_en_otro_anio(origenes, monkeypatch):
     """PISCO empieza 200 semanas antes y el otro 50. En la 9 llueve en los dos; en la 30, solo en uno: vale la mitad."""
     m, cada = larga.larga(), {}
     for f, antes, cuando in (("pisco", 200, (9,)), ("imerg", 50, (9, 30))):
@@ -111,7 +111,7 @@ def _cada_semana_dice_su_campania(primera, fin):
 
 
 def test_al_azar_ninguna_campania_se_queda_con_su_propia_lluvia_y_las_dos_llevan_la_misma(origenes, monkeypatch):
-    """Cada semana lleva de lluvia el año de su campaña: si sale el suyo, es la verdadera; si sale a medias, cada satélite puso la de otro año."""
+    """Cada semana lleva de lluvia el año de su campaña: si sale el suyo, es la verdadera; si sale a medias, cada fuente puso la de otro año."""
     m = larga.larga()
     fin = m.primera + m.semanas
     _llueve(monkeypatch, {"pisco": _cada_semana_dice_su_campania(semana_de(date(1990, 7, 2)), fin), "imerg": _cada_semana_dice_su_campania(semana_de(date(2000, 7, 3)), fin + 30)}, None)

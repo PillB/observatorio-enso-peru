@@ -23,7 +23,7 @@ from typing import Mapping, NamedTuple, Optional, Sequence
 import numpy as np
 
 from . import efectos_cortes as cortes
-from .efectos import Hallazgo, Prueba, Rango, coincide, quieto, se_apoya_en_uno, todos
+from .efectos import HIPOTESIS, Hallazgo, Prueba, Rango, coincide, quieto, se_apoya_en_uno, todos
 from .efectos_azar import reparto
 from .efectos_enlaces import muestra
 from .efectos_feriados import CUARENTENA, p_valor, rango
@@ -42,8 +42,6 @@ LIBRES, CON_QUE, OTRA = 6, 8, 1.5
 CERCA_KM, VECINAS = 400.0, 2
 #: La misma cuenta contra las más cercanas, estén a lo que estén: casi todos los casos la tienen.
 CERCANAS = 6
-#: Preguntas del proyecto cuyo resultado alguien ya abrió, con esta. La cuenta la lleva Validación.
-HIPOTESIS = 13
 #: Menos que esto puede salir sin que el corte haga nada, si una subida de toda la región trae la protesta (ciudades inventadas, 1 de enero de 2027).
 PISO = 2.0
 SORTEOS = 999

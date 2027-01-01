@@ -4,8 +4,8 @@ La pregunta y sus reglas se escribieron antes de cruzar ninguna lluvia con ningu
 visto, y de ellos salió la pista de la semana tarde. Los trece años juntos dan el rango que se publica, no una prueba. La campaña de El Niño costero, de julio de 2016 a
 junio de 2017, va aparte: se sabía que en marzo casi no entró limón.
 
-Los dos satélites coinciden poco en qué semana llovió fuerte. Si uno de los dos acierta, el promedio recupera todo el efecto y uno solo, la cuarta parte cuando el que
-acierta es el otro (Validación). Por eso la primera pregunta usa el promedio. La segunda se queda con PISCO: una pista se repite con la regla que la dio.
+Las dos fuentes de lluvia, PISCO y el satélite IMERG, coinciden poco en qué semana llovió fuerte. Si una de las dos acierta, el promedio recupera todo el efecto; una sola,
+la cuarta parte cuando la que acierta es la otra (Validación). Por eso la primera pregunta usa el promedio. La segunda se queda con PISCO: una pista se repite con la regla que la dio.
 
 Uso, desde ``python/``: ``python -m enso.cadenas.efectos_lluvia_larga DATOS [SALIDA.json]``. Sin ``SALIDA`` solo dice qué se vería, con la lluvia de otras campañas.
 """
@@ -23,7 +23,7 @@ from typing import Iterator, Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
-from .efectos import Encargo, Hallazgo, examina
+from .efectos import HIPOTESIS, Encargo, Hallazgo, examina
 from .efectos_azar import Azar, Listo, detectable, prepara, reparto, sortea
 from .efectos_enlaces import MAYORISTA, Muestra, en_partes, lee_solo, muestra
 from .efectos_lluvia import ALIMENTOS, DUDOSAS, EXPUESTO, MEDIDA, NOMBRE, PRIMER_ANIO_E2, SIRVEN, casos, lluvia, partes_de, toneladas
@@ -40,8 +40,6 @@ HASTA_EMMSA = date(2018, 12, 31)
 #: de agosto de 2015 (Panamericana) y el paro de la papa de 2018 (El Comercio y Provías). En la del 15 de enero de 2018 llovió fuerte donde hay zanahoria y Huancayo
 #: estaba cerrado: sin quitarla, el paro pasaría por lluvia. Se escogieron sin ver ninguna tonelada.
 PAROS = ((date(2013, 8, 19), date(2013, 8, 19)), (date(2015, 8, 10), date(2015, 8, 10)), (date(2018, 1, 8), date(2018, 2, 5)))
-#: Con esta van quince hipótesis, y las que vengan.
-HIPOTESIS = 15
 TARDE = "semana-tarde"
 SORTEOS, TANDAS = 1000, 20
 #: La campaña que va aparte, con el año en que termina.
