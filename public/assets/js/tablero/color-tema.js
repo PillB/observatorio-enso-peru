@@ -1,6 +1,6 @@
 // Qué lleva dentro el color de un tema: el nivel de sus filas y la bandera de sus números, puestos en una sola forma. Cómo se juntan lo decide
 // nivel-tema.js. Aparte del nivel oficial (``nivel``, en temas.js), que sigue mandando en el titular y en la franja de avisos. Funciones puras.
-import { rangoDe } from './modelo1.js';
+import { CON_VENTANA, rangoDe } from './modelo1.js';
 import { nivelTema } from './nivel-tema.js';
 
 const RANGO = { rojo: 3, ambar: 2, verde: 0 };
@@ -40,7 +40,7 @@ const opina = (filas) => (x) => conColor(x) || (!conNivel(x, filas) && (x.sinCol
 /** Todo lo que puede dar color a un tema, también lo que la persona quitó de su vista: [componente] (nivel-tema.js). */
 export function componentesDe(t, corto = (x) => x.que) {
   const numeros = [...t.numeros, ...t.despues];
-  return [...t.filas.flatMap((f) => deLaFila(f, numeros)), ...numeros.filter(opina(t.filas)).map(deNumero(t.filas, numeros, corto))];
+  return [...t.filas.filter((f) => !CON_VENTANA.has(f.id)).flatMap((f) => deLaFila(f, numeros)), ...numeros.filter(opina(t.filas)).map(deNumero(t.filas, numeros, corto))];
 }
 /** ``como``: el método y los pesos de la persona, si eligió otros. */
 export const colorDe = (t, corto, como) => nivelTema(componentesDe(t, corto), t.nivel, como);

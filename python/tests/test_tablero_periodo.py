@@ -309,19 +309,26 @@ def test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad(abre, request, d
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
     dice = {"hoy": r"9\s+cortes de luz", "temporada": r"710\s+registros de luz"}[periodo]
     assert re.search(dice, tarjeta.locator(".tb-kpi [data-kpi=luz]").inner_text(), re.I), "710 registros no son 710 cortes: 65 son de una falla"
-    for nombre in ("Alimentos", "Papa", "Energía"):
-        assert tarjeta.get_by_text(nombre, exact=True).last.is_visible(), nombre
+    assert tarjeta.get_by_text("Energía", exact=True).last.is_visible()
+    assert not re.search("alimento|papa|precio", tarjeta.inner_text(), re.I), "tienen su propia ventana"
     assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
 
 
-def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, dia_29):  # noqa: F811
-    """Allí se decía «7302 t al día, en promedio; · al 26 dic», sin el cambio."""
+@pytest.mark.parametrize(("ancho", "alto"), [(390, 844), (1366, 600), (1366, 768), (1920, 1080)])
+@pytest.mark.parametrize("periodo", ["hoy", "semana"])
+def test_servicios_no_lleva_alimentos_en_ninguna_pantalla(abre, dia_29, ancho, alto, periodo):  # noqa: F811
+    """Ese día la papa estaba en S/ 4,28 y el ingreso había subido: los dos salían al lado de la luz, y ya tienen su ventana."""
+    assert {"precio-papa:15", "mercado-total-cambio:15"} <= {i["id"] for i in dia_29["externo"]["indicadores"]}
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]")).first
+    assert tarjeta.locator("[data-kpi]").evaluate_all("(l) => l.map((x) => x.dataset.kpi)") == ["agua", "transporte", "luz"]
+    assert not re.search("alimento|papa", tarjeta.text_content(), re.I)
+
+
+def test_en_una_pantalla_alta_la_luz_tambien_dice_cuanto_cambio(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
-    alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-breve").filter(visible=True).all_inner_texts())
     luz = page.locator(".tb-kpi [data-kpi=luz]").inner_text().replace("\xa0", " ")
     assert "220, 31 % del total; −4 % frente a la semana anterior" in luz and "65 de una falla" in luz, luz
-    assert alimentos == "+5 % vs. sem. antes"
-    assert papa == "+55 % vs. sem. antes"
 
 
 def _atrasa(dia: dict, prefijo: str, motivo: str, hasta: str = "2026-12-24T11:00:00Z") -> dict:
@@ -331,17 +338,6 @@ def _atrasa(dia: dict, prefijo: str, motivo: str, hasta: str = "2026-12-24T11:00
         if i["id"].startswith(prefijo):
             i.update(estado="atrasado", motivo=motivo, datosHasta=hasta)
     return dia
-
-
-@pytest.mark.parametrize(("ancho", "alto", "periodo", "dice"), [
-    (1366, 600, "hoy", r"S/ 4,28\s+\(atrasado, 24 dic\)"), (1366, 600, "semana", r"S/ 4,28\s+\(atrasado, 24 dic\)"), (1366, 768, "hoy", r"S/ 4,28\s+\(atrasado, 24 dic\)"),
-    (1920, 1080, "hoy", r"S/ 4,28.*24 dic"), (390, 844, "hoy", r"S/ 4,28.*24 dic")])
-def test_un_precio_atrasado_lo_dice_en_cualquier_pantalla(abre, dia_29, ancho, alto, periodo, dice):  # noqa: F811
-    """En una ventana baja quedaba «Papa: S/ 4,28», y un precio de hace cinco días pasaba por el de hoy."""
-    page, _ = abre(_atrasa(dia_29, "precio-papa", "No llegó un dato más nuevo"), ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
-    renglon = page.locator(".tb-en-linea button[data-lista=papa]")
-    visto = renglon.evaluate("(b) => [...b.querySelectorAll('.tb-entero, .tb-breve')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 2).map((e) => e.innerText).join(' ')")
-    assert re.search(dice, f"{renglon.locator('b').inner_text()} {visto}".replace("\xa0", " "), re.S), visto
 
 
 @pytest.mark.parametrize(("motivo", "tarjeta"), [("Copia del 28/12: Osinergmin no respondió", "es una copia"), ("No llegó un dato más nuevo", "No llegó un dato más nuevo")])

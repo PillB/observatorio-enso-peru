@@ -26,7 +26,7 @@ RUTA = "#/publico/alimentos"
 MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
 
 
-@pytest.mark.parametrize("archivo", ["tablero-alimentos.test.mjs", "tablero-alimentos-senales.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-alimentos.test.mjs", "tablero-alimentos-senales.test.mjs", "tablero-alimentos-tarjeta.test.mjs"])
 def test_los_calculos_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-6000:] + r.stderr[-1000:]
@@ -99,7 +99,7 @@ def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pa
 @pytest.mark.browser
 def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_el_foco(pagina):
     page = pagina(ahora=EL_30)
-    page.locator(f"{TARJETAS} li").first.locator("button", has_text="Piura").click()
+    page.locator(f"{TARJETAS} li").first.locator("button", has_text="Junín").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
     expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0138 en diciembre, S/\u00a019 más que en noviembre")
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
