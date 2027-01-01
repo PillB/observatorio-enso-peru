@@ -1050,9 +1050,10 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .adp-fila { display: grid; gap: 0.4rem 1.5rem; padding: 0.55rem 0; border-top: 1px solid var(--cad-vidrio); }
 [data-subpestana=cadenas][data-ancha] .adp-fila { grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr); }
 [data-subpestana=cadenas] .adp-fila h3 { margin: 0; font-size: 0.95rem; } [data-subpestana=cadenas] .adp-fila h4 { margin: 0 0 0.2rem; padding-left: calc(0.6rem + 4px); color: var(--fg-2); font-size: 0.82rem; }
-[data-subpestana=cadenas] .adp-fila ul { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
-[data-subpestana=cadenas] .adp-fila li { padding-left: 0.6rem; border-left: 4px solid transparent; } [data-subpestana=cadenas] .adp-fila .adp-suyo, [data-subpestana=cadenas] .adp-marca i { border-left: 4px solid var(--brand); }
-[data-subpestana=cadenas] .adp-fila strong { font-size: 1.1em; white-space: nowrap; } [data-subpestana=cadenas] .adp-fila small { color: var(--fg-2); }
+[data-subpestana=cadenas] .adp-panel ul { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+[data-subpestana=cadenas] .adp-panel li { padding-left: 0.6rem; border-left: 4px solid transparent; } [data-subpestana=cadenas] .adp-panel .adp-suyo, [data-subpestana=cadenas] .adp-marca i { border-left: 4px solid var(--brand); }
+[data-subpestana=cadenas] .adp-panel strong { font-size: 1.1em; white-space: nowrap; } [data-subpestana=cadenas] .adp-panel small { color: var(--fg-2); }
+[data-subpestana=cadenas][data-ancha] .adp-siembra ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.45rem 1.5rem; } [data-subpestana=cadenas] .adp-siembra h2 { margin-bottom: 0.4rem; }
 [data-subpestana=cadenas] .adp-marca { margin: 0.2rem 0 0.4rem; } [data-subpestana=cadenas] .adp-marca i { margin-right: 0.45rem; }
 [data-subpestana=cadenas] .arr-clase { color: var(--fg-2); white-space: nowrap; }
 [data-subpestana=cadenas] .arr-entradas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.1rem; }

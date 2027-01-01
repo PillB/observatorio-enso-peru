@@ -386,10 +386,12 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 - **La barra de 2027 de la economía junta tres cuentas**: 1,2 es del Banco Central, 1,5 del Ministerio de Economía y 1,7 de BBVA Research; lo dice el renglón debajo de su dibujo. Ese dibujo es solo del Banco Central, y por eso termina en 1,2.
 - **La cifra de un El Niño más largo** la tienen solo la fruta para exportar y la economía, cada una de una sola fuente, y la frase va entera: la de la economía cuenta también con que al mundo le vaya mal.
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
+- **La línea del campo** mide los puntos que le quita a la economía (0,3 en 2026 y 0,4 en 2027, del Banco Central), y su caja, cuánto cambia la producción. Los puntos se leen al tocarla.
+- **La lluvia ya contada** es de un lugar y de un día: la caja dice cuáles.
 - **En un teléfono** las cajas llevan una palabra y las cifras salen al tocarlas.
 - **Con «Esencial»** quedan el titular, el dibujo, las cifras, con qué se une cada caja y cuándo mejoraría. Las frases que explican vienen desde «Breve», aquí y en «Siembras y cosechas».
 
 ### Cómo se adapta el campo
 
-Sale de `adaptacion` (K27) y no aparece sin firma. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no, pero si solo queda eso el cuadro se va. Al tocar una caja de la cadena se marca lo
+Sale de `adaptacion` (K27) y no aparece sin firma. Lo que se sembró (lo de ahora que no es «lo dice») va antes y en su propio cuadro, «¿Cuánto se sembró?»: debajo de «¿Cómo se adapta?», dos lectores entendieron que se sembró menos por El Niño, y nadie lo mostró. Solo esas cifras, que son oficiales, van en negrita. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no, pero si solo queda eso el cuadro se va. Al tocar una caja de la cadena se marca lo
 que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve con las dos columnas. Qué no dicen esas cifras está en [`contrato.md`](contrato.md).

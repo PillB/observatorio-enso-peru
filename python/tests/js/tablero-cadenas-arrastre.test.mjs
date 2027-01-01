@@ -206,6 +206,13 @@ test('una cifra de unos meses dice cuáles: con el año solo se leía como de to
   const x = hace(con('precios', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'precios').esperado, valor: 7, masDe: true, cuando: 'enero y febrero de 2027' } })); assert.match(seLee(boton(ver(null, { x }), 'precios')), /ene y feb 2027 más de \+7/);
 });
 
+test('lo contado en un lugar y unos días lleva los dos, y el campo dice cuántos puntos le quita a la economía, que es lo que mide su línea', () => {
+  const pueblo = (que) => D.suAno({ mes: '2026-12', unidad: 'mm en un solo día', que }); assert.deepEqual(['en Un Pueblo (Región), del 27 al 28 de diciembre', 'en Pueblo, del 3 al 4 de enero', 'en un pueblo, del 3 al 4 de enero'].map(pueblo), ['Un Pueblo, 27 al 28 dic', 'Pueblo, 3 al 4 ene', 'dic 2026']);
+  const ULTIMO = { valor: 90, unidad: 'mm en un solo día', mes: '2026-12', que: 'en Un Pueblo, del 27 al 28 de diciembre', quien: 'x', url: 'https://example.org/x', vence: '2027-03-31' }; assert.match(limpio(ver('lluvia', { x: hace(con('lluvia', { ultimo: ULTIMO })) })), /Lo último, dic 2026: 90 mm en un solo día, en Un Pueblo, del 27 al 28 de diciembre\./); // de cerca cabe entero, una vez
+  const pbi = PIEZA.cajas.find((c) => c.id === 'pbi'), partes = [{ ano: 1998, campo: 0.9 }, { ano: 2026, campo: 0.2, esperado: true }, { ano: 2027, campo: 0.6, esperado: true }].map((p) => ({ total: 1, pesca: 0.1, fabricas: 0.1, otros: 0.1, ...p })), x = hace(con('pbi', { partes })), dice = (caja) => limpio(ver(caja, { x })).match(/Con lo que pierde [^.]*\./)?.[0];
+  assert.equal(dice('comida'), `Con lo que pierde el campo, la economía perdería 0,2 puntos en 2026 y 0,6 en 2027, según ${D.quienEs(pbi.esperado.quien)}.`); assert.deepEqual(['pesca', 'pbi', 'agroexport'].map(dice), [undefined, undefined, undefined]); // la pesca ya va en puntos
+});
+
 test('el renglón no separa una cifra de su «%» ni parte un número largo', () => {
   assert.equal(D.entera('Cayó 3 % de 249 952 hectáreas, el 5 1998 y 2027.').replace(/\u00a0/g, '_'), 'Cayó 3_% de 249_952 hectáreas, el 5 1998 y 2027.');
   const DICE = 'Bajó 9 % en 2026.', h = ver('pesca', { x: hace(con('pesca', { dice: DICE })) }); assert.ok(h.includes('Bajó 9\u00a0% en 2026.') && !h.includes(DICE));
@@ -215,10 +222,11 @@ test('el renglón no separa una cifra de su «%» ni parte un número largo', ()
 
 const VENCE = { fecha: '2027-03-31', que: 'x' }, suFuente = (quien, fecha = '2026-07-05') => [{ quien, fecha, url: `https://example.org/${encodeURIComponent(quien)}`, cita: 'x' }];
 const HECHOS = [
-  { id: 'a', grupo: 'haciendo', hace: 'agricultores', dice: 'En mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025.', caja: 'comida', vence: VENCE, fuentes: suFuente('Un ministerio, Encuesta de ejemplo, en Un diario') },
-  { id: 'b', grupo: 'haciendo', hace: 'empresas', dice: 'Según su gremio, ya cosecharon.', caja: 'agroexport', vence: { ...VENCE, fecha: '2027-01-05' }, fuentes: suFuente('Un gremio') },
-  { id: 'c', grupo: 'cuesta', hace: 'empresas', dice: 'Según su gremio, cuesta 70 000 dólares por hectárea.', caja: 'agroexport', vence: VENCE, fuentes: suFuente('Un gremio') },
-  { id: 'd', grupo: 'otras-veces', hace: 'agricultores', dice: 'En 1998 salieron 650 mil toneladas.', cuando: '1998', fuentes: [...suFuente('Un banco, cuadro 1', '2000'), { ...suFuente('Un banco, cuadro 2', '1999-02')[0] }, { ...suFuente('Otro nombre', '2000')[0], url: suFuente('Un banco, cuadro 1')[0].url }, ...suFuente('Una agencia', '1999-02')] },
+  { id: 's', grupo: 'haciendo', hace: 'agricultores', clase: 'encuesta', dice: 'En mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025.', caja: 'comida', vence: VENCE, fuentes: suFuente('Un ministerio, Encuesta de ejemplo, en Un diario') },
+  { id: 'a', grupo: 'haciendo', hace: 'agricultores', clase: 'lo dice', dice: 'Según su gremio, 30 de ellos cambian.', caja: 'comida', vence: VENCE, fuentes: suFuente('Un gremio') },
+  { id: 'b', grupo: 'haciendo', hace: 'empresas', clase: 'lo dice', dice: 'Según su gremio, ya cosecharon.', caja: 'agroexport', vence: { ...VENCE, fecha: '2027-01-05' }, fuentes: suFuente('Un gremio') },
+  { id: 'c', grupo: 'cuesta', hace: 'empresas', clase: 'lo dice', dice: 'Según su gremio, cuesta 70 000 dólares por hectárea.', caja: 'agroexport', vence: VENCE, fuentes: suFuente('Un gremio') },
+  { id: 'd', grupo: 'otras-veces', hace: 'agricultores', clase: 'lo dice', dice: 'En 1998 salieron 650 mil toneladas.', cuando: '1998', fuentes: [...suFuente('Un banco, cuadro 1', '2000'), { ...suFuente('Un banco, cuadro 2', '1999-02')[0] }, { ...suFuente('Otro nombre', '2000')[0], url: suFuente('Un banco, cuadro 1')[0].url }, ...suFuente('Una agencia', '1999-02')] },
 ];
 const conHechos = (hoy = HOY, mas = {}) => M.prepara({ arrastre: [PIEZA], adaptacion: [{ firma: 'x', hechos: HECHOS, ...mas }] }, hoy);
 /** Cada fila de la pantalla: desde qué nivel de texto se lee, su título y lo que dice cada columna. */
@@ -226,12 +234,20 @@ const susFilas = (h) => [...h.matchAll(/<div class="adp-fila" data-desde="(\d)">
 
 test('cómo se adapta el campo: agricultores y empresas en su columna, y lo que cuesta cambiar se lee hasta con el mínimo de texto', () => {
   assert.deepEqual(susFilas(ver(null, { x: conHechos() })), [
-    ['2', 'Qué están haciendo', 'AgricultoresEn mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025. Un ministerio, en Un diario, 5 jul 2026', 'EmpresasSegún su gremio, ya cosecharon. Un gremio, 5 jul 2026'],
+    ['2', 'Qué están haciendo', 'AgricultoresSegún su gremio, 30 de ellos cambian. Un gremio, 5 jul 2026', 'EmpresasSegún su gremio, ya cosecharon. Un gremio, 5 jul 2026'],
     ['1', 'Lo que cuesta cambiar', '', 'EmpresasSegún su gremio, cuesta 70 000 dólares por hectárea. Un gremio, 5 jul 2026'],
     ['2', 'Lo que pasó otra vez', 'AgricultoresEn 1998 salieron 650 mil toneladas. Un banco, 2000, Un banco, feb 1999; Una agencia, feb 1999', ''], // cada quien una vez; su nombre en la segunda fecha solo se oye
   ]);
-  const fuertes = (h) => [...h.match(/adp-panel[\s\S]*?<\/section>/)[0].matchAll(/<strong>([^<]*)</g)].map(([, x]) => x.replace(/\u00a0/g, ' '));
-  assert.deepEqual(fuertes(ver(null, { x: conHechos() })), ['44 %', '1,5 %', '70 000', '650']); // los años no son cifras
+  const fuertes = (h) => [...h.slice(h.indexOf('adp-panel')).matchAll(/<strong>([^<]*)</g)].map(([, x]) => x.replace(/\u00a0/g, ' '));
+  assert.deepEqual(fuertes(ver(null, { x: conHechos() })), ['44 %', '1,5 %']); // los años no son cifras, y lo que dice un gremio no va tan firme como lo contado
+});
+
+test('cuánto se sembró va antes y con su propio título: debajo de «¿Cómo se adapta?» se leía como que sembraron menos por El Niño', () => {
+  const siembra = (x, caja = null) => limpio(ver(caja, { x }).match(/<section class="[^"]*adp-siembra" data-desde="2">[\s\S]*?<\/section>/)?.[0]), h = ver(null, { x: conHechos() });
+  assert.equal(siembra(conHechos()), '¿Cuánto se sembró?En mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025. Un ministerio, en Un diario, 5 jul 2026'); assert.ok(h.indexOf('¿Cuánto se sembró?') < h.indexOf('¿Cómo se adapta el campo?'));
+  assert.match(siembra(conHechos(), 'comida'), /^¿Cuánto se sembró\?Lo que toca al campo/); assert.doesNotMatch(siembra(conHechos(), 'agroexport'), /Lo que toca/);
+  const solo = (si) => ver(null, { x: conHechos(HOY, { hechos: HECHOS.filter((x) => (x.id === 's') === si) }) }); assert.deepEqual([solo(true), solo(false)].map((x) => ['¿Cuánto se sembró?', '¿Cómo se adapta el campo?'].map((t) => x.includes(t))), [[true, false], [false, true]]);
+  const contado = conHechos(HOY, { hechos: HECHOS.map((x) => (x.id === 'd' ? { ...x, clase: 'medido' } : x)) }); assert.doesNotMatch(siembra(contado), /650/); assert.equal(susFilas(ver(null, { x: contado })).length, 3); // lo contado de otra vez no es lo sembrado ahora
 });
 
 test('lo que hacen caduca con la página abierta, lo que pasó otra vez no; sin firma no sale nada', () => {
