@@ -204,7 +204,7 @@ html:not(.tb-sala) .tb-main :is(.tb-kpi-t, .tb-kpi-h) .tb-num > span:last-child 
 .tb-tema:last-child { border-bottom: 0; }
 .tb-tema:not(.tb-tema-solo):hover { background: var(--bg-sunk); }
 .tb-tema-cab { display: flex; align-items: center; gap: 0.5rem; }
-.tb-tema-cab h3 { flex: 1; font-size: 1.2rem; }
+.tb-tema-cab h3 { flex: 1; font-size: 1.2rem; } @media screen and (min-width: 1100px) { html:not(.tb-sala) .tb-tema-cab h3 { font-size: 1.12rem; } html:not(.tb-sala) .tb-main > .tb-cinta { padding-block: 0; } } /* lo más grande que deja entrar la pantalla sin deslizar */
 .tb-tema-cab h3 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 24px; cursor: pointer; text-align: left; }
 .tb-tema-cab h3 button::after { content: ''; position: absolute; inset: 0; }
 .tb-tema-cab .tb-chip { position: relative; z-index: 1; font-family: inherit; min-height: 24px; }
@@ -543,7 +543,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-chip { font-size: 0.7rem; padding: 0 0.3rem; min-width: 5.2em; } .tb-ejemplo { font-size: 0.68rem; padding: 0 0.3rem; } .tb-ejemplo-g { font-size: 0.76rem; padding: 0.05rem 0.4rem; }
 .tb-corta .tb-chip, .tb-tema-mas .tb-chip, .tb-lugares .tb-chip { font-size: 0.68rem; padding: 0 0.25rem; } .tb-verificar { font-size: 0.74rem; padding: 0 0.45rem; }
 @media screen and (min-width: 1100px) and (min-height: 540px) {
-  .tb-btn:not(.tb-btn-1) { min-height: 24px; padding: 0 0.4rem; font-size: 0.72rem; border-radius: 6px; } .tb-nav a, .tb-cab-2 .tb-nav a { padding: 0.2rem 0.4rem; font-size: 0.74rem; } .tb-botones { gap: 0.3rem; }
+  .tb-btn:not(.tb-btn-1) { min-height: 24px; padding: 0 0.4rem; font-size: 0.72rem; border-radius: 6px; } .tb-nav a, .tb-cab-2 .tb-nav a { padding: 0.2rem 0.3rem; font-size: 0.74rem; } .tb-botones { gap: 0.3rem; }
   .tb-capas { gap: 6px 0.25rem; padding-top: 7px; } .tb-fila, button[data-indicador] { min-height: 24px; } .tb-capa, .tb-sub-capas .tb-capa { min-height: 18px; line-height: 1; padding: 0 0.4rem; font-size: 0.7rem; }
   .tb-mapa-pie .tb-btn { font-size: 0.7rem; } .tb-cinta-rotulo { padding: 0.05rem 0.4rem; font-size: 0.8rem; } .tb-cinta li small { font-size: 0.68rem; padding: 0 0.25rem; }
 }
