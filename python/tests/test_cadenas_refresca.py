@@ -1,0 +1,127 @@
+"""Lo que toca la red en cada ronda, con respuestas de mentira: qué causa se le pone a cada falla, qué se le pasa a cada lector y cuándo la ronda se da por perdida."""
+from __future__ import annotations
+
+import json
+import subprocess
+from datetime import date
+
+import httpx
+import pytest
+
+pytest.importorskip("numpy")
+
+from enso.cadenas import inflacion, ronda  # noqa: E402
+from enso.cadenas.refresco import Clave, Dato, FuenteCambio  # noqa: E402
+from enso.tablero.alimentos_refresco import Falla  # noqa: E402
+from enso.tablero.ext_base import FuenteCaida  # noqa: E402
+from tools import cadenas_refresca as t  # noqa: E402
+
+HOY = date(2026, 12, 31)
+
+
+def _falla(e):
+    def lee():
+        raise e
+    with pytest.raises(Exception) as sale:
+        t.con_causa(lee)()
+    return sale.value
+
+
+@pytest.mark.parametrize(("tecnico", "causa"), [("HTTP 503", "caida"), ("", "caida"), ("HTTP 403", "rechaza"), ("HTTP 404", "direccion"), ("HTTP 200, KeyError('models')", "forma")])
+def test_la_causa_dice_si_lo_arregla_el_tiempo_o_el_equipo(tecnico, causa):
+    sale = _falla(FuenteCaida("el SIEA no respondió", tecnico))
+    assert isinstance(sale, Falla) and sale.causa == causa and sale.detalle == f"el SIEA no respondió. {tecnico}".strip(" .")
+
+
+def test_git_que_no_contesta_es_una_fuente_caida_y_un_cambio_de_forma_sigue_siendolo():
+    assert _falla(subprocess.TimeoutExpired("git ls-remote", 60)).causa == "caida"
+    cambio = FuenteCambio("el SIEA ya no tiene Papa")
+    assert _falla(cambio) is cambio and t.con_causa(lambda: 7)() == 7
+
+
+def _ipc(valores, nombre=inflacion.NOMBRE):
+    vistos = []
+
+    def responde(pedido):
+        vistos.append(str(pedido.url))
+        meses = [{"name": f"{m}.2026", "values": [str(v)]} for m, v in zip(("Sep", "Oct", "Nov"), valores)]
+        return httpx.Response(200, json={"config": {"series": [{"name": nombre}]}, "periods": meses})
+    return t._ipc(httpx.Client(transport=httpx.MockTransport(responde)), HOY), vistos
+
+
+def test_el_indice_de_precios_se_pide_una_vez_y_su_marca_cambia_si_corrigen_un_mes_viejo():
+    fuente, vistos = _ipc((115, 116, 116.5))
+    marca, leido = fuente.marca(), fuente.lee()
+    assert vistos == [f"{inflacion.URL}2026-12"] and fuente.hasta(leido) == "2026-11-01" and fuente.cuantos(leido) == 3
+    assert marca == _ipc((115, 116, 116.5))[0].marca() != _ipc((115.1, 116, 116.5))[0].marca()
+    with pytest.raises(FuenteCambio, match="se pidió el índice de precios de Lima"):
+        _ipc((1, 1, 1), "Tipo de cambio")[0].marca()
+
+
+@pytest.fixture
+def rama(tmp_path):
+    for archivo in ("siea-ingreso", "siea-origen"):
+        ronda.guarda(tmp_path, archivo, {Clave("ingreso.papa", "15", "2026-12-29"): Dato(3.0, "2026-12-30")})
+    return tmp_path
+
+
+def test_las_vias_se_leen_con_la_historia_de_la_rama_y_los_caminos_van_en_la_misma_parte(rama, monkeypatch):
+    def lee(trae, historia, hoy):
+        assert sorted(x.name for x in historia.iterdir()) == ["siea-ingreso.csv.gz", "siea-origen.csv.gz"] and (trae, hoy) == ("trae", HOY)
+        return {"vias": {"nodos": [{"id": "vias"}]}, "caminos": {"caminos": [{"nodo": "abasto-papa"}]}}
+    monkeypatch.setattr(t.cadenas_hoy, "caminos_y_vias", lee)
+    assert t._vias("trae", rama, HOY) == {"nodos": [{"id": "vias"}], "caminos": [{"nodo": "abasto-papa"}]}
+
+
+def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama, monkeypatch):
+    monkeypatch.setattr(t.cadenas_hoy, "diesel", lambda trae, hoy, antes: {"diesel": {"nodos": [antes]}})
+    assert t._diesel("trae", rama, HOY) == {"nodos": [None]}
+    (rama / "partes").mkdir()
+    (rama / "partes" / "diesel.json").write_text('{"nodos": ["ayer"]}', encoding="utf-8")
+    assert t._diesel("trae", rama, HOY) == {"nodos": [{"nodos": ["ayer"]}]}
+
+
+def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
+    monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
+    ipc, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, vias.id, diesel.id) == ("bcrp-ipc", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc", "entrega de data-combustibles")
+    assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
+
+
+def test_el_sello_no_se_reescribe_y_entonces_la_pantalla_tampoco_cambia(tmp_path, monkeypatch):
+    monkeypatch.setattr(t.pronostico_sello, "codigo", lambda: "abc")
+    monkeypatch.setattr(t.pronostico_sello, "sella", lambda datos, lunes, ahora, commit: ({"lunes": str(lunes), "commit": commit}, ["uno"]))
+    t.sella(tmp_path, tmp_path, date(2027, 1, 4))
+    assert json.loads((tmp_path / "sellos/2027-01-04.json").read_text(encoding="utf-8")) == {"lunes": "2027-01-04", "commit": "abc"}
+    monkeypatch.setattr(t.pronostico_sello, "sella", lambda *_: ({}, ["otro"]))
+    with pytest.raises(FileExistsError):
+        t.sella(tmp_path, tmp_path, date(2027, 1, 4))
+    assert json.loads((tmp_path / "partes/pronosticos.json").read_text(encoding="utf-8")) == {"pronosticos": ["uno"]}
+
+
+FALLA = {"que": "La fuente no responde", "detalle": "x, HTTP 503", "desde": "2026-12-31T15:00:00Z", "quien": "Nadie"}
+
+
+@pytest.mark.parametrize(("fallan", "sale"), [((), 0), (("siea",), 0), (("siea", "vias"), 1), (("documento",), 1)])
+def test_una_caida_no_pierde_la_ronda_y_sin_documento_o_sin_ninguna_fuente_si(fallan, sale, tmp_path, monkeypatch, capsys):
+    estado = {"fuentes": [{"id": i, "nombre": i.upper(), "hasta": "2026-12-31", "falla": FALLA if i in fallan else None} for i in ("siea", "vias", "documento")]}
+    monkeypatch.setattr(t.ronda, "corre", lambda rama, piezas, ahora: estado if rama == tmp_path else {})
+    assert t.main(["--rama", str(tmp_path)]) == sale
+    dice = capsys.readouterr().out
+    assert all(f"::warning::{i.upper()}: La fuente no responde. x, HTTP 503 (desde 2026-12-31T15:00:00Z). Nadie" in dice for i in fallan) and dice.count("al día, hasta 2026-12-31") == 3 - len(fallan)
+
+
+def test_cada_fuente_con_historia_sabe_que_pedir_y_cuanto_puede_cambiar(monkeypatch):
+    pedidos = []
+    for modulo, nombre in ((t.cadenas_datos, "lee_siea"), (t.cultivos_diario, "lee_temperatura"), (t.cultivos_diario, "lee_lluvia")):
+        monkeypatch.setattr(modulo, nombre, lambda cliente, *x, nombre=nombre: pedidos.append((nombre, *x)) or {})
+    de_dias = t.de_dias(httpx.Client(), HOY)
+    assert [f.lee(date(2026, 11, 26), HOY) for f in de_dias] == [{}] * 3
+    assert pedidos == [(x, date(2026, 11, 26), HOY) for x in ("lee_siea", "lee_temperatura", "lee_lluvia")]
+    assert [(f.id, f.hace_falta, f.reescritas) for f in de_dias] == [("siea", True, 0.2), ("temperatura", True, 1.0), ("lluvia", False, 1.0)]
+    assert set(de_dias[1].archivos) == {"clima-temperatura-estimada", "clima-temperatura-estimada-alimento"} and "clima-lluvia-imerg-alimento" in de_dias[2].archivos
+
+
+def test_las_piezas_usan_los_archivos_que_vienen_con_el_codigo(rama):
+    p = t.piezas(httpx.Client(), rama, HOY)
+    assert p.fijos.is_dir() and p.firmadas.parent == p.fijos and p.sella is t.sella

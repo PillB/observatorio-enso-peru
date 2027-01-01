@@ -6,7 +6,7 @@ así toda la serie está hecha igual y su error se puede medir.
 
 from __future__ import annotations
 
-from typing import NamedTuple
+from typing import NamedTuple, Optional
 
 import numpy as np
 
@@ -29,6 +29,8 @@ class Fuentes(NamedTuple):
     modelo: np.ndarray
     lejania: np.ndarray
     """Aeropuerto por distrito, en kilómetros: ver ``lejania``."""
+    geosit: Optional[np.ndarray] = None
+    """El modelo de los días recientes, desde 2022, en las mismas celdas."""
 
 
 def anio(semanas: np.ndarray) -> np.ndarray:
@@ -41,14 +43,20 @@ def armonicos(semanas: np.ndarray) -> np.ndarray:
     return np.column_stack([np.ones(len(semanas))] + [f(k * angulo) for k in (1, 2) for f in (np.cos, np.sin)])
 
 
-def normal(semanas: np.ndarray, x: np.ndarray, aprende: np.ndarray) -> np.ndarray:
-    """Lo normal de cada semana del año, aprendido solo en las semanas ``aprende``. Con menos de ``MINIMO`` semanas no se dice."""
-    a, sale = armonicos(semanas), np.full(x.shape, np.nan)
+def curva(semanas: np.ndarray, x: np.ndarray, aprende: np.ndarray) -> np.ndarray:
+    """Cinco números por columna que dan lo normal de cualquier semana del año. Con menos de ``MINIMO`` semanas no se dice."""
+    a = armonicos(semanas)
+    sale = np.full((a.shape[1], x.shape[1]), np.nan)
     for j in range(x.shape[1]):
         hay = aprende & np.isfinite(x[:, j])
         if hay.sum() >= MINIMO:
-            sale[:, j] = a @ np.linalg.lstsq(a[hay], x[hay, j], rcond=None)[0]
+            sale[:, j] = np.linalg.lstsq(a[hay], x[hay, j], rcond=None)[0]
     return sale
+
+
+def normal(semanas: np.ndarray, x: np.ndarray, aprende: np.ndarray) -> np.ndarray:
+    """Lo normal de cada semana del año, aprendido solo en las semanas ``aprende``."""
+    return armonicos(semanas) @ curva(semanas, x, aprende)
 
 
 def a_nivel(semanas: np.ndarray, x: np.ndarray, normal_mes: np.ndarray, referencia: tuple[int, int] = (1991, 2020)) -> np.ndarray:
@@ -76,20 +84,53 @@ def cresta(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.linalg.solve(x.T @ x + FRENO * len(y) * np.eye(x.shape[1]), x.T @ y)
 
 
+class Aprendido(NamedTuple):
+    """Todo lo que hace falta para estimar una semana nueva, sin la historia: una columna por distrito, salvo ``aeropuertos``."""
+
+    distritos: np.ndarray
+    aeropuertos: np.ndarray
+    modelo: np.ndarray
+    cerca: np.ndarray
+    """Los tres aeropuertos de cada distrito."""
+    pesos: np.ndarray
+    """De esos tres y del modelo."""
+    cosido: np.ndarray
+    """Lo que hay que sumarle al modelo de los días recientes (GEOS-IT) para que diga lo que diría el de la historia (MERRA-2)."""
+
+
+def ajusta(f: Fuentes, aprende: np.ndarray) -> Aprendido:
+    base, aero, modelo = (curva(f.semanas, x, aprende) for x in (f.distritos, f.aeropuertos, f.modelo))
+    a = armonicos(f.semanas)
+    dy, da, dm = f.distritos - a @ base, f.aeropuertos - a @ aero, f.modelo - a @ modelo
+    completos = np.isfinite(da[aprende]).mean(axis=0) > 0.8
+    cerca = np.argsort(np.where(completos[:, None], f.lejania, np.inf), axis=0)[:CERCANOS]
+    pesos = np.full((CERCANOS + 1, dy.shape[1]), np.nan)
+    for k in range(dy.shape[1]):
+        x = np.column_stack([np.nan_to_num(da[:, cerca[:, k]]), dm[:, k]])
+        usa = aprende & np.isfinite(x).all(axis=1) & np.isfinite(dy[:, k])
+        pesos[:, k] = cresta(x[usa], dy[usa, k])
+    return Aprendido(base, aero, modelo, cerca, pesos, _cosido(f))
+
+
+def _cosido(f: Fuentes) -> np.ndarray:
+    """De las semanas que tienen los dos modelos. Sin el reciente no hay nada que coser."""
+    if f.geosit is None:
+        return np.zeros((armonicos(f.semanas).shape[1], f.modelo.shape[1]))
+    return curva(f.semanas, f.modelo - f.geosit, np.ones(len(f.semanas), bool))
+
+
+def aplica(p: Aprendido, semanas: np.ndarray, aeropuertos: np.ndarray, modelo: np.ndarray) -> np.ndarray:
+    """La temperatura de esas semanas. Un aeropuerto que no informó cuenta como normal; sin modelo no hay estimación."""
+    a = armonicos(semanas)
+    da, dm = np.nan_to_num(aeropuertos - a @ p.aeropuertos), modelo - a @ p.modelo
+    return a @ p.distritos + (da[:, p.cerca] * p.pesos[:CERCANOS]).sum(axis=1) + dm * p.pesos[CERCANOS]
+
+
 def estima(f: Fuentes, pedidas: np.ndarray, aprende: np.ndarray) -> np.ndarray:
     """La temperatura de las semanas ``pedidas``. Nada de esas semanas entra en lo aprendido."""
     if (pedidas & aprende).any():
         raise ValueError("una semana no puede aprenderse y estimarse a la vez")
-    base = normal(f.semanas, f.distritos, aprende)
-    y, aero, modelo = f.distritos - base, *(x - normal(f.semanas, x, aprende) for x in (f.aeropuertos, f.modelo))
-    completos = np.isfinite(aero[aprende]).mean(axis=0) > 0.8
-    sale = np.full((int(pedidas.sum()), y.shape[1]), np.nan)
-    for k in range(y.shape[1]):
-        cerca = np.argsort(np.where(completos, f.lejania[:, k], np.inf))[:CERCANOS]
-        x = np.column_stack([np.nan_to_num(aero[:, cerca]), modelo[:, k]])
-        usa = aprende & np.isfinite(x).all(axis=1) & np.isfinite(y[:, k])
-        sale[:, k] = base[pedidas, k] + x[pedidas] @ cresta(x[usa], y[usa, k])
-    return sale
+    return aplica(ajusta(f, aprende), f.semanas[pedidas], f.aeropuertos[pedidas], f.modelo[pedidas])
 
 
 def todos_los_anios(f: Fuentes, ultimo_con_dato: int) -> np.ndarray:

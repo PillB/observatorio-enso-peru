@@ -30,7 +30,7 @@ def _lunes(dia: date) -> date:
     return dia - timedelta(days=dia.weekday())
 
 
-def _filas(ruta: Path) -> list[tuple[str, date, float]]:
+def por_dia(ruta: Path) -> list[tuple[str, date, float]]:
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         filas = [(x["serie"], date.fromisoformat(x["fecha"]), float(x["valor"])) for x in csv.DictReader(f) if x["lugar"] == LUGAR and x["serie"].startswith(f"{SERIE}.")]
     if not filas:
@@ -40,7 +40,7 @@ def _filas(ruta: Path) -> list[tuple[str, date, float]]:
 
 def lee(carpeta: Path) -> tuple[date, np.ndarray]:
     """(el primer lunes, alimentos × semanas). Queda en blanco la semana a la que le falta un día y aquella en que no llegó nada: el que llega por temporadas no dice cuánto crece."""
-    filas = _filas(carpeta / ARCHIVO)
+    filas = por_dia(carpeta / ARCHIVO)
     desde, hasta = _lunes(min(dia for _, dia, _ in filas)), max(dia for _, dia, _ in filas)
     donde = {s: n for n, s in enumerate(sorted({s for s, _, _ in filas}))}
     suma, hay = (np.zeros((len(donde), (hasta - desde).days // 7 + 1)) for _ in range(2))
