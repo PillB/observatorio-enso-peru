@@ -6,6 +6,7 @@ import gzip
 import json
 import shutil
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -13,10 +14,11 @@ pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
 from enso.cadenas import documento as d  # noqa: E402
-from enso.cadenas import crecimiento, efectos_enlaces, inflacion  # noqa: E402
+from enso.cadenas import crecimiento, datos_duracion, efectos_enlaces, inflacion  # noqa: E402
 from enso.cadenas import origenes as o  # noqa: E402
 from enso.cadenas import pronostico_canasta as canasta  # noqa: E402
 from enso.cadenas import pronostico_canasta_sello as sello  # noqa: E402
+from tools import cadenas_enfen  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
 LUNES = date(2026, 12, 21)
@@ -554,7 +556,7 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
     def con(pronosticos, limites):
         return {"datosHasta": "2026-12-27", "pronosticos": [{"semanas": [{"fecha": "2026-12-06"}, {"fecha": f}]} for f in pronosticos], "limites": [{"hasta": f} for f in limites]}
     assert d.vigente(con(["2026-12-27", "2027-01-03"], ["2026-12-13", "2026-12-12", "2026-12-27", None])) == con(["2027-01-03"], ["2026-12-13", "2026-12-27", None])
-    for lista in ("sustitutos", "caras", "calendario"):
+    for lista in ("sustitutos", "caras"):
         assert d.vigente({**con([], []), lista: [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})[lista] == [{"hasta": "2026-12-13"}]
 
 
@@ -637,6 +639,49 @@ def test_lo_basico_por_departamento_pasa_la_revision_de_la_pagina(con_basicos, t
 def test_las_proximas_cuatro_semanas_lo_son_hasta_el_martes_que_sigue(con_basicos, generado, quedan):
     """A más tardar ese martes, en Lima, hay otro sello."""
     assert len(d.vigente({**con_basicos, "generado": generado})["basicos"]) == quedan
+
+
+@pytest.fixture(scope="module")
+def dura():
+    """Del Informe Técnico N.° 23 del ENFEN: de enero a setiembre de 2027, con datos al 29 de diciembre."""
+    suyo = json.loads(gzip.decompress((Path(__file__).parent / "fixtures" / "cadenas" / "enfen-duracion.json.gz").read_bytes()))
+    return datos_duracion.del_sitio(cadenas_enfen.como_el_sitio(suyo["comunicado"], suyo["informe"], "https://enfen.imarpe.gob.pe/informe-23", date(2027, 1, 1)), lambda _: None)
+
+
+@pytest.mark.parametrize(("generado", "primero", "quedan"), [
+    ("2027-01-01T05:00:00Z", "2027-01", 9), ("2027-02-01T04:59:00Z", "2027-01", 9), ("2027-02-01T05:00:00Z", "2027-02", 8), ("2027-02-03T04:59:00Z", "2027-02", 8)])
+def test_cuanto_dura_el_nino_sale_sin_los_meses_que_ya_pasaron_y_la_pagina_lo_acepta(carpeta, tmp_path, dura, generado, primero, quedan):
+    """A las 04:59 de Londres en Lima es todavía el mes anterior, o el 2 de febrero, el último día que vale."""
+    (tmp_path / "duracion.json").write_text(json.dumps({"duracion": [dura]}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, tmp_path)
+    (sale,) = doc["duracion"]
+    assert (sale["meses"][0]["mes"], len(sale["meses"])) == (primero, quedan) and {**sale, "meses": dura["meses"]} == dura
+    (tmp_path / "salida").write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida") == ""
+
+
+def test_sin_un_informe_nuevo_en_cinco_semanas_o_sin_meses_por_venir_no_se_dice_cuanto_dura(dura):
+    def quedan(generado, **cambia):
+        return d.vigente({"generado": generado, "datosHasta": "2026-12-27", "nodos": [], "pronosticos": [], "duracion": [{**dura, **cambia}]})["duracion"]
+    assert len(quedan("2027-02-03T04:59:00Z")) == 1 and quedan("2027-02-03T05:00:00Z") == []
+    assert quedan("2027-10-01T05:00:00Z", vence="2027-10-20") == [] and "duracion" not in d.vigente({"generado": "2027-01-01T05:00:00Z", "datosHasta": "2026-12-27", "nodos": [], "pronosticos": []})
+
+
+@pytest.mark.parametrize("cambia, quedan", [
+    ({}, 1), ({"duracion": []}, 0), ({"duracion": None}, 0), ({"datosHasta": "2027-12-30"}, 1), ({"datosHasta": "2027-12-31"}, 0), ({"generado": "2028-01-01T04:59:00Z"}, 1), ({"generado": "2028-01-01T05:00:00Z"}, 0)])
+def test_el_calendario_de_siembras_calla_sin_la_tabla_del_enfen_y_el_1_de_enero_que_sigue(dura, cambia, quedan):
+    """Su última temperatura es del 16 de diciembre de 2027: el 30 va, el 31 no. El año cambia a la medianoche de Lima. Con la tabla vencida tampoco va: aquí ``vence`` se corre para mirar lo demás."""
+    tabla = {**dura, "vence": "2028-01-20", "meses": [{"mes": "2028-01"}]}
+    doc = {"generado": "2027-12-20T12:00:00Z", "datosHasta": "2027-12-19", "nodos": [], "pronosticos": [], "duracion": [tabla], "calendario": [{"ano": 2027, "hasta": "2027-12-16"}], **cambia}
+    assert len(d.vigente({k: v for k, v in doc.items() if v is not None})["calendario"]) == quedan
+    assert d.vigente({**doc, "duracion": [{**tabla, "vence": "2027-12-19"}]})["calendario"] == []
+
+
+@pytest.mark.parametrize(("generado", "sigue"), [("2027-04-01T04:59:00Z", True), ("2027-04-01T05:00:00Z", False)])
+def test_que_los_tres_anos_se_quedan_cortos_se_dice_solo_hasta_marzo(dura, generado, sigue):
+    suyo = {"ano": 2027, "hasta": "2027-03-28", "piso": "Hasta marzo, …"}
+    (sale,) = d.vigente({"generado": generado, "datosHasta": "2027-03-28", "nodos": [], "pronosticos": [], "duracion": [{**dura, "vence": "2027-04-20"}], "calendario": [suyo]})["calendario"]
+    assert sale == {k: v for k, v in suyo.items() if sigue or k != "piso"}
 
 
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [

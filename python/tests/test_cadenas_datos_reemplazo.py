@@ -210,7 +210,7 @@ def test_quien_pronostica_y_quien_firma_no_ven_lo_del_reporte(dos, monkeypatch):
     piezas = roto.piezas
     monkeypatch.setattr(roto, "piezas", lambda: piezas()._replace(firma=mira("firma"), sella=mira("sello")))
     _pasa(roto, 5)
-    assert vistas == dict.fromkeys(["firma", "sello", "limites", "alzas", "limon-lluvia", "flete", "sustitutos", "riego", "caras"], "2026-12-29")
+    assert vistas == dict.fromkeys(["firma", "sello", "limites", "calendario", "alzas", "limon-lluvia", "flete", "sustitutos", "riego", "caras"], "2026-12-29")
     assert _nodos(roto)["precio-papa"]["reciente"]["fecha"] == "2027-01-01"
 
 

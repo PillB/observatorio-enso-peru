@@ -100,6 +100,7 @@ class Mundo:
 def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
     monkeypatch.setattr(r.caras_hoy, "OTRAS", ())
+    monkeypatch.setattr(r.cultivos_calendario, "firmas", dict)
     return Mundo(carpeta, tmp_path / "mundo")
 
 
@@ -471,11 +472,15 @@ def test_el_calendario_firmado_llega_al_documento_y_sin_firma_va_vacio(mundo, mo
     assert mundo.corre()["calendario"]["hasta"] == "2026-12-30" and mundo.doc()["calendario"] == []
     fuente, doce = {"institucion": "SENAMHI", "url": "https://ejemplo.pe"}, [1.0] * 12
     uno = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "de": "siembra", "evidencia": "cuenta", "firma": "otro programa", "fuente": fuente, "estimada": fuente, "hasta": "2026-12-27", "ano": 2027,
-           "caminos": ["1998", "1983", "largo"], "total": [0, 1, 2], "sobre": [doce] * 3, "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
+           "caminos": ["1998", "1983", "largo"], "anos": [[[1, 1998]], [[1, 1983]], [[1, 1983], [9, 2015]]], "piso": "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998.", "sobre": [doce] * 3, "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
            "siembras": [{"siembra": "2027-04", "riesgo": ["2027-06", "2027-08"], "cosecha": "2027-09", "decidida": False, "parte": 4.0, "mes": 8.0, "siempre": 0, "da": [{"pasa": 0}, {"pasa": 12}, {"pasa": 25}]}],
-           "entonces": {"fuente": fuente, "anos": [{"ano": "1998", "pct": [-21]}]}}
+           "entonces": {"fuente": fuente, "anos": [{"ano": "1998", "pct": [-21], "ha": None}]}}
     pedidos = []
     monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: pedidos.append(corte) or [uno])
+    mundo.corre()
+    assert "calendario" in mundo.doc() and mundo.doc()["calendario"] == [], "sin la tabla del ENFEN no sale"
+    shutil.copyfile(cadenas_refresca.FIRMADAS / "duracion.json", mundo.firmadas / "duracion.json")
+    pedidos.clear()
     estado = mundo.corre()
     assert mundo.doc()["calendario"] == [uno] and estado["calendario"] | {"hasta": "2026-12-27", "falla": None} == estado["calendario"] and estado["documento"]["falla"] is None and pedidos == [date(2026, 12, 30)]
 
