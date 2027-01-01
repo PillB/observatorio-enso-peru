@@ -138,6 +138,20 @@ test('quien no ve el termómetro oye el lugar, cuánto hace, lo usual y lo que a
   assert.match(oye('tomate', 'Arequipa'), /6 °C menos de lo que aguanta/);
 });
 
+test('las 26 semanas: la línea se corta donde no se pudo leer, la escala es de todos los lugares y la raya va en lo que aguanta', () => {
+  const con = (x, serie, usuales) => ({ ...x, serie, usuales }), d = ['2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'];
+  const r = regla('tomate', 25, [con(sitio('1502', 'Barranca', 26, 20, 25), [24, null, 25.9, 26], [20, 20, 20, 20]), con(sitio('1401', 'Chiclayo', 29, 22, 25), [25.5, 27, 28, 29], [21, 21, 22, 22])], { semanas26: d }), f = suyo('tomate', [r]);
+  const h = String(vistas.historia(f, '1502')), y = (q) => (60 * (1 - (q - 19.5) / 10)).toFixed(1); // de 20 a 29, con medio grado de aire
+  assert.match(h, new RegExp(`class="cad-linea" d="M12\\.50 ${y(24)}M62\\.50 ${y(25.9)}L87\\.50 ${y(26)}"`));
+  assert.match(h, /class="cha-limite" x1="0" x2="100%" y1="45\.00%"/);
+  assert.match(h, /del 6 dic al 27 dic: 2 de 4 semanas con más calor del que aguanta/); assert.match(String(vistas.historia(f, '1401')), /: 3 de 4 semanas/); // 25,5 está a menos de lo que yerra la temperatura
+  assert.match(sinMarcas(vistas.semanas(f, '1502')), /13 dic s\/d 20 °C/);
+  assert.doesNotMatch(h, /cha-sobre/); // el calor de antes, con el cultivo en otra etapa, no le hizo nada
+  assert.equal(vistas.historia(suyo('tomate'), '1502'), ''); assert.equal(vistas.semanas(suyo('tomate'), '1502'), ''); // un documento de antes no las trae
+  assert.match(String(pagina(estado('tomate', {}, [r]), P)), /cha-historia/);
+  assert.doesNotMatch(String(pagina(estado('papa', {}, [{ ...PAPA, semanas26: d, lugares: r.lugares }]), P)), /cha-historia/); // la papa se mira por cosechas
+});
+
 test('el mapa: naranja donde lo pasa y hay cultivo, y sin un punto inventado', () => {
   const pais = { width: 10, height: 10, departments: [{ d: 'M0 0' }], points: { 1502: [1, 2], 1101: [3, 4] } }, f = suyo('papa');
   const puntos = (m) => [...String(vistas.mapa(pais, m, '1502')).matchAll(/class="(cha-punto[^"]*)" cx="(\d)"/g)].map((x) => x.slice(1));

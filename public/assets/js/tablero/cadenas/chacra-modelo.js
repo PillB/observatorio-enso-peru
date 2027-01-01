@@ -4,6 +4,8 @@
 
 /** La temperatura estimada de una semana yerra 0,9 °C: más cerca que eso del límite, no se dice que lo pasa. Es el mismo margen de ``estado`` en el documento. */
 export const MARGEN = 0.9;
+/** En décimas: las cifras vienen con una, y 25,9 − 25 en el programa da un pelo menos de 0,9. */
+export const sePasa = (valor, limite) => Math.round(10 * (valor - limite)) >= 10 * MARGEN;
 /** Un lugar cuenta si en esa etapa tiene al menos esta parte de su siembra del año, en %. */
 const PARTE = 2;
 

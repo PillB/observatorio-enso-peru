@@ -347,8 +347,17 @@ def _lee(rama: Path, fuentes: list[Fuente], estado: Optional[dict], datos: dict[
     return r.estado["fuentes"], r.datos
 
 
+def _sellos_de_antes(rama: Path, fijos: Path) -> None:
+    """Los que se hicieron a mano antes de que existiera la rama vienen con el código. Sin ellos, los primeros lunes contarían como perdidos. Uno que la rama ya tiene no se toca."""
+    for ruta in (fijos / "sellos").glob("*.json"):
+        if not (suyo := rama / "sellos" / ruta.name).exists():
+            suyo.parent.mkdir(exist_ok=True)
+            suyo.write_bytes(ruta.read_bytes())
+
+
 def corre(rama: Path, p: Piezas, ahora: datetime) -> dict:
     """Una ronda. Se puede repetir cuantas veces se quiera: sin nada nuevo, solo cambia la hora del estado."""
+    _sellos_de_antes(rama, p.fijos)
     estado, hoy = _json(rama / "estado.json"), ahora.astimezone(LIMA).date()
     datos = _guardado(rama, p)
     de_dias = [fuente_de_dias(f, datos.get(f.id, {"filas": dict.fromkeys(f.archivos, {})})["filas"], hoy) for f in p.de_dias]
