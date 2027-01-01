@@ -62,6 +62,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-leptospirosis` | reporte | 7 días | Sala situacional diaria del CDC |
 | `cdc-leptospirosis-boletin` | reporte | 21 días | Boletín en PDF, que baja `tablero-lento.yml` una vez al día: el cambio frente al año anterior, que la sala diaria no da |
 | `minsa-camas-dengue` | observado | 48 h | Panel público de Power BI del MINSA (Dirección de Operaciones en Salud): camas que cada hospital declara por la mañana. No están EsSalud ni los privados |
+| `essalud-camas` | reporte | 62 días desde el fin del mes | Libro mensual «EsSalud en Cifras», en gob.pe: camas de cada hospital de EsSalud y cuántas estuvieron ocupadas en promedio ese mes (pacientes día entre los días del mes). No dice cuántas hay libres hoy y no se suma con las del MINSA. Los departamentos salen de la red o, en las que atienden en varios, de cada hospital |
 | `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal. El enlace de cada cifra lleva a la sala de donde salió (`Lectura.pagina` y `_enlaza`) |
 | `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
@@ -103,6 +104,13 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Diarreas y respiratorias | Salas interactivas del CDC | SE 50 el 28 de diciembre, dos semanas por delante del PDF; diarreas en unos 40 s con sus 25 departamentos, respiratorias en 20 s | **Sí**, una vez por edición |
 | Respiratorias de toda la población | Las mismas salas y los boletines | El CDC las cuenta solo en menores de 5 años. La neumonía sí viene en cinco grupos que cubren todas las edades | La suma de los cinco, si llegaron los cinco |
 | Camas | Panel de Power BI del MINSA | Abierto, 1 s, corte de las 9:18 de ese día; 245 hospitales suman los totales de sus tarjetas | **Sí**, en cada corrida. Solo se piden cantidades de camas, los campos de una lista cerrada (`ext_camas.CAMPOS`) |
+| Camas de EsSalud | Libro mensual «EsSalud en Cifras», en gob.pe | El 1 de enero de 2027, el de noviembre, subido el 11 de diciembre: 102 establecimientos, 9 156 camas, 87,6 % de los días cama usados. Sus hospitales suman el total de cada red y del país | **Sí**, una vez por libro; sus páginas se miran cada 12 horas |
+| Camas de las clínicas | RENIPRESS, archivo mensual en datos abiertos | Responde y está al 31 de diciembre de 2026. Trae los establecimientos privados con internamiento, pero ya no el número de camas. La copia de 2017 sí tenía esa columna, vacía en todos los privados | No hay camas que leer |
+| Camas de las clínicas | Registro F500.2 de SUSALUD (libres y ocupadas, de todos los subsistemas) | La ficha abre; el archivo está en `drive.minsa.gob.pe` y responde 403 | No se lee |
+| Camas de las clínicas | REUNIS, del MINSA | 403 | No |
+| Camas de las clínicas | [Indecopi, reporte de medicamentos en clínicas](https://cdn.www.gob.pe/uploads/document/file/2153419/Reporte%20de%20mercado%20de%20comercializacion%20de%20medicamentos%20en%20clinicas.pdf), cuadro 5, con datos de SUSALUD | 5 521 camas de 215 clínicas en 2020, por departamento; el Callao no va aparte. Sus filas suman el total | No: es de 2020 |
+| Camas de las clínicas | Anuario 2025 y boletín del tercer trimestre de 2026 de SUSALUD | Responden. No traen camas por institución | No |
+| Camas de todos los sectores | INEI, compendio estadístico | 55 135 en 2024, por departamento y sin separar quién las tiene | No: no dice cuántas son de clínicas |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
 | Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, una vez por corte y cada 6 horas |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |

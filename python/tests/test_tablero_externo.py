@@ -59,7 +59,7 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
     # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. El informe del Chira Piura, con 28 filas, suma 15. Sin los campos vacíos son 557 kB. La ingesta acepta 1,5 MB.
-    # Sin el nombre de la escala en cada fila, que ninguna pantalla lee, pasa de 580 a 536 kB: el tope baja de 580 a 560, y queda sitio para lo que siga.
+    # Sin el nombre de la escala en cada fila, que ninguna pantalla lee, pasa de 580 a 536 kB: el tope baja de 580 a 560, y queda sitio para lo que siga. Las camas de EsSalud, con 26 filas, suman 9.
     assert (tmp_path / "doc.json").stat().st_size < 560_000
 
 
