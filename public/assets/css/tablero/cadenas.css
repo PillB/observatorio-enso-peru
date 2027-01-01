@@ -5,11 +5,13 @@
 [data-subpestana=cadenas] p { margin: 0; }
 [data-subpestana=cadenas] .cad-mandos { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 [data-subpestana=cadenas] .cad-mandos small { font-weight: 400; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cad-mandos .cad-fuera { font-weight: 800; font-size: 1em; }
+[data-subpestana=cadenas] .cad-mandos [aria-pressed=false] .cad-fuera { color: var(--fg); }
 [data-subpestana=cadenas] .cad-panel { position: relative; gap: 0.4rem; }
 
 /* Hoy: el rojo es de las vías cortadas y de nada más en esta pantalla. */
 [data-subpestana=cadenas] .cad-aviso { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.35rem 0.7rem; border-left: 4px solid var(--alert); border-radius: 4px; background: var(--alert-bg); font-size: 0.95rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
-[data-subpestana=cadenas] .cad-aviso-manda strong:first-child { display: block; font-size: clamp(1.15rem, 0.9rem + 1vw, 1.8rem); line-height: 1.2; }
+[data-subpestana=cadenas] .cad-aviso-manda strong:first-child { display: block; font-size: clamp(1.1rem, 0.85rem + 0.65vw, 1.6rem); line-height: 1.25; }
 [data-subpestana=cadenas] .cad-aviso-manda .cad-senal { font-size: 1.5rem; }
 [data-subpestana=cadenas] .cad-aviso-manda + .cad-panel .cad-respuesta { font-size: clamp(1.05rem, 0.9rem + 0.45vw, 1.35rem); }
 [data-subpestana=cadenas] .cad-aviso-manda + .cad-panel .cad-segunda strong { font-size: 1rem; }

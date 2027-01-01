@@ -30,19 +30,26 @@ const AIRE = 24;
 const sinNoticia = (c) => ['igual', 'otro-origen'].includes(caso(c));
 /** El lugar que se mira al abrir: el que tiene la vía cortada, si eso es lo que manda; si no, el que más dejó de mandar. */
 function primerLugar(o, cortes) {
-  const c = corte(o, [], o.semanas.length - 1, VENTANAS[0]), deLaVia = sinNoticia(c) && cortes?.parte >= GRAVE ? cortes.mayor.slice(0, 2) : '';
+  const c = corte(o, [], o.semanas.length - 1, VENTANAS[0]), deLaVia = sinNoticia(c) && cortes?.parte >= GRAVE ? cortes.origenes[0].lugar.slice(0, 2) : '';
   if (o.departamentos.some((d) => d.lugar === deLaVia)) return deLaVia;
   return falto(c) ? c.bajaron[0].lugar : '';
 }
 /** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Si no, sale su motivo: saber que no se sabe también sirve. */
 const seMuestra = (p) => p.publicable;
+function suPronostico({ pronosticos }, precio) {
+  const p = pronosticos.find((x) => x.nodo === precio);
+  return p && seMuestra(p) ? { pronostico: p, motivo: '' } : { pronostico: null, motivo: p?.motivo ?? '' };
+}
+/** Sus caminos y lo que tienen cortado. Un reporte vencido no avisa de nada, y se dice de cuándo es. */
+function susVias({ caminos, nodos }, abasto, ahora) {
+  const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora);
+  return { camino, viejo, cortes: viejo ? null : cortadas(camino), vias: fuente };
+}
 export function prepara(doc, origen, ahora = Date.now()) {
-  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo);
+  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo), vias = susVias(doc, origen.nodo, ahora);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
-  const p = doc.pronosticos.find((x) => x.nodo === `precio-${id}`);
-  const camino = doc.caminos.find((x) => x.nodo === origen.nodo) ?? null, vias = de('vias'), viejo = vencido(camino, vias?.maxDias, ahora), cortes = viejo ? null : cortadas(camino);
-  return { id, origen, camino, cortes, viejo, vias: vias?.fuente ?? null, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: primerLugar(origen, cortes), abierta: '', lista: tomas(origen),
-    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: p && seMuestra(p) ? p : null, motivo: p?.motivo ?? '' };
+  return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
+    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), ...suPronostico(doc, `precio-${id}`) };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
@@ -54,13 +61,15 @@ function vista(e) {
   const a = actual(e), c = corteDe(a, e.i, e.n);
   if (!a.cortes || !esHoy(e)) return c;
   const pone = (l) => { const van = cierres(a.camino, l); return l.map((x, k) => ({ ...x, cerrada: van[k] })); };
-  return { ...c, tomas: pone(c.tomas), deptos: pone(c.deptos), cortes: [...new Set(a.cortes.puntos.map((p) => p.lugar))] };
+  return { ...c, tomas: pone(c.tomas), deptos: pone(c.deptos), cortes: [...new Set(a.cortes.cierres.map((x) => x.lugar))] };
 }
 
 // --- La página ------------------------------------------------------------------------------------------------------------
 
 const esGrave = (a) => a.cortes?.parte >= GRAVE;
-const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} <small>${cien(corteDe(a, ultima(a), e.n).cambio)}</small>${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada</span>` : ''}</button>`;
+/** Lo que se sale de lo ordinario resalta; lo demás queda tenue, para que −5 % no grite igual que −14 %. */
+const suCambio = (c) => (['falta', 'sobra'].includes(caso(c)) ? html`<small class="cad-fuera">${cien(c.cambio)}<span class="visually-hidden">, fuera de lo ordinario</span></small>` : html`<small>${cien(c.cambio)}</small>`);
+const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} ${suCambio(corteDe(a, ultima(a), e.n))}${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada</span>` : ''}</button>`;
 const VENTANA = { 4: 'Cuatro semanas', 1: 'Una semana' };
 const mandos = (e) => html`<div class="cad-mandos"><div class="tb-periodo" role="group" aria-label="Alimento">${e.son.map(pestana(e))}</div><div class="tb-periodo" role="group" aria-label="Cuántas semanas se juntan">${VENTANAS.map((n) => html`<button type="button" data-ventana="${n}" aria-pressed="${String(n === e.n)}">${VENTANA[n]}</button>`)}</div></div>`;
 
@@ -94,7 +103,7 @@ function alOido(e, a, c) {
 }
 function pagina(e) {
   const a = actual(e), c = vista(e), semanas = a.origen.semanas;
-  return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a.cortes, a.nombre, sinNoticia(corteDe(a, ultima(a), e.n))) : ''}
+  return html`${mandos(e)}${esGrave(a) && e.paso < 0 ? avisoDe(a, sinNoticia(corteDe(a, ultima(a), e.n))) : ''}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status">${alOido(e, a, c)}</p>
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
     <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${c.cortes ? html`<span>${SENAL} vía cortada al ${fechaCorta(a.cortes.fecha)}: ${enPorciento(a.cortes.parte)} % de lo usual</span>` : ''}${a.viejo ? html`<span>El último reporte de vías que llegó es del ${fechaCorta(a.camino.fecha)}: ya no dice cómo están hoy.</span>` : ''}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>

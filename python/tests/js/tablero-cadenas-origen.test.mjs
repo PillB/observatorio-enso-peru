@@ -75,7 +75,7 @@ test('qué pasó: 5 % es casi lo usual, y un cambio de origen pide que falte la 
   const c = (cambio, faltaron, suele = null) => caso({ cambio, faltaron, usual: 100, suele });
   assert.deepEqual([c(-5, 0), c(-5.1, 20), c(5, 10), c(5.1, 0), c(-4, 10.1), c(null, 0)], ['igual', 'falta', 'igual', 'sobra', 'otro-origen', 'sin-dato']);
   // La cebolla se mueve de −9 a 10 % casi siempre: −5,1 no es que falte. Y a una que solo suele subir no se le dice que faltó por llegar lo usual.
-  assert.deepEqual([c(-5.1, 0, [-9, 10]), c(-9.1, 0, [-9, 10]), c(9.9, 0, [-9, 10]), c(-2, 0, [3, 14]), c(-5.1, 0, [3, 14])], ['igual', 'falta', 'igual', 'igual', 'falta']);
+  assert.deepEqual([c(-5.1, 0, [-9, 10]), c(-9.1, 0, [-9, 10]), c(9.9, 0, [-9, 10]), c(-2, 0, [3, 14]), c(-5.1, 0, [3, 14]), c(4, 0, [-9, 3])], ['igual', 'falta', 'igual', 'igual', 'falta', 'igual']);
 });
 
 // --- Los tubos ------------------------------------------------------------------------------------------------------------
@@ -125,6 +125,13 @@ test('entre dos semanas se mueve el dibujo y no salta a otro lugar', () => {
   assert.equal(m.hay, (55 + 51) / 2);
 });
 
+test('el nombre de un botón es lo que dice: nada se lee distinto de lo que se ve', () => {
+  const c = de4(origen()), con = { ...c, tomas: c.tomas.map((x) => ({ ...x, cerrada: x.lugar === '15' ? 1 : 0 })) }, todo = String(vistas.filas(con, '15')) + String(vistas.llegada(con, PRECIO, DOMINGO));
+  assert.doesNotMatch(todo, /<button[^>]*aria-label/);
+  const fila = [...todo.matchAll(/<button.*?<\/button>/gs)].map(([b]) => b.replace(/<svg.*?<\/svg>/gs, '').replace(/<i>.*?<\/i>/g, '').replace(/<[^>]+>/g, '')).find((b) => b.includes('Región Lima'));
+  assert.equal(fila, 'Región Lima: mandó 23t, suele mandar 40t, diferencia −17, con una vía cortada en su camino');
+});
+
 // --- Las palabras ---------------------------------------------------------------------------------------------------------
 
 const todo = (c, fecha = DOMINGO) => dice.respuesta(c, fecha).join(' ');
@@ -170,7 +177,8 @@ test('el segundo renglón pone lo que llega al lado de lo que cuesta, con una so
 test('si el precio saltó después de la última semana, el segundo renglón es del último día y no de una semana vieja', () => {
   const saltado = { ...PRECIO, reciente: { ...PRECIO.reciente, indice: 6 } };
   assert.equal(segunda(origen(), saltado), 'Llega 15\u00a0% menos que lo usual en esta época y el 30 dic el kilo costaba 2,7 veces lo de cuatro semanas antes.'); // 7,25 sobre 2,65
-  assert.match(segunda(origen(), saltado, 4), /^Llegó 8\u00a0% menos/); // mirando otra semana, es de esa semana
+  assert.equal(segunda(origen(), saltado, 4), 'Llegó 8\u00a0% menos que lo usual en esta época.'); // mirando otra semana, es de esa semana
+  assert.equal(segunda(Object.assign(origen(), { suele: { 4: [1, 14] } })), 'Llega 15\u00a0% menos y cuesta 3,0 veces lo usual en esta época.'); // −15 no es ordinario
 });
 
 test('un salto es de 25 % o más, hacia arriba o hacia abajo, y de un día posterior', () => {
@@ -231,15 +239,16 @@ test('lo que viene dice cómo le va ahora, con sus casos, y si lo que pasó se s
 
 // --- Los caminos de hoy ---------------------------------------------------------------------------------------------------
 
-const corta = (via, donde, km, desde) => ({ via, lugar: donde, km, desde, que: 'huaico' });
+const cierre = (via, donde, km, desde, mas = {}) => ({ via, lugar: donde, km, desde, que: 'huaico', puntos: 1, ...mas });
 const por = (codigo, nombre, parte, cortes = [], desvio = 'abierto') => ({ lugar: codigo, nombre, parte, cortes, desvio });
-/** De 100: Cañete 30 sin otra ruta y Arequipa 20 con ella tienen cortes; Barranca 40 no. El mismo corte de la PE-1S les toca a los dos. */
-const COMUN = corta('PE-1S', '1505', '140', '2026-12-28');
-const CAMINO = { nodo: 'abasto-papa', fecha: '2026-12-31', origenes: [por('1505', 'Cañete', 30, [COMUN], 'no-hay'), por('0401', 'Arequipa', 20, [COMUN, corta('PE-1S', '0403', '709', '2026-12-25'), { ...corta('PE-1S', '0403', '709', '2026-12-26'), que: 'derrumbe' }]), por('1502', 'Barranca', 40), por('otros', 'Otros', 10)] };
+/** De 100: Arequipa 20 con otra ruta y Cañete 30 sin ella tienen cierres; Barranca 40 no. El mismo cierre de la PE-1S les toca a los dos. «Otros» viene como en el
+ *  documento de verdad: sin cortes ni desvío. */
+const COMUN = cierre('PE-1S', '1505', '140', '2026-12-28'), LARGO = cierre('PE-1S', '0403', '709', '2026-12-25', { hasta: '780', que: '11 puntos dañados', puntos: 11 });
+const CAMINO = { nodo: 'abasto-papa', fecha: '2026-12-31', origenes: [por('0401', 'Arequipa', 20, [COMUN, LARGO]), por('1505', 'Cañete', 30, [COMUN], 'no-hay'), por('1502', 'Barranca', 40), { lugar: 'otros', parte: 10 }] };
 
-test('los cortes se cuentan por punto: el que les toca a dos orígenes y los dos daños del mismo kilómetro son uno', () => {
+test('un cierre que les toca a dos orígenes cuenta una vez, y va primero el origen que más pesa', () => {
   const x = caminos.cortadas(CAMINO);
-  assert.deepEqual([x.parte, x.sinOtra, x.puntos.length, x.anotados, x.desde], [50, 30, 2, 3, '2026-12-25']);
+  assert.deepEqual([x.parte, x.sinOtra, x.cierres.length, x.origenes.map((o) => o.nombre)], [50, 30, 2, ['Cañete', 'Arequipa']]);
   assert.equal(caminos.cortadas({ ...CAMINO, origenes: CAMINO.origenes.map((o) => ({ ...o, cortes: [] })) }), null);
   assert.equal(caminos.cortadas(null), null);
 });
@@ -276,16 +285,27 @@ test('la compuerta cierra la parte del tubo que tiene la vía cortada, cerrado o
   assert.deepEqual(con('15'), [0, 0, 100, 0, 100]); // Junín, Barranca, Cañete, otras de Lima, origen no dicho
 });
 
-test('el aviso dice cuánto, dónde y si queda otra ruta; nunca que dejó de llegar', () => {
-  const de = (cambia) => { const y = structuredClone(CAMINO); cambia(y.origenes); return caminos.aviso(caminos.cortadas(y), 'Limón').join(' '); };
-  const texto = de(() => {});
-  assert.equal(texto, 'Al 31 dic, el 50\u00a0% del limón que suele llegar a Lima tiene una vía cortada en su camino: la Panamericana Sur, en 2 puntos de Cañete y Caravelí, desde el 25 dic. El 30\u00a0% no tiene otra ruta conocida sin cortes; el resto, sí.');
-  assert.match(de((l) => { l[0].desvio = 'abierto'; }), / Hay otra ruta, sin cortes en ese reporte\.$/);
-  assert.match(de((l) => { l[1].desvio = 'cortado'; }), / Sin otra ruta conocida que no tenga cortes\.$/);
-  assert.match(de((l) => { l[1].desvio = 'no-hay'; }), / Sin otra ruta conocida\.$/);
-  assert.match(de((l) => { l[1].cortes = [corta('PE-3S', '0501', undefined, '2026-12-30')]; }), /la Panamericana Sur, en 1 punto de Cañete y la PE-3S, en 1 punto de Huamanga, desde el 28 dic/);
-  for (const frase of [texto, ...caminos.porOrigen(caminos.cortadas(CAMINO))]) assert.doesNotMatch(frase, /dej(ó|aron) de|falt|por (culpa|eso)|debid|caus/iu);
-  assert.match(caminos.porOrigen(caminos.cortadas(CAMINO))[1], /^Arequipa \(20\u00a0% de lo usual; hay otra ruta, sin cortes en ese reporte\): .*km 140.*km 709.*huaico.*km 709.*derrumbe/);
+test('el aviso dice de quién depende, qué está cerrado y si hay otra ruta; nunca que dejó de llegar', () => {
+  const de = (origenes, alimento = 'Cebolla') => caminos.aviso(caminos.cortadas({ ...CAMINO, origenes }), alimento).join(' ');
+  assert.equal(de([por('0401', 'Arequipa', 75.6, [LARGO])]), 'Tres de cada cuatro toneladas de cebolla que llegan a Lima en esta época salen de Arequipa, y la Panamericana Sur está cerrada del km 709, en Caravelí, al km 780, desde el 25 dic (MTC, 31 dic). Hay otra ruta, sin cortes en ese reporte.');
+  assert.match(de([por('2403', 'Zarumilla', 19.5, [COMUN], 'no-hay')], 'Limón'), /^Una de cada cinco toneladas de limón que llegan a Lima en esta época sale de Zarumilla, .* en el km 140, en Cañete, desde el 28 dic .* Sin otra ruta conocida\.$/);
+  assert.match(de([por('2403', 'Zarumilla', 62, [cierre('PE-3S', '0501', undefined, '2026-12-28')], 'cortado')], 'Limón'), /^El 62\u00a0% del limón que llega a Lima en esta época sale de Zarumilla, y la PE-3S está cerrada en Huamanga, .* Sin otra ruta conocida que no tenga cortes\.$/);
+  assert.match(de([por('2403', 'Zarumilla', 20, [COMUN], 'cortado'), por('2001', 'Piura', 30, [COMUN], 'no-hay')]), / Sin otra ruta conocida que no tenga cortes\.$/); // una no existe y la otra está cortada
+  const varios = de(CAMINO.origenes);
+  assert.match(varios, /^Una de cada dos .* sale de Cañete y Arequipa, y hay vías cerradas en su camino: la Panamericana Sur, en el km 140.* y la Panamericana Sur, del km 709.* El 30\u00a0% no tiene otra ruta conocida sin cortes; el resto, sí\.$/);
+  for (const frase of [varios, ...caminos.porOrigen(caminos.cortadas(CAMINO))]) assert.doesNotMatch(frase, /dej(ó|aron) de|falt|por (culpa|eso)|debid|caus|abiert|11 cortes/iu);
+  assert.match(caminos.porOrigen(caminos.cortadas(CAMINO))[1], /^Arequipa \(20\u00a0% de lo usual; hay otra ruta, sin cortes en ese reporte\): .*km 140.*huaico; PE-1S, del km 709.*11 puntos dañados\.$/);
+});
+
+test('«una de cada cinco» solo si cae cerca; si no, en %', () => {
+  const de = (parte) => caminos.aviso(caminos.cortadas({ ...CAMINO, origenes: [por('0401', 'Arequipa', parte, [COMUN])] }), 'Papa')[0].split(' ').slice(0, 4).join(' ');
+  assert.deepEqual([de(18.5), de(18.4), de(76.5), de(76.6)], ['Una de cada cinco', 'El 18\u00a0% de la papa'.split(' ').slice(0, 4).join(' '), 'Tres de cada cuatro', 'El 77\u00a0% de la papa'.split(' ').slice(0, 4).join(' ')]);
+});
+
+test('«siguió llegando» pide que ningún día haya bajado de lo que suele traer', () => {
+  const con = (valor) => caminos.sigueLlegando([{ ...SUELTOS[1] }, { ...SUELTOS[2], valor }], 'Cebolla');
+  assert.equal(con(361), 'Hasta el 30 dic siguió llegando cebolla, sin bajar de lo que suele variar.');
+  assert.deepEqual([con(1) !== '', con(0), con(null), caminos.sigueLlegando([], 'Cebolla'), caminos.sigueLlegando(undefined, 'Cebolla')], [true, '', '', '', '']);
 });
 
 test('la placa tapa su parte del tubo desde abajo, echado o en un teléfono, y el letrero le deja sitio', () => {
