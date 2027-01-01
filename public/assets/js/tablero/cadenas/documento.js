@@ -307,12 +307,32 @@ function camino(x, doc) {
   exige(l.every((o) => o.lugar !== OTROS || !(o.cortes?.length || o.restringida?.length)), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
 
+/** Cuánto aguanta cada cultivo. El límite sale de un estudio y la temperatura es una estimación. Una regla que no se sostuvo en el Perú no trae cuánto se pierde
+ *  (``pierde`` en null), y entonces tampoco trae cosechas: la cifra no entra por otro lado. */
+const ESTADOS = ['pasa', 'en el límite', 'dentro'], MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+const esPerdida = (p) => ordenados([p.mas, p.pct, p.menos, 0]);
+const conSitio = (x) => /^\d{4}$/.test(x.lugar) && Boolean(x.nombre) && num(x.valor) && num(x.usual);
+/** ``cuenta``: se pasa el límite y hay campos en esa etapa. Pasarlo fuera de etapa no daña nada. Cada cifra viene redondeada a una décima. */
+const esSitio = (x, limite) => conSitio(x) && ESTADOS.includes(x.estado) && typeof x.cuenta === 'boolean' && (!x.cuenta || x.estado === 'pasa') && Math.abs(x.valor - limite - x.sobre) < 0.11;
+const esCosecha = (c) => conSitio(c) && MES.test(c.siembra) && MES.test(c.cosecha) && c.siembra < c.cosecha && esPerdida(c) && typeof c.completa === 'boolean';
+const conEstudio = (l) => l.alimento && l.etapa && l.quePasa && l.estudio?.cita && enlaceWeb(l.estudio.url);
+const deEstosDias = (l, doc) => l.fuente?.institucion && esFecha(l.hasta) && l.hasta <= enLima(doc.generado) && dias(l.hasta, doc.datosHasta) <= VIEJO;
+function limite(l, doc) {
+  const donde = `el límite «${l.regla}»`;
+  exige(conEstudio(l), 'K13', `${donde} no dice de qué alimento, en qué etapa, qué pasa o de qué estudio sale`);
+  exige(l.lugares.every((x) => esSitio(x, l.limite)) && unicos(l.lugares.map((x) => x.lugar)), 'K13', `${donde} trae un lugar repetido, sin nombre o que dice pasarlo y no lo pasa`);
+  exige(l.lugares.length === 0 || deEstosDias(l, doc), 'K13', `${donde} no dice de quién es la temperatura, o es de hace más de dos semanas`);
+  exige(l.pierde === null ? l.cosechas.length === 0 : esPerdida(l.pierde) && l.pierde.por, 'K13', `${donde} trae cosechas sin una pérdida que se sostenga, o su rango en desorden`);
+  exige(l.cosechas.every(esCosecha), 'K13', `${donde} trae una cosecha sin su lugar, sus meses o su rango en orden`);
+}
+
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
  *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
 const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
@@ -325,6 +345,8 @@ export function revisa(doc) {
   doc.origenes.forEach((o) => origen(o, doc.nodos));
   exige(unicos(doc.caminos.map((c) => c.nodo)), 'K11', 'un nodo trae dos veces sus caminos');
   doc.caminos.forEach((c) => camino(c, doc));
+  exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
+  (doc.limites ?? []).forEach((l) => limite(l, doc));
   doc.enlaces.forEach((e) => enlace(e, nodos));
   // El que vale en un solo sentido no reparte cambios ni dibuja curvas: se aplicaría también al otro.
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia) && !e.sentido);

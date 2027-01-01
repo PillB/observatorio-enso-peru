@@ -103,9 +103,9 @@ def _otra_escala(ventana: Filas, leido: Mapping[Clave, float]) -> None:
             raise FuenteCambio(f"«{serie}» vino multiplicada por {round(veces, 3):g} en los días que ya se tenían: la fuente cambió de unidad o de escala")
 
 
-def _reescrita(ventana: Filas, cambios: list[Cambio]) -> None:
+def _reescrita(ventana: Filas, cambios: list[Cambio], reescritas: float) -> None:
     retiradas = sum(c.ahora is None for c in cambios)
-    for cuantas, tope, que in ((retiradas, RETIRADAS, "retiró"), (len(cambios) - retiradas, REESCRITAS, "corrigió")):
+    for cuantas, tope, que in ((retiradas, RETIRADAS, "retiró"), (len(cambios) - retiradas, reescritas, "corrigió")):
         if cuantas > tope * len(ventana):
             raise FuenteCambio(f"la fuente {que} {cuantas} de {len(ventana)} filas que ya se tenían; suele ser menos de {100 * tope:.0f} de cada 100")
 
@@ -120,8 +120,8 @@ def _cambios(ventana: Filas, leido: Mapping[Clave, float]) -> list[Cambio]:
     return [Cambio(k, d.valor, leido.get(k)) for k, d in sorted(ventana.items()) if k not in leido or _cambio(d.valor, leido[k])]
 
 
-def junta(historia: Filas, leido: Mapping[Clave, float], desde: date, hoy: date) -> Junta:
-    """``leido``: todo lo que la fuente dice hoy desde el día ``desde``. Lo anterior no se toca."""
+def junta(historia: Filas, leido: Mapping[Clave, float], desde: date, hoy: date, reescritas: float = REESCRITAS) -> Junta:
+    """``leido``: todo lo que la fuente dice hoy desde el día ``desde``. Lo anterior no se toca. ``reescritas`` sube solo si esa fuente rehace semanas enteras."""
     corte = desde.isoformat()
     if viejas := [k for k in leido if k.fecha < corte]:
         raise ValueError(f"se pidió desde el {corte} y vino {viejas[0]}")
@@ -129,6 +129,6 @@ def junta(historia: Filas, leido: Mapping[Clave, float], desde: date, hoy: date)
     _faltan(ventana, leido)
     _otra_escala(ventana, leido)
     cambios = _cambios(ventana, leido)
-    _reescrita(ventana, cambios)
+    _reescrita(ventana, cambios, reescritas)
     nuevas = {k: Dato(v, ventana[k].publicado if k in ventana else hoy.isoformat()) for k, v in leido.items()}
     return Junta(fijas | nuevas, len(leido.keys() - ventana.keys()), cambios)

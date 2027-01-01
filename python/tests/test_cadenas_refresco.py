@@ -47,6 +47,16 @@ def test_el_redondeo_no_es_una_correccion(historia, ahora, cambios):
     assert len(r.junta(historia, lo_mismo(historia, _0003=ahora), DESDE, HOY).cambios) == cambios
 
 
+def test_una_fuente_que_rehace_semanas_enteras_se_declara(historia):
+    """La NASA rehízo la lluvia de julio y agosto de 2026 de una vez. Quitar filas sigue sin valer."""
+    rehecha = lo_mismo(historia, **{f"p{n:04}": 11.0 for n in range(100)})
+    with pytest.raises(r.FuenteCambio, match="corrigió 100 de 100"):
+        r.junta(historia, rehecha, DESDE, HOY)
+    assert len(r.junta(historia, rehecha, DESDE, HOY, reescritas=1.0).cambios) == 100
+    with pytest.raises(r.FuenteCambio, match="retiró 6 de 100"):
+        r.junta(historia, lo_mismo(historia, **{f"p{n:04}": None for n in range(6)}), DESDE, HOY, reescritas=1.0)
+
+
 @pytest.mark.parametrize(("cuantas", "valor", "para"), [(5, None, None), (6, None, "retiró 6 de 100"), (20, 11.0, None), (21, 11.0, "corrigió 21 de 100")])
 def test_media_historia_reescrita_no_entra(historia, cuantas, valor, para):
     dice = lo_mismo(historia, **{f"_{n:04}": valor for n in range(cuantas)})

@@ -23,6 +23,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
 | `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba. `paso` es lo que ya ocurrió después de hacerse, y si quedó dentro del rango que se dibuja, el de 8 de cada 10 (`dentro`), y del de 9 de cada 10 (`dentro90`). Salirse del primero pasa 2 de cada 10 veces; salirse del segundo lo desmiente |
+| `limites` | Cuánto aguanta cada cultivo: el límite, en qué etapa, de qué estudio sale, en qué provincias se pasa (`lugares`, con el promedio de las últimas cuatro semanas enteras, hasta el domingo `hasta`) y, solo para la papa de la costa, en qué mes se vería en la cosecha (`cosechas`). Puede faltar. `cuenta` dice si hay campos en esa etapa: pasar el límite fuera de ella no daña nada. La temperatura es una estimación ([cultivos.md](cultivos.md)) |
 | `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más, y si sale de un efecto medido aquí o de un estudio |
 
 ## Qué se sabe de cada vínculo
@@ -60,6 +61,7 @@ que falta no se dibuja.
 | K10 | Lugares que no suman lo que llegó, más de 10 % sin lugar, una provincia sin su departamento, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
 | K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, un mismo cierre contado varias veces, o un corte colgado de «otros», que junta caminos distintos |
 | K12 | Un texto para la pantalla que habla del trabajo: qué falta medir, qué está en prueba, qué se cree o qué falta aprobar. Eso va en `motivo` y en [lecturas.md](lecturas.md) |
+| K13 | Un límite sin estudio o sin etapa, un lugar que dice pasarlo y no lo pasa, una temperatura de hace más de dos semanas, o cuánto se pierde en un cultivo donde eso no se sostuvo |
 
 ## Cuándo se publica un pronóstico
 
