@@ -157,7 +157,7 @@ def test_el_dibujo_entero_se_ve_sin_bajar_en_una_laptop(pagina):
     _dibujado(page)
     caja = page.locator(f"{CAJA} .vis-lienzo").bounding_box()
     assert caja["y"] + caja["height"] <= 768 and caja["width"] >= 560, caja
-    assert page.locator(f"{CAJA} .vis-tira canvas, {CAJA} .vis-tira svg").count() == 10
+    expect(page.locator(f"{CAJA} .vis-tira canvas, {CAJA} .vis-tira svg")).to_have_count(10)  # las miniaturas salen de a una
 
 
 @pytest.mark.browser

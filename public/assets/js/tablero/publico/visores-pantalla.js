@@ -25,8 +25,8 @@ const marco = () => html`<p class="vis-al"><span></span><span data-desde="2"></s
   <div class="vis-salto"><button type="button" class="vis-b" data-salta="-1">Anterior</button><select aria-label="Elija un visor">${VISORES.map((v) => html`<option value="${v.id}">${titulo(v)}</option>`)}</select><button type="button" class="vis-b" data-salta="1">Siguiente</button></div>
   <section class="vis-visor" aria-labelledby="vis-nombre">
     <div class="vis-escena"><div class="vis-lienzo"></div></div>
-    <div class="vis-falta" hidden><h3>Este visor está sin datos</h3><p></p></div>
     <div class="vis-dice"><p class="vis-quien"><strong id="vis-nombre"></strong> <span class="vis-marca"></span></p><div aria-live="polite"><h2></h2><p class="vis-bajada" data-desde="2"></p></div><p class="vis-rev" data-desde="1" hidden></p><p class="vis-tarde" data-desde="1" hidden></p></div>
+    <div class="vis-falta" hidden><h3>Este visor está sin datos</h3><p></p></div>
     <div class="vis-manos">
       <div class="vis-pasos" role="group" aria-label="Escenas"></div>
       <div class="vis-fila"><button type="button" class="vis-b vis-b1" data-hace="contar">Contar la historia</button><button type="button" class="vis-b" data-hace="pausar">Pausar</button><button type="button" class="vis-b" data-hace="presentar">Presentar</button></div>
@@ -74,7 +74,6 @@ class Pantalla {
     this.rotulos();
     caja.addEventListener('click', (ev) => this.alTocar(ev));
     $('.vis-salto select', caja).addEventListener('change', (ev) => this.elige(ev.target.value));
-    $('.vis-datos', caja).addEventListener('toggle', () => this.tablas());
     this.abre(this.escena);
     tira(caja);
     this.alCambiarDeAncho();
@@ -240,7 +239,7 @@ class Pantalla {
   tablas() {
     const d = $('.vis-datos', this.caja);
     d.hidden = !this.visor.listo || !tablas(this.visor.id).length;
-    $('div', d).innerHTML = d.open && !d.hidden ? String(dibujaTablas(this.visor.id)) : '';
+    $('div', d).innerHTML = d.hidden ? '' : String(dibujaTablas(this.visor.id));
   }
 
   // ---------- presentar y cambiar de ancho ----------

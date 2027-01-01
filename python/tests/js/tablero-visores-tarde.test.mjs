@@ -10,6 +10,7 @@ const abre = (u) => JSON.parse(readFileSync(u, 'utf8')), FIJOS = new URL('../fix
 const DATOS = abre(FIJOS);
 Object.assign(DATOS.bloques.limites, { hasta: null, estado: 'sin_dato' });
 DATOS.limites = null;
+DATOS.red.lazos.find((l) => l.de === 'ingreso' && l.a === 'mayor').en = 'tomate';
 const { pon } = await import(new URL('visores/puesto.js', JS));
 pon(DATOS, abre(new URL('assets/tablero/visores/geografia.json', PUBLICO)));
 const X = await import(new URL('publico/visores-textos.js', JS));
@@ -33,4 +34,12 @@ test('un visor sin su dato no se abre a medias: dice qué no llegó', () => {
   assert.equal(visor('loma').listo, false);
   assert.match(X.porque(visor('loma')), /^No llegó: Calor contra el límite de cada cultivo\. Volverá solo cuando llegue el dato\./);
   assert.equal(X.sello(visor('loma')).clase, 'medido');
+});
+
+test('lo que se midió en otro alimento no se cuenta como de este', () => {
+  const red = visor('red'), h = { hay: () => true, nn: 20, nl: 23 };
+  const dice = red.escenas.flatMap((s) => [s.l, s.s, s.d]).map((x) => X.T(red, x, h)).join(' ');
+  assert.match(dice, /Cuando un alimento sube/);
+  assert.doesNotMatch(dice, /llega menos papa|ya pasó/);
+  assert.equal(red.variables.find(([n]) => n === 'Papa que llega')[1], 'probar');
 });
