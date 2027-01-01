@@ -73,9 +73,10 @@ en palabras. La primera firma de cada pregunta la sigue poniendo quien valida, c
 | Qué encuentra | Qué hace |
 |---|---|
 | El rango de 80 % contuvo 65 o más de cada 100 valores en las últimas 26 semanas, y 50 o más en las últimas 8 | Renueva por 14 días |
-| Menos que eso en cualquiera de las dos, o en el año salió de 70 a 90 | Retira. Vuelve sola cuando, desde que se retiró, contuvo de 75 a 90 en 8 semanas o más |
+| Menos que eso en cualquiera de las dos, o en el año salió de 70 a 90 | Retira. Vuelve sola cuando, desde que se retiró y en sus últimas 26 semanas, contuvo de 75 a 90 en 8 o más |
+| Quedan uno o dos alimentos, o el freno dejó salir menos de 40 casos | No se juzgan juntas las 26 ni las 8 semanas: por azar se retiraría uno bueno 21 o 59 de cada 100 años. Queda el 45 de cada uno, y el año |
 | En las últimas 52 semanas el modelo no perdió menos que la regla simple, y el rango de ella sí es cierto (se mira cada 13) | Baja a la regla simple, y ahí sigue aunque se retire y vuelva. Para volver a ser el modelo, compite |
-| Un rango, de 50, 80 o 90 %, salió en el año de sus límites por más de 5 puntos | Ese rango no se dibuja |
+| Un rango, de 50, 80 o 90 %, salió en el año de sus límites por más de 5 puntos | Ese rango no se dibuja. Irse y volver no se lo perdona a los de 50 y 90 |
 | Un alimento contuvo menos de 45 en sus últimas 26 semanas, o solo se sabe qué pasó con él en menos de 4 de las últimas 8 | Ese alimento se queda sin pronóstico y deja de contar contra los otros |
 | El rango más ancho contuvo menos de 60 en 20 o más de los casos agitados en que se usa | Se quita ese rango. El resto sigue |
 | Faltan 3 de los últimos 4 sellos, o no se sabe qué pasó con ningún alimento | No renueva. La firma anterior vence sola |
@@ -92,8 +93,8 @@ cada uno.
 |---|---|---|
 | 80 (como en el examen) | 1 de 100 (0 a 11) | 100 |
 | 75 | 20 | 96 |
-| 70 | 86 | 50 |
-| 65 | 100 | 4 |
+| 70 | 86 | 58 |
+| 65 | 100 | 9 |
 | 95, demasiado ancho | 100 | 0 |
 
 * Entre paréntesis, lo que cambia si la historia hubiera sido otra: lo midió Métodos con precios inventados. Con su programa, uno que contiene 80 se retira 3 de cada 100 años; uno de 75, 28; uno de 70, 98.
@@ -102,17 +103,19 @@ cada uno.
 * Si un solo alimento contiene 30, se queda aparte 99 de cada 100 semanas y los otros cuatro siguen.
 * Un modelo que gana 7 % de verdad no baja nunca en tres años; uno que no gana nada baja siempre.
 * **Ajustar otra vez el mismo modelo cada lunes no es un modelo nuevo:** el examen se corrió así. Nuevo es otro código, otras entradas u otra lista de alimentos.
+* **Firmar otra vez el mismo modelo no borra una mala racha:** lo que hizo antes sigue contando.
 * **No es automático:** la primera firma de una pregunta, un vínculo que sube a `efecto`, ni un cambio de estos límites.
 
 **Lo que se descartó.** «Ocho semanas bajo 65 retiran la firma» era mi regla: apagaría un pronóstico bueno 43 de cada 100 años, y después de una racha así el rango volvió a contener 77. «No fue peor en las últimas 26 semanas» cambiaría dos veces
-al año entre dos modelos iguales. Y volver con 65 dejaría que uno malo entrara y saliera tres veces en dos años.
+al año entre dos modelos iguales. Volver con 65 dejaría que uno malo entrara y saliera tres veces en dos años. Contar, para volver, todo lo de después de retirarse: tras una crisis de veinte semanas, uno ya curado seguía
+apagado seis semanas más (veinte, según Métodos). Lo que se paga por mirar solo 26: uno que contiene 65 está a la vista 9 de cada 100 semanas, y no 4; uno que contiene 70, 58 y no 50.
 
 **Por qué un alimento solo no sale por una mala racha.** De 2022 a 2026, cuando un alimento había contenido menos de 45 en 8 semanas, su pronóstico **siguiente** contuvo 82 de cada 100 (32 lunes), igual que los demás lunes (80). El ancho se corrige
 solo. Lo que sí avisa es que el precio se mueva rápido, y para eso está el freno.
 
-**Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver; después de una racha mala de doce semanas, unas 35. En 5 de cada 100 semanas algún alimento queda aparte sin merecerlo.
+**Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver; después de doce semanas malas seguidas queda apagado unas 18 en total, y después de veinte, 29 (con el programa de Métodos, 24 y 36). En 5 de cada 100 semanas algún alimento queda aparte sin merecerlo.
 
-**Quién la atacó.** Métodos y Modelos buscaron cómo romperla: lo que encontraron está corregido, con una prueba por falla. Quedan dos cosas a propósito: un rango que falla siempre por el mismo lado cuenta igual que uno que falla parejo, y dos alimentos en 50
+**Quién la atacó.** Métodos y Modelos buscaron cómo romperla: lo que encontraron está corregido, con una prueba por falla. Métodos la escribió otra vez desde estas palabras, sin usar el código: las dos dijeron lo mismo en 40 400 lunes inventados. Quedan dos cosas a propósito: un rango que falla siempre por el mismo lado cuenta igual que uno que falla parejo, y dos alimentos en 50
 quedan tapados por tres en 90, aunque la pantalla da la cifra de cada uno.
 
 ### Cuándo un modelo nuevo reemplaza al que está

@@ -35,8 +35,10 @@ def de_la_red(ruta: str) -> Optional[bytes]:
     import httpx
 
     from enso.fetch import UA, ssl_context
+    from enso.red_publica import only_public
 
-    r = httpx.get(DEPOSITO + ruta, timeout=60, headers={"User-Agent": UA}, verify=ssl_context())
+    with only_public(httpx.Client(timeout=60, headers={"User-Agent": UA}, verify=ssl_context())) as cliente:
+        r = cliente.get(DEPOSITO + ruta)
     if r.status_code == 404:
         return None
     r.raise_for_status()

@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
-from typing import Callable, NamedTuple, Sequence
+from typing import Callable, NamedTuple, Optional, Sequence
 
 from . import pronostico_banco as banco
 from . import pronostico_consumo as consumo
@@ -29,6 +29,8 @@ class Cuestion(NamedTuple):
     modelos: dict[str, Modelo]
     rival: str
     medias: dict[str, tuple[str, ...]]
+    #: De un alimento, por qué no se puede pronosticar ese lunes, o vacío.
+    falta: Callable[[Vista, str, str], str] = Vista.atraso
 
 
 def _del_mercado(grupo: str) -> Cuestion:
@@ -43,7 +45,7 @@ def _lee(archivo: str, series: set[str], carpeta: Path, uso: Uso) -> Tabla:
 
 CUESTIONES = {**{g: _del_mercado(g) for g in ARCHIVOS},
               consumo.CONSUMO: Cuestion(tuple(consumo.ARCHIVOS.values()), consumo.pregunta(), consumo.tabla, {**consumo.simples(), **consumo.modelos()}, "ultimo-dia",
-                                        consumo.medias())}
+                                        consumo.medias(), consumo.falta)}
 
 
 def pregunta(grupo: str) -> Pregunta:
@@ -54,19 +56,33 @@ def tabla(carpeta: Path, grupo: str, uso: Uso) -> Tabla:
     return CUESTIONES[grupo].lee(carpeta, uso)
 
 
-def al_dia(vista: Vista, p: Pregunta) -> None:
-    """Un pronóstico que parte de un precio de hace dos semanas no es de esta semana, aunque salga."""
-    for serie, lugar in p.objetivos:
-        if (sabido := vista.ultimo_dia(serie, lugar)) < vista.origen - timedelta(weeks=1):
-            raise DatosNoSirven(f"lo último que se sabe de {serie} es del {sabido}: la fuente viene atrasada")
+def faltan(vista: Vista, grupo: str) -> dict[str, str]:
+    """serie → por qué ese lunes no se pronostica. Una no se lleva a las demás: solo se niega si faltan todas."""
+    cual = CUESTIONES[grupo]
+    motivos = {serie: motivo for serie, lugar in cual.pregunta.objetivos if (motivo := cual.falta(vista, serie, lugar))}
+    if len(motivos) == len(cual.pregunta.objetivos):
+        raise DatosNoSirven(next(iter(motivos.values())))
+    return motivos
 
 
-def _sueltos_y_medias(t: Tabla, cual: Cuestion, lunes: Sequence[date], nombres: Sequence[str], procesos: int) -> banco.Corrida:
+def _los_que_hay(t: Tabla, grupo: str, modelos: dict[str, Modelo], c: banco.Corrida) -> banco.Corrida:
+    """Los lunes en que un modelo calló porque faltaba parte de los alimentos, repetidos con los otros. Si faltan todos, callado queda."""
+    for origen in sorted({f.origen for f in c.fallas}):
+        try:
+            sin = faltan(t.vista(origen), grupo)
+        except DatosNoSirven:
+            continue
+        c = banco.sin_los_que_faltan(c, t, origen, modelos, sin) if sin else c
+    return c
+
+
+def _sueltos_y_medias(t: Tabla, grupo: str, lunes: Sequence[date], nombres: Sequence[str], procesos: int) -> banco.Corrida:
     """Los modelos que hacen falta para esos nombres, y las medias que se piden."""
+    cual = CUESTIONES[grupo]
     sueltos = [n.removesuffix(banco.CORRIGE) for n in (cual.rival, *nombres)]
     medias = {n: cual.medias[n] for n in dict.fromkeys(sueltos) if n in cual.medias}
-    corren = dict.fromkeys(m for n in sueltos for m in medias.get(n, (n,)))
-    c = banco.repite(t, {n: cual.modelos[n] for n in corren}, lunes, cual.pregunta, procesos)
+    corren = {m: cual.modelos[m] for n in sueltos for m in medias.get(n, (n,))}
+    c = _los_que_hay(t, grupo, corren, banco.repite(t, corren, lunes, cual.pregunta, procesos))
     for nombre, cuales in medias.items():
         c = banco.promedia(c, nombre, cuales)
     return c
@@ -77,18 +93,20 @@ def corrida(t: Tabla, grupo: str, desde: date, hasta: date, nombres: Sequence[st
     solo, los de siempre dan su ancho. Donde una no respondió va la del rival, y la falla queda contada."""
     cual, corrige = CUESTIONES[grupo], any(n.endswith(banco.CORRIGE) for n in nombres)
     lunes = banco.origenes(banco.PREVIO if corrige else desde - CAMBIOS * timedelta(weeks=1), hasta)
-    c = banco.suple(_sueltos_y_medias(t, cual, lunes, nombres, procesos), cual.rival)
+    c = banco.suple(_sueltos_y_medias(t, grupo, lunes, nombres, procesos), cual.rival)
     return banco.une(c, que_corrige(c, t)) if corrige else c
 
 
-def responden(c: banco.Corrida, grupo: str) -> banco.Corrida:
-    """La misma, si todas respondieron el último lunes. Lo que se publica o se sella no se suple."""
-    if hoy := [f for f in c.fallas if f.origen == c.origenes[-1]]:
-        raise DatosNoSirven(f"{grupo}, {c.origenes[-1]}: {hoy[0].motivo}")
-    return c
+def responden(t: Tabla, c: banco.Corrida, grupo: str, piden: Sequence[str]) -> banco.Corrida:
+    """Lo que de verdad se respondió el último lunes, que es lo que se publica o se sella: sin los alimentos que faltan y sin las reglas que callaron, aunque en la
+    corrida lleven el número de otra. Si calló una de las que ``piden``, no hay respuesta."""
+    sin, callaron = faltan(t.vista(c.origenes[-1]), grupo), {f.modelo: f.motivo for f in c.fallas if f.origen == c.origenes[-1]}
+    if mudas := [m for m in piden if m in callaron]:
+        raise DatosNoSirven(f"{grupo}, {c.origenes[-1]}: {callaron[mudas[0]]}")
+    return banco.solo(c, [m for m in c.modelos if m not in callaron], [serie for serie, _ in c.pregunta.objetivos if serie not in sin])
 
 
-def corridas(t: Tabla, grupo: str, origen: date, nombres: Sequence[str], procesos: int = 1) -> banco.Corrida:
-    """Hasta hoy, y solo si hoy se puede: la fuente al día y todas las reglas con respuesta."""
-    al_dia(t.vista(origen), CUESTIONES[grupo].pregunta)
-    return responden(corrida(t, grupo, origen, origen, nombres, procesos), grupo)
+def corridas(t: Tabla, grupo: str, origen: date, nombres: Sequence[str], procesos: int = 1, piden: Optional[Sequence[str]] = None) -> banco.Corrida:
+    """Hasta hoy, y solo si hoy se puede. ``piden``: las reglas sin las que no sirve, que si no se dice son todas."""
+    faltan(t.vista(origen), grupo)
+    return responden(t, corrida(t, grupo, origen, origen, nombres, procesos), grupo, nombres if piden is None else piden)

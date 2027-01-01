@@ -4,22 +4,27 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 import re
 import shutil
+import subprocess
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
+from enso.cadenas import cultivos_casos as casos  # noqa: E402
 from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_pantalla as pantalla  # noqa: E402
 from enso.cadenas.datos_base import Fila  # noqa: E402
+from enso.cadenas.documento import REVISION  # noqa: E402
 
 JUEVES = date(2026, 12, 31)
 
@@ -213,3 +218,90 @@ def test_lo_que_se_lee_en_pantalla_no_habla_de_nuestro_trabajo(carpeta):
     de_trabajo = re.compile(r"le[ií]d[oa]|probar|prueba|regla|sin dato|no se pudo", re.I)
     for x in pantalla.arma(carpeta, JUEVES):
         assert not [t for k in ("etapa", "quePasa", "enElPeru", "cuidado") if (t := de_trabajo.search(x[k]))], x["regla"]
+
+
+# --- once años seguidos ---------------------------------------------------------------------------------------------------------
+
+#: 2018 a 2026 otra vez, a continuación: 417 semanas después. Los años que vienen no se conocen, y estos traen un Niño, años frescos y uno usual.
+OTRA_VEZ = timedelta(weeks=417)
+REVISA = """import { readFileSync } from 'node:fs'; const { revisa } = await import(process.argv[1]);
+const nodo = { id: 'calor', nombre: 'Calor', unidad: '°C', lugar: 'la costa', grupo: 'clima', fuente: null, hoy: { valor: null, motivo: 'no viene al caso' }, serie: [] };
+const listas = Object.fromEntries(['origenes', 'caminos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas'].map((l) => [l, []]));
+for (const { dia, hasta, limites } of JSON.parse(readFileSync(0, 'utf8'))) {
+  try { revisa({ schema: 'tablero-cadenas/1', demo: false, examen: null, generado: `${dia}T15:00:00Z`, datosHasta: hasta, nodos: [nodo], ...listas, limites }); } catch (e) { console.log(dia, e.message); }
+}"""
+
+
+#: Cada tres meses, de 2020 a 2030.
+CORTES = [date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 10)]
+
+
+@pytest.fixture(scope="module")
+def con_firma(tmp_path_factory):
+    """La de los tres casos la pone quien valida. Aquí va una de mentira, para probar el camino entero."""
+    ruta = tmp_path_factory.mktemp("firma") / casos.FIRMA.name
+    ruta.write_text('{"firma": "la prueba", "hecha": "2027-01-01"}', encoding="utf-8")
+    antes = casos.lee(ruta)
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(casos, "lee", lambda: antes)
+        yield
+
+
+@pytest.fixture(scope="module")
+def once_anios(carpeta, con_firma, tmp_path_factory):
+    """Lo que la ronda armaría en cada corte, con los tres casos."""
+    d = shutil.copytree(carpeta, tmp_path_factory.mktemp("once") / "datos")
+    for nombre in pantalla.TEMPERATURA:
+        filas = list(pantalla.filas(d, nombre))
+        corridas = [{**x, **{k: (date.fromisoformat(x[k]) + OTRA_VEZ).isoformat() for k in ("fecha", "publicado")}} for x in filas]
+        with gzip.open(d / nombre, "wt", encoding="utf-8", newline="") as g:
+            w = csv.DictWriter(g, Fila._fields, lineterminator="\n")
+            w.writeheader()
+            w.writerows(filas + corridas)
+    return {corte: pantalla.arma(d, corte) for corte in CORTES}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="la revisión de la página corre en Node")
+def test_la_pagina_acepta_los_limites_de_cualquier_anio(once_anios):
+    """Un año fresco después de uno caliente detenía la página entera: la cuenta daba más cosecha que lo usual, y la revisión solo admite pérdidas."""
+    docs = [{"dia": (c + timedelta(days=1)).isoformat(), "hasta": c.isoformat(), "limites": x} for c, x in once_anios.items()]
+    r = subprocess.run(["node", "--input-type=module", "-e", REVISA, REVISION.as_uri()], input=json.dumps(docs), capture_output=True, text=True, timeout=60, check=True)
+    assert r.stdout.splitlines() == []
+
+
+def _de_abril(lista):
+    """Año → % de la papa que Lima sembró en abril, con su etapa ya completa."""
+    return {c["siembra"][:4]: c["pct"] for c in _de(lista, "papa-noche")["cosechas"] if (c["lugar"], c["siembra"][5:], c["completa"]) == ("1501", "04", True)}
+
+
+def test_en_once_anios_hay_cosechas_con_perdida_y_sin_ella(once_anios):
+    """Para que la de arriba pruebe algo: la papa de Lima pierde en los años calientes, y en los frescos sale 0."""
+    sale = {a: pct for lista in once_anios.values() for a, pct in _de_abril(lista).items()}
+    assert max(sale[a] for a in ("2023", "2026")) < -15
+    assert {sale[a] for a in ("2021", "2022", "2024", "2029", "2030")} == {0}
+
+
+def _empezadas(lista):
+    """De cuántas cosechas de los tres casos ya pasó alguna semana."""
+    hasta, tres = _de(lista, "papa-noche")["hasta"], _de(lista, "papa-noche")["casos"]["cosechas"]
+    return sum(c["desde"] <= hasta for c in tres), len(tres)
+
+
+def test_los_tres_casos_de_once_anios_traen_cosechas_sin_empezar_y_a_medias(once_anios):
+    """Para que la revisión de la página vea las dos clases. Nunca falta qué decir: siempre hay algo que se cosecha de ahí a un año."""
+    a_medias, todas = zip(*map(_empezadas, once_anios.values()))
+    assert 0 < sum(a_medias) < sum(todas) and min(todas) > 0
+    assert all(_de(lista, r.regla)["casos"] for lista in once_anios.values() for r in lim.reglas() if r.se_calcula)
+
+
+def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):
+    """La última de la papa de julio de 2026 empieza el 7 de setiembre y se lee cuando pasa su domingo. Con ella, la cosecha deja de estar en los tres casos."""
+    def de_julio(corte):
+        return [x["lugar"] for x in _de(pantalla.arma(carpeta, corte), "papa-noche")["casos"]["cosechas"] if x["siembra"] == "2026-07"]
+    assert len(de_julio(date(2026, 9, 11))) == 9 and de_julio(date(2026, 9, 14)) == []
+
+
+def test_sin_la_firma_de_quien_valida_la_lista_sale_igual_y_sin_los_tres_casos(carpeta, con_firma, monkeypatch, tmp_path):
+    con, sin = pantalla.arma(carpeta, JUEVES), casos.lee()._replace(firma=None)
+    monkeypatch.setattr(casos, "lee", lambda: sin)
+    assert pantalla.arma(carpeta, JUEVES) == [{k: v for k, v in x.items() if k != "casos"} for x in con]

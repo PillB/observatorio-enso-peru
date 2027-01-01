@@ -138,10 +138,11 @@ def perdida(r: Regla, sobre: float) -> tuple[float, float, float] | None:
 
 
 def contra_lo_usual(r: Regla, valor: float, lo_usual: float) -> tuple[float, float, float] | None:
-    """Lo mismo, en % de la cosecha de un año normal. Donde lo usual ya pasa el límite, esa parte no es nueva y se descuenta."""
+    """Lo mismo, en % de la cosecha de un año normal. Donde lo usual ya pasa el límite, esa parte no es nueva y se descuenta.
+    Con noches más frescas que lo usual es 0: la regla dice cuánto quita el calor, y nadie probó que un año fresco dé más."""
     if not (hoy := perdida(r, valor - r.limite)):
         return None
-    return tuple(100 * (100 + h) / (100 + u) - 100 for h, u in zip(hoy, perdida(r, lo_usual - r.limite)))
+    return tuple(min(0.0, 100 * (100 + h) / (100 + u) - 100) for h, u in zip(hoy, perdida(r, lo_usual - r.limite)))
 
 
 def _al_menos(r: Regla, valor: float) -> bool:
@@ -275,11 +276,23 @@ class Cosecha(NamedTuple):
     vista_hasta: str
 
 
+def _etapa(r: Regla, mes: str) -> tuple[date, date]:
+    """De lo que se siembra ese mes, contado desde el día 15."""
+    siembra = date.fromisoformat(f"{mes}-15")
+    return siembra + r.desde * SEMANA, siembra + r.hasta * SEMANA
+
+
+def semanas_de(r: Regla, mes: str) -> list[date]:
+    """Los lunes de las semanas en que lo sembrado ese mes está en la etapa que el calor daña."""
+    desde, _ = _etapa(r, mes)
+    return [desde - timedelta(days=desde.weekday()) + i * SEMANA for i in range(r.hasta - r.desde + 1)]
+
+
 def _siembra(t: Semanal, normales: Usuales, siembra: Mapping[int, float], r: Regla, lugar: str, mes: str) -> Cosecha | None:
-    anio, m = int(mes[:4]), int(mes[5:])
+    m = int(mes[5:])
     campos, x = serie_de(t, r, lugar)
-    desde, hasta = (date(anio, m, 15) + n * SEMANA for n in (r.desde, r.hasta))
-    lunes = [desde - timedelta(days=desde.weekday()) + i * SEMANA for i in range(r.hasta - r.desde + 1)]
+    desde, hasta = _etapa(r, mes)
+    lunes = semanas_de(r, mes)
     vistas = [d for d in lunes if d in x]
     if not vistas or not siembra.get(m):
         return None

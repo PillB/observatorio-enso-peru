@@ -74,6 +74,13 @@ class Vista:
         semana, dia = np.argwhere(np.isfinite(self.dias(serie, lugar)))[-1]
         return lunes_de(self.primera + int(semana)) + timedelta(days=int(dia))
 
+    def atraso(self, serie: str, lugar: str) -> str:
+        """Por qué no se puede partir de esa serie, o vacío. Un pronóstico que parte de un precio de hace dos semanas no es de esta semana, aunque salga."""
+        if (serie, lugar) not in self._cubos:
+            return f"de {serie} no se sabe nada"
+        sabido = self.ultimo_dia(serie, lugar)
+        return "" if sabido >= self.origen - timedelta(weeks=1) else f"lo último que se sabe de {serie} es del {sabido}: la fuente viene atrasada"
+
     def de(self, serie: str, lugar: str) -> np.ndarray:
         """La historia por semana, junta con la regla de su grupo (``series.py``)."""
         return regla_de(serie).junta(self.dias(serie, lugar), None)
@@ -137,6 +144,25 @@ class Tabla:
         if hasta <= self.primera:
             raise DatosNoSirven(f"el {origen} es anterior a los datos, que empiezan el {lunes_de(self.primera)}")
         return Vista(origen, self.primera, self._cubos(np.flatnonzero((self.publicado < hoy) & (self.dia < hoy)), hasta))
+
+    def solo_de(self, claves: Sequence[tuple[str, str]]) -> Tabla:
+        """La misma tabla con esas series y nada más, para no cargar las otras donde no se miran."""
+        otra, numero = copy(self), np.full(len(self.claves), -1)
+        otra.claves = sorted(claves)
+        numero[[self.claves.index(c) for c in otra.claves]] = np.arange(len(otra.claves))
+        van = numero[self.clave] >= 0
+        for columna in ("dia", "valor", "publicado"):
+            setattr(otra, columna, getattr(self, columna)[van])
+        otra.clave = numero[self.clave[van]]
+        return otra
+
+    def girada(self, cuales: Callable[[str], bool], pasos: int = 1) -> Tabla:
+        """La misma tabla con cada una de esas series puesta donde iba otra de ellas. Si un modelo mejora igual con la de otro alimento, lo que le servía no era la suya."""
+        suyas = [k for k, (serie, _) in enumerate(self.claves) if cuales(serie)]
+        otra, donde = copy(self), np.arange(len(self.claves))
+        donde[suyas] = np.roll(suyas, pasos)
+        otra.clave = donde[self.clave]
+        return otra
 
     def sabida(self, origen: date) -> Tabla:
         """La tabla que se tenía al empezar ese lunes, para poner las notas que se habrían puesto entonces."""

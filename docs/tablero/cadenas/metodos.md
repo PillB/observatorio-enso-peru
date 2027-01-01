@@ -147,19 +147,21 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 | **10 % más barato, o más** | **5** (4 a 6) | 2,4 |
 | 10 % más caro, o más | 2 (1 a 3) | 2,2 |
 
-* **La frase:** «En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.» No dice nada del limón.
+* **La frase:** «En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, había bajado en 2 y había subido en 2.» No dice nada del limón.
 * **En 2026, abierto una vez,** hubo 9 alzas: más barato en 3,3 de 10 y más caro en 2,0, dentro de lo escrito antes.
 * **Cuánto tarda en volver a lo normal no va a la pantalla.** Hasta 2025 habían vuelto 4,3 de 10 a las dos semanas; en 2026, 1 de 10.
 
 **4. La lluvia en la costa de Piura y el limón de setiembre. `asociacion`.** En 2017 y 2023 el limón faltó dos veces: en marzo, por el camino, y otra vez en agosto y setiembre. Para ver si era casualidad se usó la cosecha mensual del país, que el Banco Central publica desde 2007, en dos años lluviosos sin mirar, 2008 y 2012: agosto y setiembre dieron 51 % menos que mayo a julio, contra 29 % menos en los 15 años secos. La regla pedía 20 puntos de diferencia y salieron 22.
 
-* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje.
+* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje. Y al lado: «En esos cuatro años faltó de 22 a 64 %. De los otros 16, solo en 2013 faltó tanto: 28 %.»
 * **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve».
+* **En 2017 el limón ya venía bajo antes de la lluvia:** 23 % menos en diciembre de 2016 y 25 % en enero, contra los años de al lado. La cuenta no cambia, porque compara agosto y setiembre con mayo a julio del mismo año. Pero no todo lo que faltó en 2017 se lo llevó la lluvia.
 * **¿Lluvia o calor? Apunta a la lluvia, y no alcanza a probarlo.** Con las dos puestas a la vez, de 2007 a 2023, la caída va con la lluvia (0,36; la regla pedía 0,4) y nada con el calor (0,02). Los tres años calientes y secos, 1997, 2014 y 2015, dieron más limón que los de al lado. Lo midió Cultivos. Sigue siendo una asociación.
 * **La apuesta, escrita el 1 de enero de 2027.** Si de enero a abril de 2027 caen 400 mm o más en Sullana (satélite IMERG), en agosto y setiembre llegará a Lima 20 % menos limón por día, o más, que de mayo a julio. La señal se sabe a mediados de mayo. Si llueve menos, no corre; si llueve y no cae, falló y se dice.
 * **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 1998 a 2025 esos dos meses no pasaron de 27. Si el limón falta antes, mayo a julio ya vendrá bajo
-  y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a octubre, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y **no cuenta como la quinta vez**.
-  De 2020 a 2026 solo la habría cumplido 2023. En la cosecha del país, que empieza en 2007, también la habrían cumplido 2 de 15 años secos: tener dos medidas hace más fácil acertar por suerte.
+  y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a agosto, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón
+  faltó antes de lo que dice la frase, **no cuenta como la quinta vez** y no va a la pantalla. Solo corre si se pasan los 400 mm. Quien valida la firmó con un cambio, antes de cualquier dato de 2027:
+  setiembre y octubre quedaron fuera, porque esa falta ya la mira la primera. Así, de 2020 a 2026 no la habría cumplido ningún año, y en la cosecha del país, de 2009 a 2026, la cumplen 2017 y uno seco, 2009.
 * **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
 
 ### Las que quedan cerradas
@@ -179,3 +181,120 @@ No se reabren sin un dato nuevo, y la pregunta se escribe otra vez antes de mira
 **La respuesta para la pantalla.** Lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir. Lo que sí se repite cada año es fin de año, y ya está dentro de «lo usual».
 
 **Lo que se paga.** Los tamaños valen para un efecto igual en todos los casos. La escasez se mide con la misma vara de la pantalla y eso deja fuera 2019 a 2022: se repite con esos años como segundo camino. Y 2026 no está del todo cerrado para ella: quien valida ya lo usó para juzgar pronósticos de toneladas.
+
+## 6. Si llega menos, ¿cuánto sube el precio?
+
+Es la unión que le falta al dibujo: de lo que manda cada origen al precio. Estaba cerrada porque, cuando el precio sube, también se manda más, y no hay una causa de afuera que separe las dos cosas.
+Se reabre con otra pregunta: **cuánto sube, por lo menos**. Casi todo lo que enreda la cuenta la achica, así que da un piso. Programas: [`menos_llega.py`](../../../python/enso/cadenas/menos_llega.py) y
+[`menos_llega_corrige.py`](../../../python/enso/cadenas/menos_llega_corrige.py).
+
+**Escrito el 1 de enero de 2027, antes de juntar una sola tonelada con un precio.** El resultado irá debajo, salga lo que salga.
+
+| Qué | Definición |
+|---|---|
+| La cifra | Cuánto sube el precio al por mayor en una semana en que llega 10 % menos. Promedio de papa, cebolla, limón, tomate y zanahoria, con el mismo peso |
+| Lo que llega | Toneladas de la semana contra el promedio de las cuatro de antes, en logaritmo. Más de la mitad menos, o más del doble, cuenta como la mitad o el doble |
+| El precio | Media de lunes a sábado contra la semana anterior, en logaritmo |
+| Lo que se descuenta | Las cuatro semanas anteriores de las dos cosas, qué tan lejos está el precio de su promedio de 26 semanas, el mes de cada alimento, y lo que llegó de los otros cuatro |
+| Semanas | De 2019 a 2025, sin la cuarentena de 2020, Navidad, Año Nuevo, Fiestas Patrias ni Semana Santa. **2026 queda cerrado:** lo abre quien valida, una vez |
+| El rango | El más ancho entre sortear bloques de 4, 8 y 13 semanas, y sacar una campaña cada vez |
+
+**Tres caminos.** Por semana; por día, porque la carga de esta noche salió ayer y no responde al precio de hoy; y por semana quitando lo que les pasó a los cinco a la vez.
+**Y una corregida:** se busca cuánto responden los orígenes al precio, que es la respuesta con la que lo de un origen deja de tener que ver con lo de otro
+([instrumentos granulares, versión robusta](https://arxiv.org/html/2304.01273v3)). Lo que se publica es **el más bajo** de los tres bordes de abajo y la corregida.
+
+**Lo que la haría caer, decidido antes**
+
+| | Qué se pide |
+|---|---|
+| Casos | 8 faltas separadas de 10 % o más, por alimento |
+| El precio de antes | No sube la semana anterior: menos de un tercio de la cifra. Si falla, la palabra baja a `asociacion` |
+| Lo que no debería moverse | El precio de los otros cuatro: menos de un tercio. Si falla, `asociacion` |
+| El azar | Correr los precios medio año o más: p menor que 0,05 entre 11 preguntas |
+| Sin cada cosa | No baja de la mitad sin cada alimento, sin cada campaña, con limón y tomate solos, sin las semanas de falta general, ni con el origen mayor aparte. Sin paros ni vías cortadas, no baja más de un tercio |
+| El mínimo | 2 % o más. Con menos, una noticia que hace esperar a los que guardan basta para inventarlo |
+
+**Probada en mundos inventados.** En 420 sin ningún efecto no publicó nada. En 480 con efecto nunca dijo más que la verdad: donde es 5,5 % dice «4 % o más».
+
+**Lo que se paga: calla de más.** Si los orígenes responden rápido al precio, o el efecto es de 2 a 3 %, saldrá «no se ve» aunque exista. Y «no se ve» no es «no sube».
+Tampoco es un valor del medio: no dibuja una curva ni se suma con otras causas.
+
+**Por qué un especialista la rechazaría.** «Precio contra cantidad es el error de primer curso.» Lo es si se vende como la cifra exacta. Aquí va como piso, cada cosa que lo enreda se probó,
+y las dos que lo exageran tienen su prueba: el que guarda, con limón y tomate solos y con la corregida; el anuncio de un paro, sin esas semanas y con los otros frescos.
+
+### Qué salió: «no se ve»
+
+Abierta una vez, el 1 de enero de 2027. Quien valida la repitió con otro programa.
+
+| | Cuánto sube esa semana |
+|---|---|
+| La cuenta simple | 2,2 % (0,6 a 3,8), p 0,003 |
+| Por día | 3,0 (1,5 a 4,6) |
+| Sin lo de los cinco a la vez | 2,1 (0,6 a 3,6) |
+| La corregida | 11,7 (−16,9 a 15,4): no dice nada |
+| **El más bajo** | **0,6. Se pedía 2** |
+
+Pasó todo lo demás, y por el mínimo escrito antes no se publica. La zanahoria sola da 5,7; sin ella, 1,3.
+
+**Por qué, mirado después.** El precio tarda unos cinco días en subir, así que el promedio de esa misma semana agarra solo una parte. A la semana siguiente, en los cinco, está 6,8 % más arriba (4,1 a 9,5). Eso se vio
+mirando: no prueba nada en estos cinco, y dio la pregunta que sigue.
+
+## 7. Una semana después de que llega menos, ¿cuánto más arriba está el precio?
+
+**Escrito el 1 de enero de 2027, antes de juntar las toneladas y los precios de estas verduras.** El resultado irá debajo, salga lo que salga. Programa: [`menos_llega_semana.py`](../../../python/enso/cadenas/menos_llega_semana.py).
+
+| Qué | Definición |
+|---|---|
+| Cuáles | 25 verduras que no son los cinco: las de la cuenta de las alzas que llegan nueve de cada diez días o más. Todas pesan igual |
+| La cifra | El precio al por mayor de la semana siguiente contra el de la semana anterior a la falta, por cada 10 % menos que llega |
+| Lo que se descuenta | Lo de la sección 6, y cómo cerró la semana de antes |
+| Lo que se publica | El más bajo de tres bordes de abajo: la simple; la que empuja solo lo que llegó lunes y martes, que salió sin saber el precio; y la simple sin lo que les pasó a todas |
+| El rango | El más ancho entre bloques de semanas, quitar una campaña cada vez y las diferencias entre verduras |
+
+**Lo que la haría caer, y con una basta.** El precio cambió en las dos semanas de antes, o cambió el de las otras 24: en los dos casos, menos de un tercio de la cifra y con un rango que dejaría ver ese tercio. Menos de la
+mitad sin una campaña, sin las semanas de falta general, con la verdura del medio, pesando por toneladas, solo con las semanas de menos, con las 17 que no se guardan, o con las 6 que se pasan en la planta. Menos de dos
+tercios sin paros ni vías cortadas. Un azar de más de 0,05 entre 12. O un piso de menos de 2 %.
+
+**La palabra no pasa de `asociacion`.** Una noticia grande que suba el precio y haga esperar a los que mandan da lo mismo sin que falte nada: en mundos inventados, 34 de 36 veces. Con enredos más chicos, 0 de 108.
+Y la lechuga no se guarda en un almacén, pero espera en la tierra. Haría falta una causa de afuera, como una vía cortada.
+
+**Qué no se dirá.** Que el precio baja cuando vuelve la comida, salvo que se vea: se mide cuánto pesa la falta vieja a las cuatro semanas contra la primera, y todo su rango tiene que quedar debajo de la mitad. En los cinco
+fue 0,54, y se sabía al poner esa raya. Y la cifra no se suma al pronóstico del precio, que ya parte del último.
+
+**Los aceleradores.** Cuatro, y solo si la cifra pasa: que ya viniera faltando, lo que falta contra lo que sobra, que falten nueve o más a la vez, y lo que no se guarda contra lo que se guarda.
+
+### Qué salió: suele subir
+
+Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con otro programa y abrió 2026 una sola vez.
+
+| | Cuánto más arriba a la semana siguiente |
+|---|---|
+| **La cuenta simple** | **4,6 % (3,2 a 6,0)**, p 0,003. Con el otro programa, 4,4 (3,0 a 5,8) |
+| Solo con las semanas de menos | 3,5, la más baja de las que tenían que aguantar |
+| Las dos semanas de antes | 0,5 (−0,5 a 1,6) |
+| El precio de las otras 24 | −0,1 (−0,3 a 0,2) |
+| El precio de otra verdura, al azar | de −0,4 a 0,4 en 20 vueltas |
+| **Enero a octubre de 2026** | **4,3.** Se escribió antes que caería entre 1,1 y 8,1 |
+
+**Las dos frases firmadas, y van juntas** ([`menos-llega.json`](../../../python/enso/data/cadenas/menos-llega.json)):
+
+* «En promedio de otras 25 verduras, cuando una semana llega a Lima 10 % menos, a la semana siguiente el precio al por mayor suele estar 3 % o más por encima del de antes de la falta.» «Otras» importa: al lado de la papa o el
+  limón, sin esa palabra se leería como si fuera de ellos.
+* «Si después vuelve a llegar lo de siempre, a las cuatro semanas esa alza ya no se nota.» La falta vieja pesa 3,2, 2,3, 1,1 y 0,1 a una, dos, tres y cuatro semanas. Nunca sola, y nunca al lado del limón.
+
+**Dos cosas que no se dicen, porque 2026 cayó fuera de lo escrito antes:**
+
+| | 2019 a 2025 | Tenía que caer entre | 2026 |
+|---|---|---|---|
+| Que sube más en lo que no se guarda (5,9 %) que en lo que se guarda (1,9 %) | 3,9 (1,7 a 6,2) de diferencia | 1,6 y 5,0 | 5,1 |
+| La cifra de los cinco del tablero | 6,5 | 2,1 y 10,9 | 13,3 |
+
+Las dos fallaron por arriba, y la primera por una décima. El límite estaba escrito: no se mueve después de ver. La de lo que se guarda se vuelve a preguntar con 2027, pidiendo solo 1,6 o más. En los cinco, 2026 no se
+parece a ningún año de antes, sobre todo la papa y la zanahoria: lo que se midió hasta 2025 se queda corto.
+
+**Los otros tres aceleradores no se ven:** que ya viniera faltando (0,2, entre −1,6 y 1,9), lo que falta contra lo que sobra (−0,8, entre −2,2 y 0,5), y que falten muchas a la vez (−0,9, entre −1,7 y 0,0).
+
+**Lo que no queda limpio.** Día por día, el precio sube 2,0 el día que falta y 0,7 el siguiente. Pero ya venía subiendo 0,4 tres días antes (0,1 a 0,7) y 0,7 el día anterior (−0,2 a 1,6): es lo que se vería si alguien ya sabía
+que venía poco. Es otra razón para no decir «efecto».
+
+**Lo que se paga.** 2026 queda gastado para esta pregunta. Y es un promedio de 25: van de 0,1 (camote) a 12,4 (apio), y la cifra de una sola no se publica.
