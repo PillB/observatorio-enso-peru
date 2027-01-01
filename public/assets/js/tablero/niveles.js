@@ -101,6 +101,9 @@ export function explica(capa, rango) {
   return { titulo: `${s.titulo}: ${PALABRA[rango].toLowerCase()}`, lineas: [['Qué dice', s.que[rango]], ...siempre(s)] };
 }
 
+/** ¿Se sabe qué quiere decir esa capa? */
+export const seExplica = (capa) => Boolean(SENTIDO[capa] || JUNTAS[capa]);
+
 /** Lo mismo para una cifra sin nivel: ahí no hay un color del equipo que explicar. */
 export function explicaCifra(capa) {
   const s = SENTIDO[capa];

@@ -97,7 +97,7 @@ export function tablaMedidas({ docs: { interno }, t }) {
 
 export function tablaPeligros(peligros) {
   const provisional = peligros.some((x) => x.origen === 'provisional');
-  return html`${provisional ? html`<p>El orden es un criterio del equipo, no una lista oficial.</p>` : ''}
+  return html`${provisional ? html`<p data-desde="3">El orden es un criterio del equipo, no una lista oficial.</p>` : ''}
     ${tabla(['Peligro', 'Qué dicen hoy las instituciones', 'Visto en el entorno de una sede', 'Qué viene'],
     peligros.map((x) => fila(`${x.orden}. ${x.nombre}`, html`${chip(x.ahora.chip, x.ahora.palabra)} ${x.ahora.texto}`, x.propio, x.viene)))}`;
 }

@@ -48,7 +48,7 @@ const DICE = {
   riesgo: (c, doc) => enRiesgo(doc),
   precio: (c, doc) => [enLugar(c, doc), html`${paso(c, doc)}. El precio mayorista subió ${pct(c.mayorista).slice(1)}.${delDia(doc, c.departamento)}${juicio(doc, c.departamento)}`],
   carne: (c, doc) => [enLugar(c, doc), html`${esDelMes(doc) ? html`De ${soles(c.de)} a ${soles(c.a)} por kilo, promedio ${dice(doc).frente}. El ${fechaCorta(c.hasta[0])} costaba ${soles(c.hasta[1])}` : paso(c, doc)}.${c.otros.length ? html` También sube ${esDelMes(doc) ? 20 : 10}\u00a0% o más en ${otros(c)}.` : ''}${juicio(doc, c.departamento)}`],
-  mayor: (c, doc) => [html`${comparar(vistaDe(c), '', c.alimento)} al por mayor en Lima: ${dice(doc).variacion}`, html`De ${soles(c.de)} a ${soles(c.a)} por kilo, al ${fechaCorta(doc.mayorHasta)}. Lima al por mayor se mueve antes que los mercados de las otras ciudades: lo que sube aquí puede llegar a ellas en los días siguientes.`],
+  mayor: (c, doc) => [html`${comparar(vistaDe(c), '', c.alimento)} al por mayor en Lima: ${dice(doc).variacion}`, html`De ${soles(c.de)} a ${soles(c.a)} por kilo, al ${fechaCorta(doc.mayorHasta)}. <span data-desde="3">Lima al por mayor se mueve antes que los mercados de las otras ciudades: lo que sube aquí puede llegar a ellas en los días siguientes.</span>`],
   envio: (c, doc) => [html`${c.alimento}: ingreso a los mercados mayoristas de Lima, variación anual`, html`${fmtNumber(c.toneladas)}\u00a0t ${esDelMes(doc) ? html`del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}: ${fmtNumber(c.menos)} menos que en los mismos días del año anterior` : html`en los 7 días al ${fechaCorta(fuente(doc, 'lima').datosHasta)}, frente a los mismos días del año anterior; ${pct(c.mes)} ${dice(doc).frente}`}.${c.otros.length ? html` Menor envío desde ${otros(c)}.` : ''}`],
 };
 /** Con un departamento en nivel crítico, su tarjeta no se quita. Va con su motivo y no con ``gravedad: 2``, que en «Personalizar» diría «está en rojo». */
@@ -58,7 +58,7 @@ const LUGAR = { conjunto: 'Costo de alimentos básicos', riesgo: 'Alimento bási
 
 function critica(c, doc) {
   const [que, nota] = DICE[c.tipo](c, doc);
-  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p>${nota} ${motivoDe(c)}</p></li>`;
+  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p><span data-desde="2">${nota}</span> ${motivoDe(c)}</p></li>`;
 }
 /** Plegada, la tira dice en una sola línea quién está crítico: con ocho departamentos no cabría uno por línea. */
 function loCritico(doc) {
@@ -71,8 +71,8 @@ function criticas(e, visibles) {
   const { doc } = e, { son, pie } = visibles('criticas', tarjetas(doc).map((c) => ({ ...c, titulo: LUGAR[c.id] ?? c.id, gravedad: 1, fijo: fijo(c, doc) })));
   const vacio = doc.criticas.length ? '' : html`<p class="tb-vacio">Ningún alimento pasó los umbrales.</p>`;
   return {
-    junto: html`<span class="tb-nota">seleccione un departamento para compararlo en el mapa; «i» explica cómo leer la cifra</span>`,
-    cuerpo: html`${vacio}<ul class="tb-temas">${son.map((c) => critica(c, doc))}</ul>${numerosEn(e, 'criticas')}${pie}<p class="tb-nota">${deCuando(doc, 'precio', e.ahora)}</p>`,
+    junto: html`<span class="tb-nota" data-desde="2">seleccione un departamento para compararlo en el mapa; «i» explica cómo leer la cifra</span>`,
+    cuerpo: html`${vacio}<ul class="tb-temas">${son.map((c) => critica(c, doc))}</ul>${numerosEn(e, 'criticas')}${pie}<p class="tb-nota" data-desde="1">${deCuando(doc, 'precio', e.ahora)}</p>`,
     resumen: () => [...loCritico(doc), ...doc.riesgo.alimentos.map((x) => [pct(x.mes), `${x.alimento.toLowerCase()}, básico en riesgo`, true]), ...doc.criticas.map((c) => [pct(c.cambio), `${c.alimento.toLowerCase()}${LEJOS[c.tipo] ?? ` en ${c.ciudad || DEP_NAMES[c.departamento]}`}`, true])],
   };
 }
@@ -108,7 +108,7 @@ function mapa(e) {
   const alto = [...c.deptos].sort((a, b) => b[1].tramo - a[1].tramo)[0];
   return {
     junto: html`<span class="ali-mandos">${selector(doc, v)}${v.tipo === 'conjunto' && !e.marcado ? '' : html`<button type="button" class="tb-btn" data-vista="${COSTO}">Costo general</button>`}</span>`,
-    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota">${unidad}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(v)}<p class="tb-nota">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
+    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota" data-desde="1">${unidad}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(v)}<p class="tb-nota" data-desde="2">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
     resumen: () => (alto ? [[DEP_NAMES[alto[0]], alto[1].dice]] : [['Sin dato', que]]),
   };
 }
@@ -127,7 +127,7 @@ const CONDIMENTO = /^(aj[ií]|rocoto|pimiento|p[aá]prika)(\s|$)/i;
 /** Un cultivo que se triplica en un año casi siempre parte de muy poco o de un registro cambiado: se muestra y se dice que falta verificarlo. */
 const SALTO = 200;
 const cultivos = (l) => html`<ul class="ali-lista">${l.filter(([n]) => !CONDIMENTO.test(n)).map(([n, v]) => html`<li><b>${n}</b> ${cambio(v, -1)}${Math.round(v) >= SALTO ? html` <small>salto atípico</small>` : ''}</li>`)}</ul>`;
-const produccion = (p) => (p ? html`<p>En conjunto, <b>${cambio(p.cambio, -1)}</b> frente a los mismos meses del año anterior, a precios constantes. Preliminar.</p><div class="ali-dos"><div><h4>Los que más restaron</h4>${cultivos(p.baja)}</div><div><h4>Los que más sumaron</h4>${cultivos(p.sube)}</div></div>` : html`<p>El MIDAGRI no trae su producción.</p>`);
+const produccion = (p) => (p ? html`<p data-desde="1">En conjunto, <b>${cambio(p.cambio, -1)}</b> frente a los mismos meses del año anterior, a precios constantes. Preliminar.</p><div class="ali-dos"><div><h4>Los que más restaron</h4>${cultivos(p.baja)}</div><div><h4>Los que más sumaron</h4>${cultivos(p.sube)}</div></div>` : html`<p>El MIDAGRI no trae su producción.</p>`);
 
 /** Lo primero que se lee de un departamento: si comer lo básico cuesta más, y en qué nivel está. */
 const resumenDe = (d, doc) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} ${dice(doc).enEl}, ${DICHO[nivelConjunto(d.conjunto)]}. ${cuesta(d.conjunto, dice(doc))}.` : `Sin nivel: ${motivo(d, doc)}.`);
@@ -135,25 +135,25 @@ export function departamento({ doc, depto, ahora }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>
     <span class="tb-nota">${resumenDe(d, doc)}</span></header>
-    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
-    <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
+    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie" data-desde="1">${deCuando(doc, 'precio', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
+    <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie" data-desde="1">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
 }
 
 // --- Cómo se calcula ----------------------------------------------------------------------------------------------------------
 
 /** Los otros periodos y los indicadores: de dónde salen y qué cambia. */
-const otrosPeriodos = (doc) => (doc.mayorHasta ? html`<dt>Los cuatro periodos</dt><dd>Desde el 1 de noviembre: los últimos 7 días frente al 1 al 7 de noviembre. Último mes: el promedio de cada mes, con las mismas variedades; el mes nuevo entra cuando pasaron 10 días y 3 de cada 4 ciudades tienen precio de 3 días, y hasta entonces se ve el anterior, completo; en «Personalizar» se puede comparar con cuatro semanas antes. Última semana: 7 días frente a los 7 anteriores. Hoy: el último precio de cada ciudad frente al que dio antes. En los tres que no son el mes, las alzas se avisan desde 30\u00a0% (desde noviembre y en cuatro semanas) o desde 10\u00a0% (en la semana y hoy). Los cortes de vigilancia y crítico son los mismos en todos: con menos días es más difícil llegar. Los precios al por mayor de Lima llegan al ${fechaCorta(doc.mayorHasta)}.</dd>` : '');
+const otrosPeriodos = (doc) => (doc.mayorHasta ? html`<dt>Los cuatro periodos</dt><dd data-desde="1">Desde el 1 de noviembre: los últimos 7 días frente al 1 al 7 de noviembre. Último mes: el promedio de cada mes, con las mismas variedades; el mes nuevo entra cuando pasaron 10 días y 3 de cada 4 ciudades tienen precio de 3 días, y hasta entonces se ve el anterior, completo; en «Personalizar» se puede comparar con cuatro semanas antes. Última semana: 7 días frente a los 7 anteriores. Hoy: el último precio de cada ciudad frente al que dio antes. En los tres que no son el mes, las alzas se avisan desde 30\u00a0% (desde noviembre y en cuatro semanas) o desde 10\u00a0% (en la semana y hoy). Los cortes de vigilancia y crítico son los mismos en todos: con menos días es más difícil llegar. Los precios al por mayor de Lima llegan al ${fechaCorta(doc.mayorHasta)}.</dd>` : '');
 /** El mes en curso se mueve cada día; el cerrado, ya no. */
 function alCierre(doc) {
   const { mes } = delMes(doc), abierto = fuente(doc, 'precio').datosHasta.slice(0, 7) === doc.extraido.slice(0, 7);
   return `El último mes se calculó el ${fechaCorta(doc.extraido)}: ${mes}, ${abierto ? 'parcial' : 'completo'}.`;
 }
-export const metodo = (doc) => html`<details class="ali-metodo"><summary>Cómo se elige y se calcula, y de dónde sale</summary><dl>
-  <dt>Variaciones críticas, en el último mes</dt><dd>Precio: las dos mayores alzas del mes, de ciudades y alimentos distintos, desde 30\u00a0%, con 5 días o más en cada mes y confirmadas al por mayor con 20\u00a0% o más. Carne: la mayor alza del mes, desde 20\u00a0% y con 5 días o más en cada mes. Lima: el alimento de 10 000 toneladas o más que más cayó en un año, desde 15\u00a0%. Si ninguno alcanza el umbral, la tarjeta no se muestra.</dd>
-  <dt>${NOMBRE_COSTO}</dt><dd>Cuánto cuesta comprar los mismos kilos de alimentos básicos ${dice(doc).ahora} ${dice(doc).frente}. Son los que la mayoría de familias compra de forma habitual, como papa, arroz, cebolla, huevos y pollo; la lista cambia en cada departamento. Se siguen porque su alza llega a muchos hogares, que dejan de comprarlos poco y gastan más. Crítico desde ${CRITICO}\u00a0% en un mes, el corte que el Programa Mundial de Alimentos llama «alto»; en vigilancia desde ${VIGILA}\u00a0%. Entra a la lista lo que consumió al menos la mitad de los hogares en los 15 días que registra la encuesta, y se exige el precio de 4 de cada 5: suman ${conRango(doc)} alimentos según el departamento (INEI, Enaho 2025), sin pan ni comidas fuera del hogar. Los precios son del SIEA. No es la canasta básica del INEI.</dd>
+export const metodo = (doc) => html`<details class="ali-metodo" data-metodo><summary>Cómo se elige y se calcula, y de dónde sale</summary><dl>
+  <dt>Variaciones críticas, en el último mes</dt><dd data-desde="1">Precio: las dos mayores alzas del mes, de ciudades y alimentos distintos, desde 30\u00a0%, con 5 días o más en cada mes y confirmadas al por mayor con 20\u00a0% o más. Carne: la mayor alza del mes, desde 20\u00a0% y con 5 días o más en cada mes. Lima: el alimento de 10 000 toneladas o más que más cayó en un año, desde 15\u00a0%. Si ninguno alcanza el umbral, la tarjeta no se muestra.</dd>
+  <dt>${NOMBRE_COSTO}</dt><dd data-desde="1">Cuánto cuesta comprar los mismos kilos de alimentos básicos ${dice(doc).ahora} ${dice(doc).frente}. Son los que la mayoría de familias compra de forma habitual, como papa, arroz, cebolla, huevos y pollo; la lista cambia en cada departamento. Se siguen porque su alza llega a muchos hogares, que dejan de comprarlos poco y gastan más. Crítico desde ${CRITICO}\u00a0% en un mes, el corte que el Programa Mundial de Alimentos llama «alto»; en vigilancia desde ${VIGILA}\u00a0%. Entra a la lista lo que consumió al menos la mitad de los hogares en los 15 días que registra la encuesta, y se exige el precio de 4 de cada 5: suman ${conRango(doc)} alimentos según el departamento (INEI, Enaho 2025), sin pan ni comidas fuera del hogar. Los precios son del SIEA. No es la canasta básica del INEI.</dd>
   ${otrosPeriodos(doc)}
-  <dt>Alimento básico en riesgo y sin reporte</dt><dd>En riesgo: alimento de consumo habitual que se encarece y a la vez llega menos a Lima, señal de una posible menor oferta. Aparece si el precio sube 10\u00a0% o más en el mes y el ingreso cae 5\u00a0% o más. Sin reporte: dejó de tener precio en una ciudad que sí reporta otros alimentos.</dd>
-  <dt>Mapa de un alimento</dt><dd>El cambio del mes en cada departamento; si tiene varias ciudades con precio, la que queda en la mitad. Entran los alimentos con ese dato en cinco departamentos o más.</dd>
-  <dt>Producción</dt><dd>Cultivos que se comen: sin aceituna, arándano, café, cacao, espárrago, algodón, pastos ni crianza. Sí cuentan otros que también se exportan o van a la industria, como uva, palta, mango y caña de azúcar.</dd>
+  <dt>Alimento básico en riesgo y sin reporte</dt><dd data-desde="1">En riesgo: alimento de consumo habitual que se encarece y a la vez llega menos a Lima, señal de una posible menor oferta. Aparece si el precio sube 10\u00a0% o más en el mes y el ingreso cae 5\u00a0% o más. Sin reporte: dejó de tener precio en una ciudad que sí reporta otros alimentos.</dd>
+  <dt>Mapa de un alimento</dt><dd data-desde="1">El cambio del mes en cada departamento; si tiene varias ciudades con precio, la que queda en la mitad. Entran los alimentos con ese dato en cinco departamentos o más.</dd>
+  <dt>Producción</dt><dd data-desde="1">Cultivos que se comen: sin aceituna, arándano, café, cacao, espárrago, algodón, pastos ni crianza. Sí cuentan otros que también se exportan o van a la industria, como uva, palta, mango y caña de azúcar.</dd>
   <dt>Fuentes</dt><dd>${doc.fuentes.map((f) => html`${enlace(f.url, f.institucion)} (al ${fechaConAno(f.datosHasta, Date.now())}). `)}</dd></dl>
-  <p>${alCierre(doc)}</p></details>`;
+  <p data-desde="3">${alCierre(doc)}</p></details>`;

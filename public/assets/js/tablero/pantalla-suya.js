@@ -169,7 +169,7 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
     const s = suya(), p = pref(), deSiempre = JSON.stringify(original(p)) === JSON.stringify(p);
     return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${sub.nombre}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador: quien lo use después encontrará esta vista. Las secciones, sus anchos y sus listas son solo de esta pantalla; el aspecto y la lectura, de todo el Tablero. La hoja impresa no la sigue.</p>
+      <p data-desde="3">Cada cambio se ve al momento y se guarda solo en este navegador: quien lo use después encontrará esta vista. Las secciones, sus anchos y sus listas son solo de esta pantalla; el aspecto y la lectura, de todo el Tablero. La hoja impresa no la sigue.</p>
       ${dicho ? html`<p class="tb-aviso">${dicho}</p>` : ''}
       ${aspecto}
       ${mandos ? mandos.html(s) : ''}

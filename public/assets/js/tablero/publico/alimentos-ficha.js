@@ -33,7 +33,7 @@ export const sello = (doc) => { const dia = fuente(doc, 'precio').datosHasta; re
 const sinPeriodos = ({ per, suya }) => (per.falla && suya.periodo !== 'mes' ? html`<b class="ali-viejo">No llegaron los precios de otros periodos (${per.falla}): se ve el último mes.</b> ` : '');
 export function titular(e) {
   const { doc, ahora } = e, callados = sinCosto(doc), al = (id) => diaDe(doc, id);
-  return html`<p class="tb-nota ali-frase">${vigente(fuente(doc, 'precio'), ahora) ? html`<b>Precios al ${al('precio')}.</b>` : html`<b class="ali-viejo">Precios al ${al('precio')}, sin actualizar desde entonces.</b>`} ${sinPeriodos(e)}<b>${quePeriodo(doc)}</b> Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
+  return html`<p class="tb-nota ali-frase" data-desde="1">${vigente(fuente(doc, 'precio'), ahora) ? html`<b>Precios al ${al('precio')}.</b>` : html`<b class="ali-viejo">Precios al ${al('precio')}, sin actualizar desde entonces.</b>`} ${sinPeriodos(e)}<b>${quePeriodo(doc)}</b> Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
 }
 
 // --- Esta semana ----------------------------------------------------------------------------------------------------------------
@@ -46,9 +46,9 @@ export function estaSemana({ doc }) {
   const hasta = doc.semanaHasta ?? fuente(doc, 'precio').datosHasta, con = doc.alimentos.filter((x) => x.semana), orden = [...con].sort((a, b) => b.semana.cambio - a.semana.cambio);
   const suben = orden.filter((x) => x.semana.cambio >= QUIETO), bajan = orden.filter((x) => x.semana.cambio <= -QUIETO).reverse();
   const linea = (que, l) => (l.length ? html`<p><b>${que}</b> (${Math.min(MUEVEN, l.length)} de ${l.length}): ${conComas(l.slice(0, MUEVEN))}.</p>` : html`<p><b>${que}:</b> ninguno.</p>`);
-  const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p>Hechos de la semana: ninguno.</p>`;
+  const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p data-desde="1">Hechos de la semana: ninguno.</p>`;
   return html`<h3>Esta semana, del ${fechaCorta(sumaDias(hasta, -6))} al ${fechaCorta(hasta)}</h3><div class="ali-dos">${linea('Lo que más subió', suben)}${linea('Lo que más bajó', bajan)}${hechos}</div>
-    <p class="tb-nota">Precio al consumidor frente a los siete días anteriores. Este cuadro no cambia con el periodo que elija.</p>`;
+    <p class="tb-nota" data-desde="2">Precio al consumidor frente a los siete días anteriores. Este cuadro no cambia con el periodo que elija.</p>`;
 }
 
 // --- La ficha de un alimento ----------------------------------------------------------------------------------------------------
@@ -66,18 +66,18 @@ function camino(doc, x) {
   return html`<figure class="ali-camino" data-explica="alimentos:camino-${clave(x.n)}"><svg viewBox="0 0 ${8 + (van.length - 1) * PASO} ${ALTO}" role="img" aria-label="Precio por semana desde noviembre: de ${soles(van[0])} a ${soles(van.at(-1))}"><polyline points="${puntos.join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${puntos.at(-1).split(',')[0]}" cy="${puntos.at(-1).split(',')[1]}" r="3" fill="currentColor"/></svg><figcaption>Por semana desde noviembre: ${soles(van[0])} a ${soles(van.at(-1))}</figcaption></figure>`;
 }
 function dePrecio(doc, x) {
-  return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${porUnidad(x.n)}`}</p><p>${deMayus(dice(doc).enEl)}: ${cambio(x.mes, 1, x.mueve ? 1 : 0)}. En un año: ${cambio(x.anual)}.</p>${x.mayor ? html`<p>Al por mayor en Lima, al ${fechaCorta(doc.mayorHasta)}: <b>${soles(x.mayor.precio)}</b>, ${cambio(x.mayor.cambio)} ${esDelMes(doc) ? 'en cuatro semanas' : dice(doc).enEl}.</p>` : ''}${camino(doc, x)}<p class="tb-nota">${donde(doc, x)}.</p>`;
+  return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${porUnidad(x.n)}`}</p><p>${deMayus(dice(doc).enEl)}: ${cambio(x.mes, 1, x.mueve ? 1 : 0)}. En un año: ${cambio(x.anual)}.</p>${x.mayor ? html`<p>Al por mayor en Lima, al ${fechaCorta(doc.mayorHasta)}: <b>${soles(x.mayor.precio)}</b>, ${cambio(x.mayor.cambio)} ${esDelMes(doc) ? 'en cuatro semanas' : dice(doc).enEl}.</p>` : ''}${camino(doc, x)}<p class="tb-nota" data-desde="1">${donde(doc, x)}.</p>`;
 }
 const deMayus = (s) => s[0].toUpperCase() + s.slice(1);
 const enQueDias = (doc) => (esDelMes(doc) ? dice(doc).ahora : dice(doc).id === 'hoy' ? `el ${diaDe(doc, 'lima')}` : `en 7 días, al ${diaDe(doc, 'lima')}`);
 const deVolumen = (doc, { lima: l }) => (l ? html`<p class="ali-grande"><b>${toneladas(l.toneladas)}</b> ${enQueDias(doc)}</p><p>${dice(doc).id === 'hoy' ? 'Frente al mismo día de la semana anterior' : deMayus(dice(doc).frente)}: ${cambio(l.mes, -1)}. En un año: ${cambio(l.anual, -1)}.</p>` : html`<p>La fuente no publica cuánto llega de este alimento.</p>`);
-const deOrigen = (doc, { lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llegó a Lima ${delMes(doc).ahora}.</p><p class="tb-nota">Los tres que más envían, desde 5\u00a0%.</p>` : html`<p>Sin origen publicado.</p>`);
+const deOrigen = (doc, { lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llegó a Lima ${delMes(doc).ahora}.</p><p class="tb-nota" data-desde="3">Los tres que más envían, desde 5\u00a0%.</p>` : html`<p>Sin origen publicado.</p>`);
 const deProduccion = ({ produccion: p }) => (p ? html`<p>${cambio(p.cambio, -1)} frente al año anterior, de enero a octubre.</p><p>Los que más producen: ${partes(p.principales)}.</p>` : html`<p>Sin producción publicada para este alimento.</p>`);
 
 /** El alimento que pinta el mapa. Con el costo general en el mapa, el que más subió. */
 export const elAlimento = ({ doc, elegida, ficha }) => doc.alimentos.find((x) => x.n === (ficha || laVista(doc, elegida).alimento)) ?? doc.alimentos[0];
 export function fichaDeAlimento(e) {
-  const { doc, ahora } = e, x = elAlimento(e), bloque = (que, dentro, id) => html`<section class="tb-panel ali-ficha"><h3>${que}</h3>${dentro}<p class="tb-pie">${deCuando(doc, id, ahora)}</p></section>`;
+  const { doc, ahora } = e, x = elAlimento(e), bloque = (que, dentro, id) => html`<section class="tb-panel ali-ficha"><h3>${que}</h3>${dentro}<p class="tb-pie" data-desde="1">${deCuando(doc, id, ahora)}</p></section>`;
   const precioDe = enMercados(x) ? 'pescado' : 'precio';
   return html`<header class="ali-cab"><h2 tabindex="-1">${x.n}</h2><label>Alimento <select name="alimento">${doc.alimentos.map((y) => html`<option value="${y.n}" ${y === x ? html`selected` : ''}>${y.n}</option>`)}</select></label>${motivoDe(x)}</header>
     <div class="ali-fichas ali-cuatro">${bloque('Precio al consumidor', dePrecio(doc, x), precioDe)}${bloque('Cuánto llega a Lima', deVolumen(doc, x), 'lima')}${bloque('De dónde llega', deOrigen(doc, x), 'lima')}${bloque('Producción', deProduccion(x), 'produccion')}</div>`;
