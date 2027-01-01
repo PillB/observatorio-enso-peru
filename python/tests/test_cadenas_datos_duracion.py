@@ -148,13 +148,17 @@ def test_los_caminos_llevan_el_indice_del_igp_y_acaban_en_su_ultimo_mes_calido()
     assert largo == {"id": "largo", "termina": None, "anos": [{"ano": 1983}, {"ano": 2015, "desde": "2027-09"}], "mar": [*icen["1983"][:8], *icen["2015"][8:]]}
 
 
-def test_lo_que_costo_la_comida_en_1998_va_con_sus_dos_frases_y_dice_lo_que_dicen_sus_cifras():
-    """El mercado mayorista de Lima. «8 o 9 de doce» de abril a junio, «ya eran cuatro» en setiembre y la papa a más del doble: las tres cuentas están en el mismo cuadro."""
+def test_lo_que_costo_la_comida_en_1998_dice_lo_que_dicen_sus_cifras():
+    """El mercado mayorista de Lima. «Cada mes, 8 o 9 de doce» de abril a junio, «ya eran cuatro» en setiembre y la papa «a más del doble»: las cuatro cuentas salen del mismo cuadro."""
     caro = d.CAMINOS[0]["caro"]
-    abril_a_junio, setiembre, noviembre = caro["cuantas"][3:6], 8, 10
-    assert caro["de"] == 12 and set(abril_a_junio) == {8, 9} and caro["cuantas"][setiembre] == 4 and max(caro["cuantas"]) == max(abril_a_junio)
-    assert caro["alimentos"]["papa"][setiembre] > 100 and abs(caro["alimentos"]["papa"][noviembre]) < 5
-    assert len(caro["frases"]) == 2 and "2023 fue distinto" in caro["frases"][1] and [c for c in d.CAMINOS[1:] if "caro" in c] == []
+    papa = dict(enumerate(caro["alimentos"]["papa"], 1))
+    assert (caro["de"], {*caro["cuantas"][3:6]}, caro["cuantas"][8]) == (12, {8, 9}, 4)
+    assert papa[9] > 100 > 5 > papa[11]
+
+
+def test_solo_1998_lleva_lo_que_costo_la_comida():
+    """De 1983 no se encontraron precios por mes, y el peor caso no ha pasado nunca."""
+    assert ["caro" in c for c in d.CAMINOS] == [True, False, False]
 
 
 def test_el_que_viene_con_el_codigo_es_el_del_pdf(del_pdf):

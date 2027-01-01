@@ -29,9 +29,10 @@ const ANO = 2027;
 const susCaminos = (x) => (x.meses[0].mes.slice(0, 4) > `${ANO}` ? x.caminos?.length === 0 : tresCaminos(x.caminos));
 /** Lo que costó la comida el año de ese camino: es lo que pasó una vez. Sin la segunda frase, la del año que fue distinto, se lee como lo que va a pasar. */
 const deDoce = (l) => doce(l) && l.every(num);
-const loQueDice = ({ frases }) => frases?.length === 2 && frases.every((t) => t && !CAUSA.test(t));
-const loCaro = ({ caro: c, id }) => c === undefined || (`${c.ano}` === id && firmado(c) && deDoce(c.meses) && Object.values(c.alimentos).every(deDoce) && loQueDice(c) && Boolean(c.usual && c.que && c.fuente?.institucion) && enlaceWeb(c.fuente.url)
-  && c.frases[0].startsWith(`En ${c.ano}, `) && !c.frases[1].includes(`${c.ano}`));
+const loQueDice = ({ ano, frases: l }) => l?.length === 2 && l.every((t) => t && !CAUSA.test(t)) && l[0].startsWith(`En ${ano}, `) && !l[1].includes(`${ano}`);
+const conSusMeses = ({ meses, alimentos }) => deDoce(meses) && Object.values(alimentos).every(deDoce);
+const deQuien = (c) => firmado(c) && Boolean(c.usual && c.que && c.fuente?.institucion) && enlaceWeb(c.fuente.url);
+const loCaro = ({ caro: c, id }) => c === undefined || (`${c.ano}` === id && deQuien(c) && conSusMeses(c) && loQueDice(c));
 
 export function duracion(x, doc) {
   const hoy = enLima(doc.generado), donde = `cuánto dura El Niño según el informe ${x.numero}`;

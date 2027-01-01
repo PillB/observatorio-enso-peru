@@ -29,7 +29,7 @@ import numpy as np
 
 from enso.tablero.ext_defensoria import MESES
 
-from . import calor, crecimiento, inflacion, origenes, reemplazo
+from . import calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
