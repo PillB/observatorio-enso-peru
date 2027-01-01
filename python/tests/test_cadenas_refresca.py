@@ -127,8 +127,8 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
     monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
-    ipc, limon, papa, canal, dura, ultimos, comida, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, limon.id, papa.id, canal.id, dura.id, ultimos.id, comida.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "pechp-riego", "duracion", "ultimos", "ultimos-precios", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
+    ipc, limon, papa, canal, dura, ultimos, industria, comida, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, limon.id, papa.id, canal.id, dura.id, ultimos.id, industria.id, comida.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "pechp-riego", "duracion", "ultimos", "ultimos-industria", "ultimos-precios", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
 
 
@@ -231,11 +231,14 @@ def test_las_piezas_usan_los_archivos_que_vienen_con_el_codigo(rama):
 
 ENFEN = json.loads(gzip.decompress((Path(__file__).parent / "fixtures" / "cadenas" / "enfen-duracion.json.gz").read_bytes()))
 
+#: El índice de la costa, inventado: un El Niño de 17 meses desde enero de 2023 y este, desde marzo.
+ICEN = {"data": [{"period": f"{2023 + i // 12}-{i % 12 + 1:02d}", "value": 1.0 if i < 17 or i >= 38 else 0.0} for i in range(46)]}
+
 
 @pytest.fixture
 def enfen(tmp_path, monkeypatch):
     """La copia del sitio el 1 de enero de 2027, con el informe 22 y el comunicado 23. Con el código viene el informe 23."""
-    firmadas, rama, pedidos, copia = tmp_path / "firmadas", tmp_path / "rama", [], deepcopy(ENFEN["copia"])
+    firmadas, rama, pedidos, copia, icen = tmp_path / "firmadas", tmp_path / "rama", [], deepcopy(ENFEN["copia"]), deepcopy(ICEN)
     (rama / "partes").mkdir(parents=True), firmadas.mkdir()
     del_23 = datos_duracion.del_sitio(cadenas_enfen.como_el_sitio(ENFEN["comunicado"], ENFEN["informe"], "https://enfen.imarpe.gob.pe/23", date(2027, 1, 1)), lambda _: None)
     (firmadas / "duracion.json").write_text(json.dumps({"duracion": [del_23]}), encoding="utf-8")
@@ -243,11 +246,12 @@ def enfen(tmp_path, monkeypatch):
 
     def responde(pedido):
         pedidos.append(str(pedido.url))
-        return httpx.Response(200, json=copia) if copia else httpx.Response(503)
+        cuerpo = icen if pedido.url.path.endswith("igp-icen.json") else copia
+        return httpx.Response(200, json=cuerpo) if cuerpo else httpx.Response(503)
 
     def fuente(hoy=date(2027, 1, 1)):
         return t._duracion(httpx.Client(transport=httpx.MockTransport(responde)), rama, hoy)
-    return SimpleNamespace(fuente=fuente, copia=copia, rama=rama, firmadas=firmadas, pedidos=pedidos)
+    return SimpleNamespace(fuente=fuente, copia=copia, icen=icen, rama=rama, firmadas=firmadas, pedidos=pedidos)
 
 
 def _sale_el_24(copia):
@@ -262,7 +266,26 @@ def test_mientras_el_sitio_siga_con_el_informe_22_vale_el_23_que_vino_con_el_cod
     sale = f.lee()
     assert (f.id, sale["duracion"][0]["numero"], f.hasta(sale), f.cuantos(sale)) == ("duracion", 23, "2026-12-29", 1)
     assert "::warning::el ENFEN ya publicó el comunicado 23-2026 y el sitio sigue con el Informe Técnico N.° 22" in capsys.readouterr().out
-    assert enfen.pedidos == ["https://enso-peru.pages.dev/data/sources/enfen-comunicados.json"], "preguntar y leer es un solo pedido"
+    assert enfen.pedidos == [f"https://enso-peru.pages.dev/data/sources/{x}.json" for x in ("enfen-comunicados", "igp-icen")], "preguntar y leer es un solo pedido de cada una"
+
+
+def test_los_meses_calidos_van_con_lo_que_dice_el_ultimo_comunicado(enfen):
+    """Y cambian la marca: cuando el IGP da un mes más, la parte se vuelve a escribir."""
+    antes, (x,) = enfen.fuente().marca(), enfen.fuente().lee()["duracion"]
+    assert (x["termina"], [c["mes"] for c in x["calido"]["siAcaba"]], x["calido"]["hasta"]) == (["2027-07", "2027-08"], ["2027-07", "2027-08"], "2026-10")
+    enfen.icen["data"].append({"period": "2026-11", "value": 2.0})
+    assert enfen.fuente().marca() != antes and enfen.fuente().lee()["duracion"][0]["calido"]["hasta"] == "2026-11"
+
+
+@pytest.mark.parametrize("rompe, dice", [(lambda d: d.clear(), "lo que el sitio publica del IGP HTTP 503"), (lambda d: d["data"].pop(3), "le faltan meses"), (lambda d: d.update(data=[]), "ya no trae el ICEN")])
+def test_sin_el_icen_la_tabla_del_enfen_sale_igual_y_se_avisa(enfen, capsys, rompe, dice):
+    """Y no se queda la cuenta de la ronda anterior, que puede hablar de otro mes."""
+    (enfen.rama / "partes" / "duracion.json").write_text(json.dumps(enfen.fuente().lee()), encoding="utf-8")
+    (enfen.firmadas / "duracion.json").unlink()
+    rompe(enfen.icen)
+    (x,) = enfen.fuente().lee()["duracion"]
+    assert x["numero"] == 23 and "calido" not in x
+    assert "::warning::sin los meses cálidos seguidos: " in (sale := capsys.readouterr().out) and dice in sale
 
 
 def test_la_marca_cambia_solo_si_cambia_algo_de_lo_que_se_usa(enfen):

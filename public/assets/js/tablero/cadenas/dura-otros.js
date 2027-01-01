@@ -1,0 +1,48 @@
+// «El Niño en 2027», lo de otros años: cuánto costó la comida en 1998 y qué se sembró después de un año seco, caluroso o caro. Va aparte del calendario de este año: debajo de sus meses se leía como un pronóstico.
+import { html } from '../../lib/dom.js';
+import { fmtNumber } from '../../lib/format.js';
+import { lista } from '../publico/alimentos-modelo.js';
+import { enlace } from '../piezas.js';
+import { deMesAMes } from './casos-dice.js';
+import { loQueCosto, seguidos } from './dura-modelo.js';
+import { loCaro, mesesDeAntes } from './dura-vistas.js';
+import { conArticulo } from './origen-nombres.js';
+
+const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
+/** Desde cuánto se dice «el doble». */
+const DOBLE = 100;
+/** Lo que se ve en la fila, dicho del mismo alimento: la frase del documento habla de doce a la vez, y sus meses son otros. */
+export function loMasCaro(f, meses, ano) {
+  const ym = (i) => `${ano}-${String(i + 1).padStart(2, '0')}`, l = seguidos(meses, (v) => v >= DOBLE), quien = mayuscula(conArticulo(f.nombre));
+  if (l.length) return `${quien} costó el doble o más ${lista(l.map(({ desde, hasta }) => deMesAMes([ym(desde), ym(hasta - 1)])))}.`;
+  const i = meses.indexOf(Math.max(...meses)); return `${quien} llegó a costar ${Math.round(meses[i] / 5) * 5}\u00a0% más que lo usual, ${deMesAMes([ym(i)])}.`;
+}
+/** Un año que ya pasó, con su frase siempre al lado: sin ella, la fila se lee como lo que va a costar este año. */
+function losPrecios(m, f, mide) {
+  const { suyo, meses: l } = loQueCosto(m, f);
+  return html`<div class="dur-lo-caro"><h3>En ${m.caro.ano}, ${suyo ? `${conArticulo(f.nombre)} costó` : 'los precios'} <small>${suyo ? 'al por mayor en Lima' : m.caro.que}, % sobre lo usual</small></h3><div>${mesesDeAntes(mide)}${loCaro(m, l, mide)}</div>
+    ${suyo ? html`<p class="dur-frase" data-desde="1">${loMasCaro(f, l, m.caro.ano)}</p>` : ''}<p class="dur-frase" data-desde="1">${m.caro.frases.join(' ')}</p></div>`;
+}
+
+// --- Qué se sembró ------------------------------------------------------------------------------------------------------------------
+
+const num = (v) => fmtNumber(v, 1).replace(/,0$/, ''), entera = (v) => { const n = Math.round(v); return n === 0 ? '0' : `${n < 0 ? '−' : '+'}${Math.abs(n)}`; };
+/** Cada renglón con lo que cambió ese año: no son la misma cantidad, y sin decirla se compararían los largos. */
+const renglones = ({ lluvia: l, calor: k, precio: p }) => [
+  [`${Math.abs(l.porcentajeDeLluvia)}\u00a0% menos de lluvia`, 'papa', l], [`${num(k.grados)}\u00a0°C más de calor`, 'papa', k.papa],
+  [`${num(k.grados)}\u00a0°C más de calor`, 'cebolla, tomate y zanahoria', k.verduras], [`Papa ${p.porcentajeDePrecio}\u00a0% más cara`, 'papa', p],
+];
+/** Del borde de la vara a la raya del cero hay media vara. */
+const MEDIA = 50;
+/** La que no toca el cero va llena; la que lo cruza, hueca: pudo ser más o menos, o nada. */
+function suVara([cuando, que, { valor, rango: [de, a] }], tope) {
+  const x = (v) => MEDIA + (v / tope) * MEDIA, n = (v) => `${Math.round(x(v) * 10) / 10}%`, ancho = `${Math.round((x(a) - x(de)) * 10) / 10}%`, toca = de <= 0 && a >= 0;
+  return html`<li><span class="dur-cuando"><b>${cuando}</b> <small>${que}</small></span><svg class="dur-vara" aria-hidden="true"><rect class="${toca ? 'dur-pudo' : 'dur-fue'}" x="${n(de)}" y="25%" width="${ancho}" height="50%"/><line class="dur-cero" x1="50%" x2="50%" y1="0" y2="100%"/><circle class="${toca ? 'dur-pudo' : 'dur-fue'}" cx="${n(valor)}" cy="50%" r="5"/></svg><span class="dur-de-a">de ${entera(de)} a ${entera(a)}\u00a0%</span></li>`;
+}
+function loSembrado(x) {
+  const l = renglones(x), tope = Math.ceil(Math.max(...l.flatMap(([, , c]) => c.rango.map(Math.abs))));
+  return html`<div class="dur-sembrado"><h3>${x.titulo} <small>cifra oficial de lo sembrado, % de menos o de más</small></h3><ul class="dur-varas"><li class="dur-lados" aria-hidden="true"><span></span><span><i>menos</i><i>igual</i><i>más</i></span><span></span></li>${l.map((r) => suVara(r, tope))}</ul>
+    <p class="dur-frase" data-desde="2">${[x.lluvia, x.calor, x.precio].map((c) => c.frase).join(' ')}</p>
+    <p class="tb-nota" data-desde="1">Campañas ${x.campanas}. ${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.institucion)}`)}.</p></div>`;
+}
+export const otrosAnos = (m, f, mide) => (m.caro || m.sembrado ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div></section>` : '');

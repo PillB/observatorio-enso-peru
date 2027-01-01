@@ -81,7 +81,11 @@ def por_mes(filas: Filas, fin: date) -> Filas:
 
 
 def movida(parte: dict, hoy: date) -> dict:
-    """Lo que llega hecho, como los cortes de vías: el mismo reporte con fecha de ayer. Una serie no se mueve: sigue, con su último valor."""
+    """Lo que llega hecho, como los cortes de vías: el mismo reporte con fecha de ayer. Una serie no se mueve: sigue, con su último valor.
+
+    Lo que no es de cada día, como un comunicado del ENFEN o un informe del INEI, se queda como está: nadie ha publicado otro, y así se ve si caduca a tiempo."""
+    if "nodos" not in parte:
+        return parte
     ayer, era = hoy - UN_DIA, max(D(n["hoy"]["fecha"]) for n in parte["nodos"])
     sale = json.loads(FECHA.sub(lambda x: str(D(x[0]) + (ayer - era)), json.dumps(parte)))
     for n, antes in zip(sale["nodos"], parte["nodos"], strict=True):

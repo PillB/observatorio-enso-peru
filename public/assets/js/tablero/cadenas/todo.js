@@ -3,6 +3,7 @@ import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { cuando, enFrase, gris, pregunta, segunda, titular } from './todo-dice.js';
 import { noticia, relevo } from './todo-modelo.js';
+import { losQueSuben } from './todo-alzas.js';
 import { cabeza, clave, filas, tabla, tiempo } from './todo-vistas.js';
 import { cuenta, para } from './reloj.js';
 
@@ -18,7 +19,7 @@ export function pagina(e, { alto, quieto }) {
   const m = e.todo, k = enCual(e), en = Math.round(k), alFinal = en === ultimo(m), hoy = alFinal && !m.hace, n = noticia(m, en), dos = segunda(n), tres = gris(n);
   e.dicho = e.paseo.corre ? e.dicho ?? '' : `${cuando(m, en)}. ${enFrase(n, hoy)}`; // mientras se cuenta, no hay nada nuevo que oír
   return html`<section class="tb-panel cad-panel tod-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${cuando(m, en)}${alFinal && m.hace ? html` <span class="cad-hace">hace ${m.hace} días</span>` : ''}</p><h2 class="cad-pregunta">${pregunta(hoy)}</h2><p class="cad-respuesta" data-desde="1">${titular(n, hoy).map((s, i) => (i % 2 ? html`<strong>${s}</strong>` : s))}</p><p class="cad-segunda" data-desde="1">${dos ? html`<strong>${dos}</strong>` : ''}${tres ? html` <span data-desde="2">${tres}</span>` : ''}</p></div><p class="visually-hidden" role="status" data-desde="1">${e.dicho}</p>
-    ${cabeza(m, en)}${filas(m, { k, en }, { alto, noticia: n })}${clave()}${tiempo(m, relevo(m), { en, corre: e.paseo.corre }, quieto)}</section>
+    ${cabeza(m, en)}${filas(m, { k, en }, { alto, noticia: n })}${clave()}${tiempo(m, relevo(m), { en, corre: e.paseo.corre }, quieto)}${alFinal ? losQueSuben(m.suben) : ''}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(m, en)}<p data-desde="3">El vidrio de cada tubo es lo usual de la época. «Fuera de lo ordinario» es un precio o una llegada que se aparta de lo usual más que en 8 de cada 10 semanas; en la chacra, 10 kilos o más de cada 100 de donde hace más calor del que le conviene al cultivo, y que no hace todos los años; en el camino, 10 kilos o más de cada 100 de donde la vía está cerrada. Lo que llegó va de a cuatro semanas.</p></details>
   <p class="tb-nota" data-desde="1">Fuentes: ${m.fuentes.map((f, i) => html`${i ? '; ' : ''}${enlace(f.url, f.institucion)}`)}.</p>`;
 }

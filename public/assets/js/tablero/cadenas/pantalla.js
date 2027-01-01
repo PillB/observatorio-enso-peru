@@ -232,7 +232,10 @@ const enLaMesa = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaD
 const sobra = () => (ancha() ? Math.min(360, Math.max(0, innerHeight - BAJA)) : 0);
 /** Con la letra a más de una vez y media, los letreros del dibujo van cortos, como en un teléfono. */
 const GRANDE = 24;
-const deLoQueDura = () => { const letra = laLetra() * 0.8; return { letra, ancha: ancha(), corta: !ancha() || laLetra() > GRANDE, alto: (ancha() ? 3.2 : 5) * laLetra() + sobra() * 0.3, tubos: (ancha() ? 6 : 6.5) * laLetra() + sobra() * 0.5, fila: 1.1 * laLetra(), quieto: sinMover() }; };
+/** Lo que mide un mes, en puntos: la pantalla sin los bordes ni la columna de los nombres, entre doce. Dice si un letrero cabe en su casilla. */
+const BORDES = 3.7, QUIEN = 15.5;
+const suMes = () => (innerWidth - (BORDES + (ancha() ? QUIEN : 0)) * laLetra()) / 12;
+const deLoQueDura = () => { const letra = laLetra() * 0.8; return { letra, mes: suMes(), ancha: ancha(), corta: !ancha() || laLetra() > GRANDE, alto: (ancha() ? 3.2 : 5) * laLetra() + sobra() * 0.3, tubos: (ancha() ? 6 : 6.5) * laLetra() + sobra() * 0.5, fila: 1.1 * laLetra(), quieto: sinMover() }; };
 const enLoQueDura = (e) => html`<div class="cad-mandos">${vistas(e)}${dosMitades(e)}</div>${paginaDeLoQueDura(e, deLoQueDura())}${papel({ nombre: `El Niño en ${e.nino.ano}` })}`;
 /** La cadena va echada, hacia la derecha, mientras en cada caja quepan sus cifras: con la letra muy grande va de pie, como en un teléfono. */
 const ECHADA = 64;

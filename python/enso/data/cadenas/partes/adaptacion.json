@@ -1,0 +1,225 @@
+{
+ "adaptacion": [
+  {
+   "id": "nino-2027",
+   "firma": null,
+   "hecho": "2027-01-01",
+   "hechos": [
+    {
+     "id": "cosechar-antes",
+     "grupo": "haciendo",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según los exportadores, muchos cosecharon antes para librar la fruta del mal clima, y eso deja menos para la próxima campaña.",
+     "cifras": [],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "ADEX, en FreshFruitPortal",
+       "fecha": "2026-12-23",
+       "url": "https://www.freshfruitportal.com/news/2026/12/23/peru-ag-export/",
+       "cita": "many producers brought forward their harvests to mitigate current climate damage, a strategy that will reduce the available agricultural supply for the next season"
+      }
+     ]
+    },
+    {
+     "id": "menos-arroz",
+     "grupo": "haciendo",
+     "hace": "agricultores",
+     "clase": "encuesta",
+     "dice": "En mayo de 2026, los agricultores de Lambayeque pensaban sembrar 45 % menos arroz, y los de Piura, 21,2 % menos. También pesaban el precio bajo y la falta de crédito.",
+     "cifras": [
+      {
+       "valor": -45,
+       "unidad": "% contra la campaña anterior"
+      },
+      {
+       "valor": -21.2,
+       "unidad": "% contra la campaña anterior"
+      }
+     ],
+     "caja": "comida",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "MIDAGRI, Encuesta Nacional de Intenciones de Siembra, en Gestión",
+       "fecha": "2026-07-15",
+       "url": "https://gestion.pe/economia/el-nino-haria-retroceder-a-diez-principales-cultivos-de-la-proxima-campana-agricola-2026-2027-noticia/",
+       "cita": "Piura (donde retrocedería un 21.2%), Lambayeque (45.0%)"
+      }
+     ]
+    },
+    {
+     "id": "papa-pensada",
+     "grupo": "haciendo",
+     "hace": "agricultores",
+     "clase": "encuesta",
+     "dice": "En mayo de 2026 pensaban sembrar 3,7 % más papa que lo usual. La cifra oficial de agosto y setiembre salió 20 % menor que lo usual.",
+     "cifras": [
+      {
+       "valor": 3.7,
+       "unidad": "% contra el promedio de cinco campañas"
+      },
+      {
+       "valor": -20,
+       "unidad": "% contra el promedio de cinco años"
+      }
+     ],
+     "caja": "comida",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "MIDAGRI, Encuesta Nacional de Intenciones de Siembra, en Gestión",
+       "fecha": "2026-07-15",
+       "url": "https://gestion.pe/economia/el-nino-haria-retroceder-a-diez-principales-cultivos-de-la-proxima-campana-agricola-2026-2027-noticia/",
+       "cita": "se proyectó la siembra de 354,448 ha, un aumento de 3.7% o de 12,522 ha adicionales, en comparación al promedio de las pasadas cinco campañas"
+      },
+      {
+       "quien": "Instituto Peruano de Economía (IPE), para El Comercio",
+       "fecha": "2026-11-15",
+       "url": "https://ipe.org.pe/siembra-de-principales-cultivos-cayo-22/",
+       "cita": "En agosto y setiembre la superficie sembrada de los diez principales productos transitorios se redujo en 22% versus el promedio de siembra de los últimos cinco años, con la mayor caída en hectáreas del maíz amiláceo (46%) y la papa (20%). Ello reduciría la producción del segundo trimestre de 2027"
+      }
+     ]
+    },
+    {
+     "id": "arandano-sin-frio",
+     "grupo": "haciendo",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según una revista del sector, en La Libertad, Lambayeque e Ica ya se cambiaron muchos arándanos viejos por otros que necesitan menos frío.",
+     "cifras": [],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "Blueberries Consulting",
+       "fecha": "2026-06-18",
+       "url": "https://www.blueberriesconsulting.com/en/el-nino-2026-la-prueba-de-madurez-del-arandano-peruano/",
+       "cita": "many older plantations have been replaced with varieties that require less chilling"
+      }
+     ]
+    },
+    {
+     "id": "mas-al-sur",
+     "grupo": "haciendo",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según su gremio, las empresas estudian sembrar más al sur, en Ica y Arequipa. Lo de Piura no se iría del todo.",
+     "cifras": [],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "AGAP y UNALM, en Gestión",
+       "fecha": "2026-12-30",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "las empresas analizan concentrar o expandir sus cultivos en valles del sur, como Ica (Pisco y Nazca) y Arequipa"
+      }
+     ]
+    },
+    {
+     "id": "cambiar-arandano",
+     "grupo": "cuesta",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según su gremio, cambiar una hectárea de arándano puede costar más de 100 000 dólares, y tarda entre uno y dos años en dar una buena cosecha.",
+     "cifras": [
+      {
+       "valor": 100000,
+       "unidad": "dólares por hectárea",
+       "masDe": true
+      }
+     ],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "AGAP y UNALM, en Gestión",
+       "fecha": "2026-12-30",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "suplirlo puede costar más de US$ 100,000 por hectárea, además de requerir entre uno y dos años para lograr una cosecha significativa"
+      }
+     ]
+    },
+    {
+     "id": "sin-titulo",
+     "grupo": "cuesta",
+     "hace": "agricultores",
+     "clase": "lo dice",
+     "dice": "Según el gremio exportador y la Universidad Agraria, los agricultores pequeños suelen no tener título de su tierra ni crédito, y por eso no cambian tan fácil.",
+     "cifras": [],
+     "caja": "comida",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "AGAP y UNALM, en Gestión",
+       "fecha": "2026-12-30",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "los pequeños agricultores suelen carecer de títulos de propiedad y de acceso al sistema financiero"
+      }
+     ]
+    },
+    {
+     "id": "despues-de-1998",
+     "grupo": "otras-veces",
+     "hace": "agricultores",
+     "clase": "medido",
+     "dice": "En 1998 hubo un plan para sembrar 249 952 hectáreas más, de abril a julio. Hasta noviembre salieron 890 mil toneladas de maíz; el promedio de cinco años era 780 mil.",
+     "cifras": [
+      {
+       "valor": 249952,
+       "unidad": "hectáreas programadas"
+      },
+      {
+       "valor": 890,
+       "unidad": "miles de toneladas de maíz"
+      },
+      {
+       "valor": 780,
+       "unidad": "miles de toneladas de maíz"
+      }
+     ],
+     "caja": "comida",
+     "cuando": "1998",
+     "fuentes": [
+      {
+       "quien": "CAF, «Las lecciones de El Niño: Perú»",
+       "fecha": "2000",
+       "url": "https://dipecholac.net/docs/files/996-publicacion-caf-peru-nino-97-98.pdf",
+       "cita": "consideró impulsar la realización de una campaña complementaria de 249.952 ha orientada a favorecer la siembra de cultivos alimenticios"
+      },
+      {
+       "quien": "FAO, GIEWS",
+       "fecha": "1999-02-22",
+       "url": "https://www.fao.org/4/x1318e/pays/soam9902.htm",
+       "cita": "officially estimated at 890 000 tonnes, which compares to the last 5-year average of 780 000 tonnes"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

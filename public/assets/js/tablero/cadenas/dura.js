@@ -2,10 +2,10 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
-import { comoCuando, cuando, donde, laTablaDeViva, loSuyo, piso, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
-import { elegido, loQueCosto, suAlimento } from './dura-modelo.js';
-import { calor, caminos, cinta, cosechas, loCaro, meses, tubos } from './dura-vistas.js';
-import { conArticulo } from './origen-nombres.js';
+import { comoCuando, cuando, donde, laTablaDeViva, llueve, loSuyo, piso, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
+import { deMas, elegido, suAlimento, suParte } from './dura-modelo.js';
+import { otrosAnos } from './dura-otros.js';
+import { agua, calor, caminos, cinta, cosechas, cuantoDuraria, meses, tubos } from './dura-vistas.js';
 import { cuenta, para } from './reloj.js';
 
 /** Lo que tarda en pasar de un camino a otro, y el año entero contado mes a mes: nada se mueve más de cinco segundos (efectos.md, regla 2). */
@@ -26,37 +26,41 @@ function alFinal(e, pinta) { aQuieto(e); pinta(); }
 /** Al salir de la vista, o si se deja de contar: queda el año entero en el camino que se miraba. */
 export function aQuieto(e) { para(e); e.dura = { ...QUIETO, camino: e.dura.camino }; }
 
-const CLAVE = [['hay', 'de la siembra a la cosecha; más grueso, más llega a Lima'], ['pasa', 'viene de donde haría más calor del que le conviene'], ['menos', 'rendiría de menos, según estudios', (f) => f.lima], ['dura', 'lo que duraría El Niño']];
-const clave = (f) => html`<p class="cad-clave" data-desde="1">${CLAVE.filter(([, , si = () => true]) => si(f)).map(([id, dice]) => html`<span><i class="dur-c-${id}"></i>${dice}</span>`)}</p>`;
+/** Si alguna cosecha del dibujo viene, como todos los años, de donde hace calor de más. */
+const algoDeSiempre = (m, c) => m.l.some((f) => f.cosechas.some((s) => { const x = s && suParte(f, s, c); return x?.pasa > 0 && !deMas(s, x); }));
+const CLAVE = [['hay', 'viene de otros lugares'], ['pasa', 'viene de donde haría más calor del que le conviene'], ['siempre', 'igual que en un año usual', (f, m, c) => algoDeSiempre(m, c)], ['menos', 'rendiría de menos, según estudios', (f) => f.lima], ['dura', 'lo que duraría El Niño']];
+/** Al lado de los tubos y de las casillas, que es donde se busca. */
+const clave = (f, m, c) => html`<p class="cad-clave dur-clave" data-desde="1">${CLAVE.filter(([, , si = () => true]) => si(f, m, c)).map(([id, dice]) => html`<span><i class="dur-c-${id}"></i>${dice}</span>`)}</p>`;
 /** Todo lo dibujado, en números. */
 function tabla(m) {
   const cabeza = m.caminos.map((c) => html`<th scope="col">${siDurara(m, c)}</th>`);
-  return html`<p class="dur-de-viva" data-desde="1">${laTablaDeViva(m)} ${m.caminos.filter((c) => !c.base).map((c) => `${siDurara(m, c)}, el calor de cada mes sería ${comoCuando(c)}.`).join(' ')}</p>${m.caro ? html`<p class="dur-de-viva" data-desde="3">Lo usual de los precios de ${m.caro.ano}: ${m.caro.usual}.</p>` : ''}<div class="tb-tabla"><table><thead><tr><th scope="col">Siembra</th><th scope="col">Cosecha</th>${cabeza}</tr></thead>${m.l.map((f) => html`<tbody><tr><th scope="rowgroup" colspan="${2 + m.caminos.length}">${f.nombre}: ${f.riesgo}</th></tr>${f.siembras.map((s) => html`<tr>${cuando(m, s).map((x) => html`<td>${x}</td>`)}${m.caminos.map((c) => html`<td>${loSuyo(f, s, c)}</td>`)}</tr>`)}</tbody>`)}</table></div>`;
+  return html`<p class="dur-de-viva" data-desde="1">${laTablaDeViva(m)} ${m.caminos.filter((c) => !c.base).map((c) => `${siDurara(m, c)}, el calor de cada mes sería ${comoCuando(c)}.`).join(' ')}</p>${tope(m) ? html`<p class="dur-de-viva" data-desde="1">${tope(m)}</p>` : ''}${m.caro ? html`<p class="dur-de-viva" data-desde="3">Lo usual de los precios de ${m.caro.ano}: ${m.caro.usual}.</p>` : ''}<div class="tb-tabla"><table><thead><tr><th scope="col">Siembra</th><th scope="col">Cosecha</th>${cabeza}</tr></thead>${m.l.map((f) => html`<tbody><tr><th scope="rowgroup" colspan="${2 + m.caminos.length}">${f.nombre}: ${f.riesgo}</th></tr>${f.siembras.map((s) => html`<tr>${cuando(m, s).map((x) => html`<td>${x}</td>`)}${m.caminos.map((c) => html`<td>${loSuyo(f, s, c)}</td>`)}</tr>`)}</tbody>`)}</table></div>`;
 }
+/** La lluvia de esos años en los lugares de un alimento, al lado de la de un año usual. Solo la trae el que se mide por ella. */
+const suLluvia = (m, f, c, va, mide) => (f.lluvia ? html`<p class="dur-que-es" data-desde="1">${llueve(f, c)}</p>
+      <div class="dur-tramo"><p class="dur-quien" data-desde="1">Lluvia fuerte <small>de 100\u00a0kg</small></p><div>${agua(m, (x) => f.lluvia.caminos[f.en.get(x.id)], c, va, mide)}</div></div>
+      <div class="dur-tramo"><p class="dur-quien" data-desde="1">En un año usual <small>de 100\u00a0kg</small></p><div>${agua(m, () => f.lluvia.usual, c, va, mide)}</div></div>` : '');
+/** El mar de los meses en que este verano le gana a aquellos años va sin cifra, como el campo: con la de 1983, el peor caso parecería empezar más frío. */
+const elMar = (f, x) => (x.mar ?? []).map((v, i) => (Number.isFinite(f.sobre[f.en.get(x.id)][i]) ? v : null));
 /** El alimento que se mira: el calor de cada mes, del mar al campo, y de cada siembra a su cosecha. */
-const suCamino = (m, f, c, va, mide) => html`${c.mar ? html`<div class="dur-tramo"><p class="dur-quien" data-desde="1">Mar <small>°C sobre lo usual</small></p><div>${calor(m, (x) => x.mar ?? [], c, va, mide)}</div></div>` : ''}
-      <div class="dur-tramo"><p class="dur-quien" data-desde="1">Campo <small>°C sobre lo usual</small></p><div>${calor(m, (x) => f.sobre[f.en.get(x.id)], c, va, mide)}</div></div>
-      <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3><p data-desde="1">${donde(m, f, c)}</p></div>${tubos(m, f, va, mide)}</div>`;
-/** Un año que ya pasó, con su frase siempre al lado: sin ella, la fila se lee como lo que va a costar este año. */
-function losPrecios(m, f, va, mide) {
-  const { suyo, meses: l } = loQueCosto(m, f);
-  return html`<div class="dur-tramo dur-lo-caro"><p class="dur-quien" data-desde="1">En ${m.caro.ano}, ${suyo ? `${conArticulo(f.nombre)} costó` : 'los precios'}<small>${suyo ? 'al por mayor en Lima' : m.caro.que}, % sobre lo usual</small></p><div>${loCaro(m, l, va, mide)}</div></div><p class="dur-frase" data-desde="1">${m.caro.frases.join(' ')}</p>`;
-}
+const suCamino = (m, f, c, va, mide) => html`<p class="dur-que-es" data-desde="1">El calor de cada mes, si fuera ${comoCuando(c)}. ${piso(m)}</p>${c.mar ? html`<div class="dur-tramo"><p class="dur-quien" data-desde="1">Mar <small>°C sobre lo usual</small></p><div>${calor(m, (x) => elMar(f, x), c, va, mide)}</div></div>` : ''}
+      <div class="dur-tramo"><p class="dur-quien" data-desde="1">Campo <small>°C sobre lo usual</small></p><div>${calor(m, (x) => f.sobre[f.en.get(x.id)], c, va, mide)}</div></div>${suLluvia(m, f, c, va, mide)}
+      <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3><p data-desde="1">${donde(m, f, c)}</p></div>${tubos(m, f, va, mide)}</div>${clave(f, m, c)}`;
 /** Los alimentos, uno bajo otro, con cada cosecha en su mes. El que se toca es el que se dibuja de la siembra a la cosecha. */
 const losAlimentos = (m, f, c, va, mide) => html`${suCamino(m, f, c, va, mide)}
-      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">De cada 100\u00a0kg que llegan a Lima ese mes, cuántos vendrían de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}</ul>${m.caro ? losPrecios(m, f, va, mide) : ''}`;
+      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">Cuánto de lo que llega a Lima ese mes vendría de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}</ul>`;
 const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina"><div class="dur-tramo"><p class="dur-quien dur-de-100" data-desde="1"><span><i class="dur-c-calida"></i>Que siga, de 100 posibilidades</span><span><i class="dur-c-fuerte"></i>Que siga fuerte</span></p><div>${cinta(m, c, va, mide)}</div></div>
       <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
-const cabeza = (m, c) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)}</p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m, c)}</p></div>`;
+const cabeza = (m) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)} <span class="dur-proximo">Próximo comunicado: ${fechaCorta(m.proximo)}</span></p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m)}</p></div>`;
 const escoge = (m, c, { corre }, quieto) => html`<div class="dur-escoge">${caminos(m, c)}${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver el año entero' : '▶ Ver el año mes a mes'}</button>`}</div>`;
-const lasFuentes = (m, f) => [m.fuente, f?.fuente, f?.estimada, f?.entonces?.fuente, m.caro?.fuente].filter(Boolean);
+const lasFuentes = (m, f) => [m.fuente, m.calido?.fuente, f?.fuente, f?.estimada, f?.entonces?.fuente, f?.lluvia?.fuente, m.caro?.fuente].filter(Boolean);
 export function pagina(e, mide) {
-  const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, c), mas = tope(m, c), ya = piso(m, c);
-  return html`<section class="tb-panel cad-panel dur-panel">${cabeza(m, c)}
+  const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, c);
+  return html`<section class="tb-panel cad-panel dur-panel">${cabeza(m)}
     ${escoge(m, c, e.dura, mide.quieto)}
-    ${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}
-    ${maquina(m, f, c, va, mide)}${ya ? html`<p class="dur-tope" data-desde="1">${ya}</p>` : ''}${mas ? html`<p class="dur-tope" data-desde="2">${mas}</p>` : ''}
-    ${f ? clave(f) : ''}</section>
+    ${cuantoDuraria(m)}${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}
+    ${maquina(m, f, c, va, mide)}</section>
+  ${f ? otrosAnos(m, f, mide) : ''}
   ${f ? html`<details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(m)}</details>` : ''}
-  <p class="tb-nota" data-desde="1">Fuentes: ${lasFuentes(m, f).map((x, i) => html`${i ? '; ' : ''}${enlace(x.url, x.institucion)}`)}. Próximo comunicado: ${fechaCorta(m.proximo)}.</p>`;
+  <p class="tb-nota" data-desde="1">Fuentes: ${lasFuentes(m, f).map((x, i) => html`${i ? '; ' : ''}${enlace(x.url, x.institucion)}`)}.</p>`;
 }
