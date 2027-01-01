@@ -45,7 +45,6 @@ function departamento(d) {
   exige(new Set(d.alimentos.map((x) => x.n)).size === d.alimentos.length, `${DEP_NAMES[d.codigo]} repite un alimento`);
   exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
   exige(d.hasta === undefined || esFecha(d.hasta), `${DEP_NAMES[d.codigo]} no dice bien hasta qué día llegan sus precios`);
-  exige(d.conjunto?.otraFuente === undefined || Number.isFinite(d.conjunto.otraFuente), `la cifra de ${DEP_NAMES[d.codigo]} con la otra fuente no es un número`);
   costo(d);
   return { ...d, conjunto: d.conjunto ?? null, produccion: produccion(d.produccion, DEP_NAMES[d.codigo]), alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
 }
@@ -98,14 +97,14 @@ const conLosDemas = (c, deptos) => ({ ...c, otros: OTROS[c.tipo](c, deptos) });
 
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
 
-/** Los textos de la página dicen «diciembre» y «noviembre». Con precios de otro mes mentirían: mejor que falle y se cambien los dos juntos. */
-const MES = '2026-12', DEL_MES = ['precio', 'carnes', 'pescado', 'lima'];
+/** Los textos nombran el mes del último precio (alimentos-periodos.js): si otra fuente llega a otro mes, sus cifras saldrían con el nombre equivocado. */
+const DEL_MES = ['precio', 'carnes', 'pescado', 'lima'];
 function fechas({ extraido, fuentes }) {
   FUENTES.forEach((id) => conFecha(fuentes.find((x) => x.id === id), id));
   exige(esFecha(extraido), 'no trae qué día se extrajo');
-  const despues = fuentes.find((f) => f.datosHasta > extraido), deOtroMes = fuentes.find((f) => DEL_MES.includes(f.id) && !f.datosHasta.startsWith(MES));
+  const mes = fuentes.find((f) => f.id === 'precio').datosHasta.slice(0, 7), despues = fuentes.find((f) => f.datosHasta > extraido), deOtroMes = fuentes.find((f) => DEL_MES.includes(f.id) && !f.datosHasta.startsWith(mes));
   exige(!despues, `la fuente «${despues?.id}» llega a un día posterior al de la extracción (${extraido})`);
-  exige(!deOtroMes, `la fuente «${deOtroMes?.id}» llega al ${deOtroMes?.datosHasta} y los textos de la página comparan diciembre con noviembre de 2026`);
+  exige(!deOtroMes, `la fuente «${deOtroMes?.id}» llega al ${deOtroMes?.datosHasta} y los precios son de ${mes}: no se pueden comparar los mismos meses`);
 }
 
 /** Una lista vacía bien formada se leería como «no subió nada». */

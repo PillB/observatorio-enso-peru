@@ -10,7 +10,8 @@ const { decisivo, partidas, sinSuAlza } = await import(new URL('publico/alimento
 const { revisa, revisaMapa } = await import(new URL('publico/alimentos-documento.js', JS));
 const { estaSemana, fichaDeAlimento, sello: elTitulo, titular } = await import(new URL('publico/alimentos-ficha.js', JS));
 const { nota } = await import(new URL('publico/alimentos-notas.js', JS));
-const { departamento, secciones } = await import(new URL('publico/alimentos-vistas.js', JS));
+const { comparaciones, dice, quePeriodo } = await import(new URL('publico/alimentos-periodos.js', JS));
+const { departamento, metodo, secciones } = await import(new URL('publico/alimentos-vistas.js', JS));
 const { renglones } = await import(new URL('menu.js', JS));
 const { porQueQueda, VACIA } = await import(new URL('pantallas-suyas.js', JS));
 /** Lo que la vista de la persona le pasa a la página si no eligió nada, sin los dos archivos que la completan. */
@@ -46,14 +47,14 @@ test('la primera tarjeta nombra a los críticos y a los que están en vigilancia
 
 test('que un alimento se dispare no vuelve crítico al departamento: la tarjeta dice las dos cosas', () => {
   const t = plano(vista(DOC)['ali-criticas'].cuerpo);
-  assert.match(t, /Papa en Jaén \( Cajamarca \): precio al consumidor.*\+99 %.*Costo de alimentos básicos en Cajamarca: \+7 %, en vigilancia/);
-  assert.match(t, /Tomate en Piura.*Costo de alimentos básicos en Piura: \+17 %, crítico/);
+  assert.match(t, /Papa en Jaén \( Cajamarca \): precio al consumidor.*\+105 %.*Costo de alimentos básicos en Cajamarca: \+7 %, en vigilancia/);
+  assert.match(t, /Tomate en Piura.*Costo de alimentos básicos en Piura: \+16 %, crítico/);
 });
 
 test('con más de cuatro en vigilancia la tarjeta los cuenta, y si comer cuesta menos lo dice', () => {
   const t = plano(vista(conConjunto({ '20': 14, '14': 7, '15': 7, '16': 7, '17': 7, '18': 7 }))['ali-criticas'].cuerpo);
   assert.match(t, /En vigilancia, desde 5 %: otros 5, en el mapa/);
-  assert.equal(plano(cuesta({ costo: 90, mas: -3.2 })), 'S/ 90 en diciembre, S/ 3 menos que en noviembre');
+  assert.equal(plano(cuesta({ costo: 90, mas: -3.2 }, dice(DOC))), 'S/ 90 en diciembre, S/ 3 menos que en noviembre');
 });
 
 test('la tarjeta de básico en riesgo sale solo si hay uno, y lo que una ciudad dejó de reportar se avisa sin decir que falta', () => {
@@ -106,7 +107,7 @@ test('la nota del básico en riesgo nombra de dónde llegó menos, y la de pocas
 test('en el mapa del costo, con casi todo quieto y la papa disparada, el departamento no se ve como un 0', () => {
   const apurimac = capa(DOC, laVista(DOC, 'costo'), '').deptos.get('03'), quietos = de(DOC, '03').alimentos.filter((x) => Math.abs(x.mes) < 0.5).length;
   assert.ok(quietos >= 9, 'el caso sigue siendo el de muchos precios quietos');
-  assert.deepEqual([apurimac.valor, apurimac.tramo], ['+17', 5]);
+  assert.deepEqual([apurimac.valor, apurimac.tramo], ['+16', 4]);
   assert.match(plano(departamento({ doc: DOC, depto: '21', ahora: HOY })), /Sin nivel: solo 2 días de precio en diciembre\./);
 });
 
@@ -132,11 +133,11 @@ test('el mapa de un alimento pinta su cambio del mes, marca el que se tocó y de
   assert.equal(c.deptos.has('08'), false);
 });
 
-test('el mapa en conjunto usa cuatro tonos distintos y el crítico lleva el más oscuro', () => {
+test('el mapa en conjunto usa cuatro tonos del semáforo: gris, amarillo claro, ámbar y rojo', () => {
   const doc = conConjunto({ '20': 14, '14': 7, '06': 3, '15': -1 }), c = capa(doc, vistas(doc).find((v) => v.tipo === 'conjunto'), '');
-  assert.deepEqual(['20', '14', '06', '15'].map((k) => c.deptos.get(k).tramo), [5, 3, 1, 0]);
+  assert.deepEqual(['20', '14', '06', '15'].map((k) => c.deptos.get(k).tramo), [4, 3, 1, 0]);
   const t = String(vista(doc, { elegida: 'costo' })['ali-mapa'].cuerpo);
-  assert.match(t, /tb-m-t5"><\/i>10\u00a0% o más, crítico/);
+  assert.match(t, /tb-m-t4"><\/i>10\u00a0% o más, crítico/);
   assert.match(t, /tb-m-t3"><\/i>5 a 10\u00a0%, en vigilancia/);
 });
 
@@ -153,8 +154,8 @@ test('el envío a Lima cuenta toneladas de menos; el que no envía no queda pint
 });
 
 test('cada departamento sin color lleva su motivo, y no es lo mismo no reportar que reportar dos días', () => {
-  assert.deepEqual([motivo({ falta: { dias: 1, ultimo: '2026-12-05' } }), motivo({ falta: { dias: 0, ultimo: '2026-11-20' } }), motivo({ falta: { dias: 0, ultimo: null } })],
-    ['solo 1 día de precio en diciembre', 'sin precio en diciembre; el último es del 20 nov', 'no figura en los precios del MIDAGRI']);
+  assert.deepEqual([motivo({ falta: { dias: 1, ultimo: '2026-12-05' } }, DOC), motivo({ falta: { dias: 0, ultimo: '2026-11-20' } }, DOC), motivo({ falta: { dias: 0, ultimo: null } }, DOC), motivo({ falta: { dias: 9, ultimo: '2026-12-30', basicos: true } }, DOC)],
+    ['solo 1 día de precio en diciembre', 'sin precio en diciembre; el último es del 20 nov', 'no figura en los precios del MIDAGRI', 'faltan precios de sus alimentos básicos en uno de los dos meses']);
   assert.deepEqual(sinColor(DOC, { tipo: 'conjunto' }).map(([n]) => n).sort(), ['Amazonas', 'Cusco', 'Puno', 'San Martín', 'Tumbes', 'Áncash']);
 });
 
@@ -213,7 +214,7 @@ test('una tarjeta que se quita sale de la lista, y plegada la tira sigue nombran
   const sin = vista(DOC, { quita: ['alza-1'] })['ali-criticas'];
   assert.doesNotMatch(plano(sin.cuerpo), /Papa en Jaén/);
   assert.match(sin.resumen().map(([, que]) => que).join(), /papa en Jaén/);
-  assert.match(sin.resumen()[0].join(' '), /\+17.% costo de alimentos básicos en Apurímac y Piura\. En nivel crítico: Apurímac, Piura.* y Tacna/);
+  assert.match(sin.resumen()[0].join(' '), /\+17.% costo de alimentos básicos en Junín\. En nivel crítico: Junín, Apurímac.* y Lambayeque/);
   assert.match(sin.resumen()[1].join(' '), /papa, básico en riesgo/);
 });
 
@@ -225,7 +226,7 @@ test('un archivo que cambió por dentro no se dibuja: la página dice qué cambi
     [/en Piura falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).n = 'Papa blanca'; }],
     [/la lista nombra Papa blanca, que no está en ningún departamento/, (d) => { papa(d.alimentos).n = 'Papa blanca'; }],
     [/el costo de Piura no sale de sus precios/, (d) => { for (const x of piura(d).alimentos) x.precio *= 1000; }],
-    [/el costo de Apurímac no sale de sus precios: dice 0\.1701/, (d) => { for (const x of conCosto(d)) x.conjunto.cambio /= 100; }],
+    [/el costo de Apurímac no sale de sus precios: dice 0\.1638/, (d) => { for (const x of conCosto(d)) x.conjunto.cambio /= 100; }],
     [/falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).mes = null; }],
     [/falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).precio = 0; }],
     [/Piura repite un alimento/, (d) => { piura(d).alimentos.push({ ...piura(d).alimentos[0], precio: 1 }); }],
@@ -236,8 +237,8 @@ test('un archivo que cambió por dentro no se dibuja: la página dice qué cambi
     [/la producción de Lima vino incompleta/, (d) => { de(d, '15').produccion.cambio = null; }],
     [/la producción de Lima vino incompleta/, (d) => { delete de(d, '15').produccion.sube; }],
     [/no trae qué día se extrajo/, (d) => { delete d.extraido; }],
-    [/«precio» llega a un día posterior al de la extracción/, (d) => { d.fuentes[0].datosHasta = '2026-12-31'; }],
-    [/comparan diciembre con noviembre de 2026/, (d) => { d.extraido = '2027-01-20'; d.fuentes[0].datosHasta = '2027-01-18'; }],
+    [/«precio» llega a un día posterior al de la extracción/, (d) => { d.fuentes[0].datosHasta = '2027-01-01'; }],
+    [/«pescado» llega al 2026-12-30 y los precios son de 2027-01/, (d) => { d.extraido = '2027-01-20'; d.fuentes[0].datosHasta = '2027-01-18'; }],
     [/Piura no dice bien hasta qué día/, (d) => { piura(d).hasta = '23 dic'; }],
   ];
   for (const [dice, cambia] of casos) assert.throws(() => llega(cambia), dice, String(cambia));
@@ -287,12 +288,6 @@ test('en la producción no salen condimentos y un salto de tres veces o más se 
   assert.match(t, /Ajo ▲ \+12 % Zapallo ▲ \+199 % Maíz morado ▲ \+200 % salto atípico(?!, por)/);
 });
 
-test('en el límite: solo si es crítico aquí y con la otra fuente queda debajo del corte; sin esa cifra no se dice nada', () => {
-  const dice = (cambio, otraFuente) => plano(vista(copia((d) => { Object.assign(de(d, '03').conjunto, { cambio, otraFuente }); for (const c of ['14', '19']) delete de(d, c).conjunto.otraFuente; }))['ali-criticas'].cuerpo).includes('no llegan a 10 %: Apurímac');
-  assert.deepEqual([dice(17, 9.9), dice(17, 10), dice(9.9, 8), dice(17, undefined)], [true, false, false, false]);
-  assert.throws(() => llega((d) => { de(d, '14').conjunto.otraFuente = '9,5'; }), /la cifra de Lambayeque con la otra fuente no es un número/);
-});
-
 test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
   const sin = { precio: ['de', 'a', 'mayorista', 'registros'], carne: ['de', 'a', 'hasta', 'registros'], envio: ['toneladas', 'menos', 'mes', 'precio', 'envios'] };
   for (const [tipo, campos] of Object.entries(sin)) for (const campo of campos) assert.throws(() => llega((d) => { delete d.criticas.find((c) => c.tipo === tipo)[campo]; }), /precios\.json no se puede usar: .*(le falta una de sus cifras|vino incompleta)/, `${tipo}, ${campo}`);
@@ -302,9 +297,9 @@ test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
 });
 
 test('el título es la fecha de los precios y no la de quien mira; pasado el plazo, dice que no se actualizó', () => {
-  assert.equal(elTitulo(DOC), 'Alimentos: reporte al 28 dic 2026');
-  assert.match(sello(DOC), /^Precios al 28 dic\. Último mes: promedio de diciembre frente al de noviembre\. Ingreso a Lima al 29 dic\./);
-  assert.match(sello(DOC, Date.parse('2027-01-20T15:00:00Z')), /^Precios al 28 dic, sin actualizar desde entonces\./);
+  assert.equal(elTitulo(DOC), 'Alimentos: reporte al 30 dic 2026');
+  assert.match(sello(DOC), /^Precios al 30 dic\. Último mes: promedio de diciembre frente al de noviembre\. Ingreso a Lima al 29 dic\./);
+  assert.match(sello(DOC, Date.parse('2027-01-20T15:00:00Z')), /^Precios al 30 dic, sin actualizar desde entonces\./);
 });
 
 /** Tres alimentos con lo justo: uno sube y llega menos, otro llega mucho menos sin subir, y otro sin dato de ingreso. */
@@ -333,7 +328,7 @@ test('la ficha de un alimento junta precio, volumen, origen y producción, y dic
 test('esta semana va aparte, con sus fechas: lo que más se movió, y los hechos solo con fuente', () => {
   const con = (l, hechos = []) => plano(estaSemana({ doc: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
   const t = con([['Papa', 0.4], ['Ajo', 7.2], ['Yuca', 2], ['Kion', 3], ['Choclo', 1], ['Limón', -2.2], ['Huevos', -6.3]]);
-  assert.match(t, /^Esta semana, del 22 dic al 28 dic Lo que más subió \(3 de 4\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(2 de 2\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
+  assert.match(t, /^Esta semana, del 24 dic al 30 dic Lo que más subió \(3 de 4\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(2 de 2\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
   assert.match(t, /Hechos de la semana: ninguno\./);
   assert.match(con([['Papa', 0.4]]), /Lo que más subió: ninguno\. Lo que más bajó: ninguno\./);
   assert.match(con([['Papa', 0]], [{ texto: 'Vía cerrada', fuente: 'MTC', url: 'https://www.gob.pe/mtc', fecha: '2026-12-27' }]), /Vía cerrada \( MTC.*, 27 dic\)/);
@@ -351,4 +346,29 @@ test('la leche es solo la lata y el aceite la botella: se dicen por envase y no 
   assert.ok(!con.some(([codigo]) => codigo === '05') && !('Leche' in de(DOC, '05').conjunto.kilos), 'en Ayacucho solo hay leche fresca: la lata queda sin precio y fuera de su costo');
   const [lata, botella, papa] = ['Leche', 'Aceite', 'Papa'].map((n) => partidas({ conjunto: { kilos: { [n]: 12 } }, alimentos: [{ n, precio: 4, mes: 0 }] })[0].hoy);
   assert.deepEqual([lata, botella, papa].map((v) => +v.toFixed(2)), [10.13, 4.82, 4]);
+});
+
+// --- El mes lo da el último precio -------------------------------------------------------------------------------------------------
+
+/** El mismo archivo con sus fuentes del mes en otra fecha. */
+const alDia = (hasta, extraido) => llega((d) => { d.extraido = extraido; for (const f of d.fuentes) if (['precio', 'carnes', 'pescado', 'lima'].includes(f.id)) f.datosHasta = hasta; });
+/** Todo lo que la página puede escribir con ese documento. */
+function todoLoQueDice(doc) {
+  const v = (elegida) => { const s = vista(doc, { elegida }); return Object.values(s).map((x) => `${plano(x.cuerpo)} ${x.resumen().flat().join(' ')}`).join(' '); };
+  const notas = ['conjunto', 'riesgo', ...doc.criticas.map((c) => c.id)].map((id) => JSON.stringify(nota(doc, id)));
+  const otras = [sello(doc), plano(metodo(doc)), quePeriodo(doc), comparaciones(doc)[0][1], plano(departamento({ doc, depto: '21', ahora: HOY })), plano(departamento({ doc, depto: '06', ahora: HOY })), ...['Papa', 'Pollo'].map((ficha) => plano(fichaDeAlimento({ doc, elegida: '', ficha, ahora: HOY })))];
+  return [...['', 'costo', 'papa', 'papa-soles', 'pollo'].map(v), ...notas, ...otras].join(' ');
+}
+
+test('con precios de enero toda la página dice enero y diciembre: no queda un «noviembre» del mes anterior', () => {
+  const t = todoLoQueDice(alDia('2027-01-18', '2027-01-19')).replaceAll('Desde el 1 de noviembre', '').replaceAll('del 1 de noviembre', '').replaceAll('1 al 7 de noviembre', '').replaceAll('desde noviembre', '');
+  assert.doesNotMatch(t, /noviembre|frente a nov\b/);
+  for (const dice of [/promedio de enero frente al de diciembre/, /S\/ \d+ en enero, S\/ \d+ más que en diciembre/, /frente a los mismos días de diciembre/, /días de precio en diciembre y \d+ en enero/, /solo 2 días de precio en enero/, /llegó a Lima en enero/, /enero, parcial\./]) assert.match(t, dice);
+});
+
+test('en los primeros días de enero se ve diciembre completo, y se dice que ya cerró', () => {
+  const doc = alDia('2026-12-31', '2027-01-06');
+  assert.match(plano(metodo(doc)), /: diciembre, completo\./);
+  assert.match(sello(doc), /promedio de diciembre frente al de noviembre/);
+  assert.doesNotMatch(todoLoQueDice(doc), /en enero|sigue abierto/);
 });

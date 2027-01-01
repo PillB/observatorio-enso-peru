@@ -13,6 +13,7 @@ export const FUENTES = new Set([
   'minem-emergencias', 'minem-emergencia',
   'contraloria-medicinas', 'contraloria-faltantes',
   'midagri-mercado', 'inei-precios',
+  'minsa-camas-dengue',
   'defensoria-conflictos', 'defensoria-notas', 'defensoria-protestas',
 ]);
 const DOCUMENTO = new Set(['schema', 'demo', 'generadoEn', 'corte', 'fuentes', 'indicadores']);

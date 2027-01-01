@@ -67,7 +67,17 @@ def consulta(tabla: str, desde: date, hasta: date, modelo: int = MODELO, de: dic
     """El cuerpo de ``POST {API}querydata?synchronous=true``, con ``X-PowerBI-ResourceKey: RECURSO``. ``hasta`` no entra. ``de``: los campos, como en
     ``CAMPOS``; «cadenas» pide además la procedencia y el envase."""
     fecha, campos, numero, resumen = de[tabla]
-    pide = [_campo(fecha), *(_campo(c) for c in campos), {"Aggregation": {"Expression": _campo(numero), "Function": resumen}}]
+    return _cuerpo(tabla, (fecha, *campos), numero, resumen, desde, hasta, modelo)
+
+
+def consulta_origen(desde: date, hasta: date) -> dict:
+    """Las toneladas que cada departamento mandó a Lima, por grupo, sumadas en esos días. ``hasta`` no entra. Sin el día: un mes con él pasa de 30 000 filas."""
+    return _cuerpo(INGRESO_LIMA, ("DEPARTAMENTO", "TXT_DSCGENERO"), "TONELADAS", SUMA, desde, hasta, MODELO)
+
+
+def _cuerpo(tabla: str, campos: tuple[str, ...], numero: str, resumen: int, desde: date, hasta: date, modelo: int) -> dict:
+    fecha = CAMPOS[tabla][0]
+    pide = [*(_campo(c) for c in campos), {"Aggregation": {"Expression": _campo(numero), "Function": resumen}}]
     q = {"Version": 2, "From": [{"Name": "t", "Entity": tabla, "Type": 0}], "Select": [{**p, "Name": f"s{n}"} for n, p in enumerate(pide)],
          "Where": [_compara(fecha, 2, desde), _compara(fecha, 3, hasta)]}
     forma = {"Primary": {"Groupings": [{"Projections": list(range(len(pide)))}]},
@@ -87,11 +97,20 @@ def tramos(desde: date, hasta: date) -> Iterator[tuple[date, date]]:
 
 def _filas(respuesta: dict) -> list[list]:
     """Las filas de lo que responde ``querydata``, con la fecha ya leída."""
+    return [[_de_ms(f[0]).date(), *f[1:]] for f in _crudas(respuesta)]
+
+
+def origenes(respuesta: dict) -> list[list]:
+    """[departamento, grupo, toneladas] de lo que responde ``consulta_origen``."""
+    return _crudas(respuesta)
+
+
+def _crudas(respuesta: dict) -> list[list]:
     try:
         dsr = respuesta["results"][0]["result"]["data"]["dsr"]
     except (KeyError, IndexError, TypeError) as exc:
         raise FuenteCaida("el tablero del SIEA cambió de forma", repr(exc)[:200]) from exc
-    salen = [[_de_ms(f[0]).date(), *f[1:]] for f in filas(dsr)]
+    salen = list(filas(dsr))
     if not salen:
         raise FuenteCaida("el tablero del SIEA no trajo ninguna fila")
     return salen

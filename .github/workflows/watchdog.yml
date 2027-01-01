@@ -92,6 +92,8 @@ jobs:
       # Las fuentes de «Alimentos» se revisan en tablero.yml, y una que falla no pone la corrida en rojo: aquí se abre y se cierra su incidencia.
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         if: always()
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
         with:
           script: |
             const { run } = require('./.github/scripts/alimentos-vigila.cjs');
