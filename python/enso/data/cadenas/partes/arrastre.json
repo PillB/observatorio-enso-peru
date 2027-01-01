@@ -147,11 +147,27 @@
       "unidad": "mm en un solo día"
      },
      "soloFrase": true,
+     "ultimo": {
+      "valor": 263,
+      "unidad": "mm en un solo día",
+      "mes": "2026-12",
+      "que": "el día de más lluvia, en Morropón (Piura)",
+      "quien": "SENAMHI, en Andina",
+      "fecha": "2026-12-28",
+      "url": "https://andina.pe/agencia/noticia-morropon-soporto-lluvia-extrema-sin-precedentes-registro-263-litros-metro-cuadrado-1105334.aspx",
+      "cita": "al registrar una precipitación de 263 litros por metro cuadrado",
+      "vence": "2027-03-31"
+     },
      "fuentes": [
       {
        "quien": "SENAMHI, en Correo",
        "fecha": "2026-12-15",
        "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/"
+      },
+      {
+       "quien": "SENAMHI, en Andina",
+       "fecha": "2026-12-28",
+       "url": "https://andina.pe/agencia/noticia-morropon-soporto-lluvia-extrema-sin-precedentes-registro-263-litros-metro-cuadrado-1105334.aspx"
       }
      ]
     },
