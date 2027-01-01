@@ -28,8 +28,25 @@ pasará donde llega**, de una a cuatro semanas. Es un problema de predicción. C
 
 **A favor de la lluvia:** hasta setiembre de 2026 se usa la versión final del satélite, que llega tres meses y medio después. Un lunes de verdad solo está la rápida. Si ayuda por poco, no decide.
 
+## Lo mismo, para lo que cuesta comer en cada departamento
+
+Es la pregunta de [pronostico-canasta.md](pronostico-canasta.md): cuánto costarán los básicos de un departamento en las cuatro semanas que siguen contra las cuatro que terminaron. Cuatro señales, una por una, con las mismas dos familias y la misma
+regla de «ayuda». Ya se conocen sus notas de 2022 y 2023 sin lluvia, cierres ni diésel; con ellos, ninguna.
+
+| Señal | Qué número entra, por departamento y semana |
+|---|---|
+| El mayorista de Lima | El que ya mira el modelo. Se compara con `-sin-mayorista` |
+| Lluvia en el departamento | Milímetros sobre lo usual de esa semana del año, media de sus provincias (satélite) |
+| Cierres totales en el camino a Lima | Los nuevos, de lunes a sábado, en los departamentos que cruza la ruta usual desde su capital. Lima, el Callao y Loreto no tienen: van vacíos |
+| Diésel en Lima | El del último mes publicado |
+
+Cada una entra como la última semana, la media de 4 y la de 12, contra su propio año. La prueba con la señal de otro departamento se hace solo con las que ayuden. **Estas señales solo informan:** los modelos que van al examen de los
+departamentos ya están elegidos y no las miran.
+
 ## Qué espero, escrito antes
 
 * **El precio:** las toneladas ayudan de 0 a 2 %; la lluvia, el diésel y los cierres, nada que se distinga del cero en el promedio.
 * **Las toneladas:** los cierres ayudan de 1 a 3 % en las semanas encendidas, a una semana, y casi nada en el promedio. El precio, de 0 a 2 %. La lluvia y el diésel, nada.
 * **Qué se mueve primero:** el cierre, en las toneladas de la semana que sigue. En el precio ya se ve el mismo día, así que a una semana queda poco que avisar.
+* **Los departamentos:** el mayorista ayuda en las dos familias, de 2 a 5 % (en `arboles` y `junta` ya se vio). Los cierres, de 1 a 3 %, casi todo en las semanas encendidas, porque lo que sale de Lima y lo que llega de otros lados pasa por
+  esos caminos. La lluvia, de 0 a 1 %. El diésel, nada: es un solo precio que se mueve poco.
