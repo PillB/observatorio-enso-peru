@@ -18,7 +18,7 @@ Ocho renglones, de lo que volvió en un año a lo que no vuelve, medidos en otro
 
 1. **Se lee como lo que va a tardar esta vez.** `Fixed:` K28 rechaza «volverá», «va a» y todo año que no llegó, y cada renglón dice en qué El Niño se midió.
 2. **Unos se cuentan desde el año del golpe y otros desde que El Niño empieza.** `Fixed:` cada renglón trae `desde`, y sin él no pasa.
-3. **Las cosas que volvieron en un año se midieron en El Niño más cortos.** `Accepted:` lo dice `evento`, y el cuidado está en el contrato. De 1998 no encontramos la cuenta anual.
+3. **Las cosas que volvieron en un año se midieron en El Niño más cortos.** `Accepted:` lo dice `evento`. Con el índice del Banco Central, toda la pesca volvió a lo de antes a los 25 meses de empezar, igual en 1997-98 que en 2023-24.
 4. **El PBI y los precios salen de un modelo y se leen como medidos.** `Fixed:` tienen que empezar por «Según».
 5. **«Por tres años» parece que a los tres años se acabó.** `Fixed:` la frase dice «hasta donde llegan los datos» y el estado es `sigue`.
 6. **Todo el barro de Poechos parece de El Niño.** `Fixed:` la frase dice que fue 49 % de lo que entró entre 1976 y 2005.

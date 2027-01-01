@@ -150,7 +150,7 @@ Una prueba tan imprecisa que no vería ni un tercio del efecto va con `null`: qu
 
 1. **No dice cuándo vuelve esta vez.** Casi todo lo medido es de 2017 y 2023, más cortos y más débiles que este. Si el golpe pega dos años, se cuenta desde el último.
 2. **Los años de la pesca y de las cosechas son enteros.** «Volvió a los 12 meses» quiere decir que al año siguiente la cuenta del año ya pasaba la de antes del golpe.
-3. **La concha y la anchoveta volvieron en un año, y no en dos.** Las noticias de 2019 hablan de recuperación en ese año; la cuenta del ministerio la muestra en 2018.
+3. **La concha y la anchoveta volvieron en un año, y no en dos.** Las noticias de 2019 hablan de recuperación en ese año; la cuenta del ministerio la muestra en 2018. Contado desde que El Niño empieza, y no desde el año del golpe, toda la pesca tardó 25 meses, las dos veces (1997-98 y 2023-24, índice mensual del Banco Central, suma de 12 meses).
 4. **Los precios y el PBI son de un modelo**, para un El Niño de nueve meses más débil que este, con datos de 1994 a 2019. Los que lo hicieron son economistas del Banco Central; no es la posición del banco. Con otro método, para 1998 solo, a los mismos les sale un golpe al PBI de unos seis meses. A los tres años, el margen de error de los precios ya roza el cero.
 5. **Los hogares pobres siguen hasta donde llegan los datos.** El estudio acaba en 2019, así que no se sabe cuándo volvieron. Cuánto menos ganaron no va: con una medida salen 32,5 % y con otra 15,2 %.
 6. **En Poechos hay tres cuentas** de lo perdido, 50, 60 y 62 %, según a quién se lea. Va la del proyecto que lo opera, y el estudio de 2023 mide 58,5 % hasta 2017. El barro de los años normales también cuenta.
