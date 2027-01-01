@@ -395,10 +395,10 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 - **En soles** (`esperado.enSoles`) es producción que se deja de hacer, no el costo de lo que se destruye. Lo calculó el Instituto Peruano de Economía en octubre, y se va con lo demás que se espera.
 - **La barra de 2027 de la economía junta tres cuentas**: 1,2 es del Banco Central, 1,5 del Ministerio de Economía y 1,7 de BBVA Research; lo dice el renglón debajo de su dibujo. Ese dibujo es solo del Banco Central, y por eso termina en 1,2.
 - **La cifra de un El Niño más largo** la tienen solo la fruta para exportar y la economía, cada una de una sola fuente, y la frase va entera: la de la economía cuenta también con que al mundo le vaya mal.
+- **«El país crece, pero menos que sin El Niño»** (`ultimo.sinElNino`) va debajo de lo último medido del país: «produjo 3,0 % más» junto a lo que El Niño quita se leía como que no quita nada. Sale solo si el país crece, con la cifra del Banco Central para 2026. Se va el día en que vence lo que se espera, también en una página que quedó abierta.
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
 - **La línea del campo** mide los puntos que le quita a la economía (0,3 en 2026 y 0,4 en 2027, del Banco Central), y su caja, cuánto cambia la producción. Los puntos se leen al tocarla.
 - **La lluvia ya contada** es de un lugar y de un día: la caja dice cuáles.
-- **«El país crece, pero menos que sin El Niño»** va debajo de lo último que produjo el país, mientras eso crezca y la cuenta del Banco Central siga vigente: con «3,0 % más» solo se leía que no había crisis.
 - **Lo que mejoraría se dice con su sujeto** («La economía mejoraría…»): sin él, se dudaba si era la economía o El Niño.
 - **En un teléfono** las cajas llevan una palabra y las cifras salen al tocarlas.
 - **Con «Esencial»** quedan el titular, el dibujo, las cifras, con qué se une cada caja y cuándo mejoraría. Las frases que explican vienen desde «Breve», aquí y en «Siembras y cosechas».

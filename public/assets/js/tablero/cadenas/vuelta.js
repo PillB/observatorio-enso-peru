@@ -4,9 +4,11 @@ import { lista } from '../publico/alimentos-modelo.js';
 import { susFuentes } from './adapta.js';
 import { entera } from './arrastre-dice.js';
 
+/** «La pesca de anchoveta», sin para qué: cada vez se contó con su cuadro, y el resto del nombre cambia. */
+const deQue = ({ que }) => que.replace(/(,| para ).*/u, '');
 /** Lo que volvió dos veces, una pronto y otra tarde, va seguido: con otra cosa en medio, la primera se leía sola. Solo se mueve entre los que tardaron lo mismo. */
 function juntos(l) {
-  const sitio = (r) => l.findIndex((o) => o.estado === r.estado && o.meses === r.meses), otraVez = (r) => l.some((o) => o.que === r.que && o.meses > r.meses);
+  const sitio = (r) => l.findIndex((o) => o.estado === r.estado && o.meses === r.meses), otraVez = (r) => l.some((o) => deQue(o) === deQue(r) && o.meses > r.meses);
   return l.toSorted((a, b) => sitio(a) - sitio(b) || otraVez(a) - otraVez(b));
 }
 /** ``null``: sin firma o ya vencido. El documento ya lo quita; si la página sigue abierta desde antes, lo quita ella. */
@@ -27,7 +29,7 @@ const alCabo = (meses) => `a los ${cuanto(meses).replace(/^un año$/, '12 meses'
 /** Cuánto tardó lo que antes volvió y, si algo que volvió tardó más, cuánto: con lo primero solo, se leía que en un año vuelve todo. */
 export function titular({ l }) {
   const volvio = de(l, 'volvio'), [uno, mucho] = [Math.min, Math.max].map((f) => f(...volvio.map((r) => r.meses))), tarde = volvio.find((r) => r.meses === mucho);
-  return !volvio.length ? 'Después de otros El Niño, nada de esto había vuelto.' : html`Después de otros El Niño, lo que más rápido volvió tardó <strong>${cuanto(uno)}</strong>.${mucho > uno ? html` ${tarde.que.replace(/ para .*/, '')} ${sonVarios([tarde]) ? 'llegaron' : 'llegó'} a tardar <strong>${cuanto(mucho).replace(/ años$/, '')}</strong>.` : ''}`;
+  return !volvio.length ? 'Después de otros El Niño, nada de esto había vuelto.' : html`Después de otros El Niño, lo que más rápido volvió tardó <strong>${cuanto(uno)}</strong>.${mucho > uno ? html` ${deQue(tarde)} ${sonVarios([tarde]) ? 'llegaron' : 'llegó'} a tardar <strong>${cuanto(mucho).replace(/ años$/, '')}</strong>.` : ''}`;
 }
 /** Lo que seguía mal al cabo de más tiempo, y lo que no vuelve. */
 export function loQueSigue({ l }) {

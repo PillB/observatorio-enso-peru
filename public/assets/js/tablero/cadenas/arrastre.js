@@ -18,11 +18,8 @@ const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3>
 /** Lo que calcula una misma fuente si dura más. Va su frase entera: a la cifra sola se le cae con qué más cuenta. */
 const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="2">${entera(d.dice)} Lo calcula ${quienEs(d.central.quien)}.</p>` : '');
 const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p data-desde="2">${entera(x.dice)}</p>`; return x ? html`<p data-desde="2">Lo último, ${suAno({ ...x, que: '' })}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que[0].toLowerCase()}${x.que.slice(1)}.</p>` : ''; };
-/** Crece y pierde a la vez: con «produjo 3,0 % más» solo, se leía «entonces no hay crisis». Va mientras lo último contado crezca, con lo que se calcula para ese mismo año. */
-function creceMenos({ ultimo: x, esperado: e, partes = [] }) {
-  const p = x?.valor > 0 && e && partes.find((y) => y.esperado && x.mes.startsWith(`${y.ano}`));
-  return p ? html`<p data-desde="2">El país crece, pero menos que sin El Niño: en ${p.ano}, ${num(p.total)} puntos menos, según ${quienEs(e.quien)}.</p>` : '';
-}
+/** Crece y pierde a la vez: con «produjo 3,0 % más» solo, se leía «entonces no hay crisis». La frase viene hecha, y se va con lo que se espera aunque la página siga abierta desde antes. */
+const creceMenos = ({ ultimo: x, esperado }) => (esperado && x?.sinElNino ? html`<p data-desde="2">${entera(x.sinElNino)}</p>` : '');
 /** La que entra a la economía con su tubo a la medida y cuenta otra cosa: cuántos puntos son, los mismos de «se espera» en el dibujo de la economía. Era la línea más gruesa y la única sin su cifra. */
 function suTajada(m, c) {
   const pbi = m.cajas.get('pbi'), l = c.unidad === pbi?.unidad ? [] : (pbi?.partes ?? []).filter((p) => p.esperado && p[COLOR[c.id]]);

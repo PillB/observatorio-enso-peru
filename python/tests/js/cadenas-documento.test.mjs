@@ -956,6 +956,11 @@ test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, 
   noEncadena('quién lo mide', ...[{ valor: null }, { unidad: '' }, { que: '' }, { mes: '2026-12' }, { mes: 'noviembre' }, { quien: undefined }, { url: '' }].map((m) => suCaja('salud', { ultimo: { ...CONTADO, ...m } })));
   assert.doesNotThrow(con(suCaja('salud', { ultimo: { ...CONTADO, vence: '2026-12-21' } }))); // su último día vale
   noEncadena('medido ya venció', suCaja('salud', { ultimo: { ...CONTADO, vence: '2026-12-20' } }), suCaja('salud', { ultimo: { ...CONTADO, vence: undefined } }));
+  const crece = (mas, ultimo = {}) => suCaja('pbi', { ultimo: { ...CONTADO, sinElNino: 'El país crece, pero menos: en 2027, 1,5 puntos menos, según Uno.', ...ultimo }, partes: [elAno(1998, 2), elAno(2027, 1.5, { esperado: true })], esperado: dijo(-1.5, VENCE), ...mas });
+  assert.doesNotThrow(con(crece({})));
+  noEncadena('dice que crece menos', crece({}, { valor: 0 }), crece({}, { valor: -1 }), crece({}, { sinElNino: '' }), crece({}, { sinElNino: null }), crece({ partes: undefined }), crece({ partes: [elAno(1998, 2)] }), crece({ partes: undefined, esperado: undefined }), ...['en 2027, 15 puntos menos, según Uno.', 'en 1998, 2 puntos menos, según Uno.', 'en 2027, 1,5 puntos menos.',
+    'en 2027, 1,5 puntos menos, según Uno, y en 1998, 2.', 'menos, según Uno.'].map((sinElNino) => crece({}, { sinElNino })));
+  falla('K12', crece({}, { sinElNino: 'Crece, cifra provisional: en 2027, 1,5 puntos menos, según Uno.' }));
   noEncadena('menos de 6 cajas', suCaja('calor', { esperado: undefined }));
 });
 
