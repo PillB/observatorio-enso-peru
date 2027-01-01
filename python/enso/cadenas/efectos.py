@@ -231,5 +231,7 @@ def palabra(h: Hallazgo, signo: int, corregido: bool) -> tuple[str, bool]:
     """(evidencia, candidato). ``efecto`` no sale de aquí: le falta E8 y la firma de quien valida."""
     if h.episodios < EPISODIOS_ASOCIACION:
         return "sin-dato", False
-    todo = corregido and h.cifra.sin_cero() and h.cifra.valor * signo > 0 and all(x.pasa for x in h.pruebas if x.id != "E7")
+    if not h.cifra.sin_cero():
+        return "no-se-ve", False
+    todo = corregido and h.cifra.valor * signo > 0 and all(x.pasa for x in h.pruebas if x.id != "E7")
     return "asociacion", todo

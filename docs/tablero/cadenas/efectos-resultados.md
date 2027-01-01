@@ -16,6 +16,8 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D8 | 31 dic, 19:31 | El resultado de E7. Nada de E1 ni de E2 | Lo que no debe moverse en E2 son cinco alimentos de fábrica o de afuera (fideos, azúcar, lenteja, aceite y arroz), uno por alimento medido, y no dos. El 2019 lleva sus propias partes por origen, solo para descontar las semanas de antes de enero de 2020. En IMERG, los percentiles son de 1998 a 2020, que es lo que hay | El diseño necesita un placebo por alimento; lo demás no lo decía |
 | D9 | 31 dic, 19:33 | El resultado de E7 y el de E2. Nada de E1 ni de E9 | En E1, la lluvia que no debe mover nada es la de una provincia que no manda papa, de un departamento sin ninguno de los orígenes, con las horas de viaje a Lima más parecidas (`rutas-a-lima.csv`); una por origen, sin repetir | El diseño decía «a la misma distancia» sin decir cómo se elige |
 | D10 | 31 dic, 19:33 | Lo mismo | E9 junta los cinco alimentos: 2 % o más de lo que llega, cada alimento con el mismo peso. «Lluvia en la ruta» es lluvia dañina en alguna provincia que cruza la ruta usual, con el campo de origen sin lluvia dañina. La del campo se descuenta. Aquí entran los valles secos de la costa: lo que se mide es su camino | El diseño no decía qué alimentos ni qué ruta: las rutas llegaron hoy |
+| D11 | 31 dic, 23:52 | Los resultados de E7, E2 y E1. Nada de E9 | En E9, lo que no debe mover nada es la lluvia dañina en el camino de otro origen, que no comparte ninguna provincia con el suyo y dura lo más parecido. La lluvia del camino propio y la del campo se siguen descontando | El diseño no le daba a E9 su prueba de lo que no debe moverse |
+| D12 | 31 dic, 23:52 | Lo mismo | Un vínculo cuyo rango de 95 % incluye el cero se entrega como `no-se-ve`, con lo más grande que todavía podría ser | El documento de la pantalla ganó esa palabra después del diseño. Antes salía como `asociacion` y eso decía de más |
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
@@ -26,6 +28,7 @@ La tabla del diseño dice qué caída pasaría **una** prueba. Para la palabra `
 | E1, papa, semanas 0 y 1, % de una semana normal | −15 | −19,5 | **−23,5** |
 | E2, toneladas, si toda la oferta estuviera bajo lluvia dañina | −13 | −18 | **−20** |
 | E2, precio, igual | +26 % | +38 % | **+55 %** |
+| E9, lluvia en el camino con el campo seco (36 salidas, 19 episodios; 1 000 repartos, sin el verdadero) | −16 | −21 | sin calcular |
 
 Lo esperado era de −10 a −40 %: solo la mitad más fuerte puede llegar a llamarse `efecto`.
 

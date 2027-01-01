@@ -9,7 +9,7 @@ from __future__ import annotations
 import csv
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterator, NamedTuple, Optional, Sequence
+from typing import Iterator, Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
@@ -124,9 +124,23 @@ def causas(datos: Path, semilla: int, veces: int) -> Iterator[np.ndarray]:
     return (en_la_ruta(x.categoria[reparto(campania, desde, desde + m.semanas, rng)], x.provincias, cuales) for _ in range(veces))
 
 
+def ajena(x: Salida, caminos: Mapping[str, tuple[tuple[str, ...], float]]) -> tuple[str, ...]:
+    """El camino a Lima, desde otro origen, que no comparte ninguna provincia con el suyo y dura lo más parecido."""
+    suyo, horas = {*x.cruza, x.origen}, caminos[x.origen][1]
+    return min(((abs(h - horas), o, cruza) for o, (cruza, h) in caminos.items() if cruza and not suyo & {*cruza, o}))[2]
+
+
+def con_ajena(p: Panel, datos: Path, cuales: Sequence[Salida], m: Muestra) -> Panel:
+    """Lluvia dañina en ese otro camino. La del suyo y la del campo se siguen descontando: si no, lo que pierde el vecino se vería como ganancia propia."""
+    otras = [Salida(x.alimento, x.origen, ajena(x, rutas(datos))) for x in cuales]
+    x = lluvia(datos, _lugares(otras))
+    causa = en_la_ruta(x.categoria[m.primera - x.primera:][:m.semanas], x.provincias, otras)
+    return p._replace(causa=np.concatenate([causa[:, :, :1], p.causa], axis=2))
+
+
 def encargo_ruta(datos: Path, azar: Azar) -> Encargo:
     p, cuales, m = panel(datos)
     otros = {"lluvia de IMERG": panel(datos, "imerg")[0], "cantidad de daño baja": panel(datos, dano="mm_bajo")[0], "cantidad de daño alta": panel(datos, dano="mm_alto")[0],
              "sin comparar en la misma semana": panel(datos, por_semana=False)[0]}
     vale = np.where((np.isfinite(p.resultado) & (p.peso > 0))[:, :, None], p.causa, 0)
-    return Encargo(p, MEDIDA, -1, azar, casos(vale, 1.0), {}, otros, m.calendario.anio, [f"{x.alimento} de {x.origen}" for x in cuales])
+    return Encargo(p, MEDIDA, -1, azar, casos(vale, 1.0), {"lluvia en el camino de otros": con_ajena(p, datos, cuales, m)}, otros, m.calendario.anio, [f"{x.alimento} de {x.origen}" for x in cuales])
