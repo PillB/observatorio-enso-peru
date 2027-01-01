@@ -94,6 +94,7 @@ def test_la_perdida_empieza_en_el_limite_y_no_se_estira_mas_alla_de_lo_probado()
 def test_lo_que_un_anio_normal_ya_pierde_no_es_nuevo():
     assert lim.contra_lo_usual(PAPA, 18.0, 14.0) == (-21.0, -12.0, -39.0)
     assert lim.contra_lo_usual(PAPA, 17.0, 17.0) == (0, 0, 0)
+    assert lim.contra_lo_usual(PAPA, 16.0, 17.0) == (0, 0, 0), "más fresco que lo usual: no se promete más cosecha"
     assert lim.contra_lo_usual(PAPA, 19.0, 17.0)[0] == pytest.approx(100 * 72 / 86 - 100)
     assert lim.contra_lo_usual(LIMON, 25.0, 17.0) is None
 
