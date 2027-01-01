@@ -260,12 +260,12 @@ def capital(ciudad: str) -> str:
 
 
 def _salen(datos: Path, desde: str, hasta: str) -> dict[str, dict[str, float]]:
-    """Alimento → departamento → toneladas que llegaron a Lima."""
+    """Alimento → departamento → toneladas que llegaron a Lima. El archivo trae lo mismo por provincia: se suma un solo nivel."""
     suma: dict[str, dict[str, float]] = {f"origen.{a}": {} for a in ALIMENTOS}
     with gzip.open(datos / "siea-origen.csv.gz", "rt", encoding="utf-8", newline="") as f:
         for x in csv.DictReader(f):
-            if x["serie"] in suma and desde <= x["fecha"] < hasta:
-                de, d = suma[x["serie"]], x["lugar"][:2]
+            if x["serie"] in suma and len(d := x["lugar"]) == 2 and desde <= x["fecha"] < hasta:
+                de = suma[x["serie"]]
                 de[d] = de.get(d, 0.0) + float(x["valor"])
     return {k.removeprefix("origen."): v for k, v in suma.items()}
 

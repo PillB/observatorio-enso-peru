@@ -190,6 +190,27 @@ Ocho provincias, de 2018 a 2025, 18 episodios. **−5,2 % de una semana normal**
 * Antes de la lluvia sale 0,1, y con la lluvia de provincias que no mandan papa, 1,0 (−15,8 a 17,8): un rango así no permite decir que no pasa nada.
 * **Con el satélite sale −22,7 (−44,4 a −1,0)**, con solo 11 semanas de lluvia dañina. Con otras cantidades de daño, −4,9 y −5,5. Quitando de a un episodio, año o lugar, entre −8,5 y −1,1.
 
+### En todos los alimentos hay casos de sobra, pero el corte no baja lo que llega
+
+Se volvió a mirar el 1 de enero de 2027 con 37 alimentos, no solo los cinco. Validación ya firmó que, cuando llega 10 % menos de una verdura, la semana siguiente su precio suele estar 3 % o más arriba. Un corte por lluvia o derrumbe sería la causa de afuera que lo
+convertiría en `efecto`. **No sirve, y no se abrió ningún precio.**
+
+| Qué se contó, de 2019 a 2025 | Episodios con 10 % o más de algún alimento detrás | Por cada 100 toneladas que venían por ahí, llegan | Fuerza (F); hace falta 10 |
+|---|---|---|---|
+| Cortes totales naturales, en 23 de las 25 verduras (haba y pimiento no traen origen) | 19 | +2 (±6) | 0,3 |
+| Lo mismo, con papa, cebolla, limón, tomate, zanahoria y las frutas | 19 | +1 (±3) | 0,5 |
+| Solo los de 3 días o más | 21 | +2 (±4) | 0,8 |
+| Solo los de 7 días o más | 12 | +5 (±5) | 3,3 |
+| Solo los de 30 días o más | 8 | +13 (±5) | 17,6, pero **al revés** |
+| Por protesta, de 7 días o más | 7 | −11 (±13) | 6,1 |
+
+* **Un corte que no quita comida no puede probar qué hace la falta de comida.** La mitad de las vías queda como antes en dos días o menos. Puede que el camión espere o dé la vuelta: los datos no lo dicen.
+* **El de 30 días o más no es una causa:** nadie manda más porque se le cerró la vía. Son ocho casos, y lo más probable es que sea la temporada; no se averiguó.
+* **Faltan los que más cargan.** La Panamericana y la Carretera Central son de concesión y casi no están en Provías antes de 2023.
+* **Qué lo permitiría:** ocho cierres largos de una vía que carga, con el registro diario del MTC, que sí las trae y se guarda desde el 20 de diciembre de 2026. El de la Panamericana Sur es el primero, y se cuenta como caso ([regla](caso-panamericana-sur.md)).
+
+Programas: `corte_natural_cuenta.py`, `corte_natural_llega.py` y `corte_natural_largos.py`, en `interrelacion/revision/`.
+
 ## E9 · Lluvia dañina en el camino, con el campo seco
 
 36 salidas (un alimento desde una provincia), 439 semanas de una salida con lluvia dañina en alguna provincia del camino y nada en el campo, 17 episodios con toneladas. **−6,0 % de lo que suele mandar**

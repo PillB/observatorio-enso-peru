@@ -227,17 +227,18 @@ def _gz(ruta, texto: str) -> None:
 
 
 def test_manda_quien_pone_cinco_de_cada_cien_y_sin_origen_se_detiene(tmp_path):
-    filas = ["serie,lugar,fecha,valor,publicado"] + [f"origen.{a},0401,2020-01-01,95,2020-01-02" for a in ciudad.ALIMENTOS]
-    filas += ["origen.papa,1201,2020-01-01,3,2020-01-02", "origen.papa,1202,2020-01-01,2,2020-01-02", "origen.limon,2001,2020-01-01,4,2020-01-02", "origen.tomate,1101,2026-01-01,900,2026-01-02"]
+    filas = ["serie,lugar,fecha,valor,publicado"] + [f"origen.{a},04,2020-01-01,95,2020-01-02" for a in ciudad.ALIMENTOS]
+    filas += ["origen.papa,12,2020-01-01,3,2020-01-02", "origen.papa,12,2020-01-02,2,2020-01-03", "origen.limon,20,2020-01-01,4,2020-01-02", "origen.limon,2001,2020-01-01,4,2020-01-02",
+              "origen.tomate,11,2026-01-01,900,2026-01-02"]
     _gz(tmp_path / "siea-origen.csv.gz", "\n".join(filas) + "\n")
-    assert ciudad.lo_que_manda(tmp_path) == {(a, "04") for a in ciudad.ALIMENTOS} | {("papa", "12")}, "las provincias se suman; 2026 no se lee"
+    assert ciudad.lo_que_manda(tmp_path) == {(a, "04") for a in ciudad.ALIMENTOS} | {("papa", "12")}, "los días se suman; la provincia ya está en su departamento; 2026 no se lee"
     _gz(tmp_path / "siea-origen.csv.gz", "\n".join(f for f in filas if "zanahoria" not in f) + "\n")
     with pytest.raises(DatosNoSirven, match="zanahoria"):
         ciudad.lo_que_manda(tmp_path)
 
 
 def _precios(tmp_path) -> list[str]:
-    _gz(tmp_path / "siea-origen.csv.gz", "serie,lugar,fecha,valor,publicado\n" + "".join(f"origen.{a},{'1201' if a == 'ajo' else '0401'},2020-01-01,95,x\n" for a in ciudad.ALIMENTOS))
+    _gz(tmp_path / "siea-origen.csv.gz", "serie,lugar,fecha,valor,publicado\n" + "".join(f"origen.{a},{'12' if a == 'ajo' else '04'},2020-01-01,95,x\n" for a in ciudad.ALIMENTOS))
     filas = [f"precio-consumidor.{a},{c},2019-01-08,2,2019-01-09" for a in ciudad.ALIMENTOS for c in ("04", "23")]
     filas += ["precio-consumidor.papa,23,2019-01-08,8,2019-02-01", "precio-consumidor.papa,23,2019-01-08,3,2019-01-10", "precio-consumidor.papa,23,2019-01-10,2,2019-01-11", "precio-consumidor.papa,15,2019-01-08,9,2019-01-09",
               "precio-consumidor.papa,23,2019-01-20,0,2019-01-21", "precio-consumidor.ajo,23,2020-04-14,5,2020-04-15"]
