@@ -33,6 +33,16 @@ const loQueDice = ({ ano, frases: l }) => l?.length === 2 && l.every((t) => t &&
 const conSusMeses = ({ meses, alimentos }) => deDoce(meses) && Object.values(alimentos).every(deDoce);
 const deQuien = (c) => firmado(c) && Boolean(c.usual && c.que && c.fuente?.institucion) && enlaceWeb(c.fuente.url);
 const loCaro = ({ caro: c, id }) => c === undefined || (`${c.ano}` === id && deQuien(c) && conSusMeses(c) && loQueDice(c));
+/** Los meses cálidos seguidos se cuentan de su primer mes, y cada caso dice el mes en que acaba: una cifra suelta no se puede comprobar. */
+const van = (c, caso) => esMes(caso?.mes) && caso.meses === cuenta(caso.mes) - cuenta(c.desde) + 1;
+/** Van todos los meses que nombra el ENFEN, o ninguno: con uno solo de los dos, la comparación con los más largos sale distinta. */
+const losDelEnfen = (l, termina) => Array.isArray(l) && (l.length === 0 || l.map((x) => x.mes).join() === [...new Set(termina)].join());
+const suFin = ({ siAcaba: l, siSigue: s, hasta }, termina) => losDelEnfen(l, termina) && (!s || (s.mes === `${ANO}-12` && s.mes > (l.at(-1)?.mes ?? hasta)));
+const casos = (c) => [{ mes: c.hasta, meses: c.meses }, ...c.siAcaba, c.siSigue].filter(Boolean);
+/** «Ninguno duró tanto» con 18 o 19 meses depende de desde cuánto se llama cálido. */
+const SIN_DUDA = 20, sinExagerar = (c) => !/ninguno|más que|récord/i.test(c.dice) || casos(c).some((x) => x.meses >= SIN_DUDA);
+const dicho = (c) => [...casos(c).map((x) => x.meses), c.masLargos?.meses].every((n) => Number.isInteger(n) && new RegExp(`(?<!\\d)${n}(?!\\d)`).test(c.dice));
+const losCalidos = (c, termina, hoy) => c === undefined || (esMes(c.desde) && c.umbral === CALIDO && c.hasta < hoy.slice(0, 7) && suFin(c, termina) && casos(c).every((x) => van(c, x)) && dicho(c) && sinExagerar(c) && firmado(c) && enlaceWeb(c.fuente?.url));
 
 export function duracion(x, doc) {
   const hoy = enLima(doc.generado), donde = `cuánto dura El Niño según el informe ${x.numero}`;
@@ -46,4 +56,5 @@ export function duracion(x, doc) {
   exige(acaba(x), 'K22', `${donde}: cuándo acaba no es lo que dice la oración del ENFEN`);
   exige(susCaminos(x), 'K22', `${donde}: los caminos no son 1998, 1983 y todo el año, cada uno con el mar de sus doce meses, o son de un año que ya pasó`);
   exige(x.caminos.every(loCaro), 'K22', `${donde}: lo que costó la comida en ese año va sin firma, sin sus doce meses o sin la frase del año que fue distinto`);
+  exige(losCalidos(x.calido, x.termina, hoy), 'K22', `${donde}: los meses cálidos seguidos van sin firma, no suman desde su primer mes, acaban en otros meses que los del ENFEN, o dicen «ninguno duró tanto» con menos de ${SIN_DUDA}`);
 }

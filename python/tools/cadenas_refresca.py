@@ -19,11 +19,11 @@ from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, Iterable, TypeVar
+from typing import Callable, Iterable, Optional, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_calido, datos_caminos, datos_duracion, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.fetch import ssl_context
 from enso.nombre import UA
@@ -161,15 +161,24 @@ def _duracion(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
     """Cuánto puede durar El Niño, de lo que el sitio ya publica del ENFEN y de lo que se leyó aparte y vino con el código. La copia del sitio se escribe varias veces al día aunque el
     ENFEN no diga nada nuevo: la marca mira solo lo que se usa. Si lo más nuevo ya venció, es una falla: la página se queda sin esto y el estado dice por qué."""
     @cache
-    def copia() -> dict:
-        r = cliente.get(f"{SITIO}/{datos_duracion.COPIA}")
+    def copia(ruta: str, de: str) -> dict:
+        r = cliente.get(f"{SITIO}/{ruta}")
         if r.status_code != 200:
-            raise FuenteCaida("no se pudo leer lo que el sitio publica del ENFEN", f"HTTP {r.status_code}")
+            raise FuenteCaida(f"no se pudo leer lo que el sitio publica del {de}", f"HTTP {r.status_code}")
         return r.json()
+
+    def calido(termina: Optional[list[str]], avisa: Callable[[str], None]) -> Optional[dict]:
+        """Sin el ICEN, la tabla del ENFEN sale igual."""
+        try:
+            return datos_calido.calido(datos_calido.serie(copia(datos_calido.COPIA, "IGP")), termina, datos_duracion.ANO, hoy)
+        except (FuenteCaida, FuenteCambio, httpx.HTTPError) as e:
+            avisa(f"sin los meses cálidos seguidos: {de_que(e).detalle}")
+            return None
 
     def lee(avisa: Callable[[str], None] = _avisa) -> dict:
         partes = [carpeta / "duracion.json" for carpeta in (FIRMADAS, rama / "partes")]
-        return datos_duracion.arma(copia(), [x for p in partes if p.exists() for x in json.loads(p.read_text(encoding="utf-8"))["duracion"]], avisa)
+        antes = [x for p in partes if p.exists() for x in json.loads(p.read_text(encoding="utf-8"))["duracion"]]
+        return datos_duracion.arma(copia(datos_duracion.COPIA, "ENFEN"), antes, avisa, lambda termina: calido(termina, avisa))
 
     def marca() -> str:
         (x,) = lee(lambda _: None)["duracion"]
