@@ -2,6 +2,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
+import { aLaRuta } from '../cadenas/entrada.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaCorta, sumaDias } from '../tiempo.js';
 import { dice, esDelMes, quePeriodo } from './alimentos-periodos.js';
@@ -79,6 +80,6 @@ export const elAlimento = ({ doc, elegida, ficha }) => doc.alimentos.find((x) =>
 export function fichaDeAlimento(e) {
   const { doc, ahora } = e, x = elAlimento(e), bloque = (que, dentro, id) => html`<section class="tb-panel ali-ficha"><h3>${que}</h3>${dentro}<p class="tb-pie" data-desde="1">${deCuando(doc, id, ahora)}</p></section>`;
   const precioDe = { mercados: 'pescado', nov18: 'carnes' }[x.nota] ?? 'precio';
-  return html`<header class="ali-cab"><h2 tabindex="-1">${x.n}</h2><label>Alimento <select name="alimento">${doc.alimentos.map((y) => html`<option value="${y.n}" ${y === x ? html`selected` : ''}>${y.n}</option>`)}</select></label>${motivoDe(x)}</header>
+  return html`<header class="ali-cab"><h2 tabindex="-1">${x.n}</h2><label>Alimento <select name="alimento">${doc.alimentos.map((y) => html`<option value="${y.n}" ${y === x ? html`selected` : ''}>${y.n}</option>`)}</select></label>${aLaRuta(x.n)}${motivoDe(x)}</header>
     <div class="ali-fichas ali-cuatro">${bloque('Precio al consumidor', dePrecio(doc, x), precioDe)}${bloque('Cuánto llega a Lima', deVolumen(doc, x), 'lima')}${bloque('De dónde llega', deOrigen(x), 'lima')}${bloque('Producción', deProduccion(x), 'produccion')}</div>`;
 }

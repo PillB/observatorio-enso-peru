@@ -185,11 +185,11 @@ def sella(carpeta: Path, lunes: date, ahora: datetime, commit: str, firma: Firma
     return {**sello, "huella": _firme(sello)}
 
 
-def deja(carpeta: Path, rama: Path, lunes: date, firma: Path) -> bool:
-    """Si ya estaba. Correrlo dos veces vuelve a escribir la pantalla con lo que dice el sello, y nada más."""
+def deja(carpeta: Path, rama: Path, lunes: date, firma: Path, ahora: Optional[datetime] = None) -> bool:
+    """Si ya estaba. Correrlo dos veces vuelve a escribir la pantalla con lo que dice el sello, y nada más. ``ahora`` es solo para ensayar otra fecha."""
     ruta, salida = rama / SELLOS / f"{lunes}.json", rama / "partes" / "canasta.json"
     estaba = ruta.exists()
-    sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, datetime.now(timezone.utc), codigo(), firma_de(firma))
+    sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, ahora or datetime.now(timezone.utc), codigo(), firma_de(firma))
     if not estaba:
         _guarda(ruta, sello)
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -200,9 +200,9 @@ def deja(carpeta: Path, rama: Path, lunes: date, firma: Path) -> bool:
     return estaba
 
 
-def en_la_rama(datos: Path, rama: Path, lunes: date) -> None:
+def en_la_rama(datos: Path, rama: Path, lunes: date, ahora: Optional[datetime] = None) -> None:
     """Lo que llama la ronda (``ronda.py``), después de renovar ``firma.json``. Si no se puede, ``DatosNoSirven`` con el motivo: lo de la semana anterior sigue valiendo."""
-    deja(datos, rama, lunes, la_que_rige(rama))
+    deja(datos, rama, lunes, la_que_rige(rama), ahora)
 
 
 def main(argv: list[str]) -> int:

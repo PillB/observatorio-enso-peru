@@ -202,7 +202,7 @@ test('el mapa y la tarjeta de lo que llega a Lima cuentan las mismas toneladas y
   c.cierra();
 });
 
-const SIN_ROTULO = / \((?:lata|botella)\)| Lima y Callao| sube y llega menos/g, alFinal = (v, signo) => (Number.isFinite(v) ? signo * v : Infinity);
+const SIN_ROTULO = / Ruta\b| \((?:lata|botella)\)| Lima y Callao| sube y llega menos/g, alFinal = (v, signo) => (Number.isFinite(v) ? signo * v : Infinity);
 function cotejaIngreso(c, x, rotulo, llega) {
   c.cerca(`${x.n}, llega a Lima`, cifra(llega), x.lima?.mes ?? null);
   c.igual(`${x.n}, sube y llega menos`, /sube y llega menos/.test(rotulo), x.mes >= 10 && x.lima?.mes <= -5);

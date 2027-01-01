@@ -1,5 +1,6 @@
 // La lista de alimentos de «Alimentos»: qué subió más, qué deja de llegar y las columnas que cada persona elige. Solo dibuja.
 import { html } from '../../lib/dom.js';
+import { suRuta } from '../cadenas/entrada.js';
 import { fmtNumber } from '../../lib/format.js';
 import { fechaCorta } from '../tiempo.js';
 import { ENVASE } from './alimentos-costo.js';
@@ -63,7 +64,7 @@ function alPie(doc, ahora) {
 const limaFrente = (doc) => (esDelMes(doc) ? `toneladas del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}, frente a los mismos días de noviembre` : `toneladas ${dice(doc).id === 'hoy' ? 'del' : 'de los 7 días al'} ${fechaCorta(fuente(doc, 'lima').datosHasta)}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).frente}`);
 export function alimentos({ doc, ahora, orden = 'precio', columnas = null }) {
   const van = new Set(vistas(doc).map((v) => v.alimento)), nombre = (x) => (van.has(x.n) ? comparar(vistaDe({ alimento: x.n }), '', x.n) : x.n), l = ordena(doc.alimentos, orden), cols = (columnas ?? deSiempre(doc)).map((id) => COLUMNAS[id]);
-  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${envase(x)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th>${cols.map((c) => html`<td ${c.explica ? html`data-explica="alimentos:${c.explica}-${clave(x.n)}"` : ''}>${c.celda(x, doc)}</td>`)}</tr>`;
+  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${envase(x)}${suRuta(x.n)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th>${cols.map((c) => html`<td ${c.explica ? html`data-explica="alimentos:${c.explica}-${clave(x.n)}"` : ''}>${c.celda(x, doc)}</td>`)}</tr>`;
   const deLinea = { precio: (x) => (x.mes === null ? 'sin dato' : `${pct(x.mes)} ${dice(doc).enEl}`), lima: (x) => (x.lima ? `${pct(x.lima.mes)} de ingreso a Lima` : 'sin dato'), anual: (x) => (x.anual === null ? 'sin dato' : `${pct(x.anual)} en un año`), mayor: (x) => (x.mayor ? `${pct(x.mayor.cambio)} al por mayor en Lima` : 'sin dato') }[orden];
   return {
     junto: elOrden(orden), resumen: () => l.slice(0, TOPE_CORTO).map((x) => [x.n, deLinea(x)]),

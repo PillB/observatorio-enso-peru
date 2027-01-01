@@ -9,6 +9,8 @@
 
 // ``antesDe``: además va en el menú de pantallas, a la izquierda de la que lleva ese número (acceso.js); se usa si su tema
 // se mira todos los días. Hoy son dos, y ese menú cabe en una línea a 1366 px; otro pide cambiarlo.
+//
+// ``desde``: no sale en ningún menú; se abre desde esa otra, y el menú que lleva es el de ella.
 
 export const SUBPESTANAS = [
   { id: 'tormentas', nombre: 'Tormentas', carga: () => import('./publico/tormentas.js'), estilo: 'tormentas.css' },
@@ -25,5 +27,5 @@ export const SUBPESTANAS = [
   { id: 'combustibles', nombre: 'Combustibles', carga: () => import('./publico/combustibles.js'), estilo: 'combustibles.css', antesDe: 2, pantalla: { periodo: 'semana',
     secciones: [{ id: 'com-alzas', nombre: 'Mayor alza por combustible', normal: 33, minimo: 24 }, { id: 'com-mapa', nombre: 'Precio por departamento', normal: 34, minimo: 26 }, { id: 'com-evolucion', nombre: 'Evolución del precio', normal: 33, minimo: 26 }],
     listas: [{ id: 'tipos', nombre: 'Los combustibles' }] } },
-  { id: 'cadenas', nombre: 'Ruta de los alimentos', carga: () => import('./cadenas/pantalla.js'), estilo: 'cadenas.css' },
+  { id: 'cadenas', nombre: 'Ruta de los alimentos', desde: 'alimentos', carga: () => import('./cadenas/pantalla.js'), estilo: 'cadenas.css' },
 ];

@@ -87,6 +87,9 @@ Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](
    { id: 'fen', nombre: 'Foto del 24 de diciembre', carga: () => import('./publico/fen.js'), estilo: 'fen.css' },
    ```
 
+   Con `desde: 'alimentos'` no sale en ningún menú: se abre desde esa otra subpestaña, y arriba lleva el menú de ella, con su entrada marcada para volver. Así va
+   «Ruta de los alimentos», que se abre desde cada alimento de «Alimentos» (lo decidió P el 1 de enero de 2027).
+
 3. **Su hoja de estilo, si la necesita:** `public/assets/css/tablero/<id>.css`, con cada regla bajo `[data-subpestana=<id>]`.
 
 Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.

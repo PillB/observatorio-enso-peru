@@ -33,6 +33,8 @@ export function basico(b, doc) {
   exige(sobran.length === 0, 'K17', `${donde} trae ${sobran.join(', ')}: aquí solo va el rango. Pasar de un corte no se sabe anunciar`);
   exige(/^\d{2}$/.test(b.departamento) && b.nombre && b.modelo && enSusSemanas(b), 'K17', `${donde} no dice de quién es, o no compara cuatro semanas enteras desde un lunes`);
   exige(b.desde <= hoy && hoy <= b.vale, 'K17', `${donde} es del ${b.desde} y hoy es ${hoy}: ya no habla de las próximas cuatro semanas`);
+  // La pantalla escribe las fechas una sola vez, encima de cada columna.
+  exige(b.desde === doc.basicos[0].desde, 'K17', `${donde} es del ${b.desde} y el primero de la lista, del ${doc.basicos[0].desde}: no hablan de las mismas semanas`);
   exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K17', `${donde} no dice si se puede publicar, o por qué no`);
   exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K17', `${donde} trae sus rangos en desorden o incompletos`);
   exige(yaPaso(b), 'K17', `${donde} dice cuánto cambió ya sin las cuatro semanas que terminaron, sin lo usual o sin tener precios de ahora`);

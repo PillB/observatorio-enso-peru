@@ -20,8 +20,13 @@ const enlace = (actual) => (s) => html`<a href="#/publico/${s.id}" ${s.id === ac
 /** Sin sesión no se sabe qué pantallas ve la cuenta: se ofrecen las dos entre las que va. */
 const SIN_SESION = () => [1, 2];
 
-/** Una subpestaña con lugar en el menú de pantallas lleva ese menú, y no el de los datos públicos: se llega desde ahí y se vuelve ahí. */
-const navega = (p, lista, ve) => (p.sub?.antesDe ? menu(ve, lista, p.id) : html`<nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav>`);
+/** Una subpestaña con lugar en el menú de pantallas lleva ese menú, y no el de los datos públicos: se llega desde ahí y se vuelve ahí. La que se abre
+ * ``desde`` otra lleva el de esa, que queda marcada: tocarla es volver. */
+function navega(p, lista, ve) {
+  const suya = lista.find((s) => s.id === p.sub?.desde) ?? p.sub;
+  if (suya?.antesDe) return menu(ve, lista, suya.id);
+  return html`<nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.filter((s) => !s.desde).map(enlace(suya?.id))}<a href="#/">Pantallas (con cuenta)</a></nav>`;
+}
 
 const marco = (p, lista, ve, texto) => html`<header class="tb-cab"><div class="tb-cab-1"><h1>${p.sub ? p.sub.nombre : 'Datos públicos'}</h1></div>
   <div class="tb-cab-2">${navega(p, lista, ve)}${p.sub?.pantalla ? html`${p.sub.pantalla.periodo ? html`<div class="tb-periodo" role="group" aria-label="Qué periodo se mira" data-periodos></div>` : ''}<div class="tb-botones"><span data-vista-suya></span><button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button><button type="button" class="tb-btn" data-imprimir>Imprimir</button></div>` : p.sub ? miniTexto(texto()) : ''}</div></header>

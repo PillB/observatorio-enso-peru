@@ -21,6 +21,7 @@ La historia va en texto y por año: cada ronda cambia unas líneas del año en c
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import itertools
 import json
@@ -55,10 +56,18 @@ def _del_puesto(k: Clave) -> bool:
 
 
 #: Qué se guarda de cada archivo. Los precios y las toneladas de Lima, de todos: las reglas aprenden de otros alimentos, y cuánto crece lo que llega se mide con todos.
-#: Si aquí entra un lugar más, la rama que ya existe no tiene su historia: hay que borrarle ese archivo, y la ronda lee todo otra vez.
+#: Si aquí o en los kilos de cada departamento entra algo más, cambia ``que_guarda``, y la ronda lee la historia entera otra vez: en cinco semanas vendría sin la suya.
 SIEA: dict[str, Callable[[Clave], bool]] = {
     "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": _del_puesto}
 SIEA_ID = "siea"
+
+
+def que_guarda() -> str:
+    """La huella de qué alimentos y de qué lugares se guardan del SIEA."""
+    de = [sorted(documento.ALIMENTOS), sorted((lugar, sorted(kilos)) for lugar, kilos in pronostico_canasta.pesos().items())]
+    return hashlib.sha256(json.dumps(de, ensure_ascii=False).encode()).hexdigest()[:8]
+
+
 #: (desde, hoy) → archivo → filas de la fuente, desde ese día y sin el de hoy.
 LeeDesde = Callable[[date, date], Mapping[str, Iterable[tuple]]]
 #: Lo que puede fallar sin que el programa esté mal escrito: un dato raro, un cálculo que no converge, un proceso que no termina. Un nombre mal escrito sí detiene la ronda.
@@ -78,6 +87,8 @@ class DeDias(NamedTuple):
     reescritas: float = REESCRITAS
     #: Sin su historia no hay documento.
     hace_falta: bool = True
+    #: La huella de qué se guarda. Va en la marca: si no es la de la última lectura, se lee todo otra vez.
+    guarda: str = ""
 
 
 # --- La historia, en texto y por año ----------------------------------------------------------------------------------------
@@ -153,10 +164,19 @@ def _por_primera_vez(f: DeDias, hoy: date) -> Lectura:
     return Lectura(todo, [])
 
 
-def lee_desde(f: DeDias, vieja: dict[str, Filas], hoy: date) -> Lectura:
+def _otra_vez_entera(f: DeDias, vieja: dict[str, Filas], hoy: date) -> Lectura:
+    """Se guarda algo que antes no: eso entra con su historia y sus días de publicado. Lo que ya se tenía pasa por la revisión de siempre, y lo que ya no se guarda se va."""
+    todo = _por_primera_vez(f, hoy).filas
+    juntas = {a: junta({k: d for k, d in vieja[a].items() if sirve(k)}, {k: d.valor for k, d in todo[a].items()}, INICIO, hoy, f.reescritas) for a, sirve in f.archivos.items()}
+    return Lectura({a: {k: d if k in vieja[a] else todo[a][k] for k, d in j.filas.items()} for a, j in juntas.items()}, [(a, c) for a, j in juntas.items() for c in j.cambios])
+
+
+def lee_desde(f: DeDias, vieja: dict[str, Filas], hoy: date, entera: bool = False) -> Lectura:
     """La primera vez, todo. Después, cinco semanas antes de lo último que se tenía: si la ronda no corrió en diez días, se pone al día sola."""
     if not all(vieja.values()):
         return _por_primera_vez(f, hoy)
+    if entera:
+        return _otra_vez_entera(f, vieja, hoy)
     desde = min(hoy, date.fromisoformat(_ultimo(vieja))) - REPASA
     vienen = f.lee(desde, hoy)
     juntas = {a: junta(vieja[a], {k: d.valor for k, d in _leidas(vienen, a, sirve).items()}, desde, hoy, f.reescritas) for a, sirve in f.archivos.items()}
@@ -177,11 +197,14 @@ def anota(rama: Path, cambios: list[tuple[str, Cambio]], hoy: date) -> None:
 
 # --- Las fuentes ------------------------------------------------------------------------------------------------------------
 
-def fuente_de_dias(f: DeDias, vieja: dict[str, Filas], hoy: date) -> Fuente:
-    """``dato``: archivo → filas, y aparte lo que se corrigió."""
+def fuente_de_dias(f: DeDias, vieja: dict[str, Filas], hoy: date, antes: Optional[dict] = None) -> Fuente:
+    """``dato``: archivo → filas, y aparte lo que se corrigió. ``antes``: su renglón del estado, que dice con qué huella se leyó."""
+    def marca() -> str:
+        return f"{f.marca()} {f.guarda}".strip()
+
     def todo() -> dict:
-        return lee_desde(f, vieja, hoy)._asdict()
-    return Fuente(f.id, f.nombre, f.publica, f.marca, todo, lambda d: _ultimo(d["filas"]), lambda d: sum(map(len, d["filas"].values())))
+        return lee_desde(f, vieja, hoy, entera=not str((antes or {}).get("marca")).endswith(f.guarda))._asdict()
+    return Fuente(f.id, f.nombre, f.publica, marca, todo, lambda d: _ultimo(d["filas"]), lambda d: sum(map(len, d["filas"].values())))
 
 
 def fuente_parte(ident: str, nombre: str, publica: str, marca: Callable[[], str], lee: Callable[[], dict], hasta: Callable[[dict], str]) -> Fuente:
@@ -532,8 +555,8 @@ def corre(rama: Path, p: Piezas, ahora: datetime) -> dict:
     _sellos_de_antes(rama, p.fijos)
     estado, hoy = _json(rama / "estado.json"), ahora.astimezone(LIMA).date()
     datos = _guardado(rama, p)
-    de_dias = [fuente_de_dias(f, datos.get(f.id, {"filas": dict.fromkeys(f.archivos, {})})["filas"], hoy) for f in p.de_dias]
     antes = {x["id"]: x for x in (estado or {}).get("fuentes", [])}
+    de_dias = [fuente_de_dias(f, datos.get(f.id, {"filas": dict.fromkeys(f.archivos, {})})["filas"], hoy, antes.get(f.id)) for f in p.de_dias]
     primero, de_la_historia = _lee(rama, de_dias, estado, datos, ahora)
     seguido, encima = _del_reemplazo(rama, p, next((x for x in primero if x["id"] == SIEA_ID), None), de_la_historia, antes, ahora)
     despues, del_resto = _lee(rama, p.otras, estado, datos, ahora)
