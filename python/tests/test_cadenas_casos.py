@@ -163,17 +163,39 @@ def test_donde_falta_una_de_las_cuatro_semanas_no_se_compara():
     assert c._ahora([_con_antes(visto)], ULTIMO)["lugares"] == []
 
 
+# --- Esos dos años, mes por mes -----------------------------------------------------------------------------------------------------
+
+def _anos(caliente):
+    de = _lugar(caliente=caliente)
+    return c._ano_a_ano([de._replace(usual={**de.usual, **_ano(lambda d: 14, 1983)})])[0]
+
+
+def test_dice_desde_que_mes_se_separan_los_dos_anos():
+    """1998 va siempre a 17, 3 sobre lo usual. 1983 también, hasta el 28 de marzo; desde el lunes 28, a 20: marzo son 4 de 31 días a 6, y abril entero."""
+    x = _anos(lambda d: 20 if d >= date(1983, 3, 28) else 17)
+    assert x["sobre"][:5] == [[3, 3], [3, 3], [3, 3.4], [3, 6], [3, 6]] and len(x["sobre"]) == 12 and x["separan"] == "04"
+
+
+@pytest.mark.parametrize("grados, separan", [(17.9, None), (18, "01"), (14, None)])
+def test_se_separan_cuando_la_distancia_pasa_lo_que_falla_la_temperatura_y_gana_el_segundo(grados, separan):
+    assert _anos(lambda d: grados)["separan"] == separan
+
+
 # --- Lo que sale y lo que no ----------------------------------------------------------------------------------------------------
 
-def _arma(regla=PAPA, con_cifra=True, firma="la prueba"):
+def _arma(regla=PAPA, con_cifra=True, firma="la prueba", cubre=("papa", "tomate")):
     de, clave = _lugar(), (regla.variable, regla.alimento, "1506")
-    de = de._replace(antes={**de.antes, **_ano(lambda d: 16, 1997), **_ano(lambda d: 15, 1982)})
+    de = de._replace(antes={**de.antes, **_ano(lambda d: 16, 1997), **_ano(lambda d: 15, 1982)}, usual={**de.usual, **_ano(lambda d: 14, 1983)})
     leido = SimpleNamespace(semanal={clave: {ULTIMO: 19.0}}, siembra={("papa", "15"): de.siembra, ("tomate", "15"): de.siembra})
-    return c.arma(regla, con_cifra, leido, c.Antes(firma, {clave: de.antes}, {clave: de.usual}), (JUEVES, ULTIMO), {"1506": "Huaral"})
+    return c.arma(regla, con_cifra, leido, c.Antes(firma, frozenset(cubre), {clave: de.antes}, {clave: de.usual}), (JUEVES, ULTIMO), {"1506": "Huaral"})
 
 
 def test_sin_firma_o_de_una_regla_que_no_mira_el_calor_no_hay_casos():
     assert _arma() and _arma(firma=None) is None and _arma(PAPA._replace(variable="días bajo el agua")) is None
+
+
+def test_un_alimento_que_la_firma_no_cubre_no_tiene_casos():
+    assert _arma(TOMATE, con_cifra=False) and _arma(TOMATE, con_cifra=False, cubre=("papa",)) is None and _arma(cubre=("papa",))
 
 
 def test_dice_de_que_anos_son_de_quien_es_la_temperatura_y_quien_firmo():
@@ -183,14 +205,14 @@ def test_dice_de_que_anos_son_de_quien_es_la_temperatura_y_quien_firmo():
 
 def test_la_papa_va_por_cosecha_y_lo_demas_por_mes():
     papa, tomate = _arma(), _arma(TOMATE, con_cifra=False)
-    assert {"ahora", "cosechas", "juntas"} <= {*papa} and "ahora" in tomate and "meses" not in papa and not {"cosechas", "juntas"} & {*tomate}
+    assert {"ahora", "anos", "cosechas", "juntas"} <= {*papa} and {"ahora", "anos"} <= {*tomate} and "meses" not in papa and not {"cosechas", "juntas"} & {*tomate}
     assert [x["nombre"] for x in (papa["cosechas"][0], papa["juntas"][0], tomate["meses"][0])] == ["Huaral"] * 3
 
 
 # --- Lo que va con el código ----------------------------------------------------------------------------------------------------
 
 def _del_codigo(tmp_path):
-    (tmp_path / "firma.json").write_text('{"firma": "la prueba"}', encoding="utf-8")
+    (tmp_path / "firma.json").write_text('{"firma": "la prueba", "alimentos": ["papa"]}', encoding="utf-8")
     return c.lee(tmp_path / "firma.json")
 
 
@@ -221,4 +243,4 @@ def test_la_papa_de_abril_a_julio_da_lo_mismo_que_otro_programa(tmp_path, lugar)
 def test_la_firma_la_pone_quien_valida():
     """O no hay, y no sale nada, o dice quién y qué día."""
     fijo = json.loads(c.FIRMA.read_text("utf-8"))
-    assert {*fijo} == {"firma", "hecha"} and (fijo["firma"] is None) == (fijo["hecha"] is None)
+    assert {*fijo} == {"firma", "hecha", "alimentos"} and {*fijo["alimentos"]} <= {r.alimento for r in lim.reglas() if r.se_calcula} and (fijo["firma"] is None) == (fijo["hecha"] is None)

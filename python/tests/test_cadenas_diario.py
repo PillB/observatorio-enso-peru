@@ -361,6 +361,14 @@ def test_que_series_pide_la_pantalla():
         **valles, **{f"temperatura.{v}.estimada{de}": {p} for v in ("maxima", "minima") for de, p in (("-tomate", "1101"), ("", "1401"))}}
 
 
+def test_donde_la_regla_mira_el_valle_se_pide_la_serie_del_valle_o_nada():
+    noche = lim.Regla("noche", "papa", "minima", 15.0, None, None, 4, 8, (), (), None, {"1508": "valle", "1101": "costa"})
+    pide = receta.de_las_reglas([noche], {"papa": {"1508", "1101"}, "papa-valle": {"1508"}})
+    assert pide["temperatura.minima.estimada-papa-valle"] == {"1508"} and "1508" not in pide["temperatura.minima.estimada-papa"] and "1101" in pide["temperatura.minima.estimada-papa"]
+    with pytest.raises(ValueError, match="1508: tiene muy pocas hectáreas de papa-valle"):
+        receta.de_las_reglas([noche], {"papa": {"1508", "1101"}})
+
+
 def test_la_celda_del_modelo_es_de_su_malla():
     assert receta._malla(Distrito("150101", -12.2, -77.04)) == "-12.000,-76.875"
 

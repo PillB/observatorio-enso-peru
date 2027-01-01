@@ -40,8 +40,10 @@ cifra está en `cosechas`.
 | `nombres` | `"usual"` y los dos años, y en ese orden van las tres cifras de cada `da` |
 | `fuente` | De quién es la temperatura de esos dos años |
 | `ahora` | Cuántos °C sobre lo usual van las últimas cuatro semanas (`desde`, `hasta`), y cuántos iban esas mismas semanas en torno al verano de 1998 y al de 1983 (`entonces`: de agosto a diciembre son las del año anterior). Por lugar, en `da`. Es para que nadie tome 1983 por lo peor que puede pasar. Puede faltar |
-| `cosechas` | Solo la papa de la costa: por lugar y mes de siembra, las semanas que entran (`desde`, `hasta`), qué parte de lo que se siembra al año en su región va en ese mes (`parte`), y en `da`, los grados, cuánto pasan el límite y cuánto se pierde contra un año normal. Si unas semanas ya pasaron, pesan igual en los tres |
+| `cosechas` | Solo la papa de la costa: por lugar y mes de siembra, las semanas que entran (`desde`, `hasta`), qué parte de lo que su región siembra de abril a setiembre, la campaña de la costa, va en ese mes (`parte`: no es del año, que en Lima suma 14 % más, casi todo en la sierra), y en `da`, los grados, cuánto pasan el límite y cuánto se pierde contra un año normal. Si unas semanas ya pasaron, pesan igual en los tres |
 | `juntas` | Todas las `cosechas` de un lugar como una sola. Cada una pesa su `parte`; la `parte` de aquí es la suma |
+| `anos` | Por lugar, cuántos °C sobre lo usual fue cada mes de 1998 y de 1983 (`sobre`, de enero a diciembre), y en `separan`, desde qué mes 1983 le llevó más de 0,9 °C a 1998. Hasta ahí, mirar las noches no dice a cuál se parece este año: dice cuándo volver a mirar. Puede faltar |
+| `abasto` | De la papa que llegó a Lima en los meses de esas cosechas, qué parte salió de esos lugares (`pct`), una cifra por cada una de las cuatro últimas temporadas que ya terminaron, y de cada lugar. Dice de dónde viene, **no cuánto faltará**. Cuenta la provincia entera, también su sierra. `sinNombrar` son los lugares que el mercado nunca nombra: su papa llega a nombre de otro (la de Islay, al de Arequipa). Puede faltar |
 | `meses` | Los demás límites, que no tienen cifra de pérdida: los grados de cada mes que no ha empezado, de aquí a un año y solo de abril a diciembre, si hay cultivo en esa etapa, y en `pasa`, en cuáles se pasa el límite en cada caso |
 
 - **No son un pronóstico.** La página no dice cuál de los tres es más probable, ni que 1983 sea lo peor que puede pasar. `ahora` se dibuja al lado de los casos. Las cosechas juntas se rotulan con sus meses («lo que se siembre de abril a julio»), nunca «toda la papa».
@@ -49,7 +51,7 @@ cifra está en `cosechas`.
 - **«Un grado más»** no es un caso: se dice con `pierde`.
 - **`alMenos: true`** quiere decir que el calor pasa lo más alto que se probó, 21,7 °C. `pct` se queda en la pérdida de ese tope y se imprime «más de».
 - **Lo usual de aquí es de esos mismos días**, y el de `lugares` y `cosechas` es del mes. Pueden diferir hasta 0,35 °C.
-- **Sin `firma` no sale.** Está en `cultivos-casos.json` y la pone quien valida, no quien lo hizo.
+- **Sin `firma` no sale, y solo sale lo que la firma cubre:** en `cultivos-casos.json`, `alimentos`. Hoy, la papa. La pone quien valida, no quien lo hizo.
 
 ## Qué se sabe de cada vínculo
 
