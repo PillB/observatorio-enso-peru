@@ -83,10 +83,10 @@ const echado = (linea, x, y, k) => ({ ...conBoca(conCompuerta(linea, x, k), y), 
 /** Cuánto de la cifra de Lima cabe dentro de lo lleno: toda, sin lo usual (la fila lo dice) o nada, y entonces va debajo del tronco. */
 const CABEN = [[80, ''], [56, 'corta']];
 export const cifraEn = (alto) => CABEN.find(([desde]) => alto >= desde)?.[1] ?? 'fuera';
-/** De izquierda a derecha. ``en``: a qué altura está cada fila; ``boca``: dónde se juntan; ``k``: píxeles por tonelada; ``libre``: lo que ya está ocupado
- *  arriba del tronco. ``entra``: el hueco del tronco donde va la cifra. */
-export function echados(corte, { ancho, alto, en, k, boca, libre = 0 }) {
-  const anchos = corte.tomas.map(anchoDe(k)), junto = suma(anchos), centro = Math.max(alto / 2, libre + junto / 2), a = llegadas(anchos, centro - junto / 2), total = anchoDe(k)(corte), lleno = Math.min(corte.hay ?? 0, corte.usual ?? corte.hay ?? 0) * k;
+/** De izquierda a derecha. ``en``: a qué altura está cada fila; ``boca``: dónde se juntan; ``k``: píxeles por tonelada.
+ *  ``entra``: el hueco del tronco donde va la cifra. */
+export function echados(corte, { ancho, alto, en, k, boca }) {
+  const anchos = corte.tomas.map(anchoDe(k)), junto = suma(anchos), centro = alto / 2, a = llegadas(anchos, centro - junto / 2), total = anchoDe(k)(corte), lleno = Math.min(corte.hay ?? 0, corte.usual ?? corte.hay ?? 0) * k;
   return {
     ancho, alto,
     tomas: corte.tomas.map((x, i) => echado(curva([0, en[i]], [boca, a[i]]), x, en[i], k)),

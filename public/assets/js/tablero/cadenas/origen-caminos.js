@@ -11,7 +11,7 @@ export const GRAVE = 10;
 const OTROS = 'otros';
 /** «otros» junta orígenes con caminos distintos: viene sin cortes ni desvío. */
 const cortado = (o) => (o.cortes ?? []).length > 0;
-const suma = (l) => l.reduce((s, o) => s + o.parte, 0);
+const num = (v) => typeof v === 'number', suma = (l, que) => l.reduce((s, o) => s + (o[que] ?? 0), 0);
 /** Un cierre que les toca a dos orígenes es uno solo. */
 const cierresDe = (origenes) => [...new Map(origenes.flatMap((o) => o.cortes).map((c) => [`${c.via} ${c.lugar} ${c.km ?? ''}`, c])).values()];
 
@@ -19,10 +19,15 @@ const cierresDe = (origenes) => [...new Map(origenes.flatMap((o) => o.cortes).ma
 const DIAS = 2;
 export const vencido = (x, maxDias, ahora) => Boolean(x?.fecha) && (ahora - Date.parse(`${x.fecha}T05:00:00Z`)) / 864e5 > (maxDias ?? DIAS) + 1;
 
-/** Lo que tiene una vía cortada, o null si nada. ``sinOtra``: la parte que tampoco tiene otra ruta sin cortes. De mayor a menor. */
+/** Lo que tiene una vía cortada, o null si nada. ``suele`` es su parte en esta época y ``manda``, la de las cuatro últimas semanas: cuenta la mayor, ``parte``,
+ *  porque quien cubre un hueco pesa más que otros años. Un origen sin ``ahora`` mandó muy poco para salir aparte: no suma ni se nombra entre los de ahora.
+ *  ``sinOtra``: la parte que tampoco tiene otra ruta sin cortes. De mayor a menor. */
 export function cortadas(camino) {
-  const origenes = (camino?.origenes ?? []).filter(cortado).sort((x, y) => y.parte - x.parte);
-  return origenes.length ? { fecha: camino.fecha, origenes, parte: suma(origenes), sinOtra: suma(origenes.filter((o) => o.desvio !== 'abierto')), cierres: cierresDe(origenes) } : null;
+  const son = (camino?.origenes ?? []).filter(cortado), deHoy = son.filter((o) => num(o.ahora));
+  if (!son.length) return null;
+  const suele = suma(son, 'parte'), manda = deHoy.length ? suma(deHoy, 'ahora') : null, deAhora = manda > suele, peso = deAhora ? 'ahora' : 'parte';
+  const origenes = [...son].sort((x, y) => (y[peso] ?? 0) - (x[peso] ?? 0));
+  return { fecha: camino.fecha, origenes, nombres: (deAhora ? origenes.filter((o) => num(o.ahora)) : origenes).map((o) => o.nombre), suele, manda, deAhora, parte: deAhora ? manda : suele, sinOtra: suma(origenes.filter((o) => o.desvio !== 'abierto'), peso), cierres: cierresDe(origenes) };
 }
 
 /** El tubo de un origen: el de su provincia si está abierta, el de su departamento o, si no tiene, «Otros». */
@@ -42,42 +47,54 @@ export function cierres(camino, tomas) {
 
 // --- En palabras ----------------------------------------------------------------------------------------------------------
 
+const sube = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const CONOCIDA = { 'PE-1S': 'la Panamericana Sur', 'PE-1N': 'la Panamericana Norte', 'PE-22': 'la Carretera Central' };
 const laVia = (via) => CONOCIDA[via] ?? `la ${via}`;
 /** Dónde: entre qué lugares, si el reporte lo dice; si no, en qué provincia empieza. De una que la página no conoce no se escribe el código. */
 const enKm = ({ km, hasta }) => (!km ? '' : hasta && hasta !== km ? `del km ${km} al ${hasta}` : `en el km ${km}`);
 const enLugar = ({ entre, lugar }) => entre || (PROVINCIA[lugar] ? `en ${PROVINCIA[lugar]}` : '');
 const unCierre = (c) => [...(c.hasta ? [enLugar(c), enKm(c)] : [enKm(c), enLugar(c)]), `desde el ${fechaCorta(c.desde)}`].filter(Boolean).join(', ');
-export const enPorciento = (v) => (v < 1 ? 'menos de 1' : Math.round(v));
+/** «el 13 %»; lo que no llega a uno no se escribe como cero. */
+const elPorciento = (v) => (v < 1 ? 'menos del 1\u00a0%' : `el ${Math.round(v)}\u00a0%`);
 /** El reporte anota cortes, no rutas abiertas: de una ruta sin cortes se dice eso y no que está abierta. Y sin otra en el mapa, «conocida»: puede haberla. */
 function otraRuta({ origenes, parte, sinOtra }) {
   if (!sinOtra) return 'Hay otra ruta, sin cortes en ese reporte.';
-  if (sinOtra < parte) return `El ${enPorciento(sinOtra)}\u00a0% no tiene otra ruta conocida sin cortes; el resto, sí.`;
+  if (sinOtra < parte) return `${sube(elPorciento(sinOtra))} no tiene otra ruta conocida sin cortes; el resto, sí.`;
   return origenes.every((o) => o.desvio === 'no-hay') ? 'Sin otra ruta conocida.' : 'Sin otra ruta conocida que no tenga cortes.';
 }
-/** «Tres de cada cuatro» se entiende de una; lo que no cae cerca de una fracción así va en %. */
-const FRACCIONES = [[10, 'Una de cada diez'], [20, 'Una de cada cinco'], [25, 'Una de cada cuatro'], [33.3, 'Una de cada tres'], [50, 'Una de cada dos'], [66.7, 'Dos de cada tres'], [75, 'Tres de cada cuatro'], [80, 'Cuatro de cada cinco'], [90, 'Nueve de cada diez']];
+/** «tres de cada cuatro» se entiende de una; lo que no cae cerca de una fracción así va en %. */
+const FRACCIONES = [[10, 'una de cada diez'], [20, 'una de cada cinco'], [25, 'una de cada cuatro'], [33.3, 'una de cada tres'], [50, 'una de cada dos'], [66.7, 'dos de cada tres'], [75, 'tres de cada cuatro'], [80, 'cuatro de cada cinco'], [90, 'nueve de cada diez']];
 const PEGADA = 1.5;
-const del = (alimento) => `de ${conArticulo(alimento)}`.replace(/^de el /, 'del ');
 /** Con todo cortado la lista no cabe en un aviso: van los que más pesan y cuántos quedan. La lista entera está con la tabla. */
 const NOMBRADOS = 3;
-const conResto = (l, n, resto) => (l.length <= n + 1 ? lista(l) : lista([...l.slice(0, n), `${l.length - n} ${resto}`]));
-function deQuien({ parte, origenes }, alimento) {
-  const de = conResto(origenes.map((o) => o.nombre), NOMBRADOS, 'provincias más'), [, en] = FRACCIONES.find(([v]) => Math.abs(v - parte) <= PEGADA) ?? [];
-  return en ? `${en} toneladas de ${alimento.toLowerCase()} que llegan a Lima en esta época ${en.startsWith('Una') ? 'sale' : 'salen'} de ${de}` : `El ${Math.round(parte)}\u00a0% ${del(alimento)} que llega a Lima en esta época sale de ${de}`;
+const losQue = (l, n) => (l.length <= n + 1 ? lista(l) : lista([...l.slice(0, n), `${l.length - n} provincias más`]));
+/** «Arequipa mandó el 85 % de la cebolla que llegó a Lima en las últimas cuatro semanas»: quién es, cuánto pesa y de cuándo es la cuenta. */
+function deQuien({ parte, nombres, deAhora }, alimento, viejo) {
+  const uno = nombres.length === 1, [, en] = FRACCIONES.find(([v]) => Math.abs(v - parte) <= PEGADA) ?? [], cuanto = `${en ? `${en} toneladas` : elPorciento(parte)} de ${conArticulo(alimento)}`.replace('de el ', 'del ');
+  const hace = deAhora ? `${uno ? 'mandó' : 'mandaron'} ${cuanto} que llegó a Lima en las ${viejo ? `cuatro semanas al ${fechaCorta(viejo)}` : 'últimas cuatro semanas'}` : `${uno ? 'suele' : 'suelen'} mandar ${cuanto} que llega a Lima en esta época`;
+  return `${losQue(nombres, NOMBRADOS)} ${hace}`;
 }
-/** El aviso en sus tres partes: de quién depende y qué vía está cerrada, dónde, y si hay otra ruta. Dice de dónde suele venir y qué está cerrado; no dice que
- *  haya dejado de llegar. */
-export function aviso(x, alimento) {
-  const [uno, ...mas] = x.cierres, reporte = `(MTC, ${fechaCorta(x.fecha)}).`;
-  const que = mas.length ? 'hay vías cerradas en su camino:' : `${laVia(uno.via)} está cerrada`, lugares = mas.length ? `${conResto(x.cierres.map((c) => `${laVia(c.via)}, ${unCierre(c)}`), 2, 'cierres más')} ${reporte}` : `${unCierre(uno)} ${reporte}`;
-  return [`${deQuien(x, alimento)}, y ${que}`, lugares, otraRuta(x)];
+/** El aviso en sus partes: de quién depende y qué vía está cerrada, dónde, y si hay otra ruta. Dice cuánto manda ese lugar y qué está cerrado; no dice que haya
+ *  dejado de llegar. ``viejo``: el reporte ya venció, y lo que decía se cuenta en pasado y con su
+ *  fecha; trae la última semana con datos, que tampoco es ya «la última». */
+export function aviso(x, alimento, viejo = '') {
+  const [uno, ...mas] = x.cierres, dia = fechaCorta(x.fecha), reporte = `(MTC, ${dia}${viejo ? ', último reporte' : ''}).`, cuando = viejo ? `al ${dia} ` : '';
+  const que = mas.length ? `${cuando}${viejo ? 'había' : 'hay'} vías cerradas en su camino` : `${cuando}${laVia(uno.via)} ${viejo ? 'estaba' : 'está'} cerrada`;
+  const lugares = mas.length ? [...x.cierres.slice(0, x.cierres.length > 3 ? 2 : 3).map((c) => `${laVia(c.via)}, ${unCierre(c)}`), ...(mas.length > 2 ? [`y ${mas.length - 1} cierres más`] : [])].join('; ') : unCierre(uno);
+  return { titulo: `${deQuien(x, alimento, viejo)}, y ${que}.`, donde: `${sube(lugares)} ${reporte}`, otra: otraRuta(x) };
 }
 /** Lo que entró después de la última semana, si ningún día bajó de lo que suele traer. Si alguno bajó, no se resume: van los días, uno por uno. */
 export function sigueLlegando(sueltos, alimento) {
   const bien = sueltos?.length && sueltos.every((d) => ['igual', 'mas'].includes(contraSuDia(d)));
-  return bien ? `Hasta el ${fechaCorta(sueltos.at(-1).fecha)} siguió llegando ${alimento.toLowerCase()}, sin bajar de lo que suele variar.` : '';
+  return bien ? `Hasta el ${fechaCorta(sueltos.at(-1).fecha)} siguió llegando ${alimento.toLowerCase()}, no menos de lo normal para esos días.` : '';
+}
+/** «mandó el 85 %; suele mandar el 76 %»: las dos partes, la de ahora y la de esta época. */
+const sePesa = ({ suele, manda }, uno) => [manda === null ? '' : `${uno ? 'mandó' : 'mandaron'} ${elPorciento(manda)}`, `${uno ? 'suele' : 'suelen'} mandar ${elPorciento(suele)}`].filter(Boolean).join('; ');
+/** En la leyenda, al lado del triángulo. Sin decir quién manda ese porcentaje, se leía como lo que estaba llegando. */
+export function enLeyenda(x) {
+  const uno = x.origenes.length === 1;
+  return `${uno ? 'lugar' : 'lugares'} con una vía cortada en su camino, al ${fechaCorta(x.fecha)}: ${sePesa(x, uno)}`;
 }
 const DESVIO = { abierto: 'hay otra ruta, sin cortes en ese reporte', cortado: 'la otra ruta también tiene un corte', 'no-hay': 'sin otra ruta conocida' };
 /** Cada origen con todos sus cierres, como los anota el reporte. */
-export const porOrigen = (x) => x.origenes.map((o) => `${o.nombre} (${enPorciento(o.parte)}\u00a0% de lo usual; ${DESVIO[o.desvio]}): ${o.cortes.map((c) => `${c.via}, ${unCierre(c)}, ${c.que}`).join('; ')}.`);
+export const porOrigen = (x) => x.origenes.map((o) => `${o.nombre} (${sePesa({ suele: o.parte, manda: o.ahora ?? null }, true)}; ${DESVIO[o.desvio]}): ${o.cortes.map((c) => `${c.via}, ${unCierre(c)}, ${c.que}`).join('; ')}.`);

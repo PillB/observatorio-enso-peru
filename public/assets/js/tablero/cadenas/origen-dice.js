@@ -5,7 +5,7 @@ import { soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta, sumaDias } from '../tiempo.js';
 import { CRISIS } from './documento.js';
 import { caso, contraSuDia, deUno, falto, feriado, salto, usualDe } from './origen-modelo.js';
-import { elKilo, esLima, laZona, quien, quienes } from './origen-nombres.js';
+import { conArticulo, elKilo, esLima, laZona, quien, quienes } from './origen-nombres.js';
 
 export const SD = 's/d';
 export const t = (v) => (v === null ? SD : toneladas(v));
@@ -20,37 +20,48 @@ function contraEl(hoy, antes, que) {
   if (v >= 2) return `unas ${Math.round(v)} veces ${que}`;
   return Math.abs(v - 1) < 0.01 ? `igual que ${que}` : `${cien(100 * (v - 1)).slice(1)} ${v > 1 ? 'más' : 'menos'} que ${que}`;
 }
+const contraste = (hoy, usual, antes) => (usual ? contraEl(hoy, usual, 'lo usual') : antes ? contraEl(hoy, antes, 'lo de un año antes') : '');
+const unAnioAntes = (nodo, fecha) => new Map(nodo.serie).get(sumaDias(fecha, -364));
 /** El precio de una semana contra lo usual; sin tres años con qué comparar, contra la de un año antes. El índice junta todas las variedades y nadie lo
  *  pagó: sirve para comparar y no se escribe en soles. */
 export function comparado(nodo, fecha) {
-  const en = new Map(nodo.serie), hoy = en.get(fecha), usual = usualDe(nodo, fecha), antes = en.get(sumaDias(fecha, -364));
-  if (!hoy || !(usual || antes)) return '';
-  return usual ? contraEl(hoy, usual, 'lo usual') : contraEl(hoy, antes, 'lo de un año antes');
+  const hoy = new Map(nodo.serie).get(fecha);
+  return hoy ? contraste(hoy, usualDe(nodo, fecha), unAnioAntes(nodo, fecha)) : '';
 }
+/** El último día contra lo usual de esa variedad en la época de ese día. Va junto a su precio: con lo de la semana al lado, uno que saltó se leía como uno de
+ *  siempre. */
+export const delDia = ({ reciente: r }) => (r?.normal ? contraEl(r.valor, r.normal.valor, 'lo usual') : '');
 
 /** Con qué se compara cada cosa. Lo dice el documento: las toneladas van contra un promedio y el precio contra una mediana, y uno no se lee como el otro. */
 export function loUsual(nodo, precio) {
-  const partes = [nodo.normal?.como && `en toneladas, ${nodo.normal.como}`, precio.normal?.como && `en el precio, ${precio.normal.como}, en soles de cada año`].filter(Boolean);
+  const partes = [nodo.normal?.como && `en toneladas, ${nodo.normal.como}`, precio.normal?.como && `en el precio, ${precio.normal.como}`].filter(Boolean);
   return partes.length ? `«Lo usual» es, ${partes.join('; ')}. La época son dos semanas a cada lado.` : '';
 }
 
 const cuanto = ({ cambio }) => `${cien(cambio).slice(1)} ${cambio < 0 ? 'menos' : 'más'}`;
 const masOMenos = (c) => (c.cambio === null ? 'no se sabe si más o menos que lo usual' : Math.round(c.cambio) === 0 ? 'lo usual' : `${cuanto(c)} que lo usual`);
-/** Lo que oye quien no ve la pantalla al cambiar de semana. */
-export const enFrase = (c, precio, fecha) => `a Lima llegaron ${t(c.hay)}, ${masOMenos(c)}. El precio, ${comparado(precio, fecha) || SD}.`;
+const suPrecio = ({ reciente: r }) => `el ${fechaCorta(r.fecha)}, ${soles(r.valor)} ${elKilo(r.variedad)}`.replace(/,$/, '');
+/** Lo que oye quien no ve la pantalla al cambiar de semana. ``alFinal``: es la última, y el precio es el del último día. */
+export const enFrase = (c, precio, fecha, alFinal) => `a Lima llegaron ${t(c.hay)}, ${masOMenos(c)}. ${alFinal && precio.reciente ? `Precio al por mayor: ${suPrecio(precio)}, ${delDia(precio) || SD}` : `El precio, ${comparado(precio, fecha) || SD}`}.`;
 
 /** «lo ordinario, de +1 a +14 %», 8 de cada 10 veces: sin esto no se sabe si un 5 % es noticia. Donde no hay semanas para saberlo, no se dice. */
 export const loOrdinario = ({ suele, cambio }) => (suele && cambio !== null ? `lo ordinario, de ${cien(suele[0]).replace('\u00a0%', '')} a ${cien(suele[1])}` : '');
 
 // --- El titular -----------------------------------------------------------------------------------------------------------
 
-const lapso = (n) => (n === 1 ? 'en la semana' : `en ${['', '', 'dos', 'tres', 'cuatro'][n]} semanas`);
+const CUANTAS = { 4: 'cuatro' };
+const lapso = (n) => (n === 1 ? 'en la semana' : `en ${CUANTAS[n]} semanas`);
 const mandaron = (l, cuanto) => `${quienes(l)} ${l.length > 1 || esLima(l[0]) ? 'mandaron' : 'mandó'} ${cuanto}`;
 const masDe = (c) => (c.subieron.length ? `${mandaron(c.subieron, `${t(c.demas)} más que de costumbre`)}.` : 'Nadie mandó más que de costumbre.');
+/** Quien más bajó y, aparte, los otros que bajaron: con «solo» se leía que era el único. */
+function losQueBajaron({ bajaron: [z, ...mas], faltaron }) {
+  const resto = Math.round(faltaron - z.falta), otros = resto ? `; ${mas.length > 1 ? `otros ${mas.length}` : laZona(mas[0])}, ${t(resto)} menos` : '';
+  return `${sube(laZona(z))} mandó ${t(z.falta)} menos${otros}; `;
+}
 /** La cuenta que cierra: lo que faltó en total, lo de quien más bajó y lo que pusieron otros. Un solo lugar puede bajar más que lo que faltó: por eso van las
  *  tres en toneladas y ninguna como parte de otra. */
 function elHueco(c) {
-  const total = caso(c) === 'falta' ? `Faltaron ${t(c.usual - c.hay)}. ` : '', uno = deUno(c) ? `Solo ${laZona(c.bajaron[0])} mandó ${t(c.bajaron[0].falta)} menos; ` : '';
+  const total = caso(c) === 'falta' ? `Faltaron ${t(c.usual - c.hay)}. ` : '', uno = deUno(c) ? losQueBajaron(c) : '';
   const otros = c.subieron.length ? `${quienes(c.subieron)} ${c.subieron.length > 1 ? 'pusieron' : 'puso'} ${t(c.demas)} de más.` : 'nadie mandó de más.';
   return `${total}${uno}${uno ? otros : sube(otros)}`;
 }
@@ -83,20 +94,40 @@ export function respuesta(c, fecha) {
 }
 
 const EPOCA = ' en esta época';
-/** Cuánto cuesta. Si saltó después de la última semana, manda el último día: lo de la semana ya es viejo. ``vara``: se comparó con lo usual. */
-function cuesta(precio, fecha, ultima) {
-  const r = precio.reciente, dice = comparado(precio, fecha), vara = Boolean(usualDe(precio, fecha));
-  if (ultima && salto(precio)) return { dice: `el ${fechaCorta(r.fecha)} el kilo costaba ${contraEl(r.valor, r.antes.valor, 'lo de cuatro semanas antes')}` };
-  return dice ? { dice: `${ultima ? 'cuesta' : 'costaba'} ${dice}${vara ? EPOCA : ''}`, vara } : {};
+/** Lo que se pregunta arriba. «Dejó de llegar» solo si en algún lado faltó: en una semana tranquila la pregunta no anuncia una escasez. Y si la noticia es
+ *  del precio, no se pregunta por lo que llega. ``c``: la cuenta de la última semana. */
+export function pregunta(alimento, c, precio) {
+  if (salto(precio)) return `¿Qué pasó con ${conArticulo(alimento)}?`;
+  return `¿De dónde ${falto(c) ? 'dejó de llegar' : 'llega'} ${conArticulo(alimento)}?`;
+}
+/** El precio saltó después de la última semana entera: esa es la noticia, y va primero. Las cuatro semanas antes van solo si cuentan lo mismo: un precio puede
+ *  caer en dos días y seguir más caro que hace un mes. */
+function saltoArriba({ reciente: r, ...nodo }) {
+  const sube4 = r.valor > r.antes.valor, subio = salto({ ...nodo, reciente: r }) > 0;
+  return [`El precio ${subio ? 'subió' : 'bajó'} de golpe`, `${soles(r.valor)} el kilo el ${fechaCorta(r.fecha)}${sube4 === subio ? `; cuatro semanas antes, ${soles(r.antes.valor)}` : ''}`];
+}
+/** El titular de la semana que se mira: lo que llegó o, en la última, el salto del precio si lo hubo. */
+export function titular(c, precio, fecha, alFinal) {
+  const [grande, cifra, cuenta] = respuesta(c, fecha);
+  return alFinal && salto(precio) ? [...saltoArriba(precio), cuenta] : [grande, cifra, cuenta];
+}
+/** Cuánto cuesta: en la última semana, el último día; en otra, el de esa semana. ``vara``: se comparó con lo usual. */
+function cuesta(precio, fecha, alFinal, pasado) {
+  const dia = alFinal && delDia(precio), dice = dia || comparado(precio, fecha), vara = Boolean(dia || usualDe(precio, fecha));
+  return dice ? { dice: `${alFinal && !pasado ? 'cuesta' : 'costaba'} ${dice}${vara ? EPOCA : ''}`, vara } : {};
 }
 /** Cuánto llega, si faltó en algún lado. ``vara``: el precio va detrás contra lo mismo, y «que lo usual» se dice una vez. */
-function cuantoLlega(c, vara, ultima) {
-  const llega = ultima ? 'Llega' : 'Llegó', igual = !Math.round(c.cambio), dentro = c.suele && caso(c) === 'otro-origen' && !igual ? ', dentro de lo ordinario,' : '';
+function cuantoLlega(c, vara, ahora) {
+  const llega = ahora ? 'Llega' : 'Llegó', igual = !Math.round(c.cambio), dentro = c.suele && caso(c) === 'otro-origen' && !igual ? ', dentro de lo ordinario,' : '';
   return `${llega} ${vara && !igual ? cuanto(c) : `${masOMenos(c)}${vara ? '' : EPOCA}`}${dentro}`;
 }
-/** El segundo renglón: cuánto llega y cuánto cuesta, uno al lado del otro. Juntos no dicen que uno traiga al otro. */
-export function segunda(c, precio, fecha, ultima) {
-  const p = cuesta(precio, fecha, ultima), junto = [falto(c) ? cuantoLlega(c, p.vara, ultima) : '', p.dice].filter(Boolean).join(' y ');
+/** Con el precio en el titular, lo que llegó va detrás y con su fecha: es de antes del salto. */
+const loDeAntes = (c, fecha) => (c.cambio === null ? '' : ` En ${c.n === 1 ? 'la semana' : `las ${CUANTAS[c.n]} semanas`} al ${fechaCorta(fecha)} llegó ${masOMenos(c)}.`);
+/** El segundo renglón: cuánto llega y cuánto cuesta, uno al lado del otro. Juntos no dicen que uno traiga al otro. ``pasado``: los datos son viejos. */
+export function segunda(c, precio, fecha, alFinal, pasado = false) {
+  const p = cuesta(precio, fecha, alFinal, pasado);
+  if (alFinal && salto(precio)) return `${p.dice ? `${sube(p.dice)}.` : ''}${loDeAntes(c, fecha)}`.trim();
+  const junto = [falto(c) ? cuantoLlega(c, p.vara, alFinal && !pasado) : '', p.dice].filter(Boolean).join(' y ');
   return junto && `${sube(junto)}.`;
 }
 
@@ -106,19 +137,31 @@ export const CONTRA_SU_DIA = { menos: 'menos', mas: 'más', igual: 'como siempre
 export const unDia = (d) => `${diaSemana(d.fecha)}, ${t(d.valor)}, ${CONTRA_SU_DIA[contraSuDia(d)]}`;
 /** «Contra ese mismo día en las cinco semanas anteriores: lun 28, 544 t, menos; …»: todos los días, también el que no encaja con los otros. */
 export const enDias = (l) => `Contra ese mismo día en las cinco semanas anteriores: ${l.map(unDia).join('; ')}.`;
-export const saltoEnSoles = ({ reciente: r }) => `El ${fechaCorta(r.fecha)} ${elKilo(r.variedad)} estaba en ${soles(r.valor)}; cuatro semanas antes, en ${soles(r.antes.valor)}.`;
 
 // --- Lo que viene ---------------------------------------------------------------------------------------------------------
 
+/** «entre 41 % menos y 25 % más»: los dos extremos de la franja contra el último precio que se sabe. En soles no: la franja es de todas las variedades juntas. */
+function extremos([abajo, arriba], contra) {
+  const [a, b] = [abajo, arriba].map((v) => Math.round(100 * (v / contra - 1))), va = (v) => `${Math.abs(v)}\u00a0%`;
+  if (a < 0 && b > 0) return `entre ${va(a)} menos y ${va(b)} más`;
+  return b > 0 ? `entre ${va(a)} y ${va(b)} más` : `entre ${va(b)} y ${va(a)} menos`;
+}
 /** Cómo le va ahora, que no es cómo le fue antes. Con pocos casos se cuentan: «2 de 7» no presume lo que «29 %» sí. */
 function ahora({ ahora: a }, alimento) {
   if (!a) return ['', ''];
-  const bien = Math.round((a.cobertura80 * a.casos) / 100), desde = ` Desde el ${fechaCorta(a.desde)},`;
-  return a.cobertura80 < CRISIS ? ['', `${desde} con ${alimento}, solo ${bien} de ${a.casos}.`] : [`${desde} ${bien} de ${a.casos}.`, ''];
+  const bien = Math.round((a.cobertura80 * a.casos) / 100), cuando = `del ${fechaCorta(a.desde)} al ${fechaCorta(a.hasta)}`;
+  return a.cobertura80 < CRISIS ? ['', ` Con ${alimento}, ${cuando}, solo ${bien} de ${a.casos}.`] : [`; ${cuando}, ${bien} de ${a.casos}`, ''];
 }
-/** Lo que viene, en tres partes: cómo se lee la franja y cuánto acierta, si ahora le va mal y qué pasó después. Por qué no hay pronóstico va en lecturas.md. */
-export function loQueViene(p, alimento) {
-  if (!p) return ['Sin pronóstico.', '', ''];
-  const { paso, acierto } = p, [bien, mal] = ahora(acierto, alimento), centro = p.clase === 'simple' ? 'El centro es el último precio' : 'El centro es lo más probable';
-  return [`${centro}; en la franja${(p.rangos ?? []).includes(50) ? ' ancha' : ''} cayeron ${Math.round(acierto.cobertura80)} de cada 100 precios.${bien}`, mal, paso ? ` El del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro' : 'se salió'}.` : ''];
+/** Lo que ya pasó contra la franja que se ve, y no contra otra más ancha que no está dibujada. */
+function yaSalio({ paso, semanas: l }) {
+  if (!paso) return '';
+  const { p10, p90 } = l.find((s) => s.fecha >= paso.fecha) ?? l.at(-1);
+  return ` El del ${fechaCorta(paso.fecha)} ${paso.valor > p90 ? 'quedó por encima' : paso.valor < p10 ? 'quedó por debajo' : 'quedó dentro'}.`;
+}
+/** Lo que viene, en cuatro partes: hasta dónde va, cuánto acierta, si ahora le va mal y qué pasó después. ``r``: el último día del precio. Por qué no hay
+ *  pronóstico va en lecturas.md. */
+export function loQueViene(p, alimento, r) {
+  if (!p) return ['Sin pronóstico.', '', '', ''];
+  const [bien, mal] = ahora(p.acierto, alimento), fin = p.semanas.at(-1), [contra, dia] = r?.fecha > p.corte ? [r.indice, r.fecha] : [p.semanas[0].base, p.corte];
+  return [`Hasta el ${fechaCorta(fin.fecha)}, ${extremos([fin.p10, fin.p90], contra)} que el ${fechaCorta(dia)}.`, ` En esa franja cayeron ${Math.round(p.acierto.cobertura80)} de cada 100 precios${bien}.`, mal, yaSalio(p)];
 }

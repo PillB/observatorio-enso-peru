@@ -1,4 +1,4 @@
-# «Cómo se conecta»: lo que la pantalla no dice y hay que saber
+# «Ruta de los alimentos» (`#/publico/cadenas`): lo que la pantalla no dice y hay que saber
 
 La pantalla muestra solo lo que está medido, con su fecha, su unidad, su fuente y qué es «lo usual». Lo que falta medir, lo que no pasó una prueba y lo que no se
 puede concluir va aquí. Un test revisa que ninguno de esos textos vuelva a la pantalla (`tablero-cadenas-origen.test.mjs`, «ningún texto de la pantalla habla de
@@ -12,13 +12,19 @@ cómo se hizo»).
   en este alimento no está medido. Las hipótesis están en `enlaces[].motivo` del documento. La lluvia en los valles de origen no sale: su fuente no está conectada.
 * **El lugar** es desde donde se despachó la carga. Casi siempre es donde se cosechó, no siempre.
 * **El camino** de cada lugar a Lima es el más rápido en el mapa de carreteras. Nadie anotó por dónde va cada camión. Una vía cortada no es un camión detenido: puede
-  haber pase por horas, o carga que salió antes. Por eso la compuerta dice qué parte de lo usual tiene una vía cortada, nunca cuánto dejó de llegar.
-* **Un reporte de vías con más de tres días** no cierra ninguna compuerta. La pantalla dice solo de qué fecha es el último.
-* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios de cada año
-  se llevan a soles de la semana que se compara, con el índice de precios al consumidor de Lima (BCRP, PN38705PM; no el de alimentos, que tiene la papa adentro). Sin eso, la
-  papa saldría en 3,8 veces lo usual y son 3. El índice sale un mes después: mientras tanto vale el último. El precio de hoy y la línea de dos años van en lo que se pagó.
+  haber pase por horas, o carga que salió antes. Por eso la pantalla dice cuánto manda ese lugar, nunca cuánto dejó de llegar por el corte.
+* **Cuánto pesa una vía cortada** es la mayor de dos partes: la de esta época en otros años y la de las últimas cuatro semanas. El aviso de arriba sale desde 10 %.
+  Arequipa suele mandar 4 % de la papa y en diciembre mandó 13 %: con la primera sola, el corte de la Panamericana Sur no avisaba.
+* **Un reporte de vías con más de tres días** sigue en la pantalla, en gris, en pasado y con su fecha. Si desapareciera, parecería que la vía ya abrió.
+* **Lo que llegó y los precios** vencen a los 14 días. Desde ahí todo va en pasado y junto a la fecha dice hace cuántos días es.
+* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios ya descuentan la inflación
+  (IPC de Lima). Al lado del precio de un día va lo usual de esa misma variedad en la época de ese día; en la tira de semanas, el de todas las variedades juntas.
+* **Las veces van sin decimales**: «unas 3 veces». Según se use la mediana o el promedio, la papa da 3,4 o menos, y un decimal promete más de lo que se sabe.
+* **Un salto** es un cambio de 25 % o más entre el promedio de la última semana entera y el último día. Cuando lo hay, abre la pantalla.
 * **«Sin pronóstico»** sale cuando el del documento no es publicable. El motivo queda en `pronosticos[].motivo`.
-* **La franja de lo que viene** no es de un modelo: su centro repite el último precio. Dice cuántas veces de cada cien acertó y cómo le va en las últimas semanas.
+* **La franja de lo que viene** no es de un modelo: su centro repite el precio del último día con que se hizo. Dice cuántas veces de cada cien acertó y cómo le va
+  en las últimas semanas. Sus extremos van en % contra el último precio y no en soles, porque la franja es de todas las variedades juntas y ese precio nadie lo pagó.
+* **En papel** sale como se ve en la pantalla, achicado por el navegador, con la fecha en que se imprimió. Está mirado en el PDF de Chromium, no en una impresora.
 
 ## Del mercado mayorista al puesto
 
