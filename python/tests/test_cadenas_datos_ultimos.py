@@ -10,12 +10,14 @@ from pathlib import Path
 import httpx
 import pytest
 
-from enso.cadenas import datos_ultimos as u
-from enso.cadenas import documento
-from enso.cadenas.refresco import FuenteCambio
-from enso.tablero.alimentos_refresco import Falla
-from enso.tablero.ext_base import FuenteCaida
-from tools import cadenas_refresca as t
+pytest.importorskip("numpy")
+
+from enso.cadenas import datos_ultimos as u  # noqa: E402
+from enso.cadenas import documento  # noqa: E402
+from enso.cadenas.refresco import FuenteCambio  # noqa: E402
+from enso.tablero.alimentos_refresco import Falla  # noqa: E402
+from enso.tablero.ext_base import FuenteCaida  # noqa: E402
+from tools import cadenas_refresca as t  # noqa: E402
 
 CUERPO = json.loads((Path(__file__).parent / "fixtures" / "cadenas" / "bcrp-produccion.json").read_text(encoding="utf-8"))
 HOY, TODAS = date(2027, 1, 1), [*u.CAJAS]

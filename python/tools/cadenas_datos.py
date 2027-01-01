@@ -35,6 +35,7 @@ from enso.cadenas import datos_diario as diario
 from enso.cadenas import datos_siea as siea
 from enso.cadenas.datos_base import Fila, escribe
 from enso.cadenas.refresco import FuenteCambio
+from enso.nombre import UA
 from enso.tablero.alimentos_siea import API, CIUDADES, INGRESO_LIMA, MODELO, PRECIOS_LIMA, RECURSO, _filas, consulta
 from enso.tablero.ext_base import LIMA, FuenteCaida
 
@@ -49,7 +50,7 @@ QUEDA = 0.95
 FIJO = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas" / "siea-fijo.json.gz"
 #: Un tramo que empezó hace menos puede venir vacío: fin de semana, feriado o atraso.
 RECIEN = timedelta(days=7)
-AGENTE = {"User-Agent": "proyecto-datos-abiertos/1.0 (programa automatico)", "X-PowerBI-ResourceKey": RECURSO}
+AGENTE = {"User-Agent": UA, "X-PowerBI-ResourceKey": RECURSO}
 Pide = Callable[[str, date, date], list[list]]
 
 
@@ -223,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--hasta", type=date.fromisoformat, help="el primer día que no entra (AAAA-MM-DD); si no se dice, hoy en Lima")
     a = p.parse_args(argv)
     try:
-        with httpx.Client(timeout=180) as cliente:
+        with httpx.Client(timeout=180, headers={"User-Agent": UA}) as cliente:
             for linea in _historia(a, cliente, datetime.now(LIMA)):
                 print(linea, flush=True)
     except (FuenteCaida, ValueError, httpx.HTTPError) as exc:

@@ -1,6 +1,7 @@
 """Cómo se adaptan: cada hecho se va solo cuando vence, y la página acepta lo que queda. Lo escrito a mano es inventado; las fechas que se prueban con la parte de verdad son las suyas."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -54,5 +55,21 @@ def test_un_documento_sin_esta_parte_sale_igual():
 
 def test_la_parte_de_verdad_trae_a_los_dos_y_ningun_nombre_de_persona_en_sus_frases():
     (x,) = json.loads(PARTE.read_text(encoding="utf-8"))["adaptacion"]
-    assert [h["id"] for h in x["hechos"]][0] == "cosechar-antes" and {h["hace"] for h in x["hechos"]} == {"agricultores", "empresas"}
+    assert [h["id"] for h in x["hechos"]][0] == "todo-el-pais" and {h["hace"] for h in x["hechos"]} == {"agricultores", "empresas"}
     assert {h["grupo"] for h in x["hechos"]} == {"haciendo", "cuesta", "otras-veces"}
+
+
+#: La huella del texto que revisó la validación el 1 de enero de 2027, sin el renglón de la firma. Cuando se firma otro texto, cambia con él.
+FIRMADO = "bdbf4931466115701fd1ffe5adac6f7746b74067632a7416a2735bd488e057e0"
+
+
+def _huella(x):
+    return hashlib.sha256(json.dumps({**x, "firma": None}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def test_la_firma_vale_solo_para_el_texto_que_se_firmo():
+    """K27 dejó pasar 8 de 13 frases falsas, como cambiar de lugar las dos cifras de la papa. Que sea la frase que alguien leyó en su fuente lo dice la huella."""
+    (x,) = json.loads(PARTE.read_text(encoding="utf-8"))["adaptacion"]
+    assert bool(x["firma"]) == (_huella(x) == FIRMADO)
+    x["hechos"][1]["cifras"].reverse()
+    assert _huella(x) != FIRMADO

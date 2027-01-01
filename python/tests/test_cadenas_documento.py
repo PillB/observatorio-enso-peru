@@ -722,9 +722,10 @@ def test_la_revision_mira_la_cadena_que_sale_del_publicador(carpeta, tmp_path):
 
 
 @pytest.mark.parametrize(("generado", "con_cadena", "hechos", "en_caja"), [
-    ("2027-01-02T04:59:00Z", True, 8, 8), ("2027-01-02T04:59:00Z", False, 8, 0), ("2027-04-01T04:59:00Z", True, 8, 8), ("2027-04-01T05:00:00Z", True, 0, 0)])
+    ("2027-01-02T04:59:00Z", True, 8, 8), ("2027-01-02T04:59:00Z", False, 8, 0), ("2027-03-01T04:59:00Z", True, 8, 8), ("2027-03-01T05:00:00Z", True, 6, 6),
+    ("2027-04-01T04:59:00Z", True, 6, 6), ("2027-04-01T05:00:00Z", True, 0, 0)])
 def test_como_se_adaptan_pasa_la_revision_con_la_cadena_y_sin_ella(carpeta, tmp_path, generado, con_cadena, hechos, en_caja):
-    """Las dos partes de verdad, con firma y en la misma carpeta. Si la cadena no sale, los hechos quedan sin su caja; el 1 de abril no queda ninguno."""
+    """Las dos partes de verdad, con firma y en la misma carpeta. Si la cadena no sale, los hechos quedan sin su caja. El 1 de marzo se van los dos que hablan de lo sembrado, y el 1 de abril no queda ninguno."""
     partes = tmp_path / "partes"
     partes.mkdir()
     for nombre, firma in (("arrastre", "revisión aparte" if con_cadena else None), ("adaptacion", "revisión aparte")):
