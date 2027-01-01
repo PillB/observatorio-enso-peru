@@ -1,0 +1,33 @@
+// K18: qué pasó con la comida de la ciudad que queda detrás de un cierre por protesta.
+import { CAUSA, dentro, enLima, enlaceWeb, EPISODIOS, exige, firmado, num, ordenados, unicos } from './reglas-base.js';
+
+/** El cierre de pocos días y el de semanas van siempre juntos: con uno solo, se creería que los cierres no importan, o que todos encarecen. Por eso no se acepta ni una
+ *  clave de menos ni una de más. */
+const DIAS = ['frase', 'evidencia', 'valor', 'rango', 'episodios', 'ciudades', 'desde', 'hasta'];
+const SEMANAS = ['frase', 'evidencia', 'bloqueadas', 'ciudades', 'sinInformar', 'desde', 'hasta'];
+const trae = (x, claves) => x !== null && typeof x === 'object' && Object.keys(x).toSorted().join() === claves.toSorted().join();
+const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+const unTramo = (x, hoy) => [x.desde, x.hasta].every((m) => MES.test(m)) && x.desde < x.hasta && x.hasta <= hoy.slice(0, 7);
+const noSeVe = ({ evidencia, rango: [de, a], valor }) => evidencia === 'no-se-ve' && ordenados([de, valor, a]) && dentro(0, [de, a]);
+/** Todas las ciudades bloqueadas, también las que no subieron y las que dejaron de informar. */
+const estanTodas = ({ bloqueadas, ciudades, sinInformar }) => ciudades.every((c) => c.nombre && Number.isInteger(c.valor)) && ordenados(ciudades.map((c) => -c.valor))
+  && unicos([...ciudades.map((c) => c.nombre), ...sinInformar]) && ciudades.length + sinInformar.length === bloqueadas;
+/** La frase da la cifra de la que más subió y nombra a otra, también bloqueada, que casi no: un caso extremo solo se leería como lo que pasa siempre. */
+const CASI = 5;
+const lasDosCaras = ({ frase, ciudades: [primera, ...otras] }) => frase.includes(`${primera.nombre} ${primera.valor} % más`) && otras.some((c) => Math.abs(c.valor) <= CASI && frase.includes(c.nombre));
+function pocosDias(dias, donde) {
+  exige(noSeVe(dias) && dias.episodios >= EPISODIOS['no-se-ve'] && num(dias.ciudades), 'K18', `${donde}: con pocos días no se ve nada, y su rango deja fuera el cero o no dice de cuántos casos sale`);
+  exige(/no se ve/iu.test(dias.frase) && !CAUSA.test(dias.frase) && !/\d/u.test(dias.frase), 'K5', `${donde}: con pocos días no se ve, y su frase no lo dice así: «${dias.frase}»`);
+}
+function variasSemanas(semanas, donde) {
+  exige(semanas.evidencia === 'cuenta' && estanTodas(semanas), 'K18', `${donde}: con semanas es un solo caso, con todas las ciudades bloqueadas, de la que más subió a la que menos`);
+  exige(lasDosCaras(semanas), 'K18', `${donde}: la frase no da la cifra de la que más subió, o calla que otra casi no subió: «${semanas.frase}»`);
+}
+export function bloqueos(x, doc) {
+  const donde = `lo que pasa detrás de un cierre, «${x.id}»`, hoy = enLima(doc.generado), { dias, semanas } = x;
+  exige(doc.bloqueos.length === 1 && trae(x, ['id', 'firma', 'fuentes', 'dias', 'semanas']) && trae(dias, DIAS) && trae(semanas, SEMANAS), 'K18', `${donde}: los días y las semanas van juntos, una sola vez y sin nada más`);
+  exige(firmado(x) && x.fuentes.length > 0 && x.fuentes.every((f) => f.institucion && enlaceWeb(f.url)), 'K18', `${donde}: no dice de quién son sus datos o quién lo revisó aparte`);
+  exige(unTramo(dias, hoy) && unTramo(semanas, hoy), 'K18', `${donde}: no dice de qué mes a qué mes, o todavía no termina`);
+  pocosDias(dias, donde);
+  variasSemanas(semanas, donde);
+}
