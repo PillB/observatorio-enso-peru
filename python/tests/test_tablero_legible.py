@@ -278,3 +278,17 @@ def test_lo_que_toca_solo_el_borde_de_la_franja_de_las_letras_no_es_su_fondo(fil
     foto = legible.Image.new("RGB", (40, 120), "white")
     foto.paste((90, 90, 90), (0, fila, 40, fila + 1))
     assert (len(legible._fondo(foto, [0, 86.4, 40, 100.4])) == 2) is se_ve
+
+
+@pytest.mark.browser
+def test_lo_que_corre_se_mide_contra_su_propio_fondo(browser, monkeypatch):
+    """La cinta de avisos sigue andando mientras se toma la foto: en un equipo lento, el borde de al lado quedaba donde estaba la hora."""
+    page = browser.new_page()
+    page.set_content("""<div id="tren" style="display:flex;width:max-content"><span style="color:#555">10:00</span><i style="width:900px;background:#555"></i></div>""")
+    page.evaluate("document.querySelector('#tren').animate([{ transform: 'translateX(200px)' }, { transform: 'translateX(-600px)' }], { duration: 4000, iterations: Infinity })")
+    foto = page.screenshot
+    monkeypatch.setattr(page, "screenshot", lambda **k: (page.wait_for_timeout(400), foto(**k))[1])
+    assert [f.texto for f in legible.mide(page)] == ["10:00"]
+    assert legible.no_se_leen(page) == []
+    assert page.evaluate("document.getAnimations().map((a) => a.playState)") == ["running"], "después de medir, sigue"
+    page.close()
