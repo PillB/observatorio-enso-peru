@@ -100,13 +100,14 @@ class Mundo:
 def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
     monkeypatch.setattr(r.caras_hoy, "OTRAS", ())
+    monkeypatch.setattr(r.cultivos_calendario, "firmas", dict)
     return Mundo(carpeta, tmp_path / "mundo")
 
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 12
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/caras.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/riego.json", "partes/sustitutos.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 13
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/calendario.json", "partes/caras.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/riego.json", "partes/sustitutos.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -458,7 +459,7 @@ def test_el_canal_sin_agua_sale_y_se_va_solo_a_los_cinco_dias(mundo, monkeypatch
     assert salen == [1, 0]
 
 
-@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos"), ("datos_riego", "riego"), ("caras_hoy", "caras")])
+@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos"), ("datos_riego", "riego"), ("caras_hoy", "caras"), ("cultivos_calendario", "calendario")])
 def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etapa):
     def falta(datos, corte):
         raise ValueError("falta volver a contar")
@@ -467,9 +468,26 @@ def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etap
     assert {i for i, x in estado.items() if x["falla"]} == {etapa} and "falta volver a contar" in estado[etapa]["falla"]["detalle"] and mundo.doc()["nodos"]
 
 
+def test_el_calendario_firmado_llega_al_documento_y_sin_firma_va_vacio(mundo, monkeypatch):
+    assert mundo.corre()["calendario"]["hasta"] == "2026-12-30" and mundo.doc()["calendario"] == []
+    fuente, doce = {"institucion": "SENAMHI", "url": "https://ejemplo.pe"}, [1.0] * 12
+    uno = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "de": "siembra", "evidencia": "cuenta", "firma": "otro programa", "fuente": fuente, "estimada": fuente, "hasta": "2026-12-27", "ano": 2027,
+           "caminos": ["1998", "1983", "largo"], "anos": [[[1, 1998]], [[1, 1983]], [[1, 1983], [9, 2015]]], "piso": "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998.", "sobre": [doce] * 3, "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
+           "siembras": [{"siembra": "2027-04", "riesgo": ["2027-06", "2027-08"], "cosecha": "2027-09", "decidida": False, "parte": 4.0, "mes": 8.0, "siempre": 0, "da": [{"pasa": 0}, {"pasa": 12}, {"pasa": 25}]}],
+           "entonces": {"fuente": fuente, "anos": [{"ano": "1998", "pct": [-21], "ha": None}]}}
+    pedidos = []
+    monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: pedidos.append(corte) or [uno])
+    mundo.corre()
+    assert "calendario" in mundo.doc() and mundo.doc()["calendario"] == [], "sin la tabla del ENFEN no sale"
+    shutil.copyfile(cadenas_refresca.FIRMADAS / "duracion.json", mundo.firmadas / "duracion.json")
+    pedidos.clear()
+    estado = mundo.corre()
+    assert mundo.doc()["calendario"] == [uno] and estado["calendario"] | {"hasta": "2026-12-27", "falla": None} == estado["calendario"] and estado["documento"]["falla"] is None and pedidos == [date(2026, 12, 30)]
+
+
 CARA = {"id": "papa", "nodo": "precio-papa", "evidencia": "cuenta", "firma": "otro programa", "hecha": "2026-12-01", "fuentes": [{"institucion": "MIDAGRI", "url": "https://x.pe"}], "desde": "2026-12-07", "seisMeses": "2027-06-07",
-        "hasta": "2026-12-27", "todas": {"casos": 50, "usualOMenos": 26, "alDoble": 7}, "lentas": {"casos": 20, "hastaUnCuarto": 13, "alDoble": 3, "aLosTresMeses": 1.5},
-        "frases": {"todas": "Otras 50 veces, la mitad ya costaba lo de siempre, y 7 seguían al doble.", "lentas": "De las 20, 13 costaban poco más, y 3 seguían al doble. A los tres meses, 1,5 veces.", "ultimas": "Apio y caigua, más."}}
+        "hasta": "2026-12-27", "todas": {"casos": 50, "usualOMenos": 26, "alDoble": 7}, "lentas": {"casos": 20, "hastaUnCuarto": 13, "alDoble": 3, "aLosTresMeses": 1.5}, "conNino": {"casos": 23, "usualOMenos": 11},
+        "frases": {"todas": "Otras 50 veces, la mitad ya costaba lo de siempre, y 7 seguían al doble.", "lentas": "De las 20, 13 costaban poco más, y 3 seguían al doble. A los tres meses, 1,5 veces.", "ultimas": "Apio y caigua, más.", "nino": "En 23 de las 50 había El Niño, y 11 volvieron."}}
 
 
 def _papa_a_un_sol_hasta_2025(mundo):
@@ -538,15 +556,25 @@ def test_una_etapa_que_falla_no_se_lleva_el_estado_y_un_nombre_mal_escrito_si(fa
         r.etapa("x", "X", None, lambda: no_existe, AHORA)  # noqa: F821
 
 
-def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo):
+def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo, monkeypatch):
+    """Roto de raíz, y no por una parte: un precio sin unidad."""
     mundo.corre()
-    antes = mundo.doc()
-    (mundo.firmadas / "efectos.json").write_text(json.dumps({"enlaces": [{"id": "x", "de": "calor", "a": "abasto-papa", "signo": -1, "evidencia": "efecto"}]}), encoding="utf-8")
+    antes, arma = mundo.doc(), r.documento.arma
+    monkeypatch.setattr(r.documento, "arma", lambda *a: (d := arma(*a)) | {"nodos": [{**n, "unidad": ""} for n in d["nodos"]]})
     estado = mundo.corre(AHORA + timedelta(hours=3))
-    assert mundo.doc() == antes and "K3: el vínculo «x»" in estado["documento"]["falla"]["detalle"] and not (mundo.rama / "cadenas.nuevo").exists()
+    assert mundo.doc() == antes and "K2: " in estado["documento"]["falla"]["detalle"] and not (mundo.rama / "cadenas.nuevo").exists()
     assert mundo.corre(AHORA + timedelta(hours=6))["documento"]["falla"]["desde"] == "2026-12-31T18:00:00Z"
-    (mundo.firmadas / "efectos.json").unlink()
+    monkeypatch.undo()
     assert mundo.corre(AHORA + timedelta(hours=9))["documento"]["falla"] is None
+
+
+def test_una_parte_que_viene_con_el_codigo_y_ya_no_pasa_sale_sola_y_el_renglon_del_documento_dice_cual(mundo):
+    """El 1 de enero de 2027 una palabra de la parte de El Niño rompió K12: como venía con el código, se quedaba con los precios del día anterior la página entera."""
+    (mundo.firmadas / "efectos.json").write_text(json.dumps({"enlaces": [{"id": "x", "de": "calor", "a": "abasto-papa", "signo": -1, "evidencia": "efecto"}]}), encoding="utf-8")
+    estado = mundo.corre()
+    assert "x" not in [e["id"] for e in mundo.doc()["enlaces"]] and "«efectos» K3: el vínculo «x»" in estado["documento"]["falla"]["detalle"] and estado["documento"]["hasta"]
+    (mundo.firmadas / "efectos.json").unlink()
+    assert mundo.corre(AHORA + timedelta(hours=3))["documento"]["falla"] is None
 
 
 ROTA = {**PAPA, "estudio": {}}

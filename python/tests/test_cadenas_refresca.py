@@ -1,19 +1,24 @@
 """Lo que toca la red en cada ronda, con respuestas de mentira: qué causa se le pone a cada falla, qué se le pasa a cada lector y cuándo la ronda se da por perdida."""
 from __future__ import annotations
 
+import gzip
+import json
 import subprocess
+from copy import deepcopy
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
 pytest.importorskip("numpy")
 
-from enso.cadenas import inflacion, limon_lluvia, ronda  # noqa: E402
+from enso.cadenas import datos_duracion, inflacion, limon_lluvia, ronda  # noqa: E402
 from enso.cadenas.refresco import Clave, Dato, FuenteCambio  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla  # noqa: E402
 from enso.tablero.ext_base import FuenteCaida  # noqa: E402
+from tools import cadenas_enfen  # noqa: E402
 from tools import cadenas_refresca as t  # noqa: E402
 
 HOY = date(2026, 12, 31)
@@ -122,8 +127,8 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
     monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
-    ipc, limon, papa, canal, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, limon.id, papa.id, canal.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "pechp-riego", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
+    ipc, limon, papa, canal, dura, ultimos, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, limon.id, papa.id, canal.id, dura.id, ultimos.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "midagri-papa", "pechp-riego", "duracion", "ultimos", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
 
 
@@ -220,3 +225,78 @@ def test_cada_fuente_con_historia_sabe_que_pedir_y_cuanto_puede_cambiar(monkeypa
 def test_las_piezas_usan_los_archivos_que_vienen_con_el_codigo(rama):
     p = t.piezas(httpx.Client(), rama, HOY)
     assert p.fijos.is_dir() and p.firmadas.parent == p.fijos and (p.firma, p.sella) == (t.firma, t.pronostico_sello.en_la_rama)
+
+
+# --- Cuánto puede durar El Niño ------------------------------------------------------------------------------------------------
+
+ENFEN = json.loads(gzip.decompress((Path(__file__).parent / "fixtures" / "cadenas" / "enfen-duracion.json.gz").read_bytes()))
+
+
+@pytest.fixture
+def enfen(tmp_path, monkeypatch):
+    """La copia del sitio el 1 de enero de 2027, con el informe 22 y el comunicado 23. Con el código viene el informe 23."""
+    firmadas, rama, pedidos, copia = tmp_path / "firmadas", tmp_path / "rama", [], deepcopy(ENFEN["copia"])
+    (rama / "partes").mkdir(parents=True), firmadas.mkdir()
+    del_23 = datos_duracion.del_sitio(cadenas_enfen.como_el_sitio(ENFEN["comunicado"], ENFEN["informe"], "https://enfen.imarpe.gob.pe/23", date(2027, 1, 1)), lambda _: None)
+    (firmadas / "duracion.json").write_text(json.dumps({"duracion": [del_23]}), encoding="utf-8")
+    monkeypatch.setattr(t, "FIRMADAS", firmadas)
+
+    def responde(pedido):
+        pedidos.append(str(pedido.url))
+        return httpx.Response(200, json=copia) if copia else httpx.Response(503)
+
+    def fuente(hoy=date(2027, 1, 1)):
+        return t._duracion(httpx.Client(transport=httpx.MockTransport(responde)), rama, hoy)
+    return SimpleNamespace(fuente=fuente, copia=copia, rama=rama, firmadas=firmadas, pedidos=pedidos)
+
+
+def _sale_el_24(copia):
+    """Lo que tendrá la copia del sitio cuando llegue el informe 24: aquí, el 22 con otra fecha."""
+    copia["data"]["latest"].update(id="24-2027", issued="2027-01-15")
+    copia["data"]["informe"].update(number=24, dataTo="2027-01-13", communique="24-2027")
+
+
+def test_mientras_el_sitio_siga_con_el_informe_22_vale_el_23_que_vino_con_el_codigo(enfen, capsys):
+    f = enfen.fuente()
+    assert f.marca().startswith("23 23-2026 ") and capsys.readouterr().out == "", "la pregunta corta no repite el aviso en cada ronda"
+    sale = f.lee()
+    assert (f.id, sale["duracion"][0]["numero"], f.hasta(sale), f.cuantos(sale)) == ("duracion", 23, "2026-12-29", 1)
+    assert "::warning::el ENFEN ya publicó el comunicado 23-2026 y el sitio sigue con el Informe Técnico N.° 22" in capsys.readouterr().out
+    assert enfen.pedidos == ["https://enso-peru.pages.dev/data/sources/enfen-comunicados.json"], "preguntar y leer es un solo pedido"
+
+
+def test_la_marca_cambia_solo_si_cambia_algo_de_lo_que_se_usa(enfen):
+    antes = enfen.fuente().marca()
+    (enfen.rama / "partes" / "duracion.json").write_text(json.dumps(enfen.fuente().lee()), encoding="utf-8")
+    enfen.copia["data"]["latest"]["status"] = "otra cosa"
+    assert enfen.fuente().marca() == antes
+    _sale_el_24(enfen.copia)
+    del_24 = enfen.fuente().marca()
+    next(x for x in enfen.copia["data"]["informe"]["probabilities"] if x["region"] == "nino12")["categories"]["calida_fuerte"][-1] += 1
+    assert enfen.fuente().marca() != del_24, "el mismo informe, corregido"
+    assert del_24.startswith("24 24-2027 ") and enfen.fuente().lee()["duracion"][0]["fecha"] == "2027-01-13"
+
+
+def test_lo_que_ya_se_tenia_en_la_rama_no_se_pierde_si_el_sitio_vuelve_atras(enfen):
+    de_ahora = deepcopy(enfen.copia)
+    _sale_el_24(enfen.copia)
+    (enfen.rama / "partes" / "duracion.json").write_text(json.dumps(enfen.fuente().lee()), encoding="utf-8")
+    enfen.copia.update(de_ahora)
+    assert enfen.fuente().lee()["duracion"][0]["numero"] == 24
+
+
+def test_si_el_ultimo_informe_ya_vencio_el_estado_lo_dice(enfen):
+    assert enfen.fuente(date(2027, 2, 2)).marca()
+    with pytest.raises(Falla, match="no da un informe nuevo.*N.° 23, con datos al 2026-12-29, y venció el 2027-02-02") as e:
+        enfen.fuente(date(2027, 2, 3)).marca()
+    assert e.value.causa == "caida"
+
+
+def test_si_el_sitio_no_responde_o_cambio_de_forma_se_dice_cual_de_las_dos(enfen):
+    enfen.copia["data"]["informe"] = None
+    with pytest.raises(FuenteCambio, match="ya no trae"):
+        enfen.fuente().marca()
+    enfen.copia.clear()
+    with pytest.raises(Falla, match="lo que el sitio publica del ENFEN. HTTP 503") as e:
+        enfen.fuente().marca()
+    assert e.value.causa == "caida"

@@ -23,13 +23,14 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_hoy, datos_riego, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.fetch import ssl_context
 from enso.nombre import UA
 from enso.tablero import ext_pechp
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
+from enso.tablero.ext_sitio import SITIO
 
 from . import cadenas_agua, cadenas_datos, cadenas_hoy, cadenas_respaldo
 
@@ -156,6 +157,41 @@ def _riego(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
     return Fuente(datos_riego.ARCHIVO, "PECHP, canal de Poechos a Piura", "un informe al día", con_causa(marca), con_causa(lee), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
 
 
+def _duracion(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
+    """Cuánto puede durar El Niño, de lo que el sitio ya publica del ENFEN y de lo que se leyó aparte y vino con el código. La copia del sitio se escribe varias veces al día aunque el
+    ENFEN no diga nada nuevo: la marca mira solo lo que se usa. Si lo más nuevo ya venció, es una falla: la página se queda sin esto y el estado dice por qué."""
+    @cache
+    def copia() -> dict:
+        r = cliente.get(f"{SITIO}/{datos_duracion.COPIA}")
+        if r.status_code != 200:
+            raise FuenteCaida("no se pudo leer lo que el sitio publica del ENFEN", f"HTTP {r.status_code}")
+        return r.json()
+
+    def lee(avisa: Callable[[str], None] = _avisa) -> dict:
+        partes = [carpeta / "duracion.json" for carpeta in (FIRMADAS, rama / "partes")]
+        return datos_duracion.arma(copia(), [x for p in partes if p.exists() for x in json.loads(p.read_text(encoding="utf-8"))["duracion"]], avisa)
+
+    def marca() -> str:
+        (x,) = lee(lambda _: None)["duracion"]
+        if x["vence"] < hoy.isoformat():
+            raise FuenteCaida("el ENFEN no da un informe nuevo, o no llegó al sitio", f"el último es el N.° {x['numero']}, con datos al {x['fecha']}, y venció el {x['vence']}")
+        return f"{x['numero']} {x['comunicado']['numero']} {hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()[:8]}"
+    return ronda.fuente_parte("duracion", "ENFEN, Informe Técnico", "unas dos veces al mes", con_causa(marca), con_causa(lee), lambda d: d["duracion"][0]["fecha"])
+
+
+def _ultimos(cliente: httpx.Client, hoy: date) -> Fuente:
+    """Lo último medido en el campo, la pesca y la industria. Cuatro series cortas: la pregunta corta es la misma lectura. Si el mes que tocaba no salió, lo dice: la página se queda sin él."""
+    def lee() -> dict:
+        return datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy), headers={"User-Agent": UA})).json())
+
+    def marca() -> str:
+        sale = lee()["ultimos"]
+        if tarde := [x for x in sale if x["vence"] < hoy.isoformat()]:
+            raise FuenteCaida("el BCRP no da el mes que sigue", "; ".join(f"{x['que']}: el último es {x['mes']}" for x in tarde))
+        return hashlib.sha256(json.dumps(sale, sort_keys=True).encode()).hexdigest()[:16]
+    return ronda.fuente_parte("ultimos", "BCRP, producción por sector", "una vez al mes", con_causa(marca), con_causa(lee), lambda d: f"{min(x['mes'] for x in d['ultimos'])}-01")
+
+
 def _dia(nodos: list[dict]) -> str:
     return max(n["hoy"]["fecha"] for n in nodos)
 
@@ -184,6 +220,8 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
             _mensual(limon_lluvia.COSECHA, "BCRP, cosecha de limón", lambda: _del_bcrp(cliente, hoy, limon_lluvia)),
             _papa(cliente, rama, hoy),
             _riego(cliente, rama, hoy),
+            _duracion(cliente, rama, hoy),
+            _ultimos(cliente, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 

@@ -35,6 +35,8 @@ ANTES_DEL_VERANO = 8
 #: Los casos por mes van de abril a diciembre. El verano que ya empezó lo dice el calor de hoy: en diciembre de 2026 los campos de tomate de Barranca iban 6,3 °C sobre lo usual, contra 3,1 y 3,5 de
 #: entonces, y «como en 1998» habría sido una buena noticia falsa.
 PASADO_EL_VERANO = 4
+#: Los días que se apartan: los de esos años, desde agosto del anterior, y de setiembre a diciembre de 2015, con los que cierra el camino largo de ``cultivos_calendario``.
+PLAZOS = (*((date(a - 1, ANTES_DEL_VERANO, 1), date(a, 12, 31)) for a in ANOS), (date(2015, 9, 1), date(2015, 12, 31)))
 #: Las cosechas y los meses de un año: después se repite el calendario.
 MESES = 12
 FUENTE = {"institucion": "SENAMHI, PISCOt", "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"}
@@ -42,7 +44,7 @@ DIAS = [timedelta(days=k) for k in range(7)]
 CABECERA = ("serie", "lugar", "fecha", "valor", "usual")
 
 
-def _mismo_dia(d: date, ano: int) -> date:
+def mismo_dia(d: date, ano: int) -> date:
     """El 29 de febrero es el 28 de un año que no lo tiene."""
     return date(ano, d.month, min(d.day, monthrange(ano, d.month)[1]))
 
@@ -53,10 +55,10 @@ def en_esos_dias(x: Mapping[date, float], dias: Iterable[date]) -> float:
 
 
 def de_ese_ano(x: Mapping[date, float], dias: Iterable[date], ano: int) -> float:
-    return en_esos_dias(x, (_mismo_dia(d, ano) for d in dias))
+    return en_esos_dias(x, (mismo_dia(d, ano) for d in dias))
 
 
-def _dias_de(primero: date) -> list[date]:
+def dias_de(primero: date) -> list[date]:
     return [primero.replace(day=k + 1) for k in range(monthrange(primero.year, primero.month)[1])]
 
 
@@ -78,11 +80,11 @@ class Lugar(NamedTuple):
 
     def mes(self, mes: str) -> tuple[float, ...]:
         primero = date.fromisoformat(f"{mes}-01")
-        return self._casos(_dias_de(primero))
+        return self._casos(dias_de(primero))
 
     def sobre_en(self, ano: int, mes: int) -> float:
         """°C sobre lo usual, en ese mes de ese año."""
-        dias = _dias_de(date(ano, mes, 1))
+        dias = dias_de(date(ano, mes, 1))
         return round(en_esos_dias(self.antes, dias) - en_esos_dias(self.usual, dias), 1) + 0.0
 
     def semana(self, lunes: date) -> tuple[float, ...]:
@@ -156,7 +158,7 @@ def _por_mes(r: lim.Regla, lugares: Iterable[Lugar], corte: date) -> list[dict]:
 def _de_aquel_verano(dias: Sequence[date], ano: int) -> list[date]:
     """De agosto a diciembre, las del año anterior; cuatro semanas que empiezan en julio todavía son las del mismo año: de julio de 1997 y de 1982 no se guarda la temperatura."""
     primero = ano - (min(dias[0].month, dias[-1].month) >= ANTES_DEL_VERANO)
-    return [_mismo_dia(d, primero + d.year - dias[-1].year) for d in dias]
+    return [mismo_dia(d, primero + d.year - dias[-1].year) for d in dias]
 
 
 def _tramo(dias: Sequence[date]) -> dict:
@@ -224,7 +226,7 @@ class Leido(Protocol):
     siembra: lim.Siembras
 
 
-def _lugar(r: lim.Regla, x: Leido, antes: Antes, lugar: str, nombre: str) -> Lugar:
+def lugar_de(r: lim.Regla, x: Leido, antes: Antes, lugar: str, nombre: str) -> Lugar:
     """Los grados de antes y los usuales son de los mismos campos que los de hoy."""
     campos, visto = lim.serie_de(x.semanal, r, lugar)
     clave = r.variable, campos, lugar
@@ -235,7 +237,7 @@ def arma(r: lim.Regla, con_cifra: bool, x: Leido, antes: Antes, dias: tuple[date
     """``casos`` de una regla, o ``None``: sin firma, de un alimento que la firma no cubre, o de una regla que no mira el calor de cada semana. ``dias``: hoy, y el lunes de la última semana que se leyó."""
     if not (antes.firma and r.alimento in antes.alimentos and r.se_calcula):
         return None
-    lugares = [_lugar(r, x, antes, lugar, nombres[lugar]) for lugar in r.lugares]
+    lugares = [lugar_de(r, x, antes, lugar, nombres[lugar]) for lugar in r.lugares]
     dice = {"cosechas": (suyas := _cosechas(r, lugares, dias[1])), "juntas": _juntas(suyas)} if con_cifra else {"meses": _por_mes(r, lugares, dias[0])}
     return {"nombres": [*NOMBRES], "evidencia": "cuenta", "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), "anos": _ano_a_ano(lugares), **dice}
 
@@ -254,8 +256,7 @@ def _de(serie: str) -> tuple[str, str]:
 
 
 def _toca(lunes: date) -> bool:
-    """De agosto del año anterior a diciembre."""
-    return any(date(a - 1, ANTES_DEL_VERANO, 1) <= lunes + DIAS[-1] and lunes <= date(a, 12, 31) for a in ANOS)
+    return any(primero <= lunes + DIAS[-1] and lunes <= ultimo for primero, ultimo in PLAZOS)
 
 
 def lo_usual(x: Mapping[date, float], lunes: date) -> float:

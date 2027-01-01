@@ -29,7 +29,7 @@ import numpy as np
 
 from enso.tablero.ext_defensoria import MESES
 
-from . import calor, crecimiento, inflacion, origenes, reemplazo
+from . import calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -389,7 +389,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "ultimos": ("caja",), "calendario": ("alimento",)}
 #: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
 SUELTOS = ("examen", "menosLlega")
 
@@ -448,10 +448,32 @@ def vigente(doc: dict) -> dict:
     def de_ahora(x: dict) -> bool:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos", "caras") if k in doc}
-    doc = _sin_cuentas_viejas(doc)
+    doc = _con_su_tabla(_por_venir(_sin_cuentas_viejas(doc)))
     return {**doc, "pronosticos": [_sin_alza_vieja(p, doc) for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
-            **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
+            **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence"), ("ultimos", "vence")) if k in doc}}
+
+
+def _por_venir(doc: dict) -> dict:
+    """Cuánto puede durar El Niño, sin los meses que ya pasaron. El de ahora todavía cuenta. Sin un informe nuevo en cinco semanas, no se dice. Pasado el año de los caminos, se van."""
+    if "duracion" not in doc:
+        return doc
+    hoy = _hoy(doc)
+    suyos = [{**x, "meses": [m for m in x["meses"] if m["mes"] >= hoy[:7]]} for x in doc["duracion"] if x["vence"] >= hoy]
+    return {**doc, "duracion": [{**x, "caminos": [c for c in x["caminos"] if x["meses"][0]["mes"] < f"{datos_duracion.ANO + 1}"]} for x in suyos if x["meses"]]}
+
+
+def _con_su_tabla(doc: dict) -> dict:
+    """El calendario de siembras, solo al lado de una tabla del ENFEN que hable de ese año: sin ella, el peor caso quedaría sin su número. El 1 de enero que sigue la tabla ya no trae meses de ese año (``_por_venir``), y se calla.
+    ``piso`` habla de enero a marzo: desde abril sobra."""
+    de_que_ano = {m["mes"][:4] for tabla in doc.get("duracion", []) for m in tabla["meses"]}
+
+    def vale(x: dict) -> bool:
+        return str(x["ano"]) in de_que_ano and _de_estos_dias(doc, x["hasta"])
+
+    def de_hoy(x: dict) -> dict:
+        return {k: v for k, v in x.items() if k != "piso" or _hoy(doc) <= f"{x['ano']}-03-31"}
+    return {**doc, "calendario": [de_hoy(x) for x in doc["calendario"] if vale(x)]} if "calendario" in doc else doc
 
 
 def _sin_cuentas_viejas(doc: dict) -> dict:

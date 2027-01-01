@@ -36,7 +36,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, caras_hoy, cultivos_cosecha, cultivos_pantalla, datos_riego, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta
+from . import alzas, caras_hoy, cultivos_calendario, cultivos_cosecha, cultivos_pantalla, datos_riego, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta
 from . import pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
@@ -283,6 +283,13 @@ def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
     return hasta
 
 
+def _deja_calendario(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Lo que se siembra y se cosecha este año según cuánto dure El Niño. Si falla, lo que quedó caduca en dos semanas."""
+    salen = cultivos_calendario.arma(datos, _ayer(ahora))
+    _deja_parte(rama, "calendario", {"calendario": salen})
+    return max((x["hasta"] for x in salen), default=_ayer(ahora).isoformat())
+
+
 def _deja_flete(datos: Path, rama: Path, _ahora: datetime) -> str:
     """Cuánto pone el diésel en traer cada alimento y cuánto más si hay que dar la vuelta. Sin el precio de hoy queda lo anterior, con su fecha, hasta que caduque."""
     parte, hasta = flete.del_dia(datos, rama / "partes" / "diesel.json")
@@ -361,22 +368,23 @@ def arma(datos: Path, partes: Iterable[Path], ahora: datetime) -> dict:
 
 
 def publica_lo_que_pase(rama: Path, de: Base, firmadas: Path) -> tuple[str, dict[str, str]]:
-    """(Hasta qué día llega, las partes de la rama que se quedaron fuera y por qué.) Si la revisión rechaza el documento, se busca cuál de ellas lo rompe y sale sin esa: por una
-    provincia sin temperatura se quedaban con el precio de otro día todos los alimentos. Si tampoco pasa sin ninguna, el error es de otro lado y queda el documento que había."""
-    fijas, suyas = _partes(firmadas), _partes(rama / "partes")
+    """(Hasta qué día llega, las partes que se quedaron fuera y por qué.) Si la revisión rechaza el documento, se busca cuál de ellas lo rompe y sale sin esa: por una provincia sin
+    temperatura se quedaban con el precio de otro día todos los alimentos. También las que vienen con el código, que a veces caducan por su fecha: si la de la rama no pasa y la del
+    código sí, va la del código. Si tampoco pasa sin ninguna, el error es de otro lado y queda el documento que había."""
+    todas = [*_partes(firmadas), *_partes(rama / "partes")]
 
     def con(rutas: list[Path]) -> str:
-        publica(rama, doc := de.con([*fijas, *rutas]))
+        publica(rama, doc := de.con(rutas))
         return doc["datosHasta"]
     try:
-        return con(suyas), {}
+        return con(todas), {}
     except _PROPIA as de_todas:
         pasan, fuera = [], {}
         try:
             hasta = con(pasan)
         except _PROPIA:
             raise de_todas from None
-        for ruta in suyas:
+        for ruta in todas:
             try:
                 hasta = con([*pasan, ruta])
                 pasan.append(ruta)
@@ -407,9 +415,13 @@ def _falla(previo: dict, que: str, detalle: str, quien: str, ahora: datetime) ->
 
 
 def con_rechazos(fuentes: list[dict], fuera: dict[str, str], antes: dict[str, dict], ahora: datetime) -> list[dict]:
-    """El renglón de cada parte que la revisión rechazó dice por qué. Sin ``marca``, en la ronda siguiente se vuelve a leer."""
+    """El renglón de cada parte que la revisión rechazó dice por qué. Sin ``marca``, en la ronda siguiente se vuelve a leer. Las que vienen con el código no tienen uno: van en el del
+    documento."""
+    sin_renglon = [f"«{i}» {por}" for i, por in fuera.items() if i not in {PARTE_DE.get(x["id"], x["id"]) for x in fuentes}]
+    suyo = {**fuera, **({"documento": "; ".join(sin_renglon)} if sin_renglon else {})}
+
     def uno(x: dict) -> dict:
-        que = fuera.get(PARTE_DE.get(x["id"], x["id"]))
+        que = suyo.get(PARTE_DE.get(x["id"], x["id"]))
         quien = "El equipo: corregir el programa de esa parte. Mientras tanto la página sale sin ella"
         return x if que is None else {**x, "marca": None, "falla": _falla(antes.get(x["id"]) or {}, f"{x['nombre']}: la revisión no la acepta", que, quien, ahora)}
     return [uno(x) for x in fuentes]
@@ -484,7 +496,8 @@ def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
 
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
-CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
+CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("calendario", "Siembras y cosechas del año", _deja_calendario), ("alzas", "Alzas de golpe", _deja_alzas),
+              ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
               ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos),
               ("riego", "El canal de Poechos a Piura", _deja_riego), ("caras", "Cuánto dura un precio al doble", _deja_caras))
 #: El renglón del estado que no se llama como su archivo.

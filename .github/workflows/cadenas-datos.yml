@@ -20,7 +20,7 @@ concurrency:
 jobs:
   ronda:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     permissions:
       contents: write  # solo la rama data-cadenas, desde el último paso
     env:
@@ -45,7 +45,8 @@ jobs:
       - name: Ask each source, join, seal and build
         id: ronda
         working-directory: python
-        timeout-minutes: 30
+        # Un lunes, firmar y sellar toma unos quince minutos; si ese día además se empieza a guardar algo nuevo, leer toda su historia toma otros ocho.
+        timeout-minutes: 45
         run: python -m tools.cadenas_refresca --rama "$RUNNER_TEMP/cadenas"
       # El operador del mercado pisa sus precios viejos: lo que no se anota el día en que sale se pierde. No alimenta la pantalla y, si falla, la ronda sigue.
       - name: Note the market operator's price before it is overwritten

@@ -7,6 +7,9 @@ Nada de lo que corre a diario puede depender de una persona, de una computadora 
 se llena desde la computadora de un colaborador. Si se detiene, la pantalla sigue con el último precio y su fecha, y a los 14 días la ronda avisa al equipo. Cada etapa deja un archivo; la siguiente lee el
 último bueno. Lo que no pasa su revisión no reemplaza a nada.
 
+El documento se arma de partes, y cada una sale sola si la revisión la rechaza: las demás siguen al día. Vale también para las que vienen con el código (`partes/`). Su renglón del estado dice qué
+regla rompió; el de una que viene con el código va en «Documento de la pantalla». Si la que dejó la ronda no pasa y la del código sí, va la del código.
+
 ## Las etapas
 
 | Etapa | Cada cuánto | Qué deja | Quién la hizo y la mantiene | Si falla |
