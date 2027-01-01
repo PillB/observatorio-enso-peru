@@ -102,10 +102,11 @@ def categorias(lluvia: np.ndarray, dano: np.ndarray, c: Calendario) -> np.ndarra
 # --- La exposición de un alimento ------------------------------------------------------------------------------------------
 
 def partes(toneladas: np.ndarray, total: np.ndarray, c: Calendario) -> np.ndarray:
-    """(semana, lugar): qué parte del alimento mandó ese lugar en ese mes en los años **anteriores**. ``nan`` si no hay ninguno."""
+    """(semana, lugar): qué parte del alimento mandó ese lugar en ese mes en los años **anteriores**. El primer año lleva las suyas: sirve solo de rezago, y
+    quien llama no mide nada en él."""
     sale = np.full(toneladas.shape, np.nan)
     for a, m in {*zip(c.anio.tolist(), c.mes.tolist())}:
-        antes = (c.mes == m) & (c.anio < a) & np.isfinite(total)
+        antes = (c.mes == m) & (c.anio < max(a, c.anio.min() + 1)) & np.isfinite(total)
         if antes.any():
             sale[(c.mes == m) & (c.anio == a)] = np.nansum(toneladas[antes], axis=0) / total[antes].sum()
     return sale
