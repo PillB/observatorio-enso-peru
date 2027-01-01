@@ -1,0 +1,120 @@
+// Alimentos y cosechas (#/publico/alimentos): variaciones críticas, el mapa y qué subió más; debajo, los indicadores, un alimento y un departamento.
+// Todo sigue el periodo de los botones de arriba. Lo elegido por cada persona lo guarda ../pantalla-suya.js; aquí se calcula y se dibuja.
+// De dónde llegan los datos y cómo se renuevan con la página abierta: alimentos-renueva.js.
+import { $, html } from '../../lib/dom.js';
+import { suma } from '../explica.js';
+import { revisaMapa } from './alimentos-documento.js';
+import { clave, direccion, laVista, pedido, primero, vistaDe } from './alimentos-modelo.js';
+import { estaSemana, fichaDeAlimento, sello, titular } from './alimentos-ficha.js';
+import { generales, notaDeNumero } from './alimentos-generales.js';
+import { mandosDeAlimentos } from './alimentos-armador.js';
+import { nota } from './alimentos-notas.js';
+import { corteDe, enPeriodo } from './alimentos-periodos.js';
+import { junta, notaDeRevisado, revisado, trae, vigila } from './alimentos-renueva.js';
+import { departamento, metodo, secciones } from './alimentos-vistas.js';
+import { pide } from './dengue-geo.js';
+
+async function pideMapa(geo) {
+  try {
+    geo.pais = revisaMapa(await pide('assets/peru-map.json'));
+  } catch (e) {
+    geo.falla = e.message;
+  }
+}
+
+const PARTES = { '.ali-titulo': titular, '.ali-generales': generales, '.ali-revision': revisado, '.ali-semana': estaSemana, '.ali-alimento': fichaDeAlimento, '.ali-depto': departamento };
+
+const pinta = (e) => e.vista.otraVez();
+
+/** Lo que pide la vista de la persona: las tres secciones, con su periodo y lo que eligió. Lo de abajo se escribe aquí mismo, solo si cambió: así nada queda con otro periodo. */
+function alDia(e, suya) {
+  const corte = corteDe(suya.periodo, suya.opciones.comparacion);
+  Object.assign(e, { suya, doc: e.cortes[corte] ??= conCosechas(enPeriodo(e.base, e.per.es, corte), e.extra.es) });
+  for (const cual of Object.keys(PARTES)) escribe(e, cual);
+  return secciones(e, suya.visibles);
+}
+const conCosechas = (doc, extra) => (extra ? { ...doc, cosechas: extra.riesgo } : doc);
+
+function escribe(e, cual) {
+  const donde = $(cual, e.caja), nuevo = String(PARTES[cual](e));
+  if (e.puesto[cual] === nuevo) return;
+  donde.innerHTML = e.puesto[cual] = nuevo;
+}
+
+function elige(e, codigo, lleva) {
+  e.depto = codigo;
+  e.anota(direccion(codigo, e.elegida));
+  pinta(e);
+  if (lleva) { const h = $('.ali-depto h2', e.caja); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
+}
+
+/** Cambia lo que pinta el mapa. ``de``: el departamento que se tocó en una tarjeta, que queda marcado y con su detalle abajo. */
+function compara(e, id, de, lleva = true) {
+  Object.assign(e, { ficha: '', elegida: id, marcado: de || '', depto: de || e.depto });
+  e.anota(direccion(e.depto, id));
+  pinta(e);
+  if (!lleva) return;
+  const caja = $('[data-seccion=ali-mapa]', e.caja), r = caja.getBoundingClientRect();
+  if (r.top < 0 || r.top > innerHeight / 2) caja.scrollIntoView({ block: 'start' }); // en un teléfono el mapa está más abajo
+}
+
+/** Un alimento sin mapa (el pescado) cambia la ficha y deja el mapa como está. */
+function muestra(e, n) {
+  e.ficha = n;
+  const id = vistaDe({ alimento: n });
+  if (pedido(id, e.doc).vista) { compara(e, id, '', false); return; }
+  pinta(e);
+}
+/** La misma vista con otra medida: «papa», «papa-anual», «papa-soles». */
+const mide = (e, v) => { const x = laVista(e.doc, e.elegida); compara(e, `${clave(x.alimento)}${v === 'cambio' ? '' : `-${v}`}`, ''); };
+const CAMBIA = { medida: mide, depto: (e, v) => elige(e, v, false), vista: (e, v) => compara(e, v, ''), alimento: muestra, orden: (e, v) => { e.orden = v; pinta(e); } };
+
+function escucha(e) {
+  e.caja.addEventListener('click', (ev) => {
+    const boton = ev.target.closest('button[data-vista], path[data-depto]');
+    if (!boton) return;
+    ev.stopPropagation(); // las pantallas con cuenta usan las mismas marcas y no deben moverse
+    if (boton.dataset.vista !== undefined) compara(e, boton.dataset.vista, boton.dataset.de);
+    else elige(e, boton.dataset.depto, true);
+  });
+  e.caja.addEventListener('change', (ev) => {
+    const { name, value } = ev.target;
+    if (!Object.hasOwn(CAMBIA, name)) return;
+    CAMBIA[name](e, value);
+    $(`[name=${name}]`, e.caja).focus({ preventScroll: true });
+  });
+}
+
+/** En papel no se puede tocar para abrirlo. */
+function abreAlImprimir(caja) {
+  const abre = () => { if (caja.isConnected) $('.ali-metodo', caja).open = true; else globalThis.removeEventListener('beforeprint', abre); };
+  globalThis.addEventListener('beforeprint', abre);
+}
+
+/** Lo que solo depende de los archivos y no de lo que elige la persona: se escribe al abrir y con cada renovación. */
+function fijo(e) {
+  const de = $('.ali-metodo', e.caja), abierto = de.open;
+  de.outerHTML = String(metodo(enPeriodo(e.base, e.per.es, 'mes')));
+  $('.ali-metodo', e.caja).open = abierto;
+  $('.tb-cab h1', e.caja.parentElement).textContent = sello(e.base);
+}
+function llega(e, nuevo) {
+  if (!e.caja.isConnected) return;
+  Object.assign(e, junta(e, nuevo), { cortes: {} });
+  fijo(e);
+}
+
+export async function montar(caja, { resto, anota, vista }) {
+  const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo);
+  const { base, per, extra, estado } = await trae();
+  if (!caja.isConnected) return;
+  const { depto, vista: elegida } = pedido(resto, conCosechas(base, extra.es)), e = { caja, base, doc: base, per, extra, estado, cortes: {}, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(base), ficha: '', orden: 'precio', ahora: Date.now(), puesto: {} };
+  caja.innerHTML = String(html`<header class="ali-titulo"></header><div class="ali-arriba"></div><section class="ali-generales" aria-label="Indicadores de alimentación"></section><div class="ali-revision"></div><section class="ali-semana tb-panel"></section><section class="ali-alimento"></section><section class="ali-depto"></section><details class="ali-metodo"></details>`);
+  fijo(e);
+  suma('alimentos', (tipo) => (tipo === 'revisado' ? notaDeRevisado(e) : notaDeNumero(e, tipo)) ?? nota(e.doc, tipo));
+  vista.dibuja($('.ali-arriba', caja), (suya) => alDia(e, suya), mandosDeAlimentos(() => ({ doc: e.doc, extra: e.extra.es, ahora: e.ahora })));
+  escucha(e);
+  abreAlImprimir(caja);
+  vigila({ caja, llega: (nuevo) => llega(e, nuevo), mira: () => { e.ahora = Date.now(); pinta(e); } });
+  llegaElMapa.then(() => { if (caja.isConnected) vista.otraVez(); }); // las tablas no esperan al mapa
+}

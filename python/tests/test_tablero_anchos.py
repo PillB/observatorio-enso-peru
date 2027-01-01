@@ -270,6 +270,25 @@ def test_ensanchar_una_que_otra_pestana_acaba_de_plegar_no_cambia_nada_ni_da_err
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("como", ["raton", "flecha"])
+@pytest.mark.parametrize("plego", [False, True])
+def test_mover_un_borde_no_pisa_lo_que_otra_pestana_acaba_de_guardar(abre, dia_real, como, plego):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.locator("[data-borde='afuera:mapa']").wait_for()
+    otra = _vista(plegadas=["mapa"]) if plego else _vista(anchos={"afuera": 35, "mapa": 30, "adentro": 35})
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(otra))  # el aviso de la otra pestaña todavía no llega
+    if como == "raton":
+        _arrastra(page, "afuera:mapa", 60)
+    else:
+        page.locator("[data-borde='afuera:mapa']").press("ArrowRight")
+    queda = _guardada(page)
+    if plego:
+        assert queda["plegadas"] == ["mapa"] and not queda.get("anchos"), "ese borde ya no existe"
+    else:
+        assert queda["anchos"]["adentro"] == pytest.approx(35, abs=0.5) and 36 <= queda["anchos"]["afuera"] <= 41
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("ancho", [1100, 1366, 1920])
 def test_el_borde_no_tapa_la_flecha_que_pliega_ni_otro_boton(abre, dia_real, ancho):  # noqa: F811
     page, _ = abre(dia_real, ancho=ancho, alto=768)
@@ -454,6 +473,18 @@ def _se_ve_la_sombra(page, caja) -> bool:
 
 
 @pytest.mark.browser
+def test_el_separador_de_un_renglon_no_tapa_la_raya_que_dice_que_hay_mas(abre, dia_real):  # noqa: F811
+    """El pie de la caja, puesto a cada píxel alrededor de un separador: con una raya de 1 px, en uno de ellos no se veía."""
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    _pon(page, _vista(anchos={"afuera": 57, "mapa": 28, "adentro": 15}))
+    caja = page.locator("[data-seccion='adentro'] .tb-bloques")
+    corte = caja.evaluate("(e) => e.children[2].getBoundingClientRect().bottom - e.getBoundingClientRect().top")
+    for mas in range(6):
+        caja.evaluate("(e, h) => Object.assign(e.style, { flex: 'none', height: `${h}px` })", corte + mas)
+        assert _se_ve_la_sombra(page, caja), f"a {mas} px del separador no se ve"
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("seccion, clase", [("afuera", ".tb-temas"), ("mapa", ".tb-mapa-y"), ("adentro", ".tb-bloques")])
 def test_una_sombra_dice_que_hay_mas_debajo_y_se_va_al_llegar_al_final(abre, dia_real, seccion, clase):  # noqa: F811
     """Donde la barra se esconde, sin ella un cierre de «Frente interno» quedaría oculto y nada lo diría."""
@@ -531,6 +562,7 @@ LEJOS = """() => { const h = document.querySelector('.tb-hoja:not([hidden]) .tb-
   const no = Object.fromEntries([...h.querySelectorAll('.tb-tema')].map((e) => [e.querySelector('[data-tema]').dataset.tema, hacia(e)]).filter(([, x]) => x));
   const r = h.querySelector('.tb-saltos'), dice = Object.fromEntries((r.hidden || getComputedStyle(r).visibility === 'hidden' ? [] : [...r.querySelectorAll('[data-salta]:not([hidden])')]).map((b) => [b.dataset.salta, b.querySelector('.tb-hacia').textContent]));
   return { no, dice }; }"""
+TAPADO = "() => { const l = document.querySelector(\"[data-seccion='afuera'] .tb-temas\"); return l.scrollHeight - l.clientHeight - l.scrollTop; }"
 ANGOSTA = {"anchos": {"afuera": 34, "mapa": 46, "adentro": 20}}
 
 
@@ -591,8 +623,18 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     _pon(page, _vista(**ANGOSTA))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
-    page.set_viewport_size({"width": 1879, "height": 1500})
+    # Con todos los títulos a la vista y el final del último tapado, nada lo decía: ahora lo nombra. El alto se busca, porque depende de la letra
+    # y de cuántas cifras lleva cada tema: con 1500 fijos y la cifra de la luz, en GitHub lo tapado era el tema y no solo su final.
+    for alto in range(1300, 1700, 25):
+        page.set_viewport_size({"width": 1879, "height": alto})
+        if not _cuadra(page, f"a {alto} de alto"):
+            break
+    falta = page.evaluate(TAPADO)
+    assert falta > 2, f"a {alto} de alto ya entra todo: ningún alto deja tapado solo el final"
+    expect(renglon.locator(".tb-sobra-abajo")).to_be_visible()
+    page.set_viewport_size({"width": 1879, "height": alto + falta})
     expect(renglon).to_be_hidden()
+    assert page.locator("[data-seccion='afuera'] .tb-temas").evaluate("(e) => e.scrollHeight - e.clientHeight") == 0
     assert _cuadra(page, "con más alto") == {}
     page.set_viewport_size({"width": 1879, "height": 996})
     expect(renglon).to_be_visible()

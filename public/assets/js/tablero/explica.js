@@ -1,6 +1,7 @@
 // La explicación que sale al pasar el puntero, al enfocar o al tocar algo con ``data-explica="capa:nivel"``. Cumple WCAG 1.4.13: se
 // cierra con Escape, se puede pasar el puntero por encima y no se va sola. Hay una sola en la página.
 import { html } from '../lib/dom.js';
+import { filasDe } from './filas-explica.js';
 import { explica, explicaCifra } from './niveles.js';
 
 const NIVEL = { sd: null, 0: 0, 1: 1, 2: 2, 3: 3 };
@@ -10,7 +11,11 @@ export function textoDe(clave) {
   return nivel === undefined ? explicaCifra(capa) : explica(capa, NIVEL[nivel]);
 }
 
-export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${lineas.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
+/** Una subpestaña pública suma aquí lo que explican sus marcas, con su propio nombre: ``data-explica="alimentos:carne"``. La página tiene un solo globo. */
+const sumadas = new Map();
+export const suma = (capa, dice) => sumadas.set(capa, dice);
+
+export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${filasDe(lineas)}</dl>`;
 
 const SEPARA = 6, CIERRA = 180, TOQUE = 12, POCO = 100;
 /** Dentro de la ventana: debajo de lo que explica, encima o, si es más alta que esos dos sitios, al lado. Si tampoco cabe al lado, en el mayor de los dos, con ``alto``: se corre
@@ -58,7 +63,7 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
   function abre(el) {
     reloj.clearTimeout(espera);
     if (el === de) return;
-    const [capa, id] = el.dataset.explica.split(':'), dice = Object.hasOwn(propias, capa) ? propias[capa](id) : textoDe(el.dataset.explica);
+    const [capa, id] = el.dataset.explica.split(':'), propia = Object.hasOwn(propias, capa) ? propias[capa] : sumadas.get(capa), dice = propia ? propia(id) : textoDe(el.dataset.explica);
     cierra();
     if (!dice) return;
     de = el;

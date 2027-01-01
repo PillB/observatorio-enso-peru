@@ -4,25 +4,29 @@ import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
 import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } from './lectura.js';
-import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTextoDe, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { bordes, conAncho, corrido, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
 import { ESTILOS, estiloDe, modoDe, MODOS } from './estilos.js';
 import { EFECTOS } from './efectos.js';
 import { grupoEfectos, muestra as muestraEfecto, sinMovimiento } from './efectos-vista.js';
 import { grupoNivel } from './elegir-nivel.js';
 import { loTapado, METODOS } from './nivel-tema.js';
 import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
-import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
+import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, QUEDA_UNO, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
 import { periodoDe, PERIODOS } from './periodo.js';
+import { miniTexto } from './texto-en-pagina.js';
+import { grupoTexto, textoDe } from './texto-nivel.js';
 import { ARRASTRE, pantallaSuya } from './pantalla-suya.js';
 import { pintor } from './redibujo.js';
-import { cajaAnchos, grupo } from './ventana-piezas.js';
+import { botonVista, cajaAnchos, grupo } from './ventana-piezas.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
+/** La vista sin lo que es solo de «Lo que viene»: plegar algo allá no cambia cómo se ve «Cómo amaneció». */
+const deAmanecio = (pref) => ({ ...pref, plegadas: pref.plegadas.filter((id) => SECCIONES.amanecio.includes(id)), orden: { ...pref.orden, viene: [] } });
 const NOMBRE = { amanecio: 'Cómo amaneció', viene: 'Lo que viene' };
 /** Lo que se espera antes de decir un cambio: antes, la voz que lee el botón lo tapa, y cinco toques seguidos serían cinco avisos. */
 const CALLA = 500;
@@ -67,11 +71,11 @@ function grupoAnchos(pref, apilada, faltan) {
 /** El cuadrado, el rombo, la barra y el círculo. De siempre no se ven: el color de cada número sale al pasar por él y en su «i». */
 const grupoMarcas = (pref) => html`<section class="tb-grupo-p"><h3>Marcas de color</h3>
     <label class="tb-ver"><input type="checkbox" data-marcas ${pref.marcas ? html`checked` : ''}> <span>Mostrar una marca de color junto a cada número</span></label>
-    <p class="tb-nota">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
+    <p class="tb-nota" data-desde="3">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
 
-const elige = (clase, x, es) => html`<label class="tb-diseno"><input type="radio" name="${clase}" data-${clase}="${x.id}" ${x.id === es ? html`checked` : ''}> <span><strong>${x.nombre}</strong>${x.nota ? html` <small>${x.nota}</small>` : ''}</span></label>`;
+const elige = (clase, x, es) => html`<label class="tb-diseno"><input type="radio" name="${clase}" data-${clase}="${x.id}" ${x.id === es ? html`checked` : ''}> <span><strong>${x.nombre}</strong>${x.nota ? html` <small data-desde="2">${x.nota}</small>` : ''}</span></label>`;
 /** El estilo y el modo. ``sitio``: el modo elegido en el resto del sitio. */
-const grupoAspecto = (pref, sitio) => html`<section class="tb-grupo-p"><h3>Aspecto</h3><p class="tb-nota">Cambia los colores de fondo, las letras y las formas de todo el Tablero, también en el Modo sala. Los números, el semáforo y lo que significa no cambian. En papel sale siempre el de siempre.</p>
+const grupoAspecto = (pref, sitio) => html`<section class="tb-grupo-p"><h3>Aspecto</h3><p class="tb-nota" data-desde="3">Cambia los colores de fondo, las letras y las formas de todo el Tablero, también en el Modo sala. Los números, el semáforo y lo que significa no cambian. En papel sale siempre el de siempre.</p>
     <div class="tb-disenos" role="radiogroup" aria-label="Estilo">${ESTILOS.map((e) => elige('estilo', e, pref.estilo))}</div>
     <div class="tb-disenos tb-modos" role="radiogroup" aria-label="Claro u oscuro">${MODOS.map((m) => elige('modo', m, modoDe(pref.modo, sitio)))}</div></section>`;
 
@@ -79,8 +83,9 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y, en la sala, el aspecto, los efectos y, de «Lectura», el contraste y el movimiento.</p>
+      <p data-desde="3">Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y, en la sala, el aspecto, los efectos y, de «Lectura», el contraste y el movimiento.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
+      ${grupoTexto(pref)}
       ${grupoAspecto(pref, sitio)}
       ${grupoLectura(pref.lectura, pide)}
       ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
@@ -94,10 +99,13 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
-function suyos({ diseno, numeros, niveles, anchos }) {
+function suyos({ diseno, numeros, niveles, anchos, texto }) {
   const n = Object.keys(numeros).length, c = Object.keys(niveles).length;
-  return [diseno !== DE_BASE && `diseño «${disenoDe(diseno).nombre}»`, n && `números propios en ${n} ${n === 1 ? 'tema' : 'temas'}`, c && `color propio en ${c} ${c === 1 ? 'tema' : 'temas'}`, Object.keys(anchos).length > 0 && 'anchos propios'].filter(Boolean);
+  return [diseno !== DE_BASE && `diseño «${disenoDe(diseno).nombre}»`, texto !== DE_SIEMPRE.texto && `texto «${textoDe(texto).nombre}»`, n && `números propios en ${n} ${n === 1 ? 'tema' : 'temas'}`, c && `color propio en ${c} ${c === 1 ? 'tema' : 'temas'}`, Object.keys(anchos).length > 0 && 'anchos propios'].filter(Boolean);
 }
+
+/** El valor que acaba de dibujarse en una lista o en el control de texto. */
+const elValor = (x) => (x.type === 'range' ? x.getAttribute('value') : x.querySelector('[selected]')?.value ?? '');
 
 // --- El estado de la vista ------------------------------------------------------------------------------------------
 
@@ -124,10 +132,10 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!dialogo.open) return;
     const cual = PANTALLA[pantalla()];
     if (!otra && (!entera || !cual)) { dialogo.close(); return; }
-    cuerpo.pinta((otra ? otra.ventana({ aviso, aspecto: html`${grupoAspecto(pref, sitio())}${grupoLectura(pref.lectura, pide())}`, nada: mismaVista(pref, deshace(pref, hechos)) }) : ventana({ v: entera, pref: enUso(), guardada: pref, faltan: faltan(), altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador, sitio: sitio(), pide: pide() })).toString());
-    // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve.
+    cuerpo.pinta((otra ? otra.ventana({ aviso, aspecto: html`${grupoAspecto(pref, sitio())}${grupoTexto(pref)}${grupoLectura(pref.lectura, pide())}`, nada: mismaVista(pref, deshace(pref, hechos)) }) : ventana({ v: entera, pref: enUso(), guardada: pref, faltan: faltan(), altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador, sitio: sitio(), pide: pide() })).toString());
+    // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve. El control de texto, igual.
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
-    for (const x of dialogo.querySelectorAll('select')) x.value = x.querySelector('[selected]')?.value ?? '';
+    for (const x of dialogo.querySelectorAll('input[type=range], select')) x.value = elValor(x);
   }
 
   /** Todo cambio parte de lo guardado: otra pestaña pudo cambiarlo y su aviso venir en camino. Si lo cambió, el dato de aquí es viejo. */
@@ -227,6 +235,21 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     cambia((p) => { const ids = enSuLugar(puestos(tema, p), era, value, cabenEn(temaDe(tema))); puso = Boolean(ids); return ids ? conNumerosDe(p, tema, ids, deSiempre(tema)) : p; });
     dice(`${puso ? '' : 'No se cambió: esa lista ya es otra en otra pestaña. '}${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
   }
+  /** Quita un número, por su nombre y no por su lugar. El botón se va con él: el teclado sigue en el que quedó en su sitio. */
+  function saca(cual) {
+    const [tema, id] = cual.split(':'), { titulo } = temaDe(tema), k = puestos(tema).indexOf(id);
+    let quedan = null;
+    cambia((p) => { const son = puestos(tema, p); quedan = son.length > 1 ? enSuLugar(son, id, '', cabenEn(temaDe(tema))) : null; return quedan ? conNumerosDe(p, tema, quedan, deSiempre(tema)) : p; });
+    const botones = [...dialogo.querySelectorAll(`[data-saca^="${tema}:"]`)];
+    (botones[k] || botones.at(-1))?.focus();
+    const son = puestos(tema).length;
+    dice(quedan ? `${titulo}: se quitó. ${son === 1 ? 'Queda 1 número' : `Quedan ${son} números`}.` : `${titulo}: ${puestos(tema).includes(id) ? `no se quitó. ${QUEDA_UNO}` : 'ese número ya no estaba: lo cambió otra pestaña'}.`);
+  }
+  /** Cuánto texto llevan las tarjetas. Al arrastrar avisa por cada píxel: solo cuenta un nivel distinto. */
+  function cuantoTexto({ value }) {
+    const { nivel, nombre } = textoDe(Number(value));
+    if (nivel !== pref.texto) cambia((p) => conTextoDe(p, nivel), `Texto: ${nombre.toLowerCase()}.`);
+  }
   /** Cómo queda el color de un tema después de tocar su cálculo: cambia detrás de la ventana. */
   function diceColor(tema, antes) {
     const { color } = conNiveles(conNumeros([temaDe(tema)], entera.filas, pref), pref)[0];
@@ -291,8 +314,15 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     });
     if (suyas(pref)) dice(`${SECCION[id]}: ${Math.round(partesDe(pref, suyas(pref))[id])} de 100.`);
   }
+  /** ``paso``: qué borde se movió y cuánto; null, vuelve al ancho normal. */
+  function mueveBorde(paso) {
+    cambia((p) => {
+      const diseno = prueba || p.diseno, van = paso && deVecinas(enUso(p), diseno).find((x) => x.includes(paso.id)), nuevos = paso ? corrido(partesDe(p, van || [], diseno), paso) : {};
+      return nuevos ? conAnchos(p, junta(p.anchos, nuevos, disenoDe(diseno).normal)) : p;
+    });
+  }
   if (raiz) {
-    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: (nuevos) => { cambia((p) => conAnchos(p, junta(p.anchos, nuevos, disenoDe(prueba || p.diseno).normal))); }, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
+    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: mueveBorde, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
   }
 
   /** Comparar cambia lo que se ve y nada más: se guarda solo al decir «Quedarme con este». */
@@ -319,6 +349,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (checked) muestraEfecto(dialogo, dataset.efecto === 'fuerte' ? pref.efectos : [dataset.efecto, ...pref.efectos.filter((x) => x === 'fuerte')]);
   }
 
+  const tocaCampo = (el) => (otra ? otra.mando('campo', el) : campo(el));
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
@@ -326,14 +357,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     estilo: ({ dataset }) => cambia((p) => conEstilo(p, dataset.estilo), `Estilo: ${estiloDe(dataset.estilo).nombre}.`),
     modo: ({ dataset }) => cambia((p) => conModo(p, dataset.modo), `${MODOS.find((m) => m.id === dataset.modo).nombre}.`),
     efecto,
-    numero: eligeNumero,
+    numero: (el) => (otra ? otra.mando('numero', el) : eligeNumero(el)),
     lectura: lee1,
-    campo,
-    metodo,
+    campo: tocaCampo,
+    metodo: (el) => (otra ? otra.mando('metodo', el) : metodo(el)),
     peso,
     reparto: ({ dataset }) => { if (otra) { otra.reparto(dataset.reparto); return; } const r = REPARTOS.find((x) => x.id === dataset.reparto); cambia((p) => conReparto(p, { ...r, plegadas: [...r.plegadas.filter((id) => !faltan().includes(id)), ...faltan().filter((id) => p.plegadas.includes(id))] }), `${r.nombre}.`); },
     diseno: ({ dataset }) => cambia((p) => conDiseno(p, dataset.diseno), `Diseño: ${disenoDe(dataset.diseno).nombre}.`),
-    donde: ({ dataset, checked }) => { borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
+    donde: (el) => { if (otra) { otra.mando('donde', el); return; } const { dataset, checked } = el; borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
   };
 
   /** El botón que la persona acaba de usar ya no está: el teclado sigue desde «Personalizar» y no desde el principio. */
@@ -378,9 +409,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     dialogo.querySelector('h2').focus();
   }
 
-  dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
+  dialogo.addEventListener('close', () => { if (!dialogo.open) { otra?.cierra(); cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
-  dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
+  dialogo.addEventListener('input', (ev) => { if (ev.target.type === 'number' && ev.target.dataset.campo) tocaCampo(ev.target); if ('texto' in ev.target.dataset) cuantoTexto(ev.target); }); // el resultado sigue lo que se escribe
   ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { relee(); vieja = llegada; redibuja(); alOtra(); } }); // lo cambió otra pestaña
 
   /** Qué tienen de propio las secciones de una pantalla. */
@@ -399,7 +430,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
   /** Empieza la pantalla aparte ``sub`` en ``caja``. Devuelve lo que su módulo usa para dibujar (docs/tablero/subpestanas.md). */
   function empiezaOtra(sub, caja) {
-    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta });
+    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta, dialogo });
     return otra.vista;
   }
   function terminaOtra() {
@@ -437,14 +468,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       const diseno = disenoDe(prueba || pref.diseno), { disposicion } = suya;
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(enUso(), diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
-        ...suya, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
-        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
+        ...suya, texto: pref.texto, suyos: Object.keys(pref.numeros).length > 0, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
+        disposicion: { ...disposicion, propia: !seVeDeSiempre(deAmanecio(pref)), amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. El estilo no va: no cambia qué se ve ni qué dice. */
     marca() {
       const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
-      return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
+      return que.length ? botonVista(que) : '';
     },
     efectos: () => pref.efectos,
     /** Qué periodo se mira. */
@@ -457,7 +488,11 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       const { id, nombre } = PERIODOS[(PERIODOS.findIndex((p) => p.id === pref.periodo) + 1) % PERIODOS.length];
       return html`<button type="button" class="tb-btn" data-periodo="${id}">Ver ${nombre.toLowerCase()}</button>`;
     },
-    boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
+    /** El botón de la ventana; en una pantalla sin ella, el control de texto. */
+    boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : miniTexto(pref.texto)),
+    texto: () => pref.texto,
+    /** Lo eligió en el control de una página. */
+    ponTexto: (nivel) => { cuantoTexto({ value: nivel }); },
     avisos: () => (aviso ? [aviso] : []),
     /** Qué quiere decir el número elegido ``id``, para la explicación que sale al tocarlo; null si ya no está. */
     explica(id) {
@@ -478,9 +513,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       ejemplo: () => muestraEfecto(dialogo, pref.efectos),
       ensancha: (x) => (otra ? otra.ensancha(x) : ensancha(x)),
       agranda,
-      arma,
-      agrega,
-      borra,
+      arma: (x) => (otra ? otra.mando('arma', x) : arma(x)),
+      agrega: (x) => (otra ? otra.mando('agrega', x) : agrega(x)),
+      borra: (x) => (otra ? otra.mando('borra', x) : borra(x)),
       desglose: () => { const id = pref.diseno === 'desglose' ? DE_BASE : 'desglose'; cambia((p) => conDiseno(p, id)); },
       compara() {
         dialogo.close(); compara(pref.diseno);
@@ -492,6 +527,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       quedase: () => { const id = prueba; prueba = null; cambia((p) => conDiseno(p, id)); conFoco(); },
       vuelve: () => { prueba = null; alBoton(); },
       pliega: (id) => { const plegada = !enUso().plegadas.includes(id); cambia((p) => conPliegue(p, id, plegada)); },
+      saca: (x) => (otra ? otra.mando('saca', x) : saca(x)),
       muestra,
       mueve: (x) => (otra ? otra.mueve(x) : mueve(x)),
     },

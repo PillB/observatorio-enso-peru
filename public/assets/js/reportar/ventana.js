@@ -134,7 +134,7 @@ function arma(b, id, ahora) {
 
 class Ventana {
   constructor(op, guarda, borrador, reportes, envios) {
-    Object.assign(this, op, { guarda, reportes, envios, como: null, guardando: false, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
+    Object.assign(this, op, { guarda, reportes, envios, como: null, guardando: false, leyendo: null, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
     this.d = document.createElement('dialog');
     this.d.id = 'rep-dialogo';
     this.d.setAttribute('aria-labelledby', 'rep-h');
@@ -203,8 +203,10 @@ class Ventana {
   }
 
   async guardaUno() {
-    const r = arma(this.b, crypto.randomUUID(), new Date().toISOString());
-    if (this.marcaFaltas(faltas(r))) return;
+    const { como } = this; // lo que decía el botón al apretarlo: si el servidor contesta mientras se guarda, no cambia lo que la persona pidió
+    const armado = () => arma(this.b, crypto.randomUUID(), new Date().toISOString());
+    if (this.marcaFaltas(faltas(armado())) || !(await this.esperaImagen())) return;
+    const r = armado();
     const listo = limpia(r);
     if (!listo) { this.dice('No se pudo guardar: una imagen no es válida. Quítela y vuelva a intentar.'); return; }
     // Mientras se guarda no se puede escribir: lo escrito entonces no iría en el reporte y volvería después como borrador.
@@ -222,16 +224,15 @@ class Ventana {
     this.reportes = [...this.reportes, listo];
     this.b = nuevo(this.lee);
     this.parte = 'lista';
-    const dicho = await this.manda(listo, relleno);
+    const dicho = await this.manda(listo, como, relleno);
     this.$('#rep-cuerpo').inert = false;
     this.pinta();
     this.dice(dicho || 'Guardado en este navegador. Todavía no lo ve nadie más: exporte el archivo para compartirlo.');
     this.$('#rep-dice').focus();
   }
 
-  /** Envía lo que falte de un reporte ya guardado aquí. → qué decir, o '' si ahora no se puede enviar. */
-  async manda(r, relleno = '') {
-    const { como } = this;
+  /** Envía lo que falte de un reporte ya guardado aquí, como decía el botón (`como`). → qué decir, o '' si el botón era solo guardar. */
+  async manda(r, como, relleno = '') {
     if (!como) return '';
     this.dice('Enviando…');
     const anota = async (e) => {
@@ -248,12 +249,24 @@ class Ventana {
     if (this.guardando) return;
     this.guardando = true;
     this.$('#rep-cuerpo').inert = true;
-    const dicho = await this.manda(this.reportes.find((r) => r.id === id));
+    const dicho = await this.manda(this.reportes.find((r) => r.id === id), this.como);
     this.$('#rep-cuerpo').inert = false;
     this.guardando = false;
     this.pinta();
     this.dice(dicho);
     this.$('#rep-dice').focus();
+  }
+
+  /** Una imagen que todavía se lee es de este reporte: se la espera. Si no se pudo leer no se guarda sin ella, porque la persona cree que va. */
+  async esperaImagen() {
+    if (!this.leyendo) return true;
+    this.$('#rep-cuerpo').inert = true;
+    const entro = await this.leyendo;
+    this.$('#rep-cuerpo').inert = false;
+    if (entro) return true;
+    if (this.parte !== 'escribe') { this.parte = 'escribe'; this.pinta(); }
+    this.$('#rep-imagen')?.focus();
+    return false;
   }
 
   marcaFaltas(l) {
@@ -313,9 +326,22 @@ class Ventana {
     this.guardaBorrador();
   }
 
+  /** → ¿quedó en el reporte para el que se eligió? Si mientras se leía se borró lo escrito, no pasa al siguiente. */
+  async lee1(archivo, b) {
+    if (this.lleno()) return false;
+    try {
+      const url = await deArchivo(archivo);
+      if (this.b === b) this.suma(url);
+      return true;
+    } catch (e) { this.dice(e.message); return false; }
+  }
+
+  /** Lo que se elige se lee de a uno, y `leyendo` dice si todo entró. */
   async adjunta(archivo) {
-    if (this.lleno()) return;
-    try { this.suma(await deArchivo(archivo)); } catch (e) { this.dice(e.message); }
+    const { b, leyendo } = this;
+    const este = this.leyendo = (async () => { const antes = await leyendo; return (await this.lee1(archivo, b)) && antes !== false; })();
+    await este;
+    if (this.leyendo === este) this.leyendo = null;
     if (this.parte !== 'escribe') return;
     this.pintaAdjuntos();
     this.$('#rep-imagen').focus();

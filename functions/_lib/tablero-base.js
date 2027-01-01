@@ -2,7 +2,8 @@
 //
 // `registros` solo se agrega: dos disparadores rechazan UPDATE y DELETE, así que ni un error del código cambia lo que
 // alguien dijo. La salud del personal va aparte, en `registros_salud`, porque esa sí se borra a los 90 días.
-// `vigentes` guarda la última revisión de cada registro para no recorrer el historial en cada lectura.
+// `vigentes` guarda la revisión que vale de cada registro, para no recorrer el historial en cada lectura: la última que se escribió,
+// salvo que fuera de una hora anterior a la que ya valía (tablero-registros.js).
 //
 // Lo inventado (demo) y lo real no se mezclan: `demo` es parte de la clave de cada tabla.
 //
@@ -81,8 +82,10 @@ export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
  * administra el sitio lo decidió con TABLERO_HECHOS = «real»: salen de fuentes públicas, pero hasta entonces nadie escribe nada real.
  */
 export const hechosDeVerdad = (env) => modo(env) === 'real' || env.TABLERO_HECHOS === 'real';
+/** Los totales del frente interno que se escriben directamente son de verdad en los dos modos: no admiten ejemplos (tablero-indicadores.js). */
+export const SIEMPRE_DE_VERDAD = new Set(['indicador']);
 /** En qué parte de la base vive un tipo: 1, lo inventado; 0, lo de verdad. `ejemplo`: se piden a propósito los inventados. */
-export const parteDe = (env, tipo, ejemplo = false) => (tipo === 'registro_externo' && hechosDeVerdad(env) && !ejemplo ? 0 : esDemo(env));
+export const parteDe = (env, tipo, ejemplo = false) => (SIEMPRE_DE_VERDAD.has(tipo) || (tipo === 'registro_externo' && hechosDeVerdad(env) && !ejemplo) ? 0 : esDemo(env));
 
 /** Los dos documentos de tormentas, el del satélite y el del radar: los calcula una computadora con su propio token, los lee cualquiera y solo
  * sirve el último. Son de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
@@ -118,6 +121,13 @@ export async function leerVigentes(db, demo, tipo = null) {
     ? db.prepare('SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo FROM vigentes WHERE demo = ? AND tipo = ? ORDER BY id').bind(demo, tipo)
     : db.prepare('SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo FROM vigentes WHERE demo = ? ORDER BY tipo, id').bind(demo);
   return (await q.all()).results;
+}
+
+/** Lo último que se escribió de cada uno, valga o no: dos búsquedas por su índice (demo, id, rev) y no todo el historial. */
+export async function leerUltimas(db, demo, tipo, ids) {
+  const tabla = tablaDe(tipo);
+  return (await db.prepare(`SELECT r.id, r.rev, r.corte, r.autor, r.cuerpo FROM json_each(?2) j CROSS JOIN ${tabla} r
+    ON r.demo = ?1 AND r.id = j.value AND r.rev = (SELECT MAX(x.rev) FROM ${tabla} x WHERE x.demo = ?1 AND x.id = j.value)`).bind(demo, JSON.stringify(ids)).all()).results;
 }
 
 // Se parte de `vigentes` y se busca cada revisión por su índice (demo, id, rev): recorrer todo el historial gastaría el

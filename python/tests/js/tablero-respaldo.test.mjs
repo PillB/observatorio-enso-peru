@@ -30,14 +30,14 @@ async function prueba({ horas = 5, viene = 0.1, configurado = true, corridas = n
 }
 const corrida = (horas, status = 'completed', ahora = MEDIODIA) => ({ created_at: new Date(ahora - horas * 3_600_000).toISOString(), status });
 
-test('si falta la lectura de la hora pide una, y solo una, sobre main', async () => {
-  const r = await prueba({ horas: 1.26 });
+test('a los 15 minutos de la última pide una, y solo una, sobre main', async () => {
+  const r = await prueba({ horas: 0.2 });
   assert.equal(r.hizo[EXTERNO], PIDIO);
   assert.deepEqual(r.posts, [{ flujo: EXTERNO, method: 'POST', body: '{"ref":"main"}' }]);
 });
 
-test('con n8n al día no le pregunta nada a GitHub: no hay lecturas dobles', async () => {
-  for (const horas of [0, 1, 1.25]) assert.deepEqual((await prueba({ horas })).pedidos, []);
+test('si acaba de llegar una no le pregunta nada a GitHub: no hay lecturas dobles', async () => {
+  for (const horas of [0, 0.05]) assert.deepEqual((await prueba({ horas })).pedidos, []);
 });
 
 test('si nunca llegó una lectura también la pide; sin tablero configurado, no', async () => {
@@ -62,9 +62,29 @@ test('espera a la corrida en camino, y a una atascada ya no', async () => {
   }
 });
 
-test('si las corridas fallan, no pide más de una por hora', async () => {
-  assert.equal((await prueba({ corridas: [corrida(0.9)] })).posts.length, 0);
-  assert.equal((await prueba({ corridas: [corrida(1.1)] })).posts.length, 1);
+test('si las corridas fallan, el tablero no pide otra antes de 6 minutos, y lo que viene, antes de una hora', async () => {
+  const pide = async (hace) => (await prueba({ viene: 20, corridas: [corrida(hace)] })).posts.map((p) => p.flujo);
+  assert.deepEqual([await pide(0.09), await pide(0.11), await pide(0.9), await pide(1.1)], [[], [EXTERNO], [EXTERNO], [EXTERNO, PROSPECTIVA]]);
+});
+
+/** Un día entero de despertares contra un GitHub que tarda ``tarda(i)`` minutos en cada corrida. Lo más que esperó un documento al siguiente. */
+async function mayorEspera(tarda) {
+  const MIN = 60_000, corridas = [], llegan = [MEDIODIA - 5 * MIN];
+  for (let t = MEDIODIA; t < MEDIODIA + 24 * 60 * MIN; t += 15 * MIN) {
+    for (const c of corridas) if (c.status !== 'completed' && c.fin <= t) { c.status = 'completed'; llegan.push(c.fin); }
+    const horas = Math.round((t - Math.max(...llegan)) / 36_000) / 100; // la API las da en centésimas
+    const { posts } = await prueba({ horas, corridas: corridas.slice(0, 1), ahora: t, viene: 0 });
+    if (posts.some((p) => p.flujo === EXTERNO)) corridas.unshift({ created_at: new Date(t).toISOString(), status: 'in_progress', fin: t + tarda(corridas.length) * MIN });
+  }
+  return Math.max(...llegan.slice(2).map((x, i) => (x - llegan[i + 1]) / MIN));
+}
+
+test('en un día entero ningún documento espera más de 15 minutos al siguiente si la corrida tarda lo mismo', async () => {
+  for (const minutos of [3, 5, 10]) assert.equal(await mayorEspera(() => minutos), 15, `${minutos} min`);
+});
+
+test('una corrida que se demora una hora en la cola no hace pedir otras encima, y después sigue el paso', async () => {
+  assert.equal(await mayorEspera((i) => (i === 10 ? 60 : 4)), 71);
 });
 
 test('apagado mira y no pide nada', async () => {

@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import colgadas
+import partes
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -25,7 +26,7 @@ from enso import disco, rios  # noqa: E402
 rios.VACIA_PAUSA_S = 0
 
 #: En una Mac, guardar pide vaciar el disco entero (``disco.al_disco``). Las pruebas guardan unas 63.000 veces y ninguna corta la luz: aquí
-#: alcanza con ``fsync``. Que se pide lo revisa ``test_radar_archivo.py``, y ``tablero-tormentas.yml`` lo usa con el programa instalado.
+#: alcanza con ``fsync``. Que se pide lo revisa ``test_radar_archivo.py``, y ``tablero-tormentas-mac.yml`` lo usa con el programa instalado.
 disco.fcntl = None
 
 FIX = ROOT / "tests" / "fixtures" / "sources"
@@ -57,6 +58,20 @@ def sin_token_de_github(monkeypatch):
 
 def pytest_addoption(parser):
     parser.addoption("--site-dir", default=None, help="Carpeta del sitio construido (public/) para pruebas de navegador")
+    parser.addoption("--parte", default=None, type=partes.lee, help="k/n: solo la parte k de n; entre las n corren todas, cada una una vez")
+
+
+def pytest_collection_modifyitems(config, items):
+    if parte := config.getoption("--parte"):
+        suyas = [i for i in items if partes.de(i.nodeid, parte[1]) == parte[0]]
+        config.hook.pytest_deselected(items=[i for i in items if partes.de(i.nodeid, parte[1]) != parte[0]])
+        items[:] = suyas
+
+
+def pytest_make_parametrize_id(val, argname):
+    """Una prueba con un archivo se llama por su argumento («body0») y no por el contenido. Un ZIP lleva la hora en que se
+    hizo: dos procesos que leían las pruebas en segundos distintos veían nombres distintos y pytest-xdist no corría ninguna."""
+    return argname if isinstance(val, bytes) and len(val) > 40 else None
 
 
 def pytest_configure(config):
@@ -148,3 +163,11 @@ def browser_letras_anchas(playwright, tmp_path_factory):
     yield b
     b.close()
 
+
+
+@pytest.fixture
+def sin_copia_de_diciembre(monkeypatch):
+    """Para una memoria con semanas inventadas: que no las complete la copia de las de verdad (``ext_fin_de_anio``)."""
+    from enso.tablero import ext_fin_de_anio
+
+    monkeypatch.setattr(ext_fin_de_anio, "copia", dict)

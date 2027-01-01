@@ -28,7 +28,8 @@ const ESPERA = {
 
 /** Lo que contestó el servidor, en frases. `lista` es la única que lleva el botón. */
 const DICE = {
-  lista: () => ['Se vuelven a leer las fuentes de afuera, sin esperar la próxima actualización. Tarda unos 5 minutos. Si una institución no publicó nada nuevo, su dato queda igual.',
+  lista: (r, t) => [...(r.tarde ? [`La actualización que se esperaba hacia ${aLas(r.tarde, t)} todavía no llegó.`] : []),
+    'Se vuelven a leer las fuentes de afuera, sin esperar la próxima actualización. Tarda unos 5 minutos. Si una institución no publicó nada nuevo, su dato queda igual.',
     'Puede pedirlo una vez cada 12 horas.'],
   pedida: (r, t) => [`Pedido hecho. ${llegan(r, t)}`, 'Esta página los muestra sola: puede cerrar esta ventana.'],
   reservada: () => ['Se acaba de pedir otra actualización. Comprobando si salió…'],
@@ -61,7 +62,7 @@ export function avisoDe(espera, externo, t) {
   if (generado > (ms(espera.datosDe) || 0)) return t - generado < QUEDA ? llego(externo, t) : '';
   const tope = ms(espera.hacia) + TARDE;
   if (t < tope) return `Actualización en camino. ${llegan(espera, t)}`;
-  return t < tope + QUEDA ? `La actualización que se esperaba hacia ${aLas(espera.hacia, t)} no llegó. La próxima sigue su curso.` : '';
+  return t < tope + QUEDA ? `La actualización que se esperaba hacia ${aLas(espera.hacia, t)} todavía no llegó. Si no llega, la próxima sigue su curso.` : '';
 }
 
 /**
@@ -83,7 +84,7 @@ export function pedido({ pide, abre, dialogo, hora, avisa, enPantalla, temporiza
   function lectura({ datosDe }) {
     const visto = enPantalla(), t = hora();
     return html`${visto ? html`<p>La lectura que se ve es <b>${esDe(visto, t)}</b>.</p>` : ''}
-      ${datosDe && ms(datosDe) > (ms(visto) || 0) ? html`<p>Ya llegó una más nueva, ${esDe(datosDe, t)}: esta página la muestra en un minuto.</p>` : ''}`;
+      ${datosDe && ms(datosDe) > (ms(visto) || 0) ? html`<p data-desde="1">Ya llegó una más nueva, ${esDe(datosDe, t)}: esta página la muestra en un minuto.</p>` : ''}`;
   }
   const cuerpoDe = (r) => html`${lectura(r)}
     ${frases(r, hora()).map((x) => html`<p>${x}</p>`)}
@@ -100,10 +101,20 @@ export function pedido({ pide, abre, dialogo, hora, avisa, enPantalla, temporiza
     turno = temporizador.setTimeout(() => va('GET', NO_RESPONDE, pidio), REVISA);
   }
 
+  /** El servidor dejó de esperar la lectura que la cabecera todavía anuncia: se quita ese aviso, y la ventana dice cuál no llegó. */
+  function suelta({ datosDe }) {
+    if (!espera || (ms(datosDe) || 0) > (ms(espera.datosDe) || 0)) return null;
+    const { hacia } = espera;
+    espera = null;
+    avisa();
+    return hacia;
+  }
+
   function contesta({ ok, cuerpo }, pidio, sinRespuesta, conFoco) {
     if (!ok || !conoce(cuerpo)) { pinta(html`<p>${cuerpo.error || sinRespuesta}</p>`, conFoco); return; }
     const r = { ...cuerpo, pidio };
     if (r.estado === 'en-curso' && !r.hacia) { r.estado = 'reservada'; revisa(pidio); }
+    if (r.estado === 'lista') r.tarde = suelta(r);
     pinta(cuerpoDe(r), conFoco);
     if (!r.hacia) return;
     espera = r;
@@ -134,11 +145,15 @@ export function pedido({ pide, abre, dialogo, hora, avisa, enPantalla, temporiza
     },
     acciones: {
       datos() {
+        temporizador.clearTimeout(turno); // esta pregunta vale por la programada: si corriera después, taparía el botón
         abre('Pedir datos nuevos', html`<div data-pedido-caja tabindex="-1" role="status"><p>Consultando…</p></div>`);
         return va('GET', NO_RESPONDE);
       },
       pide() {
-        const boton = caja()?.querySelector('[data-pide]');
+        if (ocupado) return null; // ya hay una pregunta en camino: el botón queda como está, para apretarlo otra vez
+        temporizador.clearTimeout(turno);
+        const en = caja(), boton = en?.querySelector('[data-pide]');
+        if (en) en.dicho = null; // el botón cambia aquí abajo: aunque la respuesta traiga el mismo texto, hay que escribirla
         if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.textContent = 'Pidiendo…'; }
         return va('POST', 'No llegó la respuesta, y no se sabe si el pedido salió. Abra esta ventana otra vez en un minuto: ahí se ve.');
       },

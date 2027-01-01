@@ -1,0 +1,4821 @@
+{
+ "dengue-se": {
+  "nombre": "Casos de dengue por semana",
+  "mira": "tasa",
+  "unidad": "casos",
+  "periodo": "por 100 000 habitantes, en 2 semanas",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   50,
+   150
+  ],
+  "cambio": {
+   "semana": [
+    15,
+    30
+   ],
+   "mes": [
+    40,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 30,
+  "pieNivel": "Juicio nuestro. Casos por 100 000 habitantes en 2 semanas. Son los mismos cortes con que el semáforo mira solo la cantidad. No hallamos un corte publicado para dos semanas. Como referencia, el [boletín de Mato Grosso del Sur, Brasil](https://agenciadenoticias.ms.gov.br/wp-content/uploads/2026/08/Boletim-Epidemiologico-Dengue-SE32-2026.pdf) llama media a una incidencia desde 100 y alta desde 300, pero en todo el año. Contra la historia: en 466 semanas (7 ene 2018 a 6 dic 2026), por 100 000 en 2 semanas, 3 de cada 4 no pasaron de 8,95 y 19 de cada 20, de 59,8. Con esta propuesta, el nivel habría sido medio o alto en 6 de cada 100, y alto, nunca.",
+  "pieCambio": "Se comparó cada semana con la anterior (459 veces), 3 de cada 4 no pasaron de 12,8 % y 19 de cada 20, de 33,7 %: quedan 15 y 30 %; cada 4 semanas con las 4 anteriores (460 veces), 3 de cada 4 no pasaron de 39,2 % y 19 de cada 20, de 99,9 %: quedan 40 y 100 %; cada fecha con la misma del año anterior (412 veces), 3 de cada 4 no pasaron de 279 % y 19 de cada 20, de 1030 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido."
+ },
+ "dengue-hospital-se": {
+  "nombre": "Hospitalizados por dengue, por semana",
+  "mira": "tasa",
+  "unidad": "personas",
+  "periodo": "por 100 000 habitantes, en 2 semanas",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   10
+  ],
+  "cambio": {
+   "semana": [
+    15,
+    30
+   ],
+   "mes": [
+    50,
+    75
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 20,
+  "pieNivel": "Juicio nuestro. Hospitalizados por 100 000 habitantes en 2 semanas. Son los mismos cortes con que el semáforo mira solo la cantidad. No hallamos un corte publicado. Contra la historia: en 48 semanas (11 ene 2026 a 6 dic 2026), por 100 000 en 2 semanas, 3 de cada 4 no pasaron de 1,82 y 19 de cada 20, de 6,81. Con esta propuesta, el nivel habría sido medio o alto en 19 de cada 100, y alto, en 2. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (48 veces), 3 de cada 4 no pasaron de 17,1 % y 19 de cada 20, de 30,8 %: quedan 15 y 30 %; cada 4 semanas con las 4 anteriores (42 veces), 3 de cada 4 no pasaron de 60 % y 19 de cada 20, de 78 %: quedan 50 y 75 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 20 personas, se compara contra 20, para que una cifra chica no dé un porcentaje grande."
+ },
+ "dengue-muertes-se": {
+  "nombre": "Muertes por dengue, por semana",
+  "mira": "tasa",
+  "unidad": "personas",
+  "periodo": "por 100 000 habitantes, en 2 semanas",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   0.05,
+   0.2
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Muertes por 100 000 habitantes en 2 semanas: 0,2 es una muerte por semana por cada millón de personas. Son los mismos cortes con que el semáforo mira solo la cantidad. Contra la historia: en 48 semanas (11 ene 2026 a 6 dic 2026), por 100 000 en 2 semanas, 3 de cada 4 no pasaron de 0,02 y 19 de cada 20, de 0,14. Con esta propuesta, el nivel habría sido medio o alto en 15 de cada 100, y alto, en 4. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada 4 semanas con las 4 anteriores (37 veces), 3 de cada 4 no pasaron de 100 % y 19 de cada 20, de 210 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para una semana y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "dengue-letalidad": {
+  "nombre": "Muertes por cada 100 casos de dengue",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   0.1,
+   0.2
+  ],
+  "cambio": {
+   "semana": [
+    0.02,
+    0.1
+   ],
+   "mes": [
+    0.05,
+    0.1
+   ],
+   "ano": [
+    0.05,
+    0.1
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [meta de la OPS](https://www.paho.org/es/noticias/20-6-2024-pesar-record-casos-dengue-america-latina-caribe-mantiene-baja-tasa-letalidad) para la región es 0,05 %. Todo 2026 estuvo por encima, así que se proponen 2 y 4 veces la meta: el múltiplo es juicio nuestro. Contra la historia: en 46 semanas (25 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 0,18 y 19 de cada 20, de 0,23. Con esta propuesta, el nivel habría sido medio o alto en 87 de cada 100, y alto, en 11. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (45 veces), 3 de cada 4 no pasaron de 0,02 y 19 de cada 20, de 0,07: quedan 0,02 y 0,1 puntos; cada 4 semanas con las 4 anteriores (39 veces), 3 de cada 4 no pasaron de 0,05 y 19 de cada 20, de 0,07: quedan 0,05 y 0,1 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "dengue-graves": {
+  "nombre": "Hospitalizados por cada 100 casos de dengue",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   15.8,
+   18
+  ],
+  "cambio": {
+   "semana": [
+    0.05,
+    0.5
+   ],
+   "mes": [
+    0.02,
+    0.5
+   ],
+   "ano": [
+    0.02,
+    0.5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Baja cuando se detectan más casos leves, así que un nivel bajo no basta para estar tranquilos. En 46 semanas (25 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 15,8 y 19 de cada 20, de 18; redondeado, 15,8 y 18. Lo más alto fue 20 (25 ene 2026). Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (45 veces), 3 de cada 4 no pasaron de 0,05 y 19 de cada 20, de 0,49: quedan 0,05 y 0,5 puntos; cada 4 semanas con las 4 anteriores (39 veces), 3 de cada 4 no pasaron de −0,17 y 19 de cada 20, de 0,44: quedan 0,02 y 0,5 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "dengue-distritos-local": {
+  "nombre": "Distritos con contagio local de dengue",
+  "mira": "valor",
+  "unidad": "distritos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   95,
+   189
+  ],
+  "cambio": {
+   "semana": [
+    10,
+    25
+   ],
+   "mes": [
+    30,
+    50
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Son 1 de cada 20 y 1 de cada 10 de los 1892 distritos del país. Contra la historia: en 46 semanas (25 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 99,3 y 19 de cada 20, de 188. Con esta propuesta, el nivel habría sido medio o alto en 26 de cada 100, y alto, en 7. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (45 veces), 3 de cada 4 no pasaron de 8,82 % y 19 de cada 20, de 22,9 %: quedan 10 y 25 %; cada 4 semanas con las 4 anteriores (39 veces), 3 de cada 4 no pasaron de 32,3 % y 19 de cada 20, de 45,9 %: quedan 30 y 50 %. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 distritos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "dengue-distritos-esporadico": {
+  "nombre": "Distritos con casos sueltos de dengue",
+  "mira": "valor",
+  "unidad": "distritos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   189,
+   284
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Son 10 % y 15 % de los 1892 distritos. Que baje puede ser malo: un distrito sale de aquí cuando pasa a tener contagio local. Contra la historia: en 46 semanas (25 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 185 y 19 de cada 20, de 192. Con esta propuesta, el nivel habría sido medio o alto en 17 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (45 veces), 3 de cada 4 no pasaron de 2,82 % y 19 de cada 20, de 9,52 %: quedan 5 y 10 %; cada 4 semanas con las 4 anteriores (39 veces), 3 de cada 4 no pasaron de 9,06 % y 19 de cada 20, de 19,1 %: quedan 10 y 20 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "dengue-dep-acelera": {
+  "nombre": "Departamentos donde el dengue crece 50 % o más en una semana",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. De 25 departamentos: 3 son 1 de cada 8 y 5, 1 de cada 5. Contra la historia: en 48 semanas (11 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 2 y 19 de cada 20, de 4,65. Con esta propuesta, el nivel habría sido medio o alto en 17 de cada 100, y alto, en 6. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 3 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 3) = 105 % y 1,96 × √(2 ÷ 3) = 160 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "leptospirosis-se": {
+  "nombre": "Casos de leptospirosis por semana",
+  "mira": "tasa",
+  "unidad": "casos",
+  "periodo": "por 100 000 habitantes, en 2 semanas",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    20,
+    30
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 30,
+  "pieNivel": "Juicio nuestro. Casos por 100 000 habitantes en 2 semanas. Un [estudio mundial de leptospirosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC4574773) estima para la región andina 21,9 al año, cerca de 0,8 cada dos semanas. Medio es pasar de eso; alto, unas 6 veces: el múltiplo es juicio nuestro. Contra la historia: en 48 semanas (11 ene 2026 a 6 dic 2026), por 100 000 en 2 semanas, 3 de cada 4 no pasaron de 3,06 y 19 de cada 20, de 7,47. Con esta propuesta, el nivel habría sido medio o alto en 88 de cada 100, y alto, en 13. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (48 veces), 3 de cada 4 no pasaron de 21,4 % y 19 de cada 20, de 30,9 %: quedan 20 y 30 %; cada 4 semanas con las 4 anteriores (42 veces), 3 de cada 4 no pasaron de 47,7 % y 19 de cada 20, de 90 %: quedan 50 y 100 %. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 30 casos, se compara contra 30, para que una cifra chica no dé un porcentaje grande."
+ },
+ "leptospirosis-hospital-se": {
+  "nombre": "Hospitalizados por leptospirosis, por semana",
+  "mira": "tasa",
+  "unidad": "personas",
+  "periodo": "por 100 000 habitantes, en 2 semanas",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   0.3,
+   1
+  ],
+  "cambio": {
+   "semana": [
+    25,
+    50
+   ],
+   "mes": [
+    40,
+    100
+   ],
+   "ano": [
+    40,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 20,
+  "pieNivel": "Juicio nuestro. Hospitalizados por 100 000 habitantes en 2 semanas. Son los mismos cortes con que el semáforo mira solo la cantidad. Salen de lo visto en 2026. Contra la historia: en 48 semanas (11 ene 2026 a 6 dic 2026), por 100 000 en 2 semanas, 3 de cada 4 no pasaron de 0,29 y 19 de cada 20, de 0,71. Con esta propuesta, el nivel habría sido medio o alto en 25 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (42 veces), 3 de cada 4 no pasaron de 23 % y 19 de cada 20, de 45,3 %: quedan 25 y 50 %; cada 4 semanas con las 4 anteriores (42 veces), 3 de cada 4 no pasaron de 37,2 % y 19 de cada 20, de 103 %: quedan 40 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 20 personas, se compara contra 20, para que una cifra chica no dé un porcentaje grande."
+ },
+ "leptospirosis-muertes-se": {
+  "nombre": "Muertes por leptospirosis, por semana",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   7
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Son tan pocas por semana que se cuentan de a una. Contra la historia: en 49 semanas (4 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 3 y 19 de cada 20, de 5. Con esta propuesta, el nivel habría sido medio o alto en 41 de cada 100, y alto, en 2. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 3 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 3) = 105 % y 1,96 × √(2 ÷ 3) = 160 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "leptospirosis-letalidad": {
+  "nombre": "Muertes por cada 100 casos de leptospirosis",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   0.5,
+   1
+  ],
+  "cambio": {
+   "semana": [
+    0.1,
+    0.3
+   ],
+   "mes": [
+    0.1,
+    0.5
+   ],
+   "ano": [
+    0.1,
+    0.5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. La mitad de 2026 estuvo por debajo de 0,5 %. No hallamos una meta publicada. Contra la historia: en 46 semanas (25 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 0,65 y 19 de cada 20, de 1,15. Con esta propuesta, el nivel habría sido medio o alto en 43 de cada 100, y alto, en 15. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (45 veces), 3 de cada 4 no pasaron de 0,08 y 19 de cada 20, de 0,28: quedan 0,1 y 0,3 puntos; cada 4 semanas con las 4 anteriores (39 veces), 3 de cada 4 no pasaron de 0,13 y 19 de cada 20, de 0,44: quedan 0,1 y 0,5 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "leptospirosis-graves": {
+  "nombre": "Hospitalizados por cada 100 casos de leptospirosis",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   13,
+   15
+  ],
+  "cambio": {
+   "semana": [
+    0.5,
+    1
+   ],
+   "mes": [
+    0.75,
+    3
+   ],
+   "ano": [
+    0.75,
+    3
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Baja cuando se detectan más casos leves, así que un nivel bajo no basta para estar tranquilos. En 46 semanas (25 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 12,6 y 19 de cada 20, de 14,9; redondeado, 13 y 15. Lo más alto fue 15,9 (8 feb 2026). Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada semana con la anterior (45 veces), 3 de cada 4 no pasaron de 0,42 y 19 de cada 20, de 1,16: quedan 0,5 y 1 puntos; cada 4 semanas con las 4 anteriores (39 veces), 3 de cada 4 no pasaron de 0,85 y 19 de cada 20, de 2,87: quedan 0,75 y 3 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "leptospirosis-dep-acelera": {
+  "nombre": "Departamentos donde la leptospirosis crece 50 % o más en una semana",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   4
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. De 25 departamentos. En 2026 el máximo fue 4. Contra la historia: en 48 semanas (11 ene 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 2 y 19 de cada 20, de 3. Con esta propuesta, el nivel habría sido medio o alto en 33 de cada 100, y alto, en 4. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 2 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 2) = 128 % y 1,96 × √(2 ÷ 2) = 196 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "diarreas-se": {
+  "nombre": "Episodios de diarrea por semana",
+  "mira": "anual",
+  "unidad": "episodios",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    7,
+    15
+   ],
+   "ano": [
+    40,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 100,
+  "pieNivel": "Juicio nuestro. Las diarreas suben y bajan con la estación: por eso se comparan con las mismas semanas del año pasado y no con un número fijo. No hallamos un corte publicado; 15 % y 30 % son los que ya usa el semáforo. Contra la historia: en 250 semanas (3 ene 2021 a 29 nov 2026), en % frente al año anterior, 3 de cada 4 no pasaron de 36,8 y 19 de cada 20, de 74,1. Con esta propuesta, el nivel habría sido medio o alto en 43 de cada 100, y alto, en 32.",
+  "pieCambio": "Se comparó cada semana con la anterior (306 veces), 3 de cada 4 no pasaron de 3,81 % y 19 de cada 20, de 12,6 %: quedan 5 y 15 %; cada 4 semanas con las 4 anteriores (294 veces), 3 de cada 4 no pasaron de 6,3 % y 19 de cada 20, de 14,7 %: quedan 7 y 15 %; cada fecha con la misma del año anterior (250 veces), 3 de cada 4 no pasaron de 36,8 % y 19 de cada 20, de 74,1 %: quedan 40 y 75 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión."
+ },
+ "neumonias-se": {
+  "nombre": "Neumonías por semana, toda la población",
+  "mira": "anual",
+  "unidad": "episodios",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    10,
+    30
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 100,
+  "pieNivel": "Juicio nuestro. Las neumonías suben y bajan con la estación: por eso se comparan con las mismas semanas del año pasado y no con un número fijo. No hallamos un corte publicado; 15 % y 30 % son los que ya usa el semáforo. Contra la historia: en 250 semanas (3 ene 2021 a 29 nov 2026), en % frente al año anterior, 3 de cada 4 no pasaron de 29,6 y 19 de cada 20, de 54,5. Con esta propuesta, el nivel habría sido medio o alto en 48 de cada 100, y alto, en 24.",
+  "pieCambio": "Se comparó cada semana con la anterior (306 veces), 3 de cada 4 no pasaron de 5,28 % y 19 de cada 20, de 16,5 %: quedan 5 y 15 %; cada 4 semanas con las 4 anteriores (294 veces), 3 de cada 4 no pasaron de 9,25 % y 19 de cada 20, de 29,2 %: quedan 10 y 30 %; cada fecha con la misma del año anterior (250 veces), 3 de cada 4 no pasaron de 29,6 % y 19 de cada 20, de 54,5 %: quedan 30 y 50 %. Si antes había menos de 100 episodios, se compara contra 100, para que una cifra chica no dé un porcentaje grande."
+ },
+ "neumonias-60-se": {
+  "nombre": "Neumonías en personas de 60 años o más",
+  "mira": "anual",
+  "unidad": "episodios",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    20
+   ],
+   "mes": [
+    7,
+    25
+   ],
+   "ano": [
+    40,
+    60
+   ]
+  },
+  "puntos": false,
+  "minimo": 100,
+  "pieNivel": "Juicio nuestro. Las neumonías suben y bajan con la estación: por eso se comparan con las mismas semanas del año pasado y no con un número fijo. No hallamos un corte publicado; 15 % y 30 % son los que ya usa el semáforo. Contra la historia: en 250 semanas (3 ene 2021 a 29 nov 2026), en % frente al año anterior, 3 de cada 4 no pasaron de 34,9 y 19 de cada 20, de 60. Con esta propuesta, el nivel habría sido medio o alto en 58 de cada 100, y alto, en 29.",
+  "pieCambio": "Se comparó cada semana con la anterior (306 veces), 3 de cada 4 no pasaron de 6,26 % y 19 de cada 20, de 19,5 %: quedan 7 y 20 %; cada 4 semanas con las 4 anteriores (294 veces), 3 de cada 4 no pasaron de 7,67 % y 19 de cada 20, de 25,6 %: quedan 7 y 25 %; cada fecha con la misma del año anterior (250 veces), 3 de cada 4 no pasaron de 34,9 % y 19 de cada 20, de 60 %: quedan 40 y 60 %. Si antes había menos de 100 episodios, se compara contra 100, para que una cifra chica no dé un porcentaje grande."
+ },
+ "respiratorias-se": {
+  "nombre": "Infecciones respiratorias en menores de 5 años",
+  "mira": "anual",
+  "unidad": "episodios",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    20
+   ],
+   "mes": [
+    10,
+    40
+   ],
+   "ano": [
+    25,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 100,
+  "pieNivel": "Juicio nuestro. Las infecciones respiratorias suben y bajan con la estación: por eso se comparan con las mismas semanas del año pasado y no con un número fijo. No hallamos un corte publicado; 15 % y 30 % son los que ya usa el semáforo. Contra la historia: en 250 semanas (3 ene 2021 a 29 nov 2026), en % frente al año anterior, 3 de cada 4 no pasaron de 23,7 y 19 de cada 20, de 149. Con esta propuesta, el nivel habría sido medio o alto en 28 de cada 100, y alto, en 24.",
+  "pieCambio": "Se comparó cada semana con la anterior (306 veces), 3 de cada 4 no pasaron de 6,2 % y 19 de cada 20, de 18,4 %: quedan 7 y 20 %; cada 4 semanas con las 4 anteriores (294 veces), 3 de cada 4 no pasaron de 11,6 % y 19 de cada 20, de 36,5 %: quedan 10 y 40 %; cada fecha con la misma del año anterior (250 veces), 3 de cada 4 no pasaron de 23,7 % y 19 de cada 20, de 149 %: quedan 25 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido."
+ },
+ "dengue-confirmados-se": {
+  "nombre": "Casos confirmados de dengue por semana",
+  "mira": "valor",
+  "unidad": "casos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   8700,
+   26000
+  ],
+  "cambio": {
+   "semana": [
+    15,
+    30
+   ],
+   "mes": [
+    40,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son los 50 y 150 casos por 100 000 en 2 semanas de «Casos de dengue por semana», llevados a una semana con 34,6 millones de habitantes: 50 × 346,4 ÷ 2 y 150 × 346,4 ÷ 2. Los confirmados llegan tarde: las últimas semanas siempre salen más bajas de lo que serán. Contra la historia: en 6 semanas (1 nov 2026 a 6 dic 2026), 3 de cada 4 no pasaron de 9026 y 19 de cada 20, de 9162. Con esta propuesta, el nivel habría sido medio o alto en 50 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Casos de dengue por semana», que cuenta lo mismo o se mueve con él: día, 15 y 30 %; semana, 15 y 30 %; mes, 40 y 100 %; año, 50 y 100 %."
+ },
+ "dengue-muertes-confirmadas": {
+  "nombre": "Muertes confirmadas por dengue en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   200,
+   400
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año. Son 0,1 % y 0,2 % de los 211 492 casos de 2026, los cortes de «Muertes por cada 100 casos de dengue»: 211 y 423, redondeados. Cambia si cambia el total de casos. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Muertes por dengue, por semana», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "diarreas-hospital-cambio": {
+  "nombre": "Hospitalizados por diarrea frente al año pasado",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Ya es un cambio: lo que va del año frente a la misma fecha de 2025. Se usan los 15 % y 30 % de las otras enfermedades con estación. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "Hay una sola lectura. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro. Para un cambio reciente es mejor «Episodios de diarrea por semana»."
+ },
+ "neumonias-hospital-cambio": {
+  "nombre": "Hospitalizados por neumonía frente al año pasado",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Ya es un cambio: lo que va del año frente a la misma fecha de 2025. Se usan los 15 % y 30 % de las otras enfermedades con estación. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "Hay una sola lectura. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro. Para un cambio reciente es mejor «Neumonías por semana, toda la población»."
+ },
+ "neumonias-5-cambio": {
+  "nombre": "Neumonías en menores de 5 años frente al año pasado",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Ya es un cambio: lo que va del año frente a la misma fecha de 2025. Se usan los 15 % y 30 % de las otras enfermedades con estación. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "Hay una sola lectura. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro. Para un cambio reciente es mejor «Neumonías por semana, toda la población»."
+ },
+ "neumonias-5-hospital-cambio": {
+  "nombre": "Menores de 5 años hospitalizados por neumonía frente al año pasado",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   15,
+   30
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Ya es un cambio: lo que va del año frente a la misma fecha de 2025. Se usan los 15 % y 30 % de las otras enfermedades con estación. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "Hay una sola lectura. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro. Para un cambio reciente es mejor «Neumonías por semana, toda la población»."
+ },
+ "diarreas-muertes": {
+  "nombre": "Muertes por diarrea en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   40,
+   50
+  ],
+  "cambio": {
+   "semana": [
+    30,
+    50
+   ],
+   "mes": [
+    30,
+    50
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Es un total del año, y solo tenemos el de 2026 (32). Medio y alto son lo que ya no se explica por azar si lo normal fuera eso: 32 + 1,28 × √32 = 39 y 32 + 2,5 × √32 = 46, redondeados hacia arriba. Falta el total de otros años. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 32 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 32) = 32 % y 1,96 × √(2 ÷ 32) = 49 %. Redondeado, 30 y 50 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "neumonias-muertes": {
+  "nombre": "Muertes por neumonía en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   3700,
+   4200
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    10,
+    30
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año, y solo tenemos el de 2026 (3218). Medio y alto son 15 % y 30 % más, los mismos pasos de los episodios: 3701 y 4183, redondeados. Falta el total de otros años. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Neumonías por semana, toda la población», que cuenta lo mismo o se mueve con él: día, 5 y 15 %; semana, 5 y 15 %; mes, 10 y 30 %; año, 30 y 50 %."
+ },
+ "neumonias-5-muertes": {
+  "nombre": "Muertes de menores de 5 años por neumonía en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   150,
+   170
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    10,
+    30
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año, y solo tenemos el de 2026 (134). Medio y alto son 15 % y 30 % más, los mismos pasos de los episodios: 154 y 174, redondeados. Falta el total de otros años. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Neumonías por semana, toda la población», que cuenta lo mismo o se mueve con él: día, 5 y 15 %; semana, 5 y 15 %; mes, 10 y 30 %; año, 30 y 50 %."
+ },
+ "dengue-casos": {
+  "nombre": "Casos de dengue en el año",
+  "mira": "valor",
+  "unidad": "casos",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   110000,
+   260000
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    30
+   ],
+   "semana": [
+    15,
+    30
+   ],
+   "mes": [
+    40,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Es un total del año y nunca baja: solo se puede juzgar frente a otros años en la misma fecha. Para saber si empeora ahora, use «Casos de dengue por semana». En 8 años (2018 a 2025), 3 de cada 4 no pasaron de 110 231 y 19 de cada 20, de 264 288; redondeado, 110 000 y 260 000. Lo más alto fue 269 522 (2024). Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Casos de dengue por semana», que cuenta lo mismo o se mueve con él: día, 15 y 30 %; semana, 15 y 30 %; mes, 40 y 100 %; año, 50 y 100 %."
+ },
+ "dengue-muertes": {
+  "nombre": "Muertes por dengue en el año, con las que se investigan",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   200,
+   400
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año. Son 0,1 % y 0,2 % de los 211 492 casos de 2026, los cortes de «Muertes por cada 100 casos de dengue»: 211 y 423, redondeados. Para saber si empeora ahora, mire las muertes por semana. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Muertes por dengue, por semana», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "dengue-incidencia": {
+  "nombre": "Casos de dengue por cada 100 mil personas en el año",
+  "mira": "valor",
+  "unidad": "casos por 100 mil",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   100,
+   300
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    30
+   ],
+   "semana": [
+    15,
+    30
+   ],
+   "mes": [
+    40,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Es un total del año por 100 000 habitantes, y el [boletín de Mato Grosso del Sur, Brasil](https://agenciadenoticias.ms.gov.br/wp-content/uploads/2026/08/Boletim-Epidemiologico-Dengue-SE32-2026.pdf) lo juzga igual: media desde 100 y alta desde 300. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Casos de dengue por semana», que cuenta lo mismo o se mueve con él: día, 15 y 30 %; semana, 15 y 30 %; mes, 40 y 100 %; año, 50 y 100 %."
+ },
+ "leptospirosis-casos": {
+  "nombre": "Casos de leptospirosis en el año",
+  "mira": "valor",
+  "unidad": "casos",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   9000,
+   45000
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    30
+   ],
+   "semana": [
+    20,
+    30
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año, y no hay años anteriores con que compararlo. Son los cortes por semana de «Casos de leptospirosis por semana» sostenidos todo el año: 1 y 5 por 100 000 cada 2 semanas × 26 × 346,4 = 9006 y 45 032. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Casos de leptospirosis por semana», que cuenta lo mismo o se mueve con él: día, 20 y 30 %; semana, 20 y 30 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "leptospirosis-muertes": {
+  "nombre": "Muertes por leptospirosis en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   130,
+   250
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    25
+   ],
+   "semana": [
+    20,
+    25
+   ],
+   "mes": [
+    20,
+    25
+   ],
+   "ano": [
+    20,
+    25
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año. Son 0,5 % y 1 % de los 25 264 casos de 2026, los cortes de su letalidad: 126 y 253, redondeados. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 107 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 107) = 17,5 % y 1,96 × √(2 ÷ 107) = 26,8 %. Redondeado, 20 y 25 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "diarreas-casos": {
+  "nombre": "Episodios de diarrea en el año",
+  "mira": "valor",
+  "unidad": "episodios",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1310000,
+   1350000
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    7,
+    15
+   ],
+   "ano": [
+    40,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Es un total del año y nunca baja: solo se puede juzgar frente a otros años en la misma fecha. Para saber si empeora ahora, use «Episodios de diarrea por semana». En 5 años (2021 a 2025), 3 de cada 4 no pasaron de 1 313 122 y 19 de cada 20, de 1 354 129; redondeado, 1 310 000 y 1 350 000. Lo más alto fue 1 364 381 (2024). Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Episodios de diarrea por semana», que cuenta lo mismo o se mueve con él: día, 5 y 15 %; semana, 5 y 15 %; mes, 7 y 15 %; año, 40 y 75 %."
+ },
+ "diarreas-hospital": {
+  "nombre": "Hospitalizados por diarrea en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   14000,
+   16000
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    7,
+    15
+   ],
+   "ano": [
+    40,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año. La fuente dice que son 13 578, un 10,6 % más que en la misma fecha de 2025: entonces eran 12 277. Medio es 15 % más que eso (14 118) y alto, 30 % más (15 960), redondeados. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Episodios de diarrea por semana», que cuenta lo mismo o se mueve con él: día, 5 y 15 %; semana, 5 y 15 %; mes, 7 y 15 %; año, 40 y 75 %."
+ },
+ "neumonias-casos": {
+  "nombre": "Episodios de neumonía en el año",
+  "mira": "valor",
+  "unidad": "episodios",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   110000,
+   120000
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    10,
+    30
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Es un total del año y nunca baja: solo se puede juzgar frente a otros años en la misma fecha. Para saber si empeora ahora, use «Neumonías por semana, toda la población». En 5 años (2021 a 2025), 3 de cada 4 no pasaron de 105 313 y 19 de cada 20, de 122 733; redondeado, 110 000 y 120 000. Lo más alto fue 127 088 (2025). Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Neumonías por semana, toda la población», que cuenta lo mismo o se mueve con él: día, 5 y 15 %; semana, 5 y 15 %; mes, 10 y 30 %; año, 30 y 50 %."
+ },
+ "neumonias-hospital": {
+  "nombre": "Hospitalizados por neumonía en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   43000,
+   49000
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    15
+   ],
+   "mes": [
+    10,
+    30
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año. La fuente dice que son 33 806, un 9,6 % menos que en la misma fecha de 2025: entonces eran 37 396. Medio es 15 % más que eso (43 006) y alto, 30 % más (48 615), redondeados. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Neumonías por semana, toda la población», que cuenta lo mismo o se mueve con él: día, 5 y 15 %; semana, 5 y 15 %; mes, 10 y 30 %; año, 30 y 50 %."
+ },
+ "neumonias-60-muertes": {
+  "nombre": "Muertes por neumonía en personas de 60 años o más en el año",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   3000,
+   3400
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    20
+   ],
+   "mes": [
+    7,
+    25
+   ],
+   "ano": [
+    40,
+    60
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año, y solo tenemos el de 2026 (2617). Medio y alto son 15 % y 30 % más, los mismos pasos de los episodios: 3010 y 3402, redondeados. Falta el total de otros años. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Neumonías en personas de 60 años o más», que cuenta lo mismo o se mueve con él: día, 7 y 20 %; semana, 7 y 20 %; mes, 7 y 25 %; año, 40 y 60 %."
+ },
+ "respiratorias-casos": {
+  "nombre": "Infecciones respiratorias en menores de 5 años en el año",
+  "mira": "valor",
+  "unidad": "episodios",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1930000,
+   2070000
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    20
+   ],
+   "mes": [
+    10,
+    40
+   ],
+   "ano": [
+    25,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Es un total del año y nunca baja: solo se puede juzgar frente a otros años en la misma fecha. Para saber si empeora ahora, use «Infecciones respiratorias en menores de 5 años». En 5 años (2021 a 2025), 3 de cada 4 no pasaron de 1 932 324 y 19 de cada 20, de 2 066 605; redondeado, 1 930 000 y 2 070 000. Lo más alto fue 2 100 175 (2023). Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Infecciones respiratorias en menores de 5 años», que cuenta lo mismo o se mueve con él: día, 7 y 20 %; semana, 7 y 20 %; mes, 10 y 40 %; año, 25 y 100 %."
+ },
+ "respiratorias-razon": {
+  "nombre": "Infecciones respiratorias por cada 10 mil menores de 5 años en el año",
+  "mira": "valor",
+  "unidad": "episodios por 10 mil",
+  "periodo": "en lo que va del año",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   8600,
+   9300
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    20
+   ],
+   "mes": [
+    10,
+    40
+   ],
+   "ano": [
+    25,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es un total del año por 10 000 menores de 5. Son los cortes de los episodios en lo que va del año pasados a tasa: 1 740 291 episodios son 7790 por 10 000, así que 1 930 000 son 8640 y 2 070 000 son 9266, redondeados. Contra la historia no se puede probar todavía: hay 1 semana de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Infecciones respiratorias en menores de 5 años», que cuenta lo mismo o se mueve con él: día, 7 y 20 %; semana, 7 y 20 %; mes, 10 y 40 %; año, 25 y 100 %."
+ },
+ "regla-dengue-minimo": {
+  "nombre": "Regla: mínimo de casos para decir que el dengue sube",
+  "mira": "valor",
+  "unidad": "casos",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   100,
+   1000
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    30
+   ],
+   "semana": [
+    15,
+    30
+   ],
+   "mes": [
+    40,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Es una regla del Tablero para cada departamento, no una medida. 100 casos por semana es la de hoy. 1000 es el corte alto del dengue, 150 por 100 000 en 2 semanas, para un departamento medio de 1,4 millones: 1039, redondeado.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. El dato al que se aplica usa los de «Casos de dengue por semana»: día, 15 y 30 %; semana, 15 y 30 %; mes, 40 y 100 %; año, 50 y 100 %."
+ },
+ "lluvia-distritos-naranja": {
+  "nombre": "Distritos con aviso naranja o rojo de lluvia",
+  "mira": "valor",
+  "unidad": "distritos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   189,
+   378
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. El nivel de cada distrito es oficial, del SENAMHI. Cuántos hacen un problema nacional es juicio nuestro: 1 de cada 10 y 1 de cada 5 de los 1892 distritos. Contra la historia: en 58 días (21 oct 2026 a 29 dic 2026), 3 de cada 4 no pasaron de 307 y 19 de cada 20, de 448. Con esta propuesta, el nivel habría sido medio o alto en 50 de cada 100, y alto, en 14. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (50 veces), 3 de cada 4 no pasaron de 74,8 % y 19 de cada 20, de 303 %: quedan 50 y 100 %; cada semana con la anterior (34 veces), 3 de cada 4 no pasaron de 83,2 % y 19 de cada 20, de 246 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "lluvia-distritos-rojo": {
+  "nombre": "Distritos con aviso rojo de lluvia",
+  "mira": "valor",
+  "unidad": "distritos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   19,
+   95
+  ],
+  "cambio": {
+   "dia": [
+    40,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. El nivel de cada distrito es oficial, del SENAMHI. Cuántos hacen un problema nacional es juicio nuestro: 1 de cada 100 y 1 de cada 20 de los 1892 distritos. Contra la historia: en 58 días (21 oct 2026 a 29 dic 2026), 3 de cada 4 no pasaron de 56,5 y 19 de cada 20, de 119. Con esta propuesta, el nivel habría sido medio o alto en 57 de cada 100, y alto, en 10. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (41 veces), 3 de cada 4 no pasaron de 35,3 % y 19 de cada 20, de 191 %: quedan 40 y 100 %; cada semana con la anterior (34 veces), 3 de cada 4 no pasaron de 62,9 % y 19 de cada 20, de 146 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 distritos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "rio-umbral": {
+  "nombre": "Ríos sobre su umbral",
+  "mira": "valor",
+  "unidad": "estaciones",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   5,
+   20
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    75
+   ],
+   "semana": [
+    50,
+    75
+   ],
+   "mes": [
+    50,
+    75
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. El umbral de cada estación es oficial, del SENAMHI. Cuántas estaciones hacen un nivel nacional es juicio nuestro, sin historia que lo respalde. Cuenta igual una en amarillo que una en rojo. Contra la historia no se puede probar todavía: no hay historia guardada.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 14 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 14) = 48,4 % y 1,96 × √(2 ÷ 14) = 74,1 %. Redondeado, 50 y 75 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 estaciones, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "fallecidos-lluvias": {
+  "nombre": "Fallecidos por lluvias e inundaciones",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    30,
+    100
+   ],
+   "mes": [
+    30,
+    100
+   ],
+   "ano": [
+    20,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Se cuenta lo nuevo de cada semana (fallecidos), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. Una sola víctima ya sube el nivel a medio, sea o no frecuente: eso es juicio nuestro. Contra la historia: en 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 2 y 19 de cada 20, de 5,25. Con esta propuesta, el nivel habría sido medio o alto en 49 de cada 100, y alto, en 6.",
+  "pieCambio": "Se comparó cada 4 semanas con las 4 anteriores (88 veces), 3 de cada 4 no pasaron de 31,4 % y 19 de cada 20, de 160 %: quedan 30 y 100 %; cada fecha con la misma del año anterior (86 veces), 3 de cada 4 no pasaron de 19,2 % y 19 de cada 20, de 255 %: quedan 20 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para una semana no hay 20 comparaciones y se usa el plazo más cercano. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "heridos-lluvias": {
+  "nombre": "Heridos por lluvias e inundaciones",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   7,
+   160
+  ],
+  "cambio": {
+   "semana": [
+    30,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (heridos), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 7 y 19 de cada 20, de 165; redondeado, 7 y 160. Lo más alto fue 639 (9 feb 2025).",
+  "pieCambio": "Se comparó cada semana con la anterior (91 veces), 3 de cada 4 no pasaron de 29,9 % y 19 de cada 20, de 924 %: quedan 30 y 100 %; cada 4 semanas con las 4 anteriores (136 veces), 3 de cada 4 no pasaron de 130 % y 19 de cada 20, de 1320 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (138 veces), 3 de cada 4 no pasaron de 364 % y 19 de cada 20, de 4710 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "damnificados-lluvias": {
+  "nombre": "Damnificados por lluvias e inundaciones",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1700,
+   12000
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 200,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (damnificados), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 1676 y 19 de cada 20, de 12 070; redondeado, 1700 y 12 000. Lo más alto fue 102 464 (12 mar 2017).",
+  "pieCambio": "Se comparó cada semana con la anterior (254 veces), 3 de cada 4 no pasaron de 115 % y 19 de cada 20, de 796 %: quedan 50 y 100 %; cada 4 semanas con las 4 anteriores (198 veces), 3 de cada 4 no pasaron de 347 % y 19 de cada 20, de 1460 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (218 veces), 3 de cada 4 no pasaron de 328 % y 19 de cada 20, de 2860 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 200 personas, se compara contra 200, para que una cifra chica no dé un porcentaje grande."
+ },
+ "afectados-lluvias": {
+  "nombre": "Afectados por lluvias e inundaciones",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   10000,
+   52000
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 1000,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (afectados), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 10 204 y 19 de cada 20, de 52 187; redondeado, 10 000 y 52 000. Lo más alto fue 510 077 (12 mar 2017).",
+  "pieCambio": "Se comparó cada semana con la anterior (260 veces), 3 de cada 4 no pasaron de 101 % y 19 de cada 20, de 546 %: quedan 50 y 100 %; cada 4 semanas con las 4 anteriores (198 veces), 3 de cada 4 no pasaron de 325 % y 19 de cada 20, de 1890 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (218 veces), 3 de cada 4 no pasaron de 192 % y 19 de cada 20, de 2440 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 1000 personas, se compara contra 1000, para que una cifra chica no dé un porcentaje grande."
+ },
+ "desaparecidos-lluvias": {
+  "nombre": "Desaparecidos por lluvias e inundaciones",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Se cuenta lo nuevo de cada semana (desaparecidos), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. Una sola víctima ya sube el nivel a medio, sea o no frecuente: eso es juicio nuestro. Contra la historia: en 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 0 y 19 de cada 20, de 1. Con esta propuesta, el nivel habría sido medio o alto en 13 de cada 100, y alto, nunca.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 1 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 1) = 181 % y 1,96 × √(2 ÷ 1) = 277 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "viviendas-destruidas-lluvias": {
+  "nombre": "Viviendas destruidas por lluvias e inundaciones",
+  "mira": "valor",
+  "unidad": "viviendas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   120,
+   1000
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (viviendas destruidas), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 123 y 19 de cada 20, de 999; redondeado, 120 y 1000. Lo más alto fue 14 176 (12 mar 2017).",
+  "pieCambio": "Se comparó cada semana con la anterior (205 veces), 3 de cada 4 no pasaron de 95 % y 19 de cada 20, de 631 %: quedan 50 y 100 %; cada 4 semanas con las 4 anteriores (192 veces), 3 de cada 4 no pasaron de 299 % y 19 de cada 20, de 1330 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (210 veces), 3 de cada 4 no pasaron de 213 % y 19 de cada 20, de 2310 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 5 viviendas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "caudal-piura-ciudad": {
+  "nombre": "Río Piura en la ciudad de Piura",
+  "mira": "valor",
+  "unidad": "m³/s",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "oficial",
+  "nivel": [
+   1300,
+   1900
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 650,
+  "pieNivel": "Corte oficial. Son los umbrales naranja y rojo del puente Sánchez Cerro: [umbrales del SENAMHI para el río Piura](https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura). El amarillo, 900, queda dentro del nivel bajo. Contra la historia: en 60 días (1 nov 2026 a 30 dic 2026), 3 de cada 4 no pasaron de 756 y 19 de cada 20, de 1568. Con esta propuesta, el nivel habría sido medio o alto en 7 de cada 100, y alto, en 2.",
+  "pieCambio": "Se comparó cada día con el anterior (59 veces), 3 de cada 4 no pasaron de 22,2 % y 19 de cada 20, de 99,5 %: quedan 20 y 100 %; cada semana con la anterior (47 veces), 3 de cada 4 no pasaron de 160 % y 19 de cada 20, de 326 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 650 m³/s, se compara contra 650, para que una cifra chica no dé un porcentaje grande."
+ },
+ "caudal-tambogrande": {
+  "nombre": "Río Piura en Tambogrande",
+  "mira": "valor",
+  "unidad": "m³/s",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "oficial",
+  "nivel": [
+   700,
+   1200
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    75
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 350,
+  "pieNivel": "Corte oficial. Son los umbrales naranja y rojo de Tambogrande: [umbrales del SENAMHI para el río Piura](https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura). El amarillo, 500, queda dentro del nivel bajo. Contra la historia: en 37 días (24 nov 2026 a 30 dic 2026), 3 de cada 4 no pasaron de 736 y 19 de cada 20, de 1340. Con esta propuesta, el nivel habría sido medio o alto en 27 de cada 100, y alto, en 11. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (36 veces), 3 de cada 4 no pasaron de 18,2 % y 19 de cada 20, de 86,1 %: quedan 20 y 75 %; cada semana con la anterior (26 veces), 3 de cada 4 no pasaron de 82,5 % y 19 de cada 20, de 245 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 350 m³/s, se compara contra 350, para que una cifra chica no dé un porcentaje grande."
+ },
+ "caudal-sullana": {
+  "nombre": "Río Chira en Sullana",
+  "mira": "valor",
+  "unidad": "m³/s",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1800,
+   2500
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 900,
+  "pieNivel": "Juicio nuestro. Corte provisional del equipo, del 31 de diciembre de 2026: no hay un umbral oficial para este punto. Se comparó con los reportes de desborde desde 2016: en 11 crecidas de 1300 a 1799 no hubo ninguno; de 1800 a 2499 hubo en 1 de 3 (12 de marzo de 2026: [1850 en Sullana, según el operador](https://servicios.regionpiura.gob.pe/datosh/pdf/2026-03-12), y [los cultivos arrasados, según El Tiempo](https://eltiempo.pe/local/sullana-crecida-del-rio-arraso-con-cultivos-de-arroz-y-platano/)) y desde 2500, en 4 de 6. Son pocos casos. Vale para lo más alto en 24 horas, que es lo que se comparó. Aguas abajo, en el puente Simón Rodríguez, la prensa cita 1300 como rojo del SENAMHI. Contra la historia: en 60 días (1 nov 2026 a 30 dic 2026), 3 de cada 4 no pasaron de 1478 y 19 de cada 20, de 2575. Con esta propuesta, el nivel habría sido medio o alto en 15 de cada 100, y alto, en 10.",
+  "pieCambio": "Se comparó cada día con el anterior (59 veces), 3 de cada 4 no pasaron de 22,3 % y 19 de cada 20, de 91,4 %: quedan 20 y 100 %; cada semana con la anterior (47 veces), 3 de cada 4 no pasaron de 167 % y 19 de cada 20, de 414 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 900 m³/s, se compara contra 900, para que una cifra chica no dé un porcentaje grande."
+ },
+ "poechos-descarga": {
+  "nombre": "Agua que suelta la represa Poechos",
+  "mira": "valor",
+  "unidad": "m³/s",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   1800,
+   2500
+  ],
+  "cambio": {
+   "dia": [
+    10,
+    75
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 900,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Lo que suelta la represa pasa por Sullana: se usan los cortes provisionales de ese punto. No se probaron para la represa. No descuenta lo que entra o sale en el camino. Contra la historia: en 60 días (1 nov 2026 a 30 dic 2026), 3 de cada 4 no pasaron de 1470 y 19 de cada 20, de 2000. Con esta propuesta, el nivel habría sido medio o alto en 10 de cada 100, y alto, nunca.",
+  "pieCambio": "Se comparó cada día con el anterior (59 veces), 3 de cada 4 no pasaron de 10,3 % y 19 de cada 20, de 72,2 %: quedan 10 y 75 %; cada semana con la anterior (47 veces), 3 de cada 4 no pasaron de 154 % y 19 de cada 20, de 229 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 900 m³/s, se compara contra 900, para que una cifra chica no dé un porcentaje grande."
+ },
+ "poechos-volumen": {
+  "nombre": "Agua guardada en la represa Poechos",
+  "mira": "valor",
+  "unidad": "millones de m³",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   390,
+   470
+  ],
+  "cambio": {
+   "dia": [
+    5,
+    75
+   ],
+   "semana": [
+    15,
+    100
+   ],
+   "mes": [
+    15,
+    100
+   ],
+   "ano": [
+    15,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 200,
+  "pieNivel": "Juicio nuestro. Mira el riesgo de quedarse sin espacio para frenar una crecida, no la falta de agua para riego. Son 75 % y 90 % de lo que se proyectó guardar: [521 millones de m³ en la cota 106](https://diariocorreo.pe/edicion/piura/piura-proyectan-llenar-poechos-hasta-la-cota-106-para-almacenar-521-millones-de-m3-de-agua-noticia/). Los porcentajes son juicio nuestro. Contra la historia: en 60 días (1 nov 2026 a 30 dic 2026), 3 de cada 4 no pasaron de 217 y 19 de cada 20, de 239. Con esta propuesta, el nivel siempre habría sido bajo.",
+  "pieCambio": "Se comparó cada día con el anterior (59 veces), 3 de cada 4 no pasaron de 3,06 % y 19 de cada 20, de 73,6 %: quedan 5 y 75 %; cada semana con la anterior (47 veces), 3 de cada 4 no pasaron de 15,7 % y 19 de cada 20, de 153 %: quedan 15 y 100 %. Con dos límites nuestros: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión; y subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 200 millones de m³, se compara contra 200, para que una cifra chica no dé un porcentaje grande."
+ },
+ "avisos-lluvia-rojo-dias": {
+  "nombre": "Días con aviso rojo de lluvia",
+  "mira": "valor",
+  "unidad": "días",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    2,
+    4
+   ],
+   "mes": [
+    2,
+    4
+   ],
+   "ano": [
+    2,
+    4
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Días de la semana con algún aviso rojo del SENAMHI. Un día ya es medio; 5 de 7, casi toda la semana. Desde el 21 de noviembre fue alto casi siempre. Contra la historia: en 8 semanas (1 nov 2026 a 20 dic 2026), 3 de cada 4 no pasaron de 7 y 19 de cada 20, de 7. Con esta propuesta, el nivel habría sido medio o alto en 100 de cada 100, y alto, en 63. Es poca historia para darlo por firme.",
+  "pieCambio": "Se mide en días y no en porcentaje, porque son 7 a lo más: 2 días más que la semana anterior es medio y 4 es más de media semana. Es juicio nuestro, con 9 semanas de historia."
+ },
+ "avisos-lluvia-nuevos": {
+  "nombre": "Avisos de lluvia nuevos",
+  "mira": "valor",
+  "unidad": "avisos",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   6,
+   8
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. En 9 semanas hubo de 3 a 6 avisos nuevos, 5 lo más común. Medio es llegar al máximo visto; alto, lo que por azar pasaría 1 de cada 8 semanas: 5 + 1,28 × √5 = 7,9. Un aviso largo en rojo es peor que tres cortos en amarillo: mire también los días en rojo. Contra la historia: en 8 semanas (1 nov 2026 a 20 dic 2026), 3 de cada 4 no pasaron de 5,25 y 19 de cada 20, de 6. Con esta propuesta, el nivel habría sido medio o alto en 25 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 5 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 5) = 81 % y 1,96 × √(2 ÷ 5) = 124 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 avisos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "umbral-lluvia": {
+  "nombre": "Estaciones sobre su umbral de lluvia",
+  "mira": "valor",
+  "unidad": "estaciones",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10,
+   20
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Había 194 estaciones con dato: 10 es 1 de cada 20 y 20, 1 de cada 10. Hay una sola lectura. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 7 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 7) = 68,4 % y 1,96 × √(2 ÷ 7) = 105 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 estaciones, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "inundado-ha": {
+  "nombre": "Hectáreas inundadas en Piura",
+  "mira": "valor",
+  "unidad": "hectáreas",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10000,
+   20000
+  ],
+  "cambio": {
+   "dia": [
+    25,
+    50
+   ],
+   "semana": [
+    25,
+    50
+   ],
+   "mes": [
+    25,
+    50
+   ],
+   "ano": [
+    25,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay una sola pasada del satélite, 17 702 hectáreas, y no hallamos una publicación que diga desde cuánto es grave. 10 000 hectáreas son 100 km². Es el umbral con menos sustento de la inundación: pide el criterio de quien conoce Piura. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No hay otra pasada con que comparar. 25 % y 50 % son juicio nuestro: el radar no ve toda el agua, y un cambio menor puede ser de la imagen y no del agua."
+ },
+ "vias-crecida": {
+  "nombre": "Vía nacional junto a ríos con crecida prevista",
+  "mira": "valor",
+  "unidad": "kilómetros",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   1400,
+   2800
+  ],
+  "cambio": {
+   "dia": [
+    25,
+    50
+   ],
+   "semana": [
+    25,
+    50
+   ],
+   "mes": [
+    25,
+    50
+   ],
+   "ano": [
+    25,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 5 % y 10 % de los [27 525 km de red vial nacional](https://elbuho.pe/?p=430764): 1376 y 2753 km, redondeados. El modelo puede avisar de más y hay una sola lectura; los porcentajes son juicio nuestro. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Hay una sola lectura. 25 % y 50 % son juicio nuestro, altos a propósito: el modelo cambia de una corrida a otra."
+ },
+ "avisos-lluvia": {
+  "nombre": "Avisos de lluvia vigentes",
+  "mira": "valor",
+  "unidad": "avisos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   5
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Con unos 5 avisos nuevos por semana que duran 2 o 3 días, lo usual son 2 a la vez; por azar se llega a 3 o más 1 de cada 3 días y a 5 o más, 1 de cada 19. El nivel de cada aviso, que es oficial, importa más que cuántos hay. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 3 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 3) = 105 % y 1,96 × √(2 ÷ 3) = 160 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 avisos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "poechos-entrada": {
+  "nombre": "Agua que entra a la represa Poechos",
+  "mira": "valor",
+  "unidad": "m³/s",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   1800,
+   2500
+  ],
+  "cambio": {
+   "dia": [
+    30,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 900,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Con la represa casi llena, lo que entra tiene que salir hacia Sullana: se usan los cortes provisionales de ese punto. No se probaron para la represa. Con espacio libre, el riesgo es menor. Contra la historia: en 59 días (1 nov 2026 a 30 dic 2026), 3 de cada 4 no pasaron de 912 y 19 de cada 20, de 1996. Con esta propuesta, el nivel habría sido medio o alto en 7 de cada 100, y alto, en 3. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (57 veces), 3 de cada 4 no pasaron de 33 % y 19 de cada 20, de 158 %: quedan 30 y 100 %; cada semana con la anterior (47 veces), 3 de cada 4 no pasaron de 120 % y 19 de cada 20, de 291 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 900 m³/s, se compara contra 900, para que una cifra chica no dé un porcentaje grande."
+ },
+ "regla-lluvia-probable": {
+  "nombre": "Regla: probabilidad de lluvia fuerte",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   20,
+   40
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa el Tablero para cada ciudad, no una medida: desde 20 % el tema deja el verde y desde 40 % la ciudad se cuenta.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "regla-tormentas": {
+  "nombre": "Regla: probabilidad de tormenta",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   20,
+   40
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es una regla del Tablero para cada distrito, no una medida: hoy marca desde 20 %. Para el alto se propone 40 %, el mismo de la lluvia probable.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "vias-cerradas": {
+  "nombre": "Tramos de vías nacionales cerrados",
+  "mira": "valor",
+  "unidad": "tramos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   10
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    75
+   ],
+   "semana": [
+    50,
+    75
+   ],
+   "mes": [
+    50,
+    75
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay 9 días de historia, todos en plena emergencia. Un solo cierre que aísle una ciudad puede ser más grave que diez. Contra la historia: en 9 días (20 dic 2026 a 28 dic 2026), 3 de cada 4 no pasaron de 7 y 19 de cada 20, de 11,8. Con esta propuesta, el nivel habría sido medio o alto en 89 de cada 100, y alto, en 11. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 15 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 15) = 46,7 % y 1,96 × √(2 ÷ 15) = 71,6 %. Redondeado, 50 y 75 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 tramos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "vias-departamentos-cerradas": {
+  "nombre": "Departamentos con una vía nacional cerrada",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   5
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. De 25 departamentos: 5 es 1 de cada 5. Hay 9 días de historia, todos en plena emergencia, de 2 a 4. Contra la historia: en 9 días (20 dic 2026 a 28 dic 2026), 3 de cada 4 no pasaron de 4 y 19 de cada 20, de 4. Con esta propuesta, el nivel habría sido medio o alto en 67 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 4 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 4) = 90,5 % y 1,96 × √(2 ÷ 4) = 139 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "vias-restringidas": {
+  "nombre": "Tramos de vías nacionales con paso restringido",
+  "mira": "valor",
+  "unidad": "tramos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   140,
+   150
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    25
+   ],
+   "semana": [
+    15,
+    25
+   ],
+   "mes": [
+    15,
+    25
+   ],
+   "ano": [
+    15,
+    25
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay 9 días de historia, y casi no cambia: entre 116 y 126. Medio y alto son lo que ya no se explica por azar alrededor de 122: 122 + 1,28 × √122 = 136 y 122 + 1,96 × √122 = 144, redondeados hacia arriba. Como toda la historia es de emergencia, lo normal puede ser mucho menos. Contra la historia: en 9 días (20 dic 2026 a 28 dic 2026), 3 de cada 4 no pasaron de 122 y 19 de cada 20, de 125. Con esta propuesta, el nivel siempre habría sido bajo. Es poca historia para darlo por firme.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 124 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 124) = 16,3 % y 1,96 × √(2 ÷ 124) = 24,9 %. Redondeado, 15 y 25 %. Vale para cualquier plazo hasta que haya 20 lecturas."
+ },
+ "fallecidos-huaicos": {
+  "nombre": "Fallecidos por huaicos",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    15,
+    100
+   ],
+   "mes": [
+    15,
+    100
+   ],
+   "ano": [
+    5,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Se cuenta lo nuevo de cada semana (fallecidos), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. Una sola víctima ya sube el nivel a medio, sea o no frecuente: eso es juicio nuestro. Contra la historia: en 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 1 y 19 de cada 20, de 5. Con esta propuesta, el nivel habría sido medio o alto en 28 de cada 100, y alto, en 7.",
+  "pieCambio": "Se comparó cada 4 semanas con las 4 anteriores (65 veces), 3 de cada 4 no pasaron de 16,7 % y 19 de cada 20, de 124 %: quedan 15 y 100 %; cada fecha con la misma del año anterior (63 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 138 %: quedan 5 y 100 %. Con dos límites nuestros: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión; y subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para una semana no hay 20 comparaciones y se usa el plazo más cercano. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "desaparecidos-huaicos": {
+  "nombre": "Desaparecidos por huaicos",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Se cuenta lo nuevo de cada semana (desaparecidos), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. Una sola víctima ya sube el nivel a medio, sea o no frecuente: eso es juicio nuestro. Contra la historia: en 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 0 y 19 de cada 20, de 1. Con esta propuesta, el nivel habría sido medio o alto en 6 de cada 100, y alto, en menos de 1.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 1 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 1) = 181 % y 1,96 × √(2 ÷ 1) = 277 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "heridos-huaicos": {
+  "nombre": "Heridos por huaicos y deslizamientos",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   3,
+   14
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    75
+   ],
+   "mes": [
+    10,
+    100
+   ],
+   "ano": [
+    40,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (heridos), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. El medio se sube de 1 a 3: un solo herido no distingue una semana mala. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 1 y 19 de cada 20, de 14; redondeado, 3 y 14. Lo más alto fue 83 (29 dic 2024).",
+  "pieCambio": "Se comparó cada semana con la anterior (25 veces), 3 de cada 4 no pasaron de −66,7 % y 19 de cada 20, de 74,7 %: quedan 5 y 75 %; cada 4 semanas con las 4 anteriores (82 veces), 3 de cada 4 no pasaron de 9,84 % y 19 de cada 20, de 249 %: quedan 10 y 100 %; cada fecha con la misma del año anterior (79 veces), 3 de cada 4 no pasaron de 38,2 % y 19 de cada 20, de 753 %: quedan 40 y 100 %. Con dos límites nuestros: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión; y subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 personas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "damnificados-huaicos": {
+  "nombre": "Damnificados por huaicos y deslizamientos",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   99,
+   480
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 20,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (damnificados), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 99,3 y 19 de cada 20, de 479; redondeado, 99 y 480. Lo más alto fue 6031 (12 mar 2017).",
+  "pieCambio": "Se comparó cada semana con la anterior (206 veces), 3 de cada 4 no pasaron de 155 % y 19 de cada 20, de 974 %: quedan 50 y 100 %; cada 4 semanas con las 4 anteriores (193 veces), 3 de cada 4 no pasaron de 237 % y 19 de cada 20, de 2010 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (213 veces), 3 de cada 4 no pasaron de 193 % y 19 de cada 20, de 2400 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 20 personas, se compara contra 20, para que una cifra chica no dé un porcentaje grande."
+ },
+ "afectados-huaicos": {
+  "nombre": "Afectados por huaicos y deslizamientos",
+  "mira": "valor",
+  "unidad": "personas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   250,
+   1500
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 50,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (afectados), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 248 y 19 de cada 20, de 1477; redondeado, 250 y 1500. Lo más alto fue 63 329 (19 mar 2017).",
+  "pieCambio": "Se comparó cada semana con la anterior (218 veces), 3 de cada 4 no pasaron de 127 % y 19 de cada 20, de 1130 %: quedan 50 y 100 %; cada 4 semanas con las 4 anteriores (193 veces), 3 de cada 4 no pasaron de 269 % y 19 de cada 20, de 1140 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (213 veces), 3 de cada 4 no pasaron de 172 % y 19 de cada 20, de 2300 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 50 personas, se compara contra 50, para que una cifra chica no dé un porcentaje grande."
+ },
+ "viviendas-destruidas-huaicos": {
+  "nombre": "Viviendas destruidas por huaicos y deslizamientos",
+  "mira": "valor",
+  "unidad": "viviendas",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   8,
+   53
+  ],
+  "cambio": {
+   "semana": [
+    40,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Se cuenta lo nuevo de cada semana (viviendas destruidas), no el total. Sale de las semanas de noviembre a abril desde 2016, en el [catálogo de emergencias del observatorio](https://enso-peru.pages.dev/). Ese catálogo reúne más reportes que los del COEN que lee el Tablero: lo del COEN es un mínimo y puede quedar un nivel por debajo. En 276 semanas (3 ene 2016 a 26 abr 2026), 3 de cada 4 no pasaron de 8,25 y 19 de cada 20, de 53; redondeado, 8 y 53. Lo más alto fue 1299 (12 mar 2017).",
+  "pieCambio": "Se comparó cada semana con la anterior (99 veces), 3 de cada 4 no pasaron de 38,8 % y 19 de cada 20, de 502 %: quedan 40 y 100 %; cada 4 semanas con las 4 anteriores (159 veces), 3 de cada 4 no pasaron de 157 % y 19 de cada 20, de 984 %: quedan 50 y 100 %; cada fecha con la misma del año anterior (178 veces), 3 de cada 4 no pasaron de 88,3 % y 19 de cada 20, de 1140 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 5 viviendas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "quebradas-distritos": {
+  "nombre": "Distritos con aviso de quebradas",
+  "mira": "valor",
+  "unidad": "distritos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   189,
+   378
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El aviso es oficial, del SENAMHI. Cuántos distritos hacen un nivel nacional es juicio nuestro: 1 de cada 10 y 1 de cada 5 de los 1892. Aquí también entra el amarillo. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Distritos con aviso naranja o rojo de lluvia», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "expuestos-ccpp": {
+  "nombre": "Centros poblados en zona de aviso de quebradas",
+  "mira": "valor",
+  "unidad": "centros poblados",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   15000,
+   30000
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. No pudimos leer un total de centros poblados. Se llevan los cortes de las escuelas con la proporción del aviso del 29 de diciembre: 14 546 centros por 8435 escuelas = 1,72; 8710 × 1,72 y 17 420 × 1,72, redondeados. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Distritos con aviso naranja o rojo de lluvia», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "expuestos-escuelas": {
+  "nombre": "Locales educativos en zona de aviso de quebradas",
+  "mira": "valor",
+  "unidad": "servicios educativos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   8700,
+   17000
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Es 1 de cada 10 y 1 de cada 5 de los [87 101 servicios educativos públicos en 2025](https://escale.minedu.gob.pe/documents/inicio/Publicaciones/Boletin%20regional/Magnitudes-PERU.pdf): 8710 y 17 420, redondeados. La misma proporción que se usa para los distritos en aviso. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Distritos con aviso naranja o rojo de lluvia», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "expuestos-salud": {
+  "nombre": "Establecimientos de salud en zona de aviso de quebradas",
+  "mira": "valor",
+  "unidad": "establecimientos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   1600,
+   3300
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. No pudimos leer un total de establecimientos. Se llevan los cortes de las escuelas con la proporción del aviso del 29 de diciembre: 1593 establecimientos por 8435 escuelas = 0,19; 8710 × 0,19 y 17 420 × 0,19, redondeados. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Distritos con aviso naranja o rojo de lluvia», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "expuestos-vias": {
+  "nombre": "Kilómetros de vía nacional en zona de aviso de quebradas",
+  "mira": "valor",
+  "unidad": "kilómetros",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   2800,
+   5500
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 1 de cada 10 y 1 de cada 5 de los [27 525 km de red vial nacional](https://elbuho.pe/?p=430764): 2753 y 5505, redondeados. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Distritos con aviso naranja o rojo de lluvia», que cuenta lo mismo o se mueve con él: día, 50 y 100 %; semana, 50 y 100 %; mes, 50 y 100 %; año, 50 y 100 %."
+ },
+ "lagunas-alerta": {
+  "nombre": "Lagunas glaciares en alerta",
+  "mira": "valor",
+  "unidad": "lagunas",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   2
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Una sola laguna que se desborda puede causar un desastre: una ya es medio y dos, alto. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 2 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 2) = 128 % y 1,96 × √(2 ÷ 2) = 196 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 lagunas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "precio-alimentos-anual": {
+  "nombre": "Alza de los alimentos en un año, Lima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.5,
+    1.5
+   ],
+   "ano": [
+    0.5,
+    1.5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf), que es para todos los precios y no solo alimentos. El doble, para el alto, es juicio nuestro. Contra la historia: en 24 meses (dic 2024 a nov 2026), 3 de cada 4 no pasaron de 3,68 y 19 de cada 20, de 5,15. Con esta propuesta, el nivel habría sido medio o alto en 42 de cada 100, y alto, en 4. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada mes con el anterior (23 veces), 3 de cada 4 no pasaron de 0,42 y 19 de cada 20, de 1,27: quedan 0,5 y 1,5 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Para un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-alimentos-mes": {
+  "nombre": "Alza de los alimentos en un mes, Lima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   0.6,
+   1.2
+  ],
+  "cambio": {
+   "mes": [
+    0.5,
+    1
+   ],
+   "ano": [
+    0.5,
+    1
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Se pasó de 1,2 % 1 de cada 10 meses en tres años; la mitad es medio. Contra la historia: en 35 meses (ene 2024 a nov 2026), 3 de cada 4 no pasaron de 0,58 y 19 de cada 20, de 1,55. Con esta propuesta, el nivel habría sido medio o alto en 26 de cada 100, y alto, en 9. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada mes con el anterior (34 veces), 3 de cada 4 no pasaron de 0,52 y 19 de cada 20, de 1,14: quedan 0,5 y 1 puntos; cada mes con el del año anterior (23 veces), 3 de cada 4 no pasaron de 0,41 y 19 de cada 20, de 1,22: quedan 0,5 y 1 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+ },
+ "mercado-total-cambio": {
+  "nombre": "Alimentos en Lima frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un día",
+  "peor": "baja",
+  "base": "juicio",
+  "nivel": [
+   -13,
+   -25
+  ],
+  "cambio": {
+   "dia": [
+    7,
+    25
+   ],
+   "semana": [
+    7,
+    25
+   ],
+   "mes": [
+    7,
+    25
+   ],
+   "ano": [
+    7,
+    25
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Lo malo es que baje. De −13 % se bajó 1 de cada 10 días en el último año, y de −25 %, muy pocos. Es el mercado de Lima: no dice si falta comida en otra región. Contra la historia: en 195 días (14 oct 2025 a 29 dic 2026), 3 de cada 4 no bajaron de −7 y 19 de cada 20, de −16. Con esta propuesta, el nivel habría sido medio o alto en 10 de cada 100, y alto, en 2.",
+  "pieCambio": "Se comparó cada día con el anterior (104 veces), 3 de cada 4 no pasaron de 7 y 19 de cada 20, de 23,4: quedan 7 y 25 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Lo que cuenta es cuánto baja. Para una semana, un mes y un año no hay 20 comparaciones y se usa el plazo más cercano."
+ },
+ "mercado-total": {
+  "nombre": "Alimentos que entran al mercado mayorista de Lima",
+  "mira": "valor",
+  "unidad": "toneladas",
+  "periodo": "en un día",
+  "peor": "baja",
+  "base": "historia",
+  "nivel": [
+   5800,
+   4800
+  ],
+  "cambio": {
+   "dia": [
+    25,
+    40
+   ],
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    10,
+    15
+   ],
+   "ano": [
+    10,
+    15
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Lo malo es que baje. Unos días de la semana entra mucho más que otros: para un día suelto es mejor «Alimentos en Lima frente a lo usual», que ya lo descuenta. En 270 días (1 oct 2025 a 29 dic 2026), 3 de cada 4 no bajaron de 5793 y 19 de cada 20, de 4836; redondeado, 5800 y 4800. Lo más bajo fue 3913 (18 nov 2026).",
+  "pieCambio": "Se comparó cada día con el anterior (199 veces), 3 de cada 4 no pasaron de 24,9 % y 19 de cada 20, de 36,2 %: quedan 25 y 40 %; cada semana con la anterior (144 veces), 3 de cada 4 no pasaron de 5,2 % y 19 de cada 20, de 12,2 %: quedan 5 y 10 %; cada fecha con la misma del año anterior (27 veces), 3 de cada 4 no pasaron de 10,8 % y 19 de cada 20, de 13,8 %: quedan 10 y 15 %. Lo que cuenta es cuánto baja. Para un mes no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "mercado-papa": {
+  "nombre": "Papa que entra al mercado mayorista de Lima",
+  "mira": "valor",
+  "unidad": "toneladas",
+  "periodo": "en un día",
+  "peor": "baja",
+  "base": "historia",
+  "nivel": [
+   1600,
+   570
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    50
+   ],
+   "semana": [
+    7,
+    20
+   ],
+   "mes": [
+    15,
+    25
+   ],
+   "ano": [
+    15,
+    25
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Lo malo es que baje. Unos días de la semana entra mucho más que otros: conviene mirarlo en la semana. En 270 días (1 oct 2025 a 29 dic 2026), 3 de cada 4 no bajaron de 1552 y 19 de cada 20, de 573; redondeado, 1600 y 570. Lo más bajo fue 311 (5 oct 2026).",
+  "pieCambio": "Se comparó cada día con el anterior (199 veces), 3 de cada 4 no pasaron de 22 % y 19 de cada 20, de 47,9 %: quedan 20 y 50 %; cada semana con la anterior (144 veces), 3 de cada 4 no pasaron de 7,41 % y 19 de cada 20, de 21 %: quedan 7 y 20 %; cada fecha con la misma del año anterior (27 veces), 3 de cada 4 no pasaron de 16,4 % y 19 de cada 20, de 23,5 %: quedan 15 y 25 %. Lo que cuenta es cuánto baja. Para un mes no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-papa": {
+  "nombre": "Precio de papa blanca al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "soles por kilo",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1.3,
+   2.1
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    40
+   ],
+   "mes": [
+    15,
+    60
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. El [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf) y el [indicador 2.c.1 de la FAO](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf) comparan cada precio con lo usual de su propia historia, y la FAO pide al menos 5 años. Aquí hay dos: usamos el mismo principio con percentiles, sin quitar la estación. En 107 semanas (1 dic 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,25 y 19 de cada 20, de 2,09; redondeado, 1,3 y 2,1. Lo más alto fue 4,11 (20 dic 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (105 veces), 3 de cada 4 no pasaron de 8,2 % y 19 de cada 20, de 39,2 %: quedan 7 y 40 %; cada 4 semanas con las 4 anteriores (101 veces), 3 de cada 4 no pasaron de 13,5 % y 19 de cada 20, de 64 %: quedan 15 y 60 %; cada fecha con la misma del año anterior (53 veces), 3 de cada 4 no pasaron de 79,8 % y 19 de cada 20, de 214 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-cebolla": {
+  "nombre": "Precio de cebolla roja al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "soles por kilo",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1.9,
+   2.6
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    25
+   ],
+   "mes": [
+    15,
+    50
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. El [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf) y el [indicador 2.c.1 de la FAO](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf) comparan cada precio con lo usual de su propia historia, y la FAO pide al menos 5 años. Aquí hay dos: usamos el mismo principio con percentiles, sin quitar la estación. En 107 semanas (1 dic 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,92 y 19 de cada 20, de 2,65; redondeado, 1,9 y 2,6. Lo más alto fue 3,41 (13 dic 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (105 veces), 3 de cada 4 no pasaron de 7,27 % y 19 de cada 20, de 25 %: quedan 7 y 25 %; cada 4 semanas con las 4 anteriores (101 veces), 3 de cada 4 no pasaron de 15,6 % y 19 de cada 20, de 51,2 %: quedan 15 y 50 %; cada fecha con la misma del año anterior (53 veces), 3 de cada 4 no pasaron de 85 % y 19 de cada 20, de 113 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-limon": {
+  "nombre": "Precio de limón al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "soles por kilo",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1.8,
+   3.2
+  ],
+  "cambio": {
+   "semana": [
+    7,
+    25
+   ],
+   "mes": [
+    15,
+    60
+   ],
+   "ano": [
+    7,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. El [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf) y el [indicador 2.c.1 de la FAO](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf) comparan cada precio con lo usual de su propia historia, y la FAO pide al menos 5 años. Aquí hay dos: usamos el mismo principio con percentiles, sin quitar la estación. En 107 semanas (1 dic 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,83 y 19 de cada 20, de 3,2; redondeado, 1,8 y 3,2. Lo más alto fue 3,89 (17 ago 2025).",
+  "pieCambio": "Se comparó cada semana con la anterior (105 veces), 3 de cada 4 no pasaron de 6,94 % y 19 de cada 20, de 23,6 %: quedan 7 y 25 %; cada 4 semanas con las 4 anteriores (101 veces), 3 de cada 4 no pasaron de 12,6 % y 19 de cada 20, de 62,7 %: quedan 15 y 60 %; cada fecha con la misma del año anterior (53 veces), 3 de cada 4 no pasaron de 6,05 % y 19 de cada 20, de 76,5 %: quedan 7 y 75 %. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-tomate": {
+  "nombre": "Precio de tomate al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "soles por kilo",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   3.2,
+   4.1
+  ],
+  "cambio": {
+   "semana": [
+    10,
+    25
+   ],
+   "mes": [
+    20,
+    60
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. El [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf) y el [indicador 2.c.1 de la FAO](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf) comparan cada precio con lo usual de su propia historia, y la FAO pide al menos 5 años. Aquí hay dos: usamos el mismo principio con percentiles, sin quitar la estación. En 107 semanas (1 dic 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 3,2 y 19 de cada 20, de 4,08; redondeado, 3,2 y 4,1. Lo más alto fue 4,81 (6 set 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (105 veces), 3 de cada 4 no pasaron de 9,75 % y 19 de cada 20, de 26,2 %: quedan 10 y 25 %; cada 4 semanas con las 4 anteriores (101 veces), 3 de cada 4 no pasaron de 18,1 % y 19 de cada 20, de 59,6 %: quedan 20 y 60 %; cada fecha con la misma del año anterior (53 veces), 3 de cada 4 no pasaron de 45,3 % y 19 de cada 20, de 77 %: quedan 50 y 75 %. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-zanahoria": {
+  "nombre": "Precio de zanahoria al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "soles por kilo",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   1.4,
+   2.3
+  ],
+  "cambio": {
+   "semana": [
+    15,
+    40
+   ],
+   "mes": [
+    20,
+    50
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. El [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf) y el [indicador 2.c.1 de la FAO](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf) comparan cada precio con lo usual de su propia historia, y la FAO pide al menos 5 años. Aquí hay dos: usamos el mismo principio con percentiles, sin quitar la estación. En 107 semanas (1 dic 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,36 y 19 de cada 20, de 2,28; redondeado, 1,4 y 2,3. Lo más alto fue 3,59 (22 nov 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (105 veces), 3 de cada 4 no pasaron de 12,5 % y 19 de cada 20, de 41,8 %: quedan 15 y 40 %; cada 4 semanas con las 4 anteriores (101 veces), 3 de cada 4 no pasaron de 22,2 % y 19 de cada 20, de 45,1 %: quedan 20 y 50 %; cada fecha con la misma del año anterior (53 veces), 3 de cada 4 no pasaron de 73,4 % y 19 de cada 20, de 120 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Es poca historia: puede moverse al juntar más."
+ },
+ "precio-pollo": {
+  "nombre": "Precio de pollo vivo al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "soles por kilo",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   6.8,
+   7.8
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    25
+   ],
+   "mes": [
+    15,
+    30
+   ],
+   "ano": [
+    25,
+    60
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. El [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf) y el [indicador 2.c.1 de la FAO](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf) comparan cada precio con lo usual de su propia historia, y la FAO pide al menos 5 años. Aquí hay dos: usamos el mismo principio con percentiles, sin quitar la estación. En 106 semanas (1 dic 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 6,8 y 19 de cada 20, de 7,8; redondeado, 6,8 y 7,8. Lo más alto fue 8,1 (8 mar 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (103 veces), 3 de cada 4 no pasaron de 4,72 % y 19 de cada 20, de 24,6 %: quedan 5 y 25 %; cada 4 semanas con las 4 anteriores (101 veces), 3 de cada 4 no pasaron de 13,4 % y 19 de cada 20, de 31,8 %: quedan 15 y 30 %; cada fecha con la misma del año anterior (53 veces), 3 de cada 4 no pasaron de 26,7 % y 19 de cada 20, de 58,4 %: quedan 25 y 60 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más."
+ },
+ "vias-entre-departamentos": {
+  "nombre": "Carreteras entre departamentos cerradas",
+  "mira": "valor",
+  "unidad": "carreteras",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Por estas carreteras llegan los alimentos. Hay dos días de historia: es un punto de partida. Contra la historia no se puede probar todavía: hay 2 días de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 5 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 5) = 81 % y 1,96 × √(2 ÷ 5) = 124 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 carreteras, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "departamentos-aislados": {
+  "nombre": "Departamentos sin carretera nacional abierta",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   2
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Un departamento aislado ya corta el abastecimiento de su población. El corte de esta ficha pinta rojo desde uno: si prefieren eso, no queda un nivel medio. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 1 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 1) = 181 % y 1,96 × √(2 ÷ 1) = 277 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "precios-anual": {
+  "nombre": "Alza de todos los precios en un año",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.2,
+    0.75
+   ],
+   "ano": [
+    2,
+    3
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf). El doble, para el alto, es juicio nuestro. Contra la historia: en 38 meses (oct 2023 a nov 2026), 3 de cada 4 no pasaron de 3,5 y 19 de cada 20, de 4,57. Con esta propuesta, el nivel habría sido medio o alto en 32 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada mes con el anterior (37 veces), 3 de cada 4 no pasaron de 0,23 y 19 de cada 20, de 0,73: quedan 0,2 y 0,75 puntos; cada mes con el del año anterior (26 veces), 3 de cada 4 no pasaron de 1,98 y 19 de cada 20, de 3,38: quedan 2 y 3 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+ },
+ "canasta-familia": {
+  "nombre": "Canasta de una familia de cuatro",
+  "mira": "anual",
+  "unidad": "soles por mes",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.2,
+    0.75
+   ],
+   "ano": [
+    2,
+    3
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Se mira cuánto subió en un año, en %, y no los soles: 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf) y 6 %, el doble. Hay un solo mes leído. Contra la historia no se puede probar todavía: no hay historia guardada.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Alza de todos los precios en un año», que cuenta lo mismo o se mueve con él: día, 0,2 y 0,75 puntos; semana, 0,2 y 0,75 puntos; mes, 0,2 y 0,75 puntos; año, 2 y 3 puntos."
+ },
+ "inseguridad-alimentaria": {
+  "nombre": "Personas con inseguridad alimentaria",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   23,
+   26
+  ],
+  "cambio": {
+   "mes": [
+    2,
+    4
+   ],
+   "ano": [
+    2,
+    4
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Se compara con lo publicado para 2025: 22,9 % en América Latina y el Caribe y 25,8 % en el mundo, según el [informe de Naciones Unidas de julio de 2026](https://www.paho.org/es/noticias/21-7-2026-informe-naciones-unidas-niveles-hambre-mundo-disminuyen-por-tercer-ano). Es un dato del año entero y no se mueve con la emergencia. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Sale una vez al año y tenemos un solo año. 2 y 4 puntos son juicio nuestro: 2,9 puntos es lo que separa a América Latina del mundo."
+ },
+ "produccion-caidas": {
+  "nombre": "Productos con caída grave de producción",
+  "mira": "valor",
+  "unidad": "productos",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   5,
+   10
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    75
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay una sola lectura (12). Son 1 de cada 5 y 2 de cada 5 si cada caída fuera de un departamento distinto; un producto cuenta en cada departamento donde cae. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 12 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 12) = 52,3 % y 1,96 × √(2 ÷ 12) = 80 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 75 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 productos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "cultivos-riesgo-muy-alto": {
+  "nombre": "Departamentos con un cultivo en riesgo muy alto",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   5,
+   10
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    75
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. De 25 departamentos: 5 es 1 de cada 5 y 10, 2 de cada 5. Hay un solo mes leído. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 13 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 13) = 50,2 % y 1,96 × √(2 ÷ 13) = 76,9 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 75 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "combustible": {
+  "nombre": "Emergencias de suministro abiertas",
+  "mira": "valor",
+  "unidad": "declaratorias",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   2
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Una declaratoria del MINEM ya es una alerta oficial. Dos a la vez, el alto, es juicio nuestro. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 2 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 2) = 128 % y 1,96 × √(2 ÷ 2) = 196 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 declaratorias, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "gas-departamentos": {
+  "nombre": "Departamentos con el gas natural en emergencia",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   1,
+   3
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Un departamento en emergencia ya es una alerta oficial. Tres, el alto, es juicio nuestro. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 3 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 3) = 105 % y 1,96 × √(2 ÷ 3) = 160 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "ayuda-alimentos": {
+  "nombre": "Lugares con ayuda alimentaria",
+  "mira": "valor",
+  "unidad": "lugares",
+  "periodo": "en 30 días",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   19,
+   95
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    75
+   ],
+   "semana": [
+    50,
+    75
+   ],
+   "mes": [
+    50,
+    75
+   ],
+   "ano": [
+    50,
+    75
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Son 1 de cada 100 y 1 de cada 20 de los 1892 distritos. Aquí el nivel mide cuánta ayuda se mueve, no un peligro: que suba puede ser bueno, porque llega, o malo, porque hace falta. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 15 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 15) = 46,7 % y 1,96 × √(2 ÷ 15) = 71,6 %. Redondeado, 50 y 75 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 lugares, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-dep-criticos": {
+  "nombre": "Departamentos donde comer lo básico subió 10 % o más",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en cuatro semanas",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. El 10 % con que se cuenta a un departamento viene del [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md). Cuántos hacen un problema del país es juicio nuestro: 5 es 1 de cada 5 de los 25 departamentos y 2, algo menos de la mitad de eso. Contra la historia: en 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 0 y 19 de cada 20, de 2. Con esta propuesta, el nivel habría sido medio o alto en 6 de cada 100, y alto, en 4.",
+  "pieCambio": "Casi todas las semanas son menos de 5 departamentos, y un porcentaje sobre tan pocos engaña. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-costo-basico": {
+  "nombre": "Costo de comer lo básico, por persona",
+  "mira": "valor",
+  "unidad": "soles por persona al mes",
+  "periodo": "por persona al mes",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   103,
+   108
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    15
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Cuidado: también sube o baja según qué departamentos informaron esa semana. Para saber si comer se encarece es mejor «Alza del costo de comer lo básico». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 103 y 19 de cada 20, de 108; redondeado, 103 y 108. Lo más alto fue 127 (20 dic 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 1,74 % y 19 de cada 20, de 4,59 %: quedan 5 y 10 %; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 2,84 % y 19 de cada 20, de 7,53 %: quedan 5 y 10 %; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 3,59 % y 19 de cada 20, de 15,4 %: quedan 5 y 15 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más."
+ },
+ "alimentos-costo-alza": {
+  "nombre": "Alza del costo de comer lo básico",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en cuatro semanas",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   5,
+   10
+  ],
+  "cambio": {
+   "semana": [
+    0.75,
+    2
+   ],
+   "mes": [
+    3,
+    5
+   ],
+   "ano": [
+    4,
+    7
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md) llama alta a un alza de la canasta de 10 % o más en un mes. 5 %, la mitad, es juicio nuestro. No descuenta la estación, como sí hace el [método ALPS del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf). Contra la historia: en 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 1,88 y 19 de cada 20, de 5,53. Con esta propuesta, el nivel habría sido medio o alto en 7 de cada 100, y alto, en menos de 1.",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 0,82 y 19 de cada 20, de 2,16: quedan 0,75 y 2 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 2,7 y 19 de cada 20, de 4,8: quedan 3 y 5 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 3,91 y 19 de cada 20, de 8,15: quedan 4 y 7 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+ },
+ "alimentos-suben-10": {
+  "nombre": "Alimentos que suben 10 % o más",
+  "mira": "valor",
+  "unidad": "alimentos",
+  "periodo": "en cuatro semanas",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   2,
+   5
+  ],
+  "cambio": {
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Cuántos de unos 25 alimentos subieron 10 % o más en cuatro semanas. En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 2 y 19 de cada 20, de 5; redondeado, 2 y 5. Lo más alto fue 7 (22 mar 2026).",
+  "pieCambio": "Casi todas las semanas son menos de 5 alimentos, y un porcentaje sobre tan pocos engaña. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto. Si antes había menos de 5 alimentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-lima-menos": {
+  "nombre": "Alimentos que llegan menos a Lima",
+  "mira": "valor",
+  "unidad": "alimentos",
+  "periodo": "en cuatro semanas",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   6,
+   10
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    40
+   ],
+   "mes": [
+    5,
+    50
+   ],
+   "ano": [
+    5,
+    30
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Cuántos de hasta 18 alimentos entraron a Lima 10 % menos en cuatro semanas. Navidad y Año Nuevo bajan el ingreso de casi todos: en esas semanas conviene mirar «Último mes». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 6 y 19 de cada 20, de 10; redondeado, 6 y 10. Lo más alto fue 14 (29 dic 2024).",
+  "pieCambio": "Se comparó cada semana con la anterior (50 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 40 %: quedan 5 y 40 %; cada 4 semanas con las 4 anteriores (48 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 54 %: quedan 5 y 50 %; cada fecha con la misma del año anterior (25 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 34,2 %: quedan 5 y 30 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 alimentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "alimentos-lima-cambio": {
+  "nombre": "Ingreso a Lima de los alimentos básicos",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en cuatro semanas",
+  "peor": "baja",
+  "base": "historia",
+  "nivel": [
+   -4,
+   -11
+  ],
+  "cambio": {
+   "semana": [
+    5,
+    20
+   ],
+   "mes": [
+    7,
+    15
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Lo malo es que baje. Navidad y Año Nuevo bajan el ingreso de casi todo: en esas semanas conviene mirar «Último mes». En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no bajaron de −3,88 y 19 de cada 20, de −11,2; redondeado, −4 y −11. Lo más bajo fue −23,9 (29 dic 2024).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 5,18 y 19 de cada 20, de 18,1: quedan 5 y 20 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 7,32 y 19 de cada 20, de 16,8: quedan 7 y 15 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 4,83 y 19 de cada 20, de 10,8: quedan 5 y 10 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Lo que cuenta es cuánto baja. Es poca historia: puede moverse al juntar más."
+ },
+ "alimentos-mayor-alza": {
+  "nombre": "La mayor alza al por mayor en Lima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en cuatro semanas",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   66,
+   96
+  ],
+  "cambio": {
+   "semana": [
+    10,
+    40
+   ],
+   "mes": [
+    25,
+    50
+   ],
+   "ano": [
+    30,
+    50
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Calculado con su propia historia. Siempre hay un alimento que sube mucho, y un corte de 30 % habría estado encendido 7 de cada 10 semanas. En 112 semanas (3 nov 2024 a 20 dic 2026), 3 de cada 4 no pasaron de 66,2 y 19 de cada 20, de 96,4; redondeado, 66 y 96. Lo más alto fue 212 (8 feb 2026).",
+  "pieCambio": "Se comparó cada semana con la anterior (111 veces), 3 de cada 4 no pasaron de 12,2 y 19 de cada 20, de 36,8: quedan 10 y 40 puntos; cada 4 semanas con las 4 anteriores (105 veces), 3 de cada 4 no pasaron de 27,3 y 19 de cada 20, de 66,7: quedan 25 y 50 puntos; cada fecha con la misma del año anterior (57 veces), 3 de cada 4 no pasaron de 30,6 y 19 de cada 20, de 69,8: quedan 30 y 50 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura. Es poca historia: puede moverse al juntar más."
+ },
+ "precios-lima-anual": {
+  "nombre": "Alza de todos los precios en un año, Lima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.2,
+    0.75
+   ],
+   "ano": [
+    2,
+    3
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf). El doble, para el alto, es juicio nuestro. Contra la historia: en 13 meses (nov 2025 a nov 2026), 3 de cada 4 no pasaron de 4,44 y 19 de cada 20, de 5,66. Con esta propuesta, el nivel habría sido medio o alto en 69 de cada 100, y alto, en 8. Es poca historia para darlo por firme.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Alza de todos los precios en un año», que cuenta lo mismo o se mueve con él: día, 0,2 y 0,75 puntos; semana, 0,2 y 0,75 puntos; mes, 0,2 y 0,75 puntos; año, 2 y 3 puntos."
+ },
+ "comer-minimo": {
+  "nombre": "Costo de comer lo mínimo, familia de cuatro en Lima",
+  "mira": "anual",
+  "unidad": "soles al mes",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   3,
+   6
+  ],
+  "cambio": {
+   "mes": [
+    0.5,
+    1.5
+   ],
+   "ano": [
+    0.5,
+    1.5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Se mira cuánto subió en un año, en %, y no los soles: 3 % es el techo del rango meta de inflación del [Banco Central](https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf) y 6 %, el doble, es juicio nuestro. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Alza de los alimentos en un año, Lima», que cuenta lo mismo o se mueve con él: día, 0,5 y 1,5 puntos; semana, 0,5 y 1,5 puntos; mes, 0,5 y 1,5 puntos; año, 0,5 y 1,5 puntos."
+ },
+ "comer-minimo-sueldo": {
+  "nombre": "Parte del sueldo mínimo que se va en comer lo mínimo",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   50,
+   65
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [guía CARI del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp271451.pdf) ordena a los hogares por la parte de su gasto que se va en comida: es media desde 50 % y alta desde 65 %. Aquí se divide entre un solo sueldo mínimo y no entre el gasto del hogar: es una referencia, y con ella sale siempre alto. Más de 100 % quiere decir que no alcanza. Contra la historia: en 13 meses (nov 2025 a nov 2026), 3 de cada 4 no pasaron de 113 y 19 de cada 20, de 113. Con esta propuesta, el nivel habría sido medio o alto en 100 de cada 100, y alto, en 100. Es poca historia para darlo por firme.",
+  "pieCambio": "Hay 13 meses, y no alcanzan para comparar cambios. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro."
+ },
+ "comer-minimo-formal": {
+  "nombre": "Parte del ingreso formal que se va en comer lo mínimo",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   50,
+   65
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [guía CARI del Programa Mundial de Alimentos](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp271451.pdf) ordena a los hogares por la parte de su gasto que se va en comida: es media desde 50 % y alta desde 65 %. Aquí se divide entre el ingreso de un trabajador formal y no entre el gasto del hogar: es una referencia. Baja sola en marzo, julio y diciembre, por utilidades y gratificaciones. Contra la historia: en 13 meses (nov 2025 a nov 2026), 3 de cada 4 no pasaron de 43 y 19 de cada 20, de 44,2. Con esta propuesta, el nivel siempre habría sido bajo. Es poca historia para darlo por firme.",
+  "pieCambio": "Hay 13 meses, y no alcanzan para comparar cambios. Entre el nivel medio y el alto hay 15 puntos: subir 5 es un tercio de esa distancia y 10, dos tercios. Es juicio nuestro."
+ },
+ "siembras": {
+  "nombre": "Siembras de los principales cultivos frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "siembras-papa": {
+  "nombre": "Siembras de papa frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "siembras-arroz": {
+  "nombre": "Siembras de arroz frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "siembras-maiz": {
+  "nombre": "Siembras de maíz amiláceo frente a lo usual",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "desde agosto, frente a lo usual",
+  "peor": "baja",
+  "base": "publicada",
+  "nivel": [
+   -7,
+   -12
+  ],
+  "cambio": {
+   "mes": [
+    2.5,
+    5
+   ],
+   "ano": [
+    2.5,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. El MIDAGRI pinta cada cultivo con su semáforo, pero no publica los números. En sus reportes [3](https://cdn.www.gob.pe/uploads/document/file/9974754/7645562-reporte-alertivo-n-03.pdf?v=1778857223), [6](https://cdn.www.gob.pe/uploads/document/file/10445674/7645562-reporte-alertivo-n-06.pdf?v=1786638670), [7](https://cdn.www.gob.pe/uploads/document/file/10997349/7645562-reporte-alertivo-n-07.pdf?v=1795205423) y [8](https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073) de 2026 puso en rojo lo que había bajado 12,3 % o más, y en ámbar lo que bajó entre 6,8 % y 10,3 %. −7 % y −12 % son esos límites redondeados: es lectura nuestra, no un corte escrito por el ministerio. Contra la historia no se puede probar todavía: hay 2 meses de historia.",
+  "pieCambio": "Hay dos lecturas de esta campaña. Entre el nivel medio y el alto hay 5 puntos: bajar 2,5 es la mitad de esa distancia y 5, toda. Es juicio nuestro."
+ },
+ "cultivos-afectados-ha": {
+  "nombre": "Hectáreas de cultivo afectadas por lluvias",
+  "mira": "valor",
+  "unidad": "hectáreas de cultivo",
+  "periodo": "desde que empezaron las lluvias",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   4900,
+   24600
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 1 % y 5 % de las 491 210 hectáreas sembradas en el país de agosto a octubre de 2026: 4912 y 24 561, redondeados. Los porcentajes son juicio nuestro. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay una sola lectura. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto."
+ },
+ "cultivos-perdidos-ha": {
+  "nombre": "Hectáreas de cultivo perdidas por lluvias",
+  "mira": "valor",
+  "unidad": "hectáreas de cultivo",
+  "periodo": "desde que empezaron las lluvias",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   2500,
+   4900
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 0,5 % y 1 % de las 491 210 hectáreas sembradas en el país de agosto a octubre de 2026: 2456 y 4912, redondeados. Una hectárea perdida pesa más que una afectada: por eso el corte es más bajo. Los porcentajes son juicio nuestro. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay una sola lectura. Se usa la regla general del Tablero: subir la mitad (50 %) es medio y duplicarse (100 %), alto."
+ },
+ "riesgo-arroz": {
+  "nombre": "Cultivo de arroz en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-maiz": {
+  "nombre": "Cultivo de maíz en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-papa": {
+  "nombre": "Cultivo de papa en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-quinua": {
+  "nombre": "Cultivo de quinua en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "riesgo-palta": {
+  "nombre": "Cultivo de palta en riesgo por el clima",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en el mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   30,
+   60
+  ],
+  "cambio": {
+   "mes": [
+    10,
+    20
+   ],
+   "ano": [
+    10,
+    20
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. El riesgo de cada zona es del SENAMHI. Cuánta área hace un problema es juicio nuestro: 30 % es cerca de un tercio del cultivo y 60 %, el doble. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. Entre el nivel medio y el alto hay 30 puntos: subir 10 es un tercio de esa distancia y 20, dos tercios. Es juicio nuestro."
+ },
+ "regla-costo-basico": {
+  "nombre": "Regla: cuándo un departamento está en nivel crítico",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   5,
+   10
+  ],
+  "cambio": {
+   "dia": [
+    0.75,
+    2
+   ],
+   "semana": [
+    0.75,
+    2
+   ],
+   "mes": [
+    3,
+    5
+   ],
+   "ano": [
+    4,
+    7
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa la página de alimentos para cada departamento, no una medida: desde 5 % está en vigilancia y desde 10 %, en nivel crítico. El 10 % en un mes es del [Programa Mundial de Alimentos, según OCHA](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md).",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. El dato al que se aplica usa los de «Alza del costo de comer lo básico»: día, 0,75 y 2 puntos; semana, 0,75 y 2 puntos; mes, 3 y 5 puntos; año, 4 y 7 puntos."
+ },
+ "regla-alza-alimento": {
+  "nombre": "Regla: desde cuánto se nombra el alza de un alimento",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10,
+   30
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa la página de alimentos para cada ciudad, no una medida: en una semana nombra un alimento desde 10 % y en un mes, desde 30 %.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "regla-alza-carne": {
+  "nombre": "Regla: desde cuánto se nombra el alza de una carne",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10,
+   20
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa la página de alimentos para cada ciudad, no una medida: en una semana nombra una carne desde 10 % y en un mes, desde 20 %.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "agua-cortes": {
+  "nombre": "Cortes de agua del día",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   57,
+   79
+  ],
+  "cambio": {
+   "dia": [
+    25,
+    75
+   ],
+   "semana": [
+    10,
+    30
+   ],
+   "mes": [
+    10,
+    30
+   ],
+   "ano": [
+    25,
+    40
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Vale para los cortes de todo el día. El Tablero cuenta los que están abiertos a la vez, y ahí la misma frecuencia da 32 y 43. Contra la historia: en 448 días (8 oct 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 58 y 19 de cada 20, de 73. Con esta propuesta, el nivel habría sido medio o alto en 27 de cada 100, y alto, en 3.",
+  "pieCambio": "Se comparó cada día con el anterior (447 veces), 3 de cada 4 no pasaron de 22,6 % y 19 de cada 20, de 77,4 %: quedan 25 y 75 %; cada semana con la anterior (435 veces), 3 de cada 4 no pasaron de 10,4 % y 19 de cada 20, de 29,8 %: quedan 10 y 30 %; cada 4 semanas con las 4 anteriores (393 veces), 3 de cada 4 no pasaron de 12,1 % y 19 de cada 20, de 34,6 %: quedan 10 y 30 %; cada fecha con la misma del año anterior (78 veces), 3 de cada 4 no pasaron de 23,9 % y 19 de cada 20, de 41,8 %: quedan 25 y 40 %. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "agua-imprevistos": {
+  "nombre": "Cortes de agua imprevistos del día",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   42,
+   55
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    75
+   ],
+   "semana": [
+    15,
+    25
+   ],
+   "mes": [
+    15,
+    30
+   ],
+   "ano": [
+    25,
+    40
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Vale para los cortes de todo el día. El Tablero cuenta los que están abiertos a la vez, y ahí la misma frecuencia da 22 y 30. Contra la historia: en 448 días (8 oct 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 42 y 19 de cada 20, de 54. Con esta propuesta, el nivel habría sido medio o alto en 28 de cada 100, y alto, en 4.",
+  "pieCambio": "Se comparó cada día con el anterior (447 veces), 3 de cada 4 no pasaron de 21,4 % y 19 de cada 20, de 70,4 %: quedan 20 y 75 %; cada semana con la anterior (435 veces), 3 de cada 4 no pasaron de 12,4 % y 19 de cada 20, de 26,9 %: quedan 15 y 25 %; cada 4 semanas con las 4 anteriores (393 veces), 3 de cada 4 no pasaron de 14,2 % y 19 de cada 20, de 30,3 %: quedan 15 y 30 %; cada fecha con la misma del año anterior (78 veces), 3 de cada 4 no pasaron de 25,8 % y 19 de cada 20, de 40,8 %: quedan 25 y 40 %. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "desague-cortes": {
+  "nombre": "Fallas de desagüe del día",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   4
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Es raro que haya más de uno. Contra la historia: en 448 días (8 oct 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 0 y 19 de cada 20, de 1. Con esta propuesta, el nivel habría sido medio o alto en 4 de cada 100, y alto, en menos de 1.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 1 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 1) = 181 % y 1,96 × √(2 ÷ 1) = 277 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "agua-empresas-calladas": {
+  "nombre": "Empresas de agua que dejaron de anotar cortes",
+  "mira": "valor",
+  "unidad": "empresas",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   3
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Mide si las empresas avisan, no si falta agua. 3 es lo más que hubo. Contra la historia: en 349 días (15 ene 2026 a 29 dic 2026), 3 de cada 4 no pasaron de 2 y 19 de cada 20, de 2. Con esta propuesta, el nivel habría sido medio o alto en 26 de cada 100, y alto, en 3.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 2 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 2) = 128 % y 1,96 × √(2 ÷ 2) = 196 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 empresas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "luz-cortes": {
+  "nombre": "Cortes de luz que empezaron ese día",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   24,
+   41
+  ],
+  "cambio": {
+   "dia": [
+    30,
+    100
+   ],
+   "semana": [
+    30,
+    100
+   ],
+   "mes": [
+    30,
+    100
+   ],
+   "ano": [
+    30,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay un mes de historia: es un punto de partida. Contra la historia: en 29 días (29 nov 2026 a 27 dic 2026), 3 de cada 4 no pasaron de 26 y 19 de cada 20, de 50,6. Con esta propuesta, el nivel habría sido medio o alto en 34 de cada 100, y alto, en 10. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (28 veces), 3 de cada 4 no pasaron de 31,4 % y 19 de cada 20, de 95,7 %: quedan 30 y 100 %. Para una semana, un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "luz-usuarios": {
+  "nombre": "Usuarios afectados por cortes de luz que empezaron ese día",
+  "mira": "valor",
+  "unidad": "usuarios",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   300000,
+   450000
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay un mes de historia. Como referencia, el [formulario DOE-417 de Estados Unidos](https://doe417.pnnl.gov/files/DOE417_Form_Instructions.pdf) obliga a reportar un solo corte desde 50 000 clientes; aquí se suman todos los del día. Contra la historia: en 29 días (29 nov 2026 a 27 dic 2026), 3 de cada 4 no pasaron de 330 159 y 19 de cada 20, de 717 085. Con esta propuesta, el nivel habría sido medio o alto en 34 de cada 100, y alto, en 10. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (28 veces), 3 de cada 4 no pasaron de 61,4 % y 19 de cada 20, de 191 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para una semana, un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "demanda-electrica-cambio": {
+  "nombre": "Demanda eléctrica frente al año pasado",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   6,
+   9
+  ],
+  "cambio": {
+   "dia": [
+    0.3,
+    1
+   ],
+   "semana": [
+    1.5,
+    4
+   ],
+   "mes": [
+    2,
+    4
+   ],
+   "ano": [
+    7,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Compara con el año pasado. Falta la reserva del sistema para saber si de verdad aprieta. Contra la historia: en 723 días (6 ene 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 6,6 y 19 de cada 20, de 9. Con esta propuesta, el nivel habría sido medio o alto en 30 de cada 100, y alto, en 5.",
+  "pieCambio": "Se comparó cada día con el anterior (722 veces), 3 de cada 4 no pasaron de 0,3 y 19 de cada 20, de 0,9: quedan 0,3 y 1 puntos; cada semana con la anterior (710 veces), 3 de cada 4 no pasaron de 1,3 y 19 de cada 20, de 3,6: quedan 1,5 y 4 puntos; cada 4 semanas con las 4 anteriores (668 veces), 3 de cada 4 no pasaron de 1,8 y 19 de cada 20, de 4,2: quedan 2 y 4 puntos; cada fecha con la misma del año anterior (353 veces), 3 de cada 4 no pasaron de 6 y 19 de cada 20, de 8,8: quedan 7 y 10 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura."
+ },
+ "demanda-electrica-max": {
+  "nombre": "Demanda eléctrica máxima del día",
+  "mira": "valor",
+  "unidad": "MW",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   8400,
+   8700
+  ],
+  "cambio": {
+   "dia": [
+    1.5,
+    5
+   ],
+   "semana": [
+    1,
+    3
+   ],
+   "mes": [
+    1.5,
+    4
+   ],
+   "ano": [
+    7,
+    10
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [proyección del COES para 2026](https://www.infobae.com/peru/2026/12/23/no-habra-racionamiento-ni-apagones-por-falta-de-electricidad-lo-que-hay-detras-de-la-emergencia-del-sistema-electrico-nacional/) era de 8646 MW como máximo del año: el alto es pasar de eso. El medio es juicio nuestro. Contra la historia: en 1093 días (2 ene 2024 a 29 dic 2026), 3 de cada 4 no pasaron de 8163 y 19 de cada 20, de 8568. Con esta propuesta, el nivel habría sido medio o alto en 11 de cada 100, y alto, en 3.",
+  "pieCambio": "Se comparó cada día con el anterior (1092 veces), 3 de cada 4 no pasaron de 1,38 % y 19 de cada 20, de 5,46 %: quedan 1,5 y 5 %; cada semana con la anterior (1080 veces), 3 de cada 4 no pasaron de 1,16 % y 19 de cada 20, de 2,95 %: quedan 1 y 3 %; cada 4 semanas con las 4 anteriores (1038 veces), 3 de cada 4 no pasaron de 1,52 % y 19 de cada 20, de 3,59 %: quedan 1,5 y 4 %; cada fecha con la misma del año anterior (723 veces), 3 de cada 4 no pasaron de 6,91 % y 19 de cada 20, de 10,8 %: quedan 7 y 10 %. Con un límite nuestro: por debajo de 1 % no se marca medio, ni alto por debajo de 3 %, aunque sea raro, porque no cambia una decisión."
+ },
+ "agua-mas-18h": {
+  "nombre": "Cortes de agua de más de 18 horas",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   10,
+   16
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    50
+   ],
+   "semana": [
+    15,
+    60
+   ],
+   "mes": [
+    10,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Apoyado en una fuente publicada. Las 18 horas son las del [artículo 76 del reglamento de la SUNASS](https://busquedas.elperuano.pe/dispositivo/NL/2115294-1): desde ahí la empresa debe dar agua por otro medio. Cuántos cortes hacen un nivel es juicio nuestro. Contra la historia: en 448 días (8 oct 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 9 y 19 de cada 20, de 16. Con esta propuesta, el nivel habría sido medio o alto en 24 de cada 100, y alto, en 6.",
+  "pieCambio": "Se comparó cada día con el anterior (334 veces), 3 de cada 4 no pasaron de 16,7 % y 19 de cada 20, de 50 %: quedan 15 y 50 %; cada semana con la anterior (316 veces), 3 de cada 4 no pasaron de 13,1 % y 19 de cada 20, de 59,5 %: quedan 15 y 60 %; cada 4 semanas con las 4 anteriores (320 veces), 3 de cada 4 no pasaron de 9,48 % y 19 de cada 20, de 88,3 %: quedan 10 y 100 %; cada fecha con la misma del año anterior (74 veces), 3 de cada 4 no pasaron de 51,5 % y 19 de cada 20, de 106 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "agua-conexiones": {
+  "nombre": "Conexiones sin agua en el día",
+  "mira": "valor",
+  "unidad": "conexiones",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   400000,
+   450000
+  ],
+  "cambio": {
+   "dia": [
+    20,
+    100
+   ],
+   "semana": [
+    20,
+    100
+   ],
+   "mes": [
+    20,
+    100
+   ],
+   "ano": [
+    20,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay un mes de historia: es un punto de partida. Contra la historia: en 29 días (1 dic 2026 a 29 dic 2026), 3 de cada 4 no pasaron de 379 258 y 19 de cada 20, de 423 149. Con esta propuesta, el nivel habría sido medio o alto en 17 de cada 100, y alto, en 3. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (28 veces), 3 de cada 4 no pasaron de 21,4 % y 19 de cada 20, de 100 %: quedan 20 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para una semana, un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "agua-conexiones-18h": {
+  "nombre": "Conexiones con más de 18 horas sin agua",
+  "mira": "valor",
+  "unidad": "conexiones",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   25000,
+   75000
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Las 18 horas son las del [artículo 76 del reglamento de la SUNASS](https://busquedas.elperuano.pe/dispositivo/NL/2115294-1); la cantidad de conexiones es juicio nuestro, con un mes de historia. Contra la historia: en 29 días (1 dic 2026 a 29 dic 2026), 3 de cada 4 no pasaron de 20 184 y 19 de cada 20, de 64 887. Con esta propuesta, el nivel habría sido medio o alto en 21 de cada 100, y alto, nunca. Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada día con el anterior (28 veces), 3 de cada 4 no pasaron de 57,5 % y 19 de cada 20, de 348 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido. Para una semana, un mes y un año no hay 20 comparaciones y se usa el plazo más cercano. Es poca historia: puede moverse al juntar más."
+ },
+ "cortes-anunciados": {
+  "nombre": "Cortes de agua anunciados",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "para los próximos 4 días",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   12,
+   14
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Hay una sola lectura (8). Medio y alto son lo que ya no se explica por azar si lo normal fuera eso: 8 + 1,28 × √8 = 11,6 y 8 + 1,96 × √8 = 13,5, redondeados hacia arriba. Un corte anunciado deja prepararse: pesa menos que uno imprevisto. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 8 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 8) = 64 % y 1,96 × √(2 ÷ 8) = 98 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "luz-abiertos": {
+  "nombre": "Cortes de luz sin retorno",
+  "mira": "valor",
+  "unidad": "cortes",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   5,
+   20
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Cortes sin hora de retorno. Hay una sola lectura: es un punto de partida. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 5 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 5) = 81 % y 1,96 × √(2 ÷ 5) = 124 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 cortes, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "regla-agua-horas": {
+  "nombre": "Regla: horas seguidas sin agua",
+  "mira": "valor",
+  "unidad": "horas",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   6,
+   8
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Es la regla que ya usa el Tablero para cada distrito, no una medida. El [artículo 76 del reglamento de la SUNASS](https://busquedas.elperuano.pe/dispositivo/NL/2115294-1) pide dar agua por otro medio desde las 18 horas: la nuestra avisa antes.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "regla-luz-horas": {
+  "nombre": "Regla: horas sin luz",
+  "mira": "valor",
+  "unidad": "horas",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   4,
+   8
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Es una regla del Tablero para cada corte, no una medida. Hoy cualquier corte sin retorno es ámbar y desde 8 horas es rojo; aquí el medio empieza a la mitad.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "regla-luz-usuarios": {
+  "nombre": "Regla: usuarios sin luz en un solo corte",
+  "mira": "valor",
+  "unidad": "usuarios",
+  "periodo": "para cada lugar",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   10000,
+   50000
+  ],
+  "cambio": null,
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Es una regla del Tablero para cada corte, no una medida. 50 000 clientes es el corte del [formulario DOE-417 de Estados Unidos](https://doe417.pnnl.gov/files/DOE417_Form_Instructions.pdf); el medio, 1 de cada 5 de eso, es juicio nuestro.",
+  "pieCambio": "Es una regla, no una medida: no sube ni baja sola, así que su cambio no se marca. Si el equipo la cambia, revise antes cuántos lugares pasarían de color."
+ },
+ "hospitalizacion-ocupacion": {
+  "nombre": "Ocupación de camas de hospital",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   85,
+   90
+  ],
+  "cambio": {
+   "dia": [
+    1,
+    2
+   ],
+   "semana": [
+    0.5,
+    2
+   ],
+   "mes": [
+    0.5,
+    1.5
+   ],
+   "ano": [
+    2,
+    4
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. La [guía NG94 de NICE](https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39), del Reino Unido, pide planificar para no pasar de 90 %; 85 % es el límite que se usaba antes. Contra la historia: en 671 días (1 feb 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 73,5 y 19 de cada 20, de 74,9. Con esta propuesta, el nivel siempre habría sido bajo.",
+  "pieCambio": "Se comparó cada día con el anterior (655 veces), 3 de cada 4 no pasaron de 0,9 y 19 de cada 20, de 1,9: quedan 1 y 2 puntos; cada semana con la anterior (646 veces), 3 de cada 4 no pasaron de 0,52 y 19 de cada 20, de 1,75: quedan 0,5 y 2 puntos; cada 4 semanas con las 4 anteriores (634 veces), 3 de cada 4 no pasaron de 0,58 y 19 de cada 20, de 1,52: quedan 0,5 y 1,5 puntos; cada fecha con la misma del año anterior (307 veces), 3 de cada 4 no pasaron de 2,29 y 19 de cada 20, de 3,51: quedan 2 y 4 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura."
+ },
+ "uci-ocupacion": {
+  "nombre": "Ocupación de cuidados intensivos (UCI)",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   85,
+   90
+  ],
+  "cambio": {
+   "dia": [
+    1,
+    2
+   ],
+   "semana": [
+    0.75,
+    1.5
+   ],
+   "mes": [
+    0.75,
+    2
+   ],
+   "ano": [
+    4,
+    5
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Se usan los de hospitalización, de la [guía NG94 de NICE](https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39); llevarlos a cuidados intensivos es juicio nuestro. Una [revisión sobre la ocupación de cuidados intensivos](https://figshare.utas.edu.au/articles/journal_contribution/Optimal_occupancy_in_the_ICU_a_literature_review/22986377) pone lo ideal en 70 a 75 %: con ese criterio, todo el último año estaría por encima. Contra la historia: en 683 días (1 feb 2025 a 29 dic 2026), 3 de cada 4 no pasaron de 84,7 y 19 de cada 20, de 86,1. Con esta propuesta, el nivel habría sido medio o alto en 21 de cada 100, y alto, nunca.",
+  "pieCambio": "Se comparó cada día con el anterior (673 veces), 3 de cada 4 no pasaron de 0,9 y 19 de cada 20, de 2,04: quedan 1 y 2 puntos; cada semana con la anterior (662 veces), 3 de cada 4 no pasaron de 0,67 y 19 de cada 20, de 1,67: quedan 0,75 y 1,5 puntos; cada 4 semanas con las 4 anteriores (642 veces), 3 de cada 4 no pasaron de 0,72 y 19 de cada 20, de 2,02: quedan 0,75 y 2 puntos; cada fecha con la misma del año anterior (316 veces), 3 de cada 4 no pasaron de 3,7 y 19 de cada 20, de 5,29: quedan 4 y 5 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura."
+ },
+ "camas-disponibles": {
+  "nombre": "Camas de hospital disponibles",
+  "mira": "anual",
+  "unidad": "camas",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "baja",
+  "base": "juicio",
+  "nivel": [
+   -5,
+   -15
+  ],
+  "cambio": {
+   "dia": [
+    7,
+    15
+   ],
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Lo malo es que baje. Compara con las mismas semanas del año pasado: de un día a otro engaña, porque en domingos y feriados informan menos hospitales. Contra la historia: en 307 días (1 feb 2025 a 29 dic 2026), en % frente al año anterior, 3 de cada 4 no bajaron de −5,66 y 19 de cada 20, de −11,6. Con esta propuesta, el nivel habría sido medio o alto en 26 de cada 100, y alto, en menos de 1.",
+  "pieCambio": "Se comparó cada día con el anterior (655 veces), 3 de cada 4 no pasaron de 7,21 % y 19 de cada 20, de 14,6 %: quedan 7 y 15 %; cada semana con la anterior (646 veces), 3 de cada 4 no pasaron de 1,96 % y 19 de cada 20, de 6,28 %: quedan 5 y 10 %; cada 4 semanas con las 4 anteriores (634 veces), 3 de cada 4 no pasaron de 2,11 % y 19 de cada 20, de 6,31 %: quedan 5 y 10 %; cada fecha con la misma del año anterior (307 veces), 3 de cada 4 no pasaron de 5,66 % y 19 de cada 20, de 11,6 %: quedan 5 y 10 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Lo que cuenta es cuánto baja."
+ },
+ "uci-disponibles": {
+  "nombre": "Camas UCI disponibles",
+  "mira": "anual",
+  "unidad": "camas",
+  "periodo": "% frente a las mismas fechas del año pasado",
+  "peor": "baja",
+  "base": "juicio",
+  "nivel": [
+   -10,
+   -20
+  ],
+  "cambio": {
+   "dia": [
+    7,
+    20
+   ],
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    15,
+    25
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Lo malo es que baje. Compara con las mismas semanas del año pasado. Contra la historia: en 316 días (1 feb 2025 a 29 dic 2026), en % frente al año anterior, 3 de cada 4 no bajaron de −15,5 y 19 de cada 20, de −22,8. Con esta propuesta, el nivel habría sido medio o alto en 47 de cada 100, y alto, en 11.",
+  "pieCambio": "Se comparó cada día con el anterior (673 veces), 3 de cada 4 no pasaron de 8,13 % y 19 de cada 20, de 18,5 %: quedan 7 y 20 %; cada semana con la anterior (662 veces), 3 de cada 4 no pasaron de 3,77 % y 19 de cada 20, de 10,3 %: quedan 5 y 10 %; cada 4 semanas con las 4 anteriores (642 veces), 3 de cada 4 no pasaron de 4,9 % y 19 de cada 20, de 9,94 %: quedan 5 y 10 %; cada fecha con la misma del año anterior (316 veces), 3 de cada 4 no pasaron de 15,5 % y 19 de cada 20, de 22,8 %: quedan 15 y 25 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Lo que cuenta es cuánto baja."
+ },
+ "camas-dengue-por-hospital": {
+  "nombre": "Camas con dengue por hospital que declara",
+  "mira": "valor",
+  "unidad": "camas por hospital",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   3,
+   4
+  ],
+  "cambio": {
+   "dia": [
+    10,
+    50
+   ],
+   "semana": [
+    15,
+    40
+   ],
+   "mes": [
+    25,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Casi nunca se pasó de 4 en tres años. No depende de cuántos hospitales informan, y por eso es más firme que el total de camas. Contra la historia: en 1059 días (1 ene 2024 a 29 dic 2026), 3 de cada 4 no pasaron de 1,26 y 19 de cada 20, de 3,49. Con esta propuesta, el nivel habría sido medio o alto en 9 de cada 100, y alto, en 3.",
+  "pieCambio": "Se comparó cada día con el anterior (1039 veces), 3 de cada 4 no pasaron de 11,7 % y 19 de cada 20, de 54,3 %: quedan 10 y 50 %; cada semana con la anterior (1030 veces), 3 de cada 4 no pasaron de 12,4 % y 19 de cada 20, de 38,9 %: quedan 15 y 40 %; cada 4 semanas con las 4 anteriores (1039 veces), 3 de cada 4 no pasaron de 24,6 % y 19 de cada 20, de 93,4 %: quedan 25 y 100 %; cada fecha con la misma del año anterior (675 veces), 3 de cada 4 no pasaron de 95,8 % y 19 de cada 20, de 1160 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido."
+ },
+ "camas-dengue-ocupadas": {
+  "nombre": "Camas ocupadas por dengue",
+  "mira": "valor",
+  "unidad": "camas",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   450,
+   800
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    60
+   ],
+   "semana": [
+    15,
+    40
+   ],
+   "mes": [
+    30,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Sube también porque informan más hospitales: mire a la vez las camas por hospital. El semáforo pide además que crezca para llegar a rojo. Contra la historia: en 1059 días (1 ene 2024 a 29 dic 2026), 3 de cada 4 no pasaron de 189 y 19 de cada 20, de 588. Con esta propuesta, el nivel habría sido medio o alto en 9 de cada 100, y alto, en 3.",
+  "pieCambio": "Se comparó cada día con el anterior (1037 veces), 3 de cada 4 no pasaron de 12,5 % y 19 de cada 20, de 66,9 %: quedan 15 y 60 %; cada semana con la anterior (1030 veces), 3 de cada 4 no pasaron de 14,2 % y 19 de cada 20, de 41,6 %: quedan 15 y 40 %; cada 4 semanas con las 4 anteriores (1039 veces), 3 de cada 4 no pasaron de 30,9 % y 19 de cada 20, de 173 %: quedan 30 y 100 %; cada fecha con la misma del año anterior (675 veces), 3 de cada 4 no pasaron de 136 % y 19 de cada 20, de 1680 %: quedan 50 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido."
+ },
+ "uviclin-ocupacion": {
+  "nombre": "Ocupación de las camas de vigilancia por dengue (UVICLIN)",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   60,
+   80
+  ],
+  "cambio": {
+   "dia": [
+    2,
+    7
+   ],
+   "semana": [
+    2,
+    7
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    25,
+    50
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. Más bajo que en hospitalización, por precaución: no tenemos una fuente que diga qué tan rápido se llenan estas camas. Contra la historia: en 1081 días (1 ene 2024 a 29 dic 2026), 3 de cada 4 no pasaron de 30,9 y 19 de cada 20, de 53,8. Con esta propuesta, el nivel habría sido medio o alto en 2 de cada 100, y alto, nunca.",
+  "pieCambio": "Se comparó cada día con el anterior (1074 veces), 3 de cada 4 no pasaron de 2,4 y 19 de cada 20, de 7: quedan 2 y 7 puntos; cada semana con la anterior (1055 veces), 3 de cada 4 no pasaron de 2,16 y 19 de cada 20, de 6,35: quedan 2 y 7 puntos; cada 4 semanas con las 4 anteriores (1039 veces), 3 de cada 4 no pasaron de 5,24 y 19 de cada 20, de 9,8: quedan 5 y 10 puntos; cada fecha con la misma del año anterior (704 veces), 3 de cada 4 no pasaron de 24,7 y 19 de cada 20, de 48,9: quedan 25 y 50 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura."
+ },
+ "uviclin-camas": {
+  "nombre": "Camas de vigilancia por dengue habilitadas (UVICLIN)",
+  "mira": "valor",
+  "unidad": "camas",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   170,
+   630
+  ],
+  "cambio": {
+   "dia": [
+    10,
+    60
+   ],
+   "semana": [
+    7,
+    25
+   ],
+   "mes": [
+    10,
+    100
+   ],
+   "ano": [
+    30,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Habilitar camas es una respuesta y también señal de que hacen falta. En 1081 días (1 ene 2024 a 29 dic 2026), 3 de cada 4 no pasaron de 170 y 19 de cada 20, de 632; redondeado, 170 y 630. Lo más alto fue 1087 (29 dic 2026).",
+  "pieCambio": "Se comparó cada día con el anterior (1074 veces), 3 de cada 4 no pasaron de 9,55 % y 19 de cada 20, de 58,3 %: quedan 10 y 60 %; cada semana con la anterior (1055 veces), 3 de cada 4 no pasaron de 6,92 % y 19 de cada 20, de 24,9 %: quedan 7 y 25 %; cada 4 semanas con las 4 anteriores (1039 veces), 3 de cada 4 no pasaron de 11 % y 19 de cada 20, de 113 %: quedan 10 y 100 %; cada fecha con la misma del año anterior (704 veces), 3 de cada 4 no pasaron de 34,3 % y 19 de cada 20, de 428 %: quedan 30 y 100 %. Con un límite nuestro: subir la mitad (50 %) siempre es medio y duplicarse (100 %) siempre es alto, aunque haya pasado seguido."
+ },
+ "camas-dengue-uci": {
+  "nombre": "Camas de UCI con pacientes de dengue",
+  "mira": "valor",
+  "unidad": "camas",
+  "periodo": "en un día",
+  "peor": "sube",
+  "base": "derivada",
+  "nivel": [
+   60,
+   120
+  ],
+  "cambio": {
+   "dia": [
+    15,
+    60
+   ],
+   "semana": [
+    15,
+    40
+   ],
+   "mes": [
+    30,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 0,
+  "pieNivel": "Cuenta nuestra a partir de otro dato. Son 5 % y 10 % de las camas de cuidados intensivos que informan: 171 libres con 85,3 % de ocupación son 171 ÷ 0,147 = 1163 camas; salen 58 y 116, redondeados. Los porcentajes son juicio nuestro. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "No tiene historia propia que comparar: usa los de «Camas ocupadas por dengue», que cuenta lo mismo o se mueve con él: día, 15 y 60 %; semana, 15 y 40 %; mes, 30 y 100 %; año, 50 y 100 %."
+ },
+ "medicinas": {
+  "nombre": "Alertas por falta de medicinas",
+  "mira": "valor",
+  "unidad": "notas",
+  "periodo": "en 30 días",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   5
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Cuenta notas de la Contraloría, no medicinas. La [ficha 30 del MINSA](https://hndac.gob.pe/wp-content/uploads/FICHA-30-DISPONIBILIDAD-DE-MEDICAMENTOS.pdf) mide otra cosa, la disponibilidad: pide 90 % y da por malo menos de 80 %. Con ese dato habría un corte oficial; con las notas es juicio nuestro. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 3 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 3) = 105 % y 1,96 × √(2 ÷ 3) = 160 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 notas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "defunciones-cambio": {
+  "nombre": "Muertes por toda causa frente al año pasado",
+  "mira": "valor",
+  "unidad": "%",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   7,
+   14
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Juicio nuestro. En los 12 meses anteriores el cambio fue de −5 % a 7 %: medio es pasar de lo más alto y alto, el doble. [EuroMOMO](https://euromomo.eu/how-it-works/frequently-asked-questions) usa la misma idea con la variación normal: 2 desviaciones es un exceso y 4, uno sustancial. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Hay un solo mes leído. En los 12 meses anteriores el cambio se movió en un rango de 12 puntos, de −5 % a 7 %: medio, 5, es algo menos de la mitad de ese rango y alto, 10, casi todo."
+ },
+ "defunciones-suben": {
+  "nombre": "Departamentos con alza inusual de muertes",
+  "mira": "valor",
+  "unidad": "departamentos",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   6,
+   13
+  ],
+  "cambio": {
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. En los 6 meses anteriores fueron de 0 a 5: medio es pasar de eso y alto, la mitad de los 25 departamentos. Contra la historia no se puede probar todavía: hay 1 mes de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 9 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 9) = 60,3 % y 1,96 × √(2 ÷ 9) = 92,4 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 departamentos, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "camas-uviclin-libres": {
+  "nombre": "Camas libres solo para dengue",
+  "mira": "valor",
+  "unidad": "camas",
+  "periodo": "en un día",
+  "peor": "baja",
+  "base": "historia",
+  "nivel": [
+   74,
+   60
+  ],
+  "cambio": {
+   "dia": [
+    10,
+    30
+   ],
+   "semana": [
+    5,
+    10
+   ],
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    30
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Lo malo es que baje. También baja cuando se cierran unidades: mírelo junto con la ocupación. En 380 días (7 set 2025 a 28 dic 2026), 3 de cada 4 no bajaron de 74 y 19 de cada 20, de 60; redondeado, 74 y 60. Lo más bajo fue 46 (2 nov 2025).",
+  "pieCambio": "Se comparó cada día con el anterior (377 veces), 3 de cada 4 no pasaron de 9,47 % y 19 de cada 20, de 31 %: quedan 10 y 30 %; cada semana con la anterior (359 veces), 3 de cada 4 no pasaron de 3,06 % y 19 de cada 20, de 10,5 %: quedan 5 y 10 %; cada 4 semanas con las 4 anteriores (287 veces), 3 de cada 4 no pasaron de 3,88 % y 19 de cada 20, de 9,1 %: quedan 5 y 10 %; cada fecha con la misma del año anterior (108 veces), 3 de cada 4 no pasaron de 5,82 % y 19 de cada 20, de 27,5 %: quedan 5 y 30 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Lo que cuenta es cuánto baja. Si antes había menos de 5 camas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "conflictos-activos": {
+  "nombre": "Conflictos sociales activos",
+  "mira": "valor",
+  "unidad": "conflictos",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   164,
+   168
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    10,
+    15
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Sale de los reportes [251](https://www.defensoria.gob.pe/wp-content/uploads/2025/02/Reporte-Mensual-de-Conflictos-Sociales-N-251-Enero-2025.pdf), [262](https://www.defensoria.gob.pe/wp-content/uploads/2026/01/Reporte-de-conflictos-sociales-n.%C2%BA-262-%E2%80%93-diciembre-2025.pdf) y [270](https://www.defensoria.gob.pe/wp-content/uploads/2026/09/Reporte-de-conflictos-sociales-n-270.pdf) de la Defensoría, mes a mes desde enero de 2024. En 32 meses (ene 2024 a ago 2026), 3 de cada 4 no pasaron de 164 y 19 de cada 20, de 168; redondeado, 164 y 168. Lo más alto fue 169 (ene 2024). Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada mes con el anterior (31 veces), 3 de cada 4 no pasaron de 1,2 % y 19 de cada 20, de 3,6 %: quedan 5 y 10 %; cada mes con el del año anterior (20 veces), 3 de cada 4 no pasaron de 9,52 % y 19 de cada 20, de 12,4 %: quedan 10 y 15 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más."
+ },
+ "protestas-mes": {
+  "nombre": "Protestas en el mes",
+  "mira": "valor",
+  "unidad": "protestas",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   249,
+   282
+  ],
+  "cambio": {
+   "mes": [
+    15,
+    40
+   ],
+   "ano": [
+    15,
+    50
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Sale de los reportes [251](https://www.defensoria.gob.pe/wp-content/uploads/2025/02/Reporte-Mensual-de-Conflictos-Sociales-N-251-Enero-2025.pdf), [262](https://www.defensoria.gob.pe/wp-content/uploads/2026/01/Reporte-de-conflictos-sociales-n.%C2%BA-262-%E2%80%93-diciembre-2025.pdf) y [270](https://www.defensoria.gob.pe/wp-content/uploads/2026/09/Reporte-de-conflictos-sociales-n-270.pdf) de la Defensoría, mes a mes desde enero de 2024. En 32 meses (ene 2024 a ago 2026), 3 de cada 4 no pasaron de 249 y 19 de cada 20, de 282; redondeado, 249 y 282. Lo más alto fue 312 (may 2024). Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada mes con el anterior (31 veces), 3 de cada 4 no pasaron de 13 % y 19 de cada 20, de 35,4 %: quedan 15 y 40 %; cada mes con el del año anterior (20 veces), 3 de cada 4 no pasaron de 13 % y 19 de cada 20, de 46,7 %: quedan 15 y 50 %. Es poca historia: puede moverse al juntar más."
+ },
+ "protestas": {
+  "nombre": "Notas sobre protestas o bloqueos",
+  "mira": "valor",
+  "unidad": "notas",
+  "periodo": "en 7 días",
+  "peor": "sube",
+  "base": "juicio",
+  "nivel": [
+   2,
+   5
+  ],
+  "cambio": {
+   "dia": [
+    50,
+    100
+   ],
+   "semana": [
+    50,
+    100
+   ],
+   "mes": [
+    50,
+    100
+   ],
+   "ano": [
+    50,
+    100
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Juicio nuestro. Cuenta notas de la Defensoría en 7 días, no protestas. Hay una sola lectura: es un punto de partida. Contra la historia no se puede probar todavía: hay 1 día de historia.",
+  "pieCambio": "Su historia todavía no alcanza para comparar cambios. Mientras tanto se usa lo que una cuenta de 1 cambia por pura casualidad de una lectura a otra (Poisson): 1,28 × √(2 ÷ 1) = 181 % y 1,96 × √(2 ÷ 1) = 277 %. Con el tope nuestro (subir la mitad ya es medio y duplicarse, alto), quedan 50 y 100 %. Vale para cualquier plazo hasta que haya 20 lecturas. Si antes había menos de 5 notas, se compara contra 5, para que una cifra chica no dé un porcentaje grande."
+ },
+ "conflictos": {
+  "nombre": "Conflictos sociales registrados",
+  "mira": "valor",
+  "unidad": "conflictos",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "historia",
+  "nivel": [
+   206,
+   210
+  ],
+  "cambio": {
+   "mes": [
+    5,
+    10
+   ],
+   "ano": [
+    5,
+    10
+   ]
+  },
+  "puntos": false,
+  "minimo": 5,
+  "pieNivel": "Calculado con su propia historia. Sale de los reportes [251](https://www.defensoria.gob.pe/wp-content/uploads/2025/02/Reporte-Mensual-de-Conflictos-Sociales-N-251-Enero-2025.pdf), [262](https://www.defensoria.gob.pe/wp-content/uploads/2026/01/Reporte-de-conflictos-sociales-n.%C2%BA-262-%E2%80%93-diciembre-2025.pdf) y [270](https://www.defensoria.gob.pe/wp-content/uploads/2026/09/Reporte-de-conflictos-sociales-n-270.pdf) de la Defensoría, mes a mes desde enero de 2024. Incluye los latentes, que no están ocurriendo: para decidir pesa más los activos. En 32 meses (ene 2024 a ago 2026), 3 de cada 4 no pasaron de 206 y 19 de cada 20, de 210; redondeado, 206 y 210. Lo más alto fue 214 (ene 2024). Es poca historia para darlo por firme.",
+  "pieCambio": "Se comparó cada mes con el anterior (31 veces), 3 de cada 4 no pasaron de 1,24 % y 19 de cada 20, de 2,35 %: quedan 5 y 10 %; cada mes con el del año anterior (20 veces), 3 de cada 4 no pasaron de 0 % y 19 de cada 20, de 4,14 %: quedan 5 y 10 %. Con un límite nuestro: por debajo de 5 % no se marca medio, ni alto por debajo de 10 %, aunque sea raro, porque no cambia una decisión. Es poca historia: puede moverse al juntar más."
+ },
+ "icen": {
+  "nombre": "Índice Costero El Niño (ICEN)",
+  "mira": "valor",
+  "unidad": "°C",
+  "periodo": "en un mes",
+  "peor": "sube",
+  "base": "oficial",
+  "nivel": [
+   1.31,
+   2.11
+  ],
+  "cambio": {
+   "mes": [
+    0.2,
+    0.5
+   ],
+   "ano": [
+    1,
+    4
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Corte oficial. Son categorías del ENFEN: más de 1,3 es El Niño moderado y más de 2,1, fuerte. Más de 3,5 es extraordinario. Contra la historia: en 154 meses (ene 2014 a oct 2026), 3 de cada 4 no pasaron de 0,88 y 19 de cada 20, de 2,6. Con esta propuesta, el nivel habría sido medio o alto en 19 de cada 100, y alto, en 10.",
+  "pieCambio": "Se comparó cada mes con el anterior (153 veces), 3 de cada 4 no pasaron de 0,23 y 19 de cada 20, de 0,61: quedan 0,2 y 0,5 puntos; cada mes con el del año anterior (142 veces), 3 de cada 4 no pasaron de 0,94 y 19 de cada 20, de 3,79: quedan 1 y 4 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura."
+ },
+ "nino12-semana": {
+  "nombre": "Mar frente a la costa norte, esta semana",
+  "mira": "valor",
+  "unidad": "°C",
+  "periodo": "en una semana",
+  "peor": "sube",
+  "base": "publicada",
+  "nivel": [
+   1.3,
+   2.1
+  ],
+  "cambio": {
+   "semana": [
+    0.2,
+    0.5
+   ],
+   "mes": [
+    0.3,
+    0.75
+   ],
+   "ano": [
+    1,
+    4
+   ]
+  },
+  "puntos": true,
+  "minimo": 0,
+  "pieNivel": "Apoyado en una fuente publicada. Son los números del ICEN, que es un promedio de tres meses; usarlos para una semana es juicio nuestro. Contra la historia: en 573 semanas (3 ene 2016 a 20 dic 2026), 3 de cada 4 no pasaron de 0,8 y 19 de cada 20, de 3,3. Con esta propuesta, el nivel habría sido medio o alto en 17 de cada 100, y alto, en 11.",
+  "pieCambio": "Se comparó cada semana con la anterior (572 veces), 3 de cada 4 no pasaron de 0,2 y 19 de cada 20, de 0,5: quedan 0,2 y 0,5 puntos; cada 4 semanas con las 4 anteriores (566 veces), 3 de cada 4 no pasaron de 0,35 y 19 de cada 20, de 0,82: quedan 0,3 y 0,75 puntos; cada fecha con la misma del año anterior (518 veces), 3 de cada 4 no pasaron de 1,09 y 19 de cada 20, de 4,17: quedan 1 y 4 puntos. En puntos y no en porcentaje, porque el dato ya es un porcentaje o una temperatura."
+ }
+}

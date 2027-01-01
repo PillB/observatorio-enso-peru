@@ -38,7 +38,7 @@ export const CERTEZA = { ocurre: '', aviso: 'Proy.', modelo: 'Proy.' };
 const corto = (x) => x.split(/ \(|: hay |; /)[0];
 const falta = (base, i) => { const motivo = i?.motivo || 'No llegó su fuente'; return { ...base, grande: 's/d', hay: false, extra: corto(motivo), motivo, rango: null, hora: i?.datosHasta || null }; };
 /** Lo último de un boletín que se atrasó. Se da con su fecha y su trama: a diferencia de un aviso, una cifra semanal sigue sirviendo. */
-const viejo = (base, grande, i) => ({ ...base, ...(base.linea && { breve: '(dato atrasado)' }), grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
+const viejo = (base, grande, i) => ({ ...base, ...(base.linea && { breve: `(${i.datosHasta ? `atrasado, ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}` : 'dato atrasado'})` }), grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
 const dado = (base, grande, extra, i, mas = {}) => ({ ...base, grande, hay: true, extra, rango: null, hora: i.datosHasta, quien: i.institucion, ...mas });
 
 /** Siempre cuenta lo mismo, naranja y rojo juntos, y dice cuántos son rojos: si contara solo el peor nivel del día, bajar de
@@ -60,11 +60,12 @@ function cuentaAntes(lista) {
   const con = lista.map((i) => ({ i, antes: rangoAntes(i) })).filter((x) => x.antes !== null);
   if (!con.length || con.length < CASI * lista.length) return null;
   const altos = (de) => con.filter((x) => de(x) >= 2).length;
-  return { delta: altos((x) => x.i.rango) - altos((x) => x.antes), i: con[0].i, subirEsPeor: true };
+  const antes = altos((x) => x.antes);
+  return { delta: altos((x) => x.i.rango) - antes, antes, i: con[0].i, subirEsPeor: true };
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
+const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'caudal-sullana': 'río Chira en Sullana', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
 export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 const masAlto = (l) => Math.max(-1, ...l.map((i) => i.rango ?? -1));
@@ -102,7 +103,8 @@ export function distritosDe(lista) {
 /** Un distrito que ayer tenía aviso y hoy no, ya no llega: no se sabe si estaba en naranja. Solo se compara si no falta ninguno. */
 function quebradasAntes(pais, son) {
   if (!pais.anterior || son.some((i) => i.familia !== 'aviso-quebradas') || son.filter((i) => i.anterior).length !== pais.anterior.valor) return null;
-  return { delta: porNivel(son).altos - son.filter((i) => rangoAntes(i) >= 2).length, i: pais, subirEsPeor: true };
+  const antes = son.filter((i) => rangoAntes(i) >= 2).length;
+  return { delta: porNivel(son).altos - antes, antes, i: pais, subirEsPeor: true };
 }
 function enQuebradas({ lista }) {
   const { son, que } = distritosDe(lista), pais = dePais(lista, 'quebradas-distritos');
@@ -163,14 +165,21 @@ function enAgua({ lista }) {
   return dado(base, fmtNumber(i.valor), que, i, { largo: aparte.largo && juntos(que, aparte.largo), cambio: desdeAntes(i), aparte });
 }
 
+const TARDE = 'las empresas registran tarde';
+/** Una copia se llama copia; un dato que solo venció dice su motivo. */
+const porQueNoEsDeHoy = (motivo) => (/^Copia/.test(motivo) ? 'es una copia' : corto(motivo || 'Dato atrasado'));
+/** Cuenta también los de días anteriores que siguen sin volver: con cero cortes nuevos, igual se dicen. */
+const sinRetorno = (abiertos) => (abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '');
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
 function enLuz({ lista }) {
   const i = dePais(lista, 'luz-cortes'), abiertos = dePais(lista, 'luz-abiertos');
-  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', linea: 'Cortes de luz', breve: 'en 24 h, al menos', corto: 'en 24 horas, al menos: las empresas registran tarde;', certeza: 'ocurre' };
+  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', corto: 'cortes de luz en 24 h', certeza: 'ocurre' };
   if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
   if (!i || i.valor === null) return falta(base, i || lista[0]);
-  if (!vivo(i)) return viejo(base, fmtNumber(i.valor), i);
-  return dado(base, fmtNumber(i.valor), abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '', i, { cambio: desdeAntes(i) });
+  const cifra = fmtNumber(i.valor);
+  if (!vivo(i)) return { ...viejo(base, cifra, i), extra: porQueNoEsDeHoy(i.motivo), largo: i.motivo, conDetalle: true };
+  const abiertosDice = sinRetorno(abiertos), corto = i.valor ? `${base.corto}, al menos` : 'cortes de luz registrados en 24 h';
+  return dado({ ...base, corto }, cifra, abiertosDice || (i.valor ? '' : 'las empresas registran tarde'), i, { largo: [abiertosDice, TARDE].filter(Boolean).join('; '), conDetalle: true, cambio: desdeAntes(i) });
 }
 
 function enVias({ lista }) {
@@ -208,7 +217,8 @@ function delAnio(base, id, lista) {
 const enMillones = (v) => (v < 1e6 ? [fmtNumber(v), ''] : [fmtNumber(v / 1e6, 1), 'millones de ']);
 /** «casos» o, en las diarreas, «episodios»: una persona puede tener varios en el año. */
 const CASOS = { dengue: 'casos de dengue', leptospirosis: 'casos de leptospirosis', diarreas: 'episodios de diarrea', neumonias: 'casos de neumonía', respiratorias: 'infecciones respiratorias en menores de 5' };
-const frenteALaAnterior = (v) => (v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' : 'bajó'} ${fmtNumber(Math.abs(v))} %`);
+/** Todo porcentaje de cambio lleva al lado contra qué se compara: «+8 %» solo se lee como contra ayer. */
+const frenteALaAnterior = (v) => `${v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' : 'bajó'} ${fmtNumber(Math.abs(v))} %`} (vs semana anterior)`;
 /** El cambio de una semana a la otra. En el dengue se llama distinto; en las demás, «…-cambio» es contra el año pasado y no sirve aquí. */
 const DE_SEMANA = { dengue: 'dengue-cambio' };
 function cambioDe(lista, id) { const i = dePais(lista, DE_SEMANA[id] || `${id}-se-cambio`); return i && vivo(i) ? i.valor : null; }
@@ -280,7 +290,7 @@ function enMedicinas({ lista }) {
 /** Cuánta comida llega al mercado mayorista de Lima frente a los mismos días de las cuatro semanas anteriores: lo único diario que se publica de abastecimiento. */
 function enAlimentos({ lista }) {
   const de = (familia) => lista.find((i) => i.familia === familia), i = de('mercado-total-cambio'), total = de('mercado-total');
-  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'en Lima', certeza: 'ocurre' };
+  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'en Lima vs. 4 sem. antes', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   return dado(base, `${i.valor > 0 ? '+' : i.valor < 0 ? '−' : ''}${fmtNumber(Math.abs(i.valor))} %`, i.nombre.replace(/^.*?(?=frente a)/, ''), i, { largo: juntos(total && vivo(total) && `${fmtNumber(total.valor)} toneladas`, i.nombre.replace(/^.*?(?=frente a)/, '')) });
 }
@@ -293,7 +303,7 @@ function enPapa({ lista }) {
   if (!vivo(i)) return viejo(base, cifra(i), i);
   if (!antes || !vivo(antes) || antes.valor === null) return dado(base, cifra(i), '', i);
   const v = Math.round(antes.valor);
-  return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} en 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
+  return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} vs. hace 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
 }
 
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
@@ -305,12 +315,13 @@ function tambienDe(lista, peligro, i) {
   const son = TAMBIEN.map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
   return son.length ? `${son.map(([v, uno, varios]) => n(v.valor, uno, varios)).join(', ')}, al menos` : '';
 }
-const enVictimas = (peligro) => (_, filas) => {
+const desdeCuando = ({ nombre }) => { const [, desde] = /desde el (\d\d\/\d\d)/.exec(nombre) || []; return desde && `COEN, desde el ${desde}`; };
+/** ``cuando``: de qué días es la cuenta. */
+export const enVictimas = (peligro, cuando = desdeCuando) => (_, filas) => {
   const lista = filas.flatMap((f) => f.lista), i = dePais(lista, `fallecidos-${peligro}`);
   if (!i || i.valor === null) return null;
-  const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
   const que = i.valor === 1 ? 'fallecido' : 'fallecidos', base = { id: `victimas-${peligro}`, que: `${que}, al menos`, lejos: `${que}, al menos`, certeza: 'ocurre', renglon: true, victimas: true };
-  const tambien = tambienDe(lista, peligro, i), extra = juntos(leFaltan(i), tambien, desde && `COEN, desde el ${desde}`);
+  const tambien = tambienDe(lista, peligro, i), extra = juntos(leFaltan(i), tambien, cuando(i));
   if (tambien) base.corto = `${que},`; // un solo «al menos», al final, para todos
   return vivo(i) ? dado(base, fmtNumber(i.valor), extra, i, { cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), extra };
 };

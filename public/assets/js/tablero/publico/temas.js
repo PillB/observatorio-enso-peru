@@ -3,10 +3,12 @@
 // lo que puede mostrar lo decide el servidor (functions/_lib/tablero-publico.js), que solo entrega fuentes públicas.
 import { html } from '../../lib/dom.js';
 import { HORAS_SIN_ROBOT } from '../afuera.js';
+import { alElegir, fechaHora, FUENTE_PRECIOS, LECTURA_PRECIOS, viejo } from '../combustibles.js';
 import { cortesDeAgua } from '../cortes.js';
 import { geografia } from '../cortes-geo.js';
+import { lecturas } from '../lecturas.js';
 import { afuera } from '../modelo1.js';
-import { detalleDimension } from '../pantalla1.js';
+import { detalleDimension, susPrecios } from '../pantalla1.js';
 import { chip, enlace, hora } from '../piezas.js';
 import { horasDesde } from '../tiempo.js';
 
@@ -17,12 +19,12 @@ const CADA = 5 * 60e3;
 
 /** Id en la dirección → tema del tablero y de qué instituciones sale. */
 export const TEMAS = {
-  agua: { tema: 'agua', fuentes: /^sunass/, nota: 'El retorno es el que anuncia la empresa: no confirma que el agua ya volvió.' },
+  agua: { tema: 'agua', fuentes: /^sunass/, nota: 'El retorno es el que anuncia la empresa.' },
   vias: { tema: 'transporte', fuentes: /^mtc/, nota: 'Solo la red vial nacional. Antes de viajar, confirme con el MTC o la SUTRAN.' },
-  combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Solo las emergencias que declara el MINEM. Un grifo sin combustible no figura aquí.' },
-  medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría, no todos los que tienen faltantes. Cada nota lleva su enlace.' },
+  combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Las emergencias son las que declara el MINEM.' },
+  medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría. Cada nota lleva su enlace.' },
   precios: { tema: 'alimentos', fuentes: /^(?:inei|midagri)/, nota: 'El alza por ciudad es de todos los precios, no solo de los alimentos. El ingreso es el del Gran Mercado Mayorista de Lima.' },
-  protestas: { tema: 'social', fuentes: /^defensoria/, nota: 'Conflictos y protestas que registra la Defensoría del Pueblo. El conteo por departamento es mensual.' },
+  protestas: { tema: 'social', fuentes: /^defensoria/, nota: 'Conflictos y protestas que registra la Defensoría del Pueblo. El conteo por departamento es mensual; los que abarcan varias regiones o todo el país van solo en el total de Perú.' },
 };
 const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };
@@ -44,17 +46,19 @@ function deCuando(f, ahora) {
 
 const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahora, generadoEn))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
+const dePrecios = (doc, ahora) => html`<li data-desde="1">${chip(...(viejo(doc, ahora) ? ['atrasado', 'Atrasado'] : ['conteo', 'Al día']))} ${enlace(FUENTE_PRECIOS, 'OSINERGMIN')}: Precios que declaran los grifos. Registros hasta: ${fechaHora(doc.registrosHasta, ahora)}; leído: ${fechaHora(doc.leidoEn, ahora)}</li>`;
+
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
   const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id)) ?? [];
-  if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>`;
+  if (!suyas.length) return html`<h2 class="te-dice">Sin dato: no llegó la lectura de este tema.</h2>${susPrecios(tema, ahora, vista)}`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
-    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
-    <p class="tb-nota">${nota}</p>
+    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota" data-desde="1">Color del tablero, no oficial.</p>` : ''}
+    <p class="tb-nota" data-desde="2">${nota}</p>
     <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
-    <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}</ul></section>`;
+    <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}${vista.precios ? dePrecios(vista.precios, ahora) : ''}</ul></section>`;
 }
 
 async function pide() {
@@ -83,11 +87,12 @@ function repone(caja, { boton, otro, abiertos }) {
 export async function montar(caja, { resto, anota }) {
   const id = caja.dataset.subpestana, { tema } = TEMAS[id];
   let doc = await pide(), pestana = PESTANAS.includes(resto) ? resto : 'resumen', falla = false, dibujado = null;
+  const precios = tema === 'combustible' ? lecturas({ lista: [LECTURA_PRECIOS], avisa: () => dibuja(), pide: (documento, signal) => fetch(new URL(documento, new URL('../../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }) }) : null;
   const limites = geografia({ avisa: () => dibuja() });
 
   function dibuja() {
     if (!caja.isConnected) return;
-    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos })}`);
+    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status" data-desde="1">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos, ...(precios && { precios: precios.doc('precios') }) })}`);
     if (nuevo === dibujado) return; // quien lee con teclado o con lector de pantalla no pierde su lugar
     const antes = enUso(caja);
     caja.innerHTML = dibujado = nuevo;
@@ -102,6 +107,7 @@ export async function montar(caja, { resto, anota }) {
 
   async function actualiza() {
     if (!caja.isConnected) { clearInterval(reloj); return; }
+    precios?.sigue(true);
     try { doc = await pide(); falla = false; } catch { falla = true; }
     dibuja();
     pideMapa();
@@ -116,7 +122,9 @@ export async function montar(caja, { resto, anota }) {
     dibuja();
     pideMapa();
   });
+  caja.addEventListener('change', (e) => alElegir(e, precios?.doc('precios')));
   dibuja();
   pideMapa();
+  precios?.sigue(true);
   const reloj = setInterval(actualiza, CADA);
 }

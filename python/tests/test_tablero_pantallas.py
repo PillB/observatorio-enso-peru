@@ -7,21 +7,19 @@ Los documentos son los ejemplos sintéticos del contrato, servidos por rutas de 
 from __future__ import annotations
 
 import copy
-import functools
-import http.server
 import importlib.util
 import json
 import os
 import re
 import subprocess
 import sys
-import threading
 import time
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
+import sitio_local
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from enso.tablero import externo
 from enso.tablero.ext_base import LIMA, Contexto, desde_iso, pedir_de
@@ -39,7 +37,7 @@ CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
 @pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-entrada.test.mjs", "tablero-temas.test.mjs", "tablero-cinco-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
-                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs", "tablero-no-se-pierde.test.mjs", "tablero-fuentes-raras.test.mjs"])
+                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs", "tablero-no-se-pierde.test.mjs", "tablero-fuentes-raras.test.mjs", "tablero-texto.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -53,18 +51,13 @@ def test_el_contrato_detecta_sus_danos():
 
 # --- En el navegador ----------------------------------------------------------------------------------------------
 
-class _Callado(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
 @pytest.fixture(scope="module")
 def sitio(request):
-    carpeta = request.config.getoption("--site-dir") or str(ROOT / "public")
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Callado, directory=str(Path(carpeta).resolve())))
-    threading.Thread(target=s.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{s.server_port}"
-    s.shutdown()
+    with sitio_local.sirve(request.config.getoption("--site-dir") or ROOT / "public") as url:
+        yield url
+
+
+API = "**/api/tablero/**"
 
 
 class Api:
@@ -73,8 +66,42 @@ class Api:
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
-        self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
+        self._pagina, self._falla = None, None
         self.falla_en: dict[str, int] = {}  # una sola ruta que falla, con su código
+
+    @property
+    def falla(self):
+        """«red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error."""
+        return self._falla
+
+    @falla.setter
+    def falla(self, cual):
+        """Cortar y colgar son de Playwright: su ruta se pone solo mientras hace falta (``sitio_local.py``)."""
+        if self._pagina:
+            antes, ahora = (x in ("red", "cuelga") for x in (self._falla, cual))
+            if ahora and not antes:
+                self._pagina.route(API, self.atiende)
+            elif antes and not ahora:
+                self._pagina.unroute(API, self.atiende)
+        self._falla = cual
+
+    def en(self, page, documentos: bool = True) -> None:
+        """Contesta desde el servidor de las pruebas a lo que pida el contexto de ``page``. Sin ``documentos``, solo la API."""
+        self._pagina = page
+        sitio_local.responde(page.context, self._contesta if documentos else self._solo_api)
+
+    def _solo_api(self, route) -> None:
+        if "/api/tablero/" in route.request.url:
+            self.atiende(route)
+
+    def _contesta(self, route) -> None:
+        camino = route.request.url.split("?")[0]
+        if "/api/tablero/" in camino:
+            self.atiende(route)
+        elif camino.endswith("/data/feed.json"):
+            route.fulfill(json=_avisos())  # el del sitio construido cambia con cada captura
+        elif re.search(r"/tablero/[^/]+/[^/]+\.json$", camino):
+            documentos_publicos(route)
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
@@ -158,10 +185,10 @@ def abre(browser, sitio, request):
         page.on("request", page.pendientes.add)
         for fin in ("requestfinished", "requestfailed"):
             page.on(fin, page.pendientes.discard)
+        # De un error la página no lee el cuerpo, y sin leerlo Chromium no lo da por terminado: con que haya contestado, basta.
+        page.on("response", lambda r: page.pendientes.discard(r.request) if r.status >= 400 else None)
         page.clock.install(time=ahora)
-        page.route("**/api/tablero/**", api.atiende)
-        page.route("**/tablero/*/*.json", documentos_publicos)
-        page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos()))  # el del sitio construido cambia con cada captura
+        api.en(page)
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
@@ -426,7 +453,8 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     docs["externo"]["indicadores"].append(rio | {"id": "rio-estacion:ejemplo"})  # sin estaciones su número diría «s/d», y el tema, «Incompleto»
     pais = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}
     umbral = rio | {"id": "rio-umbral:PE", "ambito": pais, "nivel": None, "valor": 0, "denominador": 126}  # tiene corte: si no llega, tampoco se sabe
-    docs["externo"]["indicadores"].append(umbral)
+    chira = umbral | {"id": "caudal-maximo:PECHP-SULLANA", "ambito": {"nivel": "estacion", "codigo": "PECHP-SULLANA", "nombre": "Río Chira, Sullana (Piura)"}, "denominador": None, "unidad": "m3/s", "valor": 900}
+    docs["externo"]["indicadores"] += [umbral, chira]  # el Chira también tiene corte
     docs["externo"]["indicadores"] += _lluvia_en_calma(docs)
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
@@ -470,7 +498,7 @@ def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
 @pytest.mark.browser
 @pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "reabre el mié 6", "600", "Agencia de ejemplo 1"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
                                         ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
-                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
+                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["no una lista oficial", "7. Aniegos"])])
 def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
     docs = copy.deepcopy(EJEMPLOS)
     next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")["vence"] = "2027-01-03"
@@ -545,6 +573,34 @@ def test_el_detalle_de_agua_tiene_resumen_y_mapa(abre, ancho, alto):
     assert page.locator(".tb-horario tbody tr").count() == 4
     assert page.evaluate("document.activeElement.dataset.agua") == "mapa"
     assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def _cerro_azul() -> dict:
+    """Los dos registros de Cerro Azul de diciembre de 2026, corridos a la hora de esta prueba: van 701 horas y faltan 148."""
+    docs, inicio, medio, fin = _cortes(), *(AHORA + timedelta(hours=h) for h in (-701, -360, 148))
+    largo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "corte-imprevisto:150103")
+    dia = lambda t: f"{t.astimezone(LIMA):%d/%m %H:%M}"  # noqa: E731
+    largo |= {"nombre": largo["nombre"].replace(f"{AHORA.astimezone(LIMA):%d/%m} 23:55", dia(fin)), "datosHasta": f"{medio.astimezone(timezone.utc):%Y-%m-%dT%H:%M:%SZ}",
+              "ambito": {"nivel": "distrito", "codigo": "150504", "nombre": "Cerro Azul (Cañete, Lima)"}, "nivel": {**largo["nivel"], "texto": f"849 horas seguidas, del {dia(inicio)} al {dia(fin)} en 2 registros"}}
+    return docs
+
+
+def _cabe(page) -> bool:
+    return page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_corte_mas_largo_se_explica_entero_en_la_portatil_y_en_el_telefono(abre, ancho, alto):
+    page, _ = abre(_cerro_azul(), "#/detalle/agua", ancho=ancho, alto=alto)
+    dato = page.locator(".tb-dato", has_text="el más largo")
+    dice = " ".join(dato.inner_text().split())
+    assert dice.startswith("35 días en Cerro Azul, del ") and dice.endswith("van 29 días y faltan 6 días, según lo anunciado; junta 2 registros seguidos de la misma zona")
+    assert dato.evaluate("(e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1"), "se lee entero"
+    assert _cabe(page)
+    page.click("[data-agua=mapa]")
+    assert "en 2 registros seguidos de la misma zona" in page.locator("[data-id='corte-imprevisto:150103']").inner_text()
+    assert _cabe(page)
 
 
 def _vias() -> dict:
@@ -666,7 +722,7 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
     page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
-    assert tarjeta.locator(".tb-en-linea [data-lista=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -703,8 +759,8 @@ DESBORDES = """() => {
   for (const panel of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-panel, .tb-cab')) {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
-      const r = e.getBoundingClientRect();
-      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+      const r = e.getBoundingClientRect(), corre = e.parentElement.closest('.tb-corre') || e.closest('.tb-desvios'); // la lista que se corre y el mapa tapan lo que les sobra
+      if (r.width && (!corre && (r.bottom > p.bottom + 1 || r.right > p.right + 1) || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }
@@ -973,7 +1029,7 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
-    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
+    assert "Km de vía" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
@@ -990,7 +1046,7 @@ def _con_lluvia_corregida() -> dict:
 def test_lo_que_viene_cabe_con_la_lluvia_corregida(abre, request, letra, ancho, alto):
     """Corregida, el número cambia de nombre («con 40 % o más de lluvia fuerte») y es más largo."""
     page, _ = abre(_con_lluvia_corregida(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert re.search(r"ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
+    assert re.search(r"Ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1172,7 +1228,7 @@ def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(
     page.reload()
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
-    assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
+    assert "No se pudieron leer los avisos oficiales" in page.locator("#detalle").inner_text()
     assert page.locator("[aria-labelledby=t-afuera] [data-tema]").count() == 5
 
 

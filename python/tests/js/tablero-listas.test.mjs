@@ -203,10 +203,10 @@ test('fuentes: la que se queda atrás de sus pares, vence en otro plazo o tiene 
 
 test('fuentes: la que vence con la pantalla abierta lo dice, y un robot callado también', () => {
   const dice = (h) => texto(detalleFuentes(DOCS.externo, AHORA + h * 3600e3));
-  assert.doesNotMatch(dice(0), /Venció después|nuestro robot/);
+  assert.doesNotMatch(dice(0), /Venció después|no llegaron datos nuevos/);
   assert.match(dice(2.5), /Umbrales de precipitación por estación Venció después de nuestra última lectura, 07:06/);
-  assert.doesNotMatch(dice(2.5), /nuestro robot/);
-  assert.match(dice(3), /nuestro robot no trajo datos nuevos/); // el documento es de las 07:06 y AHORA son las 07:10
+  assert.doesNotMatch(dice(2.5), /no llegaron datos nuevos/);
+  assert.match(dice(3), /Desde entonces no llegaron datos nuevos/); // el documento es de las 07:06 y AHORA son las 07:10
 });
 
 test('fuentes: la que llega sin ninguna fecha dice «Sin dato», no que venció', () => {
@@ -243,7 +243,7 @@ test('lo que hay que verificar se cuenta al pie de la pantalla, abre la lista en
 });
 
 test('una ventana con datos inventados dice cuáles', () => {
-  const d = { open: true, querySelector: () => ({ focus() {} }) };
+  const d = { open: true, dataset: {}, querySelector: () => ({ focus() {} }) };
   abrirDetalle(d, 'Lluvia', '', { interno: true, prospectiva: false });
   assert.match(texto(d.innerHTML), /Lluvia Frente interno: datos de ejemplo Cerrar/);
   abrirDetalle(d, 'Lluvia', '', { interno: false, prospectiva: false });

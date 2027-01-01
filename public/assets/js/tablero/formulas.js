@@ -5,13 +5,13 @@
 // falta se cuenta y se dice; y el resultado no lleva color, porque un nivel solo lo pone una institución.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { enSoles, semanaDe, sonPocos } from './cifras.js';
+import { enSoles, mesDe, semanaDe, sonPocos, comoSeVe } from './cifras.js';
 import { suelto } from './donde.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { medidaDe, SACA } from './medidas.js';
 import { CASOS_MINIMOS } from './modelo1.js';
 import { conCuantos, alPais, cerrada, contraElAno, crecimiento, desdeInicio, hastaDe, quizasLlega, SEMANAS, serieDe, sinElPais, sumaSeries, TEMPORADA } from './serie.js';
-import { desdeAntes } from './temas.js';
+import { cambioElegido, medidaSemanal } from './tendencia-indicador.js';
 import { fechaCorta } from './tiempo.js';
 
 const NIVELES = { 1: 'amarillo o más alto', 2: 'naranja o rojo', 3: 'rojo' };
@@ -87,7 +87,15 @@ export function revisaFormula(x) {
 
 /** Las filas parten lo reciente y lo antiguo; una cifra mensual cae en lo segundo y sigue siendo la última publicada. */
 const DE_SALUD = ['salud', 'enfermedades']; // una enfermedad puede cambiar de fila, y su número no debe perderse por eso
-const deFila = (id, filas) => filas.filter((x) => (DE_SALUD.includes(id) ? DE_SALUD : [id]).includes(x.id)).flatMap((f) => [...f.lista, ...(f.antiguos || [])]);
+/** Cada carga pregunta lo mismo cientos de veces. Se guarda por la lista que llega: con otro documento, son otras filas y se arma de nuevo. */
+const YA = new WeakMap();
+const juntas = (id, filas) => filas.filter((x) => (DE_SALUD.includes(id) ? DE_SALUD : [id]).includes(x.id)).flatMap((f) => [...f.lista, ...(f.antiguos || [])]);
+function deFila(id, filas) {
+  if (!YA.has(filas)) YA.set(filas, new Map());
+  const de = YA.get(filas);
+  if (!de.has(id)) de.set(id, juntas(id, filas));
+  return de.get(id);
+}
 const delPais = (lista, familia, sitio = 'PE') => lista.find((i) => i.familia === familia && i.ambito.codigo === sitio) || null;
 const deptosDe = (lista, familia) => lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento');
 const dep = (i) => i.ambito.codigo.slice(0, 2);
@@ -206,7 +214,7 @@ export function condicionDe(m, { op, limite }) {
   return ['porcentaje', 'precio'].includes(m.tipo) ? `con ${m.que} de ${cifraDe(m, limite)} ${borde}` : `con ${cifraDe(m, limite)} ${borde} ${m.que}`;
 }
 /** Se compara la cifra que se ve, con un decimal, igual que en los cortes del semáforo: «90 %» contado como menos de 90 parecería un error. */
-export const comoSeVe = (v) => Math.sign(v) * Math.round(Math.abs(v) * 10 + 1e-9) / 10;
+export { comoSeVe };
 const llega = ({ op, limite }, v) => (op === 'min' ? comoSeVe(v) >= limite : comoSeVe(v) <= limite);
 const cumple = (m, f) => (i) => llega(f, valorDe(m, i));
 
@@ -359,11 +367,13 @@ const CABE = 60;
 const sinDato = (comun, que, falta, corto = 'su fuente no tiene el dato') => ({ ...comun, que, grande: 's/d', hay: false, extra: falta.length > CABE ? corto : falta, motivo: falta, hora: null, quien: '', usa: [], donde: SIN_LUGARES });
 /** Una cifra semanal lleva sus días en vez de la fecha del boletín, que llega hasta una semana que todavía se completa. */
 const semana = (usa) => semanaDe(usa[0].nombre);
+/** De cuándo es: su semana o su mes. Sin eso, 183 conflictos de noviembre pasaban por los de hoy. */
+const deCuando = (usa) => semana(usa) || mesDe(usa[0].nombre);
 const comunDe = (id, m) => ({ id, certeza: m.certeza, boletin: Boolean(m.boletin), rango: null, elegido: true });
 
 // --- Dónde está lo que cuenta ---------------------------------------------------------------------------------------------
 
-const SOLO_PAIS = 'La fuente solo da el total del país: no se sabe en qué departamentos.';
+const SOLO_PAIS = 'La fuente solo da el total del país: no se sabe en qué departamentos.', UN_SITIO = 'Se mide en un solo lugar: el que dice su nombre.';
 const CUENTA_LUGARES = ['contar', 'parte', 'crecen'];
 /** Un lugar de la lista. Si la fórmula cuenta lugares, cada uno vale uno; si suma, vale lo suyo. Un porcentaje o una tasa no se suman. */
 function enLista(m, i, porValor) {
@@ -380,11 +390,12 @@ const enOrden = (m, signo, son, porValor) => son.filter((i) => !porValor || i.va
   .sort((a, b) => signo * ((valorDe(m, b) ?? 0) - (valorDe(m, a) ?? 0))).map((i) => enLista(m, i, porValor));
 /** Las fórmulas cuyo total sale de sumar sus lugares: solo esas dicen cuánto pone cada departamento. */
 const REPARTEN = ['listo', 'total', 'contar'];
+const sinDeptos = (m) => (m.sitio ? UN_SITIO : SOLO_PAIS);
 /** Los lugares de un número, para su lista, sus pines y sus departamentos (donde.js). ``van``: los que cumplen, o todos. */
 function dondeEsta(m, { formula = 'listo' }, van) {
   const cuenta = CUENTA_LUGARES.includes(formula), porValor = !cuenta && m.tipo === 'conteo';
   const base = { capa: m.capa, nota: m.nota || '', porValor, cuenta: formula === 'contar', ...(!cuenta && { que: m.que }) };
-  if (!m.lugar) return { ...base, lugares: [], vacio: SOLO_PAIS, reparte: false };
+  if (!m.lugar) return { ...base, lugares: [], vacio: sinDeptos(m), reparte: false };
   const lugares = enOrden(m, formula === 'minimo' ? -1 : 1, van, porValor);
   return { ...base, lugares, vacio: cuenta ? 'No hay ninguno en lo que se leyó.' : 'Ningún lugar trae el dato.', reparte: REPARTEN.includes(formula) && (base.cuenta || porValor) };
 }
@@ -394,7 +405,7 @@ const SIN_LUGARES = { capa: null, nota: '', porValor: false, cuenta: false, luga
 export function calcula(f, filas) {
   const m = medidaDe(f.medida), comun = { ...comunDe(f.id, m), formula: f }, con = base(m, f, filas), r = con.falta === undefined ? CUENTAS[f.formula](m, f, con, filas) : con;
   if (r.falta !== undefined) return sinDato(comun, tituloDe(f), r.falta, r.corto);
-  const extra = junta([f.donde.length && `en ${hastaTres(nombres(f.donde))}`, r.extra, cobertura(m, r, con.esperan), r.sinSemana ? '' : junta([semana(r.usa), r.usa.some(puedeSubir) && PUEDE_SUBIR]), con.viejo && 'dato atrasado']);
+  const extra = junta([f.donde.length && `en ${hastaTres(nombres(f.donde))}`, r.extra, cobertura(m, r, con.esperan), r.sinSemana ? '' : junta([deCuando(r.usa), r.usa.some(puedeSubir) && PUEDE_SUBIR]), con.viejo && 'dato atrasado']);
   return { ...comun, ...r, donde: dondeEsta(m, f, r.van || todosLos(m, f.donde, filas)), hay: true, viejo: con.viejo, extra, deSemana: Boolean(semana(r.usa)), hora: masVieja(r.usa), quien: [...new Set(r.usa.map((i) => i.institucion))].join(', ') };
 }
 
@@ -404,8 +415,8 @@ export function listo(m, filas) {
   if (con.falta !== undefined) return sinDato(comun, m.que, con.falta);
   const [pais] = con.son, v = valorDe(m, pais), de = m.parte && pais.denominador !== null ? `de ${fmtNumber(pais.denominador, 1)}` : '';
   if (v === null) return sinDato(comun, m.que, 'La fuente no dio el total');
-  const cambio = comparaAyer(m) ? desdeAntes(pais, !m.mejora) : null; // un acumulado del año siempre sube: no es que empeore
-  return { ...comun, valor: v, grande: cifraDe(m, v), que: m.que, cambio, hay: true, viejo: con.viejo, extra: junta([de, semana(con.son), puedeSubir(pais) && PUEDE_SUBIR, con.viejo && 'dato atrasado']), deSemana: Boolean(semana(con.son)), hora: pais.datosHasta, quien: pais.institucion, usa: [pais], donde: dondeEsta(m, {}, todosLos(m, [], filas)) };
+  const semanal = medidaSemanal(m), cambio = cambioElegido(m, pais, semanal && indicadorDe(semanal, 'PE', filas));
+  return { ...comun, valor: v, grande: cifraDe(m, v), que: m.que, cambio, hay: true, viejo: con.viejo, extra: junta([de, deCuando(con.son), puedeSubir(pais) && PUEDE_SUBIR, con.viejo && 'dato atrasado']), deSemana: Boolean(semana(con.son)), hora: pais.datosHasta, quien: pais.institucion, usa: [pais], donde: dondeEsta(m, {}, todosLos(m, [], filas)) };
 }
 
 // --- Cómo se dice una fórmula -----------------------------------------------------------------------------------------------

@@ -17,7 +17,9 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
-| «Cómo amaneció» | Elegir hasta cuatro números por tema, solo de los de ese tema | «Personalizar», «Indicadores» |
+| «Cómo amaneció» | Elegir hasta seis números por tema, solo de los de ese tema, o dejar menos; queda al menos uno ([quitar](../rondas/2026-12-31-quitar-numeros-de-un-tema.md), [agregar](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Indicadores»; para quitar uno, su botón «Quitar»; para agregar, el último puesto |
+| «Cómo amaneció» | Elegir cuánto texto lleva cada número, de «Esencial» (cifra, título y variación) a «Con detalle»; de siempre, «Completo» ([ronda](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Cuánto texto» |
+| Todo el Tablero | Ese mismo nivel vale en cada página, mapa, gráfico y ventana ([ronda](../rondas/2027-01-01-cuanto-texto-en-todo.md)) | «Personalizar», «Cuánto texto»; donde no hay «Personalizar», el control de arriba. En una ventana, «Ver todo el texto» |
 | «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 | «Cómo amaneció» | Elegir cómo se calcula el color de cada tema y cuánto cuenta cada indicador | «Personalizar», «Color de cada tema» |
 
@@ -86,7 +88,7 @@ en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es
 franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
 
 **Para cambiar un corte** se cambia `cortes-gravedad.js`, y nada más. Ahí está el formato. Hoy son una propuesta, y la pantalla lo dice; al acordarlos se pone
-`estado: 'acordado'`. El cambio se ve cuando se publica el sitio.
+`estado: 'acordado'`. El del Chira en Sullana ya lo aceptó el equipo, pero con pocos datos: va con `estado: 'provisional'` y la pantalla lo dice. El cambio se ve cuando se publica el sitio.
 
 - Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar ámbar o rojo, o si el indicador no tiene corte. Si el ámbar ya se cumple y solo falta saber si es rojo, sale en ámbar y dice que podría ser rojo.
 - Lo que tiene corte y no llegó cuenta como dato que falta, aunque la fuente no lo haya mencionado: su tema no puede quedar en verde.
@@ -108,7 +110,11 @@ vista de antes. Con el periodo cambian el número, su variación (cantidad y por
 
 - **Lo que se suma.** Casos y muertes por semana, y hechos que empezaron: cortes de agua, cortes de luz, tramos de vía que se cerraron o que dañó un huaico. Cada hecho cuenta una vez, el día en que empezó, aunque dure varios.
 - **Lo que se promedia.** Camas, precios y alimentos por día: sumar las camas de cada día contaría la misma cama muchas veces.
-- **Lo que queda como hoy.** Avisos oficiales, ríos, lluvia, lagunas, medicinas y lo del COEN: o no se suman, o su fuente no da la historia. Un aviso oficial nunca cambia de color.
+- **Lo que ya viene contado.** Lo del COEN (fallecidos, desaparecidos, viviendas, damnificados y afectados), por el día en que ocurrió cada emergencia, y los lugares con falta de medicinas. Son mínimos y no llevan variación.
+- **Lo que el robot anota cada día.** Ríos y avisos de huaico: cuántos lugares distintos llegaron a naranja o a rojo en el periodo, y desde qué día se sabe.
+- **Lo que queda como hoy.** Lo que no se suma, o su fuente no da la historia; también los ríos y los avisos de huaico, mientras el documento no traiga lo anotado. En la tarjeta va con «Hoy» delante, y su ventana dice por qué. Un aviso oficial nunca cambia de color.
+- **El mapa.** El de una enfermedad cuenta el periodo; con «Hoy», la última semana completa. Un número puesto en el mapa reparte lo del periodo entre los departamentos. Si no se sabe cómo se reparte, el mapa y la lista muestran
+  lo de hoy y lo dicen: «camas libres, hoy». El color de fondo de un aviso o de un servicio es siempre el de hoy, y el título y la leyenda lo dicen.
 - **Contra qué se compara.** Desde noviembre, contra las mismas semanas del año pasado. El mes y la semana, contra el tramo anterior igual de largo. Las semanas que todavía pueden subir entran en el total y no en la variación ni en el color: por eso dice «al 12 dic».
 - **Si la historia empieza después**, dice desde cuándo: «desde 20 dic». Sin tramo para comparar no hay variación.
 - **El color** usa los cortes de `cortes-periodo.js`, que son una propuesta. Una medida sin corte para ese periodo conserva el color de hoy, y su explicación lo dice.
@@ -145,12 +151,13 @@ Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integr
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
 | `pantallas-suyas.js` | Lo propio de una subpestaña que declara sus secciones: qué se guarda, cómo se revisa y qué no se puede quitar |
+| `mandos-suyos.js` | Los indicadores, las fórmulas y la forma de comparar de una subpestaña, en su ventana ([cómo se usa](subpestanas.md#con-periodo-indicadores-y-fórmulas)) |
 | `pantalla-suya.js` | Esa vista en la página: la ordena, la pliega, la ensancha, y su ventana |
 | `ventana-piezas.js` | Las piezas que comparten las dos ventanas |
 | `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true,"efectos":["brillo","mapa"]}`.
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true,"texto":3,"efectos":["brillo","mapa"]}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.

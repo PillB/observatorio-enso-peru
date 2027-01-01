@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -113,7 +114,7 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     expect(barra).to_contain_text("Diseño 1 de 6")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     page.keyboard.press("Enter")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-cabe tb-con-desglose")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     assert _guardada(page) is None
     page.get_by_role("button", name="Volver al mío").click()
@@ -123,7 +124,7 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     page.get_by_role("button", name="Quedarme con este").click()
     expect(barra).to_have_count(0)
     page.reload()
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe")
     expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
 
 
@@ -253,7 +254,7 @@ def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):
     expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     assert page.evaluate(NUMEROS) == de_siempre
     page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe tb-con-propios tb-con-suyos")
     _en_sala(page)
     expect(page.locator(".tb-mia")).to_have_count(0)
 
@@ -304,6 +305,69 @@ def test_cambiar_un_numero_no_borra_otro_si_la_lista_cambio_en_otra_pestana(abre
     assert _guardada(page)["numeros"]["servicios"] == ["combustible", "agua-imprevistos"]
 
 
+def _de_enfermedades(page) -> list[str]:
+    """Los números que se leen en la tarjeta, en su orden."""
+    return page.locator(".tb-tema:has([data-tema='enfermedades']) [data-kpi]").evaluate_all("(l) => l.map((e) => e.dataset.kpi)")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (320, 640)])
+def test_con_quitar_enfermedades_queda_con_dos_claves(abre, dia_real, ancho, alto):  # noqa: F811
+    """El pedido del 31 de diciembre: se podía cambiar un número y no se hallaba cómo quitarlo. Con el teclado, sin perder el lugar."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    van = _de_enfermedades(page)
+    assert len(van) == 4
+    ventana = _abre_ventana(page)
+    botones = ventana.locator("[data-saca^='enfermedades:']")
+    expect(botones).to_have_count(4)
+    for quedan in (3, 2):
+        botones.nth(1).focus()
+        page.keyboard.press("Enter")
+        expect(botones).to_have_count(quedan)
+        expect(botones.nth(1)).to_be_focused()
+    page.clock.run_for(600)
+    expect(ventana.get_by_role("status")).to_have_text("Enfermedades: se quitó. Quedan 2 números.")
+    caja, lista = botones.first.bounding_box(), ventana.locator("[data-numero='enfermedades:0']").bounding_box()
+    assert caja["x"] >= lista["x"] + lista["width"] and caja["x"] + caja["width"] <= ancho and lista["width"] >= 120, "ni encimado, ni cortado, ni sin sitio para leer"
+    ventana.get_by_role("button", name="Listo").click()
+    assert _de_enfermedades(page) == [van[0], van[3]]
+    page.reload()
+    page.wait_for_selector("[data-kpi]")
+    assert _de_enfermedades(page) == [van[0], van[3]], "sigue así al volver"
+    page.locator("[data-tema='enfermedades']").first.click()
+    expect(page.locator("#detalle")).to_contain_text("leptospirosis")
+
+
+@pytest.mark.browser
+def test_el_ultimo_numero_no_se_quita_y_dice_por_que_y_deshacer_los_devuelve(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    van, ventana = _de_enfermedades(page), _abre_ventana(page)
+    botones = ventana.locator("[data-saca^='enfermedades:']")
+    for _i in range(3):
+        botones.last.click()
+    expect(botones).to_have_count(1)
+    expect(botones).to_have_attribute("aria-disabled", "true")
+    botones.click(force=True)  # aria-disabled no impide tocarlo: tiene que explicarse
+    page.clock.run_for(600)
+    expect(ventana.get_by_role("status")).to_have_text("Enfermedades: no se quitó. Siempre queda al menos un número.")
+    assert _de_enfermedades(page) == van[:1]
+    ventana.get_by_role("button", name="Deshacer estos cambios").click()
+    assert _de_enfermedades(page) == van and _guardada(page)["numeros"] == {}
+
+
+@pytest.mark.browser
+def test_quitar_uno_que_otra_pestana_ya_quito_no_se_lleva_a_su_vecino(abre):  # noqa: F811
+    page, _ = abre()
+    _pon(page, _vista(numeros={"servicios": ["agua", "transporte", "agua-imprevistos"]}))
+    ventana = _abre_ventana(page)
+    page.evaluate("""() => { const k = Object.keys(localStorage).find((x) => (localStorage.getItem(x) || '').includes('"numeros"'));
+      const v = JSON.parse(localStorage.getItem(k)); v.numeros.servicios = ['transporte', 'agua-imprevistos']; localStorage.setItem(k, JSON.stringify(v)); }""")
+    ventana.locator("[data-saca='servicios:agua']").click()
+    page.clock.run_for(600)
+    assert _guardada(page)["numeros"]["servicios"] == ["transporte", "agua-imprevistos"]
+    expect(ventana.get_by_role("status")).to_contain_text("ya no estaba: lo cambió otra pestaña")
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(683, 384), (320, 640), (844, 390)])
 def test_el_calculo_de_un_tema_se_lee_entero_en_una_ventana_baja(abre, dia_real, ancho, alto):  # noqa: F811
@@ -349,3 +413,47 @@ def test_con_los_temas_arriba_la_cifra_no_pisa_su_texto(abre, dia_real, diseno):
     pisan = page.evaluate("""() => [...document.querySelectorAll('.tb-kpi:not(.tb-kpi-r) .tb-num')].filter((n) => n.offsetHeight).flatMap((n) => { const b = n.querySelector(':scope > b').getBoundingClientRect(), s = n.querySelector(':scope > span:last-child').getBoundingClientRect();
       return Math.abs(b.left - s.left) > 1.5 || s.top < b.bottom - parseFloat(getComputedStyle(n.querySelector(':scope > b')).paddingBottom) + 1 ? [[n.innerText.slice(0, 40), b.left, s.left, b.bottom, s.top]] : []; })""")
     assert page.locator(".tb-kpi").count() >= 5 and pisan == [], str(pisan)
+
+
+def test_tendencias_con_node():
+    archivo = Path(__file__).parent / "js" / "tablero-tendencia-indicador.test.mjs"
+    r = subprocess.run([_need_node(), "--test", str(archivo)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre, monkeypatch, ancho, alto):
+    import gzip
+    from datetime import datetime, timezone
+    from test_tablero_pantallas import asentada, CABECERAS
+
+    # La aplicación usa el reloj del servidor de la API, no solo el del navegador.
+    monkeypatch.setitem(CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
+    p = Path(__file__).parent / "fixtures/tablero/periodo/externo-20261229.json.gz"
+    docs = {**_lleno(), "externo": json.loads(gzip.decompress(p.read_bytes()))}
+    page, _ = abre(docs, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc), ancho=ancho, alto=alto)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-numero='sanitario:0']").select_option("camas-uci-ocupacion")
+    # La vista se actualiza detrás de la ventana; no se inserta un resultado falso.
+    bloque = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-uci-ocupacion'])")
+    expect(bloque.locator(".tb-giro-cifra")).to_contain_text(re.compile(r"puntos \(vs mismo día, semana anterior"))
+    expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
+    expect(bloque.locator(".tb-pronostico-num")).to_have_attribute("title", re.compile("el método que menos se equivocó"))
+    ventana.get_by_role("button", name="Listo").click()
+    expect(bloque.locator(".tb-pronostico-num")).to_be_visible()
+    page.reload()
+    asentada(page)  # con la CI cargada, volver a leer todo pasó de los 5 s que espera ``expect``
+    expect(bloque.locator(".tb-giro-cifra")).to_contain_text(re.compile(r"puntos \(vs mismo día, semana anterior"))
+    expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
+    bloque.locator(".tb-i").click()
+    detalle = page.locator("#detalle .tb-pronostico-detalle")
+    expect(detalle).to_contain_text("el método que menos se equivocó")
+    expect(detalle).to_contain_text("Próx. sem. ≈")
+    page.keyboard.press("Escape")
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-numero='sanitario:0']").select_option("camas-dengue-uci")
+    ventana.get_by_role("button", name="Listo").click()
+    sin = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-dengue-uci']) .tb-pronostico-num")
+    expect(sin).to_have_text("Pronóstico: aún faltan datos")
+    expect(sin).to_be_visible()

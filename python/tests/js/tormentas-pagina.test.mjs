@@ -74,7 +74,7 @@ describe('vigencia', () => {
     assert.equal(vigencia(d, A('20:45')).clase, 'normal');
     assert.equal(vigencia(d, A('20:46')).clase, 'demora');
     assert.deepEqual([vigencia(d, A('21:30') - 1000).vale, vigencia(d, A('21:30')).vale], [true, false]);
-    assert.match(vigencia(d, A('21:30')).texto, /Sin datos desde las 15:00 del jue 24\. No se sabe si hay tormentas/);
+    assert.match(vigencia(d, A('21:30')).texto, /Sin datos desde las 15:00 del jue 24\. Mire los avisos/);
   });
 
   it('si la hora en que vence no se puede leer, no vale: no se sabe hasta cuándo servía', () => {
@@ -84,7 +84,7 @@ describe('vigencia', () => {
   it('sin documento no dice que no hay tormentas', () => {
     const v = vigencia(null, A('20:00'));
     assert.equal(v.vale, false);
-    assert.match(v.texto, /No se sabe si hay tormentas/);
+    assert.match(v.texto, /^Sin pronóstico por ahora/);
   });
 
   it('con el reloj del equipo atrasado no se llama «ahora» a otra hora', () => {
@@ -180,6 +180,15 @@ describe('resumen y tarjeta', () => {
     assert.equal(faltantes(doc()), '');
   });
 
+  it('si ninguna copia dio la corrida que tocaba, dice cuál se usa y no la muestra como la de ahora', () => {
+    const con = (...ambiente) => faltantes(doc([0, 0, 0, 0], { ambiente }));
+    const gfs = { fuente: 'NOAA, GFS', corrida: T('12:00'), copia: 'Google' }, sin = { fuente: 'ECMWF, IFS', corrida: null, tocaba: T('06:00') };
+    assert.equal(con({ ...gfs, tocaba: T('18:00') }), 'De NOAA, GFS se usa un pronóstico más viejo, el de las 07:00 del jue 24: el de las 13:00 del jue 24 no llegó de ninguna copia.');
+    assert.equal(con(gfs, sin), 'No llegó ECMWF, IFS de ninguna copia: a 3 horas o más acierta menos que lo que dice la tabla.');
+    assert.match(con({ ...gfs, tocaba: T('18:00') }, sin), /^No llegó ECMWF, IFS de ninguna copia: .* De NOAA, GFS se usa un pronóstico más viejo/);
+    assert.equal(con(gfs), '', 'la segunda copia de la misma corrida es la misma corrida: no hay nada que avisar');
+  });
+
   it('pide otra vez cuando toca el cálculo siguiente, y cada vez menos si no llega nada', () => {
     const minutos = (hora, seguidas) => espera(doc(), A(hora), seguidas) / 60e3; // el documento es de las 20:20
     assert.deepEqual([minutos('20:21', 0), minutos('20:33', 0)], [13, 2]);
@@ -210,14 +219,14 @@ describe('resumen y tarjeta', () => {
     assert.deepEqual([costa, peru].map((x) => x.split('100 de cada 100').length - 1), [1, 2]);
   });
 
-  it('donde el examen salió peor se publica el examen y se dice qué daba la otra prueba', () => {
+  it('donde el examen salió peor sale el examen, con sus días, y qué daba la otra prueba', () => {
     const filas = (vistasPct) => [{ desdePct: 20, empiezan: 8, diasConLluvia: 4, vistasPct, vistasRango: [0, 60], falsasPct: 77, tiempoAvisadoPct: 1 }];
     const con = (costa) => ({ evento: { mmH: 10, radioKm: 10 }, ventanas: doc().ventanas, comprobacion: null,
       modelo: { dias: 108, diasExamen: 26, fiabilidad: [], conTiempo: { costa: filas(costa), peru: filas(59) }, validacion: { costa: filas(70), peru: filas(59) } } });
     const peor = String(aciertos(con(37.5), 20));
-    assert.match(peor, /En la costa se publica el examen, hecho en 26 días .* con 20 % se anunciaban 7 de cada 10 lluvias fuertes en la costa\./);
+    assert.match(peor, /En la costa la cifra sale de 26 días aparte\. .* con 20 % se anunciaban 7 de cada 10 lluvias fuertes en la costa\./);
     assert.match(peor, /4 de cada 10/);
-    assert.doesNotMatch(String(aciertos(con(70), 20)), /examen/);
+    assert.doesNotMatch(String(aciertos(con(70), 20)), /días aparte/);
   });
 
   it('dibuja lo dicho contra lo ocurrido: arriba es más, y un tramo con pocos casos no sale ni en el dibujo ni en la tabla', () => {
@@ -264,8 +273,8 @@ describe('resumen y tarjeta', () => {
   it('la línea cuenta las sedes que llegan y no calla las que no se pudieron ver', () => {
     const sedes = [{ nombre: 'A', lat: PIURA[0], lon: PIURA[1] }, { nombre: 'B', lat: -6.5, lon: -79.5 }, { nombre: 'C' }];
     assert.deepEqual(tarjeta(doc([0, 0, 20, 40]), sedes, A('20:22')), {
-      texto: 'Lluvia fuerte, 20 % de probabilidad o más: 1 de 3 sedes, desde las 17:30; 1 sin dato', hay: true, enlace: '#/publico/tormentas' });
-    assert.match(tarjeta(doc([90, 0, 0, 0]), sedes, A('20:31')).texto, /1 de 3 sedes, ahora; 1 sin dato$/);
+      texto: 'Lluvia fuerte, 20 % de probabilidad o más: 1 de 3 sedes, de 17:30 a 21:30; 1 sin dato', hay: true, enlace: '#/publico/tormentas' });
+    assert.match(tarjeta(doc([90, 0, 0, 0]), sedes, A('20:31')).texto, /1 de 3 sedes, de ahora a las 16:30; 1 sin dato$/);
     const no = tarjeta(doc([0, 0, 0, 19]), sedes, A('20:22'));
     assert.deepEqual([no.hay, no.texto], [false, 'Lluvia fuerte: ninguna de 2 sedes con dato llega a 20 % hasta las 21:30; 1 sin dato']);
     const ciegos = [SIN_DATO, SIN_DATO, SIN_DATO, SIN_DATO];
@@ -276,7 +285,7 @@ describe('resumen y tarjeta', () => {
   });
 
   it('sin sedes, la línea cuenta distritos', () => {
-    assert.equal(tarjeta(doc([0, 0, 0, 40], ciegas(12)), [], A('20:22')).texto, 'Lluvia fuerte, 20 % de probabilidad o más: 1 distrito, desde las 18:30; 12 sin dato');
+    assert.equal(tarjeta(doc([0, 0, 0, 40], ciegas(12)), [], A('20:22')).texto, 'Lluvia fuerte, 20 % de probabilidad o más: 1 distrito, de 18:30 a 21:30; 12 sin dato');
     const no = tarjeta(doc([0, 0, 0, 0]), [], A('20:22'));
     assert.deepEqual([no.hay, no.texto], [false, 'Lluvia fuerte: ninguno de 78 distritos llega a 20 % hasta las 21:30']);
     assert.equal(tarjeta(doc([0, 0, 0, 0], ciegas(65, 13)), [], A('20:22')).texto, 'Lluvia fuerte: no se sabe, falta dato de 78 distritos');

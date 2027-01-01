@@ -132,6 +132,7 @@ def main(argv=None) -> int:
     reg = registry.build(registry.load_reachability(a.reach))
     errs = registry.validate(reg)
     a.registry.write_text(build_registry.render(reg), encoding="utf-8")
+    a.registry.with_name(build_registry.RUTAS.name).write_text(build_registry.render_rutas(reg, a.reach), encoding="utf-8")
     for e in errs:
         print(f"[error] {e}")
     lines = [f"- `{u}`: {'; '.join(why)}" for u, why in sorted(found.items())]

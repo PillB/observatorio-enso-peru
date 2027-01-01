@@ -42,8 +42,14 @@ def documentos(pantallas: list[str], interno: bool) -> dict:
     return {**docs, "acceso": {"pantallas": pantallas, "interno": interno}}
 
 
+def menu_de(pantallas: list[str]) -> list[str]:
+    """Las pantallas de la cuenta, con lo público en su lugar: «Alimentos» y «Combustibles» a la izquierda de «Lo que viene»."""
+    propias, lugar = [NOMBRE[p] for p in pantallas], int("amanecio" in pantallas)
+    return [*propias[:lugar], "Alimentos", "Combustibles", *propias[lugar:], "Datos públicos"]
+
+
 def pestanas(page) -> list[str]:
-    return [x for x in page.locator(".tb-cab nav a").all_inner_texts() if x != "Datos públicos"]
+    return page.locator(".tb-cab nav a").all_inner_texts()
 
 
 def visto(page) -> str:
@@ -76,7 +82,7 @@ def revisa_pantalla(page, pantallas: list[str], interno: bool, p: str, ancho: in
 @pytest.mark.parametrize("pantallas, interno", CASOS)
 def test_solo_sus_pestanas_y_ninguna_puerta_que_no_abre(abre, pantallas, interno, ancho, alto):  # noqa: F811
     page, api = abre(documentos(pantallas, interno), ancho=ancho, alto=alto)
-    assert pestanas(page) == [NOMBRE[p] for p in pantallas]
+    assert pestanas(page) == menu_de(pantallas)
     for p in pantallas:
         revisa_pantalla(page, pantallas, interno, p, ancho)
     assert interno or "ayer" not in api.pedidos, "no pide lo interno de ayer"
@@ -141,7 +147,7 @@ def test_al_quitarle_lo_interno_desaparece_en_la_consulta_siguiente(abre):  # no
     api.docs = documentos(["amanecio"], False)
     page.clock.run_for(61_000)
     page.locator("#t-adentro").wait_for(state="detached")
-    assert pestanas(page) == ["Cómo amaneció"]
+    assert pestanas(page) == menu_de(["amanecio"])
 
 
 @pytest.mark.browser
@@ -154,7 +160,7 @@ def test_la_ventana_abierta_con_datos_internos_se_cierra_si_se_le_quitan(abre, p
     api.docs = documentos(pantallas, interno)
     with page.expect_response("**/api/tablero/estado"):
         page.clock.run_for(61_000)
-    expect(page.locator(".tb-cab nav a:not([href='#/publico'])")).to_have_count(len(pantallas))  # ya se dibujó con lo nuevo
+    expect(page.locator(".tb-cab nav a:not([href^='#/publico'])")).to_have_count(len(pantallas))  # ya se dibujó con lo nuevo
     expect(ventana).to_have_count(int(abierta))
     assert abierta or page.locator("#detalle").inner_text() == ""
 

@@ -2,6 +2,7 @@
 // decida activarlo. Lo construye y comprueba build.mjs, como a los demás.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { NOMBRE } from './nombre.mjs';
 
 const leer = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const LIB = [leer('lib/luz.js').split('// @export')[0].trimEnd(), `const GEO = ${leer('lib/luz-ubigeo.json').trim()};`, `const LEEME = ${JSON.stringify(leer('nodes/luz-leeme.md'))};`];
@@ -41,7 +42,7 @@ const cadena = [
   github('Leer CSV publicado', 660, 'GET', `${REPO}/contents/${CFG('archivo')}?ref={{ $json.body.commit?.sha }}`, { accept: 'application/vnd.github.raw+json', formato: 'text' }),
   nodo('Pedir cortes a Osinergmin', 'httpRequest', 4.2, [880, 0], {
     method: 'POST', url: 'https://gisem.osinergmin.gob.pe/InterrupcionesxSE/ServicioVisorInterrupciones.asmx/ConsultaAlerta',
-    sendBody: true, specifyBody: 'json', jsonBody: JSON.stringify({ numRegistros: 30, pIDEmpresa: '000' }),
+    sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: NOMBRE }] }, sendBody: true, specifyBody: 'json', jsonBody: JSON.stringify({ numRegistros: 30, pIDEmpresa: '000' }),
     options: { timeout: 120000, response: { response: { responseFormat: 'json' } } },
   }, REINTENTA),
   codigo('Armar tabla', 'luz-armar.js', 1100, LIB),

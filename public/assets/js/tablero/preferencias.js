@@ -11,6 +11,7 @@ import { DE_BASE_NIVEL, METODOS, PESOS } from './nivel-tema.js';
 import { DE_BASE_PERIODO, esPeriodo } from './periodo.js';
 import { revisaPantallas } from './pantallas-suyas.js';
 import { TEMAS } from './temas.js';
+import { DE_BASE_TEXTO, textoDe } from './texto-nivel.js';
 
 const CLAVE = 'enso-tablero-preferencias-v1';
 
@@ -33,6 +34,7 @@ const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
 /** ``marcas``: si quiere ver las marcas de color junto a los números. De siempre no se ven. */
 /** ``estilo`` y ``modo``: el aspecto (estilos.js). */
+/** ``texto``: cuánto dice cada número en su tarjeta, de 1 a 4 (texto-nivel.js). */
 /** ``anchos``: las partes de cada sección de «Cómo amaneció» (anchos.js); vacío, los de siempre. */
 /** ``niveles``: de cada tema, cómo se calcula su color y los pesos que no son 1; solo si no es lo de siempre. */
 /** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
@@ -40,7 +42,7 @@ const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``periodo``: qué periodo se mira (periodo.js). No es parte de la vista: elegirlo no la vuelve personal, y «Volver a la vista original» no lo cambia. */
 /** ``lectura``: tamaño, contraste, letra, espacio y movimiento (lectura.js). Tampoco es parte de la vista: quien necesita la letra grande no la pierde con «Volver a la vista original». */
 /** ``pantallas``: lo propio de cada pantalla aparte (pantallas-suyas.js). Va en un campo suyo: metido en ``orden`` o ``anchos``, una pestaña con el código de antes dejaría toda la vista. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false, estilo: ESTILO_BASE, modo: MODO_BASE, efectos: [], periodo: DE_BASE_PERIODO, lectura: {}, pantallas: {} });
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false, texto: DE_BASE_TEXTO, estilo: ESTILO_BASE, modo: MODO_BASE, efectos: [], periodo: DE_BASE_PERIODO, lectura: {}, pantallas: {} });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -72,6 +74,7 @@ export function conPliegue(pref, id, plegada) {
   return { ...pref, plegadas: plegada && SE_PLIEGAN.includes(id) && !esLaUltima(demas, id) ? [...demas, id] : demas };
 }
 export const conMarcas = (pref, marcas) => ({ ...pref, marcas });
+export const conTextoDe = (pref, nivel) => ({ ...pref, texto: textoDe(nivel).nivel });
 export const conEfecto = (pref, id, si) => ({ ...pref, efectos: revisaEfectos(si ? [...pref.efectos, id] : pref.efectos.filter((x) => x !== id)) });
 export const conEstilo = (pref, id) => ({ ...pref, estilo: estiloDe(id).id });
 /** El estilo y el modo de siempre: es lo que una pantalla aparte comparte con las demás. */
@@ -104,7 +107,7 @@ export function conNivel(pref, tema, { metodo, pesos }) {
 export const conMetodo = (pref, tema, metodo) => conNivel(pref, tema, { ...nivelDe(pref, tema), metodo });
 export const conPeso = (pref, tema, id, peso) => { const { metodo, pesos } = nivelDe(pref, tema); return conNivel(pref, tema, { metodo, pesos: { ...pesos, [id]: peso } }); };
 /** Un nombre que no se repite. Con el primero libre («f1»), el de una fórmula borrada pasaba a otra, y una segunda pestaña le aplicaba a la nueva lo que era de la vieja. */
-const nombreNuevo = () => `f${Math.floor(Math.random() * 1e12)}`;
+export const nombreNuevo = () => `f${Math.floor(Math.random() * 1e12)}`;
 /** Una fórmula nueva. Devuelve también su id; '' si no se entiende o ya hay muchas. */
 export function conFormula(pref, x, nombra = nombreNuevo) {
   let id = nombra();
@@ -120,7 +123,7 @@ export function sinFormula(pref, id) {
 }
 
 /** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
-const conSuAspecto = (pref) => pref.marcas || pref.estilo !== ESTILO_BASE || pref.modo !== MODO_BASE;
+const conSuAspecto = (pref) => pref.marcas || pref.estilo !== ESTILO_BASE || pref.modo !== MODO_BASE || pref.texto !== DE_BASE_TEXTO;
 export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !conSuAspecto(pref) && !pref.efectos.length && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
 
 export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length && pref.periodo === DE_BASE_PERIODO && !Object.keys(pref.lectura).length && !Object.keys(pref.pantallas).length;
@@ -152,10 +155,10 @@ const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entr
 const aspectoDe = (estilo, modo) => ({ estilo: estiloDe(estilo).id, modo: esModo(modo) ? modo : MODO_BASE });
 
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
-function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false, estilo, modo, efectos, periodo, lectura, pantallas }) {
+function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false, texto, estilo, modo, efectos, periodo, lectura, pantallas }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
   const validas = formulas.map(revisaFormula).filter(Boolean), son = validas.filter((f, k) => validas.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS);
-  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true, ...aspectoDe(estilo, modo), efectos: revisaEfectos(efectos), periodo: esPeriodo(periodo) ? periodo : DE_BASE_PERIODO, lectura: revisaLectura(lectura), pantallas: revisaPantallas(pantallas) };
+  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true, texto: textoDe(texto).nivel, ...aspectoDe(estilo, modo), efectos: revisaEfectos(efectos), periodo: esPeriodo(periodo) ? periodo : DE_BASE_PERIODO, lectura: revisaLectura(lectura), pantallas: revisaPantallas(pantallas) };
 }
 
 /** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */

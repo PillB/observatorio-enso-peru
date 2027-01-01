@@ -31,7 +31,8 @@ function pantallas(p, de, a) {
   const ids = new Set([p, de].flatMap((x) => Object.keys(x.pantallas)));
   return [...ids].reduce((q, id) => {
     const [hoy, antes, luego] = [p, de, a].map((x) => suyaDe(x, id));
-    return conSuya(q, id, { orden: porPartes(hoy.orden, antes.orden, luego.orden), plegadas: unoPorUno(hoy.plegadas, antes.plegadas, luego.plegadas), ocultos: enCada(hoy.ocultos, antes.ocultos, luego.ocultos), anchos: vuelve(hoy.anchos, antes.anchos, luego.anchos) });
+    return conSuya(q, id, { orden: porPartes(hoy.orden, antes.orden, luego.orden), plegadas: unoPorUno(hoy.plegadas, antes.plegadas, luego.plegadas), ocultos: enCada(hoy.ocultos, antes.ocultos, luego.ocultos), anchos: vuelve(hoy.anchos, antes.anchos, luego.anchos),
+      numeros: porPartes(hoy.numeros, antes.numeros, luego.numeros), formulas: formulas(hoy, antes, luego), opciones: porPartes(hoy.opciones, antes.opciones, luego.opciones), periodo: hoy.periodo });
   }, { pantallas: {} }).pantallas;
 }
 
@@ -59,7 +60,7 @@ function sinUno(p, [de, a]) {
   if (igual(p, a)) return de;
   const son = formulas(p, de, a), numeros = porPartes(p.numeros, de.numeros, a.numeros);
   return {
-    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), efectos: efectos(p, de, a), lectura: porPartes(p.lectura, de.lectura, a.lectura), pantallas: pantallas(p, de, a),
+    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'texto', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), efectos: efectos(p, de, a), lectura: porPartes(p.lectura, de.lectura, a.lectura), pantallas: pantallas(p, de, a),
     orden: porPartes(p.orden, de.orden, a.orden), ocultos: enCada(p.ocultos, de.ocultos, a.ocultos), plegadas: pliegues(p.plegadas, de.plegadas, a.plegadas),
     formulas: son, numeros: numerosDe(numeros, son), niveles: niveles(p, de, a, son),
   };

@@ -14,7 +14,7 @@ from test_accesibilidad_axe import _axe_source
 from test_geo_console import _need_node
 from test_tablero_estilos import _con
 from test_tablero_indicadores import DISENOS
-from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_pantallas import abre, asentada, sitio  # noqa: F401
 from test_tablero_personal import _abre_ventana, _guardada, _pon, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
@@ -222,7 +222,7 @@ PUBLICAS = {"agua": ".te-detalle", "vias": ".te-detalle", "combustible": ".te-de
 def _publica(page, cual: str) -> None:
     page.evaluate("(c) => { location.hash = `#/publico/${c}`; }", cual)
     page.locator(f"#publica {PUBLICAS[cual]}").first.wait_for()
-    page.wait_for_load_state("networkidle")
+    asentada(page)
 
 
 @pytest.mark.browser
@@ -358,6 +358,9 @@ def test_agrandada_la_flecha_no_tapa_la_i(abre, dia_real, ancho, alto):  # noqa:
         _pon(page, {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": "temporada", "lectura": {"tamano": tamano}})
         faltas[tamano] = page.evaluate(TAPADAS)
         page.locator("[data-seccion='afuera'] .tb-tema-cab [data-tema]").first.click()
+        # La ventana se abre debajo del puntero y puede salir la explicación de un número: es del puntero, y no de la flecha. Se cierra un momento después de apartarlo.
+        page.mouse.move(0, 0)
+        expect(page.locator(".tb-explica")).to_be_hidden()
         faltas[f"{tamano}, en la ventana"] = page.evaluate(TAPADAS)
         page.keyboard.press("Escape")
     assert faltas == dict.fromkeys(faltas, [])

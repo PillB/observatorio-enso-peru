@@ -44,11 +44,13 @@ export function separa(nombres, letra, { x, ancho }) {
 
 const centro = (texto, trazo) => { const c = caja([trazo]); return { texto, x: c.x + c.ancho / 2, y: c.y + c.alto / 2 }; };
 
-function nacional({ departments, width, height }, cortes) {
+/** ``callan``: los departamentos de los que no se sabe. Llevan la trama y su nombre: en blanco parecían sin cortes. */
+function nacional({ departments, width, height }, cortes, callan) {
   const color = peorPor(cortes, (c) => c.codigo.slice(0, 2)), marco = { x: 0, y: 0, ancho: width, alto: height }, letra = 21;
   const cuenta = (code) => cortes.filter((c) => c.codigo.startsWith(code)).length;
-  const zonas = departments.map(({ code, d }) => ({ d, rango: color.get(code) }));
-  const nombres = departments.filter((x) => color.has(x.code)).map((x) => centro(`${DEP_NAMES[x.code]}: ${cuenta(x.code)}`, x.d));
+  const calla = new Set(callan.map((x) => x.codigo).filter((c) => !color.has(c)));
+  const zonas = departments.map(({ code, d }) => ({ d, rango: color.get(code), calla: calla.has(code) }));
+  const nombres = departments.filter((x) => color.has(x.code) || calla.has(x.code)).map((x) => centro(`${DEP_NAMES[x.code]}: ${calla.has(x.code) ? 'sin dato' : cuenta(x.code)}`, x.d));
   return { marco, letra, zonas, nombres: separa(nombres, letra, marco) };
 }
 
@@ -72,14 +74,16 @@ function recuadro(distritos, [codigo, cortes]) {
 }
 
 /** Los mapas que se dibujan con lo que ya llegó. */
-export function mapas({ pais, distritos }, cortes) {
+export function mapas({ pais, distritos }, cortes, callan = []) {
   if (!pais) return [];
   const cerca = provincias(cortes).map((p) => distritos[p[0].slice(0, 2)] && recuadro(distritos[p[0].slice(0, 2)], p)).filter(Boolean);
-  return [nacional(pais, cortes), ...cerca];
+  return [nacional(pais, cortes, callan), ...cerca];
 }
 
+/** Una red que se queda muda no contesta ni falla: sin un plazo, «Cargando…» no terminaba nunca y nada se volvía a pedir. */
+const PACIENCIA = 60e3;
 export async function pideJson(ruta) {
-  const r = await fetch(new URL(ruta, SITIO));
+  const r = await fetch(new URL(ruta, SITIO), { signal: AbortSignal.timeout?.(PACIENCIA) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }

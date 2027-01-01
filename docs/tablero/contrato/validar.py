@@ -1,5 +1,5 @@
-"""Valida los documentos del tablero (los tres del contrato v1, los de tormentas y radar y los dos de dengue): estructura (JSON Schema) y
-significado.
+"""Valida los documentos del tablero (los tres del contrato v1, los de tormentas y radar, los dos de dengue y los precios de
+combustible): estructura (JSON Schema) y significado.
 
 Uso:
     python validar.py externo ruta.json        # 0 si cumple; 1 y la lista de fallas si no
@@ -21,7 +21,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 AQUI = Path(__file__).resolve().parent
-TIPOS = ("externo", "interno", "prospectiva", "tormentas", "radar", "dengue", "dengue-resumen")
+TIPOS = ("externo", "interno", "prospectiva", "tormentas", "radar", "dengue", "dengue-resumen", "combustibles-precios")
 LIMA = timezone(timedelta(hours=-5))
 #: En la malla de probabilidad: fuera del Perú y sin dato. Los dos se leen como «no se sabe», nunca como 0.
 FUERA, SIN_DATO = 254, 255
@@ -325,8 +325,18 @@ def _conteo_chico(f: dict) -> list[str]:
     return [f"D1 {f['codigo']}: «{k}» = {f[k]['casos']}, un grupo de 1 a 4 personas se suprime" for k in ("ultimas4", "anteriores4") if 0 < f[k]["casos"] < 5]
 
 
+def _proyeccion(doc: dict) -> list[str]:
+    """La proyección y el motivo de que falte se excluyen, y el centro va dentro de su rango."""
+    p, falta = doc["pais"]["proyeccion"], doc["pais"]["sinProyeccion"]
+    if (p is None) != (falta is not None):
+        return ["D6 el país trae proyección y también por qué falta, o ninguna de las dos"]
+    dentro = p is None or p["rango"][0] <= p["esperado"] <= p["rango"][1]
+    return [] if dentro else [f"D7 lo proyectado, {p['esperado']}, está fuera de su rango"]
+
+
 def reglas_dengue(doc: dict) -> list[str]:
-    fallas = [f for x in doc["alto"] for f in _conteo_chico(x)]
+    fallas = _proyeccion(doc)
+    fallas += [f for x in doc["alto"] for f in _conteo_chico(x)]
     fallas += [f"D2 {x['codigo']}: lo esperado, {x['esperado']}, está fuera de su rango" for x in doc["alto"] + doc["otros"]
                if not x["rango"][0] <= x["esperado"] <= x["rango"][1]]
     fallas += [f"D3 distrito en dos listas: {c}" for c in _repetidos([x["codigo"] for k in ("alto", "entra", "otros") for x in doc[k]])]
@@ -336,12 +346,51 @@ def reglas_dengue(doc: dict) -> list[str]:
 
 
 def reglas_dengue_resumen(doc: dict) -> list[str]:
-    return [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
+    return _proyeccion(doc) + [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
+
+
+#: Entre qué precios, en soles, se cree una mediana o un percentil. Fuera de ahí, casi seguro es otra unidad u otro producto.
+SOLES = {"regular": (10, 60), "premium": (10, 60), "diesel": (10, 60), "glp": (3, 40), "gnv": (0.8, 10)}
+#: Menos provincias con diésel que estas: el archivo llegó cortado. El 30 de diciembre de 2026 eran 187.
+PROVINCIAS_MINIMO = 150
+
+
+def _precio(donde: str, producto: str, cifras: list) -> list[str]:
+    desde, hasta = SOLES[producto]
+    mediana, _, *rango = cifras
+    fallas = [f"C2 {donde}, {producto}: S/ {x} no es un precio creíble" for x in (mediana, *rango) if x is not None and not desde <= x <= hasta]
+    if rango and not rango[0] <= mediana <= rango[1]:
+        fallas.append(f"C3 {donde}, {producto}: la mediana {mediana} está fuera de {rango}")
+    return fallas
+
+
+def _provincias(codigos: list[str]) -> list[str]:
+    conocidas = {p["ubigeo"] for p in json.loads(UBIGEO.read_text(encoding="utf-8"))["provinces"]}
+    return [f"C1 provincia repetida: {u}" for u in _repetidos(codigos)] + [f"C1 provincia desconocida: {u}" for u in codigos if u not in conocidas]
+
+
+def _cuentas(pais: dict, todas: list[tuple]) -> list[str]:
+    """Los grifos del país son los de sus provincias, y no falta media lista."""
+    sumas = {q: sum(c[1] for _, p, c in todas if p == q) for q in pais}
+    fallas = [f"C5 {q}: el país dice {grifos} grifos y las provincias suman {sumas[q]}" for q, (_, grifos) in pais.items() if sumas[q] != grifos]
+    cuantas = sum(q == "diesel" for _, q, _ in todas)
+    return fallas + ([f"C6 solo {cuantas} provincias con diésel; se esperan {PROVINCIAS_MINIMO} o más"] if cuantas < PROVINCIAS_MINIMO else [])
+
+
+def reglas_combustibles(doc: dict) -> list[str]:
+    todas = [(p["ubigeo"], q, c) for p in doc["provincias"] for q, c in p["precios"].items()]
+    fallas = _provincias([p["ubigeo"] for p in doc["provincias"]]) + _cuentas(doc["pais"], todas)
+    for donde, producto, cifras in [*todas, *(("PE", q, c) for q, c in doc["pais"].items())]:
+        fallas += _precio(donde, producto, cifras)
+    if _t(doc["registrosHasta"]) > _t(doc["leidoEn"]):
+        fallas.append(f"C4 hay registros de {doc['registrosHasta']}, después de leer el archivo ({doc['leidoEn']})")
+    return fallas
 
 
 REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas,
           "radar": reglas_radar,
-          "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen}
+          "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen,
+          "combustibles-precios": reglas_combustibles}
 
 
 def validar(tipo: str, doc: dict) -> list[str]:
@@ -354,6 +403,24 @@ def validar(tipo: str, doc: dict) -> list[str]:
 
 def _buscar(doc: dict, lista: str, **campos) -> dict:
     return next(x for x in doc[lista] if all(x.get(k) == v for k, v in campos.items()))
+
+
+def _de(doc: dict, ubigeo: str, producto: str) -> list:
+    return _buscar(doc, "provincias", ubigeo=ubigeo)["precios"][producto]
+
+
+def _corta(doc: dict) -> None:
+    """El archivo de precios, cortado en la provincia 145, con las cuentas del país hechas sobre lo que llegó."""
+    doc["provincias"] = doc["provincias"][:145]
+    for q, cifras in doc["pais"].items():
+        cifras[1] = sum(p["precios"][q][1] for p in doc["provincias"] if q in p["precios"])
+
+
+def _repite(doc: dict) -> None:
+    """Una provincia dos veces, con las cuentas del país hechas sobre las dos: solo la delata su código."""
+    doc["provincias"].append(doc["provincias"][0])
+    for q, cifras in doc["provincias"][0]["precios"].items():
+        doc["pais"][q][1] += cifras[1]
 
 
 def _pinta(m: dict, valor: int) -> None:
@@ -441,6 +508,16 @@ DANOS = [
     ("dengue", lambda d: d["entra"][0].update(casos=3), "ESQUEMA"),
     ("dengue-resumen", lambda d: d["entra"].update(total=1), "D5"),
     ("dengue-resumen", lambda d: d.pop("nota"), "ESQUEMA"),
+    ("combustibles-precios", _repite, "C1"),
+    ("combustibles-precios", lambda d: d["provincias"][0].update(ubigeo="2601"), "C1"),
+    ("combustibles-precios", lambda d: d["pais"].update(diesel=[2.135, d["pais"]["diesel"][1]]), "C2"),
+    ("combustibles-precios", lambda d: _de(d, "0101", "diesel").__setitem__(0, 24.51), "C3"),
+    ("combustibles-precios", lambda d: d.update(leidoEn="2026-12-30T03:58:34Z"), "C4"),
+    ("combustibles-precios", lambda d: _de(d, "0101", "diesel").__setitem__(1, 13), "C5"),
+    ("combustibles-precios", _corta, "C6"),
+    ("combustibles-precios", lambda d: _buscar(d, "provincias", ubigeo="0101")["precios"].update(diesel=[22.91, 1]), "ESQUEMA"),  # un solo grifo
+    ("combustibles-precios", lambda d: _buscar(d, "provincias", ubigeo="0101")["precios"].update(diesel=[22.91, 10, 22.7, 24.5]), "ESQUEMA"),  # el más barato de diez
+    ("combustibles-precios", lambda d: d["provincias"][0].update(ruc="20100000000"), "ESQUEMA"),
 ]
 
 

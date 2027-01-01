@@ -1,5 +1,5 @@
 // Desde qué valor un indicador va en ámbar o en rojo cuando se mira un periodo: desde el 1 de noviembre, el último mes o la última semana. Los de «Hoy» están en
-// cortes-gravedad.js. También son una propuesta del equipo, y la pantalla lo dice.
+// cortes-gravedad.js. También son del equipo y no oficiales. De dónde sale cada uno (``porque``) va en docs/tablero/umbrales/semaforo.md.
 //
 // Un total crece con los días, así que no se corta por el total. Cada regla mira:
 //   ritmo     casos por semana y por 100 000 habitantes, en las semanas completas del periodo

@@ -3,7 +3,8 @@
 Un enlace roto no rompe ningún dato, así que nadie lo veía: la página de documentación de PSL para Niño 1+2
 (``/data/timeseries/month/DS/NINO12/``) respondía HTTP 200 con «Page Not Found» (el identificador correcto distingue
 mayúsculas: ``Nino12``) y estuvo así semanas; la portada de ``feeds.bbci.co.uk`` responde 404. Esta herramienta pide
-cada enlace del registro (``home``) y de las fuentes oficiales (``Source.docs``) y lo clasifica:
+cada enlace del registro (``home``), de las fuentes oficiales (``Source.docs``) y de la lista de desvíos del mapa
+(``assets/capas/desvios.json``: sin la página que lo dijo, nadie puede comprobar una ruta), y lo clasifica:
 
 * ``ok``: respondió con contenido;
 * ``roto``: 404/410, u otro 4xx que no es un bloqueo;
@@ -56,11 +57,27 @@ MENTIONS = {
 #: Clases de ``classify`` que no dicen si el enlace sirve.
 UNKNOWN = {"challenge": "bloqueo", "http-5xx": "5xx", "timeout": "sin-respuesta", "connect": "sin-respuesta",
            "dns": "sin-respuesta", "tls": "sin-respuesta", "http-403": "bloqueo"}
+#: El servidor respondió, pero no a esta red o a este programa: el portal de datos del Estado contesta 418 fuera del Perú y abre bien en un
+#: navegador (30-12-2026). No dice nada del enlace.
+RECHAZO = (401, 403, 418, 429, 451)
+
+
+#: Los desvíos y las rutas alternas del mapa, con la página donde se leyó cada uno (docs/tablero/desvios.md).
+DESVIOS = Path(__file__).resolve().parents[2] / "public" / "assets" / "capas" / "desvios.json"
+_DE_DESVIOS = "desvios:"
+
+
+def de_desvios(doc: dict) -> dict[str, list[str]]:
+    """``{url: ["desvios:<fuente>"]}`` de una lista de desvíos, con el mapa oficial al que manda."""
+    out: dict[str, list[str]] = {doc["mapaOficial"]: [f"{_DE_DESVIOS}mapaOficial"]}
+    for clave, fuente in doc["fuentes"].items():
+        out.setdefault(fuente["url"], []).append(_DE_DESVIOS + clave)
+    return out
 
 
 def links() -> dict[str, list[str]]:
-    """``{url: [fuentes que lo muestran]}``: el ``home`` de cada entrada del registro y el ``docs`` de cada fuente
-    oficial."""
+    """``{url: [fuentes que lo muestran]}``: el ``home`` de cada entrada del registro, el ``docs`` de cada fuente
+    oficial y las páginas donde se leyó cada desvío del mapa."""
     from enso import registry
     from enso.observatory import SOURCES
 
@@ -71,6 +88,8 @@ def links() -> dict[str, list[str]]:
     for s in SOURCES:
         if s.docs:
             out.setdefault(s.docs, []).append(s.id)
+    for url, quienes in de_desvios(json.loads(DESVIOS.read_text(encoding="utf-8"))).items():
+        out.setdefault(url, []).extend(quienes)
     return out
 
 
@@ -95,10 +114,15 @@ def judge(url: str, status, body: bytes, error: str = "", headers=None) -> tuple
     cls = classify(status, body, error, headers)
     if cls == "http-4xx" and status in (404, 410):
         return "roto", f"HTTP {status}"
+    if status in RECHAZO:
+        return "bloqueo", f"HTTP {status}: el servidor rechaza a esta red o a este programa"
     if cls in UNKNOWN:
         return UNKNOWN[cls], error[:120] or f"HTTP {status}"
-    if cls != "ok":
-        return "roto", f"HTTP {status} ({cls})"
+    return _content(url, status, body) if cls == "ok" else ("roto", f"HTTP {status} ({cls})")
+
+
+def _content(url: str, status, body: bytes) -> tuple[str, str]:
+    """Una respuesta 200 que por dentro dice que la página no está."""
     text = body.decode("utf-8", "replace")
     seen = soft_404(text)
     if seen:
@@ -140,12 +164,20 @@ def run(urls: dict[str, list[str]], workers: int = 8) -> dict[str, dict]:
     return {u: {"verdict": v, "detail": d, "sources": urls[u]} for u, (v, d) in verdicts.items()}
 
 
+def _arreglo(sources: list[str]) -> str:
+    """Dónde se corrige un enlace roto, según quién lo muestra."""
+    if all(s.startswith(_DE_DESVIOS) for s in sources):
+        return ("Buscar otra fuente de esa ruta y cambiarla en public/assets/capas/desvios.json; si no hay, "
+                "pasar la ruta a «duda».")
+    return "Corregir el «docs» de la fuente (enso/observatory.py) o el «home» del feed (enso/news.py)."
+
+
 def report(res: dict[str, dict]) -> int:
     bad = {u: r for u, r in res.items() if r["verdict"] in ("roto", "soft-404")}
     unknown = {u: r for u, r in res.items() if r["verdict"] not in ("ok", "roto", "soft-404")}
     for u, r in sorted(bad.items()):
-        print(f"ROTO  {u}: {r['verdict']}, {r['detail']}. Lo muestran: {', '.join(r['sources'][:5])}. Corregir el "
-              "«docs» de la fuente (enso/observatory.py) o el «home» del feed (enso/news.py).")
+        print(f"ROTO  {u}: {r['verdict']}, {r['detail']}. Lo muestran: {', '.join(r['sources'][:5])}. "
+              + _arreglo(r["sources"]))
     for u, r in sorted(unknown.items()):
         print(f"NO SE SABE  {u}: {r['verdict']}, {r['detail']}")
     ok = len(res) - len(bad) - len(unknown)

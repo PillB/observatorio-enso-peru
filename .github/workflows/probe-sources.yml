@@ -21,6 +21,10 @@ name: probe-sources
 
 on:
   workflow_dispatch:
+    inputs:
+      solo:
+        description: 'Medir solo estas fuentes (sus id en el registro, separados por espacios). Vacío: todas'
+        default: ''
   schedule:
     - cron: '17 9 * * 1'
   push:
@@ -41,7 +45,8 @@ jobs:
     # En un push solo mide si el mensaje del commit lleva «[medir]»: unir main traía este archivo y lanzaba los seis sondeos.
     if: github.event_name != 'push' || contains(github.event.head_commit.message, '[medir]')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Medir toma unos 6 minutos y las pruebas, unos 20; en main se repiten si la rama cambió mientras se medía.
+    timeout-minutes: 80
     permissions:
       contents: write
       issues: write  # el issue del registro que no pasa las pruebas
@@ -70,19 +75,33 @@ jobs:
           ls -l /tmp/n8n-index.json 2>/dev/null || echo "sin índice de n8n todavía"
       - name: Probe and rebuild the registry
         working-directory: python
+        env:
+          # Para medir una fuente nueva sin volver a pedirle nada a las demás.
+          SOLO: ${{ inputs.solo }}
         run: |
           args=""
           [ -s /tmp/peru-index.json ] && args="--peru-index /tmp/peru-index.json"
           [ -s /tmp/n8n-index.json ] && args="$args --n8n-index /tmp/n8n-index.json"
-          python -m tools.probe_sources $args
+          read -ra solo <<< "$SOLO"
+          python -m tools.probe_sources $args ${solo[@]:+--only "${solo[@]}"}
           # Un registro medido que no valida lo decide el paso «Test the new registry» (build_registry --check).
           python -m tools.build_registry || echo "::warning::El registro medido no valida: lo decide el paso «Test the new registry»"
       # Sin N8N_GITHUB_CRED_ID: el dist/ del repositorio lleva el id de credencial por omisión (docs/n8n.md).
       - name: Rebuild the n8n flows with the new registry
         run: node n8n/build.mjs
-      # Las pruebas que leen el registro y n8n/dist, con lo recién medido (sin navegador: no hace falta).
+      # Se guarda antes de probarla: el 31 de diciembre de 2026 las pruebas pasaban de los 15 minutos y el trabajo tenía 25. Si se
+      # corta ahí, la medición se baja de la corrida y no se vuelve a pedir a cada fuente.
+      - name: Keep the measurement
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: medicion
+          path: registry/
+          retention-days: 14
+      # Las pruebas que leen el registro y n8n/dist, con lo recién medido (sin navegador: no hace falta). Con su propio límite:
+      # si no terminan, cuentan como que no pasaron y el paso «Commit» igual deja la medición en su rama.
       - name: Test the new registry
         id: gate
+        timeout-minutes: 30
         continue-on-error: true
         run: bash .github/scripts/registry-gate.sh
       - name: Commit
@@ -109,17 +128,18 @@ jobs:
           regenerate() {
             if git diff --name-only --diff-filter=U | grep -qx registry/sources.json; then
               git checkout --theirs -- registry/sources.json  # el medido, sin marcas de conflicto, y se regenera
-              # Si no valida con el código de main, lo decide rebuild(), como sin choque: con «test», el camino del
-              # registro que no pasa las pruebas (3).
-              (cd python && python -m tools.build_registry) || :
             fi
-            node n8n/build.mjs && git add registry/sources.json n8n/dist && GIT_EDITOR=true git rebase --continue
+            # RUTAS.md sale de lo mismo y puede chocar sin que choque sources.json: se escriben los dos siempre. Si no
+            # valida con el código de main, lo decide rebuild(), como sin choque: con «test», el camino del registro que
+            # no pasa las pruebas (3).
+            (cd python && python -m tools.build_registry) || :
+            node n8n/build.mjs && git add registry/sources.json registry/RUTAS.md n8n/dist && GIT_EDITOR=true git rebase --continue
           }
           rebuild() {
             [ "$(git rev-parse HEAD~1)" = "$GITHUB_SHA" ] && return 0
             [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] && return 0  # ya estaba en main: nada propio
             (cd python && python -m tools.build_registry) && node n8n/build.mjs &&
-              git add registry/sources.json n8n/dist && { git diff --cached --quiet || git commit -q --amend --no-edit; }
+              git add registry/sources.json registry/RUTAS.md n8n/dist && { git diff --cached --quiet || git commit -q --amend --no-edit; }
           }
           push_main() {
             local ready i out rc
@@ -284,6 +304,8 @@ jobs:
           set +e
           python -m tools.check_links | tee "$RUNNER_TEMP/links.txt"
           rc=${PIPESTATUS[0]}
+          python -m tools.umbrales_enlaces | tee -a "$RUNNER_TEMP/links.txt"
+          if [ "${PIPESTATUS[0]}" = 1 ]; then rc=1; fi
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           exit "$rc"
       - name: Open or update the broken-links issue

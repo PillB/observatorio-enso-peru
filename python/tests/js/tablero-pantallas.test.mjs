@@ -106,7 +106,7 @@ for (const [nombre, responde, dice] of [['500', () => falla(500), /500/], ['sin 
     await c.consulta();
     const e = c.estado();
     assert.match(e.fallo, dice);
-    assert.deepEqual([e.docs, e.ultima, e.sesion], [{ ...DOCS, hechos: null }, AHORA, true]);
+    assert.deepEqual([e.docs, e.ultima, e.sesion], [{ ...DOCS, hechos: null, indicadores: null }, AHORA, true]);
   });
 }
 
@@ -258,12 +258,12 @@ test('un total del país que falta se ve de entrada, aunque haya más lugares de
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
   const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
-  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
+  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 datos: 20 en rojo, 5 sin dato</);
 });
 
 test('lo plegado cuenta como rojo lo mismo que se pinta de rojo', () => {
   const lista = Array.from({ length: 41 }, (_, k) => ({ ...structuredClone(PLANTILLA), id: `corte-imprevisto:${k}`, familia: 'corte-imprevisto', rango: null, nivel: null, estado: 'vigente' }));
-  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un lugar más: 1 en rojo</);
+  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un dato más: 1 en rojo</);
 });
 
 test('las notas y nombres con código adentro salen escapados', () => {
@@ -327,7 +327,7 @@ test('lo expuesto es lo del nivel más alto, no lo más numeroso', () => {
   const e = (que, cantidad, total, nivelMinimo, dia) => ({ ambito: departamento('20', 'Piura'), dia, que, cantidad, total, nivelMinimo, fuente: 'senamhi-sonics' });
   const d = conDocs((x) => { x.prospectiva.expuestos = [e('establecimientos_salud', 300, 709, 1, '2027-01-05'), e('establecimientos_salud', 10, 709, 3, '2027-01-06'), e('km_vias', 43.5, 1782.7, 3, '2027-01-06'), e('km_vias', 900, 1782.7, 2, '2027-01-07')]; });
   const [z] = zonas(d, AHORA).filter((x) => x.codigo === '20');
-  assert.equal(z.expuesto, 'Junto a ríos en rojo: 10 de 709 centros de salud y 44 de 1783 km de vía');
+  assert.equal(z.expuesto, 'Junto a ríos en rojo, el mié 6: 10 de 709 centros de salud y 44 de 1783 km de vía');
 });
 
 test('lo expuesto distingue «nada», «no llegó» y «ya venció»', () => {
@@ -370,7 +370,7 @@ function filaSalud({ dengue = 6, muertes = 20, mes = 'noviembre', ahora = AHORA,
 }
 
 test('salud: junto al dengue, las muertes por toda causa del último mes cerrado', () => {
-  assert.equal(filaSalud().texto, 'Dengue: 20.849 casos en una semana, 6 % más; muertes por toda causa en noviembre: 20 % más que hace un año');
+  assert.equal(filaSalud().texto, 'Dengue: 20.849 casos en una semana, 6 % más (vs semana anterior); muertes por toda causa en noviembre: 20 % más que hace un año');
   assert.match(filaSalud({ muertes: -4, dengue: 0 }).texto, /en una semana, igual que la anterior; muertes por toda causa en noviembre: 4 % menos que hace un año$/);
   assert.match(filaSalud({ muertes: 0 }).texto, /muertes por toda causa en noviembre: igual que hace un año$/);
   assert.equal(filaSalud().chip, 'conteo', 'un porcentaje de muertes no pone color');
@@ -587,30 +587,28 @@ test('lo de ayer se pide cada 30 minutos, se borra con la sesión y no vuelve co
   assert.equal(a.doc(), null);
 });
 
-test('dice que no se sabe cuánto acierta el modelo solo mientras ninguna fila tiene casos suficientes', () => {
+test('cuánto acierta el modelo sale solo si alguna fila tiene casos suficientes; si no, «s/d»', () => {
   const fila = (casos, brier) => ({ evento: 'pr_24h>50mm', tramo: '1-3', casos, brier, brierClimatologia: 0.1 });
   const texto = (...filas) => String(detalleVerificacion(filas));
   // El panel seguía otra señal, siempre falsa: con 30 casos habría dicho «aún sin comprobar» y el detalle, «está abajo».
   for (const [f, si] of [[fila(30, 0.1), true], [fila(29, 0.1), false], [fila(40, null), false]]) {
     assert.equal(comprobado({ verificacion: [f], pronosticos: [{ calibrado: false }] }), si);
-    assert.equal(texto(f).includes('cuánto acertó está abajo'), si);
   }
   assert.equal(comprobado(null), false);
-  const nada = /aún no se sabe con qué frecuencia ocurre de verdad/;
-  for (const filas of [[], [fila(29, 0.08)], [fila(30, null)]]) assert.match(texto(...filas), nada);
+  assert.match(texto(), /Sin casos\./);
+  for (const f of [fila(29, 0.08), fila(30, null)]) assert.match(texto(f), /s\/d/);
   const medido = texto(fila(12, null), fila(30, 0.08));
-  assert.doesNotMatch(medido, nada);
-  assert.match(medido, /cuánto acertó está abajo.*0,080 \(sin modelo: 0,100\)/s);
+  assert.match(medido, /s\/d.*0,080 \(sin modelo: 0,100\)/s);
 });
 
-test('la probabilidad corregida se dice corregida, con lo que dio el modelo; sin corregir, que suele dar de más', () => {
+test('la probabilidad corregida se dice corregida, con lo que dio el modelo; sin corregir, que va como la da el modelo', () => {
   const q = (mm, p, mas) => ({ evento: `lluvia24h>${mm}mm`, p, pVecindad: p, ...mas });
   const doc = (veinte) => ({ pronosticos: [{ peligro: 'dengue', probabilidades: [] }, { peligro: 'lluvia', probabilidades: [veinte, q(50, 0.3)] }] });
   assert.deepEqual([doc(q(20, 0.46, { pModelo: 0.94 })), doc(q(20, 0.94)), doc(q(20, 0.01, { pModelo: 0 })), { pronosticos: [{ peligro: 'dengue' }] }, null].map(corregida), [true, false, true, false, false]);
   const con = String(detalleVerificacion([], true)), sin = String(detalleVerificacion([], false));
   assert.match(con, /En las de 50 y 100 mm, un 27 % quiere decir.*va corregida/s);
-  assert.doesNotMatch(con, /sin corregir/);
-  assert.match(sin, /<p>Un 27 % quiere decir.*va hoy sin corregir, y el modelo suele dar de más/s);
+  assert.doesNotMatch(con, /La de más de 20 mm va como la da/);
+  assert.match(sin, /<span data-desde="3">Un 27 % quiere decir.*La de más de 20 mm va como la da el modelo.*31 de cada 100/s);
   const zona = (veinte) => String(detalleZona({ dias: [{ x: { probabilidades: [veinte, q(50, 0.3)], lectura: 'x' } }] }, [{ en: 0, dia: '2026-12-29' }]));
   assert.match(zona({ ...q(20, 0.46, { pModelo: 0.94 }), pVecindad: 0.48 }), /46 % de más de 20 mm \(hasta 48 % a unos 30 km; el modelo dio 94 %\)/);
   assert.match(zona(q(20, 0.46, { pModelo: 0.94 })), /46 % de más de 20 mm \(el modelo dio 94 %\)<.*30 % de más de 50 mm</s);
@@ -649,7 +647,7 @@ test('lo plegado dice cuántos de los atrasados estaban en rojo', () => {
   const lugar = (k, rango) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado: 'atrasado' });
   const lista = [...Array.from({ length: 50 }, (_, k) => lugar(k, 1)), ...Array.from({ length: 42 }, (_, k) => lugar(100 + k, 3))];
   const dice = detalleDimension({ lista, texto: '' }, AHORA).toString();
-  assert.match(dice, /52 lugares: 52 atrasados \(2 estaban en rojo\)</);
+  assert.match(dice, /52 datos: 52 atrasados \(2 estaban en rojo\)</);
   assert.match(dice, /data-id="aviso-lluvia:1100"[\s\S]*aviso-lluvia:1000"/, 'lo que estaba en rojo se ve de entrada');
 });
 

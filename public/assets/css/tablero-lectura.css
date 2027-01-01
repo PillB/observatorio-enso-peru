@@ -16,6 +16,8 @@
   html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r):has(> .tb-giro) { min-height: calc(26px * var(--tb-escala) + 1.1rem); }
   /* Agrandado (o con más espacio), lo que no entra pasa a otro renglón en vez de cortarse. */
   [data-amplia] .tb-nav { flex-wrap: wrap; }
+  [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-nav { flex: none; } /* con «Frente externo» plegado los periodos van aquí, y las pestañas quedaban en una columna de 70 px, cortadas (T712) */
+  [data-amplia] .tb-personal + .tb-ejemplo-g { min-width: min(12rem, 100%); }
 
   /* --- El contraste: 7 a 1 o más en el texto (WCAG 1.4.6) y 3 a 1 en líneas y bordes. --- */
   :root:root:root:root[data-contraste='mas'] { /* tres veces de más: le gana a los colores de cualquier estilo, que nombran la raíz con dos atributos */
@@ -47,6 +49,10 @@
   :is([data-tamano='150'], [data-tamano='200']) .tb-p1 .tb-nums { grid-template-columns: minmax(0, 1fr); }
 }
 /* lectura.js corre estas medidas igual que las de las otras hojas: en un teléfono, con la letra al doble, quedan unas ocho palabras cortas por renglón. */
+@media screen and (max-width: 640px) {
+  /* Con más espacio, al doble, «Panamericana» no entraba en un teléfono y corría la página de lado. El límite vale en todos los tamaños: solo en el mayor, pasar de 150 a 200 % achicaba el titular (T712). */
+  :root:root[data-espacio] .tb-cab h1 { font-size: min(1.35rem, 9.5vw); }
+}
 @media screen and (max-width: 560px) {
   [data-amplia] body.tb :not(svg, svg *, .tb-cinta-tren, .tb-cinta-tren *, .visually-hidden) { white-space: normal !important; overflow-wrap: break-word; }
   /* El número arriba y su texto abajo, a todo el ancho: al lado quedaban dos letras por renglón. */
@@ -62,7 +68,7 @@
   [data-amplia] body.tb .tb-dialogo :is(.tb-kpi, .tb-dialogo-cab) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo .tb-kpi .tb-num { flex: 1 1 100%; } [data-amplia] body.tb .tb-dialogo .tb-kpi > .tb-giro { position: static; align-self: center; } [data-amplia] body.tb .tb-dialogo { width: 100%; max-width: 100%; } [data-amplia] body.tb .tb-dialogo :is(.tb-dialogo-cab, .tb-dialogo-cuerpo) { padding-inline: 0.5rem; } [data-amplia] body.tb .tb-dialogo-cuerpo .tb-que-es section { padding-inline: 0.3rem; } [data-amplia] body.tb .tb-dialogo-cab h2 { min-width: 0; font-size: 1.1rem; }
   [data-amplia] body.tb .tb-dialogo :is(li, label):has(> select) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo select { max-width: 100%; }
   /* Las páginas públicas y las tablas que en el teléfono son fichas: cada ficha en una sola columna, y ninguna caja más ancha que la pantalla. */
-  [data-amplia] body.tb .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) tr { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla, .tb-precios-t) tr { grid-template-columns: minmax(0, 1fr); }
   [data-amplia] body.tb :is(.tb-agua, .tb-vias) .tb-zona li, [data-amplia] body.tb .tb-tabla tr { grid-template-columns: minmax(0, 1fr); }
   [data-amplia] body.tb :is(.te-detalle, .tb-zona) { padding-inline: 0.4rem; } [data-amplia] body.tb :is(.tb-datos, .tb-disenos) { grid-template-columns: minmax(0, 1fr); }
   [data-amplia] body.tb [data-subpestana='tormentas'] :is(label, input, select) { min-width: 0; max-width: 100%; } [data-amplia] body.tb [data-subpestana='tormentas'] input { width: 100%; }
@@ -89,3 +95,24 @@
 
 .tb-tamano { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; }
 .tb-tamano .tb-mueve { min-width: max(2.6rem, 44px); }
+
+/* --- «Cuánto texto»: desde qué nivel se ve cada explicación (texto-en-pagina.js) --- */
+/* En papel y en la sala, el de siempre: lo de «Con detalle» no sale, y lo demás, entero. */
+html:not([data-texto='4']) [data-desde='4'] { display: none !important; }
+@media screen {
+  /* Lo plegado que la persona abre se lee entero: abrirlo ya es pedirlo. El que llega abierto lleva ``data-abierto`` y sí obedece. */
+  html[data-texto='1'] :is([data-desde='2'], [data-desde='3']):not([data-todo] *, details[open]:not([data-abierto]) *),
+  html[data-texto='2'] [data-desde='3']:not([data-todo] *, details[open]:not([data-abierto]) *) { display: none !important; }
+  html[data-texto='1'] .tb-dialogo:not([data-todo]):has(:is([data-desde='2'], [data-desde='3'])) .tb-ver-todo,
+  html[data-texto='2'] .tb-dialogo:not([data-todo]):has([data-desde='3']) .tb-ver-todo { display: inline-block; }
+}
+.tb-ver-todo { display: none; margin-top: 0.8rem; min-height: 24px; }
+.tb-mini-texto { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; max-width: 100%; font-size: 0.86rem; color: var(--fg-2); white-space: nowrap; }
+.tb-mini-texto input { width: 7rem; max-width: 100%; min-width: 0; min-height: 24px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+.tb-mini-texto b { min-width: 5.5rem; color: var(--fg); }
+/* Junto a los botones de arriba ocupa lo que «Personalizar» en las otras páginas: si no, el menú se corta. El nivel lo dice al pasar el puntero y al lector de pantalla. */
+@media (min-width: 641px) { .tb-botones .tb-mini-texto { gap: 0.3rem; font-size: 0.72rem; } .tb-botones .tb-mini-texto input { width: 3.6rem; } .tb-botones .tb-mini-texto :is(span, b) { display: none; } .tb-botones .tb-mini-texto::before { content: 'Texto'; } }
+/* Con el periodo en la cabecera no cabe al lado de los botones con letra ancha: va encima de ellos, y el menú conserva su ancho. */
+@media screen and (min-width: 1100px) and (max-width: 1399px) { html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-botones:has(> .tb-mini-texto) { display: grid; grid-template-columns: repeat(3, auto); gap: 0.1rem 0.3rem; } .tb-cab-2 > .tb-periodo ~ .tb-botones > .tb-mini-texto { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .tb-mini-texto input { min-height: 44px; } }
+@media print { .tb-mini-texto, .tb-ver-todo { display: none !important; } }

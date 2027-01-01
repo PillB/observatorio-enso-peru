@@ -56,7 +56,7 @@ def test_piura_y_lima_salen_arriba_con_su_hora_y_caben(con_radar, ancho, alto):
     pw.expect(page.locator("[data-radar=LIM] .ra-titular")).to_contain_text("podría llegar lluvia fuerte entre las 07:35 y las 08:40, eco fuerte; a más de una hora de la imagen es poco seguro", ignore_case=True)
     assert "de las 07:00, hace 10 minutos" in ciudad(page, "PIU") and "de las 06:48, hace 22 minutos" in ciudad(page, "LIM")
     assert "mm" not in ciudad(page, "LIM") and "eco" not in ciudad(page, "PIU")
-    assert "Todavía no está medido" in ciudad(page, "PIU") and "Servicio Nacional de Meteorología" in page.locator(".ra-credito").inner_text()
+    assert "Sirve para ver hacia dónde va" in ciudad(page, "PIU") and "Servicio Nacional de Meteorología" in page.locator(".ra-credito").inner_text()
     y = [page.locator(x).first.bounding_box()["y"] for x in ("[data-radar=PIU] .ra-svg", ".to-titular")]
     assert y == sorted(y), "el radar va antes que el satélite"
     assert page.evaluate("document.documentElement.scrollWidth") <= ancho
@@ -73,20 +73,20 @@ def test_al_pasar_el_tiempo_sin_imagenes_nuevas_se_retira_y_no_dice_que_este_sec
     page.clock.fast_forward("01:30:00")
     pw.expect(page.locator("[data-radar=PIU] .ra-estado")).to_contain_text("Sin radar desde las 07:00")
     assert page.locator("[data-radar] .ra-svg").count() == 0
-    assert "No quiere decir que no llueva" in ciudad(page, "PIU") and "no ve lluvia" not in ciudad(page, "PIU")
+    assert "Mire el pronóstico por satélite" in ciudad(page, "PIU") and "no ve lluvia" not in ciudad(page, "PIU")
 
 
 @pytest.mark.browser
 def test_sin_documento_o_sin_un_radar_lo_dice_y_el_satelite_sigue(con_radar):
     page, _ = con_radar(None)
-    assert "Todavía no hay predicción con radar" in ciudad(page, "PIU") and "Todavía no hay predicción con radar" in ciudad(page, "LIM")
+    assert "Sin predicción con radar" in ciudad(page, "PIU") and "Sin predicción con radar" in ciudad(page, "LIM")
     assert page.locator(".to-mapa svg").count() == 1
     solo = {**RADAR, "radares": RADAR["radares"][:1]}
     page, _ = con_radar(solo)
     page.locator("[data-radar=PIU] .ra-svg").wait_for()
     assert "no tiene imágenes recientes" in ciudad(page, "LIM") and page.locator("[data-radar=LIM] .ra-svg").count() == 0
     page, _ = con_radar({**RADAR, "radares": [], "ultimas": {"LIM": RADAR["ultimas"]["LIM"]}, "sinComprobar": ["LIM"]})
-    assert "no tiene imágenes recientes" in ciudad(page, "PIU") and "Todavía no damos predicción con este radar" in ciudad(page, "LIM")
+    assert "no tiene imágenes recientes" in ciudad(page, "PIU") and "Sin predicción con este radar" in ciudad(page, "LIM")
     assert page.locator("[data-radar] .ra-svg").count() == 0 and page.locator(".to-mapa svg").count() == 1
 
 
@@ -99,7 +99,7 @@ SIN_LIMA = {**RADAR, "radares": RADAR["radares"][:1], "sinComprobar": ["LIM"]}
 def test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_el_satelite(abre, ancho):  # noqa: F811
     page, _ = abre({**copy.deepcopy(DOC), "demo": False}, radar=SIN_LIMA, ancho=ancho)
     lima = page.locator("[data-radar=LIM]")
-    pw.expect(lima.locator(".ra-estado")).to_have_text("Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna.")
+    pw.expect(lima.locator(".ra-estado")).to_have_text("Sin predicción con este radar.")
     pw.expect(lima.locator(".ra-titular")).to_contain_text(re.compile(r"Lima, por satélite: \d+ % de probabilidad de lluvia fuerte a menos de 10 km"))
     pw.expect(lima.get_by_role("link", name="el pronóstico del SENAMHI")).to_have_attribute("href", re.compile("muy-corto-plazo/radar$"))
     assert lima.locator(".ra-svg, .ra-pasos").count() == 0 and page.locator("[data-radar=PIU] .ra-svg").count() == 1
@@ -112,7 +112,7 @@ def test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_
 def test_si_el_satelite_tampoco_contesta_la_seccion_de_lima_no_dice_que_este_seco(abre):  # noqa: F811
     page, _ = abre(copy.deepcopy(DOC), radar=SIN_LIMA, falla_en={"tormentas": 503})
     lima = page.locator("[data-radar=LIM] .ra-titular")
-    pw.expect(lima).to_contain_text("por satélite: no se pudo leer el pronóstico, no quiere decir que no llueva.")
+    pw.expect(lima).to_contain_text("por satélite: no se pudo leer el pronóstico.")
 
 
 @pytest.mark.browser
@@ -125,7 +125,7 @@ def test_mientras_carga_el_satelite_la_seccion_de_lima_no_dice_que_nadie_envio_u
     lima = page.locator("[data-radar=LIM] .ra-titular")
     pw.expect(lima).to_have_text("Lima, por satélite: se está cargando el pronóstico.")
     retenidos[0].fulfill(body="null", content_type="application/json")
-    pw.expect(lima).to_contain_text("el programa que los calcula no ha enviado ninguno")
+    pw.expect(lima).to_contain_text("Sin pronóstico por ahora")
 
 
 @pytest.mark.browser
@@ -190,10 +190,10 @@ def test_si_corrigen_la_hora_del_equipo_vuelve_a_pedir(con_radar):
 @pytest.mark.browser
 def test_si_nunca_se_pudo_leer_no_dice_que_no_haya_prediccion(abre):  # noqa: F811
     page, api = abre(copy.deepcopy(DOC), falla_en={"radar": 503})
-    pw.expect(page.locator("[data-radar=PIU] .ra-estado")).to_have_text("No se sabe: no se pudo leer el radar. No quiere decir que no llueva.")
+    pw.expect(page.locator("[data-radar=PIU] .ra-estado")).to_have_text("No se pudo leer el radar.")
     api.falla_en = {}
     minutos(page, 6)
-    pw.expect(page.locator("[data-radar=PIU] .ra-estado")).to_have_text("Todavía no hay predicción con radar.")
+    pw.expect(page.locator("[data-radar=PIU] .ra-estado")).to_have_text("Sin predicción con radar.")
 
 
 @pytest.mark.browser

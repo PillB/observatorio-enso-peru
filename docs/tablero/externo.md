@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
+`python -m enso.tablero.externo` arma cada 15 minutos el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
@@ -18,7 +18,10 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
   demás no cambian.
 - **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
   tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
-- **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
+- **Un rechazo se diagnostica antes de dar la fuente por perdida.** Un 403 pedido desde un solo lugar no dice por qué: se anota desde
+  dónde se pidió y con qué nombre, y se prueba con nuestro nombre fuera del Perú y en el Perú. Es un «no» si también rechaza al equipo del
+  Perú con nuestro nombre, si pide autorización o si muestra una comprobación de robots: eso no se rodea, y se busca otra fuente oficial, se
+  pide acceso o una persona anota el dato. Las causas y las rutas de hoy están en [`registry/RUTAS.md`](../../registry/RUTAS.md).
 - **De 1 a 4 personas no se da el número**, y tampoco el que dejaría saberlo restando del total (`ext_ocultos.py`).
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
@@ -36,18 +39,18 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
-| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales |
+| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales. El máximo en Sullana lleva un color provisional del equipo |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
-| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00. `vias:<departamento>` y `vias-provincia:<provincia>` cuentan todos los tramos del reporte, también las demoras de hace semanas que no se listan. Si el reporte escribe mal la provincia, se toma la de su distrito cuando en el departamento hay uno solo con ese nombre; si no alcanza, el tramo cuenta en su departamento como «Provincia sin precisar» |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `ayuda-alimentaria`, `ayuda-alimentaria-lugares` | reporte | 36 h; las notas, 30 días | Notas del PAE, el INDECI y el MIDIS en la misma búsqueda: a qué lugares va la ayuda en alimentos |
 | `copernicus-inundado` | observado | 7 días | Copernicus GFM, servidor de mapas público (`geoserver.gfm.eodc.eu`): agua fuera de lo normal que ve el radar de Sentinel-1, contada por distrito en Piura |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
-| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
+| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si se juntan varios registros seguidos de una zona, `nivel.texto` dice también de cuándo a cuándo van y cuántos son («849 horas seguidas, del 01/12 09:00 al 05/01 18:00 en 2 registros»): la página no puede deducirlo. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
 | `agua-notas` | reporte | 7 días cada nota | Solo si una empresa calla (la que `sunass-cortes` nombra en «No anotan»). Cuatro búsquedas en gob.pe (Vivienda, OTASS, ANA y Defensa) y, si la que calla es la EPS Grau, también las notas de ella. Salen las tres más nuevas que nombran ese departamento, o que son de su empresa, y hablan de una falta de agua o de que vuelva (`agua-nota`), con su título y su enlace. No suman a los cortes ni llevan color: una nota no dice las horas. Medida el 29 de diciembre de 2026 en las 100 notas de esa noche: halla las 11 que lo son y una de más, una capacitación que no nombra un departamento y por eso no sale. De las 25 de la EPS Grau, halla seis que hablan de una falta y se le escapan cinco que cuentan una avería sin decirlo. Si el título dice que el agua ya volvió, la nota no sale. Es la misma muestra con que se escribió la regla |
 | `osinergmin-luz`, `osinergmin-cortes` | reporte | 24 h sin un corte nuevo; cada uno, 72 h | Un pedido a OSINERGMIN en cada corrida, con los últimos 30 días (`ext_luz_directo.py`). Si no responde o cambia de forma, `cortes_luz.csv` de la rama `data-cortes-luz`, que escribe el flujo `n8n/cortes-luz` (PR 319): las cuentas cuentan las 24 horas que terminan con ella y salen atrasadas («Copia de las 24 horas hasta…»), la ficha dice «Copia con datos hasta…», y el reporte de la corrida, `tablero-luz-por-copia` |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
@@ -91,8 +94,8 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Ríos | Informe diario del PECHP (`servicios.regionpiura.gob.pe/datosh`) | 21 informes de 2017 a 2026 con las mismas 27 filas; el del 29 de diciembre ya estaba a las 10:17. El servidor no manda su certificado intermedio: va en `ca-intermedios.pem` y la verificación sigue puesta | **Sí**, en cada corrida: el de hoy o, si no salió, el de ayer |
 | Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
 | Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto. Se comparó el 29 de diciembre con los reportes del COEN. En los desastres grandes repite lo mismo, y más tarde: en San Gabán, 61 fallecidos y ningún desaparecido, contra 64 y 44. De 187 hechos de lluvia y suelo de diciembre, uno trae un establecimiento de salud inoperativo; 152 traen uno que sigue atendiendo. Entre el 1 y el 23, antes del primer reporte del COEN que leemos, tiene 10 fallecidos que ahí no están. Tiene una columna con el nombre de quien registra, que no se pidió | No: sumarlo contaría dos veces a los mismos fallecidos |
-| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
-| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
+| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo respondió 418, página de bloqueo, a GitHub. Desde el Perú no se probó: falta saber si la causa es el lugar | No: la sala del CDC publica antes |
+| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa. No cambia con el lugar ni con el nombre. En el Tablero va solo el enlace a su página | No |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
 | Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
@@ -103,8 +106,8 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
 | Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, una vez por corte y cada 6 horas |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
-| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
-| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
+| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con nuestro nombre. Desde el Perú no se probó: el de `files.minsa.gob.pe` es del día y ya responde ahí | No |
+| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 desde fuera del Perú, sin anotar con qué nombre. Desde el Perú no se probó | No |
 | Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Su `robots.txt` prohíbe todo a todos los robots; en las entidades públicas del Perú no decide | **Sí**, una vez por noche y desde el Perú |
 | Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
 | Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera | No: el oficial responde desde el Perú |
@@ -163,7 +166,8 @@ Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
 | Jarumas (Tacna) | 15 de diciembre | Proyecto Especial Tacna: su sistema responde con una verificación antirobots, y no se rodea. COES: no lo trae |
 | Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
 
-El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú y no los mejora: su copia del 24 de diciembre
+(`data/tablero/fen-2026-12-24/tablas/embalses.csv`) traía Jarumas y Lagunillas con las mismas fechas que el SENAMHI, y no traía Lagunas.
 
 ## Caudales del Chira y del Piura
 
@@ -171,8 +175,13 @@ El SENAMHI dice si una estación pasó su umbral, no cuántos metros cúbicos ll
 opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chira en Sullana, 1 742 en el Piura en el puente Sánchez Cerro y
 2 100 saliendo de Poechos.
 
-- **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
-  el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
+- **Solo un caudal tiene color, y es provisional.** El máximo de 24 horas en la presa Sullana va en ámbar desde 1800 m³/s y en rojo desde 2500. El equipo lo aceptó el
+  31 de diciembre de 2026 como provisional, porque ninguna institución publica un caudal de desborde para ese punto y los casos son pocos: desde 2016, con un máximo de 1300 a
+  1799 hubo 0 desbordes reportados en 11 crecidas; de 1800 a 2499, 1 en 3; desde 2500, 4 en 6. El robot sigue sin enviar nivel: el corte está en `cortes-gravedad.js` y la
+  pantalla dice que es del equipo y provisional. No cambia el nivel del SENAMHI, no entra en la franja de avisos ni en el titular y no cuenta como estación en rojo.
+- **Por qué el máximo y no el de las 07:00.** Los cortes salieron de comparar máximos. En 25 de los 58 días con un máximo de 1800 o más, el de las 07:00 daría un color más bajo.
+- **Los demás puntos no tienen color.** La Ardilla y El Ciruelo están antes de Poechos, y de los otros no hay evidencia. En el puente Simón Rodríguez, aguas abajo,
+  `data/rios/casos.json` tiene desbordes de 2023 con unos 1325 a 1495 m³/s: bajo 1800 también puede haber agua afuera, y por eso el verde no dice «sin peligro». Una sede puede usar el caudal de las 07:00: si alguien confirma su umbral con el código del punto
   (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
 - **Desde noviembre.** El lector pide los informes viejos de a 20 por corrida, del más nuevo al más viejo, y los recuerda. El caudal de las 07:00 y lo que entró
   a Poechos llevan `serie`, un valor por día y `null` donde el informe no lo trae. El máximo de 24 horas y la lluvia llevan `periodos`: el mayor y la suma. La
@@ -263,18 +272,36 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 **La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus días desde el 1 de noviembre, y los mismos de un año antes:
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
+La tabla de la sala diaria omite al departamento sin casos. Si falta uno que ya tenía 20 o más en el año, no se usa: sigue el corte anterior, con su fecha,
+y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos. En las de hospitalizados y muertes, si falta uno así, esa tabla va como
+«no se sabe» (`sin_dato`) y los casos siguen. Al empezar el año, los 20 se cuentan en las cuatro últimas semanas completas del anterior, y solo desde que la
+semana 1 lleva siete días cerrada: antes, un departamento puede no haber notificado todavía.
+
 En enero la sala diaria deja de mostrar el año anterior: la última lectura de 2026 se guarda aparte y vale, con su corte, hasta que 2027 tenga una semana
 cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal. Las de leptospirosis, el
 Observatorio de Clima y Salud del CDC (`tools.lepto_cierre`, en `tablero-lento.yml`): 25 libros por edición, solo en enero y mientras falte una semana.
 De hospitalizados y muertes no hay otra fuente: `perdidas` dice qué semanas nadie va a completar, y el total desde noviembre se da sin ellas y las nombra («sin contar 13–26 dic»).
 
+Lo leído vive en la caché de la corrida, y en enero ya no se puede volver a leer. `data/tablero/semanas-2026.json` es la copia: semanas 41 a 52 de casos,
+hospitalizados, muertes y confirmados, por país y departamento, con `null` donde hay de 1 a 4 personas o restando se sabrían. `ext_fin_de_anio` la usa solo cuando
+la sala ya muestra 2027, para las semanas que la memoria no tiene o leyó antes. Para renovarla mientras la sala siga en 2026, con lo que entregó el lector:
+`python -m tools.semanas_anio CARPETA`.
+
 **Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
-camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
+camas había cada día. `previos`, en la fila del país y en las de Lima, son hasta 26 semanas de antes de `desde`: solo las lee el pronóstico de la semana próxima. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
 Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
 `avisos-lluvia:PE` trae `nuevos`, los avisos de lluvia por el día en que empezaron, y `rojos`, 1 en cada día en que algún distrito tuvo uno rojo: la suma son días y no avisos.
+`deptos` trae la misma cuenta en cada departamento, hasta el mismo día: `{"desde": "2026-12-01", "son": {"15": [22, 19, …]}}`. Sale solo de las tablas, sin la referencia: del agua se sabe por departamento desde el 1 de
+diciembre, y por eso `desde` puede ser posterior al del país. Un corte de luz que toca dos departamentos cuenta en los dos. El departamento de una vía sale de `vias_mtc.csv`; si esa tabla no llega, no va `deptos`.
 
-**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. Su lector las
+**Los ríos y los avisos de huaico de cada día (`altos`).** El SENAMHI y el INAIGEM solo publican lo de ahora. El robot anota cada día (`ext_altos`) el nivel más alto de cada estación de río, de cada distrito con aviso de huaico y de cada
+laguna. `rio-umbral:PE` y `quebradas-distritos:PE` llevan por periodo cuántos lugares distintos llegaron a naranja o a rojo: `{"valor": 12, "rojos": 5, "desde": …, "hasta": …, "deptos": {"20": 7}}`. `desde` es el primer día que se
+anotó, si es posterior al del periodo, y `minimo` dice que algún día no se leyó la fuente. Las lagunas solo se guardan: no hay una fila del país donde contarlas.
+
+**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. También las del COEN, que
+cuentan cada emergencia por el día en que ocurrió, y los lugares con falta de medicinas, que cuentan una vez el mismo hospital. Su lector las
 manda hechas, cada una con `valor`, `desde` y `hasta`: `temporada` (desde el 1 de noviembre), `mes` (28 días) y `semana` (7). `minimo: true` se escribe «al menos», y `nota` (60 letras como
 máximo) va junto al valor: «sin confirmar». Un periodo que no se sabe no se manda, y la pantalla deja la última lectura. No llevan variación, porque no hay con qué comparar. Si una fila trae
 `periodos` y `serie`, manda `periodos`.
@@ -293,6 +320,9 @@ producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve es
 listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
 emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
+
+**Cada producto por su lado (`abasto`).** La fila `combustible:PE` lleva además combustibles líquidos, GLP, gas natural y electricidad por separado, con sus
+emergencias, cómo fue cada día y las notas oficiales. Ninguna pantalla lo usa todavía. Qué mide cada cosa y qué no: [Servicios esenciales](servicios-esenciales.md).
 
 **Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí
 publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y no se dice «abastecido». La regla lee el título y los
@@ -489,8 +519,22 @@ tope anterior, de 900, quitó de golpe los 650 distritos.
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
-tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché, que GitHub borra a los 7 días sin uso o si el repositorio pasa de su espacio.
+
+Casi todo se vuelve a leer: la corrida siguiente tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día. Lo que ninguna fuente vuelve a publicar
+(`ext_respaldo.PARTES`: los reportes del COEN, los ríos y quebradas altos de cada día, las semanas y los días de las series, las normas del MINEM, las notas de la Contraloría, de alimentos y de vías, y las lagunas altas) se copia cada
+seis horas a `memoria.json`, en la rama `data-tablero`. Lo hace el trabajo `memoria` de `tablero.yml`.
+
+Una memoria sana lleva la marca `respaldo`. Sin ella, el robot pide la copia antes de leer ninguna fuente y la junta con lo leído después:
+
+| Evento | Qué pasó | Qué hacer |
+|---|---|---|
+| `tablero-memoria-repuesta` | Se perdió y ya se repuso | Nada. Lo de las últimas horas antes de la pérdida puede faltar |
+| `tablero-memoria-perdida` | Se perdió y la copia no llegó o está dañada. Abre la incidencia de las fuentes | Mirar `memoria.json` en `data-tablero`. Si está dañado, volver al commit anterior de esa rama; la corrida siguiente lo toma |
+| `tablero-memoria-sin-copia` | Todavía no hay rama. Sale una vez | Nada, si es la primera corrida. Si no, alguien borró la rama |
+
+Si la copia nueva trae menos de la mitad que la anterior, el trabajo lo avisa; la anterior queda en la historia de la rama. Una parte que no se entiende se sigue guardando aparte, en `danadas`: se arregla a mano y se vuelve a poner en `partes`. Una clave nueva en la memoria tiene que ir en `PARTES`
+o decir en `test_tablero_respaldo.py` por qué no hace falta.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
 la memoria. Si una edición nueva no llega o no se entiende, esa corrida falla, el tablero sigue con la anterior y su fecha, y al
@@ -504,7 +548,7 @@ una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` d
 ([cuándo avisa](../tormentas.md#el-reloj)).
 
 GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
-`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las
+`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 12 minutos (hasta el 31 de diciembre, 45), pero no alcanzó: entre las
 06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.

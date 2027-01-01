@@ -8,18 +8,16 @@ roles y textos visibles, no funciones internas de la aplicación.
 from __future__ import annotations
 
 import copy
-import functools
-import http.server
 import json
 import os
 import re
-import threading
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import mi_zona_regla as regla
 import pytest
+import sitio_local
 
 pytestmark = pytest.mark.browser
 
@@ -38,12 +36,8 @@ def site(request):
     root = Path(d).resolve()
     if not (root / "data" / "dashboard.json").exists():
         pytest.fail(f"{root}/data/dashboard.json no existe: genere la publicación antes")
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
-    handler.log_message = lambda *a, **k: None
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{srv.server_address[1]}/", root
-    srv.shutdown()
+    with sitio_local.sirve(root) as url:
+        yield f"{url}/", root
 
 
 # ``playwright`` y ``browser`` están en conftest.py (los comparte la consola de lugares).
@@ -348,6 +342,8 @@ def test_map_animation_and_table(site, page):
     go(page, base, "mapa")
     page.wait_for_selector("#map-svg svg")
     assert page.locator("#map-svg .land").count() == 1, "el mapa debe tener costa"
+    transparencia = page.locator("#map-svg .region").evaluate_all("l => l.map((x) => x.getAttribute('fill-opacity'))")
+    assert len(transparencia) == 4 and len(set(transparencia)) == 1, "Niño 3.4 mezclaba su color con el de las cajas de abajo y no era el de la leyenda"
     first = page.locator("#map-date").inner_text()
     page.locator("#map-range").fill("0")
     assert page.locator("#map-date").inner_text() != first

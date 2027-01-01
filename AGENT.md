@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29 December):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29, 30 and 31 December):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -57,6 +57,14 @@ The same message asks for the following, and each one is a rule here:
 Focus areas, in order: methodological and scientific correctness (index definitions, base periods, units,
 thresholds, provenance), state-of-the-art practice, then usability, intuitiveness of the user flow and
 quality-of-life features (freshness and provenance visible, uncertainty labelled, accessible, works on a phone).
+
+For a predictive KPI, validate the exact forecast horizon with chronological rolling origins,
+compare against a simple baseline using the same data and metric, and publish the training cutoff,
+target dates, units, validation error and limitations. Never treat missing or suppressed periods as zero,
+mix accumulation with incidence, or present a forecast as an official alert. The tests must reproduce
+a personalization change and verify that the same indicator retains its observed change and prediction.
+Eligibility must be recalculated from each fresh publication: test insufficient history → sufficient closed
+history → forecast without manual configuration, and regression to unavailable when continuity is lost.
 
 ## 2. Rounds: plan, pre-execute, implement, retrospect
 
@@ -127,7 +135,14 @@ A test earns its place only if it can fail for a plausible bug.
   under test, no `assert f(x) == f(x)`, no mocks that echo the expectation).
 - **Mutation proof**: for each new test, apply a plausible mutation to the code under test (flip a comparison,
   drop a branch, change a threshold by one step, swap two columns) and confirm the test fails. Say in the PR which
-  mutation you tried. A test that survives every mutation you can think of is deleted or rewritten.
+  mutation you tried. A test that survives every mutation you can think of is deleted or rewritten. Run the untouched
+  suite first: if one test is already red, every mutation looks caught (31 Dec 2026, PR #524: eight false ones).
+- **Track a new file before its last test run.** Several tests list the files with `git ls-files`, so a file that was
+  never added passes here and fails in the CI (31 Dec 2026, PR #532).
+- **A rule about time has a test that moves the clock** past its edge: a test that only reads today's data stays green
+  until the day the rule matters.
+- **The page and the test of the published data call the same checker.** Two copies of a rule drift apart, and the test
+  then approves what the page refuses.
 - **Thresholds are tested at their edge**: just below, exactly at (watch float rounding; thresholds compare after
   `round(…, 6)`), just above.
 - **Every bug fix ships with a test that fails on the old code.** Run it on the old code once to prove it.
@@ -252,6 +267,9 @@ Every upstream here has already changed silently at least once (section 6). Rule
   reader changes; a parser fix must reach the value on the site, not only the next document.
 - **Links shown to people are data too.** Every `docs`/`home` link is checked weekly by `tools.check_links`, which
   treats a 200 page titled "not found" as broken.
+- **A citation can go stale while its link still works.** A page that quotes a figure from a linked report says which
+  figure that report gives, and `tools.umbrales_enlaces` looks for it inside the PDF, spreadsheet or page every week.
+  A refusal to our network (401, 403, 418, 429, 451) is "not checked", never "broken" and never "fine".
 - **Never compare two level scales by their number.** Each reader maps its scale to the common 0–3 rank
   (`enso/severity.py`) through a table tested against hand-written pairs. SENAMHI alone publishes 1–4 with 4 = red
   (avisos, SILVIA), 1–3 with 3 = red (SONICS) and −1–3 (river stations). A field that looks like a level may be
@@ -272,8 +290,8 @@ Every upstream here has already changed silently at least once (section 6). Rule
 - **Compare a forecast with an observation only over the same window.** SENAMHI's rain day runs from 07:00 to 07:00
   in Lima (12z to 12z). One event that happened is an illustration, not a skill score: it says nothing about false
   alarms.
-- **Read the licence and terms before building on a source**, and treat a 403 as an answer: ask for access or
-  register the fact by hand with its link. A free tier may exclude the use you intend.
+- **Read the licence and terms before building on a source.** A free tier may exclude the use you intend. A 403 is not
+  yet an answer: find its cause first («When a source refuses us», below).
 - When adding a source: archive a real response under `python/tests/fixtures/sources/`, add a parser test against it,
   a fingerprint, a plausibility range, a `stale_days` measured from its real publishing gaps (not guessed), and its
   block/variant behaviour.
@@ -302,6 +320,18 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
   the wide fonts, at the height the browser leaves (on a 1366 × 768 laptop, about 600 to 650 px), and with a source silent.
 - **Test with an archived real day besides the invented ones** (`dia_real` in `test_tablero_personal.py`): long names, 1,255
   indicators and three levels at once are what an invented day leaves out.
+
+### When a source refuses us
+
+1. **Find the cause before giving up.** Write down where the request came from and which name it carried. Ask first from the cloud with the
+   project's name (`python/enso/nombre.py`); if that is refused, once from Peru; then build the best route that works, and test it.
+   Change one thing at a time, the place or the name, before naming a cause: two changes together cannot say which one mattered.
+2. **Stop** at a refusal to our name from Peru, a robot check or a «no autorizado». No proxies, mirrors, borrowed credentials or another's identity.
+3. **One generic name in every request, always the same.** Never a person, account, email, phone or repository address in a header or URL.
+   Never change it to get past a refusal. `tests/test_nombre_generico.py` fails if a program asks a source without it.
+4. **If a site asks for personal details, send nothing**: stop and tell the owner which site, what it asks for and why we need it.
+   Made-up data is only for our own tests.
+5. **Fail loudly.** A missing figure is «s/d» with its reason, never zero. Watch each source, and simulate its changes in a test.
 
 ## 6. Retrospective: what went wrong in November 2026 and the lesson
 
@@ -368,7 +398,14 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 29 Dec 2026: when the Tablero said 75 % for more than 20 mm, it rained that much at the gauge 31 times in 100; its database, planned at 100 KB per document, received 1.1 MB each; and the test that protects the infrastructure page did not know three data branches | Each came from a number or a list written once: the forecast was labelled «not verified» instead of verified, the size was estimated and never measured, and the test held its own list of branches | A forecast shown to people is scored against measurements before it is trusted, with whole days held out and an independent place, and the correction switches itself off when it stops winning (`pro_correccion.py`). A capacity plan is measured by the system on every write (`baseMB`). A guard derives its list from the code. A score uses only days the model did not see |
 | 29 Dec 2026: the Tablero console accepted facts from outside entered by hand, said «Guardado», and no screen ever showed one: in demo mode the screens hide the whole internal document next to real official data, and those facts travelled inside it | Each half had its test (the form saves; the screen draws an invented document) and none went from the form to the screen with the modes production has | A form gets one test from typing to the screen that uses it, with production's switches (`test_un_hecho_va_de_la_consola_al_detalle_del_tema_enlazado_a_lo_oficial`). What a mode hides, the page that writes it says before saving |
 | 29 Dec 2026: in the first draft of the Tablero accounts, a rescue administrator with an old row in the accounts table got a 503 when signing in, and the "Administra" template opened the staff health totals | The test for the rescue account used a session that was already open and never signed in; the template was written by hand and nobody asked what the server would let it read | A test about who can enter signs in for real. A list written for the console that has a consequence on the server is compared with the server's own table in every combination (`tablero_cuentas.test.mjs`, «la salud del personal») |
+| 30 Dec 2026: OSINERGMIN was reported as refusing cloud servers, and the plan was to read its fuel prices from a computer in Peru. It refused only requests that did not say who they were: with the project's name, the cloud got a 200 | The test that failed was a command with its tool's default name, and the note about the refusal did not say so. The place got the blame because nobody changed one thing at a time | A refusal is written down with its place and its name, and the other one is tested before a cause is named. Every request to a source carries the project's name, and a test fails without it (`tests/test_nombre_generico.py`) |
 | 30 Dec 2026: the owner sent a screenshot of the Tablero with five headline numbers on «s/d» while every source was up to date. Two COEN reports had also been left out of the totals, and one source expired in every cycle | The session lasts 12 hours and an open page then stopped asking for good: its figures aged until they expired, and three notices blamed the sources. Every check watched the sources; none computed the number a person reads. The expiry of one source (2 h) was shorter than our own cycle plus the age of its data | A page left open recovers by itself (`regreso.js`), and says that the page stopped, not the source. Each run computes the headline numbers with the page's own code and reports any that is empty (`tablero-numeros.mjs`). The expiry of every source is compared with the clock that reads it (`test_tablero_plazos.py`). Reproduce a screenshot by replaying the real document hours later before touching a reader |
+| 29 Dec 2026, found on the 30th: the five INDECI map layers answered 200 with `{"error": …}` instead of data. The collector in Peru counted them as good and saved them over the previous night's layers | The check looked at the status code and the format, and an error message is valid JSON. The page that draws the warnings did reject it, so nothing false was shown and nobody noticed that the last good copy was gone | "It arrived" and "it is data" are two questions, and they are asked before saving, not only when reading. `enso.error_con_200` asks the second one for the collector, the source probe and n8n. An empty layer is data: it says there are no warnings |
+| 30 Dec 2026: on the experts' thresholds page, saving a cutoff in one tab erased what another tab had saved; a published version had none of its evidence images; and the headline (S/ 2,54) disagreed with the linked report (S/ 4,33) without a word | Each check opened one record in one fresh tab and compared figures. The test for "saved work survives" copied the browser's storage by hand, which is the step that could fail. Nobody opened the published file itself | Test the published file, whole, the way people use it: two tabs, a reload, another browser, a phone (`docs/tablero/auditoria/umbrales/prueba-pagina.mjs`). A page that writes its whole state merges with what is stored first. A test never does by hand the step it is meant to prove |
+| 30 Dec 2026: with the Actions cache gone, deaths from debris flows (huaicos) would have dropped from 90 to 26 with no notice, and from January the Tablero would have lost November and December. The same review found one count shown as 201,285 and 232,904 on two screens | The robot's memory lived only in a cache, which GitHub may delete, and a comment said that losing it cost a minute. That was true when it was written and nobody asked again as sources that cannot be read twice were added. Each number had its test; none compared the number with its list, its dates and its twin | A cache is not storage. Every key the robot remembers is either copied to `data-tablero` or says why it can be read again (`test_tablero_respaldo.py`). A sweep takes every number through every period and compares it with everything beside it, on a whole real day and on that day broken in seven ways (`tablero-periodo-coherencia.test.mjs`) |
+| 30 Dec 2026: the draft food page named eight critical departments and not the six without prices; a card said every city was reporting, while three departments had been silent for a month. With one food renamed in the data file, or a figure a hundred times smaller, nothing changed on screen | The page checked that each field was there, not that the figures agreed with each other. A note about the silent places existed, folded under the map | A count of what is bad says out of how many, and names the ones without data, in the same sentence. A figure that can be computed again from the numbers beside it is computed again on loading, and the page says which one does not match. Simulate the change in the file before the reader exists |
+| 31 Dec 2026: 26 pull requests were open and each was green alone. Rehearsed together, 8 of 23 clashed, and nine trade-off numbers were taken twice, by three pairs of sessions that never saw each other | Every check compares one branch with `main`. The test for repeated numbers reads only what has already been joined, so it fails after the merge, on whoever comes next | `tools/ensayo_union.py` joins them in order without moving any branch, and names the files and the numbers (section 11) |
+| 31 Dec 2026: changing an indicator in Personalizar took its arrow away. The first fix passed its tests and gave no new arrow in «Desde el 1 nov», the period the page opens with (19 of 79 before and after) | The tests chose one indicator in one period, «Hoy» | A fix to what a person can choose is measured over every choice and every period, before and after, starting with the one the page opens with. Put the two counts in the round (`docs/rondas/2026-12-31-flechas-pronostico-segunda-vuelta.md`) |
 
 ## 7. Fail verbose, with clear diagnostics
 
@@ -410,7 +447,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
   for a page uses `enso.reach.Robots.allowed`, unchanged. `tests/test_robots_gobierno.py` runs on every pull request and
   fails if a program stops at a government `robots.txt`, or if any code file in the repository starts to treat one: do not
   relax it without the owner's word. Still in force there: the `Crawl-delay` (a pause, never a refusal), our own
-  User-Agent, and a refusal of the page itself (a 403 or an anti-robot check), which is never evaded (section 5).
+  generic name, and a refusal of the page itself (a 403 or an anti-robot check), which is never evaded (section 5).
 - Every trade-off goes in the PR description (section 1.4).
 
 **Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a
@@ -477,11 +514,37 @@ the developer (DEV) and seven specialists: quality, release and operations (QRE)
 
 These gates apply to work started after they reached `main`.
 
+### When the other team asks for a review
+
+The two teams coordinate in the channel pull request (#234). When the other team asks the owner's account for a review, a session of
+the owner's team answers it. It is one session per request, and it does all of this:
+
+1. **Look for an answer first**, in the pull request and in the channel, and claim the review there. Two reviews of one commit waste both.
+2. **Read the latest commit and name it in full.** Look at the head again right before posting: if it moved, test every finding again.
+3. **Reproduce before you report.** Each finding names the file, what a person sees, and how to repeat it, the most serious first. Leave out what
+   is already written there, and say what is decided, what is a suggestion and what is still the owner's to decide.
+4. **Red-team your own review** with R3 and R4, and measure the route you recommend. A fix you suggest is tried in the code before you suggest it.
+5. **Fixes go in your own branch**, as a draft pull request into theirs, each with a test that fails on their commit. Never push to their branch,
+   and never undo their work: they take what serves them.
+6. **The owner approves the text** of a review before it is posted. Claim and progress lines in the channel do not wait for that.
+
 ## 11. Trade-off ledger
 
 Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in the file of its round
 (`docs/rondas/`, section 2) with a number `T<n>`; `docs/TRADEOFFS.md` holds the ones up to 28 December 2026. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
 renumber yours: `tests/test_review_roles.py` fails on a repeated one.
+
+**Rehearse the open branches together.** Each pull request is tested against `main` and never against the others. Before you take a number
+`T<n>`, before you split work between sessions or teams, and before you call several pull requests ready, run this from `python/`, in the
+order they would go in:
+
+```bash
+git fetch origin '+refs/pull/*/head:refs/remotes/pr/*'
+python -m tools.ensayo_union origin/main pr/<n> pr/<n>   # 0 nothing found · 1 a clash or a repeated number · 2 could not measure
+```
+
+It moves no branch. Say in the pull request which one must go in first and who resolves each clash. A clean rehearsal does not
+prove that they work together: run the tests on the union too.
 
 ## 12. Definition of done
 

@@ -15,11 +15,12 @@ Cómo se midió la regla, en ``docs/tablero/externo.md``.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 from typing import Callable, Iterable
 
 from ..textnorm import fold
-from .ext_base import (HORAS_HECHO, LIMA, PERU, Contexto, Fuente, Lectura, ambito, de_esta_corrida, indicador)
+from .ext_base import (HORAS_HECHO, PERU, Contexto, Fuente, Lectura, ambito, de_esta_corrida, indicador)
+from .ext_dias import dia_de, periodos, recuerda
 from .ext_gobpe import busqueda, entradas, identificador
 from .ext_serie import TEMPORADA
 
@@ -31,8 +32,6 @@ UNA = Fuente("ayuda-alimentaria-lugares", AYUDA.institucion, "Alimentos para los
 #: (institución en gob.pe, lo que se busca). Con una sola búsqueda del INDECI faltan notas: no todas dicen «alimentos».
 BUSQUEDAS = (("pae", "canastas"), ("indeci", "alimentos"), ("indeci", "donaciones"), ("midis", "alimentos"))
 DIAS = 30
-#: Los periodos del Tablero que se cuentan en días; el otro va desde el 1 de noviembre. Los dos incluyen el día de hoy.
-PERIODOS = {"mes": 28, "semana": 7}
 #: Hasta dónde se lee una nota. Un discurso largo nombra de todo.
 TEXTO = 3000
 #: Hasta dónde se busca el lugar si el título no lo dice: más abajo salen los almacenes y las autoridades de otros sitios.
@@ -106,49 +105,23 @@ def _por_lugar(notas: list[dict]) -> dict[str, dict]:
     return {c: out[c] for c in _sin_repetir(set(out))}
 
 
-def _dia(hora: datetime) -> date:
-    return hora.astimezone(LIMA).date()
-
-
 def _anota(suyas: dict[str, dict]) -> dict[str, dict]:
     """Número de la nota → su día y sus lugares, de las publicadas en la temporada."""
-    return {identificador(e): {"dia": _dia(n["hora"]).isoformat(), "lugares": lugares(n["titulo"], n["texto"])} for e, n in suyas.items() if _dia(n["hora"]) >= TEMPORADA}
-
-
-def _alcance(listas: list[list[dict]]) -> tuple[set[str], str]:
-    """(los números de lo que traen las búsquedas, el primer día que cubren todas). Del día de la más vieja de una pueden faltar otras: se cuenta desde el siguiente."""
-    return {identificador(n["enlace"]) for lista in listas for n in lista}, (max(_dia(lista[-1]["hora"]) for lista in listas) + timedelta(days=1)).isoformat()
-
-
-def _recuerda(ctx: Contexto, suyas: dict[str, dict], listas: list[list[dict]]) -> dict:
-    """La memoria: ``notas``, el día y los lugares de cada nota que cuenta, y ``desde``, el primer día sin huecos. Cada búsqueda trae solo sus últimas
-    notas: las que ninguna trae ya salen de aquí. Las demás valen como se acaban de leer, así un arreglo de la regla corrige también lo guardado."""
-    antes, inicio, (vistas, tope) = ctx.estado.get(AYUDA.id) or {}, TEMPORADA.isoformat(), _alcance(listas)
-    sigue = bool(antes) and tope <= antes["leido"]
-    viejas = {k: n for k, n in antes["notas"].items() if inicio <= n["dia"] < tope and k not in vistas} if sigue else {}
-    return {"leido": _dia(ctx.ahora).isoformat(), "desde": min(antes["desde"], tope) if sigue else tope, "notas": {**viejas, **_anota(suyas)}}
-
-
-def _periodo(memoria: dict, inicio: date, hoy: date) -> dict:
-    """Cuántos lugares distintos hubo: se cuenta otra vez en cada periodo, porque el mismo lugar sale en varios. Si lo leído empieza después, es un mínimo."""
-    desde = max(inicio.isoformat(), memoria["desde"])
-    donde = _sin_repetir({c for n in memoria["notas"].values() if n["dia"] >= desde for c in n["lugares"]})
-    return {"valor": len(donde), "desde": desde, "hasta": hoy.isoformat(), **({"minimo": True} if desde > inicio.isoformat() else {})}
+    return {identificador(e): {"dia": dia_de(n["hora"]).isoformat(), "lugares": lugares(n["titulo"], n["texto"])} for e, n in suyas.items() if dia_de(n["hora"]) >= TEMPORADA}
 
 
 def ayuda(ctx: Contexto) -> Lectura:
     listas = [(institucion, entradas(ctx, f"alimentos-{institucion}-{t}.xml", busqueda("noticias", institucion, t), institucion)) for institucion, t in BUSQUEDAS]
     notas = {n["enlace"]: n for institucion, lista in listas for n in lista if lleva_alimentos(n["titulo"], n["texto"], institucion)}
-    ctx.estado[AYUDA.id] = memoria = _recuerda(ctx, notas, [lista for _, lista in listas])
-    desde, hoy = ctx.ahora - timedelta(days=DIAS), _dia(ctx.ahora)
+    ctx.estado[AYUDA.id] = memoria = recuerda(ctx, AYUDA.id, _anota(notas), [lista for _, lista in listas])
+    desde = ctx.ahora - timedelta(days=DIAS)
     suyas = [n for n in notas.values() if n["hora"] >= desde]
     donde = _por_lugar(suyas)
     ctx.capas["ayuda-alimentaria"] = (donde,)
     fila = indicador("ayuda-alimentos:PE", "alimentos", f"Lugares con alimentos para los afectados, entregados o anunciados en {DIAS} días", "lugares", AYUDA,
                      dict(PERU), len(donde), ctx.ahora)
-    inicios = {"temporada": TEMPORADA, **{p: hoy - timedelta(days=dias - 1) for p, dias in PERIODOS.items()}}
-    fila["periodos"] = {p: _periodo(memoria, inicio, hoy) for p, inicio in inicios.items()}
-    return Lectura([fila], ctx.ahora, None, f"{len(suyas)} notas oficiales. Dice a dónde va la ayuda, no dónde falta comida: de un lugar que no figura, no se sabe")
+    fila["periodos"] = periodos(memoria, dia_de(ctx.ahora), _sin_repetir)
+    return Lectura([fila], ctx.ahora, None, f"{len(suyas)} notas oficiales. Dicen a dónde va la ayuda")
 
 
 def lugar_por_lugar(ctx: Contexto) -> Lectura:

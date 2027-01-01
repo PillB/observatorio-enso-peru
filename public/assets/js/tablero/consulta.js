@@ -10,8 +10,8 @@ import { conPlazo, ESPERA, Tarda } from './espera.js';
 export const CADA = 60e3;
 /** Lo que dura una sesión. Sin respuesta del servidor por más tiempo, nadie puede decir que siga abierta. */
 export const SESION = 12 * 3600e3;
-const ESQUEMAS = { externo: ['tablero-externo/1', 'tablero-externo/2'], interno: ['tablero-interno/1'], prospectiva: ['tablero-prospectiva/1'], hechos: ['tablero-hechos/1'] };
-export const vacio = () => ({ externo: null, interno: null, prospectiva: null, hechos: null });
+const ESQUEMAS = { externo: ['tablero-externo/1', 'tablero-externo/2'], interno: ['tablero-interno/1'], prospectiva: ['tablero-prospectiva/1'], hechos: ['tablero-hechos/1'], indicadores: ['tablero-indicadores/1'] };
+export const vacio = () => ({ externo: null, interno: null, prospectiva: null, hechos: null, indicadores: null });
 
 /** Une lo que llegó con lo que había. Un documento de otra versión no se interpreta: queda el anterior y un aviso. */
 export function aceptar(antes, llego) {
@@ -43,18 +43,24 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   function sinSesion(porque) {
     activo = false; // sin sesión no se pregunta más: vuelve a empezar quien ingresa
     etag = null;
-    cambia({ docs: { ...e.docs, interno: null, hechos: null }, sesion: false, porque, fallo: null });
+    cambia({ docs: { ...e.docs, interno: null, hechos: null, indicadores: null }, sesion: false, porque, fallo: null });
   }
 
   /** Lo interno se oculta a su hora aunque no haya red o el servidor falle: un televisor puede quedar así toda la noche. */
   function caduca() {
     const vencio = ahora() + e.desfase >= (expira() ?? Infinity) || ahora() - (e.ultima ?? Infinity) >= SESION;
-    if ((e.docs.interno || e.docs.hechos) && vencio) sinSesion('vencida');
+    if ((e.docs.interno || e.docs.hechos || e.docs.indicadores) && vencio) sinSesion('vencida');
   }
+
+  /** El plazo, medido también con la hora: un equipo que se durmió con un pedido en camino recibe al despertar la respuesta de ayer, y a veces
+   * antes de que corra el temporizador que la iba a cortar. */
+  const tarde = () => ahora() - ultimoPedido > espera;
+  const aTiempo = () => { if (tarde()) throw new Tarda('El servidor no responde'); };
 
   async function conDatos(r, mia) {
     const llego = await r.json();
     if (mia !== quien) return;
+    aTiempo();
     const { docs, raros } = aceptar(e.docs, llego), acceso = llego.acceso || TODO;
     etag = r.headers.get('ETag');
     cambia({ docs: suyos(docs, acceso), acceso, raros, fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
@@ -63,9 +69,10 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   async function atiende(r, mia) {
     if (mia !== quien) return undefined;
     const hora = Date.parse(r.headers.get('Date') || '');
-    if (Number.isFinite(hora)) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
+    if (Number.isFinite(hora) && !tarde()) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
     if (r.status === 401) return sinSesion('vencida');
     if (r.status === 403) return sinSesion('permiso');
+    aTiempo(); // que la sesión se cerró vale aunque llegue tarde; los datos y la hora, no
     if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
     if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
     return conDatos(r, mia);

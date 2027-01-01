@@ -3,11 +3,14 @@
 // Guardar uno o quinientos es el mismo camino. Cada fila dice sobre qué revisión se escribió (`expectedRev`); si otra
 // persona guardó entre medio, se responde 409 con lo vigente y no se guarda nada. Repetir un envío que ya entró
 // responde lo guardado, sin otra fila. Todo va en una transacción: entra el lote completo o no entra nada.
+//
+// Lo vigente es lo más nuevo por la hora del dato, no lo último que se escribió: un reporte de la mañana pasado en limpio
+// después del de la tarde queda en el historial y no lo tapa.
 
 import {
   alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, sinLoVisto, TIPOS,
 } from '../../public/admin/tablero-campos.js';
-import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerVigentes, modo, parteDe, tablaDe } from './tablero-base.js';
+import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerUltimas, leerVigentes, modo, parteDe, SIEMPRE_DE_VERDAD, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
 import { loQueVe, loVe, sinReservado } from './tablero-hechos.js';
@@ -18,7 +21,7 @@ export const LOTE_MAX = 500;
 /** Confirmaciones seguidas sin cambiar nada; a la siguiente hay que revisar campo por campo. */
 export const CONFIRMACIONES_MAX = 3;
 const FILAS_POR_HORA = 5000;
-const ADELANTO_MS = 5 * 60e3; // un reloj adelantado unos minutos no pierde el registro
+const RELOJ_MS = 5 * 60e3; // un reloj corrido unos minutos, adelantado o atrasado, no pierde el registro
 const SEDE_DEMO = /^DEMO-/;
 
 const falla = (campo, mensaje) => ({ campo, mensaje });
@@ -99,8 +102,11 @@ const fallasDeLoVisto = (tipo, r, { demo, sitio }) => (tipo === 'registro_extern
 function ajustarCorte(r) {
   const ahora = nowIso();
   if (!horaValida(r?.corte) || r.corte <= ahora) return r;
-  return Date.parse(r.corte) - Date.now() <= ADELANTO_MS ? { ...r, corte: ahora } : r;
+  return Date.parse(r.corte) - Date.now() <= RELOJ_MS ? { ...r, corte: ahora } : r;
 }
+
+/** El valor de una serie se busca por su hora, y el formulario la muestra sin segundos: con ellos, corregir un valor agregaría otro al lado. */
+const alMinuto = (tipo, r) => (TIPOS[tipo].serie && horaValida(r?.corte) ? { ...r, corte: r.corte.replace(/\d\dZ$/, '00Z') } : r);
 
 function fallasDeFila(tipo, r, ctx) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return [falla('', 'Falta el registro.')];
@@ -116,7 +122,7 @@ const sinCamposNuevos = (tipo, r) => tipo === 'registro_externo' && r.situacion 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
   // Una pestaña abierta desde antes, o un guion viejo, no manda los campos nuevos: se lee como lo ya guardado.
-  const registro = ajustarCorte(alDia(tipo, fila?.registro));
+  const registro = alMinuto(tipo, ajustarCorte(alDia(tipo, fila?.registro)));
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));
@@ -139,25 +145,44 @@ function encima(f, v, { session }) {
   return f.anterior && Object.hasOwn(JSON.parse(v.cuerpo), 'situacion') ? 'anterior' : null;
 }
 
-/** Qué pasa con una fila: «repetida» (ya se guardó), «conflicto», «igual» (nada que renovar), «revisar» o «nueva». */
-function clasificar(tipo, f, v, ctx) {
-  if (!v) return f.expectedRev === 0 ? 'nueva' : 'conflicto';
-  if (f.expectedRev + 1 === v.rev && mismo(f, v)) return 'repetida';
-  if (f.expectedRev !== v.rev) return 'conflicto';
-  if (v.cuerpo !== f.cuerpo) return 'nueva';
-  if (!vence(tipo, ctx)) return 'igual'; // sin vencimiento no hay nada que renovar: no se agrega una fila vacía
+/** ¿Lo que se envía es de antes que lo vigente? */
+const esVieja = (f, v) => Date.parse(v.corte) - Date.parse(f.corte) > RELOJ_MS;
+/** ¿Ese envío ya entró? La respuesta se perdió y se mandó de nuevo. */
+const yaEntro = (f, x) => Boolean(x) && f.expectedRev < x.rev && mismo(f, x);
+
+/** Qué pasa con una fila: «repetida» (ya se guardó), «archivada» (ya se guardó, solo en el historial), «conflicto», «igual» (nada que
+ * renovar), «vieja» (va solo al historial), «revisar» o «nueva». `v` es lo vigente y `u`, lo último que se escribió: no siempre son lo mismo. */
+function clasificar(tipo, f, { v, u }, ctx) {
+  if (yaEntro(f, v)) return 'repetida';
+  if (yaEntro(f, u)) return 'archivada';
+  if (f.expectedRev !== (v ? v.rev : 0)) return 'conflicto';
+  return v ? sobreLoVigente(tipo, f, v, ctx) : 'nueva';
+}
+
+/** En una serie, lo mismo a otra hora es otro valor: ni «igual» ni algo que revisar. */
+const enSerie = (f, v) => (esVieja(f, v) ? 'vieja' : v.cuerpo === f.cuerpo && v.corte === f.corte ? 'igual' : 'nueva');
+
+function sobreLoVigente(tipo, f, v, ctx) {
+  if (TIPOS[tipo].serie) return enSerie(f, v);
+  const cambia = v.cuerpo !== f.cuerpo;
+  if (!cambia && !vence(tipo, ctx)) return 'igual'; // sin vencimiento no hay nada que renovar: no se agrega una fila vacía
+  if (esVieja(f, v)) return 'vieja';
+  if (cambia) return 'nueva';
   return v.confirmaciones >= CONFIRMACIONES_MAX && !f.revisado ? 'revisar' : 'nueva';
 }
 
 /** Cuántas veces seguidas se confirmó lo mismo sin revisarlo campo por campo. */
 const confirmaciones = (f, v) => (v && v.cuerpo === f.cuerpo && !f.revisado ? v.confirmaciones + 1 : 0);
 
+const YA_ENTRO = new Set(['repetida', 'archivada']);
+
 async function comparar(db, tipo, filas, ctx) {
-  const vigentes = new Map((await leerVigentes(db, ctx.demo, tipo)).map((v) => [v.id, v]));
+  const porId = (l) => new Map(l.map((x) => [x.id, x]));
+  const [vigentes, ultimas] = (await Promise.all([leerVigentes(db, ctx.demo, tipo), leerUltimas(db, ctx.demo, tipo, filas.map((f) => f.id))])).map(porId);
   return filas.map((f, i) => {
-    const v = vigentes.get(f.id);
-    const que = clasificar(tipo, f, v, ctx);
-    return { ...f, i, v, que: (que !== 'repetida' && encima(f, v, ctx)) || que, rev: (v ? v.rev : 0) + 1, confirmaciones: confirmaciones(f, v) };
+    const v = vigentes.get(f.id), u = ultimas.get(f.id);
+    const que = clasificar(tipo, f, { v, u }, ctx);
+    return { ...f, i, v, que: (!YA_ENTRO.has(que) && encima(f, v, ctx)) || que, rev: Math.max(v?.rev ?? 0, u?.rev ?? 0) + (que === 'archivada' ? 0 : 1), confirmaciones: confirmaciones(f, v) };
   });
 }
 
@@ -168,22 +193,22 @@ const DE_JSON = `SELECT ?1, ?2, value ->> 'id', value ->> 'rev', value ->> 'cort
   value ->> 'confirmaciones', value ->> 'cuerpo', ?3 FROM json_each(?4)`;
 
 function sentencias(db, tipo, nuevas, ctx) {
-  const datos = JSON.stringify(nuevas.map(({ id, rev, corte, autor, confirmaciones: n, cuerpo }) => ({ id, rev, corte, autor, confirmaciones: n, cuerpo })));
-  const en = nowIso();
-  const detalle = { tipo, filas: nuevas.length, ...(nuevas.length > 1 ? { ids: nuevas.slice(0, 50).map((f) => f.id) } : { rev: nuevas[0].rev }) };
+  const enJson = (l) => JSON.stringify(l.map(({ id, rev, corte, autor, confirmaciones: n, cuerpo }) => ({ id, rev, corte, autor, confirmaciones: n, cuerpo })));
+  const viejas = veredicto(nuevas, 'vieja').length, en = nowIso();
+  const detalle = { tipo, filas: nuevas.length, ...(viejas ? { soloHistorial: viejas } : {}), ...(nuevas.length > 1 ? { ids: nuevas.slice(0, 50).map((f) => f.id) } : { rev: nuevas[0].rev }) };
   return [
-    db.prepare(`INSERT INTO ${tablaDe(tipo)} (${COLUMNAS}) ${DE_JSON}`).bind(ctx.demo, tipo, en, datos),
+    db.prepare(`INSERT INTO ${tablaDe(tipo)} (${COLUMNAS}) ${DE_JSON}`).bind(ctx.demo, tipo, en, enJson(nuevas)),
     db.prepare(`INSERT INTO vigentes (${COLUMNAS}) ${DE_JSON} WHERE true
       ON CONFLICT (demo, tipo, id) DO UPDATE SET rev = excluded.rev, corte = excluded.corte, autor = excluded.autor,
         confirmaciones = excluded.confirmaciones, cuerpo = excluded.cuerpo, guardado_en = excluded.guardado_en`)
-      .bind(ctx.demo, tipo, en, datos),
+      .bind(ctx.demo, tipo, en, enJson(veredicto(nuevas, 'nueva'))),
     ctx.consola.bumpStmt(db, `write:${ctx.autor}`, 3600, epoch(), nuevas.length),
     // La auditoría dice quién, cuándo y qué registro; nunca los valores.
     ctx.consola.auditStmt(db, ctx.autor, 'registro', ctx.ip, nuevas.length === 1 ? nuevas[0].id : null, detalle),
   ];
 }
 
-const veredicto = (filas, que) => filas.filter((f) => f.que === que);
+const veredicto = (filas, ...que) => filas.filter((f) => que.includes(f.que));
 const vigenteDe = (f, session) => (f.v ? sinReservado(aRegistro(f.v), session) : null);
 
 /** Lo que impide guardar, o null si se puede seguir. */
@@ -205,7 +230,7 @@ async function escribir(db, tipo, preparadas, ctx) {
   let filas = await comparar(db, tipo, preparadas, ctx);
   for (let intento = 0; ; intento += 1) {
     const no = impedimento(filas, ctx.session);
-    const nuevas = veredicto(filas, 'nueva');
+    const nuevas = veredicto(filas, 'nueva', 'vieja');
     if (no || !nuevas.length) return { no, filas, nuevas };
     try {
       await db.batch(sentencias(db, tipo, nuevas, ctx));
@@ -218,7 +243,11 @@ async function escribir(db, tipo, preparadas, ctx) {
   }
 }
 
-const guardado = (tipo, f, session) => (f.que === 'nueva' ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f, session));
+/** De estas se devuelve lo que mandó la persona, y no lo vigente: puede ser de otra, y con algo que esta cuenta no ve. */
+const PROPIAS = new Set(['nueva', 'vieja', 'archivada']);
+/** Cuántas filas quedaron solo en el historial. Se dice: quien guarda espera verlo en el tablero. */
+const soloHistorial = (filas) => { const n = veredicto(filas, 'vieja', 'archivada').length; return n ? { soloHistorial: n } : {}; };
+const guardado = (tipo, f, session) => (PROPIAS.has(f.que) ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f, session));
 
 async function contexto({ db, env, url, session, ip, consola, body }, tipo, filas) {
   const demo = esDemo(env);
@@ -249,8 +278,11 @@ async function listaLugares(env, url) {
 }
 export const olvidarDistritos = () => { lugaresCache = null; };
 
+const soloDeVerdad = (body) => (body.demo === false ? null : fail(409, 'Estos indicadores son siempre de verdad: envíe «demo: false». No se guardó nada.'));
+
 /** En demostración solo entra lo marcado como inventado; con datos reales, solo lo que no lo está. */
 function modoEquivocado(env, body) {
+  if (SIEMPRE_DE_VERDAD.has(body.tipo)) return soloDeVerdad(body);
   if (body.tipo === 'registro_externo' && hechosDeVerdad(env)) {
     if (body.demo === false) return null; // de una fuente pública: vale en los dos modos
     if (body.demo !== true) return fail(409, 'Falta decir si el hecho es de verdad o un ejemplo: envíe «demo: false» o «demo: true». No se guardó nada.');
@@ -295,14 +327,15 @@ export async function guardarRegistro(c) {
   const { expectedRev, registro, clave, revisado } = c.body;
   const { res, filas, nuevas } = await guardar(c, [{ expectedRev, registro, clave, revisado }]);
   if (res) return res;
-  return json({ registro: guardado(c.body.tipo, filas[0], c.session), confirmaciones: nuevas.length ? filas[0].confirmaciones : filas[0].v.confirmaciones,
+  const [f] = filas;
+  return json({ registro: guardado(c.body.tipo, f, c.session), confirmaciones: f.que === 'nueva' ? f.confirmaciones : f.v.confirmaciones, ...soloHistorial(filas),
     ...(nuevas.length ? {} : { repetido: true }) }, nuevas.length ? 201 : 200);
 }
 
 export async function guardarLote(c) {
   const { res, filas, nuevas } = await guardar(c, c.body.filas);
   if (res) return res;
-  return json({ guardadas: nuevas.length, sinCambios: filas.length - nuevas.length, registros: filas.map((f) => guardado(c.body.tipo, f, c.session)) }, nuevas.length ? 201 : 200);
+  return json({ guardadas: nuevas.length, sinCambios: filas.length - nuevas.length, registros: filas.map((f) => guardado(c.body.tipo, f, c.session)), ...soloHistorial(filas) }, nuevas.length ? 201 : 200);
 }
 
 // --- Leer --------------------------------------------------------------------------------------------------------------

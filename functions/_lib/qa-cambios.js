@@ -5,6 +5,7 @@
 
 import { elReporte } from './qa-base.js';
 import { aReporte, noExiste } from './qa-lista.js';
+import { comoArreglado } from './qa-pruebas.js';
 import { fail, json, nowIso } from './sesion.js';
 import { horaValida } from './tablero-base.js';
 import { ARREGLOS, IDS_MOTIVOS, sePuede } from '../../public/admin/reportes-estados.js';
@@ -12,14 +13,16 @@ import { ARREGLOS, IDS_MOTIVOS, sePuede } from '../../public/admin/reportes-esta
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const chocan = (f, s) => json({ error: 'Otra persona cambió este reporte mientras lo miraba. No se guardó nada: revise cómo quedó.', reporte: aReporte(f, s) }, 409);
 
-/** Guarda `cambios` y su hecho si el reporte sigue en la revisión `f.rev`. `si`: otra condición que debe cumplirse en ese momento. */
-async function aplica({ db, session }, f, cambios, que, detalle, si = { sql: '', args: [] }) {
+/** Guarda `cambios` y su hecho si el reporte sigue en la revisión `f.rev`. `si`: otra condición que debe cumplirse en ese momento.
+ * `ademas`: lo que tiene que pasar junto con eso o no pasar. */
+async function aplica({ db, session }, f, cambios, que, detalle, si = { sql: '', args: [] }, ademas = []) {
   const campos = Object.keys(cambios);
   const [hecho] = await db.batch([
     db.prepare(`INSERT INTO reporte_hechos (reporte, rev, en, quien, que, detalle) SELECT n, rev + 1, ?, ?, ?, ? FROM reportes WHERE n = ? AND rev = ?${si.sql}`)
       .bind(nowIso(), session.username, que, JSON.stringify(detalle), f.n, f.rev, ...si.args),
     db.prepare(`UPDATE reportes SET rev = rev + 1${campos.map((c) => `, ${c} = ?`).join('')} WHERE n = ? AND rev = ?${si.sql}`)
       .bind(...Object.values(cambios), f.n, f.rev, ...si.args),
+    ...ademas,
   ]);
   const ahora = await elReporte(db, session, f.n);
   if (!ahora) return noExiste();
@@ -48,22 +51,23 @@ async function deCual({ db, body, session }, f) {
   return { cambios: { duplicado_de: otro.n }, detalle: { duplicadoDe: otro.n }, si };
 }
 
+const CON_SU_REGLA = { duplicado: deCual, arreglado: comoArreglado };
+
 async function cerrar(c, f) {
   const { motivo } = c.body, porque = texto(c.body.porque, 1000);
-  if (motivo === 'arreglado') return mal('Para cerrar como arreglado alguien tiene que volver a probar. Páselo a «Por probar».');
   if (!IDS_MOTIVOS.includes(motivo)) return mal('Elija por qué se cierra.');
-  if (motivo !== 'duplicado' && !porque) return mal('Escriba por qué se cierra.');
-  const d = motivo === 'duplicado' ? await deCual(c, f) : { cambios: {}, detalle: {} };
+  if (!CON_SU_REGLA[motivo] && !porque) return mal('Escriba por qué se cierra.');
+  const d = CON_SU_REGLA[motivo] ? await CON_SU_REGLA[motivo](c, f, porque) : { cambios: {}, detalle: {} };
   return d.res ? d : { cambios: { ...LIBRE, motivo, cerrado_en: nowIso(), ...d.cambios }, detalle: { motivo, porque, ...d.detalle }, si: d.si };
 }
 
 /** Desde qué hora se ve el arreglo. Se comparan horas y no códigos: el sitio se vuelve a publicar con el mismo código y datos nuevos. */
-function porProbar({ body }) {
+function porProbar({ body }, f) {
   const { tipo, hora, que } = body.arreglo || {}, cual = texto(que, 200);
   if (!ARREGLOS.some(([t]) => t === tipo)) return mal('Diga si el arreglo es del sitio o del dato.');
   if (!horaValida(hora) || Date.parse(hora) > Date.now() + 3600e3) return mal('Escriba la hora de la publicación o del dato que ya está bien.');
   if (tipo === 'dato' && !cual) return mal('Diga qué fuente o indicador se corrigió.');
-  const arreglo = { tipo, hora, ...(cual ? { que: cual } : {}) };
+  const arreglo = { vuelta: f.rev + 1, tipo, hora, ...(cual ? { que: cual } : {}) };
   return { cambios: { ...LIBRE, arreglo: JSON.stringify(arreglo) }, detalle: { arreglo } };
 }
 
@@ -100,7 +104,6 @@ export async function anotar(c, n) {
 export async function borrarTexto(c, n) {
   const { f, res } = await elSuyo(c, n);
   if (res) return res;
-  const r = await aplica(c, f, { cuerpo: null, huella: '' }, 'borra-texto', null);
-  if (r.ok) await c.db.prepare('DELETE FROM reporte_imagenes WHERE reporte = ?').bind(f.n).run();
-  return r;
+  const capturas = c.db.prepare('DELETE FROM reporte_imagenes WHERE reporte = ?1 AND EXISTS (SELECT 1 FROM reportes WHERE n = ?1 AND cuerpo IS NULL)').bind(f.n);
+  return aplica(c, f, { cuerpo: null, huella: '' }, 'borra-texto', null, undefined, [capturas]);
 }
