@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Iterator, Mapping, NamedTuple
 
+from enso.cadenas import cultivos_casos as casos
 from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_limites as lim
 from enso.cadenas.calor import FUENTE
@@ -114,10 +115,12 @@ def arma(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> list[dict]:
     if not x.salio:
         raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
     ultimo = date.fromisoformat(max(x.salio))
+    antes = casos.lee()
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
     for texto, r in zip(textos, lim.reglas(ruta), strict=True):
         regla = _regla(texto, r)
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
-        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas})
+        tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
+        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **({"casos": tres} if tres else {})})
     return salen

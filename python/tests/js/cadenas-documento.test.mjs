@@ -537,6 +537,71 @@ test('los días de la temperatura de una cosecha son semanas enteras, ya pasadas
   noPasan(van, [...sueltos, ...fuera], 'los días de la temperatura');
 });
 
+/** Tres casos a mano: usual 14; 17 un año (2 grados sobre 15, a 7 % cada uno) y 18 el otro. */
+const caso = (valor, pct, menos, mas) => ({ valor, sobre: Number((valor - 15).toFixed(1)), pct, menos, mas, alMenos: false });
+const porVenir = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', parte: 30, siembra: '2027-04', cosecha: '2027-09', desde: '2027-05-10', hasta: '2027-06-13', usual: 14,
+  da: [caso(14, 0, 0, 0), caso(17, -14, -8, -26), caso(18, -21, -12, -39)], ...cambia });
+/** Con una sola cosecha, las juntas son esa. */
+const sola = ({ lugar, nombre, parte, da }) => ({ lugar, nombre, parte, da: da.map((x) => ({ pct: x?.pct, menos: x?.menos, mas: x?.mas, alMenos: x?.alMenos })) });
+const tres = (cambia = {}) => ({ nombres: ['usual', '1998', '1983'], firma: 'otro programa', fuente: { institucion: 'SENAMHI', url: 'https://ejemplo.pe' }, cosechas: [porVenir()], juntas: (cambia.cosechas ?? [porVenir()]).map(sola), ...cambia });
+const conTres = (x) => papa({ casos: tres(x) }), conPorVenir = (x) => conTres({ cosechas: [porVenir(x)] });
+/** El tomate no tiene una pérdida que se sostenga: solo en qué meses pasaría su límite. */
+const porMes = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', valores: [{ mes: '2027-01', da: [14, 17, 18] }, { mes: '2027-02', da: [14, 15.5, 16.5] }], pasa: [[], ['2027-01'], ['2027-01', '2027-02']], ...cambia });
+const conMeses = (meses) => papa({ pierde: null, cosechas: [], casos: tres({ cosechas: undefined, meses }) }), conMes = (x) => conMeses([porMes(x)]);
+
+test('tres casos: dicen de qué años son, de quién es la temperatura y quién los revisó', () => {
+  const mal = 'de qué años son', nombres = [undefined, ['1998', 'usual', '1983'], ['usual', '1998'], ['usual', '1998', '1998'], ['usual', 'espera', '1983'], ['usual', '1998', '2026']];
+  pasan(conTres, [{}, { cosechas: [] }, { nombres: ['usual', '1998', '2025'] }]);
+  noPasan(conTres, [...nombres.map((n) => ({ nombres: n })), { firma: '' }, { fuente: undefined }, { fuente: { institucion: 'SENAMHI', url: '' } }, { fuente: { url: 'https://ejemplo.pe' } }], mal);
+  noPasan(conTres, [{ meses: [porMes()] }, { cosechas: undefined, meses: [porMes()] }], 'se cuenta por cosecha');
+});
+
+test('tres casos: lo que se pierde en una cosecha sale de sus grados, y todavía puede cambiar', () => {
+  const da = (i, x) => ({ da: porVenir().da.with(i, x) }), mal = 'no sale de sus grados';
+  const empezada = { siembra: '2026-11', cosecha: '2027-04', desde: '2026-12-07', hasta: '2027-01-10', da: [caso(16.4, -9.8, -5.6, -18.2), caso(17.6, -18.2, -10.4, -33.8), caso(18, -21, -12, -39)] };
+  pasan(conPorVenir, [{}, empezada, { siembra: '2027-07', cosecha: '2027-12', desde: '2027-08-09', hasta: '2027-09-12' }]);
+  noPasan(conPorVenir, [da(1, caso(17, -18, -8, -26)), da(1, { ...caso(17, -14, -8, -26), sobre: 3 }), da(1, null), da(2, null), da(0, null), da(2, caso(17, -14, -7, -26)), { da: [] }, { da: porVenir().da.slice(0, 2) }], mal);
+  noPasan(conPorVenir, [da(0, caso(16, -7, -4, -13)), { usual: 13 }, { usual: undefined }, { ...empezada, desde: '2026-11-02', hasta: '2026-12-20' }, { desde: '2027-05-11' }, { lugar: '2501' }, { nombre: '' }], mal);
+  noPasan(conPorVenir, [{ cosecha: '2028-02' }, { cosecha: '2027-04' }, { cosecha: 'setiembre' }, { siembra: 'abril' }], mal);
+  noPasan(conTres, [{ cosechas: [porVenir(), porVenir()] }], mal);
+  const tope = { ...caso(22, -46.9, -26.8, -87.1), alMenos: true };
+  pasan(conPorVenir, [{ da: [caso(14, 0, 0, 0), tope, { ...tope, valor: 23, sobre: 8 }] }]);
+  noPasan(conPorVenir, [{ da: [caso(14, 0, 0, 0), { ...tope, alMenos: false }, { ...tope, valor: 23, sobre: 8 }] }], mal);
+});
+
+test('tres casos: las últimas cuatro semanas se comparan con las mismas de aquellos años', () => {
+  const s = sitio(), CANETE = { lugar: '1505', nombre: 'Cañete' }, va = { lugar: '1502', nombre: 'Barranca', da: [s.valor - s.usual + 0.3, 3.2, 2.9] }, mal = 'las últimas semanas';
+  const ahora = (x = {}) => conTres({ ahora: { desde: '2026-11-23', hasta: '2026-12-20', entonces: [{ desde: '1997-11-23', hasta: '1997-12-20' }, { desde: '1982-11-23', hasta: '1982-12-20' }], lugares: [va], ...x } });
+  const entonces = (i, x) => ({ entonces: ahora().casos.ahora.entonces.with(i, x) });
+  pasan(ahora, [{}, { lugares: [] }]);
+  noPasan(ahora, [{ desde: '2026-11-30' }, { desde: '2026-11-16', hasta: '2026-12-13' }, { entonces: [] }, entonces(0, { desde: '1998-11-23', hasta: '1998-12-20' }), entonces(1, { desde: '1982-11-16', hasta: '1982-12-13' }), entonces(1, { desde: '1982-12-01', hasta: '1982-12-20' })], mal);
+  noPasan(ahora, [{ ...va, ...CANETE }, { ...va, nombre: '' }, { ...va, da: [va.da[0] + 1, 3.2, 2.9] }, { ...va, da: [va.da[0], 3.2] }, { ...va, da: [va.da[0], null, 2.9] }].map((x) => ({ lugares: [x] })), mal);
+  const tramo = (ano) => ({ desde: `${ano}-11-16`, hasta: `${ano}-12-13` });
+  noPasan(ahora, [{ lugares: [va, va] }, { ...tramo(2026), entonces: [tramo(1997), tramo(1982)] }], mal); // de la semana pasada, todas
+});
+
+test('tres casos: las cosechas juntas de un lugar pesan lo que se siembra en cada una', () => {
+  const mayo = porVenir({ siembra: '2027-05', cosecha: '2027-10', desde: '2027-06-07', hasta: '2027-07-11', parte: 10, da: [caso(14, 0, 0, 0), caso(15, 0, 0, 0), caso(16, -7, -4, -13)] });
+  const cero = { pct: 0, menos: 0, mas: 0, alMenos: false }, bien = { lugar: '1502', nombre: 'Barranca', parte: 40, da: [cero, { pct: -10.5, menos: -6, mas: -19.5, alMenos: false }, { pct: -17.5, menos: -10, mas: -32.5, alMenos: false }] };
+  const van = (...juntas) => conTres({ cosechas: [porVenir(), mayo], juntas }), mal = 'las cosechas juntas', con = (i, x) => ({ ...bien, da: bien.da.with(i, { ...bien.da[i], ...x }) });
+  pasan((j) => van(j), [bien]);
+  noPasan((j) => van(j), [con(1, { pct: -7 }), con(1, { menos: -5 }), con(2, { mas: -26 }), con(2, { alMenos: true }), { ...bien, parte: 30 }, { ...bien, nombre: '' }, { ...bien, lugar: '1505' }, { ...bien, da: bien.da.slice(0, 2) }], mal);
+  noPasan((j) => conTres({ cosechas: [porVenir(), mayo], juntas: j }), [undefined, [], [bien, bien]], mal);
+  const CANETE = { lugar: '1505', nombre: 'Cañete' };
+  const conOtro = (juntas) => papa({ lugares: [sitio(), sitio(CANETE)], casos: tres({ cosechas: [porVenir(), mayo, porVenir(CANETE)], juntas }) });
+  pasan(conOtro, [[bien, sola(porVenir(CANETE))]]);
+  noPasan(conOtro, [[bien, bien], [bien]], mal);
+});
+
+test('tres casos: los meses en que se pasa el límite salen de sus grados, y no ha empezado ninguno', () => {
+  const con = (pasa, ...l) => ({ valores: l.map(([mes, ...da]) => ({ mes, da })), pasa }), mal = 'no salen de sus grados', enero = ['2027-01'], dos = ['2027-01', '2027-02'];
+  pasan(conMeses, [[]]);
+  pasan(conMes, [{}, con([[], [], enero], ['2027-01', 14, 15.9, 16.9]), con([[], enero, enero], ['2027-01', 14, 15.9, 16.9]), con([[], [], []], ['2027-12', 14, 14, 14])]);
+  noPasan(conMes, [{ pasa: [[], [], dos] }, { pasa: [enero, enero, dos] }, { pasa: [[], enero] }, { pasa: [[], dos, dos] }, { lugar: '2501' }, { nombre: '' }, { valores: undefined }], mal);
+  noPasan(conMeses, [[porMes(), porMes()], undefined], '');
+  noPasan(conMes, [con([[], [], []], ['2027-01', 14, null, null]), con([[], ['2026-12'], ['2026-12']], ['2026-12', 14, 17, 18]), con([[], ['2028-02'], ['2028-02']], ['2028-02', 14, 17, 18]), con([[], dos, dos], ['2027-02', 14, 17, 18], ['2027-01', 14, 17, 18])], mal);
+});
+
 test('un precio que saltó: lo que pasó con otras verduras, al lado de un día cualquiera y por una semana', () => {
   const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
   const alza = (cambia = {}) => ({ id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', frase: FRASE, salto: { fecha: '2026-12-18', veces: 3.7 }, ahora: { fecha: '2026-12-20', veces: 3.3 },

@@ -78,12 +78,52 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | El estado es «pasa» solo con más de 0,9 °C sobre el límite | Es lo que falla la temperatura estimada en una semana. Se calla algún caso que sí pasa |
 | `cuenta` pide que al menos 2 % de lo que se siembra en un año esté en esa etapa | Una noche caliente sin papa en esa etapa no daña papa. Depende de un calendario usual: si este año se sembró en otra fecha, falla |
 | La pérdida se da contra un año normal | Donde lo usual ya pasa el límite, esa parte no es nueva |
+| Con noches más frescas que lo usual, la pérdida es 0 | En Lima, Huaral, Barranca e Islay un año normal pasa los 15 °C por poco, y la cuenta daba hasta 7 % más de cosecha. Nadie probó que un año fresco dé más. Lo que se deja de decir es eso |
 | Más arriba de lo que probaron los estudios la pérdida no crece, y sale `al_menos` | No se inventa un daño que nadie midió. Con 23 °C de noche puede quedarse corta |
 | En la costa solo cuentan las siembras de papa de abril a setiembre | El MIDAGRI da la región junta. De marzo a junio Lima rinde 8 t/ha: esa papa es de la sierra |
 | Huaura y Arequipa salen como «costa y sierra» | Su promedio junta valle y altura: no dice lo que pasó en el valle |
 | «Arequipa» es la provincia, no la región | Islay, el valle caliente de la misma región, va aparte: tiene el 15 % de su papa. Para sumar un lugar a una regla: la tabla, y `aprende`. Su historia sale del archivo de inicio aunque la ronda ya ande |
 | Tomate, zanahoria, cebolla, camote, choclo y limón no llevan cifra | Hasta 2023 no se vio en el Perú que pasar su límite bajara el rendimiento, o no se pudo probar |
 | El limón dice que florece poco sin noches frescas, y no dice que se cosechará menos | De 13 cosechas de verano, de 2009 a 2021, las que vinieron tras los inviernos de noches más calientes no fueron menores (correlación +0,20; se había escrito que tenía que ser −0,5). Lo que sí acompaña a las caídas es la lluvia fuerte de enero a abril en Piura: 1983, 1998 y 2017. El invierno de 2026 fue más caliente que todos esos |
+
+## Tres casos para lo que viene
+
+`cultivos_casos.py` responde qué pasaría con las siembras que siguen si las noches fueran como las de un año usual, como las de 1998 o como las de 1983. Son los años en que terminaron los dos
+El Niño extraordinarios de 1981 a 2023: en las noches de Lima, 1998 bajó a 1 °C sobre lo usual en mayo, y 1983 siguió entre 3 y 4 °C hasta julio. A cada semana que falta se le pone la temperatura que hubo esos mismos días de ese año (SENAMHI, PISCOt), y la pérdida es la misma
+cuenta de arriba.
+
+**Papa de la provincia de Lima,** cuánto menos que en un año normal. Entre paréntesis, el rango del estudio:
+
+| Se siembra en | Se cosecha en | Parte de la siembra del año | Como en 1998 | Como en 1983 |
+|---|---|---|---|---|
+| Abril | Setiembre | 1 % | −7 % (−4 a −13) | −33 % (−18 a −62) |
+| Mayo | Octubre | 11 % | −1 % (0 a −2) | −24 % (−14 a −45) |
+| Junio | Noviembre | 22 % | −1 % (0 a −2) | −7 % (−4 a −14) |
+| Julio | Diciembre | 27 % | 0 | −3 % (−2 a −5) |
+| **Las cuatro juntas** | | 61 % | **−1 %** (0 a −1) | **−9 %** (−5 a −17) |
+
+Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo con menos de un punto de diferencia en cinco
+provincias.
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| Años de verdad, no un pronóstico | Lo primero que se hizo fue pasar lo que espera el ENFEN a grados de noche. Quien valida lo probó con agosto a noviembre de 2026, que nadie había abierto: se quedaba corto unos 2 °C en los valles de Lima. Se descartó, con sus cifras. Se paga que la pantalla no dice cuál de los tres es más probable |
+| Solo dos años calientes | Son los dos que hay. 1983 no es un techo: en las cuatro semanas hasta el 27 de diciembre de 2026, las noches de los campos de papa de Lima iban 5,6 °C sobre lo usual; en esas semanas de 1982, 2,9, y en las de 1997, 3,2. Eso va en `ahora` y se renueva cada semana. El mar también está más caliente (ICEN provisional de 5,2 en noviembre; lo más de 1983 fue 4,3) |
+| «Un grado más» se dice con la regla, sin cifra por provincia | Cada grado sobre 15 quita 7 % (de 4 a 13). Quien tenga otro pronóstico de noches puede hacer la cuenta |
+| Lo usual es de esos mismos días | Por mes, mayo entero pesa lo mismo que su última semana, que es más fresca: a lo sembrado en abril le cambiaba hasta 2 puntos. En `lugares` y `cosechas` lo usual sigue siendo del mes, y puede diferir hasta 0,35 °C |
+| Las cosechas de un lugar se juntan por hectáreas sembradas | Supone que una hectárea rinde lo mismo sembrada en cualquiera de esos meses. De 2017 a 2023, de setiembre a diciembre, Lima rindió de 28 a 30 t por hectárea, Ica de 33 a 35 y Arequipa de 34 a 37. La parte de cada mes es de la región, no de la provincia |
+| Solo lo que se cosecha de aquí a un año | La de agosto y setiembre, 39 % de la siembra de Lima, entra cuando falte menos |
+| Los demás cultivos solo dicen en qué meses pasarían su límite | No tienen una pérdida que se sostenga en el Perú |
+
+**Para que salga en la pantalla:** quien valida escribe su nombre de rol y la fecha en `firma` y `hecha`, en `cultivos-casos.json`.
+
+### Decision red team
+
+1. **Un mes o una cosecha queda a medias, o una semana no se pudo leer.** `Fixed:` se repitió cada tres meses de 2020 a 2030 y la revisión de la página pasó en todas. Una semana que nadie leyó no vuelve a abrir una cosecha ya decidida.
+2. **Alguien lee 1983 como el peor caso.** `Fixed:` no lo es, y `ahora` pone al lado cuánto más calientes van las noches que en esas semanas de 1982.
+3. **El rango parece decir todo lo que puede pasar.** `Gap:` es solo el del estudio. La pantalla tiene que decirlo al lado.
+4. **La temperatura de 1983 sale de menos estaciones que la de hoy.** `Gap:` no se midió cuánto cambia. En los años calientes de 2015 y 2023, la estimación de hoy y el PISCOt difieren 0,4 °C o menos.
+5. **En los años que vienen habrá otro año caliente que mirar: este.** `Gap:` cuando el SENAMHI publique 2027, se suma a `ANOS` y se aparta otra vez (`python -m enso.cadenas.cultivos_casos`). Es a mano, una vez.
 
 ## Deslizamientos
 
@@ -108,6 +148,8 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 | `clima-receta.json` | Cuánto pesa cada aeropuerto y cada celda de la NASA en cada provincia: 18 kB en vez de ocho años de descargas |
 | `clima-inicio.csv.gz` | Las semanas ya leídas, del 31 de diciembre de 2018 al 21 de diciembre de 2026. La primera ronda parte de ahí |
 | `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
+| `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983 y de agosto de 1997 a diciembre de 1998, en los campos que miran las reglas, con lo usual de esos mismos días |
+| `cultivos-casos.json` | La firma de los tres casos |
 | `clima-umbral-dano.csv`, `clima-provincias-servibles.csv` | Hectáreas y milímetros de daño por provincia, y dónde se le cree al satélite |
 
 `cultivos_pantalla.arma` hace con eso la lista `limites` del documento.

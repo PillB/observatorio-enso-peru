@@ -7,7 +7,7 @@ de computadoras. ``chronos-2`` se entrenó con series públicas de esos años: s
   las semanas que vienen los acepta Chronos; Toto 2, no.
 * ``tabpfn`` recibe los mismos rasgos que los árboles, pero aprende solo de los cinco y de sus últimas ``SEMANAS`` semanas: sin tarjeta gráfica no admite muchas más filas.
 
-Los pesos no van en el repositorio: se bajan de su página, en la versión exacta de ``PESOS``, con lo que trae ``requirements-cadenas-rivales.txt``.
+Los pesos no van en el repositorio: se bajan de su página, en la versión exacta de ``PESOS``, con lo que trae ``rivales/requirements.txt``.
 """
 
 from __future__ import annotations

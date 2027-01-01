@@ -114,9 +114,26 @@ def test_con_tres_episodios_no_hay_dato_y_con_siete_no_es_candidato(bueno):
 
 
 def test_chico_pide_menos_de_un_tercio_y_un_rango_que_deje_fuera_el_efecto():
-    assert juicio._quieto(juicio.Rango(3, 1, 5, 0, 6), 10)
-    assert not juicio._quieto(juicio.Rango(4, 3, 5, 2, 6), 10)
-    assert not juicio._quieto(juicio.Rango(1, -8, 10, -12, 14), 10)
+    assert juicio.quieto(juicio.Rango(3, 1, 5, 0, 6), 10) is True and juicio.quieto(juicio.Rango(-3, -5, -1, -6, 0), 10) is True
+    assert juicio.quieto(juicio.Rango(4, 3, 5, 2, 6), 10) is False, "se movió más de un tercio"
+    assert juicio.quieto(juicio.Rango(1, -8, 10, -12, 14), 10) is None, "no vería ni el efecto entero"
+    assert juicio.quieto(juicio.Rango(0, -2, 2, -3.4, 3.4), 10) is None and juicio.quieto(juicio.Rango(0, -2, 2, -3.3, 3.3), 10) is True, "el corte es ver un tercio"
+    assert juicio.quieto(juicio.Rango(9, 5, 13, 2, 16), -10) is False, "ancho, pero se movió"
+
+
+def test_de_otra_manera_tiene_que_verse_y_quedar_entre_la_mitad_y_el_doble():
+    """Antes bastaba con que los dos rangos se tocaran: un cero ancho pasaba."""
+    de = juicio.coincide
+    assert de(juicio.Rango(-8, -10, -6, -12, -4), -10) is True and de(juicio.Rango(-5, -6, -4, -7, -3), -10) is True and de(juicio.Rango(-20, -22, -18, -24, -16), -10) is True
+    assert de(juicio.Rango(-4.9, -6, -4, -7, -3), -10) is False, "menos de la mitad"
+    assert de(juicio.Rango(-20.1, -22, -18, -24, -16), -10) is False, "más del doble"
+    assert de(juicio.Rango(8, 6, 10, 4, 12), -10) is False, "al revés"
+    assert de(juicio.Rango(-1, -3, 1, -5, 3), -10) is False, "con la mitad se habría visto, y no se ve"
+    assert de(juicio.Rango(-1, -4, 2, -6, 4), -10) is None and de(juicio.Rango(-6, -10, -2, -13, 1), -10) is None, "tan ancho que con la mitad tampoco se vería"
+
+
+def test_una_prueba_que_no_dice_nada_no_cuenta_como_pasada():
+    assert [juicio._todos(x) for x in ([True, True], [True, None], [None, False], [])] == [True, None, False, None]
 
 
 def test_se_apoya_en_uno_si_sin_el_cambia_de_signo_o_se_va_mas_de_la_mitad():
@@ -166,8 +183,7 @@ def carpeta(tmp_path_factory):
     parejas = list(enumerate(enlaces.PAREJAS.values()))
     _escribe(datos / "siea-precio-lima.csv.gz", [f for u, (_, x) in parejas for f in _visitado(f"precio-mayor.{x}", "lima-mayor", mayor[:, u])])
     consumidor = [f for u, (x, _) in parejas for lugar, mas in (("15", 0), ("07", 1)) for f in _visitado(f"precio-consumidor.{x}", lugar, tienda[:, u] + mas)]
-    quietos = [f for x in enlaces.DE_FABRICA for f in _visitado(f"precio-consumidor.{x}", "15", np.full(semanas, 7.0))]
-    _escribe(datos / "siea-precio-ciudad.csv.gz", consumidor + quietos)
+    _escribe(datos / "siea-precio-ciudad.csv.gz", consumidor)
     return datos
 
 
@@ -178,7 +194,41 @@ def test_devuelve_cuanto_pasa_de_un_alza_y_de_una_baja(carpeta, bajas, solo, pas
     # La tolerancia es la de los cambios de mes: el efecto fijo de estación los quita solo en promedio.
     assert juicio.mide(e.panel, e.medida).valor == pytest.approx(pasa, abs=0.02)
     assert juicio.mide(e.panel, {0: 1.0}).valor == pytest.approx(pasa / 2, abs=0.02)
-    assert juicio.mide(e.placebos["alimentos de fábrica"], e.medida).valor == pytest.approx(0, abs=1e-9)
+    otros, puesto = e.placebos["los otros cuatro alimentos"], enlaces.precios(carpeta, bajas, solo).consumidor["Lima"]
+    assert otros.resultado == pytest.approx(enlaces.otros_frescos(puesto)) and len(otros.fijos) == 2, "sin la semana: con ella sale menos un cuarto del efecto"
+
+
+@pytest.mark.parametrize("bajas", [False, True])
+def test_el_puesto_de_los_otros_no_sigue_al_mayorista_de_uno(carpeta, bajas):
+    """Cada precio se inventó aparte. Con los cinco juntos: uno solo, en 364 semanas, cae fuera del rango por azar demasiadas veces."""
+    otros = enlaces.encargo_precios(carpeta, bajas, azar.Azar((), np.empty((0, 0)), np.empty((0, 0)))).placebos["los otros cuatro alimentos"]
+    r = juicio.rango(juicio.mide(otros, {enlaces.SEMANA: 1.0}), juicio.libres_de(otros))
+    assert r.li95 <= 0 <= r.ls95
+
+
+def _dicen(previas=None, sobresalen=(), placebos=None) -> dict:
+    """Las pruebas de una cuenta hecha a mano: un efecto de −10 visto en doce episodios."""
+    firme = juicio.Rango(-10, -12, -8, -13, -7)
+    nada = juicio.Rango(0, -1, 1, -2, 2)
+    c = juicio._Cuenta(lp.Medida(-10, 1.5), firme, previas or nada, list(sobresalen), {"a": -9, "b": -11}, {"otra": firme}, {"lo quieto": nada} if placebos is None else placebos, 0.01)
+    return {x.id: x for x in juicio._pruebas(_encargo()._replace(episodios=[None] * 12), c)}
+
+
+def test_una_semana_previa_que_sobresale_basta_para_fallar_aunque_el_promedio_este_quieto():
+    assert (_dicen()["E2"].pasa, _dicen(sobresalen=[-3])["E2"].pasa) == (True, False)
+    assert _dicen(previas=juicio.Rango(0, -3, 3, -5, 5))["E2"].pasa is None, "no vería un tercio de −10"
+
+
+def test_sin_nada_quieto_que_mirar_se_dice_y_no_cuenta():
+    sin = _dicen(placebos={})["E3"]
+    assert sin.pasa is None and sin.que == "lo que no debe moverse: no hay con qué probarlo" and _dicen()["E3"].pasa is True
+
+
+def test_los_otros_cuatro_llevan_el_vaiven_del_que_reemplazan():
+    puesto = np.array([[1.0, 10, 100], [2, 10, 100], [2, 30, 100], [2, 30, 400]])
+    v = np.std(np.diff(puesto, axis=0), axis=0)
+    sale = enlaces.otros_frescos(puesto)
+    assert sale[3] - sale[2] == pytest.approx([300 / v[2] / 2 * v[0], 300 / v[2] / 2 * v[1], 0]) and sale[1] - sale[0] == pytest.approx([0, v[1] / v[0] / 2, v[2] / v[0] / 2])
 
 
 def test_un_alimento_solo_no_mira_a_los_demas(carpeta):

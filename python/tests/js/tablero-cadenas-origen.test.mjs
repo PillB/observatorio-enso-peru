@@ -230,6 +230,13 @@ test('el índice de precios no se escribe en soles: nadie lo pagó', () => {
   assert.match(dice.comparado(a.precio, '2026-12-06'), /^51\u00a0% más que lo de un año antes$/); // 3,02 contra 2
 });
 
+test('si el precio saltó después, la semana de antes lo dice: «4 veces lo usual» arriba y «1 % menos» abajo se contradecían', () => {
+  const con = (indice, i) => tira(papa({ reciente: { ...PRECIO.reciente, indice } }), i).replace(/<[^>]+>/g, '');
+  assert.match(con(6), /Antes del alza, semana al 27 dic: /); assert.match(con(1), /Antes de la baja, semana al 27 dic: /);
+  assert.match(con(6, 4), /Lima\s*Semana al 20 dic: /); // mirando otra semana no se habla del alza
+  assert.match(con(3.1), /Lima\s*Semana al 27 dic: /);
+});
+
 test('en las columnas lo usual es el gris de atrás, y lo que pasa de ahí va más oscuro', () => {
   const partes = (serie, usual) => { const g = tira({ ...papa(), lista: [lugar('1', 'X', -9, serie, usual)] }).match(/<g class="cad-col.*?<\/g>/gs); return g.map((x) => [...x.matchAll(/class="cad-col-(\w)"[^>]* y="([\d.]+)" height="([\d.]+)"/g)].map((m) => [m[1], +m[2], +m[3]])); };
   // Tope 10 en 44 de alto: 5 son 22 y 2 son 8,8.
@@ -392,8 +399,9 @@ test('ninguna vista de la página, con el documento de hoy, habla de nuestro tra
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto|chacra|viaje|reloj)/.test(x))) {
-    const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+  const FIRMADAS = { 'lluvia-dice.js': 'secos.frase', 'alza.js': 'x.frase' }; // las dos frases del documento que se escribieron para la pantalla y K14 y K15 revisan
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(alza|origen|puesto|chacra|viaje|lluvia|reloj)/.test(x))) {
+    const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '').replace(FIRMADAS[f] ?? '', '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
 });
@@ -530,6 +538,17 @@ test('«siguió llegando» pide que ningún día haya bajado de lo que suele tra
   const con = (valor) => caminos.sigueLlegando([{ ...SUELTOS[1] }, { ...SUELTOS[2], valor }], 'Cebolla');
   assert.equal(con(361), 'Hasta el 30 dic siguió llegando cebolla, no menos de lo normal para esos días.');
   assert.deepEqual([con(1) !== '', con(0), con(null), caminos.sigueLlegando([], 'Cebolla'), caminos.sigueLlegando(undefined, 'Cebolla')], [true, '', '', '', '']);
+});
+
+test('si el día de antes del corte ya había llegado menos, se dice junto al aviso; si no, no se dice nada', () => {
+  const con = (l, ...cortes) => caminos.yaVenia({ cierres: cortes.map((desde) => ({ desde })) }, l, 'Limón'), DICE = 'El lunes 28 de diciembre, un día antes del corte, ya llegó menos limón: 544\u00a0t. En los cinco lunes anteriores llegaron de 773 a 1358.';
+  assert.equal(con(SUELTOS, '2026-12-30', '2026-12-29'), DICE); // cuenta desde el primero de los cortes
+  assert.equal(con(SUELTOS, '2026-12-31'), ''); // el 30 trajo de más, aunque el 28 hubiera traído de menos
+  assert.match(con([{ ...SUELTOS[0], fecha: '2026-12-27' }], '2026-12-30'), /^El domingo 27 de diciembre, 3 días antes del corte, .*\. En los cinco domingos anteriores/);
+  assert.deepEqual([con(SUELTOS, '2026-12-28'), con([], '2026-12-29'), con(undefined, '2026-12-29'), con([{ ...SUELTOS[0], valor: 773 }], '2026-12-29'), con([{ ...SUELTOS[0], valor: null }], '2026-12-29')], ['', '', '', '', '']);
+  const cortes = caminos.cortadas(CAMINO), aviso = (l, mas) => String(vistas.avisoDe({ cortes, nombre: 'Limón', nodo: { sueltos: l, hoy: { fecha: DOMINGO } }, ...mas }, false)), antes = [{ ...SUELTOS[0], fecha: '2026-11-30' }];
+  assert.match(aviso(antes), /ya llegó menos limón/);
+  assert.doesNotMatch(aviso(antes, { cortes: null, vencidos: cortes }), /ya llegó menos/); // con el reporte vencido no se sabe si ese corte sigue
 });
 
 test('la placa tapa su parte del tubo desde abajo, echado o en un teléfono, y el letrero le deja sitio', () => {
@@ -692,6 +711,8 @@ test('una vista que el documento nuevo ya no trae lleva a la de los orígenes, y
   const conVia = { caminos: [{ nodo: 'abasto-papa', fecha: '2026-12-31', origenes: [{ lugar: '12', nombre: 'Junín', parte: 40, desvio: 'abierto', viaje: VIAJE, cortes: [{ via: 'PE-22', lugar: '1201', km: '100', desde: '2026-12-30', que: 'Huaico' }] }] }] };
   const d = doc(origen()), con = de('viaje', { ...conVia, nodos: [...d.nodos, nodo('diesel', 'Diésel', [['2026-12-30', 15]], { fuente: { institucion: 'OSINERGMIN', url: 'https://ejemplo.pe/d' } }), nodo('vias', 'Vías', [['2026-12-31', 1]], { fuente: MTC })] });
   assert.deepEqual([con.vista, con.fuentes.diesel?.institucion, con.fuentes.vias], ['viaje', 'OSINERGMIN', con.son[0].vias]); assert.ok(con.son[0].vias);
+  const aviso = (viaje) => /Ver cuánto más gasta un camión/.test(String(pagina(Object.assign(con, { vista: 'origen', viaje }))));
+  assert.deepEqual([aviso(con.viaje), aviso({ l: [{ id: 'papa', origenes: [] }] }), aviso(null)], [true, false, false]); // el botón no lleva a donde no hay vuelta que contar
 });
 test('al entrar datos nuevos, la última semana pasa a ser la nueva, y quien miraba otra sigue en la suya', () => {
   const otra = () => origen((o) => { o.semanas = [...SEMANAS.slice(1), '2027-01-03']; }), con = (mas) => conDocumento({ n: 4, ...mas }, doc(origen()), AHORA);

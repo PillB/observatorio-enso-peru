@@ -66,14 +66,14 @@ La cuenta: `python/enso/cadenas/efectos_feriados.py`. Las fechas se compararon u
 |---|---|---|
 | E1 | 32 casos separados | Sí |
 | E2 | Las libres de antes traen 1,1 % menos que las de después: más de un tercio de 3,1 | No |
-| E3 | La misma época sin feriado: +1,2 % (−5,5 a 7,9), y ese rango no deja fuera el −3,1 | No |
+| E3 | La misma época sin feriado: +1,2 % (−5,5 a 7,9). Con ese rango no se vería ni un tercio de −3,1 | No dice nada ([D20](efectos-resultados.md#lo-que-se-apartó-del-diseño)) |
 | E4 | p = 0,10 | No |
 | E5 | Sin cada clase, año o alimento, entre −3,9 y −1,1 | Sí |
 | E6 | Contra lo normal del mes, −3,5 % | Sí |
 | E7 | Sin el paro de 2022 y 2023, −3,1 % | Sí |
 
 * **Validación lo repitió con su propio programa** y le sale lo mismo: −3,2 en todos, −12,5 en fin de año, −7,2 en Fiestas Patrias y −0,2 en los demás.
-* **El «no se ve» descansa en E2 y E3, no en E4.** Los calendarios falsos de aquí se quedan con la mitad de los casos. Con todos, como los hizo Validación, el rango es de ±1,8 y p queda por debajo de 0,001. La regla se escribió antes, así que manda.
+* **El «no se ve» descansa en E2, que falla, y en E3, que no alcanza a decir nada; no en E4.** Los calendarios falsos de aquí se quedan con la mitad de los casos. Con todos, como los hizo Validación, el rango es de ±1,8 y p queda por debajo de 0,001. La regla se escribió antes, así que manda.
 * **Por eso nunca se escribe «los feriados no bajan nada».** Se escribe que el promedio junta dos cosas: fin de año, con 13 % menos, y 42 semanas en cero.
 * **Qué descarta:** que, en promedio, un feriado quite más de 7,4 % de la semana. Un día de mercado de siete son 14 %: lo que no entra ese día **entra casi todo en los otros**.
 * La semana siguiente llega 2,4 % más, y las tres juntas dan −0,4 %. Uno o dos días de feriado, lo mismo (−3,2 y −2,9).

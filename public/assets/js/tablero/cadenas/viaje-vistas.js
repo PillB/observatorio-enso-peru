@@ -20,7 +20,7 @@ export const causas = (v) => (v.sola ? ['via'] : ['via', 'diesel']);
 export const escala = (v, { alto, aire }) => Math.max(0.5, (alto - (1 + causas(v).length) * aire) / (100 + causas(v).reduce((s, que) => s + v.pct[que], 0)));
 /** Una orilla que pasa por esos puntos y en cada uno va derecha. */
 const orilla = ([[x0, y0], ...l]) => l.reduce(([d, x, y], [a, b]) => [`${d}C${n1((x + a) / 2)} ${n1(y)} ${n1((x + a) / 2)} ${n1(b)} ${n1(a)} ${n1(b)}`, a, b], [`${n1(x0)} ${n1(y0)}`, x0, y0])[0];
-const banda = (arriba, abajo) => `M${orilla(arriba)}L${orilla([...abajo].reverse())}Z`;
+export const banda = (arriba, abajo) => `M${orilla(arriba)}L${orilla([...abajo].reverse())}Z`;
 /** Dónde va cada tubo a la entrada: uno bajo otro, cada uno con sus dos renglones encima. */
 function entradas(v, { k, aire }) {
   const en = { antes: aire }, grueso = { antes: 100 * k };
@@ -49,12 +49,12 @@ export function traza(v, x, { k, aire, ancha = true }) {
 
 // --- El dibujo -------------------------------------------------------------------------------------------------------------------
 
-/** La llave de un tubo: la barra va con él si está abierta y lo cruza si está cerrada. Tocarla hace lo mismo que su botón. */
-const llave = (que, abierta, x, y) => html`<svg class="via-llave" x="${x}%" y="${n1(y)}" overflow="visible" data-llave="${que}"><circle r="22" class="via-toque"/><circle r="11"/><path d="M-9 0H9" transform="rotate(${n1(90 * (1 - abierta))})"/></svg>`;
+/** La llave de un tubo, como el interruptor de un teléfono: a la derecha, abierta. Un círculo con una barra se leía «prohibido el paso». Tocarla hace lo mismo que su botón. */
+const llave = (que, abierta, x, y) => html`<svg class="via-llave" x="${x}%" y="${n1(y)}" overflow="visible" data-llave="${que}"><circle r="22" class="via-toque"/><rect x="-19" y="-11" width="38" height="22" rx="11" class="${abierta >= 0.5 ? 'via-si' : 'via-no'}"/><circle r="8" cx="${n1(-8 + 16 * abierta)}"/></svg>`;
 const letrero = ([grande, chico, largo], y, aire) => html`<text class="via-letrero" x="0" y="${n1(y - aire * 0.55)}">${grande}</text><text class="via-dato" x="0" y="${n1(y - aire * 0.14)}">${chico}<tspan class="via-largo">${largo}</tspan></text>`;
 /** Lo más bajo donde cabe un renglón. */
 const CABE = 15;
-const NOMBRE = { antes: 'sin desvío y con el diésel de antes', via: 'camino largo', extra: 'por ir juntos', diesel: 'diésel caro' };
+const NOMBRE = { antes: 'sin desvío y con el diésel de antes', via: 'camino largo', extra: 'los km de más, al precio nuevo', diesel: 'diésel caro' };
 /** Lo que es cada parte del tronco, con su cifra, que crece con ella. */
 const parte = (v, { sale }, s, x) => (que) => { const [a, b] = sale[que]; return b - a < CABE ? '' : html`<text class="via-parte via-t-${que}" x="${x}%" y="${n1((a + b) / 2)}" dy="0.35em">${que === 'antes' ? '' : html`<tspan class="via-cifra">${cien(s[que])}</tspan>`}<tspan class="via-largo"> ${que === 'antes' && v.sola ? 'sin desvío' : NOMBRE[que]}</tspan></text>`; };
 /** Lo que suman las partes, a la salida del tronco: crece con ellas. */
@@ -73,7 +73,7 @@ export function maquina(v, o, x, { k, aire, ancha }) {
 /** Lo que pesa ese diésel en el kilo: la barra entera es lo que cuesta. Lleno, el camión que menos gasta; claro, hasta el que más. */
 export function kilo(l, precio, dice) {
   const de = (c) => `${n1(Math.max(0, Math.min(100, c / precio)))}%`;
-  return html`<div class="via-kilo"><p class="cad-rotulo" data-desde="1"><b>${dice}</b><small>${l[1] ? `${enCentimos(l)} son el diésel de más` : 'sin diésel de más'}</small></p><svg class="via-barra" height="18" aria-hidden="true"><rect class="via-entero" x="0" y="1" width="100%" height="16" rx="3"/><rect class="via-hasta" x="0" y="1" width="${de(l[1])}" height="16"/><rect class="via-de" x="0" y="1" width="${de(l[0])}" height="16"/></svg></div>`;
+  return html`<div class="via-kilo"><p class="cad-rotulo" data-desde="1"><b>${dice}</b><small>${l[1] ? `${enCentimos(l)} son el diésel de más, según el camión y si vuelve vacío` : 'sin diésel de más'}</small></p><svg class="via-barra" height="18" aria-hidden="true"><rect class="via-entero" x="0" y="1" width="100%" height="16" rx="3"/><rect class="via-hasta" x="0" y="1" width="${de(l[1])}" height="16"/><rect class="via-de" x="0" y="1" width="${de(l[0])}" height="16"/></svg></div>`;
 }
 
 // --- La tabla --------------------------------------------------------------------------------------------------------------------

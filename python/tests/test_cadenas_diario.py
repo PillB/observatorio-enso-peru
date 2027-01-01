@@ -12,10 +12,10 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
-import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+np = pytest.importorskip("numpy")
 pytest.importorskip("numcodecs")
 
 from enso.cadenas import cultivos_aeropuertos as aero  # noqa: E402

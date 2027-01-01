@@ -2,8 +2,10 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
+import { MAPA } from './mapa-de.js';
+import { aviso, deQuien } from './origen-caminos.js';
 import { cuenta, para } from './reloj.js';
-import { delKilo, enVoz, gris, pregunta, segunda, titular } from './viaje-dice.js';
+import { delKilo, enVoz, gris, pregunta, segunda, sinVuelta, titular } from './viaje-dice.js';
 import { centimos, suma } from './viaje-modelo.js';
 import { escala, kilo, maquina, tabla } from './viaje-vistas.js';
 
@@ -24,24 +26,34 @@ export const alimentos = (e) => grupo('Alimento', e.viaje.l.map((f) => html`<but
 /** De dónde sale el camión. Con un solo origen no se ofrece escoger. */
 export const salidas = (e) => { const { origenes: l } = elegido(e); return l.length > 1 ? grupo('De dónde sale el camión', l.map((o) => html`<button type="button" data-salida="${o.lugar}" aria-pressed="${String(o === suOrigen(e))}">${o.nombre}</button>`)) : ''; };
 const boton = ({ llaves: { hacia } }, que, texto) => html`<button type="button" data-llave="${que}" aria-pressed="${String(hacia[que] === 1)}">${texto}</button>`;
-/** El mismo botón al contar y al parar: si fuera otro, al tocarlo se perdería el foco. */
+/** El mismo botón al contar y al parar: si fuera otro, al tocarlo se perdería el foco. Las llaves se ven en los tubos; estas dos son las mismas para el teclado y para quien no ve
+ *  el dibujo, y al llegar a una se marca la de su tubo (cadenas.css). Con las cuatro a la vista, nadie sabía si hacían lo mismo. */
 function mandos(e, v, quieto) {
   const ver = quieto || v.sola ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-junta="corre">${e.llaves.corre ? 'Parar' : '▶ Ver cómo se juntan'}</button>`;
-  return html`<div class="cad-botones">${ver}${grupo('Qué está pasando', [boton(e, 'via', 'Camino largo'), v.sola ? '' : boton(e, 'diesel', 'Diésel caro')])}</div>`;
+  return html`<div class="visually-hidden via-teclas">${grupo('Qué está pasando', [boton(e, 'via', 'Camino largo'), v.sola ? '' : boton(e, 'diesel', 'Diésel caro')])}</div>${ver ? html`<div class="cad-botones">${ver}</div>` : ''}`;
 }
 /** Lo que oye quien no ve la pantalla cambia al llegar. */
 function alOido(e, v, x, f) {
-  if (!e.llaves.corre) e.oidoViaje = enVoz(v, x, f);
+  if (!e.llaves.corre) e.oidoViaje = enVoz(v, x, f, suOrigen(e), e.viaje.cima);
   return e.oidoViaje;
 }
 /** Con una sola causa, la llave del diésel no está y no cuenta. */
 const sinDiesel = (v, x) => (v.sola ? { ...x, diesel: 0 } : x);
-const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${vias ? html`; cortes, ${enlace(vias.url, vias.institucion)}` : ''}.</p>`;
+const deVias = (vias, antes) => (vias ? html`${antes}cortes, ${enlace(vias.url, vias.institucion)}` : '');
+const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${deVias(vias, '; ')}; kilómetros, ${MAPA}.</p>`;
+/** Un alimento sin vuelta que dar: lo que pasa, de quién depende y por dónde seguir mirando. */
+function sinDibujo(e, f) {
+  const { pregunta: p, grande, cifra, demas } = sinVuelta(f), x = f.cortes && { quien: deQuien(f.cortes, f.nombre), ...aviso(f.cortes, f.nombre) };
+  return html`<section class="tb-panel cad-panel via-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">Vías al ${fechaCorta(f.fecha)}</p><h2 class="cad-pregunta">${p}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p>${x ? html`<p class="cad-segunda" data-desde="1"><strong>${x.quien}. ${demas}</strong> <span data-desde="2">${x.donde}</span></p>` : ''}</div>
+    <p class="visually-hidden" role="status" data-desde="1">${grande}: ${cifra}. ${x ? `${x.quien}. ${demas}` : ''}</p><div class="via-mas"><button type="button" class="tb-btn tb-btn-1" data-vista="origen">Ver de dónde llega</button></div></section>${e.fuentes.vias ? html`<p class="tb-nota" data-desde="1">Fuente: ${deVias(e.fuentes.vias, '')}; caminos, ${MAPA}.</p>` : ''}`;
+}
 /** ``alto``: los píxeles que hay para el dibujo. ``aire``: los que pide el letrero de cada tubo. ``quieto``: la persona pidió que nada se mueva. */
 export function pagina(e, { alto, aire, ancha, quieto }) {
-  const f = elegido(e), o = suOrigen(e), v = o.viaje, abre = sinDiesel(v, e.llaves), x = sinDiesel(v, e.llaves.hacia), [grande, cifra] = titular(v, x);
-  return html`<section class="tb-panel cad-panel via-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">Vías al ${fechaCorta(f.fecha)}</p><h2 class="cad-pregunta">${pregunta(o)}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${segunda(v, x, f)}</strong> <span data-desde="2">${gris(v, x)}</span></p></div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, v, x, f)}</p>
-    ${maquina(v, o, abre, { k: escala(v, { alto, aire }), aire, ancha })}${!ancha && suma(v, abre).extra ? html`<p class="cad-clave" data-desde="1"><span><i class="via-c-extra"></i>lo que suman solo por ir juntos</span></p>` : ''}
+  const f = elegido(e);
+  if (!f.origenes.length) return sinDibujo(e, f);
+  const o = suOrigen(e), v = o.viaje, abre = sinDiesel(v, e.llaves), x = sinDiesel(v, e.llaves.hacia), [grande, cifra] = titular(v, x);
+  return html`<section class="tb-panel cad-panel via-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">Vías al ${fechaCorta(f.fecha)}</p><h2 class="cad-pregunta">${pregunta(o, x)}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${segunda(v, x, f, o)}</strong> <span data-desde="2">${gris(v, x, f, o, e.viaje.cima)}</span></p></div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, v, x, f)}</p>
+    ${maquina(v, o, abre, { k: escala(v, { alto, aire }), aire, ancha })}${!ancha && suma(v, abre).extra ? html`<p class="cad-clave" data-desde="1"><span><i class="via-c-extra"></i>los kilómetros de más, al precio nuevo</span></p>` : ''}
     <div class="via-pie">${mandos(e, v, quieto)}${f.kilo ? kilo(centimos(v, x), f.kilo.valor, delKilo(f)) : ''}</div></section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(v, o)}<p data-desde="3">El gasto es kilómetros por precio del galón: por eso juntos suman más que cada uno por su lado. Los céntimos cambian según el camión y si vuelve vacío. El camino de siempre es el más rápido en el mapa de carreteras; el largo, el más rápido sin la vía cerrada.</p></details>
   ${fuentes(e)}`;

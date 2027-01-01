@@ -108,6 +108,17 @@ def test_de_las_ciudades_solo_lima_y_del_origen_solo_los_cinco(mundo):
     assert "precio-mayor.yuca" in {k.serie for k in r.historia(mundo.rama, "siea-precio-lima")}, "las reglas aprenden también de otros alimentos"
 
 
+def test_lo_que_viene_con_el_codigo_cede_el_sitio_a_lo_que_trajo_la_ronda(mundo, monkeypatch):
+    """También días después, cuando la fuente no trae nada nuevo y sus filas salen de la historia de la rama."""
+    ident = r.limon_lluvia.COSECHA
+    (mundo.fijos / f"{ident}.csv.gz").write_bytes(b"lo del codigo")
+    fuente, p, vistas = Fuente(ident, "x", "x", lambda: "x", lambda: {"filas": {Clave("s", "PE", "2026-12-01"): Dato(7.0, "2026-12-11")}}, lambda d: "x", len), mundo.piezas(), []
+    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: vistas.append(_filas(datos / f"{ident}.csv.gz")) or [PAPA])
+    for cuando in (AHORA, AHORA + 2 * UN_DIA):
+        r.corre(mundo.rama, p._replace(otras=[*p.otras, fuente]), cuando)
+    assert vistas and all(v == [("s", "PE", date(2026, 12, 1), 7.0, date(2026, 12, 11))] for v in vistas)
+
+
 def test_sin_nada_nuevo_la_segunda_ronda_solo_cambia_la_hora(mundo):
     mundo.corre()
     antes, hecho = mundo.archivos(), mundo.doc()["generado"]

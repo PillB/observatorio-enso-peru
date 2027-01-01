@@ -48,9 +48,11 @@ function suyo(limites, zonas, { id, nombre }) {
   const ordena = (sitios) => orden.map((l) => sitios.find((x) => x.lugar === l)).filter(Boolean).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '', sierra: juntas.has(x.lugar) }));
   return { id, nombre, regla, otras: reglas.filter((r) => r !== regla), termometro: termometro(momentos, regla.limite), momentos: momentos.map((m) => ({ ...m, sitios: ordena(m.sitios) })) };
 }
+/** El nombre de la región de cada lugar, por sus dos primeros números. */
+export const zonasDe = (doc) => new Map(doc.origenes.flatMap((o) => o.departamentos.map((d) => [d.lugar, d.nombre])));
 /** Los alimentos de la ruta con un límite que se pueda mirar cada semana. Sin ninguno da null, y la pantalla no ofrece esta vista. */
 export function prepara(doc, alimentos) {
-  const zonas = new Map(doc.origenes.flatMap((o) => o.departamentos.map((d) => [d.lugar, d.nombre]))), l = alimentos.map((a) => suyo(doc.limites ?? [], zonas, a)).filter(Boolean);
+  const zonas = zonasDe(doc), l = alimentos.map((a) => suyo(doc.limites ?? [], zonas, a)).filter(Boolean);
   return l.length ? { l } : null;
 }
 

@@ -5,7 +5,6 @@ import csv
 import gzip
 from datetime import date, timedelta
 
-import numpy as np
 import pytest
 
 from enso.cadenas import origenes as o
@@ -126,11 +125,16 @@ def test_las_mismas_semanas_de_otros_anios_salen_como_llegaron(monkeypatch):
     assert o.atras({una: 7.4, dos: 3.0, una - o.SEMANA: 99.0}, semanas, validas) == [[None, 7], [0, 3]] and o.atras({}, semanas, set()) == []
 
 
+def _suma(de_lugares):
+    """Año por año y semana por semana, lo de todos los lugares."""
+    return [[sum(semana) for semana in zip(*de_un_ano)] for de_un_ano in zip(*de_lugares)]
+
+
 def test_los_otros_anios_de_los_lugares_suman_los_del_total():
     de, total = _historia(d15=(60, 5), d1501=(60, 5), d12=(40, 70), d1201=(40, 70))
     sale = o.arma("papa", de, total, {s: 2.0 for s in IGUAL})
     suyos = [x["atras"] for x in sale["departamentos"]]
-    assert np.array_equal(sale["atras"], np.sum(suyos, axis=0)) and len(sale["atras"]) >= 3
+    assert sale["atras"] == _suma(suyos) and len(sale["atras"]) >= 3
     assert {len(x) for x in sale["atras"]} == {o.SEMANAS} and {x["nombre"]: x["atras"][0][-1] for x in sale["departamentos"]} == {"Lima": 60, "Junín": 40}
 
 

@@ -1,0 +1,81 @@
+// Las frases de «En la chacra», los próximos meses. Dicen qué pasaría con cada calor, en condicional, y no cuál de los tres vendrá.
+import { fmtNumber } from '../../lib/format.js';
+import { MES } from '../tiempo.js';
+import { conZona, grados, mesDe } from './chacra-dice.js';
+import { aSu, conArticulo } from './origen-nombres.js';
+import { cuantosPasan, esUsual, laMayor, laPeor, pierdeAlgo, suyo } from './casos-modelo.js';
+
+export const entero = (v) => Math.round(Math.abs(v));
+/** «de 10 a 35 %». Si lo que se pierde de menos da cero, «hasta 3 %»; con más calor del que probó ningún estudio no se sabe hasta dónde, «al menos 60 %». */
+function cuanto(c) {
+  if (c.alMenos) return `al menos ${entero(c.menos)}\u00a0%`;
+  return `${!entero(c.menos) ? 'hasta ' : entero(c.menos) === entero(c.mas) ? '' : `de ${entero(c.menos)} a `}${entero(c.mas)}\u00a0%`;
+}
+export const menos = (c) => (pierdeAlgo(c) ? `${cuanto(c)} menos` : 'como cada año');
+const deNoche = ({ regla }) => regla.variable === 'minima';
+/** Cómo se llama cada caso en su botón, y en el titular. */
+export const suNombre = (f, i) => (esUsual(f.nombres[i]) ? `${deNoche(f) ? 'Noches usuales' : 'Calor usual'}` : `Como en ${f.nombres[i]}`);
+export const conCual = (f, i) => (esUsual(f.nombres[i]) ? `Con ${suNombre(f, i).toLowerCase()}` : `Con ${deNoche(f) ? 'noches como las' : 'calor como el'} de ${f.nombres[i]}`);
+/** Qué pasó esos dos años después del verano. */
+const QUE_FUE = { 1983: 'el calor duró hasta julio', 1998: 'el calor aflojó desde abril' };
+export const queFue = (f, i) => QUE_FUE[f.nombres[i]] ?? 'lo de siempre en esos meses';
+
+const primerMes = (ym) => MES[Number(ym.slice(5, 7)) - 1];
+/** «de abril a julio», o «en julio» si es uno solo. */
+export const deMesAMes = (l) => (l.length > 1 && l[0] !== l.at(-1) ? `de ${mesDe(l[0])} a ${mesDe(l.at(-1))}` : `en ${mesDe(l[0])}`);
+export const corto = (l) => (l.length > 1 ? `${primerMes(l[0])} a ${primerMes(l.at(-1))}` : primerMes(l[0]));
+export const siembras = (x) => x.siembras.map((s) => s.siembra);
+
+// --- La papa: cuánto rendiría cada siembra ------------------------------------------------------------------------------------
+
+/** Una siembra es chica al lado de otra si no llega a la mitad. */
+const CHICA = 0.5;
+const deCadaCien = (s) => `${entero(s.parte)} de cada 100 hectáreas del año`;
+const papa = {
+  pregunta: (f, x) => `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`,
+  titular: (f, x, i) => [conCual(f, i), `en ${conZona(x)}, la hectárea${x.juntas ? '' : ` sembrada en ${mesDe(laPeor(x, i).siembra)}`} rendiría ${menos(suyo(x, i))}`],
+  /** La siembra que más pierde puede ser muy chica: va con su tamaño, y al lado, la más grande. */
+  segunda(f, x, i) {
+    const peor = laPeor(x, i), mayor = laMayor(x), c = peor.da[i], su = (s) => `a de ${mesDe(s.siembra)}`;
+    if (!pierdeAlgo(c)) return `La siembra más grande es l${su(mayor)}: ${deCadaCien(mayor)}.`;
+    if (peor === mayor) return `L${su(peor)} perdería más, ${cuanto(c)}, y es la más grande: ${deCadaCien(peor)}.`;
+    return `L${su(peor)} perdería más, ${cuanto(c)}, ${peor.parte < mayor.parte * CHICA ? 'pero' : 'y'} es ${deCadaCien(peor)}; l${su(mayor)}, que es ${entero(mayor.parte)}, rendiría ${menos(mayor.da[i])}.`;
+  },
+  gris: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
+  enElBoton: (f, x, i) => menos(suyo(x, i)),
+};
+
+// --- Los otros: en qué meses se pasaría ------------------------------------------------------------------------------------------
+
+const enSuEtapa = (etapa) => (etapa === 'floración' ? ' para florecer' : etapa.startsWith('cuando ') ? ` ${etapa}` : '');
+const meses = (n) => (n ? `${n} ${n === 1 ? 'mes' : 'meses'}` : 'ningún mes');
+const otros = {
+  pregunta: (f) => `¿Cuántos meses haría más calor del que le conviene ${aSu(f.nombre)}${enSuEtapa(f.regla.etapa)}?`,
+  titular: (f, x, i) => [conCual(f, i), `en ${conZona(x)}, ${x.pasa[i].length || 'ninguno'} de ${x.valores.size} meses sobre ${grados(f.regla.limite)}`],
+  segunda(f, x, i) {
+    const n = cuantosPasan(f, i), todas = f.lugares.length, que = `pasaría de ${grados(f.regla.limite)}`;
+    return n ? `Algún mes ${que} en ${n === todas ? `las ${todas}` : `${n} de ${todas}`} provincias.` : `Ningún mes ${que} en ninguna provincia.`;
+  },
+  gris: ({ regla }) => regla.quePasa,
+  enElBoton: (f, x, i) => meses(x.pasa[i].length),
+};
+const dice = (f) => (f.enSiembras ? papa : otros);
+
+// --- Cómo va este año ---------------------------------------------------------------------------------------------------------------
+
+const QUIEN = { minima: ['las noches', 'estuvieron'], media: ['la temperatura', 'estuvo'], maxima: ['los días', 'estuvieron'] };
+const contraLoUsual = (v) => `${grados(Math.abs(v))} ${v < 0 ? 'bajo' : 'sobre'} lo usual`;
+const conSigno = (v) => `${v < 0 ? '−' : ''}${fmtNumber(Math.abs(v), 1)}`;
+/** Las mismas semanas de esos dos años: sin esto, 1983 se leía como lo peor que puede pasar. De agosto a diciembre son las del año anterior a su verano. */
+export function esteAnio({ nombres, regla: { variable, casos: { ahora } } }, { lugar, nombre }) {
+  const da = ahora?.lugares.find((x) => x.lugar === lugar)?.da, [quien, va] = QUIEN[variable];
+  if (!da) return '';
+  const semanas = (i) => `${ahora.entonces[i].hasta.slice(0, 4) === nombres[i + 1] ? 'de' : 'antes de'} ${nombres[i + 1]}`, dia = `${Number(ahora.hasta.slice(8))} de ${mesDe(ahora.hasta)}`;
+  return `En las cuatro semanas al ${dia}, ${quien} de ${nombre} ${va} ${contraLoUsual(da[0])}. En las mismas semanas ${ahora.entonces.map((_, i) => `${semanas(i)}, ${conSigno(da[i + 1])}`).join('; ')}.`;
+}
+export const pregunta = (f, x) => dice(f).pregunta(f, x);
+export const titular = (f, x, i) => dice(f).titular(f, x, i);
+export const segunda = (f, x, i) => dice(f).segunda(f, x, i);
+export const gris = (f) => dice(f).gris(f);
+export const enElBoton = (f, x, i) => dice(f).enElBoton(f, x, i);
+export const enVoz = (f, x, i) => `${f.nombre}. ${titular(f, x, i).join(': ')}. ${segunda(f, x, i)}`;

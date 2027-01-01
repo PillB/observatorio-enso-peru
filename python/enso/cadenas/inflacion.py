@@ -78,10 +78,12 @@ def main(argv: list[str]) -> int:
     import httpx
 
     from enso.nombre import UA
+    from enso.red_publica import only_public
     if len(argv) != 1:
         print(__doc__)
         return 2
-    r = httpx.get(f"{URL}{date.today().year}-12", timeout=60, headers={"User-Agent": UA})
+    with only_public(httpx.Client(timeout=60, headers={"User-Agent": UA})) as cliente:
+        r = cliente.get(f"{URL}{date.today().year}-12")
     r.raise_for_status()
     nuevas = filas(r.json())
     escribe(Path(argv[0]) / ARCHIVO, nuevas)
