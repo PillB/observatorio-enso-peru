@@ -214,9 +214,10 @@ class Contesta(BaseHTTPRequestHandler):
             self._dice(404, {"fallas": ["solo hay POST /vuelta y POST /ensayo"]})
         elif self.turno.acquire(blocking=False):
             try:
-                self._dice(*aparte(que))
+                sale = aparte(que)
             finally:
-                self.turno.release()
+                self.turno.release()  # antes de contestar: quien recibe la respuesta ya puede pedir la siguiente
+            self._dice(*sale)
         else:
             self._dice(409, {"fallas": ["ya hay una vuelta en marcha"]})
 

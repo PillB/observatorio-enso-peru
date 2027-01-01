@@ -40,6 +40,7 @@ solo sirve si las variedades se parecen (`test_la_papa_que_mas_llega_pesa_mas`).
 | Que el instalador despliegue encima de las tormentas | Fixed: otra etiqueta, otro nombre |
 | Que el gasto se dispare | Fixed: una sola máquina, sin reintentos, aviso desde el primer centavo y tope |
 | Que dos vueltas se crucen y pierdan lo guardado | Fixed: la segunda recibe un 409 |
+| Que la vuelta pedida apenas responde la anterior reciba un 409 (lo mostró la prueba de GitHub) | Fixed: suelta el turno antes de contestar |
 | Que la primera vuelta, sin memoria, no alcance a leer todo | Trade-off T1077 |
 
 ## Trade-offs

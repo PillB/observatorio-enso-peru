@@ -317,6 +317,14 @@ print(json.dumps({{'fallas': [], 'que': sys.argv[1]}}))""")
     assert segundo.status_code == 409 and vino == ["--ensayo"] and servidor.post("/vuelta").json()["que"] == "--vuelta"
 
 
+def test_cuando_contesta_ya_dejo_el_turno(servidor, monkeypatch):
+    """Si contesta antes de soltarlo, la vuelta que se pide enseguida recibe «ya hay una vuelta en marcha»."""
+    ocupado, dice = [], nube.Contesta._dice
+    monkeypatch.setattr(nube, "aparte", lambda _que: (200, {"fallas": []}))
+    monkeypatch.setattr(nube.Contesta, "_dice", lambda yo, *x: (ocupado.append(yo.turno.locked()), dice(yo, *x)))
+    assert servidor.post("/vuelta").status_code == 200 and ocupado == [False]
+
+
 @pytest.mark.parametrize("fallas, gravedad, sale", [([], "INFO", 0), (["alimentos: x", "el Tablero: y"], "ERROR", 1)])
 def test_el_registro_es_una_linea_con_su_gravedad(monkeypatch, capsys, fallas, gravedad, sale):
     monkeypatch.setattr(nube, "ensayo", lambda _c: {"fallas": fallas, "fuentes": 46, "faltan": ["a\nb"], "alimentos": []})
