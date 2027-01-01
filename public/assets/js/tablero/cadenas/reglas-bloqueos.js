@@ -12,16 +12,22 @@ const noSeVe = ({ evidencia, rango: [de, a], valor }) => evidencia === 'no-se-ve
 /** Todas las ciudades bloqueadas, también las que no subieron y las que dejaron de informar. */
 const estanTodas = ({ bloqueadas, ciudades, sinInformar }) => ciudades.every((c) => c.nombre && Number.isInteger(c.valor)) && ordenados(ciudades.map((c) => -c.valor))
   && unicos([...ciudades.map((c) => c.nombre), ...sinInformar]) && ciudades.length + sinInformar.length === bloqueadas;
-/** La frase da la cifra de la que más subió y nombra a otra, también bloqueada, que casi no: un caso extremo solo se leería como lo que pasa siempre. */
-const CASI = 5;
-const lasDosCaras = ({ frase, ciudades: [primera, ...otras] }) => frase.includes(`${primera.nombre} ${primera.valor} % más`) && otras.some((c) => Math.abs(c.valor) <= CASI && frase.includes(c.nombre));
+/** La frase cuenta las ciudades que pasaron de tanto y las nombra a todas, y dice entre qué cifras quedaron las demás. Con un ejemplo de cada lado, los lectores preguntaban cuántas; «3 de cada 10» se leería como lo que
+ *  pasaría en la próxima. */
+const LETRAS = ['ninguna', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'], CUENTA = /subió más de (\d+) % .* en (\p{L}+) de (\p{L}+) ciudades: ([^.]+)\. En las otras (\p{L}+), .*la diferencia fue de (\S+) a (\S+) %\./u;
+const lista = (l) => l.map((c) => c.nombre ?? c).join(', ').replace(/, ([^,]+)$/, ' y $1'), signo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
+function suCuenta({ frase, ciudades }) {
+  const [, corte, ...dice] = CUENTA.exec(frase) ?? [], pasan = ciudades.filter((c) => c.valor > Number(corte)), demas = ciudades.slice(pasan.length);
+  return demas.length > 0 && dice.join('|') === [LETRAS[pasan.length], LETRAS[ciudades.length], lista(pasan), LETRAS[demas.length], signo(demas.at(-1).valor), signo(demas[0].valor)].join('|');
+}
+const lasQueCallaron = ({ frase, sinInformar: l }) => l.length === 0 || frase.endsWith(` ${lista(l)} ${l.length > 1 ? 'dejaron' : 'dejó'} de informar.`);
 function pocosDias(dias, donde) {
   exige(noSeVe(dias) && dias.episodios >= EPISODIOS['no-se-ve'] && num(dias.ciudades), 'K19', `${donde}: con pocos días no se ve nada, y su rango deja fuera el cero o no dice de cuántos casos sale`);
   exige(/no se ve/iu.test(dias.frase) && !CAUSA.test(dias.frase) && !/\d/u.test(dias.frase), 'K5', `${donde}: con pocos días no se ve, y su frase no lo dice así: «${dias.frase}»`);
 }
 function variasSemanas(semanas, donde) {
   exige(semanas.evidencia === 'cuenta' && estanTodas(semanas), 'K19', `${donde}: con semanas es un solo caso, con todas las ciudades bloqueadas, de la que más subió a la que menos`);
-  exige(lasDosCaras(semanas), 'K19', `${donde}: la frase no da la cifra de la que más subió, o calla que otra casi no subió: «${semanas.frase}»`);
+  exige(suCuenta(semanas) && lasQueCallaron(semanas), 'K19', `${donde}: la frase no cuenta cuántas ciudades subieron, cuáles, entre qué cifras quedaron las demás o cuáles dejaron de informar: «${semanas.frase}»`);
 }
 export function bloqueos(x, doc) {
   const donde = `lo que pasa detrás de un cierre, «${x.id}»`, hoy = enLima(doc.generado), { dias, semanas } = x;

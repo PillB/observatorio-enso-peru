@@ -25,8 +25,10 @@ function suTajada(m, c) {
 }
 /** Cuándo mejoraría. De un precio, eso es que sube menos: «mejoraría» se leía como que iba a costar menos. */
 const DE_PRECIOS = /inflación/;
-const vuelta = (v, i) => html`${i ? '; ' : ''}${DE_PRECIOS.test(v.dice) ? html`<strong>Desde ${mesDe(v.desde)}</strong>, todo subiría más despacio` : html`${i ? '' : 'Mejoraría '}<strong>${v.dice}</strong>`}${segun(v)}`;
-const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="1">${c.vuelve.map(vuelta)}.</p>` : '');
+const vuelta = (c) => (v, i) => html`${i ? '; ' : ''}${DE_PRECIOS.test(v.dice) ? html`<strong>Desde ${mesDe(v.desde)}</strong>, todo subiría más despacio` : html`${i ? '' : mejoraria(conArticulo(c))}<strong>${v.dice}</strong>`}${segun(v)}`;
+/** Con su sujeto: «Mejoraría en la segunda mitad de 2027» se preguntaba si era la economía o El Niño. */
+const mejoraria = (que) => `${que[0].toUpperCase()}${que.slice(1)} mejoraría${/^l[ao]s /.test(que) ? 'n' : ''} `;
+const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="1">${c.vuelve.map(vuelta(c))}.</p>` : '');
 /** De quién son las cifras: al lado de su unidad si todas son de uno, y si no, debajo. */
 const suUnidad = (c, tomas) => [c.unidad, tomas ? `según ${quienEs((c.esperado ?? c.antes).quien)}` : ''].filter(Boolean).join(', ');
 const nota = (dice) => (dice ? html`<p class="tb-nota" data-desde="1">${dice}.</p>` : '');

@@ -3,7 +3,7 @@ import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
 import { comoCuando, cuando, donde, laTablaDeViva, llueve, lluviaFuerte, loSuyo, piso, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
-import { deMas, elegido, suAlimento, suParte } from './dura-modelo.js';
+import { deMas, elegido, suAlimento, suCosecha, suParte } from './dura-modelo.js';
 import { lasVaras, otrosAnos } from './dura-otros.js';
 import { agua, calor, caminos, cinta, cosechas, cuantoDuraria, meses, tubos } from './dura-vistas.js';
 import { cuenta, para } from './reloj.js';
@@ -53,7 +53,7 @@ const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina"><div class=
       <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
 const cabeza = (m) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)} <span class="dur-proximo">Próximo comunicado: ${fechaCorta(m.proximo)}</span></p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m)}</p></div>`;
 const escoge = (m, c, { corre }, quieto) => html`<div class="dur-escoge">${caminos(m, c)}${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver el año entero' : '▶ Ver el año mes a mes'}</button>`}</div>`;
-const lasFuentes = (m, f) => [m.fuente, m.calido?.fuente, f?.fuente, f?.estimada, f?.entonces?.fuente, f?.lluvia?.fuente, m.caro?.fuente].filter(Boolean);
+const lasFuentes = (m, f) => [m.fuente, m.calido?.fuente, f?.fuente, f?.estimada, f?.entonces?.fuente, f?.lluvia?.fuente, m.caro?.fuente, suCosecha(m, f)?.fuente].filter(Boolean);
 export function pagina(e, mide) {
   const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, f, c);
   return html`<section class="tb-panel cad-panel dur-panel">${cabeza(m)}

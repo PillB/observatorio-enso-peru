@@ -23,6 +23,11 @@ const SOLES = 'millones de soles', cifrasDe = (t) => (t.replace(/(\d)\s(?=\d)/gu
 const loDiceEnSoles = ({ valor, dice, quien }) => escrito(dice) && dice.includes(SOLES) && cifrasDe(dice).join() === `${Math.abs(valor)}` && dice.includes(quienEs({ quien }));
 const suCosto = ({ valor, enSoles: s }, bien) => bien(s) && s.unidad === SOLES && Math.sign(s.valor) === Math.sign(valor) && loDiceEnSoles(s);
 
+/** El otro año del mismo El Niño, de la misma fuente: con uno solo, el golpe parece de otro tamaño. Está en la frase y en la cita, con su año. */
+const MILES = /(\d)[\s,](?=\d{3}(?!\d))/gu, junta = (t) => (t ?? '').replace(MILES, '$1');
+const loDiceAhi = (x) => (t) => new RegExp(`(^|\\D)${Math.abs(x.valor)}(\\D|$)`, 'u').test(junta(t)) && t.includes(x.cuando);
+const suOtroAno = ({ dice, esperado: { otroAno: x, valor, cuando, cita } }) => num(x.valor) && Math.sign(x.valor) === Math.sign(valor) && /^20\d\d$/.test(x.cuando) && x.cuando < cuando && [dice, cita].every(loDiceAhi(x));
+
 /** Las entradas del tubo de la economía se dibujan a escala: si no suman el total, el dibujo miente. Y el total de su año es la cifra de la caja. */
 const ENTRADAS = ['campo', 'pesca', 'fabricas', 'hidrocarburos', 'otros'];
 const suma = (p) => ENTRADAS.every((k) => num(p[k]) && p[k] >= 0) && Math.abs(ENTRADAS.reduce((s, k) => s + p[k], 0) - p.total) < 0.01;
@@ -35,6 +40,7 @@ function loEsperado(c, hoy, donde) {
   exige(!pideRango(c) || suRango(c), 'K25', `${donde}: su cifra va sin su rango, o la frase no lo dice`);
   exige(!dosPisos(c) || c.soloFrase === true, 'K25', `${donde} compara dos «más de»`);
   exige(!c.esperado.enSoles || suCosto(c.esperado, bien), 'K25', `${donde}: lo que cuesta en soles no dice cuánto, quién lo calculó o qué día, o su frase dice otra cosa`);
+  exige(!c.esperado.otroAno || suOtroAno(c), 'K25', `${donde}: la cifra del otro año no es menor que el suyo, no va para el mismo lado o no está en su frase y en su cita`);
   exige(!c.porDuracion || suDuracion(c.porDuracion, bien), 'K25', `${donde}: lo que pasa si dura más no sale de quien calculó lo otro`);
 }
 /** Lo que se dijo para 2027 se va entero al vencer: una fecha de vuelta o una segunda opinión sin la cifra no se entienden. */

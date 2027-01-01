@@ -1,7 +1,7 @@
 // «Comer lo básico»: las frases. La del rango viene firmada y armada de reglas-canasta.js; las otras cuentan lo que ya pasó, siempre con las fechas de sus cuatro semanas.
 import { html } from '../../lib/dom.js';
-import { fechaCorta, rangoDeDias } from '../tiempo.js';
-import { cuentaDe, deMas, LIMA } from './basico-modelo.js';
+import { fechaCorta, rangoDeDias, sumaDias } from '../tiempo.js';
+import { alturas, cuentaDe, deMas, LIMA } from './basico-modelo.js';
 import { SD } from './origen-dice.js';
 
 const MENOS = '\u2212', DURO = '\u00a0';
@@ -45,5 +45,15 @@ export const QUE_ES = 'Lo básico: los alimentos que come al menos la mitad de l
 const SIN_YA = 'No se sabe cuánto cambió ya: en esas ocho semanas no hay precio de algo que pesa mucho en lo básico.';
 /** Lo que ya pasó en el que se mira. */
 export const yaPaso = (x) => (!x.ya ? (x.rango ? SIN_YA : '') : `En ${enEl(x)}, comer lo básico costó ${cuanto(x.ya.pct)} del ${fechaCorta(x.ya.desde)} al ${fechaCorta(x.ya.hasta)} que en las cuatro semanas de antes.`.replace('lo mismo del', 'lo mismo, del').replace(/(lo mismo, del .+) que en/, '$1, que en'));
+/** «del 4 al 31 ene», o «del 7 dic al 3 ene». */
+const delAl = ({ desde, hasta }) => `del ${desde.slice(0, 7) === hasta.slice(0, 7) ? Number(desde.slice(8)) : fechaCorta(desde)} al ${fechaCorta(hasta)}`;
+export const deAntes = ({ desde }) => ({ desde: sumaDias(desde, -28), hasta: sumaDias(desde, -1) });
+const soles = (v) => html`<strong>S/${DURO}${Math.round(v)}</strong>`;
+/** Lo mismo en plata, con palabras firmadas: de dos porcentajes, uno encima del otro, nadie sacaba la cuenta. Sin lo que ya pasó no hay de dónde partir; sin lo que viene, queda la primera mitad. */
+export function enSoles(x) {
+  if (!x.ya) return '';
+  const { ahora, de, hasta } = alturas(x);
+  return html`De cada S/${DURO}100 que costaba ${delAl(deAntes(x.ya))}, ${soles(ahora)} ${delAl(x.ya)}${x.rango ? html`, y entre ${soles(de)} y ${soles(hasta)} ${delAl(x)}` : ''}.`;
+}
 /** Lo que se oye de un renglón. */
 export const enVozAlta = (x) => [x.ya && `costó ${cuanto(x.ya.pct)}${deMas(x.ya) ? ', más de lo ordinario' : ''}`, x.rango ? `cambiaría ${deAa(x.rango)}` : 'lo que viene, sin dato'].filter(Boolean).join('; ');

@@ -22,7 +22,7 @@ const suNombre = (quien) => quien.split(', ').filter((x, i) => !i || /^(en|para)
 /** Las fuentes traen el día, el mes o solo el año. */
 const dia = (f) => [f.length === 10 ? fechaCorta(f) : f.length === 7 ? mesDe(f).slice(0, 3) : '', f.slice(0, 4)].filter(Boolean).join(' ');
 /** Cada quien una vez, con un enlace por fecha: tres cuadros de un mismo ministerio no son tres que lo dicen. Las demás fechas llevan el nombre para quien va de enlace en enlace. */
-function susFuentes(l) {
+export function susFuentes(l) {
   const suyas = new Map();
   for (const f of l.filter((x, i) => l.findIndex((y) => y.url === x.url) === i)) suyas.set(suNombre(f.quien), [...(suyas.get(suNombre(f.quien)) ?? []), f]);
   return [...suyas].map(([quien, fs], i) => html`${i ? '; ' : ''}${fs.map((f, k) => html`${k ? ', ' : ''}${enlace(f.url, k ? html`<span class="visually-hidden">${quien}, </span>${dia(f.fecha)}` : `${quien}, ${dia(f.fecha)}`)}`)}`);

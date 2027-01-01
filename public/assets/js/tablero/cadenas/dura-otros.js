@@ -5,7 +5,7 @@ import { lista } from '../publico/alimentos-modelo.js';
 import { enlace } from '../piezas.js';
 import { entera } from './arrastre-dice.js';
 import { deMesAMes } from './casos-dice.js';
-import { loQueCosto, seguidos } from './dura-modelo.js';
+import { loQueCosto, seguidos, suCosecha } from './dura-modelo.js';
 import { loCaro, mesesDeAntes } from './dura-vistas.js';
 import { conArticulo } from './origen-nombres.js';
 
@@ -22,7 +22,7 @@ export function loMasCaro(f, meses, ano) {
 function losPrecios(m, f, mide) {
   const { suyo, meses: l } = loQueCosto(m, f);
   return html`<div class="dur-lo-caro"><h3>En ${m.caro.ano}, ${suyo ? `${conArticulo(f.nombre)} costó` : 'los precios'} <small>${suyo ? 'al por mayor en Lima' : m.caro.que}, % sobre lo usual</small></h3><div>${mesesDeAntes(mide)}${loCaro(m, l, mide)}</div>
-    ${suyo ? html`<p class="dur-frase" data-desde="1">${loMasCaro(f, l, m.caro.ano)}</p>` : ''}<p class="dur-frase" data-desde="2">${m.caro.frases.join(' ')}</p></div>`;
+    ${suyo ? html`<p class="dur-frase" data-desde="1">${loMasCaro(f, l, m.caro.ano)}</p>` : ''}${suCosecha(m, f) ? html`<p class="dur-frase" data-desde="2">${suCosecha(m, f).dice}</p>` : ''}<p class="dur-frase" data-desde="2">${m.caro.frases.join(' ')}</p></div>`;
 }
 
 // --- Qué se sembró ------------------------------------------------------------------------------------------------------------------

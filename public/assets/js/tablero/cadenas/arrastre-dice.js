@@ -16,7 +16,7 @@ export const enCorto = (c, telefono = false) => { const [largo, corto = largo] =
 export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánto?';
 
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
-export const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
+const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
 export const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
 /** Lo que dice cuánto sube o baja algo lleva su signo siempre: «13,2 y después más de 10» se leía como que la comida iba a costar menos. */
@@ -89,6 +89,9 @@ export function loUltimo(m) {
 }
 /** Cómo se sabe lo que dice una flecha. */
 export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'alguien lo dice, sin contarlo' };
+/** Debajo del nombre va la unidad; si el nombre ya la dice, quién lo calcula: «Empleos de la pesca, −20 000» se repitió al aire como un hecho. */
+const diceQuien = ({ nombre, unidad, esperado }) => Boolean(esperado) && nombre.toLowerCase().startsWith(unidad.split(/[ ,]/)[0]);
+export const bajoElNombre = (c) => (diceQuien(c) ? html`<small class="arr-segun">según ${quienEs(c.esperado.quien.split(' (')[0])}</small>` : html`<small>${unidadCorta(c)}</small>`); // el primero, como en su frase: los dos no caben
 /** Lo que no se lee en una caja porque no cabe: sin dibujo, con sus cifras; con él, su nombre o su unidad si van cortados. */
-export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && unidadCorta(c) === c.unidad ? '' : `. ${c.nombre}${c.unidad ? `, ${c.unidad}` : ''}`);
+export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && !diceQuien(c) && unidadCorta(c) === c.unidad ? '' : `. ${c.nombre}${c.unidad ? `, ${c.unidad}` : ''}`);
 const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, c.unidad].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? seEspera(c) : fue(x)}`)].join('; '));

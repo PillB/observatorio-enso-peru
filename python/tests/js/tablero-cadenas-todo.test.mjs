@@ -365,7 +365,7 @@ test('más arriba de 40 no se da la cifra, que en su examen exageró', () => {
 });
 
 test('si ninguno destaca se dice; si nadie trae la cuenta, o ya pasó su día, no se dice nada', () => {
-  const NINGUNO = 'Esta semana ningún alimento tiene más probabilidad de subir que lo usual.', uno = alza('papa', 0.2, 0.2, false), { alza: _, ...sin } = uno;
+  const NINGUNO = 'Esta semana ninguno se aparta mucho de lo usual.', uno = alza('papa', 0.2, 0.2, false), { alza: _, ...sin } = uno;
   assert.deepEqual([dicen([uno]), dicen([uno], Date.parse('2027-01-13T04:00:00Z')), dicen([uno], Date.parse('2027-01-13T06:00:00Z')), dicen([sin]), dicen([]), dicen([{ ...uno, publicable: false }]), dicen([{ ...uno, nodo: 'precio-papa' }])], [NINGUNO, NINGUNO, '', '', '', '', '']); // vale hasta la medianoche de Lima
 });
 

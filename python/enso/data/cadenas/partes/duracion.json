@@ -223,7 +223,30 @@
        "institucion": "INEI, Compendio de estadísticas económicas 1998-99, cuadro 2.91",
        "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap02/c0291.htm"
       },
-      "firma": "Validación, 1 de enero de 2027: el cuadro leído y contado aparte"
+      "firma": "Validación, 1 de enero de 2027: el cuadro leído y contado aparte",
+      "cosecha": {
+       "alimento": "papa",
+       "dice": "En 1998 el país cosechó algo más de papa que en 1997, pero vino antes: de enero a abril, 45 % más; de julio a setiembre, 27 % menos. La cosecha sola no lo explica: en Lima ya estaba cara desde marzo.",
+       "miles": {
+        "ano": [
+         2397,
+         2589
+        ],
+        "enero a abril": [
+         862,
+         1251
+        ],
+        "julio a setiembre": [
+         274,
+         201
+        ]
+       },
+       "fuente": {
+        "institucion": "INEI, Evolución del PBI, cuadro 1.202",
+        "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0118/C1-202.htm"
+       },
+       "firma": "Validación, 1 de enero de 2027: los 24 informes leídos aparte"
+      }
      }
     },
     {
