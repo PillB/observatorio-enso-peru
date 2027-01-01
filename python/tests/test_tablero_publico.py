@@ -370,6 +370,37 @@ def test_el_alza_de_golpe_se_abre_desde_el_precio(abre):
     assert caja["y"] + caja["height"] < 845  # el navegador la sube en píxeles enteros
 
 
+def rama_con_suele(route):
+    """El documento de hoy, con hasta dónde es ordinario cada precio si no lo trae: sin eso «Todo el camino» no se ofrece."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    for n in d["nodos"]:
+        if n["grupo"] in ("precio", "consumo"):
+            n["suele"] = n.get("suele") or [0.7, 1.6]
+    route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
+
+
+@pytest.mark.browser
+def test_todo_el_camino_abre_la_ruta(abre):
+    """La pantalla que abre: los cinco tubos, las semanas y a dónde lleva cada estación. Su dirección es la de la subpestaña, sin nada más."""
+    assert revisa(abre, "cadenas", ids=None, rama=rama_con_suele) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.locator(".tod-fila[role=group]").count() == 5
+    assert page.locator(".tod-e").count() == 25
+    barra = page.get_by_role("slider", name="Semana")
+    barra.evaluate("(x) => { x.value = 2; x.dispatchEvent(new Event('input', { bubbles: true })); }")
+    assert "Semana al" in page.locator(".cad-semana").inner_text()
+    page.locator("[data-pico]").last.click()
+    assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
+    page.locator('[data-estacion="papa:mayor"]').click()
+    page.locator(".pue-panel, .cad-panel").first.wait_for()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa/puesto"
+    page.get_by_role("button", name="Todo el camino").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas"
+    page.locator('[data-estacion="limon:llego"]').click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
+
+
 @pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     """Los tres calores de lo que se siembra: se abre desde «En la chacra», se pasa de uno a otro, y otro alimento se abre en la misma vista."""
