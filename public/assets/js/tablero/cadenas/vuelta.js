@@ -23,21 +23,23 @@ const ANO = 12, NUMEROS = ['', 'un año', 'dos años', 'tres años', 'cuatro añ
 export const cuanto = (meses) => (meses % ANO ? null : NUMEROS[meses / ANO]) ?? `${meses} meses`;
 const de = (l, estado) => l.filter((r) => r.estado === estado);
 const mayuscula = (t) => t[0].toUpperCase() + t.slice(1), sonVarios = ({ que }) => /^l[oa]s /iu.test(que);
+const ANOS = / años$/;
 const alCabo = (meses) => `a los ${cuanto(meses).replace(/^un año$/, '12 meses')}`;
 /** Cuánto tardó lo que antes volvió y, si algo que volvió tardó más, cuánto: con lo primero solo, se leía que en un año vuelve todo. */
 export function titular({ l }) {
   const volvio = de(l, 'volvio'), [uno, mucho] = [Math.min, Math.max].map((f) => f(...volvio.map((r) => r.meses))), tarde = volvio.find((r) => r.meses === mucho);
-  return !volvio.length ? 'Después de otros El Niño, nada de esto había vuelto.' : html`Después de otros El Niño, lo que más rápido volvió tardó <strong>${cuanto(uno)}</strong>.${mucho > uno ? html` ${deQue(tarde)} ${sonVarios(tarde) ? 'llegaron' : 'llegó'} a tardar <strong>${cuanto(mucho).replace(/ años$/, '')}</strong>.` : ''}`;
+  return !volvio.length ? 'Después de otros El Niño, nada de esto había vuelto.' : html`Después de otros El Niño, lo que más rápido volvió tardó <strong>${cuanto(uno)}</strong>.${mucho > uno ? html` ${deQue(tarde)} ${sonVarios(tarde) ? 'llegaron' : 'llegó'} a tardar <strong>${cuanto(mucho).replace(ANOS, '')}</strong>.` : ''}`;
 }
 /** Las palabras firmadas de cada renglón: «seguían así los precios» no dice si altos o bajos, ni «no vuelve» que se perdió. El que no tiene las suyas no entra en la línea; su vara lo dice igual. */
 const CON_SUS_PALABRAS = {
   sigue: { precios: 'los precios seguían más altos que sin El Niño', hogares: 'los hogares pobres que se inundaron seguían ganando menos' },
   'no-vuelve': { poechos: 'el espacio que perdió el reservorio Poechos no vuelve' },
 };
-/** Lo que seguía mal al cabo de más tiempo, y lo que no vuelve. */
+/** Lo que seguía mal, una frase por cada cuántos años y en el orden en que vienen, y lo que no vuelve. «A los dos años… A los tres…»: la segunda ya no repite «años». */
 export function loQueSigue({ l }) {
-  const [sigue, nunca] = ['sigue', 'no-vuelve'].map((k) => de(l, k).flatMap((r) => (CON_SUS_PALABRAS[k][r.id] ? { dice: CON_SUS_PALABRAS[k][r.id], meses: r.meses } : []))), mucho = Math.max(...sigue.map((r) => r.meses)), son = (x) => lista(x.map((r) => r.dice));
-  return [sigue.length && `${mayuscula(alCabo(mucho))}, ${son(sigue.filter((r) => r.meses === mucho))}.`, nunca.length && `${mayuscula(son(nunca))}.`].filter(Boolean).join(' ');
+  const suyos = (k) => de(l, k).filter((r) => CON_SUS_PALABRAS[k][r.id]), dicen = (k, x) => lista(x.map((r) => CON_SUS_PALABRAS[k][r.id])), sigue = suyos('sigue'), nunca = suyos('no-vuelve');
+  const tiempos = [...new Set(sigue.map((r) => r.meses))], cabo = (meses, i) => (i && ANOS.test(alCabo(tiempos[i - 1])) ? alCabo(meses).replace(ANOS, '') : alCabo(meses));
+  return [...tiempos.map((meses, i) => `${cabo(meses, i)}, ${dicen('sigue', sigue.filter((r) => r.meses === meses))}`), dicen('no-vuelve', nunca)].filter(Boolean).map((t) => `${mayuscula(t)}.`).join(' ');
 }
 /** Qué le pasó, al final de su vara. */
 const FIN = { volvio: (r) => `volvió en ${cuanto(r.meses)}`, sigue: (r) => `${alCabo(r.meses)} seguía así`, 'no-vuelve': () => 'no vuelve' };
@@ -58,18 +60,22 @@ const PUNTA = {
   sigue: (x) => html`<svg x="${x}" y="0" class="vue-punta">${[0, 1, 2, 3].map((k) => html`<rect class="vue-mal" x="${3 + k * 8}" y="4" width="${6 - k}" height="${ALTO - 8}" fill-opacity="${[0.7, 0.5, 0.3, 0.15][k]}"/>`)}</svg>`,
   'no-vuelve': () => html`<svg x="100%" y="${MEDIO}" class="vue-punta"><path class="vue-mal" d="M-12 -${MEDIO}L0 0L-12 ${MEDIO}Z"/></svg>`,
 };
+/** La que no vuelve llega hasta donde empieza su flecha: con el ancho en partes de cien, en un teléfono le tapaba la punta. */
+const DE_LARGO = html`<svg class="vue-de-largo" x="-11" y="4" width="100%" height="${ALTO - 8}"><rect class="vue-mal" x="11" width="100%" height="100%"/></svg>`;
 /** Dónde empieza lo que dice al terminar: después de su punta. */
 const LUGAR = { volvio: 16, sigue: 42 };
 /** ``hasta``: por dónde va la cuenta, de 0 a 12. Lo que no ha llegado va tapado. */
 function vara(r, anos, { hasta }, ancha) {
   const fin = r.meses ? (r.meses / (anos * ANO)) * 100 : 100, letra = (x, clase, t) => html`<svg x="${x}" class="vue-punta"><text class="${clase}" y="${MEDIO}" dy="0.35em">${t}</text></svg>`;
   return html`<svg class="vue-vara" height="${ALTO}" aria-hidden="true">${Array.from({ length: anos - 1 }, (_, i) => html`<line class="dur-raya" x1="${n1(((i + 1) / anos) * 100)}" x2="${n1(((i + 1) / anos) * 100)}" y1="0" y2="${ALTO}"/>`)}
-    <rect class="vue-mal" x="0" y="4" width="${r.meses ? n1(fin) : '99.2%'}" height="${ALTO - 8}"/>${PUNTA[r.estado](n1(fin))}${ancha ? html`${letra('0.6%', 'vue-dentro', r.meses ? DESDE[r.desde] : FIN[r.estado](r))}${r.meses ? html`<svg x="${n1(fin)}" class="vue-punta"><text class="vue-fuera" x="${LUGAR[r.estado]}" y="${MEDIO}" dy="0.35em">${FIN[r.estado](r)}</text></svg>` : ''}` : ''}${hasta < ANO ? html`<rect class="vue-velo" x="${n1((hasta / ANO) * 100)}" width="100%" height="100%"/>` : ''}</svg>`;
+    ${r.meses ? html`<rect class="vue-mal" x="0" y="4" width="${n1(fin)}" height="${ALTO - 8}"/>` : DE_LARGO}${PUNTA[r.estado](n1(fin))}${ancha ? html`${letra('0.6%', 'vue-dentro', r.meses ? DESDE[r.desde] : FIN[r.estado](r))}${r.meses ? html`<svg x="${n1(fin)}" class="vue-punta"><text class="vue-fuera" x="${LUGAR[r.estado]}" y="${MEDIO}" dy="0.35em">${FIN[r.estado](r)}</text></svg>` : ''}` : ''}${hasta < ANO ? html`<rect class="vue-velo" x="${n1((hasta / ANO) * 100)}" width="100%" height="100%"/>` : ''}</svg>`;
 }
 const renglon = (r, anos, va, ancha) => html`<li class="vue-fila"><div class="vue-que"><h4>${r.que}</h4><small>${cuando(r)}</small><span class="${ancha ? 'visually-hidden' : 'vue-cuanto'}">${mayuscula(FIN[r.estado](r))}${r.desde ? `, ${DESDE[r.desde]}` : ''}.</span></div><div>${vara(r, anos, va, ancha)}<p class="vue-dice"><span data-desde="2">${entera(r.dice)} </span><small>${susFuentes(r.fuentes)}</small></p></div></li>`;
+/** Que vuelvan las toneladas no dice que volvieran el trabajo o lo que se ganaba. */
+const enToneladas = ({ dice }) => /toneladas/.test(dice);
 /** En el orden en que vienen: de lo que volvió primero a lo que no vuelve. */
 const GRUPOS = [['volvio', 'Volvió'], ['sigue', 'Seguía así la última vez que se miró'], ['no-vuelve', 'No vuelve']];
-const grupo = (l, [estado, dice], ...mas) => { const suyos = de(l, estado); return suyos.length ? html`<section class="vue-grupo"><h3>${dice}</h3><ul>${suyos.map((r) => renglon(r, ...mas))}</ul></section>` : ''; };
+const grupo = (l, [estado, dice], ...mas) => { const suyos = de(l, estado); return suyos.length ? html`<section class="vue-grupo"><h3>${dice}${estado === 'volvio' && suyos.every(enToneladas) ? ', en toneladas' : ''}</h3><ul>${suyos.map((r) => renglon(r, ...mas))}</ul></section>` : ''; };
 const eje = (anos) => html`<svg class="vue-eje" aria-hidden="true">${Array.from({ length: anos - 1 }, (_, i) => html`<text class="dur-mes" x="${n1(((i + 1) / anos) * 100)}" y="1em" text-anchor="middle">${i ? `${i + 1} años` : '1 año'}</text>`)}</svg>`;
 
 /** ``dura``: el mismo reloj de las otras dos partes de «El Niño en 2027». */

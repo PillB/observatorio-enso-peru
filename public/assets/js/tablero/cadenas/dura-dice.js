@@ -29,7 +29,7 @@ const deCada100 = ([a, b]) => (b <= 1 ? 'menos\u00a0de\u00a01' : a === b ? `${a}
 /** Lo que dejaría de llegar a Lima del alimento que se mira. Hoy solo lo trae la papa, que es la que tiene estudios; con otro abierto, hablar de papa confunde. */
 export function segunda(m, f, c) {
   if (!f || !suLima(f, m.base) || !suLima(f, c)) return '';
-  return html`Solo por el calor, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
+  return html`<strong>Solo por el calor</strong>, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
 }
 /** Qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y va con la tabla: no es ninguno de los caminos. */
 export const tope = (m) => m.l.map((f) => f.lima?.tope?.frase).find(Boolean) ?? '';

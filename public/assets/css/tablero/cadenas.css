@@ -1028,7 +1028,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .arr-caja strong small { font-weight: 400; }
 [data-subpestana=cadenas] .arr-caja small { overflow: hidden; color: var(--fg-2); font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
 [data-subpestana=cadenas] .arr-caja small.arr-frase { white-space: normal; line-height: 1.2; }
-[data-subpestana=cadenas] .arr-caja small.arr-segun { display: block; white-space: normal; line-height: 1; }
+[data-subpestana=cadenas] .arr-caja small.arr-segun { display: block; white-space: normal; line-height: 1.12; }
+[data-subpestana=cadenas] .arr-caja:has(.arr-segun) { gap: 0; padding-block: 0; }
 [data-subpestana=cadenas] .arr-de-campo { border-left: 6px solid var(--arr-campo); } [data-subpestana=cadenas] .arr-de-pesca { border-left: 6px solid var(--arr-pesca); } [data-subpestana=cadenas] .arr-de-fabricas { border-left: 6px solid var(--arr-fabricas); }
 [data-subpestana=cadenas] .arr-cifras { display: grid; gap: 2px; font-size: 0.8rem; }
 [data-subpestana=cadenas] .arr-cifras > span, [data-subpestana=cadenas] .arr-historia li > span + span { position: relative; padding: 0 0.3rem; white-space: nowrap; }

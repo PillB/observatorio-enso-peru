@@ -6,8 +6,11 @@ const MAXIMO = 8, LEJOS = 123, LARGO = 120;
 const ESTADOS = ['volvio', 'sigue', 'no-vuelve'], DESDE = ['golpe', 'empieza'], FIN = 'no-vuelve';
 const SEGUN = /^Según /u, CLASES = { medido: (t) => !SEGUN.test(t), estudio: (t) => SEGUN.test(t) };
 const VENDRA = /(?:^|\P{L})(van? a|(?:volver|tardar|durar|recuperar|subir|bajar|seguir|ser|habr|podr|tendr)(?:á|án|ía|ían))(?!\p{L})/iu;
-const ano = (f) => Number(f.slice(0, 4)), yaPaso = (t, hoy) => !VENDRA.test(t) && (t.match(/\b(?:19|20)\d{2}\b/gu) ?? []).every((a) => Number(a) <= ano(hoy));
+const ano = (f) => Number(f.slice(0, 4)), yaPaso = (t, hoy) => !VENDRA.test(t) && anos(t).every((a) => a <= ano(hoy));
 
+/** De un golpe a otro año van los que dice la vara: el último de la frase, menos el primero del último El Niño que nombra. Una contó tres de 2017 a 2019, porque el estudio llamaba primero al año de la inundación, y dos de cuatro lectores lo vieron. */
+const anos = (t) => (t.match(/\b(?:19|20)\d{2}\b/gu) ?? []).map(Number), golpe = ({ evento }) => anos(evento.split(' y ').at(-1))[0];
+const susAnos = (r) => r.desde !== 'golpe' || Math.ceil(r.meses / 12) === Math.max(...anos(r.dice)) - golpe(r);
 const conSuTiempo = ({ estado, meses, desde }) => (estado === FIN ? meses === undefined && desde === undefined : Number.isInteger(meses) && dentro(meses, [1, LARGO]) && DESDE.includes(desde));
 /** Primero lo que volvió, y de lo que menos tardó a lo que más. */
 const turno = ({ estado, meses = 0 }) => ESTADOS.indexOf(estado) * 1000 + meses;
@@ -29,4 +32,5 @@ export function vuelta(x, doc) {
   exige(dentro(x.renglones.length, [1, MAXIMO]) && unicos(x.renglones.map((r) => r.id)), 'K28', `${donde}: repite un renglón, o no trae de 1 a ${MAXIMO}`);
   x.renglones.forEach((r) => renglon(r, hoy));
   exige(turnos.every((t, i) => i === 0 || turnos[i - 1] <= t), 'K28', `${donde}: no va de lo que vuelve primero a lo que no vuelve`);
+  x.renglones.forEach((r) => exige(susAnos(r), 'K28', `el renglón «${r.id}»: sus ${r.meses} meses no son los años que van en su frase: «${r.dice}»`));
 }
