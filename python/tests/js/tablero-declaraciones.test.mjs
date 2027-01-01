@@ -39,7 +39,7 @@ test('lo que dijo una autoridad, o su hueco, no cambia ninguna fila de «Afuera�
 test('al abrirlas se lee quién, dónde, el medio y a qué hora, y antes que nada que no están comprobadas', () => {
   const sale = String(detalleDichos(declaracionesDe(docs(UNA, fila('declaracion:p', '2026-12-28T18:00:00Z', { ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, enlace: 'javascript:alert(1)' })), AHORA), AHORA));
   const lee = sale.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.ok(lee.indexOf('No están comprobados') < lee.indexOf('Ministro Arnillas'));
+  assert.ok(lee.indexOf('No cambian ninguna cifra') < lee.indexOf('Ministro Arnillas'));
   assert.match(lee, /Ministro Arnillas Arequipa « ?Arequipa: 47 huaicos[^]*Diario Correo, /);
   assert.match(sale, /datetime="2026-12-28T20:00:00Z"/);
   assert.doesNotMatch(sale, /javascript:|>Perú</);

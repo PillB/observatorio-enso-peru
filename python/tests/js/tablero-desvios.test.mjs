@@ -67,7 +67,7 @@ test('en el país va una marca por departamento; de cerca, una por lugar, y las 
 
 test('sin rutas se dice por qué: no se buscó, se buscó y no hay, no cargó o está cargando', () => {
   const dice = (almacen, donde, tipos = TODOS) => texto(listaDesvios({ desvios: rutasDe(almacen, [], tipos, donde) }, AHORA));
-  assert.match(dice(LISTO, '21'), /Todavía no se revisan los planes de este departamento\. Puede haber desvíos/);
+  assert.match(dice(LISTO, '21'), /Sin datos de desvíos en este departamento\./);
   assert.match(dice(LISTO, '15', ['alterna']), /No se encontró ninguna de los tipos elegidos\. Última búsqueda: 29 dic\./);
   assert.match(dice({ doc: null, falla: true }, ''), /no cargó; se vuelve a pedir/);
   assert.match(dice({ doc: null, falla: false }, ''), /Cargando las rutas/);
@@ -79,7 +79,7 @@ test('si se buscó y no hay, se dice qué quedó sin leer y se ofrecen las vías
   assert.match(h.toString(), /data-cierres="20"/);
   assert.deepEqual(['24', '15'].map((x) => rutasDe(LISTO, [], TODOS, x).cierres.length), [1, 0], 'el que deja aislado a otro departamento también sale ahí');
   const t = texto(tablaCierres(d, '20', AHORA));
-  for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró', 'Eso no prueba que no exista']) assert.ok(t.includes(trozo), trozo);
+  for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró', 'Pregunte antes de viajar']) assert.ok(t.includes(trozo), trozo);
   assert.match(tablaCierres(d, '20', AHORA + 5 * 864e5).toString(), /tb-atrasado">Cerrado el 29 dic; puede haber cambiado/, 'con el color de lo atrasado, y sin que parezca abierto');
 });
 

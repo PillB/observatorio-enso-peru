@@ -76,7 +76,7 @@ function internacional({ doc, ahora }) {
   const { prueba, petroleo } = doc.internacional, series = internacionales(doc), d = prueba.diesel;
   const filas = Object.entries(prueba).map(([q, x]) => ({ celdas: [NOMBRE[q], aporta(x), x.acierta, x.propio, `${x.r2con}\u00a0%`, `${x.r2propio}\u00a0%`] }));
   return panel('internacional', 'Cotización internacional: ¿sirve para anticipar?', html`Costa del Golfo de EE.\u00a0UU. contra el promedio del MINEM, de agosto de 2024 al ${fechaConAno(doc.internacional.diesel.at(-1)[0], ahora)}. Petróleo WTI: US$\u00a0${fmtNumber(petroleo.precio, 1)} por barril, ${cambio(varia(petroleo.precio, petroleo.antes), 0)} en cuatro semanas (${deCuando(doc, 'petroleo', ahora)})`,
-    html`<p>Para el diésel, como apoyo: acierta hacia dónde va el precio ${d.acierta} de cada 100 veces; siguiendo solo su tendencia, ${d.propio}. No dice cuánto costará.</p>${linea('internacional', series, 'Diésel: precio en grifos y cotización internacional, en soles por galón')}
+    html`<p>Para el diésel, como apoyo: acierta hacia dónde va el precio ${d.acierta} de cada 100 veces; siguiendo solo su tendencia, ${d.propio}.</p>${linea('internacional', series, 'Diésel: precio en grifos y cotización internacional, en soles por galón')}
     ${cuadro({ id: 'internacional', nombre: 'Prueba de la cotización por combustible', cab: [['Combustible'], ['¿Aporta?'], ['Acierta', 'de 100 veces'], ['Sin ella', 'de 100 veces'], ['Explica', 'del cambio'], ['Sin ella', 'del cambio']], filas })}`);
 }
 
@@ -84,7 +84,7 @@ export const cuadros = (e) => html`<h2>Cuadros de apoyo</h2><div class="com-fich
 
 export const metodo = (doc) => html`<details class="com-metodo"><summary>Cómo se calcula y de dónde sale</summary><dl>
   <dt>Precio</dt><dd>De cada establecimiento se toma su último precio declarado en los 30 días anteriores. La cifra es la mediana: la mitad cobra eso o menos. Donde hay gasolina y gasohol, cuenta la que declaró después. Se descartan los precios imposibles.</dd>
-  <dt>Cambio</dt><dd>La misma cuenta al cierre de dos días: el ${fechaCorta(corteDe(doc))} y el de comparación. Un cambio pequeño puede venir de que otros establecimientos declararon.</dd>
+  <dt>Cambio</dt><dd>La misma cuenta al cierre de dos días: el ${fechaCorta(corteDe(doc))} y el de comparación.</dd>
   <dt>Quién entra</dt><dd>Un lugar tiene dato desde ${doc.minimo} establecimientos, y encabeza una tarjeta desde ${MIN_TITULAR} en las dos fechas. Desde noviembre se mira solo el conteo del ${fechaCorta(corteDe(doc))}: del ${fechaCorta(baseDe(doc, 'temporada'))} no lo hay.</dd>
   <dt>Niveles</dt><dd>Leve, moderada y severa: desde 0,5, 2 y 5\u00a0% en un día o una semana; desde 0,5, 5 y 10\u00a0% en cuatro semanas o desde noviembre. Son cortes propios.</dd>
   <dt>Fuentes</dt><dd>${doc.fuentes.map((f) => html`${enlace(f.url, f.institucion)}: ${f.producto} (al ${fechaConAno(f.datosHasta, Date.now())}). `)}</dd></dl>

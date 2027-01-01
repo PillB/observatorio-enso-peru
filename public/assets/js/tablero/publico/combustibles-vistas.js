@@ -6,7 +6,7 @@ import { fechaCorta } from '../tiempo.js';
 import { lista, pct, precio, soles } from './alimentos-modelo.js';
 import { PRODUCTOS } from './combustibles-documento.js';
 import { linea } from './combustibles-linea.js';
-import { cambios, capaPais, conteoQueFalta, corteDe, CORTES, CORTES_PRECIO, cambioDe, DICE, enLugar, lapso, NIVELES, NOMBRE, precioDe, serieDe, sinDato, tarjetas, TODOS, TONO, TRAMOS, UNIDAD } from './combustibles-modelo.js';
+import { baseDe, cambios, capaPais, conteoQueFalta, corteDe, CORTES, CORTES_PRECIO, cambioDe, DICE, enLugar, lapso, NIVELES, NOMBRE, precioDe, serieDe, sinDato, tarjetas, TODOS, TONO, TRAMOS, UNIDAD } from './combustibles-modelo.js';
 import { cambio, cuadro, deCuando, deptos, elige, varia } from './combustibles-piezas.js';
 
 const minuscula = (q) => (/^G[LN]/.test(NOMBRE[q]) && q !== 'gnv' ? NOMBRE[q] : NOMBRE[q][0].toLowerCase() + NOMBRE[q].slice(1));
@@ -27,7 +27,7 @@ const donde = (x) => html`<button type="button" class="tb-link" data-producto="$
 function tarjeta({ q, alto }, { doc, periodo, pide }) {
   const hay = sube(alto);
   return html`<li class="tb-tema com-tarjeta${pide.q === q ? ' com-puesta' : ''}"><h3><button type="button" class="tb-link" data-producto="${q}" data-de="${hay ? alto.c : ''}" title="Ver en el mapa">${NOMBRE[q]}</button> <button type="button" class="tb-i" data-explica="combustibles:tipo-${q}" aria-label="Nota: ${NOMBRE[q]}">i</button></h3>
-    <b class="com-cifra">${hay ? cambio(alto.v) : 'Sin alza'}</b><p>${hay ? donde(alto) : 'Ningún departamento subió.'} ${elPais(doc, q, periodo)} ${cuantos(doc, q, periodo)}</p></li>`;
+    <b class="com-cifra">${hay ? html`${cambio(alto.v)}<small>vs. ${fechaCorta(baseDe(doc, periodo))}</small>` : 'Sin alza'}</b><p>${hay ? donde(alto) : 'Ningún departamento subió.'} ${elPais(doc, q, periodo)} ${cuantos(doc, q, periodo)}</p></li>`;
 }
 function alzas(e, visibles) {
   const { doc, periodo, ahora } = e, { son, pie } = visibles('tipos', tarjetas(doc, periodo).map((x) => ({ ...x, titulo: NOMBRE[x.q], gravedad: 1 })));
@@ -103,5 +103,5 @@ export const secciones = (e, visibles) => ({ 'com-alzas': alzas(e, visibles), 'c
 
 /** Lo primero que se lee: de cuándo son los precios. */
 export function titular({ doc, pide, ahora }) {
-  return html`<p class="tb-nota com-frase">${deCuando(doc, 'precios', ahora)}. <b>Se muestra el cambio ${DICE[pide.periodo]}, ${lapso(doc, pide.periodo)}.</b> Son precios declarados: no dicen si hay combustible. Emergencias del MINEM y precio por provincia: <a href="#/publico/combustible">Combustible</a>.</p>`;
+  return html`<p class="tb-nota com-frase">${deCuando(doc, 'precios', ahora)}. <b>Se muestra el cambio ${DICE[pide.periodo]}, ${lapso(doc, pide.periodo)}.</b> Son precios declarados. Emergencias del MINEM y precio por provincia: <a href="#/publico/combustible">Combustible</a>.</p>`;
 }

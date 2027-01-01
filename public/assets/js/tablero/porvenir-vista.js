@@ -42,7 +42,7 @@ const CABEN = 6;
 /** Quién lo dice y de qué corrida. Cuánto acertó va solo si ya se midió. */
 function origen(capa, doc, ahora) {
   const c = capa.fuente && corridaDe(doc, capa.fuente, ahora);
-  return [capa.quien, c && `corrida: ${cuando(c.corrida, ahora)}`, capa.tarde.startsWith('modelo del') ? '' : capa.tarde, capa.id === 'lluvia-viene' && comprobado(doc) && 'ya se comparó con lo que llovió'].filter(Boolean).join(', ');
+  return [capa.quien, c && `calculado: ${cuando(c.corrida, ahora)}`, capa.tarde.startsWith('modelo del') ? '' : capa.tarde, capa.id === 'lluvia-viene' && comprobado(doc) && 'ya se comparó con lo que llovió'].filter(Boolean).join(', ');
 }
 export function mapaPrevisto(capa, { pais, falla }, doc, ahora, caben = CABEN) {
   const dibujo = capa.falta ? html`<p class="tb-vacio">Sin dato: no llegó este pronóstico.</p>` : pais ? mapaPais(capa, pais) : html`<p class="tb-vacio" role="status">${falla ? 'El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.' : 'Cargando el mapa…'}</p>`;

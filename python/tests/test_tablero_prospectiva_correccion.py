@@ -187,8 +187,9 @@ def test_los_de_50_y_100_van_sin_corregir_porque_ninguna_forma_gano_en_los_tres_
 def test_lo_que_dice_la_pantalla_es_lo_que_dio_el_estudio():
     js = (RAIZ / "public/assets/js/tablero/pantalla2.js").read_text(encoding="utf-8")
     altas = ESTUDIO["peru"]["publicada"]["1-3"]["altasModelo"]
-    assert f"({round(altas['dicho'] * 100)} % en promedio), pasó en el pluviómetro {round(altas['ocurrio'] * 100)} de cada 100 veces" in js
-    assert len(re.findall(rf"pasó(?: en el pluviómetro)? {round(altas['ocurrio'] * 100)} de cada 100", js)) == 2
+    limites = " ".join((RAIZ / "docs/tablero/limites-y-pendientes.md").read_text(encoding="utf-8").split())
+    assert f"({round(altas['dicho'] * 100)} % en promedio), pasó en el pluviómetro {round(altas['ocurrio'] * 100)} de cada 100 veces" in limites
+    assert len(re.findall(rf"pasó {round(altas['ocurrio'] * 100)} de cada 100", js)) == 2
     cincuenta = ESTUDIO["peru"]["otrosUmbrales"]["50 mm"]["altasModelo"]
     assert f"cuando dijo {round(cincuenta['desde'] * 100)} % o más de pasar de 50 mm, pasó {round(cincuenta['ocurrio'] * 100)} de cada 100 veces" in js
     assert (ESTUDIO["curva"]["ajuste"]["desde"], ESTUDIO["curva"]["ajuste"]["hasta"]) == ("2026-12-13", "2026-12-27")

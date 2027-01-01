@@ -11,7 +11,7 @@ export const CIUDADES = [
 ];
 
 const PAGINA = { href: '#/publico/tormentas', texto: 'Ver el mapa' };
-const NO_OFICIAL = 'Es una proyección experimental de este tablero, no un aviso oficial: los avisos los emite el SENAMHI.';
+const NO_OFICIAL = 'Es una proyección de este tablero, no un aviso oficial.';
 
 const sinSaber = (texto) => ({ chip: ['sin_dato', 'Sin dato'], texto, hora: null, cuerpo: () => html`<p>${texto}</p><p>${NO_OFICIAL}</p>` });
 
@@ -36,7 +36,7 @@ function satelite(doc, { lat, lon }, ahora) {
   };
 }
 
-const sinRadar = (texto) => ({ ...sinSaber(texto), cuerpo: () => html`<p>${texto}.</p><p>No quiere decir que no llueva: mire la línea del satélite y los avisos del SENAMHI.</p>` });
+const sinRadar = (texto) => ({ ...sinSaber(texto), cuerpo: () => html`<p>${texto}.</p><p>Mire la línea del satélite y los avisos del SENAMHI.</p>` });
 
 function radar(doc, { clave }, ahora) {
   if (doc === SIN_LEER) return sinRadar('No se pudo leer el pronóstico de radar');
@@ -46,7 +46,7 @@ function radar(doc, { clave }, ahora) {
   const r = doc.radares.find((x) => x.clave === clave), acierto = acierta(r);
   return {
     chip: ['conteo', 'Modelo'], texto: c.texto, hora: r.imagen,
-    cuerpo: () => html`<p>${c.texto}. ${NO_OFICIAL}</p><p>Mueve la lluvia que vio el radar del SENAMHI en sus últimas imágenes, hasta 2 horas adelante. No sabe de la que nacerá.</p>
+    cuerpo: () => html`<p>${c.texto}. ${NO_OFICIAL}</p><p>Mueve la lluvia que vio el radar del SENAMHI en sus últimas imágenes, hasta 2 horas adelante.</p>
       <table class="tb-tabla"><tbody>${c.detalle.map((d) => html`<tr><th scope="row">${d.nombre}</th><td>${d.valor}</td></tr>`)}</tbody></table><p>${acierto}</p>`,
   };
 }
