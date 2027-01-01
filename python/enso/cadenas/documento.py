@@ -22,7 +22,7 @@ import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from statistics import fmean, median
+from statistics import fmean, median, quantiles
 from typing import Callable, Iterable, NamedTuple, Optional
 
 import numpy as np
@@ -193,8 +193,20 @@ def hasta(por_semana: dict[date, Optional[float]], semana: date) -> dict[date, O
     return {s: v for s, v in por_semana.items() if s <= semana}
 
 
+def suele(por_semana: dict[date, Optional[float]], m: Medida, lleva: Lleva) -> Optional[list[float]]:
+    """Entre cuántas veces y cuántas veces lo usual queda un precio en 8 de cada 10 semanas corrientes: el corte de 10 y el de 90, igual que ``origenes.suele`` en las
+    toneladas, y cada semana contra lo usual que se podía decir entonces. Vale también para un día: un precio suelto no se aparta más que su semana (``datos.md``)."""
+    antes_de = min(origenes.CALMA, max(por_semana))
+    corrientes = [(v, usual(por_semana, s, m, lleva)) for s, v in por_semana.items() if v is not None and s < antes_de]
+    veces = [v / u["valor"] for v, u in corrientes if u]
+    if len(veces) < origenes.CASOS:
+        return None
+    cortes = quantiles(veces, n=10, method="inclusive")
+    return [round(cortes[0], 2), round(cortes[-1], 2)]
+
+
 def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = TAL_CUAL) -> dict:
-    """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice. Un precio dice también lo usual de las semanas que vienen."""
+    """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice. Un precio dice también lo usual de las semanas que vienen y entre qué y qué se mueve."""
     ultima = max(por_semana)
     fin = lambda s: (s + timedelta(days=6)).isoformat()  # noqa: E731
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
@@ -203,7 +215,7 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
             "usuales": usuales(por_semana, sorted(por_semana)[-origenes.SEMANAS:], m, lleva),
-            **({"usualesQueVienen": usuales(por_semana, que_vienen(ultima), m, lleva)} if m.grupo in PRECIOS else {}),
+            **({"usualesQueVienen": usuales(por_semana, que_vienen(ultima), m, lleva), "suele": suele(por_semana, m, lleva)} if m.grupo in PRECIOS else {}),
             "serie": [[fin(s), red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
 
 
@@ -371,7 +383,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
-         "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",)}
+         "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",)}
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
@@ -425,7 +437,8 @@ def vigente(doc: dict) -> dict:
     Un pronóstico vale mientras le quede una semana por venir: se examinó en las cuatro."""
     def de_ahora(x: dict) -> bool:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
-    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **({"limites": [*filter(de_ahora, doc["limites"])]} if "limites" in doc else {}),
+    de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos") if k in doc}
+    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {})}
 
 

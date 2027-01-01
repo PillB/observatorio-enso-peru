@@ -17,10 +17,17 @@ from enso.tablero.ext_base import FuenteCaida
 from tools import cadenas_respaldo as respaldo
 
 FIX = Path(__file__).parent / "fixtures" / "cadenas"
+#: El índice del INEI viene en un Excel. El trabajo general de GitHub no instala openpyxl; «tablero-cadenas» sí, y comprueba que está.
+con_excel = pytest.mark.usefixtures("excel")
 XLSX = (FIX / "inei-ipc-2026-11.xlsx").read_bytes()
 LUNES, JUEVES = date(2026, 12, 28), date(2026, 12, 31)
 TEXTOS = {d: (FIX / f"gran-mercado-{d}.txt").read_text(encoding="utf-8") for d in (LUNES + timedelta(days=n) for n in range(4))}
 FIJO = datos_diario.de_json(json.loads(gzip.decompress(respaldo.FIJO.read_bytes())))
+
+
+@pytest.fixture
+def excel():
+    pytest.importorskip("openpyxl")
 
 
 def series(textos=TEXTOS, hasta=JUEVES):
@@ -113,6 +120,7 @@ def test_una_variedad_nueva_se_dice_y_no_entra():
 
 # --- El índice, del INEI -----------------------------------------------------------------------------------------------------
 
+@con_excel
 def test_el_excel_del_inei_da_el_indice_del_bcrp():
     """La de julio de 2024 es la única de las 96 que difiere, y en el cuarto decimal."""
     filas = datos_ipc.filas(XLSX)
@@ -131,6 +139,7 @@ def test_la_pagina_del_inei_lleva_a_un_solo_excel():
             datos_ipc.enlace(pagina)
 
 
+@con_excel
 def test_otra_base_no_pasa_por_la_misma():
     from io import BytesIO
 
@@ -229,12 +238,14 @@ def _deja(carpeta: Path, todo: dict, cambia=lambda s, v: v) -> Path:
     return carpeta
 
 
+@con_excel
 def test_si_las_dos_dicen_lo_mismo_el_respaldo_sirve(red, todo, tmp_path):
     vistos = list(respaldo.revisa(red[0], _deja(tmp_path, todo), LUNES, JUEVES))
     assert [sirve for sirve, _ in vistos] == [True] * 3
     assert vistos[2][1] == "bcrp-ipc: 96 de 96 cifras iguales"
 
 
+@con_excel
 def test_si_una_se_aparta_dice_cual_y_las_otras_se_revisan_igual(red, todo, tmp_path):
     datos = _deja(tmp_path, todo, lambda s, v: v * 1.05 if s.startswith("precio-mayor.papa") else v)
     vistos = dict(zip(("toneladas", "precios", "indice"), respaldo.revisa(red[0], datos, LUNES, JUEVES)))

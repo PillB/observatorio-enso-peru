@@ -4,6 +4,33 @@ La pantalla muestra solo lo que está medido, con su fecha, su unidad, su fuente
 puede concluir va aquí. Un test revisa que ninguno de esos textos vuelva a la pantalla (`tablero-cadenas-origen.test.mjs`, «ningún texto de la pantalla habla de
 cómo se hizo»).
 
+## Todo el camino, la pantalla que abre
+
+Responde una sola pregunta: dónde está el problema hoy, y de qué alimento. Cada alimento es una fila con cinco estaciones, en el orden de su viaje: chacra, camino, llegada a Lima, mercado
+mayorista y puesto. Tocar una lleva a su vista. Sin el `suele` de los diez precios no se ofrece, y la ruta se abre por «De dónde llega».
+
+**De dos bocetos quedó uno.** El otro era una tabla de colores de cinco por cinco. Se rechazó por tres razones. Primero, un solo color para grados, tantos por ciento y veces pide una escala común
+que nadie midió: 4,5 °C no es «más» ni «menos» que 85 %. Segundo, no se ve que algo viaja, y esta ruta se cuenta con flujos que pasan por un tubo. Tercero, no hay qué mover al contar las 26 semanas. Sus cifras
+están en la tabla de abajo. Con los dos bocetos desenfocados, los tubos perdían el cierre de la cebolla: por eso el tubo es más grueso y la parte cerrada va teñida hasta Lima.
+
+Lo que la pantalla no dice y hay que saber:
+
+* **Son dos tramos que no se tocan**, y entre ellos hay aire: lo que llega y lo que cuesta. Ninguna cuenta nuestra dice cuánto del precio es de la llegada, del calor o de la vía. El orden es el del
+  viaje, y no el de las causas.
+* **El vidrio es lo usual.** Del lado de lo que llega, el tubo entero son las toneladas usuales de cuatro semanas. Del lado del precio, la franja gris es una vez lo usual y el alto es a cuántas veces
+  está. La escala es la misma en las cinco filas y en las 26 semanas: la fija el precio más alto de todas.
+* **Qué se enciende.** Un precio, fuera de su `suele`, donde quedan 8 de cada 10 semanas corrientes. Lo que llegó, con la misma vara de «De dónde llega». La vía, desde 10 kilos de cada 100. El calor, si hay cultivo
+  en esa etapa, lo pasa y en un año usual no lo pasaría. La lluvia, si pasó su raya: entonces va en lugar del calor.
+* **El titular sale de una regla**, y cada frase compara cosas de la misma clase: arriba, el precio más caro contra lo usual; abajo, la parte más grande que falta o que viene de una vía cerrada. Si ningún
+  precio está caro, sube la llegada; si llega bien, el más barato. No hay una nota que mezcle las cinco estaciones. El marco negro señala en el dibujo lo que nombran las dos frases.
+* **Lo caro manda sobre lo barato.** El limón estuvo 60 % más barato en octubre y eso es un problema para quien lo siembra; no sale en el relevo de abajo, que solo cuenta quién estuvo más caro. Se ve en su tubo.
+* **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido y sin cifra, y al llegar a hoy aparecen los dos.
+* **La última semana y hoy no miden lo mismo.** Las semanas son del índice, que junta las variedades; hoy es el último día de la variedad que se nombra. Las dos van contra lo usual de lo suyo.
+* **La historia dura 4,7 segundos** y el titular cambia con ella. Se probó una entrada animada al abrir y no va: retrasaba un segundo la respuesta. Sin movimiento quedan la barra y el relevo, que
+  cuentan lo mismo quietos.
+* **Casi siempre habrá algo encendido.** Por construcción, 2 de cada 10 semanas corrientes quedan fuera de su `suele`, y son diez precios.
+  Por eso el titular nombra el que está más lejos, y no cuántos están encendidos.
+
 ## «¿De dónde dejó de llegar?»
 
 * **No dice por qué llegó menos.** Es una resta entre lo que mandó cada lugar y lo que suele mandar en esa época. Tampoco dice cuánto del precio se debe a lo que
@@ -147,17 +174,32 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 
 * **Son tres calores que ya se vieron, y no un pronóstico:** lo usual, 1998 y 1983. Ninguna frase dice cuál es más probable. Una cuenta con el mar que espera el ENFEN se probó contra las
   noches de agosto a noviembre de 2026 y se quedó 2 °C corta en los valles de Lima: por eso no está.
+* **El titular trae siempre los dos años.** Con 1983 solo, arriba y en la provincia que más pierde, se leía como el que viene, y eso nadie lo sabe. El botón cambia el detalle y el dibujo, no el titular.
 * **Cada botón ya trae su respuesta.** Los tres se comparan sin tocar nada. Se abre en 1983, que es el que tiene algo de cada cosa que hay que explicar.
-* **1983 no es lo peor que puede pasar.** En vez de decirlo, la pantalla pone lo de este año contra las mismas semanas de esos dos: 7 °C sobre lo usual en Barranca en diciembre de 2026, 3,6 en 1982.
+* **Cuánto calor fue se dice con la cifra del lugar.** «Aflojó desde abril» era cierto de Lima a Ica y falso en Sullana, donde 1998 siguió igual de abril a julio. Para la papa va lo de sus noches, de la siembra
+  que menos tuvo a la que más; para los otros, el promedio de los cuatro primeros meses que vienen.
+* **Diciembre no decide estas siembras.** La pantalla pone lo de este año contra las mismas semanas de esos dos (7 °C sobre lo usual en Barranca en diciembre de 2026, 3,6 en 1982) y dice qué noches cuentan para
+  ellas. Cuando esas noches empiecen, esa frase sale sola.
+* **De enero a marzo no hay casos en los cultivos que van por mes.** Este verano ya va más caliente que esos dos: «enero como en 1998» sería una buena noticia falsa. El calendario empieza en abril.
 * **La papa, en tubos.** Cada mes de siembra es un tubo tan grueso como lo que se siembra en él; las noches van en la boca, con un anillo que crece con los grados que pasan de 15; el morado es lo que se
-  pierde. Al tronco llegan enteros: su alto es la cosecha de un año normal, con lo perdido adentro. La primera versión juntaba los morados al pie, y se cruzaban por detrás de los verdes.
-* **La que más pierde va con su tamaño.** Abril perdería de 19 a 64 %, y es 1 de cada 100 hectáreas. Sin eso, la cifra más alta de la pantalla hablaba de casi nada.
+  pierde. Van derechos, y una llave los junta en la cifra de todos. La primera versión cruzaba los morados por detrás de los verdes; la segunda los llevaba hacia un tronco, y 3 de 4 lectores creyeron
+  que algo subía.
+* **La línea de abajo nombra la siembra que más quita** (lo que pierde por lo que se siembra), y no la que más pierde por hectárea. Abril perdería de 19 a 64 % y es 1 de cada 100 hectáreas de la temporada (de abril a setiembre); mayo carga con el
+  42 % de lo que se pierde en Barranca, y la pantalla se lo saltaba.
 * **La cifra de todas juntas** (`juntas`) viene hecha y firmada: supone que una hectárea rinde lo mismo en cualquier mes, y eso se miró aparte. Si falta, el tronco va sin cifra y el titular habla de la siembra que
   más pierde.
-* **`parte` es la de la región**, no la de la provincia, y de abril a julio no es todo el año: se dice «la que se siembra de abril a julio».
+* **`parte` es la de la región**, no la de la provincia, y de abril a julio no es todo el año (en Lima, 61 de cada 100 hectáreas): la cifra que las junta dice «todo lo sembrado de abr a jul». Los meses salen de las siembras
+  que vienen, y cambian solos.
 * **Los otros cuatro, en un calendario.** No hay una pérdida que se sostenga en el Perú: se dice en qué meses pasaría su límite y no cuánto se perdería. Lo claro pasa también en un año normal; lo gris está al borde,
   a menos de 0,9 °C, que es lo que yerra la temperatura.
-* **El orden de las provincias no cambia** al pasar de un calor a otro: primero, donde más se pierde en el peor de los tres o donde más meses se suman a los de siempre.
+* **Primero va donde más cambiaría lo que llega a Lima**: lo que se pierde en el peor de los tres, o los meses que se suman a los de siempre, por los kilos que manda. Con Chiclayo arriba, que manda 1 de cada
+  100 kg de cebolla, 4 de 4 lectores preguntaron por qué. El orden no cambia al pasar de un calor a otro, y cada provincia dice cuánto manda en las 26 semanas del documento. Si manda menos de 2 de cada
+  100 kg, el documento no trae su cifra, y se dice así.
+* **De una provincia que mezcla valle y sierra no se dice nada más que su temperatura.** «Como cada año», de Huaura, no lo creyó ninguno de 4 lectores, y con razón: su promedio es más frío que el del valle. Van
+  al final, sin barra, y no se pueden escoger. Con la cebolla pesa: Arequipa manda 60 de cada 100 kg. Por eso la línea de abajo dice cuánto mandan las otras.
+* **«Demasiado calor» es 0,9 °C sobre el límite o más**, que es como cuenta el documento. «8 de 12 meses sobre 22 °C» era falso al lado de un 22,6. Lo que pasa por menos va en gris, y lo claro sale solo en los
+  meses que cuentan en un año normal: así el dibujo y el botón dicen el mismo número.
+* **Con la letra al doble, en un teléfono**, los tubos pasan a renglones y el calendario a una lista por provincia con los meses que pasan.
 
 ## La lluvia, en la chacra
 

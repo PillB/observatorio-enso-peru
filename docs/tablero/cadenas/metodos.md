@@ -289,12 +289,51 @@ Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con
 | Que sube más en lo que no se guarda (5,9 %) que en lo que se guarda (1,9 %) | 3,9 (1,7 a 6,2) de diferencia | 1,6 y 5,0 | 5,1 |
 | La cifra de los cinco del tablero | 6,5 | 2,1 y 10,9 | 13,3 |
 
-Las dos fallaron por arriba, y la primera por una décima. El límite estaba escrito: no se mueve después de ver. La de lo que se guarda se vuelve a preguntar con 2027, pidiendo solo 1,6 o más. En los cinco, 2026 no se
-parece a ningún año de antes, sobre todo la papa y la zanahoria: lo que se midió hasta 2025 se queda corto.
+Las dos fallaron por arriba, y la primera por una décima. **El techo estaba mal puesto, y es culpa de cómo se escribió la pregunta:** una frase que dice «o más» no se cae porque suba más, y un año solo, sin que haya
+nada, ya se mueve más que los siete de donde salió ese techo. Pero estaba escrito, y no se mueve después de ver. En los cinco, 2026 no se parece a ningún año de antes, sobre todo la papa y la zanahoria.
+
+**¿Y la causa de afuera que la volvería un efecto? Se buscó, sin abrir ningún precio, y no está.** Tendría que bajar lo que llega con una fuerza (F) de 10 o más, en ocho casos separados o más:
+
+| Causa | Casos, de 2019 a 2025 | Por qué no sirve |
+|---|---|---|
+| Vía cortada por lluvia o derrumbe | 19 | No baja lo que llega: +2 por cada 100 t que venían por ahí (±6). F de 0,3 |
+| Lo mismo, 7 días o más, todos los alimentos | 12 | +5 (±5). F de 3,3 |
+| Bloqueo por protesta, 7 días o más, todos los alimentos | 7 | −11 (±13). F de 6,1 |
+| El mismo mercado, parado por sus comerciantes contra una tarifa a los vehículos: [14 y 15 de julio](https://agraria.pe/noticias/comerciantes-del-mercado-mayorista-acatan-paro-de-48-horas-32531) y [3 y 4 de agosto de 2023](https://www.exitosanoticias.pe/actualidad/gran-mercado-mayorista-lima-comerciantes-acatan-paro-segundo-dia-consecutivo-n105203) | 2 | Es la más limpia: esos días entró de 55 a 100 % menos, y nada tiene que ver con una cosecha. Pero son dos, y se anunciaron días antes |
+
+Mientras no haya más paros del mercado, la palabra se queda en `asociacion`.
+
+**La apuesta de 2027, escrita el 1 de enero de 2027, antes de cualquier dato de ese año** ([`menos_llega_apuesta.py`](../../../python/enso/cadenas/menos_llega_apuesta.py)). De enero a octubre, por cada 10 % menos que llega:
+
+| | Tiene que dar | Por qué esa raya | De 2019 a 2026 |
+|---|---|---|---|
+| Las 25 | 1,4 o más | Si no hay nada, un año solo la pasa 1 de cada 40 veces | de 3,4 a 6,7 |
+| Lo que no se guarda menos lo que se guarda | 2,6 o más | Igual | de 2,8 a 5,1 |
+| Los cinco | 3,7 o más | Igual | de 4,3 a 13,3 |
+
+* **Solo piso, sin techo.** Los ocho años de antes la habrían pasado, y se sabía al escribirla: por eso solo vale 2027.
+* **Si las 25 no pasan, su frase sale de la pantalla** y de las otras dos no se dice nada, haya El Niño o no. Si pasan, cada una de las otras se gana sola, siempre como `asociacion`.
+* **Se abre una vez, el 8 de noviembre de 2027.** Antes, el programa no lee los datos, y nadie saca esta cifra con datos de ese año por otro lado. Se guarda la huella de los dos archivos.
+
+Quien valida la firmó ese mismo día con su propio programa (42 corridas por ocho años) y pidió tres cosas más, que ya están en la cuenta:
+
+* **Cada raya puede subir y nunca bajar.** Antes de ver la cifra se cruzan las toneladas de 2027 con los precios de los otros ocho años, en las mismas semanas del calendario y cuatro antes y después: 24 cruces donde no hay nada
+  que encontrar. Si se mueven más de lo escrito, vale eso. Así un año raro no pasa por raro: con las toneladas de 2020 las rayas habrían sido 1,7, 2,8 y 3,4.
+* **Un año cortado no contesta.** Hacen falta 35 de las 43 semanas, y 20 de las 25 verduras con 30 semanas cada una. Si la fuente se callara en junio, la raya se pasaría sin que haya nada 8 de cada 100 veces. Con menos, es `sin-dato` y la frase
+  se queda como está.
+* **El número de la frase puede bajar y nunca subir.** Si 2027 pasa con 2,0, decir «3 % o más» sería más de lo que ese año dio. Por eso se cuentan todos los años juntos y la frase toma el borde de abajo, redondeado, o 3 si sale más.
+  Por debajo de 2, que es lo mínimo que se pidió siempre, no hay frase.
 
 **Los otros tres aceleradores no se ven:** que ya viniera faltando (0,2, entre −1,6 y 1,9), lo que falta contra lo que sobra (−0,8, entre −2,2 y 0,5), y que falten muchas a la vez (−0,9, entre −1,7 y 0,0).
 
 **Lo que no queda limpio.** Día por día, el precio sube 2,0 el día que falta y 0,7 el siguiente. Pero ya venía subiendo 0,4 tres días antes (0,1 a 0,7) y 0,7 el día anterior (−0,2 a 1,6): es lo que se vería si alguien ya sabía
 que venía poco. Es otra razón para no decir «efecto».
+
+**¿Se parece a lo que midieron otros?** Dos estudios, y ninguno es de Lima:
+
+* **Derrumbes en Colombia, 2013 a 2020** ([Nino, 2026](https://doi.org/10.1016/j.foodpol.2026.103051), leído solo el resumen). En una semana, el mercado que queda detrás del derrumbe recibe 2 a 3 % menos y paga 0,5 a 0,9 % más. Por cada 10 % menos, son
+  unos 2 a 4,5 %. Aquí, 3,2 a 6,0. Un derrumbe sí es una causa de afuera: eso dice que el tamaño es creíble, no que lo de Lima ya sea un efecto.
+* **Tifones en Taiwán, 66 verduras día por día** ([Yu, McCarl y Zhu, 2022](https://jiandazhu.github.io/doc/Typhoon.pdf)). Con los tifones que se anunciaron y nunca llegaron, el precio subió 3,8 % y no faltó nada. Es el enredo que
+  aquí no se puede separar, medido.
 
 **Lo que se paga.** 2026 queda gastado para esta pregunta. Y es un promedio de 25: van de 0,1 (camote) a 12,4 (apio), y la cifra de una sola no se publica.
