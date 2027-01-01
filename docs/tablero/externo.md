@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma cada 15 minutos el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
+`python -m enso.tablero.externo` arma en cada lectura el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos). El `nivel` de una fila va sin el nombre de su escala (`escala`):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
@@ -36,7 +36,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
-| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales |
+| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales. El máximo en Sullana lleva un color provisional del equipo |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
@@ -178,8 +178,13 @@ El SENAMHI dice si una estación pasó su umbral, no cuántos metros cúbicos ll
 opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chira en Sullana, 1 742 en el Piura en el puente Sánchez Cerro y
 2 100 saliendo de Poechos.
 
-- **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
-  el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
+- **Solo un caudal tiene color, y es provisional.** El máximo de 24 horas en la presa Sullana va en ámbar desde 1800 m³/s y en rojo desde 2500. El equipo lo aceptó el
+  31 de diciembre de 2026 como provisional, porque ninguna institución publica un caudal de desborde para ese punto y los casos son pocos: desde 2016, con un máximo de 1300 a
+  1799 hubo 0 desbordes reportados en 11 crecidas; de 1800 a 2499, 1 en 3; desde 2500, 4 en 6. El robot sigue sin enviar nivel: el corte está en `cortes-gravedad.js` y la
+  pantalla dice que es del equipo y provisional. No cambia el nivel del SENAMHI, no entra en la franja de avisos ni en el titular y no cuenta como estación en rojo.
+- **Por qué el máximo y no el de las 07:00.** Los cortes salieron de comparar máximos. En 25 de los 58 días con un máximo de 1800 o más, el de las 07:00 daría un color más bajo.
+- **Los demás puntos no tienen color.** La Ardilla y El Ciruelo están antes de Poechos, y de los otros no hay evidencia. En el puente Simón Rodríguez, aguas abajo,
+  `data/rios/casos.json` tiene desbordes de 2023 con unos 1325 a 1495 m³/s: bajo 1800 también puede haber agua afuera, y por eso el verde no dice «sin peligro». Una sede puede usar el caudal de las 07:00: si alguien confirma su umbral con el código del punto
   (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
 - **Desde noviembre.** El lector pide los informes viejos de a 20 por corrida, del más nuevo al más viejo, y los recuerda. El caudal de las 07:00 y lo que entró
   a Poechos llevan `serie`, un valor por día y `null` donde el informe no lo trae. El máximo de 24 horas y la lluvia llevan `periodos`: el mayor y la suma. La
@@ -513,7 +518,7 @@ tope anterior, de 900, quitó de golpe los 650 distritos.
 última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché, que GitHub borra a los 7 días sin uso o si el repositorio pasa de su espacio.
 
 Casi todo se vuelve a leer: la corrida siguiente tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día. Lo que ninguna fuente vuelve a publicar
-(`ext_respaldo.PARTES`: los reportes del COEN, los ríos y quebradas altos de cada día, las semanas y los días de las series, las notas de la Contraloría, de alimentos y de vías, y las lagunas altas) se copia cada
+(`ext_respaldo.PARTES`: los reportes del COEN, los ríos y quebradas altos de cada día, las semanas y los días de las series, las normas del MINEM, las notas de la Contraloría, de alimentos y de vías, y las lagunas altas) se copia cada
 seis horas a `memoria.json`, en la rama `data-tablero`. Lo hace el trabajo `memoria` de `tablero.yml`.
 
 Una memoria sana lleva la marca `respaldo`. Sin ella, el robot pide la copia antes de leer ninguna fuente y la junta con lo leído después:
@@ -524,7 +529,7 @@ Una memoria sana lleva la marca `respaldo`. Sin ella, el robot pide la copia ant
 | `tablero-memoria-perdida` | Se perdió y la copia no llegó o está dañada. Abre la incidencia de las fuentes | Mirar `memoria.json` en `data-tablero`. Si está dañado, volver al commit anterior de esa rama; la corrida siguiente lo toma |
 | `tablero-memoria-sin-copia` | Todavía no hay rama. Sale una vez | Nada, si es la primera corrida. Si no, alguien borró la rama |
 
-Si la copia nueva trae menos de la mitad que la anterior, el trabajo lo avisa; la anterior queda en la historia de la rama. Una clave nueva en la memoria tiene que ir en `PARTES`
+Si la copia nueva trae menos de la mitad que la anterior, el trabajo lo avisa; la anterior queda en la historia de la rama. Una parte que no se entiende se sigue guardando aparte, en `danadas`: se arregla a mano y se vuelve a poner en `partes`. Una clave nueva en la memoria tiene que ir en `PARTES`
 o decir en `test_tablero_respaldo.py` por qué no hace falta.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
@@ -539,12 +544,14 @@ una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` d
 ([cuándo avisa](../tormentas.md#el-reloj)).
 
 GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
-`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 12 minutos (hasta el 31 de diciembre, 45), pero no alcanzó: entre las
+`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las
 06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
 
-En paralelo hay otro reloj en Cloudflare, escrito y todavía sin instalar: uno cubre al otro ([cómo funciona](reloj-respaldo.md)).
+En paralelo hay otro reloj en Cloudflare: uno cubre al otro ([cómo funciona](reloj-respaldo.md)).
+
+Cada 15 minutos lo lee Google Cloud, cuando está instalado, y todo lo anterior queda de respaldo ([cómo se reparten](nube.md)).
 
 Cada corrida lleva además un trabajo que no es del tablero, `pronostico`: compara la fecha de los pronósticos de 24 horas del SENAMHI
 con la del sitio y, si falta uno, pide una publicación ([operaciones](../operaciones.md)). No espera a `turno`, y es el único del flujo

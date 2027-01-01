@@ -67,6 +67,10 @@ def sitio(request):
     s.shutdown()
 
 
+#: La página se llama siempre igual, pase lo que pase.
+NOMBRE = "Tablero estratégico El Niño"
+
+
 class Api:
     """La API de mentira: qué documentos da y con qué código. Cuenta lo que le piden."""
 
@@ -226,15 +230,15 @@ def _con_hechos_graves() -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
-def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
-    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+def test_el_nombre_y_la_etiqueta_mas_larga_van_en_un_renglon_y_lo_grave_en_la_cinta(abre, request, letra, ancho, alto):
+    """La noticia del día como título parecía una clasificación. El nombre no cambia; la noticia sigue, con quien informa, en la cinta."""
     page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
+    assert page.locator(".tb-cab h1").inner_text() == NOMBRE
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
-    fuentes = page.locator(".tb-segun span")
-    assert fuentes.count() == 2 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
-    altos = page.locator(".tb-cab h1, .tb-segun span").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
-    assert max(altos) < 1.5, altos  # el titular y cada fuente, en un renglón
+    cinta = page.locator("#cinta").inner_text()
+    assert "Al menos 90 fallecidos por huaicos" in cinta and "Panamericana Sur cerrada en 3 lugares de Arequipa" in cinta and "COEN" in cinta and "MTC" in cinta
+    altos = page.locator(".tb-cab h1, .tb-cab .tb-ejemplo").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
+    assert max(altos) < 2, altos  # la etiqueta tiene su relleno: dos renglones pasarían de 2
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -426,7 +430,8 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     docs["externo"]["indicadores"].append(rio | {"id": "rio-estacion:ejemplo"})  # sin estaciones su número diría «s/d», y el tema, «Incompleto»
     pais = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}
     umbral = rio | {"id": "rio-umbral:PE", "ambito": pais, "nivel": None, "valor": 0, "denominador": 126}  # tiene corte: si no llega, tampoco se sabe
-    docs["externo"]["indicadores"].append(umbral)
+    chira = umbral | {"id": "caudal-maximo:PECHP-SULLANA", "ambito": {"nivel": "estacion", "codigo": "PECHP-SULLANA", "nombre": "Río Chira, Sullana (Piura)"}, "denominador": None, "unidad": "m3/s", "valor": 900}
+    docs["externo"]["indicadores"] += [umbral, chira]  # el Chira también tiene corte
     docs["externo"]["indicadores"] += _lluvia_en_calma(docs)
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
@@ -470,7 +475,7 @@ def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
 @pytest.mark.browser
 @pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "reabre el mié 6", "600", "Agencia de ejemplo 1"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
                                         ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
-                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
+                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["no una lista oficial", "7. Aniegos"])])
 def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
     docs = copy.deepcopy(EJEMPLOS)
     next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")["vence"] = "2027-01-03"
@@ -1001,7 +1006,7 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
-    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
+    assert "Km de vía" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1018,7 +1023,7 @@ def _con_lluvia_corregida() -> dict:
 def test_lo_que_viene_cabe_con_la_lluvia_corregida(abre, request, letra, ancho, alto):
     """Corregida, el número cambia de nombre («con 40 % o más de lluvia fuerte») y es más largo."""
     page, _ = abre(_con_lluvia_corregida(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert re.search(r"ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
+    assert re.search(r"Ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1066,7 +1071,7 @@ def _callan() -> dict:
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, request, letra, ancho, alto):
     page, _ = abre(_callan(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text().startswith("Sin dato nuevo de lluvia: estaba en rojo en ")
+    assert page.locator(".tb-cab h1").inner_text() == NOMBRE
     assert "No llegó un dato más nuevo" in page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']")).inner_text()
     assert page.locator(".tb-bloque-num b").all_inner_texts() == ["Sin dato"] * 5
     assert page.locator(".tb-bloques", has_text="ayer").count() == 0
@@ -1200,7 +1205,7 @@ def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(
     page.reload()
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
-    assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
+    assert "No se pudieron leer los avisos oficiales" in page.locator("#detalle").inner_text()
     assert page.locator("[aria-labelledby=t-afuera] [data-tema]").count() == 5
 
 
@@ -1258,8 +1263,13 @@ def test_con_tema_oscuro_el_papel_sale_claro_y_la_pantalla_vuelve(abre):
 
 # --- Accesibilidad --------------------------------------------------------------------------------------------------
 
-AXE = """async (tags) => (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
-  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)"""
+#: La cinta va pegada al pie: lo que tapa se alcanza al deslizar, y axe lo mide sin deslizar. Se suelta mientras mide, y ella también se revisa.
+#: Que no tape lo que se enfoca lo cuida ``test_tablero_cinta_pie.py`` con el tabulador.
+AXE = """async (tags) => { const cinta = document.querySelector('#cinta'); cinta?.style.setProperty('position', 'static');
+    const malas = (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
+  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    cinta?.style.removeProperty('position');
+    return malas; }"""
 
 
 @pytest.mark.browser

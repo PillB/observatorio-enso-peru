@@ -10,6 +10,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
 | «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
+| Las dos pantallas | Ocultar la cinta de avisos en rojo del pie. Arriba queda cuántos temas hay en rojo, y al tocar ese número la cinta vuelve. En la sala se ve siempre ([ronda](../rondas/2026-12-31-nombre-fijo-y-semaforo.md)) | «Personalizar», «Cinta de avisos» |
 | Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
 | Todo el Tablero, también la sala | Elegir uno de seis estilos y el modo claro, oscuro o según el equipo; de siempre, el del sitio ([ronda](../rondas/2026-12-30-estilos-a-elegir.md)) | «Personalizar», «Aspecto» |
 | Todo el tablero, también el ingreso | Agrandar la letra hasta el doble, más contraste, una letra que distingue mejor I, l y 1, más espacio y sin movimiento ([ronda](../rondas/2026-12-30-opciones-de-lectura.md)) | «Personalizar», «Lectura» |
@@ -19,6 +20,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
 | «Cómo amaneció» | Elegir hasta seis números por tema, solo de los de ese tema, o dejar menos; queda al menos uno ([quitar](../rondas/2026-12-31-quitar-numeros-de-un-tema.md), [agregar](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Indicadores»; para quitar uno, su botón «Quitar»; para agregar, el último puesto |
 | «Cómo amaneció» | Elegir cuánto texto lleva cada número, de «Esencial» (cifra, título y variación) a «Con detalle»; de siempre, «Completo» ([ronda](../rondas/2026-12-31-cuantos-numeros-y-cuanto-texto.md)) | «Personalizar», «Cuánto texto» |
+| Todo el Tablero | Ese mismo nivel vale en cada página, mapa, gráfico y ventana ([ronda](../rondas/2027-01-01-cuanto-texto-en-todo.md)) | «Personalizar», «Cuánto texto»; donde no hay «Personalizar», el control de arriba. En una ventana, «Ver todo el texto» |
 | «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 | «Cómo amaneció» | Elegir cómo se calcula el color de cada tema y cuánto cuenta cada indicador | «Personalizar», «Color de cada tema» |
 
@@ -38,7 +40,7 @@ dato, el sistema sanitario (dengue, camas, fallecidos), el estado de El Niño, q
 nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
-**Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
+**Lo que no cambia nunca.** El nombre, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
 completa. La sala sigue el aspecto, los efectos, el contraste, «Sin movimiento» y si se ven las marcas de color; en papel sale siempre el estilo de siempre, en claro, con las marcas y sin nada de «Lectura». Ningún dato se pide, se borra ni se envía.
 
 ## Los números de cada tema
@@ -87,7 +89,7 @@ en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es
 franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
 
 **Para cambiar un corte** se cambia `cortes-gravedad.js`, y nada más. Ahí está el formato. Hoy son una propuesta, y la pantalla lo dice; al acordarlos se pone
-`estado: 'acordado'`. El cambio se ve cuando se publica el sitio.
+`estado: 'acordado'`. El del Chira en Sullana ya lo aceptó el equipo, pero con pocos datos: va con `estado: 'provisional'` y la pantalla lo dice. El cambio se ve cuando se publica el sitio.
 
 - Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar ámbar o rojo, o si el indicador no tiene corte. Si el ámbar ya se cumple y solo falta saber si es rojo, sale en ámbar y dice que podría ser rojo.
 - Lo que tiene corte y no llegó cuenta como dato que falta, aunque la fuente no lo haya mencionado: su tema no puede quedar en verde.
@@ -156,7 +158,7 @@ Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integr
 | `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true,"texto":3,"efectos":["brillo","mapa"]}`.
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true,"cinta":false,"texto":3,"efectos":["brillo","mapa"]}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.

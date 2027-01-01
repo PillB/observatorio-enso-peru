@@ -324,12 +324,13 @@ def test_con_otra_cuenta_o_sin_autorizar_se_dice_que_revisar_y_no_se_crea_nada(n
     assert _que_hace(nube.ordenes(), "create", "delete") == []
 
 
-@pytest.mark.parametrize("viejo, nuevo", [("reloj-tormentas", "reloj"), ("enso-tormentas-", "Enso_"), ("-memoria", "-MEMORIA")])
+@pytest.mark.parametrize("viejo, nuevo", [("reloj-$NOMBRE", "reloj"), ("enso-$NOMBRE-", "Enso_"), ("-memoria", "-MEMORIA")])
 def test_el_google_de_mentira_no_acepta_un_nombre_que_el_de_verdad_rechaza(nube, tmp_path, viejo, nuevo):
     """La cuenta se llamaba «reloj»: cinco letras, y Google pide seis. Aquí pasaba, y se detuvo en la instalación de verdad."""
     guion = tmp_path / "copia" / "nube" / "tormentas" / "instala.sh"
     guion.parent.mkdir(parents=True)
-    guion.write_text(GUION.read_text().replace(viejo, nuevo))
+    for suyo in (guion, guion.parents[1] / "comun.sh"):
+        suyo.write_text((RAIZ / suyo.relative_to(tmp_path / "copia")).read_text().replace(viejo, nuevo))
     assert nube.corre(guion=guion).returncode != 0 and "INVALID_ARGUMENT: el nombre" in nube.dijo
 
 

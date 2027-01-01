@@ -862,9 +862,9 @@
   </g>
   <g class="ar-edge" id="af-e-121" data-edge="121" data-from="tablero-sources" data-to="tablero-robot" tabindex="0">
     <title>121. Fuentes del Tablero → Robot del Tablero: lo de hoy: lo que dicen hoy. El robot pide cada fuente con su propio lector. Un nivel que no está en la escala conocida no se adivina: ese dato queda sin mostrar y se dice por qué.</title>
-    <path class="ar-e ar-e-data" d="M286 2118 L366 2118 Q372 2118 372 2112 L372 1848 Q372 1842 378 1842 L399 1842" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="1980" r="11"/>
-    <text class="ar-t" x="372" y="1983.8" font-size="10.5" text-anchor="middle">121</text>
+    <path class="ar-e ar-e-data" d="M286 2118 L366 2118 Q372 2118 372 2112 L372 1866 Q372 1860 378 1860 L399 1860" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1989" r="11"/>
+    <text class="ar-t" x="372" y="1992.8" font-size="10.5" text-anchor="middle">121</text>
   </g>
   <g class="ar-edge" id="af-e-122" data-edge="122" data-from="tablero-sources" data-to="peru-collector" tabindex="0">
     <title>122. Fuentes del Tablero → Recolector en el Perú: archivo del SINADEF. El Minsa no responde fuera del Perú. El equipo cuenta las muertes por mes y departamento mientras baja el archivo y no guarda ninguna línea: cada una es de una persona.</title>
@@ -874,15 +874,15 @@
   </g>
   <g class="ar-edge" id="af-e-123" data-edge="123" data-from="data-peru-branch" data-to="tablero-robot" tabindex="0">
     <title>123. Rama data-peru → Robot del Tablero: lo de hoy: totales de muertes. El robot lee de la rama los totales del SINADEF y compara el último mes cerrado con el mismo mes del año anterior. Son muertes por cualquier causa: van sin nivel ni color, y una cuenta que no es creíble no se publica.</title>
-    <path class="ar-e ar-e-data" d="M744 258 L684 258 Q678 258 678 264 L678 1770 Q678 1776 672 1776 L631 1776" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="678" cy="1017" r="11"/>
-    <text class="ar-t" x="678" y="1020.8" font-size="10.5" text-anchor="middle">123</text>
+    <path class="ar-e ar-e-data" d="M744 258 L684 258 Q678 258 678 264 L678 1776 Q678 1782 672 1782 L631 1782" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="678" cy="1020" r="11"/>
+    <text class="ar-t" x="678" y="1023.8" font-size="10.5" text-anchor="middle">123</text>
   </g>
   <g class="ar-edge" id="af-e-124" data-edge="124" data-from="live-site" data-to="tablero-robot" tabindex="0">
     <title>124. Sitio en vivo (SITE_URL) → Robot del Tablero: lo de hoy: ENFEN y titulares. El estado del ENFEN y los titulares agrupados se toman de lo que este sitio ya publicó, para que el Tablero y el sitio no digan dos cosas.</title>
-    <path class="ar-e ar-e-data" d="M1434 738 L1362 738 Q1356 738 1356 744 L1356 900 Q1356 906 1350 906 L1044 906 Q1038 906 1038 912 L1038 1836 Q1038 1842 1032 1842 L631 1842" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1038" cy="1374" r="11"/>
-    <text class="ar-t" x="1038" y="1377.8" font-size="10.5" text-anchor="middle">124</text>
+    <path class="ar-e ar-e-data" d="M1434 738 L1362 738 Q1356 738 1356 744 L1356 900 Q1356 906 1350 906 L1044 906 Q1038 906 1038 912 L1038 1854 Q1038 1860 1032 1860 L631 1860" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1038" cy="1383" r="11"/>
+    <text class="ar-t" x="1038" y="1386.8" font-size="10.5" text-anchor="middle">124</text>
   </g>
   <g class="ar-edge" id="af-e-125" data-edge="125" data-from="tablero-sources" data-to="tablero-models" tabindex="0">
     <title>125. Fuentes del Tablero → Lo que viene: lluvia, ríos, deslizamientos y dengue: ECMWF, SONICS, SILVIA y sala del CDC. Las corridas nuevas del ECMWF y los modelos del SENAMHI cuatro veces al día, y la sala diaria de dengue dos veces al día.</title>
@@ -910,9 +910,9 @@
   </g>
   <g class="ar-edge" id="af-e-129" data-edge="129" data-from="tablero-robot" data-to="tablero-api" tabindex="0">
     <title>129. Robot del Tablero: lo de hoy → API del Tablero (/api/tablero/*): documento de hoy, con token. Solo entra si es más nuevo que el último y tiene la forma mínima: un robot roto no reemplaza al último documento bueno.</title>
-    <path class="ar-e ar-e-data" d="M631 1902 L1062 1902 Q1068 1902 1068 1908 L1068 2052 Q1068 2058 1074 2058 L1398 2058 Q1404 2058 1404 2064 L1404 2184 Q1404 2190 1410 2190 L1434 2190" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="849.5" cy="1902" r="11"/>
-    <text class="ar-t" x="849.5" y="1905.8" font-size="10.5" text-anchor="middle">129</text>
+    <path class="ar-e ar-e-data" d="M631 1944 L1062 1944 Q1068 1944 1068 1950 L1068 2052 Q1068 2058 1074 2058 L1398 2058 Q1404 2058 1404 2064 L1404 2184 Q1404 2190 1410 2190 L1434 2190" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="849.5" cy="1944" r="11"/>
+    <text class="ar-t" x="849.5" y="1947.8" font-size="10.5" text-anchor="middle">129</text>
   </g>
   <g class="ar-edge" id="af-e-130" data-edge="130" data-from="tablero-models" data-to="tablero-api" tabindex="0">
     <title>130. Lo que viene: lluvia, ríos, deslizamientos y dengue → API del Tablero (/api/tablero/*): lo que viene, con token. El documento de lluvia, ríos y deslizamientos de los próximos días.</title>
@@ -1262,9 +1262,9 @@
     <a class="ar-annex" href="anexos/a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="595.6" y="1478.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="1491.1" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="af-n-tablero-robot" data-node="tablero-robot">
-    <title>Robot del Tablero: lo de hoy. Arma en GitHub Actions un documento con lo que dicen hoy las instituciones en trece temas, comprueba su contrato y lo envía al Tablero. No pasa por la publicación diaria. Una fuente que falla queda «sin dato», con el motivo, y no toca a las demás. GitHub la corre cada 3,5 a 8 h; el reloj de n8n, activo, la pide cada hora.</title>
-    <rect class="ar-node ar-g-channels" x="399" y="1733.7" width="232" height="212.9" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="1741.7" width="4" height="196.9" rx="2"/>
+    <title>Robot del Tablero: lo de hoy. Arma en GitHub Actions un documento con lo que dicen hoy las instituciones en trece temas, comprueba su contrato y lo envía al Tablero. No pasa por la publicación diaria. Una fuente que falla queda «sin dato», con el motivo, y no toca a las demás. El mismo programa puede correr cada 15 minutos en Google Cloud; entonces GitHub queda de respaldo. GitHub la corre cada 3,5 a 8 h; el reloj de n8n, activo, la pide cada hora.</title>
+    <rect class="ar-node ar-g-channels" x="399" y="1733.7" width="232" height="258.5" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="1741.7" width="4" height="242.5" rx="2"/>
     <text class="ar-t" x="411" y="1758.2" font-size="12.5">Robot del Tablero: lo</text>
     <text class="ar-t" x="411" y="1774.5" font-size="12.5">de hoy</text>
     <text class="ar-s" x="411" y="1793.7" font-size="11">Arma en GitHub Actions un</text>
@@ -1274,9 +1274,12 @@
     <text class="ar-s" x="411" y="1854.4" font-size="11">Tablero. No pasa por la publicación</text>
     <text class="ar-s" x="411" y="1869.6" font-size="11">diaria. Una fuente que falla queda</text>
     <text class="ar-s" x="411" y="1884.7" font-size="11">«sin dato», con el motivo, y no toca a</text>
-    <text class="ar-s" x="411" y="1899.9" font-size="11">las demás.</text>
-    <text class="ar-m" x="411" y="1919.1" font-size="10.5">GitHub la corre cada 3,5 a 8 h; el reloj</text>
-    <text class="ar-m" x="411" y="1933.6" font-size="10.5">de n8n, activo, la pide cada hora</text>
+    <text class="ar-s" x="411" y="1899.9" font-size="11">las demás. El mismo programa</text>
+    <text class="ar-s" x="411" y="1915.1" font-size="11">puede correr cada 15 minutos en</text>
+    <text class="ar-s" x="411" y="1930.3" font-size="11">Google Cloud; entonces GitHub</text>
+    <text class="ar-s" x="411" y="1945.5" font-size="11">queda de respaldo.</text>
+    <text class="ar-m" x="411" y="1964.6" font-size="10.5">GitHub la corre cada 3,5 a 8 h; el reloj</text>
+    <text class="ar-m" x="411" y="1979.1" font-size="10.5">de n8n, activo, la pide cada hora</text>
     <a class="ar-annex" href="anexos/a15.svg" data-annex="a15"><title>Anexo A15: Tablero: datos externos, lo que viene y dengue</title><rect class="ar-tag" x="588.3" y="1740.7" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="605.6" y="1753.2" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="af-n-data-peru-branch" data-node="data-peru-branch">

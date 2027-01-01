@@ -15,7 +15,7 @@ const MAX_HORAS_TORMENTAS = 24;
 const MAX_DIAS_SIN_CONTAR = 3;
 
 const EXTERNO = { marca: '<!-- enso-fp:tablero-callado -->', titulo: '[datos] El tablero no recibe datos externos',
-  revisar: 'Revisar las corridas de `tablero.yml` (docs/tablero/externo.md). Mientras tanto la pantalla muestra la hora de cada dato.',
+  revisar: 'Fallan los dos lectores. El de Google Cloud: `bash nube/tablero/instala.sh --estado` (docs/tablero/nube.md). El que lo cubre: las corridas de `tablero.yml` (docs/tablero/externo.md). Mientras tanto la pantalla muestra la hora de cada dato.',
   volvio: 'El tablero volvió a recibir documentos.' };
 const PUBLICO = { marca: '<!-- enso-fp:publico-callado -->', titulo: '[datos] Las páginas públicas del tablero no reciben datos',
   revisar: 'El tablero sí los recibe: lo que falla es el envío de la parte pública. La corrida de `tablero.yml` dice por qué (docs/tablero/externo.md). Mientras tanto cada página muestra la hora de su dato.',
@@ -69,14 +69,14 @@ const pide = (fetch, sitio, ruta, limite = LIMITE_MS) => fetch(`${sitio.replace(
   headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
 });
 
-/** {configurado, horas, publico, tormentas, radar} o {error}. */
+/** {configurado, horas, publico, tormentas, radar, alimentos} o {error}. */
 async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
     const r = await pide(fetch, sitio, 'salud', limite);
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
-    return { configurado: d.configurado, horas: d.horasDesdeExterno, publico: d.horasDesdePublico, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar };
+    return { configurado: d.configurado, horas: d.horasDesdeExterno, publico: d.horasDesdePublico, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar, alimentos: d.horasDesdeAlimentos };
   } catch (e) { return { error: e.message }; }
 }
 

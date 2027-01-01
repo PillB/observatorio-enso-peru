@@ -251,7 +251,7 @@ const marcaDe = (t, id) => { const [, trozo] = String(tarjeta({ ...t, numeros: t
 
 test('más cortes de agua es ▲ y peor; menos, ▼ y mejor; igual, una raya', () => {
   const con = (antesDe) => marcaDe(tema('servicios', ind('agua-cortes', 'PE', 'agua', { valor: 24, ...antes(antesDe) })), 'agua');
-  assert.deepEqual([con(20), con(30), con(24)], [['peor', '▲', 'Subió 4 frente a ayer: empeoró; cambio bajo (medio desde 25 %, alto desde 75 %); magnitud para el umbral: 20 %'], ['mejor', '▼', 'Bajó 6 frente a ayer: mejoró'], ['igual', '–', 'Sin cambio frente a ayer']]);
+  assert.deepEqual([con(20), con(30), con(24)], [['peor', '▲', 'Subió 4 frente a ayer: empeoró; cambio bajo (medio desde 25 %, alto desde 75 %); cuenta como 20 %'], ['mejor', '▼', 'Bajó 6 frente a ayer: mejoró'], ['igual', '–', 'Sin cambio frente a ayer']]);
 });
 
 test('la flecha real de agua que mejora es verde; una peor pequeña y sin cambio son grises', () => {
@@ -264,10 +264,10 @@ test('la flecha real de agua que mejora es verde; una peor pequeña y sin cambio
 test('las camas se comparan con el mismo día de la semana anterior, y no con ayer; sin ese día, no se comparan', () => {
   const diaria = (valores, desde = '2026-12-28') => ({ serie: { desde, dias: 1, valores } }); // hoy es lunes 4 de enero
   const de = (familia, id, valor, mas) => marcaDe(tema('sanitario', ind(familia, 'PE', 'salud', { valor, ...antes(50), ...mas })), id);
-  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▼', 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); magnitud para el umbral: 5,26 %'], 'contra el domingo habría subido 30');
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▼', 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); cuenta como 5,26 %'], 'contra el domingo habría subido 30');
   assert.deepEqual(de('camas-dengue-ocupadas', 'camas-dengue', 12, diaria([10, 1, 1, 1, 1, 1, 60, 12])).slice(0, 2), ['peor', '▲']);
   assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60])).slice(0, 2), ['peor', '▼'], 'la historia llega solo hasta ayer, y las camas ya son de hoy');
-  assert.equal(de('camas-disponibles', 'camas', 90, diaria([7, 95, 1, 1, 1, 1, 1, 60], '2026-12-27'))[2], 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); magnitud para el umbral: 5,26 %', 'el día se busca por su fecha, no por su lugar');
+  assert.equal(de('camas-disponibles', 'camas', 90, diaria([7, 95, 1, 1, 1, 1, 1, 60], '2026-12-27'))[2], 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); cuenta como 5,26 %', 'el día se busca por su fecha, no por su lugar');
   for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'sin historia': {} })) {
     assert.equal(de('camas-disponibles', 'camas', 90, mas), null, caso);
   }
@@ -378,8 +378,8 @@ test('coinciden: lo que solo se sabe por departamento no se reparte a sus provin
 
 test('la leyenda dice qué sumas lleva cada tono, sin huecos ni repetidos, con cinco temas o con dos', () => {
   const dice = (activos) => texto(leyendaMapa(leeCapas(filas(...tranquilo()), activos).coinciden));
-  assert.match(dice(TEMAS_CON_LUGAR), /Intensidad, de 15: 13 a 15 10 a 12 7 a 9 4 a 6 1 a 3 0 Sin dato/);
-  assert.match(dice(['inundacion', 'huaicos']), /Intensidad, de 6: 5 a 6 4 3 2 1 0 Sin dato/);
+  assert.match(dice(TEMAS_CON_LUGAR), /Intensidad, de 0 a 15\. Cada tema en rojo suma 3; en ámbar o naranja, 2; en amarillo, 1: 13 a 15 10 a 12 7 a 9 4 a 6 1 a 3 0 Sin dato Enfermedades, por 100.000 habitantes; sanitario, por % de camas ocupadas\./);
+  assert.match(dice(['inundacion', 'huaicos']), /Intensidad, de 0 a 6\. .*amarillo, 1: 5 a 6 4 3 2 1 0 Sin dato/);
 });
 
 test('sanitario usa en el mapa el mismo corte de camas que la bandera de su número; sin informe, es sin dato', () => {
@@ -578,7 +578,7 @@ test('dengue y leptospirosis: con la semana sin completar no hay marca ni «sin 
   for (const [id, cambio] of [['dengue', 'dengue-cambio'], ['leptospirosis', 'leptospirosis-se-cambio']]) {
     const abierta = de(id, cambio, 'del 20/12 al 26/12'), cerrada = de(id, cambio, 'del 13/12 al 19/12');
     assert.deepEqual([abierta.cambio, abierta.extra], [null, 'del 20 al 26 dic; puede subir'], id);
-    assert.deepEqual([cerrada.cambio.delta, cerrada.extra], [0, 'del 13 al 19 dic; sin cambio'], id);
+    assert.deepEqual([cerrada.cambio.delta, cerrada.extra], [0, 'del 13 al 19 dic; sin cambio (vs semana anterior)'], id);
   }
   const f = filas(ind('dengue-se', 'PE', 'salud', { valor: 620, nombre: 'Casos, del 20/12 al 26/12' }), ind('dengue-cambio', 'PE', 'salud', { valor: 0, unidad: '%' })).find((x) => x.id === 'salud');
   assert.equal(f.texto, 'Dengue: 620 casos del 20 al 26 dic, puede subir');
@@ -690,7 +690,7 @@ test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', (
 
 // --- El titular cuando ya pasó algo grande ---------------------------------------------------------------------------
 
-const { hechosGraves } = await import('../../../public/assets/js/tablero/hechos.js');
+const { hechosEnCinta, hechosGraves } = await import('../../../public/assets/js/tablero/hechos.js');
 const T_HECHO = Date.parse('2026-12-29T01:00:00Z');
 const hecho = (id, valor, mas = {}) => ({ id, familia: id.split(':')[0], valor, estado: 'vigente', datosHasta: '2026-12-28T23:21:00Z', nombre: 'x', ambito: { codigo: id.split(':')[1], nivel: id.endsWith(':PE') ? 'nacional' : 'departamento', nombre: { '04': 'Arequipa', 20: 'Piura' }[id.split(':')[1]] || 'Perú' }, ...mas });
 const tramoEn = (codigo, via, k, porque = 'derrumbe') => hecho(`tramo:${k}`, null, { nombre: `${via}, km ${k}, cerrada por ${porque}`, ambito: { codigo, nivel: 'distrito', nombre: 'x' } });
@@ -700,8 +700,19 @@ const km = (codigo, via, ...tramos) => tramos.map((t, k) => ({ ...tramoEn(codigo
 
 test('abre con lo que ya pasó, con quién lo dice y a qué hora', () => {
   const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = km('040307', 'Panamericana Sur', '1+000 a 2+000', '5+000 a 6+000', '9+000');
-  assert.deepEqual(abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur),
-    { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+  const { texto: dice, fuentes } = abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur);
+  assert.deepEqual({ texto: dice, fuentes }, { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+});
+
+test('en la cinta, lo grave que ya pasó va por separado: cada hecho con su tema, quién lo informa y su hora', () => {
+  const muertes = hecho('fallecidos-huaicos:PE', 90, { nombre: 'Fallecidos por huaicos desde el 01/11' }), vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = km('040307', 'Panamericana Sur', '1+000 a 2+000', '5+000 a 6+000', '9+000');
+  const graves = abre(muertes, vias, ...sur), van = [{ id: muertes.dimension, titulo: 'Emergencias' }, { id: 'transporte', titulo: 'Transporte' }];
+  assert.deepEqual(hechosEnCinta(graves, van), [
+    { tema: muertes.dimension, titulo: 'Emergencias', tipoOrigen: 'oficial', emisor: 'COEN', texto: 'Al menos 90 fallecidos por huaicos desde el 01/11', hora: muertes.datosHasta },
+    { tema: 'transporte', titulo: 'Transporte', tipoOrigen: 'oficial', emisor: 'MTC', texto: 'Panamericana Sur cerrada en 3 lugares de Arequipa', hora: vias.datosHasta },
+  ]);
+  assert.deepEqual(hechosEnCinta(graves, van.slice(1)).map((x) => x.tema), ['transporte'], 'un hecho cuyo tema no se puede abrir no va');
+  assert.deepEqual(hechosEnCinta(null, van), [], 'sin nada grave, la cinta lleva solo los avisos');
 });
 
 test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tres lugares', () => {
@@ -762,7 +773,7 @@ test('el color del tema es el peor de sus indicadores, y el botón dice cuál ma
   assert.match(String(tarjeta(t, AHORA)), /data-nivel="3"/);
   assert.match(dice(t), /Manda: tramos de vía cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Lo informa Una\./);
   assert.equal(dice(t).match(/no un aviso oficial/g).length, 1, 'de quién es el color se dice una vez, y no en cada indicador');
-  assert.match(dice(t), /De quién es el color: Es propuesta del equipo, no un aviso oficial\./);
+  assert.match(dice(t), /De quién es el color: Es criterio del Tablero, no un aviso oficial\./);
   assert.match(dice(t), /Cortes de agua: Ámbar\./);
   assert.equal(temaCon('servicios', vias(4), cortes(60)).color.palabra, 'Ámbar', 'con dos en ámbar no hay rojo');
 });
@@ -811,7 +822,7 @@ test('un color que lo que falta podría subir lo dice en la tarjeta y en su cál
 test('lo que falta no cuenta como verde: sin nada en alerta queda «Incompleto» y dice qué falta', () => {
   const t = temaCon('servicios', vias(1));
   assert.equal(t.color.palabra, 'Incompleto');
-  assert.match(dice(t), /no se puede dar por verde[^]*Falta el dato, y no cuenta como verde: .*ortes de agua/);
+  assert.match(dice(t), /falta un dato\.[^]*Falta el dato, y no cuenta como verde: .*ortes de agua/);
   const c = (rango, mas) => ({ id: 'a', titulo: 'uno', corto: 'uno', rango, oficial: false, motivo: rango === null ? 'corte' : '', dice: '', ...mas }), base = { rango: null, palabra: 'Sin escala', chip: 'conteo' };
   assert.deepEqual([nivelTema([c(0), c(null)], base), nivelTema([c(null)], base), nivelTema([c(3), c(null, { motivo: 'dato' })], base)].map((x) => x.palabra), ['Verde', 'Sin color', 'Rojo']);
 });

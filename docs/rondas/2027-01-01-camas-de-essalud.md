@@ -39,4 +39,3 @@
 |---|---|---|---|---|---|
 | T1890 | 2027-01-01 | Se publica la cifra preliminar del mes | Puede cambiar unas camas cuando EsSalud saca la definitiva | La definitiva de 2025 salió en marzo de 2026: esperar dejaría el dato con un año de atraso | Si la preliminar y la definitiva se apartan más de 2 % |
 | T1891 | 2027-01-01 | El plazo de 62 días sale de una sola edición (noviembre, subida el 11 de diciembre) | Si EsSalud suele tardar más, saldrá «atrasada» sin estarlo | No hay un historial de las fechas de subida | Con tres ediciones más |
-| T1892 | 2027-01-01 | El documento de un día archivado puede pesar 600 kB en la prueba; antes, 580 | 9 kB más en cada lectura | Son 26 filas sin nada que recortar, y la ingesta acepta 1,5 MB | Si pasa de 600 kB |
