@@ -6,6 +6,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -16,6 +17,7 @@ import pytest
 from noche_muestra import DIRECCION, GRIFO, RAZON, RUC, TOTAL, excel, filas
 
 from enso.tablero import combustibles_noche as cuentas
+from enso.tablero.combustibles_precios import LecturaCaida
 from tools import collector_check as chk
 from tools import collector_kit as kit
 from tools import collector_noche as noche
@@ -120,6 +122,7 @@ def test_cuenta_sube_solo_numeros_y_no_toca_lo_demas_de_la_rama(casa, red, tmp_p
     monkeypatch.setattr(noche, "_cuenta", con_reloj(date(2027, 3, 6)))
     hecho = corre(casa, red)
     assert hecho["motivo"] is None and "1 noches en data-combustibles" in hecho["dice"], hecho
+    assert f"GLP de la noche del 2027-03-05: ok — {hecho['dice']}" in svc.status_text(casa)
     assert red.pedidos == [noche.PAGINA, ARCHIVO]
     texto = git(red.remoto, "show", "data-combustibles:glp-noche.json")
     (una,) = cuentas.abre(texto).values()
@@ -244,7 +247,8 @@ def test_si_la_corrida_muere_esa_noche_no_se_pide_otra_vez(casa, red):
 
 
 def test_si_el_equipo_se_apaga_no_empieza_la_recoleccion(casa, red, monkeypatch):
-    antes, red.sirve[ARCHIVO] = signal.getsignal(signal.SIGTERM), svc.Stopped("apagado")
+    antes = signal.getsignal(signal.SIGTERM)
+    monkeypatch.setattr(red, "baja", lambda *a: os.kill(os.getpid(), signal.SIGTERM) or {"status": 200, "body": b"no llega aqui"})
     assert svc.cuenta_la_noche(casa, AHORA, red.equipo()) is False
     assert signal.getsignal(signal.SIGTERM) is antes
     assert en_main(monkeypatch, casa, False, "--programado") == (svc.EXIT_STOPPED, ["noche"])
@@ -345,3 +349,21 @@ def test_el_interruptor_del_repositorio_se_entiende_y_dice_los_dos():
     ruta = Path(__file__).resolve().parents[2] / "config" / "glp-noche.json"
     assert set(json.loads(ruta.read_text(encoding="utf-8"))) == {"activo", "equipo"}
     assert herramienta.activo(ruta) in (True, False)
+
+
+@pytest.mark.parametrize("texto", ['{"activo": true, "equipo": 1}', '{"equipo": true}', '{"activo": true, "otro": true}', '["activo"]'])
+def test_un_interruptor_que_no_se_entiende_para_la_cuenta(tmp_path, texto):
+    (tmp_path / "c.json").write_text(texto, encoding="utf-8")
+    with pytest.raises(LecturaCaida):
+        herramienta.activo(tmp_path / "c.json")
+
+
+def test_la_verificacion_dice_tambien_el_disparo_de_las_0_20(casa, monkeypatch):
+    try:
+        with monkeypatch.context() as mp:
+            mp.setenv("TZ", "America/Lima")
+            time.tzset()
+            dice = chk.check_timezone({})
+    finally:
+        time.tzset()
+    assert dice.level == chk.OK and "23:30, 00:20 y al iniciar sesión" in dice.detail
