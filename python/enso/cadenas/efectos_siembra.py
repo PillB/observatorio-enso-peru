@@ -1,6 +1,6 @@
 """¿Cambia la cifra oficial de lo sembrado después de un año caluroso, seco o de precios altos? Cinco preguntas, su regla y las frases firmadas. Deja ``partes/siembra.json``.
 
-La pregunta, la regla y lo que salió: ``docs/tablero/cadenas/efectos-siembra.md``. Las frases van juntas (K24): la de la lluvia sola haría creer que el calor y el precio no se miraron.
+La pregunta, la regla y lo que salió: ``docs/tablero/cadenas/efectos-siembra.md``. Las frases van juntas (K25): la de la lluvia sola haría creer que el calor y el precio no se miraron.
 
 Uso, desde ``python/``: ``python -m enso.cadenas.efectos_siembra CARPETA SALIDA.json``. ``CARPETA`` trae lo que deja ``efectos_siembra_panel``.
 """

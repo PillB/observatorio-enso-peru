@@ -111,7 +111,7 @@ def test_se_apartan_las_semanas_que_tocan_esos_dos_anos_y_de_los_campos_que_mira
     salen = c.aparta([*filas("temperatura.minima.pisco-papa", "1506"), *filas("temperatura.maxima.pisco-papa", "1506"), *filas("temperatura.minima.pisco-papa", "2501")], [PAPA])
     fechas = [x[2] for x in salen]
     assert {x[:2] for x in salen} == {("temperatura.minima.pisco-papa", "1506")}, "ni la máxima, que la papa no mira, ni Ucayali"
-    assert (fechas[0], fechas[-1], len(fechas)) == ("1982-07-26", "1998-12-28", 75 + 75), "la del 26 de julio llega al 1 de agosto de 1982"
+    assert (fechas[0], fechas[-1], len(fechas)) == ("1982-07-26", "2015-12-28", 75 + 75 + 18), "la del 26 de julio llega al 1 de agosto de 1982, y de 2015 van de setiembre a diciembre"
     assert {x[3] for x in salen} == {15.0, 20.0} and all(15 <= x[4] <= 15.2 for x in salen), "uno de treinta años a 20 sube lo usual 0,17"
 
 
@@ -236,7 +236,7 @@ def test_trae_los_dos_anos_enteros_de_cada_lugar_que_miran_las_reglas(tmp_path):
             _, x = lim.serie_de(antes.calor, r, lugar)
             assert all(date(a, 1, 1) + k * SEMANA - timedelta(days=(date(a, 1, 1) + k * SEMANA).weekday()) in x for a in c.ANOS for k in range(53)), (r.regla, lugar)
     with gzip.open(c.CALOR, "rt", encoding="utf-8", newline="") as f:
-        assert {x["fecha"][:4] for x in csv.DictReader(f)} == {"1982", "1983", "1997", "1998"}
+        assert {x["fecha"][:4] for x in csv.DictReader(f)} == {"1982", "1983", "1997", "1998", "2015"}
 
 
 #: Las de quien validó, con otro programa y los archivos largos: semanas repartidas por días, sin leer el de aquí. Por siembra de abril a julio, % con las noches de 1998 y de 1983.
@@ -257,4 +257,4 @@ def test_la_papa_de_abril_a_julio_da_lo_mismo_que_otro_programa(tmp_path, lugar)
 def test_la_firma_la_pone_quien_valida():
     """O no hay, y no sale nada, o dice quién y qué día."""
     fijo = json.loads(c.FIRMA.read_text("utf-8"))
-    assert {*fijo} == {"firma", "hecha", "alimentos"} and {*fijo["alimentos"]} <= {r.alimento for r in lim.reglas() if r.se_calcula} and (fijo["firma"] is None) == (fijo["hecha"] is None)
+    assert {*fijo} == {"firma", "hecha", "alimentos", "calendario"} and {*fijo["alimentos"]} <= {r.alimento for r in lim.reglas() if r.se_calcula} and (fijo["firma"] is None) == (fijo["hecha"] is None)

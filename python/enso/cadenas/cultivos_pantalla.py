@@ -79,7 +79,7 @@ def lee(carpeta: Path, corte: date = date.max, inicio: Path | None = None) -> Le
                  _por_mes(carpeta / CALENDARIO, ("alimento", "lugar"), "hectareas"), {x["fecha"]: x["publicado"] for x in estimada})
 
 
-def _nombres() -> dict[str, str]:
+def nombres_de_provincias() -> dict[str, str]:
     return {p["ubigeo"]: p["name"] for p in json.loads(UBIGEO.read_text("utf-8"))["provinces"]}
 
 
@@ -182,7 +182,7 @@ def _sin(r: lim.Regla, callan: set[tuple[str, str]]) -> lim.Regla:
     return r._replace(lugares={lugar: altura for lugar, altura in r.lugares.items() if (r.regla, lugar) not in callan})
 
 
-def _hasta(x: Leido, lunes: date) -> Leido:
+def hasta(x: Leido, lunes: date) -> Leido:
     return x._replace(semanal={k: {d: v for d, v in serie.items() if d <= lunes} for k, serie in x.semanal.items()}, salio={d: p for d, p in x.salio.items() if d <= lunes.isoformat()})
 
 
@@ -193,11 +193,11 @@ def arma(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> list[dict]:
 def arma_con_los_que_hay(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> tuple[list[dict], list[str]]:
     """Una entrada por regla, y los lugares que se quedaron fuera por no tener sus últimas semanas. ``serie``, ``usuales`` y ``etapas`` de cada lugar son ``valor``, ``usual`` y
     ``enEtapa`` en cada domingo de ``semanas26``, el último el de hoy. ``lugares`` y ``cosechas`` vacías: esa regla no se puede mirar cada semana, o es de algo que aquí no se mide."""
-    x, nombres, salen = lee(carpeta, corte, diario.FIJOS / diario.INICIO), _nombres(), []
+    x, nombres, salen = lee(carpeta, corte, diario.FIJOS / diario.INICIO), nombres_de_provincias(), []
     if not x.salio:
         raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
     ultimo, reglas, callan = al_dia(x, lim.reglas(ruta))
-    x = _hasta(x, ultimo)
+    x = hasta(x, ultimo)
     antes, candidatas = casos.lee(), fres.lee(diario.FIJOS / fres.TABLA)
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))

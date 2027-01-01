@@ -100,13 +100,14 @@ class Mundo:
 def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
     monkeypatch.setattr(r.caras_hoy, "OTRAS", ())
+    monkeypatch.setattr(r.cultivos_calendario, "firmas", dict)
     return Mundo(carpeta, tmp_path / "mundo")
 
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 12
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/caras.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/riego.json", "partes/sustitutos.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 13
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/calendario.json", "partes/caras.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/riego.json", "partes/sustitutos.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -458,13 +459,30 @@ def test_el_canal_sin_agua_sale_y_se_va_solo_a_los_cinco_dias(mundo, monkeypatch
     assert salen == [1, 0]
 
 
-@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos"), ("datos_riego", "riego"), ("caras_hoy", "caras")])
+@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos"), ("datos_riego", "riego"), ("caras_hoy", "caras"), ("cultivos_calendario", "calendario")])
 def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etapa):
     def falta(datos, corte):
         raise ValueError("falta volver a contar")
     monkeypatch.setattr(getattr(r, pieza), "arma", falta)
     estado = mundo.corre()
     assert {i for i, x in estado.items() if x["falla"]} == {etapa} and "falta volver a contar" in estado[etapa]["falla"]["detalle"] and mundo.doc()["nodos"]
+
+
+def test_el_calendario_firmado_llega_al_documento_y_sin_firma_va_vacio(mundo, monkeypatch):
+    assert mundo.corre()["calendario"]["hasta"] == "2026-12-30" and mundo.doc()["calendario"] == []
+    fuente, doce = {"institucion": "SENAMHI", "url": "https://ejemplo.pe"}, [1.0] * 12
+    uno = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "de": "siembra", "evidencia": "cuenta", "firma": "otro programa", "fuente": fuente, "estimada": fuente, "hasta": "2026-12-27", "ano": 2027,
+           "caminos": ["1998", "1983", "largo"], "anos": [[[1, 1998]], [[1, 1983]], [[1, 1983], [9, 2015]]], "piso": "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998.", "sobre": [doce] * 3, "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
+           "siembras": [{"siembra": "2027-04", "riesgo": ["2027-06", "2027-08"], "cosecha": "2027-09", "decidida": False, "parte": 4.0, "mes": 8.0, "siempre": 0, "da": [{"pasa": 0}, {"pasa": 12}, {"pasa": 25}]}],
+           "entonces": {"fuente": fuente, "anos": [{"ano": "1998", "pct": [-21], "ha": None}]}}
+    pedidos = []
+    monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: pedidos.append(corte) or [uno])
+    mundo.corre()
+    assert "calendario" in mundo.doc() and mundo.doc()["calendario"] == [], "sin la tabla del ENFEN no sale"
+    shutil.copyfile(cadenas_refresca.FIRMADAS / "duracion.json", mundo.firmadas / "duracion.json")
+    pedidos.clear()
+    estado = mundo.corre()
+    assert mundo.doc()["calendario"] == [uno] and estado["calendario"] | {"hasta": "2026-12-27", "falla": None} == estado["calendario"] and estado["documento"]["falla"] is None and pedidos == [date(2026, 12, 30)]
 
 
 CARA = {"id": "papa", "nodo": "precio-papa", "evidencia": "cuenta", "firma": "otro programa", "hecha": "2026-12-01", "fuentes": [{"institucion": "MIDAGRI", "url": "https://x.pe"}], "desde": "2026-12-07", "seisMeses": "2027-06-07",

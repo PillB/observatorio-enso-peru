@@ -75,5 +75,5 @@ python -m enso.cadenas.efectos_siembra_panel DATOS CARPETA
 python -m enso.cadenas.efectos_siembra CARPETA enso/data/cadenas/partes/siembra.json
 ```
 
-Después hay que alargar `AGOSTO` y `MARZO` en `efectos_siembra_panel.py`, y firmar otra vez las frases si cambió una cifra: la página (K24) rechaza una frase que no dice las de al lado. Si nadie lo hace, la pieza sale sola de la
+Después hay que alargar `AGOSTO` y `MARZO` en `efectos_siembra_panel.py`, y firmar otra vez las frases si cambió una cifra: la página (K25) rechaza una frase que no dice las de al lado. Si nadie lo hace, la pieza sale sola de la
 página al pasar `vence`, el 31 de diciembre de 2027.
