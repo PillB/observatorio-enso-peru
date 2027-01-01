@@ -67,7 +67,7 @@ Con el índice que de verdad hubo. Un número negativo es que falla **más** que
 | Lo que llega a Lima | 49 | −5,8 [−15 a −1] | −8,7 [−22 a −1] | −11,8 | −14,4 | −2,9 | −3,8 |
 
 * **Ninguno de los 24 llega a 5 %**, y 21 fallan más que la regla simple. Cultivo por cultivo tampoco pasa ninguno de los 21, ni de los cinco que llegan a Lima (esto se miró después).
-* **En 2026 el precio de la comida es donde peor les va:** fallan entre 52 y 149 % más que la regla simple. El índice llegó a 5,1 y lo más alto que habían visto era 4,0, en 1997: la recta se dispara.
+* **En 2026 el precio de la comida es donde peor les va:** fallan entre 52 y 149 % más que la regla simple. El índice llegó a 5,1 y lo más alto que habían visto era 4,1, en 1997: la recta se dispara.
 * **«Va a ser como el 98» tampoco ayuda:** mirar los meses más parecidos falla más que lo usual en las cuatro preguntas.
 * **Sin ningún pronóstico**, con el último índice conocido, tampoco gana nadie: lo mejor es 3,9 % en los otros 17, a seis meses [−4 a 11].
 * **Lo que llega a Lima empieza en octubre de 2016:** antes no hay tres años con que decir lo usual. De ese El Niño queda poco que aprender.
