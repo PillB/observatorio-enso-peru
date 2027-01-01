@@ -46,6 +46,16 @@ export function prepara({ duracion: [d] = [], calendario = [] }, nombres, hoy) {
   return { ...d, ano, eje, tabla, fin, caminos, base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l };
 }
 export const elegido = (m, id) => m.caminos.find((c) => c.id === id) ?? m.base;
+/** Lo que costó ese alimento en el año que ya pasó o, si el cuadro no lo trae, lo de todos juntos. ``suyo``: es de él. */
+export function loQueCosto({ caro }, f) {
+  const l = caro.alimentos?.[f.alimento];
+  return { suyo: Boolean(l), meses: l ?? caro.meses };
+}
+/** El primer mes de la tabla en que es más probable que ya haya terminado, y cuántas posibilidades de 100 tiene. */
+export function yaTermino({ tabla }) {
+  const x = tabla.find((q) => 100 - q.calida >= MAS_QUE_NO);
+  return x ? { mes: x.mes, de100: 100 - x.calida } : null;
+}
 /** El alimento que se mira: el que se escogió o, si no está, el primero. */
 export const suAlimento = (m, id) => m.l.find((f) => f.alimento === id) ?? m.l[0] ?? null;
 /** Lo que le pasa a una siembra en un camino. ``null``: depende de un verano que no ha pasado, y es lo mismo en los tres. */

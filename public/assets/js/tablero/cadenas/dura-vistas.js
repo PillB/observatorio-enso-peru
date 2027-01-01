@@ -67,8 +67,8 @@ export function calor(m, de, c, va, mide) {
   const mucho = Math.max(...m.caminos.flatMap(de));
   return tira(m, va, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / mucho, { ...mide, clase: 'dur-tibia', bajo: 'dur-fresca', cifra: mide.ancha ? conMas : (v) => conMas(v).replace('+', '') });
 }
-/** Lo que costó de más la comida en un año que ya pasó: es el mismo en los tres caminos. De 5 en 5: lo usual son pocos años, y quitar uno mueve algún mes en 10. */
-export const loCaro = (m, { meses: l }, va, mide) => tira(m, va, l, (i) => l[i] / Math.max(...l.map(Math.abs)), { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
+/** Lo que costó de más en un año que ya pasó: es lo mismo en los tres caminos. De 5 en 5: lo usual son dos años. Del doble para arriba, la casilla va encendida del todo: la misma vara para todos los alimentos. */
+export const loCaro = (m, l, va, mide) => tira(m, va, l, (i) => l[i] / 100, { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
 const deA5 = (v) => Math.round(Math.abs(v) / 5) * 5, conSigno = (v, ancha) => (deA5(v) ? `${v < 0 ? '−' : ancha ? '+' : ''}${deA5(v)}` : '0');
 
 // --- De la siembra a la cosecha -----------------------------------------------------------------------------------------------------

@@ -23,22 +23,23 @@ test('se abre con lo que se espera, y en los tres caminos el titular empieza por
   assert.deepEqual([null, '1998', '1983', 'largo'].map((c) => trozo(ver(c), 'cad-respuesta')), [
     `${espera}5 posibilidades de 100 de seguir fuerte en setiembre.`, `${espera}5 posibilidades de 100 de seguir fuerte en setiembre.`, `${espera}9 posibilidades de 100 de seguir fuerte en agosto.`, `${espera}5 posibilidades de 100 de seguir fuerte en setiembre.`]);
   assert.deepEqual(botones(ver()), [
-    ['1998', 'true', 'Lo que se espera · Termina en julio o agosto, como El Niño de 1998'], ['1983', 'false', 'Hasta noviembre · Como El Niño de 1983; seguir fuerte en agosto: 9 de 100'], ['largo', 'false', 'El peor caso: todo 2027 · Seguir fuerte en setiembre: 5 de 100']]);
+    ['1998', 'true', 'Lo que se espera: hasta julio o agosto · Como El Niño de 1998; haber terminado en agosto: 51 de 100'], ['1983', 'false', 'Hasta noviembre · Como El Niño de 1983; seguir fuerte en agosto: 9 de 100'], ['largo', 'false', 'El peor caso: todo 2027 · Seguir fuerte en setiembre: 5 de 100']]);
   assert.deepEqual(botones(ver('largo')).map(([, puesto]) => puesto), ['false', 'false', 'true']);
 });
 
 test('cuál es el que se espera lo decide la fecha del ENFEN: si la mueve, la marca se mueve con ella', () => {
   const marca = (mas) => { const x = hace(con(mas)); return [x.base.id, x.base.esperado, botones(ver(null, { doc: con(mas) })).find(([id]) => id === x.base.id)[2].split(' · ')[0]]; };
-  assert.deepEqual(marca({}), ['1998', true, 'Lo que se espera']);
-  assert.deepEqual(marca({ termina: ['2027-10', '2027-11'] }), ['1983', true, 'Lo que se espera']);
-  assert.deepEqual(marca({ termina: ['2027-04', '2027-05'] }), ['1998', false, 'Lo más parecido a lo que se espera']); // termina tres meses después: no es ese
+  assert.deepEqual(marca({}), ['1998', true, 'Lo que se espera: hasta julio o agosto']);
+  assert.deepEqual(marca({ termina: ['2027-10', '2027-11'] }), ['1983', true, 'Lo que se espera: hasta octubre o noviembre']);
+  assert.deepEqual(marca({ termina: ['2027-04', '2027-05'] }), ['1998', false, 'Lo más parecido a lo que se espera: hasta agosto']); // termina tres meses después: no es ese, y va hasta el suyo
   assert.match(D.siDurara(hace(con({ termina: ['2027-04', '2027-05'] })), hace(con({ termina: ['2027-04', '2027-05'] })).base), /^Con lo más parecido/);
 });
 
 test('un comunicado que no pone mes de término: manda el último en que es más probable que siga', () => {
   const x = con({ termina: null }), h = ver(null, { doc: x });
   assert.match(trozo(h, 'cad-respuesta'), /^Lo más probable es que El Niño siga hasta julio, según el ENFEN\. Tiene 5 /); assert.match(h, /es más probable que siga</); assert.doesNotMatch(h, /se espera que termine/);
-  assert.deepEqual(hace(x).fin, ['2027-07', '2027-07']);
+  assert.deepEqual(hace(x).fin, ['2027-07', '2027-07']); assert.equal(botones(h)[0][2], 'Lo que se espera: hasta julio · Como El Niño de 1998; haber terminado en agosto: 51 de 100');
+  const nunca = con({ meses: DOC.duracion[0].meses.slice(0, 7) }); assert.equal(botones(ver(null, { doc: nunca }))[0][2], 'Lo que se espera: hasta julio o agosto · Como El Niño de 1998'); // si la tabla no llega al mes en que es más probable que haya terminado, no hay número
 });
 
 test('el peor caso se va si ya casi no es posible, y deja de llamarse así si pasa a ser uno más', () => {
@@ -130,9 +131,13 @@ test('al contar el año, lo que no ha llegado va tapado y no hay nada tapado al 
 test('la tabla se corta en setiembre y lo dice ahí mismo; el calor de cada mes se ve venir del mar al campo', () => {
   assert.match(ver(), /La tabla del ENFEN<\/text><text[^>]*>llega a setiembre</); assert.match(ver(null, { mide: { ancha: false, corta: true } }), />llega a set</);
   assert.match(ver('1983'), /aria-label="enero, \+2,9; febrero, \+2,6; marzo, \+2,9; abril, \+3,5; mayo, \+4,1; junio, \+4,3/); assert.match(ver('1983'), /aria-label="abril, \+3; mayo, \+4;/); // sin el verano, que no ha pasado
-  assert.match(ver(), /Precios, 1998 <small>% sobre lo usual<\/small><small>verduras de ejemplo<[\s\S]*?aria-label="enero, \+10; febrero, \+15; marzo, \+40;[^"]*octubre, \+15; noviembre, −5; diciembre, 0"[\s\S]*?<p class="dur-frase" data-desde="1">En 1998, caras; en 2023, no\.</); assert.match(ver(), /Otra fuente de ejemplo</); // un año que ya pasó: igual en los tres caminos
+  const precios = (h) => h.match(/dur-lo-caro"><p[^>]*>([\s\S]*?)<\/p>[\s\S]*?aria-label="([^"]*)"/).slice(1).map(limpio);
+  assert.deepEqual(precios(ver(null, { alimento: 'papa' })), ['En 1998, la papa costóal por mayor en Lima, % sobre lo usual', 'enero, +10; febrero, −5; marzo, +45; abril, +60; mayo, +85; junio, +95; julio, +130; agosto, +130; setiembre, +135; octubre, +55; noviembre, 0; diciembre, −10']);
+  assert.deepEqual(precios(ver(null, { alimento: 'limon' })), ['En 1998, los preciosverduras de ejemplo, % sobre lo usual', 'enero, +10; febrero, +15; marzo, +40; abril, +40; mayo, +35; junio, +35; julio, +30; agosto, +35; setiembre, +25; octubre, +15; noviembre, −5; diciembre, 0']); // el limón no está en ese cuadro: van todos juntos, y lo dice
+  const prende = (h) => [...h.match(/dur-lo-caro[\s\S]*?<\/div><\/div>/)[0].matchAll(/fill-opacity="([\d.]+)"/g)].map(([, v]) => Number(v)); assert.deepEqual([prende(ver(null, { alimento: 'papa' }))[6], prende(ver(null, { alimento: 'papa' }))[8], prende(ver(null, { alimento: 'limon' }))[3]], [0.7, 0.7, 0.33]); // del doble para arriba, encendida del todo
+  for (const alimento of ['papa', 'limon']) assert.match(ver(null, { alimento }), /<p class="dur-frase" data-desde="1">En 1998, caras\. En 2023, no\.</); assert.match(ver(), /Otra fuente de ejemplo</); // las dos frases, siempre juntas
   assert.equal(ver('largo').match(/dur-lo-caro[\s\S]*?<\/div><\/div>/)[0], ver().match(/dur-lo-caro[\s\S]*?<\/div><\/div>/)[0].replace('width="800"', 'width="1200"'));
-  const sinMar = con({ caminos: DOC.duracion[0].caminos.map(({ mar, caro, ...c }) => c) }); assert.doesNotMatch(ver(null, { doc: sinMar }), />Mar <|Precios, 1998|NaN|undefined/);
+  const sinMar = con({ caminos: DOC.duracion[0].caminos.map(({ mar, caro, ...c }) => c) }); assert.doesNotMatch(ver(null, { doc: sinMar }), />Mar <|En 1998, |NaN|undefined/);
 });
 
 test('el peor caso no se dice en ninguna parte como lo que va a pasar', () => {
