@@ -263,9 +263,9 @@ def test_que_se_muestra_del_satelite(control, veredicto, mostrar):
 # --- el programa -------------------------------------------------------------------------------------------------------
 
 def test_cuando_se_pudo_conocer_cada_semana():
-    """El domingo 13-9 todavía es de la versión definitiva (107 días); el 20-9 ya es de la rápida (2 días)."""
-    s = np.array(["2026-09-07", "2026-09-14"], "M8[D]")
-    assert list(prog.publicado_lluvia(s).astype(str)) == ["2026-12-29", "2026-09-22"]
+    """La lluvia, toda de la versión rápida: el martes que sigue al domingo en que termina la semana, también en los años en que ya hay definitiva."""
+    s = np.array(["2017-03-06", "2026-09-14"], "M8[D]")
+    assert list(prog.publicado_lluvia(s).astype(str)) == ["2017-03-14", "2026-09-22"]
     assert list(prog.publicado_temperatura(np.array(["2020-01-06", "2026-12-07"], "M8[D]")).astype(str)) == ["2026-12-11", "2026-12-16"]
 
 

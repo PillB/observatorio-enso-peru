@@ -33,6 +33,11 @@ def _sufijo(campos: Sequence[str], lugar: str, con_serie: Mapping[str, set[str]]
     return ""
 
 
+def series(variable: str, sufijo: str) -> list[str]:
+    """La media no se guarda: es la mitad de la máxima más la mínima."""
+    return [f"temperatura.{cual}.estimada{sufijo}" for cual in (("maxima", "minima") if variable == "media" else (variable,))]
+
+
 def de_las_reglas(rs: Iterable[Regla], con_serie: Mapping[str, set[str]]) -> dict[str, set[str]]:
     """Qué temperaturas mira la tabla de límites y el nodo del calor. ``con_serie``: alimento → provincias con bastante de él; las demás usan toda la tierra de cultivo."""
     pide: dict[str, set[str]] = defaultdict(set)
@@ -40,9 +45,8 @@ def de_las_reglas(rs: Iterable[Regla], con_serie: Mapping[str, set[str]]) -> dic
     for r in rs:
         if r.se_calcula:
             for lugar in r.lugares:
-                de = _sufijo(campos_de(r, lugar), lugar, con_serie)
-                for cual in ("maxima", "minima") if r.variable == "media" else (r.variable,):
-                    pide[f"temperatura.{cual}.estimada{de}"].add(lugar)
+                for serie in series(r.variable, _sufijo(campos_de(r, lugar), lugar, con_serie)):
+                    pide[serie].add(lugar)
     return dict(pide)
 
 

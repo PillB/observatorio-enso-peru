@@ -71,6 +71,43 @@ def test_el_que_ni_pierde_ni_lo_nombra_el_mercado_sale_una_sola_vez():
     assert sale["sinNombrar"] == ["Islay"] and sale["sinPerder"] == []
 
 
+def _lima(*da, lugares=("1502", "1508"), **cambia):
+    """Cada lugar con sus cosechas de setiembre y octubre, y una de ``da`` por lugar."""
+    cosechas = [{"lugar": x, "nombre": x, "cosecha": m, "da": casos} for x, casos in zip(lugares, da, strict=True) for m in ("2027-09", "2027-10")]
+    return a.arma(_toneladas(**cambia), cosechas, ENERO)["lima"]
+
+
+def _entre(menos, mas):
+    return {"pct": (menos + mas) / 2, "menos": menos, "mas": mas, "alMenos": False}
+
+
+def test_lo_que_faltaria_en_lima_es_lo_que_manda_cada_lugar_por_lo_que_pierde():
+    """De cada 100 kg, Barranca manda 15 y Huaura 5. Si Barranca pierde de 20 a 60 %, faltan de 3 a 9; si Huaura pierde además de 20 a 40, de 4 a 11."""
+    barranca, huaura = [_caso(0.0), _entre(-20, -60), _entre(-20, -60)], [_caso(0.0), _caso(0.0), _entre(-20, -40)]
+    assert _lima(barranca, huaura) == {"meses": ["2027-09", "2027-10"], "da": [None, [3, 9], [4, 11]]}
+
+
+def test_va_de_la_temporada_en_que_faltaria_menos_a_la_que_mas():
+    """En 2024 Barranca no mandó nada, y en 2025 mandó 90 de 200 cada mes: de 0 a 45 × 60 %. En 2026, lo de siempre."""
+    sale = _lima([_caso(0.0), _entre(-20, -60), _entre(-20, -60)], NADA, de_1502={"2024-09": 0.0, "2024-10": 0.0, "2025-09": 90.0, "2025-10": 90.0})
+    assert sale["da"] == [None, [0, 27], [0, 27]]
+
+
+def test_cada_mes_con_la_perdida_de_su_cosecha():
+    """Barranca manda 30 t de las 200 de cada mes. En setiembre pierde 40 %, en octubre nada: 12 de 400."""
+    cosechas = [{"lugar": "1502", "nombre": "Barranca", "cosecha": m, "da": [_caso(0.0), _caso(0.0), _entre(-x, -x)]} for m, x in (("2027-09", 40), ("2027-10", 0))]
+    assert a.arma(_toneladas(), cosechas, ENERO)["lima"]["da"][2] == [3, 3]
+    assert a.arma(_toneladas(de_1502={"2023-09": 10.0, "2023-10": 50.0}), cosechas, ENERO)["lima"]["da"][2] == [1, 3], "las 50 de octubre no pierden"
+    octubre = [{**c, "da": x["da"]} for c, x in zip(cosechas, reversed(cosechas), strict=True)]
+    assert a.arma(_toneladas(de_1502={"2023-09": 10.0, "2023-10": 50.0}), octubre, ENERO)["lima"]["da"][2] == [3, 5], "y si la que pierde es la de octubre, sí"
+
+
+def test_si_solo_pierde_un_lugar_que_el_mercado_no_nombra_no_se_pone_un_cero():
+    """Un [0, 0] diría que en Lima no falta nada. De Islay no se sabe cuánto llega."""
+    sale = _lima([_caso(0.0), _caso(0.0), _entre(-20, -60)], [_caso(0.0), _entre(-20, -60), _entre(-20, -60)], lugares=("1502", "0407"))
+    assert sale["da"] == [None, None, [3, 9]]
+
+
 def test_si_falta_una_temporada_o_no_viene_ninguna_cosecha_no_se_dice():
     """Con tres años no se completa la cuenta con uno a medias: no sale."""
     faltan = {lugar: {m: t for m, t in por_mes.items() if m != "2023-10"} for lugar, por_mes in _toneladas().items()}

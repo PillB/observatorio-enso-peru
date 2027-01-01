@@ -89,10 +89,20 @@ const sonSusLugares = ({ lugares, sinPerder, sinNombrar }, cosechas) => unicos(l
   && lugares.every((x) => pierdeAlgo(x.nombre, cosechas)) && !sinPerder.some((n) => pierdeAlgo(n, cosechas))
   && [...lugares.map((x) => x.nombre), ...sinPerder, ...sinNombrar].sort().join() === [...new Set(cosechas.map((c) => c.nombre))].sort().join();
 const esAbasto = (a, { cosechas }, hoy) => a === undefined || (a.temporadas?.length > 0 && a.temporadas.every((t) => esTemporada(t, cosechas, hoy)) && cuadraAbasto(a) && sonSusLugares(a, cosechas));
+/** ``lima``: por caso, de cada 100 kg que entran en los meses de esas cosechas, entre cuántos y cuántos faltarían. Nunca más de lo que sale de esos lugares; ``null`` si ninguno de los que el mercado nombra pierde. */
+const esFalta = (v, tope) => v?.length === 2 && v.every(Number.isInteger) && ordenados([0, ...v, tope]);
+const pierdenEn = ({ cosechas, abasto }, i) => cosechas.some((c) => c.da[i].mas !== 0 && !abasto.sinNombrar.includes(c.nombre));
+const esLima = (x, k) => x === undefined || (Boolean(k.abasto) && x.meses?.join() === [...new Set(k.cosechas.map((c) => c.cosecha))].sort().join() && x.da?.length === TRES.length
+  && TRES.every((i) => (pierdenEn(k, i) ? esFalta(x.da[i], Math.ceil(Math.max(...k.abasto.pct))) : x.da[i] === null)));
+/** ``frescas``: las provincias que mandan ese alimento a Lima, no están en ``lugares`` y se miden lejos del límite. ``sinDecir``: las demás que lo mandan, por su nombre. Un documento de antes no las trae. */
+const esFresca = (x, l) => /^\d{4}$/.test(x.lugar) && Boolean(x.nombre) && num(x.valor) && x.valor < l.limite - ERROR;
+const sonFrescas = (l) => (l.frescas === undefined && l.sinDecir === undefined)
+  || (num(l.limite) && [l.frescas, l.sinDecir].every(Array.isArray) && l.frescas.every((x) => esFresca(x, l)) && l.sinDecir.every(Boolean) && unicos([...l.lugares.map((x) => x.nombre), ...l.frescas.map((x) => x.nombre), ...l.sinDecir]));
 function contexto(l, doc, donde) {
   const k = l.casos;
   exige(sonAnos(k.anos, l), 'K13', `${donde}: los meses de aquellos años están incompletos, o el mes en que se separan no sale de ellos`);
   exige(esAbasto(k.abasto, k, enLima(doc.generado)), 'K13', `${donde}: lo que llega a Lima de esos lugares no es de los meses de sus cosechas, no ha terminado o no suma`);
+  exige(esLima(k.lima, k), 'K13', `${donde}: lo que faltaría en Lima no es de esos meses, no va de menos a más o pasa de lo que esos lugares mandan`);
 }
 function casos(l, doc) {
   const k = l.casos, donde = `los tres casos de «${l.regla}»`;
@@ -112,6 +122,7 @@ export function limite(l, doc) {
   exige(l.lugares.length === 0 || deEstosDias(l, doc), 'K13', `${donde} no dice de quién es la temperatura, o es de hace más de dos semanas`);
   exige(conHistoria(l), 'K13', `${donde}: las semanas de atrás no son seguidas, o la última no es la de hoy`);
   exige(l.pierde === null ? l.cosechas.length === 0 : esPerdida(l.pierde) && l.pierde.por, 'K13', `${donde} trae cosechas sin una pérdida que se sostenga, o su rango en desorden`);
+  exige(sonFrescas(l), 'K13', `${donde}: una provincia que dice estar fresca está cerca del límite, o sale dos veces`);
   cosechasDe(l, donde);
   if (l.casos !== undefined) casos(l, doc);
 }

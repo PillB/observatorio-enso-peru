@@ -123,6 +123,15 @@ def test_el_tomate_de_ica_pasa_y_su_papa_no_cuenta(carpeta):
     assert (papa["estado"], papa["cuenta"], papa["enEtapa"]) == ("pasa", False, 0.0)
 
 
+def test_las_provincias_frescas_que_mandan_a_lima_se_dicen_y_las_de_campos_tibios_y_frios_no(carpeta):
+    """Huancayo pone dos de cada tres kilos de zanahoria y el límite le queda lejos. La papa de Huánuco va de un valle tibio a la sierra alta: su promedio está fresco y no se dice."""
+    limites = pantalla.arma(carpeta, JUEVES)
+    papa, zanahoria = (_de(limites, r) for r in ("papa-noche", "zanahoria-calor"))
+    assert {"Huancayo", "Tarma", "Huamanga"} <= {x["nombre"] for x in papa["frescas"]} and papa["sinDecir"] == ["Huánuco", "Ambo"]
+    assert _donde(papa["frescas"], "1201")["valor"] == pytest.approx(8.1, abs=0.11) and _donde(zanahoria["frescas"], "1201")["valor"] < zanahoria["limite"] - 5
+    assert [x["regla"] for x in limites if "frescas" in x] == ["papa-noche", "tomate-cuajado", "zanahoria-calor", "cebolla-bulbo"], "las que mandan limón ya están en su regla"
+
+
 def _sin_semanas(carpeta, tmp_path, quita):
     """La misma carpeta, sin las filas de las que ``quita`` dice que sí."""
     shutil.copytree(carpeta, tmp_path, dirs_exist_ok=True)
@@ -327,6 +336,13 @@ def test_en_cada_corte_se_dice_cuanto_llega_a_lima_de_esos_valles(once_anios):
         tres = _de(lista, "papa-noche")["casos"]
         assert tres["abasto"]["pct"] == [30] * 4 and max(m for t in tres["abasto"]["temporadas"] for m in t) < f"{corte:%Y-%m}", corte
         assert {m[5:] for t in tres["abasto"]["temporadas"] for m in t} == {x["cosecha"][5:] for x in tres["cosechas"]}, corte
+
+
+def test_lo_que_faltaria_en_lima_va_con_los_tres_casos(once_anios):
+    """Lo que revisa la página está en ``cadenas-documento.test.mjs``. Aquí, que salga siempre, de los mismos meses, y que en algún corte no sea un cero."""
+    de = [_de(lista, "papa-noche")["casos"] for lista in once_anios.values()]
+    assert all(x["lima"]["meses"] == sorted({c["cosecha"] for c in x["cosechas"]}) and "lima" not in x["abasto"] for x in de)
+    assert max(x["lima"]["da"][2][1] for x in de) > 5
 
 
 def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):

@@ -217,7 +217,7 @@ def _cuatro(ultima: date) -> list[date]:
     return [ultima - i * SEMANA for i in range(SEMANAS)]
 
 
-def _promedio(x: Mapping[date, float], ultima: date) -> float | None:
+def promedio(x: Mapping[date, float], ultima: date) -> float | None:
     """De las cuatro semanas que terminan en esa. Con una que falte no hay promedio: serían tres que dicen ser cuatro."""
     valores = [x.get(d) for d in _cuatro(ultima)]
     return None if None in valores else fmean(valores)
@@ -226,7 +226,7 @@ def _promedio(x: Mapping[date, float], ultima: date) -> float | None:
 def tiene(t: Semanal, r: Regla, lugar: str, ultima: date) -> bool:
     """¿Están esa semana y las tres de antes? Sin una no hay promedio que mostrar."""
     serie = next(filter(None, (t.get((r.variable, campos, lugar)) for campos in campos_de(r, lugar))), {})
-    return _promedio(serie, ultima) is not None
+    return promedio(serie, ultima) is not None
 
 
 def _lo_usual(normal: Mapping[int, float], ultima: date) -> float:
@@ -237,7 +237,7 @@ def historia(t: Semanal, normales: Usuales, r: Regla, lugar: str, semanas: Itera
     """Lo mismo que ``valor`` y ``usual`` de hoy, en cada semana de la lista (sus lunes). Donde falta una de las cuatro, ``None``."""
     campos, x = serie_de(t, r, lugar)
     normal, semanas = normales[r.variable, campos, lugar], list(semanas)
-    return ([None if (v := _promedio(x, d)) is None else round(v, 1) for d in semanas], [round(_lo_usual(normal, d), 1) for d in semanas])
+    return ([None if (v := promedio(x, d)) is None else round(v, 1) for d in semanas], [round(_lo_usual(normal, d), 1) for d in semanas])
 
 
 def etapas(r: Regla, siembra: Siembras, lugar: str, semanas: Iterable[date]) -> list[float | None]:
@@ -249,7 +249,7 @@ def etapas(r: Regla, siembra: Siembras, lugar: str, semanas: Iterable[date]) -> 
 def _ahora(t: Semanal, normales: Usuales, siembra: Siembras, r: Regla, lugar: str) -> Ahora:
     campos, x = serie_de(t, r, lugar)
     ultima = max(x)
-    if (valor := _promedio(x, ultima)) is None:
+    if (valor := promedio(x, ultima)) is None:
         raise ValueError(f"{r.regla}, {lugar}: faltan las semanas {', '.join(d.isoformat() for d in _cuatro(ultima) if d not in x)}")
     lo_usual = _lo_usual(normales[r.variable, campos, lugar], ultima)
     sobre, [cuantos] = valor - r.limite, etapas(r, siembra, lugar, [ultima])

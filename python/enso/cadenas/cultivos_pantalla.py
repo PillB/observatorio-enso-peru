@@ -17,6 +17,7 @@ from typing import Iterable, Iterator, Mapping, NamedTuple, Sequence
 from enso.cadenas import cultivos_abasto as abasto
 from enso.cadenas import cultivos_casos as casos
 from enso.cadenas import cultivos_diario as diario
+from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
 from enso.cadenas.calor import FUENTE
 from enso.cadenas.cultivos_siembras import siguiente
@@ -114,7 +115,14 @@ def _con_abasto(carpeta: Path, tres: dict, alimento: str, corte: date) -> dict:
     if not (tres.get("cosechas") and (carpeta / abasto.ORIGEN).exists()):
         return tres
     dice = abasto.arma(abasto.lee(carpeta, alimento), tres["cosechas"], corte)
-    return {**tres, "abasto": dice} if dice else tres
+    return {**tres, "lima": dice.pop("lima"), "abasto": dice} if dice else tres
+
+
+def _frescas(x: Leido, r: lim.Regla, ultimo: date, candidatas: Mapping[str, list[fres.Candidata]], nombres: Mapping[str, str]) -> dict:
+    """Solo de una regla con un límite que se mide cada semana y de un alimento cuyo origen dice el mercado."""
+    if r.regla not in candidatas:
+        return {}
+    return fres.arma(r, candidatas[r.regla], x.semanal, [ultimo - i * lim.SEMANA for i in reversed(range(ATRAS))], nombres)
 
 
 def al_dia(x: Leido, rs: Sequence[lim.Regla]) -> tuple[date, list[lim.Regla], list[str]]:
@@ -148,12 +156,12 @@ def arma_con_los_que_hay(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) ->
         raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
     ultimo, reglas, callan = al_dia(x, lim.reglas(ruta))
     x = _hasta(x, ultimo)
-    antes = casos.lee()
+    antes, candidatas = casos.lee(), fres.lee(diario.FIJOS / fres.TABLA)
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
     for texto, r in zip(textos, reglas, strict=True):
         regla = _regla(texto, r)
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
         tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
-        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **({"casos": _con_abasto(carpeta, tres, r.alimento, corte)} if tres else {})})
+        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **_frescas(x, r, ultimo, candidatas, nombres), **({"casos": _con_abasto(carpeta, tres, r.alimento, corte)} if tres else {})})
     return salen, [nombres[lugar] for lugar in callan]
