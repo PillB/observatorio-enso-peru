@@ -119,6 +119,16 @@ def lado(vista: Vista, serie: str, lugar: str, con_mayor: bool) -> Lado:
     return Lado(np.stack(rasgos, -1) / dia[:, None], semana, dia, movimiento(c.dia))
 
 
+def _listo(a: Lado) -> bool:
+    return bool(np.isfinite(a.x[-1]).all() and np.isfinite(a.mueve[-1]))
+
+
+def falta(vista: Vista, serie: str, lugar: str) -> str:
+    """Por qué ese alimento no se puede pronosticar hoy, o vacío: hace falta su precio en el puesto y el mayorista, de las dos últimas semanas."""
+    motivo = vista.atraso(serie, lugar) or vista.atraso(serie.replace(CONSUMO, MAYOR), lugar)
+    return motivo or ("" if _listo(lado(vista, serie, lugar, True)) else f"la última semana no tiene los dos precios de {serie}")
+
+
 def medianas(x: np.ndarray, y: np.ndarray, vueltas: int = 60) -> np.ndarray:
     """Los pesos con menos error absoluto: una semana desbocada no decide la velocidad de todas. Mínimos cuadrados repetidos, pesando menos lo que queda lejos."""
     peso = np.ones(len(y))
@@ -149,7 +159,7 @@ def _centro(x: np.ndarray, pesos: np.ndarray) -> np.ndarray:
 
 def _brecha(con_mayor: bool, vista: Vista, p: Pregunta) -> np.ndarray:
     lados = [lado(vista, *o, con_mayor) for o in p.objetivos]
-    if mudos := [o[0] for o, a in zip(p.objetivos, lados) if not (np.isfinite(a.x[-1]).all() and np.isfinite(a.mueve[-1]))]:
+    if mudos := [o[0] for o, a in zip(p.objetivos, lados) if not _listo(a)]:
         raise DatosNoSirven(f"la última semana no tiene los dos precios de {', '.join(mudos)}")
     return np.stack([_un_horizonte(lados, h, p.niveles) for h in p.horizontes], axis=1)
 

@@ -5,6 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { enlace } from '../piezas.js';
 import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
+import { MAPA } from './mapa-de.js';
 import { cien, comparado, CONTRA_SU_DIA, delDia, SD, segunda, t, titular } from './origen-dice.js';
 import { aviso, enLeyenda, porOrigen, sigueLlegando } from './origen-caminos.js';
 import { contraSuDia, enSemana, salto } from './origen-modelo.js';
@@ -47,7 +48,7 @@ export function avisoDe({ cortes, vencidos, nombre, nodo }, manda, mas = '') {
   return html`<div class="cad-aviso${viejo ? ' cad-aviso-viejo' : manda ? ' cad-aviso-manda' : ''}">${viejo ? '' : SENAL}<div><h2>${titulo}</h2> ${sigue ? html`<p data-desde="1">${sigue}</p>` : ''} <p data-desde="1">${donde} ${otra} ${mas}</p></div></div>`;
 }
 export const clave = (x) => html`<span>${SENAL} ${enLeyenda(x)}</span>`;
-export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p data-desde="3">El camino de cada lugar a Lima es el más rápido en el mapa de carreteras.${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
+export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p data-desde="3">El camino de cada lugar a Lima es el más rápido en el mapa de carreteras (${MAPA}).${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
 
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
 
@@ -89,8 +90,9 @@ export function tubos(d, tomas, puesta, guias = []) {
 
 /** El precio del último día con lo usual de ese mismo día: el de la semana, al lado, contradecía a la cifra grande cuando el precio saltó. */
 const delKilo = ({ reciente: r }, dice) => html`<b>${soles(r.valor)}</b><span>${r.variedad}, el kilo, ${fechaCorta(r.fecha)}</span>${dice ? html`<span><strong>${dice}</strong></span>` : ''}<span>hace cuatro semanas, ${soles(r.antes.valor)}</span>`;
-const precioDe = (nodo, fecha) => html`<p class="cad-precio" data-desde="1"><small>Precio al por mayor en Lima</small>${fecha === nodo.hoy.fecha && nodo.reciente ? delKilo(nodo, delDia(nodo)) : html`<b class="cad-solo">${comparado(nodo, fecha) || SD}</b><span>semana al ${fechaCorta(fecha)}</span>`}</p>`;
-export const llegada = (c, precio, fecha) => html`<button type="button" class="cad-entra" data-toma=""><small>Entró a Lima</small><b>${t(c.hay)}</b><span class="cad-usuales">de ${t(c.usual)} usuales</span><span class="cad-cambio">${cien(c.cambio)}</span>${oculto('. Ver sus semanas')}</button>${precioDe(precio, fecha)}`;
+/** ``mas``: lo que va debajo del precio de hoy. */
+const precioDe = (nodo, fecha, mas) => html`<p class="cad-precio" data-desde="1"><small>Precio al por mayor en Lima</small>${fecha === nodo.hoy.fecha && nodo.reciente ? delKilo(nodo, delDia(nodo)) : html`<b class="cad-solo">${comparado(nodo, fecha) || SD}</b><span>semana al ${fechaCorta(fecha)}</span>`}${mas}</p>`;
+export const llegada = (c, precio, fecha, mas = '') => html`<button type="button" class="cad-entra" data-toma=""><small>Entró a Lima</small><b>${t(c.hay)}</b><span class="cad-usuales">de ${t(c.usual)} usuales</span><span class="cad-cambio">${cien(c.cambio)}</span>${oculto('. Ver sus semanas')}</button>${precioDe(precio, fecha, mas)}`;
 const EN = { '°C de mínima': (v) => `${v.toLocaleString('es')}\u00a0°C`, 'soles por galón': (v) => `${soles(v)} el galón`, cortes: fmtNumber };
 const conUnidad = (x, v) => (EN[x.unidad] ?? ((y) => `${fmtNumber(y)} ${x.unidad}`))(v);
 /** Un nodo por semanas se fecha por su semana; uno que se cuenta cada día, por su día. */

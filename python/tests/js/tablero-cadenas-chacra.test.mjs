@@ -102,7 +102,7 @@ test('la papa dice qué papa es y cuánto rinde según estudios, por hectárea y
 test('donde no se pasa del límite no se dice cuánto rinde: puede haber bajado por otra causa', () => {
   const van = { ...PAPA, cosechas: [...PAPA.cosechas, { ...cosecha('0401', 'Arequipa', '2026-08', '2027-01', 20, 9, 0, 0) }, { ...cosecha('1508', 'Huaura', '2026-08', '2027-01', 20, 15.4, -2, -5) }], lugares: [...PAPA.lugares.map((x) => ({ ...x, altura: 'costa' })), { ...sitio('1508', 'Huaura', 14, 12, 15), altura: 'costa y sierra' }] };
   const h = pagina(estado('papa', {}, [van]), P), lee = (x) => sinMarcas(fila(h, x));
-  assert.match(lee('Arequipa'), / no pasa de 15 °C/); assert.match(lee('Huaura'), /región Lima, valle y sierra .* al borde de 15 °C/); assert.doesNotMatch(lee('Barranca'), /sierra/);
+  assert.match(lee('Arequipa'), / no pasa de 15 °C/); assert.match(lee('Arequipa'), /Provincia de Arequipa/); assert.doesNotMatch(lee('Huaura'), /Provincia de/); assert.match(lee('Huaura'), /región Lima, valle y sierra .* al borde de 15 °C/); assert.doesNotMatch(lee('Barranca'), /sierra/);
   for (const x of ['Arequipa', 'Huaura']) { assert.doesNotMatch(fila(h, x), /cha-tubo|% menos|hectárea rinde/); assert.doesNotMatch(lee(x), /de siempre/); }
   assert.doesNotMatch(fila(h, 'Ica'), /cha-tubo|no pasa/); // en enero ahí casi no se cosecha
   assert.match(sinMarcas(h), /Arequipa 9 °C 13 °C 15 °C −6 no pasa de 15 °C/); assert.match(sinMarcas(h), /Ica 16 °C 13 °C 15 °C \+1 casi no se cosecha/);

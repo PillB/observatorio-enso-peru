@@ -12,6 +12,7 @@ siguen, con su rango. Se contestan siempre dos cosas:
 2. ¿Sirven de algo los otros indicadores (toneladas, lluvia, caminos, diésel), o basta la historia del precio?
 
 El precio en el puesto del mercado es otra pregunta, con su propio diseño: [pronostico-consumo.md](pronostico-consumo.md).
+Y en qué departamentos subiría más lo básico, otra: [pronostico-canasta.md](pronostico-canasta.md).
 
 Es un problema de **predicción**. Que un dato ayude a pronosticar no dice que sea la causa: eso va en `efectos.md`.
 
@@ -60,10 +61,9 @@ que de verdad tengan historia desde 2019, las tres de «Con qué entran las caus
 común puede ser más complejo que uno por serie sin aprenderse el ruido ([Montero-Manso y Hyndman, 2021](https://arxiv.org/pdf/2008.00444)). Advertencia de los mismos autores: si las series se mueven
 juntas, la ventaja teórica se debilita, y aquí se mueven juntas.
 
-**La lluvia, con trampa a favor.** La versión final del satélite (IMERG) sale unos tres meses y medio después, y la rápida de aquellas semanas no está guardada.
-Se prueba primero la mejor lluvia que hay, la de estaciones (PISCO), como si se hubiera conocido a los dos días. Si ayuda, falta demostrarlo con lo que de
-verdad se sabía, y hasta entonces no se publica. Si no ayuda, se dirá «no se ve mejora» y no «la lluvia no sirve»: 104 lunes pueden no alcanzar para ver una
-ventaja que aparece en pocas semanas.
+**La lluvia, con trampa a favor.** La versión final del satélite (IMERG) sale unos tres meses y medio después, y la rápida de aquellas semanas no está guardada: se usa la final como si se hubiera conocido
+a los dos días, que es cuando hoy llega la rápida. Si ayuda, falta demostrarlo con lo que de verdad se sabía, y hasta entonces no se publica. Si no ayuda, se dirá «no se ve mejora» y no «la lluvia no sirve»: 104 lunes
+pueden no alcanzar para ver una ventaja que aparece en pocas semanas.
 
 **Los tres de referencia no se pueden elegir con 2022 y 2023**: se entrenaron con datos de esos años. Su nota se escribe con la palabra «contaminado» y no
 decide nada. Si uno va al examen, va elegido por estudios ajenos y solo cuenta en los lunes posteriores a su publicación.
@@ -76,18 +76,28 @@ Escrito el 1 de enero de 2027, **antes de poner una sola nota a un modelo** en e
 
 | Causa | Qué número entra, por alimento y semana | Desde cuándo se supone conocida |
 |---|---|---|
-| Lluvia en los campos | Milímetros por encima o por debajo de lo usual de esa semana del año (1998 a 2018), en las provincias que mandan 2 % o más, cada una con su parte de las toneladas de 2019 a 2021 (PISCO) | Dos días después de terminar la semana. Es a favor: en la práctica llega meses después |
+| Lluvia en los campos | Milímetros por encima o por debajo de lo usual de esa semana del año (1998 a 2018), en las provincias que mandan 2 % o más, cada una con su parte de las toneladas de 2019 a 2021 (satélite, IMERG) | Dos días después de terminar la semana, como hoy la versión rápida |
 | Caminos | Cierres totales nuevos, de lunes a sábado, en los departamentos que cruza la ruta usual de cada una de esas provincias, con la misma parte (Provías Nacional) | El día siguiente. No incluye las vías en concesión: ni la Panamericana ni la Carretera Central |
 | Diésel | El precio de Lima del último mes publicado (BCRP). No hay uno semanal antes de mayo de 2024 | Siete días después de terminar el mes |
 
 * Cada una entra como la última semana, la media de las 4 últimas y la de las 12 últimas, contra su propio año.
+* **El satélite y no las estaciones,** aunque las estaciones (PISCO) miden mejor: su archivo termina en diciembre de 2025 y no serviría un lunes de verdad. Lo que se paga: de las semanas más lluviosas según las estaciones, el
+  satélite marca también solo el 30 %, y en la costa central es donde peor anda. Por eso el mismo modelo corre aparte con las estaciones (`ESTACIONES`), solo para saber cuánto se pierde. No se juntan las dos en una serie. Lo
+  propuso la validación antes de la primera nota.
+* **Una causa que dejó de llegar detiene al modelo que la pide:** si en cuatro semanas no hay nada, no contesta y cuenta como falla. Vacía pasaría por «llovió lo de siempre», y diríamos que no ayuda cuando no estaba.
 * **Los bloqueos de la Defensoría no entran:** se publican unos 13 días después de terminar el mes. Para avisar llegan tarde.
-* **«PIC» solo se compara con «PI» del mismo modelo.** La diferencia es lo que aportan las tres causas juntas. Se informa con su intervalo, gane quien gane.
-* **Solo en las toneladas, y en los tres juegos, entra el calendario:** cuántos feriados tiene la semana que se pronostica y si trae Navidad o Año Nuevo. Se conoce con años de anticipación, así que no es
-  una causa que adivinar. Es el trato a propósito del fin de año que pidió la validación.
+* **«PIC» solo se compara con «PI» del mismo modelo.** La diferencia es lo que aportan las tres causas juntas. Hay una por familia, y elegir después daría varias
+  oportunidades: **la respuesta es la de la familia que vaya al examen**. Las otras se informan.
+* **Solo en las toneladas, y en los tres juegos, entra el calendario:** cuántos feriados tiene la semana que se pronostica y si trae Navidad o Año Nuevo. Se sabe más de cuatro semanas antes, así que
+  no es una causa que adivinar. Es el trato a propósito del fin de año que pidió la validación.
 * **En las toneladas el ancho se corrige por alimento** (`+propio`), con el mismo paso de 0,10: la zanahoria tenía el rango demasiado ancho porque compartía el de los otros. Lo que se paga: cada ancho aprende de la
   quinta parte de los casos y se mueve más al azar.
+* **Un cambio antes de ver ninguna nota:** en la primera corrida `var` no contestó 14 de 130 lunes en los precios y 100 en las toneladas. Recortadas a los días que se conocen un lunes, casi la mitad de las semanas
+  del limón no llega al mínimo. Ahora mira enteras las toneladas de las semanas ya terminadas, y si de la última se sabe muy poco, parte de la anterior. El `var` del puesto sigue como se firmó.
 * `var` no ve el calendario: solo admite lo que pasa cada semana. En las toneladas corre con esa desventaja, y se dice.
+* **Los que vienen entrenados** (`pronostico_previos.py`): Toto 2.0 en su versión de 313 millones, la mayor que corre sin tarjeta gráfica en un segundo, y los Chronos reciben lo mismo que `var`, los cinco alimentos juntos. Chronos
+  acepta los feriados de las semanas que vienen; Toto, no. Toto no da el 5 ni el 95 %: se completan como en una normal. TabPFN recibe los rasgos de los árboles. Versiones exactas, en `PESOS`.
+* **`tirex-2` y `timesfm-2.5` no se corren.** Como `chronos-2`, vieron series públicas de esos años y no pueden elegirse: uno de los tres basta de referencia.
 * **Cuántos pasan:** dos al examen de los precios y uno al de las toneladas. En cada pregunta, el de menos pérdida entre los que cumplen sus rangos; el segundo de los precios, el mejor de otra familia.
 
 **Lo que esperamos, para no acomodarlo después.** En los precios, poco: unos puntos menos que `ultimo-dia`, y nada claro por las causas. En las toneladas, que el calendario ayude en las semanas de feriado y
@@ -205,6 +215,8 @@ python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 20
 * **Si falta un archivo o una biblioteca, o un archivo está roto,** se niega entero y se intenta otra vez en la ronda que sigue. Desde las seis de la tarde del lunes ya no espera: sella las que pueden y dice en `calla` por qué
   falta la otra. Lo que se paga: una falla nuestra en una atrasa a las tres unas horas; a cambio, no se pierde su semana.
 * **Si a una pregunta le faltan los precios de la semana que terminó,** las otras salen sin esperarla. Esperar no sirve: un precio que se ve por primera vez el lunes ya no cuenta para ese lunes.
+* **Si falta solo un alimento,** callan él y nadie más, y `calla` lo dice con su nombre (`precio-mayor.limon`). Del puesto también calla si falta su precio mayorista, que el modelo mira. Una regla que no responde y no va a la pantalla
+  falta ella sola; si es la de la pantalla, calla la pregunta.
 * **Pasó con los puestos en tres de los cuatro últimos eneros.** Entre el 31 de diciembre de 2022 y el 22 de enero de 2023 solo hay precio de dos días; del 28 de diciembre de 2024 al 14 de enero de 2025 y del 1 al 20 de enero de
   2026, de ninguno. En 2024 y de 2020 a 2022 no pasó. En la pantalla sigue una semana más lo que se dijo el lunes anterior, si su firma es la misma: son cuatro semanas y no hay un precio nuevo que lo cambie. Después, nada, hasta que vuelvan los precios.
 * **Con qué firma:** la de `firma.json`, que `firma_viva.py` renueva, baja o retira antes de cada sello. De la pregunta que no esté ahí, la que viene con el código, que vence sola. Con el archivo roto se espera igual, y al final se sella sin

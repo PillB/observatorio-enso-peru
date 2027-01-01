@@ -15,8 +15,9 @@ from enso.cadenas import pronostico_bases as bases  # noqa: E402
 from enso.cadenas import pronostico_causas as causas  # noqa: E402
 from enso.cadenas import pronostico_rango as rango  # noqa: E402
 from enso.cadenas.pronostico_lineal import lineal  # noqa: E402
-from enso.cadenas.pronostico_panel import Tabla  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla  # noqa: E402
 from enso.cadenas.pronostico_rasgos import filas  # noqa: E402
+from enso.cadenas.pronostico_var import var  # noqa: E402
 
 UN_DIA, SEMANA = timedelta(days=1), timedelta(weeks=1)
 COLUMNAS = ["serie", "lugar", "fecha", "valor", "publicado"]
@@ -46,7 +47,7 @@ def test_de_donde_viene_se_sabe_con_2019_a_2021_y_sin_las_provincias_que_mandan_
 def _llueve(carpeta, cuanto):
     """Cada semana de 1998 a 2022 con la lluvia que diga ``cuanto(provincia, lunes)``."""
     lunes = [date(1998, 1, 5) + n * SEMANA for n in range(1300)]
-    _guarda(carpeta / causas.LLUVIA, [("lluvia.total.pisco", p, d, cuanto(p, d), date(2026, 11, 14)) for p in ("1201", "1001") for d in lunes])
+    _guarda(carpeta / causas.LLUVIAS[causas.LLUVIA], [("lluvia.total.pisco", p, d, cuanto(p, d), date(2026, 11, 14)) for p in ("1201", "1001") for d in lunes])
 
 
 def test_la_fila_de_una_semana_lleva_la_lluvia_de_la_anterior_contra_lo_usual(tmp_path):
@@ -69,9 +70,9 @@ def test_la_lluvia_de_cada_anio_en_su_epoca_no_es_novedad(tmp_path):
 
 def test_una_semana_sin_la_lluvia_de_una_provincia_no_lleva_numero(tmp_path):
     _llueve(tmp_path, lambda p, d: 10)
-    with gzip.open(tmp_path / causas.LLUVIA, "rt", encoding="utf-8") as f:
+    with gzip.open(tmp_path / causas.LLUVIAS[causas.LLUVIA], "rt", encoding="utf-8") as f:
         todas = [x for x in csv.reader(f) if x[1:3] != ["1001", "2022-03-07"]][1:]
-    _guarda(tmp_path / causas.LLUVIA, todas)
+    _guarda(tmp_path / causas.LLUVIAS[causas.LLUVIA], todas)
     hay = {f[2] for f in causas.lluvia(tmp_path, {"papa": {"1201": 0.25, "1001": 0.75}})}
     assert date(2022, 3, 14) not in hay and {date(2022, 3, 7), date(2022, 3, 21)} <= hay
 
@@ -143,10 +144,21 @@ def test_lo_que_llueve_despues_no_cambia_el_pronostico():
     assert np.array_equal(uno, dos)
 
 
-def test_un_alimento_sin_lluvia_conocida_lleva_el_rasgo_vacio_y_los_demas_no():
-    f = filas(Tabla([x for x in _mercado() if x[:2] != ("causa.lluvia", "papa")]).vista(date(2022, 9, 5)), TONELADAS, "PIC", LLUVIA)
-    llovio = f.x[:, -1, 0, f.nombres.index("causa.lluvia-1")]
-    assert np.isnan(llovio[0]) and np.isfinite(llovio[1:]).all()
+def test_a_uno_de_los_alimentos_que_ensenan_le_puede_faltar_la_lluvia_y_va_vacia():
+    f = filas(Tabla([x for x in _mercado() if x[:2] != ("causa.lluvia", "otro-3")]).vista(date(2022, 9, 5)), TONELADAS, "PIC", LLUVIA)
+    llovio = dict(zip(f.alimentos, f.x[:, -1, 0, f.nombres.index("causa.lluvia-1")]))
+    assert np.isnan(llovio.pop("otro-3")) and np.isfinite([*llovio.values()]).all()
+
+
+@pytest.mark.parametrize("modelo", [lineal, var])
+def test_si_la_lluvia_dejo_de_llegar_el_modelo_que_la_pide_no_contesta(modelo):
+    """Con tres semanas de atraso, sí. Con cuatro, no: una lluvia vacía pasaría por «llovió lo de siempre»."""
+    lunes = date(2022, 9, 5)
+    def hasta(semanas):
+        return Tabla([x for x in _mercado() if x[:2] != ("causa.lluvia", "limon") or x[2] < lunes - semanas * SEMANA]).vista(lunes)
+    assert np.isfinite(modelo("PIC", LLUVIA)(hasta(3), TONELADAS)).all() and np.isfinite(modelo("PI")(hasta(4), TONELADAS)).all()
+    with pytest.raises(DatosNoSirven, match="de «causa.lluvia» para ingreso.limon no hay nada en las últimas 4 semanas"):
+        modelo("PIC", LLUVIA)(hasta(4), TONELADAS)
 
 
 # --- Feriados --------------------------------------------------------------------------------------------------------------
@@ -193,6 +205,7 @@ def test_con_ancho_propio_el_que_sobra_se_angosta_y_el_que_falta_se_abre():
     junto, propio = rango.que_corrige(c, t), rango.que_corrige_lo_propio(c, t)
     papa, limon = _ultimo_ancho(propio) / _ultimo_ancho(c)
     assert papa < 0.5 and limon > 1.5
+    assert np.allclose(propio.cuantiles[0, 0], c.cuantiles[0, 0])  # el primer lunes, cada uno con el suyo, sin tocar
     juntos = _ultimo_ancho(junto) / _ultimo_ancho(c)
     assert juntos[0] == pytest.approx(juntos[1]) and propio.modelos == ["fijo+propio"]
 
@@ -209,3 +222,63 @@ def test_un_modelo_con_ancho_propio_se_mide_con_el_rival_con_ancho_propio(tmp_pa
     todo = banco.une(c, rango.que_corrige(c, t), rango.que_corrige_lo_propio(c, t))
     contra = {f.modelo: f.contra for f in banco.resultados(todo, t, "rival", banco.Registro(tmp_path, "prueba", "x", "y"))}
     assert (contra["fijo+propio"], contra["fijo+corrige"], contra["fijo"]) == ("rival+propio", "rival+corrige", "rival")
+
+
+# --- El que calla y el que sigue -------------------------------------------------------------------------------------------
+
+def _flojo_al_empezar_la_semana() -> list[tuple]:
+    """El lunes solo se sabe de lunes a miércoles. Antes esos días pesaban 24 % de la semana, menos que el mínimo; en el último año y medio, 36 %."""
+    azar, salen, primero = np.random.default_rng(4), [], date(2018, 12, 31)
+    for a in ("papa", "limon"):
+        for s in range(170):
+            total = 700 * np.exp(azar.normal(0, 0.1))
+            flojo = 0.08 if s < 90 else 0.12
+            for d, parte in enumerate([flojo] * 3 + [(1 - 3 * flojo) / 4] * 4):
+                dia = primero + (7 * s + d) * UN_DIA
+                salen.append((f"ingreso.{a}", "lima-mayor", dia, float(total * parte), dia + (2 if d < 3 else 5) * UN_DIA))
+    return salen
+
+
+def test_si_recortar_la_historia_la_deja_con_huecos_el_var_que_sigue_contesta_y_el_firmado_calla():
+    vista = Tabla(_flojo_al_empezar_la_semana()).vista(date(2022, 3, 7))
+    with pytest.raises(DatosNoSirven, match="tiene solo"):
+        var("P")(vista, TONELADAS)
+    q = var("P", sigue=True)(vista, TONELADAS)
+    assert (np.abs(q[..., list(TONELADAS.niveles).index(0.5)] / 700 - 1) < 0.15).all()
+
+
+def test_con_dos_semanas_de_atraso_tampoco_contesta_el_que_sigue():
+    lunes = date(2022, 9, 5)
+    def hasta(semanas):
+        return Tabla([f for f in _mercado() if f[2] < lunes - semanas * SEMANA]).vista(lunes)
+    assert np.isfinite(var("P", sigue=True)(hasta(1), TONELADAS)).all()
+    with pytest.raises(DatosNoSirven, match="hace 3 semanas"):
+        var("P", sigue=True)(hasta(2), TONELADAS)
+
+
+# --- La comparación --------------------------------------------------------------------------------------------------------
+
+def test_la_tabla_de_cinco_alimentos_ve_de_ellos_lo_mismo_que_la_grande():
+    grande, lunes = Tabla(_mercado()), date(2022, 9, 5)
+    chica = grande.solo_de(TONELADAS.objetivos)
+    assert chica.claves == sorted(TONELADAS.objetivos) and chica.vista(lunes).claves == chica.claves
+    for o in TONELADAS.objetivos:
+        assert np.array_equal(chica.vista(lunes).dias(*o), grande.vista(lunes).dias(*o), equal_nan=True) and np.array_equal(chica.verdad().de(*o), grande.verdad().de(*o), equal_nan=True)
+
+
+def test_la_junta_de_cada_juego_lleva_solo_los_que_corrieron_con_el():
+    pytest.importorskip("statsforecast")
+    from enso.cadenas import pronostico_rivales as rivales
+    sale = rivales.medias(["ultimo", "lineal-P", "lineal-PI", "var-PI", "lineal-PIC", "lineal-ESTACIONES"])
+    assert sale["junta-PI"] == ("lineal-PI", "var-PI", "promedio-4") and sale["junta-P"] == ("lineal-P", "promedio-4") and "red-PI" not in sale["junta-PIC"]
+
+
+def test_lo_que_aporta_una_causa_se_mide_contra_el_mismo_modelo_sin_ella():
+    """``lineal`` pierde la mitad con las causas y ``var`` lo mismo: cada uno contra sí mismo, aunque otro sea mejor."""
+    pytest.importorskip("statsforecast")
+    from enso.cadenas import pronostico_rivales as rivales
+    c, _ = _corrida(1.0, 1.0)
+    nombres, pierde = ["lineal-PI+propio", "lineal-PIC+propio", "var-PI+propio", "var-PIC+propio"], (2.0, 1.0, 0.5, 0.5)
+    notas = banco.Notas(*[np.multiply.outer(pierde, np.ones((len(c.origenes), 2, 4)))] * 5)
+    salen = {(a.modelo, a.con, a.sin): round(a.ventaja.valor, 9) for a in rivales.aportes(c._replace(modelos=nombres), notas)}
+    assert salen == {("lineal", "PIC", "PI"): 0.5, ("var", "PIC", "PI"): 0.0}

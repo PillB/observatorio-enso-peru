@@ -8,8 +8,8 @@ se publicó, porque de ahí salen los casos que le faltan. Con eso van la hora, 
 * falta un archivo o una biblioteca, o un archivo está roto: se intenta otra vez en la ronda que sigue, hasta las seis de la tarde del lunes;
 * el código tiene cambios sin guardar.
 
-Si una pregunta no puede responder con los datos que hay, sella las otras sin esperar y dice en ``calla`` por qué falta: un precio que llegue durante el lunes ya no
-cuenta para ese lunes. Pasó en enero de 2023, 2025 y 2026: hasta la tercera semana casi no hubo precios de los puestos. En la pantalla sigue una semana más lo que se
+Si una pregunta, un alimento o una regla no puede responder con los datos que hay, sella lo demás sin esperar y dice en ``calla`` por qué falta: un precio que llegue
+durante el lunes ya no cuenta para ese lunes. Pasó en enero de 2023, 2025 y 2026: hasta la tercera semana casi no hubo precios de los puestos. En la pantalla sigue una semana más lo que se
 dijo de ella el lunes anterior, si su firma es la misma.
 
 La hora la escribe esta máquina y no prueba nada: lo que la prueba es subir el archivo ese mismo día a GitHub, que guarda cuándo llegó.
@@ -38,7 +38,7 @@ from typing import Callable, Iterable, NamedTuple, Optional, TypeVar
 import numpy as np
 
 from .pronostico_banco import Corrida
-from .pronostico_cuestiones import CUESTIONES, corridas, tabla
+from .pronostico_cuestiones import CUESTIONES, corridas, faltan, tabla
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lunes_de
 from .pronostico_publica import NODO, arma, examenes, firmas_de, partida, prueba_de, reglas_de
@@ -136,18 +136,25 @@ class Semana(NamedTuple):
 
     respuestas: list[dict]
     pantalla: list[dict]
+    #: Lo que hoy no responde, con su motivo: un alimento (``precio-mayor.limon``) o una regla que no va a la pantalla (``precio-mayor:reciente+corrige``).
+    calla: dict[str, str]
 
 
 def nombres_de(grupo: str, lunes: date, firmas: Firmas = None) -> list[str]:
     return [*dict.fromkeys([*REGLAS[grupo], *reglas_de(prueba_de(grupo, lunes, firmas))])]
 
 
+def _corridas(t: Tabla, grupo: str, lunes: date, firmas: Firmas) -> Corrida:
+    return corridas(t, grupo, lunes, nombres_de(grupo, lunes, firmas), procesos=4, piden=reglas_de(prueba_de(grupo, lunes, firmas)))
+
+
 def responde(t: Tabla, grupo: str, c: Corrida, firmas: Firmas = None) -> Semana:
     """El último lunes de la corrida. En los precios, cada respuesta lleva cuánto se mueve ese alimento, como en la pantalla: por encima del freno nadie la vio."""
     lunes = c.origenes[-1]
-    vista, pantalla = t.vista(lunes), arma(t, grupo, c, prueba_de(grupo, lunes, firmas))
+    vista, pantalla, motivos = t.vista(lunes), arma(t, grupo, c, prueba_de(grupo, lunes, firmas)), {f.modelo: f.motivo for f in c.fallas if f.origen == lunes}
     mueve = [{"movido": p["movido"]} if "movido" in p else {} for p in pantalla]
-    return Semana([{"grupo": grupo, **r, **suyo} for regla in REGLAS[grupo] for r, suyo in zip(_de_una_regla(c, vista, regla), mueve)], pantalla)
+    respuestas = [{"grupo": grupo, **r, **suyo} for regla in REGLAS[grupo] if regla in c.modelos for r, suyo in zip(_de_una_regla(c, vista, regla), mueve)]
+    return Semana(respuestas, pantalla, {**faltan(vista, grupo), **{f"{grupo}:{r}": motivos[r] for r in REGLAS[grupo] if r not in c.modelos}})
 
 
 def por_grupo(grupos: Iterable[str], hace: Callable[[str], T], calla: dict[str, str], detienen: tuple[type[Exception], ...]) -> dict[str, T]:
@@ -182,13 +189,23 @@ def _sigue(p: dict, prueba: dict) -> bool:
     return bool(prueba["firma"]) and p["modelo"] in reglas_de(prueba) and p["nodo"].split("-")[1] not in prueba["sinFirma"]
 
 
+def _nodos(faltan: Iterable[str]) -> set[str]:
+    """De ``precio-mayor`` o ``precio-mayor.limon`` a ``precio`` o ``precio-limon``. Lo que no es una pregunta ni un alimento no está en la pantalla."""
+    return {"-".join([NODO[g][0], *alimento]) for g, *alimento in (f.split(".") for f in faltan) if g in NODO}
+
+
 def los_de_antes(anterior: Optional[dict], faltan: Iterable[str], lunes: date, firmas: Firmas) -> list[dict]:
-    """Lo que se dijo el lunes pasado de las preguntas que hoy callan: son cuatro semanas, y no hay un precio nuevo que lo cambie. Solo el lunes siguiente, y solo si
-    hoy vale la misma firma con el mismo examen."""
-    dijo, examen = (anterior or {}).get("pantalla", {"pronosticos": [], "examen": {}}), examenes(lunes, firmas)
-    pruebas = {NODO[g][0]: prueba_de(g, lunes, firmas) for g in faltan if g in NODO and examen[NODO[g][0]] == dijo["examen"].get(NODO[g][0])}
+    """Lo que se dijo el lunes pasado de las preguntas y los alimentos que hoy callan: son cuatro semanas, y no hay un precio nuevo que lo cambie. Solo el lunes
+    siguiente, y solo si hoy vale la misma firma con el mismo examen."""
+    dijo, examen, callan = (anterior or {}).get("pantalla", {"pronosticos": [], "examen": {}}), examenes(lunes, firmas), _nodos(faltan)
+    pruebas = {nodo: prueba_de(g, lunes, firmas) for g, (nodo, _) in NODO.items() if examen[nodo] == dijo["examen"].get(nodo)}
     corte = (lunes - timedelta(days=8)).isoformat()
-    return [p for p in dijo["pronosticos"] if p["corte"] == corte and (suya := pruebas.get(p["nodo"].split("-")[0])) and _sigue(p, suya)]
+
+    def queda(p: dict) -> bool:
+        pregunta = p["nodo"].split("-")[0]
+        return p["corte"] == corte and pregunta in pruebas and not callan.isdisjoint((pregunta, p["nodo"])) and _sigue(p, pruebas[pregunta])
+
+    return [p for p in dijo["pronosticos"] if queda(p)]
 
 
 def _semanas(carpeta: Path, lunes: date, firmas: Firmas, calla: dict[str, str], todos: bool) -> tuple[list[str], list[Semana]]:
@@ -196,10 +213,11 @@ def _semanas(carpeta: Path, lunes: date, firmas: Firmas, calla: dict[str, str], 
     tablas = por_grupo(REGLAS, lambda g: tabla(carpeta, g, Uso.PUBLICAR), calla, NO_PUDO if todos else ())
     for t in tablas.values():
         sin_empezar(lunes, t)
-    salen = por_grupo(tablas, lambda g: responde(tablas[g], g, corridas(tablas[g], g, lunes, nombres_de(g, lunes, firmas), procesos=4), firmas), calla,
+    salen = por_grupo(tablas, lambda g: responde(tablas[g], g, _corridas(tablas[g], g, lunes, firmas), firmas), calla,
                       DE_AQUI if todos else ())
     if not salen:
         raise DatosNoSirven(f"ninguna pregunta puede responder: {calla}")
+    calla.update({que: motivo for s in salen.values() for que, motivo in s.calla.items()})
     return [*tablas], [*salen.values()]
 
 

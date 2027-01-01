@@ -125,7 +125,7 @@
 [data-subpestana=cadenas] .cad-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; order: -1; }
 [data-subpestana=cadenas] .cad-botones .tb-btn { min-height: 44px; }
 [data-subpestana=cadenas] .cad-botones .cad-flecha { min-width: 44px; font-size: 1.3rem; line-height: 1; }
-[data-subpestana=cadenas] .cad-botones .cad-flecha[data-visita] { font-size: 0.95rem; white-space: nowrap; }
+[data-subpestana=cadenas] .cad-botones .cad-flecha:is([data-visita], [data-mes]) { font-size: 0.95rem; white-space: nowrap; }
 [data-subpestana=cadenas] .cad-regla { min-width: 0; }
 [data-subpestana=cadenas] .cad-meses { display: flex; font-size: 0.75rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-meses span { flex: 1 1 0; width: 0; white-space: nowrap; }
@@ -187,7 +187,7 @@
 [data-subpestana=cadenas][data-ancha] [data-cifra=fuera] .cad-entra { top: calc(var(--tronco-y) + var(--tronco-alto) + 4px); height: auto; color: var(--fg); }
 [data-subpestana=cadenas][data-ancha] .cad-tiempo { grid-template-columns: 18rem minmax(0, 1fr); gap: 0.3rem 1rem; }
 [data-subpestana=cadenas][data-ancha] .cad-botones { order: 0; flex-wrap: nowrap; }
-[data-subpestana=cadenas][data-ancha] .cad-botones .tb-btn { min-height: 34px; white-space: nowrap; padding: 0 0.6rem; }
+[data-subpestana=cadenas][data-ancha] .cad-botones .tb-btn { min-height: 34px; flex: none; white-space: nowrap; padding: 0 0.6rem; }
 [data-subpestana=cadenas][data-ancha] .cad-botones .tb-btn:not(.cad-flecha) { font-size: 0.88rem; }
 [data-subpestana=cadenas][data-ancha] .cad-botones .cad-flecha { min-width: 34px; }
 [data-subpestana=cadenas][data-ancha] .cad-tiempo .cad-tira { height: clamp(2.3rem, 5.2vh, 5rem); }
@@ -228,12 +228,13 @@
 [data-subpestana=cadenas] .pue-puesto small { display: block; font-size: 0.75rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .pue-toldo { flex: none; width: 1.7rem; height: 1.56rem; }
 [data-subpestana=cadenas] .pue-viene { grid-area: 2 / 3; min-width: 0; padding-right: 3.6rem; color: var(--fg-2); }
-[data-subpestana=cadenas] .pue-suele { padding-right: 0; font-size: 0.8rem; }
 [data-subpestana=cadenas] .pue-clave { color: var(--fg); padding-bottom: 0.3rem; }
 [data-subpestana=cadenas] .pue-abanico { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .pue-abanico text { fill: var(--fg); font-size: 0.8rem; font-weight: 600; }
 /* Con la letra al doble en un teléfono, todo en una columna: nada se corta ni sale de la pantalla. */
 [data-subpestana=cadenas][data-angosta] :is(.pue-filas, .pue-sin-viene) .pue-fila { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+[data-subpestana=cadenas][data-angosta] .cad-lima { flex-direction: column; }
+[data-subpestana=cadenas][data-angosta] .cad-entra { align-items: flex-start; text-align: left; }
 [data-subpestana=cadenas][data-angosta] .pue-cabeza { display: none; }
 [data-subpestana=cadenas][data-angosta] .pue-fila > * { grid-area: auto; }
 [data-subpestana=cadenas][data-angosta] .pue-mayor { padding-left: 0; }
@@ -249,6 +250,8 @@
 [data-subpestana=cadenas] .pue-caja { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.5; }
 [data-subpestana=cadenas] .pue-tela { fill: var(--bg-elev); stroke: var(--brand); stroke-width: 1.2; }
 [data-subpestana=cadenas] .pue-raya { fill: var(--brand); }
+[data-subpestana=cadenas]:not([data-ancha]) .pue-viene small { display: none; } /* en un teléfono está justo abajo, y aquí no cabe */
+[data-subpestana=cadenas] .pue-viene small { color: var(--fg-2); font-size: 0.8rem; line-height: 1.25; }
 [data-subpestana=cadenas] .pue-c-sube { background: var(--pue-sube); }
 [data-subpestana=cadenas] .pue-c-baja { background: var(--pue-baja); }
 [data-subpestana=cadenas] .pue-c-viene { background: color-mix(in srgb, var(--pue-sube) 28%, transparent); }
@@ -284,10 +287,28 @@
 [data-subpestana=cadenas][data-ancha] .pue-viene { grid-area: 1 / 5; }
 [data-subpestana=cadenas][data-ancha] .pue-pie { grid-template-columns: 14rem minmax(0, 1fr); }
 [data-subpestana=cadenas][data-ancha] .pue-pie .cad-botones { grid-area: 2 / 1; align-self: start; }
+[data-subpestana=cadenas][data-ancha] .pue-pie .cad-botones { gap: 0.3rem; }
+[data-subpestana=cadenas][data-ancha] .pue-pie .cad-botones .tb-btn { min-width: 28px; padding: 0 0.4rem; }
+[data-subpestana=cadenas][data-ancha] .cha-pie .cad-botones { flex-wrap: wrap; }
 [data-subpestana=cadenas][data-ancha] .pue-lineas { display: contents; }
 [data-subpestana=cadenas][data-ancha] .pue-rotulo { grid-area: 1 / 1; flex-direction: column; }
 [data-subpestana=cadenas][data-ancha] .pue-cuadro { grid-area: 1 / 2 / 3; }
-@media (forced-colors: active) { [data-subpestana=cadenas] :is(.via-panel svg, .cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
+/* El precio al por mayor subió de golpe: diez hilos que salen juntos y se abren, con los colores de los tubos de esta vista. */
+[data-subpestana=cadenas] .cad-al-alza { align-self: start; text-align: left; line-height: 1.25; }
+[data-subpestana=cadenas] .alz { min-width: 0; padding-top: 0.6rem; border-top: 1px solid var(--line, var(--cad-vidrio)); }
+[data-subpestana=cadenas] .alz-espera { visibility: hidden; }
+[data-subpestana=cadenas] .alz-titulo { margin: 0; line-height: 1.3; }
+[data-subpestana=cadenas] .alz-casos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.2rem 1rem; }
+[data-subpestana=cadenas] .alz-rotulo { margin: 0.25rem 0 0; font-size: 0.82rem; font-weight: 600; color: var(--fg-2); }
+[data-subpestana=cadenas] .alz-dibujo { display: block; width: 100%; height: 4.9rem; margin: 0.2rem 0; overflow: visible; }
+[data-subpestana=cadenas] .alz-sube { fill: var(--pue-sube); }
+[data-subpestana=cadenas] .alz-baja { fill: var(--pue-baja); }
+[data-subpestana=cadenas] .alz-igual { fill: var(--cad-vidrio); fill-opacity: 0.5; }
+[data-subpestana=cadenas] .alz-cifra { fill: var(--fg); font-size: 0.82rem; font-weight: 600; }
+[data-subpestana=cadenas] .alz-frase { margin: 0.25rem 0 0; font-size: 0.82rem; line-height: 1.35; color: var(--fg-2); }
+[data-subpestana=cadenas][data-ancha] .pue-con-alza { grid-template-columns: 14rem minmax(0, 1fr) minmax(0, 28rem); }
+[data-subpestana=cadenas][data-ancha] .alz { grid-area: 1 / 3 / 3; padding: 0 0 0 1rem; border: 0; border-left: 1px solid var(--line, var(--cad-vidrio)); }
+@media (forced-colors: active) { [data-subpestana=cadenas] :is(.alz-dibujo, .via-panel svg, .cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
 /* En papel: un título con su fecha, sin botones, con los colores que dicen algo y del tamaño de la pantalla (``alImprimir`` en pantalla.js). */
 [data-subpestana=cadenas] .cad-papel { display: none; }
 @media print {
@@ -403,13 +424,68 @@
 [data-subpestana=cadenas]:not([data-ancha]) .via-largo { display: none; }
 [data-subpestana=cadenas] .cad-clave .via-c-extra { background: var(--s1); }
 [data-subpestana=cadenas] .via-llave { cursor: pointer; }
-[data-subpestana=cadenas] .via-llave circle { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 2; }
+[data-subpestana=cadenas] .via-llave circle { fill: var(--bg-elev); }
 [data-subpestana=cadenas] .via-llave .via-toque { fill: transparent; stroke: none; }
-[data-subpestana=cadenas] .via-llave path { stroke: var(--fg); stroke-width: 4; stroke-linecap: round; }
+[data-subpestana=cadenas] .via-llave rect { stroke: var(--bg-elev); stroke-width: 2; }
+[data-subpestana=cadenas] .via-panel:has(button[data-llave=via]:focus-visible) .via-llave[data-llave=via] rect, [data-subpestana=cadenas] .via-panel:has(button[data-llave=diesel]:focus-visible) .via-llave[data-llave=diesel] rect { outline: 3px solid var(--fg); outline-offset: 4px; }
+[data-subpestana=cadenas] .via-si { fill: var(--fg); }
+[data-subpestana=cadenas] .via-no { fill: var(--fg-3); }
 [data-subpestana=cadenas] .via-pie { display: grid; gap: 0.6rem 1.5rem; padding-top: 0.5rem; }
 [data-subpestana=cadenas] .via-barra { display: block; width: 100%; }
 [data-subpestana=cadenas] .via-entero { fill: var(--bg-sunk); stroke: var(--cad-vidrio); }
 [data-subpestana=cadenas] .via-de { fill: var(--cad-hay); }
 [data-subpestana=cadenas] .via-hasta { fill: var(--cad-hay); fill-opacity: 0.4; }
-[data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-@media print { [data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: minmax(0, 1fr); } }
+[data-subpestana=cadenas][data-ancha] .via-pie:has(.cad-botones) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+@media print { [data-subpestana=cadenas][data-ancha] .via-pie:has(.cad-botones) { grid-template-columns: minmax(0, 1fr); } }
+
+/* «En la chacra», la lluvia: una fila por año y los mismos catorce meses en todas. */
+[data-subpestana=cadenas] .llu-panel { --llu-hay: #6f8f12; }
+[data-theme=dark] [data-subpestana=cadenas] .llu-panel { --llu-hay: #9ab83c; }
+[data-subpestana=cadenas] .llu-maquina { display: grid; }
+[data-subpestana=cadenas] :is(.llu-cabeza, .llu-fila) { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: center; }
+[data-subpestana=cadenas] .llu-cabeza { position: relative; font-size: 0.78rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .llu-cabeza > :not(.llu-meses) { display: none; }
+[data-subpestana=cadenas] .llu-meses { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); text-align: center; line-height: 1.3; }
+[data-subpestana=cadenas] .llu-meses > b { grid-row: 1; justify-self: center; white-space: nowrap; color: var(--fg); font-size: min(0.78rem, 3.4cqw); }
+[data-subpestana=cadenas] .llu-v-lluvia { grid-column: 3 / 7; }
+[data-subpestana=cadenas] .llu-v-menos { grid-column: 9 / 13; }
+[data-subpestana=cadenas] .llu-meses > span { grid-row: 2; font-size: min(0.78rem, 4.5cqw); }
+[data-subpestana=cadenas] .llu-meses i { font-style: normal; }
+[data-subpestana=cadenas] .llu-meses .llu-va { font-weight: 800; color: var(--fg); box-shadow: inset 0 -2px var(--fg); }
+[data-subpestana=cadenas]:not([data-ancha]) .llu-meses i { display: none; }
+[data-subpestana=cadenas] .llu-panel { container-type: inline-size; }
+[data-subpestana=cadenas] .llu-dibujo { grid-column: 1 / -1; grid-row: 2; display: block; overflow: visible; }
+[data-subpestana=cadenas] .llu-ano { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] :is(.llu-suma, .llu-cosecha) { font-variant-numeric: tabular-nums; line-height: 1.25; }
+[data-subpestana=cadenas] :is(.llu-suma, .llu-cosecha) small { color: var(--fg-2); font-size: 0.82rem; }
+[data-subpestana=cadenas]:not([data-ancha]) .llu-suma { justify-self: end; }
+[data-subpestana=cadenas]:not([data-ancha]) .llu-cosecha { grid-column: 1 / -1; margin-bottom: 0.5rem; }
+[data-subpestana=cadenas]:not([data-ancha]) .llu-cosecha small { display: inline-block; margin-right: 0.4em; }
+[data-subpestana=cadenas] .llu-espera { visibility: hidden; }
+[data-subpestana=cadenas] .llu-banda { fill: var(--bg-sunk); }
+[data-subpestana=cadenas] .llu-vidrio { fill: var(--bg-elev); }
+[data-subpestana=cadenas] .llu-borde { fill: none; stroke: var(--cad-vidrio); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .llu-gota { fill: var(--cad-hay); }
+[data-subpestana=cadenas] .llu-fuera { fill-opacity: 0.45; }
+[data-subpestana=cadenas] .llu-hay { fill: var(--llu-hay); stroke: var(--bg-elev); stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .llu-falta { fill: var(--cha-menos); }
+[data-subpestana=cadenas] .llu-suelo { stroke: var(--line, var(--cad-vidrio)); stroke-width: 1; stroke-opacity: 0.5; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .llu-ahora .llu-borde { stroke-dasharray: 3 4; }
+[data-subpestana=cadenas] .llu-antes { fill: var(--fg-2); font-size: min(0.78rem, 4cqw); text-anchor: middle; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .llu-cifra { fill: var(--fg-2); font-size: min(0.78rem, 4cqw); text-anchor: middle; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cad-clave .llu-c-gota { background: var(--cad-hay); }
+[data-subpestana=cadenas] .cad-clave .llu-c-hay { background: var(--llu-hay); }
+[data-subpestana=cadenas] .cad-clave .llu-c-falta { background: var(--cha-menos); }
+[data-subpestana=cadenas] .cad-clave .llu-c-vidrio { background: var(--bg-elev); }
+[data-subpestana=cadenas] .llu-gota-i path { fill: var(--cad-hay); stroke: var(--bg-elev); }
+[data-subpestana=cadenas] .llu-pie { display: grid; gap: 0.5rem 1.5rem; padding-top: 0.5rem; }
+[data-subpestana=cadenas][data-ancha] :is(.llu-cabeza, .llu-fila) { grid-template-columns: 3.4rem 6.5rem minmax(0, 1fr) 9.5rem; }
+[data-subpestana=cadenas][data-ancha] .llu-cabeza { align-items: end; }
+[data-subpestana=cadenas][data-ancha] .llu-cabeza > :not(.llu-meses) { display: block; }
+[data-subpestana=cadenas][data-ancha] .llu-meses { grid-column: 3; grid-row: 1; }
+[data-subpestana=cadenas][data-ancha] .llu-dibujo { grid-column: 3; grid-row: 1; }
+[data-subpestana=cadenas][data-ancha] :is(.llu-suma, .llu-cosecha) > small { display: block; }
+[data-subpestana=cadenas][data-ancha] .llu-corto { display: none; }
+[data-subpestana=cadenas][data-ancha] .llu-pie { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+[data-subpestana=cadenas][data-ancha] .llu-pie > .cad-viene:only-child { grid-column: 1 / -1; }
+@media print { [data-subpestana=cadenas][data-ancha] .llu-pie { grid-template-columns: minmax(0, 1fr); } }

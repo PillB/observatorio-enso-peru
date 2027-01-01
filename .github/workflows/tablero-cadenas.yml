@@ -1,4 +1,4 @@
-# «Cómo se conecta» (docs/tablero/cadenas/): solo las pruebas, con las bibliotecas que el sitio no instala.
+# «Ruta de los alimentos» (docs/tablero/cadenas/): solo las pruebas, con las bibliotecas que el sitio no instala.
 #
 # No calcula ni publica nada todavía. Las cifras son de prueba: nada aquí sale a internet a buscar datos.
 name: tablero-cadenas
@@ -39,6 +39,6 @@ jobs:
           cache-dependency-path: python/requirements*.txt
       - run: pip install -q -r python/requirements-cadenas.txt -r python/requirements-dev.txt
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
-      - run: python -c "import numpy, scipy, statsforecast, numcodecs"
+      - run: python -c "import numpy, scipy, statsforecast, numcodecs, openpyxl, xlrd"
       - working-directory: python
         run: python -m pytest -q -rs -n 4 --dist worksteal --durations=10 tests/test_cadenas_*.py

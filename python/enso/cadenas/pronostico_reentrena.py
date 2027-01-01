@@ -27,7 +27,8 @@ from typing import NamedTuple, Optional, Sequence
 import numpy as np
 
 from . import pronostico_banco as banco
-from .pronostico_cuestiones import al_dia, corrida, pregunta, tabla
+from .pronostico_bases import Pregunta
+from .pronostico_cuestiones import corrida, pregunta, tabla
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, semana_de
 from .pronostico_publica import firmas_de, prueba_de
@@ -82,7 +83,8 @@ def con_respuesta(sabido: Tabla, grupo: str, lunes: Sequence[date]) -> list[date
 def compite(t: Tabla, grupo: str, lunes: date, firmas: Firmas = None, procesos: int = 4) -> tuple[dict, Optional[banco.Corrida], Tabla]:
     """Las notas de una pregunta con lo que se sabía ese lunes, y con qué rehacerlas."""
     quienes, usa, sabido = COMPITEN[grupo], en_uso(grupo, lunes, firmas), t.sabida(lunes)
-    al_dia(sabido.vista(lunes), pregunta(grupo))
+    if all(atrasos := [sabido.vista(lunes).atraso(*o) for o in pregunta(grupo).objetivos]):
+        raise DatosNoSirven(atrasos[0])
     dice = {"enUso": usa, "ultimo": quienes.ultimo, "desde": quienes.desde.isoformat(), "lunes": [], "modelos": {}}
     van = con_respuesta(sabido, grupo, banco.lunes_entre(quienes.desde, lunes - timedelta(weeks=1)))[-LUNES:]
     if not van:
@@ -106,12 +108,18 @@ def _escala(vista: Vista, serie: str, lugar: str, parte: dict) -> float:
     return float(np.median(veces)) if veces else 1.0
 
 
+def _de_que_hablo(suyas: list[dict], grupo: str) -> Pregunta:
+    """Un alimento que ese lunes venía atrasado no se selló."""
+    dijo, p = {r["serie"] for r in suyas}, pregunta(grupo)
+    return p._replace(niveles=CON_NOTA, objetivos=tuple(o for o in p.objetivos if o[0] in dijo))
+
+
 def del_sello(sello: dict, grupo: str, sabido: Tabla) -> Optional[banco.Corrida]:
     """Lo que dijo el sello, como una corrida de un solo lunes y en el nivel de hoy."""
     suyas = [r for r in sello["respuestas"] if r["grupo"] == grupo]
     if not suyas:
         return None
-    lunes, p, verdad = date.fromisoformat(sello["lunes"]), pregunta(grupo)._replace(niveles=CON_NOTA), sabido.verdad()
+    lunes, p, verdad = date.fromisoformat(sello["lunes"]), _de_que_hablo(suyas, grupo), sabido.verdad()
     dijo = {(r["regla"], r["serie"]): _escala(verdad, r["serie"], r["lugar"], r["parteDe"]) * np.array(r["semanas"]) for r in suyas}
     reglas, vista = [*dict.fromkeys(r["regla"] for r in suyas)], sabido.vista(lunes)
     q = np.array([[[dijo[regla, serie] for serie, _ in p.objetivos]] for regla in reglas])
