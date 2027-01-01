@@ -1,6 +1,6 @@
 /* «Ruta de los alimentos» (#/publico/cadenas). Un tubo de vidrio por lugar: lleno, lo que mandó; vacío, lo que suele mandar y no llegó.
    El color no es de un nivel: un solo azul, el de las capas del mapa. */
-[data-subpestana=cadenas] { --cad-hay: var(--tb-b3); --cad-demas: var(--tb-b4); --cad-vidrio: var(--tb-linde); display: flex; flex-direction: column; gap: 0.5rem; }
+[data-subpestana=cadenas] { --cad-hay: var(--tb-b3); --cad-demas: var(--tb-b4); --cad-vidrio: var(--tb-linde); overflow-anchor: none; display: flex; flex-direction: column; gap: 0.5rem; }
 [data-subpestana=cadenas] :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
 [data-subpestana=cadenas] p { margin: 0; }
 [data-subpestana=cadenas] .cad-mandos { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
@@ -124,13 +124,15 @@
 [data-subpestana=cadenas] .cad-regla input { display: block; width: calc(100% * (26 - var(--desde, 0) - 1) / 30 + 16px); margin: 0 0 0 calc(100% * (var(--desde, 0) + 0.5) / 30 - 8px); min-height: 24px; accent-color: var(--brand); }
 [data-subpestana=cadenas] .cad-viene { font-size: 0.85rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-viene b { color: var(--fg); }
-[data-subpestana=cadenas] .cad-col-u { fill: none; stroke: var(--cad-vidrio); stroke-width: 1; vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .cad-col-h { fill: var(--cad-hay); opacity: 0.45; }
-[data-subpestana=cadenas] .cad-col-si .cad-col-h { opacity: 1; }
-[data-subpestana=cadenas] .cad-linea { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .cad-col-u { fill: var(--na); fill-opacity: 0.3; }
+[data-subpestana=cadenas] .cad-col-h { fill: var(--cad-hay); opacity: 0.5; }
+[data-subpestana=cadenas] .cad-col-m { fill: var(--cad-demas); opacity: 0.5; }
+[data-subpestana=cadenas] .cad-col-si :is(.cad-col-h, .cad-col-m) { opacity: 1; }
+[data-subpestana=cadenas] .cad-linea { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .cad-linea-p { stroke-dasharray: 3 3; }
-[data-subpestana=cadenas] .cad-usual { fill: none; stroke: var(--na); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .cad-abanico { fill: var(--na); opacity: 0.3; }
+[data-subpestana=cadenas] .cad-suelo { fill: var(--na); fill-opacity: 0.2; }
+[data-subpestana=cadenas] .cad-usual { fill: none; stroke: var(--na); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .cad-abanico { fill: var(--cad-hay); opacity: 0.25; }
 [data-subpestana=cadenas] .cad-luego { opacity: 0.3; }
 [data-subpestana=cadenas] .cad-punto { fill: var(--fg); }
 [data-subpestana=cadenas] .cad-cuadro { fill: var(--brand); }

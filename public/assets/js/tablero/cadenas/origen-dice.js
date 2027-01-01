@@ -158,10 +158,11 @@ function yaSalio({ paso, semanas: l }) {
   const { p10, p90 } = l.find((s) => s.fecha >= paso.fecha) ?? l.at(-1);
   return ` El del ${fechaCorta(paso.fecha)} ${paso.valor > p90 ? 'quedó por encima' : paso.valor < p10 ? 'quedó por debajo' : 'quedó dentro'}.`;
 }
+const MAS_ANCHA = ' La franja va más ancha: en estas semanas el precio se mueve más que de costumbre.';
 /** Lo que viene, en cuatro partes: hasta dónde va, cuánto acierta, si ahora le va mal y qué pasó después. ``r``: el último día del precio. Por qué no hay
  *  pronóstico va en lecturas.md. */
 export function loQueViene(p, alimento, r) {
   if (!p) return ['Sin pronóstico.', '', '', ''];
   const [bien, mal] = ahora(p.acierto, alimento), fin = p.semanas.at(-1), [contra, dia] = r?.fecha > p.corte ? [r.indice, r.fecha] : [p.semanas[0].base, p.corte];
-  return [`Hasta el ${fechaCorta(fin.fecha)}, ${extremos([fin.p10, fin.p90], contra)} que el ${fechaCorta(dia)}.`, ` En esa franja cayeron ${Math.round(p.acierto.cobertura80)} de cada 100 precios${bien}.`, mal, yaSalio(p)];
+  return [`Hasta el ${fechaCorta(fin.fecha)}, ${extremos([fin.p10, fin.p90], contra)} que el ${fechaCorta(dia)}.`, ` En esa franja cayeron ${Math.round(p.acierto.cobertura80)} de cada 100 precios${bien}.${p.rangoAncho ? MAS_ANCHA : ''}`, mal, yaSalio(p)];
 }

@@ -2,10 +2,10 @@
 // Las cifras están escritas a mano y son inventadas. Lo esperado se sacó con lápiz, no corriendo el código.
 import { readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { mock } from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, noticia, prepara }, caminos, { mapa }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, noticia, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
 const SEMANAS = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], DOMINGO = SEMANAS[5];
@@ -33,6 +33,13 @@ test('cuatro semanas se suman lugar por lugar, y lo que falta en uno no se tapa 
   assert.deepEqual([lima.nombre, lima.hay, lima.usual, lima.falta, lima.demas], ['Lima', 23, 40, 17, 0]);
   assert.deepEqual([c.hay, c.usual, c.faltaron, Math.round(c.cambio)], [51, 60, 17, -15]);
   assert.deepEqual([c.bajaron.map((d) => d.lugar), c.subieron.map((d) => d.lugar)], [['15'], ['12']]);
+});
+
+test('si la última semana viene sin dato, lo de después sigue diciendo después de cuándo', () => {
+  const o = origen(), d = doc(o); d.nodos[0].hoy = { valor: null, motivo: 'faltan días' }; d.nodos[0].sueltos = SUELTOS; d.nodos[1].reciente = { ...PRECIO.reciente, indice: 6 };
+  const a = prepara(d, o, AHORA);
+  assert.deepEqual([a.nodo.hoy.fecha, a.hace], [DOMINGO, 5]);
+  assert.match(String(vistas.despues(a)), /Después del 27 dic\./);
 });
 
 test('una semana sin dato deja el total sin saber: ni cero ni una suma corta', () => {
@@ -221,10 +228,22 @@ test('el índice de precios no se escribe en soles: nadie lo pagó', () => {
   assert.match(dice.comparado(a.precio, '2026-12-06'), /^51\u00a0% más que lo de un año antes$/); // 3,02 contra 2
 });
 
+test('en las columnas lo usual es el gris de atrás, y lo que pasa de ahí va más oscuro', () => {
+  const partes = (serie, usual) => { const g = tira({ ...papa(), lista: [lugar('1', 'X', -9, serie, usual)] }).match(/<g class="cad-col.*?<\/g>/gs); return g.map((x) => [...x.matchAll(/class="cad-col-(\w)"[^>]* y="([\d.]+)" height="([\d.]+)"/g)].map((m) => [m[1], +m[2], +m[3]])); };
+  // Tope 10 en 44 de alto: 5 son 22 y 2 son 8,8.
+  const [menos, mas, justo, sinDato, sinUsual, nada] = partes([2, 10, 5, null, 5, 0], [5, 5, 5, 5, null, 5]);
+  assert.deepEqual(mas, [['u', 22, 22], ['h', 22, 22], ['m', 0, 22]]);
+  assert.deepEqual(menos.map(([k, , alto]) => [k, Math.round(alto * 10) / 10]), [['u', 22], ['h', 8.8]]);
+  assert.deepEqual([justo, sinDato, sinUsual, nada].map((x) => x.map(([k]) => k).join('')), ['uh', 'u', 'h', 'u']);
+});
+
 test('lo usual va detrás del precio y se corta donde no hay con qué comparar', () => {
   const con = tira(papa({ usuales: [[SEMANAS[0], 2], [SEMANAS[1], 2], [SEMANAS[2], null], [SEMANAS[3], 2], [SEMANAS[4], 2], [SEMANAS[5], 2]] })), d = con.match(/class="cad-usual" d="([^"]+)"/)[1];
   assert.equal(d.match(/M/g).length, 2);
   assert.equal(d.match(/L/g).length, 3);
+  const suelo = con.match(/class="cad-suelo" d="([^"]+)"/)[1]; // dos tramos, cada uno cerrado en el cero: de las semanas 1 a 2 y de la 4 a la 6
+  assert.deepEqual([suelo.match(/Z/g).length, suelo.match(/\d+ 64(?=[LZ])/g)], [2, ['5 64', '15 64', '35 64', '55 64']]);
+  assert.ok(con.indexOf('cad-suelo') < con.indexOf('cad-linea'));
   assert.equal(usualDe({ ...PRECIO, usuales: [[DOMINGO, 2]] }, DOMINGO), 2); // manda la serie, no el valor suelto
 });
 
@@ -254,6 +273,8 @@ test('lo que viene dice entre qué y qué contra el último precio, cómo le va 
   assert.match(con(ahora(10, 80)), /75 de cada 100 precios; del 30 nov al 27 dic, 8 de 10\.$/);
   const paso = (valor) => con({ paso: { fecha: '2026-12-30', valor, dentro: true } }).match(/ El del 30 dic (.*)\.$/)[1]; // manda la franja dibujada, diga lo que diga la otra
   assert.deepEqual([5, 5.01, 2, 1.99].map(paso), ['quedó dentro', 'quedó por encima', 'quedó dentro', 'quedó por debajo']);
+  assert.match(con({ rangoAncho: true }), /precios\. La franja va más ancha: /);
+  assert.doesNotMatch(con({}), /ancha/);
   assert.equal(dice.loQueViene(null, 'la papa', r).join(''), 'Sin pronóstico.');
 });
 
@@ -261,7 +282,7 @@ test('lo que viene dice entre qué y qué contra el último precio, cómo le va 
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  for (const f of readdirSync(donde).filter((x) => x === 'pantalla.js' || x.startsWith('origen-'))) {
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || x.startsWith('origen-'))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
@@ -283,6 +304,7 @@ test('un cierre que les toca a dos orígenes cuenta una vez, y va primero el ori
   assert.equal(caminos.cortadas(null), null);
 });
 
+const actualDe = (e) => e.son.find((a) => a.id === e.alimento);
 const AHORA = Date.parse('2027-01-01T12:00:00Z');
 test('un reporte de vías vencido deja de alarmar y no desaparece: lo último que dijo, en pasado y con su fecha', () => {
   const o = origen(), d = doc(o);
@@ -329,6 +351,11 @@ test('el aviso dice quién manda y cuánto, qué está cerrado y si hay otra rut
   assert.match(varios, /^Cañete y Arequipa suelen mandar una de cada dos .*, y hay vías cerradas en su camino\. La Panamericana Sur, en el km 140.*; la Panamericana Sur, en Caravelí, del km 709 al 780.* El 30\u00a0% no tiene otra ruta conocida sin cortes; el resto, sí\.$/);
   for (const frase of [varios, ...caminos.porOrigen(caminos.cortadas(CAMINO))]) assert.doesNotMatch(frase, /dej(ó|aron) de|falt|por (culpa|eso)|debid|caus|abiert|11 cortes/iu);
   assert.match(caminos.porOrigen(caminos.cortadas(CAMINO))[1], /^Arequipa \(suele mandar el 20\u00a0%; hay otra ruta, sin cortes en ese reporte\): .*km 140.*huaico; PE-1S, en Caravelí, del km 709.*11 puntos dañados\.$/);
+});
+
+test('de la otra ruta se dice también cuántos tramos van a medias', () => {
+  const con = (...medias) => caminos.aviso(caminos.cortadas({ ...CAMINO, origenes: medias.map((m, k) => ({ ...por(`0${k + 1}01`, `L${k}`, 20, [COMUN]), ...(m ? { desvioRestringido: m } : {}) })) }), 'Papa').otra;
+  assert.deepEqual([con(0), con(1), con(3), con(1, 3)], ['Hay otra ruta, sin cortes en ese reporte.', 'Hay otra ruta, sin cortes en ese reporte y con un tramo de paso restringido.', ...Array(2).fill('Hay otra ruta, sin cortes en ese reporte y con 3 tramos de paso restringido.')]);
 });
 
 test('cuenta la mayor de las dos partes: quien cubre un hueco pesa más que otros años', () => {
@@ -494,6 +521,64 @@ test('en el mapa, un triángulo por provincia con corte; una que el mapa no cono
   const pais = { width: 10, height: 10, lonLat: { lon0: -80, lat1: 0, k: 1, cos: 1 }, departments: [], points: { '0403': [3, 4] } };
   assert.equal(String(mapa(pais, [], 1, '', ['0403', '9999'])).match(/cad-triangulo/g).length, 1);
   assert.doesNotMatch(String(mapa(pais, [], 1, '')), /cad-triangulo/);
+});
+
+// --- De dónde sale el documento --------------------------------------------------------------------------------------------
+
+const REAL = JSON.parse(readFileSync(new URL('../../../public/assets/tablero/cadenas/cadenas.json', import.meta.url), 'utf8'));
+const pedido = async (respuestas) => {
+  const pidio = [], dijo = [], r = await trae(async (ruta) => { pidio.push(ruta); if (respuestas[ruta] instanceof Error) throw respuestas[ruta]; return structuredClone(respuestas[ruta]); }, (x) => dijo.push(x)).catch((e) => e);
+  return { generado: r.generado, falla: r.message, pidio, dijo: dijo.join() };
+};
+test('primero lo último del robot, y entonces la copia del sitio ni se pide', async () => {
+  const x = await pedido({ [ROBOT]: { ...REAL, generado: '2027-01-01T09:00:00Z' }, [COPIA]: REAL });
+  assert.deepEqual([x.generado, x.pidio, x.dijo], ['2027-01-01T09:00:00Z', [ROBOT], '']);
+});
+test('si lo del robot no llega o no pasa la revisión, va la copia, y la consola dice por qué', async () => {
+  const sinRed = await pedido({ [ROBOT]: new Error('no respondió en 20 segundos'), [COPIA]: REAL }), malo = await pedido({ [ROBOT]: { ...REAL, caminos: [{}] }, [COPIA]: REAL });
+  assert.deepEqual([sinRed.generado, malo.generado], [REAL.generado, REAL.generado]);
+  assert.match(sinRed.dijo, /se usa assets\/.* data\/.* no sirvió: no respondió en 20 segundos/);
+  assert.match(malo.dijo, /data\/.* no sirvió: .*K11/);
+});
+test('si ninguna sirve, la página no se dibuja a medias y el error nombra las dos', async () => {
+  const x = await pedido({ [ROBOT]: new Error('sin conexión'), [COPIA]: new Error('HTTP 404') });
+  assert.match(x.falla, /data\/.*sin conexión.*assets\/.*HTTP 404/);
+});
+
+test('con la página abierta entra lo nuevo y nunca se retrocede', () => {
+  const de = (generado) => ({ generado }), va = de('2027-01-01T09:00:00Z');
+  assert.deepEqual([de('2027-01-01T12:00:00Z'), de('2027-01-01T09:00:00Z'), de('2026-12-31T09:00:00Z'), null].map((x) => elMasNuevo(va, x) !== va), [true, false, false, false]);
+});
+test('abierta, pregunta cada media hora; no interrumpe a quien mira la historia, y al cerrarse deja de preguntar', async (t) => {
+  mock.timers.enable({ apis: ['setInterval', 'Date'], now: AHORA });
+  const antes = globalThis.document, oye = {}; t.after(() => { mock.timers.reset(); globalThis.document = antes; });
+  globalThis.document = { hidden: false, addEventListener: (k, f) => { oye[k] = f; }, removeEventListener: (k, f) => { if (oye[k] === f) delete oye[k]; } };
+  let sigue = true, mirado = 0; const caja = { get isConnected() { mirado += 1; return sigue; } }, visto = [], llegan = [{ generado: '2027-01-01T12:00:00Z' }, null, { generado: '2026-01-01T00:00:00Z' }, { generado: '2027-01-02T12:00:00Z' }, { generado: '2027-01-03T12:00:00Z' }]; let libre = true, pedidos = 0;
+  const pasa = async (ms) => { mock.timers.tick(ms); await new Promise((r) => { setImmediate(r); }); };
+  vigila({ caja, doc: { generado: '2027-01-01T09:00:00Z' }, mira: (d) => visto.push(d.generado.slice(0, 13)), libre: () => libre, traeOtra: async () => { pedidos += 1; const d = llegan.shift(); if (!d) throw new Error('sin red'); return d; } });
+  await pasa(CADA - 1); assert.equal(pedidos, 0);
+  await pasa(1); await pasa(CADA); await pasa(CADA);
+  assert.deepEqual(visto, Array(3).fill('2027-01-01T12')); // entra lo nuevo; sin red o con algo más viejo, sigue lo que había, y se vuelve a escribir
+  libre = false; await pasa(CADA); assert.equal(visto.length, 3);
+  libre = true; document.hidden = true; await pasa(CADA); assert.equal(pedidos, 4);
+  document.hidden = false; oye.visibilitychange(); await pasa(0);
+  assert.deepEqual([pedidos, visto.at(-1)], [5, '2027-01-03T12']);
+  sigue = false; mirado = 0; for (let k = 0; k < 3; k += 1) await pasa(CADA);
+  assert.deepEqual([pedidos, mirado, Object.keys(oye)], [5, 1, []]); // la primera vez ve que ya no está, y no hay segunda
+});
+test('al entrar datos nuevos, la última semana pasa a ser la nueva, y quien miraba otra sigue en la suya', () => {
+  const otra = () => origen((o) => { o.semanas = [...SEMANAS.slice(1), '2027-01-03']; }), con = (mas) => conDocumento({ n: 4, ...mas }, doc(origen()), AHORA);
+  const e = con({});
+  assert.deepEqual([e.alimento, e.i, e.puesta, e.paso], ['papa', 5, '15', -1]);
+  conDocumento(e, doc(otra()), AHORA);
+  assert.deepEqual([e.i, actualDe(e).origen.semanas[e.i]], [5, '2027-01-03']);
+  const mira = (i, puesta, abierta = '') => { const x = Object.assign(con({}), { i, puesta }); x.son[0].abierta = abierta; return conDocumento(x, doc(otra()), AHORA); };
+  const cuarta = mira(4, '12');
+  assert.deepEqual([cuarta.i, actualDe(cuarta).origen.semanas[cuarta.i], cuarta.puesta], [3, '2026-12-20', '12']);
+  assert.equal(mira(3, '12').i, 5); // esa semana ya no junta cuatro: va la última
+  assert.deepEqual([mira(5, '').puesta, mira(5, '', '15').puesta, mira(5, '99').puesta], ['', '', '15']); // «todo» es una elección; un lugar que ya no está, no
+  const abierta = mira(5, '1505', '15');
+  assert.deepEqual([abierta.puesta, actualDe(abierta).lista.some((x) => x.lugar === '1505')], ['1505', true]);
 });
 
 // --- La historia ----------------------------------------------------------------------------------------------------------

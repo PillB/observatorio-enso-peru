@@ -1,11 +1,11 @@
-// «Ruta de los alimentos»: la pantalla. Hoy trae «¿De dónde dejó de llegar?». Pide el documento, lo revisa con documento.js, mueve las semanas y cuenta la historia.
+// «Ruta de los alimentos»: la pantalla. Hoy trae «¿De dónde dejó de llegar?». El documento llega revisado de datos.js; aquí se mueven las semanas y se cuenta la historia.
 // Qué se cuenta lo deciden origen-modelo.js y origen-historia.js; cómo se ve, origen-vistas.js y origen-tubos.js.
 import { $, html } from '../../lib/dom.js';
 import { revisaMapa } from '../publico/alimentos-documento.js';
 import { pide } from '../publico/dengue-geo.js';
 import { pintor } from '../redibujo.js';
 import { diaLima, fechaCorta } from '../tiempo.js';
-import { revisa } from './documento.js';
+import { trae, vigila } from './datos.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
 import { aviso, cierres, cortadas, GRAVE, vencido } from './origen-caminos.js';
@@ -15,7 +15,6 @@ import { semanaDe, tiempo } from './origen-semanas.js';
 import { bajando, cifraEn, echados, guia } from './origen-tubos.js';
 import { avisoDe, clave, contado, despues, dicho, filas, fuente, llegada, losCortes, mientras, semanas as porSemanas, SENAL, sueltos, tabla, tubos } from './origen-vistas.js';
 
-const DATOS = 'assets/tablero/cadenas/cadenas.json';
 /** Desde aquí, como en el resto del tablero, caben el mapa, las filas y los tubos uno al lado del otro. */
 const ANCHA = '(min-width: 1100px)', QUIETO = '(prefers-reduced-motion: reduce)';
 /** Cuánto dura una semana al moverse y cuánto, a lo más, un tramo de la historia: nada se mueve más de cinco segundos seguidos (efectos.md, regla 2). */
@@ -42,11 +41,13 @@ function susVias({ caminos, nodos }, abasto, ahora) {
   const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora), x = cortadas(camino);
   return { camino, cortes: viejo ? null : x, vencidos: viejo ? x : null, vias: fuente };
 }
+/** Una semana con días sin reportar llega sin valor y sin fecha: la fecha es la de su semana. */
+const fechado = (n) => (n.hoy.fecha ? n : { ...n, hoy: { ...n.hoy, fecha: n.serie.at(-1)[0] } });
 export function prepara(doc, origen, ahora = Date.now()) {
-  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo), vias = susVias(doc, origen.nodo, ahora);
+  const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => fechado(doc.nodos.find((n) => n.id === x)), nodo = de(origen.nodo), vias = susVias(doc, origen.nodo, ahora);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], pasado: vencido(nodo.hoy, nodo.maxDias, ahora), hace: Math.floor((ahora - Date.parse(`${nodo.hoy.fecha}T05:00:00Z`)) / DIA), precio: de(`precio-${id}`), primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
-    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: suPronostico(doc, `precio-${id}`) };
+    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: doc.nodos.find((n) => n.id === e.de) })), pronostico: suPronostico(doc, `precio-${id}`) };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
@@ -259,16 +260,28 @@ async function pideMapa(e) {
     $('.cad-mapa', e.caja)?.append('No llegó el mapa.'); // las cifras no dependen de él
   }
 }
+/** Otra semana sigue siendo esa, aunque ahora haya más; la última pasa a ser la nueva. */
+function suSemana(antes, a, { i, n }) {
+  const k = antes && i < ultima(antes) ? a.origen.semanas.indexOf(antes.origen.semanas[i]) : -1;
+  return k < primera(n) ? ultima(a) : k;
+}
+/** «Todo» ('') es una elección. Un lugar que ya no está, no. */
+const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].includes(puesta);
+/** El estado con otro documento, o con el mismo un rato después: lo que se estaba mirando no se mueve. */
+export function conDocumento(e, doc, ahora = Date.now()) {
+  const elDe = (l) => l?.find((a) => a.id === e.alimento), antes = elDe(e.son), son = doc.origenes.map((o) => prepara(doc, o, ahora)), a = elDe(son) ?? son[0];
+  if (antes?.abierta) abre(a, antes.abierta);
+  return Object.assign(e, { son, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
+}
 export async function montar(caja, { resto = '', anota = () => {} } = {}) {
-  const doc = revisa(await pide(DATOS));
+  const doc = await trae();
   if (!caja.isConnected) return;
-  const son = doc.origenes.map((o) => prepara(doc, o));
-  const e = { caja, son, anota, n: VENTANAS[0], meta: null, oido: '', pintor: pintor(caja), pais: null, k: 0 };
-  empieza(e, son.some((a) => a.id === resto) ? resto : son[0].id);
+  const e = conDocumento({ caja, anota, alimento: resto, n: VENTANAS[0], meta: null, oido: '', pintor: pintor(caja), pais: null, k: 0 }, doc);
   pinta(e);
   caja.addEventListener('click', (ev) => alTocar(e, ev));
   caja.addEventListener('input', ({ target }) => { if (target.name === 'semana') { e.paso = -1; ponSemana(e, Number(target.value)); } });
   new ResizeObserver(() => { if (caja.isConnected && e.meta === null) { caja.toggleAttribute('data-ancha', ancha()); escala(e); ponTubos(e, vista(e)); } }).observe(caja);
   alImprimir(e);
+  vigila({ caja, doc, libre: () => e.paso < 0 && e.meta === null, mira: (otro) => { conDocumento(e, otro); pinta(e); } });
   pideMapa(e);
 }

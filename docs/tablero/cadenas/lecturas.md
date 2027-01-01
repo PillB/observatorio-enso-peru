@@ -20,6 +20,10 @@ cómo se hizo»).
 * **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios ya descuentan la inflación
   (IPC de Lima). Al lado del precio de un día va lo usual de esa misma variedad en la época de ese día; en la tira de semanas, el de todas las variedades juntas.
 * **Las veces van sin decimales**: «unas 3 veces». Según se use la mediana o el promedio, la papa da 3,4 o menos, y un decimal promete más de lo que se sabe.
+* **En la tira de semanas** lo gris es siempre lo usual de esa semana del año: sube y baja con la temporada. Lo de este año va encima, en azul o en negro, y lo que pasa
+  de lo usual, en azul oscuro, igual que en los tubos.
+* **De dónde salen los datos:** la página pide `/data/cadenas/cadenas.json`, lo último que armó el robot. Si no llega o no pasa `documento.js`, usa la copia que se
+  publicó con el sitio y deja el motivo en la consola. Abierta, vuelve a preguntar cada media hora, nunca cambia a un documento más viejo y no interrumpe la historia.
 * **Un salto** es un cambio de 25 % o más entre el promedio de la última semana entera y el último día. Cuando lo hay, abre la pantalla.
 * **«Sin pronóstico»** sale cuando el del documento no es publicable. El motivo queda en `pronosticos[].motivo`.
 * **La franja de lo que viene** no es de un modelo: su centro repite el precio del último día con que se hizo. Dice cuántas veces de cada cien acertó y cómo le va

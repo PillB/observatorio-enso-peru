@@ -16,17 +16,27 @@ export const semanaDe = (fechas, i, cuantas) => rangoDeDias({ desde: sumaDias(fe
 // --- Las toneladas --------------------------------------------------------------------------------------------------------
 
 const clase = (k, i, n) => (k > i ? 'cad-col cad-luego' : k > i - n ? 'cad-col cad-col-si' : 'cad-col');
-/** La caja es lo usual y lo lleno, lo que llegó. Una semana sin dato queda vacía y sin caja. Lo de después de la semana que se mira va tenue. */
+/** Lo usual es el gris de atrás, como en el precio; lo que llegó va delante, y lo que pasa de lo usual, más oscuro, como en los tubos. Una semana sin dato queda
+ *  vacía. Lo de después de la semana que se mira va tenue. */
 function columnas(x, fechas, i, n) {
   const tope = Math.max(1, ...fechas.map((_, k) => cabe({ hay: x.serie[k], usual: x.usual[k] }))), y = (v) => ALTO * (1 - (v ?? 0) / tope);
-  const barra = (que, k, v) => html`<rect class="${que}" x="${k * 10 + 1.5}" width="7" y="${y(v)}" height="${ALTO - y(v)}"/>`;
-  return fechas.map((f, k) => html`<g class="${clase(k, i, n)}">${barra('cad-col-u', k, x.usual[k])}${barra('cad-col-h', k, x.serie[k])}</g>`);
+  const barra = (que, k, hasta, desde = 0) => (hasta > desde ? html`<rect class="${que}" x="${k * 10 + 1.5}" width="7" y="${y(hasta)}" height="${y(desde) - y(hasta)}"/>` : '');
+  return fechas.map((f, k) => {
+    const hay = x.serie[k], usual = x.usual[k];
+    return html`<g class="${clase(k, i, n)}">${barra('cad-col-u', k, usual)}${barra('cad-col-h', k, Math.min(hay, usual ?? hay))}${barra('cad-col-m', k, hay, usual ?? hay)}</g>`;
+  });
 }
 
 // --- El precio ------------------------------------------------------------------------------------------------------------
 
 /** Una línea entre dos semanas: se corta donde falta el dato, no lo salta. */
 const raya = (v, y, desde, hasta) => v.map((q, k) => (q === null || k < desde || k > hasta ? '' : `${k > desde && v[k - 1] !== null ? 'L' : 'M'}${enX(k)} ${y(q).toFixed(1)}`)).join('');
+/** El suelo de una línea, cortado donde ella se corta: lo usual es terreno, y lo de este año, la línea que va encima. */
+function suelo(v, y) {
+  const tramos = [[]];
+  v.forEach((q, k) => (q === null ? tramos.push([]) : tramos.at(-1).push(k)));
+  return tramos.filter((l) => l.length > 1).map((l) => `M${enX(l[0])} ${ALTO_PRECIO}${l.map((k) => `L${enX(k)} ${y(v[k]).toFixed(1)}`).join('')}L${enX(l.at(-1))} ${ALTO_PRECIO}Z`).join('');
+}
 const trazo = (que, d) => (d ? html`<path class="${que}" d="${d}"/>` : '');
 /** De los rangos que el documento deja dibujar, los dos que se distinguen a este tamaño: 8 de cada 10 y, dentro, la mitad. */
 const FRANJAS = { 80: ['p10', 'p90'], 50: ['p25', 'p75'] };
@@ -49,7 +59,7 @@ function linea(nodo, fechas, i, p) {
   const en = new Map(nodo.serie), v = fechas.map((f) => en.get(f) ?? null), usual = fechas.map((f) => usualDe(nodo, f)), tope = techo(v, usual, nodo, p), y = (q) => ALTO_PRECIO * (1 - q / tope), fin = fechas.length - 1;
   const despues = html`${trazo('cad-linea', raya(v, y, i, fin))}${p ? abanico(p, fin, y) : ''}`, ultimo = ultimoDia(nodo, fechas);
   return {
-    cuerpo: html`${trazo('cad-usual', raya(usual, y, 0, fin))}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,
+    cuerpo: html`${trazo('cad-suelo', suelo(usual, y))}${trazo('cad-usual', raya(usual, y, 0, fin))}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,
     marcas: [...(ultimo ? [[ultimo[0], y(ultimo[1]), `cad-cuadro${i < fin ? ' cad-luego' : ''}`]] : []), ...(v[i] === null ? [] : [[enX(i), y(v[i]), 'cad-punto']])],
   };
 }

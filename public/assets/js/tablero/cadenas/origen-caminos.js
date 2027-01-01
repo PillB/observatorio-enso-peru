@@ -56,9 +56,14 @@ const enLugar = ({ entre, lugar }) => entre || (PROVINCIA[lugar] ? `en ${PROVINC
 const unCierre = (c) => [...(c.hasta ? [enLugar(c), enKm(c)] : [enKm(c), enLugar(c)]), `desde el ${fechaCorta(c.desde)}`].filter(Boolean).join(', ');
 /** «el 13 %»; lo que no llega a uno no se escribe como cero. */
 const elPorciento = (v) => (v < 1 ? 'menos del 1\u00a0%' : `el ${Math.round(v)}\u00a0%`);
+/** «y con 3 tramos de paso restringido»: por horas, un carril o un desvío. No es un corte, y callarlo haría ver libre la otra ruta. */
+function aMedias(origenes) {
+  const n = Math.max(0, ...origenes.map((o) => o.desvioRestringido ?? 0));
+  return n ? ` y con ${n === 1 ? 'un tramo' : `${n} tramos`} de paso restringido` : '';
+}
 /** El reporte anota cortes, no rutas abiertas: de una ruta sin cortes se dice eso y no que está abierta. Y sin otra en el mapa, «conocida»: puede haberla. */
 function otraRuta({ origenes, parte, sinOtra }) {
-  if (!sinOtra) return 'Hay otra ruta, sin cortes en ese reporte.';
+  if (!sinOtra) return `Hay otra ruta, sin cortes en ese reporte${aMedias(origenes)}.`;
   if (sinOtra < parte) return `${sube(elPorciento(sinOtra))} no tiene otra ruta conocida sin cortes; el resto, sí.`;
   return origenes.every((o) => o.desvio === 'no-hay') ? 'Sin otra ruta conocida.' : 'Sin otra ruta conocida que no tenga cortes.';
 }
@@ -97,4 +102,4 @@ export function enLeyenda(x) {
 }
 const DESVIO = { abierto: 'hay otra ruta, sin cortes en ese reporte', cortado: 'la otra ruta también tiene un corte', 'no-hay': 'sin otra ruta conocida' };
 /** Cada origen con todos sus cierres, como los anota el reporte. */
-export const porOrigen = (x) => x.origenes.map((o) => `${o.nombre} (${sePesa({ suele: o.parte, manda: o.ahora ?? null }, true)}; ${DESVIO[o.desvio]}): ${o.cortes.map((c) => `${c.via}, ${unCierre(c)}, ${c.que}`).join('; ')}.`);
+export const porOrigen = (x) => x.origenes.map((o) => `${o.nombre} (${sePesa({ suele: o.parte, manda: o.ahora ?? null }, true)}; ${DESVIO[o.desvio]}${aMedias([o])}): ${o.cortes.map((c) => `${c.via}, ${unCierre(c)}, ${c.que}`).join('; ')}.`);
