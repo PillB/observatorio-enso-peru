@@ -112,5 +112,7 @@ html:not([data-texto='4']) [data-desde='4'] { display: none !important; }
 .tb-mini-texto b { min-width: 5.5rem; color: var(--fg); }
 /* Junto a los botones de arriba ocupa lo que «Personalizar» en las otras páginas: si no, el menú se corta. El nivel lo dice al pasar el puntero y al lector de pantalla. */
 @media (min-width: 641px) { .tb-botones .tb-mini-texto { gap: 0.3rem; font-size: 0.72rem; } .tb-botones .tb-mini-texto input { width: 3.6rem; } .tb-botones .tb-mini-texto :is(span, b) { display: none; } .tb-botones .tb-mini-texto::before { content: 'Texto'; } }
+/* Con el periodo en la cabecera no cabe al lado de los botones con letra ancha: va encima de ellos, y el menú conserva su ancho. */
+@media screen and (min-width: 1100px) and (max-width: 1399px) { html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-botones:has(> .tb-mini-texto) { display: grid; grid-template-columns: repeat(3, auto); gap: 0.1rem 0.3rem; } .tb-cab-2 > .tb-periodo ~ .tb-botones > .tb-mini-texto { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .tb-mini-texto input { min-height: 44px; } }
 @media print { .tb-mini-texto, .tb-ver-todo { display: none !important; } }
