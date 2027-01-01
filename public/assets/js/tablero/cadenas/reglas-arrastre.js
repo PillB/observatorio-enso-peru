@@ -1,13 +1,9 @@
 // K25: la cadena de El Niño a la gente, con cifras publicadas por otros: lo que esperan para 2027 al lado de lo mismo, medido otra vez que pasó.
-import { CAUSA, dentro, enLima, enlaceWeb, esFecha, exige, firmado, num, ordenados, unicos } from './reglas-base.js';
+import { CAUSA, conFuente, dentro, enLima, enlaceWeb, escrito, esFecha, exige, firmado, num, ordenados, unicos } from './reglas-base.js';
 
 /** Con menos cajas que digan algo de 2027 ya no es una cadena, y no se muestra. Con más de catorce nadie la lee. */
 export const MINIMO = 6;
 const MAXIMO = 14, COLUMNAS = 5, DIGITO = /\d/u, MES = /^\d{4}-(0[1-9]|1[0-2])$/;
-/** El año solo, el mes o el día: un estudio dice el año. */
-const CUANDO = /^\d{4}(-\d{2}(-\d{2})?)?$/;
-const escrito = (...l) => l.every((t) => typeof t === 'string' && t.trim().length > 0);
-const conFuente = (x) => escrito(x.quien, x.cita) && CUANDO.test(x.fecha) && enlaceWeb(x.url);
 const deOtraVez = (c) => [c.antes, ...(c.otrosAntes ?? [])].filter(Boolean);
 const deAhora = (c) => [c.esperado, ...(c.otrosEsperado ?? [])].filter(Boolean);
 
