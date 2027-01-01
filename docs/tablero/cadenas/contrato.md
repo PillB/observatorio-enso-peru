@@ -16,7 +16,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 
 | Lista | Qué es |
 |---|---|
-| `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad. `usuales` es lo usual de cada una de las últimas 26 semanas; `sueltos`, los días que siguen a la última semana entera, cada uno contra ese mismo día de las cinco anteriores |
+| `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad. `precio` es al por mayor y `consumo`, lo que paga quien compra en el puesto: no son la misma variedad ni los mismos días, y la pantalla no resta uno de otro como si fuera la ganancia de alguien. `usuales` es lo usual de cada una de las últimas 26 semanas; `sueltos`, los días que siguen a la última semana entera, cada uno contra ese mismo día de las cinco anteriores |
 | `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por». `suele` es cuánto se aparta ese alimento de lo usual 8 de cada 10 veces, en %, juntando una y cuatro semanas: dentro de ahí no es noticia. Se mide hasta el 28 de junio de 2026: con la emergencia adentro la vara se estira |
 | `caminos` | Qué parte de lo usual de cada alimento tiene hoy una vía nacional cortada en su camino a Lima, dónde, desde cuándo y si hay otro camino. Es una cuenta: dice «tiene una vía cortada», nunca «dejó de llegar» |
 | `enlaces` | Qué se sabe del vínculo entre dos nodos, con su signo, su tamaño con rangos de 80 y 95 %, cuánto tarda y sus pruebas |
@@ -75,6 +75,9 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 * **Fin de año** (lunes del 29 de noviembre al 23 de enero): que el rango de 80 % contenga 70 o más en esas semanas. Es una época que se conoce de antemano, y la pantalla dice «8 de cada 10».
   Con esta regla el pronóstico simple de toneladas espera hasta el 25 de enero: en esas semanas contiene 64.
 * **Cómo le va ahora** (`acierto.ahora`), de ese alimento y con cuántos casos. No decide: se dice al lado. Un margen cierto en dos años puede estar fallando este mes.
+* **Cuánto se está moviendo** (`movido`): cuántas veces la mitad de su rango de una semana cambió, en promedio, en las últimas cuatro. Hasta 1,6 va el rango de siempre. Por encima y hasta 2,5,
+  el ancho (`rangoAncho: true`), que tiene su propio examen: 20 casos o más de semanas agitadas y de 75 a 85 dentro; la pantalla dice que es más ancho y por qué. Más de 2,5, ninguno. El ancho no trae `ahora`: todavía nadie midió
+  cómo le fue en las últimas semanas. Las toneladas no tienen este freno definido, y por eso tampoco se pueden publicar.
 * **Qué rangos se dibujan** (`rangos`): de 50, 80 y 90 %, los que pasaron. El de 80 va siempre.
 * **Una firma con fecha de término** (`pronostico_firma.json`). La escribe quien valida, para una regla concreta; vencida o de otra regla, no vale.
 

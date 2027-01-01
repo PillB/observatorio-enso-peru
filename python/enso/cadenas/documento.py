@@ -8,7 +8,7 @@ Uso, desde ``python/``::
 
     python -m enso.cadenas.documento CARPETA salida.json [PARTES]
 
-``CARPETA`` trae siea-ingreso, siea-origen, siea-precio-lima, la temperatura y las hectáreas de cada provincia. ``PARTES``, si va, trae un JSON por equipo
+``CARPETA`` trae siea-ingreso, siea-origen, siea-precio-lima, siea-precio-ciudad, la temperatura y las hectáreas de cada provincia. ``PARTES``, si va, trae un JSON por equipo
 (efectos.json, pronosticos.json…) con las listas del documento que ese equipo llena.
 """
 
@@ -54,16 +54,23 @@ class Medida(NamedTuple):
     #: Lo usual. En las toneladas, el promedio: lo usual de los lugares suma lo usual del total.
     resume: Callable
     como: str
+    lugar: str = "lima-mayor"
 
 
 MEDIDAS = {
     "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", 0, DIAS, fmean, "promedio"),
     "precio": Medida("siea-precio-lima.csv.gz", "precio-mayor", "precio", "{}, precio al por mayor en Lima", "soles por kilo", 2, 0, median, "mediana"),
+    "consumo": Medida("siea-precio-ciudad.csv.gz", "precio-consumidor", "consumo", "{}, precio al consumidor en Lima", "soles por kilo", 2, 0, median, "mediana", "15"),
 }
 CALOR = Medida(calor.TEMPERATURA, calor.SERIE, "clima", "Noches en los valles de Lima", "°C de mínima", 1, 0, fmean, "promedio")
 #: La variedad que más toneladas trajo en 2025 y cómo se llama. Zanahoria y tomate vienen de una sola.
 VARIEDAD = {"papa": ("papa.papa-blanca", "Papa blanca"), "limon": ("limon.limon-sutil-bolsa", "Limón sutil, en bolsa"),
             "cebolla": ("cebolla.cebolla-cabeza-roja", "Cebolla roja"), "zanahoria": ("zanahoria", "Zanahoria"), "tomate": ("tomate", "Tomate")}
+#: La misma variedad con que se midió cuánto de un cambio al por mayor llega al puesto (``efectos_enlaces.PAREJAS``). Aquí no hay índice: se sigue esa serie.
+DE_CONSUMO = {"papa": ("papa.papa-yungay", "Papa yungay"), "limon": ("limon.limon-sutil-bolsa", "Limón sutil"), "cebolla": ("cebolla", "Cebolla"),
+              "zanahoria": ("zanahoria", "Zanahoria"), "tomate": ("tomate", "Tomate")}
+#: De qué serie es la semana de cada alimento, y de qué variedad su último día.
+PRECIOS = {"precio": ({c: c for c in ALIMENTOS}, VARIEDAD), "consumo": ({c: v for c, (v, _) in DE_CONSUMO.items()}, DE_CONSUMO)}
 #: Lo que creemos que empuja y todavía no se mide. Se dibuja sin cifra: callarlo haría creer que no influye.
 FALTAN = {"lluvia": ("clima", "Lluvia en los valles de origen", "mm por semana", -1), "vias": ("vias", "Vías cerradas desde el origen", "días cerrados", -1),
           "diesel": ("combustible", "Diésel", "soles por galón", 1)}
@@ -75,12 +82,12 @@ def lunes(dia: date) -> date:
     return dia - timedelta(days=dia.weekday())
 
 
-def dias(ruta: Path, series: Iterable[str]) -> dict[str, dict[date, float]]:
-    """serie → día → valor, solo de las series pedidas. Que falte una entera es un error, no un hueco."""
+def dias(ruta: Path, series: Iterable[str], lugar: str) -> dict[str, dict[date, float]]:
+    """serie → día → valor, solo de las series y del lugar pedidos. Que falte una entera es un error, no un hueco."""
     pide, salen = set(series), defaultdict(dict)
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         for fila in csv.DictReader(f):
-            if fila["serie"] in pide:
+            if fila["serie"] in pide and fila["lugar"] == lugar:
                 salen[fila["serie"]][date.fromisoformat(fila["fecha"])] = float(fila["valor"])
     if faltan := sorted(pide - set(salen)):
         raise ValueError(f"{ruta.name} no trae {', '.join(faltan)}")
@@ -120,7 +127,7 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
     v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m)
     hoy = {"valor": v, "fecha": fin[ultima]} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
-    return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": "lima-mayor", "unidad": m.unidad, "hoy": hoy,
+    return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
             "usuales": [[fin[s], red((usual(por_semana, s, m) or {}).get("valor"))] for s in sorted(por_semana)[-origenes.SEMANAS:]],
             "serie": [[fin[s], red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
@@ -185,13 +192,14 @@ def pendientes(clave: str, alimento: str, origen: dict) -> list[dict]:
             v("lluvia", ab, -1, f"Creemos que la lluvia en el origen reduce lo que llega de {n}. Todavía no está medido"),
             v("vias", ab, -1, f"Creemos que una vía cerrada reduce lo que llega de {n}. Todavía no está medido"),
             v("diesel", pr, 1, f"Creemos que el diésel encarece el transporte de {n}. Todavía no está medido"),
-            v(ab, pr, -1, f"Creemos que si llega menos {n} su precio cambia. Todavía no está medido")]
+            v(ab, pr, -1, f"Creemos que si llega menos {n} su precio cambia. Todavía no está medido"),
+            v(pr, f"consumo-{clave}", 1, f"Creemos que lo que cambia el precio al por mayor de {n} llega al puesto del mercado. Todavía no está medido")]
 
 
 def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[dict]]:
     """Los nodos, los cambios y los lugares de origen de las toneladas."""
     m, salidas, nodos, cambios, de_donde = MEDIDAS["abasto"], origenes.lee(carpeta, ALIMENTOS), [], [], []
-    leidas = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS])
+    leidas = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS], m.lugar)
     for clave, alimento in ALIMENTOS.items():
         serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.serie, m.minimo), corte)
         por_dia = leidas[f"{m.serie}.{clave}"]
@@ -201,15 +209,15 @@ def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[di
     return nodos, cambios, de_donde
 
 
-def _precio(carpeta: Path, corte: date) -> tuple[list[dict], list[dict]]:
-    """Los nodos y los cambios de los precios, cada uno con el último día de su variedad de más toneladas."""
-    m, nodos, cambios = MEDIDAS["precio"], [], []
-    leidas = dias(carpeta / m.archivo, [*(f"{m.serie}.{c}" for c in ALIMENTOS), *(f"{m.serie}.{v}" for v, _ in VARIEDAD.values())])
+def _precio(carpeta: Path, corte: date, cual: str) -> tuple[list[dict], list[dict]]:
+    """Los nodos y los cambios de un precio, al por mayor o al consumidor, cada uno con el último día de una variedad con nombre."""
+    m, (de_la_semana, variedades), nodos, cambios = MEDIDAS[cual], PRECIOS[cual], [], []
+    leidas = dias(carpeta / m.archivo, [f"{m.serie}.{s}" for s in {*de_la_semana.values(), *(v for v, _ in variedades.values())}], m.lugar)
     for clave, alimento in ALIMENTOS.items():
-        indice, (variedad, nombre) = leidas[f"{m.serie}.{clave}"], VARIEDAD[clave]
+        indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
-        nodos.append({**nodo(f"precio-{clave}", m, alimento, serie), "reciente": reciente(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte)})
-        cambios.append(aporte(f"precio-{clave}", serie))
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie), "reciente": reciente(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte)})
+        cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
 
@@ -219,7 +227,8 @@ def _calor(carpeta: Path, corte: date) -> dict:
 
 def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
     """``corte``: el último día con datos completos. Lo que sigue no entra."""
-    (abasto, cambios, de_donde), (precio, otros) = _abasto(carpeta, corte), _precio(carpeta, corte)
+    (abasto, cambios, de_donde), precios = _abasto(carpeta, corte), [_precio(carpeta, corte, cual) for cual in PRECIOS]
+    precio, otros = [n for nodos, _ in precios for n in nodos], [a for _, aportes in precios for a in aportes]
     return {"schema": ESQUEMA, "demo": False, "examen": None, "generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "datosHasta": max(n["serie"][-1][0] for n in [*abasto, *precio]), "nodos": [_calor(carpeta, corte), *(vacio(i) for i in FALTAN), *abasto, *precio],
             "enlaces": [e for (c, a), o in zip(ALIMENTOS.items(), de_donde, strict=True) for e in pendientes(c, a, o)], "juntos": [], "origenes": de_donde, "caminos": [],
