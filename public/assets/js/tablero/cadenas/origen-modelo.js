@@ -33,7 +33,7 @@ function abierto(d, provincias) {
  *  departamento, de norte a sur, con ``abre`` en sus provincias; al final, los que no caben y lo que la fuente no asignó a ninguno. */
 export function tomas(o, abre = '') {
   const van = [...o.departamentos].sort((a, b) => pico(b) - pico(a)).filter((d, k, l) => k < TOMAS && pico(d) > MINIMO * pico(l[0])), otros = o.departamentos.filter((d) => !van.includes(d)), largo = o.semanas.length;
-  const ultima = { lugar: 'otros', nombre: 'Otros', son: otros.map((x) => x.nombre), serie: juntas([...otros, { serie: o.sinLugar }], 'serie', largo), usual: juntas(otros, 'usual', largo) };
+  const ultima = { lugar: 'otros', nombre: otros.length ? 'Otros' : 'Origen no dicho', son: otros.map((x) => x.nombre), serie: juntas([...otros, { serie: o.sinLugar }], 'serie', largo), usual: juntas(otros, 'usual', largo) };
   return [...van.sort(deNorteASur).flatMap((d) => (d.lugar === abre ? abierto(d, o.provincias) : [d])), ...(hayAlgo(ultima) ? [ultima] : [])].map((x) => ({ depto: x.lugar, ...x }));
 }
 

@@ -5,7 +5,7 @@
 [data-subpestana=cadenas] p { margin: 0; }
 [data-subpestana=cadenas] .cad-mandos { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 [data-subpestana=cadenas] .cad-mandos small { font-weight: 400; font-variant-numeric: tabular-nums; }
-[data-subpestana=cadenas] .cad-panel { gap: 0.4rem; }
+[data-subpestana=cadenas] .cad-panel { position: relative; gap: 0.4rem; }
 
 [data-subpestana=cadenas] .cad-pregunta { font-size: 0.95rem; font-weight: 600; color: var(--fg-2); white-space: normal; }
 [data-subpestana=cadenas] .cad-respuesta { font-size: clamp(1.15rem, 0.9rem + 1vw, 1.8rem); line-height: 1.2; text-wrap: balance; font-variant-numeric: tabular-nums; }
@@ -13,6 +13,8 @@
 
 [data-subpestana=cadenas] .cad-dice { position: relative; }
 [data-subpestana=cadenas] .cad-semana { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cad-respuesta small { font-size: 0.85rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cad-paso { font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); color: var(--fg); }
 [data-subpestana=cadenas] .cad-ojo { margin-top: 0.2rem; padding-left: 0.5rem; border-left: 3px solid var(--fg); font-size: 0.95rem; }
 
 [data-subpestana=cadenas] .cad-maquina { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, 36%); }
@@ -59,7 +61,7 @@
 [data-subpestana=cadenas] .cad-lima small { font-size: 0.82rem; color: var(--fg-2); font-weight: 600; }
 [data-subpestana=cadenas] .cad-cambio { font-weight: 700; }
 
-[data-subpestana=cadenas] .cad-falta { grid-column: 1 / -1; order: 5; margin-top: 0.6rem; font-size: 0.85rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cad-falta { font-size: 0.85rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-falta ul { display: flex; flex-direction: column; gap: 0.15rem; }
 [data-subpestana=cadenas] .cad-falta li { display: flex; gap: 0.45rem; }
 [data-subpestana=cadenas] .cad-falta li b { color: var(--fg); }
@@ -76,7 +78,8 @@
 [data-subpestana=cadenas] .cad-rotulo small { font-size: 0.8rem; color: var(--fg-2); font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cad-tiempo svg { display: block; width: 100%; height: 3.2rem; overflow: visible; }
 [data-subpestana=cadenas] .cad-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; order: -1; }
-[data-subpestana=cadenas] .cad-botones .tb-btn:not(.tb-btn-1) { min-width: 44px; min-height: 44px; font-size: 1.3rem; line-height: 1; }
+[data-subpestana=cadenas] .cad-botones .tb-btn { min-height: 44px; }
+[data-subpestana=cadenas] .cad-botones .cad-flecha { min-width: 44px; font-size: 1.3rem; line-height: 1; }
 [data-subpestana=cadenas] .cad-regla { min-width: 0; }
 [data-subpestana=cadenas] .cad-meses { display: flex; font-size: 0.75rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .cad-meses span { flex: 1 1 0; width: 0; white-space: nowrap; }
@@ -104,6 +107,12 @@
 [data-subpestana=cadenas] .cad-destino path { fill: var(--fg); stroke: var(--bg-elev); stroke-width: 2; }
 [data-subpestana=cadenas] .cad-destino text { fill: var(--fg); font-size: 26px; font-weight: 700; text-anchor: end; paint-order: stroke; stroke: var(--bg-elev); stroke-width: 5px; }
 
+@media (max-width: 999px) {
+  /* Al contar la historia, el texto reserva su alto y los botones quedan a mano: los tubos no saltan de un paso a otro. */
+  [data-subpestana=cadenas] .cad-contando .cad-dice { min-height: 10.5rem; }
+  [data-subpestana=cadenas] .cad-contando .cad-botones { position: fixed; inset: auto 0 0; z-index: 2; justify-content: center; padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom)); background: var(--bg-elev); border-top: 1px solid var(--line); }
+  [data-subpestana=cadenas] .cad-contando { scroll-margin-top: 0.3rem; padding-bottom: 4rem; }
+}
 @media (min-width: 1000px) {
   [data-subpestana=cadenas] .cad-semana { position: absolute; right: 0; top: 0; }
   [data-subpestana=cadenas] .cad-maquina { grid-template-columns: minmax(9rem, 14rem) minmax(22rem, 25rem) minmax(16rem, 1fr) 14rem; gap: 0 0.8rem; align-items: stretch; }
@@ -113,18 +122,20 @@
   [data-subpestana=cadenas] .cad-lista button { grid-template-columns: minmax(0, 1fr) 3.6rem 3.6rem 4rem; }
   [data-subpestana=cadenas] .cad-cab { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem 3.6rem 4rem; gap: 0 0.4rem; padding: 0 0.5rem 0 0.3rem; font-size: 0.75rem; color: var(--fg-2); text-align: right; white-space: nowrap; }
   [data-subpestana=cadenas] .cad-cab :first-child { text-align: left; }
-  [data-subpestana=cadenas] .cad-cab span:last-child { direction: rtl; }
   [data-subpestana=cadenas] .cad-de { text-align: right; }
   [data-subpestana=cadenas] .cad-de i { display: none; }
-  [data-subpestana=cadenas] .cad-falta { position: absolute; right: 14.8rem; top: 0; width: 17rem; grid-column: auto; margin: 0; }
+  /* Encima del tronco: son tomas que todavía no entran a ninguna parte. */
+  [data-subpestana=cadenas] .cad-falta { position: absolute; right: calc(14.8rem + 0.8rem); top: var(--maquina-y); width: 17rem; }
+  [data-subpestana=cadenas] .cad-dice { min-height: 5.2rem; }
   [data-subpestana=cadenas] .cad-lima { grid-column: auto; flex-direction: column; justify-content: center; align-self: center; }
   /* La cifra va dentro del tronco, sobre lo lleno: sus medidas las da el dibujo. */
   [data-subpestana=cadenas] .cad-entra { position: absolute; right: 14.8rem; top: var(--tronco-y); width: var(--tronco-x); height: var(--tronco-alto); box-sizing: border-box; padding: 0 0.9rem; align-items: flex-start; justify-content: center; text-align: left; color: var(--tb-b3-tinta); }
   [data-subpestana=cadenas] .cad-entra small { color: inherit; }
   [data-subpestana=cadenas] .cad-tiempo { grid-template-columns: 18rem minmax(0, 1fr); gap: 0.3rem 1rem; }
   [data-subpestana=cadenas] .cad-botones { order: 0; flex-wrap: nowrap; }
-  [data-subpestana=cadenas] .cad-botones .tb-btn { min-height: 34px; white-space: nowrap; font-size: 0.88rem; padding: 0 0.6rem; }
-  [data-subpestana=cadenas] .cad-botones .tb-btn:not(.tb-btn-1) { min-width: 34px; min-height: 34px; }
+  [data-subpestana=cadenas] .cad-botones .tb-btn { min-height: 34px; white-space: nowrap; padding: 0 0.6rem; }
+  [data-subpestana=cadenas] .cad-botones .tb-btn:not(.cad-flecha) { font-size: 0.88rem; }
+  [data-subpestana=cadenas] .cad-botones .cad-flecha { min-width: 34px; }
   [data-subpestana=cadenas] .cad-tiempo svg { height: clamp(2.4rem, 6.4vh, 5rem); }
   [data-subpestana=cadenas] .cad-maquina { min-height: 15.5rem; }
   [data-subpestana=cadenas] .cad-rotulo { flex-direction: column; }

@@ -36,7 +36,7 @@ export function tubo(linea, { hay, usual }, k) {
     lleno: hay > 0 ? franja(linea, nivel(pasa ? usual : hay), piso) : '',
     demas: pasa ? franja(linea, -piso, nivel(usual)) : '',
     raya: pasa && usual > 0 ? orilla(linea, nivel(usual)) : '',
-    brillo: ancho > 9 ? orilla(linea, -piso + Math.min(6, ancho * 0.22)) : '',
+    brillo: hay * k > 9 ? orilla(linea, nivel(hay) + Math.min(5, hay * k * 0.22)) : '',
   };
 }
 
@@ -55,7 +55,7 @@ const conBoca = (x, y) => ({ ...x, boca: { x: -3, y: y - x.ancho / 2 - 3, ancho:
 export const guia = (desde, hasta) => `M${punto(desde)}C${punto([(desde[0] + hasta[0]) / 2, desde[1]])} ${punto([(desde[0] + hasta[0]) / 2, hasta[1]])} ${punto(hasta)}`;
 
 /** Dónde cabe el letrero de lo que falta: dentro de lo vacío, junto a la boca. Más angosto que una letra, no va. */
-const LETRA = 15;
+const LETRA = 22;
 const letrero = ({ hay, usual, falta }, y, k) => (falta * k < LETRA ? null : { x: 12, y: y - (usual * k) / 2 + ((usual - hay) * k) / 2 });
 /** De izquierda a derecha. ``en``: a qué altura está cada fila; ``boca``: dónde se juntan; ``k``: píxeles por tonelada; ``libre``: lo que ya está ocupado
  *  arriba del tronco. ``entra``: el hueco del tronco donde va la cifra. */
