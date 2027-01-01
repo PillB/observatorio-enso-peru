@@ -10,7 +10,8 @@
 | R5 | `ext_altos.py`, el campo `altos` del contrato y `altosEn` en `periodo-temas.js`. De paso, un departamento con un desaparecido y ningún fallecido salía «<5» debajo de «Fallecidos»: ahora dice «solo desap.» | `un departamento con un desaparecido y ningún fallecido no parece tener menos de 5 fallecidos` |
 | R6 | Con el documento del 30 de diciembre y doce días simulados: cumple el contrato, la memoria crece 26 kB y las tarjetas no pasan a otro renglón | `test_los_rios_y_los_avisos_de_huaico_del_periodo_caben_y_van_al_mapa` |
 | R6c | Al unir con `main` del 31 de diciembre, la prueba de las claves notó «abasto» y no «minem-normas», que se escondía detrás de «minem». Son las normas del MINEM que la búsqueda ya no trae: sin ellas una emergencia de suministro parecería terminada. Ahora se copian y la lista se compara entera | `test_una_norma_del_minem_que_ya_salio_de_la_busqueda_vuelve_con_la_copia` |
-| R7 | T798, T799 y T804 a T809 | Ver abajo |
+| R6d | La revisión de Mirloct en #582 halló que una parte dañada de la copia se avisaba una vez y se perdía en el guardado siguiente. Ahora queda aparte, en `danadas` | `test_una_parte_danada_se_dice_y_se_sigue_guardando_aparte` |
+| R7 | T798, T799, T804 a T809 y T1080 | Ver abajo |
 | R6b | Con la caché borrada: 26 fallecidos en vez de 90; con la copia, 90. Los pasos del flujo se corrieron con un repositorio de prueba: crean la rama, la continúan y no la tocan si no se pudo consultar | `test_los_pasos_de_verdad_crean_la_rama_la_continuan_y_no_la_tocan_si_no_se_pudo_consultar` |
 | R8 | Las lagunas quedan guardadas y sin número en pantalla. Si el equipo quiere uno, ya hay de dónde sacarlo | `test_las_lagunas_se_anotan_desde_amarillo` |
 
@@ -24,6 +25,7 @@
 - **T807.** Con un periodo elegido, la tarjeta cuenta los que llegaron a naranja o rojo, y con «Hoy», los que lo están. Son cifras distintas y no se restan.
 - **T808.** Un río que subió y bajó entre dos corridas no queda anotado.
 - **T809.** No lleva variación: no hay un periodo anterior completo con que comparar.
+- **T1080.** Una parte dañada se guarda aparte y no se arregla sola: alguien tiene que mirarla. El aviso sale en el trabajo `memoria`, una vez.
 
 ## La memoria del robot
 
@@ -58,6 +60,7 @@ La revisión del 30 de diciembre preguntó qué pasa si se borra la caché. GitH
 12. Mañana alguien agrega otra memoria que no se puede recuperar. Fixed: cada clave tiene que copiarse o decir por qué no (`test_todo_lo_que_el_robot_recuerda_se_copia_o_se_sabe_por_que_no`).
 13. Una rama pública muestra a un grupo de 1 a 4 personas. Fixed: se tapan antes de anotarlos (`test_la_copia_que_va_a_una_rama_publica_no_lleva_a_grupos_de_menos_de_cinco_personas`).
 14. La lista de lo que no se copia usa el comienzo del nombre, y una clave nueva pasa sin que nadie la mire. Fixed: compara el nombre entero (`test_todo_lo_que_el_robot_recuerda_se_copia_o_se_sabe_por_que_no`).
+15. Una parte dañada sale de la copia sin que nadie lo note. Fixed: se guarda en `danadas` hasta que alguien la arregle (`test_una_parte_danada_se_dice_y_se_sigue_guardando_aparte`).
 
 ## Mutaciones
 
@@ -84,3 +87,4 @@ Hechas a mano en una copia. La tercera no la notaba ninguna prueba: el nivel baj
 | Se repone después de leer las fuentes | `test_la_corrida_de_verdad_repone_antes_de_leer_y_abre_la_incidencia` |
 | Las normas del MINEM no van en la copia | `test_una_norma_del_minem_que_ya_salio_de_la_busqueda_vuelve_con_la_copia` y la de las claves |
 | Una rama que no se pudo consultar pasa por nueva | `test_los_pasos_de_verdad_crean_la_rama…` |
+| La parte dañada no se guarda, o una nota sin su fecha pasa por sana | `test_una_parte_danada_se_dice_y_se_sigue_guardando_aparte` |

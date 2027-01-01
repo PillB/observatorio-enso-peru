@@ -1,9 +1,10 @@
 // Pone en la página de los expertos las fichas del subtema «Alimentos» (alimentos.mjs), con su fuente, sus capturas y sus umbrales propuestos.
-// No toca las otras fichas ni sus cortes. Se puede correr otra vez: las que ya están se ponen al día en su sitio. Si falta algo, lo nombra y no escribe nada.
+// De las otras fichas solo toca el corte provisional del Chira en Sullana (chira.mjs). Se puede correr otra vez: las que ya están se ponen al día en su sitio. Si falta algo, lo nombra y no escribe nada.
 // Uso: node pon-alimentos.mjs entrada.html salida.html  (antes: historia-alimentos.mjs y docs/tablero/umbrales/genera.mjs; después: arreglos.mjs)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { capturasDeAlimentos, fichasDeAlimentos, imagenes, yaEnTablero } from './alimentos.mjs';
+import { conChira } from './chira.mjs';
 import { fuentes } from './pon-fuentes.mjs';
 
 const TEMA = 'alimentario', HORA = '3:06 p. m.';
@@ -40,7 +41,7 @@ const deDisco = () => JSON.parse(readFileSync(new URL('../../umbrales/umbrales.j
 /** Primera pasada, para sacar las series con que se calculan los umbrales: solo pone las fichas. */
 export const soloFichas = (html, nuevas = fichasDeAlimentos()) => { const d = lee(html, 'DATOS'); return pon(html, 'DATOS', { ...d, kpis: conFichas(d.kpis, nuevas) }); };
 export function conAlimentos(html, { nuevas = fichasDeAlimentos(), caps = capturasDeAlimentos(HORA), imgs = imagenes(), f = fuentes(), umbrales = deDisco() } = {}) {
-  const d = lee(html, 'DATOS'), kpis = conTablero(conFichas(d.kpis, nuevas)), datos = { ...d, caps: { ...d.caps, ...caps }, kpis }, todas = { ...lee(html, 'CAPS64'), ...imgs };
+  const d = lee(html, 'DATOS'), kpis = conTablero(conFichas(d.kpis, nuevas)).map((k) => conChira(k, umbrales)), datos = { ...d, caps: { ...d.caps, ...caps }, kpis }, todas = { ...lee(html, 'CAPS64'), ...imgs };
   revisa(kpis, datos.caps, todas, f, umbrales);
   const { logos } = lee(html, 'FUENTES'), van = Object.fromEntries(kpis.map((k) => [k.id, umbrales[k.id]]));
   return [['DATOS', datos], ['CAPS64', todas], ['FUENTES', { ...f, logos }], ['UMBRALES', van]].reduce((h, [n, x]) => pon(h, n, x), html);
