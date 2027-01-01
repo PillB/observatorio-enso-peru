@@ -31,12 +31,12 @@
    `test_el_mes_se_busca_por_su_titulo`.
 2. Se suma con las camas del MINSA, que son de esta mañana. Fixed: es otra fuente y otra familia, y su nombre dice el mes.
 3. Un hospital nuevo de Lima se pone en el Callao o al revés. Fixed: cuenta para el país y se avisa. `test_un_hospital_nuevo_en_lima_cuenta_para_el_pais_y_se_avisa`.
-4. La cifra es preliminar y EsSalud la corrige. Trade-off T1850.
+4. La cifra es preliminar y EsSalud la corrige. Trade-off T1890.
 5. El RENIPRESS anota como privado al hospital Barton, que es de la red de EsSalud: si un día hay camas de clínicas, contaría dos veces. Gap: el Kaelin puede estar igual y no se comprobó; se revisa
    el día en que exista esa fuente.
 
 | N.º | Fecha | Qué se acepta | Qué cuesta | Por qué | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T1850 | 2027-01-01 | Se publica la cifra preliminar del mes | Puede cambiar unas camas cuando EsSalud saca la definitiva | La definitiva de 2025 salió en marzo de 2026: esperar dejaría el dato con un año de atraso | Si la preliminar y la definitiva se apartan más de 2 % |
-| T1851 | 2027-01-01 | El plazo de 62 días sale de una sola edición (noviembre, subida el 11 de diciembre) | Si EsSalud suele tardar más, saldrá «atrasada» sin estarlo | No hay un historial de las fechas de subida | Con tres ediciones más |
-| T1852 | 2027-01-01 | El documento de un día archivado puede pesar 600 kB en la prueba; antes, 580 | 9 kB más en cada lectura | Son 26 filas sin nada que recortar, y la ingesta acepta 1,5 MB | Si pasa de 600 kB |
+| T1890 | 2027-01-01 | Se publica la cifra preliminar del mes | Puede cambiar unas camas cuando EsSalud saca la definitiva | La definitiva de 2025 salió en marzo de 2026: esperar dejaría el dato con un año de atraso | Si la preliminar y la definitiva se apartan más de 2 % |
+| T1891 | 2027-01-01 | El plazo de 62 días sale de una sola edición (noviembre, subida el 11 de diciembre) | Si EsSalud suele tardar más, saldrá «atrasada» sin estarlo | No hay un historial de las fechas de subida | Con tres ediciones más |
+| T1892 | 2027-01-01 | El documento de un día archivado puede pesar 600 kB en la prueba; antes, 580 | 9 kB más en cada lectura | Son 26 filas sin nada que recortar, y la ingesta acepta 1,5 MB | Si pasa de 600 kB |
