@@ -92,7 +92,13 @@ const esAbasto = (a, { cosechas }, hoy) => a === undefined || (a.temporadas?.len
 /** ``lima``: por caso, de cada 100 kg que entran en los meses de esas cosechas, entre cuántos y cuántos faltarían. Nunca más de lo que sale de esos lugares; ``null`` si ninguno de los que el mercado nombra pierde. */
 const esFalta = (v, tope) => v?.length === 2 && v.every(Number.isInteger) && ordenados([0, ...v, tope]);
 const pierdenEn = ({ cosechas, abasto }, i) => cosechas.some((c) => c.da[i].mas !== 0 && !abasto.sinNombrar.includes(c.nombre));
-const esLima = (x, k) => x === undefined || (Boolean(k.abasto) && x.meses?.join() === [...new Set(k.cosechas.map((c) => c.cosecha))].sort().join() && x.da?.length === TRES.length
+/** ``paso``: lo que esos lugares y los demás mandaron en la última temporada que terminó, en % contra otros años, y la frase que lo dice. */
+const esCambio = (v) => Number.isInteger(v) && v >= -100;
+const deEsaTemporada = ({ meses, hasta, contra }, suya) => meses?.join() === suya.join() && hasta?.slice(0, 7) <= suya.at(-1) && contra?.length >= 3 && contra.every((a) => a < Number(suya[0].slice(0, 4)));
+const entreLosDos = ({ estos, demas, todo }) => [estos, demas, todo].every(esCambio) && ordenados([Math.min(estos, demas) - 1, todo, Math.max(estos, demas) + 1]);
+const loDice = ({ estos, demas, frase }) => Boolean(frase) && [estos, demas].every((v) => v === 0 || frase.includes(`${Math.abs(v)} %`));
+const esPaso = (x, { abasto }) => x === undefined || (deEsaTemporada(x, abasto.temporadas.at(-1)) && entreLosDos(x) && loDice(x) && x.porMes?.length === x.meses.length && x.porMes.every(esCambio));
+const esLima = (x, k) => x === undefined || (Boolean(k.abasto) && esPaso(x.paso, k) && x.meses?.join() === [...new Set(k.cosechas.map((c) => c.cosecha))].sort().join() && x.da?.length === TRES.length
   && TRES.every((i) => (pierdenEn(k, i) ? esFalta(x.da[i], Math.ceil(Math.max(...k.abasto.pct))) : x.da[i] === null)));
 /** ``frescas``: las provincias que mandan ese alimento a Lima, no están en ``lugares`` y se miden lejos del límite. ``sinDecir``: las demás que lo mandan, por su nombre. Un documento de antes no las trae. */
 const esFresca = (x, l) => /^\d{4}$/.test(x.lugar) && Boolean(x.nombre) && num(x.valor) && x.valor < l.limite - ERROR;
