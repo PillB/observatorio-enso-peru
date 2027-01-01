@@ -58,21 +58,27 @@ def test_el_diesel_de_hoy_es_el_ultimo_dia_con_precio_y_no_dice_lo_usual():
 
 # --- Los caminos -------------------------------------------------------------------------------------------------------------
 
-def _cortes():
-    return c.cortes((AQUI / "vias-mtc-2026-12-31.csv").read_text(encoding="utf-8"))
+VIAS = (AQUI / "vias-mtc-2026-12-31.csv").read_text(encoding="utf-8")
 
 
 def test_los_cortes_del_31_de_diciembre_con_su_via_su_provincia_y_desde_cuando():
     """El de la bajada de Atico entró a los reportes el 20, con paso, y recién el 25 lo dieron por cortado. Los demás entraron ya cortados: vale el hecho."""
-    hay, sin = _cortes()
+    hay, sin = c.cortes(VIAS)
     assert [(x.via, x.lugar, x.km, x.desde.day, x.que) for x in hay] == [
         ("PE-1N", "2007", "1111", 29, "colapso de puente"), ("PE-1NL", "2002", "104", 8, "colapso de puente"), ("PE-1S", "0402", "736", 28, "huaico"),
         ("PE-1S", "0403", "709", 28, "huaico"), ("PE-1S", "0403", "722", 25, "derrumbe"), ("PE-5NA", "1009", "175", 30, "precipitaciones pluviales -huaico")]
-    assert sin == 0, "el séptimo ya no está vigente"
+    assert sin == 0, "el séptimo ya no está vigente, y por el octavo se pasa a medias"
+    assert [x.entre for x in hay[:3]] == ["entre Sullana y Máncora, en Puente Pariñas I", "entre Tambo Grande y Puente Macará, en Puente Quiroz", "entre Atico y Ocoña, en La Planchada"]
+    assert [(x.lugar, x.km) for x in c.cortes(VIAS, "restringido")[0]] == [("2402", "1250")]
+
+
+def test_un_corte_sin_tramo_ni_sector_no_inventa_entre_donde_esta():
+    assert [c._entre({"tramo": t, "sector": s}) for t, s in (("", ""), ("Cusco", "Km 3+100"), ("Cusco – Urcos", "(Km 3+100)"), ("Atico - Ocoña", "Ocoña Km 780+050"))] == [
+        "", "", "entre Cusco y Urcos", "entre Atico y Ocoña"]
 
 
 def test_un_corte_sin_via_o_sin_provincia_se_cuenta_aparte():
-    crudo = (AQUI / "vias-mtc-2026-12-31.csv").read_text(encoding="utf-8").replace("PE-1N,", ",").replace("100902", "")
+    crudo = VIAS.replace("PE-1N,", ",").replace("100902", "")
     hay, sin = c.cortes(crudo)
     assert (len(hay), sin) == (4, 2)
 
@@ -110,7 +116,7 @@ def test_de_donde_viene_y_que_tiene_cortado():
     sale = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte()])
     assert [(o["lugar"], o["parte"], len(o["cortes"]), o["desvio"]) for o in sale["origenes"]] == [
         ("0401", 75.0, 1, "abierto"), ("0402", 20.0, 1, "no-hay"), ("1501", 4.5, 0, "no-hay"), ("otros", 0.5, 0, "abierto")]
-    assert sale["nodo"] == "abasto-cebolla" and sale["origenes"][0]["cortes"] == [{"via": "PE-1S", "lugar": "0402", "km": "736", "desde": "2026-12-31", "que": "huaico"}]
+    assert sale["nodo"] == "abasto-cebolla" and sale["origenes"][0]["cortes"] == [{"via": "PE-1S", "lugar": "0402", "km": "736", "desde": "2026-12-31", "que": "huaico", "entre": ""}]
     otra = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte(), _corte("PE-3S", "0301", (-72.9, -13.6))])
     assert otra["origenes"][0]["desvio"] == "cortado"
 

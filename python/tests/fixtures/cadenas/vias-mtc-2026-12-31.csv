@@ -1,8 +1,9 @@
-codigo,vigente,estado,estado_desde,ubigeo,departamento,provincia,ruta,km_inicio,evento,origen,fecha_evento,latitud,longitud,primer_reporte
-VIALES-007195,si,interrumpido,2026-12-31 dia,040206,Arequipa,Camaná,PE-1S,736,Huaico,Precipitaciones pluviales,2026-12-28,-16.4163909001228,-73.1649300456047,2026-12-31 dia
-VIALES-007192,si,interrumpido,2026-12-31 dia,040303,Arequipa,Caravelí,PE-1S,709,Huaico,Precipitaciones pluviales,2026-12-28,-16.2339076073653,-73.5925734025265,2026-12-31 dia
-VIALES-007182,si,interrumpido,2026-12-31 dia,100902,Huánuco,Puerto Inca,PE-5NA,175.16,,Precipitaciones pluviales -Huaico,2026-12-30,-9.706188,-75.506497,2026-12-31 dia
-VIALES-007168,si,interrumpido,2026-12-30 dia,200701,Piura,Talara,PE-1N,1111.195,Colapso de puente,Precipitaciones pluviales,2026-12-29,-4.531824,-81.205409,2026-12-30 dia
-VIALES-007033,si,interrumpido,2026-12-20 noche,200210,Piura,Ayabaca,PE-1NL,104.473,Colapso de puente,Precipitaciones pluviales,2026-12-08,-4.5248,-80.0492,2026-12-20 noche
-VIALES-006971,si,interrumpido,2026-12-25 noche,040303,Arequipa,Caravelí,PE-1S,722.8,Derrumbe,Precipitaciones pluviales,2026-12-01,-16.272537,-73.494277,2026-12-20 noche
-VIALES-007152,no,interrumpido,2026-12-28 noche,140110,Lambayeque,Chiclayo,PE-1NI,65.45,Erosión de plataforma,Precipitaciones pluviales,2026-12-28,-6.806466,-79.22654,2026-12-28 noche
+codigo,vigente,estado,estado_desde,ubigeo,departamento,provincia,ruta,tramo,sector,km_inicio,evento,origen,fecha_evento,latitud,longitud,primer_reporte
+VIALES-007195,si,interrumpido,2026-12-31 dia,040206,Arequipa,Camaná,PE-1S,Atico - Ocoña,La Planchada Km 736+000- Km 782+000,736,Huaico,Precipitaciones pluviales,2026-12-28,-16.4163909001228,-73.1649300456047,2026-12-31 dia
+VIALES-007192,si,interrumpido,2026-12-31 dia,040303,Arequipa,Caravelí,PE-1S,Atico - Ocoña,Quebrada Honda Km 709+000 - Km 736+000,709,Huaico,Precipitaciones pluviales,2026-12-28,-16.2339076073653,-73.5925734025265,2026-12-31 dia
+VIALES-007182,si,interrumpido,2026-12-31 dia,100902,Huánuco,Puerto Inca,PE-5NA,Codo del Pozuzo - Pozuzo,Santillan Km 175+160- Km 175+240,175.16,,Precipitaciones pluviales -Huaico,2026-12-30,-9.706188,-75.506497,2026-12-31 dia
+VIALES-007168,si,interrumpido,2026-12-30 dia,200701,Piura,Talara,PE-1N,Sullana - Máncora,Puente Pariñas I Km 1111+195 – Km 1111+420 (Km local 78+700),1111.195,Colapso de puente,Precipitaciones pluviales,2026-12-29,-4.531824,-81.205409,2026-12-30 dia
+VIALES-007033,si,interrumpido,2026-12-20 noche,200210,Piura,Ayabaca,PE-1NL,Tambo Grande - Puente Macará,Puente Quiroz Km 104+473 - Km 104+781,104.473,Colapso de puente,Precipitaciones pluviales,2026-12-08,-4.5248,-80.0492,2026-12-20 noche
+VIALES-006971,si,interrumpido,2026-12-25 noche,040303,Arequipa,Caravelí,PE-1S,Atico - Ocoña,Quebrada Honda Km 722+800 - Km 735+000,722.8,Derrumbe,Precipitaciones pluviales,2026-12-01,-16.272537,-73.494277,2026-12-20 noche
+VIALES-007152,no,interrumpido,2026-12-28 noche,140110,Lambayeque,Chiclayo,PE-1NI,Oyotún - La Florida,El Ocho Km 65+450 - Km 65+500,65.45,Erosión de plataforma,Precipitaciones pluviales,2026-12-28,-6.806466,-79.22654,2026-12-28 noche
+VIALES-007180,si,restringido,2026-12-31 dia,240201,Tumbes,Contralmirante Villar,PE-1N,Máncora - Puente La Paz,Zorritos Km 1250+420 - km 1260+420,1250.42,,Precipitaciones pluviales -Derrumbe,2026-12-30,-3.662465,-80.625845,2026-12-31 dia

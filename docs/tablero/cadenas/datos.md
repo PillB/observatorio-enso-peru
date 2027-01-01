@@ -35,8 +35,9 @@ Baja lo que falta, vuelve a leer los últimos 60 días y escribe las cinco del S
 lectura y la serie anteriores pasan a `antes/` con su hora, para saber qué decía el día en que se hizo un pronóstico. Con lo bajado el 31 de diciembre de 2026 repite una por una las 7,9 millones de
 cifras entregadas ese día.
 
-**Cuando empieza un año, todo el índice de Lima cambia de escala** sin que pase nada en el mercado: la serie queda en los soles del último año, y el nuevo pesa las variedades con las toneladas del que
-terminó. Los cambios de un día a otro no se mueven. Un pronóstico se guarda con la fecha y el precio del que parte, no solo con el nivel.
+**Desde el 1 de enero de 2027 el índice de Lima no cambia de escala ni de pesos**: sigue en los soles de 2026 y pesa las variedades con las toneladas de 2025, para que la emergencia no entre en los
+pesos. Un pronóstico de diciembre y su resultado de enero se comparan tal cual. Lo que cuesta: si en 2027 cambia de verdad la variedad que come Lima, el índice tardará en verlo; los precios de cada
+variedad van aparte y sí lo muestran. Los mercados habituales de 2027 también son los de 2026: si uno cierra, el alimento se queda sin cifra, y se nota, en vez de bajar en silencio.
 
 ## Trampas de las fuentes
 
@@ -58,7 +59,7 @@ terminó. Los cambios de un día a otro no se mueven. Un pronóstico se guarda c
 
 | Decisión | La objeción más fuerte | Por qué se queda, y qué la cambiaría |
 |---|---|---|
-| Un índice del precio de Lima, con las variedades pesadas por las toneladas del año anterior | Nadie pagó ese precio | Un promedio simple salta cuando una variedad falta un día. Van también los precios de cada variedad, sin tocar |
+| Un índice del precio de Lima, con las variedades pesadas por las toneladas del año anterior, y desde 2027 por las de 2025 | Nadie pagó ese precio | Un promedio simple salta cuando una variedad falta un día. Van también los precios de cada variedad, sin tocar |
 | Quitar los días copiados | El precio pudo repetirse de verdad | Con 95 % de los precios de un mercado iguales a la vez, no. El limón de los miércoles, que sí cambió una vez, se dejó |
 | Tres días de bloqueo por semana, o tres vías cortadas a la vez, hacen una semana de crisis | Los números son nuestros | Se fijaron antes de ver ningún error de pronóstico, y no se tocan por el resultado. Otra regla es otra lista, no un ajuste |
 | La ruta a Lima es la más rápida de un mapa | Nadie la vio pasar | No hay un registro público de por dónde va cada camión. Coincide con el desvío que dio el MTC en diciembre de 2026 (Urcos y Abancay). Un conteo de garitas la reemplazaría |
