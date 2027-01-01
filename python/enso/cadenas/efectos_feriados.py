@@ -278,12 +278,19 @@ def _rango(r: Rango) -> dict:
     return {k: round(v, 1) + 0.0 for k, v in r._asdict().items()}
 
 
+def _frase(m: Medido, peor: int) -> str:
+    """El promedio junta dos cosas distintas, y dicho solo se leería «los feriados no bajan nada»: fin de año va siempre al lado."""
+    fin, demas = (f"{round(v) + 0:+d} %".replace("-", "−").replace("+0", "0") for v in (m.al_lado["fin de año"], m.hallazgo.sin_uno["sin fin de año"]))
+    return (f"En promedio no se ve que un feriado cambie lo que llega a Lima en la semana: si hay una caída, lo más probable es que sea de menos de {peor} %. "
+            f"Ese promedio junta fin de año ({fin}) y todos los demás ({demas})")
+
+
 def vinculo(m: Medido) -> dict:
     """Con la misma forma que los de ``efectos.json``. Si algún día se viera, su frase la escribe quien lo revise."""
     h, no_se_ve = m.hallazgo, not m.hallazgo.cifra.sin_cero()
     peor = math.ceil(round(abs(h.cifra.li95), 1))
     return {"id": "feriado>abasto-cinco", "de": "feriado", "a": "abasto-cinco", "signo": -1, "evidencia": "no-se-ve" if no_se_ve else "asociacion",
-            "frase": f"No se ve que un feriado cambie lo que llega a Lima en la semana. Si hay una caída, lo más probable es que sea de menos de {peor} %" if no_se_ve else "",
+            "frase": _frase(m, peor) if no_se_ve else "",
             "efecto": {**_rango(h.cifra), "por": "una semana con feriado de lunes a sábado", "unidad": "% de las semanas libres de alrededor"}, "episodios": h.episodios, "rezago": {"dias": 0},
             "curva": [{"semana": s, **_rango(r)} for s, r in sorted(h.curva.items()) if s >= 0], "pruebas": [x._asdict() for x in h.pruebas], "comoMucho": peor, "juntos": list(NOMBRES),
             "alLado": {k: round(v, 1) + 0.0 for k, v in m.al_lado.items()}, "documento": DOCUMENTO}
