@@ -36,8 +36,8 @@ export function calendario(f, puesto, camino, alto) {
 
 // --- La clave y la tabla -----------------------------------------------------------------------------------------------------------
 
-export const clave = (f) => html`<p class="cad-clave" data-desde="1">${f.enSiembras ? html`<span><i class="cas-c-hay"></i>lo que rinde; el tubo entero es un año normal</span><span><i class="cha-c-menos"></i>lo que rinde de menos</span><span data-desde="2"><i class="cha-c-hasta"></i>puede llegar hasta aquí</span><span><i class="cha-c-sobre"></i>noches de más de ${grados(f.regla.limite)}: más ancho, más calor</span>` : claveDelCalendario(f)}</p>`;
-const claveDelCalendario = (f) => html`<span><i class="cha-c-sobre"></i>demasiado calor, más que cada año</span><span data-desde="2"><i class="cha-c-cada"></i>demasiado calor, como cada año</span><span data-desde="2"><i class="cas-c-borde"></i>lo pasa por menos de un grado</span>${f.lugares.some((x) => x.valores.size < f.meses.length) ? html`<span data-desde="2">Un espacio vacío es un mes en que casi no hay cultivo en esa etapa.</span>` : ''}`;
+export const clave = (f) => html`<p class="cad-clave" data-desde="1">${f.enSiembras ? html`<span><i class="cas-c-hay"></i>lo que rinde; el tubo entero es un año normal</span><span><i class="cha-c-menos"></i>lo que rinde de menos</span><span><i class="cha-c-hasta"></i>puede llegar hasta aquí</span><span><i class="cha-c-sobre"></i>noches de más de ${grados(f.regla.limite)}: más ancho, más calor</span>` : claveDelCalendario(f)}</p>`;
+const claveDelCalendario = (f) => html`<span><i class="cha-c-sobre"></i>demasiado calor, más que cada año</span><span><i class="cha-c-cada"></i>demasiado calor, como cada año</span><span><i class="cas-c-borde"></i>lo pasa por menos de un grado</span>${f.lugares.some((x) => x.valores.size < f.meses.length) ? html`<span>Un espacio vacío es un mes en que casi no hay cultivo en esa etapa.</span>` : ''}`;
 /** La papa, siembra por siembra y caso por caso. El calendario ya es una tabla. */
 export function tabla(f) {
   if (!f.enSiembras) return '';

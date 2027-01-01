@@ -594,9 +594,8 @@
 [data-subpestana=cadenas] .tod-e.tod-luz { color: var(--fg); }
 [data-subpestana=cadenas] .tod-e.tod-luz b { font-size: 0.95rem; font-weight: 800; }
 [data-subpestana=cadenas] .tod-e small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; }
-/* De dos cosas habla la chacra: cuánto sale de ahí y de cuánto no hay dato. La cifra va en el mismo renglón que su frase, y caben las dos. */
+/* De dos cosas habla la chacra: de cuánto hace calor de más y de cuánto no hay dato. Va toda en palabras, en dos renglones. */
 [data-subpestana=cadenas][data-ancha] .tod-e-chacra { display: block; line-height: 1.2; text-wrap: balance; }
-[data-subpestana=cadenas][data-ancha] .tod-e-chacra b { margin-right: 0.35rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e-chacra small { overflow: visible; white-space: normal; }
 [data-subpestana=cadenas] .tod-e.tod-fino :is(b, small) { padding: 0 0.25rem; border-radius: 3px; background: var(--bg-elev); }
 /* El Tablero pone con mayúscula lo que empieza un renglón; aquí la frase viene de la cifra («18 % menos que lo usual»), y «s/d» se escribe así. */
@@ -675,6 +674,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .tod-filas { gap: 0.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-fila { grid-template-columns: 6.2rem 3fr 2fr; gap: 0 1rem; align-items: center; }
 [data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-toque { grid-column: 1; align-self: end; }
+[data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-llega { grid-column: 2; } /* en «Esencial» lo de la primera columna no está, y los nombres se corrían un sitio */
+[data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-cuesta { grid-column: 3; }
 [data-subpestana=cadenas][data-ancha] :is(.tod-que, .tod-soles) { display: none; }
 [data-subpestana=cadenas][data-ancha] .tod-nombre { grid-column: 1; font-size: 1.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e { padding-left: 2.4rem; }

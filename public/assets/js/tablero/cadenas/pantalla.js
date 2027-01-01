@@ -90,7 +90,7 @@ function vista(e) {
 const esGrave = (a) => a.cortes?.parte >= GRAVE;
 /** Lo que se sale de lo ordinario resalta; lo demás queda tenue, para que −5 % no grite igual que −14 %. */
 const suCambio = (c) => (['falta', 'sobra'].includes(caso(c)) ? html`<small class="cad-fuera">llegó ${cien(c.cambio)}<span class="visually-hidden">, fuera de lo ordinario</span></small>` : html`<small>llegó ${cien(c.cambio)}</small>`);
-const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} ${suCambio(corteDe(a, ultima(a), e.n))}${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada</span>` : ''}</button>`;
+const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} ${suCambio(corteDe(a, ultima(a), e.n))}${esGrave(a) && e.vista !== 'sustitutos' ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada</span>` : ''}</button>`;
 const VENTANA = { 4: 'Cuatro semanas', 1: 'Una semana' };
 const VISTA = { todo: 'Todo el camino', chacra: 'En la chacra', viaje: 'En el camino', origen: 'De dónde llega', puesto: 'Del mayorista al puesto', basico: 'Comer lo básico' };
 /** Las partes del camino que este documento trae, en su orden. Con una sola no se ofrece escoger. */
@@ -220,7 +220,7 @@ export function pagina(e) {
   return html`${mandos(e)}${suAviso(e, a)}
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana" data-desde="1">${semanaDe(semanas, e.i, e.n)}${siEs(a.pasado, () => html` <span class="cad-hace">hace ${a.hace} días</span>`)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, c)}</p>
     <div class="cad-maquina${siEs(a.vencidos, () => ' cad-vencida')}"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i], alAlza(e, a))}</div></div>
-    <p class="cad-clave" data-desde="1">${CLAVE.map(([id, dice]) => html`<span data-desde="2"><i class="cad-c-${id}"></i>${dice}</span>`)}${siEs(c.cortes, () => clave(x))}<span class="cad-toque" data-desde="2">Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
+    <p class="cad-clave" data-desde="1">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${siEs(c.cortes, () => clave(x))}<span class="cad-toque" data-desde="2">Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${e.i === ultima(a) ? mientras(a.enlaces, null, calorEnLaChacra(e, diaLima(Date.now()))) : mientras(a.enlaces, semanas[e.i])}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${siEs(!salto(a.precio), () => sueltos(a.nodo))}${siEs(x, () => losCortes(x, a.vias))}

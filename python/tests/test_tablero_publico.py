@@ -426,6 +426,18 @@ def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
     assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => getComputedStyle(x, '::first-letter').textTransform !== 'none').map((x) => x.textContent)") == []
 
 
+@pytest.mark.browser
+def test_con_poco_texto_cada_nombre_sigue_sobre_su_tubo_y_la_clave_no_pierde_un_color(abre):
+    """En «Esencial» se esconde lo de la primera columna, y «Al por mayor» quedaba sobre el calor de la chacra."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    nombres = "[...document.querySelectorAll('.tod-cabeza b.via-largo')].map((x) => Math.round(x.getBoundingClientRect().left))"
+    colores = "[...document.querySelectorAll('.cad-clave i')].filter((x) => x.getClientRects().length).length"
+    antes = page.evaluate(f"[{nombres}, {colores}]")
+    page.evaluate("document.documentElement.dataset.texto = '1'")
+    assert page.evaluate(f"[{nombres}, {colores}]") == antes and antes[1] == 7
+
+
 def rama_con_sustitutos(route):
     """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
     d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
