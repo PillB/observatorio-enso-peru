@@ -181,9 +181,10 @@ describe('cifrar lo que ya estaba', () => {
     const antes = { lista: await lee('registros?tipo=indicador'), historial: (await lee(`historial?id=${ID}`)).revisiones, serie: (await llega()).indicadores };
     const fijo = 'SELECT n, demo, tipo, id, rev, corte, autor, confirmaciones, guardado_en FROM registros ORDER BY n', meta = filas(env, fijo);
     assert.deepEqual((({ total, sinCifrar: s, cerrado }) => [total, s, cerrado])(await lee('cifrado')), [4, 3, false]);
+    assert.match(respaldo(), /valor.*Locales cerrados|Locales cerrados.*valor/);
     const r = await cifra(HA);
     assert.deepEqual([r.status, r.hechas, r.sinCifrar, r.cerrado], [200, 3, 0, true]);
-    assert.doesNotMatch(respaldo(), /100[0-9]|1500|Locales cerrados/);
+    assert.doesNotMatch(respaldo(), /valor|Locales cerrados/);
     assert.deepEqual({ lista: (await lee('registros?tipo=indicador')).registros, historial: (await lee(`historial?id=${ID}`)).revisiones, serie: (await llega()).indicadores }, { ...antes, lista: antes.lista.registros });
     assert.deepEqual(filas(env, fijo), meta);
     assert.throws(() => env.TABLERO_DB.sqlite.exec("UPDATE registros SET autor = 'otro'"), /solo se agrega/);

@@ -92,10 +92,46 @@ describe('guardar un total', () => {
     assert.equal((await estado(lee, { 'If-None-Match': etag })).status, 200);
   });
 
-  it('se leen como mucho las 30 revisiones más nuevas de cada uno', async () => {
-    for (let i = 0; i < 33; i++) assert.equal((await pon({ valor: i, corte: hace(100 - i) }, i)).status, 201);
-    const [x] = (await llega(await entrar(env, 'lectura'))).indicadores;
+  // Las horas van puestas a mano (UTC; Lima es UTC−5) y directo en la base: la consola no deja escribir muchas a la vez.
+  async function conHistoria(cortes) {
+    await pon({ valor: 0, corte: cortes[0] });
+    const { cuerpo, autor } = filas(env, 'SELECT cuerpo, autor FROM registros')[0], base = JSON.parse(cuerpo);
+    const lleva = (valor) => JSON.stringify({ ...base, valor });
+    cortes.slice(1).forEach((corte, i) => env.TABLERO_DB.sqlite.prepare(`INSERT INTO registros (demo, tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en)
+      VALUES (0, 'indicador', ?, ?, ?, ?, 0, ?, 'x')`).run(ID, i + 2, corte, autor, lleva(i + 1)));
+    env.TABLERO_DB.sqlite.prepare('UPDATE vigentes SET rev = ?, corte = ?, cuerpo = ?').run(cortes.length, cortes.at(-1), lleva(cortes.length - 1));
+    return (await llega(await entrar(env, 'lectura'))).indicadores[0];
+  }
+  const DIAS = Array.from({ length: 15 }, (_, d) => `2026-12-${String(d + 10).padStart(2, '0')}`);
+
+  it('con cinco valores al día durante dos semanas se compara con la semana anterior, a la misma hora', async () => {
+    // 10 al 24 de diciembre, a las 8, 10, 12, 14 y 16 h de Lima; el último día, solo hasta las 12: 14 × 5 + 3 valores, del 0 al 72.
+    const x = await conHistoria(DIAS.flatMap((d, i) => ['13', '15', '17', '19', '21'].slice(0, i === 14 ? 3 : 5).map((h) => `${d}T${h}:00:00Z`)));
+    assert.equal(x.valor, 72);
+    assert.equal(cambioDe(x, '2026-12-24T17:30:00Z').contra, 'vs semana anterior');
+    // El 17 a las 12 h es el día 7, tercer valor: 7 × 5 + 2 = 37. El último de ese día, el 39, es de menos de una semana antes.
+    assert.ok(valores(x).includes(37));
+    assert.equal(cambioDe(x, '2026-12-24T17:30:00Z').texto, '+95 %'); // (72 − 37) / 37
+    assert.deepEqual(valores(x).slice(-8), [65, 66, 67, 68, 69, 70, 71, 72]);
+    assert.deepEqual(valores(x).slice(0, 7), [4, 9, 14, 19, 24, 29, 34]);
+  });
+
+  it('con ocho al día también, y nunca se abren más de 30', async () => {
+    const x = await conHistoria(DIAS.flatMap((d) => Array.from({ length: 8 }, (_, h) => `${d}T${13 + h}:00:00Z`)));
+    assert.equal(x.valor, 119);
+    assert.ok(valores(x).includes(119 - 7 * 8));
+    assert.equal(x.serie.length, 8 + 14); // los 8 de hoy y el último de cada uno de los otros 14 días, que incluye el de hace una semana
+    assert.ok(x.serie.length <= 30);
+  });
+
+  it('de un valor al día se leen los últimos 30', async () => {
+    const x = await conHistoria(Array.from({ length: 33 }, (_, d) => new Date(Date.UTC(2026, 10, 20 + d, 15)).toISOString().replace('.000', '')));
     assert.deepEqual([x.valor, x.serie.length, x.serie[0].valor], [32, 30, 3]);
+  });
+
+  it('un valor corregido minutos antes no vuelve a salir como el último de su día', async () => {
+    const x = await conHistoria(['2026-12-10T15:03:00Z', '2026-12-10T15:00:00Z', ...DIAS.slice(1).map((d) => `${d}T15:00:00Z`)]);
+    assert.deepEqual(valores(x).slice(0, 2), [1, 2]);
   });
 });
 

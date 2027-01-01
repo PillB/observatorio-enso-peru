@@ -1,17 +1,16 @@
 // Los indicadores del frente interno que se escriben directamente en la consola: el último valor de cada uno, sin plazo, con su fecha y cuánto cambió.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { enSuOrden, TEMAS_INTERNOS } from './indicadores-base.js';
+import { deHaceUnaSemana, enSuOrden, TEMAS_INTERNOS } from './indicadores-base.js';
 import { hora } from './piezas.js';
-import { diaLima, DIA, fechaConAno, ms, reloj } from './tiempo.js';
+import { diaLima, fechaConAno, ms, reloj } from './tiempo.js';
 import { conSigno } from './variacion-vista.js';
 
 const cifra = (x) => `${fmtNumber(x.valor, 2)}${x.unidad ? ` ${x.unidad}` : ''}`;
 
 /** Con qué se compara el último valor: el de una semana antes, si hay uno de entre 7 y 14 días; si no, el anterior. */
 function referencia(serie) {
-  const ultimo = ms(serie.at(-1).corte), antes = serie.slice(0, -1), dias = (p) => (ultimo - ms(p.corte)) / DIA;
-  const semana = antes.findLast((p) => dias(p) >= 7 && dias(p) < 14);
+  const antes = serie.slice(0, -1), semana = deHaceUnaSemana(serie);
   return semana ? { punto: semana, semana: true } : antes.length ? { punto: antes.at(-1), semana: false } : null;
 }
 

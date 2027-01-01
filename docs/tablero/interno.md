@@ -151,7 +151,7 @@ en ese orden, separadas por punto y coma o copiadas de Excel.
 - **Quién los recibe.** Quien ve el frente interno entero. Una cuenta sin él, o con solo «Lo que viene», recibe `indicadores: null`.
 
 **Cómo viajan.** En `estado.indicadores` (`tablero-indicadores/1`: `{schema, generadoEn, indicadores: [{id, tema, nombre, unidad, sentido, corte, valor, comentario,
-serie}]}`), sin autor. `serie` trae los valores en orden, de las 30 revisiones más nuevas de cada uno. Lo arma `functions/_lib/tablero-indicadores.js`.
+serie}]}`), sin autor. `serie` trae los valores en orden, hasta 30 de cada uno: los 8 más nuevos, el que se compara con el último y, hacia atrás, el último de cada día. Se eligen entre las 120 revisiones más nuevas. Lo arma `functions/_lib/tablero-indicadores.js`.
 
 Donde llegan, el frente interno de ejemplo deja de dibujarse junto a lo de verdad: sus bloques quedan sin dato (`sinInventado`, en `afuera.js`).
 
