@@ -1,4 +1,4 @@
-// La cinta de avisos y eventos en rojo: una línea que corre arriba de las pantallas, como la de una bolsa. Va fuera de #pantallas,
+// La cinta de avisos y eventos en rojo: una línea que corre al pie de la pantalla, como la de un noticiero. Va fuera de #pantallas,
 // que se redibuja cada minuto: así no vuelve a empezar mientras las alertas sean las mismas. Se detiene con su botón, al
 // pasar el puntero o al enfocarla (WCAG 2.2.2); con «reducir movimiento», también si se activa después, no corre y se
 // desplaza a mano. Cada rojo dice quién lo puso: una fuente oficial, un modelo, una persona o el criterio del tablero.

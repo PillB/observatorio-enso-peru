@@ -2,38 +2,36 @@
 //
 // Una fuente que falla no pone la corrida en rojo: las otras siguieron y la página lo dice. Aquí se avisa al equipo cuando deja de ser
 // pasajero: si nadie revisó las fuentes en MAX_HORAS, o si una falla desde hace más de FALLA_HORAS. Un solo issue, enso-fp:alimentos, que
-// dice por cada fuente la causa, desde cuándo y quién actúa; se cierra solo cuando todo volvió. Antes de que exista la rama, calla.
+// dice por cada fuente la causa, desde cuándo y quién actúa; se cierra solo cuando todo volvió. Mira lo que da el sitio, que es lo que ve
+// una persona: ahí se junta lo que revisó Google Cloud y lo que revisó GitHub (functions/_lib/alimentos-datos.js).
 //
 // Las pruebas (python/tests/js/alimentos-vigila.test.mjs) le pasan un `github` de mentira.
 'use strict';
 
 const LABEL = 'incidente-datos';
 const MARCA = '<!-- enso-fp:alimentos -->';
-const RAMA = 'data-alimentos';
-const ARCHIVO = 'estado.json';
+const ARCHIVO = 'data/alimentos/estado.json';
+const LIMITE_MS = 20_000;
 const MAX_HORAS = 6;
 const FALLA_HORAS = 24;
 
-/** El archivo de la rama; undefined si todavía no existe y null si no se puede leer. Otro error se deja pasar: no es silencio. */
-async function deLaRama(github, context) {
+/** Lo que da el sitio, o por qué no lo da. Un sitio caído también se dice: la página tampoco sabría cuándo se revisó. */
+async function delSitio(fetch, sitio) {
   try {
-    const { data } = await github.rest.repos.getContent({ ...context.repo, path: ARCHIVO, ref: RAMA, mediaType: { format: 'raw' } });
-    return JSON.parse(Buffer.from(data).toString('utf8'));
-  } catch (e) {
-    if (e.status === 404) return undefined;
-    if (e instanceof SyntaxError) return null;
-    throw e;
-  }
+    const r = await fetch(new URL(ARCHIVO, sitio.replace(/\/?$/, '/')), { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(LIMITE_MS) });
+    return r.ok ? { doc: await r.json() } : { no: `HTTP ${r.status}` };
+  } catch (e) { return { no: e.message }; }
 }
 
 /** El detalle puede traer texto de la fuente: va como código, sin nada que GitHub interprete ni la marca de otro issue. */
 const cita = (t) => `\`${String(t).replace(/[`\r\n]/g, ' ').replace(/##\[/g, '# #[').replace(/enso-fp:/gi, 'enso-fp ').slice(0, 300)}\``;
 const deFuente = (f) => `- **${f.nombre}.** ${f.falla.que}, desde el ${f.falla.desde}. Sigue lo del ${f.hasta || 's/d'}. Detalle: ${cita(`${f.falla.causa}: ${f.falla.detalle}`)}. ${f.falla.quien}.`;
 
-function porque(doc, ahora) {
+function porque({ doc, no }, ahora) {
+  if (no) return `El sitio no da \`${ARCHIVO}\` (${cita(no)}): la página no puede decir cuándo se revisaron las fuentes.`;
   const horas = (ahora - Date.parse(doc?.revisado)) / 36e5;
-  if (!Array.isArray(doc?.fuentes) || Number.isNaN(horas)) return `\`${ARCHIVO}\` de la rama ${RAMA} no se puede leer.`;
-  if (horas > MAX_HORAS) return `Nadie revisa las fuentes desde el ${doc.revisado} (el límite es ${MAX_HORAS} horas). Mirar el trabajo «alimentos» de tablero.yml y el reloj (docs/tablero/reloj-respaldo.md).`;
+  if (!Array.isArray(doc?.fuentes) || Number.isNaN(horas)) return `\`${ARCHIVO}\` llegó con otra forma.`;
+  if (horas > MAX_HORAS) return `Nadie revisa las fuentes desde el ${doc.revisado} (el límite es ${MAX_HORAS} horas). Fallan los dos lectores: el de Google Cloud (docs/tablero/nube.md) y el trabajo «alimentos» de tablero.yml.`;
   const viejas = doc.fuentes.filter((f) => f.falla && ahora - Date.parse(f.falla.desde) > FALLA_HORAS * 36e5);
   return viejas.map(deFuente).join('\n');
 }
@@ -55,10 +53,9 @@ async function cierra(github, context, previo) {
   await github.rest.issues.update({ ...cual, state: 'closed', state_reason: 'completed' });
 }
 
-async function run({ github, context, core, ahora = Date.now() }) {
-  const doc = await deLaRama(github, context);
-  if (doc === undefined) { core.info('alimentos: todavía no hay ningún archivo.'); return; }
-  const texto = porque(doc, ahora), previo = await abierto(github, context);
+async function run({ github, context, core, fetch = globalThis.fetch, env = process.env, ahora = Date.now() }) {
+  if (!env.SITE_URL) return;
+  const texto = porque(await delSitio(fetch, env.SITE_URL), ahora), previo = await abierto(github, context);
   core.info(`alimentos: ${texto || 'sin novedad'}`);
   if (texto) await avisa(github, context, previo, texto);
   else if (previo) await cierra(github, context, previo);
