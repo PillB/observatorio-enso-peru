@@ -172,6 +172,20 @@ def test_una_falla_se_dice_en_cada_corrida_y_no_se_vuelve_a_pedir_hasta_las_12_h
     assert lee(ahora="2026-12-25T15:00:00Z", estado=estado)[1].avisos == []
 
 
+def test_si_cambia_el_lector_el_libro_se_vuelve_a_leer(monkeypatch):
+    estado: dict = {}
+    lee(estado=estado)
+    monkeypatch.setitem(ext_essalud.REDES, "piura", "24")
+    assert "essalud-camas-ocupadas:20" in lee(estado=estado)[0]
+    monkeypatch.setattr(ext_essalud, "lector", lambda: "otro")
+    sin_libro = {"essalud-camas.xlsx": b"no es un libro"}
+    ids, _, pedidos = lee(sin_libro, estado=estado)
+    assert "essalud-camas.xlsx" in pedidos and "essalud-camas-ocupadas:20" in ids  # no llegó: sigue lo de antes
+    assert lee(sin_libro, estado=estado)[2] == []
+    ids, _, pedidos = lee(ahora="2027-01-02T05:00:00Z", estado=estado)
+    assert "essalud-camas.xlsx" in pedidos and "essalud-camas-ocupadas:20" not in ids
+
+
 def test_en_enero_la_pagina_del_anio_nuevo_puede_no_tener_libro():
     lista = RESPUESTAS["essalud-lista.html"]
     vieja = b"/institucion/essalud/informes-publicaciones/7753205-essalud-en-cifras-informativo-mensual-2026"

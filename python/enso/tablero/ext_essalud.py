@@ -12,12 +12,16 @@ hospitalarias, días cama disponible y pacientes día. Las camas ocupadas en pro
 
 from __future__ import annotations
 
+import hashlib
 import re
 from calendar import monthrange
 from collections import Counter
 from datetime import date, datetime, time
+from functools import lru_cache
+from pathlib import Path
 from typing import Callable, Iterator, Optional
 
+from .. import cenepred_escenario
 from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
@@ -174,21 +178,27 @@ def _enlace(ctx: Contexto) -> str:
     raise FuenteCaida("«EsSalud en Cifras» ya no enlaza su libro")
 
 
+@lru_cache(maxsize=1)
+def lector() -> str:
+    """Huella del código que lee el libro. Si cambia, el libro guardado se vuelve a leer: una corrección tiene que llegar también al mes ya publicado."""
+    return hashlib.sha256(b"".join(Path(m).read_bytes() for m in (__file__, cenepred_escenario.__file__))).hexdigest()[:12]
+
+
 def _guardado(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
-    """(lo leído, avisos). El libro pesa 5 MB y cambia una vez al mes: se baja solo si cambió su dirección. Si el nuevo no llega o no se entiende,
+    """(lo leído, avisos). El libro pesa 5 MB y cambia una vez al mes: se baja solo si cambió su dirección o quien lo lee. Si el nuevo no llega o no se entiende,
     sigue el anterior con su fecha, y la falla se repite en cada corrida hasta que se vuelva a mirar."""
     g = ctx.estado.get("essalud")
-    if not reciente(g, "mirado", ctx.ahora, CADA_HORAS):
+    if not (reciente(g, "mirado", ctx.ahora, CADA_HORAS) and g["miro"] == lector()):
         falla = None
         try:
             url = _enlace(ctx)
-            if not g or g["url"] != url:
-                g = ctx.estado["essalud"] = {"url": url, **lee_libro(ctx.pedir("essalud-camas.xlsx", url))}
+            if not g or (g["url"], g["lector"]) != (url, lector()):
+                g = ctx.estado["essalud"] = {"url": url, "lector": lector(), **lee_libro(ctx.pedir("essalud-camas.xlsx", url))}
         except FuenteCaida as exc:
             if not g:
                 raise
             falla = f"se sigue con el libro anterior: {exc}"
-        g |= {"mirado": iso(ctx.ahora), "falla": falla}
+        g |= {"mirado": iso(ctx.ahora), "miro": lector(), "falla": falla}
     return g, [("tablero-fuente-caida", g["falla"])] if g["falla"] else []
 
 

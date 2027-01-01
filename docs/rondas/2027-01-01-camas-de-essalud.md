@@ -16,6 +16,7 @@
 | R6 | 16 cambios puestos a propósito, uno por regla. Uno, no mirar el total del país, no lo veía ninguna prueba: hoy sí. Leído en vivo desde un servidor fuera del Perú: los 26 lugares | `test_un_libro_que_cambio_no_da_camas` |
 | R7 | En enero la página del año nuevo puede estar vacía; un hospital nuevo no tira la lectura; un libro roto deja la cifra anterior con su fecha | `test_en_enero_la_pagina_del_anio_nuevo_puede_no_tener_libro` |
 | R7 | Sus páginas se miran cada 12 horas y no en cada corrida; si fallan, sigue el libro anterior y la falla se dice en cada corrida | `test_sus_paginas_se_miran_cada_12_horas` |
+| R7 | La revisión de Codex vio que una corrección del lector no llegaba al libro ya guardado: ahora se guarda la huella de quien lo leyó | `test_si_cambia_el_lector_el_libro_se_vuelve_a_leer` |
 | R8 | Este registro. Sin revisar por DOM, DSV, QRE ni ARC | Sin prueba: es un informe |
 
 ## Decision red team
