@@ -41,6 +41,7 @@ Perú, IMARPE: 25 fallas entre octubre y diciembre). Ya comprueban la regla y no
 | Un ZIP con una ficha cambiada pasa por igual | Fixed: `test_un_zip_con_otros_datos_detiene_la_construccion_y_no_toca_el_manifiesto` |
 | El manifiesto de hoy no tiene la huella del contenido, y se da por igual lo que no se sabe | Fixed: `test_sin_la_huella_del_contenido_anterior_se_detiene` |
 | Actualizar Python cambia todas las huellas | Fixed: `test_otra_version_de_python_no_cambia_la_huella` |
+| Un ZIP con dos XML cambia de orden: se lee otro y la huella es la misma (lo encontró Codex en el PR 613) | Fixed: `test_un_zip_sin_un_unico_xml_no_se_lee` |
 | Alguien usa esta huella donde importa que el archivo no se haya tocado | Trade-off T1912 |
 
 ## Compensaciones

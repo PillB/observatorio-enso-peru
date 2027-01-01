@@ -16,7 +16,7 @@ import pytest
 
 from enso import feeds, huella, reports, sinadef, textnorm, zip_corrido
 from enso.feeds import peru
-from enso.historico import coen_cuadro, cosecha
+from enso.historico import coen_cuadro, cosecha, desinventar
 from enso.tablero import ext_coen
 from tools import build_historico as B, peru_collector as pc
 
@@ -174,6 +174,22 @@ def test_un_zip_con_otros_datos_detiene_la_construccion_y_no_toca_el_manifiesto(
     assert src == antes
     B.finish(src, path, accept_changes=True)
     assert src["sha256"] == B.sha256(path) and src["sha256_contenido"] != antes["sha256_contenido"]
+
+
+@pytest.mark.parametrize("de_mas", [{"a.xml": b"<fichas/>"}, {"a.XML": b"<fichas/>"}, None])
+def test_un_zip_sin_un_unico_xml_no_se_lee(tmp_path, de_mas):
+    """La huella no mira el orden: si el lector tomara el primero de dos XML, reordenarlos cambiaría los datos sin que se note."""
+    path = tmp_path / "DI_export_per.zip"
+    path.write_bytes(_zip({**FICHAS, **de_mas} if de_mas else {"Distritos_region.dbf": b"x"}))
+    with pytest.raises(ValueError, match="un solo archivo XML"):
+        desinventar.read_export(path)
+
+
+@pytest.mark.parametrize("cual", MISMOS_DATOS)
+def test_con_la_misma_huella_se_lee_lo_mismo(tmp_path, cual):
+    path = tmp_path / "DI_export_per.zip"
+    path.write_bytes(MISMOS_DATOS[cual])
+    assert desinventar.read_export(path) == FICHAS["DI_export_per.xml"].decode()
 
 
 def test_sin_la_huella_del_contenido_anterior_se_detiene(fuente):
