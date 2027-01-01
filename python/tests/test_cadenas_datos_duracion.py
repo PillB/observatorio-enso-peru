@@ -142,10 +142,19 @@ def test_los_caminos_guardados_con_un_programa_anterior_no_se_quedan(copia, del_
 def test_los_caminos_llevan_el_indice_del_igp_y_acaban_en_su_ultimo_mes_calido():
     """Cálido es un ICEN de más de 0,5: en 1998, hasta agosto (0,87; setiembre, 0,49), y en 1983, hasta noviembre (0,70; diciembre, 0,24)."""
     filas = [x.split() for x in ICEN.read_text(encoding="latin-1").splitlines() if x[:1].isdigit()]
-    icen = {ano: [float(v) for a, _, v, *_ in filas if a == ano] for ano in ("1998", "1983")}
+    icen = {ano: [float(v) for a, _, v, *_ in filas if a == ano] for ano in ("1998", "1983", "2015")}
     de_1998, de_1983, largo = d.CAMINOS
-    assert de_1998 == {"id": "1998", "termina": "2027-08", "mar": icen["1998"]} and de_1983 == {"id": "1983", "termina": "2027-11", "mar": icen["1983"]}
-    assert largo == {"id": "largo", "termina": None, "mar": [*icen["1983"][:11], None]}, "diciembre no lo midió nadie"
+    assert {**de_1998, "caro": None} == {"id": "1998", "termina": "2027-08", "mar": icen["1998"], "caro": None} and de_1983 == {"id": "1983", "termina": "2027-11", "mar": icen["1983"]}
+    assert largo == {"id": "largo", "termina": None, "anos": [{"ano": 1983}, {"ano": 2015, "desde": "2027-09"}], "mar": [*icen["1983"][:8], *icen["2015"][8:]]}
+
+
+def test_lo_que_costo_la_comida_en_1998_va_con_sus_dos_frases_y_dice_lo_que_dicen_sus_cifras():
+    """El mercado mayorista de Lima. «8 o 9 de doce» de abril a junio, «ya eran cuatro» en setiembre y la papa a más del doble: las tres cuentas están en el mismo cuadro."""
+    caro = d.CAMINOS[0]["caro"]
+    abril_a_junio, setiembre, noviembre = caro["cuantas"][3:6], 8, 10
+    assert caro["de"] == 12 and set(abril_a_junio) == {8, 9} and caro["cuantas"][setiembre] == 4 and max(caro["cuantas"]) == max(abril_a_junio)
+    assert caro["alimentos"]["papa"][setiembre] > 100 and abs(caro["alimentos"]["papa"][noviembre]) < 5
+    assert len(caro["frases"]) == 2 and "2023 fue distinto" in caro["frases"][1] and [c for c in d.CAMINOS[1:] if "caro" in c] == []
 
 
 def test_el_que_viene_con_el_codigo_es_el_del_pdf(del_pdf):
