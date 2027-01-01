@@ -112,7 +112,7 @@ Lo que la pantalla no dice y hay que saber:
 Al pie, mirando hoy, en el alimento que lleva un mes al doble de lo usual (`caras`, K21, [metodos.md](metodos.md), sección 8). Una marca por vez, quieta: las que a los seis meses costaban lo de siempre o menos, las que no llegaban al
 doble y las que seguían ahí. Suman todas.
 
-- Las dos primeras frases van en el mismo párrafo y del mismo tamaño: las que tardan en crecer, como la papa, vuelven más despacio, y sin ellas la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
+- Las tres primeras frases van juntas y del mismo tamaño, la de El Niño en su propio renglón: las que tardan en crecer, como la papa, vuelven más despacio, y casi todas se contaron con un El Niño más débil que el de ahora. Sin eso, la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
 - No hay línea que baje ni fecha: es lo que pasó otras veces, no cuándo volverá este. Se va sola a los seis meses (`seisMeses`), y el documento la quita antes si el precio vuelve o si este año deja de parecerse a los otros.
 - Nunca al lado del limón.
 
