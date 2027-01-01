@@ -290,7 +290,7 @@ def test_la_ultima_navidad_se_compara_con_las_anteriores_y_dice_si_trajo_menos_q
 
 
 PAPA, TOMATE, CEBOLLA = fer.EnNavidad(9707, 13509, 10596), fer.EnNavidad(1512, 1840, 1546), fer.EnNavidad(3152, 4194, 2247)
-FIRMADA = "En Navidad siempre llega menos. Este año faltó además papa: 28 % menos que en otras Navidades, y la menor cantidad desde 2019. De tomate llegó 18 % menos."
+FIRMADA = "En Navidad siempre llega menos. En la de 2026 faltó además papa: 28 % menos que en otras Navidades, y la menor cantidad desde 2019. De tomate llegó 18 % menos."
 
 
 @pytest.mark.parametrize("cambia, sale", [
@@ -298,11 +298,17 @@ FIRMADA = "En Navidad siempre llega menos. Este año faltó además papa: 28 % m
     ({"tomate": TOMATE._replace(llego=1600)}, FIRMADA[:FIRMADA.index(" De tomate")]),  # lo corrigen: otra Navidad trajo claramente menos
     ({"tomate": TOMATE._replace(llego=1580)}, FIRMADA.replace("18 %", "14 %")),  # otra trajo menos, pero por menos de lo que se corrige
     ({"papa": PAPA._replace(llego=10300)}, ""),  # un 3 % de corrección la dejaría por encima de 2020
-    ({"tomate": TOMATE._replace(llego=900)}, "En Navidad siempre llega menos. Este año faltó además tomate: 51 % menos que en otras Navidades, y la menor cantidad desde 2019. De papa llegó 28 % menos."),
+    ({"tomate": TOMATE._replace(llego=900)}, "En Navidad siempre llega menos. En la de 2026 faltó además tomate: 51 % menos que en otras Navidades, y la menor cantidad desde 2019. De papa llegó 28 % menos."),
     ({"tomate": fer.EnNavidad(1560, 1500, 1546)}, FIRMADA[:FIRMADA.index(" De tomate")]),  # llegó más que lo usual: no se dice que faltó
 ])
 def test_la_frase_de_navidad_es_la_firmada_y_se_calla_lo_que_una_correccion_haria_falso(cambia, sale):
-    assert fer.frase_de_navidad({"cebolla": CEBOLLA, "tomate": TOMATE, "papa": PAPA, **cambia}, 2019) == sale
+    assert fer.frase_de_navidad({"cebolla": CEBOLLA, "tomate": TOMATE, "papa": PAPA, **cambia}, 2019, 2026) == sale
+
+
+@pytest.mark.parametrize("anio, domingo", [(2026, date(2027, 1, 17)), (2022, date(2023, 1, 15)), (2023, date(2024, 1, 21))])
+def test_la_frase_se_va_cuando_navidad_sale_de_las_cuatro_semanas(anio, domingo):
+    """En 2022 cayó domingo, el último día de su semana; en 2023, lunes, el primero."""
+    assert fer.se_ve_hasta(anio) == domingo
 
 
 def test_lo_usual_en_navidad_es_el_de_la_pantalla_y_cuenta_la_que_cayo_domingo():
@@ -333,4 +339,4 @@ def test_el_comando_no_mira_2026_para_la_cifra_y_solo_cuenta_navidades_terminada
     sale = json.loads((carpeta / "sale.json").read_text(encoding="utf-8"))
     assert sale["enlace"]["efecto"]["valor"] == pytest.approx(-10, abs=0.1) and [x["semana"] for x in sale["enlace"]["curva"]] == [0, 1]
     assert (sale["navidad"]["anio"], sale["navidad"]["de"]["papa"]["ahora"], sale["navidad"]["de"]["papa"]["medio"]) == (anio, pytest.approx(ahora, abs=0.1), pytest.approx(-10, abs=0.1))
-    assert sale["contraNavidades"]["limón"]["menor"] == 90 and ("la menor cantidad desde 2019" in sale["frase"]) == (anio == 2026)
+    assert sale["contraNavidades"]["limón"]["menor"] == 90 and ("En la de 2026 faltó" in sale["frase"] and "la menor cantidad desde 2019" in sale["frase"]) == (anio == 2026)

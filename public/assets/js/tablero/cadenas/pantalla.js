@@ -52,7 +52,7 @@ function susVias({ caminos, nodos }, { nodo: abasto, departamentos }, ahora) {
 }
 export function prepara(doc, origen, ahora = Date.now()) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo), vias = susVias(doc, origen, ahora), precio = de(`precio-${id}`);
-  const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
+  const sinMedida = (e) => ['sin-dato', 'cuenta'].includes(e.evidencia) && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
   return { id, origen, ...vias, nodo, nombre: nodo.nombre.split(' ')[0], pasado: vencido(nodo.hoy, nodo.maxDias, ahora), hace: Math.floor((ahora - Date.parse(`${nodo.hoy.fecha}T05:00:00Z`)) / DIA), precio, primero: primerLugar(origen, vias.cortes), abierta: '', lista: tomas(origen),
     enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: doc.nodos.find((n) => n.id === e.de) })), pronostico: suPronostico(doc, precio, ahora) };
 }

@@ -5,7 +5,7 @@
 // que lo que no se explica se vea; y que un hueco no sea un cero.
 
 export const ESQUEMA = 'tablero-cadenas/1';
-export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'sin-dato'];
+export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'cuenta', 'sin-dato'];
 export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'precio', 'consumo'];
 /** Los cortes de la validación, fijados antes de probar ningún modelo (docs/tablero/cadenas/contrato.md). De todo el examen junto, la banda del
  *  80 % contiene de 75 a 85 de cada 100 valores reales; de un alimento solo, de 70 a 90; en las semanas de crisis, 65 o más. */
@@ -148,6 +148,12 @@ const PIDE = {
   estudio(e, donde) {
     exige(e.estudio?.cita && enlaceWeb(e.estudio.url), 'K3', `${donde} viene de un estudio y no dice cuál`);
     exige(/según/iu.test(e.frase), 'K5', `${donde} viene de un estudio y su frase no lo dice`);
+  },
+  /** Una cuenta con datos publicados: dice un costo y no cuánto se mueve un precio. Por eso no reparte un cambio ni da una curva, aunque lleve firma. */
+  cuenta(e, donde) {
+    exige(!e.efecto && e.centimos?.por10?.length === 2 && ordenados([0, ...e.centimos.por10]), 'K3', `${donde} es una cuenta y no trae sus céntimos en orden, o trae un efecto`);
+    exige(e.fuente?.cita && enlaceWeb(e.fuente.url) && firmado(e), 'K3', `${donde} es una cuenta y no dice con qué datos, o no la firmó quien la repitió`);
+    exige(/costo/iu.test(e.frase) && !CAUSA.test(e.frase), 'K5', `${donde} es una cuenta del costo y su frase no lo dice, o promete un cambio: «${e.frase}»`);
   },
   'sin-dato'(e, donde) {
     exige(!e.efecto, 'K3', `${donde} no tiene dato y trae una cifra`);
@@ -297,6 +303,28 @@ const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.de
 /** Puntos dañados uno tras otro son un solo cierre: contarlos como cortes lo hace ver tantas veces peor. */
 const MISMO_CIERRE = 50;
 const separados = (cortes) => cortes.every((a) => cortes.every((b) => a === b || a.via !== b.via || !a.km || !b.km || Number(a.km) > Number(b.km) || Number(b.km) - Number(a.hasta ?? a.km) > MISMO_CIERRE));
+/** El combustible de un viaje dando la vuelta, contra el de antes por la vía de siempre: la vuelta sola, el diésel solo y lo que agregan por ir juntos suman el total, y el total
+ *  sale de los kilómetros y de los dos precios. Solo con la vía cortada y otra abierta: una vuelta que nadie tiene que dar no es noticia. */
+const suman = (p) => [p?.via, p?.diesel, p?.extra, p?.juntos].every(Number.isInteger) && p.via + p.diesel + p.extra === p.juntos;
+/** Con los kilómetros redondeados, el total puede diferir en lo que pesa medio kilómetro de cada ruta: mucho en una corta, casi nada en una larga. */
+const deMedioKm = (v) => (100 + v.pct.juntos) * (0.5 / v.km + 0.5 / v.kmLarga);
+const salenDe = (v) => v.kmLarga > v.km && v.km > 0 && Math.abs(100 * ((v.kmLarga / v.km) * (v.hoy.valor / v.antes.valor) - 1) - v.pct.juntos) <= 0.6 + deMedioKm(v);
+const COSAS = ['via', 'diesel', 'juntos'];
+/** Los céntimos son esos mismos porcentajes de lo que costaba el viaje de antes, con el camión que gasta poco (0) y con el que gasta mucho (1). Lo que baja lleva primero al que
+ *  gasta mucho. Ese costo sale de la cosa que más pesa: de una que casi no cambia, el redondeo lo haría cualquier número. */
+const delCamion = (v, k, i) => v.centimos[k][v.pct[k] < 0 ? 1 - i : i];
+function mismaCuenta(v) {
+  const mayor = COSAS.reduce((a, b) => (Math.abs(v.pct[b]) > Math.abs(v.pct[a]) ? b : a));
+  return [0, 1].every((i) => COSAS.every((k) => Math.abs(delCamion(v, k, i) - (delCamion(v, mayor, i) * v.pct[k]) / (v.pct[mayor] || 1)) <= 0.6));
+}
+const enCentimos = (v) => COSAS.every((k) => v.centimos?.[k]?.length === 2 && ordenados(v.centimos[k])) && mismaCuenta(v);
+const conDias = (v, doc) => [v.antes, v.hoy].every((x) => esFecha(x?.fecha) && x.valor > 0) && v.antes.fecha < v.hoy.fecha && v.hoy.fecha <= enLima(doc.generado) && dias(v.hoy.fecha, doc.datosHasta) <= VIEJO;
+function viaje(o, doc, donde) {
+  exige(o.cortes?.length > 0 && o.desvio === 'abierto', 'K11', `${donde}: cuenta la vuelta desde «${o.nombre}», que no tiene la vía cortada u otra abierta`);
+  exige(conDias(o.viaje, doc), 'K11', `${donde}: la vuelta desde «${o.nombre}» no dice de qué días son los dos precios del diésel, o el último es de hace más de dos semanas`);
+  exige(suman(o.viaje.pct) && salenDe(o.viaje) && enCentimos(o.viaje), 'K11', `${donde}: las partes de la vuelta desde «${o.nombre}» no dan el total`);
+}
+
 /** Qué parte de lo usual tiene hoy una vía cortada en su camino a Lima. Es una cuenta: el camino y el corte coinciden. No dice que la carga dejó de llegar. */
 function camino(x, doc) {
   const donde = `los caminos de «${x.nodo}»`, hoy = enLima(doc.generado), l = x.origenes;
@@ -307,6 +335,7 @@ function camino(x, doc) {
   exige(l.every((o) => o.desvioRestringido === undefined || (o.desvio === 'abierto' && Number.isInteger(o.desvioRestringido) && o.desvioRestringido > 0)), 'K11', `${donde}: dice cuántos pasos a medias tiene la otra ruta, y no hay otra ruta o no es una cuenta`);
   exige(l.every((o) => o.ahora === undefined || (o.lugar !== OTROS && num(o.ahora) && dentro(o.ahora, [0, 100]))), 'K11', `${donde}: dice cuánto pesa ahora un origen, y no es una parte de cien o no es de un lugar`);
   l.forEach((o) => exige(separados(o.cortes ?? []) && separados(o.restringida ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
+  l.filter((o) => o.viaje).forEach((o) => viaje(o, doc, donde));
   exige(l.every((o) => o.lugar !== OTROS || !(o.cortes?.length || o.restringida?.length)), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
 

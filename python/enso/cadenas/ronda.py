@@ -8,7 +8,7 @@ La carpeta es la rama ``data-cadenas``::
 
     historia/<archivo>/<año>.csv   lo leído, con el día en que se supo cada fila
     revisiones.csv                 lo que la fuente corrigió o retiró después
-    partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel
+    partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel, y lo que se calcula con ella: límites y flete
     sellos/<lunes>.json            cada pronóstico, antes de que existiera la semana que pronostica. No se reescribe
     firma.json                     qué pronóstico se puede publicar: se renueva, baja o retira sola cada lunes
     cadenas.json, estado.json      lo que toma la página, y lo que mira quien vigila
@@ -32,7 +32,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas
 from enso.tablero.ext_base import LIMA, iso
 
-from . import cultivos_pantalla, documento, efectos_hoy, pronostico_sello
+from . import cultivos_pantalla, documento, efectos_hoy, flete, pronostico_sello
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -227,6 +227,13 @@ def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
     return max(x["hasta"] for x in limites if x["hasta"])
 
 
+def _deja_flete(datos: Path, rama: Path) -> str:
+    """Cuánto pone el diésel en traer cada alimento y cuánto más si hay que dar la vuelta. Sin el precio de hoy queda lo anterior, con su fecha, hasta que caduque."""
+    parte, hasta = flete.del_dia(datos, rama / "partes" / "diesel.json")
+    _si_cambio(rama / "partes" / "flete.json", json.dumps(parte, ensure_ascii=False, indent=1) + "\n")
+    return hasta
+
+
 def _ayer(ahora: datetime) -> date:
     """En Lima. El día de hoy está a medio informar."""
     return ahora.astimezone(LIMA).date() - timedelta(days=1)
@@ -336,6 +343,7 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
         lunes, del_lunes = _toca_sellar(rama, ahora), (("firma", "Firma de cada pronóstico", p.firma), ("pronostico", "Pronóstico del lunes", p.sella))
         salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace), ahora) if lunes else antes.get(i) for i, nombre, hace in del_lunes]
         salen.append(etapa("limites", "Calor de cada cultivo", antes.get("limites"), lambda: _deja_limites(carpeta(), rama, ahora), ahora))
+        salen.append(etapa("flete", "Diésel de cada viaje", antes.get("flete"), lambda: _deja_flete(carpeta(), rama), ahora))
         return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 
 

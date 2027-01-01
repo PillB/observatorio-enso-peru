@@ -342,7 +342,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
-         "respuestas": ("de", "a"), "limites": ("regla",)}
+         "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",)}
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
@@ -387,11 +387,15 @@ def contrasta(doc: dict) -> dict:
 VIEJO = 14
 
 
+def _de_estos_dias(doc: dict, fecha: str) -> bool:
+    return (date.fromisoformat(doc["datosHasta"]) - date.fromisoformat(fecha)).days <= VIEJO
+
+
 def vigente(doc: dict) -> dict:
     """Sin lo que caducó. Una fuente que calla un mes se lleva lo suyo y no la página entera: la revisión rechaza el documento completo por un solo pronóstico viejo.
     Un pronóstico vale mientras le quede una semana por venir: se examinó en las cuatro."""
     def de_ahora(x: dict) -> bool:
-        return x["hasta"] is None or (date.fromisoformat(doc["datosHasta"]) - date.fromisoformat(x["hasta"])).days <= VIEJO
+        return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **({"limites": [*filter(de_ahora, doc["limites"])]} if "limites" in doc else {})}
 
 
@@ -449,10 +453,19 @@ def _con_ahora(doc: dict) -> dict:
     return {**doc, "caminos": [{**x, "origenes": [uno(o, pesan.get(x["nodo"], {})) for o in x["origenes"]]} for x in doc["caminos"]]}
 
 
+def _con_viaje(doc: dict) -> dict:
+    """Cuánto más gasta un camión que tiene que dar la vuelta (``flete.py``), solo en los orígenes con la vía cortada y otra abierta: una vuelta que nadie tiene que dar no es
+    noticia. Con un precio del diésel de hace más de dos semanas no se dice."""
+    llegan = {v["lugar"]: {k: x for k, x in v.items() if k != "lugar"} for v in doc.get("viajes", []) if _de_estos_dias(doc, v["hoy"]["fecha"])}
+    def uno(o: dict) -> dict:
+        return {**o, "viaje": llegan[o["lugar"]]} if o["lugar"] in llegan and o.get("cortes") and o.get("desvio") == "abierto" else o
+    return {**{k: v for k, v in doc.items() if k != "viajes"}, "caminos": [{**x, "origenes": [uno(o) for o in x["origenes"]]} for x in doc["caminos"]]}
+
+
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return vigente(contrasta(_con_ahora(_con_cierres(doc))))
+    return vigente(contrasta(_con_viaje(_con_ahora(_con_cierres(doc)))))
 
 
 def revisa(ruta: Path) -> str:

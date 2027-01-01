@@ -13,6 +13,7 @@ import pytest
 from enso.cadenas import flete
 
 RUTAS = flete.rutas(Path(flete.__file__).parents[1] / "data" / "cadenas" / "rutas-a-lima.csv")
+ANTES, HOY = ("2026-02-04", 14.49), ("2026-12-30", 21.1)
 #: S/ por tonelada desde Lima (DS 020-2021-MTC, anexo II).
 MTC = {"0401": 255.37, "0402": 204.28, "1201": 106.13, "1001": 132.98, "1101": 92.41, "1103": 113.31, "1505": 68.75, "1502": 76.19, "2006": 246.09, "1401": 185.94, "1207": 91.78, "0501": 158.09}
 
@@ -36,17 +37,23 @@ def test_la_vuelta_y_el_diesel_se_multiplican_y_no_solo_se_suman():
     assert flete.vuelta(1000, 1000, 10, 14).extra() == pytest.approx(0) and flete.vuelta(1000, 1500, 10, 10).extra() == pytest.approx(0)
 
 
+def test_los_centimos_comparan_el_mismo_camion_en_los_dos_viajes():
+    """Mil kilómetros a 10 soles: 3,24 céntimos el camión que gasta poco, 11,59 el que gasta mucho. Cruzarlos daría un rango que empieza bajo cero."""
+    c = flete.agrega(1000, 1500, 10, 14)
+    assert {k: (round(x.menos, 2), round(x.mas, 2)) for k, x in c.items()} == {"via": (1.62, 5.80), "diesel": (1.30, 4.64), "juntos": (3.57, 12.75)}
+    assert flete.agrega(1000, 1500, 10, 8)["diesel"] == (pytest.approx(-2.3188, abs=1e-4), pytest.approx(-0.6487, abs=1e-4)), "con un diésel más barato, menos"
+
+
 def test_solo_da_la_vuelta_quien_tiene_otra_ruta_por_otras_provincias():
     hay = {("A", 1): flete.Ruta(100, frozenset("AL")), ("A", 2): flete.Ruta(160, frozenset("ABL")), ("C", 1): flete.Ruta(100, frozenset("CL")), ("C", 2): flete.Ruta(120, frozenset("CL")),
            ("D", 1): flete.Ruta(100, frozenset("DL")), ("E", 1): flete.Ruta(100, frozenset("EL")), ("E", 2): flete.Ruta(90, frozenset("EFL"))}
     assert [p for p in "ACDE" if flete.da_la_vuelta(p, hay)] == ["A"]
-    assert [x["lugar"] for x in flete.desvios({"papa": {"A": 0.02, "C": 0.9}, "tomate": {"A": 0.0}}, hay, 10, 20)] == ["A"] and flete.desvios({"papa": {"A": 0.019}}, hay, 10, 20) == []
+    assert [x["lugar"] for x in flete.viajes("CADA", hay, ANTES, HOY)] == ["A"] and flete.viajes("CE", hay, ANTES, HOY) == []
 
 
 def test_las_partes_que_se_muestran_suman_lo_que_se_muestra():
-    for x in flete.desvios({"papa": {p: 0.5 for p, cual in RUTAS if cual == 1}}, RUTAS, 14.49, 21.1):
-        v = x["viajePct"]
-        assert v["via"] + v["diesel"] + v["extra"] == v["juntos"]
+    todos = flete.viajes((p for p, _ in RUTAS), RUTAS, ANTES, HOY)
+    assert len(todos) > 50 and all(v["via"] + v["diesel"] + v["extra"] == v["juntos"] for v in (x["pct"] for x in todos))
 
 
 def test_un_origen_sin_ruta_detiene_la_cuenta():
@@ -81,5 +88,12 @@ def test_el_comando_pesa_cada_origen_por_lo_que_mando_el_ultimo_anio(carpeta):
     sale = json.loads((carpeta / "sale.json").read_text(encoding="utf-8"))
     cebolla = next(e for e in sale["enlaces"] if e["id"] == "diesel>precio-cebolla")
     assert cebolla["km"] == 800 and cebolla["centimos"] == {"por10": [0.5, 1.9], "hoy": [5.1, 18.6]}
-    assert cebolla["frase"] == "Según lo que gasta un camión y los kilómetros que hace, un diésel 10 % más caro agrega entre 0,5 y 1,9 céntimos al costo de traer un kilo de cebolla"
-    assert [x["viajePct"] for x in sale["desvios"]] == [{"via": 50, "diesel": 100, "juntos": 200, "extra": 50}]
+    assert cebolla["frase"] == "Con un camión de 30 toneladas, un diésel 10 % más caro agrega entre 0,5 y 1,9 céntimos al costo de traer un kilo de cebolla"
+    assert sale["viajes"] == [{"lugar": "0401", "km": 1000, "kmLarga": 1500, "antes": {"fecha": "2026-02-04", "valor": 10}, "hoy": {"fecha": "2026-12-30", "valor": 20},
+                               "pct": {"via": 50, "diesel": 100, "juntos": 200, "extra": 50}, "centimos": {"via": [1.6, 5.8], "diesel": [3.2, 11.6], "juntos": [6.4, 23.2]}}]
+
+
+def test_sin_el_precio_del_diesel_lo_dice(carpeta):
+    (carpeta / "diesel.json").write_text('{"nodos": []}', encoding="utf-8")
+    with pytest.raises(ValueError, match="diesel.json no trae el precio"):
+        flete.del_dia(carpeta, carpeta / "diesel.json")
