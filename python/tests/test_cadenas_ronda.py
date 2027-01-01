@@ -18,6 +18,7 @@ from enso.cadenas import calor, documento  # noqa: E402
 from enso.cadenas import ronda as r  # noqa: E402
 from enso.cadenas.refresco import Cambio, Clave, Dato  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla, Fuente  # noqa: E402
+from tools import cadenas_refresca  # noqa: E402
 
 UN_DIA = timedelta(days=1)
 TEMPERATURA = calor.TEMPERATURA.removesuffix(".csv.gz")
@@ -26,6 +27,11 @@ TEMPERATURA = calor.TEMPERATURA.removesuffix(".csv.gz")
 def _filas(ruta):
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         return [(s, lugar, date.fromisoformat(dia), float(v), date.fromisoformat(p)) for s, lugar, dia, v, p in list(csv.reader(f))[1:]]
+
+
+PAPA = {"regla": "papa-noche", "alimento": "papa", "etapa": "tuberización", "limite": 15, "quePasa": "Forma menos papas", "pierde": None, "cosechas": [], "hasta": "2026-12-27",
+        "estudio": {"cita": "Un estudio", "url": "https://x.pe"}, "fuente": {"institucion": "NASA"},
+        "lugares": [{"lugar": "1502", "nombre": "Barranca", "valor": 19.3, "usual": 13.8, "sobre": 4.3, "estado": "pasa", "cuenta": True}]}
 
 
 class Mundo:
@@ -70,14 +76,14 @@ class Mundo:
 
 @pytest.fixture
 def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: [])
+    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: [PAPA])
     return Mundo(carpeta, tmp_path / "mundo")
 
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 5
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/diesel.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 6
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/diesel.json", "partes/limites.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -268,12 +274,34 @@ def test_sin_la_temperatura_la_primera_vez_no_hay_documento(mundo):
     assert "vino sin filas" in estado["temperatura"]["falla"]["detalle"] and "todavía no hay historia de temperatura" in estado["documento"]["falla"]["detalle"]
 
 
-def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer(mundo, monkeypatch):
-    cortes = []
-    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or [{"regla": "papa-noche"}])
-    monkeypatch.setattr(r, "publica", lambda rama, doc: cortes.append(doc["limites"]))
+def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer_y_si_falla_queda_lo_de_antes_con_su_fecha(mundo, monkeypatch):
+    """Una estación que falta no puede congelar los precios ni las vías."""
+    cortes, salen = [], []
+    papa = [PAPA, {**PAPA, "regla": "papa-agua", "hasta": None}]
+    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or papa)
+    monkeypatch.setattr(r, "publica", lambda rama, doc: salen.append(doc["limites"]))
+    assert mundo.corre()["limites"]["hasta"] == "2026-12-27"
+    assert (cortes, salen) == ([(date(2026, 12, 30), True)], [papa])
+
+    def falta(datos, corte):
+        raise ValueError("papa-noche, 1501: faltan las semanas 2026-12-14")
+    monkeypatch.setattr(r.cultivos_pantalla, "arma", falta)
+    estado = mundo.corre(AHORA + UN_DIA)
+    assert "faltan las semanas" in estado["limites"]["falla"]["detalle"] and estado["limites"]["hasta"] == "2026-12-27"
+    assert estado["documento"]["falla"] is None and salen == [papa, papa]
+
+
+def test_si_el_clima_y_el_sello_callan_un_mes_los_precios_siguen_y_lo_caducado_no_sale(mundo):
+    """Casi todos los eneros calla alguna fuente. La revisión rechaza el documento entero por un solo pronóstico o una temperatura de hace más de dos semanas."""
+    shutil.copyfile(cadenas_refresca.FIRMADAS / "pronosticos.json", mundo.firmadas / "pronosticos.json")
     mundo.corre()
-    assert cortes == [(date(2026, 12, 30), True), [{"regla": "papa-noche"}]]
+    assert len(mundo.doc()["pronosticos"]) > 9 and mundo.doc()["limites"] == [PAPA]
+    for a, filas in mundo.dice.items():
+        ultima = [f for f in filas if date(2026, 12, 21) <= f[2] <= date(2026, 12, 27)]
+        mundo.dice[a] = [*filas, *((s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 5) for s, lugar, dia, v, _ in ultima)]
+    mundo.marca = "enero"
+    estado, doc = mundo.corre(datetime(2027, 1, 25, 2, tzinfo=timezone.utc)), mundo.doc()
+    assert estado["documento"]["falla"] is None and (doc["datosHasta"], doc["pronosticos"], doc["limites"]) == ("2027-01-17", [], [])
 
 
 @pytest.mark.parametrize("falla", [ValueError("x"), RuntimeError("no converge"), ZeroDivisionError("x"), subprocess.TimeoutExpired("node", 60)])

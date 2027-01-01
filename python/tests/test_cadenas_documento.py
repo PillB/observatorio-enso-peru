@@ -484,8 +484,15 @@ def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
 def test_los_limites_de_los_cultivos_entran_como_una_parte_y_sin_ella_no_estan(carpeta, tmp_path):
     doc = d.arma(carpeta, date(2026, 12, 27), AHORA)
     assert "limites" not in d.con_partes(doc, tmp_path)
-    (tmp_path / "limites.json").write_text(json.dumps({"limites": [{"regla": "papa-noche", "limite": 15}]}), encoding="utf-8")
-    assert d.con_partes(doc, tmp_path)["limites"] == [{"regla": "papa-noche", "limite": 15}]
+    (tmp_path / "limites.json").write_text(json.dumps({"limites": [{"regla": "papa-noche", "hasta": "2026-12-27"}]}), encoding="utf-8")
+    assert d.con_partes(doc, tmp_path)["limites"] == [{"regla": "papa-noche", "hasta": "2026-12-27"}]
+
+
+def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
+    """A los 14 días la revisión de la página todavía lo acepta; a los 15 rechaza el documento entero."""
+    def con(*fechas):
+        return {"datosHasta": "2026-12-27", "pronosticos": [{"corte": f} for f in fechas if f], "limites": [{"hasta": f} for f in fechas]}
+    assert d.vigente(con("2026-12-13", "2026-12-12", "2026-12-27", None)) == con("2026-12-13", "2026-12-27", None)
 
 
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):
