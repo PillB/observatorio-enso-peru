@@ -565,9 +565,13 @@ def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abr
 
 
 def rama_con_nino(route):
-    """El documento de hoy con la tabla del ENFEN y un calendario de ejemplo: sus cifras de los alimentos son inventadas."""
-    d, f = (json.loads((ROOT / x).read_text(encoding="utf-8")) for x in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/nino-2027.json"))
-    route.fulfill(json={**d, "duracion": f["duracion"], "calendario": f["calendario"]})
+    """El documento de hoy con la tabla del ENFEN del 30 de diciembre de 2026, como si hubiera salido ayer, y un calendario de ejemplo: sus cifras de los alimentos son inventadas.
+    Son de 2027: en enero de 2028 la vista se retira, y estas pruebas con ella."""
+    d, f = la_copia(), json.loads((ROOT / "python/tests/fixtures/cadenas/nino-2027.json").read_text(encoding="utf-8"))
+    hoy, (dura,) = _su_dia(d), f["duracion"]
+    ayer = f"{hoy - timedelta(days=1)}"
+    dura |= {"fecha": ayer, "vence": f"{hoy + timedelta(days=30)}", "proximo": f"{hoy + timedelta(days=14)}", "meses": [m for m in dura["meses"] if m["mes"] >= f"{hoy:%Y-%m}"]}
+    route.fulfill(json={**d, "duracion": [{**dura, "comunicado": {**dura["comunicado"], "fecha": ayer}}], "calendario": f["calendario"]})
 
 
 # Cuántos letreros se enciman dentro de un mismo dibujo, y cuánto se sale la página a lo ancho.

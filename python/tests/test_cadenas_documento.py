@@ -6,6 +6,7 @@ import gzip
 import json
 import shutil
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -13,10 +14,11 @@ pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
 from enso.cadenas import documento as d  # noqa: E402
-from enso.cadenas import crecimiento, efectos_enlaces, inflacion  # noqa: E402
+from enso.cadenas import crecimiento, datos_duracion, efectos_enlaces, inflacion  # noqa: E402
 from enso.cadenas import origenes as o  # noqa: E402
 from enso.cadenas import pronostico_canasta as canasta  # noqa: E402
 from enso.cadenas import pronostico_canasta_sello as sello  # noqa: E402
+from tools import cadenas_enfen  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
 LUNES = date(2026, 12, 21)
@@ -637,6 +639,40 @@ def test_lo_basico_por_departamento_pasa_la_revision_de_la_pagina(con_basicos, t
 def test_las_proximas_cuatro_semanas_lo_son_hasta_el_martes_que_sigue(con_basicos, generado, quedan):
     """A más tardar ese martes, en Lima, hay otro sello."""
     assert len(d.vigente({**con_basicos, "generado": generado})["basicos"]) == quedan
+
+
+@pytest.fixture(scope="module")
+def dura():
+    """Del Informe Técnico N.° 23 del ENFEN: de enero a setiembre de 2027, con datos al 29 de diciembre."""
+    suyo = json.loads(gzip.decompress((Path(__file__).parent / "fixtures" / "cadenas" / "enfen-duracion.json.gz").read_bytes()))
+    return datos_duracion.del_sitio(cadenas_enfen.como_el_sitio(suyo["comunicado"], suyo["informe"], "https://enfen.imarpe.gob.pe/informe-23", date(2027, 1, 1)), lambda _: None)
+
+
+@pytest.mark.parametrize(("generado", "primero", "quedan"), [
+    ("2027-01-01T05:00:00Z", "2027-01", 9), ("2027-02-01T04:59:00Z", "2027-01", 9), ("2027-02-01T05:00:00Z", "2027-02", 8), ("2027-02-03T04:59:00Z", "2027-02", 8)])
+def test_cuanto_dura_el_nino_sale_sin_los_meses_que_ya_pasaron_y_la_pagina_lo_acepta(carpeta, tmp_path, dura, generado, primero, quedan):
+    """A las 04:59 de Londres en Lima es todavía el mes anterior, o el 2 de febrero, el último día que vale."""
+    (tmp_path / "duracion.json").write_text(json.dumps({"duracion": [dura]}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, tmp_path)
+    (sale,) = doc["duracion"]
+    assert (sale["meses"][0]["mes"], len(sale["meses"])) == (primero, quedan) and {**sale, "meses": dura["meses"]} == dura
+    (tmp_path / "salida").write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida") == ""
+
+
+def test_sin_un_informe_nuevo_en_cinco_semanas_o_sin_meses_por_venir_no_se_dice_cuanto_dura(dura):
+    def quedan(generado, **cambia):
+        return d.vigente({"generado": generado, "datosHasta": "2026-12-27", "nodos": [], "pronosticos": [], "duracion": [{**dura, **cambia}]})["duracion"]
+    assert len(quedan("2027-02-03T04:59:00Z")) == 1 and quedan("2027-02-03T05:00:00Z") == []
+    assert quedan("2027-10-01T05:00:00Z", vence="2027-10-20") == [] and "duracion" not in d.vigente({"generado": "2027-01-01T05:00:00Z", "datosHasta": "2026-12-27", "nodos": [], "pronosticos": []})
+
+
+@pytest.mark.parametrize(("generado", "caminos"), [("2028-01-01T04:59:00Z", ["1998", "1983", "largo"]), ("2028-01-01T05:00:00Z", [])])
+def test_en_enero_de_2028_la_tabla_del_enfen_sigue_y_los_tres_caminos_se_van(dura, generado, caminos):
+    """Son de 2027: «termina en agosto» hablaría de un mes que ya pasó. A las 04:59 de Londres en Lima es todavía 2027."""
+    meses = [{**dura["meses"][-1], "mes": mes} for mes in ("2027-12", "2028-01", "2028-02")]
+    (sale,) = d.vigente({"generado": generado, "datosHasta": "2027-12-26", "nodos": [], "pronosticos": [], "duracion": [{**dura, "vence": "2028-01-31", "meses": meses}]})["duracion"]
+    assert [c["id"] for c in sale["caminos"]] == caminos and sale["meses"][-1]["mes"] == "2028-02"
 
 
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [

@@ -1,0 +1,101 @@
+{
+ "ano": 1998,
+ "que": "doce verduras y raíces en el Mercado Mayorista N.° 1 de Lima",
+ "meses": [
+  0,
+  1,
+  33,
+  90,
+  74,
+  89,
+  36,
+  21,
+  -1,
+  -11,
+  -5,
+  -4
+ ],
+ "cuantas": [
+  3,
+  4,
+  6,
+  8,
+  8,
+  9,
+  6,
+  6,
+  4,
+  3,
+  4,
+  4
+ ],
+ "de": 12,
+ "alimentos": {
+  "papa": [
+   11,
+   -1,
+   45,
+   63,
+   82,
+   97,
+   126,
+   134,
+   132,
+   55,
+   1,
+   -9
+  ],
+  "cebolla": [
+   209,
+   411,
+   269,
+   116,
+   87,
+   80,
+   22,
+   36,
+   72,
+   35,
+   77,
+   87
+  ],
+  "tomate": [
+   -14,
+   -69,
+   160,
+   187,
+   33,
+   244,
+   -26,
+   -53,
+   -55,
+   -34,
+   143,
+   41
+  ],
+  "zanahoria": [
+   28,
+   2,
+   -1,
+   9,
+   19,
+   30,
+   50,
+   30,
+   3,
+   -14,
+   -29,
+   -12
+  ]
+ },
+ "frases": [
+  "En 1998, en el mercado mayorista de Lima, lo más caro fue de abril a junio: cada mes, 8 o 9 de doce verduras y raíces costaron al menos un cuarto más que lo usual. En setiembre ya eran cuatro, y una era la papa, a más del doble. En noviembre la papa volvió a lo de siempre.",
+  "En 2023 fue distinto: en octubre, con El Niño todavía ahí, la mitad ya costaba lo de siempre o menos."
+ ],
+ "usual": "el mismo mes y los dos de al lado, de 1995 y 1996, sin la inflación",
+ "fuente": {
+  "institucion": "INEI, Compendio de estadísticas económicas 1998-99, cuadro 2.91",
+  "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap02/c0291.htm"
+ },
+ "firma": "Validación, 1 de enero de 2027: el cuadro leído y contado aparte"
+}

@@ -827,6 +827,57 @@ test('por qué se cortó el canal solo se dice con quién lo cuenta', () => {
   noPasaCanal('las cifras de al lado', { causa: TAPADA }, { ...seTapo, causa: null }, { ...seTapo, causa: { ...TAPADA, que: 'otra cosa tapó la toma' } });
 });
 
+/** El documento de estas pruebas es del 21 de diciembre de 2026. Las cifras son inventadas. */
+const meses = (...l) => l.map(([mes, extraordinaria, fuerte, moderada, debil, neutra, fria]) => ({ mes, extraordinaria, fuerte, moderada, debil, neutra, fria }));
+const dura = (cambia = {}) => ({ id: 'costa', region: 'Niño 1+2', indice: 'ICEN', numero: 22, fecha: '2026-12-15', vence: '2027-01-19', titulo: 'Tabla 10. Probabilidades mensuales para la región Niño 1+2 (diciembre 2026 – marzo 2027)', pagina: 30,
+  meses: meses(['2026-12', 100, 0, 0, 0, 0, 0], ['2027-01', 90, 10, 0, 0, 0, 0], ['2027-02', 50, 31, 20, 0, 0, 0], ['2027-03', 20, 30, 20, 10, 10, 8]), fuente: { institucion: 'ENFEN, Informe Técnico N.° 22 de 2026', url: 'https://ejemplo.pe/22' },
+  comunicado: { numero: '22-2026', fecha: '2026-12-16', cita: 'Se espera que el evento acabe entre julio y agosto de 2027.' }, termina: ['2027-07', '2027-08'], proximo: '2026-12-30',
+  caminos: [{ id: '1998', termina: '2027-08', mar: [3, 3, 3, 3, 3, 2, 2, 1, 0.5, 0, 0, -1] }, { id: '1983', termina: '2027-11', mar: [3, 3, 3, 3, 4, 4, 4, 3, 2, 1, 1, 0] }, { id: 'largo', termina: null, anos: [{ ano: 1983 }, { ano: 2015, desde: '2027-09' }], mar: [3, 3, 3, 3, 4, 4, 4, 3, 2, 2, 2, 2] }], ...cambia });
+const conDura = (...l) => (d) => { d.duracion = l; }, noPasaDura = (palabra, ...malos) => malos.forEach((x) => falla('K22', conDura(dura(x)), palabra));
+test('cuánto dura El Niño: la tabla de la costa, del informe que se nombra, con meses que siguen y suman 100', () => {
+  const termina = (cita, l) => ({ comunicado: { ...dura().comunicado, cita }, termina: l }), sinPrimero = { meses: dura().meses.slice(1) };
+  for (const bien of [[], [dura()], [dura({ proximo: null })], [dura(termina(null, null))], [dura(sinPrimero)], [dura({ vence: '2026-12-21' })], [dura(termina('Julio y agosto de 2027 serían los últimos meses.', ['2027-07', '2027-08']))], [dura(termina('Acabaría en setiembre de 2027.', ['2027-09', '2027-09']))], [dura(termina('Acabaría en septiembre de 2027.', ['2027-09', '2027-09']))],
+    [dura(termina('Acabaría entre diciembre y enero de 2028.', ['2027-12', '2028-01']))]]) assert.doesNotThrow(con(conDura(...bien)));
+  falla('K22', conDura(dura(), dura()), 'dos veces');
+  noPasaDura('no es la de la costa', { titulo: 'Tabla 9. Probabilidades mensuales para la región Niño 3.4 (Pacífico central)' }, { titulo: 'Tabla 9. Regiones Niño 1+2 y Niño 3,4' }, { titulo: 'Tabla 9. Regiones Niño 1+2 y Niño 3.4' }, { titulo: 'Tabla 9. Probabilidades mensuales' }, { indice: 'ONI' }, { id: 'centro' });
+  noPasaDura('de qué informe', { numero: 23 }, { numero: '22' }, { pagina: undefined }, { fuente: undefined }, { fuente: { institucion: 'ENFEN', url: 'https://ejemplo.pe/22' } }, { fuente: { ...dura().fuente, url: 'ejemplo.pe' } });
+  noPasaDura('venció', { vence: '2026-12-20' }, { vence: '2027-01-20' }, { vence: undefined }, { fecha: undefined }, { fecha: '2026-12-22' }, { fecha: '2026-12', vence: '2026-12-30' }, { vence: '2026-12-3' });
+  noPasaDura('uno tras otro', { meses: [] }, { meses: undefined }, { meses: dura().meses.filter((_, i) => i !== 2) }, { meses: dura().meses.toReversed() }, { meses: [{ ...dura().meses[0], mes: '2026-13' }] }, { meses: [{ ...dura().meses[0], mes: 'diciembre' }] });
+  noPasaDura('ya pasó', { meses: [{ ...dura().meses[0], mes: '2026-11' }, ...dura().meses] });
+  const cambiaMes = (x) => ({ meses: dura().meses.map((m, i) => (i === 3 ? { ...m, ...x } : m)) });
+  noPasaDura('2027-03 no suma 100', ...[{ fria: 7 }, { fria: 13 }, { fria: undefined }, { fria: null }, { fuerte: 30.5 }, { fuerte: -1, fria: 39 }, { extraordinaria: 101, fuerte: 0, moderada: 0, debil: 0, neutra: 0, fria: 0 }].map(cambiaMes));
+});
+
+test('cuándo acaba El Niño solo se dice con la oración del ENFEN, y el peor caso no lleva mes', () => {
+  const dice = (cambia, mas) => ({ comunicado: { ...dura().comunicado, ...cambia }, ...mas });
+  noPasaDura('de qué comunicado', { comunicado: undefined }, dice({ numero: '22' }), dice({ fecha: undefined }), dice({ fecha: '2026-12-22' }), dice({ fecha: '2026-11-31' }), { proximo: '2026-12-16' }, { proximo: 'pronto' }, { proximo: undefined });
+  noPasaDura('no es lo que dice', { termina: undefined }, dice({ cita: null }), { termina: ['2027-06', '2027-08'] }, { termina: ['2027-07', '2027-09'] }, { termina: ['2027-08', '2027-07'] }, { termina: ['2027-07'] }, { termina: ['2028-07', '2028-08'] }, { termina: ['julio', 'agosto'] }, { termina: ['2027-7', '2027-8'] },
+    dice({ cita: 'El mayor calor sería en 2027.' }, { termina: ['2027-05', '2027-05'] }), { termina: [] });
+  const [a, b, c] = dura().caminos;
+  noPasaDura('los caminos', { caminos: undefined }, { caminos: [a, b] }, { caminos: [b, a, c] }, { caminos: [a, b, { ...c, termina: '2027-12' }] }, { caminos: [{ ...a, termina: null }, b, c] }, { caminos: [a, { ...b, termina: '1983' }, c] },
+    { caminos: [{ ...a, termina: '2027-09' }, b, c] }, { caminos: [a, { ...b, mar: b.mar.with(11, null) }, c] }, { caminos: [a, { ...b, mar: undefined }, c] }, { caminos: [{ ...a, mar: a.mar.slice(0, 11) }, b, c] },
+    { caminos: [a, b, { ...c, mar: b.mar }] }, { caminos: [a, b, { ...c, mar: undefined }] }, { caminos: [a, b, { ...c, mar: c.mar.slice(0, 11) }] }, { caminos: [a, b, { ...c, mar: c.mar.with(3, 0.5) }] }, { caminos: [a, b, { ...c, mar: c.mar.with(3, '3') }] }, { caminos: [a, b, { ...c, mar: c.mar.with(11, undefined) }] });
+  noPasaDura('los caminos', ...[{ anos: undefined }, { anos: [{ ano: 1983 }] }, { anos: [{ ano: 1983 }, { ano: 2015 }] }, { anos: [{ ano: 1983 }, { ano: 2015, desde: '2028-09' }] }, { anos: [{ ano: 1998 }, c.anos[1]] }, { anos: [...c.anos, { ano: 2026, desde: '2027-11' }] },
+    { mar: c.mar.with(2, 3.1) }, { mar: c.mar.with(11, null) }].map((x) => ({ caminos: [a, b, { ...c, ...x }] })));
+});
+
+test('pasado 2027 los caminos no van: hablarían de un año que ya fue', () => {
+  const en2028 = (caminos) => (d) => { d.generado = '2028-01-05T12:00:00Z'; d.duracion = [dura({ fecha: '2028-01-02', vence: '2028-02-06', meses: meses(['2028-01', 0, 0, 0, 50, 50, 0]), caminos, comunicado: { ...dura().comunicado, fecha: '2028-01-02', cita: null }, termina: null, proximo: null })]; };
+  const dice = (caminos) => { try { con(en2028(caminos))(); return ''; } catch (e) { return String(e); } };
+  assert.match(dice(dura().caminos), /K22.*los caminos/); assert.doesNotMatch(dice([]), /K22/); // lo demás de ese documento es viejo y otra regla lo dice
+});
+
+test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con el año que fue distinto', () => {
+  const caro = { ano: 1998, que: 'doce verduras', meses: Array(12).fill(9), alimentos: { papa: Array(12).fill(1) }, frases: ['En 1998, caras de abril a junio.', 'En 2023 fue distinto.'], usual: 'dos años', fuente: { institucion: 'INEI', url: 'https://ejemplo.pe' }, firma: 'Validación' };
+  const [a, b, c] = dura().caminos, lleva = (x, en = 0) => ({ caminos: [a, b, c].map((y, i) => (i === en ? { ...y, caro: { ...caro, ...x } } : y)) });
+  assert.doesNotThrow(con(conDura(dura(lleva({})))));
+  noPasaDura('lo que costó la comida', lleva({}, 1), ...[{ ano: 2023 }, { firma: ' ' }, { meses: Array(11).fill(9) }, { alimentos: { papa: [1] } }, { frases: caro.frases.slice(0, 1) }, { frases: [caro.frases[1], caro.frases[0]] }, { frases: [caro.frases[0], 'En 1998 también.'] },
+    { frases: ['En 1998, El Niño subió los precios.', caro.frases[1]] }, { usual: '' }, { fuente: undefined }, { fuente: { ...caro.fuente, url: 'ejemplo.pe' } }].map((x) => lleva(x)));
+  falla('K12', conDura(dura(lleva({ usual: 'dos años, pendiente de revisar' }))), 'habla del trabajo');
+  const con2023 = (x) => conDura(dura(lleva({ frases: [caro.frases[0], x] })));
+  assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
+});
+
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
   const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
   // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
