@@ -31,6 +31,14 @@ function loQueManda({ origenes }, id) {
   const todo = suma(o.departamentos, toneladas) + suma(o.sinLugar, (v) => v ?? 0), suyas = new Map(o.provincias.map((p) => [p.lugar, (100 * toneladas(p)) / todo]));
   return (lugar) => suyas.get(lugar) ?? null;
 }
+const promedio = (l) => suma(l, (v) => v) / l.length;
+/** De dónde sale la papa de Lima en los meses de esas cosechas, si el documento lo trae: cuánto mandó cada provincia en cada una de las últimas temporadas. Las últimas 26 semanas son de otros
+ *  meses. ``sinNombre``: el mercado no la nombra, y su papa entra a nombre de otra. */
+function enSusMeses({ abasto }, deLasSemanas) {
+  if (!abasto) return ({ lugar }) => ({ manda: deLasSemanas(lugar) });
+  const suyas = new Map(abasto.lugares.map((x) => [x.lugar, x.pct]));
+  return ({ lugar, nombre }) => { const pct = suyas.get(lugar); return { manda: pct ? promedio(pct) : null, temporadas: pct ?? null, sinNombre: abasto.sinNombrar.includes(nombre) }; };
+}
 /** El orden no cambia al pasar de un caso a otro. Primero, donde más cambiaría lo que llega a Lima: lo que se pierde en el peor de los tres, o los meses que se suman a los de siempre, por
  *  lo que manda. Con Chiclayo arriba, que manda 1 de cada 100 kg de cebolla, 4 de 4 lectores preguntaron por qué. Al final, las que mezclan valle y sierra: de su valle no se sabe. */
 const masQueSiempre = ({ pasa }) => Math.max(...pasa.map((l) => l.length)) - pasa[0].length;
@@ -39,8 +47,8 @@ const pesa = (x) => [x.sierra ? 0 : 1, cambia(x) * (x.manda ?? 1), x.manda ?? 1]
 const enOrden = (a, b) => { const [x, y] = [pesa(a), pesa(b)], k = x.findIndex((v, i) => v !== y[i]); return k < 0 ? 0 : y[k] - x[k]; };
 const conCasos = (l, id) => l.find((r) => r.alimento === id && (r.casos?.cosechas?.length || r.casos?.meses?.length));
 function una(regla, { id, nombre }, doc, zonas) {
-  const { casos } = regla, enSiembras = Boolean(casos.cosechas), manda = loQueManda(doc, id), altura = new Map(regla.lugares.map((x) => [x.lugar, x.altura]));
-  const lugares = (enSiembras ? porSiembra : porMes)(casos).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '', manda: manda(x.lugar), sierra: altura.get(x.lugar) === AMBAS, valle: altura.get(x.lugar) === 'valle' }));
+  const { casos } = regla, enSiembras = Boolean(casos.cosechas), manda = enSusMeses(casos, loQueManda(doc, id)), altura = new Map(regla.lugares.map((x) => [x.lugar, x.altura]));
+  const lugares = (enSiembras ? porSiembra : porMes)(casos).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '', ...manda(x), sierra: altura.get(x.lugar) === AMBAS, valle: altura.get(x.lugar) === 'valle' }));
   return { id, nombre, regla, enSiembras, semanas: doc.origenes.find((x) => x.nodo === `abasto-${id}`)?.semanas ?? [], nombres: casos.nombres, lugares: lugares.toSorted(enOrden), meses: enSiembras ? [] : [...new Set(casos.meses.flatMap((m) => m.valores.map((v) => v.mes)))].sort() };
 }
 /** Los alimentos que traen los tres. Sin ninguno da null, y la vista no se ofrece. */

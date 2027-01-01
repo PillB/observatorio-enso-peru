@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { fechaCorta, MES } from '../tiempo.js';
 import { conMas, grados, mesDe } from './chacra-dice.js';
 import { MARGEN } from './chacra-modelo.js';
-import { enElBoton, entero, losSuyos, manda, menos, queFue, suNombre, todoLoSembrado } from './casos-dice.js';
+import { conCual, enElBoton, entero, juntas, losSuyos, manda, menos, queFue, suNombre, todoLoSembrado } from './casos-dice.js';
 import { enCamino, suyo } from './casos-modelo.js';
 import { banda } from './viaje-vistas.js';
 
@@ -51,16 +51,16 @@ function juntos(x, k, { salen, fin }, aire) {
 const enLetras = (l, k) => html`<ul class="cas-letras">${l.map((s) => html`<li><b>${mesDe(s.siembra)}</b>, ${entero(s.parte)} de cada 100 ha: ${grados(s.da[k].valor)}, ${menos(s.da[k])}</li>`)}</ul>`;
 /** «61 de cada 100 ha de abril a setiembre», la temporada de la costa. Sin eso, los lectores sumaban los tubos y preguntaban por el resto. */
 const deTodas = (x) => `${entero(x.parte)} de cada 100 ha de abr a set`;
-export const cabezas = (x) => html`<div class="cas-cabezas" aria-hidden="true"><span><b>Siembra</b><span class="via-largo">: ${deTodas(x)}</span><span class="cha-corto"> de cada 100 ha</span></span><span><b>Noches</b><span class="via-largo"> en que forma los tubérculos</span></span><span><b>Rinde</b></span></div>`;
+export const cabezas = (x) => html`<div class="cas-cabezas" aria-hidden="true"><span><b>Siembra</b><span class="via-largo">: ${deTodas(x)}</span><span class="cha-corto"> de cada 100 ha</span></span><span><b>Noches</b><span class="via-largo"> en que se forma</span></span><span><b>Rinde</b></span></div>`;
 const suRegion = (x) => (x.zona === x.nombre ? 'provincia' : x.zona === 'Lima' ? 'región Lima' : x.zona);
 const barra = ({ menos: a, mas: b, alMenos }) => { const poco = Math.min(100, Math.abs(a)), mucho = alMenos ? 100 : Math.min(100, Math.abs(b)); return html`<svg class="cas-barra" aria-hidden="true"><rect class="cas-hay" width="100%" height="100%"/><rect class="cas-papel" x="${n1(100 - mucho)}%" width="${n1(mucho)}%" height="100%"/><rect class="cha-hasta" x="${n1(100 - mucho)}%" width="${n1(mucho - poco)}%" height="100%"/><rect class="cha-menos" x="${n1(100 - poco)}%" width="${n1(poco)}%" height="100%"/></svg>`; };
 /** Cuánto manda a Lima va en cada provincia: sin eso, la que más pierde se leía como lo que le faltará a Lima. La que mezcla valle y sierra no dice cuánto rinde: «como cada año», de
  *  Huaura, no lo creyó ninguno de 4 lectores, y tenían razón. */
-const nombreDe = (x) => html`<span><b>${x.nombre}</b> <small>${manda(x)}${x.valle ? ', solo el valle' : ''}</small></span>`;
+const nombreDe = (x) => html`<span><b>${x.nombre}</b> <small>${[manda(x), x.valle && 'solo el valle'].filter(Boolean).join(', ')}</small></span>`;
 /** La barra entera es la cosecha de un año normal. */
 export const filas = (f, puesto, camino) => html`<div class="cas-provincias"><p class="cas-cabeza" data-desde="1"><span>Manda, ${losSuyos(f)}</span><span>${todoLoSembrado(f.lugares[0]).join(' ')}</span></p><ul class="cas-filas" aria-label="Provincias, de la que más cambiaría lo que llega a Lima a la que menos">${f.lugares.map((x) => (x.sierra
     ? html`<li class="cas-fila cas-alta">${nombreDe(x)}<i>costa y sierra</i></li>`
-    : html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${nombreDe(x)}<i>${menos(suyo(x, camino.k))}</i>${barra(enCamino([0, 1, 2].map((i) => suyo(x, i)), camino))}</button></li>`))}</ul></div>`;
+    : html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${nombreDe(x)}<i>${menos(suyo(x, camino.k))}</i>${barra(enCamino([0, 1, 2].map((i) => suyo(x, i)), camino))}</button></li>`))}</ul>${juntas(f) ? html`<p class="cas-todas" data-desde="1">${juntas(f)}</p>` : ''}</div>`;
 // --- El calendario de los otros --------------------------------------------------------------------------------------------------
 
 /** Lo más alto que se pasa del límite, en cualquier lugar, mes y caso: la escala no cambia al pasar de uno a otro. */
@@ -70,7 +70,8 @@ const cifra = (v) => html`<span class="via-largo">${fmtNumber(v, 1)}</span><span
 function celda(x, mes, f, camino, { hasta, alto: todo }) {
   const da = x.valores.get(mes);
   if (!da) return html`<td class="cas-sin">${oculto('casi no hay cultivo en esa etapa')}</td>`;
-  const pasa = !x.sierra && x.pasa[camino.k].includes(mes), alto = (v) => (x.sierra ? 0 : (todo * Math.max(0, v - f.regla.limite)) / hasta), h = alto(enCamino(da, camino)), cada = x.pasa[0].includes(mes) ? Math.min(h, alto(da[0])) : 0, de = pasa ? 'cha-sobre' : 'cha-hay';
+  const pasa = x.pasa[camino.k].includes(mes), alto = (v) => (todo * Math.max(0, v - f.regla.limite)) / hasta, h = alto(enCamino(da, camino)), cada = x.pasa[0].includes(mes) ? Math.min(h, alto(da[0])) : 0, de = pasa ? 'cha-sobre' : 'cha-hay';
+  if (x.sierra) return html`<td class="cas-sin"></td>`; // 15,6 a 18,6 °C sin barras: 4 de 4 lectores entendieron que la cebolla de Arequipa no tiene problema de calor
   return html`<td class="${pasa ? 'cas-pasa' : ''}" data-mes="${mesDe(mes)}"><svg height="${n1(todo)}" aria-hidden="true"><rect class="${de} cha-cada" x="0" y="${n1(todo - cada)}" width="100%" height="${n1(cada)}"/><rect class="${de}" x="0" y="${n1(todo - h)}" width="100%" height="${n1(h - cada)}"/></svg>${cifra(da[camino.k])}${pasa ? oculto(', más de lo que le conviene') : ''}</td>`;
 }
 const DE = { minima: 'de noche', media: 'del mes', maxima: 'de día' };
@@ -78,12 +79,12 @@ const deFila = (x, puesto) => { const dice = html`<span><b>${x.nombre}</b> <smal
 /** ``alto``: los píxeles de las barras de una fila. */
 export function calendario(f, puesto, camino, alto) {
   const mide = { hasta: tope(f), alto };
-  return html`<table class="cas-calendario"><caption>Promedio ${DE[f.regla.variable]}, en °C. La barra es lo que pasa de ${grados(f.regla.limite)}. Con cada provincia va cuánto manda, ${losSuyos(f)}.</caption><thead><tr><th scope="col">Provincia</th>${f.meses.map((m) => { const mes = MES[Number(m.slice(5)) - 1]; return html`<th scope="col" aria-label="${mesDe(m)}">${mes[0]}<i class="via-largo">${mes.slice(1)}</i></th>`; })}</tr></thead><tbody>${f.lugares.map((x) => html`<tr class="${x.lugar === puesto ? 'cas-puesta' : ''}${x.sierra ? 'cas-alta' : ''}"><th scope="row">${deFila(x, puesto)}</th>${f.meses.map((m) => celda(x, m, f, camino, mide))}${!x.sierra && x.pasa[camino.k].length ? '' : html`<td class="cas-nada">${x.sierra ? 'costa y sierra' : 'ningún mes'}</td>`}</tr>`)}</tbody></table>`;
+  return html`<table class="cas-calendario"><caption><b>${conCual(f, camino.k)}.</b> Promedio ${DE[f.regla.variable]}, en °C. La barra es lo que pasa de ${grados(f.regla.limite)}. Con cada provincia va cuánto manda, ${losSuyos(f)}.</caption><thead><tr><th scope="col">Provincia</th>${f.meses.map((m) => { const mes = MES[Number(m.slice(5)) - 1]; return html`<th scope="col" aria-label="${mesDe(m)}">${mes[0]}<i class="via-largo">${mes.slice(1)}</i></th>`; })}</tr></thead><tbody>${f.lugares.map((x) => html`<tr class="${x.lugar === puesto ? 'cas-puesta' : ''}${x.sierra ? 'cas-alta' : ''}"><th scope="row">${deFila(x, puesto)}</th>${f.meses.map((m) => celda(x, m, f, camino, mide))}${!x.sierra && x.pasa[camino.k].length ? '' : html`<td class="cas-nada">${x.sierra ? 'costa y sierra' : 'ningún mes'}</td>`}</tr>`)}</tbody></table>`;
 }
 
 // --- La clave y la tabla -----------------------------------------------------------------------------------------------------------
 
-export const clave = (f) => html`<p class="cad-clave" data-desde="1">${f.enSiembras ? html`<span><i class="cas-c-hay"></i>lo que rinde</span><span><i class="cha-c-menos"></i>lo que rinde de menos</span><span data-desde="2"><i class="cha-c-hasta"></i>puede llegar hasta aquí</span><span><i class="cha-c-sobre"></i>noches de más de ${grados(f.regla.limite)}</span>` : claveDelCalendario(f)}</p>`;
+export const clave = (f) => html`<p class="cad-clave" data-desde="1">${f.enSiembras ? html`<span><i class="cas-c-hay"></i>lo que rinde</span><span><i class="cha-c-menos"></i>lo que rinde de menos</span><span data-desde="2"><i class="cha-c-hasta"></i>puede llegar hasta aquí</span><span><i class="cha-c-sobre"></i>noches de más de ${grados(f.regla.limite)}: más ancho, más calor</span>` : claveDelCalendario(f)}</p>`;
 const claveDelCalendario = (f) => html`<span><i class="cha-c-sobre"></i>demasiado calor, más que cada año</span><span data-desde="2"><i class="cha-c-cada"></i>demasiado calor, como cada año</span><span data-desde="2"><i class="cas-c-borde"></i>lo pasa por menos de un grado</span>${f.lugares.some((x) => x.valores.size < f.meses.length) ? html`<span data-desde="2">Un espacio vacío es un mes en que casi no hay cultivo en esa etapa.</span>` : ''}`;
 /** La papa, siembra por siembra y caso por caso. El calendario ya es una tabla. */
 export function tabla(f) {

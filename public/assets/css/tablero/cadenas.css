@@ -496,7 +496,7 @@
 [data-theme=dark] [data-subpestana=cadenas] .cas-panel { --cas-hay: #9ab83c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .cas-panel { --cas-hay: #9ab83c; } }
 [data-subpestana=cadenas] .cas-calores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.3rem 0 0.4rem; }
-[data-subpestana=cadenas] .cas-ahora { margin: 0 0 0.5rem; font-size: 0.88rem; line-height: 1.35; }
+[data-subpestana=cadenas] .cas-ahora { margin: 0; font-size: 0.88rem; line-height: 1.35; }
 [data-subpestana=cadenas] .cas-calor { display: grid; grid-template-rows: auto auto 1fr; gap: 0 0.6rem; min-height: 44px; padding: 0.35rem 0.7rem; border: 2px solid var(--cad-vidrio); border-radius: 8px; background: var(--bg-elev); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 [data-subpestana=cadenas] .cas-calor small { color: var(--fg-2); font-size: 0.8rem; line-height: 1.25; }
 [data-subpestana=cadenas] .cas-calor span { font-size: 0.95rem; }
@@ -556,7 +556,7 @@
 [data-subpestana=cadenas][data-ancha] .cas-calendario th:first-child { width: 24%; }
 [data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 21rem minmax(0, 1fr); align-items: start; }
 [data-subpestana=cadenas][data-ancha] .cas-provincias { order: 0; }
-[data-subpestana=cadenas][data-ancha] .cas-fila { min-height: 0; }
+[data-subpestana=cadenas][data-ancha] .cas-fila { min-height: 0; padding-block: 0.1rem; }
 [data-subpestana=cadenas][data-ancha] .cas-cabezas { grid-template-columns: 24% 18% auto; }
 
 /* «Todo el camino»: cinco tubos, de la chacra al puesto. El vidrio es lo usual; naranja, lo que se sale de lo ordinario; rojo, solo la vía cerrada. Las cifras van encima del tubo: por eso sus
@@ -644,3 +644,4 @@
 [data-subpestana=cadenas][data-ancha] .tod-e b { font-size: 0.95rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e.tod-luz b { font-size: 1.2rem; }
 [data-subpestana=cadenas][data-ancha] .tod-tiempo { grid-template-columns: 11.5rem minmax(0, 1fr); align-items: center; }
+[data-subpestana=cadenas] .cas-todas { margin-top: 0.1rem; padding-left: 0.7rem; font-size: 0.85rem; font-weight: 700; }

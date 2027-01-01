@@ -1,7 +1,8 @@
 // Las frases de «En la chacra», los próximos meses. Dicen qué pasaría con cada calor, en condicional, y no cuál de los tres vendrá.
-import { fmtNumber } from '../../lib/format.js';
+import { fmtNumber, MESES } from '../../lib/format.js';
 import { MES } from '../tiempo.js';
 import { conZona, grados, mesDe } from './chacra-dice.js';
+import { SD } from './origen-dice.js';
 import { aSu, conArticulo, deSu } from './origen-nombres.js';
 import { cuantosPasan, deValle, esUsual, laMayor, laPeor, laQueMasQuita, pierdeAlgo, sobreLoUsual, suyo } from './casos-modelo.js';
 
@@ -34,25 +35,31 @@ export const siembras = (x) => x.siembras.map((s) => s.siembra);
 /** De qué habla la cifra que junta las siembras de un lugar: no son todas las del año, y los meses cambian con él. */
 export const todoLoSembrado = (x) => [x.siembras.length > 1 ? 'Todo lo sembrado' : 'Lo sembrado', `${x.siembras.length > 1 ? 'de' : 'en'} ${corto(siembras(x))}`];
 
+const enteros = (l) => [Math.min(...l), Math.max(...l)].map(Math.round), entre = ([a, b]) => (a === b ? `${a}` : `${a} a ${b}`);
 /** Qué son los «3 de cada 100 kg» de cada provincia. */
-export const losSuyos = ({ nombre, semanas: l }) => `${deSu(nombre)} que entró a Lima ${deMesAMes([l[0], l.at(-1)])}`;
-/** Lo que mandan, entre todas, las provincias de las que se puede decir algo: cuánto de lo de Lima está en juego. */
-const entreTodas = (f) => Math.round(deValle(f).reduce((s, x) => s + (x.manda ?? 0), 0));
-const queMandan = (f) => `que mandan ${entreTodas(f) > 98 ? 'casi todo lo que llega' : `${entreTodas(f)} de cada 100\u00a0kg`}`;
+export const losSuyos = ({ nombre, semanas: l, regla: { casos: { abasto } } }) => (abasto ? `de cada 100\u00a0kg de ${nombre.toLowerCase()} que llegan a Lima de ${corto(abasto.temporadas[0])}, según el año` : `${deSu(nombre)} que entró a Lima ${deMesAMes([l[0], l.at(-1)])}`);
+/** Lo que mandan, entre todas, unas provincias. */
+const entreTodas = (l) => Math.round(l.reduce((s, x) => s + (x.manda ?? 0), 0));
+/** Solo las que lo pasan: «en 2 de 7 provincias, que mandan 70 de cada 100 kg» se leía como si esas 2 mandaran 70. */
+function queMandan(f, i) {
+  const kilos = entreTodas(deValle(f).filter((x) => x.pasa[i].length));
+  return `que mandan ${kilos > 98 ? 'casi todo lo que llega' : `${kilos} de cada 100\u00a0kg`}`;
+}
 
 // --- La papa: cuánto rendiría cada siembra ------------------------------------------------------------------------------------
 
-const deCadaCien = (s) => `${entero(s.parte)} de cada 100 hectáreas que la región siembra de abril a setiembre`;
+/** «En la región»: 4 de 4 lectores preguntaron cuál. */
+const deCadaCien = (x, s) => `${entero(s.parte)} de cada 100 hectáreas que la región ${x.zona} siembra de abril a setiembre`;
 const papa = {
   pregunta: (f, x) => `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`,
   titular: (f, x) => [`En ${conZona(x)}, la hectárea${x.juntas ? '' : ` sembrada en ${mesDe(laPeor(x, 2).siembra)}`} rendiría `, menos(x.juntas ? suyo(x, 1) : laPeor(x, 2).da[1]), ` con ${como(f, 1)}, y `, menos(suyo(x, 2)), ` con ${suOtro(f)}.`],
   /** La que más quita, y no la que más pierde por hectárea: abril perdería de 19 a 64 % y es 1 de cada 100 hectáreas. */
   segunda(f, x, i) {
     const s = laQueMasQuita(x, i), mayor = laMayor(x);
-    if (!pierdeAlgo(s.da[i])) return `cada siembra rendiría como cada año; la más grande es la de ${mesDe(mayor.siembra)}: ${deCadaCien(mayor)}.`;
-    return `la siembra de ${mesDe(s.siembra)} es la que más quita: rendiría ${menos(s.da[i])}, y es ${deCadaCien(s)}.`;
+    if (!pierdeAlgo(s.da[i])) return `cada siembra rendiría como cada año; la más grande es la de ${mesDe(mayor.siembra)}: ${deCadaCien(x, mayor)}.`;
+    return `la siembra de ${mesDe(s.siembra)} es la que más quita: rendiría ${menos(s.da[i])}, y es ${deCadaCien(x, s)}.`;
   },
-  gris: (f) => `De las provincias con barra salieron ${entreTodas(f)} de cada 100\u00a0kg ${losSuyos(f)}.`,
+  gris: (f) => (f.regla.casos.abasto ? '' : `De las provincias con barra salieron ${entreTodas(deValle(f))} de cada 100\u00a0kg ${losSuyos(f)}.`),
   aparte: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
   enElBoton: (f, x, i) => menos(suyo(x, i)),
 };
@@ -71,7 +78,7 @@ const otros = {
   },
   segunda(f, x, i) {
     const n = cuantosPasan(f, i), todas = deValle(f).length;
-    return n ? `haría demasiado calor algún mes en ${n === todas ? `las ${todas}` : `${n} de ${todas}`} provincias de la costa, ${queMandan(f)}.` : `no haría demasiado calor en ninguna provincia de la costa.`;
+    return n ? `haría demasiado calor algún mes en ${n === todas ? `las ${todas}` : `${n} de ${todas}`} provincias de la costa, ${queMandan(f, i)}.` : `no haría demasiado calor en ninguna provincia de la costa.`;
   },
   gris: ({ regla }) => regla.quePasa,
   aparte: () => '',
@@ -83,16 +90,23 @@ const dice = (f) => (f.enSiembras ? papa : otros);
 
 const QUIEN = { minima: ['las noches', 'estuvieron'], media: ['la temperatura', 'estuvo'], maxima: ['los días', 'estuvieron'] };
 const contraLoUsual = (v) => `${grados(Math.abs(v))} ${v < 0 ? 'bajo' : 'sobre'} lo usual`;
-const hoyHace = ([hoy, ...otros]) => (otros.every((v) => hoy - v >= 0.1) ? 'Hoy hace más calor que entonces: en' : otros.every((v) => v - hoy >= 0.1) ? 'Hoy hace menos calor que entonces: en' : 'En');
 /** El calor de hoy no decide las siembras que vienen si sus noches son de meses después. */
-const lasQueCuentan = (l, hasta) => { const de = l.map((s) => s.desde).sort()[0], a = l.map((s) => s.hasta).sort().at(-1); return de > hasta ? ` Para estas siembras cuentan las noches ${deMesAMes([de, a])}.` : ''; };
+const lasQueCuentan = (l, hasta) => { const de = l.map((s) => s.desde).sort()[0], a = l.map((s) => s.hasta).sort().at(-1); return de > hasta ? `Para estas siembras cuentan las noches ${deMesAMes([de, a])}.` : ''; };
 /** Las mismas semanas de esos dos años: sin esto, 1983 se leía como lo peor que puede pasar. De agosto a diciembre son las de antes de su verano. */
-export function esteAnio({ nombres, regla: { variable, casos: { ahora } } }, { lugar, nombre, siembras: l }) {
+export function esteAnio({ nombres, regla: { variable, casos: { ahora } } }, { lugar, nombre }) {
   const da = ahora?.lugares.find((x) => x.lugar === lugar)?.da, [quien, va] = QUIEN[variable];
   if (!da) return '';
   const esas = ahora.entonces.map((t, i) => (t.hasta.slice(0, 4) === nombres[i + 1] ? `en ${nombres[i + 1]}` : `antes del${i ? '' : ' verano'} de ${nombres[i + 1]}`) + `, ${conSigno(da[i + 1])}`), dia = `${Number(ahora.hasta.slice(8))} de ${mesDe(ahora.hasta)}`;
-  return `${hoyHace(da)} las cuatro semanas al ${dia}, ${quien} de ${nombre} ${va} ${contraLoUsual(da[0])}; ${esas.join(', y ')}.${l ? lasQueCuentan(l, ahora.hasta) : ''}`;
+  return `En las cuatro semanas al ${dia}, ${quien} de ${nombre} ${va} ${contraLoUsual(da[0])}; ${esas.join(', y ')}.`;
 }
+const ANTES = (mes) => MESES[(Number(mes) + 10) % 12];
+/** Desde qué mes se distinguieron esos dos años: hasta ahí, mirar las noches de hoy no dice a cuál se parece este. Donde ya se distinguían antes, no se dice nada. */
+function seSepararon({ nombres, regla: { casos: { anos = [] } } }, { lugar }) {
+  const mes = anos.find((x) => x.lugar === lugar)?.separan;
+  return mes ? `Hasta ${ANTES(mes)}, ${nombres[2]} y ${nombres[1]} iban parecidos, a menos de 1\u00a0°C; se separaron en ${MESES[Number(mes) - 1]}.` : '';
+}
+/** Con el botón de un año ya marcado, 4 de 4 lectores apostaban a que venía ese. */
+export const antesDeElegir = (f, x) => [seSepararon(f, x), x.siembras && f.regla.casos.ahora ? lasQueCuentan(x.siembras, f.regla.casos.ahora.hasta) : ''].filter(Boolean).join(' ');
 export const pregunta = (f, x) => dice(f).pregunta(f, x);
 /** La respuesta con los dos años, siempre la misma: con uno solo, en el lugar que más pierde, ese se leía como el que viene. Los pedazos impares van resaltados. */
 export const titular = (f, x) => dice(f).titular(f, x);
@@ -101,6 +115,10 @@ export const segunda = (f, x, i) => `${conCual(f, i)}, ${dice(f).segunda(f, x, i
 export const gris = (f) => dice(f).gris(f);
 /** Lo que va con la tabla: «quita 7 %, de 4 a 13» junto a «de 7 a 23 % menos» se confundía. */
 export const aparte = (f) => dice(f).aparte(f);
-export const manda = ({ manda: v }) => (v === null ? 'menos de 2' : `${Math.max(1, Math.round(v))} de cada 100\u00a0kg`);
+/** De dónde viene, y no cuánto faltará: va al pie de la lista, lejos de las pérdidas. Al lado, 3 de 4 lectores casi lo leen así. */
+export const juntas = ({ regla: { casos: { abasto } } }) => (abasto ? `Las que rendirían menos, juntas: ${entre(enteros(abasto.pct))}\u00a0kg` : '');
+/** «4 a 9 kg», de la temporada en que menos mandó a la que más. La que no pierde en ninguno no trae cuánto. */
+const enCadaUna = ({ temporadas: l, sinNombre }) => (sinNombre ? SD : l ? `${entre(enteros(l).map((v) => Math.max(1, v)))}\u00a0kg` : '');
+export const manda = (x) => (x.temporadas !== undefined ? enCadaUna(x) : x.manda === null ? 'menos de 2' : `${Math.max(1, Math.round(x.manda))} de cada 100\u00a0kg`);
 export const enElBoton = (f, x, i) => dice(f).enElBoton(f, x, i);
 export const enVoz = (f, x, i) => `${f.nombre} en ${conZona(x)}: ${enElBoton(f, x, i)}. ${segunda(f, x, i)}`;

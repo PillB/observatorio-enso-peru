@@ -178,8 +178,10 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 * **Cada botón ya trae su respuesta.** Los tres se comparan sin tocar nada. Se abre en 1983, que es el que tiene algo de cada cosa que hay que explicar.
 * **Cuánto calor fue se dice con la cifra del lugar.** «Aflojó desde abril» era cierto de Lima a Ica y falso en Sullana, donde 1998 siguió igual de abril a julio. Para la papa va lo de sus noches, de la siembra
   que menos tuvo a la que más; para los otros, el promedio de los cuatro primeros meses que vienen.
-* **Diciembre no decide estas siembras.** La pantalla pone lo de este año contra las mismas semanas de esos dos (7 °C sobre lo usual en Barranca en diciembre de 2026, 3,6 en 1982) y dice qué noches cuentan para
-  ellas. Cuando esas noches empiecen, esa frase sale sola.
+* **Diciembre no decide estas siembras.** Arriba de los botones va desde qué mes se distinguieron 1983 y 1998 en ese lugar (`anos[].separan`) y qué noches cuentan para las siembras; cuando esas noches empiezan, la
+  segunda frase sale sola. Donde esos dos años ya se distinguían antes (`separan` en `null`: Nazca, Arequipa), no se dice nada. La cifra de este año contra las mismas semanas de esos dos (7 °C sobre lo usual en
+  Barranca en diciembre de 2026, 3,6 en 1982) se queda en «La tabla»: arriba, 4 de 4 lectores apostaban a que viene 1983.
+* **Hoy solo sale la papa.** Los otros cuatro entran cuando su archivo los traiga; el calendario se prueba con datos inventados.
 * **De enero a marzo no hay casos en los cultivos que van por mes.** Este verano ya va más caliente que esos dos: «enero como en 1998» sería una buena noticia falsa. El calendario empieza en abril.
 * **La papa, en tubos.** Cada mes de siembra es un tubo tan grueso como lo que se siembra en él; las noches van en la boca, con un anillo que crece con los grados que pasan de 15; el morado es lo que se
   pierde. Van derechos, y una llave los junta en la cifra de todos. La primera versión cruzaba los morados por detrás de los verdes; la segunda los llevaba hacia un tronco, y 3 de 4 lectores creyeron
@@ -193,9 +195,12 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 * **Los otros cuatro, en un calendario.** No hay una pérdida que se sostenga en el Perú: se dice en qué meses pasaría su límite y no cuánto se perdería. Lo claro pasa también en un año normal; lo gris está al borde,
   a menos de 0,9 °C, que es lo que yerra la temperatura.
 * **Primero va donde más cambiaría lo que llega a Lima**: lo que se pierde en el peor de los tres, o los meses que se suman a los de siempre, por los kilos que manda. Con Chiclayo arriba, que manda 1 de cada
-  100 kg de cebolla, 4 de 4 lectores preguntaron por qué. El orden no cambia al pasar de un calor a otro, y cada provincia dice cuánto manda en las 26 semanas del documento. Si manda menos de 2 de cada
-  100 kg, el documento no trae su cifra, y se dice así.
-* **De una provincia que mezcla valle y sierra no se dice nada más que su temperatura.** «Como cada año», de Huaura, no lo creyó ninguno de 4 lectores, y con razón: su promedio es más frío que el del valle. Van
+  100 kg de cebolla, 4 de 4 lectores preguntaron por qué. El orden no cambia al pasar de un calor a otro, y cada provincia dice cuánto manda. La papa, en los meses de esas cosechas
+  (`abasto`): de la temporada en que menos mandó a la que más, porque las últimas 26 semanas son de otros meses. «s/d» es la provincia que el mercado no nombra y cuya papa entra a nombre de otra (Islay).
+  Sin `abasto`, lo de las 26 semanas del documento; si manda menos de 2 de cada 100 kg, no trae su cifra, y se dice así.
+* **Lo que mandan juntas las que rendirían menos va al pie de la lista, sin decir que es lo que faltará.** «Juntas: 23 a 41 kg» al lado de la pérdida, 3 de 4 lectores casi lo leen como lo que Lima deja de recibir.
+  Son los kilos que salen de ahí en un año como los cuatro últimos.
+* **De una provincia que mezcla valle y sierra no se dice nada, ni su temperatura.** Con 15,6 a 18,6 °C y sin barras, 4 de 4 lectores entendieron que la cebolla de Arequipa no tiene problema de calor. «Como cada año», de Huaura, no lo creyó ninguno de 4 lectores, y con razón: su promedio es más frío que el del valle. Van
   al final, sin barra, y no se pueden escoger. Con la cebolla pesa: Arequipa manda 60 de cada 100 kg. Por eso la línea de abajo dice cuánto mandan las otras.
 * **«Demasiado calor» es 0,9 °C sobre el límite o más**, que es como cuenta el documento. «8 de 12 meses sobre 22 °C» era falso al lado de un 22,6. Lo que pasa por menos va en gris, y lo claro sale solo en los
   meses que cuentan en un año normal: así el dibujo y el botón dicen el mismo número.

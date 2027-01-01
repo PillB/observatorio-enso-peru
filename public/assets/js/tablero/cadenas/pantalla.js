@@ -180,10 +180,10 @@ function deLaLluvia(e) {
 }
 const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover() })}${papel(enLosAnos(e))}`;
 /** Los próximos meses: los tubos se reparten lo que queda entre los tres calores y la clave, que miden ``RESTO_DE_LOS_PROXIMOS`` letras. */
-const RESTO_DE_LOS_PROXIMOS = 36;
+const RESTO_DE_LOS_PROXIMOS = 37;
 function deLosProximos() {
   const letra = laLetra();
-  return { alto: ancha() ? Math.max(17 * letra, Math.min(34 * letra, innerHeight - RESTO_DE_LOS_PROXIMOS * letra)) : 22 * letra, aire: 1.7 * letra, ancha: ancha() };
+  return { alto: ancha() ? Math.max(16 * letra, Math.min(34 * letra, innerHeight - RESTO_DE_LOS_PROXIMOS * letra)) : 22 * letra, aire: 1.7 * letra, ancha: ancha() };
 }
 const enLosMeses = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLosProximos(e, deLosProximos())}${papel(enLosProximos(e))}`;
 /** Todo el camino: las cinco filas se reparten lo que queda entre la noticia y las semanas, que miden ``RESTO_DE_TODO`` letras. */
