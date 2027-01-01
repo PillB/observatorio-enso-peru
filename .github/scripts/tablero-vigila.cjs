@@ -47,6 +47,9 @@ const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las to
 const BASE = { marca: '<!-- enso-fp:tablero-base -->', titulo: '[datos] La base del tablero se está llenando',
   revisar: 'Llena, no guarda ni los documentos ni lo que cargan las áreas. Qué ocupa y qué se puede quitar está en docs/tablero/interno.md, «Cuánto ocupa».',
   volvio: 'La base del tablero volvió a tener espacio.' };
+const LLAVE = { marca: '<!-- enso-fp:indicadores-llave -->', titulo: '[datos] El Tablero no puede leer los indicadores del frente interno',
+  revisar: 'Lo más probable es que falte una llave en el secreto `TABLERO_CIFRADO` de Cloudflare, o que esté mal escrita. La consola del Tablero, en Indicadores → Cifrado, dice cuál. Cómo reponerla está en docs/tablero/cifrado.md. Lo cifrado no se borró.',
+  volvio: 'El Tablero volvió a leer los indicadores.' };
 // El plan gratuito de D1 admite 500 MB por base. A lo que crece hoy (unos 2,5 MB al día), desde 350 quedan cerca de dos meses.
 const BASE_MAXIMA_MB = 500;
 const BASE_AVISA_MB = 350;
@@ -76,7 +79,7 @@ async function salud(fetch, sitio, limite = LIMITE_MS) {
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
-    return { configurado: d.configurado, horas: d.horasDesdeExterno, publico: d.horasDesdePublico, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar, alimentos: d.horasDesdeAlimentos };
+    return { configurado: d.configurado, horas: d.horasDesdeExterno, publico: d.horasDesdePublico, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar, alimentos: d.horasDesdeAlimentos, legibles: d.indicadoresLegibles };
   } catch (e) { return { error: e.message }; }
 }
 
@@ -87,6 +90,9 @@ function motivo(s) {
   if (typeof s.horas !== 'number') return 'El tablero está configurado y todavía no recibió ningún documento externo.';
   return s.horas > MAX_HORAS ? `El tablero no recibe un documento externo nuevo hace ${s.horas.toFixed(1)} horas (el límite es ${MAX_HORAS}).` : '';
 }
+
+/** null si no se pudo preguntar: ni abre ni cierra. Sin nada cifrado, o en un sitio de antes de cifrar, no hay nada que avisar. */
+const motivoLlave = (s) => (s.error ? null : s.legibles === false ? 'El Tablero tiene indicadores guardados que no puede leer: falta su llave o alguno está dañado.' : '');
 
 function motivoPermiso(ahora) {
   const dias = Math.floor((Date.parse(`${PERMISO_VENCE}T00:00:00Z`) - ahora) / 864e5);
@@ -192,8 +198,9 @@ async function atiende(github, context, { marca, titulo, revisar, volvio }, porq
 }
 
 /** Lo que hace falta para seguir: espacio en la base y un permiso vigente para el reloj de respaldo. */
-async function atiendeLaCasa(github, context, previo, { baseMb, ahora, sinTablero }) {
+async function atiendeLaCasa(github, context, previo, s, { baseMb, ahora, sinTablero }) {
   await atiende(github, context, BASE, motivoBase(baseMb), previo(BASE.marca), '');
+  await atiende(github, context, LLAVE, motivoLlave(s), previo(LLAVE.marca), sinTablero);
   await atiende(github, context, PERMISO, sinTablero ? '' : motivoPermiso(ahora), previo(PERMISO.marca), sinTablero);
 }
 
@@ -207,7 +214,7 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   const [modelos, cuenta, acierto] = await motivosDelCalculo(fetch, env.SITE_URL, s, detenidas, ahora);
   await atiende(github, context, EXTERNO, motivo(s), previo(EXTERNO.marca), sinTablero);
   await atiende(github, context, PUBLICO, motivoPublico(s), previo(PUBLICO.marca), sinTablero);
-  await atiendeLaCasa(github, context, previo, { baseMb: env.BASE_MB, ahora, sinTablero });
+  await atiendeLaCasa(github, context, previo, s, { baseMb: env.BASE_MB, ahora, sinTablero });
   await atiende(github, context, TORMENTAS, motivoDeCasa(s, s.tormentas, detenidas, ['un cálculo de tormentas', 15]), previo(TORMENTAS.marca), detenidas);
   const sinRadar = sinTablero || (env.RADAR === 'no' ? SIN_RADAR : '');
   await atiendeRadar(github, context, previo, s, { fetch, sitio: env.SITE_URL, ahora, sinRadar });
