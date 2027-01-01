@@ -31,6 +31,7 @@ Con `-papa`, `-tomate` y demás al final, la misma serie pesada por un solo alim
 | PISCO | Las dos versiones salieron en noviembre y diciembre de 2026: nadie las tuvo antes | `publicado` lo dice. Ningún examen de pronóstico puede usarlas como dato de ese día |
 | IMERG en AWS | El archivo `temporal` termina el 14-9-2026 (versión definitiva); los días recientes están en `spatial` (versión rápida) | Se juntan, y `publicado` cambia ahí |
 | GEOS-IT en AWS | No trae ningún día de 2023 | Solo se usa en las semanas que MERRA-2 aún no tiene |
+| PISCOt | El archivo diario da a Lima 8 °C de mínima en agosto, todos los años. Su propia normal y el aeropuerto dicen unos 15. En todo el país, de junio a octubre, la mínima sale baja y la máxima alta, hasta 5 °C | `a_nivel` conserva cuánto se aparta cada semana y la pone sobre la normal de cada mes |
 | PISCOt | En Huaral y Cañete la máxima salta a +7 °C en agosto de 1997, y la mínima no | Parece falla de una estación: no apoyarse en ese mes |
 | CHIRPS y las API de NASA POWER y de HydroShare | Su `robots.txt` no permite esas rutas a un programa | No se usan |
 
