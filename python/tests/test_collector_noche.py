@@ -130,8 +130,7 @@ def test_cuenta_sube_solo_numeros_y_no_toca_lo_demas_de_la_rama(casa, red, tmp_p
     assert git(red.remoto, "show", "data-combustibles:precios.json") == "{}"
     assert git(red.remoto, "log", "-1", "--format=%an %ae %cn", "data-combustibles").strip() == f"{noche.QUIEN} {noche.CORREO} {noche.QUIEN}"
     todo = texto + svc.status_text(casa) + json.dumps(svc.read_state(casa)) + "".join(capfd.readouterr())
-    for ajeno in (RUC, RAZON, DIRECCION, GRIFO, CLAVE):
-        assert ajeno not in todo
+    assert [ajeno for ajeno in (RUC, RAZON, DIRECCION, GRIFO, CLAVE) if ajeno in todo] == []
 
 
 def con_reloj(dia: date):
