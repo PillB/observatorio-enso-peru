@@ -7,8 +7,8 @@ import { conPeriodo } from './periodo-temas.js';
 import { conSemaforo, medidaDelNumero } from './semaforo.js';
 import { cincoTemas, deLejos, NUMEROS } from './temas.js';
 
-/** Cuántos números caben en un tema sin que la pantalla pase de alto. */
-export const CABEN = 4;
+/** Hasta cuántos números se eligen en un tema. En una vista propia, lo que no entra se corre dentro de su sección (seCorre, en pantalla1.js): la página no crece. */
+export const CABEN = 6;
 /** Un tema que ya trae más de los que caben (Servicios, con tres en un renglón) los conserva: si no, cambiar uno borraba el último. */
 export const cabenEn = (tema) => Math.max(CABEN, tema.numeros.length);
 
@@ -61,5 +61,5 @@ export function conNumeros(temas, filas, { numeros, formulas, periodo = 'hoy' })
   const suyos = new Map(cincoTemas(filas, { ...NUMEROS, ...elegidos }).map((t) => [t.id, t]));
   const quitados = (t, van) => [...t.numeros, ...t.despues].filter((x) => !van.some((y) => cualEs(y) === cualEs(x)));
   const con = conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: quitados(t, van.numeros) } : t; }), filas);
-  return conPeriodo(con, filas, periodo);
+  return conPeriodo(con, filas, periodo).map((t) => numeros[t.id] ? { ...t, numeros: t.numeros.map((x) => ({ ...x, personalizado: true })) } : t);
 }

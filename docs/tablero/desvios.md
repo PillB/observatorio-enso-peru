@@ -31,7 +31,7 @@ Hasta las 17:41. Las notas se leyeron en la web; ninguna trae coordenadas.
 | Tumbes | El puente aéreo de la Fuerza Aérea y el cruce en botes entre Talara y Lobitos o El Ñuro | No hay paso por tierra. No se encontró el horario del buque anunciado |
 | Cierres sin desvío | 21, con su fuente | Uno más, Tarapoto a Yurimaguas, no se publica: no quedó una dirección que se pueda abrir |
 
-El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa. Para usar sus líneas hay que pedírselas a Sutran.
+El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa.
 
 ## El dibujo de cada recorrido
 

@@ -371,6 +371,7 @@ def test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy(abre, 
     dia = _con_historia(dia_real)
     agua = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")
     agua["acumula"]["nuevos"]["deptos"] = {"desde": "2026-11-01", "son": {"15": [30] * DIAS, "20": [10] * DIAS}}
+    next(i for i in dia["externo"]["indicadores"] if i["id"] == "rio-umbral:PE").pop("altos")  # el robot todavía no los anotó
     page, _ = abre(dia, periodo="temporada")
     mapa = page.locator("[data-seccion='mapa']")
     _numero(page, "agua").click()
@@ -385,3 +386,24 @@ def test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy(abre, 
     expect(mapa.locator(".tb-pines")).to_be_visible()
     expect(page.locator(".tb-de-hoy")).to_have_count(0)
     expect(mapa).not_to_contain_text("Color, agua hoy:")
+
+
+def _con_altos(dia):
+    """Lo que el robot anota desde el 18 de diciembre: 25 ríos y 797 distritos."""
+    for id_, deptos in (("rio-umbral:PE", {"20": 21, "24": 4}), ("quebradas-distritos:PE", {"02": 119, "20": 678})):
+        uno = {"valor": sum(deptos.values()), "rojos": 12, "desde": "2026-12-18", "hasta": "2026-12-29", "deptos": deptos}
+        next(i for i in dia["externo"]["indicadores"] if i["id"] == id_)["altos"] = {p: uno for p in ("temporada", "mes", "semana")}
+    return dia
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080), (390, 844)])
+def test_los_rios_y_los_avisos_de_huaico_del_periodo_caben_y_van_al_mapa(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
+    page, _ = abre(_con_altos(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(_numero(page, "rios")).to_contain_text("12 llegaron a rojo y 13, a naranja; desde 18 dic")
+    expect(_numero(page, "quebradas")).to_contain_text("12 rojo, 785 naranja; desde 18 dic")
+    expect(page.locator(".tb-de-hoy")).to_have_count(0)
+    assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, False) if x[0] != "ventana"] == []
+    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    _numero(page, "quebradas").click()
+    expect(page.locator("[data-seccion='mapa'] .tb-lugares li")).to_have_text([re.compile(r"678\s*Piura"), re.compile(r"119\s*Áncash")])

@@ -85,7 +85,7 @@ export const MEDIDAS = [
   medida('salud', 'camas-uviclin-ocupacion', 'camas solo para dengue ocupadas', { ...CAMAS, ...OCUPACION, ...ALGUNOS, familia: 'camas-uviclin-libres', capa: 'uviclin' }),
   medida('salud', 'camas-uviclin-libres', 'camas libres solo para dengue', { ...CAMAS, ...ALGUNOS, capa: 'uviclin', ya: 'uviclin' }),
   medida('salud', 'camas-dengue-ocupadas', 'camas ocupadas por dengue', { serie: 'promedio', ...CAMAS, habitantes: 'cdc', capa: 'uviclin', ya: 'camas-dengue' }),
-  medida('salud', 'camas-dengue-uci', 'camas de cuidados intensivos ocupadas por dengue', { ...CAMAS, por: null, capa: 'uci' }),
+  medida('salud', 'camas-dengue-uci', 'camas de cuidados intensivos ocupadas por dengue', { ...CAMAS, por: null, capa: 'uci', pronostico: 'promedio' }),
 
   medida('lluvia', 'lluvia-provincias', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'provincia', tipo: 'nivel', pais: false, ...EN_AVISO }),
   medida('lluvia', 'lluvia-departamentos', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'departamento', tipo: 'nivel', pais: false, ...EN_AVISO }),
@@ -108,7 +108,7 @@ export const MEDIDAS = [
   medida('agua', 'cortes-anunciados', 'cortes de agua anunciados para los próximos 4 días', EN_AVISO),
   medida('agua', 'embalses', 'agua almacenada', { familia: 'embalse', por: 'embalse', ambito: 'punto', tipo: 'porcentaje', pais: false }),
   medida('luz', 'luz-cortes', 'cortes de luz en 24 horas', { por: 'departamento', ya: 'luz' }),
-  medida('transporte', 'vias', 'tramos de vía nacional cerrados', { por: 'departamento', ya: 'transporte', parte: 'de los tramos de vía nacional afectados', asi: 'está cerrado' }),
+  medida('transporte', 'vias', 'tramos de vía nacional cerrados', { por: 'departamento', ya: 'transporte', parte: 'de los tramos de vía nacional afectados', asi: 'está cerrado', pronostico: 'promedio' }),
   medida('transporte', 'vias-crecida', 'km de vía nacional con crecida prevista en rojo', { por: 'departamento', certeza: 'modelo' }),
   medida('combustible', 'combustible', 'emergencias abiertas de suministro de combustible o gas'),
   medida('alimentos', 'mercado-total', 'toneladas de alimentos que entraron al mercado mayorista de Lima', { sitio: '15' }),

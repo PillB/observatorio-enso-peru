@@ -2,7 +2,8 @@
 
 Guía para el lector que reemplace la foto fija de «Alimentos» (`precios.json`). Todo lo de aquí se comprobó el 30 de diciembre de 2026 desde
 una máquina de GitHub, que es donde correría. El código que ya lee está en `python/enso/tablero/alimentos_siea.py`, `alimentos_diario.py` y
-`alimentos_revision.py`: solo lee y revisa, todavía no publica nada.
+`alimentos_revision.py`. Desde el 31 de diciembre el SIEA ya se lee solo para [los periodos y los indicadores](alimentos-periodos.md#cómo-se-renueva);
+falta el cuadro del último mes.
 
 ## Por qué
 
@@ -122,8 +123,8 @@ preparando aparte; conviene que esta sea una de sus reglas y no un segundo siste
 
 ## Cómo partirlo
 
-1. **El lector del SIEA** con su historia. Publica donde hoy está `precios.json` recién cuando entre el punto 2. Corre una vez al día, con el patrón de `tablero-lento.yml` (son
-   pedidos grandes y el dato cambia una vez al día); no en `tablero.yml`, que corre cada 15 minutos.
+1. **El lector del SIEA** con su historia. Publica donde hoy está `precios.json` recién cuando entre el punto 2. Va en el trabajo `alimentos` de `tablero.yml`, como una
+   fuente más de `tools/alimentos_refresca.py`: pregunta cada 15 minutos si el SIEA cambió y lee entero solo entonces.
 2. **La pantalla:** periodos iguales, fecha por ciudad y fuera la fecha fija. En #496 (`896e1d21`), con precios de
    diciembre la página sigue igual el 1 de enero y desde el 8 dice «Atrasado». Con el primer precio de enero deja de dibujarse y dice por qué, por
    `MES = '2026-12'` en `alimentos-documento.js`. Esta PR tiene que entrar antes que el primer dato de enero.
