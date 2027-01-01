@@ -137,6 +137,19 @@ def test_si_cambia_el_programa_que_calcula_una_parte_se_calcula_otra_vez(tmp_pat
     assert t._cuenta((uno, otro)) != antes and {x.name for x in t.CUENTAN} == {"origenes.py", "datos_caminos.py", "datos_hoy.py", "cadenas_hoy.py"}
 
 
+def test_un_lugar_nuevo_en_la_receta_se_lee_en_la_misma_ronda(monkeypatch, tmp_path):
+    """Islay entró el 1 de enero de 2027: la NASA no tenía nada nuevo, así que no se leyó, y la lista del calor se detuvo por falta de ese lugar."""
+    assert [x.name for x in t.DEL_CLIMA] == ["cultivos_diario.py", "clima-receta.json"] and all(x.exists() for x in t.DEL_CLIMA)
+    monkeypatch.setattr(t.cultivos_diario, "marca", lambda cliente, hoy, que: f"{que} de ayer")
+    receta = tmp_path / "receta.json"
+    receta.write_text('["0401"]')
+    monkeypatch.setattr(t, "DEL_CLIMA", (receta,))
+    _, temperatura, lluvia = t.de_dias(httpx.Client(), HOY)
+    antes = temperatura.marca(), lluvia.marca()
+    receta.write_text('["0401", "0407"]')
+    assert antes[0].startswith("temperatura de ayer ") and all(a != b for a, b in zip(antes, (temperatura.marca(), lluvia.marca())))
+
+
 def test_la_firma_se_revisa_con_los_sellos_de_la_rama_y_queda_en_ella(tmp_path, monkeypatch):
     pedidos = []
     monkeypatch.setattr(t.firma_viva, "deja", lambda *x: pedidos.append(x))

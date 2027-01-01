@@ -34,6 +34,8 @@ FIJOS = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas"
 FIRMADAS = FIJOS / "partes"
 #: Lo que hace falta de la historia para saber qué parte de lo usual viene por cada vía.
 DE_CAMINOS = ("siea-ingreso", "siea-origen")
+#: Quien calcula la temperatura y la lluvia de cada lugar, y de qué lugares.
+DEL_CLIMA = (Path(cultivos_diario.__file__), FIJOS / cultivos_diario.RECETA)
 #: Quien calcula las partes de vías, caminos y diésel.
 CUENTAN = tuple(Path(m.__file__) for m in (origenes, datos_caminos, datos_hoy, cadenas_hoy))
 T = TypeVar("T")
@@ -61,10 +63,15 @@ def con_causa(hace: Callable[[], T]) -> Callable[[], T]:
 
 # --- Las fuentes con historia -------------------------------------------------------------------------------------------------
 
+def _cuenta(archivos: Iterable[Path]) -> str:
+    """La huella del programa que calcula algo de una fuente. Sin ella, si cambia una regla o entra un lugar, lo viejo queda hasta la próxima entrega, al lado de lo nuevo."""
+    return hashlib.sha256(b"".join(x.read_bytes() for x in archivos)).hexdigest()[:8]
+
+
 def _clima(cliente: httpx.Client, hoy: date, que: str, nombre: str, lee: Callable, hace_falta: bool) -> ronda.DeDias:
     """La NASA rehace semanas enteras de una vez: se acepta que vengan todas corregidas."""
     archivos = {cultivos_diario.archivo(s): lambda k: True for s in cultivos_diario._receta(FIJOS / cultivos_diario.RECETA)[que]}
-    return ronda.DeDias(que, nombre, "una vez al día", con_causa(lambda: cultivos_diario.marca(cliente, hoy, que)),
+    return ronda.DeDias(que, nombre, "una vez al día", con_causa(lambda: f"{cultivos_diario.marca(cliente, hoy, que)} {_cuenta(DEL_CLIMA)}"),
                         lambda desde, hasta: con_causa(lambda: lee(cliente, desde, hasta))(), archivos, reescritas=1.0, hace_falta=hace_falta)
 
 
@@ -122,11 +129,6 @@ def _diesel(trae: cadenas_hoy.Trae, rama: Path, hoy: date) -> dict:
     """La rama de combustibles solo guarda el último día: la serie sigue de la parte anterior."""
     ruta = rama / "partes" / "diesel.json"
     return cadenas_hoy.diesel(trae, hoy, json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None)["diesel"]
-
-
-def _cuenta(archivos: Iterable[Path]) -> str:
-    """La huella del programa que calcula una parte. Sin ella, si cambia una regla la parte vieja queda hasta la próxima entrega, al lado de otras hechas con la nueva."""
-    return hashlib.sha256(b"".join(x.read_bytes() for x in archivos)).hexdigest()[:8]
 
 
 def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
