@@ -455,3 +455,30 @@ def test_otras_columnas_no_se_adivinan(tmp_path):
     ruta.write_text("serie,lugar,fecha,valor\na,b,2022-01-03,1\n", encoding="utf-8")
     with pytest.raises(DatosNoSirven, match="se esperaban"):
         lee([ruta])
+
+
+# --- Un rango que se abre cuando el precio viene movido --------------------------------------------------------------------
+
+def test_la_agitacion_olvida_de_a_poco_y_solo_mira_atras():
+    """Cambios de 1, 1, 1, 1 y 3: la media que pesa 0,9 por semana es 1 y después (0,9·3,439 + 3) / (0,9·3,439 + 1)."""
+    y = np.array([0.0, 1, 2, 3, 4, 7])
+    assert np.isnan(bases.agitacion(y)[:4]).all(), "con tres cambios todavía no se sabe"
+    assert bases.agitacion(y)[4:] == pytest.approx([1.0, (0.9 * 3.439 + 3) / (0.9 * 3.439 + 1)])
+    assert bases.agitacion(y[:5])[4] == bases.agitacion(y)[4]
+    hueco = np.array([0.0, 1, 2, 3, 4, np.nan, 7, 8])
+    assert np.isfinite(bases.agitacion(hueco)[5:]).all(), "una semana sin dato no borra lo que ya se sabía"
+
+
+def test_con_las_ultimas_semanas_movidas_el_rango_es_mas_ancho_y_el_centro_el_mismo():
+    """La misma historia, tres años quieta; en una las diez últimas semanas saltan cinco veces más. El rango parejo casi no lo nota."""
+    azar = np.random.default_rng(5).normal(0, 0.02, 160)
+    movida = np.concatenate([azar[:150], azar[150:] * 5])
+
+    def rango(cambios, medida):
+        y = np.cumsum(cambios)
+        q = bases._con_errores(bases.Historia(y, y, y), 1, y, (0.1, 0.5, 0.9), True, medida)
+        assert q[1] == pytest.approx(y[-1])
+        return q[2] - q[0]
+
+    assert rango(movida, bases.agitacion) > 2.5 * rango(azar, bases.agitacion)
+    assert rango(movida, bases.pareja) < 1.3 * rango(azar, bases.pareja)
