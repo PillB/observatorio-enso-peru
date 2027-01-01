@@ -7,13 +7,19 @@ Archive en ``history/``). No hay datos inventados.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-import pytest
+#: Con las pruebas en paralelo, cada proceso abre además un hilo de cálculo por núcleo y se estorban: 149 segundos en lugar de 4 en una prueba de la lluvia.
+#: Va antes de todo lo demás porque numpy lo lee una sola vez, al cargarse.
+if "PYTEST_XDIST_WORKER" in os.environ:
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-import colgadas
-import partes
+import pytest  # noqa: E402
+
+import colgadas  # noqa: E402
+import partes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:

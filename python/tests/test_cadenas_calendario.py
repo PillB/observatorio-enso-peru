@@ -11,7 +11,6 @@ from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -271,6 +270,7 @@ def test_trae_la_lluvia_de_todos_los_lugares_del_limon_en_todos_los_anos_de_los_
 
 def test_una_semana_de_lluvia_fuerte_cuenta_por_sus_milimetros_aunque_sea_lo_de_siempre_y_es_del_mes_de_su_jueves(monkeypatch):
     """Un lugar con 28 mm todas las semanas y otro con 27,9: el primero tiene las cuatro o cinco de cada mes, y lo usual es que las tenga. El jueves de la semana del lunes 28 de febrero de 1983 es 3 de marzo."""
+    np = pytest.importorskip("numpy")
     from enso.cadenas import efectos_lluvia as campo
     primera, semanas = (date(1981, 1, 5) - date(1970, 1, 5)).days // 7, 2400
     monkeypatch.setattr(campo, "provincias", lambda *_: ("2006", "1401"))
