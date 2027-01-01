@@ -33,7 +33,7 @@ async function deLaRama(nombre, fetch) {
   return texto;
 }
 
-/** precios.json llega cuando su lector exista: que falte no es una falla. */
+/** La copia que se publicó con el sitio, para que la página abra aunque no haya otra. */
 async function laCopia(nombre, request, assets) {
   if (nombre === 'estado.json') return new Response('No se sabe cuándo se revisó', { status: 503, headers: { 'Cache-Control': 'no-store' } });
   const r = await assets.fetch(new Request(new URL(COPIA + nombre, request.url)));

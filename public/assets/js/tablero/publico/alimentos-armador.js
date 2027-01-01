@@ -4,7 +4,7 @@ import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { calculaDe, CUENTAS, DATOS, DE_SIEMPRE_G, listos, revisaFormulaDe, tituloDeFormula, TODOS } from './alimentos-indicadores.js';
 import { clave } from './alimentos-modelo.js';
-import { COMPARACIONES } from './alimentos-periodos.js';
+import { comparaciones } from './alimentos-periodos.js';
 import { CABEN_COLUMNAS, COLUMNAS, deSiempre } from './alimentos-tabla.js';
 
 const mayuscula = (s) => s[0].toUpperCase() + s.slice(1);
@@ -76,7 +76,7 @@ export function mandosDeAlimentos(lee) {
       { id: 'criticas', nombre: 'Variaciones críticas: números que agrega', caben: 3, minimo: 0, siempre: () => [], opciones: indicadores, formulas: true },
       { id: 'columnas', nombre: 'Precio y abastecimiento: columnas', caben: CABEN_COLUMNAS, minimo: 1, siempre: () => deSiempre(lee().doc), opciones: columnas, formulas: false },
     ],
-    metodos: [{ id: 'comparacion', nombre: 'Cómo se cuenta «Último mes»', opciones: COMPARACIONES, nota: 'El promedio del mes mezcla lo de hoy con lo de hace 30 días. Con cuatro semanas se ve antes si un precio ya bajó. Cambia tarjetas, mapa, lista y fórmulas a la vez.' }],
+    metodos: [{ id: 'comparacion', nombre: 'Cómo se cuenta «Último mes»', opciones: comparaciones(lee().doc), nota: 'El promedio del mes mezcla lo de hoy con lo de hace 30 días. Con cuatro semanas se ve antes si un precio ya bajó. Cambia tarjetas, mapa, lista y fórmulas a la vez.' }],
     formulas: {
       nuevo: borradorNuevo, conCampo: conCampoDe, conLugar: conLugarDe, falta: queFaltaDe,
       deBorrador: (b, id) => deBorradorDe(lee().doc, b, id), titulo: (f) => { const buena = revisaFormulaDe(f, lee().doc); return buena ? tituloDeFormula(lee().doc, buena) : 'una fórmula'; }, calcula: (f) => calculaDe(lee().doc, f),

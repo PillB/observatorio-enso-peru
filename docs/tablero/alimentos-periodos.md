@@ -1,14 +1,14 @@
 # «Alimentos» por periodos, con indicadores y fórmulas de cada persona
 
-Lo que se suma a [Alimentos y cosechas](alimentos.md): los cuatro periodos de «Cómo amaneció», una franja de indicadores y fórmulas propias. El último mes sigue
-siendo el de `precios.json`, cifra por cifra; lo comprueba una prueba.
+Lo que se suma a [Alimentos y cosechas](alimentos.md): los cuatro periodos de «Cómo amaneció», una franja de indicadores y fórmulas propias. El último mes
+es el de `precios.json`, cifra por cifra; lo comprueba una prueba. Cómo se arma: [alimentos-mes.md](alimentos-mes.md).
 
 ## Los periodos
 
 | Botón | Qué compara | De dónde sale |
 |---|---|---|
 | Desde el 1 nov | Los últimos 7 días frente al 1 al 7 de noviembre | `periodos.json` |
-| Último mes (con el que abre) | El promedio de diciembre frente al de noviembre | `precios.json` |
+| Último mes (con el que abre) | El promedio del mes frente al del anterior; [cuándo entra el mes nuevo](alimentos-mes.md#cuándo-entra-el-mes-nuevo) | `precios.json` |
 | Último mes, con «cuatro semanas» en «Personalizar» | Los últimos 7 días frente a los mismos 7 de cuatro semanas antes | `periodos.json` |
 | Última semana | 7 días frente a los 7 anteriores | `periodos.json` |
 | Hoy | El último precio de cada ciudad frente al que dio antes | `periodos.json` |
@@ -111,7 +111,7 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 
 | Fuente | Pregunta corta | Lectura entera | Cada cuánto publica |
 |---|---|---|---|
-| MIDAGRI, SIEA | La hora en que renovó su tablero, 109 kB | 176 000 filas, 20 s | Una vez al día. Cada ciudad, tres por semana |
+| MIDAGRI, SIEA, para los periodos y para el último mes | La hora en que renovó su tablero, 109 kB, una vez para los dos | 176 000 filas, 20 s, una vez para los dos | Una vez al día. Cada ciudad, tres por semana |
 | BCRP | Las cinco series, 5 kB | La misma | Una vez al mes |
 | SENAMHI | Mes y número de filas de cada cultivo | Cinco capas | Una vez al mes |
 | MIDAGRI, siembras y alerta | El número de la última edición | A mano: son PDF con cuadros dibujados | Cuando sale uno |
@@ -119,7 +119,7 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 **Revisar cada 15 minutos no hace más nuevo un dato.** Hace que lo nuevo se vea a los pocos minutos de publicado. La página dice cuándo se revisó y, en la nota «i», hasta qué día llega cada
 fuente.
 
-**Lo que este trabajo no renueva:** `precios.json`, el cuadro del último mes. Su lector lo prepara la otra parte del equipo, y la función ya acepta ese archivo. El dato de
+**Lo que este trabajo no renueva:** la producción y el consumo por persona de `precios.json` ([qué sigue a mano](alimentos-mes.md#lo-que-sigue-a-mano)). El dato de
 inseguridad alimentaria del INEI es anual: no hay otro hasta que publique el de 2026.
 
 A mano, para mirar o para la copia que va con el sitio (con `--mira` los dos últimos no escriben):
@@ -165,7 +165,7 @@ Si no responden ni la base ni la rama, la función sirve la copia del sitio, y u
 
 | Archivo | Qué hace |
 |---|---|
-| `python/enso/tablero/alimentos_periodos.py`, `alimentos_generales.py` | Las cuentas. Sin red |
+| `python/enso/tablero/alimentos_periodos.py`, `alimentos_mes.py`, `alimentos_generales.py` | Las cuentas. Sin red |
 | `alimentos_bcrp.py`, `alimentos_refresco.py`, `tools/alimentos_refresca.py` | El lector del BCRP, las reglas de la renovación (sin red) y quien hace los pedidos |
 | `publico/alimentos-renueva.js` | Trae los archivos, los vuelve a pedir y dice cuándo se revisaron |
 | `publico/alimentos-periodos.js` | El mismo documento en otro periodo, y cómo se nombra cada uno |

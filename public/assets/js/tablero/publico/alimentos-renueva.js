@@ -80,5 +80,5 @@ export function revisado({ estado, ahora }) {
 const deFuente = (f, ahora) => `${f.falla ? `${f.falla.que}, desde ${cuandoFue(f.falla.desde, ahora)}. ` : ''}${f.hasta ? `Llega al ${fechaConAno(dia(f.hasta), ahora)}. ` : ''}Publica ${f.publica}.`;
 export function notaDeRevisado({ base, estado, ahora }) {
   const lineas = estado.es ? estado.es.fuentes.map((f) => [f.nombre, deFuente(f, ahora)]) : [['Falta', 'No llegó el registro de la revisión.']];
-  return { titulo: 'Cuándo se revisa cada fuente', lineas: [['Cada cuánto', 'Se pregunta a cada fuente cada 15 minutos, y se lee entera si trae algo nuevo. Un dato no cambia más seguido de lo que su fuente publica.'], ...lineas, ['El cuadro del último mes', `Se armó el ${fechaConAno(base.extraido, ahora)}, y todavía no se rehace solo. Los otros periodos, sí.`]] };
+  return { titulo: 'Cuándo se revisa cada fuente', lineas: [['Cada cuánto', 'Se pregunta a cada fuente cada 15 minutos, y se lee entera si trae algo nuevo. Un dato no cambia más seguido de lo que su fuente publica.'], ...lineas, ['El último mes', `Se calculó el ${fechaConAno(base.extraido, ahora)}. El mes nuevo entra cuando pasaron 10 días y 3 de cada 4 ciudades tienen precio de 3 días; antes se ve el anterior, completo.`]] };
 }

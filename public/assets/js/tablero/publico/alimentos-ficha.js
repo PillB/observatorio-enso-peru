@@ -4,7 +4,7 @@ import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaCorta, sumaDias } from '../tiempo.js';
-import { dice, esDelMes, quePeriodo } from './alimentos-periodos.js';
+import { delMes, dice, esDelMes, quePeriodo } from './alimentos-periodos.js';
 import { clave, diaDe, laVista, lista, pct, porUnidad, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
 
 export const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
@@ -69,16 +69,16 @@ function dePrecio(doc, x) {
   return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${porUnidad(x.n)}`}</p><p>${deMayus(dice(doc).enEl)}: ${cambio(x.mes, 1, x.mueve ? 1 : 0)}. En un año: ${cambio(x.anual)}.</p>${x.mayor ? html`<p>Al por mayor en Lima, al ${fechaCorta(doc.mayorHasta)}: <b>${soles(x.mayor.precio)}</b>, ${cambio(x.mayor.cambio)} ${esDelMes(doc) ? 'en cuatro semanas' : dice(doc).enEl}.</p>` : ''}${camino(doc, x)}<p class="tb-nota">${donde(doc, x)}.</p>`;
 }
 const deMayus = (s) => s[0].toUpperCase() + s.slice(1);
-const enQueDias = (doc) => (esDelMes(doc) ? 'en diciembre' : dice(doc).id === 'hoy' ? `el ${diaDe(doc, 'lima')}` : `en 7 días, al ${diaDe(doc, 'lima')}`);
+const enQueDias = (doc) => (esDelMes(doc) ? dice(doc).ahora : dice(doc).id === 'hoy' ? `el ${diaDe(doc, 'lima')}` : `en 7 días, al ${diaDe(doc, 'lima')}`);
 const deVolumen = (doc, { lima: l }) => (l ? html`<p class="ali-grande"><b>${toneladas(l.toneladas)}</b> ${enQueDias(doc)}</p><p>${dice(doc).id === 'hoy' ? 'Frente al mismo día de la semana anterior' : deMayus(dice(doc).frente)}: ${cambio(l.mes, -1)}. En un año: ${cambio(l.anual, -1)}.</p><p class="tb-nota">Llegar menos a Lima no prueba que falte: puede venderse en otro lugar.</p>` : html`<p>La fuente no publica cuánto llega de este alimento.</p>`);
-const deOrigen = ({ lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llegó a Lima en diciembre.</p><p class="tb-nota">La fuente trae los seis alimentos principales de cada departamento: puede faltar alguno.</p>` : html`<p>Sin origen publicado.</p>`);
+const deOrigen = (doc, { lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llegó a Lima ${delMes(doc).ahora}.</p><p class="tb-nota">Los tres que más envían, desde 5\u00a0%.</p>` : html`<p>Sin origen publicado.</p>`);
 const deProduccion = ({ produccion: p }) => (p ? html`<p>${cambio(p.cambio, -1)} frente al año anterior, de enero a octubre.</p><p>Los que más producen: ${partes(p.principales)}.</p>` : html`<p>Sin producción publicada para este alimento.</p>`);
 
 /** El alimento que pinta el mapa. Con el costo general en el mapa, el que más subió. */
 export const elAlimento = ({ doc, elegida, ficha }) => doc.alimentos.find((x) => x.n === (ficha || laVista(doc, elegida).alimento)) ?? doc.alimentos[0];
 export function fichaDeAlimento(e) {
   const { doc, ahora } = e, x = elAlimento(e), bloque = (que, dentro, id) => html`<section class="tb-panel ali-ficha"><h3>${que}</h3>${dentro}<p class="tb-pie">${deCuando(doc, id, ahora)}</p></section>`;
-  const precioDe = { mercados: 'pescado', nov18: 'carnes' }[x.nota] ?? 'precio';
+  const precioDe = enMercados(x) ? 'pescado' : 'precio';
   return html`<header class="ali-cab"><h2 tabindex="-1">${x.n}</h2><label>Alimento <select name="alimento">${doc.alimentos.map((y) => html`<option value="${y.n}" ${y === x ? html`selected` : ''}>${y.n}</option>`)}</select></label>${motivoDe(x)}</header>
-    <div class="ali-fichas ali-cuatro">${bloque('Precio al consumidor', dePrecio(doc, x), precioDe)}${bloque('Cuánto llega a Lima', deVolumen(doc, x), 'lima')}${bloque('De dónde llega', deOrigen(x), 'lima')}${bloque('Producción', deProduccion(x), 'produccion')}</div>`;
+    <div class="ali-fichas ali-cuatro">${bloque('Precio al consumidor', dePrecio(doc, x), precioDe)}${bloque('Cuánto llega a Lima', deVolumen(doc, x), 'lima')}${bloque('De dónde llega', deOrigen(doc, x), 'lima')}${bloque('Producción', deProduccion(x), 'produccion')}</div>`;
 }
