@@ -395,6 +395,23 @@ def test_todo_el_camino_abre_la_ruta(abre):
 
 
 @pytest.mark.browser
+def test_con_cualquier_cuanto_texto_cada_rotulo_sigue_sobre_su_columna(abre):
+    """Con «Esencial» se va una línea de la cabeza, y los rótulos se corrían: «Cuánto cuesta el kilo» quedaba sobre lo que llegó."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    corridos = """() => ['tod-llega', 'tod-cuesta'].map((c) => {
+      const [cabeza, fila] = ['.tod-cabeza', '[role=group].tod-fila'].map((f) => document.querySelector(`${f} .${c}`).getBoundingClientRect());
+      return Math.abs(cabeza.left - fila.left) + Math.abs(cabeza.width - fila.width);
+    })"""
+    control = page.locator("#publica").get_by_role("slider", name="Cuánto texto")
+    for nivel in ("1", "2", "3", "4"):
+        control.evaluate("(x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }", nivel)
+        page.locator(f"html[data-texto='{nivel}']" if nivel != "3" else "html:not([data-texto='2'])").wait_for(state="attached")
+        assert max(page.evaluate(corridos)) < 1, nivel
+        assert all(x.is_visible() for x in page.locator(".tod-dia").all()), "la fecha de cada columna se ve siempre"
+
+
+@pytest.mark.browser
 def test_cada_estacion_de_todo_el_camino_lleva_a_su_detalle(abre):
     """Su dirección es la de la subpestaña, sin nada más."""
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
@@ -427,15 +444,13 @@ def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
 
 
 @pytest.mark.browser
-def test_con_poco_texto_cada_nombre_sigue_sobre_su_tubo_y_la_clave_no_pierde_un_color(abre):
-    """En «Esencial» se esconde lo de la primera columna, y «Al por mayor» quedaba sobre el calor de la chacra."""
+def test_con_poco_texto_la_clave_no_pierde_un_color(abre):
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
     page.locator(".tod-filas").wait_for()
-    nombres = "[...document.querySelectorAll('.tod-cabeza b.via-largo')].map((x) => Math.round(x.getBoundingClientRect().left))"
     colores = "[...document.querySelectorAll('.cad-clave i')].filter((x) => x.getClientRects().length).length"
-    antes = page.evaluate(f"[{nombres}, {colores}]")
+    antes = page.evaluate(colores)
     page.evaluate("document.documentElement.dataset.texto = '1'")
-    assert page.evaluate(f"[{nombres}, {colores}]") == antes and antes[1] == 7
+    assert (antes, page.evaluate(colores)) == (7, 7)
 
 
 def rama_con_sustitutos(route):
@@ -452,10 +467,12 @@ def rama_con_sustitutos(route):
 def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
     assert revisa(abre, "cadenas/papa/sustitutos", ids=None, rama=rama_con_sustitutos) == []
     page, _, _ = abre("#/publico/cadenas/papa", ids=None, rama=rama_con_sustitutos)
+    antes, cortada = str(page.locator("[data-alimento]").all_text_contents()), "Con una vía cortada"
     page.get_by_role("button", name="En lugar de la papa").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/sustitutos"
     assert page.locator(".cad-respuesta strong").all_inner_texts() == ["cerca de la tercera parte", "no alcanzan"]
     assert page.get_by_role("button", name="De dónde llega").get_attribute("aria-pressed") == "true"
+    assert cortada in antes and cortada not in str(page.locator("[data-alimento]").all_text_contents())  # el triángulo es de las vías, y aquí no hay ninguna
     page.get_by_role("button", name="Limón").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"  # de ese no hay, y no queda la dirección de una vista que no existe
     assert page.get_by_role("button", name="En lugar de").count() == 0

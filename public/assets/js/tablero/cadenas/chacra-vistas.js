@@ -66,7 +66,7 @@ const ALTO = 46;
 export function meses(f, k, lugar) {
   const de = f.momentos.map((m) => m.sitios.find((x) => x.lugar === lugar)), tope = Math.max(...de.map((x) => x?.parte ?? 0), 1);
   const uno = (m, i) => { const x = de[i], alto = (ALTO * (x?.parte ?? 0)) / tope; return html`<button type="button" class="cha-mes" data-mes="${i}" aria-pressed="${String(i === k)}"><small aria-hidden="true">${Math.round(x?.parte ?? 0)}</small><svg height="${ALTO}" aria-hidden="true"><rect class="cha-hay" x="0" y="${(ALTO - alto).toFixed(1)}" width="100%" height="${alto.toFixed(1)}"/></svg><b>${MES[Number(m.mes.slice(5)) - 1]}</b>${oculto(x ? `: ${Math.round(x.parte)} de cada 100${x.vivo ? `; ${contraSuLimite(x)}` : ''}` : '')}</button>`; };
-  return html`<div class="cha-meses" role="group" aria-label="Mes en que se cosecha"><p class="cad-rotulo" data-desde="2"><small>${titularDeMeses(f, de.find(Boolean))}</small></p><div class="cha-columnas">${f.momentos.map(uno)}</div></div>`;
+  return html`<div class="cha-meses" role="group" aria-label="Mes en que se cosecha"><p class="cad-rotulo" data-desde="1"><small>${titularDeMeses(f, de.find(Boolean))}</small></p><div class="cha-columnas">${f.momentos.map(uno)}</div></div>`;
 }
 
 // --- Las 26 semanas ---------------------------------------------------------------------------------------------------------------

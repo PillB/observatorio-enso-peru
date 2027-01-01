@@ -70,7 +70,7 @@ export function filas(m, { k, en }, { alto, noticia: { caro, llegada } }) {
 }
 const DE = [['tod-llega', 'De la chacra a Lima', LLEGAN], ['tod-cuesta', 'Cuánto cuesta el kilo, contra lo usual', PRECIOS]];
 /** ``deQue``: de una semana de la que no se sabe no se dice de qué es la cifra. */
-const deQue = (dia, e) => html`<small class="tod-dia" data-desde="2">${dia}</small><small class="tod-que">${dia === 'sin dato' ? dia : DE_QUE[e]}</small>`;
+const deQue = (dia, e) => html`<small class="tod-dia" data-desde="1">${dia}</small><small class="tod-que">${dia === 'sin dato' ? dia : DE_QUE[e]}</small>`;
 export const cabeza = (m, en) => html`<div class="tod-fila tod-cabeza"><p class="tod-toque" data-desde="2">Toque un cuadro para ver el detalle</p>${DE.map(([clase, grupo, l]) => html`<div class="${clase}"><span class="tod-grupo">${grupo}</span>${l.map((e) => html`<span><b class="via-largo">${NOMBRE[e]}</b><b class="cha-corto">${CORTO[e]}</b> ${deQue(fecha(m, e, en), e)}</span>`)}</div>`)}</div>`;
 export const clave = () => html`<p class="cad-clave" data-desde="1"><span><i class="tod-c-usual"></i>lo usual</span><span><i class="tod-c-luz"></i>fuera de lo ordinario para ese alimento</span><span><i class="tod-c-hueco"></i>falta más de lo ordinario</span><span><i class="tod-c-calido"></i>calor de más para el cultivo; el de ahora cuenta para lo que se coseche después</span><span><i class="tod-c-cerrado"></i>vía cerrada</span><span><i class="tod-c-nose"></i>sin dato</span><span><i class="tod-c-manda"></i>lo más fuerte</span></p>`;
 
