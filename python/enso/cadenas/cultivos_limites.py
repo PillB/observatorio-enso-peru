@@ -270,6 +270,9 @@ class Cosecha(NamedTuple):
     pierde_menos: float
     pierde_mas: float
     al_menos: bool
+    vista_desde: str
+    """Primer y último día de las semanas que entran en ``valor``. La etapa puede ser más larga: lo que falta no pasó todavía, o no se leyó."""
+    vista_hasta: str
 
 
 def _siembra(t: Semanal, normales: Usuales, siembra: Mapping[int, float], r: Regla, lugar: str, mes: str) -> Cosecha | None:
@@ -284,7 +287,8 @@ def _siembra(t: Semanal, normales: Usuales, siembra: Mapping[int, float], r: Reg
     valor, lo_usual = fmean(x[d] for d in vistas), fmean(normal[d.month] for d in vistas)
     return Cosecha(r.regla, r.alimento, lugar, r.lugares[lugar], mes, desde.isoformat(), hasta.isoformat(), siguiente(mes, r.cosecha),
                    round(100 * siembra[m] / sum(siembra.values()), 1), round(valor, 1), round(lo_usual, 1), r.limite, round(valor - r.limite, 1),
-                   len(vistas) == len(lunes), *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor))
+                   len(vistas) == len(lunes), *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor),
+                   vistas[0].isoformat(), (vistas[-1] + timedelta(days=6)).isoformat())
 
 
 def cosechas(t: Semanal, normales: Usuales, siembra: Siembras, rs: Iterable[Regla], desde: str) -> list[Cosecha]:

@@ -1,4 +1,4 @@
-// «En la chacra»: cuánto calor aguanta cada cultivo y cuánto hace donde se siembra. El límite viene de un estudio y la temperatura es de las últimas cuatro semanas.
+// «En la chacra»: cuánto calor le conviene a cada cultivo y cuánto hace donde se siembra. El límite viene de un estudio y la temperatura es de las últimas cuatro semanas.
 // La papa de la costa se mira por el mes en que se cosecha: el calor que cuenta es el de las noches en que formó sus tubérculos, meses antes.
 // Solo prepara: no dice que por el calor llegue menos a Lima. Eso no se sabe.
 
@@ -36,11 +36,16 @@ function termometro(momentos, limite) {
   return [Math.floor(Math.min(...v)) - 1, Math.ceil(Math.max(...v)) + 1];
 }
 
+/** La temperatura de estas provincias junta el valle con las chacras altas: más fría que la del valle solo. */
+const AMBAS = 'costa y sierra';
+/** Una cosecha sin las fechas de sus noches no se muestra: 0 de 12 lectores supieron de cuándo eran, y la mayoría creyó que eran las de ahora. */
+const conFecha = (r) => r.cosechas.every((c) => c.desde && c.hasta);
 function suyo(limites, zonas, { id, nombre }) {
-  const reglas = limites.filter((r) => r.alimento === id), con = reglas.filter((r) => r.lugares.length);
+  const reglas = limites.filter((r) => r.alimento === id), con = reglas.filter((r) => r.lugares.length && conFecha(r));
   if (!con.length) return null;
   const regla = elige(con), momentos = regla.cosechas.length ? porCosecha(regla) : [{ mes: null, completa: true, sitios: regla.lugares.map(deAhora) }], orden = enOrden(momentos);
-  const ordena = (sitios) => orden.map((l) => sitios.find((x) => x.lugar === l)).filter(Boolean).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '' }));
+  const juntas = new Set(regla.lugares.filter((x) => x.altura === AMBAS).map((x) => x.lugar));
+  const ordena = (sitios) => orden.map((l) => sitios.find((x) => x.lugar === l)).filter(Boolean).map((x) => ({ ...x, zona: zonas.get(x.lugar.slice(0, 2)) ?? '', sierra: juntas.has(x.lugar) }));
   return { id, nombre, regla, otras: reglas.filter((r) => r !== regla), termometro: termometro(momentos, regla.limite), momentos: momentos.map((m) => ({ ...m, sitios: ordena(m.sitios) })) };
 }
 /** Los alimentos de la ruta con un límite que se pueda mirar cada semana. Sin ninguno da null, y la pantalla no ofrece esta vista. */
@@ -56,7 +61,7 @@ export function deHoy({ momentos }, hoy) {
   const k = momentos.findIndex((m) => m.mes === null || m.mes >= hoy.slice(0, 7));
   return k < 0 ? momentos.length - 1 : k;
 }
-/** Los que pasan lo que aguanta su cultivo. ``noticia``: los que en un año normal no; si en todos pasa cada año, todos. */
+/** Los que pasan lo que le conviene a su cultivo. ``noticia``: los que en un año normal no; si en todos pasa cada año, todos. */
 export function pasados({ sitios }) {
   const l = sitios.filter((x) => x.vivo && x.pasa), nuevos = l.filter((x) => !x.usualPasa);
   return { l, noticia: (nuevos.length ? nuevos : l).toSorted((a, b) => b.sobre - a.sobre) };
