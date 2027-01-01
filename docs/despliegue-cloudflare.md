@@ -10,8 +10,8 @@ en GitHub Pages. Con Cloudflare:
   `tools/prepare_site.py --hide-repo` quita los enlaces de GitHub del pie de
   página, de «Fuentes y metodología» y de la URL canónica, y **detiene la
   publicación** si el código del sitio vuelve a mencionar el repositorio;
-- las fuentes consultadas ven la dirección del sitio como contacto en el
-  User-Agent, en vez del repositorio;
+- las fuentes consultadas ven solo el nombre genérico del proyecto
+  (`python/enso/nombre.py`), sin la dirección del sitio ni la del repositorio;
 - el despliegue no crea «deployments» de GitHub (no se pasa `gitHubToken`).
 
 Todo lo demás no cambia: el pipeline, las pruebas, el recolector del Perú
@@ -190,4 +190,3 @@ escrituras a las consolas. `ASSETS` (los archivos del sitio, con el que las cons
 | `.github/workflows/watchdog.yml` | `SITE_URL`, `TORMENTAS` (con `no`, no avisa de las tormentas) |
 | `python/tools/cloudflare_pages.py` | Crea el proyecto si falta y devuelve su dirección |
 | `python/tools/prepare_site.py` | Reescribe la dirección pública y quita los enlaces al repositorio |
-| `python/enso/fetch.py` | `ENSO_CONTACT_URL` para el User-Agent (también se puede definir en el recolector del Perú) |

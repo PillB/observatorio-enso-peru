@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Deja el cálculo de tormentas corriendo en Google Cloud cada 15 minutos (docs/tormentas.md, «En Google Cloud»).
 #
-#   bash nube/tormentas/instala.sh            instala, o actualiza lo ya instalado; se puede repetir si algo falla a la mitad
+#   bash nube/tormentas/instala.sh --nuevo    la primera vez: crea el proyecto e instala
+#   bash nube/tormentas/instala.sh            actualiza lo ya instalado, o sigue si algo falló a la mitad; no crea otro proyecto
 #   bash nube/tormentas/instala.sh --clave    lo mismo, y pide otra vez la clave del tablero
 #   bash nube/tormentas/instala.sh --estado   cómo le fue en las últimas vueltas
 #   bash nube/tormentas/instala.sh --quitar   borra el proyecto entero, con su memoria (Google lo guarda 30 días)
@@ -72,7 +73,7 @@ reloj() {
 }
 
 instala() {
-  prepara_proyecto
+  prepara_proyecto "$@"
   pone_cuentas
   pone_memoria
   pone_clave "$@"
@@ -89,6 +90,7 @@ instala() {
 
 case "${1:-}" in
   '') instala ;;
+  --nuevo) instala nuevo ;;
   --clave) instala otra ;;
   --estado) usa_instalado; ultimas 8 ;;
   --quitar) quita ;;

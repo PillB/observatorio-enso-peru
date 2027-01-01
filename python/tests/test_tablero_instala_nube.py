@@ -41,7 +41,7 @@ def nube(tmp_path, monkeypatch):
     monkeypatch.setattr(comun, "FALSO", comun.FALSO.replace(marca, marca + SUYO))
     n = comun.Nube(tmp_path)
     corre = n.corre
-    n.corre = lambda *a, **k: corre(*a, guion=GUION, **{"clave": "", "ENSAYO": json.dumps(BIEN, ensure_ascii=False), **k})
+    n.corre = lambda *a, **k: corre(*a, **{"guion": GUION, "clave": "", "ENSAYO": json.dumps(BIEN, ensure_ascii=False), **k})
     return n
 
 
@@ -50,7 +50,7 @@ def _mostrada(dijo: str) -> list[str]:
 
 
 def test_la_primera_vez_hace_la_clave_y_la_muestra_una_sola_vez(nube):
-    assert nube.corre().returncode == 0, nube.dijo
+    assert nube.instala().returncode == 0, nube.dijo
     clave = nube.hechos()["version"]
     assert _mostrada(nube.dijo) == [clave] and tablero_nube.SECRETO in nube.dijo and "Cloudflare" in nube.dijo
     ordenes = json.dumps(nube.ordenes())
@@ -58,7 +58,7 @@ def test_la_primera_vez_hace_la_clave_y_la_muestra_una_sola_vez(nube):
 
 
 def test_la_segunda_vez_actualiza_sin_hacer_otra_clave(nube):
-    nube.corre()
+    nube.instala()
     nube.ordenes()
     clave = nube.hechos()["version"]
     assert nube.corre().returncode == 0, nube.dijo
@@ -67,8 +67,27 @@ def test_la_segunda_vez_actualiza_sin_hacer_otra_clave(nube):
     assert _que_hace(segunda, "create", "versions add") == [] and "gcloud scheduler jobs update http tablero" in map(_corta, segunda)
 
 
+@pytest.mark.parametrize("opcion", [(), ("--clave",)])
+def test_desde_otra_cuenta_de_google_no_crea_un_segundo_proyecto(nube, opcion):
+    """Los dos enviarían con claves distintas, y cada uno gastaría lo suyo."""
+    nube.instala()
+    (nube.lugar / "hechos.json").write_text("{}")  # la otra cuenta no tiene nada
+    nube.ordenes()
+    assert nube.corre(*opcion).returncode == 1 and "no se creó nada" in nube.dijo and "--nuevo" in nube.dijo
+    assert _que_hace(nube.ordenes(), "create", "versions add", "projects link", "services enable", "deploy") == [] and _mostrada(nube.dijo) == []
+
+
+def test_las_lineas_de_la_guia_no_borran_nada_y_una_sola_crea_el_proyecto(nube):
+    guia = (RAIZ / "docs/tablero/nube.md").read_text(encoding="utf-8")
+    primera, actualiza = [x for x in guia.splitlines() if "git clone" in x]
+    assert "rm -rf" not in guia and ["--nuevo" in x for x in (primera, actualiza)] == [True, False]
+    assert _que_hace(comun._pega(nube, actualiza), "create") == [], nube.dijo
+    assert len(_que_hace(comun._pega(nube, primera), "projects create")) == 1, nube.dijo
+    assert _que_hace(comun._pega(nube, actualiza), "create") == [] and "Listo: lee cada 15 minutos" in nube.dijo, nube.dijo
+
+
 def test_con_clave_hace_otra_y_la_muestra(nube):
-    nube.corre()
+    nube.instala()
     vieja = nube.hechos()["version"]
     assert nube.corre("--clave").returncode == 0
     assert _mostrada(nube.dijo) == [nube.hechos()["version"]] != [vieja]
@@ -78,19 +97,19 @@ def test_con_clave_hace_otra_y_la_muestra(nube):
     ({"ENSAYO": json.dumps(MAL, ensure_ascii=False)}, "no se pudo leer ni el Tablero ni Alimentos"), ({"ENSAYO": ""}, "el ensayo no contestó lo que se esperaba"),
     ({"ENSAYO": "<html>503</html>"}, "Contestó: <html>503</html>"), ({"FALLA": "print-identity-token"}, "no dio el pase"), ({"SIN_DIRECCION": "si"}, "en qué dirección")])
 def test_si_el_ensayo_no_sirve_no_se_enciende_el_reloj_y_la_vez_siguiente_si_muestra_la_clave(nube, entorno, dice):
-    assert nube.corre(**entorno).returncode == 1 and dice in nube.dijo and _mostrada(nube.dijo) == []
+    assert nube.instala(**entorno).returncode == 1 and dice in nube.dijo and _mostrada(nube.dijo) == []
     assert _que_hace(nube.ordenes(), "jobs create", "jobs update") == []
     assert nube.corre().returncode == 0, nube.dijo
     assert _mostrada(nube.dijo) == [nube.hechos()["version"]], "si no, habría quedado una clave que nadie vio"
 
 
 def test_dice_que_instituciones_no_atienden_a_google(nube):
-    nube.corre()
+    nube.instala()
     assert "no respondió: MINEM, grifos: HTTP 403" in nube.dijo and "bien: faltan 2 de 46" in nube.dijo
 
 
 def test_la_lectura_y_el_reloj_se_piden_como_espera_el_programa(nube):
-    nube.corre()
+    nube.instala()
     ordenes, proyecto = nube.ordenes(), nube.hechos()["proyecto"]
     pide, reloj = _la(ordenes, "gcloud run deploy"), _la(ordenes, "gcloud scheduler jobs create")
     assert pide["--set-secrets"] == f"{tablero_nube.SECRETO}=clave-del-tablero:latest" and pide["--set-env-vars"] == f"ENSO_CUBETA={proyecto}-memoria"
@@ -98,7 +117,7 @@ def test_la_lectura_y_el_reloj_se_piden_como_espera_el_programa(nube):
 
 
 def test_nadie_mas_que_el_reloj_puede_encenderla(nube):
-    nube.corre()
+    nube.instala()
     ordenes, proyecto = nube.ordenes(), nube.hechos()["proyecto"]
     (la_orden,) = [o for o in ordenes if " ".join(o).startswith("gcloud run deploy")]
     assert "--no-allow-unauthenticated" in la_orden and "--cpu-throttling" in la_orden  # nadie más la enciende, y no se paga esperando
@@ -109,13 +128,13 @@ def test_nadie_mas_que_el_reloj_puede_encenderla(nube):
 @pytest.mark.parametrize("entorno", [{"FALLA": "budgets create"}, {"FALLA": "https://billingbudgets"}, {"MONEDA": "ARS"}])
 def test_sin_aviso_o_sin_tope_no_se_enciende(nube, entorno):
     """El de las tormentas sigue sin ellos: lo que gasta es fijo. Aquí depende de cuánto tarden las fuentes."""
-    assert nube.corre(**entorno).returncode == 1 and "sin ellos no se enciende" in nube.dijo
+    assert nube.instala(**entorno).returncode == 1 and "sin ellos no se enciende" in nube.dijo
     ordenes = nube.ordenes()
     assert _que_hace(ordenes, "jobs create") == [] and not any(o[1:3] == ["run", "deploy"] for o in ordenes)
 
 
 def test_el_tope_corta_cloud_run_y_no_solo_avisa(nube):
-    nube.corre()
+    nube.instala()
     tope = nube.hechos()["tope"]
     assert tope["spendCap"] == {"inputState": "CONFIGURED"} and tope["budgetFilter"]["services"] == ["services/152E-C115-5142"]
     assert tope["budgetFilter"]["projects"] == [f"projects/{nube.hechos()['proyecto']}"]
@@ -123,7 +142,7 @@ def test_el_tope_corta_cloud_run_y_no_solo_avisa(nube):
 
 def test_no_se_mezcla_con_las_tormentas(nube):
     """Cada instalador busca su proyecto por la etiqueta: con la misma, uno desplegaría encima del otro."""
-    nube.corre()
+    nube.instala()
     (crea,) = [o for o in nube.ordenes() if o[1:3] == ["projects", "create"]]
     suya = next(x for x in crea if x.startswith("--labels=")).removeprefix("--labels=uso=")
     (otra,) = re.findall(r"^ETIQUETA=(\S+)", comun.GUION.read_text(), re.M)
@@ -139,7 +158,7 @@ CPU, GIB, GRATIS_CPU, GRATIS_GIB = 0.000024, 0.0000025, 180_000, 360_000
 
 def test_lo_que_se_pide_cabe_en_lo_gratis_con_vueltas_de_hasta_cuatro_minutos(nube):
     """En GitHub la misma lectura tarda de 127 a 155 segundos."""
-    nube.corre()
+    nube.instala()
     ordenes = nube.ordenes()
     pide, reloj = _la(ordenes, "gcloud run deploy"), _la(ordenes, "gcloud scheduler jobs create")
     cpu, memoria = float(pide["--cpu"]), int(pide["--memory"].removesuffix("Mi")) / 1024
@@ -155,14 +174,14 @@ def test_lo_que_se_pide_cabe_en_lo_gratis_con_vueltas_de_hasta_cuatro_minutos(nu
 
 @pytest.mark.parametrize("escribe, borra", [("BORRAR", True), ("si", False)])
 def test_quitar_dice_que_se_pierde(nube, escribe, borra):
-    nube.corre()
+    nube.instala()
     nube.ordenes()
     assert nube.corre("--quitar", clave=escribe).returncode == (0 if borra else 1)
     assert bool(_que_hace(nube.ordenes(), "delete")) is borra
 
 
 def test_estado_dice_lo_del_programa_y_lo_que_google_corto(nube):
-    nube.corre()
+    nube.instala()
     nube.ordenes()
     assert nube.corre("--estado").returncode == 0
     programa, google = [o for o in nube.ordenes() if o[1:3] == ["logging", "read"]]

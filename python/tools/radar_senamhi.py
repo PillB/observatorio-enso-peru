@@ -42,17 +42,16 @@ from typing import Callable, Iterator, NamedTuple, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso import disco  # noqa: E402
+from enso.nombre import UA  # noqa: E402
 from tools import equipo, radar_archivo, radar_dibujo as dibujo, radar_plan as plan  # noqa: E402
 from tools.radar_plan import RADARES  # noqa: E402
 
 SERVIDOR = "servicios.senamhi.gob.pe"
 LISTA = f"https://{SERVIDOR}/api/meteorology/radars/images?station={{radar}}&product={{producto}}&level={{nivel}}"
 RUTA_IMAGEN = "/api/remote-sensing/sat/radar/"
-# Dice qué es y no de quién: corre en la computadora de una persona, y nadie le preguntó si quiere dar su nombre.
-UA = "archivo-radar/2.0 (programa automatico; un pedido a la vez, cada 5 minutos)"
 ETIQUETA = "io.github.pillb.observatorio-enso.radar"
 CADA_S = 300
-PARTES = ("enso/__init__.py", "enso/disco.py", "tools/__init__.py", "tools/equipo.py", "tools/radar_archivo.py", "tools/radar_dibujo.py",
+PARTES = ("enso/__init__.py", "enso/disco.py", "enso/nombre.py", "tools/__init__.py", "tools/equipo.py", "tools/radar_archivo.py", "tools/radar_dibujo.py",
           "tools/radar_plan.py", "tools/radar_senamhi.py")
 
 PAUSA_S = 1.5  # entre un pedido y el siguiente

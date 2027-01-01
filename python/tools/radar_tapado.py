@@ -26,6 +26,7 @@ from typing import Callable, Optional
 import cv2
 import numpy as np
 
+from enso.nombre import UA
 from enso.radar import rejilla as rj
 
 ORIGEN = "https://copernicus-dem-90m.s3.amazonaws.com/{0}/{0}.tif"
@@ -76,7 +77,7 @@ def _baja(cache: Path, nombre: str) -> Optional[Path]:
     if donde.exists() or mar.exists():
         return donde if donde.exists() else None
     try:
-        with urllib.request.urlopen(ORIGEN.format(nombre), timeout=60) as r:  # noqa: S310 — dirección fija
+        with urllib.request.urlopen(urllib.request.Request(ORIGEN.format(nombre), headers={"User-Agent": UA}), timeout=60) as r:  # noqa: S310 — dirección fija
             donde.write_bytes(r.read())
         return donde
     except urllib.error.HTTPError as e:
