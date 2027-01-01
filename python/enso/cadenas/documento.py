@@ -29,7 +29,7 @@ import numpy as np
 
 from enso.tablero.ext_defensoria import MESES
 
-from . import adaptacion, arrastre, calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo
+from . import adaptacion, arrastre, calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo, vuelta
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -389,7 +389,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "ultimos": ("caja",), "calendario": ("alimento",), "siembra": ("id",), "arrastre": ("id",), "adaptacion": ("id",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",), "caras": ("id",), "duracion": ("id",), "ultimos": ("caja",), "calendario": ("alimento",), "siembra": ("id",), "arrastre": ("id",), "adaptacion": ("id",), "vuelta": ("id",)}
 #: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
 SUELTOS = ("examen", "menosLlega")
 
@@ -564,7 +564,9 @@ def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
     doc = vigente(contrasta(_con_viaje(_con_lo_que_pesan(_con_cierres(doc)))))
-    return adaptacion.al_dia(arrastre.al_dia(doc, _hoy(doc)), _hoy(doc))
+    for parte in (arrastre, adaptacion, vuelta):
+        doc = parte.al_dia(doc, _hoy(doc))
+    return doc
 
 
 def revisa(ruta: Path) -> str:

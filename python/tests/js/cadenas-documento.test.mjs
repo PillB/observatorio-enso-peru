@@ -993,6 +993,34 @@ test('cómo se adaptan: son hechos y no consejos, y lo que pensaban sembrar no e
   falla('K12', suHecho(1, { cifras: [{ valor: -21.2, unidad: '%, provisional' }] }), 'habla del trabajo');
 });
 
+/** Cuánto tardó en volver cada cosa, con renglones inventados: uno de cada estado. */
+const unRenglon = (id, estado, meses, mas = {}) => ({ id, que: 'La cosecha', dice: 'Bajó de 1200 a 300 toneladas en 2017, y en 2018 fueron 1250.', cifras: [1200, 300, 1250].map((valor) => ({ valor, unidad: 'toneladas' })), estado, ...(meses ? { meses, desde: 'golpe' } : {}), evento: '2017', lugar: 'Perú', clase: 'medido', fuentes: [DE_QUIEN], ...mas });
+const seDemora = () => ({ id: 'otros', firma: 'revisión aparte', vence: { ...VENCE.vence }, renglones: [unRenglon('pronto', 'volvio', 12), unRenglon('tarde', 'volvio', 24),
+  unRenglon('precios', 'sigue', 18, { clase: 'estudio', dice: 'Según Uno, siguen 4 % más altos.', cifras: [{ valor: 4, unidad: '%' }], desde: 'empieza' }), unRenglon('barro', 'no-vuelve', null, { dice: 'El barro le quitó la mitad.', cifras: [] })] });
+const conVuelta = (cambia = () => {}) => (d) => { const x = seDemora(); cambia(x); d.vuelta = [x]; }, suRenglon = (i, mas) => conVuelta((x) => Object.assign(x.renglones[i], mas));
+const noVuelve = (palabra, ...malos) => malos.forEach((m) => falla('K28', m, palabra));
+
+test('cuánto tarda en volver: firmado, sin vencer, y cada renglón dice qué es, en qué El Niño, de dónde sale y sus números', () => {
+  for (const bien of [conVuelta(), (d) => { d.vuelta = []; }, conVuelta((x) => { x.vence.fecha = '2026-12-21'; }), conVuelta((x) => { x.vence.fecha = '2027-04-23'; }), conVuelta((x) => { x.renglones = x.renglones.slice(3); }), conVuelta((x) => { for (let i = 0; i < 4; i += 1) x.renglones.unshift(unRenglon(`otro-${i}`, 'volvio', 1)); }), suRenglon(3, { meses: undefined }), suRenglon(2, { meses: 120 })]) assert.doesNotThrow(con(bien));
+  noVuelve('quién lo revisó', conVuelta((x) => { x.firma = ''; }), (d) => { d.vuelta = [seDemora(), { ...seDemora(), id: 'dos' }]; });
+  noVuelve('ya venció', conVuelta((x) => { x.vence.fecha = '2026-12-20'; }), conVuelta((x) => { x.vence.fecha = '2027-04-24'; }), conVuelta((x) => { x.vence = undefined; }), conVuelta((x) => { x.vence.que = ''; }), conVuelta((x) => { x.vence.fecha = 'pronto'; }), conVuelta((x) => { x.vence.fecha = '2027-02-31'; }));
+  noVuelve('repite un renglón', conVuelta((x) => { x.renglones[1].id = 'pronto'; }), conVuelta((x) => { x.renglones = []; }), conVuelta((x) => { for (let i = 0; i < 5; i += 1) x.renglones.unshift(unRenglon(`otro-${i}`, 'volvio', 1)); }));
+  noVuelve('no dice qué es', ...['que', 'dice', 'evento', 'lugar'].map((c) => suRenglon(0, { [c]: ' ' })));
+  noVuelve('de dónde sale', ...[undefined, [], [DE_QUIEN, { ...DE_QUIEN, quien: '' }], [{ ...DE_QUIEN, cita: '' }], [{ ...DE_QUIEN, fecha: 'mayo' }], [{ ...DE_QUIEN, url: 'http://ejemplo.pe' }]].map((fuentes) => suRenglon(0, { fuentes })));
+  noVuelve('las cifras de al lado', suRenglon(0, { cifras: [] }), suRenglon(3, { cifras: [{ valor: 50, unidad: '%' }] }), suRenglon(2, { cifras: [{ valor: 4, unidad: '' }] }), suRenglon(2, { cifras: [{ valor: '4', unidad: '%' }] }), suRenglon(2, { dice: 'Según Uno, siguen 5 % más altos.' }));
+});
+
+test('cuánto tarda en volver: lo que ya pasó, de lo que volvió primero a lo que no vuelve, y sin fecha para lo que viene', () => {
+  noVuelve('algo que no es', suRenglon(0, { clase: 'estudio' }), suRenglon(2, { clase: 'medido' }), suRenglon(2, { dice: 'Siguen 4 % más altos. Según Uno, es mucho.' }), suRenglon(0, { clase: 'lo dice' }), suRenglon(0, { clase: 'toString' }));
+  noVuelve('cuántos meses y desde cuándo', ...[{ meses: undefined }, { meses: 0 }, { meses: 121 }, { meses: 12.5 }, { meses: '12' }, { desde: undefined }, { desde: 'hoy' }, { estado: 'vuelve' }].map((m) => suRenglon(0, m)), suRenglon(3, { meses: 12 }), suRenglon(3, { desde: 'golpe' }));
+  for (const viene of ['volverá', 'volverán', 'tardaría', 'durará', 'se recuperarían', 'subirá', 'bajarán', 'seguirá', 'sería', 'habrá', 'podría', 'tendrán', 'va a volver', 'van a volver', 'como en 2027']) noVuelve('habla de lo que viene', suRenglon(3, { dice: `El barro ${viene}.` }));
+  noVuelve('habla de lo que viene', suRenglon(3, { evento: '2027' }));
+  for (const ya of ['bajó en 2026', 'está en la mayoría', 'llegó a seguir', 'de la ganadería']) assert.doesNotThrow(con(suRenglon(3, { dice: `El barro ${ya}.` })));
+  noVuelve('no va de lo que vuelve primero', conVuelta((x) => { x.renglones.reverse(); }), suRenglon(0, { meses: 25 }), conVuelta((x) => { x.renglones = [x.renglones[2], x.renglones[0]]; }), conVuelta((x) => { x.renglones = [x.renglones[3], x.renglones[2]]; }));
+  falla('K12', suRenglon(3, { dice: 'El barro todavía está.' }), 'habla del trabajo');
+  falla('K12', suRenglon(0, { lugar: 'Perú, provisional' }), 'habla del trabajo');
+});
+
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
   const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
   // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
