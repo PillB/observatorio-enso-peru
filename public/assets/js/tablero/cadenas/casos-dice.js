@@ -56,7 +56,7 @@ const enLima = (f, { meses: l, da }) => [`${conCual(f, 2)}, de cada 100\u00a0kg 
 const papa = {
   pregunta: (f, x) => (f.regla.casos.lima ? `¿Cuánta ${f.nombre.toLowerCase()} faltaría en Lima ${deMesAMes(f.regla.casos.lima.meses)}?` : `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`),
   titular: (f, x) => (f.regla.casos.lima ? enLima(f, f.regla.casos.lima) : rendiria(f, x)),
-  gris: (f) => (f.regla.casos.abasto ? '' : `De las provincias con barra salieron ${entreTodas(deValle(f))} de cada 100\u00a0kg ${losSuyos(f)}.`),
+  gris: () => '',
   aparte: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
 };
 
@@ -113,15 +113,13 @@ const lasDos = (c, d) => menos({ ...c, menos: Math.max(c.menos, d.menos), mas: M
 /** Las dos frases firmadas de sembrar antes o después. No aconsejan: dicen lo que hizo el calor en dos años de verdad, y en uno no dio lo mismo que en el otro. */
 export function antesODespues(f, x) {
   const par = mayoYJulio(f, x);
-  if (!par) return '';
+  if (!par) return [];
   const { luego: [a, b], ya: [c, d], ano } = par;
-  return `${conCual(f, 2)}, una hectárea de ${x.nombre} sembrada en mayo rendiría ${menos(a)}, y una sembrada en julio, ${menos(b)}. Con noches como las de ${ano}, ${casiIgual(c, d) ? `las dos habrían rendido ${lasDos(c, d)}` : `la de mayo habría rendido ${menos(c)}, y la de julio, ${menos(d)}`}.`;
+  return [`${conCual(f, 2)}, una hectárea de ${x.nombre} sembrada en mayo rendiría ${menos(a)}, y una sembrada en julio, ${menos(b)}.`, `Con noches como las de ${ano}, ${casiIgual(c, d) ? `las dos habrían rendido ${lasDos(c, d)}` : `la de mayo habría rendido ${menos(c)}, y la de julio, ${menos(d)}`}.`];
 }
 export const gris = (f) => dice(f).gris(f);
 /** Lo que va con la tabla: «quita 7 %, de 4 a 13» junto a «de 7 a 23 % menos» se confundía. */
 export const aparte = (f) => dice(f).aparte(f);
-/** De dónde viene, y no cuánto faltará: va al pie de la lista, lejos de las pérdidas. Al lado, 3 de 4 lectores casi lo leen así. */
-export const juntas = ({ regla: { casos: { abasto, lima } } }) => (abasto && !lima ? `Las que rendirían menos, juntas: ${entre(enteros(abasto.pct))}\u00a0kg` : '');
 /** «4 a 9 kg», de la temporada en que menos mandó a la que más. La que no pierde en ninguno no trae cuánto. */
 const enCadaUna = ({ temporadas: l, sinNombre }) => (sinNombre ? SD : l ? `${entre(enteros(l).map((v) => Math.max(1, v)))}\u00a0kg` : '');
 export const manda = (x) => (x.temporadas !== undefined ? enCadaUna(x) : x.manda === null ? 'menos de 2' : `${Math.max(1, Math.round(x.manda))} de cada 100\u00a0kg`);

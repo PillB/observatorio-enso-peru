@@ -26,18 +26,18 @@ function aquiAbajo(f, x) {
 /** La papa: los dos años a la vez, y nada que escoger salvo la provincia. ``mide``: los píxeles del dibujo, del renglón y de lo que va sobre cada tubo. */
 function deLaPapa(f, x, mide) {
   const par = antesODespues(f, x), de = queNoches(f, x);
-  return { dos: [par, gris(f)].filter(Boolean).join(' '), dibujo: html`${de ? html`<p class="cas-ahora" data-desde="1">${de}</p>` : ''}<div class="cas-junto">${filas(f, x.lugar)}<div>${cabezas(f, x)}${maquina(f, x, mide)}</div></div>` };
+  return { dos: html`${par.map((t) => html`<span class="cas-par">${t}</span> `)}`, hay: par.length > 0, dibujo: html`${de ? html`<p class="cas-ahora" data-desde="1">${de}</p>` : ''}<div class="cas-junto">${filas(f, x.lugar)}<div>${cabezas(f, x)}${maquina(f, x, mide)}</div></div>` };
 }
 /** Los que van por mes: un calor a la vez, que se escoge. */
 function porMeses(e, f, x, { alto }) {
   const k = enCual(e, f);
-  return { dos: html`<strong>${segunda(f, x, k)}</strong> <span data-desde="2">${gris(f)}</span>`, dibujo: html`<p class="cas-ahora" data-desde="1"><b>Elija un calor.</b></p>${calores(f, x, k)}${calendario(f, x.lugar, { ...e.caso, k }, deBarras(f, alto))}` };
+  return { hay: true, dos: html`<strong>${segunda(f, x, k)}</strong> <span data-desde="2">${gris(f)}</span>`, dibujo: html`<p class="cas-ahora" data-desde="1"><b>Elija un calor.</b></p>${calores(f, x, k)}${calendario(f, x.lugar, { ...e.caso, k }, deBarras(f, alto))}` };
 }
 /** De quién son los datos, sin el nombre de su serie: 2 de 4 lectores preguntaron qué es PISCOt. */
 const deQuien = ({ casos, fuente: otra }) => { const x = casos.fuente ?? otra; return { fuente: { ...x, institucion: x.institucion.split(',')[0] } }; };
 export function pagina(e, mide) {
-  const f = elegido(e), x = puestoDe(e, f), { dos, dibujo } = f.enSiembras ? deLaPapa(f, x, mide) : porMeses(e, f, x, mide);
-  return html`<section class="tb-panel cad-panel cas-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${queMeses(f, x)}</p><h2 class="cad-pregunta">${pregunta(f, x)}</h2><p class="cad-respuesta" data-desde="1">${titular(f, x).map((s, i) => (i % 2 ? html`<strong>${s}</strong>` : s))}</p>${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}</div><p class="visually-hidden" role="status" data-desde="1">${enVoz(f, x, enCual(e, f))}</p>
+  const f = elegido(e), x = puestoDe(e, f), { dos, hay, dibujo } = f.enSiembras ? deLaPapa(f, x, mide) : porMeses(e, f, x, mide);
+  return html`<section class="tb-panel cad-panel cas-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${queMeses(f, x)}</p><h2 class="cad-pregunta">${pregunta(f, x)}</h2><p class="cad-respuesta" data-desde="1">${titular(f, x).map((s, i) => (i % 2 ? html`<strong>${s}</strong>` : s))}</p>${hay ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}</div><p class="visually-hidden" role="status" data-desde="1">${enVoz(f, x, enCual(e, f))}</p>
     ${dibujo}${clave(f)}</section>
   ${aquiAbajo(f, x)}
   <p class="tb-nota" data-desde="1">${fuente(deQuien(f.regla))}.</p>`;

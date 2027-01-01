@@ -56,7 +56,7 @@ test('cada provincia dice cuánto manda a Lima; la que el documento no nombra ma
   const [barranca, ica] = suya('papa').lugares; assert.deepEqual([barranca, ica].map(dice.manda), ['30 de cada 100\u00a0kg', 'menos de 2']);
   assert.deepEqual([0.4, 1.6].map((manda) => dice.manda({ manda })), ['1 de cada 100\u00a0kg', '2 de cada 100\u00a0kg']);
   assert.match(sinMarcas(ver('papa')), /Manda, de la papa que entró a Lima de julio a diciembre Menos, como en 1998 Menos, como en 1983 Barranca 30 de cada 100 kg , como en 1998, 1 a 3 % menos , como en 1983, 7 a 22 % menos Ica menos de 2 , como en 1998, 0 % menos , como en 1983, 2 a 5 % menos/);
-  assert.match(sinMarcas(ver('papa')), /De las provincias con barra salieron 30 de cada 100 kg de la papa que entró a Lima de julio a diciembre\./);
+  assert.doesNotMatch(sinMarcas(ver('papa')), /provincias con barra|juntas/); // «30 de cada 100 kg», entre todas, se leía como lo que le faltará a Lima
   assert.equal(prepara({ ...doc(), origenes: [] }, SON).l[0].lugares[0].manda, null); // sin los orígenes no se sabe, y no se rompe
 });
 
@@ -92,14 +92,15 @@ test('el titular trae los dos años, toque lo que toque: con uno solo, ese se le
 
 /** Lo que ya se sembró y se cosechó, con las noches que hubo. */
 const yaFue = (lugar, mes, menos, mas, { ano = 2026, completa = true } = {}) => ({ lugar, siembra: `${ano}-${mes}`, completa, pct: menos, menos, mas, alMenos: false });
-const conPar = (...cosechas) => { const f = suya('papa', [{ ...PAPA(), cosechas }]); return (k = 0) => dice.antesODespues(f, f.lugares[k]); };
+const conPar = (...cosechas) => { const f = suya('papa', [{ ...PAPA(), cosechas }]); return (k = 0) => dice.antesODespues(f, f.lugares[k]).join(' '); };
 test('sembrar en mayo o en julio: las dos frases van siempre juntas, y ninguna aconseja', () => {
   const julio = yaFue('1502', '07', -15, -49), las4 = conPar(yaFue('1502', '05', -15, -48), yaFue('1502', '06', -1, -2), julio, yaFue('1101', '05', 0, 0), yaFue('1101', '07', 0, 0));
   assert.equal(las4(), 'Con noches como las de 1983, una hectárea de Barranca sembrada en mayo rendiría de 16 a 52\u00a0% menos, y una sembrada en julio, de 4 a 12\u00a0% menos. Con noches como las de 2026, las dos habrían rendido de 15 a 49\u00a0% menos.');
   assert.equal(conPar(yaFue('1101', '05', -2, -5), yaFue('1101', '07', -3, -6))(1), ''); // en Ica, julio de 1983 no pierde: sin una de las cuatro no va ninguna
   const distinta = (...x) => conPar(yaFue('1502', '05', ...x), julio)(); // dos puntos ya no son la misma cifra, en ninguna de las dos puntas
   assert.match(distinta(-13, -49), /la de mayo habría rendido de 13 a 49\u00a0% menos, y la de julio, de 15 a 49\u00a0% menos\.$/); assert.match(distinta(-15, -47), /la de mayo habría/); assert.match(distinta(-14, -48), /las dos habrían rendido de 14 a 49/);
-  assert.match(sinMarcas(ver('papa', {}, [{ ...PAPA(), cosechas: [yaFue('1502', '05', -15, -48), julio] }])), /con las de 1983\. Con noches como las de 1983, una hectárea/);
+  assert.match(sinMarcas(ver('papa', {}, [{ ...PAPA(), cosechas: [yaFue('1502', '05', -15, -48), julio] }])), /con las de 1983\. Con noches como las de 1983, una hectárea/); assert.equal(ver('papa', {}, [{ ...PAPA(), cosechas: [yaFue('1502', '05', -15, -48), julio] }]).match(/<span class="cas-par">/g).length, 2); // cada una en su renglón, del mismo tamaño
+  assert.doesNotMatch(ver('papa'), /cad-segunda/); // sin las frases no queda un renglón vacío
   assert.doesNotMatch(las4(), /convien|mejor|siembre|debe|esper/);
 });
 
@@ -116,7 +117,6 @@ test('si el documento trae la suma de Lima, esa es la respuesta, y no la hectár
   assert.match(dice_([2, 2], [1, 3]), /faltarían de 1 a 3\. Con las de 1998, 2\.$/);
   const h = ver('papa', {}, lima([0, 1], [2, 7])), t = sinMarcas(h); assert.match(t, /¿Cuánta papa faltaría en Lima de octubre a diciembre\?/); assert.match(h, /<strong>de 2 a 7<\/strong>.*<strong>menos de 1<\/strong>/);
   assert.match(t, /Papa\. En Barranca, región Lima, la hectárea rendiría de 1 a 3 % menos/); assert.match(sinMarcas(ver('papa', { lugar: '1101' }, lima([0, 1], [2, 7]))), /Papa\. En la provincia de Ica, la hectárea rendiría/); // quien la oye sabe qué cambió al tocar otra provincia
-  assert.doesNotMatch(t, /juntas/); assert.match(sinMarcas(ver('papa', {}, [{ ...lima()[0], casos: { ...lima()[0].casos, lima: undefined } }])), /juntas: 23 kg/); // dos sumas distintas, una junto a otra, se confunden
 });
 
 test('un rango que empieza en cero, uno que no se abre y uno sin tope', () => {
@@ -169,7 +169,7 @@ test('cuánto manda cada provincia es de los meses en que se cosecha, año por a
   const papa = [PAPA({ abasto: ABASTO })], f = suya('papa', papa), h = sinMarcas(ver('papa', {}, papa));
   assert.deepEqual(f.lugares.map((x) => [x.nombre, x.manda, dice.manda(x)]), [['Barranca', 6.65, '5 a 9\u00a0kg'], ['Ica', null, 's/d']]); // la de Ica entra a nombre de otra
   assert.match(h, /Manda, de cada 100 kg de papa que llegan a Lima de set a nov, según el año/);
-  assert.match(h, /s\/d .* Las que rendirían menos, juntas: 23 a 41 kg/); assert.doesNotMatch(h, /De las provincias con barra/);
+  assert.match(h, /s\/d/); assert.doesNotMatch(h, /juntas|23 a 41|De las provincias con barra/); // 4 de 4 lectores iban a responder «de 23 a 41» a cuánta papa le faltará a Lima
   const sola = { temporadas: [0.2, 0.9], sinNombre: false }; assert.equal(dice.manda(sola), '1\u00a0kg'); // «0 a 1 kg» no dice nada
   assert.equal(dice.manda({ temporadas: null, sinNombre: false }), ''); // no pierde en ninguno: el documento no dice cuánto manda
 });
