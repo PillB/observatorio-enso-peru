@@ -337,6 +337,16 @@ def _filas(vigentes: list[dict], desde: datetime, hasta: datetime, minimo: str) 
              "periodos": {p: {"valor": suma.get((k, g, c), 0), **fechas} for p, fechas, suma in periodos}} for (k, g, c), n in sorted(_sumas(vigentes).items())]
 
 
+def _cuantas(vigentes: list[dict], desde: datetime, hasta: datetime, minimo: str) -> list[dict]:
+    """Cuántas emergencias hubo de cada grupo y en qué días ocurrieron, solo del país. Una de octubre con un reporte de noviembre no cuenta."""
+    primero, ultimo = date.fromisoformat(TEMPORADA[:10]), hasta.astimezone(LIMA).date()
+    dias = [(primero + timedelta(days=k)).isoformat() for k in range((ultimo - primero).days + 1)]
+    van = {g: Counter(_dia_de(r) for r in vigentes if r["grupo"] == g) for g in GRUPOS}
+    return [{**indicador(f"emergencias-{g}:PE", COEN.dimension, f"{minimo}: emergencias por {GRUPOS[g][0]}, en reportes del COEN desde el {desde.astimezone(LIMA):%d/%m}",
+                         "emergencias", COEN, ambito("PE"), sum(van[g][d] for d in dias), hasta),
+             "acumula": {"nuevos": {"desde": dias[0], "dias": 1, "valores": [van[g][d] for d in dias]}}} for g in GRUPOS]
+
+
 def _de_la_temporada(memoria: dict) -> list[dict]:
     return [r for r in memoria.values() if r and r["grupo"] and r["hora"] >= TEMPORADA]
 
@@ -383,7 +393,8 @@ def lee(ctx: Contexto) -> Lectura:
     vigentes, rayos = _con_noviembre(todas, vigentes)
     _olvida_ayer(ctx)
     hueco = _perdidos(publicados, memoria, min(horas))
-    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, censo, ". ".join(filter(None, (hueco, noviembre.aclara(rayos)))) or None,
+    de_que = (vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados)))
+    return Lectura([*_filas(*de_que), *_cuantas(*de_que)], hasta, censo, ". ".join(filter(None, (hueco, noviembre.aclara(rayos)))) or None,
                    [*dichos, *_avisos(todas, memoria), *([("tablero-coen-incompleto", hueco)] if hueco else [])])
 
 

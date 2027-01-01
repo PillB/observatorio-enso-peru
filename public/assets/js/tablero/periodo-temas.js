@@ -6,6 +6,7 @@ import { n } from './capas.js';
 import { colorDe } from './color-tema.js';
 import { cortesDe } from './cortes-periodo.js';
 import { capaDe, conHoy, dondeDe, FALLECIDOS_DE } from './donde.js';
+import { enColumnas } from './dos-columnas.js';
 import { cifraDe, indicadorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
 import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
@@ -15,14 +16,17 @@ import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
 import { serieParaPronostico } from './pronostico-indicador.js';
 import { variacionPais } from './variacion.js';
 
+const OJO_COEN = 'Cuenta cada emergencia con reporte del COEN una vez, el día en que ocurrió. Es un mínimo: no todas tienen reporte, y los de los últimos días pueden faltar.';
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
   lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso de lluvia rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo, no cuántos avisos ni cuántos lugares. El color es el del aviso de hoy.' },
   'avisos-lluvia': { medida: 'avisos-lluvia', cual: 'nuevos', uno: { que: 'aviso de lluvia que empezó', lejos: 'aviso de lluvia' }, que: 'avisos de lluvia que empezaron', lejos: 'avisos de lluvia', hoy: 'vigentes hoy', ojo: 'Una ampliación lleva otro número y cuenta como otro aviso. No cuentan los cancelados ni los que otro reemplazó por completo.' },
   agua: { medida: 'agua-cortes', cual: 'nuevos', uno: { que: 'corte de agua nuevo', lejos: 'corte de agua' }, que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. El que parece anotado dos veces, con otro código, cuenta una: se deduce de sus registros y la SUNASS no lo ha confirmado. El color mira cuántos hay abiertos a la vez.' },
   luz: { medida: 'luz-cortes', cual: 'nuevos', uno: { que: 'registro de cortes de luz', lejos: 'registro de luz' }, que: 'registros de cortes de luz', lejos: 'registros de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
-  transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
-  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+  transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', dos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
+  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', sala: 'vías, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+  'emergencias-lluvias': { medida: 'emergencias-lluvias', cual: 'nuevos', uno: { que: 'emergencia por lluvias o inundaciones, al menos', corto: 'emergencia por lluvias o inundación', nota: 'al menos', lejos: 'evento, al menos' }, que: 'emergencias por lluvias o inundaciones, al menos', corto: 'emergencias por lluvias o inundación', nota: 'al menos', lejos: 'eventos, al menos', dos: 'emergencias por lluvias', hoy: 'desde noviembre', ojo: OJO_COEN },
+  'emergencias-huaicos': { medida: 'emergencias-huaicos', cual: 'nuevos', uno: { que: 'huaico o deslizamiento, al menos', corto: 'huaico o deslizamiento', nota: 'al menos', lejos: 'evento, al menos' }, que: 'huaicos y deslizamientos, al menos', corto: 'huaicos y deslizamientos', nota: 'al menos', lejos: 'eventos, al menos', hoy: 'desde noviembre', ojo: OJO_COEN },
 };
 /** Un número que hoy es una comparación, y en un periodo se mira con la cantidad. */
 const OTRA_MEDIDA = { alimentos: 'mercado-total' };
@@ -172,11 +176,12 @@ const flechaDe = (x, m, { h, variacion, cambio, pct, frente }) => (variacion ? {
   : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : x.elegido && !h && x.cambio || null);
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
-  return {
+  const con = {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
+  return enColumnas(con, { ...cuenta, de: x }, filas, p.id);
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------
 

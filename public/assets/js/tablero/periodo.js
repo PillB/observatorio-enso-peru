@@ -7,14 +7,16 @@ import { DIA, ms, rangoDeDias, sumaDias } from './tiempo.js';
 /** ``breve``: lo mismo en la tarjeta; vacío, el año con que se compara. ``semanas``: cuántas completas entran; ``null``, todas desde noviembre. ``contra``: con qué se compara. Un total desde noviembre se compara con las mismas
  * fechas del año pasado, porque antes de noviembre no hay otro tramo igual. */
 export const PERIODOS = [
-  { id: 'temporada', nombre: 'Desde el 1 nov', semanas: null, contra: 'fechas', frente: 'las mismas semanas del año pasado', breve: '', muertes: 'desde nov' },
+  { id: 'temporada', nombre: 'Total', semanas: null, contra: 'fechas', frente: 'las mismas semanas del año pasado', breve: '', muertes: 'desde nov' },
   { id: 'mes', nombre: 'Último mes', semanas: 4, contra: 'previo', frente: 'las 4 semanas anteriores', breve: 'vs. 4 sem. antes', muertes: 'en 4 semanas' },
   { id: 'semana', nombre: 'Última semana', semanas: 1, contra: 'previo', frente: 'la semana anterior', breve: 'vs. sem. antes', muertes: 'en la semana' },
   { id: 'hoy', nombre: 'Hoy' },
 ];
 export const DE_BASE_PERIODO = 'temporada';
 export const esPeriodo = (id) => PERIODOS.some((p) => p.id === id);
-export const periodoDe = (id) => PERIODOS.find((p) => p.id === id);
+/** La columna de la derecha de las tarjetas (dos-columnas.js). No se elige: no es un botón. */
+export const BIMESTRE = { id: 'bimestre', nombre: 'Últimos 2 meses', semanas: 8, contra: 'previo', frente: 'las 8 semanas anteriores', breve: 'vs. 8 sem. antes', muertes: 'en 8 semanas' };
+export const periodoDe = (id) => [...PERIODOS, BIMESTRE].find((p) => p.id === id);
 
 /** Las medidas con historia que en medidas.js no la dicen, porque su cifra de hoy no es la de un día ni la de una semana: las muertes de la fila son las del año,
  * y su serie, las de cada semana. */

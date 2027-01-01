@@ -143,7 +143,12 @@ export const MEDIDAS = [
   medida('impacto', 'impacto-afectados', 'afectados por las lluvias', A_MANO),
 ];
 
-const POR_ID = new Map(MEDIDAS.map((m) => [m.id, m]));
+/** Cuántas emergencias hubo: tiene su número en la tarjeta, y no se elige ni tiene umbral propio todavía. */
+const DE_LA_TARJETA = [
+  medida('impacto', 'emergencias-lluvias', 'emergencias por lluvias o inundaciones, como mínimo', POR_LLUVIAS),
+  medida('impacto', 'emergencias-huaicos', 'huaicos y deslizamientos, como mínimo', POR_HUAICOS),
+];
+const POR_ID = new Map([...MEDIDAS, ...DE_LA_TARJETA].map((m) => [m.id, m]));
 export const medidaDe = (id) => POR_ID.get(id) || null;
 /** Las que se pueden ofrecer en un tema: las que alguna fuente llena. */
 export const medidasDe = (tema) => MEDIDAS.filter((m) => m.tema === tema && !m.sinLector);

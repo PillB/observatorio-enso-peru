@@ -60,7 +60,7 @@ test('en la sala, la que no tiene su total se nombra aparte: su número es de un
   const dice = (...l) => pie(l, 'hoy');
   assert.equal(dice(SE(), TOTAL(), lepto), 'Casos parciales desde el 1 nov, al 29 dic; leptospirosis, solo la última semana');
   assert.equal(dice(SE(), TOTAL()), 'Casos parciales desde el 1 nov, al 29 dic');
-  assert.match(pie([SE(), TOTAL(), lepto], 'temporada'), /^Leptospirosis, solo la última semana; /, 'y no «en el año»');
+  assert.match(pie([SE(), TOTAL(), lepto], 'temporada'), /^Leptospirosis, solo la última semana$/, 'y no «en el año»');
   assert.doesNotMatch(pie([SE(), TOTAL(), lepto], 'temporada'), /leptospirosis[^;]*en el año/i);
   assert.match(dice(lepto), /^Casos de la última semana$/);
 });

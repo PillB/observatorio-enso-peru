@@ -305,10 +305,16 @@ function enPapa({ lista }) {
   return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} en 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
 }
 
+/** Cuántas emergencias hubo desde noviembre, de los reportes del COEN. Sin reporte no hay número, como con los fallecidos. */
+const enEmergencias = (peligro, que, lejos) => (_, filas) => {
+  const i = dePais(filas.flatMap((f) => f.lista), `emergencias-${peligro}`), base = { id: `emergencias-${peligro}`, que: `${que}, al menos`, corto: que, lejos, certeza: 'ocurre' };
+  if (!i || i.valor === null) return null;
+  return vivo(i) ? dado(base, fmtNumber(i.valor), juntos('al menos', desdeCuando(i)), i, { cambio: desdeAntes(i) }) : viejo(base, fmtNumber(i.valor), i);
+};
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
  * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. Si el último quedó viejo, sigue a la vista con su fecha: nadie
  * deja de haber muerto porque una fuente calle. */
-const TAMBIEN = [['desaparecidos', 'desaparecido', 'desaparecidos'], ['viviendas-destruidas', 'vivienda destruida', 'viviendas destruidas'], ['damnificados', 'damnificado', 'damnificados'], ['afectados', 'afectado', 'afectados']];
+const TAMBIEN = [['desaparecidos', 'desaparecido', 'desaparecidos'], ['damnificados', 'damnificado', 'damnificados'], ['afectados', 'afectado', 'afectados']];
 /** «44 desaparecidos, 110 viviendas destruidas, 494 damnificados, 896 afectados, al menos»: también son un mínimo, y solo van los del mismo reporte que los fallecidos. */
 function tambienDe(lista, peligro, i) {
   const son = TAMBIEN.map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
@@ -327,8 +333,8 @@ export const enVictimas = (peligro, cuando = desdeCuando) => (_, filas) => {
 
 export const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
-  inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
-  huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
+  inundacion: [['impacto', enEmergencias('lluvias', 'emergencias por lluvias o inundación', 'emergencias por lluvias')], ['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
+  huaicos: [['impacto', enEmergencias('huaicos', 'huaicos y deslizamientos', 'huaicos y deslizamientos')], ['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
   servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
   sanitario: [['salud', enCamasLibres], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
     ['salud', enCamasDengue], ['medicinas', enMedicinas]],
@@ -337,6 +343,12 @@ export const NUMEROS = {
 /** Lo que se ve al abrir el tema. El CDC cuenta todas las infecciones respiratorias solo en menores de 5; de toda la población, solo publica la
  * neumonía, y esa va en la primera vista, como lo pidió el dueño. */
 const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
+/** Un aviso es lo que puede pasar. Si ya se sabe cuántas emergencias hubo, va esa cuenta en su lugar, y el aviso queda al abrir el tema: sigue dando su color. */
+const EN_SU_LUGAR = { lluvia: 'emergencias-lluvias', quebradas: 'emergencias-huaicos' };
+function reparteAvisos(numeros, deSiempre) {
+  const hay = new Set(deSiempre ? numeros.map((x) => x.id) : []), cede = (x) => hay.has(EN_SU_LUGAR[x.id]);
+  return [numeros.filter((x) => !cede(x)), numeros.filter(cede)];
+}
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
 const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = cuenta(todas.find((f) => f.id === de) || { lista: [] }, todas); return x && { de, ...x }; }).filter(Boolean);
 
@@ -344,8 +356,8 @@ const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = c
 
 /** ¿Ese número dice por qué la fila está alta? Uno que falta o que eligió la persona, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
 const explica = (x, f) => !x.elegido && x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
-/** Desde qué nivel se nombra un tema en su tarjeta. Una laguna, desde amarillo: lo pidió el equipo. */
-const DESDE = { lagunas: 1 };
+/** Desde qué nivel se nombra un tema en su tarjeta. Una laguna, solo en rojo: lo demás está en su ventana, en el mapa y en la cinta. */
+const DESDE = { lagunas: 3 };
 /** Los hechos altos o en crisis de un tema que ninguno de sus dos números explica: un rojo no puede quedar solo en el detalle. */
 const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= (DESDE[f.id] ?? 2) || f.grupo === 'crisis'))
   .map((f) => ({ de: f.id, titulo: f.titulo, texto: f.texto, rango: rangoDe(f), palabra: f.palabra, propio: Boolean(f.propio) }));
@@ -378,10 +390,10 @@ const CHIP = { true: 'crisis', false: 'riesgo' };
 export function cincoTemas(todas, numerosDe = NUMEROS) {
   return TEMAS.map(({ id, titulo, filas, capas }) => {
     const suyas = todas.filter((f) => filas.includes(f.id)), leidas = suyas.filter(seEspera);
-    const numeros = cuentan(numerosDe[id], todas);
+    const [numeros, avisos] = reparteAvisos(cuentan(numerosDe[id], todas), numerosDe[id] === NUMEROS[id]), despues = [...avisos, ...cuentan(DESPUES[id], todas)];
     const nivel = peorDe(leidas) || sinNivel(leidas, numeros);
     const t = {
-      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id, todas)), numeros), despues: cuentan(DESPUES[id], todas),
+      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id, todas)), [...numeros, ...despues]), despues,
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
       texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
       falta: leidas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),

@@ -28,6 +28,19 @@ export function aHoyDe(id, lista) {
   return Number.isFinite(suma.valor) ? masElAvance({ valor: suma.valor, desde: TEMPORADA, hasta: hastaDe(serie), hora: semana.datosHasta, sube: serie.incompletos > 0 }, delPais(lista, `${id}-avance`)) : null;
 }
 
+/** Lo de las últimas ``cuantas`` semanas de una enfermedad, con la que todavía se completa: {valor, desde, hasta}, o ``null``. */
+export function ultimasSemanas(id, lista, cuantas) {
+  const serie = serieDe({}, delPais(lista, `${id}-se`));
+  if (serie.falta || serie.dias !== 7) return null;
+  const toda = masElAvance({ valor: 0, hasta: hastaDe(serie) }, delPais(lista, `${id}-avance`)), van = serie.valores.slice(toda.sube ? 1 - cuantas : -cuantas), son = van.length + (toda.sube ? 1 : 0);
+  return son < cuantas || van.includes(null) ? null : { valor: toda.valor + van.reduce((a, b) => a + b, 0), desde: sumaDias(toda.hasta, 1 - 7 * cuantas), hasta: toda.hasta };
+}
+/** Lo de todo el año que da su sala: {valor, anio, hasta, hora}, o ``null``. */
+export function delAnioEntero(id, lista) {
+  const i = delPais(lista, `${id}-casos`), [, anio] = / de (20\d\d)\b/.exec(i?.nombre || '') || [];
+  return anio ? { valor: i.valor, anio, hora: i.datosHasta, hasta: hastaEl(i) } : null;
+}
+
 /** Por qué no hay total, si su historia llegó; vacío si nunca la trajo. */
 export function porQueNoSuma(id, lista) {
   const semana = delPais(lista, `${id}-se`);
