@@ -8,7 +8,7 @@ const F = {
   lepto: '[estudio mundial de leptospirosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC4574773)',
   ms: '[boletín de Mato Grosso del Sur, Brasil](https://agenciadenoticias.ms.gov.br/wp-content/uploads/2026/08/Boletim-Epidemiologico-Dengue-SE32-2026.pdf)',
   piura: '[umbrales del SENAMHI para el río Piura](https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura)',
-  chira: '[marzo de 2026](https://eltiempo.pe/local/sullana-crecida-del-rio-arraso-con-cultivos-de-arroz-y-platano/)',
+  chira: '12 de marzo de 2026: [1850 en Sullana, según el operador](https://servicios.regionpiura.gob.pe/datosh/pdf/2026-03-12), y [los cultivos arrasados, según El Tiempo](https://eltiempo.pe/local/sullana-crecida-del-rio-arraso-con-cultivos-de-arroz-y-platano/)',
   poechos: '[521 millones de m³ en la cota 106](https://diariocorreo.pe/edicion/piura/piura-proyectan-llenar-poechos-hasta-la-cota-106-para-almacenar-521-millones-de-m3-de-agua-noticia/)',
   nice: '[guía NG94 de NICE](https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39)',
   uci: '[revisión sobre la ocupación de cuidados intensivos](https://figshare.utas.edu.au/articles/journal_contribution/Optimal_occupancy_in_the_ICU_a_literature_review/22986377)',

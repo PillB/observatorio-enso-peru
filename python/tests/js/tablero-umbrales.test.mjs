@@ -214,7 +214,9 @@ test('dos fichas de antes que la página de alimentos muestra ya no dicen que el
 test('el Chira en Sullana lleva el corte provisional de su umbral propuesto, y la represa sigue sin color', () => {
   const umbrales = JSON.parse(readFileSync(new URL('../../../docs/tablero/umbrales/umbrales.json', import.meta.url), 'utf8'));
   const vieja = { id: 'caudal-sullana', puntos: [['2026-12-30', 3060]], corte: { rojo: [], ambar: [], mejora: [], estado: 'propuesta', porque: 'Sin color' } };
-  const { corte, puntos } = conChira(vieja, umbrales);
+  const { corte, puntos, dano, enlaces } = conChira(vieja, umbrales);
+  assert.match(dano.enlace.join(), /1850.*regionpiura\.gob\.pe\/datosh\/pdf\/2026-03-12$/, 'el caudal se cita del operador, no de la noticia, que no lo dice');
+  assert.doesNotMatch(enlaces.join(), /1850/);
   assert.deepEqual([corte.ambar, corte.rojo], [[[{ mira: 'valor', desde: 1800 }]], [[{ mira: 'valor', desde: 2500 }]]]);
   assert.match(corte.porque, /^Provisional/);
   assert.deepEqual([corte.estado, puntos], ['propuesta', vieja.puntos], 'no es una decisión guardada ni cambia el dato');
