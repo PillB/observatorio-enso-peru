@@ -56,7 +56,7 @@ export const lluviaFuerte = (f) => `${f.nombre} de donde llueve fuerte: de donde
 /** Hasta cuándo este verano le gana a los dos años de los caminos: por eso esos meses del mar van sin cifra. */
 export const piso = (m) => m.l.map((f) => f.piso).find(Boolean) ?? '';
 /** Cuánto de lo que llega ese mes vendría de donde haría calor de más, en palabras: «83» se lee como que van a faltar 83. Las cifras van en la tabla. Lo que pasa igual en un año cualquiera no es noticia. Si no pasa del límite, lo mismo en largo y en corto. */
-const CUANTO = [[100, 'todo'], [75, 'casi todo'], [60, 'la mayoría'], [40, 'la mitad'], [15, 'una parte'], [0, 'poco']];
+const CUANTO = [[100, 'todo'], [75, 'casi todo'], [60, 'la mayoría'], [40, 'la mitad'], [15, 'una parte'], [0, 'muy poco']];
 const cuanto = (x) => CUANTO.find(([desde]) => x.pasa >= desde)[1];
 /** De lo más claro a lo más corto, en renglones: «casi todo» solo, sobre una casilla naranja, se leía como que se perdía casi todo. */
 const EN = 'calor en';

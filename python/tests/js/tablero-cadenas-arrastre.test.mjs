@@ -26,8 +26,10 @@ test('lo primero que se lee es la frase de la economía como se firmó, con los 
   assert.equal(trozo(h, 'cad-respuesta'), DICE); assert.deepEqual([...h.match(/cad-respuesta[\s\S]*?<\/p>/)[0].matchAll(/<strong>([^<]*)</g)].map(([, x]) => x), ['1,1 y 1,9', '1,0 a 1,2', '2,5']);
   assert.equal(limpio(h).split(DICE).length, 2); // ya se leyó arriba: abajo no se repite
   assert.equal(trozo(ver(), 'cad-segunda'), 'Lo último en recuperarse sería la fruta para exportar, en 2028, según el Instituto de ejemplo.');
-  assert.equal(trozo(ver(), 'arr-quienes'), '1,1 lo calcula el Banco de ejemplo; 1,9, Otro banco de ejemplo.'); // el titular las junta en un «entre»
-  const sinLoDeEsteAno = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pbi' ? { ...c, esperado: undefined } : c)) }); assert.equal(trozo(ver(null, { x: sinLoDeEsteAno }), 'arr-quienes'), 'Lo que ya publicaron un banco y un comité de ejemplo.');
+  assert.match(limpio(ver().match(/class="arr-otras"[\s\S]*?<\/div>/)[0]), /En 2027, 1,1 lo calcula el Banco de ejemplo; 1,9, Otro banco de ejemplo\./); assert.doesNotMatch(ver(), /arr-quienes/); // su barra las junta en un «de … a …»
+  const suPbi = PIEZA.cajas.find((c) => c.id === 'pbi'), SOLES = { dice: 'Son casi 40 000 millones de soles, según un instituto.' }, enSoles = (esperado) => ver(null, { x: hace(con('pbi', { esperado: { ...suPbi.esperado, enSoles: SOLES, ...esperado } })) });
+  assert.deepEqual([trozo(enSoles(), 'arr-soles'), enSoles().match(/arr-soles[\s\S]*?<strong>([^<]*)</)[1], trozo(ver(), 'arr-soles'), trozo(enSoles({ vence: { fecha: '2026-12-31' } }), 'arr-soles')], [SOLES.dice, '40\u00a0000 millones de soles', '', '']); // se va con lo que se espera
+  const sinLoDeEsteAno = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pbi' ? { ...c, esperado: undefined } : c)) }); assert.equal(trozo(ver(null, { x: sinLoDeEsteAno }), 'arr-quienes'), 'Lo que ya publicaron un banco y un comité de ejemplo.'); assert.doesNotMatch(ver(null, { x: sinLoDeEsteAno }), /lo calcula|Las cifras/);
  
   assert.equal(trozo(ver(null, { x: hace({ ...PIEZA, quienes: undefined, cajas: PIEZA.cajas.map(({ vuelve, ...c }) => c) }) }), 'cad-segunda'), '');
 });
@@ -184,6 +186,8 @@ test('todo lo dibujado está en la tabla con su fuente, y debajo van las de la c
 
 test('quién lo dice va con su nombre, sin la sigla ni el diario en que salió, y el Banco Central se llama siempre igual', () => {
   assert.deepEqual(['Instituto de ejemplo (IDE), para un diario', 'ENFEN, comunicado 1', 'Banco Mundial, en un diario', 'Universidad de Lima, Observatorio', 'Fresh Fruit', 'BBVA Research, en un diario'].map(D.quienEs), ['el Instituto de ejemplo', 'el ENFEN', 'el Banco Mundial', 'la Universidad de Lima', 'Fresh Fruit', 'BBVA Research']);
+  assert.equal(D.quienEs('BCP y Otros, en un diario'), 'el banco BCP y Otros'); // «el BCP» solo se leía como el BCRP
+  const ultima = (que) => D.suAno({ mes: '2026-12', unidad: '% en 12 meses', que }); assert.deepEqual([ultima('Comida, en Un Lugar'), ultima('Comida, en un lugar'), ultima('en Un Lugar (Región), del 2 al 3'), ultima()], ['dic 2026, en Un Lugar', 'dic 2026', 'dic 2026', 'dic 2026']); // la de un solo lugar lo lleva con su fecha
   assert.deepEqual(['BCRP, en BBVA Research', 'Banco Central (BCRP), citado por el MEF', 'Banco Central de Reserva (BCRP), producción'].map(D.quienEs), ['el Banco Central', 'el Banco Central', 'el Banco Central']);
   const cifras = (id) => limpio(ver(id).match(/Las cifras: [\s\S]*?<\/p>/)?.[0]); assert.match(cifras('comida'), new RegExp(`2027, ${D.quienEs(PIEZA.cajas.find((c) => c.id === 'comida').otrosEsperado[0].quien)}`)); assert.deepEqual([cifras('salud'), cifras('lluvia')], ['Las cifras: 2027, Un médico de ejemplo; 2026, el Instituto de cifras de ejemplo; 2023, el Ministerio de ejemplo.', 'Las cifras: 2027 y 1998, Un servicio de ejemplo.']);
   assert.match(limpio(ver()), /puntos del PBI, según el Banco de ejemplo/); assert.doesNotMatch(ver(), /Las cifras: /); // la economía lleva el suyo al lado de la unidad
@@ -207,7 +211,7 @@ const HECHOS = [
   { id: 'a', grupo: 'haciendo', hace: 'agricultores', dice: 'En mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025.', caja: 'comida', vence: VENCE, fuentes: suFuente('Un ministerio, Encuesta de ejemplo, en Un diario') },
   { id: 'b', grupo: 'haciendo', hace: 'empresas', dice: 'Según su gremio, ya cosecharon.', caja: 'agroexport', vence: { ...VENCE, fecha: '2027-01-05' }, fuentes: suFuente('Un gremio') },
   { id: 'c', grupo: 'cuesta', hace: 'empresas', dice: 'Según su gremio, cuesta 70 000 dólares por hectárea.', caja: 'agroexport', vence: VENCE, fuentes: suFuente('Un gremio') },
-  { id: 'd', grupo: 'otras-veces', hace: 'agricultores', dice: 'En 1998 salieron 650 mil toneladas.', cuando: '1998', fuentes: [...suFuente('Un banco', '2000'), ...suFuente('Una agencia', '1999-02')] },
+  { id: 'd', grupo: 'otras-veces', hace: 'agricultores', dice: 'En 1998 salieron 650 mil toneladas.', cuando: '1998', fuentes: [...suFuente('Un banco, cuadro 1', '2000'), { ...suFuente('Un banco, cuadro 2', '1999-02')[0] }, { ...suFuente('Otro nombre', '2000')[0], url: suFuente('Un banco, cuadro 1')[0].url }, ...suFuente('Una agencia', '1999-02')] },
 ];
 const conHechos = (hoy = HOY, mas = {}) => M.prepara({ arrastre: [PIEZA], adaptacion: [{ firma: 'x', hechos: HECHOS, ...mas }] }, hoy);
 /** Cada fila de la pantalla: desde qué nivel de texto se lee, su título y lo que dice cada columna. */
@@ -215,9 +219,9 @@ const susFilas = (h) => [...h.matchAll(/<div class="adp-fila" data-desde="(\d)">
 
 test('cómo se adapta el campo: agricultores y empresas en su columna, y lo que cuesta cambiar se lee hasta con el mínimo de texto', () => {
   assert.deepEqual(susFilas(ver(null, { x: conHechos() })), [
-    ['2', 'Lo que ya hacen', 'AgricultoresEn mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025. Un ministerio, en Un diario, 5 jul 2026', 'EmpresasSegún su gremio, ya cosecharon. Un gremio, 5 jul 2026'],
+    ['2', 'Qué están haciendo', 'AgricultoresEn mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025. Un ministerio, en Un diario, 5 jul 2026', 'EmpresasSegún su gremio, ya cosecharon. Un gremio, 5 jul 2026'],
     ['1', 'Lo que cuesta cambiar', '', 'EmpresasSegún su gremio, cuesta 70 000 dólares por hectárea. Un gremio, 5 jul 2026'],
-    ['2', 'Lo que pasó otra vez', 'AgricultoresEn 1998 salieron 650 mil toneladas. Un banco, 2000; Una agencia, 1999', ''],
+    ['2', 'Lo que pasó otra vez', 'AgricultoresEn 1998 salieron 650 mil toneladas. Un banco, 2000, Un banco, feb 1999; Una agencia, feb 1999', ''], // cada quien una vez; su nombre en la segunda fecha solo se oye
   ]);
   const fuertes = (h) => [...h.match(/adp-panel[\s\S]*?<\/section>/)[0].matchAll(/<strong>([^<]*)</g)].map(([, x]) => x.replace(/\u00a0/g, ' '));
   assert.deepEqual(fuertes(ver(null, { x: conHechos() })), ['44 %', '1,5 %', '70 000', '650']); // los años no son cifras
@@ -225,9 +229,9 @@ test('cómo se adapta el campo: agricultores y empresas en su columna, y lo que 
 
 test('lo que hacen caduca con la página abierta, lo que pasó otra vez no; sin firma no sale nada', () => {
   const titulos = (x) => susFilas(ver(null, { x })).map(([, t, ...lados]) => [t, ...lados.map(Boolean)]);
-  assert.deepEqual(titulos(conHechos('2027-01-05'))[0], ['Lo que ya hacen', true, true]); assert.deepEqual(titulos(conHechos('2027-01-06'))[0], ['Lo que ya hacen', true, false]);
+  assert.deepEqual(titulos(conHechos('2027-01-05'))[0], ['Qué están haciendo', true, true]); assert.deepEqual(titulos(conHechos('2027-01-06'))[0], ['Qué están haciendo', true, false]);
   const suya = (fecha) => M.prepara({ arrastre: [PIEZA], adaptacion: [{ firma: 'x', hechos: HECHOS.map((h) => (h.vence ? { ...h, vence: { ...VENCE, fecha } } : h)) }] }, HOY);
-  assert.deepEqual(titulos(suya('2026-12-31')), [['Lo que pasó otra vez', true, false]]);
+  assert.deepEqual([titulos(suya('2026-12-31')), titulos(suya(HOY)).length], [[], 3]); // solo con lo de otra vez no se sabe cómo se adaptan hoy
   for (const x of [conHechos(HOY, { firma: null }), conHechos(HOY, { hechos: [] }), m]) assert.doesNotMatch(ver(null, { x }), /adp-panel/);
 });
 

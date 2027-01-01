@@ -113,6 +113,12 @@ class Limits:
                 return code
         return None
 
+    def touches(self, code: str, lat: float, lon: float, km: float = EDGE_KM) -> bool:
+        """¿El punto está dentro de ese lugar, o a ``km`` o menos de su borde? Falso si el lugar no tiene polígono."""
+        polys = self.levels.get(len(code), {}).get(code, {}).get("polys", [])
+        x, y = lon * self.scale, lat * self.scale
+        return _in_polys(x, y, polys) or bool(polys) and self._edge(x, y, polys)[0] <= km
+
     # -- consulta -----------------------------------------------------------------
     def locate(self, lat: float, lon: float, accuracy_km: float = 0.0, max_km: float = 100.0) -> Optional[dict]:
         """{code, confidence, note} del lugar más fino que se puede afirmar, o ``None`` fuera del Perú."""
