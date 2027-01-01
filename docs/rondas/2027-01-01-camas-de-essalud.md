@@ -3,7 +3,7 @@
 **Pedido.** La capacidad instalada de EsSalud y de las clínicas privadas: buscar si alguna fuente la da y, si se puede leer, agregarla.
 
 **Qué entra.** La fuente `essalud-camas`: de cada departamento y del país, las camas de hospital de EsSalud y cuántas estuvieron ocupadas en promedio en el último mes publicado. En noviembre de
-2026, 8 017 de 9 156. La tarjeta que la muestra va en otro cambio. De las clínicas no hay una cuenta de camas que se pueda leer: las rutas están en [externo.md](../tablero/externo.md).
+2026, 8 017 de 9 156. La tarjeta que la muestra va en otro cambio. De las clínicas, la cuenta por departamento que se pudo leer es de 2020: las rutas están en [externo.md](../tablero/externo.md).
 
 | Paso | Qué se hizo | Prueba |
 |---|---|---|
