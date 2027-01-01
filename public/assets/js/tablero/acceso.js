@@ -32,7 +32,7 @@ export function noExiste(hash, temas, cual) {
 }
 
 /** Los documentos que le tocan. Lo que ya no le toca se borra de la memoria en el momento, aunque el anterior siguiera vigente. */
-export const suyos = (docs, acceso) => ({ ...docs, interno: acceso.interno ? docs.interno : null, prospectiva: incluye(acceso, 2) ? docs.prospectiva : null });
+export const suyos = (docs, acceso) => ({ ...docs, interno: acceso.interno ? docs.interno : null, indicadores: acceso.interno ? docs.indicadores : null, prospectiva: incluye(acceso, 2) ? docs.prospectiva : null });
 
 /** ¿Se le quitó algo que podía estar mirando? Una ventana abierta es una copia: no cambia sola con la consulta siguiente. */
 export const seQuita = (antes, ahora) => (antes.interno && !ahora.interno) || antes.pantallas.some((p) => !ahora.pantallas.includes(p));

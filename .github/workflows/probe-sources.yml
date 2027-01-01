@@ -284,6 +284,8 @@ jobs:
           set +e
           python -m tools.check_links | tee "$RUNNER_TEMP/links.txt"
           rc=${PIPESTATUS[0]}
+          python -m tools.umbrales_enlaces | tee -a "$RUNNER_TEMP/links.txt"
+          if [ "${PIPESTATUS[0]}" = 1 ]; then rc=1; fi
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           exit "$rc"
       - name: Open or update the broken-links issue

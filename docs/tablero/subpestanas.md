@@ -132,7 +132,7 @@ de las que se quita y se ordena. Cada subpestaña guarda lo suyo aparte; el esti
 * En un orden propio, lo que está en rojo va primero, y lo que estuvo en rojo y dejó de informar también. El módulo entrega su lista en el orden de siempre.
 * Una lista entra hasta 2.000 cosas, con identificadores en minúsculas que empiezan con una letra. Otra cosa no se puede guardar, y «Personalizar» lo dice.
 * Las clases `.tb-temas`, `.tb-mapa-y` y `.tb-bloques` hacen que lo que no entra se deslice dentro de su sección.
-* No escriba en el módulo bordes, pliegues ni nada en `localStorage`. En papel sale siempre la vista original.
+* No escriba en el módulo bordes, pliegues ni nada en `localStorage`. En papel sale siempre la vista original. El botón «Imprimir» lo pone el marco, como en «Cómo amaneció».
 * Un mapa u otra pieza que se llena después lleva `data-aparte`: al redibujar no se vacía.
 
 ### Con periodo, indicadores y fórmulas
@@ -166,8 +166,8 @@ una prueba falla si las listas difieren, si queda sin página, si no existe o si
 ## Una subpestaña en el menú de pantallas
 
 Con `antesDe: 2` en su línea de `subpestanas.js`, la subpestaña sale también en el menú de pantallas, a la izquierda de la que lleva ese
-número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usa solo
-[Alimentos y cosechas](alimentos.md). A 1366 px cabe una más en una línea; otra pide cambiar ese menú.
+número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usan
+[Alimentos y cosechas](alimentos.md) y [Combustibles](combustibles-visor.md), en ese orden. A 1366 px caben en una línea; otra pide cambiar ese menú.
 
 ## Lo que hace el anfitrión
 

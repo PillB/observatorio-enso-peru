@@ -16,6 +16,8 @@ const ADELANTO_MS = 2 * 60e3;
 // Con 7 días completos y un corte diario para siempre, la base gratuita (500 MB) se llenaba en unos cinco meses: cada documento pesa
 // 1,1 MB y no 100 kB (docs/tablero/interno.md, «Cuánto ocupa»). Ninguna pantalla lee un documento que no sea el último.
 const DIAS_COMPLETOS = 2;
+/** Desde el 31 de diciembre de 2026 el externo llega cada 15 minutos: 12 horas de esos ocupan lo mismo que los 2 días de uno por hora. */
+const DIAS_COMPLETOS_EXTERNO = 0.5;
 const DIAS_CORTES = 60;
 const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
@@ -67,7 +69,7 @@ function abrir(bytes, tipo, env) {
   return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
 
-/** Pasados 2 días queda un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
+/** Pasados 2 días (el externo, 12 horas) queda un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
  * amaneció»), o, si después no llegó ninguno, el último de la madrugada. El más nuevo no se borra nunca, por viejo que sea. */
 const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en <= ?3 AND n NOT IN (
   SELECT n FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en = (SELECT MAX(generado_en) FROM publicaciones WHERE demo = ?1 AND tipo = ?2)
@@ -82,7 +84,7 @@ const soloLaUltima = (db, demo, tipo, doc) => db.prepare('DELETE FROM publicacio
 
 const haceDias = (dias) => horaZ(Date.now() - dias * 24 * 3600e3);
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
-  .bind(demo, tipo, haceDias(DIAS_COMPLETOS), CORTE_LIMA, haceDias(DIAS_CORTES));
+  .bind(demo, tipo, haceDias(tipo === 'externo' ? DIAS_COMPLETOS_EXTERNO : DIAS_COMPLETOS), CORTE_LIMA, haceDias(DIAS_CORTES));
 
 /** Lo que ocupa la base después de guardar, en MB. Va en la respuesta al robot, que tiene el token; `salud` es pública y no lo dice.
  * null: D1 no lo informó, que no es lo mismo que poco. */

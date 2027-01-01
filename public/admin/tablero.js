@@ -6,6 +6,7 @@ import { vistaConfig } from './tablero-config.js';
 import { esInventado } from './tablero-guardar.js';
 import { vistaCuentas } from './tablero-cuentas-vista.js';
 import { lugarDe, veces } from './tablero-cuentas-dichos.js';
+import { vistaIndicadores } from './tablero-indicadores.js';
 import { vistaTipo } from './tablero-lista.js';
 import { guardia } from './tablero-guardia.js';
 import { salida } from './salida.js';
@@ -27,13 +28,15 @@ const cx = {
 };
 
 const DE_VERDAD = [h('strong', {}, 'Aquí se escribe lo real.'), ' Los hechos externos salen de fuentes públicas y se ven en el tablero. No ponga nada interno. Lo demás sigue en demostración.'];
+const INTERNO = [h('strong', {}, 'Aquí se escribe lo real.'), ' Solo totales: sin nombres ni datos de una persona. Los ve quien tiene acceso al frente interno.'];
 const CUENTAS = [h('strong', {}, 'Modo demostración.'), ' Son inventados los datos que se cargan. Las cuentas son de verdad: si escribe un nombre o un correo, son datos personales reales.'];
 const INVENTADO = [h('strong', {}, 'Modo demostración.'), ' Solo datos inventados: no escriba nada real.'];
+const DE_SU_TIPO = { cuentas: CUENTAS, indicador: INTERNO };
 /** Qué se puede escribir en lo que está abierto: depende del tipo, no solo del modo. */
 function banda(tipo) {
   const inventado = tipo ? esInventado(cx, tipo) : cx.me.modo === 'demo';
   $('t-demo').hidden = cx.me.modo !== 'demo';
-  pon($('t-demo'), tipo === 'cuentas' ? CUENTAS : inventado ? INVENTADO : DE_VERDAD);
+  pon($('t-demo'), DE_SU_TIPO[tipo] ?? (inventado ? INVENTADO : DE_VERDAD));
 }
 
 function di(texto) {
@@ -157,7 +160,7 @@ async function prepara() {
   conoceLugares(geo);
   cx.departamentos = Object.entries(geo.departments).map(([id, etiqueta]) => ({ id, etiqueta })).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
   ponSedes(sedes.registros);
-  const tipos = [...cx.me.escribir, ...(cx.me.roles.includes('admin') ? ['cuentas', 'config'] : [])];
+  const tipos = [...cx.me.escribir.filter(esDirecto), ...cx.me.escribir.filter((t) => !esDirecto(t)), ...(cx.me.roles.includes('admin') ? ['cuentas', 'config'] : [])];
   if (!tipos.length) {
     cx.muestra();
     pon($('t-vista'), h('h1', { tabindex: '-1' }, 'Su cuenta solo mira el tablero'), h('p', {}, 'No tiene nada que cargar aquí. ', h('a', { href: '../tablero/' }, 'Ir al tablero'), '.'));
@@ -168,6 +171,8 @@ async function prepara() {
   await abre(tipos.includes(pedido) ? pedido : preferido(tipos));
 }
 
+/** Los totales que se escriben directamente van primero: es lo que se actualiza más seguido. */
+const esDirecto = (t) => t === 'indicador';
 /** Lo que se carga cada mañana va antes que el catálogo. */
 const preferido = (tipos) => tipos.find((t) => !['sede', 'cuentas', 'config'].includes(t)) || tipos[0];
 
@@ -180,6 +185,7 @@ async function abre(tipo) {
   if (!(await abierto.deja())) return;
   const dibuja = async () => {
     if (PROPIAS[tipo]) await PROPIAS[tipo][1]($('t-vista'), cx);
+    else if (esDirecto(tipo)) await vistaIndicadores($('t-vista'), cx);
     else await vistaTipo($('t-vista'), cx, tipo);
     actual = tipo;
     banda(tipo);
