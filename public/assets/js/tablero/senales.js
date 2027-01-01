@@ -33,13 +33,13 @@ export function porQueCerradas(cerradas, codigo) {
 
 // --- El mapa de «Cómo amaneció» ---------------------------------------------------------------------------------------------
 
-const SENALES = [['via', 'vía cerrada', ['transporte']], ['combustible', 'emergencia de combustible', ['combustible']], ['agua', 'huaico o río en rojo', ['quebradas', 'rios']]];
+const SENALES = [['via', 'vía cerrada', 'Vía nacional cerrada (MTC)', ['transporte']], ['combustible', 'combustible', 'Emergencia de combustible (MINEM)', ['combustible']], ['agua', 'huaico o río', 'Aviso rojo de huaicos o de ríos (SENAMHI)', ['quebradas', 'rios']]];
 /** ``null`` si ninguna de sus capas llegó: no es lo mismo que no haya. */
 const enRojo = (capas, suyas, codigo) => (suyas.every((id) => capas[id].falta) ? null : suyas.some((id) => capas[id].deptos.get(codigo)?.rango === 3));
-export const senalesDe = (capas, codigo) => SENALES.filter(([, , suyas]) => enRojo(capas, suyas, codigo)).map(([id]) => id);
+export const senalesDe = (capas, codigo) => SENALES.filter(([, , , suyas]) => enRojo(capas, suyas, codigo)).map(([id]) => id);
 /** En cuántos departamentos está cada uno. Lo que no llegó dice «s/d». */
 export function leyendaIconos(capas) {
   const cuantos = (suyas) => { const son = Object.keys(DEP_NAMES).map((c) => enRojo(capas, suyas, c)); return son.every((x) => x === null) ? 's/d' : fmtNumber(son.filter(Boolean).length); };
-  return html`<ul class="tb-leyenda-m tb-leyenda-i" aria-label="Íconos del mapa, en cuántos departamentos">${SENALES.map(([id, nombre, suyas]) => html`<li><span>${muestraSenal(id)}${nombre}: ${cuantos(suyas)}</span></li>`)}</ul>`;
+  return html`<ul class="tb-leyenda-m tb-leyenda-i" aria-label="Íconos del mapa, en cuántos departamentos">${SENALES.map(([id, nombre, entero, suyas]) => html`<li><span title="${entero}">${muestraSenal(id)}${nombre}: ${cuantos(suyas)}</span></li>`)}</ul>`;
 }
 export const botonIconos = (m) => html`<button type="button" class="tb-btn" data-iconos aria-pressed="${String(m.iconos)}">Íconos</button>`;

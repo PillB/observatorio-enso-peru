@@ -24,7 +24,7 @@ test('qué cerró las vías de un departamento: una vez cada causa, la que más 
 
 test('cada departamento lleva un ícono por cada rojo, y la leyenda dice en cuántos; lo que no llegó dice «s/d», no cero', () => {
   assert.deepEqual(['20', '04', '15'].map((c) => senalesDe(CAPAS, c)), [['via', 'agua'], ['via'], []], 'un río en naranja no lleva ícono');
-  assert.equal(texto(leyendaIconos(CAPAS)), 'vía cerrada: 2 emergencia de combustible: s/d huaico o río en rojo: 1');
+  assert.equal(texto(leyendaIconos(CAPAS)), 'vía cerrada: 2 combustible: s/d huaico o río: 1');
 });
 
 const PAIS = { width: 500, height: 100, departments: [{ code: '20', d: 'M0 0', label: [100, 40] }, { code: '23', d: 'M0 0', label: [200, 90] }] };

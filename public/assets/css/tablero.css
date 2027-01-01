@@ -592,6 +592,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 680px) {
   .tb-main { padding-block: 0.25rem 0; gap: 0.25rem; } .tb-p1 { gap: 0.4rem; } .tb-nums { row-gap: 0; } .tb-zonas { margin-block: 0.2rem 0.1rem; }
   .tb-fila, .tb-bloque { padding-block: 0; }
+  .tb-segun { display: none; } /* lo dice «Cómo se cuenta» */ .tb-p1 .tb-leyenda-m :is(button, li > span) { min-height: 1.1rem; } .tb-p1 .tb-leyenda-i { gap: 0 0.5rem; font-size: 0.74rem; }
   .tb-mapa-l:has(.tb-zonas) > .tb-lugares > li:nth-child(n+4) { display: none; }
   .tb-p1 .tb-extra-ag { display: none; } /* lo segundo de cada bloque interno queda en su ventana */
   .tb-p1 .tb-panel { padding-block: 0.25rem; }
