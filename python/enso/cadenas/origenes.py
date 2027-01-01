@@ -28,9 +28,6 @@ REDONDEO, SIN_LUGAR = 0.01, 0.10
 VENTANAS, CASOS = (4, 1), 104
 #: Lo corriente se mide hasta el domingo 28 de junio de 2026. Con los meses de la emergencia adentro, la vara se estira y lo raro deja de verse.
 CALMA = date(2026, 6, 29)
-#: Cuánto creció lo que llega: las 52 semanas que terminan 26 antes, contra esas mismas de los cinco años anteriores, con al menos tantas de cada lado.
-#: Terminan antes para que una escasez larga no se vuelva lo usual, y por lo mismo nunca pasan de CALMA.
-ANIO, LEJOS, RECIENTES, ANTERIORES = 52, 26, 40, 150
 PorSemana = dict[date, float]
 
 
@@ -60,28 +57,19 @@ def vecinas(semana: date) -> list[date]:
     return [semana - timedelta(days=364 * n) + SEMANA * k for n in range(1, ANIOS + 1) for k in range(-2, 3)]
 
 
-def crecio(total: dict[date, Optional[float]], semana: date) -> Optional[float]:
-    """Por cuánto hay que multiplicar el promedio de cinco años para que esté al tamaño de hoy. A Lima llega cada año más: sin esto, de julio de 2024 a junio de 2026 una
-    semana cualquiera salía 8 % por encima de lo usual. None si la historia no alcanza. En los precios no se hace: con la inflación descontada, el error subía."""
-    fin = min(semana - LEJOS * SEMANA, CALMA)
-    unas = [fin - k * SEMANA for k in range(1, ANIO + 1)]
-    ahora, antes = ([total[s] for s in cuales if total.get(s) is not None] for cuales in (unas, [s - timedelta(days=364 * n) for s in unas for n in range(1, ANIOS + 1)]))
-    return fmean(ahora) / fmean(antes) if len(ahora) > RECIENTES and len(antes) > ANTERIORES and sum(antes) else None
-
-
 def usual(por_semana: PorSemana, semana: date, validas: set[date], crece: float = 1.0) -> Optional[float]:
-    """El promedio, y no la mediana: así lo usual de los lugares suma lo usual del total. Con menos de tres años no se dice. Cada lugar crece con el total: con su propio
-    crecimiento, lo usual de los departamentos se equivocaba más."""
+    """El promedio, y no la mediana: así lo usual de los lugares suma lo usual del total. Con menos de tres años no se dice. ``crece``:
+    ``crecimiento.py``, el mismo para el total y para cada lugar."""
     hay = [s for s in vecinas(semana) if s in validas]
     if len({(semana - s).days // 350 for s in hay}) < 3:
         return None
     return crece * fmean(por_semana.get(s, 0.0) for s in hay)
 
 
-def _usuales(total: dict[date, Optional[float]], antes_de: date) -> dict[date, float]:
+def _usuales(total: dict[date, Optional[float]], antes_de: date, crece: PorSemana) -> dict[date, float]:
     """Lo usual de cada semana con dato, si se puede decir al tamaño de entonces."""
     validas = {s for s, v in total.items() if v is not None}
-    salen = {s: usual(total, s, validas, crece) for s in validas if s < antes_de and (crece := crecio(total, s))}
+    salen = {s: usual(total, s, validas, crece[s]) for s in validas if s < antes_de and s in crece}
     return {s: u for s, u in salen.items() if u}
 
 
@@ -91,14 +79,22 @@ def _cambios(total: dict[date, Optional[float]], usuales: dict[date, float], jun
     return [100 * (sum(total[s] for s in g) / sum(usuales[s] for s in g) - 1) for g in grupos]
 
 
-def suele(total: dict[date, Optional[float]], juntas: int, antes_de: date) -> Optional[list[int]]:
+def suele(total: dict[date, Optional[float]], juntas: int, antes_de: date, crece: PorSemana) -> Optional[list[int]]:
     """Cuánto se aparta un alimento de lo usual, en %, 8 de cada 10 veces: el corte de 10 y el de 90, con semanas anteriores a ``antes_de``: lo que se está
     mirando no fija su propia vara. Una caída de 5 % puede ser rara en un alimento y corriente en otro."""
-    cambios = _cambios(total, _usuales(total, antes_de), juntas)
+    cambios = _cambios(total, _usuales(total, antes_de, crece), juntas)
     if len(cambios) < CASOS:
         return None
     cortes = quantiles(cambios, n=10, method="inclusive")
     return [round(cortes[0]), round(cortes[-1])]
+
+
+def atras(por_semana: dict[date, Optional[float]], semanas: list[date], validas: set[date]) -> list[list[Optional[int]]]:
+    """Las mismas semanas de un año antes, de dos… tal como llegaron: así se ve si un lugar manda más que antes. ``atras[1][k]`` es de dos años antes de ``semanas[k]``."""
+    salen: list[list[Optional[int]]] = []
+    while validas.intersection(antes := [s - timedelta(days=364 * (len(salen) + 1)) for s in semanas]):
+        salen.append([round(por_semana.get(s) or 0) if s in validas else None for s in antes])
+    return salen
 
 
 class Lugar(NamedTuple):
@@ -110,12 +106,10 @@ class Lugar(NamedTuple):
         return sum(v or 0 for v in self.serie), sum(v or 0 for v in self.usual)
 
 
-def _lugares(de: dict[str, PorSemana], digitos: int, semanas: list[date], total: dict[date, Optional[float]]) -> list[Lugar]:
-    validas, crece = {s for s, v in total.items() if v is not None}, {s: crecio(total, s) or 1.0 for s in semanas}
-
+def _lugares(de: dict[str, PorSemana], digitos: int, semanas: list[date], validas: set[date], crece: PorSemana) -> list[Lugar]:
     def uno(codigo: str) -> Lugar:
         propia = de[codigo]
-        return Lugar(codigo, [propia.get(s, 0.0) if s in validas else None for s in semanas], [usual(propia, s, validas, crece[s]) for s in semanas])
+        return Lugar(codigo, [propia.get(s, 0.0) if s in validas else None for s in semanas], [usual(propia, s, validas, crece.get(s, 1.0)) for s in semanas])
     return [uno(c) for c in sorted(de) if len(c) == digitos]
 
 
@@ -150,13 +144,13 @@ def _sale(x: Lugar, lugares: dict[str, dict]) -> dict:
     return {"lugar": x.codigo, "nombre": donde["name"], "lat": donde["lat"], "lon": donde["lon"], "serie": _red(x.serie), "usual": _red(x.usual)}
 
 
-def arma(alimento: str, de: dict[str, PorSemana], total: dict[date, Optional[float]]) -> dict:
+def arma(alimento: str, de: dict[str, PorSemana], total: dict[date, Optional[float]], crece: PorSemana) -> dict:
     """Las últimas semanas de un alimento, por departamento y por provincia. ``total``: lo que llegó, de lunes a domingo."""
-    semanas = sorted(total)[-SEMANAS:]
-    departamentos = [x for x in _lugares(de, 2, semanas, total) if sum(x.pesa()) > 0]
-    provincias = _que_pesan(_lugares(de, 4, semanas, total), departamentos)
+    semanas, validas = sorted(total)[-SEMANAS:], {s for s, v in total.items() if v is not None}
+    departamentos = [x for x in _lugares(de, 2, semanas, validas, crece) if sum(x.pesa()) > 0]
+    provincias = _que_pesan(_lugares(de, 4, semanas, validas, crece), departamentos)
     codigos = nombres()
     return {"nodo": f"abasto-{alimento}", "semanas": [(s + timedelta(days=6)).isoformat() for s in semanas], "sinLugar": _red(_sin_lugar(alimento, departamentos, semanas, total)),
-            "suele": {str(n): suele(total, n, min(CALMA, semanas[-1] - SEMANA * (n - 1))) for n in VENTANAS},
-            "departamentos": [_sale(x, codigos) for x in departamentos],
+            "suele": {str(n): suele(total, n, min(CALMA, semanas[-1] - SEMANA * (n - 1)), crece) for n in VENTANAS},
+            "atras": atras(total, semanas, validas), "departamentos": [{**_sale(x, codigos), "atras": atras(de[x.codigo], semanas, validas)} for x in departamentos],
             "provincias": [_sale(x, codigos) for x in provincias]}

@@ -20,10 +20,16 @@ Nada de lo que corre a diario puede depender de una persona, de una computadora 
 
 ## Cuándo un modelo nuevo reemplaza al que está
 
-1. Compite con el que está y con repetir el último precio, en las mismas semanas: las últimas que **ninguno** usó para ajustarse.
-2. Entra si no falla más que el que está, si su rango contiene lo que promete y si sigue sin perder en las semanas de crisis.
-3. Si empatan, se queda el que está: cambiar también cuesta.
+**Volver a ajustar el mismo método** con los datos del lunes no pide permiso: es lo que hace la ronda. **Un método nuevo** sí, y Validación puso la regla (nota 16 de sus veredictos):
+
+1. Compite con el que está en semanas **selladas**: las que se guardaron antes de saberse el precio. Una semana de antes ya la conocía quien hizo el nuevo.
+2. Entra a partir de 26 semanas selladas y se mira cada 13, con todas las semanas compartidas. Su ventaja tiene que tener un intervalo sin el cero: de 99 % hasta la semana 39 y de 95 %
+   desde la 52.
+3. Si empatan, se queda el que está: cambiar también cuesta. Con «no fue peor en las últimas 26 semanas», dos modelos iguales se cambiarían 2,3 veces al año.
 4. Los dos quedan anotados, también el que perdió, con sus notas y su fecha. Volver atrás es elegir el anterior de la lista.
+
+**Un pronóstico se retira** si su rango de 80 % contuvo menos de 65 de cada 100 en 26 semanas, o menos de 50 en 8. Con «menos de 65 en 8 semanas» se retiraría uno bueno en 43 de cada
+100 años. Lo que cuesta la regla: uno 10 % mejor entra en medio año solo entre 15 y 46 veces de cada 100.
 
 ## Cada enero
 
@@ -31,8 +37,8 @@ Los pesos del índice del mayorista no siguen al año solo: 2027 conserva los de
 pronóstico de diciembre y su resultado de enero estén en los mismos soles. Un cambio de pesos es una decisión con fecha, no algo que pasa a medianoche. Una prueba
 compara el 31 de diciembre con el 1 de enero: el mismo precio da el mismo índice.
 
-El crecimiento de lo que llega (`origenes.CALMA`) también se revisa en enero: sus 52 semanas terminan el 28 de junio de 2026, antes de la emergencia, y solo se corren cuando haya
-un año tranquilo después.
+El crecimiento de lo que llega se vuelve a calcular cada semana y no lleva ninguna fecha escrita: tiene un piso que aguanta una emergencia larga. Lo que sí la lleva es cuánto se mueve
+cada alimento en épocas tranquilas (`origenes.CALMA`, 28 de junio de 2026): se corre cuando haya un año tranquilo después.
 
 ## Cómo se prueba que sigue funcionando
 

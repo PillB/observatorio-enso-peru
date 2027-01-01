@@ -17,10 +17,15 @@ cómo se hizo»).
 * **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios de cada año
   se llevan a soles de la semana que se compara, con el índice de precios al consumidor de Lima (BCRP, PN38705PM; no el de alimentos, que tiene la papa adentro). Sin eso, la
   papa saldría en 3,8 veces lo usual y son 3. El índice sale un mes después: mientras tanto vale el último. El precio de hoy y la línea de dos años van en lo que se pagó.
-* **Las toneladas usuales crecen con Lima.** El promedio de cinco años cubre la época y no la tendencia: de julio de 2024 a junio de 2026 una semana cualquiera salía 8 % por encima.
-  Se corrige con las 52 semanas que terminan 26 antes, contra esas mismas de los cinco años anteriores, sin pasar del 28 de junio de 2026: una escasez larga no se vuelve lo usual.
-  En otros 72 alimentos el error bajó de 25,7 a 20,5 %. En los precios la misma corrección lo subía, y no se hace. Los lugares crecen todos como el total: con su propio
-  crecimiento, lo usual de cada departamento se equivocaba más (22,5 % contra 21,5 en los cinco).
+* **Las toneladas usuales crecen con Lima.** El promedio de cinco años cubre la época y no la tendencia: de mayo de 2023 a junio de 2026 una semana cualquiera de los cinco salía 6,5 %
+  por encima, y una escasez parecía menor. Se corrige con **un solo crecimiento para todos** (`crecimiento.py`): la mediana, entre 77 alimentos, de cuánto creció lo que llegó en
+  las 52 semanas que terminan 26 antes contra esas mismas de los cinco años anteriores. El 21 de diciembre de 2026 es 4 %. Los lugares crecen igual y siguen sumando el total.
+  * **Por qué no uno por alimento.** Toma por nuevo nivel un mal año del propio alimento: el limón de 2024, normal después del 2023, salía 16 % por encima. El error de los cinco:
+    10,7 % sin corregir, 9,7 con el de cada uno y 9,2 con el de todos, que además gana en los cinco.
+  * **Lo que cuesta.** La papa crece más que el resto: su escasez se ve 3 o 4 puntos menor de lo que puede ser. Para un alimento fuera de los cinco hay que volver a mirarlo.
+  * **El piso.** Nunca menos que la tendencia de todos los años. Si la emergencia dura un año más, lo que llega de menos no se vuelve lo usual. Un cambio de más de dos años, sí.
+  * **En los precios no se hace:** las dos correcciones que se probaron subían el error.
+* **`atras`** son las mismas semanas de los años anteriores, en las toneladas que llegaron, sin corregir. Es para ver si un lugar manda cada año más o menos.
 * **«Sin pronóstico»** sale cuando el del documento no es publicable. El motivo queda en `pronosticos[].motivo`.
 * **La franja de lo que viene** no es de un modelo: su centro repite el último precio. Dice cuántas veces de cada cien acertó y cómo le va en las últimas semanas.
 
