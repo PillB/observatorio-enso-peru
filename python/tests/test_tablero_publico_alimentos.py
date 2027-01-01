@@ -15,6 +15,7 @@ import pytest
 from test_geo_console import _need_node
 from test_tablero_estilos import ESTILOS, MODOS
 from test_tablero_pantallas import JS, ROOT, expect, sitio  # noqa: F401
+from test_tablero_personal import dia_real  # noqa: F401
 from test_tablero_publico import CAJA, abre  # noqa: F401
 
 from tools import tablero_legible as legible
@@ -22,11 +23,12 @@ from tools import tablero_legible as legible
 DOC = json.loads((ROOT / "public/assets/tablero/alimentos/precios.json").read_text(encoding="utf-8"))
 EL_30 = datetime(2026, 12, 30, 15, tzinfo=timezone.utc)
 RUTA = "#/publico/alimentos"
-MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Lo que viene", "Datos públicos"]
+MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
 
 
-def test_los_calculos_con_node():
-    r = subprocess.run([_need_node(), "--test", str(JS / "tablero-alimentos.test.mjs")], capture_output=True, text=True, timeout=120)
+@pytest.mark.parametrize("archivo", ["tablero-alimentos.test.mjs", "tablero-alimentos-senales.test.mjs"])
+def test_los_calculos_con_node(archivo):
+    r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-6000:] + r.stderr[-1000:]
 
 
@@ -60,7 +62,7 @@ def menu(page) -> list[str]:
 def test_sale_entre_las_dos_pantallas_y_se_va_y_se_vuelve_por_el_mismo_menu(pagina):
     page = pagina(sesion=True)
     page.locator(".tb-cab:visible nav a", has_text="Detalle").wait_for()  # la sesión llega después y completa el menú
-    completo = [*MENU[:4], "Detalle", "Indicadores", MENU[4]]
+    completo = [*MENU[:5], "Detalle", "Indicadores", MENU[5]]
     assert menu(page) == completo
     page.locator(".tb-cab:visible nav a", has_text="Lo que viene").click()
     page.locator(".tb-cab:visible nav a[aria-current=page]", has_text="Lo que viene").wait_for()
@@ -305,3 +307,28 @@ def test_un_archivo_que_ya_no_cuadra_se_dice_y_no_se_dibuja(abre):  # noqa: F811
     page.reload()
     expect(page.locator("#publica")).to_contain_text("en Piura falta el precio o el cambio del mes de Papa")
     assert page.locator("[data-seccion=ali-alimentos]").count() == 0
+
+
+@pytest.mark.browser
+def test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice(pagina, dia_real):  # noqa: F811
+    page = pagina()
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(json=dia_real["externo"]))
+    page.reload()
+    page.locator(f"{CAJA} [data-vista=costo]").first.click()
+    iconos, casilla = page.locator(f"{CAJA} [data-seccion=ali-mapa] .ali-senal-via"), page.locator(f"{CAJA} [name=senales]")
+    expect(page.locator(f"{CAJA} .ali-leyenda")).to_contain_text("Vía nacional cerrada")
+    puestos = iconos.count()
+    assert puestos > 0
+    assert page.evaluate("Math.max(...[...document.querySelectorAll('.ali-arriba [data-seccion]')].map((x) => x.getBoundingClientRect().bottom)) <= document.querySelector('.ali-generales').getBoundingClientRect().top"), "con los íconos, el mapa no tapa lo de abajo"
+    casilla.uncheck()
+    expect(iconos).to_have_count(0)
+    expect(casilla).to_be_focused()
+    casilla.check()
+    expect(iconos).to_have_count(puestos)
+    page.locator(f"{CAJA} [name=depto]").select_option("04")
+    expect(page.locator(f"{CAJA} .ali-que-mas h3")).to_have_text("Qué más pasa en Arequipa")
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(status=500, body=""))
+    page.route("**/data/feed.json", lambda r: r.fulfill(status=500, body=""))
+    page.reload()
+    expect(page.locator(f"{CAJA} [data-seccion=ali-mapa] .tb-falta")).to_have_text("Sin dato ahora: vía cerrada, emergencia de combustible, huaico o río en rojo.")
+    assert page.locator(f"{CAJA} .ali-que-mas li").all_inner_texts()[0].endswith("s/d MTC")

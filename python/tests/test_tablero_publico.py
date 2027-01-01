@@ -81,6 +81,7 @@ def abre(browser, sitio):  # noqa: F811
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
+        page.route("**/data/feed.json", lambda r: r.fulfill(json={"avisos": []}))  # «Alimentos» pregunta por las vías cerradas
         if rama:
             page.route("**/data/alimentos/*.json", rama_de_alimentos)
         if ids is not None:

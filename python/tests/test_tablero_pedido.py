@@ -125,11 +125,11 @@ def test_la_ventana_no_tiene_fallas_de_accesibilidad(abre, tema):  # noqa: F811
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 def test_con_todas_las_pestanas_y_botones_el_menu_no_se_corta(abre, request, dia_con_modelos, letra):  # noqa: F811
-    """Con siete pestañas y los cinco botones, de 1440 px en adelante «Datos públicos» quedaba cortado por el borde del menú."""
+    """Con todas las pestañas y los cinco botones, de 1440 px en adelante «Datos públicos» quedaba cortado por el borde del menú."""
     page, _ = abre(_con_permiso(_callado(dia_con_modelos)), ancho=1440, alto=900, nav=request.getfixturevalue(letra))
-    for ancho in (1280, 1366, 1440, 1536, 1600, 1920):
+    for ancho in (1280, 1300, 1366, 1440, 1536, 1600, 1920):
         page.set_viewport_size({"width": ancho, "height": 900})
-        assert page.locator(".tb-nav").evaluate("(e) => [e.children.length, e.scrollWidth - e.clientWidth]") == [7, 0], ancho
+        assert page.locator(".tb-nav").evaluate("(e) => [e.children.length, e.scrollWidth - e.clientWidth]") == [8, 0], ancho
 
 
 @pytest.mark.browser

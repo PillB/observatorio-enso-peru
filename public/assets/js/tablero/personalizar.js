@@ -4,7 +4,7 @@ import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
 import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } from './lectura.js';
-import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTextoDe, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { abreUna, conAnchos, conCintaDe, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTextoDe, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, corrido, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -73,6 +73,11 @@ const grupoMarcas = (pref) => html`<section class="tb-grupo-p"><h3>Marcas de col
     <label class="tb-ver"><input type="checkbox" data-marcas ${pref.marcas ? html`checked` : ''}> <span>Mostrar una marca de color junto a cada número</span></label>
     <p class="tb-nota" data-desde="3">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
 
+/** La cinta del pie. Oculta, la cabecera sigue diciendo cuántos rojos hay. */
+const grupoCinta = (pref) => html`<section class="tb-grupo-p"><h3>Cinta de avisos</h3>
+    <label class="tb-ver"><input type="checkbox" data-vecinta aria-describedby="ve-cinta" ${pref.cinta ? html`checked` : ''}> <span>Mostrar abajo la cinta de avisos y eventos en rojo</span></label>
+    <p class="tb-nota" id="ve-cinta" data-desde="3">Sin ella, arriba queda cuántos hay en rojo; al tocar ese número, vuelve. En el Modo sala se ve siempre. Para detenerla sin ocultarla está su botón «Detener».</p></section>`;
+
 const elige = (clase, x, es) => html`<label class="tb-diseno"><input type="radio" name="${clase}" data-${clase}="${x.id}" ${x.id === es ? html`checked` : ''}> <span><strong>${x.nombre}</strong>${x.nota ? html` <small data-desde="2">${x.nota}</small>` : ''}</span></label>`;
 /** El estilo y el modo. ``sitio``: el modo elegido en el resto del sitio. */
 const grupoAspecto = (pref, sitio) => html`<section class="tb-grupo-p"><h3>Aspecto</h3><p class="tb-nota" data-desde="3">Cambia los colores de fondo, las letras y las formas de todo el Tablero, también en el Modo sala. Los números, el semáforo y lo que significa no cambian. En papel sale siempre el de siempre.</p>
@@ -89,6 +94,7 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
       ${grupoAspecto(pref, sitio)}
       ${grupoLectura(pref.lectura, pide)}
       ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
+      ${grupoCinta(pref)}
       ${grupoMarcas(pref)}
       ${amanecio ? grupoEfectos(pref, sinMovimiento()) : ''}
       ${amanecio ? grupoAnchos(pref, apilada, faltan) : ''}
@@ -349,11 +355,13 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (checked) muestraEfecto(dialogo, dataset.efecto === 'fuerte' ? pref.efectos : [dataset.efecto, ...pref.efectos.filter((x) => x === 'fuerte')]);
   }
 
+  const ponCinta = (si) => cambia((p) => conCintaDe(p, si), si ? 'Se ve la cinta de avisos.' : 'Cinta de avisos oculta.');
   const tocaCampo = (el) => (otra ? otra.mando('campo', el) : campo(el));
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
     marcas: ({ checked }) => cambia((p) => conMarcas(p, checked), checked ? 'Se ven las marcas de color.' : 'Ya no se ven las marcas de color.'),
+    vecinta: ({ checked }) => ponCinta(checked),
     estilo: ({ dataset }) => cambia((p) => conEstilo(p, dataset.estilo), `Estilo: ${estiloDe(dataset.estilo).nombre}.`),
     modo: ({ dataset }) => cambia((p) => conModo(p, dataset.modo), `${MODOS.find((m) => m.id === dataset.modo).nombre}.`),
     efecto,
@@ -474,10 +482,13 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. El estilo no va: no cambia qué se ve ni qué dice. */
     marca() {
-      const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
+      const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', !pref.cinta && 'sin la cinta de avisos', ...deSecciones(cual)].filter(Boolean);
       return que.length ? botonVista(que) : '';
     },
     efectos: () => pref.efectos,
+    /** ¿Se ve la cinta de avisos? */
+    cinta: () => pref.cinta,
+    ponCinta,
     /** Qué periodo se mira. */
     periodo: () => pref.periodo,
     /** Los cuatro periodos, para la cabecera. */

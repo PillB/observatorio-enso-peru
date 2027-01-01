@@ -11,6 +11,7 @@ import { cambio, comparar, deCuando, fuente, motivoDe, SIN } from './alimentos-f
 import { idsPuestos, numerosEn } from './alimentos-generales.js';
 import { alimentos, ast, envase } from './alimentos-tabla.js';
 import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, deQuienDepende, diaDe, DICHO, enConjunto, enCuantos, laVista, lista, lugar, MEDIDAS, medioDe, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { enMapa, enSuDepto, leyendaSenales } from './alimentos-senales.js';
 
 // --- Variaciones críticas -------------------------------------------------------------------------------------------------
 
@@ -87,7 +88,9 @@ const TONOS = {
   envio: ['No envió menos', 'Hasta 500 t menos', '500 a 1 000', '1 000 a 2 000', 'Más de 2 000 t menos'],
 };
 const muestra = (clase, texto) => html`<li><span><i class="${clase}"></i>${texto}</span></li>`;
-const leyenda = (v) => html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${(TONOS[v.tipo] ?? TONOS.precio).map((t, k) => muestra(`tb-m-t${v.tipo === 'conjunto' ? TONO_CONJUNTO[k] : k}`, t)).reverse()}${muestra('tb-m-sd', 'Sin dato')}</ul>`;
+/** Las medidas de cinco cortes llevan un amarillo más en el mapa y en su leyenda. */
+const deCinco = (v) => ((TONOS[v.tipo] ?? TONOS.precio).length === 6 ? ' tb-de-5' : '');
+const leyenda = (v) => html`<ul class="tb-leyenda-m${deCinco(v)}" aria-label="Leyenda del mapa">${(TONOS[v.tipo] ?? TONOS.precio).map((t, k) => muestra(`tb-m-t${v.tipo === 'conjunto' ? TONO_CONJUNTO[k] : k}`, t)).reverse()}${muestra('tb-m-sd', 'Sin dato')}</ul>`;
 
 const NOTA = {
   conjunto: () => 'Criterio del equipo, no un nivel oficial.',
@@ -104,11 +107,11 @@ const selector = (doc, v) => html`<label class="ali-elige">Ver en el mapa <selec
 
 function mapa(e) {
   const { doc, geo } = e, v = laVista(doc, e.elegida), c = capa(doc, v, e.marcado), [que, unidad] = titulo(doc, v);
-  const dibujo = geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
+  const dibujo = geo.pais ? mapaPais(c, geo.pais, '', e.sinSenales ? '' : enMapa(geo.pais, e.senales ?? {}, doc.cosechas, v)) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
   const alto = [...c.deptos].sort((a, b) => b[1].tramo - a[1].tramo)[0];
   return {
     junto: html`<span class="ali-mandos">${selector(doc, v)}${v.tipo === 'conjunto' && !e.marcado ? '' : html`<button type="button" class="tb-btn" data-vista="${COSTO}">Costo general</button>`}</span>`,
-    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota" data-desde="1">${unidad}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(v)}<p class="tb-nota" data-desde="2">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
+    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota" data-desde="1">${unidad}</p><div class="tb-mapa-caja${deCinco(v)}">${dibujo}</div>${leyenda(v)}${leyendaSenales(e, v)}<p class="tb-nota" data-desde="2">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
     resumen: () => (alto ? [[DEP_NAMES[alto[0]], alto[1].dice]] : [['Sin dato', que]]),
   };
 }
@@ -131,12 +134,13 @@ const produccion = (p) => (p ? html`<p data-desde="1">En conjunto, <b>${cambio(p
 
 /** Lo primero que se lee de un departamento: si comer lo básico cuesta más, y en qué nivel está. */
 const resumenDe = (d, doc) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} ${dice(doc).enEl}, ${DICHO[nivelConjunto(d.conjunto)]}. ${cuesta(d.conjunto, dice(doc))}.` : `Sin nivel: ${motivo(d, doc)}.`);
-export function departamento({ doc, depto, ahora }) {
+export function departamento({ doc, depto, ahora, senales = {} }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>
     <span class="tb-nota">${resumenDe(d, doc)}</span></header>
     <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie" data-desde="1">${deCuando(doc, 'precio', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
-    <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie" data-desde="1">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
+    <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie" data-desde="1">${deCuando(doc, 'produccion', ahora)}</p></section>
+    ${enSuDepto({ doc, depto, senales, ahora })}</div>`;
 }
 
 // --- Cómo se calcula ----------------------------------------------------------------------------------------------------------
