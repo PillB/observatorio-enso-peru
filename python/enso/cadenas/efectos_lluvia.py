@@ -7,9 +7,10 @@ Solo entran provincias donde la lluvia sirve para estimar (``clima-provincias-se
 from __future__ import annotations
 
 import csv
+import gzip
 from functools import lru_cache
 from pathlib import Path
-from typing import NamedTuple, Optional, Sequence
+from typing import Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
@@ -45,13 +46,13 @@ class Lluvia(NamedTuple):
 
 # --- Lluvia ----------------------------------------------------------------------------------------------------------------
 
-def _tabla(ruta: Path, alimento: str) -> dict[str, dict]:
+def tabla(ruta: Path, alimento: str) -> dict[str, dict]:
     with open(ruta, encoding="utf-8", newline="") as f:
         return {x["lugar"]: x for x in csv.DictReader(f) if x["alimento"] == alimento}
 
 
 def provincias(datos: Path, alimento: str, cuales: Sequence[str]) -> tuple[str, ...]:
-    return tuple(k for k, x in _tabla(datos / "clima-provincias-servibles.csv", alimento).items() if x["pisco"] in cuales)
+    return tuple(k for k, x in tabla(datos / "clima-provincias-servibles.csv", alimento).items() if x["pisco"] in cuales)
 
 
 @lru_cache(maxsize=64)
@@ -69,7 +70,7 @@ def misma_frecuencia(de: np.ndarray, a: np.ndarray, corte: np.ndarray) -> np.nda
 @lru_cache(maxsize=64)
 def lluvia(datos: Path, alimento: str, corte: Corte) -> Lluvia:
     lugares = provincias(datos, alimento, corte.cuales)
-    dano = np.array([float(_tabla(datos / "clima-umbral-dano.csv", alimento)[x][corte.dano]) for x in lugares])
+    dano = np.array([float(tabla(datos / "clima-umbral-dano.csv", alimento)[x][corte.dano]) for x in lugares])
     mm, primera = _milimetros(datos, corte.fuente, alimento, lugares)
     if corte.fuente != "pisco":
         base, desde = _milimetros(datos, "pisco", alimento, lugares)
@@ -170,7 +171,7 @@ OTROS_CORTES = {"lluvia de IMERG": Corte("imerg"), "cantidad de daño baja": Cor
 MEDIDA, NOMBRE = {0: 0.5, 1: 0.5}, "semanas-0-1"
 
 
-def _casos(causa: np.ndarray, corte: float) -> list[Episodio]:
+def casos(causa: np.ndarray, corte: float) -> list[Episodio]:
     hay = causa[:, :, 0] >= corte
     return [Episodio(a, b, tuple(np.flatnonzero(hay[a:b + 1].any(0)).tolist())) for a, b in episodios(hay.any(1))]
 
@@ -179,12 +180,35 @@ def encargo_lima(datos: Path, que: str, azar: Azar) -> Encargo:
     p, m = lima(datos, que)
     otros = {k: lima(datos, que, c)[0] for k, c in OTROS_CORTES.items()} | {"sin comparar en la misma semana": lima(datos, que, por_semana=False)[0]}
     vale = np.where(m.calendario.anio[:, None, None] >= PRIMER_ANIO_E2, p.causa, 0)
-    return Encargo(p, MEDIDA, 1 if que == "precio" else -1, azar, _casos(vale, EXPUESTO), {"alimentos de fábrica": p._replace(resultado=_resultado(datos, DE_FABRICA, m, que))}, otros,
+    return Encargo(p, MEDIDA, 1 if que == "precio" else -1, azar, casos(vale, EXPUESTO), {"alimentos de fábrica": p._replace(resultado=_resultado(datos, DE_FABRICA, m, que))}, otros,
                    m.calendario.anio, list(ALIMENTOS))
 
 
-def encargo_origen(datos: Path, azar: Azar, placebos: Optional[dict[str, Panel]] = None) -> Encargo:
+@lru_cache(maxsize=4)
+def _mandan(datos: Path, alimento: str) -> frozenset[str]:
+    """Todas las provincias y departamentos que mandan ese alimento a Lima."""
+    with gzip.open(datos / "siea-origen.csv.gz", "rt", encoding="utf-8", newline="") as f:
+        return frozenset(x[1] for x in csv.reader(f) if x[0] == f"origen.{alimento}")
+
+
+def parecidas(de: Sequence[str], libres: Sequence[str], horas: Mapping[str, float]) -> tuple[str, ...]:
+    """Para cada una, en orden, la libre con las horas de viaje más parecidas. Sin repetir."""
+    sale: list[str] = []
+    for x in de:
+        sale.append(min((p for p in libres if p not in sale), key=lambda p: (abs(horas[p] - horas[x]), p)))
+    return tuple(sale)
+
+
+def lejanas(datos: Path, de: tuple[str, ...], horas: Mapping[str, float], alimento: str = "papa") -> tuple[str, ...]:
+    """Una provincia por origen que no manda ese alimento, de un departamento sin ningún origen, a las horas de Lima más parecidas."""
+    fuera, mandan = {x[:2] for x in de}, _mandan(datos, alimento)
+    return parecidas(de, [p for p in tabla(datos / "clima-umbral-dano.csv", "cinco") if p in horas and p not in mandan and p[:2] not in fuera], horas)
+
+
+def encargo_origen(datos: Path, azar: Azar, otra_lluvia: Optional[Lluvia] = None) -> Encargo:
+    """``otra_lluvia``: la de provincias que no siembran ese alimento, una por origen. No debería mover nada."""
     p, x, m = origen(datos)
     otros = {k: origen(datos, c)[0] for k, c in OTROS_CORTES.items()}
     vale = np.where(np.isfinite(p.resultado)[:, :, None], p.causa, 0)
-    return Encargo(p, MEDIDA, -1, azar, _casos(vale, 1.0), placebos or {}, otros, m.calendario.anio, list(x.provincias))
+    placebos = {} if otra_lluvia is None else {"lluvia donde no hay papa": p._replace(causa=_de_la_muestra(otra_lluvia, m))}
+    return Encargo(p, MEDIDA, -1, azar, casos(vale, 1.0), placebos, otros, m.calendario.anio, list(x.provincias))
