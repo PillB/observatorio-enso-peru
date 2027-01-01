@@ -1135,7 +1135,7 @@ def _copy_n8n(seed):
 
     for d in ("lib", "nodes", "dist", "cortes-agua", "cortes-luz", "datos-sanitarios", "probar-fuentes", "tormentas-respaldo"):
         shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
-    for f in ("build.mjs", "cortes-agua.mjs", "cortes-luz.mjs", "datos-sanitarios.mjs", "probar-fuentes.mjs", "tormentas-respaldo.mjs"):
+    for f in ("build.mjs", "cortes-agua.mjs", "cortes-luz.mjs", "datos-sanitarios.mjs", "nombre.mjs", "probar-fuentes.mjs", "tormentas-respaldo.mjs"):
         shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
 
 

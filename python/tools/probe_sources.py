@@ -35,7 +35,8 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from enso import registry  # noqa: E402
 # El User-Agent y los certificados del pipeline: hay servidores que deciden por el User-Agent (GDACS respondió
-# 403 a «Mozilla/5.0 (compatible; …)» y 200 a curl desde el mismo ejecutor) y otros que no envían su certificado
+# 403 a «Mozilla/5.0 (compatible; …)» y 200 a curl desde el mismo ejecutor; OSINERGMIN, 403 al nombre de fábrica de
+# curl y 200 al del proyecto, los dos desde la nube) y otros que no envían su certificado
 # intermedio (repositorio.imarpe.gob.pe): la sonda mide lo que verá el pipeline.
 from enso.fetch import UA, ssl_context  # noqa: E402
 from enso.red_publica import HIDDEN, only_public, public_hop  # noqa: E402

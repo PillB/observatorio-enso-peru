@@ -391,7 +391,7 @@ test('robots.txt como python/enso/reach.py: regla más larga, Allow en el empate
   const tie = robotRules('User-agent: *\nDisallow: /a\nAllow: /a\n');
   assert.equal(robotsAllowed(tie, 'https://x/a'), true);
   const own = robotRules('User-agent: *\nDisallow: /\n\nUser-agent: Observatorio-ENSO-Peru\nDisallow: /privado\n');
-  assert.equal(robotsAllowed(own, 'https://x/feed/'), true);
+  assert.equal(robotsAllowed(own, 'https://x/feed/'), false, 'el nombre actual cae en el grupo *');
   assert.equal(robotsAllowed(own, 'https://x/privado/1'), false);
   const wild = robotRules('User-agent: *\nDisallow: /*.pdf$\nDisallow: /buscar?\n');
   assert.equal(robotsAllowed(wild, 'https://x/a/b.pdf'), false);
@@ -401,6 +401,16 @@ test('robots.txt como python/enso/reach.py: regla más larga, Allow en el empate
   assert.equal(robotsAllowed(robotRules('User-agent: *\nDisallow: /\n'), 'https://x/robots.txt'), true);
   assert.equal(robotsAllowed(robotRules('User-agent: *\nDisallow: /\nAllow: /$\n'), 'https://x'), true);
   assert.equal(robotsAllowed(robotRules('User-agent: *\nDisallow: /feed\n'), 'https://X.pe:8443/feed/?paged=1#a'), false);
+});
+
+test('el Allow de otro nombre no anula un Disallow del nombre actual o retirado', () => {
+  const { robotRules, robotsAllowed } = loadWith({ URL: undefined }, 'classify', 'robots');
+  const cases = [
+    'User-agent: proyecto-datos-abiertos\nAllow: /publico/lista\nUser-agent: observatorio-enso-peru\nDisallow: /publico\n',
+    'User-agent: proyecto-datos-abiertos\nDisallow: /publico\nUser-agent: observatorio-enso-peru\nAllow: /publico/lista\n',
+    'User-agent: *\nDisallow: /publico\nUser-agent: observatorio-enso-peru\nAllow: /publico/lista\n',
+  ];
+  for (const text of cases) assert.equal(robotsAllowed(robotRules(text), 'https://x/publico/lista'), false);
 });
 
 test('qué hace n8n con cada respuesta de robots.txt (RFC 9309)', () => {
@@ -684,6 +694,9 @@ test('Crawl-delay: el del grupo del observatorio o «*», y se conserva en el re
   const { robotGroup } = loadWith({ URL: undefined }, 'robots');
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\nDisallow: /x\n').delay, 3);
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\n\nUser-agent: observatorio-enso-peru\nCrawl-delay: 7\n').delay, 7);
+  // El nombre de hoy y el anterior valen los dos, y si un sitio escribió para ambos, se cumplen las dos reglas.
+  assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\n\nUser-agent: proyecto-datos-abiertos\nCrawl-delay: 8\n').delay, 8);
+  assert.equal(robotGroup('User-agent: proyecto-datos-abiertos\nCrawl-delay: 2\n\nUser-agent: observatorio-enso-peru\nCrawl-delay: 7\n').delay, 7);
   assert.equal(robotGroup('User-agent: otro\nCrawl-delay: 9\n').delay, null);
   const failed = (id) => ({ json: { id, group: 'g', name: id, url: `https://www.imarpe.gob.pe/${id}`, expect: 'html', crawl_delay: 10,
     cls: { ok: false, transient: true, verdict: 'server_error', reach: 'http-5xx' } } });

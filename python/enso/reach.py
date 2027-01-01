@@ -30,6 +30,8 @@ from urllib.parse import urlparse
 import httpx
 from httpx import Client as HTTPClient
 
+from .nombre import AGENTES_ROBOTS
+
 #: Marcas de una página de bloqueo o de verificación en lugar del contenido, por familia: las de
 #: ``BLOCK_SIGNATURES`` en n8n/lib/classify.js, que se buscan en minúsculas en los primeros ``SCAN_BYTES`` del
 #: cuerpo, leído como Latin-1 y como UTF-8. El script de detección de Cloudflare
@@ -275,17 +277,32 @@ def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Op
 _UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
 
+def _grupos_token(groups: list, token: str) -> list:
+    return [g for g in groups if token in g[0]]
+
+
+def _planes_robots(groups: list, agent: str | tuple[str, ...]) -> list[list]:
+    """El token que se envía usa su grupo RFC 9309 o *. Los nombres retirados solo añaden su grupo explícito.
+
+    No combinar Allow de un token con Disallow de otro: cada política debe permitir la ruta por separado.
+    """
+    tokens = (agent,) if isinstance(agent, str) else agent
+    actual, *anteriores = (a.lower() for a in (tokens or ("*",)))
+    principal = _grupos_token(groups, actual) or _grupos_token(groups, "*")
+    legados = [_grupos_token(groups, token) for token in anteriores if token != "*"]
+    return [principal, *legados]
+
+
 class RobotRules:
     """Reglas de un robots.txt según la RFC 9309.
 
     A diferencia de ``urllib.robotparser`` (que aplica la primera regla que
     coincide), gana la regla más larga, y ante un empate gana ``Allow``. Con
     «Allow: /» seguido de «Disallow: /api/», como en el IGP, ``/api/…`` queda
-    prohibido. Se usan los grupos cuyo User-agent es el nombre del
-    observatorio; si no hay ninguno, el grupo ``*``.
+    prohibido. Se aplica la política del token que se envía (o *) y, por separado, la de cada nombre anterior si tiene grupo explícito. Ambas deben permitir la ruta.
     """
 
-    def __init__(self, text: str = "", agent: str = "*", allow_all: bool = False):
+    def __init__(self, text: str = "", agent: str | tuple[str, ...] = "*", allow_all: bool = False):
         self.allow_all = allow_all
         self.crawl_delay: Optional[float] = None
         groups: list[tuple[list[str], list[tuple[bool, str]], Optional[float]]] = []
@@ -318,10 +335,9 @@ class RobotRules:
                     pass
         if agents:
             groups.append((agents, rules, delay))
-        token = agent.lower()
-        mine = [g for g in groups if token != "*" and token in g[0]] or [g for g in groups if "*" in g[0]]
-        self.rules = [r for g in mine for r in g[1]]
-        delays = [g[2] for g in mine if g[2] is not None]
+        planes = _planes_robots(groups, agent)
+        self.politicas = [[r for g in plan for r in g[1]] for plan in planes]
+        delays = [g[2] for plan in planes for g in plan if g[2] is not None]
         self.crawl_delay = max(delays) if delays else None
 
     @staticmethod
@@ -356,8 +372,11 @@ class RobotRules:
         path = self._canon((p.path or "/") + (f"?{p.query}" if p.query else ""))
         if path == "/robots.txt":
             return True
+        return all(self._permite(reglas, path) for reglas in self.politicas)
+
+    def _permite(self, reglas: list, path: str) -> bool:
         best, allow = -1, True
-        for is_allow, pattern in self.rules:
+        for is_allow, pattern in reglas:
             n = self._matches(pattern, path)
             if n > best or (n == best and is_allow):
                 best, allow = n, is_allow
@@ -470,7 +489,7 @@ class Robots:
     guarda vale para toda la corrida.
     """
 
-    def __init__(self, client, agent: str = "Observatorio-ENSO-Peru", timeout: Optional[float] = ROBOTS_TIMEOUT_S,
+    def __init__(self, client, agent: str | tuple[str, ...] = AGENTES_ROBOTS, timeout: Optional[float] = ROBOTS_TIMEOUT_S,
                  tries: int = 1, backoff_s: float = 0.0):
         self.client = client
         self.agent = agent
