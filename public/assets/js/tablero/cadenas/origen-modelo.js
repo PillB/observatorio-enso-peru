@@ -46,6 +46,14 @@ export function racha(x, i) {
   return n;
 }
 
+/** Cuántas semanas seguidas, hasta la ``i``, entró a Lima más, o menos, de lo usual: dice si lo de ahora es nuevo. ``todas``: viene de antes de la primera. */
+function seguidas(o, i) {
+  const lado = (k) => { const hay = entero([...o.departamentos.map((d) => d.serie[k]), o.sinLugar[k]]), usual = entero(o.departamentos.map((d) => d.usual[k])); return hay === null || usual === null ? 0 : Math.sign(hay - usual); };
+  const va = lado(i); let n = va ? 1 : 0;
+  while (va && n <= i && lado(i - n) === va) n += 1;
+  return { n, va, todas: n > i };
+}
+
 /** Lo que mandó, lo que suele mandar y la diferencia: ``falta`` o ``demas``, nunca las dos. */
 function medida(x, i, n) {
   const hay = tramo(x.serie, i, n), usual = tramo(x.usual, i, n), sabe = hay !== null && usual !== null;
@@ -58,7 +66,7 @@ export function corte(o, lista, i, n) {
   const son = lista.map((x) => medida(x, i, n)), zonas = o.departamentos.map((d) => medida(d, i, n)), sinLugar = tramo(o.sinLugar, i, n);
   const hay = entero([...zonas.map((z) => z.hay), sinLugar]), usual = entero(zonas.map((z) => z.usual)), faltaron = suma(zonas.map((z) => z.falta ?? 0));
   const orden = (campo) => zonas.filter((z) => z[campo] > 0).sort((a, b) => b[campo] - a[campo]);
-  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, demas: suma(zonas.map((z) => z.demas ?? 0)), bajaron: orden('falta'), subieron: orden('demas'), suele: o.suele?.[n] ?? null };
+  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, demas: suma(zonas.map((z) => z.demas ?? 0)), bajaron: orden('falta'), subieron: orden('demas'), suele: o.suele?.[n] ?? null, seguidas: seguidas(o, i) };
 }
 
 /** Qué pasó, en una palabra: falta, sobra, cambió de origen o está como siempre. Lo decide la cuenta y no quien escribe la frase. */

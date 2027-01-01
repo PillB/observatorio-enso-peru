@@ -42,9 +42,9 @@ def _de_los_cinco(k: Clave) -> bool:
     return k.serie.split(".")[1] in documento.ALIMENTOS
 
 
-#: Qué se guarda de cada archivo. Los precios de Lima, todos: las reglas aprenden también de otros alimentos.
+#: Qué se guarda de cada archivo. Los precios y las toneladas de Lima, de todos: las reglas aprenden de otros alimentos, y cuánto crece lo que llega se mide con todos.
 SIEA: dict[str, Callable[[Clave], bool]] = {
-    "siea-ingreso": _de_los_cinco, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": lambda k: k.lugar == "15"}
+    "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": lambda k: k.lugar == "15"}
 #: (desde, hoy, carpeta con la historia o None la primera vez) → archivo → filas de la fuente, desde ese día.
 LeeSiea = Callable[[date, date, Optional[Path]], Mapping[str, Iterable[tuple]]]
 

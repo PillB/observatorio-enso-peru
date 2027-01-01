@@ -20,6 +20,7 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D12 | 31 dic, 23:31 | Lo mismo | Un vínculo cuyo rango de 95 % incluye el cero se entrega como `no-se-ve`, con lo más grande que todavía podría ser | El documento de la pantalla ganó esa palabra después del diseño. Antes salía como `asociacion` y eso decía de más |
 | D13 | 31 dic, 23:36 | Los resultados de E7, E2, E1 y E9 | Una causa que nunca ocurre, o una semana de lluvia sin dato, detienen la cuenta. La última semana de una serie que trae un solo día por semana se lee entera | En E9 la segunda fuente de lluvia daba **cero exacto, con un rango de cero a cero**, y eso pasaba la prueba de «dos caminos dan lo mismo». Una regla compartida, nueva, borraba la última semana del satélite y con ella la cantidad de daño. Lo ya abierto (E1, E2 y E7) se calculó antes de esa regla y vuelve a salir igual |
 | D14 | 31 dic, 23:45 | Lo mismo, y 2026 en E7 | E7 no se repite usando la lluvia como empujón del precio mayorista, que es lo que prometía el diseño | En E2 la lluvia no mueve el mayorista (0,1, con un error de 6,4): es un empujón que no empuja, y dividir por él da cualquier número. En su lugar, Validación miró las 179 bajas que llegaron con más toneladas: 1,23 (0,61 a 1,85) |
+| D15 | 1 ene, 00:02 | Los resultados de E7, E2, E1 y E9. Nada de E4; solo cuántos cortes hay y dónde | **E4 se mide por semana y solo con protestas.** Causa: un corte total por protesta que empezó esa semana en la misma vía y la misma provincia que cruza la ruta usual de ese origen (Provías, 2018 a 2026). Las 36 salidas, la comparación y la medida (esa semana y la siguiente) son las de E9. Se descuentan los cortes por lluvia o derrumbe y la lluvia dañina en el campo y en el camino. La prueba de azar mueve campañas enteras de protestas. Segunda fuente: 2 días o más de bloqueo de la Defensoría en una provincia que cruza. No debe moverse: cortes en el camino de un origen que no comparte provincias | El diseño pedía cierres de 24 horas, día por día, y nadie anota cuándo volvió a pasar el primer camión. Por lluvia no alcanzan los casos ([abajo](#los-cierres-de-vía-por-lluvia-por-qué-no-se-intentan)) |
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
@@ -147,3 +148,8 @@ haya más episodios.** Por departamento son muchos más (Huánuco 28, La Liberta
 * Solo llegan a 8 Moyobamba (16) y Pucallpa (14): plátano y arroz de la selva, que no están entre los cinco.
 * En ese registro faltan las vías concesionadas antes de 2023, que son casi toda la Panamericana cerca de Lima y la Carretera Central. `fin` es cuando la vía quedó como antes, no cuando volvieron a pasar los camiones: no sirve de duración.
 * Los cortes por protesta en esos mismos caminos sí alcanzan: Moyobamba 17, Arequipa 13, Zarumilla 12, Huánuco 11, Huamanga 8. Son los de E4.
+
+## E4 · Cortes por protesta en el camino de cada origen
+
+**Escrito antes de abrirlo** (1 de enero, 00:08 de Lima). Con mil repartos al azar de las protestas, 217 semanas de una salida con corte y toneladas y 20 episodios separados, una caída se vería 8 de cada 10 veces si fuera de **15 % o más**
+de lo que suele mandar ese origen en esas dos semanas; para pasar también la corrección por ocho hipótesis, de 20 % o más. Un efecto más chico no se vería, y si sale `no-se-ve` solo descarta uno más grande.
