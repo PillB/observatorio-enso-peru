@@ -121,6 +121,17 @@ def test_chico_pide_menos_de_un_tercio_y_un_rango_que_deje_fuera_el_efecto():
     assert juicio.quieto(juicio.Rango(9, 5, 13, 2, 16), -10) is False, "ancho, pero se movió"
 
 
+def test_de_otra_manera_tiene_que_verse_y_quedar_entre_la_mitad_y_el_doble():
+    """Antes bastaba con que los dos rangos se tocaran: un cero ancho pasaba."""
+    de = juicio.coincide
+    assert de(juicio.Rango(-8, -10, -6, -12, -4), -10) is True and de(juicio.Rango(-5, -6, -4, -7, -3), -10) is True and de(juicio.Rango(-20, -22, -18, -24, -16), -10) is True
+    assert de(juicio.Rango(-4.9, -6, -4, -7, -3), -10) is False, "menos de la mitad"
+    assert de(juicio.Rango(-20.1, -22, -18, -24, -16), -10) is False, "más del doble"
+    assert de(juicio.Rango(8, 6, 10, 4, 12), -10) is False, "al revés"
+    assert de(juicio.Rango(-1, -3, 1, -5, 3), -10) is False, "con la mitad se habría visto, y no se ve"
+    assert de(juicio.Rango(-1, -4, 2, -6, 4), -10) is None and de(juicio.Rango(-6, -10, -2, -13, 1), -10) is None, "tan ancho que con la mitad tampoco se vería"
+
+
 def test_una_prueba_que_no_dice_nada_no_cuenta_como_pasada():
     assert [juicio._todos(x) for x in ([True, True], [True, None], [None, False], [])] == [True, None, False, None]
 
