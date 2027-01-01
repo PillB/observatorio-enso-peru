@@ -11,13 +11,13 @@ import pytest
 np = pytest.importorskip("numpy")
 
 from enso.cadenas import efectos as juicio  # noqa: E402
-from enso.cadenas import efectos_azar as azar  # noqa: E402
 from enso.cadenas import efectos_enlaces as enlaces  # noqa: E402
 from enso.cadenas import efectos_entrega as entrega  # noqa: E402
+from enso.cadenas import efectos_hoy as hoy  # noqa: E402
 from enso.cadenas import efectos_lluvia as campo  # noqa: E402
 from enso.cadenas import efectos_lp as lp  # noqa: E402
 from enso.cadenas import efectos_ruta as ruta  # noqa: E402
-from enso.cadenas.pronostico_panel import semana_de  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven, lunes_de, semana_de  # noqa: E402
 
 LUNES = date(2019, 1, 7)
 
@@ -111,11 +111,47 @@ def _carpeta(d, ultima_mm):
     (d / "clima-umbral-dano.csv").write_text("alimento,lugar,mm_bajo,mm_medio,mm_alto\npapa,0101,20,30,38\npapa,0201,20,30,38\n", encoding="utf-8")
 
 
-@pytest.mark.parametrize("mm,parte,cuales", [((90, 1), 0.30, ("0101",)), ((90, 90), 0.50, ("0101", "0201")), ((1, 1), 0.0, ())])
-def test_lo_expuesto_hoy_es_lo_que_suele_mandar_en_ese_mes_cada_lugar_con_lluvia_danina(tmp_path, mm, parte, cuales):
-    _carpeta(tmp_path, mm)
-    ahora = campo.expuesto_en(tmp_path, "papa", date(2026, 12, 21))
-    assert ahora.parte == pytest.approx(parte) and ahora.lugares == cuales
+def _a_diario(tmp_path, monkeypatch, mm=(90, 1)):
+    """Con la historia se calcula lo fijo; después quedan solo las últimas semanas de lluvia, como a diario."""
+    historia, diaria = tmp_path / "historia", tmp_path / "diaria"
+    historia.mkdir(), diaria.mkdir()
+    monkeypatch.setattr(campo, "ALIMENTOS", ("papa",))
+    _carpeta(historia, mm)
+    (diaria / hoy.FIJO).write_text(json.dumps(hoy.que_hace_dano(historia)), encoding="utf-8")
+    _escribe(diaria / hoy.LLUVIA, [x for x in _lluvias("imerg", date(2000, 1, 3), mm) if x[2] >= date(2026, 11, 23)])
+    return historia, diaria
+
+
+@pytest.mark.parametrize("mm,parte,cuales", [((90, 1), 30, ["0101"]), ((90, 90), 50, ["0101", "0201"]), ((1, 1), 0, [])])
+def test_lo_expuesto_hoy_es_lo_que_suele_mandar_en_ese_mes_cada_lugar_con_lluvia_danina(tmp_path, monkeypatch, mm, parte, cuales):
+    ahora = hoy.hoy_de_la_lluvia(_a_diario(tmp_path, monkeypatch, mm)[1], date(2026, 12, 27))["papa"]
+    assert (ahora["parte"], ahora["provincias"], ahora["desde"], ahora["hasta"]) == (parte, cuales, "2026-12-21", "2026-12-27")
+    assert ahora["nuncaVisto"] == (parte > ahora["masVisto"])
+
+
+def test_a_diario_sale_danina_la_misma_semana_que_en_el_estudio(tmp_path, monkeypatch):
+    """Semana por semana de 2020, los lugares que marca la regla de a diario son los de las categorías del estudio."""
+    historia, _ = _a_diario(tmp_path, monkeypatch)
+    x = campo.lluvia(historia, "papa", hoy.SATELITE)
+    _escribe(historia / hoy.LLUVIA, _lluvias("imerg", date(2000, 1, 3), (90, 1)))
+    (historia / hoy.FIJO).write_text(json.dumps(hoy.que_hace_dano(historia)), encoding="utf-8")
+    dicen = [hoy.hoy_de_la_lluvia(historia, lunes_de(s) + timedelta(days=6))["papa"]["provincias"] for s in range(semana_de(date(2020, 1, 6)), semana_de(date(2020, 12, 28)))]
+    estudio = [[p for p, si in zip(x.provincias, x.categoria[s - x.primera, :, 0]) if si] for s in range(semana_de(date(2020, 1, 6)), semana_de(date(2020, 12, 28)))]
+    assert dicen == estudio and {len(d) for d in dicen} >= {0, 1}
+
+
+@pytest.mark.parametrize("corte, desde", [(date(2026, 12, 26), "2026-12-14"), (date(2026, 12, 27), "2026-12-21"), (date(2027, 1, 2), "2026-12-21"), (date(2027, 1, 10), "2026-12-21")])
+def test_se_dice_la_ultima_semana_entera_que_ya_llego(tmp_path, monkeypatch, corte, desde):
+    assert hoy.hoy_de_la_lluvia(_a_diario(tmp_path, monkeypatch)[1], corte)["papa"]["desde"] == desde
+
+
+def test_una_lluvia_vieja_o_a_medias_no_se_hace_pasar_por_la_de_hoy(tmp_path, monkeypatch):
+    _, diaria = _a_diario(tmp_path, monkeypatch)
+    with pytest.raises(DatosNoSirven, match="2 lugares"):
+        hoy.hoy_de_la_lluvia(diaria, date(2027, 1, 17))
+    filas = _lluvias("imerg", date(2000, 1, 3), (90, 90))
+    _escribe(diaria / hoy.LLUVIA, [x for x in filas if x[2] >= date(2026, 12, 14)][:-1])  # falta la segunda provincia en la última semana
+    assert hoy.hoy_de_la_lluvia(diaria, date(2026, 12, 27))["papa"]["desde"] == "2026-12-14"
 
 
 # --- La entrega ------------------------------------------------------------------------------------------------------------
@@ -142,47 +178,75 @@ def test_las_fechas_van_de_lunes_a_domingo():
     assert entrega.episodios([juicio.Episodio(1, 2, (1,))], primera, ["papa", "cebolla"]) == [{"desde": "2019-01-14", "hasta": "2019-01-27", "que": ["cebolla"]}]
 
 
-def test_los_repartos_se_guardan_y_no_se_repiten(tmp_path, monkeypatch):
-    veces = []
-    z = azar.Azar(("a", "b"), np.arange(6.0).reshape(3, 2), np.ones((3, 2)))
-    monkeypatch.setitem(entrega.PREGUNTAS, "x", entrega.Pregunta(lambda d: veces.append(d) or z, None, "a"))
-    uno, otro = entrega.azar("datos", tmp_path, "x"), entrega.azar("datos", tmp_path, "x")
-    assert veces == ["datos"] and uno.medidas == otro.medidas == ("a", "b") and otro.valor.tolist() == z.valor.tolist() and otro.error.tolist() == z.error.tolist()
-
-
-FIRMA = {"evidencia": "efecto", "firma": "quien valida", "vence": "2027-06-30", "cifra": {"valor": 1.12, "li95": 0.58, "anios": "2019-2026"}, "sin2026": {"valor": 1.13}, "prueba2026": {"valor": 0.82, "responde": "pasa"}}
+FIRMA = {"evidencia": "efecto", "firma": "quien valida", "vence": "2027-06-30", "cifra": {"valor": 1.12}, "prueba2026": {"valor": 0.82, "responde": "pasa"}}
 MEDIDO = {"evidencia": "asociacion", "efecto": {"valor": 1.13, "li95": 0.59, "por": "cada sol"}, "pruebas": []}
+BUENO, HOY = entrega.Dicho("asociacion", True, True), date(2027, 6, 30)
 
 
-def test_la_firma_vale_para_la_cifra_que_se_firmo_y_para_lo_que_paso_sus_pruebas():
-    bueno = entrega.Dicho("asociacion", True, True)
-    sale = entrega.con_firma(MEDIDO, bueno, FIRMA)
+def test_una_firma_que_vale_sube_la_palabra_y_publica_la_cifra_de_hoy():
+    sale = entrega.con_firma(MEDIDO, BUENO, FIRMA, HOY)
     assert (sale["evidencia"], sale["firma"], sale["vence"]) == ("efecto", "quien valida", "2027-06-30") and {x["id"]: x["pasa"] for x in sale["pruebas"]} == {"E8": True, "E9": True}
-    assert sale["efecto"] == {"valor": 1.12, "li95": 0.58, "anios": "2019-2026", "por": "cada sol"}  # se publica la cifra firmada, con todos los años
-    with pytest.raises(ValueError, match="otra vez"):
-        entrega.con_firma({**MEDIDO, "efecto": {"valor": 1.30}}, bueno, FIRMA)
-    with pytest.raises(ValueError, match="otra vez"):
-        entrega.con_firma(MEDIDO, bueno._replace(candidato=False), FIRMA)
-    falla = entrega.con_firma(MEDIDO, bueno, {**FIRMA, "evidencia": "asociacion", "prueba2026": {"valor": 0, "responde": "falla"}})
-    assert {x["id"]: x["pasa"] for x in falla["pruebas"]} == {"E8": False, "E9": True} and falla["evidencia"] == "asociacion"
+    assert sale["efecto"] == MEDIDO["efecto"] and "bajo" not in sale
+
+
+@pytest.mark.parametrize("medido, dicho, firma, hoy, motivo", [
+    (MEDIDO, BUENO, FIRMA, date(2027, 7, 1), "venció el 2027-06-30"),
+    ({**MEDIDO, "efecto": {"valor": 1.18}}, BUENO, FIRMA, HOY, "hoy sale 1.18 y se firmó 1.12"),
+    ({**MEDIDO, "efecto": {"valor": 1.06}}, BUENO, FIRMA, HOY, "hoy sale 1.06 y se firmó 1.12"),
+    (MEDIDO, BUENO._replace(candidato=False), FIRMA, HOY, "ya no pasa"),
+    (MEDIDO, BUENO, {**FIRMA, "prueba2026": {"valor": 0, "responde": "falla"}}, HOY, "2026 lo desmintió"),
+])
+def test_cuando_la_firma_ya_no_vale_el_vinculo_baja_solo_y_dice_por_que(medido, dicho, firma, hoy, motivo):
+    sale = entrega.con_firma(medido, dicho, firma, hoy)
+    assert sale["evidencia"] == "asociacion" and motivo in sale["bajo"] and "firma" not in sale and "vence" not in sale
+
+
+def test_el_borde_de_lo_que_puede_apartarse_de_lo_firmado_todavia_vale():
+    assert all(entrega.con_firma({**MEDIDO, "efecto": {"valor": v}}, BUENO, FIRMA, HOY)["evidencia"] == "efecto" for v in (1.07, 1.17))
+
+
+def test_lo_que_se_firmo_como_asociacion_no_sube_y_trae_su_prueba_de_2026():
+    falla = entrega.con_firma(MEDIDO, BUENO, {**FIRMA, "evidencia": "asociacion", "prueba2026": {"valor": 0, "responde": "falla"}}, HOY)
+    assert {x["id"]: x["pasa"] for x in falla["pruebas"]} == {"E8": False, "E9": True} and falla["evidencia"] == "asociacion" and "bajo" not in falla
+
+
+@pytest.mark.parametrize("antes, hoy, queda", [
+    ("efecto", "asociacion", "asociacion"), ("asociacion", "no-se-ve", "no-se-ve"), ("no-se-ve", "no-se-ve", "no-se-ve"), (None, "asociacion", "asociacion"), ("asociacion", "efecto", "efecto"),
+    ("no-se-ve", "asociacion", "sin-dato"), ("sin-dato", "no-se-ve", "sin-dato"), ("sin-dato", "asociacion", "sin-dato"),
+])
+def test_una_palabra_baja_sola_y_ninguna_sube_sola(antes, hoy, queda):
+    sale = entrega.nunca_sube({"id": "a>b", "signo": 1, "evidencia": hoy, "frase": "algo", "efecto": {"valor": 3}, "curva": [1]}, antes)
+    assert sale["evidencia"] == queda and ("efecto" in sale) == (queda == hoy)
+    assert queda == hoy or (sale["id"] == "a>b" and f"Salió «{hoy}» y antes era «{antes}»" in sale["motivo"] and not {"frase", "curva"} & set(sale))
+
+
+def test_sin_frase_escrita_no_se_publica_ni_la_primera_vez():
+    assert entrega.nunca_sube({"id": "a>b", "evidencia": "asociacion", "frase": "", "efecto": {}}, None)["evidencia"] == "sin-dato"
+    assert entrega.nunca_sube({"id": "a>b", "evidencia": "sin-dato", "motivo": "m"}, "sin-dato") == {"id": "a>b", "evidencia": "sin-dato", "motivo": "m"}
 
 
 def test_sin_firma_se_queda_en_lo_que_salio_aqui():
-    sale = entrega.con_firma(MEDIDO, entrega.Dicho("asociacion", True, False), None)
+    sale = entrega.con_firma(MEDIDO, BUENO._replace(corregido=False), None, HOY)
     assert sale["evidencia"] == "asociacion" and "firma" not in sale and sale["pruebas"] == [{"id": "E9", "que": "corregido por 8 hipótesis", "pasa": False}]
 
 
 @pytest.fixture
 def entregado(monkeypatch, tmp_path):
+    return _entrega(monkeypatch, tmp_path)
+
+
+def _entrega(monkeypatch, tmp_path, **otros):
     """Con cifras inventadas: lo del mayorista al puesto va junto, y la lluvia no se ve."""
     semanas, n, curva = enlaces.muestra().semanas, len(entrega.NOMBRES), {h: 1.0 for h in range(13)}
-    vacio = juicio.Encargo(lp.Panel(np.zeros((semanas, n)), np.full((semanas, n, 2), 0.4) * (np.arange(n) != 3)[:, None], None, (), np.arange(n)), {}, 1, None, [juicio.Episodio(0, 1, (0,))], {}, {}, None, [])
+    vacio = juicio.Encargo(lp.Panel(np.zeros((semanas, n)), np.zeros((semanas, n, 2)), None, (), np.arange(n)), {}, 1, None, [juicio.Episodio(0, 1, (0,))], {}, {}, None, [])
     baja = vacio._replace(signo=-1)
     monkeypatch.setattr(enlaces, "saltos", lambda *a: {"papa": [juicio.Episodio(3, 3, (0,))], "limon": [juicio.Episodio(0, 1, (2,))]})
-    monkeypatch.setattr(campo, "expuesto_en", lambda d, a, s: campo.Ahora(0.5, ("2403",)))
+    lluvia = {a: {"parte": 50.0, "provincias": ["2403"], "masVisto": 5.0 if a == "tomate" else 40.0, "nuncaVisto": True, "hasta": "2026-12-27"} for a in entrega.NOMBRES}
     hallados = {"alzas": (vacio, _hallazgo(1.0, 0.3, curva, 0.001)), "bajas": (vacio, _hallazgo(1.1, 0.5, curva, 0.001)),
-                "toneladas": (baja, _hallazgo(-0.6, 11.0, curva)), "precio": (vacio, _hallazgo(0.1, 17.0, curva)), "ruta": (baja, _hallazgo(-6.0, 9.0, curva))}
-    return entrega.arma(tmp_path, hallados, date(2026, 12, 21))["enlaces"]
+                "toneladas": (baja, _hallazgo(-0.6, 11.0, curva)), "precio": (vacio, _hallazgo(0.1, 17.0, curva)), "ruta": (baja, _hallazgo(-6.0, 9.0, curva)), "cortes": (baja._replace(nombres=["papa de 1201"]), _hallazgo(-12.1, 23.0, curva))}
+    hallados.update({k: (hallados[k][0], h) for k, h in otros.items()})
+    monkeypatch.setattr(entrega, "hasta", lambda *a: None)
+    return entrega.arma(tmp_path, hallados, lluvia, {}, HOY)["enlaces"]
 
 
 def _revisa(tmp_path, cuales):
@@ -198,8 +262,8 @@ def _revisa(tmp_path, cuales):
 
 def test_lo_entregado_pasa_la_revision_de_la_pagina(entregado, tmp_path):
     """De a uno: que dos vínculos unan lo mismo, uno por sentido, lo decide el documento que los junta."""
-    assert [_revisa(tmp_path, [e]) for e in entregado] == [""] * 12
-    assert [e["evidencia"] for e in entregado] == ["asociacion"] * 2 + (["no-se-ve"] * 3 + ["sin-dato", "no-se-ve"]) * 2 and len({e["id"] for e in entregado}) == 12
+    assert [_revisa(tmp_path, [e]) for e in entregado] == [""] * 17
+    assert [e["evidencia"] for e in entregado] == ["asociacion"] * 2 + (["no-se-ve"] * 3 + ["sin-dato", "no-se-ve"]) * 2 + ["no-se-ve"] * 5 and len({e["id"] for e in entregado}) == 17
 
 
 def test_la_revision_detiene_un_no_se_ve_con_un_rango_que_ya_no_toca_el_cero(entregado, tmp_path):
@@ -213,16 +277,38 @@ def test_las_alzas_y_las_bajas_van_aparte_y_ninguna_presume_de_pasar_mejor(entre
     assert "cerca de S/ 1 en el puesto" in entregado[0]["frase"] and "S/ 1,1" in entregado[1]["frase"]
 
 
-def test_cada_alimento_dice_cuanto_esta_expuesto_hoy_y_lo_mas_que_podria_ser(entregado):
-    limon = next(e for e in entregado if e["id"] == "lluvia>abasto-limon")
-    assert limon["hoy"]["parte"] == 50 and limon["hoy"]["masVisto"] == 40 and limon["hoy"]["nuncaVisto"] and limon["hoy"]["hasta"] == "2026-12-27"
-    assert limon["comoMucho"] == 12 and "12 % menos" in limon["frase"]
+def _vinculo(entregado, ident):
+    return next(e for e in entregado if e["id"] == ident)
+
+
+def test_cada_alimento_dice_cuanto_esta_expuesto_hoy(entregado):
+    hoy_ = _vinculo(entregado, "lluvia>abasto-limon")["hoy"]
+    assert (hoy_["parte"], hoy_["masVisto"], hoy_["nuncaVisto"], hoy_["hasta"]) == (50, 40, True, "2026-12-27")
+
+
+def test_lo_mas_que_podria_ser_va_en_la_frase_y_como_se_midio_va_en_la_nota(entregado):
+    limon = _vinculo(entregado, "lluvia>abasto-limon")
+    assert limon["comoMucho"] == 12 and "una caída, lo más probable es que sea de menos de 12 %" in limon["frase"]
+    assert "cinco alimentos" not in limon["frase"] and "cinco alimentos" in limon["nota"]
+
+
+def test_un_corte_habla_de_lo_que_manda_un_origen_y_no_de_lo_que_pierde_lima(entregado):
+    papa = _vinculo(entregado, "vias>abasto-papa")
+    assert "lo que manda de papa a Lima" in papa["frase"] and "menos de 36 %" in papa["frase"] and papa["efecto"]["unidad"] == "% de lo que suele mandar ese origen"
+    assert papa["casos"][0]["que"] == ["papa de 1201"]
 
 
 def test_donde_casi_nunca_llueve_no_se_dice_que_no_se_ve(entregado):
     """El tomate nunca tuvo 10 % de su oferta bajo lluvia dañina: «no se ve» haría creer que se miró."""
     tomate = next(e for e in entregado if e["id"] == "lluvia>abasto-tomate")
     assert tomate["evidencia"] == "sin-dato" and "efecto" not in tomate and "No se puede medir" in tomate["motivo"] and "frase" not in tomate
+
+
+def test_si_cambia_lo_que_se_ve_la_entrega_sigue_en_pie_y_no_dice_lo_de_antes(monkeypatch, tmp_path):
+    """Las bajas dejan de verse y la lluvia empieza a verse: lo primero se dice y lo segundo queda sin frase, para que no se publique solo."""
+    bajas, lluvia = _entrega(monkeypatch, tmp_path, bajas=_hallazgo(0.2, 0.5, {0: 0.1}), toneladas=_hallazgo(-30.0, 5.0, {0: -30.0}))[1:3]
+    assert bajas["evidencia"] == "no-se-ve" and "no se ve que el puesto siga a las bajas" in bajas["frase"] and _revisa(tmp_path, [bajas]) == ""
+    assert lluvia["evidencia"] == "asociacion" and lluvia["frase"] == "" and entrega.nunca_sube(lluvia, None)["evidencia"] == "sin-dato"
 
 
 def test_la_frase_de_un_efecto_firmado_tambien_pasa(monkeypatch):

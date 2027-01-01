@@ -65,11 +65,13 @@ const esPrecio = (x) => esDia(x) && x.valor > 0;
 const conNormal = (r) => !r.normal || (r.normal.valor > 0 && Boolean(r.normal.como));
 /** La semana termina en domingo y ese día no hay precio: el último puede ser de dentro de ella, y no de antes. */
 const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && dias(r.fecha, semana) < 7 && r.indice > 0 && Boolean(r.variedad) && conNormal(r);
+/** Del primero al último de los años con que se compara. */
+const esAnos = (a) => a === undefined || (a.length === 2 && a.every(Number.isInteger) && a[0] < a[1]);
 /** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
 function lectura(n) {
   exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo, de qué variedad o cómo se calculó lo usual`);
   exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
-  exige(!n.normal || (num(n.normal.valor) && n.normal.como), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
+  exige(!n.normal || (num(n.normal.valor) && n.normal.como && esAnos(n.normal.anos)), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }
 
 function serie(n, hasta) {
@@ -77,11 +79,12 @@ function serie(n, hasta) {
   exige(n.serie.every(([f], i) => i === 0 || n.serie[i - 1][0] < f), 'K2', `la serie de «${n.id}» repite o desordena fechas`);
   exige(n.serie.every(([f]) => f <= hasta), 'K2', `la serie de «${n.id}» trae días posteriores al ${hasta}, cuando se hizo el documento`);
 }
-/** ``usuales``: lo usual de cada semana, al lado de la serie. ``sueltos``: los días después de la última semana entera, cada uno con lo menos y lo más que trajo
+/** ``usuales``: lo usual de cada semana, al lado de la serie; ``usualesQueVienen``: lo de las cuatro que siguen, al lado del pronóstico. ``sueltos``: los días después de la última semana entera, cada uno con lo menos y lo más que trajo
  *  ese mismo día en las cinco semanas anteriores. */
 function alLado(n) {
   const fechas = new Set(n.serie.map(([f]) => f)), ultima = n.serie.at(-1)?.[0] ?? '';
   exige((n.usuales ?? []).every(([f, v]) => fechas.has(f) && (v === null || num(v))), 'K2', `lo usual de «${n.id}» trae una semana que su serie no tiene`);
+  exige((n.usualesQueVienen ?? []).every(([f, v], k) => esFecha(f) && dias(ultima, f) === 7 * (k + 1) && (v === null || num(v))), 'K2', `lo usual de las semanas que vienen de «${n.id}» no sigue a la última, una por una`);
   exige((n.sueltos ?? []).every((d) => esDia(d) && d.fecha > ultima && ordenados([0, d.desde, d.hasta])), 'K2', `los días sueltos de «${n.id}» no siguen a su última semana, o no dicen con qué se comparan`);
 }
 
@@ -264,6 +267,8 @@ function lugar(l, digitos, largo, donde) {
   exige(new RegExp(`^\\d{${digitos}}$`).test(l.lugar) && l.nombre && dentro(l.lat, PERU.lat) && dentro(l.lon, PERU.lon), 'K10', `${donde}: «${l.lugar}» vino sin su nombre, su punto en el mapa o con otro código`);
   exige([l.serie, l.usual].every((s) => s?.length === largo && s.every((v) => v === null || v >= 0)), 'K10', `${donde}: «${l.nombre}» trae otra cantidad de semanas o toneladas negativas`);
 }
+/** ``atras``: las mismas semanas de un año antes, de dos… */
+const esAtras = (x, largo) => x.atras === undefined || (Array.isArray(x.atras) && x.atras.every((l) => l?.length === largo && l.every((v) => v === null || v >= 0)));
 /** De dónde salió lo que llegó. Es una cuenta y no un efecto: los departamentos y lo que vino sin lugar dan el total, y ninguna provincia pasa a su departamento.
  *  Cada cifra viene redondeada a la tonelada: se perdona media por sumando. */
 /** ``suele``: de cada 10 veces, 8 el alimento se aparta de lo usual entre estos dos números, en %. Dentro de ahí no es noticia. */
@@ -271,6 +276,7 @@ const esSuele = (s) => s === undefined || Object.entries(s).every(([n, r]) => Nu
 function origen(o, nodos) {
   const donde = `el origen de «${o.nodo}»`, suNodo = nodos.find((n) => n.id === o.nodo), serie = new Map(suNodo?.serie), deps = o.departamentos, provs = o.provincias;
   exige(suNodo?.grupo === 'abasto' && o.sinLugar?.length === o.semanas?.length, 'K10', `${donde} no es de toneladas, o no dice cuántas vinieron sin lugar cada semana`);
+  exige([o, ...(deps ?? [])].every((x) => esAtras(x, o.semanas.length)), 'K10', `${donde} trae otra cantidad de semanas en los años anteriores`);
   exige(esSuele(o.suele), 'K10', `${donde} no dice bien entre cuánto y cuánto suele moverse`);
   exige(serie.size > 0 && o.semanas?.length > 0 && o.semanas.every((f, i) => serie.has(f) && (i === 0 || o.semanas[i - 1] < f)), 'K10', `${donde} trae semanas que su total no tiene`);
   [[deps, 2], [provs, 4]].forEach(([l, digitos]) => { exige(Array.isArray(l) && unicos(l.map((x) => x.lugar)), 'K10', `${donde} repite un lugar`); l.forEach((x) => lugar(x, digitos, o.semanas.length, donde)); });

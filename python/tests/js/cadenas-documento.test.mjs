@@ -59,6 +59,12 @@ test('lo usual de cada semana y los días sueltos van al lado de la serie', () =
   const dia = { fecha: '2026-12-21', valor: 9, desde: 1, hasta: 4 };
   assert.doesNotThrow(con(usuales([['2026-12-13', null], ['2026-12-20', 2]])));
   falla('K2', usuales([['2026-12-27', 2]]), 'lo usual');
+  const vienen = (u) => (d) => { d.nodos[3].usualesQueVienen = u; };
+  assert.doesNotThrow(con(vienen([['2026-12-27', 2], ['2027-01-03', null]])), 'las que siguen, al lado del pronóstico');
+  for (const mal of [[['2026-12-20', 2]], [['2027-01-03', 2]], [['2026-12-27', 2], ['2026-12-27', 2]], [['2026-12-27', 'x']], [['mañana', 2]]]) falla('K2', vienen(mal), 'las semanas que vienen');
+  const anos = (a) => (d) => { d.nodos[3].normal.anos = a; };
+  assert.doesNotThrow(con(anos([2021, 2025])));
+  for (const mal of [[2025, 2021], [2021], [2021.5, 2025], [2021, 2021], [2021, 2025, 2026]]) falla('K2', anos(mal), 'lo usual');
   falla('K2', usuales([['2026-12-20', 'dos']]), 'lo usual');
   assert.doesNotThrow(con(sueltos(dia)));
   for (const mal of [{ fecha: '2026-12-20' }, { valor: null }, { desde: 5 }, { desde: undefined }, { desde: -1 }]) falla('K2', sueltos({ ...dia, ...mal }), 'sueltos');
@@ -330,6 +336,15 @@ test('«se potencian» solo si el extra se distingue de cero en las dos escalas,
   falla('K9', pon({ claro: false, episodios: 5 }), 'por qué');
   assert.doesNotThrow(con(pon({ claro: false, episodios: 5, motivo: 'solo cinco episodios' })));
   assert.doesNotThrow(con(pon({ claro: false, extraPct: nada })));
+});
+
+test('las mismas semanas de otros años tienen que ser las mismas', () => {
+  const pon = (cual, atras) => (d) => { cual(d.origenes[0]).atras = atras; };
+  for (const cual of [(o) => o, (o) => o.departamentos[1]]) {
+    assert.doesNotThrow(con(pon(cual, [[1, null], [0, 3]])));
+    assert.doesNotThrow(con(pon(cual, [])));
+    for (const mal of [[[1]], [[1, 2], [1, 2, 3]], [[1, -2]], [null], { 2019: [1, 2] }]) falla('K10', pon(cual, mal), 'años anteriores');
+  }
 });
 
 test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', () => {
