@@ -82,9 +82,9 @@ test('cómo salió lo que se escribió antes se dice igual si no salió', () => 
   assert.equal(sale({ primera: si, segunda: antes }), 'En agosto y setiembre llegó a Lima 31 % menos limón por día que de mayo a julio; se esperaba 20 % menos.');
   assert.equal(sale({ primera: no, segunda: null }), 'En agosto y setiembre llegó a Lima 5 % menos limón por día que de mayo a julio; se esperaba 20 % menos.');
   assert.match(sale({ primera: { ...no, sale: 7 }, segunda: null }), /llegó a Lima 7 % más limón/);
-  assert.match(sale({ primera: no, segunda: antes }), /se esperaba 20 % menos\. En mayo y junio llegó a Lima 33 % menos limón por día que en esos meses de años sin lluvia fuerte\.$/);
+  assert.equal(sale({ primera: no, segunda: antes }), sale({ primera: no, segunda: null })); // la segunda medida no cuenta como otra vez
   const ventana = (apuesta) => String(pagina(estado({ ...PASO, apuesta }), M)).split('<details')[1];
-  assert.match(ventana({ primera: si, segunda: { ...antes, sale: -12, cumple: false } }), /En mayo y junio llegó a Lima 12 % menos/); // también la segunda, cumpla o no
+  assert.doesNotMatch(ventana({ primera: si, segunda: antes }), /33 %|mayo y junio/); // ni en la tabla
 });
 
 test('si la cosecha ya venía baja antes de la lluvia, se dice al lado de lo que hubo de menos', () => {
@@ -95,7 +95,7 @@ test('si la cosecha ya venía baja antes de la lluvia, se dice al lado de lo que
   assert.equal(bajo(pobre(14, { 1: 20 })), false); // en enero había lo usual: bajó después
   assert.equal(bajo(pobre(14, { 7: 20 })), false); // y en julio ya se había repuesto
   assert.match(dice.enVoz(pobre(14).anos[0], pobre(14)), /lo usual son 40; venía bajo desde enero\.$/);
-  assert.equal(filas(con({ cosecha: [...Array(7).fill(10), ...Array(5).fill(null)] }), QUIETO, { alto: 100, letra: 10 }).toString().includes('venía bajo'), false); // sin agosto y setiembre no hay a qué ponérselo
+  assert.doesNotMatch(fila(con({ cosecha: doce(10) })), /venía bajo/); // de este año no: la lluvia de noviembre y diciembre ya había caído
 });
 
 test('ninguna frase promete qué va a pasar este año, ni le pone causa', () => {

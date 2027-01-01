@@ -27,8 +27,9 @@ export function prepara({ repeticiones = [] }, son) {
   const l = repeticiones.flatMap((r) => { const a = son.find((x) => x.id === r.alimento); return a ? [una(r, a.nombre)] : []; });
   return l.length ? { l } : null;
 }
-/** Enero todavía no tiene lluvia que le llegue a la cosecha: si ya había poco, y siguió así hasta agosto, se dice al lado de lo que hubo de menos. */
-export const veniaBajo = ({ cosecha, llena }) => cosecha !== null && llena.slice(0, MENOS[0]).every((v) => v !== null && v < BAJO);
+/** Enero todavía no tiene lluvia que le llegue a la cosecha: si ya había poco, y siguió así hasta agosto, se dice al lado de lo que hubo de menos.
+ *  De este año no: también puede haber llovido fuerte antes de enero. */
+export const veniaBajo = ({ corre, cosecha, llena }) => !corre && cosecha !== null && llena.slice(0, MENOS[0]).every((v) => v !== null && v < BAJO);
 /** Este año ya pasó la raya. */
 export const pasoLaRaya = ({ ahora, r }) => ahora.suma !== null && ahora.suma >= r.umbral;
 
