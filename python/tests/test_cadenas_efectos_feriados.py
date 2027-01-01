@@ -260,3 +260,19 @@ def test_una_navidad_con_una_sola_semana_libre_antes_no_se_cuenta():
     """Antes de la de 2024 son libres las del 18 y el 25 de noviembre: si la historia empieza el 25, falta una."""
     for lunes, hay in ((date(2024, 11, 18), [2024]), (date(2024, 11, 25), [])):
         assert [*fer.navidades(np.ones((8, 2)), semana_de(lunes), [2024])] == hay
+
+
+# --- Lo que se entrega -----------------------------------------------------------------------------------------------------
+
+def test_un_feriado_que_no_se_ve_dice_hasta_cuanto_podria_ser_y_uno_que_se_ve_espera_su_frase():
+    nada, algo = (fer.vinculo(fer.mide(_mercado({0: cuanto}, 0.05), PRIMERA, NOMBRES, 99)) for cuanto in (0.0, -20.0))
+    assert nada["evidencia"] == "no-se-ve" and f"de menos de {nada['comoMucho']} %" in nada["frase"] and nada["comoMucho"] - 1 < abs(nada["efecto"]["li95"]) <= nada["comoMucho"]
+    assert algo["evidencia"] == "asociacion" and algo["frase"] == ""
+
+
+def test_la_ultima_navidad_se_compara_con_las_anteriores_y_dice_si_trajo_menos_que_todas():
+    filas = {2024: [-10.0, 5, 0, 0, 0, -8], 2025: [-4.0, -5, 0, 0, 0, -6], 2023: [-6.0, 0, 0, 0, 0, -12], 2026: [-10.5, -5, 1, 0, 0, -11]}
+    sale = fer.navidad({a: np.array(v) for a, v in filas.items()})
+    assert (sale["anio"], sale["anteriores"]) == (2026, [2023, 2024, 2025])
+    assert sale["de"]["papa"] == {"ahora": -10.5, "medio": -6, "menor": -10, "mayor": -4, "menosQueTodas": True}
+    assert not sale["de"]["cebolla"]["menosQueTodas"] and sale["de"][fer.CINCO] == {"ahora": -11, "medio": -8, "menor": -12, "mayor": -6, "menosQueTodas": False}

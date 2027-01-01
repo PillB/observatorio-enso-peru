@@ -4,16 +4,25 @@ Cada feriado se compara con las semanas **libres** más cercanas, antes y despu�
 y la emergencia, el crecimiento y la temporada, que cambian despacio, se descuentan solos.
 
 Manda el sorteo: feriados falsos puestos en semanas libres. Remuestrear los casos da un rango angosto, porque varios feriados comparten vara.
+
+Uso, desde ``python/``: ``python -m enso.cadenas.efectos_feriados DATOS SALIDA.json``. Deja el vínculo y lo que trae una Navidad. La pregunta se mide hasta 2025: 2026 lo abre
+quien valida. Navidad se lee hasta la última que ya terminó.
 """
 
 from __future__ import annotations
 
+import json
+import math
+import sys
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
 from .efectos import Hallazgo, Prueba, Rango
+from .efectos_enlaces import muestra, ultima_semana
+from .efectos_lluvia import toneladas
 from .efectos_lp import episodios
 from .efectos_panel import Calendario, calendario, normal, porcentaje
 from .pronostico_panel import lunes_de, semana_de
@@ -256,3 +265,51 @@ def navidades(llega: np.ndarray, primera: int, anios: Sequence[int]) -> dict[int
         if len(antes) == POR_LADO:
             sale[a] = 100 * junto[s] / junto[antes].mean(0) - 100
     return sale
+
+
+# --- Lo que se entrega -----------------------------------------------------------------------------------------------------
+
+NOMBRES = {"papa": "papa", "cebolla": "cebolla", "limon": "limón", "tomate": "tomate", "zanahoria": "zanahoria"}
+CINCO = "los cinco"
+DOCUMENTO = "docs/tablero/cadenas/efectos-feriados.md"
+
+
+def _rango(r: Rango) -> dict:
+    return {k: round(v, 1) + 0.0 for k, v in r._asdict().items()}
+
+
+def vinculo(m: Medido) -> dict:
+    """Con la misma forma que los de ``efectos.json``. Si algún día se viera, su frase la escribe quien lo revise."""
+    h, no_se_ve = m.hallazgo, not m.hallazgo.cifra.sin_cero()
+    peor = math.ceil(round(abs(h.cifra.li95), 1))
+    return {"id": "feriado>abasto-cinco", "de": "feriado", "a": "abasto-cinco", "signo": -1, "evidencia": "no-se-ve" if no_se_ve else "asociacion",
+            "frase": f"No se ve que un feriado cambie lo que llega a Lima en la semana. Si hay una caída, lo más probable es que sea de menos de {peor} %" if no_se_ve else "",
+            "efecto": {**_rango(h.cifra), "por": "una semana con feriado de lunes a sábado", "unidad": "% de las semanas libres de alrededor"}, "episodios": h.episodios, "rezago": {"dias": 0},
+            "curva": [{"semana": s, **_rango(r)} for s, r in sorted(h.curva.items()) if s >= 0], "pruebas": [x._asdict() for x in h.pruebas], "comoMucho": peor, "juntos": list(NOMBRES),
+            "alLado": {k: round(v, 1) + 0.0 for k, v in m.al_lado.items()}, "documento": DOCUMENTO}
+
+
+def navidad(por_anio: Mapping[int, np.ndarray]) -> dict:
+    """La última Navidad contra todas las anteriores que se pueden comparar: cuánto menos llegó que en las dos semanas libres de antes."""
+    ultima, antes = max(por_anio), np.array([v for a, v in sorted(por_anio.items()) if a != max(por_anio)])
+    return {"anio": ultima, "anteriores": sorted(set(por_anio) - {ultima}), "contra": "las dos semanas sin feriado más cercanas de antes, en % de sus toneladas",
+            "de": {nombre: {"ahora": round(float(por_anio[ultima][j]), 1), "medio": round(float(np.median(antes[:, j])), 1), "menor": round(float(antes[:, j].min()), 1),
+                            "mayor": round(float(antes[:, j].max()), 1), "menosQueTodas": bool(por_anio[ultima][j] < antes[:, j].min())} for j, nombre in enumerate([*NOMBRES.values(), CINCO])}}
+
+
+def main(argv: Sequence[str]) -> int:
+    if len(argv) != 2:
+        print(__doc__)
+        return 2
+    datos, salida = (Path(x) for x in argv)
+    m, hoy = muestra(), muestra(hasta=ultima_semana(datos))
+    anios = range(lunes_de(hoy.primera).year, lunes_de(hoy.primera + hoy.semanas - 1).year + 1)
+    terminadas = [a for a in anios if semana_de(date(a, 12, 25)) < hoy.primera + hoy.semanas]
+    doc = {"enlace": vinculo(mide(toneladas(datos, list(NOMBRES), m), m.primera, list(NOMBRES))), "navidad": navidad(navidades(toneladas(datos, list(NOMBRES), hoy), hoy.primera, terminadas))}
+    salida.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(doc["enlace"]["frase"], doc["enlace"]["efecto"], *doc["navidad"]["de"].items(), sep="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

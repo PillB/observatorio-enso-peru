@@ -74,3 +74,40 @@ La cuenta: `python/enso/cadenas/efectos_feriados.py`. Las fechas se compararon u
 
 * **Qué descarta:** que, en promedio, un feriado quite más de 7,4 % de la semana. Un día de mercado de siete son 14 %: lo que no entra ese día **entra casi todo en los otros**.
 * La semana siguiente llega 2,4 % más, y las tres juntas dan −0,4 %. Uno o dos días de feriado, lo mismo (−3,2 y −2,9).
+
+## Fin de año sí, y Fiestas Patrias quizá
+
+La pregunta aprobada pedía publicar las clases aparte. El promedio junta dos cosas distintas:
+
+| Clase de feriado | Semanas | Cifra (95 %) | De 999 sorteos con otros tantos falsos |
+|---|---|---|---|
+| **Fin de año** | 10 | **−12,8 %** (−17,5 a −8,1) | ninguno da algo así |
+| Navidad / Año Nuevo | 5 / 5 | −12,3 / −13,3 | ninguno, en las dos |
+| Fiestas Patrias | 7 | −7,3 % (−12,4 a −2,1) | 1 de cada 100 |
+| **Todos los demás juntos** | 42 | **−0,1 %** (−4,4 a 4,3) | 81 de cada 100 |
+
+* **Son 13 clases miradas a la vez.** Corrigiendo por eso, fin de año queda (1 de cada 100) y Fiestas Patrias no.
+* **No se puede llamar efecto del feriado.** En esas semanas siempre hay también fiestas, viajes y otra forma de comprar, y no hay una Navidad sin feriado. Lo que se puede decir es que **en esas semanas suele llegar menos**.
+* Por alimento en fin de año: cebolla −23, tomate −12, papa −11, limón −10, zanahoria −7.
+
+## Navidad de 2026
+
+Se miró después de escribir la cifra principal. Contra las dos semanas libres de antes, que caen en la segunda mitad de noviembre:
+
+| | 2026 | Las seis anteriores: la del medio | La que menos y la que más bajó |
+|---|---|---|---|
+| **Los cinco, en toneladas** | **−14,6 %** | −9,2 % | −5,0 a −12,2 |
+| **Papa** | **−21,2 %** | −9,8 % | −4,5 a −11,9 |
+| Cebolla | −25,1 % | −19,7 % | −12,9 a −49,6 |
+| Tomate | −25,7 % | −10,8 % | +0,2 a −29,2 |
+| Limón | +3,1 % | −4,3 % | +14,5 a −18,4 |
+| Zanahoria | +23,7 % | +10,8 % | +34,4 a −2,1 |
+
+* **La papa es lo que se sale.** Llegó 21 % menos, casi el doble que en la peor de las seis, y son 9 707 toneladas: la Navidad con menos papa desde 2019.
+* **El total se sale por poco, y depende de contra qué se mire.** Contra las cuatro semanas anteriores da −17,0, y en 2023 fue −18,7: ahí cabe en lo de siempre. La papa se sale de las dos maneras (−20,8 contra −14,8 la peor).
+* La cebolla bajó lo de otras Navidades. Su caso se sigue aparte, contra los mismos días de otros años.
+* **No dice que sea la vía.** La papa casi no viene por la Panamericana Sur. Con seis Navidades, 2026 quedaría por debajo de todas 1 de cada 7 veces por puro azar, y se miran cinco alimentos.
+* **Puede cambiar:** la fuente corrige toneladas hasta cuatro semanas después.
+
+**Lo que la tabla de arriba no previó.** Decía qué escribir si «el feriado no se ve»: que lo de Navidad no se le puede cargar al feriado. Sería falso: el promedio no se ve, pero fin de año sí baja. La frase que se propone no habla de feriados ni de causas:
+«En la semana de Navidad suele llegar menos: entre 5 y 12 % en las seis anteriores. Este año llegó 15 % menos, y de papa, 21 %».
