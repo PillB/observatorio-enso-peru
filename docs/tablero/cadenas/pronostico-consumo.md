@@ -119,18 +119,21 @@ probabilidad a un caso en que subió que a uno en que no; 50 es echar una moneda
 
 | Precio | Sube | Pasó | Falla menos (Brier) | Orden |
 |---|---|---|---|---|
-| En el puesto, `junta`, a 1 semana | 5 % o más | 19 de 100 | **32 %** [22 a 43] | 82 |
-| | 10 % o más | 8 | **31 %** [14 a 49] | 85 |
-| En el puesto, `junta`, a 4 semanas | 5 % o más | 36 | 9 % [4 a 15] | 63 |
-| | 10 % o más | 28 | 9 % [3 a 15] | 62 |
+| En el puesto, `junta`, a 1 semana | 5 % o más | 19 de 100 | **10 %** [5 a 16] | 68 |
+| | 10 % o más | 8 | 6 % [2 a 11] | 72 |
+| En el puesto, `junta`, a 4 semanas | 5 % o más | 36 | 9 % [4 a 14] | 60 |
+| | 10 % o más | 28 | 7 % [2 a 12] | 58 |
 | Mayorista, `ultimo-dia`, a 1 semana | 5 % o más | 35 | 0,5 % [−2 a 3] | 54 |
 | | 10 % o más | 24 | 0,3 % [−3 a 4] | 57 |
 | Mayorista, `ultimo-dia`, a 4 semanas | 5 % o más | 45 | 4 % [0 a 8] | 49 |
 | | 10 % o más | 39 | 4 % [0 a 8] | 47 |
 
-* **En el puesto y a una semana sirve, y mucho de eso lo da la regla simple:** `ultimo-dia` solo ya falla 30 % menos. Viene de saber el último precio y cuánto se está moviendo.
+* **En el puesto sirve, y lo da el modelo.** La regla simple, `ultimo-dia`, a una semana falla solo 2 % menos y ordena como una moneda (52).
 * **En el mayorista no sirve:** no distingue el alimento que va a subir del que no.
-* **No se dibuja hasta que la validación la examine.** La firma es de los rangos. Si se pide, que sea solo la del puesto a una semana: es la única con la que se puede decir cuál va a subir.
+
+**Un error mío, del mismo día.** Este cuadro dijo por una hora que a una semana fallaba 32 % menos y ordenaba 82. Los pronósticos venían de una versión de los datos en que el precio del viernes ya se sabía el lunes, y el precio de partida, de la
+versión de ahora, en que no: el modelo conocía una visita más que la cifra con que se lo comparaba. Lo delató que la regla simple, cuyo centro es el último precio, no saliera igual a él. `pronostico_alza.py` toma las dos cosas de la misma tabla, y su prueba lo exige.
+La firma de los rangos no depende de eso: con los datos de ahora `junta` pierde 7,9 % menos que `ultimo-dia` [3,9 a 12,4] en 2022 y 2023; con los de antes, 7,7.
 
 ## El examen
 
