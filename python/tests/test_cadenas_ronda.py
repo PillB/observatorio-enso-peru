@@ -29,9 +29,9 @@ def _filas(ruta):
         return [(s, lugar, date.fromisoformat(dia), float(v), date.fromisoformat(p)) for s, lugar, dia, v, p in list(csv.reader(f))[1:]]
 
 
-PAPA = {"regla": "papa-noche", "alimento": "papa", "etapa": "tuberización", "limite": 15, "quePasa": "Forma menos papas", "pierde": None, "cosechas": [], "hasta": "2026-12-27",
+PAPA = {"regla": "papa-noche", "alimento": "papa", "unidad": "°C", "etapa": "tuberización", "limite": 15, "quePasa": "Forma menos papas", "pierde": None, "cosechas": [], "hasta": "2026-12-27",
         "estudio": {"cita": "Un estudio", "url": "https://x.pe"}, "fuente": {"institucion": "NASA"},
-        "lugares": [{"lugar": "1502", "nombre": "Barranca", "valor": 19.3, "usual": 13.8, "sobre": 4.3, "estado": "pasa", "cuenta": True}]}
+        "lugares": [{"lugar": "1502", "nombre": "Barranca", "valor": 19.3, "usual": 13.8, "sobre": 4.3, "estado": "pasa", "enEtapa": 12, "cuenta": True}]}
 
 
 class Mundo:
