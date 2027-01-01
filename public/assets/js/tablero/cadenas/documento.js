@@ -73,6 +73,13 @@ function serie(n, hasta) {
   exige(n.serie.every(([f], i) => i === 0 || n.serie[i - 1][0] < f), 'K2', `la serie de «${n.id}» repite o desordena fechas`);
   exige(n.serie.every(([f]) => f <= hasta), 'K2', `la serie de «${n.id}» trae días posteriores a ${hasta}`);
 }
+/** ``usuales``: lo usual de cada semana, al lado de la serie. ``sueltos``: los días después de la última semana entera, cada uno con lo menos y lo más que trajo
+ *  ese mismo día en las cinco semanas anteriores. */
+function alLado(n) {
+  const fechas = new Set(n.serie.map(([f]) => f)), ultima = n.serie.at(-1)?.[0] ?? '';
+  exige((n.usuales ?? []).every(([f, v]) => fechas.has(f) && (v === null || num(v))), 'K2', `lo usual de «${n.id}» trae una semana que su serie no tiene`);
+  exige((n.sueltos ?? []).every((d) => esDia(d) && d.fecha > ultima && ordenados([0, d.desde, d.hasta])), 'K2', `los días sueltos de «${n.id}» no siguen a su última semana, o no dicen con qué se comparan`);
+}
 
 /** Sin ningún dato no hay fuente que nombrar; con uno solo, sí. */
 const sinNada = (n) => n.fuente === null && n.hoy?.valor === null && n.serie?.length === 0;
@@ -82,6 +89,7 @@ function nodo(n, hasta) {
   exige(sinNada(n) || conFuente(n), 'K2', `«${n.id}» no dice su fuente, su enlace o cuándo vence`);
   lectura(n);
   serie(n, hasta);
+  alLado(n);
 }
 
 const cifra = (e, donde) => exige(ordenados([e?.li95, e?.li80, e?.valor, e?.ls80, e?.ls95]) && e.por && e.unidad, 'K4', `la cifra de ${donde} no trae sus rangos en orden, o no dice por cuánto de qué`);
@@ -171,9 +179,16 @@ const enFinDeAnio = (corte) => { const lunes = new Date(Date.parse(corte) + 864e
 const malasSemanas = (a, corte) => a.crisis?.cobertura80 >= CRISIS && a.crisis.episodios > 0 && (!enFinDeAnio(corte) || a.finDeAnio?.cobertura80 >= FIN_DE_ANIO);
 const margen = (a, corte) => a.origenes >= ORIGENES && dentro(a.cobertura80, SOLO) && malasSemanas(a, corte);
 const GANA = { simple: (p) => margen(p.acierto, p.corte), modelo: (p, examen) => margen(p.acierto, p.corte) && p.acierto.mejora > 0 && aprobo(examen, p.modelo) };
+/** Cómo le fue en las últimas semanas, de ese alimento: un margen cierto en dos años puede estar fallando justo ahora, y eso no se calla. */
+const diceAhora = (a) => esFecha(a.ahora?.desde) && a.ahora.casos > 0 && num(a.ahora.cobertura80);
 const conRangos = (l) => Array.isArray(l) && l.includes(80) && unicos(l) && l.every((n) => RANGOS.includes(n));
 /** El examen que le toca: el de su pregunta, precio o abasto. */
 const suExamen = (p, doc) => doc.examen?.[doc.nodos.find((n) => n.id === p.nodo)?.grupo];
+function publicable(p, doc, donde) {
+  exige(GANA[p.clase](p, suExamen(p, doc)) && firmado(p), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(diceAhora(p.acierto), 'K7', `${donde} no dice cómo le fue en las últimas semanas`);
+  exige(conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
+}
 function pronostico(p, nodos, doc) {
   const donde = `el pronóstico de «${p.nodo}»`, viejo = dias(p.corte, doc.datosHasta);
   exige(nodos.has(p.nodo) && esFecha(p.corte) && p.modelo && Object.hasOwn(GANA, p.clase), 'K7', `${donde} no dice de qué, desde cuándo o con qué modelo`);
@@ -181,8 +196,7 @@ function pronostico(p, nodos, doc) {
   exige(p.acierto && ['origenes', 'mejora', 'li95', 'ls95', 'cobertura80'].every((k) => num(p.acierto[k])), 'K7', `${donde} no dice cuánto acertó`);
   semanas(p, donde);
   exige(p.publicable === false ? Boolean(p.motivo) : p.publicable === true, 'K7', `${donde} no dice si se puede publicar, o por qué no`);
-  exige(!p.publicable || (GANA[p.clase](p, suExamen(p, doc)) && firmado(p)), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
-  exige(!p.publicable || conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
+  if (p.publicable) publicable(p, doc, donde);
 }
 
 /** Lo último que se sabe de un nodo: su último día suelto si es un precio; si no, su última semana con dato. */

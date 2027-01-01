@@ -1,7 +1,7 @@
 """El pronóstico de esta semana, en la forma que dibuja la pantalla (``pronosticos`` de ``tablero-cadenas/1``).
 
 Aquí no se elige ni se pone nota a nada. Qué regla va en cada grupo y cuánto acertó salen de ``pronostico_acierto.json``, que escribe la prueba
-(``pronostico_prueba.py``) y firma la validación. Sin firma, el pronóstico sale con ``publicable: false`` y su motivo.
+(``pronostico_prueba.py``); la firma y las cifras del examen, de ``pronostico_firma.json``, que escribe la validación. Sin firma, el pronóstico sale con ``publicable: false`` y su motivo.
 
 Uso, desde ``python/``, con el lunes en que se hace el pronóstico::
 
@@ -21,6 +21,7 @@ from . import pronostico_banco as banco
 from .documento import ALIMENTOS
 from .pronostico_bases import BASES, Modelo, Pregunta
 from .pronostico_clasicos import CLASICOS
+from .pronostico_firma import FIRMA, con_firma
 from .pronostico_notas import CON_NOTA, NIVELES
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lee
 from .pronostico_rango import que_corrige
@@ -69,7 +70,7 @@ def firma_de(prueba: dict) -> dict:
     """Sin cumplir con sus rangos no hay firma que valga."""
     if not prueba["rangos"]["cumple"]:
         return {"publicable": False, "motivo": NO_CUMPLE.format(f"{prueba['rangos']['juntos']['en80']:g}".replace(".", ","))}
-    return {"publicable": True, "firma": prueba["firma"]} if prueba["firma"] else {"publicable": False, "motivo": SIN_FIRMA}
+    return {"publicable": True, "firma": prueba["firma"], "rangos": prueba["dibuja"]} if prueba["firma"] else {"publicable": False, "motivo": SIN_FIRMA}
 
 
 def _uno(grupo: str, k: int, alimento: str, q: np.ndarray, base: float, origen: date, prueba: dict) -> dict:
@@ -96,9 +97,9 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     carpeta, salida, origen = Path(argv[0]), Path(argv[1]), date.fromisoformat(argv[2])
-    acierto = json.loads(ACIERTO.read_text(encoding="utf-8"))
+    acierto, firmas = (json.loads(f.read_text(encoding="utf-8")) for f in (ACIERTO, FIRMA))
     try:
-        listos = [x for g in ARCHIVOS for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, acierto[g], procesos=4)]
+        listos = [x for g in ARCHIVOS for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, con_firma(acierto[g], firmas.get(g), origen), procesos=4)]
     except DatosNoSirven as exc:
         print(f"::error::No hay pronóstico de esta semana. {exc}")
         return 1
