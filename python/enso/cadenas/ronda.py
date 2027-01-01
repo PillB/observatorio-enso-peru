@@ -10,6 +10,7 @@ La carpeta es la rama ``data-cadenas``::
     revisiones.csv                 lo que la fuente corrigió o retiró después
     partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel, y lo que se calcula con ella: límites y flete
     sellos/<lunes>.json            cada pronóstico, antes de que existiera la semana que pronostica. No se reescribe
+    respaldo/                      lo que dijo el reporte diario del MIDAGRI mientras el SIEA callaba (``reemplazo.py``). No es historia
     firma.json                     qué pronóstico se puede publicar: se renueva, baja o retira sola cada lunes
     cadenas.json, estado.json      lo que toma la página, y lo que mira quien vigila
 
@@ -30,10 +31,10 @@ from functools import cache
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 
-from enso.tablero.alimentos_refresco import Fuente, todas
+from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_sello
+from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_sello, reemplazo
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -49,6 +50,7 @@ def _de_los_cinco(k: Clave) -> bool:
 #: Qué se guarda de cada archivo. Los precios y las toneladas de Lima, de todos: las reglas aprenden de otros alimentos, y cuánto crece lo que llega se mide con todos.
 SIEA: dict[str, Callable[[Clave], bool]] = {
     "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": lambda k: k.lugar == "15"}
+SIEA_ID = "siea"
 #: (desde, hoy) → archivo → filas de la fuente, desde ese día y sin el de hoy.
 LeeDesde = Callable[[date, date], Mapping[str, Iterable[tuple]]]
 
@@ -175,6 +177,11 @@ def fuente_de_dias(f: DeDias, vieja: dict[str, Filas], hoy: date) -> Fuente:
 def fuente_parte(ident: str, nombre: str, publica: str, marca: Callable[[], str], lee: Callable[[], dict], hasta: Callable[[dict], str]) -> Fuente:
     """Lo que llega ya como parte del documento: caminos, vías, diésel."""
     return Fuente(ident, nombre, publica, marca, lee, hasta, lambda d: sum(len(v) for v in d.values() if isinstance(v, list)))
+
+
+def en_espera(f: Fuente, antes: Optional[dict]) -> dict:
+    """El renglón de una fuente a la que no hizo falta preguntarle. Lleva lo de la última vez que se usó."""
+    return {"id": f.id, "nombre": f.nombre, "publica": f.publica, **{k: (antes or {}).get(k) for k in ("revisado", "leido", "marca", "hasta")}, "falla": None, "enEspera": True}
 
 
 # --- El documento -----------------------------------------------------------------------------------------------------------
@@ -308,6 +315,8 @@ class Piezas(NamedTuple):
     #: Lo que no cambia de un día a otro y viene con el código: archivos de datos y partes ya firmadas.
     fijos: Path
     firmadas: Path
+    #: De dónde salen los días que el SIEA todavía no da.
+    reemplazo: Optional[reemplazo.Reemplazo] = None
 
 
 def _guardado(rama: Path, p: Piezas) -> dict[str, dict]:
@@ -337,6 +346,8 @@ def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], p: Piezas) -> Path:
         (tmp / ruta.name).write_bytes(ruta.read_bytes())
     de_dias = {a: filas for f in p.de_dias for a, filas in datos.get(f.id, {"filas": {}})["filas"].items()}
     enteras = {i: datos[i]["filas"] for i in {*ENTERAS} & {*datos}}
+    if p.reemplazo and p.reemplazo.id in datos:
+        como_archivos(datos[p.reemplazo.id]["filas"], tmp / reemplazo.CARPETA)
     return como_archivos({**de_dias, **enteras}, tmp)
 
 
@@ -351,6 +362,8 @@ def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
 CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
               ("flete", "Diésel de cada viaje", _deja_flete))
+#: Lo que hace la ronda por su cuenta. Su renglón no dice si alguna fuente respondió.
+PROPIAS = {"firma", "pronostico", "documento", *(x[0] for x in CADA_RONDA)}
 
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
@@ -381,6 +394,22 @@ def _lee(rama: Path, fuentes: list[Fuente], estado: Optional[dict], datos: dict[
     return r.estado["fuentes"], r.datos
 
 
+def _del_reemplazo(rama: Path, p: Piezas, siea: Optional[dict], datos: dict[str, dict], antes: dict[str, dict], ahora: datetime) -> tuple[list[dict], dict[str, dict]]:
+    """(su renglón del estado, los días que siguen al SIEA). Si no hace falta no se le pregunta, y no es una falla; lo que ya había dicho se usa hasta que el SIEA lo dé. Sin la
+    historia del SIEA no hay a qué seguir."""
+    if not (r := p.reemplazo) or not siea or SIEA_ID not in datos:
+        return [], {}
+    hoy, aparte, hasta = ahora.astimezone(LIMA).date(), rama / reemplazo.CARPETA, reemplazo.ultimos(datos[SIEA_ID]["filas"])
+    tenia = {"filas": reemplazo.despues({a: historia(aparte, a) for a in hasta}, hasta)}
+    fuente, previo = reemplazo.fuente(r, hasta, tenia["filas"], hoy), antes.get(r.id)
+    if not reemplazo.hace_falta(hasta, siea["falla"], hoy):
+        return [en_espera(fuente, previo)], {r.id: tenia}
+    renglon, dato, _ = una(fuente, previo, tenia, ahora)
+    for a, filas in dato["filas"].items():
+        guarda(aparte, a, filas)
+    return [renglon], {r.id: dato}
+
+
 def _sellos_de_antes(rama: Path, fijos: Path) -> None:
     """Los que se hicieron a mano antes de que existiera la rama vienen con el código. Sin ellos, los primeros lunes contarían como perdidos. Uno que la rama ya tiene no se toca."""
     for ruta in (fijos / "sellos").glob("*.json"):
@@ -395,9 +424,10 @@ def corre(rama: Path, p: Piezas, ahora: datetime) -> dict:
     estado, hoy = _json(rama / "estado.json"), ahora.astimezone(LIMA).date()
     datos = _guardado(rama, p)
     de_dias = [fuente_de_dias(f, datos.get(f.id, {"filas": dict.fromkeys(f.archivos, {})})["filas"], hoy) for f in p.de_dias]
-    primero, de_la_historia = _lee(rama, de_dias, estado, datos, ahora)
-    despues, del_resto = _lee(rama, p.otras, estado, datos, ahora)
     antes = {x["id"]: x for x in (estado or {}).get("fuentes", [])}
-    nuevo = {"schema": ESQUEMA, "revisado": iso(ahora), "cada": CADA, "fuentes": [*primero, *despues, *_etapas(rama, de_la_historia | del_resto, p, antes, ahora)]}
+    primero, de_la_historia = _lee(rama, de_dias, estado, datos, ahora)
+    seguido, encima = _del_reemplazo(rama, p, next((x for x in primero if x["id"] == SIEA_ID), None), de_la_historia, antes, ahora)
+    despues, del_resto = _lee(rama, p.otras, estado, datos, ahora)
+    nuevo = {"schema": ESQUEMA, "revisado": iso(ahora), "cada": CADA, "fuentes": [*primero, *seguido, *despues, *_etapas(rama, de_la_historia | encima | del_resto, p, antes, ahora)]}
     _si_cambio(rama / "estado.json", json.dumps(nuevo, ensure_ascii=False, indent=1) + "\n")
     return nuevo

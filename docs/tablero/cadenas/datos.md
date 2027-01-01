@@ -95,6 +95,31 @@ pasar ninguna comprobación de las que piden ser una persona.
 **Lo que el reporte del MIDAGRI no da:** de dónde vino cada carga, las ciudades, lo que entra por otro mercado (arroz, aceite, casi toda la fruta) y el sábado. Del domingo da las toneladas y no el precio,
 porque sin el sábado no se sabe si es una copia. Un alimento sale solo si están todas las variedades que pesan en él: son 40.
 
+**Cómo entra en la ronda** (`enso/cadenas/reemplazo.py`). Se le pregunta al reporte solo si el SIEA no responde desde ayer o antes y falta un día, o si faltan dos aunque responda. La pregunta
+corta son dos páginas; los PDF se bajan si salió uno más, y otra vez al día siguiente, que es cuando lo de ese día ya se cuenta. Lo que dice va aparte, en `respaldo/` de la rama, y de ahí solo los días que siguen al último del SIEA:
+
+| | Con el reporte |
+|---|---|
+| El último precio al por mayor y los días sueltos de toneladas | Siguen. La línea de la fuente dice desde qué día son del reporte y que no trae los sábados |
+| Las semanas, lo de cada región, los cambios de cuatro semanas | Se quedan en la última semana entera del SIEA. El reporte no dice de dónde vino la carga |
+| El pronóstico, su sello y su firma, las alzas de golpe, el flete | No lo ven: nadie midió esas cuentas con él |
+| La historia y `revisiones.csv` | No lo ven. Cuando el SIEA vuelve, manda él y no queda ninguna «corrección» |
+
+Un pronóstico publicado sí se compara con el último precio, venga de donde venga: si se salió de su rango, se retira ese mismo día.
+
+**Se ensayó cortando el SIEA** con los datos de verdad, del 10 al 23 de diciembre y del 8 al 25 de enero de 2026, los cinco alimentos, una ronda al día, y comparando con la página que habría salido sin el corte:
+
+| En 32 días sin SIEA | |
+|---|---|
+| El último precio de la papa, igual al del SIEA y del mismo día | 21 días |
+| De un día antes o del viernes | 11 días: el primero de cada corte, y los domingos y lunes, porque falta el sábado. El sábado 12 de diciembre la papa bajó de 3,48 a 1,93 soles y la página no lo habría dicho |
+| Un precio distinto para un mismo día, en los cinco | Ninguno |
+| Toneladas de un día suelto | 134 cifras iguales de 135. El tomate del 18 de diciembre: 331 t en el reporte y 334 en el SIEA |
+| Semanas, regiones y cambios de cuatro semanas | Los mismos que sin reporte |
+| Al volver el SIEA | La misma página que sin el corte, y ninguna corrección anotada |
+
+El 1 de enero de 2027 se repitió con la red de verdad y el SIEA cortado a mano: 11 pedidos, 7 reportes, y el precio del 31 de diciembre. Tres horas después, 2 pedidos y ningún reporte.
+
 **Un respaldo que nadie prueba falla el día que hace falta.** `python -m tools.cadenas_respaldo --datos CARPETA` lee las dos segundas fuentes, las compara con la historia y termina con error si menos de 95 %
 de las cifras se parecen. Tarda medio minuto.
 
@@ -125,6 +150,7 @@ de las cifras se parecen. Tarda medio minuto.
 | Base abierta del INDECI | Antes de 2015 registró poco: 276 hectáreas perdidas en todo 2009 | No se comparan años por el total |
 | «El agro en cifras», MIDAGRI | El título del cuadro puede mentir: el de abril de 2022 dice abril y trae marzo; el de septiembre de 2026 dice «enero 2025 - setiembre 2026» y trae septiembre | Manda la fila nacional, que tiene que ser la del mes en el otro cuadro del mismo Excel. Si no, la edición no entra |
 | «El agro en cifras», MIDAGRI | Precios mal tecleados: todo Cajamarca por 2,4 en octubre de 2019, papa a 12 soles en la chacra de Cusco en julio de 2026 | Se quita la región que salta entera (1,7 veces) y el precio que salta solo (5 veces), y se dice cuáles |
+| «El agro en cifras», MIDAGRI | En la pandemia, 15 veces una región repite todos sus precios del mes anterior, hasta el cuarto decimal: nadie los recogió (Huánuco, de febrero a mayo de 2020) | Se quitan de la primera cifra si repite la mitad de sus promedios y al menos cinco. En la de cierre ya están corregidos |
 | «El agro en cifras», MIDAGRI | Un 0 es que no hubo precio | No sale |
 | «El agro en cifras», insumos | Una columna que repite la del mes anterior, ocho veces, y un cuadro del tractor que trae los jornales | Con 8 de cada 10 precios idénticos es una copia, y no sale |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
