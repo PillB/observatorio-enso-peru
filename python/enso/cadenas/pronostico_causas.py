@@ -18,7 +18,10 @@ from typing import Iterator, NamedTuple
 
 from .pronostico_rasgos import Causa
 
-ORIGEN, LLUVIA, CORTES, RUTAS, DIESEL = ("siea-origen.csv.gz", "clima-lluvia-pisco.csv.gz", "via-provias.csv.gz", "rutas-a-lima.csv", "combustible-diesel.csv.gz")
+ORIGEN, CORTES, RUTAS, DIESEL = ("siea-origen.csv.gz", "via-provias.csv.gz", "rutas-a-lima.csv", "combustible-diesel.csv.gz")
+#: La que usan los modelos sale del satélite, que llega hasta hoy. La de estaciones es mejor y termina en 2025: solo dice cuánto se pierde con la otra.
+LLUVIA, DE_ESTACIONES = "causa.lluvia", "causa.lluvia-estaciones"
+LLUVIAS = {LLUVIA: "clima-lluvia-imerg.csv.gz", DE_ESTACIONES: "clima-lluvia-pisco.csv.gz"}
 #: Los años con que se sabe de dónde viene cada alimento, y desde qué parte cuenta una provincia.
 PARTES, CUENTA = (2019, 2021), 0.02
 #: Los años con que se sabe cuánto suele llover esa semana.
@@ -26,7 +29,8 @@ USUAL = (1998, 2018)
 #: Desde cuándo hay filas: la primera semana con precios. Antes, los modelos verían un año vacío.
 DESDE = date(2018, 12, 31)
 SEMANA = timedelta(weeks=1)
-CAUSAS = (Causa("causa.lluvia", "", por_alimento=True), Causa("causa.cortes", "", por_alimento=True), Causa("causa.diesel", "lima-mayor"))
+_DEMAS = (Causa("causa.cortes", "", por_alimento=True), Causa("causa.diesel", "lima-mayor"))
+CAUSAS, CON_ESTACIONES = ((Causa(llueve, "", por_alimento=True), *_DEMAS) for llueve in LLUVIAS)
 
 Fila = tuple[str, str, date, float, date]
 #: alimento → provincia → qué parte de lo que llega a Lima manda.
@@ -93,13 +97,13 @@ def _usual(datos: list[_Dato]) -> dict[tuple[str, int], float]:
     return {k: sum(v) / len(v) for k, v in suma.items()}
 
 
-def lluvia(carpeta: Path, de: Partes) -> list[Fila]:
+def lluvia(carpeta: Path, de: Partes, serie: str = LLUVIA) -> list[Fila]:
     """La fila de una semana lleva la lluvia de la anterior: es la última que ya se conocía."""
     usan = {p for pesan in de.values() for p in pesan}
-    datos = [x for x in _lee(carpeta / LLUVIA, date(USUAL[0], 1, 1), date.max) if x.lugar in usan]
+    datos = [x for x in _lee(carpeta / LLUVIAS[serie], date(USUAL[0], 1, 1), date.max) if x.lugar in usan]
     usual = _usual(datos)
     fuera = {(x.lugar, x.fecha + SEMANA): x.valor - usual[x.lugar, _del_anio(x.fecha)] for x in datos if x.fecha >= DESDE}
-    return _por_alimento("causa.lluvia", de, fuera, sorted({s for _, s in fuera}), timedelta(days=1))
+    return _por_alimento(serie, de, fuera, sorted({s for _, s in fuera}), timedelta(days=1))
 
 
 def _cruza(carpeta: Path) -> dict[str, set[str]]:
@@ -134,4 +138,4 @@ def diesel(carpeta: Path) -> list[Fila]:
 
 def filas_de(carpeta: Path) -> list[Fila]:
     de = partes(carpeta)
-    return [*lluvia(carpeta, de), *cortes(carpeta, de), *diesel(carpeta)]
+    return [*(f for serie in LLUVIAS for f in lluvia(carpeta, de, serie)), *cortes(carpeta, de), *diesel(carpeta)]

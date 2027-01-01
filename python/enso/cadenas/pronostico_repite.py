@@ -25,9 +25,9 @@ from pathlib import Path
 from typing import Iterator
 
 from .pronostico_banco import Corrida, lunes_entre
-from .pronostico_cuestiones import CUESTIONES, al_dia, corrida, responden, tabla
+from .pronostico_cuestiones import corrida, responden, tabla
 from .pronostico_panel import Tabla, Uso
-from .pronostico_publica import examenes
+from .pronostico_publica import examenes, prueba_de, reglas_de
 from .pronostico_sello import DE_AQUI, REGLAS, SE_NIEGA, Semana, nombres_de, por_grupo, responde
 
 
@@ -38,13 +38,13 @@ def hasta(c: Corrida, lunes: date) -> Corrida:
 
 
 def _ese_lunes(t: Tabla, grupo: str, c: Corrida, lunes: date) -> Semana:
-    al_dia(t.vista(lunes), CUESTIONES[grupo].pregunta)
-    return responde(t, grupo, responden(hasta(c, lunes), grupo))
+    return responde(t, grupo, responden(t, hasta(c, lunes), grupo, reglas_de(prueba_de(grupo, lunes))))
 
 
 def _un_lunes(tablas: dict[str, Tabla], largas: dict[str, Corrida], lunes: date) -> dict:
     calla: dict[str, str] = {}
     semanas = por_grupo(largas, lambda g: _ese_lunes(tablas[g], g, largas[g], lunes), calla, DE_AQUI).values()
+    calla.update({que: motivo for s in semanas for que, motivo in s.calla.items()})
     if not semanas:
         return {"lunes": lunes.isoformat(), "motivo": f"ninguna pregunta puede responder: {calla}"}
     return {"lunes": lunes.isoformat(), "calla": calla, "respuestas": [r for s in semanas for r in s.respuestas],
