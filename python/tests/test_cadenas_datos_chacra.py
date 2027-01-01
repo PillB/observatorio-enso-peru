@@ -183,6 +183,53 @@ def test_la_columna_del_anio_anterior_que_es_de_otro_anio_se_quita():
     assert {p.mes for p in buenos["2020-03"]} == {"2020-03"}
 
 
+def test_una_region_que_repite_el_mes_anterior_no_se_movio_no_la_midieron():
+    """Amazonas, marzo de 2020: 23 precios idénticos a los de febrero, hasta el cuarto decimal. En las otras cuatro regiones cambiaron todos los promedios."""
+    crudos = leidos("2020-02", "2020-03")
+    assert soles(crudos["2020-03"], "papa", "01", "2020-03") == soles(crudos["2020-02"], "papa", "01", "2020-02") == pytest.approx(1.210022)
+    buenos, avisos = chacra.sin_errores(crudos)
+    assert avisos == ["2020-03: 01 repite 23 precios del mes anterior: nadie los midió; no se usan"]
+    assert {p.lugar for p in buenos["2020-03"] if p.mes == "2020-03"} == {"PE", "02", "06", "12", "15"}
+    assert soles(buenos["2020-03"], "papa", "01", "2019-03") == soles(crudos["2020-03"], "papa", "01", "2019-03"), "lo de un año antes no es de esa copia"
+
+
+def dos_meses(iguales, otros, soles_de=lambda n: 1.2345 + n):
+    """Dos meses seguidos de una región: ``iguales`` alimentos con el mismo precio y ``otros`` que cambiaron."""
+    def mes(cual, mueve):
+        return [chacra.Precio(f"a{n}", "20", cual, soles_de(n) + (mueve if n >= iguales else 0)) for n in range(iguales + otros)]
+    return {"2021-02": mes("2021-02", 0), "2021-03": mes("2021-03", 0.1)}
+
+
+@pytest.mark.parametrize(("iguales", "otros", "quedan"), [(5, 5, 5), (5, 6, 11), (4, 0, 4), (13, 7, 7)])
+def test_copio_si_repite_la_mitad_y_al_menos_cinco_y_lo_que_cambio_se_queda(iguales, otros, quedan):
+    buenos, avisos = chacra.sin_errores(dos_meses(iguales, otros))
+    assert len(buenos["2021-03"]) == quedan and len(buenos["2021-02"]) == iguales + otros and len(avisos) == (quedan < iguales + otros)
+
+
+def test_lo_que_el_mes_anterior_no_tenia_no_cuenta_a_favor_de_la_region():
+    """Cinco repetidos de cinco que se pueden comparar, y seis cultivos que recién entran en cosecha: copió, y los seis se quedan."""
+    crudos = dos_meses(5, 0)
+    crudos["2021-03"] += [chacra.Precio(f"nuevo{n}", "20", "2021-03", 3.4567 + n) for n in range(6)]
+    assert {p.alimento for p in chacra.sin_errores(crudos)[0]["2021-03"]} == {f"nuevo{n}" for n in range(6)}
+
+
+def test_un_precio_redondo_puede_repetirse_de_verdad():
+    """Nueve alimentos a 2,25, 3,25, 4,25… soles que no se mueven. Solo si la región también repite sus promedios se sabe que copió, y entonces se van los dos."""
+    redondos = dos_meses(9, 0, lambda n: 2.25 + n)
+    assert chacra.sin_errores(redondos)[1] == []
+    con_promedios = {m: [*ps, *(p._replace(alimento=f"b{p.alimento}") for p in dos_meses(5, 0)[m])] for m, ps in redondos.items()}
+    buenos, avisos = chacra.sin_errores(con_promedios)
+    assert buenos["2021-03"] == [] and "20 repite 14 precios" in avisos[0]
+
+
+def test_la_copia_de_una_copia_tambien_se_ve():
+    """Ica repitió febrero en marzo, abril y mayo de 2021. Abril se compara con lo que decía marzo, aunque marzo ya no se use."""
+    crudos = dos_meses(6, 0)
+    crudos["2021-04"] = [p._replace(mes="2021-04") for p in crudos["2021-03"]]
+    buenos, avisos = chacra.sin_errores(crudos)
+    assert [a[:7] for a in avisos] == ["2021-03", "2021-04"] and not buenos["2021-03"] and not buenos["2021-04"]
+
+
 def test_una_revision_normal_no_se_quita():
     crudos = leidos("2019-03")
     crudos["2020-03"] = [p._replace(soles=p.soles * (1.3 if i % 4 == 0 else 1.0)) for i, p in enumerate(crudos["2019-03"]) if p.mes == "2019-03"]
