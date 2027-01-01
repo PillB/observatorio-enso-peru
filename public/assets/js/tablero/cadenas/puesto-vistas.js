@@ -3,7 +3,7 @@
 import { html } from '../../lib/dom.js';
 import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta } from '../tiempo.js';
-import { SD, usualDelMes } from './origen-dice.js';
+import { SD } from './origen-dice.js';
 import { conSigno, enPalabras } from './puesto-dice.js';
 import { aperturas, hasta } from './puesto-modelo.js';
 
@@ -43,16 +43,10 @@ export function puntas(arriba, abajo, alto) {
   const medio = Math.max(LETRA, Math.min(alto - LETRA, (arriba + abajo) / 2)), lejos = Math.max(LETRA / 2, Math.min((abajo - arriba) / 2, medio - LETRA / 2, alto - LETRA / 2 - medio));
   return [medio - lejos, medio + lejos];
 }
-/** Un alimento sin pronóstico dice, en su sitio, lo que costó ese mes en otros años: vacío parecía que no había cargado. Empieza por los años: «lo usual en enero», en
- *  esa columna, se leía primero como un pronóstico. */
-function suele({ r }) {
-  const u = r.indice === r.valor ? usualDelMes(r) : null;
-  return html`<span class="pue-viene pue-suele">${u && r.normal?.anos ? html`${oculto('. ')}<small>De ${r.normal.anos.join(' a ')}, en ${u.mes}: cerca de ${soles(u.valor)}</small>` : ''}</span>`;
-}
 /** Mientras se miran los días de antes, la franja no está: sale del precio de hoy. Las puntas van en soles solo si el rango es de la misma variedad que el precio. */
 function abanico(a, k, alto, cero, abre) {
   if (!abre) return html`<span class="pue-viene"></span>`;
-  if (!a.pronostico || a.cambiopuesto === null) return suele(a);
+  if (!a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene"></span>`;
   const f = franja(a, k, abre), en = (v) => cero - (a.cambiopuesto + v) * k, y = puntas(en(f.fin.arriba), en(f.fin.abajo), alto), mismo = a.r.indice === a.r.valor;
   const punta = (v, en) => html`<text x="100%" dx="6" y="${n1(en)}" dy="0.35em">${soles(a.r.valor + v)}</text>`;
   return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${n1(-cero)} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;

@@ -60,7 +60,7 @@ const enKm = ({ km, hasta }) => (!km ? '' : hasta && hasta !== km ? `del km ${km
 const enLugar = ({ entre, lugar }) => entre || (PROVINCIA[lugar] ? `en ${PROVINCIA[lugar]}` : '');
 const unCierre = (c) => [...(c.hasta ? [enLugar(c), enKm(c)] : [enKm(c), enLugar(c)]), `desde el ${fechaCorta(c.desde)}`].filter(Boolean).join(', ');
 /** «el 13 %»; lo que no llega a uno no se escribe como cero. */
-const elPorciento = (v) => (v < 1 ? 'menos del 1\u00a0%' : `el ${Math.round(v)}\u00a0%`);
+export const elPorciento = (v) => (v < 1 ? 'menos del 1\u00a0%' : `el ${Math.round(v)}\u00a0%`);
 /** «y con 3 tramos de paso restringido»: por horas, un carril o un desvío. No es un corte, y callarlo haría ver libre la otra ruta. */
 function aMedias(origenes) {
   const n = Math.max(0, ...origenes.map((o) => o.desvioRestringido ?? 0));
@@ -79,7 +79,7 @@ const PEGADA = 1.5;
 const NOMBRADOS = 3;
 const losQue = (l, n) => (l.length <= n + 1 ? lista(l) : lista([...l.slice(0, n), `${l.length - n} provincias más`]));
 /** «Arequipa mandó el 85 % de la cebolla que llegó a Lima en las últimas cuatro semanas»: quién es, cuánto pesa y de cuándo es la cuenta. */
-function deQuien({ parte, nombres, deAhora }, alimento, viejo) {
+export function deQuien({ parte, nombres, deAhora }, alimento, viejo) {
   const uno = nombres.length === 1, [, en] = FRACCIONES.find(([v]) => Math.abs(v - parte) <= PEGADA) ?? [], cuanto = `${en ? `${en} toneladas` : elPorciento(parte)} de ${conArticulo(alimento)}`.replace('de el ', 'del ');
   const hace = deAhora ? `${uno ? 'mandó' : 'mandaron'} ${cuanto} que llegó a Lima en las ${viejo ? `cuatro semanas al ${fechaCorta(viejo)}` : 'últimas cuatro semanas'}` : `${uno ? 'suele' : 'suelen'} mandar ${cuanto} que llega a Lima en esta época`;
   return `${losQue(nombres, NOMBRADOS)} ${hace}`;

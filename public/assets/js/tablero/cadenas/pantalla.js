@@ -5,17 +5,19 @@ import { revisaMapa } from '../publico/alimentos-documento.js';
 import { pide } from '../publico/dengue-geo.js';
 import { pintor } from '../redibujo.js';
 import { diaLima, fechaCorta } from '../tiempo.js';
-import { alimentos as losDeLaChacra, alMes, aQuieto as mesQuieto, elegido as enLaChacra, enElOrigen as calorEnLaChacra, momento as mesDeLaChacra, pagina as paginaDeLaChacra, QUIETO as MES_DE_HOY } from './chacra.js';
+import { alimentos as losDeLaChacra, alMes, aQuieto as mesQuieto, conCalor, elegido as enLaChacra, enElOrigen as calorEnLaChacra, momento as mesDeLaChacra, pagina as paginaDeLaChacra, QUIETO as MES_DE_HOY } from './chacra.js';
 import { prepara as preparaChacra } from './chacra-modelo.js';
 import { mapa as mapaDeLaChacra } from './chacra-vistas.js';
 import { trae, vigila } from './datos.js';
+import { alTocar as alTocarAnos, aQuieto as anosQuietos, elegido as enLosAnos, pagina as paginaDeLaLluvia, pestana as conLluvia, QUIETO as ANOS_ENTEROS } from './lluvia.js';
+import { prepara as preparaLluvia } from './lluvia-modelo.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
 import { aviso, cierres, cortadas, GRAVE, vencido } from './origen-caminos.js';
 import { cien, enFrase, loUsual, pregunta, rango, titular } from './origen-dice.js';
 import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { alimentos as losDelViaje, alTocar as alTocarLlave, aQuieto as llavesQuietas, elegido as enElViaje, pagina as paginaDelViaje, QUIETO as LLAVES_DE_HOY, salidas } from './viaje.js';
-import { prepara as preparaViaje } from './viaje-modelo.js';
+import { elQueMas, prepara as preparaViaje } from './viaje-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
 import { aQuieto, momento as visita, MUEVE as MUEVE_VISITA, pagina as paginaDelPuesto, QUIETO as HOY_EN_EL_PUESTO } from './puesto.js';
 import { prepara as preparaPuesto } from './puesto-modelo.js';
@@ -81,8 +83,19 @@ const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}"
 const VENTANA = { 4: 'Cuatro semanas', 1: 'Una semana' };
 const VISTA = { chacra: 'En la chacra', viaje: 'En el camino', origen: 'De dónde llega', puesto: 'Del mayorista al puesto' };
 /** Las partes del camino que este documento trae, en su orden. Con una sola no se ofrece escoger. */
-const suyas = (e) => Object.keys(VISTA).filter((v) => v === 'origen' || e[v]);
-const vistas = (e) => (suyas(e).length > 1 ? html`<div class="tb-periodo" role="group" aria-label="Qué parte del camino">${suyas(e).map((v) => html`<button type="button" data-vista="${v}" aria-pressed="${String(v === e.vista)}">${VISTA[v]}</button>`)}</div>` : '');
+const suyas = (e) => Object.keys(VISTA).filter((v) => v === 'origen' || e[v] || (v === 'chacra' && e.lluvia));
+/** El calor y la lluvia son las dos de «En la chacra»: arriba hay un solo botón, y adentro se pasa de una a otra. */
+const CAMPO = { chacra: 'Calor', lluvia: 'Lluvia' };
+const suyo = (otras, v, id) => otras[v]?.l.find((f) => f.id === id);
+/** Con cuál de las dos se abre un alimento: con la lluvia si la trae, salvo que hoy tenga más calor del que le conviene. */
+export function enElCampo(otras, id, hoy = diaLima(Date.now())) {
+  const calor = suyo(otras, 'chacra', id);
+  return suyo(otras, 'lluvia', id) && !(calor && conCalor(calor, hoy)) ? 'lluvia' : 'chacra';
+}
+const clima = (e) => (Object.keys(CAMPO).every((v) => suyo(e, v, e.alimento)) ? html`<div class="tb-periodo" role="group" aria-label="Qué se mira">${Object.entries(CAMPO).map(([v, dice]) => html`<button type="button" data-clima="${v}" aria-pressed="${String(v === e.vista)}">${dice}</button>`)}</div>` : '');
+/** Los alimentos de las dos, cada uno una vez. */
+const losDelCampo = (e) => losDeLaChacra(e, diaLima(Date.now()), (e.lluvia?.l ?? []).filter((f) => !suyo(e, 'chacra', f.id)).map(conLluvia(e)));
+const vistas = (e) => (suyas(e).length > 1 ? html`<div class="tb-periodo" role="group" aria-label="Qué parte del camino">${suyas(e).map((v) => html`<button type="button" data-vista="${v}" aria-pressed="${String(v === (e.vista === 'lluvia' ? 'chacra' : e.vista))}">${VISTA[v]}</button>`)}</div>` : '');
 const mandos = (e) => html`<div class="cad-mandos">${vistas(e)}<div class="tb-periodo" role="group" aria-label="Alimento">${e.son.map(pestana(e))}</div><div class="tb-periodo" role="group" aria-label="Cuántas semanas se juntan">${VENTANAS.map((n) => html`<button type="button" data-ventana="${n}" aria-pressed="${String(n === e.n)}">${VENTANA[n]}</button>`)}</div></div>`;
 
 /** El total de Lima o el lugar elegido, con sus 26 semanas. */
@@ -121,7 +134,7 @@ function alOido(e, a, c) {
   return e.oido;
 }
 /** Del aviso al diésel de dar la vuelta, si se sabe cuánto es. */
-const alViaje = (e, a) => (e.viaje?.l.some((f) => f.id === a.id) ? html`<button type="button" class="cad-ver" data-vista="viaje">Ver cuánto más gasta un camión</button>` : '');
+const alViaje = (e, a) => (e.viaje?.l.some((f) => f.id === a.id && f.origenes.length) ? html`<button type="button" class="cad-ver" data-vista="viaje">Ver cuánto más gasta un camión</button>` : '');
 /** El aviso de las vías, si pesan: el de hoy o, con el reporte vencido, lo último que dijo. */
 function suAviso(e, a) {
   const x = a.cortes ?? a.vencidos;
@@ -144,7 +157,14 @@ function delViaje({ caja }) {
   const letra = Math.min(laLetra(), caja.clientWidth * CABE), aire = 2.5 * letra;
   return { alto: ancha() ? Math.max(20 * letra, Math.min(42 * letra, innerHeight - RESTO_DEL_VIAJE * letra)) : 3 * aire + 170, aire, ancha: ancha() };
 }
-const enLaChacraHoy = (e) => html`<div class="cad-mandos">${vistas(e)}${losDeLaChacra(e, diaLima(Date.now()))}</div>${paginaDeLaChacra(e, { quieto: sinMover() })}${papel(enLaChacra(e))}`;
+/** La lluvia: en una pantalla ancha los años se reparten lo que queda entre la noticia y el pie, que miden ``RESTO_DE_LA_LLUVIA`` letras. */
+const RESTO_DE_LA_LLUVIA = 26;
+function deLaLluvia(e) {
+  const letra = laLetra(), cuantos = enLosAnos(e).filas.length;
+  return { letra: 0.85 * letra, alto: ancha() ? Math.max(4.4 * letra, Math.min(8 * letra, (innerHeight - RESTO_DE_LA_LLUVIA * letra) / cuantos)) : 5.5 * letra };
+}
+const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover() })}${papel(enLosAnos(e))}`;
+const enLaChacraHoy = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaChacra(e, { quieto: sinMover() })}${papel(enLaChacra(e))}`;
 const enElCamino = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelViaje(e)}${salidas(e)}</div>${paginaDelViaje(e, { ...delViaje(e), quieto: sinMover() })}${papel(enElViaje(e))}`;
 const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(), quieto: sinMover() })}${papel(actual(e))}`;
 export function pagina(e) {
@@ -200,11 +220,12 @@ function escala(e) {
   $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${grueso(e) + AIRE}px` : '');
   e.caja.querySelectorAll('.cad-toma').forEach((x, i) => x.style.setProperty('min-height', `${Math.round(a.altas[i] * e.k + 4)}px`));
 }
-const PAGINA = { chacra: enLaChacraHoy, viaje: enElCamino, origen: pagina, puesto: enElPuesto };
+const PAGINA = { chacra: enLaChacraHoy, lluvia: enLaLluvia, viaje: enElCamino, origen: pagina, puesto: enElPuesto };
 /** Lo que va después de escribir la página, porque mide o porque lo llena otro. */
 const DESPUES = {
   origen: (e) => { escala(e); ponTubos(e, vista(e)); },
   chacra: (e) => { if (e.pais) { const v = mesDeLaChacra(e, diaLima(Date.now())); $('.cha-mapa', e.caja).innerHTML = String(mapaDeLaChacra(e.pais, v.m, v.puesto)); } },
+  lluvia: () => {},
   puesto: () => {},
   viaje: () => {},
 };
@@ -277,21 +298,23 @@ function empieza(e, id) {
 const direccion = (e) => `${e.alimento}${e.vista === 'origen' ? '' : `/${e.vista}`}`;
 const MUEVE = { historia: (e) => cuenta(e, 0), sigue: (e) => cuenta(e, e.paso + 1), atras: (e) => cuenta(e, Math.max(0, e.paso - 1)), fin: termina, 1: (e) => ponSemana(e, e.i + 1), '-1': (e) => ponSemana(e, e.i - 1) };
 const HACE = {
-  vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); llavesQuietas(e); empieza(e, e.alimento); e.vista = id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
+  vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
   visita: (e, que) => MUEVE_VISITA[que](e, () => pinta(e)),
+  clima: (e, id) => { mesQuieto(e); anosQuietos(e); e.vista = id; e.anota(direccion(e)); pinta(e); },
+  anos: (e) => alTocarAnos(e, () => pinta(e)),
   mes: (e, que) => alMes(e, que, () => pinta(e)),
   junta: (e, que) => alTocarLlave(e, que, () => pinta(e)),
   llave: (e, que) => alTocarLlave(e, que, () => pinta(e), { quieto: sinMover() }),
   salida: (e, id) => { llavesQuietas(e); e.llaves = { ...e.llaves, origen: id }; pinta(e); },
   lugar: (e, id) => { e.mes = { ...e.mes, lugar: id }; pinta(e); },
-  alimento: (e, id) => { para(e); mesQuieto(e); llavesQuietas(e); empieza(e, id); e.anota(direccion(e)); pinta(e); },
+  alimento: (e, id) => { e.escogio = true; para(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); empieza(e, id); if (e.vista in CAMPO) e.vista = enElCampo(e, id); e.anota(direccion(e)); pinta(e); },
   ventana: (e, n) => { para(e); e.n = Number(n); empieza(e, e.alimento); pinta(e); },
   toma: (e, id) => { const a = actual(e); if (id.length === 2) abre(a, a.abierta === id || e.puesta !== id ? '' : id); e.puesta = id; pinta(e); },
   sitio: (e, id) => HACE.toma(e, id),
   mueve: (e, que) => MUEVE[que](e),
 };
 function alTocar(e, ev) {
-  const el = ev.target.closest('[data-vista], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
+  const el = ev.target.closest('[data-vista], [data-clima], [data-anos], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
   if (!el || el.getAttribute('aria-disabled') === 'true') return;
   const [que, valor] = Object.entries(el.dataset)[0];
   HACE[que](e, valor);
@@ -323,21 +346,27 @@ function suSemana(antes, a, { i, n }) {
 /** «Todo» ('') es una elección. Un lugar que ya no está, no. */
 const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].includes(puesta);
 /** Las otras vistas del mismo documento, y de dónde salen el diésel y las vías. */
-const lasOtras = (doc, son, ahora) => ({
-  chacra: preparaChacra(doc, son), viaje: preparaViaje(son), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)),
-  fuentes: { diesel: doc.nodos.find((n) => n.id === 'diesel')?.fuente, vias: son[0]?.vias },
-});
+function lasOtras(doc, son, ahora) {
+  const diesel = doc.nodos.find((n) => n.id === 'diesel');
+  return {
+    chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)),
+    fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias },
+  };
+}
 /** Una vista que este documento ya no trae (se abrió la vía, se acabó el calor) lleva a la de los orígenes. */
-const laQueHay = (vista = 'origen', otras) => (vista in otras && !otras[vista] ? 'origen' : vista);
+function laQueHay(vista = 'origen', otras, id) {
+  if (vista in CAMPO && !suyo(otras, vista, id)) return otras.chacra || suyo(otras, 'lluvia', id) ? enElCampo(otras, id) : 'origen';
+  return vista in otras && !otras[vista] ? 'origen' : vista;
+}
 /** El estado con otro documento, o con el mismo un rato después: lo que se estaba mirando no se mueve. */
 export function conDocumento(e, doc, ahora = Date.now()) {
   const elDe = (l) => l?.find((a) => a.id === e.alimento), antes = elDe(e.son), son = doc.origenes.map((o) => prepara(doc, o, ahora)), a = elDe(son) ?? son[0];
   if (antes?.abierta) abre(a, antes.abierta);
   const otras = lasOtras(doc, son, ahora);
-  return Object.assign(e, { son, ...otras, vista: laQueHay(e.vista, otras), va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, llaves: LLAVES_DE_HOY, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
+  return Object.assign(e, { son, ...otras, vista: laQueHay(e.vista, otras, a.id), va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, llaves: LLAVES_DE_HOY, anos: ANOS_ENTEROS, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
 }
 /** Nadie está mirando otra fecha ni se está contando nada: se puede cambiar el documento. */
-const LIBRE = { origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, viaje: (e) => e.llaves === LLAVES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };
+const LIBRE = { origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, lluvia: (e) => !e.anos.corre, viaje: (e) => e.llaves === LLAVES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };
 /** Cambió el ancho: los tubos del origen se vuelven a medir; las otras vistas se estiran solas, y solo cambian al pasar de teléfono a pantalla ancha o con otra letra. */
 function alMedir(e) {
   if (!e.caja.isConnected || e.meta !== null) return;
@@ -350,7 +379,7 @@ export async function montar(caja, { resto = '', anota = () => {} } = {}) {
   const doc = await trae();
   if (!caja.isConnected) return;
   const [alimento, vista = 'origen'] = resto.split('/');
-  const e = conDocumento({ caja, anota, alimento, vista: vista in VISTA ? vista : 'origen', n: VENTANAS[0], meta: null, oido: '', pintor: pintor(caja), pais: null, k: 0 }, doc);
+  const e = conDocumento({ caja, anota, alimento, escogio: Boolean(alimento), vista: vista in PAGINA ? vista : 'origen', n: VENTANAS[0], meta: null, oido: '', pintor: pintor(caja), pais: null, k: 0 }, doc);
   pinta(e);
   caja.addEventListener('click', (ev) => alTocar(e, ev));
   caja.addEventListener('input', ({ target }) => { if (target.name === 'semana') { e.paso = -1; ponSemana(e, Number(target.value)); } });

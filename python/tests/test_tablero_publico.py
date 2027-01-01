@@ -84,6 +84,20 @@ def rama_con_viaje(route):
     return route.fulfill(json=d)
 
 
+def rama_con_lluvia(route):
+    """El mismo documento con los años de lluvia de ejemplo. El de la copia puede no traerlos."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    nada, fuente = [None] * 12, {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}
+    anio = lambda ano, mm: {"ano": ano, "lluvia": [2, 5, mm, 0, 0, 0, *[0] * 8], "semanas": [mm], "cosecha": [20] * 7 + [12, 10, 15, 18, 20], "usual": [20] * 12}  # noqa: E731
+    ahora = {"ano": 2027, "lluvia": [200, 390, *nada], "semanas": [], "suma": 0, "completa": False, "cosecha": nada, "usual": [20] * 12, "hasta": d["datosHasta"], "apuesta": None}
+    d["repeticiones"] = [{
+        "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", "firma": "Ejemplo", "hecha": "2027-01-01", "lugar": "2006", "nombre": "Sullana", "zona": "Piura", "umbral": 400,
+        "frase": "Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.",
+        "mesesDeLluvia": [1, 4], "anos": [anio(2008, 500), anio(2012, 600), anio(2017, 800), anio(2023, 450)], "secos": {"anos": 16, "semanas": [300] * 18}, "ahora": ahora,
+        "fuenteLluvia": fuente, "fuenteCosecha": fuente}]
+    return route.fulfill(json=d)
+
+
 def rama_de_alimentos(route):
     """``/data/alimentos/*.json`` como lo da ``functions/_lib/alimentos-datos.js`` cuando la rama responde: el servidor de estas pruebas no corre
     funciones. Solo los archivos que esa función sirve, y cada uno con el formato que ella exige; otro nombre es un 404."""
@@ -273,6 +287,21 @@ def test_la_vista_del_viaje_cumple_la_misma_vara(abre):
     page.keyboard.press("Enter")
     assert "63 % más en diésel: por el camino largo" in lee()
     assert page.locator("button[data-llave=diesel]").get_attribute("aria-pressed") == "false"
+    page.evaluate("location.hash = '#/publico/cadenas'")
+    page.get_by_role("button", name="De dónde llega", pressed=True).wait_for()
+    page.get_by_role("button", name="En el camino").click()
+    assert "un camión de Arequipa a Lima" in lee() and "#/publico/cadenas/cebolla/viaje" in page.url  # nadie escogió alimento: el que más pesa
+
+
+@pytest.mark.browser
+def test_la_lluvia_y_el_limon_cumplen_la_misma_vara(abre):
+    """Los cuatro años, uno debajo del otro: se abre desde «En la chacra», y de la lluvia se pasa al calor si el limón también lo trae."""
+    assert revisa(abre, "cadenas/limon/lluvia", ids=None, rama=rama_con_lluvia) == []
+    page, _, _ = abre("#/publico/cadenas/limon", ids=None, rama=rama_con_lluvia)
+    page.get_by_role("button", name="En la chacra").click()
+    page.locator(".llu-maquina").wait_for()
+    assert "pasó las cuatro veces desde 2007" in page.locator(".cad-dice").inner_text().replace("\u00a0", " ")
+    assert page.locator(".llu-dibujo").count() == 5
 
 
 @pytest.mark.browser
