@@ -29,6 +29,7 @@ from typing import Callable, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso import disco  # noqa: E402
+from enso.nombre import UA  # noqa: E402
 from enso.tormentas.intentos import Basta, Intentos  # noqa: E402
 from tools import equipo, tormentas_equipo  # noqa: E402
 
@@ -224,7 +225,7 @@ def una_vuelta(deposito: Deposito, raiz: Path, ahora: datetime, calcula: Callabl
 def main() -> int:
     import httpx
     empezo, clave = time.monotonic(), os.environ.get(tormentas_equipo.SECRETO, "").strip()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as carpeta, httpx.Client(timeout=60, headers={"User-Agent": tormentas_equipo.UA}) as cliente:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as carpeta, httpx.Client(timeout=60, headers={"User-Agent": UA}) as cliente:
         raiz = Path(carpeta) / "tormentas"
         raiz.mkdir()
         fallas = una_vuelta(Deposito(cliente, os.environ["ENSO_CUBETA"]), raiz, datetime.now(timezone.utc),

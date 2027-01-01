@@ -92,6 +92,9 @@ La cierra sola la siguiente corrida que termina bien y sin motivos.
 | Aviso `den-borrado` de un departamento o una provincia | Abra la sala y elija ese departamento. Si no sale, o sus casos son muchos menos que hace unos días, la fuente lo perdió: avise al CDC, y diga a quien use la lista que ese lugar no está. **En las primeras semanas de enero** la sala empieza de cero y esa comparación no vale: si no trae ningún caso, haga lo mismo; si trae algunos, puede ser que solo tarde en notificar, y conviene esperar la lectura de la semana siguiente. Si para entonces el aviso sigue, avise al CDC. Saldrá alguno sin que le falte nada: con la historia desde 2019, de ninguno a cuatro lugares cada enero, y quizá más en la primera lectura. El aviso sale hasta que vuelva la mitad de los casos que traía en esas semanas, 84 días a lo más. Si pasan en las primeras semanas de enero y el año cerrado sí tiene sus casos, sale otra vez con fecha nueva, aunque ya se hubiera anotado: anótelo con esa fecha. En las primeras semanas del año, el aviso compara con lo que se esperaba por diciembre y por los demás departamentos: un lugar puede traer lo mismo que en diciembre y salir, porque en los demás hay muchos más. Si de verdad ya no tiene, anote su código y **la fecha que da el aviso** («desde el corte del…»), no la de hoy, en `comprobados.json`, en la raíz de la rama `data-dengue`; si no existe, créelo: `{"20": "2027-01-14"}`, o `{"20": "2027-01-14", "2401": "2027-01-15"}` si son dos. El código es el del **ubigeo del INEI**, no el del RENIEC, que numera distinto: Piura es 20, Puno 21 y Tumbes 24. Un departamento son los dos primeros dígitos y cubre a sus provincias; una provincia, los cuatro. Antes de guardar, mire en Actions que `tablero-dengue.yml` no esté corriendo: si la rama cambia mientras corre, esa corrida no puede guardar. El aviso se va en la corrida siguiente. En su registro, `den-comprobado` dice a qué lugar corresponde cada marca y si calla algo, o qué fecha le tocaba, y `den-comprobados-ilegible`, qué está mal escrito. Si el lugar vuelve y se pierde otra vez, el aviso sale de nuevo |
 | Aviso `den-corte-repetido` | La sala cambia la fecha todos los días y no los casos: dejó de actualizarse. A los siete días abre la incidencia. Avise al CDC; no hay nada que corregir aquí |
 | Aviso `den-pais-salta` | Abra la [sala del CDC](https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue) y compare las dos semanas que dice con la sala semanal o con las noticias del MINSA. Si la fuente suma casos de semanas anteriores o le falta una parte del país, avise al CDC y no use el orden de la lista. En enero puede ser solo el atraso de los feriados: si en los cortes siguientes a esas semanas les siguen llegando casos, espere. Si el salto es de verdad, no hay nada que hacer: el aviso se va en cuatro semanas |
+| Aviso `den-proyeccion-fuera` | La proyección de casos del país falló su rango más de lo previsto. No la use para planificar. Rehaga la prueba con la temporada en curso ([cómo](tablero/dengue.md#reajustar-el-modelo)); si la regla ya no pasa, el archivo sale con `publica: false` y el sitio dice que no hay proyección |
+| Aviso `den-proyeccion-vieja` | La prueba tiene más de 400 días. Rehágala junto con el modelo ([cómo](tablero/dengue.md#reajustar-el-modelo)) |
+| Aviso `den-sin-proyeccion` | Dice qué falta. Si a la sala le falta una semana cerrada, mire en la [sala del CDC](https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue) si también falta ahí: si es así, espere el corte siguiente. Si faltan los casos de un lugar, siga lo que dice `den-borrado`. La lista de distritos sale igual |
 | Aviso `den-doble` | Abra la sala, elija ese departamento, o el de esa provincia, y sume a mano dos o tres distritos con otra fuente: el boletín de la región o la sala semanal. Si está contado dos veces, sus distritos salen más arriba de lo que les toca: avise al CDC y no use su lugar en la lista. El aviso se va cuando la fuente lo corrija |
 | Aviso `den-cambio-grande` | El CDC rehízo sus cifras y ya se usan. Mire si el cambio tiene sentido; el aviso dura siete días |
 | Aviso `den-anio-sin-cerrar` | En una computadora, desde `python/`, instale `requirements-dengue.txt`, corra `python -m tools.dengue_fuentes cierre --archivo <copia de data-dengue>` y suba el resultado a la rama. Si el Observatorio cambió de forma, se corrige en `python/tools/dengue_fuentes.py`; después, borre `cierre-rechazado.json` de la copia, o el programa no volverá a pedir la misma edición. En la nota dice por qué se rechazó. Si dice que no cuadra con lo guardado (otro total, otros distritos, un departamento que falta) y al comparar a mano el que está mal es el archivo, borre también `casos/AAAA.json` de la copia y corra otra vez el mismo comando: sin nada con qué compararlo, el Observatorio entra tal como viene |
@@ -241,7 +244,7 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 
 | Código | Significado | Qué hacer |
 |---|---|---|
-| `unreachable` | La fuente no respondió por ningún canal | Normalmente es temporal; si dura más de unos días, revisar si cambió la URL |
+| `unreachable` | La fuente no respondió por ningún canal. El mensaje termina con la causa y a quién le toca | Hacer lo que dice esa última frase ([cuando una fuente no responde](#cuando-una-fuente-no-responde)). Una falla de su servidor suele ser temporal |
 | `archive-channel` | Se usó la copia del Internet Archive | Nada, salvo que sea permanente |
 | `relay-stale` | La última copia del recolector desde el Perú y su último latido tienen más de 36 h: el equipo no está corriendo | Pedir en el equipo del recolector que ejecuten VERIFICAR y envíen el informe ([servidor-peru](servidor-peru.md#si-algo-falla)) |
 | `relay-sources-down` | El recolector sigue subiendo su latido, pero hace más de 36 h que ninguna fuente peruana le responde | Nada en el equipo: son las instituciones. `heartbeat.json` en `data-peru` dice qué respondió cada una |
@@ -484,6 +487,33 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 `notas` guarda lo normal de esta red: `dos_aparatos` (días que no se pudieron atribuir a uno de los dos de un sitio),
 `varios_codigos` (más de dos en un sitio) y los cuatro de códigos y sumas cuando son pocos, hasta el 2 % de la red. Un
 pluviómetro con otro código en un lugar conocido, o que se mudó, espera en `espera.csv` y entra solo la tercera noche.
+
+## Cuando una fuente no responde
+
+Un rechazo se diagnostica antes de cambiar de fuente. El 30 de diciembre de 2026 se dio por cerrada a OSINERGMIN con un solo 403: el pedido
+llevaba el nombre de fábrica de una herramienta, y con el nuestro la página respondió 200 desde GitHub y desde el Perú. La regla está en
+`AGENT.md` («When a source refuses us»).
+
+**Dónde mirar.** [`registry/RUTAS.md`](../registry/RUTAS.md) lista las fuentes que no responden en todas partes: su causa, la ruta que se
+usa, el último día que respondió bien y a quién le toca. Se escribe sola con cada medición. La misma causa va al final del aviso
+`unreachable`, en el registro de la corrida del Tablero y en `failures` del latido del recolector del Perú.
+
+| Causa | Qué se midió | Qué hacer |
+|---|---|---|
+| Solo responde en el Perú (`fuera-del-peru`) | La rechazan fuera del Perú, o un servidor peruano no contesta ahí, y responde en el Perú | La lee el recolector del Perú: nada, si está en su lista |
+| No acepta nuestro programa (`nombre-del-programa`) | Rechaza nuestro nombre en los dos lugares | No insistir ni cambiar de nombre. Buscar otra fuente oficial con la misma medida o pedir acceso |
+| Pide una autorización que no tenemos (`pide-autorizacion`) | 401, 407 o un texto que dice que no está autorizado | Pedir acceso a la institución |
+| Pide comprobar que no somos un robot (`comprobacion-de-robots`) | Muestra una comprobación, también con un 200 | No pasarla. Bajar el dato a mano o usar otra fuente oficial |
+| Su servidor falló (`falla`) | Error de su servidor, plazo vencido o conexión cortada | Esperar la corrida siguiente. Si sigue tres días, abrir la fuente |
+| Respondió otra cosa (`cambio-de-formato`) | Respondió, y no era el dato | Abrir la fuente y ajustar el lector |
+| Su dirección ya no existe (`direccion-equivocada`) | 404, 410 o un nombre que ya no existe | Buscar la dirección nueva en la página de la institución |
+| Falta saber por qué (`sin-diagnostico`) | Solo se midió desde un lugar, o los dos no coinciden | Volver a medirla desde los dos antes de darla por perdida |
+
+**Agregar una que rechazó.** Si no está en el registro, va en `registry/candidatas.json` con la ruta que se usa en su lugar, el respaldo y la
+evidencia: desde dónde se pidió, con qué nombre y qué día. Con `"sonda": true` se mide sola: cada semana desde GitHub y cada noche desde el Perú.
+
+**Medir ahora.** Actions → `probe-sources` → Run workflow mide desde GitHub. La medición queda en la corrida, en el archivo `medicion`, aunque las
+pruebas fallen o se corten. Desde el Perú mide el recolector en su corrida de la noche.
 
 ## Recuperación
 

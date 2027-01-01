@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Deja las lecturas del Tablero corriendo en Google Cloud cada 15 minutos (docs/tablero/nube.md).
 #
-#   bash nube/tablero/instala.sh            instala, o actualiza lo ya instalado; se puede repetir si algo falla a la mitad
+#   bash nube/tablero/instala.sh --nuevo    la primera vez: crea el proyecto e instala
+#   bash nube/tablero/instala.sh            actualiza lo ya instalado, o sigue si algo falló a la mitad; no crea otro proyecto
 #   bash nube/tablero/instala.sh --clave    lo mismo, y hace una clave nueva para Cloudflare
 #   bash nube/tablero/instala.sh --estado   cómo le fue en las últimas vueltas
 #   bash nube/tablero/instala.sh --quitar   borra el proyecto entero, con su memoria (Google lo guarda 30 días)
@@ -106,7 +107,7 @@ ultimas() {
 }
 
 instala() {
-  prepara_proyecto
+  prepara_proyecto "$@"
   pone_cuentas
   pone_memoria
   pone_clave "$@"
@@ -123,6 +124,7 @@ instala() {
 
 case "${1:-}" in
   '') instala ;;
+  --nuevo) instala nuevo ;;
   --clave) instala otra ;;
   --estado) usa_instalado; ultimas ;;
   --quitar) quita ;;
