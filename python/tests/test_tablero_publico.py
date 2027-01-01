@@ -105,7 +105,7 @@ def rama_con_alza(route):
     ultimo = date.fromisoformat(next(n for n in d["nodos"] if n["id"] == "precio-limon")["reciente"]["fecha"])
     d["avisos"] = [{
         "id": "alza-limon", "clase": "alza", "alimento": "limon", "nodo": "precio-limon", "evidencia": "cuenta", "firma": "Ejemplo",
-        "frase": "En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.",
+        "frase": "En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, había bajado en 2 y había subido en 2.",
         "salto": {"fecha": f"{ultimo - timedelta(days=1)}", "veces": 3.7}, "ahora": {"fecha": f"{ultimo}", "veces": 3.7}, "desde": f"{ultimo}", "hasta": f"{ultimo + timedelta(days=7)}",
         "despues": {"baja": [5, 4, 6], "sube": [2, 1, 3]}, "cualquiera": {"baja": 2, "sube": 2},
         "cuenta": {"casos": 142, "verduras": 31, "desde": "2019-01-01", "hasta": "2025-10-31", "hecha": "2027-01-01"}}]
@@ -132,10 +132,10 @@ def _junta(c):
 
 
 def _con_tres(l):
-    """``casos`` de un límite: dos siembras por provincia si se sabe cuánto se pierde; si no, tres meses."""
-    hasta, comun = date.fromisoformat(l["hasta"]), {"nombres": ["usual", "1998", "1983"], "firma": "Ejemplo", "fuente": l["fuente"]}
+    """``casos`` de un límite: dos siembras por provincia si se sabe cuánto se pierde; si no, tres meses, ninguno de verano."""
+    hasta, comun = date.fromisoformat(l["hasta"]), {"nombres": ["usual", "1998", "1983"], "evidencia": "cuenta", "firma": "Ejemplo", "fuente": l["fuente"]}
     if l["pierde"] is None:
-        meses = [_mes(hasta, n) for n in (1, 2, 3)]
+        meses = [m for m in (_mes(hasta, n) for n in range(1, 13)) if m[5:] >= "04"][:3]
         suyo = {"valores": [{"mes": m, "da": [l["limite"] - 2, l["limite"] + 1.5, l["limite"] + 3]} for m in meses], "pasa": [[], meses, meses]}
         return {**comun, "meses": [{"lugar": x["lugar"], "nombre": x["nombre"], **suyo} for x in l["lugares"]]}
     todas = [_siembra(x, l["limite"], hasta, n, 20) for x in l["lugares"] for n in (0, 1)]
@@ -370,6 +370,37 @@ def test_el_alza_de_golpe_se_abre_desde_el_precio(abre):
     assert caja["y"] + caja["height"] < 845  # el navegador la sube en píxeles enteros
 
 
+def rama_con_suele(route):
+    """El documento de hoy, con hasta dónde es ordinario cada precio si no lo trae: sin eso «Todo el camino» no se ofrece."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    for n in d["nodos"]:
+        if n["grupo"] in ("precio", "consumo"):
+            n["suele"] = n.get("suele") or [0.7, 1.6]
+    route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
+
+
+@pytest.mark.browser
+def test_todo_el_camino_abre_la_ruta(abre):
+    """La pantalla que abre: los cinco tubos, las semanas y a dónde lleva cada estación. Su dirección es la de la subpestaña, sin nada más."""
+    assert revisa(abre, "cadenas", ids=None, rama=rama_con_suele) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.locator(".tod-fila[role=group]").count() == 5
+    assert page.locator(".tod-e").count() == 25
+    barra = page.get_by_role("slider", name="Semana")
+    barra.evaluate("(x) => { x.value = 2; x.dispatchEvent(new Event('input', { bubbles: true })); }")
+    assert "Semana al" in page.locator(".cad-semana").inner_text()
+    page.locator("[data-pico]").last.click()
+    assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
+    page.locator('[data-estacion="papa:mayor"]').click()
+    page.locator(".pue-panel, .cad-panel").first.wait_for()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa/puesto"
+    page.get_by_role("button", name="Todo el camino").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas"
+    page.locator('[data-estacion="limon:llego"]').click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
+
+
 @pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     """Los tres calores de lo que se siembra: se abre desde «En la chacra», se pasa de uno a otro, y otro alimento se abre en la misma vista."""
@@ -377,11 +408,11 @@ def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     assert revisa(abre, "cadenas/tomate/proximos", ids=None, rama=rama_con_casos) == []
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
-    assert "Con noches como las de 1983" in page.locator(".cad-respuesta").inner_text()
-    assert "de 8 a 26 % menos" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert "como cada año con noches como las de 1998, y de 8 a 26 % menos con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert "Con noches como las de 1983" in page.locator(".cad-segunda").inner_text()
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
     page.get_by_role("button", name="Como en 1998").click()
-    assert "Con noches como las de 1998" in page.locator(".cad-respuesta").inner_text()
+    assert "Con noches como las de 1998" in page.locator(".cad-segunda").inner_text()
     page.get_by_role("button", name="Tomate").click()
     assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
     assert page.locator(".cas-calendario tbody tr").count() == 9

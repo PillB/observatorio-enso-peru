@@ -71,6 +71,7 @@ cada alimento en épocas tranquilas (`origenes.CALMA`, 28 de junio de 2026): se 
 * **El archivo de Provías** solo responde desde el Perú: se baja una vez, para la historia. Nada programado lo pide.
 * **Llamar causa a un vínculo nuevo.** Las pruebas corren solas; la palabra `efecto` pide además una revisión hecha por quien no lo midió.
 * **Un nombre nuevo en la fuente** (una variedad, una provincia) se detiene y se decide.
+* **Cuándo terminó la emergencia.** Cuánto suele moverse lo que llega se mide con semanas hasta el 28 de junio de 2026 (`CALMA`, en `origenes.py`): con los meses de la emergencia adentro, lo raro deja de verse. Cuando termine, se decide desde qué semana vuelve a contar. Mientras nadie lo decida la página sigue bien, con una vara que no aprende.
 
 ## Lo que se paga
 

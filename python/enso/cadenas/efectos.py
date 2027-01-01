@@ -155,7 +155,7 @@ def quieto(r: Rango, efecto: float) -> Optional[bool]:
     return abs(r.valor) < abs(efecto) / 3 if se_veria or not r.li95 <= 0 <= r.ls95 else None
 
 
-def _todos(pasan: Sequence[Optional[bool]]) -> Optional[bool]:
+def todos(pasan: Sequence[Optional[bool]]) -> Optional[bool]:
     """Uno que falla hace fallar; si ninguno falla y alguno no dice nada, o no hay ninguno, no dice nada."""
     return False if False in pasan else None if None in pasan or not pasan else True
 
@@ -198,10 +198,10 @@ def _pruebas(e: Encargo, c: _Cuenta) -> tuple[Prueba, ...]:
     return (
         Prueba("E1", f"{n} episodios separados por 4 semanas o más", n >= EPISODIOS_EFECTO),
         Prueba("E2", f"antes de la causa: {_dice(c.previas)} en promedio; {len(c.sobresalen)} semanas sobresalen", False if c.sobresalen else quieto(c.previas, c.cifra.valor)),
-        Prueba("E3", f"lo que no debe moverse: {placebos}", _todos([quieto(r, c.cifra.valor) for r in c.placebos.values()])),
+        Prueba("E3", f"lo que no debe moverse: {placebos}", todos([quieto(r, c.cifra.valor) for r in c.placebos.values()])),
         Prueba("E4", f"con la causa de otras campañas sale algo así {100 * c.p_azar:.1f} de cada 100 veces", c.p_azar < 0.05),
         Prueba("E5", f"al quitar cada episodio, año y lugar queda entre {extremos[0]:.2f} y {extremos[-1]:.2f}", not se_apoya_en_uno(c.cifra.valor, c.sin_uno)),
-        Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in c.otros.items()), _todos([coincide(r, c.cifra.valor) for r in c.otros.values()])),
+        Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in c.otros.items()), todos([coincide(r, c.cifra.valor) for r in c.otros.values()])),
         Prueba("E7", f"una causa escondida tendría que explicar {100 * confusor(c.principal, n):.0f} % de lo que queda sin explicar en las dos", None),
     )
 

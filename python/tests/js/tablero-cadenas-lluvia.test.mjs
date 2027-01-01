@@ -62,7 +62,10 @@ test('el titular cuenta lo que ya pasó, con las veces que dice la frase firmada
 });
 
 test('antes de enero se dice lo que cayó y que la suma no ha empezado, sin que 590 mm se lean como que pasó los 400', () => {
-  assert.equal(dice.esteAnio(con()), 'En noviembre y diciembre de 2026 cayeron 590 mm en Sullana. No entran en los 400, que se cuentan de enero a abril. En los cuatro años de arriba, esos dos meses dieron 15 mm o menos.');
+  const SOLO = 'En noviembre y diciembre de 2026 cayeron 590 mm en Sullana. No entran en los 400, que se cuentan de enero a abril.', frase = 'Desde 1998, esos dos meses no habían pasado de 30 mm.';
+  assert.equal(dice.esteAnio(con()), SOLO);
+  assert.equal(dice.esteAnio(con({ antes: { desde: 1998, mayor: 27, frase } })), `${SOLO} ${frase}`);
+  assert.equal(dice.esteAnio(con({ antes: { desde: 1998, mayor: 593, frase: null } })), SOLO); // ya no es cierta
   assert.equal(pasoLaRaya(con()), false);
   assert.match(sinMarcas(pagina(estado(), M)), /2027 se cuenta desde enero/);
   const alPie = (x) => sinMarcas(String(pagina(estado(x), M)).match(/<p class="cad-viene".*?<\/p>/s)[0]);
@@ -167,7 +170,7 @@ test('el mismo botón cuenta y para; al parar queda entero, y quien no ve la pan
   const e = estado(), pinta = () => { vistas.push(String(pagina(e, M))); }, vistas = []; let sigue; const reloj = (f) => { sigue = f; };
   pinta(); alTocar(e, pinta, reloj); sigue(1000); sigue(2000);
   assert.deepEqual([e.anos.corre, Math.round(e.anos.k * 100) / 100], [true, 3.04]); assert.match(vistas.at(-1), />Parar</);
-  const oye = (h) => h.match(/role="status"[^>]*>([^<]*)</)?.[1]; assert.match(oye(vistas[0]), /^Meses después hubo menos limón: pasó las cuatro veces.*2008: 500 mm.*No entran en los 400, .*15 mm o menos\.$/); assert.equal(new Set(vistas.map(oye)).size, 1);
+  const oye = (h) => h.match(/role="status"[^>]*>([^<]*)</)?.[1]; assert.match(oye(vistas[0]), /^Meses después hubo menos limón: pasó las cuatro veces.*2008: 500 mm.*No entran en los 400, .*de enero a abril\.$/); assert.equal(new Set(vistas.map(oye)).size, 1);
   alTocar(e, pinta, reloj); assert.equal(e.anos, QUIETO); const antes = vistas.length; sigue(3000); assert.equal(vistas.length, antes); // el cuadro que quedó pedido no pinta
   alTocar(e, pinta, reloj); sigue(5000); sigue(9700); assert.equal(e.anos, QUIETO); assert.match(vistas.at(-1), /Ver los años mes a mes/);
   assert.doesNotMatch(String(pagina(estado(), { ...M, quieto: true })), /data-anos/);

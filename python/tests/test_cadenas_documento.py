@@ -546,6 +546,7 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
     def con(pronosticos, limites):
         return {"datosHasta": "2026-12-27", "pronosticos": [{"semanas": [{"fecha": "2026-12-06"}, {"fecha": f}]} for f in pronosticos], "limites": [{"hasta": f} for f in limites]}
     assert d.vigente(con(["2026-12-27", "2027-01-03"], ["2026-12-13", "2026-12-12", "2026-12-27", None])) == con(["2027-01-03"], ["2026-12-13", "2026-12-27", None])
+    assert d.vigente({**con([], []), "sustitutos": [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})["sustitutos"] == [{"hasta": "2026-12-13"}]
 
 
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):

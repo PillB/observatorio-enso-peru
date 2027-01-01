@@ -86,7 +86,7 @@ const DICE = {
  *  «llega», al lado del precio, se leía que era el precio. */
 const LARGA = 8;
 const vanAsi = ({ cambio, seguidas: { n, va, todas } }) => (n >= LARGA && va * cambio > SIEMPRE ? ` Hace ${n} semanas${todas ? ' o más' : ''} que llega ${va > 0 ? 'más' : 'menos'} que lo usual.` : '');
-/** Contra qué es raro: «En épocas tranquilas llega hasta 9 % más.» Va solo si el cambio, como se escribe, se sale de ahí; si no, el titular ya dice «dentro de lo
+/** Contra qué es raro: «En épocas tranquilas llega hasta 9 % más.» Con «Llegó lo de siempre» no va: diría lo contrario. Y va solo si el cambio, como se escribe, se sale de ahí; si no, el titular ya dice «dentro de lo
  *  ordinario». */
 function enCalma({ suele, cambio }) {
   const c = Math.round(cambio);
@@ -97,8 +97,8 @@ function enCalma({ suele, cambio }) {
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
 /** La respuesta en tres partes: el titular, su cifra y la cuenta. ``fecha``: el domingo en que termina lo que se mira. */
 export function respuesta(c, fecha) {
-  const [grande, cifra, cuenta] = DICE[caso(c)](c);
-  return [grande, cifra, `${cuenta}${vanAsi(c)}${enCalma(c)}${conFeriado(c, fecha)}`.trim()];
+  const cual = caso(c), [grande, cifra, cuenta] = DICE[cual](c);
+  return [grande, cifra, `${cuenta}${vanAsi(c)}${cual === 'igual' ? '' : enCalma(c)}${conFeriado(c, fecha)}`.trim()];
 }
 
 const EPOCA = ' en esta época';
