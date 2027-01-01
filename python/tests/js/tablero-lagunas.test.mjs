@@ -21,8 +21,10 @@ test('la fila nombra primero las del color más alto y después las de uno menor
   assert.equal(filas(LAZO, ...VERDES).find((x) => x.id === 'rios').lista.length, 0);
 });
 
-test('se nombra en su tarjeta desde amarillo, y en verde no', () => {
-  assert.deepEqual(huaicos(GANG, ...VERDES).mas.map((x) => [x.titulo, x.rango]), [['Lagunas glaciares', 1]]);
+test('su tarjeta la nombra solo en rojo; antes, está en su fila, en el mapa y en la ventana', () => {
+  assert.deepEqual(huaicos(GANG, ...VERDES).mas, []);
+  assert.deepEqual([huaicos(GANG, ...VERDES).filas.some((f) => f.id === 'lagunas'), fila(GANG, ...VERDES).chip], [true, 'r1']);
+  assert.deepEqual(huaicos({ ...LAZO, valor: 3, nivel: { ...LAZO.nivel, rango: 3 } }, ...VERDES).mas.map((x) => [x.titulo, x.rango]), [['Lagunas glaciares', 3]]);
   assert.deepEqual(huaicos(...VERDES).mas, []);
 });
 

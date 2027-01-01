@@ -20,7 +20,7 @@ function ritmo(x, ahora, antes, plazo, contra) {
   if (!(antes >= MINIMO)) return { signo: '', grado: '', dice: 'sin color: antes hubo muy pocos o no se sabe' };
   const delta = Math.round(100 * (ahora - antes) / antes), tono = delta > 0 ? 'peor' : delta < 0 ? 'mejor' : 'igual';
   const { grado, dice } = gradoDe({ ...x, cambio: { delta, unidad: ' %', plazo } }, tono);
-  return { signo: { peor: '▲', mejor: '▼', igual: '=' }[tono], grado, dice: `${conSigno(delta)} ${contra}${dice && `, ${dice}`}` };
+  return { signo: { peor: '▲', mejor: '▼', igual: '=' }[tono], grado, dice: `${conSigno(delta)} ${contra}${dice && `, ${dice.split('; magnitud')[0]}`}` };
 }
 /** El ritmo de los 2 meses contra el del resto del año: casos por día en uno y en otro. Sin otros 2 meses antes en el mismo año no se compara. */
 function contraElResto(x, total, dos) {
@@ -31,7 +31,7 @@ function contraElResto(x, total, dos) {
 /** Una enfermedad: el total es el del año que da su sala. Si el año recién empieza y no cubre los 2 meses, el de noviembre en adelante. */
 function deEnfermedad(x, { m, i, tramo }, filas) {
   const id = m.familia.replace(/-se$/, ''), lista = deSalud(filas), anio = delAnioEntero(id, lista), dos = ultimasSemanas(id, lista, BIMESTRE.semanas), sem = tramoEn(m, i, filas, 'semana');
-  const sirve = anio && dos && `${anio.anio}-01-01` <= dos.desde && anio.valor >= dos.valor, total = sirve ? { ...anio, de: `en ${anio.anio}, al ${fechaCorta(anio.hasta)}` } : { valor: tramo.valor, de: [loQueVa(tramo, tramo.sube), tramo.nota].filter(Boolean).join('; ') };
+  const nuevo = dos || tramo, sirve = anio && `${anio.anio}-01-01` <= nuevo.desde && anio.valor >= nuevo.valor, total = sirve ? { ...anio, de: `en ${anio.anio}, al ${fechaCorta(anio.hasta)}` } : { valor: tramo.valor, de: [loQueVa(tramo, tramo.sube), tramo.nota].filter(Boolean).join('; ') };
   return { total, anual: Boolean(sirve), dos: dos && { ...dos, ritmo: sirve ? contraElResto(x, total, dos) : ritmo(x, 0, 0) }, sem };
 }
 /** Un hecho que se cuenta el día en que empezó: el total es desde donde llega su historia, nunca antes del 1 de noviembre. */

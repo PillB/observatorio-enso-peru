@@ -38,7 +38,7 @@ export function ultimasSemanas(id, lista, cuantas) {
 /** Lo de todo el año que da su sala: {valor, anio, hasta, hora}, o ``null``. */
 export function delAnioEntero(id, lista) {
   const i = delPais(lista, `${id}-casos`), [, anio] = / de (20\d\d)\b/.exec(i?.nombre || '') || [];
-  return anio ? { valor: i.valor, anio, hora: i.datosHasta, hasta: hastaEl(i) } : null;
+  return anio ? { valor: i.valor, anio, hora: i.datosHasta, hasta: hastaEl({ ...i, nombre: i.nombre.replace('hasta el ', ' al ') }) } : null;
 }
 
 /** Por qué no hay total, si su historia llegó; vacío si nunca la trajo. */
