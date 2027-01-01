@@ -62,7 +62,7 @@ class Firma(NamedTuple):
     def calla(self, cambio: dict[str, float]) -> str:
         """Las cifras que no firmó, aunque la regla esté firmada. Se miran como salen en la página, en enteros."""
         if (mide := cambio["p90"] - cambio["p10"]) > self.ancho:
-            return f"su rango mide {mide:.0f} puntos, y de más de {self.ancho:g} casi no hubo casos con que probarlo"
+            return f"su rango mide {mide:.1f} puntos, y de más de {self.ancho:g} casi no hubo casos con que probarlo"
         return "todo su rango es de baja, y las veces que pasó contuvo 54 de cada 100" if entero(cambio["p95"]) <= 0 else ""
 
     def de(self, departamento: str) -> str:

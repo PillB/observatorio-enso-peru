@@ -112,7 +112,7 @@ def _cambio(p10, p90, p95=None):
 
 
 @pytest.mark.parametrize("cambio, dice", [
-    (_cambio(-20.0, 20.0), ""), (_cambio(-20.0, 20.1), "su rango mide 40 puntos, y de más de 40"), (_cambio(-9.0, -2.0, 0.44), "todo su rango es de baja"), (_cambio(-9.0, -2.0, 0.45), ""), (_cambio(1.0, 8.0), "")])
+    (_cambio(-20.0, 20.0), ""), (_cambio(-20.0, 20.1), "su rango mide 40.1 puntos, y de más de 40"), (_cambio(-9.0, -2.0, 0.44), "todo su rango es de baja"), (_cambio(-9.0, -2.0, 0.45), ""), (_cambio(1.0, 8.0), "")])
 def test_lo_que_la_validacion_no_firmo_sale_con_su_cifra_y_no_se_publica(cambio, dice):
     """Un rango más ancho que los que se probaron, y uno que en enteros solo dice «menos», también con el de 9 de cada 10. Se decide con la cifra que va a la página: 0,45 sale 0,5, que se lee 1."""
     firma = sello.firma_de(sello.FIRMA)
