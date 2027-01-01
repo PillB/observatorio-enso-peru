@@ -343,3 +343,16 @@ def test_un_mercado_que_no_reporto_el_sabado_cuenta_hasta_su_ultimo_dia_y_no_com
     assert historia.entra({"Arroz": arroz}, dia, {"Arroz": dia - uno}) == [70.0, 70.0]
     assert historia.entra({"Arroz": arroz}, dia, {"Arroz": dia - 7 * uno}) == [0, 0], "con una semana de atraso no entra"
     assert historia.entra({"Arroz": arroz, "Avena": arroz}, dia, {"Arroz": dia}) == [60.0, 70.0], "sin ningún reporte en cuatro semanas, tampoco"
+
+
+def test_la_historia_tambien_pregunta_con_el_nombre_generico(monkeypatch, tmp_path):
+    """Sin él, la biblioteca pone el suyo, y un rechazo a ese nombre no dice nada de la fuente."""
+    nombres = []
+
+    def baja(cliente, *_):
+        nombres.append(cliente.headers["User-Agent"])
+        raise KeyboardInterrupt  # basta con el primer pedido
+    monkeypatch.setattr(historia, "baja", baja)
+    with pytest.raises(KeyboardInterrupt):
+        historia.main([str(tmp_path / "x.json")])
+    assert nombres == ["proyecto-datos-abiertos/1.0 (programa automatico)"]
