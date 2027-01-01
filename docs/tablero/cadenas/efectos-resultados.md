@@ -13,6 +13,7 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D5 | 31 dic, 19:18 | El resultado de E7. Nada de E1 ni de E2 | **Manda la prueba de azar.** El rango por grupos se publica al lado, y el que se muestra es el más ancho de los dos, pero la corrección por ocho hipótesis se pide solo al azar | Lo vio Validación: con 5 departamentos, pedirla también a los errores por grupo exige caídas de 33 %, y un remuestreo con 5 grupos nunca baja de p = 0,06. Ningún efecto podría pasar |
 | D6 | 31 dic, 19:18 | Lo mismo | En los precios se publica también la semana −1 en niveles | Validación: si el precio sube la semana antes de la lluvia, el efecto medido desde ahí sale más chico |
 | D7 | 31 dic, 19:18 | Lo mismo | E10 mira tres cosas que se multiplican: hectáreas sembradas, parte que se cosecha y toneladas por hectárea cosechada | Lo pidió Métodos: lo que se aró sin cosechar no entra en ningún rendimiento |
+| D8 | 31 dic, 19:31 | El resultado de E7. Nada de E1 ni de E2 | Lo que no debe moverse en E2 son cinco alimentos de fábrica o de afuera (fideos, azúcar, lenteja, aceite y arroz), uno por alimento medido, y no dos. El 2019 lleva sus propias partes por origen, solo para descontar las semanas de antes de enero de 2020. En IMERG, los percentiles son de 1998 a 2020, que es lo que hay | El diseño necesita un placebo por alimento; lo demás no lo decía |
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
