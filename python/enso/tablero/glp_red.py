@@ -42,6 +42,13 @@ class NoLlego(RuntimeError):
         self.motivo = motivo
 
 
+class SinTiempo(NoLlego):
+    """La lista estaba llegando y se acabó el plazo de quien la pidió."""
+
+    def __init__(self, dice: str):
+        super().__init__("red", dice)
+
+
 class Lectura(NamedTuple):
     lector: Lector | None  # None: no cambió desde la última vez
     como: str  # «igual», «entero» o «final»
@@ -78,7 +85,7 @@ class _Pedidor:
         for trozo in r.iter_bytes(1 << 20):
             self.bytes += len(trozo)
             if self.reloj() > self.hasta:
-                raise NoLlego("red", f"pasó el plazo a los {self.bytes} bytes")
+                raise SinTiempo(f"pasó el plazo a los {self.bytes} bytes")
             yield trozo
 
 

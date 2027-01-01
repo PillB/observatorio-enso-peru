@@ -108,7 +108,7 @@ def _provincias(cuenta: regla.Dia) -> list[dict]:
 
 def _vacio(estado: str, motivo: str | None = None, **mas) -> dict:
     return {"schema": ESQUEMA, "nota": NOTA, "estado": estado, "motivo": motivo, "origen": None, "leidoEn": None, "datosHasta": None, "desde": None,
-            "intento": None, "marca": None, "pais": None, "provincias": [], "dias": []} | mas
+            "intento": None, "marca": None, "pais": None, "provincias": [], "dias": [], "lector": None, "relevo": None, "difieren": None, "lecturas": None} | mas
 
 
 def _historia(dias: dict[int, regla.Dia], hasta: int, antes: Iterable[dict] = ()) -> list[dict]:
@@ -129,12 +129,15 @@ def arma(dias: dict[int, regla.Dia], antes: Iterable[dict] = ()) -> dict:
                   dias=_historia(dias, ultimo, antes))
 
 
-def de_lectura(lector: Lector, hoy: date, a_medias: bool, antes: dict | None) -> dict:
+def dias_de_lectura(lector: Lector, hoy: date, a_medias: bool) -> tuple[Tramo, dict[int, regla.Dia]]:
+    t = tramo(lector, hoy, a_medias)
+    return t, {d: regla.cuenta(lector.registros, d) for d in regla.juzgables(t.vistos, t.inicio, t.fin - MUESTRA + 1, t.fin)}
+
+
+def de_lectura(t: Tramo, dias: dict[int, regla.Dia], antes: dict | None) -> dict:
     """Lo que dice una lectura. Con menos de 29 días en el archivo todavía no hay con qué comparar, y eso no es «ninguna señal»."""
-    revisa(lector)
-    t, previos = tramo(lector, hoy, a_medias), (antes or {}).get("dias") or []
-    _no_retrocede(t, antes)
-    dias = {d: regla.cuenta(lector.registros, d) for d in regla.juzgables(t.vistos, t.inicio, t.fin - MUESTRA + 1, t.fin)}
+    previos = (antes or {}).get("dias") or []
+    _no_retrocede(t.fin, antes)
     if dias:
         return arma(dias, previos)
     if t.fin - t.inicio >= regla.ATRAS:  # historia hay: lo que faltan son los últimos días
@@ -142,11 +145,21 @@ def de_lectura(lector: Lector, hoy: date, a_medias: bool, antes: dict | None) ->
     return _vacio("sin_historia", desde=_dia(t.inicio + regla.ATRAS), datosHasta=_dia(t.fin) if t.fin >= t.inicio else None, dias=_historia({}, t.fin, previos))
 
 
-def _no_retrocede(t: Tramo, antes: dict | None) -> None:
+def de_cuentas(c: dict, dias: dict[int, regla.Dia], hoy: date, antes: dict) -> dict:
+    """Lo mismo, con lo que ya contó el equipo del Perú (``glp_equipo``)."""
+    fin = date.fromisoformat(c["hasta"]).toordinal() if c["hasta"] else hoy.toordinal() - 1
+    _no_retrocede(fin, antes)
+    # Con ``desde``, el último día no se pudo juzgar: uno anterior solo sirve si sigue vigente.
+    if dias and (not c["desde"] or hoy - date.fromordinal(max(dias)) <= VIGENCIA):
+        return arma(dias, antes["dias"])
+    return _vacio("sin_historia", desde=c["desde"] or _dia(fin + 1 + regla.ATRAS), datosHasta=c["hasta"], dias=_historia({}, fin, antes["dias"]))
+
+
+def _no_retrocede(fin: int, antes: dict | None) -> None:
     """Un archivo que termina antes que el anterior es una copia vieja. Uno que empieza de nuevo (año nuevo) termina después."""
     visto = (antes or {}).get("datosHasta")
-    if visto and _dia(t.fin) < visto:
-        raise NoSeCree("atras", f"la lista llega al {_dia(t.fin)} y ya se había visto el {visto}")
+    if visto and _dia(fin) < visto:
+        raise NoSeCree("atras", f"la lista llega al {_dia(fin)} y ya se había visto el {visto}")
 
 
 def de_semilla(ruta: Path = SEMILLA) -> dict[int, regla.Dia]:
@@ -171,12 +184,21 @@ def inicial() -> dict:
 
 # --- La corrida de cada día ------------------------------------------------------------------------------------------
 
-def encendida(ruta: Path = INTERRUPTOR) -> bool:
-    """Solo ``true`` la enciende: si el archivo falta o no se entiende, queda apagada."""
+def _dice_que_si(ruta: Path, que: str) -> bool:
+    """Solo ``true`` enciende: si el archivo falta o no se entiende, queda apagado."""
     try:
-        return json.loads(ruta.read_text(encoding="utf-8")).get("encendida") is True
+        return json.loads(ruta.read_text(encoding="utf-8")).get(que) is True
     except (OSError, ValueError, AttributeError):
         return False
+
+
+def encendida(ruta: Path = INTERRUPTOR) -> bool:
+    return _dice_que_si(ruta, "encendida")
+
+
+def lee_el_peru(ruta: Path = INTERRUPTOR) -> bool:
+    """Si la computadora del Perú es el primer lector (``glp_equipo``)."""
+    return _dice_que_si(ruta, "equipo")
 
 
 def _abre(ruta: Path) -> dict | None:
@@ -195,8 +217,9 @@ def _guarda(ruta: Path, doc: dict) -> None:
 
 
 def toca_esperar(doc: dict | None, ahora: datetime, forzar: bool = False) -> str | None:
-    """Por qué no se pide hoy: ya se leyó, o el servidor dijo que no hace menos de una semana."""
-    intento = (doc or {}).get("intento")
+    """Por qué no se pide hoy desde GitHub: ya se leyó, o el servidor dijo que no hace menos de una semana."""
+    lecturas = (doc or {}).get("lecturas")  # sin ellas, el documento es de cuando solo leía GitHub
+    intento = lecturas["github"] if lecturas else (doc or {}).get("intento")
     if not intento:
         return None
     hace = ahora - desde_iso(intento["en"])
@@ -238,38 +261,107 @@ def _vale_la_de_antes(nuevo: dict, antes: dict, hoy: date) -> bool:
     return nuevo["estado"] == "sin_historia" and antes["estado"] == "bien" and hoy - date.fromisoformat(antes["datosHasta"]) <= VIGENCIA
 
 
-def corre(antes: dict | None, ahora: datetime, archivos: list[Path], baja: Callable) -> dict:
-    """El documento de hoy. ``antes``: el de la última corrida; ``ahora``: con la zona de Lima."""
+def _concuerda(doc: dict, lecturas: dict | None, lector: str, dias: dict[int, regla.Dia]) -> dict:
+    """Si el otro lector contó otra cosa el mismo día, se dice; si ni los grifos son los mismos, no se sabe a cuál creerle."""
+    from .glp_orden import compara
+    difieren = compara(lecturas, lector, dias)
+    if difieren and not difieren["provincias"]:
+        raise NoSeCree("discrepan", f"del {difieren['dia']}, una lectura desde el Perú y otra desde GitHub no cuentan los mismos grifos")
+    return doc | {"difieren": difieren}
+
+
+class _Noche(NamedTuple):
+    """Con qué se arma el documento: quién leyó, cuándo y por qué no leyó el primero."""
+
+    base: dict
+    ahora: datetime
+    lector: str
+    en: str
+    relevo: str | None
+
+    def cierra(self, como: str, motivo: str | None, dias: dict | None = None) -> dict:
+        from .glp_orden import anota
+        return {"intento": {"en": self.en, "como": como, "motivo": motivo}, "lecturas": anota(self.base.get("lecturas"), self.lector, self.en, motivo, dias)}
+
+    def no_llego(self, motivo: str, dice: object) -> dict:  # lo de antes sigue siendo cierto, con su fecha
+        print(f"::warning::GLP: no se pudo leer la lista ({motivo}): {dice}")
+        return self.base | self.cierra("nada", motivo)
+
+    def esconde(self, motivo: str, dice: object, dias: dict | None = None) -> dict:
+        print(f"::warning::GLP: la señal se esconde ({motivo}): {dice}")
+        return _vacio("oculto", motivo, datosHasta=self.base["datosHasta"], dias=self.base["dias"], leidoEn=self.en, origen="osinergmin",
+                      lector=self.lector, relevo=self.relevo) | self.cierra("nada", motivo, dias)
+
+    def muestra(self, nuevo: dict, como: str, marca: dict | None, dias: dict[int, regla.Dia]) -> dict:
+        base, cierre = self.base, self.cierra(como, None, dias)
+        if _vale_la_de_antes(nuevo, base, self.ahora.date()):
+            return base | {"marca": None} | cierre  # sin marca: mañana se vuelve a leer aunque la lista no cambie
+        return nuevo | {"origen": "osinergmin", "leidoEn": self.en, "marca": marca, "lector": self.lector, "relevo": self.relevo} | cierre
+
+
+def _desde_github(n: _Noche, archivos: list[Path], baja: Callable) -> dict:
     from .glp_red import NoLlego
-    en, base, hoy = iso(ahora), antes or inicial(), ahora.date()
+    dias, hoy = {}, n.ahora.date()
     try:
-        lector, como, marca = _lee(base, hoy, archivos, baja)
+        lector, como, marca = _lee(n.base, hoy, archivos, baja)
         if lector is None:
-            return base | {"intento": {"en": en, "como": como, "motivo": None}}
-        nuevo = de_lectura(lector, hoy, como == "final", base)
-    except NoLlego as e:  # lo de antes sigue siendo cierto, con su fecha
-        print(f"::warning::GLP: no se pudo leer la lista ({e.motivo}): {e}")
-        return base | {"intento": {"en": en, "como": "nada", "motivo": e.motivo}}
+            return n.base | n.cierra(como, None)
+        revisa(lector)
+        t, dias = dias_de_lectura(lector, hoy, como == "final")
+        return n.muestra(_concuerda(de_lectura(t, dias, n.base), n.base.get("lecturas"), n.lector, dias), como, marca, dias)
+    except NoLlego as e:
+        return n.no_llego(e.motivo, e)
     except (ArchivoRaro, NoSeCree) as e:
-        print(f"::warning::GLP: la señal se esconde ({e.motivo}): {e}")
-        return _vacio("oculto", e.motivo, datosHasta=base["datosHasta"], dias=base["dias"], leidoEn=en, origen="osinergmin",
-                      intento={"en": en, "como": "nada", "motivo": e.motivo})
-    intento = {"en": en, "como": como, "motivo": None}
-    if _vale_la_de_antes(nuevo, base, hoy):
-        return base | {"marca": None, "intento": intento}  # sin marca: mañana se vuelve a leer aunque la lista no cambie
-    return nuevo | {"origen": "osinergmin", "leidoEn": en, "marca": marca, "intento": intento}
+        return n.esconde(e.motivo, e, dias)
+
+
+def _desde_el_peru(n: _Noche, peru) -> dict:
+    from .glp_orden import LA_LISTA_ESTA_MAL, dias_de
+    if peru.motivo in LA_LISTA_ESTA_MAL:
+        return n.esconde(peru.motivo, "lo dice el equipo del Perú")
+    if peru.motivo:
+        return n.no_llego(peru.motivo, "lo dice el equipo del Perú")
+    dias = dias_de(peru.cuentas)
+    try:
+        nuevo = de_cuentas(peru.cuentas, dias, n.ahora.date(), n.base)
+        # La marca de GitHub queda: si la lista no cambió desde su última lectura, no hace falta que la baje entera.
+        return n.muestra(_concuerda(nuevo, n.base.get("lecturas"), n.lector, dias), peru.cuentas["como"], n.base["marca"], dias)
+    except NoSeCree as e:
+        return n.esconde(e.motivo, e, dias)
+
+
+def _relevo(base: dict, peru) -> str | None:
+    """Por qué lee GitHub y no el equipo del Perú. Si ese equipo no lee, o nunca leyó, GitHub no releva a nadie."""
+    if peru is None:
+        return None
+    if peru.motivo:
+        return peru.motivo
+    return "sin_llegar" if (base.get("lecturas") or {}).get("peru") else None
+
+
+def corre(antes: dict | None, ahora: datetime, archivos: list[Path], baja: Callable, peru=None) -> dict:
+    """El documento de hoy. ``antes``: el de la última corrida; ``ahora``: con la zona de Lima; ``peru``: lo que dejó esta noche el
+    equipo del Perú (``glp_orden.Peru``), o None si ese equipo no lee."""
+    from .glp_orden import anota, le_toca_a_github
+    base = antes or inicial()
+    if not le_toca_a_github(peru):
+        return _desde_el_peru(_Noche(base, ahora, "peru", peru.en, None), peru)
+    if peru and peru.motivo:  # no leyó, y dijo por qué
+        base = base | {"lecturas": anota(base.get("lecturas"), "peru", peru.en, peru.motivo)}
+    return _desde_github(_Noche(base, ahora, "github", iso(ahora), _relevo(base, peru)), archivos, baja)
 
 
 def leer(a: argparse.Namespace, ahora: datetime, baja: Callable) -> int:
     if not encendida():
         print("::notice::GLP: apagada en config/senal-glp.json; no se pide nada.")
         return 0
-    antes = _abre(a.doc)
-    espera = None if a.archivo else toca_esperar(antes, ahora, a.forzar)
+    from .glp_orden import del_peru, le_toca_a_github
+    antes, peru = _abre(a.doc), del_peru(getattr(a, "peru", None), ahora) if lee_el_peru() else None
+    espera = None if a.archivo or not le_toca_a_github(peru) else toca_esperar(antes, ahora, a.forzar)
     if espera:
         print(f"::notice::GLP: hoy no se pide: {espera}.")
         return int(bool(antes["intento"]["motivo"]))  # si la última falló, esto no la arregla
-    doc = corre(antes, ahora, a.archivo, baja)
+    doc = corre(antes, ahora, a.archivo, baja, peru)
     _guarda(a.doc, doc)
     print(f"GLP: {doc['estado']}, datos hasta {doc['datosHasta']}, {len(doc['provincias'])} provincias, posibles: {[p['ubigeo'] for p in doc['provincias'] if p['posible']]}")
     return 1 if doc["intento"]["motivo"] else 0
@@ -288,6 +380,7 @@ def main(argv: list[str] | None = None) -> int:
     for x in (lectura, publica):
         x.add_argument("--doc", type=Path, required=True)
     lectura.add_argument("--archivo", type=Path, action="append", default=[])
+    lectura.add_argument("--peru", type=Path, help="la rama data-peru, con lo que contó esta noche el equipo del Perú")
     lectura.add_argument("--forzar", action="store_true", help="pide aunque la última vez dijeran que no hace menos de siete días")
     publica.add_argument("--salida", type=Path, required=True)
     a = p.parse_args(argv)

@@ -171,7 +171,8 @@ def test_si_no_llega_queda_lo_de_antes_con_su_fecha_y_el_intento(motivo):
     antes = _corre(m.lista(hasta=AYER), dia=AYER)
     doc = glp.corre(antes, m.ahora(), [], _falla(motivo))
     assert doc["intento"] == {"en": "2026-12-31T02:25:00Z", "como": "nada", "motivo": motivo}
-    assert doc | {"intento": 0} == antes | {"intento": 0} and m.fallas(doc) == []
+    assert doc["lecturas"]["github"] == {"en": "2026-12-31T02:25:00Z", "motivo": motivo, "cuenta": antes["lecturas"]["github"]["cuenta"]}
+    assert doc | {"intento": 0, "lecturas": 0} == antes | {"intento": 0, "lecturas": 0} and m.fallas(doc) == []
 
 
 def test_lo_que_no_cambio_no_se_vuelve_a_leer():

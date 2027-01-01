@@ -62,6 +62,7 @@ from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_
 # ``judge`` y ``detect`` son los de Actions, n8n y la revisión del equipo (``enso.reach``): un solo criterio.
 from enso.reach import Robots, classify, detect, get_checked, judge  # noqa: E402,F401
 from enso.red_publica import HIDDEN, only_public, public_hop  # noqa: E402
+from enso.tablero import glp_equipo, glp_red  # noqa: E402
 
 LIMA = ZoneInfo("America/Lima")
 REPO = os.environ.get("ENSO_REPO", "PillB/observatorio-enso-peru")
@@ -84,6 +85,8 @@ CARRY_HOURS = 72
 COLLECT_BUDGET_MIN = 25.0
 #: De ese plazo, lo más que se lleva el archivo del SINADEF: es el único grande y va al final.
 SINADEF_S = 600
+#: Lo más que se espera la lista de GLP (``glp``), después del SINADEF: el sitio la manda entera en unos minutos.
+GLP_S = 600
 #: Mediciones de URL del registro que nadie midió desde el Perú.
 PROBE_STATUSES = {"unknown", "suspected-geoblock", "down"}
 MAX_PROBES = 60
@@ -107,7 +110,8 @@ REGISTRY_OLD_DAYS = 14
 #: 6: lo mismo, pero leyendo de verdad ese archivo: un kit 5 lo baja entero y no lo sabe leer (``zip_corrido._peso``).
 #: 7: un mensaje de error que llega con HTTP 200 (ArcGIS, GeoServer) ya no se guarda como dato ni tapa la copia buena
 #: (``enso.error_con_200``). La actualización diaria no lo exige: sus lectores ya descartan ese mensaje.
-COLLECTOR_CONTRACT = 7
+#: 9: la lista de GLP de OSINERGMIN, contada en este equipo (``glp``). La actualización diaria no lo exige: sin ella la lee GitHub.
+COLLECTOR_CONTRACT = 9
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene. El COEN publica unas 40 al día (20 a 24-12-2026).
@@ -539,9 +543,9 @@ def _coen_pdf_held(entry: dict, now: datetime) -> bool:
                 and age is not None and age < COEN_HELD_HOURS)
 
 
-def _published(token: str, path: str) -> httpx.Response:
-    """Un archivo de la copia ya publicada (rama data-peru)."""
-    r = httpx.get(f"https://api.github.com/repos/{REPO}/contents/{path}", params={"ref": BRANCH}, timeout=30, follow_redirects=True,
+def _published(token: str, path: str, ref: str | None = None) -> httpx.Response:
+    """Un archivo de la copia ya publicada (rama data-peru) o de la rama ``ref``."""
+    r = httpx.get(f"https://api.github.com/repos/{REPO}/contents/{path}", params={"ref": ref or BRANCH}, timeout=30, follow_redirects=True,
                   headers={"Authorization": f"Bearer {token}", "User-Agent": UA, "Accept": "application/vnd.github.raw+json"})
     r.raise_for_status()
     return r
@@ -684,6 +688,43 @@ def sinadef_totals(session: Session, before: dict | None = None) -> list[dict]:
     if r["status"] is None and "last_modified" in counter.hecho:  # ya estaba llegando el ZIP
         r["error"] = f"la descarga se cortó con {counter.hecho['downloaded'] // 1_000_000} MB bajados ({r['error']})"
     return [{**r, "url": sinadef.TOTALES}]
+
+
+def _baja_glp(session: Session) -> Callable[[dict, bool], glp_red.Lectura]:
+    """El pedido de la nube (``glp_red``), con lo que queda de esta corrida y sin pasar una verificación antirobots."""
+    def baja(marca: dict, quieta: bool) -> glp_red.Lectura:
+        if session.robots and session.robots.allowed(glp_red.ARCHIVO) is not True:
+            raise glp_red.NoLlego("negado", "en lugar de robots.txt hay una verificación antirobots")
+        return glp_red.descarga(marca, quieta, plazo=min(GLP_S, session.left()))
+    return baja
+
+
+def glp(session: Session, token: str) -> list[dict]:
+    """La lista de precios de GLP, contada aquí (``enso.tablero.glp_equipo``). Como con el SINADEF, lo que llega no se guarda ni sube: trae
+    una línea por grifo, con su dueño. Apagada, o sin poder leer su interruptor en GitHub, no hay grupo."""
+    def trae(rama: str, ruta: str) -> dict:
+        if not token or os.environ.get("ENSO_RELAY_REMOTE"):
+            raise LookupError("sin GitHub")
+        return _published(token, ruta, rama).json()
+
+    started = time.monotonic()
+    r = {"url": glp_equipo.RESUMEN, "status": None, "fetched_at": _now_iso(), "body": b""}
+    try:
+        cuentas = glp_equipo.noche(Path(__file__).resolve().parents[2] / glp_equipo.MEMORIA, datetime.now(LIMA), trae, _baja_glp(session),
+                                   session.left())
+        body = json.dumps(cuentas, separators=(",", ":")).encode()
+        r.update({"status": 200, "class": "ok", "detected": "json", "body": body, "bytes": len(body)})
+    except glp_equipo.Apagada as exc:
+        log(f"GLP: {exc}")
+        return []
+    except Exception as exc:  # noqa: BLE001 — una lista que cambió no puede costar la copia de las demás fuentes
+        r.update({"class": "empty", "error": glp_equipo.error(exc)})
+    return [{**r, "elapsed_s": round(time.monotonic() - started, 1)}]
+
+
+def con_glp(session: Session, keep: Callable[[str, list[dict]], object], token: str) -> None:
+    if rs := glp(session, token):
+        keep(glp_equipo.GRUPO, rs)
 
 
 def usable(entry: dict) -> bool:
@@ -1154,6 +1195,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             results["enlaces"] = linked
         senamhi_con_clave(session, keep)
         keep("minsa-defunciones", sinadef_totals(session, sinadef_held(published, token)))
+        con_glp(session, keep, token)
         probes = probe_registry(registry, seen, session)
     for group, rs in results.items():
         for r in rs:

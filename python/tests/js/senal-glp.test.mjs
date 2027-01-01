@@ -82,12 +82,30 @@ test('cada motivo del contrato tiene su frase, y ninguno muestra provincias', ()
 });
 
 test('si la última lectura falló, se muestra lo de antes y se dice por qué', () => {
-  for (const [motivo, x] of [['negado', /no dejó leer/], ['mudado', /no está donde siempre/], ['red', /no entregó la lista/]]) {
+  for (const [motivo, x] of [['negado', /no dejó leer/], ['mudado', /no está donde siempre/], ['red', /no entregó la lista/], ['plazo', /no alcanzó a llegar/]]) {
     const t = dice(con({ intento: INTENTO(motivo) }));
     assert.match(t, /Posible desabastecimiento en Arequipa y Tacna/);
     assert.match(t, new RegExp(`La última lectura falló \\(30 dic, 21:26\\):.*${x.source}`));
   }
   assert.doesNotMatch(dice(EJEMPLO), /falló/);
+});
+
+test('dice quién leyó, y si fue GitHub en vez del Perú, por qué', () => {
+  assert.match(dice(con({ lector: 'peru', relevo: null })), /uno o dos días tarde, y se leyeron desde el Perú\./);
+  const motivos = ESQUEMA.properties.relevo.enum.filter(Boolean), frases = motivos.map((relevo) => conEsencial(con({ lector: 'github', relevo })));
+  assert.ok(motivos.length >= 7);
+  for (const [i, t] of frases.entries()) assert.match(t, /Posible desabastecimiento en Arequipa y Tacna.*Se leyó desde GitHub: .*Perú/, motivos[i]);
+  const nadieFalto = con({ lector: 'github', relevo: null });
+  assert.doesNotMatch(dice(nadieFalto), /Se leyó desde GitHub/, 'si el Perú nunca leyó, no faltó nadie');
+  const { lector, relevo, difieren, lecturas, ...deAntes } = EJEMPLO;
+  assert.match(dice(deAntes), /Datos hasta el 29 dic 2026, de OSINERGMIN .*: llegan uno o dos días tarde\. Últimos/, 'un documento de antes de los dos lectores');
+});
+
+test('cuando dos lecturas del mismo día no coinciden, lo dice con su día y sus provincias', () => {
+  const t = conEsencial(con({ difieren: { dia: '2026-12-29', provincias: ['2301', '0401'] } }));
+  assert.match(t, /Las dos lecturas del 29 dic no coinciden en Tacna y Arequipa\. Se muestra la última\./);
+  assert.doesNotMatch(dice(con({ difieren: null })), /no coinciden/);
+  for (const valor of ['toString', '<img src=x>']) assert.doesNotMatch(String(senalGlp(con({ lector: valor, relevo: valor }), AHORA)), /undefined|function|<img/);
 });
 
 test('en enero, con la lista nueva: aún faltan datos, y no se dice nada de ninguna provincia', () => {

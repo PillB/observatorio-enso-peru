@@ -1,7 +1,8 @@
 # La señal de posible desabastecimiento de GLP vehicular por provincia, a prueba (docs/tablero/glp-senal.md).
 #
-# OSINERGMIN genera la lista de precios cerca del mediodía y pesa 1,2 GB. Se pide una sola vez al día, de noche, sin reintentar y
-# solo el final si el servidor lo deja. Se lee al vuelo: a la rama data-glp y al sitio solo llegan cuentas por provincia y día, y
+# OSINERGMIN genera la lista de precios cerca del mediodía y pesa 1,2 GB. Primero la lee, a las 21:00, la computadora del Perú, y deja
+# sus cuentas en la rama data-peru; esta corrida las usa y solo pide la lista si no llegaron, sin reintentar y solo el final si el
+# servidor lo deja. Se lee al vuelo: a la rama data-glp y al sitio solo llegan cuentas por provincia y día, y
 # ninguna corrida guarda, imprime ni sube la lista. Con ``config/senal-glp.json`` apagada no se pide nada.
 name: glp-senal
 
@@ -13,7 +14,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '25 2 * * *'
+    - cron: '45 3 * * *'
   pull_request:
     paths:
       - 'config/senal-glp.json'
@@ -80,13 +81,22 @@ jobs:
             2) git worktree add --orphan -b data-glp "$RUNNER_TEMP/glp" ;;
             *) echo "::error::No se pudo bajar la rama data-glp: hoy no se pide la lista."; exit 1 ;;
           esac
+      # Sin saber si el equipo del Perú ya la leyó esta noche, tampoco se pide: sería la segunda vez.
+      - name: Traer lo que contó el equipo del Perú
+        timeout-minutes: 4
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-peru "$RUNNER_TEMP/peru" || rc=$?
+          case $rc in
+            0|2) ;;
+            *) echo "::error::No se pudo bajar la rama data-peru: hoy no se pide la lista."; exit 1 ;;
+          esac
       # Sale con 1 si no llegó la lista o si la señal queda escondida; el documento ya dice por qué, y el paso siguiente lo guarda.
       - name: Leer la lista y contar por provincia
         timeout-minutes: 35
         working-directory: python
         env:
           FORZAR: ${{ inputs.forzar && '--forzar' || '' }}
-        run: python -m enso.tablero.glp leer --doc "$RUNNER_TEMP/glp/senal.json" ${FORZAR:+"$FORZAR"}
+        run: python -m enso.tablero.glp leer --doc "$RUNNER_TEMP/glp/senal.json" --peru "$RUNNER_TEMP/peru" ${FORZAR:+"$FORZAR"}
       - name: Guardar solo las cuentas
         if: ${{ !cancelled() && steps.abrir.outcome == 'success' }}
         timeout-minutes: 5

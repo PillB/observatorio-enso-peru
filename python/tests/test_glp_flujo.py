@@ -13,14 +13,15 @@ import pytest
 import yaml
 
 import glp_muestra as m
-from enso.tablero import glp
+from enso.tablero import glp, glp_equipo
 from test_glp_senal import MARCA, _baja
 
 ROOT = Path(__file__).resolve().parents[2]
 SUYOS = ("scripts/ci/trae-rama.sh", "docs/tablero/contrato/validar.py", "docs/tablero/contrato/glp-senal.schema.json", "config/senal-glp.json",
          "python/enso/data/ubigeo.json", "python/enso/tablero/datos/glp_semilla.csv")
 FLUJO = yaml.safe_load((ROOT / ".github/workflows/glp-senal.yml").read_text(encoding="utf-8"))
-LEER, GUARDAR, ABRIR = "Leer la lista y contar por provincia", "Guardar solo las cuentas", "Abrir la rama con la lectura anterior"
+LEER, GUARDAR, ABRIR, TRAER = "Leer la lista y contar por provincia", "Guardar solo las cuentas", "Abrir la rama con la lectura anterior", \
+    "Traer lo que contó el equipo del Perú"
 #: La orden de lectura no sale a la red: deja el documento de ``$HOY`` y termina como diga ``$SALE``. Lo demás es el python de siempre.
 PYTHON = f"""#!/bin/bash
 case "$*" in *"glp leer"*) echo "$*" >> "$PEDIDOS"; [ -z "$HOY" ] || cp "$HOY" "$5"; exit "${{SALE:-0}}";; esac
@@ -117,7 +118,7 @@ def _hoy(**cambios) -> dict:
 # --- Del archivo al sitio --------------------------------------------------------------------------------------------
 
 def test_lo_que_guarda_el_robot_es_lo_que_se_publica(s):
-    assert s.lee(_hoy()) == {ABRIR: 0, LEER: 0, GUARDAR: 0}
+    assert s.lee(_hoy()) == {ABRIR: 0, TRAER: 0, LEER: 0, GUARDAR: 0}
     llego, dicho = s.publica()
     assert llego == s.guardado() == _hoy() and "::" not in dicho
 
@@ -175,12 +176,12 @@ def test_un_documento_que_no_cumple_no_reemplaza_al_de_ayer(s, doc):
 def test_una_lectura_fallida_se_guarda_y_la_corrida_sale_en_rojo(s):
     """Si no se guardara, mañana se volvería a pedir como si OSINERGMIN no hubiera dicho que no; si no saliera en rojo, nadie lo vería."""
     fallo = _hoy(intento={"en": "2026-12-31T02:26:00Z", "como": "nada", "motivo": "negado"})
-    assert s.lee(fallo, sale=1) == {ABRIR: 0, LEER: 1, GUARDAR: 0}
+    assert s.lee(fallo, sale=1) == {ABRIR: 0, TRAER: 0, LEER: 1, GUARDAR: 0}
     assert s.guardado()["intento"]["motivo"] == "negado"
 
 
 def test_si_el_programa_se_cae_antes_de_escribir_no_hay_rama_ni_otra_falla(s):
-    assert s.lee(None, sale=1) == {ABRIR: 0, LEER: 1, GUARDAR: 0} and s.rama() == []
+    assert s.lee(None, sale=1) == {ABRIR: 0, TRAER: 0, LEER: 1, GUARDAR: 0} and s.rama() == []
 
 
 def test_sin_saber_cuando_se_pidio_la_ultima_vez_no_se_pide(s, monkeypatch):
@@ -196,20 +197,48 @@ def test_sin_saber_cuando_se_pidio_la_ultima_vez_no_se_pide(s, monkeypatch):
 @pytest.mark.parametrize("forzar", ["", "--forzar"])
 def test_solo_se_fuerza_cuando_alguien_lo_pide(s, forzar):
     s.lee(_hoy(), FORZAR=forzar)
-    assert s.pedidos.read_text().rstrip().endswith("--forzar" if forzar else "senal.json")
+    assert s.pedidos.read_text().rstrip().endswith("--forzar" if forzar else "/peru")
+
+
+def test_sin_saber_si_el_peru_ya_la_leyo_no_se_pide(s, monkeypatch):
+    """La rama data-peru existe y no se puede bajar: pedirla igual podría ser la segunda vez en la noche."""
+    s.lee(_hoy())
+    s.pedidos.unlink()
+    traer = next(p for p in FLUJO["jobs"]["leer"]["steps"] if p.get("name") == TRAER)
+    monkeypatch.setitem(traer, "run", 'git remote set-url origin "$RUNNER_TEMP/no-existe"\n' + traer["run"])
+    estado = s.lee(_hoy())
+    assert estado[TRAER] == 1 and LEER not in estado and not s.pedidos.exists()
+    assert "::error::No se pudo bajar la rama data-peru" in s.dicho
+
+
+def test_lo_que_conto_el_peru_llega_al_programa(s):
+    """Con la rama puesta, ``--peru`` señala una carpeta que tiene su índice."""
+    suelto = s.base / "suelto"
+    _git(s.base, "clone", "-q", str(s.origen), str(suelto))
+    _git(suelto, "checkout", "-q", "--orphan", "data-peru")
+    _git(suelto, "rm", "-rqf", ".")
+    (suelto / "index.json").write_text("{}")
+    _git(suelto, "add", "-A")
+    _git(suelto, "commit", "-qm", "copia")
+    _git(suelto, "push", "-q", "origin", "data-peru")
+    s.lee(_hoy())
+    carpeta = s.pedidos.read_text().split("--peru ")[1].strip()
+    assert (Path(carpeta) / "index.json").read_text() == "{}"
 
 
 def test_se_lee_una_vez_al_dia_y_solo_en_main():
     disparos, cuando = FLUJO[True], FLUJO["jobs"]["leer"]["if"]  # yaml lee la clave «on» como True
-    assert disparos["schedule"] == [{"cron": "25 2 * * *"}] and set(disparos) == {"schedule", "workflow_dispatch", "pull_request"}
+    assert disparos["schedule"] == [{"cron": "45 3 * * *"}] and set(disparos) == {"schedule", "workflow_dispatch", "pull_request"}
     assert "github.ref == 'refs/heads/main'" in cuando and "github.event_name != 'pull_request'" in cuando
 
 
 def test_nunca_hay_dos_lecturas_a_la_vez_y_ninguna_se_alarga():
     trabajo = FLUJO["jobs"]["leer"]
     assert trabajo["concurrency"] == {"group": "glp-senal", "cancel-in-progress": False}
-    # De noche en Lima, y la publicación de las 23:37 la recoge: a las 21:25 más lo que puede tardar no la alcanza.
-    assert 21 * 60 + 25 + trabajo["timeout-minutes"] < 23 * 60 + 37
+    # De noche en Lima, y la publicación de las 23:37 la recoge: a las 22:45 más lo que puede tardar no la alcanza.
+    # El equipo del Perú no empieza después de las 22:30 (``glp_equipo.HASTA``).
+    assert 21 * 60 < glp_equipo.HASTA[0] * 60 + glp_equipo.HASTA[1] < 22 * 60 + 45
+    assert 22 * 60 + 45 + trabajo["timeout-minutes"] < 23 * 60 + 37
     assert all("timeout-minutes" in p for p in trabajo["steps"] if "name" in p)
 
 

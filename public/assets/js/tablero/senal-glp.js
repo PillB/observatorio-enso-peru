@@ -19,8 +19,20 @@ const OCULTO = {
   atras: 'OSINERGMIN publicó una lista más vieja que la anterior',
   pocos: 'la lista de OSINERGMIN trae muchos menos grifos que lo habitual',
   pais: 'en todo el país muchos grifos no registraron precio y no hay con qué comparar',
+  discrepan: 'dos lecturas de la misma lista de OSINERGMIN no coinciden',
 };
-const FALLO = { negado: 'OSINERGMIN no dejó leer la lista', mudado: 'la lista de OSINERGMIN no está donde siempre', red: 'OSINERGMIN no entregó la lista' };
+const FALLO = { negado: 'OSINERGMIN no dejó leer la lista', mudado: 'la lista de OSINERGMIN no está donde siempre', red: 'OSINERGMIN no entregó la lista', plazo: 'la lista de OSINERGMIN no alcanzó a llegar' };
+/** Quién leyó. Desde el Perú es lo de siempre; si leyó GitHub, se dice por qué (``relevo``): un lector nunca cambia callado. */
+const LECTOR = { peru: 'desde el Perú', github: 'desde GitHub' };
+const RELEVO = {
+  sin_llegar: 'esta vez no llegó la lectura del Perú',
+  ilegible: 'la lectura del Perú llegó dañada',
+  turno: 'esta vez no le tocaba al Perú',
+  espera: 'OSINERGMIN no dejó leer la lista desde el Perú',
+  plazo: 'desde el Perú la lista no alcanzó a llegar',
+  mudado: 'la lectura desde el Perú falló',
+  red: 'la lectura desde el Perú falló',
+};
 
 const nombre = (ubigeo) => PROVINCIA[ubigeo] ?? `Provincia ${ubigeo}`;
 /** «Arequipa e Ica», «Lima, Pisco y Tacna». */
@@ -56,9 +68,13 @@ const revisadas = (doc) => html`<details class="tb-resto"><summary>${n(doc.provi
 
 const intentoFallido = (doc, ahora) => (FALLO[doc.intento?.motivo] ? html`<p data-desde="1">La última lectura falló (${cuandoLeyo(doc.intento.en, ahora)}): ${FALLO[doc.intento.motivo]}.</p>` : '');
 
+const relevo = (doc) => (Object.hasOwn(RELEVO, doc.relevo) ? html`<p data-desde="1">Se leyó desde GitHub: ${RELEVO[doc.relevo]}.</p>` : '');
+/** Las dos lecturas del mismo día no señalan las mismas provincias: vale la última, y se dice en cuáles. */
+const difieren = (d) => (d ? html`<p data-desde="1">Las dos lecturas del ${fechaCorta(d.dia)} no coinciden en ${juntos(d.provincias.map(nombre))}. Se muestra la última.</p>` : '');
+
 const conDatos = (doc, ahora) => html`${dice(doc)}
   <p data-desde="1">Señal nuestra, no oficial. Cuenta qué grifos registraron su precio, no cuánto GLP queda.</p>
-  <p data-desde="1">Datos hasta el <time datetime="${doc.datosHasta}">${elDia(doc.datosHasta)}</time>, de ${enlace(FUENTE, 'OSINERGMIN')}<span data-desde="2">: llegan uno o dos días tarde</span>.</p>${intentoFallido(doc, ahora)}
+  <p data-desde="1">Datos hasta el <time datetime="${doc.datosHasta}">${elDia(doc.datosHasta)}</time>, de ${enlace(FUENTE, 'OSINERGMIN')}<span data-desde="2">: llegan uno o dos días tarde${Object.hasOwn(LECTOR, doc.lector) ? `, y se leyeron ${LECTOR[doc.lector]}` : ''}</span>.</p>${relevo(doc)}${difieren(doc.difieren)}${intentoFallido(doc, ahora)}
   ${historia(doc.dias)}${revisadas(doc)}`;
 
 const falta = (porque) => html`<p class="tb-glp-dice" data-desde="1"><strong>Sin datos de GLP vehicular:</strong> ${porque}.</p>`;

@@ -284,7 +284,8 @@ def test_con_un_200_sin_contenido_queda_lo_ultimo_bueno_y_la_noche_siguiente_se_
     assert (sale, antes["estado"], m.ubigeos(antes)) == (0, "bien", ["2301"])
     sale, vacia = corre(b"", 1)
     assert sale == 1 and vacia.pop("intento") == {"en": glp.iso(m.ahora(m.HOY + timedelta(1))), "como": "nada", "motivo": "red"}
-    assert vacia == {k: v for k, v in antes.items() if k != "intento"}
+    assert vacia.pop("lecturas")["github"]["cuenta"] == antes["lecturas"]["github"]["cuenta"]
+    assert vacia == {k: v for k, v in antes.items() if k not in ("intento", "lecturas")}
     sale, despues = corre(m.lista(hasta=m.HOY + timedelta(2)), 2)
     assert (sale, despues["estado"], despues["intento"]["motivo"]) == (0, "bien", None)
     assert despues["datosHasta"] > antes["datosHasta"]
