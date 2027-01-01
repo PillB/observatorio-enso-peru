@@ -301,6 +301,59 @@ def test_guardar_no_envia_aunque_el_servidor_conteste_mientras_se_guarda(base, p
     expect(p.locator("#rep-dice")).to_contain_text("Enviado.")
 
 
+LEE_LENTO = """() => {
+  const lee = window.createImageBitmap;
+  window.createImageBitmap = async (...x) => { await new Promise((r) => { window.suelta = r; }); if (window.rompe) throw new Error('no'); return lee(...x); };
+}"""
+
+
+def adjunta_y_envia_antes_de_que_cargue(p, base):
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "Con imagen")
+    p.evaluate(LEE_LENTO)
+    p.locator("#rep-imagen").set_input_files({"name": "a.png", "mimeType": "image/png", "buffer": PNG})
+    p.get_by_role("button", name="Enviar el reporte").click()
+    p.wait_for_timeout(200)
+    assert not [u for u in p.pedidos if u.endswith("/api/qa/reportes")]  # espera a la imagen
+
+
+def test_la_imagen_que_aun_carga_va_en_su_reporte_y_no_en_el_siguiente(base, persona):
+    p = persona(base, "prueba1")
+    adjunta_y_envia_antes_de_que_cargue(p, base)
+    p.evaluate("window.suelta()")
+    expect(p.locator("#rep-dice")).to_contain_text("Enviado.")
+    assert [u for u in p.pedidos if u.endswith("/imagenes/0")]
+    p.locator(".rep-lista summary").click()
+    expect(p.locator(".rep-lista img")).to_have_count(1)
+    p.locator("[data-parte=escribe]").click()
+    expect(p.locator("#rep-adj img")).to_have_count(0)
+
+
+def test_si_la_imagen_no_se_puede_leer_no_sale_sin_ella(base, persona):
+    p = persona(base, "prueba1")
+    adjunta_y_envia_antes_de_que_cargue(p, base)
+    p.evaluate("window.rompe = true; window.suelta()")
+    expect(p.locator("#rep-imagen")).to_be_focused()
+    assert p.locator("#rep-dice").inner_text() != ""
+    assert p.locator("#rep-titulo").input_value() == "Con imagen"
+    assert not [u for u in p.pedidos if u.endswith("/api/qa/reportes")]
+    envia(p, "Enviado.")  # si lo pide otra vez, sale sin la imagen
+
+
+def test_una_captura_que_se_borro_no_se_ofrece_otra_vez(base, persona):
+    p = persona(base, "prueba1")
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "Con imagen")
+    p.locator("#rep-imagen").set_input_files({"name": "a.png", "mimeType": "image/png", "buffer": PNG})
+    expect(p.locator("#rep-adj img")).to_have_count(1)
+    p.route("**/imagenes/0", lambda r: r.fulfill(status=410, content_type="application/json", body='{"error":"se borró"}'))
+    envia(p, "Una imagen no se recibió, porque ya se borró")
+    p.locator(".rep-lista summary").click()
+    assert p.get_by_role("button", name="Enviar lo que falta").count() == 0
+
+
 def test_quien_leyo_sin_cuenta_no_envia_con_nombre_si_entro_en_otra_pestana(base, persona):
     p = persona(base)
     en_el_sitio(p, base, "")

@@ -44,7 +44,7 @@ function deNumero(x, tema) {
   return son;
 }
 const deTema = (t) => [[`tema:${t.id}`, { tipo: 'tema', id: t.id, tema: t.id, nombre: t.titulo, dice: '', unidad: '', rango: t.color.rango, sobrio: false }], ...[...t.numeros, ...t.despues].flatMap((x) => deNumero(x, t.id))];
-const deBloque = (b) => [`bloque:${b.id}`, { tipo: 'bloque', id: b.id, tema: '', nombre: b.titulo, dice: b.vencidos ? 'dato vencido' : b.grande, unidad: '', rango: null, sobrio: false }];
+const deBloque = (b) => [`bloque:${b.id}`, { tipo: 'bloque', id: b.id, tema: '', nombre: b.titulo, dice: b.vencidos ? 'dato vencido' : b.cifras || b.grande, unidad: '', rango: null, sobrio: false }];
 
 /** Lo que se lee en «Cómo amaneció»: clave → {tipo, id, nombre, dice, rango}. ``suyos``: los temas con los números de la persona. Los de siempre van
  * también, aunque los haya quitado: un rojo nuevo no depende de lo que alguien eligió ver. */

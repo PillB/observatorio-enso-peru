@@ -2,7 +2,7 @@
 // fórmulas. Funciones puras, sin HTML. Cómo se eligen y se guardan: ../mandos-suyos.js. Fuentes: docs/tablero/alimentos-periodos.md.
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
-import { DIA, fechaConAno, finDelDia } from '../tiempo.js';
+import { DIA, fechaConAno, fechaCorta, finDelDia } from '../tiempo.js';
 import { ENVASE } from './alimentos-costo.js';
 import { clave, CRITICO, diaDe, enConjunto, lista, nivelConjunto, pct, porUnidad, soles } from './alimentos-modelo.js';
 import { dice, esDelMes } from './alimentos-periodos.js';
@@ -41,6 +41,8 @@ const SIN_DATO = (id, que, motivo) => ({ id, que, grande: 's/d', hay: false, lin
 const mitad = (l) => { const s = [...l].sort((a, b) => a - b), k = Math.floor(s.length / 2); return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
 const deMidagri = (doc, id) => `SIEA, MIDAGRI, al ${diaDe(doc, id)}`;
 const SUBE = 10;
+/** Lo que llegaba en el otro tramo. El cuadro del último mes solo trae el cambio, y de ahí se despeja; con −100 % no se puede. */
+const veniaALima = (l) => l.antes ?? (l.mes > -100 ? l.toneladas / (1 + l.mes / 100) : 0);
 
 const DE_LA_PAGINA = {
   'n-criticos': (doc) => {
@@ -61,12 +63,12 @@ const DE_LA_PAGINA = {
   'n-llegan-menos': (doc) => {
     const con = doc.alimentos.filter((x) => x.lima), van = con.filter((x) => x.lima.mes <= -SUBE);
     if (!con.length) return ['alimentos llegan menos a Lima', null, 'No llegó el ingreso a Lima'];
-    return [`alimentos llegan a Lima ${SUBE} % menos o peor, de ${con.length}`, fmtNumber(van.length), [['Cuáles', van.length ? `${lista(van.map((x) => `${x.n.toLowerCase()} (${pct(x.lima.mes)})`))}.` : 'Ninguno.'], ['Con qué cuidado usarlo', 'Llegar menos a Lima no prueba que falte: puede venderse en otro lugar.'], ['Fuente', deMidagri(doc, 'lima')]]];
+    return [`alimentos llegan a Lima ${SUBE} % menos o peor, de ${con.length}`, fmtNumber(van.length), [['Cuáles', van.length ? `${lista(van.map((x) => `${x.n.toLowerCase()} (${pct(x.lima.mes)})`))}.` : 'Ninguno.'], ['Fuente', deMidagri(doc, 'lima')]]];
   },
   'n-ingreso': (doc) => {
-    const con = doc.alimentos.filter((x) => x.lima), hoy = con.reduce((a, x) => a + x.lima.toneladas, 0), antes = con.reduce((a, x) => a + x.lima.toneladas / (1 + x.lima.mes / 100), 0);
+    const con = doc.alimentos.filter((x) => x.lima), hoy = con.reduce((a, x) => a + x.lima.toneladas, 0), antes = con.reduce((a, x) => a + veniaALima(x.lima), 0), tarde = con.filter((x) => x.lima.hasta);
     if (!antes) return ['de cambio en lo que llega a Lima', null, 'No llegó el ingreso a Lima'];
-    return ['de cambio en lo que llega a Lima, de los alimentos de esta página', pct(100 * (hoy / antes - 1), 1), [['Qué es', `${fmtNumber(Math.round(hoy))} t de ${con.length} alimentos, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : esDelMes(doc) ? 'frente a los mismos días de noviembre' : dice(doc).frente}.`], ['Fuente', deMidagri(doc, 'lima')]]];
+    return ['de cambio en lo que llega a Lima, de los alimentos de esta página', pct(100 * (hoy / antes - 1), 1), [['Qué es', `${fmtNumber(Math.round(hoy))} t de ${con.length} alimentos, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : esDelMes(doc) ? 'frente a los mismos días de noviembre' : dice(doc).frente}.`], ...(tarde.length ? [['Con otro día', `Su mercado reportó por última vez antes: ${lista(tarde.map((x) => `${x.n.toLowerCase()} (${fechaCorta(x.lima.hasta)})`))}.`]] : []), ['Fuente', deMidagri(doc, 'lima')]]];
   },
   'n-mayor': (doc) => {
     const [x] = doc.alimentos.filter((y) => y.mayor).sort((a, b) => b.mayor.cambio - a.mayor.cambio);

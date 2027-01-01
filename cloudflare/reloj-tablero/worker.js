@@ -13,13 +13,16 @@ const REPO = 'PillB/observatorio-enso-peru';
 const FLUJOS = `https://api.github.com/repos/${REPO}/actions/workflows`;
 const SALUD = 'https://enso-peru.pages.dev/api/tablero/salud';
 
-/** n8n pide a los 7 minutos de cada hora y la lectura tarda unos 5: con él al día, la última nunca pasa de una hora y pocos minutos. */
-const MAX_HORAS = 1.25;
+/** Una lectura en cada despertar, cada 15 minutos (pedido del 31 de diciembre de 2026). Solo se salta si acaba de llegar otra, a pedido
+ * de una persona o de n8n: con más margen, la que tarda 10 minutos en llegar haría saltar el turno siguiente. */
+const MAX_HORAS = 0.05;
 /** Cuándo pide n8n lo que viene, en minutos del día UTC: dos intentos por cada corrida del ECMWF. Se le da ventaja antes de cubrirlo. */
 const TURNOS = [9 * 60 + 40, 11 * 60 + 25, 21 * 60 + 40, 23 * 60 + 25];
 const VENTAJA_MIN = 20;
-/** Después de una corrida que no envió, se espera: repetir sin pausa gastaría las máquinas de GitHub sin arreglar nada. */
-const PAUSA_HORAS = 1;
+/** Después de una corrida que no envió, se espera: repetir sin pausa gastaría las máquinas de GitHub sin arreglar nada. La del tablero cabe
+ * entre dos despertares; lo que viene sale cuatro veces al día y no gana nada con más. */
+const PAUSA_HORAS = 0.1;
+const PAUSA_PROSPECTIVA_HORAS = 1;
 /** Una corrida sin terminar cuenta como en camino hasta aquí; con más, quedó atascada. */
 const ATASCO_HORAS = 3;
 const LIMITE_MS = 20_000;
@@ -31,18 +34,18 @@ const LIMITE_COMPROBAR_MS = 4_000;
 const HORA_MS = 3_600_000;
 const PASO_MS = 15 * 60_000; // cada cuánto despierta este reloj (wrangler.toml)
 /** Si la lectura de siempre empieza dentro de este plazo, no se pide otra. */
-const PRONTO_MS = 15 * 60_000;
+const PRONTO_MS = 5 * 60_000;
 /** Lo que tarda una lectura en llegar al tablero. Medido en 42 corridas del 28 al 30 de diciembre de 2026: la mitad, menos de 4 minutos; 8 de cada 10, unos 10. */
 const TARDA_MS = 5 * 60_000;
 /** Lo que un turno puede atrasarse sin darlo por perdido: Cloudflare y n8n tardan unos segundos en pedir, y GitHub en mostrar la corrida. */
 const GRACIA_MS = 90_000;
 /** Con un documento más nuevo que esto, una corrida que no sea a pedido termina sin leer nada (.github/scripts/tablero-turno.cjs). */
-const TURNO_HORAS = 0.75;
-/** Esa pregunta la hace la corrida cuando arranca, no cuando se crea: una sin terminar todavía puede cumplir los 45 minutos. */
+const TURNO_HORAS = 0.2;
+/** Esa pregunta la hace la corrida cuando arranca, no cuando se crea: una sin terminar todavía puede cumplir los 12 minutos. */
 const ARRANQUE_MS = 60_000;
-/** De una en cola no se sabe cuándo arranca. Se cuenta como lectura si puede cumplir los 45 minutos dentro de este plazo (T732). */
+/** De una en cola no se sabe cuándo arranca. Se cuenta como lectura si puede cumplir los 12 minutos dentro de este plazo (T732). */
 const COLA_MS = 15 * 60_000;
-/** La API da las horas del último documento en centésimas: 1,254 llega como 1,25, y con eso este reloj todavía no pide. */
+/** La API da las horas del último documento en centésimas: 0,054 llega como 0,05, y con eso este reloj todavía no pide. */
 const REDONDEO_HORAS = 0.005;
 /** n8n pide en el minuto 7 (n8n/build.mjs). Solo se cuenta con él si pidió algo en las últimas dos horas. */
 const MINUTO_N8N = 7;
@@ -66,26 +69,26 @@ function desdeElTurno(ahora) {
 
 /** Lo que se pide: el flujo, el campo de la API con las horas de su último documento y desde cuántas falta uno. */
 const PEDIDOS = [
-  { flujo: 'tablero.yml', campo: 'horasDesdeExterno', falta: () => MAX_HORAS },
-  { flujo: 'tablero-prospectiva.yml', campo: 'horasDesdeProspectiva', falta: desdeElTurno },
+  { flujo: 'tablero.yml', campo: 'horasDesdeExterno', falta: () => MAX_HORAS, pausa: PAUSA_HORAS },
+  { flujo: 'tablero-prospectiva.yml', campo: 'horasDesdeProspectiva', falta: desdeElTurno, pausa: PAUSA_PROSPECTIVA_HORAS },
 ];
 
 /** Por qué hay que esperar a la última corrida, o '' si se puede pedir otra. */
-function enCamino(corridas, ahora) {
+function enCamino(corridas, pausa, ahora) {
   const ultima = corridas[0];
   if (!ultima) return '';
   const horas = (ahora - Date.parse(ultima.created_at)) / 3_600_000;
   if (ultima.status !== 'completed' && horas < ATASCO_HORAS) return 'ya hay una corrida en camino';
-  return horas < PAUSA_HORAS ? 'la última corrida es de hace menos de una hora' : '';
+  return horas < pausa ? `la última corrida es de hace menos de ${Math.round(pausa * 60)} minutos` : '';
 }
 
-async function cubre({ flujo, campo, falta }, salud, env, fetch, ahora) {
+async function cubre({ flujo, campo, falta, pausa: entre }, salud, env, fetch, ahora) {
   const horas = salud[campo];
   // Sin número nunca llegó un documento: falta uno.
   if (typeof horas === 'number' && horas <= falta(ahora)) return 'nada: hay una lectura reciente';
   if (env.ACTIVO !== 'si') return 'nada: falta una lectura, pero este reloj está apagado';
   const { workflow_runs: corridas } = await (await pide(fetch, `${FLUJOS}/${flujo}/runs?branch=main&per_page=1`, { headers: github(env) })).json();
-  const espera = enCamino(corridas, ahora);
+  const espera = enCamino(corridas, entre, ahora);
   if (espera) return `nada: ${espera}`;
   await pide(fetch, `${FLUJOS}/${flujo}/dispatches`, { method: 'POST', headers: github(env), body: JSON.stringify({ ref: 'main' }) });
   return 'pidió una lectura';
@@ -110,7 +113,7 @@ const viva = (c, leido, ahora) => c.status !== 'completed' && ahora - creada(c) 
 /** Cuándo debería llegar lo que ya va: una en cola todavía tiene la lectura entera por delante. Nunca una hora que ya pasó. */
 const llega = (c, ahora) => Math.max(creada(c) + TARDA_MS, ahora + (c.status === 'in_progress' ? 2 * 60_000 : TARDA_MS));
 
-/** El primer despertar en que este reloj pedirá solo: con el documento vencido y una hora desde la última corrida. */
+/** El primer despertar en que este reloj pedirá solo: con el documento vencido y la pausa desde la última corrida. */
 function turnoPropio(leido, corridas) {
   const desde = Math.max(leido + (MAX_HORAS + REDONDEO_HORAS) * HORA_MS, corridas.length ? creada(corridas[0]) + PAUSA_HORAS * HORA_MS : 0) - 1;
   return (Math.floor(desde / PASO_MS) + 1) * PASO_MS;

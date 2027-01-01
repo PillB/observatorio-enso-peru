@@ -5,7 +5,8 @@ El SENAMHI dice si una estación pasó su umbral, pero no cuántos metros cúbic
 lo que llega después a Sullana y a la desembocadura. Su lluvia tampoco es la misma: el operador mide en otros puntos.
 
 * **Es una foto de las 07:00**, no un dato en vivo. La lluvia, el máximo y lo que entró a Poechos son de las 24 horas anteriores.
-* **No lleva nivel.** El informe no trae umbrales y aquí no se pone ninguno: el color del río sigue siendo el del SENAMHI.
+* **No lleva nivel.** El informe no trae umbrales y aquí no se pone ninguno: el nivel del río sigue siendo el del SENAMHI. El color
+  provisional del máximo en Sullana lo pone el Tablero (``cortes-gravedad.js``).
 * **Una casilla vacía no es un cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó: esa lluvia no
   sale. Un caudal en blanco sale sin dato.
 * **Una cifra que no puede ser es de su punto:** ese punto sale sin dato y los demás siguen. Si son más de dos, lo que cambió es el formato y no
