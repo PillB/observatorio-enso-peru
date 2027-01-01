@@ -22,7 +22,7 @@ export function numerosEn(e, id) {
   return ids.length ? lista(e, ids, 'Los que usted agregó') : '';
 }
 export function generales(e) {
-  return html`<header class="ali-cab"><h2>Indicadores de alimentación</h2><button type="button" class="tb-btn" data-personalizar="indicadores">Elegir o crear indicadores</button>${e.extra.falla ? html`<span class="tb-nota">No llegaron los datos generales (${e.extra.falla}).</span>` : ''}</header>${lista(e, idsPuestos(e, 'generales'), 'Indicadores de alimentación')}`;
+  return html`<header class="ali-cab"><h2>Indicadores de alimentación</h2><button type="button" class="tb-btn" data-personalizar="indicadores">Elegir o crear indicadores</button>${e.extra.falla ? html`<span class="tb-nota" data-desde="1">No llegaron los datos generales (${e.extra.falla}).</span>` : ''}</header>${lista(e, idsPuestos(e, 'generales'), 'Indicadores de alimentación')}`;
 }
 /** Lo que dice el globo de un número: «num-g-inflacion». null si no es uno de estos. */
 export function notaDeNumero(e, tipo) {

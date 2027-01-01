@@ -35,7 +35,7 @@ export function queDibuja(estado, capa, { pais, distritos, falla }) {
 }
 const DIBUJA = {
   sindato: (_, capa) => html`<p class="tb-vacio">Sin dato para esta capa: ${capa.motivo}.</p>`,
-  falla: () => html`<p class="tb-vacio" role="status">El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.</p>`,
+  falla: () => html`<p class="tb-vacio" role="status" data-desde="1">El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.</p>`,
   espera: () => html`<p class="tb-vacio" role="status">Cargando el mapa…</p>`,
   depto: ({ depto }, capa, { distritos }, pines, agua) => mapaDepto(capa, depto, distritos[depto], pines, agua),
   detalle: (_, capa, { pais, distritos }, pines, agua) => mapaDetalle(capa, pais, distritos, pines, agua),

@@ -15,10 +15,10 @@ export const DETALLE = 4;
 export const DE_BASE_TEXTO = COMPLETO;
 /** De menos a más, como en el control. */
 export const TEXTOS = [
-  { nivel: ESENCIAL, nombre: 'Esencial', nota: 'La cifra, su título y cuánto varió.' },
-  { nivel: BREVE, nombre: 'Breve', nota: 'Además, de cuándo es y los fallecidos.' },
-  { nivel: COMPLETO, nombre: 'Completo', nota: 'Lo de siempre: además, el desglose de cada cifra.' },
-  { nivel: DETALLE, nombre: 'Con detalle', nota: 'Además, debajo de cada cifra, su nombre completo, qué cuenta y su fuente.' },
+  { nivel: ESENCIAL, nombre: 'Esencial', nota: 'Las cifras, sus títulos, cuánto variaron, su fecha y su fuente.' },
+  { nivel: BREVE, nombre: 'Breve', nota: 'Además, un renglón para leer cada mapa o gráfico, y los fallecidos.' },
+  { nivel: COMPLETO, nombre: 'Completo', nota: 'Lo de siempre: además, el desglose de cada cifra, qué significa y cómo se calcula.' },
+  { nivel: DETALLE, nombre: 'Con detalle', nota: 'Además, debajo de cada cifra, qué cuenta; debajo de cada mapa, qué muestra; y los métodos, abiertos.' },
 ];
 export const textoDe = (nivel) => TEXTOS.find((x) => x.nivel === nivel) || TEXTOS.find((x) => x.nivel === DE_BASE_TEXTO);
 
@@ -48,7 +48,7 @@ function porFlecha(x, ahora) {
 }
 /** Cuánto varió: en % si la cifra lo tiene, y si no, en lo que se cuenta. Vacío si no hay con qué comparar: nunca se inventa. */
 export function variacionDe(x, ahora) {
-  if (x.variacion) return `${conSigno(x.variacion.semana)} en 1 sem al ${fechaCorta(x.variacion.hasta)}`;
+  if (x.variacion) return `${conSigno(x.variacion.semana)} vs. sem. antes al ${fechaCorta(x.variacion.hasta)}`;
   if (x.velocidad) return enSignos(x.velocidad.replace(/^[^(;]+ \(([+−]?\d[\d.,]*\s?(?:%|puntos?))\)/, '$1'));
   return /\d %/.test(x.extra || '') && x.deSemana ? '' : porFlecha(x, ahora);
 }
@@ -88,7 +88,7 @@ const detalle = (x) => ({
 });
 
 function deUno(x, nivel, ahora) {
-  if (nivel === DETALLE) return detalle(x);
+  if (nivel === DETALLE) return x.linea ? x : detalle(x); // un renglón no tiene dónde poner su detalle: sin su texto, quedaba «+38 %» sin contra qué
   if (!x.hay) return x; // qué falta se dice siempre
   if (x.linea) return enRenglon(x);
   return conAparte(nivel === ESENCIAL ? esencial(x, ahora) : breve(x, ahora));
@@ -102,6 +102,6 @@ export function grupoTexto({ texto }) {
   return html`<section class="tb-grupo-p tb-cuanto"><h3 id="texto-titulo">Cuánto texto</h3>
     <input type="range" min="${ESENCIAL}" max="${DETALLE}" step="1" value="${nivel}" data-texto aria-labelledby="texto-titulo" aria-valuetext="${nombre}: ${nota}">
     <div class="tb-cuanto-n" aria-hidden="true">${TEXTOS.map((x) => html`<span${x.nivel === nivel ? html` class="tb-es"` : ''}>${x.nombre}</span>`)}</div>
-    <p class="tb-nota"><b>${nombre}.</b> ${nota}</p>
-    <p class="tb-nota">Vale en las tarjetas de los temas de «Cómo amaneció». Lo que está en rojo, lo que falta y lo atrasado se dicen siempre; lo demás sigue en la «i» de cada número.</p></section>`;
+    <p class="tb-nota" data-desde="1"><b>${nombre}.</b> ${nota}</p>
+    <p class="tb-nota" data-desde="3">Vale en todo el Tablero: páginas, mapas, gráficos y ventanas. Lo que está en rojo, lo que falta y lo atrasado se dicen siempre. Con menos texto, cada ventana tiene «Ver todo el texto».</p></section>`;
 }

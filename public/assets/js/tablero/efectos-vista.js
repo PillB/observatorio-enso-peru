@@ -11,9 +11,9 @@ import { reloj } from './tiempo.js';
 
 // --- «Personalizar» ---------------------------------------------------------------------------------------------------------
 
-const casilla = (puestos) => ({ id, nombre, nota }) => html`<label class="tb-diseno"><input type="checkbox" data-efecto="${id}" ${puestos.includes(id) ? html`checked` : ''}> <span><strong>${nombre}</strong> <small>${nota}</small></span></label>`;
+const casilla = (puestos) => ({ id, nombre, nota }) => html`<label class="tb-diseno"><input type="checkbox" data-efecto="${id}" ${puestos.includes(id) ? html`checked` : ''}> <span><strong>${nombre}</strong> <small data-desde="2">${nota}</small></span></label>`;
 export const QUIETO = 'Se pidió menos movimiento, en este equipo o en «Lectura»: nada brilla ni late. Quedan los bordes quietos y el repaso.';
-export const grupoEfectos = ({ efectos }, sinMovimiento) => html`<section class="tb-grupo-p tb-efectos"><h3>Efectos</h3><p class="tb-nota">Para notar lo que cambia con el Tablero abierto. Vienen apagados. Los bordes y brillos también valen en el Modo sala, y nunca en papel.</p>
+export const grupoEfectos = ({ efectos }, sinMovimiento) => html`<section class="tb-grupo-p tb-efectos"><h3>Efectos</h3><p class="tb-nota" data-desde="3">Para notar lo que cambia con el Tablero abierto. Vienen apagados. Los bordes y brillos también valen en el Modo sala, y nunca en papel.</p>
     ${sinMovimiento ? html`<p class="tb-aviso">${QUIETO}</p>` : ''}
     <div class="tb-disenos">${EFECTOS.map(casilla(efectos))}</div>
     <div class="tb-ef-prueba"><button type="button" class="tb-btn" data-ejemplo>Ver un ejemplo</button><span class="tb-ef-muestra"><b>8</b> <span>ejemplo, no es un dato; antes decía 5</span></span></div></section>`;

@@ -95,3 +95,24 @@
 
 .tb-tamano { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; }
 .tb-tamano .tb-mueve { min-width: max(2.6rem, 44px); }
+
+/* --- «Cuánto texto»: desde qué nivel se ve cada explicación (texto-en-pagina.js) --- */
+/* En papel y en la sala, el de siempre: lo de «Con detalle» no sale, y lo demás, entero. */
+html:not([data-texto='4']) [data-desde='4'] { display: none !important; }
+@media screen {
+  /* Lo plegado que la persona abre se lee entero: abrirlo ya es pedirlo. El que llega abierto lleva ``data-abierto`` y sí obedece. */
+  html[data-texto='1'] :is([data-desde='2'], [data-desde='3']):not([data-todo] *, details[open]:not([data-abierto]) *),
+  html[data-texto='2'] [data-desde='3']:not([data-todo] *, details[open]:not([data-abierto]) *) { display: none !important; }
+  html[data-texto='1'] .tb-dialogo:not([data-todo]):has(:is([data-desde='2'], [data-desde='3'])) .tb-ver-todo,
+  html[data-texto='2'] .tb-dialogo:not([data-todo]):has([data-desde='3']) .tb-ver-todo { display: inline-block; }
+}
+.tb-ver-todo { display: none; margin-top: 0.8rem; min-height: 24px; }
+.tb-mini-texto { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; max-width: 100%; font-size: 0.86rem; color: var(--fg-2); white-space: nowrap; }
+.tb-mini-texto input { width: 7rem; max-width: 100%; min-width: 0; min-height: 24px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+.tb-mini-texto b { min-width: 5.5rem; color: var(--fg); }
+/* Junto a los botones de arriba ocupa lo que «Personalizar» en las otras páginas: si no, el menú se corta. El nivel lo dice al pasar el puntero y al lector de pantalla. */
+@media (min-width: 641px) { .tb-botones .tb-mini-texto { gap: 0.3rem; font-size: 0.72rem; } .tb-botones .tb-mini-texto input { width: 3.6rem; } .tb-botones .tb-mini-texto :is(span, b) { display: none; } .tb-botones .tb-mini-texto::before { content: 'Texto'; } }
+/* Con el periodo en la cabecera no cabe al lado de los botones con letra ancha: va encima de ellos, y el menú conserva su ancho. */
+@media screen and (min-width: 1100px) and (max-width: 1399px) { html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-botones:has(> .tb-mini-texto) { display: grid; grid-template-columns: repeat(3, auto); gap: 0.1rem 0.3rem; } .tb-cab-2 > .tb-periodo ~ .tb-botones > .tb-mini-texto { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .tb-mini-texto input { min-height: 44px; } }
+@media print { .tb-mini-texto, .tb-ver-todo { display: none !important; } }

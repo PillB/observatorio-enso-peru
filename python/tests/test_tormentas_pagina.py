@@ -96,10 +96,10 @@ def test_abre_en_la_ventana_que_da_3_horas_y_sin_cuenta(abre):
     page, api = abre()
     marcada = page.locator(".to-pasos [aria-pressed='true']")
     desde = datetime.strptime(DOC["ventanas"][3]["desde"], "%Y-%m-%dT%H:%M:%SZ") - timedelta(hours=5)
-    assert f"{desde:%H:%M} a" in marcada.inner_text() and "empieza en 3 h" in marcada.inner_text()
+    assert f"{desde:%H:%M} a" in marcada.inner_text() and "Empieza en 3 h" in marcada.inner_text()
     assert set(api.pedidos) == {"me", "tormentas", "radar"}
     assert "Datos de ejemplo" in page.locator(".to-estado").inner_text()
-    assert "No es un aviso oficial" in page.locator(".to-que").inner_text()
+    assert "no un aviso oficial" in page.locator(".to-que").inner_text()
 
 
 @pytest.mark.browser
@@ -167,7 +167,7 @@ def _corrido(doc: dict, cuanto: timedelta) -> dict:
 def test_sin_ningun_calculo_lo_dice(abre):
     page, _ = abre(None)
     assert page.locator("[data-clase]").get_attribute("data-clase") == "sin"
-    assert page.locator(".to-mapa svg").count() == 0 and "Esta página todavía no da pronósticos" in page.locator(".to-estado").inner_text()
+    assert page.locator(".to-mapa svg").count() == 0 and "Sin pronóstico por ahora" in page.locator(".to-estado").inner_text()
 
 
 @pytest.mark.browser
@@ -429,7 +429,7 @@ def test_sin_tormentas_y_con_un_hueco_no_dice_que_no_hay_ninguna(abre):
         page.locator("[data-k='-1']").click()
         dicen[hueco] = page.locator(".to-pie").inner_text()
     assert "El satélite no ve ninguna tormenta." in dicen[False] and "no se sabe" not in dicen[False]
-    assert "donde hay dato. Hay zonas sin dato: ahí no se sabe." in dicen[True]
+    assert "donde hay dato. Hay zonas sin dato." in dicen[True]
 
 
 @pytest.mark.browser

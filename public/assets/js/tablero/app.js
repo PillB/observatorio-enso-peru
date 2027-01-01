@@ -48,7 +48,7 @@ import { pantalla4 } from './pantalla4.js';
 import { personal } from './personalizar.js';
 import { capaPrevista, delDepartamento, JUNTOS, leeLoQueViene, temasPrevistos } from './porvenir.js';
 import { detalleDepto, detallePrevisto } from './porvenir-vista.js';
-import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js';
+import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo, verTodo } from './piezas.js';
 import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
@@ -61,10 +61,12 @@ import { conSemaforo } from './semaforo.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
+import { textoEnPagina } from './texto-en-pagina.js';
+import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { detalleTipos } from './a-hoy.js';
-import { detalleUmbrales, traeSustento } from './umbrales-vista.js';
+import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
@@ -130,7 +132,8 @@ const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-apa
 const PREVISTO = { capa: 'lluvia-viene', dia: JUNTOS };
 let previsto = PREVISTO;
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
-const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, pantallas: () => (c.estado().sesion ? lasQueVe(acceso()) : [1, 2]), empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra() });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, pantallas: () => (c.estado().sesion ? lasQueVe(acceso()) : [1, 2]), empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra(), texto: () => propia.texto() });
+const textos = textoEnPagina({ cambia: (nivel) => propia.ponTexto(nivel) });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';
@@ -286,6 +289,7 @@ let apilada = false; // cómo se dibujó la última vez: con las secciones una d
 function seLee() {
   leer.aplica(propia.lectura(), !enPapel && !(modo.activo() && !$('#pantallas').hidden));
   apilada = leer.cumple(APILADAS);
+  textos.pone(enPapel || (modo.activo() && !$('#pantallas').hidden) ? DE_BASE_TEXTO : propia.texto());
 }
 
 /** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
@@ -408,7 +412,6 @@ function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
   if (!x) return;
   abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
-  traeSustento($('#detalle'));
 }
 /** El mapa donde van los números. El de «Lo que viene» está siempre en la página, escondido para el papel, y no es este. */
 const elMapa = () => $('#pantallas .tb-hoja:not([hidden]) [data-aparte="mapa"]');
@@ -518,6 +521,7 @@ function salir() {
 
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
+  todoElTexto: () => verTodo($('#detalle')),
   ...mapa.acciones,
   depto: (codigo) => (pantallaActual() === 2 ? abreDepto(codigo) : mapa.acciones.depto(codigo)),
   previsto: (capa) => prevee({ capa }),

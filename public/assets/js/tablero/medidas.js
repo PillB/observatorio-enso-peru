@@ -18,7 +18,7 @@ const LUGAR = {
  * ``boletin``: sale por semana o por mes. ``total``: la familia que dice cuántos lugares hay en una lista de solo los que tienen aviso.
  * ``saca``: cuál de SACA lee su valor, si no es el de la fila. ``algunos``: qué decir donde no llega, si no se espera en todos los lugares; ``ninguno``: lo mismo si el total del país es cero.
  * ``alMenos``: la cifra es un mínimo; sirve para sumar y contar, no para dividir ni comparar con ayer. ``sitio``: el
- * único lugar que se mide, si no es el país. ``serie``: trae su historia (serie.js): ``true`` si sus semanas se suman, y 'promedio' si no. ``anual``: también la del año pasado. ``mejora``: subir es bueno, como en las camas libres. ``pide``: el límite con que empieza una fórmula que lo necesita. ``ya``: el
+ * único lugar que se mide, si no es el país. ``unidad``: va con la cifra al explicar su color. ``serie``: trae su historia (serie.js): ``true`` si sus semanas se suman, y 'promedio' si no. ``anual``: también la del año pasado. ``mejora``: subir es bueno, como en las camas libres. ``pide``: el límite con que empieza una fórmula que lo necesita. ``ya``: el
  * número de siempre (temas.js) que ya la muestra; repetirla entre los listos confundiría. */
 function medida(fila, id, que, { por, ambito, familia, ...mas } = {}) {
   const lugar = por && { ...LUGAR[por], id: por, ambito: ambito || por };
@@ -93,6 +93,7 @@ export const MEDIDAS = [
   medida('lluvia', 'umbral-lluvia', 'estaciones que llegaron a su umbral de lluvia', { por: 'departamento', parte: 'de las estaciones de lluvia', asi: 'llegó a su umbral' }),
   medida('rios', 'rio-estaciones', 'el río en su umbral', { familia: 'rio-estacion', por: 'estacion', tipo: 'nivel', pais: false }),
   medida('rios', 'rio-umbral', 'estaciones de río sobre su umbral', { por: 'departamento', parte: 'de las estaciones de río', asi: 'está sobre su umbral' }),
+  medida('rios', 'caudal-sullana', 'caudal del río Chira en Sullana, máximo en 24 horas, en m³/s', { familia: 'caudal-maximo', sitio: 'PECHP-SULLANA', unidad: 'm³/s', nota: 'Es el mayor de las 24 horas antes de las 07:00, del informe diario del Proyecto Especial Chira Piura: el río puede haber bajado o subido después.' }),
   medida('rios', 'inundado-ha', 'hectáreas inundadas en Piura, como mínimo', { sitio: '20', alMenos: true,
     nota: 'Es una señal parcial: lo que alcanza a ver el radar del satélite Sentinel-1 cada 6 días (Copernicus). No ve toda el agua: no puede ver dentro de las ciudades ni la altura del agua, y solo se mide en Piura: en los demás departamentos no se distingue de un mes seco.' }),
 

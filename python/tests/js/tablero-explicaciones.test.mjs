@@ -12,8 +12,8 @@ const CLAVES = ['coinciden', 'grave', ...Object.keys(SENTIDO)];
 test('la leyenda del mapa explica «Sin dato» en todas sus capas, también en las que juntan otras', () => {
   for (const capa of ['coinciden', 'grave', ...Object.keys(CAPAS).filter((id) => SENTIDO[id])]) {
     const dice = todo(textoDe(`${capa}:sd`));
-    assert.match(dice, /sin dato.*No es lo mismo que estar en calma/, capa);
-    assert.doesNotMatch(dice, /todavía no conoce|undefined/, capa);
+    assert.match(dice, /sin dato.*No se sabe/, capa);
+    assert.doesNotMatch(dice, /No hay explicación|undefined/, capa);
   }
 });
 
@@ -42,6 +42,6 @@ test('un número con color dice su color, su corte, de quién es y si ya pasa, y
   assert.equal(titulo, 'Tramos de vía cerrados', 'qué cuenta ese 15, y no el nombre de su capa');
   assert.deepEqual(que, ['Rojo en el país', 'Corte para el rojo', 'Dato', '¿Ya pasa?']);
   assert.match(lineas[1][1], /desde 10\. Es una propuesta del equipo, no un aviso oficial/);
-  assert.equal(explicaNumero({ que: 'x', semaforo: { ...semaforo, enLima: true } }, null).lineas[0][0], 'Rojo', 'un precio de Lima no es del país');
+  assert.equal(explicaNumero({ que: 'x', semaforo: { ...semaforo, unSitio: true } }, null).lineas[0][0], 'Rojo', 'un precio de Lima no es del país');
   assert.deepEqual(explicaNumero({ que: 'x' }, textoDe('rios:3')), textoDe('rios:3'), 'sin color del equipo, lo que dice su aviso');
 });
