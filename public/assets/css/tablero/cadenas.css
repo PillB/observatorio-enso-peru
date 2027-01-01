@@ -441,6 +441,7 @@
 /* «En la chacra», la lluvia: una fila por año y los mismos catorce meses en todas. */
 [data-subpestana=cadenas] .llu-panel { --llu-hay: #6f8f12; }
 [data-theme=dark] [data-subpestana=cadenas] .llu-panel { --llu-hay: #9ab83c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .llu-panel { --llu-hay: #9ab83c; } }
 [data-subpestana=cadenas] .llu-maquina { display: grid; }
 [data-subpestana=cadenas] :is(.llu-cabeza, .llu-fila) { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: center; }
 [data-subpestana=cadenas] .llu-cabeza { position: relative; font-size: 0.78rem; color: var(--fg-2); }
@@ -493,7 +494,9 @@
 /* «En la chacra», los próximos meses */
 [data-subpestana=cadenas] .cas-panel { --cas-hay: #6f8f12; }
 [data-theme=dark] [data-subpestana=cadenas] .cas-panel { --cas-hay: #9ab83c; }
-[data-subpestana=cadenas] .cas-calores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.3rem 0 0.6rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .cas-panel { --cas-hay: #9ab83c; } }
+[data-subpestana=cadenas] .cas-calores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.3rem 0 0.4rem; }
+[data-subpestana=cadenas] .cas-ahora { margin: 0 0 0.5rem; font-size: 0.88rem; line-height: 1.35; }
 [data-subpestana=cadenas] .cas-calor { display: grid; grid-template-rows: auto auto 1fr; gap: 0 0.6rem; min-height: 44px; padding: 0.35rem 0.7rem; border: 2px solid var(--cad-vidrio); border-radius: 8px; background: var(--bg-elev); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 [data-subpestana=cadenas] .cas-calor small { color: var(--fg-2); font-size: 0.8rem; line-height: 1.25; }
 [data-subpestana=cadenas] .cas-calor span { font-size: 0.95rem; }
@@ -510,7 +513,10 @@
 [data-subpestana=cadenas] .cas-fila i { font-style: normal; font-size: 0.85rem; text-align: right; }
 [data-subpestana=cadenas] .cas-barra { grid-column: 1 / -1; display: block; width: 100%; height: 8px; border-radius: 2px; }
 [data-subpestana=cadenas] .cas-papel { fill: var(--bg-elev); }
-[data-subpestana=cadenas] .cas-cabezas { display: none; }
+[data-subpestana=cadenas] .cas-cabezas { display: grid; grid-template-columns: 30% 24% auto; font-size: 0.78rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-calendario th i { font-style: normal; }
+[data-subpestana=cadenas][data-ancha] .cas-entero { display: none; }
+[data-subpestana=cadenas] .cad-clave .cas-c-borde { background: var(--na); }
 [data-subpestana=cadenas] .cas-maquina { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .cas-hay { fill: var(--cas-hay); }
 [data-subpestana=cadenas] .cas-maquina .cas-hay { stroke: var(--bg-elev); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -532,4 +538,4 @@
 [data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 19rem minmax(0, 1fr); align-items: start; }
 [data-subpestana=cadenas][data-ancha] .cas-filas { order: 0; }
 [data-subpestana=cadenas][data-ancha] .cas-fila { min-height: 0; }
-[data-subpestana=cadenas][data-ancha] .cas-cabezas { display: grid; grid-template-columns: 24% auto; font-size: 0.8rem; color: var(--fg-2); }
+[data-subpestana=cadenas][data-ancha] .cas-cabezas { grid-template-columns: 24% 18% auto; }
