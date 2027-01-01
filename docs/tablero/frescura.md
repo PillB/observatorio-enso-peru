@@ -25,7 +25,7 @@ Un corte de agua, un tramo cerrado o una emergencia que sigue abierta lleva la f
 
 ## Lo que va hasta hoy de cada enfermedad
 
-El número grande de una enfermedad en «Hoy» y en «Desde el 1 nov» es todo lo notificado desde el 1 de noviembre hasta el último corte de su fuente: lo de
+El número grande de una enfermedad en «Hoy» y en «Total» es todo lo notificado desde el 1 de noviembre hasta el último corte de su fuente: lo de
 antes más lo nuevo. Como los últimos días aún se completan, la tarjeta dice «parcial».
 
 | Enfermedad | Hasta cuándo suma | De dónde sale |

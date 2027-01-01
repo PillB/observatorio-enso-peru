@@ -115,15 +115,20 @@ def test_hoy_suma_hasta_el_ultimo_dato_y_la_ventana_separa_confirmados_y_probabl
 SE_PASABA = {(1366, 768, "browser_letras_anchas", "hoy"): 34, (1920, 1080, "browser_letras_anchas", "hoy"): 18}
 
 
+#: El dengue del 29 de diciembre y lo que dice al pie su tema en la sala: en «Hoy», desde noviembre; en «Total», el año.
+EN_LA_TARJETA = {"hoy": ("125.296", "Casos parciales desde el 1 nov, al 29 dic"), "temporada": ("207.064", "Muertes 2026")}
+
+
 @pytest.mark.parametrize("periodo", ["hoy", "temporada"])
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (1366, 600, False), (1536, 730, False), (1920, 1080, False), (1920, 1080, True), (390, 844, False)])
 def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho, alto, sala, letra, periodo):  # noqa: F811
+    dengue, pie = EN_LA_TARJETA[periodo]
     page, _ = abre(_con_lo_de_hoy(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     if sala:
         _en_sala(page)
-        expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "Muertes 2026")
-    expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296" if periodo == "hoy" else "207.064")
+        expect(page.locator(".tb-tema").first).to_contain_text(pie)
+    expect(_numero(page, "dengue").locator("> b")).to_have_text(dengue)
     assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
     assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= (0 if sala else SE_PASABA.get((ancho, alto, letra, periodo), 0))
 

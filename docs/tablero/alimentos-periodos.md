@@ -7,7 +7,7 @@ siendo el de `precios.json`, cifra por cifra; lo comprueba una prueba.
 
 | Botón | Qué compara | De dónde sale |
 |---|---|---|
-| Desde el 1 nov | Los últimos 7 días frente al 1 al 7 de noviembre | `periodos.json` |
+| Total | Los últimos 7 días frente al 1 al 7 de noviembre | `periodos.json` |
 | Último mes (con el que abre) | El promedio de diciembre frente al de noviembre | `precios.json` |
 | Último mes, con «cuatro semanas» en «Personalizar» | Los últimos 7 días frente a los mismos 7 de cuatro semanas antes | `periodos.json` |
 | Última semana | 7 días frente a los 7 anteriores | `periodos.json` |
@@ -32,7 +32,7 @@ navegador, aparte del de «Cómo amaneció».
 
 | Periodo | Precio | Carne | Al por mayor, para confirmar |
 |---|---|---|---|
-| Desde el 1 nov y cuatro semanas | 30 % | 20 % | 20 % |
+| Total y cuatro semanas | 30 % | 20 % | 20 % |
 | Semana y hoy | 10 % | 10 % | 6,7 % |
 
 Son criterio del equipo. Con 30 % en una semana no saldría casi ninguna. **Los cortes del costo de lo básico (5 % y 10 %) no cambian con el periodo:** son de un mes,

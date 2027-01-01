@@ -27,17 +27,20 @@ def test_las_cuentas_con_node():
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
-def con_essalud(dia: dict) -> dict:
-    """El documento del 29 de diciembre con las camas de EsSalud de noviembre: 9000 en el país, 360 en cada departamento, con 300 ocupadas."""
-    mes, base = "2026-12-01T04:59:59Z", next(i for i in dia["externo"]["indicadores"] if i["id"] == "camas-disponibles:PE")
-    ficha = next(f for f in dia["externo"]["fuentes"] if f["id"] == "minsa-camas-dengue")
-    dia["externo"]["fuentes"].append({**ficha, "id": "essalud-camas", "institucion": "EsSalud", "datosHasta": mes, "maxAtrasoHoras": 1488, "url": "https://www.gob.pe/institucion/essalud/"})
-    for codigo in ("PE", *(f"{n:02}" for n in range(1, 26))):
-        ambito = base["ambito"] if codigo == "PE" else {"nivel": "departamento", "codigo": codigo, "nombre": codigo}
-        ocupadas, todas = (7500, 9000) if codigo == "PE" else (300, 360)
-        dia["externo"]["indicadores"].append({**{k: v for k, v in base.items() if k not in ("serie", "acumula", "anterior", "enlace")}, "id": f"essalud-camas-ocupadas:{codigo}", "ambito": ambito, "valor": ocupadas,
-                                              "denominador": todas, "nombre": "Camas de EsSalud ocupadas en promedio en noviembre de 2026", "fuente": "essalud-camas", "datosHasta": mes})
-    return dia
+def _de_essalud(base: dict, codigo: str) -> dict:
+    """360 camas en cada departamento, con 300 ocupadas en promedio; el país suma los 25."""
+    veces, ambito = (25, base["ambito"]) if codigo == "PE" else (1, {"nivel": "departamento", "codigo": codigo, "nombre": codigo})
+    quedan = {k: v for k, v in base.items() if k not in {"serie", "acumula", "anterior", "enlace"}}
+    return {**quedan, "id": f"essalud-camas-ocupadas:{codigo}", "ambito": ambito, "valor": 300 * veces, "denominador": 360 * veces, "fuente": "essalud-camas", "datosHasta": "2026-12-01T04:59:59Z",
+            "nombre": "Camas de EsSalud ocupadas en promedio en noviembre de 2026"}
+
+
+def con_essalud(dia: dict) -> None:
+    externo = dia["externo"]
+    base = next(i for i in externo["indicadores"] if i["id"] == "camas-disponibles:PE")
+    ficha = next(f for f in externo["fuentes"] if f["id"] == "minsa-camas-dengue")
+    externo["fuentes"].append({**ficha, "id": "essalud-camas", "institucion": "EsSalud", "datosHasta": "2026-12-01T04:59:59Z", "maxAtrasoHoras": 1488, "url": "https://www.gob.pe/institucion/essalud/"})
+    externo["indicadores"] += [_de_essalud(base, c) for c in ("PE", *(f"{n:02}" for n in range(1, 26)))]
 
 
 @pytest.fixture
