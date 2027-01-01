@@ -56,7 +56,7 @@ class Mundo:
                  r.fuente_parte("diesel", "OSINERGMIN", "una vez al día", lambda: self.marca, lambda: {"respuestas": []}, lambda d: "2026-12-30")]
         de_dias = [r.DeDias("siea", "MIDAGRI, SIEA", "una vez al día", lambda: self.marca, lambda *x: self.lee(*x), r.SIEA),
                    r.DeDias("temperatura", "NASA", "una vez al día", lambda: self.clima, self.lee_clima, {TEMPERATURA: lambda k: True}, reescritas=1.0)]
-        return r.Piezas(de_dias, otras, sella, self.fijos, self.firmadas)
+        return r.Piezas(de_dias, otras, lambda datos, rama, lunes: self.sellos.append(("firma", lunes)), sella, self.fijos, self.firmadas)
 
     def corre(self, ahora=AHORA):
         return {x["id"]: x for x in r.corre(self.rama, self.piezas(), ahora)["fuentes"]}
@@ -299,24 +299,42 @@ def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo):
 # --- El lunes ---------------------------------------------------------------------------------------------------------------
 
 def _a_las(hora, dia=date(2027, 1, 4)):
-    return datetime(dia.year, dia.month, dia.day, hora + 5, 20, tzinfo=timezone.utc)
+    return datetime(dia.year, dia.month, dia.day, 5, 20, tzinfo=timezone.utc) + timedelta(hours=hora)
 
 
-def test_el_pronostico_se_sella_una_vez_el_lunes_desde_las_cuatro_de_lima(mundo):
-    for hora, dia in ((3, date(2027, 1, 4)), (4, date(2027, 1, 4)), (8, date(2027, 1, 4)), (9, date(2027, 1, 5))):
+LUNES_4, MARTES_5, MIERCOLES_6 = (date(2027, 1, n) for n in (4, 5, 6))
+
+
+def test_el_pronostico_se_sella_una_vez_el_lunes_desde_las_cuatro_de_lima_y_antes_se_revisa_su_firma(mundo):
+    for hora, dia in ((3, LUNES_4), (4, LUNES_4), (8, LUNES_4), (9, MARTES_5), (9, MIERCOLES_6)):
         estado = mundo.corre(_a_las(hora, dia))
-    assert [x[0] for x in mundo.sellos] == [date(2027, 1, 4)] and {"siea-precio-lima.csv.gz", "bcrp-ipc.csv.gz", calor.HECTAREAS} <= set(mundo.sellos[0][1])
-    assert estado["pronostico"]["hasta"] == "2027-01-04" and estado["pronostico"]["revisado"] == "2027-01-04T09:20:00Z"
+    assert [x[:2] if x[0] == "firma" else x[0] for x in mundo.sellos] == [("firma", LUNES_4), LUNES_4] and {"siea-precio-lima.csv.gz", "bcrp-ipc.csv.gz", calor.HECTAREAS} <= set(mundo.sellos[1][1])
+    assert all((estado[x]["hasta"], estado[x]["revisado"]) == ("2027-01-04", "2027-01-04T09:20:00Z") for x in ("firma", "pronostico"))
 
 
-def test_un_sello_que_no_salio_se_intenta_otra_vez_ese_lunes_y_el_martes_sigue_dicho(mundo):
+def _sin_sellar(mundo):
     def no_sella(*_):
-        raise ValueError("los datos ya traen el 2027-01-04")
-    p = mundo.piezas()._replace(sella=no_sella)
-    for hora in (5, 8):
-        r.corre(mundo.rama, p, _a_las(hora))
-    estado = mundo.corre(_a_las(8, date(2027, 1, 5)))
-    assert "ya traen el 2027-01-04" in estado["pronostico"]["falla"]["detalle"] and estado["pronostico"]["falla"]["desde"] == "2027-01-04T10:20:00Z" and not mundo.sellos
+        raise ValueError("la fuente viene atrasada")
+    return mundo.piezas()._replace(sella=no_sella)
+
+
+@pytest.mark.parametrize(("hora", "dia", "sella"), [(2, MARTES_5, True), (23, MARTES_5, True), (0, MIERCOLES_6, False), (5, MIERCOLES_6, False)])
+def test_un_sello_que_no_salio_se_intenta_hasta_el_martes_y_despues_queda_dicho(mundo, hora, dia, sella):
+    for h in (5, 8):
+        r.corre(mundo.rama, _sin_sellar(mundo), _a_las(h, LUNES_4))
+    mundo.sellos.clear()
+    pronostico = mundo.corre(_a_las(hora, dia))["pronostico"]
+    assert [x[0] for x in mundo.sellos] == (["firma", LUNES_4] if sella else []) and (pronostico["falla"] is None) == sella
+    if not sella:
+        assert "viene atrasada" in pronostico["falla"]["detalle"] and pronostico["falla"]["desde"] == "2027-01-04T10:20:00Z"
+
+
+def test_si_la_firma_no_se_puede_revisar_se_sella_igual(mundo):
+    """La firma anterior vence sola; un lunes sin sello no se recupera."""
+    def no_firma(*_):
+        raise ValueError("faltan sellos")
+    estado = {x["id"]: x for x in r.corre(mundo.rama, mundo.piezas()._replace(firma=no_firma), _a_las(5))["fuentes"]}
+    assert "faltan sellos" in estado["firma"]["falla"]["detalle"] and estado["pronostico"]["hasta"] == "2027-01-04"
 
 
 # --- La historia ------------------------------------------------------------------------------------------------------------

@@ -246,20 +246,25 @@ def _json(ruta: Path) -> dict:
     return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
 
 
+def deja(carpeta: Path, de_sellos: Path, salida: Path, lunes: date) -> dict:
+    """Lo que llama la ronda (``ronda.py``), antes de sellar. Si no se puede, un error de valor con el motivo, y la firma anterior sigue hasta que vence."""
+    if lunes.weekday():
+        raise DatosNoSirven(f"la firma se revisa los lunes, y el {lunes} no lo es")
+    buenos, malos = cuentas.sellos(de_sellos, lunes)
+    firmas = renueva(_json(FIRMA), _json(salida), [*cuentas.del_examen(), *cuentas.de_sellos(buenos, verdades(carpeta))], malos, lunes)
+    salida.write_text(json.dumps(firmas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return firmas
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 4:
         print(__doc__)
         return 2
-    carpeta, de_sellos, salida, lunes = Path(argv[0]), Path(argv[1]), Path(argv[2]), date.fromisoformat(argv[3])
     try:
-        if lunes.weekday():
-            raise DatosNoSirven(f"la firma se revisa los lunes, y el {lunes} no lo es")
-        buenos, malos = cuentas.sellos(de_sellos, lunes)
-        firmas = renueva(_json(FIRMA), _json(salida), [*cuentas.del_examen(), *cuentas.de_sellos(buenos, verdades(carpeta))], malos, lunes)
+        firmas = deja(Path(argv[0]), Path(argv[1]), Path(argv[2]), date.fromisoformat(argv[3]))
     except (DatosNoSirven, KeyError, ValueError) as exc:
         print(f"::error::No se revisó la firma, y la anterior vence sola. {type(exc).__name__}: {exc}")
         return 1
-    salida.write_text(json.dumps(firmas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for p, f in firmas.items():
         print(f"{p}: {f['viva']['hizo']}. {f['viva']['porque']}" if "viva" in f else f"{p}: sin firma")
     return 0
