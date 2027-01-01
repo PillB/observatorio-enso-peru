@@ -57,3 +57,10 @@ test('la comparación usa la mediana de cada grupo y calla con menos de tres dep
   assert.deepEqual(frenteAlResto(conCosto(seis), {}), { con: 12, sin: 2, cuantos: 3 });
   assert.equal(frenteAlResto(conCosto(seis.slice(1)), {}), null);
 });
+
+test('sin ningún cultivo en riesgo se da el más alto, y se dice que es solo uno', () => {
+  const c = { Papa: { '20': 12, '03': 60 }, Arroz: { '20': 31, '03': 55 } };
+  assert.match(cosechaDe(c, '20').dice, /^el más alto: arroz, 31/);
+  assert.match(cosechaDe(c, '03').dice, /^papa, 60.*; arroz, 55/);
+  assert.match(cosechaDe({ Papa: c.Papa }, '20').dice, /^papa, 12/);
+});

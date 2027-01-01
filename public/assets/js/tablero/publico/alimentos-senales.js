@@ -65,7 +65,7 @@ export function cosechaDe(cosechas, codigo, cultivos = BASICOS) {
   if (!cosechas) return null;
   const son = cultivos.map((n) => [n, cosechas[n]?.[codigo]]).filter(([, v]) => Number.isFinite(v)).sort((a, b) => b[1] - a[1]), mal = son.filter(([, v]) => v >= DESDE_COSECHA);
   if (!son.length) return null;
-  return { hay: mal.length > 0, dice: (mal.length ? mal : son.slice(0, 1)).map(([n, v]) => `${n.toLowerCase()}, ${fmtNumber(Math.round(v))}\u00a0% del cultivo en riesgo alto o muy alto`).join('; ') };
+  return { hay: mal.length > 0, dice: (mal.length || son.length === 1 ? '' : 'el más alto: ') + (mal.length ? mal : son.slice(0, 1)).map(([n, v]) => `${n.toLowerCase()}, ${fmtNumber(Math.round(v))}\u00a0% del cultivo en riesgo alto o muy alto`).join('; ') };
 }
 
 /** ``{ via, combustible, agua }``: de cada una, qué se sabe por departamento y hasta cuándo. La que falta no se pudo leer. */
