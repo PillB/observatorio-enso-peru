@@ -118,20 +118,20 @@ def test_se_apartan_las_semanas_que_tocan_esos_dos_anos_y_de_los_campos_que_mira
 # --- Por mes --------------------------------------------------------------------------------------------------------------------
 
 def _meses(corte=JUEVES, **lugar):
-    """Cada mes siembra lo mismo. Usual 23, 1998 a 26,5 y 1983 a 24, menos en agosto de 1983."""
+    """Cada mes siembra lo mismo. Usual 23, 1998 a 26,5 y 1983 a 24, menos en agosto de 1983, a 30."""
     de = _lugar(**{"usual": lambda d: 23, "frio": lambda d: 26.5, "caliente": lambda d: 30 if d.month == 8 else 24, "siembra": [(m, 1.0) for m in range(1, 13)], **lugar})
     return c._por_mes(TOMATE, [de], corte)[0]
 
 
-def test_los_doce_meses_que_vienen_y_en_cuales_se_pasa_el_limite():
-    """A 25,9 o menos está en el límite y no lo pasa. Agosto de 1983 trae las semanas que empiezan en julio a 24."""
-    sale = _meses()
-    assert [v["mes"] for v in sale["valores"]] == [f"2027-{m:02d}" for m in range(1, 13)] and sale["valores"][0]["da"] == [23, 26.5, 24]
-    assert sale["pasa"] == [[], [f"2027-{m:02d}" for m in range(1, 13)], ["2027-08"]]
+def test_los_meses_que_vienen_sin_los_del_verano_y_en_cuales_se_pasa_el_limite():
+    """A 25,9 o menos está en el límite y no lo pasa. Con el calor que ya hay, decir «enero como en 1998» sería una buena noticia falsa."""
+    sale, de_abril = _meses(), [f"2027-{m:02d}" for m in range(4, 13)]
+    assert [v["mes"] for v in sale["valores"]] == de_abril and sale["valores"][0]["da"] == [23, 26.5, 24]
+    assert sale["pasa"] == [[], de_abril, ["2027-08"]]
 
 
 def test_el_mes_que_ya_empezo_no_sale_y_el_que_no_tiene_cultivo_en_flor_tampoco():
-    assert _meses(date(2027, 1, 1))["valores"][0]["mes"] == "2027-02"
+    assert [v["mes"][5:] for v in _meses(date(2027, 10, 1))["valores"]] == ["11", "12", "04", "05", "06", "07", "08", "09", "10"]
     assert [v["mes"] for v in _meses(siembra=[(4, 1.0)])["valores"]] == ["2027-04", "2027-05"]
 
 
@@ -163,34 +163,62 @@ def test_donde_falta_una_de_las_cuatro_semanas_no_se_compara():
     assert c._ahora([_con_antes(visto)], ULTIMO)["lugares"] == []
 
 
+# --- Esos dos años, mes por mes -----------------------------------------------------------------------------------------------------
+
+def _anos(caliente):
+    de = _lugar(caliente=caliente)
+    return c._ano_a_ano([de._replace(usual={**de.usual, **_ano(lambda d: 14, 1983)})])[0]
+
+
+def test_dice_desde_que_mes_se_separan_los_dos_anos():
+    """1998 va siempre a 17, 3 sobre lo usual. 1983 también, hasta el 28 de marzo; desde el lunes 28, a 20: marzo son 4 de 31 días a 6, y abril entero."""
+    x = _anos(lambda d: 20 if d >= date(1983, 3, 28) else 17)
+    assert x["sobre"][:5] == [[3, 3], [3, 3], [3, 3.4], [3, 6], [3, 6]] and len(x["sobre"]) == 12 and x["separan"] == "04"
+
+
+@pytest.mark.parametrize("enero, separan", [(16.1, "04"), (16, None), (17.9, "04"), (18, "01")])
+def test_si_antes_ya_se_distinguian_no_se_dice_desde_cuando(enero, separan):
+    """1998 va a 17. En enero de 1983 hay de −1 a 1 de distancia, hasta marzo ninguna, y desde abril 3. En Arequipa, enero de 1998 iba 1,7 por delante: «hasta abril iguales» sería falso."""
+    assert _anos(lambda d: 20 if d >= date(1983, 3, 28) else enero if d < date(1983, 1, 31) else 17)["separan"] == separan
+
+
+@pytest.mark.parametrize("grados, separan", [(17.9, None), (18, "01"), (14, None)])
+def test_se_separan_cuando_la_distancia_pasa_lo_que_falla_la_temperatura_y_gana_el_segundo(grados, separan):
+    assert _anos(lambda d: grados)["separan"] == separan
+
+
 # --- Lo que sale y lo que no ----------------------------------------------------------------------------------------------------
 
-def _arma(regla=PAPA, con_cifra=True, firma="la prueba"):
+def _arma(regla=PAPA, con_cifra=True, firma="la prueba", cubre=("papa", "tomate")):
     de, clave = _lugar(), (regla.variable, regla.alimento, "1506")
-    de = de._replace(antes={**de.antes, **_ano(lambda d: 16, 1997), **_ano(lambda d: 15, 1982)})
+    de = de._replace(antes={**de.antes, **_ano(lambda d: 16, 1997), **_ano(lambda d: 15, 1982)}, usual={**de.usual, **_ano(lambda d: 14, 1983)})
     leido = SimpleNamespace(semanal={clave: {ULTIMO: 19.0}}, siembra={("papa", "15"): de.siembra, ("tomate", "15"): de.siembra})
-    return c.arma(regla, con_cifra, leido, c.Antes(firma, {clave: de.antes}, {clave: de.usual}), (JUEVES, ULTIMO), {"1506": "Huaral"})
+    return c.arma(regla, con_cifra, leido, c.Antes(firma, frozenset(cubre), {clave: de.antes}, {clave: de.usual}), (JUEVES, ULTIMO), {"1506": "Huaral"})
 
 
 def test_sin_firma_o_de_una_regla_que_no_mira_el_calor_no_hay_casos():
     assert _arma() and _arma(firma=None) is None and _arma(PAPA._replace(variable="días bajo el agua")) is None
 
 
+def test_un_alimento_que_la_firma_no_cubre_no_tiene_casos():
+    assert _arma(TOMATE, con_cifra=False) and _arma(TOMATE, con_cifra=False, cubre=("papa",)) is None and _arma(cubre=("papa",))
+
+
 def test_dice_de_que_anos_son_de_quien_es_la_temperatura_y_quien_firmo():
     papa = _arma()
-    assert (papa["nombres"], papa["firma"]) == (["usual", "1998", "1983"], "la prueba") and papa["fuente"]["institucion"].startswith("SENAMHI")
+    assert (papa["nombres"], papa["evidencia"], papa["firma"]) == (["usual", "1998", "1983"], "cuenta", "la prueba") and papa["fuente"]["institucion"].startswith("SENAMHI")
 
 
 def test_la_papa_va_por_cosecha_y_lo_demas_por_mes():
     papa, tomate = _arma(), _arma(TOMATE, con_cifra=False)
-    assert {"ahora", "cosechas", "juntas"} <= {*papa} and "ahora" in tomate and "meses" not in papa and not {"cosechas", "juntas"} & {*tomate}
+    assert {"ahora", "anos", "cosechas", "juntas"} <= {*papa} and {"ahora", "anos"} <= {*tomate} and "meses" not in papa and not {"cosechas", "juntas"} & {*tomate}
     assert [x["nombre"] for x in (papa["cosechas"][0], papa["juntas"][0], tomate["meses"][0])] == ["Huaral"] * 3
 
 
 # --- Lo que va con el código ----------------------------------------------------------------------------------------------------
 
 def _del_codigo(tmp_path):
-    (tmp_path / "firma.json").write_text('{"firma": "la prueba"}', encoding="utf-8")
+    (tmp_path / "firma.json").write_text('{"firma": "la prueba", "alimentos": ["papa"]}', encoding="utf-8")
     return c.lee(tmp_path / "firma.json")
 
 
@@ -206,13 +234,14 @@ def test_trae_los_dos_anos_enteros_de_cada_lugar_que_miran_las_reglas(tmp_path):
 
 #: Las de quien validó, con otro programa y los archivos largos: semanas repartidas por días, sin leer el de aquí. Por siembra de abril a julio, % con las noches de 1998 y de 1983.
 OTRO_PROGRAMA = {"1501": [(-7, -33), (-1, -24), (-1, -7), (0, -3)], "1502": [(-10, -33), (-4, -28), (-2, -10), (0, -6)], "1505": [(-8, -29), (-3, -25), (-1, -8), (0, -4)],
-                 "1506": [(-6, -32), (-1, -26), (0, -8), (0, -4)], "0407": [(-1, -22), (0, -12), (0, 0), (0, 0)]}
+                 "1506": [(-6, -32), (-1, -26), (0, -8), (0, -4)], "0407": [(-1, -22), (0, -12), (0, 0), (0, 0)],
+                 "1508": [(-8, -33), (-7, -30), (-9, -14), (-4, -9)], "0401": [(0, 0)] * 4}
 
 
 @pytest.mark.parametrize("lugar", OTRO_PROGRAMA)
 def test_la_papa_de_abril_a_julio_da_lo_mismo_que_otro_programa(tmp_path, lugar):
-    clave, antes = ("minima", "papa", lugar), _del_codigo(tmp_path)
-    papa = {r.regla: r for r in lim.reglas()}["papa-noche"]
+    antes, papa = _del_codigo(tmp_path), {r.regla: r for r in lim.reglas()}["papa-noche"]
+    clave = "minima", lim.serie_de(antes.calor, papa, lugar)[0], lugar
     salen = c._cosechas(papa, [c.Lugar(lugar, lugar, {}, antes.calor[clave], antes.usual[clave], dict.fromkeys(range(4, 8), 1.0))], ULTIMO)
     for k in (1, 2):
         assert [x["da"][k]["pct"] for x in salen] == pytest.approx([par[k - 1] for par in OTRO_PROGRAMA[lugar]], abs=0.8)
@@ -221,4 +250,4 @@ def test_la_papa_de_abril_a_julio_da_lo_mismo_que_otro_programa(tmp_path, lugar)
 def test_la_firma_la_pone_quien_valida():
     """O no hay, y no sale nada, o dice quién y qué día."""
     fijo = json.loads(c.FIRMA.read_text("utf-8"))
-    assert {*fijo} == {"firma", "hecha"} and (fijo["firma"] is None) == (fijo["hecha"] is None)
+    assert {*fijo} == {"firma", "hecha", "alimentos"} and {*fijo["alimentos"]} <= {r.alimento for r in lim.reglas() if r.se_calcula} and (fijo["firma"] is None) == (fijo["hecha"] is None)

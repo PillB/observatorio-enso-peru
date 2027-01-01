@@ -32,11 +32,14 @@ const deEstosDias = (l, doc) => l.fuente?.institucion && esFecha(l.hasta) && l.h
  *  Una semana que no se pudo leer viene en blanco. Un documento de antes de que existieran no las trae. */
 const SEMANAS = 26, sonDomingos = (d, hasta) => d.length === SEMANAS && d.at(-1) === hasta && new Date(hasta).getUTCDay() === 0 && d.every((f, i) => i === 0 || dias(d[i - 1], f) === 7);
 const esHistoria = (x, n) => [x.serie, x.usuales].every((s) => s?.length === n) && x.usuales.every(num) && x.serie.every((v) => v === null || num(v)) && x.serie.at(-1) === x.valor && x.usuales.at(-1) === x.usual;
-const conHistoria = ({ semanas26: d, lugares, hasta }) => d === undefined || (lugares.length === 0 ? d.length === 0 : sonDomingos(d, hasta) && lugares.every((x) => esHistoria(x, d.length)));
+/** ``etapas``: lo que ``enEtapa`` decía cada uno de esos domingos. Un documento de antes no las trae. */
+const esParte = (v) => num(v) && v >= 0 && v <= 100;
+const conEtapas = ({ etapas: e, enEtapa }, n) => e === undefined || (e.length === n && e.every((v) => v === null || esParte(v)) && e.at(-1) === (enEtapa ?? null));
+const conHistoria = ({ semanas26: d, lugares, hasta }) => d === undefined || (lugares.length === 0 ? d.length === 0 : sonDomingos(d, hasta) && lugares.every((x) => esHistoria(x, d.length) && conEtapas(x, d.length)));
 /** ``casos``: lo que puede pasar con lo que todavía no pasó, si el calor fuera el de un año usual o el que de verdad hubo en otros dos años. */
 const unDeAntes = (a, doc) => /^(19|20)\d\d$/u.test(a) && a < doc.generado.slice(0, 4);
 const nombrados = ([usual, ...anos], doc) => usual === 'usual' && anos.length === 2 && unicos(anos) && anos.every((a) => unDeAntes(a, doc));
-const deAntes = (k, doc) => nombrados(k.nombres ?? [], doc) && k.fuente?.institucion && enlaceWeb(k.fuente.url) && firmado(k);
+const deAntes = (k, doc) => nombrados(k.nombres ?? [], doc) && k.fuente?.institucion && enlaceWeb(k.fuente.url) && k.evidencia === 'cuenta' && firmado(k);
 const TRES = [0, 1, 2], sonTres = (da) => da?.length === TRES.length && da.every(num);
 const esCasoDe = (c, l) => (x) => cuadraSobre(x, l.limite) && esPerdida(x) && saleDe({ ...x, usual: c.usual }, l) && conMinimo(x, l);
 /** De aquí a un año, y un mes más: la última semana que se leyó puede ser del mes anterior. */
@@ -49,7 +52,9 @@ const conSitioDe = (c, l) => Boolean(c.nombre) && l.lugares.some((x) => x.lugar 
 const esCosechaDeCasos = (c, l) => conSitioDe(c, l) && num(c.usual) && sonTres(c.da?.map((x) => x?.valor)) && porPasar(c, l) && c.da.every(esCasoDe(c, l)) && empiezaUsual(c, l);
 /** Los meses en que se pasa el límite salen de sus grados. Uno a una centésima del margen puede ir de los dos lados. */
 const cuadraPasa = ({ valores, pasa }, l) => TRES.every((i) => valores.every(({ mes, da }) => seaCual(da[i] - l.limite, (v) => pasa[i].includes(mes) === v > ERROR)));
-const mesesPorVenir = ({ valores }, l) => valores.every(({ mes }, i) => enUnAno(mes, l) && `${mes}-01` > l.hasta && (i === 0 || valores[i - 1].mes < mes));
+/** El verano que ya empezó no se compara con el de aquellos años: los meses van de abril a diciembre. */
+const PASADO_EL_VERANO = '04';
+const mesesPorVenir = ({ valores }, l) => valores.every(({ mes }, i) => mes.slice(5) >= PASADO_EL_VERANO && enUnAno(mes, l) && `${mes}-01` > l.hasta && (i === 0 || valores[i - 1].mes < mes));
 const sonMeses = (m, l) => conSitioDe(m, l) && Array.isArray(m.valores) && m.pasa?.length === TRES.length && mesesPorVenir(m, l) && m.valores.every(({ da }) => sonTres(da));
 /** Lo que tiene una pérdida que se sostiene se cuenta por cosecha; lo demás, por mes. */
 const unaLista = (k, l) => (l.pierde === null ? [k.meses, k.cosechas] : [k.cosechas, k.meses]);
@@ -68,15 +73,37 @@ const deAquelVerano = (t, hasta, ano) => esTramo(t) && t.hasta.slice(5) === hast
 const vaAsi = (x, l) => { const s = l.lugares.find((y) => y.lugar === x.lugar); return s !== undefined && Boolean(x.nombre) && sonTres(x.da) && Math.abs(x.da[0] - (s.valor - s.usual)) < 0.6; };
 const sonAhora = (a, k, l) => esTramo(a) && a.hasta === l.hasta && a.entonces?.length === 2 && a.entonces.every((t, i) => deAquelVerano(t, a.hasta, k.nombres[i + 1]))
   && a.lugares.every((x) => vaAsi(x, l)) && unicos(a.lugares.map((x) => x.lugar));
+/** ``anos``: por lugar, cada mes de esos dos años en °C sobre lo usual, y desde cuál el segundo dejó atrás al primero por más de lo que falla la temperatura. */
+const MESES_DEL_ANO = 12, seApartan = (sobre) => { const i = sobre.findIndex(([a, b]) => Math.round(10 * Math.abs(b - a)) > 10 * ERROR); return i < 0 || sobre[i][1] < sobre[i][0] ? null : String(i + 1).padStart(2, '0'); };
+const esAno = (x, l) => conSitioDe(x, l) && x.sobre?.length === MESES_DEL_ANO && x.sobre.every((m) => m?.length === 2 && m.every(num)) && x.separan === seApartan(x.sobre);
+const sonAnos = (a, l) => a === undefined || (a.every((x) => esAno(x, l)) && unicos(a.map((x) => x.lugar)));
+/** ``abasto``: de lo que llegó a Lima en los meses de esas cosechas, qué parte salió de esos lugares, en las últimas temporadas que ya terminaron. El total es la suma de los lugares. */
+const delAno = (meses) => [...new Set(meses.map((m) => m.slice(5)))].sort().join();
+const esTemporada = (t, cosechas, hoy) => t.every((m) => MES.test(m) && m < hoy.slice(0, 7)) && delAno(t) === delAno(cosechas.map((c) => c.cosecha));
+const sonPartes = (pct, n) => pct?.length === n && pct.every(esParte);
+const cuadraAbasto = ({ pct, lugares, temporadas }) => sonPartes(pct, temporadas.length) && lugares.every((x) => x.nombre && sonPartes(x.pct, temporadas.length))
+  && pct.every((v, i) => Math.abs(v - lugares.reduce((s, x) => s + x.pct[i], 0)) < MEDIA * (lugares.length + 1));
+/** ``sinNombrar``: los lugares que el mercado nunca nombra. Lo suyo llega a nombre de otro, y un cero diría que de ahí no viene nada. ``sinPerder``: los que no pierden nada en ninguno de los casos: no suman. */
+const pierdeAlgo = (nombre, cosechas) => cosechas.some((c) => c.nombre === nombre && c.da.some((v) => v.mas !== 0));
+const sonSusLugares = ({ lugares, sinPerder, sinNombrar }, cosechas) => unicos(lugares.map((x) => x.lugar)) && Array.isArray(sinNombrar) && Array.isArray(sinPerder)
+  && lugares.every((x) => pierdeAlgo(x.nombre, cosechas)) && !sinPerder.some((n) => pierdeAlgo(n, cosechas))
+  && [...lugares.map((x) => x.nombre), ...sinPerder, ...sinNombrar].sort().join() === [...new Set(cosechas.map((c) => c.nombre))].sort().join();
+const esAbasto = (a, { cosechas }, hoy) => a === undefined || (a.temporadas?.length > 0 && a.temporadas.every((t) => esTemporada(t, cosechas, hoy)) && cuadraAbasto(a) && sonSusLugares(a, cosechas));
+function contexto(l, doc, donde) {
+  const k = l.casos;
+  exige(sonAnos(k.anos, l), 'K13', `${donde}: los meses de aquellos años están incompletos, o el mes en que se separan no sale de ellos`);
+  exige(esAbasto(k.abasto, k, enLima(doc.generado)), 'K13', `${donde}: lo que llega a Lima de esos lugares no es de los meses de sus cosechas, no ha terminado o no suma`);
+}
 function casos(l, doc) {
   const k = l.casos, donde = `los tres casos de «${l.regla}»`;
-  exige(deAntes(k, doc), 'K13', `${donde} no dicen de qué años son, de quién es esa temperatura o quién los revisó aparte`);
+  exige(deAntes(k, doc), 'K13', `${donde} no dicen de qué años son, de quién es esa temperatura o quién los revisó aparte, o no son una cuenta`);
   exige(k.ahora === undefined || sonAhora(k.ahora, k, l), 'K13', `${donde}: las últimas semanas no son las de hoy, o no se comparan con las mismas de aquellos años`);
   const [una, otra] = unaLista(k, l);
   exige(Array.isArray(una) && otra === undefined, 'K13', `${donde}: solo lo que tiene una pérdida que se sostiene se cuenta por cosecha`);
   exige(l.pierde === null || sonCosechas(una, l), 'K13', `${donde}: una cosecha ya está decidida, está repetida, o cuánto pierde no sale de sus grados`);
   exige(l.pierde === null || sonJuntas(k), 'K13', `${donde}: las cosechas juntas de un lugar no salen de las suyas`);
-  exige(l.pierde !== null || sonLugares(una, l), 'K13', `${donde}: un mes ya pasó, o los meses en que se pasa el límite no salen de sus grados`);
+  contexto(l, doc, donde);
+  exige(l.pierde !== null || sonLugares(una, l), 'K13', `${donde}: un mes ya pasó o es de verano, o los meses en que se pasa el límite no salen de sus grados`);
 }
 export function limite(l, doc) {
   const donde = `el límite «${l.regla}»`;
