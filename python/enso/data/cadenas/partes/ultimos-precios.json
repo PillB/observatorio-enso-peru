@@ -1,0 +1,14 @@
+{
+ "ultimos": [
+  {
+   "caja": "precios",
+   "valor": 13.2,
+   "unidad": "% contra un año antes",
+   "mes": "2026-12",
+   "que": "Comida comprada para la casa, en Lima",
+   "quien": "INEI",
+   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/precios-al-consumidor-diciembre-2026.pdf",
+   "vence": "2027-02-28"
+  }
+ ]
+}
