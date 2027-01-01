@@ -193,6 +193,15 @@ Cañete, Huaral y Huaura), contra el promedio de esos meses de 2023 a 2025; dici
 **Diciembre no lo explican las noches.** De cada 100 kg que suelen llegar faltaron 27 de los valles de Lima, y los demás lugares pusieron 9 más: por eso la ciudad quedó en 18 menos. Contra 2019 a 2022, 2024 y 2025, diciembre
 da lo mismo (81 % menos) y octubre, 11 % menos.
 
+**La temporada entera, año por año.** Lo que mandaron los valles de Lima de setiembre a diciembre contra el promedio de los otros años sin 2023 ni 2026, y lo que la regla esperaba con las noches de ese año:
+
+| | 2019 | 2020 | 2021 | 2022 | **2023** | 2024 | 2025 | **2026** |
+|---|---|---|---|---|---|---|---|---|
+| Esperaba, % | 0 | 0 | 0 | 0 | **−17** (−10 a −32) | 0 | 0 | **−24** (−14 a −45) |
+| Mandaron, % | −4 | +22 | +3 | −13 | **−19** | +3 | −10 | **−49** |
+
+Los dos años calurosos son los dos más bajos. 2023 cayó dentro de lo esperado; 2026, apenas fuera. Son dos años, y sin calor los valles ya se mueven de −13 a +22: esto no prueba la regla.
+
 La regla cuenta lo que una noche calurosa le quita al tubérculo. No cuenta la papa que se perdió entera ni la que no se sembró. De lo primero hubo este año: en julio, en Quilmaná (Cañete), agricultores
 [destruyeron su papa por una plaga que le atribuyen al calor](https://canaln.pe/actualidad/canete-agricultores-destruyen-cultivos-papa-plaga-agravada-cambio-climatico-n493564), y uno de ellos habla de unas 100 ha en el valle. Cuánto pesa
 en diciembre no se sabe, y la noticia no dice qué plaga es. `Gap:` el MIDAGRI publica en febrero cuántas hectáreas se cosecharon en diciembre; ahí se verá si faltó papa por hectárea o faltaron hectáreas.
