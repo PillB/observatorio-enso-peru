@@ -20,10 +20,10 @@ const queMide = (p) => (p.foto ? ` ${p.foto}` : p.nuevos ? ' más' : '');
 function conValor(p) {
   return {
     breve: `Próx. sem. ≈ ${enCifra(p, p.valor)}${queMide(p)}`,
-    detalle: `${quePronostica(p)} de la semana del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, con datos hasta el ${fechaCorta(p.corte)}. ${porQue(p)} Es una estimación estadística, no un aviso oficial.`,
+    detalle: `${quePronostica(p)} de la semana del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, con datos hasta el ${fechaCorta(p.corte)}. ${porQue(p)} Es una estimación estadística, no un aviso oficial.`, propio: ', no oficial',
   };
 }
-const sinValor = (detalle) => ({ breve: 'Pronóstico: aún faltan datos', detalle });
+const sinValor = (detalle) => ({ breve: 'Pronóstico: aún faltan datos', detalle, propio: '' });
 /** Lo que se dice de un número, o ``null`` si no se dice nada: en la tarjeta, solo de los que eligió la persona; en su ventana, de todos los que tienen
  * historia. No cambia el color ni la flecha. */
 function dice(x, ahora, enVentana) {
@@ -38,5 +38,5 @@ export function vistaPronostico(x, ahora) {
 }
 export function notaPronostico(x, ahora) {
   const p = dice(x, ahora, true);
-  return p ? html`<p class="tb-nota tb-pronostico-detalle"><b>${p.breve}</b>: ${p.detalle}</p>` : '';
+  return p ? html`<p class="tb-nota tb-pronostico-detalle" data-desde="1"><b>${p.breve}</b>${p.propio}<span data-desde="3">: ${p.detalle}</span></p>` : '';
 }

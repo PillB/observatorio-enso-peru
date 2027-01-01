@@ -41,7 +41,7 @@ const pais = (e) => mapa(e, { id: 'pais', titulo: 'El resto del país', prueba: 
 function departamento(e) {
   const todo = (c) => c.startsWith(e.depto), partido = e.depto === '15', prueba = partido ? (c) => todo(c) && !deLima(c) : todo;
   const suyo = mapa(e, { id: 'depto', titulo: partido ? 'Las otras provincias de Lima' : nombreDepto(e), prueba, caja: encuadre(e.geo.puntos(prueba), 0.9), ancho: partido ? 330 : 520, formas: [...e.geo.departamentos(), ...e.geo.distritos(todo)] });
-  const aviso = e.geo.sinBordes.has(e.depto) ? html`<p class="den-falta">No llegaron los límites de los distritos de ${nombreDepto(e)}. Los círculos están completos.</p>` : '';
+  const aviso = e.geo.sinBordes.has(e.depto) ? html`<p class="den-falta" data-desde="1">No llegaron los límites de los distritos de ${nombreDepto(e)}. Los círculos están completos.</p>` : '';
   return partido ? html`${suyo}<div class="den-lado">${capital(e)}${leyenda(e)}${aviso}</div>` : html`<div>${suyo}${leyenda(e)}${aviso}</div>`;
 }
 
@@ -53,11 +53,18 @@ function leyenda(e) {
   })}<span><svg viewBox="0 0 36 10" width="36" height="10" aria-hidden="true"><circle class="den-otro" cx="18" cy="5" r="2.5"/></svg>otro distrito con 10 casos o más</span></p>`;
 }
 
+/** La línea del mapa. Lo que se mira se lee siempre; cómo usarla es una ayuda, y con «Esencial» no sale. */
+function ponLee(e, desde) {
+  const linea = $('.den-lee', e.caja);
+  linea.dataset.desde = desde;
+  return linea;
+}
+
 function pintaMapas(e) {
   e.mapas = {};
   e.mirado = null;
   const caja = $('.den-mapas', e.caja), falla = e.geo.falla;
-  $('.den-lee', e.caja).textContent = !e.geo.pais ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para ir a su fila.';
+  ponLee(e, '2').textContent = !e.geo.pais ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para ir a su fila.';
   if (!e.geo.pais) caja.innerHTML = String(html`<p class="den-falta${falla ? '' : ' den-espera'}">${falla ? `No llegó el mapa (${falla}).` : 'Cargando el mapa…'} La tabla está completa.</p>`);
   else caja.innerHTML = String(e.depto ? departamento(e) : html`${pais(e)}<div class="den-lado">${capital(e)}${leyenda(e)}</div>`);
 }
@@ -105,7 +112,7 @@ function lee(e, ev) {
   if (!c || c.codigo === e.mirado) return;
   e.mirado = c.codigo;
   const [f, texto] = dice(e, c.codigo);
-  $('.den-lee', e.caja).innerHTML = String(html`<b>${f.nombre}</b> (${f.departamento}): ${texto}.`);
+  ponLee(e, '1').innerHTML = String(html`<b>${f.nombre}</b> (${f.departamento}): ${texto}.`);
   for (const x of $$('.den-svg [data-cod]', e.caja)) x.classList.toggle('den-mirado', x.dataset.cod === c.codigo);
 }
 
@@ -190,9 +197,9 @@ const inicio = (doc, vista, depto) => html`${menu(vista, depto)}<div class="den-
 
 function pagina(e) {
   const v = VISTAS[e.vista];
-  return html`${inicio(e.doc, e.vista, e.depto)}<h2>${v.titulo(e.doc)}</h2><p class="den-intro">${autoria(e.doc)} ${v.nota(e.doc)}</p>
+  return html`${inicio(e.doc, e.vista, e.depto)}<h2>${v.titulo(e.doc)}</h2><p class="den-intro" data-desde="1">${autoria(e.doc)} <span data-desde="2">${v.nota(e.doc)}</span></p>
     ${filtros(e)}<p class="visually-hidden den-dicho" role="status"></p>
-    <div class="den-cuerpo"><div class="den-lienzo"><p class="den-lee"></p><div class="den-mapas"></div></div><div class="den-lista"></div></div>${pie(e.doc)}`;
+    <div class="den-cuerpo"><div class="den-lienzo"><p class="den-lee" data-desde="1"></p><div class="den-mapas"></div></div><div class="den-lista"></div></div>${pie(e.doc)}`;
 }
 
 /** Una pestaña puede quedar abierta días: al volver a ella, y cada hora, se mira otra vez si la lista todavía sirve. */
@@ -224,7 +231,7 @@ function abierta(caja, doc) {
 async function montaAciertos(caja, depto) {
   const doc = await documento();
   if (!caja.isConnected) return;
-  caja.innerHTML = String(html`${inicio(doc, 'aciertos', depto)}<p class="den-intro">${autoria(doc)}</p>${aciertos(doc.acierto)}${pieDeAciertos(doc)}`);
+  caja.innerHTML = String(html`${inicio(doc, 'aciertos', depto)}<p class="den-intro" data-desde="1">${autoria(doc)}</p>${aciertos(doc.acierto)}${pieDeAciertos(doc)}`);
   abierta(caja, doc);
 }
 

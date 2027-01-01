@@ -63,7 +63,7 @@ const DE_LA_PAGINA = {
   'n-llegan-menos': (doc) => {
     const con = doc.alimentos.filter((x) => x.lima), van = con.filter((x) => x.lima.mes <= -SUBE);
     if (!con.length) return ['alimentos llegan menos a Lima', null, 'No llegó el ingreso a Lima'];
-    return [`alimentos llegan a Lima ${SUBE} % menos o peor, de ${con.length}`, fmtNumber(van.length), [['Cuáles', van.length ? `${lista(van.map((x) => `${x.n.toLowerCase()} (${pct(x.lima.mes)})`))}.` : 'Ninguno.'], ['Con qué cuidado usarlo', 'Llegar menos a Lima no prueba que falte: puede venderse en otro lugar.'], ['Fuente', deMidagri(doc, 'lima')]]];
+    return [`alimentos llegan a Lima ${SUBE} % menos o peor, de ${con.length}`, fmtNumber(van.length), [['Cuáles', van.length ? `${lista(van.map((x) => `${x.n.toLowerCase()} (${pct(x.lima.mes)})`))}.` : 'Ninguno.'], ['Fuente', deMidagri(doc, 'lima')]]];
   },
   'n-ingreso': (doc) => {
     const con = doc.alimentos.filter((x) => x.lima), hoy = con.reduce((a, x) => a + x.lima.toneladas, 0), antes = con.reduce((a, x) => a + veniaALima(x.lima), 0), tarde = con.filter((x) => x.lima.hasta);
