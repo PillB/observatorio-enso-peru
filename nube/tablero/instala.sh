@@ -19,6 +19,11 @@ PIERDE="lo que recuerda de las lecturas"
 NUEVA=""
 . nube/comun.sh
 
+# Aquí el gasto depende de cuánto tarden las fuentes: sin el aviso y el tope no se enciende nada.
+exige_tope() {
+  [[ ${#FALTO[@]} -eq 0 ]] || falla "falta el aviso o el tope de gasto, y sin ellos no se enciende. Crearlos con los nombres «Aviso $PROYECTO» y «Tope $PROYECTO» (este, del tipo que detiene Cloud Run), y repetir."
+}
+
 hay_reloj() { hay gcloud scheduler jobs describe "$NOMBRE" --location="$REGION"; }
 
 pone_cuentas() {
@@ -107,12 +112,12 @@ instala() {
   pone_clave "$@"
   sube_programa
   cuida_el_gasto
+  exige_tope
   pone_lectura
   ensayo
   dice "Reloj"
   insiste reloj
   dice "Listo: lee cada 15 minutos, proyecto $PROYECTO"
-  [[ ${#FALTO[@]} -eq 0 ]] || { dice "Falta"; printf '   %s\n' "${FALTO[@]}"; }
   [[ -z "$NUEVA" ]] || muestra_clave
 }
 

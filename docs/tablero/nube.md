@@ -56,8 +56,10 @@ Contra lo que Google da gratis cada mes por cuenta de facturación, con 2 976 vu
 lo que tomó una primera lectura sin memoria, serían unos 1,5 dólares más. La página de precios da aparte lo gratis de los servicios, como este, y lo de los trabajos, como las tormentas, pero no
 dice con esas palabras que se sumen. Si no se sumaran, serían hasta 4 dólares más.
 
-Google avisa por correo desde el primer centavo. A los 10 dólares del mes (36 soles), a precio de lista y sin descontar lo gratis, detiene la lectura hasta el mes siguiente; un mes normal son
-menos de 5. Cada línea del registro dice cuántos segundos tomó: con eso se corrige esta cuenta después del primer día.
+Google avisa por correo desde el primer centavo. A los 10 dólares del mes (36 soles), a precio de lista y sin descontar lo gratis, detiene Cloud Run en ese proyecto hasta el mes siguiente; un mes normal son
+menos de 5. Es un [tope que corta](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps), no solo un aviso, pero Google dice que no es inmediato, no dice cuánto tarda, y lo gastado mientras tanto se
+paga: con una sola máquina encendida sin parar, unos 0,65 dólares por día de procesador y memoria. El tope mira solo Cloud Run; el depósito y el programa guardado quedan fuera. Si el aviso o el tope no se
+pueden poner, el instalador no enciende nada. Cada línea del registro dice cuántos segundos tomó: con eso se corrige esta cuenta después del primer día.
 
 ## Si algo falla
 

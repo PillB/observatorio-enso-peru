@@ -106,6 +106,21 @@ def test_nadie_mas_que_el_reloj_puede_encenderla(nube):
     assert permiso[-2:] == [f"--member=serviceAccount:reloj-tablero@{proyecto}.iam.gserviceaccount.com", "--role=roles/run.invoker"]
 
 
+@pytest.mark.parametrize("entorno", [{"FALLA": "budgets create"}, {"FALLA": "https://billingbudgets"}, {"MONEDA": "ARS"}])
+def test_sin_aviso_o_sin_tope_no_se_enciende(nube, entorno):
+    """El de las tormentas sigue sin ellos: lo que gasta es fijo. Aquí depende de cuánto tarden las fuentes."""
+    assert nube.corre(**entorno).returncode == 1 and "sin ellos no se enciende" in nube.dijo
+    ordenes = nube.ordenes()
+    assert _que_hace(ordenes, "jobs create") == [] and not any(o[1:3] == ["run", "deploy"] for o in ordenes)
+
+
+def test_el_tope_corta_cloud_run_y_no_solo_avisa(nube):
+    nube.corre()
+    tope = nube.hechos()["tope"]
+    assert tope["spendCap"] == {"inputState": "CONFIGURED"} and tope["budgetFilter"]["services"] == ["services/152E-C115-5142"]
+    assert tope["budgetFilter"]["projects"] == [f"projects/{nube.hechos()['proyecto']}"]
+
+
 def test_no_se_mezcla_con_las_tormentas(nube):
     """Cada instalador busca su proyecto por la etiqueta: con la misma, uno desplegaría encima del otro."""
     nube.corre()
