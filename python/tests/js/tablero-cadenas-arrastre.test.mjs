@@ -114,8 +114,9 @@ test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega
 test('lo último que se contó va al lado si está en la misma unidad; si no, aparte y con su unidad; pasada su fecha, se va', () => {
   const caja = (id, x = m) => limpio(boton(ver(null, { x }), id)), sinSuUnidad = (id, x) => caja(id, x).replace(m.cajas.get(id).nombre, '').replace(m.cajas.get(id).unidad, '');
   assert.deepEqual(['precios', 'salud', 'combustible', 'comida'].map((id) => sinSuUnidad(id)), ['2027 8dic 2026 12,5', '2027 de 1000 a 50002026 1800', 'dic 2026 20', '2027 de −4 a 1,52023 −3,5']);
-  assert.match(limpio(ver('comida')), /Lo último, oct 2026: −7 % contra el mismo mes, papa y arroz de ejemplo\./); assert.doesNotMatch(limpio(ver('precios')), /Lo último, /);
+  assert.match(limpio(ver('comida')), /Lo último, oct 2026: −7 % contra el mismo mes, papa y arroz de ejemplo\./); assert.match(limpio(ver('comida', { x: hace(con('comida', { ultimo: { ...PIEZA.cajas.find((c) => c.id === 'comida').ultimo, que: 'Todo el país' } })) })), /contra el mismo mes, todo el país\./); assert.doesNotMatch(limpio(ver('precios')), /Lo último, /);
   const feb = hace(PIEZA, '2027-02-02'); assert.equal(sinSuUnidad('precios', feb), '2017 5'); // ya no vale ni lo que se esperaba ni lo último; el día en que vence, sí
+  const suya = hace(con('comida', { ultimo: { ...PIEZA.cajas.find((c) => c.id === 'comida').ultimo, dice: 'Hasta octubre, 7 % menos que antes.' } })); assert.match(limpio(ver('comida', { x: suya })), /Hasta octubre, 7 % menos que antes\./); assert.doesNotMatch(limpio(ver('comida', { x: suya })), /Lo último, /); // si trae su frase, va entera
   assert.match(sinSuUnidad('precios', hace(PIEZA, '2027-02-01')), /dic 2026 12,5/);
 });
 
@@ -135,10 +136,15 @@ test('la caja que no tiene cifra para este año se ve distinta, y la clave lo di
   const todas = hace({ ...PIEZA, cajas: PIEZA.cajas.filter((c) => c.esperado) }); assert.doesNotMatch(trozo(ver(null, { x: todas }), 'arr-clave'), /otros años|no viene/);
 });
 
-test('la economía lleva en su caja los dos años de este El Niño; con uno solo, el de 1998 parecería peor', () => {
-  const filas = (x) => [...boton(ver(null, { x }), 'pbi').matchAll(/<rect class="(arr-\w+)" width[^>]*><\/svg><i>(\d+)<\/i>/g)].map(([, clase, ano]) => [ano, clase]), partes = PIEZA.cajas.find((c) => c.id === 'pbi').partes;
-  const otro = { ...partes.at(-1), ano: 2026, esperado: true, total: 1.3 }, x = hace(con('pbi', { partes: [...partes.slice(0, -1), otro, partes.at(-1)] })), sin = hace(con('pbi', { partes: partes.filter((p) => p.ano !== 2026) }));
-  assert.deepEqual([filas(x), filas(sin)], [[['2027', 'arr-espera'], ['2026', 'arr-espera']], [['2027', 'arr-espera'], ['1998', 'arr-antes']]]); assert.match(limpio(boton(ver(null, { x }), 'pbi')), /2026 −1,3$/);
+test('la pesca, las fábricas y la economía llevan los dos años de este El Niño y el de 1998; con uno solo, el de 1998 parecería peor', () => {
+  const filas = (x, id) => [...boton(ver(null, { x }), id).matchAll(/<rect class="(arr-\w+)" width[^>]*><\/svg><i>(\d+)<\/i> (?:<b>)?([^<]+)</g)].map(([, clase, ano, v]) => [ano, v, clase]), partes = PIEZA.cajas.find((c) => c.id === 'pbi').partes.filter((p) => p.ano !== 2026);
+  const otro = { ...partes.at(-1), ano: 2026, esperado: true, total: 1.3, pesca: 0.6, fabricas: 0.5 }, x = hace(con('pbi', { partes: [...partes.slice(0, -1), otro, partes.at(-1)] })), sin = hace(con('pbi', { partes }));
+  assert.deepEqual(filas(x, 'pbi'), [['2026', '−1,3', 'arr-espera'], ['2027', 'de −1,1 a −1,9', 'arr-espera'], ['1998', '−2', 'arr-antes']]);
+  assert.deepEqual(['pesca', 'industria'].map((id) => filas(x, id).slice(0, 1)), [[['2026', '−0,6', 'arr-espera']], [['2026', '−0,5', 'arr-espera']]]); assert.deepEqual(['pesca', 'industria'].map((id) => filas(x, id).length), [3, 3]);
+  const enPct = hace({ ...PIEZA, cajas: [...x.cajas.values()].map((c) => (c.id === 'pesca' ? { ...c, otroAno: undefined, unidad: '%' } : c)) }); assert.deepEqual(filas(enPct, 'pesca').map(([ano]) => ano), ['2027', '1998']); // en otra unidad no va al lado
+  for (const id of ['pbi', 'pesca', 'industria']) assert.deepEqual(filas(sin, id).map(([ano]) => ano), ['2027', '1998']);
+  const pesca = ver('pesca', { x }); assert.match(limpio(pesca.match(/class="arr-historia"[\s\S]*?<\/ul>/)[0]), /2026−0,6 ?2027/); assert.match(boton(pesca, 'pesca'), /aria-label="[^"]*; 2026, −0,6; 2027, /);
+  const vencido = hace(con('pbi', { partes: x.cajas.get('pbi').partes, esperado: { ...PIEZA.cajas.find((c) => c.id === 'pbi').esperado, vence: { fecha: '2026-12-31' } } })); assert.deepEqual(filas(vencido, 'pesca').map(([ano]) => ano), ['2027', '1998']);
 });
 
 test('los miles van con espacio y solo desde cinco cifras, como en las frases', () => {

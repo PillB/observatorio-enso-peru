@@ -17,7 +17,7 @@ export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánt
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
 export const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
-const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?!\d)/, '$1$2').replace(/\./g, '\u00a0');
+const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
 const conMas = ({ valor, masDe: mas }) => `${mas ? 'más de ' : ''}${num(valor)}`;
 /** «de −1,2 a −1,7»: del que menos al que más. Si uno baja y otro sube, del que baja al que sube. */
 const entre = ([a, b]) => { const [x, y] = a * b < 0 ? [Math.min(a, b), Math.max(a, b)] : [a, b]; return `de ${num(x)} a ${num(y)}`; };

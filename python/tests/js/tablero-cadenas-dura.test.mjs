@@ -171,6 +171,7 @@ test('la tabla se corta en setiembre y lo dice ahí mismo; el calor de cada mes 
   assert.match(ver('1983'), /aria-label="abril, \+3,5; mayo, \+4,1; junio, \+4,3/); assert.doesNotMatch(ver('1983'), /aria-label="enero, \+2,9/); assert.match(ver('1983'), /aria-label="abril, \+3; mayo, \+4;/); // sin el verano, que no ha pasado
   for (const c of [null, '1983', 'largo']) assert.ok(trozo(ver(c), 'dur-que-es').endsWith('Hasta marzo, más caliente que en los dos.'), c); // por eso van sin cifra, con cualquier botón
   assert.equal(trozo(ver('largo', { doc: con({}, DOC.calendario.map(({ piso, ...f }) => f)) }), 'dur-que-es'), 'El calor de cada mes, si fuera como en 1983 y, desde setiembre, como en 2015.'); // pasado marzo, el documento ya no la trae
+  const rayas = (h, clase) => (h.match(new RegExp(`dur-franja ${clase}"[\\s\\S]*?</svg>`))[0].match(/dur-raya/g) ?? []).length; assert.deepEqual([rayas(ver(), 'dur-cinta'), rayas(ver(), 'dur-eje')], [8, 11]); // después de setiembre va un letrero, sin rayas que lo crucen
   const orilla = (h, clase) => Number(h.match(new RegExp(`dur-franja ${clase}"[\\s\\S]*?class="dur-orilla" d="M\\d+ ([\\d.]+)V`))[1]); assert.deepEqual([orilla(ver(), 'dur-cinta') > MIDE.letra, orilla(ver(), 'dur-eje')], [true, 0]); // las rayas van debajo del letrero, no lo tachan
   const sinMar = con({ caminos: DOC.duracion[0].caminos.map(({ mar, caro, ...c }) => c) }); assert.doesNotMatch(ver(null, { doc: sinMar }), />Mar <|En 1998, |NaN|undefined/);
 });
@@ -205,6 +206,14 @@ test('la lluvia de los lugares del limón va al lado de la de un año usual, con
   const suya = (h) => limpio([...h.matchAll(/<p class="dur-que-es" data-desde="1">([^<]*)</g)][1][1]);
   assert.equal(suya(ver(null, limon)), 'De cada 100 kg de limón de ese mes, cuántos vendrían de donde caen 25 mm o más en una semana, si lloviera como en 1998, y cuántos en un año usual:'); assert.match(suya(ver('1983', limon)), /si lloviera como en 1983, y cuántos/);
   assert.match(ver(null, limon), /Lluvia de ejemplo</); assert.doesNotMatch(ver(), /Lluvia fuerte|Lluvia de ejemplo|NaN/); // la papa no la trae
+});
+
+test('cuántos meses seguidos llevaría cálido el mar, al lado de los que más duraron: con la frase firmada entera, y se va si no viene', () => {
+  const CALIDO = { meses: 4, hasta: '2026-10', siAcaba: [{ mes: '2027-07', meses: 10 }, { mes: '2027-08', meses: 15 }], siSigue: { mes: '2027-12', meses: 20 }, masLargos: { meses: 12 }, dice: 'Van 4. Si acaba, 10 o 15.', fuente: { institucion: 'Mar de ejemplo', url: 'https://example.org/mar' } };
+  const suyo = (mas = {}) => ver(null, { doc: con({ calido: { ...CALIDO, ...mas } }) }).match(/<div class="dur-calido">[\s\S]*?<\/ul><\/div><p[^>]*>[^<]*<\/p>/)?.[0], filas = (h) => [...h.matchAll(/<li><span>([^<]*)<\/span>([\s\S]*?)<b>([^<]*)</g)].map(([, a, svg, n]) => [a, [...svg.matchAll(/class="dur-(\w+)"[^>]*? width="([\d.]+)%"/g)].map(([, c, w]) => `${c} ${w}`).join(', '), n]);
+  assert.deepEqual(filas(suyo()), [['Los más largos desde 1950', 'otro 60', '12'], ['Si acaba en julio o agosto', 'seria 75, seria 50, ya 20', '10 o 15'], ['Si llegara a diciembre de 2027', 'seria 100, ya 20', '20']]);
+  assert.match(suyo(), /data-desde="1">Van 4\. Si acaba, 10 o 15\.<\/p>$/); assert.match(ver(null, { doc: con({ calido: CALIDO }) }), /Mar de ejemplo</);
+  assert.deepEqual(filas(suyo({ siAcaba: [], siSigue: null })).map(([a]) => a), ['Los más largos desde 1950']); assert.doesNotMatch(ver(), /dur-calido/);
 });
 
 test('el peor caso no se dice en ninguna parte como lo que va a pasar', () => {
