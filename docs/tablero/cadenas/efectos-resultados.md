@@ -148,3 +148,8 @@ haya más episodios.** Por departamento son muchos más (Huánuco 28, La Liberta
 * Solo llegan a 8 Moyobamba (16) y Pucallpa (14): plátano y arroz de la selva, que no están entre los cinco.
 * En ese registro faltan las vías concesionadas antes de 2023, que son casi toda la Panamericana cerca de Lima y la Carretera Central. `fin` es cuando la vía quedó como antes, no cuando volvieron a pasar los camiones: no sirve de duración.
 * Los cortes por protesta en esos mismos caminos sí alcanzan: Moyobamba 17, Arequipa 13, Zarumilla 12, Huánuco 11, Huamanga 8. Son los de E4.
+
+## E4 · Cortes por protesta en el camino de cada origen
+
+**Escrito antes de abrirlo** (1 de enero, 00:08 de Lima). Con mil repartos al azar de las protestas, 217 semanas de una salida con corte y toneladas y 20 episodios separados, una caída se vería 8 de cada 10 veces si fuera de **15 % o más**
+de lo que suele mandar ese origen en esas dos semanas; para pasar también la corrección por ocho hipótesis, de 20 % o más. Un efecto más chico no se vería, y si sale `no-se-ve` solo descarta uno más grande.
