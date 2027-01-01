@@ -153,11 +153,11 @@ def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_pa
     partes.mkdir()
     medido = {"de": "lluvia", "a": "abasto-papa", "evidencia": "asociacion"}
     (partes / "efectos.json").write_text(json.dumps({"enlaces": [medido]}), encoding="utf-8")
-    (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "abasto-papa"}], "examen": {"mejora": 7}}), encoding="utf-8")
+    (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "abasto-papa", "corte": "2026-12-27"}], "examen": {"mejora": 7}}), encoding="utf-8")
     sale = d.con_partes(doc, partes)
     assert [e for e in sale["enlaces"] if (e["de"], e["a"]) == ("lluvia", "abasto-papa")] == [medido]
     assert len(sale["enlaces"]) == len(doc["enlaces"]) == 25 and sale["nodos"] == doc["nodos"]
-    assert sale["pronosticos"] == [{"nodo": "abasto-papa"}] and sale["examen"] == {"mejora": 7}
+    assert sale["pronosticos"] == [{"nodo": "abasto-papa", "corte": "2026-12-27"}] and sale["examen"] == {"mejora": 7}
     assert doc["pronosticos"] == [] and doc["examen"] is None, "el de partida no cambia"
 
 
@@ -236,10 +236,13 @@ def test_el_nodo_del_calor_llega_hasta_la_ultima_semana_entera_y_dice_que_es_est
 def test_lo_que_ya_paso_va_al_lado_del_pronostico_tambien_si_lo_desmiente(indice, dentro):
     """El miércoles 30 cae en la primera semana, de 2 a 5 soles; la segunda, de 0 a 99, no tiene que salvarlo."""
     semanas = [{"fecha": "2027-01-03", "p05": 2.0, "p95": 5.0}, {"fecha": "2027-01-10", "p05": 0.0, "p95": 99.0}]
-    doc = {"nodos": [{"id": "precio", "reciente": {"fecha": "2026-12-30", "valor": 77, "indice": indice}}, {"id": "abasto"}],
+    doc = {"nodos": [{"id": "precio", "reciente": {"fecha": "2026-12-30", "valor": 77, "indice": indice}}, {"id": "abasto", "serie": [["2026-12-20", 1], ["2026-12-27", 3], ["2027-01-03", None]]}],
            "pronosticos": [{"nodo": "precio", "corte": "2026-12-27", "semanas": semanas}, {"nodo": "abasto", "corte": "2026-12-27", "semanas": semanas}]}
     precio, abasto = d.contrasta(doc)["pronosticos"]
     assert precio["paso"] == {"fecha": "2026-12-30", "valor": indice, "dentro": dentro}
+    assert precio.get("publicable") is (None if dentro else False) and ("se salió de su rango" in precio.get("motivo", "")) is not dentro
     assert "paso" not in abasto and "paso" not in doc["pronosticos"][0], "el de partida no cambia"
+    doc["nodos"][1]["serie"][-1] = ["2027-01-03", indice]
+    assert d.contrasta(doc)["pronosticos"][1]["paso"] == {"fecha": "2027-01-03", "valor": indice, "dentro": dentro}, "las toneladas, con su semana siguiente"
     doc["pronosticos"][0]["corte"] = "2026-12-30"
     assert "paso" not in d.contrasta(doc)["pronosticos"][0], "lo que el pronóstico ya sabía no lo prueba"

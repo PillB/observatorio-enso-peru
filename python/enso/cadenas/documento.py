@@ -222,16 +222,24 @@ def une(doc: dict, parte: dict, nombre: str) -> dict:
     return salen
 
 
+def _lo_ultimo(nodo: dict) -> tuple[str, float]:
+    """Lo último que se sabe: el día suelto de un precio; si no, la última semana con dato."""
+    if visto := nodo.get("reciente"):
+        return visto["fecha"], visto["indice"]
+    return next(((f, v) for f, v in reversed(nodo["serie"]) if v is not None), ("", 0.0))
+
+
 def contrasta(doc: dict) -> dict:
-    """Lo que ya pasó después de hacerse cada pronóstico de precio, al lado: un precio que se salió del rango no se esconde."""
+    """Lo que ya pasó después de hacerse cada pronóstico, al lado: lo que se salió del rango no se esconde, y ese pronóstico ya no se publica."""
     nodos = {n["id"]: n for n in doc["nodos"]}
 
     def uno(p: dict) -> dict:
-        visto = nodos[p["nodo"]].get("reciente")
-        if not visto or visto["fecha"] <= p["corte"]:
+        fecha, valor = _lo_ultimo(nodos[p["nodo"]])
+        if fecha <= p["corte"]:
             return p
-        s = next((x for x in p["semanas"] if x["fecha"] >= visto["fecha"]), p["semanas"][-1])
-        return {**p, "paso": {"fecha": visto["fecha"], "valor": visto["indice"], "dentro": s["p05"] <= visto["indice"] <= s["p95"]}}
+        s = next((x for x in p["semanas"] if x["fecha"] >= fecha), p["semanas"][-1])
+        sale = {**p, "paso": {"fecha": fecha, "valor": valor, "dentro": s["p05"] <= valor <= s["p95"]}}
+        return sale if sale["paso"]["dentro"] else {**sale, "publicable": False, "motivo": f"lo que pasó el {fecha} se salió de su rango; el próximo lo toma en cuenta"}
     return {**doc, "pronosticos": [uno(p) for p in doc["pronosticos"]]}
 
 
