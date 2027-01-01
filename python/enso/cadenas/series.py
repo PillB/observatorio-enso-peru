@@ -62,13 +62,14 @@ def ingreso(cubo: np.ndarray, entero: Optional[np.ndarray] = None) -> np.ndarray
 
 
 class Regla(NamedTuple):
-    """Cómo se junta una semana y si el nombre de la serie dice que es un ingreso o un precio."""
+    """Cómo se junta una semana, cómo se dice y cuál es su último día con dato (lunes es 0)."""
 
     junta: Junta
     por: str
+    cierra: int = 6
 
 
-REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado"), "ingreso": Regla(ingreso, "toneladas de la semana"),
+REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado", cierra=5), "ingreso": Regla(ingreso, "toneladas de la semana"),
           "origen": Regla(ingreso, "toneladas de la semana")}
 _COMUN = Regla(media, "media de los días con dato")
 

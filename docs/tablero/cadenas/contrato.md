@@ -16,12 +16,12 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 
 | Lista | Qué es |
 |---|---|
-| `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence |
+| `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad |
 | `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por» |
 | `enlaces` | Qué se sabe del vínculo entre dos nodos, con su signo, su tamaño con rangos de 80 y 95 %, cuánto tarda y sus pruebas |
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
-| `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba |
+| `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba. `paso` es lo que ya ocurrió después de hacerse, y si quedó dentro del rango |
 | `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más, y si sale de un efecto medido aquí o de un estudio |
 
 ## Qué se sabe de cada vínculo
@@ -48,12 +48,12 @@ que falta no se dibuja.
 | Regla | Qué detiene |
 |---|---|
 | K1 | Otro esquema, una lista que falta, o un documento que no dice si sus cifras son de ejemplo |
-| K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a los datos |
+| K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a los datos, o un último precio que no dice de qué variedad es |
 | K3 | Un vínculo que dice más de lo que probó, o une algo que no está |
 | K4 | Rangos en desorden, un efecto que no se distingue de cero, o un signo que su cifra contradice |
 | K5 | Una frase de causa sobre algo que solo va junto, una que no dice que solo va junto, o un estudio que no se dice |
 | K6 | Aportes que no suman el cambio, o de una causa no probada hacia ese mismo nodo |
-| K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página |
+| K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página. Y uno que calla el precio que se vio después |
 | K8 | Un «qué pasaría» de un vínculo no probado ni publicado, que no dice de cuál de los dos sale, o con valores que nunca se vieron |
 | K9 | «Se potencian» si el extra no se distingue de cero en unidades **y** en porcentaje, con menos de 8 episodios, sin las pruebas o sin firma. Y también callarlo sin decir por qué cuando el rango lo distingue |
 | K10 | Lugares que no suman lo que llegó, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
@@ -80,6 +80,10 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 * Un vínculo probado solo hacia un nodo no aporta a otro, aunque esté más adelante en la cadena. La parte sin explicar sale más grande; se prefiere a sumar un camino que nadie midió.
 * El origen es desde dónde se despachó la carga. Casi siempre es donde se cosechó, pero no siempre, y la fuente a veces conoce el departamento y no la provincia (hasta 11 % de una semana):
   por eso las provincias pueden sumar menos que su departamento.
+* El precio que se pronostica es un índice de todas las variedades, y nadie lo pagó. En la pantalla va el de una variedad con nombre, la que más toneladas trajo en 2025: la papa blanca,
+  el limón sutil en bolsa, la cebolla roja. Las dos cifras no coinciden, y el documento trae las dos (`valor` e `indice`).
+* `paso` compara el precio de un día con el rango del promedio de su semana. Un salto que se deshace en dos días saldrá «fuera» aunque la semana termine dentro; se prefiere avisar.
+* El calor de las noches en los valles de Lima es una estimación: la malla del SENAMHI termina en 2025. En un año caliente se queda corta ([`calor.py`](../../../python/enso/cadenas/calor.py)).
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
 ### Decision red team
@@ -89,4 +93,5 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 3. **Con 100 fechas seguidas, las semanas vecinas repiten información.** `Gap:` el rango de la mejora viene de remuestrear bloques de ocho semanas o más; el documento no lo declara y se confía en la firma.
 4. **Un efecto con rango que incluye el cero podría dibujarse como flecha fuerte.** `Fixed:` ya no puede llamarse efecto (`cadenas-documento.test.mjs`).
 5. **Quien arma el documento podría escribir «pasa» sin haber corrido nada.** `Gap:` el documento no lo puede saber. La firma la pone quien valida, con el programa que la produjo.
-6. **Un vínculo real y sin datos desaparecería.** `Fixed:` `sin-dato` existe para dibujarlo sin cifra (`cadenas-documento.test.mjs`).
+6. **Un pronóstico recién publicado puede estar ya desmentido.** El 30 de diciembre el limón pasó de 1,94 a 5,47 soles de un día al otro, con el pronóstico hecho el 27. `Fixed:` `paso` va al lado y K7 no deja callarlo (`cadenas-documento.test.mjs`).
+7. **Un vínculo real y sin datos desaparecería.** `Fixed:` `sin-dato` existe para dibujarlo sin cifra (`cadenas-documento.test.mjs`).

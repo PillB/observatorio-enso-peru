@@ -478,6 +478,3 @@ def test_otras_columnas_no_se_adivinan(tmp_path):
     ruta.write_text("serie,lugar,fecha,valor\na,b,2022-01-03,1\n", encoding="utf-8")
     with pytest.raises(DatosNoSirven, match="se esperaban"):
         lee([ruta])
-
-
-# --- Un rango que se abre cuando el precio viene movido --------------------------------------------------------------------

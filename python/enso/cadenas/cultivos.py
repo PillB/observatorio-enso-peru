@@ -1,0 +1,112 @@
+"""Escribe el clima semanal por provincia, junto y por alimento, para «Cómo se conecta».
+
+    python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
+    python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
+
+``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lat, lon, dias, valores) y ``temperatura.npz``
+(las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Qué es cada fuente y sus trampas: docs/tablero/cadenas/cultivos.md.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from pathlib import Path
+from typing import Iterator, NamedTuple
+
+import numpy as np
+
+from enso.cadenas import cultivos_temperatura as temp
+from enso.cadenas.cultivos_rejilla import DIA, Distrito, celda, escribe, por_provincia, por_semana
+
+LUGARES = Path(__file__).resolve().parents[1] / "data" / "ubigeo.json"
+ALIMENTOS = ("papa", "tomate", "cebolla", "zanahoria", "limon")
+#: Hasta aquí llega el IMERG definitivo, que sale unos tres meses y medio después. Desde aquí es el rápido, que sale a los dos días.
+DEFINITIVO, TARDA_DEFINITIVO, TARDA_RAPIDO = np.datetime64("2026-09-14"), 107 * DIA, 2 * DIA
+#: La temperatura estimada aprende del PISCOt que salió este día: antes nadie pudo conocerla.
+PISCOT, ULTIMO_PISCOT, TARDA_ESTIMADA = np.datetime64("2026-12-11"), 2025, 3 * DIA
+Filas = Iterator[tuple[str, str, np.ndarray, np.ndarray, np.ndarray]]
+
+
+class Campo(NamedTuple):
+    distritos: list[Distrito]
+    hectareas: dict[str, dict[str, float]]
+    """alimento → ubigeo → hectáreas de 2012."""
+
+    def juntas(self) -> dict[str, float]:
+        suma: dict[str, float] = {}
+        for por_distrito in self.hectareas.values():
+            for u, ha in por_distrito.items():
+                suma[u] = suma.get(u, 0.0) + ha
+        return suma
+
+
+def campo(carpeta: Path, lugares: Path = LUGARES) -> Campo:
+    distritos = [Distrito(d["ubigeo"], d["lat"], d["lon"]) for d in json.loads(lugares.read_text("utf-8"))["districts"] if d.get("lat")]
+    ha: dict[str, dict[str, float]] = {a: {} for a in ALIMENTOS}
+    with open(carpeta / "hectareas.csv", encoding="utf-8", newline="") as f:
+        for fila in csv.DictReader(f):
+            ha[fila["alimento"]][fila["ubigeo"]] = float(fila["hectareas"])
+    return Campo(distritos, ha)
+
+
+def publicado_lluvia(semanas: np.ndarray) -> np.ndarray:
+    domingo = semanas + 6 * DIA
+    return np.where(domingo <= DEFINITIVO, domingo + TARDA_DEFINITIVO, domingo + TARDA_RAPIDO)
+
+
+def publicado_temperatura(semanas: np.ndarray) -> np.ndarray:
+    return np.maximum(PISCOT, semanas + 6 * DIA + TARDA_ESTIMADA)
+
+
+def reparte(serie: str, semanas: np.ndarray, x: np.ndarray, c: Campo, publicado: np.ndarray, alimentos: tuple[str, ...] = ()) -> Filas:
+    """Sin ``alimentos``, los cinco juntos y todas las provincias. Con ellos, una serie por alimento, solo donde se siembra."""
+    grupos = [(f"{serie}-{a}", c.hectareas[a]) for a in alimentos] or [(serie, c.juntas())]
+    for nombre, ha in grupos:
+        for provincia, valores in por_provincia(x, c.distritos, ha, iguales=not alimentos).items():
+            yield nombre, provincia, semanas, valores, publicado
+
+
+def lluvia_por_distrito(carpeta: Path, c: Campo) -> tuple[np.ndarray, np.ndarray]:
+    r = np.load(carpeta / "imerg.npz")
+    vale = np.isfinite(r["valores"][-400:]).mean(axis=0) > 0.5
+    celdas = [celda(r["lat"], r["lon"], vale, d) for d in c.distritos]
+    if sin := [d.ubigeo for d, k in zip(c.distritos, celdas) if k is None]:
+        raise ValueError(f"distritos sin celda con dato: {', '.join(sin[:10])}")
+    i, j = np.array(celdas).T
+    return por_semana(r["dias"], r["valores"][:, i, j].astype("float64"), media=False)
+
+
+def lluvia(carpeta: Path, salida: Path) -> dict[str, int]:
+    c = campo(carpeta)
+    semanas, x = lluvia_por_distrito(carpeta, c)
+    publicado = publicado_lluvia(semanas)
+    return {nombre: escribe(salida / nombre, reparte("lluvia.total.imerg", semanas, x, c, publicado, alimentos))
+            for nombre, alimentos in (("clima-lluvia-imerg.csv.gz", ()), ("clima-lluvia-imerg-alimento.csv.gz", ALIMENTOS))}
+
+
+def temperatura(carpeta: Path, salida: Path) -> dict[str, int]:
+    c, n = campo(carpeta), {}
+    with np.load(carpeta / "temperatura.npz") as r:
+        semanas = r["semanas"]
+        t = {v: temp.todos_los_anios(temp.Fuentes(semanas, *(r[f"{v}_{k}"] for k in temp.Fuentes._fields[1:])), ULTIMO_PISCOT) for v in ("maxima", "minima")}
+    t["media"], publicado = (t["maxima"] + t["minima"]) / 2, publicado_temperatura(semanas)
+    for nombre, alimentos in (("clima-temperatura-estimada.csv.gz", ()), ("clima-temperatura-estimada-alimento.csv.gz", ALIMENTOS)):
+        filas = (f for v, x in t.items() for f in reparte(f"temperatura.{v}.estimada", semanas, x, c, publicado, alimentos))
+        n[nombre] = escribe(salida / nombre, filas)
+    return n
+
+
+def main(argv: list[str]) -> int:
+    que = {"lluvia": lluvia, "temperatura": temperatura}.get(argv[0] if argv else "")
+    if que is None or len(argv) != 3:
+        print(__doc__, file=sys.stderr)
+        return 2
+    for nombre, filas in que(Path(argv[1]), Path(argv[2])).items():
+        print(f"{nombre}: {filas} filas")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
