@@ -26,6 +26,7 @@ import numpy as np
 
 from enso.cadenas import cultivos_aeropuertos as aero
 from enso.cadenas import cultivos_nasa as nasa
+from enso.cadenas import cultivos_version
 from enso.cadenas.cultivos_rejilla import tramos
 from enso.cadenas.cultivos_temperatura import armonicos
 from enso.cadenas.datos_base import Fila, lunes
@@ -255,13 +256,14 @@ def lee_clima(cliente, desde: date, hoy: date) -> Lectura:
 
 
 def marca(cliente, hoy: date, que: str) -> str:
-    """Hasta qué día hay archivo, sin bajarlo. Sirve para no leer cinco semanas cuando no hay un día nuevo."""
+    """Hasta qué día hay archivo, sin bajarlo. Sirve para no leer cinco semanas cuando no hay un día nuevo. La de la lluvia dice además de qué versión es el satélite, y se
+    detiene si no es la de la historia: la temperatura trae su propia corrección."""
     f, campo, primero, trozo = {"lluvia": (IMERG, LLUVIA, date(1998, 1, 1), ".0.0"), "temperatura": (GEOSIT, "T2M_MIN", date(2019, 12, 31), ".0.0")}[que]
     for k in range(1, 31):
         dia = hoy - k * DIA
         r = cliente.head(f"{nasa.DEPOSITO}{f.zarr}/{campo}/{(dia - primero).days}{trozo}")
         if r.status_code == 200:
-            return f"{dia} {r.headers.get('etag', '')}"
+            return " ".join([str(dia), r.headers.get("etag", ""), *([cultivos_version.version(lambda u: pide(cliente, u), hoy)] if f is IMERG else [])])
         if r.status_code != 404:
             raise _falla(por_codigo(r.status_code), f.nombre, campo, dia, f"HTTP {r.status_code}")
     raise _falla("caida", f.nombre, campo, hoy, "ningún día en el último mes")

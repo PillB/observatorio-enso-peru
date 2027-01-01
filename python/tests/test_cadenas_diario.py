@@ -23,6 +23,7 @@ from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_receta as receta  # noqa: E402
 from enso.cadenas import cultivos_temperatura as temp  # noqa: E402
+from enso.cadenas import cultivos_version as version  # noqa: E402
 from enso.cadenas.cultivos_rejilla import Distrito, por_provincia  # noqa: E402
 from enso.cadenas.datos_base import Fila  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla  # noqa: E402
@@ -45,6 +46,11 @@ def _dia(k: int, base: float) -> np.ndarray:
     return base + np.arange(6.0).reshape(2, 3) + 0.5 * (k % 7)
 
 
+def _catalogo(*dias: tuple[date, str]) -> bytes:
+    """Como contesta el de la NASA: el nombre de cada archivo trae su día y su versión."""
+    return json.dumps({"feed": {"entry": [{"title": f"GPM_3IMERGDL.{v[:2]}:3B-DAY-L.MS.MRG.3IMERG.{d:%Y%m%d}-S000000-E235959.V{v}.nc4"} for d, v in dias]}}).encode()
+
+
 class Nasa:
     """Dos depósitos y los aeropuertos, servidos por ``httpx`` de verdad. Cada prueba rompe lo suyo."""
 
@@ -53,6 +59,7 @@ class Nasa:
         self.dias = {c: {CERO + timedelta(k): _dia(k, 10.0) for k in range((h - CERO).days + 1)} for c, h in self.hasta.items()}
         self.unidad, self.estado, self.pedidos = {diario.LLUVIA: "mm/day", "T2M_MAX": "C", "T2M_MIN": "C"}, {}, []
         self.aeropuertos, self.f, self.lon = list(aero.ESTACIONES), {"max_temp_f": 86.0, "min_temp_f": 75.2}, LON
+        self.catalogo = _catalogo((llueve_hasta, "07C"))
 
     def _metas(self, campos) -> bytes:
         def eje(n):
@@ -80,7 +87,7 @@ class Nasa:
         for parte, estado in self.estado.items():
             if parte in url:
                 return httpx.Response(estado, content=b"mantenimiento")
-        cuerpo = self._csv(int(r.url.params["sts"][:4])) if "iastate" in url else self._zarr(url)
+        cuerpo = self._csv(int(r.url.params["sts"][:4])) if "iastate" in url else self.catalogo if "cmr.earthdata" in url else self._zarr(url)
         return httpx.Response(404) if cuerpo is None else httpx.Response(200, content=cuerpo, headers={"etag": '"abc"'})
 
     def cliente(self) -> httpx.Client:
@@ -306,13 +313,62 @@ def test_la_marca_es_el_ultimo_dia_sin_bajarlo():
         inicio = {"lluvia": date(1998, 1, 1), "temperatura": date(2019, 12, 31)}
         nasa.dias[diario.LLUVIA] = {CERO + timedelta((date(2026, 12, 30) - inicio["lluvia"]).days): _dia(0, 1.0)}
         nasa.dias["T2M_MIN"] = {CERO + timedelta((date(2026, 12, 28) - inicio["temperatura"]).days): _dia(0, 1.0)}
-        assert diario.marca(c, HOY, "lluvia") == '2026-12-30 "abc"' and diario.marca(c, HOY, "temperatura") == '2026-12-28 "abc"'
+        assert diario.marca(c, HOY, "lluvia") == '2026-12-30 "abc" 07C' and diario.marca(c, HOY, "temperatura") == '2026-12-28 "abc"'
         nasa.dias[diario.LLUVIA] = {}
         with pytest.raises(Falla, match="caida: NASA IMERG, IMERG_PRECTOT, 2027-01-01: ningún día en el último mes"):
             diario.marca(c, HOY, "lluvia")
         nasa.estado["imerg"] = 503
         with pytest.raises(Falla, match="caida: NASA IMERG, IMERG_PRECTOT, 2026-12-31: HTTP 503"):
             diario.marca(c, HOY, "lluvia")
+
+
+# --- qué versión del satélite es ---------------------------------------------------------------------------------------------
+
+def _con_un_dia(catalogo: bytes) -> Nasa:
+    nasa = Nasa()
+    nasa.dias[diario.LLUVIA] = {CERO + timedelta((date(2026, 12, 30) - date(1998, 1, 1)).days): _dia(0, 1.0)}
+    nasa.dias["T2M_MIN"] = {CERO + timedelta((date(2026, 12, 29) - date(2019, 12, 31)).days): _dia(0, 1.0)}
+    nasa.catalogo = catalogo
+    return nasa
+
+
+def test_si_sale_otra_version_la_lluvia_se_detiene_y_la_temperatura_sigue():
+    """Una lluvia de la 08 contra rayas de la 07 marcaría caminos cerrados, o los callaría, sin que nadie lo note."""
+    with _con_un_dia(_catalogo((date(2026, 12, 29), "07C"), (date(2026, 12, 30), "08A"))).cliente() as c:
+        with pytest.raises(Falla, match="forma: NASA IMERG: salió la versión 08A y las cantidades con que se compara son de la 07"):
+            diario.marca(c, HOY, "lluvia")
+        assert diario.marca(c, HOY, "temperatura") == '2026-12-29 "abc"'
+
+
+def test_mientras_salgan_las_dos_versiones_tampoco_se_sabe_cual_se_lee():
+    dos = _catalogo((date(2026, 12, 30), "08A"), (date(2026, 12, 30), "07C"))
+    with pytest.raises(Falla, match="salió la versión 08A"):
+        version.version(lambda _: dos, HOY)
+
+
+def test_otra_letra_de_la_misma_version_se_anota_y_no_detiene():
+    """Así fue el 3 de marzo de 2026: de la 07B a la 07C de un día para otro."""
+    marzo = _catalogo((date(2026, 3, 4), "07C"), (date(2026, 3, 3), "07C"), (date(2026, 3, 2), "07B"), (date(2026, 3, 1), "07B"))
+    assert version.version(lambda _: marzo, date(2026, 3, 5)) == "07C"
+
+
+def test_al_catalogo_se_le_piden_los_ultimos_dias_del_satelite_rapido():
+    pedido = []
+    version.version(lambda u: pedido.append(u) or _catalogo((HOY, "07C")), HOY)
+    assert len(pedido) == 1 and "short_name=GPM_3IMERGDL&" in pedido[0] and "temporal=2026-12-22T00:00:00Z,2027-01-01T23:59:59Z" in pedido[0]
+
+
+@pytest.mark.parametrize("cuerpo", [b"<html>", b"{}", json.dumps({"feed": {"entry": []}}).encode(), json.dumps({"feed": {"entry": [{"title": "otro nombre"}]}}).encode()])
+def test_si_el_catalogo_no_dice_nada_util_la_lluvia_sigue_y_queda_dicho(cuerpo):
+    with _con_un_dia(cuerpo).cliente() as c:
+        assert diario.marca(c, HOY, "lluvia") == '2026-12-30 "abc" versión sin comprobar'
+
+
+def test_si_el_catalogo_esta_caido_la_lluvia_sigue_y_queda_dicho():
+    nasa = _con_un_dia(b"")
+    nasa.estado["cmr.earthdata"] = 503
+    with nasa.cliente() as c:
+        assert diario.marca(c, HOY, "lluvia") == '2026-12-30 "abc" versión sin comprobar'
 
 
 # --- la receta --------------------------------------------------------------------------------------------------------------

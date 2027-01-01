@@ -6,11 +6,11 @@
     python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
     python -m enso.cadenas.cultivos siembras CARPETA SALIDA
 
-``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lat, lon, dias, valores) y ``temperatura.npz``
+``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lo deja ``cultivos_rapida``) y ``temperatura.npz``
 (las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Para ``siembras``, los Excel del MIDAGRI en
 ``boletines/AAAA-MM.xlsx`` y ``anuarios/AAAA.xls``, y ``siea-origen.csv.gz``, lo que cada departamento manda a Lima. Para ``aprende``, todo lo anterior menos los Excel, y lo ya
 entregado: ``clima-lluvia-imerg``, ``clima-temperatura-estimada`` y ``clima-temperatura-pisco`` (cada uno también ``-alimento``), ``cultivos-siembras.csv.gz`` y
-``clima-provincias-servibles.csv``. Para ``limites``, los dos de temperatura, ``clima-usual.csv`` y ``cultivos-calendario.csv``. Lo de cada tres horas no pasa por aquí:
+``clima-provincias-servibles.csv``, y ``siea-origen.csv.gz``. Para ``limites``, los dos de temperatura, ``clima-usual.csv`` y ``cultivos-calendario.csv``. Lo de cada tres horas no pasa por aquí:
 es ``cultivos_diario``. Qué es cada fuente y sus trampas: docs/tablero/cadenas/cultivos.md.
 """
 
@@ -26,8 +26,10 @@ from typing import Any, Iterable, Iterator, NamedTuple
 
 import numpy as np
 
+from enso.cadenas import cultivos_abasto as abasto
 from enso.cadenas import cultivos_boletin as midagri
 from enso.cadenas import cultivos_diario as diario
+from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
 from enso.cadenas import cultivos_pantalla as pantalla
 from enso.cadenas import cultivos_receta as receta
@@ -39,8 +41,8 @@ LUGARES = Path(__file__).resolve().parents[1] / "data" / "ubigeo.json"
 ALIMENTOS = ("papa", "tomate", "cebolla", "zanahoria", "limon")
 #: De estos, una provincia que siembra abajo y arriba tiene además la temperatura de su valle solo. Qué distritos son valle: ``VALLES``.
 DE_VALLE, VALLES = ("papa-valle",), Path(__file__).resolve().parents[1] / "data" / "cadenas" / "cultivos-valles.csv"
-#: Hasta aquí llega el IMERG definitivo, que sale unos tres meses y medio después. Desde aquí es el rápido, que sale a los dos días.
-DEFINITIVO, TARDA_DEFINITIVO, TARDA_RAPIDO = np.datetime64("2026-09-14"), 107 * DIA, 2 * DIA
+#: Todo el IMERG es de la versión rápida (``cultivos_rapida``), que sale a los dos días.
+TARDA_LLUVIA = 2 * DIA
 #: La temperatura estimada aprende del PISCOt que salió este día: antes nadie pudo conocerla.
 PISCOT, ULTIMO_PISCOT, TARDA_ESTIMADA = np.datetime64("2026-12-11"), 2025, 3 * DIA
 #: La temperatura de un alimento sale en las provincias con estas hectáreas de él o más en 2012. La lluvia, en todas las que tienen alguna.
@@ -89,8 +91,7 @@ def campo(carpeta: Path, lugares: Path = LUGARES) -> Campo:
 
 
 def publicado_lluvia(semanas: np.ndarray) -> np.ndarray:
-    domingo = semanas + 6 * DIA
-    return np.where(domingo <= DEFINITIVO, domingo + TARDA_DEFINITIVO, domingo + TARDA_RAPIDO)
+    return semanas + 6 * DIA + TARDA_LLUVIA
 
 
 def publicado_temperatura(semanas: np.ndarray) -> np.ndarray:
@@ -131,12 +132,16 @@ def lluvia(carpeta: Path, salida: Path) -> dict[str, int]:
             for nombre, alimentos in (("clima-lluvia-imerg.csv.gz", ()), ("clima-lluvia-imerg-alimento.csv.gz", ALIMENTOS))}
 
 
-def temperatura(carpeta: Path, salida: Path) -> dict[str, int]:
-    c, n = campo(carpeta), {}
+def _por_distrito(carpeta: Path) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """Las semanas, y por variable una columna por distrito."""
     with np.load(carpeta / "temperatura.npz") as r:
-        semanas = r["semanas"]
         t = {v: temp.todos_los_anios(_fuentes(r, v), ULTIMO_PISCOT) for v in diario.VARIABLE}
-    t["media"], publicado = (t["maxima"] + t["minima"]) / 2, publicado_temperatura(semanas)
+        return r["semanas"], {**t, "media": (t["maxima"] + t["minima"]) / 2}
+
+
+def temperatura(carpeta: Path, salida: Path) -> dict[str, int]:
+    c, n, (semanas, t) = campo(carpeta), {}, _por_distrito(carpeta)
+    publicado = publicado_temperatura(semanas)
     for nombre, alimentos in (("clima-temperatura-estimada.csv.gz", ()), ("clima-temperatura-estimada-alimento.csv.gz", (*ALIMENTOS, *DE_VALLE))):
         filas = (f for v, x in t.items() if not (alimentos and v == "media")
                  for f in reparte(f"temperatura.{v}.estimada", semanas, x, c, publicado, alimentos, MINIMO_HA))
@@ -200,10 +205,31 @@ def _sirven(carpeta: Path) -> list[dict[str, str]]:
         return [x for x in csv.DictReader(f) if x["pisco"] in ("sirve", "duda")]
 
 
-def _necesarias(carpeta: Path, c: Campo) -> dict[str, set[str]]:
-    """serie → provincias, solo las que miran la pantalla y «Efectos»: las de las reglas y la lluvia donde se juzgó que sirve."""
-    con_serie = {a: {u[:4] for u in _donde_hay(c.de(a), MINIMO_HA)} for a in (*c.hectareas, *DE_VALLE)}
-    pide: dict[str, set[str]] = defaultdict(set, receta.de_las_reglas(lim.reglas(), con_serie))
+def _candidatas(carpeta: Path, c: Campo) -> list[fres.Candidata]:
+    """Las provincias que mandan a Lima el alimento de una regla y no están en ella."""
+    _, t = _por_distrito(carpeta)
+    sale = []
+    for r in lim.reglas():
+        if r.se_calcula and r.alimento in c.hectareas:
+            ha = _donde_hay(c.de(r.alimento), MINIMO_HA)
+            manda = fres.mandan(abasto.lee(carpeta, r.alimento))
+            sale += [fres.Candidata(r.regla, p, round(v, 1), _de_mas(t[r.variable], c, ha, p)) for p, v in sorted(manda.items(), key=lambda x: -x[1]) if p not in r.lugares]
+    return sale
+
+
+def _de_mas(x: np.ndarray, c: Campo, hectareas: dict[str, float], provincia: str) -> float | None:
+    suyos = [(k, hectareas[d.ubigeo]) for k, d in enumerate(c.distritos) if d.ubigeo[:4] == provincia and hectareas.get(d.ubigeo)]
+    return fres.de_mas(x[:, [k for k, _ in suyos]], np.array([ha for _, ha in suyos])) if suyos else None
+
+
+def _necesarias(carpeta: Path, c: Campo, candidatas: Iterable[fres.Candidata]) -> dict[str, set[str]]:
+    """serie → provincias, solo las que miran la pantalla y «Efectos»: las de las reglas, las que podrían estar frescas y la lluvia donde se juzgó que sirve."""
+    con_serie, rs = {a: {u[:4] for u in _donde_hay(c.de(a), MINIMO_HA)} for a in (*c.hectareas, *DE_VALLE)}, {r.regla: r for r in lim.reglas()}
+    pide: dict[str, set[str]] = defaultdict(set, receta.de_las_reglas(rs.values(), con_serie))
+    for x in candidatas:
+        if x.de_mas is not None:
+            for serie in receta.series(rs[x.regla].variable, f"-{rs[x.regla].alimento}"):
+                pide[serie].add(x.lugar)
     for x in _sirven(carpeta):
         pide[f"{LLUVIA}-{x['alimento']}"].add(x["lugar"])
     return dict(pide)
@@ -248,12 +274,14 @@ def _inicio(carpeta: Path, pide: dict[str, set[str]]) -> Iterator[tuple]:
 def aprende(carpeta: Path, salida: Path) -> dict[str, int]:
     """Lo que la ronda necesita de la historia, en archivos chicos que van con el código (``enso/data/cadenas``)."""
     c = campo(carpeta)
-    pide = _necesarias(carpeta, c)
+    candidatas = _candidatas(carpeta, c)
+    pide = _necesarias(carpeta, c, candidatas)
     (salida / diario.RECETA).write_text(json.dumps(_receta(carpeta, c, pide), ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
     siembra = lim.calendario(pantalla.cuatro(pantalla.filas(carpeta, "cultivos-siembras.csv.gz")))
     miran = {(r.alimento, lugar[:2]) for r in lim.reglas() for lugar in r.lugares}
     return {diario.RECETA: sum(map(len, pide.values())),
             diario.INICIO: _tabla(salida, diario.INICIO, CONTRATO, _inicio(carpeta, pide)),
+            fres.TABLA: _tabla(salida, fres.TABLA, ",".join(fres.Candidata._fields), candidatas),
             pantalla.USUAL: _tabla(salida, pantalla.USUAL, "variable,campos,lugar,mes,valor", _usuales(carpeta, pide)),
             pantalla.CALENDARIO: _tabla(salida, pantalla.CALENDARIO, "alimento,lugar,mes,hectareas", (
                 (a, p, m, f"{ha:g}") for (a, p), meses in sorted(siembra.items()) if (a, p) in miran for m, ha in sorted(meses.items())))}
