@@ -13,7 +13,7 @@ Cuánto costarán los alimentos básicos de 19 departamentos en las cuatro seman
 | R5 | `pronostico_canasta.py`. El costo de cada departamento entra como una serie más, y sirven la misma corrida, las mismas notas y el mismo rango | `test_la_fila_de_una_semana_compara_sus_cuatro_con_las_cuatro_de_antes_y_se_conoce_con_el_ultimo_precio` |
 | R6 | 31 cambios malos a propósito, los 31 detectados; cinco vivieron hasta que se agregó su prueba. **Un error lo encontró la validación y no mis pruebas:** la ciudad del medio cambiaba si una ciudad entraba o salía. Una prueba mía ya lo rozaba, con el precio de hoy, y no miré si pasaba lo mismo en los otros tramos | `test_una_ciudad_que_entra_o_sale_no_cambia_el_costo` |
 | R7 | Un precio que llega tarde atrasa solo las ocho semanas que lo usan. Con poca historia, se calla y dice cuánta falta | `test_un_precio_que_llega_tarde_atrasa_las_ocho_semanas_que_lo_usan_y_ninguna_mas`, `test_con_poca_historia_lo_dice` |
-| R8 | `arboles` falla 6,5 % menos que la regla que se podría publicar. Falta el examen. La alerta de 10 % no sirve y no se publica | El registro de intentos de la validación |
+| R8 | `arboles` falla 6,5 % menos que la regla que se podría publicar. En el examen de la validación, 9,9 % menos en 150 lunes, aprobada hasta el 25 de enero. La alerta de 10 % no sirve y no se publica. Corre y se sella sola (`pronostico_canasta_sello.py`) | `test_correrlo_dos_veces_no_cambia_nada_aunque_los_datos_cambien` |
 
 ### Decision red team
 

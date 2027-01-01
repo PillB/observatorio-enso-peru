@@ -52,8 +52,19 @@ class Firma(NamedTuple):
 
 
 def firma_de(ruta: Path) -> Firma:
-    f = json.loads(ruta.read_text(encoding="utf-8"))
-    return Firma(f["modelo"], f.get("otra", {}), f.get("sinFirma", {}), f.get("firma"), date.fromisoformat(f["vence"]) if f.get("vence") else None)
+    """La que se renueva sola trae las de todas las preguntas, y esta va en ``canasta``. Si el archivo está y no se puede leer se niega: la del código podría publicar lo ya retirado."""
+    try:
+        f = json.loads(ruta.read_text(encoding="utf-8"))
+        f = f.get("canasta", f)
+        return Firma(f["modelo"], f.get("otra", {}), f.get("sinFirma", {}), f.get("firma"), date.fromisoformat(f["vence"]) if f.get("vence") else None)
+    except (ValueError, LookupError, TypeError, AttributeError) as exc:
+        raise DatosNoSirven(f"{ruta.name} no se puede leer. {type(exc).__name__}: {exc}") from exc
+
+
+def la_que_rige(rama: Path) -> Path:
+    """``firma.json`` de la rama, si ya trae la de esta pregunta; si no, la primera, que viene con el código y vence sola."""
+    viva = rama / "firma.json"
+    return viva if viva.exists() and '"canasta"' in viva.read_text(encoding="utf-8") else FIRMA
 
 
 # --- Lo que responde -------------------------------------------------------------------------------------------------------
@@ -136,12 +147,18 @@ def deja(carpeta: Path, rama: Path, lunes: date, firma: Path) -> bool:
     return estaba
 
 
+def en_la_rama(datos: Path, rama: Path, lunes: date) -> None:
+    """Lo que llama la ronda (``ronda.py``), después de renovar ``firma.json``. Si no se puede, ``DatosNoSirven`` con el motivo: lo de la semana anterior sigue valiendo."""
+    deja(datos, rama, lunes, la_que_rige(rama))
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print(__doc__)
         return 2
     try:
-        return YA_SELLADO if deja(Path(argv[0]), Path(argv[1]), date.fromisoformat(argv[2]), FIRMA) else SELLADO
+        carpeta, rama = Path(argv[0]), Path(argv[1])
+        return YA_SELLADO if deja(carpeta, rama, date.fromisoformat(argv[2]), la_que_rige(rama)) else SELLADO
     except (DatosNoSirven, OSError) as exc:
         print(f"::error::No se selló lo básico por departamento. {exc}")
         return SE_NIEGA

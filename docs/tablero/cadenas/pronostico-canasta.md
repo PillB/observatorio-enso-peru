@@ -1,7 +1,7 @@
 # En qué departamentos subiría más lo básico en las próximas cuatro semanas
 
-**Estado, 1 de enero de 2027: con nota en 2022 y 2023, falta el examen.** `arboles+propio` falla 6,5 % menos que la regla simple que se podría publicar. Da el cambio y su rango. **Una alerta de «pasará de 10 %»
-no se puede dar todavía:** ningún modelo acertó más que decir siempre la frecuencia de antes. La receta se escribió antes de la primera nota, con solo las semanas de 2019 a 2021.
+**Estado, 1 de enero de 2027: `arboles+propio` pasó su examen.** En 150 lunes de 2024 a 2026 falló 9,9 % menos que la regla simple que se podría publicar, y su rango de 80 % contuvo 79,5. Da el cambio con su rango. **Una alerta de
+«pasará de 10 %» no se puede dar:** ningún modelo acertó más que decir siempre la frecuencia de antes. La receta se escribió antes de la primera nota, con solo las semanas de 2019 a 2021.
 
 ## La pregunta
 
@@ -109,10 +109,27 @@ entre las que sí cumplen: es la que iría a la pantalla si no hubiera modelo.
 * **La probabilidad de pasar de 5 o de 10 % no sirve.** Ningún modelo falla claramente menos que decir siempre la frecuencia conocida. `arboles+propio`, con 5 %: 2,2 % [−18,0 a 13,6]; con 10 %: −9,7 % [−60,8 a 5,0]. Muchos casos
   son de pocas semanas: entre el 14 y el 28 de marzo de 2022 pasaron de 5 % de 15 a 18 departamentos a la vez, y ningún rasgo lo veía venir. Cuando `junta+propio` dijo 50 %, pasó 37 de cada 100 veces; cuando dijo 1 %, pasó 5.
 
+## El examen
+
+Lo corrió la validación una sola vez, con 150 lunes del 22 de enero de 2024 al 30 de noviembre de 2026 (2696 casos), y con su propia cuenta de lo que pasó y de la pérdida.
+
+| `arboles+propio` | Examen | Se pedía |
+|---|---|---|
+| Menos pérdida que `ultimo+propio` | **9,9 %** [5,8 a 13,5] | 5 %, sin el cero |
+| Menos que `ultimo+corrige` | 7,4 % [2,7 a 11,4] | No perder más |
+| Rangos de 50 / 80 / 90 | 50,8 / 79,5 / 88,3 | 43 a 57 / 75 a 85 / 85 a 95 |
+| Departamentos fuera de 70 a 90 | Ninguno, de 72,6 a 83,6 | Hasta dos |
+| Desde el 1 de julio de 2026 | Contuvo 80,7; 10,3 % menos pérdida | 65; no más de 25 % peor |
+
+Con todo publicado una semana más tarde gana 8,7 % [5,4 a 11,9]. El mayorista de Lima también ayuda en esos años: 4,4 % [2,1 a 6,7].
+
 ## Lo que se puede decir en la pantalla, y lo que no
 
-* **Sí:** «en tal departamento lo básico costaría de A a B % más en las próximas cuatro semanas; lo más probable, C %», y qué departamentos tienen el rango más alto.
+* **La frase firmada:** «En Piura, comer lo básico costaría de A a B % más en las próximas cuatro semanas que en las cuatro que terminaron». Si A es negativo, «de A % menos a B % más». A y B son los bordes del rango de 80 %.
+* **Siempre el rango, nunca «subirá».** La cifra del medio se equivoca en 2,1 puntos en promedio; decir «igual» se equivoca en 2,4. El rango de 80 % mide 7,4 puntos.
+* **Un rango todo por encima de cero no es un alza segura.** Pasó en 94 casos, y subió en 79 de cada 100, no en 90 o más. No es una alerta.
 * **No:** «tal departamento tiene 20 % de probabilidad de pasar a crítico», ni una lista de departamentos que pasarán de 10 %. Si el corte de 10 % cae dentro del rango de 80 %, se puede decir que el rango llega hasta ahí.
+* **Loreto:** ahí el modelo pierde 10 % más que la regla simple (de 22,8 más a 0,7 menos). Su rango cumple (83,6), así que se queda. Se mira cada semana, y no se cambia después de verlo.
 
 ## Cada lunes, sin que nadie lo toque
 
@@ -124,16 +141,16 @@ Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lu
 otro sale igual. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
 
 * **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale en `faltan`, con su motivo.
-* **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
-  Hoy no hay firma: todo sale con `publicable: false`.
+* **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación, y cuando se renueva sola va en `firma.json` de la rama, en `canasta`: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
+  Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
 * **Siempre se sella también `ultimo+propio`,** la regla que iría sin modelo. Así cada semana se sabe si el modelo le sigue ganando.
 
 ## Con qué se paga
 
 * **Precisión por honestidad:** el ancho por departamento falla 2 a 3 % más que el común, a cambio de no quedarse corto en Piura, Cajamarca y Ucayali.
 * **Se pisan las semanas:** los 104 lunes valen por unos 26. Los intervalos ya lo cuentan; el «cumple» de cada departamento, no.
-* **Dos rondas y 16 configuraciones** se probaron en los mismos lunes. El examen de 2024 a 2026 dirá cuánto de ese 6,5 % era suerte.
+* **Dos rondas y 16 configuraciones** se probaron en los mismos lunes. El examen de 2024 a 2026 dio más que eso, no menos.
 * **Cuesta poco:** seis modelos y 130 lunes tardan minuto y medio en un procesador de cuatro núcleos. Un lunes, 2 segundos.
 
 Para el examen: `python -m enso.cadenas.pronostico_canasta` lleva la receta, y `corre(tabla, lunes)` recibe los lunes que toquen. Finalistas, por la regla escrita en [pronostico.md](pronostico.md):
-`arboles+propio` y, de otra familia, `junta+propio`.
+`arboles+propio` y, de otra familia, `junta+propio`. Pasó el primero, así que el segundo no cuenta.

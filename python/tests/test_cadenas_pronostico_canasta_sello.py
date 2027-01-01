@@ -128,6 +128,26 @@ def test_correrlo_dos_veces_no_cambia_nada_aunque_los_datos_cambien(lunes_de_ver
     assert sello.main(lunes_de_verdad) == 3 and ruta.read_bytes() == antes and parte.read_bytes() == dijo
 
 
+def _rige(carpeta, viva):
+    (carpeta / "rama").mkdir()
+    (carpeta / "rama/firma.json").write_text(viva, encoding="utf-8")
+    sello.en_la_rama(carpeta, carpeta / "rama", LUNES)
+    return {d["modelo"] for d in json.loads((carpeta / "rama/partes/canasta.json").read_text(encoding="utf-8"))["departamentos"]}
+
+
+def test_la_firma_que_se_renovo_en_la_rama_manda_sobre_la_del_codigo(lunes_de_verdad, carpeta):
+    assert _rige(carpeta, json.dumps({"precio-mayor": {}, "canasta": {**FIRMADA, "modelo": "nada+propio"}})) == {"nada+propio"}
+
+
+def test_si_la_de_la_rama_no_trae_esta_pregunta_rige_la_del_codigo(lunes_de_verdad, carpeta):
+    assert _rige(carpeta, json.dumps({"precio-mayor": {"modelo": "x"}})) == {"ultimo+propio"}
+
+
+def test_una_firma_rota_no_deja_sellar_con_la_del_codigo(lunes_de_verdad, carpeta):
+    with pytest.raises(DatosNoSirven, match="firma.json no se puede leer"):
+        _rige(carpeta, '{"canasta": ')
+
+
 def test_otro_dia_de_la_semana_no_se_sella(lunes_de_verdad, capsys):
     assert sello.main([*lunes_de_verdad[:2], "2026-12-28"]) == 4 and "solo se sella ese lunes o el martes" in capsys.readouterr().out
 
