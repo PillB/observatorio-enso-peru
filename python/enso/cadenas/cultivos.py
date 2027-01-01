@@ -6,7 +6,7 @@
     python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
     python -m enso.cadenas.cultivos siembras CARPETA SALIDA
 
-``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lat, lon, dias, valores) y ``temperatura.npz``
+``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lo deja ``cultivos_rapida``) y ``temperatura.npz``
 (las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Para ``siembras``, los Excel del MIDAGRI en
 ``boletines/AAAA-MM.xlsx`` y ``anuarios/AAAA.xls``, y ``siea-origen.csv.gz``, lo que cada departamento manda a Lima. Para ``aprende``, todo lo anterior menos los Excel, y lo ya
 entregado: ``clima-lluvia-imerg``, ``clima-temperatura-estimada`` y ``clima-temperatura-pisco`` (cada uno también ``-alimento``), ``cultivos-siembras.csv.gz`` y
@@ -39,8 +39,8 @@ LUGARES = Path(__file__).resolve().parents[1] / "data" / "ubigeo.json"
 ALIMENTOS = ("papa", "tomate", "cebolla", "zanahoria", "limon")
 #: De estos, una provincia que siembra abajo y arriba tiene además la temperatura de su valle solo. Qué distritos son valle: ``VALLES``.
 DE_VALLE, VALLES = ("papa-valle",), Path(__file__).resolve().parents[1] / "data" / "cadenas" / "cultivos-valles.csv"
-#: Hasta aquí llega el IMERG definitivo, que sale unos tres meses y medio después. Desde aquí es el rápido, que sale a los dos días.
-DEFINITIVO, TARDA_DEFINITIVO, TARDA_RAPIDO = np.datetime64("2026-09-14"), 107 * DIA, 2 * DIA
+#: Todo el IMERG es de la versión rápida (``cultivos_rapida``), que sale a los dos días.
+TARDA_LLUVIA = 2 * DIA
 #: La temperatura estimada aprende del PISCOt que salió este día: antes nadie pudo conocerla.
 PISCOT, ULTIMO_PISCOT, TARDA_ESTIMADA = np.datetime64("2026-12-11"), 2025, 3 * DIA
 #: La temperatura de un alimento sale en las provincias con estas hectáreas de él o más en 2012. La lluvia, en todas las que tienen alguna.
@@ -89,8 +89,7 @@ def campo(carpeta: Path, lugares: Path = LUGARES) -> Campo:
 
 
 def publicado_lluvia(semanas: np.ndarray) -> np.ndarray:
-    domingo = semanas + 6 * DIA
-    return np.where(domingo <= DEFINITIVO, domingo + TARDA_DEFINITIVO, domingo + TARDA_RAPIDO)
+    return semanas + 6 * DIA + TARDA_LLUVIA
 
 
 def publicado_temperatura(semanas: np.ndarray) -> np.ndarray:
