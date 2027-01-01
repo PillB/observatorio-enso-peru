@@ -17,7 +17,7 @@ const EN_LA_CUENTA = { pbi: 'total', pesca: 'pesca', industria: 'fabricas' };
 /** El otro año del mismo El Niño, si la cuenta de la economía lo trae: son dos años de un solo golpe, y con uno parecería que la otra vez fue peor. */
 function conSuOtroAno(l) {
   const pbi = l.find((c) => c.id === 'pbi'), p = pbi?.esperado && pbi.partes?.findLast((x) => x.esperado && x.ano < Number(pbi.esperado.cuando));
-  return l.map((c) => (p && c.esperado && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { ...c, otroAno: { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano) } } : c));
+  return l.map((c) => (p && c.esperado && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { ...c, otroAno: { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano), quien: pbi.esperado.quien } } : c));
 }
 /** Las cifras que caben en una caja, dos o tres: los dos años de este El Niño, o el que haya, la última contada y la de la otra vez. */
 export const susCifras = (c) => [...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, c.otroAno ? 3 : 2);
