@@ -75,6 +75,7 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | Una región que no informó aparece con cero o casi | 750 casos van en `cultivos-siembras-dudosas.csv`. En los 67 que se pueden contrastar con el mercado, la mitad mandó a Lima 101 % o más de lo usual: el campo existía |
 | La primera cifra no siempre crece: 23 de 100 suben más de 10 % y 11 de 100 bajan más de 10 % | Una primera cifra se compara solo con primeras cifras |
 | Las ediciones de diciembre de 2019 y enero de 2020 traen solo un mes | Se descartan solas: más de la mitad de sus acumulados baja |
+| La cifra de cierre de un mes puede venir incompleta | Contra el cuadro 2.2.04 del INEI, nueve de cada diez meses quedan a menos de 3 %. No cuadran trigo de agosto de 2018 (89 % menos), papa de diciembre de 2023 (22 % menos), olluco de diciembre de 2024 (23 % menos), ajo de agosto y setiembre de 2024 y camote de enero a mayo de 2020. Para el país entero, mejor la del INEI |
 | En siembras, «maíz amiláceo» lleva también el choclo, y «arveja» y «haba», la verde | La serie lo dice en su nombre: `maiz-amilaceo-y-choclo` |
 | El limón es un árbol | No tiene siembras, solo cosecha y toneladas |
 
@@ -308,9 +309,10 @@ Hectáreas que las oficinas agrarias informaron en todo el país, cada campaña 
 |---|---|---|---|---|
 | 2016-17, El Niño costero | 0 % | −7 % | 0 % | sin dato |
 | 2022-23, seca, y con El Niño al final | −5 % | −8 % | 0 % | +3 % |
-| 2023-24 | +1 % | +9 % | +22 % | +5 % |
+| 2023-24 | +3 % | +9 % | +22 % | +5 % |
 | 2025-26, primeras cifras | −1 % | −1 % | +3 % | −9 % |
 
+* **La papa de 2023-24 va con la cifra del INEI** (cuadro 2.2.04, también del MIDAGRI). Con la de cierre de aquí saldría +1 %: a diciembre de 2023 le falta la quinta parte. En las otras campañas y en cebolla y tomate las dos dan lo mismo, a menos de 1 punto.
 * **El mes en que se siembra no se movió.** La papa de la región Lima se siembra, en promedio, entre fines de junio y comienzos de julio: 7,2 en 2017, 7,0 en 2023 y 6,9 en 2026 (7 es julio), contra 6,7 a 7,2 en los demás años desde 2018. El SENAMHI cuenta que en 2023 el calor
   atrasó labores en la costa; en cifras por mes no se ve.
 * **En agosto y setiembre de 2026 se informó 12 % menos papa** que el promedio de 2021 a 2025, primeras cifras contra primeras cifras; 10 % sin los departamentos que casi no informaron, y bajan 9 de 13. Con octubre es 8 %. El maíz de la sierra, 25 % menos. El IPE publicó 20 y 46 %: con las series de aquí no sale.
