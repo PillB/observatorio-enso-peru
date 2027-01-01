@@ -28,6 +28,9 @@ cómo se hizo»).
 * **Las veces van sin decimales**: «unas 3 veces». Según se use la mediana o el promedio, la papa da 3,4 o menos, y un decimal promete más de lo que se sabe.
 * **En la tira de semanas** lo gris es siempre lo usual de esa semana del año: sube y baja con la temporada. Lo de este año va encima, en azul o en negro, y lo que pasa
   de lo usual, en azul oscuro, igual que en los tubos.
+* **Las mismas semanas de cada año** son toneladas como llegaron, sin llevarlas al tamaño de ahora: así se ve también cuánto crece cada lugar. Una región abierta en sus
+  provincias no lleva esa figura.
+* **«Van 10 semanas por encima de lo usual»** sale desde ocho semanas seguidas y si el cambio pasa de 5 %. Dice que no es de ahora, no que vaya a seguir.
 * **De dónde salen los datos:** la página pide `/data/cadenas/cadenas.json`, lo último que armó el robot. Si no llega o no pasa `documento.js`, usa la copia que se
   publicó con el sitio y deja el motivo en la consola. Abierta, vuelve a preguntar cada media hora, nunca cambia a un documento más viejo y no interrumpe la historia.
 * **Un salto** es un cambio de 25 % o más entre el promedio de la última semana entera y el último día. Cuando lo hay, abre la pantalla.

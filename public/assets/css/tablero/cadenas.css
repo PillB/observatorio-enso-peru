@@ -115,6 +115,13 @@
 [data-subpestana=cadenas] .cad-rotulo small { font-size: 0.8rem; color: var(--fg-2); font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cad-tira { display: block; width: 100%; height: 3.2rem; overflow: visible; }
 [data-subpestana=cadenas] .cad-tiempo .cad-alta { height: 5rem; }
+[data-subpestana=cadenas] .cad-anos { max-width: 22rem; }
+[data-subpestana=cadenas] .cad-anos svg { display: block; width: 100%; height: 4rem; border-bottom: 1px solid var(--cad-vidrio); }
+[data-subpestana=cadenas] .cad-ano { fill: var(--na); fill-opacity: 0.55; }
+[data-subpestana=cadenas] .cad-ano-si { fill: var(--cad-hay); }
+[data-subpestana=cadenas] .cad-anos-eje { display: flex; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .cad-anos-eje li { flex: 1 1 0; margin: 0; text-align: center; }
+[data-subpestana=cadenas] .cad-anos-eje li:last-child { color: var(--fg); font-weight: 700; }
 [data-subpestana=cadenas] .cad-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; order: -1; }
 [data-subpestana=cadenas] .cad-botones .tb-btn { min-height: 44px; }
 [data-subpestana=cadenas] .cad-botones .cad-flecha { min-width: 44px; font-size: 1.3rem; line-height: 1; }
@@ -186,6 +193,9 @@
 [data-subpestana=cadenas][data-ancha] .cad-maquina { min-height: 15.5rem; }
 [data-subpestana=cadenas][data-ancha] .cad-rotulo { flex-direction: column; }
 [data-subpestana=cadenas][data-ancha] .cad-viene { grid-column: 2; }
+[data-subpestana=cadenas][data-ancha] .cad-tiempo:has(.cad-anos) { grid-template-columns: 18rem minmax(0, 1fr) 15rem; }
+[data-subpestana=cadenas][data-ancha] .cad-anos { grid-area: 1 / 3 / 4 / 4; align-self: start; display: flex; flex-direction: column; height: 100%; }
+[data-subpestana=cadenas][data-ancha] .cad-anos svg { flex: 1 1 3rem; height: 3rem; margin-top: 0.3rem; }
 /* En el último paso de la historia las compuertas se cierran una vez; quien pide menos movimiento las encuentra cerradas. */
 @media (prefers-reduced-motion: no-preference) {
   [data-subpestana=cadenas] .cad-contando .cad-placa { transform-box: fill-box; transform-origin: 50% 0; animation: cad-cierra 0.7s cubic-bezier(0.3, 0, 0.2, 1) both; }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, noticia, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, noticia, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
 const SEMANAS = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], DOMINGO = SEMANAS[5];
@@ -237,6 +237,39 @@ test('en las columnas lo usual es el gris de atrás, y lo que pasa de ahí va m�
   assert.deepEqual([justo, sinDato, sinUsual, nada].map((x) => x.map(([k]) => k).join('')), ['uh', 'u', 'h', 'u']);
 });
 
+test('lo usual sigue en las semanas que vienen, y dice de qué años es', () => {
+  const con = (mas) => tira(papa({ usuales: SEMANAS.map((f) => [f, 2]), ...mas })), linea = (h) => h.match(/class="cad-usual" d="([^"]+)"/)[1];
+  assert.match(linea(con({ usualesQueVienen: [['2027-01-03', 2], ['2027-01-10', 2], ['2027-01-17', 2], ['2027-01-24', 2], ['2027-01-31', 2]] })), /L95 [\d.]+$/); // la 10.ª de diez: cuatro más, aunque vengan cinco
+  assert.match(linea(con({})), /L55 [\d.]+$/);
+  assert.match(con({ normal: { valor: 1, anos: [2021, 2025] } }), /En gris, lo usual de 2021 a 2025/);
+  assert.match(con({}), /En gris, lo usual de otros años/);
+});
+
+test('las mismas semanas de cada año: de cuánto a cuánto mandó, sin inventar los años que faltan', () => {
+  const x = { serie: [1, 1, 1, 1], atras: [[10, 10, 10, 10], [5, 5, 5, 5], [7, null, 7, 7], [8, 8, 8, 8], [null, null, null, null]] }, fechas = ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10'];
+  assert.deepEqual(porAno(x, fechas, 3, 4), [{ ano: 2023, v: 32 }, { ano: 2024, v: null }, { ano: 2025, v: 20 }, { ano: 2026, v: 40 }, { ano: 2027, v: 4 }]);
+  assert.deepEqual(porAno(x, fechas, 1, 1).map((a) => a.ano), [2022, 2023, 2024, 2025, 2026]); // el año es el de la semana que se mira
+  const d = String(anos(x, fechas, 3, 4)), barras = [...d.matchAll(/class="(cad-ano(?:-si)?)" x="([\d.]+)"[^>]* height="([\d.]+)"/g)].map((m) => m.slice(1));
+  assert.deepEqual(barras, [['cad-ano', '1.5', '48'], ['cad-ano', '21.5', '30'], ['cad-ano', '31.5', '60'], ['cad-ano-si', '41.5', '6']]); // 40 es todo el alto, 60
+  assert.match(d, /2027: <strong>4\u00a0t<\/strong>\. De 2023 a 2026, entre 20\u00a0t y 40\u00a0t\./);
+  assert.match(d, /2024: s\/d/);
+  assert.match(String(anos({ ...x, atras: x.atras.slice(0, 1) }, fechas, 3, 4)), /En 2026, 40\u00a0t\./);
+  assert.match(String(anos({ ...x, serie: [1, null, 1, 1] }, fechas, 3, 4)), /2027: <strong>s\/d</);
+  assert.deepEqual([{ serie: x.serie }, { ...x, atras: [[null, null, null, null]] }].map((y) => String(anos(y, fechas, 3, 4))), ['', '']);
+});
+
+test('lo que viene así desde hace meses se dice, y lo que recién empieza no', () => {
+  const cuenta = (o) => dice.respuesta(corte(o, tomas(o), o.semanas.length - 1, 4), '2026-12-27')[2], v = (n, x) => Array(n).fill(x);
+  const larga = (serie, sinLugar = 0) => { const fechas = serie.map((_, k) => new Date(Date.UTC(2026, 9, 4 + 7 * k)).toISOString().slice(0, 10)); return cuenta({ nodo: 'abasto-limon', semanas: fechas, sinLugar: serie.map(() => sinLugar), departamentos: [lugar('20', 'Piura', -5, serie, serie.map(() => 10))], provincias: [] }); };
+  assert.match(larga([...v(2, 9), ...v(8, 12)]), /Van 8 semanas por encima de lo usual\.$/);
+  assert.match(larga([...v(1, 12), ...v(9, 8)]), /Van 9 semanas por debajo de lo usual\.$/);
+  assert.match(larga(v(12, 12)), /Van 12 semanas o más por encima/);
+  assert.doesNotMatch(larga([...v(3, 9), ...v(7, 12)]), /Van/);
+  assert.doesNotMatch(larga(v(12, 10.4)), /Van/); // 4 % es lo de siempre
+  assert.doesNotMatch(larga([...v(9, 12), null, ...v(4, 12)]), /Van/); // no se salta una semana sin dato
+  assert.match(larga([...v(1, 7), ...v(9, 9)], 2), /Van 9 semanas por encima/); // lo que llegó sin lugar también cuenta: 11 de 10
+});
+
 test('lo usual va detrás del precio y se corta donde no hay con qué comparar', () => {
   const con = tira(papa({ usuales: [[SEMANAS[0], 2], [SEMANAS[1], 2], [SEMANAS[2], null], [SEMANAS[3], 2], [SEMANAS[4], 2], [SEMANAS[5], 2]] })), d = con.match(/class="cad-usual" d="([^"]+)"/)[1];
   assert.equal(d.match(/M/g).length, 2);
@@ -321,7 +354,7 @@ test('un reporte de vías vencido deja de alarmar y no desaparece: lo último qu
 
 test('lo ordinario va junto al cambio, y donde no se sabe no se inventa', () => {
   const o = origen(), con = (suele) => String(vistas.llegada(corte({ ...o, suele }, tomas(o), 5, 4), PRECIO, DOMINGO));
-  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /−15\u00a0% <small>lo ordinario, de \+1 a \+14\u00a0%</);
+  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /−15\u00a0% <small>\(lo ordinario, de \+1 a \+14\u00a0%\)</);
   assert.doesNotMatch(con({ 4: null, 1: [-6, 20] }), /lo ordinario/);
   const casi = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 10, 10, 10, 9]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele })));
   assert.match(casi({ 4: [-9, 10] }), /^Llegó lo de siempre/);

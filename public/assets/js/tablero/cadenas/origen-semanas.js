@@ -2,6 +2,7 @@
 // tira para que lo que pasó y lo que puede pasar se lean de izquierda a derecha.
 import { html } from '../../lib/dom.js';
 import { fechaCorta, MES, rangoDeDias, sumaDias } from '../tiempo.js';
+import { anos } from './origen-anos.js';
 import { comparado, loQueViene, SD, t } from './origen-dice.js';
 import { cabe, racha, usualDe } from './origen-modelo.js';
 import { conArticulo, nombreDe } from './origen-nombres.js';
@@ -56,10 +57,10 @@ const ultimoDia = ({ reciente: r }, fechas) => (r && r.fecha > fechas.at(-1) ? [
 const techo = (v, usual, nodo, p) => 1.08 * Math.max(...[...v, ...usual, nodo.reciente?.indice ?? null, ...(p?.semanas ?? []).map((s) => s.p90)].filter((x) => x !== null));
 /** La línea y sus marcas, que van aparte: dentro de un dibujo que se estira, un punto sale ovalado en Safari. */
 function linea(nodo, fechas, i, p) {
-  const en = new Map(nodo.serie), v = fechas.map((f) => en.get(f) ?? null), usual = fechas.map((f) => usualDe(nodo, f)), tope = techo(v, usual, nodo, p), y = (q) => ALTO_PRECIO * (1 - q / tope), fin = fechas.length - 1;
+  const en = new Map(nodo.serie), v = fechas.map((f) => en.get(f) ?? null), usual = [...fechas.map((f) => usualDe(nodo, f)), ...(nodo.usualesQueVienen ?? []).slice(0, FUTURO).map(([, q]) => q)], tope = techo(v, usual, nodo, p), y = (q) => ALTO_PRECIO * (1 - q / tope), fin = fechas.length - 1;
   const despues = html`${trazo('cad-linea', raya(v, y, i, fin))}${p ? abanico(p, fin, y) : ''}`, ultimo = ultimoDia(nodo, fechas);
   return {
-    cuerpo: html`${trazo('cad-suelo', suelo(usual, y))}${trazo('cad-usual', raya(usual, y, 0, fin))}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,
+    cuerpo: html`${trazo('cad-suelo', suelo(usual, y))}${trazo('cad-usual', raya(usual, y, 0, usual.length - 1))}<g class="${i < fin ? 'cad-luego' : ''}">${despues}</g>${trazo('cad-linea', raya(v, y, 0, i))}`,
     marcas: [...(ultimo ? [[ultimo[0], y(ultimo[1]), `cad-cuadro${i < fin ? ' cad-luego' : ''}`]] : []), ...(v[i] === null ? [] : [[enX(i), y(v[i]), 'cad-punto']])],
   };
 }
@@ -72,11 +73,14 @@ const dibujo = (cuerpo, ancho, alto, dice, marcas = []) => html`<svg class="cad-
 const meses = (fechas) => html`<div class="cad-meses" aria-hidden="true">${fechas.map((f, k) => html`<span>${k === 0 || f.slice(5, 7) !== fechas[k - 1].slice(5, 7) ? MES[Number(f.slice(5, 7)) - 1] : ''}</span>`)}</div>`;
 const conLoQueViene = (fechas) => [...fechas, ...Array.from({ length: FUTURO }, (_, k) => sumaDias(fechas.at(-1), 7 * (k + 1)))];
 const suRacha = (x, i) => (racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : '');
+/** «de 2021 a 2025». Un documento que no dice los años se queda con «de otros años». */
+const losAnos = ({ normal }) => (normal?.anos ? `de ${normal.anos.join(' a ')}` : 'de otros años');
 /** Qué es cada línea de la tira del precio. La de puntos va solo si hay pronóstico: sale del último precio con que se hizo, y no del punto negro, que es el promedio
  *  de su semana. */
-function claveDelPrecio({ precio: { reciente: r }, pronostico: p }, ultima) {
+function claveDelPrecio({ precio, pronostico: p }, ultima) {
+  const r = precio.reciente;
   const puntos = p && (p.clase === 'simple' ? `los puntos siguen el precio del ${fechaCorta(p.corte)}` : 'los puntos, lo más probable');
-  return ['En gris, lo usual de otros años', r && r.fecha > ultima && `el cuadro, el ${fechaCorta(r.fecha)}`, puntos].filter(Boolean).join('; ');
+  return [`En gris, lo usual ${losAnos(precio)}`, r && r.fecha > ultima && `el cuadro, el ${fechaCorta(r.fecha)}`, puntos].filter(Boolean).join('; ');
 }
 const rotuloDelPrecio = (a, fecha, ultima) => html`<p class="cad-rotulo" data-desde="1"><b>Precio al por mayor en Lima</b><small>Semana al ${fechaCorta(fecha)}: <strong>${comparado(a.precio, fecha) || SD}</strong>, todas las variedades. <span data-desde="2">${claveDelPrecio(a, ultima)}.</span></small></p>`;
 function viene({ pronostico: p, nombre, precio }) {
@@ -89,5 +93,5 @@ export function tiempo(x, a, { i, n, desde, botones }) {
   return html`<div class="cad-tiempo"><p class="cad-rotulo" data-desde="1"><b>${nombreDe(x)}</b><small>${t(x.serie[i])} en la semana al ${fechaCorta(fechas[i])}; suele ser ${t(x.usual[i])}${suRacha(x, i)}</small></p>${dibujo(columnas(x, fechas, i, n), ancho, ALTO, `${nombreDe(x)}, ${fechas.length} semanas: lo que mandó y lo que suele mandar.`)}
     ${rotuloDelPrecio(a, fechas[i], fechas.at(-1))}${dibujo(precio.cuerpo, ancho, ALTO_PRECIO, 'Precio al por mayor en las mismas semanas, y el usual.', precio.marcas)}
     <div class="cad-botones">${botones}</div><div class="cad-regla">${meses(todas)}<input type="range" name="semana" aria-label="Semana" min="${desde}" max="${fechas.length - 1}" value="${i}" aria-valuetext="${semanaDe(fechas, i, n)}"></div>
-    ${viene(a)}</div>`;
+    ${viene(a)}${anos(x, fechas, i, n)}</div>`;
 }

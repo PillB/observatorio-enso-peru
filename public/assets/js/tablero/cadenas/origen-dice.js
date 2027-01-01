@@ -86,11 +86,14 @@ const DICE = {
   igual: (c) => [deSiempre(c), `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
   'sin-dato': (c) => ['Sin datos', `el mercado no reportó todos los días ${lapso(c.n)}`, ''],
 };
+/** «Van 10 semanas seguidas por debajo de lo usual»: desde el doble de las que se miran juntas. Sin esto, lo que viene así desde julio se lee como de ahora. */
+const LARGA = 8;
+const vanAsi = ({ cambio, seguidas: { n, va, todas } }) => (n >= LARGA && va * cambio > SIEMPRE ? ` Van ${todas ? `${n} semanas o más` : `${n} semanas`} por ${va > 0 ? 'encima' : 'debajo'} de lo usual.` : '');
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
 /** La respuesta en tres partes: el titular, su cifra y la cuenta. ``fecha``: el domingo en que termina lo que se mira. */
 export function respuesta(c, fecha) {
   const [grande, cifra, cuenta] = DICE[caso(c)](c);
-  return [grande, cifra, `${cuenta}${conFeriado(c, fecha)}`.trim()];
+  return [grande, cifra, `${cuenta}${vanAsi(c)}${conFeriado(c, fecha)}`.trim()];
 }
 
 const EPOCA = ' en esta época';
