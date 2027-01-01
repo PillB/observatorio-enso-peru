@@ -95,8 +95,8 @@ Pregunta nueva, con las definiciones escritas antes de contar. **Ninguna causa s
 
 | Causa | Casos separados 2019-2025 | Desde cuánto se vería | Qué se espera | ¿Ya se miró? |
 |---|---|---|---|---|
-| **Feriados** (la agrego yo) | 59 semanas; 32 separadas por 4 o más | **5 % de lo que llega a Lima.** Un solo feriado, 7 casos: 8 % | Un día de mercado de seis es 17 %, si no se recupera | De paso: 17 de 42 caídas empiezan en semana de feriado, y por azar serían 8. Cuánto, no |
-| **Escasez que se arrastra:** una semana con 15 % menos de lo usual | 42 desde mayo de 2023, que es desde cuando hay «lo usual»; 25 fuera de feriado, la mitad de cebolla | Que dura más que el puro azar, si en una semana vuelven 4 de cada 10 o menos. Por azar serían 7 | Que siga a medias | En parte: el mejor pronóstico simple de toneladas vive de eso |
+| **Feriados** (la agrego yo) | 59 semanas; 32 separadas por 4 o más | **6 % de lo que llega a Lima.** Un solo feriado, 7 casos: 8 % | Un día de mercado de seis es 17 %, si no se recupera | De paso: 17 de 41 caídas empiezan en semana de feriado, y por azar serían 8. Cuánto, no |
+| **Escasez que se arrastra:** una semana con 15 % menos de lo usual | 41 desde mayo de 2023, que es desde cuando hay «lo usual»; 24 fuera de feriado, la mitad de cebolla | Que dura más que el puro azar, si en una semana vuelven 4 de cada 10 o menos | Que siga a medias | **Sí, el 1 de enero:** no dura más que el azar. Abajo |
 | Bloqueos por protesta | 15; pesan como 5,5, porque el paro de noviembre de 2022 a febrero de 2023 pone 9 de las 26 semanas | 23 % de lo que manda ese origen | En Cali, mayo de 2021, un mercado recibió 86 % menos que en abril y otro 26 %; en toda Colombia, 12 % ([DANE](https://www.dane.gov.co/files/investigaciones/agropecuario/bol_abas_may21.pdf)) | **Sí, mientras se escribía esta página:** 12 % menos, entre 35 menos y 11 más. «No se ve» |
 | Precio en el origen contra el de Lima | 23 por origen, en el del medio | 1,6 % por cada 10 % de diferencia | No se sabe | No |
 | Siembra de 3 a 5 meses antes | 78 por alimento y campaña, con 20 % más o menos (doce alimentos) | 1,1 % por cada 10 % menos | 10 %, si llegara en proporción | **Sí, hasta 2023: 0,05 sobre 1** ([cultivos.md](cultivos.md)) |
@@ -108,17 +108,23 @@ Pregunta nueva, con las definiciones escritas antes de contar. **Ninguna causa s
 **1. Feriados.** La corre Efectos. Es la que más casos tiene, su fecha no depende del mercado y se vería un efecto chico. Hace falta ahora: «lo usual» de la pantalla junta semanas con y sin feriado, así que una semana de Navidad puede parecer peor o mejor de lo que fue. (La cebolla de Arequipa no espera: [su caso](caso-panamericana-sur.md) ya se compara con otras Navidades.)
 
 * **Pregunta principal, una sola:** cuánto cambia lo que llega de los cinco alimentos la semana de un feriado que cae de lunes a sábado, contra las semanas libres de alrededor.
-* **Lo que no debe moverse:** la misma fecha sin día perdido. Son 23 semanas: 12 de años en que todavía no era feriado, como el 6 de agosto antes de 2022 ([ley 31530](https://elperuano.pe/noticia/173461-declaran-el-6-de-agosto-feriado-en-conmemoracion-de-la-batalla-de-junin)) o el 7 de junio antes de 2024 ([ley 31788](https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31788-TXM.pdf)), y 11 en que cayó en domingo.
+* **Lo que no debe moverse:** la misma época sin feriado. Son 14 semanas: 5 de cuando el 7 de junio y el 9 de diciembre todavía no lo eran ([ley 31788](https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31788-TXM.pdf), [ley 31381](https://elperuano.pe/noticia/136504-normas-legales-oficializan-el-9-de-diciembre-como-feriado-nacional)) y 9 en que Semana Santa cayó en otro año. Un feriado en domingo no va en ningún lado: el domingo también es día de mercado.
 * **La trampa, probada antes:** si la temporada sube justo en esa fecha, la cifra se corre hasta 3 puntos. Por eso fin de año se publica aparte. Y el rango que sale de volver a sortear los casos es angosto: vería algo 16 de cada 100 veces donde no hay nada. Manda el sorteo de fechas falsas.
 * **La prueba que queda cerrada:** los feriados de 2026 hasta octubre, una sola vez, por quien valida.
 
-**2. Cuánto tarda en volver.** La corre Métodos. No dice qué trajo la caída, y por eso no pasa de `asociacion`. Pero es lo que pregunta quien decide: «después de una caída de 15 % o más, en N de cada 10 casos lo que llega volvió a lo usual en X semanas o menos».
+**2. Cuánto tarda en volver una escasez.** La corrió Métodos el 1 de enero, una vez (`python/enso/cadenas/escasez.py`). Una caída es la primera semana con 15 % menos de lo usual; volvió, cuando está a 5 % o menos de lo usual.
 
-* **Sin feriados**, porque esas caídas quizá se recuperen solas y mezcladas no sirven para ninguna.
-* **Compite** contra «sigue igual que la semana pasada» y contra «la otra ya es normal». Solo anuncia algo si falla 5 % menos que las dos.
-* **Lo que daría el puro azar va al lado:** 7 de cada 10 volverían en una semana sin que nada se haya recuperado.
+**Una semana con 15 % menos solía ser eso: una semana.** De 24 caídas fuera de feriado, de mayo de 2023 a diciembre de 2025, 16 ya habían vuelto a la semana siguiente y 21 a las tres. **No se distingue del azar:** es lo que pasaría si cada semana fuera por su cuenta.
 
-**Las dos preguntas completas se escribieron antes de abrir las series**, con lo que se diría de la Navidad de 2026 en cada caso. Nadie las abre hasta que conteste quien valida.
+| Habían vuelto, de cada 10 | 1 semana | 2 | 3 | 4 | 8 |
+|---|---|---|---|---|---|
+| 24 caídas | 6,7 (4,7 a 8,2) | 7,5 (5,5 a 8,8) | 8,8 (6,9 a 9,7) | 8,8 (6,9 a 9,7) | 9,6 (8,0 a 10) |
+| Por puro azar | 5,5 (3,8 a 7,1) | | | | |
+| Segundo camino, 2019 a 2025: 69 caídas | 7,1 (5,8 a 8,1) | 8,3 | 9,4 | 9,6 | |
+
+* **No se dice «vuelve en X semanas».** El rango de X va de 1 a más de 8, y la regla escrita antes lo prohíbe. Tampoco es un pronóstico: eso pide su propio examen.
+* **La mitad es cebolla.** Sin ella, 8 de cada 10 vuelven en 1 semana y no en 3. En el segundo camino la cebolla no cambia nada.
+* **Ahora es distinto.** Desde julio de 2026, una caída de cebolla y una de zanahoria duraron 11 semanas, y la de papa que empezó el 23 de noviembre lleva cinco sin volver. De las 41 de antes, contando las de feriado, solo 4 duraron 5 semanas o más, todas empezadas entre julio y noviembre de 2023. Es una pista vista después: no dice que El Niño las alargue.
 
 ### Las que quedan cerradas
 
@@ -134,6 +140,6 @@ No se reabren sin un dato nuevo, y la pregunta se escribe otra vez antes de mira
 
 **Por qué un especialista rechazaría la elección.** «Ninguna de las dos es una causa que se pueda evitar.» Cierto: las que lo son ya se midieron y no se ven. «Que en feriado llegue menos ya lo sabe cualquiera.» Cierto, pero no **cuánto** ni si se recupera. «Navidad siempre cae en la misma semana.» También cierto: el promedio tiene otras once fechas, y de Navidad en domingo hay una sola.
 
-**Si las dos salen «no se ve»**, la respuesta para la pantalla es la de arriba: lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir.
+**Si los feriados también salen «no se ve»**, la respuesta para la pantalla es la de arriba: lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir.
 
 **Lo que se paga.** Los tamaños valen para un efecto igual en todos los casos. La escasez se mide con la misma vara de la pantalla y eso deja fuera 2019 a 2022: se repite con esos años como segundo camino. Y 2026 no está del todo cerrado para ella: quien valida ya lo usó para juzgar pronósticos de toneladas.
