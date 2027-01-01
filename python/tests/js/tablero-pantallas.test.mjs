@@ -587,30 +587,28 @@ test('lo de ayer se pide cada 30 minutos, se borra con la sesión y no vuelve co
   assert.equal(a.doc(), null);
 });
 
-test('dice que no se sabe cuánto acierta el modelo solo mientras ninguna fila tiene casos suficientes', () => {
+test('cuánto acierta el modelo sale solo si alguna fila tiene casos suficientes; si no, «s/d»', () => {
   const fila = (casos, brier) => ({ evento: 'pr_24h>50mm', tramo: '1-3', casos, brier, brierClimatologia: 0.1 });
   const texto = (...filas) => String(detalleVerificacion(filas));
   // El panel seguía otra señal, siempre falsa: con 30 casos habría dicho «aún sin comprobar» y el detalle, «está abajo».
   for (const [f, si] of [[fila(30, 0.1), true], [fila(29, 0.1), false], [fila(40, null), false]]) {
     assert.equal(comprobado({ verificacion: [f], pronosticos: [{ calibrado: false }] }), si);
-    assert.equal(texto(f).includes('cuánto acertó está abajo'), si);
   }
   assert.equal(comprobado(null), false);
-  const nada = /aún no se sabe con qué frecuencia ocurre de verdad/;
-  for (const filas of [[], [fila(29, 0.08)], [fila(30, null)]]) assert.match(texto(...filas), nada);
+  assert.match(texto(), /Sin casos\./);
+  for (const f of [fila(29, 0.08), fila(30, null)]) assert.match(texto(f), /s\/d/);
   const medido = texto(fila(12, null), fila(30, 0.08));
-  assert.doesNotMatch(medido, nada);
-  assert.match(medido, /cuánto acertó está abajo.*0,080 \(sin modelo: 0,100\)/s);
+  assert.match(medido, /s\/d.*0,080 \(sin modelo: 0,100\)/s);
 });
 
-test('la probabilidad corregida se dice corregida, con lo que dio el modelo; sin corregir, que suele dar de más', () => {
+test('la probabilidad corregida se dice corregida, con lo que dio el modelo; sin corregir, que va como la da el modelo', () => {
   const q = (mm, p, mas) => ({ evento: `lluvia24h>${mm}mm`, p, pVecindad: p, ...mas });
   const doc = (veinte) => ({ pronosticos: [{ peligro: 'dengue', probabilidades: [] }, { peligro: 'lluvia', probabilidades: [veinte, q(50, 0.3)] }] });
   assert.deepEqual([doc(q(20, 0.46, { pModelo: 0.94 })), doc(q(20, 0.94)), doc(q(20, 0.01, { pModelo: 0 })), { pronosticos: [{ peligro: 'dengue' }] }, null].map(corregida), [true, false, true, false, false]);
   const con = String(detalleVerificacion([], true)), sin = String(detalleVerificacion([], false));
   assert.match(con, /En las de 50 y 100 mm, un 27 % quiere decir.*va corregida/s);
-  assert.doesNotMatch(con, /sin corregir/);
-  assert.match(sin, /<p>Un 27 % quiere decir.*va hoy sin corregir, y el modelo suele dar de más/s);
+  assert.doesNotMatch(con, /La de más de 20 mm va como la da/);
+  assert.match(sin, /<p>Un 27 % quiere decir.*La de más de 20 mm va como la da el modelo.*31 de cada 100/s);
   const zona = (veinte) => String(detalleZona({ dias: [{ x: { probabilidades: [veinte, q(50, 0.3)], lectura: 'x' } }] }, [{ en: 0, dia: '2026-12-29' }]));
   assert.match(zona({ ...q(20, 0.46, { pModelo: 0.94 }), pVecindad: 0.48 }), /46 % de más de 20 mm \(hasta 48 % a unos 30 km; el modelo dio 94 %\)/);
   assert.match(zona(q(20, 0.46, { pModelo: 0.94 })), /46 % de más de 20 mm \(el modelo dio 94 %\)<.*30 % de más de 50 mm</s);

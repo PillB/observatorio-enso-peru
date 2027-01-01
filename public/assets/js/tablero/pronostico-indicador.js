@@ -85,7 +85,7 @@ export function pronosticoSemanal(s, ahora) {
   const t = horizonte(c, ahora);
   if (!t) return { falta: 'Su último dato completo es de hace más de tres semanas: desde ahí, la próxima no se puede estimar bien.' };
   const cortes = origenes(c.v, t.p, t.h);
-  if (cortes.length < MIN_ORIGENES) return { falta: `Van ${cortes.length} de las ${MIN_ORIGENES} semanas de prueba que hacen falta para saber qué método acierta más. ${SOLO}` };
+  if (cortes.length < MIN_ORIGENES) return { falta: `Hay ${cortes.length} de las ${MIN_ORIGENES} semanas que pide el pronóstico. ${SOLO}` };
   const tope = c.tope ?? Infinity;
   const candidatos = modelos(t.p).map(([modelo, fn]) => ({ modelo, fn, mae: media(errores(c.v, fn, cortes, t, c.promedio, tope)) }));
   const mejor = [...candidatos].sort((a, b) => a.mae - b.mae)[0];

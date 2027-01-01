@@ -38,7 +38,7 @@ describe('lo que se dice de una ciudad', () => {
   }
 
   it('sin documento, sin ese radar o vencido no dice que no llueve', () => {
-    for (const [d, clave, ahora, texto] of [[null, 'LIM', A(10), 'Todavía no hay predicción con radar'], [doc(), 'LIM', A(10), 'Este radar no tiene imágenes recientes'],
+    for (const [d, clave, ahora, texto] of [[null, 'LIM', A(10), 'Sin predicción con radar'], [doc(), 'LIM', A(10), 'Este radar no tiene imágenes recientes'],
       [doc(), 'PIU', A(135), 'Sin radar desde las 15:00'], [doc(), 'PIU', A(24 * 60), 'Sin radar desde las 15:00 del lun 28']]) {
       assert.deepEqual(enCiudad(d, clave, ahora), { texto, hay: false, hora: null, vale: false, detalle: [] });
     }
@@ -46,7 +46,7 @@ describe('lo que se dice de una ciudad', () => {
 
   it('de un radar al que no se le puede creer dice por qué, y no que falten imágenes, aunque el otro sí hable', () => {
     const d = { ...doc(), sinComprobar: ['LIM'], ultimas: { ...EJEMPLO.ultimas, LIM: z(5) } };
-    assert.deepEqual(enCiudad(d, 'LIM', A(10)), { texto: 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna', hay: false, hora: null, vale: false, detalle: [] });
+    assert.deepEqual(enCiudad(d, 'LIM', A(10)), { texto: 'Sin predicción con este radar', hay: false, hora: null, vale: false, detalle: [] });
     assert.equal(enCiudad(d, 'PIU', A(10)).vale, true);
     assert.equal(vigencia({ ...d, radares: [] }, 'LIM', A(24 * 60)).sinComprobar, true, 'no vence: no es un dato viejo');
   });
@@ -73,10 +73,10 @@ describe('con una sola imagen', () => {
   const una = doc({ seSabeHasta: z(0) }, { imagenes: 1, manchas: [{ ...EJEMPLO.radares[0].manchas[0], rumbo: null, tendencia: null, velocidadKmH: 0, futuro: [] }] });
   it('no dice que la lluvia esté quieta ni que no llegue', () => {
     const c = enCiudad(una, 'PIU', A(9));
-    assert.equal(c.texto, 'Todavía no se sabe: con una sola imagen no se ve hacia dónde va la lluvia');
-    assert.match(c.detalle[1].valor, /^todavía no se sabe hacia dónde va ni si crece, hasta/);
+    assert.equal(c.texto, 'No se sabe: con una sola imagen no se ve hacia dónde va la lluvia');
+    assert.match(c.detalle[1].valor, /^no se sabe hacia dónde va ni si crece, hasta/);
     const [r] = doc({}, { imagenes: 2 }).radares, m = { ...r.manchas[0], rumbo: 'oeste', velocidadKmH: 30 };
-    assert.match(describeMancha(r, { ...m, tendencia: null }), /^iba al oeste a 30 km\/h, todavía no se sabe si crece, /);
+    assert.match(describeMancha(r, { ...m, tendencia: null }), /^iba al oeste a 30 km\/h, no se sabe si crece, /);
     assert.match(describeMancha(r, { ...m, tendencia: 'recién aparece' }), /^iba al oeste a 30 km\/h, recién aparecía, /);
   });
 });
@@ -125,7 +125,7 @@ describe('la hora de la imagen', () => {
 
 describe('cuánto acierta', () => {
   it('sin medir lo dice, y sin lluvias suficientes también', () => {
-    assert.match(acierta({ aciertos: null }), /no está medido/);
+    assert.match(acierta({ aciertos: null }), /hacia dónde va la lluvia/);
     assert.match(acierta({ aciertos: { dias: 4, diasConLlegadas: 0, dijo: 0, dijoYLlego: 0, llegaron: 0, minutosDeError: null } }), /En 4 días de imágenes no hubo lluvias suficientes/);
   });
   it('dice las dos cuentas sin cambiarlas de lugar', () => {

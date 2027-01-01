@@ -745,7 +745,7 @@ test('los números que solo salen al abrir el tema también llevan color, y uno 
 test('un número sin color dice por qué: le falta un dato o el equipo no tiene corte', () => {
   const con = filas(PE('dengue-se', 'salud', { valor: 9 }), PE('protestas', 'social', { valor: 3 }), PE('agua-cortes', 'agua', { valor: 9 })), temas = conSemaforo(cincoTemas(con), con, SEM), de = (tema, id) => temas.find((t) => t.id === tema).numeros.find((x) => x.id === id);
   assert.deepEqual([de('enfermedades', 'dengue').sinColor, de('servicios', 'agua').sinColor, de('enfermedades', 'leptospirosis').sinColor], ['dato', 'corte', null], 'sin su número no hay nada que explicar');
-  assert.match(String(detalleSemaforo(de('enfermedades', 'dengue'))), /falta un dato[^]*No quiere decir que esté bien/);
+  assert.match(String(detalleSemaforo(de('enfermedades', 'dengue'))), /falta un dato/);
 });
 
 test('el mapa de una fórmula se llama como lo que muestran sus lugares, y no como la cuenta', () => {

@@ -348,7 +348,7 @@ def test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy(abre, dia_29, motivo, ta
 def test_la_ventana_de_la_luz_dice_por_que_es_un_minimo(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     page.locator(".tb-kpi .tb-i[data-lista=luz]").click()
-    expect(page.locator("#detalle")).to_contain_text("las empresas registran tarde: puede haber más")
+    expect(page.locator("#detalle")).to_contain_text("las empresas registran tarde")
 
 
 def test_al_abrir_el_tema_el_cambio_de_la_luz_sale_una_vez(abre, dia_29):  # noqa: F811

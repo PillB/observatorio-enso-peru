@@ -103,17 +103,16 @@ export function detalleZona(z, dias) {
     ${z.semana ? html`<tr><th scope="row">${laSemana([z], dias[0].dia)}</th><td>Más de 20 mm: ${z.semana.rango} cada día</td><td>${z.semana.palabra}. Es una tendencia, no un día exacto</td></tr>` : ''}</tbody></table>`;
 }
 
-const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${!comprobada(v) ? 'Aún sin comprobar' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
+const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${!comprobada(v) ? 's/d' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
 
 /** Las cifras son las de docs/tablero/prueba-lluvia.json: test_tablero_prospectiva_correccion.py las compara. */
-const correccion = (va) => (va ? html`<p>La de más de 20 mm va corregida: del 13 al 27 de diciembre de 2026, cuando el modelo dijo 60 % o más para los días 1 a 3 (75 % en promedio), pasó en el pluviómetro 31 de cada 100 veces. Por eso casi nunca verá más de 50 %: ni cuando todos los pronósticos coinciden llueve tanto en cada punto de la celda. Las de 50 y 100 mm van como las da el modelo, y también suelen dar de más: en esos días, cuando dijo 40 % o más de pasar de 50 mm, pasó 23 de cada 100 veces. No se corrigen porque ninguna corrección mejoró en todos los plazos y bajarlas podría callar un aviso.</p>`
-  : html`<p>La de más de 20 mm va hoy sin corregir, y el modelo suele dar de más: del 13 al 27 de diciembre de 2026, cuando dijo 60 % o más para los días 1 a 3, pasó 31 de cada 100 veces.</p>`);
+const correccion = (va) => (va ? html`<p>La de más de 20 mm va corregida con los pluviómetros: del 13 al 27 de diciembre de 2026, cuando el modelo dijo 60 % o más para los días 1 a 3, pasó 31 de cada 100 veces. Las de 50 y 100 mm van como las da el modelo: cuando dijo 40 % o más de pasar de 50 mm, pasó 23 de cada 100 veces.</p>`
+  : html`<p>La de más de 20 mm va como la da el modelo: del 13 al 27 de diciembre de 2026, cuando dijo 60 % o más para los días 1 a 3, pasó 31 de cada 100 veces.</p>`);
 
 export const detalleVerificacion = (verificacion, corregida = false) => html`
-  <p>${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; ${verificacion.some(comprobada) ? 'cuánto acertó está abajo, en «¿Acierta?»' : 'aún no se sabe con qué frecuencia ocurre de verdad'}. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
+  <p>${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad. No es un aviso oficial.</p>
   ${correccion(corregida)}
   <p>El color de un departamento lo pone este tablero, no el SENAMHI. En deslizamientos, es el más alto que alcanza al menos una de cada diez de sus cuencas. En ríos, el más alto junto a algún centro de salud o tramo de vía nacional: con uno solo en rojo, todo el departamento va en rojo.</p>
-  <p>El 22 de diciembre de 2026 cayeron 130 mm en Piura y el modelo daba 27 % de pasar de 50 mm con 36 horas de anticipación. Un número bajo no es un «no».</p>
   <h3>¿Acierta?</h3>
-  <p>Se compara cada pronóstico con lo que midió un pluviómetro del SENAMHI. El modelo habla de una celda de unos 28 km y el pluviómetro, de un punto: una parte de la diferencia es esa. El puntaje de Brier va de 0 (perfecto) a 1; tiene que ser menor que el de «sin modelo».</p>
-  ${verificacion.length ? html`<table class="tb-tabla"><thead><tr><th scope="col">Pronóstico</th><th scope="col">Casos</th><th scope="col">Puntaje de Brier</th></tr></thead><tbody>${verificacion.map(filaVerif)}</tbody></table>` : html`<p>Aún sin comprobar: no hay casos.</p>`}`;
+  <p>Se compara cada pronóstico con lo que midió un pluviómetro del SENAMHI. El puntaje de Brier va de 0 (perfecto) a 1; tiene que ser menor que el de «sin modelo».</p>
+  ${verificacion.length ? html`<table class="tb-tabla"><thead><tr><th scope="col">Pronóstico</th><th scope="col">Casos</th><th scope="col">Puntaje de Brier</th></tr></thead><tbody>${verificacion.map(filaVerif)}</tbody></table>` : html`<p>Sin casos.</p>`}`;

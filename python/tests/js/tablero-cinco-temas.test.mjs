@@ -811,7 +811,7 @@ test('un color que lo que falta podría subir lo dice en la tarjeta y en su cál
 test('lo que falta no cuenta como verde: sin nada en alerta queda «Incompleto» y dice qué falta', () => {
   const t = temaCon('servicios', vias(1));
   assert.equal(t.color.palabra, 'Incompleto');
-  assert.match(dice(t), /no se puede dar por verde[^]*Falta el dato, y no cuenta como verde: .*ortes de agua/);
+  assert.match(dice(t), /falta un dato\.[^]*Falta el dato, y no cuenta como verde: .*ortes de agua/);
   const c = (rango, mas) => ({ id: 'a', titulo: 'uno', corto: 'uno', rango, oficial: false, motivo: rango === null ? 'corte' : '', dice: '', ...mas }), base = { rango: null, palabra: 'Sin escala', chip: 'conteo' };
   assert.deepEqual([nivelTema([c(0), c(null)], base), nivelTema([c(null)], base), nivelTema([c(3), c(null, { motivo: 'dato' })], base)].map((x) => x.palabra), ['Verde', 'Sin color', 'Rojo']);
 });

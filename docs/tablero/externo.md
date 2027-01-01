@@ -511,7 +511,7 @@ tope anterior, de 900, quitó de golpe los 650 distritos.
 última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché, que GitHub borra a los 7 días sin uso o si el repositorio pasa de su espacio.
 
 Casi todo se vuelve a leer: la corrida siguiente tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día. Lo que ninguna fuente vuelve a publicar
-(`ext_respaldo.PARTES`: los reportes del COEN, los ríos y quebradas altos de cada día, las semanas y los días de las series, las notas de la Contraloría, de alimentos y de vías, y las lagunas altas) se copia cada
+(`ext_respaldo.PARTES`: los reportes del COEN, los ríos y quebradas altos de cada día, las semanas y los días de las series, las normas del MINEM, las notas de la Contraloría, de alimentos y de vías, y las lagunas altas) se copia cada
 seis horas a `memoria.json`, en la rama `data-tablero`. Lo hace el trabajo `memoria` de `tablero.yml`.
 
 Una memoria sana lleva la marca `respaldo`. Sin ella, el robot pide la copia antes de leer ninguna fuente y la junta con lo leído después:
@@ -522,7 +522,7 @@ Una memoria sana lleva la marca `respaldo`. Sin ella, el robot pide la copia ant
 | `tablero-memoria-perdida` | Se perdió y la copia no llegó o está dañada. Abre la incidencia de las fuentes | Mirar `memoria.json` en `data-tablero`. Si está dañado, volver al commit anterior de esa rama; la corrida siguiente lo toma |
 | `tablero-memoria-sin-copia` | Todavía no hay rama. Sale una vez | Nada, si es la primera corrida. Si no, alguien borró la rama |
 
-Si la copia nueva trae menos de la mitad que la anterior, el trabajo lo avisa; la anterior queda en la historia de la rama. Una clave nueva en la memoria tiene que ir en `PARTES`
+Si la copia nueva trae menos de la mitad que la anterior, el trabajo lo avisa; la anterior queda en la historia de la rama. Una parte que no se entiende se sigue guardando aparte, en `danadas`: se arregla a mano y se vuelve a poner en `partes`. Una clave nueva en la memoria tiene que ir en `PARTES`
 o decir en `test_tablero_respaldo.py` por qué no hace falta.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a

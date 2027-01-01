@@ -42,7 +42,7 @@ test('siempre dice que el corte es provisional y del equipo: en su ventana, en e
   assert.match(texto(tarjeta(t, AHORA)), /En rojo: río Chira en Sullana \(corte provisional\)/, 'un rojo se nombra en la tarjeta');
   assert.equal(numero(chira(2730)).donde.vacio, 'Se mide en un solo lugar: el que dice su nombre.');
   assert.match(detalle(chira(1800)), /1800 m³\/s\. Corte provisional del equipo/, 'también en su fila');
-  assert.match(detalle(chira(2730)), /no por un nivel oficial\. En rojo, el caudal máximo en 24 horas del Chira en Sullana, desde 2500 m³\/s; en naranja, desde 1800\. Es un corte provisional/);
+  assert.match(detalle(chira(2730)), /Color del equipo, no oficial\. En rojo, el caudal máximo en 24 horas del Chira en Sullana, desde 2500 m³\/s; en naranja, desde 1800\. Es un corte provisional/);
   assert.doesNotMatch(detalle(chira(1799)), /provisional/);
 });
 

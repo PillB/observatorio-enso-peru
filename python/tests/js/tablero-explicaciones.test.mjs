@@ -12,8 +12,8 @@ const CLAVES = ['coinciden', 'grave', ...Object.keys(SENTIDO)];
 test('la leyenda del mapa explica «Sin dato» en todas sus capas, también en las que juntan otras', () => {
   for (const capa of ['coinciden', 'grave', ...Object.keys(CAPAS).filter((id) => SENTIDO[id])]) {
     const dice = todo(textoDe(`${capa}:sd`));
-    assert.match(dice, /sin dato.*No es lo mismo que estar en calma/, capa);
-    assert.doesNotMatch(dice, /todavía no conoce|undefined/, capa);
+    assert.match(dice, /sin dato.*No se sabe/, capa);
+    assert.doesNotMatch(dice, /No hay explicación|undefined/, capa);
   }
 });
 

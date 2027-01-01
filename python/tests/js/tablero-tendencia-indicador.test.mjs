@@ -93,7 +93,7 @@ test('la elegibilidad se activa sola con nuevas semanas cerradas y vuelve a bloq
   const semanal = (valores, incompletos = 0) => ({ desde: '2026-10-04', dias: 7, valores, incompletos, promedio: false });
   const v = Array(11).fill(21);
   const a = Date.parse('2026-12-19T17:00:00Z'), b = Date.parse('2026-12-26T17:00:00Z');
-  assert.match(pronosticoSemanal(semanal(v), a).falta, /Van 3 de las 4 semanas de prueba/);
+  assert.match(pronosticoSemanal(semanal(v), a).falta, /Hay 3 de las 4 semanas/);
   assert.ok(pronosticoSemanal(semanal([...v, 21], 1), b).falta, 'provisional no habilita');
   const listo = pronosticoSemanal(semanal([...v, 21]), b);
   assert.equal(listo.valor, 21);

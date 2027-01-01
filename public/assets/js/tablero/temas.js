@@ -165,7 +165,7 @@ function enAgua({ lista }) {
   return dado(base, fmtNumber(i.valor), que, i, { largo: aparte.largo && juntos(que, aparte.largo), cambio: desdeAntes(i), aparte });
 }
 
-const TARDE = 'las empresas registran tarde: puede haber más';
+const TARDE = 'las empresas registran tarde';
 /** Una copia se llama copia; un dato que solo venció dice su motivo. */
 const porQueNoEsDeHoy = (motivo) => (/^Copia/.test(motivo) ? 'es una copia' : corto(motivo || 'Dato atrasado'));
 /** Cuenta también los de días anteriores que siguen sin volver: con cero cortes nuevos, igual se dicen. */

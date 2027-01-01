@@ -327,7 +327,7 @@ Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y
 - Ámbar: hasta −13 % frente a las cuatro semanas anteriores.
 - Mejora: desde +10 % frente a las cuatro semanas anteriores.
 
-Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura. Ojo: Es un solo día y no descuenta los feriados. No prueba que falte comida.
+Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura. Ojo: Es un solo día y no descuenta los feriados.
 
 **Una semana.** Propuesta: falta que el equipo lo apruebe.
 
@@ -335,7 +335,7 @@ Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −
 - Ámbar: hasta −8 % en promedio frente a las cuatro semanas anteriores.
 - Mejora: desde +10 % en promedio frente a las cuatro semanas anteriores.
 
-Promedio de los días del periodo. En una semana, bajó de −8 % cerca de 1 de cada 10 veces y de −12 %, 3 de cada 100. Ojo: Es un solo día y no descuenta los feriados. No prueba que falte comida.
+Promedio de los días del periodo. En una semana, bajó de −8 % cerca de 1 de cada 10 veces y de −12 %, 3 de cada 100. Ojo: Es un solo día y no descuenta los feriados.
 
 ## Tramos de vía nacional cerrados
 
@@ -586,7 +586,7 @@ Promedio de estaciones sobre su umbral. Los mismos 5 y 20, sin historia que los 
 - Rojo: desde 2500 m³/s.
 - Ámbar: desde 1800 m³/s.
 
-Ninguna institución publica un caudal de desborde para este punto. Comparamos el máximo de 24 horas de los informes diarios desde 2016 con las noticias de desbordes: de 11 crecidas que llegaron a entre 1300 y 1800 m³/s, ninguna tuvo un desborde reportado; de 3 entre 1800 y 2500, una; de 6 desde 2500, cuatro. Son pocos casos. Ojo: Es un corte provisional y sale de pocas crecidas. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.
+Ninguna institución publica un caudal de desborde para este punto. Comparamos el máximo de 24 horas de los informes diarios desde 2016 con las noticias de desbordes: de 11 crecidas que llegaron a entre 1300 y 1800 m³/s, ninguna tuvo un desborde reportado; de 3 entre 1800 y 2500, una; de 6 desde 2500, cuatro. Son pocos casos. Ojo: Es un corte provisional. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.
 
 ## Precio de la papa al por mayor en Lima, en soles por kilo
 

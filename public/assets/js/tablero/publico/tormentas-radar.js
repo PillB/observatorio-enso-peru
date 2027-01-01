@@ -17,7 +17,7 @@ const MOTIVO = { TimeoutError: 'el servidor no contesta', TypeError: 'sin conexi
 
 const MARCO = html`<h2 id="ra-h">Radar: la lluvia de las próximas 2 horas en Piura y Lima</h2><p class="ra-falla tb-nota"></p>
   <div class="ra-dos">${CIUDADES.map(([clave, nombre]) => html`<section class="ra-uno" data-radar="${clave}" aria-label="Radar de ${nombre}"><div class="ra-cab"></div><div class="ra-cuerpo"></div></section>`)}</div>
-  <p class="tb-nota">Pronóstico experimental de este observatorio, no oficial: mueve la lluvia que vio el radar, y no sabe de la que nacerá. El oficial a 2 horas es el del
+  <p class="tb-nota">Pronóstico de este observatorio, no oficial: mueve la lluvia que vio el radar. El oficial a 2 horas es el del
     <a href="${OFICIAL}" rel="noopener" target="_blank">SENAMHI, con radar</a>. <span class="ra-credito"></span></p>`;
 
 /** Cómo volver a encontrar el elemento con el foco cuando se redibuja: un botón de hora o el título de una lista plegada. */
@@ -75,7 +75,7 @@ export class Radar {
   /** Antes de la primera respuesta no se sabe si hay pronóstico: no es lo mismo que «todavía no hay». */
   estado(clave, ahora) {
     if (this.leido) return vigencia(this.doc, clave, ahora);
-    return { vale: false, clase: 'sin', texto: this.falla ? 'No se sabe: no se pudo leer el radar. No quiere decir que no llueva.' : 'Cargando el radar…' };
+    return { vale: false, clase: 'sin', texto: this.falla ? 'No se pudo leer el radar.' : 'Cargando el radar…' };
   }
 
   pon(sel, contenido) {
@@ -110,7 +110,7 @@ export class Radar {
   mientras(clave, nombre) {
     return html`<p class="ra-titular"><b>${nombre}, por satélite:</b> ${this.porSatelite(clave)}.</p>
       <p>Con radar, a 2 horas: <a href="${OFICIAL}" rel="noopener" target="_blank">el pronóstico del SENAMHI</a>.</p>
-      <p class="tb-nota">Del radar de ${nombre} se publica solo la señal sin filtrar. La sección empieza a dar horas y lugares cuando comprobemos que lo que marca es lluvia.</p>`;
+      <p class="tb-nota">Del radar de ${nombre} se publica solo la señal sin filtrar.</p>`;
   }
 
   uno(clave, nombre, ahora) {

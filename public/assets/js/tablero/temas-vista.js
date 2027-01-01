@@ -130,7 +130,7 @@ export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].t
 /** La explicación de la capa de un número, si tiene una. */
 export const explicaCapaDe = (x) => { const clave = claveDeCapa(x); return clave ? textoDe(clave) : null; };
 /** Sin color también se dice por qué: «sin bandera» no es «sin peligro». */
-const SIN_COLOR = { dato: 'Sin color: falta un dato para compararlo con su corte. No quiere decir que esté bien.', corte: 'Este número no tiene un nivel de alerta. No quiere decir que esté bien.' };
+const SIN_COLOR = { dato: 'Sin color: falta un dato para compararlo con su corte.', corte: 'Este número no tiene un nivel de alerta.' };
 /** El color de una institución, sin corte del equipo: su ventana explica ese aviso. «El equipo no tiene un corte» debajo de una luz roja se leía como un error. */
 const deDonde = (l) => html`<dl class="tb-de-donde">${l.filter(([, dice]) => dice).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
 function oficial(x) {
