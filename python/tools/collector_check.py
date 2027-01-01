@@ -131,7 +131,7 @@ def check_timezone(ctx: dict) -> Result:
                       "Volver a ejecutar el instalador (instala tzdata).")
     now = datetime.now(lima)
     local = now.astimezone()
-    times = sched.local_times(svc.collect_at())
+    times = sched.disparos(svc.collect_at())
     if local.utcoffset() != now.utcoffset():
         off = local.strftime("%z")
         return Result("zona-horaria", WARN, f"el equipo no usa la hora de Lima (UTC{off[:3]}:{off[3:]})",
