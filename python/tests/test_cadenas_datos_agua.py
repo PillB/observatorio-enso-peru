@@ -19,6 +19,7 @@ from tools import cadenas_agua as t
 FIX = Path(__file__).parent / "fixtures" / "cadenas"
 REPORTES = json.loads(gzip.decompress((FIX / "agua-autodema.json.gz").read_bytes()))
 INFORMES = {date.fromisoformat(d): texto.encode() for d, texto in json.loads(gzip.decompress((FIX / "agua-pechp.json.gz").read_bytes())).items()}
+POECHOS = {date.fromisoformat(d): texto.encode() for d, texto in json.loads(gzip.decompress((FIX / "agua-poechos.json.gz").read_bytes())).items()}
 LUNES, MARTES, MIERCOLES = (date(2026, 12, d) for d in (28, 29, 30))
 UN_DIA = timedelta(days=1)
 
@@ -234,6 +235,25 @@ def test_un_salto_de_un_dia_se_quita_de_la_represa_y_no_del_rio():
     informes = [(d, {"embalse.poechos": (d, v), "rio.quiroz": (d, v)}) for d, v in dias(300.0, 301.0, 30.0, 302.0, 303.0).items()]
     series = por_serie(a.piura(informes))
     assert [f.valor for f in series["embalse.poechos"].values()] == [300, 301, 302, 303] and len(series["rio.quiroz"]) == 5
+
+
+@pytest.mark.parametrize(("anio", "quedan"), [(2026, {5: 102.0, 6: 102.2, 7: 34.0, 8: 86.0, 9: 89.1}), (2022, {16: 216.9, 17: 219.9, 19: 220.5, 20: 219.9})])
+def test_el_salto_que_el_operador_explica_se_queda_y_el_mal_escrito_no(anio, quedan):
+    """El 7 de diciembre de 2026 Poechos bajó 68,2 hm³ y el informe dice 68,2. El 18 de febrero de 2022 dice 120,1, cien menos que la víspera, y que cambió 2,4."""
+    series = por_serie(a.piura(a.informe(c, d) for d, c in sorted(POECHOS.items()) if d.year == anio))
+    assert {d.day: f.valor for d, f in series["embalse.poechos"].items()} == quedan and a.CAMBIA not in series
+
+
+def test_sin_el_renglon_del_cambio_el_informe_se_lee_y_el_salto_se_quita():
+    sin = {d: b"".join(x for x in c.splitlines(True) if b"INCREMENTO VOL" not in x) for d, c in POECHOS.items() if d.year == 2026}
+    series = por_serie(a.piura(a.informe(c, d) for d, c in sorted(sin.items())))
+    assert sorted(d.day for d in series["embalse.poechos"]) == [5, 6, 8, 9]
+
+
+@pytest.mark.parametrize(("cambia", "cuadra"), [(-50, True), (-49, True), (-48.9, False), (50, False)])
+def test_cuadra_si_el_volumen_se_movio_lo_que_dice_el_operador(cambia, cuadra):
+    dia = date(2026, 1, 2)
+    assert (a.que_cuadran(dias(100.0, 50.0, 100.0), {dia: cambia}) == {dia}) is cuadra and a.que_cuadran(dias(100.0, None, 50.0), {date(2026, 1, 3): -50}) == set()
 
 
 # --- La red -------------------------------------------------------------------------------------------------------------------
