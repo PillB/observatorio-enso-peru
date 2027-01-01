@@ -2,6 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { fechaCorta, rangoDeDias } from '../tiempo.js';
 import { cuentaDe, deMas, LIMA } from './basico-modelo.js';
+import { SD } from './origen-dice.js';
 
 const MENOS = '\u2212', DURO = '\u00a0';
 export const entero = (v) => Math.abs(Math.round(v));
@@ -30,12 +31,19 @@ export function segunda({ con }) {
   if (!suben.length) return '';
   return `Subió en ${suben.length === con.length ? `${lugares(con)}, ${con.length > 1 ? 'todos los que tienen' : 'el único con'} precio` : `${suben.length} de los ${con.length} lugares con precio`}${fuera ? `; en ${fuera === con.length ? 'todos' : fuera}, más de lo ordinario` : ''}.`;
 }
-/** Por qué un departamento no dice lo que viene, si es algo que le pasa a sus precios. */
-export function calla({ motivo }) {
+/** Por qué un departamento no dice lo que viene, si es algo que le pasa a sus precios: en su renglón y, entero, al mirarlo. «s/d» en el que más subió se leía como un descuido. */
+function porque({ motivo }) {
   const [, fecha] = /último precio es del (\d{4}-\d{2}-\d{2})/.exec(motivo) ?? [];
-  return fecha ? `Su último precio es del ${fechaCorta(fecha)}.` : /^su rango mide/.test(motivo) ? 'Sus precios cambian demasiado para decir cuánto costaría.' : '';
+  if (fecha) return [`último precio, ${fechaCorta(fecha)}`, `Su último precio es del ${fechaCorta(fecha)}.`];
+  return /^su rango mide/.test(motivo) ? ['cambia demasiado', 'Sus precios cambian demasiado para decir cuánto costaría.'] : [SD, ''];
 }
+export const callaCorto = (x) => porque(x)[0];
+export const calla = (x) => porque(x)[1];
+/** Qué es «lo básico»: va a la vista, porque nadie lo sabe. */
+export const QUE_ES = 'Lo básico: los alimentos que come al menos la mitad de los hogares de cada departamento.';
+/** El que tiene lo que viene y no lo que pasó: su cuenta pide precio, en los dos meses, de lo que suma 90 de cada 100 soles. */
+const SIN_YA = 'No se sabe cuánto cambió ya: en esas ocho semanas no hay precio de algo que pesa mucho en lo básico.';
 /** Lo que ya pasó en el que se mira. */
-export const yaPaso = (x) => (x.ya ? `En ${enEl(x)}, comer lo básico costó ${cuanto(x.ya.pct)} del ${fechaCorta(x.ya.desde)} al ${fechaCorta(x.ya.hasta)} que en las cuatro semanas de antes.`.replace('lo mismo del', 'lo mismo, del').replace(/(lo mismo, del .+) que en/, '$1, que en') : '');
+export const yaPaso = (x) => (!x.ya ? (x.rango ? SIN_YA : '') : `En ${enEl(x)}, comer lo básico costó ${cuanto(x.ya.pct)} del ${fechaCorta(x.ya.desde)} al ${fechaCorta(x.ya.hasta)} que en las cuatro semanas de antes.`.replace('lo mismo del', 'lo mismo, del').replace(/(lo mismo, del .+) que en/, '$1, que en'));
 /** Lo que se oye de un renglón. */
 export const enVozAlta = (x) => [x.ya && `costó ${cuanto(x.ya.pct)}${deMas(x.ya) ? ', más de lo ordinario' : ''}`, x.rango ? `cambiaría ${deAa(x.rango)}` : 'lo que viene, sin dato'].filter(Boolean).join('; ');

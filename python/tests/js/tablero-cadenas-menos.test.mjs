@@ -21,6 +21,11 @@ test('la línea que baja es de una falta de una sola semana: al lado de uno que 
   assert.deepEqual([hay(-9.9, -9.9), hay(-10, 0), hay(0, -10), hay(null, 0), hay(0, null), hay(30, 30)], [true, false, false, false, false, true]);
   assert.match(sinMarcas(ver('papa', [-18, -27])), /ya no se nota/); // las frases, sí
 });
+test('el título dice de quiénes es la cuenta, para que no se lea como el precio del que se mira; la raya y la franja llevan nombre solo si hay dibujo', () => {
+  const clave = (...c) => /el precio de antes de la falta.*margen del promedio/.test(sinMarcas(ver('papa', c)));
+  assert.match(ver('papa', [0, 0], { ...MENOS, verduras: 31 }), /<h3>Otras 31 verduras: cuando llega menos<\/h3>/);
+  assert.deepEqual([clave(0, 0), clave(-18, 0)], [true, false]);
+});
 test('cada escalón está a la altura de lo medido, el cero es el precio de antes y ningún número suelto se escribe', () => {
   const s = ver(), base = Number(s.match(/men-base" d="M0 ([\d.]+)H/)[1]), y = [...s.match(/men-precio" d="M0 [\d.]+H\d+([^"]+)"/)[1].matchAll(/V([\d.-]+)/g)].map((m) => Number(m[1]));
   const px = (base - y[0]) / MENOS.semanas[0].valor; assert.ok(px > 5);
@@ -31,7 +36,7 @@ test('cada escalón está a la altura de lo medido, el cero es el precio de ante
 });
 test('en la página sale mirando hoy, y no en una semana de atrás', () => {
   const e = (mas) => Object.assign(conDocumento({ caja: { isConnected: true }, n: 4, meta: null, vista: 'origen' }, { ...HOY, menosLlega: MENOS }, Date.parse(HOY.generado)), { paso: -1, pasos: [], puesta: '', ...mas });
-  const con = (id, atras = 0) => { const x = e({ alimento: id }), a = x.son.find((y) => y.id === id); return /Cuando llega menos/.test(String(pagina({ ...x, i: a.origen.semanas.length - 1 - atras }))); };
+  const con = (id, atras = 0) => { const x = e({ alimento: id }), a = x.son.find((y) => y.id === id); return /cuando llega menos/.test(String(pagina({ ...x, i: a.origen.semanas.length - 1 - atras }))); };
   assert.deepEqual([con('tomate'), con('tomate', 1), con('limon')], [true, false, false]);
 });
 
@@ -50,9 +55,9 @@ test('en la página, el dibujo depende de lo que llegó de ese alimento en la ú
 const cerrada = (mas) => ({ fecha: '2026-12-31', cierres: [{ via: 'PE-1S', lugar: '0403', km: '709', desde: '2026-12-25', que: 'protesta', ...mas }], origenes: [{ lugar: '0401', nombre: 'Arequipa', parte: 20, ahora: 20, desvio: 'abierto', cortes: [] }], nombres: ['Arequipa'], suele: 20, manda: 20, deAhora: false, parte: 20, sinOtra: 0 });
 const aviso = (mas, { viejo = false, bloqueos = BLOQUEOS } = {}) => sinMarcas(avisoDe({ [viejo ? 'vencidos' : 'cortes']: cerrada(mas), nombre: 'Papa', nodo: { sueltos: [], hoy: { fecha: '2026-12-27' } } }, false, { bloqueos }));
 test('detrás de un cierre por protesta van las dos frases dentro del aviso; si el reporte no lo dice, ninguna y no se niega', () => {
-  const [{ dias, semanas }] = BLOQUEOS, las2 = `${dias.frase} ${semanas.frase}`, alguna = (t) => t.includes(dias.frase) || t.includes(semanas.frase) || /protesta/i.test(t);
+  const [{ dias, semanas }] = BLOQUEOS, las2 = `${dias.frase} ${semanas.frase}`, cuantas = (t) => [t.includes(dias.frase) || t.includes(semanas.frase), /desde el 25 dic, por una protesta \(MTC/.test(t), (t.match(/protesta/gi) ?? []).length];
   assert.ok(aviso({ protesta: true }).includes(las2));
-  assert.deepEqual([aviso({ que: 'huaico' }), aviso({ que: 'huaico', protesta: false }), aviso({ que: 'huaico', protesta: true }, { bloqueos: [] }), aviso({ que: 'huaico', protesta: true }, { viejo: true })].map(alguna), [false, false, false, false]);
+  assert.deepEqual([aviso({ que: 'huaico' }), aviso({ que: 'huaico', protesta: false }), aviso({ que: 'huaico', protesta: true }, { bloqueos: [] }), aviso({ que: 'huaico', protesta: true }, { viejo: true })].map(cuantas), [[false, false, 0], [false, false, 0], [false, true, 1], [false, true, 1]]);
 });
 test('en la página, el aviso de una protesta trae lo que pasó en otras', () => {
   const d = structuredClone(HOY), c = d.caminos.find((x) => x.nodo === 'abasto-cebolla'), o = c.origenes.find((x) => x.lugar !== 'otros');

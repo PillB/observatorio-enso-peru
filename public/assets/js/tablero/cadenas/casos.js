@@ -23,10 +23,10 @@ function aquiAbajo(f, x) {
   const ahora = esteAnio(f, x), dice = [f.enSiembras && f.regla.quePasa, aparte(f), ahora].filter(Boolean).join(' ');
   return f.enSiembras || ahora ? html`<details class="cad-datos"><summary>${f.enSiembras ? 'La tabla' : 'Cómo va este año'}</summary>${tabla(f)}<p data-desde="3">${dice}</p></details>` : '';
 }
-/** La papa: los dos años a la vez, y nada que escoger salvo la provincia. ``mide``: los píxeles del dibujo, del renglón y de lo que va sobre cada tubo. */
+/** La papa: los dos años a la vez, y nada que escoger salvo la provincia. Lo de una hectárea va al pie de sus tubos: arriba, junto a lo de Lima, cada porcentaje era de otra cosa y nadie sabía de cuál. ``mide``: los píxeles del dibujo, del renglón y de lo que va sobre cada tubo. */
 function deLaPapa(f, x, mide) {
   const par = antesODespues(f, x), de = queNoches(f, x), antes = laUltimaVez(f);
-  return { dos: html`${antes ? html`<span class="cas-antes">${antes}</span> ` : ''}${par.map((t) => html`<span class="cas-par">${t}</span> `)}`, hay: Boolean(antes) || par.length > 0, dibujo: html`${de ? html`<p class="cas-ahora" data-desde="1">${de}</p>` : ''}<div class="cas-junto">${filas(f, x.lugar)}<div>${cabezas(f, x)}${maquina(f, x, mide)}</div></div>` };
+  return { dos: html`${antes.map((t) => html`<span class="cas-antes">${t}</span> `)}`, hay: antes.length > 0, dibujo: html`${de ? html`<p class="cas-ahora" data-desde="1">${de}</p>` : ''}<div class="cas-junto">${filas(f, x.lugar)}<div>${cabezas(f, x)}${maquina(f, x, mide)}${par.length ? html`<p class="cas-suyas" data-desde="1">${par.map((t) => html`<span>${t}</span> `)}</p>` : ''}</div></div>` };
 }
 /** Los que van por mes: un calor a la vez, que se escoge. */
 function porMeses(e, f, x, { alto }) {

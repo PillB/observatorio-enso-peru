@@ -1,10 +1,10 @@
 // Los caminos de hoy: qué parte de lo que suele llegar de un alimento tiene una vía cortada entre su origen y Lima. Es una cuenta de dos listas que
 // coinciden, la de los orígenes y la de los cortes: no dice que la carga dejó de llegar, y ninguna frase de aquí lo sugiere.
 import { PROVINCIA } from '../lugares-peru.js';
-import { lista } from '../publico/alimentos-modelo.js';
+import { lista, soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta, ms, DIA } from '../tiempo.js';
 import { fmtNumber, MESES } from '../../lib/format.js';
-import { contraSuDia } from './origen-modelo.js';
+import { contraSuDia, SALTO, salto } from './origen-modelo.js';
 import { conArticulo, conMayuscula } from './origen-nombres.js';
 
 /** Desde qué parte, en %, el aviso va arriba de todo y en el botón del alimento. Con menos sale en su tubo y en la leyenda: 4 % no es la noticia del día. */
@@ -27,13 +27,14 @@ function conDepto({ lugar, nombre }, deptos) {
 }
 /** Lo que tiene una vía cortada, o null si nada. ``suele`` es su parte en esta época y ``manda``, la de las cuatro últimas semanas: cuenta la mayor, ``parte``,
  *  porque quien cubre un hueco pesa más que otros años. Un origen sin ``ahora`` mandó muy poco para salir aparte: no suma ni se nombra entre los de ahora.
- *  ``sinOtra``: la parte que tampoco tiene otra ruta sin cortes. De mayor a menor. */
+ *  ``sinOtra``: la parte que tampoco tiene otra ruta sin cortes. ``solia``: lo que suelen mandar en las mismas cuatro semanas que ``manda``, que es lo de la tabla; ``suele`` mira las semanas de
+ *  alrededor del reporte y es lo que decide. En palabras va la de la tabla: dos cifras de «lo que suele» en una misma página no se entienden. De mayor a menor. */
 export function cortadas(camino, deptos = []) {
   const son = (camino?.origenes ?? []).filter(cortado).map((o) => ({ ...o, nombre: conDepto(o, deptos) })), deHoy = son.filter((o) => num(o.ahora));
   if (!son.length) return null;
   const suele = suma(son, 'parte'), manda = deHoy.length ? suma(deHoy, 'ahora') : null, deAhora = manda > suele, peso = deAhora ? 'ahora' : 'parte';
   const origenes = [...son].sort((x, y) => (y[peso] ?? 0) - (x[peso] ?? 0));
-  return { fecha: camino.fecha, origenes, nombres: (deAhora ? origenes.filter((o) => num(o.ahora)) : origenes).map((o) => o.nombre), suele, manda, deAhora, parte: deAhora ? manda : suele, sinOtra: suma(origenes.filter((o) => o.desvio !== 'abierto'), peso), cierres: cierresDe(origenes) };
+  return { fecha: camino.fecha, origenes, nombres: (deAhora ? origenes.filter((o) => num(o.ahora)) : origenes).map((o) => o.nombre), suele, manda, deAhora, parte: deAhora ? manda : suele, solia: deHoy.some((o) => num(o.suele)) ? suma(deHoy, 'suele') : suele, sinOtra: suma(origenes.filter((o) => o.desvio !== 'abierto'), peso), cierres: cierresDe(origenes) };
 }
 
 /** El tubo de un origen: el de su provincia si está abierta, el de su departamento o, si no tiene, «Otros». */
@@ -58,7 +59,7 @@ export const laVia = (via) => CONOCIDA[via] ?? `la ${via}`;
 /** Dónde: entre qué lugares, si el reporte lo dice; si no, en qué provincia empieza. De una que la página no conoce no se escribe el código. */
 const enKm = ({ km, hasta }) => (!km ? '' : hasta && hasta !== km ? `del km ${km} al ${hasta}` : `en el km ${km}`);
 const enLugar = ({ entre, lugar }) => entre || (PROVINCIA[lugar] ? `en ${PROVINCIA[lugar]}` : '');
-const unCierre = (c) => [...(c.hasta ? [enLugar(c), enKm(c)] : [enKm(c), enLugar(c)]), `desde el ${fechaCorta(c.desde)}`].filter(Boolean).join(', ');
+const unCierre = (c) => [...(c.hasta ? [enLugar(c), enKm(c)] : [enKm(c), enLugar(c)]), `desde el ${fechaCorta(c.desde)}`, c.protesta === true && 'por una protesta'].filter(Boolean).join(', ');
 /** «el 13 %»; lo que no llega a uno no se escribe como cero. */
 export const elPorciento = (v) => (v < 1 ? 'menos del 1\u00a0%' : `el ${Math.round(v)}\u00a0%`);
 /** «y con 3 tramos de paso restringido»: por horas, un carril o un desvío. No es un corte, y callarlo haría ver libre la otra ruta. */
@@ -79,8 +80,8 @@ const PEGADA = 1.5;
 const NOMBRADOS = 3;
 export const losQue = (l, n = NOMBRADOS) => (l.length <= n + 1 ? lista(l) : lista([...l.slice(0, n), `${l.length - n} provincias más`]));
 /** «Arequipa mandó el 85 % de la cebolla que llegó a Lima en las últimas cuatro semanas»: quién es, cuánto pesa y de cuándo es la cuenta. */
-export function deQuien({ parte, nombres, deAhora }, alimento, viejo) {
-  const uno = nombres.length === 1, [, en] = FRACCIONES.find(([v]) => Math.abs(v - parte) <= PEGADA) ?? [], cuanto = `${en ? `${en} toneladas` : elPorciento(parte)} de ${conArticulo(alimento)}`.replace('de el ', 'del ');
+export function deQuien({ parte, solia, nombres, deAhora }, alimento, viejo) {
+  const uno = nombres.length === 1, esa = deAhora ? parte : solia, [, en] = FRACCIONES.find(([v]) => Math.abs(v - esa) <= PEGADA) ?? [], cuanto = `${en ? `${en} toneladas` : elPorciento(esa)} de ${conArticulo(alimento)}`.replace('de el ', 'del ');
   const hace = deAhora ? `${uno ? 'mandó' : 'mandaron'} ${cuanto} que llegó a Lima en las ${viejo ? `cuatro semanas al ${fechaCorta(viejo)}` : 'últimas cuatro semanas'}` : `${uno ? 'suele' : 'suelen'} mandar ${cuanto} que llega a Lima en esta época`;
   return `${losQue(nombres)} ${hace}`;
 }
@@ -103,14 +104,24 @@ const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'vier
 const IGUALES = 'cinco';
 /** Si el día de mercado anterior al primer corte ya había traído menos que esos días iguales, va al lado del aviso: juntos, el corte del 29 y el alza del 30 se leían como
  *  causa y efecto. Solo el hecho: cuánto sumó el corte no lo midió nadie. */
+const elPrimero = (cierres) => cierres.map((c) => c.desde).sort()[0];
 export function yaVenia({ cierres }, sueltos, alimento) {
-  const corte = cierres.map((c) => c.desde).sort()[0], d = (sueltos ?? []).filter((x) => x.fecha < corte).at(-1);
+  const corte = elPrimero(cierres), d = (sueltos ?? []).filter((x) => x.fecha < corte).at(-1);
   if (!d || contraSuDia(d) !== 'menos') return '';
   const cuantos = Math.round((ms(corte) - ms(d.fecha)) / DIA), dia = DIAS_LARGOS[new Date(ms(d.fecha)).getUTCDay()], fecha = `${Number(d.fecha.slice(8))} de ${MESES[Number(d.fecha.slice(5, 7)) - 1]}`;
   return `El ${dia} ${fecha}, ${cuantos === 1 ? 'un día' : `${cuantos} días`} antes del corte, ya llegó menos ${alimento.toLowerCase()}: ${fmtNumber(d.valor)}\u00a0t. En los ${IGUALES} ${dia.replace(/o$/, 'os')} anteriores llegaron de ${fmtNumber(d.desde)} a ${fmtNumber(d.hasta)}.`;
 }
+/** El aviso va arriba, en rojo, y el alza de golpe debajo: juntos, cuatro de cuatro leían que el corte la trajo. Si el día de mercado anterior al primer corte ya costaba lo que aquí se
+ *  llama un salto, va el hecho, con las dos fechas. ``diario``: el precio de cada día, que puede ser de otra variedad; si no dice lo mismo que el titular, nada. */
+export function yaHabiaSubido({ cierres }, precio = {}, diario = []) {
+  const { reciente: r } = precio, corte = elPrimero(cierres), de = new Map(diario), [dia, v] = diario.filter(([f, x]) => f < corte && x !== null).at(-1) ?? [];
+  const esLaMisma = r?.antes && [r, r.antes].every(({ fecha, valor }) => de.get(fecha) === valor), subio = esLaMisma && salto(precio) > 0 && dia > r.antes.fecha && v >= r.antes.valor * (1 + SALTO / 100);
+  return subio ? `Antes del corte el precio ya había subido: el ${fechaCorta(dia)}, ${soles(v)} el kilo; el ${fechaCorta(r.antes.fecha)}, ${soles(r.antes.valor)}.` : '';
+}
+/** Lo que pasó antes y después del corte, y no lo deja leer como la causa: si siguió llegando o ya venía menos, y si el precio ya había subido. */
+export const alLadoDelCorte = ({ cortes, nombre, nodo, precio, diario }) => [sigueLlegando(nodo.sueltos, nombre) || yaVenia(cortes, nodo.sueltos, nombre), yaHabiaSubido(cortes, precio, diario)].filter(Boolean).join(' ');
 /** «mandó el 85 %; suele mandar el 76 %»: las dos partes, la de ahora y la de esta época. */
-const sePesa = ({ suele, manda }, uno) => [manda === null ? '' : `${uno ? 'mandó' : 'mandaron'} ${elPorciento(manda)}`, `${uno ? 'suele' : 'suelen'} mandar ${elPorciento(suele)}`].filter(Boolean).join('; ');
+const sePesa = ({ solia, manda }, uno) => [manda === null ? '' : `${uno ? 'mandó' : 'mandaron'} ${elPorciento(manda)}`, `${uno ? 'suele' : 'suelen'} mandar ${elPorciento(solia)}`].filter(Boolean).join('; ');
 /** En la leyenda, al lado del triángulo. Sin decir quién manda ese porcentaje, se leía como lo que estaba llegando. */
 export function enLeyenda(x) {
   const uno = x.origenes.length === 1;
@@ -118,4 +129,4 @@ export function enLeyenda(x) {
 }
 const DESVIO = { abierto: 'hay otra ruta, sin cortes en ese reporte', cortado: 'la otra ruta también tiene un corte', 'no-hay': 'sin otra ruta conocida' };
 /** Cada origen con todos sus cierres, como los anota el reporte. */
-export const porOrigen = (x) => x.origenes.map((o) => `${o.nombre} (${sePesa({ suele: o.parte, manda: o.ahora ?? null }, true)}; ${DESVIO[o.desvio]}${aMedias([o])}): ${o.cortes.map((c) => `${c.via}, ${unCierre(c)}, ${c.que}`).join('; ')}.`);
+export const porOrigen = (x) => x.origenes.map((o) => `${o.nombre} (${sePesa({ solia: o.suele ?? o.parte, manda: o.ahora ?? null }, true)}; ${DESVIO[o.desvio]}${aMedias([o])}): ${o.cortes.map((c) => `${c.via}, ${unCierre(c)}, ${c.que}`).join('; ')}.`);

@@ -1,7 +1,7 @@
 // «Comer lo básico»: el dibujo. Un renglón por departamento: a la izquierda, cuánto cambió ya, con lo que suele cambiar detrás; a la derecha, entre cuánto y cuánto cambiaría. Las dos columnas van en la
 // misma escala. Del que se mira, su tubo: tan alto como lo que cuesta, y abierto al final hasta donde puede llegar.
 import { html } from '../../lib/dom.js';
-import { corto, deAa, semanas } from './basico-dice.js';
+import { callaCorto, corto, deAa, semanas } from './basico-dice.js';
 import { alturas, deMas } from './basico-modelo.js';
 import { sumaDias } from '../tiempo.js';
 import { SD } from './origen-dice.js';
@@ -26,7 +26,7 @@ function loQueVendria([de, a], tramo) {
   const x = en(tramo), medio = Math.max(de, Math.min(a, 0));
   return html`<svg class="bas-barra" aria-hidden="true">${caja('bas-baja', x(de), x(medio))}${caja('bas-sube', x(medio), x(a))}${cero(x(0))}</svg>`;
 }
-const fila = (m, puesto) => (x) => html`<li><button type="button" class="bas-fila" data-depto="${x.id}" aria-pressed="${String(x.id === puesto)}"><b>${x.nombre}</b>${m.con.length ? html`<span class="bas-ya">${oculto(', ya cambió ')}${x.ya ? html`${loQueFue(x.ya, m.enYa)}<i${deMas(x.ya) ? html` class="bas-fuera"` : ''}>${corto(x.ya.pct)}</i>` : html`<i>${SD}</i>`}</span>` : ''}<span class="bas-va">${oculto(', cambiaría ')}${x.rango ? html`${loQueVendria(x.rango, m.enRango)}<i>${deAa(x.rango)}</i>` : html`<i>${SD}</i>`}</span></button></li>`;
+const fila = (m, puesto) => (x) => html`<li><button type="button" class="bas-fila" data-depto="${x.id}" aria-pressed="${String(x.id === puesto)}"><b>${x.nombre}</b>${m.con.length ? html`<span class="bas-ya">${oculto(', ya cambió ')}${x.ya ? html`${loQueFue(x.ya, m.enYa)}<i${deMas(x.ya) ? html` class="bas-fuera"` : ''}>${corto(x.ya.pct)}</i>` : html`<i>${SD}</i>`}</span>` : ''}<span class="bas-va">${oculto(', cambiaría ')}${x.rango ? html`${loQueVendria(x.rango, m.enRango)}<i>${deAa(x.rango)}</i>` : html`<i class="bas-calla">${callaCorto(x)}</i>`}</span></button></li>`;
 /** ``data-ya`` y ``data-va``: lo que mide cada columna, para que 1 % ocupe lo mismo en las dos. Lo pone la pantalla. */
 export const filas = (m, puesto) => html`<div class="bas-lista${m.con.length ? '' : ' bas-solo'}" data-ya="${largo(m.enYa)}" data-va="${largo(m.enRango)}"><p class="bas-cabeza" data-desde="1"><span></span>${m.yaFue ? html`<span><b>Ya cambió</b> ${semanas(m.yaFue)}</span>` : ''}${m.viene ? html`<span><b>Cambiaría</b> ${semanas(m.viene)}, ${m.con.length ? 'desde ahí' : 'contra las cuatro que terminaron'}</span>` : ''}</p><ul class="bas-filas" aria-label="Departamentos">${m.l.map(fila(m, puesto))}</ul></div>`;
 export const clave = (m) => html`<p class="cad-clave" data-desde="1">${m.con.length ? html`<span><i class="bas-c-suele"></i>entre cuánto suele cambiar</span>` : ''}<span><i class="bas-c-sube"></i>entre cuánto y cuánto cambiaría</span></p>`;
@@ -68,4 +68,4 @@ export const claveDelMapa = (m) => html`<p class="cad-clave bas-clave" data-desd
 
 // --- La tabla ---------------------------------------------------------------------------------------------------------------------------
 
-export const tabla = (m) => html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>Cuánto cambia lo que cuesta comer lo básico, en %</caption><thead><tr><th scope="col">Departamento</th>${m.yaFue ? html`<th scope="col">Ya cambió, ${semanas(m.yaFue)}</th><th scope="col">Suele cambiar</th>` : ''}<th scope="col">Cambiaría${m.viene ? `, ${semanas(m.viene)}` : ''}</th></tr></thead><tbody>${m.l.map((x) => html`<tr><th scope="row">${x.nombre}</th>${m.yaFue ? html`<td>${x.ya ? corto(x.ya.pct) : SD}</td><td>${x.ya ? deAa(x.ya.usual) : SD}</td>` : ''}<td>${x.rango ? deAa(x.rango) : SD}</td></tr>`)}</tbody></table></div>`;
+export const tabla = (m) => html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>Cuánto cambia lo que cuesta comer lo básico, en %</caption><thead><tr><th scope="col">Departamento</th>${m.yaFue ? html`<th scope="col">Ya cambió, ${semanas(m.yaFue)}</th><th scope="col">Suele cambiar</th>` : ''}<th scope="col">Cambiaría${m.viene ? `, ${semanas(m.viene)}` : ''}</th></tr></thead><tbody>${m.l.map((x) => html`<tr><th scope="row">${x.nombre}</th>${m.yaFue ? html`<td>${x.ya ? corto(x.ya.pct) : SD}</td><td>${x.ya ? deAa(x.ya.usual) : SD}</td>` : ''}<td>${x.rango ? deAa(x.rango) : callaCorto(x)}</td></tr>`)}</tbody></table></div>`;

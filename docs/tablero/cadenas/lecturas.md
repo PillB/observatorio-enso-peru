@@ -59,6 +59,10 @@ Lo que la pantalla no dice y hay que saber:
   haber pase por horas, o carga que salió antes. Por eso la pantalla dice cuánto manda ese lugar, nunca cuánto dejó de llegar por el corte.
 * **Cuánto pesa una vía cortada** es la mayor de dos partes: la de esta época en otros años y la de las últimas cuatro semanas. El aviso de arriba sale desde 10 %.
   Arequipa suele mandar 4 % de la papa y en diciembre mandó 13 %: con la primera sola, el corte de la Panamericana Sur no avisaba.
+  En palabras va la de las cuatro semanas de la tabla (`caminos[].origenes[].suele`): la zanahoria de Huancayo es 36 % ahí y 64 % alrededor del reporte, y dos cifras de «lo que suele» en una página no se entienden.
+* **El corte no explica el alza, y el aviso lo dice con fechas.** El aviso rojo va encima de «El precio subió de golpe» y 4 de 4 lectores los unían. Si el día de mercado anterior al primer corte ya costaba 25 % más que
+  cuatro semanas antes, va: «Antes del corte el precio ya había subido: el 24 dic, S/ 4,10 el kilo; el 3 dic, S/ 2,88». Sale de los precios de cada día (`consumo-*.visitas.mayor`), solo si son de la misma variedad que
+  el titular (`yaHabiaSubido`). Es el último día antes del corte y no el más caro: después del corte también subió, de 3,73 a 5,38, y escoger el pico lo escondería.
 * **Un reporte de vías con más de tres días** sigue en la pantalla, en gris, en pasado y con su fecha. Si desapareciera, parecería que la vía ya abrió.
 * **Lo que llegó y los precios** vencen a los 14 días. Desde ahí todo va en pasado y junto a la fecha dice hace cuántos días es.
 * **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios de cada año
@@ -97,12 +101,22 @@ Lo que la pantalla no dice y hay que saber:
   `AGENT.md`); lo que no se contaba en la semana que se mira no sale.
 * **En papel** sale como se ve en la pantalla, achicado por el navegador, con la fecha en que se imprimió. Está mirado en el PDF de Chromium, no en una impresora.
 
+### Otras 50 veces al doble de lo usual
+
+Al pie, mirando hoy, en el alimento que lleva un mes al doble de lo usual (`caras`, K21, [metodos.md](metodos.md), sección 8). Una marca por vez, quieta: las que a los seis meses costaban lo de siempre o menos, las que no llegaban al
+doble y las que seguían ahí. Suman todas.
+
+- Las dos primeras frases van en el mismo párrafo y del mismo tamaño: las que tardan en crecer, como la papa, vuelven más despacio, y sin ellas la primera tranquiliza de más. «Las dos últimas» va debajo, a la vista.
+- No hay línea que baje ni fecha: es lo que pasó otras veces, no cuándo volverá este. Se va sola a los seis meses (`seisMeses`), y el documento la quita antes si el precio vuelve o si este año deja de parecerse a los otros.
+- Nunca al lado del limón.
+
 ### Cuando llega menos
 
 Debajo de «Mientras tanto», mirando hoy. Son las dos frases de `menosLlega`, siempre juntas, y un dibujo sin cifras: el precio contra el de antes de la falta, a una, dos, tres y cuatro semanas. La franja es el
 rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de ella.
 
-- Es de otras 25 verduras en promedio y solo va junto: no es el pronóstico del alimento que se mira. Por eso la frase empieza por ahí y el dibujo no lleva números.
+- Es de otras 25 verduras en promedio y solo va junto: no es el pronóstico del alimento que se mira. Por eso el título es «Otras 25 verduras: cuando llega menos» (con «Cuando llega menos», 4 de 4 lectores lo tomaron
+  por el precio de la zanahoria), la frase empieza por ahí y el dibujo no lleva números. La raya y la franja llevan nombre al pie.
 - El dibujo es de una falta de **una sola semana**. Si al alimento le falta 10 % o más en la última semana o en las cuatro últimas, o no se sabe cuánto llegó, van solo las frases: mientras sigue corto, el precio
   sigue subiendo, y la línea que baja diría lo contrario.
 - Al lado del limón no sale: su alza vino por otro lado.
@@ -110,7 +124,7 @@ rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de
 ### Detrás de otros cierres por protesta
 
 Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. Van solo si el reporte del ministerio escribe
-que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
+que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Ese corte dice además «por una protesta»: con las dos frases solas, 4 de 4 no sabían si este lo era. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
 
 ## En lugar de la papa
 
@@ -135,8 +149,9 @@ Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia e
 * **Nunca se suman.** El rango se cuenta contra las cuatro semanas que terminaron, y la cabecera dice «desde ahí». El tubo del que se mira lo dibuja así: 100 es lo de antes, sube con lo que pasó y se abre desde ahí.
 * **Se ordena por lo que ya pasó, no por el rango.** Ordenar rangos se leería como «estos pasarán de 10 %», que se probó y no se sabe. Sin `yaCambio` van por su nombre. El mapa tampoco pinta rangos.
 * **Las dos columnas van en la misma escala,** para que 1 % mida lo mismo. Lo que pasó va lleno y con su orilla; lo que puede pasar, claro y a los dos lados del cero.
-* **Naranja es «más de lo que suele cambiar ese departamento»,** no «subió»: en Apurímac 2 % es lo de siempre. El más oscuro, desde 10 %, el corte de la pantalla Alimentos.
-* **El que calla deja su renglón con «s/d».** Al mirarlo dice por qué, si es cosa de sus precios: el último es viejo, o cambian demasiado. Los otros motivos son del trabajo y no salen (`calla`, en `basico-dice.js`).
+* **Naranja es «más de lo que suele cambiar ese departamento»,** no «subió»: en Apurímac 2 % es lo de siempre. Lo ordinario va en gris: en celeste se confundía con «más barato». El más oscuro, desde 10 %, el corte de la pantalla Alimentos.
+* **El que calla dice por qué en su renglón:** «cambia demasiado» o «último precio, 18 dic». Con «s/d» en Piura, la que más subió, 4 de 4 lectores creyeron que era un descuido. Si falta lo que ya cambió, se dice al mirarlo. Los otros motivos son del trabajo y no salen (`calla`, en `basico-dice.js`).
+* **«Lo básico» se explica bajo el titular:** nadie sabía qué alimentos son.
 * **No va:** una probabilidad de pasar de 10 %, la cifra del medio, ni «subirá».
 
 ## Del mercado mayorista al puesto
@@ -233,14 +248,14 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 
 * **Son tres calores que ya se vieron, y no un pronóstico:** lo usual, 1998 y 1983. Ninguna frase dice cuál es más probable. Una cuenta con el mar que espera el ENFEN se probó contra las
   noches de agosto a noviembre de 2026 y se quedó 2 °C corta en los valles de Lima: por eso no está.
-* **El titular trae siempre los dos años.** Con 1983 solo, arriba y en la provincia que más pierde, se leía como el que viene, y eso nadie lo sabe.
+* **El titular trae siempre los dos años,** y dice que son de El Niño: quien no los vivió no lo sabe. Con 1983 solo, arriba y en la provincia que más pierde, se leía como el que viene, y eso nadie lo sabe.
 * **Lo primero es lo que dejarían de mandar los valles de la costa** (`casos.lima`): de cada 100 kg de papa que entran a Lima, mes por mes de setiembre a diciembre, cada provincia por lo que perdería. Con 1983, de 2 a 7.
   No dice «faltarían»: en 2026 esos valles mandaron 40 % menos, las demás regiones mandaron más y solo diciembre quedó corto. Eso va debajo, con la frase del documento (`casos.lima.paso.frase`), que se renueva sola cada
   temporada. Ese 11 % de diciembre es contra seis años sin calor; el «18 % menos» de las otras vistas, las cuatro últimas semanas contra los cinco últimos años: no van en la misma vista. El 23 % de la hectárea de
   Barranca, solo arriba, se leía como lo que faltaría en los mercados. Si el documento no trae esa suma, el titular es el de la hectárea.
 * **En la papa los dos años van a la vez**, con el mismo tamaño y sin botones. Con uno marcado, 4 de 4 lectores apostaban a que venía ese. Lo usual no es un tercer dibujo: es el tubo entero.
 * **Sembrar en mayo o en julio:** dos frases que van juntas o no van. Con noches como las de 1983, mayo pierde mucho más que julio; con las de 2026, que ya se cosecharon, los dos perdieron lo mismo. La primera
-  sola se lee «siembre en julio». Van del mismo tamaño, cada una en su renglón: la de 2026, en gris y chica, se leía al final, y para julio es la peor de las dos. No se aconseja nada. Si en cada punta las dos cifras de 2026 se llevan un punto o menos, se dicen como una sola, la más ancha. Si una de las cuatro
+  sola se lee «siembre en julio». Van al pie de los tubos de esa provincia: bajo el titular, que habla de Lima, cada porcentaje era de otra cosa. Van del mismo tamaño, cada una en su renglón: la de 2026, en gris y chica, se leía al final, y para julio es la peor de las dos. No se aconseja nada. Si en cada punta las dos cifras de 2026 se llevan un punto o menos, se dicen como una sola, la más ancha. Si una de las cuatro
   empieza en 0 no va ninguna frase: quedan Lima, Barranca, Cañete, Huaral y Huaura.
 * **En los otros alimentos, cada botón ya trae su respuesta.** Los tres se comparan sin tocar nada.
 * **Cuánto calor fue se dice con la cifra del lugar.** «Aflojó desde abril» era cierto de Lima a Ica y falso en Sullana, donde 1998 siguió igual de abril a julio. Para la papa va lo de sus noches, de la siembra

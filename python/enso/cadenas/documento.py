@@ -504,20 +504,19 @@ def _con_cierres(doc: dict) -> dict:
     return {**doc, "caminos": caminos}
 
 
-def _ahora(origen: dict) -> dict[str, float]:
-    """provincia → qué parte puso de lo que llegó en las últimas cuatro semanas, en %."""
+def _pesan(origen: dict) -> dict[str, dict[str, float]]:
+    """provincia → qué parte puso de lo que llegó en las últimas cuatro semanas (``ahora``) y qué parte suele poner en esas mismas (``suele``), en %. Es la cuenta de la tabla
+    de «De dónde llega»: lo que llega sin lugar entra en lo que llegó, y lo usual es la suma de los departamentos."""
     def suma(serie: list) -> float:
         return sum(v or 0 for v in serie[-origenes.VENTANAS[0]:])
-    todo = sum(suma(x["serie"]) for x in origen["departamentos"]) + suma(origen["sinLugar"])
-    return {x["lugar"]: round(100 * suma(x["serie"]) / todo, 1) for x in origen["provincias"]} if todo else {}
+    todo = {"ahora": sum(suma(x["serie"]) for x in origen["departamentos"]) + suma(origen["sinLugar"]), "suele": sum(suma(x["usual"]) for x in origen["departamentos"])}
+    return {x["lugar"]: {k: round(100 * suma(x[campo]) / todo[k], 1) for k, campo in (("ahora", "serie"), ("suele", "usual")) if todo[k]} for x in origen["provincias"]}
 
 
-def _con_ahora(doc: dict) -> dict:
-    """Arequipa suele mandar 4 de cada 100 kilos de papa, y cubriendo lo que falta manda 13: con lo usual solo, su vía cortada parecería no importar."""
-    pesan = {o["nodo"]: _ahora(o) for o in doc["origenes"]}
-    def uno(o: dict, ahora: dict[str, float]) -> dict:
-        return {**o, "ahora": ahora[o["lugar"]]} if o["lugar"] in ahora else o
-    return {**doc, "caminos": [{**x, "origenes": [uno(o, pesan.get(x["nodo"], {})) for o in x["origenes"]]} for x in doc["caminos"]]}
+def _con_lo_que_pesan(doc: dict) -> dict:
+    """Arequipa suele mandar 3 de cada 100 kilos de papa, y cubriendo lo que falta manda 13: con lo usual solo, su vía cortada parecería no importar."""
+    pesan = {o["nodo"]: _pesan(o) for o in doc["origenes"]}
+    return {**doc, "caminos": [{**x, "origenes": [{**o, **pesan.get(x["nodo"], {}).get(o["lugar"], {})} for o in x["origenes"]]} for x in doc["caminos"]]}
 
 
 def _con_viaje(doc: dict) -> dict:
@@ -532,7 +531,7 @@ def _con_viaje(doc: dict) -> dict:
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return vigente(contrasta(_con_viaje(_con_ahora(_con_cierres(doc)))))
+    return vigente(contrasta(_con_viaje(_con_lo_que_pesan(_con_cierres(doc)))))
 
 
 def revisa(ruta: Path) -> str:

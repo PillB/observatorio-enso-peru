@@ -2,7 +2,7 @@
 // cuenta de esa semana, así que con otros datos se cuenta otra historia, o una más corta. Ninguno dice por qué.
 import { soles, toneladas } from '../publico/alimentos-modelo.js';
 import { fechaCorta, MES, sumaDias } from '../tiempo.js';
-import { aviso, GRAVE, sigueLlegando } from './origen-caminos.js';
+import { alLadoDelCorte, aviso, GRAVE } from './origen-caminos.js';
 import { enDias } from './origen-dice.js';
 import { corte, cubierto, falto, primera, racha, salto } from './origen-modelo.js';
 import { conArticulo, elKilo, laZona, nombresDe, quienes } from './origen-nombres.js';
@@ -52,7 +52,7 @@ function cuesta({ precio: { reciente: r } }, i) {
 
 const enUno = ({ titulo, donde, otra }, sigue) => [titulo, sigue, donde, otra].filter(Boolean).join(' ');
 /** Las vías cortadas cierran la historia, si pesan: deja de ser lo que pasó y pasa a ser dónde mirar. Aquí se cierran las compuertas. */
-const vias = ({ cortes: x, nombre, nodo }, i) => (x && x.parte >= GRAVE ? [{ titulo: `Y las vías, al ${fechaCorta(x.fecha)}`, texto: enUno(aviso(x, nombre), sigueLlegando(nodo.sueltos, nombre)), i, puesta: '', hoy: true }] : []);
+const vias = (a, i, x = a.cortes) => (x && x.parte >= GRAVE ? [{ titulo: `Y las vías, al ${fechaCorta(x.fecha)}`, texto: enUno(aviso(x, a.nombre), alLadoDelCorte(a)), i, puesta: '', hoy: true }] : []);
 
 /** Los pasos, en orden de semanas: cada uno dice qué semana y qué lugar se miran. ``a``: el alimento como lo prepara pantalla.js. */
 export function pasos(a, n) {

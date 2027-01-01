@@ -103,7 +103,7 @@ export function enSemana(nodo, fecha) {
   return { ...nodo, hoy: { valor, fecha: dia }, normal: usual === null ? null : { valor: usual } };
 }
 /** Un salto del precio en los días de después de la última semana entera, en %: desde aquí es otra noticia, y callarlo sería contar una historia vieja. */
-const SALTO = 25;
+export const SALTO = 25;
 export function salto({ hoy, reciente: r }) {
   const v = r && hoy.valor && r.fecha > hoy.fecha ? 100 * (r.indice / hoy.valor - 1) : 0;
   return Math.abs(v) < SALTO ? 0 : v;

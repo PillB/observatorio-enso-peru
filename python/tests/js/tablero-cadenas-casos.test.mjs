@@ -77,13 +77,13 @@ test('de una provincia que mezcla valle y sierra no se dice que queda como cada 
 test('sin la cifra de todas, el titular habla de una misma siembra en los dos años, aunque en 1998 otra perdiera más', () => {
   const pierde = (v) => con(16, { pct: -v, menos: -v, mas: -v }), una = siembra('1502', 'Barranca', 5, 10, [con(14), pierde(2), pierde(30)]), otra = siembra('1502', 'Barranca', 7, 30, [con(14), pierde(9), pierde(5)]);
   const f = suya('papa', [PAPA({ cosechas: [una, otra], juntas: undefined })]);
-  assert.match(dice.titular(f, f.lugares[0]).join(''), /sembrada en mayo rendiría 2\u00a0% menos con noches como las de 1998, y 30\u00a0% menos/);
+  assert.match(dice.titular(f, f.lugares[0]).join(''), /sembrada en mayo rendiría 2\u00a0% menos con noches como las de El Niño de 1998, y 30\u00a0% menos/);
 });
 
 test('el titular trae los dos años, toque lo que toque: con uno solo, ese se leía como el que viene', () => {
   const f = suya('papa'), [barranca, ica] = f.lugares;
-  assert.equal(dice.titular(f, barranca).join(''), 'En Barranca, región Lima, la hectárea rendiría de 1 a 3\u00a0% menos con noches como las de 1998, y de 7 a 22\u00a0% menos con las de 1983.');
-  assert.equal(dice.titular(f, ica).join(''), 'En la provincia de Ica, la hectárea rendiría como cada año con noches como las de 1998, y de 2 a 5\u00a0% menos con las de 1983.');
+  assert.equal(dice.titular(f, barranca).join(''), 'En Barranca, región Lima, la hectárea rendiría de 1 a 3\u00a0% menos con noches como las de El Niño de 1998, y de 7 a 22\u00a0% menos con las de El Niño de 1983.');
+  assert.equal(dice.titular(f, ica).join(''), 'En la provincia de Ica, la hectárea rendiría como cada año con noches como las de El Niño de 1998, y de 2 a 5\u00a0% menos con las de El Niño de 1983.');
   const suyos = [0, 1, 2].map((k) => ver('papa', { k }).match(/<p class="cad-respuesta"[^>]*>(.*?)<\/p>/s)[1]);
   assert.equal(new Set(suyos).size, 1); assert.deepEqual([...suyos[0].matchAll(/<strong>(.*?)<\/strong>/g)].map((m) => m[1]), ['de 1 a 3\u00a0% menos', 'de 7 a 22\u00a0% menos']);
   assert.equal(dice.pregunta(f, barranca), '¿Cuánto rendiría la papa que se siembra de mayo a julio?');
@@ -99,7 +99,10 @@ test('sembrar en mayo o en julio: las dos frases van siempre juntas, y ninguna a
   assert.equal(conPar(yaFue('1101', '05', -2, -5), yaFue('1101', '07', -3, -6))(1), ''); // en Ica, julio de 1983 no pierde: sin una de las cuatro no va ninguna
   const distinta = (...x) => conPar(yaFue('1502', '05', ...x), julio)(); // dos puntos ya no son la misma cifra, en ninguna de las dos puntas
   assert.match(distinta(-13, -49), /la de mayo habría rendido de 13 a 49\u00a0% menos, y la de julio, de 15 a 49\u00a0% menos\.$/); assert.match(distinta(-15, -47), /la de mayo habría/); assert.match(distinta(-14, -48), /las dos habrían rendido de 14 a 49/);
-  assert.match(sinMarcas(ver('papa', {}, [{ ...PAPA(), cosechas: [yaFue('1502', '05', -15, -48), julio] }])), /con las de 1983\. Con noches como las de 1983, una hectárea/); assert.equal(ver('papa', {}, [{ ...PAPA(), cosechas: [yaFue('1502', '05', -15, -48), julio] }]).match(/<span class="cas-par">/g).length, 2); // cada una en su renglón, del mismo tamaño
+  const papa = ver('papa', {}, [{ ...PAPA(), cosechas: [yaFue('1502', '05', -15, -48), julio] }]), suyas = papa.indexOf('class="cas-suyas"');
+  assert.ok(suyas > papa.indexOf('class="cas-maquina') && papa.slice(suyas).includes('sembrada en mayo rendiría') && papa.slice(suyas).includes('las dos habrían rendido')); // al pie de los tubos de Barranca, las dos juntas
+  assert.equal(papa.slice(suyas).split('</p>')[0].match(/<span>/g).length, 2); // cada una en su renglón
+  assert.doesNotMatch(papa.slice(0, suyas), /una hectárea de Barranca/); // y no bajo el titular, que habla de Lima
   assert.doesNotMatch(ver('papa'), /cad-segunda/); // sin las frases no queda un renglón vacío
   assert.doesNotMatch(las4(), /convien|mejor|siembre|debe|esper/);
 });
@@ -113,9 +116,9 @@ test('si falta una de las cuatro cifras, o son de dos años distintos, no va nin
 
 test('si el documento trae la suma de Lima, esa es la respuesta, y no la hectárea de un solo lugar', () => {
   const lima = (...da) => [PAPA({ abasto: { temporadas: [['2024-10', '2024-12']], lugares: [{ lugar: '1502', pct: [5] }], pct: [23], sinNombrar: [], sinPerder: [] }, lima: { meses: ['2027-10', '2027-11', '2027-12'], da: [null, ...da] } })], dice_ = (...da) => { const f = suya('papa', lima(...da)); return dice.titular(f, f.lugares[0]).join('').replaceAll('\u00a0', ' '); };
-  assert.equal(dice_([0, 1], [2, 7]), 'Con noches tan calurosas como las de 1983, de cada 100 kg de papa que entran a Lima de octubre a diciembre de 2027, los valles de la costa dejarían de mandar de 2 a 7, solo por el calor. Con las de 1998, menos de 1.');
-  assert.match(dice_([2, 2], [1, 3]), /dejarían de mandar de 1 a 3, solo por el calor\. Con las de 1998, 2\.$/);
-  assert.match(dice_(null, [2, 7]), /dejarían de mandar de 2 a 7, solo por el calor\. Con las de 1998, ningún lugar rendiría menos\.$/); // null no es un cero
+  assert.equal(dice_([0, 1], [2, 7]), 'Con noches tan calurosas como las de El Niño de 1983, de cada 100 kg de papa que entran a Lima de octubre a diciembre de 2027, los valles de la costa dejarían de mandar de 2 a 7, solo por el calor. Con las de El Niño de 1998, menos de 1.');
+  assert.match(dice_([2, 2], [1, 3]), /dejarían de mandar de 1 a 3, solo por el calor\. Con las de El Niño de 1998, 2\.$/);
+  assert.match(dice_(null, [2, 7]), /dejarían de mandar de 2 a 7, solo por el calor\. Con las de El Niño de 1998, ningún lugar rendiría menos\.$/); // null no es un cero
   assert.match(dice_(null, null), /^En Barranca, región Lima, la hectárea rendiría/); assert.match(sinMarcas(ver('papa', {}, lima(null, null))), /¿Cuánto rendiría la papa que se siembra/);
   const h = ver('papa', {}, lima([0, 1], [2, 7])), t = sinMarcas(h); assert.match(t, /¿Cuánta papa dejarían de mandar los valles de la costa de octubre a diciembre de 2027\?/); assert.match(h, /<strong>de 2 a 7<\/strong>.*<strong>menos de 1<\/strong>/);
   assert.match(t, /Papa\. En Barranca, región Lima, la hectárea rendiría de 1 a 3 % menos/); assert.match(sinMarcas(ver('papa', { lugar: '1101' }, lima([0, 1], [2, 7]))), /Papa\. En la provincia de Ica, la hectárea rendiría/); // quien la oye sabe qué cambió al tocar otra provincia
@@ -125,6 +128,8 @@ test('debajo va lo que esos valles y los demás mandaron la última vez, tal cua
   const FRASE = 'De octubre a diciembre de 2024 esos valles mandaron 40 % menos, y las demás regiones, 29 % más.', lima = (da, paso) => [PAPA({ abasto: { temporadas: [['2024-10', '2024-12']], lugares: [{ lugar: '1502', pct: [5] }], pct: [23], sinNombrar: [], sinPerder: [] }, lima: { meses: ['2027-10', '2027-12'], da, paso } })];
   const SIETE = [null, [0, 1], [2, 7]], segunda_ = (l) => sinMarcas(ver('papa', {}, l).match(/<p class="cad-segunda".*?<\/p>/s)?.[0] ?? '');
   assert.ok(segunda_(lima(SIETE, { frase: FRASE })).includes(FRASE)); assert.equal(segunda_(lima(SIETE)), '');
+  const CALOR = 'El calor no lo explica todo.', los2 = ver('papa', {}, lima(SIETE, { frase: FRASE, calor: { frase: CALOR } })); // si cayeron más de lo que quita el calor, va debajo, en su renglón; si no viene, no deja uno vacío
+  assert.ok(los2.includes(`<span class="cas-antes">${FRASE}</span> <span class="cas-antes">${CALOR}</span>`)); assert.equal(ver('papa', {}, lima(SIETE, { frase: FRASE })).match(/cas-antes/g).length, 1);
   assert.equal(segunda_(lima([null, null, null], { frase: FRASE })), ''); // «esos valles» son los del titular: sin él no se sabe cuáles
   const pie = (abasto) => sinMarcas(pagina({ ...estado('papa', {}, abasto ? lima(SIETE) : [PAPA()]), son: [{ id: 'papa', nodo: { fuente: { institucion: 'MIDAGRI', url: 'https://ejemplo.pe/m' } } }] }, M)).match(/Fuentes?: .*$/)[0].replaceAll(' (se abre en otra pestaña)', '').trim();
   assert.deepEqual([pie(true), pie(false)], ['Fuentes: SENAMHI ; MIDAGRI .', 'Fuente: SENAMHI .']);
@@ -143,7 +148,7 @@ test('de los otros alimentos, cuántos meses pasaría su límite en la provincia
   assert.equal(titular([0, 2, 0]), 'En la provincia de Ica, haría demasiado calor para la cebolla 2 de 3 meses con calor como el de 1998, y ninguno con el de 1983.');
   assert.equal(titular([0, 2, 2]), 'En la provincia de Ica, haría demasiado calor para la cebolla 2 de 3 meses, tanto con calor como el de 1998 como con el de 1983.');
   assert.equal(titular([0, 0, 0]), 'En la provincia de Ica, ninguno de 3 meses haría demasiado calor para la cebolla, ni con calor como el de 1998 ni con el de 1983.');
-  assert.match(dice.titular(suya('papa'), suya('papa').lugares[0]).join(''), /las de 1998.*las de 1983/);
+  assert.match(dice.titular(suya('papa'), suya('papa').lugares[0]).join(''), /las de El Niño de 1998.*las de El Niño de 1983/);
   const con_ = (...l) => dice.segunda({ ...f, lugares: l }, ica, 2);
   assert.equal(dice.segunda(f, ica, 2), 'Con calor como el de 1983, haría demasiado calor algún mes en 3 de 4 provincias de la costa, que mandan 40 de cada 100\u00a0kg.');
   assert.equal(con_(ica, camana), 'Con calor como el de 1983, haría demasiado calor algún mes en las 2 provincias de la costa, que mandan 35 de cada 100\u00a0kg.');
@@ -273,7 +278,7 @@ test('en el calendario, lo claro es lo que pasa también en un año normal y lo 
 
 test('cada botón ya dice su respuesta, y se abre en el último', () => {
   const botones = (h) => [...h.matchAll(/data-caso="(\d)" aria-pressed="(\w+)">(.*?)<\/button>/gs)].map((m) => [m[2], sinMarcas(m[3]).trim()]);
-  assert.deepEqual(botones(ver('cebolla'))[2], ['true', 'Como en 1983 de enero a marzo, 3,2 °C sobre lo usual 3 meses']);
+  assert.deepEqual(botones(ver('cebolla'))[2], ['true', 'Como en El Niño de 1983 de enero a marzo, 3,2 °C sobre lo usual 3 meses']);
   assert.deepEqual(botones(String(calores(suya('cebolla'), suya('cebolla').lugares[0], 0))).map(([si, x]) => [si, x.split(' ').slice(-2).join(' ')]), [['true', '1 mes'], ['false', '1 mes'], ['false', '3 meses']]);
   assert.deepEqual(['papa', 'cebolla'].map((id) => /<summary>La tabla/.test(ver(id))), [true, false]); // el calendario ya es una tabla
   assert.match(sinMarcas(tabla(suya('papa'))), /Barranca mayo octubre 7 jun a 11 jul 14,5 °C \(−0,5\), como cada año 16 °C \(\+1\), de 4 a 13 % menos 19 °C \(\+4\), de 16 a 52 % menos/);

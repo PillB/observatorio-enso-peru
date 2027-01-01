@@ -27,5 +27,6 @@ const anos = ({ desde, hasta }) => `de ${desde.slice(0, 4)} a ${hasta.slice(0, 4
 /** ``cambios``: cuánto menos llegó en la última semana y en las cuatro últimas. Las dos frases van siempre juntas: la primera sola diría que el precio se queda arriba. */
 export function cuandoMenos(x, id, cambios) {
   if (!x || NO_VA.includes(id)) return '';
-  return html`<div class="cad-menos-llega" data-desde="2"><h3>Cuando llega menos</h3>${sigueCorto(cambios, x.menos) ? '' : dibujo(x)}<p data-desde="2">${x.frase} ${x.vuelve.frase} <small>${enlace(x.fuente.url, x.fuente.institucion)}, ${anos(x)}.</small></p></div>`;
+  const seDibuja = !sigueCorto(cambios, x.menos);
+  return html`<div class="cad-menos-llega" data-desde="2"><h3>Otras ${x.verduras} verduras: cuando llega menos</h3>${seDibuja ? dibujo(x) : ''}<p data-desde="2">${x.frase} ${x.vuelve.frase} <small>${enlace(x.fuente.url, x.fuente.institucion)}, ${anos(x)}.</small></p>${seDibuja ? html`<p class="cad-clave" data-desde="2"><span><i class="men-c-antes"></i>el precio de antes de la falta</span><span><i class="men-c-rango"></i>margen del promedio</span></p>` : ''}</div>`;
 }

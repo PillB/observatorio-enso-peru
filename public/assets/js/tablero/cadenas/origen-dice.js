@@ -51,7 +51,7 @@ const mandaron = (l, cuanto) => `${quienes(l)} ${l.length > 1 || esLima(l[0]) ? 
 const masDe = (c) => (c.subieron.length ? `${mandaron(c.subieron, `${t(c.demas)} más que de costumbre`)}.` : 'Nadie mandó más que de costumbre.');
 /** Quien más bajó y, aparte, los otros que bajaron: con «solo» se leía que era el único. */
 function losQueBajaron({ bajaron: [z, ...mas], faltaron }) {
-  const resto = Math.round(faltaron - z.falta), otros = resto ? `; ${mas.length > 1 ? `otros ${mas.length}` : laZona(mas[0])}, ${t(resto)} menos` : '';
+  const resto = Math.round(faltaron - z.falta), otros = resto ? `; ${mas.length > 1 ? `otros ${mas.length} lugares` : laZona(mas[0])}, ${t(resto)} menos` : '';
   return `${sube(laZona(z))} mandó ${t(z.falta)} menos${otros}; `;
 }
 /** La cuenta que cierra: lo que faltó en total, lo de quien más bajó y lo que pusieron otros. Un solo lugar puede bajar más que lo que faltó: por eso van las
@@ -134,7 +134,7 @@ const loDeAntes = (c, fecha) => (c.cambio === null ? '' : ` En ${c.n === 1 ? 'la
 /** El segundo renglón: cuánto llega y cuánto cuesta, uno al lado del otro. Juntos no dicen que uno traiga al otro. ``pasado``: los datos son viejos. */
 export function segunda(c, precio, fecha, alFinal, pasado = false) {
   const p = cuesta(precio, fecha, alFinal, pasado);
-  if (alFinal && salto(precio)) return `${p.dice ? `${sube(p.dice)}.` : ''}${loDeAntes(c, fecha)}`.trim();
+  if (alFinal && salto(precio)) return `${p.dice ? `El ${fechaCorta(precio.reciente.fecha)} ${p.dice.replace(/^cuesta/, 'costaba')}.` : ''}${loDeAntes(c, fecha)}`.trim();
   const junto = [falto(c) ? cuantoLlega(c, p.vara, alFinal && !pasado) : '', p.dice].filter(Boolean).join(' y ');
   return junto && `${sube(junto)}.`;
 }

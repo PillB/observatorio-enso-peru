@@ -286,6 +286,12 @@ def _deja_sustitutos(datos: Path, rama: Path, ahora: datetime) -> str:
     return sustitutos.hasta_cuando(datos, _ayer(ahora))
 
 
+def _deja_riego(datos: Path, rama: Path, ahora: datetime) -> str:
+    """El canal de Poechos a Piura, si lleva más de una semana casi sin agua. Casi siempre va vacía. Si falla, lo que quedó caduca a los cinco días de lo medido."""
+    _deja_parte(rama, "riego", datos_riego.arma(datos, ahora.astimezone(LIMA).date()))
+    return datos_riego.hasta_cuando(datos)
+
+
 def _deja_caras(datos: Path, rama: Path, ahora: datetime) -> str:
     """Los que llevan un mes o más al doble de lo usual. Si este año ya no se parece a los otros, la frase se va y el estado lo dice; con otra falla queda lo anterior, que caduca en dos semanas."""
     try:
@@ -295,12 +301,6 @@ def _deja_caras(datos: Path, rama: Path, ahora: datetime) -> str:
         raise
     _deja_parte(rama, "caras", parte)
     return caras_hoy.hasta_cuando(_ayer(ahora)).isoformat()
-
-
-def _deja_riego(datos: Path, rama: Path, ahora: datetime) -> str:
-    """El canal de Poechos a Piura, si lleva más de una semana casi sin agua. Casi siempre va vacía. Si falla, lo que quedó caduca a los cinco días de lo medido."""
-    _deja_parte(rama, "riego", datos_riego.arma(datos, ahora.astimezone(LIMA).date()))
-    return datos_riego.hasta_cuando(datos)
 
 
 def _ayer(ahora: datetime) -> date:
