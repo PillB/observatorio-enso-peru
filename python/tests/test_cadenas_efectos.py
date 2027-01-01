@@ -219,8 +219,7 @@ def test_un_mes_en_que_el_lugar_casi_no_manda_no_entra():
 def test_las_partes_solo_miran_anios_anteriores():
     c, t = _dos_anios([10, 30, 999])
     p = panel.partes(t, np.full(len(t), 100.0), c)[:, 0]
-    assert np.isnan(p[c.anio == 2019]).all()
-    assert p[c.anio == 2020] == pytest.approx(0.1)
+    assert p[c.anio <= 2020] == pytest.approx(0.1)  # el primer año lleva las suyas
     assert 0.1 < p[c.anio == 2021].mean() < 0.3 and p[c.anio == 2021].max() < 0.31
 
 
