@@ -8,12 +8,12 @@ import { completa, conHuecos, hastaLaFecha, todo, umbralesDe } from '../../../do
 import { conUmbrales, fichasDe } from '../../../docs/tablero/umbrales/pon-umbrales.mjs';
 import { datosDe, loQuePide } from '../../../docs/tablero/umbrales/saca-datos.mjs';
 import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
+import { CORTES } from '../../../public/assets/js/tablero/cortes-gravedad.js';
 import { MEDIDAS } from '../../../public/assets/js/tablero/medidas.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 import { UMBRALES } from '../../../public/assets/js/tablero/umbrales-datos.js';
-import { SUSTENTO } from '../../../public/assets/js/tablero/umbrales-sustento.js';
 import { cuantoCambio, gradoDe, gradoDelTema, nivelDeHoy, plazoDe } from '../../../public/assets/js/tablero/umbrales.js';
-import { conEnlaces, detalleUmbrales, porPlazo, traeSustento } from '../../../public/assets/js/tablero/umbrales-vista.js';
+import { detalleUmbrales, porPlazo } from '../../../public/assets/js/tablero/umbrales-vista.js';
 
 const DIR = new URL('../../../docs/tablero/umbrales/', import.meta.url), lee = (r) => readFileSync(new URL(r, DIR), 'utf8');
 /** La página real del 30 de diciembre, sin capturas, evidencias ni departamentos, y con las últimas 60 lecturas de cada serie. */
@@ -77,14 +77,16 @@ test('a un plazo sin historia le toca el más cercano, primero uno más largo', 
 });
 
 // --- Lo que se propone
-test('lo escrito en los tres archivos es lo que sale de la cuenta', async () => {
+test('lo escrito en los cuatro archivos es lo que sale de la cuenta', async () => {
   for (const [ruta, dice] of Object.entries(await todo())) assert.ok(lee(ruta) === dice, `${ruta} no es lo que sale de genera.mjs`);
 });
 
 test('ningún indicador de la página ni del Tablero queda sin umbral ni sin sustento', () => {
   assert.deepEqual(Object.keys(PROPUESTOS), fichasDe(PAGINA));
   const con = MEDIDAS.filter((m) => !m.sinLector).map((m) => m.id);
-  assert.deepEqual([Object.keys(UMBRALES).sort(), Object.keys(SUSTENTO).sort()], [[...con].sort(), [...con].sort()]);
+  const en = (doc) => [...lee(doc).matchAll(/^`([^`]+)`$/gm)].map((x) => x[1]).sort();
+  assert.deepEqual([Object.keys(UMBRALES).sort(), en('sustento.md')], [[...con].sort(), [...con].sort()]);
+  for (const c of CORTES) assert.ok(en('semaforo.md').includes(c.medida) && lee('semaforo.md').includes(c.porque), `${c.medida}: lo que ya no sale en la pantalla está en el documento`);
   assert.throws(() => umbralesDe([{ id: 'uno-nuevo', puntos: [] }], {}), /sin umbral propuesto: uno-nuevo/);
 });
 
@@ -122,7 +124,7 @@ test('lo que mejora va en verde, y lo que queda igual en gris, por grande que se
 });
 
 test('indica la magnitud del corte en porcentaje, y no cuenta la estabilidad como empeoramiento de un tema', () => {
-  assert.match(gradoDe({ id: 'agua', cambio: antes(125, 100) }, 'peor').dice, /magnitud para el umbral: 25 %/);
+  assert.match(gradoDe({ id: 'agua', cambio: antes(125, 100) }, 'peor').dice, /cuenta como 25 %/);
   assert.equal(gradoDelTema({ mandan: [{ id: 'uci-disponibles', cambio: { ...antes(20, 20), subirEsPeor: false } }] }), 'ambar');
 });
 
@@ -154,9 +156,11 @@ test('la flecha de un tema lleva el color de lo más serio que lo manda, y ámba
 
 // --- La ventana
 const fila = (id, familia, i) => [{ id, lista: [{ familia, estado: 'vigente', ambito: { nivel: 'pais', codigo: 'PE' }, valor: 0, ...i }] }];
-test('la ventana dice los tres niveles, dónde está hoy y que nadie los aprobó', () => {
+test('la ventana dice los tres niveles, dónde está hoy y que no son oficiales, y no cuenta cómo va su aprobación', () => {
   const dice = texto(detalleUmbrales({ id: 'conflictos-activos' }, fila('social', 'conflictos-activos', { valor: 166 })));
-  assert.match(dice, /el equipo todavía no los aprueba/);
+  assert.match(dice, /Es un criterio del equipo, no un aviso oficial\./);
+  assert.doesNotMatch(dice, /aprueba|propuest|calculamos|Juicio nuestro|percentil/i);
+  assert.match(texto(detalleUmbrales({ id: 'lluvia-provincias' }, [])), /El nivel es el oficial\./);
   assert.match(dice, /Nivel, en un mes Bajo menos de 164 Medio de 164 a menos de 168 Alto 168 o más/);
   assert.match(dice, /Ahora 166: nivel medio/);
   assert.equal(String(detalleUmbrales({ id: 'f1' }, [])), '', 'una fórmula propia no tiene umbral');
@@ -174,20 +178,6 @@ test('el nivel de hoy cambia justo en su corte, se da vuelta si lo malo es bajar
 test('los plazos con el mismo corte van en un renglón', () => {
   assert.deepEqual(porPlazo({ puntos: false, cambio: [[1, 2], [1, 2], [3, 4], [1, 2]] }), [['En un día; en una semana; frente al año pasado', 'medio desde 1 %, alto desde 2 %'], ['En un mes', 'medio desde 3 %, alto desde 4 %']]);
   assert.equal(porPlazo({ puntos: true, cambio: Array(4).fill([1, 2]) })[0][0], 'En cualquier plazo');
-});
-
-test('en el sustento solo un enlace https se vuelve enlace: lo demás se escapa', () => {
-  const de = (t) => conEnlaces(t).map(String).join('');
-  assert.equal(de('<b> [a](javascript:x)'), '&lt;b&gt; [a](javascript:x)');
-  assert.match(de('ver [SENAMHI & más](https://x.pe/a) hoy'), /^ver <a href="https:\/\/x\.pe\/a"[^>]*>SENAMHI &amp; más<\/a> hoy$/);
-});
-
-test('el sustento llega a su sitio; si falla lo dice, y si la ventana ya cambió no escribe', async () => {
-  const caja = (sigue) => { const pies = ['0', '1'].map((pie) => ({ dataset: { pie }, innerHTML: '' })), c = { dataset: { sustento: 'a' }, isConnected: sigue, querySelectorAll: () => pies }; return { pies, querySelector: () => c }; };
-  const pide = async () => ({ SUSTENTO: { a: ['uno', 'dos'] } }), va = async (v, p) => { await traeSustento(v, p); return v.pies.map((x) => x.innerHTML); };
-  assert.deepEqual(await va(caja(true), pide), ['uno', 'dos']);
-  assert.match((await va(caja(true), () => Promise.reject(new Error('sin red'))))[0], /No llegó el sustento/);
-  assert.deepEqual(await va(caja(false), pide), ['', '']);
 });
 
 // --- La página de los expertos

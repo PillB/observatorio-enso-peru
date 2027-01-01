@@ -131,7 +131,7 @@ test('la carretera sale en cada departamento que cruza, se apaga con su tipo y v
   const dibuja = (ruta) => dibujaDesvios({ puntos: [], donde: '', ancho: 100, lineas: [{ ruta, d: 'M0 0' }] }, AHORA).toString();
   assert.match(dibuja(RUTA), /tb-carretera tb-plan" data-ruta="c"/);
   assert.match(dibuja({ ...RUTA, estado: 'indicada', fecha: '2026-12-30' }), /tb-carretera" data-ruta="c"/);
-  assert.match(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], TODOS, '', TRAZOS) }).toString()), /a rayas, es un plan o falta confirmarla hoy/);
+  assert.match(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], TODOS, '', TRAZOS) }).toString()), /a rayas, es un plan o va sin confirmar hoy/);
   assert.doesNotMatch(sinMarcas(pieDesvios({ desvios: rutasDe({ doc, falla: false }, [], ['desvio'], '', TRAZOS) }).toString()), /a rayas/);
 });
 

@@ -17,7 +17,7 @@ export function nota(doc, id, periodo) {
   return { titulo: `${NOMBRE[q]}, ${lapso(doc, periodo)}`, lineas: [
     ['Cómo leerlo', comoLeer(doc, q, periodo, x)],
     ...(x ? [[`Otros plazos en ${DEP_NAMES[x.c]}`, `${enOtros(doc, q, periodo, x)}.`]] : []),
-    ['Con qué cuidado usarlo', 'Es lo que declara cada establecimiento. Un cambio pequeño puede venir de que otros lo declararon.'],
+    ['Qué precio es', 'El que declara cada establecimiento.'],
     ...(conteoQueFalta(doc, periodo) ? [['Lo que falta', conteoQueFalta(doc, periodo)]] : []),
     ['Sustento', `${pais.n.toLocaleString('es')} establecimientos en el país. OSINERGMIN, registro de precios de 2026, al ${fechaCorta(corteDe(doc))}.`]] };
 }

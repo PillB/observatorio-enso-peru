@@ -381,7 +381,7 @@ def rama_con_suele(route):
 
 @pytest.mark.browser
 def test_todo_el_camino_abre_la_ruta(abre):
-    """La pantalla que abre: los cinco tubos, las semanas y a dónde lleva cada estación. Su dirección es la de la subpestaña, sin nada más."""
+    """La pantalla que abre: los cinco tubos y las semanas."""
     assert revisa(abre, "cadenas", ids=None, rama=rama_con_suele) == []
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
     page.locator(".tod-filas").wait_for()
@@ -392,6 +392,12 @@ def test_todo_el_camino_abre_la_ruta(abre):
     assert "Semana al" in page.locator(".cad-semana").inner_text()
     page.locator("[data-pico]").last.click()
     assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
+
+
+@pytest.mark.browser
+def test_cada_estacion_de_todo_el_camino_lleva_a_su_detalle(abre):
+    """Su dirección es la de la subpestaña, sin nada más."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
     page.locator('[data-estacion="papa:puesto"]').click()
     page.locator(".pue-panel, .cad-panel").first.wait_for()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/puesto"
