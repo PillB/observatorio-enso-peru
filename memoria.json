@@ -1,12 +1,13 @@
 {
 "esquema": "tablero-memoria/1",
-"guardada": "2027-01-01T07:18:37Z",
+"guardada": "2027-01-01T13:18:45Z",
 "partes": {
 "altos": {
 "lagunas": {
 "desde": "2026-12-31",
 "leidos": "11",
 "son": {
+"08:HID-CUS-UPIS01-2026": "01",
 "10:HID-HCO-GANG01-2024": "11",
 "12:HID-HUA-LAZUN01-2026": "22"
 }
@@ -3826,23 +3827,33 @@
 }
 },
 "lagunas-altas": {
-"HID-HCO-GANG01-2024": {
-"hora": "2027-01-01T07:15:59Z",
+"HID-CUS-UPIS01-2026": {
+"hora": "2027-01-01T13:16:00Z",
 "nivel": {
 "escala": "INAIGEM, semáforo de lagunas glaciares",
 "original": "amarillo",
 "rango": 1,
-"texto": "Amarillo: 4204,66 m s. n. m., a 3,53 m de su umbral crítico, medido el 01/01 a las 02:15"
+"texto": "Amarillo: 4547,67 m s. n. m., a 1,11 m de su umbral crítico, medido el 01/01 a las 08:16"
+},
+"publica": true
+},
+"HID-HCO-GANG01-2024": {
+"hora": "2027-01-01T13:16:00Z",
+"nivel": {
+"escala": "INAIGEM, semáforo de lagunas glaciares",
+"original": "amarillo",
+"rango": 1,
+"texto": "Amarillo: 4204,65 m s. n. m., a 3,54 m de su umbral crítico, medido el 01/01 a las 08:15"
 },
 "publica": true
 },
 "HID-HUA-LAZUN01-2026": {
-"hora": "2027-01-01T07:15:59Z",
+"hora": "2027-01-01T13:16:00Z",
 "nivel": {
 "escala": "INAIGEM, semáforo de lagunas glaciares",
 "original": "naranja",
 "rango": 2,
-"texto": "Naranja: 4646,46 m s. n. m., 46 cm sobre su umbral crítico, medido el 01/01 a las 02:15"
+"texto": "Naranja: 4646,47 m s. n. m., 47 cm sobre su umbral crítico, medido el 01/01 a las 08:16"
 },
 "publica": true
 }
@@ -4412,7 +4423,7 @@
 ],
 "2027-01-01": [
 10,
-11.1
+4.88
 ]
 },
 "agua-imprevistos:PE": {
@@ -4434,7 +4445,7 @@
 ],
 "2027-01-01": [
 10,
-11.1
+4.88
 ]
 },
 "camas-dengue-ocupadas:PE": {
