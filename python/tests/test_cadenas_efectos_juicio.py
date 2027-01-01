@@ -171,8 +171,9 @@ def carpeta(tmp_path_factory):
     return datos
 
 
-@pytest.mark.parametrize("bajas,solo,pasa", [(False, None, 1.0), (True, None, -0.5), (False, "tomate", 1.0), (True, "papa", -0.5)])
+@pytest.mark.parametrize("bajas,solo,pasa", [(False, None, 1.0), (True, None, 0.5), (False, "tomate", 1.0), (True, "papa", 0.5)])
 def test_devuelve_cuanto_pasa_de_un_alza_y_de_una_baja(carpeta, bajas, solo, pasa):
+    """Las dos con el mismo signo: soles que sube por cada sol que sube, y soles que baja por cada sol que baja."""
     e = enlaces.encargo_precios(carpeta, bajas, azar.Azar((), np.empty((0, 0)), np.empty((0, 0))), solo)
     # La tolerancia es la de los cambios de mes: el efecto fijo de estación los quita solo en promedio.
     assert juicio.mide(e.panel, e.medida).valor == pytest.approx(pasa, abs=0.02)
@@ -203,6 +204,7 @@ def test_por_dias_cuenta_visitas(carpeta):
     assert list(dias)[:5] == [0, 2, 5, 7, 9]
     # Medio sol el mismo lunes y el otro medio el lunes siguiente.
     assert [dias[d].valor for d in (0, 5, 7, 14)] == pytest.approx([0.5, 0.5, 1, 1], abs=0.03)
+    assert enlaces.por_dias(carpeta, True)[7].valor == pytest.approx(0.5, abs=0.03)
 
 
 def test_cada_alimento_cuenta_sus_saltos_y_juntos_valen_los_del_que_menos_tiene():

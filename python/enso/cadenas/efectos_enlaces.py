@@ -108,9 +108,12 @@ class Precios(NamedTuple):
 
 
 def precios(datos: Path, bajas: bool, solo: Optional[str] = None) -> Precios:
-    """Con ``solo``, un alimento contra sí mismo en otras semanas: no hay con quién compararlo en la misma, y los golpes se cuentan por campaña."""
+    """Alzas: soles que sube el puesto por cada sol que sube el mayorista. Bajas: soles que **baja**, para que las dos se lean igual.
+
+    Con ``solo``, un alimento contra sí mismo en otras semanas: no hay con quién compararlo en la misma, y los golpes se cuentan por campaña."""
     m = muestra()
     consumidor, mayor = _consumidor(datos, m)
+    consumidor = {k: v * (-1 if bajas else 1) for k, v in consumidor.items()}
     c, n = m.calendario, len(PAREJAS)
     peso = 1 / np.nanvar(np.diff(mayor, axis=0), axis=0)
     p = Panel(consumidor["Lima"], cambios(mayor, bajas), np.tile(peso / peso.mean(), (m.semanas, 1)), fijos(c, n), np.arange(n), -1)
@@ -136,7 +139,7 @@ def encargo_precios(datos: Path, bajas: bool, azar: Azar, solo: Optional[str] = 
     if solo is None:
         otros["sin comparar en la misma semana"] = p._replace(fijos=fijos(c, len(PAREJAS), False))
     suyos = min(saltos, key=len) if solo is None else saltos[list(PAREJAS).index(solo)]
-    return Encargo(p, {semana: 1.0}, -1 if bajas else 1, azar, suyos, {"alimentos de fábrica": p._replace(resultado=x.consumidor["de fábrica"])}, otros, c.anio,
+    return Encargo(p, {semana: 1.0}, 1, azar, suyos, {"alimentos de fábrica": p._replace(resultado=x.consumidor["de fábrica"])}, otros, c.anio,
                    list(PAREJAS) if solo is None else [solo])
 
 
@@ -166,7 +169,7 @@ def por_dias(datos: Path, bajas: bool) -> dict[int, Rango]:
     w = _visitas(lee_solo(datos / "siea-precio-lima.csv.gz", mayor), mayor, m, True)
     x, n = Calendario(*(np.repeat(y, len(VISITAS)) for y in m.calendario)), len(PAREJAS)
     peso = 1 / np.nanvar(np.diff(w, axis=0), axis=0)
-    p = Panel(c, cambios(w, bajas), np.tile(peso / peso.mean(), (len(c), 1)), fijos(x, n), np.arange(n), -1)
+    p = Panel(c * (-1 if bajas else 1), cambios(w, bajas), np.tile(peso / peso.mean(), (len(c), 1)), fijos(x, n), np.arange(n), -1)
     return {d: rango(x, libres_de(p)) for d, x in de_una_vez(p, {round(7 * k / len(VISITAS)): {k: 1.0} for k in range(DESPUES + 1)}).items()}
 
 

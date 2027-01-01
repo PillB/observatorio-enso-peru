@@ -123,30 +123,43 @@ def con_firma(medido: dict, dicho: Dicho, firma: Optional[dict]) -> dict:
     if firma is None:
         return sale
     firmada = firma.get("sin2026", firma["cifra"])["valor"]
-    if abs(abs(medido["efecto"]["valor"]) - firmada) > IGUAL or (firma["evidencia"] == "efecto" and not dicho.candidato):
+    if abs(medido["efecto"]["valor"] - firmada) > IGUAL or (firma["evidencia"] == "efecto" and not dicho.candidato):
         raise ValueError(f"se firmó «{firma['evidencia']}» para {firmada} y aquí sale {medido['efecto']['valor']} ({dicho.evidencia}): hay que pedir la firma otra vez")
     en_2026 = firma["prueba2026"]
     sale["pruebas"].append({"id": "E8", "que": f"en 2026 salió {en_2026['valor']}: {en_2026['responde']}", "pasa": {"pasa": True, "falla": False}.get(en_2026["responde"])})
-    return {**sale, "evidencia": firma["evidencia"], "firma": firma["firma"], **({"vence": firma["vence"]} if "vence" in firma else {})}
+    return {**sale, "evidencia": firma["evidencia"], "firma": firma["firma"], "efecto": {**medido["efecto"], **{k: v for k, v in firma["cifra"].items() if k in (*Rango._fields, "anios")}},
+            **({"vence": firma["vence"]} if "vence" in firma else {})}
 
 
 # --- Del precio al por mayor al puesto -------------------------------------------------------------------------------------
 
-def _un_lado(datos: Path, alimento: str, lado: str, hallados: Mapping, dice: Mapping[str, Dicho], firmas: Mapping) -> dict:
-    """Las alzas o las bajas. La cifra es de los cinco juntos; los casos, de ese alimento."""
-    (e, h), va = hallados[lado], {"alzas": "sube", "bajas": "baja"}[lado]
-    suyos = precios.encargo_precios(datos, lado == "bajas", e.azar, alimento).episodios
-    medido = {"evidencia": dice[lado].evidencia, "episodios": h.episodios, "casos": episodios(suyos, precios.muestra().primera, list(NOMBRES.values())), "rezago": {"dias": demora(h)},
-              "efecto": {**rangos(h.cifra, 2), "por": f"cada sol por kilo que {va} el precio al por mayor en una semana", "unidad": "soles por kilo"}, "curva": curva(h, 2), "pruebas": pruebas(h)}
-    return con_firma(medido, dice[lado], firmas.get(f"mayorista-a-puesto.{lado}"))
+#: Lo que se midió es el promedio de los cinco: la cebolla pasa cerca de la mitad y el limón, más que todo. Una cifra por alimento no está probada.
+DE, A = "precio-cinco", "consumo-cinco"
+IGUALES = "No se ve que las alzas pasen más que las bajas, ni al revés"
+#: Cada lado: qué hace el mayorista y qué se puede decir según hasta dónde se probó.
+LADOS = {
+    "alzas": ("alza", "sube", {"asociacion": "En el promedio de cinco alimentos, un alza de S/ 1 al por mayor suele ir con una de cerca de S/ {} en el puesto en tres semanas, casi toda en la primera",
+                               "efecto": "En el promedio de cinco alimentos, cuando el precio al por mayor sube S/ 1, el del puesto sube cerca de S/ {} en tres semanas, casi todo en la primera"}),
+    "bajas": ("baja", "baja", {"asociacion": "En el promedio de cinco alimentos, una caída de S/ 1 al por mayor suele ir con una de cerca de S/ {} en el puesto en tres semanas, casi toda en la primera",
+                               "efecto": "En el promedio de cinco alimentos, cuando el precio al por mayor baja S/ 1, el del puesto baja cerca de S/ {} en tres semanas, casi todo en la primera"}),
+}
 
 
-def _pasa_al_puesto(datos: Path, alimento: str, hallados: Mapping, dice: Mapping[str, Dicho], firmas: Mapping) -> dict:
-    de, a = f"precio-{alimento}", f"consumo-{alimento}"
-    return {
-        "id": f"{de}>{a}", "de": de, "a": a, "signo": 1, **_un_lado(datos, alimento, "alzas", hallados, dice, firmas), "bajas": _un_lado(datos, alimento, "bajas", hallados, dice, firmas),
-        "frase": "En el promedio de cinco alimentos, cuando el precio al por mayor cambia S/ 1, el del puesto suele cambiar cerca de S/ 1 en tres semanas, casi todo en la primera. "
-                 f"De {NOMBRES[alimento]} solo no hay una cifra probada aparte", "juntos": list(NOMBRES), "documento": DOCUMENTO}
+def saltos(datos: Path, lado: str, z: Azar) -> list[dict]:
+    """Los de cada alimento, uno detrás de otro por fecha."""
+    m, nombres = precios.muestra(), list(NOMBRES.values())
+    salen = [x for a in NOMBRES for x in episodios(precios.encargo_precios(datos, lado == "bajas", z, a).episodios, m.primera, nombres)]
+    return sorted(salen, key=lambda x: (x["desde"], x["que"]))
+
+
+def _pasa_al_puesto(datos: Path, lado: str, hallados: Mapping, dice: Mapping[str, Dicho], firmas: Mapping) -> dict:
+    (e, h), (sentido, va, frases) = hallados[lado], LADOS[lado]
+    sale = con_firma({"id": f"{DE}>{A}:{sentido}", "de": DE, "a": A, "sentido": sentido, "signo": 1, "evidencia": dice[lado].evidencia,
+                      "efecto": {**rangos(h.cifra, 2), "por": f"cada sol por kilo que {va} el precio al por mayor en una semana", "unidad": f"soles por kilo que {va} el puesto"},
+                      "episodios": h.episodios, "casos": saltos(datos, lado, e.azar), "rezago": {"dias": demora(h)}, "curva": curva(h, 2), "pruebas": pruebas(h),
+                      "juntos": list(NOMBRES), "documento": DOCUMENTO}, dice[lado], firmas.get(f"mayorista-a-puesto.{lado}"))
+    dicha = f"{sale['efecto']['valor']:.1f}".replace(".", ",").removesuffix(",0")
+    return {**sale, "frase": f"{frases[sale['evidencia']].format(dicha)}. {IGUALES}"}
 
 
 # --- De la lluvia a Lima ---------------------------------------------------------------------------------------------------
@@ -188,7 +201,7 @@ def _lluvia(alimento: str, que: str, hallados: Mapping, dice: Mapping[str, Dicho
 def arma(datos: Path, hallados: Mapping[str, tuple[Encargo, Hallazgo]], semana: date, firmas: Optional[Mapping] = None) -> dict:
     dice, causa = evidencia(hallados), hallados["toneladas"][0].panel.causa[precios.muestra().calendario.anio >= campo.PRIMER_ANIO_E2, :, 0]
     hoy = {a: _hoy(datos, a, semana, float(causa[:, j].max())) for j, a in enumerate(NOMBRES)}
-    return {"enlaces": [*(_pasa_al_puesto(datos, a, hallados, dice, firmas or {}) for a in NOMBRES), *(_lluvia(a, q, hallados, dice, hoy) for q in LLEGADAS for a in NOMBRES)]}
+    return {"enlaces": [*(_pasa_al_puesto(datos, x, hallados, dice, firmas or {}) for x in LADOS), *(_lluvia(a, q, hallados, dice, hoy) for q in LLEGADAS for a in NOMBRES)]}
 
 
 def ultima_lluvia(datos: Path, ayer: Optional[date] = None) -> date:
