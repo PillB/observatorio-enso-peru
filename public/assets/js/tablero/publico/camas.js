@@ -45,7 +45,7 @@ function porDepto(lista, familia) {
   const suyos = lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && camasOcupadas(i.valor, i.denominador) !== null);
   return new Map(suyos.map((i) => [i.ambito.codigo, conPct({ libres: i.valor, todas: i.denominador })]));
 }
-const deCodigo = (i) => i.ambito.codigo, MES = /\b(?:(?:ene|febr)ero|marzo|abril|mayo|ju[nl]io|agosto|(?:sept|nov|dic)iembre|octubre) de \d{4}$/;
+const deCodigo = (i) => i.ambito.codigo, MES = /\b(?:(?:ene|febr)ero|marzo|abril|mayo|ju[nl]io|agosto|(?:sep?t|nov|dic)iembre|octubre) de \d{4}$/;
 /** EsSalud: cuántas camas estuvieron ocupadas, en promedio, en el último mes publicado. ``null`` si no llegó; ``deptos`` y ``pais``, como los del MINSA. */
 function deEsSalud(lista) {
   const suyos = lista.filter((i) => i.familia === 'essalud-camas-ocupadas' && i.valor !== null && i.valor <= i.denominador && i.denominador > 0), pais = suyos.find((i) => deCodigo(i) === 'PE'), mes = pais?.nombre.match(MES)?.[0];

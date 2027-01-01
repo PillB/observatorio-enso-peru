@@ -93,3 +93,7 @@ test('sin EsSalud, o sin su mes, la página queda como estaba', () => {
     assert.doesNotMatch(plano(`${titular({ d, ahora: AHORA })} ${s['cam-zonas'].cuerpo} ${s['cam-deptos'].cuerpo}`).replace('no incluye EsSalud', ''), /EsSalud/);
   }
 });
+
+test('septiembre se lee con «p» o sin ella', () => {
+  for (const mes of ['setiembre de 2026', 'septiembre de 2026']) assert.equal(lee(doc([...DIA, essalud('PE', 800, 1000, mes)]), AHORA).essalud?.mes, mes);
+});
