@@ -39,6 +39,9 @@ VARIEDAD = {"aji-fresco": "escabeche", "ajo": "criollo", "apio": "apio", "arveja
 OTRA_VEZ = tuple(a for a in VERDURAS if a in VARIEDAD)
 #: Lo que salió de 2019 a 2025, con su rango, y lo que dice la frase.
 SALIO, DICE = Cifra(4.6, (3.2, 6.0)), 3.0
+#: Lunes de las semanas en que algo de afuera paró los camiones y pudo subir el precio a la vez. Carretera Central: cafetaleros (agraria.pe, 21 de agosto de 2013) y paperos (El Comercio,
+#: 9 de enero y 30 de enero al 2 de febrero de 2018; la semana siguiente seguían cortes). Y el final de las lluvias de El Niño costero, hasta el 30 de abril de 2017.
+PARADAS = (date(2013, 8, 19), date(2017, 4, 10), date(2017, 4, 17), date(2017, 4, 24), date(2018, 1, 8), date(2018, 1, 29), date(2018, 2, 5))
 #: Dos preguntas nuevas.
 PREGUNTAS = 2
 
@@ -50,6 +53,7 @@ class Cuenta(NamedTuple):
     lunes: list[Limpio]
     previas: list[Limpio]
     cal: Calendario
+    paradas: np.ndarray
 
 
 # --- Leer ------------------------------------------------------------------------------------------------------------------
@@ -84,27 +88,34 @@ def con_los_que_hay(alimentos: Sequence[Alimento], cal: Calendario) -> list[Alim
 
 # --- La cuenta -------------------------------------------------------------------------------------------------------------
 
-def _sin_huecos(grupos: Sequence[list[Limpio]], cal: Calendario) -> Cuenta:
+def semanas_paradas(desde: date = DESDE, hasta: date = HASTA) -> np.ndarray:
+    """La semana de la parada, la de antes, que mira el precio de esa, y la de después, cuando llega lo que se quedó."""
+    return np.array([any(abs((s - p).days) <= DIAS for p in PARADAS) for s in lunes_entre(desde, hasta)])
+
+
+def _sin_huecos(grupos: Sequence[list[Limpio]], cal: Calendario, paradas: np.ndarray) -> Cuenta:
     """Solo las semanas de las que salió algún caso, una detrás de otra."""
     quedan = np.unique(np.concatenate([l.semana for l in grupos[0]]))
     def corre(l: Limpio) -> Limpio:
         van = np.isin(l.semana, quedan)
         return Limpio(np.searchsorted(quedan, l.semana[van]), l.y[van], l.x[van], None if l.z is None else l.z[van])
-    return Cuenta(*([corre(l) for l in grupo] for grupo in grupos), Calendario(cal.mes[quedan], cal.campania[quedan], cal.sirve[quedan]))
+    return Cuenta(*([corre(l) for l in grupo] for grupo in grupos), Calendario(cal.mes[quedan], cal.campania[quedan], cal.sirve[quedan]), paradas[quedan])
 
 
-def cuenta(alimentos: Sequence[Alimento], cal: Calendario) -> Cuenta:
+def cuenta(alimentos: Sequence[Alimento], cal: Calendario, paradas: np.ndarray) -> Cuenta:
     varios = con_los_que_hay(alimentos, cal)
-    return _sin_huecos([[camino(a, cal) for a in varios] for camino in (simple, temprano, antes)], cal)
+    return _sin_huecos([[camino(a, cal) for a in varios] for camino in (simple, temprano, antes)], cal, paradas)
+
+
+def _solo_en(c: Cuenta, semanas: np.ndarray) -> float:
+    """Las semanas de antes se siguen comparando con todas: solo se deja de contar el caso."""
+    return _centro([Limpio(l.semana[q], l.y[q], l.x[q]) for l in c.simples if (q := semanas[l.semana]).any()])
 
 
 def _sin_cada(c: Cuenta, nombres: Sequence[str]) -> dict[str, float]:
     """Sin cada alimento y sin cada campaña."""
-    def sin(campania: int) -> list[Limpio]:
-        quedan = [(l, c.cal.campania[l.semana] != campania) for l in c.simples]
-        return [Limpio(l.semana[q], l.y[q], l.x[q]) for l, q in quedan if q.any()]
     return {**{f"sin {n}": _centro([l for k, l in enumerate(c.simples) if k != j]) for j, n in enumerate(nombres)},
-            **{f"sin {a - 1}-{a}": _centro(sin(a)) for a in np.unique(c.cal.campania).tolist()}}
+            **{f"sin {a - 1}-{a}": _solo_en(c, c.cal.campania != a) for a in np.unique(c.cal.campania).tolist()}}
 
 
 def _todos_a_la_vez(c: Cuenta) -> Cifra:
@@ -112,10 +123,10 @@ def _todos_a_la_vez(c: Cuenta) -> Cifra:
     return ancha(por_semana_comun(c.simples, len(c.cal.mes)), c.cal)
 
 
-def resume(alimentos: dict[str, Alimento], cal: Calendario) -> dict:
-    c = cuenta(list(alimentos.values()), cal)
+def resume(alimentos: dict[str, Alimento], cal: Calendario, paradas: np.ndarray) -> dict:
+    c = cuenta(list(alimentos.values()), cal, paradas)
     return {"cifra": ancha(c.simples, c.cal)._replace(p=corridos(c.simples, c.cal)), "lunes y martes": ancha(c.lunes, c.cal), "sin lo de todos": _todos_a_la_vez(c), "las dos semanas de antes": ancha(c.previas, c.cal),
-            "sin cada": _sin_cada(c, [*alimentos]), "por alimento": {n: _centro([l]) for n, l in zip(alimentos, c.simples)}, "casos": {n: len(l.y) for n, l in zip(alimentos, c.simples)}, "semanas": len(c.cal.mes)}
+            "sin paradas": _solo_en(c, ~c.paradas), "sin cada": _sin_cada(c, [*alimentos]), "por alimento": {n: _centro([l]) for n, l in zip(alimentos, c.simples)}, "casos": {n: len(l.y) for n, l in zip(alimentos, c.simples)}, "semanas": len(c.cal.mes)}
 
 
 # --- Lo que se decide, escrito antes ---------------------------------------------------------------------------------------
@@ -135,12 +146,17 @@ def _quieto(r: dict) -> bool:
     return abs(previo.sube) < r["cifra"].sube / 3 or previo.rango[0] <= 0 <= previo.rango[1]
 
 
+def _no_es_la_parada(r: dict) -> bool:
+    """Sin esas semanas quedan dos tercios de la cifra, como se pidió la primera vez."""
+    return r["sin paradas"] >= 2 * r["cifra"].sube / 3
+
+
 def las_verduras(r: dict) -> str:
     """``se repite``, ``la desmiente`` (todo su rango queda debajo de lo que dice la frase) o ``no alcanza``."""
     c = r["cifra"]
     if c.rango[1] < DICE:
         return "la desmiente"
-    return "se repite" if c.rango[0] > 0 and c.p < 0.05 / PREGUNTAS and caben(c) and _quieto(r) else "no alcanza"
+    return "se repite" if c.rango[0] > 0 and c.p < 0.05 / PREGUNTAS and caben(c) and _quieto(r) and _no_es_la_parada(r) else "no alcanza"
 
 
 def los_cinco(r: dict) -> list[str]:
@@ -148,7 +164,7 @@ def los_cinco(r: dict) -> list[str]:
     punta y no puede decidir, así que ahí se mira la cifra, que no baje de la mitad."""
     c = r["cifra"]
     piso = min(r[k].rango[0] for k in ("cifra", "sin lo de todos"))
-    pide = {"piso": piso >= PISO, "azar": c.p < 0.05 / PREGUNTAS, "antes": _quieto(r), "lunes y martes": r["lunes y martes"].sube >= c.sube / 2, "sin cada uno": min(r["sin cada"].values()) >= c.sube / 2}
+    pide = {"piso": piso >= PISO, "azar": c.p < 0.05 / PREGUNTAS, "antes": _quieto(r), "paradas": _no_es_la_parada(r), "lunes y martes": r["lunes y martes"].sube >= c.sube / 2, "sin cada uno": min(r["sin cada"].values()) >= c.sube / 2}
     return [n for n, pasa in pide.items() if not pasa]
 
 
@@ -172,7 +188,7 @@ def _casos(salen: Sequence[Cuenta], nombres: Sequence[str]) -> dict[str, int]:
 
 def lo_que_se_veria(alimentos: dict[str, Alimento], cal: Calendario, corre: Sequence[int] = range(26, 180, 11)) -> dict:
     """Con los precios corridos medio año o más no hay nada que encontrar: lo que sale es el ruido. Da anchos, casos y nunca una cifra de verdad."""
-    salen = [cuenta([_corrido(a, k) for a in alimentos.values()], cal) for k in corre]
+    salen = [cuenta([_corrido(a, k) for a in alimentos.values()], cal, np.zeros(len(cal.mes), bool)) for k in corre]
     cifras, varios = [ancha(c.simples, c.cal) for c in salen], con_los_que_hay(list(alimentos.values()), cal)
     return {"fuerza de lunes y martes": {n: round(fuerza(a, cal)) for n, a in zip(alimentos, varios)}, "semanas": int(np.median([len(c.cal.mes) for c in salen])), "casos": _casos(salen, [*alimentos]),
             "medio rango": _medio(cifras), "lo que se aparta de cero": round(float(np.std([c.sube for c in cifras])), 2), "medio rango, lunes y martes": _medio([ancha(c.lunes, c.cal) for c in salen]),
@@ -188,7 +204,7 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["antes"]:
         print(json.dumps({n: lo_que_se_veria(g, cal) for n, g in grupos.items()}, ensure_ascii=False, indent=1))
         return 0
-    salen = {n: resume(g, cal) for n, g in grupos.items()}
+    salen = {n: resume(g, cal, semanas_paradas()) for n, g in grupos.items()}
     print(json.dumps(_plano({"las verduras": las_verduras(salen["las verduras"]), "los cinco, lo que no pasa": los_cinco(salen["los cinco"]), **{f"{n}, todo": r for n, r in salen.items()}}), ensure_ascii=False, indent=1))
     return 0
 
