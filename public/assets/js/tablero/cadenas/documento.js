@@ -10,7 +10,7 @@ export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'preci
 /** Los cortes de la validación, fijados antes de probar ningún modelo (docs/tablero/cadenas/contrato.md). De todo el examen junto, la banda del
  *  80 % contiene de 75 a 85 de cada 100 valores reales; de un alimento solo, de 70 a 90; en las semanas de crisis, 65 o más. */
 export const JUNTO = [75, 85], SOLO = [70, 90], CRISIS = 65, MEJORA = 5, ORIGENES = 104, NIVELES = 5;
-/** En la emergencia de ahora un modelo no se aprueba, pero se frena si falla 25 % más que la referencia. Y un pronóstico de hace más de dos semanas ya no lo es. */
+/** En la emergencia de ahora un modelo no se aprueba, pero se frena si falla 25 % más que la referencia. Y la temperatura de hace más de dos semanas no es la de ahora. */
 export const FRENO = -25, VIEJO = 14;
 /** Del 29 de noviembre al 23 de enero la simple de toneladas contiene 64 de cada 100 valores todos los años: de una época que se conoce de antemano no hay
  *  disculpa. Y los rangos que se pueden dibujar: el que no pasó su prueba no se dibuja. */
@@ -219,9 +219,9 @@ function publicable(p, doc, donde) {
   exige(conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
 }
 function pronostico(p, nodos, doc) {
-  const donde = `el pronóstico de «${p.nodo}»`, viejo = dias(p.corte, doc.datosHasta);
+  const donde = `el pronóstico de «${p.nodo}»`;
   exige(nodos.has(p.nodo) && esFecha(p.corte) && p.modelo && Object.hasOwn(GANA, p.clase), 'K7', `${donde} no dice de qué, desde cuándo o con qué modelo`);
-  exige(viejo >= 0 && viejo <= VIEJO, 'K7', `${donde} se hizo con datos hasta el ${p.corte}, y los de la página llegan al ${doc.datosHasta}`);
+  exige(p.corte <= doc.datosHasta && p.semanas?.at(-1)?.fecha > doc.datosHasta, 'K7', `${donde} se hizo con datos hasta el ${p.corte}, y los de la página llegan al ${doc.datosHasta}`);
   exige(p.acierto && ['origenes', 'mejora', 'li95', 'ls95', 'cobertura80'].every((k) => num(p.acierto[k])), 'K7', `${donde} no dice cuánto acertó`);
   semanas(p, donde);
   exige(p.publicable === false ? Boolean(p.motivo) : p.publicable === true, 'K7', `${donde} no dice si se puede publicar, o por qué no`);
@@ -343,11 +343,17 @@ const esSitio = (x, limite) => conSitio(x) && ESTADOS.includes(x.estado) && type
 const esCosecha = (c) => conSitio(c) && MES.test(c.siembra) && MES.test(c.cosecha) && c.siembra < c.cosecha && esPerdida(c) && typeof c.completa === 'boolean';
 const conEstudio = (l) => l.alimento && l.etapa && l.quePasa && l.estudio?.cita && enlaceWeb(l.estudio.url);
 const deEstosDias = (l, doc) => l.fuente?.institucion && esFecha(l.hasta) && l.hasta <= enLima(doc.generado) && dias(l.hasta, doc.datosHasta) <= VIEJO;
+/** ``semanas26``: los domingos de atrás, seguidos, hasta ``hasta``. En cada uno, ``serie`` y ``usuales`` son lo que ``valor`` y ``usual`` decían ese día: el último es el de hoy.
+ *  Una semana que no se pudo leer viene en blanco. Un documento de antes de que existieran no las trae. */
+const sonDomingos = (d, hasta) => d.at(-1) === hasta && d.every((f, i) => i === 0 || dias(d[i - 1], f) === 7);
+const esHistoria = (x, n) => [x.serie, x.usuales].every((s) => s?.length === n) && x.usuales.every(num) && x.serie.every((v) => v === null || num(v)) && x.serie.at(-1) === x.valor && x.usuales.at(-1) === x.usual;
+const conHistoria = ({ semanas26: d, lugares, hasta }) => d === undefined || (lugares.length === 0 ? d.length === 0 : sonDomingos(d, hasta) && lugares.every((x) => esHistoria(x, d.length)));
 function limite(l, doc) {
   const donde = `el límite «${l.regla}»`;
   exige(conEstudio(l), 'K13', `${donde} no dice de qué alimento, en qué etapa, qué pasa o de qué estudio sale`);
   exige(l.lugares.every((x) => esSitio(x, l.limite)) && unicos(l.lugares.map((x) => x.lugar)), 'K13', `${donde} trae un lugar repetido, sin nombre o que dice pasarlo y no lo pasa`);
   exige(l.lugares.length === 0 || deEstosDias(l, doc), 'K13', `${donde} no dice de quién es la temperatura, o es de hace más de dos semanas`);
+  exige(conHistoria(l), 'K13', `${donde}: las semanas de atrás no son seguidas, o la última no es la de hoy`);
   exige(l.pierde === null ? l.cosechas.length === 0 : esPerdida(l.pierde) && l.pierde.por, 'K13', `${donde} trae cosechas sin una pérdida que se sostenga, o su rango en desorden`);
   exige(l.cosechas.every(esCosecha), 'K13', `${donde} trae una cosecha sin su lugar, sus meses o su rango en orden`);
 }

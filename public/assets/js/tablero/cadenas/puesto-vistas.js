@@ -4,40 +4,38 @@ import { html } from '../../lib/dom.js';
 import { soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta } from '../tiempo.js';
 import { delDia, SD } from './origen-dice.js';
-import { conSigno } from './puesto-dice.js';
+import { conSigno, enPalabras } from './puesto-dice.js';
 import { aperturas, hasta } from './puesto-modelo.js';
 
 const MS = (f) => Date.parse(f), n1 = (v) => v.toFixed(1), oculto = (x) => html`<span class="visually-hidden">${x}</span>`;
 
 // --- El tubo --------------------------------------------------------------------------------------------------------------
 
-/** Un tramo de tubo de ``x0`` a ``x1``, con medio grosor ``a`` al entrar y ``b`` al salir. */
+/** Un tramo de ``x0`` a ``x1``, del cero a lo que cambió: ``a`` al entrar y ``b`` al salir. Lo que subió va hacia arriba y lo que bajó, hacia abajo. */
 function tramo(x0, x1, a, b) {
   const m = n1((x0 + x1) / 2);
-  return `M${x0} ${n1(-a)}C${m} ${n1(-a)} ${m} ${n1(-b)} ${x1} ${n1(-b)}L${x1} ${n1(b)}C${m} ${n1(b)} ${m} ${n1(a)} ${x0} ${n1(a)}Z`;
+  return `M${x0} 0V${n1(-a)}C${m} ${n1(-a)} ${m} ${n1(-b)} ${x1} ${n1(-b)}V0Z`;
 }
 const que = (v) => (v < 0 ? 'pue-baja' : 'pue-sube');
-/** Las dos puntas con el mismo sentido son un solo tubo. Si una subió y la otra bajó, se cierra al medio y cambia de color: no es la misma corriente. Sin dato en
- *  una, una línea de puntos: un tubo que se cierra se leería como que ahí no cambió. */
+/** Las dos puntas con el mismo sentido son un solo tubo. Si una subió y la otra bajó, pasa por el cero al medio y cambia de color. Sin dato en una, una línea de
+ *  puntos: un tubo que se cierra se leería como que ahí no cambió. */
 export function partes({ mayor, puesto }, k) {
   if (mayor === null || puesto === null) return [{ clase: 'pue-hueco', d: 'M0 0H100' }];
-  const a = (Math.abs(mayor) * k) / 2, b = (Math.abs(puesto) * k) / 2;
-  if (mayor * puesto >= 0) return [{ clase: que(mayor || puesto), d: tramo(0, 100, a, b) }];
-  return [{ clase: que(mayor), d: tramo(0, 50, a, 0) }, { clase: que(puesto), d: tramo(50, 100, 0, b) }];
+  if (mayor * puesto >= 0) return [{ clase: que(mayor || puesto), d: tramo(0, 100, mayor * k, puesto * k) }];
+  return [{ clase: que(mayor), d: tramo(0, 50, mayor * k, 0) }, { clase: que(puesto), d: tramo(50, 100, 0, puesto * k) }];
 }
-/** El tubo lleno, con su vidrio y el brillo de arriba. ``x``: lo que cambió cada punta. */
-function tubo(x, k, alto) {
-  const son = partes(x, k), h = (v) => Math.max(5, (Math.abs(v) * k) / 2 + 3);
-  const aro = (donde, v) => v === null ? '' : html`<svg x="${donde}" overflow="visible"><rect class="pue-aro" x="-3" width="6" rx="2" y="${n1(alto / 2 - h(v))}" height="${n1(2 * h(v))}"/></svg>`;
-  return html`<svg class="pue-tubo" height="${alto}" aria-hidden="true"><svg viewBox="0 ${-alto / 2} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none">${son.map((s) => html`<path class="${s.clase}" d="${s.d}"/>`)}<path class="pue-eje" d="M0 0H100"/></svg>${aro('0%', x.mayor)}${aro('100%', x.puesto)}</svg>`;
+/** El tubo lleno, con sus dos anillos y su cero. ``x``: lo que cambió cada punta; ``cero``: a qué altura de la fila va el cero. */
+function tubo(x, k, alto, cero) {
+  const son = partes(x, k), aro = (donde, v) => (v === null ? '' : html`<svg x="${donde}" overflow="visible"><rect class="pue-aro" x="-3" width="6" rx="2" y="${n1(cero - Math.max(0, v * k) - 3)}" height="${n1(Math.abs(v * k) + 6)}"/></svg>`);
+  return html`<svg class="pue-tubo" height="${alto}" aria-hidden="true"><svg viewBox="0 ${n1(-cero)} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-eje" d="M0 0H100"/>${son.map((s) => html`<path class="${s.clase}" d="${s.d}"/>`)}</svg>${aro('0%', x.mayor)}${aro('100%', x.puesto)}</svg>`;
 }
 
 // --- Lo que viene ---------------------------------------------------------------------------------------------------------
 
-/** La franja sale del precio de hoy y se abre hasta la última semana. ``abre``: de 0 a 1, cuánto va abierta. */
+/** La franja sale de donde quedó el precio en el puesto y se abre hasta la última semana, en la misma escala del tubo. ``abre``: de 0 a 1, cuánto va abierta. */
 export function franja(a, k, abre = 1) {
-  const l = aperturas(a), de = MS(a.r.fecha), fin = MS(l.at(-1).fecha), en = (s, v) => `${n1((100 * (MS(s.fecha) - de)) / (fin - de))} ${n1(-v * k * abre)}`;
-  return { banda: `M0 0L${l.map((s) => en(s, s.arriba)).join('L')}L${[...l].reverse().map((s) => en(s, s.abajo)).join('L')}Z`, medio: `M0 0L${l.map((s) => en(s, s.medio)).join('L')}`, fin: l.at(-1) };
+  const l = aperturas(a), de = MS(a.r.fecha), fin = MS(l.at(-1).fecha), va = a.cambiopuesto, en = (s, v) => `${n1((100 * (MS(s.fecha) - de)) / (fin - de))} ${n1(-(va + v * abre) * k)}`, sale = `M0 ${n1(-va * k)}L`;
+  return { banda: `${sale}${l.map((s) => en(s, s.arriba)).join('L')}L${[...l].reverse().map((s) => en(s, s.abajo)).join('L')}Z`, medio: `${sale}${l.map((s) => en(s, s.medio)).join('L')}`, fin: l.at(-1) };
 }
 /** Dónde va el precio de cada punta de la franja: a su altura, sin pisarse y sin salirse de su fila. */
 const LETRA = 15;
@@ -46,31 +44,34 @@ export function puntas(arriba, abajo, alto) {
   return [medio - lejos, medio + lejos];
 }
 /** Mientras se miran los días de antes, la franja no está: sale del precio de hoy. Las puntas van en soles solo si el rango es de la misma variedad que el precio. */
-function abanico(a, k, alto, abre) {
-  if (!abre || !a.pronostico) return html`<span class="pue-viene"></span>`;
-  const f = franja(a, k, abre), y = puntas(alto / 2 - f.fin.arriba * k, alto / 2 - f.fin.abajo * k, alto), mismo = a.r.indice === a.r.valor;
+function abanico(a, k, alto, cero, abre) {
+  if (!abre || !a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene"></span>`;
+  const f = franja(a, k, abre), en = (v) => cero - (a.cambiopuesto + v) * k, y = puntas(en(f.fin.arriba), en(f.fin.abajo), alto), mismo = a.r.indice === a.r.valor;
   const punta = (v, en) => html`<text x="100%" dx="6" y="${n1(en)}" dy="0.35em">${soles(a.r.valor + v)}</text>`;
-  return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${-alto / 2} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
+  return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${n1(-cero)} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
 }
 
 // --- Las filas ------------------------------------------------------------------------------------------------------------
 
 /** El toldo de un puesto: dice qué punta es esa sin leer. */
 const TOLDO = html`<svg class="pue-toldo" viewBox="0 0 24 22" aria-hidden="true"><path class="pue-caja" d="M3.5 8V21H20.5V8"/><path class="pue-tela" d="M1 1H23V8A2.75 2.75 0 0 1 17.5 8A2.75 2.75 0 0 1 12 8A2.75 2.75 0 0 1 6.5 8A2.75 2.75 0 0 1 1 8Z"/><path class="pue-raya" d="M6.5 1V8A2.75 2.75 0 0 0 12 8V1ZM17.5 1V8A2.75 2.75 0 0 0 23 8V1Z"/></svg>`;
+/** «bajó 2,40», y debajo «sigue en 93 % más que lo usual»: con el signo solo, bajar y seguir caro se leía como un error. */
+const cambioEn = (v) => (v === null ? '' : html` <i>${enPalabras(v)}</i>`);
+const sigue = (veces, v) => (v < 0 && /más|veces/.test(veces) ? `sigue en ${veces}` : veces);
 /** ``m``: el momento. ``fecha``: la de la visita que se lee; ``dibujo(a)``: lo que cambió cada punta, que entre visitas va por el medio. */
-function fila(a, m, k, alto) {
-  const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? delDia(a.nodo) : '', cambio = x.puesto === null ? '' : html` <i>${conSigno(x.puesto)}</i>`;
-  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambio}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, precio === null ? 0 : m.abre) : ''}</button></li>`;
+function fila(a, m, { k, alto, cero }) {
+  const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? sigue(delDia(a.nodo), x.puesto) : '';
+  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto, cero)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambioEn(x.puesto)}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, cero, precio === null ? 0 : m.abre) : ''}</button></li>`;
 }
 /** ``p``: lo que preparó puesto-modelo.js. ``e``: la escala. */
-export function filas(p, m, { k, altos }) {
+export function filas(p, m, { k, altos, ceros }) {
   const fin = p.l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha, desde = p.l[0].desde;
-  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b>Al por mayor</b>, desde el ${fechaCorta(desde)}</span><b>En el puesto</b>${m.viene ? html`<span>${fin ? `hasta el ${fechaCorta(fin)}` : ''}</span>` : ''}</div>
-    <ul>${p.l.map((a, i) => fila(a, m, k, altos[i]))}</ul></div>`;
+  return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b>Cambió al por mayor,</b> S/ por kilo, desde el ${fechaCorta(desde)}</span><b>En el puesto<span class="pue-largo">: precio y cambio</span></b>${m.viene ? html`<span>${fin ? `hasta el ${fechaCorta(fin)}` : ''}</span>` : ''}</div>
+    <ul>${p.l.map((a, i) => fila(a, m, { k, alto: altos[i], cero: ceros[i] }))}</ul></div>`;
 }
 /** De cada 10, las veces que el precio en el puesto cae en su franja. */
 export const VECES = '7 u 8';
-export const clave = (viene) => html`<p class="cad-clave" data-desde="1"><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span><span data-desde="2">Más grueso, cambió más: a la izquierda, al por mayor; a la derecha, en el puesto.</span>${viene ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo que viene, ${VECES} de cada 10 veces</span>` : ''}</p>`;
+export const clave = (viene) => html`<p class="cad-clave" data-desde="1"><span><i class="pue-c-sube"></i>subió</span><span><i class="pue-c-baja"></i>bajó</span><span data-desde="2">Cuánto cambió el kilo: a la izquierda, al por mayor; a la derecha, en el puesto.</span>${viene ? html`<span data-desde="2"><i class="pue-c-viene"></i>lo que viene, ${VECES} de cada 10 veces</span>` : ''}</p>`;
 
 // --- Las dos líneas del elegido -------------------------------------------------------------------------------------------
 

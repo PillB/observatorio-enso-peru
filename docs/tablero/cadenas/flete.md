@@ -50,7 +50,7 @@ Se buscó un flete que publique el Estado, por ruta y al día. No hay. Buscado e
 
 | Fuente | Qué da | Por qué no sirve |
 |---|---|---|
-| INEI, índice unificado 32, flete terrestre, de los precios de la construcción | Un índice al mes, en 13 áreas | No da soles ni ruta. Lo declaran cada trimestre empresas de Lima y Callao ([RJ 025-2023](https://busquedas.elperuano.pe/dispositivo/NL/2147274-1)): de marzo a mayo de 2026 salió **el mismo número** en las 13 áreas. Un corte de diciembre se vería en febrero. Y El Peruano le pide a un programa que pruebe que es una persona |
+| INEI, índice unificado 32, flete terrestre, de los precios de la construcción | Un índice al mes, en 13 áreas | No da soles ni ruta. Lo declaran cada trimestre empresas de Lima y Callao ([RJ 025-2023](https://busquedas.elperuano.pe/dispositivo/NL/2147274-1)): de marzo a mayo de 2026 salió **el mismo número** en las 13 áreas. Lo de fines de diciembre se vería recién pasado el 15 de enero. Y El Peruano le pide a un programa que pruebe que es una persona |
 | MTC, valores referenciales (DS 020-2021, DS 022-2025) | Soles por tonelada, por ruta | Cambia una vez al año o menos, y es un piso para el impuesto, no lo que se cobra |
 | MTC, Observatorio de Transporte Terrestre (DS 020-2025) | Publicaría los fletes | Está en marcha por etapas. No se encontró ninguna cifra ni la fecha de la primera |
 | OSITRAN | Tránsito y peajes | No se encontró ningún flete. Sus boletines no se pudieron abrir para confirmarlo |

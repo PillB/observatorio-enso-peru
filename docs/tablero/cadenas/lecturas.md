@@ -62,10 +62,37 @@ cómo se hizo»).
 * **Lo que falta pasar no avisa de lo que viene.** La diferencia entre lo que subió el mayorista y lo que subió el puesto explica cerca de 1 % de lo que hace el
   puesto en las tres semanas siguientes. Es una cuenta exploratoria del diseño, no un resultado firmado.
 * **Los dos precios no se restan.** No son de la misma variedad ni de los mismos días, y la diferencia no es la ganancia de nadie.
-* **El tubo** es tan grueso en cada punta como cambió ahí el kilo, en soles y desde la primera de las visitas que se miran. Cada punta cambia en su propia fecha: nada viaja de una
-  a la otra, porque lo medido dice que van juntas y no que una empuje a la otra. Un tubo a medio llenar se descartó: se leía «falta que llegue».
+* **El tubo** sale de una línea que es el precio de la primera visita que se mira: lo que subió va hacia arriba y lo que bajó, hacia abajo, en soles y con la misma escala en los
+  cinco. Cada punta cambia en su propia fecha: nada viaja de una a la otra, porque lo medido dice que van juntas y no que una empuje a la otra. Una banda centrada, tan gruesa como
+  el cambio, se descartó: seis de seis lectores la tomaron por la cantidad de alimento. Un tubo a medio llenar, también: se leía «falta que llegue».
+* **La frase del promedio («cuando el mayorista cambia S/ 1…») va en la ventana de la tabla.** Junto a un alimento se leía como lo que le va a pasar. En los 28 casos desde 2019 en que el
+  tomate estaba como a fines de 2026 (10 % o más arriba al por mayor y menos de un tercio de eso en el puesto), la semana siguiente el puesto subió más de 5 céntimos en 17 y 50 o
+  más en 3; el caso del medio fue +0,08. Es una cuenta exploratoria.
+* **«Sigue en 93 % más que lo usual».** Lo que bajó y está caro lleva las dos cosas: con el signo solo se leía como un error.
 * **El orden** es por lo que cambió en el puesto, del que más subió al que más bajó. El nivel del precio al por mayor no sale en la fila: al lado del precio del puesto invita a
   restarlos.
 * **Un precio vale siete días** para esa vista. Más viejo, ese día es «s/d», o va con su fecha si es el último que hay.
 * **El abanico de lo que viene** se abre desde el precio de hoy en el puesto, con la misma escala del tubo, y solo en la última visita. Ahí la franja dice «7 u 8 de cada 10 veces»;
   al por mayor, «8 de cada 10» (Validación). De los alimentos sin pronóstico su casilla queda en blanco.
+* **Si la fuente calla**, el último pronóstico sigue mientras hable de días que no han pasado, y dice «Sale de los precios hasta el…» cuando esos precios ya vencieron (`maxDias`).
+  En la tira de las semanas va en su fecha: si llegaron semanas nuevas, quedan encima de la franja y se ve por dónde iba el precio. Con su última semana pasada, desaparece.
+
+## En la chacra
+
+Sale de `limites` ([contrato.md](contrato.md), K13; [cultivos.md](cultivos.md)). Si el documento no lo trae, la vista no se ofrece.
+
+* **Nada dice que por el calor llegue menos a Lima ni que cueste más.** Eso no se sabe. La vista va primera en el menú porque la chacra va antes que el camión, no porque mande. En
+  «De dónde llega», el calor es un renglón de «Mientras tanto», lejos de los tubos: lo que iba junto a un tubo se leía como la causa de lo que no llegó.
+* **Un alimento a la vez**, y de los que trae la ruta. El maíz choclo y el camote tienen límite en el documento y no salen: no tienen ruta.
+* **Qué regla se muestra.** La que se ve en una cosecha (la papa de la costa); si no, la que se está pasando con el cultivo en esa etapa; si no, la de la etapa de ahora. Las demás
+  van en «La tabla y los estudios», con su estudio.
+* **El titular** es del lugar que más se pasa entre los que en un año normal no lo pasan. Si todos lo pasan cada año, el que más. Las filas sí van de más a menos.
+* **Naranja claro**: lo que también se pasa en un año normal. Sullana pasa los 22 °C de la cebolla casi todo el año y ahí se siembra igual: el límite es donde un estudio empieza a
+  ver daño, no donde la planta muere.
+* **Gris claro**: menos de 2 % de la siembra del año está en la etapa que ese calor daña. Ahí el calor no cuenta, ni para el titular ni para el mapa.
+* **Más cerca de 0,9 °C del límite** no se dice que lo pasa: es lo que yerra la temperatura estimada de una semana.
+* **Cuánto rinde** va solo en la papa, por hectárea y «según estudios»: es la única regla cuya pérdida se sostuvo en el Perú. El rango es el del estudio contra lo usual de esos
+  meses. Con noches más calientes que las de cualquier estudio (21,7 °C) no hay peor caso, y se dice «al menos».
+* **Los meses de la papa** son los de la cosecha, y su temperatura, la de las noches en que formó los tubérculos. La altura es qué parte de lo sembrado en la campaña se cosecha ese
+  mes en la región del lugar que se mira.
+* **`cuidado` y `confianza` no salen**: son notas del trabajo. Están en [cultivos.md](cultivos.md).

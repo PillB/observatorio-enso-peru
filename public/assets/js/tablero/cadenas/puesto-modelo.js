@@ -43,20 +43,20 @@ export function entre(a, fechas, k) {
 // --- El grosor ------------------------------------------------------------------------------------------------------------
 
 /** Cuánto más lejos llega la franja de lo que viene, hacia arriba y hacia abajo, desde el último precio. */
-export const aperturas = ({ pronostico: p, r }) => (p ? p.semanas.map((s) => ({ fecha: s.fecha, abajo: s.p10 - r.indice, medio: s.p50 - r.indice, arriba: s.p90 - r.indice })) : []);
+export const aperturas = ({ pronostico: p, r }) => (p ? p.semanas.filter((s) => s.fecha > r.fecha).map((s) => ({ fecha: s.fecha, abajo: s.p10 - r.indice, medio: s.p50 - r.indice, arriba: s.p90 - r.indice })) : []);
 const abs = (v) => Math.abs(v ?? 0);
-/** Lo más ancho que llega a estar un tubo, en cualquier visita, y lo que abre su franja. En soles. */
+/** Lo más alto y lo más bajo que llega a estar un alimento contra su cero, en cualquier visita y con lo que viene. En soles. */
 function lugarDe(a, fechas) {
-  const tubo = Math.max(...fechas.map((f) => enDia(a, f)).flatMap((x) => [abs(x.mayor), abs(x.puesto)])), f = aperturas(a);
-  return { tubo, abre: 2 * Math.max(0, ...f.flatMap((s) => [abs(s.abajo), abs(s.arriba)])) };
+  const v = [0, ...fechas.map((f) => enDia(a, f)).flatMap((x) => [x.mayor ?? 0, x.puesto ?? 0])], con = [...v, ...aperturas(a).flatMap((s) => [a.cambiopuesto + s.abajo, a.cambiopuesto + s.arriba])];
+  return { tubo: Math.max(...v) - Math.min(...v), sube: Math.max(...con), baja: Math.min(...con) };
 }
 /** Un sol mide lo mismo en todos los tubos y en todas las franjas. ``cabe``: los píxeles para las filas juntas; ``fila``: lo mínimo de una; ``grueso``: lo
- *  máximo de un tubo. Devuelve los píxeles de un sol y el alto de cada fila, que no cambian con los días. */
+ *  máximo de un tubo. Devuelve los píxeles de un sol, el alto de cada fila y a qué altura va su cero, que no cambian con los días. */
 export function escala({ l, fechas }, { cabe, fila, grueso }) {
-  const son = l.map((a) => lugarDe(a, fechas)), altos = (k) => son.map((x) => Math.max(fila, Math.ceil(k * Math.max(x.tubo, x.abre)) + 10)), suma = (v) => v.reduce((s, x) => s + x, 0);
+  const son = l.map((a) => lugarDe(a, fechas)), altos = (k) => son.map((x) => Math.max(fila, Math.ceil(k * (x.sube - x.baja)) + 10)), suma = (v) => v.reduce((s, x) => s + x, 0);
   let k = grueso / Math.max(0.5, ...son.map((x) => x.tubo));
   while (suma(altos(k)) > Math.max(cabe, fila * l.length + 40) && k > 1) k *= 0.95;
-  return { k, altos: altos(k) };
+  return { k, altos: altos(k), ceros: altos(k).map((alto, i) => (alto + k * (son[i].sube + son[i].baja)) / 2) };
 }
 
 // --- La noticia -----------------------------------------------------------------------------------------------------------

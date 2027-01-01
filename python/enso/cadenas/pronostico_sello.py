@@ -5,11 +5,12 @@ se publicó, porque de ahí salen los casos que le faltan. Con eso van la hora, 
 
 * en Lima todavía no es ese lunes, o ya pasó el martes: los precios del lunes ya se conocen aunque el archivo no los traiga;
 * los datos ya traen un día de esa semana;
-* lo último que se sabe de un alimento es de antes de la semana que terminó: la fuente viene atrasada;
+* falta un archivo o una biblioteca, o un archivo está roto: se intenta otra vez en la ronda que sigue, hasta las seis de la tarde del lunes;
 * el código tiene cambios sin guardar.
 
-Si una pregunta no puede responder, se niega entero, para intentarlo otra vez con la fuente al día. Desde las seis de la tarde del lunes ya no espera: sella las
-que sí pueden, y el sello dice en ``calla`` por qué falta la otra.
+Si una pregunta no puede responder con los datos que hay, sella las otras sin esperar y dice en ``calla`` por qué falta: un precio que llegue durante el lunes ya no
+cuenta para ese lunes. Pasó en enero de 2023, 2025 y 2026: hasta la tercera semana casi no hubo precios de los puestos. En la pantalla sigue una semana más lo que se
+dijo de ella el lunes anterior, si su firma es la misma.
 
 La hora la escribe esta máquina y no prueba nada: lo que la prueba es subir el archivo ese mismo día a GitHub, que guarda cuándo llegó.
 
@@ -18,7 +19,7 @@ toman de una misma edición y se compara cuánto cambió.
 
 Uso, desde ``python/``, con los archivos del SIEA recién leídos::
 
-    python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 2027-01-04
+    python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 2027-01-04 [firma.json]
 
 Termina con 0 si selló, 3 si ese lunes ya tenía sello (la pantalla sale del que está) y 4 si se negó, con el motivo. Cualquier otro número es una falla.
 """
@@ -32,7 +33,7 @@ import subprocess
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable, Iterable, NamedTuple, TypeVar
+from typing import Callable, Iterable, NamedTuple, Optional, TypeVar
 
 import numpy as np
 
@@ -40,11 +41,15 @@ from .pronostico_banco import Corrida
 from .pronostico_cuestiones import CUESTIONES, corridas, tabla
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lunes_de
-from .pronostico_publica import arma, examenes, partida, prueba_de, reglas_de
+from .pronostico_publica import NODO, arma, examenes, firmas_de, partida, prueba_de, reglas_de
 
 #: Las reglas que se sellan, se publiquen o no. En cada pregunta va la que repite lo último: sin ella no se sabría si las otras ganan algo.
 REGLAS = {"precio-mayor": ("ultimo-dia+corrige", "reciente+corrige"), "ingreso": ("ultimo", "arima"),
-          "precio-consumidor": ("ultimo-dia+corrige", "reciente+corrige", "junta+corrige", "brecha+corrige", "brecha-sin-mayorista+corrige")}
+          "precio-consumidor": ("ultimo-dia+corrige", "reciente+corrige", "junta+corrige", "junta-sin-mayorista+corrige", "brecha+corrige",
+                                "brecha-sin-mayorista+corrige")}
+#: Por qué una pregunta puede no responder. Leer un archivo roto o que falta, y lo que falta instalar, se arreglan en unas horas. Lo demás, con los mismos datos, no.
+DE_AQUI = (ImportError, OSError)
+NO_PUDO = (DatosNoSirven, *DE_AQUI)
 #: Cómo termina el programa. El 1 y el 2 quedan para una falla del código y para quien lo llamó mal.
 SELLADO, YA_SELLADO, SE_NIEGA = 0, 3, 4
 #: El SIEA publica el precio de un día al día siguiente, por la tarde: el martes es lo más tarde que todavía se puede no saber el del lunes.
@@ -122,6 +127,10 @@ def _de_una_regla(c: Corrida, vista: Vista, regla: str) -> list[dict]:
     return salen
 
 
+#: Por pregunta, la firma de la validación. ``None``: las primeras, que vienen con el código.
+Firmas = Optional[dict[str, dict]]
+
+
 class Semana(NamedTuple):
     """Lo que un lunes responde cada regla de una pregunta, y lo que va a la pantalla."""
 
@@ -129,26 +138,26 @@ class Semana(NamedTuple):
     pantalla: list[dict]
 
 
-def nombres_de(grupo: str, lunes: date) -> list[str]:
-    return [*dict.fromkeys([*REGLAS[grupo], *reglas_de(prueba_de(grupo, lunes))])]
+def nombres_de(grupo: str, lunes: date, firmas: Firmas = None) -> list[str]:
+    return [*dict.fromkeys([*REGLAS[grupo], *reglas_de(prueba_de(grupo, lunes, firmas))])]
 
 
-def responde(t: Tabla, grupo: str, c: Corrida) -> Semana:
-    """El último lunes de la corrida."""
+def responde(t: Tabla, grupo: str, c: Corrida, firmas: Firmas = None) -> Semana:
+    """El último lunes de la corrida. En los precios, cada respuesta lleva cuánto se mueve ese alimento, como en la pantalla: por encima del freno nadie la vio."""
     lunes = c.origenes[-1]
-    vista = t.vista(lunes)
-    return Semana([{"grupo": grupo, **r} for regla in REGLAS[grupo] for r in _de_una_regla(c, vista, regla)],
-                  arma(t, grupo, c, prueba_de(grupo, lunes)))
+    vista, pantalla = t.vista(lunes), arma(t, grupo, c, prueba_de(grupo, lunes, firmas))
+    mueve = [{"movido": p["movido"]} if "movido" in p else {} for p in pantalla]
+    return Semana([{"grupo": grupo, **r, **suyo} for regla in REGLAS[grupo] for r, suyo in zip(_de_una_regla(c, vista, regla), mueve)], pantalla)
 
 
-def por_grupo(grupos: Iterable[str], hace: Callable[[str], T], calla: dict[str, str], todos: bool) -> dict[str, T]:
-    """Con ``todos``, la que no puede responder detiene a las demás. Si no, su motivo queda en ``calla``: también si falta su archivo o su biblioteca."""
+def por_grupo(grupos: Iterable[str], hace: Callable[[str], T], calla: dict[str, str], detienen: tuple[type[Exception], ...]) -> dict[str, T]:
+    """El motivo de la que no puede responder queda en ``calla``. Las fallas de ``detienen`` paran a todas: son las que se pueden arreglar en unas horas."""
     salen = {}
     for grupo in grupos:
         try:
             salen[grupo] = hace(grupo)
-        except (DatosNoSirven, ImportError, OSError) as exc:
-            if todos:
+        except NO_PUDO as exc:
+            if isinstance(exc, detienen):
                 raise DatosNoSirven(f"{grupo} no puede responder. {type(exc).__name__}: {exc}") from exc
             calla[grupo] = f"{type(exc).__name__}: {exc}"
     return salen
@@ -158,19 +167,51 @@ def _huellas(carpeta: Path, grupos: Iterable[str]) -> dict[str, str]:
     return {a: _de_datos(carpeta / a) for a in sorted({a for g in grupos for a in CUESTIONES[g].archivos})}
 
 
-def sella(carpeta: Path, lunes: date, ahora: datetime, commit: str) -> dict:
-    tarde, todos, calla = a_tiempo(lunes, ahora), espera(lunes, ahora), {}
-    tablas = por_grupo(REGLAS, lambda g: tabla(carpeta, g, Uso.PUBLICAR), calla, todos)
+def _firmas(ruta: Optional[Path], lunes: date, calla: dict[str, str], todos: bool) -> Firmas:
+    """Si el archivo está roto se espera, como a una fuente atrasada. Cuando ya no se puede esperar se sella sin firma: los sellos cuentan y nada se publica."""
+    try:
+        return firmas_de(ruta, lunes)
+    except DatosNoSirven as exc:
+        if todos:
+            raise
+        calla["firma"] = str(exc)
+        return dict.fromkeys(NODO)
+
+
+def _sigue(p: dict, prueba: dict) -> bool:
+    return bool(prueba["firma"]) and p["modelo"] in reglas_de(prueba) and p["nodo"].split("-")[1] not in prueba["sinFirma"]
+
+
+def los_de_antes(anterior: Optional[dict], faltan: Iterable[str], lunes: date, firmas: Firmas) -> list[dict]:
+    """Lo que se dijo el lunes pasado de las preguntas que hoy callan: son cuatro semanas, y no hay un precio nuevo que lo cambie. Solo el lunes siguiente, y solo si
+    hoy vale la misma firma con el mismo examen."""
+    dijo, examen = (anterior or {}).get("pantalla", {"pronosticos": [], "examen": {}}), examenes(lunes, firmas)
+    pruebas = {NODO[g][0]: prueba_de(g, lunes, firmas) for g in faltan if g in NODO and examen[NODO[g][0]] == dijo["examen"].get(NODO[g][0])}
+    corte = (lunes - timedelta(days=8)).isoformat()
+    return [p for p in dijo["pronosticos"] if p["corte"] == corte and (suya := pruebas.get(p["nodo"].split("-")[0])) and _sigue(p, suya)]
+
+
+def _semanas(carpeta: Path, lunes: date, firmas: Firmas, calla: dict[str, str], todos: bool) -> tuple[list[str], list[Semana]]:
+    """De qué preguntas se leyeron los datos, y lo que respondió cada una que puede."""
+    tablas = por_grupo(REGLAS, lambda g: tabla(carpeta, g, Uso.PUBLICAR), calla, NO_PUDO if todos else ())
     for t in tablas.values():
         sin_empezar(lunes, t)
-    semanas = por_grupo(tablas, lambda g: responde(tablas[g], g, corridas(tablas[g], g, lunes, nombres_de(g, lunes), procesos=4)), calla, todos).values()
-    if not semanas:
+    salen = por_grupo(tablas, lambda g: responde(tablas[g], g, corridas(tablas[g], g, lunes, nombres_de(g, lunes, firmas), procesos=4), firmas), calla,
+                      DE_AQUI if todos else ())
+    if not salen:
         raise DatosNoSirven(f"ninguna pregunta puede responder: {calla}")
+    return [*tablas], [*salen.values()]
+
+
+def sella(carpeta: Path, lunes: date, ahora: datetime, commit: str, firma: Optional[Path] = None, anterior: Optional[dict] = None) -> dict:
+    tarde, todos, calla = a_tiempo(lunes, ahora), espera(lunes, ahora), {}
+    firmas = _firmas(firma, lunes, calla, todos)
+    leidas, semanas = _semanas(carpeta, lunes, firmas, calla, todos)
     pantalla = [p for s in semanas for p in s.pantalla]
     sello = {"lunes": lunes.isoformat(), "hecho": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "tarde": tarde, "commit": commit,
-             "datos": _huellas(carpeta, tablas), "respuestas": [r for s in semanas for r in s.respuestas],
+             "datos": _huellas(carpeta, leidas), "respuestas": [r for s in semanas for r in s.respuestas],
              "calla": calla, "publicados": {p["nodo"]: p["modelo"] if p["publicable"] else None for p in pantalla},
-             "pantalla": {"pronosticos": pantalla, "examen": examenes(lunes)}}
+             "pantalla": {"pronosticos": [*pantalla, *los_de_antes(anterior, calla, lunes, firmas)], "examen": examenes(lunes, firmas)}}
     return {**sello, "huella": _firme(sello)}
 
 
@@ -190,32 +231,41 @@ def _guarda(ruta: Path, sello: dict) -> None:
         f.write(json.dumps(sello, ensure_ascii=False, indent=1) + "\n")
 
 
-def deja(carpeta: Path, ruta: Path, salida: Path, lunes: date) -> tuple[dict, bool]:
+def _el_anterior(ruta: Path) -> Optional[dict]:
+    """El sello del lunes pasado. Si falta o está roto, el de hoy sale igual: solo sirve para lo que sigue en la pantalla."""
+    try:
+        return el_que_esta(ruta)
+    except (DatosNoSirven, OSError):
+        return None
+
+
+def deja(carpeta: Path, ruta: Path, salida: Path, lunes: date, firma: Optional[Path] = None) -> tuple[dict, bool]:
     """El sello, y si ya estaba. Correrlo dos veces no cambia nada: la segunda vuelve a escribir la pantalla con lo que dice el sello."""
     estaba = ruta.exists()
-    sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, datetime.now(timezone.utc), codigo())
+    anterior = _el_anterior(ruta.with_name(f"{lunes - timedelta(weeks=1)}.json"))
+    sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, datetime.now(timezone.utc), codigo(), firma, anterior)
     if not estaba:
         _guarda(ruta, sello)
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(sello["pantalla"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for grupo, motivo in sello["calla"].items():
-        print(f"::warning::{grupo} no respondió, y el sello lo dice. {motivo}")
+        print(f"::warning::falta {grupo}, y el sello lo dice. {motivo}")
     print(f"{ruta.name} {'ya estaba sellado' if estaba else 'sellado'}, con {len(sello['respuestas'])} respuestas. Huella {sello['huella']}")
     return sello, estaba
 
 
 def en_la_rama(datos: Path, rama: Path, lunes: date) -> None:
-    """Lo que llama la ronda (``ronda.py``). Si no se puede, ``DatosNoSirven`` con el motivo: el pronóstico anterior sigue valiendo."""
-    deja(datos, rama / "sellos" / f"{lunes}.json", rama / "partes" / "pronosticos.json", lunes)
+    """Lo que llama la ronda (``ronda.py``), después de renovar ``firma.json``. Si no se puede, ``DatosNoSirven`` con el motivo: el pronóstico anterior sigue valiendo."""
+    deja(datos, rama / "sellos" / f"{lunes}.json", rama / "partes" / "pronosticos.json", lunes, rama / "firma.json")
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4:
+    if len(argv) not in (4, 5):
         print(__doc__)
         return 2
-    lunes = date.fromisoformat(argv[3])
+    lunes, firma = date.fromisoformat(argv[3]), Path(argv[4]) if argv[4:] else None
     try:
-        _, estaba = deja(Path(argv[0]), Path(argv[1]) / f"{lunes}.json", Path(argv[2]), lunes)
+        _, estaba = deja(Path(argv[0]), Path(argv[1]) / f"{lunes}.json", Path(argv[2]), lunes, firma)
         return YA_SELLADO if estaba else SELLADO
     except (DatosNoSirven, OSError) as exc:
         print(f"::error::No se selló el pronóstico. {exc}")

@@ -321,17 +321,24 @@ def test_sin_el_diesel_no_hay_vuelta_y_la_pagina_sigue(mundo):
     assert "viaje" not in mundo.doc()["caminos"][0]["origenes"][0] and {e["evidencia"] for e in mundo.doc()["enlaces"] if e["de"] == "diesel"} == {"sin-dato"}
 
 
+def _enero(filas):
+    """Las semanas del 4 al 31, cada una igual a la última entera de diciembre."""
+    ultima = [f for f in filas if date(2026, 12, 21) <= f[2] <= date(2026, 12, 27)]
+    return [(s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 6) for s, lugar, dia, v, _ in ultima]
+
+
 def test_si_el_clima_y_el_sello_callan_un_mes_los_precios_siguen_y_lo_caducado_no_sale(mundo):
     """Casi todos los eneros calla alguna fuente. La revisión rechaza el documento entero por un solo pronóstico o una temperatura de hace más de dos semanas."""
     shutil.copyfile(cadenas_refresca.FIRMADAS / "pronosticos.json", mundo.firmadas / "pronosticos.json")
     mundo.corre()
     assert len(mundo.doc()["pronosticos"]) > 9 and mundo.doc()["limites"] == [PAPA]
-    for a, filas in mundo.dice.items():
-        ultima = [f for f in filas if date(2026, 12, 21) <= f[2] <= date(2026, 12, 27)]
-        mundo.dice[a] = [*filas, *((s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 5) for s, lugar, dia, v, _ in ultima)]
-    mundo.marca = "enero"
-    estado, doc = mundo.corre(datetime(2027, 1, 25, 2, tzinfo=timezone.utc)), mundo.doc()
-    assert estado["documento"]["falla"] is None and (doc["datosHasta"], doc["pronosticos"], doc["limites"]) == ("2027-01-17", [], [])
+    mundo.dice = {a: [*filas, *_enero(filas)] for a, filas in mundo.dice.items()}
+    salen = []
+    for dia in (24, 31):
+        mundo.marca = f"{dia} de enero"
+        assert mundo.corre(datetime(2027, 1, dia, 5, tzinfo=timezone.utc))["documento"]["falla"] is None
+        salen.append((mundo.doc()["datosHasta"], len(mundo.doc()["pronosticos"]) > 9, mundo.doc()["limites"]))
+    assert salen == [("2027-01-17", True, []), ("2027-01-24", False, [])], "el 24 de enero cerró la última semana del pronóstico"
 
 
 @pytest.mark.parametrize("falla", [ValueError("x"), RuntimeError("no converge"), ZeroDivisionError("x"), subprocess.TimeoutExpired("node", 60)])

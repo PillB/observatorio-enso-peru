@@ -156,6 +156,15 @@ def cerrada(por_semana: dict[date, Optional[float]], corte: date) -> dict[date, 
     return {s: v for s, v in por_semana.items() if s + timedelta(days=6) <= corte}
 
 
+def entera(por_semana: dict[date, Optional[float]]) -> date:
+    """La última semana de la que se sabe cuánto fue. El lunes en la mañana falta el domingo: abrir ahí la página la dejaba sin una sola cifra."""
+    return max((s for s, v in por_semana.items() if v is not None), default=max(por_semana))
+
+
+def hasta(por_semana: dict[date, Optional[float]], semana: date) -> dict[date, Optional[float]]:
+    return {s: v for s, v in por_semana.items() if s <= semana}
+
+
 def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = TAL_CUAL) -> dict:
     """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice. Un precio dice también lo usual de las semanas que vienen."""
     ultima = max(por_semana)
@@ -249,12 +258,13 @@ def pendientes(clave: str, alimento: str, origen: dict) -> list[dict]:
 
 
 def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[dict]]:
-    """Los nodos, los cambios y los lugares de origen de las toneladas."""
+    """Los nodos, los cambios y los lugares de origen de las toneladas, hasta la última semana entera de cada alimento."""
     m, salidas, nodos, cambios, de_donde = MEDIDAS["abasto"], origenes.lee(carpeta, ALIMENTOS), [], [], []
     leidas, crece = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS], m.lugar), crecimiento.carga(carpeta)
     for clave, alimento in ALIMENTOS.items():
-        serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.serie, m.minimo), corte)
         por_dia = leidas[f"{m.serie}.{clave}"]
+        serie = cerrada(semanas(por_dia, m.serie, m.minimo), corte)
+        serie = hasta(serie, entera(serie))
         nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie, al_tamanio_de_hoy(crece)), "sueltos": sueltos(por_dia, max(serie) + timedelta(days=6), corte)})
         cambios.append(aporte(f"abasto-{clave}", serie))
         de_donde.append(origenes.arma(clave, salidas[clave], serie, crece))
@@ -286,22 +296,23 @@ def _parejas(carpeta: Path, corte: date, lleva: Lleva) -> tuple[dict[str, dict],
     return {f"consumo-{c}": visitas(series["precio"][c], series["consumo"][c], nombre, corte) for c, (_, nombre) in DE_CONSUMO.items()}, cinco
 
 
-def _precios(carpeta: Path, corte: date) -> tuple[list[dict], list[dict]]:
-    """Los del mayorista y los del puesto."""
+def _precios(carpeta: Path, corte: date, enteras: dict[str, date]) -> tuple[list[dict], list[dict]]:
+    """Los del mayorista y los del puesto. ``enteras``: hasta qué semana van las toneladas de cada alimento."""
     lleva = Lleva(inflacion.carga(carpeta).lleva, lambda semana: ", descontada la inflación")
-    de_cada = [_precio(carpeta, corte, cual, lleva) for cual in PRECIOS]
+    de_cada = [_precio(carpeta, corte, cual, lleva, enteras if cual == "precio" else {}) for cual in PRECIOS]
     de_las_visitas, cinco = _parejas(carpeta, corte, lleva)
     nodos = [{**n, "visitas": de_las_visitas[n["id"]]} if n["id"] in de_las_visitas else n for suyos, _ in de_cada for n in suyos]
     return [*nodos, *cinco], [a for _, cambios in de_cada for a in cambios]
 
 
-def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[dict], list[dict]]:
-    """Los nodos y los cambios de un precio, al por mayor o al consumidor, cada uno con el último día de una variedad con nombre."""
+def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva, enteras: dict[str, date]) -> tuple[list[dict], list[dict]]:
+    """Los nodos y los cambios de un precio, al por mayor o al consumidor, cada uno con el último día de una variedad con nombre. Las semanas del mayorista terminan
+    donde terminan las de sus toneladas: van en la misma tira, y lo que costó después lo dice ``reciente``."""
     m, (de_la_semana, variedades), nodos, cambios = MEDIDAS[cual], PRECIOS[cual], [], []
     leidas = dias(carpeta / m.archivo, [f"{m.serie}.{s}" for s in {*de_la_semana.values(), *(v for v, _ in variedades.values())}], m.lugar)
     for clave, alimento in ALIMENTOS.items():
         indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
-        serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
+        serie = hasta(cerrada(semanas(indice, m.serie, m.minimo), corte), enteras.get(clave, corte))
         ultimo = _el_ultimo_dia(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte, m, lleva, max(serie))
         nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), **ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
@@ -312,11 +323,19 @@ def _calor(carpeta: Path, corte: date) -> dict:
     return {**nodo("calor", CALOR, "", calor.hasta(calor.noches(carpeta), corte)), "fuente": calor.FUENTE, "lugar": "valles-de-lima"}
 
 
+def _ultimo_domingo(nodos: list[dict], corte: date) -> str:
+    """El de la última semana de la que se sabe algo, entera o no: con lo que costó ese viernes ya se pronostica."""
+    vistos = [date.fromisoformat(n["reciente"]["fecha"]) for n in nodos if n.get("reciente")]
+    cierran = [d for v in vistos if (d := lunes(v) + timedelta(days=6)) <= corte]
+    return max([n["serie"][-1][0] for n in nodos] + [d.isoformat() for d in cierran])
+
+
 def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
     """``corte``: el último día con datos completos. Lo que sigue no entra."""
-    (abasto, cambios, de_donde), (precio, otros) = _abasto(carpeta, corte), _precios(carpeta, corte)
+    abasto, cambios, de_donde = _abasto(carpeta, corte)
+    precio, otros = _precios(carpeta, corte, {c: lunes(date.fromisoformat(n["serie"][-1][0])) for c, n in zip(ALIMENTOS, abasto, strict=True)})
     return {"schema": ESQUEMA, "demo": False, "examen": None, "generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "datosHasta": max(n["serie"][-1][0] for n in [*abasto, *precio]), "nodos": [_calor(carpeta, corte), *(vacio(i) for i in FALTAN), *abasto, *precio],
+            "datosHasta": _ultimo_domingo([*abasto, *precio], corte), "nodos": [_calor(carpeta, corte), *(vacio(i) for i in FALTAN), *abasto, *precio],
             "enlaces": [e for (c, a), o in zip(ALIMENTOS.items(), de_donde, strict=True) for e in pendientes(c, a, o)], "juntos": [], "origenes": de_donde, "caminos": [],
             "aportes": [a for a in [*cambios, *otros] if a], "pronosticos": [], "respuestas": []}
 
@@ -364,7 +383,7 @@ def contrasta(doc: dict) -> dict:
     return {**doc, "pronosticos": [uno(p) for p in doc["pronosticos"]]}
 
 
-#: Pasados estos días ni un pronóstico ni la temperatura de una semana hablan de hoy: es el ``VIEJO`` de la revisión de la página, que los rechaza.
+#: Pasados estos días la temperatura de una semana no habla de hoy: es el ``VIEJO`` de la revisión de la página, que la rechaza.
 VIEJO = 14
 
 
@@ -373,10 +392,11 @@ def _de_estos_dias(doc: dict, fecha: str) -> bool:
 
 
 def vigente(doc: dict) -> dict:
-    """Sin lo que caducó. Una fuente que calla tres semanas se lleva lo suyo y no la página entera: la revisión rechaza el documento completo por un solo pronóstico viejo."""
-    def sirve(fecha: Optional[str]) -> bool:
-        return fecha is None or _de_estos_dias(doc, fecha)
-    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if sirve(p["corte"])], **({"limites": [x for x in doc["limites"] if sirve(x["hasta"])]} if "limites" in doc else {})}
+    """Sin lo que caducó. Una fuente que calla un mes se lleva lo suyo y no la página entera: la revisión rechaza el documento completo por un solo pronóstico viejo.
+    Un pronóstico vale mientras le quede una semana por venir: se examinó en las cuatro."""
+    def de_ahora(x: dict) -> bool:
+        return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
+    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **({"limites": [*filter(de_ahora, doc["limites"])]} if "limites" in doc else {})}
 
 
 #: Dos puntos de la misma vía a menos de estos kilómetros son un solo cierre: entre ellos tampoco se pasa.
