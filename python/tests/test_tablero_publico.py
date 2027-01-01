@@ -387,6 +387,7 @@ def test_todo_el_camino_abre_la_ruta(abre):
     page.locator(".tod-filas").wait_for()
     assert page.locator(".tod-fila[role=group]").count() == 5
     assert page.locator(".tod-e").count() == 25
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent)") == []  # nada cortado con «…»
     barra = page.get_by_role("slider", name="Semana")
     barra.evaluate("(x) => { x.value = 2; x.dispatchEvent(new Event('input', { bubbles: true })); }")
     assert "Semana al" in page.locator(".cad-semana").inner_text()

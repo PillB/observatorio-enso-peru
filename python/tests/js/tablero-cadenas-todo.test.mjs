@@ -109,7 +109,7 @@ test('cuánto manda cada una es de las últimas cuatro semanas, y una que el doc
 test('la papa va con las noches de la que se cosechó en esas semanas, y con sus fechas', () => {
   const cosecha = (mes, desde, hasta, sobre) => ({ lugar: '0401', nombre: 'Camaná', siembra: '2026-07', cosecha: mes, desde, hasta, parte: 30, valor: 15 + sobre, usual: 13, sobre, completa: true, menos: -8, mas: -26 });
   const e = con({ limites: [{ ...LIMITE(), cosechas: [cosecha('2026-11', '2026-07-10', '2026-08-10', 1), cosecha('2026-12', '2026-08-10', '2026-09-13', 3.7), cosecha('2027-01', '2026-09-07', '2026-10-11', 4.5)] }] }), x = suyo(e, 'papa').cuadros.at(-1).chacra;
-  assert.deepEqual([x.k, x.de.sobre], [1, 3.7]); assert.equal(dice.bajo('chacra', x), 'viene de provincias que tuvieron calor de más');
+  assert.deepEqual([x.k, x.de.sobre], [1, 3.7]); assert.equal(dice.bajo('chacra', x), 'de donde hubo calor de más');
   assert.equal(dice.entera('chacra', x).replaceAll('\u00a0', ' '), 'el 60 % viene de provincias que tuvieron más calor del que le conviene; de ahí, la que más manda es Camaná, con noches del 10 ago al 13 set 3,7 °C sobre lo que le conviene, fuera de lo ordinario');
 });
 
@@ -302,7 +302,7 @@ test('en la chacra el alto teñido es la parte con calor de más, y lo que no se
 const nombres = (s) => Object.fromEntries([...s.matchAll(/data-(?:estacion|pico)="([^"]+)"[^>]*>(.*?)<\/button>/gs)].map((m) => [m[1], m[2].replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replaceAll('\u00a0', ' ')]));
 test('cada estación dice en voz alta su alimento, su lugar y su cifra; sin dato, eso', () => {
   assert.deepEqual(nombres(dibujo(con({ caminos: [CAMINO(13)], limites: [LIMITE()] }))), {
-    'papa:chacra': 'Papa, en la chacra: 60 % viene de provincias con calor de más; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic; es calor de ahora: cuenta para lo que se coseche después, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
+    'papa:chacra': 'Papa, en la chacra: 60 % de provincias con calor de más; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic; es calor de ahora: cuenta para lo que se coseche después, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
     'papa:llego': 'Papa, llegó a Lima: lo usual ', 'papa:mayor': 'Papa, al por mayor: 4 veces lo usual, S/ 6,00 el kilo de papa grande, fuera de lo ordinario', 'papa:puesto': 'Papa, en el puesto: 1,4 veces lo usual, S/ 5,60 el kilo de papa chica',
     'limon:chacra': 'Limón, en la chacra: sin dato', 'limon:camino': 'Limón, en el camino: sin dato', 'limon:llego': 'Limón, llegó a Lima: 25 % menos que lo usual, fuera de lo ordinario',
     'limon:mayor': 'Limón, al por mayor: lo usual, S/ 1,50 el kilo de limón grande', 'limon:puesto': 'Limón, en el puesto: 50 % menos que lo usual, S/ 2,00 el kilo de limón chica, fuera de lo ordinario' });

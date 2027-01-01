@@ -30,7 +30,7 @@ const suKilo = (x) => (x.soles ? `${soles(x.soles)} el kilo` : '');
 const mm = (x) => `${fmtNumber(Math.round(x.mm))}\u00a0mm`;
 /** Unas palabras bajo la cifra: de qué es. «85 % con la vía cerrada» se leía, sin el titular, como que ese 85 % no llegó. */
 const BAJO = {
-  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `sale de donde ya llovió ${mm(x)}` : `viene de provincias ${x.de.siembra ? 'que tuvieron' : 'con'} calor de más`),
+  chacra: (x) => (!Math.round(x.v) ? '' : x.es === 'lluvia' ? `sale de donde ya llovió ${mm(x)}` : `de ${x.de.siembra ? 'donde hubo' : 'provincias con'} calor de más`),
   camino: (x) => (Math.round(x.v) ? 'sale de donde la vía está cerrada' : ''),
   llego: (x) => (Math.round(x.v) ? 'que lo usual' : ''),
   mayor: suKilo, puesto: suKilo,
