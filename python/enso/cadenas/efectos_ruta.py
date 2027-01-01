@@ -126,7 +126,7 @@ def causas(datos: Path, semilla: int, veces: int) -> Iterator[np.ndarray]:
 
 def ajena(x: Salida, caminos: Mapping[str, tuple[tuple[str, ...], float]]) -> tuple[str, ...]:
     """El camino a Lima, desde otro origen, que no comparte ninguna provincia con el suyo y dura lo más parecido. Sin la de Lima, donde acaban todos."""
-    suyo, horas = {*x.cruza, x.origen} - {LIMA}, caminos[x.origen][1]
+    suyo, horas = {*x.cruza, x.origen}, caminos[x.origen][1]
     otros = {o: (tuple(p for p in cruza if p != LIMA), h) for o, (cruza, h) in caminos.items()}
     return min((abs(h - horas), o, cruza) for o, (cruza, h) in otros.items() if cruza and not suyo & {*cruza, o})[2]
 

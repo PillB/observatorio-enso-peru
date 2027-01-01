@@ -49,14 +49,10 @@ def muestra(antes: int = 0, desde: date = PRIMERA, hasta: date = ULTIMA) -> Mues
     return Muestra(a, n, calendario(a, n))
 
 
-def _ultimo_domingo(anio: int) -> date:
-    return date(anio, 12, 31) - timedelta(days=date(anio, 12, 31).isoweekday() % 7)
-
-
-def lee_solo(ruta: Path, claves: Iterable[tuple[str, str]]) -> Vista:
-    """Las series pedidas de un archivo grande, sin pasar por las demás. Lo de 2026 no se lee: se corta en su último domingo, y así la última semana está
-    entera aunque la serie traiga un solo día (la lluvia, con fecha de lunes) o tres (el precio al consumidor)."""
-    pide, sigue = set(claves), _ultimo_domingo(ULTIMA.year) + timedelta(days=1)
+def lee_solo(ruta: Path, claves: Iterable[tuple[str, str]], hasta: date = ULTIMA) -> Vista:
+    """Las series pedidas de un archivo grande, sin pasar por las demás, hasta el domingo de la semana ``hasta``. Lo de 2026 no se lee si no se pide. Cortada en
+    un domingo, la última semana está entera aunque la serie traiga un solo día (la lluvia, con fecha de lunes) o tres (el precio al consumidor)."""
+    pide, sigue = set(claves), hasta + timedelta(days=7)
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         filas = sorted((p, s, lugar, d, v) for s, lugar, d, v, p in csv.reader(f) if (s, lugar) in pide and d < sigue.isoformat())
     faltan = pide - {(s, lugar) for _, s, lugar, *_ in filas}
