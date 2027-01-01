@@ -10,7 +10,7 @@ import importlib.util
 import json
 import re
 import subprocess
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -447,6 +447,33 @@ def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
     page.get_by_role("button", name="Limón").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"  # de ese no hay, y no queda la dirección de una vista que no existe
     assert page.get_by_role("button", name="En lugar de").count() == 0
+
+
+def rama_con_basicos(route):
+    """El documento de hoy con lo básico de cuatro departamentos, que solo trae la semana del sello. Las cifras son de ejemplo; las fechas, las de ese día."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    hoy = (datetime.fromisoformat(d["generado"].replace("Z", "+00:00")) - timedelta(hours=5)).date()
+    lunes = hoy - timedelta(days=hoy.weekday())
+    dias = {"desde": lunes.isoformat(), "hasta": (lunes + timedelta(days=27)).isoformat(), "vale": (lunes + timedelta(days=8)).isoformat()}
+    cambio = {"p05": -12.0, "p10": -10.0, "p25": -4.0, "p50": 1.0, "p75": 5.0, "p90": 9.0, "p95": 12.0}
+    acierto = {"origenes": 150, "cobertura80": 80.0, "anchoMayor": 40, "mejora": 9.9, "li95": 5.8, "contra": "ultimo+propio"}
+    base = {"modelo": "arboles+propio", "clase": "modelo", **dias, "acierto": acierto}
+    dicen = [{"departamento": c, "nombre": n, **base, "cambio": cambio, "publicable": True, "firma": "Ejemplo"} for c, n in (("15", "Lima"), ("07", "Callao"), ("09", "Huancavelica"))]
+    callan = [{"departamento": "10", "nombre": "Huánuco", **base, "cambio": None, "publicable": False, "motivo": "su último precio es del 2026-12-18"}]
+    route.fulfill(json={**d, "basicos": [*dicen, *callan]})
+
+
+@pytest.mark.browser
+def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
+    assert revisa(abre, "cadenas/basico", ids=None, rama=rama_con_basicos) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
+    page.get_by_role("button", name="Comer lo básico").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
+    page.locator(".bas-fila", has_text="Huánuco").click()
+    assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
+    page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")
+    assert page.locator(".bas-suyo h3").inner_text() == "Callao" and page.evaluate("location.hash") == "#/publico/cadenas/basico/07"
+    assert page.locator('.bas-fila[aria-pressed="true"]').inner_text().split("\n")[0] == "Callao"
 
 
 @pytest.mark.browser
