@@ -103,6 +103,13 @@ def test_con_varias_ciudades_va_la_del_medio():
     assert math.exp(canasta.cambio(antes[:, None, None], despues[:, None, None], np.ones(1))[0]) == pytest.approx(4 / 3)
 
 
+def test_las_ciudades_de_provincia_cuentan_como_la_capital():
+    """En «04» la capital no se mueve y las otras dos duplican sus precios: la del medio se duplica."""
+    sube = date(2021, 9, 6)
+    salen = {f[2]: f[3] for f in canasta.resultados(Tabla(list(_filas(lambda a, c, d: 4.0 if c in ("0402", "0403") and d >= sube else 2.0)))) if f[1] == "04"}
+    assert salen[sube - SEMANA] == pytest.approx(100) and salen[sube + 3 * SEMANA] == pytest.approx(200)
+
+
 def test_una_ciudad_que_entra_o_sale_no_cambia_el_costo():
     """Ningún precio cambió. La ciudad cara dejó de informar una semana y volvió cinco después."""
     sale = date(2021, 9, 6)

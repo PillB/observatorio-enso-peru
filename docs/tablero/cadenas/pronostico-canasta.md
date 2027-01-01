@@ -1,6 +1,6 @@
 # En qué departamentos subiría más lo básico en las próximas cuatro semanas
 
-**Estado, 1 de enero de 2027: con nota en 2022 y 2023, falta el examen.** `arboles+propio` falla 7 % menos que la regla simple que se podría publicar. Da el cambio y su rango. **Una alerta de «pasará de 10 %»
+**Estado, 1 de enero de 2027: con nota en 2022 y 2023, falta el examen.** `arboles+propio` falla 6,5 % menos que la regla simple que se podría publicar. Da el cambio y su rango. **Una alerta de «pasará de 10 %»
 no se puede dar todavía:** ningún modelo acertó más que decir siempre la frecuencia de antes. La receta se escribió antes de la primera nota, con solo las semanas de 2019 a 2021.
 
 ## La pregunta
@@ -9,7 +9,7 @@ Cada lunes, por departamento: cuánto costarán los alimentos básicos en las cu
 cortes de [Alimentos](../alimentos.md): en vigilancia desde 5 %, crítico desde 10 %.
 
 * **Lo básico y sus kilos** son los de esa pantalla: lo que come al menos la mitad de los hogares del departamento, con los kilos de la Enaho 2025 (`canasta-kilos.csv`). Los kilos no cambian.
-* **El precio** es el del puesto (SIEA), por semana. Con varias ciudades, la del medio. Entra un alimento si tuvo precio en dos de las cuatro semanas de cada lado, y el departamento si entran 4 de cada 5 básicos.
+* **El precio** es el del puesto (SIEA), por semana. Con varias ciudades, la del medio **entre las que tienen precio de los dos lados**, alimento por alimento. Entra un alimento si tuvo precio en dos de las cuatro semanas de cada lado, y el departamento si entran 4 de cada 5 básicos.
 * **Dieciocho departamentos y el Callao.** Amazonas, Áncash, Cusco, Puno, San Martín y Tumbes no están: la pantalla no tiene su precio de diciembre de 2026 y su archivo no trae sus kilos.
 
 **No es el cambio de un mes del calendario,** que es lo que dice Alimentos. Es de cuatro semanas contra cuatro, para poder decirlo cualquier lunes.
@@ -49,6 +49,8 @@ Lo mismo que en el [precio del puesto](pronostico-consumo.md): 5 % menos pérdid
 
 ## Primera ronda: 104 lunes de 2022 y 2023, 1918 casos
 
+Estas cifras son de antes de la corrección de las ciudades, que está más abajo. Con ellas se decidió la segunda ronda.
+
 Pérdida contra `ultimo`, que es la mejor regla simple, con su intervalo de 95 %. Lo que contuvo el rango de 80 % se da con todos juntos y en el peor departamento.
 
 | | Menos pérdida | Contuvo 80 % | Peor departamento |
@@ -81,6 +83,12 @@ Dos cambios, y nada más. Los modelos y lo que miran quedan igual.
 **Lo que puede salir mal por azar.** Las ventanas de cuatro semanas se pisan: 104 lunes valen por unos 26. Un rango perfecto de 80 %, medido así, se mueve unos 8 puntos en cada departamento, y con 19
 departamentos es casi seguro que alguno caiga fuera de 70 a 90. La regla no se cambia después de ver la nota: se avisa a la validación, que decide.
 
+## La corrección de las ciudades
+
+Después de la segunda ronda, la validación encontró que la ciudad del medio se tomaba aunque una tuviera precio de un solo lado. Si una ciudad cara dejaba de informar, parecía que la comida había bajado. En Apurímac la cifra difería
+en 1,9 puntos en promedio de la que compara las mismas ciudades, y en 7,9 en el peor caso; en Cajamarca, 1,1 y 4,9. Ahora una ciudad sin precio en uno de los dos tramos no entra, como en la pantalla Alimentos
+(`test_una_ciudad_que_entra_o_sale_no_cambia_el_costo`). Se volvieron a correr 2022 y 2023 con las mismas 16 configuraciones y nada más cambió. Todas las cifras que siguen son las corregidas.
+
 ## Lo que salió de la segunda ronda
 
 Con un ancho por departamento, `+propio`. La primera columna es contra `ultimo+corrige`, la regla simple de menos pérdida, que no cumple los rangos. La segunda, contra `ultimo+propio`, la de menos pérdida
@@ -88,18 +96,18 @@ entre las que sí cumplen: es la que iría a la pantalla si no hubiera modelo.
 
 | | Contra la de menos pérdida | Contra la que se podría publicar | Contuvo 50 / 80 / 90 | Peor departamento, 80 % |
 |---|---|---|---|---|
-| `arboles+propio` | 4,4 % [−0,7 a 10,0] | **7,0 %** [2,9 a 11,7] | 50,9 / 76,2 / 85,2 | Moquegua, 72,0 |
-| `junta+propio` | 3,9 % [0,3 a 7,6] | **6,5 %** [4,1 a 9,3] | 48,9 / 76,7 / 85,2 | Junín, 70,6 |
-| `ultimo+propio` | −2,9 % [−4,9 a −1,1] | la regla | 49,2 / 77,1 / 86,9 | Junín, 71,6 |
+| `arboles+propio` | 3,7 % [−1,4 a 9,5] | **6,5 %** [2,2 a 11,4] | 51,9 / 76,6 / 85,8 | Piura, 71,2 |
+| `junta+propio` | 3,8 % [0,3 a 7,4] | **6,5 %** [4,0 a 9,3] | 49,6 / 77,0 / 85,6 | Junín, 70,6 |
+| `ultimo+propio` | −3,0 % [−5,0 a −1,2] | la regla | 48,6 / 77,3 / 87,1 | Junín, 71,6 |
 
-* **Ahora los rangos cumplen en los 19,** por poco: el de 90 % contiene 85,2 y se pedían 85. El ancho propio cuesta 3 % más de pérdida. Se esperaba hasta 1 %.
-* **Si gana o no depende de contra quién se mida.** Contra la regla de menos pérdida, que no cumple los rangos, no llega al 5 % pedido. Contra la mejor que sí cumple, sí. Ya se vieron las notas, así que eso no lo decide
-  quien hizo el modelo: lo decide la validación.
-* **El mayorista de Lima ayuda en los dos.** Sin él, `arboles+propio` falla más: con él mejora 5,3 % [2,9 a 8,0], y `junta+propio`, 3,2 % [2,1 a 4,5]. Con el mayorista de cada alimento puesto en otro (`girada`, tres veces), la ayuda baja a entre
-  1,6 y 2,2 % y entre 0,5 y 0,9 %: una tercera parte es que el mercado entero ande caro, y el resto es de ese alimento. Así se mide esa flecha: lo que pasa hoy en el mercado de Lima dice algo de lo que costará comer en
+* **Ahora los rangos cumplen en los 19,** por poco: el de 90 % contiene 85,8 y se pedían 85. El ancho propio cuesta 2 a 3 % más de pérdida. Se esperaba hasta 1 %.
+* **Contra quién se mide lo decidió la validación** (sección 5c de su protocolo, escrita antes de abrir el examen): contra la regla simple que iría a la pantalla sin modelo. Además, ninguna regla simple puede fallar menos que el modelo,
+  aunque sus rangos no cumplan. Contra la de menos pérdida la ventaja es la mitad, y así se dice.
+* **El mayorista de Lima ayuda en los dos.** Con él, `arboles+propio` mejora 5,0 % [3,1 a 7,3], y `junta+propio`, 3,0 % [2,0 a 4,1]. Con el mayorista de cada alimento puesto en otro (`girada`, tres veces), la ayuda baja a entre
+  0,6 y 1,4 % y entre 0,3 y 0,6 %: casi toda viene del precio de ese alimento, y no de que el mercado entero ande caro. Así se mide esa flecha: lo que pasa hoy en el mercado de Lima dice algo de lo que costará comer en
   los departamentos el mes que viene. No dice que lo cause.
-* **La probabilidad de pasar de 5 o de 10 % no sirve.** Ningún modelo falla menos que decir siempre la frecuencia conocida. `arboles+propio`, con 10 %: −10,4 % [−67,1 a 4,5]. Casi todos los casos son de pocas semanas: entre
-  el 14 y el 28 de marzo de 2022 pasaron de 5 % de 15 a 18 departamentos a la vez, y ningún rasgo lo veía venir. Cuando `junta+propio` dijo 50 %, pasó 33 de cada 100 veces; cuando dijo 1 %, pasó 5 o 6.
+* **La probabilidad de pasar de 5 o de 10 % no sirve.** Ningún modelo falla claramente menos que decir siempre la frecuencia conocida. `arboles+propio`, con 5 %: 2,2 % [−18,0 a 13,6]; con 10 %: −9,7 % [−60,8 a 5,0]. Muchos casos
+  son de pocas semanas: entre el 14 y el 28 de marzo de 2022 pasaron de 5 % de 15 a 18 departamentos a la vez, y ningún rasgo lo veía venir. Cuando `junta+propio` dijo 50 %, pasó 37 de cada 100 veces; cuando dijo 1 %, pasó 5.
 
 ## Lo que se puede decir en la pantalla, y lo que no
 
@@ -108,9 +116,9 @@ entre las que sí cumplen: es la que iría a la pantalla si no hubiera modelo.
 
 ## Con qué se paga
 
-* **Precisión por honestidad:** el ancho por departamento falla 3 % más que el común, a cambio de no quedarse corto en Piura, Cajamarca y Ucayali.
+* **Precisión por honestidad:** el ancho por departamento falla 2 a 3 % más que el común, a cambio de no quedarse corto en Piura, Cajamarca y Ucayali.
 * **Se pisan las semanas:** los 104 lunes valen por unos 26. Los intervalos ya lo cuentan; el «cumple» de cada departamento, no.
-* **Dos rondas y 16 configuraciones** se probaron en los mismos lunes. El examen de 2024 a 2026 dirá cuánto de ese 7 % era suerte.
+* **Dos rondas y 16 configuraciones** se probaron en los mismos lunes. El examen de 2024 a 2026 dirá cuánto de ese 6,5 % era suerte.
 * **Cuesta poco:** seis modelos y 130 lunes tardan minuto y medio en un procesador de cuatro núcleos. Un lunes, 2 segundos.
 
 Para el examen: `python -m enso.cadenas.pronostico_canasta` lleva la receta, y `corre(tabla, lunes)` recibe los lunes que toquen. Finalistas, por la regla escrita en [pronostico.md](pronostico.md):
