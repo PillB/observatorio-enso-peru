@@ -23,7 +23,7 @@ COLOR = "(e) => getComputedStyle(e).color"
 CORTES = "umbrales-semaforo-1"
 
 
-def test_la_flecha_que_empeora_poco_va_gris_y_su_ventana_dice_los_umbrales_con_su_fuente(abre, dia_real):  # noqa: F811
+def test_la_flecha_que_empeora_poco_va_gris_y_su_ventana_dice_los_cortes_sin_el_sustento(abre, dia_real):  # noqa: F811
     page, _ = abre(_con_historia(dia_real), periodo=None)
     flecha = page.locator("[data-pantalla='1'] [data-kpi='dengue'] ~ .tb-giro")
     expect(flecha).to_have_class(re.compile(r"tb-giro-gris"))  # 18 000 contra 17 000 es +6 %, y en una semana el medio empieza en 15 %
@@ -32,17 +32,17 @@ def test_la_flecha_que_empeora_poco_va_gris_y_su_ventana_dice_los_umbrales_con_s
     assert len(set(colores)) == 4
     page.locator("[data-lista='dengue']").first.click()
     ventana = page.locator("#detalle .tb-umbrales")
-    expect(ventana).to_contain_text("Umbrales propuestos")
+    expect(ventana).to_contain_text("Qué es bajo, medio y alto")
     expect(ventana).to_contain_text("150 o más")
-    expect(ventana.locator("[data-pie='0'] a")).to_have_attribute("href", re.compile("^https://"))
-    expect(ventana.locator("[data-pie='1']")).to_contain_text("19 de cada 20")
+    expect(ventana).to_contain_text("no un aviso oficial")
+    expect(ventana).not_to_contain_text(re.compile("aprueba|propuest|19 de cada 20", re.I))  # va en docs/tablero/umbrales/sustento.md
 
 
 @pytest.mark.parametrize("ancho", [390, 1280])
 def test_la_ventana_con_umbrales_no_se_sale_de_lado(abre, dia_real, ancho):  # noqa: F811
     page, _ = abre(_con_historia(dia_real), periodo=None, ancho=ancho, alto=640)
     page.locator("[data-lista='agua']").first.click()
-    expect(page.locator("#detalle [data-pie='1']")).not_to_be_empty()
+    expect(page.locator("#detalle .tb-umbrales .tb-plazos")).not_to_be_empty()
     assert page.evaluate("() => { const d = document.querySelector('#detalle'); return d.scrollWidth - d.clientWidth; }") <= 0
 
 

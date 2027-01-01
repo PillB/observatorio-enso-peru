@@ -165,6 +165,12 @@ def test_un_canal_en_blanco_no_es_un_canal_en_cero():
     assert "riego.miguel-checa" not in a.informe(INFORMES[MIERCOLES], MIERCOLES)[1]
 
 
+def test_el_canal_cerrado_se_ve_en_el_kilometro_29():
+    """Desde el 7 de diciembre de 2026 la toma de Poechos está tapada con barro y ramas. La salida viene en blanco; el kilómetro 29,9 dice 1,86 m³/s y Curumuy, 3,79."""
+    dice = a.informe(INFORMES[MIERCOLES], MIERCOLES)[1]
+    assert "riego.derivacion" not in dice and [dice[f"riego.derivacion-{x}"] for x in ("km29", "curumuy")] == [(MARTES, 1.86), (MARTES, 3.79)]
+
+
 def test_lo_que_entro_a_poechos_no_sale_si_las_cuentas_del_operador_no_cuadran():
     """28 de diciembre: entraron 1208,54 y salieron 1111,18 m³/s, que son 8,4 hm³, y dice que subió 1,5. El 30: 22,2 y 22,2."""
     lunes, abril = a.informe(INFORMES[LUNES], LUNES)[1], a.informe(INFORMES[date(2024, 4, 29)], date(2024, 4, 29))[1]
@@ -185,17 +191,18 @@ def test_si_un_canal_lleva_mas_agua_de_la_que_le_cabe_no_sale_ninguno_de_ese_inf
     """1 de marzo de 2024: 123 m³/s en el Miguel Checa, que lleva 20, y en el canal norte los 89,61 del río Chira. El 2 de marzo todo vuelve a su sitio."""
     corrido, bien = (a.informe(INFORMES[date(2024, 3, d)], date(2024, 3, d))[1] for d in (1, 2))
     assert not [s for s in corrido if s.startswith("riego.")] and corrido["rio.chira-sullana"][1] == 89.61
-    assert {s: v for s, (_, v) in bien.items() if s.startswith("riego.")} == {"riego.miguel-checa": 12.77, "riego.derivacion": 60.0, "riego.canal-norte": 22.9, "riego.bajo-piura": 35.5}
+    assert {s: v for s, (_, v) in bien.items() if s.startswith("riego.")} == {"riego.miguel-checa": 12.77, "riego.derivacion": 60.0,
+                                                                                   "riego.derivacion-km29": 51.1, "riego.derivacion-curumuy": 39.42, "riego.canal-norte": 22.9, "riego.bajo-piura": 35.5}
 
 
-@pytest.mark.parametrize("canal, lleva, cabe", [(b"C. MIGUEL CHECA", b"12.77", 30), ("C. DERIVACIÓN".encode(), b"60.00", 100), (b"CANAL NORTE", b"22.90", 40)])
+@pytest.mark.parametrize("canal, lleva, cabe", [(b"C. MIGUEL CHECA", b"12.77", 30), ("C. DERIVACIÓN".encode(), b"60.00", 100), (b"CHECK(KM 29+900)", b"51.10", 100), (b"CURUMUY", b"39.42", 100), (b"CANAL NORTE", b"22.90", 40)])
 def test_lo_que_cabe_en_cada_canal(canal, lleva, cabe):
     dia = date(2024, 3, 2)
     def con(cuanto):
         fila = next(f for f in INFORMES[dia].splitlines() if canal in f)
         assert lleva in fila
         return [s for s in a.informe(INFORMES[dia].replace(fila, fila.replace(lleva, str(cuanto).encode())), dia)[1] if s.startswith("riego.")]
-    assert len(con(cabe)) == 4 and con(cabe + 1) == []
+    assert len(con(cabe)) == 6 and con(cabe + 1) == []
 
 
 @pytest.mark.parametrize("antes, despues, falla, dice", [

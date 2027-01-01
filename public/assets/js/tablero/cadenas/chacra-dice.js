@@ -21,10 +21,12 @@ export const pregunta = ({ nombre, regla: { etapa } }) => `¿Cuánto calor le co
 
 /** Las noches que cuentan para una cosecha son de meses antes: sin su fecha se leen como las de hoy. */
 export const cuandoFue = ({ desde, hasta }) => (desde && hasta ? `del ${fechaCorta(desde)} al ${fechaCorta(hasta)}` : '');
+/** Con cuánto manda se sabe por qué se nombra a ese y no al más caliente. De una cosecha de otro mes no se dice: lo que se sabe es de las últimas cuatro semanas. */
+const queManda = ({ manda, siembra }) => (!siembra && manda >= 1 ? `, que manda ${Math.round(manda)} de cada 100\u00a0kg` : '');
 /** ``raro``: en otros lugares pasa cada año, y en este no. Lo usual de ahí dice por qué se nombra a uno que no es el más caliente. */
 function cuantoHace(x, { variable, limite }, { noches = false, raro = false } = {}) {
   const cuando = cuandoFue(x);
-  return `${grados(x.valor)} ${noches ? '' : `${DE[variable]} `}en ${conZona(x)}${cuando ? `, ${cuando}` : ''}${raro ? `, donde lo usual es ${grados(x.usual)}` : ''}; le conviene hasta ${grados(limite)}`;
+  return `${grados(x.valor)} ${noches ? '' : `${DE[variable]} `}en ${conZona(x)}${cuando ? `, ${cuando}` : ''}${queManda(x)}${raro ? `${queManda(x) ? ' y donde' : ', donde'} lo usual es ${grados(x.usual)}` : ''}; le conviene hasta ${grados(limite)}`;
 }
 /** El titular sale del lugar que más se aparta. «Al borde»: más cerca del límite que lo que yerra la temperatura. */
 export function titular(f, m) {

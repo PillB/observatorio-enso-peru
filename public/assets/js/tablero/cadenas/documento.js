@@ -6,6 +6,7 @@
 import { aviso } from './reglas-avisos.js';
 import { enLima, exige, unicos } from './reglas-base.js';
 import { camino } from './reglas-caminos.js';
+import { basico } from './reglas-canasta.js';
 import { aporte, clave, enlace, junto, respuesta, sinChoque } from './reglas-enlaces.js';
 import { limite } from './reglas-limites.js';
 import { nodo, portada } from './reglas-nodos.js';
@@ -35,9 +36,9 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
-    exige(unicos(l.map((x) => x.id)), regla, `«${lista}» trae dos veces lo mismo`);
+    exige(unicos(l.map((x) => x.id ?? x.departamento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));
   });
   doc.enlaces.forEach((e) => enlace(e, nodos));

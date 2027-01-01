@@ -74,6 +74,18 @@ test('la noticia es de donde un año normal no lo pasa, aunque en otro lugar hag
   assert.equal(pasados(suyo('papa').momentos[1]).l.map((x) => x.nombre).join(), 'Barranca'); // en Ica, en enero casi no se cosecha
 });
 
+/** Lo que mandó cada uno en las cuatro últimas semanas, en toneladas de 100, y antes todo Ica. */
+const queLlego = (manda) => ({ ...doc(), origenes: [{ ...doc().origenes[0], nodo: 'abasto-tomate', sinLugar: [0, 0, 0, 0, 0], departamentos: doc().origenes[0].departamentos.map((d, i) => ({ ...d, serie: [0, 25, 25, 25, 25] })), provincias: Object.entries({ 1101: 0, ...manda }).map(([lugar, v]) => ({ lugar, serie: [lugar === '1101' ? 900 : 0, v, v, v, v] })) }] });
+const conLlegada = (manda, limites = [TOMATE]) => prepara({ ...queLlego(manda), limites }, SON).l.find((f) => f.id === 'tomate');
+test('de los que pasan se habla del que más manda a Lima en cuatro semanas, y se dice cuánto', () => {
+  const f = conLlegada({ 1502: 30, 1401: 0.5 }), m = f.momentos[0];
+  assert.equal(primero(m).nombre, 'Barranca'); // en Chiclayo hace 3 °C más
+  assert.equal(dice.titular(f, m)[1].replaceAll('\u00a0', ' '), '26 °C de promedio en Barranca, región Lima, que manda 30 de cada 100 kg y donde lo usual es 20 °C; le conviene hasta 25 °C');
+  const poco = conLlegada({ 1401: 0.5 }); assert.doesNotMatch(dice.titular(poco, poco.momentos[0])[1], /manda/); // 0 de cada 100 no dice nada
+  const sierra = conLlegada({ 1502: 30, 1401: 5 }, [{ ...TOMATE, lugares: TOMATE.lugares.map((x) => ({ ...x, altura: x.lugar === '1502' ? 'costa y sierra' : 'costa' })) }]);
+  assert.equal(primero(sierra.momentos[0]).nombre, 'Chiclayo'); // la temperatura de Barranca junta valle y sierra
+});
+
 test('entre un mes y otro el dibujo va por el medio, y la escala del termómetro no cambia', () => {
   const f = suyo('papa'), [x] = entre(f, 0.5);
   assert.deepEqual([x.valor, x.sobre, x.menos, x.mas], [18.25, 3.25, -13, -42]);

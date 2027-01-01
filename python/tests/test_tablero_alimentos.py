@@ -109,7 +109,7 @@ def test_de_cada_lugar_queda_su_nota_mas_nueva_con_su_enlace():
 
 def test_no_se_dice_que_falte_comida_ni_que_sobre():
     lectura = ext_alimentos.ayuda(contexto())
-    assert "no dónde falta comida" in lectura.detalle and lectura.indicadores[0]["nivel"] is None
+    assert lectura.detalle.endswith("Dicen a dónde va la ayuda") and lectura.indicadores[0]["nivel"] is None
 
 
 def test_la_nota_dice_cuantas_de_las_leidas_a_mano_entraron():

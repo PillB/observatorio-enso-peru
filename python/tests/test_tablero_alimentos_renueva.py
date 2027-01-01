@@ -117,7 +117,7 @@ def test_dice_que_fuente_falla_desde_cuando_y_que_sigue_lo_ultimo(renovada, anch
     page.locator(f"{REVISION} button.tb-i").click()
     nota = page.locator("[role=tooltip]:visible, .tb-explica:visible").first
     assert "Publica una vez al día" in nota.inner_text() and "Llega al 3 ene" in nota.inner_text() and "cada 15 minutos" in nota.inner_text()
-    assert "Se armó el 30 dic 2026, y todavía no se rehace solo" in nota.inner_text(), "«Último mes» no lo renueva este trabajo: hay que decirlo"
+    assert "Se armó el 30 dic 2026." in nota.inner_text(), "«Último mes» no lo renueva este trabajo: se dice de cuándo es"
     cabe(page, ancho)
 
 
