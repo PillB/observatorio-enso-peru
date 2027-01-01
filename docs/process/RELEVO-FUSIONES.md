@@ -34,7 +34,7 @@ Estado del 30 de diciembre de 2026, 12:05 PM de Lima. Es una foto: antes de cada
 | [502](https://github.com/PillB/observatorio-enso-peru/pull/502) cortes de luz en grande | Mirloct | todavía no hay commit final | La opción 1 tiene el sí del propietario. `76b903514` quedó sin efecto | Commit final, pruebas y revisión |
 | [501](https://github.com/PillB/observatorio-enso-peru/pull/501) combustible por provincia | Mirloct | `758ab74f54313d5e4277d53571511b4fce938b4f` | En revisión | pillb1 aceptó que el flujo use el `User-Agent` del repositorio y se detenga ante un 403. Faltan esa primera lectura, el commit final, pruebas y revisión |
 | [496](https://github.com/PillB/observatorio-enso-peru/pull/496) «Alimentos y combustibles» | Mirloct | `405eed241798c2f2ddeba33a245d8635b94f708c` | Borrador | Pruebas y revisión. Va después de 499 |
-| [484](https://github.com/PillB/observatorio-enso-peru/pull/484) alertas de la SUTRAN | Mirloct | `ae6d1f1e766c6b76ddbad06f4f317263d337e6a7` | **No se aprueba así**, aunque `test` esté en verde, y choca con `main` | Solo listas bajadas a mano: los cuatro cambios están en la PR. No se rodea el bloqueo de una fuente |
+| [484](https://github.com/PillB/observatorio-enso-peru/pull/484) alertas de la SUTRAN | Mirloct | `ae6d1f1e766c6b76ddbad06f4f317263d337e6a7` | **No se aprueba así**, aunque `test` esté en verde, y choca con `main` | Decidido el 1 de enero de 2027: solo el enlace a su página, que ya está. Nada pendiente |
 
 ### La 459 va con squash
 
