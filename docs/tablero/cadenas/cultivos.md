@@ -66,10 +66,13 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | Ica, 2023: 4 % menos, con noches de menos de 15 °C | Ica, 1997: cuando mucho 27,7 t/ha, contra 27,9 y 32,3 de los dos años anteriores. Se esperaba que no bajara |
 | En Lima, los otros cultivos casi no se movieron en 2023 | Arequipa rindió 16 % menos en setiembre y octubre de 2023 y 15 % menos en los de 2026, sus dos únicas bajas en diez años. De sus valles solo Islay, con 15 % de la papa, pasó los 15 °C: la regla espera de 4 a 6 % |
 | **Setiembre y octubre de 2026, región Lima: 18 % menos** (23,5 t/ha contra 28,6), lo más bajo de diez años. Se había escrito antes de mirar: cerca de 21 %. Ica, 2 % más; se esperaba 0 | En setiembre casi no bajó (5 %) y en octubre bajó 35 %, con solo 177 hectáreas |
+| | **Noviembre de 2024, región Lima: 30 % menos con noches normales,** y la cifra no cambió un año después. Diciembre salió en 18 t/ha y se corrigió a 54; ninguna de las dos se parece a lo de siempre (32) |
 
 **No sirve para decir cuántas toneladas llegarán a Lima.** En esos dos meses las hectáreas cosechadas bajaron mucho más que el rendimiento, y aun así Lima recibió solo 6 % menos papa.
 
-**Qué la tumbaría:** que la región Lima rinda de setiembre a diciembre de 2026 menos de 10 % por debajo de lo usual, o que Ica baje tanto como Lima. Faltan noviembre y diciembre.
+**Que Lima vuelva a bajar no prueba la regla.** De setiembre a diciembre de 2024 la primera cifra decía 28 % menos, sin calor; un año después, 16 % más. Lo que sí puede hacer una cosecha es desmentirla.
+
+**Qué la tumbaría:** que la región Lima rinda de setiembre a diciembre de 2026 menos de 10 % por debajo de lo usual, o que Ica baje tanto como Lima. Faltan noviembre y diciembre. **Eso ya lo mira un programa:** ver [La cosecha de cada mes](#la-cosecha-de-cada-mes).
 
 **Qué tumbaría el límite de 15 °C:** que Arequipa rinda en noviembre y diciembre de 2026 al menos 8 % menos que lo usual (36,8 t/ha). La regla espera 1 % menos, y de 2017 a 2022 el peor año fue 7 % menor. Las dos predicciones se escribieron antes de abrir las cifras.
 
@@ -170,6 +173,22 @@ juntas. La primera sola se lee como «siembre en julio», y el año pasado ese c
 5. **La temperatura de 1983 sale de menos estaciones que la de hoy.** `Gap:` no se midió cuánto cambia. En los años calientes de 2015 y 2023, la estimación de hoy y el PISCOt difieren 0,4 °C o menos.
 6. **En los años que vienen habrá otro año caliente que mirar: este.** `Gap:` cuando el SENAMHI publique 2027, se suma a `ANOS` y se aparta otra vez (`python -m enso.cadenas.cultivos_casos`). Es a mano, una vez.
 
+## La cosecha de cada mes
+
+`cultivos_cosecha.py` mira en cada ronda si salió una edición nueva de «El Agro en Cifras» y suma ese mes de Lima, Ica y Arequipa a `midagri-papa.csv.gz`. `cultivos_rinde.py` escribe con eso la última parte de «En el Perú», y juzga
+la cifra de pérdida: en un año en que las noches hacían esperar 15 % menos o más, si Lima baja menos de 10 % o Ica baja tanto como Lima, **la cifra, las cosechas y la suma de Lima salen solas de la pantalla** y se dice por qué.
+De 2019 a 2026 solo 2023 y 2026 tuvieron noches así; 2023 no la desmintió (34 % menos en Lima, 4 % en Ica).
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| Lo usual es de 2019 a 2022, todas las hectáreas juntas | Son los años con primera cifra, y se compara primera con primera. Con los cierres de 2017 a 2022, lo usual de Lima de setiembre a diciembre sale igual: 30,3 t/ha |
+| La cifra de cierre manda en cuanto sale | La primera puede estar muy mal. Se paga que la pantalla puede quitar la cifra en febrero y volver a ponerla un año después |
+| No se exige nada a un año de noches normales | Si baja sin calor, no es culpa de la regla. Se paga que la frase fija de «En el Perú» tiene que decir que eso también pasa |
+| Se retira sola, sin esperar a quien valida | Dejar de decir es lo prudente. Volver a poner la cifra con otra pérdida sí pide su firma |
+| Una cosecha de 4 a 90 t/ha se cree | Fuera de ahí es otra unidad o columna, y la fuente sale con su falla. Diciembre de 2024, 54, pasa: está mal, y así lo publicó el ministerio |
+
+Comprobado con el boletín de verdad: se le quitaron a la historia setiembre y octubre de 2026, los volvió a leer de la página y las 24 cifras salieron iguales.
+
 ## Deslizamientos
 
 `cultivos_umbral.py` trae desde cuántos milímetros por semana son probables, por región: un [estudio del SENAMHI](https://nhess.copernicus.org/articles/23/1191/2023/) con 377 casos del Perú.
@@ -192,6 +211,7 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 |---|---|
 | `clima-receta.json` | Cuánto pesa cada aeropuerto y cada celda de la NASA en cada provincia: 18 kB en vez de ocho años de descargas |
 | `clima-inicio.csv.gz` | Las semanas ya leídas, del 31 de diciembre de 2018 al 21 de diciembre de 2026. La primera ronda parte de ahí |
+| `midagri-papa.csv.gz` | La papa cosechada cada mes en Lima, Ica y Arequipa desde 2017, con la primera cifra y la de cierre |
 | `cultivos-frescas.csv` | Las provincias que mandan a Lima y no están en una regla, cuánto mandan y cuánto más caliente llega a estar su parte baja |
 | `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
 | `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983 y de agosto de 1997 a diciembre de 1998, en los campos que miran las reglas, con lo usual de esos mismos días |

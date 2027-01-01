@@ -28,6 +28,7 @@ import numpy as np
 
 from enso.cadenas import cultivos_abasto as abasto
 from enso.cadenas import cultivos_boletin as midagri
+from enso.cadenas import cultivos_cosecha as cosecha
 from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
@@ -192,6 +193,7 @@ def siembras(carpeta: Path, salida: Path) -> dict[str, int]:
     return {n: _tabla(salida, n, cabecera, que) for n, cabecera, que in (
         ("cultivos-siembras.csv.gz", CONTRATO, _cifras(primera, ultima, ("siembra",))),
         ("cultivos-cosechas.csv.gz", CONTRATO, _cifras(primera, ultima, ("cosecha", "produccion"))),
+        (f"{cosecha.ARCHIVO}.csv.gz", CONTRATO, (f for f in _cifras(primera, ultima, ("cosecha", "produccion")) if f[0].endswith(f".{cosecha.ALIMENTO}") and f[1] in cosecha.LUGARES)),
         ("cultivos-siembras-dudosas.csv", ",".join(siem.Duda._fields), dudas),
         ("cultivos-siembras-campana.csv", ",".join(siem.Comparacion._fields) + ",cambio_pct", ((*c, round(c.cambio, 1)) for c in filas)))}
 
