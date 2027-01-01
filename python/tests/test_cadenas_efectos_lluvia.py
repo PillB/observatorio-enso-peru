@@ -79,6 +79,12 @@ def test_las_rutas_son_las_usuales_sin_la_provincia_de_salida_ni_el_callao(tmp_p
 MANDAN = {"0101": (30, 1), "0201": (20, 60)}
 
 
+@pytest.fixture(autouse=True)
+def solo_papa(monkeypatch):
+    """En la carpeta inventada solo hay papa."""
+    monkeypatch.setattr(campo, "ALIMENTOS", ("papa",))
+
+
 def _escribe(ruta_, filas):
     with gzip.open(ruta_, "wt", encoding="utf-8", newline="") as f:
         f.write("serie,lugar,fecha,valor,publicado\n" + "".join(f"{s},{x},{dia},{v},{dia + timedelta(days=1)}\n" for s, x, dia, v in filas))
@@ -117,7 +123,7 @@ def test_lo_expuesto_hoy_es_lo_que_suele_mandar_en_ese_mes_cada_lugar_con_lluvia
 def _hallazgo(valor, ancho, curva, p_azar=0.5):
     r = juicio.Rango(valor, valor - ancho / 2, valor + ancho / 2, valor - ancho, valor + ancho)
     c = {h: juicio.Rango(*[v] * 5) for h, v in curva.items()}
-    return juicio.Hallazgo(r, c, r, 0.5, p_azar, (juicio.Prueba("E1", "algo", True),), 11, {}, {entrega.SEGUNDA: r}, {})
+    return juicio.Hallazgo(r, c, r, 0.5, p_azar, (juicio.Prueba("E1", "algo", True),), 11, {}, {}, {})
 
 
 def test_la_demora_es_la_primera_semana_con_casi_todo_el_cambio():
@@ -170,9 +176,9 @@ def test_sin_firma_se_queda_en_lo_que_salio_aqui():
 def entregado(monkeypatch, tmp_path):
     """Con cifras inventadas: lo del mayorista al puesto va junto, y la lluvia no se ve."""
     semanas, n, curva = enlaces.muestra().semanas, len(entrega.NOMBRES), {h: 1.0 for h in range(13)}
-    vacio = juicio.Encargo(lp.Panel(np.zeros((semanas, n)), np.full((semanas, n, 2), 0.4), None, (), np.arange(n)), {}, 1, None, [juicio.Episodio(0, 1, (0,))], {}, {}, None, [])
+    vacio = juicio.Encargo(lp.Panel(np.zeros((semanas, n)), np.full((semanas, n, 2), 0.4) * (np.arange(n) != 3)[:, None], None, (), np.arange(n)), {}, 1, None, [juicio.Episodio(0, 1, (0,))], {}, {}, None, [])
     baja = vacio._replace(signo=-1)
-    monkeypatch.setattr(enlaces, "encargo_precios", lambda *a: vacio)
+    monkeypatch.setattr(enlaces, "saltos", lambda *a: {"papa": [juicio.Episodio(3, 3, (0,))], "limon": [juicio.Episodio(0, 1, (2,))]})
     monkeypatch.setattr(campo, "expuesto_en", lambda d, a, s: campo.Ahora(0.5, ("2403",)))
     hallados = {"alzas": (vacio, _hallazgo(1.0, 0.3, curva, 0.001)), "bajas": (vacio, _hallazgo(1.1, 0.5, curva, 0.001)),
                 "toneladas": (baja, _hallazgo(-0.6, 11.0, curva)), "precio": (vacio, _hallazgo(0.1, 17.0, curva)), "ruta": (baja, _hallazgo(-6.0, 9.0, curva))}
@@ -191,8 +197,9 @@ def _revisa(tmp_path, cuales):
 
 
 def test_lo_entregado_pasa_la_revision_de_la_pagina(entregado, tmp_path):
-    assert _revisa(tmp_path, entregado) == ""
-    assert [e["evidencia"] for e in entregado] == ["asociacion"] * 2 + ["no-se-ve"] * 10 and len({e["id"] for e in entregado}) == 12
+    """De a uno: que dos vínculos unan lo mismo, uno por sentido, lo decide el documento que los junta."""
+    assert [_revisa(tmp_path, [e]) for e in entregado] == [""] * 12
+    assert [e["evidencia"] for e in entregado] == ["asociacion"] * 2 + (["no-se-ve"] * 3 + ["sin-dato", "no-se-ve"]) * 2 and len({e["id"] for e in entregado}) == 12
 
 
 def test_la_revision_detiene_un_no_se_ve_con_un_rango_que_ya_no_toca_el_cero(entregado, tmp_path):
@@ -202,6 +209,7 @@ def test_la_revision_detiene_un_no_se_ve_con_un_rango_que_ya_no_toca_el_cero(ent
 
 def test_las_alzas_y_las_bajas_van_aparte_y_ninguna_presume_de_pasar_mejor(entregado):
     assert [e["sentido"] for e in entregado[:2]] == ["alza", "baja"] and all(e["frase"].endswith(entrega.IGUALES) and e["signo"] == 1 for e in entregado[:2])
+    assert [(x["desde"], x["que"]) for x in entregado[0]["casos"]] == [("2019-01-07", ["limón"]), ("2019-01-28", ["papa"])]
     assert "cerca de S/ 1 en el puesto" in entregado[0]["frase"] and "S/ 1,1" in entregado[1]["frase"]
 
 
@@ -209,6 +217,12 @@ def test_cada_alimento_dice_cuanto_esta_expuesto_hoy_y_lo_mas_que_podria_ser(ent
     limon = next(e for e in entregado if e["id"] == "lluvia>abasto-limon")
     assert limon["hoy"]["parte"] == 50 and limon["hoy"]["masVisto"] == 40 and limon["hoy"]["nuncaVisto"] and limon["hoy"]["hasta"] == "2026-12-27"
     assert limon["comoMucho"] == 12 and "12 % menos" in limon["frase"]
+
+
+def test_donde_casi_nunca_llueve_no_se_dice_que_no_se_ve(entregado):
+    """El tomate nunca tuvo 10 % de su oferta bajo lluvia dañina: «no se ve» haría creer que se miró."""
+    tomate = next(e for e in entregado if e["id"] == "lluvia>abasto-tomate")
+    assert tomate["evidencia"] == "sin-dato" and "efecto" not in tomate and "No se puede medir" in tomate["frase"]
 
 
 def test_la_frase_de_un_efecto_firmado_tambien_pasa(monkeypatch):

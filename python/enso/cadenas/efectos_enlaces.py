@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import gzip
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Mapping, NamedTuple, Optional, Sequence
 
@@ -92,7 +93,9 @@ def _saltos(mayor: np.ndarray, bajas: bool) -> list[list[Episodio]]:
     return [[Episodio(a, b, (u,)) for a, b in episodios(hay[:, u])] for u in range(mayor.shape[1])]
 
 
-def _consumidor(datos: Path, m: Muestra) -> tuple[dict[str, np.ndarray], np.ndarray]:
+@lru_cache(maxsize=4)
+def _consumidor(datos: Path) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    m = muestra()
     nombres = {"Lima": [(f"precio-consumidor.{c}", LIMA) for c, _ in PAREJAS.values()], "Callao": [(f"precio-consumidor.{c}", CALLAO) for c, _ in PAREJAS.values()],
                "de fábrica": [(f"precio-consumidor.{x}", LIMA) for x in DE_FABRICA]}
     v = lee_solo(datos / "siea-precio-ciudad.csv.gz", [k for ks in nombres.values() for k in ks])
@@ -112,7 +115,7 @@ def precios(datos: Path, bajas: bool, solo: Optional[str] = None) -> Precios:
 
     Con ``solo``, un alimento contra sí mismo en otras semanas: no hay con quién compararlo en la misma, y los golpes se cuentan por campaña."""
     m = muestra()
-    consumidor, mayor = _consumidor(datos, m)
+    consumidor, mayor = _consumidor(datos)
     consumidor = {k: v * (-1 if bajas else 1) for k, v in consumidor.items()}
     c, n = m.calendario, len(PAREJAS)
     peso = 1 / np.nanvar(np.diff(mayor, axis=0), axis=0)
@@ -141,6 +144,11 @@ def encargo_precios(datos: Path, bajas: bool, azar: Azar, solo: Optional[str] = 
     suyos = min(saltos, key=len) if solo is None else saltos[list(PAREJAS).index(solo)]
     return Encargo(p, {semana: 1.0}, 1, azar, suyos, {"alimentos de fábrica": p._replace(resultado=x.consumidor["de fábrica"])}, otros, c.anio,
                    list(PAREJAS) if solo is None else [solo])
+
+
+def saltos(datos: Path, bajas: bool) -> dict[str, list[Episodio]]:
+    """Los episodios de cada alimento."""
+    return dict(zip(PAREJAS, _saltos(precios(datos, bajas).mayor, bajas)))
 
 
 def suben_y_bajan(datos: Path, semanas: Sequence[int] = (1, 3, 6)) -> dict[int, Rango]:

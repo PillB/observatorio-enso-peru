@@ -20,7 +20,7 @@ from .efectos_azar import Azar, prepara, reparto, sortea
 from .efectos_enlaces import DE_FABRICA, MAYORISTA, PAREJAS, ULTIMA, Muestra, lee_solo, muestra
 from .efectos_lp import ANTES, REZAGOS_CAUSA, Panel, episodios, tramos
 from .efectos_panel import calendario, categorias, exposicion, fijos, normal, partes, porcentaje, semanal
-from .pronostico_panel import semana_de
+from .pronostico_panel import Vista, semana_de
 
 ALIMENTOS = tuple(PAREJAS)
 SIRVEN, DUDOSAS = ("sirve",), ("sirve", "duda")
@@ -57,11 +57,15 @@ def provincias(datos: Path, alimento: str, cuales: Sequence[str]) -> tuple[str, 
     return tuple(k for k, x in tabla(datos / "clima-provincias-servibles.csv", alimento).items() if x["pisco"] in cuales)
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=8)
+def _toda_la_lluvia(datos: Path, fuente: str, hasta: date) -> Vista:
+    """De una sola lectura, la de todos los alimentos: el archivo es grande y cada vuelta cuesta segundos."""
+    return lee_solo(datos / f"clima-lluvia-{fuente}-alimento.csv.gz", [(f"lluvia.total.{fuente}-{a}", x) for a in ALIMENTOS for x in provincias(datos, a, DUDOSAS)], hasta)
+
+
 def _milimetros(datos: Path, fuente: str, alimento: str, lugares: tuple[str, ...], hasta: date = ULTIMA) -> tuple[np.ndarray, int]:
-    claves = [(f"lluvia.total.{fuente}-{alimento}", x) for x in lugares]
-    v = lee_solo(datos / f"clima-lluvia-{fuente}-alimento.csv.gz", claves, hasta)
-    return semanal(v, claves, v.primera, len(v.semanas)), v.primera
+    v = _toda_la_lluvia(datos, fuente, hasta)
+    return semanal(v, [(f"lluvia.total.{fuente}-{alimento}", x) for x in lugares], v.primera, len(v.semanas)), v.primera
 
 
 def misma_frecuencia(de: np.ndarray, a: np.ndarray, corte: np.ndarray) -> np.ndarray:
@@ -160,14 +164,26 @@ class Ahora(NamedTuple):
     lugares: tuple[str, ...]
 
 
+@lru_cache(maxsize=32)
+def suelen_mandar(datos: Path, mes: int) -> dict[str, dict[str, float]]:
+    """Alimento → provincia → qué parte de lo que llega a Lima en ese mes, sumados los años de la muestra."""
+    m = muestra()
+    claves = [(f"origen.{a}", x) for a in ALIMENTOS for x in provincias(datos, a, DUDOSAS)]
+    t, total = semanal(lee_solo(datos / "siea-origen.csv.gz", claves), claves, m.primera, m.semanas), _toneladas(datos, ALIMENTOS, m)
+    salen: dict[str, dict[str, float]] = {a: {} for a in ALIMENTOS}
+    for j, (serie, lugar) in enumerate(claves):
+        alimento = serie.split(".")[1]
+        todo = total[:, ALIMENTOS.index(alimento)]
+        cuenta = (m.calendario.mes == mes) & np.isfinite(todo)
+        salen[alimento][lugar] = float(np.nansum(t[cuenta, j]) / todo[cuenta].sum())
+    return salen
+
+
 def expuesto_en(datos: Path, alimento: str, semana: date, corte: Corte = Corte("imerg")) -> Ahora:
-    """La semana del lunes ``semana``. Cada lugar cuenta por lo que mandó en ese mes, sumados los años de la muestra."""
-    m, x = muestra(), lluvia(datos, alimento, corte, semana)
-    v = lee_solo(datos / "siea-origen.csv.gz", [(f"origen.{alimento}", p) for p in x.provincias])
-    t, total = semanal(v, [(f"origen.{alimento}", p) for p in x.provincias], m.primera, m.semanas), _toneladas(datos, [alimento], m)[:, 0]
-    mes = (m.calendario.mes == calendario(semana_de(semana), 1).mes[0]) & np.isfinite(total)
-    suelen, llueve = np.nansum(t[mes], axis=0) / total[mes].sum(), x.categoria[-1, :, 0] > 0
-    return Ahora(float(suelen[llueve].sum()), tuple(p for p, si in zip(x.provincias, llueve) if si))
+    """La semana del lunes ``semana``. Cada lugar cuenta por lo que suele mandar en ese mes."""
+    x, suelen = lluvia(datos, alimento, corte, semana), suelen_mandar(datos, int(calendario(semana_de(semana), 1).mes[0]))[alimento]
+    con = tuple(p for p, si in zip(x.provincias, x.categoria[-1, :, 0] > 0) if si)
+    return Ahora(sum(suelen[p] for p in con), con)
 
 
 # --- Azar y encargo --------------------------------------------------------------------------------------------------------

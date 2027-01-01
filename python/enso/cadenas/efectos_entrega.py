@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Callable, Mapping, NamedTuple, Optional, Sequence
@@ -70,6 +72,11 @@ def azar(datos: Path, sorteos: Path, cual: str) -> Azar:
         np.savez_compressed(guardado, medidas=np.array(z.medidas), valor=z.valor, error=z.error)
     with np.load(guardado) as x:
         return Azar(tuple(x["medidas"].tolist()), x["valor"], x["error"])
+
+
+def mide_una(datos: Path, sorteos: Path, cual: str) -> tuple[Encargo, Hallazgo]:
+    e = PREGUNTAS[cual].encarga(datos, azar(datos, sorteos, cual))
+    return e, examina(e, PREGUNTAS[cual].medida)
 
 
 # --- De la cuenta a la pantalla --------------------------------------------------------------------------------------------
@@ -145,18 +152,18 @@ LADOS = {
 }
 
 
-def saltos(datos: Path, lado: str, z: Azar) -> list[dict]:
+def saltos(datos: Path, lado: str) -> list[dict]:
     """Los de cada alimento, uno detrás de otro por fecha."""
-    m, nombres = precios.muestra(), list(NOMBRES.values())
-    salen = [x for a in NOMBRES for x in episodios(precios.encargo_precios(datos, lado == "bajas", z, a).episodios, m.primera, nombres)]
+    primera, nombres = precios.muestra().primera, list(NOMBRES.values())
+    salen = [x for suyos in precios.saltos(datos, lado == "bajas").values() for x in episodios(suyos, primera, nombres)]
     return sorted(salen, key=lambda x: (x["desde"], x["que"]))
 
 
 def _pasa_al_puesto(datos: Path, lado: str, hallados: Mapping, dice: Mapping[str, Dicho], firmas: Mapping) -> dict:
-    (e, h), (sentido, va, frases) = hallados[lado], LADOS[lado]
+    (_, h), (sentido, va, frases) = hallados[lado], LADOS[lado]
     sale = con_firma({"id": f"{DE}>{A}:{sentido}", "de": DE, "a": A, "sentido": sentido, "signo": 1, "evidencia": dice[lado].evidencia,
                       "efecto": {**rangos(h.cifra, 2), "por": f"cada sol por kilo que {va} el precio al por mayor en una semana", "unidad": f"soles por kilo que {va} el puesto"},
-                      "episodios": h.episodios, "casos": saltos(datos, lado, e.azar), "rezago": {"dias": demora(h)}, "curva": curva(h, 2), "pruebas": pruebas(h),
+                      "episodios": h.episodios, "casos": saltos(datos, lado), "rezago": {"dias": demora(h)}, "curva": curva(h, 2), "pruebas": pruebas(h),
                       "juntos": list(NOMBRES), "documento": DOCUMENTO}, dice[lado], firmas.get(f"mayorista-a-puesto.{lado}"))
     dicha = f"{sale['efecto']['valor']:.1f}".replace(".", ",").removesuffix(",0")
     return {**sale, "frase": f"{frases[sale['evidencia']].format(dicha)}. {IGUALES}"}
@@ -167,7 +174,6 @@ def _pasa_al_puesto(datos: Path, lado: str, hallados: Mapping, dice: Mapping[str
 #: A qué nodo va, cómo se dice, cómo se dice lo más grande que podría ser y cómo se lee la cifra. El precio se estima en logaritmos.
 LLEGADAS = {"toneladas": ("abasto", "lo que llega de {} a Lima", "llegaría, como mucho, {} % menos", "% de una semana normal", float),
             "precio": ("precio", "el precio al por mayor de {}", "costaría, como mucho, {} % más", "% del precio", en_por_ciento)}
-SEGUNDA = "lluvia de IMERG"
 
 
 def _hoy(datos: Path, alimento: str, semana: date, maximo: float) -> dict:
@@ -185,15 +191,17 @@ def _peor(r: Rango, signo: int, lee: Callable[[float], float]) -> int:
 def _lluvia(alimento: str, que: str, hallados: Mapping, dice: Mapping[str, Dicho], hoy: Mapping) -> dict:
     grupo, nombre, seria, unidad, lee = LLEGADAS[que]
     (e, h), (_, camino) = hallados[que], hallados["ruta"]
-    a, peor = f"{grupo}-{alimento}", _peor(h.cifra, e.signo, lee)
+    a, peor, n = f"{grupo}-{alimento}", _peor(h.cifra, e.signo, lee), NOMBRES[alimento]
+    if hoy[alimento]["masVisto"] < 100 * campo.EXPUESTO:
+        return {"id": f"lluvia>{a}", "de": "lluvia", "a": a, "signo": e.signo, "evidencia": "sin-dato", "hoy": hoy[alimento], "documento": DOCUMENTO,
+                "frase": f"No se puede medir: el {n} llega de valles donde casi nunca cae lluvia dañina"}
     primera = precios.muestra().primera
     tambien = {"tambien": [{"que": "Lluvia dañina en el camino y no en el campo", "evidencia": dice["ruta"].evidencia, "episodios": camino.episodios,
-                            "efecto": {**rangos(camino.cifra, 1), "por": "una semana de lluvia dañina en alguna provincia del camino", "unidad": "% de lo que suele mandar ese origen"},
-                            "conSatelite": rangos(camino.otros[SEGUNDA], 1)}]}
+                            "efecto": {**rangos(camino.cifra, 1), "por": "una semana de lluvia dañina en alguna provincia del camino", "unidad": "% de lo que suele mandar ese origen"}}]}
     return {
         "id": f"lluvia>{a}", "de": "lluvia", "a": a, "signo": e.signo, "evidencia": dice[que].evidencia,
-        "frase": f"No se ve que una semana de lluvia dañina en los campos mueva {nombre.format(NOMBRES[alimento])}. Si lo hiciera, con todos sus campos bajo esa lluvia {seria.format(peor)}. Se midió con cinco alimentos juntos",
-        "efecto": {**rangos(h.cifra, 1, lee), "por": "una semana de lluvia dañina en todos sus campos", "unidad": unidad}, "conSatelite": rangos(h.otros[SEGUNDA], 1, lee), "episodios": h.episodios,
+        "frase": f"No se ve que una semana de lluvia dañina en los campos mueva {nombre.format(n)}. Si lo hiciera, con todos sus campos bajo esa lluvia {seria.format(peor)}. Se midió con cinco alimentos juntos",
+        "efecto": {**rangos(h.cifra, 1, lee), "por": "una semana de lluvia dañina en todos sus campos", "unidad": unidad}, "episodios": h.episodios,
         "casos": episodios(e.episodios, primera, list(NOMBRES.values())), "rezago": {"dias": 0}, "curva": curva(h, 1, lee), "pruebas": pruebas(h),
         "comoMucho": peor, "hoy": hoy[alimento], "juntos": list(NOMBRES), "documento": DOCUMENTO, **(tambien if que == "toneladas" else {})}
 
@@ -216,11 +224,10 @@ def main(argv: Sequence[str]) -> int:
         print(__doc__)
         return 2
     datos, sorteos, salida, *firmas = (Path(x) for x in argv)
-    hallados = {}
-    for k, q in PREGUNTAS.items():
-        e = q.encarga(datos, azar(datos, sorteos, k))
-        hallados[k] = e, examina(e, q.medida)
-        print(k, {a: round(b, 2) for a, b in hallados[k][1].cifra._asdict().items()}, f"{hallados[k][1].episodios} episodios", flush=True)
+    with ProcessPoolExecutor(min(len(PREGUNTAS), os.cpu_count() or 1)) as ex:
+        hallados = dict(zip(PREGUNTAS, ex.map(mide_una, [datos] * len(PREGUNTAS), [sorteos] * len(PREGUNTAS), PREGUNTAS)))
+    for k, (_, h) in hallados.items():
+        print(k, {a: round(b, 2) for a, b in h.cifra._asdict().items()}, f"{h.episodios} episodios")
     doc = arma(datos, hallados, ultima_lluvia(datos), json.loads(firmas[0].read_text(encoding="utf-8")) if firmas else None)
     salida.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(doc['enlaces'])} vínculos en {salida}")

@@ -94,9 +94,10 @@ Papa, cebolla, limón, tomate y zanahoria, de 2020 a 2025; 11 episodios con 10 %
 
 * **Qué descarta:** que llegue más de 13 % menos, o que el precio suba más de 20 %, con toda la oferta bajo esa lluvia. Como la papa suele tener 16 % de su oferta ahí en una semana así, para Lima eso es cerca de 2 % de toneladas y 3 % de precio.
 * **Qué no descarta.** Una caída más chica. Ni una lluvia que pase de lo visto: en la papa, lo más fue 63 % de la oferta.
+* **El tomate no entra en la respuesta.** Llega de valles donde casi nunca cae lluvia dañina: lo más fue 0,2 % de su oferta. Para él no es «no se ve», es que no se puede medir.
 * **Una pista, no un resultado.** La semana de la lluvia da −12,1 (−32,7 a 8,5) y la siguiente, +10,8 (1,3 a 20,4): como si la carga llegara una semana tarde. Se vio después de abrir el resultado, entre 13 semanas.
-* **El precio de antes.** En las semanas previas el precio no estaba quieto (7 más abajo o más arriba, con un rango de −17 a 32): la cifra del precio se apoya en una base que se mueve.
-* **La lluvia que se usa se equivoca de semana.** PISCO y el satélite coinciden en menos de la mitad de las semanas dañinas. Un error así empuja la cifra hacia cero: el efecto verdadero puede ser mayor que el medido.
+* **El precio de antes.** Comparado con la semana anterior a la lluvia, en las cinco previas estaba 7 % más alto (−17 a 32): la base sobre la que se mide también se mueve.
+* **La lluvia que se usa se equivoca de semana** ([más abajo](#las-dos-lluvias-no-se-parecen)). Un error así empuja la cifra hacia cero: el efecto verdadero puede ser mayor que el medido.
 
 ## E1 · De la lluvia dañina a la papa que sale de cada provincia
 
@@ -113,5 +114,36 @@ Ocho provincias, de 2018 a 2025, 18 episodios. **−5,2 % de una semana normal**
 
 * **Qué descarta:** que ese origen mande más de 16 % menos en esas dos semanas.
 * La lluvia en el camino de otros no lo mueve: 0,5 (−7,0 a 8,0). En las semanas previas, −3,2 (−10,7 a 4,2). Quitando de a uno, entre −8,2 y −3,6. Con otras cantidades de daño, −7,0 y −2,6.
-* **Con el satélite sale −15,2 (−26,9 a −3,5).** La fuente principal se eligió antes de mirar y no se cambia porque la otra dé lo que se esperaba. Pero con el satélite las dos cuentas de **lo que sale de cada
-  origen** (esta y E1) caen, y bastante. Es una hipótesis nueva, y necesita datos que no se hayan visto: 2026, que en E1, E2 y E9 sigue cerrado.
+* Con el satélite sale −15,2 (−26,9 a −3,5). No es una confirmación: ver lo que sigue.
+
+## Las dos lluvias no se parecen
+
+La fuente principal es PISCO y se eligió antes de mirar. Con el satélite IMERG, E1 y E9 daban caídas fuertes (−22,7 y −15,2), y antes de creerlas se buscó por qué. **Todo esto se hizo después de ver esos resultados.**
+
+| Semanas de lluvia dañina, 8 provincias de papa | PISCO | IMERG | En las dos |
+|---|---|---|---|
+| 1998 a 2004 | 64 | 170 | 35 |
+| 2005 a 2011 | 71 | 39 | 11 |
+| 2012 a 2017 | 74 | 39 | 14 |
+| 2018 a 2025, la muestra | 94 | **26** | 11 |
+
+El satélite ve cada vez menos lluvia ahí (14, 12 y 9 mm por semana en los tres tramos); PISCO no cambia. Un corte calculado con toda la historia le deja en la muestra solo las semanas más extremas. Dándole **tantas semanas dañinas
+por provincia como a PISCO**, las más lluviosas suyas de esos mismos años:
+
+| | PISCO | IMERG, con las mismas semanas | Solo donde las dos coinciden |
+|---|---|---|---|
+| E1, papa | −5,2 (−16,5 a 6,1) | −2,5 (−17,9 a 12,8) | −6,9 (−22,7 a 8,9) |
+| E9, camino | −6,0 (−15,7 a 3,7) | **+2,7** (−7,8 a 13,2) | −7,4 (−25,0 a 10,3) |
+
+* **La caída del satélite no se sostiene.** Salía de pocas semanas muy extremas, elegidas por una fuente que cambió con los años.
+* Aun así, coinciden en 31 de 85 semanas de E1. Si ninguna ve bien la lluvia dañina, **ningún «no se ve» de aquí quiere decir «no hay»**. Los aparatos del SENAMHI en cada provincia serían una tercera fuente.
+
+## Los cierres de vía por lluvia: por qué no se intentan
+
+Datos contó, con el registro de Provías de 2018 a 2026, los cortes totales por lluvia, derrumbe o erosión en el camino usual a Lima de cada origen, separados por 4 semanas o más: **Arequipa 3, Huánuco 4,
+Huamanga 2, Zarumilla 3, Sullana 1, Chiclayo 1, Huancayo y Tarma ninguno.** Para `efecto` hacen falta 8. La cebolla, la papa y el limón no pueden pasar de `asociacion` por esta vía, con ningún método: **no lo vuelva a intentar hasta que
+haya más episodios.** Por departamento son muchos más (Huánuco 28, La Libertad 26), pero casi todos en caminos locales que no llevan carga a Lima.
+
+* Solo llegan a 8 Moyobamba (16) y Pucallpa (14): plátano y arroz de la selva, que no están entre los cinco.
+* En ese registro faltan las vías concesionadas antes de 2023, que son casi toda la Panamericana cerca de Lima y la Carretera Central. `fin` es cuando la vía quedó como antes, no cuando volvieron a pasar los camiones: no sirve de duración.
+* Los cortes por protesta en esos mismos caminos sí alcanzan: Moyobamba 17, Arequipa 13, Zarumilla 12, Huánuco 11, Huamanga 8. Son los de E4.
