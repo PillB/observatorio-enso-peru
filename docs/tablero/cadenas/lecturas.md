@@ -17,8 +17,14 @@ cómo se hizo»).
   Arequipa suele mandar 4 % de la papa y en diciembre mandó 13 %: con la primera sola, el corte de la Panamericana Sur no avisaba.
 * **Un reporte de vías con más de tres días** sigue en la pantalla, en gris, en pasado y con su fecha. Si desapareciera, parecería que la vía ya abrió.
 * **Lo que llegó y los precios** vencen a los 14 días. Desde ahí todo va en pasado y junto a la fecha dice hace cuántos días es.
-* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios ya descuentan la inflación
-  (IPC de Lima). Al lado del precio de un día va lo usual de esa misma variedad en la época de ese día; en la tira de semanas, el de todas las variedades juntas.
+* **Lo usual** es un promedio en toneladas y una mediana en precios, de las mismas cinco semanas de los cinco años anteriores. Los precios de cada año
+  se llevan a soles de la semana que se compara, con el índice de precios al consumidor de Lima (BCRP, PN38705PM; no el de alimentos, que tiene la papa adentro). Sin eso, la
+  papa saldría en 3,8 veces lo usual y son 3. El índice sale un mes después: mientras tanto vale el último. El precio de hoy y la línea de dos años van en lo que se pagó.
+  Al lado del precio de un día va lo usual de esa misma variedad en la época de ese día; en la tira de semanas, el de todas las variedades juntas.
+* **Las toneladas usuales crecen con Lima.** El promedio de cinco años cubre la época y no la tendencia: de julio de 2024 a junio de 2026 una semana cualquiera salía 8 % por encima.
+  Se corrige con las 52 semanas que terminan 26 antes, contra esas mismas de los cinco años anteriores, sin pasar del 28 de junio de 2026: una escasez larga no se vuelve lo usual.
+  En otros 72 alimentos el error bajó de 25,7 a 20,5 %. En los precios la misma corrección lo subía, y no se hace. Los lugares crecen todos como el total: con su propio
+  crecimiento, lo usual de cada departamento se equivocaba más (22,5 % contra 21,5 en los cinco).
 * **Las veces van sin decimales**: «unas 3 veces». Según se use la mediana o el promedio, la papa da 3,4 o menos, y un decimal promete más de lo que se sabe.
 * **En la tira de semanas** lo gris es siempre lo usual de esa semana del año: sube y baja con la temporada. Lo de este año va encima, en azul o en negro, y lo que pasa
   de lo usual, en azul oscuro, igual que en los tubos.
