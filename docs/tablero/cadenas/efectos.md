@@ -157,7 +157,7 @@ Las seis, o baja a `asociacion` o `sin-dato`. La palabra final la da el programa
 | Pocos episodios fuertes: Yaku y El Niño costero de 2023 pueden ser todo el resultado | Regla 4, y se dice cuántos son |
 | Una ciudad deja de reportar justo cuando se corta su vía: faltan los peores casos y el efecto sale chico | Cada efecto dice cuántos lugares callaron en sus episodios |
 | El promedio mezcla variedades: si solo llega la cara, el precio sube sin que nada suba | Se repite con variedades fijas |
-| Encadenar E1, E3 y E7 multiplica errores y supuestos | Los escenarios usan el efecto total de E2. La cadena se muestra como explicación, y se comprueba que dé parecido |
+| Encadenar E1, E3 y E7 multiplica errores y supuestos | Los escenarios usan el efecto total de E2. La cadena se muestra como explicación, y se comprueba que dé parecido (esto último no prueba nada: [D16](efectos-resultados.md)) |
 | La lluvia de hoy es mayor que cualquiera de 2019 a junio de 2026 | Cada respuesta lleva el rango visto; fuera de él, el escenario se niega |
 
 ## 7. Orden de trabajo
