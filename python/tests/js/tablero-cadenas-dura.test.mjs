@@ -115,6 +115,10 @@ test('lo que cosechó el país esos años va en la fila de cada alimento, y si h
     'El país cosechó de 2 a 9 % más en 1998 y 30 % menos en 1983, cuando se cosecharon 28 % menos hectáreas.', 'El país cosechó 25 % menos en 1998.', 'El país cosechó 12 % más en 1998 y 10 % menos en 1983.', 'El país cosechó 40 % menos en 1998 y 20 % menos en 1983.']);
   assert.equal(D.entonces({ entonces: { anos: [{ ano: '1998', pct: [-20, -5], ha: null }] } }).replace(/\u00a0/g, ' '), 'El país cosechó de 5 a 20 % menos en 1998.');
   assert.equal(suya(ver(null, { doc: con({}, DOC.calendario.map(({ entonces, ...f }) => f)) }), 'papa'), '');
+  // El año que trae sus meses lleva su frase, entera y una sola vez; el otro sigue con su cifra.
+  const meses = { frase: 'En 1998 vino antes.', fuente: { institucion: 'Cosechas por mes de ejemplo', url: 'https://ejemplo.pe/meses' } }, conMeses = con({}, DOC.calendario.map((f) => (f.alimento === 'papa' ? { ...f, entonces: { ...f.entonces, anos: f.entonces.anos.map((a) => (a.ano === '1998' ? { ...a, meses } : a)) } } : f)));
+  assert.deepEqual(['papa', 'cebolla'].map((id) => suya(ver(null, { doc: conMeses }), id)), ['En 1998 vino antes. El país cosechó 30 % menos en 1983, cuando se cosecharon 28 % menos hectáreas.', 'El país cosechó 12 % más en 1998 y 10 % menos en 1983.']);
+  assert.ok(ver(null, { doc: conMeses }).includes('Cosechas por mes de ejemplo')); assert.ok(!ver().includes('Cosechas por mes de ejemplo'));
   const fuentes = [...ver().matchAll(/<p class="tb-nota"[\s\S]*$/g)][0][0]; for (const x of ['ENFEN, Informe', 'Fuente de ejemplo', 'Estimado de ejemplo', 'Cosechas de ejemplo', 'Otra fuente']) assert.ok(fuentes.includes(x), x);
 });
 

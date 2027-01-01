@@ -402,7 +402,7 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 | `midagri-papa.csv.gz` | La papa cosechada cada mes en Lima, Ica y Arequipa desde 2017, con la primera cifra y la de cierre |
 | `cultivos-frescas.csv` | Las provincias que mandan a Lima y no están en una regla, cuánto mandan y cuánto más caliente llega a estar su parte baja |
 | `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
-| `cultivos-calendario-entonces.json` | La lluvia que hizo daño en los campos de limón en 1983, 1998 y 2015, y lo que se cosechó en el país en 1983 y 1998 contra el año anterior |
+| `cultivos-calendario-entonces.json` | La lluvia que hizo daño en los campos de limón en 1983, 1998 y 2015, y lo que se cosechó en el país en 1983 y 1998 contra el año anterior. De la papa de 1998, también por meses |
 | `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983, de agosto de 1997 a diciembre de 1998 y de setiembre a diciembre de 2015, en los campos que miran las reglas, con lo usual de esos mismos días |
 | `cultivos-casos.json` | La firma de los tres casos, y la del calendario, alimento por alimento |
 | `clima-umbral-dano.csv`, `clima-provincias-servibles.csv` | Hectáreas y milímetros de daño por provincia, y dónde se le cree al satélite |
