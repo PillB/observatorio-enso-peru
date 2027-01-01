@@ -667,6 +667,14 @@ def test_sin_un_informe_nuevo_en_cinco_semanas_o_sin_meses_por_venir_no_se_dice_
     assert quedan("2027-10-01T05:00:00Z", vence="2027-10-20") == [] and "duracion" not in d.vigente({"generado": "2027-01-01T05:00:00Z", "datosHasta": "2026-12-27", "nodos": [], "pronosticos": []})
 
 
+@pytest.mark.parametrize(("generado", "caminos"), [("2028-01-01T04:59:00Z", ["1998", "1983", "largo"]), ("2028-01-01T05:00:00Z", [])])
+def test_en_enero_de_2028_la_tabla_del_enfen_sigue_y_los_tres_caminos_se_van(dura, generado, caminos):
+    """Son de 2027: «termina en agosto» hablaría de un mes que ya pasó. A las 04:59 de Londres en Lima es todavía 2027."""
+    meses = [{**dura["meses"][-1], "mes": mes} for mes in ("2027-12", "2028-01", "2028-02")]
+    (sale,) = d.vigente({"generado": generado, "datosHasta": "2027-12-26", "nodos": [], "pronosticos": [], "duracion": [{**dura, "vence": "2028-01-31", "meses": meses}]})["duracion"]
+    assert [c["id"] for c in sale["caminos"]] == caminos and sale["meses"][-1]["mes"] == "2028-02"
+
+
 @pytest.mark.parametrize("cambia, quedan", [
     ({}, 1), ({"duracion": []}, 0), ({"duracion": None}, 0), ({"generado": "2027-12-20T12:00:01Z", "meses": ["2028-01"]}, 0), ({"datosHasta": "2027-12-30"}, 1), ({"datosHasta": "2027-12-31"}, 0), ({"generado": "2028-01-01T04:59:00Z"}, 1), ({"generado": "2028-01-01T05:00:00Z"}, 0)])
 def test_el_calendario_de_siembras_calla_sin_una_tabla_del_enfen_de_ese_ano_y_el_1_de_enero_que_sigue(dura, cambia, quedan):

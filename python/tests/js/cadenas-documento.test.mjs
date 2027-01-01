@@ -833,7 +833,7 @@ const meses = (...l) => l.map(([mes, extraordinaria, fuerte, moderada, debil, ne
 const dura = (cambia = {}) => ({ id: 'costa', region: 'Niño 1+2', indice: 'ICEN', numero: 22, fecha: '2026-12-15', vence: '2027-01-19', titulo: 'Tabla 10. Probabilidades mensuales para la región Niño 1+2 (diciembre 2026 – marzo 2027)', pagina: 30,
   meses: meses(['2026-12', 100, 0, 0, 0, 0, 0], ['2027-01', 90, 10, 0, 0, 0, 0], ['2027-02', 50, 31, 20, 0, 0, 0], ['2027-03', 20, 30, 20, 10, 10, 8]), fuente: { institucion: 'ENFEN, Informe Técnico N.° 22 de 2026', url: 'https://ejemplo.pe/22' },
   comunicado: { numero: '22-2026', fecha: '2026-12-16', cita: 'Se espera que el evento acabe entre julio y agosto de 2027.' }, termina: ['2027-07', '2027-08'], proximo: '2026-12-30',
-  caminos: [{ id: '1998', termina: '2027-08', mar: [3, 3, 3, 3, 3, 2, 2, 1, 0.5, 0, 0, -1] }, { id: '1983', termina: '2027-11', mar: [3, 3, 3, 3, 4, 4, 4, 3, 2, 1, 1, 0] }, { id: 'largo', termina: null, mar: [3, 3, 3, 3, 4, 4, 4, 3, 2, 1, 1, null] }], ...cambia });
+  caminos: [{ id: '1998', termina: '2027-08', mar: [3, 3, 3, 3, 3, 2, 2, 1, 0.5, 0, 0, -1] }, { id: '1983', termina: '2027-11', mar: [3, 3, 3, 3, 4, 4, 4, 3, 2, 1, 1, 0] }, { id: 'largo', termina: null, anos: [{ ano: 1983 }, { ano: 2015, desde: '2027-09' }], mar: [3, 3, 3, 3, 4, 4, 4, 3, 2, 2, 2, 2] }], ...cambia });
 const conDura = (...l) => (d) => { d.duracion = l; }, noPasaDura = (palabra, ...malos) => malos.forEach((x) => falla('K22', conDura(dura(x)), palabra));
 test('cuánto dura El Niño: la tabla de la costa, del informe que se nombra, con meses que siguen y suman 100', () => {
   const termina = (cita, l) => ({ comunicado: { ...dura().comunicado, cita }, termina: l }), sinPrimero = { meses: dura().meses.slice(1) };
@@ -858,6 +858,25 @@ test('cuándo acaba El Niño solo se dice con la oración del ENFEN, y el peor c
   noPasaDura('los caminos', { caminos: undefined }, { caminos: [a, b] }, { caminos: [b, a, c] }, { caminos: [a, b, { ...c, termina: '2027-12' }] }, { caminos: [{ ...a, termina: null }, b, c] }, { caminos: [a, { ...b, termina: '1983' }, c] },
     { caminos: [{ ...a, termina: '2027-09' }, b, c] }, { caminos: [a, { ...b, mar: b.mar.with(11, null) }, c] }, { caminos: [a, { ...b, mar: undefined }, c] }, { caminos: [{ ...a, mar: a.mar.slice(0, 11) }, b, c] },
     { caminos: [a, b, { ...c, mar: b.mar }] }, { caminos: [a, b, { ...c, mar: undefined }] }, { caminos: [a, b, { ...c, mar: c.mar.slice(0, 11) }] }, { caminos: [a, b, { ...c, mar: c.mar.with(3, 0.5) }] }, { caminos: [a, b, { ...c, mar: c.mar.with(3, '3') }] }, { caminos: [a, b, { ...c, mar: c.mar.with(11, undefined) }] });
+  noPasaDura('los caminos', ...[{ anos: undefined }, { anos: [{ ano: 1983 }] }, { anos: [{ ano: 1983 }, { ano: 2015 }] }, { anos: [{ ano: 1983 }, { ano: 2015, desde: '2028-09' }] }, { anos: [{ ano: 1998 }, c.anos[1]] }, { anos: [...c.anos, { ano: 2026, desde: '2027-11' }] },
+    { mar: c.mar.with(2, 3.1) }, { mar: c.mar.with(11, null) }].map((x) => ({ caminos: [a, b, { ...c, ...x }] })));
+});
+
+test('pasado 2027 los caminos no van: hablarían de un año que ya fue', () => {
+  const en2028 = (caminos) => (d) => { d.generado = '2028-01-05T12:00:00Z'; d.duracion = [dura({ fecha: '2028-01-02', vence: '2028-02-06', meses: meses(['2028-01', 0, 0, 0, 50, 50, 0]), caminos, comunicado: { ...dura().comunicado, fecha: '2028-01-02', cita: null }, termina: null, proximo: null })]; };
+  const dice = (caminos) => { try { con(en2028(caminos))(); return ''; } catch (e) { return String(e); } };
+  assert.match(dice(dura().caminos), /K22.*los caminos/); assert.doesNotMatch(dice([]), /K22/); // lo demás de ese documento es viejo y otra regla lo dice
+});
+
+test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con el año que fue distinto', () => {
+  const caro = { ano: 1998, que: 'doce verduras', meses: Array(12).fill(9), alimentos: { papa: Array(12).fill(1) }, frases: ['En 1998, caras de abril a junio.', 'En 2023 fue distinto.'], usual: 'dos años', fuente: { institucion: 'INEI', url: 'https://ejemplo.pe' }, firma: 'Validación' };
+  const [a, b, c] = dura().caminos, lleva = (x, en = 0) => ({ caminos: [a, b, c].map((y, i) => (i === en ? { ...y, caro: { ...caro, ...x } } : y)) });
+  assert.doesNotThrow(con(conDura(dura(lleva({})))));
+  noPasaDura('lo que costó la comida', lleva({}, 1), ...[{ ano: 2023 }, { firma: ' ' }, { meses: Array(11).fill(9) }, { alimentos: { papa: [1] } }, { frases: caro.frases.slice(0, 1) }, { frases: [caro.frases[1], caro.frases[0]] }, { frases: [caro.frases[0], 'En 1998 también.'] },
+    { frases: ['En 1998, El Niño subió los precios.', caro.frases[1]] }, { usual: '' }, { fuente: undefined }, { fuente: { ...caro.fuente, url: 'ejemplo.pe' } }].map((x) => lleva(x)));
+  falla('K12', conDura(dura(lleva({ usual: 'dos años, pendiente de revisar' }))), 'habla del trabajo');
+  const con2023 = (x) => conDura(dura(lleva({ frases: [caro.frases[0], x] })));
+  assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
 });
 
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
@@ -918,7 +937,6 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
   noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: ' ' }, { fuente: { institucion: 'SENAMHI' } }, { estimada: undefined }, { riesgo: '' }, { de: 'cosecha' });
   noPasa('no es de este año', { hasta: '2026-12-05' }, { hasta: '2026-12-22' }, { ano: 2025 }, { ano: 2028 });
   falla('K24', (d) => { d.calendario = [bueno()]; }, 'sin una tabla del ENFEN');
-  falla('K24', (d) => { pon(bueno())(d); d.duracion = [{ ...tabla[0], meses: [{ ...tabla[0].meses[0], mes: '2028-01' }] }]; }, 'que hable de su año');
   noPasa('los caminos', { anos: undefined }, { anos: FIRMADOS.with(2, [[1, 1983], [7, 2026]]) }, { anos: FIRMADOS.with(2, [[1, 2026]]) }, { anos: [FIRMADOS[1], FIRMADOS[0], FIRMADOS[2]] }, { caminos: ['1983', '1998', 'largo'] }, { caminos: ['1998', '1983', 'tope'] }, { caminos: ['1998', '1983', 'largo', 'tope'] }, { caminos: undefined });
   noPasa('le falta su calor', { sobre: [doce(1), doce(1)] }, { sobre: [doce(1), doce(1), [null, ...doce(1).slice(1)]] }, { sobre: [doce(1), doce(1), doce(1).slice(1)] }, { sobre: [doce(1), doce(1), doce('1')] });
   noPasa('no suma 100', { otros: 61 }, { otros: -10, lugares: [{ ...lugares[0], manda: 100 }, lugares[1]] }, { lugares: [lugares[0], { ...lugares[1], lugar: '1502' }] }, { lugares: [{ ...lugares[0], pasa: ['tope'] }, lugares[1]] }, { lugares: [{ ...lugares[0], nombre: '' }, lugares[1]] });
@@ -926,8 +944,9 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
     solo(ya({ da: [da(20, -10, -30), da(20, -10, -30), da(21, -10, -30)] })), solo(ya({ da: [null, null, null] })), solo(ya({ decidida: false })), { siembras: [abril(), abril()] }, { siembras: [ya({ cosecha: '2026-12' }), abril()] });
   noPasa('pasa más de lo que manda', ...[[da(52, -1, -2), da(31, -5, -17), da(41, -5, -18)], [da(6, -2, -1), da(31, -5, -17), da(41, -5, -18)], [da(6, 1, -2), da(31, -5, -17), da(41, -5, -18)], [null, da(31, -5, -17), da(41, -5, -18)], [da(6), da(31, -5, -17), da(41, -5, -18)], [da(0, -1, -2), da(31, -5, -17), da(41, -5, -18)], [da(6, -1, -101), da(31, -5, -17), da(41, -5, -18)], [da(6, -1, -2), da(31, -5, -17)]].map((x) => ({ siembras: [abril({ da: x })] })));
   noPasa('pasa más de lo que manda', { lima: undefined, siembras: [abril({ da: [6, 31, 41].map((v) => da(v, -1)) })] });
-  const cero = { siembras: [abril({ da: Array(3).fill({ pasa: 0 }) })], lima: undefined };
+  const cero = { siembras: [abril({ da: Array(3).fill({ pasa: 3 }) })], lima: undefined }; // en un año usual ya pasa 1: dos más es redondeo
   noPasa('de donde no se mira', cero);
+  assert.doesNotThrow(con(pon(bueno({ ...cero, siembras: [abril({ da: Array(3).fill({ pasa: 4 }) })] }))));
   assert.doesNotThrow(con(pon(bueno({ ...cero, otros: 40, lugares: [{ ...lugares[0], manda: 50 }, lugares[1]] }))));
   noPasa('se quedan cortos', { piso: undefined }, { piso: 'Hasta marzo, el mar estaría más caliente que en 1983.' });
   noPasa('no va de menos a más', ...[{ da: [null, [7, 2], [2, 8]] }, { da: [null, [2, 7]] }, { da: [null, [2, 7], [2, 14]] }, { meses: ['2028-01'] }, { tope: { da: [2, 13], frase: 'Si se repitiera el calor de 2026: de 2 a 13 de cada 100 kg de papa.' } }, { tope: { da: [2, 13], frase: 'Ningún pronóstico da: ningún pronóstico, de 2 a 12 de cada 100 kg.' } }].map(lima));
@@ -935,14 +954,18 @@ test('el calendario del año: tres caminos con el que se espera primero, y nada 
   noPasa('a la lluvia', lluvia({ usual: doce(5).slice(1) }), lluvia({ caminos: [doce(0), doce(100)] }), lluvia({ caminos: [doce(0), doce(0), doce(101)] }), lluvia({ caminos: [doce(0), doce(0), doce(null)] }), lluvia({ mm: undefined }), lluvia({ fuente: undefined }));
   falla('K12', pon(bueno({ riesgo: 'noches sin validar' })), 'habla del trabajo');
   falla('K12', pon(bueno({ piso: 'Hasta marzo, más que en 1983 y en 1998, sin validar.' })), 'habla del trabajo');
-  // «De dónde llega»: en setiembre, de 200 kg, Barranca 90: 45 de cada 100. Esas siembras mandan 4 de 8: 50. De 43 pasa de los 6 de más; de 76, de los 25 de menos.
-  const semanas = ['2026-08-24', '2026-08-31', '2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28'], solo24 = (x, doc) => calendario(bueno(x), { generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20', duracion: tabla, origenes: [], ...doc });
-  const cuadra = (kg, l = semanas, todo = 200) => solo24({}, { origenes: [{ nodo: 'abasto-papa', semanas: l, departamentos: [{ usual: l.map((_, i) => (i ? todo : 9000)) }], provincias: [{ lugar: '1502', usual: l.map(() => kg) }, { lugar: '1101', usual: l.map(() => 200 - kg) }] }] });
-  for (const kg of [90, 89, 149]) assert.doesNotThrow(() => cuadra(kg), `${kg}`);
-  for (const kg of [87, 151]) assert.throws(() => cuadra(kg), /K24: .*De dónde llega/u, `${kg}`);
+  // «De dónde llega»: en setiembre, de 200 kg, Barranca 90: 45 de cada 100. Esas siembras mandan 4 de 8: 50. Contra 43, son más de 6 de más. De menos, hasta la mitad.
+  const semanas = ['2026-08-24', '2026-08-31', '2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28'], HOY = { generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20', duracion: tabla, origenes: [] }, solo24 = (x, doc) => calendario(bueno(x), { ...HOY, ...doc });
+  const deSetiembre = (kg, l = semanas, todo = 200) => ({ ...HOY, origenes: [{ nodo: 'abasto-papa', semanas: l, departamentos: [{ usual: l.map((_, i) => (i ? todo : 9000)) }], provincias: [{ lugar: '1502', usual: l.map(() => kg) }, { lugar: '1101', usual: l.map(() => 200 - kg) }] }] }), cuadra = (...x) => calendario(bueno(), deSetiembre(...x));
+  for (const kg of [90, 89, 199]) assert.doesNotThrow(() => cuadra(kg), `${kg}`);
+  assert.throws(() => calendario(bueno({ siembras: [abril({ parte: 2, da: [da(6, -1, -2), da(21, -5, -17), da(21, -5, -18)] })] }), deSetiembre(102)), /K24: .*De dónde llega/u, '25 de cada 100 es menos de la mitad de 51');
+  assert.doesNotThrow(() => calendario(bueno({ siembras: [abril({ parte: 2, da: [da(6, -1, -2), da(21, -5, -17), da(21, -5, -18)] })] }), deSetiembre(100)));
+  for (const kg of [87]) assert.throws(() => cuadra(kg), /K24: .*De dónde llega/u, `${kg}`);
   assert.throws(() => cuadra(10), /K24/u);
   assert.doesNotThrow(() => cuadra(10, semanas.slice(0, 5)), 'con tres semanas de ese mes no alcanza para comparar');
   assert.doesNotThrow(() => cuadra(0, semanas, 0), 'si en ese mes no llegaba nada, no hay con qué comparar');
+  const conTabla = (x) => () => solo24({}, { duracion: [{ ...tabla[0], ...x }] }), desdeOctubre = tabla[0].caminos.map((c) => (c.anos ? { ...c, anos: [c.anos[0], { ...c.anos[1], desde: '2027-10' }] } : c));
+  for (const malo of [{ meses: [{ ...tabla[0].meses[0], mes: '2028-01' }] }, { caminos: desdeOctubre }, { caminos: [] }]) assert.throws(conTabla(malo), /K24: .*de su año y de los mismos caminos/u);
   // En julio de 2027: lo que ya pasó es igual en los tres, lo de la lluvia va en blanco, y lo de marzo ya no se dice.
   const julio = { generado: '2027-07-06T10:00:00Z', datosHasta: '2027-07-04' }, desde = (m, v) => [...doce(0.5).slice(0, m), ...doce(v).slice(m)], enBlanco = (m) => doce(0).map((v, i) => (i < m ? null : v));
   const pasado = (x) => ({ hasta: '2027-07-04', piso: undefined, sobre: [1, -2, 3].map((v) => desde(6, v)), siembras: [abril({ decidida: true, da: Array(3).fill(da(31, -5, -17)) }), abril({ siembra: '2027-06', riesgo: ['2027-07', '2027-08'], cosecha: '2027-11' })], ...lluvia({ caminos: [6, 6, 6].map(enBlanco) }), ...x });

@@ -36,8 +36,8 @@ const cuadraDecidida = (s, hasta) => typeof s.decidida === 'boolean' && (s.decid
 const esSiembra = (s, x) => enOrden(s) && s.parte > 0 && s.mes >= s.parte - MEDIA && cabe(s.siempre, s) && cuadraDecidida(s, x.hasta);
 const mismaEspera = (l) => new Set(l.map((s) => meses(s.siembra, s.cosecha))).size === 1;
 
-/** Un cero en todo el año habla de los lugares que se miran: si son los menos, se leería como que al alimento no le pasa nada. */
-const pasaAlgo = (x) => x.siembras.some((s) => s.da.some((d) => d?.pasa > 0)), hablaDeCasiTodo = (x) => pasaAlgo(x) || x.otros <= TODO / 2;
+/** Un cero en todo el año habla de los lugares que se miran: si son los menos, se leería como que al alimento no le pasa nada. Hasta 2 puntos sobre un año usual es redondeo. */
+const CASI_NADA = 2, pasaAlgo = (x) => x.siembras.some((s) => s.da.some((d) => d?.pasa > s.siempre + CASI_NADA)), hablaDeCasiTodo = (x) => pasaAlgo(x) || x.otros <= TODO / 2;
 /** De enero a marzo los tres años se quedan cortos, y se dice; desde abril, ya no. */
 const esPiso = (x, hoy) => (hoy <= `${x.ano}-03-31` ? /^Hasta marzo, .*1983.*1998/u.test(x.piso ?? '') : x.piso === undefined);
 
@@ -59,14 +59,14 @@ const esAno = (a) => (a.ha === null || esCambio(a.ha)) && CAMINOS.slice(0, 2).in
 const esEntonces = (e) => deAlguien(e?.fuente) && e.anos?.length > 0 && e.anos.every(esAno) && unicos(e.anos.map((a) => a.ano));
 
 /** Lo que mandan esos lugares cada mes es lo que dice «De dónde llega» de los mismos meses de otros años. Una cuenta es de cuatro años y la otra de cinco: se llevan hasta 4 de cada 100.
- *  De menos puede faltar más: un lugar que manda en un mes y no sembró en el suyo no está en ninguna siembra. */
-const DE_MAS = 6, DE_MENOS = 25, SEMANAS = 4;
+ *  De menos puede faltar más, porque un lugar que manda en un mes y no sembró en el suyo no está en ninguna siembra; nunca más de la mitad. */
+const DE_MAS = 6, SEMANAS = 4;
 const usuales = (l, sonDelMes) => l.reduce((t, x) => t + sonDelMes.reduce((s, i) => s + (x.usual[i] ?? 0), 0), 0);
 function cuadraMes(s, origen, suyos) {
   const sonDelMes = origen.semanas.flatMap((f, i) => (f.slice(5, 7) === s.cosecha.slice(5) ? [i] : [])), todo = usuales(origen.departamentos, sonDelMes);
   if (sonDelMes.length < SEMANAS || !todo) return true;
-  const aparta = (TODO * s.parte) / s.mes - (TODO * usuales(origen.provincias.filter((p) => suyos.has(p.lugar)), sonDelMes)) / todo;
-  return aparta <= DE_MAS && aparta >= -DE_MENOS;
+  const suya = (TODO * s.parte) / s.mes, alla = (TODO * usuales(origen.provincias.filter((p) => suyos.has(p.lugar)), sonDelMes)) / todo;
+  return suya <= alla + DE_MAS && suya >= alla / 2;
 }
 const cuadraOrigen = (x, origen) => !origen || x.siembras.every((s) => cuadraMes(s, origen, new Set(x.lugares.map((l) => l.lugar))));
 
@@ -82,11 +82,14 @@ function conLoDemas(x, doc, donde) {
   exige(esPiso(x, enLima(doc.generado)), 'K24', `${donde}: hasta marzo falta decir que los tres años se quedan cortos, o se sigue diciendo después`);
 }
 
-const conSuTabla = (x, tablas = []) => tablas.some((t) => t.meses.some((m) => m.mes.startsWith(`${x.ano}-`)));
+/** La línea del mar y estas siembras son del mismo camino: cambian de año el mismo mes. */
+const susAnos = ({ anos: l = [] } = {}) => l.map(({ ano, desde }) => [desde ? Number(desde.slice(5)) : 1, ano]);
+const mismoCamino = (x, t) => JSON.stringify(susAnos(t.caminos.find((c) => c.anos))) === JSON.stringify(x.anos.at(-1));
+const conSuTabla = (x, tablas = []) => tablas.some((t) => t.meses.some((m) => m.mes.startsWith(`${x.ano}-`)) && mismoCamino(x, t));
 function susCaminos(x, doc, donde) {
   exige(esDeHoy(x, doc), 'K24', `${donde} no es de este año, o es de hace más de dos semanas`);
-  exige(conSuTabla(x, doc.duracion), 'K24', `${donde} viene sin una tabla del ENFEN que hable de su año: el peor caso quedaría sin su número`);
   exige(x.caminos?.join() === CAMINOS.join() && JSON.stringify(x.anos) === FIRMADOS, 'K24', `${donde}: los caminos no son los tres, con el que se espera primero, o no son de los años firmados`);
+  exige(conSuTabla(x, doc.duracion), 'K24', `${donde} viene sin una tabla del ENFEN que hable de su año y de los mismos caminos: el peor caso quedaría sin su número`);
   exige(esSobre(x.sobre) && sinCaminosAtras(x), 'K24', `${donde}: a un mes le falta su calor en un camino y en otro no, o uno que ya pasó sale distinto en cada uno`);
 }
 

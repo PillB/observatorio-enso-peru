@@ -29,7 +29,7 @@ import numpy as np
 
 from enso.tablero.ext_defensoria import MESES
 
-from . import calor, crecimiento, inflacion, origenes, reemplazo
+from . import calor, crecimiento, datos_duracion, inflacion, origenes, reemplazo
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -455,12 +455,12 @@ def vigente(doc: dict) -> dict:
 
 
 def _por_venir(doc: dict) -> dict:
-    """Cuánto puede durar El Niño, sin los meses que ya pasaron. El de ahora todavía cuenta. Sin un informe nuevo en cinco semanas, no se dice."""
+    """Cuánto puede durar El Niño, sin los meses que ya pasaron. El de ahora todavía cuenta. Sin un informe nuevo en cinco semanas, no se dice. Pasado el año de los caminos, se van."""
     if "duracion" not in doc:
         return doc
     hoy = _hoy(doc)
     suyos = [{**x, "meses": [m for m in x["meses"] if m["mes"] >= hoy[:7]]} for x in doc["duracion"] if x["vence"] >= hoy]
-    return {**doc, "duracion": [x for x in suyos if x["meses"]]}
+    return {**doc, "duracion": [{**x, "caminos": [c for c in x["caminos"] if x["meses"][0]["mes"] < f"{datos_duracion.ANO + 1}"]} for x in suyos if x["meses"]]}
 
 
 def _con_su_tabla(doc: dict) -> dict:

@@ -162,6 +162,15 @@ def test_manda_es_de_los_ultimos_cuatro_anos_enteros_y_el_total_son_los_departam
     assert c.manda(t, date(2026, 12, 31)) == sale and c.manda(t, date(2026, 12, 30)) != sale
 
 
+@pytest.mark.parametrize("huaral, arequipa, dice", [
+    (2.5, 9.0, ""), (0.5, 9.0, ""), (None, 9.0, "papa: los lugares que se miran mandan 9 de cada 100 kg, y se firmó con 12 (sin Huaral)"), (2.5, 6.9, "papa: los lugares que se miran mandan 9 de cada 100 kg, y se firmó con 12"),
+    (2.5, 11.1, "papa: los lugares que se miran mandan 14 de cada 100 kg, y se firmó con 12")])
+def test_si_falta_un_lugar_que_pesa_o_lo_que_manda_ya_no_es_lo_firmado_no_sale(huaral, arequipa, dice):
+    """Firmado con 11,5. Dos kilos de cada cien pueden moverse; más, ya son otras cifras."""
+    campos = [_campo({9: kg}, codigo=x) for x, kg in (("1506", huaral), ("0401", arequipa)) if kg]
+    assert c.le_falta(_cultivo(*campos), {"1506": 2.5, "0401": 9.0}, {"1506": "Huaral", "0401": "Arequipa"}) == dice
+
+
 # --- Lima y el tope -------------------------------------------------------------------------------------------------------------
 
 def _llega():
@@ -194,7 +203,7 @@ def test_la_lluvia_dice_que_parte_viene_de_donde_llovio_y_el_camino_largo_cambia
 
 @pytest.mark.parametrize("firmados, regla, sale", [({"limon", "lluvia"}, LIMON, True), ({"limon"}, LIMON, False), ({"papa", "lluvia"}, PAPA._replace(cosecha=None), False)])
 def test_la_lluvia_es_solo_del_limon_y_espera_su_propia_firma(monkeypatch, firmados, regla, sale):
-    monkeypatch.setattr(c, "firmas", lambda: dict.fromkeys(firmados, "otro programa"))
+    monkeypatch.setattr(c, "firmas", lambda: dict.fromkeys(firmados, {"firma": "otro programa"}))
     dos = c._mas(_cultivo(_campo({9: 2.0}, codigo="2006"), regla=regla), _llega(), ULTIMO, "2026-12-27", json.loads(c.ENTONCES.read_text("utf-8")))
     assert ("lluvia" in dos) == sale and dos["entonces"]["anos"][0]["pct"] == ([-36] if regla is LIMON else [1, 8])
 
@@ -203,7 +212,7 @@ def test_la_lluvia_es_solo_del_limon_y_espera_su_propia_firma(monkeypatch, firma
 
 def test_sin_firma_no_se_lee_ni_sale_nada(monkeypatch):
     monkeypatch.setattr(c, "firmas", dict)
-    assert c.arma(Path("no-existe"), ULTIMO) == []
+    assert c.arma(Path("no-existe"), ULTIMO) == ([], [])
 
 
 def test_trae_los_dias_de_2015_de_todos_los_lugares():
@@ -242,7 +251,12 @@ def test_la_cosecha_de_aquellos_anos_es_contra_el_anterior_y_lo_dudoso_va_con_y_
 
 def test_la_firma_del_calendario_es_por_alimento_y_dice_quien():
     suyos = {r.alimento for r in lim.reglas() if r.regla in c.REGLAS}
-    assert {*c.firmas()} <= suyos | {"lluvia"} and all(quien.strip() for quien in c.firmas().values())
+    assert {*c.firmas()} <= suyos | {"lluvia"} and all(x["firma"].strip() for x in c.firmas().values())
+
+
+def test_lo_que_mandaba_cada_lugar_al_firmar_es_de_los_lugares_de_su_regla():
+    lugares = {r.alimento: {*r.lugares} for r in lim.reglas() if r.regla in c.REGLAS}
+    assert {a for a in c.firmas() if a != "lluvia"} == {a for a, x in c.firmas().items() if "mandan" in x and {*x["mandan"]} <= lugares[a] and sum(x["mandan"].values()) <= 100.5}
 
 
 def test_cada_regla_del_calendario_existe_y_lo_probado_trae_sus_meses():
