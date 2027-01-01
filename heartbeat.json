@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-31T02:09:16+00:00",
+ "at": "2027-01-01T04:28:37+00:00",
  "result": "ok",
- "reachable": "267/274",
+ "reachable": "278/285",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -18,10 +18,10 @@
   "unsa": "1/1",
   "enfen-docs": "4/11",
   "imarpe-repo": "28/28",
-  "coen-paginas": "16/16",
+  "coen-paginas": "18/18",
   "coen-docs": "160/160",
   "enlaces": "3/3",
-  "senamhi-api": "20/20",
+  "senamhi-api": "29/29",
   "minsa-defunciones": "1/1"
  },
  "failures": [
@@ -74,20 +74,22 @@
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
-  "consecutive_failures": 0,
+  "consecutive_failures": 1,
   "token_expires_at": "2027-05-10T05:00:00+00:00"
  },
  "registry": {
-  "origin": "github",
+  "origin": "kit",
   "generated_at": "2026-12-28T20:07:59+00:00",
   "sources": 224,
-  "peru_server": 23
+  "peru_server": 23,
+  "age_days": 3,
+  "note": "GitHub no respondió (RemoteProtocolError)"
  },
  "probes": {
   "dns": 5,
-  "empty": 1,
+  "empty": 2,
   "http-403": 2,
-  "ok": 2
+  "http-5xx": 1
  },
- "carried": 398
+ "carried": 310
 }
