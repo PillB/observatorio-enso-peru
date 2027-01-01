@@ -117,7 +117,7 @@ test('el grueso de cada tubo es lo que se siembra, y el tronco, la cosecha de un
 test('cada tubo dice su mes, su parte, sus noches y lo que rinde; el anillo crece con el calor', () => {
   const x = suya('papa').lugares[0], de_ = (k) => String(maquina(x, { de: 0, k, t: 1 }, M));
   assert.match(sinMarcas(de_(2)), /mayo 10 de cada 100 ha 19 °C de 16 a 52 % menos/); assert.match(de_(2), /aria-label="mayo, 19\u00a0°C: de 16 a 52\u00a0% menos; julio, 15,9\u00a0°C: de 4 a 12\u00a0% menos"/);
-  assert.match(sinMarcas(de_(2)), /Cosecha de oct a dic de 7 a 22 % menos/);
+  assert.match(sinMarcas(de_(2)), /Todo lo sembrado de may a jul de 7 a 22 % menos/);
   assert.doesNotMatch(String(maquina({ ...x, juntas: undefined }, { de: 0, k: 2, t: 1 }, M)), /cas-suma/); // sin la cifra firmada, el tronco no dice cuánto
   const anillos = (k) => [...de_(k).matchAll(/class="(cha-sobre|cas-fresca)" x="[\d.]+" y="[\d.]+" width="([\d.]+)"/g)].map((m) => [m[1], Number(m[2])]);
   assert.deepEqual(anillos(2), [['cha-sobre', 1.8], ['cha-sobre', 0.7]]); // 4 °C y 0,9 °C sobre 15: a 0,9 ya se dice que lo pasa

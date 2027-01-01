@@ -25,6 +25,8 @@ const primerMes = (ym) => MES[Number(ym.slice(5, 7)) - 1];
 export const deMesAMes = (l) => (l.length > 1 && l[0] !== l.at(-1) ? `de ${mesDe(l[0])} a ${mesDe(l.at(-1))}` : `en ${mesDe(l[0])}`);
 export const corto = (l) => (l.length > 1 ? `${primerMes(l[0])} a ${primerMes(l.at(-1))}` : primerMes(l[0]));
 export const siembras = (x) => x.siembras.map((s) => s.siembra);
+/** De qué habla la cifra que junta las siembras de un lugar: no son todas las del año, y los meses cambian con él. */
+export const todoLoSembrado = (x) => `${x.siembras.length > 1 ? 'Todo lo sembrado de' : 'Lo sembrado en'} ${corto(siembras(x))}`;
 
 // --- La papa: cuánto rendiría cada siembra ------------------------------------------------------------------------------------
 

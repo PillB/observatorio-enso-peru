@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { fechaCorta, MES } from '../tiempo.js';
 import { conMas, grados, mesDe } from './chacra-dice.js';
 import { MARGEN } from './chacra-modelo.js';
-import { corto, enElBoton, entero, menos, queFue, suNombre } from './casos-dice.js';
+import { enElBoton, entero, menos, queFue, suNombre, todoLoSembrado } from './casos-dice.js';
 import { enCamino, suyo } from './casos-modelo.js';
 import { banda } from './viaje-vistas.js';
 
@@ -48,13 +48,13 @@ export function maquina(x, camino, { alto, aire, ancha }) {
   const { k } = camino, l = x.siembras, da = l.map((s) => enCamino(s.da, camino)), t = traza(l, da, { alto, aire, ancha });
   const rotulo = (s, j) => { const y = n1(t.salen[j].y - aire * 0.3), c = s.da[k]; return html`<text class="cas-rotulo" x="0" y="${y}"><tspan class="cas-mes">${mesDe(s.siembra)}</tspan> ${entero(s.parte)}<tspan class="via-largo"> de cada 100 ha</tspan></text><text class="cas-rotulo" x="${t.noche}%" y="${y}" text-anchor="middle"><tspan class="cas-mes">${grados(c.valor)}</tspan></text><text class="cas-rotulo" x="${ancha ? ANCHA.quita : ANGOSTA.quita}%" y="${y}">${menos(c)}</text>`; };
   return html`<svg class="cas-maquina" height="${n1(alto)}" role="img" aria-label="${l.map((s) => `${mesDe(s.siembra)}, ${grados(s.da[k].valor)}: ${menos(s.da[k])}`).join('; ')}"><svg viewBox="0 0 100 ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">${t.trazos.map((z) => html`<path class="cas-hay" d="${z.hay}"/><path class="cas-papel" d="${z.quiza}"/><path class="cha-hasta" d="${z.quiza}"/><path class="cha-menos" d="${z.seguro}"/>`)}${da.map((c, j) => anillo(t.salen[j], c, t.noche))}</svg>
-    ${l.map(rotulo)}<text class="cas-rotulo cas-fin via-largo" x="100%" y="${n1(t.arriba - aire * 0.3)}"><tspan class="cas-mes">Cosecha</tspan> de ${corto(l.map((s) => s.cosecha))}</text>${x.juntas ? html`<text class="cas-rotulo cas-fin cas-suma via-largo" x="100%" y="${n1(t.arriba + t.tronco + aire * 0.78)}">${menos(suyo(x, k))}</text>` : ''}</svg>`;
+    ${l.map(rotulo)}<text class="cas-rotulo cas-fin via-largo" x="100%" y="${n1(t.arriba - aire * 0.3)}"><tspan class="cas-mes">${todoLoSembrado(x)}</tspan></text>${x.juntas ? html`<text class="cas-rotulo cas-fin cas-suma via-largo" x="100%" y="${n1(t.arriba + t.tronco + aire * 0.78)}">${menos(suyo(x, k))}</text>` : ''}</svg>`;
 }
 export const cabezas = (x) => html`<div class="cas-cabezas" aria-hidden="true"><span><b>Siembra</b><span class="via-largo">${x.zona ? ` de ${x.zona === 'Lima' ? 'la región Lima' : x.zona}` : ''}</span><span class="cha-corto"> de cada 100 ha</span></span><span><b>Noches</b><span class="via-largo"> en que forma los tubérculos</span></span><span><b>Rinde</b></span></div>`;
 const suRegion = (x) => (x.zona === 'Lima' ? 'región Lima' : x.zona === x.nombre ? 'provincia' : x.zona);
 const barra = ({ menos: a, mas: b, alMenos }) => { const poco = Math.min(100, Math.abs(a)), mucho = alMenos ? 100 : Math.min(100, Math.abs(b)); return html`<svg class="cas-barra" aria-hidden="true"><rect class="cas-hay" width="100%" height="100%"/><rect class="cas-papel" x="${n1(100 - mucho)}%" width="${n1(mucho)}%" height="100%"/><rect class="cha-hasta" x="${n1(100 - mucho)}%" width="${n1(mucho - poco)}%" height="100%"/><rect class="cha-menos" x="${n1(100 - poco)}%" width="${n1(poco)}%" height="100%"/></svg>`; };
 /** Las provincias, de la que más pierde a la que menos. La barra entera es la cosecha de un año normal. */
-export const filas = (f, puesto, camino) => html`<ul class="cas-filas" aria-label="Provincias, de la que más perdería a la que menos">${f.lugares.map((x) => html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}"><span><b>${x.nombre}</b> <small>${suRegion(x)}</small></span><i>${menos(suyo(x, camino.k))}</i>${barra(enCamino([0, 1, 2].map((i) => suyo(x, i)), camino))}</button></li>`)}</ul>`;
+export const filas = (f, puesto, camino) => html`<div class="cas-provincias"><p class="cas-cabeza" data-desde="1">${todoLoSembrado(f.lugares[0])}</p><ul class="cas-filas" aria-label="Provincias, de la que más perdería a la que menos">${f.lugares.map((x) => html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}"><span><b>${x.nombre}</b> <small>${suRegion(x)}</small></span><i>${menos(suyo(x, camino.k))}</i>${barra(enCamino([0, 1, 2].map((i) => suyo(x, i)), camino))}</button></li>`)}</ul></div>`;
 
 // --- El calendario de los otros --------------------------------------------------------------------------------------------------
 
