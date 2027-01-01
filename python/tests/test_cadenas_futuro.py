@@ -54,6 +54,14 @@ def test_lo_mensual_repite_el_ano_anterior_y_no_cambia_lo_que_ya_salio():
     assert salen[Clave("i", "PE", "2027-11-01")].publicado == "2027-12-01"
 
 
+def test_el_canal_sigue_dia_a_dia_aunque_la_rama_no_lo_traiga(tmp_path):
+    """El 1 de enero de 2027 su fuente no contestaba y la rama no lo tenía: el ensayo decía que esa fuente fallaría, y en la ronda de verdad no falla. Pasa por un 29 de febrero."""
+    fin = D("2028-03-02")
+    filas = f.entera(tmp_path, r.datos_riego.ARCHIVO, fin)
+    por_serie = {k.serie: sorted(x.fecha for x in filas if x.serie == k.serie) for k in filas}
+    assert por_serie and all(dias[-1] == str(fin) and "2028-02-29" in dias for dias in por_serie.values())
+
+
 def test_un_reporte_se_corre_entero_y_su_serie_sigue_donde_estaba():
     parte = {"nodos": [{"id": "vias", "hoy": {"valor": 22, "fecha": "2026-12-31"}, "serie": [["2026-12-30", 14], ["2026-12-31", 22]]}], "caminos": [{"fecha": "2026-12-31", "cortes": [{"desde": "2026-12-29", "que": "huaico"}]}]}
     sale = f.movida(parte, D("2027-01-04"))

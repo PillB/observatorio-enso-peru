@@ -120,6 +120,7 @@ test('el que calla dice por qué si es cosa de sus precios; lo demás no sale en
 
 test('la página nombra los que no tienen renglón y no promete un alza', () => {
   assert.ok(sinMarcas(ver()).includes(QUE_ES)); assert.match(QUE_ES, /al menos la mitad de los hogares/);
+  assert.match(String(ver()).replace(/<[^>]*>/g, ''), /\. Lo básico:/, 'en una laptop las dos van en el mismo renglón: sin el espacio, se pegan');
   const t = sinMarcas(ver()); assert.match(t, /Sin dato: (.*, )?Áncash, .* y [^.]+\. Fuentes: MIDAGRI/); assert.doesNotMatch(t.match(/Sin dato: [^.]+\. /)[0], /Huánuco|Lima|Piura|Callao/);
   assert.doesNotMatch(t, /subirá|probab|pasará|alerta|crítico|undefined|NaN|null/i);
   assert.match(sinMarcas(tabla(m)), /Piura \+20 % −5 a \+5 % cambia demasiado Lima \+6 % −4 a \+4 % −10 a \+10 %/);
