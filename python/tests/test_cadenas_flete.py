@@ -31,6 +31,14 @@ def test_mil_kilometros_a_veinte_soles_hechos_a_mano():
     assert (round(barato, 2), round(caro, 2)) == (6.49, 23.19)
 
 
+#: Qué supuestos repitió quien firmó: rinde, toneladas, regreso e IGV. Con otros hay que pedir otra firma y ponerla aquí **al lado** de la anterior, no cambiar estos números.
+FIRMADO = {"Validación, 1 de enero de 2027: la cuenta repetida a mano": ((5.75, 8.71), 30, (0, 1), 1.18)}
+
+
+def test_la_firma_vale_solo_para_los_supuestos_que_se_repitieron():
+    assert FIRMADO.get(flete.FIRMA) == (flete.RINDE, flete.CARGA, flete.REGRESO, flete.IGV), "cambió un supuesto: la cuenta se vuelve a firmar"
+
+
 def test_la_vuelta_y_el_diesel_se_multiplican_y_no_solo_se_suman():
     v = flete.vuelta(1000, 1500, 10, 14)
     assert v == (pytest.approx(50), pytest.approx(40), pytest.approx(110)) and v.extra() == pytest.approx(20)
