@@ -38,12 +38,13 @@ const falla = (regla, cambia, palabra = '') => assert.throws(con(cambia), (e) =>
 test('el caso escrito a mano pasa, y sale tal como entró', () => { const d = bueno(); assert.deepEqual(revisa(d), bueno()); });
 
 test('un hueco se dice con su motivo y no es un cero', () => {
-  assert.doesNotThrow(con((d) => { d.nodos[1].hoy = { valor: null, motivo: 'la fuente no respondió' }; }));
+  assert.doesNotThrow(con((d) => { d.nodos[1].hoy = { valor: null, fecha: '2026-12-20', motivo: 'la fuente no respondió' }; }));
+  falla('K2', (d) => { d.nodos[1].hoy = { valor: null, motivo: 'la fuente no respondió' }; }, 'con fecha'); // tiene historia: se sabe de qué semana es el hueco
   falla('K2', (d) => { d.nodos[1].hoy = { valor: null }; }, 'vias');
   assert.doesNotThrow(con((d) => { d.nodos[1].serie[0][1] = null; }));
   assert.doesNotThrow(con((d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, serie: [], fuente: null }); }));
   falla('K2', (d) => { d.nodos[1].fuente = null; }, 'fuente');
-  falla('K2', (d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, fuente: null }); }, 'fuente'); // tiene historia: de alguien es
+  falla('K2', (d) => { Object.assign(d.nodos[1], { hoy: { valor: null, fecha: '2026-12-20', motivo: 'sin conectar' }, fuente: null }); }, 'fuente'); // tiene historia: de alguien es
 });
 
 test('el último día suelto puede ir después de la semana, nunca antes', () => {
@@ -116,7 +117,8 @@ test('lo que pasó después de hacerse un pronóstico va a su lado, también si 
   falla('K7', (d) => { pasa('2026-12-23', 20, el(20, true))(d); d.pronosticos[0].semanas[1].p95 = 30; }, 'no dice bien'); // el ancho de la otra semana no lo salva
   falla('K7', (d) => { pasa('2026-12-23', 20, el(20, false))(d); d.pronosticos[0].publicable = true; }, 'se da por publicable');
   falla('K7', (d) => { delete d.nodos[4].reciente; }, 'no trae su último día');
-  falla('K7', (d) => { delete d.nodos[4].reciente; d.nodos[4].grupo = 'consumo'; Object.assign(d.pronosticos[0], { publicable: false, motivo: 'en prueba' }); }, 'no trae su último día');
+  falla('K7', (d) => { delete d.nodos[4].reciente; d.nodos[4].grupo = 'consumo'; d.examen.consumo = d.examen.precio; }, 'no trae su último día');
+  assert.doesNotThrow(con((d) => { delete d.nodos[4].reciente; Object.assign(d.pronosticos[0], { publicable: false, motivo: 'su variedad no tiene precio' }); }));
   const toneladas = (paso) => (d) => { d.pronosticos[0].nodo = 'diesel'; Object.assign(d.pronosticos[0], { corte: '2026-12-13', publicable: false, motivo: 'en prueba', paso }); };
   assert.doesNotThrow(con(toneladas(el(3, true, '2026-12-20')))); // sin día suelto manda la última semana con dato
   falla('K7', toneladas(undefined), 'calla lo que pasó el 2026-12-20');

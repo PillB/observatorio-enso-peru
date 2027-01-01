@@ -67,10 +67,13 @@ const conNormal = (r) => !r.normal || (r.normal.valor > 0 && Boolean(r.normal.co
 const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && dias(r.fecha, semana) < 7 && r.indice > 0 && Boolean(r.variedad) && conNormal(r);
 /** Del primero al último de los años con que se compara. */
 const esAnos = (a) => a === undefined || (a.length === 2 && a.every(Number.isInteger) && a[0] < a[1]);
+/** Sin valor, con su motivo; y de qué semana es, también el hueco. Solo lo que no tiene historia no tiene fecha. */
+const conMotivo = ({ valor, motivo }) => (valor === null ? Boolean(motivo) : num(valor));
+const esHoy = ({ hoy, serie: l }) => Boolean(hoy) && conMotivo(hoy) && (esFecha(hoy.fecha) || l?.length === 0);
 /** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
 function lectura(n) {
   exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo, de qué variedad o cómo se calculó lo usual`);
-  exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
+  exige(esHoy(n), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
   exige(!n.normal || (num(n.normal.valor) && n.normal.como && esAnos(n.normal.anos)), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }
 
@@ -230,7 +233,7 @@ const loUltimo = (n) => (n.reciente ? [n.reciente.fecha, n.reciente.indice] : n.
 /** Lo que ya pasó después de hacerse un pronóstico va a su lado, también cuando lo desmiente; y el desmentido ya no se publica. */
 function yaPaso(p, doc) {
   const donde = `el pronóstico de «${p.nodo}»`, n = doc.nodos.find((x) => x.id === p.nodo), [fecha, valor] = loUltimo(n);
-  exige(!['precio', 'consumo'].includes(n.grupo) || n.reciente, 'K7', `${donde} es de un precio que no trae su último día: no se sabe si ya lo desmintió`);
+  exige(!p.publicable || !['precio', 'consumo'].includes(n.grupo) || n.reciente, 'K7', `${donde} es de un precio que no trae su último día: no se sabe si ya lo desmintió`);
   if (fecha <= p.corte) return;
   const s = p.semanas.find((x) => x.fecha >= fecha) ?? p.semanas.at(-1);
   exige(p.paso?.fecha === fecha && p.paso.valor === valor, 'K7', `${donde} es del ${p.corte} y calla lo que pasó el ${fecha}`);

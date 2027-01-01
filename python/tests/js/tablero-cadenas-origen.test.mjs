@@ -37,7 +37,7 @@ test('cuatro semanas se suman lugar por lugar, y lo que falta en uno no se tapa 
 });
 
 test('si la última semana viene sin dato, lo de después sigue diciendo después de cuándo', () => {
-  const o = origen(), d = doc(o); d.nodos[0].hoy = { valor: null, motivo: 'faltan días' }; d.nodos[0].sueltos = SUELTOS; d.nodos[1].reciente = { ...PRECIO.reciente, indice: 6 };
+  const o = origen(), d = doc(o); d.nodos[0].hoy = { valor: null, fecha: DOMINGO, motivo: 'faltan días' }; d.nodos[0].sueltos = SUELTOS; d.nodos[1].reciente = { ...PRECIO.reciente, indice: 6 };
   const a = prepara(d, o, AHORA);
   assert.deepEqual([a.nodo.hoy.fecha, a.hace], [DOMINGO, 5]);
   assert.match(String(vistas.despues(a)), /Después del 27 dic\./);

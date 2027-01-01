@@ -162,7 +162,7 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
     fin = lambda s: (s + timedelta(days=6)).isoformat()  # noqa: E731
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
     v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m, lleva)
-    hoy = {"valor": v, "fecha": fin(ultima)} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
+    hoy = {"valor": v, "fecha": fin(ultima), **({"motivo": "la última semana vino con días sin reportar"} if v is None else {})}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
             "usuales": usuales(por_semana, sorted(por_semana)[-origenes.SEMANAS:], m, lleva),
@@ -179,7 +179,8 @@ def _el_de(por_dia: dict[date, float], corte: date, que: str) -> tuple[date, flo
 def reciente(indice: dict[date, float], de_la_variedad: dict[date, float], variedad: str, corte: date) -> dict:
     """El último día con precio y el de cuatro semanas antes, de una variedad con nombre: ``precio-mayor.<alimento>`` es un índice y nadie lo pagó. ``indice``
     dice dónde quedó la serie que se pronostica. Una media semanal llega tarde: el 30 de diciembre el limón saltó de un día al otro y la semana no lo decía."""
-    (dia, ahora), (_, serie) = _el_de(de_la_variedad, corte, variedad), _el_de(indice, corte, variedad)
+    dia, ahora = _el_de(de_la_variedad, corte, variedad)
+    _, serie = _el_de(indice, dia, variedad)
     antes, costaba = _el_de(de_la_variedad, dia - SEMANA * ANTES, variedad)
     return {"fecha": dia.isoformat(), "valor": round(ahora, 2), "variedad": variedad, "indice": round(serie, 2), "antes": {"fecha": antes.isoformat(), "valor": round(costaba, 2)}}
 
@@ -188,6 +189,14 @@ def _de_ese_dia(de_la_variedad: dict[date, float], dia: date, m: Medida, lleva: 
     """Lo usual de esa variedad en la época de ese día. Lo de la semana anterior no sirve al lado de su precio: el limón estaba en lo usual el 27 y el 30 no."""
     usual_ = usual(semanas(de_la_variedad, m.serie, m.minimo), lunes(dia), m, lleva, dia.year)
     return usual_ and {**usual_, "valor": round(usual_["valor"], m.decimales)}
+
+
+def _el_ultimo_dia(indice: dict[date, float], suya: dict[date, float], variedad: str, corte: date, m: Medida, lleva: Lleva, semana: date) -> dict:
+    """``reciente``, con lo usual a su lado. Si la variedad no tiene precio desde antes de la última semana entera no va: el alimento puede seguir vendiéndose en otras."""
+    dia, _ = _el_de(suya, corte, variedad)
+    if dia < semana:
+        return {}
+    return {"reciente": {**reciente(indice, suya, variedad, corte), "normal": _de_ese_dia(suya, dia, m, lleva), "usualesQueVienen": usuales(semanas(suya, m.serie, m.minimo), que_vienen(semana), m, lleva)}}
 
 
 def sueltos(por_dia: dict[date, float], cerrado: date, corte: date) -> list[dict]:
@@ -293,10 +302,8 @@ def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[d
     for clave, alimento in ALIMENTOS.items():
         indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
-        ultimo = reciente(indice, suya := leidas[f"{m.serie}.{variedad}"], nombre, corte)
-        ultimo["normal"] = _de_ese_dia(suya, date.fromisoformat(ultimo["fecha"]), m, lleva)
-        ultimo["usualesQueVienen"] = usuales(semanas(suya, m.serie, m.minimo), que_vienen(max(serie)), m, lleva)
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": ultimo})
+        ultimo = _el_ultimo_dia(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte, m, lleva, max(serie))
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), **ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
@@ -346,13 +353,26 @@ def contrasta(doc: dict) -> dict:
     nodos = {n["id"]: n for n in doc["nodos"]}
 
     def uno(p: dict) -> dict:
-        fecha, valor = _lo_ultimo(nodos[p["nodo"]])
+        fecha, valor = _lo_ultimo(nodo := nodos[p["nodo"]])
+        if p.get("publicable") and nodo["grupo"] in PRECIOS and not nodo.get("reciente"):
+            return {**p, "publicable": False, "motivo": "la variedad que se sigue no tiene precio en la última semana: no se sabe si lo que pasó ya lo desmiente"}
         if fecha <= p["corte"]:
             return p
         s = next((x for x in p["semanas"] if x["fecha"] >= fecha), p["semanas"][-1])
         sale = {**p, "paso": {"fecha": fecha, "valor": valor, "dentro": s["p10"] <= valor <= s["p90"], "dentro90": s["p05"] <= valor <= s["p95"]}}
         return sale if sale["paso"]["dentro90"] else {**sale, "publicable": False, "motivo": f"lo que pasó el {fecha} se salió de su rango; el próximo lo toma en cuenta"}
     return {**doc, "pronosticos": [uno(p) for p in doc["pronosticos"]]}
+
+
+#: Pasados estos días ni un pronóstico ni la temperatura de una semana hablan de hoy: es el ``VIEJO`` de la revisión de la página, que los rechaza.
+VIEJO = 14
+
+
+def vigente(doc: dict) -> dict:
+    """Sin lo que caducó. Una fuente que calla tres semanas se lleva lo suyo y no la página entera: la revisión rechaza el documento completo por un solo pronóstico viejo."""
+    def sirve(fecha: Optional[str]) -> bool:
+        return fecha is None or (date.fromisoformat(doc["datosHasta"]) - date.fromisoformat(fecha)).days <= VIEJO
+    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if sirve(p["corte"])], **({"limites": [x for x in doc["limites"] if sirve(x["hasta"])]} if "limites" in doc else {})}
 
 
 #: Dos puntos de la misma vía a menos de estos kilómetros son un solo cierre: entre ellos tampoco se pasa.
@@ -412,7 +432,7 @@ def _con_ahora(doc: dict) -> dict:
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return contrasta(_con_ahora(_con_cierres(doc)))
+    return vigente(contrasta(_con_ahora(_con_cierres(doc))))
 
 
 def revisa(ruta: Path) -> str:

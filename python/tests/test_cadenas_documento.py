@@ -227,6 +227,42 @@ def test_lo_que_arma_pasa_la_revision_de_la_pagina_y_lo_danado_no(carpeta, tmp_p
     assert d.revisa(ruta).startswith("K6: los aportes a «abasto-papa» suman 0.00")
 
 
+def _calla(carpeta, desde, cuales=""):
+    """La fuente deja de publicar ese día: todo lo suyo, o solo las series que terminan en ``cuales``."""
+    for ruta in carpeta.glob("siea-*.csv.gz"):
+        with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
+            filas = list(csv.reader(f))[1:]
+        _escribe(ruta, [x for x in filas if x[2] < desde or not x[0].endswith(cuales)])
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="la revisión de la página corre en Node")
+def test_si_la_fuente_calla_un_martes_la_pagina_sigue_y_dice_el_ultimo_dia_que_se_supo(carpeta, tmp_path):
+    """Pasa casi todos los eneros. La última semana queda sin valor; si el documento entero no sirviera, también se congelarían las vías y la lluvia."""
+    _calla(carpeta, "2026-12-22")
+    doc, ruta = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "salida.json"
+    papa = _por(doc["nodos"], "id", "precio-papa")
+    assert papa["hoy"] == {"valor": None, "fecha": "2026-12-27", "motivo": "la última semana vino con días sin reportar"}
+    assert (papa["reciente"]["fecha"], papa["reciente"]["valor"]) == ("2026-12-21", 2.5)
+    ruta.write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(ruta) == ""
+    del papa["hoy"]["fecha"]
+    ruta.write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(ruta).startswith("K2: el último día de «precio-papa»")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="la revisión de la página corre en Node")
+@pytest.mark.parametrize("calla, hay", [("2026-12-21", False), ("2026-12-22", True)])
+def test_si_solo_calla_la_variedad_su_precio_grande_no_va_y_su_pronostico_tampoco(carpeta, tmp_path, calla, hay):
+    """La papa se sigue vendiendo en otras variedades, así que su índice sigue. Un precio de hace dos semanas en letra grande se lee como el de hoy."""
+    _calla(carpeta, calla, d.VARIEDAD["papa"][0])
+    doc, ruta = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "salida.json"
+    assert ("reciente" in _por(doc["nodos"], "id", "precio-papa")) is hay and "reciente" in _por(doc["nodos"], "id", "precio-limon")
+    sale = {n: d.contrasta({**doc, "pronosticos": [{"nodo": n, "publicable": True, "corte": "2026-12-27", "semanas": []}]})["pronosticos"][0] for n in ("precio-papa", "precio-limon")}
+    assert sale["precio-papa"]["publicable"] is hay and sale["precio-limon"]["publicable"]
+    ruta.write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(ruta) == ""
+
+
 def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_path):
     doc, partes = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "partes"
     partes.mkdir()
@@ -307,6 +343,8 @@ def test_sin_precio_ese_dia_vale_el_anterior_y_se_dice_de_que_dia_es():
     serie = {LUNES - timedelta(days=30): 1.0, LUNES: 1.234, LUNES + timedelta(days=1): 9.0}
     sale = d.reciente(serie, serie, "Una", LUNES)
     assert (sale["valor"], sale["fecha"], sale["antes"]) == (1.23, "2026-12-21", {"fecha": "2026-11-21", "valor": 1.0})
+    salto = d.reciente({**serie, LUNES + timedelta(days=1): 9.0}, {LUNES - timedelta(days=30): 1.0, LUNES: 1.234}, "Una", LUNES + timedelta(days=1))
+    assert (salto["fecha"], salto["indice"]) == ("2026-12-21", 1.23), "el índice es el de ese mismo día, aunque ya haya otro"
     with pytest.raises(ValueError, match="«Una» no trae ningún precio hasta el 2026-11-23"):
         d.reciente(serie, {LUNES: 1.0}, "Una", LUNES)
 
@@ -446,8 +484,15 @@ def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
 def test_los_limites_de_los_cultivos_entran_como_una_parte_y_sin_ella_no_estan(carpeta, tmp_path):
     doc = d.arma(carpeta, date(2026, 12, 27), AHORA)
     assert "limites" not in d.con_partes(doc, tmp_path)
-    (tmp_path / "limites.json").write_text(json.dumps({"limites": [{"regla": "papa-noche", "limite": 15}]}), encoding="utf-8")
-    assert d.con_partes(doc, tmp_path)["limites"] == [{"regla": "papa-noche", "limite": 15}]
+    (tmp_path / "limites.json").write_text(json.dumps({"limites": [{"regla": "papa-noche", "hasta": "2026-12-27"}]}), encoding="utf-8")
+    assert d.con_partes(doc, tmp_path)["limites"] == [{"regla": "papa-noche", "hasta": "2026-12-27"}]
+
+
+def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
+    """A los 14 días la revisión de la página todavía lo acepta; a los 15 rechaza el documento entero."""
+    def con(*fechas):
+        return {"datosHasta": "2026-12-27", "pronosticos": [{"corte": f} for f in fechas if f], "limites": [{"hasta": f} for f in fechas]}
+    assert d.vigente(con("2026-12-13", "2026-12-12", "2026-12-27", None)) == con("2026-12-13", "2026-12-27", None)
 
 
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):
