@@ -118,12 +118,12 @@ function delVerano(f, c, { letra, corta }, alto) {
     rotulos: l.filter((z) => z.hasta - z.desde >= CABE[corta ? 'corta' : 'larga']).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">${corta ? 'según este verano' : 'según el calor de este verano'}</text>`),
   };
 }
-/** Los meses de los que no hay cuenta: en blanco se leían como que no pasa nada, o como que no hay cosecha. */
+/** Los meses de los que no hay cuenta, a rayas: en blanco, o del gris de lo que depende del verano, se leían como que no pasa nada. Las rayas van en la capa que no se estira. */
 function sinDato(f, { letra }, alto) {
-  const l = seguidos(f.cosechas, (s) => !s);
+  const l = seguidos(f.cosechas, (s) => !s), id = `dur-rayas-${f.alimento}`, pc = (v) => `${n2(v / 12)}%`;
   return {
-    dibujo: l.map((z) => html`<rect class="dur-segun" x="${z.desde * MES + 3}" y="2" width="${(z.hasta - z.desde) * MES - 6}" height="${n1(alto - 4)}"/>`),
-    rotulos: l.filter((z) => z.hasta - z.desde >= CABE.larga).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">sin dato</text>`),
+    dibujo: '',
+    rotulos: !l.length ? '' : html`<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="dur-rayita" width="2" height="7"/></pattern></defs>${l.map((z) => html`<rect class="dur-sindato" fill="url(#${id})" x="${pc(z.desde * MES + 3)}" y="2" width="${pc((z.hasta - z.desde) * MES - 6)}" height="${n1(alto - 4)}"/>`)}${l.filter((z) => z.hasta - z.desde >= CABE.larga).map((z) => html`<text class="dur-rotulo dur-entre-rayas" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">sin dato</text>`)}`,
   };
 }
 /** Los meses seguidos sin calor de más van en una sola casilla; los demás, cada uno en la suya. */
@@ -159,7 +159,7 @@ const vara = ([dice, n, clase], ya, todo) => html`<li><span>${dice}</span><svg a
 export function cuantoDuraria({ calido: c, ano }) {
   if (!c) return '';
   const suyos = c.siAcaba.map((x) => x.meses), l = [['Los más largos desde 1950', [c.masLargos.meses], 'dur-otro'], suyos.length && [`Si acaba en ${c.siAcaba.map((x) => mesDe(x.mes)).join(' o ')}`, suyos, 'dur-seria'], c.siSigue && [`Si llegara a ${mesDe(c.siSigue.mes)} de ${ano}`, [c.siSigue.meses], 'dur-seria']].filter(Boolean), todo = Math.max(...l.flatMap(([, n]) => n));
-  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido</h3><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="1">${entera(c.dice)}</p></div>`;
+  return html`<div class="dur-calido"><div><h3>Meses seguidos con el mar cálido, de cualquier fuerza</h3><p class="cad-clave" data-desde="1"><span><i class="dur-c-fuerte"></i>ya van ${c.meses}, hasta ${mesDe(c.hasta)}</span></p><ul>${l.map((x) => vara(x, x[2] === 'dur-seria' ? c.meses : 0, todo))}</ul></div><p data-desde="1">${entera(c.dice)}</p></div>`;
 }
 
 // --- Los caminos -------------------------------------------------------------------------------------------------------------------

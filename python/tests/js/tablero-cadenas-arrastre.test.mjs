@@ -26,7 +26,7 @@ test('lo primero que se lee es la frase de la economía como se firmó, con los 
   assert.equal(trozo(h, 'cad-respuesta'), DICE); assert.deepEqual([...h.match(/cad-respuesta[\s\S]*?<\/p>/)[0].matchAll(/<strong>([^<]*)</g)].map(([, x]) => x), ['1,1 y 1,9', '1,0 a 1,2', '2,5']);
   assert.equal(limpio(h).split(DICE).length, 2); // ya se leyó arriba: abajo no se repite
   assert.equal(trozo(ver(), 'cad-segunda'), 'Lo último en recuperarse sería la fruta para exportar, en 2028, según el Instituto de ejemplo.');
-  assert.equal(trozo(ver(), 'arr-quienes'), '1,1 lo calcula el Banco de ejemplo; 1,9, Otro banco de ejemplo.'); // el titular las junta en un «entre»
+  assert.equal(trozo(ver(), 'arr-quienes'), 'En 2027, 1,1 lo calcula el Banco de ejemplo; 1,9, Otro banco de ejemplo.'); // el titular las junta en un «entre»
   const sinLoDeEsteAno = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pbi' ? { ...c, esperado: undefined } : c)) }); assert.equal(trozo(ver(null, { x: sinLoDeEsteAno }), 'arr-quienes'), 'Lo que ya publicaron un banco y un comité de ejemplo.');
  
   assert.equal(trozo(ver(null, { x: hace({ ...PIEZA, quienes: undefined, cajas: PIEZA.cajas.map(({ vuelve, ...c }) => c) }) }), 'cad-segunda'), '');
@@ -184,6 +184,8 @@ test('todo lo dibujado está en la tabla con su fuente, y debajo van las de la c
 
 test('quién lo dice va con su nombre, sin la sigla ni el diario en que salió, y el Banco Central se llama siempre igual', () => {
   assert.deepEqual(['Instituto de ejemplo (IDE), para un diario', 'ENFEN, comunicado 1', 'Banco Mundial, en un diario', 'Universidad de Lima, Observatorio', 'Fresh Fruit', 'BBVA Research, en un diario'].map(D.quienEs), ['el Instituto de ejemplo', 'el ENFEN', 'el Banco Mundial', 'la Universidad de Lima', 'Fresh Fruit', 'BBVA Research']);
+  assert.equal(D.quienEs('BCP y Otros, en un diario'), 'el banco BCP y Otros'); // «el BCP» solo se leía como el BCRP
+  const ultima = (que) => D.suAno({ mes: '2026-12', unidad: '% en 12 meses', que }); assert.deepEqual([ultima('Comida, en Un Lugar'), ultima('Comida, en un lugar'), ultima('en Un Lugar (Región), del 2 al 3'), ultima()], ['dic 2026, en Un Lugar', 'dic 2026', 'dic 2026', 'dic 2026']); // la de un solo lugar lo lleva con su fecha
   assert.deepEqual(['BCRP, en BBVA Research', 'Banco Central (BCRP), citado por el MEF', 'Banco Central de Reserva (BCRP), producción'].map(D.quienEs), ['el Banco Central', 'el Banco Central', 'el Banco Central']);
   const cifras = (id) => limpio(ver(id).match(/Las cifras: [\s\S]*?<\/p>/)?.[0]); assert.match(cifras('comida'), new RegExp(`2027, ${D.quienEs(PIEZA.cajas.find((c) => c.id === 'comida').otrosEsperado[0].quien)}`)); assert.deepEqual([cifras('salud'), cifras('lluvia')], ['Las cifras: 2027, Un médico de ejemplo; 2026, el Instituto de cifras de ejemplo; 2023, el Ministerio de ejemplo.', 'Las cifras: 2027 y 1998, Un servicio de ejemplo.']);
   assert.match(limpio(ver()), /puntos del PBI, según el Banco de ejemplo/); assert.doesNotMatch(ver(), /Las cifras: /); // la economía lleva el suyo al lado de la unidad

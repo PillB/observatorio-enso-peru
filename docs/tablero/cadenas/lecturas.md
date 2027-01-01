@@ -341,7 +341,7 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **El titular lleva las dos posibilidades del último mes de la tabla**, la de que siga (38 de 100 en setiembre) y la de que siga fuerte (5). Con la segunda sola parecía que pasar de agosto fuera casi imposible.
   Es el mismo con los tres botones, y los botones no llevan número: se leía como la posibilidad del botón, y el ENFEN no da una por camino.
 - **Cada botón dice con qué calor se calcula** («Con el calor de 1998») y no a qué año se parece: «como El Niño de 1998» se leía como que iba a ser igual de dañino.
-- **Cuántos meses seguidos lleva cálido el mar** (`calido`) es del mar frente a la costa, el ICEN del IGP, y no de la tabla del ENFEN. La frase es firmada y se imprime entera; las tres varas son sus mismas cifras.
+- **Cuántos meses seguidos lleva cálido el mar** (`calido`) es del mar frente a la costa, el ICEN del IGP, y no de la tabla del ENFEN. La frase es firmada y se imprime entera; las tres varas son sus mismas cifras. Cuenta los meses cálidos de cualquier fuerza; los 8 de «Del mar a la gente» son los de fuerza extraordinaria, de 2026 a 2027. Coinciden en la cifra y no son los mismos.
 - **Cuál es el que se espera lo decide la fecha del ENFEN**, no un nombre fijo: el que termina a un mes, a lo más, de lo que dice el comunicado. Si ninguno queda tan cerca, el más próximo se llama «lo más parecido a lo
   que se espera». Si el comunicado no pone mes, manda el último en que es más probable que siga a que no (50 de 100 o más).
 - **El peor caso se va solo**: con 1 de 100 o menos de que siga fuerte ya no se ofrece, y con 20 o más deja de llamarse así.
@@ -350,9 +350,9 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **El camino de todo 2027 junta dos años**: 1983 de enero a agosto y 2015 de setiembre a diciembre, porque 1983 se enfrió antes de terminar. Repetir 2026 tal cual no es un camino: es la frase del tope, que va dentro del tercero y con su propia cifra (`lima.tope`).
 - **Cada casilla son los 100 kg enteros** que llegan a Lima **ese mes** (`mes`), y lo anaranjado, cuánto vendría de donde haría más calor del que le conviene. No es cuánto menos llegaría: eso se dice solo de la papa,
   que es la que tiene estudios, con ella abierta y con lo morado. Va en palabras, y siempre con «calor»: un «83», y después un «casi todo», se leyeron como lo que se iba a perder. Los cortes: 100, todo; desde 75, casi
-  todo; desde 60, la mayoría; desde 40, la mitad; desde 15, una parte; menos, poco. Las cifras van en la tabla. Lo que pasa cualquier año (`siempre`) va pálido y dice «como siempre».
+  todo; desde 60, la mayoría; desde 40, la mitad; desde 15, una parte; menos, muy poco. Las cifras van en la tabla. Lo que pasa cualquier año (`siempre`) va pálido y dice «como siempre».
 - **«Sin calor de más» no es que se salve.** En 1998 se cosechó 21 % menos tomate, que no pasa su límite en ningún mes. Por eso cada alimento lleva debajo lo que el país cosechó esos años.
-- **«Sin dato»** son los meses de los que `calendario` no trae cuenta: en el limón, de enero a agosto, y en la papa, de marzo a agosto. En blanco se leía como que no pasaba nada.
+- **«Sin dato»** son los meses de los que `calendario` no trae cuenta: en el limón, de enero a agosto, y en la papa, de marzo a agosto. Van a rayas: en blanco, o del gris de «según el calor de este verano», se leía como que no pasaba nada.
 - **Una sola casilla, a todo el alto**, es una cosecha que ya está decidida (`decidida`): su calor ya pasó y es la misma en los tres caminos.
 - **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
 - **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
@@ -363,7 +363,7 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **Lo que costó cada alimento en 1998** va en su propio cuadro, sin las rayas de este año y en gris, el color de lo que ya pasó: debajo de los meses de 2027 se leía como un pronóstico. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
   cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y lo dice. Se redondea de 5
   en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.
-- **Lo que se sembró en otros años** (`siembra`) son tres frases que van siempre juntas. Sus cuatro varas están en la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas. La llena no toca el cero.
+- **Lo que se sembró en otros años** (`siembra`) son tres frases que van siempre juntas, cada una con lo que cambió delante (lluvia, calor, precio). Sus cuatro varas están en la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas. La llena no toca el cero.
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
 - **No hay precio ni cosecha de 2027**, y la pantalla no lo explica. Los modelos lo intentaron con la historia entera y no salió. Las dos frases firmadas, siempre juntas: «Seis o nueve meses antes, ni

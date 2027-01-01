@@ -32,6 +32,8 @@ export function seEspera(c) {
 }
 export const fue = (x) => conMas(x);
 const DE_TODO_EL_ANO = /en el año/;
+/** «Comida comprada para la casa, en Lima»: si es de un solo lugar, su fecha lo lleva. Sin él, desde Arequipa se preguntaba de dónde era. */
+const DE_UN_LUGAR = /, en \p{Lu}[\p{L} ]*$/u;
 const suMes = (t) => (t === 'verano' ? t : MES_CORTO.find((_, i) => mesDe(`2000-${String(i + 1).padStart(2, '0')}`) === t));
 /** «enero y febrero de 2027» es «ene y feb 2027»: puesta solo como «2027», la cifra de dos meses se leía como la de todo el año. */
 function deUnosMeses(cuando) {
@@ -39,8 +41,8 @@ function deUnosMeses(cuando) {
   return desde ? `${desde}${hasta ? ` ${y} ${hasta}` : ''} ${ano}` : null;
 }
 /** De cuándo es una cifra: el año o los meses que nombra su fuente, el mes si es la última que se contó o, si habla de dos años, el evento o los dos. */
-export function suAno({ cuando, evento, mes, unidad }) {
-  if (mes) return DE_TODO_EL_ANO.test(unidad) ? mes.slice(0, 4) : `${mesDe(mes).slice(0, 3)} ${mes.slice(0, 4)}`;
+export function suAno({ cuando, evento, mes, unidad, que }) {
+  if (mes) return DE_TODO_EL_ANO.test(unidad) ? mes.slice(0, 4) : `${mesDe(mes).slice(0, 3)} ${mes.slice(0, 4)}${DE_UN_LUGAR.exec(que)?.[0] ?? ''}`;
   const l = [...new Set(cuando.match(/\d{4}/g) ?? [])];
   return l.length === 1 ? deUnosMeses(cuando) ?? l[0] : evento ?? l.map((x, i) => (i ? x.slice(2) : x)).join('-');
 }
@@ -55,13 +57,15 @@ const LA = /^(Universidad|Sociedad|FAO|Organización|Cámara)/, EL = /^(Institut
 const conSuArticulo = (q) => (LA.test(q) ? `la ${q}` : EL.test(q) ? `el ${q}` : q);
 /** Una misma casa firma de tres maneras, y con dos nombres parecerían dos. */
 const EL_BANCO = /BCRP|^Banco Central/;
+/** «BCP» solo se leía como el BCRP. */
+const EL_OTRO_BANCO = /^BCP\b/;
 /** «el Banco Central», «el Instituto Peruano de Economía», «la Universidad de Lima»: quién lo dice, con su nombre y sin el documento ni el diario en que salió. */
-export const quienEs = (quien) => { const [q] = quien.split(','); return EL_BANCO.test(q) ? 'el Banco Central' : conSuArticulo(q.replace(/ \([^)]*\)/, '')); };
+export const quienEs = (quien) => { const [q] = quien.split(','); return EL_BANCO.test(q) ? 'el Banco Central' : EL_OTRO_BANCO.test(q) ? `el banco ${q}` : conSuArticulo(q.replace(/ \([^)]*\)/, '')); };
 export const segun = ({ dice, quien }) => (dice.includes('según') ? '' : `, según ${quienEs(quien)}`);
-/** De quién es cada cifra de lo que se espera: «1,2 lo calcula el Banco Central; 1,7, BBVA Research». El titular junta varias en un «entre». */
+/** De quién es cada cifra de lo que se espera: «En 2027, 1,2 lo calcula el Banco Central; 1,7, BBVA Research». El titular junta varias en un «entre», y trae además las del año anterior, que son de otros. */
 export function quienesLoCalculan({ esperado: x, otrosEsperado: otros }) {
   const l = [x, ...otros].map((o) => ({ v: num(Math.abs(o.valor)), quien: quienEs(o.quien) }));
-  return html`${l.map(({ v, quien }, i) => html`${i ? '; ' : ''}<b>${v}</b>${i ? ',' : ' lo calcula'} ${quien}`)}`;
+  return html`${l.map(({ v, quien }, i) => html`${i ? '; ' : `En ${suAno(x)}, `}<b>${v}</b>${i ? ',' : ' lo calcula'} ${quien}`)}`;
 }
 /** De quién es cada cifra de una caja: cada quien una vez, con sus años. */
 export function deQuienEs(c) {
