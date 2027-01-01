@@ -12,8 +12,10 @@ const SIN_LO_DE_ESTE_ANO = { esperado: null, otrosEsperado: [], vuelve: [], porD
 const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [], ...c, ultimo: c.ultimo && hoy <= c.ultimo.vence ? c.ultimo : null, ...(vencida(c, hoy) ? { ...SIN_LO_DE_ESTE_ANO, dice: c.diceAntes, partes: c.partes?.filter((p) => !p.esperado) } : {}) });
 /** Lo último que se contó va con lo demás solo si está en la misma unidad; si no, aparte. */
 const comparable = (c) => (c.ultimo?.unidad === c.unidad ? [c.ultimo] : []);
-/** Las dos cifras que caben en una caja: la que se espera o la última contada, y la de la otra vez. */
-export const susCifras = (c) => [...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, 2);
+/** El año de antes del mismo El Niño, si la cuenta lo trae: son dos años de un solo golpe, y con uno la otra vez parecería peor. */
+const suOtroAno = ({ esperado: x, partes = [] }) => partes.filter((p) => x && p.esperado && p.ano < Number(x.cuando)).slice(-1).map((p) => ({ valor: Math.sign(x.valor) * p.total, cuando: String(p.ano), espera: true }));
+/** Las dos cifras que caben en una caja: la que se espera, con la de su otro año o la última contada, y la de la otra vez. */
+export const susCifras = (c) => [...(c.esperado ? [c.esperado] : []), ...suOtroAno(c), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, 2);
 /** Lo último contado, si no se puede poner en la misma vara. */
 export const aparte = (c) => (c.ultimo && (c.soloFrase || c.ultimo.unidad !== c.unidad) ? c.ultimo : null);
 /** Una flecha que sale de dos cajas son dos tubos con una sola frase. */

@@ -57,7 +57,7 @@ export function tubos(m, mide, va) {
 const barra = (clase, [a, b], mucho) => html`<svg class="arr-barra" aria-hidden="true"><rect class="${clase} arr-hasta" width="${n1((Math.max(Math.abs(a), Math.abs(b)) / mucho) * 100)}%" height="100%"/><rect class="${clase}" width="${n1(a * b < 0 ? 0 : (Math.min(Math.abs(a), Math.abs(b)) / mucho) * 100)}%" height="100%"/></svg>`;
 function cifras(c) {
   const l = susCifras(c), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
-  return html`<span class="arr-cifras">${l.map((x) => html`<span>${barra(x === c.esperado ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? html`<b>${seEspera(c)}</b>` : fue(x)}</span>`)}</span>`;
+  return html`<span class="arr-cifras">${l.map((x) => html`<span>${barra(x === c.esperado || x.espera ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? html`<b>${seEspera(c)}</b>` : fue(x)}</span>`)}</span>`;
 }
 /** Con fondo gris, la que no tiene cifra para este año y queda con la de otros; con borde de puntos, la que no viene de El Niño. */
 const suEstado = (c) => [c.esperado ? '' : 'arr-de-otros-anos', c.afuera ? 'arr-afuera' : ''].join(' ');

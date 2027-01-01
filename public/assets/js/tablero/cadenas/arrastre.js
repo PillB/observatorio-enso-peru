@@ -20,7 +20,7 @@ const suVuelta = (c) => (c.columna > 0 && c.vuelve.length ? html`<p data-desde="
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
   const dibujo = c.partes?.length > 1 ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice ? html`<p data-desde="1">${c.dice}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${c.unidad ? html` <small>${c.unidad}</small>` : ''}</h3>${dibujo}${c.dice && c.id !== 'pbi' ? html`<p data-desde="1">${c.dice}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */

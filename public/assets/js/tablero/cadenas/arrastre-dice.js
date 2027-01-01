@@ -16,7 +16,8 @@ export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánt
 
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
 export const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
-const num = (v) => fmtNumber(v, 1).replace(/^-/, '−');
+/** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
+const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?!\d)/, '$1$2').replace(/\./g, '\u00a0');
 const conMas = ({ valor, masDe: mas }) => `${mas ? 'más de ' : ''}${num(valor)}`;
 /** «de −1,2 a −1,7»: del que menos al que más. Si uno baja y otro sube, del que baja al que sube. */
 const entre = ([a, b]) => { const [x, y] = a * b < 0 ? [Math.min(a, b), Math.max(a, b)] : [a, b]; return `de ${num(x)} a ${num(y)}`; };
@@ -33,13 +34,12 @@ export function suAno({ cuando, evento, mes, unidad }) {
   const l = [...new Set(cuando.match(/\d{4}/g) ?? [])];
   return l.length === 1 ? l[0] : evento ?? l.map((x, i) => (i ? x.slice(2) : x)).join('-');
 }
-const conPuntos = (c) => c.unidad === 'puntos del PBI';
-/** Lo primero que se lee: cuánto le quitaría a la economía, y cuánto le quitó la otra vez. Sin esa caja, la que esté más lejos en la cadena. */
+/** Las cifras de una frase, sin los años: «1,2 y 1,7». */
+const CIFRAS = /(\d+,\d+(?: (?:y|a) \d+,\d+)?)/;
+/** Lo primero que se lee es la frase de la economía tal como se firmó: trae los dos años de este El Niño, y con uno solo parecería que cuesta menos que el de 1998. Sin esa caja, de qué se habla. */
 export function titular(m) {
-  const c = m.cajas.get('pbi');
-  if (!c?.esperado || !conPuntos(c)) return 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.';
-  const [a, b] = suRango(c).map((v) => num(Math.abs(v)));
-  return html`Le quitaría a la economía ${a === b ? html`<strong>${a}</strong>` : html`entre <strong>${a} y ${b}</strong>`} puntos en ${suAno(c.esperado)}.${c.antes ? html` En ${suAno(c.antes)} fueron <strong>${num(Math.abs(c.antes.valor))}</strong>.` : ''}`;
+  const { dice } = m.cajas.get('pbi') ?? {};
+  return dice ? dice.split(CIFRAS).map((x, i) => (i % 2 ? html`<strong>${x}</strong>` : x)) : 'El Niño pasa del mar al campo, a la pesca y a las carreteras, y de ahí a la gente.';
 }
 const LA = /^(Universidad|Sociedad|FAO|Organización|Cámara)/, EL = /^(Instituto|Ministerio|Banco|Fondo|Consejo|Observatorio)/;
 const conSuArticulo = (q) => (LA.test(q) ? `la ${q}` : EL.test(q) ? `el ${q}` : q);
