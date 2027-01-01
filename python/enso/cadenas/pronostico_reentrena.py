@@ -8,12 +8,12 @@ Este programa pone notas y **no decide**. Decide la validación, con lo que qued
 pronóstico y lo que pasó, para volver a sacar las notas con otro código. Están todos, también los que pierden. La pérdida es la media de siete cuantiles sobre la
 referencia; la validación usa el doble, que es la misma medida.
 
-**Con la carpeta de los sellos** pone nota además a lo que cada sello dijo de verdad (``sellados``). Es lo único que nadie pudo ajustar después: si no coincide con lo que
+**Con la carpeta de la rama de datos** sabe qué firma sigue viva y pone nota además a lo que cada sello dijo de verdad (``sellados``). Es lo único que nadie pudo ajustar después: si no coincide con lo que
 sale al repetir ese lunes, cambió el código o la fuente corrigió un dato.
 
 Uso, desde ``python/``, con el lunes en que se hace::
 
-    python -m enso.cadenas.pronostico_reentrena CARPETA CARPETA_DE_SALIDA 2027-01-11 [CARPETA_DE_SELLOS]
+    python -m enso.cadenas.pronostico_reentrena CARPETA CARPETA_DE_SALIDA 2027-01-11 [CARPETA_DE_LA_RAMA]
 """
 
 from __future__ import annotations
@@ -30,8 +30,8 @@ from . import pronostico_banco as banco
 from .pronostico_cuestiones import al_dia, corrida, pregunta, tabla
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, semana_de
-from .pronostico_publica import prueba_de
-from .pronostico_sello import SE_NIEGA, cifra, codigo, el_que_esta
+from .pronostico_publica import firmas_de, prueba_de
+from .pronostico_sello import DE_AQUI, SE_NIEGA, Firmas, cifra, codigo, el_que_esta, por_grupo
 
 CASO = ("lunes", "alimento", "semana", "real", "regla", "perdida", "en50", "en80", "en90")
 #: Cuántos lunes se comparan, como mucho. Son los que pide la validación para aprobar a alguien.
@@ -50,9 +50,9 @@ COMPITEN = {"precio-mayor": Compiten(date(2024, 1, 22), "ultimo-dia+corrige", ("
             "precio-consumidor": Compiten(date(2024, 1, 22), "ultimo-dia+corrige", ("reciente+corrige", "junta+corrige", "brecha+corrige", "brecha-sin-mayorista+corrige"))}
 
 
-def en_uso(grupo: str, lunes: date) -> Optional[str]:
+def en_uso(grupo: str, lunes: date, firmas: Firmas = None) -> Optional[str]:
     """El que la validación firmó, si su firma sigue al día."""
-    prueba = prueba_de(grupo, lunes)
+    prueba = prueba_de(grupo, lunes, firmas)
     return prueba["modelo"] if prueba["firma"] else None
 
 
@@ -79,9 +79,9 @@ def con_respuesta(sabido: Tabla, grupo: str, lunes: Sequence[date]) -> list[date
     return [x for x, hay in zip(lunes, np.isfinite(y).any((1, 2))) if hay]
 
 
-def compite(t: Tabla, grupo: str, lunes: date, procesos: int = 4) -> tuple[dict, Optional[banco.Corrida], Tabla]:
+def compite(t: Tabla, grupo: str, lunes: date, firmas: Firmas = None, procesos: int = 4) -> tuple[dict, Optional[banco.Corrida], Tabla]:
     """Las notas de una pregunta con lo que se sabía ese lunes, y con qué rehacerlas."""
-    quienes, usa, sabido = COMPITEN[grupo], en_uso(grupo, lunes), t.sabida(lunes)
+    quienes, usa, sabido = COMPITEN[grupo], en_uso(grupo, lunes, firmas), t.sabida(lunes)
     al_dia(sabido.vista(lunes), pregunta(grupo))
     dice = {"enUso": usa, "ultimo": quienes.ultimo, "desde": quienes.desde.isoformat(), "lunes": [], "modelos": {}}
     van = con_respuesta(sabido, grupo, banco.lunes_entre(quienes.desde, lunes - timedelta(weeks=1)))[-LUNES:]
@@ -130,15 +130,24 @@ def sellados(carpeta: Path, tablas: dict[str, Tabla], lunes: date) -> dict[str, 
     return salen
 
 
+def _hace(carpeta: Path, lunes: date, rama: Optional[Path]) -> tuple[dict, dict]:
+    """``notas.json``, y lo que salió de cada pregunta para rehacerlas."""
+    firmas = firmas_de(rama / "firma.json" if rama else None, lunes)
+    calla: dict[str, str] = {}
+    hechas = por_grupo(COMPITEN, lambda g: compite(tabla(carpeta, g, Uso.EXAMEN), g, lunes, firmas), calla, DE_AQUI)
+    if not hechas:
+        raise DatosNoSirven(f"ninguna pregunta tiene datos al día: {calla}")
+    de_sellos = sellados(rama / "sellos", {g: sabido for g, (*_, sabido) in hechas.items()}, lunes) if rama else {}
+    return {"lunes": lunes.isoformat(), "commit": codigo(), "calla": calla, "preguntas": {g: dice for g, (dice, *_) in hechas.items()}, "sellados": de_sellos}, hechas
+
+
 def main(argv: list[str]) -> int:
     if len(argv) not in (3, 4):
         print(__doc__)
         return 2
-    carpeta, salida, lunes = Path(argv[0]), Path(argv[1]), date.fromisoformat(argv[2])
+    salida = Path(argv[1])
     try:
-        hechas = {g: compite(tabla(carpeta, g, Uso.EXAMEN), g, lunes) for g in COMPITEN}
-        de_sellos = sellados(Path(argv[3]), {g: sabido for g, (*_, sabido) in hechas.items()}, lunes) if argv[3:] else {}
-        notas = {"lunes": lunes.isoformat(), "commit": codigo(), "preguntas": {g: dice for g, (dice, *_) in hechas.items()}, "sellados": de_sellos}
+        notas, hechas = _hace(Path(argv[0]), date.fromisoformat(argv[2]), Path(argv[3]) if argv[3:] else None)
     except (DatosNoSirven, ImportError, OSError) as exc:
         print(f"::error::No hubo competencia esta semana, y sigue el que está. {type(exc).__name__}: {exc}")
         return SE_NIEGA

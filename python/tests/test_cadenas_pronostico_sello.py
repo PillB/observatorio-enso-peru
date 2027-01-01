@@ -129,6 +129,10 @@ def test_dice_de_que_dia_y_de_que_precio_parte(sellado):
     assert papa["semanas"][0][3] == papa["parteDe"]["valor"] and papa["niveles"][3] == 0.5
 
 
+def test_dice_de_que_lunes_es_cuando_se_hizo_y_con_que_codigo(sellado):
+    assert [sellado[1][k] for k in ("lunes", "hecho", "commit")] == ["2027-01-04", "2027-01-04T06:00:00Z", "abc123"]
+
+
 NODOS = {"precio-mayor": "precio", "ingreso": "abasto", "precio-consumidor": "consumo"}
 
 
