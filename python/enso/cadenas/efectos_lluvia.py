@@ -8,19 +8,18 @@ from __future__ import annotations
 
 import csv
 import gzip
-from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Mapping, NamedTuple, Optional, Sequence
+from typing import Iterator, Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
 from .efectos import Encargo, Episodio
-from .efectos_azar import Azar, prepara, reparto, sortea
-from .efectos_enlaces import DE_FABRICA, MAYORISTA, PAREJAS, ULTIMA, Muestra, lee_solo, muestra
-from .efectos_lp import ANTES, REZAGOS_CAUSA, Panel, episodios, tramos
+from .efectos_azar import Azar, reparto
+from .efectos_enlaces import DE_FABRICA, MAYORISTA, PAREJAS, Muestra, lee_solo, muestra
+from .efectos_lp import ANTES, REZAGOS_CAUSA, Panel, episodios
 from .efectos_panel import calendario, categorias, exposicion, fijos, normal, partes, porcentaje, semanal
-from .pronostico_panel import Vista, semana_de
+from .pronostico_panel import Vista
 
 ALIMENTOS = tuple(PAREJAS)
 SIRVEN, DUDOSAS = ("sirve",), ("sirve", "duda")
@@ -58,13 +57,13 @@ def provincias(datos: Path, alimento: str, cuales: Sequence[str]) -> tuple[str, 
 
 
 @lru_cache(maxsize=8)
-def _toda_la_lluvia(datos: Path, fuente: str, hasta: date) -> Vista:
+def _toda_la_lluvia(datos: Path, fuente: str) -> Vista:
     """De una sola lectura, la de todos los alimentos: el archivo es grande y cada vuelta cuesta segundos."""
-    return lee_solo(datos / f"clima-lluvia-{fuente}-alimento.csv.gz", [(f"lluvia.total.{fuente}-{a}", x) for a in ALIMENTOS for x in provincias(datos, a, DUDOSAS)], hasta)
+    return lee_solo(datos / f"clima-lluvia-{fuente}-alimento.csv.gz", [(f"lluvia.total.{fuente}-{a}", x) for a in ALIMENTOS for x in provincias(datos, a, DUDOSAS)])
 
 
-def _milimetros(datos: Path, fuente: str, alimento: str, lugares: tuple[str, ...], hasta: date = ULTIMA) -> tuple[np.ndarray, int]:
-    v = _toda_la_lluvia(datos, fuente, hasta)
+def milimetros(datos: Path, fuente: str, alimento: str, lugares: tuple[str, ...]) -> tuple[np.ndarray, int]:
+    v = _toda_la_lluvia(datos, fuente)
     return semanal(v, [(f"lluvia.total.{fuente}-{alimento}", x) for x in lugares], v.primera, len(v.semanas)), v.primera
 
 
@@ -73,21 +72,21 @@ def misma_frecuencia(de: np.ndarray, a: np.ndarray, corte: np.ndarray) -> np.nda
     return np.array([np.quantile(a[:, j], 1 - (de[:, j] >= corte[j]).mean()) for j in range(len(corte))])
 
 
-def _dano(datos: Path, alimento: str, corte: Corte, lugares: tuple[str, ...]) -> np.ndarray:
+def cuanto_dana(datos: Path, alimento: str, corte: Corte, lugares: tuple[str, ...]) -> np.ndarray:
     """Cuántos milímetros a la semana hacen daño en cada lugar, en la escala de esa fuente."""
     dano = np.array([float(tabla(datos / "clima-umbral-dano.csv", alimento)[x][corte.dano]) for x in lugares])
     if corte.fuente == "pisco":
         return dano
-    (base, desde), (mm, primera) = (_milimetros(datos, f, alimento, lugares) for f in ("pisco", corte.fuente))
+    (base, desde), (mm, primera) = (milimetros(datos, f, alimento, lugares) for f in ("pisco", corte.fuente))
     n = min(len(base) - (primera - desde), len(mm))
     return misma_frecuencia(base[primera - desde:][:n], mm[:n], dano)
 
 
 @lru_cache(maxsize=64)
-def lluvia(datos: Path, alimento: str, corte: Corte, hasta: date = ULTIMA) -> Lluvia:
+def lluvia(datos: Path, alimento: str, corte: Corte) -> Lluvia:
     lugares = provincias(datos, alimento, corte.cuales)
-    mm, primera = _milimetros(datos, corte.fuente, alimento, lugares, hasta)
-    return Lluvia(lugares, categorias(mm, _dano(datos, alimento, corte, lugares), calendario(primera, len(mm))), primera)
+    mm, primera = milimetros(datos, corte.fuente, alimento, lugares)
+    return Lluvia(lugares, categorias(mm, cuanto_dana(datos, alimento, corte, lugares), calendario(primera, len(mm))), primera)
 
 
 def _de_la_muestra(x: Lluvia, m: Muestra) -> np.ndarray:
@@ -157,13 +156,6 @@ def lima(datos: Path, que: str, corte: Corte = Corte(), por_semana: bool = True)
                  -1 if que == "precio" else None), m
 
 
-class Ahora(NamedTuple):
-    """Cuánto de lo que se espera de un alimento sale de lugares con lluvia dañina en una semana, y cuáles son."""
-
-    parte: float
-    lugares: tuple[str, ...]
-
-
 @lru_cache(maxsize=32)
 def suelen_mandar(datos: Path, mes: int) -> dict[str, dict[str, float]]:
     """Alimento → provincia → qué parte de lo que llega a Lima en ese mes, sumados los años de la muestra."""
@@ -179,13 +171,6 @@ def suelen_mandar(datos: Path, mes: int) -> dict[str, dict[str, float]]:
     return salen
 
 
-def expuesto_en(datos: Path, alimento: str, semana: date, corte: Corte = Corte("imerg")) -> Ahora:
-    """La semana del lunes ``semana``. Cada lugar cuenta por lo que suele mandar en ese mes."""
-    x, suelen = lluvia(datos, alimento, corte, semana), suelen_mandar(datos, int(calendario(semana_de(semana), 1).mes[0]))[alimento]
-    con = tuple(p for p, si in zip(x.provincias, x.categoria[-1, :, 0] > 0) if si)
-    return Ahora(sum(suelen[p] for p in con), con)
-
-
 # --- Azar y encargo --------------------------------------------------------------------------------------------------------
 
 def _filas(x: Lluvia, m: Muestra, rng: np.random.Generator) -> np.ndarray:
@@ -194,15 +179,15 @@ def _filas(x: Lluvia, m: Muestra, rng: np.random.Generator) -> np.ndarray:
     return reparto(campania, desde, desde + m.semanas, rng)
 
 
-def sortea_lluvia(datos: Path, que: str, semilla: int, veces: int) -> Azar:
-    """``que``: «origen», «toneladas» o «precio»."""
-    rng, corte = np.random.default_rng(semilla), Corte()
-    if que == "origen":
-        p, x, m = origen(datos)
-        return sortea(prepara(p, tramos(p)), (x.categoria[_filas(x, m, rng)] for _ in range(veces)))
-    p, m = lima(datos, que)
-    x = lluvia(datos, "papa", corte)
-    return sortea(prepara(p, tramos(p)), (expuesto(datos, corte, _filas(x, m, rng)) for _ in range(veces)))
+def causas_origen(datos: Path, semilla: int, veces: int) -> Iterator[np.ndarray]:
+    rng, (_, x, m) = np.random.default_rng(semilla), origen(datos)
+    return (x.categoria[_filas(x, m, rng)] for _ in range(veces))
+
+
+def causas_lima(datos: Path, semilla: int, veces: int) -> Iterator[np.ndarray]:
+    """La exposición con la lluvia de otras campañas. Todos los alimentos reciben la misma: lo que comparten se queda junto."""
+    rng, x, m = np.random.default_rng(semilla), lluvia(datos, "papa", Corte()), muestra()
+    return (expuesto(datos, Corte(), _filas(x, m, rng)) for _ in range(veces))
 
 
 OTROS_CORTES = {"lluvia de IMERG": Corte("imerg"), "cantidad de daño baja": Corte(dano="mm_bajo"), "cantidad de daño alta": Corte(dano="mm_alto"),

@@ -10,7 +10,7 @@ los lugares sumen el del total. Un mes en que el lugar casi no despacha no entra
 from __future__ import annotations
 
 from datetime import date
-from typing import NamedTuple, Sequence
+from typing import NamedTuple, Optional, Sequence
 
 import numpy as np
 
@@ -79,15 +79,15 @@ def fijos(c: Calendario, unidades: int, por_semana: bool = True) -> tuple[np.nda
 
 # --- Lluvia ----------------------------------------------------------------------------------------------------------------
 
-def percentiles(lluvia: np.ndarray, c: Calendario, cuales: Sequence[int] = (MODERADA, ALTA)) -> dict[int, np.ndarray]:
-    """Para cada semana y lugar, el percentil de las semanas de 1991-2020 a 15 días o menos de esa fecha."""
-    referencia = (c.anio >= REFERENCIA[0]) & (c.anio <= REFERENCIA[1])
-    sale = {q: np.empty_like(lluvia) for q in cuales}
-    for d in np.unique(c.dia_del_anio):
+def percentiles(lluvia: np.ndarray, c: Calendario, cuales: Sequence[int] = (MODERADA, ALTA), dias: Optional[np.ndarray] = None) -> dict[int, np.ndarray]:
+    """Para cada día del año de ``dias`` (si no se dan, el de cada semana) y cada lugar, el percentil de las semanas de 1991-2020 a 15 días o menos de esa fecha."""
+    referencia, dias = (c.anio >= REFERENCIA[0]) & (c.anio <= REFERENCIA[1]), c.dia_del_anio if dias is None else dias
+    sale = {q: np.empty((len(dias), lluvia.shape[1])) for q in cuales}
+    for d in np.unique(dias):
         lejos = np.abs(c.dia_del_anio - d)
         cerca = np.minimum(lejos, 365 - lejos) <= VENTANA
         for q, valores in zip(cuales, np.nanpercentile(lluvia[referencia & cerca], cuales, axis=0)):
-            sale[q][c.dia_del_anio == d] = valores
+            sale[q][dias == d] = valores
     return sale
 
 
