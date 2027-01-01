@@ -93,8 +93,8 @@ cada uno.
 |---|---|---|
 | 80 (como en el examen) | 1 de 100 (0 a 11) | 100 |
 | 75 | 20 | 96 |
-| 70 | 86 | 50 |
-| 65 | 100 | 4 |
+| 70 | 86 | 58 |
+| 65 | 100 | 9 |
 | 95, demasiado ancho | 100 | 0 |
 
 * Entre paréntesis, lo que cambia si la historia hubiera sido otra: lo midió Métodos con precios inventados. Con su programa, uno que contiene 80 se retira 3 de cada 100 años; uno de 75, 28; uno de 70, 98.
@@ -108,7 +108,7 @@ cada uno.
 
 **Lo que se descartó.** «Ocho semanas bajo 65 retiran la firma» era mi regla: apagaría un pronóstico bueno 43 de cada 100 años, y después de una racha así el rango volvió a contener 77. «No fue peor en las últimas 26 semanas» cambiaría dos veces
 al año entre dos modelos iguales. Volver con 65 dejaría que uno malo entrara y saliera tres veces en dos años. Contar, para volver, todo lo de después de retirarse: tras una crisis de veinte semanas, uno ya curado seguía
-apagado seis semanas más (veinte, según Métodos). Lo que se paga por mirar solo 26: uno que contiene 65 está a la vista 10 de cada 100 semanas, y no 4.
+apagado seis semanas más (veinte, según Métodos). Lo que se paga por mirar solo 26: uno que contiene 65 está a la vista 9 de cada 100 semanas, y no 4; uno que contiene 70, 58 y no 50.
 
 **Por qué un alimento solo no sale por una mala racha.** De 2022 a 2026, cuando un alimento había contenido menos de 45 en 8 semanas, su pronóstico **siguiente** contuvo 82 de cada 100 (32 lunes), igual que los demás lunes (80). El ancho se corrige
 solo. Lo que sí avisa es que el precio se mueva rápido, y para eso está el freno.
