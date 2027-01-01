@@ -13,7 +13,7 @@ export const seCuentaPorCasos = (id) => id in MEDIDA;
 /** Desde qué parte del que tiene más empieza cada tono. El último es solo del primero (o de los que empatan con él): con cortes fijos compartía tono con otros tres. */
 const PARTES = [0.1, 0.25, 0.5, 1];
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
-const cambio = (v) => (v === null ? '' : `; ${signo(Math.round(v))}${fmtNumber(Math.abs(Math.round(v)))} % en 1 sem`);
+const cambio = (v) => (v === null ? '' : `; ${signo(Math.round(v))}${fmtNumber(Math.abs(Math.round(v)))} % vs. sem. antes`);
 
 const parteDe = (n, total) => (n > 0 && n / total < 0.005 ? 'menos de 1 %' : `${fmtNumber(100 * n / total, 0)} %`);
 const SIN_NUMERO = { tramo: 0, valor: 0, pocos: true, aMedias: true, dice: 'sin número: menos de 5, oculto o no llegó' }; // la serie no dice cuál, y se pinta con la trama

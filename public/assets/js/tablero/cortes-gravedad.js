@@ -1,6 +1,6 @@
 // Desde qué valor un indicador va en ámbar o en rojo. Es el único lugar donde están: para cambiar un corte se cambia aquí, y nada más.
 //
-// Son criterios del equipo y no avisos oficiales: la pantalla lo dice junto al color. Mientras ``estado`` sea «propuesta», también dice que falta acordarlo.
+// Son criterios del equipo y no avisos oficiales: la pantalla lo dice junto al color. Que un corte siga en «propuesta» lo dice docs/tablero/umbrales/semaforo.md.
 //
 // ``medida``: el id de medidas.js. ``ambar`` y ``rojo``: listas de reglas. Basta con que se cumpla una, y una se cumple si se cumplen todas sus
 // condiciones. Una condición mira:
@@ -13,7 +13,7 @@
 // Una semana está completa cuando ya casi no le llegan casos (serie.js). ``valor`` y ``acumulado`` incluyen la que todavía puede subir: si ya
 // pasan el corte dan color, y si no llegan no dan verde, porque podrían llegar. Lo mismo un mínimo, como los fallecidos que cuenta el COEN.
 // Cada condición dice ``desde`` qué valor o, si lo malo es bajar, ``hasta`` cuál. ``minimo``: con menos casos que estos en el tramo de antes, no se
-// considera que creció. ``mejora``, si está, son reglas iguales que marcan una buena noticia (que bajen los casos, que suban las camas libres), sin cambiar el color. ``porque``: de dónde sale el corte; está en la ventana de cada número. ``ojo``, si está:
+// considera que creció. ``mejora``, si está, son reglas iguales que marcan una buena noticia (que bajen los casos, que suban las camas libres), sin cambiar el color. ``porque``: de dónde sale el corte; va en docs/tablero/umbrales/semaforo.md, y no en la pantalla. ``ojo``, si está:
 // lo que puede engañar al leer el color, y se dice junto a él.
 // ``valor`` y ``acumulado`` de un conteo son cortes del país: en los departamentos no se usan, porque no son del mismo tamaño.
 const DE_PRECIO = 'Se piden las dos cosas, subir en las últimas 4 semanas contra las 4 anteriores y estar por encima del año pasado, porque estos precios saltan de una semana a otra y con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Los cortes son juicio nuestro, con dos años de historia.';
@@ -73,7 +73,7 @@ export const CORTES = [
     ambar: [[{ mira: 'valor', hasta: -13 }]],
     mejora: [[{ mira: 'valor', desde: 10 }]],
     porque: 'Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura.',
-    ojo: 'Es un solo día y no descuenta los feriados. No prueba que falte comida.' },
+    ojo: 'Es un solo día y no descuenta los feriados.' },
   { medida: 'vias', estado: 'propuesta', minimo: 0,
     rojo: [[{ mira: 'valor', desde: 10 }]],
     ambar: [[{ mira: 'valor', desde: 3 }]],
@@ -116,6 +116,6 @@ export const CORTES = [
     ambar: [[{ mira: 'valor', desde: 5 }]],
     mejora: [],
     porque: 'El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacional es una primera idea nuestra, sin historia que la respalde.',
-    ojo: 'Cuántas estaciones hacen un ámbar o un rojo es una primera idea, sin historia que la respalde.' },
+    ojo: 'El umbral de cada estación es del SENAMHI. Cuántas estaciones hacen un ámbar o un rojo lo decide el equipo.' },
   ...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria'].map((x) => precio(x, [50, 25, 100])), precio('pollo', [25, 15, 50]),
 ];

@@ -6,7 +6,7 @@ import { fechaCorta } from '../tiempo.js';
 import { lista, pct, precio, soles } from './alimentos-modelo.js';
 import { PRODUCTOS } from './combustibles-documento.js';
 import { linea } from './combustibles-linea.js';
-import { cambios, capaPais, conteoQueFalta, corteDe, CORTES, CORTES_PRECIO, cambioDe, DICE, enLugar, lapso, NIVELES, NOMBRE, precioDe, serieDe, sinDato, tarjetas, TODOS, TONO, TRAMOS, UNIDAD } from './combustibles-modelo.js';
+import { baseDe, cambios, capaPais, conteoQueFalta, corteDe, CORTES, CORTES_PRECIO, cambioDe, DICE, enLugar, lapso, NIVELES, NOMBRE, precioDe, serieDe, sinDato, tarjetas, TODOS, TONO, TRAMOS, UNIDAD } from './combustibles-modelo.js';
 import { cambio, cuadro, deCuando, deptos, elige, varia } from './combustibles-piezas.js';
 
 const minuscula = (q) => (/^G[LN]/.test(NOMBRE[q]) && q !== 'gnv' ? NOMBRE[q] : NOMBRE[q][0].toLowerCase() + NOMBRE[q].slice(1));
@@ -27,13 +27,13 @@ const donde = (x) => html`<button type="button" class="tb-link" data-producto="$
 function tarjeta({ q, alto }, { doc, periodo, pide }) {
   const hay = sube(alto);
   return html`<li class="tb-tema com-tarjeta${pide.q === q ? ' com-puesta' : ''}"><h3><button type="button" class="tb-link" data-producto="${q}" data-de="${hay ? alto.c : ''}" title="Ver en el mapa">${NOMBRE[q]}</button> <button type="button" class="tb-i" data-explica="combustibles:tipo-${q}" aria-label="Nota: ${NOMBRE[q]}">i</button></h3>
-    <b class="com-cifra">${hay ? cambio(alto.v) : 'Sin alza'}</b><p>${hay ? donde(alto) : 'Ningún departamento subió.'} ${elPais(doc, q, periodo)} ${cuantos(doc, q, periodo)}</p></li>`;
+    <b class="com-cifra">${hay ? html`${cambio(alto.v)}<small>vs. ${fechaCorta(baseDe(doc, periodo))}</small>` : 'Sin alza'}</b><p>${hay ? donde(alto) : 'Ningún departamento subió.'} ${elPais(doc, q, periodo)} ${cuantos(doc, q, periodo)}</p></li>`;
 }
 function alzas(e, visibles) {
   const { doc, periodo, ahora } = e, { son, pie } = visibles('tipos', tarjetas(doc, periodo).map((x) => ({ ...x, titulo: NOMBRE[x.q], gravedad: 1 })));
   return {
-    junto: html`<span class="tb-nota">${lapso(doc, periodo)}; al tocar uno, el mapa lo muestra</span>`,
-    cuerpo: html`<ul class="tb-temas">${son.map((x) => tarjeta(x, e))}</ul>${pie}<p class="tb-nota">${deCuando(doc, 'precios', ahora)}. ${conteoQueFalta(doc, periodo)}</p>`,
+    junto: html`<span class="tb-nota" data-desde="1">${lapso(doc, periodo)}<span data-desde="2">; al tocar uno, el mapa lo muestra</span></span>`,
+    cuerpo: html`<ul class="tb-temas">${son.map((x) => tarjeta(x, e))}</ul>${pie}<p class="tb-nota" data-desde="1">${deCuando(doc, 'precios', ahora)}. ${conteoQueFalta(doc, periodo)}</p>`,
     resumen: () => son.filter((x) => sube(x.alto)).map((x) => [pct(x.alto.v, 1), `${minuscula(x.q)} en ${DEP_NAMES[x.alto.c]}`, true]),
   };
 }
@@ -48,8 +48,8 @@ const leyenda = (pide) => html`<ul class="tb-leyenda-m" aria-label="Leyenda del 
 /** El título de la sección no cambia; lo elegido se dice aquí. */
 function queMuestra({ doc, pide }) {
   const { q, medida, periodo } = pide;
-  if (q === TODOS) return html`<b>El combustible que más subió en cada departamento.</b> Cambio en %, ${lapso(doc, periodo)}. Los demás salen al pasar el puntero.`;
-  if (medida === 'precio') return html`<b>${NOMBRE[q]}.</b> Soles por ${UNIDAD[q]}, al ${fechaCorta(corteDe(doc))}. El color compara con el país: ${soles(precioDe(doc, q, 'PE').v)}.`;
+  if (q === TODOS) return html`<b>El combustible que más subió en cada departamento.</b> Cambio en %, ${lapso(doc, periodo)}. <span data-desde="2">Los demás salen al pasar el puntero.</span>`;
+  if (medida === 'precio') return html`<b>${NOMBRE[q]}.</b> Soles por ${UNIDAD[q]}, al ${fechaCorta(corteDe(doc))}. <span data-desde="2">El color compara con el país: ${soles(precioDe(doc, q, 'PE').v)}.</span>`;
   return html`<b>${NOMBRE[q]}.</b> Cambio en %, ${lapso(doc, periodo)}.`;
 }
 const MEDIDAS = [['cambio', 'Cambio'], ['precio', 'Precio']];
@@ -64,7 +64,7 @@ function mapa(e) {
   const dibujo = geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
   return {
     junto: html`<span class="com-mandos">${elige('Ver', 'producto', [[TODOS, 'La mayor alza'], ...PRODUCTOS.map((q) => [q, NOMBRE[q]])], pide.q)}${pide.q === TODOS ? '' : elige('Medida', 'medida', MEDIDAS, pide.medida)}</span>`,
-    cuerpo: html`<p class="tb-nota com-que">${queMuestra(e)}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(pide)}<p class="tb-nota">Cortes propios, no un nivel oficial. ${pide.q === TODOS ? 'Sin color: ningún combustible con dato.' : ''}</p>${faltan(e)}`,
+    cuerpo: html`<p class="tb-nota com-que" data-desde="1">${queMuestra(e)}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(pide)}<p class="tb-nota" data-desde="3">Cortes propios, no un nivel oficial. ${pide.q === TODOS ? 'Sin color: ningún combustible con dato.' : ''}</p>${faltan(e)}`,
     resumen: () => (alto ? [[DEP_NAMES[depto], `${pct(alto.v, 1)}, ${minuscula(alto.q)}`]] : []),
   };
 }
@@ -79,9 +79,9 @@ export function lineasDe(e) {
   return [...(hay ? [{ nombre: DEP_NAMES[depto], puntos: suya }] : []), { nombre: 'Perú', puntos: serieDe(doc, q, 'PE', tramo) }];
 }
 function hueco({ doc, depto }, series) {
-  if (series.length < 2) return html`<p class="tb-nota"><b>Sin dato en ${DEP_NAMES[depto]}.</b> ${elPorque(doc)}</p>`;
+  if (series.length < 2) return html`<p class="tb-nota" data-desde="1"><b>Sin dato en ${DEP_NAMES[depto]}.</b> ${elPorque(doc)}</p>`;
   const n = series[0].puntos.filter(([, v]) => v === null).length;
-  return n ? html`<p class="tb-nota"><b>Faltan ${n} de ${series[0].puntos.length} fechas en ${DEP_NAMES[depto]}.</b> ${elPorque(doc)}</p>` : '';
+  return n ? html`<p class="tb-nota" data-desde="1"><b>Faltan ${n} de ${series[0].puntos.length} fechas en ${DEP_NAMES[depto]}.</b> ${elPorque(doc)}</p>` : '';
 }
 const NOTA = { mes: 'Un precio vale hasta que se declara otro, 30 días como máximo.', anio: 'Desde febrero: la cuenta mira 30 días atrás y el registro empieza en enero. Diario desde el 25 de noviembre.' };
 function tablaDe(e, series) {
@@ -93,7 +93,7 @@ function evolucion(e) {
   const q = productoDe(e), series = lineasDe(e), fin = precioDe(e.doc, q, e.depto);
   return {
     junto: html`<span class="com-mandos">${elige('Lugar', 'depto', deptos(), e.depto)}${elige('Fechas', 'tramo', Object.entries(TRAMOS), e.tramo)}</span>`,
-    cuerpo: html`<p class="tb-nota com-que"><b>${NOMBRE[q]}.</b> Soles por ${UNIDAD[q]}, mediana de los establecimientos.</p>${linea('precio', series, `Precio de ${minuscula(q)} por fecha`)}${hueco(e, series)}<p class="tb-nota">${NOTA[e.tramo]}</p>${tablaDe(e, series)}`,
+    cuerpo: html`<p class="tb-nota com-que" data-desde="1"><b>${NOMBRE[q]}.</b> Soles por ${UNIDAD[q]}, mediana de los establecimientos.</p>${linea('precio', series, `Precio de ${minuscula(q)} por fecha`)}${hueco(e, series)}<p class="tb-nota" data-desde="2">${NOTA[e.tramo]}</p>${tablaDe(e, series)}`,
     resumen: () => [[fin ? soles(fin.v) : 'Sin dato', `${minuscula(q)} en ${DEP_NAMES[e.depto]}`]],
   };
 }
@@ -103,5 +103,5 @@ export const secciones = (e, visibles) => ({ 'com-alzas': alzas(e, visibles), 'c
 
 /** Lo primero que se lee: de cuándo son los precios. */
 export function titular({ doc, pide, ahora }) {
-  return html`<p class="tb-nota com-frase">${deCuando(doc, 'precios', ahora)}. <b>Se muestra el cambio ${DICE[pide.periodo]}, ${lapso(doc, pide.periodo)}.</b> Son precios declarados: no dicen si hay combustible. Emergencias del MINEM y precio por provincia: <a href="#/publico/combustible">Combustible</a>.</p>`;
+  return html`<p class="tb-nota com-frase" data-desde="1">${deCuando(doc, 'precios', ahora)}. <b>Se muestra el cambio ${DICE[pide.periodo]}, ${lapso(doc, pide.periodo)}.</b> <span data-desde="3">Son precios declarados.</span> Emergencias del MINEM y precio por provincia: <a href="#/publico/combustible">Combustible</a>.</p>`;
 }

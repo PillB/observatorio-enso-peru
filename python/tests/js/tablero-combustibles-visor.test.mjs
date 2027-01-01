@@ -66,7 +66,7 @@ test('las cifras de la foto: las del registro de OSINERGMIN, leídas a mano', ()
 
 test('la tarjeta dice producto, lugar, de cuánto a cuánto y el país; si nadie sube, no inventa un alza', () => {
   const t = plano(secciones(estado(TRES), todas)['com-alzas'].cuerpo);
-  assert.match(t, /GLP vehicular i ▲ \+10 % Arequipa : de S\/ 10,00 a S\/ 11,00\. País: S\/ 8,04, ▲ \+0,5 % \. Suben 2 de 3 departamentos con dato\./);
+  assert.match(t, /GLP vehicular i ▲ \+10 % vs\. 23 dic Arequipa : de S\/ 10,00 a S\/ 11,00\. País: S\/ 8,04, ▲ \+0,5 % \. Suben 2 de 3 departamentos con dato\./);
   const baja = copia((d) => { for (const [c, x] of Object.entries(d.fotos[SEMANA])) if (c.length === 2 && x.diesel) x.diesel = [40, x.diesel[1]]; });
   assert.match(plano(secciones(estado(baja), todas)['com-alzas'].cuerpo), /Diésel i Sin alza Ningún departamento subió\./);
 });

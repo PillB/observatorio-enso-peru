@@ -27,19 +27,19 @@ const FLECHAS = [['Oeste', '←', '-1,0'], ['Norte', '↑', '0,-1'], ['Sur', '�
 const ORDENADOS = Object.entries(DEP_NAMES).sort((a, b) => a[1].localeCompare(b[1], 'es'));
 const departamentos = (elegido) => ORDENADOS.map(([c, n]) => html`<option value="${c}" ${c === elegido ? html`selected` : ''}>${n}</option>`);
 
-const PARTES = html`<p class="to-que"><b>Proyección experimental del Observatorio ENSO Perú. No es un aviso oficial.</b> ${SENAMHI}</p>
+const PARTES = html`<p class="to-que" data-desde="1"><b>Proyección del Observatorio ENSO Perú, no un aviso oficial.</b> ${SENAMHI}</p>
   <section class="ra" aria-labelledby="ra-h"></section>
   <h2>Satélite: lluvia fuerte en las próximas 6 horas, en todo el Perú</h2>
-  <p class="to-estado"></p>
+  <p class="to-estado" data-desde="1"></p>
   <div class="to-cuerpo"><section class="to-izq" aria-label="Mapa"><div class="to-pasos" role="group" aria-label="Qué hora se muestra"></div>
     <div class="to-mapa"></div><div class="to-pie"></div></section>
   <div class="to-der"><section class="to-titular" aria-label="En resumen"></section>
     <section class="to-lugares" aria-labelledby="to-h-lugares"><h2 id="to-h-lugares">Mis lugares</h2><div class="to-lista"></div><p class="to-mensaje" role="status"></p><div class="to-agrega"></div></section>
     <section class="to-distritos"></section><section class="to-aciertos"></section></div></div>
-  <p class="to-aviso">Cálculo automático con imágenes de satélite. No reemplaza los avisos del SENAMHI ni las órdenes de Defensa Civil. Pronostica lluvia, no inundación ni huaico.
+  <p class="to-aviso" data-desde="1">Cálculo automático con imágenes de satélite: lluvia, no inundación ni huaico.
     ${SENAMHI} · <a href="https://observatorio.senamhi.gob.pe/investigadores/tiempo/radar" rel="noopener" target="_blank">Radar del SENAMHI, cada 5 minutos</a>
     · Pronóstico del SENAMHI a 2 horas: <a href="https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar" rel="noopener" target="_blank">con radar, en Piura, Lima e Ica</a>, <a href="https://www.senamhi.gob.pe/?p=reportes-nowcasting" rel="noopener" target="_blank">con satélite</a></p>
-  <p class="to-aviso">Datos: lluvia del satélite GOES-19 y modelo GFS, de la <a href="https://registry.opendata.aws/noaa-goes/" rel="noopener" target="_blank">NOAA</a>; modelo IFS, © <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" rel="noopener" target="_blank">ECMWF</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="noopener" target="_blank">CC BY 4.0</a>). Este observatorio los transforma; ninguno de los dos respalda el resultado.</p>`;
+  <p class="to-aviso" data-desde="1">Datos: lluvia del satélite GOES-19 y modelo GFS, de la <a href="https://registry.opendata.aws/noaa-goes/" rel="noopener" target="_blank">NOAA</a>; modelo IFS, © <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" rel="noopener" target="_blank">ECMWF</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="noopener" target="_blank">CC BY 4.0</a>). Este observatorio los transforma; ninguno de los dos respalda el resultado.</p>`;
 
 async function pide(url, que) {
   const r = await fetch(url, { signal: AbortSignal.timeout(PACIENCIA) });
@@ -121,7 +121,7 @@ class Pagina {
 
   /** Lo que dice el satélite de una ciudad. Sin respuesta todavía, o con una falla, no se sabe si alguien envió un pronóstico. */
   porSatelite(clave) {
-    if (!this.doc && this.falla) return 'no se pudo leer el pronóstico, no quiere decir que no llueva';
+    if (!this.doc && this.falla) return 'no se pudo leer el pronóstico';
     return this.contesto ? porSatelite(this.doc, clave, Date.now()) : 'se está cargando el pronóstico';
   }
 
@@ -217,9 +217,9 @@ class Pagina {
 
   textoTormentas() {
     const { tormentas, tormentasVistas, modelo } = this.doc;
-    if (!tormentas.length) return html`<p class="tb-nota">${this.lluvia.includes(SIN_DATO) ? 'El satélite no ve ninguna tormenta donde hay dato. Hay zonas sin dato: ahí no se sabe.' : 'El satélite no ve ninguna tormenta.'}</p>`;
+    if (!tormentas.length) return html`<p class="tb-nota" data-desde="1">${this.lluvia.includes(SIN_DATO) ? 'El satélite no ve ninguna tormenta donde hay dato. Hay zonas sin dato.' : 'El satélite no ve ninguna tormenta.'}</p>`;
     const enMapa = tormentas.length > CON_RECORRIDO ? `El mapa marca las ${CON_RECORRIDO} con más lluvia de ${tormentasVistas}. ` : '';
-    return html`<p class="tb-nota">${enMapa}Línea azul: por dónde vino. Línea magenta: por dónde iría hasta la hora escrita si nada cambia; el círculo contuvo a 9 de cada 10 de las que siguieron. Más allá no se dibuja recorrido: una hora después solo ${Math.round(modelo.siguenPct)} de cada 100 siguen siendo la misma tormenta.</p>
+    return html`<p class="tb-nota" data-desde="2">${enMapa}Línea azul: por dónde vino. Línea magenta: por dónde iría hasta la hora escrita si nada cambia; el círculo contuvo a 9 de cada 10 de las que siguieron. Más allá no se dibuja recorrido: una hora después solo ${Math.round(modelo.siguenPct)} de cada 100 siguen siendo la misma tormenta.</p>
       <details id="to-texto"><summary id="to-texto-abre">Las tormentas en texto (${tormentas.length} de ${tormentasVistas})</summary><ul>${tormentas.map((t) => html`<li>${describe(t)}. Está en ${t.centro.join(', ')}.</li>`)}</ul></details>`;
   }
 
@@ -250,10 +250,10 @@ class Pagina {
     const fuera = filas.filter((f) => f.d?.estado === 'fuera').length;
     this.pon('.to-lista', html`<p class="to-ajuste"><label>Marcar desde <select id="to-umbral">${opciones(L.UMBRALES, umbral, (x) => `${x} %`)}</select></label>
         <label>Necesito <select id="to-minutos">${opciones(L.MINUTOS, minutos, (x) => dura(x))}</select> para actuar</label></p>
-      ${this.doc ? html`<p class="tb-nota">${costo(this.doc, umbral)}</p>` : ''}
-      ${!lugares.length ? html`<p class="tb-nota">Agregue sus locales, casas o rutas para ver cuáles pueden recibir lluvia fuerte y con cuánto tiempo. Se guardan solo en este navegador: no se envían a ninguna parte.</p>`
+      ${this.doc ? html`<p class="tb-nota" data-desde="2">${costo(this.doc, umbral)}</p>` : ''}
+      ${!lugares.length ? html`<p class="tb-nota" data-desde="2">Agregue sus locales, casas o rutas para ver cuáles pueden recibir lluvia fuerte y con cuánto tiempo. Se guardan solo en este navegador: no se envían a ninguna parte.</p>`
     : html`<p><b>${this.vale ? `${enRiesgo.length} de ${lugares.length} con ${umbral} % o más${ciegos.length ? `; de ${ciegos.length} no se sabe` : ''}${fuera ? `; ${fuera} fuera del Perú, sin cálculo` : ''}` : 'Sin dato para sus lugares'}</b></p>
-      <p class="tb-nota">No envía avisos: se actualiza solo mientras esta página esté abierta.</p>
+      <p class="tb-nota" data-desde="2">No envía avisos: se actualiza solo mientras esta página esté abierta.</p>
         <ul class="to-mios">${filas.map(({ l, p, d }) => html`<li class="to-e-${d?.estado || 'sin'}"><b>${l.nombre}</b> <span>${d ? d.texto : 'Sin dato vigente.'}</span>${this.horas(l, p)}<button type="button" class="tb-link" data-quita="${L.id(l)}" aria-label="Quitar ${l.nombre}">Quitar</button></li>`)}</ul>`}`);
     this.di([antes, this.novedades(enRiesgo, ciegos)].filter(Boolean).join(' '));
   }
@@ -290,8 +290,8 @@ class Pagina {
         <label>Negocio, colegio, pueblo… <input id="to-busca" type="search" autocomplete="off" placeholder="p. ej. mercado Sullana"></label></p>
       <div class="to-hallados" aria-live="polite"></div>
       <form class="to-coordenadas to-ajuste"><label>O escriba el nombre <input id="to-c-nombre" maxlength="80" required></label><label>y su latitud y longitud <input id="to-c-punto" placeholder="-5.19, -80.63" autocomplete="off" required></label><button class="tb-btn">Guardar</button></form>
-      <p class="tb-nota">También puede tocar el mapa y guardar ese punto, o <label class="to-archivo">cargar un CSV <input id="to-csv" type="file" accept=".csv,text/csv,text/plain"></label> con nombre, latitud y longitud. <button type="button" class="tb-link" data-baja>Descargar mis lugares</button> · <button type="button" class="tb-link" data-borra>Borrar todos</button></p>
-      <p class="tb-nota">Lugares: © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> (ODbL). La búsqueda ocurre en su navegador.</p></details>`);
+      <p class="tb-nota" data-desde="1">También puede tocar el mapa y guardar ese punto, o <label class="to-archivo">cargar un CSV <input id="to-csv" type="file" accept=".csv,text/csv,text/plain"></label> con nombre, latitud y longitud. <button type="button" class="tb-link" data-baja>Descargar mis lugares</button> · <button type="button" class="tb-link" data-borra>Borrar todos</button></p>
+      <p class="tb-nota" data-desde="1">Lugares: © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> (ODbL). <span data-desde="3">La búsqueda ocurre en su navegador.</span></p></details>`);
   }
 
   dibujaDistritos() {
@@ -301,7 +301,7 @@ class Pagina {
     const nadie = sin >= total ? '' : `Ninguna${sin ? ' de las otras' : ''} llega a 10 %. No descarta lluvia fuerte.`;
     this.pon('.to-distritos', html`<h2>Capitales de distrito${donde}, de ${tramo(this.vs[k])}</h2>
       ${faltaDato(total, sin)}
-      ${!todos.length ? html`<p>${nadie}</p>` : html`<p class="tb-nota">Llegan a 10 % o más ${todos.length} de ${total}. Las demás no están en la tabla.</p>${tablaDistritos(lista, this.vs, this.propio.umbral)}
+      ${!todos.length ? html`<p>${nadie}</p>` : html`<p class="tb-nota" data-desde="2">Llegan a 10 % o más ${todos.length} de ${total}. Las demás no están en la tabla.</p>${tablaDistritos(lista, this.vs, this.propio.umbral)}
         ${todos.length > EN_LISTA ? html`<button type="button" class="tb-link" data-todos>${this.todos ? 'Ver menos' : `Ver los ${todos.length}`}</button>` : ''}`}`);
   }
 
@@ -427,7 +427,7 @@ class Pagina {
     const { total, lugares } = L.busca(this.lista, texto);
     this.hallados = lugares;
     if (!lugares.length) { dice(texto.trim().length < 3 ? 'Escriba al menos 3 letras.' : 'No está en OpenStreetMap con ese nombre. Puede tocar el mapa y guardar el punto.'); return; }
-    this.pon('.to-hallados', html`<ul>${lugares.map((l, i) => html`<li><button type="button" class="tb-link" data-agrega="${i}">${l.nombre}</button> <span class="tb-nota">${l.tipo}, ${l.distrito}</span></li>`)}</ul>${total > lugares.length ? html`<p class="tb-nota">Hay ${total}: agregue otra palabra, por ejemplo el distrito.</p>` : ''}`);
+    this.pon('.to-hallados', html`<ul>${lugares.map((l, i) => html`<li><button type="button" class="tb-link" data-agrega="${i}">${l.nombre}</button> <span class="tb-nota">${l.tipo}, ${l.distrito}</span></li>`)}</ul>${total > lugares.length ? html`<p class="tb-nota" data-desde="1">Hay ${total}: agregue otra palabra, por ejemplo el distrito.</p>` : ''}`);
   }
 
   async carga(archivo) {

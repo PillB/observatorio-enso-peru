@@ -38,5 +38,5 @@ export function vistaPronostico(x, ahora) {
 }
 export function notaPronostico(x, ahora) {
   const p = dice(x, ahora, true);
-  return p ? html`<p class="tb-nota tb-pronostico-detalle"><b>${p.breve}</b>: ${p.detalle}</p>` : '';
+  return p ? html`<p class="tb-nota tb-pronostico-detalle" data-desde="1"><b>${p.breve}</b><span data-desde="3">: ${p.detalle}</span></p>` : '';
 }
