@@ -132,10 +132,10 @@ def _junta(c):
 
 
 def _con_tres(l):
-    """``casos`` de un límite: dos siembras por provincia si se sabe cuánto se pierde; si no, tres meses."""
-    hasta, comun = date.fromisoformat(l["hasta"]), {"nombres": ["usual", "1998", "1983"], "firma": "Ejemplo", "fuente": l["fuente"]}
+    """``casos`` de un límite: dos siembras por provincia si se sabe cuánto se pierde; si no, tres meses, ninguno de verano."""
+    hasta, comun = date.fromisoformat(l["hasta"]), {"nombres": ["usual", "1998", "1983"], "evidencia": "cuenta", "firma": "Ejemplo", "fuente": l["fuente"]}
     if l["pierde"] is None:
-        meses = [_mes(hasta, n) for n in (1, 2, 3)]
+        meses = [m for m in (_mes(hasta, n) for n in range(1, 13)) if m[5:] >= "04"][:3]
         suyo = {"valores": [{"mes": m, "da": [l["limite"] - 2, l["limite"] + 1.5, l["limite"] + 3]} for m in meses], "pasa": [[], meses, meses]}
         return {**comun, "meses": [{"lugar": x["lugar"], "nombre": x["nombre"], **suyo} for x in l["lugares"]]}
     todas = [_siembra(x, l["limite"], hasta, n, 20) for x in l["lugares"] for n in (0, 1)]

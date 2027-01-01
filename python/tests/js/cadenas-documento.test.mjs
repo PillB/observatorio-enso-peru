@@ -601,16 +601,20 @@ test('tres casos: las cosechas juntas de un lugar pesan lo que se siembra en cad
 
 test('tres casos: el mes en que se separan los dos años sale de sus grados', () => {
   const sobre = Array.from({ length: 12 }, (_, i) => (i < 3 ? [[3, 3.9], [0.1, 1], [3, 3.9]][i] : [1.5, 2.5])), uno = (x = {}) => ({ anos: [{ lugar: '1502', nombre: 'Barranca', sobre, separan: '04', ...x }] }), mal = 'en que se separan';
-  const juntos = sobre.map(() => [3, 2]), diciembre = juntos.with(11, [0, 1]);
-  pasan(conTres, [uno(), { anos: [] }, uno({ sobre: juntos, separan: null }), uno({ sobre: diciembre, separan: '12' })]);
-  noPasan(conTres, [uno({ separan: '03' }), uno({ separan: null }), uno({ sobre: juntos }), uno({ sobre: sobre.slice(0, 11) }), uno({ sobre: sobre.with(7, [1, null]) }), uno({ sobre: sobre.with(7, [1]) }), uno({ lugar: '2501' }), uno({ nombre: '' }), { anos: [uno().anos[0], uno().anos[0]] }], mal);
+  const juntos = sobre.map(() => [3, 2.1]), diciembre = juntos.with(11, [0, 1]), antes1998 = sobre.with(0, [3, 2]);
+  pasan(conTres, [uno(), { anos: [] }, uno({ sobre: juntos, separan: null }), uno({ sobre: diciembre, separan: '12' }), uno({ sobre: antes1998, separan: null })]);
+  noPasan(conTres, [uno({ separan: '03' }), uno({ separan: null }), uno({ sobre: juntos }), uno({ sobre: antes1998 }), uno({ sobre: antes1998, separan: '01' }), uno({ sobre: sobre.slice(0, 11) }), uno({ sobre: sobre.with(7, [1, null]) }), uno({ sobre: sobre.with(7, [1]) }), uno({ lugar: '2501' }), uno({ nombre: '' }), { anos: [uno().anos[0], uno().anos[0]] }], mal);
 });
 
 test('tres casos: lo que llega a Lima de esos lugares es de los meses de sus cosechas, de temporadas que ya terminaron, y suma', () => {
   const CANETE = { lugar: '1505', nombre: 'Cañete' }, dos = [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15] }, { ...CANETE, pct: [10, 5.1] }], mal = 'lo que llega a Lima';
-  const abasto = (x = {}) => papa({ lugares: [sitio(), sitio(CANETE)], casos: tres({ cosechas: [porVenir(), porVenir(CANETE)], abasto: { temporadas: [['2025-09'], ['2026-09']], pct: [30, 20.1], lugares: dos, sinNombrar: [], ...x } }) });
+  const abasto = (x = {}) => papa({ lugares: [sitio(), sitio(CANETE)], casos: tres({ cosechas: [porVenir(), porVenir(CANETE)], abasto: { temporadas: [['2025-09'], ['2026-09']], pct: [30, 20.1], lugares: dos, sinPerder: [], sinNombrar: [], ...x } }) });
   const deUno = { lugares: dos.slice(0, 1), pct: [20, 15] };
   pasan(abasto, [{}, { pct: [30.1, 20] }, { ...deUno, sinNombrar: ['Cañete'] }]);
+  const quieta = porVenir({ ...CANETE, da: [caso(14, 0, 0, 0), caso(14, 0, 0, 0), caso(14.5, 0, 0, 0)] }), conQuieta = (x = {}) => papa({ lugares: [sitio(), sitio(CANETE)], casos: tres({ cosechas: [porVenir(), quieta], abasto: { temporadas: [['2025-09'], ['2026-09']], ...deUno, sinPerder: ['Cañete'], sinNombrar: [], ...x } }) });
+  pasan(conQuieta, [{}, { sinPerder: [], sinNombrar: ['Cañete'] }]);
+  noPasan(conQuieta, [{ lugares: dos, pct: [30, 20.1], sinPerder: [] }, { sinPerder: [] }, { sinPerder: undefined }], mal);
+  noPasan(abasto, [{ ...deUno, sinPerder: ['Cañete'] }], mal);
   noPasan(abasto, [{ pct: [31, 20.1] }, { pct: [30] }, { temporadas: [['2025-09'], ['2026-10']] }, { temporadas: [['2026-09'], ['2027-09']] }, { temporadas: [['2026-09']] }, { temporadas: [] }, { temporadas: [], pct: [], lugares: dos.map((x) => ({ ...x, pct: [] })) }, deUno, { sinNombrar: undefined }, { sinNombrar: ['Cañete'] }, { ...deUno, sinNombrar: ['Huaral'] },
     { lugares: [dos[0], dos[0]], pct: [40, 30] }, { lugares: [dos[0], { ...dos[1], nombre: '' }] }, { lugares: [dos[0], { ...dos[1], pct: [10] }] }, { lugares: [{ ...dos[0], pct: [101, 15] }, { ...dos[1], pct: [-71, 5.1] }] }], mal);
 });

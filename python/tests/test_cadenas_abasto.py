@@ -13,7 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso.cadenas import cultivos_abasto as a  # noqa: E402
 
-COSECHAS = [{"lugar": x, "nombre": n, "cosecha": m} for x, n in (("1502", "Barranca"), ("1508", "Huaura")) for m in ("2027-09", "2027-10")]
+def _caso(mas):
+    return {"pct": mas / 2, "menos": 0.0, "mas": mas, "alMenos": False}
+
+
+PIERDE, NADA = [_caso(0.0), _caso(0.0), _caso(-9.0)], [_caso(0.0)] * 3
+COSECHAS = [{"lugar": x, "nombre": n, "cosecha": m, "da": PIERDE} for x, n in (("1502", "Barranca"), ("1508", "Huaura")) for m in ("2027-09", "2027-10")]
 ENERO = date(2027, 1, 1)
 
 
@@ -28,7 +33,7 @@ def test_la_parte_de_cada_lugar_y_la_de_todos_en_los_meses_de_sus_cosechas():
     """30 y 10 de 200: 15, 5 y 20 %. El denominador son los departamentos: sumar también las provincias contaría dos veces la misma papa."""
     sale = a.arma(_toneladas(), COSECHAS, ENERO)
     assert sale["pct"] == [20] * 4 and [(x["nombre"], x["pct"]) for x in sale["lugares"]] == [("Barranca", [15] * 4), ("Huaura", [5] * 4)]
-    assert sale["sinNombrar"] == [] and sale["temporadas"] == [[f"{y}-09", f"{y}-10"] for y in range(2023, 2027)]
+    assert sale["sinNombrar"] == sale["sinPerder"] == [] and sale["temporadas"] == [[f"{y}-09", f"{y}-10"] for y in range(2023, 2027)]
 
 
 def test_cada_temporada_lleva_su_cifra_y_la_ultima_va_al_final():
@@ -49,8 +54,21 @@ def test_una_cosecha_de_enero_va_con_la_temporada_del_ano_en_que_empezo():
 
 def test_el_lugar_que_el_mercado_no_nombra_no_sale_con_un_cero():
     """Islay siembra papa, y la que llega va a nombre de la provincia de Arequipa."""
-    sale = a.arma(_toneladas(), [*COSECHAS, {"lugar": "0407", "nombre": "Islay", "cosecha": "2027-09"}], ENERO)
+    sale = a.arma(_toneladas(), [*COSECHAS, {"lugar": "0407", "nombre": "Islay", "cosecha": "2027-09", "da": PIERDE}], ENERO)
     assert sale["sinNombrar"] == ["Islay"] and [x["nombre"] for x in sale["lugares"]] == ["Barranca", "Huaura"] and sale["pct"] == [20] * 4
+
+
+def test_el_lugar_que_no_pierde_en_ninguno_de_los_casos_no_suma():
+    """Huaura no pierde en ninguna de sus dos cosechas: quedan los 30 de 200 de Barranca. Si pierde en una sola, entra con todo lo suyo."""
+    de = lambda setiembre: [*COSECHAS[:2], {**COSECHAS[2], "da": setiembre}, {**COSECHAS[3], "da": NADA}]  # noqa: E731
+    sin, con = a.arma(_toneladas(), de(NADA), ENERO), a.arma(_toneladas(), de(PIERDE), ENERO)
+    assert sin["pct"] == [15] * 4 and sin["sinPerder"] == ["Huaura"] and [x["nombre"] for x in sin["lugares"]] == ["Barranca"]
+    assert con["pct"] == [20] * 4 and con["sinPerder"] == [] and a.arma(_toneladas(), [{**c, "da": NADA} for c in COSECHAS], ENERO) is None
+
+
+def test_el_que_ni_pierde_ni_lo_nombra_el_mercado_sale_una_sola_vez():
+    sale = a.arma(_toneladas(), [*COSECHAS, {"lugar": "0407", "nombre": "Islay", "cosecha": "2027-09", "da": NADA}], ENERO)
+    assert sale["sinNombrar"] == ["Islay"] and sale["sinPerder"] == []
 
 
 def test_si_falta_una_temporada_o_no_viene_ninguna_cosecha_no_se_dice():

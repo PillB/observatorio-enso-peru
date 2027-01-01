@@ -179,14 +179,20 @@ def _ahora(lugares: Iterable[Lugar], ultimo: date) -> dict:
     return {**_tramo(dias), "entonces": [_tramo(x) for x in aquellos], "lugares": salen}
 
 
+def _se_separan(sobre: Sequence[Sequence[float]]) -> Optional[str]:
+    """Desde qué mes 1983 dejó atrás a 1998 por más de lo que falla la temperatura: hasta ahí, mirar las noches no dice a cuál se parece este año. ``None`` si antes ya se distinguían, porque fue
+    1998 el que iba delante."""
+    aparte = ((m, tarde > temprano) for m, (temprano, tarde) in enumerate(sobre, 1) if round(abs(tarde - temprano), 1) > lim.ERROR)
+    mes, gana_1983 = next(aparte, (None, False))
+    return f"{mes:02}" if gana_1983 else None
+
+
 def _ano_a_ano(lugares: Iterable[Lugar]) -> list[dict]:
-    """Por lugar, cuántos °C sobre lo usual fue cada mes de esos dos años, y desde cuál 1983 dejó atrás a 1998 por más de lo que falla la temperatura: hasta ahí, mirar las noches no dice a cuál se
-    parece este año."""
+    """Por lugar, cuántos °C sobre lo usual fue cada mes de esos dos años."""
     salen = []
     for de in lugares:
         sobre = [[de.sobre_en(a, m) for a in ANOS] for m in range(1, 13)]
-        aparte = (f"{m:02}" for m, (temprano, tarde) in enumerate(sobre, 1) if round(tarde - temprano, 1) > lim.ERROR)
-        salen.append({"lugar": de.lugar, "nombre": de.nombre, "sobre": sobre, "separan": next(aparte, None)})
+        salen.append({"lugar": de.lugar, "nombre": de.nombre, "sobre": sobre, "separan": _se_separan(sobre)})
     return salen
 
 

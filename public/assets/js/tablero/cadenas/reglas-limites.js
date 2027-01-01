@@ -74,7 +74,7 @@ const vaAsi = (x, l) => { const s = l.lugares.find((y) => y.lugar === x.lugar); 
 const sonAhora = (a, k, l) => esTramo(a) && a.hasta === l.hasta && a.entonces?.length === 2 && a.entonces.every((t, i) => deAquelVerano(t, a.hasta, k.nombres[i + 1]))
   && a.lugares.every((x) => vaAsi(x, l)) && unicos(a.lugares.map((x) => x.lugar));
 /** ``anos``: por lugar, cada mes de esos dos años en °C sobre lo usual, y desde cuál el segundo dejó atrás al primero por más de lo que falla la temperatura. */
-const MESES_DEL_ANO = 12, seApartan = (sobre) => { const i = sobre.findIndex(([a, b]) => Math.round(10 * (b - a)) > 10 * ERROR); return i < 0 ? null : String(i + 1).padStart(2, '0'); };
+const MESES_DEL_ANO = 12, seApartan = (sobre) => { const i = sobre.findIndex(([a, b]) => Math.round(10 * Math.abs(b - a)) > 10 * ERROR); return i < 0 || sobre[i][1] < sobre[i][0] ? null : String(i + 1).padStart(2, '0'); };
 const esAno = (x, l) => conSitioDe(x, l) && x.sobre?.length === MESES_DEL_ANO && x.sobre.every((m) => m?.length === 2 && m.every(num)) && x.separan === seApartan(x.sobre);
 const sonAnos = (a, l) => a === undefined || (a.every((x) => esAno(x, l)) && unicos(a.map((x) => x.lugar)));
 /** ``abasto``: de lo que llegó a Lima en los meses de esas cosechas, qué parte salió de esos lugares, en las últimas temporadas que ya terminaron. El total es la suma de los lugares. */
@@ -83,9 +83,11 @@ const esTemporada = (t, cosechas, hoy) => t.every((m) => MES.test(m) && m < hoy.
 const sonPartes = (pct, n) => pct?.length === n && pct.every(esParte);
 const cuadraAbasto = ({ pct, lugares, temporadas }) => sonPartes(pct, temporadas.length) && lugares.every((x) => x.nombre && sonPartes(x.pct, temporadas.length))
   && pct.every((v, i) => Math.abs(v - lugares.reduce((s, x) => s + x.pct[i], 0)) < MEDIA * (lugares.length + 1));
-/** ``sinNombrar``: los lugares que el mercado nunca nombra. Lo suyo llega a nombre de otro, y un cero diría que de ahí no viene nada. */
-const sonSusLugares = ({ lugares, sinNombrar }, cosechas) => unicos(lugares.map((x) => x.lugar)) && Array.isArray(sinNombrar)
-  && [...lugares.map((x) => x.nombre), ...sinNombrar].sort().join() === [...new Set(cosechas.map((c) => c.nombre))].sort().join();
+/** ``sinNombrar``: los lugares que el mercado nunca nombra. Lo suyo llega a nombre de otro, y un cero diría que de ahí no viene nada. ``sinPerder``: los que no pierden nada en ninguno de los casos: no suman. */
+const pierdeAlgo = (nombre, cosechas) => cosechas.some((c) => c.nombre === nombre && c.da.some((v) => v.mas !== 0));
+const sonSusLugares = ({ lugares, sinPerder, sinNombrar }, cosechas) => unicos(lugares.map((x) => x.lugar)) && Array.isArray(sinNombrar) && Array.isArray(sinPerder)
+  && lugares.every((x) => pierdeAlgo(x.nombre, cosechas)) && !sinPerder.some((n) => pierdeAlgo(n, cosechas))
+  && [...lugares.map((x) => x.nombre), ...sinPerder, ...sinNombrar].sort().join() === [...new Set(cosechas.map((c) => c.nombre))].sort().join();
 const esAbasto = (a, { cosechas }, hoy) => a === undefined || (a.temporadas?.length > 0 && a.temporadas.every((t) => esTemporada(t, cosechas, hoy)) && cuadraAbasto(a) && sonSusLugares(a, cosechas));
 function contexto(l, doc, donde) {
   const k = l.casos;
