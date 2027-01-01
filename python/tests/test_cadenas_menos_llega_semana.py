@@ -1,7 +1,10 @@
 """«Una semana después de que llega menos, ¿cuánto más arriba está el precio?» Mundos inventados donde se sabe la verdad, y cuentas hechas a mano. Nada de aquí mira un precio verdadero."""
 
 import gzip
+import json
+import re
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -273,3 +276,30 @@ def test_antes_de_abrir_los_precios_van_corridos_medio_ano_o_mas_y_no_sale_ningu
     primera = varias[s.VERDURAS[0]]
     for vista, corre in ((vistas[0], 26), (vistas[3], 78)):
         assert (vista.precio == np.roll(primera.precio, corre)).all() and np.array_equal(vista.dias_precio, np.roll(primera.dias_precio, corre, 0), equal_nan=True) and (vista.llega == primera.llega).all()
+
+
+def _firmado():
+    return json.loads((Path(s.__file__).parents[1] / "data" / "cadenas" / "menos-llega.json").read_text(encoding="utf-8"))
+
+
+def test_lo_firmado_dice_lo_que_se_midio():
+    """La frase lleva el borde de abajo, no el centro: 3 y no 4,6."""
+    f = _firmado()
+    abajo, arriba = f["sube"]["rango"]
+    assert [int(n) for n in re.findall(r"\d+", f["frase"])] == [len(s.VERDURAS), f["menos"], int(abajo)]
+    assert s.PISO <= abajo <= f["en2026"] <= arriba
+    assert (f["desde"], f["hasta"]) == (str(s.DESDE), str(s.HASTA)), "lo que se abrió, sin 2026"
+
+
+def test_ya_no_se_nota_pide_que_lo_que_queda_incluya_el_cero_y_sea_poco():
+    f = _firmado()
+    abajo, arriba = f["vuelve"]["queda"]["rango"]
+    assert abajo < 0 < arriba < f["sube"]["rango"][0] / 2
+
+
+def test_lo_firmado_habla_de_otras_y_no_nombra_a_ninguna():
+    """Quien la lea al lado de la papa tiene que ver que no habla de ella."""
+    f = _firmado()
+    palabras = (f["frase"] + " " + f["vuelve"]["frase"]).lower().split()
+    assert {"otras", "suele"} <= set(palabras) and f["evidencia"] == "asociacion"
+    assert not [v for v in (*s.VERDURAS, *s.ALIMENTOS) if v.split("-")[0] in palabras]

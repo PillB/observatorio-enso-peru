@@ -124,16 +124,33 @@ def _dos_meses(cosecha: PorMes, secos: list[int], anio: int) -> Optional[dict]:
     return None if None in (*hay, *de_siempre) else {"ano": anio, "hay": round(sum(hay), 1), "usual": round(sum(de_siempre), 1)}
 
 
-def _tan_bajos(anos: list[dict], cosechas: list[dict]) -> list[int]:
-    """Los años secos en que faltó tanto como en el que menos faltó de los que pasaron la raya."""
-    raya = max(sum(a["cosecha"][7:9]) / sum(a["usual"][7:9]) for a in anos)
-    return [x["ano"] for x in cosechas if x["hay"] / x["usual"] <= raya]
+def _falto(hay: float, usual: float) -> int:
+    return round(100 * (1 - hay / usual))
+
+
+def _lo_que_dice(anos: list[dict], cosechas: list[dict]) -> list[int]:
+    """Los números de la frase de los secos, en su orden: entre cuánto y cuánto faltó en los años de la raya, cuántos secos hay, y en cuáles de ellos faltó tanto y cuánto."""
+    con_lluvia = [_falto(sum(a["cosecha"][7:9]), sum(a["usual"][7:9])) for a in anos]
+    secos = [(x["ano"], f) for x in cosechas if (f := _falto(x["hay"], x["usual"])) >= min(con_lluvia)]
+    return [min(con_lluvia), max(con_lluvia), len(cosechas), *(n for uno in secos for n in uno)]
+
+
+def _numeros(frase: str) -> list[int]:
+    return [int(n) for n in re.findall(r"\d+", frase)]
+
+
+def _antes(x: Lluvia, fijo: dict, anio: int) -> dict:
+    """Noviembre y diciembre de antes, contra los de todos los años desde 1998. La frase sale solo mientras es cierta: el año que viene, lo más alto será lo de este."""
+    firmado, temporada = fijo["antes"], lambda a: sum(v or 0 for v in x.meses(a + 1)[:2])
+    mayor = max([firmado["mayor"], *(round(temporada(a)) for a in range(firmado["hasta"] + 1, anio - 1))])
+    desde, raya = _numeros(firmado["frase"])
+    return {"desde": desde, "mayor": mayor, "frase": firmado["frase"] if mayor <= raya < temporada(anio - 1) else None}
 
 
 def _los_secos(x: Lluvia, fijo: dict, cosecha: PorMes, secos: list[int], anos: list[dict]) -> dict:
     """``frase``: lo firmado de ellos. El BCRP corrige meses: si ya no son esos años, no va."""
     cosechas = [c for a in secos if (c := _dos_meses(cosecha, secos, a))]
-    dice = [len(cosechas), *_tan_bajos(anos, cosechas)] == [int(n) for n in re.findall(r"\d+", fijo["fraseSecos"])]
+    dice = _lo_que_dice(anos, cosechas) == _numeros(fijo["fraseSecos"])
     return {"anos": len(secos), "semanas": _lo_mas_seco(x, secos), "cosechas": cosechas, "frase": fijo["fraseSecos"] if dice else None}
 
 
@@ -225,8 +242,8 @@ def _del_anio(x: Lluvia, cosecha: PorMes, secos: list[int], anio: int) -> dict:
     return {"lluvia": x.meses(anio), "semanas": x.semanas(anio), "cosecha": _cosechado(cosecha, anio), "usual": usual(cosecha, anio, secos)}
 
 
-def _ahora(x: Lluvia, cosecha: PorMes, secos: list[int], anio: int, llega: PorDia, corte: date) -> dict:
-    return {"ano": anio, **_del_anio(x, cosecha, secos, anio), "suma": x.suma(anio), "completa": x.completa(anio), "hasta": (x.ultima + timedelta(days=6)).isoformat(),
+def _ahora(x: Lluvia, fijo: dict, cosecha: PorMes, secos: list[int], anio: int, llega: PorDia, corte: date) -> dict:
+    return {"ano": anio, "antes": _antes(x, fijo, anio), **_del_anio(x, cosecha, secos, anio), "suma": x.suma(anio), "completa": x.completa(anio), "hasta": (x.ultima + timedelta(days=6)).isoformat(),
             "apuesta": apuesta(llega, anio, secos, corte) if x.suma(anio) >= UMBRAL else None}
 
 
@@ -241,4 +258,4 @@ def arma(carpeta: Path, corte: date, ruta: Path = FIJO) -> dict:
     return {"repeticiones": [{
         "id": "limon-lluvia", "alimento": "limon", "evidencia": "asociacion", **{k: fijo[k] for k in ("firma", "frase", "hecha", "fuenteLluvia", "fuenteCosecha")},
         "lugar": SULLANA, "nombre": "Sullana", "zona": "Piura", "umbral": UMBRAL, "mesesDeLluvia": [*MESES], "anos": anos,
-        "secos": _los_secos(x, fijo, cosecha, secos, anos), "ahora": _ahora(x, cosecha, secos, anio, llega, corte)}]}
+        "secos": _los_secos(x, fijo, cosecha, secos, anos), "ahora": _ahora(x, fijo, cosecha, secos, anio, llega, corte)}]}
