@@ -54,7 +54,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from enso import causas, error_con_200, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
+from enso import causas, desvios_escritos, error_con_200, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -107,7 +107,9 @@ REGISTRY_OLD_DAYS = 14
 #: 6: lo mismo, pero leyendo de verdad ese archivo: un kit 5 lo baja entero y no lo sabe leer (``zip_corrido._peso``).
 #: 7: un mensaje de error que llega con HTTP 200 (ArcGIS, GeoServer) ya no se guarda como dato ni tapa la copia buena
 #: (``enso.error_con_200``). La actualización diaria no lo exige: sus lectores ya descartan ese mensaje.
-COLLECTOR_CONTRACT = 7
+#: 8: el desvío que Provías escribe para cada vía nacional cortada (``desvios``). La actualización diaria no lo exige: ninguna página lo
+#: muestra todavía.
+COLLECTOR_CONTRACT = 8
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene. El COEN publica unas 40 al día (20 a 24-12-2026).
@@ -577,14 +579,18 @@ def sinadef_held(entries: list[dict], token: str, now: datetime | None = None) -
     e = _sinadef_entry(entries, now or datetime.now(timezone.utc))
     if e is None:
         return {}
+    body = _cuerpo_publicado(e, token, "la cuenta publicada del SINADEF", "se baja el archivo entero")
+    return {"body": body, "last_modified": e["last_modified"], "counted_at": e["counted_at"]} if body else {}
+
+
+def _cuerpo_publicado(e: dict, token: str, que: str, entonces: str) -> bytes:
+    """Lo que la copia publicada guarda de la entrada ``e``, si llega y coincide con su huella."""
     try:
         body = _published(token, e["file"]).content
     except httpx.HTTPError as exc:
-        log(f"AVISO no se leyó la cuenta publicada del SINADEF ({type(exc).__name__}): se baja el archivo entero")
-        return {}
-    if hashlib.sha256(body).hexdigest() != e.get("sha256"):
-        return {}
-    return {"body": body, "last_modified": e["last_modified"], "counted_at": e["counted_at"]}
+        log(f"AVISO no se leyó {que} ({type(exc).__name__}): {entonces}")
+        return b""
+    return body if hashlib.sha256(body).hexdigest() == e.get("sha256") else b""
 
 
 def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], held: set[str] = frozenset()) -> list[dict]:
@@ -684,6 +690,31 @@ def sinadef_totals(session: Session, before: dict | None = None) -> list[dict]:
     if r["status"] is None and "last_modified" in counter.hecho:  # ya estaba llegando el ZIP
         r["error"] = f"la descarga se cortó con {counter.hecho['downloaded'] // 1_000_000} MB bajados ({r['error']})"
     return [{**r, "url": sinadef.TOTALES}]
+
+
+def desvios(session: Session, published: list[dict], token: str, fetched: dict[str, dict]) -> list[dict]:
+    """El desvío que Provías escribe para cada vía cortada (``enso.desvios_escritos``). Como con el SINADEF, no se guarda lo que responde su
+    servidor sino un resumen, con su propia dirección. Parte del ya publicado, para no perder lo leído de los cierres que siguen."""
+    mine = copy.copy(session)
+    mine.deadline = time.monotonic() + min(desvios_escritos.PLAZO_S, session.left())
+    started = time.monotonic()
+    r = {"url": desvios_escritos.RESUMEN, "status": None, "fetched_at": _now_iso(), "body": b""}
+    try:
+        e = next((e for e in published if e.get("url") == desvios_escritos.RESUMEN and e.get("file")), None)
+        before = _cuerpo_publicado(e, token, "el resumen publicado de los desvíos", "se empieza de nuevo") if e else b""
+        body = desvios_escritos.noche(lambda u: fetch(mine, u, "json"), before, fetched.get(desvios_escritos.PROVIAS),
+                                      queda=mine.left, espera=time.sleep)
+        r.update({"status": 200, "class": "ok", "detected": "json", "body": body, "bytes": len(body)})
+    except Exception as exc:  # noqa: BLE001 — una lista que cambió no puede costar la copia de las demás fuentes
+        why = exc if isinstance(exc, desvios_escritos.NoSeSabe) else type(exc).__name__
+        r.update({"class": "empty", "error": f"no se leyeron los desvíos: {why}"[:200]})
+    return [{**r, "elapsed_s": round(time.monotonic() - started, 1)}]
+
+
+def con_desvios(session: Session, keep: Callable, meta: dict, published: list[dict], token: str, results: dict) -> None:
+    """Los desvíos, si el registro trae la lista del mapa. Con quitarla de ahí se apagan sin actualizar este equipo."""
+    if desvios_escritos.PROVIAS in meta:
+        keep(desvios_escritos.GRUPO, desvios(session, published, token, _by_url(chain.from_iterable(results.values()))))
 
 
 def usable(entry: dict) -> bool:
@@ -1154,6 +1185,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             results["enlaces"] = linked
         senamhi_con_clave(session, keep)
         keep("minsa-defunciones", sinadef_totals(session, sinadef_held(published, token)))
+        con_desvios(session, keep, meta, published, token, results)
         probes = probe_registry(registry, seen, session)
     for group, rs in results.items():
         for r in rs:
