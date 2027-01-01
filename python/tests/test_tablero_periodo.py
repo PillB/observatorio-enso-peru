@@ -122,8 +122,8 @@ def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho,
     page, _ = abre(_con_lo_de_hoy(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     if sala:
         _en_sala(page)
-        expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "en el año")
-    expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296")
+        expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "Muertes 2026")
+    expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296" if periodo == "hoy" else "207.064")
     assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
     assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= (0 if sala else SE_PASABA.get((ancho, alto, letra, periodo), 0))
 
@@ -157,7 +157,7 @@ def test_el_mapa_del_dengue_cuenta_el_periodo_elegido(abre, dia_29):  # noqa: F8
     mapa.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
     primero = mapa.locator(".tb-lugares li").first
     for boton, casos in (("Último mes", "15.155"), ("Última semana", "6009"), ("Total", "27.304")):
-        page.get_by_role("button", name=boton).click()
+        page.get_by_role("button", name=boton, exact=True).click()
         expect(primero).to_contain_text(re.compile(rf"{casos}\s*Lima"))
         expect(mapa.locator(".tb-leyenda-m")).to_contain_text(f"{casos}: Lima, donde hay más")
         assert page.evaluate(ENCIMADOS) == []

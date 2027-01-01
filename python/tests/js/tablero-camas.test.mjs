@@ -61,3 +61,25 @@ test('plegadas, las secciones dicen lo más lleno', () => {
   assert.deepEqual(['cam-deptos', 'cam-zonas', 'cam-mapa'].map((x) => [s[x].rango, s[x].resumen()[0][2]]), [[3, true], [2, false], [3, true]], 'solo el rojo alerta');
   assert.match(plano(s['cam-mapa'].cuerpo), /No llegó el mapa \(HTTP 500\)/);
 });
+
+const essalud = (codigo, ocupadas, camas, mes = 'noviembre de 2026') => ({ ...cama(codigo, ocupadas, camas, 'essalud-camas-ocupadas'), nombre: `Camas de EsSalud ocupadas en promedio en ${mes}`, fuente: 'essalud-camas' });
+const CON_ESSALUD = [...DIA, essalud('PE', 800, 1000), essalud('15', 450, 500), essalud('07', 30, 100), essalud('23', 9, 8)];
+
+test('EsSalud va aparte, con su mes, y no se suma con las camas del MINSA', () => {
+  const d = lee(doc(CON_ESSALUD), AHORA), arriba = plano(titular({ d, ahora: AHORA })), s = secciones({ d, tipo: 'camas', marcado: '', geo: { pais: null, falla: '' } }, todas);
+  assert.match(arriba, /^70 % de las camas de hospital del país/, 'la cifra del país sigue siendo la del MINSA');
+  assert.match(arriba, /EsSalud: 80 % 800 de 1000 camas ocupadas, en promedio en noviembre de 2026/);
+  const capital = plano(s['cam-zonas'].cuerpo).match(/Lima y Callao.*?EsSalud, noviembre de 2026 (.*?) Lima/)[1];
+  assert.equal(capital, '80 % 480 de 600', 'suma camas: el promedio de 90 y 30 sería 60');
+  const fila = (c) => plano(String(s['cam-deptos'].cuerpo).split(`data-fila="${c}"`)[1].split('</tr>')[0]);
+  assert.match(fila('15'), / 90 % 450 de 500$/);
+  assert.match(fila('23'), / s\/d$/, 'más ocupadas que camas no es un dato');
+});
+
+test('sin EsSalud, o sin su mes, la página queda como estaba', () => {
+  for (const filas of [DIA, [...DIA, essalud('PE', 8, 10, 'un mes')]]) {
+    const d = lee(doc(filas), AHORA), s = secciones({ d, tipo: 'camas', marcado: '', geo: { pais: null, falla: '' } }, todas);
+    assert.equal(d.essalud, null);
+    assert.doesNotMatch(plano(`${titular({ d, ahora: AHORA })} ${s['cam-zonas'].cuerpo} ${s['cam-deptos'].cuerpo}`).replace('no incluye EsSalud', ''), /EsSalud/);
+  }
+});

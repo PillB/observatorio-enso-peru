@@ -1,6 +1,6 @@
 // Camas de hospital (#/publico/camas): cuántas hay, cuántas quedan y dónde se están llenando, por zona del país, en el mapa y por departamento.
 // Sale del mismo dato que «Camas ocupadas» de «Cómo amaneció» (capas.js), con los mismos cortes. Son los hospitales del MINSA y de los gobiernos
-// regionales: EsSalud y las clínicas no publican sus camas del día, y la página lo dice arriba, no en una nota al pie.
+// regionales. EsSalud publica el promedio de un mes, no las camas de hoy: va en su propio renglón, con su mes, y no se suma con las demás.
 import { $, html } from '../../lib/dom.js';
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
@@ -45,13 +45,21 @@ function porDepto(lista, familia) {
   const suyos = lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && camasOcupadas(i.valor, i.denominador) !== null);
   return new Map(suyos.map((i) => [i.ambito.codigo, conPct({ libres: i.valor, todas: i.denominador })]));
 }
+const deCodigo = (i) => i.ambito.codigo, MES = /\b(?:(?:ene|febr)ero|marzo|abril|mayo|ju[nl]io|agosto|(?:sept|nov|dic)iembre|octubre) de \d{4}$/;
+/** EsSalud: cuántas camas estuvieron ocupadas, en promedio, en el último mes publicado. ``null`` si no llegó; ``deptos`` y ``pais``, como los del MINSA. */
+function deEsSalud(lista) {
+  const suyos = lista.filter((i) => i.familia === 'essalud-camas-ocupadas' && i.valor !== null && i.valor <= i.denominador && i.denominador > 0), pais = suyos.find((i) => deCodigo(i) === 'PE'), mes = pais?.nombre.match(MES)?.[0];
+  if (!mes) return null;
+  const fila = (i) => conPct({ libres: i.denominador - i.valor, todas: i.denominador });
+  return { mes, pais: fila(pais), deptos: new Map(suyos.filter((i) => i !== pais).map((i) => [deCodigo(i), fila(i)])) };
+}
 /** Lo que la página necesita del documento público. ``viejo``: el robot lleva un día sin escribir, y no se sabe cómo están hoy. */
 export function lee(doc, ahora) {
   const filas = afuera({ externo: doc, interno: null, prospectiva: null }, ahora), capas = leeCapas(filas), lista = filas.find((f) => f.id === 'salud').lista;
   const fuente = doc.fuentes.find((f) => f.id === 'minsa-camas-dengue');
   const pais = (familia) => { const i = lista.find((x) => x.familia === familia && x.ambito.codigo === 'PE'); return i && camasOcupadas(i.valor, i.denominador) !== null ? conPct({ libres: i.valor, todas: i.denominador }) : null; };
   return {
-    capas, fuente, demo: doc.demo, viejo: !fuente || !(horasDesde(doc.generadoEn, ahora) <= HORAS_SIN_ROBOT) || !(horasDesde(fuente.datosHasta, ahora) <= fuente.maxAtrasoHoras),
+    capas, fuente, demo: doc.demo, essalud: deEsSalud(lista), paginaEsSalud: doc.fuentes.find((f) => f.id === 'essalud-camas')?.url, viejo: !fuente || !(horasDesde(doc.generadoEn, ahora) <= HORAS_SIN_ROBOT) || !(horasDesde(fuente.datosHasta, ahora) <= fuente.maxAtrasoHoras),
     tipos: Object.fromEntries(TIPOS.map((t) => [t.id, { deptos: porDepto(lista, t.familia), pais: pais(t.familia) }])),
   };
 }
@@ -65,12 +73,14 @@ const resume = (capa, x, lugar) => (rango(capa, x) === null ? [['Sin dato', '']]
 const PCT = (v) => (v === null || v === undefined ? 's/d' : `${sinSubir(v, 0)}\u00a0%`);
 const cifra = (capa, x) => html`<b class="tb-cuenta ${x?.pct == null ? 'tb-m-sd' : `tb-m-t${tramo(capa.niveles, x.pct)}`}">${PCT(x?.pct)}</b>`;
 const quedan = (x) => (x?.pct == null ? 'ningún hospital informó' : `${x.libres === 1 ? 'queda' : 'quedan'} ${fmtNumber(x.libres)} de ${fmtNumber(x.todas)}`);
+const ocupadasDe = (x) => html`<b>${PCT(x.pct)}</b> <span>${fmtNumber(x.todas - x.libres)} de ${fmtNumber(x.todas)}</span>`;
 const nombres = (l) => l.map((c) => DEP_NAMES[c]).join(', ');
 
+const deZona = (e, z) => { const x = e && juntas(e.deptos, z.deptos); return x?.todas ? html`<div><dt>EsSalud, ${e.mes}</dt><dd>${ocupadasDe(x)}</dd></div>` : ''; };
 function zona(z, d) {
   const de = Object.fromEntries(TIPOS.map((t) => [t.id, juntas(d.tipos[t.id].deptos, z.deptos)])), faltan = de.camas.faltan;
   return html`<li class="cam-zona"><h3>${z.nombre}</h3><p class="cam-grande">${cifra(d.capas.camas, de.camas)} <span>ocupadas; ${quedan(de.camas)}</span></p>
-    <dl>${TIPOS.slice(1).map((t) => html`<div><dt>${t.nombre}</dt><dd>${cifra(d.capas[t.id], de[t.id])} <span>${quedan(de[t.id])}</span></dd></div>`)}</dl>
+    <dl>${TIPOS.slice(1).map((t) => html`<div><dt>${t.nombre}</dt><dd>${cifra(d.capas[t.id], de[t.id])} <span>${quedan(de[t.id])}</span></dd></div>`)}${deZona(d.essalud, z)}</dl>
     <p class="tb-nota">${nombres(z.deptos)}.${faltan.length ? html` <strong>Sin dato: ${nombres(faltan)}.</strong>` : ''}</p></li>`;
 }
 const peorZona = (d) => ZONAS.map((z) => [z, juntas(d.tipos.camas.deptos, z.deptos)]).filter(([, x]) => x.pct !== null).sort((a, b) => b[1].pct - a[1].pct)[0];
@@ -96,9 +106,10 @@ export function enOrden(deptos) {
 }
 const masLleno = (d, tipo) => { const { deptos } = d.tipos[tipo], [c] = enOrden(deptos), x = deptos.get(c), capa = d.capas[tipo]; return { rango: rango(capa, x), resumen: () => resume(capa, x, DEP_NAMES[c]) }; };
 function tabla({ d, marcado }) {
-  const fila = (c) => html`<tr ${c === marcado ? html`class="cam-marcada"` : ''} data-fila="${c}"><th scope="row">${DEP_NAMES[c]}</th>${TIPOS.map((t) => { const x = d.tipos[t.id].deptos.get(c); return html`<td>${cifra(d.capas[t.id], x)}<small>${x ? `${fmtNumber(x.libres)} de ${fmtNumber(x.todas)}` : ''}</small></td>`; })}</tr>`;
+  const suya = (c) => { const x = d.essalud?.deptos.get(c); return d.essalud ? html`<td>${x ? html`<b>${PCT(x.pct)}</b><small>${fmtNumber(x.todas - x.libres)} de ${fmtNumber(x.todas)}</small>` : 's/d'}</td>` : ''; };
+  const fila = (c) => html`<tr ${c === marcado ? html`class="cam-marcada"` : ''} data-fila="${c}"><th scope="row">${DEP_NAMES[c]}</th>${TIPOS.map((t) => { const x = d.tipos[t.id].deptos.get(c); return html`<td>${cifra(d.capas[t.id], x)}<small>${x ? `${fmtNumber(x.libres)} de ${fmtNumber(x.todas)}` : ''}</small></td>`; })}${suya(c)}</tr>`;
   return {
-    cuerpo: html`<div class="cam-corre" tabindex="0" role="region" aria-label="Camas por departamento, primero los más llenos"><table class="tb-tabla cam-tabla"><thead><tr><th scope="col">Departamento</th>${TIPOS.map((t) => html`<th scope="col">${t.nombre}<small>libres de todas</small></th>`)}</tr></thead>
+    cuerpo: html`<div class="cam-corre" tabindex="0" role="region" aria-label="Camas por departamento, primero los más llenos"><table class="tb-tabla cam-tabla"><thead><tr><th scope="col">Departamento</th>${TIPOS.map((t) => html`<th scope="col">${t.nombre}<small>libres de todas</small></th>`)}${d.essalud ? html`<th scope="col">EsSalud<small>${d.essalud.mes}: ocupadas de todas</small></th>` : ''}</tr></thead>
       <tbody>${enOrden(d.tipos.camas.deptos).map(fila)}</tbody></table></div>`,
     ...masLleno(d, 'camas'),
   };
@@ -108,12 +119,13 @@ function tabla({ d, marcado }) {
 export const secciones = (e, visibles) => ({ 'cam-zonas': porZona(e, visibles), 'cam-mapa': mapa(e), 'cam-deptos': tabla(e) });
 
 const DE = 'Hospitales del MINSA y de los gobiernos regionales; no incluye EsSalud, clínicas ni hospitales militares o policiales.';
+const lineaEsSalud = ({ essalud: e, paginaEsSalud }) => (e ? html`<p class="cam-essalud"><b>EsSalud:</b> ${ocupadasDe(e.pais)} camas ocupadas, en promedio en ${e.mes}.${paginaEsSalud ? html` ${enlace(paginaEsSalud, 'EsSalud')}.` : ''}</p>` : '');
 /** Una sola cifra para todo el país, y qué cuenta. */
 export function titular({ d, ahora }) {
   const { pais } = d.tipos.camas;
   return html`${d.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}${d.viejo ? html`<p class="tb-falta" role="status">Dato atrasado: hoy puede haber cambiado.</p>` : ''}
     <p class="cam-pais">${cifra(d.capas.camas, pais)} <span><b>de las camas de hospital del país están ocupadas</b>; ${quedan(pais)}.</span></p>
-    <p class="tb-nota">${DE} ${d.fuente ? html`${enlace(d.fuente.url, 'MINSA')}, ${hora(d.fuente.datosHasta, ahora)}.` : ''}</p>`;
+    <p class="tb-nota">${DE} ${d.fuente ? html`${enlace(d.fuente.url, 'MINSA')}, ${hora(d.fuente.datosHasta, ahora)}.` : ''}</p>${lineaEsSalud(d)}`;
 }
 
 // --- La página --------------------------------------------------------------------------------------------------------------

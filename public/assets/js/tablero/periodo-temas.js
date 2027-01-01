@@ -16,7 +16,7 @@ import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
 import { serieParaPronostico } from './pronostico-indicador.js';
 import { variacionPais } from './variacion.js';
 
-const OJO_COEN = 'Cuenta cada emergencia con reporte del COEN una vez, el día en que ocurrió. Es un mínimo: no todas tienen reporte, y los de los últimos días pueden faltar.';
+const OJO_COEN = 'Cuenta cada emergencia con reporte del COEN una vez, el día en que ocurrió.';
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
   lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo, no cuántos avisos ni cuántos lugares. El color es el del aviso de hoy.' },
