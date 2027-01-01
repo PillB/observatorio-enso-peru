@@ -120,17 +120,24 @@ def test_cada_puesto_se_junta_con_el_mayorista_de_su_variedad_y_solo_el_de_lima(
         k.tabla(tmp_path, Uso.ELEGIR)
 
 
+def _de_cada_uno(t: Tabla) -> dict[str, float]:
+    return {t.claves[c][0]: v for c, v in zip(t.clave, t.valor)}
+
+
+def _numerados(carpeta) -> None:
+    """Un solo día: en el puesto todo cuesta 5, y cada mayorista cuesta su número de orden."""
+    dia, publicado = date(2022, 1, 3), date(2022, 1, 4)
+    _archivo(carpeta / "siea-precio-ciudad.csv.gz", [(f"precio-consumidor.{par[0]}", "15", dia, 5.0, publicado) for par in k.PARES.values()])
+    _archivo(carpeta / "siea-precio-lima.csv.gz", [(f"precio-mayor.{par[1]}", "lima-mayor", dia, 1.0 + n, publicado) for n, par in enumerate(k.PARES.values())])
+
+
 def test_girado_cada_alimento_lleva_el_mayorista_de_otro_y_el_puesto_no_cambia(tmp_path):
-    dia = date(2022, 1, 3), 5.0, date(2022, 1, 4)
-    _archivo(tmp_path / "siea-precio-ciudad.csv.gz", [(f"precio-consumidor.{par[0]}", "15", *dia) for par in k.PARES.values()])
-    _archivo(tmp_path / "siea-precio-lima.csv.gz", [(f"precio-mayor.{par[1]}", "lima-mayor", dia[0], 1.0 + n, dia[2]) for n, par in enumerate(k.PARES.values())])
-    salen = []
-    for gira in range(5):
-        t = k.tabla(tmp_path, Uso.ELEGIR, gira)
-        dice = {t.claves[c][0]: v for c, v in zip(t.clave, t.valor)}
-        assert all(v == 5 for s, v in dice.items() if s.startswith(k.CONSUMO)) and dice["precio-mayor.ajo"] == 1 + list(k.PARES).index("ajo")
-        salen.append([dice[f"precio-mayor.{a}"] for a in CINCO])
-    assert salen[0] == [1, 2, 3, 4, 5] and all(len(set(de_uno)) == 5 for de_uno in zip(*salen))
+    _numerados(tmp_path)
+    salen = [_de_cada_uno(k.tabla(tmp_path, Uso.ELEGIR, gira)) for gira in range(5)]
+    lleva = np.array([[dice[f"precio-mayor.{a}"] for a in CINCO] for dice in salen])
+    assert lleva[0].tolist() == [1, 2, 3, 4, 5]
+    assert np.sort(lleva, 0).tolist() == [[n] * 5 for n in range(1, 6)], "en cinco giros, cada alimento lleva los cinco, uno por vez"
+    assert {(dice["precio-mayor.ajo"], dice["precio-consumidor.papa"]) for dice in salen} == {(1 + list(k.PARES).index("ajo"), 5)}
 
 
 def test_una_semana_con_una_sola_visita_no_lleva_nota_pero_los_modelos_la_ven(sigue):
@@ -175,20 +182,29 @@ def test_la_brecha_es_cero_cuando_el_puesto_cobra_su_margen_de_siempre_sea_cual_
     assert np.allclose(brechas, [[0, 0], [1, 1]], atol=1e-9)
 
 
-def test_la_corrida_entera_pone_nota_deja_constancia_y_dice_cuanto_sirve_la_conexion(tmp_path, sigue, monkeypatch, capsys):
-    """Con los archivos como vienen y pocos lunes: los simples que no piden otra biblioteca, y la brecha."""
-    de_fabrica = [(f"{g}.{k.PARES[a][0]}", k.AQUI, INICIO, 1.0, INICIO) for g in (k.CONSUMO, k.MAYOR) for a in k.ENSENAN]
-    for grupo, lado, lugar in ((k.CONSUMO, 0, "15"), (k.MAYOR, 1, "lima-mayor")):
-        suyas = [f for f in [*_filas(sigue), *de_fabrica] if f[0].startswith(grupo)]
-        _archivo(tmp_path / k.ARCHIVOS[grupo], [(f"{grupo}.{k.PARES[s.split('.')[1]][lado]}", lugar, *resto) for s, _, *resto in suyas])
-    bases, todos = {n: m for n, m in k.simples().items() if n in ("ultimo", "ultimo-dia", "reciente", "epoca")}, k.modelos()
+def _como_vienen(carpeta, precios) -> None:
+    """Los dos archivos con sus nombres de verdad. Los alimentos que solo enseñan llevan una fila."""
+    otros = [(f"{g}.{a}", k.AQUI, INICIO, 1.0, INICIO) for g in k.ARCHIVOS for a in k.ENSENAN]
+    for lado, (grupo, lugar) in enumerate(((k.CONSUMO, "15"), (k.MAYOR, "lima-mayor"))):
+        suyas = (f for f in [*_filas(precios), *otros] if f[0].startswith(grupo))
+        _archivo(carpeta / k.ARCHIVOS[grupo], [(f"{grupo}.{k.PARES[s.split('.')[1]][lado]}", lugar, *resto) for s, _, *resto in suyas])
+
+
+@pytest.fixture
+def pocos(monkeypatch) -> dict:
+    """Pocos lunes, los simples que no piden otra biblioteca, y la brecha."""
+    bases, todos = {n: k.simples()[n] for n in ("ultimo", "ultimo-dia", "reciente", "epoca")}, k.modelos()
     monkeypatch.setattr(k, "simples", lambda: bases)
     monkeypatch.setattr(k, "CUATRO", tuple(bases))
-    monkeypatch.setattr(k, "modelos", lambda: {n: m for n, m in todos.items() if n.startswith("brecha")})
+    monkeypatch.setattr(k, "modelos", lambda: {n: todos[n] for n in ("brecha", "brecha" + k.SIN)})
     monkeypatch.setattr(banco, "origenes", lambda: banco.lunes_entre(date(2021, 7, 5), date(2022, 9, 26)))
+    return bases
+
+
+def test_la_corrida_entera_pone_nota_deja_constancia_y_dice_cuanto_sirve_la_conexion(tmp_path, sigue, pocos, capsys):
+    _como_vienen(tmp_path, sigue)
     assert k.main([str(tmp_path), str(tmp_path / "intentos")]) == 0
     dice, hechos = capsys.readouterr().out, banco.intentos(tmp_path / "intentos")
-    assert {f["modelo"].removesuffix(banco.CORRIGE) for f in hechos} == {*bases, "promedio-4", "brecha", "brecha" + k.SIN, "junta", "junta" + k.SIN}
+    assert {f["modelo"].removesuffix(banco.CORRIGE) for f in hechos} == {*pocos, "promedio-4", "brecha", "brecha" + k.SIN, "junta", "junta" + k.SIN}
     assert {f["origenes"] for f in hechos} == {"39"}, "los lunes de 2021 preparan el rango y no llevan nota"
-    gana = float(dice.split("sin él:\nbrecha")[1].split("%")[0])
-    assert gana > 5
+    assert float(dice.split("sin él:\nbrecha")[1].split("%")[0]) > 5
