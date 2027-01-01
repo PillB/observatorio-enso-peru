@@ -318,9 +318,19 @@ test('un pronóstico que no ganó su prueba no llega a la pantalla, y su motivo 
   assert.match(tira(papa()), /cad-abanico-80/);
 });
 
-test('un pronóstico con sus semanas ya pasadas no es lo que viene', () => {
-  assert.match(tira(papa({}, true, Date.parse('2027-01-10T12:00:00Z'))), /cad-abanico-80/);
-  assert.doesNotMatch(tira(papa({}, true, Date.parse('2027-01-20T12:00:00Z'))), /cad-abanico|cad-viene/);
+test('un pronóstico vale hasta el día antes de que cierre su última semana, hora de Lima', () => {
+  assert.match(tira(papa({}, true, Date.parse('2027-01-03T04:59:00Z'))), /cad-abanico-80/);
+  assert.doesNotMatch(tira(papa({}, true, Date.parse('2027-01-03T05:01:00Z'))), /cad-abanico|cad-viene/);
+});
+
+test('cada semana del pronóstico cae en su fecha: el del lunes sale una semana después de las toneladas, y uno de antes va sobre lo que ya pasó', () => {
+  const SEIS = ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31'];
+  const linea = (desde) => {
+    const a = papa(), [corte, ...l] = SEIS.slice(desde, desde + 5);
+    a.pronostico = { ...a.pronostico, corte, semanas: l.map((fecha) => ({ ...a.pronostico.semanas[0], fecha })) };
+    return tira(a).match(/cad-linea-p" d="([^"]+)"/)[1].match(/\d+(?= )/g).map(Number);
+  };
+  assert.deepEqual([0, 1, 2].map(linea), [[45, 55, 65, 75, 85], [55, 65, 75, 85, 95], [65, 75, 85, 95]]); // el 27 de diciembre va en 55; la tira acaba en 95
 });
 
 test('del último punto al cuadro va un hilo: suelto, el cuadro se leía como lo que viene', () => {

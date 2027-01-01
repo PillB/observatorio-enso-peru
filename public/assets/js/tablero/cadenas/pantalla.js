@@ -36,9 +36,9 @@ function primerLugar(o, cortes) {
   if (o.departamentos.some((d) => d.lugar === deLaVia)) return deLaVia;
   return falto(c) ? c.bajaron[0].lugar : '';
 }
-/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Y vence como el precio del que sale: con sus semanas ya pasadas
+/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Vale mientras le quede una semana por venir: con todas pasadas
  *  no es «lo que viene». */
-const suPronostico = ({ pronosticos }, nodo, ahora) => pronosticos.find((p) => p.nodo === nodo.id && p.publicable && !vencido({ fecha: p.corte }, nodo.maxDias, ahora)) ?? null;
+const suPronostico = ({ pronosticos }, nodo, ahora) => pronosticos.find((p) => p.nodo === nodo.id && p.publicable && p.semanas.at(-1).fecha > diaLima(ahora)) ?? null;
 /** Sus caminos y lo que tienen cortado. De un reporte vencido queda lo último que dijo, sin alarma y con su fecha: que desaparezca se lee como que se arregló. */
 function susVias({ caminos, nodos }, { nodo: abasto, departamentos }, ahora) {
   const camino = caminos.find((x) => x.nodo === abasto) ?? null, { fuente = null, maxDias } = nodos.find((n) => n.id === 'vias') ?? {}, viejo = vencido(camino, maxDias, ahora), x = cortadas(camino, departamentos);

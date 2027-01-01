@@ -298,10 +298,13 @@ def test_si_el_clima_y_el_sello_callan_un_mes_los_precios_siguen_y_lo_caducado_n
     assert len(mundo.doc()["pronosticos"]) > 9 and mundo.doc()["limites"] == [PAPA]
     for a, filas in mundo.dice.items():
         ultima = [f for f in filas if date(2026, 12, 21) <= f[2] <= date(2026, 12, 27)]
-        mundo.dice[a] = [*filas, *((s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 5) for s, lugar, dia, v, _ in ultima)]
-    mundo.marca = "enero"
-    estado, doc = mundo.corre(datetime(2027, 1, 25, 2, tzinfo=timezone.utc)), mundo.doc()
-    assert estado["documento"]["falla"] is None and (doc["datosHasta"], doc["pronosticos"], doc["limites"]) == ("2027-01-17", [], [])
+        mundo.dice[a] = [*filas, *((s, lugar, dia + n * 7 * UN_DIA, v, dia + n * 7 * UN_DIA) for n in range(2, 6) for s, lugar, dia, v, _ in ultima)]
+    salen = []
+    for dia in (24, 31):
+        mundo.marca = f"{dia} de enero"
+        assert mundo.corre(datetime(2027, 1, dia, 5, tzinfo=timezone.utc))["documento"]["falla"] is None
+        salen.append((mundo.doc()["datosHasta"], len(mundo.doc()["pronosticos"]) > 9, mundo.doc()["limites"]))
+    assert salen == [("2027-01-17", True, []), ("2027-01-24", False, [])], "el 24 de enero cerró la última semana del pronóstico"
 
 
 @pytest.mark.parametrize("falla", [ValueError("x"), RuntimeError("no converge"), ZeroDivisionError("x"), subprocess.TimeoutExpired("node", 60)])
