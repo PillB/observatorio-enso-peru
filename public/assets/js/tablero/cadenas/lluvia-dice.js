@@ -31,11 +31,10 @@ export const deMenos = ({ hay, usual }) => `${mil(Math.abs(decima(usual) - decim
 // --- Este año -------------------------------------------------------------------------------------------------------------
 
 /** Antes de la primera semana de enero hay lluvia y no hay suma. Con 400 en el título y 593 aquí, cuatro de seis lectores creyeron que la raya ya había pasado: primero va de qué año es y
- *  que no entra. */
-function antesDeSumar({ anos, ahora, r }) {
+ *  que no entra. Contra qué es mucho viene firmado, y deja de venir cuando ya no es cierto. */
+function antesDeSumar({ ahora, r }) {
   if (ahora.antes === null) return '';
-  const otros = anos.map((a) => a.antes), contra = otros.every(Number.isFinite) ? ` En los ${cuantos(anos.length)} años de arriba, esos dos meses dieron ${milimetros(Math.max(...otros))} o menos.` : '';
-  return `En noviembre y diciembre de ${ahora.ano - 1} cayeron ${milimetros(ahora.antes)} en ${r.nombre}. No entran en los ${r.umbral}, que se cuentan de ${ventana(r)}.${contra}`;
+  return `En noviembre y diciembre de ${ahora.ano - 1} cayeron ${milimetros(ahora.antes)} en ${r.nombre}. No entran en los ${r.umbral}, que se cuentan de ${ventana(r)}.${r.ahora.antes?.frase ? ` ${r.ahora.antes.frase}` : ''}`;
 }
 /** «De enero a abril» si ya terminó; si no, hasta qué día. */
 const ventanaDe = ({ r }) => (r.ahora.completa ? `De ${ventana(r)}` : `Desde ${LARGOS[r.mesesDeLluvia[0] - 1]}, hasta el ${fechaCorta(r.ahora.hasta)},`);

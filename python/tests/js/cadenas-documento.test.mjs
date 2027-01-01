@@ -611,7 +611,7 @@ test('tres casos: los meses en que se pasa el límite salen de sus grados, y no 
 });
 
 test('un precio que saltó: lo que pasó con otras verduras, al lado de un día cualquiera y por una semana', () => {
-  const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
+  const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, había bajado en 2 y había subido en 2.';
   const alza = (cambia = {}) => ({ id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', frase: FRASE, salto: { fecha: '2026-12-18', veces: 3.7 }, ahora: { fecha: '2026-12-20', veces: 3.3 },
     desde: '2026-12-19', hasta: '2026-12-26', despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 2 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2026-01-15' }, ...cambia });
   const pon = (...l) => (d) => { d.avisos = l; };

@@ -505,7 +505,23 @@
 [data-subpestana=cadenas] :is(.cas-calor, .cas-fila):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 [data-subpestana=cadenas] .cas-junto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 1.2rem; }
 [data-subpestana=cadenas] .cas-junto > div { min-width: 0; }
-[data-subpestana=cadenas] .cas-filas { margin: 0; padding: 0; list-style: none; order: 2; }
+[data-subpestana=cadenas] .cas-provincias { order: 2; }
+[data-subpestana=cadenas] .cas-cabeza { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 0.8rem; align-items: end; margin: 0 0 0.2rem; padding: 0 0.5rem 0 0.7rem; font-size: 0.78rem; line-height: 1.25; color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-cabeza :last-child { text-align: right; }
+[data-subpestana=cadenas] .cas-alta, [data-subpestana=cadenas] .cas-alta .cas-fila { cursor: default; color: var(--fg-2); }
+[data-subpestana=cadenas] .cas-alta:hover, [data-subpestana=cadenas] .cas-alta .cas-fila:hover { background: none; }
+[data-subpestana=cadenas] .cas-llave { stroke: var(--fg-2); stroke-width: 1.5; }
+[data-subpestana=cadenas]:not([data-angosta]) .cas-letras, [data-subpestana=cadenas]:not([data-angosta]) .cas-nada { display: none; }
+[data-subpestana=cadenas][data-angosta] :is(.cas-maquina, .cas-cabezas, .cas-calendario thead, .cas-calendario svg, .cas-calendario td:not(.cas-pasa, .cas-nada)) { display: none; }
+[data-subpestana=cadenas][data-angosta] .cas-calores { grid-template-columns: minmax(0, 1fr); }
+[data-subpestana=cadenas][data-angosta] .cas-calendario :is(tbody, tr, th:first-child) { display: block; width: 100%; }
+[data-subpestana=cadenas][data-angosta] .cas-calendario, [data-subpestana=cadenas][data-angosta] .cas-calendario caption { display: block; }
+[data-subpestana=cadenas][data-angosta] .cas-calendario th:first-child { border: 0; }
+[data-subpestana=cadenas][data-angosta] .cas-calendario td { display: inline-block; padding: 0 0.6rem 0.2rem 0.5rem; border: 0; }
+[data-subpestana=cadenas][data-angosta] .cas-calendario .cas-pasa::before { content: attr(data-mes) ' '; font-weight: 400; }
+[data-subpestana=cadenas][data-angosta] .cas-fila { grid-template-columns: minmax(0, 1fr); }
+[data-subpestana=cadenas][data-angosta] .cas-fila i { text-align: left; }
+[data-subpestana=cadenas] .cas-filas { margin: 0; padding: 0; list-style: none; }
 [data-subpestana=cadenas] .cas-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.5rem; align-items: center; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0.15rem 0.5rem; border: 0; border-left: 4px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 [data-subpestana=cadenas] .cas-fila:hover { background: var(--bg-sunk); }
 [data-subpestana=cadenas] .cas-fila[aria-pressed=true] { border-left-color: var(--brand); background: var(--bg-sunk); }
@@ -529,13 +545,16 @@
 [data-subpestana=cadenas] .cas-calendario { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cas-calendario caption { text-align: left; color: var(--fg-2); font-size: 0.82rem; }
 [data-subpestana=cadenas] .cas-calendario :is(th, td) { padding: 2px 1px; border-bottom: 1px solid var(--line, var(--cad-vidrio)); text-align: center; font-size: 0.82rem; vertical-align: bottom; }
-[data-subpestana=cadenas] .cas-calendario th:first-child { width: 24%; padding: 0; text-align: left; vertical-align: middle; }
+[data-subpestana=cadenas] .cas-calendario th:first-child { width: 28%; padding: 0; text-align: left; vertical-align: middle; }
+[data-subpestana=cadenas]:not([data-ancha]) .cas-calendario .cas-fila { padding-right: 0; border-left-width: 3px; padding-left: 0.3rem; }
+[data-subpestana=cadenas]:not([data-ancha]) .cas-calendario small { display: block; font-size: 0.72rem; line-height: 1.25; letter-spacing: -0.01em; }
 [data-subpestana=cadenas] .cas-puesta { background: var(--bg-sunk); }
 [data-subpestana=cadenas] .cas-calendario th small { font-weight: 400; }
 [data-subpestana=cadenas] .cas-calendario td svg { display: block; width: 100%; }
 [data-subpestana=cadenas] .cas-calendario td { color: var(--fg-2); }
 [data-subpestana=cadenas] .cas-calendario .cas-pasa { color: var(--fg); font-weight: 700; }
-[data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 19rem minmax(0, 1fr); align-items: start; }
-[data-subpestana=cadenas][data-ancha] .cas-filas { order: 0; }
+[data-subpestana=cadenas][data-ancha] .cas-calendario th:first-child { width: 24%; }
+[data-subpestana=cadenas][data-ancha] .cas-junto { grid-template-columns: 21rem minmax(0, 1fr); align-items: start; }
+[data-subpestana=cadenas][data-ancha] .cas-provincias { order: 0; }
 [data-subpestana=cadenas][data-ancha] .cas-fila { min-height: 0; }
 [data-subpestana=cadenas][data-ancha] .cas-cabezas { grid-template-columns: 24% 18% auto; }
