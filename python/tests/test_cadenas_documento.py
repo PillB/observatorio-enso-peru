@@ -448,7 +448,7 @@ def test_sin_los_valles_o_sin_sus_hectareas_falla_con_el_nombre(tmp_path):
 def test_el_nodo_del_calor_llega_hasta_la_ultima_semana_entera_y_dice_que_es_estimado(carpeta):
     assert _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"], "id", "calor")["hoy"] == {"valor": 20.0, "fecha": "2026-12-27"}
     nodo = _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["nodos"], "id", "calor")
-    assert nodo["fuente"]["institucion"].startswith("Estimación") and nodo["lugar"] == "valles-de-lima"
+    assert nodo["fuente"]["institucion"].startswith("Estimado con datos de SENAMHI") and nodo["lugar"] == "valles-de-lima"
     assert calor.hasta({LUNES: 1.0}, date(2026, 12, 26)) == {} and calor.hasta({LUNES: 1.0}, date(2026, 12, 27)) == {LUNES: 1.0}
 
 

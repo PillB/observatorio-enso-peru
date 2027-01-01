@@ -33,7 +33,7 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | **E3** · Cuánto sube el precio si llega menos | La única causa de afuera que mueve lo que llega era la lluvia dañina, y no lo mueve (−0,6 %, entre −12,2 y 10,9). Una causa así necesita una fuerza (F) de 10 o más; aquí es casi cero. Comparar sin más lo que llega con el precio mezcla las dos direcciones: cuando el precio sube, también se manda más | Una causa que quite mucho de golpe y no dependa del precio: un cierre largo de una vía con fecha de inicio y de fin |
 | **E5** · Cuánto sube el precio si se cierra una vía | Los bloqueos quitan 12 % a los orígenes de atrás, sin distinguirse de cero. En el total de Lima es todavía menos, y en los precios de Lima la prueba de la lluvia solo vería alzas de 26 % o más | Lo mismo. El corte de la Panamericana Sur es un caso, y se cuenta como caso |
 | **E6** · Cuánto sube el precio si sube el diésel | Son céntimos por kilo: ningún método los vería en precios que se mueven de a soles | Nada razonable. Queda la cuenta del costo |
-| **E8** · Cuánto menos llega por cada hectárea perdida | Solo se vería una caída de 24 % o más, y la pérdida del medio fue de 5 % de lo sembrado ([detalle](#hectáreas-perdidas-por-qué-no-alcanza)) | Hectáreas perdidas **por cultivo**, de las agencias agrarias; o una pérdida mucho mayor que las de 2019 a 2025 |
+| **E8** · Cuánto menos llega por cada hectárea perdida | Solo se vería una caída de 24 % o más, y la pérdida del medio fue de 5 % de lo sembrado ([detalle](#hectáreas-perdidas-por-qué-no-alcanza)) | Hectáreas perdidas **por cultivo y distrito**, de las agencias agrarias; o una pérdida mucho mayor que las de 2019 a 2025 |
 | **E10** · Cuánto rinde menos la papa de la costa con calor | La cosecha por departamento va de 2017 a 2025, y en ese tiempo los valles de Lima tuvieron **una** temporada con noches calientes, 2023 (+2,4 a +2,6 °C de junio a noviembre; los demás años, menos de 0,7). Lo de 2026 (+4,6) no sirve: de ahí salió la idea. Queda lo que dicen los estudios ([cultivos.md](cultivos.md)) | Cosechas por valle de 1983, 1997 y 2015, las otras tres temporadas calientes desde 1981 |
 
 ## Hectáreas perdidas: por qué no alcanza
@@ -50,8 +50,9 @@ cebolla, el tomate, la zanahoria o el limón de Lima.
 
 * **El peor mes quitó 11 %** de lo sembrado. Sumando toda una campaña, el peor caso es Lambayeque en 2022-23, 19 %; pasan de 10 % seis casos, en tres campañas.
 * **Lo que varía solo.** Sin ninguna pérdida, lo que manda un departamento en seis meses cambia cerca de 25 % de un año a otro. Con seis episodios, la caída más chica que se vería es de 24 %; con los cuatro grandes, 28 %. La pérdida del medio es de 5 %.
+* **Ni en el peor caso se vería.** Si cada hectárea perdida faltara entera en Lima, y todos los cultivos perdieran por igual, el peor mes daría una caída de 11 %: menos de la mitad de lo que se puede ver. Con la mitad de ruido se vería desde 13 %, y tampoco alcanza (Validación lo repitió y está de acuerdo).
 * **Hacen falta ocho episodios** para la palabra `efecto`, y hay seis contando los chicos.
-* **Lo que no dice.** El registro no separa cultivos: 11 % de un departamento puede ser casi toda la cosecha de uno solo. Y cuenta emergencias: lo que se pierde de a pocos por calor o plaga no está.
+* **Lo que no dice.** El 5 y el 11 % son de todo lo sembrado en el departamento, no de cada alimento: 11 % puede ser casi toda la cosecha de uno solo. Y el registro cuenta emergencias: lo que se pierde de a pocos por calor o plaga no está.
 * **«No alcanza para medirlo» no es «no importa».** Si se pierde la mitad de un valle, llega menos. Lo que no se puede es decir cuánto por cada hectárea.
 
 Se repite con `revision/e8_alcance.py`, en la carpeta del proyecto.

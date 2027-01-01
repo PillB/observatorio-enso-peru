@@ -22,6 +22,23 @@ const P = { quieto: false, ahora: AHORA };
 
 // --- Qué se cuenta --------------------------------------------------------------------------------------------------------
 
+test('una cosecha sin las fechas de sus noches no se muestra: se leerían como las de ahora', () => {
+  const sin = { ...PAPA, cosechas: PAPA.cosechas.map(({ desde, hasta, ...c }) => c) }, aMedias = { ...PAPA, cosechas: PAPA.cosechas.map(({ hasta, ...c }) => c) };
+  assert.equal(prepara(doc([aMedias]), SON), null);
+  assert.deepEqual(prepara(doc([sin, TOMATE]), SON).l.map((f) => f.id), ['tomate']); assert.equal(prepara(doc([sin]), SON), null);
+});
+
+test('la etapa va en la pregunta, y las flechas dicen a qué mes llevan', () => {
+  const pregunta = (etapa) => dice.pregunta({ nombre: 'Limón', regla: { etapa } });
+  assert.deepEqual(['cuando crece el fruto', 'floración', 'toda la campaña'].map(pregunta), ['¿Cuánto calor le conviene al limón cuando crece el fruto?', '¿Cuánto calor le conviene al limón para florecer?', '¿Cuánto calor le conviene al limón?']);
+  const h = sinMarcas(pagina(estado('papa'), P)); assert.match(h, /‹ dic feb ›/); assert.match(String(pagina(estado('papa'), P)), /aria-label="Mes anterior, dic"/);
+});
+
+test('lo que se vio en el Perú va junto al titular si es de ahora, y debajo de los meses si es de una cosecha', () => {
+  const vio = 'Aquí no rindió menos.', lee = (id, r) => String(pagina(estado(id, {}, [{ ...r, enElPeru: vio }]), P)).split('<div class="cha-maquina">').map((x) => x.includes(vio));
+  assert.deepEqual([lee('tomate', TOMATE), lee('papa', PAPA)], [[true, false], [false, true]]);
+});
+
 test('van los alimentos con un límite que se mira cada semana; sin ninguno, la vista no se ofrece', () => {
   assert.deepEqual(prepara(doc(), SON).l.map((f) => f.id), ['papa', 'tomate']);
   assert.equal(prepara(doc([regla('tomate', 2, [], { unidad: 'días', variable: 'días bajo el agua' })]), SON), null);
@@ -68,9 +85,9 @@ test('entre un mes y otro el dibujo va por el medio, y la escala del termómetro
 
 const titulo = (id, k, limites) => { const f = suyo(id, limites), m = f.momentos[k ?? 0]; return `${dice.titular(f, m).join(': ')}. ${dice.segunda(f, m, HOY)} ${dice.gris(f, m, HOY)}`.replaceAll('\u00a0', ' '); };
 test('de un cultivo de ahora: cuánto hace, cuánto aguanta, en cuántas provincias y en cuántas pasa cada año', () => {
-  assert.equal(titulo('tomate'), 'Más calor del que le conviene: 29 °C de promedio en Chiclayo, Lambayeque, que no suele pasarlo; le conviene hasta 25 °C. En 3 de 4 provincias hace más calor del que le conviene; en un año normal, en 1. Cuajan menos flores.');
+  assert.equal(titulo('tomate'), 'Más calor del que le conviene: 29 °C de promedio en Chiclayo, Lambayeque, donde lo usual es 22 °C; le conviene hasta 25 °C. En 3 de 4 provincias hace más calor del que le conviene; en un año normal, en 1. Cuajan menos flores.');
   const uno = regla('tomate', 25, [sitio('1502', 'Barranca', 27, 20, 25), sitio('1401', 'Chiclayo', 29, 22, 25)]);
-  assert.match(titulo('tomate', 0, [uno]), /En las 2 provincias hace más calor del que le conviene; en un año normal, en ninguna\./); assert.doesNotMatch(titulo('tomate', 0, [uno]), /suele pasarlo/); // ninguna lo pasa cada año: no hay con quién confundirla
+  assert.match(titulo('tomate', 0, [uno]), /En las 2 provincias hace más calor del que le conviene; en un año normal, en ninguna\./); assert.doesNotMatch(titulo('tomate', 0, [uno]), /donde lo usual/); // ninguna lo pasa cada año: no hay con quién confundirla
 });
 
 test('la papa dice qué papa es y cuánto rinde según estudios, por hectárea y como rango', () => {
@@ -107,7 +124,7 @@ test('sin cultivo en esa etapa no se dice que esté dentro de lo que le conviene
 });
 
 test('cada lugar dice su región una vez, y Lima dice cuál', () => {
-  assert.deepEqual([{ nombre: 'Barranca', zona: 'Lima' }, { nombre: 'Ica', zona: 'Ica' }, { nombre: 'Lima', zona: 'Lima' }, { nombre: 'Casma', zona: '' }].map(dice.conZona), ['Barranca, región Lima', 'Ica', 'la provincia de Lima', 'Casma']);
+  assert.deepEqual([{ nombre: 'Barranca', zona: 'Lima' }, { nombre: 'Ica', zona: 'Ica' }, { nombre: 'Lima', zona: 'Lima' }, { nombre: 'Casma', zona: '' }].map(dice.conZona), ['Barranca, región Lima', 'la provincia de Ica', 'la provincia de Lima', 'Casma']);
   assert.deepEqual([{ limite: 15, unidad: '°C', variable: 'minima' }, { limite: 2, unidad: 'días', variable: 'días bajo el agua' }, { limite: null, unidad: '°C', variable: 'media' }].map((r) => dice.suLimite(r).replace('\u00a0', ' ')), ['15 °C de noche', '2 días bajo el agua', '']);
 });
 
@@ -162,7 +179,7 @@ test('las 26 semanas: la línea se corta donde no se pudo leer, la escala es de 
   const r = regla('tomate', 25, [con(sitio('1502', 'Barranca', 26, 20, 25), [24, null, 25.9, 26], [20, 20, 20, 20]), con(sitio('1401', 'Chiclayo', 29, 22, 25), [25.5, 27, 28, 29], [21, 21, 22, 22])], { semanas26: d }), f = suyo('tomate', [r]);
   const h = String(vistas.historia(f, '1502')), y = (q) => (60 * (1 - (q - 19.5) / 10)).toFixed(1); // de 20 a 29, con medio grado de aire
   assert.match(h, new RegExp(`class="cad-linea" d="M12\\.50 ${y(24)}M62\\.50 ${y(25.9)}L87\\.50 ${y(26)}"`));
-  assert.match(h, /class="cha-limite" x1="0" x2="100%" y1="45\.00%"/);
+  assert.match(h, /class="cha-limite cha-l-tira" x1="0" x2="100%" y1="45\.00%"/);
   assert.match(h, /del 6 dic al 27 dic: 2 de 4 semanas con más calor del que le conviene/); assert.match(String(vistas.historia(f, '1401')), /: 3 de 4 semanas/); // 25,5 está a menos de lo que yerra la temperatura
   assert.match(sinMarcas(vistas.semanas(f, '1502')), /13 dic s\/d 20 °C/);
   assert.doesNotMatch(h, /cha-sobre/); // el calor de antes, con el cultivo en otra etapa, no le hizo nada

@@ -29,12 +29,12 @@ function pierde({ menos, mas, alMenos }) {
 // --- Las filas ------------------------------------------------------------------------------------------------------------------
 
 /** «126 semanas seguidas» hace preguntar desde cuándo: pasado el año, se dice así. */
-const seguidas = (x) => (!x.pasa || !x.seguidas ? '' : x.seguidas > 52 ? 'más de un año' : html`${x.seguidas}<span class="cha-corto"> ${x.seguidas === 1 ? 'semana' : 'semanas seguidas'}</span>`);
+const seguidas = (x, limite) => (!x.pasa || !x.seguidas ? '' : x.seguidas > 52 ? html`más de un año<span class="cha-corto"> sobre ${grados(limite)}</span>` : html`${x.seguidas}<span class="cha-corto"> ${x.seguidas === 1 ? 'semana' : 'semanas seguidas'} sobre ${grados(limite)}</span>`);
 const estado = (x, puesto) => `cha-fila${x.vivo ? '' : ' cha-sin'}${x.lugar === puesto ? ' cha-puesta' : ''}`;
-const suZona = (x) => [x.zona === x.nombre ? '' : x.zona === 'Lima' ? 'región Lima' : x.zona, x.sierra ? 'valle y sierra' : ''].filter(Boolean).join(', ');
+const suZona = (x) => [x.zona === x.nombre ? 'provincia' : x.zona === 'Lima' ? 'región Lima' : x.zona, x.sierra ? 'valle y sierra' : ''].filter(Boolean).join(', ');
 /** ``x``: las cifras del mes que se lee. ``d``: el dibujo, que entre dos meses va por el medio. */
 function fila(f, x, d, puesto, en) {
-  const con = Boolean(f.regla.pierde), dos = con ? html`<span class="cha-rinde">${x.vivo && x.pasa ? pierde(d) : html`<span></span>`}<i>${x.vivo ? enLaHectarea(x, f.regla.limite) : ''}</i></span>` : html`<span class="cha-seguidas">${seguidas(x)}</span>`; // en una pantalla ancha lo dice la cabeza de la columna
+  const con = Boolean(f.regla.pierde), dos = con ? html`<span class="cha-rinde">${x.vivo && x.pasa ? pierde(d) : html`<span></span>`}<i>${x.vivo ? enLaHectarea(x, f.regla.limite) : ''}</i></span>` : html`<span class="cha-seguidas">${seguidas(x, f.regla.limite)}</span>`; // en una pantalla ancha lo dice la cabeza de la columna
   return html`<li><button type="button" class="${estado(x, puesto)}" data-lugar="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${oculto(filaEnVoz(x, f.regla))}<span class="cha-nombre" aria-hidden="true"><b>${x.nombre}</b> <small>${suZona(x)}</small></span><span class="cha-grados" aria-hidden="true">${grados(x.valor)}</span>${termometro(d, f.regla, en)}<span class="cha-dos" aria-hidden="true">${dos}</span></button></li>`;
 }
 /** Los grados redondos del termómetro, lejos de la raya del límite y de la columna de al lado para no pisar sus letreros. */
@@ -46,14 +46,14 @@ function marcas([lo, hi], limite) {
 /** ``m``: el mes que se lee; ``dibujo``: los lugares como van en el dibujo; ``puesto``: el que se mira. */
 export function filas(f, m, dibujo, puesto) {
   const [lo, hi] = f.termometro, en = (v) => (100 * (v - lo)) / (hi - lo), { limite, pierde: con, etapa } = f.regla;
-  return html`<div class="cha-filas${con ? ' cha-con-cosecha' : ''}"><div class="cha-cabeza" aria-hidden="true"><svg class="cha-eje">${marcas(f.termometro, limite).map((v) => html`<text x="${pct(en(v))}" y="13">${v}°</text>`)}<text class="cha-eje-limite" x="${pct(en(limite))}" y="13">le conviene hasta ${grados(limite)}</text></svg><span>${con ? html`<b>La hectárea rinde menos</b>, según estudios` : html`<b>Semanas seguidas</b>`}</span></div>
+  return html`<div class="cha-filas${con ? ' cha-con-cosecha' : ''}"><div class="cha-cabeza" aria-hidden="true"><svg class="cha-eje">${marcas(f.termometro, limite).map((v) => html`<text x="${pct(en(v))}" y="13">${v}°</text>`)}<text class="cha-eje-limite" x="${pct(en(limite))}" y="13">le conviene hasta ${grados(limite)}</text></svg><span>${con ? html`<b>La hectárea rinde menos</b>, según estudios` : html`<b>Semanas seguidas</b> sobre ${grados(limite)}`}</span></div>
     <ul aria-label="Provincias, de la que más se pasa de lo que le conviene a la que menos. ${etapa}">${m.sitios.map((x, k) => fila(f, x, dibujo[k], puesto, en))}</ul></div>`;
 }
 /** Cada color se nombra si está: el claro, donde hay cultivo y lo usual pasa del límite lo bastante para verse. */
 const SE_VE = 0.5;
 export function clave(f, { sitios }) {
   const { limite, pierde: con } = f.regla, vivos = sitios.filter((x) => x.vivo), hay = (texto, clase, si) => (si ? html`<span data-desde="2"><i class="${clase}"></i>${texto}</span>` : '');
-  return html`<p class="cad-clave" data-desde="1"><span><i class="cha-c-sobre"></i>más de lo que le conviene</span>${hay('lo pasa también en un año normal', 'cha-c-cada', vivos.some((x) => x.valor > limite && x.usual >= limite + SE_VE))}${hay('lo usual en esas semanas', 'cha-c-usual', true)}${hay('lo que rinde de menos, según estudios', 'cha-c-menos', con && vivos.some((x) => x.pasa))}${hay('puede llegar hasta aquí', 'cha-c-hasta', con && vivos.some((x) => x.pasa))}${vivos.length < sitios.length ? html`<span data-desde="2">En gris claro, casi no hay cultivo en esa etapa.</span>` : ''}</p>`;
+  return html`<p class="cad-clave" data-desde="1"><span>${CALOR} <i class="cha-c-sobre"></i>más de lo que le conviene</span>${hay('lo pasa también en un año normal', 'cha-c-cada', vivos.some((x) => x.valor > limite && x.usual >= limite + SE_VE))}${hay('lo usual en esas semanas', 'cha-c-usual', true)}${hay('lo que rinde de menos, según estudios', 'cha-c-menos', con && vivos.some((x) => x.pasa))}${hay('puede llegar hasta aquí', 'cha-c-hasta', con && vivos.some((x) => x.pasa))}${vivos.length < sitios.length ? html`<span data-desde="2">En gris claro, casi no hay cultivo en esa etapa.</span>` : ''}</p>`;
 }
 
 // --- Los meses de la cosecha ------------------------------------------------------------------------------------------------------
@@ -83,7 +83,7 @@ export function historia({ regla }, lugar) {
   if (!d?.length || !x?.serie) return '';
   const y = escala(regla), en = (q) => pct((100 * y(q)) / TIRA), pasa = x.serie.filter((q) => q !== null && sePasa(q, limite)).length;
   return html`<div class="cha-historia"><p class="cad-rotulo" data-desde="1"><b>${x.nombre}, ${d.length} semanas</b><small>${grados(x.valor)} en las cuatro al ${fechaCorta(d.at(-1))}; suele ser ${grados(x.usual)}. <span data-desde="2">En gris, lo usual.</span></small></p>
-    <div class="cha-tira"><svg class="cad-tira" role="img" aria-label="${x.nombre}, del ${fechaCorta(d[0])} al ${fechaCorta(d.at(-1))}: ${pasa} de ${d.length} semanas con más calor del que le conviene. Está en la tabla de semanas, más abajo."><svg viewBox="0 0 100 ${TIRA}" width="100%" height="100%" preserveAspectRatio="none"><path class="cad-usual cha-suele" d="${linea(x.usuales, y)}"/><path class="cad-linea" d="${linea(x.serie, y)}"/></svg><line class="cha-limite" x1="0" x2="100%" y1="${en(limite)}" y2="${en(limite)}"/><text class="cha-aguanta" x="0" y="${en(limite)}" dy="-4">le conviene hasta ${grados(limite)}</text><circle class="cad-punto" cx="${pct((100 * (d.length - 0.5)) / d.length)}" cy="${en(x.valor)}" r="4.5"/></svg>${ejeDeMeses(d)}</div></div>`;
+    <div class="cha-tira"><svg class="cad-tira" role="img" aria-label="${x.nombre}, del ${fechaCorta(d[0])} al ${fechaCorta(d.at(-1))}: ${pasa} de ${d.length} semanas con más calor del que le conviene. Está en la tabla de semanas, más abajo."><svg viewBox="0 0 100 ${TIRA}" width="100%" height="100%" preserveAspectRatio="none"><path class="cad-usual cha-suele" d="${linea(x.usuales, y)}"/><path class="cad-linea" d="${linea(x.serie, y)}"/></svg><line class="cha-limite cha-l-tira" x1="0" x2="100%" y1="${en(limite)}" y2="${en(limite)}"/><text class="cha-aguanta" x="0" y="${en(limite)}" dy="-4">le conviene hasta ${grados(limite)}</text><circle class="cad-punto" cx="${pct((100 * (d.length - 0.5)) / d.length)}" cy="${en(x.valor)}" r="4.5"/></svg>${ejeDeMeses(d)}</div></div>`;
 }
 /** Las mismas semanas, en números. */
 export function semanas({ regla }, lugar) {

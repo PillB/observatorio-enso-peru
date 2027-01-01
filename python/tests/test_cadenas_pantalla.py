@@ -53,6 +53,7 @@ def test_con_los_archivos_fijos_sale_la_cosecha_que_se_sello_antes(carpeta):
     """La cosecha de enero de 2027 se escribió y selló el 1 de enero, antes de este programa: 30 % menos en los tres valles juntos, con noches de 19,3 contra 13,8."""
     enero = [c for c in _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["cosechas"] if c["cosecha"] == "2027-01" and c["lugar"] in ("1502", "1505", "1506")]
     assert [sum(c[k] for c in enero) / 3 for k in ("valor", "usual", "pct")] == pytest.approx([19.3, 13.8, -30.4], abs=0.11)
+    assert {(c["siembra"], c["desde"], c["hasta"]) for c in enero} == {("2026-08", "2026-09-07", "2026-10-11")}, "sembrada en agosto: esas noches ya pasaron, no son las de hoy"
 
 
 def test_salen_todas_las_reglas_y_el_nodo_del_calor_sin_una_semana_en_blanco(carpeta):

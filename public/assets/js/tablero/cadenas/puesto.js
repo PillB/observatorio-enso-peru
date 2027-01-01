@@ -3,7 +3,7 @@
 import { html } from '../../lib/dom.js';
 import { fechaCorta, rangoDeDias } from '../tiempo.js';
 import { vencido } from './origen-caminos.js';
-import { loUsual } from './origen-dice.js';
+import { loUsual, rango } from './origen-dice.js';
 import { viene } from './origen-semanas.js';
 import { fuente } from './origen-vistas.js';
 import { cuando, enPromedio, enVoz, losAnosDe, pregunta, segunda, titular } from './puesto-dice.js';
@@ -47,8 +47,8 @@ export function pagina(e, { cabe, fila, grueso, quieto, ahora = Date.now() }) {
   const p = e.puesto, a = elegido(e), m = momento(e), viejo = vencido(a.r, a.nodo.maxDias, ahora), prom = enPromedio(p.enlaces);
   return html`<section class="tb-panel cad-panel pue-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${m.i ? rangoDeDias({ desde: a.desde, hasta: m.fecha }) : fechaCorta(m.fecha)}${viejo ? html` <span class="cad-hace">hace ${Math.floor((ahora - Date.parse(`${a.r.fecha}T05:00:00Z`)) / DIA)} días</span>` : ''}</p>${dice(a, m, viejo)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, m)}</p>
     ${clave(p, m.viene)}${filas(p, m, escala(p, { cabe, fila, grueso }))}
-    <div class="pue-pie">${botones(e, m, quieto)}${lineas(a, m)}</div>${viene({ ...a, precio: a.nodo, veces: VECES })}</section>
-  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad. ${prom}</p>${visitas(a)}</details>
+    <div class="pue-pie">${botones(e, m, quieto)}${lineas(a, m)}</div>${viene({ ...a, precio: a.nodo })}</section>
+  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad. ${prom} ${m.viene ? rango(VECES) : ''}</p>${visitas(a)}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Precios en los mercados de Lima, hasta el ${fechaCorta(a.hasta)}.</p>`;
 }
 

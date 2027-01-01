@@ -71,7 +71,7 @@ def _ahora(a: lim.Ahora, nombre: str, historia: tuple[list, list]) -> dict:
 
 
 def _cosecha(c: lim.Cosecha, nombre: str) -> dict:
-    return {"lugar": c.lugar, "nombre": nombre, "siembra": c.siembra, "cosecha": c.cosecha, "parte": c.parte_pct, "valor": c.valor, "usual": c.usual, "sobre": c.sobre,
+    return {"lugar": c.lugar, "nombre": nombre, "siembra": c.siembra, "cosecha": c.cosecha, "desde": c.vista_desde, "hasta": c.vista_hasta, "parte": c.parte_pct, "valor": c.valor, "usual": c.usual, "sobre": c.sobre,
             "completa": c.completa, "pct": c.pierde_pct, "menos": c.pierde_menos, "mas": c.pierde_mas, "alMenos": c.al_menos}
 
 
