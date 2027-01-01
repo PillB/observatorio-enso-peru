@@ -9,12 +9,13 @@ Manda el sorteo: feriados falsos puestos en semanas libres. Remuestrear los caso
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Iterator, Mapping, NamedTuple, Optional, Sequence
+from typing import Mapping, NamedTuple, Optional, Sequence
 
 import numpy as np
 
-from .efectos import Rango
-from .efectos_panel import Calendario, normal, porcentaje
+from .efectos import Hallazgo, Prueba, Rango
+from .efectos_lp import episodios
+from .efectos_panel import Calendario, calendario, normal, porcentaje
 from .pronostico_panel import lunes_de, semana_de
 
 #: (mes, día) → (clase, desde qué año es feriado en todo el país). Los de siempre llevan 0; los otros, el año de su ley: 31381, 31530, 31822 y 31788.
@@ -62,30 +63,41 @@ class Semanas(NamedTuple):
     #: La clase de su primer feriado de lunes a sábado, o vacío.
     clase: list[str]
     dias: np.ndarray
-    #: Sin feriado esa semana, la anterior ni la siguiente, y fuera de la cuarentena.
+    #: Con un feriado en domingo y ninguno más. No entra en ningún lado: el domingo también es día de mercado, y pudo llegar menos.
+    domingo: np.ndarray
+    #: Sin feriado ningún día, y sin feriado de lunes a sábado en la de antes ni en la de después. Fuera de la cuarentena.
     libre: np.ndarray
     cuarentena: np.ndarray
-    #: «antes» de ser feriado, o feriado en «domingo»: la misma época sin un día de mercado perdido.
+    #: La misma época sin feriado: «antes» de su ley, o «otra Semana Santa», la fecha en que cayó otro año. Solo semanas libres.
     control: list[str]
+
+
+def _otra_semana_santa(anio: int, anios: Sequence[int]) -> list[date]:
+    """Los viernes de este año que corresponden al Viernes Santo de los otros."""
+    return [date(anio, p.month, p.day) - timedelta(days=2) for p in (pascua(otro) for otro in anios if otro != anio)]
+
+
+def _controles(primera: int, libre: np.ndarray) -> list[str]:
+    anios, sale = range(lunes_de(primera).year, lunes_de(primera + len(libre) - 1).year + 1), [""] * len(libre)
+    fechas = [*((d, "antes") for a in anios for d in todavia_no(a) if d.weekday() != DOMINGO), *((d, "otra Semana Santa") for a in anios for d in _otra_semana_santa(a, anios))]
+    for s, que in ((semana_de(d) - primera, que) for d, que in fechas):
+        if s in range(len(libre)) and libre[s]:
+            sale[s] = que
+    return sale
 
 
 def semanas(primera: int, cuantas: int) -> Semanas:
     """Mira también la semana de antes y la de después de la muestra: si traen feriado, la del borde no es libre."""
-    anios = range(lunes_de(primera - 1).year, lunes_de(primera + cuantas + 1).year + 1)
-    clase, dias, control = [""] * (cuantas + 2), np.zeros(cuantas + 2), [""] * (cuantas + 2)
-
-    def en(fechas: Mapping[date, str], domingos: bool) -> Iterator[tuple[int, str]]:
-        return ((semana_de(d) - primera + 1, c) for d, c in sorted(fechas.items()) if (d.weekday() == DOMINGO) == domingos and 0 <= semana_de(d) - primera + 1 < cuantas + 2)
-    for a in anios:
-        for s, c in en(feriados(a), False):
-            clase[s], dias[s] = clase[s] or c, dias[s] + 1
-    for a in anios:
-        for que, fechas, domingos in (("antes", todavia_no(a), False), ("domingo", feriados(a), True)):
-            for s, _ in en(fechas, domingos):
-                control[s] = control[s] or ("" if clase[s] else que)
-    jueves = [lunes_de(primera + s) + timedelta(days=3) for s in range(cuantas)]
-    cuarentena, hay = np.array([CUARENTENA[0] <= d <= CUARENTENA[1] for d in jueves]), dias > 0
-    return Semanas(clase[1:-1], dias[1:-1], ~(hay[:-2] | hay[1:-1] | hay[2:]) & ~cuarentena, cuarentena, control[1:-1])
+    anios, largo = range(lunes_de(primera - 1).year, lunes_de(primera + cuantas + 1).year + 1), cuantas + 2
+    clase, dias, domingo = [""] * largo, np.zeros(largo), np.zeros(largo, bool)
+    for s, es_domingo, c in ((semana_de(d) - primera + 1, d.weekday() == DOMINGO, c) for a in anios for d, c in sorted(feriados(a).items())):
+        if s in range(largo):
+            domingo[s] |= es_domingo
+            dias[s] += not es_domingo
+            clase[s] = clase[s] or c * (not es_domingo)
+    hay, cuarentena = dias > 0, np.array([CUARENTENA[0] <= lunes_de(primera + s) + timedelta(days=3) <= CUARENTENA[1] for s in range(cuantas)])
+    libre = ~(hay[:-2] | hay[1:-1] | hay[2:] | domingo[1:-1] | cuarentena)
+    return Semanas(clase[1:-1], dias[1:-1], domingo[1:-1] & ~hay[1:-1], libre, cuarentena, _controles(primera, libre))
 
 
 # --- La cuenta -------------------------------------------------------------------------------------------------------------
@@ -139,10 +151,10 @@ def calendario_falso(libre: np.ndarray, rng: np.random.Generator, cuantos: int =
     return con_vara(puestos, quedan)
 
 
-def sorteo(llega: np.ndarray, libre: np.ndarray, semilla: int, veces: int) -> np.ndarray:
+def sorteo(llega: np.ndarray, libre: np.ndarray, semilla: int, veces: int, cuantos: int = FALSOS) -> np.ndarray:
     """La cifra con cada calendario falso: lo que sale cuando no hay nada."""
     rng = np.random.default_rng(semilla)
-    return np.array([cifra(cambios(llega, calendario_falso(libre, rng))) for _ in range(veces)])
+    return np.array([cifra(cambios(llega, calendario_falso(libre, rng, cuantos))) for _ in range(veces)])
 
 
 def remuestreo(de_cada: np.ndarray, semilla: int, veces: int = 2000) -> np.ndarray:
@@ -161,3 +173,86 @@ def rango(valor: float, falsos: np.ndarray, otra_vez: np.ndarray) -> Rango:
 def p_valor(valor: float, falsos: np.ndarray) -> float:
     centro = falsos.mean()
     return float((1 + (np.abs(falsos - centro) >= abs(valor - centro)).sum()) / (1 + len(falsos)))
+
+
+# --- Las pruebas -----------------------------------------------------------------------------------------------------------
+
+SORTEOS, SORTEOS_CONTROL = 9999, 1999
+#: Lo que no debe moverse tiene que quedar en menos de esta parte del efecto.
+TERCIO = 1 / 3
+PARO = date(2022, 11, 28), date(2023, 2, 28)
+
+
+class Medido(NamedTuple):
+    """``hallazgo``, con la misma forma que los demás, y lo que se publica al lado sin llamarlo probado."""
+
+    hallazgo: Hallazgo
+    #: «semana de antes», «semana de después», «las tres juntas», «un día», «dos días», cada clase, cada alimento → %.
+    al_lado: dict[str, float]
+
+
+def _sin_cada_uno(de_cada: np.ndarray, clases: Sequence[str], anios: np.ndarray, alimentos: Sequence[str]) -> dict[str, float]:
+    clase = np.array(clases)
+    return {**{f"sin {c}": cifra(de_cada[clase != c]) for c in sorted(set(clases))}, **{f"sin {a}": cifra(de_cada[anios != a]) for a in np.unique(anios)},
+            **{f"sin {a}": cifra(np.delete(de_cada, j, 1)) for j, a in enumerate(alimentos)}}
+
+
+def _al_lado(llega: np.ndarray, varas: Mapping[int, Vara], x: Semanas, alimentos: Sequence[str]) -> dict[str, float]:
+    de_cada, dias, clase = cambios(llega, varas), x.dias[[*varas]], np.array([x.clase[s] for s in varas])
+    antes, despues = (cifra(cambios(llega, varas, k)) for k in (-1, 1))
+    return {"semana de antes": antes, "semana de después": despues, "las tres juntas": antes + cifra(de_cada) + despues, "un día": cifra(de_cada[dias == 1]), "dos días": cifra(de_cada[dias > 1]),
+            **{c: cifra(de_cada[clase == c]) for c in sorted(set(clase.tolist()))}, **{a: float(de_cada[:, j].mean()) for j, a in enumerate(alimentos)}}
+
+
+def _varas(x: Semanas) -> tuple[dict[int, Vara], dict[int, Vara]]:
+    """Las de los feriados, sin la cuarentena, y las de las semanas de control."""
+    de_feriado, de_control = np.flatnonzero((x.dias > 0) & ~x.cuarentena), np.flatnonzero(np.array(x.control) != "")
+    return con_vara(de_feriado.tolist(), x.libre), con_vara(de_control.tolist(), x.libre)
+
+
+def _sin_el_paro(de_cada: np.ndarray, lunes: Sequence[date]) -> float:
+    return cifra(de_cada[[not PARO[0] <= d <= PARO[1] for d in lunes]])
+
+
+def _dentro(valor: float, r: Rango) -> bool:
+    return r.li95 <= valor <= r.ls95
+
+
+def mide(llega: np.ndarray, primera: int, alimentos: Sequence[str], veces: int = SORTEOS) -> Medido:
+    """``llega``: (semana, alimento), en toneladas, desde la semana ``primera``."""
+    x, c = semanas(primera, len(llega)), calendario(primera, len(llega))
+    varas, de_control_ = _varas(x)
+    de_cada, falsos, de_control = cambios(llega, varas), sorteo(llega, x.libre, 1, veces), cambios(llega, de_control_)
+    valor = cifra(de_cada)
+    sale, control = rango(valor, falsos, remuestreo(de_cada, 1)), cifra(de_control)
+    r_control = rango(control, sorteo(llega, x.libre, 2, min(veces, SORTEOS_CONTROL), len(de_control)), remuestreo(de_control, 2))
+    torcida, mes = antes_contra_despues(llega, varas), contra_el_mes(llega, x, c, [*varas])
+    sin = _sin_cada_uno(de_cada, [x.clase[s] for s in varas], c.anio[[*varas]], alimentos)
+    sin_paro = _sin_el_paro(de_cada, [lunes_de(primera + s) for s in varas])
+    casos, p = len(episodios(np.isin(np.arange(len(llega)), [*varas]))), p_valor(valor, falsos)
+    hechas = (
+        Prueba("E1", f"{casos} feriados separados por 4 semanas o más", casos >= 8),
+        Prueba("E2", f"las semanas libres de antes contra las de después: {torcida:.1f} %", abs(torcida) < TERCIO * abs(valor)),
+        Prueba("E3", f"la misma época sin feriado, {len(de_control)} semanas: {control:.1f} % ({r_control.li95:.1f} a {r_control.ls95:.1f})", abs(control) < TERCIO * abs(valor) and not _dentro(valor, r_control)),
+        Prueba("E4", f"{len(falsos)} calendarios falsos dan algo así {100 * p:.2f} de cada 100 veces", 2 * p < 0.05),
+        Prueba("E5", f"sin cada clase de feriado, cada año y cada alimento queda entre {min(sin.values()):.1f} y {max(sin.values()):.1f}", all(v * valor > 0 for v in sin.values())),
+        Prueba("E6", f"contra lo normal del mes: {mes:.1f} %", _dentro(mes, sale)),
+        Prueba("E7", f"sin el paro de noviembre de 2022 a febrero de 2023: {sin_paro:.1f} %", _dentro(sin_paro, sale)))
+    punto = {k: Rango(*[cifra(cambios(llega, varas, k))] * 5) for k in (-1, 1)}
+    return Medido(Hallazgo(sale, {**punto, 0: sale}, Rango(*[torcida] * 5), float("nan"), p, hechas, casos, sin, {"contra lo normal del mes": Rango(*[mes] * 5)}, {"misma época sin feriado": r_control}),
+                  _al_lado(llega, varas, x, alimentos))
+
+
+# --- Navidad ---------------------------------------------------------------------------------------------------------------
+
+def navidades(llega: np.ndarray, primera: int, anios: Sequence[int]) -> dict[int, np.ndarray]:
+    """Año → % de las dos semanas libres **de antes**: las de después de 2026 ya tienen la emergencia. Por alimento y, al final, los cinco juntos en toneladas.
+    Solo las que caen de lunes a sábado. Describe una semana; no dice por qué."""
+    x, junto, sale = semanas(primera, len(llega)), np.column_stack([llega, llega.sum(1)]), {}
+    for a in anios:
+        s, antes = semana_de(date(a, 12, 25)) - primera, []
+        if date(a, 12, 25).weekday() != DOMINGO:
+            antes = [v for v in range(s - 1, max(s - LEJOS, 0) - 1, -1) if x.libre[v]][:POR_LADO]
+        if len(antes) == POR_LADO:
+            sale[a] = 100 * junto[s] / junto[antes].mean(0) - 100
+    return sale

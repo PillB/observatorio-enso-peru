@@ -1,47 +1,57 @@
 # E11 · Cuánto menos llega a Lima en la semana de un feriado
 
-**Escrito el 1 de enero de 2027, antes de cruzar un solo feriado con lo que llegó.** La pregunta es de [Métodos](metodos.md); la cuenta, de Efectos. No se abre hasta que Validación la apruebe.
+**La pregunta la escribió Métodos y la aprobó Validación** (1 de enero de 2027, 00:31 de Lima, con cuatro cambios que ya están aquí). Esta página se guardó **antes de cruzar un solo feriado con lo que llegó**.
 
 **Para qué sirve.** La Panamericana Sur se cortó en la semana de Navidad. Sin esta cifra no se puede decir cuánto de lo que faltó es por la vía y cuánto por el feriado, y cada fin de año parecerá una emergencia.
 
+**Lo que ya se sabía al escribirla:** de 42 caídas de 15 % o más, 17 empiezan en semana de feriado, y por azar serían unas 8. El signo no es una sorpresa; el tamaño no se vio. Por eso la prueba es de dos lados.
+
 ## La pregunta
 
-**Una principal:** cuánto cambia lo que llega de papa, cebolla, limón, tomate y zanahoria **la semana de un feriado** que cae de lunes a sábado, en % de lo normal de ese mes. Los cinco pesan lo mismo. Se espera que baje.
+**Una cifra:** cuánto cambia, en %, lo que llega de papa, cebolla, limón, tomate y zanahoria la semana de un feriado, contra las semanas libres de alrededor. Cada alimento pesa lo mismo, y después cada feriado.
 
-**Al lado, sin palabra propia:** la semana anterior, la siguiente, y las tres juntas. Si las tres juntas dan cerca de cero, el feriado mueve la fecha y no la cantidad.
-
-## La cuenta
-
-* **Feriados:** los 16 nacionales, cada uno desde su ley. Jueves y Viernes Santo por el calendario. Sin los «días no laborables», que son solo para el Estado. De enero de 2019 a diciembre de 2025: 69 semanas con feriado, en 34
-  episodios separados por 4 semanas. Para comparar hay 12 semanas en que la fecha todavía no era feriado, y 12 en que cayó en domingo.
-* **Lo normal** de un mes sale de sus semanas **sin** feriado, en los otros años. Si llevara las de feriado, el efecto se taparía en parte a sí mismo.
-* **Las cinco semanas a la vez** (dos antes, la del feriado, dos después). En diciembre hay tres feriados seguidos: mirando uno solo, se compararía contra semanas infladas o vacías por los otros.
-* **No hay con quién comparar en la misma semana:** un feriado es para todos. Se compara con otras semanas de ese mes y de esa campaña, y el error cuenta semanas, no alimentos: cinco alimentos que caen juntos son un solo caso.
-* **La prueba de azar no usa el calendario de otra campaña,** que cae casi en las mismas fechas. Corre el de cada campaña un número distinto de semanas, mil veces.
+| | Se decide así |
+|---|---|
+| Feriados | Los 16 nacionales, cada uno desde su ley. Sin los «días no laborables», que obligan solo al Estado |
+| Semana de feriado | La que trae uno o más **de lunes a sábado** |
+| Feriado en domingo | No entra en ningún lado, ni en la vara: el domingo también es día de mercado |
+| Semana libre | Sin feriado ningún día, y sin feriado de lunes a sábado en la de antes ni en la de después |
+| La vara | Las 2 semanas libres más cercanas de antes y las 2 de después, a 6 o menos. Si falta un lado, ese feriado no entra |
+| Años | Del 7 de enero de 2019 al 28 de diciembre de 2025, sin la cuarentena de 2020 |
+| Cuántos | 66 semanas de feriado, 59 con vara, 32 separadas por 4 semanas o más. Se vería desde cerca de 6 % |
 
 ## Las pruebas
 
 | | Qué se pide |
 |---|---|
-| E1 | 8 episodios o más, separados por 4 semanas sin feriado |
-| E2 | Dos semanas antes no pasa nada. La semana anterior no cuenta: comprar antes del feriado es parte del efecto |
-| E3 | **Las mismas fechas cuando todavía no eran feriado** (9 de diciembre y 6 de agosto hasta 2021, 23 de julio hasta 2022, 7 de junio hasta 2023) no mueven nada. Los feriados que caen en domingo, tampoco |
-| E4 | Con el calendario corrido, menos de 5 de cada 100 veces sale algo así |
-| E5 | No depende de un solo feriado ni de un solo año |
-| E6 | Igual sin la cuarentena de 2020, con doce alimentos frescos y sin descontar la campaña |
-| E8 | 2026, cerrado: lo abre Validación una sola vez |
-| E9 | Corregido por **nueve** hipótesis: las ocho de antes y esta |
+| E1 | 8 casos separados o más |
+| E2 | Las semanas libres de antes y las de después se parecen: su diferencia es menos de un tercio del efecto. La semana anterior **puede** moverse, porque un feriado se sabe de antemano |
+| E3 | La misma época sin feriado, 14 semanas, se mueve menos de un tercio, y su rango deja fuera el efecto: 7 de junio de 2019, 2021, 2022 y 2023 y 9 de diciembre de 2019, antes de sus leyes, y las 9 semanas libres en que Semana Santa cayó otro año |
+| E4 | 9 999 calendarios falsos en semanas libres. Con las dos preguntas nuevas decide «se ve»; para `efecto` tiene que pasar también contando las ocho de antes |
+| E5 | Nunca cambia de signo sin una clase de feriado, un año o un alimento |
+| E6 | Contra lo normal del mes, calculado sin semanas de feriado, sale algo dentro del rango |
+| E7 | Igual sin el paro de noviembre de 2022 a febrero de 2023 |
+| E8 | 2026, cerrado: lo abre Validación una vez. Navidad de 2026 no entra, porque es la que se quiere leer |
+
+**El rango** es el más ancho entre el sorteo y el remuestreo de casos. Manda el sorteo: varios feriados comparten vara, y remuestrear diría «hay efecto» 16 de cada 100 veces donde no hay nada.
+Cada calendario falso se queda con cerca de la mitad de los casos, así que el rango sale más ancho de lo justo.
 
 ## Lo que no alcanza a separar
 
-* **Algo que pase todos los años en esa semana y no sea el feriado.** La última semana de diciembre siempre es la última de diciembre. Lo ayudan a separar Semana Santa, que va del 28 de marzo al 18 de abril, los feriados nuevos y los que caen en domingo.
-* **Cuánto pasa un feriado a los precios.** No se pregunta aquí.
-* En esos días el mercado **sí informa**: de 59 feriados con fecha fija entre lunes y sábado no falta ninguno. Una caída no sale de un día sin informar. Esto se miró contando qué días traen dato, sin ver cuánto llegó, salvo cuántos dicen cero (de 0 a 7 de 59, según el alimento).
-* La cifra se lee sobre un mes que incluye las semanas de al lado. Si en ellas entra de más, la caída sale algo más chica: en un mercado inventado con −17, da −16,3.
+* **Fin de año.** Navidad y Año Nuevo caen siempre en las mismas semanas, y no hay una Navidad sin feriado. Si en diciembre llega más por la fiesta, la cifra se corre hasta 3 puntos. Por eso va aparte, y la principal también sin él.
+* En los feriados **el mercado sí informa**: de 59 con fecha fija entre lunes y sábado no falta el dato de ninguno. Una caída no sale de un día sin informar.
 
-## Lo que se entrega
+## Navidad de 2026: qué se dirá en cada caso
 
-1. El vínculo, con la misma forma que los demás.
-2. Para la pantalla: **qué trae una Navidad normal**, la semana del 25 de diciembre contra las semanas sin feriado a 4 o menos de distancia, el total y cada alimento, de 2019 a 2025: la del medio, la menor y la mayor. Es una descripción, no un efecto.
+Se mira después de cerrar la cifra principal, **solo contra las dos semanas libres de antes**, como las seis Navidades que cayeron de lunes a sábado: 2019, 2020, 2021, 2023, 2024 y 2025.
 
-El código y sus pruebas ya están: `python/enso/cadenas/efectos_feriados.py`. Solo se probó con mercados inventados.
+| Qué salga | Qué se dice |
+|---|---|
+| El feriado no se ve | «Lo que llegó de menos en Navidad no se le puede cargar al feriado», y que uno de menos de 6 % se nos escaparía |
+| Se ve, y 2026 cae dentro de las seis | «En la semana de Navidad suele llegar X % menos. Este año, Y %: cabe en lo de siempre» |
+| Se ve, y 2026 cae por debajo de las seis | «Este año faltó más que en cualquiera de las seis Navidades anteriores». **No se dice que sea la vía** |
+| 2026 cae por encima | «Llegó más que en las seis Navidades anteriores» |
+
+Por puro azar, 2026 quedaría por debajo de las seis 1 de cada 7 veces: la frase va siempre con «de las seis».
+
+La cuenta: `python/enso/cadenas/efectos_feriados.py`. Las fechas se compararon una por una con el programa de Métodos: los mismos 66, 59 y 32.
