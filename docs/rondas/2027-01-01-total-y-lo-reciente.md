@@ -32,9 +32,9 @@ Las tarjetas mezclaban un total, un cambio porcentual y una flecha junto al mism
 
 | Nº | Qué | Por qué se acepta |
 |---|---|---|
-| T1860 | El color de «2 meses» compara el ritmo por día con el del resto del año, y el de «1 semana», con la semana anterior: son dos preguntas distintas | La ventana dice contra qué se comparó cada uno |
-| T1861 | El botón «Desde el 1 nov» pasa a llamarse «Total» | El total de una enfermedad es el del año, y el de un corte, desde noviembre. Cada tarjeta dice desde cuándo |
-| T1862 | Con un mes o una semana elegidos, la cantidad de ese plazo se lee en la ventana y en el mapa, no en la tarjeta | La tarjeta tiene sitio para una cifra grande, y el total es la que no cambia |
-| T1863 | Las viviendas destruidas salen de la línea de la tarjeta | Llegan con retraso y están en la ventana del tema |
-| T1864 | Contar emergencias deja fuera las que no tienen reporte del COEN | Es la única cuenta nacional por día, y se dice que es un mínimo |
-| T1865 | Un río que subió tres veces cuenta una vez | Cuenta lugares, no crecidas: sumar días contaría siete veces un río alto toda la semana |
+| T1880 | El color de «2 meses» compara el ritmo por día con el del resto del año, y el de «1 semana», con la semana anterior: son dos preguntas distintas | La ventana dice contra qué se comparó cada uno |
+| T1881 | El botón «Desde el 1 nov» pasa a llamarse «Total» | El total de una enfermedad es el del año, y el de un corte, desde noviembre. Cada tarjeta dice desde cuándo |
+| T1882 | Con un mes o una semana elegidos, la cantidad de ese plazo se lee en la ventana y en el mapa, no en la tarjeta | La tarjeta tiene sitio para una cifra grande, y el total es la que no cambia |
+| T1883 | Las viviendas destruidas salen de la línea de la tarjeta | Llegan con retraso y están en la ventana del tema |
+| T1884 | Contar emergencias deja fuera las que no tienen reporte del COEN | Es la única cuenta nacional por día, y se dice que es un mínimo |
+| T1885 | Un río que subió tres veces cuenta una vez | Cuenta lugares, no crecidas: sumar días contaría siete veces un río alto toda la semana |
