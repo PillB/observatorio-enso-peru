@@ -25,14 +25,16 @@ from .pronostico_cuestiones import ARCHIVOS, pregunta
 from .pronostico_lineal import lineal
 from .pronostico_notas import Ventaja, ventaja
 from .pronostico_panel import Tabla, Uso, solo
+from .pronostico_previos import PREVIOS
 from .pronostico_prueba import gana, rangos
 from .pronostico_rango import que_corrige, que_corrige_lo_propio
+from .pronostico_red import red
 from .pronostico_var import var
 
 #: Con qué datos. El último es ``PIC`` con la lluvia de estaciones, que termina en 2025: no puede ir al examen, solo informa.
 JUEGOS = {"P": ("P", ()), "PI": ("PI", ()), "PIC": ("PIC", CAUSAS), "ESTACIONES": ("PIC", CON_ESTACIONES)}
 PROMEDIO = ("ultimo", "estacional", "ets", "arima")
-PROPIOS = {"lineal": lineal, "var": partial(var, sigue=True), "arboles": arboles}
+PROPIOS = {"lineal": lineal, "var": partial(var, sigue=True), "arboles": arboles, "red": red}
 
 
 def _series(ruta: Path) -> set[str]:
@@ -51,7 +53,7 @@ def tabla(carpeta: Path) -> Tabla:
 
 
 def modelos() -> dict[str, Modelo]:
-    return {**BASES, **CLASICOS, **{f"{n}-{j}": de(*con) for n, de in PROPIOS.items() for j, con in JUEGOS.items()}}
+    return {**BASES, **CLASICOS, **{f"{n}-{j}": de(*con) for n, de in {**PROPIOS, **PREVIOS}.items() for j, con in JUEGOS.items()}}
 
 
 # --- Correr ----------------------------------------------------------------------------------------------------------------

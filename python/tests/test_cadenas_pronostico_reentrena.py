@@ -15,7 +15,6 @@ pytest.importorskip("statsforecast")
 from test_cadenas_pronostico_sello import _escribe  # noqa: E402
 
 from enso.cadenas import documento  # noqa: E402
-from enso.cadenas import documento  # noqa: E402
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_cuestiones as cuestiones  # noqa: E402
 from enso.cadenas import pronostico_reentrena as r  # noqa: E402

@@ -154,7 +154,7 @@ def con_causas(vista: Vista, p: Pregunta, causas: Sequence[Causa]) -> None:
 
 
 @lru_cache(maxsize=None)
-def _feriados(desde: date, semanas: int) -> np.ndarray:
+def feriados_de(desde: date, semanas: int) -> np.ndarray:
     """(semana, 2): cuántos feriados trae, y si cae en ella Navidad o Año Nuevo."""
     salen, enero = np.zeros((semanas, 2)), date((desde + timedelta(days=3)).year, 1, 1)
     for dia in {f.fecha for f in feriados(max(desde, enero), desde + timedelta(weeks=semanas, days=-1)) if f.tipo == "feriado" and "PE" in f.lugares}:
@@ -166,7 +166,7 @@ def _feriados(desde: date, semanas: int) -> np.ndarray:
 
 def _del_calendario(vista: Vista, semanas: int, horizontes: Sequence[int]) -> np.ndarray:
     """(semana, horizonte, 2): los de la semana que se pronostica."""
-    todas = _feriados(lunes_de(vista.primera), semanas + max(horizontes))
+    todas = feriados_de(lunes_de(vista.primera), semanas + max(horizontes))
     return np.stack([todas[k:k + semanas] for k in horizontes], 1)
 
 

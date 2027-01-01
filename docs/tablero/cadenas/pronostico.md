@@ -94,6 +94,9 @@ Escrito el 1 de enero de 2027, **antes de poner una sola nota a un modelo** en e
 * **Un cambio antes de ver ninguna nota:** en la primera corrida `var` no contestó 14 de 130 lunes en los precios y 100 en las toneladas. Recortadas a los días que se conocen un lunes, casi la mitad de las semanas
   del limón no llega al mínimo. Ahora mira enteras las toneladas de las semanas ya terminadas, y si de la última se sabe muy poco, parte de la anterior. El `var` del puesto sigue como se firmó.
 * `var` no ve el calendario: solo admite lo que pasa cada semana. En las toneladas corre con esa desventaja, y se dice.
+* **Los que vienen entrenados** (`pronostico_previos.py`): Toto 2.0 en su versión de 313 millones, la mayor que corre sin tarjeta gráfica en un segundo, y los Chronos reciben lo mismo que `var`, los cinco alimentos juntos. Chronos
+  acepta los feriados de las semanas que vienen; Toto, no. Toto no da el 5 ni el 95 %: se completan como en una normal. TabPFN recibe los rasgos de los árboles. Versiones exactas, en `PESOS`.
+* **`tirex-2` y `timesfm-2.5` no se corren.** Como `chronos-2`, vieron series públicas de esos años y no pueden elegirse: uno de los tres basta de referencia.
 * **Cuántos pasan:** dos al examen de los precios y uno al de las toneladas. En cada pregunta, el de menos pérdida entre los que cumplen sus rangos; el segundo de los precios, el mejor de otra familia.
 
 **Lo que esperamos, para no acomodarlo después.** En los precios, poco: unos puntos menos que `ultimo-dia`, y nada claro por las causas. En las toneladas, que el calendario ayude en las semanas de feriado y

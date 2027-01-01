@@ -91,7 +91,7 @@ def _punto(vista: Vista, objetivo: tuple[str, str], sigue: bool) -> np.ndarray:
     return h.y if sigue and objetivo[0].startswith("ingreso") else h.dia
 
 
-def _series(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa], sigue: bool) -> np.ndarray:
+def series(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa], sigue: bool) -> np.ndarray:
     pares = list(p.objetivos)
     if juego != "P":
         pares += [(f"{OTRA[s.split('.')[0]]}.{s.split('.')[1]}", lugar) for s, lugar in p.objetivos]
@@ -104,7 +104,7 @@ def _series(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa], sigu
 
 
 def _var(juego: str, causas: Sequence[Causa], vista: Vista, p: Pregunta, sigue: bool = False) -> np.ndarray:
-    y = _series(vista, p, juego, causas, sigue)
+    y = series(vista, p, juego, causas, sigue)
     atraso = max(len(y) - 1 - ultimo_dato(historia_de(vista, *o).vista) for o in p.objetivos)
     if atraso > int(sigue):
         raise DatosNoSirven(f"el último dato es de hace {atraso + 1} semanas: este modelo parte de la semana que acaba de terminar")
