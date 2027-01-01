@@ -78,3 +78,10 @@ def test_si_la_fuente_falla_no_se_escribe_nada_y_se_dice(red, tmp_path, capsys):
     red(lambda d: httpx.Response(403, text="no"))
     assert t.main(["--archivo", str(tmp_path / "leido.csv")]) == 1
     assert not (tmp_path / "leido.csv").exists() and "EMMSA no dio su consulta" in capsys.readouterr().err
+
+
+def test_el_robot_lo_anota_en_cada_ronda_antes_de_guardar_y_sin_detenerla():
+    pasos = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "cadenas-datos.yml").read_text(encoding="utf-8").split("\n      - ")
+    corre = [next((i for i, x in enumerate(pasos) if que in x), -1) for que in ("tools.cadenas_refresca --rama", "tools.cadenas_emmsa_diario --archivo", "sube-rama.sh data-cadenas")]
+    assert -1 < corre[0] < corre[1] < corre[2], "después de guardar no se sube, y antes de la ronda no hay carpeta"
+    assert "continue-on-error: true" in pasos[corre[1]] and '"$RUNNER_TEMP/cadenas/emmsa-leido.csv"' in pasos[corre[1]]

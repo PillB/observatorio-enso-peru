@@ -5,13 +5,14 @@ import json
 import math
 from datetime import date
 
-import numpy as np
 import pytest
 
-from enso.cadenas import efectos_ciudad as ciudad
-from enso.cadenas import efectos_cortes as cortes
-from enso.cadenas.efectos import Hallazgo, Prueba, Rango, se_apoya_en_uno
-from enso.cadenas.pronostico_panel import DatosNoSirven, semana_de
+np = pytest.importorskip("numpy")
+
+from enso.cadenas import efectos_ciudad as ciudad  # noqa: E402
+from enso.cadenas import efectos_cortes as cortes  # noqa: E402
+from enso.cadenas.efectos import Hallazgo, Prueba, Rango, se_apoya_en_uno  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven, semana_de  # noqa: E402
 
 CIUDADES, ALIMENTOS, SEMANAS = 16, 3, 364
 PRIMERA = semana_de(date(2019, 1, 7))
