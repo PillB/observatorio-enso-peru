@@ -23,6 +23,7 @@ from enso.boletin import DEP_NAMES
 
 from . import pronostico_banco as banco
 from . import pronostico_canasta as canasta
+from . import pronostico_canasta_ya as ya
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import SEMANA, DatosNoSirven, Tabla, Uso, Vista
 from .pronostico_sello import SE_NIEGA, SELLADO, TARDE, YA_SELLADO, _de_datos, _firme, _guarda, a_tiempo, cifra, codigo, el_que_esta, sin_empezar
@@ -113,6 +114,8 @@ def faltan(vista: Vista) -> dict[str, str]:
             salen[d] = f"su último precio es del {dia}"
         elif not np.isfinite(mirada.x[k, -1, canasta.RASGOS.index("impulso")]):
             salen[d] = "menos de cuatro de cada cinco alimentos básicos tuvieron precio en el último mes"
+        elif falta := ya.lo_que_falta(vista, d):
+            salen[d] = falta
     if len(salen) == len(canasta.pesos()):
         raise DatosNoSirven(f"ningún departamento tiene precios de ahora. De {min(salen)}: {salen[min(salen)]}")
     return salen
@@ -160,17 +163,23 @@ def a_la_pantalla(departamento: str, cambio: Optional[dict], calla: str, firma: 
             "cambio": cambio, "acierto": firma.acierto(departamento), "publicable": not motivo, **({"motivo": motivo} if motivo else {"firma": firma.quien})}
 
 
-def _basicos(respuestas: list[dict], calla: dict[str, str], firma: Firma, lunes: date) -> list[dict]:
+def _basicos(respuestas: list[dict], calla: dict[str, str], firma: Firma, vista: Vista) -> list[dict]:
     """Los 19, también el que calla: con su motivo y sin cifra."""
     dice = {r["departamento"]: next(x["cambio"] for x in r["respuestas"] if x["regla"] == r["va"]) for r in respuestas}
-    return [a_la_pantalla(d, dice.get(d), calla.get(d, ""), firma, lunes) for d in sorted({*dice, *calla})]
+    return [{**a_la_pantalla(d, dice.get(d), calla.get(d, ""), firma, vista.origen), **({} if d in calla else _lo_que_paso(vista, d))} for d in sorted({*dice, *calla})]
+
+
+def _lo_que_paso(vista: Vista, departamento: str) -> dict:
+    """Las cuatro semanas que terminan el domingo de antes del sello, que son también contra las que se compara el pronóstico."""
+    cuanto, lunes = ya.ya_cambio(vista, departamento), vista.origen
+    return {"yaCambio": {"desde": (lunes - timedelta(weeks=canasta.MES)).isoformat(), "hasta": (lunes - timedelta(days=1)).isoformat(), **cuanto}} if cuanto else {}
 
 
 def sella(carpeta: Path, lunes: date, ahora: datetime, commit: str, firma: Firma, procesos: int = 4) -> dict:
     tarde, t = a_tiempo(lunes, ahora), canasta.tabla(carpeta, Uso.PUBLICAR)
     sin_empezar(lunes, t)
     respuestas, calla = responde(t, lunes, firma, procesos)
-    pantalla = {"basicos": _basicos(respuestas, calla, firma, lunes)}
+    pantalla = {"basicos": _basicos(respuestas, calla, firma, t.vista(lunes))}
     sello = {"lunes": lunes.isoformat(), "hecho": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "tarde": tarde, "commit": commit,
              "datos": {a: _de_datos(carpeta / a) for a in canasta.ARCHIVOS}, "respuestas": respuestas, "calla": calla, "pantalla": pantalla}
     return {**sello, "huella": _firme(sello)}

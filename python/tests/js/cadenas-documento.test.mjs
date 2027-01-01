@@ -725,6 +725,15 @@ test('lo básico de un departamento: cuatro semanas desde un lunes, con su exame
   assert.doesNotThrow(con(pon({ ...examen({ mejora: 0 }), publicable: false, firma: undefined, motivo: 'bajó' }))); // sin publicarse puede no cumplir
 });
 
+test('lo que ya cambió lo básico lleva las cuatro semanas que terminan el día antes del pronóstico y entre qué cifras suele andar', () => {
+  const ya = { desde: '2026-11-23', hasta: '2026-12-20', pct: 18, usual: [-3.4, 4.5] }, pon = (x, y = {}) => (d) => { d.basicos = [{ ...PIURA, ...y, yaCambio: x }]; };
+  const mudo = { publicable: false, firma: undefined, motivo: 'su rango mide 41 puntos' };
+  for (const [x, y] of [[ya], [{ ...ya, pct: -2 }], [ya, mudo], [undefined, { ...mudo, cambio: null }]]) assert.doesNotThrow(con(pon(x, y)));
+  const malas = [null, 18, { ...ya, desde: '2026-11-16', hasta: '2026-12-13' }, { ...ya, desde: '2026-11-22' }, { ...ya, hasta: undefined }, { ...ya, pct: null }, { ...ya, usual: undefined }, { ...ya, usual: [4.5, -3.4] }, { ...ya, usual: [1] }, { ...ya, suma: 20 }];
+  for (const x of malas) falla('K17', pon(x), 'cuánto cambió ya');
+  falla('K17', pon(ya, { ...mudo, cambio: null }), 'cuánto cambió ya');
+});
+
 test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un lado del cero, el de 9', () => {
   const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En (.+), comer lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
   assert.deepEqual(dice(-2.1, 8.9), ['Piura', 'de 2 % menos a 9 % más']);
