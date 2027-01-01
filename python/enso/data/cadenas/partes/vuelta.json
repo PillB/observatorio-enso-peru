@@ -148,7 +148,7 @@
     },
     {
      "id": "anchoveta-larga",
-     "que": "La pesca de anchoveta para harina",
+     "que": "La pesca de anchoveta, casi toda para harina",
      "dice": "Con El Niño de 2014 a 2017 bajó de 4,8 millones de toneladas en 2013 a entre 2,3 y 3,6 cada año. En 2018 fueron 6,0.",
      "cifras": [
       {
@@ -223,6 +223,26 @@
      ]
     },
     {
+     "id": "hogares",
+     "que": "El ingreso de los hogares pobres que se inundaron",
+     "dice": "Según un estudio, los que se inundaron en 2017 seguían ganando menos que otros parecidos en 2019.",
+     "cifras": [],
+     "estado": "sigue",
+     "meses": 24,
+     "desde": "golpe",
+     "evento": "2017",
+     "lugar": "Norte del Perú",
+     "clase": "estudio",
+     "fuentes": [
+      {
+       "quien": "Universidad Nacional de Australia, con la Enaho de 2015 a 2019",
+       "fecha": "2025-05",
+       "url": "https://crawford.anu.edu.au/sites/default/files/2025-05/ACDE%20T%26D%20Cobian-Alvarez%20%26%20Resosudarmo%202025%2007_0.pdf",
+       "cita": "In the case of poor households, the treatment effects persist for up to three years"
+      }
+     ]
+    },
+    {
      "id": "precios",
      "que": "Los precios",
      "dice": "Según un estudio, tres años después las cosas siguen costando cerca de 4 % más de lo que costarían sin El Niño.",
@@ -248,29 +268,9 @@
      ]
     },
     {
-     "id": "hogares",
-     "que": "El ingreso de los hogares pobres que se inundaron",
-     "dice": "Según un estudio, los que se inundaron en 2017 seguían ganando menos que otros parecidos en 2019.",
-     "cifras": [],
-     "estado": "sigue",
-     "meses": 36,
-     "desde": "golpe",
-     "evento": "2017",
-     "lugar": "Norte del Perú",
-     "clase": "estudio",
-     "fuentes": [
-      {
-       "quien": "Universidad Nacional de Australia, con la Enaho de 2015 a 2019",
-       "fecha": "2025-05",
-       "url": "https://crawford.anu.edu.au/sites/default/files/2025-05/ACDE%20T%26D%20Cobian-Alvarez%20%26%20Resosudarmo%202025%2007_0.pdf",
-       "cita": "In the case of poor households, the treatment effects persist for up to three years"
-      }
-     ]
-    },
-    {
      "id": "poechos",
      "que": "El espacio del reservorio Poechos",
-     "dice": "El barro ya le quitó cerca de 60 %. De lo que entró entre 1976 y 2005, 49 % llegó con dos El Niño.",
+     "dice": "El barro ya le quitó cerca de 60 %. Del barro que entró entre 1976 y 2005, 49 % llegó con dos El Niño.",
      "cifras": [
       {
        "valor": 60,
