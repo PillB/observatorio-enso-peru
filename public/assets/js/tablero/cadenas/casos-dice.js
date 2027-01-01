@@ -14,8 +14,10 @@ function cuanto(c) {
 }
 export const menos = (c) => (pierdeAlgo(c) ? `${cuanto(c)} menos` : 'como cada año');
 const deNoche = ({ regla }) => regla.variable === 'minima';
+/** Por qué esos dos años: quien no los vivió no lo sabe. Va en el titular de la papa y en los botones de los demás. */
+const deElNino = (t) => t.replace(/ (de|en) (1983|1998)\b/g, ' $1 El Niño de $2');
 /** Cómo se llama cada caso en su botón y en la tabla. */
-export const suNombre = (f, i) => (esUsual(f.nombres[i]) ? `${deNoche(f) ? 'Noches usuales' : 'Calor usual'}` : `Como en ${f.nombres[i]}`);
+export const suNombre = (f, i) => (esUsual(f.nombres[i]) ? `${deNoche(f) ? 'Noches usuales' : 'Calor usual'}` : deElNino(`Como en ${f.nombres[i]}`));
 const como = (f, i) => `${deNoche(f) ? 'noches como las' : 'calor como el'} de ${f.nombres[i]}`, suOtro = (f) => `${deNoche(f) ? 'las' : 'el'} de ${f.nombres[2]}`;
 export const conCual = (f, i) => (esUsual(f.nombres[i]) ? `Con ${suNombre(f, i).toLowerCase()}` : `Con ${como(f, i)}`);
 
@@ -58,11 +60,11 @@ const sumaDeLima = ({ regla: { casos: { lima } } }) => (lima?.da[2] ? lima : nul
 const deSuAno = (l) => `${deMesAMes(l)} de ${l.at(-1).slice(0, 4)}`;
 /** ``null`` no es un cero: con esas noches ningún lugar pierde. */
 const enLima = (f, { meses: l, da }) => [`${conCual(f, 2).replace('noches como', 'noches tan calurosas como')}, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deSuAno(l)}, los valles de la costa dejarían de mandar `, deCada100(da[2]), `, solo por el calor. Con ${deNoche(f) ? 'las' : 'el'} de ${f.nombres[1]}, `, ...(da[1] ? [deCada100(da[1]), '.'] : ['ningún lugar', ' rendiría menos.'])];
-/** Lo que mandaron de verdad la última vez, esos valles y los demás: la frase del documento, que se renueva sola cada temporada. */
-export const laUltimaVez = (f) => sumaDeLima(f)?.paso?.frase ?? '';
+/** Lo que mandaron de verdad la última vez, esos valles y los demás, y si cayó más de lo que quita el calor: las frases del documento, que se renuevan solas cada temporada. */
+export const laUltimaVez = (f) => { const paso = sumaDeLima(f)?.paso; return [paso?.frase, paso?.calor?.frase].filter(Boolean); };
 const papa = {
   pregunta: (f, x) => (sumaDeLima(f) ? `¿Cuánta ${f.nombre.toLowerCase()} dejarían de mandar los valles de la costa ${deSuAno(sumaDeLima(f).meses)}?` : `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`),
-  titular: (f, x) => (sumaDeLima(f) ? enLima(f, sumaDeLima(f)) : rendiria(f, x)),
+  titular: (f, x) => (sumaDeLima(f) ? enLima(f, sumaDeLima(f)) : rendiria(f, x)).map(deElNino),
   gris: () => '',
   aparte: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
 };
