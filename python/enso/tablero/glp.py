@@ -2,7 +2,7 @@
 
     python -m enso.tablero.glp leer --doc senal.json              # lee la lista y pone al día el documento
     python -m enso.tablero.glp leer --doc senal.json --archivo A.csv --archivo B.csv   # lo mismo con listas ya bajadas
-    python -m enso.tablero.glp sitio --doc senal.json --salida public/tablero/glp/senal.json
+    python -m enso.tablero.glp sitio --doc senal.json --vias CARPETA --salida public/tablero/glp/senal.json
 
 Solo salen cuentas por provincia y día. Una falla de la red deja el documento anterior y anota el intento; un archivo cortado,
 con otro formato o con cuentas que no se creen esconde la señal y dice por qué. ``config/senal-glp.json`` la apaga entera.
@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Iterator, NamedTuple
 
 from . import glp_regla as regla
+from . import glp_via
 from .ext_base import LIMA, desde_iso, iso
 from .glp_cuenta import ArchivoRaro, Lector, lee
 
@@ -171,10 +172,10 @@ def inicial() -> dict:
 
 # --- La corrida de cada día ------------------------------------------------------------------------------------------
 
-def encendida(ruta: Path = INTERRUPTOR) -> bool:
-    """Solo ``true`` la enciende: si el archivo falta o no se entiende, queda apagada."""
+def encendida(ruta: Path = INTERRUPTOR, *, clave: str = "encendida") -> bool:
+    """Solo ``true`` la enciende: si el archivo falta o no se entiende, queda apagada. ``carretera``: la clave de la vía, aparte."""
     try:
-        return json.loads(ruta.read_text(encoding="utf-8")).get("encendida") is True
+        return json.loads(ruta.read_text(encoding="utf-8")).get(clave) is True
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -277,7 +278,10 @@ def leer(a: argparse.Namespace, ahora: datetime, baja: Callable) -> int:
 
 def sitio(a: argparse.Namespace) -> int:
     """El documento que se publica: el de la rama; si todavía no hay ninguno, el de la semilla; apagada, uno que no dibuja nada."""
-    _guarda(a.salida, (_abre(a.doc) or inicial()) if encendida() else _vacio("apagado"))
+    doc = (_abre(a.doc) or inicial()) if encendida() else _vacio("apagado")
+    if a.vias and doc["estado"] != "apagado" and encendida(clave="carretera"):
+        doc = doc | {"via": glp_via.lee(a.vias)}
+    _guarda(a.salida, doc)
     return 0
 
 
@@ -289,6 +293,7 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--doc", type=Path, required=True)
     lectura.add_argument("--archivo", type=Path, action="append", default=[])
     lectura.add_argument("--forzar", action="store_true", help="pide aunque la última vez dijeran que no hace menos de siete días")
+    publica.add_argument("--vias", type=Path, help="la carpeta con las tablas de data-vias-mtc; sin ella no se dice nada de la carretera")
     publica.add_argument("--salida", type=Path, required=True)
     a = p.parse_args(argv)
     if a.que == "sitio":

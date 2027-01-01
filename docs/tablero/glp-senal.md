@@ -43,6 +43,57 @@ crisis no prueba que vea la próxima.
 
 **Cuándo se revisa.** En febrero de 2027, con los registros de enero y la misma regla. Si no pasa, se apaga.
 
+## La carretera
+
+Debajo de la cuenta de los grifos hay un renglón aparte: si la Panamericana Sur figura cerrada entre los km 440 y 980, de la salida sur de
+Nasca a la entrada a Arequipa. Por ahí llega el GLP en camiones a Arequipa, Moquegua y Tacna. **No usa la lista de OSINERGMIN**, así que
+sigue saliendo cuando esa lista falta. Es un hecho de la vía: no suma ni resta nada a la cuenta de los grifos y **nunca dice que falte GLP**.
+
+Sale de las tablas de la rama `data-vias-mtc`, que ya lee el Tablero: los reportes de vías del MTC de la mañana y de la noche
+([vías](../../n8n/vias-mtc/README.md)). Al MTC no se le pide nada más. El código es `python/enso/tablero/glp_via.py`.
+
+1. **Cierre:** un tramo de la PE-1S que el MTC da por «interrumpido» y que toca esos kilómetros. «Restringido» no cuenta: hay paso.
+2. **Figura cerrada:** dos reportes seguidos dan un cierre. Con uno solo, lo dice así: «solo en el último reporte».
+3. **Deja de figurar:** dos reportes seguidos ya no lo dan. Con uno solo dice que ya no figura cerrada en el último.
+4. **Seguidos:** entre un reporte y el siguiente hay dos días o menos. Si hay más, se empieza a contar de nuevo.
+
+Una vía sin cierres no quiere decir que haya GLP. La pantalla dice «no figura cerrada», no «hay paso».
+
+### Cuándo dice «s/d»
+
+| Qué pasa | Motivo en el documento |
+|---|---|
+| No llegó la rama o falta una de sus tres tablas | `no_llego` |
+| Cambió una columna, una fecha o el nombre de un departamento | `formato` |
+| Las tablas no son de la misma corrida, o la cuenta de cierres difiere en más de dos de la del resumen del MTC | `a_medias` |
+| El último reporte da un cierre en la Panamericana Sur sin kilómetro, y ninguno en el tramo | `sin_km` |
+| El último reporte tiene más de dos días | Lo decide la pantalla, y dice de cuándo es |
+
+Nada de esto toca la cuenta de los grifos. El motivo queda en el registro de la publicación: `GLP, carretera: sin datos (…)`.
+
+### Cómo le fue
+
+**Se midió con un solo caso.** Los reportes guardados empiezan el 20 de diciembre de 2026 y solo cubren el desabastecimiento de ese mes:
+
+| | Se podía saber el |
+|---|---|
+| Carretera cerrada en dos reportes seguidos | 24 de diciembre, de día |
+| Señal de los grifos en Arequipa | 28 de diciembre |
+| Señal de los grifos en Tacna | 29 de diciembre |
+
+* El 24 de noche el MTC dio la vía como restringida y el 25 de nuevo cerrada: el aviso habría cambiado dos veces en un día.
+* No es una prueba a ciegas: al escribir la regla ya se sabía cuándo cerró la vía y cuándo faltó GLP.
+* **Cuántas falsas alarmas daría en un año no se sabe.** Por la prensa, tres cierres de 2026 no trajeron desabastecimiento: el derrumbe del 26
+  de agosto, el del 30 de noviembre y el bloqueo del 8 al 12 de diciembre, que dejaba pasar cada cuatro horas.
+* En marzo de 2026 faltó GLP por una falla del ducto de Camisea, con la vía abierta. Esta regla no ve eso.
+
+Por eso es un hecho de la vía y no un aviso de desabastecimiento.
+
+### Apagar solo la carretera
+
+Ponga `"carretera": false` en `config/senal-glp.json`. Desde esa publicación el renglón desaparece y la cuenta de los grifos queda igual. Si
+la clave falta o no es `true`, también queda apagada.
+
 ## De dónde sale
 
 De la [lista diaria de precios de GLP](https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop) que publica OSINERGMIN.
@@ -111,9 +162,10 @@ grifos. No se insiste esa noche; se pide otra vez en la siguiente.
 ## Apagarla
 
 Ponga `"encendida": false` en `config/senal-glp.json`. Desde esa publicación no se pide la lista y el bloque desaparece; el resto del
-detalle de combustible queda igual. Si el archivo falta o no se entiende, también queda apagada.
+detalle de combustible queda igual. Si el archivo falta o no se entiende, también queda apagada. Con la señal apagada tampoco sale la
+carretera.
 
-Para quitarla del todo: el flujo `glp-senal.yml`, el paso «Fetch the vehicle gas signal» de `observatory.yml`, los archivos `glp*` y
+Para quitarla del todo: el flujo `glp-senal.yml`, los pasos «Fetch the road reports for the gas signal» y «Fetch the vehicle gas signal» de `observatory.yml`, los archivos `glp*` y
 `senal-glp*`, y las menciones de `senalGlp` y `LECTURA_GLP` en `pantalla1.js`, `lecturas.js` y `publico/temas.js`.
 
 ## Si algo falla

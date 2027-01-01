@@ -19,6 +19,10 @@ from tools import tablero_mapa_ejemplo
 pytestmark = pytest.mark.browser
 
 DOC = json.loads((m.CONTRATO / "ejemplos" / "glp-senal.json").read_text(encoding="utf-8"))
+#: El mismo, con la carretera como la dio el MTC el 31 de diciembre: así se mide en todos los estilos.
+VIA = {"estado": "cerrada", "motivo": None, "reporte": {"dia": "2026-12-31", "turno": "dia"}, "desde": {"dia": "2026-12-25", "turno": "dia"}, "hasta": None,
+       "tramos": ["Atico - Ocoña"], "km": [709, 782]}
+CON_VIA = {**DOC, "via": VIA}
 #: Dos días después de los datos, a las 10 de la mañana en Lima.
 AHORA = "2026-12-31T15:00:00Z"
 #: El ejemplo inventado, que trae emergencias del MINEM, con sus días corridos a los de la señal.
@@ -31,13 +35,13 @@ CAPTURAS = Path(__file__).resolve().parents[1] / "test-results"
 
 
 def _abre(browser, sitio, senal=None, ahora=AHORA, **contexto):  # noqa: F811
-    """La página pública de combustible. ``senal``: qué responde el archivo; sin decirlo, el ejemplo del contrato."""
+    """La página pública de combustible. ``senal``: qué responde el archivo; sin decirlo, el ejemplo del contrato con la carretera."""
     ctx = browser.new_context(**{"viewport": TAMANOS["computadora"], "locale": "es-PE", **contexto})
     page = ctx.new_page()
     page.clock.install(time=ahora)
     page.route("**/api/tablero/**", lambda r: r.fulfill(headers=CABECERAS, json=EXTERNO) if r.request.url.endswith("/publico") else r.fulfill(status=401, json={"error": "Inicie sesión."}))
     page.route("**/tablero/*/*.json", documentos_publicos)
-    page.route("**/glp/senal.json", senal or (lambda r: r.fulfill(json=DOC)))
+    page.route("**/glp/senal.json", senal or (lambda r: r.fulfill(json=CON_VIA)))
     page.goto(f"{sitio}/tablero/#/publico/combustible")
     page.locator(".te-detalle").wait_for()
     return ctx, page
@@ -60,6 +64,23 @@ def test_se_ve_junto_al_combustible_y_nada_corre_de_lado(browser, sitio, tamano)
     _captura(page, tamano)
     page.locator(".tb-glp details").evaluate_all("(l) => l.forEach((d) => { d.open = true; })")
     assert page.evaluate(DE_LADO) == []
+    ctx.close()
+
+
+@pytest.mark.parametrize("via, dice", [
+    (VIA, "La Panamericana Sur figura cerrada en Atico - Ocoña, entre los km 709 y 782, desde el 25 dic 2026"),
+    ({**VIA, "estado": "abierta", "desde": None, "tramos": [], "km": None}, "La Panamericana Sur no figura cerrada entre los km 440 y 980"),
+    ({**VIA, "estado": "sin_datos", "motivo": "no_llego", "reporte": None, "desde": None, "tramos": [], "km": None}, "Carretera: s/d. No llegaron los reportes de vías del MTC"),
+], ids=["cerrada", "abierta", "sin datos"])
+@pytest.mark.parametrize("tamano", TAMANOS)
+def test_la_carretera_va_debajo_de_los_grifos_y_no_les_cambia_nada(browser, sitio, tamano, via, dice):  # noqa: F811
+    ctx, page = _abre(browser, sitio, lambda r: r.fulfill(json={**DOC, "via": via}), viewport=TAMANOS[tamano])
+    s = page.locator(".tb-glp", has_text=dice)
+    s.wait_for()
+    texto = s.inner_text()
+    assert texto.index("Posible desabastecimiento en Arequipa y Tacna") < texto.index("La carretera al sur") < texto.index(dice)
+    assert page.evaluate(DE_LADO) == []
+    _captura(page, f"{tamano}-carretera-{via['estado']}")
     ctx.close()
 
 

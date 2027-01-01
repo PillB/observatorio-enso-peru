@@ -429,8 +429,29 @@ def _glp_provincias(doc: dict) -> list[str]:
     return fallas + [f"G7 provincia repetida: {c}" for c in _repetidos([p["ubigeo"] for p in suyas])]
 
 
+#: (con motivo, con «reporte», con «desde», con «hasta», con kilómetros) de cada estado de la carretera.
+GLP_VIA = {"cerrada": (False, True, True, False, True), "un_reporte": (False, True, True, False, True), "reabriendo": (False, True, False, True, True),
+           "abierta": (False, True, False, False, False), "sin_datos": (True, False, False, False, False)}
+
+
+def _glp_via_estado(via: dict) -> list[str]:
+    trae = tuple(bool(via[k]) for k in ("motivo", "reporte", "desde", "hasta", "km"))
+    fallas = [] if trae == GLP_VIA[via["estado"]] else [f"G8 carretera «{via['estado']}» con (motivo, reporte, desde, hasta, km) = {trae}"]
+    return fallas + (["G8 carretera: nombra tramos y no dice sus kilómetros"] if via["tramos"] and not via["km"] else [])
+
+
+def _glp_via(doc: dict) -> list[str]:
+    """La carretera: cada estado con lo suyo, y ninguna fecha después del último reporte."""
+    if "via" not in doc:
+        return []
+    via, apagada = doc["via"], ["G8 apagada, y trae la carretera"] if doc["estado"] == "apagado" else []
+    cuando = [(r["dia"], r["turno"]) for r in (via["desde"], via["hasta"], via["reporte"]) if r]
+    al_reves = cuando != sorted(cuando) or (via["km"] or []) != sorted(via["km"] or [])
+    return apagada + _glp_via_estado(via) + ([f"G9 carretera: fechas {cuando} o kilómetros {via['km']} al revés"] if al_reves else [])
+
+
 def reglas_glp(doc: dict) -> list[str]:
-    fallas = _glp_estado(doc) + _glp_dias(doc)
+    fallas = _glp_estado(doc) + _glp_dias(doc) + _glp_via(doc)
     if doc["pais"] and doc["provincias"]:
         fallas += _glp_provincias(doc)
     if doc["leidoEn"] and (doc["datosHasta"] or "") > f"{_t(doc['leidoEn']).astimezone(LIMA):%Y-%m-%d}":
@@ -485,6 +506,9 @@ def _mueve(hora: str, minutos: int) -> str:
 
 
 #: (documento, daño, regla que debe fallar). Una fila por regla: si se quita la regla, su fila lo delata.
+#: La carretera como la dio el MTC el 31 de diciembre de 2026.
+VIA = {"estado": "cerrada", "motivo": None, "reporte": {"dia": "2026-12-31", "turno": "dia"}, "desde": {"dia": "2026-12-25", "turno": "dia"}, "hasta": None,
+       "tramos": ["Atico - Ocoña"], "km": [709, 782]}
 DANOS = [
     ("externo", lambda d: _buscar(d, "indicadores", id="dengue-se:20").update(fuente="otra"), "E1"),
     ("externo", lambda d: _buscar(d, "indicadores", id="vias:20").update(motivo=None), "E2"),
@@ -585,6 +609,13 @@ DANOS = [
     ("glp-senal", lambda d: d["provincias"][0].update(ruc="0"), "ESQUEMA"),
     ("glp-senal", lambda d: d["dias"][0].update(juzgadas=0), "ESQUEMA"),
     ("glp-senal", lambda d: d.pop("nota"), "ESQUEMA"),
+    ("glp-senal", lambda d: d.update(via=VIA | {"estado": "abierta"}), "G8"),  # «abierta» con sus cierres adentro
+    ("glp-senal", lambda d: d.update(via=VIA | {"motivo": "no_llego"}), "G8"),
+    ("glp-senal", lambda d: d.update(via=VIA | {"estado": "sin_datos", "motivo": "no_llego", "reporte": None, "desde": None, "km": None}), "G8"),
+    ("glp-senal", lambda d: d.update(via=VIA | {"reporte": {"dia": "2026-12-24", "turno": "noche"}}), "G9"),
+    ("glp-senal", lambda d: d.update(via=VIA | {"km": [782, 709]}), "G9"),
+    ("glp-senal", lambda d: d.update(via=VIA | {"estado": "sin gas"}), "ESQUEMA"),
+    ("glp-senal", lambda d: d.update(via=VIA | {"codigo": "VIALES-007196"}), "ESQUEMA"),
 ]
 
 

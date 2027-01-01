@@ -83,6 +83,11 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
   resto.
 - Un grifo puede callar por un feriado, una falla del registro o un cierre. Por eso se dice «posible».
 - No mira balones, gasolina ni diésel. Revisa unas 15 provincias; en las demás hay menos de 12 grifos con GLP.
+- **La carretera se midió con un solo caso**, el de diciembre de 2026, y cuántas falsas alarmas daría en un año no se sabe. Por eso dice el
+  estado de la vía y no que vaya a faltar GLP.
+- La carretera no ve un bloqueo que el MTC no ponga en su reporte: en los doce días que hay guardados no salió ninguna protesta. Tampoco ve
+  los pasos por horas entre un reporte y otro, los desvíos ni los cierres al sur del km 980, que pueden aislar a Moquegua y Tacna.
+- Que la Panamericana Sur no figure cerrada no quiere decir que haya GLP: en marzo de 2026 faltó por una falla del ducto de Camisea.
 - Cómo se calcula, de dónde sale y cómo se apaga: [glp-senal.md](glp-senal.md).
 
 ## Medicinas

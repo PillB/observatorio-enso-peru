@@ -270,7 +270,7 @@ def test_si_la_lista_lleva_dias_quieta_se_mira_si_cambio_de_nombre(hace, quieta)
 # --- El interruptor y lo que se publica ------------------------------------------------------------------------------
 
 def _args(**k):
-    return argparse.Namespace(**{"archivo": [], "forzar": False} | k)
+    return argparse.Namespace(**{"archivo": [], "forzar": False, "vias": None} | k)
 
 
 @pytest.mark.parametrize("texto", ['{"encendida": false}', '{"encendida": "true"}', "{}", "[]", "no es json", None])
