@@ -515,7 +515,8 @@
 [data-subpestana=cadenas][data-angosta] :is(.cas-maquina, .cas-cabezas, .cas-calendario thead, .cas-calendario svg, .cas-calendario td:not(.cas-pasa, .cas-nada)) { display: none; }
 [data-subpestana=cadenas][data-angosta] .cas-calores { grid-template-columns: minmax(0, 1fr); }
 [data-subpestana=cadenas][data-angosta] .cas-calendario :is(tbody, tr, th:first-child) { display: block; width: 100%; }
-[data-subpestana=cadenas][data-angosta] .cas-calendario { display: block; }
+[data-subpestana=cadenas][data-angosta] .cas-calendario, [data-subpestana=cadenas][data-angosta] .cas-calendario caption { display: block; }
+[data-subpestana=cadenas][data-angosta] .cas-calendario th:first-child { border: 0; }
 [data-subpestana=cadenas][data-angosta] .cas-calendario td { display: inline-block; padding: 0 0.6rem 0.2rem 0.5rem; border: 0; }
 [data-subpestana=cadenas][data-angosta] .cas-calendario .cas-pasa::before { content: attr(data-mes) ' '; font-weight: 400; }
 [data-subpestana=cadenas][data-angosta] .cas-fila { grid-template-columns: minmax(0, 1fr); }

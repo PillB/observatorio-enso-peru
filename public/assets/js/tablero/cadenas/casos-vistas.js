@@ -59,7 +59,7 @@ const barra = ({ menos: a, mas: b, alMenos }) => { const poco = Math.min(100, Ma
 const nombreDe = (x) => html`<span><b>${x.nombre}</b> <small>${manda(x)}</small></span>`;
 /** La barra entera es la cosecha de un año normal. */
 export const filas = (f, puesto, camino) => html`<div class="cas-provincias"><p class="cas-cabeza" data-desde="1"><span>Manda, ${losSuyos(f)}</span><span>${todoLoSembrado(f.lugares[0]).join(' ')}</span></p><ul class="cas-filas" aria-label="Provincias, de la que más cambiaría lo que llega a Lima a la que menos">${f.lugares.map((x) => (x.sierra
-    ? html`<li class="cas-fila cas-alta">${nombreDe(x)}<i>valle y sierra</i></li>`
+    ? html`<li class="cas-fila cas-alta">${nombreDe(x)}<i>costa y sierra</i></li>`
     : html`<li><button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${nombreDe(x)}<i>${menos(suyo(x, camino.k))}</i>${barra(enCamino([0, 1, 2].map((i) => suyo(x, i)), camino))}</button></li>`))}</ul></div>`;
 // --- El calendario de los otros --------------------------------------------------------------------------------------------------
 
@@ -74,11 +74,11 @@ function celda(x, mes, f, camino, { hasta, alto: todo }) {
   return html`<td class="${pasa ? 'cas-pasa' : ''}" data-mes="${mesDe(mes)}"><svg height="${n1(todo)}" aria-hidden="true"><rect class="${de} cha-cada" x="0" y="${n1(todo - cada)}" width="100%" height="${n1(cada)}"/><rect class="${de}" x="0" y="${n1(todo - h)}" width="100%" height="${n1(h - cada)}"/></svg>${cifra(da[camino.k])}${pasa ? oculto(', más de lo que le conviene') : ''}</td>`;
 }
 const DE = { minima: 'de noche', media: 'del mes', maxima: 'de día' };
-const deFila = (x, puesto) => { const dice = html`<span><b>${x.nombre}</b> <small>${manda(x)}${x.sierra ? '; valle y sierra' : ''}</small></span>`; return x.sierra ? html`<span class="cas-fila">${dice}</span>` : html`<button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${dice}</button>`; };
+const deFila = (x, puesto) => { const dice = html`<span><b>${x.nombre}</b> <small>${manda(x)}${x.sierra ? '; costa y sierra' : ''}</small></span>`; return x.sierra ? html`<span class="cas-fila">${dice}</span>` : html`<button type="button" class="cas-fila" data-sitio-caso="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${dice}</button>`; };
 /** ``alto``: los píxeles de las barras de una fila. */
 export function calendario(f, puesto, camino, alto) {
   const mide = { hasta: tope(f), alto };
-  return html`<table class="cas-calendario"><caption>Promedio ${DE[f.regla.variable]}, en °C. La barra es lo que pasa de ${grados(f.regla.limite)}. Con cada provincia va cuánto manda, ${losSuyos(f)}.</caption><thead><tr><th scope="col">Provincia</th>${f.meses.map((m) => { const mes = MES[Number(m.slice(5)) - 1]; return html`<th scope="col" aria-label="${mesDe(m)}">${mes[0]}<i class="via-largo">${mes.slice(1)}</i></th>`; })}</tr></thead><tbody>${f.lugares.map((x) => html`<tr class="${x.lugar === puesto ? 'cas-puesta' : ''}${x.sierra ? 'cas-alta' : ''}"><th scope="row">${deFila(x, puesto)}</th>${f.meses.map((m) => celda(x, m, f, camino, mide))}${!x.sierra && x.pasa[camino.k].length ? '' : html`<td class="cas-nada">${x.sierra ? 'valle y sierra' : 'ningún mes'}</td>`}</tr>`)}</tbody></table>`;
+  return html`<table class="cas-calendario"><caption>Promedio ${DE[f.regla.variable]}, en °C. La barra es lo que pasa de ${grados(f.regla.limite)}. Con cada provincia va cuánto manda, ${losSuyos(f)}.</caption><thead><tr><th scope="col">Provincia</th>${f.meses.map((m) => { const mes = MES[Number(m.slice(5)) - 1]; return html`<th scope="col" aria-label="${mesDe(m)}">${mes[0]}<i class="via-largo">${mes.slice(1)}</i></th>`; })}</tr></thead><tbody>${f.lugares.map((x) => html`<tr class="${x.lugar === puesto ? 'cas-puesta' : ''}${x.sierra ? 'cas-alta' : ''}"><th scope="row">${deFila(x, puesto)}</th>${f.meses.map((m) => celda(x, m, f, camino, mide))}${!x.sierra && x.pasa[camino.k].length ? '' : html`<td class="cas-nada">${x.sierra ? 'costa y sierra' : 'ningún mes'}</td>`}</tr>`)}</tbody></table>`;
 }
 
 // --- La clave y la tabla -----------------------------------------------------------------------------------------------------------

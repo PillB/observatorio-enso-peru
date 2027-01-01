@@ -65,10 +65,10 @@ const conSierra = (r, ...l) => ({ ...r, lugares: l.map((lugar) => ({ lugar, altu
 test('de una provincia que mezcla valle y sierra no se dice que queda como cada año, ni se puede escoger', () => {
   const papa = [conSierra(PAPA(), '1502')], h = ver('papa', {}, papa); // Barranca es la que más perdería
   assert.deepEqual(nombres(suya('papa', papa)), ['Ica', 'Barranca']); assert.match(h, /data-sitio-caso="1101" aria-pressed="true"/); assert.doesNotMatch(h, /data-sitio-caso="1502"/);
-  assert.match(sinMarcas(h), /Barranca 30 de cada 100 kg valle y sierra /);
+  assert.match(sinMarcas(h), /Barranca 30 de cada 100 kg costa y sierra /);
   const cebolla = [conSierra(CEBOLLA, '1101', '0401')], f = suya('cebolla', cebolla), t = String(calendario(f, '0402', { de: 0, k: 2, t: 1 }, 20)), ica = t.split('<tr').find((x) => x.includes('<b>Ica</b>'));
   assert.deepEqual(nombres(f), ['Camaná', 'Sullana', 'Ica', 'Arequipa']);
-  assert.match(sinMarcas(ica), /Ica 15 de cada 100 kg; valle y sierra 26/); assert.doesNotMatch(ica, /<button|cas-pasa|más de lo que|height="[1-9][\d.]*"\/>/); // la cifra queda, sin barra ni aviso
+  assert.match(sinMarcas(ica), /Ica 15 de cada 100 kg; costa y sierra 26/); assert.doesNotMatch(ica, /<button|cas-pasa|más de lo que|height="[1-9][\d.]*"\/>/); // la cifra queda, sin barra ni aviso
   assert.equal(dice.segunda(f, f.lugares[0], 2), 'Con calor como el de 1983, haría demasiado calor algún mes en las 2 provincias de la costa, que mandan 25 de cada 100\u00a0kg.');
   assert.equal(prepara(doc([conSierra(CEBOLLA, '0401', '2006', '0402', '1101')]), SON), null); // si todas mezclan, no hay de qué hablar
 });
