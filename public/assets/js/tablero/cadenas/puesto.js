@@ -17,7 +17,7 @@ const DIAS = 4000, FRANJA = 800;
 export const QUIETO = Object.freeze({ k: null, abre: 1, corre: false });
 const DIA = 864e5;
 /** El alza de golpe se cuenta al llegar al último día: antes, su sitio va vacío. */
-const elAlza = (x, a, m) => (x ? dibujaElAlza(x, a.nombre, m.alFinal ? m.abre : null) : '');
+const elAlza = (x, a, m) => (x ? dibujaElAlza(x, a.nombre, m.alFinal ? m.abre : null, a.mayor?.reciente) : '');
 
 export const elegido = (e) => e.puesto.l.find((a) => a.id === e.alimento) ?? e.puesto.l[0];
 const ultima = (e) => e.puesto.fechas.length - 1;

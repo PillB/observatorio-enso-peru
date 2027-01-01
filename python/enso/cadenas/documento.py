@@ -27,7 +27,9 @@ from typing import Callable, Iterable, NamedTuple, Optional
 
 import numpy as np
 
-from . import calor, crecimiento, inflacion, origenes
+from enso.tablero.ext_defensoria import MESES
+
+from . import calor, crecimiento, inflacion, origenes, reemplazo
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -105,16 +107,42 @@ def lunes(dia: date) -> date:
     return dia - timedelta(days=dia.weekday())
 
 
-def dias(ruta: Path, series: Iterable[str], lugar: str) -> dict[str, dict[date, float]]:
-    """serie → día → valor, solo de las series y del lugar pedidos. Que falte una entera es un error, no un hueco."""
-    pide, salen = set(series), defaultdict(dict)
+def _leidos(ruta: Path, pide: set[str], lugar: str) -> dict[str, dict[date, float]]:
+    salen: dict[str, dict[date, float]] = defaultdict(dict)
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         for fila in csv.DictReader(f):
             if fila["serie"] in pide and fila["lugar"] == lugar:
                 salen[fila["serie"]][date.fromisoformat(fila["fecha"])] = float(fila["valor"])
+    return dict(salen)
+
+
+def dias(ruta: Path, series: Iterable[str], lugar: str) -> dict[str, dict[date, float]]:
+    """serie → día → valor, solo de las series y del lugar pedidos. Que falte una entera es un error, no un hueco."""
+    pide = set(series)
+    salen = _leidos(ruta, pide, lugar)
     if faltan := sorted(pide - set(salen)):
         raise ValueError(f"{ruta.name} no trae {', '.join(faltan)}")
-    return dict(salen)
+    return salen
+
+
+class PorDia(NamedTuple):
+    """Lo de una serie, día por día. ``entera``: lo que dio su fuente, y con eso se arman las semanas. ``todo``: además, los días que la fuente todavía no da y ya dijo el
+    reporte diario (``reemplazo.py``). Esos no hacen semana: no dicen de dónde vino la carga, y les falta el sábado."""
+
+    entera: dict[date, float]
+    todo: dict[date, float]
+
+    def fuente(self) -> dict:
+        if not (extra := self.todo.keys() - self.entera.keys()):
+            return SIEA
+        d = min(extra)
+        return {**SIEA, "institucion": f"{SIEA['institucion']} y, desde el {d.day} de {MESES[d.month - 1]}, su reporte diario del Gran Mercado"}
+
+
+def con_reemplazo(carpeta: Path, m: Medida, series: Iterable[str]) -> dict[str, PorDia]:
+    leidas, encima = dias(carpeta / m.archivo, series, m.lugar), carpeta / reemplazo.CARPETA / m.archivo
+    extra = _leidos(encima, set(leidas), m.lugar) if encima.exists() else {}
+    return {s: PorDia(v, {**extra.get(s, {}), **v}) for s, v in leidas.items()}
 
 
 def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[date, Optional[float]]:
@@ -260,12 +288,12 @@ def pendientes(clave: str, alimento: str, origen: dict) -> list[dict]:
 def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[dict]]:
     """Los nodos, los cambios y los lugares de origen de las toneladas, hasta la última semana entera de cada alimento."""
     m, salidas, nodos, cambios, de_donde = MEDIDAS["abasto"], origenes.lee(carpeta, ALIMENTOS), [], [], []
-    leidas, crece = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS], m.lugar), crecimiento.carga(carpeta)
+    leidas, crece = con_reemplazo(carpeta, m, [f"{m.serie}.{c}" for c in ALIMENTOS]), crecimiento.carga(carpeta)
     for clave, alimento in ALIMENTOS.items():
-        por_dia = leidas[f"{m.serie}.{clave}"]
-        serie = cerrada(semanas(por_dia, m.serie, m.minimo), corte)
+        suya = leidas[f"{m.serie}.{clave}"]
+        serie = cerrada(semanas(suya.entera, m.serie, m.minimo), corte)
         serie = hasta(serie, entera(serie))
-        nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie, al_tamanio_de_hoy(crece)), "sueltos": sueltos(por_dia, max(serie) + timedelta(days=6), corte)})
+        nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie, al_tamanio_de_hoy(crece)), "fuente": suya.fuente(), "sueltos": sueltos(suya.todo, max(serie) + timedelta(days=6), corte)})
         cambios.append(aporte(f"abasto-{clave}", serie))
         de_donde.append(origenes.arma(clave, salidas[clave], serie, crece))
     return nodos, cambios, de_donde
@@ -289,9 +317,9 @@ def _parejas(carpeta: Path, corte: date, lleva: Lleva) -> tuple[dict[str, dict],
     series, cinco = {}, []
     for cual, de in (("precio", MAYOR_DE), ("consumo", PRECIOS["consumo"][0])):
         m = MEDIDAS[cual]
-        leidas = dias(carpeta / m.archivo, [f"{m.serie}.{v}" for v in de.values()], m.lugar)
-        series[cual] = {c: leidas[f"{m.serie}.{v}"] for c, v in de.items()}
-        juntas = promedio([cerrada(semanas(x, m.serie, m.minimo), corte) for x in series[cual].values()])
+        leidas = con_reemplazo(carpeta, m, [f"{m.serie}.{v}" for v in de.values()])
+        series[cual] = {c: leidas[f"{m.serie}.{v}"].entera for c, v in de.items()}
+        juntas = promedio([cerrada(semanas(leidas[f"{m.serie}.{v}"].entera, m.serie, m.minimo), corte) for v in de.values()])
         cinco.append(nodo(f"{cual}-cinco", m, "Promedio de los cinco alimentos", juntas, lleva))
     return {f"consumo-{c}": visitas(series["precio"][c], series["consumo"][c], nombre, corte) for c, (_, nombre) in DE_CONSUMO.items()}, cinco
 
@@ -309,12 +337,12 @@ def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva, enteras: dict[s
     """Los nodos y los cambios de un precio, al por mayor o al consumidor, cada uno con el último día de una variedad con nombre. Las semanas del mayorista terminan
     donde terminan las de sus toneladas: van en la misma tira, y lo que costó después lo dice ``reciente``."""
     m, (de_la_semana, variedades), nodos, cambios = MEDIDAS[cual], PRECIOS[cual], [], []
-    leidas = dias(carpeta / m.archivo, [f"{m.serie}.{s}" for s in {*de_la_semana.values(), *(v for v, _ in variedades.values())}], m.lugar)
+    leidas = con_reemplazo(carpeta, m, [f"{m.serie}.{s}" for s in {*de_la_semana.values(), *(v for v, _ in variedades.values())}])
     for clave, alimento in ALIMENTOS.items():
         indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
-        serie = hasta(cerrada(semanas(indice, m.serie, m.minimo), corte), enteras.get(clave, corte))
-        ultimo = _el_ultimo_dia(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte, m, lleva, max(serie))
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), **ultimo})
+        serie = hasta(cerrada(semanas(indice.entera, m.serie, m.minimo), corte), enteras.get(clave, corte))
+        ultimo = _el_ultimo_dia(indice.todo, leidas[f"{m.serie}.{variedad}"].todo, nombre, corte, m, lleva, max(serie))
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "fuente": indice.fuente(), **ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
@@ -324,10 +352,11 @@ def _calor(carpeta: Path, corte: date) -> dict:
 
 
 def _ultimo_domingo(nodos: list[dict], corte: date) -> str:
-    """El de la última semana de la que se sabe algo, entera o no: con lo que costó ese viernes ya se pronostica."""
-    vistos = [date.fromisoformat(n["reciente"]["fecha"]) for n in nodos if n.get("reciente")]
-    cierran = [d for v in vistos if (d := lunes(v) + timedelta(days=6)) <= corte]
-    return max([n["serie"][-1][0] for n in nodos] + [d.isoformat() for d in cierran])
+    """El de la última semana que ya terminó y de la que se sabe algo, entera o no: con lo que costó ese viernes ya se pronostica. El precio de un martes dice que se llega
+    al domingo de antes: sin eso, la fecha retrocedía cada martes que las semanas no se podían cerrar."""
+    semana = timedelta(days=7)
+    vistos = [lunes(date.fromisoformat(n["reciente"]["fecha"])) - timedelta(days=1) for n in nodos if n.get("reciente")]
+    return max([n["serie"][-1][0] for n in nodos] + [(d + semana if d + semana <= corte else d).isoformat() for d in vistos])
 
 
 def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:

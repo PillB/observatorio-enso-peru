@@ -88,45 +88,42 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 
 ## Tres casos para lo que viene
 
-`cultivos_casos.py` responde qué pasaría con las siembras que siguen si el calor volviera a lo usual, si el mar queda como lo espera el ENFEN, y con un grado más que eso.
+`cultivos_casos.py` responde qué pasaría con las siembras que siguen si las noches fueran como las de un año usual, como las de 1998 o como las de 1983. Son los años en que terminaron los dos
+El Niño extraordinarios de 1981 a 2023: en las noches de Lima, 1998 bajó a 1 °C sobre lo usual en mayo, y 1983 siguió entre 3 y 4 °C hasta julio. A cada semana que falta se le pone la temperatura que hubo esos mismos días de ese año (SENAMHI, PISCOt), y la pérdida es la misma
+cuenta de arriba.
 
-1. El ENFEN da, mes por mes, cuánto de probable es cada categoría del ICEN, el índice del mar frente al norte. De ahí sale un ICEN esperado. La ronda lo lee del propio sitio, que ya lo saca del informe y lo revisa.
-2. En los valles de la costa, de 1981 a 2023, cada grado de ICEN vino con 0,3 a 1,2 °C sobre lo usual, según el lugar y el mes. El calor del día en el extremo norte casi no cambia. Eso está en `cultivos-casos.json`.
-3. Con esos grados se hace la misma cuenta de la pérdida de arriba.
+**Papa de la provincia de Lima,** cuánto menos que en un año normal. Entre paréntesis, el rango del estudio:
 
-**Con el informe que mira hasta el 11 de diciembre de 2026,** para la papa que se siembra en la provincia de Lima:
+| Se siembra en | Se cosecha en | Parte de la siembra del año | Como en 1998 | Como en 1983 |
+|---|---|---|---|---|
+| Abril | Setiembre | 1 % | −7 % (−4 a −13) | −33 % (−18 a −62) |
+| Mayo | Octubre | 11 % | −1 % (0 a −2) | −24 % (−14 a −45) |
+| Junio | Noviembre | 22 % | −1 % (0 a −2) | −7 % (−4 a −14) |
+| Julio | Diciembre | 27 % | 0 | −3 % (−2 a −5) |
+| **Las cuatro juntas** | | 61 % | **−1 %** (0 a −1) | **−9 %** (−5 a −17) |
 
-| Se siembra en | Se cosecha en | Parte de la siembra del año | Calor usual | Como espera el ENFEN | Un grado más |
-|---|---|---|---|---|---|
-| Abril | Setiembre | 1 % | 0 | −18 % (de −10 a −35) | −25 % (de −14 a −49) |
-| Mayo | Octubre | 11 % | 0 | −6 % | −13 % |
-| Junio | Noviembre | 22 % | 0 | 0 | −3 % |
-| Julio | Diciembre | 27 % | 0 | 0 | 0 |
-
-Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron.
+Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo con menos de un punto de diferencia en cinco
+provincias.
 
 | Decisión | Por qué, y qué se paga |
 |---|---|
-| El segundo caso es lo que espera el ENFEN, no «el calor de hoy, igual» | En setiembre nadie espera el mar de diciembre: repetir lo de hoy daría una pérdida que ni el ENFEN anuncia. Se paga que la cifra cambia con cada informe |
-| La cuenta usa el mar promedio, no cada mar posible | Así la cifra se puede repetir a mano. Se paga que un 0 no es «no hay riesgo»: para lo sembrado en Lima en junio el mar promedio da 0, pero en 23 de cada 100 mares que el ENFEN cree posibles se pierde algo, y en promedio sería 2 %. En Barranca, 43 de cada 100 y 3 %. En abril la diferencia es al revés y chica: 17 % en vez de 18 % |
-| «Cálida extraordinaria» vale 4,4 | Esa categoría no tiene tope. 4,4 es lo más alto de 1981 a 2023 y un poco más. En noviembre de 2026 iba en 5,2, cifra provisional: con ese valor, lo sembrado en Lima en abril perdería 20 % en vez de 18, y enero y febrero salen cortos |
-| Cada lugar entra por su cuenta | Se había escrito que tenían que pasar los nueve lugares de la papa. Pasaron ocho. En la provincia de Arequipa se yerra 0,61 °C con el ICEN y 0,60 sin él: ahí solo se dice lo usual. Es un criterio cambiado después de ver el resultado, y lo decide quien valida |
-| No se intenta saber si este evento calienta más de lo que su ICEN dice | Se probó si un evento así sigue así, y no pasó lo que se había escrito que tenía que pasar: mejoraba 9 % a un mes y 2 % a dos |
-| Una cosecha o un mes entra solo si el informe alcanza a mirarlo entero | El informe mira diez meses. Lo sembrado de agosto en adelante espera al siguiente |
-| Choclo y camote no están | No se ha medido si el mar ayuda a acertar su calor |
-
-**Cuánto acierta el ENFEN no se puede decir todavía.** Da estas probabilidades por mes desde hace poco, y desde entonces terminó un solo evento, el de 2023. Esa vez acertó cuánto duraba. En 2023 y en 2026 el mar
-subió más de lo que esperaba. La ronda guarda cada informe desde ahora (`historia/enfen-nino12`), para poder contarlo un día.
+| Años de verdad, no un pronóstico | Lo primero que se hizo fue pasar lo que espera el ENFEN a grados de noche. Quien valida lo probó con agosto a noviembre de 2026, que nadie había abierto: se quedaba corto unos 2 °C en los valles de Lima. Se descartó, con sus cifras. Se paga que la pantalla no dice cuál de los tres es más probable |
+| Solo dos años calientes | Son los dos que hay. 1983 no es un techo: en las cuatro semanas hasta el 27 de diciembre de 2026, las noches de los campos de papa de Lima iban 5,6 °C sobre lo usual; en esas semanas de 1982, 2,9, y en las de 1997, 3,2. Eso va en `ahora` y se renueva cada semana. El mar también está más caliente (ICEN provisional de 5,2 en noviembre; lo más de 1983 fue 4,3) |
+| «Un grado más» se dice con la regla, sin cifra por provincia | Cada grado sobre 15 quita 7 % (de 4 a 13). Quien tenga otro pronóstico de noches puede hacer la cuenta |
+| Lo usual es de esos mismos días | Por mes, mayo entero pesa lo mismo que su última semana, que es más fresca: a lo sembrado en abril le cambiaba hasta 2 puntos. En `lugares` y `cosechas` lo usual sigue siendo del mes, y puede diferir hasta 0,35 °C |
+| Las cosechas de un lugar se juntan por hectáreas sembradas | Supone que una hectárea rinde lo mismo sembrada en cualquiera de esos meses. De 2017 a 2023, de setiembre a diciembre, Lima rindió de 28 a 30 t por hectárea, Ica de 33 a 35 y Arequipa de 34 a 37. La parte de cada mes es de la región, no de la provincia |
+| Solo lo que se cosecha de aquí a un año | La de agosto y setiembre, 39 % de la siembra de Lima, entra cuando falte menos |
+| Los demás cultivos solo dicen en qué meses pasarían su límite | No tienen una pérdida que se sostenga en el Perú |
 
 **Para que salga en la pantalla:** quien valida escribe su nombre de rol y la fecha en `firma` y `hecha`, en `cultivos-casos.json`.
 
 ### Decision red team
 
-1. **Sale un informe nuevo con otra forma de tabla, o una suma que no da 100.** `Fixed:` esa lectura falla con su nombre y queda el informe anterior hasta que vence (`test_cadenas_casos.py`).
-2. **El ENFEN deja de publicar.** `Fixed:` a los 45 días la clave desaparece de la página, y lo demás de la lista sigue igual.
-3. **El mar se enfría, o un mes queda a medias.** `Fixed:` se repitió cada tres meses de 2020 a 2030 con cuatro mares inventados, del frío al extraordinario, y la revisión de la página pasó en todas.
-4. **El rango parece decir todo lo que puede pasar.** `Gap:` es solo el del estudio. La pantalla tiene que decirlo al lado.
-5. **Lo aprendido llega hasta 2023, y 2026 es más caliente que casi todo lo de antes.** `Gap:` la recta se estira hasta 4,4, y solo 1983 y 1998 estuvieron cerca. Quien valida puede compararlo con las noches de agosto a noviembre de 2026.
+1. **Un mes o una cosecha queda a medias, o una semana no se pudo leer.** `Fixed:` se repitió cada tres meses de 2020 a 2030 y la revisión de la página pasó en todas. Una semana que nadie leyó no vuelve a abrir una cosecha ya decidida.
+2. **Alguien lee 1983 como el peor caso.** `Fixed:` no lo es, y `ahora` pone al lado cuánto más calientes van las noches que en esas semanas de 1982.
+3. **El rango parece decir todo lo que puede pasar.** `Gap:` es solo el del estudio. La pantalla tiene que decirlo al lado.
+4. **La temperatura de 1983 sale de menos estaciones que la de hoy.** `Gap:` no se midió cuánto cambia. En los años calientes de 2015 y 2023, la estimación de hoy y el PISCOt difieren 0,4 °C o menos.
+5. **En los años que vienen habrá otro año caliente que mirar: este.** `Gap:` cuando el SENAMHI publique 2027, se suma a `ANOS` y se aparta otra vez (`python -m enso.cadenas.cultivos_casos`). Es a mano, una vez.
 
 ## Deslizamientos
 
@@ -151,8 +148,8 @@ La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Ba
 | `clima-receta.json` | Cuánto pesa cada aeropuerto y cada celda de la NASA en cada provincia: 18 kB en vez de ocho años de descargas |
 | `clima-inicio.csv.gz` | Las semanas ya leídas, del 31 de diciembre de 2018 al 21 de diciembre de 2026. La primera ronda parte de ahí |
 | `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
-| `cultivos-casos.json` | Cuántos grados trae cada grado de ICEN, por límite, lugar y mes, y la firma de los tres casos |
-| `enfen-nino12.csv.gz` | Lo que esperaba el ENFEN en cinco informes, de abril de 2025 a diciembre de 2026. La ronda le suma los que salgan |
+| `cultivos-casos-calor.csv.gz` | Las semanas de agosto de 1982 a diciembre de 1983 y de agosto de 1997 a diciembre de 1998, en los campos que miran las reglas, con lo usual de esos mismos días |
+| `cultivos-casos.json` | La firma de los tres casos |
 | `clima-umbral-dano.csv`, `clima-provincias-servibles.csv` | Hectáreas y milímetros de daño por provincia, y dónde se le cree al satélite |
 
 `cultivos_pantalla.arma` hace con eso la lista `limites` del documento.

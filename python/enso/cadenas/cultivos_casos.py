@@ -1,10 +1,9 @@
-"""Tres casos para lo que todavía no pasó: el calor vuelve a lo usual, el mar queda como lo espera el ENFEN, y un grado más que eso. La clave ``casos`` de cada límite.
+"""Tres maneras de seguir para lo que todavía no pasó: con el calor de un año usual, con el de 1998 y con el de 1983. La clave ``casos`` de cada límite.
 
-    python -m enso.cadenas.cultivos_casos CARPETA ICEN.txt SALIDA.json    # aprende; con clima-temperatura-pisco*.csv.gz y clima-usual.csv
+    python -m enso.cadenas.cultivos_casos CARPETA SALIDA.csv.gz    # aparta esos dos años de clima-temperatura-pisco*.csv.gz
 
-El ENFEN da, mes por mes, la probabilidad de cada categoría del ICEN, el índice del mar frente al norte. De ahí sale un ICEN esperado. En los valles de la costa, de 1981 a
-2023, cada grado de ICEN trajo casi siempre de 0,3 a 1,2 °C sobre lo usual, según el lugar y el mes: eso es ``grados`` en ``FIJO``. Donde el mar no ayuda a acertar, el lugar no está ahí y
-sus dos casos con calor salen en ``None``. Lo que se pierde es la misma cuenta de ``cultivos_limites``.
+Son los años en que terminaron los dos El Niño extraordinarios de 1981 a 2023: en 1998 el calor se fue temprano y en 1983 duró hasta julio. Nada se pronostica: a cada semana que falta se le pone el calor que
+hubo esos mismos días de ese año, y lo que se pierde es la misma cuenta de ``cultivos_limites``. Una cuenta con lo que espera el ENFEN se probó y no salió: ``docs/tablero/cadenas/cultivos.md``.
 
 Solo entra lo que aún puede cambiar. Una cosecha cuyas semanas ya pasaron no tiene casos: su cifra está en ``cosechas``. Sin la firma de quien valida, no sale nada.
 """
@@ -13,8 +12,10 @@ from __future__ import annotations
 
 import csv
 import gzip
+import io
 import json
 import sys
+from calendar import monthrange
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -23,130 +24,107 @@ from typing import Iterable, Mapping, NamedTuple, Optional, Protocol, Sequence
 
 from . import cultivos_limites as lim
 from .cultivos_siembras import siguiente
-from .refresco import Clave, Dato, Filas, FuenteCambio
 
-FIJO = Path(__file__).resolve().parents[1] / "data" / "cadenas" / "cultivos-casos.json"
-#: Lo que el sitio ya lee del informe técnico del ENFEN y publica, revisado, varias veces al día.
-URL = "https://enso-peru.pages.dev/data/dashboard.json"
-ARCHIVO, REGION, SERIE = "enfen-nino12", "nino12", "enfen"
-#: Cuánto vale cada categoría: el centro de su rango. Las de los extremos no tienen otro borde; «extraordinaria» vale lo más alto de 1981 a 2023, 4,3, y un poco más.
-CENTRO = {"fria_fuerte": -1.5, "fria_moderada": -1.2, "fria_debil": -0.9, "neutro": -0.1, "calida_debil": 0.9, "calida_moderada": 1.7, "calida_fuerte": 2.8, "calida_extraordinaria": 4.4}
-#: El ENFEN publica cada dos semanas. Después de tres sin uno nuevo, lo que esperaba ya no es lo que espera.
-VENCE = timedelta(days=45)
-NOMBRES = ("usual", "espera", "unoMas")
-#: «Un grado más» se le suma al segundo caso, no a lo usual.
-UN_GRADO = 1.0
-#: Con el mar más caliente que esto se aprende si el ICEN ayuda a acertar, y lo que se aprende llega hasta 2023.
-CALIDO, HASTA = 0.5, 2023
-Tres = tuple[float, Optional[float], Optional[float]]
+DATOS = Path(__file__).resolve().parents[1] / "data" / "cadenas"
+FIRMA, CALOR = DATOS / "cultivos-casos.json", DATOS / "cultivos-casos-calor.csv.gz"
+#: Del que enfrió antes al que enfrió después.
+ANOS = (1998, 1983)
+NOMBRES = ("usual", *map(str, ANOS))
+#: De agosto a diciembre, las semanas de ahora se comparan con las de antes de aquel verano, que son del año anterior.
+ANTES_DEL_VERANO = 8
+#: Las cosechas y los meses de un año: después se repite el calendario.
+MESES = 12
+FUENTE = {"institucion": "SENAMHI, PISCOt", "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"}
+DIAS = [timedelta(days=k) for k in range(7)]
+CABECERA = ("serie", "lugar", "fecha", "valor", "usual")
 
 
-# --- Lo que espera el ENFEN ---------------------------------------------------------------------------------------------------
-
-def _tabla(doc: Mapping) -> tuple[Mapping, Mapping]:
-    informe = doc["official"]["enfen"]["informe"]
-    tablas = [t for t in (informe or {}).get("probabilities", ()) if t["region"] == REGION]
-    if len(tablas) != 1 or tablas[0]["review"] or {*tablas[0]["categories"]} != {*CENTRO}:
-        raise FuenteCambio("el informe del ENFEN no trae la tabla de Niño 1+2 por mes, o falta que alguien la mire")
-    return informe, tablas[0]
+def _mismo_dia(d: date, ano: int) -> date:
+    """El 29 de febrero es el 28 de un año que no lo tiene."""
+    return date(ano, d.month, min(d.day, monthrange(ano, d.month)[1]))
 
 
-def filas(doc: Mapping) -> Filas:
-    """Una por categoría y mes. La serie lleva hasta qué día miró el informe: los anteriores se quedan, y un día dirán cuánto acertó el ENFEN."""
-    informe, tabla = _tabla(doc)
-    suman = [sum(mes) for mes in zip(*tabla["categories"].values(), strict=True)]
-    if len(suman) != len(tabla["months"]) or not all(97 <= s <= 103 for s in suman):
-        raise FuenteCambio(f"las probabilidades del ENFEN para Niño 1+2 suman {suman}")
-    return {Clave(f"{SERIE}.{informe['dataTo']}.{c}", REGION, f"{mes}-01"): Dato(float(p), informe["dataTo"])
-            for c, ps in tabla["categories"].items() for mes, p in zip(tabla["months"], ps)}
+def en_esos_dias(x: Mapping[date, float], dias: Iterable[date]) -> float:
+    """El promedio. Cada día vale lo que su semana."""
+    return fmean(x[d - timedelta(days=d.weekday())] for d in dias)
 
 
-class Mar(NamedTuple):
-    fecha: date
-    """Hasta qué día miró el informe."""
-    icen: dict[str, float]
-    """Mes → °C que se esperan."""
+def de_ese_ano(x: Mapping[date, float], dias: Iterable[date], ano: int) -> float:
+    return en_esos_dias(x, (_mismo_dia(d, ano) for d in dias))
 
-
-def esperado(vienen: Iterable[Mapping[str, str]], corte: date) -> Optional[Mar]:
-    """Del último informe que se conocía ese día. ``None`` si no hay, o si ya venció."""
-    sabidas = [x for x in vienen if x["publicado"] <= corte.isoformat()]
-    if not sabidas:
-        return None
-    fecha = max(x["publicado"] for x in sabidas)
-    if date.fromisoformat(fecha) + VENCE < corte:
-        return None
-    suma: dict[str, float] = defaultdict(float)
-    pesa: dict[str, float] = defaultdict(float)
-    for x in (x for x in sabidas if x["publicado"] == fecha):
-        suma[x["fecha"][:7]] += float(x["valor"]) * CENTRO[x["serie"].rpartition(".")[2]]
-        pesa[x["fecha"][:7]] += float(x["valor"])
-    return Mar(date.fromisoformat(fecha), {m: suma[m] / pesa[m] for m in sorted(suma)})
-
-
-# --- El calor en cada caso ----------------------------------------------------------------------------------------------------
 
 class Lugar(NamedTuple):
     lugar: str
     nombre: str
     visto: Mapping[date, float]
-    normal: Mapping[int, float]
-    grados: Optional[Mapping[int, float]]
-    """Mes → °C por cada grado de ICEN. ``None``: ahí el mar no ayuda a acertar."""
+    antes: Mapping[date, float]
+    """Las semanas de los años de ``ANOS``, y las de agosto a diciembre del anterior."""
+    usual: Mapping[date, float]
+    """Lo usual de esas mismas semanas."""
     siembra: Mapping[int, float]
 
-    def mes(self, mes: str, icen: float) -> Tres:
-        m = int(mes[5:])
-        if self.grados is None:
-            return self.normal[m], None, None
-        espera = self.normal[m] + self.grados[m] * icen
-        return self.normal[m], espera, espera + UN_GRADO
+    def usual_de(self, dias: Iterable[date]) -> float:
+        return de_ese_ano(self.usual, dias, ANOS[0])
 
-    def semana(self, lunes: date, mar: Mar) -> Tres:
+    def _casos(self, dias: Sequence[date]) -> tuple[float, ...]:
+        return (self.usual_de(dias), *(de_ese_ano(self.antes, dias, a) for a in ANOS))
+
+    def mes(self, mes: str) -> tuple[float, ...]:
+        primero = date.fromisoformat(f"{mes}-01")
+        return self._casos([primero.replace(day=k + 1) for k in range(monthrange(primero.year, primero.month)[1])])
+
+    def semana(self, lunes: date) -> tuple[float, ...]:
         """La que ya pasó es la misma en los tres."""
-        return (self.visto[lunes],) * 3 if lunes in self.visto else self.mes(f"{lunes:%Y-%m}", mar.icen[f"{lunes:%Y-%m}"])
+        return (self.visto[lunes],) * len(NOMBRES) if lunes in self.visto else self._casos([lunes + k for k in DIAS])
 
 
-def _caso(r: lim.Regla, valor: Optional[float], usual: float) -> Optional[dict]:
+def _caso(r: lim.Regla, valor: float, usual: float) -> dict:
     """``+ 0.0``: una pérdida de dos centésimas se redondea a −0,0."""
-    if valor is None:
-        return None
     pct, menos, mas = (round(p, 1) + 0.0 for p in lim.contra_lo_usual(r, valor, usual))
     return {"valor": round(valor, 1), "sobre": round(valor - r.limite, 1), "pct": pct, "menos": menos, "mas": mas, "alMenos": valor > r.probado}
 
 
-def _media(valores: Sequence[Optional[float]]) -> Optional[float]:
-    return None if None in valores else fmean(valores)
-
-
-def _cosecha(r: lim.Regla, de: Lugar, mar: Mar, mes: str) -> Optional[dict]:
-    """De lo que se siembra ese mes. ``None`` si ya está decidida, o si su etapa sigue después de lo que mira el ENFEN."""
+def _cosecha(r: lim.Regla, de: Lugar, mes: str, ultimo: date) -> Optional[dict]:
+    """De lo que se siembra ese mes. ``None`` si ya está decidida: la última semana que se leyó es la suya, o una de después."""
     lunes = lim.semanas_de(r, mes)
-    faltan = {f"{d:%Y-%m}" for d in lunes if d not in de.visto}
-    if not faltan or not faltan <= {*mar.icen}:
+    if lunes[-1] <= ultimo:
         return None
-    usual, medias = fmean(de.normal[d.month] for d in lunes), map(_media, zip(*(de.semana(d, mar) for d in lunes)))
-    return {"siembra": mes, "cosecha": siguiente(mes, r.cosecha), "desde": lunes[0].isoformat(), "hasta": (lunes[-1] + timedelta(days=6)).isoformat(),
+    usual, medias = de.usual_de(d + k for d in lunes for k in DIAS), map(fmean, zip(*map(de.semana, lunes)))
+    return {"siembra": mes, "cosecha": siguiente(mes, r.cosecha), "desde": lunes[0].isoformat(), "hasta": (lunes[-1] + DIAS[-1]).isoformat(),
             "usual": round(usual, 1), "da": [_caso(r, v, usual) for v in medias]}
 
 
-def _siembras(corte: date, mar: Mar) -> list[str]:
-    """Los meses de siembra que pueden tener algo por pasar: desde ocho meses antes hasta el último que mira el ENFEN."""
-    primero, ultimo = siguiente(f"{corte:%Y-%m}", -8), max(mar.icen)
-    return [m for m in (siguiente(primero, k) for k in range(24)) if m <= ultimo]
+def _siembras(r: lim.Regla, ultimo: date) -> list[str]:
+    """Los meses de siembra de lo que se cosecha de aquí a un año."""
+    return [siguiente(f"{ultimo:%Y-%m}", k - r.cosecha) for k in range(MESES + 1)]
 
 
-def _cosechas(r: lim.Regla, lugares: Iterable[Lugar], mar: Mar, corte: date) -> list[dict]:
+def _cosechas(r: lim.Regla, lugares: Iterable[Lugar], ultimo: date) -> list[dict]:
+    """``ultimo``: el lunes de la última semana que se leyó."""
     salen = []
     for de in lugares:
-        siembras = [(m, ha) for m in _siembras(corte, mar) if (ha := de.siembra.get(int(m[5:]), 0))]
-        suyas = ((ha, _cosecha(r, de, mar, m)) for m, ha in siembras)
+        siembras = [(m, ha) for m in _siembras(r, ultimo) if (ha := de.siembra.get(int(m[5:]), 0))]
+        suyas = ((ha, _cosecha(r, de, m, ultimo)) for m, ha in siembras)
         salen += [{"lugar": de.lugar, "nombre": de.nombre, "parte": round(100 * ha / sum(de.siembra.values()), 1), **c} for ha, c in suyas if c]
     return salen
 
 
+def _junta(suyas: Sequence[dict], caso: int) -> dict:
+    total = sum(x["parte"] for x in suyas)
+    return {**{k: round(sum(x["parte"] * x["da"][caso][k] for x in suyas) / total, 1) + 0.0 for k in ("pct", "menos", "mas")}, "alMenos": any(x["da"][caso]["alMenos"] for x in suyas)}
+
+
+def _juntas(cosechas: Sequence[dict]) -> list[dict]:
+    """Por lugar, todas sus cosechas como una sola: cada una pesa lo que se siembra en su mes. Supone que una hectárea rinde lo mismo sembrada en cualquiera de esos meses. De 2017 a 2023 fue así:
+    de setiembre a diciembre, la papa de Lima rindió de 28 a 30 t por hectárea; la de Ica, de 33 a 35; y la de Arequipa, de 34 a 37."""
+    por_lugar: dict[str, list[dict]] = defaultdict(list)
+    for x in cosechas:
+        por_lugar[x["lugar"]].append(x)
+    return [{"lugar": lugar, "nombre": suyas[0]["nombre"], "parte": round(sum(x["parte"] for x in suyas), 1), "da": [_junta(suyas, k) for k in range(len(NOMBRES))]} for lugar, suyas in por_lugar.items()]
+
+
 def _pasa(r: lim.Regla, valores: Sequence[dict], caso: int) -> list[str]:
-    return [v["mes"] for v in valores if v["da"][caso] is not None and lim.estado(v["da"][caso] - r.limite) == "pasa"]
+    return [v["mes"] for v in valores if lim.estado(v["da"][caso] - r.limite) == "pasa"]
 
 
 def _hay_cultivo(r: lim.Regla, de: Lugar, mes: str) -> bool:
@@ -154,123 +132,124 @@ def _hay_cultivo(r: lim.Regla, de: Lugar, mes: str) -> bool:
     return (lim.en_etapa(r, de.siembra, date.fromisoformat(f"{mes}-12")) or 0) >= lim.POCOS
 
 
-def _por_mes(r: lim.Regla, lugares: Iterable[Lugar], mar: Mar, corte: date) -> list[dict]:
-    """De los meses que no han empezado, los que tienen cultivo en esa etapa."""
-    vienen, salen = [m for m in mar.icen if f"{m}-01" > corte.isoformat()], []
+def _por_mes(r: lim.Regla, lugares: Iterable[Lugar], corte: date) -> list[dict]:
+    """De los doce meses que no han empezado, los que tienen cultivo en esa etapa."""
+    vienen, salen = [siguiente(f"{corte:%Y-%m}", k) for k in range(1, MESES + 1)], []
     for de in lugares:
-        valores = [{"mes": m, "da": [v and round(v, 1) for v in de.mes(m, mar.icen[m])]} for m in vienen if _hay_cultivo(r, de, m)]
+        valores = [{"mes": m, "da": [round(v, 1) for v in de.mes(m)]} for m in vienen if _hay_cultivo(r, de, m)]
         salen.append({"lugar": de.lugar, "nombre": de.nombre, "valores": valores, "pasa": [_pasa(r, valores, k) for k in range(len(NOMBRES))]})
     return salen
 
 
+def _de_aquel_verano(dias: Sequence[date], ano: int) -> list[date]:
+    primero = ano - (dias[-1].month >= ANTES_DEL_VERANO)
+    return [_mismo_dia(d, primero + d.year - dias[-1].year) for d in dias]
+
+
+def _tramo(dias: Sequence[date]) -> dict:
+    return {"desde": dias[0].isoformat(), "hasta": dias[-1].isoformat()}
+
+
+def _entero(de: Lugar, dias: Sequence[date]) -> bool:
+    return {d for d in dias if not d.weekday()} <= {*de.visto}
+
+
+def _sobre(de: Lugar, dias: Sequence[date], aquellos: Sequence[Sequence[date]]) -> list[float]:
+    usual = de.usual_de(dias)
+    return [round(v - usual, 1) + 0.0 for v in (en_esos_dias(de.visto, dias), *(en_esos_dias(de.antes, x) for x in aquellos))]
+
+
+def _ahora(lugares: Iterable[Lugar], ultimo: date) -> dict:
+    """Cuántos °C sobre lo usual van las últimas cuatro semanas, y cuántos iban esas mismas semanas en torno al verano de 1998 y al de 1983. Quien tenga un hueco en ellas no sale."""
+    dias = [ultimo + timedelta(days=k) for k in range(7 - 7 * lim.SEMANAS, 7)]
+    aquellos = [_de_aquel_verano(dias, a) for a in ANOS]
+    salen = [{"lugar": de.lugar, "nombre": de.nombre, "da": _sobre(de, dias, aquellos)} for de in lugares if _entero(de, dias)]
+    return {**_tramo(dias), "entonces": [_tramo(x) for x in aquellos], "lugares": salen}
+
+
 # --- Lo que va en el documento ------------------------------------------------------------------------------------------------
 
-def _lineas(carpeta: Path) -> list[dict[str, str]]:
-    with gzip.open(carpeta / f"{ARCHIVO}.csv.gz", "rt", encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+class Antes(NamedTuple):
+    """Lo que viene con el código."""
+
+    firma: Optional[str]
+    calor: lim.Semanal
+    usual: lim.Semanal
 
 
-def con_el_codigo(fijos: Path) -> Filas:
-    """Los informes que se leyeron antes de que la ronda los pidiera."""
-    return {Clave(x["serie"], x["lugar"], x["fecha"]): Dato(float(x["valor"]), x["publicado"]) for x in _lineas(fijos)}
-
-
-def lee(carpeta: Path, corte: date) -> Optional[Mar]:
-    """Lo que trajo la ronda; si no lo ha traído nunca, lo que vino con el código."""
-    return esperado(_lineas(carpeta), corte)
+def lee(firma: Path = FIRMA, calor: Path = CALOR) -> Antes:
+    with gzip.open(calor, "rt", encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    dos = (lim.semanal((x["serie"], x["lugar"], x["fecha"], float(x[que])) for x in filas) for que in ("valor", "usual"))
+    return Antes(json.loads(firma.read_text("utf-8"))["firma"], *dos)
 
 
 class Leido(Protocol):
     """Lo que ``cultivos_pantalla.lee`` ya juntó."""
 
     semanal: lim.Semanal
-    normales: lim.Usuales
     siembra: lim.Siembras
 
 
-def _lugares(r: lim.Regla, x: Leido, grados: Mapping[str, Sequence[float]], nombres: Mapping[str, str]) -> list[Lugar]:
-    salen = []
-    for lugar in r.lugares:
-        campos, visto = lim.serie_de(x.semanal, r, lugar)
-        suyos = dict(enumerate(grados[lugar], 1)) if lugar in grados else None
-        salen.append(Lugar(lugar, nombres[lugar], visto, x.normales[r.variable, campos, lugar], suyos, lim.sembrado_en(r, x.siembra, lugar)))
-    return salen
+def _lugar(r: lim.Regla, x: Leido, antes: Antes, lugar: str, nombre: str) -> Lugar:
+    """Los grados de antes y los usuales son de los mismos campos que los de hoy."""
+    campos, visto = lim.serie_de(x.semanal, r, lugar)
+    clave = r.variable, campos, lugar
+    return Lugar(lugar, nombre, visto, antes.calor[clave], antes.usual[clave], lim.sembrado_en(r, x.siembra, lugar))
 
 
-def arma(r: lim.Regla, con_cifra: bool, x: Leido, mar: Optional[Mar], corte: date, nombres: Mapping[str, str], fijo: Mapping) -> Optional[dict]:
-    """``casos`` de una regla, o ``None``: sin firma, sin pronóstico, o de una regla que no se probó contra el ICEN."""
-    if not (fijo["firma"] and mar and r.regla in fijo["grados"]):
+def arma(r: lim.Regla, con_cifra: bool, x: Leido, antes: Antes, dias: tuple[date, date], nombres: Mapping[str, str]) -> Optional[dict]:
+    """``casos`` de una regla, o ``None``: sin firma, o de una regla que no mira el calor de cada semana. ``dias``: hoy, y el lunes de la última semana que se leyó."""
+    if not (antes.firma and r.se_calcula):
         return None
-    lugares = _lugares(r, x, fijo["grados"][r.regla], nombres)
-    dice = {"cosechas": _cosechas(r, lugares, mar, corte)} if con_cifra else {"meses": _por_mes(r, lugares, mar, corte)}
-    return {"nombres": [*NOMBRES], "unGradoSobre": "espera", "firma": fijo["firma"], "hasta": max(mar.icen), "vence": (mar.fecha + VENCE).isoformat(),
-            "fuente": {"institucion": "ENFEN", "fecha": mar.fecha.isoformat(), "url": "https://enfen.imarpe.gob.pe/comunicados/"}, **dice}
+    lugares = [_lugar(r, x, antes, lugar, nombres[lugar]) for lugar in r.lugares]
+    dice = {"cosechas": (suyas := _cosechas(r, lugares, dias[1])), "juntas": _juntas(suyas)} if con_cifra else {"meses": _por_mes(r, lugares, dias[0])}
+    return {"nombres": [*NOMBRES], "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), **dice}
 
 
-# --- Cuántos grados trae cada grado de ICEN -------------------------------------------------------------------------------------
+# --- Apartar esos dos años ----------------------------------------------------------------------------------------------------
 
-Meses = dict[tuple[int, int], tuple[float, float]]
-
-
-def lee_icen(ruta: Path) -> dict[tuple[int, int], float]:
-    """El archivo del IGP: año, mes y valor; los comentarios empiezan con ``%``."""
-    partidas = (x.split() for x in ruta.read_text("utf-8").splitlines() if x.strip() and not x.startswith("%"))
-    return {(int(a), int(m)): float(v) for a, m, v, *_ in partidas}
+def _hacen_falta(rs: Iterable[lim.Regla]) -> set[tuple[str, str, str]]:
+    """(variable, campos, provincia). Para la media, la mínima y la máxima. De «campo» también: es lo que se usa si falta la del alimento."""
+    dos = {"media": ("minima", "maxima")}
+    return {(v, campos, lugar) for r in rs if r.se_calcula for v in dos.get(r.variable, (r.variable,)) for campos in (r.alimento, "campo") for lugar in r.lugares}
 
 
-def _juntos(x: Mapping[date, float], normal: Mapping[int, float], icen: Mapping[tuple[int, int], float]) -> Meses:
-    """(año, mes) → ICEN y °C sobre lo usual, hasta 2023. Cada semana cuenta en el mes de su lunes."""
-    por_mes: dict[tuple[int, int], list[float]] = defaultdict(list)
-    for d, v in x.items():
-        if d.year <= HASTA and (d.year, d.month) in icen:
-            por_mes[d.year, d.month].append(v - normal[d.month])
-    return {k: (icen[k], fmean(v)) for k, v in por_mes.items()}
+def _de(serie: str) -> tuple[str, str]:
+    _, variable, resto = serie.split(".")
+    return variable, resto.partition("-")[2] or "campo"
 
 
-def _vecinos(mes: int) -> set[int]:
-    return {(mes + k - 1) % 12 + 1 for k in (-1, 0, 1)}
+def _toca(lunes: date) -> bool:
+    """De agosto del año anterior a diciembre."""
+    return any(date(a - 1, ANTES_DEL_VERANO, 1) <= lunes + DIAS[-1] and lunes <= date(a, 12, 31) for a in ANOS)
 
 
-def pendiente(juntos: Meses, mes: int, sin: Optional[tuple[int, int]] = None) -> float:
-    """De ese mes y sus dos vecinos, sin constante: con el mar en lo usual, el calor es el usual. ``sin``: deja fuera los ocho meses de cada lado de ese."""
-    usa = [v for (a, m), v in juntos.items() if m in _vecinos(mes) and (sin is None or abs(12 * (a - sin[0]) + m - sin[1]) > 8)]
-    return sum(i * g for i, g in usa) / sum(i * i for i, _ in usa)
+def lo_usual(x: Mapping[date, float], lunes: date) -> float:
+    """De esos mismos siete días, de 1991 a 2020. Por mes sería un escalón: en mayo, cuando refresca rápido, se iría 0,3 °C."""
+    return fmean(de_ese_ano(x, [lunes + k for k in DIAS], a) for a in range(lim.USUAL[0], lim.USUAL[1] + 1))
 
 
-def ayuda(juntos: Meses) -> bool:
-    """¿Con el mar caliente se yerra menos con el ICEN del mes que diciendo «lo usual»? Cada mes se prueba con una cuenta que no lo vio."""
-    calidos = {k: v for k, v in juntos.items() if v[0] > CALIDO}
-    con = fmean(abs(pendiente(juntos, k[1], k) * i - g) for k, (i, g) in calidos.items())
-    return con < fmean(abs(g) for _, g in calidos.values())
-
-
-def aprende(t: lim.Semanal, normales: lim.Usuales, rs: Iterable[lim.Regla], icen: Mapping[tuple[int, int], float]) -> dict[str, dict[str, list[float]]]:
-    sale: dict[str, dict[str, list[float]]] = defaultdict(dict)
-    for r in rs:
-        for lugar in r.lugares:
-            campos, x = lim.serie_de(t, r, lugar)
-            juntos = _juntos(x, normales[r.variable, campos, lugar], icen)
-            if ayuda(juntos):
-                sale[r.regla][lugar] = [round(pendiente(juntos, m), 2) for m in range(1, 13)]
-    return dict(sale)
-
-
-#: Las que se midieron. En choclo y camote no se ha probado.
-PROBADAS = ("papa-noche", "tomate-cuajado", "zanahoria-calor", "cebolla-bulbo", "limon-flor", "limon-fruto")
+def aparta(vienen: Iterable[Mapping[str, str]], rs: Iterable[lim.Regla]) -> list[tuple]:
+    """Las semanas de esos años y de los meses de antes, cada una con lo usual de sus mismos días."""
+    buscadas, juntas = _hacen_falta(rs), defaultdict(dict)
+    for x in vienen:
+        if (*_de(x["serie"]), x["lugar"]) in buscadas:
+            juntas[x["serie"], x["lugar"]][date.fromisoformat(x["fecha"])] = float(x["valor"])
+    return [(*clave, d.isoformat(), v, round(lo_usual(x, d), 2)) for clave, x in sorted(juntas.items()) for d, v in sorted(x.items()) if _toca(d)]
 
 
 def main(argv: list[str]) -> int:
     from . import cultivos_pantalla as pantalla
 
-    if len(argv) != 3:
+    if len(argv) != 2:
         print(__doc__)
         return 2
-    carpeta, icen, salida = map(Path, argv)
-    t = lim.semanal(pantalla.cuatro(pantalla.filas(carpeta, "clima-temperatura-pisco.csv.gz", "clima-temperatura-pisco-alimento.csv.gz")))
-    normales = pantalla._por_mes(carpeta / pantalla.USUAL, ("variable", "campos", "lugar"), "valor")
-    grados = aprende(t, normales, [r for r in lim.reglas() if r.regla in PROBADAS], lee_icen(icen))
-    salida.write_text(json.dumps({"firma": None, "hecha": None, "grados": grados}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print({k: len(v) for k, v in grados.items()})
+    filas = aparta(pantalla.filas(Path(argv[0]), "clima-temperatura-pisco.csv.gz", "clima-temperatura-pisco-alimento.csv.gz"), lim.reglas())
+    texto = io.StringIO()
+    csv.writer(texto, lineterminator="\n").writerows([CABECERA, *filas])
+    Path(argv[1]).write_bytes(gzip.compress(texto.getvalue().encode(), mtime=0))
+    print(f"{len(filas)} filas")
     return 0
 
 

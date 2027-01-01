@@ -248,10 +248,13 @@ def test_si_la_fuente_calla_un_martes_la_pagina_sigue_y_dice_el_ultimo_dia_que_s
     assert d.revisa(ruta) == ""
 
 
-@pytest.mark.parametrize("corte, hasta", [(date(2026, 12, 27), "2026-12-27"), (date(2026, 12, 26), "2026-12-20")])
-def test_los_datos_llegan_hasta_el_domingo_de_la_semana_del_ultimo_precio(corte, hasta):
+@pytest.mark.parametrize("serie, corte, hasta", [
+    ("2026-12-20", date(2026, 12, 27), "2026-12-27"), ("2026-12-20", date(2026, 12, 26), "2026-12-20"),
+    ("2026-12-06", date(2026, 12, 26), "2026-12-20"),  # dos semanas sin cerrar: el precio del martes dice que la del 20 ya pasó
+    ("2026-12-06", date(2026, 12, 27), "2026-12-27")])
+def test_los_datos_llegan_hasta_el_domingo_de_la_semana_del_ultimo_precio(serie, corte, hasta):
     """Faltan las toneladas y calla el puesto: el pronóstico se hizo con el precio de ese martes."""
-    assert d._ultimo_domingo([{"serie": [["2026-12-20", 1]], "reciente": {"fecha": "2026-12-22"}}, {"serie": [["2026-12-13", 1]]}], corte) == hasta
+    assert d._ultimo_domingo([{"serie": [[serie, 1]], "reciente": {"fecha": "2026-12-22"}}, {"serie": [["2026-12-06", 1]]}], corte) == hasta
 
 
 def test_de_un_alimento_sin_una_semana_entera_se_dice_de_que_semana_es_el_hueco():

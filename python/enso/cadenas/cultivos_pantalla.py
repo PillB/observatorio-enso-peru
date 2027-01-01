@@ -115,12 +115,12 @@ def arma(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> list[dict]:
     if not x.salio:
         raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
     ultimo = date.fromisoformat(max(x.salio))
-    mar, fijo = casos.lee(carpeta, corte), json.loads(casos.FIJO.read_text("utf-8"))
+    antes = casos.lee()
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
     for texto, r in zip(textos, lim.reglas(ruta), strict=True):
         regla = _regla(texto, r)
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
-        tres = casos.arma(r, bool(regla["pierde"]), x, mar, corte, nombres, fijo)
+        tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
         salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **({"casos": tres} if tres else {})})
     return salen

@@ -14,7 +14,6 @@ from __future__ import annotations
 import csv
 import sys
 from collections import defaultdict
-from copy import copy
 from datetime import date, timedelta
 from functools import lru_cache, partial
 from pathlib import Path
@@ -72,9 +71,11 @@ def del_mes(semanas: np.ndarray) -> np.ndarray:
 
 
 def cambio(antes: np.ndarray, despues: np.ndarray, pesan: np.ndarray, entran: float = ENTRAN) -> np.ndarray:
-    """(alimento, semana) → cuánto cambió lo que cuestan juntos, en logaritmo, con los alimentos que tienen los dos precios. Si son pocos, nada."""
-    hay = np.isfinite(antes) & np.isfinite(despues)
-    a, b = ((np.where(hay, x, 0.0) * pesan[:, None]).sum(0) for x in (antes, despues))
+    """(ciudad, alimento, semana) → cuánto cambió lo que cuestan juntos, en logaritmo. De cada alimento, la ciudad del medio entre las que tienen los dos precios: si una
+    entrara o saliera, su diferencia con las otras parecería un cambio. Con pocos alimentos, nada."""
+    dos = np.isfinite(antes) & np.isfinite(despues)
+    hay = dos.any(0)
+    a, b = ((np.where(hay, del_medio(np.where(dos, x, np.nan)), 0.0) * pesan[:, None]).sum(0) for x in (antes, despues))
     sirve = (hay.mean(0) >= entran) & (a > 0)
     return np.log(np.divide(b, a, out=np.full(a.shape, np.nan), where=sirve))
 
@@ -88,13 +89,17 @@ def _ciudades(claves: Sequence[tuple[str, str]], departamento: str) -> list[str]
     return sorted({lugar for serie, lugar in claves if serie.startswith(PUESTO) and lugar[:2] == departamento})
 
 
-def _del_medio(vista: Vista, departamento: str, alimentos: Sequence[str], de) -> np.ndarray:
-    """(alimento, semana): con varias ciudades, la del medio. ``de`` saca de la vista lo que se quiere de una serie."""
-    claves, vacia = set(vista.claves), np.full(len(vista.semanas), np.nan)
-    por = np.array([[de(vista, f"{PUESTO}.{a}", c) if (f"{PUESTO}.{a}", c) in claves else vacia for a in alimentos] for c in _ciudades(vista.claves, departamento)])
+def del_medio(por: np.ndarray) -> np.ndarray:
+    """(ciudad, ...) → la ciudad del medio, entre las que traen precio."""
     sale, hay = np.full(por.shape[1:], np.nan), np.isfinite(por).any(0)
     sale[hay] = np.nanmedian(por[:, hay], axis=0)
     return sale
+
+
+def _por_ciudad(vista: Vista, departamento: str, alimentos: Sequence[str], de) -> np.ndarray:
+    """(ciudad, alimento, semana). ``de`` saca de la vista lo que se quiere de una serie."""
+    claves, vacia = set(vista.claves), np.full(len(vista.semanas), np.nan)
+    return np.array([[de(vista, f"{PUESTO}.{a}", c) if (f"{PUESTO}.{a}", c) in claves else vacia for a in alimentos] for c in _ciudades(vista.claves, departamento)])
 
 
 def _semanal(vista: Vista, serie: str, lugar: str) -> np.ndarray:
@@ -106,7 +111,7 @@ def resultados(t: Tabla) -> Iterator[tuple[str, str, date, float, date]]:
     verdad = t.verdad()
     sabido = _publicado(t)
     for departamento, kilos in pesos().items():
-        mes = del_mes(_del_medio(verdad, departamento, list(kilos), _semanal))
+        mes = del_mes(_por_ciudad(verdad, departamento, list(kilos), _semanal))
         y = cambio(_antes(mes, MES), mes, np.array(list(kilos.values())))
         for k in np.flatnonzero(np.isfinite(y)):
             lunes = lunes_de(int(verdad.semanas[k]))
@@ -145,12 +150,10 @@ class Mirada(NamedTuple):
 
 
 def _ultimo_dia(vista: Vista, serie: str, lugar: str) -> np.ndarray:
-    """El último precio conocido al terminar cada semana, si es de las cuatro últimas. Uno más viejo torcería la ciudad del medio: en el mes de esa ciudad ya no está."""
-    dias = vista.dias_como_hoy(serie, lugar)
-    plano = dias.reshape(-1)
+    """El último precio conocido al terminar cada semana. Uno de hace más de un mes no llega a contar: esa ciudad ya no tiene mes con que compararlo."""
+    plano = vista.dias_como_hoy(serie, lugar).reshape(-1)
     cual = np.maximum.accumulate(np.where(np.isfinite(plano), np.arange(len(plano)), -1))[SEMANA - 1::SEMANA]
-    fresco = (cual >= 0) & (np.arange(len(dias)) - cual // SEMANA < MES)
-    return np.where(fresco, plano[cual], np.nan)
+    return np.where(cual >= 0, plano[cual], np.nan)
 
 
 def _como_hoy(vista: Vista, serie: str, lugar: str) -> np.ndarray:
@@ -176,10 +179,10 @@ def _empuja_el_mayorista(vista: Vista, alimentos: Sequence[str], gasta: np.ndarr
 
 def _un_departamento(vista: Vista, departamento: str, y: np.ndarray) -> dict[str, np.ndarray]:
     alimentos, pesan = list(pesos()[departamento]), np.array(list(pesos()[departamento].values()))
-    hoy, semana = (_del_medio(vista, departamento, alimentos, de) for de in (_ultimo_dia, _como_hoy))
+    hoy, semana = (_por_ciudad(vista, departamento, alimentos, de) for de in (_ultimo_dia, _como_hoy))
     mes = del_mes(semana)
     return {"impulso": cambio(mes, hoy, pesan), "mes": cambio(_antes(mes, MES), mes, pesan), "anio": cambio(_media_movil(semana, ANIO, ANIO // 2), mes, pesan),
-            "epoca": _de_la_epoca(y), "mayorista": _empuja_el_mayorista(vista, alimentos, mes * pesan[:, None])}
+            "epoca": _de_la_epoca(y), "mayorista": _empuja_el_mayorista(vista, alimentos, del_medio(mes) * pesan[:, None])}
 
 
 def _de_la_epoca(y: np.ndarray) -> np.ndarray:
@@ -269,12 +272,7 @@ def corre(t: Tabla, lunes: Sequence[date], procesos: int = 4) -> banco.Corrida:
 
 def girada(t: Tabla, pasos: int = 1) -> Tabla:
     """La misma tabla con el mayorista de cada alimento puesto en otro. Si con ella la ayuda del mayorista es la misma, no venía de ese alimento."""
-    suyos = [k for k, (serie, _) in enumerate(t.claves) if serie.startswith(MAYOR)]
-    a_cual = np.arange(len(t.claves))
-    a_cual[suyos] = np.roll(suyos, pasos)
-    otra = copy(t)
-    otra.clave = a_cual[t.clave]
-    return otra
+    return t.girada(lambda serie: serie.startswith(MAYOR), pasos)
 
 
 def pasa(q: np.ndarray, niveles: Sequence[float], corte: float) -> np.ndarray:

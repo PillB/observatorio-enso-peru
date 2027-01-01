@@ -11,7 +11,7 @@ se llena desde la computadora de un colaborador. Si se detiene, la pantalla sigu
 
 | Etapa | Cada cuánto | Qué deja | Quién la hizo y la mantiene | Si falla |
 |---|---|---|---|---|
-| 1. Leer: llegadas, origen y precios (SIEA), vías (MTC), diésel (OSINERGMIN), temperatura y lluvia | A diario. La lectura pide otra vez las últimas cinco semanas | Filas `serie, lugar, fecha → valor` | Datos (`datos_*.py`) y Agricultura (`cultivos_*.py`) | Dice la fuente, el campo o el nombre que cambió, y no entrega nada a medias |
+| 1. Leer: llegadas, origen y precios (SIEA, y si calla el reporte diario del MIDAGRI), vías (MTC), diésel (OSINERGMIN), temperatura y lluvia | A diario. La lectura pide otra vez las últimas cinco semanas | Filas `serie, lugar, fecha → valor` | Datos (`datos_*.py`) y Agricultura (`cultivos_*.py`) | Dice la fuente, el campo o el nombre que cambió, y no entrega nada a medias |
 | 2. Juntar con la historia | Después de cada lectura | Los archivos de la historia y `revisiones.csv`, con lo que la fuente corrigió | Integración (`refresco.py`) | Una serie que falta, otra unidad o media historia reescrita detienen la junta: sigue lo de ayer |
 | 3. Pronosticar | El lunes, antes de que exista un precio de la semana. Los demás días solo se compara con lo que va pasando | El pronóstico y su sello, que no se reescribe | Modelos (`pronostico_sello.py`) | Sin sello no hay pronóstico nuevo. El anterior vale 14 días y después se retira solo |
 | 4. Corregir y reentrenar | El ancho, cada lunes, con lo que de verdad pasó. Los modelos, cada semana | El modelo que compite y su nota | Modelos | Sigue el que estaba |
@@ -52,6 +52,18 @@ cada alimento en épocas tranquilas (`origenes.CALMA`, 28 de junio de 2026): se 
   no hubo reporte; repite el día anterior; reescribe meses; trae una fecha de mañana. En cada caso: sigue lo último bueno, y el aviso dice qué pasó.
 * **Faltar una semana.** El robot no corre de tres a diez días, y después se pone al día solo.
 * **Cambiar de año.** Semana 53, 1 de enero, y el 29 de febrero en lo usual de otros años.
+
+## Si algo falla
+
+`estado.json` dice por cada fuente la causa, desde cuándo y quién actúa. El aviso al equipo sale si pasa un día.
+
+| Calla | Qué sigue en la página | Qué se detiene | Qué hacer |
+|---|---|---|---|
+| El SIEA | El último precio y las toneladas de cada día, del reporte diario del MIDAGRI (`siea-reemplazo` en el estado). Uno de cada cinco reportes sale con un día o más de atraso | Las semanas, lo de cada región, el precio en el puesto y el pronóstico nuevo | Si dice «no responde», esperar. Si dice «cambió la forma», corregir `datos_siea.py`: el reemplazo da tiempo, no lo arregla |
+| El SIEA y el reporte | Lo último de los dos, con su fecha | Todo lo del mercado | Lo mismo. Son dos sitios del mismo ministerio: pueden caer juntos |
+| El BCRP | El índice de precios, del INEI | La cosecha de limón | Nada: se vuelve a preguntar en cada ronda |
+
+`siea-reemplazo` con `enEspera` no es una falla: no hizo falta preguntarle.
 
 ## Lo que no se puede automatizar
 

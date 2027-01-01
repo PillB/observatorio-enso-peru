@@ -145,12 +145,13 @@ test('un año que dio más de lo usual se sale del vidrio y cabe en la fila', ()
 });
 
 test('cada fila dice su lluvia, cuánto hubo de menos y de cuánto; lo mismo en voz y en la tabla', () => {
-  assert.match(sinMarcas(delAno(fila(), 2008)), /500 mm de enero a abril/); assert.match(sinMarcas(delAno(fila(), 2008)), /18 mil t menos 22 mil t; lo usual, 40/);
-  for (const ano of [2008, 2012, 2027]) assert.match(delAno(fila(), ano), new RegExp(`class="llu-antes"[^>]*>${ano - 1}<`)); // noviembre y diciembre son del año anterior
+  assert.match(sinMarcas(delAno(fila(), 2008)), /500 mm de enero a abril/); assert.match(sinMarcas(delAno(fila(), 2008)), /18 mil t menos 22; lo usual, 40/);
+  assert.match(String(pagina(estado(), M)), /<b class="llu-v-antes">año anterior<\/b>/); // una vez, sobre noviembre y diciembre: en cada fila se creía que el tubo también era de ese año
   assert.match(delAno(fila(), 2012), /aria-label="2012: 600 mm de enero a abril; en agosto y setiembre, 30 mil toneladas de limón, y lo usual son 40\."/);
   assert.match(delAno(fila(), 2027), /aria-label="2027: 590 mm en noviembre y diciembre\."/);
   assert.match(sinMarcas(tabla(con())), /2017 15 800 10 40 2023 15 450 30 40 2027 590 se cuenta desde enero$/);
-  assert.equal(dice.deMenos({ hay: 41.4, usual: 30.2 }), '11 mil t más');
+  assert.equal(dice.deMenos({ hay: 41.4, usual: 30.2 }), '11,2 mil t más');
+  assert.equal(dice.deMenos({ hay: 30.64, usual: 41.36 }), '10,8 mil t menos'); // 41,4 menos 30,6, que es lo que va escrito al lado; sin redondear antes daba 10,7
 });
 
 // --- Mes a mes ------------------------------------------------------------------------------------------------------------
