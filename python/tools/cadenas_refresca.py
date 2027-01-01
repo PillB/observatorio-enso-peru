@@ -16,19 +16,22 @@ import subprocess
 import sys
 import tempfile
 from datetime import UTC, date, datetime
+from functools import cache
 from pathlib import Path
 from types import ModuleType
 from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, datos_agua, datos_caminos, datos_hoy, datos_riego, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
+from enso.fetch import ssl_context
 from enso.nombre import UA
+from enso.tablero import ext_pechp
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
 
-from . import cadenas_datos, cadenas_hoy, cadenas_respaldo
+from . import cadenas_agua, cadenas_datos, cadenas_hoy, cadenas_respaldo
 
 FIJOS = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas"
 FIRMADAS = FIJOS / "partes"
@@ -38,6 +41,8 @@ DE_CAMINOS = ("siea-ingreso", "siea-origen")
 DEL_CLIMA = (Path(cultivos_diario.__file__), FIJOS / cultivos_diario.RECETA)
 #: Quien calcula las partes de vías, caminos y diésel.
 CUENTAN = tuple(Path(m.__file__) for m in (origenes, datos_caminos, datos_hoy, cadenas_hoy))
+#: Quien lee el informe del canal.
+DEL_RIEGO = tuple(Path(m.__file__) for m in (ext_pechp, datos_agua, datos_riego))
 T = TypeVar("T")
 
 
@@ -136,6 +141,21 @@ def _papa(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
                   lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
 
 
+def _riego(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
+    """El canal de Poechos a Piura. La pregunta corta baja el último informe, de tres kilobytes, y quien lee lo vuelve a usar. No insiste: la ronda que sigue es en tres
+    horas, y un servidor lento no puede gastar el tiempo de las demás fuentes."""
+    trae = cache(lambda dia: cadenas_agua.un_informe(cliente, dia, esperas=(), limite=30))
+
+    def marca() -> str:
+        dia, cuerpo = datos_riego.el_ultimo(trae, hoy)
+        return f"{dia} {hashlib.sha256(cuerpo).hexdigest()[:8]} {_cuenta(DEL_RIEGO)}"
+
+    def lee() -> dict:
+        antes = refresco.lee(FIJOS / f"{datos_riego.ARCHIVO}.csv.gz") | ronda.historia(rama, datos_riego.ARCHIVO)
+        return {"filas": datos_riego.lee(trae, antes, hoy, _avisa)}
+    return Fuente(datos_riego.ARCHIVO, "PECHP, canal de Poechos a Piura", "un informe al día", con_causa(marca), con_causa(lee), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
+
+
 def _dia(nodos: list[dict]) -> str:
     return max(n["hoy"]["fecha"] for n in nodos)
 
@@ -163,6 +183,7 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
     return [_mensual(ronda.IPC, "Índice de precios de Lima, BCRP o INEI", lambda: _del_indice(cliente, hoy)),
             _mensual(limon_lluvia.COSECHA, "BCRP, cosecha de limón", lambda: _del_bcrp(cliente, hoy, limon_lluvia)),
             _papa(cliente, rama, hoy),
+            _riego(cliente, rama, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
@@ -198,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--rama", type=Path, required=True, help="la carpeta con la rama data-cadenas")
     a, ahora = p.parse_args(argv), datetime.now(UTC)
-    with httpx.Client(timeout=180, follow_redirects=True) as cliente:
+    with httpx.Client(timeout=180, follow_redirects=True, verify=ssl_context()) as cliente:
         estado = ronda.corre(a.rama, piezas(cliente, a.rama, ahora.astimezone(LIMA).date()), ahora)
     for x in estado["fuentes"]:
         print(_renglon(x), flush=True)

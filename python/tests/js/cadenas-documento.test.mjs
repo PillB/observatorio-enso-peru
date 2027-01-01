@@ -729,6 +729,30 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   falla('K12', pon(sale({ frases: frases({ olluco: 'Cifra provisional del olluco.' }) })), 'habla del trabajo');
 });
 
+/** Un día por fila desde el 1 de diciembre: con agua hasta el 9 y casi sin agua desde el 10. Las cifras son inventadas. */
+const canal = (cambia = {}) => ({ id: 'poechos-piura', alimento: 'limon', evidencia: 'cuenta', firma: 'otro programa', unidad: 'm³/s', hoy: { valor: 1.86, fecha: '2026-12-19' }, bajo: { de: 5, desde: '2026-12-10', dias: 10 },
+  normal: { desde: 9.2, hasta: 17.1, anos: 10, dentro: 8 }, usuales: [['2026-12-05', 10, 20], ['2026-12-12', 9.5, 18], ['2026-12-19', 9.2, 17.1]], vence: '2026-12-24',
+  serie: Array.from({ length: 19 }, (_, i) => [`2026-12-${String(i + 1).padStart(2, '0')}`, i < 9 ? 15 : 1.86]), fuente: { institucion: 'Quien lo opera', url: 'https://ejemplo.pe' },
+  frases: { lleva: 'El canal llevó 1,9 m³/s el 19 de diciembre, y menos de 5 desde el 10 de diciembre. En estas semanas, en 8 de los 10 años anteriores, llevó de 9 a 17.', riega: 'De él riega un valle. El otro riega de otra represa.' }, ...cambia });
+const enCanal = (dia, v) => ({ serie: canal().serie.map(([f, x]) => [f, f === dia ? v : x]) });
+const diria = (antes, despues) => ({ frases: { ...canal().frases, lleva: canal().frases.lleva.replace(antes, despues) } });
+test('el canal casi sin agua: un hecho con sus dos frases, sin causa ni precio, y vence', () => {
+  const pon = (...l) => (d) => { d.riego = l; }, noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K18', pon(canal(x)), palabra));
+  for (const bien of [[], [canal()], [canal(enCanal('2026-12-15', null))], [canal(enCanal('2026-12-10', 4.99))], [canal({ vence: '2026-12-26' })], [canal({ vence: '2026-12-21' })]]) assert.doesNotThrow(con(pon(...bien)));
+  falla('K18', pon(canal(), canal()), 'dos veces');
+  noPasa('es una cuenta', { firma: ' ' }, { evidencia: 'efecto' }, { alimento: '' }, { unidad: '' }, { fuente: { institucion: 'Quien lo opera' } }, { fuente: undefined });
+  noPasa('uno por uno', { hoy: { valor: 1.86, fecha: '2026-12-22' }, serie: [...canal().serie, ['2026-12-20', 1.86], ['2026-12-21', 1.86], ['2026-12-22', 1.86]] }, { hoy: { valor: 1.86, fecha: '2026-12-18' } }, { hoy: { valor: 2, fecha: '2026-12-19' } }, { serie: canal().serie.slice(0, -1) }, { serie: canal().serie.filter((_, i) => i !== 14) }, { serie: undefined }, enCanal('2026-12-15', -1));
+  noPasa('venció', { vence: '2026-12-20' }, { vence: '2026-12-27' }, { vence: undefined });
+  noPasa('más de una semana', enCanal('2026-12-15', 5), enCanal('2026-12-10', null), enCanal('2026-12-09', 4.9), { bajo: { de: 5, desde: '2026-12-10', dias: 11 } }, { bajo: undefined });
+  noPasa('más de una semana', { ...Object.fromEntries([['serie', canal().serie.map(([f]) => [f, f < '2026-12-13' ? 15 : 1.86])]]), bajo: { de: 5, desde: '2026-12-13', dias: 7 } });
+  noPasa('suele llevar así de poco', ...[{ anos: 7, dentro: 5 }, { dentro: 9 }, { desde: 5 }, { desde: 18 }].map((x) => ({ normal: { ...canal().normal, ...x } })), { normal: { ...canal().normal, desde: 5 }, usuales: [['2026-12-19', 5, 17.1]] }, { usuales: [] }, { usuales: [['2026-12-19', 9, 17.1]] }, { usuales: [['2026-12-12', 9.2, 17.1]] },
+    { usuales: [['2026-12-12', 20, 10], ['2026-12-19', 9.2, 17.1]] });
+  noPasa('una frase sin la otra', { frases: undefined }, { frases: { riega: canal().frases.riega } }, { frases: { lleva: canal().frases.lleva } }, { frases: { ...canal().frases, riega: 'De él riega un valle.' } });
+  noPasa('las cifras de al lado', diria('1,9', '2,0'), diria('menos de 5', 'menos de 6'), diria('en 8 de', 'en 9 de'), diria('los 10 años', 'los 11 años'), diria('de 9 a', 'de 10 a'), diria('a 17', 'a 18'), diria('el 19 de', 'el 18 de'), diria('el 10 de', 'el 9 de'));
+  noPasa('cuenta una causa', ...['Por eso faltó agua.', 'El limón subió.', 'El precio del limón es otro.', 'El limón está caro.'].map((x) => ({ frases: { ...canal().frases, riega: `${canal().frases.riega} ${x}` } })));
+  falla('K12', pon(canal({ frases: { ...canal().frases, riega: 'El otro riega de otra represa. Cifra provisional.' } })), 'habla del trabajo');
+});
+
 const PIURA = { departamento: '20', nombre: 'Piura', modelo: 'arboles+propio', clase: 'modelo', desde: '2026-12-21', hasta: '2027-01-17', vale: '2026-12-29', cambio: { p05: -3, p10: -2.1, p25: 0, p50: 2, p75: 5, p90: 8.9, p95: 11 },
   acierto: { origenes: 150, cobertura80: 79.5, anchoMayor: 40, mejora: 9.9, li95: 5.8, contra: 'ultimo+propio' }, publicable: true, firma: 'otro programa' };
 test('lo básico de un departamento: cuatro semanas desde un lunes, con su examen, y nunca una probabilidad de pasar un corte', () => {

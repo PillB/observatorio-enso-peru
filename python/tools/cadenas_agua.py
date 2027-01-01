@@ -37,9 +37,9 @@ VIEJO = timedelta(days=7)
 ESPERAS = (20, 60)
 
 
-def pide(pregunta: Callable[[], httpx.Response]) -> httpx.Response:
+def pide(pregunta: Callable[[], httpx.Response], esperas: tuple[int, ...] = ESPERAS) -> httpx.Response:
     """Insiste si se cortó o si el servidor tropezó. Un rechazo no se insiste."""
-    for espera in (*ESPERAS, None):
+    for espera in (*esperas, None):
         try:
             r = pregunta()
             if r.status_code < 500:
@@ -79,16 +79,22 @@ def _falta(carpeta: Path, dia: date, hoy: date) -> bool:
     return not (carpeta / f"{dia}.csv").exists() and (hoy - dia <= INSISTE or not (carpeta / f"{dia}.no").exists())
 
 
+def un_informe(cliente: httpx.Client, dia: date, pausa: float = 1.2, esperas: tuple[int, ...] = ESPERAS, limite: float = 90) -> bytes | None:
+    """El del PECHP de ese día, o ``None`` si no está. ``limite``: segundos por pedido."""
+    r = pide(lambda: cliente.get(f"{PAGINA}/csv/{dia}", headers={"User-Agent": UA}, timeout=limite), esperas)
+    if r.status_code not in (200, 404):
+        raise FuenteCaida("el PECHP no dio su informe", f"HTTP {r.status_code}, {len(r.content)} bytes")
+    time.sleep(pausa)
+    return r.content if r.status_code == 200 else None
+
+
 def baja_piura(cliente: httpx.Client, carpeta: Path, hoy: date, pausa: float = 1.2) -> int:
     """Cuántos días se pidieron. El que no tuvo informe queda anotado con un archivo vacío, ``AAAA-MM-DD.no``."""
     carpeta.mkdir(parents=True, exist_ok=True)
     faltan = [d for n in range((hoy - PIURA_DESDE).days + 1) if _falta(carpeta, d := PIURA_DESDE + UN_DIA * n, hoy)]
     for dia in faltan:
-        r = pide(lambda: cliente.get(f"{PAGINA}/csv/{dia}"))
-        if r.status_code not in (200, 404):
-            raise FuenteCaida("el PECHP no dio su informe", f"HTTP {r.status_code}, {len(r.content)} bytes")
-        (carpeta / f"{dia}{'.csv' if r.status_code == 200 else '.no'}").write_bytes(r.content if r.status_code == 200 else b"")
-        time.sleep(pausa)
+        cuerpo = un_informe(cliente, dia, pausa)
+        (carpeta / f"{dia}{'.no' if cuerpo is None else '.csv'}").write_bytes(cuerpo or b"")
     return len(faltan)
 
 
