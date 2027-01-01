@@ -648,6 +648,7 @@ test('tres casos: lo que mandaron la última vez es de esa temporada, cuadra con
   pasan(con, [{}, { hasta: '2026-09-12' }, { estos: 0, demas: 0, todo: 0, porMes: [0], frase: 'Mandaron lo mismo.' }]);
   noPasan(con, [{ meses: ['2025-09'] }, { hasta: '2026-10-02' }, { hasta: undefined }, { contra: [2024, 2025] }, { contra: [2024, 2025, 2026] }, { contra: undefined }, { todo: 31 }, { todo: -42 }, { estos: -101 }, { demas: 29.3 }, { porMes: [] }, { porMes: [null] },
     { frase: undefined }, { frase: 'Mandaron 40 % menos.' }, { frase: 'Mandaron 49 % menos, y las demás, 29 % más.' }], 'lo que faltaría en Lima');
+  falla('K12', (d) => { d.limites = [con({ frase: `${bueno.frase} Cifra provisional.` })].flat(); }, 'habla del trabajo');
 });
 
 test('las provincias frescas están lejos del límite y salen una sola vez', () => {

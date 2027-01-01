@@ -85,6 +85,23 @@ def rama_con_viaje(route):
     return route.fulfill(json=d)
 
 
+def en_frase(dia, otro=None):
+    """«29 de diciembre», o solo «8» si el mes es el de la fecha de al lado."""
+    meses = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
+    return f"{dia.day}" if otro and (dia.year, dia.month) == (otro.year, otro.month) else f"{dia.day} de {meses[dia.month - 1]}"
+
+
+def un_canal(generado):
+    """Un canal de ejemplo con 22 días casi sin agua, medido hasta el día antes de ese documento."""
+    fuente, hoy = {"institucion": "Fuente de ejemplo", "url": "https://ejemplo.pe"}, (datetime.fromisoformat(generado.replace("Z", "+00:00")) - timedelta(hours=5)).date() - timedelta(days=1)
+    corte, llovio = hoy - timedelta(days=21), hoy - timedelta(days=1)
+    return {"id": "ejemplo", "alimento": "limon", "evidencia": "cuenta", "firma": "Ejemplo", "unidad": "m³/s", "hoy": {"valor": 1.9, "fecha": f"{hoy}"}, "bajo": {"de": 5, "desde": f"{corte}", "dias": 22},
+            "normal": {"desde": 9.2, "hasta": 17.1, "anos": 10, "dentro": 8}, "usuales": [[f"{hoy - timedelta(days=7 * k)}", 9.2, 17.1] for k in range(4, -1, -1)], "vence": f"{hoy + timedelta(days=7)}", "causa": None, "fuente": fuente,
+            "serie": [[f"{hoy - timedelta(days=k)}", 20 if k > 21 else 1.9] for k in range(34, -1, -1)], "lluvia": {"desde": f"{corte}", "hasta": f"{corte + timedelta(days=20)}", "mm": 390, "fuente": fuente},
+            "frases": {"lleva": f"El canal llevó 1,9 m³/s el {en_frase(hoy)}, y menos de 5 desde el {en_frase(corte, hoy)}. En estas semanas, en 8 de los 10 años anteriores, llevó de 9 a 17.",
+                       "riega": f"De él riega un valle, donde del {en_frase(corte, llovio)} al {en_frase(llovio)} llovieron cerca de 390 mm. El otro valle riega de otra represa."}}
+
+
 def rama_con_lluvia(route):
     """El mismo documento con los años de lluvia de ejemplo. El de la copia puede no traerlos."""
     d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
@@ -96,6 +113,8 @@ def rama_con_lluvia(route):
         "frase": "Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.",
         "mesesDeLluvia": [1, 4], "anos": [anio(2008, 500), anio(2012, 600), anio(2017, 800), anio(2023, 450)], "secos": {"anos": 16, "semanas": [300] * 18}, "ahora": ahora,
         "fuenteLluvia": fuente, "fuenteCosecha": fuente}]
+    d["generado"] = f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"
+    d["riego"] = [un_canal(d["generado"])]
     return route.fulfill(json=d)
 
 
@@ -353,8 +372,11 @@ def test_la_lluvia_y_el_limon_cumplen_la_misma_vara(abre):
     page, _, _ = abre("#/publico/cadenas/limon", ids=None, rama=rama_con_lluvia)
     page.get_by_role("button", name="En la chacra").click()
     page.locator(".llu-maquina").wait_for()
-    assert "pasó las cuatro veces desde 2007" in page.locator(".cad-dice").inner_text().replace("\u00a0", " ")
+    assert "pasó las cuatro veces desde 2007" in page.locator(".llu-panel .cad-dice").inner_text().replace("\u00a0", " ")
     assert page.locator(".llu-dibujo").count() == 5
+    dice = page.locator(".can-panel").inner_text().replace("\u00a0", " ")
+    assert page.locator(".can-panel a").evaluate_all("(l) => l.map((a) => a.href)") == ["https://ejemplo.pe/"]
+    assert "El canal llevó 1,9 m³/s" in dice and "riega de otra represa" in dice  # las dos frases, siempre juntas
 
 
 @pytest.mark.browser

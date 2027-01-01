@@ -29,6 +29,7 @@ import { semanaDe, tiempo } from './origen-semanas.js';
 import { aQuieto, momento as visita, MUEVE as MUEVE_VISITA, pagina as paginaDelPuesto, QUIETO as HOY_EN_EL_PUESTO } from './puesto.js';
 import { prepara as preparaPuesto } from './puesto-modelo.js';
 import { cuandoMenos } from './menos.js';
+import { canal, suCanal } from './canal.js';
 import { elegido as enSuLugar, pagina as paginaDeLosSustitutos } from './sustitutos.js';
 import { prepara as preparaSustitutos } from './sustitutos-modelo.js';
 import { alCuadro, alTocar as alTocarPaseo, aQuieto as paseoQuieto, pagina as paginaDeTodo, QUIETO as PASEO_EN_HOY } from './todo.js';
@@ -190,7 +191,7 @@ function deLaLluvia(e) {
   const letra = laLetra(), cuantos = enLosAnos(e).filas.length;
   return { letra: 0.85 * letra, alto: ancha() ? Math.max(4.4 * letra, Math.min(8 * letra, (innerHeight - RESTO_DE_LA_LLUVIA * letra) / cuantos)) : 5.5 * letra };
 }
-const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover() })}${papel(enLosAnos(e))}`;
+const enLaLluvia = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLaLluvia(e, { ...deLaLluvia(e), quieto: sinMover(), canal: canal(suCanal(e.riego, enLosAnos(e).id, diaLima(Date.now()))) })}${papel(enLosAnos(e))}`;
 /** Los próximos meses: los tubos se reparten lo que queda entre la respuesta y la clave, que miden ``RESTO_DE_LOS_PROXIMOS`` letras. */
 const RESTO_DE_LOS_PROXIMOS = 35;
 function deLosProximos() {
@@ -430,7 +431,7 @@ const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].i
 function lasOtras(doc, son, ahora) {
   const diesel = doc.nodos.find((n) => n.id === 'diesel'), campo = { chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son) };
   return {
-    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc),
+    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, riego: doc.riego ?? [], bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc),
     fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias, puesto: doc.nodos.find((n) => n.id.startsWith('consumo-'))?.fuente },
   };
 }
