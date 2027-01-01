@@ -30,5 +30,11 @@ dijo="$(</tmp/primera.json)"
 echo "$dijo"
 espera "$dijo" '"segundos":' 'la vuelta terminó y dice cómo le fue'
 espera "$(pide "$DEPOSITO/storage/v1/b/memoria/o")" 'tablero.tar' 'quedó guardado lo que recuerda'
-llego="$(pide "$TABLERO/api/tablero/externo" | head -c 300)$(pide "$TABLERO/api/tablero/alimentos" | head -c 300)"
-espera "$llego" '"schema":' 'al Tablero le llegó al menos una de las dos lecturas'
+externo="$(pide "$TABLERO/api/tablero/externo")" alimentos="$(pide "$TABLERO/api/tablero/alimentos")"
+espera "${externo:0:300}${alimentos:0:300}" '"schema":' 'al Tablero le llegó al menos una de las dos lecturas'
+
+# La segunda es la de todos los días: con lo que recuerda, no baja todo otra vez. Sus segundos son los que se pagan.
+dijo="$(pide --max-time 600 --request POST "$LECTURA/vuelta")"
+echo "$dijo"
+espera "$dijo" '"segundos":' 'la segunda también terminó'
+[[ "$dijo" != *'no recuerda las anteriores'* ]] || { echo 'MAL: la segunda no encontró lo de la primera' >&2; exit 1; }
