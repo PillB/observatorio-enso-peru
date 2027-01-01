@@ -77,7 +77,7 @@ La pregunta la puso Validación: si lo que no debe moverse se hubiera movido un 
 * **Solo E7 dice más que «no se ve», y es el único que tiene esta prueba.** A los demás no les quita nada: «no se ve» no se apoya en ella. Pero si alguno diera un efecto con más datos, **le faltaría una prueba** y no podría llamarse `efecto`.
 * Las semanas de antes de la causa (la prueba E2) tienen ahora la misma regla. En E7 cuenta. En la lluvia y en los cortes, no: los cortes la daban por pasada con un rango de ±10.
 * En E2 se quitaron los alimentos de fábrica y no se puso nada en su lugar: no hay otro fresco que llegue a Lima sin pasar por esa lluvia.
-* **Que otro camino dé lo mismo (E6) pedía poco:** que los dos rangos se tocaran. Desde las 05:40 del 1 de enero el otro camino también tiene que dejar fuera el cero y quedar entre la mitad y el doble. En E7 los tres pasan, en alzas y en bajas; en el Callao, 0,92 (0,43 a 1,40) y 1,01 (0,44 a 1,58). En lluvia y en vías no dice nada o falla, y ahí la palabra ya era «no se ve».
+* **Que otro camino dé lo mismo (E6) pedía poco:** que los dos rangos se tocaran. Desde las 05:30 del 1 de enero el otro camino también tiene que dejar fuera el cero y quedar entre la mitad y el doble. En E7 los tres pasan, en alzas y en bajas; en el Callao, 0,92 (0,43 a 1,40) y 1,01 (0,44 a 1,58). En lluvia y en vías no dice nada o falla, y ahí la palabra ya era «no se ve».
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
