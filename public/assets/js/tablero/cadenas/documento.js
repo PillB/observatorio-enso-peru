@@ -320,11 +320,17 @@ const esSitio = (x, limite) => conSitio(x) && ESTADOS.includes(x.estado) && type
 const esCosecha = (c) => conSitio(c) && MES.test(c.siembra) && MES.test(c.cosecha) && c.siembra < c.cosecha && esPerdida(c) && typeof c.completa === 'boolean';
 const conEstudio = (l) => l.alimento && l.etapa && l.quePasa && l.estudio?.cita && enlaceWeb(l.estudio.url);
 const deEstosDias = (l, doc) => l.fuente?.institucion && esFecha(l.hasta) && l.hasta <= enLima(doc.generado) && dias(l.hasta, doc.datosHasta) <= VIEJO;
+/** ``semanas26``: los domingos de atrás, seguidos, hasta ``hasta``. En cada uno, ``serie`` y ``usuales`` son lo que ``valor`` y ``usual`` decían ese día: el último es el de hoy.
+ *  Una semana que no se pudo leer viene en blanco. Un documento de antes de que existieran no las trae. */
+const sonDomingos = (d, hasta) => d.at(-1) === hasta && d.every((f, i) => i === 0 || dias(d[i - 1], f) === 7);
+const esHistoria = (x, n) => [x.serie, x.usuales].every((s) => s?.length === n) && x.usuales.every(num) && x.serie.every((v) => v === null || num(v)) && x.serie.at(-1) === x.valor && x.usuales.at(-1) === x.usual;
+const conHistoria = ({ semanas26: d, lugares, hasta }) => d === undefined || (lugares.length === 0 ? d.length === 0 : sonDomingos(d, hasta) && lugares.every((x) => esHistoria(x, d.length)));
 function limite(l, doc) {
   const donde = `el límite «${l.regla}»`;
   exige(conEstudio(l), 'K13', `${donde} no dice de qué alimento, en qué etapa, qué pasa o de qué estudio sale`);
   exige(l.lugares.every((x) => esSitio(x, l.limite)) && unicos(l.lugares.map((x) => x.lugar)), 'K13', `${donde} trae un lugar repetido, sin nombre o que dice pasarlo y no lo pasa`);
   exige(l.lugares.length === 0 || deEstosDias(l, doc), 'K13', `${donde} no dice de quién es la temperatura, o es de hace más de dos semanas`);
+  exige(conHistoria(l), 'K13', `${donde}: las semanas de atrás no son seguidas, o la última no es la de hoy`);
   exige(l.pierde === null ? l.cosechas.length === 0 : esPerdida(l.pierde) && l.pierde.por, 'K13', `${donde} trae cosechas sin una pérdida que se sostenga, o su rango en desorden`);
   exige(l.cosechas.every(esCosecha), 'K13', `${donde} trae una cosecha sin su lugar, sus meses o su rango en orden`);
 }

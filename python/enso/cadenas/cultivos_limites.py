@@ -205,14 +205,33 @@ def _redondea(x: Sequence[float] | None, cuantos: int) -> tuple[float | None, ..
     return tuple(round(v, 1) for v in x) if x else (None,) * cuantos
 
 
+def _cuatro(ultima: date) -> list[date]:
+    return [ultima - i * SEMANA for i in range(SEMANAS)]
+
+
+def _promedio(x: Mapping[date, float], ultima: date) -> float | None:
+    """De las cuatro semanas que terminan en esa. Con una que falte no hay promedio: serían tres que dicen ser cuatro."""
+    valores = [x.get(d) for d in _cuatro(ultima)]
+    return None if None in valores else fmean(valores)
+
+
+def _lo_usual(normal: Mapping[int, float], ultima: date) -> float:
+    return fmean(normal[d.month] for d in _cuatro(ultima))
+
+
+def historia(t: Semanal, normales: Usuales, r: Regla, lugar: str, semanas: Iterable[date]) -> tuple[list[float | None], list[float]]:
+    """Lo mismo que ``valor`` y ``usual`` de hoy, en cada semana de la lista (sus lunes). Donde falta una de las cuatro, ``None``."""
+    campos, x = serie_de(t, r, lugar)
+    normal, semanas = normales[r.variable, campos, lugar], list(semanas)
+    return ([None if (v := _promedio(x, d)) is None else round(v, 1) for d in semanas], [round(_lo_usual(normal, d), 1) for d in semanas])
+
+
 def _ahora(t: Semanal, normales: Usuales, siembra: Siembras, r: Regla, lugar: str) -> Ahora:
     campos, x = serie_de(t, r, lugar)
     ultima = max(x)
-    cuatro = [ultima - i * SEMANA for i in range(SEMANAS)]
-    if faltan := [d.isoformat() for d in cuatro if d not in x]:
-        raise ValueError(f"{r.regla}, {lugar}: faltan las semanas {', '.join(faltan)}")
-    normal = normales[r.variable, campos, lugar]
-    valor, lo_usual = fmean(x[d] for d in cuatro), fmean(normal[d.month] for d in cuatro)
+    if (valor := _promedio(x, ultima)) is None:
+        raise ValueError(f"{r.regla}, {lugar}: faltan las semanas {', '.join(d.isoformat() for d in _cuatro(ultima) if d not in x)}")
+    lo_usual = _lo_usual(normales[r.variable, campos, lugar], ultima)
     sobre, cuantos = valor - r.limite, en_etapa(r, sembrado_en(r, siembra, lugar), ultima)
     return Ahora(r.regla, r.alimento, lugar, r.lugares[lugar], campos, ultima.isoformat(), round(valor, 1), round(lo_usual, 1), r.limite, round(sobre, 1),
                  estado(sobre), lo_usual > r.limite, racha(x, r.limite, ultima), None if cuantos is None else round(cuantos, 1),

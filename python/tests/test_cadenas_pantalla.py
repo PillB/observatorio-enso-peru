@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import re
 import shutil
 import sys
 from collections import defaultdict
@@ -138,3 +139,53 @@ def test_ocho_meses_de_siembras_y_ninguna_ya_cosechada(carpeta):
     """La papa se cosecha cinco meses después: lo sembrado en abril se cosechó en setiembre, y todavía es noticia."""
     siembras = {c["siembra"] for c in _de(pantalla.arma(carpeta, JUEVES), "papa-noche")["cosechas"]}
     assert siembras == {f"2026-{m:02d}" for m in range(4, 10)}
+
+
+# --- el último medio año ---------------------------------------------------------------------------------------------------------
+
+def test_cada_domingo_de_atras_dice_lo_que_la_pantalla_dijo_ese_dia(carpeta):
+    """La lista armada con el corte en cada domingo es la prueba: lo que se ve atrás no puede ser distinto de lo que se vio entonces."""
+    hoy = pantalla.arma(carpeta, JUEVES)
+    for atras in (0, 1, 9, 25):
+        domingo = date(2026, 12, 27) - atras * lim.SEMANA
+        for x, antes in zip(hoy, pantalla.arma(carpeta, domingo), strict=True):
+            assert x["semanas26"][-1 - atras:][:1] == ([domingo.isoformat()] if x["lugares"] else []), x["regla"]
+            vistos = [(a["lugar"], a["serie"][-1 - atras], a["usuales"][-1 - atras]) for a in x["lugares"]]
+            assert vistos == [(a["lugar"], a["valor"], a["usual"]) for a in antes["lugares"]], (x["regla"], domingo)
+
+
+def test_son_veintiseis_semanas_seguidas(carpeta):
+    limites = pantalla.arma(carpeta, JUEVES)
+    domingos = [(date(2026, 7, 5) + i * lim.SEMANA).isoformat() for i in range(26)]
+    sin_medida = ("papa-sierra", "papa-agua", "tomate-agua", "cebolla-agua")
+    assert {x["regla"]: x["semanas26"] for x in limites} == {x["regla"]: [] if x["regla"] in sin_medida else domingos for x in limites}
+
+
+def test_ningun_lugar_trae_menos_semanas_ni_una_linea_plana(carpeta):
+    lugares = [a for x in pantalla.arma(carpeta, JUEVES) for a in x["lugares"]]
+    assert {len(a["serie"]) for a in lugares} == {len(a["usuales"]) for a in lugares} == {26} and min(len(set(a["serie"])) for a in lugares) > 5
+
+
+def test_una_semana_que_no_se_leyo_deja_cuatro_en_blanco(carpeta):
+    """El promedio es de cuatro semanas: sin la del 7 de setiembre no se saben las que la usan, y las demás siguen."""
+    leido = pantalla.lee(carpeta, JUEVES)
+    papa = next(r for r in lim.reglas() if r.regla == "papa-noche")
+    hueco = {c: {d: v for d, v in x.items() if d != date(2026, 9, 7)} for c, x in leido.semanal.items()}
+    lunes = [date(2026, 8, 31) + i * lim.SEMANA for i in range(6)]
+    con, sin = (lim.historia(t, leido.normales, papa, "1501", lunes) for t in (leido.semanal, hueco))
+    assert sin[0] == [con[0][0], None, None, None, None, con[0][5]] and sin[1] == con[1]
+
+
+def test_lo_usual_de_una_semana_es_el_de_sus_cuatro_y_no_el_de_su_mes():
+    """La que empieza el 7 de setiembre usa tres semanas de agosto: con 10 °C en agosto y 14 en setiembre, lo usual es 11."""
+    papa = next(r for r in lim.reglas() if r.regla == "papa-noche")
+    dias = {date(2026, 8, 3) + i * lim.SEMANA: 16.04 for i in range(6)}
+    clave = ("minima", "papa", "1501")
+    assert lim.historia({clave: dias}, {clave: {8: 10.0, 9: 14.0}}, papa, "1501", [date(2026, 9, 7)]) == ([16.0], [11.0])
+
+
+def test_lo_que_se_lee_en_pantalla_no_habla_de_nuestro_trabajo(carpeta):
+    """P pidió que en la pantalla no se vea qué leímos, qué probamos ni qué no pudimos."""
+    de_trabajo = re.compile(r"le[ií]d[oa]|probar|prueba|regla|sin dato|no se pudo", re.I)
+    for x in pantalla.arma(carpeta, JUEVES):
+        assert not [t for k in ("etapa", "quePasa", "enElPeru", "cuidado") if (t := de_trabajo.search(x[k]))], x["regla"]

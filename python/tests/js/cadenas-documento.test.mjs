@@ -447,6 +447,13 @@ test('cuánto aguanta cada cultivo: de un estudio, en un lugar con nombre y con 
   falla('K13', pon(regla({ lugares: [sitio(), sitio()] })), 'un lugar repetido');
   for (const malo of [{ hasta: null }, { hasta: '2026-12-05' }, { hasta: '2027-02-01' }, { fuente: null }]) falla('K13', pon(regla(malo)), 'de quién es la temperatura');
   for (const malo of [{ pierde: null }, { pierde: { pct: -7, menos: -13, mas: -4, por: '°C' } }, { pierde: { pct: 7, menos: 13, mas: 4, por: '°C' } }, { pierde: { pct: -7, menos: -4, mas: -13 } }]) falla('K13', pon(regla(malo)), 'sin una pérdida que se sostenga');
+  const semanas26 = ['2026-12-06', '2026-12-13', '2026-12-20'], { valor, usual } = sitio(), deTres = { serie: [17.1, null, valor], usuales: [14, 14.2, usual] };
+  const conSemanas = (l = {}, x = {}) => pon(regla({ semanas26, lugares: [sitio({ ...deTres, ...x })], ...l }));
+  assert.doesNotThrow(con(conSemanas()));
+  for (const malas of [['2026-11-29', '2026-12-13', '2026-12-20'], ['2026-11-29', '2026-12-06', '2026-12-13'], []]) falla('K13', conSemanas({ semanas26: malas }), 'las semanas de atrás');
+  for (const malo of [{ serie: [17.1, 18, valor + 1] }, { usuales: [14, 14.2, usual + 1] }, { serie: [valor] }, { usuales: [14, null, usual] }, { serie: ['17', 18, valor] }, { usuales: undefined }]) falla('K13', conSemanas({}, malo), 'las semanas de atrás');
+  assert.doesNotThrow(con(pon(regla({ ...sinCifra, semanas26: [] }))));
+  falla('K13', pon(regla({ ...sinCifra, semanas26, hasta: '2026-12-20' })), 'las semanas de atrás');
   for (const malo of [{ cosecha: '2026-07' }, { siembra: '2026-13' }, { valor: null }, { pct: -60 }, { completa: undefined }]) falla('K13', pon(regla({ cosechas: [cosecha(malo)] })), 'una cosecha sin');
   falla('K12', pon(regla({ cuidado: 'Cifra provisional' })), 'habla del trabajo');
 });
