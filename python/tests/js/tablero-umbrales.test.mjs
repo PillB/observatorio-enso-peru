@@ -9,6 +9,7 @@ import { ARREGLOS, arregla, conDice, textos } from '../../../docs/tablero/audito
 import { conFuentes, fuentes } from '../../../docs/tablero/auditoria/umbrales/pon-fuentes.mjs';
 import { capturasDeAlimentos, delBanco, fichasDeAlimentos, yaEnTablero } from '../../../docs/tablero/auditoria/umbrales/alimentos.mjs';
 import { conAlza, cuenta, domingo, loQueDice, porSemana } from '../../../docs/tablero/auditoria/umbrales/historia-alimentos.mjs';
+import { conChira } from '../../../docs/tablero/auditoria/umbrales/chira.mjs';
 import { conAlimentos, conFichas, soloFichas } from '../../../docs/tablero/auditoria/umbrales/pon-alimentos.mjs';
 
 const DIA = 864e5, dia = (s, mas = 0) => new Date(Date.parse(`${s}T00:00:00Z`) + mas * DIA).toISOString().slice(0, 10);
@@ -209,4 +210,14 @@ test('dos fichas de antes que la página de alimentos muestra ya no dicen que el
   const { hoy, mes } = yaEnTablero(vieja);
   assert.deepEqual([hoy.v, hoy.f, 'solo' in hoy, mes.solo], ['+7,4\u00a0%', 'nov 2026', false, 1]);
   assert.equal(yaEnTablero({ ...vieja, id: 'precio-papa' }), null);
+});
+test('el Chira en Sullana lleva el corte provisional de su umbral propuesto, y la represa sigue sin color', () => {
+  const umbrales = JSON.parse(readFileSync(new URL('../../../docs/tablero/umbrales/umbrales.json', import.meta.url), 'utf8'));
+  const vieja = { id: 'caudal-sullana', puntos: [['2026-12-30', 3060]], corte: { rojo: [], ambar: [], mejora: [], estado: 'propuesta', porque: 'Sin color' } };
+  const { corte, puntos } = conChira(vieja, umbrales);
+  assert.deepEqual([corte.ambar, corte.rojo], [[[{ mira: 'valor', desde: 1800 }]], [[{ mira: 'valor', desde: 2500 }]]]);
+  assert.match(corte.porque, /^Provisional/);
+  assert.deepEqual([corte.estado, puntos], ['propuesta', vieja.puntos], 'no es una decisión guardada ni cambia el dato');
+  for (const id of ['poechos-descarga', 'poechos-entrada']) assert.deepEqual(conChira({ ...vieja, id }, umbrales), { ...vieja, id });
+  assert.doesNotMatch(JSON.stringify(umbrales), /claude\.ai/, 'un enlace que solo abre su dueño no es un sustento');
 });
