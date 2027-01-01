@@ -879,6 +879,72 @@ test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con 
   assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
 });
 
+/** La cadena de El Niño a la gente, con cifras inventadas: seis cajas dicen algo de 2027, el mínimo; el dengue solo trae lo contado, y el combustible viene de afuera. */
+const DE_QUIEN = { quien: 'Uno', fecha: '2026-12-18', url: 'https://ejemplo.pe/uno', cita: 'lo que dijo' };
+const dijo = (valor, mas = {}) => ({ valor, cuando: '2027', unidad: 'u', seguridad: 'media', ...DE_QUIEN, ...mas }), midio = (valor, mas = {}) => dijo(valor, { cuando: '1998', evento: '1997-98', ...mas });
+const VENCE = { vence: { fecha: '2026-12-31', que: 'sale el que sigue' } }, CONTADO = { valor: 9, unidad: 'casos', mes: '2026-11', que: 'lo contado', quien: 'Otro', url: 'https://ejemplo.pe/otro', vence: '2026-12-31' };
+const unaCaja = (id, columna, mas = {}) => ({ id, columna, nombre: id, unidad: 'u', dice: `Lo que se espera de ${id}`, diceAntes: null, esperado: dijo(-1, VENCE), antes: midio(-2), fuentes: [DE_QUIEN], ...mas });
+const elAno = (ano, total, mas = {}) => ({ ano, total, campo: total / 2, pesca: total / 4, fabricas: total / 4, hidrocarburos: 0, otros: 0, ...mas });
+const tramo = (de, a, clase, texto, mas = {}) => ({ de, a, clase, texto, ...DE_QUIEN, ...mas });
+const cadena = () => ({ id: 'nino', firma: 'revisión aparte', quienes: 'Lo que ya publicaron otros', columnas: ['a', 'b', 'c', 'd', 'e'],
+  cajas: [unaCaja('mar', 0), unaCaja('calor', 1), unaCaja('lluvia', 1, { esperado: dijo(300, { masDe: true, ...VENCE }), antes: midio(320, { masDe: true }), soloFrase: true }), unaCaja('salud', 2, { esperado: undefined, ultimo: CONTADO }),
+    unaCaja('comida', 2, { otrosEsperado: [dijo(1)], otrosAntes: [midio(-3)], vuelve: [{ desde: '2027-07', dice: 'en la segunda mitad', ...DE_QUIEN }], porDuracion: { unidad: 'v', dice: 'Si dura más, el doble', central: dijo(-8), siDuraMas: dijo(-17) } }),
+    unaCaja('combustible', 3, { afuera: true, esperado: undefined, antes: undefined }), unaCaja('precios', 3), unaCaja('pbi', 4, { partes: [elAno(1998, 2), elAno(2027, 1, { esperado: true })] })],
+  flechas: [tramo('mar', 'calor', 'estudio', 'El mar calienta el aire'), tramo('mar', 'lluvia', 'estudio', 'Con el mar caliente llueve'), tramo(['lluvia', 'calor'], 'salud', 'estudio', 'Las dos, juntas'), tramo('calor', 'comida', 'van juntos', 'En los veranos calientes salió menos'),
+    tramo('lluvia', 'comida', 'medido', 'El agua arrasa sembríos', { cuando: 'marzo de 2017' }), tramo('comida', 'precios', 'lo dice', 'Según Uno, los precios pueden subir'), tramo('combustible', 'precios', 'lo dice', 'Según Uno, sube el flete', { cuando: 'diciembre' }), tramo('comida', 'pbi', 'cuenta', 'Es parte de lo que pierde el país')] });
+/** Cambia una caja, una flecha o la cadena entera. */
+const conCadena = (cambia = () => {}) => (d) => { const x = cadena(); cambia(x); d.arrastre = [x]; }, suCaja = (id, mas) => conCadena((x) => Object.assign(x.cajas.find((c) => c.id === id), mas)), suFlecha = (i, mas) => conCadena((x) => Object.assign(x.flechas[i], mas));
+const noEncadena = (palabra, ...malos) => malos.forEach((m) => falla('K25', m, palabra));
+
+test('la cadena de El Niño: cada caja con su cifra, su unidad y quién la dijo', () => {
+  for (const bien of [conCadena(), (d) => { d.arrastre = []; }, suCaja('mar', { esperado: dijo(-1, { vence: { fecha: '2026-12-21' } }) }), suCaja('pbi', { partes: undefined }), suCaja('mar', { esperado: dijo(-1, { fecha: '2026-12-21', ...VENCE }) }), suCaja('calor', { antes: undefined })]) assert.doesNotThrow(con(bien));
+  falla('K25', (d) => { d.arrastre = [cadena(), cadena()]; }, 'dos veces');
+  noEncadena('quién la revisó', conCadena((x) => { x.firma = ' '; }), conCadena((x) => { x.firma = null; }), conCadena((x) => { x.quienes = ''; }), conCadena((x) => { x.columnas.pop(); }));
+  noEncadena('repite una caja', conCadena((x) => { x.cajas.push(unaCaja('mar', 0)); }), conCadena((x) => { x.cajas = x.cajas.slice(0, 5); }), conCadena((x) => { for (let i = 0; i < 7; i += 1) x.cajas.push(unaCaja(`otra-${i}`, 0)); }));
+  assert.doesNotThrow(con(conCadena((x) => { for (let i = 0; i < 6; i += 1) x.cajas.push(unaCaja(`otra-${i}`, 0)); }))); // catorce
+  noEncadena('nombre, frase o columna', suCaja('mar', { nombre: '' }), suCaja('mar', { dice: null }), suCaja('mar', { columna: -1 }), suCaja('pbi', { columna: 5 }), suCaja('mar', { columna: 0.5 }));
+  noEncadena('ninguna cifra', suCaja('salud', { antes: undefined }));
+  noEncadena('misma unidad', suCaja('mar', { antes: midio(-2, { unidad: 'km' }) }), suCaja('comida', { otrosEsperado: [dijo(1, { unidad: '' })] }), suCaja('comida', { otrosAntes: [midio(1, { unidad: 'v' })] }), suCaja('mar', { unidad: 'km' }));
+  noEncadena('lo de otra vez', ...[{ evento: '' }, { valor: null }, { cuando: undefined }, { quien: '' }, { cita: '' }, { url: 'ejemplo.pe' }, { fecha: '18 de diciembre' }].map((m) => suCaja('mar', { antes: midio(-2, m) })), suCaja('comida', { otrosAntes: [midio(1, { evento: undefined })] }));
+  noEncadena('de dónde salen', suCaja('combustible', { fuentes: [] }), suCaja('mar', { fuentes: [{ quien: 'Uno' }] }), suCaja('mar', { fuentes: [{ ...DE_QUIEN, quien: '' }] }));
+  noEncadena('cuándo se recupera', ...[{ quien: '' }, { dice: '' }, { desde: 'julio' }, { desde: '2027-13' }].map((m) => suCaja('comida', { vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN, ...m }] })));
+  noEncadena('no suman', ...[elAno(1998, 2, { otros: 0.1 }), elAno(1998, 2, { otros: undefined }), elAno(1998, 2, { otros: -1, campo: 2 }), elAno(1998, 3), elAno(2027, 2, { esperado: true })].map((p) => suCaja('pbi', { partes: [p] })));
+  falla('K12', suCaja('mar', { dice: 'Una cifra provisional' }));
+  falla('K12', suFlecha(0, { texto: 'No se ha aprobado' }));
+});
+
+test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, y vence', () => {
+  const espera = (m) => suCaja('calor', { esperado: dijo(-1, { ...VENCE, ...m }) });
+  noEncadena('quién lo dijo o qué día', ...[{ valor: '1' }, { cuando: '' }, { quien: '' }, { cita: undefined }, { url: '' }, { fecha: '2026' }, { fecha: '2026-12-22' }].map(espera), suCaja('comida', { otrosEsperado: [dijo(1, { fecha: '2026-12' })] }));
+  noEncadena('ya venció', espera({ vence: { fecha: '2026-12-20' } }), espera({ vence: undefined }), espera({ vence: { fecha: 'pronto' } }));
+  const conSuRango = (mas, dice = 'Serían entre -3 y 0') => suCaja('calor', { dice, esperado: dijo(-1, { seguridad: 'baja', ...VENCE, ...mas }) });
+  assert.doesNotThrow(con(conSuRango({ rango: [-3, 0] })));
+  assert.doesNotThrow(con(suCaja('salud', { dice: 'Serían entre 1 y 9', esperado: dijo(5, { rango: [1, 9], ...VENCE }) })));
+  noEncadena('sin su rango', conSuRango({}), conSuRango({ rango: [-3] }), conSuRango({ rango: [0, -3] }), conSuRango({ rango: [-3, 0] }, 'Sería 1 menos'), suCaja('calor', { dice: 'Serían entre -9 y -2', esperado: dijo(-1, { seguridad: 'baja', rango: [-9, -2], ...VENCE }) }), suCaja('salud', { esperado: dijo(5, VENCE) }));
+  noEncadena('dos «más de»', suCaja('lluvia', { soloFrase: undefined }));
+  assert.doesNotThrow(con(suCaja('lluvia', { soloFrase: undefined, antes: midio(320) })));
+  const dura = cadena().cajas[4].porDuracion;
+  noEncadena('si dura más', ...[{ siDuraMas: dijo(-17, { quien: 'Otro' }) }, { siDuraMas: undefined }, { central: dijo(null) }, { dice: '' }, { unidad: undefined }].map((m) => suCaja('comida', { porDuracion: { ...dura, ...m } })));
+  const sinCifra = (mas) => suCaja('salud', mas);
+  noEncadena('le quedó algo de 2027', sinCifra({ otrosEsperado: [dijo(1)] }), sinCifra({ vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN }] }), sinCifra({ porDuracion: dura }), sinCifra({ partes: [elAno(2027, 1, { esperado: true })] }));
+  noEncadena('quién lo mide', ...[{ valor: null }, { unidad: '' }, { que: '' }, { mes: '2026-12' }, { mes: 'noviembre' }, { quien: undefined }, { url: '' }].map((m) => suCaja('salud', { ultimo: { ...CONTADO, ...m } })));
+  assert.doesNotThrow(con(suCaja('salud', { ultimo: { ...CONTADO, vence: '2026-12-21' } }))); // su último día vale
+  noEncadena('medido ya venció', suCaja('salud', { ultimo: { ...CONTADO, vence: '2026-12-20' } }), suCaja('salud', { ultimo: { ...CONTADO, vence: undefined } }));
+  noEncadena('menos de 6 cajas', suCaja('calor', { esperado: undefined }));
+});
+
+test('la cadena de El Niño: una flecha dice de dónde sale y no se presenta como lo que no es', () => {
+  noEncadena('una caja que no está', suFlecha(0, { a: 'nadie' }), suFlecha(0, { de: 'nadie' }), suFlecha(2, { de: ['lluvia', 'nadie'] }), suFlecha(2, { de: [] }), suFlecha(0, { de: 'calor' }));
+  noEncadena('hacia atrás', suFlecha(0, { de: 'pbi' }), suFlecha(2, { de: ['lluvia', 'pbi'] }), suFlecha(5, { a: 'combustible' }));
+  noEncadena('no dice de dónde sale', ...[{ texto: '' }, { cita: '' }, { quien: undefined }, { url: 'http://ejemplo.pe' }, { fecha: '' }].map((m) => suFlecha(0, m)));
+  assert.doesNotThrow(con(suFlecha(0, { fecha: '2017' }))); // un estudio dice el año
+  noEncadena('algo que no es', suFlecha(5, { clase: 'medido', cuando: 'marzo de 2017' }), suFlecha(5, { clase: 'estudio' }), suFlecha(5, { clase: 'cuenta' }), suFlecha(5, { texto: 'Los precios suben' }), suFlecha(4, { cuando: undefined }), suFlecha(0, { cuando: 'marzo de 2017' }), suFlecha(7, { cuando: 'marzo de 2017' }),
+    suFlecha(3, { texto: 'El calor baja lo que sale' }), suFlecha(3, { texto: 'Según Uno, salió menos' }), suFlecha(3, { cuando: 'verano' }), suFlecha(0, { clase: 'efecto' }), suFlecha(0, { clase: 'toString' }));
+  noEncadena('trae una cifra', suFlecha(0, { texto: 'El mar sube 3 grados' }));
+  noEncadena('la misma flecha', suFlecha(2, { de: ['lluvia', 'lluvia'] }), conCadena((x) => { x.flechas.push(tramo('calor', 'salud', 'estudio', 'Con más calor hay más')); }));
+  noEncadena('no llega ninguna flecha', conCadena((x) => { x.flechas.splice(0, 1); }));
+});
+
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
   const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
   // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
