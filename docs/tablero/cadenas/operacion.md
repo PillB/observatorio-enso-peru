@@ -1,6 +1,10 @@
 # «Cómo se conecta»: cómo se mantiene al día sola
 
-Nada de lo que corre a diario puede depender de una persona, de una computadora propia ni de una sesión abierta. Cada etapa deja un archivo; la siguiente lee el
+Cada tres horas corre una ronda entera (`python -m tools.cadenas_refresca`, desde `.github/workflows/cadenas-datos.yml`): pregunta a cada fuente si trae algo nuevo, lee solo eso, lo
+junta, sella el pronóstico si es lunes y deja el documento. Con las fuentes de verdad, la del 1 de enero de 2027 tardó 41 segundos; sin nada nuevo, 21. La primera lee ocho años.
+
+Nada de lo que corre a diario puede depender de una persona, de una computadora propia ni de una sesión abierta. Hoy hay una excepción: el diésel llega de `data-combustibles`, que
+se llena desde la computadora de un colaborador. Si se detiene, la pantalla sigue con el último precio y su fecha, y a los 14 días la ronda avisa al equipo. Cada etapa deja un archivo; la siguiente lee el
 último bueno. Lo que no pasa su revisión no reemplaza a nada.
 
 ## Las etapas

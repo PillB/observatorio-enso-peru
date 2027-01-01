@@ -18,14 +18,15 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 
 | Archivos | Código | Se rehace |
 |---|---|---|
-| `siea-ingreso`, `-ingreso-variedad`, `-origen`, `-precio-lima`, `-precio-ciudad` | `datos_siea.py` | Con un comando, abajo |
+| `siea-ingreso`, `-ingreso-variedad`, `-origen`, `-precio-lima`, `-precio-ciudad` | `datos_siea.py`, `datos_canasta.py`, `datos_diario.py` | Con un comando, o solo las últimas semanas: abajo |
 | `via-bloqueos` (Defensoría) | `datos_protestas.py` | A mano: baja los PDF y saca sus cuadros con `pdfplumber` |
 | `via-estado` (COEN, MIMP y MTC) | `datos_vias.py`, `datos_coe.py`, `datos_hoy.py` | Lo nuevo está en la rama `data-vias-mtc`. Lo viejo ya no cambia |
 | `via-peajes` (MTC y OSITRAN) | `datos_peajes.py` | Cada trimestre, de dos registros abiertos |
+| `provias-emergencias`, `via-provias` (Provías Nacional, 2018 a 2026) | A mano, una vez | No se rehace: su archivo solo responde desde el Perú, y nada programado lo pide |
 | `semanas-crisis`, `crisis` | `datos_crisis.py` | Sale de las vías y de la lluvia |
 | `combustible-diesel`, `mercado-diario` (MINEM y BCRP) | `datos_combustible.py` | El diésel de hoy lo lee el Tablero cada día |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
-| `resultados/partes/vias.json`, `diesel.json` y `caminos.json` | `datos_hoy.py`, `datos_caminos.py` | Con cada reporte del MTC |
+| `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
 
 ```
 cd python && python -m tools.cadenas_datos --crudo CARPETA --sale CARPETA
@@ -38,6 +39,41 @@ cifras entregadas ese día.
 **Desde el 1 de enero de 2027 el índice de Lima no cambia de escala ni de pesos**: sigue en los soles de 2026 y pesa las variedades con las toneladas de 2025, para que la emergencia no entre en los
 pesos. Un pronóstico de diciembre y su resultado de enero se comparan tal cual. Lo que cuesta: si en 2027 cambia de verdad la variedad que come Lima, el índice tardará en verlo; los precios de cada
 variedad van aparte y sí lo muestran. Los mercados habituales de 2027 también son los de 2026: si uno cierra, el alimento se queda sin cifra, y se nota, en vez de bajar en silencio.
+
+## La lectura de todos los días
+
+La ronda (`docs/tablero/cadenas/operacion.md`) llama a tres funciones. Ninguna junta nada con la historia, ninguna necesita una computadora propia, y las tres se detienen con la causa escrita antes que
+entregar algo a medias.
+
+| Función | Qué lee | Qué devuelve |
+|---|---|---|
+| `tools.cadenas_datos.lee_siea(cliente, desde, hoy)` | El tablero del SIEA, desde cinco días antes de `desde` | Las filas de los cinco archivos desde ese día, sin el día en curso |
+| `tools.cadenas_hoy.caminos_y_vias(trae, historia, hoy)` | La rama `data-vias-mtc` y la historia de toneladas y origen | `vias` y `caminos` |
+| `tools.cadenas_hoy.diesel(trae, hoy, antes)` | La rama `data-combustibles` | `diesel`, con el punto de hoy añadido a la serie de ayer |
+
+Cinco semanas salen en unos diez segundos con **las mismas cifras que los ocho años**: 84 030 de 84 030, comparadas una por una el 1 de enero de 2027. Lo que pide toda la historia (los mercados habituales, el
+peso de cada variedad, con qué se compara su precio) está en `python/enso/data/cadenas/siea-fijo.json.gz`, que la corrida completa escribe. Se rehace solo si se decide cambiar los pesos o aceptar un nombre
+nuevo; no cada semana.
+
+**Qué se revisa, y de dónde sale cada tope.** Cada regla se pasó por lo que la fuente hizo de 2019 a 2026.
+
+| Si la fuente… | Qué pasa | Cuántas veces habría saltado |
+|---|---|---|
+| no responde, responde otra cosa o cambia de modelo | Se detiene, con el cuadro y la fecha | — |
+| le cambia el nombre a un campo | Se detiene y dice cuál: el tablero contesta «200» y lo nombra dentro | — |
+| le cambia el nombre a una variedad, a un mercado o a una provincia | Se detiene y dice los dos nombres, al tercer día. En una ciudad que no es Lima sale solo ese alimento de esa ciudad | 102 en el cambio de fines de 2023 y enero de 2024; unas 9 en los demás años |
+| le cambia el nombre a un alimento entero | Sin ningún nombre suyo, parecería que entraron 0 toneladas. El cero espera a que el alimento vuelva, y al tercer día se detiene | Ninguna: a uno que entra a diario nunca le faltaron tres días con sus mercados informando |
+| calla un cuadro entero más de siete días | Se detiene | Ninguna. En Lima no faltó un solo día; en las ciudades, tres seguidos como mucho |
+| trae un mercado en cero, o repite carga por carga las de la víspera | Ese mercado no informó ese día: no es un cero | Ninguna |
+| trae filas de mañana | No entran, y se avisa | Ninguna |
+| cuenta una cantidad de cortes y lista otra | Se detiene: los dos archivos no son del mismo reporte | — |
+| da el diésel a la mitad o al doble de ayer | Se detiene: parece otra unidad. En la peor racha, marzo de 2026, subió 54 % en cuatro semanas | Ninguna |
+
+Otra unidad en el SIEA, meses reescritos o una serie que falta los ve la junta (`refresco.py`), que es quien tiene lo anterior.
+
+**Lo que se paga.** Un cambio de nombre se ve recién al tercer día: los dos primeros, una variedad puede faltar en su índice, y se corrige sola al volver a leer las cinco semanas. Una variedad nueva de verdad no
+entra en el índice hasta que alguien rehaga lo fijo; su precio tampoco sale aparte. Y el diésel depende de un flujo que corre en la computadora de un colega (`docs/tablero/combustibles.md`): si se apaga, a
+los catorce días se detiene y lo dice.
 
 ## Trampas de las fuentes
 
@@ -54,6 +90,8 @@ variedad van aparte y sí lo muestran. Los mercados habituales de 2027 también 
 | Diésel del BCRP | Es un índice sin la inflación | Se le devuelve con el IPC y se lleva a soles con los meses en común con el MINEM |
 | MINEM y OSINERGMIN | Uno es el promedio de los grifos y el otro su mediana: el salto entre ambos no existió | Nunca en una misma línea |
 | Reporte de vías del MTC | Cuenta cortes, no vías: una sola carretera puede sumar once | La pantalla dice «cortes» |
+| Reporte de vías del MTC | Escribe «PE-1N» en tramos de Arequipa, donde la Panamericana es la Sur, y a veces pone primero el kilómetro de la concesión | El departamento decide cuál es; el kilómetro es el de la vía nacional |
+| Archivo de Provías | No trae las vías en concesión antes de febrero de 2023, y después a medias: falta el puente de Chancay, de febrero de 2025. La fecha de término es la del paso normal, no la de la reapertura | Sirve para comparar años en vías que no son concesión, no para decir cuántos cortes hubo |
 
 ## Decisiones, y lo que se les puede objetar
 
@@ -70,7 +108,7 @@ variedad van aparte y sí lo muestran. Los mercados habituales de 2027 también 
 
 ## Lo que no hay
 
-* Bloqueos con fecha desde septiembre de 2026, ni cortes por lluvia de 2019 y 2022.
+* Bloqueos de la Defensoría con fecha desde septiembre de 2026. Los de Provías llegan a diciembre, sin las vías en concesión.
 * Por dónde viajó cada carga, ni lo que se perdió en el camino.
 * Cuánto tardó de verdad en publicarse cada precio antes de diciembre de 2026.
 

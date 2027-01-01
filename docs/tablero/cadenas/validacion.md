@@ -38,9 +38,22 @@ Con datos reales de papa, limón, cebolla, zanahoria y tomate, 150 lunes del 22 
 * **Para un alimento que se mueve mucho hay otro rango, más ancho** (`reciente+corrige`), aprobado solo entre 1,6 y 2,5 veces. Los límites se escribieron antes de correr su único examen. En otros 23 alimentos del mismo mercado, 2024 a 2026, su banda de 80 % contuvo 77 de cada 100 (72 casos; entre 67 y 88), y en los cinco, 83 (16 casos). Por encima de 2,5 hay 14 casos en cinco años y se piden 20: ahí no hay rango.
 * **Las toneladas** sin ajustar tampoco pasaron: su banda contuvo 87, demasiado ancha. Queda un solo intento de los tres.
 
-### El precio en el puesto: qué le hace falta
+### El precio en el puesto: aprobado para los cinco alimentos
 
-Es otra pregunta, con su propio examen. Sus reglas se escribieron el 1 de enero de 2027, sin haber visto ninguna nota.
+Es otra pregunta, con su propio examen: los mismos 150 lunes, 2 920 casos, abierto una vez. `junta+corrige` se equivoca **6,8 % menos** que la mejor regla simple (entre 4,3 y 9,8), y gana los tres años (6,5, 9,3 y 4,7).
+
+| Su banda de 80 % contuvo | De cada 100 |
+|---|---|
+| Todo | 80 |
+| Por alimento | de 76 (tomate) a 86 (limón) |
+| En crisis, y a fin de año | 79 y 80 |
+| **Desde el 6 de julio de 2026** | **72**, y ahí solo se equivoca 1,4 % menos |
+
+* **Saber el mayorista ayuda poco:** 1,4 % menos error (entre 0,5 y 2,3). Con el precio de otro alimento, 0,1. En cebolla y zanahoria no se nota.
+* Cuando falla, falla más hacia arriba: 12 de cada 100 veces el precio sube más de lo que dice la banda, y 7 baja más.
+* **Papa no lleva rango por ahora**, por el mismo freno que al por mayor.
+
+Las reglas se escribieron el 1 de enero de 2027, sin haber visto ninguna nota.
 
 * **Saber el mayorista ayuda** solo si se cumplen cinco cosas: el modelo se equivoca menos que él mismo sin ese precio, con un intervalo de 95 % sin el cero; también le gana al mejor pronóstico simple; la ventaja desaparece con el mayorista **de otro alimento**;
   sigue en 2026 solo, porque la idea salió de mirar 2019 a 2025; y sigue al quitar cada alimento.
@@ -51,6 +64,47 @@ Es otra pregunta, con su propio examen. Sus reglas se escribieron el 1 de enero 
 **Nadie ve el futuro.** Todo lo publicado el día del pronóstico o después se cambia por ruido, y parte se borra. El pronóstico tiene que salir
 igual hasta el último decimal (`mira_adelante`). Atrapa cinco trampas distintas: cortar por la fecha del dato y no por la de su publicación, mirar una
 semana adelante, medir la variación con la serie entera, contar las filas que faltan y mover solo el último decimal.
+
+## La firma que se renueva sola
+
+Un pronóstico no se aprueba para siempre, y nadie tiene que venir a revisarlo. Cada lunes, antes de pronosticar, `python -m enso.cadenas.firma_viva` compara lo sellado con lo que pasó y deja `firma.json` con su motivo
+en palabras. La primera firma de cada pregunta la sigue poniendo quien valida, con su examen.
+
+| Qué encuentra | Qué hace |
+|---|---|
+| El rango de 80 % contuvo 65 o más de cada 100 valores en las últimas 26 semanas, y 50 o más en las últimas 8 | Renueva por 14 días |
+| Menos que eso en cualquiera de las dos, o en el año salió de 70 a 90 | Retira. Vuelve sola cuando contiene 75 en 8 semanas nuevas |
+| En las últimas 52 semanas el modelo no perdió menos que la regla simple (se mira cada 13) | Baja a la regla simple. No vuelve solo: compite |
+| Un rango, de 50, 80 o 90 %, salió en el año de sus límites por más de 5 puntos | Ese rango no se dibuja |
+| Un alimento contuvo menos de 45 en sus últimas 26 semanas | Ese alimento se queda sin pronóstico |
+| Faltan 3 sellos de los últimos 13 lunes, o no se sabe qué pasó en la mitad de las últimas 8 semanas | No renueva. La firma anterior vence sola |
+
+Un sello que falta, que se hizo otro día, que dice otra fecha o que no coincide con su huella no cuenta. Hasta que haya bastantes sellados, la lista se completa con los lunes del examen, y la firma dice cuántas semanas hay de
+cada uno.
+
+**Cuántas veces se equivoca.** El código de verdad, lunes a lunes, sobre notas verdaderas de 2022 a 2026 puestas en otro orden por bloques de ocho semanas:
+
+| Si de verdad contiene | La retira alguna vez en un año |
+|---|---|
+| 80 (como en el examen) | 2 de 100 |
+| 75 | 22 |
+| 70 | 81 |
+| 65 o menos | 100 |
+
+* Un modelo que gana 7 % de verdad no baja nunca en dos años; uno que no gana nada baja 92 de cada 100 veces.
+* **Ajustar otra vez el mismo modelo cada lunes no es un modelo nuevo:** el examen se corrió así. Nuevo es otro código, otras entradas u otra lista de alimentos.
+* **No es automático:** la primera firma de una pregunta, un vínculo que sube a `efecto`, ni un cambio de estos límites.
+
+**Lo que se descartó.** «Ocho semanas bajo 65 retiran la firma» era mi regla: apagaría un pronóstico bueno 43 de cada 100 años, y después de una racha así el rango volvió a contener 77. «No fue peor en las últimas 26 semanas» cambiaría dos veces
+al año entre dos modelos iguales. Y volver con 65 dejaría que uno malo entrara y saliera tres veces en dos años.
+
+**Lo que se paga.** Uno que pasa a contener 75 puede seguir años a la vista. Uno bueno retirado por azar tarda ocho semanas o más en volver. En un alimento suelto, 7 de cada 100 años alguno se queda sin pronóstico sin merecerlo.
+
+### Cuándo un modelo nuevo reemplaza al que está
+
+Los dos se sellan los mismos lunes, 26 semanas o más. Se mira cada 13 con todas las que comparten: entra si pierde menos y el intervalo, por bloques de ocho semanas, deja fuera el cero (99 % en las semanas 26 y 39; 95 % desde la 52),
+si sus rangos cumplen y si no pierde más en los lunes de crisis. Con un empate se queda el que está. Dos modelos iguales cambian así 6 a 9 de cada 100 veces en dos años; uno que gana 5 % de verdad entra 24 a 61 de cada 100 en el primero.
+El que sale se sigue sellando 52 semanas. Tres candidatos a la vez, como mucho.
 
 ## Efectos
 
@@ -89,10 +143,21 @@ Por cada S/ 1 que baja el precio al por mayor en una semana, el del puesto baja 
 * **Puede ser algo alta.** Antes de una baja el puesto venía subiendo S/ 0,16: parte de lo que baja después puede ser un pico que se deshace.
 * **Falta** repetirlo con la lluvia como empujón, que el diseño prometía. La cuenta con toneladas ocupa su lugar y es más débil.
 
+### La lluvia: «no se ve», que no es «no hay»
+
+Que llueva de más en el campo no mueve, a la vista, lo que cada provincia manda a Lima, ni lo que Lima recibe, ni el precio al por mayor. Otro programa da lo mismo que Efectos (−5,4 contra −5,2 % en la papa). Pero solo se habría
+visto algo muy grande: 23 % menos de papa o 20 % menos de toneladas. La pantalla no puede decir que la lluvia no importa.
+
 ### Por qué «lo usual» de un precio es una mediana, y sin inflación
 
 En la última semana de diciembre la papa blanca costó S/ 1,07, 2,31, 1,36, 0,92 y 0,74 de 2021 a 2025. Un año caro levanta el promedio, así que va la mediana. Y desde diciembre de 2021 todo subió 23 % en Lima (IPC del BCRP, hasta noviembre de 2026):
 en soles de cada año la papa cuesta 3,8 veces lo usual; en soles de hoy, unas 3. En el limón cambia la noticia: «18 % más que lo usual» pasa a ser «lo usual».
+
+### Por qué «lo usual» de las toneladas lleva el crecimiento, y uno solo para todos
+
+A Lima llega cada año más comida: de mayo de 2023 a junio de 2026 los cinco alimentos llegaron 6,5 % por encima del promedio de los cinco años anteriores, y una escasez se veía más chica de lo que era. Con un solo crecimiento, el de
+la mitad de 77 alimentos, el error baja de 10,7 a 9,2 %, y en los cinco. Uno por alimento parecía mejor y se descartó: tras la caída del limón en 2023, al limón normal de 2024 lo mostraba «16 % sobre lo usual». **Lo que se paga:** la
+papa crece más que el resto, así que su escasez se ve 3 o 4 puntos más chica de lo que puede ser.
 
 ## Fuentes rotas y años extremos
 

@@ -31,13 +31,19 @@ def lunes(dias: np.ndarray) -> np.ndarray:
     return dias - ((dias.astype("int64") + 3) % 7) * DIA
 
 
+def tramos(dias: np.ndarray, x: np.ndarray, *, media: bool) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Lunes, cuántos días hay y suma (o media) de esos días. Una semana con seis días sale, y dice seis."""
+    semanas, desde, cuantos = np.unique(lunes(dias), return_index=True, return_counts=True)
+    total = np.add.reduceat(x, desde, axis=0)
+    return semanas, cuantos, (total.T / cuantos).T if media else total
+
+
 def por_semana(dias: np.ndarray, x: np.ndarray, *, media: bool) -> tuple[np.ndarray, np.ndarray]:
     """Lunes y suma (o media) de cada semana con sus siete días. Un NaN de un día deja sin dato su semana."""
     if (np.diff(dias.astype("datetime64[D]").astype("int64")) != 1).any():
         raise ValueError("los días no son seguidos")
-    semanas, desde, cuantos = np.unique(lunes(dias), return_index=True, return_counts=True)
-    total = np.add.reduceat(x, desde, axis=0)
-    return semanas[cuantos == 7], (total / 7 if media else total)[cuantos == 7]
+    semanas, cuantos, valores = tramos(dias, x, media=media)
+    return semanas[cuantos == 7], valores[cuantos == 7]
 
 
 def celda(lat: np.ndarray, lon: np.ndarray, vale: np.ndarray, d: Distrito, lejos: float = LEJOS) -> Optional[tuple[int, int]]:

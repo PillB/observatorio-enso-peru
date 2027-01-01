@@ -27,6 +27,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, NamedTuple
 
+from enso.cadenas.datos_caminos import recorta
 from tools.build_peru_map import project
 from tools.build_trazos_desvios import Distritos, lee_vias
 from tools.trazado import metros
@@ -260,7 +261,7 @@ def main() -> None:
     rutas = busca(red, capitales)
     with a.sale.open("w", encoding="utf-8", newline="") as f:
         csv.writer(f, lineterminator="\n").writerows([("origen", "ruta", "orden", "provincia", "km", "vias", "horas", "tope"), *filas(red, rutas)])
-    lineas = {f"{origen}-{cual}": red.linea(r.camino) for (origen, cual), r in rutas.items()}
+    lineas = {f"{origen}-{cual}": recorta(red.linea(r.camino)) for (origen, cual), r in rutas.items()}
     a.sale.with_suffix(".json.gz").write_bytes(gzip.compress(json.dumps(lineas, separators=(",", ":")).encode(), mtime=0))
     con = [{o for o, cual in rutas if cual == n} for n in (1, 2)]
     print(f"{len(con[0])} provincias con ruta y {len(con[1])} con una segunda. Sin ruta: {', '.join(sorted(set(capitales) - con[0])) or 'ninguna'}")

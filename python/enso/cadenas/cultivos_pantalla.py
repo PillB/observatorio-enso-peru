@@ -1,0 +1,98 @@
+"""La lista ``limites`` del documento: cuánto aguanta cada cultivo, dónde se está pasando, y cuándo se vería en la cosecha.
+
+Se arma en cada ronda con la temperatura recién leída. Solo cuenta semanas con sus siete días: ``hasta`` es el domingo de la última, y no hay cifras a medias.
+Una regla sin una pérdida que se sostenga en el Perú sale sin ella (``pierde`` en ``null``): la pantalla no puede mostrar lo que no recibe.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import json
+from collections import defaultdict
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Iterable, Iterator, Mapping, NamedTuple
+
+from enso.cadenas import cultivos_limites as lim
+from enso.cadenas.calor import FUENTE
+from enso.cadenas.cultivos_siembras import siguiente
+from enso.cadenas.datos_base import UBIGEO
+
+TEMPERATURA = ("clima-temperatura-estimada.csv.gz", "clima-temperatura-estimada-alimento.csv.gz")
+USUAL, CALENDARIO = "clima-usual.csv", "cultivos-calendario.csv"
+#: Lo sembrado hace más de ocho meses ya se cosechó.
+MESES_ATRAS = 8
+
+
+class Leido(NamedTuple):
+    semanal: lim.Semanal
+    normales: lim.Usuales
+    siembra: lim.Siembras
+    salio: dict[str, str]
+    """Lunes → el día en que se pudo conocer."""
+
+
+def filas(carpeta: Path, *nombres: str) -> Iterator[dict[str, str]]:
+    for nombre in nombres:
+        with gzip.open(carpeta / nombre, "rt", encoding="utf-8", newline="") as f:
+            yield from csv.DictReader(f)
+
+
+def cuatro(vienen: Iterable[Mapping[str, str]]) -> Iterator[tuple[str, str, str, float]]:
+    return ((x["serie"], x["lugar"], x["fecha"], float(x["valor"])) for x in vienen)
+
+
+def _por_mes(ruta: Path, claves: tuple[str, ...], que: str) -> dict[tuple, dict[int, float]]:
+    sale: dict[tuple, dict[int, float]] = defaultdict(dict)
+    with open(ruta, encoding="utf-8", newline="") as f:
+        for x in csv.DictReader(f):
+            sale[tuple(x[k] for k in claves)][int(x["mes"])] = float(x[que])
+    return dict(sale)
+
+
+def lee(carpeta: Path, corte: date = date.max) -> Leido:
+    """Lo que se sabe hasta el día ``corte``: una semana entra cuando pasó su domingo."""
+    ultimo = (corte - timedelta(days=6)).isoformat()
+    estimada = [x for x in filas(carpeta, *TEMPERATURA) if x["fecha"] <= ultimo]
+    return Leido(lim.semanal(cuatro(estimada)), _por_mes(carpeta / USUAL, ("variable", "campos", "lugar"), "valor"),
+                 _por_mes(carpeta / CALENDARIO, ("alimento", "lugar"), "hectareas"), {x["fecha"]: x["publicado"] for x in estimada})
+
+
+def _nombres() -> dict[str, str]:
+    return {p["ubigeo"]: p["name"] for p in json.loads(UBIGEO.read_text("utf-8"))["provinces"]}
+
+
+def _ahora(a: lim.Ahora, nombre: str) -> dict:
+    return {"lugar": a.lugar, "nombre": nombre, "altura": a.altura, "campos": a.campos, "valor": a.valor, "usual": a.usual, "sobre": a.sobre, "estado": a.estado,
+            "usualPasa": a.usual_pasa, "seguidas": a.semanas_seguidas, "enEtapa": a.en_etapa_pct, "cuenta": a.cuenta}
+
+
+def _cosecha(c: lim.Cosecha, nombre: str) -> dict:
+    return {"lugar": c.lugar, "nombre": nombre, "siembra": c.siembra, "cosecha": c.cosecha, "parte": c.parte_pct, "valor": c.valor, "usual": c.usual, "sobre": c.sobre,
+            "completa": c.completa, "pct": c.pierde_pct, "menos": c.pierde_menos, "mas": c.pierde_mas, "alMenos": c.al_menos}
+
+
+def _regla(x: Mapping[str, str], r: lim.Regla) -> dict:
+    con_cifra = x["mostrar_cifra"] == "si"
+    return {"regla": r.regla, "alimento": r.alimento, "etapa": x["etapa"], "variable": r.variable, "limite": r.limite, "unidad": x["unidad"], "probadoHasta": r.probado,
+            "pierde": dict(zip(("pct", "menos", "mas"), r.pierde), por=x["por"]) if con_cifra and r.pierde else None,
+            "quePasa": x["que_pasa"], "enElPeru": x["en_el_peru"], "cuidado": x["cuidado"], "confianza": x["confianza"],
+            "estudio": {"cita": x["estudio"], "lugar": x["lugar_del_estudio"], "url": x["enlace"]}}
+
+
+def arma(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) -> list[dict]:
+    """Una entrada por regla. ``lugares`` y ``cosechas`` vacías: esa regla no se puede mirar cada semana, o es de algo que aquí no se mide."""
+    x, nombres, salen = lee(carpeta, corte), _nombres(), []
+    if not x.salio:
+        raise ValueError(f"ninguna semana de temperatura hasta el {corte}")
+    hasta = date.fromisoformat(max(x.salio)) + timedelta(days=6)
+    with open(ruta, encoding="utf-8", newline="") as f:
+        textos = list(csv.DictReader(f))
+    for texto, r in zip(textos, lim.reglas(ruta), strict=True):
+        regla = _regla(texto, r)
+        cosechas = lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(f"{hasta:%Y-%m}", -MESES_ATRAS)) if regla["pierde"] else []
+        ahora = lim.ahora(x.semanal, x.normales, x.siembra, [r])
+        salen.append({**regla, "fuente": FUENTE if ahora else None, "hasta": hasta.isoformat() if ahora else None, "semanas": lim.SEMANAS,
+                      "lugares": [_ahora(a, nombres[a.lugar]) for a in ahora], "cosechas": [_cosecha(c, nombres[c.lugar]) for c in cosechas]})
+    return salen

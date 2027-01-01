@@ -20,6 +20,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import subprocess
 import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -29,8 +30,8 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas
 from enso.tablero.ext_base import LIMA, iso
 
-from . import documento
-from .refresco import CABECERA, Cambio, Clave, Dato, Filas, escribe, junta
+from . import cultivos_pantalla, documento, efectos_hoy
+from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
 #: Desde cuándo hay historia, y cuántos días se vuelven a pedir: del 30 al 31 de diciembre de 2026 la fuente corrigió toneladas de hasta 28 días antes.
@@ -45,8 +46,23 @@ def _de_los_cinco(k: Clave) -> bool:
 #: Qué se guarda de cada archivo. Los precios y las toneladas de Lima, de todos: las reglas aprenden de otros alimentos, y cuánto crece lo que llega se mide con todos.
 SIEA: dict[str, Callable[[Clave], bool]] = {
     "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": lambda k: k.lugar == "15"}
-#: (desde, hoy, carpeta con la historia o None la primera vez) → archivo → filas de la fuente, desde ese día.
-LeeSiea = Callable[[date, date, Optional[Path]], Mapping[str, Iterable[tuple]]]
+#: (desde, hoy) → archivo → filas de la fuente, desde ese día y sin el de hoy.
+LeeDesde = Callable[[date, date], Mapping[str, Iterable[tuple]]]
+
+
+class DeDias(NamedTuple):
+    """Una fuente de la que se guarda la historia entera y se pide solo lo último. ``archivos``: cada uno, con qué filas se queda."""
+
+    id: str
+    nombre: str
+    publica: str
+    marca: Callable[[], str]
+    lee: LeeDesde
+    archivos: Mapping[str, Callable[[Clave], bool]]
+    #: Qué parte de lo ya sabido puede venir corregida: la NASA rehace semanas enteras de una vez; el MIDAGRI, casi nada.
+    reescritas: float = REESCRITAS
+    #: Sin su historia no hay documento.
+    hace_falta: bool = True
 
 
 # --- La historia, en texto y por año ----------------------------------------------------------------------------------------
@@ -88,25 +104,25 @@ def historia(rama: Path, archivo: str) -> Filas:
 
 
 def como_archivos(filas: Mapping[str, Filas], carpeta: Path) -> Path:
-    """Lo que esperan el documento y los modelos: un ``.csv.gz`` por archivo."""
+    """Lo que esperan el documento, los modelos y quien lee los caminos: un ``.csv.gz`` por archivo."""
     carpeta.mkdir(parents=True, exist_ok=True)
     for nombre, suyas in filas.items():
         escribe(carpeta / f"{nombre}.csv.gz", suyas)
     return carpeta
 
 
-# --- El SIEA: cuatro archivos de una misma lectura --------------------------------------------------------------------------
+# --- Una fuente con historia: los archivos de una misma lectura -------------------------------------------------------------
 
 class Lectura(NamedTuple):
     filas: dict[str, Filas]
     cambios: list[tuple[str, Cambio]]
 
 
-def _leidas(vienen: Mapping[str, Iterable[tuple]], archivo: str) -> Filas:
+def _leidas(vienen: Mapping[str, Iterable[tuple]], archivo: str, sirve: Callable[[Clave], bool]) -> Filas:
     if archivo not in vienen:
         raise ValueError(f"la lectura no trajo {archivo}")
     todas = {Clave(s, lugar, str(dia)): Dato(v, str(p)) for s, lugar, dia, v, p in vienen[archivo]}
-    return {k: d for k, d in todas.items() if SIEA[archivo](k)}
+    return {k: d for k, d in todas.items() if sirve(k)}
 
 
 def _ultimo(filas: Mapping[str, Filas]) -> str:
@@ -114,15 +130,21 @@ def _ultimo(filas: Mapping[str, Filas]) -> str:
     return min(max((k.fecha for k in suyas), default="") for suyas in filas.values())
 
 
-def lee_siea(lee: LeeSiea, vieja: dict[str, Filas], hoy: date) -> Lectura:
+def _por_primera_vez(f: DeDias, hoy: date) -> Lectura:
+    vienen = f.lee(INICIO, hoy)
+    todo = {a: _leidas(vienen, a, sirve) for a, sirve in f.archivos.items()}
+    if vacios := [a for a, filas in todo.items() if not filas]:
+        raise ValueError(f"la primera lectura de {', '.join(vacios)} vino sin filas")
+    return Lectura(todo, [])
+
+
+def lee_desde(f: DeDias, vieja: dict[str, Filas], hoy: date) -> Lectura:
     """La primera vez, todo. Después, cinco semanas antes de lo último que se tenía: si la ronda no corrió en diez días, se pone al día sola."""
     if not all(vieja.values()):
-        vienen = lee(INICIO, hoy, None)
-        return Lectura({a: _leidas(vienen, a) for a in SIEA}, [])
+        return _por_primera_vez(f, hoy)
     desde = min(hoy, date.fromisoformat(_ultimo(vieja))) - REPASA
-    with tempfile.TemporaryDirectory() as tmp:
-        vienen = lee(desde, hoy, como_archivos(vieja, Path(tmp)))
-        juntas = {a: junta(vieja[a], {k: d.valor for k, d in _leidas(vienen, a).items()}, desde, hoy) for a in SIEA}
+    vienen = f.lee(desde, hoy)
+    juntas = {a: junta(vieja[a], {k: d.valor for k, d in _leidas(vienen, a, sirve).items()}, desde, hoy, f.reescritas) for a, sirve in f.archivos.items()}
     return Lectura({a: j.filas for a, j in juntas.items()}, [(a, c) for a, j in juntas.items() for c in j.cambios])
 
 
@@ -140,12 +162,11 @@ def anota(rama: Path, cambios: list[tuple[str, Cambio]], hoy: date) -> None:
 
 # --- Las fuentes ------------------------------------------------------------------------------------------------------------
 
-def fuente_siea(marca: Callable[[], str], lee: LeeSiea, vieja: dict[str, Filas], hoy: date) -> Fuente:
+def fuente_de_dias(f: DeDias, vieja: dict[str, Filas], hoy: date) -> Fuente:
     """``dato``: archivo → filas, y aparte lo que se corrigió."""
     def todo() -> dict:
-        sale = lee_siea(lee, vieja, hoy)
-        return {"filas": sale.filas, "cambios": sale.cambios}
-    return Fuente("siea", "MIDAGRI, SIEA", "una vez al día", marca, todo, lambda d: _ultimo(d["filas"]), lambda d: sum(map(len, d["filas"].values())))
+        return lee_desde(f, vieja, hoy)._asdict()
+    return Fuente(f.id, f.nombre, f.publica, f.marca, todo, lambda d: _ultimo(d["filas"]), lambda d: sum(map(len, d["filas"].values())))
 
 
 def fuente_parte(ident: str, nombre: str, publica: str, marca: Callable[[], str], lee: Callable[[], dict], hasta: Callable[[dict], str]) -> Fuente:
@@ -181,19 +202,38 @@ def publica(rama: Path, doc: dict, revisa: Callable[[Path], str] = documento.rev
     return True
 
 
+def _lluvia_de_hoy(datos: Path, corte: date) -> dict[str, dict]:
+    """``lluvia>nodo`` → cuánto de ese alimento está hoy bajo lluvia dañina. Vacío si la lluvia no llegó."""
+    try:
+        return {f"lluvia>{grupo}-{a}": hoy for a, hoy in efectos_hoy.hoy_de_la_lluvia(datos, corte).items() for grupo in ("abasto", "precio")}
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def con_lo_de_hoy(doc: dict, hoy: Mapping[str, dict]) -> dict:
+    """La medida de un vínculo viene con el código; lo de hoy, no. Lo que traía de otro día se quita siempre: si no llegó lo de hoy, se calla."""
+    def uno(e: dict) -> dict:
+        suyo = hoy.get(f"{e['de']}>{e['a']}") if "efecto" in e else None
+        return {**{k: v for k, v in e.items() if k != "hoy"}, **({"hoy": suyo} if suyo else {})}
+    return {**doc, "enlaces": [uno(e) for e in doc["enlaces"]]}
+
+
 def arma(datos: Path, partes: Iterable[Path], ahora: datetime) -> dict:
     """Con lo que se sabe hasta ayer en Lima: el día de hoy está a medio informar. Las partes del repositorio, primero; lo de la rama manda."""
-    doc = documento.arma(datos, ahora.astimezone(LIMA).date() - timedelta(days=1), ahora)
+    corte = ahora.astimezone(LIMA).date() - timedelta(days=1)
+    doc = documento.arma(datos, corte, ahora)
     with tempfile.TemporaryDirectory() as tmp:
         for carpeta in partes:
             for ruta in carpeta.glob("*.json"):
                 (Path(tmp) / ruta.name).write_bytes(ruta.read_bytes())
-        return documento.con_partes(doc, Path(tmp))
+        (Path(tmp) / "limites.json").write_text(json.dumps({"limites": cultivos_pantalla.arma(datos, corte)}, ensure_ascii=False), encoding="utf-8")
+        return con_lo_de_hoy(documento.con_partes(doc, Path(tmp)), _lluvia_de_hoy(datos, corte))
 
 
 # --- El estado --------------------------------------------------------------------------------------------------------------
 
-_PROPIA = (ValueError, LookupError, TypeError, OSError)
+#: Lo que puede fallar sin que el programa esté mal escrito: un dato raro, un cálculo que no converge, un proceso que no termina. Un nombre mal escrito sí detiene la ronda.
+_PROPIA = (ValueError, LookupError, TypeError, OSError, RuntimeError, ArithmeticError, subprocess.SubprocessError)
 
 
 def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str], ahora: datetime) -> dict:
@@ -216,10 +256,10 @@ IPC = "bcrp-ipc"
 
 
 class Piezas(NamedTuple):
-    """Todo lo que toca la red o tarda. ``otras``: el índice de precios (``{"filas": …}``) y lo que llega como parte del documento."""
+    """Todo lo que toca la red o tarda. ``de_dias``: las que guardan historia. ``otras``: el índice de precios (``{"filas": …}``) y lo que llega como parte del documento. Se leen cuando la historia
+    del SIEA ya está guardada en la rama: los caminos dicen qué parte de lo usual viene por cada vía."""
 
-    marca: Callable[[], str]
-    siea: LeeSiea
+    de_dias: list[DeDias]
     otras: list[Fuente]
     #: (carpeta de datos, carpeta de la rama, lunes) → deja ``sellos/<lunes>.json`` y ``partes/pronosticos.json``
     sella: Callable[[Path, Path, date], None]
@@ -228,15 +268,16 @@ class Piezas(NamedTuple):
     firmadas: Path
 
 
-def _guardado(rama: Path, otras: list[Fuente]) -> dict[str, dict]:
-    vieja = {a: historia(rama, a) for a in SIEA}
-    partes = {f.id: _json(rama / "partes" / f"{f.id}.json") for f in otras}
+def _guardado(rama: Path, p: Piezas) -> dict[str, dict]:
+    """Lo último bueno de cada fuente. Si a una le falta un archivo, no tiene nada: se lee entera otra vez."""
+    viejas = {f.id: {a: historia(rama, a) for a in f.archivos} for f in p.de_dias}
+    partes = {f.id: _json(rama / "partes" / f"{f.id}.json") for f in p.otras}
     partes[IPC] = {"filas": ipc} if (ipc := historia(rama, IPC)) else None
-    return {k: v for k, v in {"siea": {"filas": vieja, "cambios": []} if all(vieja.values()) else None, **partes}.items() if v}
+    return {k: v for k, v in {**{i: {"filas": x, "cambios": []} if all(x.values()) else None for i, x in viejas.items()}, **partes}.items() if v}
 
 
 def _deja(rama: Path, ident: str, dato: dict, hoy: date) -> None:
-    if ident == "siea":
+    if "cambios" in dato:
         for a, filas in dato["filas"].items():
             guarda(rama, a, filas)
         anota(rama, dato["cambios"], hoy)
@@ -246,12 +287,13 @@ def _deja(rama: Path, ident: str, dato: dict, hoy: date) -> None:
         _si_cambio(rama / "partes" / f"{ident}.json", json.dumps(dato, ensure_ascii=False, indent=1) + "\n")
 
 
-def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], fijos: Path) -> Path:
-    if faltan := [x for x in ("siea", IPC) if x not in datos]:
+def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], p: Piezas) -> Path:
+    if faltan := [x for x in [*(f.id for f in p.de_dias if f.hace_falta), IPC] if x not in datos]:
         raise ValueError(f"todavía no hay historia de {' ni de '.join(faltan)}")
-    for ruta in fijos.iterdir():
+    for ruta in filter(Path.is_file, p.fijos.iterdir()):
         (tmp / ruta.name).write_bytes(ruta.read_bytes())
-    return como_archivos({**datos["siea"]["filas"], IPC: datos[IPC]["filas"]}, tmp)
+    de_dias = {a: filas for f in p.de_dias for a, filas in datos.get(f.id, {"filas": {}})["filas"].items()}
+    return como_archivos({**de_dias, IPC: datos[IPC]["filas"]}, tmp)
 
 
 def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
@@ -264,7 +306,7 @@ def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
     with tempfile.TemporaryDirectory() as tmp:
         def carpeta() -> Path:
-            return _carpeta_de_datos(Path(tmp), datos, p.fijos)
+            return _carpeta_de_datos(Path(tmp), datos, p)
 
         def sella() -> str:
             p.sella(carpeta(), rama, lunes)
@@ -279,15 +321,22 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
         return [*salen, etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 
 
+def _lee(rama: Path, fuentes: list[Fuente], estado: Optional[dict], datos: dict[str, dict], ahora: datetime) -> tuple[list[dict], dict[str, dict]]:
+    """Pregunta, guarda lo nuevo y dice cómo le fue a cada una."""
+    r = todas(fuentes, estado, datos, ahora)
+    for ident in r.nuevos:
+        _deja(rama, ident, r.datos[ident], ahora.astimezone(LIMA).date())
+    return r.estado["fuentes"], r.datos
+
+
 def corre(rama: Path, p: Piezas, ahora: datetime) -> dict:
     """Una ronda. Se puede repetir cuantas veces se quiera: sin nada nuevo, solo cambia la hora del estado."""
     estado, hoy = _json(rama / "estado.json"), ahora.astimezone(LIMA).date()
-    datos = _guardado(rama, p.otras)
-    siea = fuente_siea(p.marca, p.siea, (datos.get("siea") or {"filas": {a: {} for a in SIEA}})["filas"], hoy)
-    r = todas([siea, *p.otras], estado, datos, ahora)
-    for ident in r.nuevos:
-        _deja(rama, ident, r.datos[ident], hoy)
+    datos = _guardado(rama, p)
+    de_dias = [fuente_de_dias(f, datos.get(f.id, {"filas": dict.fromkeys(f.archivos, {})})["filas"], hoy) for f in p.de_dias]
+    primero, de_la_historia = _lee(rama, de_dias, estado, datos, ahora)
+    despues, del_resto = _lee(rama, p.otras, estado, datos, ahora)
     antes = {x["id"]: x for x in (estado or {}).get("fuentes", [])}
-    nuevo = {**r.estado, "schema": ESQUEMA, "cada": CADA, "fuentes": [*r.estado["fuentes"], *_etapas(rama, r.datos, p, antes, ahora)]}
+    nuevo = {"schema": ESQUEMA, "revisado": iso(ahora), "cada": CADA, "fuentes": [*primero, *despues, *_etapas(rama, de_la_historia | del_resto, p, antes, ahora)]}
     _si_cambio(rama / "estado.json", json.dumps(nuevo, ensure_ascii=False, indent=1) + "\n")
     return nuevo
