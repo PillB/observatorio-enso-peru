@@ -88,12 +88,15 @@ export function enMapa(pais, leidas, cosechas, v) {
 }
 const muestra = (id) => html`<svg class="ali-muestra" viewBox="-12 -12 24 24" aria-hidden="true">${icono(id)}</svg>`;
 const mediana = (l) => { const o = [...l].sort((a, b) => a - b), m = Math.floor(o.length / 2); return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
-/** Cuánto subió el costo donde hay al menos una señal y donde no hay ninguna, si son tres departamentos o más de cada lado. */
+/** ¿Se sabe de las tres señales? Donde falta una, que no haya ícono no quiere decir que no pase nada. */
+const seSabe = (leidas, codigo) => SENALES.every((s) => s.id === 'cosecha' || leidas[s.id]?.de(codigo));
+/** Cuánto subió el costo donde hay al menos una señal y donde se sabe que no hay ninguna, si son tres departamentos o más de cada lado. */
 export function frenteAlResto(doc, leidas) {
   const con = [], sin = [];
   for (const { codigo } of doc.departamentos) {
     const x = conjuntoDe(doc, codigo);
-    if (x) (lasDe(leidas, doc.cosechas, codigo).length ? con : sin).push(x.cambio);
+    const hay = lasDe(leidas, doc.cosechas, codigo).length > 0;
+    if (x && (hay || seSabe(leidas, codigo))) (hay ? con : sin).push(x.cambio);
   }
   return con.length >= 3 && sin.length >= 3 ? { con: mediana(con), sin: mediana(sin), cuantos: con.length } : null;
 }

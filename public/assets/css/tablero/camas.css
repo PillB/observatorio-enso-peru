@@ -1,6 +1,7 @@
 /* Camas de hospital (#/publico/camas). Los colores son los del mapa: gris, amarillo, ámbar y rojo, con los cortes de «Camas ocupadas». */
 [data-subpestana=camas] .cam-pais { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-size: 1.1rem; }
 [data-subpestana=camas] .cam-pais .tb-cuenta { font-size: 1.9rem; }
+[data-subpestana=camas] .cam-vieja { background: none; color: var(--fg); border: 1px solid var(--line); }
 [data-subpestana=camas] .cam-zonas { list-style: none; margin: 0; padding: 0; }
 [data-subpestana=camas] .cam-zona { padding: 0.35rem 0; border-top: 1px solid var(--line-2); }
 [data-subpestana=camas] .cam-zona:first-child { border-top: 0; }

@@ -11,6 +11,7 @@ La tarjeta dice «Tacna 95 %» y no cuántas camas quedan en el país ni en qué
 | R4 | Cinco maneras de equivocarse, abajo | `cero camas o más libres que camas no es un dato` |
 | R5 | Usa las capas y los cortes de «Camas ocupadas» (`capas.js`): la tarjeta, el mapa principal y esta página dan la misma cifra | `test_una_cifra_del_pais_y_las_mismas_por_departamento_que_trae_la_fuente` |
 | R6 | Ocho mutaciones, cada una hizo fallar una prueba: la suma, quién falta, el dato imposible, el plazo del robot, el de la fuente, el orden, los decimales del mapa y una zona sin un departamento | `un dato viejo se dice, sea porque el robot se detuvo o porque la fuente no publicó` |
+| R6 | La cifra vencida conservaba su color. Ahora dice lo último que se supo, sin color ni alerta | `una cifra vencida dice lo último que se supo, sin color ni alerta` |
 | R7 | Se tocan los 25 departamentos en los tres tipos de cama, a 1366 y a 390 px | `test_cada_tipo_de_cama_y_cada_departamento_responde` |
 | R8 | Faltan EsSalud y las clínicas: no se encontró una publicación diaria que se pueda leer | `arriba va una sola cifra, la del país como la da la fuente, y qué hospitales faltan` |
 

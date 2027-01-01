@@ -41,6 +41,16 @@ test('un dato viejo se dice, sea porque el robot se detuvo o porque la fuente no
   for (const x of [{ robot: 25 }, { dato: 61 }]) assert.match(plano(titular({ d: lee(doc(DIA, x), AHORA), ahora: AHORA })), /Dato atrasado/, JSON.stringify(x));
 });
 
+test('una cifra vencida dice lo último que se supo, sin color ni alerta', () => {
+  const d = lee(doc(DIA, { dato: 61 }), AHORA), s = secciones({ d, tipo: 'camas', marcado: '', geo: { pais: null, falla: '' } }, (_id, l) => { assert.ok(l.every((z) => z.gravedad === null)); return todas(_id, l); });
+  const todo = `${titular({ d, ahora: AHORA })} ${s['cam-zonas'].cuerpo} ${s['cam-deptos'].cuerpo}`;
+  assert.match(plano(todo), /70 % de las camas/);
+  assert.doesNotMatch(todo, /tb-m-t\d/);
+  assert.match(String(titular({ d: lee(doc(DIA), AHORA), ahora: AHORA })), /tb-m-t\d/, 'la del día sí lleva color');
+  assert.deepEqual(s['cam-deptos'].resumen().map(([a, b, c]) => [plano(`${a} ${b}`), c]), [['95 % ocupadas en Tacna', false]]);
+  assert.deepEqual(['cam-deptos', 'cam-zonas', 'cam-mapa'].map((x) => s[x].rango), [null, null, null]);
+});
+
 test('la tabla va del más lleno al menos y termina en los que no informaron', () => {
   const orden = enOrden(lee(doc(DIA), AHORA).tipos.camas.deptos);
   assert.deepEqual(secciones({ d: lee(doc([]), AHORA), tipo: 'uci', marcado: '', geo: { pais: null, falla: '' } }, todas)['cam-deptos'].rango, null, 'sin dato no es gris');
