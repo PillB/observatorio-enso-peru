@@ -3,8 +3,8 @@
 * **ultimo**: la semana que viene será como la última. Su rango sale de cuánto cambió antes la serie en ese mismo número de semanas.
 * **ultimo-dia**: como el último **día** con precio. Una media semanal llega tarde: si el precio subió el jueves, la semana apenas lo dice. Es el rival justo
   de cualquier modelo que mire precios diarios (Working, 1960; Ellwanger y Snudden, 2023, con el petróleo). En un ingreso, igual que **ultimo**.
-* **ultimo-dia-agitado**: el mismo centro, con el rango más ancho si las últimas semanas vienen movidas y más angosto si vienen quietas. Un precio que salta
-  una semana suele saltar la siguiente (Engle, 1982): un solo ancho para todo se queda corto justo cuando más importa.
+* **reciente**: igual que **ultimo-dia**, con un rango que sigue lo que cada alimento se mueve ahora. Mide cada error anterior en veces lo que ese alimento se
+  movía entonces, junta los de todos y los estira a lo que se mueve hoy (simulación histórica filtrada; Barone-Adesi y otros, 1999).
 * **estacional**: lo último, más lo que cambió el año pasado en esas mismas semanas.
 * **epoca**: igual, con el cambio medio de todos los años anteriores, suavizado con las semanas de al lado.
 * **suaviza**: nivel y tendencia que se van apagando (suavizado exponencial amortiguado; Gardner y McKenzie, 1985).
@@ -83,46 +83,57 @@ def historia_de(vista: Vista, serie: str, lugar: str) -> Historia:
     return Historia(y, como_hoy, np.log(_ultimo_dia(vista.dias_como_hoy(serie, lugar))) if es_precio else como_hoy)
 
 
-#: Cuánto pesa una semana frente a la que le sigue (la memoria ronda las diez semanas), y cuántos cambios hacen falta para decir si viene movida.
-MEMORIA, CAMBIOS = 0.9, 4
-
-
-def agitacion(y: np.ndarray) -> np.ndarray:
-    """Cuánto se viene moviendo la serie en cada semana: la media de sus cambios, sin signo, que olvida de a poco. Solo mira hacia atrás."""
-    sale, suma, peso, vistos = np.full(len(y), np.nan), 0.0, 0.0, 0
-    for k, cambio in enumerate(np.abs(np.diff(y, prepend=np.nan))):
-        suma, peso = suma * MEMORIA, peso * MEMORIA
-        if np.isfinite(cambio):
-            suma, peso, vistos = suma + cambio, peso + 1, vistos + 1
-        if vistos >= CAMBIOS:
-            sale[k] = suma / peso
-    return np.maximum(sale, 1e-4)
-
-
-def pareja(y: np.ndarray) -> np.ndarray:
-    """El mismo ancho para todas las semanas."""
-    return np.ones(len(y))
-
-
-def _con_errores(h: Historia, salto: int, espera: np.ndarray, niveles: Sequence[float], centrado: bool, medida: Callable = pareja) -> np.ndarray:
-    """Los cuantiles alrededor de lo esperado, con los errores que la misma regla tuvo antes, cada uno en la ``medida`` de su semana."""
-    fin, vale = ultimo_dato(h.vista), medida(h.vista)
-    e = (h.y[salto:] - espera[:-salto]) / vale[:-salto]
+def _con_errores(h: Historia, salto: int, espera: np.ndarray, niveles: Sequence[float], centrado: bool) -> np.ndarray:
+    """Los cuantiles alrededor de lo esperado, con los errores que la misma regla tuvo antes."""
+    fin = ultimo_dato(h.vista)
+    e = h.y[salto:] - espera[:-salto]
     e = e[np.isfinite(e)]
     if len(e) < MINIMO:
         raise DatosNoSirven(f"solo {len(e)} pruebas anteriores a {salto} semanas; hacen falta {MINIMO} para dar un rango")
     if not np.isfinite(espera[fin]):
         raise DatosNoSirven("falta el dato de la misma época del año anterior")
-    return espera[fin] + vale[fin] * np.quantile(np.concatenate([e, -e]) if centrado else e, niveles)
+    return espera[fin] + np.quantile(np.concatenate([e, -e]) if centrado else e, niveles)
 
 
-def _regla(punto: Punto, centrado: bool, vista: Vista, p: Pregunta, medida: Callable = pareja) -> np.ndarray:
+def _regla(punto: Punto, centrado: bool, vista: Vista, p: Pregunta) -> np.ndarray:
     salen = []
     for objetivo in p.objetivos:
         h = historia_de(vista, *objetivo)
         atraso = len(h.vista) - 1 - ultimo_dato(h.vista)
-        salen.append([_con_errores(h, k + atraso, punto(h, k + atraso), p.niveles, centrado, medida) for k in p.horizontes])
+        salen.append([_con_errores(h, k + atraso, punto(h, k + atraso), p.niveles, centrado) for k in p.horizontes])
     return np.exp(np.array(salen))
+
+
+#: Semanas en que lo que se movió un alimento pierde la mitad de su peso.
+VIDA_MEDIA = 13
+
+
+def movimiento(dia: np.ndarray) -> np.ndarray:
+    """Cuánto se mueve la serie de una semana a la otra, pesando más lo reciente y contando esta. Con menos de medio año de historia, ``nan``."""
+    d = np.abs(np.diff(dia, prepend=np.nan))
+    hay, peso = np.isfinite(d), 0.5 ** (1 / VIDA_MEDIA)
+    suma = cuenta = 0.0
+    sale = np.full(len(d), np.nan)
+    for n, (x, sirve) in enumerate(zip(np.where(hay, d, 0.0), hay)):
+        suma, cuenta = suma * peso + x, cuenta * peso + sirve
+        if hay[:n + 1].sum() >= ANIO // 2:
+            sale[n] = suma / cuenta
+    return np.where(sale > 0, sale, np.nan)
+
+
+def _reciente(vista: Vista, p: Pregunta) -> np.ndarray:
+    historias = [historia_de(vista, *o) for o in p.objetivos]
+    mueve = [movimiento(h.dia) for h in historias]
+    fin = [ultimo_dato(m) for m in mueve]
+    salen = np.empty((len(historias), len(p.horizontes), len(p.niveles)))
+    for i, k in np.ndindex(salen.shape[:2]):
+        salto = p.horizontes[k] + len(mueve[i]) - 1 - fin[i]
+        z = np.concatenate([(h.y[salto:] - h.dia[:-salto]) / m[:-salto] for h, m in zip(historias, mueve)])
+        z = z[np.isfinite(z)]
+        if len(z) < MINIMO:
+            raise DatosNoSirven(f"solo {len(z)} pruebas anteriores a {salto} semanas; hacen falta {MINIMO} para dar un rango")
+        salen[i, k] = historias[i].dia[fin[i]] + mueve[i][fin[i]] * np.quantile(np.concatenate([z, -z]), p.niveles)
+    return np.exp(salen)
 
 
 def _ultimo(h: Historia, salto: int) -> np.ndarray:
@@ -191,7 +202,7 @@ def _apagada(h: Historia, salto: int) -> np.ndarray:
 BASES: dict[str, Modelo] = {
     "ultimo": partial(_regla, _ultimo, True),
     "ultimo-dia": partial(_regla, _dia, True),
-    "ultimo-dia-agitado": partial(_regla, _dia, True, medida=agitacion),
+    "reciente": _reciente,
     "estacional": partial(_regla, _un_anio_antes, False),
     "epoca": partial(_regla, _de_la_epoca, False),
     "suaviza": partial(_regla, _apagada, False),

@@ -49,6 +49,12 @@ def escala(historia: np.ndarray) -> float:
     return float(np.nanmean(d))
 
 
+def media(x: np.ndarray, ejes) -> np.ndarray:
+    """La media de lo que hay; ``nan`` donde no hay nada, sin avisos de numpy."""
+    cuenta = np.isfinite(x).sum(ejes)
+    return np.divide(np.nansum(x, ejes), cuenta, out=np.full(np.shape(cuenta), np.nan), where=cuenta > 0)
+
+
 # --- ¿Aguanta la ventaja? --------------------------------------------------------------------------------------------------
 
 def _bloques(n: int, veces: int, bloque: int, semilla: int) -> np.ndarray:

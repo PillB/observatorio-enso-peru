@@ -36,7 +36,9 @@ ESQUEMA = "tablero-cadenas/1"
 SIEA = {"institucion": "MIDAGRI, tablero de abastecimiento y precios (SIEA)", "url": "https://siea.midagri.gob.pe/"}
 #: Los cinco de la primera cadena: se guardan poco, vienen de pocos lugares y pesan mucho.
 ALIMENTOS = {"papa": "Papa", "limon": "Limón", "cebolla": "Cebolla", "zanahoria": "Zanahoria", "tomate": "Tomate"}
-SEMANAS_SERIE, ANTES, MAX_DIAS = 104, 4, 14
+SEMANAS_SERIE, ANTES, MAX_DIAS, IGUALES = 104, 4, 14, 5
+#: Desde qué parte de lo usual de un alimento, el calor de los valles de la región Lima puede tener que ver con él. El limón viene de Piura y Tumbes.
+DE_LOS_VALLES, REGION_LIMA = 0.1, "15"
 SEMANA = timedelta(days=7)
 
 
@@ -120,6 +122,7 @@ def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[f
     hoy = {"valor": v, "fecha": fin[ultima]} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": "lima-mayor", "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
+            "usuales": [[fin[s], red((usual(por_semana, s, m) or {}).get("valor"))] for s in sorted(por_semana)[-origenes.SEMANAS:]],
             "serie": [[fin[s], red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
 
 
@@ -135,6 +138,17 @@ def reciente(indice: dict[date, float], de_la_variedad: dict[date, float], varie
     (dia, ahora), (_, serie) = _el_de(de_la_variedad, corte, variedad), _el_de(indice, corte, variedad)
     antes, costaba = _el_de(de_la_variedad, dia - SEMANA * ANTES, variedad)
     return {"fecha": dia.isoformat(), "valor": round(ahora, 2), "variedad": variedad, "indice": round(serie, 2), "antes": {"fecha": antes.isoformat(), "valor": round(costaba, 2)}}
+
+
+def sueltos(por_dia: dict[date, float], cerrado: date, corte: date) -> list[dict]:
+    """Los días que siguen a la última semana entera, cada uno con lo que trajo ese mismo día en las cinco semanas anteriores: un lunes no se compara con
+    un domingo, ni dos días con una semana."""
+    salen = []
+    for dia in sorted(d for d in por_dia if cerrado < d <= corte):
+        iguales = [por_dia[e] for n in range(1, IGUALES + 1) if (e := dia - SEMANA * n) in por_dia]
+        if len(iguales) == IGUALES:
+            salen.append({"fecha": dia.isoformat(), "valor": round(por_dia[dia]), "desde": round(min(iguales)), "hasta": round(max(iguales))})
+    return salen
 
 
 def vacio(ident: str) -> dict:
@@ -154,12 +168,20 @@ def aporte(ident: str, por_semana: dict[date, Optional[float]]) -> Optional[dict
             "total": total, "partes": [], "sinExplicar": total}
 
 
-def pendientes(clave: str, alimento: str) -> list[dict]:
+def de_los_valles(origen: dict) -> float:
+    """Qué parte de lo que suele llegar sale de la región Lima."""
+    def pesa(lugares: list[dict]) -> float:
+        return sum(v or 0 for x in lugares for v in x["usual"])
+    return pesa([x for x in origen["departamentos"] if x["lugar"] == REGION_LIMA]) / (pesa(origen["departamentos"]) or 1)
+
+
+def pendientes(clave: str, alimento: str, origen: dict) -> list[dict]:
     """Los vínculos de un alimento, todos sin medir."""
     def v(de: str, a: str, signo: int, frase: str) -> dict:
         return {"id": f"{de}>{a}", "de": de, "a": a, "signo": signo, "evidencia": "sin-dato", "frase": frase}
     ab, pr, n = f"abasto-{clave}", f"precio-{clave}", alimento.lower()
-    return [v("calor", ab, -1, f"Creemos que el calor en la costa daña el cultivo y reduce lo que llega de {n}. Todavía no está medido"),
+    calor_ = [v("calor", ab, -1, f"Creemos que el calor en la costa daña el cultivo y reduce lo que llega de {n}. Todavía no está medido")]
+    return [*(calor_ if de_los_valles(origen) >= DE_LOS_VALLES else []),
             v("lluvia", ab, -1, f"Creemos que la lluvia en el origen reduce lo que llega de {n}. Todavía no está medido"),
             v("vias", ab, -1, f"Creemos que una vía cerrada reduce lo que llega de {n}. Todavía no está medido"),
             v("diesel", pr, 1, f"Creemos que el diésel encarece el transporte de {n}. Todavía no está medido"),
@@ -172,7 +194,8 @@ def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[di
     leidas = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS])
     for clave, alimento in ALIMENTOS.items():
         serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.serie, m.minimo), corte)
-        nodos.append(nodo(f"abasto-{clave}", m, alimento, serie))
+        por_dia = leidas[f"{m.serie}.{clave}"]
+        nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie), "sueltos": sueltos(por_dia, max(serie) + timedelta(days=6), corte)})
         cambios.append(aporte(f"abasto-{clave}", serie))
         de_donde.append(origenes.arma(clave, salidas[clave], serie))
     return nodos, cambios, de_donde
@@ -199,12 +222,12 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
     (abasto, cambios, de_donde), (precio, otros) = _abasto(carpeta, corte), _precio(carpeta, corte)
     return {"schema": ESQUEMA, "demo": False, "examen": None, "generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "datosHasta": max(n["serie"][-1][0] for n in [*abasto, *precio]), "nodos": [_calor(carpeta, corte), *(vacio(i) for i in FALTAN), *abasto, *precio],
-            "enlaces": [e for c, a in ALIMENTOS.items() for e in pendientes(c, a)], "juntos": [], "origenes": de_donde,
+            "enlaces": [e for (c, a), o in zip(ALIMENTOS.items(), de_donde, strict=True) for e in pendientes(c, a, o)], "juntos": [], "origenes": de_donde, "caminos": [],
             "aportes": [a for a in [*cambios, *otros] if a], "pronosticos": [], "respuestas": []}
 
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
-MISMO = {"nodos": ("id",), "origenes": ("nodo",), "enlaces": ("de", "a"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
+MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a")}
 
 

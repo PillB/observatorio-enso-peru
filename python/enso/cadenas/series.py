@@ -1,7 +1,7 @@
 """El precio y el ingreso semanal de cada alimento en Lima, con una sola definición para todos: pronósticos, efectos y pantalla.
 
-**Precio** (``precio-mayor.<alimento>``): la media de los días con precio, de lunes a sábado. La serie de cada día ya viene con las variedades y sus pesos
-fijos: el promedio simple de las variedades no sirve, porque en la papa pone en el mismo plato la amarilla, 6 % de las toneladas, y la blanca, 67 %.
+**Precio** (``precio-mayor.<alimento>``): la media de los días con precio, de lunes a sábado. La serie de cada día ya junta las variedades por
+las toneladas del año anterior: el promedio simple de las variedades no sirve, porque en la papa pone en el mismo plato la amarilla, 6 % de las toneladas, y la blanca, 67 %.
 
 **Ingreso** (``ingreso.<alimento>``): las toneladas de la semana. Si todavía no informaron todos los días, se completa con lo que esos días suelen pesar en
 la semana, que no es parejo: el lunes entra 38 % de la cebolla y 6 % de la papa.

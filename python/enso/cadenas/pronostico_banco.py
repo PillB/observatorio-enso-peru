@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import csv
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date
+from datetime import date, datetime, timezone
 from multiprocessing import get_context
 from pathlib import Path
 from typing import Iterator, NamedTuple, Optional, Sequence
+from uuid import uuid4
 
 import numpy as np
 
@@ -28,6 +29,8 @@ DESDE = date(2022, 1, 3)
 PREVIO = date(2021, 7, 5)
 #: El simple con menos pérdida en 2022 y 2023, fijado por la validación antes del examen (protocolo, sección 3).
 RIVAL = {"precio-mayor": "ultimo-dia", "ingreso": "arima"}
+#: Lo que se agrega al nombre de un modelo cuando su rango se corrige solo (``pronostico_rango.py``).
+CORRIGE = "+corrige"
 #: Un modelo que falla en más lunes que esta parte no se aprueba.
 FALLAS = 0.05
 #: El ingreso se compara con el de un año entero: su última semana puede ser de feriado o de bloqueo.
@@ -175,15 +178,9 @@ def pon_notas(c: Corrida, tabla: Tabla) -> Notas:
         return Notas(notas.perdida(q, y, niveles), y - q[..., list(niveles).index(0.5)], *(notas.dentro(q, y, parte, niveles) for parte in (0.5, 0.8, 0.9)))
 
 
-def media(x: np.ndarray, ejes) -> np.ndarray:
-    """La media de lo que hay; ``nan`` donde no hay nada, sin avisos de numpy."""
-    cuenta = np.isfinite(x).sum(ejes)
-    return np.divide(np.nansum(x, ejes), cuenta, out=np.full(np.shape(cuenta), np.nan), where=cuenta > 0)
-
-
 def por_lunes(x: np.ndarray) -> np.ndarray:
     """(modelo, origen): la media de objetivos y horizontes. Es lo que se remuestrea: lo que pasa una semana les pasa a todos juntos."""
-    return media(x, (2, 3))
+    return notas.media(x, (2, 3))
 
 
 class Fila(NamedTuple):
@@ -201,12 +198,18 @@ class Fila(NamedTuple):
 
 
 class Registro(NamedTuple):
-    """Dónde se anota cada intento, quién lo hizo y qué cambió. No se puede ver una nota sin dejarla escrita."""
+    """La carpeta donde se anota cada intento, quién lo hizo y qué cambió. No se puede ver una nota sin dejarla escrita."""
 
-    ruta: Path
+    carpeta: Path
     quien: str
     pregunta: str
     cambio: str
+
+
+def _contra(c: Corrida, modelo: str, rival: str) -> str:
+    """Un modelo con el rango corregido se mide con el rival corregido igual: si no, ganaría algo que no es suyo."""
+    igual = rival + CORRIGE
+    return igual if modelo.endswith(CORRIGE) and igual in c.modelos else rival
 
 
 def resultados(c: Corrida, tabla: Tabla, rival: str, registro: Registro) -> list[Fila]:
@@ -215,8 +218,9 @@ def resultados(c: Corrida, tabla: Tabla, rival: str, registro: Registro) -> list
     lunes, casos = por_lunes(n.perdida), int(np.isfinite(n.perdida[0]).sum())
 
     def fila(k: int, m: str) -> Fila:
-        v = None if m == rival else notas.ventaja(lunes[k], lunes[c.modelos.index(rival)])
-        return Fila(m, float(np.nanmean(n.perdida[k])), rival, v, *(float(np.nanmean(x[k])) for x in (n.en50, n.en80, n.en90)), casos, sum(f.modelo == m for f in c.fallas))
+        contra = _contra(c, m, rival)
+        v = None if m == contra else notas.ventaja(lunes[k], lunes[c.modelos.index(contra)])
+        return Fila(m, float(np.nanmean(n.perdida[k])), contra, v, *(float(np.nanmean(x[k])) for x in (n.en50, n.en80, n.en90)), casos, sum(f.modelo == m for f in c.fallas))
 
     filas = sorted((fila(k, m) for k, m in enumerate(c.modelos)), key=lambda f: f.perdida)
     _anota(registro, filas, len(c.origenes))
@@ -243,11 +247,18 @@ def guarda_detalle(ruta: Path, c: Corrida, tabla: Tabla) -> None:
         csv.writer(f).writerows([DETALLE, *detalle(c, tabla)])
 
 
-def _anota(r: Registro, filas: Sequence[Fila], cuantos: int) -> None:
-    """Suma al registro **cada** configuración con nota: la validación las cuenta. Si el archivo es de antes de anotar casos y fallas, les deja el lugar."""
-    viejas = list(csv.DictReader(open(r.ruta, encoding="utf-8", newline=""))) if r.ruta.exists() else []
-    nuevas = [dict(zip(INTENTOS, (date.today(), r.quien, r.pregunta, x.modelo, r.cambio, cuantos, f"{x.perdida:.6f}", x.contra, x.casos, x.fallas))) for x in filas]
-    with open(r.ruta, "w", encoding="utf-8", newline="") as f:
-        salida = csv.DictWriter(f, INTENTOS, restval="", extrasaction="raise")
-        salida.writeheader()
-        salida.writerows([*viejas, *nuevas])
+def _anota(r: Registro, filas: Sequence[Fila], cuantos: int) -> Path:
+    """**Cada** configuración con nota, en un archivo nuevo por corrida. Nunca se vuelve a escribir uno que ya está: la carpeta es compartida, y dos que
+    escriben a la vez el mismo archivo pierden filas."""
+    r.carpeta.mkdir(parents=True, exist_ok=True)
+    ruta = r.carpeta / f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S}-{uuid4().hex[:12]}.csv"
+    with open(ruta, "x", encoding="utf-8", newline="") as f:
+        salida = csv.writer(f)
+        salida.writerow(INTENTOS)
+        salida.writerows([date.today(), r.quien, r.pregunta, x.modelo, r.cambio, cuantos, f"{x.perdida:.6f}", x.contra, x.casos, x.fallas] for x in filas)
+    return ruta
+
+
+def intentos(carpeta: Path) -> list[dict]:
+    """Todos los de la carpeta, del más antiguo al más nuevo."""
+    return [fila for ruta in sorted(carpeta.glob("*.csv")) for fila in csv.DictReader(open(ruta, encoding="utf-8", newline=""))]

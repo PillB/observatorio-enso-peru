@@ -8,6 +8,8 @@ const { revisa } = await import(new URL('../../../public/assets/js/tablero/caden
 const nodo = (id, grupo) => ({ id, nombre: id, grupo, lugar: 'PE', unidad: 'u', hoy: { valor: 3, fecha: '2026-12-20' }, normal: { valor: 2, como: 'mediana de 2019 a 2025' },
   serie: [['2026-12-13', 1], ['2026-12-20', 3]], fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, maxDias: 10 });
 const de = (lugar, serie, usual) => ({ lugar, nombre: `lugar ${lugar}`, lat: -11, lon: -77, serie, usual });
+const CORTE = { via: 'PE-1S', lugar: '0402', km: '780', desde: '2026-12-19', que: 'huaico' };
+const origenDe = (lugar, parte, cortes = [], desvio = 'abierto') => ({ lugar, nombre: `origen ${lugar}`, parte, cortes, desvio });
 const cifra = (li95, li80, valor, ls80, ls95) => ({ li95, li80, valor, ls80, ls95, por: '10 mm más', unidad: '%' });
 const pruebas = () => ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9'].map((id) => ({ id, que: `la prueba ${id}`, pasa: id === 'E8' ? null : true }));
 const rivales = () => ['ultimo', 'ultimo-dia', 'estacional', 'ets', 'arima', 'promedio-4'].map((modelo, i) => ({ modelo, mejora: 5 + i }));
@@ -17,6 +19,7 @@ const bueno = () => ({
   schema: 'tablero-cadenas/1', demo: true, examen: { abasto: null, precio: { modelo: 'm', usa: [], origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: rivales(), emergencia: { origenes: 26, mejora: -10, ls95: 4 } } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
   nodos: [nodo('lluvia', 'clima'), nodo('vias', 'vias'), nodo('diesel', 'combustible'), nodo('abasto', 'abasto'), { ...nodo('precio', 'precio'), reciente: { fecha: '2026-12-20', valor: 5, variedad: 'Una', indice: 3, antes: { fecha: '2026-11-22', valor: 2 } } }],
   origenes: [{ nodo: 'abasto', semanas: ['2026-12-13', '2026-12-20'], sinLugar: [0, 1], departamentos: [de('15', [1, 0], [9, 9]), de('12', [0, 2], [0, 1])], provincias: [de('1502', [1, 0], [8, 8])] }],
+  caminos: [{ nodo: 'abasto', fecha: '2026-12-21', origenes: [origenDe('0401', 60, [CORTE]), origenDe('2006', 30, [], 'no-hay'), origenDe('otros', 10)] }],
   enlaces: [
     { id: 'e1', de: 'lluvia', a: 'abasto', signo: -1, evidencia: 'efecto', efecto: cifra(-9, -7, -5, -3, -1), rezago: { dias: 7 }, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', frase: 'Más lluvia baja lo que llega' },
     { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(0.1, 0.5, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
@@ -25,7 +28,7 @@ const bueno = () => ({
   juntos: [{ a: 'lluvia', b: 'vias', sobre: 'abasto', extra: { li95: -1, valor: 1, ls95: 3 }, extraPct: { li95: -2, valor: 1, ls95: 4 }, episodios: 8, claro: false }],
   aportes: [{ nodo: 'abasto', desde: '2026-11-22', hasta: '2026-12-20', total: -10, partes: [{ de: 'lluvia', valor: -4, li80: -6, ls80: -2 }], sinExplicar: -6 }],
   pronosticos: [{ nodo: 'precio', corte: '2026-12-20', modelo: 'm', clase: 'modelo', semanas: [{ fecha: '2026-12-27', base: 4, pasa: { 10: 0.2 }, ...BANDA }, { fecha: '2027-01-03', base: 4, ...BANDA }],
-    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 }, finDeAnio: { cobertura80: 70 } }, rangos: [80, 90], publicable: true, firma: 'revisión aparte' }],
+    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 }, finDeAnio: { cobertura80: 70 }, ahora: { desde: '2026-11-30', casos: 14, cobertura80: 29 } }, rangos: [80, 90], publicable: true, firma: 'revisión aparte' }],
   respuestas: [{ de: 'lluvia', a: 'abasto', evidencia: 'efecto', visto: [0, 40], semanas: [0, 1], niveles: niveles() }],
 });
 const con = (cambia) => { const d = bueno(); cambia(d); return () => revisa(d); };
@@ -47,6 +50,16 @@ test('el último día suelto puede ir después de la semana, nunca antes', () =>
   const dia = (cambia = {}) => ({ valor: 5, fecha: '2026-12-20', indice: 4, variedad: 'Una', antes: { valor: 2, fecha: '2026-11-22' }, ...cambia });
   assert.doesNotThrow(con(pon(dia())));
   for (const malo of [{ fecha: '2026-12-19' }, { valor: undefined }, { fecha: '2026-12-32' }, { indice: undefined }, { variedad: '' }, { antes: undefined }, { antes: { valor: 2 } }, { antes: { valor: 2, fecha: '2026-12-20' } }, { valor: 0 }, { indice: -1 }, { antes: { valor: 0, fecha: '2026-11-22' } }]) falla('K2', pon(dia(malo)), 'último día');
+});
+
+test('lo usual de cada semana y los días sueltos van al lado de la serie', () => {
+  const usuales = (l) => (d) => { d.nodos[3].usuales = l; }, sueltos = (...l) => (d) => { d.nodos[3].sueltos = l; };
+  const dia = { fecha: '2026-12-21', valor: 9, desde: 1, hasta: 4 };
+  assert.doesNotThrow(con(usuales([['2026-12-13', null], ['2026-12-20', 2]])));
+  falla('K2', usuales([['2026-12-27', 2]]), 'lo usual');
+  falla('K2', usuales([['2026-12-20', 'dos']]), 'lo usual');
+  assert.doesNotThrow(con(sueltos(dia)));
+  for (const mal of [{ fecha: '2026-12-20' }, { valor: null }, { desde: 5 }, { desde: undefined }, { desde: -1 }]) falla('K2', sueltos({ ...dia, ...mal }), 'sueltos');
 });
 
 test('lo que pasó después de hacerse un pronóstico va a su lado, también si lo desmiente', () => {
@@ -77,7 +90,9 @@ test('lo que pasó después de hacerse un pronóstico va a su lado, también si 
 test('fechas: inexistente, repetida o posterior a los datos', () => {
   falla('K2', (d) => { d.nodos[0].serie[0][0] = '2026-02-31'; });
   falla('K2', (d) => { d.nodos[0].serie[0][0] = '2026-12-20'; });
-  falla('K2', (d) => { d.nodos[0].serie.push(['2026-12-21', 4]); }, '2026-12-20');
+  assert.doesNotThrow(con((d) => { d.nodos[0].serie.push(['2026-12-21', 4]); })); // el día en que se hizo
+  falla('K2', (d) => { d.nodos[0].serie.push(['2026-12-22', 4]); }, '2026-12-21');
+  falla('K2', (d) => { d.generado = '2026-12-21T04:59:00Z'; d.nodos[0].serie.push(['2026-12-21', 4]); }, '2026-12-20'); // en Lima todavía era 20
   falla('K7', (d) => { d.pronosticos[0].semanas[0].fecha = '2026-12-20'; });
 });
 
@@ -212,6 +227,12 @@ test('en fin de año el margen se prueba aparte, y solo se dibujan los rangos qu
   assert.doesNotThrow(con((d) => { Object.assign(d.pronosticos[0], { rangos: undefined, publicable: false, motivo: 'en prueba' }); }));
 });
 
+test('lo que falla ahora se dice, aunque en dos años haya acertado', () => {
+  const ahora = (x) => (d) => { d.pronosticos[0].acierto.ahora = x; };
+  assert.doesNotThrow(con(ahora({ desde: '2026-11-30', casos: 1, cobertura80: 0 }))); // malo también vale: lo que no vale es callarlo
+  for (const mal of [undefined, { casos: 14, cobertura80: 29 }, { desde: '2026-11-30', casos: 0, cobertura80: 29 }, { desde: '2026-11-30', casos: 14 }]) falla('K7', ahora(mal), 'últimas semanas');
+});
+
 test('si ningún modelo gana va el simple, sin examen y sin mejora, pero con su margen comprobado', () => {
   const simple = (d) => { d.examen = null; Object.assign(d.pronosticos[0], { clase: 'simple', acierto: { ...d.pronosticos[0].acierto, mejora: 0 } }); };
   assert.doesNotThrow(con(simple));
@@ -298,6 +319,20 @@ test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', ()
   falla('K10', o((x) => { x.departamentos[0].usual[0] = -1; }), 'negativas');
   assert.doesNotThrow(con(o((x) => { x.departamentos[0].usual[0] = null; })), 'no hay años para decir lo usual');
   falla('K1', (d) => { delete d.origenes; }, 'origenes');
+});
+
+test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice dónde', () => {
+  const c = (cambia) => (d) => cambia(d.caminos[0], d.caminos[0].origenes);
+  for (const [parte, bien] of [[59.8, true], [60.2, true], [59.7, false], [60.3, false]]) bien ? assert.doesNotThrow(con(c((_, l) => { l[0].parte = parte; }))) : falla('K11', c((_, l) => { l[0].parte = parte; }), 'no suman 100');
+  for (const mal of ['otro', 'precio']) falla('K11', c((x) => { x.nodo = mal; }), 'no son de un alimento');
+  falla('K11', c((x) => { x.fecha = '2026-12-22'; }), 'de qué día');
+  falla('K11', c((_, l) => { l[1].lugar = '0401'; }), 'repiten');
+  for (const mal of [{ desvio: 'quizás' }, { parte: -1 }, { nombre: '' }, { cortes: undefined }]) falla('K11', c((_, l) => { Object.assign(l[0], mal); }), 'repiten un origen, o');
+  for (const mal of [{ via: '' }, { lugar: '04' }, { que: '' }, { desde: '2026-12-32' }, { desde: '2026-12-22' }]) falla('K11', c((_, l) => { l[0].cortes = [{ ...CORTE, ...mal }]; }), 'vino sin vía');
+  assert.doesNotThrow(con(c((_, l) => { l[0].cortes = [{ ...CORTE, km: undefined }]; })), 'sin kilómetro se dibuja igual');
+  falla('K11', c((_, l) => { l[2].cortes = [CORTE]; }), 'otros');
+  falla('K11', (d) => { d.caminos.push(d.caminos[0]); }, 'dos veces');
+  falla('K1', (d) => { delete d.caminos; }, 'caminos');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
