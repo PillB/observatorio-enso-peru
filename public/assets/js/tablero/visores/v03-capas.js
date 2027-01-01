@@ -140,9 +140,9 @@ function medidas(op) {
   const ca = Math.cos(yaw);
   const sa = Math.sin(yaw);
   const { k0, cx, alto, separa, acerca } = encuadre(op, Math.abs(t.w * ca) + Math.abs(t.h * sa));
-  const escala = (m) => k0 * mezcla(acerca, 1, entre((m.capas - 1) / 3, 0, 1));
+  const talla = (m) => k0 * mezcla(acerca, 1, entre((m.capas - 1) / 3, 0, 1));
   const pos = (x, y, j, m) => {
-    const k = escala(m);
+    const k = talla(m);
     const X = x - t.w / 2;
     const Y = y - t.h / 2;
     const n = Math.min(NC - 1, Math.max(0, m.capas - 1));
@@ -150,7 +150,7 @@ function medidas(op) {
     const cy = alto + (sube * n) / 2;
     return [cx + (ca * X - sa * Y) * k, cy + (sa * X + ca * Y) * sb * k - j * sube];
   };
-  return { W, A, tel, mini, t, ca, sa, sb, escala, pos, norte: costaNorte(t) };
+  return { W, A, tel, mini, t, ca, sa, sb, talla, pos, norte: costaNorte(t) };
 }
 /** Dónde está clavado el alfiler: entre dos lugares mientras se mueve. */
 function alfilerEn(m) {
@@ -164,7 +164,7 @@ function alfilerEn(m) {
 /** Una hoja, inclinada y en su piso. Las de arriba llevan su sombra 3 puntos más abajo. `a`: cuánto se ve. */
 function dibujaHoja(g, z, hoja, m, j, a) {
   const { ca, sa, sb } = z;
-  const k = z.escala(m);
+  const k = z.talla(m);
   const o = z.pos(0, 0, j + (1 - a) * 1.6, m);
   const dens = g.getTransform();
   const inclina = (baja) => g.setTransform(dens.a * ca * k, dens.a * sa * sb * k, dens.a * -sa * k, dens.a * ca * sb * k, dens.a * o[0], dens.a * (o[1] + baja));

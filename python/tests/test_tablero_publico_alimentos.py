@@ -62,7 +62,7 @@ def menu(page) -> list[str]:
 def test_sale_entre_las_dos_pantallas_y_se_va_y_se_vuelve_por_el_mismo_menu(pagina):
     page = pagina(sesion=True)
     page.locator(".tb-cab:visible nav a", has_text="Detalle").wait_for()  # la sesión llega después y completa el menú
-    completo = [*MENU[:5], "Detalle", "Indicadores", MENU[5]]
+    completo = [*MENU[:6], "Detalle", "Indicadores", MENU[6]]
     assert menu(page) == completo
     page.locator(".tb-cab:visible nav a", has_text="Lo que viene").click()
     page.locator(".tb-cab:visible nav a[aria-current=page]", has_text="Lo que viene").wait_for()
