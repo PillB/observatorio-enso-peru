@@ -293,7 +293,7 @@ Descartados en la verificación:
 
 | Feed | Motivo |
 |---|---|
-| Perú21 (`peru21.pe/arcio/rss/`) | HTTP 403 a servidores |
+| Perú21 (`peru21.pe/arcio/rss/`) | HTTP 403, sin anotar desde dónde ni con qué nombre. Se mide cada semana con nuestro nombre ([rutas](../registry/RUTAS.md)) |
 | ReliefWeb Perú (RSS) | HTTP 202 con verificación anti-robots; su API pide registro |
 | NASA Earth Observatory | El feed no es XML válido |
 | ScienceDaily · El Niño | HTTP 404 |

@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from fnmatch import fnmatch
 from importlib import metadata
 from pathlib import Path
@@ -62,13 +63,49 @@ def test_every_suite_runs_on_every_pull_request_without_conditions():
         assert "if" not in jobs[name] and "needs" not in jobs[name], name
 
 
-def test_the_browser_job_runs_every_browser_test_on_one_machine():
-    """Todas, recorridos y accesibilidad: el 28-12-2026 cada equipo esperaba 25 minutos en la cola, y el de accesibilidad
-    trabajaba 2."""
-    job = WF["jobs"]["browser"]
-    (run,) = [s["run"] for s in job["steps"] if "browser-checks.sh" in s.get("run", "")]
-    assert "strategy" not in job and " -m browser " in run
-    assert not re.search(r"--ignore|--deselect|\s-k\s|tests/", run)
+def _corrida_del_navegador() -> str:
+    (run,) = [s["run"] for s in WF["jobs"]["browser"]["steps"] if "browser-checks.sh" in s.get("run", "")]
+    return run
+
+
+def test_the_browser_job_runs_every_browser_test_between_its_machines():
+    """Hasta el 31-12-2026 iba en un solo equipo, porque el de accesibilidad esperaba 25 minutos en la cola y trabajaba 2. Ahora las
+    partes salen parejas, y repitiendo la cola de ese día el PR sabe su resultado en la mitad del tiempo."""
+    job, run = WF["jobs"]["browser"], _corrida_del_navegador()
+    partes_ = job["strategy"]["matrix"]
+    assert set(partes_) == {"parte"} and job["strategy"]["fail-fast"] is False
+    (de_cuantas,) = re.findall(r"--parte=\$\{\{ matrix\.parte \}\}/(\d+)\s", run)
+    assert partes_["parte"] == list(range(1, int(de_cuantas) + 1))
+    assert " -m browser " in run and not re.search(r"--ignore|--deselect|\s-k\s|tests/", run)
+
+
+def test_each_part_uploads_its_results_with_its_own_name():
+    (sube,) = [s["with"]["name"] for s in WF["jobs"]["browser"]["steps"] if "upload-artifact" in s.get("uses", "")]
+    assert "matrix.parte" in sube
+
+
+SUITE_DE_PRUEBA = "import pytest\n\n@pytest.mark.parametrize('n', range(40))\ndef test_x(n):\n    pass\n"
+
+
+def _reunidas(carpeta: Path, *mas: str):
+    r = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "-c", str(carpeta / "pytest.ini"), str(carpeta), *mas],
+                       capture_output=True, text=True, timeout=60, cwd=carpeta)
+    return r.returncode, [x for x in r.stdout.splitlines() if "::" in x], r.stderr
+
+
+def test_the_parts_together_are_the_whole_suite_and_none_runs_twice(tmp_path):
+    """Con pytest de verdad y el ``conftest.py`` de esta carpeta."""
+    aqui = Path(__file__).parent
+    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    (tmp_path / "conftest.py").write_text(f"import sys\nsys.path[:0] = [{str(aqui)!r}, {str(aqui.parent)!r}]\n"
+                                          f"exec(compile(open({str(aqui / 'conftest.py')!r}, encoding='utf-8').read(), {str(aqui / 'conftest.py')!r}, 'exec'))\n", encoding="utf-8")
+    (tmp_path / "test_x.py").write_text(SUITE_DE_PRUEBA, encoding="utf-8")
+    todas = _reunidas(tmp_path)[1]
+    partes_ = [_reunidas(tmp_path, f"--parte={k}/3")[1] for k in (1, 2, 3)]
+    assert len(todas) == 40 and all(partes_)
+    assert sorted(sum(partes_, [])) == sorted(todas)
+    codigo, _, error = _reunidas(tmp_path, "--parte=4/3")
+    assert codigo != 0 and "no es una parte" in error
 
 
 def _corre_en_pr(wf) -> bool:

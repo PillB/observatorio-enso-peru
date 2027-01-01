@@ -57,6 +57,9 @@ MENTIONS = {
 #: Clases de ``classify`` que no dicen si el enlace sirve.
 UNKNOWN = {"challenge": "bloqueo", "http-5xx": "5xx", "timeout": "sin-respuesta", "connect": "sin-respuesta",
            "dns": "sin-respuesta", "tls": "sin-respuesta", "http-403": "bloqueo"}
+#: El servidor respondió, pero no a esta red o a este programa: el portal de datos del Estado contesta 418 fuera del Perú y abre bien en un
+#: navegador (30-12-2026). No dice nada del enlace.
+RECHAZO = (401, 403, 418, 429, 451)
 
 
 #: Los desvíos y las rutas alternas del mapa, con la página donde se leyó cada uno (docs/tablero/desvios.md).
@@ -111,10 +114,15 @@ def judge(url: str, status, body: bytes, error: str = "", headers=None) -> tuple
     cls = classify(status, body, error, headers)
     if cls == "http-4xx" and status in (404, 410):
         return "roto", f"HTTP {status}"
+    if status in RECHAZO:
+        return "bloqueo", f"HTTP {status}: el servidor rechaza a esta red o a este programa"
     if cls in UNKNOWN:
         return UNKNOWN[cls], error[:120] or f"HTTP {status}"
-    if cls != "ok":
-        return "roto", f"HTTP {status} ({cls})"
+    return _content(url, status, body) if cls == "ok" else ("roto", f"HTTP {status} ({cls})")
+
+
+def _content(url: str, status, body: bytes) -> tuple[str, str]:
+    """Una respuesta 200 que por dentro dice que la página no está."""
     text = body.decode("utf-8", "replace")
     seen = soft_404(text)
     if seen:

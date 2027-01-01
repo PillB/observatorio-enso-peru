@@ -433,6 +433,11 @@ def _que_trae(m: Lectura, x: dict) -> str:
             f"hasta el corte del {antes} y de cuánto subieron o bajaron desde entonces los casos en los demás departamentos.")
 
 
+def sin_comprobar(faltan_: dict[str, dict], comprobados_: Collection[str]) -> dict[str, dict]:
+    """Lo que traía cada lugar que falta y nadie comprobó, por su nombre. Si falta el departamento entero, sus provincias ya van en él."""
+    return {nombra(c): faltan_[c] for c in sin_repetir(set(faltan_).difference(comprobados_))}
+
+
 def avisa_ausentes(m: Lectura, faltan_: dict[str, dict], comprobados_: Iterable[str] = ()) -> list[dict]:
     """Si falta el departamento entero, sus provincias no se dicen, pero se guardan: puede volver sin una de ellas. Tampoco se dicen los comprobados."""
     return [aviso("den-borrado", f"{nombra(c)}: desde el corte del {date.fromisoformat(faltan_[c]['desde']):%d/%m/%Y} {_que_trae(m, faltan_[c])} "

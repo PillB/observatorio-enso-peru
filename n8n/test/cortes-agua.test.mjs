@@ -9,6 +9,7 @@ import L from '../lib/cortes.js';
 import A from '../lib/cortes-alertas.js';
 import P from '../lib/cortes-pdf.js';
 import { cortesAgua as flujo } from '../cortes-agua.mjs';
+import { NOMBRE } from '../nombre.mjs';
 
 const BASE = new URL('../', import.meta.url);
 const leer = (p) => readFileSync(new URL(p, BASE), 'utf8');
@@ -496,7 +497,7 @@ test('el CSV trae todas las columnas que exige el Tablero', () => {
 test('la Sunass recibe el nombre del proyecto en cada pedido', () => {
   const pedidos = flujo.nodes.filter((n) => n.parameters.url?.includes('sunass'));
   assert.deepEqual(pedidos.map((n) => n.name), ['Buscar en la Sunass', 'Bajar ficha']);
-  for (const n of pedidos) assert.match(n.parameters.headerParameters?.parameters.find((h) => h.name === 'User-Agent')?.value ?? '', /^Observatorio-ENSO-Peru\/\S+ \(\+https:\/\/github\.com\/PillB\/observatorio-enso-peru;/, n.name);
+  for (const n of pedidos) assert.equal(n.parameters.headerParameters?.parameters.find((h) => h.name === 'User-Agent')?.value, NOMBRE, n.name);
 });
 
 test('cortes de agua: conexiones y referencias entre nodos existen', () => {

@@ -1824,7 +1824,7 @@
       "lector": "curado",
       "url": "https://github.com/PillB/observatorio-enso-peru/tree/main/data/historico/curado",
       "licencia": "Cada registro cita su fuente",
-      "cobertura": "1559-2017: la cronología de El Niño de García-Herrera et al. (2008) para Trujillo y el norte, los años de lluvias extraordinarias en Piura y Paita del estudio de Eguiguren (1894) y los 10 distritos con más viviendas afectadas en 2017 según el Plan Integral de la Reconstrucción con Cambios (cuadro 27); se amplía con data/historico/curado/*.yaml",
+      "cobertura": "1559-2017: la cronología de El Niño de García-Herrera et al. (2008) para Trujillo y el norte, los años de lluvias extraordinarias en Piura y Paita del estudio de Eguiguren (1894) y los 10 distritos con más viviendas afectadas en 2017 según el Plan Integral de la Reconstrucción con Cambios (cuadro 27)",
       "registros": 79,
       "tipo": "eventos"
     },

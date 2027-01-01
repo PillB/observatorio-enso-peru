@@ -1,10 +1,11 @@
-// Documentos de los robots (`tablero-externo/1`, `tablero-publico/1`, `tablero-prospectiva/1`, `tablero-tormentas/1` y `tablero-radar/1`): se
+// Documentos de los robots (`tablero-externo/1`, `tablero-publico/1`, `tablero-prospectiva/1`, `tablero-tormentas/1`, `tablero-radar/1` y
+// `tablero-alimentos-nube/1`): se
 // guardan tal cual, sin interpretarlos.
 //
 // El robot manda `Authorization: Bearer <token>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El token solo sirve para
-// agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay tres, y cada uno abre solo lo suyo:
+// agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay cuatro, y cada uno abre solo lo suyo:
 // las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más. El del respaldo
-// está en un servidor ajeno: es aparte para poder anularlo sin parar a los otros.
+// está en un servidor ajeno: es aparte para poder anularlo sin parar a los otros. El de Google Cloud (nube/tablero), por lo mismo.
 
 import { admiteEjemplo, enLima, ES_DE_TORMENTAS, horaValida, horaZ, modo, ultimoDocumento } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
@@ -16,18 +17,22 @@ const ADELANTO_MS = 2 * 60e3;
 // Con 7 días completos y un corte diario para siempre, la base gratuita (500 MB) se llenaba en unos cinco meses: cada documento pesa
 // 1,1 MB y no 100 kB (docs/tablero/interno.md, «Cuánto ocupa»). Ninguna pantalla lee un documento que no sea el último.
 const DIAS_COMPLETOS = 2;
+/** Desde el 31 de diciembre de 2026 el externo llega cada 15 minutos: 12 horas de esos ocupan lo mismo que los 2 días de uno por hora. */
+const DIAS_COMPLETOS_EXTERNO = 0.5;
 const DIAS_CORTES = 60;
 const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
 
 /** Los que abren cada tipo de documento. El primero es el de siempre. */
-const TOKENS = { tormentas: ['TABLERO_TORMENTAS_TOKEN', 'TABLERO_TORMENTAS_RESPALDO_TOKEN'], radar: ['TABLERO_TORMENTAS_TOKEN'] };
+const TOKENS = { externo: ['TABLERO_INGESTA_TOKEN', 'TABLERO_NUBE_TOKEN'], publico: ['TABLERO_INGESTA_TOKEN', 'TABLERO_NUBE_TOKEN'], alimentos: ['TABLERO_INGESTA_TOKEN', 'TABLERO_NUBE_TOKEN'],
+  tormentas: ['TABLERO_TORMENTAS_TOKEN', 'TABLERO_TORMENTAS_RESPALDO_TOKEN'], radar: ['TABLERO_TORMENTAS_TOKEN'] };
 const nombresDe = (tipo) => TOKENS[tipo] || ['TABLERO_INGESTA_TOKEN'];
 /** Los que están puestos. Uno demasiado corto no vale. */
 const tokensDe = (env, tipo) => nombresDe(tipo).map((n) => String(env[n] || '')).filter((t) => t.length >= TOKEN_MIN);
 
-/** El externo llega entero (/1) o sin los campos vacíos (/2). */
-const esperados = (tipo) => (tipo === 'externo' ? ['tablero-externo/1', 'tablero-externo/2'] : [`tablero-${tipo}/1`]);
+/** El externo llega entero (/1) o sin los campos vacíos (/2). `tablero-alimentos/N` ya es el nombre de precios.json. */
+const ESPERADOS = { externo: ['tablero-externo/1', 'tablero-externo/2'], alimentos: ['tablero-alimentos-nube/1'] };
+const esperados = (tipo) => ESPERADOS[tipo] ?? [`tablero-${tipo}/1`];
 export const tokenListo = (env) => tokensDe(env, 'externo').length > 0;
 
 /** Lee el cuerpo sin pasar de 1,5 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
@@ -67,7 +72,7 @@ function abrir(bytes, tipo, env) {
   return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
 
-/** Pasados 2 días queda un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
+/** Pasados 2 días (el externo, 12 horas) queda un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
  * amaneció»), o, si después no llegó ninguno, el último de la madrugada. El más nuevo no se borra nunca, por viejo que sea. */
 const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en <= ?3 AND n NOT IN (
   SELECT n FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en = (SELECT MAX(generado_en) FROM publicaciones WHERE demo = ?1 AND tipo = ?2)
@@ -76,13 +81,13 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en > ?5) WHERE puesto = 1)`;
 
 /** De las tormentas y del radar solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que
- * las calcula. De la parte pública, también: lo pasado ya está en el documento externo. */
-const SOLO_LA_ULTIMA = new Set([...ES_DE_TORMENTAS, 'publico']);
+ * las calcula. De la parte pública, también: lo pasado ya está en el documento externo. De los alimentos también: cada archivo trae su propia historia. */
+const SOLO_LA_ULTIMA = new Set([...ES_DE_TORMENTAS, 'publico', 'alimentos']);
 const soloLaUltima = (db, demo, tipo, doc) => db.prepare('DELETE FROM publicaciones WHERE demo = ? AND tipo = ? AND generado_en < ?').bind(demo, tipo, doc.generadoEn);
 
 const haceDias = (dias) => horaZ(Date.now() - dias * 24 * 3600e3);
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
-  .bind(demo, tipo, haceDias(DIAS_COMPLETOS), CORTE_LIMA, haceDias(DIAS_CORTES));
+  .bind(demo, tipo, haceDias(tipo === 'externo' ? DIAS_COMPLETOS_EXTERNO : DIAS_COMPLETOS), CORTE_LIMA, haceDias(DIAS_CORTES));
 
 /** Lo que ocupa la base después de guardar, en MB. Va en la respuesta al robot, que tiene el token; `salud` es pública y no lo dice.
  * null: D1 no lo informó, que no es lo mismo que poco. */

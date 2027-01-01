@@ -38,6 +38,7 @@ PYTHON = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PYTHON))
 
 from enso import disco  # noqa: E402
+from enso.nombre import UA  # noqa: E402
 from tools import equipo  # noqa: E402
 
 ETIQUETA = "io.github.pillb.observatorio-enso.tormentas"
@@ -45,8 +46,6 @@ CADA_S = 900
 TRABADA_S = 2400  # una vuelta que no termina en esto no va a terminar, y mientras tanto no deja empezar a otra
 SITIO = "https://enso-peru.pages.dev"
 SECRETO = "TABLERO_TORMENTAS_TOKEN"
-# Dice qué es y no de quién: corre en la computadora de una persona.
-UA = "calculo-tormentas/1.0 (programa automatico; cada 15 minutos)"
 #: Lo que hace falta del repositorio, con las mismas rutas.
 PARTES = ("python/enso", "python/tools/__init__.py", "python/tools/equipo.py", "python/tools/tormentas_equipo.py",
           "python/tools/tormentas_aguante.py", "docs/tablero/contrato",

@@ -215,7 +215,7 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
     pie = page.locator(".tb-pie-cauces").inner_text()
     assert "No indican que hoy haya un aviso" in pie and "Río corto o quebrada" in pie
-    assert f"Solo cauces con nombre y de {_doc('20')['desde']} km o más: faltan quebradas conocidas" in pie
+    assert f"Cauces con nombre, de {_doc('20')['desde']} km o más." in pie
     page.locator(BOTON).click()
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
 
@@ -311,7 +311,7 @@ def test_en_modo_sala_se_ve_que_no_son_avisos_y_entra_en_el_televisor(abre, dia_
     page.locator("[data-sala]").click()
     pie = page.locator(".tb-pie-cauces")
     assert pie.is_visible() and "No indican que hoy haya un aviso" in pie.inner_text() and "IGN" in pie.inner_text()
-    assert not depto or "faltan quebradas conocidas" in pie.inner_text()
+    assert not depto or "Cauces con nombre, de" in pie.inner_text()
     # nada lo recorta: su final está dentro de la tarjeta del mapa y de la pantalla
     abajo, tarjeta = pie.evaluate("e => [e.getBoundingClientRect().bottom, e.closest('.tb-panel').getBoundingClientRect().bottom]")
     assert abajo <= min(tarjeta, 1080)

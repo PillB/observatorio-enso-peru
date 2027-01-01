@@ -1,7 +1,7 @@
 """En una Mac de verdad y con el procesador lleno: cuánto espera una tarea nuestra según cómo se la presente a launchd.
 
 No lo junta ``pytest`` solo (el nombre no empieza con ``test_``): llena la máquina y haría lentas a las demás. Lo corre
-``.github/workflows/tablero-tormentas.yml``:
+``.github/workflows/tablero-tormentas-mac.yml``:
 
     python -m pytest -q -s tests/launchd_ocupada.py
 

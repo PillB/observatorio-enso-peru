@@ -50,4 +50,4 @@ Pedido de nuestro equipo, 31 de diciembre de 2026: el visor de combustibles, com
 ## Seguimiento, después de unir la pestaña
 
 * De la propuesta de #575 se toman las validaciones de fecha, precio y conteo, y el caso sin precio del país: queda el del departamento, sin comparación ni color. No se toma la regla que vaciaba las seis tarjetas de «desde noviembre».
-* En «Indicadores», con sesión y letra ancha, el menú se cortaba 7 px de 1300 a 1390 px. La prueba mide ahora también 1300 y 1400.
+* En «Indicadores», con sesión y letra ancha, el menú se cortaba 13 px a 1400 px: los botones volvían a un solo renglón antes de que cupieran. Ahora siguen en dos hasta 1439 px. La prueba mide también 1400; antes saltaba de 1366 a 1440.

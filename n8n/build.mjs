@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { cortesAgua } from './cortes-agua.mjs';
 import { cortesLuz } from './cortes-luz.mjs';
 import { datosSanitarios } from './datos-sanitarios.mjs';
+import { NOMBRE } from './nombre.mjs';
 import { probarFuentes } from './probar-fuentes.mjs';
 import { tormentasRespaldo } from './tormentas-respaldo.mjs';
 
@@ -91,7 +92,6 @@ const GH_HEADERS = [
   { name: 'Accept', value: 'application/vnd.github+json' },
   { name: 'X-GitHub-Api-Version', value: '2022-11-28' },
 ];
-const UA = '=Observatorio-ENSO-Peru/4.0 (+{{ $(\'Configuración\').first().json.contact }}; datos abiertos; n8n)';
 
 let nextX = 0;
 function node(name, type, typeVersion, parameters, extra = {}) {
@@ -121,7 +121,7 @@ function download(name, timeoutMs, extra = {}) {
   return node(name, 'n8n-nodes-base.httpRequest', 4.2, {
     url: '={{ $json.url }}',
     sendHeaders: true,
-    headerParameters: { parameters: [{ name: 'User-Agent', value: UA }, { name: 'Accept', value: '*/*' }] },
+    headerParameters: { parameters: [{ name: 'User-Agent', value: NOMBRE }, { name: 'Accept', value: '*/*' }] },
     options: {
       redirect: { redirect: { maxRedirects: 10 } },
       response: { response: { fullResponse: true, neverError: true, responseFormat: 'file', outputPropertyName: 'data' } },
@@ -149,7 +149,6 @@ function github(name, method, url, body, opts = {}) {
 }
 
 const CONFIG_COMMON = [
-  ['contact', 'https://github.com/PillB/observatorio-enso-peru'],
   ['only', ''],
   // «i/n»: solo una parte de los servidores (CI reparte la validación en n trabajos).
   ['shard', ''],
@@ -297,12 +296,11 @@ const watcher = workflow('EnsoVigilante001', 'ENSO · Vigilante del sitio public
     // El sitio está en Cloudflare Pages; N8N_SITE_URL lo cambia al construir (dominio propio).
     ['site', process.env.N8N_SITE_URL || 'https://enso-peru.pages.dev/'],
     ['max_age_hours', 30, 'number'],
-    ...CONFIG_COMMON.filter(([k]) => k === 'contact'),
   ]),
   node('Leer manifest.json', 'n8n-nodes-base.httpRequest', 4.2, {
     url: "={{ $('Configuración').first().json.site.replace(/\\/?$/, '/') + 'data/manifest.json?t=' + Date.now() }}",
     sendHeaders: true,
-    headerParameters: { parameters: [{ name: 'User-Agent', value: UA }, { name: 'Cache-Control', value: 'no-cache' }] },
+    headerParameters: { parameters: [{ name: 'User-Agent', value: NOMBRE }, { name: 'Cache-Control', value: 'no-cache' }] },
     options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } } },
   }, { onError: 'continueRegularOutput', retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 }),
   code('Revisar frescura', 'vigilante', {}),
@@ -429,7 +427,7 @@ const bulletin = workflow('EnsoBoletin00001', 'ENSO · Boletín de eventos El Ni
   node('Leer boletín', 'n8n-nodes-base.httpRequest', 4.2, {
     url: "={{ $('Configuración').first().json.site.replace(/\\/?$/, '/') + 'data/boletin.json?t=' + Date.now() }}",
     sendHeaders: true,
-    headerParameters: { parameters: [{ name: 'User-Agent', value: UA.replace("$('Configuración').first().json.contact", "'https://github.com/PillB/observatorio-enso-peru'") }, { name: 'Cache-Control', value: 'no-cache' }] },
+    headerParameters: { parameters: [{ name: 'User-Agent', value: NOMBRE }, { name: 'Cache-Control', value: 'no-cache' }] },
     options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } } },
   }, { onError: 'continueRegularOutput', retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 }),
   node('¿Con lista?', 'n8n-nodes-base.if', 2, {

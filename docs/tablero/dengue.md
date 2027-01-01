@@ -126,7 +126,7 @@ sin modelo: tomar los distritos con más casos en las últimas cuatro o dos sema
 - **Con el brote creciendo rápido se queda corto.** En una prueba con los casos hasta el 14 de noviembre de 2026, y ajustado sin
   nada de 2026, el modelo esperaba 10 997 casos en la provincia de Lima y hubo 18 568. Aun así, sus 50 primeros captaron 63,7 %
   de los casos del país, contra 56,6 y 60,1 % de los mapas, y «puede empezar» encontró 43 de 54 inicios con 85 distritos, contra 34 y
-  37. No se publica un total esperado del país: su rango no se ha medido, y se quedaría corto.
+  37. Por eso el total del país no es la suma de los distritos: lo da una regla aparte ([abajo](#la-proyección-del-país)).
 - **No se dice si un distrito sube o baja.** Se probó: en 2026, de 171 veces que decía «baja», acertó en 43 de cada 100.
 
 Año por año. En «puede empezar», cuántos brotes encontró cada lista, todas con el mismo número de distritos:
@@ -143,6 +143,45 @@ Año por año. En «puede empezar», cuántos brotes encontró cada lista, todas
 Los intervalos salen de remuestrear fechas enteras en bloques de seis, porque los distritos de una misma fecha no son
 independientes. Hay tres razones para esperar algo menos en la realidad: las pruebas usan los casos ya corregidos y simulan el
 atraso; la forma del modelo se eligió mirando esos mismos años; y seis años son pocos. Por eso existe el registro que sigue.
+
+### La proyección del país
+
+`pais.proyeccion` da cuántos casos se notificarían en todo el país en las cuatro semanas del pronóstico, con su rango. Es una estimación de este sitio, **no un
+pronóstico oficial**. Si un día no se puede dar, `pais.sinProyeccion` dice por qué.
+
+La regla ([`den_pais.py`](../../python/enso/tablero/den_pais.py)) parte de la última semana cerrada y promedia dos cambios: el habitual de esa época, que es la
+mediana de las temporadas anteriores, y el de las dos últimas semanas, que cada semana pesa 0,7 de la anterior.
+
+«Esa época» es la misma fecha de cada año: se toma el domingo más cercano, a cuatro días o menos. No se cuentan 52 semanas por año, porque son 364 días y a los
+26 años la comparación quedaría un mes corrida. Tampoco se usan números de semana, así que la semana 53 y los años bisiestos no necesitan un trato aparte.
+
+Se comparó con otras siete en 331 fechas de 10 temporadas, de 2015 a 2026. Cada fecha usa solo lo que se sabía antes, con un atraso simulado como el de la sala.
+La medida es el mismo error de intervalos en escala logarítmica de arriba, y cada temporada pesa igual:
+
+| Regla | Error frente a «sigue igual», primer mes | Ancho del rango | Segundo mes |
+|---|---|---|---|
+| **La que se usa** | 0,81 | 4,7 | 0,80 |
+| Solo lo habitual de la época | 0,82 | 4,6 | 0,78 |
+| El ritmo de 2 semanas, apagándose | 0,90 | 4,6 | 0,92 |
+| El ritmo de 4 semanas, apagándose | 0,92 | 5,6 | 0,94 |
+| «Sigue igual» | 1,00 | 5,6 | 1,00 |
+| Sigue el ritmo de 4 semanas | 1,12 | 9,4 | 1,23 |
+| Sigue el ritmo de 2 semanas | 1,14 | 6,2 | 1,27 |
+| Sigue el ritmo de 8 semanas (noviembre y diciembre) | 1,21 | 12,8 | 1,34 |
+
+- **La que se usa gana por muy poco** a mirar solo lo habitual de la época. Mirar además las dos últimas semanas casi no mejora el promedio.
+- **Prolongar el crecimiento reciente falla más que suponer que nada cambia.** Las curvas doblan, y ninguna ventana corta dice cuándo.
+- **Hay un mes y no dos.** El rango del primero, con el margen que se publica, va de casi la mitad a casi el doble (3,6 veces de punta a punta). El del segundo sería de 9,7 veces: no
+  sirve para decidir. Se publica un bloque solo si mejora a «sigue igual» en 10 % o más, si el rango acierta 7 de cada 10 veces y si no pasa de 5 veces.
+- **El rango acertó 80 de cada 100 fechas** en temporadas que no se usaron para calcularlo.
+- **Elegir la regla con lo que se sabía cada año** da casi lo mismo: 0,82, y siempre salió la misma en el primer mes. En el segundo, que no se da, siempre salió «solo lo habitual de la época».
+- **Se quedó corta** en octubre y noviembre de 2026. Con más casos por semana que en toda la historia, `sinPrecedente` lo dice.
+- **No se da** con menos de 500 casos por semana, ni si la fuente no trae las semanas que la regla usa, ni si dejaron de venir lugares que sumaban 5 % o más del país:
+  sin Lima, los casos esperados bajarían un tercio. Si alguien [comprobó](../operaciones.md) que esos lugares de verdad no traen casos, se da.
+
+Se sella con la lista de cada semana y se comprueba igual que ella. Si en las últimas doce semanas comprobadas acierta menos de 65 de cada 100, sale `den-proyeccion-fuera`.
+
+Los casos por semana de 2000 a 2025 son una adaptación de [OpenDengue](https://doi.org/10.1038/s41597-024-03120-7) y siguen con su licencia, CC BY-SA 4.0. Los de 2026 son de la sala del CDC.
 
 ### Lo dicho contra lo que pasó
 
@@ -287,6 +326,9 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | `den-modelo-viejo` | El modelo se ajustó hace más de 400 días | Sí |
 | `den-peor-que-el-mapa` | Un mapa de casos acertó más, en casos o en brotes, en las últimas semanas comprobadas | Sí |
 | `den-fuera-de-rango` | Lo que pasó cayó fuera del rango mucho más de lo previsto | Sí |
+| `den-proyeccion-fuera` | Los casos del país cayeron fuera del rango de su proyección en más de un tercio de las últimas semanas comprobadas | Sí |
+| `den-proyeccion-vieja` | La prueba de la proyección del país tiene más de 400 días | Sí |
+| `den-sin-proyeccion` | Hoy no hay proyección del país, y dice por qué. Con pocos casos en el país no es un aviso: se dice en su lugar | No |
 | `den-cierre-caido` | Solo en el registro: el Observatorio no respondió al cerrar el año, y se reintenta en la corrida siguiente; o sus libros llegaron enteros y no sirven, y se espera a su edición siguiente. La lista sale igual | Con `den-anio-sin-cerrar` |
 | `den-comprobado` | Solo en el registro: una línea por cada marca de `comprobados.json`, con el nombre del lugar y si calla un aviso. Si no calla nada, dice por qué: ese lugar no falta, o la fecha del aviso es otra, y cuál | No |
 | `den-comprobados-ilegible` | Solo en el registro: `comprobados.json` está mal escrito y no se usa. Dice qué falló y cómo se escribe. La lista sale igual, con todos sus avisos | No |
@@ -413,6 +455,9 @@ dos listas. Compare también los coeficientes: uno que cambie de signo pide una 
 ejemplos del contrato con `python tests/dengue_muestra.py` y corrija las cifras de esta página y los dos descuentos que dice `dengue-aciertos.js` (1,2 y
 2,4). El promedio de 2,5 listas por brote se contó aparte, con una lista por semana de 2021 a 2026 y la regla de «puede empezar»; ninguna
 herramienta del repositorio lo calcula.
+
+La proyección del país se rehace el mismo día. `python -m tools.dengue_pais --help` dice las dos órdenes: `historia` arma la serie con los CSV de OpenDengue y el
+corte de la sala, y `prueba` compara las reglas y escribe `datos/den_pais.json`. Con `--revisa`, `prueba` no escribe: falla si el archivo no es el que sale de sus datos.
 
 ## Los archivos de la rama `data-dengue`
 

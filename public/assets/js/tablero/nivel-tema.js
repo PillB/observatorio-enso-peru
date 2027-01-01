@@ -108,7 +108,7 @@ const REGLA = {
 /** La regla que se usó, y por qué no fue la elegida. */
 const reglaDe = ({ metodo, uso, manda }) => [uso !== metodo ? 'Falta el dato de más de la mitad del peso, y por eso se usó el peor de todos' : '', REGLA[uso], manda && uso !== 'peor' ? 'Aquí manda el nivel de una institución, que ningún peso baja' : ''];
 /** Por qué no hay color. Si la persona los quitó todos de la cuenta, no es que nadie haya fijado un corte. */
-const porQueSin = (c) => (c.palabra === 'Sin color' && !c.sinCorte.length && c.fuera.length ? 'Usted les puso 0 a todos los indicadores que dan color, y no queda ninguno. No quiere decir que esté bien.' : c.palabra === 'Verde' && c.tapados.length ? 'Con la cuenta que usted eligió, el resultado no llega a amarillo, aunque hay indicadores en alerta.' : SIN[c.palabra]);
+const porQueSin = (c) => (c.palabra === 'Sin color' && !c.sinCorte.length && c.fuera.length ? 'Usted les puso 0 a todos los indicadores que dan color, y no queda ninguno.' : c.palabra === 'Verde' && c.tapados.length ? 'Con la cuenta que usted eligió, el resultado no llega a amarillo, aunque hay indicadores en alerta.' : SIN[c.palabra]);
 const exacto = (n) => Math.abs(Math.round(n * 100) / 100 - n) < CASI;
 const pesoEscrito = (x) => fmtNumber(x.entero ?? x.peso, 2);
 /** Una suma escrita, con lo de los precios dividido aparte: con «0,17» seis veces, la cuenta no cerraba. */
@@ -123,8 +123,8 @@ function division({ cuentan, uso, puntos }) {
   const vale = (x) => { const v = fmtNumber(VALE[x.rango], 1), w = pesoEscrito(x); return w === '1' ? v : `${v} × ${w}`; };
   return [['La cuenta', `(${sumaEscrita(l, vale)}) ÷ ${exacto(entre) ? fmtNumber(entre, 2) : `(${sumaEscrita(l, pesoEscrito)})`} ${exacto(puntos) ? '=' : '≈'} ${fmtNumber(puntos, 2)}`]];
 }
-const SIN = { Incompleto: 'Lo que se pudo leer no está en alerta, pero falta un dato y no se puede dar por verde.', 'Sin dato': 'No llegó ningún dato de este tema. No quiere decir que esté bien.', Atrasado: 'Lo último que llegó ya venció. No quiere decir que esté bien.',
-  'Sin color': 'Nadie fija desde cuánto alertarse en estos indicadores. No quiere decir que esté bien.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso. No garantiza que no pase nada.', Verde: 'Ningún indicador llega a su corte de alerta.' };
+const SIN = { Incompleto: 'Lo que se pudo leer no está en alerta, pero falta un dato.', 'Sin dato': 'No llegó ningún dato de este tema.', Atrasado: 'Lo último que llegó ya venció.',
+  'Sin color': 'Estos indicadores no tienen un nivel de alerta.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso.', Verde: 'Ningún indicador llega a su corte de alerta.' };
 const loParcial = (c) => (c.parcial ? `Falta un dato: el color podría ${soloSube(c) ? 'ser más alto' : 'cambiar'}` : '');
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const frase = (...partes) => partes.filter(Boolean).map((p) => `${mayuscula(p.replace(/\.$/, ''))}.`).join(' ');
@@ -149,6 +149,6 @@ export function explicaNivel(titulo, c, cuando, ahora) {
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && sonVarios(c) ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', frase(c.mandan.length ? loParcial(c) : porQueSin(c), ...reglaDe(c))], ...division(c), ...enLista('Ojo', [loTapado(c)].filter(Boolean)), ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
-      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte), ...deQuienes(c)],
+      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: no tienen un nivel de alerta', c.sinCorte), ...deQuienes(c)],
   };
 }

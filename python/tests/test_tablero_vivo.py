@@ -168,7 +168,7 @@ def test_en_el_escritorio_el_dia_va_solo_en_la_cabecera(abre):  # noqa: F811
     page, _ = abre(_lleno(), "#/viene")
     page.locator("[data-tabla]").click()
     assert page.locator(".tb-dia:visible").count() == 0
-    assert "mar 5" in page.locator(".tb-lluvia thead").inner_text()
+    assert "Mar 5" in page.locator(".tb-lluvia thead").inner_text()
 
 
 @pytest.mark.parametrize("ancho, alto", [(390, 844), (320, 640)])
@@ -309,7 +309,7 @@ def test_lo_que_viene_entra_en_la_sala_con_los_textos_mas_largos(abre, request, 
     page, _ = abre(_textos_reales(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     _en_sala(page)
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")
-    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text() and "deslizamientos en naranja o rojo" in page.locator("[data-seccion='previstos']").inner_text()
+    assert "Km de vía" in page.locator("[data-seccion='previstos']").inner_text() and "deslizamientos en naranja o rojo" in page.locator("[data-seccion='previstos']").inner_text().lower()
     assert page.evaluate(DESBORDES) == []
 
 

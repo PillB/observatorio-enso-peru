@@ -76,10 +76,11 @@ class Satelite(NamedTuple):
 def _de_la_noaa(desde: datetime, hasta: datetime) -> list:
     import httpx
 
+    from enso.nombre import UA
     from enso.tablero.pro_red import pide
     from enso.tormentas import goes
 
-    with httpx.Client(timeout=60) as cliente:
+    with httpx.Client(timeout=60, headers={"User-Agent": UA}) as cliente:
         hay = goes.disponibles(lambda u: pide(cliente, u), desde, hasta)
         return goes.bajar(lambda u: pide(cliente, u), list(hay.values()), lambda falla: print(falla, file=sys.stderr))
 

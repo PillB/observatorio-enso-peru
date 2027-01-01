@@ -1,7 +1,7 @@
 {
  "version": 1,
  "casosHasta": "2026-12-24",
- "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua no quiere decir que no lo haya. La propuesta es de este observatorio, no de la autoridad: avisa antes que el rojo de hoy, y no asegura que avise antes del desborde.",
+ "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. El nivel de aviso es una propuesta de este observatorio, no un nivel oficial.",
  "fuentes": [
   "Llauca, H., Montesinos-Caceres, C., Gutierrez-Reynaga, M. y Lavado-Casimiro, W. (2026). CAMELS-PE: Catchment Attributes and Meteorology for Large-sample Studies in Peru, v1.0.1. https://doi.org/10.5281/zenodo.21195425. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es. Aquí se pasó la lámina diaria a caudal y se contaron las crecidas.",
   "Umbrales rojos: SENAMHI y ANA, con el enlace de cada uno.",
@@ -441,7 +441,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 1.798 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 1.798 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -528,7 +528,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 367 m³/s, según el SENAMHI (dic 2023). También se publicó: 350 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 367 m³/s, según el SENAMHI (dic 2023). También se publicó: 350 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [

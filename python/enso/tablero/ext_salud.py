@@ -23,6 +23,7 @@ from . import ext_diaria
 from .ext_base import (LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, departamentos,
                        horas, hueco, indicador, iso, numero, reciente)
 from .ext_cdc import MIRA_H, PAGINA, PAGINA_DIARIA, nombre_limpio
+from .semana_epi import _domingo_1, cerrada, fechas_se, previa, se_de, siguiente  # noqa: F401 (otros módulos las toman de aquí)
 
 #: Su página es la sala diaria, de donde salen casi siempre sus cifras. Lo que sale de la otra lleva su enlace (``_enlaza``).
 #: La semanal cierra los sábados y se publica el miércoles o jueves siguiente: el dato más viejo que es normal ver tiene 12
@@ -30,32 +31,11 @@ from .ext_cdc import MIRA_H, PAGINA, PAGINA_DIARIA, nombre_limpio
 DENGUE = Fuente("cdc-dengue", "MINSA, CDC Perú", "Sala situacional de dengue", PAGINA_DIARIA,
                 "Información pública (Ley N° 27806)", "reporte", 13 * 24, "salud")
 MIN_CASOS = 20
+#: Lo que se dice en lugar del número cuando su tabla llegó incompleta (``ext_diaria.Diaria.no_se_sabe``).
+INCOMPLETA = "La tabla de la sala diaria llegó incompleta: no se sabe cuántos fueron"
 #: Corridas en que se vuelve a pedir la serie de un departamento que no llegó: cada una le cuesta una sesión al CDC.
 MAX_INTENTOS = 5
-UN_DIA = timedelta(days=1)
 _CORTE = re.compile(r"(\d{2})-(\d{2})-(\d{4})\s*\(SE\s*(\d{1,2})\)")
-
-
-# --- Semana epidemiológica -----------------------------------------------------------------------------------------------
-
-def _domingo_1(anio: int) -> date:
-    """El domingo en que empieza la semana 1: la primera con al menos cuatro días de enero (la que tiene el 4)."""
-    d = date(anio, 1, 4)
-    return d - timedelta(days=(d.weekday() + 1) % 7)
-
-
-def fechas_se(anio: int, semana: int) -> tuple[date, date]:
-    """(domingo, sábado) de una semana epidemiológica."""
-    inicio = _domingo_1(anio) + timedelta(weeks=semana - 1)
-    if semana < 1 or inicio >= _domingo_1(anio + 1):
-        raise ValueError(f"{anio} no tiene semana epidemiológica {semana}")
-    return inicio, inicio + 6 * UN_DIA
-
-
-def se_de(d: date) -> tuple[int, int]:
-    """(año, semana) de un día. Los primeros días de enero pueden ser de la última semana del año anterior."""
-    anio = next(a for a in (d.year + 1, d.year, d.year - 1) if _domingo_1(a) <= d)
-    return anio, (d - _domingo_1(anio)).days // 7 + 1
 
 
 # --- Lectura -------------------------------------------------------------------------------------------------------------
@@ -109,14 +89,6 @@ def casos_semana(anios: dict, anio: int, semana: int) -> Optional[float]:
     return numero(este, "acumulado") - numero(antes, "acumulado")
 
 
-def previa(anio: int, semana: int) -> tuple[int, int]:
-    return se_de(fechas_se(anio, semana)[0] - UN_DIA)
-
-
-def siguiente(anio: int, semana: int) -> tuple[int, int]:
-    return se_de(fechas_se(anio, semana)[1] + UN_DIA)
-
-
 def cambio(antes: Optional[float], ahora: Optional[float]) -> tuple[Optional[int], Optional[str]]:
     """(cambio en %, por qué no hay). Con pocos casos, un porcentaje dice más de la suerte que del brote."""
     if antes is None or ahora is None:
@@ -134,13 +106,6 @@ def _dia(d: date) -> str:
     return f"{d.day:02d}/{d.month:02d}"
 
 
-def cerrada(corte: date) -> tuple[int, int]:
-    """La última semana que ya tuvo siete días para completarse. Antes, faltan muchos casos por llegar (``den_lista.COMPLETA``)."""
-    dia = corte - 7 * UN_DIA
-    anio, semana = se_de(dia)
-    return (anio, semana) if fechas_se(anio, semana)[1] == dia else previa(anio, semana)
-
-
 class _Boletin:
     """Los indicadores de una edición: todos llevan su fecha de corte y dicen su semana."""
 
@@ -154,7 +119,9 @@ class _Boletin:
             return hueco(id_, "salud", nombre, unidad, self.fuente, ambito(codigo), motivo)
         return indicador(id_, "salud", nombre, unidad, self.fuente, ambito(codigo), valor, self.hasta, atrasado=self.atrasado, **mas)
 
-    def personas(self, id_: str, nombre: str, codigo: str, n: float, **mas) -> dict:
+    def personas(self, id_: str, nombre: str, codigo: str, n: Optional[float], **mas) -> dict:
+        if n is None:
+            return self.dato(id_, nombre, "personas", codigo, None, INCOMPLETA)
         if 0 < n < 5:
             return self.dato(id_, nombre, "personas", codigo, None, "Menos de 5 personas: no se da el número")
         return self.dato(id_, nombre, "personas", codigo, n, **mas)
@@ -225,7 +192,8 @@ def pico(b: _Boletin, codigo: str, anios: dict, anio: int) -> dict:
 def _nacional(filas: dict[str, dict]) -> dict:
     """Los totales del país. Sin la población de todos no hay incidencia: saldría más alta de lo que es."""
     poblacion = [f["poblacion"] for f in filas.values()]
-    return {"casos": sum(f["casos"] for f in filas.values()), "muertes": sum(f["muertes"] for f in filas.values()),
+    muertes = [f["muertes"] for f in filas.values()]
+    return {"casos": sum(f["casos"] for f in filas.values()), "muertes": None if None in muertes else sum(muertes),
             "poblacion": sum(poblacion) if all(poblacion) else None}
 
 
@@ -305,14 +273,17 @@ def sirve(leida: ext_diaria.Diaria) -> bool:
 
 
 def series_de(leida: ext_diaria.Diaria, tabla: str) -> dict[str, dict]:
-    """Código → la serie acumulada del año, como la da la sala semanal."""
+    """Código → la serie acumulada del año, como la da la sala semanal. Vacía si esa tabla llegó incompleta."""
+    if tabla in leida.no_se_sabe:
+        return {c: {} for c in ("PE", *leida.tablas[tabla])}
+
     def acumula(valores):
         return {str(leida.anio): [[n, a] for n, a in enumerate(accumulate(valores), 1)]}
     return {"PE": acumula(leida.pais(tabla)), **{c: acumula(v) for c, v in leida.tablas[tabla].items()}}
 
 
-def suma(leida: ext_diaria.Diaria, tabla: str, codigo: str) -> int:
-    return sum(leida.pais(tabla) if codigo == "PE" else leida.tablas[tabla][codigo])
+def suma(leida: ext_diaria.Diaria, tabla: str, codigo: str) -> Optional[int]:
+    return None if tabla in leida.no_se_sabe else sum(leida.pais(tabla) if codigo == "PE" else leida.tablas[tabla][codigo])
 
 
 def diaria_de(ctx: Contexto, enfermedad: str) -> tuple[Optional[ext_diaria.Diaria], list[tuple[str, str]]]:
@@ -353,14 +324,14 @@ def _semanal(ctx: Contexto) -> _Edicion:
 def _de_hoy(ctx: Contexto, leida: ext_diaria.Diaria, semanal: Optional[_Edicion]) -> _Edicion:
     """La sala diaria no trae la población: es la de la semanal."""
     poblacion = {c: f["poblacion"] for c, f in semanal.filas.items()} if semanal else {}
-    filas = {c: {"casos": sum(v), "muertes": sum(leida.tablas["muertes"][c]), "poblacion": poblacion.get(c)}
+    filas = {c: {"casos": sum(v), "muertes": suma(leida, "muertes", c), "poblacion": poblacion.get(c)}
              for c, v in leida.tablas["casos"].items()}
     return _Edicion(leida.corte, de_diaria(ctx, DENGUE, "dengue", leida), filas, series_de(leida, "casos"), [], PAGINA_DIARIA)
 
 
 def confirmadas(boletin: _Boletin, leida: ext_diaria.Diaria) -> dict:
     return boletin.personas(f"{boletin.que}-muertes-confirmadas:PE", f"Muertes confirmadas por {boletin.que} de {boletin.periodo}", "PE",
-                            leida.confirmadas, denominador=sum(leida.pais("muertes")))
+                            None if "muertes" in leida.no_se_sabe else leida.confirmadas, denominador=suma(leida, "muertes", "PE"))
 
 
 def semana_confirmados(boletin: _Boletin, leida: ext_diaria.Diaria) -> list[dict]:

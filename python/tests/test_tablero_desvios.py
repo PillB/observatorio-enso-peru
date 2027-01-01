@@ -152,11 +152,11 @@ def test_donde_no_hay_desvio_se_dice_y_se_ven_los_cierres(con_rutas):
     assert "No se encontró ninguna de los tipos elegidos. Última búsqueda" in page.locator(".tb-vacio").inner_text()
     page.locator("[data-cierres='20']").click()
     texto = page.locator(DIALOGO).inner_text()
-    assert "Puente Caído Inventado" in texto and "Eso no prueba que no exista" in texto
+    assert "Puente Caído Inventado" in texto and "sin desvío publicado. Pregunte antes de viajar" in texto
     _cierra(page)
     page.locator("[data-pais]").click()
     _acerca(page, "08")
-    assert "Todavía no se revisan los planes de este departamento" in page.locator(".tb-vacio").inner_text()
+    assert "Sin datos de desvíos en este departamento" in page.locator(".tb-vacio").inner_text()
 
 
 @pytest.mark.browser
@@ -201,7 +201,7 @@ def test_un_numero_elegido_y_los_desvios_no_se_mezclan(con_rutas):
 
 @pytest.mark.browser
 @pytest.mark.parametrize("depto", [None, "15", "20"])
-@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "browser"), (1366, 600, "browser"), (1366, 768, "browser_letras_anchas"), (1920, 1080, "browser")])
+@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "browser"), (1366, 600, "browser"), (1366, 768, "browser_letras_anchas"), (1366, 600, "browser_letras_anchas"), (1920, 1080, "browser")])
 def test_con_la_lista_publicada_nada_se_sale_ni_se_encima(con_rutas, request, depto, ancho, alto, letra):
     page = con_rutas(REALES, depto, nav=request.getfixturevalue(letra), ancho=ancho, alto=alto)
     assert page.evaluate(ENCIMADOS) == [] and _se_salen(page, ancho, False) == []
@@ -335,6 +335,7 @@ def test_el_plano_de_lima_abre_cada_desvio_desde_su_punto_y_desde_su_nombre(con_
     page.locator(".tb-plano-rutas > g[data-ruta='atu-higuereta'] circle").click()  # con el puntero de verdad
     page.wait_for_selector("[data-plano='atu-higuereta'] .tb-l")
     _cierra(page)
+    page.mouse.move(2, 2)  # el puntero quedó sobre otra cosa, y su globo tapa el botón
     page.locator(".tb-mapa-l > [data-planolima]").click()
     page.locator(f"{DIALOGO} [data-rutas='15']").click()
     assert page.locator(f"{DIALOGO} table").count() == 1
@@ -410,6 +411,24 @@ def test_las_vias_cerradas_se_ven_con_las_rutas_y_se_prenden_y_apagan_solas(con_
 
 
 @pytest.mark.browser
+def test_la_cruz_con_punto_cae_ahi_y_la_que_no_lo_tiene_lleva_un_aro(con_rutas, dia_real):  # noqa: F811
+    """Un cierre de Arequipa con el punto del MTC (kilómetro 780 de la Panamericana Sur) y otro sin él."""
+    dia = json.loads(json.dumps(dia_real))
+    suyo = next(i for i in dia["externo"]["indicadores"] if i["id"].startswith("tramo:") and i["ambito"]["codigo"][:2] == "04")
+    suyo["ambito"] |= {"codigo": "040206", "nombre": "Ocoña (Arequipa)", "punto": [-16.4364, -73.1176]}
+    page = con_rutas(REALES, "04", dia=dia)
+    con, sin = page.locator(f"{MAPA} .tb-cierre:not(:has(.tb-aro))"), page.locator(f"{MAPA} .tb-cierre:has(.tb-aro)")
+    assert (con.count(), sin.count()) == (1, page.locator(f"{MAPA} .tb-cierre").count() - 1) and sin.count() >= 1
+    p = json.loads((RAIZ / "public/assets/peru-map.json").read_text(encoding="utf-8"))["lonLat"]
+    donde = con.locator(".tb-toca").evaluate("e => [e.getAttribute('cx'), e.getAttribute('cy')].map(Number)")
+    assert donde == pytest.approx([(-73.1176 - p["lon0"]) * p["cos"] * p["k"], (p["lat1"] + 16.4364) * p["k"]], abs=0.01)
+    assert "con aro, lugar aproximado" in page.locator(".tb-pie-rutas").inner_text()
+    con.locator(".tb-aspa").click()
+    filas = page.locator(f"{DIALOGO} tbody tr", has_text="Ocoña").all_inner_texts()
+    assert sorted("Sin punto exacto" in f for f in filas) == [False, True], "ese distrito tiene los dos: uno con punto y otro sin él"
+
+
+@pytest.mark.browser
 def test_de_la_cruz_a_su_cierre_y_de_ahi_a_la_ruta_que_lo_rodea(con_rutas):
     page = con_rutas(REALES, "04")
     page.locator(f"{MAPA} .tb-cierre[data-cierres='040303'] .tb-aspa").click()
@@ -442,7 +461,7 @@ def test_si_el_recorrido_llega_con_la_ventana_abierta_el_cierre_sale_solo(abre, 
     page.wait_for_selector(".tb-vacio:has-text('Cargando')", state="detached")
     _abre_ruta(page, "pun-02")
     aviso = page.locator(f"{DIALOGO} [data-cortes='pun-02']")
-    assert "su recorrido no ha cargado" in aviso.inner_text() and len(frenado) == 1
+    assert "El recorrido de esta ruta no ha cargado" in aviso.inner_text() and len(frenado) == 1
     frenado[0].fulfill(json=TRAZOS)
     page.wait_for_selector("[data-plano='pun-02'] .tb-cierre")
     assert "Esta ruta también tiene un cierre" in aviso.inner_text() and "no ha cargado" not in aviso.inner_text()

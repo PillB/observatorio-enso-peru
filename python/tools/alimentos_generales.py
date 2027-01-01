@@ -16,17 +16,16 @@ from pathlib import Path
 
 import httpx
 
+from enso.nombre import UA
 from enso.tablero import alimentos_generales as arma
-from enso.tablero.ext_base import LIMA, FuenteCaida
+from enso.tablero.alimentos_refresco import revisa_respuesta
+from enso.tablero.ext_base import LIMA
 
 SALE = Path(__file__).resolve().parents[2] / "public/assets/tablero/alimentos/generales.json"
 
 
 def pide(cliente: httpx.Client, url: str, **params) -> httpx.Response:
-    r = cliente.get(url, params=params)
-    if r.status_code != 200:
-        raise FuenteCaida("una fuente de los datos generales no respondió", f"{url}: {r.status_code}")
-    return r
+    return revisa_respuesta(cliente.get(url, params=params))
 
 
 def capa(cliente: httpx.Client, n: str) -> str:
@@ -39,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     pieza.add_argument("--mira", action="store_true", help="no escribe")
     args = pieza.parse_args(argv)
     hoy = datetime.now(LIMA).date()
-    with httpx.Client(timeout=120, follow_redirects=True) as cliente:
+    with httpx.Client(headers={"User-Agent": UA}, timeout=120, follow_redirects=True) as cliente:
         doc = arma.documento(json.loads(arma.LEIDO.read_text(encoding="utf-8")), {n: capa(cliente, n) for n in arma.CULTIVOS}, hoy)
     for x in doc["indicadores"]:
         print(f"{x['id']:22} {x['valor']} {x['unidad']}, al {x['hasta']}")

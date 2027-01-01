@@ -90,6 +90,15 @@
             }
           ]
         },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000,
           "response": {
@@ -114,6 +123,15 @@
     {
       "parameters": {
         "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000,
           "response": {
@@ -138,6 +156,15 @@
     {
       "parameters": {
         "url": "={{ (String($json.data ?? $json.body ?? '').match(/https:\\/\\/cdn\\.www\\.gob\\.pe\\/[^\"\\s]+\\.xlsx/) || [''])[0] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000,
           "response": {
@@ -166,6 +193,15 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\"numRegistros\":30,\"pIDEmpresa\":\"000\"}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000,
           "response": {

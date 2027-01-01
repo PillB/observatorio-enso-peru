@@ -35,7 +35,7 @@ export function queDibuja(estado, capa, { pais, distritos, falla }) {
 }
 const DIBUJA = {
   sindato: (_, capa) => html`<p class="tb-vacio">Sin dato para esta capa: ${capa.motivo}.</p>`,
-  falla: () => html`<p class="tb-vacio" role="status">El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.</p>`,
+  falla: () => html`<p class="tb-vacio" role="status" data-desde="1">El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.</p>`,
   espera: () => html`<p class="tb-vacio" role="status">Cargando el mapa…</p>`,
   depto: ({ depto }, capa, { distritos }, pines, agua) => mapaDepto(capa, depto, distritos[depto], pines, agua),
   detalle: (_, capa, { pais, distritos }, pines, agua) => mapaDetalle(capa, pais, distritos, pines, agua),
@@ -68,12 +68,15 @@ function anchoVisto(depto, { pais, distritos }) {
 }
 
 /** Si cambia algo de lo que la capa dibuja, el mapa se dibuja de nuevo. */
-const huellaRutas = (r) => r && [r.doc?.leida, r.vistas.map((x) => x.id), r.lineas.length, r.verCierres, r.cierres.map((c) => c.codigo)].join();
+const huellaRutas = (r) => r && [r.doc?.leida, r.vistas.map((x) => x.id), r.lineas.length, r.verCierres, r.cierres.map((c) => [c.id, c.codigo, c.punto, c.lugar, c.via])].join();
+/** Lo que ocupa una cruz, en partes del ancho: dos más juntas que esto no se pueden tocar por separado. */
+const CRUZ = 0.035;
 /** Las marcas de los desvíos. Mientras los distritos no llegan se sigue viendo el país, y ahí van las del país. */
 function marcasDeRutas(estado, rutas, datos) {
   if (!rutas || !datos.pais) return '';
   const donde = datos.distritos[estado.depto] ? estado.depto : '', ve = donde === rutas.donde ? rutas : { ...rutas, donde };
-  return dibujaDesvios({ puntos: puntosDe(ve, datos.pais), donde, ancho: anchoVisto(donde, datos), lineas: rutas.lineas, cruces: rutas.verCierres ? crucesDe(ve, datos.pais) : [] });
+  const ancho = anchoVisto(donde, datos);
+  return dibujaDesvios({ puntos: puntosDe(ve, datos.pais), donde, ancho, lineas: rutas.lineas, cruces: rutas.verCierres ? crucesDe(ve, datos.pais, ancho * CRUZ) : [] });
 }
 
 /** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */

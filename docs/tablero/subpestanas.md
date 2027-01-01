@@ -63,7 +63,7 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 
 ## Una subpestaña pública, en tres archivos
 
-Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](dengue.md#la-página).
+Entre las que ya hay: [Tormentas](../tormentas.md), [Dengue por distrito](dengue.md#la-página), Alimentos y Camas de hospital (`publico/camas.js`: camas ocupadas del país, por zona, en el mapa y por departamento).
 
 1. **El módulo:** `public/assets/js/tablero/publico/<id>.js`.
 
@@ -132,7 +132,7 @@ de las que se quita y se ordena. Cada subpestaña guarda lo suyo aparte; el esti
 * En un orden propio, lo que está en rojo va primero, y lo que estuvo en rojo y dejó de informar también. El módulo entrega su lista en el orden de siempre.
 * Una lista entra hasta 2.000 cosas, con identificadores en minúsculas que empiezan con una letra. Otra cosa no se puede guardar, y «Personalizar» lo dice.
 * Las clases `.tb-temas`, `.tb-mapa-y` y `.tb-bloques` hacen que lo que no entra se deslice dentro de su sección.
-* No escriba en el módulo bordes, pliegues ni nada en `localStorage`. En papel sale siempre la vista original.
+* No escriba en el módulo bordes, pliegues ni nada en `localStorage`. En papel sale siempre la vista original. El botón «Imprimir» lo pone el marco, como en «Cómo amaneció».
 * Un mapa u otra pieza que se llena después lleva `data-aparte`: al redibujar no se vacía.
 
 ### Con periodo, indicadores y fórmulas

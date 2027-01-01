@@ -24,12 +24,13 @@ function deLaFila(f, numeros) {
 }
 /** Una regla propia más alta que la bandera: hay un lugar en rojo aunque el país no lo esté, y se dice. */
 const enAlgunLugar = (f) => (rangoDe(f) ? `. En ${f.palabra.toLowerCase()} en algún lugar: ${f.texto}` : '');
+const deQuien = (s) => (s.provisional ? { corte: `${s.corte} (corte provisional)`, regla: 'corte provisional del equipo' } : { corte: s.corte, regla: 'criterio del Tablero' });
 /** ``corto(x)``: el nombre breve de un número. */
 const deNumero = (filas, numeros, corto) => (x) => {
   const base = { id: x.id, titulo: x.que, corto: corto(x), rango: null, oficial: false, motivo: 'dato', rumbo: null, cambio: x.cambio || null, tramo: x.tramo || null, dice: '', corte: '', hora: x.hora, turno: Boolean(x.turno), quien: '' };
   if (!conColor(x)) return { ...base, motivo: x.sinColor === 'corte' ? 'corte' : 'dato' };
   const s = x.semaforo, rango = RANGO[s.color], suya = filas.find((f) => banderaDe(f, numeros) === x);
-  return { ...base, rango, parcial: Boolean(s.parcial), motivo: '', rumbo: s.rumbo || null, dice: `${s.dice}${suya && rangoDe(suya) > rango ? enAlgunLugar(suya) : ''}`, corte: s.corte, quien: `Lo informa ${x.quien || 'su fuente'}`, regla: `${s.propuesta ? 'propuesta' : 'criterio'} del equipo` };
+  return { ...base, rango, parcial: Boolean(s.parcial), motivo: '', rumbo: s.rumbo || null, dice: `${s.dice}${suya && rangoDe(suya) > rango ? enAlgunLugar(suya) : ''}`,  quien: `Lo informa ${x.quien || 'su fuente'}`, ...deQuien(s) };
 };
 /** Su institución ya le puso un nivel, aunque sea «sin aviso»: que además le falte la bandera no deja un hueco. */
 const conNivel = (x, filas) => x.hay && !x.viejo && filas.some((f) => f.id === x.de && !f.propio && /^r\d$/.test(f.chip));

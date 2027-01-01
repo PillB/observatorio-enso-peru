@@ -84,7 +84,7 @@ export function pedido({ pide, abre, dialogo, hora, avisa, enPantalla, temporiza
   function lectura({ datosDe }) {
     const visto = enPantalla(), t = hora();
     return html`${visto ? html`<p>La lectura que se ve es <b>${esDe(visto, t)}</b>.</p>` : ''}
-      ${datosDe && ms(datosDe) > (ms(visto) || 0) ? html`<p>Ya llegó una más nueva, ${esDe(datosDe, t)}: esta página la muestra en un minuto.</p>` : ''}`;
+      ${datosDe && ms(datosDe) > (ms(visto) || 0) ? html`<p data-desde="1">Ya llegó una más nueva, ${esDe(datosDe, t)}: esta página la muestra en un minuto.</p>` : ''}`;
   }
   const cuerpoDe = (r) => html`${lectura(r)}
     ${frases(r, hora()).map((x) => html`<p>${x}</p>`)}

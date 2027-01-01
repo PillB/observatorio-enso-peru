@@ -461,7 +461,7 @@ def _frase_cauce(e: dict[str, Any], m: dict[str, Any] | None) -> str:
 def explica(e: dict[str, Any], casos: list[dict[str, Any]], k: dict[str, int], historial: dict[str, Any] | None = None) -> str:
     m = minimo(casos, _rojo(e))
     cabeza = _frase_minimo(m, e, mas_alto_antes(m, casos)) if m else (
-        f"No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. {_frase_rojo(e)}")
+        f"No hay un desborde confirmado cerca de esta estación, con fecha y medida. {_frase_rojo(e)}")
     texto = _frase_dicho(e) + cabeza + _frase_cruces(k) + _frase_aparte(casos) + _frase_historial(historial) + _frase_cauce(e, m)
     return texto.replace("s.n.m..", "s.n.m.")          # la unidad ya acaba en punto
 
@@ -523,10 +523,7 @@ def documento(carpeta: Path = DATOS) -> dict[str, Any]:
         por[c["estacion"]].append(c)
     fichas = [ficha(e, por[k], historial.get(k)) for k, e in estaciones.items() if por[k]]
     return {"version": VERSION, "casosHasta": max(c["fecha"] for c in casos),
-            "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo "
-                     "reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua "
-                     "no quiere decir que no lo haya. La propuesta es de este observatorio, no de la autoridad: avisa antes "
-                     "que el rojo de hoy, y no asegura que avise antes del desborde.",
+            "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. El nivel de aviso es una propuesta de este observatorio, no un nivel oficial.",
             "fuentes": [FUENTE_CAUDAL, "Umbrales rojos: SENAMHI y ANA, con el enlace de cada uno.",
                         "Caudales, niveles y desbordes: el enlace de cada caso.",
                         "Cuentas de 1981 a 2025: caudales de CAMELS-PE y desbordes de la memoria de desastres de este sitio.",

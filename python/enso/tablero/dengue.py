@@ -20,7 +20,7 @@ from typing import Optional
 
 import httpx
 
-from . import den_aciertos, den_archivo, den_lista, den_sala
+from . import den_aciertos, den_archivo, den_lista, den_pais, den_sala
 from . import den_modelo as dm
 from .den_sala import Lectura, aviso
 from .ext_base import LIMA, FuenteCaida, iso
@@ -34,6 +34,8 @@ FUENTES = [
      "que": "Casos por distrito y semana desde 2018: con ellos se ajustó y se probó el modelo, y se cierra cada año."},
     {"id": "era5-land", "nombre": "Copernicus Climate Change Service, ECMWF: ERA5-Land", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
      "que": "Temperatura habitual de cada distrito, tomada del Observatorio del CDC y resumida en una curva anual. Licencia CC BY 4.0."},
+    {"id": "opendengue", "nombre": "OpenDengue V1.4 (Clarke y otros, 2024)", "url": "https://doi.org/10.1038/s41597-024-03120-7",
+     "que": "Casos del país por semana de 2000 a 2025, para la proyección del país. Licencia CC BY-SA 4.0."},
     {"id": "censo", "nombre": "INEI: Censos Nacionales 2025", "url": "https://redatamcpv2025.inei.gob.pe/",
      "que": "Población y servicio de agua de las viviendas."}]
 #: La sala no se actualiza los fines de semana ni los feriados: con más días sin un corte nuevo, se avisa.
@@ -84,18 +86,18 @@ def _suma(semanas: list) -> Optional[int]:
 
 
 def _pais(v: den_lista.Ventana, filas: list[den_lista.Fila]) -> dict:
-    """Lo que notificó la fuente y, aparte, lo que se estima cuando lleguen los casos atrasados. Sin un total esperado: el rango de
-    una suma no se ha medido, y con el brote creciendo se quedó corto."""
+    """Lo que notificó la fuente y, aparte, lo que se estima cuando lleguen los casos atrasados. El total que se espera no es la suma de los
+    distritos, que con el brote creciendo se quedó corta: lo da ``den_pais``, con un rango probado."""
     return {"ultimas4": _suma(v.pais[-4:]), "anteriores4": _suma(v.pais[-8:-4]),
             "estimado4": den_lista.redondo(sum(f.rasgos.ult4 for f in filas)), "estimadoAnteriores4": den_lista.redondo(sum(f.rasgos.antes4 for f in filas))}
 
 
-def documento(m: Lectura, v: den_lista.Ventana, filas: list, vivo: dict, avisos: list[dict], ahora: datetime) -> dict:
+def documento(m: Lectura, v: den_lista.Ventana, filas: list, pais: dict, vivo: dict, avisos: list[dict], ahora: datetime) -> dict:
     desde, hasta = den_lista.periodo(v.semana)
     ficha = dm.ficha()
     return {
         "schema": "tablero-dengue/1", "nota": NOTA, "generadoEn": iso(ahora), "corte": m.corte.isoformat(), "semana": _semana(v.semana),
-        "periodo": {"desde": desde.isoformat(), "hasta": hasta.isoformat()}, "pais": _pais(v, filas), **den_lista.listas(v, filas),
+        "periodo": {"desde": desde.isoformat(), "hasta": hasta.isoformat()}, "pais": {**_pais(v, filas), **pais}, **den_lista.listas(v, filas),
         "acierto": {"pasado": ficha["retroprueba"], "vivo": vivo}, "modelo": {k: ficha[k] for k in ("id", "ajustadoCon", "ajustadoEl")},
         "fuentes": FUENTES, "avisos": avisos}
 
@@ -115,17 +117,18 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
         raise den_archivo.Rechazada(f"trae el corte del {m.corte}, que todavía no llega")
     m, repetida = den_archivo.sin_novedad(m, cortes)
     faltan = den_archivo.ausentes(m, cortes, archivo)
-    nuevos = den_archivo.compara(m, cortes, archivo, faltan)
-    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(m, faltan, den_archivo.comprobados(archivo, hoy, faltan)) + m.avisos + repetida
+    nuevos, vistos = den_archivo.compara(m, cortes, archivo, faltan), den_archivo.comprobados(archivo, hoy, faltan)
+    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(m, faltan, vistos) + m.avisos + repetida
     anios = den_archivo.lecturas(archivo, m)
     v = den_lista.ventana(anios, [d.codigo for d in dm.distritos()])
-    filas = den_lista.pronostico(v)
+    filas, (pais, de_la_proyeccion) = den_lista.pronostico(v), den_pais.publica(v, hoy, ausentes=den_archivo.sin_comprobar(faltan, vistos))
     den_archivo.archiva(archivo, m, cortes, nuevos, faltan)
-    den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora)))
+    den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora), pais["proyeccion"]))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)
     avisos += (v.avisos + den_lista.salto_del_pais(v) + den_lista.saltos(v) + den_lista.silencios(v, faltan) + _avisos_de_fecha(m.corte, hoy, bool(repetida))
-               + _aviso_de_semana(v.semana, m.corte) + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
-    return documento(m, v, filas, den_aciertos.resumen(registro, hoy), avisos, ahora)
+               + _aviso_de_semana(v.semana, m.corte) + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro)
+               + de_la_proyeccion)
+    return documento(m, v, filas, pais, den_aciertos.resumen(registro, hoy), avisos, ahora)
 
 
 # --- Correr -----------------------------------------------------------------------------------------------------------------
@@ -169,6 +172,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     den_archivo.escribe(o.salida / "resumen.json", resumen(doc))
     for a in doc["avisos"]:
         print(f"::warning::{a['codigo']}: {a['texto']}")
+    p = doc["pais"]["proyeccion"]
+    print(f"Proyección del país, {doc['periodo']['desde']} a {doc['periodo']['hasta']}: "
+          + (f"{p['esperado']}, entre {p['rango'][0]} y {p['rango'][1]}" if p else f"no hay, {doc['pais']['sinProyeccion']}"))
     print(f"Corte {doc['corte']}, SE {doc['semana']['semana']}: {len(doc['alto'])} con más casos, {len(doc['entra'])} donde puede empezar; "
           f"{doc['acierto']['vivo']['comprobadas']} de {doc['acierto']['vivo']['emitidas']} semanas comprobadas")
     return 0

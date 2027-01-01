@@ -10,7 +10,8 @@
 import {
   alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, sinLoVisto, TIPOS,
 } from '../../public/admin/tablero-campos.js';
-import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerUltimas, leerVigentes, modo, parteDe, tablaDe } from './tablero-base.js';
+import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerUltimas, leerVigentes, modo, parteDe, SIEMPRE_DE_VERDAD, tablaDe } from './tablero-base.js';
+import { abrir, abrirLasQueSe, diceFalla, exigeLlaves, sellar } from './tablero-cifrado.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
 import { loQueVe, loVe, sinReservado } from './tablero-hechos.js';
@@ -105,6 +106,9 @@ function ajustarCorte(r) {
   return Date.parse(r.corte) - Date.now() <= RELOJ_MS ? { ...r, corte: ahora } : r;
 }
 
+/** El valor de una serie se busca por su hora, y el formulario la muestra sin segundos: con ellos, corregir un valor agregaría otro al lado. */
+const alMinuto = (tipo, r) => (TIPOS[tipo].serie && horaValida(r?.corte) ? { ...r, corte: r.corte.replace(/\d\dZ$/, '00Z') } : r);
+
 function fallasDeFila(tipo, r, ctx) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return [falla('', 'Falta el registro.')];
   const estructura = fallasDeCampos(camposEditables(tipo), r);
@@ -119,7 +123,7 @@ const sinCamposNuevos = (tipo, r) => tipo === 'registro_externo' && r.situacion 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
   // Una pestaña abierta desde antes, o un guion viejo, no manda los campos nuevos: se lee como lo ya guardado.
-  const registro = ajustarCorte(alDia(tipo, fila?.registro));
+  const registro = alMinuto(tipo, ajustarCorte(alDia(tipo, fila?.registro)));
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));
@@ -156,7 +160,11 @@ function clasificar(tipo, f, { v, u }, ctx) {
   return v ? sobreLoVigente(tipo, f, v, ctx) : 'nueva';
 }
 
+/** En una serie, lo mismo a otra hora es otro valor: ni «igual» ni algo que revisar. */
+const enSerie = (f, v) => (esVieja(f, v) ? 'vieja' : v.cuerpo === f.cuerpo && v.corte === f.corte ? 'igual' : 'nueva');
+
 function sobreLoVigente(tipo, f, v, ctx) {
+  if (TIPOS[tipo].serie) return enSerie(f, v);
   const cambia = v.cuerpo !== f.cuerpo;
   if (!cambia && !vence(tipo, ctx)) return 'igual'; // sin vencimiento no hay nada que renovar: no se agrega una fila vacía
   if (esVieja(f, v)) return 'vieja';
@@ -171,7 +179,10 @@ const YA_ENTRO = new Set(['repetida', 'archivada']);
 
 async function comparar(db, tipo, filas, ctx) {
   const porId = (l) => new Map(l.map((x) => [x.id, x]));
-  const [vigentes, ultimas] = (await Promise.all([leerVigentes(db, ctx.demo, tipo), leerUltimas(db, ctx.demo, tipo, filas.map((f) => f.id))])).map(porId);
+  const ids = filas.map((f) => f.id), abiertas = (l) => abrir(ctx.env, ctx.demo, tipo, l.filter((x) => ids.includes(x.id)));
+  const [todas, suyas] = await Promise.all([leerVigentes(db, ctx.demo, tipo), leerUltimas(db, ctx.demo, tipo, ids)]);
+  await exigeLlaves(ctx.env, todas);
+  const [vigentes, ultimas] = (await Promise.all([abiertas(todas), abiertas(suyas)])).map(porId);
   return filas.map((f, i) => {
     const v = vigentes.get(f.id), u = ultimas.get(f.id);
     const que = clasificar(tipo, f, { v, u }, ctx);
@@ -226,7 +237,7 @@ async function escribir(db, tipo, preparadas, ctx) {
     const nuevas = veredicto(filas, 'nueva', 'vieja');
     if (no || !nuevas.length) return { no, filas, nuevas };
     try {
-      await db.batch(sentencias(db, tipo, nuevas, ctx));
+      await db.batch(sentencias(db, tipo, await sellar(ctx.env, ctx.demo, tipo, nuevas), ctx));
       return { no: null, filas, nuevas };
     } catch (e) {
       // UNIQUE (demo, id, rev): otra escritura ganó la carrera y esta no dejó nada. Se compara de nuevo, una vez.
@@ -252,7 +263,7 @@ async function contexto({ db, env, url, session, ip, consola, body }, tipo, fila
   const codigos = new Set(sedes.map((s) => s.id.slice('sede:'.length)));
   // Dos sedes nuevas pueden respaldarse entre sí: valen también las del mismo envío.
   if (tipo === 'sede') filas.forEach((f) => codigos.add(f?.registro?.sede));
-  return { demo: parteDe(env, tipo, body.demo === true), sitio: { modo: modo(env), hechos: hechosDeVerdad(env) ? 'real' : 'demo' }, consola, ip, session, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
+  return { env, demo: parteDe(env, tipo, body.demo === true), sitio: { modo: modo(env), hechos: hechosDeVerdad(env) ? 'real' : 'demo' }, consola, ip, session, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
 }
 
 let lugaresCache = null;
@@ -271,8 +282,11 @@ async function listaLugares(env, url) {
 }
 export const olvidarDistritos = () => { lugaresCache = null; };
 
+const soloDeVerdad = (body) => (body.demo === false ? null : fail(409, 'Estos indicadores son siempre de verdad: envíe «demo: false». No se guardó nada.'));
+
 /** En demostración solo entra lo marcado como inventado; con datos reales, solo lo que no lo está. */
 function modoEquivocado(env, body) {
+  if (SIEMPRE_DE_VERDAD.has(body.tipo)) return soloDeVerdad(body);
   if (body.tipo === 'registro_externo' && hechosDeVerdad(env)) {
     if (body.demo === false) return null; // de una fuente pública: vale en los dos modos
     if (body.demo !== true) return fail(409, 'Falta decir si el hecho es de verdad o un ejemplo: envíe «demo: false» o «demo: true». No se guardó nada.');
@@ -337,10 +351,11 @@ export async function listarRegistros({ db, env, url, session }) {
   const demo = esDemo(env), parte = parteDe(env, tipo, url.searchParams.get('demo') === '1');
   const [filas, sedes, { config }] = await Promise.all([leerVigentes(db, parte, tipo), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
   const maxHoras = config.maxHoras[tipo] ?? null;
-  const registros = loQueVe(filas.map(aRegistro), session), ids = new Set(registros.map((r) => r.id));
+  const { filas: legibles, cerradas } = await abrirLasQueSe(env, parte, tipo, filas);
+  const registros = loQueVe(legibles.map(aRegistro), session), ids = new Set(registros.map((r) => r.id));
   const base = tipo === 'sede' ? registros : [...registros, ...sedes.map(aRegistro)];
   return json({
-    tipo, demo: Boolean(parte), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros,
+    tipo, demo: Boolean(parte), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros, ...(cerradas.length ? { ilegibles: cerradas.map(({ id, ...x }) => ({ id, dice: diceFalla(x) })) } : {}),
     confirmaciones: Object.fromEntries(filas.filter((f) => ids.has(f.id)).map((f) => [f.id, f.confirmaciones])),
     faltantes: maxHoras === null ? [] : calcularFaltantes(base, { [tipo]: maxHoras }, Date.now()),
   });
@@ -361,8 +376,9 @@ export async function verHistorial({ db, env, url, session }) {
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
   const { results } = await db.prepare(`SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM ${tablaDe(tipo)}
     WHERE demo = ?1 AND id = ?2 AND (?3 = 0 OR rev < ?3) ORDER BY rev DESC LIMIT ${POR_PARTE + 1}`).bind(parteDe(env, tipo), id, antes).all();
+  const abiertas = await abrir(env, parteDe(env, tipo), tipo, results);
   const aRevision = (f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en });
-  const [revisiones, [anterior = null]] = [results.slice(0, POR_PARTE), results.slice(POR_PARTE)].map((x) => loQueVe(x.map(aRevision), session));
+  const [revisiones, [anterior = null]] = [abiertas.slice(0, POR_PARTE), abiertas.slice(POR_PARTE)].map((x) => loQueVe(x.map(aRevision), session));
   return json({ id, revisiones, anterior, sigue: results.length > POR_PARTE ? results[POR_PARTE - 1].rev : null });
 }
 
@@ -402,7 +418,7 @@ export async function exportar({ db, env, url, session, ip, consola }) {
   const tipo = url.searchParams.get('tipo');
   if (!tipoValido(tipo)) return fail(400, 'Indique el tipo de registro.');
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
-  const registros = loQueVe((await leerVigentes(db, parteDe(env, tipo), tipo)).map(aRegistro), session);
+  const registros = loQueVe((await abrir(env, parteDe(env, tipo), tipo, await leerVigentes(db, parteDe(env, tipo), tipo))).map(aRegistro), session);
   await consola.auditStmt(db, session.username, 'exportar', ip, null, { tipo, filas: registros.length }).run();
   const vacio = json({});
   return new Response(aCsv(tipo, registros), {

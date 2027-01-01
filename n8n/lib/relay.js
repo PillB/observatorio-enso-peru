@@ -160,7 +160,9 @@ function heartbeat(index, now) {
     failures: index.entries.filter((e) => e.verdict !== 'ok' || e.carried).slice(0, 40).map((e) => {
       const f = { url: e.url, status: e.carried ? e.last_attempt.status : e.status, verdict: e.carried ? e.last_attempt.verdict : e.verdict };
       const block = e.carried ? e.last_attempt.block : e.block;
+      const note = e.carried ? e.last_attempt.note : e.note;
       if (block) f.block = block;
+      if (note) f.note = note;
       return f;
     }),
     collector: index.collector,

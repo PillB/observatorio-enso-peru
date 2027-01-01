@@ -1,10 +1,12 @@
-// Calcula los umbrales propuestos y los escribe en los tres sitios que los usan: umbrales.json (para la página de los expertos), y umbrales.js y umbrales-sustento.js (para el Tablero).
+// Calcula los umbrales propuestos y los escribe donde se usan: umbrales.json (para la página de los expertos), umbrales-datos.js (para el Tablero), y
+// sustento.md y semaforo.md (con qué se decidió cada uno: el Tablero ya no lo muestra).
 // Uso: node genera.mjs. Con --revisa no escribe: termina con error si lo escrito ya no es lo que sale de la cuenta.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { PLAZOS, BASTAN, MEDIO, ALTO, alcanzan, cambios, deHistoria, percentil, porAzar, redondo, resume } from './calcula.mjs';
 import { EN_TABLERO, PROPUESTAS, SOLO_TABLERO } from './propuestas.mjs';
 import * as di from './sustento.mjs';
+import { semaforoMd, sustentoMd } from './documentos.mjs';
 
 const lee = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8');
 const DIR = '../../../public/assets/js/tablero/';
@@ -138,13 +140,13 @@ export function archivos(hechos, ids, kpis) {
   return {
     'umbrales.json': `${JSON.stringify(EN_PAGINA(hechos, kpis), null, 1)}\n`,
     [`${DIR}umbrales-datos.js`]: `${AVISO}/** cambio: [medio, alto] para un día, una semana, un mes y un año. */\nexport const UMBRALES = {\n${enLinea(Object.fromEntries(van.map(corto)))}\n};\n`,
-    [`${DIR}umbrales-sustento.js`]: `${AVISO}/** [el del nivel, el del cambio]. Se pide al abrir un indicador, no con la página. */\nexport const SUSTENTO = {\n${enLinea(Object.fromEntries(van.map(([id, u]) => [id, [u.pieNivel, u.pieCambio]])))}\n};\n`,
+    'sustento.md': sustentoMd(van),
   };
 }
 export async function todo() {
   const { MEDIDAS } = await import(`${DIR}medidas.js`);
   const kpis = JSON.parse(lee('datos.json'));
-  return archivos(umbralesDe(kpis, JSON.parse(lee('historia.json'))), MEDIDAS.filter((m) => !m.sinLector).map((m) => m.id), kpis);
+  return { ...archivos(umbralesDe(kpis, JSON.parse(lee('historia.json'))), MEDIDAS.filter((m) => !m.sinLector).map((m) => m.id), kpis), 'semaforo.md': await semaforoMd(DIR) };
 }
 async function principal(revisa) {
   const viejos = [];

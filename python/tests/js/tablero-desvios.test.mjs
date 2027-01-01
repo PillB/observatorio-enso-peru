@@ -67,7 +67,7 @@ test('en el país va una marca por departamento; de cerca, una por lugar, y las 
 
 test('sin rutas se dice por qué: no se buscó, se buscó y no hay, no cargó o está cargando', () => {
   const dice = (almacen, donde, tipos = TODOS) => texto(listaDesvios({ desvios: rutasDe(almacen, [], tipos, donde) }, AHORA));
-  assert.match(dice(LISTO, '21'), /Todavía no se revisan los planes de este departamento\. Puede haber desvíos/);
+  assert.match(dice(LISTO, '21'), /Sin datos de desvíos en este departamento\./);
   assert.match(dice(LISTO, '15', ['alterna']), /No se encontró ninguna de los tipos elegidos\. Última búsqueda: 29 dic\./);
   assert.match(dice({ doc: null, falla: true }, ''), /no cargó; se vuelve a pedir/);
   assert.match(dice({ doc: null, falla: false }, ''), /Cargando las rutas/);
@@ -79,7 +79,7 @@ test('si se buscó y no hay, se dice qué quedó sin leer y se ofrecen las vías
   assert.match(h.toString(), /data-cierres="20"/);
   assert.deepEqual(['24', '15'].map((x) => rutasDe(LISTO, [], TODOS, x).cierres.length), [1, 0], 'el que deja aislado a otro departamento también sale ahí');
   const t = texto(tablaCierres(d, '20', AHORA));
-  for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró', 'Eso no prueba que no exista']) assert.ok(t.includes(trozo), trozo);
+  for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró', 'Pregunte antes de viajar']) assert.ok(t.includes(trozo), trozo);
   assert.match(tablaCierres(d, '20', AHORA + 5 * 864e5).toString(), /tb-atrasado">Cerrado el 29 dic; puede haber cambiado/, 'con el color de lo atrasado, y sin que parezca abierto');
 });
 
@@ -220,7 +220,7 @@ test('ningún campo cambiado por cualquier cosa detiene la página, y si no se e
 
 test('lo que casi está bien tampoco pasa: el motivo nombra el campo', async () => {
   const paso = (mas) => ({ sentidos: [{ hacia: 'Ambos sentidos', por: ['Calle Falsa Uno'], ...mas }] });
-  const CASI = [['id', { id: 'x' }], ['codigo', { codigo: '990101' }], ['codigo', { codigo: '15010' }], ['pasa', { pasa: ['12', '99'] }], ['confirmada', { confirmada: '2026-12-27' }], ['confirmada', { confirmada: '2026-12-30' }],
+  const CASI = [['id', { id: 'x' }], ['codigo', { codigo: '990101' }], ['codigo', { codigo: '15010' }], ['pasa', { pasa: ['12', '99'] }], ['rodea', { rodea: ['04'] }], ['rodea', { rodea: [] }], ['rodea', { rodea: '040206' }], ['confirmada', { confirmada: '2026-12-27' }], ['confirmada', { confirmada: '2026-12-30' }],
     ['fecha', { fecha: '2026-12-30' }], ['sentidos', paso({ hacia: '' })], ['sentidos', paso({ por: ['Calle Falsa Uno', ''] })], ['sentidos', paso({ por: [] })], ['fuentes', { fuentes: ['f', 'nadie'] }], ['fuentes', { fuentes: ['http'] }], ['fuentes', { fuentes: ['sindia'] }], ['aviso', { ojo: 'Un corte.' }]];
   const fuentes = { ...DOC.fuentes, http: { ...DOC.fuentes.f, url: 'http://x.pe/nota' }, sindia: { ...DOC.fuentes.f, fecha: '28/12/2026' } };
   for (const [campo, mas] of CASI) {
@@ -320,6 +320,13 @@ test('lo publicado: fechas que existen y no pasan de la última revisión, y fue
   }
 });
 
+test('lo publicado: ningún texto cuenta qué no pudo leer el proyecto', () => {
+  const { faltan, rutas, cierres } = publicada();
+  const textos = [...Object.values(faltan), ...[...rutas, ...cierres].flatMap((x) => [x.lugar, x.porque, x.vehiculos, x.aviso, x.ojo, x.nota, x.dice])].filter(Boolean);
+  assert.ok(textos.length > 100);
+  assert.deepEqual(textos.filter((x) => /no se pud[oi]|No encontramos|pendiente|por revisar/i.test(x)), []);
+});
+
 test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   const doc = publicada(), de = (id) => doc.rutas.find((r) => r.id === id);
   assert.deepEqual([de('piu-01').estado, de('aqp-02').estado, de('uca-01').estado], ['duda', 'abriendo', 'pasada']);
@@ -327,8 +334,11 @@ test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   for (const id of ['caj-01', 'caj-02', 'huc-01', 'sma-01', 'lam-02', 'lib-01']) assert.equal(de(id).estado, 'duda', `${id}: nadie lo confirmó estos días`);
   assert.match(de('pun-02').aviso, /Cortada/);
   for (const id of ['moq-01', 'tac-01']) assert.match(de(id).ojo, /deducción nuestra/, id);
-  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
+  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'cen-05', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
   for (const id of ['cen-01', 'cen-02', 'cen-03', 'cen-04', 'cen-05']) assert.equal(de(id).estado, 'previsto', `${id}: la vía principal reabrió`);
+  assert.match(de('cen-05').ojo, /PE-28A.*emergencia.*paso restringido.*antes de ir/, 'la vía de la que depende, y qué hacer');
+  assert.match(de('cen-05').aviso, /restringido/, 'también para quien solo mira la lista');
+  for (const f of ['infobae-1230_l', 'provias-emergencias']) assert.ok(de('cen-05').fuentes.includes(f), `cen-05: sin ${f}, su advertencia no se puede comprobar`);
   for (const id of ['pun-02', 'caj-01', 'tac-01', 'lam-02']) assert.equal(de(id).oficial, false, id);
 });
 

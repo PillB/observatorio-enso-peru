@@ -13,7 +13,8 @@ from urllib.parse import urljoin
 
 PAGES = ["https://www.senamhi.gob.pe/?p=aviso-meteorologico",
          "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"]
-UA = {"User-Agent": "Mozilla/5.0 (observatorio-enso; lectura de avisos publicos)",
+# El de python/enso/nombre.py, escrito aquí porque este archivo se baja solo.
+UA = {"User-Agent": "proyecto-datos-abiertos/1.0 (programa automatico)",
       "Accept": "application/json, text/plain, */*"}
 CTX = ssl.create_default_context()
 

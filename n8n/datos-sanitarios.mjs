@@ -2,6 +2,7 @@
 // propuesta: sale a n8n/datos-sanitarios/, no a n8n/dist/, hasta que se decida activarlo. Lo construye build.mjs.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { NOMBRE } from './nombre.mjs';
 
 const leer = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const lib = (n) => leer(`lib/${n}.js`).split('// @export')[0].trimEnd();
@@ -32,7 +33,7 @@ function github(nombre, x, method, url, { accept = 'application/vnd.github+json'
 const publicado = (nombre, x, archivo) => github(nombre, x, 'GET', `${REPO}/contents/${archivo}?ref={{ $('Leer rama').first().json.body.commit?.sha }}`, { accept: 'application/vnd.github.raw+json', formato: 'text' });
 
 const CONFIG = { repo: 'PillB/observatorio-enso-peru', rama: 'data-sanitario', api: 'https://api.github.com', sala: 'https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/',
-  agente: 'Observatorio-ENSO-Peru/4.0 (+https://github.com/PillB/observatorio-enso-peru; datos abiertos; n8n)' };
+  agente: NOMBRE };
 const NOTA = `## Datos sanitarios: dengue, leptospirosis e incidentes
 1. Publicado, corre a las **9:40, 13:40, 17:40 y 21:40 de Lima**. Este n8n tiene que estar encendido a esa hora.
 2. El CDC saca un corte por día, de lunes a viernes. Si el corte ya está publicado entero, no vuelve a recorrer la sala.

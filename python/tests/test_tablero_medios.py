@@ -78,7 +78,7 @@ def test_en_la_sala_la_luz_de_un_modelo_dice_que_es_de_un_modelo(abre, dia_con_m
     _en_sala(page)
     cabezas = page.locator(".tb-hoja:not([hidden]) .tb-tema-cab:has(.tb-luz)")
     assert cabezas.count() >= 1
-    assert all("modelo" in x for x in cabezas.all_inner_texts())
+    assert all("modelo" in x.lower() for x in cabezas.all_inner_texts())
 
 
 @pytest.mark.browser

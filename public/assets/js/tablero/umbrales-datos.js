@@ -38,6 +38,7 @@ export const UMBRALES = {
   'umbral-lluvia': {"mira":"valor","periodo":"en un día","unidad":"estaciones","peor":"sube","base":"juicio","nivel":[10,20],"cambio":[[50,100],[50,100],[50,100],[50,100]],"puntos":false,"minimo":5},
   'rio-estaciones': {"mira":"valor","periodo":"en un día","unidad":"nivel","peor":"sube","base":"oficial","nivel":[2,3],"cambio":[[1,2],[1,2],[1,2],[1,2]],"puntos":true,"minimo":0},
   'rio-umbral': {"mira":"valor","periodo":"en un día","unidad":"estaciones","peor":"sube","base":"juicio","nivel":[5,20],"cambio":[[50,75],[50,75],[50,75],[50,75]],"puntos":false,"minimo":5},
+  'caudal-sullana': {"mira":"valor","periodo":"en un día","unidad":"m³/s","peor":"sube","base":"juicio","nivel":[1800,2500],"cambio":[[20,100],[50,100],[50,100],[50,100]],"puntos":false,"minimo":900},
   'inundado-ha': {"mira":"valor","periodo":"en un día","unidad":"hectáreas","peor":"sube","base":"juicio","nivel":[10000,20000],"cambio":[[25,50],[25,50],[25,50],[25,50]],"puntos":false,"minimo":5},
   'quebradas-aviso': {"mira":"valor","periodo":"en un día","unidad":"nivel","peor":"sube","base":"oficial","nivel":[2,3],"cambio":[[1,2],[1,2],[1,2],[1,2]],"puntos":true,"minimo":0},
   'quebradas-distritos': {"mira":"valor","periodo":"en un día","unidad":"distritos","peor":"sube","base":"juicio","nivel":[189,378],"cambio":[[50,100],[50,100],[50,100],[50,100]],"puntos":false,"minimo":0},

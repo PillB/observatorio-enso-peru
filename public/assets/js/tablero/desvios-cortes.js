@@ -6,7 +6,7 @@ const PASO = { tramo: 'cerrado', 'via-limitada': 'restringido', 'via-demora': 'r
 /** Una ruta que se está usando dice, ella misma, que su vía principal está cerrada. Un plan no. */
 const EN_USO = { indicada: 'cerrado', limitada: 'restringido' };
 
-const delReporte = ({ lista, fecha, enlace }) => lista.map(({ i, t }) => ({ id: `mtc:${t.id}`, codigo: t.codigo, lugar: t.lugar, via: `${t.via}, ${t.km}`, estado: PASO[i.familia], dice: `Por ${t.que}.`, fecha, tarde: i.estado === 'atrasado', enlace, delDia: true, fuentes: [] }));
+const delReporte = ({ lista, fecha, enlace }) => lista.map(({ i, t }) => ({ id: `mtc:${t.id}`, codigo: t.codigo, punto: t.punto, lugar: t.lugar, via: `${t.via}, ${t.km}`, estado: PASO[i.familia], dice: `Por ${t.que}.`, fecha, tarde: i.estado === 'atrasado', enlace, delDia: true, fuentes: [] }));
 const deRuta = (r) => ({ id: r.id, codigo: r.codigo, lugar: r.lugar, via: '', estado: EN_USO[r.estado], dice: `${r.porque}.`, fecha: r.confirmada || r.fecha, fuentes: r.fuentes });
 
 /** Todo lo cerrado o con límite. El cierre de una ruta entra solo si nadie más lo trae en ese lugar. */
@@ -17,8 +17,10 @@ export function cerradasDe(filas, doc) {
 }
 
 const mismoLugar = (a, b) => a.startsWith(b) || b.startsWith(a);
+/** ¿La ruta rodea ese lugar? Un corte largo toca varios distritos: ``codigo`` es el de la marca y ``rodea`` trae los demás. */
+const loRodea = (r, codigo) => codigo.length > 2 && [r.codigo, ...(r.rodea || [])].some((d) => d.length > 2 && mismoLugar(d, codigo));
 /** Por dónde ir si esa vía está cerrada: las rutas que rodean ese punto. */
-export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || (r.codigo.length > 2 && c.codigo.length > 2 && mismoLugar(r.codigo, c.codigo)));
+export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || loRodea(r, c.codigo));
 
 /** El reporte del MTC trae algunas vías por su nombre y no por su código (NOMBRES, en ext_mtc_tabla.py): un nombre puede ser varias vías. */
 const NOMBRES = [[/panamericana sur/i, ['PE-1S']], [/panamericana norte/i, ['PE-1N']], [/carretera central/i, ['PE-22', 'PE-3N', 'PE-3S']], [/interoce[aá]nic/i, ['PE-30A', 'PE-30C', 'PE-34B', 'PE-36A']]];
@@ -44,7 +46,7 @@ function cruza(pasa, codigo) {
 export function cortesDe(ruta, trazos, cerradas) {
   const pasa = trazos?.carretera?.[ruta.id]?.pasa;
   if (!pasa) return [];
-  return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo)).flatMap((c) => {
+  return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo) && !loRodea(ruta, c.codigo)).flatMap((c) => {
     const vias = cruza(pasa, c.codigo), segura = vias && mismaVia(c.via || '', vias);
     return segura === null ? [] : [{ ...c, segura }];
   });
@@ -53,7 +55,7 @@ export function cortesDe(ruta, trazos, cerradas) {
 /** Por qué no se sabe si la propia ruta alterna está cerrada, o vacío si se comparó. Callarlo la haría parecer libre. */
 export function sinComparar(ruta, trazos, hayReporte) {
   if (ruta.tipo !== 'alterna' || ruta.delDia) return ''; // las del MTC ya lo dicen en su nota
-  if (!trazos) return 'Todavía no se compara esta ruta con las vías cerradas: su recorrido no ha cargado.';
+  if (!trazos) return 'El recorrido de esta ruta no ha cargado.';
   if (!trazos.carretera?.[ruta.id]?.pasa) return 'No tenemos el recorrido exacto de esta ruta, así que no se comparó con las vías cerradas.';
   return hayReporte ? '' : 'El reporte de vías del MTC no llegó: esta ruta solo se comparó con los cierres de nuestra lista.';
 }

@@ -34,7 +34,7 @@ from ..textnorm import fold
 from . import ext_cdc
 from .den_modelo import al_codigo_de_la_serie
 from .ext_base import FuenteCaida
-from .ext_salud import previa, se_de
+from .semana_epi import previa, se_de
 
 PAGINA = ext_cdc.PAGINA_DIARIA
 APLICACION = PAGINA.partition("?")[0]

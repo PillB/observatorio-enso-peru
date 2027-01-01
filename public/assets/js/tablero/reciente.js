@@ -1,5 +1,7 @@
 // Qué es nuevo y qué es antecedente. «Frente externo» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
 // viene» y al final de cada «Detalle». Funciones puras, sin HTML.
+import { comoSeVe } from './cifras.js';
+import { CORTES as SEMAFORO } from './cortes-gravedad.js';
 import { temaEscrito } from './tema-escrito.js';
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
@@ -17,9 +19,16 @@ const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado
 const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);
 /** Se saben sus horas, que no pasan de 8, y falta la densidad de su distrito: el robot lo da «sin densidad», y no lleva color. */
 const conHoras = (i) => CORTES.has(i.familia) && Boolean(i.nivel);
-export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.familia] ?? 0);
+/** El Chira en Sullana lleva el color de su corte provisional, el mismo de cortes-gravedad.js. Por debajo no dice nada: no se sabe que esté bien. */
+const CHIRA = SEMAFORO.find((c) => c.medida === 'caudal-sullana'), desde = ([[{ desde: v }]]) => v;
+const deCorteChira = (v) => (v >= desde(CHIRA.rojo) ? 3 : v >= desde(CHIRA.ambar) ? 2 : 0);
+/** Con un decimal, como se lee y como lo compara el semáforo (gravedad.js): si no, 2499,95 iría en rojo arriba y en naranja aquí. */
+const deChira = (i) => (i.familia !== 'caudal-maximo' || i.ambito.codigo !== 'PECHP-SULLANA' || i.valor === null ? 0 : deCorteChira(comoSeVe(i.valor)));
+export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.familia] ?? deChira(i));
 /** Un corte del que falta la densidad, o uno programado sin horas: ni verde ni rojo. */
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
+/** Su color sale de un corte que el equipo aceptó con pocos datos. */
+export const esProvisional = (i) => i.estado === 'vigente' && deChira(i) > 0;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 
 /** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz, lagunas, medicinas ni enfermedades:

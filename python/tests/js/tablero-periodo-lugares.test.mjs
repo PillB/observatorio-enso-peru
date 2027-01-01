@@ -155,3 +155,27 @@ test('debajo de los pines de un periodo, la leyenda dice que el color es de hoy'
   assert.match(String(leyendaMapa(capa, x, true)), /Color, agua hoy:/);
   assert.match(String(leyendaMapa(capa, x)), /Color, agua:/);
 });
+
+const alto = (valor, rojos, desde, deptos, mas = {}) => ({ valor, rojos, desde, hasta: '2027-01-08', deptos, ...mas });
+const rios = (altos) => lee(fila('rio-umbral:PE', 'rios', 3, { altos }), fila('rio-estacion:1', 'rios', 2, { ambito: { nivel: 'estacion', codigo: '1', nombre: 'Puente (Piura)' }, nivel: { rango: 2, texto: 'Umbral naranja', escala: 'x', original: 2 } }));
+
+test('los ríos cuentan los que llegaron a naranja en el periodo, desde que se anotan', () => {
+  const filas = rios({ temporada: alto(9, 4, '2026-12-30', { 15: 2, 20: 7 }), mes: alto(9, 4, '2026-12-30', { 15: 2, 20: 7 }), semana: alto(6, 1, '2027-01-02', { 20: 6 }, { minimo: true }) });
+  const { temporada, semana, hoy } = enCada('rios', filas);
+  assert.deepEqual([temporada, semana, hoy].map((x) => x.grande), ['9', '6', '1']);
+  assert.deepEqual([temporada.extra, semana.extra], ['4 llegaron a rojo y 5, a naranja; desde 30 dic', 'al menos; 1 llegaron a rojo y 5, a naranja']);
+  assert.deepEqual([deptos(temporada, filas), deptos(semana, filas), deptos(hoy, filas)], [{ Piura: 7, Lima: 2 }, { Piura: 6 }, { Piura: 1 }]);
+  assert.match(semana.donde.nota, /los anota desde el 30 dic/);
+  assert.deepEqual([temporada.deAhora, temporada.soloHoy], [undefined, undefined]);
+});
+
+test('si el robot todavía no los anotó, los ríos siguen diciendo «Hoy»', () => {
+  assert.equal(enCada('rios', rios(undefined)).semana.deAhora, true);
+});
+
+test('un departamento con un desaparecido y ningún fallecido no parece tener menos de 5 fallecidos', () => {
+  const uno = { temporada: 1, mes: 1, semana: 1 };
+  const filas = lee(coen('fallecidos-huaicos:PE', { temporada: 64, mes: 64, semana: 64 }), coen('fallecidos-huaicos:21', { temporada: 64, mes: 64, semana: 64 }), coen('desaparecidos-huaicos:20', uno), coen('desaparecidos-huaicos:21', uno));
+  const van = porDepartamento(dondeDe({ id: 'victimas-huaicos' }, filas).lugares);
+  assert.deepEqual(van.map((d) => [d.nombre, d.dice]), [['Puno', '64'], ['Piura', 'solo desap.']]);
+});

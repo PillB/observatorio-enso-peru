@@ -39,9 +39,9 @@ describe('las cuentas que ya existen', () => {
   const ANTES = {
     lectura: { roles: ['lectura'], veTablero: true, escribir: [] },
     canales: { roles: ['canales'], veTablero: false, escribir: ['continuidad', 'entorno'] },
-    seguimiento: { roles: ['seguimiento', 'externo'], veTablero: true, escribir: ['medida', 'registro_externo'] },
+    seguimiento: { roles: ['seguimiento', 'externo'], veTablero: true, escribir: ['medida', 'registro_externo', 'indicador'] },
     gestion_riesgo: { roles: ['gestion_riesgo', 'externo'], veTablero: false, escribir: ['sede', 'continuidad', 'entorno', 'inspeccion', 'registro_externo'] },
-    admin: { roles: ['admin'], veTablero: false, escribir: ['sede', 'medida'] },
+    admin: { roles: ['admin'], veTablero: false, escribir: ['sede', 'medida', 'indicador'] },
   };
 
   it('entran con la misma contraseña y ven y cargan lo mismo', async () => {
@@ -121,7 +121,7 @@ describe('cada cuenta ve solo sus pantallas', () => {
 
   it('sin el frente interno tampoco lo saca por la consola: ni la lista, ni el historial, ni el CSV', async () => {
     const { cookie } = await alta('afuera', { interno: false });
-    for (const tipo of TIPOS) {
+    for (const tipo of [...TIPOS, 'indicador']) {
       for (const ruta of [`registros?tipo=${tipo}`, `exportar?tipo=${tipo}`, `historial?id=${tipo}:DEMO-01`]) assert.equal((await pedir(env, ruta, { cookie })).status, 403, ruta);
       assert.equal((await guardar(env, cookie, tipo, {})).status, 403, tipo);
     }
@@ -129,7 +129,7 @@ describe('cada cuenta ve solo sus pantallas', () => {
 
   it('quien solo ve «Lo que viene» con lo interno no lee en la consola la salud ni el equipo de seguridad', async () => {
     const { cookie } = await alta('viene', { pantallas: ['viene'] });
-    for (const tipo of TIPOS) assert.equal((await pedir(env, `registros?tipo=${tipo}`, { cookie })).status, 403, tipo);
+    for (const tipo of [...TIPOS, 'indicador']) assert.equal((await pedir(env, `registros?tipo=${tipo}`, { cookie })).status, 403, tipo);
   });
 
   it('una cuenta que solo carga no ve pantallas; el permiso de lo externo anota afuera y no lee nada interno', async () => {

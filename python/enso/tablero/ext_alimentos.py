@@ -121,7 +121,7 @@ def ayuda(ctx: Contexto) -> Lectura:
     fila = indicador("ayuda-alimentos:PE", "alimentos", f"Lugares con alimentos para los afectados, entregados o anunciados en {DIAS} días", "lugares", AYUDA,
                      dict(PERU), len(donde), ctx.ahora)
     fila["periodos"] = periodos(memoria, dia_de(ctx.ahora), _sin_repetir)
-    return Lectura([fila], ctx.ahora, None, f"{len(suyas)} notas oficiales. Dice a dónde va la ayuda, no dónde falta comida: de un lugar que no figura, no se sabe")
+    return Lectura([fila], ctx.ahora, None, f"{len(suyas)} notas oficiales. Dicen a dónde va la ayuda")
 
 
 def lugar_por_lugar(ctx: Contexto) -> Lectura:

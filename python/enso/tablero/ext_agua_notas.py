@@ -142,7 +142,7 @@ def notas_de_agua(ctx: Contexto) -> Lectura:
     notas, faltan = _junta(ctx, _a_quien(calladas))
     filas = [_fila(n, donde) for d in sorted(calladas) for donde in [ambito(d)] for n in _suyas(notas, d, donde["nombre"])]
     aviso: Optional[str] = f"faltan notas de {'; '.join(faltan)}" if faltan else None
-    return Lectura(filas, ctx.ahora, None, f"Notas de los últimos {DIAS} días sobre {', '.join(ambito(d)['nombre'] for d in sorted(calladas))}. Que no haya una no prueba que haya agua"
+    return Lectura(filas, ctx.ahora, None, f"Notas de los últimos {DIAS} días sobre {', '.join(ambito(d)['nombre'] for d in sorted(calladas))}"
                    + (f". Hoy {aviso}" if aviso else ""), [("tablero-fuente-caida", aviso)] if aviso else [])
 
 

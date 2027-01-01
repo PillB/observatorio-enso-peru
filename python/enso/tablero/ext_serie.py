@@ -13,6 +13,8 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 * ``haceUnAno``: la semana o el día de 364 días antes, que cae en el mismo día de la semana. No la del mismo número: 2025 tuvo 53 semanas, y
   la 49 de un año y la del otro quedan a 371 días. En diciembre eso compara una semana con otra más lejos de las fiestas.
 * ``totales``: en las camas libres, cuántas camas había cada día, para promediar qué parte estaba ocupada.
+* ``previos``: en la fila del país y en las de Lima, hasta 26 semanas de antes de ``desde``, seguidas. Solo sirven para elegir y probar el
+  pronóstico de la semana próxima: ninguna cuenta de la temporada las suma.
 * En una fila de muertes, los valores son las muertes de cada semana, aunque la fila dé el acumulado del año.
 * Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila, y también el que dejaría saberlo restando (``ext_ocultos``).
 * Los días guardan la lectura más cercana al mediodía y llegan hasta ayer: de noche casi no hay cortes de agua en curso.
@@ -29,7 +31,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Iterator, NamedTuple, Optional
 
-from . import ext_diaria, ext_ocultos, ext_salas, ext_salud
+from . import ext_diaria, ext_fin_de_anio, ext_ocultos, ext_salas, ext_salud
 from .ext_base import LIMA, codigo_dep, departamentos, desde_iso
 from .ext_salud import fechas_se
 
@@ -38,6 +40,8 @@ REFERENCIA = Path(__file__).resolve().parents[3] / "data" / "tablero" / "series-
 DESDE = date(2026, 10, 11)
 #: Los días de una serie diaria: dos meses, para comparar cuatro semanas con las cuatro de antes, o desde el 1 de noviembre si ya pasó más.
 DIAS, UN_ANIO, TEMPORADA = 56, timedelta(days=364), date(2026, 11, 1)
+#: Cuántas semanas de antes de ``desde`` van para el pronóstico: medio año. Con 9 semanas cerradas ningún método se podía probar.
+PREVIAS = 26
 #: Desde cuándo se guardan las semanas: también las de un año antes, que las salas de diarreas y respiratorias sí traen.
 GUARDA = DESDE - UN_ANIO - timedelta(weeks=1)
 #: Días desde que cierra una semana de dengue o leptospirosis hasta que sus casos dejan de subir.
@@ -50,14 +54,15 @@ OBSERVATORIO = "lepto-observatorio"
 DIFIERE = 0.1
 MEDIODIA = 12
 DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE", "camas-uviclin-libres:PE")
+#: Fotos nacionales comparables de una ocupación y de tramos interrumpidos, no casos nuevos.
+#: Se guardan para pronosticar el promedio diario de la semana futura. No cambia el corte de sus KPI.
+FOTOS_PRONOSTICO = ("camas-dengue-uci:PE", "vias:PE")
 #: Los que son parte de un total que también cambia de un día a otro: las camas libres y todas las camas.
 CON_TOTAL = tuple(id_ for id_ in DIARIOS if id_.startswith("camas-"))
 #: Los diarios que se dan por semana, con el promedio de sus días, y cuántos días hacen falta para darlo. De precios basta uno: el
 #: boletín no sale los feriados, y del año pasado se guardó uno por semana.
 PROMEDIOS = {"camas-dengue-ocupadas:PE": 5, "mercado-total:15": 2,
              **{f"precio-{p}:15": 1 for p in ("papa", "cebolla", "limon", "tomate", "zanahoria", "pollo")}}
-#: Qué cuenta la sala diaria → la fila que lo lleva. Las muertes, solo en el país.
-_FAMILIAS = {"casos": "-se", "hospital": "-hospital-se", "muertes": "-muertes"}
 
 
 @lru_cache(maxsize=1)
@@ -100,16 +105,17 @@ class _Leida(NamedTuple):
 
 def _de_diarias(estado: dict) -> Iterator[_Leida]:
     for enfermedad in ext_diaria.ENFERMEDADES:
-        guardada = estado.get(f"cdc-diaria-{enfermedad}")
-        if not guardada:
-            continue
-        anio = ext_diaria.anio_de(guardada)
-        for que, familia in _FAMILIAS.items():
-            tabla = guardada["tablas"][que]
-            lugares = {"PE": [sum(c) for c in zip(*tabla.values())], **(tabla if que != "muertes" else {})}
-            yield _Leida(guardada["corte"], f"{enfermedad}{familia}", [
-                (f"{enfermedad}{familia}:{codigo}", {_domingo(anio, s).isoformat(): n for s, n in enumerate(valores, 1) if s <= _cuantas(anio)})
-                for codigo, valores in lugares.items()])
+        if guardada := estado.get(f"cdc-diaria-{enfermedad}"):
+            no_se_sabe = guardada.get("no_se_sabe") or {}  # sus ceros no se anotan
+            yield from (_de_tabla(guardada, que, f"{enfermedad}{familia}") for que, familia in ext_fin_de_anio.FAMILIAS.items() if que not in no_se_sabe)
+
+
+def _de_tabla(guardada: dict, que: str, familia: str) -> _Leida:
+    anio, tabla = ext_diaria.anio_de(guardada), guardada["tablas"][que]
+    lugares = {"PE": [sum(c) for c in zip(*tabla.values())], **(tabla if que != "muertes" else {})}
+    return _Leida(guardada["corte"], familia, [
+        (f"{familia}:{codigo}", {_domingo(anio, s).isoformat(): n for s, n in enumerate(valores, 1) if s <= _cuantas(anio)})
+        for codigo, valores in lugares.items()])
 
 
 def _cuantas(anio: int) -> int:
@@ -188,7 +194,7 @@ def _de_salas(estado: dict) -> Iterator[tuple[str, dict[str, int]]]:
 
 
 def _del_dia(i: dict) -> bool:
-    return (i["id"] in DIARIOS or i["id"] in PROMEDIOS) and i["estado"] == "vigente" and i["valor"] is not None
+    return (i["id"] in DIARIOS + FOTOS_PRONOSTICO or i["id"] in PROMEDIOS) and i["estado"] == "vigente" and i["valor"] is not None
 
 
 def _poda(dias: dict[str, dict], ahora: datetime) -> dict[str, dict]:
@@ -213,6 +219,9 @@ def _anota_semanas(memoria: dict, lecturas: Iterable[tuple[str, dict]]) -> None:
 def anota(estado: dict, indicadores: list[dict], ahora: datetime) -> dict[str, dict]:
     """Suma a la memoria lo leído en esta corrida. Una semana corregida reemplaza a la de antes."""
     memoria = estado.setdefault("series", {"semanas": {}, "dias": {}})
+    for enfermedad in ext_diaria.ENFERMEDADES:
+        if guardada := estado.get(f"cdc-diaria-{enfermedad}"):
+            ext_fin_de_anio.siembra(memoria, enfermedad, ext_diaria.anio_de(guardada))
     _anota_leidas(memoria, [*_de_diarias(estado), *_de_la_semanal(estado)])
     otra = _del_observatorio(estado)
     _anota_leidas(memoria, [otra] if otra and _cuadra(otra, memoria) else [])
@@ -276,6 +285,17 @@ def _desde(ultima: date) -> list[date]:
     return [DESDE + timedelta(weeks=n) for n in range((ultima - DESDE).days // 7 + 1)]
 
 
+def _con_previos(serie: Optional[dict], de) -> Optional[dict]:
+    """Con lo de antes de ``desde``: ``de(domingo)`` da el valor de esa semana. Solo las seguidas
+    hasta ``desde``: el pronóstico no cruza un hueco, y lo de antes de uno pesaría sin que nadie lo lea."""
+    if not serie:
+        return serie
+    antes = [de(date.fromisoformat(serie["desde"]) - timedelta(weeks=n)) for n in range(PREVIAS, 0, -1)]
+    if None in antes:
+        antes = antes[len(antes) - antes[::-1].index(None):]
+    return {**serie, "previos": antes} if antes else serie
+
+
 def _con_perdidas(serie: Optional[dict], perdidas: set[date]) -> Optional[dict]:
     """Con el nombre de las que nadie va a completar: la pantalla suma las demás y dice cuáles faltan."""
     return {**serie, "perdidas": sorted(s.isoformat() for s in perdidas)} if serie and perdidas else serie
@@ -292,6 +312,8 @@ def semanal(id_: str, vistas: dict, hasta: date, cortes: Optional[dict[str, dict
     todas, perdidas = {**antes, **vistas}, _perdidas(id_, semanas, hasta, cortes)
     valores = [None if s in perdidas else todas.get(s.isoformat()) for s in semanas]
     serie = _serie(DESDE, 7, valores, _incompletas(id_, semanas, hasta, cortes), [todas.get((s - UN_ANIO).isoformat()) for s in semanas])
+    if id_.endswith(":PE"):  # por departamento no se pronostica, y serían 25 veces más números
+        serie = _con_previos(serie, lambda s: todas.get(s.isoformat()))
     return _con_perdidas(serie, perdidas)
 
 
@@ -323,7 +345,8 @@ def promedios(id_: str, dias: dict, hoy: date) -> Optional[dict]:
     """El promedio de cada semana terminada desde noviembre."""
     desde = DESDE + timedelta(weeks=3)
     semanas = [desde + timedelta(weeks=n) for n in range((hoy - desde).days // 7)]
-    return _serie(desde, 7, [_promedio(id_, dias, s) for s in semanas], 0, [_promedio(id_, dias, s - UN_ANIO) for s in semanas])
+    serie = _serie(desde, 7, [_promedio(id_, dias, s) for s in semanas], 0, [_promedio(id_, dias, s - UN_ANIO) for s in semanas])
+    return _con_previos(serie, lambda s: _promedio(id_, dias, s))
 
 
 def _fechas(indicadores: list[dict]) -> dict[str, Optional[str]]:
@@ -336,7 +359,7 @@ def _de(i: dict, memoria: dict, ahora: datetime, fechas: dict[str, Optional[str]
     id_, hoy = i["id"], ahora.astimezone(LIMA).date()
     if id_ in PROMEDIOS:
         return promedios(id_, memoria["dias"].get(id_, {}), hoy)
-    if id_ in DIARIOS:
+    if id_ in DIARIOS + FOTOS_PRONOSTICO:
         return _con_totales(id_, diaria(id_, memoria["dias"].get(id_, {}), hoy), memoria["dias"].get(_total(id_), {}))
     datos_hasta = i["datosHasta"] or fechas.get(id_.partition(":")[0])
     if id_ not in memoria["semanas"] or not datos_hasta:

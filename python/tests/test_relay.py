@@ -456,7 +456,7 @@ def test_antibot_pages_are_not_saved_and_do_not_count(tmp_path, monkeypatch):
     e = next(e for e in idx["entries"] if e["url"].endswith("aviso-meteorologico"))
     assert e["status"] == 200 and e["class"] == "challenge" and "file" not in e and "antirobots" in e["error"]
     assert not pc.usable(e) and {"url": e["url"], "status": 200, "class": "challenge",
-                                 "error": e["error"]} in pc.heartbeat(idx, "ok")["failures"]
+                                 "error": e["error"], "causa": "sin-diagnostico"} in pc.heartbeat(idx, "ok")["failures"]
     # Los JSON de IDESEP y del CENEPRED se esperan como JSON: una página HTML no sirve.
     idesep = next(e for e in idx["entries"] if e["url"] == pc.IDESEP_FEATURES)
     assert idesep["expect"] == "json" and idesep["class"] == "empty" and "file" not in idesep

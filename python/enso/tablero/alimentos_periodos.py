@@ -7,14 +7,18 @@ escribe es ``tools/alimentos_periodos.py``. Reglas y alternativas: ``docs/tabler
   30 de diciembre de 2026 era el 28; en la del 31, el 30, porque esa mitad ya había reportado el miércoles. Lima al por mayor llega
   casi a diario y lleva su propio día.
 * **Se comparan las mismas variedades.** Si una deja de reportarse, el promedio se movería sin que cambie ningún precio.
+* **En Lima al por mayor cada variedad pesa por lo que llega de ella** (``data/tablero/alimentos-pesos-lima.json``). Con todas iguales, la papa blanca, que
+  es ocho de cada diez toneladas, contaba lo mismo que la huamantanga, y el alza de la papa salía 50 % en vez de 77 %.
 * **Una ciudad sin precio en uno de los dos tramos no entra**, y su último día queda anotado.
 * **Un precio imposible se salta y se cuenta:** uno solo, de hace un año, no puede dejar sin página a los otros 25 alimentos.
 """
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from datetime import date, timedelta
+from pathlib import Path
 from statistics import fmean, median
 from typing import Iterable, NamedTuple, Optional
 
@@ -35,6 +39,16 @@ CARNES = ("Pollo", "Carne de res", "Carne de cerdo", "Carne de oveja")
 ALZA = {"temporada": (30, 20), "semanas4": (30, 20), "semana": (10, 10), "hoy": (10, 10)}
 #: Lo que baja el ingreso a Lima frente al año pasado para ser crítico, y cuántas toneladas al día mueve un alimento que cuenta.
 CAE_LIMA, TONELADAS_AL_DIA = -15, 350
+
+
+#: variedad → toneladas que entraron a Lima en el último año completo antes de la emergencia. Fijo: con los pesos de cada semana, el promedio se movería
+#: porque llega otra mezcla, sin que cambie ningún precio. Lo escribe ``tools/alimentos_periodos.py --pesos``.
+PESOS_DE = NOVIEMBRE.year - 1
+PESOS: dict[str, float] = json.loads((Path(__file__).resolve().parents[3] / "data/tablero/alimentos-pesos-lima.json").read_text(encoding="utf-8"))["toneladas"]
+#: Otro producto aunque esté en el grupo: un kilo seco sale de varios frescos.
+FUERA_EN_LIMA = {"Papa Seca"}
+#: Cambia cuando cambia la cuenta: así el lector rehace lo guardado aunque la fuente no haya traído nada nuevo.
+CUENTA = 2
 
 
 class Tramo(NamedTuple):
@@ -80,7 +94,7 @@ def en_lima(filas: Iterable[list]) -> Precios:
     salen: Precios = defaultdict(lambda: defaultdict(dict))
     for dia, mercado, grupo, variedad, precio in filas:
         for alimento, p in ALIMENTOS.items():
-            if precio is not None and _alimento(grupo, variedad, p) and CREIBLE[0] < float(precio) < CREIBLE[1]:
+            if precio is not None and variedad not in FUERA_EN_LIMA and _alimento(grupo, variedad, p) and CREIBLE[0] < float(precio) < CREIBLE[1]:
                 salen[nombre(alimento), LIMA_MAYOR, "150000"][f"{variedad} ({mercado})"][dia] = float(precio)
     return salen
 
@@ -114,6 +128,7 @@ class Cambio(NamedTuple):
     ahora: float
     antes: float
     dias: tuple[int, int]
+    pesado: bool = False
 
     @property
     def pct(self) -> float:
@@ -124,12 +139,21 @@ def _en(dias: dict[date, float], t: Tramo) -> list[float]:
     return [v for dia, v in dias.items() if t.tiene(dia)]
 
 
-def compara(variedades: dict[str, dict[date, float]], ahora: Tramo, antes: Tramo) -> Optional[Cambio]:
+def pesos_de(variedades: Iterable[str]) -> Optional[list[float]]:
+    """Las toneladas de cada «variedad (mercado)», repartidas por igual si se vende en varios mercados; ``None`` si no se sabe de ninguna. Una sin
+    toneladas junto a otras que sí tienen pesa cero."""
+    suyas = [v.rsplit(" (", 1)[0] for v in variedades]
+    pesan = [PESOS.get(v, 0) / suyas.count(v) for v in suyas]
+    return pesan if any(pesan) else None
+
+
+def compara(variedades: dict[str, dict[date, float]], ahora: Tramo, antes: Tramo, por_toneladas: bool = False) -> Optional[Cambio]:
     """El promedio de las variedades que tienen precio en los dos tramos; ``None`` si ninguna."""
-    pares = [(a, b) for dias in variedades.values() if (a := _en(dias, ahora)) and (b := _en(dias, antes))]
+    pares = {v: (a, b) for v, dias in variedades.items() if (a := _en(dias, ahora)) and (b := _en(dias, antes))}
     if not pares:
         return None
-    return Cambio(fmean(fmean(a) for a, _ in pares), fmean(fmean(b) for _, b in pares), (max(len(a) for a, _ in pares), max(len(b) for _, b in pares)))
+    pesan, (van, venian) = pesos_de(pares) if por_toneladas else None, zip(*pares.values())
+    return Cambio(fmean(map(fmean, van), pesan), fmean(map(fmean, venian), pesan), (max(map(len, van)), max(map(len, venian))), pesan is not None)
 
 
 #: Un precio de hace más de esto no es «hoy», aunque sea el último que dio esa ciudad.
@@ -149,11 +173,11 @@ def cambios(p: Precios, periodo: str, nivel: str, dia: date) -> dict[tuple[str, 
     """(alimento, ciudad) → su cambio en el periodo y el de un año, que compara los mismos días de la semana."""
     salen = {}
     for (alimento, suyo, lugar), variedades in p.items():
-        if suyo == nivel and (t := _tramos_de(periodo, variedades, dia)) and (c := compara(variedades, *t)):
+        if suyo == nivel and (t := _tramos_de(periodo, variedades, dia)) and (c := compara(variedades, *t, por_toneladas=nivel == LIMA_MAYOR)):
             un_ano = t[0].antes(UN_ANO)
             # 364 días es el mismo día de la semana. Promediar los tres de al lado mezcla un domingo con un martes
             # (el 30-12-2026, la papa de Puno salía 56 % y no 65 %). Si ese día no está, no hay cifra: no se inventa.
-            salen[alimento, lugar] = c, compara(variedades, t[0], un_ano)
+            salen[alimento, lugar] = c, compara(variedades, t[0], un_ano, por_toneladas=nivel == LIMA_MAYOR)
     return salen
 
 
@@ -216,6 +240,32 @@ def toneladas(filas: Iterable[list]) -> dict[str, dict[date, float]]:
     return salen
 
 
+#: Con menos de esta parte de lo que entra de un alimento, el atraso de un mercado no cambia la cuenta.
+PESA = 0.1
+
+
+def ultimo_reporte(filas: Iterable[list], hasta: date) -> dict[str, date]:
+    """alimento → el último día en que ya habían reportado todos los mercados por donde entra, sin contar los de menos de ``PESA`` ni los que dejaron de
+    reportar. Cada mercado se atrasa por su cuenta: el 30 de diciembre de 2026 el de
+    productores todavía no había mandado nada, y el arroz, el aceite y los huevos salían con 0 toneladas y −100 %. Que un mercado no reporte no es
+    que no haya entrado nada."""
+    dia_de: dict[str, date] = {}
+    entra: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for dia, mercado, grupo, t in filas:
+        if t is None:
+            continue
+        dia_de[mercado] = max(dia_de.get(mercado, date.min), dia)
+        if grupo in GRUPOS and dia > hasta - 4 * SEMANA:
+            entra[GRUPOS[grupo]][mercado] += float(t)
+    return {a: _todos_reportaron(m, dia_de) for a, m in entra.items()}
+
+
+def _todos_reportaron(entra: dict[str, float], dia_de: dict[str, date]) -> date:
+    """El día del mercado más atrasado. Uno que lleva una semana menos que el principal dejó de reportar, y no detiene a los otros."""
+    principal, todo = dia_de[max(entra, key=lambda x: (entra[x], x))], sum(entra.values())
+    return min([principal, *(dia_de[m] for m, t in entra.items() if t >= PESA * todo and principal - dia_de[m] < SEMANA)])
+
+
 def _tramos_lima(periodo: str, dia: date) -> tuple[Tramo, Tramo]:
     """Lo de un día se compara con el mismo día de la semana anterior: los domingos entra menos que los martes."""
     if periodo == "hoy":
@@ -231,13 +281,19 @@ def _contra(ahora: float, antes: float) -> Optional[float]:
     return _r(100 * (ahora / antes - 1)) if antes else None
 
 
-def a_lima(t: dict[str, dict[date, float]], periodo: str, dia: date) -> dict[str, dict]:
-    ahora, antes = _tramos_lima(periodo, dia)
+def a_lima(t: dict[str, dict[date, float]], periodo: str, dia: date, reporta: dict[str, date]) -> dict[str, dict]:
+    """Cada alimento, hasta el último día en que reportó su mercado; si es anterior a ``dia``, lo dice. Con una semana de atraso no entra."""
     salen = {}
     for alimento, dias in sorted(t.items()):
-        va = _suma(dias, ahora)
-        salen[alimento] = {"toneladas": round(va), "cambio": _contra(va, _suma(dias, antes)), "anual": _contra(va, _suma(dias, ahora.antes(UN_ANO)))}
+        suyo = min(dia, reporta.get(alimento, date.min))
+        if dia - suyo < SEMANA:
+            salen[alimento] = {**_entra(dias, *_tramos_lima(periodo, suyo)), **({"hasta": suyo.isoformat()} if suyo < dia else {})}
     return salen
+
+
+def _entra(dias: dict[date, float], ahora: Tramo, antes: Tramo) -> dict:
+    va, venia = _suma(dias, ahora), _suma(dias, antes)
+    return {"toneladas": round(va), "antes": round(venia), "cambio": _contra(va, venia), "anual": _contra(va, _suma(dias, ahora.antes(UN_ANO)))}
 
 
 # --- Las variaciones críticas ------------------------------------------------------------------------------------------------
@@ -314,8 +370,8 @@ def _del_medio(ciudades: list[dict], t: Tramo) -> Optional[float]:
 
 
 def _de_lima(c: dict) -> dict[str, dict]:
-    """El precio al por mayor en Lima, que llega casi a diario."""
-    return {alimento: {"precio": _r(x.ahora), "cambio": _r(x.pct), "antes": _r(x.antes), "anual": _r(a.pct) if a else None} for (alimento, _), (x, a) in sorted(c.items())}
+    """El precio al por mayor en Lima, que llega casi a diario. ``pesos`` es el año de las toneladas; sin él, todas sus variedades cuentan igual."""
+    return {alimento: {"precio": _r(x.ahora), "cambio": _r(x.pct), "antes": _r(x.antes), "anual": _r(a.pct) if a else None, **({"pesos": PESOS_DE} if x.pesado else {})} for (alimento, _), (x, a) in sorted(c.items())}
 
 
 def salta_en_lima(mayor: dict[str, dict], periodo: str) -> list[dict]:
@@ -329,16 +385,17 @@ def ultimo_dia(p: Precios) -> date:
 
 
 class Dias(NamedTuple):
-    """Hasta qué día llega cada cosa: las ciudades, Lima al por mayor y lo que entra a Lima."""
+    """Hasta qué día llega cada cosa: las ciudades, Lima al por mayor y lo que entra a Lima, en general y por alimento."""
 
     ciudades: date
     mayor: date
     lima: date
+    reporta: dict[str, date]
 
 
 def periodo(p: Precios, t: dict, cual: str, son: Dias) -> dict:
-    dia, _, dia_lima = son
-    consumidor, mayorista, lima = cambios(p, cual, MINORISTA, dia), cambios(p, cual, MAYORISTA, dia), a_lima(t, cual, dia_lima)
+    dia, _, dia_lima, reporta = son
+    consumidor, mayorista, lima = cambios(p, cual, MINORISTA, dia), cambios(p, cual, MAYORISTA, dia), a_lima(t, cual, dia_lima, reporta)
     mayor, tl = _de_lima(cambios(p, cual, LIMA_MAYOR, son.mayor)), _tramos_lima(cual, dia_lima)
     cae = None if cual == "hoy" else cae_lima(lima, SEMANA.days)  # un solo día engaña: el limón pasó de 1190 t a 170 en dos días
     dias = {} if cual == "hoy" else _escrito(tramos(dia)[cual])
@@ -359,8 +416,10 @@ def documento(filas_ciudades: Iterable[list], filas_mayor: Iterable[list], filas
     """El último día de Lima es el anterior al de la lectura: lo de hoy todavía llega a medias."""
     p, imposibles = precios(filas_ciudades)
     lima = en_lima(filas_mayor)
-    t = toneladas(x for x in filas_lima if x[0] < extraido)
-    son = Dias(dia_de_referencia(p), ultimo_dia(lima), max(d for dias in t.values() for d in dias))
+    cerradas = [x for x in filas_lima if x[0] < extraido]
+    t = toneladas(cerradas)
+    llega = max(d for dias in t.values() for d in dias)
+    son = Dias(dia_de_referencia(p), ultimo_dia(lima), llega, ultimo_reporte(cerradas, llega))
     dia, juntos = son.ciudades, {**p, **lima}
     return {"schema": ESQUEMA, "extraido": extraido.isoformat(), "datosHasta": dia.isoformat(), "mayorHasta": son.mayor.isoformat(), "limaHasta": son.lima.isoformat(), "saltados": len(imposibles),
             "hasta": ultimos_dias(p), "semanas": semanas(p, dia), "periodos": {cual: periodo(juntos, t, cual, son) for cual in ("temporada", "semanas4", "semana", "hoy")}}

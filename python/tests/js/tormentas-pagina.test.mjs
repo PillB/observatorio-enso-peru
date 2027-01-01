@@ -74,7 +74,7 @@ describe('vigencia', () => {
     assert.equal(vigencia(d, A('20:45')).clase, 'normal');
     assert.equal(vigencia(d, A('20:46')).clase, 'demora');
     assert.deepEqual([vigencia(d, A('21:30') - 1000).vale, vigencia(d, A('21:30')).vale], [true, false]);
-    assert.match(vigencia(d, A('21:30')).texto, /Sin datos desde las 15:00 del jue 24\. No se sabe si hay tormentas/);
+    assert.match(vigencia(d, A('21:30')).texto, /Sin datos desde las 15:00 del jue 24\. Mire los avisos/);
   });
 
   it('si la hora en que vence no se puede leer, no vale: no se sabe hasta cuándo servía', () => {
@@ -84,7 +84,7 @@ describe('vigencia', () => {
   it('sin documento no dice que no hay tormentas', () => {
     const v = vigencia(null, A('20:00'));
     assert.equal(v.vale, false);
-    assert.match(v.texto, /No se sabe si hay tormentas/);
+    assert.match(v.texto, /^Sin pronóstico por ahora/);
   });
 
   it('con el reloj del equipo atrasado no se llama «ahora» a otra hora', () => {
@@ -219,14 +219,14 @@ describe('resumen y tarjeta', () => {
     assert.deepEqual([costa, peru].map((x) => x.split('100 de cada 100').length - 1), [1, 2]);
   });
 
-  it('donde el examen salió peor se publica el examen y se dice qué daba la otra prueba', () => {
+  it('donde el examen salió peor sale el examen, con sus días, y qué daba la otra prueba', () => {
     const filas = (vistasPct) => [{ desdePct: 20, empiezan: 8, diasConLluvia: 4, vistasPct, vistasRango: [0, 60], falsasPct: 77, tiempoAvisadoPct: 1 }];
     const con = (costa) => ({ evento: { mmH: 10, radioKm: 10 }, ventanas: doc().ventanas, comprobacion: null,
       modelo: { dias: 108, diasExamen: 26, fiabilidad: [], conTiempo: { costa: filas(costa), peru: filas(59) }, validacion: { costa: filas(70), peru: filas(59) } } });
     const peor = String(aciertos(con(37.5), 20));
-    assert.match(peor, /En la costa se publica el examen, hecho en 26 días .* con 20 % se anunciaban 7 de cada 10 lluvias fuertes en la costa\./);
+    assert.match(peor, /En la costa la cifra sale de 26 días aparte\. .* con 20 % se anunciaban 7 de cada 10 lluvias fuertes en la costa\./);
     assert.match(peor, /4 de cada 10/);
-    assert.doesNotMatch(String(aciertos(con(70), 20)), /examen/);
+    assert.doesNotMatch(String(aciertos(con(70), 20)), /días aparte/);
   });
 
   it('dibuja lo dicho contra lo ocurrido: arriba es más, y un tramo con pocos casos no sale ni en el dibujo ni en la tabla', () => {

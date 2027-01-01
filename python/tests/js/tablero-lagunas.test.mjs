@@ -70,7 +70,8 @@ test('en el mapa, un verde al que le falta otra laguna del departamento queda si
   const muda = { ...GANG, estado: 'atrasado', motivo: 'sin medir' }, seca = { ...VERDES[2], estado: 'sin_dato', valor: null, nivel: null };
   const capa = (...l) => leeCapas(filas(...l)).lagunas;
   assert.equal(capa(LAZO, muda, ...VERDES).deptos.has('10'), false);
-  assert.match(capa(LAZO, muda, ...VERDES).nota, /Hoy falta Gangrajanca \(Huánuco\)\.$/);
+  assert.equal(capa(LAZO, muda, ...VERDES).nota, 'Hoy falta Gangrajanca (Huánuco).');
+  assert.deepEqual([capa(LAZO, GANG, ...VERDES).nota, /no se sabe/.test(capa(LAZO, GANG, ...VERDES).explica)], ['', true]);
   assert.deepEqual(capa(LAZO, GANG, ...VERDES.slice(0, 2), seca).deptos.get('10'), { rango: 1, dice: 'Gangrajanca, amarillo; Carhuacocha, sin dato' });
 });
 

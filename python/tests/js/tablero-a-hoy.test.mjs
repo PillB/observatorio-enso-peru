@@ -28,7 +28,7 @@ test('en grande va todo lo sumado hasta el corte, y la última semana cerrada de
 
 test('el cambio sigue siendo entre semanas completas, aunque la suma llegue hasta hoy', () => {
   const con = dengue([SE(), TOTAL()])[0], sin = dengue([SE()])[0];
-  assert.match(con.velocidad, /en 2 sem al 12 dic$/);
+  assert.match(con.velocidad, /vs\. 2 sem\. antes, al 12 dic$/);
   assert.equal(con.velocidad, sin.velocidad);
   const [a, b] = [dengue([SE(), TOTAL()], 'temporada')[0], dengue([SE()], 'temporada')[0]];
   assert.deepEqual([a.grande, a.acumulado, b.grande, b.acumulado], ['125.296', '1 nov–29 dic; parcial', '125.045', '1 nov–26 dic; parcial']);

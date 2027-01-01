@@ -1,6 +1,7 @@
 // La explicación que sale al pasar el puntero, al enfocar o al tocar algo con ``data-explica="capa:nivel"``. Cumple WCAG 1.4.13: se
 // cierra con Escape, se puede pasar el puntero por encima y no se va sola. Hay una sola en la página.
 import { html } from '../lib/dom.js';
+import { filasDe } from './filas-explica.js';
 import { explica, explicaCifra } from './niveles.js';
 
 const NIVEL = { sd: null, 0: 0, 1: 1, 2: 2, 3: 3 };
@@ -14,7 +15,7 @@ export function textoDe(clave) {
 const sumadas = new Map();
 export const suma = (capa, dice) => sumadas.set(capa, dice);
 
-export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${lineas.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
+export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${filasDe(lineas)}</dl>`;
 
 const SEPARA = 6, CIERRA = 180, TOQUE = 12, POCO = 100;
 /** Dentro de la ventana: debajo de lo que explica, encima o, si es más alta que esos dos sitios, al lado. Si tampoco cabe al lado, en el mayor de los dos, con ``alto``: se corre

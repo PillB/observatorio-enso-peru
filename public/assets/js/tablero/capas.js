@@ -46,7 +46,7 @@ function lluvia(lista) {
   const deptos = new Map(suyos.filter((i) => i.ambito.nivel === 'departamento').map((i) => [i.ambito.codigo, delAviso(i)]));
   const altas = junta(provincias.filter((i) => i.rango >= 2), dep, (i) => i.rango);
   for (const [c, v] of deptos) if (v.rango >= 2 && altas.has(c)) v.dice = `${n(altas.get(c).cuantos, 'provincia', 'provincias')} en naranja o rojo`;
-  return { deptos, finos: new Map([...provincias, ...distritos].map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'provincia', de: suyos, nota: 'Son los avisos con número del SENAMHI. Su pronóstico de lluvia de 24 horas va aparte, en el Boletín.' };
+  return { deptos, finos: new Map([...provincias, ...distritos].map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'provincia', de: suyos, explica: 'Son los avisos con número del SENAMHI. Su pronóstico de lluvia de 24 horas va aparte, en el Boletín.', nota: '' };
 }
 
 /** Los ríos se miden por estación, y una estación no trae su distrito: el mapa llega al departamento y el detalle, a la estación. */
@@ -75,8 +75,7 @@ function lagunas(lista) {
     const suyas = todas.filter((i) => deptoDe(i.ambito) === c).sort((a, b) => vivo(b) - vivo(a) || b.rango - a.rango);
     if (suyas[0].rango || suyas.every(vivo)) deptos.set(c, { rango: suyas[0].rango, dice: suyas.map((i) => `${LAGUNA(i)}, ${COLOR_LAGUNA(i)}`).join('; ') });
   }
-  const nota = 'Solo hay estación en cinco lagunas: donde no hay color, no se sabe.';
-  return { deptos, finos: new Map(), corte: 'departamento', de: vivas, nota: faltan.length ? `${nota} Hoy falta ${faltan.map((i) => i.ambito.nombre).join(', ')}.` : nota };
+  return { deptos, finos: new Map(), corte: 'departamento', de: vivas, explica: 'Solo hay estación en cinco lagunas: donde no hay color, no se sabe.', nota: faltan.length ? `Hoy falta ${faltan.map((i) => i.ambito.nombre).join(', ')}.` : '' };
 }
 
 /** Un departamento del que no llegó ningún hecho suelto. El reporte de vías cuenta ahí las que llevan más de una semana con el paso
@@ -132,7 +131,7 @@ const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
 function medicinas(lista) {
   const notas = eventosDe(lista, 'medicina-falta'), cuenta = lista.filter((i) => i.familia === 'medicinas' && vivo(i));
   const deptos = new Map([...junta(notas, dep, () => 0)].map(([c, v]) => [c, { tramo: 3, valor: v.cuantos, dice: n(v.cuantos, 'nota', 'notas') }]));
-  return { deptos, finos: new Map(), corte: 'departamento', de: cuenta.length ? cuenta : notas, nota: 'La trama no es «sin faltantes»: la Contraloría no visitó todo.' };
+  return { deptos, finos: new Map(), corte: 'departamento', de: cuenta.length ? cuenta : notas, nota: 'Con trama: sin notas de la Contraloría.' };
 }
 
 /** Un conteo por departamento, sin dividir: para fallecidos, cada uno cuenta. */

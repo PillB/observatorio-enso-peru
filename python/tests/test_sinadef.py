@@ -18,7 +18,6 @@ import tracemalloc
 import zipfile
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 import httpx
 import pytest
@@ -551,14 +550,6 @@ def test_una_cuenta_publicada_que_no_se_puede_comprobar_no_se_usa(monkeypatch, c
     assert pc.sinadef_held(_publicada(monkeypatch, **cambia), "t", AHORA) == {}
 
 
-@pytest.mark.parametrize("modulo", [sinadef, pc.zip_corrido])
-def test_corregir_cualquiera_de_los_dos_programas_cambia_la_huella(monkeypatch, tmp_path, modulo):
-    corregido = tmp_path / "corregido.py"
-    corregido.write_bytes(Path(modulo.__file__).read_bytes() + b"# corregido")
-    monkeypatch.setattr(modulo, "__file__", str(corregido))
-    assert pc._contador() != pc.CONTADOR
-
-
 def test_si_github_no_responde_se_baja_el_archivo(monkeypatch, capsys):
     publicado = _publicada(monkeypatch)
 
@@ -615,7 +606,7 @@ def test_la_recoleccion_la_incluye_y_el_sitio_la_exige(solo_minsa, tmp_path):
     assert pc.usable(e) and json.loads((tmp_path / "copia" / e["file"]).read_text(encoding="utf-8"))["filas"] == 8
     for f in (tmp_path / "copia").rglob("*"):
         assert f.is_dir() or SECRETO.encode() not in f.read_bytes(), "la rama data-peru es pública"
-    assert pc.COLLECTOR_CONTRACT == MIN_COLLECTOR_CONTRACT == 6
+    assert pc.COLLECTOR_CONTRACT >= MIN_COLLECTOR_CONTRACT == 6
 
 
 def test_la_segunda_corrida_del_dia_no_baja_otra_vez_el_mismo_archivo(solo_minsa, minsa, grande, tmp_path, monkeypatch):

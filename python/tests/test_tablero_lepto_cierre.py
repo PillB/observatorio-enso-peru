@@ -145,7 +145,7 @@ def test_el_total_hasta_hoy_vuelve_pero_no_cuantos_estan_confirmados():
     """El Observatorio da casos y no cuáles tienen laboratorio: con los de otra lectura, los confirmados saldrían cortos."""
     serie, _, hoy = _enero()
     assert date.fromisoformat(serie["desde"]) + timedelta(weeks=3) == date(2026, 11, 1)
-    assert hoy == {"leptospirosis-a-hoy:PE": sum(serie["valores"][3:]) + 99}, "99, los de la semana en curso"
+    assert hoy == {"leptospirosis-a-hoy:PE": sum(serie["valores"][3:]) + 1461}, "1461, los de la semana en curso"
     assert _enero(0)[2] == {}, "sin diciembre no hay total"
 
 

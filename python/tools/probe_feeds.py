@@ -37,10 +37,9 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from enso import feedparse, geo, news  # noqa: E402
+from enso.nombre import UA  # noqa: E402
 from enso.reach import Robots, get_checked  # noqa: E402
 
-UA = ("Mozilla/5.0 (compatible; Observatorio-ENSO-Peru/4.0; feed-probe; "
-      "+https://github.com/PillB/observatorio-enso-peru)")
 CANDIDATES = Path(__file__).resolve().parent / "feed_candidates.json"
 #: Claves que algunos medios dejan en el HTML de sus notas (p. ej. un token de Mapbox en un mapa incrustado). Una
 #: captura que las guarde no se puede subir: la protección de secretos de GitHub rechaza el push del bot.
@@ -82,7 +81,7 @@ class Probe:
         # Como capture_sources: lo que robots.txt no permite no se pide, ni cuando robots.txt no responde (RFC
         # 9309). Los feeds que el registro lee una vez al día pese a su robots.txt (Google Noticias) los pide
         # solo la corrida diaria de observatory.yml en main, nunca este sondeo.
-        self.robots = Robots(self.client, agent="Observatorio-ENSO-Peru")
+        self.robots = Robots(self.client)
 
     def get(self, url: str) -> tuple[int | None, bytes, str, str, str]:
         allowed = self.robots.allowed(url)

@@ -617,7 +617,7 @@ def test_ningun_texto_invita_a_confiarse():
     todo = (doc["aviso"] + " ".join(e["texto"] for e in doc["estaciones"])).lower()
     prohibido = ("falsa alarma", "seguro por debajo", "sin peligro", "no hay peligro", "ignorar", "nivel real", "no se desborda", "..", "  ")
     assert [p for p in prohibido if p in todo] == []
-    assert all("no prueba que no se desborde" in e["texto"] for e in doc["estaciones"] if e["desbordeDesde"] is None)
+    assert all("No hay un desborde confirmado cerca de esta estación" in e["texto"] for e in doc["estaciones"] if e["desbordeDesde"] is None)
 
 
 def test_los_numeros_se_escriben_con_coma_decimal():

@@ -22,12 +22,12 @@ export const diaDe = (iso) => diaSemana(diaLima(ms(iso)));
 
 /** Si el documento sirve ahora y cómo se dice. `clase`: normal, demora, vencido o sin. */
 export function vigencia(doc, ahora) {
-  if (!doc) return { vale: false, clase: 'sin', texto: `Esta página todavía no da pronósticos: el programa que los calcula no ha enviado ninguno. No se sabe si hay tormentas. ${OFICIAL}` };
+  if (!doc) return { vale: false, clase: 'sin', texto: `Sin pronóstico por ahora. ${OFICIAL}` };
   const hora = `${reloj(doc.imagen.hora)} del ${diaDe(doc.imagen.hora)}`, edad = Math.floor((ahora - ms(doc.imagen.hora)) / MINUTO);
   if (ahora < ms(doc.generadoEn) - RELOJ_CORRIDO * MINUTO) {
     return { vale: false, clase: 'sin', texto: `La hora de este equipo está atrasada: el cálculo es de las ${reloj(doc.generadoEn)} del ${diaDe(doc.generadoEn)}, hora de Lima. Corríjala para ver la proyección.` };
   }
-  if (!(ahora < ms(doc.venceEn))) return { vale: false, clase: 'vencido', texto: `Sin datos desde las ${hora}. No se sabe si hay tormentas ahora: el cálculo corre en una sola computadora, que puede estar apagada. ${OFICIAL}` };
+  if (!(ahora < ms(doc.venceEn))) return { vale: false, clase: 'vencido', texto: `Sin datos desde las ${hora}. ${OFICIAL}` };
   if (edad > EDAD_NORMAL) return { vale: true, clase: 'demora', texto: `La última imagen es de las ${hora}, hace ${edad} minutos: más vieja de lo normal.` };
   return { vale: true, clase: 'normal', texto: `Imagen de satélite de las ${hora}, hace ${Math.max(0, edad)} minutos.` };
 }

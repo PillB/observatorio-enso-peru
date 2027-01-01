@@ -24,8 +24,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_a_hoy, ext_abasto, ext_acumulado, ext_agua_notas, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
-               ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
+from . import (ext_a_hoy, ext_abasto, ext_acumulado, ext_agua_notas, ext_alimentos, ext_altos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_essalud, ext_inei,
+               ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_respaldo, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
@@ -46,7 +46,7 @@ MAX_MOTIVO = 400
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_senamhi.LECTORES, *ext_pechp.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
     *ext_midagri.LECTORES, *ext_precios.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
-    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_alimentos.LECTORES, *ext_inundado.LECTORES, *ext_agua_notas.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
+    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_alimentos.LECTORES, *ext_inundado.LECTORES, *ext_agua_notas.LECTORES, *ext_essalud.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("agua-nota", "corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "emergencia-anunciada", "medicina-falta", "ayuda-alimento", "declaracion", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
@@ -152,6 +152,15 @@ def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
         return [_evento("serie", "tablero-lector-roto", f"la historia no se pudo armar [{type(exc).__name__}: {str(exc)[:120]}]")]
 
 
+def _con_altos(ctx: Contexto, filas: list[dict]) -> list[dict]:
+    """Anota qué lugares están altos hoy y cuántos lo estuvieron en cada periodo. Si falla, el documento sale con lo de hoy."""
+    try:
+        ext_altos.agrega(ctx.estado, filas, ctx.ahora)
+        return []
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("altos", "tablero-lector-roto", f"no se anotó qué ríos y quebradas están altos hoy [{type(exc).__name__}: {str(exc)[:120]}]")]
+
+
 def _lee_acumulados(ctx: Contexto) -> list[dict]:
     """Cuántos hechos distintos hubo cada día. También es un agregado: lo que falte no quita la cifra de hoy."""
     try:
@@ -195,7 +204,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     filas = ext_ocultos.protege(_sin_huecos_repetidos(filas))
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
-    eventos += _con_historia(ctx, filas)
+    eventos += _con_historia(ctx, filas) + _con_altos(ctx, filas)
     ext_acumulado.agrega(ctx.estado, filas, ctx.ahora.astimezone(LIMA).date())
     eventos += [] if lectores else _con_abasto(ctx, filas)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
@@ -204,8 +213,8 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
 
 
 def _sin_vacios(filas: list[dict]) -> list[dict]:
-    """Las filas como van en ``tablero-externo/2``: sin los campos que serían ``null``. ``valor`` y ``datosHasta`` se escriben siempre: que falte un dato se dice."""
-    return [{k: v for k, v in i.items() if v is not None or k not in ext_publico.VACIOS} for i in filas]
+    """Las filas como van en ``tablero-externo/2``: sin los campos que serían ``null`` ni el nombre de cada escala. ``valor`` y ``datosHasta`` se escriben siempre: que falte un dato se dice."""
+    return [{k: v for k, v in ext_publico.sin_escala(i).items() if v is not None or k not in ext_publico.VACIOS} for i in filas]
 
 
 def _pesa(doc) -> int:
@@ -333,14 +342,20 @@ def _pedidor(fixtures: Optional[Path]):
     return pedir_en_vivo(fetcher, DIALOGOS)
 
 
+def _de_la_memoria(avisos: list[tuple[str, str]]) -> list[dict]:
+    return [_evento("memoria", codigo, dicho, "error" if codigo == ext_respaldo.PERDIDA else "warning") for codigo, dicho in avisos]
+
+
 def corre(a: argparse.Namespace) -> int:
     ahora, corte = _horas(a)
     ctx = Contexto(ahora, _pedidor(a.fixtures), _estado(a))
     reloj = time.monotonic()
+    de_memoria = ext_respaldo.repone(ctx) if a.estado and not a.fixtures else []
     doc, eventos = documento(ctx, corte)
+    eventos += _de_la_memoria(de_memoria)
     doc["demo"] = a.modo == "demo"
     recorta(doc, eventos)
-    atrasos = ext_ritmo.por_avisar(ctx, doc["fuentes"], ctx.atrasos)  # anota en la memoria: va antes de guardarla
+    atrasos = ext_ritmo.por_avisar(ctx, doc["fuentes"], ctx.atrasos) + ext_respaldo.atraso(ctx.estado, de_memoria)  # anota en la memoria: va antes de guardarla
     escribe(a.out, doc)
     if a.estado:
         escribe(a.estado, ctx.estado)

@@ -55,11 +55,17 @@ test('cada número de la lista se ve en la tarjeta de su tema, también si su fu
 test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde noviembre y cuántos murieron', () => {
   const sale = seVe(tarjeta(temasDe(...DIA)[0], AHORA));
   for (const x of temasDe(...DIA)[0].numeros) {
-    assert.match(x.velocidad, /^subió 50 % en 2 sem al 19 dic$/, x.id);
+    assert.match(x.velocidad, /^subió 50 % vs\. 2 sem\. antes, al 19 dic$/, x.id);
     assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], x.id);
-    assert.ok(sale.includes(x.velocidad.replace('subió ', '+')) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
+    assert.ok(sale.replaceAll(' , al', ', al').includes(x.velocidad.replace('subió ', '+')) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
   }
   assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 4);
+});
+
+test('el cambio de la semana dice contra qué se compara, y no sale dos veces en una enfermedad que eligió la persona', () => {
+  const x = { ...temasDe(...DIA)[0].numeros[0], enSemana: '', extra: 'del 13 al 19 dic; subió 8 % (vs semana anterior)', velocidad: '', cambio: { delta: 8, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } };
+  const veces = (mas) => seVe(tarjeta({ ...temasDe(...DIA)[0], numeros: [{ ...x, ...mas }], despues: [] }, AHORA)).replaceAll('\u00a0', ' ').match(/8 % ?\(?vs semana anterior/g)?.length;
+  assert.deepEqual([veces({}), veces({ personalizado: true })], [1, 1]);
 });
 
 test('la afectación va junto a los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {
@@ -78,7 +84,7 @@ test('los semáforos van sin palabra a la vista, cada uno con su lectura para qu
     assert.doesNotMatch(seVe(h).replace(/\d+ en (rojo|naranja)/g, ''), /\b(Rojo|Ámbar|Verde|Naranja)\b|Ya ocurre|Pronóstico/, t.id);
     for (const [, dice] of h.matchAll(/class="tb-luz[^"]*">.*?<span class="visually-hidden">(.*?)<\/span>/g)) assert.match(dice, /Rojo|rojo|Naranja|Ámbar|Amarillo|Verde|Sin color/);
   }
-  assert.match(seVe(claveSemaforo(temasDe(...DIA))), /aviso oficial.*propuesta del equipo/);
+  assert.match(seVe(claveSemaforo(temasDe(...DIA))), /aviso oficial.*criterio del equipo/);
 });
 
 test('lo que todavía no pasa dice «Proy.», y al tocarlo, quién lo proyecta', () => {

@@ -27,7 +27,7 @@ from .pro_red import FuenteError, cliente_http, pide
 DEMORA = timedelta(hours=10)
 MAXIMO = timedelta(hours=48)
 LICENCIA = "CC-BY-4.0, ECMWF"
-SIN_CORREGIR = "La probabilidad de más de 20 mm va sin corregir: el modelo suele dar de más"
+SIN_CORREGIR = "La probabilidad de más de 20 mm va como la da el modelo"
 
 
 def iso(t: datetime) -> str:

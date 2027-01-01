@@ -42,12 +42,12 @@ const CABEN = 6;
 /** Quién lo dice y de qué corrida. Cuánto acertó va solo si ya se midió. */
 function origen(capa, doc, ahora) {
   const c = capa.fuente && corridaDe(doc, capa.fuente, ahora);
-  return [capa.quien, c && `corrida: ${cuando(c.corrida, ahora)}`, capa.tarde.startsWith('modelo del') ? '' : capa.tarde, capa.id === 'lluvia-viene' && comprobado(doc) && 'ya se comparó con lo que llovió'].filter(Boolean).join(', ');
+  return [capa.quien, c && `calculado: ${cuando(c.corrida, ahora)}`, capa.tarde.startsWith('modelo del') ? '' : capa.tarde, capa.id === 'lluvia-viene' && comprobado(doc) && 'ya se comparó con lo que llovió'].filter(Boolean).join(', ');
 }
 export function mapaPrevisto(capa, { pais, falla }, doc, ahora, caben = CABEN) {
   const dibujo = capa.falta ? html`<p class="tb-vacio">Sin dato: no llegó este pronóstico.</p>` : pais ? mapaPais(capa, pais) : html`<p class="tb-vacio" role="status">${falla ? 'El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.' : 'Cargando el mapa…'}</p>`;
   return html`${capas(capa)}${dias(capa)}<div class="tb-mapa-y"><div class="tb-mapa-c"><div class="tb-mapa-caja">${dibujo}</div>
-    <div class="tb-mapa-pie"><span class="tb-nota">${origen(capa, doc, ahora)}</span> <button type="button" class="tb-link" data-verificacion>Qué significa</button>${capa.id === 'lluvia-viene' && !capa.falta ? html` <button type="button" class="tb-link" data-tabla>Las 35 ciudades, día por día</button>` : ''}</div>${leyenda(capa)}</div>
+    <div class="tb-mapa-pie"><span class="tb-nota">${origen(capa, doc, ahora)}</span> <button type="button" class="tb-link" data-verificacion>Qué significa</button>${capa.id === 'lluvia-viene' && !capa.falta ? html` <button type="button" class="tb-link" data-tabla>Las 35 ciudades, día por día</button>` : ''}</div>${leyenda(capa)}${capa.falta ? '' : html`<p class="tb-nota tb-que-muestra" data-desde="4">${queEs(capa, doc)}</p>`}</div>
     <div class="tb-mapa-l">${lista(capa, caben)}</div></div>`;
 }
 /** «Deslizamientos» y, si no trae el día elegido, qué días se ven en su lugar. */
@@ -71,7 +71,7 @@ const QUE_ES = {
   'dengue-viene': 'Brote es llegar a 30 casos o más en cuatro semanas donde había menos de 10. La lista completa, con cuánto acertó, está en «Dengue por distrito».',
 };
 const queEs = (capa, doc) => QUE_ES[capa.id === 'lluvia-viene' && corregida(doc) ? 'lluvia-corregida' : capa.id];
-const parte = (capa, doc) => html`<section class="tb-de-capa"><h3>${capa.titulo} <span class="tb-nota">${[capa.quien, capa.tarde].filter(Boolean).join(', ')}</span></h3><p>${queEs(capa, doc)}</p>
+const parte = (capa, doc) => html`<section class="tb-de-capa"><h3>${capa.titulo} <span class="tb-nota">${[capa.quien, capa.tarde].filter(Boolean).join(', ')}</span></h3><p data-desde="3">${queEs(capa, doc)}</p>
   ${capa.falta ? html`<p class="tb-falta">Sin dato: no llegó su pronóstico.</p>` : html`<ul class="tb-deptos">${enOrdenDe(capa).map((x) => html`<li>${marca(capa, x)} <strong>${x.nombre}</strong> <span class="tb-linea">${x.donde || x.dice}</span></li>`)}</ul>`}</section>`;
 /** Un tema: qué se espera, qué significa cada número y en qué departamentos. */
 export function detallePrevisto(t, leido) {

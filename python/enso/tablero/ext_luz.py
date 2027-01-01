@@ -165,7 +165,7 @@ def cortes_de_luz(ctx: Contexto) -> Lectura:
         return Lectura(_sin_cuenta(copia or vieja), hasta, None, copia or vieja, avisos)
     ctx.capas["luz"] = [c for c in todos if _se_lista(c, hasta if copia else ctx.ahora)], hasta, copia
     return Lectura(_cuentas(todos, ctx.ahora, hasta, _copia(avisos, hasta, "de las 24 horas")), hasta, None,
-                   copia or "Las empresas registran con retraso: los de las últimas horas pueden faltar", avisos)
+                   copia or "Las empresas registran con retraso", avisos)
 
 
 def _donde(departamento: str, provincias: set[str]) -> dict:

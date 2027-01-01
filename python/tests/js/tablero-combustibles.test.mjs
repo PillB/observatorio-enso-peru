@@ -54,7 +54,7 @@ test('con diez grifos no hay rango, que sería el precio del más barato; con on
 });
 
 test('dice las dos horas, y se atrasa a las 48 horas de la más vieja', () => {
-  assert.match(texto(vista()), /Son precios, no dicen si hay combustible\. Registros hasta: 29 dic, 22:58\. Archivo leído: 29 dic, 23:22/);
+  assert.match(texto(vista()), /Precios declarados\. Registros hasta: 29 dic, 22:58\. Archivo leído: 29 dic, 23:22/);
   const justo = Date.parse(DOC.registrosHasta) + 48 * H;
   assert.equal(viejo(DOC, justo), false);
   assert.equal(viejo(DOC, justo + 1), true, 'el archivo se leyó hace menos, pero no trae nada nuevo');
@@ -73,7 +73,7 @@ test('sin documento dice «Sin dato», nunca un cero; mientras se lee, que se le
 test('un combustible que nadie registró en el departamento no dice que no haya', () => {
   const h = texto(vista(DOC, { producto: 'gnv', depto: '24' }));
   assert.match(h, /0 provincias de Tumbes/);
-  assert.match(h, /Ningún grifo registró un precio de Gas natural \(GNV\).*No quiere decir que no haya/);
+  assert.match(h, /Ningún grifo registró un precio de Gas natural \(GNV\)/);
 });
 
 test('ningún color de nivel, ni con el precio más alto', () => {
@@ -88,7 +88,7 @@ test('va entre la tabla de emergencias y «Para mirar», también sin emergencia
   assert.ok(lugar[0] >= 0 && lugar[0] < lugar[1] && lugar[1] < lugar[2], String(lugar));
   assert.match(texto(h.slice(h.indexOf('te-fuentes'))), /OSINERGMIN .*Precios que declaran los grifos/);
   const sinMinem = String(pagina('combustible', base, Date.parse(base.generadoEn), { precios: DOC }));
-  assert.match(sinMinem, /todavía no llegó la lectura.*tb-precios"/s, 'que falte el MINEM no esconde los precios');
+  assert.match(sinMinem, /Sin dato: no llegó la lectura.*tb-precios"/s, 'que falte el MINEM no esconde los precios');
   const nada = String(detalleDimension({ id: 'combustible', lista: [], antiguos: [], texto: 'Sin emergencias' }, AHORA, { precios: DOC }));
   assert.ok(nada.indexOf('tb-precios"') > 0 && nada.indexOf('tb-precios"') < nada.indexOf('tb-mirar'));
   assert.doesNotMatch(String(detalleDimension({ id: 'medicinas', lista: [], antiguos: [], texto: 'x' }, AHORA, { precios: DOC })), /tb-precios/);

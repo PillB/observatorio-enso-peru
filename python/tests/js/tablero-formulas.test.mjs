@@ -114,10 +114,15 @@ test('con departamentos sin dato, una cuenta es «al menos» y un porcentaje dic
 
 test('sin fuente no hay cero: «s/d», su motivo y ninguna fecha', () => {
   const x = calcula(F('contar', 'agua-cortes'), filas(PE('agua-cortes', 'agua', { estado: 'sin_dato', motivo: 'no respondió (HTTP 503)' })));
-  assert.deepEqual([x.grande, x.hay, x.extra, x.hora, x.valor], ['s/d', false, 'no respondió (HTTP 503)', null, undefined]);
+  assert.deepEqual([x.grande, x.hay, x.extra, x.hora, x.valor], ['s/d', false, 'no respondió', null, undefined]);
   const largo = 'La fuente explica en un párrafo entero por qué no hay una tabla y dónde se anota.';
   const y = listo(medidaDe('impacto-heridos'), filas(PE('impacto-heridos', 'impacto', { estado: 'sin_dato', motivo: largo })));
   assert.deepEqual([y.extra, y.motivo], ['su fuente no tiene el dato', largo], 'en la tarjeta, corto; al tocarlo, entero');
+});
+
+test('el motivo se lee sin el código del robot, y lo demás que va entre paréntesis se queda', () => {
+  const de = (motivo) => calcula(F('contar', 'agua-cortes'), filas(PE('agua-cortes', 'agua', { estado: 'sin_dato', motivo }))).motivo;
+  assert.deepEqual(['no respondió (HTTP 503)', 'no respondió (omitido: se agotó el tiempo)', 'no se pudo leer la lista en esta corrida', 'se atrasó (último: 3 ene)'].map(de), ['no respondió', 'no respondió', 'no se pudo leer la lista', 'se atrasó (último: 3 ene)']);
 });
 
 test('un aviso viejo no cuenta; un boletín atrasado sí, y lo dice', () => {
@@ -260,11 +265,11 @@ test('la fuente da camas libres: las ocupadas son el resto, y donde no hay camas
 
 // --- Lo que se puede poner, y lo que se quita -------------------------------------------------------------------------------------
 
-test('caben cuatro; los que ya están de siempre no se repiten entre los listos, y los que se quitan se ven al abrir el tema', () => {
+test('caben seis; los que ya están de siempre no se repiten entre los listos, y los que se quitan se ven al abrir el tema', () => {
   const con = filas(PE('vias', 'transporte', { valor: 3 })), temas = cincoTemas(con), tema = temas.find((t) => t.id === 'servicios'), son = opciones(tema, con, []);
   assert.deepEqual(son.filter((x) => x.clase === 'listo' && ['vias', 'agua-cortes'].includes(x.id)), []);
   const listos = son.filter((x) => x.clase === 'listo').map((x) => x.id);
-  assert.equal(idsDe(tema, son, listos.slice(0, 5)).ids.length, 4);
+  assert.equal(idsDe(tema, son, listos.slice(0, 7)).ids.length, 6);
   const suyo = conNumeros(temas, con, { numeros: { servicios: [listos[0]] }, formulas: [] }).find((t) => t.id === 'servicios');
   assert.deepEqual([suyo.numeros.map((x) => x.id), suyo.numeros[0].elegido], [[listos[0]], true]);
   assert.deepEqual(suyo.despues.slice(0, tema.numeros.length).map((x) => x.id), tema.numeros.map((x) => x.id));
@@ -276,7 +281,9 @@ test('un tema ofrece un puesto vacío más, sin repetir los que ya se ven', () =
   const dos = puestos(dibuja({ servicios: ['conflictos', 'vias-crecida'] }));
   assert.equal(dos.length, 3);
   assert.deepEqual([dos[0].includes('vias-crecida'), dos[1].includes('conflictos'), dos[0].includes('conflictos')], [false, false, true]);
-  assert.equal(puestos(dibuja({ servicios: ['conflictos', 'vias-crecida', 'combustible', 'protestas'] })).length, 4, 'con cuatro ya no hay otro');
+  assert.match(dibuja({ servicios: ['conflictos', 'vias-crecida'] }), /data-numero="servicios:2">\s*<option value="" selected>Agregar un número…</, 'el puesto vacío dice para qué es: «Ninguno» no lo decía');
+  const seis = opciones(temas[0], con, []).map((x) => x.id).slice(0, 6);
+  assert.deepEqual([4, 5, 6].map((n) => puestos(dibuja({ servicios: seis.slice(0, n) })).length), [5, 6, 6], 'con cuatro se puede agregar; con seis ya no hay otro puesto');
 });
 
 test('un total diario atrasado no se muestra como el de hoy', () => {
@@ -546,11 +553,11 @@ test('de una cifra que todavía puede subir se sabe que ya pasó el corte, y no 
 test('si lo malo es bajar, el corte es «hasta»', () => {
   const camas = (valor) => gravedadDe('camas-disponibles', null, filas(PE('camas-disponibles', 'salud', { valor })), [{ medida: 'camas-disponibles', estado: 'acordado', porque: 'x', rojo: [[{ mira: 'valor', hasta: 100 }]], ambar: [[{ mira: 'valor', hasta: 500 }]] }]);
   assert.deepEqual([50, 100, 400, 900].map((v) => camas(v).color), ['rojo', 'rojo', 'ambar', 'verde']);
-  assert.deepEqual(camas(50), { color: 'rojo', parcial: false, dice: '50', corte: 'hasta 100', mejora: null, rumbo: null, quien: 'un criterio del equipo', propuesta: false, porque: 'x', ojo: null });
+  assert.deepEqual(camas(50), { color: 'rojo', parcial: false, dice: '50', corte: 'hasta 100', mejora: null, rumbo: null, quien: 'un criterio del equipo', porque: 'x', ojo: null });
 });
 
-test('el color dice cuánto creció, la tasa, qué corte pasó y que es del equipo y provisional', () => {
-  assert.deepEqual(gravedadDe('dengue-se', '20', filas(PAIS([1, 2]), SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', parcial: false, dice: 'subió 100 % en la última semana contra la anterior; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en la última semana contra la anterior y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
+test('el color dice cuánto creció, la tasa, qué corte pasó y que es del equipo', () => {
+  assert.deepEqual(gravedadDe('dengue-se', '20', filas(PAIS([1, 2]), SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', parcial: false, dice: 'subió 100 % en la última semana contra la anterior; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en la última semana contra la anterior y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'un criterio del equipo', porque: 'prueba', ojo: null });
 });
 
 test('se compara la cifra que se ve: 84,96 % se lee 85 % y ya es ámbar; 84,94 % no', () => {
@@ -610,6 +617,7 @@ const QUE_MIDE = {
   'camas-ocupacion': ['camas-disponibles', 'porcentaje', null], 'camas-uci-ocupacion': ['camas-uci-disponibles', 'porcentaje', null], 'camas-uviclin-ocupacion': ['camas-uviclin-libres', 'porcentaje', null],
   'camas-disponibles': ['camas-disponibles', 'conteo', 'promedio'], 'camas-uci-disponibles': ['camas-uci-disponibles', 'conteo', 'promedio'], 'camas-dengue-ocupadas': ['camas-dengue-ocupadas', 'conteo', 'promedio'], ...Object.fromEntries(['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((x) => [`precio-${x}`, [`precio-${x}`, 'precio', 'promedio']])),
   'rio-umbral': ['rio-umbral', 'conteo', null],
+  'caudal-sullana': ['caudal-maximo', 'conteo', null],
 };
 test('cada medida con corte lee la familia, la unidad y la historia que le tocan', () => {
   for (const c of CORTES) { const m = medidaDe(c.medida); assert.deepEqual([c.medida, m.familia, m.tipo, m.serie ?? null], [c.medida, ...(QUE_MIDE[c.medida] || ['falta en la lista de esta prueba'])]); }
@@ -619,9 +627,9 @@ test('cada medida con corte lee la familia, la unidad y la historia que le tocan
 test('con los cortes publicados, estar peor nunca da un color más suave, y los dos extremos no son iguales', () => {
   const PESA = { verde: 0, ambar: 1, rojo: 2 };
   // De lo mejor a lo peor. La ocupación se lee de las camas libres de cada 100.
-  const casos = { 'mercado-total-cambio': ['alimentos', '15', [20, 0, -5, -14, -20, -30, -60]], vias: ['transporte', 'PE', [0, 2, 5, 9, 15, 60]], 'rio-umbral': ['rios', 'PE', [0, 3, 8, 15, 30, 90]], 'camas-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uci-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uviclin-ocupacion': ['salud', 'PE', [90, 60, 30, 10, 0]] };
+  const casos = { 'mercado-total-cambio': ['alimentos', '15', [20, 0, -5, -14, -20, -30, -60]], vias: ['transporte', 'PE', [0, 2, 5, 9, 15, 60]], 'rio-umbral': ['rios', 'PE', [0, 3, 8, 15, 30, 90]], 'caudal-sullana': ['rios', 'PECHP-SULLANA', [0, 1300, 1799, 1800, 2499, 2500, 3386]], 'camas-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uci-ocupacion': ['salud', 'PE', [60, 30, 14, 12, 8, 2, 0]], 'camas-uviclin-ocupacion': ['salud', 'PE', [90, 60, 30, 10, 0]] };
   for (const [medida, [dimension, sitio, valores]] of Object.entries(casos)) {
-    const pesos = valores.map((valor) => PESA[gravedadDe(medida, null, filas(ind(QUE_MIDE[medida][0], sitio, dimension, { valor, denominador: 100 })), CORTES)?.color]);
+    const pesos = valores.map((valor) => PESA[gravedadDe(medida, null, filas(ind(QUE_MIDE[medida][0], sitio, dimension, { valor, denominador: Math.max(100, valor) })), CORTES)?.color]);
     assert.deepEqual(pesos, [...pesos].sort(), `${medida}: ${pesos}`);
     assert.deepEqual([pesos[0], pesos.at(-1)], [0, 2], medida);
   }
@@ -660,7 +668,7 @@ test('un corte mal escrito no pinta, y los que se publican están bien escritos,
   const roto = (mas) => esCorte({ ...CORTE, ...mas });
   assert.ok(roto({}));
   assert.deepEqual([{ medida: 'x' }, { porque: '' }, { rojo: [] , ambar: [] }, { rojo: [[]] }, { rojo: [[{ mira: 'crece-3', desde: 1 }]] }, { rojo: [[{ mira: 'tasa' }]] }, { rojo: [[{ mira: 'tasa', desde: 1, hasta: 2 }]] }, { medida: 'neumonias-se' }].map(roto), Array(8).fill(false));
-  assert.deepEqual([{ minimo: undefined }, { minimo: 'cien' }, { minimo: -5 }, { minimo: NaN }, { estado: 'provisional' }, { estado: 'constructor' }, { rojo: [[{ mira: 'tasa', desde: 1, hasta: null }]] }, { rojo: [null] }, { rojo: [[null]] }, { rojo: ['abc'] }, { rojo: 'abc' }, { ambar: undefined }].map(roto), Array(12).fill(false));
+  assert.deepEqual([{ minimo: undefined }, { minimo: 'cien' }, { minimo: -5 }, { minimo: NaN }, { estado: 'aprobado' }, { estado: 'constructor' }, { rojo: [[{ mira: 'tasa', desde: 1, hasta: null }]] }, { rojo: [null] }, { rojo: [[null]] }, { rojo: ['abc'] }, { rojo: 'abc' }, { ambar: undefined }].map(roto), Array(12).fill(false));
   assert.ok(roto({ minimo: undefined, rojo: [[{ mira: 'tasa', desde: 1 }]], ambar: [] }), 'sin mirar un alza no hace falta el mínimo');
   assert.deepEqual(CORTES.filter((c) => !esCorte(c)).map((c) => c.medida), []);
   assert.equal(new Set(CORTES.map((c) => c.medida)).size, CORTES.length);
@@ -685,7 +693,7 @@ test('el ámbar del país dice cuántos departamentos están en rojo, y la expli
   const con = filas(SEMANAL('PE', [1000, 1300]), deGente('PE', 1e8), SEMANAL('20', [200, 500]), deGente('20', 1e6), SEMANAL('24', [200, 260]), deGente('24', 1e6)), s = semaforoDe({ id: 'dengue', hay: true }, con, SEM);
   assert.deepEqual([s.color, peorAdentro(s), s.en.rojo, s.en.ambar, s.en.nada.length], ['ambar', 1, ['Piura'], ['Tumbes'], 23]);
   assert.deepEqual(lineasDe(s).map(([que]) => que), ['Ámbar en el país', 'Corte para el ámbar', 'En rojo', 'En ámbar', 'Sin color, porque falta un dato']);
-  assert.match(lineasDe(s)[1][1], /propuesta que el equipo todavía no acuerda, no un aviso oficial/);
+  assert.match(lineasDe(s)[1][1], /Es un criterio del equipo, no un aviso oficial\.$/);
   assert.equal(peorAdentro({ ...s, color: 'rojo' }), 0, 'con el país en rojo ya no esconde nada');
 });
 
@@ -710,8 +718,10 @@ test('un rojo del equipo en un número que no se ve se nombra igual, y la clave 
   const dep = { ...x('Dengue', 'verde'), semaforo: { ...x('Dengue', 'verde').semaforo, en: { rojo: ['Piura', 'Tumbes'], ambar: [], nada: [] } } };
   assert.match(sale([x('uno')], [dep]), /En rojo: Dengue, 2 dep\. En rojo: 1 más, solo en algunos dep\. $/, 'quitar un número no puede esconder sus departamentos en rojo');
   const clave = (son) => String(claveSemaforo([{ numeros: son, despues: [] }])).replace(/<[^>]+>/g, '');
-  assert.deepEqual([clave([x('a', 'rojo')]), clave([{ ...x('a', 'rojo'), semaforo: { propuesta: false } }]), clave([x('a')])], [' aviso oficial  propuesta del equipo', ' aviso oficial  criterio del equipo', '']);
-  assert.match(String(detalleSemaforo(x('a', 'rojo'))), /cuidado[^]*el porqué/);
+  assert.deepEqual([clave([x('a', 'rojo')]), clave([x('a')])], [' aviso oficial  criterio del equipo', '']);
+  const ventana = String(detalleSemaforo(x('a', 'rojo')));
+  assert.match(ventana, /cuidado/, 'lo que puede engañar al leer el color se queda');
+  assert.doesNotMatch(ventana, /el porqué/, 'de dónde sale el corte va en docs/tablero/umbrales/semaforo.md');
 });
 
 test('si a todos los departamentos les falta el dato se dice en tres palabras, y de un corte del país no se dice nada de ellos', () => {
@@ -735,7 +745,7 @@ test('los números que solo salen al abrir el tema también llevan color, y uno 
 test('un número sin color dice por qué: le falta un dato o el equipo no tiene corte', () => {
   const con = filas(PE('dengue-se', 'salud', { valor: 9 }), PE('protestas', 'social', { valor: 3 }), PE('agua-cortes', 'agua', { valor: 9 })), temas = conSemaforo(cincoTemas(con), con, SEM), de = (tema, id) => temas.find((t) => t.id === tema).numeros.find((x) => x.id === id);
   assert.deepEqual([de('enfermedades', 'dengue').sinColor, de('servicios', 'agua').sinColor, de('enfermedades', 'leptospirosis').sinColor], ['dato', 'corte', null], 'sin su número no hay nada que explicar');
-  assert.match(String(detalleSemaforo(de('enfermedades', 'dengue'))), /falta un dato[^]*No quiere decir que esté bien/);
+  assert.match(String(detalleSemaforo(de('enfermedades', 'dengue'))), /falta un dato/);
 });
 
 test('el mapa de una fórmula se llama como lo que muestran sus lugares, y no como la cuenta', () => {
@@ -837,16 +847,16 @@ test('que la última semana tenga menos de 5 no impide comparar las semanas comp
 
 test('cuánto creció dice hasta qué día, que no es el de la semana del renglón, y no se afirma un cambio con pocos casos', () => {
   const de = (valores) => { const con = filas(SEMANAL('PE', valores, { serie: { desde: '2026-11-01', dias: 7, valores, incompletos: 1 } })), x = cincoTemas(con)[0].numeros.find((y) => y.id === 'dengue'); return ritmoDe({ ...x, cambio: null }, con, [{ ...CORTE, minimo: 30 }]); };
-  assert.deepEqual(de([100, 100, 100, 100, 200, 200, 50]), { velocidad: 'subió 100 % en 2 sem al 12 dic', acumulado: '1 nov–19 dic; parcial' });
-  assert.equal(de([100, 100, 100, 100, 100, 100, 50]).velocidad, 'sin cambio en 2 sem al 12 dic');
+  assert.deepEqual(de([100, 100, 100, 100, 200, 200, 50]), { velocidad: 'subió 100 % vs. 2 sem. antes, al 12 dic', acumulado: '1 nov–19 dic; parcial' });
+  assert.equal(de([100, 100, 100, 100, 100, 100, 50]).velocidad, 'sin cambio vs. 2 sem. antes, al 12 dic');
   assert.equal(de([10, 10, 10, 10, 20, 20, 50]).velocidad, '', 'antes hubo 20: el semáforo tampoco dice que creció');
 });
 
 test('un cambio que se redondea no parece cruzar un corte que no cruza', () => {
   const corte = [{ medida: 'dengue-se', estado: 'propuesta', porque: 'x', minimo: 100, rojo: [[{ mira: 'crece-2', desde: 25 }]], ambar: [[{ mira: 'crece-2', desde: 10 }]] }];
   const de = (ahora) => { const t = conSemaforo(cincoTemas(filas(SEMANAL('PE', [500, 500, ahora, ahora]))), filas(SEMANAL('PE', [500, 500, ahora, ahora])), corte).find((x) => x.id === 'enfermedades').numeros.find((x) => x.id === 'dengue'); return [t.semaforo.color, t.velocidad]; };
-  assert.deepEqual([623, 625, 650].map(de), [['ambar', 'subió 24,6 % en 2 sem al 7 nov'], ['rojo', 'subió 25 % en 2 sem al 7 nov'], ['rojo', 'subió 30 % en 2 sem al 7 nov']]);
-  const con = (v, mas) => { const f = filas(SEMANAL('PE', v)), c = [{ ...corte[0], ...mas }], x = conSemaforo(cincoTemas(f), f, c)[0].numeros.find((y) => y.id === 'dengue'); return [x.semaforo.color, Boolean(x.semaforo.mejora), x.velocidad.split(' en ')[0]]; };
+  assert.deepEqual([623, 625, 650].map(de), [['ambar', 'subió 24,6 % vs. 2 sem. antes, al 7 nov'], ['rojo', 'subió 25 % vs. 2 sem. antes, al 7 nov'], ['rojo', 'subió 30 % vs. 2 sem. antes, al 7 nov']]);
+  const con = (v, mas) => { const f = filas(SEMANAL('PE', v)), c = [{ ...corte[0], ...mas }], x = conSemaforo(cincoTemas(f), f, c)[0].numeros.find((y) => y.id === 'dengue'); return [x.semaforo.color, Boolean(x.semaforo.mejora), x.velocidad.split(' vs')[0]]; };
   assert.deepEqual(con([5000, 5000, 6248, 6248], {}), ['rojo', false, 'subió 25 %'], '24,96 se lee 25,0: es rojo, y así se escribe');
   const baja = { mejora: [[{ mira: 'crece-2', hasta: -20 }]] };
   assert.deepEqual([con([220, 280, 198, 204], baja), con([250, 250, 200, 200], baja)], [['verde', false, 'bajó 19,6 %'], ['verde', true, 'bajó 20 %']], 'una baja tampoco parece llegar a un corte que no llegó');
@@ -914,12 +924,21 @@ test('la explicación del semáforo dice quién dio el dato y hasta qué día ll
   assert.deepEqual(lineasDe(semaforoDe(listo(medidaDe('camas-uci-ocupacion'), con), con)).find(([t]) => t === 'Dato'), ['Dato', 'Una, hasta el 3 ene.']);
 });
 
+test('cada número puesto tiene su botón «Quitar» con su nombre, el lugar vacío no, y el único que queda no se ofrece', () => {
+  const con = filas(PE('dengue-casos', 'salud', { valor: 9 })), [tema] = cincoTemas(con).filter((t) => t.id === 'enfermedades');
+  const botones = (ids) => [...grupoNumeros([tema], { filas: con, pref: { ...DE_SIEMPRE, numeros: { enfermedades: ids } }, borrador: null, ahora: AHORA }).toString().matchAll(/<button[^>]*data-saca="([^"]+)"[^>]*>/g)].map(([b, id]) => [id, /aria-label="Quitar: [^"]{5,}"/.test(b), b.includes('aria-disabled="true"')]);
+  const [a, b] = tema.numeros.map((x) => x.id);
+  assert.deepEqual(botones([a, b]), [[`enfermedades:${a}`, true, false], [`enfermedades:${b}`, true, false]]);
+  assert.deepEqual(botones([b]), [[`enfermedades:${b}`, true, true]]);
+});
+
 test('un cambio se hace sobre el número que la persona vio, aunque otra pestaña haya corrido los demás', () => {
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'b', 'x'), ['x', 'c', 'd']);
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'c', ''), ['b', 'd']);
   assert.deepEqual(enSuLugar(['b', 'c'], undefined, 'x'), ['b', 'c', 'x']);
   assert.deepEqual(enSuLugar(['a', 'b', 'c', 'd', 'e'], 'e', 'x', 5), ['a', 'b', 'c', 'd', 'x'], 'Servicios trae cinco: cambiar el último no lo borra');
-  assert.deepEqual([enSuLugar(['b'], 'a', 'x'), enSuLugar(['b', 'c'], 'b', 'c'), enSuLugar(['a', 'b', 'c', 'd'], undefined, 'x')], [null, null, null]);
+  assert.deepEqual([enSuLugar(['b'], 'a', 'x'), enSuLugar(['b', 'c'], 'b', 'c'), enSuLugar(['a', 'b', 'c', 'd', 'e', 'f'], undefined, 'x')], [null, null, null]);
+  assert.deepEqual(enSuLugar(['a', 'b', 'c', 'd'], undefined, 'x'), ['a', 'b', 'c', 'd', 'x'], 'un quinto cabe');
 });
 
 test('sumar departamentos avisa que puede no dar el total del país, y las demás fórmulas no lo dicen', () => {

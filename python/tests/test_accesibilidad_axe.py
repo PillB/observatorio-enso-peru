@@ -21,15 +21,13 @@ Se corre con las demás de navegador: ``pytest -m browser --site-dir=../public``
 
 from __future__ import annotations
 
-import functools
-import http.server
 import importlib.util
 import json
 import re
-import threading
 from pathlib import Path
 
 import pytest
+import sitio_local
 
 pytestmark = pytest.mark.browser
 
@@ -68,14 +66,8 @@ def site(request):
     if not (root / "data" / "dashboard.json").exists():
         pytest.fail(f"{root}/data/dashboard.json no existe: genere la publicación antes")
 
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a, **k):
-            pass
-
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{srv.server_address[1]}/"
-    srv.shutdown()
+    with sitio_local.sirve(root) as url:
+        yield f"{url}/"
 
 
 def _pin(pins: dict[str, str]) -> str:

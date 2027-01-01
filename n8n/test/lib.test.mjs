@@ -225,6 +225,40 @@ test('reutiliza archivos sin cambios y conserva la última copia válida unas ho
   assert.equal(later.index.entries[0].carried, undefined, 'pasadas las 72 h no se conserva');
 });
 
+test('un mensaje de error con HTTP 200 no tapa la copia buena, y el latido dice cuál fue', () => {
+  const lee = (body) => ({ url: 'capa', id: 'capa', group: 'g', fetched_at: '2026-12-29T03:55:00+00:00', body: enc(body),
+    cls: classify({ url: 'capa', expect: 'json', status: 200, body: enc(body) }) });
+  const capa = '{"type":"FeatureCollection","features":[{"properties":{"NIVEL":"ROJO"}}]}';
+  const arma = (body, previous, dia) => buildSnapshot({ results: [lee(body)], previous, now: new Date(dia), collector: {} });
+  const ayer = JSON.parse(JSON.stringify(arma(capa, null, '2026-12-29T03:55:00Z').index));
+  for (const [malo, dice] of [
+    ['{"error":{"code":400,"message":"Unable to complete operation."}}', /400: Unable to complete operation\./],
+    ['<ServiceExceptionReport><ServiceException>Unknown layer</ServiceException></ServiceExceptionReport>', /Unknown layer/],
+    [capa.slice(0, -9), /JSON inválido/],
+  ]) {
+    assert.equal(lee(malo).cls.transient || lee(malo).cls.verdict === 'parse_error', true);
+    const hoy = arma(malo, ayer, '2026-12-30T03:55:00Z').index;
+    assert.equal(hoy.entries[0].carried, true);
+    assert.equal(hoy.entries[0].file, ayer.entries[0].file);
+    assert.equal(hoy.entries[0].fetched_at, ayer.entries[0].fetched_at);
+    assert.match(heartbeat(hoy, new Date('2026-12-30T03:55:00Z')).failures[0].note, dice);
+  }
+  // Una capa sin avisos es un dato: reemplaza a la anterior.
+  const vacia = arma('{"type":"FeatureCollection","features":[]}', ayer, '2026-12-30T03:55:00Z').index.entries[0];
+  assert.equal(vacia.carried, undefined);
+  assert.notEqual(vacia.file, ayer.entries[0].file);
+});
+
+test('un cuerpo con miles de niveles no detiene la corrida', () => {
+  const n = 200000;
+  const mira = (body) => classify({ url: 'x', expect: 'json', status: 200, body: enc(body) });
+  assert.equal(mira('['.repeat(n)).note, 'JSON inválido');
+  for (const dentro of ['['.repeat(n) + ']'.repeat(n), '{"message":'.repeat(n) + '1' + '}'.repeat(n)]) {
+    assert.equal(mira(`{"error":${dentro}}`).ok, false);
+    assert.equal(mira(`{"error":{"code":${dentro},"message":"mal"}}`).note, 'el servidor respondió un error con HTTP 200: mal');
+  }
+});
+
 test('si una URL se reintentó, vale el intento que funcionó', () => {
   const r1 = res('u', false);
   const r2 = { ...res('u', true, 'ok'), pass: 2 };
@@ -391,7 +425,7 @@ test('robots.txt como python/enso/reach.py: regla más larga, Allow en el empate
   const tie = robotRules('User-agent: *\nDisallow: /a\nAllow: /a\n');
   assert.equal(robotsAllowed(tie, 'https://x/a'), true);
   const own = robotRules('User-agent: *\nDisallow: /\n\nUser-agent: Observatorio-ENSO-Peru\nDisallow: /privado\n');
-  assert.equal(robotsAllowed(own, 'https://x/feed/'), true);
+  assert.equal(robotsAllowed(own, 'https://x/feed/'), false, 'el nombre actual cae en el grupo *');
   assert.equal(robotsAllowed(own, 'https://x/privado/1'), false);
   const wild = robotRules('User-agent: *\nDisallow: /*.pdf$\nDisallow: /buscar?\n');
   assert.equal(robotsAllowed(wild, 'https://x/a/b.pdf'), false);
@@ -401,6 +435,16 @@ test('robots.txt como python/enso/reach.py: regla más larga, Allow en el empate
   assert.equal(robotsAllowed(robotRules('User-agent: *\nDisallow: /\n'), 'https://x/robots.txt'), true);
   assert.equal(robotsAllowed(robotRules('User-agent: *\nDisallow: /\nAllow: /$\n'), 'https://x'), true);
   assert.equal(robotsAllowed(robotRules('User-agent: *\nDisallow: /feed\n'), 'https://X.pe:8443/feed/?paged=1#a'), false);
+});
+
+test('el Allow de otro nombre no anula un Disallow del nombre actual o retirado', () => {
+  const { robotRules, robotsAllowed } = loadWith({ URL: undefined }, 'classify', 'robots');
+  const cases = [
+    'User-agent: proyecto-datos-abiertos\nAllow: /publico/lista\nUser-agent: observatorio-enso-peru\nDisallow: /publico\n',
+    'User-agent: proyecto-datos-abiertos\nDisallow: /publico\nUser-agent: observatorio-enso-peru\nAllow: /publico/lista\n',
+    'User-agent: *\nDisallow: /publico\nUser-agent: observatorio-enso-peru\nAllow: /publico/lista\n',
+  ];
+  for (const text of cases) assert.equal(robotsAllowed(robotRules(text), 'https://x/publico/lista'), false);
 });
 
 test('qué hace n8n con cada respuesta de robots.txt (RFC 9309)', () => {
@@ -684,6 +728,9 @@ test('Crawl-delay: el del grupo del observatorio o «*», y se conserva en el re
   const { robotGroup } = loadWith({ URL: undefined }, 'robots');
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\nDisallow: /x\n').delay, 3);
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\n\nUser-agent: observatorio-enso-peru\nCrawl-delay: 7\n').delay, 7);
+  // El nombre de hoy y el anterior valen los dos, y si un sitio escribió para ambos, se cumplen las dos reglas.
+  assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\n\nUser-agent: proyecto-datos-abiertos\nCrawl-delay: 8\n').delay, 8);
+  assert.equal(robotGroup('User-agent: proyecto-datos-abiertos\nCrawl-delay: 2\n\nUser-agent: observatorio-enso-peru\nCrawl-delay: 7\n').delay, 7);
   assert.equal(robotGroup('User-agent: otro\nCrawl-delay: 9\n').delay, null);
   const failed = (id) => ({ json: { id, group: 'g', name: id, url: `https://www.imarpe.gob.pe/${id}`, expect: 'html', crawl_delay: 10,
     cls: { ok: false, transient: true, verdict: 'server_error', reach: 'http-5xx' } } });

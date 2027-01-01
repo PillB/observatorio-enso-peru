@@ -4,6 +4,7 @@ Los límites son los de WCAG 2.2 AA. La medida está en ``tools/tablero_legible.
 from __future__ import annotations
 
 import copy
+import re
 from itertools import combinations, pairwise
 
 import pytest
@@ -143,16 +144,39 @@ def _se_confunden(son: dict[str, tuple]) -> list[tuple]:
     return [p for p in pares if p[-1] < 8]
 
 
+def tonos_del_mapa(page, cinco: bool) -> list[tuple]:
+    """Los colores que de verdad pinta el mapa, del más bajo al más alto. ``cinco``: el de cinco cortes («Dónde coinciden» y los de alimentos)."""
+    crudos = page.evaluate("""(cinco) => { const caja = document.createElement('div'); if (cinco) caja.className = 'tb-de-5';
+      caja.innerHTML = `<svg class="tb-mapa-svg">${[0, 1, 2, 3, 4, 5].map((k) => `<path class="tb-zt${k}"/>`).join('')}</svg>`; document.querySelector('.tb-main').append(caja);
+      const son = [...caja.querySelectorAll('path')].map((e) => getComputedStyle(e).fill); caja.remove(); return son; }""", cinco)
+    son = [tuple(int(x) for x in re.findall(r"\d+", c)[:3]) for c in crudos]
+    return son if cinco else son[:5]
+
+
+def _van_oscureciendo(son: list[tuple], modo: str) -> None:
+    luz = [float(legible.luminancia(c)) for c in son]
+    pasos = [(max(a, b) + 0.05) / (min(a, b) + 0.05) for a, b in pairwise(luz)]
+    assert modo == "dark" or luz == sorted(luz, reverse=True), luz
+    assert min(pasos) >= 1.12, pasos
+
+
+def semaforo(son: list[tuple], modo: str) -> None:
+    _van_oscureciendo(son, modo)
+    gris, *amarillos, ambar, rojo = son
+    assert max(gris) - min(gris) < 40, "lo normal es gris"
+    assert all(min(c[:2]) > c[2] for c in amarillos), "amarillos"
+    assert 100 < ambar[1] < 170 and rojo[1] < 60 < rojo[0], "ámbar y rojo"
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("modo", MODOS)
 def test_los_tonos_del_mapa_van_en_escalera(abre, modo):  # noqa: F811
-    """De un tono al siguiente la luz siempre va para el mismo lado y se nota: también en un proyector sin color."""
+    """Gris, amarillos, ámbar y rojo. En claro, cada uno es más oscuro que el anterior; en oscuro el rojo no puede ser el más claro sin volverse rosado,
+    y basta con que dos seguidos no se confundan sin color. En los dos, también en un proyector lavado."""
     page, _ = abre()
     _pon(page, modo)
-    luz = [float(legible.luminancia(c)) for c in legible.colores(page, [f"--tb-b{k}" for k in range(6)]).values()]
-    pasos = [(max(a, b) + 0.05) / (min(a, b) + 0.05) for a, b in pairwise(luz)]
-    assert luz == sorted(luz, reverse=modo == "light")
-    assert min(pasos) >= 1.12, pasos
+    for cinco in (False, True):
+        semaforo(tonos_del_mapa(page, cinco), modo)
 
 
 #: Los trazos del mapa que casi igualan al fondo y no llevan el linde.
@@ -163,10 +187,10 @@ SIN_LINDE = """() => [...document.querySelectorAll('.tb-mapa-svg path[data-depto
 @pytest.mark.browser
 @pytest.mark.parametrize("modo", MODOS)
 def test_el_contorno_de_los_tonos_bajos_dibuja_el_pais(abre, dia_real, modo):  # noqa: F811
-    """Los tres primeros tonos no llegan a 3 a 1 contra el fondo: sin su contorno, el país pierde la forma."""
+    """El gris no llega a 3 a 1 contra el fondo: sin su contorno, el país pierde la forma."""
     page, _ = abre(dia_real)
     _pon(page, modo)
-    c = legible.colores(page, ["--tb-linde", "--tb-b0", "--tb-b1", "--tb-b2", "--bg-elev", "--bg-sunk"])
+    c = legible.colores(page, ["--tb-linde", "--tb-gris", "--bg-elev", "--bg-sunk"])
     linde = c.pop("--tb-linde")
     assert {k: float(legible.razon(linde, v)) for k, v in c.items() if legible.razon(linde, v) < legible.GRANDE} == {}
     trazos = page.evaluate(SIN_LINDE)

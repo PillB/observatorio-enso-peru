@@ -29,7 +29,8 @@ describe('revisiones que solo se agregan', () => {
   });
 
   it('ni el código ni la base pueden cambiar o borrar una revisión', async () => {
-    const codigo = readdirSync(LIB).filter((f) => f.startsWith('tablero')).map((f) => readFileSync(new URL(f, LIB), 'utf8')).join('\n');
+    // Una sola excepción, con su propia prueba (tablero_cifrado.test.mjs): cifrar lo guardado, que repone el disparador en la misma transacción.
+    const codigo = readdirSync(LIB).filter((f) => f.startsWith('tablero') && f !== 'tablero-cifrado-admin.js').map((f) => readFileSync(new URL(f, LIB), 'utf8')).join('\n');
     assert.match(codigo, /INSERT INTO \$\{tablaDe\(tipo\)\}/);
     assert.doesNotMatch(codigo, /\b(UPDATE|DELETE\s+FROM)\s+(registros\b|\$\{tablaDe)/i);
     await conSedes(env);
@@ -40,23 +41,23 @@ describe('revisiones que solo se agregan', () => {
 });
 
 // Copia a mano de la tabla de permisos del diseño: L = lee, E = escribe (y lee), · = nada. No se importa del código.
-const TIPOS = ['sede', 'continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion', 'medida', 'registro_externo'];
+const TIPOS = ['sede', 'continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion', 'medida', 'registro_externo', 'indicador'];
 const MATRIZ = {
-  //               sede contin infra salud equipo entorno inspec medida externo
-  lectura: /*   */ 'L    L      L     L     L      L       L      L      L',
-  canales: /*   */ 'L    E      L     ·     ·      E       ·      L      L',
-  mantenimiento: ' L    ·      E     ·     ·      ·       L      L      L',
-  personas: /*  */ 'L    ·      ·     E     ·      ·       ·      L      L',
-  seguridad: /* */ 'L    L      ·     ·     E      E       ·      L      L',
-  gestion_riesgo: 'E    E      L     ·     ·      E       E      L      E',
-  seguimiento: /**/'L    L      L     L     L      L       L      E      E',
-  externo: /*   */ '·    ·      ·     ·     ·      ·       ·      ·      E',
-  pedir_datos: /**/'·    ·      ·     ·     ·      ·       ·      ·      ·',
-  admin: /*     */ 'E    ·      ·     ·     ·      ·       ·      E      L',
+  //               sede contin infra salud equipo entorno inspec medida externo indicador
+  lectura: /*   */ 'L    L      L     L     L      L       L      L      L      L',
+  canales: /*   */ 'L    E      L     ·     ·      E       ·      L      L      ·',
+  mantenimiento: ' L    ·      E     ·     ·      ·       L      L      L      ·',
+  personas: /*  */ 'L    ·      ·     E     ·      ·       ·      L      L      ·',
+  seguridad: /* */ 'L    L      ·     ·     E      E       ·      L      L      ·',
+  gestion_riesgo: 'E    E      L     ·     ·      E       E      L      E      ·',
+  seguimiento: /**/'L    L      L     L     L      L       L      E      E      E',
+  externo: /*   */ '·    ·      ·     ·     ·      ·       ·      ·      E      ·',
+  pedir_datos: /**/'·    ·      ·     ·     ·      ·       ·      ·      ·      ·',
+  admin: /*     */ 'E    ·      ·     ·     ·      ·       ·      E      L      E',
 };
 
 describe('permisos', () => {
-  it('las 180 celdas de la matriz, por la API', async () => {
+  it('las 200 celdas de la matriz, por la API', async () => {
     let celdas = 0;
     for (const rol of ROLES) {
       const cookie = await entrar(env, rol);
@@ -65,15 +66,15 @@ describe('permisos', () => {
         const lee = await pedir(env, `registros?tipo=${tipo}`, { cookie });
         assert.equal(lee.status, fila[i] === '·' ? 403 : 200, `${rol} lee ${tipo}`);
         // Un registro vacío: con permiso llega a la validación (400), sin permiso no pasa de la puerta (403).
-        const escribe = await guardar(env, cookie, tipo, {});
+        const escribe = await guardar(env, cookie, tipo, {}, 0, { demo: tipo !== 'indicador' });
         assert.equal(escribe.status, fila[i] === 'E' ? 400 : 403, `${rol} escribe ${tipo}`);
         celdas += 2;
       }
     }
-    assert.equal(celdas, 180);
+    assert.equal(celdas, 200);
   });
 
-  it('el lote, el historial y el CSV piden permiso de escritura; el documento, leer los nueve tipos', async () => {
+  it('el lote, el historial y el CSV piden permiso de escritura; el documento, leer todos los tipos', async () => {
     for (const rol of ROLES) {
       const cookie = await entrar(env, rol);
       const escribe = MATRIZ[rol].trim().split(/\s+/)[3] === 'E'; // salud_personal
@@ -289,10 +290,10 @@ describe('nada sin sesión', () => {
   it('la ruta pública de salud dice las horas de cada documento y nada más', async () => {
     await sembrar();
     const r = await pedir(env, 'salud');
-    assert.deepEqual(await r.json(), { configurado: true, horasDesdeExterno: 2, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null });
+    assert.deepEqual(await r.json(), { configurado: true, horasDesdeExterno: 2, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null, indicadoresLegibles: null });
     await env.TABLERO_DB.prepare('UPDATE publicaciones SET generado_en = ?').bind(new Date(Date.now() - 181 * 60e3).toISOString()).run();
     assert.equal((await (await pedir(env, 'salud')).json()).horasDesdeExterno, 3.02, 'a las 3 h 01 min ya se debe ver que pasó de 3 horas');
-    assert.deepEqual(await (await handle(new Request(`${ORIGEN}/api/tablero/salud`), {})).json(), { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null });
+    assert.deepEqual(await (await handle(new Request(`${ORIGEN}/api/tablero/salud`), {})).json(), { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null, indicadoresLegibles: null });
   });
 
   it('los errores con sesión tampoco repiten lo que se envió', async () => {

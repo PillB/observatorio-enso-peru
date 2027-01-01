@@ -403,6 +403,15 @@
     {
       "parameters": {
         "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 60000,
           "response": {
@@ -446,6 +455,15 @@
     {
       "parameters": {
         "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturno",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 60000,
           "response": {
@@ -563,6 +581,15 @@
     {
       "parameters": {
         "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000,
           "response": {

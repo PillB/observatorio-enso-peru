@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from collections import defaultdict
 from calendar import monthrange
 from datetime import date
@@ -131,6 +132,28 @@ DE_DOCUMENTO = [
 ]
 
 
+def cosechas(capas: dict[str, str]) -> dict:
+    """Lo del SENAMHI, listo para guardar: así una lectura fallida sigue con la anterior."""
+    indicadores, mapa = de_cosechas(capas)
+    return {"indicadores": indicadores, "riesgo": mapa}
+
+
+def une(leido: dict, campo: dict, extraido: date) -> dict:
+    """``leido``: las series del BCRP. ``campo``: lo que da ``cosechas``."""
+    return {"schema": ESQUEMA, "extraido": extraido.isoformat(), "indicadores": [*del_bolsillo(series(leido), leido["promedio2025"]["PN39445PM"]), *DE_DOCUMENTO, *campo["indicadores"]], "riesgo": campo["riesgo"]}
+
+
 def documento(leido: dict, capas: dict[str, str], extraido: date) -> dict:
-    cosechas, mapa = de_cosechas(capas)
-    return {"schema": ESQUEMA, "extraido": extraido.isoformat(), "indicadores": [*del_bolsillo(series(leido), leido["promedio2025"]["PN39445PM"]), *DE_DOCUMENTO, *cosechas], "riesgo": mapa}
+    return une(leido, cosechas(capas), extraido)
+
+
+#: Los documentos que se copian a mano: su página, qué edición está copiada y cómo la nombra la página. Una más nueva se avisa.
+EDICIONES = {"midagri-siembras": ("MIDAGRI, siembras", _SIEMBRAS["url"], 8, r"Reporte alertivo - N\.\s*°\s*(\d+)"),
+             "midagri-alerta": ("MIDAGRI, alerta agropecuaria", _ALERTA["url"], 5, r"Alerta N\.\s*°\s*(\d+)")}
+
+
+def edicion(texto: str, patron: str) -> int:
+    """El número de la última edición que lista la página."""
+    if not (hay := [int(n) for n in re.findall(patron, texto)]):
+        raise FuenteCaida("la página de un documento del MIDAGRI ya no lista sus ediciones")
+    return max(hay)

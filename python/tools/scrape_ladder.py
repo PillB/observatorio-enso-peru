@@ -55,10 +55,9 @@ from urllib.parse import urlparse
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from enso.nombre import UA  # noqa: E402
 from enso.reach import CHALLENGE_RE, Robots, classify, get_checked, public_peru  # noqa: E402
 
-CONTACT = os.environ.get("ENSO_CONTACT_URL") or "https://github.com/PillB/observatorio-enso-peru"
-UA = f"Observatorio-ENSO-Peru/4.0 (scrape-ladder; +{CONTACT})"
 BROWSER_HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
     "Accept-Language": "es-PE,es;q=0.9,en;q=0.6",
@@ -373,8 +372,8 @@ def run(cands: list[dict], out: Path, browser_ok: bool = True, client: Optional[
     results = []
     pw = browser = None
     with client or httpx.Client(timeout=45.0, follow_redirects=True, headers={"User-Agent": UA}) as client:
-        robots = Robots(client, agent="Observatorio-ENSO-Peru")
-        sub_robots = Robots(_ShortTimeout(client), agent="Observatorio-ENSO-Peru")
+        robots = Robots(client)
+        sub_robots = Robots(_ShortTimeout(client))
         try:
             for c in cands:
                 res: dict = {"id": c["id"], "url": c["url"], "hazard": c.get("hazard"), "institution": c.get("institution"),
