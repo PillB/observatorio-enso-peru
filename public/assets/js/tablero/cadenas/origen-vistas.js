@@ -5,6 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { enlace } from '../piezas.js';
 import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
+import { MAPA } from './mapa-de.js';
 import { cien, comparado, CONTRA_SU_DIA, delDia, SD, segunda, t, titular } from './origen-dice.js';
 import { aviso, enLeyenda, porOrigen, sigueLlegando, yaVenia } from './origen-caminos.js';
 import { contraSuDia, enSemana, salto } from './origen-modelo.js';
@@ -47,7 +48,7 @@ export function avisoDe({ cortes, vencidos, nombre, nodo }, manda, mas = '') {
   return html`<div class="cad-aviso${viejo ? ' cad-aviso-viejo' : manda ? ' cad-aviso-manda' : ''}">${viejo ? '' : SENAL}<div><h2>${titulo}</h2> ${sigue ? html`<p data-desde="1">${sigue}</p>` : ''} <p data-desde="1">${donde} ${otra} ${mas}</p></div></div>`;
 }
 export const clave = (x) => html`<span>${SENAL} ${enLeyenda(x)}</span>`;
-export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p data-desde="3">El camino de cada lugar a Lima es el más rápido en el mapa de carreteras.${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
+export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p data-desde="3">El camino de cada lugar a Lima es el más rápido en el mapa de carreteras (${MAPA}).${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
 
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
 

@@ -4,7 +4,8 @@ Un pronóstico no se aprueba para siempre. La primera firma de cada pregunta la 
 esta cuenta, cada lunes antes de pronosticar, y nadie tiene que venir:
 
 * **Renueva** por 14 días si el rango de 80 % contuvo 65 o más de cada 100 valores en las últimas 26 semanas y 50 o más en las últimas 8.
-* **Retira** si no, o si en el año ese rango salió de 70 a 90. Vuelve sola cuando, desde que se retiró, contuvo de 75 a 90 en 8 semanas o más.
+* **Retira** si no, o si en el año ese rango salió de 70 a 90. Vuelve sola cuando, desde que se retiró y en sus últimas 26 semanas, contuvo de 75 a 90 en 8 o más. Con
+  uno o dos alimentos no se juzgan las 26 ni las 8 juntas: por azar se retiraría uno bueno 59 o 21 de cada 100 años. Queda lo que se pide a cada uno, y el año.
 * **Baja** un modelo a la regla simple si en las últimas 52 semanas no perdió menos que ella. Se mira cada 13. Bajado, sigue bajado aunque se retire y vuelva: para
   volver a ser el modelo, compite.
 * **No dibuja** un rango que en el año salió de sus límites por más de 5 puntos.
@@ -39,8 +40,11 @@ from .pronostico_panel import DatosNoSirven, Uso, Vista, lunes_entre
 LARGA, CORTA, ANIO, CADA, AHORA = 26, 8, 52, 13, 4
 #: Lo mínimo que contiene el rango de 80 %, en la ventana larga y en la corta, y en un solo alimento.
 PIDE_LARGA, PIDE_CORTA, UN_ALIMENTO = 65, 50, 45
+#: Desde cuántos alimentos y cuántos casos se juzgan juntos. Cuando el freno calla casi todo, un solo precio que se movió apagaría los cinco.
+JUNTOS, CASOS = 3, 40
 #: Para volver: cuántas semanas desde que se retiró, y cuánto tiene que contener en ellas. Con 65, uno que de verdad contiene 65 entraría y saldría tres veces en dos
-#: años. Sin el 90, uno que contiene 97 volvería cada ocho semanas: un rango que no falla nunca tampoco dice la verdad.
+#: años. Sin el 90, uno que contiene 97 volvería cada ocho semanas: un rango que no falla nunca tampoco dice la verdad. Se miran las últimas ``LARGA``: contando todo lo
+#: de después de retirarse, tras una crisis de veinte semanas uno ya curado seguía apagado más de un año.
 NUEVAS, VUELVE = 8, (75, 90)
 #: rango → de cuánto a cuánto puede contener en un año, y cuántos puntos se le perdonan. Sin ellos, uno bueno perdería un rango 35 a 45 de cada 100 años.
 LIMITES, PERDONA = {50: (43, 57), 80: (75, 85), 90: (85, 95)}, 5
@@ -81,6 +85,10 @@ class Ventana(NamedTuple):
     def sabidas(self) -> int:
         """Las que se sabe qué pasó, también si el freno no dejó publicar."""
         return len({c.semana for c in self.cuentas})
+
+    @property
+    def alimentos(self) -> int:
+        return len({c.alimento for c in self.cuentas if c.casos})
 
     def contuvo(self, rango: int = 80) -> float:
         """De cada 100 valores, cuántos cayeron dentro."""
@@ -130,7 +138,7 @@ def sueltos(hoy: Hoy, regla: str, antes: dict[str, date]) -> dict[str, date]:
     for a in hoy.quienes:
         suya = hoy.ultimas(LARGA, regla).de(a)
         if a in antes:
-            suelto = not _de_nuevo(hoy.ultimas(ANIO, regla).de(a), antes[a], VUELVE[0])
+            suelto = not _de_nuevo(suya, antes[a], VUELVE[0])
         else:
             suelto = suya.semanas >= CORTA and suya.contuvo() < UN_ALIMENTO
         if suelto:
@@ -147,7 +155,7 @@ def no_sostiene(hoy: Hoy, regla: str) -> str:
     """Por qué el rango ya no es cierto, o vacío. Una racha corta no basta: la corta pide menos que la larga. Sin ningún caso publicado no hay de qué acusarlo."""
     for n, pide in ((LARGA, PIDE_LARGA), (CORTA, PIDE_CORTA)):
         v = hoy.ultimas(n, regla)
-        if v.casos and v.contuvo() < pide:
+        if v.alimentos >= JUNTOS and v.casos >= CASOS and v.contuvo() < pide:
             return f"en las últimas {n} semanas el rango de 80 % contuvo {_n(v.contuvo())} de cada 100 valores, y se piden {pide}"
     if 80 in rangos(hoy, regla):
         return ""
@@ -155,11 +163,15 @@ def no_sostiene(hoy: Hoy, regla: str) -> str:
 
 
 def rangos(hoy: Hoy, regla: str) -> list[int]:
-    """Los que contienen lo que prometen. Con menos de medio año no se juzga un año: quedan los del examen."""
-    anio = hoy.ultimas(ANIO, regla)
-    if anio.semanas < LARGA:
-        return list(LIMITES)
-    return [r for r, (de, a) in LIMITES.items() if de - PERDONA <= anio.contuvo(r) <= a + PERDONA]
+    """Los que contienen lo que prometen. Para volver solo se mira el de 80 %, así que solo a él se le olvida lo de antes: uno de 90 que era falso lo sigue siendo."""
+    entero = hoy._replace(cuentan={}).ultimas(ANIO, regla)
+    return [r for r in LIMITES if _cabe(hoy.ultimas(ANIO, regla) if r == 80 else entero, r)]
+
+
+def _cabe(anio: Ventana, rango: int) -> bool:
+    """Con menos de medio año no se juzga un año: queda lo que dijo el examen."""
+    de, a = LIMITES[rango]
+    return anio.semanas < LARGA or de - PERDONA <= anio.contuvo(rango) <= a + PERDONA
 
 
 def _mismas(hoy: Hoy, regla: str, simple: str) -> list[tuple[Cuenta, Cuenta]]:
@@ -192,8 +204,10 @@ def siguiente(antes: Estado, hoy: Hoy, base: dict) -> tuple[Estado, str]:
     regla, simple, lunes = _regla(base, antes.baja), _simple(base), hoy.lunes
     if antes.es == RETIRADA:
         de, a = VUELVE
-        if hoy.quienes and _de_nuevo(hoy.ultimas(ANIO, regla), antes.desde, de, a):
-            return antes._replace(es=FIRMADA, desde=lunes, cuentan=hoy.cuentan), f"desde el {antes.desde} el rango de 80 % contuvo de {de} a {a} de cada 100 valores"
+        desde = max(antes.desde, _vistas(lunes))
+        if hoy.quienes and _de_nuevo(hoy.ultimas(LARGA, regla), desde, de, a):
+            cuentan = _cuentan(hoy.cuentan, dict.fromkeys(hoy.quienes, desde))
+            return antes._replace(es=FIRMADA, desde=lunes, cuentan=cuentan), f"desde el {desde} el rango de 80 % contuvo de {de} a {a} de cada 100 valores"
         return antes, f"retirada desde el {antes.desde}: todavía no contiene de {de} a {a} de cada 100 en {NUEVAS} semanas o más"
     if motivo := no_sostiene(hoy, regla) if hoy.quienes else f"ningún alimento contuvo {UN_ALIMENTO} de cada 100 valores":
         return antes._replace(es=RETIRADA, desde=lunes), motivo
@@ -208,8 +222,14 @@ def _sigue(hoy: Hoy, regla: str) -> str:
     return "el rango de 80 % contuvo " + " y ".join(f"{_n(v.contuvo())} de cada 100 valores en las últimas {n} semanas" for n, v in va if v.casos)
 
 
+def _vistas(lunes: date) -> date:
+    """Desde qué semana se mira a uno que quiere volver. Lo de antes no cuenta después contra él: volvería para irse el lunes siguiente."""
+    return lunes - LARGA * SEMANA
+
+
 def _empieza(base: dict) -> date:
-    """El primer lunes que cuenta esta firma. Una nueva, de quien valida, empieza de cero."""
+    """El primer lunes que cuenta esta firma. Una nueva, de quien valida, empieza firmada, pero lo que ese mismo modelo hizo antes sigue contando: firmar otra vez no
+    borra una mala racha."""
     return date.fromisoformat(base["empieza"]) if "empieza" in base else PRIMERO
 
 
@@ -247,7 +267,7 @@ def _firmada(base: dict, e: Estado, hoy: Hoy, aparte: dict[str, str]) -> dict:
     con = {**base, **base["simple"]} if e.baja else base
     return {**con, "vence": (hoy.lunes + DURA).isoformat(), "dibuja": [r for r in rangos(hoy, con["modelo"]) if r in con["dibuja"]],
             "ahora": _ahora(hoy, con["modelo"], con), "movidas": _ancha(con.get("movidas"), hoy._replace(quienes=tuple(base["firmados"]))),
-            "firmados": list(hoy.quienes), "sinFirma": {**con["sinFirma"], **aparte}}
+            "firmados": [a for a in hoy.quienes if a not in con["sinFirma"]], "sinFirma": {**con["sinFirma"], **aparte}}
 
 
 def _cuentan(antes: dict[str, date], nuevas: dict[str, date]) -> dict[str, date]:
@@ -261,7 +281,7 @@ def _sin(hoy: Hoy, fuera: dict, vuelven: dict[str, date]) -> Hoy:
 def _aparta(antes: Estado, hoy: Hoy, regla: str) -> tuple[Estado, Hoy]:
     """Saca de la cuenta a los que fallan y devuelve a los que ya se sostienen, sin lo malo de antes."""
     fuera = sueltos(hoy, regla, antes.sueltos)
-    vuelven = {a: d for a, d in antes.sueltos.items() if a not in fuera}
+    vuelven = {a: max(d, _vistas(hoy.lunes)) for a, d in antes.sueltos.items() if a not in fuera}
     return antes._replace(sueltos=fuera, cuentan=_cuentan(antes.cuentan, vuelven)), _sin(hoy, fuera, vuelven)
 
 

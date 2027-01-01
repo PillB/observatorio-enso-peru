@@ -1,0 +1,26 @@
+# «Cómo se conecta», ronda 3 de los pronósticos: en qué departamentos subiría más lo básico
+
+Cuánto costarán los alimentos básicos de 19 departamentos en las cuatro semanas que siguen contra las cuatro que terminaron. El diseño y todas las cifras están en
+[pronostico-canasta.md](../tablero/cadenas/pronostico-canasta.md).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca: cambiar la regla después de ver la nota, y prometer una alerta que nadie midió | La de R4 |
+| R1 | Hecho quiere decir: el cambio con su rango, y decir con cifras si la alerta de 10 % sirve o no | `test_un_aviso_bueno_le_gana_a_decir_siempre_la_frecuencia_y_uno_ciego_no` |
+| R2 | En 2019 a 2021 el costo pasó de 10 % en 4 casos de 2506, y de cada punto de alza de la última semana quedó 0,6 | Sin prueba: es lectura |
+| R3 | Candidatos, pérdida y qué cuenta como ganar, en un commit anterior a la primera nota (`72ed04c2`). La segunda ronda, igual (`git log` de la receta) | El historial de git |
+| R4 | Abajo, en «Decision red team» | La de cada punto |
+| R5 | `pronostico_canasta.py`. El costo de cada departamento entra como una serie más, y sirven la misma corrida, las mismas notas y el mismo rango | `test_la_fila_de_una_semana_compara_sus_cuatro_con_las_cuatro_de_antes_y_se_conoce_con_el_ultimo_precio` |
+| R6 | 30 cambios malos a propósito, los 30 detectados. Cuatro vivieron al principio. Uno parecía una línea de más y no lo era: sin ella, una ciudad que dejó de informar torcía el precio de hoy | `test_una_ciudad_que_dejo_de_informar_no_tuerce_el_precio_de_hoy` |
+| R7 | Un precio que llega tarde atrasa solo las ocho semanas que lo usan. Con poca historia, se calla y dice cuánta falta | `test_un_precio_que_llega_tarde_atrasa_las_ocho_semanas_que_lo_usan_y_ninguna_mas`, `test_con_poca_historia_lo_dice` |
+| R8 | `arboles` falla 7 % menos que la regla que se podría publicar. Falta el examen. La alerta de 10 % no sirve y no se publica | El registro de intentos de la validación |
+
+### Decision red team
+
+1. **En la primera ronda nadie cumplió y se hizo otra.** `Accepted:` van dos rondas, con 16 configuraciones anotadas. La segunda cambió solo el ancho del rango, que era lo que fallaba, y se escribió antes de correrla.
+2. **«Gana 7 %» depende del rival.** `Gap:` contra la regla de menos pérdida, que no cumple los rangos, es 4,4 % y el intervalo toca el cero. Lo decide la validación, no quien hizo el modelo.
+3. **El mayorista ayuda solo porque son más columnas.** `Fixed:` con los alimentos cambiados de lugar la ayuda baja de 5,3 a 2 %. Un tercio queda: es el nivel del mercado entero, y así se dice (`test_girada_cada_alimento_lleva_el_mayorista_de_otro_y_el_puesto_no_cambia`).
+4. **La persona preguntó quién pasará de 10 %, y no se contesta.** `Accepted:` se dice cuánto cambiaría y hasta dónde llega el rango. Una probabilidad que acierta menos que la frecuencia de antes sería peor que no darla.
+5. **Seis departamentos no están.** `Gap:` sin precio reciente o sin kilos no hay costo que pronosticar. La pantalla los nombra.
+6. **Los kilos son de 2025 y las notas, de 2022 y 2023.** `Accepted:` son los de la pantalla, que es lo que se quiere pronosticar. El costo mide precios, no lo que la gente dejó de comer.
+7. **Los datos del futuro podrían colarse.** `Fixed:` con 245 973 filas cambiadas desde el 13 de marzo de 2023, ningún pronóstico de ese lunes se movió (`test_lo_que_se_publica_desde_ese_lunes_no_cambia_el_pronostico`).

@@ -14,7 +14,7 @@ import numpy as np
 
 from .pronostico_bases import Modelo, Pregunta, historia_de, ultimo_dato
 from .pronostico_panel import DatosNoSirven, Vista
-from .pronostico_rasgos import OTRA, Causa
+from .pronostico_rasgos import OTRA, Causa, con_causas
 
 REZAGOS = 4
 ENCOGE = (0.02, 0.05, 0.1, 0.2, 0.4)
@@ -84,21 +84,29 @@ def _rellena(y: np.ndarray, nombre: str) -> np.ndarray:
     return np.interp(k, k[hay], y[hay])
 
 
-def _series(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa]) -> np.ndarray:
+def _punto(vista: Vista, objetivo: tuple[str, str], sigue: bool) -> np.ndarray:
+    """Un punto por semana. Con ``sigue``, las toneladas de las semanas ya terminadas van enteras: recortadas a los días que hoy se conocen, casi la mitad de las
+    del limón no alcanza el mínimo y no queda historia."""
+    h = historia_de(vista, *objetivo)
+    return h.y if sigue and objetivo[0].startswith("ingreso") else h.dia
+
+
+def series(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa], sigue: bool) -> np.ndarray:
     pares = list(p.objetivos)
     if juego != "P":
         pares += [(f"{OTRA[s.split('.')[0]]}.{s.split('.')[1]}", lugar) for s, lugar in p.objetivos]
-    columnas = [_rellena(historia_de(vista, *o).dia, o[0]) for o in pares]
+    columnas = [_rellena(_punto(vista, o, sigue), o[0]) for o in pares]
     if juego == "PIC":
+        con_causas(vista, p, causas)
         de_cada_uno = [s.split(".")[1] for s, _ in p.objetivos]
         columnas += [_rellena(vista.de(c.serie, lugar), f"{c.serie} de {lugar}") for c in causas for lugar in (de_cada_uno if c.por_alimento else [c.lugar])]
     return np.column_stack(columnas)
 
 
-def _var(juego: str, causas: Sequence[Causa], vista: Vista, p: Pregunta) -> np.ndarray:
-    y = _series(vista, p, juego, causas)
+def _var(juego: str, causas: Sequence[Causa], vista: Vista, p: Pregunta, sigue: bool = False) -> np.ndarray:
+    y = series(vista, p, juego, causas, sigue)
     atraso = max(len(y) - 1 - ultimo_dato(historia_de(vista, *o).vista) for o in p.objetivos)
-    if atraso:
+    if atraso > int(sigue):
         raise DatosNoSirven(f"el último dato es de hace {atraso + 1} semanas: este modelo parte de la semana que acaba de terminar")
     centro, ancho = y.mean(0), y.std(0)
     y = (y - centro) / ancho
@@ -108,5 +116,6 @@ def _var(juego: str, causas: Sequence[Causa], vista: Vista, p: Pregunta) -> np.n
     return np.exp(np.moveaxis(q[:, [h - 1 for h in p.horizontes]], (0, 1, 2), (2, 1, 0)))
 
 
-def var(juego: str = "P", causas: Sequence[Causa] = ()) -> Modelo:
-    return partial(_var, juego, tuple(causas))
+def var(juego: str = "P", causas: Sequence[Causa] = (), sigue: bool = False) -> Modelo:
+    """``sigue``: si de la última semana se sabe muy poco, parte de la anterior en vez de callar. El del puesto calla: así se examinó y se firmó."""
+    return partial(_var, juego, tuple(causas), sigue=sigue)

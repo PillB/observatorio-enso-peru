@@ -22,18 +22,19 @@ SEMANA = timedelta(days=7)
 #: El primer lunes de la firma en estos casos. Ese día, y cada trece semanas, se mira si el modelo todavía le gana a la regla simple.
 LUNES = PRIMERO + 60 * SEMANA
 MODELO, SIMPLE = "junta", "reciente"
+TRES = ("papa", "cebolla", "limon")
 
 
 def base(**cambia) -> dict:
     ahora = {"desde": "2026-11-30", "hasta": "2026-12-27", "casos": 10, "cobertura80": 20.0}
     firma = {"modelo": MODELO, "clase": "modelo", "codigo": "abc", "firma": "Validación, 1 de enero de 2027", "origenes": 150,
-             "rangos": {"cada": {"papa": 80, "limon": 80}, "cumple": True}, "crisis": {}, "finDeAnio": {},
-             "ahora": {"papa": ahora, "limon": ahora, "juntos": ahora}, "dibuja": [50, 80, 90], "vence": "2027-01-25", "freno": 1.6,
-             "firmados": ["papa", "limon"], "sinFirma": {}, "empieza": LUNES.isoformat()}
+             "rangos": {"cada": dict.fromkeys(TRES, 80), "cumple": True}, "crisis": {}, "finDeAnio": {},
+             "ahora": dict.fromkeys((*TRES, "juntos"), ahora), "dibuja": [50, 80, 90], "vence": "2027-01-25", "freno": 1.6,
+             "firmados": list(TRES), "sinFirma": {}, "empieza": LUNES.isoformat()}
     return {**firma, "simple": {"modelo": SIMPLE, "clase": "simple", "origenes": 149}, **cambia}
 
 
-def pasaron(hasta: date, tramos: list[tuple[int, int]], regla: str = MODELO, perdida: float = 1.0, en50: int = 5, alimentos=("papa", "limon")) -> list[Cuenta]:
+def pasaron(hasta: date, tramos: list[tuple[int, int]], regla: str = MODELO, perdida: float = 1.0, en50: int = 5, alimentos=TRES) -> list[Cuenta]:
     """``tramos``: (semanas, cuántos de diez contuvo el de 80 %), del más viejo al de la semana pasada."""
     cada = [en80 for n, en80 in tramos for _ in range(n)]
     return [Cuenta("p", regla, a, hasta - (len(cada) - k) * SEMANA, SELLO, 10, perdida, en50, en80, 9) for k, en80 in enumerate(cada) for a in alimentos]
@@ -93,6 +94,7 @@ def despues(*tramos: tuple[int, int]) -> tuple[dict, int]:
 def test_retirada_vuelve_sola_si_desde_entonces_contiene_lo_que_dice(tramos, hizo):
     f, n = despues(*tramos)
     assert f["viva"]["hizo"] == hizo
+    assert f"desde el {LUNES}" in f["viva"]["porque"]
     assert (f["firma"] is None) == (hizo == "sigue retirada") and (hizo != "vuelve" or f["vence"] == (LUNES + (n + 2) * SEMANA).isoformat())
 
 
@@ -100,6 +102,16 @@ def test_al_volver_las_semanas_malas_de_antes_ya_no_pesan():
     """Con las veintiséis malas adentro, el año contendría 60: no se dibujaría el de 80 % y la semana siguiente se volvería a retirar."""
     vuelta, otra = (decide(pasaron(LUNES + n * SEMANA, [(18, 8), (26, 5), (n, 8)]), n) for n in (8, 9))
     assert (vuelta["viva"]["hizo"], vuelta["dibuja"]) == ("vuelve", [50, 80, 90]) and otra["viva"]["hizo"] == "renueva"
+
+
+@pytest.mark.parametrize("malas, buenas", [(4, 23), (5, 22)])
+def test_para_volver_se_miran_las_ultimas_veintiseis_semanas(malas, buenas):
+    """Veinte malas después de retirarse. Curada, vuelve cuando las 26 contienen 75. Contando todo desde que se retiró, tardaba 46 y 44. Y no se va el lunes siguiente."""
+    todas = pasaron(LUNES + 60 * SEMANA, [(44, 8), (8, 4), (20, malas), (40, 8)])
+    salen = list(viva.cada_lunes(base(), todas, {}, LUNES + 60 * SEMANA))
+    vuelve = 20 + buenas
+    assert [f["viva"]["hizo"] for f in salen] == ["retira", *["sigue retirada"] * (vuelve - 1), "vuelve", *["renueva"] * (60 - vuelve)]
+    assert f"desde el {LUNES + (vuelve - 26) * SEMANA} el rango" in salen[vuelve]["viva"]["porque"]
 
 
 def test_lo_que_pasa_desde_este_lunes_no_cuenta():
@@ -144,6 +156,11 @@ def test_no_baja_a_una_regla_simple_cuyo_rango_tampoco_es_cierto():
     assert hizo(parejas(1.01, simple=6)) == ("renueva", MODELO)
 
 
+def test_al_bajar_solo_salen_los_alimentos_que_la_simple_tiene_firmados():
+    f = decide(parejas(1.01), simple={"modelo": SIMPLE, "sinFirma": {"limon": "no pasó su examen"}})
+    assert (f["viva"]["hizo"], f["firmados"], f["sinFirma"]) == ("baja", ["papa", "cebolla"], {"limon": "no pasó su examen"})
+
+
 def test_solo_se_mira_si_gana_una_vez_por_trimestre():
     todas = parejas(0.99, luego=[(14, 8)], luego_simple=[(14, 7)])
     peor = [c._replace(perdida=9.0) if c.regla == MODELO and c.semana >= LUNES else c for c in todas]
@@ -176,38 +193,71 @@ def test_un_rango_que_se_salio_de_sus_limites_no_se_dibuja_y_los_otros_siguen():
     assert decide(pasaron(LUNES, [(52, 8)], en50=6))["dibuja"] == [50, 80, 90]
 
 
+def test_un_rango_falso_no_se_dibuja_otra_vez_por_haberse_ido_y_vuelto():
+    """El de 90 contiene 79 todo el año. Al volver, lo de antes se le olvida al de 80, que es el que se miró para volver, y no a él."""
+    todas = [c._replace(en90=7.9) for c in pasaron(LUNES + 9 * SEMANA, [(44, 8), (8, 4), (9, 8)])]
+    assert [(f["viva"]["hizo"], f["dibuja"]) for f in (decide(todas, n) for n in (8, 9))] == [("vuelve", [50, 80]), ("renueva", [50, 80])]
+
+
+def test_con_menos_de_tres_alimentos_no_se_juzgan_juntos_las_semanas_cortas():
+    """Con dos, ocho semanas de 40 pasan por azar: uno bueno se retiraría 21 de cada 100 años. Cada uno sigue con lo suyo."""
+    todas = pasaron(LUNES, [(44, 8), (8, 4)])
+    def con(n: int) -> str:
+        return hizo([c for c in todas if c.alimento in TRES[:n]], firmados=list(TRES[:n]))[0]
+    callado = hizo([sin_publicar(c) if c.alimento == "limon" else c for c in todas])[0]
+    assert (con(3), con(2), callado) == ("retira", "renueva", "renueva")
+
+
+@pytest.mark.parametrize("casos, sale", [(13, "renueva"), (14, "retira")])
+def test_de_unos_pocos_casos_que_el_freno_dejo_salir_no_se_acusa_a_nadie(casos, sale):
+    """Una semana publicada en ocho, de tres alimentos, y todo cayó fuera: 39 casos no bastan y 42 sí."""
+    calla = [sin_publicar(c) for c in pasaron(LUNES - SEMANA, [(44, 8), (7, 8)]) if c.semana >= LUNES - 8 * SEMANA]
+    fallo = [c._replace(casos=casos, en50=0, en80=0, en90=0) for c in pasaron(LUNES, [(1, 0)])]
+    assert hizo(pasaron(LUNES - 8 * SEMANA, [(44, 8)]) + calla + fallo)[0] == sale
+
+
 def con_limon(semanas: int, *tramos: tuple[int, int]) -> list[Cuenta]:
-    """La papa siempre contiene 80; el limón, lo que digan ``tramos``."""
+    """La papa y la cebolla siempre contienen 80; el limón, lo que digan ``tramos``."""
     lunes = LUNES + semanas * SEMANA
-    return pasaron(lunes, [(sum(n for n, _ in tramos), 8)], alimentos=("papa",)) + pasaron(lunes, list(tramos), alimentos=("limon",))
+    return pasaron(lunes, [(sum(n for n, _ in tramos), 8)], alimentos=("papa", "cebolla")) + pasaron(lunes, list(tramos), alimentos=("limon",))
 
 
 def test_un_solo_alimento_que_falla_se_aparta_y_vuelve_con_semanas_nuevas():
     f = decide(con_limon(0, (26, 8), (26, 4)))
-    assert f["viva"]["hizo"] == "renueva" and f["firmados"] == ["papa"] and "menos de 45" in f["sinFirma"]["limon"]
-    assert decide(con_limon(7, (26, 8), (26, 4), (7, 8)), 7)["firmados"] == ["papa"]
-    assert decide(con_limon(8, (26, 8), (26, 4), (8, 8)), 8)["firmados"] == ["papa", "limon"]
+    assert f["viva"]["hizo"] == "renueva" and f["firmados"] == ["papa", "cebolla"] and "menos de 45" in f["sinFirma"]["limon"]
+    assert decide(con_limon(7, (26, 8), (26, 4), (7, 8)), 7)["firmados"] == ["papa", "cebolla"]
+    assert decide(con_limon(8, (26, 8), (26, 4), (8, 8)), 8)["firmados"] == list(TRES)
 
 
 def test_al_volver_un_alimento_sus_semanas_malas_de_antes_no_retiran_a_los_demas():
-    """Con sus veintiséis semanas de 0 adentro, el año de los dos contendría 64."""
+    """Con sus veintiséis semanas de 0 adentro, las últimas 26 de los tres contendrían 62."""
     f = decide(con_limon(9, (26, 8), (26, 0), (9, 8)), 9)
-    assert (f["viva"]["hizo"], f["firmados"]) == ("renueva", ["papa", "limon"])
+    assert (f["viva"]["hizo"], f["firmados"]) == ("renueva", list(TRES))
+
+
+def test_un_alimento_curado_vuelve_con_sus_ultimas_veintiseis_y_lo_de_antes_no_cuenta_contra_nadie():
+    """Veinte semanas más de 0 después de apartarse, y luego 80. Con ellas adentro, el año de los tres contendría 69 y se retirarían todos."""
+    def a_las(buenas: int) -> tuple[str, list[str]]:
+        f = decide(con_limon(20 + buenas, (26, 8), (26, 0), (20, 0), (buenas, 8)), 20 + buenas)
+        return f["viva"]["hizo"], f["firmados"]
+    assert [a_las(n) for n in (24, 25, 26)] == [("renueva", ["papa", "cebolla"]), ("renueva", list(TRES)), ("renueva", list(TRES))]
 
 
 def test_lo_malo_que_ya_se_pago_no_se_cuenta_otra_vez():
-    """El limón se aparta el primer lunes y a las cuatro semanas se retiran los dos. La firma vuelve a las doce y el limón a las dieciséis: desde la retirada, 80 y 100."""
-    lunes = LUNES + 16 * SEMANA
-    todas = (pasaron(lunes, [(52, 8), (4, 0), (12, 8)], alimentos=("papa",)) + pasaron(lunes, [(26, 8), (26, 4), (4, 0), (12, 10)], alimentos=("limon",)))
-    assert [hizo(todas, n)[0] for n in (4, 12, 16)] == ["retira", "vuelve", "renueva"]
-    f = decide(todas, 16)
-    assert f["firmados"] == ["papa", "limon"] and "contuvo 90,0 de cada 100 valores en las últimas 26" in f["viva"]["porque"]
+    """El limón se aparta el primer lunes y a las cuatro semanas se retiran todos. La firma vuelve a las doce y el limón a las veinte, contando desde la retirada: los demás
+    contienen 80, y él 75. Las cuatro de 0 de antes ya lo sacaron una vez; con ellas, todos juntos contendrían 74."""
+    lunes, otros = LUNES + 20 * SEMANA, ("papa", "cebolla", "tomate")
+    todas = pasaron(lunes, [(52, 8), (4, 0), (16, 8)], alimentos=otros) + pasaron(lunes, [(26, 8), (26, 4), (8, 0), (12, 10)], alimentos=("limon",))
+    como = {"firmados": [*otros, "limon"]}
+    assert [hizo(todas, n, **como)[0] for n in (4, 12, 20)] == ["retira", "vuelve", "renueva"]
+    assert [decide(todas, n, **como)["firmados"] for n in (19, 20)] == [[*otros], [*otros, "limon"]]
+    assert "contuvo 78,8 de cada 100 valores en las últimas 26" in decide(todas, 20, **como)["viva"]["porque"]
 
 
 def test_el_que_ya_se_aparto_no_cuenta_contra_los_demas():
-    """Los dos juntos contienen 40: antes se retiraba también la papa, que contiene 80."""
+    """Los tres juntos contienen 53: antes se retiraban también la papa y la cebolla, que contienen 80."""
     f = decide(con_limon(0, (26, 8), (26, 0)))
-    assert (f["viva"]["hizo"], f["firmados"], f["ahora"]["juntos"]["cobertura80"]) == ("renueva", ["papa"], 80.0)
+    assert (f["viva"]["hizo"], f["firmados"], f["ahora"]["juntos"]["cobertura80"]) == ("renueva", ["papa", "cebolla"], 80.0)
 
 
 def test_si_fallan_todos_se_retira_y_lo_dice():
@@ -225,7 +275,7 @@ def test_un_alimento_que_la_fuente_deja_de_traer_se_aparta_y_los_demas_siguen():
 
 def test_lo_que_el_freno_no_dejo_publicar_no_es_una_fuente_callada():
     frenadas = [sin_publicar(c) if c.alimento == "limon" and c.semana >= LUNES - 8 * SEMANA else c for c in pasaron(LUNES, [(52, 8)])]
-    assert decide(frenadas)["firmados"] == ["papa", "limon"]
+    assert decide(frenadas)["firmados"] == list(TRES)
 
 
 def test_para_volver_cuentan_las_semanas_publicadas():
@@ -264,14 +314,14 @@ def test_el_rango_mas_ancho_se_quita_si_falla_donde_se_usa():
 
 def test_el_rango_mas_ancho_se_juzga_con_todos_sus_alimentos():
     """Es el de los que se mueven mucho: los que se apartan de la otra regla son justo los suyos. Con el limón contiene 60; sin él, 80."""
-    suyas = pasaron(LUNES, [(52, 8)], "ancha", alimentos=("papa",)) + pasaron(LUNES, [(52, 4)], "ancha", alimentos=("limon",))
+    suyas = pasaron(LUNES, [(52, 8)], "ancha", alimentos=("papa", "cebolla")) + pasaron(LUNES, [(52, 2)], "ancha", alimentos=("limon",))
     f = decide(con_limon(0, (26, 8), (26, 0)) + suyas, movidas=ANCHA)
-    assert f["firmados"] == ["papa"] and f["movidas"] is None
+    assert f["firmados"] == ["papa", "cebolla"] and f["movidas"] is None
 
 
 def test_lo_de_las_ultimas_cuatro_semanas_se_vuelve_a_contar():
-    f = decide(pasaron(LUNES, [(48, 8), (4, 6)], alimentos=("papa",)) + pasaron(LUNES, [(48, 8), (4, 10)], alimentos=("limon",)))
-    assert {a: (x["casos"], x["cobertura80"]) for a, x in f["ahora"].items()} == {"papa": (40, 60.0), "limon": (40, 100.0), "juntos": (80, 80.0)}
+    f = decide([c for a, cuantos in zip(TRES, (6, 8, 10)) for c in pasaron(LUNES, [(48, 8), (4, cuantos)], alimentos=(a,))])
+    assert {a: (x["casos"], x["cobertura80"]) for a, x in f["ahora"].items()} == {"papa": (40, 60.0), "limon": (40, 100.0), "cebolla": (40, 80.0), "juntos": (120, 80.0)}
     assert (f["ahora"]["papa"]["desde"], f["ahora"]["papa"]["hasta"]) == ((LUNES - 4 * SEMANA).isoformat(), (LUNES - timedelta(days=1)).isoformat())
 
 
@@ -292,11 +342,13 @@ def test_si_la_fuente_dejo_de_decir_lo_que_paso_con_todos_no_renueva():
     assert f["viva"]["hizo"] == "no renueva" and "con ningún alimento" in f["viva"]["porque"]
 
 
-def test_una_firma_nueva_de_quien_valida_empieza_de_cero():
-    """Las últimas ocho contienen 65: a la vieja, que se retiró hace cinco semanas, le faltan tres; una nueva no espera."""
-    todas = pasaron(LUNES + 5 * SEMANA, [(44, 8), (8, 4), (5, 8)])
-    assert hizo(todas, 5)[0] == "sigue retirada"
-    assert hizo(todas, 5, empieza=(LUNES + 5 * SEMANA).isoformat()) == ("renueva", MODELO)
+def test_una_firma_nueva_no_espera_las_ocho_semanas_pero_no_borra_una_mala_racha():
+    """Las últimas ocho contienen 65: a la que se retiró hace cinco semanas le faltan tres; una nueva no espera. Con tres buenas contienen 55, y las 26, 61: no pasa."""
+    def nueva(buenas: int) -> tuple[str, str]:
+        todas = pasaron(LUNES + buenas * SEMANA, [(44 - 2 * buenas, 8), (18 - 2 * buenas, 4), (buenas, 8)])
+        return hizo(todas, buenas)[0], hizo(todas, buenas, empieza=(LUNES + buenas * SEMANA).isoformat())[0]
+    assert (nueva(5), nueva(3)) == (("sigue retirada", "renueva"), ("sigue retirada", "retira"))
+    todas = pasaron(LUNES, [(52, 8)])
     assert decide(todas, -1) == base()
 
 

@@ -23,6 +23,8 @@ from .pronostico_bases import ANIO, Historia, Pregunta, _de_la_epoca, historia_d
 from .datos_feriados import feriados
 from .pronostico_panel import DatosNoSirven, Vista, lunes_de
 
+#: Cuántas semanas seguidas puede faltar una causa.
+SIN_CAUSA = 4
 #: Semanas con dato para que un alimento ayude a aprender.
 HISTORIA = 104
 #: Un alimento que en una semana normal se mueve menos que esto (fideos, aceite) no enseña nada sobre uno que sí.
@@ -142,8 +144,17 @@ def _causa(vista: Vista, c: Causa, alimento: str, vacia: np.ndarray) -> np.ndarr
     return vista.de(*clave) if clave in vista.claves else vacia
 
 
+def con_causas(vista: Vista, p: Pregunta, causas: Sequence[Causa]) -> None:
+    """Una causa que dejó de llegar detiene al modelo que la pide. Vacía pasaría por «lo de siempre», y se diría que no ayuda cuando no estaba."""
+    vacia = np.full(len(vista.semanas), np.nan)
+    for c in causas:
+        for serie, _ in p.objetivos:
+            if not np.isfinite(_causa(vista, c, serie.split(".")[1], vacia)[-SIN_CAUSA:]).any():
+                raise DatosNoSirven(f"de «{c.serie}» para {serie} no hay nada en las últimas {SIN_CAUSA} semanas")
+
+
 @lru_cache(maxsize=None)
-def _feriados(desde: date, semanas: int) -> np.ndarray:
+def feriados_de(desde: date, semanas: int) -> np.ndarray:
     """(semana, 2): cuántos feriados trae, y si cae en ella Navidad o Año Nuevo."""
     salen, enero = np.zeros((semanas, 2)), date((desde + timedelta(days=3)).year, 1, 1)
     for dia in {f.fecha for f in feriados(max(desde, enero), desde + timedelta(weeks=semanas, days=-1)) if f.tipo == "feriado" and "PE" in f.lugares}:
@@ -155,7 +166,7 @@ def _feriados(desde: date, semanas: int) -> np.ndarray:
 
 def _del_calendario(vista: Vista, semanas: int, horizontes: Sequence[int]) -> np.ndarray:
     """(semana, horizonte, 2): los de la semana que se pronostica."""
-    todas = _feriados(lunes_de(vista.primera), semanas + max(horizontes))
+    todas = feriados_de(lunes_de(vista.primera), semanas + max(horizontes))
     return np.stack([todas[k:k + semanas] for k in horizontes], 1)
 
 
@@ -197,6 +208,7 @@ def _base(h: Historia, grupo: str) -> np.ndarray:
 def filas(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa] = ()) -> Filas:
     """Todo lo que se puede aprender y, en la última semana, desde donde se pronostica."""
     grupo, lugar = _grupo(p)
+    con_causas(vista, p, causas if juego == "PIC" else ())
     historias = _alimentos(vista, grupo, lugar, [o[0].split(".")[1] for o in p.objetivos])
     escala, base = (np.stack([de(h) for h in historias.values()]) for de in (lambda h: escala_de(h.y), lambda h: _base(h, grupo)))
     por = [_columnas(vista, a, h, s, grupo, lugar, juego, causas) for (a, h), s in zip(historias.items(), escala)]

@@ -21,5 +21,8 @@ Sellar, repetir un lunes que ya pasó y comparar a los candidatos cada semana, s
    (`test_lo_del_lunes_pasado_sigue_solo_si_hoy_calla_y_vale_la_misma_firma`).
 3. **Con el archivo de firmas roto, usar la del código era más fácil.** `Accepted:` no: publicaría un retiro. Se pierde la pantalla de esa semana y se guardan los sellos.
 4. **El primer lunes después de una pausa el modelo del puesto sigue callado,** porque mira dos semanas seguidas, aunque la regla simple ya podría responder. `Accepted:` es un lunes por pausa.
-5. **Un alimento atrasado calla a los cinco de su pregunta.** `Gap:` así se examinó, los cinco juntos. Separarlos pide otro examen.
+5. **Un alimento atrasado callaba a los cinco de su pregunta,** y a las tres semanas vencía la firma de los otros cuatro. `Fixed:` lo vio la validación. Calla solo el atrasado, y sigue una semana lo que se dijo de él.
+   Las reglas simples de los otros cuatro tienen el mismo centro. El ancho lo corrigen los cinco juntos y el modelo del puesto aprende de los cinco, así que ahí cambian algo: menos de 5 % en la prueba
+   (`test_a_los_otros_cuatro_solo_les_cambia_lo_que_se_aprende_de_los_cinco_juntos`). En los 287 lunes de julio de 2021 a diciembre de 2026 nunca faltó solo una parte: lo examinado y firmado no cambia.
 6. **Si el robot no lee nada durante una semana, esa semana se pierde,** aunque el lunes ya tenga los precios. `Accepted:` contarlos obligaría a creerle a la fecha de la fuente y no a la de cuándo los vimos.
+7. **Una regla que no va a la pantalla callaba a la que sí.** `Fixed:` falta ella sola en el sello, con su motivo (`test_una_regla_que_no_va_a_la_pantalla_y_calla_no_detiene_el_sello`).

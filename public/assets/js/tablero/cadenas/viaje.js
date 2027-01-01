@@ -2,6 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
+import { MAPA } from './mapa-de.js';
 import { aviso, deQuien } from './origen-caminos.js';
 import { cuenta, para } from './reloj.js';
 import { delKilo, enVoz, gris, pregunta, segunda, sinVuelta, titular } from './viaje-dice.js';
@@ -39,12 +40,12 @@ function alOido(e, v, x, f) {
 /** Con una sola causa, la llave del diésel no está y no cuenta. */
 const sinDiesel = (v, x) => (v.sola ? { ...x, diesel: 0 } : x);
 const deVias = (vias, antes) => (vias ? html`${antes}cortes, ${enlace(vias.url, vias.institucion)}` : '');
-const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${deVias(vias, '; ')}.</p>`;
+const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${deVias(vias, '; ')}; kilómetros, ${MAPA}.</p>`;
 /** Un alimento sin vuelta que dar: lo que pasa, de quién depende y por dónde seguir mirando. */
 function sinDibujo(e, f) {
   const { pregunta: p, grande, cifra, demas } = sinVuelta(f), x = f.cortes && { quien: deQuien(f.cortes, f.nombre), ...aviso(f.cortes, f.nombre) };
   return html`<section class="tb-panel cad-panel via-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">Vías al ${fechaCorta(f.fecha)}</p><h2 class="cad-pregunta">${p}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p>${x ? html`<p class="cad-segunda" data-desde="1"><strong>${x.quien}. ${demas}</strong> <span data-desde="2">${x.donde}</span></p>` : ''}</div>
-    <p class="visually-hidden" role="status" data-desde="1">${grande}: ${cifra}. ${x ? `${x.quien}. ${demas}` : ''}</p><div class="via-mas"><button type="button" class="tb-btn tb-btn-1" data-vista="origen">Ver de dónde llega</button></div></section>${e.fuentes.vias ? html`<p class="tb-nota" data-desde="1">Fuente: ${deVias(e.fuentes.vias, '')}.</p>` : ''}`;
+    <p class="visually-hidden" role="status" data-desde="1">${grande}: ${cifra}. ${x ? `${x.quien}. ${demas}` : ''}</p><div class="via-mas"><button type="button" class="tb-btn tb-btn-1" data-vista="origen">Ver de dónde llega</button></div></section>${e.fuentes.vias ? html`<p class="tb-nota" data-desde="1">Fuente: ${deVias(e.fuentes.vias, '')}; caminos, ${MAPA}.</p>` : ''}`;
 }
 /** ``alto``: los píxeles que hay para el dibujo. ``aire``: los que pide el letrero de cada tubo. ``quieto``: la persona pidió que nada se mueva. */
 export function pagina(e, { alto, aire, ancha, quieto }) {

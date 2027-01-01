@@ -49,11 +49,11 @@ def _del_puesto(hasta: date) -> tuple[list, list]:
     return puesto, mayor
 
 
-def _escribe(carpeta, hasta: date, menos: str = "") -> None:
-    """Precios de lunes a sábado y toneladas de todos los días, hasta ``hasta``. ``menos`` deja de informar dos semanas antes."""
+def _escribe(carpeta, hasta: date, menos: tuple[str, ...] = ()) -> None:
+    """Precios de lunes a sábado y toneladas de todos los días, hasta ``hasta``. Los de ``menos`` dejan de informar dos semanas antes."""
     precio, ingreso = [], []
     for k, a in enumerate(documento.ALIMENTOS, start=1):
-        suyos = _camina(k, hasta - 15 * UN_DIA if a == menos else hasta)
+        suyos = _camina(k, hasta - 15 * UN_DIA if a in menos else hasta)
         precio += [[f"precio-mayor.{a}", "lima-mayor", x, f"{v:.5f}", x + UN_DIA] for x, v in suyos if x.weekday() < 6]
         ingreso += [[f"ingreso.{a}", "lima-mayor", x, f"{100 * v:.2f}", x + 2 * UN_DIA] for x, v in suyos]
     puesto, mayor = _del_puesto(hasta)
@@ -178,10 +178,10 @@ def test_la_huella_de_los_datos_no_depende_de_como_se_comprimio(sellado, tmp_pat
 
 
 @pytest.mark.parametrize("ahora, hasta, menos, motivo", [
-    (AHORA - timedelta(hours=2), date(2027, 1, 3), "", "en Lima es 2027-01-03 y el 2027-01-04 solo se sella ese lunes o el martes"),  # en Londres ya es lunes
-    (AHORA + timedelta(hours=47), date(2027, 1, 3), "", "en Lima es 2027-01-06"),
-    (AHORA, date(2027, 1, 4), "", "los datos ya traen el 2027-01-04"),
-    (AHORA, date(2027, 1, 3), "tomate", "ninguna pregunta puede responder.*precio-mayor.tomate es del 2026-12-19: la fuente viene atrasada"),
+    (AHORA - timedelta(hours=2), date(2027, 1, 3), (), "en Lima es 2027-01-03 y el 2027-01-04 solo se sella ese lunes o el martes"),  # en Londres ya es lunes
+    (AHORA + timedelta(hours=47), date(2027, 1, 3), (), "en Lima es 2027-01-06"),
+    (AHORA, date(2027, 1, 4), (), "los datos ya traen el 2027-01-04"),
+    (AHORA, date(2026, 12, 19), (), "ninguna pregunta puede responder.*precio-mayor.papa es del 2026-12-19: la fuente viene atrasada"),
 ])
 def test_se_niega_y_dice_por_que(tmp_path, ahora, hasta, menos, motivo):
     _escribe(tmp_path, hasta, menos)
@@ -229,14 +229,25 @@ def test_si_se_niega_termina_con_cuatro_y_no_deja_nada(sellado, tmp_path, monkey
     assert "siea-ingreso.csv.gz" in capsys.readouterr().out and not (tmp_path / "sellos").exists() and not (tmp_path / "salida.json").exists()
 
 
+def _calla(vista, p):
+    raise ValueError("faltan semanas")
+
+
 def test_una_regla_que_no_respondio_no_sale_con_el_pronostico_de_su_rival(sellado, monkeypatch):
     """Al poner notas, donde una calla va la del rival. En la pantalla no: sería firmar con un nombre lo que dijo otro."""
-    def calla(vista, p):
-        raise ValueError("faltan semanas")
     de_verdad = cuestiones.CUESTIONES["precio-mayor"]
-    monkeypatch.setitem(cuestiones.CUESTIONES, "precio-mayor", de_verdad._replace(modelos={**de_verdad.modelos, "reciente": calla}))
+    monkeypatch.setitem(cuestiones.CUESTIONES, "precio-mayor", de_verdad._replace(modelos={**de_verdad.modelos, "reciente": _calla}))
     with pytest.raises(DatosNoSirven, match="precio-mayor, 2027-01-04: ValueError: faltan semanas"):
         cuestiones.corridas(s.tabla(sellado[0], "precio-mayor", Uso.PUBLICAR), "precio-mayor", LUNES, ["reciente"])
+
+
+def test_una_regla_que_no_va_a_la_pantalla_y_calla_no_detiene_el_sello(sellado, monkeypatch):
+    """El puesto publica ``junta``. Si calla ``reciente``, falta en el sello, con su motivo, y lo demás no cambia en nada."""
+    del_puesto = cuestiones.CUESTIONES["precio-consumidor"]
+    monkeypatch.setitem(cuestiones.CUESTIONES, "precio-consumidor", del_puesto._replace(modelos={**del_puesto.modelos, "reciente": _calla}))
+    sello, callada = s.sella(sellado[0], LUNES, AHORA, "abc123"), ("precio-consumidor", "reciente+corrige")
+    assert sello["calla"] == {"precio-consumidor:reciente+corrige": "ValueError: faltan semanas"} and sello["pantalla"] == sellado[1]["pantalla"]
+    assert sello["respuestas"] == [r for r in sellado[1]["respuestas"] if (r["grupo"], r["regla"]) != callada]
 
 
 # --- Con qué firma ---------------------------------------------------------------------------------------------------------
@@ -266,15 +277,46 @@ def test_con_las_firmas_rotas_se_espera_y_despues_se_sella_sin_publicar(sellado,
 
 # --- Cuando una fuente calla ------------------------------------------------------------------------------------------------
 
-def test_un_precio_atrasado_calla_su_pregunta_y_la_que_depende_de_ella_sin_esperar(sellado, tmp_path):
-    """Al modelo del puesto le falta el mayorista de ese alimento. A las toneladas, nada. Repetido, calla lo mismo."""
-    _escribe(tmp_path, date(2027, 1, 3), "tomate")
-    (tmp_path / "siea-ingreso.csv.gz").write_bytes((sellado[0] / "siea-ingreso.csv.gz").read_bytes())
-    sello = s.sella(tmp_path, LUNES, AHORA, "abc123")
-    assert sello["calla"].keys() == {"precio-mayor", "precio-consumidor"} and len(sello["pantalla"]["pronosticos"]) == 5
-    assert "precio-mayor.tomate es del 2026-12-19: la fuente viene atrasada" in sello["calla"]["precio-mayor"]
-    (dice,) = repite.repite(tmp_path, [LUNES], procesos=1)
-    assert dice["calla"].keys() == sello["calla"].keys() and dice["pantalla"] == sello["pantalla"]
+@pytest.fixture(scope="module")
+def sin_tomate(sellado, tmp_path_factory):
+    """El mayorista del tomate deja de informar el 19 de diciembre. Las toneladas, no."""
+    d = tmp_path_factory.mktemp("sin-tomate")
+    _escribe(d, date(2027, 1, 3), ("tomate",))
+    (d / "siea-ingreso.csv.gz").write_bytes((sellado[0] / "siea-ingreso.csv.gz").read_bytes())
+    return d, s.sella(d, LUNES, AHORA, "abc123")
+
+
+def _respuestas(sello: dict) -> dict:
+    return {(r["serie"], r["regla"]): np.array(r["semanas"]) for r in sello["respuestas"]}
+
+
+def _cuanto_cambia(uno: dict, otro: dict, grupo: str) -> np.ndarray:
+    """(respuesta, semana, nivel), en partes, de lo que está en los dos."""
+    a, b = _respuestas(uno), _respuestas(otro)
+    return np.abs(np.array([b[k] / a[k] for k in b if k[0].startswith(grupo)]) - 1)
+
+
+def test_un_alimento_atrasado_no_se_lleva_a_los_otros_cuatro(sellado, sin_tomate):
+    """Calla el tomate en el mayorista y, con él, en el puesto, que lo mira. Repetido, calla lo mismo."""
+    carpeta, sello = sin_tomate
+    assert sello["calla"] == dict.fromkeys(("precio-mayor.tomate", "precio-consumidor.tomate"), "lo último que se sabe de precio-mayor.tomate es del 2026-12-19: la fuente viene atrasada")
+    salen = {p["nodo"] for p in sello["pantalla"]["pronosticos"]}
+    assert {p["nodo"] for p in sellado[1]["pantalla"]["pronosticos"]} - salen == {"precio-tomate", "consumo-tomate"} and len(salen) == 13
+    (dice,) = repite.repite(carpeta, [LUNES], procesos=1)
+    assert dice["calla"] == sello["calla"] and dice["pantalla"] == sello["pantalla"] and dice["respuestas"] == sello["respuestas"]
+
+
+def test_a_los_otros_cuatro_solo_les_cambia_lo_que_se_aprende_de_los_cinco_juntos(sellado, sin_tomate):
+    """Las toneladas salen iguales. En el mayorista, el centro es el mismo y el ancho, que corrigen los cinco con sus aciertos, cambia apenas. En el puesto el
+    modelo aprende de los cinco: cambia, y poco."""
+    assert {k[0] for k in _respuestas(sellado[1]).keys() - _respuestas(sin_tomate[1]).keys()} == {"precio-mayor.tomate", "precio-consumidor.tomate"}
+    toneladas, mayor, puesto = (_cuanto_cambia(sellado[1], sin_tomate[1], grupo) for grupo in ("ingreso", "precio-mayor", "precio-consumidor"))
+    assert toneladas.max() == 0 and mayor[..., 3].max() == 0
+    assert 0 < mayor.max() < 0.05 and 0 < puesto.max() < 0.05
+
+
+def test_del_alimento_atrasado_sigue_lo_que_se_dijo_el_lunes_anterior(sellado):
+    assert _quedan(_del_lunes_pasado(sellado[1]), faltan=("precio-consumidor.tomate", "precio-consumidor:reciente+corrige")) == ["consumo-tomate"]
 
 
 def _del_lunes_pasado(sello: dict, **cambia) -> dict:
@@ -410,10 +452,10 @@ def test_repetir_un_tramo_es_igual_que_repetir_cada_lunes_y_no_mira_lo_que_vino_
 
 
 def test_un_lunes_con_la_fuente_atrasada_dice_que_se_habria_negado_y_los_demas_salen(tmp_path, capsys):
-    """El tomate deja de informar el 19 de diciembre: el 21 todavía se puede y el 28 no."""
-    _escribe(tmp_path, date(2027, 1, 3), "tomate")
+    """Todo deja de informar el 19 de diciembre: el 21 todavía se puede y el 28 no."""
+    _escribe(tmp_path, date(2026, 12, 19))
     assert repite.main([str(tmp_path), str(tmp_path / "sale"), "2026-12-21", "2026-12-28"]) == 4
     bien, mal = (json.loads((tmp_path / "sale" / f"repite-2026-12-{d}.json").read_text(encoding="utf-8")) for d in (21, 28))
     assert bien["calla"] == {} and len(bien["pantalla"]["pronosticos"]) == 15 and "respuestas" not in mal
-    assert "tomate es del 2026-12-19: la fuente viene atrasada" in mal["motivo"] and "en 1 se habría negado" in capsys.readouterr().out
+    assert "papa es del 2026-12-19: la fuente viene atrasada" in mal["motivo"] and "en 1 se habría negado" in capsys.readouterr().out
     assert repite.main([str(tmp_path), str(tmp_path / "sale"), "2026-12-22"]) == 2
