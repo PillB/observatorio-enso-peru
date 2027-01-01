@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Optional
 
 from ..feeds import MONTHS_ES
+from .datos_calido import CALIDO
 from .refresco import FuenteCambio
 
 #: Lo que el sitio publica del ENFEN, debajo de su dirección.
@@ -29,8 +30,8 @@ INTENSIDADES = {"extraordinaria": ("calida_extraordinaria",), "fuerte": ("calida
                 "fria": ("fria_debil", "fria_moderada", "fria_fuerte")}
 #: Cuánto más caliente que lo usual estuvo el mar de la costa, de enero a diciembre (ICEN del IGP, °C): los dos El Niño más fuertes, y 2015, que siguió fuerte hasta fin de año. De más de
 #: ``CALIDO`` es cálido.
-MAR, CALIDO = {"2015": (-0.06, -0.18, 0.20, 0.88, 1.60, 2.10, 2.13, 2.15, 2.02, 2.23, 2.21, 2.06),
-               "1998": (3.49, 3.03, 2.76, 2.81, 2.66, 2.22, 1.58, 0.87, 0.49, 0.11, -0.05, -0.40), "1983": (2.85, 2.63, 2.87, 3.48, 4.13, 4.32, 3.99, 3.00, 2.03, 1.13, 0.70, 0.24)}, 0.5
+MAR = {"2015": (-0.06, -0.18, 0.20, 0.88, 1.60, 2.10, 2.13, 2.15, 2.02, 2.23, 2.21, 2.06),
+               "1998": (3.49, 3.03, 2.76, 2.81, 2.66, 2.22, 1.58, 0.87, 0.49, 0.11, -0.05, -0.40), "1983": (2.85, 2.63, 2.87, 3.48, 4.13, 4.32, 3.99, 3.00, 2.03, 1.13, 0.70, 0.24)}
 
 
 #: El año que sigue al de este El Niño. Los caminos son de él: en otro no dicen nada.
@@ -114,9 +115,11 @@ def el_mas_nuevo(leidos: Iterable[dict]) -> dict:
     """La tabla del último informe con lo que dice el último comunicado, aunque hayan llegado por separado. Los caminos, los de hoy: no dependen del informe."""
     todos = [*leidos]
     dice = max(todos, key=lambda x: x["comunicado"]["fecha"])
-    return {**max(todos, key=lambda x: x["fecha"]), **{k: dice[k] for k in _DEL_COMUNICADO}, "caminos": CAMINOS}
+    return {**{k: v for k, v in max(todos, key=lambda x: x["fecha"]).items() if k != "calido"}, **{k: dice[k] for k in _DEL_COMUNICADO}, "caminos": CAMINOS}
 
 
-def arma(copia: dict, antes: Iterable[dict], avisa: Callable[[str], None]) -> dict:
-    """La parte del documento. ``antes``: lo que ya se tenía, leído aparte o en otra ronda."""
-    return {"duracion": [el_mas_nuevo([*antes, del_sitio(copia, avisa)])]}
+def arma(copia: dict, antes: Iterable[dict], avisa: Callable[[str], None], cuenta: Callable[[Optional[list[str]]], Optional[dict]] = lambda termina: None) -> dict:
+    """La parte del documento. ``antes``: lo que ya se tenía, leído aparte o en otra ronda. ``cuenta``: los meses cálidos seguidos (``datos_calido``), con lo que dice el último comunicado."""
+    x = el_mas_nuevo([*antes, del_sitio(copia, avisa)])
+    calido = cuenta(x["termina"])
+    return {"duracion": [{**x, "calido": calido} if calido else x]}

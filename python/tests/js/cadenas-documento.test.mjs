@@ -879,6 +879,18 @@ test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con 
   assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
 });
 
+test('los meses cálidos seguidos suman desde su primer mes, y «si acaba» es en los meses que dice el ENFEN', () => {
+  const julio = { mes: '2027-07', meses: 17 }, agosto = { mes: '2027-08', meses: 18 }, diciembre = { mes: '2027-12', meses: 22 };
+  const calido = { desde: '2026-03', hasta: '2026-10', meses: 8, umbral: 0.5, siAcaba: [julio, agosto], siSigue: diciembre, masLargos: { meses: 17, desde: ['1997-04'] }, dice: 'Van 8. Si acaba, 17 o 18; los más largos, 17. Si sigue, 22, y ninguno duró tanto.',
+    fuente: { institucion: 'IGP', url: 'https://ejemplo.pe/icen' }, firma: 'revisión aparte' };
+  const lleva = (x, mas = {}) => ({ calido: { ...calido, ...x }, ...mas }), sinMes = { termina: null, comunicado: { ...dura().comunicado, cita: null } };
+  const enDiciembre = { termina: ['2027-12', '2027-12'], comunicado: { ...dura().comunicado, cita: 'Acabaría en diciembre de 2027.' } }, corto = 'Van 8. Si acaba, 17 o 18; los más largos, 17.';
+  for (const bien of [lleva({}), lleva({ siAcaba: [] }), lleva({ siAcaba: [] }, sinMes), lleva({ siSigue: null, dice: corto }), lleva({ siAcaba: [diciembre], siSigue: null }, enDiciembre)]) assert.doesNotThrow(con(conDura(dura(bien))));
+  noPasaDura('los meses cálidos', lleva({}, sinMes), lleva({ siAcaba: [diciembre] }, enDiciembre), ...[{ hasta: '2026-010' }, { firma: null }, { meses: 9 }, { meses: 9, dice: `${calido.dice} 9` }, { umbral: 0.4 }, { desde: '2026-02' }, { desde: undefined }, { fuente: undefined },
+    { dice: 'Van 8. Si acaba, 17 o 18. Si sigue, más.' }, { dice: 'Van 8. Si acaba, 17 o 118; los más largos, 17. Si sigue, 22.' }, { masLargos: undefined }, { masLargos: { meses: 16 } }, { siAcaba: [agosto] }, { siAcaba: [julio] }, { siAcaba: [agosto, julio] }, { siAcaba: undefined },
+    { siAcaba: [julio, { ...agosto, meses: 17 }] }, { siSigue: undefined }, { siSigue: { mes: '2027-11', meses: 21 }, dice: `${calido.dice} 21` }, { siSigue: null, dice: `${corto.slice(0, -1)}, y ninguno duró tanto.` }, { hasta: '2026-12', meses: 10, dice: `${calido.dice} 10` }].map((x) => lleva(x)));
+});
+
 /** La cadena de El Niño a la gente, con cifras inventadas: seis cajas dicen algo de 2027, el mínimo; el dengue solo trae lo contado, y el combustible viene de afuera. */
 const DE_QUIEN = { quien: 'Uno', fecha: '2026-12-18', url: 'https://ejemplo.pe/uno', cita: 'lo que dijo' };
 const dijo = (valor, mas = {}) => ({ valor, cuando: '2027', unidad: 'u', seguridad: 'media', ...DE_QUIEN, ...mas }), midio = (valor, mas = {}) => dijo(valor, { cuando: '1998', evento: '1997-98', ...mas });
