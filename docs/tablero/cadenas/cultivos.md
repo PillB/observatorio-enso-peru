@@ -1,7 +1,7 @@
-# Clima y cultivos: lluvia y temperatura por provincia
+# Clima y cultivos: lluvia, temperatura y siembras
 
 Lluvia y temperatura de cada semana en las 196 provincias, pesadas por las hectáreas de papa, cebolla, zanahoria, tomate y limón. Dicen qué tiempo hizo donde se siembra,
-**no cuánto se perdió**: los rangos que aguanta cada cultivo y su rendimiento todavía no están. Las series y sus notas van en la carpeta `datos/` del proyecto, no en el repositorio.
+**no cuánto se perdió**: los rangos que aguanta cada cultivo todavía no están. Lo que se siembra y se cosecha por departamento está en [su sección](#siembras-y-cosechas-del-midagri). Las series y sus notas van en la carpeta `datos/` del proyecto, no en el repositorio.
 
 ## Qué serie usar
 
@@ -35,6 +35,23 @@ Con `-papa`, `-tomate` y demás al final, la misma serie pesada por un solo alim
 | PISCOt | En Huaral y Cañete la máxima salta a +7 °C en agosto de 1997, y la mínima no | Parece falla de una estación: no apoyarse en ese mes |
 | CHIRPS y las API de NASA POWER y de HydroShare | Su `robots.txt` no permite esas rutas a un programa | No se usan |
 
+## Siembras y cosechas del MIDAGRI
+
+`cultivos_boletin.py` lee los cuadros por región del [boletín mensual](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026) y del [anuario](https://www.gob.pe/institucion/midagri/informes-publicaciones/2730325-compendio-anual-de-produccion-agricola);
+`cultivos_siembras.py` saca lo de cada mes. Hay siembras desde agosto de 2016 y cosechas desde enero de 2017, hasta octubre de 2026. Cada mes lleva dos cifras: la primera, con el día en que salió, y la de cierre, un año después (`-cierre`).
+
+**No sirven para avisar de lo que va a llegar.** Hasta 2023, sembrar más o menos de lo usual en un departamento no cambió lo que mandó a Lima de 3 a 5 meses después: coinciden 0,05 sobre 1 (rango de 95 %, de −0,01 a 0,10; 1 400 casos).
+Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDAGRI da por cosechadas ese mismo mes (0,03). Sirven para saber **cuándo** siembra y cosecha cada lugar.
+
+| Trampa | Qué se hace |
+|---|---|
+| El cuadro trae el acumulado de la campaña, no el mes | Se resta la edición anterior. Si sale negativo, ese mes no se dice |
+| Una región que no informó aparece con cero o casi | 750 casos van en `cultivos-siembras-dudosas.csv`. En los 67 que se pueden contrastar con el mercado, la mitad mandó a Lima 101 % o más de lo usual: el campo existía |
+| La primera cifra no siempre crece: 23 de 100 suben más de 10 % y 11 de 100 bajan más de 10 % | Una primera cifra se compara solo con primeras cifras |
+| Las ediciones de diciembre de 2019 y enero de 2020 traen solo un mes | Se descartan solas: más de la mitad de sus acumulados baja |
+| En siembras, «maíz amiláceo» lleva también el choclo, y «arveja» y «haba», la verde | La serie lo dice en su nombre: `maiz-amilaceo-y-choclo` |
+| El limón es un árbol | No tiene siembras, solo cosecha y toneladas |
+
 ## Deslizamientos
 
 `cultivos_umbral.py` trae desde cuántos milímetros por semana son probables, por región: un [estudio del SENAMHI](https://nhess.copernicus.org/articles/23/1191/2023/) con 377 casos del Perú.
@@ -47,7 +64,9 @@ Va de 4 a 15 mm en la costa de Cañete al sur y de 93 a 103 mm en la selva centr
 cd python && pip install -r requirements-cadenas.txt
 python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
 python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
+python -m enso.cadenas.cultivos siembras CARPETA SALIDA
 ```
 
 `CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
+Para `siembras`, los Excel van en `boletines/AAAA-MM.xlsx` y `anuarios/AAAA.xls`, con `siea-origen.csv.gz` al lado.
 **Falta un programa que arme esos tres archivos solo:** mientras no exista, la corrida semanal no puede ir sin una persona.

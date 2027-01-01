@@ -2,21 +2,27 @@
 
     python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
     python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
+    python -m enso.cadenas.cultivos siembras CARPETA SALIDA
 
 ``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lat, lon, dias, valores) y ``temperatura.npz``
-(las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Qué es cada fuente y sus trampas: docs/tablero/cadenas/cultivos.md.
+(las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Para ``siembras``, los Excel del MIDAGRI en
+``boletines/AAAA-MM.xlsx`` y ``anuarios/AAAA.xls``, y ``siea-origen.csv.gz``, lo que cada departamento manda a Lima. Qué es cada fuente y sus trampas: docs/tablero/cadenas/cultivos.md.
 """
 
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
-from typing import Iterator, NamedTuple
+from typing import Iterable, Iterator, NamedTuple
 
 import numpy as np
 
+from enso.cadenas import cultivos_boletin as midagri
+from enso.cadenas import cultivos_siembras as siem
 from enso.cadenas import cultivos_temperatura as temp
 from enso.cadenas.cultivos_rejilla import DIA, Distrito, celda, escribe, por_provincia, por_semana
 
@@ -98,8 +104,56 @@ def temperatura(carpeta: Path, salida: Path) -> dict[str, int]:
     return n
 
 
+def _cifras(primera: dict[siem.Clave, siem.Cifra], ultima: dict[siem.Clave, siem.Cifra], variables: tuple[str, ...]) -> Iterator[tuple]:
+    """Una fila por cifra, en el formato común. ``-cierre`` es la última que se conoce."""
+    for sufijo, cifras in (("", primera), ("-cierre", ultima)):
+        for (variable, alimento, lugar, mes), c in sorted(cifras.items()):
+            if variable in variables:
+                yield f"{variable}{sufijo}.{alimento}", lugar, f"{mes}-01", f"{c.valor:g}", c.publicado
+
+
+def _tabla(salida: Path, nombre: str, cabecera: str, filas: Iterable[tuple]) -> int:
+    abre = gzip.open if nombre.endswith(".gz") else open
+    n = 0
+    with abre(salida / nombre, "wt", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(cabecera.split(","))
+        for n, fila in enumerate(filas, 1):
+            w.writerow(fila)
+    return n
+
+
+def _toneladas(ruta: Path) -> dict[tuple[str, str, str], float]:
+    """{(alimento, departamento, mes): toneladas que llegaron a Lima}. El último mes cuenta solo si llega al día 28."""
+    sale: dict[tuple[str, str, str], float] = defaultdict(float)
+    hasta = ""
+    with gzip.open(ruta, "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            alimento = r["serie"].removeprefix("origen.")
+            hasta = max(hasta, r["fecha"])
+            if len(r["lugar"]) == 2 and "." not in alimento:
+                sale[alimento, r["lugar"], r["fecha"][:7]] += float(r["valor"])
+    return {k: v for k, v in sale.items() if k[2] < hasta[:7] or hasta[8:] >= "28"}
+
+
+def siembras(carpeta: Path, salida: Path) -> dict[str, int]:
+    acumulados = [a for f in sorted((carpeta / "boletines").glob("*.xlsx")) for a in midagri.boletin(f.stem, midagri.hojas(f))]
+    anuarios = {k: v for f in sorted((carpeta / "anuarios").glob("*.xls*")) for k, v in midagri.anuario(int(f.stem), midagri.hojas(f)).items()}
+    mensual = siem.por_mes(acumulados)
+    primera, ultima = siem.departamento(mensual[0]), siem.departamento(siem.cierre(mensual[1], anuarios))
+    dudas, hasta = siem.con_lo_que_llego(siem.en_duda(primera, ultima), _toneladas(carpeta / "siea-origen.csv.gz")), max(a.edicion for a in acumulados)
+    campana = f"{midagri.ciclo('siembra', hasta)[0]}-08"
+    filas = [c for desde in (campana, siem.siguiente(hasta, -5)) for c in siem.compara(primera, dudas, desde, hasta)]
+    contrato = "serie,lugar,fecha,valor,publicado"
+    return {n: _tabla(salida, n, cabecera, que) for n, cabecera, que in (
+        ("cultivos-siembras.csv.gz", contrato, _cifras(primera, ultima, ("siembra",))),
+        ("cultivos-cosechas.csv.gz", contrato, _cifras(primera, ultima, ("cosecha", "produccion"))),
+        ("cultivos-siembras-dudosas.csv", ",".join(siem.Duda._fields), dudas),
+        ("cultivos-siembras-campana.csv", ",".join(siem.Comparacion._fields) + ",cambio_pct", ((*c, round(c.cambio, 1)) for c in filas)))}
+
+
 def main(argv: list[str]) -> int:
-    que = {"lluvia": lluvia, "temperatura": temperatura}.get(argv[0] if argv else "")
+    que = {"lluvia": lluvia, "temperatura": temperatura, "siembras": siembras}.get(argv[0] if argv else "")
     if que is None or len(argv) != 3:
         print(__doc__, file=sys.stderr)
         return 2
