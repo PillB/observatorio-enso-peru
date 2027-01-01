@@ -106,7 +106,16 @@ Se miró después de escribir la cifra principal. Contra las dos semanas libres 
 * **La papa es lo que se sale.** Llegó 21 % menos, casi el doble que en la peor de las seis, y son 9 707 toneladas: la Navidad con menos papa desde 2019.
 * **El total se sale por poco, y depende de contra qué se mire.** Contra las cuatro semanas anteriores da −17,0, y en 2023 fue −18,7: ahí cabe en lo de siempre. La papa se sale de las dos maneras (−20,8 contra −14,8 la peor).
 * La cebolla bajó lo de otras Navidades. Su caso se sigue aparte, contra los mismos días de otros años.
-* **No dice que sea la vía.** La papa casi no viene por la Panamericana Sur. Con seis Navidades, 2026 quedaría por debajo de todas 1 de cada 7 veces por puro azar, y se miran cinco alimentos.
+* **Lo que falta de papa es la de los valles de Lima, y no es ni el feriado ni la Panamericana Sur.** Toneladas de la semana de Navidad, por origen:
+
+| | Región Lima | Huánuco, Junín y Pasco | Los demás |
+|---|---|---|---|
+| Las seis anteriores | 3 212 a 4 199 | 6 179 a 8 234 | 347 a 1 907 |
+| **2026** | **246** | 7 823 | 1 638 |
+
+  La sierra central mandó lo de siempre. Los valles de Lima ya venían bajando desde mediados de noviembre: 2 741, 2 730, 2 215, 1 279, 522 y 246 por semana, cuando suelen estar cerca de 5 000. Esto ya se sabía al escribir
+  [E10](efectos.md): de ahí salió esa pregunta, y por eso 2026 no puede confirmar su causa. Son envíos declarados por origen.
+* Con seis Navidades, 2026 quedaría por debajo de todas 1 de cada 7 veces por puro azar, y se miran cinco alimentos.
 * **Puede cambiar:** la fuente corrige toneladas hasta cuatro semanas después.
 
 **Lo que la tabla de arriba no previó.** Decía qué escribir si «el feriado no se ve»: que lo de Navidad no se le puede cargar al feriado. Sería falso: el promedio no se ve, pero fin de año sí baja. La frase que se propone no habla de feriados ni de causas:
