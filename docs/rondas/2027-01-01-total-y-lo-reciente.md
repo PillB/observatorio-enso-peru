@@ -15,6 +15,7 @@ Las tarjetas mezclaban un total, un cambio porcentual y una flecha junto al mism
 | R6 | Treinta y seis mutaciones: el número de semanas, la parte contra el total equivocado, el año que recién empieza, la historia incompleta, el cero, lo de antes con días sin leer, los fallecidos del otro plazo, un naranja con ícono. Cada una hace fallar su prueba | `test_cuantas_emergencias_hubo_y_en_que_dia_ocurrio_cada_una` |
 | R7 | Si EsSalud no llega, o llega sin su mes, la página queda como estaba; en la sala, el mapa dibuja los íconos que nombra su leyenda | `test_las_camas_de_essalud_van_con_su_mes_y_no_cambian_las_del_minsa` |
 | R7 | De 390 a 1920 px, con letra normal y ancha, en cada periodo y en la sala. Nada se encima ni se sale | `test_las_dos_columnas_se_ven_enteras_en_cada_pantalla` |
+| R7 | Con los temas en cinco tiras la tarjeta tiene 122 px, y el nombre salía de a una letra por renglón. En una tarjeta angosta las dos columnas suben al lado del número, o van debajo del nombre | `test_en_cinco_tiras_el_numero_el_nombre_y_sus_columnas_no_se_pisan` |
 | R8 | La otra columna de los ríos necesita 56 días anotados, que se cumplen el 23 de febrero de 2027. Hasta entonces dice «s/d», y después sale sola | `test_lo_de_antes_sale_solo_con_todos_sus_dias_leidos_y_los_dos_meses_cuando_hay_tantos` |
 
 ## Revisión en contra
