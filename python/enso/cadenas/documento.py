@@ -364,6 +364,17 @@ def contrasta(doc: dict) -> dict:
     return {**doc, "pronosticos": [uno(p) for p in doc["pronosticos"]]}
 
 
+#: Pasados estos días ni un pronóstico ni la temperatura de una semana hablan de hoy: es el ``VIEJO`` de la revisión de la página, que los rechaza.
+VIEJO = 14
+
+
+def vigente(doc: dict) -> dict:
+    """Sin lo que caducó. Una fuente que calla tres semanas se lleva lo suyo y no la página entera: la revisión rechaza el documento completo por un solo pronóstico viejo."""
+    def sirve(fecha: Optional[str]) -> bool:
+        return fecha is None or (date.fromisoformat(doc["datosHasta"]) - date.fromisoformat(fecha)).days <= VIEJO
+    return {**doc, "pronosticos": [p for p in doc["pronosticos"] if sirve(p["corte"])], **({"limites": [x for x in doc["limites"] if sirve(x["hasta"])]} if "limites" in doc else {})}
+
+
 #: Dos puntos de la misma vía a menos de estos kilómetros son un solo cierre: entre ellos tampoco se pasa.
 MISMO_CIERRE = 50
 
@@ -421,7 +432,7 @@ def _con_ahora(doc: dict) -> dict:
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return contrasta(_con_ahora(_con_cierres(doc)))
+    return vigente(contrasta(_con_ahora(_con_cierres(doc))))
 
 
 def revisa(ruta: Path) -> str:
