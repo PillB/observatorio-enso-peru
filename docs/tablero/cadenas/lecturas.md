@@ -97,14 +97,31 @@ Lo que la pantalla no dice y hay que saber:
   `AGENT.md`); lo que no se contaba en la semana que se mira no sale.
 * **En papel** sale como se ve en la pantalla, achicado por el navegador, con la fecha en que se imprimió. Está mirado en el PDF de Chromium, no en una impresora.
 
+### Cuando llega menos
+
+Debajo de «Mientras tanto», mirando hoy. Son las dos frases de `menosLlega`, siempre juntas, y un dibujo sin cifras: el precio contra el de antes de la falta, a una, dos, tres y cuatro semanas. La franja es el
+rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de ella.
+
+- Es de otras 25 verduras en promedio y solo va junto: no es el pronóstico del alimento que se mira. Por eso la frase empieza por ahí y el dibujo no lleva números.
+- El dibujo es de una falta de **una sola semana**. Si al alimento le falta 10 % o más en la última semana o en las cuatro últimas, o no se sabe cuánto llegó, van solo las frases: mientras sigue corto, el precio
+  sigue subiendo, y la línea que baja diría lo contrario.
+- Al lado del limón no sale: su alza vino por otro lado.
+
+### Detrás de otros cierres por protesta
+
+Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. Van solo si el reporte del ministerio escribe
+que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
+
 ## En lugar de la papa
 
 Sale de `sustitutos` ([sustitutos.md](sustitutos.md)), dentro de «De dónde llega» y solo en el alimento que la trae. Casi siempre viene vacía y el botón no sale.
 
 * **Las dos mitades van juntas en todas partes:** en el titular, las dos resaltadas; en el dibujo, lado a lado. «Cuesta la tercera parte» sola manda a comprar lo que no hay.
-* **Lo que falta de papa cae sobre el camote y la yuca con su mismo ancho.** Los dos tubos van en la misma escala. La raya negra es lo más que trajeron nunca los dos juntos: lo que haría falta la pasa de largo. Sin
-  ella, 3 600 toneladas al lado de 2 600 parecen alcanzar, y esas 3 600 ya se las come alguien.
-* **El precio va por energía, y el kilo solo en la tabla.** El del kilo es el promedio de las variedades, que nadie pagó: el 31 de diciembre da 5,46 y la papa blanca, que es la de las otras vistas, costó 5,38.
+* **Lo que falta de papa cae sobre el camote y la yuca, y al caer se angosta:** alimentan más, y bastan menos toneladas (`falta.bastaria`). Los dos tubos van en la misma escala. La raya negra es lo más que trajeron
+  nunca los dos juntos: lo que bastaría la pasa de largo. Sin ella, 3600 toneladas al lado de 2600 parecen alcanzar, y esas 3600 ya se las come alguien. Son tres marcas y ningún porcentaje: «73 % más» se leía como
+  lo que subió. Un documento sin esa cuenta pide las mismas toneladas que faltan.
+* **Dice «calorías» y no «energía», que 4 de 4 lectores pensaron primero que era luz, gas o combustible, ni «alimentarse lo mismo»:** la yuca tiene menos proteína que la papa.
+* **El precio va por calorías, y el kilo solo en la tabla.** El del kilo es el promedio de las variedades, que nadie pagó: el 31 de diciembre da 5,46 y la papa blanca, que es la de las otras vistas, costó 5,38.
 * **«Sin descontar la cáscara»** son el plátano y el olluco: la FAO no da cuánto se bota. Costarían más de lo que dice su barra.
 * **La página no aconseja.** Dice quién recomendó alternar la papa, qué día y con qué, y enlaza la nota.
 * **El movimiento es uno solo:** lo que falta cae una vez, en menos de dos segundos. Quien pide menos movimiento lo encuentra abajo.
@@ -217,7 +234,9 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 * **Son tres calores que ya se vieron, y no un pronóstico:** lo usual, 1998 y 1983. Ninguna frase dice cuál es más probable. Una cuenta con el mar que espera el ENFEN se probó contra las
   noches de agosto a noviembre de 2026 y se quedó 2 °C corta en los valles de Lima: por eso no está.
 * **El titular trae siempre los dos años.** Con 1983 solo, arriba y en la provincia que más pierde, se leía como el que viene, y eso nadie lo sabe.
-* **Lo primero es lo que faltaría en Lima** (`casos.lima`): de cada 100 kg de papa, mes por mes de setiembre a diciembre, cada provincia por lo que perdería. Con 1983, de 2 a 7. El 23 % de la hectárea de
+* **Lo primero es lo que dejarían de mandar los valles de la costa** (`casos.lima`): de cada 100 kg de papa que entran a Lima, mes por mes de setiembre a diciembre, cada provincia por lo que perdería. Con 1983, de 2 a 7.
+  No dice «faltarían»: en 2026 esos valles mandaron 40 % menos, las demás regiones mandaron más y solo diciembre quedó corto. Eso va debajo, con la frase del documento (`casos.lima.paso.frase`), que se renueva sola cada
+  temporada. Ese 11 % de diciembre es contra seis años sin calor; el «18 % menos» de las otras vistas, las cuatro últimas semanas contra los cinco últimos años: no van en la misma vista. El 23 % de la hectárea de
   Barranca, solo arriba, se leía como lo que faltaría en los mercados. Si el documento no trae esa suma, el titular es el de la hectárea.
 * **En la papa los dos años van a la vez**, con el mismo tamaño y sin botones. Con uno marcado, 4 de 4 lectores apostaban a que venía ese. Lo usual no es un tercer dibujo: es el tubo entero.
 * **Sembrar en mayo o en julio:** dos frases que van juntas o no van. Con noches como las de 1983, mayo pierde mucho más que julio; con las de 2026, que ya se cosecharon, los dos perdieron lo mismo. La primera
@@ -272,3 +291,14 @@ Sale de `repeticiones` ([contrato.md](contrato.md), K15; [metodos.md](metodos.md
 * **Lo morado es lo mismo que en la papa**: lo que hubo de menos. Azul y morado se parecen para quien no distingue el rojo; no se tocan, uno es barra y el otro hueco, y cada año trae su cifra.
 * **Con cuál se abre**: un alimento con calor y lluvia abre en la lluvia, salvo que hoy tenga más calor del que le conviene. El otro está a un toque.
 * **Cada enero alguien vuelve a contar.** Si el año nuevo pasó la raya y la frase no lo nombra, la ronda se detiene y se queda con lo anterior.
+
+### El canal del riego
+
+Sale de `riego` ([contrato.md](contrato.md), K20): un canal que riega una parte del limón y lleva más de una semana casi sin agua en una época en que suele llevar más. Va en su propio recuadro, debajo de los años.
+
+- **Es un hecho y no toca el dibujo de la cosecha:** ninguna flecha ni tubo va del canal al limón. En los cortes de antes el precio no se movió con él, y por eso ahí no se habla del precio.
+- **Las dos frases van siempre juntas y con cualquier cantidad de texto.** La primera sola se lee «al limón le falta agua», y en esas semanas le cayeron unos 390 mm. El valle con más limón de Piura riega de otra
+  represa.
+- Una barra por día, y el día sin medir, en blanco: un cero diría que no llevó nada. Lo usual va semana por semana, porque de enero a febrero casi se triplica.
+- Por qué se cortó va con quién lo cuenta y qué día. Si no hay quien lo cuente, no se dice.
+- Se esconde al pasar `vence`, unos días después de lo último medido, aunque la página esté abierta.

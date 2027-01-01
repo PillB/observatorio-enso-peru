@@ -157,7 +157,7 @@ la provincia de Arequipa no se dice desde cuándo se separan: en enero de 1998 l
 **De los lugares que podrían perder salió el 34, 41, 35 y 23 %** de la papa que llegó a Lima de setiembre a diciembre de 2023 a 2026 (`abasto`; va dentro la sierra de Huaura). No es lo que faltaría: otras regiones también mandan. La
 provincia de Arequipa no suma porque no pierde en ningún caso: mandó otros 5, 6, 5 y 10 de cada 100, y a su nombre llega la papa de Islay.
 
-**En Lima faltarían de 2 a 7 de cada 100 kg de setiembre a diciembre con noches como las de 1983, y menos de 1 con las de 1998** (`lima`). Es la pérdida de cada lugar y mes por lo que ese lugar mandó, en cada una de esas
+**Los valles de la costa dejarían de mandar de 2 a 7 de cada 100 kg de los que entran a Lima de setiembre a diciembre con noches como las de 1983, y menos de 1 con las de 1998** (`lima`). Es la pérdida de cada lugar y mes por lo que ese lugar mandó, en cada una de esas
 cuatro temporadas: de la que menos a la que más. Nadie manda más para cubrirlo en esa cuenta, y en 2026 otros lugares sí mandaron más (ver [Lo que llegó de verdad en 2026](#lo-que-llegó-de-verdad-en-2026)). La papa de Islay no entra: el mercado no la nombra.
 
 Lo que más se pierde es lo que casi no se siembra. Lo de enero y febrero de 2027 ya está decidido por noches que pasaron. Otro programa, hecho por quien valida, da lo mismo en los nueve
@@ -180,7 +180,7 @@ provincia de Arequipa fuera de la suma de `abasto`.
 
 ### Lo que llegó de verdad en 2026
 
-La misma cuenta, con las noches que hubo en 2026: de setiembre a diciembre faltarían de 3 a 11 de cada 100 kg. Como esos meses ya pasaron, se puede comparar. Papa que mandaron los valles de Lima (Lima, Barranca,
+La misma cuenta, con las noches que hubo en 2026: de setiembre a diciembre los valles dejarían de mandar de 3 a 11 de cada 100 kg. Como esos meses ya pasaron, se puede comparar. Papa que mandaron los valles de Lima (Lima, Barranca,
 Cañete, Huaral y Huaura), contra el promedio de esos meses de 2023 a 2025; diciembre, hasta el 30:
 
 | | Lo que la regla espera | Lo que mandaron | Toda la papa que llegó a Lima |
@@ -200,7 +200,10 @@ da lo mismo (81 % menos) y octubre, 11 % menos.
 | Esperaba, % | 0 | 0 | 0 | 0 | **−17** (−10 a −32) | 0 | 0 | **−24** (−14 a −45) |
 | Mandaron, % | −4 | +22 | +3 | −13 | **−19** | +3 | −10 | **−49** |
 
-Los dos años calurosos son los dos más bajos. 2023 cayó dentro de lo esperado; 2026, apenas fuera. Son dos años, y sin calor los valles ya se mueven de −13 a +22: esto no prueba la regla.
+Los dos años calurosos son los dos más bajos. 2023 cabe en lo esperado; 2026 queda apenas fuera. **2023 tampoco es una prueba:** −19 está cerca de lo que pasa sin calor (−13 en 2022). Lo repitió quien valida.
+
+**Lo que los valles dejan de mandar no es lo que falta en Lima.** Con Ica y Nazca, los siete valles de la cuenta mandaron 40 % menos del 1 de setiembre al 30 de diciembre de 2026 que en 2019 a 2022, 2024 y 2025; las demás regiones,
+29 % más, y a Lima entró 2 % más papa. Solo diciembre quedó corto: 11 % menos. Por eso la pantalla ya no dice «faltarían», y debajo va esa cuenta, que se hace sola con las toneladas de cada temporada (`paso`).
 
 La regla cuenta lo que una noche calurosa le quita al tubérculo. No cuenta la papa que se perdió entera ni la que no se sembró. De lo primero hubo este año: en julio, en Quilmaná (Cañete), agricultores
 [destruyeron su papa por una plaga que le atribuyen al calor](https://canaln.pe/actualidad/canete-agricultores-destruyen-cultivos-papa-plaga-agravada-cambio-climatico-n493564), y uno de ellos habla de unas 100 ha en el valle. Cuánto pesa
@@ -209,7 +212,9 @@ en diciembre no se sabe, y la noticia no dice qué plaga es. `Gap:` el MIDAGRI p
 | Decisión | Por qué, y qué se paga |
 |---|---|
 | La cuenta con las noches de 2026 no sale en la pantalla | Pondría «de 3 a 11» al lado de un 18 medido que tiene otra parte sin explicar. Se paga que el lector no ve cuánto de este año son las noches |
-| Los dos casos de 1998 y 1983 dicen que cuentan solo las noches | Un año tan caliente puede quitar más de lo que dicen: en diciembre de 2026 quitó más |
+| Los casos de 1998 y 1983 dicen «solo por el calor» y «dejarían de mandar» | Un año así puede quitar más, y otras regiones pueden cubrirlo. Las dos cosas pasaron en 2026 |
+| «Lo de siempre» es hasta 5 % más o menos, y un mes se nombra si entró 10 % menos o peor | En setiembre de 2026 entró 12 % más y no se nombra: a quien compra le importa cuándo falta |
+| «Otros años» deja fuera los que la regla ya veía calurosos | Con 2023 adentro, lo de 2026 saldría menos malo. Se paga que son seis años |
 | De dónde falta papa se dice con toneladas (`origenes`), no con la regla | Lo que falta hoy sale de los valles que tuvieron noches calurosas. Eso dice de dónde, no por qué |
 
 ### ¿Conviene sembrar más tarde?

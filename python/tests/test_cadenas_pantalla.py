@@ -370,6 +370,29 @@ def test_lo_que_faltaria_en_lima_va_con_los_tres_casos(once_anios):
     assert max(x["lima"]["da"][2][1] for x in de) > 5
 
 
+def test_lo_que_mandaron_esos_valles_sale_de_la_ultima_temporada_y_sin_los_anos_calurosos(once_anios):
+    """La papa inventada llega pareja: lo que cambia entre cortes es qué temporada es y contra cuáles se compara. 2023 y 2026 fueron calurosos y nunca son «otro año»."""
+    vistos = 0
+    for lista in once_anios.values():
+        tres = _de(lista, "papa-noche")["casos"]
+        if paso := tres["lima"].get("paso"):
+            vistos += 1
+            assert paso["meses"] == tres["abasto"]["temporadas"][-1] and not {2023, 2026} & {*paso["contra"]} and max(paso["contra"]) < int(paso["meses"][0][:4])
+    assert vistos > 2
+
+
+def test_lo_que_mandaron_es_de_los_lugares_que_podrian_perder(tmp_path, monkeypatch):
+    """Barranca manda la mitad en 2026 y Huaura, que no pierde en ningún caso, lo de siempre: 50 % menos, no 25."""
+    monkeypatch.setattr(pantalla, "_esperaba", lambda x, r: {2023: -17.0, 2024: -4.0})
+    with gzip.open(tmp_path / abasto.ORIGEN, "wt", encoding="utf-8", newline="") as g:
+        csv.writer(g, lineterminator="\n").writerows([Fila._fields, *(("origen.papa", lugar, f"{a}-{m}-15", t, f"{a}-{m}-16") for a in range(2019, 2027) for m in ("08", "09")
+                                                     for lugar, t in (("15", 30 if a == 2026 else 40), ("1502", 10 if a == 2026 else 20), ("1508", 20), ("12", 60)))])
+    caso = lambda mas: {"pct": mas / 2, "menos": 0.0, "mas": mas, "alMenos": False}  # noqa: E731
+    cosechas = [{"lugar": x, "nombre": n, "cosecha": "2027-09", "da": [caso(0.0), caso(0.0), caso(mas)]} for x, n, mas in (("1502", "Barranca", -9.0), ("1508", "Huaura", 0.0))]
+    paso = pantalla._con_abasto(tmp_path, {"cosechas": cosechas}, None, lim.reglas()[0], date(2027, 1, 1))["lima"]["paso"]
+    assert (paso["estos"], paso["demas"], paso["todo"], paso["contra"]) == (-50, 0, -10, [2019, 2020, 2021, 2022, 2024, 2025])
+
+
 def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):
     """La última de la papa de julio de 2026 empieza el 7 de setiembre y se lee cuando pasa su domingo. Con ella, la cosecha deja de estar en los tres casos."""
     def de_julio(corte):

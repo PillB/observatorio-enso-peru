@@ -400,8 +400,8 @@ test('ninguna vista de la página, con el documento de hoy, habla de nuestro tra
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  const FIRMADAS = { 'lluvia-dice.js': /secos\.frase|ahora\.antes\??\.frase/g, 'alza.js': 'x.frase' }; // las frases del documento que se escribieron para la pantalla y vienen firmadas
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(alza|basico|casos|origen|puesto|chacra|viaje|lluvia|reloj|sustitutos|todo)/.test(x))) {
+  const FIRMADAS = { 'lluvia-dice.js': /secos\.frase|ahora\.antes\??\.frase/g, 'alza.js': 'x.frase', 'casos-dice.js': /paso\??\.frase/g, 'menos.js': /x\.(vuelve\.)?frase/g, 'origen-vistas.js': /(dias|s)\.frase/g }; // las frases del documento que se escribieron para la pantalla y vienen firmadas
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(alza|basico|canal|casos|menos|origen|puesto|chacra|viaje|lluvia|reloj|sustitutos|todo)/.test(x))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '').replace(FIRMADAS[f] ?? '', '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }

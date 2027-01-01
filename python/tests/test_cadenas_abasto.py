@@ -120,3 +120,72 @@ def test_lee_solo_el_alimento_que_se_pide_y_suma_los_dias_del_mes(tmp_path):
     with gzip.open(tmp_path / a.ORIGEN, "wt", encoding="utf-8") as f:
         f.write("\n".join(filas) + "\n")
     assert a.lee(tmp_path, "papa") == {"15": {"2026-09": 15.5, "2026-10": 7.0}}
+
+
+# --- Lo que de verdad mandaron ------------------------------------------------------------------------------------------------
+
+TEMPORADA = ["2026-09", "2026-10"]
+
+
+def _dias(**cambia):
+    """Cada día 15 de agosto a octubre, y cada 31 de octubre, desde 2019: Barranca manda 10; el resto de Lima, 20; Junín, 70. ``cambia``: año → (Barranca, Junín)."""
+    sale = {"15": {}, "1502": {}, "12": {}}
+    for anio in range(2019, 2027):
+        barranca, junin = cambia.get(f"de_{anio}", (10.0, 70.0))
+        for dia in ("08-15", "09-15", "10-15", "10-31"):
+            sale["1502"][f"{anio}-{dia}"], sale["15"][f"{anio}-{dia}"], sale["12"][f"{anio}-{dia}"] = barranca, 20 + barranca, junin
+    return sale
+
+
+def test_lo_que_mandaron_esos_lugares_los_demas_y_lo_que_entro_a_lima():
+    """Barranca baja de 10 a 4 y Junín sube de 70 a 79: los demás, de 90 a 99. A Lima entran 103 en vez de 100. 2023, caluroso, no cuenta; con él, Barranca saldría menos abajo."""
+    x = a.paso(_dias(de_2026=(4.0, 79.0), de_2023=(3.0, 10.0)), "papa", ["1502"], TEMPORADA, {2023, 2026})
+    assert (x["estos"], x["demas"], x["todo"], x["porMes"]) == (-60, 10, 3, [3, 3]) and x["contra"] == [2019, 2020, 2021, 2022, 2024, 2025] and x["hasta"] == "2026-10-31"
+    assert x["frase"] == "De setiembre a octubre de 2026 esos valles mandaron 60 % menos papa que en otros años, y las demás regiones, 10 % más: a Lima entró lo de siempre."
+
+
+def test_si_falta_el_ultimo_dia_tampoco_cuenta_en_los_otros_anos():
+    """Mutante: comparar hasta el 30 con meses enteros. Diría que octubre bajó a la mitad sin que nada cambiara."""
+    t = _dias()
+    for dias in t.values():
+        del dias["2026-10-31"]
+    x = a.paso(t, "papa", ["1502"], TEMPORADA, set())
+    assert x["hasta"] == "2026-10-15" and (x["estos"], x["demas"], x["todo"], x["porMes"]) == (0, 0, 0, [0, 0])
+
+
+def test_se_nombra_el_mes_en_que_si_falto_y_si_todo_cambio_no_se_dice_lo_de_siempre():
+    de = {"meses": ["2026-09", "2026-10", "2026-11", "2026-12"], "estos": -40, "demas": 29}
+    cola = lambda todo, *por_mes: a.frase("papa", {**de, "todo": todo, "porMes": por_mes}).split("más: ")[1]  # noqa: E731
+    assert cola(2, 12, 8, -2, -11) == "a Lima entró lo de siempre, menos en diciembre, cuando entró 11 % menos."
+    assert cola(-5, 2, 8, -14, -10) == "a Lima entró lo de siempre, menos en noviembre y diciembre, cuando entró 14 y 10 % menos."
+    assert cola(-5, 2, 8, -9, -9) == "a Lima entró lo de siempre." and cola(-6, 2, 8, -14, -10) == "a Lima entró 6 % menos." and cola(9, 2, 8, 9, 9) == "a Lima entró 9 % más."
+
+
+def test_con_menos_de_tres_anos_para_comparar_no_se_dice():
+    t = {lugar: {d: v for d, v in dias.items() if d >= "2023"} for lugar, dias in _dias().items()}
+    assert a.paso(t, "papa", ["1502"], TEMPORADA, {2023}) is None and a.paso(t, "papa", ["1502"], TEMPORADA, set())["contra"] == [2023, 2024, 2025]
+
+
+def test_una_temporada_que_cruza_el_ano_se_compara_con_las_que_lo_cruzan():
+    t = {x: {f"{y}-{m}-10": v for y in range(2019, 2028) for m in ("12", "01")} for x, v in (("15", 30.0), ("1502", 10.0), ("12", 70.0))}
+    assert a.paso(t, "papa", ["1502"], ["2026-12", "2027-01"], set())["contra"] == list(range(2019, 2026))
+
+
+#: Toneladas de papa de setiembre, octubre, noviembre y del 1 al 30 de diciembre, sumadas aparte de ``siea-origen`` el 1 de enero de 2027: las de Barranca, Cañete, Huaral, Huaura, Lima, Ica y Nazca, y todas.
+VALLES = {2019: [20017, 20615, 21533, 21074], 2020: [20991, 24954, 25199, 24960], 2021: [23249, 24177, 22039, 19490], 2022: [21617, 18237, 18775, 20213],
+          2023: [18220, 18807, 18944, 20526], 2024: [25938, 28129, 24639, 22666], 2025: [22237, 22055, 20156, 21106], 2026: [17998, 17448, 13678, 4332]}
+LIMA = {2019: [49042, 53528, 50385, 54412], 2020: [49889, 54190, 49798, 53220], 2021: [55115, 56718, 55255, 58428], 2022: [51694, 52888, 50793, 53855],
+        2023: [54213, 55155, 55713, 60865], 2024: [57752, 64694, 62461, 64829], 2025: [58564, 63872, 61835, 61743], 2026: [60380, 62515, 54082, 51182]}
+FIRMADA = ("De setiembre a diciembre de 2026 esos valles mandaron 40 % menos papa que en otros años, y las demás regiones, 29 % más: "
+           "a Lima entró lo de siempre, menos en diciembre, cuando entró 11 % menos.")
+
+
+def test_con_las_toneladas_de_verdad_sale_la_frase_que_se_firmo():
+    """Quien valida contó 40, 30 y 12 con su propio programa y aceptó hasta dos puntos de diferencia."""
+    dias = {"15": {}, "1502": {}, "12": {"2019-08-15": 0.0}}
+    for anio in VALLES:
+        for mes, valles, todo in zip(("09", "10", "11", "12"), VALLES[anio], LIMA[anio], strict=True):
+            dias["1502"][f"{anio}-{mes}-15"] = dias["15"][f"{anio}-{mes}-15"] = valles
+            dias["12"][f"{anio}-{mes}-15"] = todo - valles
+    x = a.paso(dias, "papa", ["1502"], [f"2026-{m}" for m in ("09", "10", "11", "12")], {2023, 2026})
+    assert x["porMes"] == [12, 8, -2, -11] and x["frase"] == FIRMADA

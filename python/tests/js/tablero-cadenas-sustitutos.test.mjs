@@ -41,10 +41,16 @@ test('si lo que tendrían que traer, o lo más que trajeron, pasa de lo usual, e
 
 test('cada tubo dice sus toneladas a la centena, como en el resto del Tablero, y quien lo oye, lo mismo', () => {
   assert.deepEqual([miles(2648), miles(590), miles(1234567)], ['2600', '600', '1.234.600']);
-  const h = String(cuantoHay(suyo(), M)); assert.match(sinMarcas(h), /Papa llegaron 80\.000 faltan 20\.000 harían falta otras 20\.000 lo más que llegó de los dos en cuatro semanas: 30\.000, dic 2023/);
-  assert.match(h.replaceAll('\u00a0', ' '), /aria-label="Papa: llegaron 80\.000 toneladas por semana y faltaron 20\.000\. Llegaron 15\.000 de camote y 10\.000 de yuca: para cubrir lo que falta harían falta otras 20\.000\. Lo más que llegó de los dos en cuatro semanas: 30\.000 por semana, en diciembre de 2023\."/);
+  const h = String(cuantoHay(suyo(), M)); assert.match(sinMarcas(h), /Papa llegaron 80\.000 faltan 20\.000 bastaría que llegaran 45\.000 lo más que llegó de los dos en cuatro semanas: 30\.000, dic 2023/);
+  assert.match(h.replaceAll('\u00a0', ' '), /aria-label="Papa: llegaron 80\.000 toneladas por semana y faltaron 20\.000\. Llegaron 15\.000 de camote y 10\.000 de yuca: para cubrir lo que falta bastaría que llegaran 45\.000\. Lo más que llegó de los dos en cuatro semanas: 30\.000 por semana, en diciembre de 2023\."/);
   assert.match(h, /<p class="sus-letras" data-desde="1">Papa: llegaron/); // con la letra al doble, en un teléfono, es lo que se lee
   assert.match(sinMarcas(raices(suyo())), /^ ?Ya se consumen: Camote 15\.000 Yuca 10\.000/);
+});
+
+test('como alimentan más que la papa, lo que cae se angosta hasta lo que bastaría; sin esa cuenta, caen las mismas toneladas', () => {
+  const con = (bastaria) => { const x = suyo({ falta: { ...PAPA().falta, ...(bastaria ? { bastaria } : {}) } }), h = String(cuantoHay(x, M)), luego = cajas(h).at(-1), baja = h.match(/sus-baja" d="M([\d.]+) .*?C[\d.]+ [\d.]+ [\d.]+ [\d.]+ ([\d.]+) [\d.]+L([\d.]+) /).slice(1).map(Number); return [luego[1], luego[3], ...baja, sinMarcas(h).match(/bastaría que llegaran ([\d.]+)/)[1]]; };
+  assert.deepEqual([con(40000), con()], [[25, 15, 80, 25, 40, '40.000'], [25, 20, 80, 25, 45, '45.000']]);
+  assert.equal(cajas(String(cuantoHay(suyo({ falta: { ...PAPA().falta, bastaria: 125000 } }), M)))[0][3], 64); // si es lo más largo, todo se mide contra eso
 });
 
 test('lo que falta cae una sola vez; si la persona pidió que nada se mueva, ya está abajo', () => {
@@ -66,9 +72,9 @@ test('el titular resalta las dos mitades a la vez, y la frase firmada no cambia'
   assert.deepEqual([t(largo), t(corto)], [[['cerca de la tercera parte', 'no alcanzan'], largo], [['menos de la mitad', 'no alcanzan'], corto]]);
 });
 
-test('la frase del kilo o la del olluco que dejó de ser cierta no deja un renglón vacío', () => {
-  const dos = (kilo, olluco) => sinMarcas(ver({ frases: { ...PAPA().frases, kilo, olluco } }).match(/cad-segunda" data-desde="2">(.*?)<\/p>/)?.[1] ?? 'nada');
-  assert.deepEqual([dos('A.', 'B.'), dos(null, 'B.'), dos('A.', null), dos(null, null)], ['A. B.', 'B.', 'A.', 'nada']);
+test('la frase del kilo, la del arroz o la del olluco que dejó de ser cierta no deja un renglón vacío', () => {
+  const dos = (kilo, olluco, arroz) => sinMarcas(ver({ frases: { ...PAPA().frases, kilo, olluco, arroz } }).match(/cad-segunda" data-desde="2">(.*?)<\/p>/)?.[1] ?? 'nada');
+  assert.deepEqual([dos('A.', 'B.'), dos(null, 'B.'), dos('A.', null), dos(null, null), dos('A.', 'B.', 'Z.')], ['A. B.', 'B.', 'A.', 'nada', 'A. Z. B.']);
 });
 
 test('quién lo recomienda y qué día; la página no aconseja', () => {

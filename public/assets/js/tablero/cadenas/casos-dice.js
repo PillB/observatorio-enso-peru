@@ -50,15 +50,18 @@ function queMandan(f, i) {
 
 const rendiria = (f, x) => [`En ${conZona(x)}, la hectárea${x.juntas ? '' : ` sembrada en ${mesDe(laPeor(x, 2).siembra)}`} rendiría `, menos(x.juntas ? suyo(x, 1) : laPeor(x, 2).da[1]), ` con ${como(f, 1)}, y `, menos(suyo(x, 2)), ` con ${suOtro(f)}.`];
 /** «de 2 a 7», o «menos de 1». */
-const faltarian = ([a, b]) => (b <= 1 ? 'menos de 1' : a === b ? `${a}` : `de ${a} a ${b}`);
-/** Lo que le importa a Lima, si el documento trae la suma de todas las provincias: con la hectárea de un solo lugar arriba, el que más pierde se leía como lo que faltaría en los mercados. */
+const deCada100 = ([a, b]) => (b <= 1 ? 'menos de 1' : a === b ? `${a}` : `de ${a} a ${b}`);
+/** Lo que le importa a Lima, si el documento trae la suma de todas las provincias: con la hectárea de un solo lugar arriba, el que más pierde se leía como lo que faltaría en los mercados. Tampoco dice
+ *  que eso falte en Lima: cuando los valles mandan menos, otras regiones mandan más. */
 const sumaDeLima = ({ regla: { casos: { lima } } }) => (lima?.da[2] ? lima : null);
 /** «de setiembre a diciembre de 2027»: sin el año, los lectores la tomaban por la temporada que acaba de terminar. */
 const deSuAno = (l) => `${deMesAMes(l)} de ${l.at(-1).slice(0, 4)}`;
 /** ``null`` no es un cero: con esas noches ningún lugar pierde. */
-const enLima = (f, { meses: l, da }) => [`${conCual(f, 2).replace('noches como', 'noches tan calurosas como')}, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deSuAno(l)} faltarían `, faltarian(da[2]), `. Con ${deNoche(f) ? 'las' : 'el'} de ${f.nombres[1]}, `, ...(da[1] ? [faltarian(da[1]), '.'] : ['ningún lugar', ' rendiría menos.'])];
+const enLima = (f, { meses: l, da }) => [`${conCual(f, 2).replace('noches como', 'noches tan calurosas como')}, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deSuAno(l)}, los valles de la costa dejarían de mandar `, deCada100(da[2]), `, solo por el calor. Con ${deNoche(f) ? 'las' : 'el'} de ${f.nombres[1]}, `, ...(da[1] ? [deCada100(da[1]), '.'] : ['ningún lugar', ' rendiría menos.'])];
+/** Lo que mandaron de verdad la última vez, esos valles y los demás: la frase del documento, que se renueva sola cada temporada. */
+export const laUltimaVez = (f) => sumaDeLima(f)?.paso?.frase ?? '';
 const papa = {
-  pregunta: (f, x) => (sumaDeLima(f) ? `¿Cuánta ${f.nombre.toLowerCase()} faltaría en Lima ${deSuAno(sumaDeLima(f).meses)}?` : `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`),
+  pregunta: (f, x) => (sumaDeLima(f) ? `¿Cuánta ${f.nombre.toLowerCase()} dejarían de mandar los valles de la costa ${deSuAno(sumaDeLima(f).meses)}?` : `¿Cuánto rendiría ${conArticulo(f.nombre)} que se siembra ${deMesAMes(siembras(x))}?`),
   titular: (f, x) => (sumaDeLima(f) ? enLima(f, sumaDeLima(f)) : rendiria(f, x)),
   gris: () => '',
   aparte: ({ regla: { limite, pierde } }) => `Cada grado sobre ${grados(limite)} de noche quita ${entero(pierde.pct)}\u00a0% (de ${entero(pierde.menos)} a ${entero(pierde.mas)}), según estudios.`,
