@@ -38,8 +38,8 @@ const veces = (v) => v.toLocaleString('es', { maximumFractionDigits: 1 });
 const MUCHO = 2.5;
 /** De qué tamaño es al lado de las otras: con «un alza así» se creía que todas habían sido como esta. */
 export function mayor({ salto, cuenta }, nombre) {
-  const otras = cuenta.asi === 0 ? 'ninguna de las otras llegó a tanto' : `la mitad de las otras no pasó de ${veces(cuenta.mitad)} veces lo usual`;
-  return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor: ${otras}.` : '';
+  const otras = cuenta.asi === 0 ? ': ninguna de las otras llegó a tanto' : cuenta.mitad ? `: la mitad de las otras no pasó de ${veces(cuenta.mitad)} veces lo usual` : '';
+  return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor${otras}.` : '';
 }
 export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}, a ${veces(x.salto.veces)} veces lo usual.`;
 /** ``abre``: cuánto van abiertos los hilos; null mientras se cuentan los días de antes, cuando el precio no había subido: su sitio queda, y nada salta. */

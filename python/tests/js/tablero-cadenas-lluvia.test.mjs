@@ -65,6 +65,8 @@ test('antes de enero se dice lo que cayó y que la suma no ha empezado, sin que 
   assert.equal(dice.esteAnio(con()), 'En noviembre y diciembre de 2026 cayeron 590 mm en Sullana. No entran en los 400, que se cuentan de enero a abril. En los cuatro años de arriba, esos dos meses dieron 15 mm o menos.');
   assert.equal(pasoLaRaya(con()), false);
   assert.match(sinMarcas(pagina(estado(), M)), /2027 se cuenta desde enero/);
+  const alPie = (x) => sinMarcas(String(pagina(estado(x), M)).match(/<p class="cad-viene".*?<\/p>/s)[0]);
+  assert.ok(alPie({}).startsWith('En noviembre y diciembre de 2026')); assert.ok(alPie({ semanas: [1, 9], hasta: '2027-01-17' }).startsWith('2027. Desde enero'));
   assert.equal(dice.esteAnio(con({ lluvia: [200, null, ...NADA] })), '');
 });
 
@@ -144,6 +146,7 @@ test('un año que dio más de lo usual se sale del vidrio y cabe en la fila', ()
 
 test('cada fila dice su lluvia, cuánto hubo de menos y de cuánto; lo mismo en voz y en la tabla', () => {
   assert.match(sinMarcas(delAno(fila(), 2008)), /500 mm de enero a abril/); assert.match(sinMarcas(delAno(fila(), 2008)), /18 mil t menos 22 mil t; lo usual, 40/);
+  for (const ano of [2008, 2012, 2027]) assert.match(delAno(fila(), ano), new RegExp(`class="llu-antes"[^>]*>${ano - 1}<`)); // noviembre y diciembre son del año anterior
   assert.match(delAno(fila(), 2012), /aria-label="2012: 600 mm de enero a abril; en agosto y setiembre, 30 mil toneladas de limón, y lo usual son 40\."/);
   assert.match(delAno(fila(), 2027), /aria-label="2027: 590 mm en noviembre y diciembre\."/);
   assert.match(sinMarcas(tabla(con())), /2017 15 800 10 40 2023 15 450 30 40 2027 590 se cuenta desde enero$/);

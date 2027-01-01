@@ -16,7 +16,7 @@ const partes = ({ frase }) => { const [regla, veces = ''] = frase.split(/\. (?=P
 export const titular = ({ nombre, r }) => [`Meses después hubo menos ${nombre.toLowerCase()}`, partes(r).veces];
 export const regla = ({ r }) => `${partes(r).regla.replace(/\.$/, '')}.`;
 /** «En los otros 16 años faltó tanto una sola vez, en 2013.» Viene firmada, y sin ella se creía que los demás años fueron normales. Si los datos ya no la sostienen, no viene. */
-export const enLosOtros = ({ r: { secos } }) => secos.frase ?? '';
+export const enLosOtros = ({ r: { secos } }) => secos.frase;
 /** «enero a abril» */
 export const ventana = ({ mesesDeLluvia: [de, a] }) => `${LARGOS[de - 1]} a ${LARGOS[a - 1]}`;
 export const corta = ({ mesesDeLluvia: [de, a] }) => `${MES[de - 1]}–${MES[a - 1]}`;

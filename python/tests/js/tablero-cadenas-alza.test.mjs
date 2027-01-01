@@ -46,6 +46,7 @@ test('dice qué alimento subió y cuándo, y que lo que sigue es de otras verdur
 test('un alza mucho mayor que las que se contaron lo dice, y contra qué', () => {
   const con = (veces, mas = {}) => mayor({ ...ALZA, salto: { ...ALZA.salto, veces }, cuenta: { ...ALZA.cuenta, ...mas } }, 'Limón');
   assert.deepEqual([con(2.5, { asi: 9 }), con(2.4, { asi: 12 })], ['El alza del limón es mucho mayor: la mitad de las otras no pasó de 1,6 veces lo usual.', '']);
+  assert.equal(con(3.7, { mitad: undefined, asi: undefined }), 'El alza del limón es mucho mayor.'); // un documento de antes
   assert.ok(sinMarcas(dibuja(ALZA, 'Limón')).endsWith('El alza del limón es mucho mayor: ninguna de las otras llegó a tanto.'));
 });
 
@@ -97,6 +98,7 @@ test('donde los otros tienen lo más probable, el que subió manda a mirar abajo
   const pron = { corte: '2026-12-27', semanas: [{ fecha: '2027-01-06', p10: 4, p50: 5, p90: 6, base: 5 }] }, puesto = prepara(DOC, SON, (n) => (n.id === 'consumo-papa' ? pron : null));
   const filas = (mas) => Object.fromEntries([...mira({ puesto, ...mas }).matchAll(/<button type="button" class="pue-fila" data-alimento="(\w+)".*?<\/button>/gs)].map((m) => [m[1], m[0].includes('Abajo, qué pasó en otras verduras')]));
   assert.deepEqual(filas(), { limon: true, papa: false });
+  assert.deepEqual(filas({ alzas: undefined }), { limon: false, papa: false }); // abajo no hay nada que mirar
   assert.deepEqual(filas({ alimento: 'papa' }), { limon: false, papa: false }); // abajo van las líneas de la papa
   assert.deepEqual(filas({ va: { k: 1, abre: 0, corre: false } }), { limon: false, papa: false }); // ese día no había subido
 });

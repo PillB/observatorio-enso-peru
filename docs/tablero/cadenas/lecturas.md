@@ -122,7 +122,7 @@ dar la vuelta. Con el reporte vencido no hay «hoy», y desaparece.
 * **Todos los alimentos con caminos tienen su botón.** El limón viene por una vía cerrada sin otra, y se dice eso. Sin su botón, 3 de 4 lectores supusieron que no le pasaba nada.
 * **Cuánto viene de ahí** va siempre: «un kilo de papa» se leía como toda la papa, y de Arequipa llega el 13 %. Si nadie escogió alimento, se abre con el que más pesa.
 * **«Con la vía abierta»** es lo que costaría menos hoy: los kilómetros de más al precio de hoy. No es el total menos la parte del camino largo, que está al precio de antes.
-* **«El galón baja»** sale si cuesta menos que hace cuatro semanas y 5 % menos que lo más caro desde la fecha con que se compara. Con «diésel caro» solo, nadie sabía si subía o bajaba.
+* **«El galón viene bajando»** sale si cuesta menos que hace cuatro semanas y 5 % menos que lo más caro desde la fecha con que se compara. Con «diésel caro» solo, nadie sabía si subía o bajaba.
 * **Las cifras de un dirigente transportista** (S/ 17 000 de flete) no van: es una sola fuente y no dice de cuántas toneladas.
 * **Ya no está en «Mientras tanto»** la vía cortada: va en el aviso de arriba, en las compuertas y aquí. La lluvia y los bloqueos, que no se ven en lo que llega, tampoco.
 
@@ -134,6 +134,7 @@ llega» hay un botón que lleva ahí. Dura una semana, que es lo que se contó, 
 * **No dice nada del alimento que subió.** Son 142 alzas de otras 31 verduras. Por eso va aparte y no en el lugar de «lo más probable», donde se leería como el pronóstico del limón.
 * **Diez hilos y no un porcentaje.** Salen juntos, como de un tubo, y se abren en los que subieron, los que casi no cambiaron (menos de 10 % para cualquier lado) y los que bajaron. Al lado
   van los de una semana cualquiera: sin ellos, nadie sabe si 5 de cada 10 es mucho.
+* **De qué tamaño fueron las otras.** Con «un alza así», 6 de 6 preguntaron de cuánto: el dibujo dice «subir 50 % o más», y si esta llegó a 2,5 veces lo usual o más, que es mucho mayor.
 * **Las cifras tienen rango**: 5 es de 4 a 6, y 2, de 1 a 3, al 95 %. Está en la tabla y no en el dibujo, que solo puede tener hilos enteros.
 * **En 2026 bajaron menos**: 3,3 de cada 10, dentro del rango escrito antes, con solo 9 alzas.
 * **Mientras se mira una visita de antes del alza, su sitio queda vacío**, para que las líneas no cambien de ancho.
@@ -147,7 +148,9 @@ Sale de `repeticiones` ([contrato.md](contrato.md), K15; [metodos.md](metodos.md
   de 2027, con las dos cifras y sin «pasó» ni «no pasó» (`ahora.apuesta`): mira lo que llegó a Lima, y la cosecha del país, que va al lado, puede ir por su cuenta.
   La segunda medida ([metodos.md](metodos.md)) no sale: no cuenta como otra vez, y dos medidas juntas hacen más fácil acertar por suerte.
 * **La regla va como la firmaron, sin porcentaje.** A la derecha de cada año va cuánto hubo de menos en miles de toneladas: es lo de ese año, no lo que se espera.
-* **Noviembre y diciembre van claros** porque no entran en la suma. En 2026 cayeron 593 mm en esos dos meses; sin decir que la suma empieza en enero, se leería que ya pasó los 400.
+* **Noviembre y diciembre van claros** porque no entran en la suma. En 2026 cayeron 593 mm en esos dos meses: con 400 en el título, 4 de 6 lectores de prueba creyeron que la
+  raya ya había pasado. Por eso la frase dice primero de qué año son y que no entran, y cada fila lleva bajo esas barras el año anterior.
+* **También faltó un año de poca lluvia.** En 2013, con 80 mm, faltó tanto como en 2008. La frase viene firmada (`secos.frase`) y no sale si los datos dejan de sostenerla.
 * **El tubo es lo usual de cada mes**, y por eso es recto: la cosecha cambia mucho de un mes a otro y eso no es noticia.
 * **En 2017 la cosecha ya venía baja antes de la lluvia**, y la fila lo dice: no todo lo que hubo de menos ese año empezó con ella. Sale en cualquier año con todos los meses de enero a julio
   por debajo de 85 % de lo usual; hoy, solo en 2017. En la fila de este año no: en noviembre y diciembre de 2026 ya había llovido fuerte. No se sabe por qué venía baja, y la fila no lo dice.
