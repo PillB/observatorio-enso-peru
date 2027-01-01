@@ -1,0 +1,167 @@
+{
+ "duracion": [
+  {
+   "id": "costa",
+   "region": "Niño 1+2",
+   "indice": "ICEN",
+   "numero": 23,
+   "fecha": "2026-12-29",
+   "vence": "2027-02-02",
+   "titulo": "Tabla 7. Probabilidades mensuales estimadas de las condiciones cálidas y frías anómalas en el Pacífico oriental (región Niño 1+2) entre enero y septiembre de 2027",
+   "pagina": 34,
+   "meses": [
+    {
+     "mes": "2027-01",
+     "extraordinaria": 100,
+     "fuerte": 0,
+     "moderada": 0,
+     "debil": 0,
+     "neutra": 0,
+     "fria": 0
+    },
+    {
+     "mes": "2027-02",
+     "extraordinaria": 60,
+     "fuerte": 40,
+     "moderada": 0,
+     "debil": 0,
+     "neutra": 0,
+     "fria": 0
+    },
+    {
+     "mes": "2027-03",
+     "extraordinaria": 48,
+     "fuerte": 50,
+     "moderada": 2,
+     "debil": 0,
+     "neutra": 0,
+     "fria": 0
+    },
+    {
+     "mes": "2027-04",
+     "extraordinaria": 36,
+     "fuerte": 38,
+     "moderada": 17,
+     "debil": 8,
+     "neutra": 1,
+     "fria": 0
+    },
+    {
+     "mes": "2027-05",
+     "extraordinaria": 33,
+     "fuerte": 35,
+     "moderada": 19,
+     "debil": 9,
+     "neutra": 3,
+     "fria": 1
+    },
+    {
+     "mes": "2027-06",
+     "extraordinaria": 18,
+     "fuerte": 23,
+     "moderada": 24,
+     "debil": 16,
+     "neutra": 10,
+     "fria": 9
+    },
+    {
+     "mes": "2027-07",
+     "extraordinaria": 7,
+     "fuerte": 16,
+     "moderada": 20,
+     "debil": 23,
+     "neutra": 20,
+     "fria": 14
+    },
+    {
+     "mes": "2027-08",
+     "extraordinaria": 1,
+     "fuerte": 8,
+     "moderada": 15,
+     "debil": 25,
+     "neutra": 29,
+     "fria": 22
+    },
+    {
+     "mes": "2027-09",
+     "extraordinaria": 0,
+     "fuerte": 5,
+     "moderada": 10,
+     "debil": 23,
+     "neutra": 27,
+     "fria": 35
+    }
+   ],
+   "fuente": {
+    "institucion": "ENFEN, Informe Técnico N.° 23 de 2026",
+    "url": "https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n23-al-29-de-diciembre-2026/?wpdmdl=2258"
+   },
+   "comunicado": {
+    "numero": "23-2026",
+    "fecha": "2026-12-30",
+    "cita": "Por ahora, se espera que partir de abril su magnitud varíe de extraordinaria a fuerte, finalizando el evento entre julio y agosto de 2027."
+   },
+   "termina": [
+    "2027-07",
+    "2027-08"
+   ],
+   "proximo": "2027-01-15",
+   "caminos": [
+    {
+     "id": "1998",
+     "termina": "2027-08",
+     "mar": [
+      3.49,
+      3.03,
+      2.76,
+      2.81,
+      2.66,
+      2.22,
+      1.58,
+      0.87,
+      0.49,
+      0.11,
+      -0.05,
+      -0.4
+     ]
+    },
+    {
+     "id": "1983",
+     "termina": "2027-11",
+     "mar": [
+      2.85,
+      2.63,
+      2.87,
+      3.48,
+      4.13,
+      4.32,
+      3.99,
+      3.0,
+      2.03,
+      1.13,
+      0.7,
+      0.24
+     ]
+    },
+    {
+     "id": "largo",
+     "termina": null,
+     "mar": [
+      2.85,
+      2.63,
+      2.87,
+      3.48,
+      4.13,
+      4.32,
+      3.99,
+      3.0,
+      2.03,
+      1.13,
+      0.7,
+      null
+     ]
+    }
+   ]
+  }
+ ]
+}

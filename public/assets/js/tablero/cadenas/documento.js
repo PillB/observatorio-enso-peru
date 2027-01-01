@@ -9,6 +9,7 @@ import { bloqueos } from './reglas-bloqueos.js';
 import { camino } from './reglas-caminos.js';
 import { basico } from './reglas-canasta.js';
 import { cara } from './reglas-caras.js';
+import { duracion } from './reglas-duracion.js';
 import { aporte, clave, enlace, junto, respuesta, sinChoque } from './reglas-enlaces.js';
 import { limite } from './reglas-limites.js';
 import { menosLlega } from './reglas-menos-llega.js';
@@ -44,7 +45,7 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
     exige(unicos(l.map((x) => x.id ?? x.departamento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));
