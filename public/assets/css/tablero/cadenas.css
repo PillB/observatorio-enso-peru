@@ -675,6 +675,9 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .tod-filas { gap: 0.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-fila { grid-template-columns: 6.2rem 3fr 2fr; gap: 0 1rem; align-items: center; }
 [data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-toque { grid-column: 1; align-self: end; }
+/* Con menos texto, «Toque un cuadro…» no está: sin su columna dicha, los rótulos se corrían una a la izquierda y «Cuánto cuesta el kilo» quedaba sobre lo que llegó. */
+[data-subpestana=cadenas][data-ancha] .tod-cabeza > div:nth-of-type(1) { grid-column: 2; }
+[data-subpestana=cadenas][data-ancha] .tod-cabeza > div:nth-of-type(2) { grid-column: 3; }
 [data-subpestana=cadenas][data-ancha] :is(.tod-que, .tod-soles) { display: none; }
 [data-subpestana=cadenas][data-ancha] .tod-nombre { grid-column: 1; font-size: 1.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e { padding-left: 2.4rem; }
