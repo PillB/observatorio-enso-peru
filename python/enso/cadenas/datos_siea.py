@@ -55,6 +55,10 @@ ENTRE_UNA_Y_OTRA, DE_CADA_LADO, COINCIDEN = 60, 4, 30
 ATRASOS = {"010000": 10, "020000": 10, "030000": 10, "030201": 3, "040000": 3, "050000": 3, "060000": 8, "060401": 17, "060801": 3, "070000": 3, "080000": 10,
            "090000": 9, "100000": 13, "110000": 7, "120000": 7, "130000": 3, "140000": 3, "150000": 1, "160000": 7, "170000": 3, "180000": 8, "190000": 3,
            "200000": 8, "210000": 3, "211101": 10, "220000": 10, "230000": 3, "240000": 10, "250000": 8}
+#: Desde 2027 nada se vuelve a pesar: valen las toneladas de 2025, para que la emergencia de 2026 no entre en los pesos, y la escala de 2026. Así un
+#: pronóstico de diciembre y su resultado de enero se comparan sin tocar nada. Los mercados habituales de un año nuevo son los de 2026: con dos días
+#: de enero no se sabe cuáles son.
+PESOS_HASTA, ESCALA = 2025, 2026
 #: Con cuántos días con precio del final de un año se empalma el siguiente: cerca de un mes, para que un día raro no mueva toda la serie.
 EMPALME = 25
 #: Nombres del SIEA que no son los del INEI.
@@ -114,8 +118,8 @@ class Ingreso:
         for c in cargas:
             if c.dia < hasta:
                 self._suma(c)
-        self.habituales = {clave: {m for m, t in sus.items() if t >= HABITUAL * sum(sus.values())} for clave, sus in self.por_mercado.items()}
-        self.principal = {clave: max(sorted(sus), key=sus.__getitem__) for clave, sus in self.por_mercado.items()}
+        self._habituales = {clave: {m for m, t in sus.items() if t >= HABITUAL * sum(sus.values())} for clave, sus in self.por_mercado.items()}
+        self._principal = {clave: max(sorted(sus), key=sus.__getitem__) for clave, sus in self.por_mercado.items()}
         self.alimentos = sorted({que for que, _ in self.total})
 
     def _suma(self, c: Carga) -> None:
@@ -127,9 +131,12 @@ class Ingreso:
         for lugar in (donde[:2], donde) if donde else ():
             self.de[que, lugar, c.dia] += c.toneladas
 
+    def habituales(self, que: str, anio: int) -> set[str]:
+        return self._habituales.get((que, min(anio, ESCALA)), set())
+
     def dias(self, que: str) -> list[date]:
         """Los días en que informaron todos los mercados habituales del alimento. En los demás no se sabe cuánto entró."""
-        return [d for d in sorted(self.informaron) if (suyos := self.habituales.get((que, d.year))) and suyos <= self.informaron[d]]
+        return [d for d in sorted(self.informaron) if (suyos := self.habituales(que, d.year)) and suyos <= self.informaron[d]]
 
     def origenes(self, que: str) -> list[str]:
         """Las provincias y departamentos que pesan en ese alimento. Una provincia que pesa trae también a su departamento."""
@@ -142,7 +149,7 @@ class Ingreso:
 
     def abrio_el_principal(self, que: str, dia: date) -> bool:
         """Si informó el mercado por el que más entra ese alimento. Sin él, el precio de ese día no tiene de dónde salir."""
-        suyos = self.principal.get((que, dia.year))
+        suyos = self._principal.get((que, min(dia.year, ESCALA)))
         return suyos is None or suyos in self.informaron[dia]
 
     def flojos(self, que: str) -> set[int]:
@@ -265,13 +272,15 @@ def _pesos(con_precio: set[str], entro: dict[str, float]) -> dict[str, float]:
 
 
 def pesos_por_anio(dias: dict[date, dict[str, float]], cargas: Iterable[Carga]) -> dict[int, dict[str, float]]:
-    """Las toneladas de cada variedad con precio, por año. Si las variedades con precio no son ni la mitad de lo que entró, los nombres de los
+    """Las toneladas de cada variedad con precio ese año, por año. Si las variedades con precio no son ni la mitad de lo que entró, los nombres de los
     dos cuadros no se corresponden (el aceite entra como «Aceite Vegetal» y se cotiza por marca) y pesan todas igual."""
-    con_precio = {v for hoy in dias.values() for v in hoy}
+    con_precio: dict[int, set[str]] = defaultdict(set)
+    for d, hoy in dias.items():
+        con_precio[d.year].update(hoy)
     entro: dict[int, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for c in cargas:
         entro[c.dia.year][c.variedad] += c.toneladas
-    return {anio: _pesos(con_precio, dict(entro[anio])) for anio in {d.year for d in dias}}
+    return {anio: _pesos(suyas, dict(entro[anio])) for anio, suyas in con_precio.items()}
 
 
 class Tramo(NamedTuple):
@@ -288,9 +297,9 @@ def _al_empezar(anio: int, dias: dict[date, dict[str, float]]) -> set[str]:
 
 
 def _tramo(anio: int, dias: dict[date, dict[str, float]], toneladas: dict[int, dict[str, float]]) -> Tramo | None:
-    """El de un año usa lo que pasó el año anterior, que ya se sabía. El primero no tiene anterior y usa el suyo. Una variedad que ya no se
+    """El de un año usa lo que pasó el anterior, que ya se sabía, y nunca uno después de ``PESOS_HASTA``. El primero usa el suyo. Una variedad que ya no se
     informa al empezar el año no entra: su peso se reparte entre las que quedan."""
-    de = max(anio - 1, DESDE.year)
+    de = min(max(anio - 1, DESDE.year), PESOS_HASTA)
     normal, pesos = _normales(hoy for d, hoy in dias.items() if d.year == de), toneladas.get(de, {})
     siguen = _al_empezar(anio, dias)
     normal = {v: n for v, n in normal.items() if pesos.get(v) and v in siguen}
@@ -319,14 +328,15 @@ def _tramos(dias: dict[date, dict[str, float]], toneladas: dict[int, dict[str, f
 
 
 def encadenada(dias: dict[date, dict[str, float]], toneladas: dict[int, dict[str, float]]) -> dict[date, float]:
-    """El precio de un alimento en Lima, con pesos que siguen lo que entra: cada año, las toneladas por variedad del año anterior.
+    """El precio de un alimento en Lima, con pesos que siguen lo que entra: cada año, las toneladas por variedad del año anterior, y desde 2027 las de
+    ``PESOS_HASTA``.
 
-    Los años se empalman por sus últimos días juntos, así el cambio de pesos no hace un salto, y todo queda en la escala del último año: ese está
-    en soles por kilo y los anteriores conservan sus cambios, no su nivel."""
+    Los años se empalman por sus últimos días juntos, así el cambio de pesos no hace un salto, y todo queda en la escala de ``ESCALA`` o del último año
+    si aún no llega: ese está en soles por kilo y los demás conservan sus cambios, no su nivel."""
     tramos, suma = _tramos(dias, toneladas)
     if not tramos:
         return {}
-    ultimo = max(tramos)
+    ultimo = ESCALA if ESCALA in tramos else max(tramos)
     nivel = _nivel(*tramos[ultimo]) - suma[ultimo]
     return {d: math.exp(nivel + suma[d.year] + x) for d, hoy in dias.items() if d.year in tramos and (x := _relativo(hoy, *tramos[d.year])) is not None}
 

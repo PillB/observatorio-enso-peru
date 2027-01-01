@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import re
 from collections import defaultdict
 from datetime import date, timedelta
 from typing import Iterable, NamedTuple, Optional
@@ -32,6 +33,7 @@ class Corte(NamedTuple):
     desde: date
     que: str
     punto: Optional[tuple[float, float]]
+    entre: str = ""  # con las palabras del MTC: «entre Atico y Ocoña, en La Planchada»
 
 
 class Camino(NamedTuple):
@@ -50,11 +52,18 @@ def _punto(f: dict[str, str]) -> Optional[tuple[float, float]]:
     return (float(f["longitud"]), float(f["latitud"])) if f["longitud"] and f["latitud"] else None
 
 
-def cortes(csv_vias: str) -> tuple[list[Corte], int]:
-    """Los cortes totales vigentes y cuántos no dicen su vía o su provincia."""
-    vigentes = [f for f in csv.DictReader(io.StringIO(csv_vias)) if f["vigente"] == "si" and f["estado"] == "interrumpido"]
+def _entre(f: dict[str, str]) -> str:
+    """«Atico - Ocoña» y «La Planchada Km 765+000- Km 765+650» → «entre Atico y Ocoña, en La Planchada». Lo que el reporte no dice, no se pone."""
+    puntas = [x.strip() for x in re.split(r"\s+[-–]\s+", f["tramo"]) if x.strip()]
+    sector = re.sub(r"\s*\(?\bkm\b.*$", "", f["sector"], flags=re.I | re.S).strip(" -–,:")
+    return ", ".join(x for x in (f"entre {puntas[0]} y {puntas[-1]}" if len(puntas) > 1 else "", f"en {sector}" if sector and sector not in puntas else "") if x)
+
+
+def cortes(csv_vias: str, estado: str = "interrumpido") -> tuple[list[Corte], int]:
+    """Los cortes totales vigentes y cuántos no dicen su vía o su provincia. Con ``estado="restringido"``, las vías con paso a medias."""
+    vigentes = [f for f in csv.DictReader(io.StringIO(csv_vias)) if f["vigente"] == "si" and f["estado"] == estado]
     con = [f for f in vigentes if f["ruta"] and len(f["ubigeo"]) >= 4]
-    salen = [Corte(f["ruta"], f["ubigeo"][:4], f["km_inicio"].split(".")[0], _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f)) for f in con]
+    salen = [Corte(f["ruta"], f["ubigeo"][:4], f["km_inicio"].split(".")[0], _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f)) for f in con]
     return sorted(salen, key=lambda c: (c.via, c.lugar, float(c.km or 0))), len(vigentes) - len(con)
 
 
@@ -87,7 +96,7 @@ def _desvio(suyos: list[Camino], hay: list[Corte]) -> str:
 
 def _origen(codigo: str, parte: float, suyos: list[Camino], hay: list[Corte]) -> dict:
     """Una provincia sin carretera hasta Lima manda por río o por avión: no lleva cortes, y se dice que no tiene ruta."""
-    de = [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que} for c in (en_la_ruta(suyos[0], hay) if suyos else [])]
+    de = [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que, "entre": c.entre} for c in (en_la_ruta(suyos[0], hay) if suyos else [])]
     return {"lugar": codigo, "nombre": nombres()[codigo]["name"], "parte": round(100 * parte, 1), "cortes": de, "desvio": _desvio(suyos, hay)}
 
 

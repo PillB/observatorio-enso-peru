@@ -136,6 +136,27 @@ def test_la_variedad_que_dejo_de_informarse_no_apaga_la_serie():
     assert sale[date(2020, 1, 1)] / sale[date(2019, 12, 28)] == pytest.approx(1.2)
 
 
+def test_al_empezar_2027_nada_cambia_de_escala_ni_de_peso():
+    """El mismo precio el 31 de diciembre y el 2 de enero es el mismo índice, y lo de 2026 no se mueve al llegar enero. En 2026 la emergencia hizo entrar casi
+    solo «b»; aun así, cuando «a» se duplica en enero, pesa la mitad que tuvo en 2025."""
+    hasta_2026 = _mes(2025, 12, a=1.0, b=4.0) | _mes(2026, 1, a=1.0, b=4.0) | _mes(2026, 12, a=2.0, b=9.0) | {date(2026, 12, 31): {"a": 2.0, "b": 9.0}}
+    hasta_2026 |= {date(2019 + n, 6, 1): {"a": 1.0, "b": 4.0} for n in range(6)}
+    enero = {date(2027, 1, 2): {"a": 2.0, "b": 9.0}, date(2027, 1, 4): {"a": 4.0, "b": 9.0}}
+    pesos = {n: {"a": 1.0, "b": 1.0} for n in range(2019, 2026)} | {2026: {"a": 1.0, "b": 99.0}, 2027: {"b": 1.0}}
+    antes, despues = s.encadenada(hasta_2026, pesos), s.encadenada(hasta_2026 | enero, pesos)
+    sin_a = s.encadenada(hasta_2026 | _mes(2027, 1, b=9.0), pesos)
+    for sale in (despues, sin_a):
+        assert antes == pytest.approx({d: p for d, p in sale.items() if d.year < 2027}), "aunque «a» deje de informarse en 2027"
+    assert despues[date(2027, 1, 2)] == pytest.approx(despues[date(2026, 12, 31)]) and despues[date(2027, 1, 4)] / despues[date(2027, 1, 2)] == pytest.approx(2 ** 0.5)
+
+
+def test_los_mercados_habituales_de_un_anio_nuevo_son_los_del_anterior():
+    """El 2 de enero de 2027 solo informó «B»: falta «A», por donde entra la mitad. Con los mercados de ese mismo día parecería que no falta nadie."""
+    miercoles, sabado = date(2026, 12, 30), date(2027, 1, 2)
+    suma = s.Ingreso([_carga(miercoles, "A", 50.0), _carga(miercoles, "B", 50.0), _carga(sabado, "B", 50.0)], date(2027, 1, 3))
+    assert suma.dias("papa") == [miercoles] and not suma.abrio_el_principal("papa", sabado)
+
+
 def test_la_variedad_que_falta_los_primeros_dias_del_anio_no_sale_de_la_canasta():
     """El 2 de enero solo hay precio de «a», que pesa un cuarto: ese día no dice el precio del alimento. El 3 vuelven las dos y todo sigue igual."""
     hasta_el_2, pesos = _mes(2019, 12, a=1.0, b=4.0) | {date(2020, 1, 2): {"a": 1.0}}, {2019: {"a": 1.0, "b": 3.0}}
