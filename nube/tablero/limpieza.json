@@ -1,0 +1,4 @@
+[
+  { "name": "guarda-la-ultima", "action": { "type": "Keep" }, "mostRecentVersions": { "keepCount": 1 } },
+  { "name": "borra-las-demas", "action": { "type": "Delete" }, "condition": { "tagState": "any", "olderThan": "1d" } }
+]

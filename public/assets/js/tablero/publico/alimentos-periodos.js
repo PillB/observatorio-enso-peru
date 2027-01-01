@@ -1,6 +1,7 @@
 // «Alimentos» en otro periodo: con los mismos cuadros de la página y otras cifras. El último mes es el de precios.json; los demás salen de periodos.json,
 // que se arma con los precios diarios del MIDAGRI. Funciones puras. Reglas y alternativas: docs/tablero/alimentos-periodos.md.
 import { DEP_NAMES } from '../../lib/departamentos.js';
+import { MESES } from '../../lib/format.js';
 import { PERIODOS } from '../periodo.js';
 import { fechaCorta } from '../tiempo.js';
 import { partidas, total, variacion } from './alimentos-costo.js';
@@ -8,7 +9,7 @@ import { partidas, total, variacion } from './alimentos-costo.js';
 export const ESQUEMA_P = 'tablero-alimentos-periodos/1';
 const CORTES = ['temporada', 'semanas4', 'semana', 'hoy'];
 /** Cómo se puede contar el último mes. La primera es la de siempre. */
-export const COMPARACIONES = [['calendario', 'Promedio de diciembre frente al de noviembre'], ['semanas4', 'Últimos 7 días frente a los mismos 7 de cuatro semanas antes']];
+export const comparaciones = (doc) => [['calendario', comparaMeses(doc)], ['semanas4', 'Últimos 7 días frente a los mismos 7 de cuatro semanas antes']];
 
 const exige = (bien, que) => { if (!bien) throw new Error(`periodos.json no se puede usar: ${que}`); };
 const esFecha = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(Date.parse(f));
@@ -28,21 +29,25 @@ export function revisaPeriodos(x) {
 
 // --- Cómo se dice cada periodo --------------------------------------------------------------------------------------------------
 
-/** El último mes, tal como lo escribe la página desde el principio. */
-export const DEL_MES = { id: 'mes', enEl: 'en el mes', ahora: 'en diciembre', que: 'que en noviembre', frente: 'frente a noviembre', variacion: 'variación mensual', columna: 'Mes', contra: 'frente a nov', promedia: false };
+/** El mes que se compara lo da el último precio: así la página nunca nombra un mes y muestra las cifras de otro. */
+export function delMes(doc) {
+  const k = Number(doc.fuentes.find((f) => f.id === 'precio').datosHasta.slice(5, 7)) - 1, mes = MESES[k], antes = MESES[(k + 11) % 12];
+  return { id: 'mes', mes, antes, enEl: 'en el mes', ahora: `en ${mes}`, que: `que en ${antes}`, frente: `frente a ${antes}`, variacion: 'variación mensual', columna: 'Mes', contra: `frente a ${antes.slice(0, 3)}`, promedia: false };
+}
+function comparaMeses(doc) { const { mes, antes } = delMes(doc); return `Promedio de ${mes} frente al de ${antes}`; }
 const DICE = {
   temporada: { enEl: 'desde el 1 nov', ahora: 'en la última semana', que: 'que en la primera semana de noviembre', frente: 'frente a la primera semana de noviembre', variacion: 'variación desde el 1 de noviembre', columna: 'Desde nov', contra: 'frente al 1-7 nov' },
   semanas4: { enEl: 'en cuatro semanas', ahora: 'en la última semana', que: 'que cuatro semanas antes', frente: 'frente a los mismos 7 días de cuatro semanas antes', variacion: 'variación en cuatro semanas', columna: '4 semanas', contra: 'frente a 4 sem. antes' },
   semana: { enEl: 'en la semana', ahora: 'en la última semana', que: 'que en la semana anterior', frente: 'frente a los 7 días anteriores', variacion: 'variación semanal', columna: 'Semana', contra: 'frente a la anterior', promedia: true },
   hoy: { enEl: 'desde el reporte anterior', ahora: 'en su último precio', que: 'que en el anterior', frente: 'frente al precio anterior de la misma ciudad', variacion: 'variación desde el reporte anterior', columna: 'Último precio', contra: 'frente al anterior', promedia: true },
 };
-export const dice = (doc) => doc.dice ?? DEL_MES;
+export const dice = (doc) => doc.dice ?? delMes(doc);
 export const esDelMes = (doc) => dice(doc).id === 'mes';
 const tramo = ([a, b]) => `${fechaCorta(a)} al ${fechaCorta(b)}`;
 /** «Del 22 al 28 dic, frente al 15 al 21 dic»: qué días entran, para la línea debajo del título. */
 export function quePeriodo(doc) {
   const { id, tramos } = dice(doc), nombre = PERIODOS.find((p) => p.id === (id === 'semanas4' ? 'mes' : id)).nombre;
-  if (id === 'mes') return `${nombre}: promedio de diciembre frente al de noviembre.`;
+  if (id === 'mes') return `${nombre}: p${comparaMeses(doc).slice(1)}.`;
   return tramos ? `${nombre}: del ${tramo(tramos.ahora)}, frente al ${tramo(tramos.antes)}.` : `${nombre}: el último precio de cada ciudad frente al que dio antes. Las ciudades reportan lunes, miércoles y viernes; Lima al por mayor, casi a diario.`;
 }
 

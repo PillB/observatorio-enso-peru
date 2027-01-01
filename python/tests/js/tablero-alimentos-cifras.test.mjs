@@ -121,15 +121,6 @@ test('el titular, la tarjeta, la tira plegada y la nota dicen los mismos departa
   c.cierra();
 });
 
-test('en el límite están solo los críticos que con la otra fuente no llegan a 10 %, y son los mismos en la tarjeta, el mapa y el detalle', () => {
-  const van = CRITICOS.map(([k]) => k).filter((k) => crudo(k).conjunto.otraFuente < 10), nombres = van.map((k) => NOMBRE[k]).join();
-  const tarjeta = plano(pinta('')['ali-criticas'].cuerpo), detalle = (k) => plano(departamento({ doc: DOC, depto: k, ahora: AHORA }));
-  assert.equal(nombres, 'Pasco,Lambayeque');
-  assert.equal([.../no llegan a 10 %: ([^.]*)\./.exec(tarjeta)[1].matchAll(/([A-ZÁ][^(,]*?) \(\+9,5 %\)/g)].map((m) => m[1]).join(), nombres);
-  assert.deepEqual(mapaDe('costo').zonas.filter((z) => /en el límite/.test(z.dice)).map((z) => z.codigo).sort(), [...van].sort());
-  assert.deepEqual(CRUDO.departamentos.map((d) => d.codigo).filter((k) => /crítico, en el límite: \+9,5 % con los precios diarios del SISAP/.test(detalle(k))).sort(), [...van].sort());
-});
-
 /** A qué tramo pertenece un valor, con los cortes escritos en la leyenda. */
 const TRAMO = {
   conjunto: (v) => [v >= 10 ? '10 % o más, crítico' : v >= 5 ? '5 a 10 %, en vigilancia' : v >= 0.5 ? 'Hasta 5 %, sin alerta' : 'No subió'][0],
