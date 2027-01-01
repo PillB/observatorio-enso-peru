@@ -93,6 +93,21 @@ def test_con_esencial_solo_se_queda_lo_corto():
     assert not mal, "\n".join(mal)
 
 
+NO_OFICIAL = re.compile(r"\bno (?:es |son |un |una )*(?:avisos? |nivel )?oficial", re.I)
+
+
+def test_ninguna_frase_que_dice_no_oficial_espera_mas_texto():
+    """Con poco texto, una proyección nuestra sin su «no oficial» pasa por un aviso del SENAMHI."""
+    mal, vistas = [], 0
+    for ruta in sorted(TABLERO.rglob("*.js")):
+        codigo = ruta.read_text()
+        vistas += len(NO_OFICIAL.findall(codigo))
+        for m in ABRE.finditer(codigo):
+            if re.search(r'data-desde="[234]"', m[2]) and NO_OFICIAL.search(codigo[m.end():codigo.find(f"</{m[1]}>", m.end())]):
+                mal.append(f"{ruta.relative_to(TABLERO)}: {codigo[m.end():m.end() + 90]}")
+    assert vistas > 15 and not mal, "\n".join(mal)
+
+
 def test_el_nivel_de_cada_texto_es_uno_de_los_cuatro():
     vistos = {n: 0 for n in "1234"}
     for ruta in TABLERO.rglob("*.js"):
@@ -205,6 +220,21 @@ def test_con_esencial_el_mapa_sigue_diciendo_lo_que_falta(abre, dia_29):  # noqa
     mapa.locator("[data-capa='grave']").first.click()
     falta = mapa.get_by_text("Falta: posible huaico y ríos.")
     assert falta.is_visible()
+
+
+@pytest.mark.browser
+def test_con_esencial_lo_nuestro_sigue_diciendo_que_no_es_oficial(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ahora=EL_29)
+    page.evaluate(PON, 1)
+    ventana = page.locator("#detalle")
+    page.locator("[data-pantalla='1'] [data-lista='transporte']").first.click()
+    assert NO_OFICIAL.search(ventana.inner_text()), "vías"
+    page.keyboard.press("Escape")
+    _va(page, "#/publico/tormentas")
+    for trozo in ("no un aviso oficial", "Pronóstico de este observatorio, no oficial"):
+        assert trozo in page.locator("#publica").inner_text(), trozo
+    _va(page, "#/publico/vias")
+    assert "Color del tablero, no oficial" in page.locator("#publica").inner_text()
 
 
 @pytest.mark.browser

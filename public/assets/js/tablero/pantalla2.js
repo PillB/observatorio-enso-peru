@@ -110,9 +110,9 @@ const correccion = (va) => (va ? html`<p data-desde="3">La de más de 20 mm va c
   : html`<p data-desde="3">La de más de 20 mm va como la da el modelo: del 13 al 27 de diciembre de 2026, cuando dijo 60 % o más para los días 1 a 3, pasó 31 de cada 100 veces.</p>`);
 
 export const detalleVerificacion = (verificacion, corregida = false) => html`
-  <p data-desde="3">${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad. No es un aviso oficial.</p>
+  <p data-desde="1">No es un aviso oficial. <span data-desde="3">${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad.</span></p>
   ${correccion(corregida)}
-  <p data-desde="3">El color de un departamento lo pone este tablero, no el SENAMHI. En deslizamientos, es el más alto que alcanza al menos una de cada diez de sus cuencas. En ríos, el más alto junto a algún centro de salud o tramo de vía nacional: con uno solo en rojo, todo el departamento va en rojo.</p>
+  <p data-desde="1">El color de un departamento lo pone este tablero, no el SENAMHI. <span data-desde="3">En deslizamientos, es el más alto que alcanza al menos una de cada diez de sus cuencas. En ríos, el más alto junto a algún centro de salud o tramo de vía nacional: con uno solo en rojo, todo el departamento va en rojo.</span></p>
   <h3>¿Acierta?</h3>
   <p data-desde="3">Se compara cada pronóstico con lo que midió un pluviómetro del SENAMHI. El puntaje de Brier va de 0 (perfecto) a 1; tiene que ser menor que el de «sin modelo».</p>
   ${verificacion.length ? html`<table class="tb-tabla"><thead><tr><th scope="col">Pronóstico</th><th scope="col">Casos</th><th scope="col">Puntaje de Brier</th></tr></thead><tbody>${verificacion.map(filaVerif)}</tbody></table>` : html`<p>Sin casos.</p>`}`;

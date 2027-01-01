@@ -85,7 +85,7 @@ function senal(doc, ahora) {
   return {
     id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Del equipo'), hora: null, origen: 'Criterio del equipo',
     texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin color`, ir: { href: '../#/oceano', texto: 'Océano' },
-    cuerpo: () => html`<p data-desde="2">Es la lectura del equipo de gestión del riesgo, no un nivel oficial del ENFEN ni de la NOAA.</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${LECTURA[s.level] || s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${reglaDe(s.basis)}</td></tr>`))}`,
+    cuerpo: () => html`<p data-desde="1">Es la lectura del equipo de gestión del riesgo, no un nivel oficial del ENFEN ni de la NOAA.</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${LECTURA[s.level] || s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${reglaDe(s.basis)}</td></tr>`))}`,
   };
 }
 

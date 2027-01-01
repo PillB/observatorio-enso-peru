@@ -64,7 +64,7 @@ function mapa(e) {
   const dibujo = geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
   return {
     junto: html`<span class="com-mandos">${elige('Ver', 'producto', [[TODOS, 'La mayor alza'], ...PRODUCTOS.map((q) => [q, NOMBRE[q]])], pide.q)}${pide.q === TODOS ? '' : elige('Medida', 'medida', MEDIDAS, pide.medida)}</span>`,
-    cuerpo: html`<p class="tb-nota com-que" data-desde="1">${queMuestra(e)}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(pide)}<p class="tb-nota" data-desde="3">Cortes propios, no un nivel oficial. ${pide.q === TODOS ? 'Sin color: ningún combustible con dato.' : ''}</p>${faltan(e)}`,
+    cuerpo: html`<p class="tb-nota com-que" data-desde="1">${queMuestra(e)}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(pide)}<p class="tb-nota" data-desde="1">Cortes propios, no un nivel oficial. ${pide.q === TODOS ? html`<span data-desde="3">Sin color: ningún combustible con dato.</span>` : ''}</p>${faltan(e)}`,
     resumen: () => (alto ? [[DEP_NAMES[depto], `${pct(alto.v, 1)}, ${minuscula(alto.q)}`]] : []),
   };
 }

@@ -124,5 +124,6 @@ test('una explicación se acorta con «Esencial» sin callar quién lo dice, su 
   assert.deepEqual(niveles([['Qué dice', 'x'], ['¿Ya pasa?', 'x'], ['Por qué aparece', 'x'], ['Quién lo dice', 'x'], ['Sustento', 'x'], ['Sin dato', 'x']]), [1, 2, 3, 1, 1, 1]);
   assert.deepEqual(niveles([['Otras ciudades de Piura', 'x'], ['Otros plazos en Lima', 'x'], ['Fuente', 'x']]), [2, 2, 1]);
   assert.deepEqual(niveles([['Cómo leerlo', 'x'], ['Por qué aparece', 'x']]), [1, 3]);
+  for (const no of ['Es un criterio del equipo, no un aviso oficial.', 'La suma la hace el equipo, no es un nivel oficial.', 'Lo armó usted. No es un aviso oficial.']) assert.deepEqual(niveles([['Cifra', '3'], ['Ojo', no], ['Ojo', 'x']]), [1, 1, 3], no);
   for (const capa of Object.keys(CAPAS)) assert.ok(niveles(explicaCifra(capa).lineas).includes(1), capa);
 });

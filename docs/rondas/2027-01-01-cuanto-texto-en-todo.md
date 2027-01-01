@@ -8,7 +8,7 @@
 
 | `data-desde` | Se ve desde | Qué va ahí |
 |---|---|---|
-| 1 | «Esencial», o sea siempre | Fecha, fuente, unidad, «sin dato», «provisional», el crédito que pide una licencia |
+| 1 | «Esencial», o sea siempre | Fecha, fuente, unidad, «sin dato», «provisional», «no oficial» junto a lo nuestro, el crédito que pide una licencia |
 | 2 | «Breve» | Un renglón para leer una cifra o un mapa |
 | 3 | «Completo», el de siempre | Definiciones, qué significa y cómo se calcula |
 | 4 | «Con detalle» | Qué muestra cada mapa. También abre los métodos plegados (`details[data-metodo]`) |
@@ -51,6 +51,8 @@ Cómo podría estar mal:
    `nota` (lo que falta, siempre a la vista) de `explica` (desde «Breve»), `test_con_esencial_el_mapa_sigue_diciendo_lo_que_falta`.
 9. Un plegable se abría vacío con poco texto. Fixed: lo plegado que la persona abre se lee entero; el que llega abierto lleva `data-abierto`
    y obedece el control, `test_lo_plegado_que_se_abre_se_lee_con_poco_texto`.
+10. Con poco texto no se distinguía lo nuestro de un aviso oficial. Fixed: «no oficial» va siempre a la vista y el resto de la frase espera su nivel,
+   `test_ninguna_frase_que_dice_no_oficial_espera_mas_texto` y `test_con_esencial_lo_nuestro_sigue_diciendo_que_no_es_oficial`.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|

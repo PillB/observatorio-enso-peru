@@ -28,7 +28,7 @@ export function detalleUmbrales(x, filas) {
   if (!u) return '';
   const hoy = nivelDeHoy(x, filas), [bajo, medio, alto] = tramos(u), otro = medidaDelNumero(x) ? '' : ' Son los del indicador más cercano a este número.';
   return html`<section class="tb-umbrales" data-desde="2"><h3>Qué es bajo, medio y alto</h3>
-    <p data-desde="3">${DE_QUIEN[u.base] || DE_QUIEN.equipo}${otro} El semáforo puede dar otro color, porque también mira qué tan rápido crece.</p>
+    <p>${DE_QUIEN[u.base] || DE_QUIEN.equipo} <span data-desde="3">${otro} El semáforo puede dar otro color, porque también mira qué tan rápido crece.</span></p>
     <h4>Nivel, ${u.periodo}</h4><dl class="tb-de-donde">${fila('Bajo', bajo)}${fila('Medio', medio)}${fila('Alto', alto)}${hoy ? fila('Ahora', `${cifra(hoy.valor, u)}: nivel ${hoy.nivel}`) : ''}</dl>
     <h4>Cambio, si ${u.peor === 'sube' ? 'sube' : 'baja'}</h4><dl class="tb-de-donde tb-plazos">${porPlazo(u).map(([que, dice]) => fila(que, dice))}</dl>
     <p class="tb-pie" data-desde="3">La flecha del número va en gris si mejora o si el cambio es bajo; en ámbar, si es medio, y en rojo, si es alto.${cuentaLugares(x) ? ` Aquí mira cuántos lugares más hay en naranja o rojo: ${cortesDeLugares()}.` : ''}</p></section>`;

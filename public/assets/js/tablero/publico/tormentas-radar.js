@@ -17,8 +17,8 @@ const MOTIVO = { TimeoutError: 'el servidor no contesta', TypeError: 'sin conexi
 
 const MARCO = html`<h2 id="ra-h">Radar: la lluvia de las próximas 2 horas en Piura y Lima</h2><p class="ra-falla tb-nota" data-desde="1"></p>
   <div class="ra-dos">${CIUDADES.map(([clave, nombre]) => html`<section class="ra-uno" data-radar="${clave}" aria-label="Radar de ${nombre}"><div class="ra-cab"></div><div class="ra-cuerpo"></div></section>`)}</div>
-  <p class="tb-nota" data-desde="2">Pronóstico de este observatorio, no oficial: mueve la lluvia que vio el radar. El oficial a 2 horas es el del
-    <a href="${OFICIAL}" rel="noopener" target="_blank">SENAMHI, con radar</a>. <span class="ra-credito"></span></p>`;
+  <p class="tb-nota" data-desde="1">Pronóstico de este observatorio, no oficial. <span data-desde="2">Mueve la lluvia que vio el radar. El oficial a 2 horas es el del
+    <a href="${OFICIAL}" rel="noopener" target="_blank">SENAMHI, con radar</a>.</span> <span class="ra-credito"></span></p>`;
 
 /** Cómo volver a encontrar el elemento con el foco cuando se redibuja: un botón de hora o el título de una lista plegada. */
 const marca = (e) => (e.dataset.paso ? `[data-paso="${e.dataset.paso}"]` : `#${e.parentElement.id} > summary`);
