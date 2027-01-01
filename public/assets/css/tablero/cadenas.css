@@ -541,7 +541,8 @@
 [data-subpestana=cadenas][data-ancha] .cas-entero { display: none; }
 [data-subpestana=cadenas] .cad-clave .cas-c-borde { background: var(--na); }
 /* Los dos años que se comparan, del mismo tamaño: en gris y chico, el que peor salió se leía al final. */
-[data-subpestana=cadenas] .cas-par { display: block; color: var(--fg); font-size: 1rem; }
+[data-subpestana=cadenas] :is(.cas-par, .cas-antes) { display: block; color: var(--fg); font-size: 1rem; }
+[data-subpestana=cadenas]:not([data-ancha]) :is(.cas-par, .cas-antes) { margin-top: 0.4rem; }
 [data-subpestana=cadenas] .cas-maquina { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .cas-hay { fill: var(--cas-hay); }
 [data-subpestana=cadenas] .cas-maquina .cas-hay { stroke: var(--bg-elev); stroke-width: 1; vector-effect: non-scaling-stroke; }

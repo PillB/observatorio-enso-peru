@@ -232,7 +232,9 @@ Sale de `limites[].casos` ([contrato.md](contrato.md), «Los tres casos»). Est�
 * **Son tres calores que ya se vieron, y no un pronóstico:** lo usual, 1998 y 1983. Ninguna frase dice cuál es más probable. Una cuenta con el mar que espera el ENFEN se probó contra las
   noches de agosto a noviembre de 2026 y se quedó 2 °C corta en los valles de Lima: por eso no está.
 * **El titular trae siempre los dos años.** Con 1983 solo, arriba y en la provincia que más pierde, se leía como el que viene, y eso nadie lo sabe.
-* **Lo primero es lo que faltaría en Lima** (`casos.lima`): de cada 100 kg de papa, mes por mes de setiembre a diciembre, cada provincia por lo que perdería. Con 1983, de 2 a 7. El 23 % de la hectárea de
+* **Lo primero es lo que dejarían de mandar los valles de la costa** (`casos.lima`): de cada 100 kg de papa que entran a Lima, mes por mes de setiembre a diciembre, cada provincia por lo que perdería. Con 1983, de 2 a 7.
+  No dice «faltarían»: en 2026 esos valles mandaron 40 % menos, las demás regiones mandaron más y solo diciembre quedó corto. Eso va debajo, con la frase del documento (`casos.lima.paso.frase`), que se renueva sola cada
+  temporada. Ese 11 % de diciembre es contra seis años sin calor; el «18 % menos» de las otras vistas, las cuatro últimas semanas contra los cinco últimos años: no van en la misma vista. El 23 % de la hectárea de
   Barranca, solo arriba, se leía como lo que faltaría en los mercados. Si el documento no trae esa suma, el titular es el de la hectárea.
 * **En la papa los dos años van a la vez**, con el mismo tamaño y sin botones. Con uno marcado, 4 de 4 lectores apostaban a que venía ese. Lo usual no es un tercer dibujo: es el tubo entero.
 * **Sembrar en mayo o en julio:** dos frases que van juntas o no van. Con noches como las de 1983, mayo pierde mucho más que julio; con las de 2026, que ya se cosecharon, los dos perdieron lo mismo. La primera
