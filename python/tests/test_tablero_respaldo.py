@@ -106,6 +106,36 @@ def test_las_notas_se_juntan_solo_si_no_queda_un_hueco(desde_nueva, notas, desde
     assert (set(estado[clave]["notas"]), estado[clave]["desde"], estado[clave]["leido"]) == (notas, desde, "2027-01-04")
 
 
+CLAVE_CGR = ext_contraloria.CGR.id
+NOTA = {"leido": "2026-12-30", "desde": "2026-11-20", "notas": {"a": {"dia": "2026-11-21", "lugares": ["20"]}}}
+
+
+@pytest.mark.parametrize("clave, rota, sana", [
+    ("minem-normas", {"leido": "2026-12-31T11:00:00Z", "confirmada": True}, {"leido": "2026-12-31T12:00:00Z", "confirmada": True, "normas": {}}),
+    (CLAVE_CGR, {"leido": "2026-12-30", "notas": NOTA["notas"]}, NOTA)])
+def test_una_parte_danada_se_dice_y_se_sigue_guardando_aparte(clave, rota, sana, tmp_path, capsys):
+    """La memoria se repone sin esa parte. Al guardar otra vez, y después otra, la parte dañada sigue en la copia para arreglarla a mano."""
+    lagunas = {"02:L": {"nivel": 2}}
+    ruta = tmp_path / "memoria.json"
+    cuerpo = json.loads(copia_de({"lagunas-altas": lagunas, clave: sana}, tmp_path))
+    cuerpo["partes"][clave] = rota
+    ruta.write_text(json.dumps(cuerpo))
+    estado: dict = {}
+    avisos, _ = repone(estado, ruta.read_bytes())
+    assert clave in avisos[0][1] and clave not in estado and estado["lagunas-altas"] == lagunas
+    for hora in ("2026-12-31T19:00:00Z", "2027-01-01T02:00:00Z"):
+        assert ext_respaldo.guarda(estado, ruta, desde_iso(hora)) == 0
+        copia = json.loads(ruta.read_text())
+        assert copia["danadas"] == {clave: rota} and copia["partes"]["lagunas-altas"] == lagunas
+        estado[clave] = sana  # la fuente respondió: la lectura nueva ocupa su lugar
+    assert copia["partes"][clave] == sana and capsys.readouterr().out.count("no se entienden") == 1
+
+
+def test_una_copia_sana_no_lleva_partes_danadas(tmp_path):
+    copia_de({CLAVE_CGR: NOTA}, tmp_path)
+    assert "danadas" not in json.loads(copia_de({CLAVE_CGR: NOTA}, tmp_path, desde_iso("2027-01-01T02:00:00Z")))
+
+
 def test_una_norma_del_minem_que_ya_salio_de_la_busqueda_vuelve_con_la_copia(tmp_path):
     """La búsqueda trae las 25 últimas: la que abrió una emergencia sale de la lista y la emergencia sigue."""
     def norma(n, titulo):
@@ -298,12 +328,17 @@ def _con_cache(trabajo: dict, accion: str) -> dict:
     return next(p for p in trabajo["steps"] if accion in p.get("uses", ""))["with"]
 
 
-def test_solo_el_trabajo_de_la_copia_puede_escribir_y_no_ve_el_token():
+def test_solo_los_trabajos_que_guardan_en_una_rama_pueden_escribir_y_no_ven_el_token():
     trabajos = _trabajo()
-    assert [k for k, t in trabajos.items() if t.get("permissions", {}).get("contents") == "write"] == ["memoria"]
-    assert "secrets." not in json.dumps(trabajos["memoria"]) and "refs/heads/main" in trabajos["memoria"]["if"]
+    assert [k for k, t in trabajos.items() if t.get("permissions", {}).get("contents") == "write"] == ["memoria", "alimentos"]
+    assert "secrets." not in json.dumps([trabajos["memoria"], trabajos["alimentos"]]) and "refs/heads/main" in trabajos["memoria"]["if"]
     guarda, trae = _con_cache(trabajos["externo"], "cache/save"), _con_cache(trabajos["memoria"], "cache/restore")
     assert (trae["key"], trae["path"], trae["fail-on-cache-miss"]) == (guarda["key"], guarda["path"], True), "copia la memoria de esta corrida, y no una vieja"
+
+
+def test_alimentos_lee_en_cualquier_rama_y_guarda_solo_desde_main():
+    con_llave = [p for p in _trabajo()["alimentos"]["steps"] if "github.token" in json.dumps(p)]
+    assert len(con_llave) == 1 and "refs/heads/main" in con_llave[0]["if"] and "sube-rama.sh data-alimentos" in con_llave[0]["run"]
 
 
 def _git(*args, cwd):

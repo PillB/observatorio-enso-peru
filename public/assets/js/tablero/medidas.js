@@ -18,7 +18,7 @@ const LUGAR = {
  * ``boletin``: sale por semana o por mes. ``total``: la familia que dice cuántos lugares hay en una lista de solo los que tienen aviso.
  * ``saca``: cuál de SACA lee su valor, si no es el de la fila. ``algunos``: qué decir donde no llega, si no se espera en todos los lugares; ``ninguno``: lo mismo si el total del país es cero.
  * ``alMenos``: la cifra es un mínimo; sirve para sumar y contar, no para dividir ni comparar con ayer. ``sitio``: el
- * único lugar que se mide, si no es el país. ``serie``: trae su historia (serie.js): ``true`` si sus semanas se suman, y 'promedio' si no. ``anual``: también la del año pasado. ``mejora``: subir es bueno, como en las camas libres. ``pide``: el límite con que empieza una fórmula que lo necesita. ``ya``: el
+ * único lugar que se mide, si no es el país. ``unidad``: va con la cifra al explicar su color. ``serie``: trae su historia (serie.js): ``true`` si sus semanas se suman, y 'promedio' si no. ``anual``: también la del año pasado. ``mejora``: subir es bueno, como en las camas libres. ``pide``: el límite con que empieza una fórmula que lo necesita. ``ya``: el
  * número de siempre (temas.js) que ya la muestra; repetirla entre los listos confundiría. */
 function medida(fila, id, que, { por, ambito, familia, ...mas } = {}) {
   const lugar = por && { ...LUGAR[por], id: por, ambito: ambito || por };
@@ -85,7 +85,7 @@ export const MEDIDAS = [
   medida('salud', 'camas-uviclin-ocupacion', 'camas solo para dengue ocupadas', { ...CAMAS, ...OCUPACION, ...ALGUNOS, familia: 'camas-uviclin-libres', capa: 'uviclin' }),
   medida('salud', 'camas-uviclin-libres', 'camas libres solo para dengue', { ...CAMAS, ...ALGUNOS, capa: 'uviclin', ya: 'uviclin' }),
   medida('salud', 'camas-dengue-ocupadas', 'camas ocupadas por dengue', { serie: 'promedio', ...CAMAS, habitantes: 'cdc', capa: 'uviclin', ya: 'camas-dengue' }),
-  medida('salud', 'camas-dengue-uci', 'camas de cuidados intensivos ocupadas por dengue', { ...CAMAS, por: null, capa: 'uci' }),
+  medida('salud', 'camas-dengue-uci', 'camas de cuidados intensivos ocupadas por dengue', { ...CAMAS, por: null, capa: 'uci', pronostico: 'promedio' }),
 
   medida('lluvia', 'lluvia-provincias', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'provincia', tipo: 'nivel', pais: false, ...EN_AVISO }),
   medida('lluvia', 'lluvia-departamentos', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'departamento', tipo: 'nivel', pais: false, ...EN_AVISO }),
@@ -93,6 +93,7 @@ export const MEDIDAS = [
   medida('lluvia', 'umbral-lluvia', 'estaciones que llegaron a su umbral de lluvia', { por: 'departamento', parte: 'de las estaciones de lluvia', asi: 'llegó a su umbral' }),
   medida('rios', 'rio-estaciones', 'el río en su umbral', { familia: 'rio-estacion', por: 'estacion', tipo: 'nivel', pais: false }),
   medida('rios', 'rio-umbral', 'estaciones de río sobre su umbral', { por: 'departamento', parte: 'de las estaciones de río', asi: 'está sobre su umbral' }),
+  medida('rios', 'caudal-sullana', 'caudal del río Chira en Sullana, máximo en 24 horas, en m³/s', { familia: 'caudal-maximo', sitio: 'PECHP-SULLANA', unidad: 'm³/s', nota: 'Es el mayor de las 24 horas antes de las 07:00, del informe diario del Proyecto Especial Chira Piura: el río puede haber bajado o subido después.' }),
   medida('rios', 'inundado-ha', 'hectáreas inundadas en Piura, como mínimo', { sitio: '20', alMenos: true,
     nota: 'Es una señal parcial: lo que alcanza a ver el radar del satélite Sentinel-1 cada 6 días (Copernicus). No ve toda el agua: no puede ver dentro de las ciudades ni la altura del agua, y solo se mide en Piura: en los demás departamentos no se distingue de un mes seco.' }),
 
@@ -108,7 +109,7 @@ export const MEDIDAS = [
   medida('agua', 'cortes-anunciados', 'cortes de agua anunciados para los próximos 4 días', EN_AVISO),
   medida('agua', 'embalses', 'agua almacenada', { familia: 'embalse', por: 'embalse', ambito: 'punto', tipo: 'porcentaje', pais: false }),
   medida('luz', 'luz-cortes', 'cortes de luz en 24 horas', { por: 'departamento', ya: 'luz' }),
-  medida('transporte', 'vias', 'tramos de vía nacional cerrados', { por: 'departamento', ya: 'transporte', parte: 'de los tramos de vía nacional afectados', asi: 'está cerrado' }),
+  medida('transporte', 'vias', 'tramos de vía nacional cerrados', { por: 'departamento', ya: 'transporte', parte: 'de los tramos de vía nacional afectados', asi: 'está cerrado', pronostico: 'promedio' }),
   medida('transporte', 'vias-crecida', 'km de vía nacional con crecida prevista en rojo', { por: 'departamento', certeza: 'modelo' }),
   medida('combustible', 'combustible', 'emergencias abiertas de suministro de combustible o gas'),
   medida('alimentos', 'mercado-total', 'toneladas de alimentos que entraron al mercado mayorista de Lima', { sitio: '15' }),

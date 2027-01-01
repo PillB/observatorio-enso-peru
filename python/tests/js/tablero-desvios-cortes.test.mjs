@@ -120,7 +120,7 @@ test('con los trazos publicados, un cierre del MTC en la Interoceánica corta la
 
 test('una ruta alterna que no se comparó lo dice, y la que está cortada lo dice en las tres listas', () => {
   const de = (t, f, mas) => { const d = rutasDe({ doc: doc({ rutas: [ruta(mas)] }), falla: false }, f, TODOS, '', t); return texto(detalleRuta(d.todas.at(-1), d.doc, AHORA)); };
-  assert.match(de(null, filas()), /su recorrido no ha cargado/);
+  assert.match(de(null, filas()), /El recorrido de esta ruta no ha cargado/);
   assert.match(de({ carretera: {} }, filas()), /No tenemos el recorrido exacto/);
   assert.match(de(TRAZOS, []), /El reporte de vías del MTC no llegó/);
   const sucio = filas(); sucio[0].lista[0].estado = 'atrasado';

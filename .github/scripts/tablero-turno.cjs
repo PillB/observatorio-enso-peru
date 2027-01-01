@@ -9,8 +9,8 @@
 
 const { salud } = require('./tablero-vigila.cjs');
 
-/** Tres cuartos de hora: con turnos cada 15 minutos, el siguiente que llegue a la hora ya envía. */
-const MIN_HORAS = 0.75;
+/** Doce minutos: el turno siguiente, a los 15, ya envía; uno que se cruza con el del otro reloj, no. */
+const MIN_HORAS = 0.2;
 
 function toca(evento, s) {
   return evento === 'workflow_dispatch' || typeof s.horas !== 'number' || s.horas >= MIN_HORAS;

@@ -26,7 +26,7 @@ test('la página dice hasta cuándo son los datos', () => {
 });
 
 test('sin documento o sin las fuentes del tema dice «sin dato», no una página vacía ni «todo bien»', () => {
-  for (const d of [null, doc([ficha('mtc-vias')])]) assert.match(dice('agua', d), /Sin dato: todavía no llegó/);
+  for (const d of [null, doc([ficha('mtc-vias')])]) assert.match(dice('agua', d), /Sin dato: no llegó/);
 });
 
 test('una fuente que no respondió se dice en la página de su tema', () => {
@@ -51,6 +51,6 @@ test('un documento de ejemplo se rotula; uno real no', () => {
   assert.doesNotMatch(dice('vias', doc(TODAS)), /Datos de ejemplo/);
 });
 
-test('en agua se dice que el retorno anunciado no confirma que el agua volvió', () => {
-  assert.match(dice('agua', doc(TODAS)), /no confirma que el agua ya volvió/);
+test('en agua se dice que el retorno es el que anuncia la empresa', () => {
+  assert.match(dice('agua', doc(TODAS)), /retorno es el que anuncia la empresa/);
 });

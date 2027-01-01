@@ -1,0 +1,2010 @@
+{
+ "revisado": "30 dic 2026",
+ "instituciones": {
+  "cdc": {
+   "nombre": "CDC Perú, MINSA",
+   "logo": "minsa",
+   "entera": "Centro Nacional de Epidemiología, Prevención y Control de Enfermedades, del Ministerio de Salud"
+  },
+  "minsa": {
+   "nombre": "MINSA",
+   "logo": "minsa",
+   "entera": "Ministerio de Salud"
+  },
+  "senamhi": {
+   "nombre": "SENAMHI",
+   "logo": "senamhi",
+   "entera": "Servicio Nacional de Meteorología e Hidrología del Perú"
+  },
+  "indeci": {
+   "nombre": "INDECI, COEN",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Defensa Civil, Centro de Operaciones de Emergencia Nacional"
+  },
+  "pechp": {
+   "nombre": "PECHP, Piura",
+   "logo": "pechp",
+   "entera": "Proyecto Especial Chira Piura, del Gobierno Regional de Piura"
+  },
+  "copernicus": {
+   "nombre": "Copernicus",
+   "logo": "copernicus",
+   "entera": "Servicio de emergencias Copernicus, de la Unión Europea"
+  },
+  "mtc": {
+   "nombre": "MTC, COE",
+   "logo": "estado",
+   "entera": "Ministerio de Transportes y Comunicaciones, Centro de Operaciones de Emergencia"
+  },
+  "inaigem": {
+   "nombre": "INAIGEM",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Investigación en Glaciares y Ecosistemas de Montaña"
+  },
+  "inei": {
+   "nombre": "INEI",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Estadística e Informática"
+  },
+  "bcrp": {
+   "nombre": "BCRP",
+   "logo": "bcrp",
+   "entera": "Banco Central de Reserva del Perú"
+  },
+  "midagri": {
+   "nombre": "MIDAGRI",
+   "logo": "estado",
+   "entera": "Ministerio de Desarrollo Agrario y Riego"
+  },
+  "minem": {
+   "nombre": "MINEM",
+   "logo": "estado",
+   "entera": "Ministerio de Energía y Minas"
+  },
+  "pae": {
+   "nombre": "PAE",
+   "logo": "estado",
+   "entera": "Programa de Alimentación Escolar"
+  },
+  "sunass": {
+   "nombre": "SUNASS",
+   "logo": "estado",
+   "entera": "Superintendencia Nacional de Servicios de Saneamiento"
+  },
+  "osinergmin": {
+   "nombre": "OSINERGMIN",
+   "logo": "estado",
+   "entera": "Organismo Supervisor de la Inversión en Energía y Minería"
+  },
+  "coes": {
+   "nombre": "COES",
+   "logo": "coes",
+   "entera": "Comité de Operación Económica del Sistema Interconectado Nacional"
+  },
+  "contraloria": {
+   "nombre": "Contraloría",
+   "logo": "estado",
+   "entera": "Contraloría General de la República"
+  },
+  "defensoria": {
+   "nombre": "Defensoría del Pueblo",
+   "logo": "defensoria",
+   "entera": "Defensoría del Pueblo"
+  },
+  "igp": {
+   "nombre": "IGP",
+   "logo": "estado",
+   "entera": "Instituto Geofísico del Perú"
+  },
+  "noaa": {
+   "nombre": "NOAA",
+   "logo": "noaa",
+   "entera": "Centro de Predicción Climática de la NOAA, Estados Unidos"
+  },
+  "equipo": {
+   "nombre": "Regla del equipo",
+   "logo": "equipo",
+   "entera": "La puso el equipo del Observatorio: no es de una institución"
+  },
+  "congreso": {
+   "nombre": "Congreso, con datos del INDECI",
+   "logo": "estado",
+   "entera": "Departamento de Prevención del Riesgo de Desastres del Congreso de la República, con datos del INDECI"
+  },
+  "indecin": {
+   "nombre": "INDECI",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Defensa Civil"
+  },
+  "midis": {
+   "nombre": "MIDIS",
+   "logo": "estado",
+   "entera": "Ministerio de Desarrollo e Inclusión Social"
+  }
+ },
+ "enlaces": {
+  "dengue": {
+   "institucion": "cdc",
+   "que": "Sala diaria de dengue",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "lepto": {
+   "institucion": "cdc",
+   "que": "Sala diaria de leptospirosis",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "eda": {
+   "institucion": "cdc",
+   "que": "Sala de diarreas",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_eda_web/",
+   "dato": "semana del 13 dic 2026",
+   "nota": ""
+  },
+  "ira": {
+   "institucion": "cdc",
+   "que": "Sala de infecciones respiratorias",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_ira_web/",
+   "dato": "semana del 13 dic 2026",
+   "nota": ""
+  },
+  "aviso24": {
+   "institucion": "senamhi",
+   "que": "Aviso de lluvia de 24 horas",
+   "url": "https://www.senamhi.gob.pe/?p=aviso-24h",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "aviso24m": {
+   "institucion": "senamhi",
+   "que": "El mismo aviso, en mapa",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_prono_pp_24h:view_aviso24h",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "rios": {
+   "institucion": "senamhi",
+   "que": "Mapa de estaciones de río",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_dbphisis:estaciones_monitoreo",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "umbrales": {
+   "institucion": "senamhi",
+   "que": "Mapa de umbrales de lluvia",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_umbrales:umbrales_precipitacion",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "sonics": {
+   "institucion": "senamhi",
+   "que": "Mapa del modelo SONICS",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-01",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "quebradas": {
+   "institucion": "senamhi",
+   "que": "Mapa del aviso de quebradas",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:view_av_activ_qdra",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "ccpp": {
+   "institucion": "senamhi",
+   "que": "Mapa de centros poblados expuestos",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:ccpp_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "iiee": {
+   "institucion": "senamhi",
+   "que": "Mapa de escuelas expuestas",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:iiee_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "eess": {
+   "institucion": "senamhi",
+   "que": "Mapa de establecimientos de salud expuestos",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:eess_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "vial": {
+   "institucion": "senamhi",
+   "que": "Mapa de vías expuestas",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:vial_nacional_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "lagunas": {
+   "institucion": "inaigem",
+   "que": "Monitoreo en tiempo real",
+   "url": "https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "bcrp": {
+   "institucion": "bcrp",
+   "que": "Serie del índice de alimentos",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN39445PM/html",
+   "dato": "nov 2026",
+   "nota": "El índice lo calcula el INEI."
+  },
+  "inseguridad": {
+   "institucion": "inei",
+   "que": "Inseguridad alimentaria en 2025",
+   "url": "https://www.gob.pe/institucion/inei/noticias/1405139-inseguridad-alimentaria-afecto-al-30-5-de-la-poblacion-en-el-ano-2025",
+   "dato": "2025",
+   "nota": "Se publicó el 11 de junio de 2026."
+  },
+  "sunass": {
+   "institucion": "sunass",
+   "que": "Registro de interrupciones",
+   "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "osinergmin": {
+   "institucion": "osinergmin",
+   "que": "Interrupciones del servicio",
+   "url": "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "coes": {
+   "institucion": "coes",
+   "que": "Demanda del sistema",
+   "url": "https://www.coes.org.pe/Portal/portalinformacion/demanda",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "camas": {
+   "institucion": "minsa",
+   "que": "Panel de camas",
+   "url": "https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "conflictos": {
+   "institucion": "defensoria",
+   "que": "Reporte de conflictos 273",
+   "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/12/RCS_273_noviembre_2026.html",
+   "dato": "nov 2026",
+   "nota": ""
+  },
+  "icen": {
+   "institucion": "igp",
+   "que": "Índice Costero El Niño",
+   "url": "http://met.igp.gob.pe/datos/ICEN.txt",
+   "dato": "oct 2026",
+   "nota": "Cada mes necesita el siguiente para cerrarse."
+  },
+  "noaa": {
+   "institucion": "noaa",
+   "que": "Temperatura semanal del mar",
+   "url": "https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for",
+   "dato": "semana del 23 dic 2026",
+   "nota": ""
+  },
+  "mtcd": {
+   "institucion": "mtc",
+   "que": "Reporte de la mañana del 30 dic (Excel)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11199644/2826745-reporte-del-coe-mtc-30-12-26-manana.xlsx",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "mtcn": {
+   "institucion": "mtc",
+   "que": "Reporte de la noche del 28 dic (Excel)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11191093/3449434-reporte-del-coe-mtc-28-12-26-noche.xlsx",
+   "dato": "28 dic 2026",
+   "nota": "El de la noche del 29 no estaba publicado al mediodía del 30."
+  },
+  "gmml": {
+   "institucion": "midagri",
+   "que": "Boletín del Gran Mercado, 29 dic (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11196413/8885736-boletin-de-abastecimiento-y-precios-mayoristas-gmml-y-mm-n-2-29-12-2026.pdf",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "precios": {
+   "institucion": "midagri",
+   "que": "Ingreso y precios, 30 dic (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11201075/8885675-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima-30-12-2026.pdf",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "aves": {
+   "institucion": "midagri",
+   "que": "Boletín de aves, 29 dic (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11196680/8885873-boletin-de-abastecimiento-y-precios-de-aves-29-12-2026.pdf",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "agrocifras": {
+   "institucion": "midagri",
+   "que": "El Agro en Cifras, set 2026 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11045051/7910469-boletin-mensual-el-agro-en-cifras-setiembre-2026.pdf",
+   "dato": "set 2026",
+   "nota": "Es el cuadro C.18. Se publicó el 27 de noviembre."
+  },
+  "ipc": {
+   "institucion": "inei",
+   "que": "Informe de precios N.º 12 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11054527/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia.pdf",
+   "dato": "nov 2026",
+   "nota": ""
+  },
+  "pobreza": {
+   "institucion": "inei",
+   "que": "Pobreza monetaria 2016-2025 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/9911812/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025.pdf#page=60",
+   "dato": "2025",
+   "nota": "Los S/ 462 por persona están en la página 60 del archivo."
+  },
+  "comb": {
+   "institucion": "minem",
+   "que": "Resolución 490-2026-MINEM-DM (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/10986360/8840724-rm-n-490-2026-minem-dm.pdf",
+   "dato": "",
+   "nota": ""
+  },
+  "gas": {
+   "institucion": "minem",
+   "que": "Resolución 040-2026-MINEM-VMH (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11182347/8975513-resolucion-viceministerial-000040-2026-minem-vmh.pdf",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "defensorian": {
+   "institucion": "defensoria",
+   "que": "Nota de la protesta de docentes, Loreto",
+   "url": "https://www.defensoria.gob.pe/defensoria-del-pueblo-interviene-ante-protesta-de-docentes-por-falta-de-pago-en-mariscal-ramon-castilla-y-alto-amazonas/",
+   "dato": "23 dic 2026",
+   "nota": ""
+  },
+  "sinadef": {
+   "institucion": "minsa",
+   "que": "Archivo de defunciones, SINADEF (CSV)",
+   "url": "https://www.datosabiertos.gob.pe/sites/default/files/SINADEF_DATOS_ABIERTOS_1226.csv",
+   "dato": "28 dic 2026",
+   "nota": "Pesa 576 MB: Excel no lo abre entero. El portal dice que el archivo se cambió el 24 de diciembre."
+  },
+  "pechp": {
+   "institucion": "pechp",
+   "que": "Informe de los ríos Chira y Piura, 30 dic (PDF)",
+   "url": "https://servicios.regionpiura.gob.pe/datosh/pdf/2026-12-30",
+   "dato": "30 dic 2026",
+   "nota": "Su certificado está incompleto: el navegador puede dar un aviso."
+  },
+  "copernicus": {
+   "institucion": "copernicus",
+   "que": "Mapa del agua vista en Piura, 29 dic",
+   "url": "https://geoserver.gfm.eodc.eu/geoserver/gfm/wms?service=WMS&version=1.1.1&request=GetMap&layers=observed_flood_extent&styles=&srs=EPSG:4326&bbox=-81.35,-6.4,-79.2,-4.05&width=703&height=768&time=2026-12-29&format=application/openlayers",
+   "dato": "29 dic 2026",
+   "nota": "El mapa no trae las hectáreas: las suma el Tablero."
+  },
+  "contraloria1": {
+   "institucion": "contraloria",
+   "que": "Nota: Hospital de Barranca",
+   "url": "https://www.gob.pe/institucion/contraloria/noticias/1489554-contraloria-alerta-sobre-deficiencias-en-el-hospital-de-barranca",
+   "dato": "",
+   "nota": ""
+  },
+  "contraloria2": {
+   "institucion": "contraloria",
+   "que": "Nota: Red de Salud Trujillo",
+   "url": "https://www.gob.pe/institucion/contraloria/noticias/1489513-riesgos-en-atencion-de-pacientes-con-dengue-en-red-de-salud-trujillo",
+   "dato": "",
+   "nota": ""
+  },
+  "contraloria3": {
+   "institucion": "contraloria",
+   "que": "Nota: Salud mental de Hualmay",
+   "url": "https://www.gob.pe/institucion/contraloria/noticias/1489226-contraloria-alerta-sobre-deficiencias-en-infraestructura-y-falta-de-medicamentos-en-centro-de-salud-mental-de-hualmay",
+   "dato": "",
+   "nota": ""
+  },
+  "aviso542-2": {
+   "institucion": "senamhi",
+   "que": "Aviso 542, mapa del 30 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:542_2_2026",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "aviso543-2": {
+   "institucion": "senamhi",
+   "que": "Aviso 543, mapa del 30 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:543_2_2026",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "aviso545-1": {
+   "institucion": "senamhi",
+   "que": "Aviso 545, mapa del 30 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:545_1_2026",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "aviso541-1": {
+   "institucion": "senamhi",
+   "que": "Aviso 541, mapa del 28 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:541_1_2026",
+   "dato": "28 dic 2026",
+   "nota": ""
+  },
+  "aviso541-2": {
+   "institucion": "senamhi",
+   "que": "Aviso 541, mapa del 29 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:541_2_2026",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "aviso542-1": {
+   "institucion": "senamhi",
+   "que": "Aviso 542, mapa del 29 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:542_1_2026",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "aviso537-2": {
+   "institucion": "senamhi",
+   "que": "Aviso 537, mapa del 27 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:537_2_2026",
+   "dato": "27 dic 2026",
+   "nota": ""
+  },
+  "aviso543-1": {
+   "institucion": "senamhi",
+   "que": "Aviso 543, mapa del 29 dic",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_aviso:view_aviso&viewparams=qry:543_1_2026",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "cultivo-01": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: arroz",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_01:11_01_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-02": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: maíz",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_02:11_02_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-03": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: papa",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_03:11_03_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-04": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: cacao",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_04:11_04_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-05": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: café",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_05:11_05_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-06": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: pasto",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_06:11_06_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-07": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: quinua",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_07:11_07_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-08": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: palto",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_08:11_08_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-09": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: cebolla",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_09:11_09_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "cultivo-10": {
+   "institucion": "senamhi",
+   "que": "Mapa de riesgo: frijol",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_10:11_10_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "regla-dengue": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: mínimo de casos",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/9f604219998314ba5454ae537a3259b6b0f8099d/public/assets/js/tablero/modelo1.js#L197",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-lluvia": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: lluvia fuerte",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/9f604219998314ba5454ae537a3259b6b0f8099d/docs/tablero/prospectiva.md?plain=1#L125",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-tormentas": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: tormentas",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/9f604219998314ba5454ae537a3259b6b0f8099d/public/assets/js/tablero/publico/tormentas-tarjeta.js#L8",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-agua": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: horas sin agua",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/9f604219998314ba5454ae537a3259b6b0f8099d/n8n/lib/cortes-alertas.js#L3",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-luz": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: cortes de luz",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/9f604219998314ba5454ae537a3259b6b0f8099d/public/assets/js/tablero/pantalla1.js#L180",
+   "dato": "",
+   "nota": ""
+  },
+  "ayuda1": {
+   "institucion": "pae",
+   "que": "Nota: La Cruz",
+   "url": "https://www.gob.pe/institucion/pae/noticias/1492993-tumbes-pae-continua-entrega-de-canastas-de-alimentos-a-1777-escolares-del-distrito-de-la-cruz-afectados-por-el-nino",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "ayuda2": {
+   "institucion": "indecin",
+   "que": "Nota: Chicama",
+   "url": "https://www.gob.pe/institucion/indeci/noticias/1492920-indeci-envia-donaciones-alimentarias-a-la-libertad-para-atender-a-familias-afectadas-por-lluvias-intensas",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "ayuda3": {
+   "institucion": "indecin",
+   "que": "Nota: Tambogrande",
+   "url": "https://www.gob.pe/institucion/indeci/noticias/1492603-indeci-entrego-donaciones-alimentarias-a-familias-afectadas-por-lluvias-intensas-en-tambogrande-piura",
+   "dato": "28 dic 2026",
+   "nota": ""
+  },
+  "ayuda4": {
+   "institucion": "pae",
+   "que": "Nota: Castilla, Montero",
+   "url": "https://www.gob.pe/institucion/pae/noticias/1492141-piura-pae-inicia-entrega-de-357-toneladas-de-alimentos-a-las-municipalidades-de-castilla-y-montero",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "ayuda5": {
+   "institucion": "pae",
+   "que": "Nota: Mórrope",
+   "url": "https://www.gob.pe/institucion/pae/noticias/1492101-lambayeque-pae-supervisa-recepcion-de-mas-de-246-toneladas-de-alimentos-para-escolares-de-morrope-afectados-por-el-nino",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "ayuda6": {
+   "institucion": "pae",
+   "que": "Nota: Marcavelica",
+   "url": "https://www.gob.pe/institucion/pae/noticias/1491578-piura-pae-verifica-calidad-de-alimentos-en-almacen-del-proveedor-para-atender-a-mas-de-4000-escolares-afectados-por-el-nino-en-marcavelica",
+   "dato": "23 dic 2026",
+   "nota": ""
+  },
+  "ayuda7": {
+   "institucion": "pae",
+   "que": "Nota: Chulucanas",
+   "url": "https://www.gob.pe/institucion/pae/noticias/1490886-pae-y-municipio-de-morropon-chulucanas-articulan-acciones-para-garantizar-la-adecuada-distribucion-de-canastas-de-alimentos",
+   "dato": "21 dic 2026",
+   "nota": ""
+  },
+  "ayuda8": {
+   "institucion": "pae",
+   "que": "Nota: Tumbes, Zarumilla, Aguas Verdes",
+   "url": "https://www.gob.pe/institucion/pae/noticias/1490051-tumbes-pae-y-cuatro-gobiernos-locales-coordinan-entrega-de-canastas-de-alimentos-para-mas-de-24-000-escolares-afectados-por-el-nino",
+   "dato": "18 dic 2026",
+   "nota": ""
+  },
+  "ayuda9": {
+   "institucion": "indecin",
+   "que": "Nota: Ascensión",
+   "url": "https://www.gob.pe/institucion/indeci/noticias/1489590-jefe-del-indeci-se-traslado-a-huancavelica-junto-a-equipo-usar-tras-deslizamiento-en-ascension",
+   "dato": "17 dic 2026",
+   "nota": ""
+  },
+  "ayuda10": {
+   "institucion": "indecin",
+   "que": "Nota: Nuevo Chimbote",
+   "url": "https://www.gob.pe/institucion/indeci/noticias/1487730-indeci-movilizo-mas-de-158-toneladas-de-bienes-de-ayuda-humanitaria-para-fortalecer-la-atencion-de-emergencias-en-ancash",
+   "dato": "14 dic 2026",
+   "nota": ""
+  },
+  "ayuda11": {
+   "institucion": "indecin",
+   "que": "Nota: Sapillica",
+   "url": "https://www.gob.pe/institucion/indeci/noticias/1487257-indeci-entrega-mas-de-una-tonelada-y-media-de-donaciones-a-familias-damnificadas-en-sapillica",
+   "dato": "12 dic 2026",
+   "nota": ""
+  },
+  "ayuda12": {
+   "institucion": "midis",
+   "que": "Nota: Veintiseis de Octubre",
+   "url": "https://www.gob.pe/institucion/midis/noticias/1485672-piura-damnificados-por-el-nino-recibiran-racion-diaria-en-tres-comedores",
+   "dato": "8 dic 2026",
+   "nota": ""
+  },
+  "coen-1": {
+   "institucion": "congreso",
+   "que": "Reporte del 24 dic: La Unión",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_237_241226.pdf",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "coen-2": {
+   "institucion": "indeci",
+   "que": "Reporte 17927: Sapillica, Piura",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17927-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SAPILLICA-PIURA-2.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-3": {
+   "institucion": "congreso",
+   "que": "Reporte del 14 dic: Vichayal",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_229_141226.pdf",
+   "dato": "14 dic 2026",
+   "nota": ""
+  },
+  "coen-4": {
+   "institucion": "congreso",
+   "que": "Reporte del 7 dic: Huarmaca",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_226_071226.pdf",
+   "dato": "7 dic 2026",
+   "nota": ""
+  },
+  "coen-5": {
+   "institucion": "indeci",
+   "que": "Reporte 17922: San Gabán, Puno",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17922-28DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAN-GABAN-PUNO-18.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-6": {
+   "institucion": "indeci",
+   "que": "Reporte 17911: Ascensión, Huancavelica",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17911-27DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-ASCENSION-HUANCAVELICA-25.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-7": {
+   "institucion": "congreso",
+   "que": "Reporte del 30 nov: Magdalena",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_222_301126.pdf",
+   "dato": "30 nov 2026",
+   "nota": ""
+  },
+  "coen-8": {
+   "institucion": "indeci",
+   "que": "Reporte 17870: Tumbes",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17870-26DIC2026-LLUVIAS-INTENSAS-EN-EL-DEPARTAMENTO-DE-TUMBES-TUMBES-31.pdf",
+   "dato": "26 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-9": {
+   "institucion": "congreso",
+   "que": "Reporte del 30 nov: Zarumilla, San Juan de La Virgen, Catacaos y 2 más",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_222_301126.pdf",
+   "dato": "30 nov 2026",
+   "nota": ""
+  },
+  "coen-10": {
+   "institucion": "congreso",
+   "que": "Reporte del 3 nov: Casitas",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_203_031126_compressed.pdf",
+   "dato": "3 nov 2026",
+   "nota": ""
+  },
+  "coen-11": {
+   "institucion": "indeci",
+   "que": "Reporte 2753: Bolívar, Cajamarca",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2753-29DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-BOLIVAR-CAJAMARCA-2.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-12": {
+   "institucion": "indeci",
+   "que": "Reporte 17953: Castilla, Piura",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17953-29DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-CASTILLA-PIURA-11.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-13": {
+   "institucion": "congreso",
+   "que": "Reporte del 24 dic: Castilla, La Unión",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_237_241226.pdf",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "coen-14": {
+   "institucion": "congreso",
+   "que": "Reporte del 7 dic: Irazola",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_226_071226.pdf",
+   "dato": "7 dic 2026",
+   "nota": ""
+  },
+  "coen-15": {
+   "institucion": "indeci",
+   "que": "Reporte 17894: Piura",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17894-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DEPARTAMENTO-DE-PIURA-23.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-16": {
+   "institucion": "congreso",
+   "que": "Reporte del 4 dic: Marcavelica, San Juan del Oro",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_225_041226.pdf",
+   "dato": "4 dic 2026",
+   "nota": ""
+  },
+  "coen-17": {
+   "institucion": "congreso",
+   "que": "Reporte del 16 nov: Corrales",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_212_161126.pdf",
+   "dato": "16 nov 2026",
+   "nota": ""
+  },
+  "coen-18": {
+   "institucion": "congreso",
+   "que": "Reporte del 9 nov: Zarumilla",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_207_091126_compressed_(1).pdf",
+   "dato": "9 nov 2026",
+   "nota": ""
+  },
+  "coen-19": {
+   "institucion": "congreso",
+   "que": "Reporte del 4 nov: Boquerón",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_204_041126.pdf",
+   "dato": "4 nov 2026",
+   "nota": ""
+  },
+  "coen-20": {
+   "institucion": "congreso",
+   "que": "Reporte del 23 nov: Tambo Grande",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_217_231126.pdf",
+   "dato": "23 nov 2026",
+   "nota": ""
+  },
+  "coen-21": {
+   "institucion": "indeci",
+   "que": "Reporte 17952: Mórrope, Lambayeque",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17952-29DIC2026-INUNDACION-POR-DESBORDE-DE-RIO-EN-EL-DISTRITO-DE-MORROPE-LAMBAYEQUE-3.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-22": {
+   "institucion": "congreso",
+   "que": "Reporte del 21 dic: Villa Rica",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_234_211226.pdf",
+   "dato": "21 dic 2026",
+   "nota": ""
+  },
+  "coen-23": {
+   "institucion": "indeci",
+   "que": "Reporte 17900: Nicolás de Piérola, Arequipa",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17900-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-NICOLAS-DE-PIEROLA-AREQUIPA-3.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-24": {
+   "institucion": "congreso",
+   "que": "Reporte del 6 nov: San Jacinto",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_206_061126.pdf",
+   "dato": "6 nov 2026",
+   "nota": ""
+  },
+  "coen-25": {
+   "institucion": "congreso",
+   "que": "Reporte del 14 dic: Mariscal Castilla",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_229_141226.pdf",
+   "dato": "14 dic 2026",
+   "nota": ""
+  },
+  "coen-26": {
+   "institucion": "congreso",
+   "que": "Reporte del 17 nov: Pomabamba",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_213_171126.pdf",
+   "dato": "17 nov 2026",
+   "nota": ""
+  },
+  "coen-27": {
+   "institucion": "congreso",
+   "que": "Reporte del 19 nov: Motupe",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_215_191126.pdf",
+   "dato": "19 nov 2026",
+   "nota": ""
+  },
+  "coen-28": {
+   "institucion": "indeci",
+   "que": "Reporte 17840: San Pablo, Cusco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17840-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SAN-PABLO-CUSCO-4.pdf",
+   "dato": "25 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-29": {
+   "institucion": "congreso",
+   "que": "Reporte del 18 dic: Marcapata",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_233_181226.pdf",
+   "dato": "18 dic 2026",
+   "nota": ""
+  },
+  "coen-30": {
+   "institucion": "indeci",
+   "que": "Reporte 17951: Oxapampa, Pasco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17951-29DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-OXAPAMPA-PASCO-1.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-31": {
+   "institucion": "congreso",
+   "que": "Reporte del 12 nov: Calquis",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_210_121126.pdf",
+   "dato": "12 nov 2026",
+   "nota": ""
+  },
+  "coen-32": {
+   "institucion": "indeci",
+   "que": "Reporte 17984: Pichari, Cusco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17984-29DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PICHARI-CUSCO-1.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-33": {
+   "institucion": "congreso",
+   "que": "Reporte del 16 dic: Constitución, San Gaban",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_231_161226.pdf",
+   "dato": "16 dic 2026",
+   "nota": ""
+  },
+  "coen-34": {
+   "institucion": "congreso",
+   "que": "Reporte del 13 nov: Ayacucho",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_211_131126.pdf",
+   "dato": "13 nov 2026",
+   "nota": ""
+  },
+  "coen-35": {
+   "institucion": "congreso",
+   "que": "Reporte del 14 dic: Sapillica",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_229_141226.pdf",
+   "dato": "14 dic 2026",
+   "nota": ""
+  },
+  "coen-36": {
+   "institucion": "indeci",
+   "que": "Reporte 17975: Samuel Pastor, Arequipa",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17975-29DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAMUEL-PASTOR-AREQUIPA-4.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-37": {
+   "institucion": "congreso",
+   "que": "Reporte del 30 nov: Carhuaz",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_222_301126.pdf",
+   "dato": "30 nov 2026",
+   "nota": ""
+  },
+  "coen-38": {
+   "institucion": "congreso",
+   "que": "Reporte del 7 dic: San Juan de Lurigancho",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_226_071226.pdf",
+   "dato": "7 dic 2026",
+   "nota": ""
+  },
+  "coen-39": {
+   "institucion": "congreso",
+   "que": "Reporte del 11 dic: San Juan de Lurigancho",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_228_111226.pdf",
+   "dato": "11 dic 2026",
+   "nota": ""
+  },
+  "coen-40": {
+   "institucion": "congreso",
+   "que": "Reporte del 9 nov: Lince",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_207_091126_compressed_(1).pdf",
+   "dato": "9 nov 2026",
+   "nota": ""
+  },
+  "coen-41": {
+   "institucion": "congreso",
+   "que": "Reporte del 27 nov: Lurigancho",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_221_271126.pdf",
+   "dato": "27 nov 2026",
+   "nota": ""
+  },
+  "coen-42": {
+   "institucion": "congreso",
+   "que": "Reporte del 24 dic: Castilla",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_237_241226.pdf",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "coen-43": {
+   "institucion": "congreso",
+   "que": "Reporte del 30 nov: Zarumilla, Corrales, Pólvora y 6 más",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_222_301126.pdf",
+   "dato": "30 nov 2026",
+   "nota": ""
+  },
+  "coen-44": {
+   "institucion": "congreso",
+   "que": "Reporte del 9 nov: Zarumilla, Ayabaca, Ichuña",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_207_091126_compressed_(1).pdf",
+   "dato": "9 nov 2026",
+   "nota": ""
+  },
+  "coen-45": {
+   "institucion": "congreso",
+   "que": "Reporte del 14 dic: Vichayal, Mariscal Castilla, Simón Bolívar",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_229_141226.pdf",
+   "dato": "14 dic 2026",
+   "nota": ""
+  },
+  "coen-46": {
+   "institucion": "indeci",
+   "que": "Reporte 17896: Atico, Arequipa",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17896-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ATICO-AREQUIPA-7.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-47": {
+   "institucion": "congreso",
+   "que": "Reporte del 1 dic: La Cruz, Anta",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_223__011226.pdf",
+   "dato": "1 dic 2026",
+   "nota": ""
+  },
+  "coen-48": {
+   "institucion": "congreso",
+   "que": "Reporte del 18 dic: Camanti",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_233_181226.pdf",
+   "dato": "18 dic 2026",
+   "nota": ""
+  },
+  "coen-49": {
+   "institucion": "congreso",
+   "que": "Reporte del 4 dic: Marcavelica, Vice, Ninacaca y 8 más",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_225_041226.pdf",
+   "dato": "4 dic 2026",
+   "nota": ""
+  },
+  "coen-50": {
+   "institucion": "congreso",
+   "que": "Reporte del 11 dic: Yamango",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_228_111226.pdf",
+   "dato": "11 dic 2026",
+   "nota": ""
+  },
+  "coen-51": {
+   "institucion": "congreso",
+   "que": "Reporte del 16 nov: La Cruz, Corrales, Castrovirreyna",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_212_161126.pdf",
+   "dato": "16 nov 2026",
+   "nota": ""
+  },
+  "coen-52": {
+   "institucion": "congreso",
+   "que": "Reporte del 6 nov: San Jacinto, Camporredondo, San Juan de Miraflores",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_206_061126.pdf",
+   "dato": "6 nov 2026",
+   "nota": ""
+  },
+  "coen-53": {
+   "institucion": "congreso",
+   "que": "Reporte del 22 dic: Ocongate, San Juan de Lurigancho",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_235_221226.pdf",
+   "dato": "22 dic 2026",
+   "nota": ""
+  },
+  "coen-54": {
+   "institucion": "congreso",
+   "que": "Reporte del 2 dic: La Cruz, Huaraz",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_224__021226.pdf",
+   "dato": "2 dic 2026",
+   "nota": ""
+  },
+  "coen-55": {
+   "institucion": "congreso",
+   "que": "Reporte del 27 nov: Yamango, Tumbes",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_221_271126.pdf",
+   "dato": "27 nov 2026",
+   "nota": ""
+  },
+  "coen-56": {
+   "institucion": "indeci",
+   "que": "Reporte 17956: Palcazu, Pasco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17956-29DIC2026-INUNDACION-POR-DESBORDE-DE-RIO-EN-EL-DISTRITO-DE-PALCAZU-PASCO-1.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-57": {
+   "institucion": "indeci",
+   "que": "Reporte 17912: Tambogrande, Piura",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17912-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-TAMBOGRANDE-PIURA-3.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-58": {
+   "institucion": "congreso",
+   "que": "Reporte del 7 dic: Tahuania, Tambo Grande, Tournavista y 3 más",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_226_071226.pdf",
+   "dato": "7 dic 2026",
+   "nota": ""
+  },
+  "coen-59": {
+   "institucion": "congreso",
+   "que": "Reporte del 21 dic: Vicco, Villa Rica",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_234_211226.pdf",
+   "dato": "21 dic 2026",
+   "nota": ""
+  },
+  "coen-60": {
+   "institucion": "indeci",
+   "que": "Reporte 17923: Uchiza, San Martín",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17923-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-UCHIZA-SAN-MARTIN-1.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-61": {
+   "institucion": "congreso",
+   "que": "Reporte del 17 nov: Aguas Verdes, Palca",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_213_171126.pdf",
+   "dato": "17 nov 2026",
+   "nota": ""
+  },
+  "coen-62": {
+   "institucion": "indeci",
+   "que": "Reporte 17967: Oxapampa, Pasco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17967-29DIC2026-INUNDACION-POR-DESBORDE-DE-CANALES-EN-EL-DISTRITO-DE-OXAPAMPA-PASCO-1.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-63": {
+   "institucion": "congreso",
+   "que": "Reporte del 24 nov: Tambo Grande, Chulucanas",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_218_241126.pdf",
+   "dato": "24 nov 2026",
+   "nota": ""
+  },
+  "coen-64": {
+   "institucion": "congreso",
+   "que": "Reporte del 4 nov: Paucartambo, Boquerón",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_204_041126.pdf",
+   "dato": "4 nov 2026",
+   "nota": ""
+  },
+  "coen-65": {
+   "institucion": "indeci",
+   "que": "Reporte 17925: Paucara, Huancavelica",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17925-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PAUCARA-HUANCAVELICA1.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-66": {
+   "institucion": "indeci",
+   "que": "Reporte 17881: San Pedro de Chaulán, Huánuco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17881-27DIC2026-INUNDACION-POR-DESBORDE-DE-RIO-EN-EL-DISTRITO-DE-SAN-PEDRO-DE-CHAULAN-HUANUCO-2.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-67": {
+   "institucion": "congreso",
+   "que": "Reporte del 25 nov: San José del Alto",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_219_251126.pdf",
+   "dato": "25 nov 2026",
+   "nota": ""
+  },
+  "coen-68": {
+   "institucion": "congreso",
+   "que": "Reporte del 20 nov: Independencia, Simón Bolívar, Palca",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_216_201126.pdf",
+   "dato": "20 nov 2026",
+   "nota": ""
+  },
+  "coen-69": {
+   "institucion": "congreso",
+   "que": "Reporte del 12 nov: Pichanaqui, Micaela Bastidas, Oropesa y 2 más",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_210_121126.pdf",
+   "dato": "12 nov 2026",
+   "nota": ""
+  },
+  "coen-70": {
+   "institucion": "indeci",
+   "que": "Reporte 17955: Huancabamba, Pasco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17955-29DIC2026-INUNDACION-POR-DESBORDE-DE-RIO-EN-EL-DISTRITO-DE-HUANCABAMBA-PASCO-1.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-71": {
+   "institucion": "indeci",
+   "que": "Reporte 17932: San Marcos, Ancash",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17932-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SAN-MARCOS-ANCASH-3.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-72": {
+   "institucion": "congreso",
+   "que": "Reporte del 5 nov: San Pedro de Pillao, Villa El Salvador",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_205_051126.pdf",
+   "dato": "5 nov 2026",
+   "nota": ""
+  },
+  "coen-73": {
+   "institucion": "congreso",
+   "que": "Reporte del 10 dic: Independencia",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_227_101226.pdf",
+   "dato": "10 dic 2026",
+   "nota": ""
+  },
+  "coen-74": {
+   "institucion": "congreso",
+   "que": "Reporte del 26 nov: Calana",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_220_261126.pdf",
+   "dato": "26 nov 2026",
+   "nota": ""
+  },
+  "coen-75": {
+   "institucion": "indeci",
+   "que": "Reporte 2746: Inkawasi, Cusco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2746-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-INKAWASI-CUSCO-2.pdf",
+   "dato": "25 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-76": {
+   "institucion": "indeci",
+   "que": "Reporte 2752: Antabamba, Apurimac",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2752-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ANTABAMBA-APURIMAC-1-1.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-77": {
+   "institucion": "indeci",
+   "que": "Reporte 17983: Ocoña, Arequipa",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17983-29DIC2026-HUAICO-EN-EL-DISTRITO-DE-OCONA-AREQUIPA-8.pdf",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-78": {
+   "institucion": "congreso",
+   "que": "Reporte del 24 nov: Sapillica",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_218_241126.pdf",
+   "dato": "24 nov 2026",
+   "nota": ""
+  },
+  "coen-79": {
+   "institucion": "indeci",
+   "que": "Reporte 17893: Mariscal Cáceres, Arequipa",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17893-27DIC2026-HUAICO-EN-EL-DISTRITO-DE-MARISCAL-CACERES-AREQUIPA-2.pdf",
+   "dato": "27 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-80": {
+   "institucion": "congreso",
+   "que": "Reporte del 2 dic: Mangas, Pozuzo",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_224__021226.pdf",
+   "dato": "2 dic 2026",
+   "nota": ""
+  },
+  "coen-81": {
+   "institucion": "indeci",
+   "que": "Reporte 17942: Toraya, Apurimac",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17942-28DIC2026-HUAICO-EN-EL-DISTRITO-DE-TORAYA-APURIMAC-2.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-82": {
+   "institucion": "congreso",
+   "que": "Reporte del 23 nov: San Miguel de El Faique",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_217_231126.pdf",
+   "dato": "23 nov 2026",
+   "nota": ""
+  },
+  "coen-83": {
+   "institucion": "congreso",
+   "que": "Reporte del 22 dic: Huancabamba",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_235_221226.pdf",
+   "dato": "22 dic 2026",
+   "nota": ""
+  },
+  "coen-84": {
+   "institucion": "indeci",
+   "que": "Reporte 2750: Constitución, Pasco",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2750-28DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-CONSTITUCION-PASCO-1.pdf",
+   "dato": "28 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-85": {
+   "institucion": "congreso",
+   "que": "Reporte del 23 dic: Querecotillo",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_236_231226.pdf",
+   "dato": "23 dic 2026",
+   "nota": ""
+  },
+  "coen-86": {
+   "institucion": "congreso",
+   "que": "Reporte del 30 nov: Zarumilla, Cajamarca, Catacaos y 1 más",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_222_301126.pdf",
+   "dato": "30 nov 2026",
+   "nota": ""
+  },
+  "coen-87": {
+   "institucion": "congreso",
+   "que": "Reporte del 16 dic: Constitución",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_231_161226.pdf",
+   "dato": "16 dic 2026",
+   "nota": ""
+  },
+  "coen-88": {
+   "institucion": "congreso",
+   "que": "Reporte del 4 dic: Marcavelica",
+   "url": "https://www3.congreso.gob.pe/Docs/riesgodesastres/files/reporteemergenciassismosfinal_225_041226.pdf",
+   "dato": "4 dic 2026",
+   "nota": ""
+  },
+  "coen-union": {
+   "institucion": "indeci",
+   "que": "Reporte 17815: La Unión, Piura",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17815-24DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-LA-UNION-PIURA-3.pdf",
+   "dato": "24 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "coen-sapi": {
+   "institucion": "indeci",
+   "que": "Reporte 17814: Sapillica, Piura",
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17814-24DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-SAPILLICA-PIURA-10.pdf",
+   "dato": "24 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "siea": {
+   "institucion": "midagri",
+   "que": "Visor de precios y abastecimiento (SIEA)",
+   "url": "https://app.powerbi.com/view?r=eyJrIjoiNzlmYjZjNjAtMDgxNi00Mzg0LTlkM2QtMjFmOTdhY2MwZWQ3IiwidCI6IjdmMDg0NjI3LTdmNDAtNDg3OS04OTE3LTk0Yjg2ZmQzNWYzZiJ9",
+   "dato": "30 dic 2026",
+   "nota": "Al abrir puede mostrar otra fecha: elíjala en «Fecha»."
+  },
+  "siembras": {
+   "institucion": "midagri",
+   "que": "Reporte de siembras N.º 08-2026 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11141896/7645562-reporte-alertivo-n-08.pdf?v=1797464073",
+   "dato": "oct 2026",
+   "nota": "El cuadro está en la página 1."
+  },
+  "alerta-agro": {
+   "institucion": "midagri",
+   "que": "Alerta Agropecuaria N.º 5 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf?v=1797625092",
+   "dato": "16 dic 2026",
+   "nota": "Está en la página 1, en «Daños»."
+  },
+  "bcrp-lima": {
+   "institucion": "bcrp",
+   "que": "Serie de precios de Lima en 12 meses",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01273PM/html",
+   "dato": "nov 2026",
+   "nota": "El índice lo calcula el INEI."
+  },
+  "bcrp-minimo": {
+   "institucion": "bcrp",
+   "que": "Serie del sueldo mínimo",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN02124PM/html",
+   "dato": "oct 2026",
+   "nota": ""
+  },
+  "bcrp-formal": {
+   "institucion": "bcrp",
+   "que": "Serie del ingreso formal privado",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN37696PM/html",
+   "dato": "oct 2026",
+   "nota": ""
+  },
+  "pobreza-extrema": {
+   "institucion": "inei",
+   "que": "Pobreza monetaria 2016-2025 (PDF)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/9911812/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025.pdf#page=58",
+   "dato": "2025",
+   "nota": "Los S/ 307 por persona están en la página 58 del archivo."
+  },
+  "regla-costo-basico": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: nivel crítico",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/222720991a3348f1d8b4338069aef0542e85523b/public/assets/js/tablero/publico/alimentos-modelo.js#L33",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-alza-alimento": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: alza de un alimento",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/222720991a3348f1d8b4338069aef0542e85523b/docs/tablero/alimentos.md?plain=1#L20",
+   "dato": "",
+   "nota": ""
+  },
+  "regla-alza-carne": {
+   "institucion": "equipo",
+   "que": "Dónde está escrita: alza de una carne",
+   "url": "https://github.com/PillB/observatorio-enso-peru/blob/222720991a3348f1d8b4338069aef0542e85523b/docs/tablero/alimentos.md?plain=1#L21",
+   "dato": "",
+   "nota": ""
+  }
+ },
+ "fichas": {
+  "dengue-se": [
+   "dengue"
+  ],
+  "dengue-hospital-se": [
+   "dengue"
+  ],
+  "dengue-muertes-se": [
+   "dengue"
+  ],
+  "dengue-letalidad": [
+   "dengue"
+  ],
+  "dengue-graves": [
+   "dengue"
+  ],
+  "dengue-distritos-local": [
+   "dengue"
+  ],
+  "dengue-distritos-esporadico": [
+   "dengue"
+  ],
+  "dengue-dep-acelera": [
+   "dengue"
+  ],
+  "leptospirosis-se": [
+   "lepto"
+  ],
+  "leptospirosis-hospital-se": [
+   "lepto"
+  ],
+  "leptospirosis-muertes-se": [
+   "lepto"
+  ],
+  "leptospirosis-letalidad": [
+   "lepto"
+  ],
+  "leptospirosis-graves": [
+   "lepto"
+  ],
+  "leptospirosis-dep-acelera": [
+   "lepto"
+  ],
+  "diarreas-se": [
+   "eda"
+  ],
+  "neumonias-se": [
+   "ira"
+  ],
+  "neumonias-60-se": [
+   "ira"
+  ],
+  "respiratorias-se": [
+   "ira"
+  ],
+  "dengue-confirmados-se": [
+   "dengue"
+  ],
+  "dengue-muertes-confirmadas": [
+   "dengue"
+  ],
+  "diarreas-hospital-cambio": [
+   "eda"
+  ],
+  "neumonias-hospital-cambio": [
+   "ira"
+  ],
+  "neumonias-5-cambio": [
+   "ira"
+  ],
+  "neumonias-5-hospital-cambio": [
+   "ira"
+  ],
+  "diarreas-muertes": [
+   "eda"
+  ],
+  "neumonias-muertes": [
+   "ira"
+  ],
+  "neumonias-5-muertes": [
+   "ira"
+  ],
+  "dengue-casos": [
+   "dengue"
+  ],
+  "dengue-muertes": [
+   "dengue"
+  ],
+  "dengue-incidencia": [
+   "dengue"
+  ],
+  "leptospirosis-casos": [
+   "lepto"
+  ],
+  "leptospirosis-muertes": [
+   "lepto"
+  ],
+  "diarreas-casos": [
+   "eda"
+  ],
+  "diarreas-hospital": [
+   "eda"
+  ],
+  "neumonias-casos": [
+   "ira"
+  ],
+  "neumonias-hospital": [
+   "ira"
+  ],
+  "neumonias-60-muertes": [
+   "ira"
+  ],
+  "respiratorias-casos": [
+   "ira"
+  ],
+  "respiratorias-razon": [
+   "ira"
+  ],
+  "regla-dengue-minimo": [
+   "regla-dengue",
+   "dengue"
+  ],
+  "lluvia-distritos-naranja": [
+   "aviso24m",
+   "aviso24"
+  ],
+  "lluvia-distritos-rojo": [
+   "aviso24m",
+   "aviso24"
+  ],
+  "rio-umbral": [
+   "rios"
+  ],
+  "fallecidos-lluvias": [
+   "coen-union",
+   "coen-1",
+   "coen-2",
+   "coen-3",
+   "coen-4"
+  ],
+  "heridos-lluvias": [
+   "coen-1",
+   "coen-7"
+  ],
+  "damnificados-lluvias": [
+   "coen-8",
+   "coen-9",
+   "coen-10",
+   "coen-11",
+   "coen-12",
+   "coen-13",
+   "coen-14",
+   "coen-15",
+   "coen-16",
+   "coen-17",
+   "coen-18",
+   "coen-19",
+   "coen-20",
+   "coen-21",
+   "coen-22",
+   "coen-23",
+   "coen-24",
+   "coen-25",
+   "coen-26",
+   "coen-27",
+   "coen-28",
+   "coen-29",
+   "coen-30",
+   "coen-31",
+   "coen-32",
+   "coen-33",
+   "coen-34"
+  ],
+  "afectados-lluvias": [
+   "coen-12",
+   "coen-42",
+   "coen-8",
+   "coen-21",
+   "coen-11",
+   "coen-43",
+   "coen-44",
+   "coen-10",
+   "coen-45",
+   "coen-46",
+   "coen-15",
+   "coen-47",
+   "coen-48",
+   "coen-49",
+   "coen-50",
+   "coen-51",
+   "coen-52",
+   "coen-53",
+   "coen-54",
+   "coen-23",
+   "coen-55",
+   "coen-56",
+   "coen-57",
+   "coen-58",
+   "coen-59",
+   "coen-60",
+   "coen-61",
+   "coen-62",
+   "coen-63",
+   "coen-64",
+   "coen-65",
+   "coen-66",
+   "coen-67",
+   "coen-68",
+   "coen-69",
+   "coen-32",
+   "coen-70",
+   "coen-71",
+   "coen-28",
+   "coen-72",
+   "coen-73",
+   "coen-74",
+   "coen-75",
+   "coen-76"
+  ],
+  "desaparecidos-lluvias": [
+   "coen-11"
+  ],
+  "viviendas-destruidas-lluvias": [
+   "coen-19",
+   "coen-8",
+   "coen-28",
+   "coen-11",
+   "coen-85",
+   "coen-86",
+   "coen-18",
+   "coen-10",
+   "coen-87",
+   "coen-88",
+   "coen-17"
+  ],
+  "caudal-piura-ciudad": [
+   "pechp"
+  ],
+  "caudal-tambogrande": [
+   "pechp"
+  ],
+  "caudal-sullana": [
+   "pechp"
+  ],
+  "poechos-descarga": [
+   "pechp"
+  ],
+  "poechos-volumen": [
+   "pechp"
+  ],
+  "avisos-lluvia-rojo-dias": [
+   "aviso542-1",
+   "aviso541-2",
+   "aviso541-1",
+   "aviso537-2"
+  ],
+  "avisos-lluvia-nuevos": [
+   "aviso545-1",
+   "aviso542-1",
+   "aviso543-1",
+   "aviso541-1"
+  ],
+  "umbral-lluvia": [
+   "umbrales"
+  ],
+  "inundado-ha": [
+   "copernicus"
+  ],
+  "vias-crecida": [
+   "sonics"
+  ],
+  "avisos-lluvia": [
+   "aviso545-1",
+   "aviso542-2",
+   "aviso543-2"
+  ],
+  "poechos-entrada": [
+   "pechp"
+  ],
+  "regla-lluvia-probable": [
+   "regla-lluvia"
+  ],
+  "regla-tormentas": [
+   "regla-tormentas"
+  ],
+  "vias-cerradas": [
+   "mtcd",
+   "mtcn"
+  ],
+  "vias-departamentos-cerradas": [
+   "mtcn"
+  ],
+  "vias-restringidas": [
+   "mtcn"
+  ],
+  "fallecidos-huaicos": [
+   "coen-5",
+   "coen-6",
+   "coen-sapi"
+  ],
+  "desaparecidos-huaicos": [
+   "coen-5",
+   "coen-35"
+  ],
+  "heridos-huaicos": [
+   "coen-5",
+   "coen-6"
+  ],
+  "damnificados-huaicos": [
+   "coen-6",
+   "coen-35",
+   "coen-36",
+   "coen-5",
+   "coen-37",
+   "coen-38",
+   "coen-39",
+   "coen-40",
+   "coen-41"
+  ],
+  "afectados-huaicos": [
+   "coen-36",
+   "coen-77",
+   "coen-78",
+   "coen-79",
+   "coen-37",
+   "coen-6",
+   "coen-80",
+   "coen-81",
+   "coen-82",
+   "coen-83",
+   "coen-84"
+  ],
+  "viviendas-destruidas-huaicos": [
+   "coen-6",
+   "coen-35",
+   "coen-5",
+   "coen-37",
+   "coen-38"
+  ],
+  "quebradas-distritos": [
+   "quebradas"
+  ],
+  "expuestos-ccpp": [
+   "ccpp"
+  ],
+  "expuestos-escuelas": [
+   "iiee"
+  ],
+  "expuestos-salud": [
+   "eess"
+  ],
+  "expuestos-vias": [
+   "vial"
+  ],
+  "lagunas-alerta": [
+   "lagunas"
+  ],
+  "precio-alimentos-anual": [
+   "bcrp"
+  ],
+  "precio-alimentos-mes": [
+   "bcrp"
+  ],
+  "mercado-total-cambio": [
+   "gmml"
+  ],
+  "mercado-total": [
+   "gmml"
+  ],
+  "mercado-papa": [
+   "gmml"
+  ],
+  "precio-papa": [
+   "precios"
+  ],
+  "precio-cebolla": [
+   "precios"
+  ],
+  "precio-limon": [
+   "precios"
+  ],
+  "precio-tomate": [
+   "precios"
+  ],
+  "precio-zanahoria": [
+   "precios"
+  ],
+  "precio-pollo": [
+   "aves"
+  ],
+  "vias-entre-departamentos": [
+   "mtcd"
+  ],
+  "departamentos-aislados": [
+   "mtcd"
+  ],
+  "precios-anual": [
+   "ipc"
+  ],
+  "canasta-familia": [
+   "pobreza",
+   "ipc"
+  ],
+  "inseguridad-alimentaria": [
+   "inseguridad"
+  ],
+  "produccion-caidas": [
+   "agrocifras"
+  ],
+  "cultivos-riesgo-muy-alto": [
+   "cultivo-01",
+   "cultivo-07",
+   "cultivo-02",
+   "cultivo-03",
+   "cultivo-04",
+   "cultivo-05",
+   "cultivo-06",
+   "cultivo-08",
+   "cultivo-09",
+   "cultivo-10"
+  ],
+  "combustible": [
+   "comb",
+   "gas"
+  ],
+  "gas-departamentos": [
+   "gas"
+  ],
+  "ayuda-alimentos": [
+   "ayuda1",
+   "ayuda2",
+   "ayuda3",
+   "ayuda4",
+   "ayuda5",
+   "ayuda6",
+   "ayuda7",
+   "ayuda8",
+   "ayuda9",
+   "ayuda10",
+   "ayuda11",
+   "ayuda12"
+  ],
+  "agua-cortes": [
+   "sunass"
+  ],
+  "agua-imprevistos": [
+   "sunass"
+  ],
+  "desague-cortes": [
+   "sunass"
+  ],
+  "agua-empresas-calladas": [
+   "sunass"
+  ],
+  "luz-cortes": [
+   "osinergmin"
+  ],
+  "luz-usuarios": [
+   "osinergmin"
+  ],
+  "demanda-electrica-cambio": [
+   "coes"
+  ],
+  "demanda-electrica-max": [
+   "coes"
+  ],
+  "agua-mas-18h": [
+   "sunass"
+  ],
+  "agua-conexiones": [
+   "sunass"
+  ],
+  "agua-conexiones-18h": [
+   "sunass"
+  ],
+  "cortes-anunciados": [
+   "sunass"
+  ],
+  "luz-abiertos": [
+   "osinergmin"
+  ],
+  "regla-agua-horas": [
+   "regla-agua",
+   "sunass"
+  ],
+  "regla-luz-horas": [
+   "regla-luz",
+   "osinergmin"
+  ],
+  "regla-luz-usuarios": [
+   "regla-luz",
+   "osinergmin"
+  ],
+  "hospitalizacion-ocupacion": [
+   "camas"
+  ],
+  "uci-ocupacion": [
+   "camas"
+  ],
+  "camas-disponibles": [
+   "camas"
+  ],
+  "uci-disponibles": [
+   "camas"
+  ],
+  "camas-dengue-por-hospital": [
+   "camas"
+  ],
+  "camas-dengue-ocupadas": [
+   "camas"
+  ],
+  "uviclin-ocupacion": [
+   "camas"
+  ],
+  "uviclin-camas": [
+   "camas"
+  ],
+  "camas-dengue-uci": [
+   "camas"
+  ],
+  "medicinas": [
+   "contraloria1",
+   "contraloria2",
+   "contraloria3"
+  ],
+  "defunciones-cambio": [
+   "sinadef"
+  ],
+  "defunciones-suben": [
+   "sinadef"
+  ],
+  "camas-uviclin-libres": [
+   "camas"
+  ],
+  "conflictos-activos": [
+   "conflictos"
+  ],
+  "protestas-mes": [
+   "conflictos"
+  ],
+  "protestas": [
+   "defensorian"
+  ],
+  "conflictos": [
+   "conflictos"
+  ],
+  "icen": [
+   "icen"
+  ],
+  "nino12-semana": [
+   "noaa"
+  ],
+  "alimentos-dep-criticos": [
+   "siea"
+  ],
+  "alimentos-costo-basico": [
+   "siea"
+  ],
+  "alimentos-costo-alza": [
+   "siea"
+  ],
+  "alimentos-suben-10": [
+   "siea"
+  ],
+  "alimentos-lima-menos": [
+   "siea"
+  ],
+  "alimentos-lima-cambio": [
+   "siea"
+  ],
+  "alimentos-mayor-alza": [
+   "siea"
+  ],
+  "precios-lima-anual": [
+   "ipc",
+   "bcrp-lima"
+  ],
+  "comer-minimo": [
+   "pobreza-extrema",
+   "bcrp"
+  ],
+  "comer-minimo-sueldo": [
+   "pobreza-extrema",
+   "bcrp",
+   "bcrp-minimo"
+  ],
+  "comer-minimo-formal": [
+   "pobreza-extrema",
+   "bcrp",
+   "bcrp-formal"
+  ],
+  "siembras": [
+   "siembras"
+  ],
+  "siembras-papa": [
+   "siembras"
+  ],
+  "siembras-arroz": [
+   "siembras"
+  ],
+  "siembras-maiz": [
+   "siembras"
+  ],
+  "cultivos-afectados-ha": [
+   "alerta-agro"
+  ],
+  "cultivos-perdidos-ha": [
+   "alerta-agro"
+  ],
+  "riesgo-arroz": [
+   "cultivo-01"
+  ],
+  "riesgo-maiz": [
+   "cultivo-02"
+  ],
+  "riesgo-papa": [
+   "cultivo-03"
+  ],
+  "riesgo-quinua": [
+   "cultivo-07"
+  ],
+  "riesgo-palta": [
+   "cultivo-08"
+  ],
+  "regla-costo-basico": [
+   "regla-costo-basico"
+  ],
+  "regla-alza-alimento": [
+   "regla-alza-alimento"
+  ],
+  "regla-alza-carne": [
+   "regla-alza-carne"
+  ]
+ },
+ "notas": {
+  "fallecidos-lluvias": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "fallecidos-huaicos": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "heridos-lluvias": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "heridos-huaicos": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "damnificados-lluvias": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "damnificados-huaicos": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "afectados-lluvias": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "afectados-huaicos": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "desaparecidos-lluvias": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "desaparecidos-huaicos": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "viviendas-destruidas-lluvias": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "viviendas-destruidas-huaicos": "Esta cifra suma varios reportes. Van primero los que más aportan.",
+  "avisos-lluvia-rojo-dias": "Son los avisos con zonas en rojo del 27 al 29 de diciembre. La cifra suma también los de antes.",
+  "avisos-lluvia-nuevos": "Son los avisos que empezaron desde el 27 de diciembre. El total desde noviembre suma también los de antes.",
+  "avisos-lluvia": "Son los tres avisos que rigen el 30 de diciembre. El total desde noviembre suma también los de antes."
+ }
+}

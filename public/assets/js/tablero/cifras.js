@@ -14,6 +14,8 @@ const UNO = {
 const EN_UNO = [[/^cortes de agua imprevistos/, 'corte de agua imprevisto'], [/^tramos de vía cerrados/, 'tramo de vía cerrado'], [/^tramos dañados/, 'tramo dañado'], [/^vías dañadas/, 'vía dañada'], [/^vías cerradas/, 'vía cerrada'], [/^provincias/, 'provincia'],
   [/^departamentos/, 'departamento'], [/^lugares/, 'lugar'], [/^sitios/, 'sitio'], [/^(estaciones|distritos|cortes|casos|episodios|camas|personas)(?= |$)/, (x) => UNO[x]]];
 export const enUno = ({ grande }, texto) => (grande === '1' ? EN_UNO.reduce((t, [varios, uno]) => t.replace(varios, uno), texto) : texto);
+/** Con un decimal, que es como se lee: así se compara con un corte. */
+export const comoSeVe = (v) => Math.sign(v) * Math.round(Math.abs(v) * 10 + 1e-9) / 10;
 /** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
 const SOLES = 'S/';
 export const enSoles = (v) => `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -118,7 +120,7 @@ export function giro(c, ahora) {
   if (!frente) return null;
   const contra = `frente a ${frente}`.replace(/^frente a el /, 'frente al ');
   if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio ${contra}` };
-  const sube = c.delta > 0, dice = `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} ${contra}`;
+  const sube = c.delta > 0, cuanto = c.observado?.replace(/^[+−]/, '') || `${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''}`, dice = `${sube ? 'Subió' : 'Bajó'} ${cuanto} ${contra}`;
   return { signo: sube ? '▲' : '▼', ...conVeredicto(dice, sube === c.subirEsPeor, frente) };
 }
 /** Si es peor o mejor. Contra otra hora del día no se dice. */

@@ -4,6 +4,7 @@ import { html } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { DISENOS, disenoDe } from './disenos.js';
 import { cabenEn, idsDe, opciones } from './elegidos.js';
+import { filasDe } from './filas-explica.js';
 import { calcula, condicionDe, CUANTAS, eligeDonde, FORMULAS, formulasDe, revisaFormula, tituloDe, opcionesDe, unDecimal } from './formulas.js';
 import { medidaDe, medidasDe, POBLACIONES } from './medidas.js';
 import { SEMANAS } from './serie.js';
@@ -15,8 +16,8 @@ const mayuscula = (s) => s[0].toUpperCase() + s.slice(1);
 
 // --- El diseño -----------------------------------------------------------------------------------------------------------
 
-export const grupoDiseno = ({ diseno }) => html`<section class="tb-grupo-p"><h3>Diseño</h3><p class="tb-nota"><button type="button" class="tb-link" data-compara>Compararlos en la pantalla</button></p>
-  <div class="tb-disenos" role="radiogroup" aria-label="Diseño">${DISENOS.map((d) => html`<label class="tb-diseno"><input type="radio" name="diseno" data-diseno="${d.id}" ${d.id === diseno ? html`checked` : ''}> <span><strong>${d.nombre}</strong> <small>${d.nota}</small></span></label>`)}</div></section>`;
+export const grupoDiseno = ({ diseno }) => html`<section class="tb-grupo-p"><h3>Diseño</h3><p class="tb-nota" data-desde="1"><button type="button" class="tb-link" data-compara>Compararlos en la pantalla</button></p>
+  <div class="tb-disenos" role="radiogroup" aria-label="Diseño">${DISENOS.map((d) => html`<label class="tb-diseno"><input type="radio" name="diseno" data-diseno="${d.id}" ${d.id === diseno ? html`checked` : ''}> <span><strong>${d.nombre}</strong> <small data-desde="2">${d.nota}</small></span></label>`)}</div></section>`;
 
 /** La barra para comparar: toma el lugar de «Lo próximo» y así la pantalla no cambia de alto. */
 export function barraCompara(id) {
@@ -36,21 +37,30 @@ const conValor = (x) => `${nombreDe(x)}: ${x.numero.grande}`;
 export function puesto(t, son, ids, k) {
   const id = ids[k] || '', libres = son.filter((x) => x.id === id || !ids.includes(x.id));
   return html`<label class="tb-puesto"><span class="visually-hidden">${t.titulo}, número </span><span>${k + 1}</span><select data-numero="${t.id}:${k}">
-    ${ids.length > 1 || !id ? opcion('', 'Ninguno', id) : ''}${CLASES.map(([clase, titulo]) => { const suyas = libres.filter((x) => x.clase === clase); return suyas.length ? html`<optgroup label="${titulo}">${suyas.map((x) => opcion(x.id, conValor(x), id))}</optgroup>` : ''; })}</select></label>`;
+    ${ids.length > 1 || !id ? opcion('', id ? 'Ninguno' : 'Agregar un número…', id) : ''}${CLASES.map(([clase, titulo]) => { const suyas = libres.filter((x) => x.clase === clase); return suyas.length ? html`<optgroup label="${titulo}">${suyas.map((x) => opcion(x.id, conValor(x), id))}</optgroup>` : ''; })}</select></label>`;
 }
 export const armada = (x) => html`<li><span>${conValor(x)}</span><button type="button" class="tb-btn" data-borra="${x.id}" aria-label="Borrar: ${nombreDe(x)}">Borrar</button></li>`;
 
 function deTema(t, { filas, pref, borrador, ahora }) {
   const son = opciones(t, filas, pref.formulas), { ids, perdidos } = idsDe(t, son, pref.numeros[t.id]), suyas = son.filter((x) => x.clase === 'formula');
   const huecos = Math.min(cabenEn(t), ids.length + 1), arma = borrador?.tema === t.id;
-  return html`<section class="tb-elige"><h4>${t.titulo}</h4>${Array.from({ length: huecos }, (_, k) => puesto(t, son, ids, k))}
-    ${perdidos.length ? html`<p class="tb-porque">${perdidos.length === 1 ? 'Un indicador que eligió ya no existe y se quitó.' : `${perdidos.length} indicadores que eligió ya no existen y se quitaron.`}</p>` : ''}
+  return html`<section class="tb-elige"><h4>${t.titulo}</h4>${Array.from({ length: huecos }, (_, k) => html`<div class="tb-numero-p">${puesto(t, son, ids, k)}${quitar(t, son, ids, k)}</div>`)}
+    ${perdidos.length ? html`<p class="tb-porque" data-desde="1">${perdidos.length === 1 ? 'Un indicador que eligió ya no existe y se quitó.' : `${perdidos.length} indicadores que eligió ya no existen y se quitaron.`}</p>` : ''}
     ${suyas.length ? html`<ul class="tb-armadas" aria-label="Los que armó para ${t.titulo}">${suyas.map(armada)}</ul>` : ''}
     <button type="button" class="tb-link" data-arma="${t.id}" aria-expanded="${String(arma)}">${arma ? 'Cerrar la fórmula' : html`Crear uno con una fórmula<span class="visually-hidden"> para ${t.titulo}</span>`}</button>
     ${arma ? armador(borrador, { filas, ahora }, ids.length, cabenEn(t)) : ''}</section>`;
 }
 
-export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Elegir otro no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
+/** El botón que quita el número de al lado. «Ninguno», dentro de la lista, hace lo mismo y nadie lo hallaba. El último se queda: un tema sin números no dice nada. */
+export function quitar(t, son, ids, k, minimo = 1) {
+  if (!ids[k]) return '';
+  const solo = ids.length <= minimo;
+  return html`<button type="button" class="tb-btn" data-saca="${t.id}:${ids[k]}" aria-label="Quitar: ${nombreDe(son.find((x) => x.id === ids[k]))}" ${solo ? html`aria-disabled="true" title="${QUEDA_UNO}"` : ''}>Quitar</button>`;
+}
+/** Por qué no se puede quitar el último. */
+export const QUEDA_UNO = 'Siempre queda al menos un número';
+
+export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota" data-desde="3">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Con «Quitar» se ven menos, y queda al menos uno; con «Agregar un número…», más. Cambiarlos o quitarlos no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
 
 // --- Armar uno ---------------------------------------------------------------------------------------------------------------
 
@@ -105,12 +115,12 @@ function armador(b, { filas, ahora }, puestos, caben) {
   return html`<div class="tb-armador" role="group" aria-label="Crear un indicador con una fórmula">
     ${campo('Dato', elige('medida', paraFormula(b.tema).map((x) => [x.id, `${mayuscula(x.que)}${x.lugar && !x.pais ? `, por ${x.lugar.uno}` : ''}`]), b.medida))}
     ${campo('Fórmula', elige('formula', formulasDe(m).map((id) => [id, FORMULAS[id].titulo]), b.formula))}
-    <p class="tb-nota">En Excel: ${FORMULAS[b.formula].excel}</p>
+    <p class="tb-nota" data-desde="2">En Excel: ${FORMULAS[b.formula].excel}</p>
     ${periodo(b)}${condicion(b, m)}${donde(b, m)}
-    ${f ? resultado(calcula(f, filas), ahora) : html`<p class="tb-porque">${queFalta(b, m)}</p>`}
+    ${f ? resultado(calcula(f, filas), ahora) : html`<p class="tb-porque" data-desde="1">${queFalta(b, m)}</p>`}
     <button type="button" class="tb-btn tb-si" data-agrega="${b.tema}" ${f ? '' : html`aria-disabled="true"`}>${puestos < caben ? 'Agregar al tema' : `Poner en lugar del número ${caben}`}</button></div>`;
 }
-const resultado = (x, ahora) => html`<div class="tb-resultado"><b>${x.grande}</b> <span>${x.que}</span><dl>${lineas(x, ahora).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl></div>`;
+const resultado = (x, ahora) => html`<div class="tb-resultado"><b>${x.grande}</b> <span>${x.que}</span><dl>${filasDe(lineas(x, ahora))}</dl></div>`;
 
 // --- Qué quiere decir un número elegido ----------------------------------------------------------------------------------------
 
@@ -165,5 +175,5 @@ function lineas(x, ahora) {
   ].filter(([, dice]) => dice);
 }
 /** Lo mismo, entero, para encabezar la lista que abre su «i». */
-export const detalleElegido = (x, ahora) => html`<dl class="tb-de-donde">${lineas(x, ahora).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
+export const detalleElegido = (x, ahora) => html`<dl class="tb-de-donde">${filasDe(lineas(x, ahora))}</dl>`;
 export const explicaElegido = (x, ahora) => ({ titulo: mayuscula(x.que), lineas: lineas(x, ahora) });

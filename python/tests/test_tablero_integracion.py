@@ -291,7 +291,7 @@ def test_lo_que_viene_llega_con_su_corrida_su_ventana_y_su_capacidad(tablero_b):
     page = tablero_b
     page.click("a[href='#/viene']")
     page.wait_for_selector("[data-pantalla='2']:not([hidden]) .tb-mapa-pie")
-    assert "corrida: ayer 19:00" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text()
+    assert "calculado: ayer 19:00" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text()
     page.locator("[data-tabla]").click()
     fila = page.locator("#detalle .tb-lluvia tbody tr").first
     assert fila.locator("th").inner_text() == "Piura"

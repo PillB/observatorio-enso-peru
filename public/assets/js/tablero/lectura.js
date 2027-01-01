@@ -117,7 +117,7 @@ const puesta = { contraste: (l, pide) => (l.contraste ? l.contraste === 'mas' : 
 function casilla(que, lec, pide) {
   const [nombre, nota] = NOMBRE_LECTURA[que], fijo = que === 'quieto' && pide.quieto;
   return html`<label class="tb-ver tb-lee"><input type="checkbox" data-lectura="${que}" aria-describedby="lee-${que}" ${puesta[que](lec, pide) ? html`checked` : ''} ${fijo ? html`disabled` : ''}> <span>${nombre}</span></label>
-    <p class="tb-nota" id="lee-${que}">${nota}${pide[que] ? ' Su equipo lo pide.' : ''}</p>`;
+    <p class="tb-nota" id="lee-${que}" data-desde="2">${nota}${pide[que] ? ' Su equipo lo pide.' : ''}</p>`;
 }
 
 /** El grupo de la ventana. Los botones no se apagan con ``disabled`` en el extremo: perderían el foco de quien los aprieta. */
@@ -126,7 +126,7 @@ export function grupoLectura(lec, pide) {
   const boton = (paso, signo, dice, borde) => html`<button type="button" class="tb-btn tb-mueve" data-agranda="${paso}" aria-label="${signo}: ${dice}" title="${dice}" ${borde ? html`aria-disabled="true"` : ''}><span aria-hidden="true">${signo}</span></button>`;
   return html`<section class="tb-grupo-p tb-lectura"><h3>Lectura</h3>
     <div class="tb-tamano"><span>Tamaño de la letra: <b>${tamano} %</b></span><span class="tb-mueven">${boton(-1, 'A−', 'Letra más chica', !va)}${boton(1, 'A+', 'Letra más grande', va === TAMANOS.length - 1)}</span></div>
-    <p class="tb-nota">Si lo agrandado no entra, la página se desliza y las secciones van una debajo de otra.</p>
+    <p class="tb-nota" data-desde="3">Si lo agrandado no entra, la página se desliza y las secciones van una debajo de otra.</p>
     ${Object.keys(NOMBRE_LECTURA).map((que) => casilla(que, lec, pide))}
-    <p class="tb-nota">La letra nunca baja del tamaño que todavía se lee: en una pantalla chica, 90 % puede verse casi igual. «Volver a la vista original» no cambia estas opciones. En el Modo sala valen el contraste y el movimiento. En papel, ninguna.</p></section>`;
+    <p class="tb-nota" data-desde="3">La letra nunca baja del tamaño que todavía se lee: en una pantalla chica, 90 % puede verse casi igual. «Volver a la vista original» no cambia estas opciones. En el Modo sala valen el contraste y el movimiento. En papel, ninguna.</p></section>`;
 }

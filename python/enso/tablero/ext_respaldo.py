@@ -17,6 +17,7 @@ solo muestran el año en curso, y desde enero ya no dan noviembre ni diciembre (
 from __future__ import annotations
 
 import argparse
+import copy as copias
 import json
 import sys
 from datetime import date, datetime, timedelta
@@ -53,9 +54,10 @@ def _series(copia: dict, nueva: dict) -> dict:
 
 def _notas(copia: dict, nueva: dict) -> dict:
     """Las notas de ``ext_dias.recuerda``. Si entre la copia y lo de ahora quedó un hueco, vale solo lo de ahora, que dice desde cuándo sabe."""
-    if not nueva or nueva["desde"] > copia["leido"]:
+    suyas, leida, desde = {**copia["notas"]}, copia["leido"], copia["desde"]  # una copia dañada se nota aquí, aunque no haya con qué juntarla
+    if not nueva or nueva["desde"] > leida:
         return nueva or copia
-    return {"leido": max(copia["leido"], nueva["leido"]), "desde": min(copia["desde"], nueva["desde"]), "notas": {**copia["notas"], **nueva["notas"]}}
+    return {"leido": max(leida, nueva["leido"]), "desde": min(desde, nueva["desde"]), "notas": {**suyas, **nueva["notas"]}}
 
 
 def _mayor(a: str, b: str) -> str:
@@ -94,15 +96,15 @@ PARTES: dict[str, Callable[[dict, dict], dict]] = {
     ext_lagunas.ALTAS: _entradas, ext_minem.MEMORIA: _normas, ext_mtc_notas.NOTAS.id: _entradas, "series": _series}
 
 
-def junta(estado: dict, partes: dict) -> list[str]:
-    """Pone en la memoria lo que trae la copia. Devuelve las partes que no se entendieron: una rota no quita las demás."""
-    malas = []
+def junta(estado: dict, partes: dict) -> dict[str, str]:
+    """Pone en la memoria lo que trae la copia. Devuelve las partes que no se entendieron, con su error: una rota no quita las demás."""
+    malas = {}
     for clave, une in PARTES.items():
         try:
             if suya := partes.get(clave):
                 estado[clave] = une(suya, estado.get(clave) or {})
         except (AttributeError, KeyError, TypeError, ValueError) as exc:
-            malas.append(f"{clave} ({type(exc).__name__})")
+            malas[clave] = type(exc).__name__
     return malas
 
 
@@ -140,7 +142,7 @@ def _repuesta(ctx: Contexto, copia: dict, antes: dict) -> list[tuple[str, str]]:
     if antes.get("sin_copia") and not malas:  # la primera copia es de esta misma memoria: no se había perdido nada
         return []
     return [("tablero-memoria-repuesta", f"se había perdido la memoria del robot: se repuso con la copia del {copia['guardada']}"
-             + (f", menos lo que no se entendió: {', '.join(malas)}" if malas else ""))]
+             + (f", menos lo que no se entendió: {', '.join(f'{k} ({v})' for k, v in malas.items())}" if malas else ""))]
 
 
 def repone(ctx: Contexto) -> list[tuple[str, str]]:
@@ -184,6 +186,16 @@ def _avisa_si_mengua(antes: Optional[dict], partes: dict) -> None:
         print(f"::warning::La copia nueva trae menos de la mitad que la anterior ({'; '.join(menos)}). La anterior queda en la historia de data-tablero.")
 
 
+def _danadas(antes: Optional[dict], estado: dict) -> dict:
+    """Lo que la copia anterior trae y no se entiende. Se sigue guardando aparte, para arreglarlo a mano: la lectura nueva ocupa su lugar."""
+    if not antes:
+        return {}
+    malas = junta(copias.deepcopy(estado), antes["partes"])
+    if malas:
+        print(f"::warning::La copia anterior trae partes que no se entienden: {', '.join(f'{k} ({v})' for k, v in malas.items())}. Quedan en «danadas» de {ARCHIVO}.")
+    return {**antes.get("danadas", {}), **{k: antes["partes"][k] for k in malas}}
+
+
 def _anterior(ruta: Path) -> Optional[dict]:
     if not ruta.exists():
         return None
@@ -205,9 +217,10 @@ def guarda(estado: dict, ruta: Path, ahora: datetime) -> int:
         return 0
     if antes and _marcada(estado).get("sin_copia"):  # el robot creyó que no había copia, y sí había: se junta con ella, no se pisa
         junta(estado, antes["partes"])
+    danadas = _danadas(antes, estado)
     partes = {k: estado[k] for k in PARTES if estado.get(k)}
     _avisa_si_mengua(antes, partes)
-    ruta.write_text(json.dumps({"esquema": ESQUEMA, "guardada": iso(ahora), "partes": partes}, ensure_ascii=False, sort_keys=True, indent=0) + "\n", encoding="utf-8")
+    ruta.write_text(json.dumps({"esquema": ESQUEMA, "guardada": iso(ahora), "partes": partes, **({"danadas": danadas} if danadas else {})}, ensure_ascii=False, sort_keys=True, indent=0) + "\n", encoding="utf-8")
     print(f"Copia guardada: {', '.join(f'{k} {n}' for k, n in _cuantas(partes).items())}; {ruta.stat().st_size / 1000:.0f} kB.")
     return 0
 
