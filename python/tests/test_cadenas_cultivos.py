@@ -177,6 +177,25 @@ def test_ningun_anio_se_estima_con_su_propio_dato():
         temp.estima(f, y == 2021, y <= 2021)
 
 
+def test_a_nivel_corrige_el_nivel_y_conserva_lo_que_se_aparta_cada_semana():
+    """Un archivo que en agosto da 6 °C de menos y en enero nada: queda en su normal, y un agosto 3 °C más cálido sigue siéndolo."""
+    s = D("1991-01-07") + (7 * np.arange(52 * 32)).astype("timedelta64[D]")
+    dia = (s - s.astype("datetime64[Y]")).astype("timedelta64[D]").astype(int)
+    verdad = 17.5 + 2.5 * np.cos(2 * np.pi * (dia - 45) / 365.25)
+    calido = (s >= D("1997-08-01")) & (s < D("1997-09-01"))
+    verdad = verdad + 3.0 * calido
+    malo = verdad - 6.0 * np.exp(-(((dia - 227) / 40.0) ** 2))
+    mes = (s + temp.MEDIO).astype("datetime64[M]").astype(int) % 12
+    usa = temp.anio(s) <= 2020
+    normal_mes = np.array([verdad[usa & (mes == m)].mean() for m in range(12)])[:, None]
+    sale = temp.a_nivel(s, malo[:, None], normal_mes)[:, 0]
+    assert np.abs(malo - verdad).max() > 5.5 and np.abs(sale - verdad).max() < 0.9
+    assert [sale[usa & (mes == m)].mean() for m in range(12)] == pytest.approx(normal_mes[:, 0].tolist(), abs=0.05)
+    agosto = mes == 7
+    assert sale[agosto & calido].mean() - sale[agosto & ~calido].mean() == pytest.approx(3.0, abs=0.15)
+    assert np.abs(np.diff(sale - malo)).max() < 1.2, "sin escalones al cambiar de mes"
+
+
 def test_un_grado_de_diferencia_aleja_treinta_kilometros():
     sale = temp.lejania(np.array([[40.0], [0.0]]), np.array([20.0, 24.0]), np.array([21.0]))
     assert sale[:, 0].tolist() == [50.0, 90.0]
