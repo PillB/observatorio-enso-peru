@@ -1,0 +1,141 @@
+"""Una ronda de «Ruta de los alimentos»: pregunta a cada fuente si trae algo nuevo, lo junta, sella el pronóstico si es lunes y deja el documento de la pantalla.
+
+    cd python && python -m tools.cadenas_refresca --rama /tmp/cadenas
+
+La carpeta es la rama ``data-cadenas`` (``.github/workflows/cadenas-datos.yml``). Si está vacía lee ocho años, unos diez minutos. Las reglas están en
+``enso/cadenas/ronda.py``; aquí solo está la red. Termina con 1 si no quedó un documento al día o si ninguna fuente respondió, y dice por qué cada una.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Callable, TypeVar
+
+import httpx
+
+from enso.cadenas import inflacion, pronostico_sello, ronda
+from enso.nombre import UA
+from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, revisa_respuesta
+from enso.tablero.ext_base import LIMA, FuenteCaida
+
+from . import cadenas_datos, cadenas_hoy
+
+FIJOS = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas"
+FIRMADAS = FIJOS / "partes"
+#: Lo que hace falta de la historia para saber qué parte de lo usual viene por cada vía.
+DE_CAMINOS = ("siea-ingreso", "siea-origen")
+T = TypeVar("T")
+
+
+# --- Por qué falló ------------------------------------------------------------------------------------------------------------
+
+def _causa(tecnico: str) -> str:
+    """Una dirección que ya no existe la arregla el equipo; una fuente que no contesta, el tiempo. Un 200 que no trae lo que debe es otra forma."""
+    codigo = re.search(r"HTTP (\d{3})", tecnico)
+    return "caida" if not codigo else "forma" if codigo[1] == "200" else _por_codigo(int(codigo[1]))
+
+
+def con_causa(hace: Callable[[], T]) -> Callable[[], T]:
+    """Los lectores dicen ``FuenteCaida`` si la fuente calló y un error de valor si cambió. El estado dice, además, quién actúa."""
+    def intenta() -> T:
+        try:
+            return hace()
+        except FuenteCaida as e:
+            raise Falla(_causa(e.tecnico), f"{e}. {e.tecnico}".strip(" .")[:300]) from e
+        except subprocess.SubprocessError as e:
+            raise Falla("caida", f"{type(e).__name__}: {e}"[:300]) from e
+    return intenta
+
+
+# --- Las fuentes --------------------------------------------------------------------------------------------------------------
+
+def _ipc(cliente: httpx.Client, hoy: date) -> Fuente:
+    """Cien líneas: la pregunta corta es la misma lectura, y la marca, su huella. También ve una corrección vieja."""
+    leido: dict[str, dict] = {}
+
+    def marca() -> str:
+        r = revisa_respuesta(cliente.get(f"{inflacion.URL}{hoy.year}-12", headers={"User-Agent": UA}))
+        leido["filas"] = inflacion.filas(r.json())
+        return hashlib.sha256(repr(sorted(leido["filas"].items())).encode()).hexdigest()[:16]
+    return Fuente(ronda.IPC, "BCRP, índice de precios de Lima", "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
+
+
+def _dia(nodos: list[dict]) -> str:
+    return max(n["hoy"]["fecha"] for n in nodos)
+
+
+def _vias(trae: cadenas_hoy.Trae, rama: Path, hoy: date) -> dict:
+    """Los cortes y los caminos salen del mismo reporte y van en una sola parte: nunca hablan de días distintos."""
+    with tempfile.TemporaryDirectory() as tmp:
+        carpeta = ronda.como_archivos({a: ronda.historia(rama, a) for a in DE_CAMINOS}, Path(tmp))
+        sale = cadenas_hoy.caminos_y_vias(trae, carpeta, hoy)
+    return {**sale["vias"], **sale["caminos"]}
+
+
+def _diesel(trae: cadenas_hoy.Trae, rama: Path, hoy: date) -> dict:
+    """La rama de combustibles solo guarda el último día: la serie sigue de la parte anterior."""
+    ruta = rama / "partes" / "diesel.json"
+    return cadenas_hoy.diesel(trae, hoy, json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None)["diesel"]
+
+
+def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
+    trae = cadenas_hoy.de_github(cliente)
+
+    def parte(ident: str, nombre: str, publica: str, de: str, lee: Callable[[cadenas_hoy.Trae, Path, date], dict]) -> Fuente:
+        """La marca es el número de la última entrega de su rama."""
+        return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: cadenas_hoy._entrega(de)), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
+    return [_ipc(cliente, hoy),
+            parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
+            parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
+
+
+# --- El lunes -----------------------------------------------------------------------------------------------------------------
+
+def sella(datos: Path, rama: Path, lunes: date) -> None:
+    """Primero el sello, que no se reescribe; después, lo que toma la pantalla."""
+    sello, listos = pronostico_sello.sella(datos, lunes, datetime.now(UTC), pronostico_sello.codigo())
+    for ruta, doc, modo in ((rama / "sellos" / f"{lunes}.json", sello, "x"), (rama / "partes" / "pronosticos.json", {"pronosticos": listos}, "w")):
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        with open(ruta, modo, encoding="utf-8") as f:
+            f.write(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+
+
+# --- La ronda -----------------------------------------------------------------------------------------------------------------
+
+def piezas(cliente: httpx.Client, rama: Path, hoy: date) -> ronda.Piezas:
+    return ronda.Piezas(con_causa(lambda: cadenas_datos.marca(cliente)), lambda desde, hasta: con_causa(lambda: cadenas_datos.lee_siea(cliente, desde, hasta))(),
+                        otras(cliente, rama, hoy), sella, FIJOS, FIRMADAS)
+
+
+def _renglon(x: dict) -> str:
+    falla = x["falla"]
+    return f"::warning::{x['nombre']}: {falla['que']}. {falla['detalle']} (desde {falla['desde']}). {falla['quien']}" if falla else f"{x['nombre']}: al día, hasta {x['hasta']}"
+
+
+def sirve(estado: dict) -> bool:
+    """¿Quedó un documento al día y respondió alguna fuente? Una sola caída no es una ronda perdida."""
+    de = {x["id"]: x["falla"] for x in estado["fuentes"]}
+    return not de.pop("documento") and not all(de.values())
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--rama", type=Path, required=True, help="la carpeta con la rama data-cadenas")
+    a, ahora = p.parse_args(argv), datetime.now(UTC)
+    with httpx.Client(timeout=180, follow_redirects=True) as cliente:
+        estado = ronda.corre(a.rama, piezas(cliente, a.rama, ahora.astimezone(LIMA).date()), ahora)
+    for x in estado["fuentes"]:
+        print(_renglon(x), flush=True)
+    return 0 if sirve(estado) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

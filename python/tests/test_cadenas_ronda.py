@@ -39,8 +39,8 @@ class Mundo:
         self.ipc = {Clave(s, lugar, str(dia)): Dato(v, str(p)) for s, lugar, dia, v, p in _filas(carpeta / f"{r.IPC}.csv.gz")}
         self.marca, self.diesel = "uno", {"respuestas": [], "hasta": "2026-12-30"}
 
-    def lee(self, desde, hoy, historia):
-        self.pedidos.append((desde, hoy, historia and sorted(x.name for x in historia.iterdir())))
+    def lee(self, desde, hoy):
+        self.pedidos.append((desde, hoy))
         return {a: [f for f in filas if desde <= f[2] < hoy] for a, filas in self.dice.items()}
 
     def piezas(self):
@@ -69,7 +69,7 @@ def mundo(carpeta, tmp_path):  # noqa: F811
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31), None)] and [x["falla"] for x in estado.values()] == [None] * 4
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 4
     assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted(r.SIEA)), "partes/diesel.json"]
 
 
@@ -106,8 +106,7 @@ def test_un_dia_nuevo_entra_con_el_dia_en_que_se_supo_y_lo_corregido_queda_anota
     filas.append((*papa, date(2026, 12, 31), 3.5, date(2026, 12, 31)))
     mundo.marca = "dos"
     estado = mundo.corre(AHORA + UN_DIA)
-    desde, hoy, historia = mundo.pedidos[-1]
-    assert (desde, hoy, historia) == (date(2026, 11, 24), date(2027, 1, 1), [f"{a}.csv.gz" for a in sorted(r.SIEA)]) and estado["siea"]["falla"] is None
+    assert mundo.pedidos[-1] == (date(2026, 11, 24), date(2027, 1, 1)) and estado["siea"]["falla"] is None
     guardado = r.historia(mundo.rama, "siea-precio-lima")
     assert guardado[Clave(*papa, "2026-12-31")] == Dato(3.5, "2027-01-01") and guardado[Clave(*papa, "2026-12-29")] == Dato(3.3, "2026-12-29")
     assert (mundo.rama / "revisiones.csv").read_text(encoding="utf-8") == "visto,archivo,serie,lugar,fecha,antes,ahora\n2027-01-01,siea-precio-lima,precio-mayor.papa,lima-mayor,2026-12-29,3,3.3\n"
@@ -134,19 +133,39 @@ def test_si_se_pierde_un_archivo_de_la_historia_se_lee_todo_otra_vez_aunque_la_f
     antes = mundo.archivos()
     shutil.rmtree(mundo.rama / "historia/siea-origen")
     mundo.corre(AHORA + timedelta(hours=3))
-    assert mundo.pedidos[-1] == (r.INICIO, date(2026, 12, 31), None) and mundo.archivos() == antes
+    assert mundo.pedidos[-1] == (r.INICIO, date(2026, 12, 31)) and mundo.archivos() == antes
 
 
 def test_el_dia_de_hoy_esta_a_medio_informar_y_no_entra(mundo):
     for filas in mundo.dice.values():
         filas += [(s, lugar, date(2026, 12, 30), 9.0, dia) for s, lugar, dia, _, _ in filas if dia == date(2026, 12, 29)]
-    mundo.lee = lambda desde, hoy, historia: mundo.dice
+    mundo.lee = lambda desde, hoy: mundo.dice
     mundo.corre(AHORA - UN_DIA)
     assert {n["reciente"]["fecha"] for n in mundo.doc()["nodos"] if "reciente" in n} == {"2026-12-29"}
 
 
 def test_lo_que_llega_cada_dia_manda_sobre_lo_que_viene_con_el_codigo(mundo):
     (mundo.firmadas / "diesel.json").write_text(json.dumps({"enlaces": [{"id": "viejo"}]}), encoding="utf-8")
+    assert mundo.corre()["documento"]["falla"] is None
+
+
+def test_las_otras_fuentes_se_leen_con_la_historia_ya_guardada(mundo):
+    """Los caminos dicen qué parte de lo usual viene por cada vía: desde la primera ronda, y con lo que acaba de llegar."""
+    vistas = []
+
+    def lee():
+        vistas.append(max(k.fecha for k in r.historia(mundo.rama, "siea-ingreso")))
+        return {"respuestas": []}
+    for cuantos in (0, 1):
+        mundo.dice["siea-ingreso"] += [(s, lugar, date(2026, 12, 30), v, date(2026, 12, 31)) for s, lugar, dia, v, _ in mundo.dice["siea-ingreso"] if cuantos and dia == date(2026, 12, 29)]
+        mundo.marca = str(cuantos)
+        p = mundo.piezas()
+        r.corre(mundo.rama, p._replace(otras=[p.otras[0], r.fuente_parte("vias", "MTC", "a diario", lambda: mundo.marca, lee, lambda d: "x")]), AHORA + cuantos * UN_DIA)
+    assert vistas == ["2026-12-29", "2026-12-30"]
+
+
+def test_entre_los_archivos_fijos_puede_haber_carpetas(mundo):
+    (mundo.fijos / "partes").mkdir()
     assert mundo.corre()["documento"]["falla"] is None
 
 

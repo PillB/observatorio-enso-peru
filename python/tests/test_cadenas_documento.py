@@ -18,6 +18,8 @@ from enso.cadenas import origenes as o  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
 LUNES = date(2026, 12, 21)
+#: Con seis semanas de historia no se sabe qué es lo usual.
+NADIE_SABE = [[f"2027-01-{n:02}", None] for n in (3, 10, 17, 24)]
 
 
 def _escribe(ruta, filas):
@@ -132,8 +134,8 @@ def test_en_soles_de_la_semana_van_todos_los_precios_y_nada_mas(carpeta, monkeyp
     con, de_verdad = {}, d.nodo
     monkeypatch.setattr(d, "nodo", lambda ident, *x: con.update({ident: x[3:]}) or de_verdad(ident, *x))
     d.arma(carpeta, date(2026, 12, 27), AHORA)
-    dicen = {(ident.split("-")[0], *(lleva.dice(LUNES) for lleva in x[:1]), *x[1:]) for ident, x in con.items()}
-    assert dicen == {("precio", ", descontada la inflación", 4), ("consumo", ", descontada la inflación", 4), ("abasto", ""), ("calor",)}, "los precios dicen también lo usual de las cuatro semanas del pronóstico"
+    dicen = {(ident.split("-")[0], *(lleva.dice(LUNES) for lleva in x)) for ident, x in con.items()}
+    assert dicen == {("precio", ", descontada la inflación"), ("consumo", ", descontada la inflación"), ("abasto", ""), ("calor",)}
 
 
 def test_lo_usual_de_las_toneladas_va_al_tamanio_de_hoy_en_el_total_y_en_cada_lugar():
@@ -268,7 +270,7 @@ def test_el_ultimo_dia_dice_la_variedad_y_cuanto_costaba_cuatro_semanas_antes(ca
     """La fixture llega al martes 29 y lo de después del corte no entra. La papa blanca vale 2,50 y costaba 1,50; la serie de la papa, que nadie paga, va en 3."""
     doc = d.arma(carpeta, date(2026, 12, 28), AHORA)
     assert _por(doc["nodos"], "id", "precio-papa")["reciente"] == {
-        "fecha": "2026-12-28", "valor": 2.5, "variedad": "Papa blanca", "indice": 3, "antes": {"fecha": "2026-11-30", "valor": 1.5}, "normal": None}
+        "fecha": "2026-12-28", "valor": 2.5, "variedad": "Papa blanca", "indice": 3, "antes": {"fecha": "2026-11-30", "valor": 1.5}, "normal": None, "usualesQueVienen": NADIE_SABE}
     zanahoria = _por(doc["nodos"], "id", "precio-zanahoria")["reciente"]
     assert (zanahoria["valor"], zanahoria["indice"], zanahoria["antes"]["valor"]) == (3, 3, 5)
 
@@ -285,7 +287,7 @@ def test_lo_que_se_paga_en_el_puesto_es_el_de_lima_y_de_la_variedad_que_se_sigue
     """El mismo archivo trae cada ciudad: en el Cusco la papa va a 1 y 2 soles, y en Lima a 6 y 7. Aquí no hay índice: la serie es la de esa variedad."""
     doc = d.arma(carpeta, date(2026, 12, 28), AHORA)
     papa = _por(doc["nodos"], "id", "consumo-papa")
-    assert papa["reciente"] == {"fecha": "2026-12-28", "valor": 7, "variedad": "Papa yungay", "indice": 7, "antes": {"fecha": "2026-11-30", "valor": 6}, "normal": None}
+    assert papa["reciente"] == {"fecha": "2026-12-28", "valor": 7, "variedad": "Papa yungay", "indice": 7, "antes": {"fecha": "2026-11-30", "valor": 6}, "normal": None, "usualesQueVienen": NADIE_SABE}
     assert (papa["grupo"], papa["lugar"], papa["hoy"]["valor"]) == ("consumo", "15", 7) and _por(doc["nodos"], "id", "precio-papa")["lugar"] == "lima-mayor"
     assert _por(doc["aportes"], "nodo", "consumo-papa")["total"] == 16.7
     assert {(e["de"], e["a"], e["evidencia"]) for e in doc["enlaces"] if e["a"].startswith("consumo")} == {(f"precio-{c}", f"consumo-{c}", "sin-dato") for c in d.ALIMENTOS}
@@ -297,7 +299,7 @@ def test_lo_usual_del_ultimo_dia_es_de_su_semana_y_no_de_la_anterior():
     epoca = {n: LUNES + d.SEMANA - timedelta(days=364 * n) for n in (1, 2, 3)}
     serie = {dia + timedelta(days=k): 1.2042 * n for n, dia in epoca.items() for k in range(7)} | {epoca[3] - 3 * d.SEMANA + timedelta(days=k): 99.0 for k in range(7)}
     sale = d._de_ese_dia({**serie, date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.Lleva(lambda v, desde, hasta: v * 10, lambda semana: ", descontada la inflación"))
-    assert sale == {"valor": 24.08, "como": "mediana de la misma época en los 3 años anteriores, descontada la inflación", "anos": [2024, 2025]}
+    assert sale == {"valor": 24.08, "como": "mediana de la misma época en los 3 años anteriores, descontada la inflación", "anos": [2023, 2025]}, "el miércoles 30 es de 2026, aunque su semana termine en enero"
     assert d._de_ese_dia({date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.TAL_CUAL) is None
 
 
@@ -320,8 +322,24 @@ def test_lo_usual_de_las_semanas_que_vienen_es_el_de_su_epoca():
     """El limón sube cada enero: lo usual de dentro de tres semanas no es el de hoy."""
     enero = {LUNES + 3 * d.SEMANA - timedelta(days=364 * n): 9.0 for n in (1, 2, 3)}
     hoy = {LUNES - timedelta(days=364 * n): 2.0 for n in (1, 2, 3)}
-    sale = d.nodo("precio-limon", d.MEDIDAS["precio"], "Limón", {**hoy, **enero, LUNES: 5.0}, adelante=4)
+    sale = d.nodo("precio-limon", d.MEDIDAS["precio"], "Limón", {**hoy, **enero, LUNES: 5.0})
     assert sale["usuales"][-1] == ["2026-12-27", 2.0] and sale["usualesQueVienen"] == [["2027-01-03", 5.5], ["2027-01-10", 5.5], ["2027-01-17", 9.0], ["2027-01-24", 9.0]]
+    assert "usualesQueVienen" not in d.nodo("abasto-limon", d.MEDIDAS["abasto"], "Limón", {**hoy, LUNES: 5.0}), "de las toneladas no se dice"
+
+
+def test_la_semana_que_termina_en_enero_es_del_anio_nuevo():
+    hace = {LUNES + d.SEMANA - timedelta(days=364 * n): 2.0 for n in (1, 2, 3)}
+    assert d.usual(hace, LUNES + d.SEMANA, d.MEDIDAS["precio"])["anos"] == [2024, 2026]
+
+
+def test_lo_usual_de_las_que_vienen_va_tambien_en_la_variedad_del_precio_grande(carpeta, monkeypatch):
+    """El kilo que se muestra es de papa blanca, que suele costar 4: los 2 de todas las papas juntas no son su precio."""
+    def dias(ruta, series, lugar):
+        return {s: {LUNES + timedelta(days=k - 364 * n): 2.0 + 2 * ("." in s.split(".", 1)[1]) for n in range(4) for k in range(-35, 7)} for s in series}
+    monkeypatch.setattr(d, "dias", dias)
+    papa = _por(d._precio(carpeta, date(2026, 12, 27), "precio", d.TAL_CUAL)[0], "id", "precio-papa")
+    assert papa["usualesQueVienen"][0] == ["2027-01-03", 2.0] and papa["reciente"]["usualesQueVienen"][0] == ["2027-01-03", 4.0]
+    assert [f for f, _ in papa["reciente"]["usualesQueVienen"]] == ["2027-01-03", "2027-01-10", "2027-01-17", "2027-01-24"]
 
 
 def test_un_dia_suelto_se_compara_con_ese_mismo_dia_de_las_cinco_semanas_anteriores(carpeta, monkeypatch):

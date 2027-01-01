@@ -125,14 +125,25 @@ def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[dat
     return {desde + SEMANA * n: float(v) if np.isfinite(v) else None for n, v in enumerate(juntas)}
 
 
-def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = TAL_CUAL) -> Optional[dict]:
-    """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice."""
+def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = TAL_CUAL, este: Optional[int] = None) -> Optional[dict]:
+    """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice. ``este``: el año del que se habla; si no, el del domingo."""
     hay = [s for s in origenes.vecinas(semana) if por_semana.get(s) is not None]
     atras = {(semana - s).days // 350 for s in hay}
     if (anios := len(atras)) < 3:
         return None
     return {"valor": m.resume([lleva.lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de la misma época en los {anios} años anteriores{lleva.dice(semana)}",
-            "anos": [(semana - timedelta(days=364 * n)).year for n in (max(atras), min(atras))]}
+            "anos": [(este or (semana + timedelta(days=6)).year) - n for n in (max(atras), min(atras))]}
+
+
+def usuales(por_semana: dict[date, Optional[float]], cuales: Iterable[date], m: Medida, lleva: Lleva) -> list[list]:
+    """Lo usual de cada una de esas semanas, con la fecha de su domingo."""
+    hay = [(s, usual(por_semana, s, m, lleva)) for s in cuales]
+    return [[(s + timedelta(days=6)).isoformat(), u and round(u["valor"], m.decimales)] for s, u in hay]
+
+
+def que_vienen(ultima: date, cuantas: int = 4) -> list[date]:
+    """Las semanas del pronóstico."""
+    return [ultima + SEMANA * n for n in range(1, cuantas + 1)]
 
 
 # --- Las partes del documento -----------------------------------------------------------------------------------------------
@@ -142,17 +153,17 @@ def cerrada(por_semana: dict[date, Optional[float]], corte: date) -> dict[date, 
     return {s: v for s, v in por_semana.items() if s + timedelta(days=6) <= corte}
 
 
-def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = TAL_CUAL, adelante: int = 0) -> dict:
-    """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice. ``adelante``: cuántas de las que vienen dicen ya lo usual de su época."""
+def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = TAL_CUAL) -> dict:
+    """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice. Un precio dice también lo usual de las semanas que vienen."""
     ultima = max(por_semana)
     fin = lambda s: (s + timedelta(days=6)).isoformat()  # noqa: E731
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
-    de_cada = lambda cuales: [[fin(s), red((usual(por_semana, s, m, lleva) or {}).get("valor"))] for s in cuales]  # noqa: E731
     v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m, lleva)
     hoy = {"valor": v, "fecha": fin(ultima)} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
-            "usuales": de_cada(sorted(por_semana)[-origenes.SEMANAS:]), **({"usualesQueVienen": de_cada([ultima + SEMANA * n for n in range(1, adelante + 1)])} if adelante else {}),
+            "usuales": usuales(por_semana, sorted(por_semana)[-origenes.SEMANAS:], m, lleva),
+            **({"usualesQueVienen": usuales(por_semana, que_vienen(ultima), m, lleva)} if m.grupo in PRECIOS else {}),
             "serie": [[fin(s), red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
 
 
@@ -172,7 +183,7 @@ def reciente(indice: dict[date, float], de_la_variedad: dict[date, float], varie
 
 def _de_ese_dia(de_la_variedad: dict[date, float], dia: date, m: Medida, lleva: Lleva) -> Optional[dict]:
     """Lo usual de esa variedad en la época de ese día. Lo de la semana anterior no sirve al lado de su precio: el limón estaba en lo usual el 27 y el 30 no."""
-    usual_ = usual(semanas(de_la_variedad, m.serie, m.minimo), lunes(dia), m, lleva)
+    usual_ = usual(semanas(de_la_variedad, m.serie, m.minimo), lunes(dia), m, lleva, dia.year)
     return usual_ and {**usual_, "valor": round(usual_["valor"], m.decimales)}
 
 
@@ -259,7 +270,7 @@ def _parejas(carpeta: Path, corte: date, lleva: Lleva) -> tuple[dict[str, dict],
         leidas = dias(carpeta / m.archivo, [f"{m.serie}.{v}" for v in de.values()], m.lugar)
         series[cual] = {c: leidas[f"{m.serie}.{v}"] for c, v in de.items()}
         juntas = promedio([cerrada(semanas(x, m.serie, m.minimo), corte) for x in series[cual].values()])
-        cinco.append(nodo(f"{cual}-cinco", m, "Promedio de los cinco alimentos", juntas, lleva, ANTES))
+        cinco.append(nodo(f"{cual}-cinco", m, "Promedio de los cinco alimentos", juntas, lleva))
     return {f"consumo-{c}": visitas(series["precio"][c], series["consumo"][c], nombre, corte) for c, (_, nombre) in DE_CONSUMO.items()}, cinco
 
 
@@ -281,7 +292,8 @@ def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[d
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
         ultimo = reciente(indice, suya := leidas[f"{m.serie}.{variedad}"], nombre, corte)
         ultimo["normal"] = _de_ese_dia(suya, date.fromisoformat(ultimo["fecha"]), m, lleva)
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva, ANTES), "reciente": ultimo})
+        ultimo["usualesQueVienen"] = usuales(semanas(suya, m.serie, m.minimo), que_vienen(max(serie)), m, lleva)
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 

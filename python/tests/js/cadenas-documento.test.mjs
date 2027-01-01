@@ -62,6 +62,7 @@ test('lo usual de cada semana y los días sueltos van al lado de la serie', () =
   const vienen = (u) => (d) => { d.nodos[3].usualesQueVienen = u; };
   assert.doesNotThrow(con(vienen([['2026-12-27', 2], ['2027-01-03', null]])), 'las que siguen, al lado del pronóstico');
   for (const mal of [[['2026-12-20', 2]], [['2027-01-03', 2]], [['2026-12-27', 2], ['2026-12-27', 2]], [['2026-12-27', 'x']], [['mañana', 2]]]) falla('K2', vienen(mal), 'las semanas que vienen');
+  falla('K2', (d) => { d.nodos[4].reciente.usualesQueVienen = [['2026-12-28', 2]]; }, 'las semanas que vienen');
   const anos = (a) => (d) => { d.nodos[3].normal.anos = a; };
   assert.doesNotThrow(con(anos([2021, 2025])));
   for (const mal of [[2025, 2021], [2021], [2021.5, 2025], [2021, 2021], [2021, 2025, 2026]]) falla('K2', anos(mal), 'lo usual');

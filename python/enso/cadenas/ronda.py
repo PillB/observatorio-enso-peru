@@ -20,6 +20,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import subprocess
 import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -45,8 +46,8 @@ def _de_los_cinco(k: Clave) -> bool:
 #: Qué se guarda de cada archivo. Los precios y las toneladas de Lima, de todos: las reglas aprenden de otros alimentos, y cuánto crece lo que llega se mide con todos.
 SIEA: dict[str, Callable[[Clave], bool]] = {
     "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": lambda k: k.lugar == "15"}
-#: (desde, hoy, carpeta con la historia o None la primera vez) → archivo → filas de la fuente, desde ese día.
-LeeSiea = Callable[[date, date, Optional[Path]], Mapping[str, Iterable[tuple]]]
+#: (desde, hoy) → archivo → filas de la fuente, desde ese día y sin el de hoy.
+LeeSiea = Callable[[date, date], Mapping[str, Iterable[tuple]]]
 
 
 # --- La historia, en texto y por año ----------------------------------------------------------------------------------------
@@ -88,7 +89,7 @@ def historia(rama: Path, archivo: str) -> Filas:
 
 
 def como_archivos(filas: Mapping[str, Filas], carpeta: Path) -> Path:
-    """Lo que esperan el documento y los modelos: un ``.csv.gz`` por archivo."""
+    """Lo que esperan el documento, los modelos y quien lee los caminos: un ``.csv.gz`` por archivo."""
     carpeta.mkdir(parents=True, exist_ok=True)
     for nombre, suyas in filas.items():
         escribe(carpeta / f"{nombre}.csv.gz", suyas)
@@ -117,12 +118,11 @@ def _ultimo(filas: Mapping[str, Filas]) -> str:
 def lee_siea(lee: LeeSiea, vieja: dict[str, Filas], hoy: date) -> Lectura:
     """La primera vez, todo. Después, cinco semanas antes de lo último que se tenía: si la ronda no corrió en diez días, se pone al día sola."""
     if not all(vieja.values()):
-        vienen = lee(INICIO, hoy, None)
+        vienen = lee(INICIO, hoy)
         return Lectura({a: _leidas(vienen, a) for a in SIEA}, [])
     desde = min(hoy, date.fromisoformat(_ultimo(vieja))) - REPASA
-    with tempfile.TemporaryDirectory() as tmp:
-        vienen = lee(desde, hoy, como_archivos(vieja, Path(tmp)))
-        juntas = {a: junta(vieja[a], {k: d.valor for k, d in _leidas(vienen, a).items()}, desde, hoy) for a in SIEA}
+    vienen = lee(desde, hoy)
+    juntas = {a: junta(vieja[a], {k: d.valor for k, d in _leidas(vienen, a).items()}, desde, hoy) for a in SIEA}
     return Lectura({a: j.filas for a, j in juntas.items()}, [(a, c) for a, j in juntas.items() for c in j.cambios])
 
 
@@ -193,7 +193,8 @@ def arma(datos: Path, partes: Iterable[Path], ahora: datetime) -> dict:
 
 # --- El estado --------------------------------------------------------------------------------------------------------------
 
-_PROPIA = (ValueError, LookupError, TypeError, OSError)
+#: Lo que puede fallar sin que el programa esté mal escrito: un dato raro, un cálculo que no converge, un proceso que no termina. Un nombre mal escrito sí detiene la ronda.
+_PROPIA = (ValueError, LookupError, TypeError, OSError, RuntimeError, ArithmeticError, subprocess.SubprocessError)
 
 
 def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str], ahora: datetime) -> dict:
@@ -216,7 +217,8 @@ IPC = "bcrp-ipc"
 
 
 class Piezas(NamedTuple):
-    """Todo lo que toca la red o tarda. ``otras``: el índice de precios (``{"filas": …}``) y lo que llega como parte del documento."""
+    """Todo lo que toca la red o tarda. ``otras``: el índice de precios (``{"filas": …}``) y lo que llega como parte del documento. Se leen cuando la historia
+    del SIEA ya está guardada en la rama: los caminos dicen qué parte de lo usual viene por cada vía."""
 
     marca: Callable[[], str]
     siea: LeeSiea
@@ -249,7 +251,7 @@ def _deja(rama: Path, ident: str, dato: dict, hoy: date) -> None:
 def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], fijos: Path) -> Path:
     if faltan := [x for x in ("siea", IPC) if x not in datos]:
         raise ValueError(f"todavía no hay historia de {' ni de '.join(faltan)}")
-    for ruta in fijos.iterdir():
+    for ruta in filter(Path.is_file, fijos.iterdir()):
         (tmp / ruta.name).write_bytes(ruta.read_bytes())
     return como_archivos({**datos["siea"]["filas"], IPC: datos[IPC]["filas"]}, tmp)
 
@@ -279,15 +281,22 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
         return [*salen, etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 
 
+def _lee(rama: Path, fuentes: list[Fuente], estado: Optional[dict], datos: dict[str, dict], ahora: datetime) -> tuple[list[dict], dict[str, dict]]:
+    """Pregunta, guarda lo nuevo y dice cómo le fue a cada una."""
+    r = todas(fuentes, estado, datos, ahora)
+    for ident in r.nuevos:
+        _deja(rama, ident, r.datos[ident], ahora.astimezone(LIMA).date())
+    return r.estado["fuentes"], r.datos
+
+
 def corre(rama: Path, p: Piezas, ahora: datetime) -> dict:
     """Una ronda. Se puede repetir cuantas veces se quiera: sin nada nuevo, solo cambia la hora del estado."""
     estado, hoy = _json(rama / "estado.json"), ahora.astimezone(LIMA).date()
     datos = _guardado(rama, p.otras)
     siea = fuente_siea(p.marca, p.siea, (datos.get("siea") or {"filas": {a: {} for a in SIEA}})["filas"], hoy)
-    r = todas([siea, *p.otras], estado, datos, ahora)
-    for ident in r.nuevos:
-        _deja(rama, ident, r.datos[ident], hoy)
+    primero, del_siea = _lee(rama, [siea], estado, datos, ahora)
+    despues, del_resto = _lee(rama, p.otras, estado, datos, ahora)
     antes = {x["id"]: x for x in (estado or {}).get("fuentes", [])}
-    nuevo = {**r.estado, "schema": ESQUEMA, "cada": CADA, "fuentes": [*r.estado["fuentes"], *_etapas(rama, r.datos, p, antes, ahora)]}
+    nuevo = {"schema": ESQUEMA, "revisado": iso(ahora), "cada": CADA, "fuentes": [*primero, *despues, *_etapas(rama, del_siea | del_resto, p, antes, ahora)]}
     _si_cambio(rama / "estado.json", json.dumps(nuevo, ensure_ascii=False, indent=1) + "\n")
     return nuevo

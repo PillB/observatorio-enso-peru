@@ -84,7 +84,7 @@ function serie(n, hasta) {
 function alLado(n) {
   const fechas = new Set(n.serie.map(([f]) => f)), ultima = n.serie.at(-1)?.[0] ?? '';
   exige((n.usuales ?? []).every(([f, v]) => fechas.has(f) && (v === null || num(v))), 'K2', `lo usual de «${n.id}» trae una semana que su serie no tiene`);
-  exige((n.usualesQueVienen ?? []).every(([f, v], k) => esFecha(f) && dias(ultima, f) === 7 * (k + 1) && (v === null || num(v))), 'K2', `lo usual de las semanas que vienen de «${n.id}» no sigue a la última, una por una`);
+  exige([n, n.reciente].every((x) => (x?.usualesQueVienen ?? []).every(([f, v], k) => esFecha(f) && dias(ultima, f) === 7 * (k + 1) && (v === null || num(v)))), 'K2', `lo usual de las semanas que vienen de «${n.id}» no sigue a la última, una por una`);
   exige((n.sueltos ?? []).every((d) => esDia(d) && d.fecha > ultima && ordenados([0, d.desde, d.hasta])), 'K2', `los días sueltos de «${n.id}» no siguen a su última semana, o no dicen con qué se comparan`);
 }
 

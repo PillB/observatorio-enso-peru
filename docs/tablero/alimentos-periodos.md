@@ -137,7 +137,7 @@ Una fuente que falla no frena a las otras ni borra lo último bueno. La página 
 
 | Causa | Qué pasó | Quién actúa |
 |---|---|---|
-| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en 15 minutos |
+| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en la próxima ronda |
 | `rechaza` | 401, 403, 429 y parecidos | El equipo: probar **una vez** desde el Perú con el mismo nombre. Si también rechaza, parar y pedir acceso |
 | `comprobacion` | Una página contra robots, aunque venga con un 200 | El equipo: no se rodea. Pedir acceso u otra fuente oficial |
 | `direccion` | 404 | El equipo: buscar la dirección nueva en la página de la institución |
