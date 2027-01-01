@@ -713,7 +713,7 @@
      "columna": 4,
      "nombre": "Crecimiento que se pierde",
      "unidad": "puntos del PBI",
-     "dice": "El Niño le quitaría al país 2,3 puntos de crecimiento en 2026 y 2027, según el Banco Central, y 2,7 según el Ministerio de Economía. En 1998 le quitó 1,7.",
+     "dice": "El Niño le quitaría al país 2,3 puntos de crecimiento en dos años, 2026 y 2027, según el Banco Central, y 2,7 según el Ministerio de Economía. En un solo año, 1998, le quitó 1,7.",
      "diceAntes": "En 1998 El Niño le quitó al país 1,7 puntos de crecimiento, y en 1983, 4,1.",
      "esperado": {
       "valor": -1.2,

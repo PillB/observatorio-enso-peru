@@ -26,7 +26,7 @@ nueva, «El Niño en 2027», pone arriba la tabla del ENFEN mes por mes y debajo
 2. **Los precios de 1998 se leen como los de 2027.** `Fixed:` el renglón empieza con «En 1998», y al lado dice que en 2023 fue distinto (K22 no acepta una frase sin la otra).
 3. **«83 de cada 100 kg de limón» se lee como que faltarán 83.** `Gap:` las casillas dicen una palabra y no un número, y aun así cuatro de cuatro lectores lo leyeron de primera intención como pérdida. Ahora la palabra nombra el calor; falta otra lectura.
 4. **2026 repetido, que sería peor que los tres, queda escondido.** `Fixed:` va en una frase del peor caso, que dice que ningún pronóstico lo da. No es un camino: dibujado al lado de los otros parecería igual de posible.
-5. **El ENFEN corre el final cada mes, y los años quedan fijos.** `Fixed:` qué camino es «lo que se espera» lo decide la fecha del comunicado, no un nombre.
+5. **El ENFEN puede cambiar cuándo termina, y los años quedan fijos.** `Fixed:` qué camino es «lo que se espera» lo decide la fecha del comunicado, no un nombre.
 6. **Los tres años se quedan cortos hasta marzo.** `Accepted:` no hay otro año más caliente con qué mirar. Se dice en el peor caso, y sale solo el 1 de abril.
 7. **La temperatura de tres años no es un pronóstico del campo.** `Trade-off T1:` abajo.
 

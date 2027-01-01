@@ -738,6 +738,19 @@ def test_como_se_adaptan_pasa_la_revision_con_la_cadena_y_sin_ella(carpeta, tmp_
     assert d.revisa(tmp_path / "salida") == ""
 
 
+@pytest.mark.parametrize(("generado", "renglones"), [("2027-01-02T04:59:00Z", 8), ("2027-05-01T04:59:00Z", 8), ("2027-05-01T05:00:00Z", 0)])
+def test_cuanto_tarda_en_volver_pasa_la_revision_hasta_su_ultimo_dia(carpeta, tmp_path, generado, renglones):
+    """La parte de verdad, con firma: la página la acepta entera, y el 1 de mayo en Lima no sale."""
+    partes = tmp_path / "partes"
+    partes.mkdir()
+    (x,) = json.loads((d.REPO / "python/enso/data/cadenas/partes/vuelta.json").read_text(encoding="utf-8"))["vuelta"]
+    (partes / "vuelta.json").write_text(json.dumps({"vuelta": [{**x, "firma": "revisión aparte"}]}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, partes)
+    assert sum(len(v["renglones"]) for v in doc["vuelta"]) == renglones
+    (tmp_path / "salida").write_text(json.dumps(doc), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida") == ""
+
+
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [
     ("2027-01-06T04:59:00Z", "2027-01-05", "2026-12-29", 1), ("2027-01-06T05:00:00Z", "2027-01-05", "2026-12-29", 0),
     ("2027-01-02T15:00:00Z", "2027-01-05", "2026-12-27", 0), ("2027-01-02T15:00:00Z", "2027-01-05", None, 0)])

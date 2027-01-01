@@ -18,11 +18,11 @@ export function loMasCaro(f, meses, ano) {
   if (l.length) return `${quien} costó el doble o más ${lista(l.map(({ desde, hasta }) => deMesAMes([ym(desde), ym(hasta - 1)])))}.`;
   const i = meses.indexOf(Math.max(...meses)); return `${quien} llegó a costar ${Math.round(meses[i] / 5) * 5}\u00a0% más que lo usual, ${deMesAMes([ym(i)])}.`;
 }
-/** Un año que ya pasó, con su frase siempre al lado: sin ella, la fila se lee como lo que va a costar este año. */
+/** Un año que ya pasó: lo dicen su título y, desde «Breve», sus frases. Con lo esencial queda la del alimento que se mira. */
 function losPrecios(m, f, mide) {
   const { suyo, meses: l } = loQueCosto(m, f);
   return html`<div class="dur-lo-caro"><h3>En ${m.caro.ano}, ${suyo ? `${conArticulo(f.nombre)} costó` : 'los precios'} <small>${suyo ? 'al por mayor en Lima' : m.caro.que}, % sobre lo usual</small></h3><div>${mesesDeAntes(mide)}${loCaro(m, l, mide)}</div>
-    ${suyo ? html`<p class="dur-frase" data-desde="1">${loMasCaro(f, l, m.caro.ano)}</p>` : ''}<p class="dur-frase" data-desde="1">${m.caro.frases.join(' ')}</p></div>`;
+    ${suyo ? html`<p class="dur-frase" data-desde="1">${loMasCaro(f, l, m.caro.ano)}</p>` : ''}<p class="dur-frase" data-desde="2">${m.caro.frases.join(' ')}</p></div>`;
 }
 
 // --- Qué se sembró ------------------------------------------------------------------------------------------------------------------
@@ -48,8 +48,8 @@ export function lasVaras(x) {
 const lasTres = ({ lluvia: l, calor: k, precio: p }) => [['Lluvia', l], ['Calor', k], ['Precio', p]];
 /** Las tres van juntas siempre, cada una con lo que cambió: seguidas en un solo párrafo, dos de cuatro lectores lo dejaban a la mitad. */
 function loSembrado(x) {
-  return html`<div><h3>${x.titulo}</h3>
-    <dl class="dur-tres" data-desde="2">${lasTres(x).map(([de, { frase }]) => html`<div><dt>${de}</dt><dd>${entera(frase)}</dd></div>`)}</dl>
+  return html`<div data-desde="2"><h3>${x.titulo}</h3>
+    <dl class="dur-tres">${lasTres(x).map(([de, { frase }]) => html`<div><dt>${de}</dt><dd>${entera(frase)}</dd></div>`)}</dl>
     <p class="tb-nota" data-desde="1">Campañas ${x.campanas}. ${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.institucion)}`)}.</p></div>`;
 }
 export const otrosAnos = (m, f, mide) => (m.caro || m.sembrado ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div></section>` : '');
