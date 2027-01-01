@@ -31,7 +31,7 @@ export function comparado(nodo, fecha) {
 
 /** Con qué se compara cada cosa. Lo dice el documento: las toneladas van contra un promedio y el precio contra una mediana, y uno no se lee como el otro. */
 export function loUsual(nodo, precio) {
-  const partes = [nodo.normal?.como && `en toneladas, ${nodo.normal.como}`, precio.normal?.como && `en el precio, ${precio.normal.como}, en soles de cada año, sin descontar la inflación`].filter(Boolean);
+  const partes = [nodo.normal?.como && `en toneladas, ${nodo.normal.como}`, precio.normal?.como && `en el precio, ${precio.normal.como}, en soles de cada año`].filter(Boolean);
   return partes.length ? `«Lo usual» es, ${partes.join('; ')}. La época son dos semanas a cada lado.` : '';
 }
 
@@ -106,16 +106,15 @@ export const saltoEnSoles = ({ reciente: r }) => `El ${fechaCorta(r.fecha)} ${el
 
 // --- Lo que viene ---------------------------------------------------------------------------------------------------------
 
-const conFechas = (s) => s.replace(/\d{4}-\d{2}-\d{2}/g, fechaCorta);
-/** Cómo le va ahora, que no es cómo le fue en la prueba. Con pocos casos se cuentan: «2 de 7» no presume lo que «29 %» sí. */
+/** Cómo le va ahora, que no es cómo le fue antes. Con pocos casos se cuentan: «2 de 7» no presume lo que «29 %» sí. */
 function ahora({ ahora: a }, alimento) {
   if (!a) return ['', ''];
   const bien = Math.round((a.cobertura80 * a.casos) / 100), desde = ` Desde el ${fechaCorta(a.desde)},`;
-  return a.cobertura80 < CRISIS ? ['', `${desde} con ${alimento}, solo ${bien} de ${a.casos}: tómelo con cuidado.`] : [`${desde} ${bien} de ${a.casos}.`, ''];
+  return a.cobertura80 < CRISIS ? ['', `${desde} con ${alimento}, solo ${bien} de ${a.casos}.`] : [`${desde} ${bien} de ${a.casos}.`, ''];
 }
-/** Lo que viene, en tres partes: qué se hizo y cuánto acierta, si ahora le va mal y qué pasó después. ``motivo``: por qué no hay, si no hay. */
-export function loQueViene(p, motivo, alimento) {
-  if (!p) return [`Sin pronóstico. ${motivo ? sube(conFechas(motivo)).replace(/\.?$/, '.') : 'Todavía ninguno pasó su prueba.'}`, '', ''];
-  const { paso, acierto } = p, [bien, mal] = ahora(acierto, alimento), hizo = p.clase === 'simple' ? 'Todavía no hay un modelo aprobado. Este rango supone que el precio se queda como está.' : 'Según el modelo.';
-  return [`${hizo} En la prueba, ${Math.round(acierto.cobertura80)} de cada 100 precios cayeron en la franja${(p.rangos ?? []).includes(50) ? ' ancha' : ''}.${bien}`, mal, paso ? ` El precio del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro de' : 'se salió de'} este rango.` : ''];
+/** Lo que viene, en tres partes: cómo se lee la franja y cuánto acierta, si ahora le va mal y qué pasó después. Por qué no hay pronóstico va en lecturas.md. */
+export function loQueViene(p, alimento) {
+  if (!p) return ['Sin pronóstico.', '', ''];
+  const { paso, acierto } = p, [bien, mal] = ahora(acierto, alimento), centro = p.clase === 'simple' ? 'El centro es el último precio' : 'El centro es lo más probable';
+  return [`${centro}; en la franja${(p.rangos ?? []).includes(50) ? ' ancha' : ''} cayeron ${Math.round(acierto.cobertura80)} de cada 100 precios.${bien}`, mal, paso ? ` El del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro' : 'se salió'}.` : ''];
 }

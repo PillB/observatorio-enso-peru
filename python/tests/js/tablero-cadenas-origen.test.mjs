@@ -1,5 +1,6 @@
 // «¿De dónde dejó de llegar?», sin navegador: node --test python/tests/js/tablero-cadenas-origen.test.mjs
 // Las cifras están escritas a mano y son inventadas. Lo esperado se sacó con lápiz, no corriendo el código.
+import { readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -177,8 +178,8 @@ test('el segundo renglón pone lo que llega al lado de lo que cuesta, con una so
 test('«lo usual» dice con qué se compara cada cosa, como lo trae el documento: el precio no va contra un promedio', () => {
   const con = (como) => ({ normal: como && { valor: 1, como } });
   const dos = dice.loUsual(con('promedio de 5 años'), con('mediana de 4 años'));
-  assert.match(dos, /en toneladas, promedio de 5 años; en el precio, mediana de 4 años, en soles de cada año, sin descontar la inflación\./);
-  assert.doesNotMatch(dice.loUsual(con('promedio de 5 años'), con(null)), /precio|inflación/); // sin vara no se promete ninguna
+  assert.match(dos, /en toneladas, promedio de 5 años; en el precio, mediana de 4 años, en soles de cada año\./);
+  assert.doesNotMatch(dice.loUsual(con('promedio de 5 años'), con(null)), /precio|soles/); // sin vara no se promete ninguna
   assert.equal(dice.loUsual(con(null), con(null)), '');
 });
 
@@ -200,7 +201,7 @@ test('los días sueltos salen todos, también el que no encaja; sin salto, van c
   for (const parte of [/lun 28\s+544\u00a0t, menos\s+suele traer de 773 a 1358/, /mar 29\s+130\u00a0t, como siempre/, /mié 30\s+361\u00a0t, más\s+suele traer de 1 a 170/, /estaba en S\/\u00a07,25/]) assert.match(sinMarcas, parte);
   assert.equal(String(vistas.despues({ ...a, precio: PRECIO })), '');
   assert.match(String(vistas.sueltos(a.nodo)), /544/);
-  assert.match(String(vistas.despues({ ...a, nodo: {} })), /todavía no están aquí/);
+  assert.match(String(vistas.despues({ ...a, nodo: {} })), /Toneladas de esos días: sin datos\./);
   assert.match(dice.enDias([{ fecha: '2026-12-31', valor: null, desde: 1, hasta: 2 }]), /jue 31, s\/d, sin con qué comparar/);
 });
 
@@ -221,11 +222,11 @@ test('lo usual va detrás del precio y se corta donde no hay con qué comparar',
   assert.equal(usualDe({ ...PRECIO, usuales: [[DOMINGO, 2]] }, DOMINGO), 2); // manda la serie, no el valor suelto
 });
 
-test('un pronóstico que no ganó su prueba no llega a la pantalla, y se dice por qué', () => {
+test('un pronóstico que no ganó su prueba no llega a la pantalla, y su motivo tampoco', () => {
   const no = papa({}, false);
   assert.equal(no.pronostico, null);
-  assert.match(tira(no), /Sin pronóstico\. Lo del 30 dic se salió\./);
-  assert.doesNotMatch(tira(no), /cad-abanico|\d{4}-\d\d-\d\d(?!")/);
+  assert.match(tira(no), /Sin pronóstico\.</);
+  assert.doesNotMatch(tira(no), /cad-abanico|se salió|\d{4}-\d\d-\d\d(?!")/);
   assert.match(tira(no), /cad-punto-ya/); // lo que ya pasó se ve igual
   assert.match(tira(papa()), /cad-abanico-80/);
 });
@@ -236,13 +237,24 @@ test('se dibujan solo los rangos que pasaron su prueba', () => {
 });
 
 test('lo que viene dice cómo le va ahora, con sus casos, y si lo que pasó se salió', () => {
-  const con = (mas) => dice.loQueViene({ ...pronostico(true), ...mas }, '', 'la papa').join('');
+  const con = (mas) => dice.loQueViene({ ...pronostico(true), ...mas }, 'la papa').join('');
   const ahora = (casos, cobertura80) => ({ acierto: { cobertura80: 75, ahora: { desde: '2026-11-30', casos, cobertura80 } } });
-  assert.match(con(ahora(7, 28.6)), /75 de cada 100 .* Desde el 30 nov, con la papa, solo 2 de 7: tómelo con cuidado\.$/);
-  assert.match(con(ahora(10, 80)), /75 de cada 100 .* Desde el 30 nov, 8 de 10\.$/);
-  assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: false } }), /30 dic se salió de este rango/);
-  assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: true } }), /30 dic quedó dentro de este rango/);
-  assert.match(con({}), /^Todavía no hay un modelo aprobado\. Este rango supone que el precio se queda como está\./);
+  assert.match(con(ahora(7, 28.6)), /75 de cada 100 precios\. Desde el 30 nov, con la papa, solo 2 de 7\.$/);
+  assert.match(con(ahora(10, 80)), /75 de cada 100 precios\. Desde el 30 nov, 8 de 10\.$/);
+  assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: false } }), / El del 30 dic se salió\.$/);
+  assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: true } }), / El del 30 dic quedó dentro\.$/);
+  assert.match(con({}), /^El centro es el último precio; en la franja cayeron 80 de cada 100 precios\.$/);
+  assert.match(con({ rangos: [50, 80], clase: 'modelo' }), /^El centro es lo más probable; en la franja ancha /);
+});
+
+/** Lo que se sabe del trabajo (qué falta medir, qué no pasó su prueba, qué creemos) va en docs/tablero/cadenas/lecturas.md. En la pantalla, solo lo medido. */
+test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
+  const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
+  const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
+  for (const f of readdirSync(donde).filter((x) => x === 'pantalla.js' || x.startsWith('origen-'))) {
+    const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+    assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
+  }
 });
 
 // --- Los caminos de hoy ---------------------------------------------------------------------------------------------------
@@ -347,25 +359,31 @@ test('un cambio de origen abre con que llegó lo de siempre, y después dice qui
   assert.equal(dice.segunda(c, PRECIO, DOMINGO, true), 'Llega 7\u00a0% menos, dentro de lo ordinario, y cuesta 3,0 veces lo usual en esta época.');
 });
 
+const alLado = (x, fecha) => String(vistas.mientras([{ de: x.id, frase: 'Creemos que', nodo: { nombre: 'N', hoy: { valor: 22, fecha: '2026-12-31' }, normal: null, fuente: { institucion: 'MTC' }, ...x } }], fecha)).replace(/<[^>]+>/g, '');
 test('un dato lleva su unidad: los cortes no son grados ni una estimación', () => {
-  const con = (x) => String(vistas.sinMedir([{ de: x.id, frase: '', nodo: { nombre: 'N', hoy: { valor: 22, fecha: '2026-12-31' }, normal: null, fuente: { institucion: 'MTC' }, ...x } }])).replace(/<[^>]+>/g, '');
-  assert.match(con({ id: 'vias', unidad: 'cortes', normal: { valor: 2 } }), /¿Las vías cerradas\? 22 cortes, al 31 dic; lo usual, 2 cortes$/);
-  assert.match(con({ id: 'vias', unidad: 'cortes', serie: [['2026-12-30', 14], ['2026-12-31', 22]] }), /22 cortes, al 31 dic$/);
-  assert.match(con({ id: 'diesel', unidad: 'soles por galón' }), /¿El diésel\? S\/\u00a022,00 el galón, al 31 dic$/);
-  assert.match(con({ id: 'calor', unidad: '°C de mínima', serie: [['2026-12-24', 21], ['2026-12-31', 22]], fuente: { institucion: 'Estimación propia' } }), /N: 22\u00a0°C, estimado, semana al 31 dic$/);
-  assert.match(con({ id: 'lluvia', unidad: 'mm', hoy: { valor: null } }), /¿La lluvia\? Sin dato todavía$/);
+  assert.match(alLado({ nombre: 'Cortes totales', unidad: 'cortes', normal: { valor: 2 } }), /Cortes totales: 22, al 31 dic; lo usual, 2$/);
+  assert.match(alLado({ unidad: 'cortes', serie: [['2026-12-30', 14], ['2026-12-31', 22]] }), /N: 22, al 31 dic$/);
+  assert.match(alLado({ unidad: 'soles por galón' }), /N: S\/\u00a022,00 el galón, al 31 dic$/);
+  assert.match(alLado({ unidad: '°C de mínima', serie: [['2026-12-24', 21], ['2026-12-31', 22]], fuente: { institucion: 'Estimación propia' } }), /N: 22\u00a0°C, estimado, semana al 31 dic$/);
 });
 
-test('al mirar setiembre no se lee lo de diciembre: cada cosa va como estaba esa semana, y la que no se contaba lo dice', () => {
-  const con = (x, fecha) => String(vistas.sinMedir([{ de: x.id, frase: '', nodo: { nombre: 'N', fuente: { institucion: 'MTC' }, ...x } }], fecha)).replace(/<[^>]+>/g, '');
-  const calor = { id: 'calor', unidad: '°C de mínima', serie: [['2026-12-13', 20], ['2026-12-20', 21], ['2026-12-27', 23]], usuales: [['2026-12-13', 16], ['2026-12-20', 17]], hoy: { valor: 23, fecha: '2026-12-27' }, normal: { valor: 18 } };
-  const vias = { id: 'vias', unidad: 'cortes', serie: [['2026-12-20', 4], ['2026-12-21', 5], ['2026-12-31', 22]], hoy: { valor: 22, fecha: '2026-12-31' }, normal: { valor: 2 } };
-  assert.match(con(calor, '2026-12-20'), /N: 21\u00a0°C, semana al 20 dic; lo usual, 17\u00a0°C$/);
-  assert.match(con(vias, '2026-12-20'), /4 cortes, al 20 dic$/); // ni el 5 del lunes siguiente, ni lo usual, que es de ahora
-  assert.match(con(vias, '2026-12-13'), /cerradas\? Sin dato de esa semana$/);
-  assert.match(con({ ...vias, serie: [['2026-12-13', 3], ['2026-12-31', 22]] }, '2026-12-20'), /Sin dato de esa semana$/); // el domingo anterior es otra semana
-  assert.match(con({ id: 'lluvia', unidad: 'mm', serie: [], hoy: { valor: null }, normal: null }, '2026-12-13'), /Sin dato todavía$/); // esta no se cuenta nunca
-  assert.match(con(vias), /22 cortes, al 31 dic; lo usual, 2 cortes$/);
+test('lo que nunca trajo un dato no ocupa lugar, y sin nada que poner no queda el título solo', () => {
+  assert.equal(alLado({ unidad: 'mm', hoy: { valor: null } }), '');
+});
+
+test('lo que pasa a la vez va sin pregunta, sin flecha y sin la hipótesis del documento', () => {
+  const todo = String(vistas.mientras([{ de: 'calor', frase: 'Creemos que el calor daña el cultivo', nodo: { id: 'calor', nombre: 'Noches', unidad: '°C de mínima', hoy: { valor: 22, fecha: '2026-12-31' }, normal: null, fuente: { institucion: 'MTC' } } }]));
+  assert.doesNotMatch(todo, /Creemos|¿|→|title=/);
+});
+
+test('al mirar setiembre no se lee lo de diciembre: cada cosa va como estaba esa semana, y la que no se contaba dice «sin datos»', () => {
+  const calor = { unidad: '°C de mínima', serie: [['2026-12-13', 20], ['2026-12-20', 21], ['2026-12-27', 23]], usuales: [['2026-12-13', 16], ['2026-12-20', 17]], hoy: { valor: 23, fecha: '2026-12-27' }, normal: { valor: 18 } };
+  const vias = { unidad: 'cortes', serie: [['2026-12-20', 4], ['2026-12-21', 5], ['2026-12-31', 22]], normal: { valor: 2 } };
+  assert.match(alLado(calor, '2026-12-20'), /N: 21\u00a0°C, semana al 20 dic; lo usual, 17\u00a0°C$/);
+  assert.match(alLado(vias, '2026-12-20'), /N: 4, al 20 dic$/); // ni el 5 del lunes siguiente, ni lo usual, que es de ahora
+  assert.match(alLado(vias, '2026-12-13'), /N: sin datos$/);
+  assert.match(alLado({ ...vias, serie: [['2026-12-13', 3], ['2026-12-31', 22]] }, '2026-12-20'), /sin datos$/); // el domingo anterior es otra semana
+  assert.match(alLado(vias), /N: 22, al 31 dic; lo usual, 2$/);
 });
 
 test('en el mapa, un triángulo por provincia con corte; una que el mapa no conoce no lo rompe', () => {
