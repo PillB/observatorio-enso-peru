@@ -136,16 +136,23 @@ def test_de_donde_viene_y_que_tiene_cortado():
     assert otra["origenes"][0]["desvio"] == "cortado"
 
 
+EN_LA_SIERRA = _corte("PE-3S", "0301", (-72.9, -13.6))
+
+
+def _con_restringidos(cortes, medias):
+    return c.arma("cebolla", HOY, _semanas(_0401=75.0, _0402=20.0), _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), cortes, medias)["origenes"]
+
+
 def test_el_paso_restringido_va_aparte_de_los_cortes():
-    """De 0401, un tramo en la ruta usual y uno en la segunda; el de otra provincia no toca a nadie. Con la segunda cortada ya no importa que tenga otro a medias."""
-    de, total, rutas = _semanas(_0401=75.0, _0402=20.0), _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS)
-    sierra = _corte("PE-3S", "0301", (-72.9, -13.6))
-    medias = [_corte(), sierra, _corte(lugar="0403")]
-    uno, dos, otros = c.arma("cebolla", HOY, de, total, rutas, [], medias)["origenes"]
+    """De 0401, un tramo en la ruta usual y uno en la segunda; el de otra provincia no toca a nadie."""
+    uno, dos, otros = _con_restringidos([], [_corte(), EN_LA_SIERRA, _corte(lugar="0403")])
     assert uno["cortes"] == [] and [x["lugar"] for x in uno["restringida"]] == ["0402"] and uno["restringida"][0].keys() == {"via", "lugar", "km", "desde", "que", "entre"}
     assert (uno["desvio"], uno["desvioRestringido"]) == ("abierto", 1) and len(dos["restringida"]) == 1
     assert "desvioRestringido" not in dos and "restringida" not in otros
-    cortado = c.arma("cebolla", HOY, de, total, rutas, [sierra], [sierra])["origenes"][0]
+
+
+def test_con_la_segunda_ruta_cortada_ya_no_importa_que_tenga_otro_tramo_a_medias():
+    cortado = _con_restringidos([EN_LA_SIERRA], [EN_LA_SIERRA])[0]
     assert cortado["desvio"] == "cortado" and "restringida" not in cortado and "desvioRestringido" not in cortado
 
 
