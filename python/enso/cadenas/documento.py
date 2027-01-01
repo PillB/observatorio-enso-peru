@@ -158,6 +158,12 @@ def reciente(indice: dict[date, float], de_la_variedad: dict[date, float], varie
     return {"fecha": dia.isoformat(), "valor": round(ahora, 2), "variedad": variedad, "indice": round(serie, 2), "antes": {"fecha": antes.isoformat(), "valor": round(costaba, 2)}}
 
 
+def _de_ese_dia(de_la_variedad: dict[date, float], dia: date, m: Medida, lleva: Lleva) -> Optional[dict]:
+    """Lo usual de esa variedad en la época de ese día. Lo de la semana anterior no sirve al lado de su precio: el limón estaba en lo usual el 27 y el 30 no."""
+    usual_ = usual(semanas(de_la_variedad, m.serie, m.minimo), lunes(dia), m, lleva)
+    return usual_ and {**usual_, "valor": round(usual_["valor"], m.decimales)}
+
+
 def sueltos(por_dia: dict[date, float], cerrado: date, corte: date) -> list[dict]:
     """Los días que siguen a la última semana entera, cada uno con lo que trajo ese mismo día en las cinco semanas anteriores: un lunes no se compara con
     un domingo, ni dos días con una semana."""
@@ -261,7 +267,9 @@ def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[d
     for clave, alimento in ALIMENTOS.items():
         indice, (variedad, nombre) = leidas[f"{m.serie}.{de_la_semana[clave]}"], variedades[clave]
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": reciente(indice, leidas[f"{m.serie}.{variedad}"], nombre, corte)})
+        ultimo = reciente(indice, suya := leidas[f"{m.serie}.{variedad}"], nombre, corte)
+        ultimo["normal"] = _de_ese_dia(suya, date.fromisoformat(ultimo["fecha"]), m, lleva)
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
@@ -306,7 +314,8 @@ def _lo_ultimo(nodo: dict) -> tuple[str, float]:
 
 
 def contrasta(doc: dict) -> dict:
-    """Lo que ya pasó después de hacerse cada pronóstico, al lado: lo que se salió del rango no se esconde, y ese pronóstico ya no se publica."""
+    """Lo que ya pasó después de hacerse cada pronóstico, al lado. ``dentro`` habla del rango que se dibuja, el de 8 de cada 10. Salirse de ese pasa 2 de cada 10 veces
+    y no desmiente nada; salirse del de 9 de cada 10 (``dentro90``), sí, y ese pronóstico ya no se publica."""
     nodos = {n["id"]: n for n in doc["nodos"]}
 
     def uno(p: dict) -> dict:
@@ -314,8 +323,8 @@ def contrasta(doc: dict) -> dict:
         if fecha <= p["corte"]:
             return p
         s = next((x for x in p["semanas"] if x["fecha"] >= fecha), p["semanas"][-1])
-        sale = {**p, "paso": {"fecha": fecha, "valor": valor, "dentro": s["p05"] <= valor <= s["p95"]}}
-        return sale if sale["paso"]["dentro"] else {**sale, "publicable": False, "motivo": f"lo que pasó el {fecha} se salió de su rango; el próximo lo toma en cuenta"}
+        sale = {**p, "paso": {"fecha": fecha, "valor": valor, "dentro": s["p10"] <= valor <= s["p90"], "dentro90": s["p05"] <= valor <= s["p95"]}}
+        return sale if sale["paso"]["dentro90"] else {**sale, "publicable": False, "motivo": f"lo que pasó el {fecha} se salió de su rango; el próximo lo toma en cuenta"}
     return {**doc, "pronosticos": [uno(p) for p in doc["pronosticos"]]}
 
 
@@ -357,10 +366,26 @@ def _con_cierres(doc: dict) -> dict:
     return {**doc, "caminos": caminos}
 
 
+def _ahora(origen: dict) -> dict[str, float]:
+    """provincia → qué parte puso de lo que llegó en las últimas cuatro semanas, en %."""
+    def suma(serie: list) -> float:
+        return sum(v or 0 for v in serie[-origenes.VENTANAS[0]:])
+    todo = sum(suma(x["serie"]) for x in origen["departamentos"]) + suma(origen["sinLugar"])
+    return {x["lugar"]: round(100 * suma(x["serie"]) / todo, 1) for x in origen["provincias"]} if todo else {}
+
+
+def _con_ahora(doc: dict) -> dict:
+    """Arequipa suele mandar 4 de cada 100 kilos de papa, y cubriendo lo que falta manda 13: con lo usual solo, su vía cortada parecería no importar."""
+    pesan = {o["nodo"]: _ahora(o) for o in doc["origenes"]}
+    def uno(o: dict, ahora: dict[str, float]) -> dict:
+        return {**o, "ahora": ahora[o["lugar"]]} if o["lugar"] in ahora else o
+    return {**doc, "caminos": [{**x, "origenes": [uno(o, pesan.get(x["nodo"], {})) for o in x["origenes"]]} for x in doc["caminos"]]}
+
+
 def con_partes(doc: dict, carpeta: Path) -> dict:
     for ruta in sorted(carpeta.glob("*.json")):
         doc = une(doc, json.loads(ruta.read_text(encoding="utf-8")), ruta.name)
-    return contrasta(_con_cierres(doc))
+    return contrasta(_con_ahora(_con_cierres(doc)))
 
 
 def revisa(ruta: Path) -> str:

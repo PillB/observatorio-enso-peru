@@ -62,10 +62,12 @@ function portada(doc) {
 /** ``reciente`` es el último día suelto, que puede ir después de la última semana entera. Es de una variedad con nombre, y trae al lado el índice que se pronostica. */
 const esDia = (x) => num(x?.valor) && esFecha(x.fecha);
 const esPrecio = (x) => esDia(x) && x.valor > 0;
-const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && r.fecha >= semana && r.indice > 0 && Boolean(r.variedad);
+const conNormal = (r) => !r.normal || (r.normal.valor > 0 && Boolean(r.normal.como));
+/** La semana termina en domingo y ese día no hay precio: el último puede ser de dentro de ella, y no de antes. */
+const esReciente = (r, semana) => esPrecio(r) && esPrecio(r.antes) && r.antes.fecha < r.fecha && dias(r.fecha, semana) < 7 && r.indice > 0 && Boolean(r.variedad) && conNormal(r);
 /** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
 function lectura(n) {
-  exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo o de qué variedad`);
+  exige(!n.reciente || esReciente(n.reciente, n.hoy?.fecha), 'K2', `el último día de «${n.id}» es anterior a su semana, o no dice cuánto, cuándo, de qué variedad o cómo se calculó lo usual`);
   exige(n.hoy && (n.hoy.valor === null ? Boolean(n.hoy.motivo) : num(n.hoy.valor) && esFecha(n.hoy.fecha)), 'K2', `«${n.id}» no trae su valor con fecha, ni dice por qué falta`);
   exige(!n.normal || (num(n.normal.valor) && n.normal.como), 'K2', `lo usual de «${n.id}» no dice cómo se calculó`);
 }
@@ -229,8 +231,9 @@ function yaPaso(p, doc) {
   if (fecha <= p.corte) return;
   const s = p.semanas.find((x) => x.fecha >= fecha) ?? p.semanas.at(-1);
   exige(p.paso?.fecha === fecha && p.paso.valor === valor, 'K7', `${donde} es del ${p.corte} y calla lo que pasó el ${fecha}`);
-  exige(p.paso.dentro === (valor >= s.p05 && valor <= s.p95), 'K7', `${donde} no dice bien si lo que pasó quedó dentro de su rango`);
-  exige(p.paso.dentro || !p.publicable, 'K7', `${donde} ya se salió de su rango y se da por publicable`);
+  // ``dentro`` habla del rango que se dibuja; salirse del de 90 es lo que lo desmiente.
+  exige(p.paso.dentro === dentro(valor, [s.p10, s.p90]) && p.paso.dentro90 === dentro(valor, [s.p05, s.p95]), 'K7', `${donde} no dice bien si lo que pasó quedó dentro de su rango`);
+  exige(p.paso.dentro90 || !p.publicable, 'K7', `${donde} ya se salió de su rango y se da por publicable`);
 }
 
 const curva = (c, n) => ['li95', 'valor', 'ls95'].every((k) => Array.isArray(c[k]) && c[k].length === n) && c.valor.every((v, i) => ordenados([c.li95[i], v, c.ls95[i]]));
@@ -293,6 +296,7 @@ function camino(x, doc) {
   exige(Math.abs(l.reduce((s, o) => s + o.parte, 0) - 100) <= 0.05 * l.length + 0.051, 'K11', `${donde} no suman 100`);
   l.forEach((o) => exige([...(o.cortes ?? []), ...(o.restringida ?? [])].every((c) => esCorte(c) && c.desde <= x.fecha), 'K11', `${donde}: un corte en el de «${o.nombre}» vino sin vía, provincia, motivo o fecha`));
   exige(l.every((o) => o.desvioRestringido === undefined || (o.desvio === 'abierto' && Number.isInteger(o.desvioRestringido) && o.desvioRestringido > 0)), 'K11', `${donde}: dice cuántos pasos a medias tiene la otra ruta, y no hay otra ruta o no es una cuenta`);
+  exige(l.every((o) => o.ahora === undefined || (o.lugar !== OTROS && num(o.ahora) && dentro(o.ahora, [0, 100]))), 'K11', `${donde}: dice cuánto pesa ahora un origen, y no es una parte de cien o no es de un lugar`);
   l.forEach((o) => exige(separados(o.cortes ?? []) && separados(o.restringida ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
   exige(l.every((o) => o.lugar !== OTROS || !(o.cortes?.length || o.restringida?.length)), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
@@ -300,7 +304,7 @@ function camino(x, doc) {
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
  *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
 const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
-const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.visitas?.variedad, n.fuente?.institucion];
+const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
