@@ -21,7 +21,7 @@ const MAX_HORAS_SITIO = 36;
 const MARGEN = 36e5;
 /** Avisos que no se arreglan solos con la corrida siguiente. */
 const PIDEN = ['den-pais-salta', 'den-salto', 'den-borrado', 'den-doble', 'den-cambio-grande', 'den-anio-sin-cerrar', 'den-peor-que-el-mapa', 'den-fuera-de-rango',
-  'den-modelo-viejo', 'den-sin-codigo'];
+  'den-modelo-viejo', 'den-proyeccion-fuera', 'den-proyeccion-vieja', 'den-sin-codigo'];
 
 /** El resumen de la rama; null si no existe o está dañado. Otro error no es eso: se deja pasar y la corrida falla. */
 async function publicado(github, context) {
