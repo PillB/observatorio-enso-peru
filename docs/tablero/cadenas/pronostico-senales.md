@@ -86,12 +86,17 @@ Lo que salió en 2022 y 2023, en %, cuánto menos falla con la señal:
 | Señal | `lineal` | `arboles` |
 |---|---|---|
 | El mayorista de Lima | **+2,6** [1,5 a 4,0] | **+4,9** [3,1 a 7,2] |
-| Lluvia | −1,0 [−1,7 a −0,3] | −0,4 [−2,5 a 1,5] |
+| Lluvia, la versión rápida | −2,1 [−3,5 a −1,0] | −0,6 [−2,6 a 1,3] |
 | Cierres en el camino a Lima | −2,2 [−4,3 a −0,3] | −0,5 [−3,3 a 1,8] |
 | Diésel | +0,5 [−2,8 a 4,2] | +0,9 [−3,8 a 6,1] |
+| `testigo` | +12,7 [8,5 a 16,4] | +13,0 [10,3 a 15,3] |
+| `testigo-fino` | +9,5 [7,0 a 11,7] | +8,8 [6,2 a 11,2] |
 
-El mayorista ayuda, y en el examen de 2024 a 2026 también: 4,4 % [2,1 a 6,7]. De las otras tres no se dice nada hasta que corran los testigos. La lluvia de esta tabla es
-la versión final del satélite: se corre de nuevo con la rápida, y vale lo que salga.
+* **El mayorista ayuda,** y en el examen de 2024 a 2026 también: 4,4 % [2,1 a 6,7].
+* **Las otras tres no se ven.** Si ayudan, es menos de 1,3 % la lluvia, 1,8 los cierres y 6,1 el diésel. Del diésel casi no se puede decir nada.
+* **Los testigos salieron mucho más fuertes de lo que se buscaba:** 13 y 9 %, no 4 y 2. El ruido se puso con 2021, cuando los modelos tenían dos años de historia, y en 2022 y 2023 aprenden mejor a usar la señal. Así que la prueba **ve una ayuda de
+  9 %, y no está demostrado que vea una de 4.** Lo que vale es el borde del intervalo de cada señal, que no depende del testigo.
+* Con la versión final del satélite la lluvia daba −1,0 y −0,4. Cambia la cifra y no lo que se dice.
 
 ## Qué espero, escrito antes
 
