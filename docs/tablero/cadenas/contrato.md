@@ -24,27 +24,30 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
 | `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba. `paso` es lo que ya ocurrió después de hacerse, y si quedó dentro del rango que se dibuja, el de 8 de cada 10 (`dentro`), y del de 9 de cada 10 (`dentro90`). Salirse del primero pasa 2 de cada 10 veces; salirse del segundo lo desmiente |
 | `limites` | Cuánto aguanta cada cultivo: el límite, en qué etapa, de qué estudio sale, en qué provincias se pasa (`lugares`, con el promedio de las últimas cuatro semanas enteras, hasta el domingo `hasta`; `serie` y `usuales` dicen lo mismo en cada domingo de `semanas26`, y el último es el de hoy) y, solo para la papa de la costa, en qué mes se vería en la cosecha (`cosechas`; `desde` y `hasta` son el primer y el último día de las semanas que entran en su temperatura, no los de hoy). Puede faltar. `cuenta` dice si hay campos en esa etapa: pasar el límite fuera de ella no daña nada. La temperatura es una estimación ([cultivos.md](cultivos.md)) |
-| `limites[].casos` | Lo que todavía puede cambiar, con tres calores: el de siempre, el que trae el mar que espera el ENFEN, y un grado más. Solo en los seis límites donde se midió si el mar ayuda a acertar, y solo con la firma de quien valida (`firma`). Ver «Los tres casos», abajo. Puede faltar |
+| `limites[].casos` | Lo que todavía puede cambiar, con tres calores: el de un año usual, el de 1998 y el de 1983. Solo con la firma de quien valida (`firma`). Ver [los tres casos](#los-tres-casos). Puede faltar |
 | `avisos` | El precio al por mayor de uno de los cinco saltó: en dos días de mercado seguidos costó 1,5 veces lo usual o más. Casi siempre viene vacía. `frase` cuenta qué pasó otras veces **con otras 31 verduras** y se imprime tal cual; `despues` y `cualquiera` son las dos cifras de cada 10, la de después de un alza y la de una semana cualquiera. `salto` y `ahora` dicen cuántas veces lo usual costaba el primer día y cuesta hoy, del índice: no hay soles, porque nadie paga un índice. Vale hasta `hasta`, una semana desde el segundo día. Puede faltar ([`alzas.py`](../../../python/enso/cadenas/alzas.py)) |
 | `repeticiones` | Algo que pasó varias veces igual, año por año, y cómo va este. Hoy, una: la lluvia de Sullana y el limón de setiembre. `anos` son los que pasaron la raya (`umbral`, en mm de enero a abril), elegidos por la cuenta. `lluvia` va por mes, de noviembre del año anterior a diciembre, y `semanas`, sumando desde enero; `cosecha` y `usual`, por mes, en miles de toneladas; `secos` es lo más que llevaba un año seco en cada semana. En `ahora`, un mes en `null` no ha empezado o le falta una semana: no es un cero. `ahora.apuesta` va si este año pasó la raya, y dice cómo salió lo que se escribió antes, también si falló. Puede faltar ([`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)) |
 | `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más, y si sale de un efecto medido aquí o de un estudio |
 
 ### Los tres casos
 
-`limites[].casos` dice qué pasaría con lo que **todavía no se decide**. Las cosechas que ya pasaron su etapa no están aquí: su cifra está en `cosechas`.
+`limites[].casos` dice qué pasaría con lo que **todavía no se decide**, si las noches que faltan fueran como las usuales, como las de 1998 o como las de 1983. Las cosechas que ya pasaron su etapa no están aquí: su
+cifra está en `cosechas`.
 
 | Campo | Qué es |
 |---|---|
-| `nombres` | Siempre `["usual", "espera", "unoMas"]`, y en ese orden van las tres cifras de cada `da` |
-| `unGradoSobre` | `"espera"`: el grado más se suma al calor del segundo caso, no al usual |
-| `fuente`, `vence` | El informe del ENFEN. `fecha` es hasta qué día miró, no cuándo salió. A los 45 días sin uno nuevo la clave desaparece |
-| `hasta` | El último mes que ese informe mira |
-| `cosechas` | Solo la papa de la costa: por lugar y mes de siembra, con las semanas que entran (`desde`, `hasta`), qué parte de lo que se siembra al año en su región va en ese mes (`parte`), y en `da`, los grados, cuánto pasan el límite y cuánto se pierde contra un año normal. Si unas semanas ya pasaron, pesan igual en los tres |
-| `meses` | Los otros cinco límites, que no tienen cifra de pérdida: los grados de cada mes que no ha empezado y en los que hay cultivo en esa etapa, y en `pasa`, en cuáles se pasa el límite en cada caso |
+| `nombres` | `"usual"` y los dos años, y en ese orden van las tres cifras de cada `da` |
+| `fuente` | De quién es la temperatura de esos dos años |
+| `ahora` | Cuántos °C sobre lo usual van las últimas cuatro semanas (`desde`, `hasta`), y cuántos iban esas mismas semanas en torno al verano de 1998 y al de 1983 (`entonces`: de agosto a diciembre son las del año anterior). Por lugar, en `da`. Es para que nadie tome 1983 por lo peor que puede pasar. Puede faltar |
+| `cosechas` | Solo la papa de la costa: por lugar y mes de siembra, las semanas que entran (`desde`, `hasta`), qué parte de lo que se siembra al año en su región va en ese mes (`parte`), y en `da`, los grados, cuánto pasan el límite y cuánto se pierde contra un año normal. Si unas semanas ya pasaron, pesan igual en los tres |
+| `juntas` | Todas las `cosechas` de un lugar como una sola. Cada una pesa su `parte`; la `parte` de aquí es la suma |
+| `meses` | Los demás límites, que no tienen cifra de pérdida: los grados de cada uno de los doce meses que no han empezado, si hay cultivo en esa etapa, y en `pasa`, en cuáles se pasa el límite en cada caso |
 
-- **El rango (`menos`, `mas`) es solo el del estudio:** de 4 a 13 % por grado. No incluye que el mar salga distinto de lo que el ENFEN espera. Por eso el segundo caso se dice «si el mar queda como se espera», nunca «se va a perder».
+- **No son un pronóstico.** La página no dice cuál de los tres es más probable, ni que 1983 sea lo peor que puede pasar.
+- **El rango (`menos`, `mas`) es solo el del estudio:** de 4 a 13 % por grado.
+- **«Un grado más»** no es un caso: se dice con `pierde`.
 - **`alMenos: true`** quiere decir que el calor pasa lo más alto que se probó, 21,7 °C. `pct` se queda en la pérdida de ese tope y se imprime «más de».
-- **`null` en `espera` y `unoMas`:** en ese lugar, saber cómo está el mar no ayudó a acertar el calor. Solo se dice lo usual.
+- **Lo usual de aquí es de esos mismos días**, y el de `lugares` y `cosechas` es del mes. Pueden diferir hasta 0,35 °C.
 - **Sin `firma` no sale.** Está en `cultivos-casos.json` y la pone quien valida, no quien lo hizo.
 
 ## Qué se sabe de cada vínculo
@@ -83,7 +86,7 @@ que falta no se dibuja.
 | K10 | Lugares que no suman lo que llegó, más de 10 % sin lugar, una provincia sin su departamento, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
 | K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, un mismo cierre contado varias veces, o un corte colgado de «otros», que junta caminos distintos. Una vuelta (`viaje`) donde no hay que darla, con un diésel de hace más de dos semanas, cuyas partes no dan el total, o cuyos céntimos no son esos porcentajes |
 | K12 | Un texto para la pantalla que habla del trabajo: qué falta medir, qué está en prueba, qué se cree o qué falta aprobar. Eso va en `motivo` y en [lecturas.md](lecturas.md) |
-| K13 | Un límite sin estudio, sin unidad o sin etapa; un lugar cuyo «pasa», «en el límite» o «dentro» no es lo que dicen sus grados, o que dice contar sin campos en esa etapa (o al revés); unas semanas de atrás que no son 26 domingos seguidos hasta hoy; una temperatura de hace más de dos semanas; cuánto se pierde donde eso no se sostuvo, o sin decir hasta dónde se probó; y una cosecha repetida, de otro año, de un lugar que no está en la lista, cuya pérdida no sale de sus grados o cuyos días no son semanas ya pasadas entre la siembra y la cosecha. De los tres casos: sin firma, sin el informe del ENFEN con su fecha, o vencidos; una cosecha ya decidida o que el informe no alcanza a mirar; una pérdida que no sale de sus grados; un grado más que no es un grado; «lo usual» que no es lo usual; un mes que ya empezó; y un mes en que se pasa el límite, o no, contra lo que dicen sus grados |
+| K13 | Un límite sin estudio, sin unidad o sin etapa; un lugar cuyo «pasa», «en el límite» o «dentro» no es lo que dicen sus grados, o que dice contar sin campos en esa etapa (o al revés); unas semanas de atrás que no son 26 domingos seguidos hasta hoy; una temperatura de hace más de dos semanas; cuánto se pierde donde eso no se sostuvo, o sin decir hasta dónde se probó; y una cosecha repetida, de otro año, de un lugar que no está en la lista, cuya pérdida no sale de sus grados o cuyos días no son semanas ya pasadas entre la siembra y la cosecha. De los tres casos: sin firma, sin decir de quién es la temperatura, o con un año que no ha terminado; una cosecha ya decidida, o de dentro de más de un año; una pérdida que no sale de sus grados; «lo usual» que no es lo usual; las cosechas juntas de un lugar que no salen de las suyas; un mes que ya empezó; y un mes en que se pasa el límite, o no, contra lo que dicen sus grados |
 | K14 | Un aviso de alza que nombra al alimento que saltó, que no dice de cuántas otras verduras habla o qué pasa en una semana cualquiera, sin firma, pasada su semana, o de un alza que el precio de la página no muestra |
 | K15 | Años que no pasaron la raya o que la frase no nombra, menos de cuatro, lluvia de un mes que no ha empezado, meses y semanas que no suman lo mismo, o un año que pasó la raya y calla cómo salió lo escrito antes. Su frase sigue además K5 |
 

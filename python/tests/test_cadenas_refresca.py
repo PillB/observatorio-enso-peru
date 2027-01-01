@@ -1,7 +1,6 @@
 """Lo que toca la red en cada ronda, con respuestas de mentira: qué causa se le pone a cada falla, qué se le pasa a cada lector y cuándo la ronda se da por perdida."""
 from __future__ import annotations
 
-import json
 import subprocess
 from datetime import date
 from pathlib import Path
@@ -123,25 +122,9 @@ def test_el_diesel_sigue_de_la_parte_de_ayer_y_la_primera_vez_empieza_sola(rama,
 def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monkeypatch):
     monkeypatch.setattr(t, "_cuenta", lambda archivos: len(archivos))
     monkeypatch.setattr(t.cadenas_hoy, "_entrega", lambda de: f"entrega de {de}")
-    ipc, limon, enfen, vias, diesel = t.otras(httpx.Client(), rama, HOY)
-    assert (ipc.id, limon.id, enfen.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "enfen-nino12", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
+    ipc, limon, vias, diesel = t.otras(httpx.Client(), rama, HOY)
+    assert (ipc.id, limon.id, vias.id, diesel.id) == ("bcrp-ipc", "bcrp-limon", "vias", "diesel") and (vias.marca(), diesel.marca()) == ("entrega de data-vias-mtc 4", "entrega de data-combustibles 4")
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
-
-
-def test_lo_que_espera_el_enfen_se_suma_a_los_informes_de_antes(tmp_path):
-    """El sitio solo muestra el último. Si cada uno borrara al anterior, nunca se sabría cuánto acierta."""
-    informe = json.loads((Path(__file__).parent / "fixtures/reports/enfen-publicado-20261222.json").read_text("utf-8"))["informe"]
-    pedidos, dia = [], {"dataTo": "2027-01-12"}
-
-    def responde(pedido):
-        pedidos.append((str(pedido.url), pedido.headers["User-Agent"]))
-        return httpx.Response(200, json={"official": {"enfen": {"informe": {**informe, **dia}}}})
-    fuente = t._enfen(httpx.Client(transport=httpx.MockTransport(responde)), tmp_path)
-    assert fuente.marca() == "2027-01-12" and pedidos == [("https://enso-peru.pages.dev/data/dashboard.json", t.UA)], "sin ese nombre Cloudflare responde 403"
-    ronda.guarda(tmp_path, fuente.id, fuente.lee()["filas"])
-    dia["dataTo"] = "2027-01-28"
-    assert fuente.marca() == fuente.hasta(fuente.lee()) == "2027-01-28"
-    assert {"2026-12-11", "2027-01-12", "2027-01-28"} <= {d.publicado for d in fuente.lee()["filas"].values()}
 
 
 def test_si_cambia_el_programa_que_calcula_una_parte_se_calcula_otra_vez(tmp_path):
