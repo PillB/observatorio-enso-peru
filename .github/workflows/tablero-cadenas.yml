@@ -1,0 +1,44 @@
+# «Cómo se conecta» (docs/tablero/cadenas/): solo las pruebas, con las bibliotecas que el sitio no instala.
+#
+# No calcula ni publica nada todavía. Las cifras son de prueba: nada aquí sale a internet a buscar datos.
+name: tablero-cadenas
+
+on:
+  pull_request:
+    paths:
+      - 'python/enso/cadenas/**'
+      - 'python/tools/cadenas_*.py'
+      - 'python/tests/test_cadenas_*.py'
+      - 'python/tests/js/cadenas-*.mjs'
+      - 'python/requirements-cadenas.txt'
+      - 'public/assets/js/tablero/cadenas/**'
+      - '.github/workflows/tablero-cadenas.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablero-cadenas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Cuatro pruebas a la vez, cada una abriendo un hilo por núcleo, se estorban: 160 segundos contra 3.
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-cadenas.txt -r python/requirements-dev.txt
+      # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
+      - run: python -c "import numpy, scipy, statsforecast, numcodecs"
+      - working-directory: python
+        run: python -m pytest -q -rs -n 4 --dist worksteal --durations=10 tests/test_cadenas_*.py

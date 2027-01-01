@@ -10,7 +10,7 @@ from functools import lru_cache, partial
 
 import numpy as np
 
-from .pronostico_bases import BASES, Modelo, Pregunta, en_log, ultimo_dato
+from .pronostico_bases import BASES, Modelo, Pregunta, historia_de, ultimo_dato
 from .pronostico_panel import DatosNoSirven, Vista
 
 
@@ -43,7 +43,7 @@ def _de_biblioteca(cual: str, vista: Vista, p: Pregunta) -> np.ndarray:
     anchos = sorted({round(abs(2 * t - 1) * 100) for t in p.niveles} - {0})
     salen = []
     for objetivo in p.objetivos:
-        y = en_log(vista.de(*objetivo))
+        y = historia_de(vista, *objetivo).y
         atraso = len(y) - 1 - ultimo_dato(y)
         r = _automatico(cual).forecast(sin_huecos(y), h=max(p.horizontes) + atraso, level=anchos)
         salen.append([_cuantiles(r, h + atraso - 1, p.niveles) for h in p.horizontes])

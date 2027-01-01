@@ -17,11 +17,17 @@ np = pytest.importorskip("numpy")
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_bases as bases  # noqa: E402
 from enso.cadenas import pronostico_notas as notas  # noqa: E402
+from enso.cadenas import pronostico_rango as rango  # noqa: E402
 from enso.cadenas.pronostico_panel import SELLADO, ULTIMO_LIBRE, DatosNoSirven, Tabla, Uso, lee, lunes_entre  # noqa: E402
 
 PAPA, LIMON = ("precio-mayor.papa", "lima-mayor"), ("precio-mayor.limon", "lima-mayor")
 PREGUNTA = bases.Pregunta((PAPA, LIMON))
 UN_DIA = timedelta(days=1)
+ORIGENES = banco.origenes(banco.DESDE)
+
+
+def _registro(carpeta) -> banco.Registro:
+    return banco.Registro(carpeta / "intentos.csv", "prueba", "Q1", "ninguno")
 
 
 def _al_azar(semilla: int = 3, hasta: date = date(2024, 3, 1), salta_cada: int = 1) -> list[tuple]:
@@ -110,7 +116,7 @@ def test_para_elegir_no_se_lee_ni_se_pronostica_el_examen():
     t = Tabla(filas)
     assert ULTIMO_LIBRE == date(2023, 12, 25) and SELLADO == date(2024, 1, 22)
     assert date.fromordinal(int(t.dia.max())) == SELLADO - UN_DIA
-    assert banco.origenes()[-1] == ULTIMO_LIBRE and len(banco.origenes()) == 104
+    assert banco.origenes(banco.DESDE)[-1] == ULTIMO_LIBRE and len(banco.origenes(banco.DESDE)) == 104
     t.vista(ULTIMO_LIBRE)
     with pytest.raises(DatosNoSirven, match="examen sellado"):
         t.vista(date(2024, 1, 1))
@@ -161,6 +167,16 @@ def test_si_la_fuente_se_atrasa_una_semana_el_rango_es_el_de_una_semana_mas():
     assert np.allclose(atrasada[:3], al_dia[1:])
 
 
+def test_una_semana_sin_toneladas_no_detiene_las_que_siguen_y_un_precio_en_cero_si():
+    lunes = [date(2021, 1, 4) + timedelta(weeks=n) for n in range(60)]
+    def tabla(serie):
+        return Tabla([f for n, x in enumerate(lunes) for f in _dias(x, [0 if n == 30 else 10 + n % 3] * 7, serie)])
+    ingreso = bases.Pregunta((("ingreso.papa", "lima-mayor"),))
+    assert np.isfinite(bases.BASES["ultimo"](tabla("ingreso.papa").vista(date(2022, 2, 28)), ingreso)).all()
+    with pytest.raises(DatosNoSirven, match="mayor que cero"):
+        bases.BASES["ultimo"](tabla(PAPA[0]).vista(date(2022, 2, 28)), bases.Pregunta((PAPA,)))
+
+
 # --- Las notas -------------------------------------------------------------------------------------------------------------
 
 def test_la_perdida_a_mano():
@@ -196,18 +212,18 @@ def test_si_las_semanas_vecinas_fallan_juntas_el_rango_de_la_ventaja_es_mas_anch
     assert (juntas.ls95 - juntas.li95) > 1.7 * (barajadas.ls95 - barajadas.li95)
 
 
-def test_a_una_serie_que_salta_al_azar_cada_lunes_nadie_le_gana_a_repetir_el_ultimo():
+def test_a_una_serie_que_salta_al_azar_cada_lunes_nadie_le_gana_a_repetir_el_ultimo(tmp_path):
     t = Tabla(_al_azar(salta_cada=7))
-    c = banco.repite(t, bases.BASES, banco.origenes(), PREGUNTA)
-    filas = banco.resultados(c, banco.pon_notas(c, t), list(bases.BASES))
+    c = banco.repite(t, bases.BASES, ORIGENES, PREGUNTA)
+    filas = banco.resultados(c, t, "ultimo", _registro(tmp_path))
     assert filas[0].modelo in ("ultimo", "ultimo-dia") and filas[0].perdida == pytest.approx(filas[1].perdida) and not c.fallas
     assert 0.70 <= filas[0].en80 <= 0.90
 
 
-def test_si_el_precio_cambia_cada_dia_el_ultimo_dia_le_gana_a_la_ultima_semana():
+def test_si_el_precio_cambia_cada_dia_el_ultimo_dia_le_gana_a_la_ultima_semana(tmp_path):
     t = Tabla(_al_azar())
-    c = banco.repite(t, bases.BASES, banco.origenes(), PREGUNTA)
-    filas = {f.modelo: f for f in banco.resultados(c, banco.pon_notas(c, t), ["ultimo"])}
+    c = banco.repite(t, bases.BASES, ORIGENES, PREGUNTA)
+    filas = {f.modelo: f for f in banco.resultados(c, t, "ultimo", _registro(tmp_path))}
     assert filas["ultimo-dia"].ventaja.li95 > 0
 
 
@@ -228,26 +244,78 @@ def _cruza(vista, p):
 
 
 def _menos_en_marzo(vista, p):
-    return _calla(vista, p) if vista.origen.month == 3 else bases.BASES["ultimo"](vista, p)
+    return _calla(vista, p) if vista.origen.month == 3 else np.sqrt(bases.BASES["ultimo"](vista, p))
 
 
-def test_un_modelo_que_falla_queda_anotado_y_solo_se_compara_donde_todos_respondieron():
+def _corrida_con_fallas():
     t = Tabla(_al_azar())
-    c = banco.repite(t, {"ultimo": bases.BASES["ultimo"], "a-veces": _menos_en_marzo}, banco.origenes(), PREGUNTA)
+    return t, banco.repite(t, {"ultimo": bases.BASES["ultimo"], "a-veces": _menos_en_marzo}, ORIGENES, PREGUNTA)
+
+
+def test_un_modelo_que_calla_lleva_el_pronostico_del_rival_y_no_le_quita_fechas_a_nadie(tmp_path):
+    t, c = _corrida_con_fallas()
     en_marzo = np.array([o.month == 3 for o in c.origenes])
     assert [(f.modelo, f.motivo) for f in c.fallas] == [("a-veces", "ValueError: falta la lluvia de Junín")] * int(en_marzo.sum())
-    perdida = banco.pon_notas(c, t).perdida[0]
-    assert np.isnan(perdida[en_marzo]).all() and np.isfinite(perdida[~en_marzo]).all()
+    solo = banco.pon_notas(banco.repite(t, {"ultimo": bases.BASES["ultimo"]}, ORIGENES, PREGUNTA), t).perdida[0]
+    rival, a_veces = banco.pon_notas(banco.suple(c, "ultimo"), t).perdida
+    assert np.array_equal(rival, solo, equal_nan=True)
+    assert np.array_equal(a_veces[en_marzo], rival[en_marzo], equal_nan=True) and not np.array_equal(a_veces, rival, equal_nan=True)
 
 
-def test_el_registro_suma_todos_los_modelos_tambien_el_que_fallo(tmp_path):
-    t, ruta = Tabla(_al_azar()), tmp_path / "intentos.csv"
-    c = banco.repite(t, {"ultimo": bases.BASES["ultimo"], "a-veces": _menos_en_marzo}, banco.origenes(), PREGUNTA)
-    filas = banco.resultados(c, banco.pon_notas(c, t), ["ultimo"])
-    for cambio in ("ninguno", "otro"):
-        banco.anota(ruta, filas, hoy=date(2026, 12, 31), quien="prueba", pregunta="Q1", cambio=cambio, cuantos=104)
-    escritas = [(x["modelo"], x["cambio"], x["vara"]) for x in csv.DictReader(open(ruta, encoding="utf-8"))]
-    assert sorted(escritas) == [("a-veces", "ninguno", "ultimo"), ("a-veces", "otro", "ultimo"), ("ultimo", "ninguno", "ultimo"), ("ultimo", "otro", "ultimo")]
+def test_sin_suplir_a_quien_callo_no_hay_notas_y_un_rival_que_calla_se_dice():
+    t, c = _corrida_con_fallas()
+    with pytest.raises(DatosNoSirven, match="suple"):
+        banco.pon_notas(c, t)
+    with pytest.raises(DatosNoSirven, match="tampoco respondió.*Junín"):
+        banco.suple(c, "a-veces")
+
+
+def test_ver_las_notas_las_deja_escritas_con_casos_y_fallas(tmp_path):
+    t, c = _corrida_con_fallas()
+    viejo = tmp_path / "intentos.csv"
+    viejo.write_text("fecha,quien,pregunta,modelo,cambio,origenes,perdida,vara\n2026-12-30,otro,Q1,ets,x,104,0.05,ultimo\n", encoding="utf-8")
+    for _ in range(2):
+        banco.resultados(banco.suple(c, "ultimo"), t, "ultimo", _registro(tmp_path))
+    escritas = [(x["quien"], x["modelo"], x["casos"], x["fallas"]) for x in csv.DictReader(open(viejo, encoding="utf-8"))]
+    callo = str(sum(o.month == 3 for o in ORIGENES))
+    assert escritas[0] == ("otro", "ets", "", "")
+    assert sorted(escritas[1:]) == [("prueba", "a-veces", "832", callo)] * 2 + [("prueba", "ultimo", "832", "0")] * 2  # 104 lunes · 2 alimentos · 4 semanas
+
+
+def test_no_se_juntan_corridas_de_otros_lunes():
+    t = Tabla(_al_azar())
+    una, otra = (banco.repite(t, {"ultimo": bases.BASES["ultimo"]}, x, PREGUNTA) for x in (ORIGENES[:3], ORIGENES[1:4]))
+    assert banco.une(una, una).cuantiles.shape[0] == 2
+    with pytest.raises(DatosNoSirven, match="no se puede comparar"):
+        banco.une(una, otra)
+
+
+# --- El ancho de los rangos ------------------------------------------------------------------------------------------------
+
+def _angosto(vista, p):
+    """La regla de siempre con el rango a la mitad."""
+    q = np.log(bases.BASES["ultimo"](vista, p))
+    return np.exp(q[..., 9:10] + (q - q[..., 9:10]) / 2)
+
+
+def test_un_rango_a_la_mitad_se_estira_hasta_casi_el_doble_y_la_mediana_no_se_mueve(tmp_path):
+    t = Tabla(_al_azar(salta_cada=7))
+    c = banco.repite(t, {"ultimo": bases.BASES["ultimo"], "angosto": _angosto}, banco.origenes(), PREGUNTA)
+    a = rango.con_ancho(c, t)
+    assert np.allclose(a.cuantiles[..., 9], c.cuantiles[..., 9]) and np.allclose(a.cuantiles[:, 0], c.cuantiles[:, 0], rtol=1e-12)  # al principio no hay errores que mirar
+    filas = {f.modelo: f for f in banco.resultados(banco.desde(banco.une(c, a)), t, "ultimo", _registro(tmp_path))}
+    # A la mitad contiene 48 de cada 100. Corregir tres cuartas partes, lo que pesa la media de los lunes, lo deja en 1,28 · 0,84 desviaciones: 72.
+    assert filas["angosto"].en80 < 0.55 and 0.67 < filas["angosto+ancho"].en80 < 0.77
+    estira = (np.log(a.cuantiles[1, -1, :, :, -1] / a.cuantiles[1, -1, :, :, 9]) / np.log(c.cuantiles[1, -1, :, :, -1] / c.cuantiles[1, -1, :, :, 9])).mean()
+    assert 1.5 < estira < 2.1  # 129 lunes resueltos corrigen 129 / 155 de lo que falta: 2 ** 0,83 = 1,78
+
+
+def test_el_ancho_no_usa_errores_que_ese_lunes_no_se_conocian():
+    lunes, azar, filas = date(2022, 9, 5), np.random.default_rng(1), _al_azar()
+    revueltas = [f if f[4] < lunes else (*f[:3], float(azar.lognormal(3, 2)), f[4]) for f in filas]
+    fechas = [o for o in banco.origenes() if o <= lunes]
+    a, b = (rango.con_ancho(banco.repite(Tabla(x), {"ultimo": bases.BASES["ultimo"]}, fechas, PREGUNTA), Tabla(x)).cuantiles[:, -1] for x in (filas, revueltas))
+    assert np.array_equal(a, b)
 
 
 def test_en_varios_procesos_sale_lo_mismo():
@@ -263,7 +331,7 @@ def test_unos_cuantiles_cruzados_no_se_acomodan():
 
 def test_el_detalle_basta_para_volver_a_sacar_la_nota(tmp_path):
     t = Tabla(_al_azar())
-    c = banco.repite(t, {"ultimo": bases.BASES["ultimo"]}, banco.origenes()[:3], PREGUNTA)
+    c = banco.repite(t, {"ultimo": bases.BASES["ultimo"]}, ORIGENES[:3], PREGUNTA)
     banco.guarda_detalle(tmp_path / "d.csv", c, t)
     filas = list(csv.DictReader(open(tmp_path / "d.csv", encoding="utf-8")))
     assert len(filas) == 3 * 2 * 4
@@ -301,3 +369,31 @@ def test_otras_columnas_no_se_adivinan(tmp_path):
     ruta.write_text("serie,lugar,fecha,valor\na,b,2022-01-03,1\n", encoding="utf-8")
     with pytest.raises(DatosNoSirven, match="se esperaban"):
         lee([ruta])
+
+
+# --- Un rango que se abre cuando el precio viene movido --------------------------------------------------------------------
+
+def test_la_agitacion_olvida_de_a_poco_y_solo_mira_atras():
+    """Cambios de 1, 1, 1, 1 y 3: la media que pesa 0,9 por semana es 1 y después (0,9·3,439 + 3) / (0,9·3,439 + 1)."""
+    y = np.array([0.0, 1, 2, 3, 4, 7])
+    assert np.isnan(bases.agitacion(y)[:4]).all(), "con tres cambios todavía no se sabe"
+    assert bases.agitacion(y)[4:] == pytest.approx([1.0, (0.9 * 3.439 + 3) / (0.9 * 3.439 + 1)])
+    assert bases.agitacion(y[:5])[4] == bases.agitacion(y)[4]
+    hueco = np.array([0.0, 1, 2, 3, 4, np.nan, 7, 8])
+    assert np.isfinite(bases.agitacion(hueco)[5:]).all(), "una semana sin dato no borra lo que ya se sabía"
+
+
+def test_con_las_ultimas_semanas_movidas_el_rango_es_mas_ancho_y_el_centro_el_mismo():
+    """La misma historia, tres años quieta; en una las diez últimas semanas saltan cinco veces más. El rango parejo casi no lo nota."""
+    azar = np.random.default_rng(5).normal(0, 0.02, 160)
+    movida = np.concatenate([azar[:150], azar[150:] * 5])
+
+    def rango(cambios, medida):
+        y = np.cumsum(cambios)
+        q = bases._con_errores(bases.Historia(y, y, y), 1, y, (0.1, 0.5, 0.9), True, medida)
+        assert q[1] == pytest.approx(y[-1])
+        return q[2] - q[0]
+
+    assert rango(azar, bases.agitacion) == pytest.approx(2 * 1.2816 * 0.02, rel=0.25), "en calma, el ancho es el de sus propios errores"
+    assert rango(movida, bases.agitacion) > 2.5 * rango(azar, bases.agitacion)
+    assert rango(movida, bases.pareja) < 1.3 * rango(azar, bases.pareja)
