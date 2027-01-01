@@ -541,7 +541,8 @@
 [data-subpestana=cadenas][data-ancha] .cas-entero { display: none; }
 [data-subpestana=cadenas] .cad-clave .cas-c-borde { background: var(--na); }
 /* Los dos años que se comparan, del mismo tamaño: en gris y chico, el que peor salió se leía al final. */
-[data-subpestana=cadenas] .cas-par { display: block; color: var(--fg); font-size: 1rem; }
+[data-subpestana=cadenas] :is(.cas-par, .cas-antes) { display: block; color: var(--fg); font-size: 1rem; }
+[data-subpestana=cadenas]:not([data-ancha]) :is(.cas-par, .cas-antes) { margin-top: 0.4rem; }
 [data-subpestana=cadenas] .cas-maquina { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .cas-hay { fill: var(--cas-hay); }
 [data-subpestana=cadenas] .cas-maquina .cas-hay { stroke: var(--bg-elev); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -788,3 +789,16 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
   [data-subpestana=cadenas] .bas-corre { animation: bas-corre 1.6s cubic-bezier(0.3, 0, 0.2, 1) both; }
 }
 @keyframes bas-corre { from { clip-path: inset(-20% 100% 0 0); } to { clip-path: inset(-20% 0 0 0); } }
+
+/* --- Cuando llega menos: el precio de las cuatro semanas siguientes --------------------------------------------------------- */
+[data-subpestana=cadenas] .cad-menos-llega { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.2rem; margin-top: 0.35rem; padding-top: 0.45rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
+[data-subpestana=cadenas] .cad-menos-llega h3 { width: 100%; font-size: inherit; font-weight: 700; }
+[data-subpestana=cadenas] .cad-menos-llega p { flex: 1 1 20rem; max-width: 46rem; margin: 0; }
+[data-subpestana=cadenas] .cad-menos-llega small { color: var(--fg-2); }
+[data-subpestana=cadenas] .men-dibujo { flex: none; max-width: 100%; height: auto; }
+[data-subpestana=cadenas] .men-dibujo text { font-size: 12px; fill: var(--fg-2); }
+[data-subpestana=cadenas] .men-dibujo .men-semana { text-anchor: middle; }
+[data-subpestana=cadenas] .cad-aviso .cad-protesta { display: block; margin-top: 0.3rem; }
+[data-subpestana=cadenas] .men-rango { fill: var(--cad-hay); opacity: 0.25; }
+[data-subpestana=cadenas] .men-base { fill: none; stroke: var(--cad-vidrio); stroke-width: 1; }
+[data-subpestana=cadenas] .men-precio { fill: none; stroke: var(--fg); stroke-width: 2; }

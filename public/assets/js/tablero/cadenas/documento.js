@@ -25,7 +25,7 @@ const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad,
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
 const todos = (doc, ...listas) => listas.flatMap((l) => doc[l] ?? []);
-const conFrase = (doc) => [...todos(doc, 'avisos', 'repeticiones').map((x) => x.frase), ...todos(doc, 'repeticiones').map((x) => x.precio?.frase), ...todos(doc, 'sustitutos', 'caras').flatMap((x) => Object.values(x.frases ?? {})),
+const conFrase = (doc) => [...todos(doc, 'avisos', 'repeticiones').map((x) => x.frase), ...todos(doc, 'repeticiones').flatMap((x) => [x.precio?.frase, x.ahora?.antes?.frase]), ...todos(doc, 'sustitutos', 'caras').flatMap((x) => Object.values(x.frases ?? {})),
   ...todos(doc, 'bloqueos').flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...todos(doc, 'menosLlega').flatMap((x) => [x.frase, x.vuelve?.frase])];
 const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...conFrase(doc), ...todos(doc, 'limites').flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));

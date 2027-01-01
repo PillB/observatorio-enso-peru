@@ -641,6 +641,15 @@ test('tres casos: lo que faltaría en Lima es de los meses de esas cosechas, va 
   noPasan(conIslay, [[null, [0, 0], [2, 8]]], mal);
 });
 
+test('tres casos: lo que mandaron la última vez es de esa temporada, cuadra con lo que entró y la frase lleva sus cifras', () => {
+  const abasto = { temporadas: [['2025-09'], ['2026-09']], pct: [20, 15.2], lugares: [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15.2] }], sinPerder: [], sinNombrar: [] };
+  const bueno = { meses: ['2026-09'], hasta: '2026-09-30', contra: [2022, 2024, 2025], estos: -40, demas: 29, todo: 2, porMes: [2], frase: 'Mandaron 40 % menos, y las demás, 29 % más.' };
+  const con = (x = {}) => conTres({ abasto, lima: { meses: ['2027-09'], da: [null, [1, 5], [2, 8]], paso: { ...bueno, ...x } } });
+  pasan(con, [{}, { hasta: '2026-09-12' }, { estos: 0, demas: 0, todo: 0, porMes: [0], frase: 'Mandaron lo mismo.' }]);
+  noPasan(con, [{ meses: ['2025-09'] }, { hasta: '2026-10-02' }, { hasta: undefined }, { contra: [2024, 2025] }, { contra: [2024, 2025, 2026] }, { contra: undefined }, { todo: 31 }, { todo: -42 }, { estos: -101 }, { demas: 29.3 }, { porMes: [] }, { porMes: [null] },
+    { frase: undefined }, { frase: 'Mandaron 40 % menos.' }, { frase: 'Mandaron 49 % menos, y las demás, 29 % más.' }], 'lo que faltaría en Lima');
+});
+
 test('las provincias frescas están lejos del límite y salen una sola vez', () => {
   const HUANCAYO = { lugar: '1201', nombre: 'Huancayo', valor: 8.1 }, mal = 'dice estar fresca', con = (x = {}) => papa({ frescas: [HUANCAYO], sinDecir: ['Huánuco'], ...x }), una = (x) => ({ frescas: [{ ...HUANCAYO, ...x }] });
   pasan(con, [{}, { frescas: [], sinDecir: [] }, una({ valor: 14 })]);
@@ -676,11 +685,16 @@ test('un precio que saltó: lo que pasó con otras verduras, al lado de un día 
 
 const LLUVIA = { 2008: [3, 13, 33, 227, 235, 31], 2012: [6, 5, 81, 290, 139, 64], 2017: [1, 4, 126, 217, 477, 32], 2023: [1, 4, 8, 35, 257, 219] };
 const anio = (ano, cambia = {}) => { const l = LLUVIA[ano], s = l[2] + l[3] + l[4] + l[5]; return { ano, lluvia: [...l, 5, 1, 0, 0, 0, 0, 1, 2], semanas: [l[2], l[2] + l[3], s], cosecha: Array(12).fill(20), usual: Array(12).fill(25), ...cambia }; };
-test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a todos y el que corre no se adelanta', () => {
+/** El limón de Sullana, con los cuatro años de lluvia y uno seco que corre. */
+const deLluvia = () => {
   const vacio = Array(12).fill(null), FRASE = 'Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.';
   const ahora = (cambia = {}) => ({ ano: 2026, lluvia: [5, 15, 40, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [40, 100, 170, 190], cosecha: vacio, usual: vacio, hasta: '2026-12-20', apuesta: null, ...cambia });
   const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
     secos: { anos: 16, semanas: [...Array(17).fill(200), 318] }, ahora: ahora(), fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe' }, ...cambia });
+  return { FRASE, ahora, limon };
+};
+test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a todos y el que corre no se adelanta', () => {
+  const { FRASE, ahora, limon } = deLluvia();
   const precio = (cambia = {}, ...mas) => ({ pide: 4, soles: '2026-11', frase: 'En 2012 y 2017 llovió y el limón costó 5.', fuente: { institucion: 'EMMSA', url: 'https://ejemplo.pe' }, anos: [[2012, 5], [2013, 3], [2017, 11], ...mas].map(([ano, soles]) => ({ ano, soles })), ...cambia });
   const pon = (...l) => (d) => { d.repeticiones = l; }, mojado = { lluvia: [5, 15, 140, 160, 170, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [140, 300, 470, 490] };
   const costo = (sale, cumple) => ({ pide: 4, sale, cumple }), salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
@@ -701,6 +715,14 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   for (const malo of [{ apuesta: { primera: null, segunda: null, precio: null } }, mojado, ...[{ primera: salio(-19, true) }, { segunda: undefined }, { precio: undefined }, { precio: costo(3.99, true) }, { precio: costo(4, false) }].map((x) => ({ ...mojado, apuesta: { primera: null, segunda: null, precio: null, ...x } }))]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
   for (const malo of [precio({}, [2026, 4]), precio({}, [2023, 3.9], [2026, 2]), precio({ frase: '' }), precio({ frase: 'El limón subió por la lluvia' }), precio({ soles: undefined }), precio({ fuente: { institucion: 'EMMSA' } }), precio({ anos: [] }), precio({}, [2011, 2])]) falla('K15', pon(limon({ precio: malo })), 'no separan');
   falla('K12', pon(limon({ precio: precio({ frase: 'Cifra provisional del limón.' }) })), 'habla del trabajo');
+});
+test('lo que llovió en noviembre y diciembre: la frase lleva sus cifras, este año la pasó y ningún año dibujado la desmiente', () => {
+  const { ahora, limon } = deLluvia(), pon = (x) => (d) => { d.repeticiones = [x]; };
+  const MM = 'Desde 2000, esos dos meses no habían pasado de 18 mm.', antes = (x = {}, nov = 5, dic = 15) => { const a = ahora({ antes: { desde: 2000, mayor: 16, frase: MM, ...x } }); a.lluvia = [nov, dic, ...a.lluvia.slice(2)]; return limon({ ahora: a }); };
+  for (const bien of [antes(), antes({ mayor: 18 }), antes({ frase: null, mayor: 900 }), antes({ desde: 2008, mayor: 11, frase: MM.replace('2000', '2008') })]) assert.doesNotThrow(con(pon(bien))); // noviembre y diciembre de 2007, con 16 mm, son de antes de «desde 2008»
+  const dice = (x) => ({ frase: MM.replace(...x) });
+  for (const malo of [antes({}, 5, 13), antes({ mayor: 19 }), antes({ mayor: 15 }), antes({ desde: 1998 }), antes(dice(['18', '15'])), antes(dice([' mm', ''])), antes({ frase: `${MM} Hubo 3.` }), antes(dice(['Desde', 'Por eso, desde']))]) falla('K15', pon(malo), 'antes de enero');
+  falla('K12', pon(antes(dice(['esos', 'aún falta medir esos']))), 'habla del trabajo');
 });
 
 test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ninguna', () => {

@@ -22,6 +22,14 @@ const susPrecios = ({ precio: p, anos, umbral, ahora }) => {
   const mojados = [...anos.map((a) => a.ano), ...(loMasQueSumo(ahora) >= umbral ? [ahora.ano] : [])];
   return /^\d{4}-\d{2}$/u.test(p.soles) && p.fuente?.institucion && enlaceWeb(p.fuente.url) && p.anos?.length > 0 && p.anos.every((x, i) => x.soles > 0 && (i === 0 || p.anos[i - 1].ano < x.ano) && mojados.includes(x.ano) === (x.soles >= p.pide));
 };
+/** «Desde 1998, esos dos meses no habían pasado de 30 mm»: lo desmentiría cualquier año de los dibujados que sí, y este tiene que haber pasado. Sin la frase no hay nada que mirar. */
+const NUMEROS = /\d+/gu, dosMeses = (a) => a.lluvia[0] + a.lluvia[1];
+const esLaRaya = ({ desde, mayor, frase }, [ano, mm]) => ano === desde && mayor <= mm && frase.endsWith(` ${mm} mm.`) && !CAUSA.test(frase);
+function loDeAntes({ ahora, anos }) {
+  if (!ahora.antes?.frase) return true;
+  const numeros = (ahora.antes.frase.match(NUMEROS) ?? []).map(Number), [ano, mm] = numeros;
+  return esLaRaya(ahora.antes, numeros) && dosMeses(ahora) > mm && anos.every((a) => a.ano <= ano || dosMeses(a) <= ahora.antes.mayor);
+}
 const conFirmaYFuentes = (r) => firmado(r) && r.alimento && r.nombre && [r.fuenteLluvia, r.fuenteCosecha].every((f) => f?.institucion && enlaceWeb(f.url));
 const pasoLaRaya = (a, r) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && loMasQueSumo(a) >= r.umbral;
 const sonSusAnos = (r) => r.anos?.length >= EPISODIOS.asociacion && r.anos.every((a, i) => pasoLaRaya(a, r) && (i === 0 || r.anos[i - 1].ano < a.ano));
@@ -34,6 +42,7 @@ export function repeticion(r, doc) {
   exige(losNombra(r), 'K15', `${donde}: la frase no nombra los mismos años que se dibujan`);
   exige(sonSecos(r), 'K15', `${donde}: lo más que llovió en un año seco pasa la raya, o no va sumando`);
   exige(esDeAhora(r.ahora, r, hoy), 'K15', `${donde}: el año que corre no trae sus meses, o dice lluvia de un día que no ha llegado`);
+  exige(loDeAntes(r), 'K15', `${donde}: lo que llovió antes de enero no es lo que dice su frase, o un año dibujado la desmiente`);
   exige(!r.precio || (susPrecios(r) && r.precio.frase && !CAUSA.test(r.precio.frase)), 'K15', `${donde}: los precios no separan los años de lluvia de los demás, no dicen de qué mes son los soles, o su frase cuenta una causa`);
   exige(conApuesta(r.ahora, r.umbral), 'K15', `${donde}: este año pasó la raya y no dice cómo salió lo que se escribió antes, o no la pasó y lo dice`);
 }

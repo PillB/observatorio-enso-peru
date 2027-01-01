@@ -28,6 +28,7 @@ import { elQueMas, prepara as preparaViaje } from './viaje-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
 import { aQuieto, momento as visita, MUEVE as MUEVE_VISITA, pagina as paginaDelPuesto, QUIETO as HOY_EN_EL_PUESTO } from './puesto.js';
 import { prepara as preparaPuesto } from './puesto-modelo.js';
+import { cuandoMenos } from './menos.js';
 import { elegido as enSuLugar, pagina as paginaDeLosSustitutos } from './sustitutos.js';
 import { prepara as preparaSustitutos } from './sustitutos-modelo.js';
 import { alCuadro, alTocar as alTocarPaseo, aQuieto as paseoQuieto, pagina as paginaDeTodo, QUIETO as PASEO_EN_HOY } from './todo.js';
@@ -161,8 +162,10 @@ const alAlza = (e, a) => (e.i === ultima(a) && suAlza(e, a) ? html`<button type=
 /** El aviso de las vías, si pesan: el de hoy o, con el reporte vencido, lo último que dijo. */
 function suAviso(e, a) {
   const x = a.cortes ?? a.vencidos;
-  return x?.parte >= GRAVE && e.paso < 0 ? avisoDe(a, sinNoticia(corteDe(a, ultima(a), e.n)), alViaje(e, a)) : '';
+  return x?.parte >= GRAVE && e.paso < 0 ? avisoDe(a, sinNoticia(corteDe(a, ultima(a), e.n)), { mas: alViaje(e, a), bloqueos: e.bloqueos }) : '';
 }
+/** Lo que suele pasar cuando llega menos. Solo mirando hoy: al volver atrás, «sigue corto» sería el de otra semana. */
+const siLlegaMenos = (e, a) => (e.i === ultima(a) ? cuandoMenos(e.menos, a.id, [4, 1].map((n) => corteDe(a, ultima(a), n).cambio)) : '');
 const enPapel = (hoy = diaLima(Date.now())) => `${fechaCorta(hoy)} de ${hoy.slice(0, 4)}`;
 /** Un pedazo de la página que solo va si hay con qué. */
 const siEs = (hay, dibuja) => (hay ? dibuja() : '');
@@ -222,7 +225,7 @@ export function pagina(e) {
     <div class="cad-maquina${siEs(a.vencidos, () => ' cad-vencida')}"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i], alAlza(e, a))}</div></div>
     <p class="cad-clave" data-desde="1">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}${siEs(c.cortes, () => clave(x))}<span class="cad-toque" data-desde="2">Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
-    ${e.i === ultima(a) ? mientras(a.enlaces, null, calorEnLaChacra(e, diaLima(Date.now()))) : mientras(a.enlaces, semanas[e.i])}</section>
+    ${e.i === ultima(a) ? mientras(a.enlaces, null, calorEnLaChacra(e, diaLima(Date.now()))) : mientras(a.enlaces, semanas[e.i])}${siLlegaMenos(e, a)}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${siEs(!salto(a.precio), () => sueltos(a.nodo))}${siEs(x, () => losCortes(x, a.vias))}
     <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es hasta donde se aparta de lo usual en épocas tranquilas: 8 de cada 10 semanas quedan ahí dentro. El precio es el de la última semana que se mira.${siEs(a.pronostico, () => ` ${rango()}`)}</p>${porSemanas(mirado(a, e), a)}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>${papel(a)}`;
@@ -427,7 +430,7 @@ const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].i
 function lasOtras(doc, son, ahora) {
   const diesel = doc.nodos.find((n) => n.id === 'diesel'), campo = { chacra: preparaChacra(doc, son), lluvia: preparaLluvia(doc, son) };
   return {
-    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc),
+    ...campo, todo: preparaTodo(doc, son, campo, { ahora }), proximos: preparaProximos(doc, son), viaje: preparaViaje(son, diesel), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)), alzas: doc.avisos, bloqueos: doc.bloqueos ?? [], menos: doc.menosLlega ?? null, sustitutos: preparaSustitutos(doc), basico: preparaBasico(doc),
     fuentes: { diesel: diesel?.fuente, vias: son[0]?.vias, puesto: doc.nodos.find((n) => n.id.startsWith('consumo-'))?.fuente },
   };
 }

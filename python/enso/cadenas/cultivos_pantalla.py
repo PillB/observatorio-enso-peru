@@ -101,6 +101,8 @@ def _regla(x: Mapping[str, str], r: lim.Regla) -> dict:
 
 #: En ``en_el_peru``, dónde va lo que dice la última cosecha del MIDAGRI.
 RINDE = "{rinde}"
+#: Un año en que la regla ya esperaba perder esto, en %, no sirve para saber qué pasa en los otros.
+CALUROSO = -5.0
 
 
 def _esperaba(x: Leido, r: lim.Regla) -> dict[int, float]:
@@ -132,12 +134,17 @@ def _cosechas(x: Leido, r: lim.Regla, hasta: date, nombres: Mapping[str, str]) -
     return [_cosecha(c, nombres[c.lugar]) for c in lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(f"{hasta:%Y-%m}", -MESES_ATRAS))]
 
 
-def _con_abasto(carpeta: Path, tres: dict, alimento: str, corte: date) -> dict:
-    """Con ``abasto``, qué parte de lo que llega a Lima sale de esos lugares en los meses de esas cosechas."""
+def _con_abasto(carpeta: Path, tres: dict, x: Leido, r: lim.Regla, corte: date) -> dict:
+    """Con ``abasto``, qué parte de lo que llega a Lima sale de esos lugares en los meses de esas cosechas, y lo que de verdad mandaron la última vez."""
     if not (tres.get("cosechas") and (carpeta / abasto.ORIGEN).exists()):
         return tres
-    dice = abasto.arma(abasto.lee(carpeta, alimento), tres["cosechas"], corte)
-    return {**tres, "lima": dice.pop("lima"), "abasto": dice} if dice else tres
+    dias = abasto.por_dia(carpeta, r.alimento)
+    dice = abasto.arma(abasto.por_mes(dias), tres["cosechas"], corte)
+    if not dice:
+        return tres
+    calurosos = {a for a, v in _esperaba(x, r).items() if v <= CALUROSO}
+    paso = abasto.paso(dias, r.alimento, [y["lugar"] for y in dice["lugares"]], dice["temporadas"][-1], calurosos)
+    return {**tres, "lima": {**dice.pop("lima"), **({"paso": paso} if paso else {})}, "abasto": dice}
 
 
 def _frescas(x: Leido, r: lim.Regla, ultimo: date, candidatas: Mapping[str, list[fres.Candidata]], nombres: Mapping[str, str]) -> dict:
@@ -185,5 +192,5 @@ def arma_con_los_que_hay(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) ->
         regla = _con_rinde(carpeta, x, r, _regla(texto, r))
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
         tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
-        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **_frescas(x, r, ultimo, candidatas, nombres), **({"casos": _con_abasto(carpeta, tres, r.alimento, corte)} if tres else {})})
+        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **_frescas(x, r, ultimo, candidatas, nombres), **({"casos": _con_abasto(carpeta, tres, x, r, corte)} if tres else {})})
     return salen, [nombres[lugar] for lugar in callan]
