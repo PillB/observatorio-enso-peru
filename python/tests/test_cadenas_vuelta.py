@@ -29,7 +29,7 @@ def test_un_documento_sin_esta_parte_sale_igual():
 
 
 #: La huella del texto que revisó la validación, sin el renglón de la firma. Sin firma, no hay huella.
-FIRMADO = None
+FIRMADO = "9d2ff49c4639b2f7277ff2e369e4db8b04caacb48b49be545d4ee69448cac320"
 
 
 def _huella(x):
