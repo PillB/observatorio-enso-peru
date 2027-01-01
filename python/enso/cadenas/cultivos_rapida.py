@@ -144,9 +144,10 @@ def main(argv: list[str]) -> int:
     import httpx
 
     from enso.fetch import UA
+    from enso.red_publica import only_public
 
     carpeta = Path(argv[0])
-    with httpx.Client(timeout=180, headers={"User-Agent": UA}, follow_redirects=True) as cliente:
+    with only_public(httpx.Client(timeout=180, headers={"User-Agent": UA}, follow_redirects=True)) as cliente:
         def pide(que: str, **opciones) -> bytes:
             r = cliente.get(SERVIR + que, params=opciones)
             r.raise_for_status()

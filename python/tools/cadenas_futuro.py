@@ -27,6 +27,7 @@ import httpx
 
 from enso.cadenas import datos_riego, pronostico_canasta_sello, pronostico_sello, refresco, ronda
 from enso.cadenas.refresco import Clave, Dato, Filas
+from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Fuente
 
 from . import cadenas_refresca
@@ -171,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--fechas", type=lambda x: [*map(D, x.split(","))], required=True, help="AAAA-MM-DD, separadas por comas")
     p.add_argument("--sella", action="store_true", help="firma y sella cada semana de verdad")
     a = p.parse_args(argv)
-    with httpx.Client(transport=httpx.MockTransport(_sin_red)) as cliente:
+    with httpx.Client(transport=httpx.MockTransport(_sin_red), headers={"User-Agent": UA}) as cliente:
         mal = corre(a.rama, a.sale, a.fechas, lambda rama, hoy: cadenas_refresca.piezas(cliente, rama, hoy), a.sella)
     return 1 if any(mal.values()) else 0
 

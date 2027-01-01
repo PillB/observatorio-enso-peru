@@ -322,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--rama", type=Path, required=True, help="la carpeta con la rama data-cadenas")
     a, ahora = p.parse_args(argv), datetime.now(UTC)
-    with httpx.Client(timeout=180, follow_redirects=True, verify=ssl_context()) as cliente:
+    with httpx.Client(timeout=180, headers={"User-Agent": UA}, follow_redirects=True, verify=ssl_context()) as cliente:
         hoy = ahora.astimezone(LIMA).date()
         estado = ronda.corre(a.rama, piezas(cliente, a.rama, hoy), ahora)
         print(otro_piscot(cliente, hoy), flush=True)

@@ -248,11 +248,12 @@ def main(argv: list[str], hoy: Optional[date] = None) -> int:
 
     from enso.cadenas.cultivos import LUGARES
     from enso.fetch import UA
+    from enso.red_publica import only_public
 
     carpeta, hoy = Path(argv[0]), hoy or date.today()
     (guarda := carpeta / "piscot").mkdir(parents=True, exist_ok=True)
     distritos = [Distrito(d["ubigeo"], d["lat"], d["lon"]) for d in json.loads(LUGARES.read_text("utf-8"))["districts"] if d.get("lat")]
-    with httpx.Client(timeout=180, headers={"User-Agent": UA}, follow_redirects=True) as cliente:
+    with only_public(httpx.Client(timeout=180, headers={"User-Agent": UA}, follow_redirects=True)) as cliente:
         edicion = ultima(de_la_red(cliente))
         rutas = {k: baja(a, guarda, _trozos(cliente)) for k, a in edicion.archivos.items()}
         textos = anuarios(cliente.get, guarda, hoy)

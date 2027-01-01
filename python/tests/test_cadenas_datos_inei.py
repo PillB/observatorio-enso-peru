@@ -10,11 +10,13 @@ from pathlib import Path
 import httpx
 import pytest
 
-from enso.cadenas import datos_inei as d
-from enso.cadenas import datos_ultimos, documento
-from enso.cadenas.refresco import FuenteCambio
-from enso.tablero.alimentos_refresco import Falla
-from tools import cadenas_refresca as t
+pytest.importorskip("numpy")
+
+from enso.cadenas import datos_inei as d  # noqa: E402
+from enso.cadenas import datos_ultimos, documento  # noqa: E402
+from enso.cadenas.refresco import FuenteCambio  # noqa: E402
+from enso.tablero.alimentos_refresco import Falla  # noqa: E402
+from tools import cadenas_refresca as t  # noqa: E402
 
 DE = Path(__file__).parent / "fixtures" / "cadenas"
 LEIDO = json.loads((DE / "inei-informes.json").read_text(encoding="utf-8"))

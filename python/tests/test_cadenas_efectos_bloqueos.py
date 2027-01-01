@@ -5,8 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from enso.cadenas import efectos_bloqueos as b
-from enso.cadenas.efectos_ciudad import EnElCaso
+import pytest
+
+pytest.importorskip("numpy")
+
+from enso.cadenas import efectos_bloqueos as b  # noqa: E402
+from enso.cadenas.efectos_ciudad import EnElCaso  # noqa: E402
 
 HALLADO = {"cifra": [0.318, -0.306, 0.942, -0.645, 1.282], "episodios": 23}
 
