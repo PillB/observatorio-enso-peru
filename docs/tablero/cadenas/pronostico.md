@@ -70,9 +70,22 @@ decide nada. Si uno va al examen, va elegido por estudios ajenos y solo cuenta e
 
 ## Los rangos
 
-Cada modelo da sus cuantiles, y **siempre** se estiran o se encogen con sus propios errores anteriores, por horizonte, con los cinco alimentos juntos y sin
-mirar adelante. La corrección es suave y crece con los lunes ya resueltos. No se prende solo cuando el rango se ve mal: con 26 errores, uno perfecto se ve mal
-casi la mitad de las veces. Las dos versiones, cruda y corregida, quedan en el registro (`pronostico_rango.py`).
+Un rango de 80 % tiene que contener entre 75 y 85 de cada 100 precios. El primer intento no lo logró: `ultimo-dia` contuvo 73,0 sin corregir y 73,1 corregido con
+todos sus errores anteriores por igual. El motivo que vio la validación es que el tamaño de los movimientos cambia con los años: el limón se movía 11 % por semana en
+2021 y 25 % en 2023.
+
+**Tres formas de corregirlo, escritas el 31 de diciembre de 2026 antes de correr ninguna.** Se eligen con 2022 y 2023 y no se prueba una cuarta:
+
+| Forma | Qué hace | Lo que queda fijo |
+|---|---|---|
+| `reciente` | Mide cada error anterior en veces lo que ese alimento se movía entonces, y lo estira a lo que se mueve hoy. Junta los cinco alimentos ([Barone-Adesi y otros, 1999](https://doi.org/10.1002/%28SICI%291096-9934%28199908%2919%3A5%3C583%3A%3AAID-FUT5%3E3.0.CO%3B2-S), para carteras) | Lo de hace 13 semanas pesa la mitad |
+| `+corrige` | Cada lunes se ensancha si falló de más y se angosta si falló de menos, por horizonte ([Gibbs y Candès, 2021](https://arxiv.org/abs/2106.00170)) | Paso de 0,10 sobre el logaritmo del ancho, hacia 20 de cada 100 afuera |
+| `reciente+corrige` | Las dos: la primera pone el ancho y la segunda lo que le falte | Lo mismo |
+
+**Cómo se elige:** la de menos pérdida entre las que cumplan, con los cinco juntos, 75 a 85 en el rango de 80 %, 43 a 57 en el de 50 y 85 a 95 en el de 90, y de 70 a
+90 por alimento. Si ninguna cumple, no se publica y se dice. Un modelo con el rango corregido se compara con el rival corregido igual.
+
+Las toneladas no lo necesitan: `arima` sin corregir contuvo 80.
 
 ## Qué espero, escrito antes
 
