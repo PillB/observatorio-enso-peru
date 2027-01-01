@@ -2,7 +2,7 @@
 
 Archivo generado por `python -m tools.build_registry`: no se edita a mano. Las causas son las de `python/enso/causas.py`.
 
-Medición más reciente: 2026-12-31. De 233 direcciones del registro, 203 responden fuera del Perú o se leen como lector de feeds, 20 solo responden en el Perú y 10 fallan por otra causa.
+Medición más reciente: 2026-12-31. De 234 direcciones del registro, 203 responden fuera del Perú o se leen como lector de feeds, 20 solo responden en el Perú y 11 fallan por otra causa.
 
 ## Solo responden en el Perú
 
@@ -36,6 +36,7 @@ Medición más reciente: 2026-12-31. De 233 direcciones del registro, 203 respon
 | [Prensa Chalaca](https://prensachalaca.com/feed/) | no respondió bien y falta saber por qué | corrida de GitHub, n8n | 2026-12-31 desde GitHub | la próxima medición: medirla desde el Perú |
 | [Emergencias en las vías nacionales: lugar, kilómetro y estado del paso](https://wsgcv.proviasnac.gob.pe/emergenciavial/EmergenciaVial/GetEmergenciaList?fecha=&idDepartamento=&idZonal=&idCondicionTransito=&idEvento=&idTipoAdministracion=1_2_4_5_6) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
 | [Eventos en las vías: lugar y estado](https://wssaecoe.mtc.gob.pe/api/ObtenerVialesMapa) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
+| [Recursos de salud por establecimiento, 2026: consultorios, camas y personal](http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026) | no respondió bien y falta saber por qué | corrida de GitHub, n8n | nunca, desde que se mide | la próxima medición: medirla desde los dos lugares |
 | [Wayback Machine: índice de notas de 1997-98](https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json) | su servidor falló o no terminó de responder | recolector del Perú | 2026-12-31 desde el Perú | nadie por ahora: esperar la siguiente corrida; si sigue así tres días, revisar la fuente |
 | [Catálogo de la BNP](https://www.bnp.gob.pe/colecciones/catalogo/) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |
 | [INDECI: compendios estadísticos e informes de emergencia desde 2003](https://portal.indeci.gob.pe/direccion-politicas-y-planes/compendios-estadisticos/edicion-multimedia-de-compendios-estadisticos/2003-2/) | no respondió bien y falta saber por qué | recolector del Perú | nunca, desde que se mide | la próxima medición: medirla desde el Perú |

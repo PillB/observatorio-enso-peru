@@ -806,7 +806,8 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
 @pytest.mark.browser
 def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
     """Las quince filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
-    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
+    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte. Solo los alimentos no se nombran:
+    no dan color a la tarjeta y tienen su propia ventana."""
     page, _ = abre(_lleno())
     vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
     for tema in page.locator("[data-tema]").evaluate_all("l => l.map(e => e.dataset.tema)"):
@@ -819,7 +820,7 @@ def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle
                 sin_nombrar.append(titulo)
         page.locator("#detalle [data-cerrar]").click()
     assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "lagunas", "medicinas", "enfermedades"})
-    assert sin_nombrar == []
+    assert sin_nombrar == ["Alimentos"]
 
 
 @pytest.mark.browser
