@@ -19,6 +19,7 @@ import numpy as np
 from . import efectos_cortes as cortes
 from . import efectos_enlaces as precios
 from . import efectos_lluvia as campo
+from . import efectos_lluvia_larga as larga
 from . import efectos_ruta as ruta
 from .efectos import Encargo, Hallazgo, examina
 from .efectos_azar import Azar, Listo, prepara, sortea
@@ -47,8 +48,13 @@ def _lima(que: str) -> Pregunta:
     return Pregunta(lambda d, h: campo.lima(d, que)[0], lambda d, h, s, n: campo.causas_lima(d, s, n), lambda d, h, z: campo.encargo_lima(d, que, z), campo.NOMBRE)
 
 
+#: Lo que llega, de 2013 a 2025, con el promedio de los dos satélites.
+_LLUEVE = larga.PREGUNTAS[campo.NOMBRE].corte
+_LLEGA = Pregunta(lambda d, h: larga.panel(d, "junto", larga.expuesto(d, _LLUEVE)), lambda d, h, s, n: larga.causas(d, _LLUEVE.fuentes, s, n),
+                  lambda d, h, z: larga.encargo(d, "junto", campo.NOMBRE, z), campo.NOMBRE)
+
 PREGUNTAS = {
-    "alzas": _precio(False), "bajas": _precio(True), "toneladas": _lima("toneladas"), "precio": _lima("precio"),
+    "alzas": _precio(False), "bajas": _precio(True), "toneladas": _LLEGA, "precio": _lima("precio"),
     "ruta": Pregunta(lambda d, h: ruta.panel(d)[0], lambda d, h, s, n: ruta.causas(d, s, n), lambda d, h, z: ruta.encargo_ruta(d, z), campo.NOMBRE),
     "cortes": Pregunta(lambda d, h: cortes.panel_cortes(d)[0], lambda d, h, s, n: cortes.causas(d, s, n), lambda d, h, z: cortes.encargo_cortes(d, z), campo.NOMBRE),
 }

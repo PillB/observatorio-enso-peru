@@ -23,6 +23,10 @@ const seFirmo = ({ cambio, acierto }) => cambio.p90 - cambio.p10 <= acierto.anch
 /** Lo que ya cambió, si viene: una cuenta de las cuatro semanas que terminan el día antes de que empiece el pronóstico. El que calla porque le faltan precios no la trae. */
 const lasQueTerminaron = ({ desde, hasta }, lunes) => esFecha(desde) && esFecha(hasta) && dias(desde, hasta) === CUATRO && dias(hasta, lunes) === 1;
 const yaPaso = ({ yaCambio: y, cambio, desde }) => y === undefined || (Boolean(cambio) && Object.keys(y ?? {}).join() === YA.join() && lasQueTerminaron(y, desde) && num(y.pct) && y.usual?.length === 2 && ordenados(y.usual));
+function publicado(b, donde) {
+  exige(paso(b) && firmado(b), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(seFirmo(b), 'K17', `${donde} se da por publicable con un rango más ancho que los que se probaron, o todo de baja`);
+}
 export function basico(b, doc) {
   const donde = `lo básico de «${b.departamento}»`, hoy = enLima(doc.generado);
   const sobran = Object.keys(b).filter((k) => !CAMPOS.includes(k));
@@ -32,8 +36,7 @@ export function basico(b, doc) {
   exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K17', `${donde} no dice si se puede publicar, o por qué no`);
   exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K17', `${donde} trae sus rangos en desorden o incompletos`);
   exige(yaPaso(b), 'K17', `${donde} dice cuánto cambió ya sin las cuatro semanas que terminaron, sin lo usual o sin tener precios de ahora`);
-  exige(!b.publicable || (paso(b) && firmado(b)), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
-  exige(!b.publicable || seFirmo(b), 'K17', `${donde} se da por publicable con un rango más ancho que los que se probaron, o todo de baja`);
+  if (b.publicable) publicado(b, donde);
 }
 
 /** La frase firmada por quien valida, solo de uno publicable. */

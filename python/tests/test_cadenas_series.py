@@ -54,4 +54,5 @@ def test_el_reparto_no_mira_las_semanas_de_despues():
 def test_cada_grupo_tiene_su_regla_y_una_semana_vacia_no_es_cero():
     assert regla_de("ingreso.papa").junta is ingreso and regla_de("precio-mayor.papa.papa-blanca").junta is precio
     assert regla_de("lluvia.total").junta is media
+    assert regla_de("emmsa-ingreso.papa") == regla_de("ingreso.papa") and regla_de("emmsa-precio.papa.blanca") == regla_de("precio-mayor.papa")
     assert np.isnan(media(np.full((1, 7), SIN))).all() and np.isnan(ingreso(np.full((1, 7), SIN))).all()

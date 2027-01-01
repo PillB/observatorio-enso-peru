@@ -47,6 +47,13 @@ jobs:
         working-directory: python
         timeout-minutes: 30
         run: python -m tools.cadenas_refresca --rama "$RUNNER_TEMP/cadenas"
+      # El operador del mercado pisa sus precios viejos: lo que no se anota el día en que sale se pierde. No alimenta la pantalla y, si falla, la ronda sigue.
+      - name: Note the market operator's price before it is overwritten
+        if: ${{ !cancelled() && steps.ronda.outcome != 'skipped' }}
+        continue-on-error: true
+        working-directory: python
+        timeout-minutes: 5
+        run: python -m tools.cadenas_emmsa_diario --archivo "$RUNNER_TEMP/cadenas/emmsa-leido.csv"
       # También si algo falló: el estado dice qué y desde cuándo. Fuera de main hace todo y no guarda.
       - name: Save it for the page
         if: ${{ !cancelled() && steps.ronda.outcome != 'skipped' && github.ref == 'refs/heads/main' }}

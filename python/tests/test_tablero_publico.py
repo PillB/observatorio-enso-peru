@@ -341,8 +341,8 @@ def test_la_vista_del_viaje_cumple_la_misma_vara(abre):
     assert "63 % más en diésel: por el camino largo" in lee()
     assert page.locator("button[data-llave=diesel]").get_attribute("aria-pressed") == "false"
     page.evaluate("location.hash = '#/publico/cadenas'")
-    page.get_by_role("button", name="De dónde llega", pressed=True).wait_for()
-    page.get_by_role("button", name="En el camino").click()
+    page.get_by_role("button", name="Todo el camino", pressed=True).wait_for()
+    page.get_by_role("button", name="En el camino", exact=True).click()
     assert "un camión de Arequipa a Lima" in lee() and "#/publico/cadenas/cebolla/viaje" in page.url  # nadie escogió alimento: el que más pesa
 
 
@@ -381,7 +381,7 @@ def rama_con_suele(route):
 
 @pytest.mark.browser
 def test_todo_el_camino_abre_la_ruta(abre):
-    """La pantalla que abre: los cinco tubos, las semanas y a dónde lleva cada estación. Su dirección es la de la subpestaña, sin nada más."""
+    """La pantalla que abre: los cinco tubos y las semanas."""
     assert revisa(abre, "cadenas", ids=None, rama=rama_con_suele) == []
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
     page.locator(".tod-filas").wait_for()
@@ -392,9 +392,18 @@ def test_todo_el_camino_abre_la_ruta(abre):
     assert "Semana al" in page.locator(".cad-semana").inner_text()
     page.locator("[data-pico]").last.click()
     assert barra.input_value() == page.locator("[data-pico]").last.get_attribute("data-pico")  # la perilla sigue al botón aunque ya la hayan arrastrado
-    page.locator('[data-estacion="papa:mayor"]').click()
+
+
+@pytest.mark.browser
+def test_cada_estacion_de_todo_el_camino_lleva_a_su_detalle(abre):
+    """Su dirección es la de la subpestaña, sin nada más."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator('[data-estacion="papa:puesto"]').click()
     page.locator(".pue-panel, .cad-panel").first.wait_for()
     assert page.evaluate("location.hash") == "#/publico/cadenas/papa/puesto"
+    page.get_by_role("button", name="Todo el camino").click()
+    page.locator('[data-estacion="papa:mayor"]').click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa"  # el precio al por mayor está en «De dónde llega»
     page.get_by_role("button", name="Todo el camino").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas"
     page.locator('[data-estacion="limon:llego"]').click()
@@ -402,18 +411,62 @@ def test_todo_el_camino_abre_la_ruta(abre):
 
 
 @pytest.mark.browser
+def test_todo_el_camino_no_corta_ninguna_frase(abre):
+    """«viene de provincias que tuvieron calor…» salió cortada, y la prueba de las frases no lo ve."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => x.scrollWidth > Math.max(x.clientWidth, x.offsetWidth)).map((x) => x.textContent)") == []
+
+
+@pytest.mark.browser
+def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
+    """El Tablero pone con mayúscula lo que empieza un renglón, y salía «18 % menos Que lo usual»."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => getComputedStyle(x, '::first-letter').textTransform !== 'none').map((x) => x.textContent)") == []
+
+
+def rama_con_sustitutos(route):
+    """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
+    d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))
+    hasta = date.fromisoformat(d["datosHasta"])
+    x.update(desde=(hasta - timedelta(days=27)).isoformat(), hasta=d["datosHasta"])
+    for c in x["comidas"]:
+        c["ultimo"]["fecha"] = d["datosHasta"]
+    route.fulfill(status=200, content_type="application/json", body=json.dumps({**d, "sustitutos": [x]}))
+
+
+@pytest.mark.browser
+def test_en_lugar_de_la_papa_se_abre_desde_de_donde_llega(abre):
+    assert revisa(abre, "cadenas/papa/sustitutos", ids=None, rama=rama_con_sustitutos) == []
+    page, _, _ = abre("#/publico/cadenas/papa", ids=None, rama=rama_con_sustitutos)
+    page.get_by_role("button", name="En lugar de la papa").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/papa/sustitutos"
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["cerca de la tercera parte", "no alcanzan"]
+    assert page.get_by_role("button", name="De dónde llega").get_attribute("aria-pressed") == "true"
+    page.get_by_role("button", name="Limón").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"  # de ese no hay, y no queda la dirección de una vista que no existe
+    assert page.get_by_role("button", name="En lugar de").count() == 0
+
+
+@pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
-    """Los tres calores de lo que se siembra: se abre desde «En la chacra», se pasa de uno a otro, y otro alimento se abre en la misma vista."""
-    assert revisa(abre, "cadenas/papa/proximos", ids=None, rama=rama_con_casos) == []
-    assert revisa(abre, "cadenas/tomate/proximos", ids=None, rama=rama_con_casos) == []
+    vistas = [f"cadenas/{x}/proximos" for x in ("papa", "tomate")]
+    assert {v: m for v in vistas if (m := revisa(abre, v, ids=None, rama=rama_con_casos))} == {}
+
+
+@pytest.mark.browser
+def test_los_proximos_meses_de_la_papa_van_con_los_dos_anos_y_ninguno_marcado(abre):
+    """Los otros alimentos van con un calor a la vez, y se abren en la misma vista."""
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
     assert "como cada año con noches como las de 1998, y de 8 a 26 % menos con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
-    assert "Con noches como las de 1983" in page.locator(".cad-segunda").inner_text()
+    assert page.locator("[data-caso]").count() == 0
+    assert [x.split("\n")[0] for x in page.locator(".cas-anos p").all_inner_texts()][1:] == ["Con noches como las de 1998", "Con noches como las de 1983"]
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
-    page.get_by_role("button", name="Como en 1998").click()
-    assert "Con noches como las de 1998" in page.locator(".cad-segunda").inner_text()
     page.get_by_role("button", name="Tomate").click()
+    page.get_by_role("button", name="Como en 1998").click()
+    assert "Con calor como el de 1998" in page.locator(".cad-segunda").inner_text()
     assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
     assert page.locator(".cas-calendario tbody tr").count() == 9
     assert page.evaluate("location.hash") == "#/publico/cadenas/tomate/proximos"

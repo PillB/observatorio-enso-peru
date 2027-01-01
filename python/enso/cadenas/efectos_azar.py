@@ -8,11 +8,12 @@ De ahí sale también **el efecto más chico que se podría ver**, sin mirar el 
 
 from __future__ import annotations
 
+from types import MappingProxyType
 from typing import Iterator, Mapping, NamedTuple, Sequence
 
 import numpy as np
 
-from .efectos_lp import Panel, Tramo, columnas_causa, columnas_resultado, parte, por_semana, resultado_de, resumenes
+from .efectos_lp import Panel, Tramo, columnas_causa, columnas_resultado, junta, parte, por_semana, resultado_de, resumenes
 
 SEMANAS_CAMPANIA = 52
 NIVEL, PODER = 0.05, 0.80
@@ -79,14 +80,15 @@ def prepara(p: Panel, ts: Mapping[int, Tramo], rezagos: Sequence[int] = ()) -> L
     return Listo(p, ts, y, {h: columnas_resultado(p.resultado, t, rezagos) for h, t in ts.items()})
 
 
-def con_causa(a: Listo, causa: np.ndarray) -> dict[str, tuple[float, float]]:
-    """Todas las medidas, con otra causa puesta en el mismo panel."""
+def con_causa(a: Listo, causa: np.ndarray, mas: Mapping[str, Mapping[int, float]] = MappingProxyType({})) -> dict[str, tuple[float, float]]:
+    """Todas las medidas, con otra causa puesta en el mismo panel. ``mas``: otras cifras, cada una con su nombre, sus distancias y sus pesos."""
     partes = {h: parte(t, a.y[h], np.hstack([columnas_causa(causa, t, a.p.aislada), a.rezagos[h]]), a.p.grupo, len(causa)) for h, t in a.ts.items()}
-    return {**{str(h): tuple(m) for h, m in por_semana(partes).items()}, **{n: tuple(m) for n, m in resumenes(partes, a.p.desde).items()}}
+    return {**{str(h): tuple(m) for h, m in por_semana(partes).items()}, **{n: tuple(m) for n, m in resumenes(partes, a.p.desde).items()},
+            **{n: tuple(junta(partes, w)) for n, w in mas.items()}}
 
 
-def sortea(a: Listo, causas: Iterator[np.ndarray]) -> Azar:
-    filas = [con_causa(a, c) for c in causas]
+def sortea(a: Listo, causas: Iterator[np.ndarray], mas: Mapping[str, Mapping[int, float]] = MappingProxyType({})) -> Azar:
+    filas = [con_causa(a, c, mas) for c in causas]
     medidas = tuple(filas[0])
     todo = np.array([[f[m] for m in medidas] for f in filas])
     return Azar(medidas, todo[:, :, 0], todo[:, :, 1])

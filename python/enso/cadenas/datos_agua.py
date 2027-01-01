@@ -1,8 +1,8 @@
 """El agua guardada, la que corre y la que se reparte en Arequipa y en Piura, día por día, según quien opera cada sistema.
 
-* **Arequipa**, AUTODEMA (Proyecto Especial Majes Siguas), desde 1996: ocho represas, el río Chili, lo que recibe Majes y la lluvia junto a cada represa. Los números de cada
+* **Arequipa**, AUTODEMA (Proyecto Especial Majes Siguas): ocho represas, la primera desde 1986, el río Chili, lo que recibe Majes y la lluvia junto a cada represa. Los números de cada
   estructura y de cada lectura son los de su sistema (``tablero/ext_autodema.py``).
-* **Piura**, PECHP (Proyecto Especial Chira Piura), desde 2015: la represa de Poechos, los ríos y los canales. Su informe se lee con ``tablero/ext_pechp.py``, que ya sabe qué no puede ser.
+* **Piura**, PECHP (Proyecto Especial Chira Piura), desde febrero de 2016: la represa de Poechos, los ríos y los canales. Su informe se lee con ``tablero/ext_pechp.py``, que ya sabe qué no puede ser.
 
 Un hueco no se escribe. Lo que se quita, y por qué:
 
@@ -149,7 +149,10 @@ def arequipa(leidas: Casillas) -> Iterator[Fila]:
 # --- Piura --------------------------------------------------------------------------------------------------------------------
 
 #: Lo que se reparte de Poechos y de las presas de abajo: (cuenca, estación) como las escribe el informe → cómo se llama aquí.
+#: El canal de Derivación (Daniel Escobar) se mide tres veces: a la salida, en el kilómetro 29,9 y al llegar a Curumuy. Cuando lo cierran, la salida queda en blanco y las
+#: otras dos siguen: en 36 de los 37 días de 2016 a 2026 en que pasó, el kilómetro 29,9 no llevó más de 2,5 m³/s. El otro, 20. Para saber si hay riego se mira ahí.
 CANALES = {("SALIDA DE RESERVORIO", "C. MIGUEL CHECA"): "miguel-checa", ("SALIDA DE RESERVORIO", "C. DERIVACIÓN"): "derivacion",
+           ("PUNTOS DE CONTROL CD", "CHECK(KM 29+900)"): "derivacion-km29", ("PUNTOS DE CONTROL CD", "CURUMUY"): "derivacion-curumuy",
            ("PRESA SULLANA", "CANAL NORTE"): "canal-norte", ("PRESA EJIDOS", "CANAL PRINCIPAL"): "bajo-piura"}
 RIOS = {"PECHP-SANCHEZ-CERRO": "piura-sanchez-cerro", "PECHP-TAMBOGRANDE": "piura-tambogrande", "PECHP-NACARA": "piura-nacara", "PECHP-SULLANA": "chira-sullana",
         "PECHP-ARDILLA": "chira-ardilla", "PECHP-EL-CIRUELO": "chira-el-ciruelo", "PECHP-MACARA": "macara", "PECHP-PARAJE-GRANDE": "quiroz"}
@@ -200,12 +203,12 @@ def _al_reves(vale: Mapping[DelInforme, float | None]) -> Iterator[DelInforme]:
             yield from (promedio, maximo)
 
 
-#: m³/s que no caben en cada canal. Lo más que llevaron de verdad fue 20,6, 67 y 25,5.
-NO_CABE = {"riego.miguel-checa": 30, "riego.derivacion": 100, "riego.canal-norte": 40}
+#: m³/s que no caben en cada canal. Lo más que llevaron de verdad fue 20,6, 68, 57,3, 50,7 y 27,6.
+NO_CABE = {"riego.miguel-checa": 30, "riego.derivacion": 100, "riego.derivacion-km29": 100, "riego.derivacion-curumuy": 100, "riego.canal-norte": 40}
 
 
 def _corridos(vale: Mapping[DelInforme, float | None]) -> list[DelInforme]:
-    """Los cuatro canales del informe en que uno trae más agua de la que le cabe: el 1 y el 4 de marzo de 2024 las filas vinieron corridas, y el canal norte decía lo del río Chira."""
+    """Todos los canales del informe en que uno trae más agua de la que le cabe: el 1 y el 4 de marzo de 2024 las filas vinieron corridas, y el canal norte decía lo del río Chira."""
     canales = [m for m in vale if m.serie.startswith("riego.")]
     return canales if any((vale[m] or 0) > NO_CABE.get(m.serie, float("inf")) for m in canales) else []
 

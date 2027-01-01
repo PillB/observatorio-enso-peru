@@ -15,7 +15,13 @@ const sinAdelantar = ({ ano, lluvia, hasta }) => lluvia.every((v, i) => v === nu
 const esDeAhora = (a, r, hoy) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && esFecha(a.hasta) && a.hasta <= hoy && sinAdelantar(a) && r.anos.every((x) => x.ano < a.ano);
 const loQueSalio = (p) => p === null || (num(p?.pide) && num(p.sale) && p.cumple === (p.sale <= p.pide));
 /** La apuesta corre solo si este año pasó la raya, y entonces va siempre: callarla sería esconder que falló. */
-const conApuesta = (a, umbral) => (loMasQueSumo(a) >= umbral ? [a.apuesta?.primera, a.apuesta?.segunda].every(loQueSalio) : a.apuesta === null);
+const loQueCosto = (p) => p === null || (p?.pide > 0 && p.sale > 0 && p.cumple === (p.sale >= p.pide));
+const conApuesta = (a, umbral) => (loMasQueSumo(a) >= umbral ? [a.apuesta?.primera, a.apuesta?.segunda].every(loQueSalio) && loQueCosto(a.apuesta.precio) : a.apuesta === null);
+/** Cuánto costó cada año, en soles de un mismo mes. La raya separa a los años de lluvia de los demás: si no los separa, la frase no dice lo que pasó. */
+const susPrecios = ({ precio: p, anos, umbral, ahora }) => {
+  const mojados = [...anos.map((a) => a.ano), ...(loMasQueSumo(ahora) >= umbral ? [ahora.ano] : [])];
+  return /^\d{4}-\d{2}$/u.test(p.soles) && p.fuente?.institucion && enlaceWeb(p.fuente.url) && p.anos?.length > 0 && p.anos.every((x, i) => x.soles > 0 && (i === 0 || p.anos[i - 1].ano < x.ano) && mojados.includes(x.ano) === (x.soles >= p.pide));
+};
 const conFirmaYFuentes = (r) => firmado(r) && r.alimento && r.nombre && [r.fuenteLluvia, r.fuenteCosecha].every((f) => f?.institucion && enlaceWeb(f.url));
 const pasoLaRaya = (a, r) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && loMasQueSumo(a) >= r.umbral;
 const sonSusAnos = (r) => r.anos?.length >= EPISODIOS.asociacion && r.anos.every((a, i) => pasoLaRaya(a, r) && (i === 0 || r.anos[i - 1].ano < a.ano));
@@ -28,5 +34,6 @@ export function repeticion(r, doc) {
   exige(losNombra(r), 'K15', `${donde}: la frase no nombra los mismos años que se dibujan`);
   exige(sonSecos(r), 'K15', `${donde}: lo más que llovió en un año seco pasa la raya, o no va sumando`);
   exige(esDeAhora(r.ahora, r, hoy), 'K15', `${donde}: el año que corre no trae sus meses, o dice lluvia de un día que no ha llegado`);
+  exige(!r.precio || (susPrecios(r) && r.precio.frase && !CAUSA.test(r.precio.frase)), 'K15', `${donde}: los precios no separan los años de lluvia de los demás, no dicen de qué mes son los soles, o su frase cuenta una causa`);
   exige(conApuesta(r.ahora, r.umbral), 'K15', `${donde}: este año pasó la raya y no dice cómo salió lo que se escribió antes, o no la pasó y lo dice`);
 }

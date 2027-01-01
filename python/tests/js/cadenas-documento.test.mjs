@@ -101,7 +101,7 @@ test('un precio puede subir de una manera y bajar de otra: dos vínculos, uno po
 });
 
 test('lo que vale solo para las bajas no reparte un cambio ni dibuja una curva', () => {
-  falla('K6', (d) => { d.enlaces[0].sentido = 'baja'; d.respuestas = []; }, 'no está probado como efecto');
+  falla('K6', (d) => { d.enlaces[0].sentido = 'baja'; d.respuestas = []; }, 'ese par no es un efecto medido');
   falla('K8', (d) => { d.enlaces[0].sentido = 'baja'; d.aportes = []; }, 'no sale de un vínculo probado');
 });
 
@@ -224,7 +224,7 @@ test('una cuenta dice un costo, con sus datos y su firma, y no reparte un cambio
   for (const mal of [{ fuente: undefined }, { fuente: { cita: 'MTC', url: 'ejemplo' } }, { firma: ' ' }]) falla('K3', va(mal), 'con qué datos');
   for (const frase of ['Un diésel más caro agrega 2 céntimos a un kilo', 'Un diésel más caro sube el costo y el precio']) falla('K5', va({ frase }), 'cuenta del costo');
   falla('K8', (d) => { va()(d); Object.assign(d.respuestas[0], { de: 'abasto', a: 'precio', evidencia: 'cuenta' }); }, 'cuál de los dos');
-  falla('K6', (d) => { va()(d); d.aportes[0].nodo = 'precio'; d.aportes[0].partes[0].de = 'abasto'; }, 'no está probado');
+  falla('K6', (d) => { va()(d); d.aportes[0].nodo = 'precio'; d.aportes[0].partes[0].de = 'abasto'; }, 'no es un efecto medido');
 });
 
 test('los aportes y lo que no se explica suman el cambio', () => {
@@ -628,6 +628,26 @@ test('tres casos: lo que llega a Lima de esos lugares es de los meses de sus cos
     { lugares: [dos[0], dos[0]], pct: [40, 30] }, { lugares: [dos[0], { ...dos[1], nombre: '' }] }, { lugares: [dos[0], { ...dos[1], pct: [10] }] }, { lugares: [{ ...dos[0], pct: [101, 15] }, { ...dos[1], pct: [-71, 5.1] }] }], mal);
 });
 
+test('tres casos: lo que faltaría en Lima es de los meses de esas cosechas, va de menos a más y no pasa de lo que esos lugares mandan', () => {
+  const CANETE = { lugar: '1505', nombre: 'Cañete' }, mal = 'lo que faltaría en Lima', quieta = (x) => porVenir({ ...x, da: [caso(14, 0, 0, 0), caso(14, 0, 0, 0), porVenir().da[2]] });
+  const abasto = { temporadas: [['2025-09'], ['2026-09']], pct: [20, 15.2], lugares: [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15.2] }], sinPerder: [], sinNombrar: [] };
+  const lima = (x = {}, mas = {}) => conTres({ abasto, lima: { meses: ['2027-09'], da: [null, [1, 5], [2, 8]], ...x }, ...mas });
+  pasan(lima, [{}, { da: [null, [0, 0], [0, 20]] }]);
+  noPasan(lima, [{ meses: ['2027-10'] }, { meses: [] }, { meses: undefined }, { da: [[0, 1], [1, 5], [2, 8]] }, { da: [null, null, [2, 8]] }, { da: [null, [5, 1], [2, 8]] }, { da: [null, [1, 5], [2, 21]] }, { da: [null, [-1, 5], [2, 8]] },
+    { da: [null, [1, 5.5], [2, 8]] }, { da: [null, [1], [2, 8]] }, { da: [null, [1, 5]] }, { da: undefined }], mal);
+  noPasan((x) => lima({}, x), [{ abasto: undefined }], mal);
+  const conIslay = (da) => papa({ lugares: [sitio(), sitio(CANETE)], casos: tres({ cosechas: [quieta(), porVenir(CANETE)], abasto: { ...abasto, sinNombrar: ['Cañete'] }, lima: { meses: ['2027-09'], da } }) });
+  pasan(conIslay, [[null, null, [2, 8]]]); // solo pierde el que el mercado no nombra: un 0 diría que no falta nada
+  noPasan(conIslay, [[null, [0, 0], [2, 8]]], mal);
+});
+
+test('las provincias frescas están lejos del límite y salen una sola vez', () => {
+  const HUANCAYO = { lugar: '1201', nombre: 'Huancayo', valor: 8.1 }, mal = 'dice estar fresca', con = (x = {}) => papa({ frescas: [HUANCAYO], sinDecir: ['Huánuco'], ...x }), una = (x) => ({ frescas: [{ ...HUANCAYO, ...x }] });
+  pasan(con, [{}, { frescas: [], sinDecir: [] }, una({ valor: 14 })]);
+  noPasan(con, [una({ valor: 14.1 }), una({ valor: 16 }), una({ valor: null }), una({ lugar: '12' }), una({ nombre: '' }), { frescas: [HUANCAYO, HUANCAYO] }, { sinDecir: ['Huancayo'] }, { sinDecir: ['Barranca'] }, { sinDecir: [''] }, { sinDecir: undefined }, { frescas: undefined }, una({ nombre: 'Barranca' })], mal);
+  noPasan(agua, [{ limite: null, frescas: [], sinDecir: [] }], mal);
+});
+
 test('tres casos: los meses en que se pasa el límite salen de sus grados, y no ha empezado ninguno', () => {
   const con = (pasa, ...l) => ({ valores: l.map(([mes, ...da]) => ({ mes, da })), pasa }), mal = 'no salen de sus grados', abril = ['2027-04'], dos = ['2027-04', '2027-05'];
   pasan(conMeses, [[]]);
@@ -661,9 +681,10 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   const ahora = (cambia = {}) => ({ ano: 2026, lluvia: [5, 15, 40, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [40, 100, 170, 190], cosecha: vacio, usual: vacio, hasta: '2026-12-20', apuesta: null, ...cambia });
   const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
     secos: { anos: 16, semanas: [...Array(17).fill(200), 318] }, ahora: ahora(), fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe' }, ...cambia });
+  const precio = (cambia = {}, ...mas) => ({ pide: 4, soles: '2026-11', frase: 'En 2012 y 2017 llovió y el limón costó 5.', fuente: { institucion: 'EMMSA', url: 'https://ejemplo.pe' }, anos: [[2012, 5], [2013, 3], [2017, 11], ...mas].map(([ano, soles]) => ({ ano, soles })), ...cambia });
   const pon = (...l) => (d) => { d.repeticiones = l; }, mojado = { lluvia: [5, 15, 140, 160, 170, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [140, 300, 470, 490] };
-  const salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
-  for (const bien of [{}, { ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null } }) }, { ahora: ahora({ ...mojado, apuesta: { primera: salio(-20, true), segunda: salio(-10, false, -25) } }) },
+  const costo = (sale, cumple) => ({ pide: 4, sale, cumple }), salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
+  for (const bien of [{}, { ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null, precio: null } }) }, { ahora: ahora({ ...mojado, apuesta: { primera: salio(-20, true), segunda: salio(-10, false, -25), precio: costo(4, true) } }) }, { precio: null }, { precio: precio() }, { precio: precio({}, [2026, 7]), ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null, precio: costo(3.99, false) } }) },
     { ahora: ahora({ lluvia: [5, 15, null, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [null, 60, 130, 150] }) }]) assert.doesNotThrow(con(pon(limon(bien))));
   falla('K15', pon(limon(), limon()), 'dos veces');
   for (const malo of [{ firma: undefined }, { evidencia: 'efecto' }, { fuenteLluvia: { institucion: 'NASA' } }, { nombre: '' }]) falla('K15', pon(limon(malo)), 'solo va junto');
@@ -677,7 +698,9 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   falla('K15', pon(limon({ ahora: enero })), 'no ha llegado'); // un cero en febrero, el 25 de enero, diría que no llovió
   assert.doesNotThrow(con(pon(limon({ ahora: { ...enero, lluvia: [5, 15, 40, ...Array(11).fill(null)] } }))));
   for (const malo of [{ hasta: '2026-12-27' }, { ano: 2023 }, { lluvia: [1] }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'el año que corre');
-  for (const malo of [{ apuesta: { primera: null, segunda: null } }, mojado, { ...mojado, apuesta: { primera: salio(-19, true), segunda: null } }, { ...mojado, apuesta: { primera: salio(-30, true) } }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
+  for (const malo of [{ apuesta: { primera: null, segunda: null, precio: null } }, mojado, ...[{ primera: salio(-19, true) }, { segunda: undefined }, { precio: undefined }, { precio: costo(3.99, true) }, { precio: costo(4, false) }].map((x) => ({ ...mojado, apuesta: { primera: null, segunda: null, precio: null, ...x } }))]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
+  for (const malo of [precio({}, [2026, 4]), precio({}, [2023, 3.9], [2026, 2]), precio({ frase: '' }), precio({ frase: 'El limón subió por la lluvia' }), precio({ soles: undefined }), precio({ fuente: { institucion: 'EMMSA' } }), precio({ anos: [] }), precio({}, [2011, 2])]) falla('K15', pon(limon({ precio: malo })), 'no separan');
+  falla('K12', pon(limon({ precio: precio({ frase: 'Cifra provisional del limón.' }) })), 'habla del trabajo');
 });
 
 test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ninguna', () => {
@@ -687,13 +710,14 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   const frases = (cambia = {}) => ({ titular: 'Con yuca o camote, la misma energía cuesta menos de la mitad que con papa, pero no alcanzan para cubrir la que falta.', kilo: 'Lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca.',
     energia: 'La misma energía cuesta menos.', olluco: null, falta: 'No llega: no alcanzan. Llegaron 2 000 toneladas menos de papa que lo usual: harían falta 100 % más.', ...cambia });
   const sale = (cambia = {}) => ({ id: 'papa', nodo: 'abasto', evidencia: 'cuenta', firma: 'otro programa', desde: '2026-11-23', hasta: '2026-12-20', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], comidas: comidas(),
-    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe' }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
+    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe', comidas: ['camote', 'olluco'] }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
   const pon = (...l) => (d) => { d.sustitutos = l; }, cambiaComida = (id, x) => ({ comidas: comidas().map((c) => (c.id === id ? { ...c, ...x } : c)) }), falta = (x) => ({ falta: { ...sale().falta, ...x } });
   const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K16', pon(sale(x)), palabra));
   for (const bien of [[], [sale()], [sale({ frases: frases({ kilo: null }) })], [sale(falta({ record: { toneladas: 3601, hasta: '2023-12-24' } }))], [sale({ desde: '2026-11-16', hasta: '2026-12-13' })]]) assert.doesNotThrow(con(pon(...bien)));
   falla('K16', pon(sale(), sale()), 'dos veces');
   noPasa('es una cuenta', { firma: ' ' }, { evidencia: 'efecto' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { recomienda: undefined }, { recomienda: { ...sale().recomienda, fecha: '2026-12-22' } }, { recomienda: { ...sale().recomienda, fecha: '2026-02-31' } });
   noPasa('cuatro semanas', { nodo: 'precio' }, { nodo: 'otro' }, { desde: '2026-11-30' }, { desde: '2026-11-22', hasta: '2026-12-19' }, { desde: '2026-11-30', hasta: '2026-12-27' }, { desde: '2026-11-02', hasta: '2026-11-29' });
+  noPasa('no nombra ninguna', ...[undefined, [], ['camote', 'mashua']].map((l) => ({ recomienda: { ...sale().recomienda, comidas: l } })));
   noPasa('a una comida', { comidas: undefined }, { comidas: comidas().slice(1) }, { comidas: comidas().filter((c) => c.id !== 'yuca') }, { comidas: [...comidas(), comidas()[4]] });
   noPasa('a una comida', ...[{ toneladas: null }, { bota: 100 }, { bota: undefined }, { energia: 1.03 }, { kilo: 0, energia: 0 }, { nombre: '' }, { ultimo: { fecha: '2026-12-22', valor: 1 } }, { ultimo: undefined }].map((x) => cambiaComida('camote', x)));
   noPasa('menos de 10 %', { falta: undefined }, falta({ usual: 9000 }), falta({ toneladas: 2010 }), { ...falta({ toneladas: 990, usual: 10000 }), ...cambiaComida('papa', { toneladas: 9010 }) });

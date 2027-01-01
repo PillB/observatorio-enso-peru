@@ -102,6 +102,30 @@ def test_si_la_cifra_de_la_papa_deja_de_sostenerse_basta_con_marcarlo_en_la_tabl
     assert papa["pierde"] is None and papa["cosechas"] == [] and papa["lugares"]
 
 
+def test_lo_que_los_estudios_esperaban_de_cada_temporada(carpeta):
+    """Solo 2023 y 2026 tuvieron noches calurosas mientras se formaba la papa que Lima cosecha de setiembre a diciembre. Lo de 2026 se selló el 1 de enero: 21, 26 y 25 % en octubre, noviembre y diciembre."""
+    sale = pantalla._esperaba(pantalla.lee(carpeta, JUEVES), lim.reglas()[0])
+    assert list(sale) == list(range(2019, 2027)) and {a for a, v in sale.items() if v <= -15} == {2023, 2026} and min(v for a, v in sale.items() if a not in (2023, 2026)) > -1
+    assert sale[2026] == pytest.approx(-25, abs=1)
+
+
+def _con_lima(carpeta, tmp_path, rinde):
+    """La misma carpeta, con noviembre y diciembre de 2026 cosechados: 1 000 ha cada mes en Lima, a ``rinde`` toneladas. En Ica y Arequipa, lo usual."""
+    shutil.copytree(carpeta, tmp_path, dirs_exist_ok=True)
+    filas = [Fila._fields, *(x.values() for x in pantalla.filas(carpeta, "midagri-papa.csv.gz"))]
+    filas += [(f"{que}.papa", lugar, f"2026-{m}-01", v, "2027-03-01") for m in (11, 12) for lugar, t in (("15", rinde), ("11", 36), ("04", 36)) for que, v in (("cosecha", 1000), ("produccion", 1000 * t))]
+    with gzip.open(tmp_path / "midagri-papa.csv.gz", "wt", encoding="utf-8", newline="") as g:
+        csv.writer(g, lineterminator="\n").writerows(filas)
+    return _de(pantalla.arma(tmp_path, JUEVES), "papa-noche")
+
+
+def test_si_la_cosecha_desmiente_la_cifra_se_va_sola_y_se_dice_por_que(carpeta, con_firma, tmp_path):
+    """Nadie tiene que estar mirando el día que salga la cosecha de diciembre."""
+    bien, mal = _con_lima(carpeta, tmp_path / "a", 22), _con_lima(carpeta, tmp_path / "b", 31)
+    assert bien["pierde"] and bien["cosechas"] and bien["casos"]["cosechas"] and "de setiembre a diciembre, la región Lima rindió por hectárea 2" in bien["enElPeru"]
+    assert mal["pierde"] is None and mal["cosechas"] == [] and "cosechas" not in mal["casos"] and "la cosecha no lo confirmó" in mal["enElPeru"]
+
+
 def test_una_semana_entra_cuando_paso_su_domingo(carpeta):
     def hasta(corte):
         return {x["hasta"] for x in pantalla.arma(carpeta, corte)}
@@ -121,6 +145,15 @@ def test_el_tomate_de_ica_pasa_y_su_papa_no_cuenta(carpeta):
     tomate, papa = (_donde(_de(limites, r)["lugares"], "1101") for r in ("tomate-cuajado", "papa-noche"))
     assert (tomate["nombre"], tomate["estado"], tomate["cuenta"]) == ("Ica", "pasa", True) and tomate["enEtapa"] > 2
     assert (papa["estado"], papa["cuenta"], papa["enEtapa"]) == ("pasa", False, 0.0)
+
+
+def test_las_provincias_frescas_que_mandan_a_lima_se_dicen_y_las_de_campos_tibios_y_frios_no(carpeta):
+    """Huancayo pone dos de cada tres kilos de zanahoria y el límite le queda lejos. La papa de Huánuco va de un valle tibio a la sierra alta: su promedio está fresco y no se dice."""
+    limites = pantalla.arma(carpeta, JUEVES)
+    papa, zanahoria = (_de(limites, r) for r in ("papa-noche", "zanahoria-calor"))
+    assert {"Huancayo", "Tarma", "Huamanga"} <= {x["nombre"] for x in papa["frescas"]} and papa["sinDecir"] == ["Huánuco", "Ambo"]
+    assert _donde(papa["frescas"], "1201")["valor"] == pytest.approx(8.1, abs=0.11) and _donde(zanahoria["frescas"], "1201")["valor"] < zanahoria["limite"] - 5
+    assert [x["regla"] for x in limites if "frescas" in x] == ["papa-noche", "tomate-cuajado", "zanahoria-calor", "cebolla-bulbo"], "las que mandan limón ya están en su regla"
 
 
 def _sin_semanas(carpeta, tmp_path, quita):
@@ -241,6 +274,7 @@ def test_lo_que_se_lee_en_pantalla_no_habla_de_nuestro_trabajo(carpeta):
     """P pidió que en la pantalla no se vea qué leímos, qué probamos ni qué no pudimos."""
     de_trabajo = re.compile(r"le[ií]d[oa]|probar|prueba|regla|sin dato|no se pudo", re.I)
     for x in pantalla.arma(carpeta, JUEVES):
+        assert "{" not in x["enElPeru"], x["regla"]
         assert not [t for k in ("etapa", "quePasa", "enElPeru", "cuidado") if (t := de_trabajo.search(x[k]))], x["regla"]
 
 
@@ -327,6 +361,13 @@ def test_en_cada_corte_se_dice_cuanto_llega_a_lima_de_esos_valles(once_anios):
         tres = _de(lista, "papa-noche")["casos"]
         assert tres["abasto"]["pct"] == [30] * 4 and max(m for t in tres["abasto"]["temporadas"] for m in t) < f"{corte:%Y-%m}", corte
         assert {m[5:] for t in tres["abasto"]["temporadas"] for m in t} == {x["cosecha"][5:] for x in tres["cosechas"]}, corte
+
+
+def test_lo_que_faltaria_en_lima_va_con_los_tres_casos(once_anios):
+    """Lo que revisa la página está en ``cadenas-documento.test.mjs``. Aquí, que salga siempre, de los mismos meses, y que en algún corte no sea un cero."""
+    de = [_de(lista, "papa-noche")["casos"] for lista in once_anios.values()]
+    assert all(x["lima"]["meses"] == sorted({c["cosecha"] for c in x["cosechas"]}) and "lima" not in x["abasto"] for x in de)
+    assert max(x["lima"]["da"][2][1] for x in de) > 5
 
 
 def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):

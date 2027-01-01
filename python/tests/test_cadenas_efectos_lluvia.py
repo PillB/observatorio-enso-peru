@@ -246,7 +246,7 @@ def test_sin_frase_escrita_no_se_publica_ni_la_primera_vez():
 
 def test_sin_firma_se_queda_en_lo_que_salio_aqui():
     sale = entrega.con_firma(MEDIDO, BUENO._replace(corregido=False), None, HOY)
-    assert sale["evidencia"] == "asociacion" and "firma" not in sale and sale["pruebas"] == [{"id": "E9", "que": "corregido por 8 hipótesis", "pasa": False}]
+    assert sale["evidencia"] == "asociacion" and "firma" not in sale and sale["pruebas"] == [{"id": "E9", "que": "corregido por 15 hipótesis", "pasa": False}]
 
 
 @pytest.fixture
@@ -305,10 +305,18 @@ def test_cada_alimento_dice_cuanto_esta_expuesto_hoy(entregado):
     assert (hoy_["parte"], hoy_["masVisto"], hoy_["nuncaVisto"], hoy_["hasta"]) == (50, 40, True, "2026-12-27")
 
 
-def test_lo_mas_que_podria_ser_va_en_la_frase_y_como_se_midio_va_en_la_nota(entregado):
-    limon = _vinculo(entregado, "lluvia>abasto-limon")
-    assert limon["comoMucho"] == 12 and "una caída, lo más probable es que sea de menos de 12 %" in limon["frase"]
-    assert "cinco alimentos" not in limon["frase"] and "cinco alimentos" in limon["nota"]
+def test_de_la_lluvia_no_se_dice_hasta_cuanto_y_como_se_midio_va_en_la_nota(entregado):
+    """Las dos fuentes de lluvia coinciden poco: el borde del rango haría creer que se sabe lo más que podría caer."""
+    for ident, puede in (("lluvia>abasto-limon", "Puede haber una caída y no notarse"), ("lluvia>precio-limon", "Puede haber un alza y no notarse")):
+        limon = _vinculo(entregado, ident)
+        assert limon["frase"].endswith(puede) and "%" not in limon["frase"] and "comoMucho" not in limon
+        assert "cinco alimentos" not in limon["frase"] and "cinco alimentos" in limon["nota"] and "fuentes de lluvia" in limon["nota"]
+
+
+def test_los_episodios_de_lo_que_llega_se_cuentan_desde_2012_y_los_del_precio_desde_2019(entregado):
+    """La semana cero de cada panel es otra: con la del otro, un caso de 2013 saldría en 2019."""
+    llega, precio = (_vinculo(entregado, f"lluvia>{x}-papa")["casos"][0]["desde"] for x in ("abasto", "precio"))
+    assert llega == "2012-09-10" and precio == "2019-01-07"
 
 
 def test_un_corte_habla_de_lo_que_manda_un_origen_y_no_de_lo_que_pierde_lima(entregado):

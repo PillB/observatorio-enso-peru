@@ -1,6 +1,7 @@
 // Desde qué valor un indicador va en ámbar o en rojo. Es el único lugar donde están: para cambiar un corte se cambia aquí, y nada más.
 //
-// Son criterios del equipo y no avisos oficiales: la pantalla lo dice junto al color. Mientras ``estado`` sea «propuesta», también dice que falta acordarlo.
+// Son criterios del equipo y no avisos oficiales: la pantalla lo dice junto al color. Que un corte siga en «propuesta» lo dice docs/tablero/umbrales/semaforo.md.
+// «provisional» es uno que el equipo aceptó con pocos datos: la pantalla lo rotula así.
 //
 // ``medida``: el id de medidas.js. ``ambar`` y ``rojo``: listas de reglas. Basta con que se cumpla una, y una se cumple si se cumplen todas sus
 // condiciones. Una condición mira:
@@ -13,7 +14,7 @@
 // Una semana está completa cuando ya casi no le llegan casos (serie.js). ``valor`` y ``acumulado`` incluyen la que todavía puede subir: si ya
 // pasan el corte dan color, y si no llegan no dan verde, porque podrían llegar. Lo mismo un mínimo, como los fallecidos que cuenta el COEN.
 // Cada condición dice ``desde`` qué valor o, si lo malo es bajar, ``hasta`` cuál. ``minimo``: con menos casos que estos en el tramo de antes, no se
-// considera que creció. ``mejora``, si está, son reglas iguales que marcan una buena noticia (que bajen los casos, que suban las camas libres), sin cambiar el color. ``porque``: de dónde sale el corte; está en la ventana de cada número. ``ojo``, si está:
+// considera que creció. ``mejora``, si está, son reglas iguales que marcan una buena noticia (que bajen los casos, que suban las camas libres), sin cambiar el color. ``porque``: de dónde sale el corte; va en docs/tablero/umbrales/semaforo.md, y no en la pantalla. ``ojo``, si está:
 // lo que puede engañar al leer el color, y se dice junto a él.
 // ``valor`` y ``acumulado`` de un conteo son cortes del país: en los departamentos no se usan, porque no son del mismo tamaño.
 const DE_PRECIO = 'Se piden las dos cosas, subir en las últimas 4 semanas contra las 4 anteriores y estar por encima del año pasado, porque estos precios saltan de una semana a otra y con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Los cortes son juicio nuestro, con dos años de historia.';
@@ -73,7 +74,7 @@ export const CORTES = [
     ambar: [[{ mira: 'valor', hasta: -13 }]],
     mejora: [[{ mira: 'valor', desde: 10 }]],
     porque: 'Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura.',
-    ojo: 'Es un solo día y no descuenta los feriados. No prueba que falte comida.' },
+    ojo: 'Es un solo día y no descuenta los feriados.' },
   { medida: 'vias', estado: 'propuesta', minimo: 0,
     rojo: [[{ mira: 'valor', desde: 10 }]],
     ambar: [[{ mira: 'valor', desde: 3 }]],
@@ -116,6 +117,14 @@ export const CORTES = [
     ambar: [[{ mira: 'valor', desde: 5 }]],
     mejora: [],
     porque: 'El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacional es una primera idea nuestra, sin historia que la respalde.',
-    ojo: 'Cuántas estaciones hacen un ámbar o un rojo es una primera idea, sin historia que la respalde.' },
+    ojo: 'El umbral de cada estación es del SENAMHI. Cuántas estaciones hacen un ámbar o un rojo lo decide el equipo.' },
+  // Solo el máximo de 24 horas en la presa Sullana, que es con lo que se hizo el estudio. El de las 07:00 es menor: en 25 de los 58 días con 1800 o más daría un color más
+  // bajo. Tampoco vale para Poechos, La Ardilla o El Ciruelo.
+  { medida: 'caudal-sullana', estado: 'provisional', minimo: 0,
+    rojo: [[{ mira: 'valor', desde: 2500 }]],
+    ambar: [[{ mira: 'valor', desde: 1800 }]],
+    mejora: [],
+    porque: 'Ninguna institución publica un caudal de desborde para este punto. Comparamos el máximo de 24 horas de los informes diarios desde 2016 con las noticias de desbordes: de 11 crecidas que llegaron a entre 1300 y 1800 m³/s, ninguna tuvo un desborde reportado; de 3 entre 1800 y 2500, una; de 6 desde 2500, cuatro. Son pocos casos.',
+    ojo: 'Es un corte provisional. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.' },
   ...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria'].map((x) => precio(x, [50, 25, 100])), precio('pollo', [25, 15, 50]),
 ];
