@@ -1,5 +1,5 @@
 // La historia de un alimento en pocos pasos: de dónde venía, a quién le tocaba, desde cuándo manda menos, quién lo cubrió y qué costó. Cada paso sale de la
-// cuenta de esa semana, así que con otros datos se cuenta otra historia, o una más corta. Ninguno dice por qué: eso todavía no está medido.
+// cuenta de esa semana, así que con otros datos se cuenta otra historia, o una más corta. Ninguno dice por qué.
 import { soles, toneladas } from '../publico/alimentos-modelo.js';
 import { fechaCorta, MES, sumaDias } from '../tiempo.js';
 import { aviso, GRAVE, sigueLlegando } from './origen-caminos.js';
@@ -47,7 +47,7 @@ function termina(c, hasta) {
 /** Los días de después de la última semana, solo si el precio saltó en ellos: si no, no son noticia. */
 const siguen = ({ precio, nodo: { sueltos: l } }, i) => (l?.length && salto(precio) ? [{ titulo: 'Los días siguientes', texto: enDias(l), i, puesta: '', dias: l }] : []);
 function cuesta({ precio: { reciente: r } }, i) {
-  return r ? [{ titulo: 'Y el precio', texto: `E${elKilo(r.variedad).slice(1)} pasó de ${soles(r.antes.valor)} el ${fechaCorta(r.antes.fecha)} a ${soles(r.valor)} el ${fechaCorta(r.fecha)}. Cuánto tiene que ver con lo que llegó todavía no está medido.`, i, puesta: '' }] : [];
+  return r ? [{ titulo: 'Y el precio', texto: `E${elKilo(r.variedad).slice(1)} pasó de ${soles(r.antes.valor)} el ${fechaCorta(r.antes.fecha)} a ${soles(r.valor)} el ${fechaCorta(r.fecha)}.`, i, puesta: '' }] : [];
 }
 
 /** Las vías cortadas cierran la historia, si pesan: deja de ser lo que pasó y pasa a ser dónde mirar. Aquí se cierran las compuertas. */

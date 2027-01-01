@@ -7,7 +7,7 @@ import { lista, soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta } from '../tiempo.js';
 import { cien, comparado, CONTRA_SU_DIA, loOrdinario, SD, saltoEnSoles, segunda, respuesta, t } from './origen-dice.js';
 import { aviso, porOrigen, sigueLlegando } from './origen-caminos.js';
-import { contraSuDia, salto } from './origen-modelo.js';
+import { contraSuDia, enSemana, salto } from './origen-modelo.js';
 import { conArticulo, nombreDe } from './origen-nombres.js';
 
 const n = (v) => ((v ?? null) === null ? SD : fmtNumber(v));
@@ -19,7 +19,7 @@ const laPregunta = (alimento) => html`<h2 class="cad-pregunta">¿De dónde dejó
 /** ``fecha``: el domingo en que termina lo que se mira. ``ultima``: es la última semana entera. */
 export function dicho(c, { nombre, precio }, fecha, ultima) {
   const [grande, cifra, cuenta] = respuesta(c, fecha);
-  return html`${laPregunta(nombre)}<p class="cad-respuesta"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda"><strong>${segunda(c, precio, fecha, ultima)}</strong> <span>${cuenta}</span></p>`;
+  return html`${laPregunta(nombre)}<p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${segunda(c, precio, fecha, ultima)}</strong> <span data-desde="2">${cuenta}</span></p>`;
 }
 /** Cada día suelto es una barra con lo que trajo ese mismo día en cinco semanas y una raya con lo de ahora. Todas a la misma escala. */
 function dias(l) {
@@ -29,10 +29,10 @@ function dias(l) {
 }
 const DE_LOS_DIAS = 'contra ese mismo día en las cinco semanas anteriores:';
 /** Un paso de la historia, en el mismo lugar que la respuesta. */
-export const contado = (paso, k, total, alimento) => html`${laPregunta(alimento)}<p class="cad-respuesta"><strong>${paso.titulo}</strong> <small>${k + 1} de ${total}</small></p>${paso.dias ? html`<p class="cad-resto">Lo que entró, ${DE_LOS_DIAS}</p>${dias(paso.dias)}` : html`<p class="cad-resto cad-paso">${paso.texto}</p>`}`;
+export const contado = (paso, k, total, alimento) => html`${laPregunta(alimento)}<p class="cad-respuesta" data-desde="1"><strong>${paso.titulo}</strong> <small>${k + 1} de ${total}</small></p>${paso.dias ? html`<p class="cad-resto" data-desde="1">Lo que entró, ${DE_LOS_DIAS}</p>${dias(paso.dias)}` : html`<p class="cad-resto cad-paso" data-desde="1">${paso.texto}</p>`}`;
 /** Los días de después de la última semana. Si el precio saltó van arriba, todos; si no, con la tabla. */
-export const sueltos = ({ sueltos: l }) => (l?.length ? html`<p>Después de la última semana entera entró a Lima, ${DE_LOS_DIAS}</p>${dias(l)}` : '');
-export const despues = ({ precio, nodo }) => (salto(precio) ? html`<div class="cad-ojo"><p><b>Después cambió.</b> ${saltoEnSoles(precio)} ${nodo.sueltos?.length ? `Lo que entró esos días, ${DE_LOS_DIAS}` : 'Las toneladas de esos días todavía no están aquí.'}</p>${nodo.sueltos?.length ? dias(nodo.sueltos) : ''}</div>` : '');
+export const sueltos = ({ sueltos: l }) => (l?.length ? html`<p data-desde="1">Después de la última semana entera entró a Lima, ${DE_LOS_DIAS}</p>${dias(l)}` : '');
+export const despues = ({ precio, nodo }) => (salto(precio) ? html`<div class="cad-ojo"><p data-desde="1"><b>Después cambió.</b> ${saltoEnSoles(precio)} ${nodo.sueltos?.length ? `Lo que entró esos días, ${DE_LOS_DIAS}` : 'Toneladas de esos días: sin datos.'}</p>${nodo.sueltos?.length ? dias(nodo.sueltos) : ''}</div>` : '');
 
 // --- Los caminos de hoy ---------------------------------------------------------------------------------------------------
 
@@ -43,9 +43,9 @@ export const SENAL = html`<svg class="cad-senal" viewBox="0 0 24 24" aria-hidden
 /** ``manda``: del alimento no hay otra noticia, y lo que está por pasar va más grande que lo que ya pasó. */
 export function avisoDe({ cortes: x, nombre, nodo }, manda) {
   const [cuanto, donde, otra] = aviso(x, nombre);
-  return html`<p class="cad-aviso${manda ? ' cad-aviso-manda' : ''}">${SENAL}<span><strong>${cuanto}</strong> ${donde} <strong>${otra}</strong> ${sigueLlegando(nodo.sueltos, nombre)}</span></p>`;
+  return html`<p class="cad-aviso${manda ? ' cad-aviso-manda' : ''}" data-desde="1">${SENAL}<span><strong>${cuanto}</strong> ${donde} <strong>${otra}</strong> ${sigueLlegando(nodo.sueltos, nombre)}</span></p>`;
 }
-export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p>El camino es el más rápido en el mapa de carreteras; nadie anotó por dónde va cada camión. Una vía cortada no es un camión detenido: puede haber pase por horas o carga que salió antes.${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
+export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p data-desde="3">El camino de cada lugar a Lima es el más rápido en el mapa de carreteras.${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
 
 // --- Las tomas ------------------------------------------------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ function porZona(tomas) {
   for (const x of tomas) van.set(x.depto, [...(van.get(x.depto) ?? []), x]);
   return [...van];
 }
-export const filas = (c, puesta) => html`<div class="cad-lista"><p class="cad-cab" aria-hidden="true"><b>De norte a sur</b><span>Mandó, t</span><span>Suele</span><span>Diferencia</span></p><ol class="cad-tomas" aria-label="De dónde llega, de norte a sur">${porZona(c.tomas).map(zona(c, puesta))}</ol></div>`;
+export const filas = (c, puesta) => html`<div class="cad-lista"><p class="cad-cab" data-desde="1" aria-hidden="true"><b>De norte a sur</b><span>Mandó, t</span><span>Suele</span><span>Diferencia</span></p><ol class="cad-tomas" aria-label="De dónde llega, de norte a sur">${porZona(c.tomas).map(zona(c, puesta))}</ol></div>`;
 
 // --- Los tubos ------------------------------------------------------------------------------------------------------------
 
@@ -83,21 +83,22 @@ export function tubos(d, tomas, puesta, guias = []) {
 const delKilo = ({ reciente: r }) => html`<b>${soles(r.valor)}</b><span>${r.variedad}, el kilo, ${fechaCorta(r.fecha)}</span><span>hace cuatro semanas, ${soles(r.antes.valor)}</span>`;
 function precioDe(nodo, fecha) {
   const dice = comparado(nodo, fecha);
-  return html`<p class="cad-precio"><small>Precio al por mayor en Lima</small>${fecha === nodo.hoy.fecha && nodo.reciente ? html`${delKilo(nodo)}${dice ? html`<span>todas las variedades, esa semana: <strong>${dice}</strong></span>` : ''}` : html`<b class="cad-solo">${dice || SD}</b><span>esa semana</span>`}</p>`;
+  return html`<p class="cad-precio" data-desde="1"><small>Precio al por mayor en Lima</small>${fecha === nodo.hoy.fecha && nodo.reciente ? html`${delKilo(nodo)}${dice ? html`<span>todas las variedades, esa semana: <strong>${dice}</strong></span>` : ''}` : html`<b class="cad-solo">${dice || SD}</b><span>esa semana</span>`}</p>`;
 }
 export const llegada = (c, precio, fecha) => html`<button type="button" class="cad-entra" data-toma=""><small>Entró a Lima</small><b>${t(c.hay)}</b><span class="cad-usuales">de ${t(c.usual)} usuales</span><span class="cad-cambio">${cien(c.cambio)}${loOrdinario(c) ? html` <small>${loOrdinario(c)}</small>` : ''}</span>${oculto('. Ver sus semanas')}</button>${precioDe(precio, fecha)}`;
-/** Lo que creemos que influye, como pregunta y con su cifra si ya se lee. Ninguna flecha: todavía no se sabe. */
-const PREGUNTA = { calor: '¿Fue el calor?', lluvia: '¿La lluvia?', vias: '¿Las vías cerradas?', diesel: '¿El diésel?' };
-/** Lo que la pregunta ya dice no se repite; «calor» no dice que son las noches de unos valles. */
-const SOBRA = new Set(['vias', 'diesel']);
-const EN = { '°C de mínima': (v) => `${v.toLocaleString('es')}\u00a0°C`, 'soles por galón': (v) => `${soles(v)} el galón` };
+const EN = { '°C de mínima': (v) => `${v.toLocaleString('es')}\u00a0°C`, 'soles por galón': (v) => `${soles(v)} el galón`, cortes: fmtNumber };
 const conUnidad = (x, v) => (EN[x.unidad] ?? ((y) => `${fmtNumber(y)} ${x.unidad}`))(v);
 /** Un nodo por semanas se fecha por su semana; uno que se cuenta cada día, por su día. */
 const porSemana = ({ serie: l }) => l?.length > 1 && Date.parse(l.at(-1)[0]) - Date.parse(l.at(-2)[0]) === 6048e5;
 const estimado = (x) => (/^Estimaci/.test(x.fuente.institucion) ? ', estimado' : '');
 /** La cifra lleva su unidad y su fecha: al mirar octubre, lo de diciembre no es de octubre. */
-const medido = ({ nodo: x }) => (x.hoy.valor === null ? 'Sin dato todavía' : `${SOBRA.has(x.id) ? '' : `${x.nombre}: `}${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`);
-export const sinMedir = (enlaces) => html`<div class="cad-falta"><p><b>Lo que todavía no está medido</b></p><ul>${enlaces.map((e) => html`<li title="${e.frase}"><i aria-hidden="true"></i><span><b>${PREGUNTA[e.de] ?? e.nodo.nombre}</b> ${medido(e)}</span></li>`)}</ul></div>`;
+const conDato = (x) => (x.hoy.valor === null ? 'sin datos' : `${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`);
+/** Lo que se mide en las mismas semanas y no es de este alimento. Va al lado y sin flecha ni pregunta: que coincida no dice que influya. Lo que nunca trajo
+ *  un dato no sale. ``fecha``: la semana que se mira, si no es la última; entonces cada cosa va como estaba esa semana. */
+export function mientras(enlaces, fecha = null) {
+  const son = enlaces.map((e) => e.nodo).filter((x) => x.hoy.valor !== null);
+  return son.length ? html`<div class="cad-mientras" data-desde="2"><h3>Mientras tanto</h3><ul>${son.map((x) => html`<li><b>${x.nombre}:</b> ${conDato(fecha ? enSemana(x, fecha) : x)}</li>`)}</ul></div>` : '';
+}
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------
 

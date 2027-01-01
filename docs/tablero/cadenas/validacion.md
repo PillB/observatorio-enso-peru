@@ -38,6 +38,16 @@ Con datos reales de papa, limón, cebolla, zanahoria y tomate, 150 lunes del 22 
 * **Para un alimento que se mueve mucho hay otro rango, más ancho** (`reciente+corrige`), aprobado solo entre 1,6 y 2,5 veces. Los límites se escribieron antes de correr su único examen. En otros 23 alimentos del mismo mercado, 2024 a 2026, su banda de 80 % contuvo 77 de cada 100 (72 casos; entre 67 y 88), y en los cinco, 83 (16 casos). Por encima de 2,5 hay 14 casos en cinco años y se piden 20: ahí no hay rango.
 * **Las toneladas** sin ajustar tampoco pasaron: su banda contuvo 87, demasiado ancha. Queda un solo intento de los tres.
 
+### El precio en el puesto: qué le hace falta
+
+Es otra pregunta, con su propio examen. Sus reglas se escribieron el 1 de enero de 2027, sin haber visto ninguna nota.
+
+* **Saber el mayorista ayuda** solo si se cumplen cinco cosas: el modelo se equivoca menos que él mismo sin ese precio, con un intervalo de 95 % sin el cero; también le gana al mejor pronóstico simple; la ventaja desaparece con el mayorista **de otro alimento**;
+  sigue en 2026 solo, porque la idea salió de mirar 2019 a 2025; y sigue al quitar cada alimento.
+* **Ese par va al examen salga como salga en 2022 y 2023.** Si fuera solo cuando gana, la cifra estaría escogida.
+* **Sin el mayorista es sin el mayorista:** con ruido en su lugar, el pronóstico tiene que salir igual hasta el último decimal.
+* El mismo freno, 1,6. Una semana con menos de dos visitas no se puntúa.
+
 **Nadie ve el futuro.** Todo lo publicado el día del pronóstico o después se cambia por ruido, y parte se borra. El pronóstico tiene que salir
 igual hasta el último decimal (`mira_adelante`). Atrapa cinco trampas distintas: cortar por la fecha del dato y no por la de su publicación, mirar una
 semana adelante, medir la variación con la serie entera, contar las filas que faltan y mover solo el último decimal.
@@ -61,6 +71,28 @@ Un pronóstico bueno no dice qué causa qué. Para escribir que algo «sube» o 
    Solo detiene entre 13 y 84 de cada 100 falsos, más cuanto más grande parecía el efecto: por eso va al final y no reemplaza a las otras.
 
 Aparte se publica qué tan fuerte tendría que ser una causa escondida para borrar el efecto. Eso informa y no aprueba.
+
+### El primero que pasó: del mayorista al puesto, cuando baja
+
+Por cada S/ 1 que baja el precio al por mayor en una semana, el del puesto baja S/ 1,12 en tres semanas (95 %: de 0,58 a 1,66). Es el promedio de papa, cebolla, limón, tomate y zanahoria en Lima, de 2019 a 2026.
+
+| Prueba | Qué salió |
+|---|---|
+| Otro programa, hecho aparte | 1,13 con 2019 a 2025, lo mismo que Efectos |
+| 2026, abierto una sola vez y con las reglas ya escritas | 0,82. Tenía que caer entre 0,27 y 1,99: **pasa** |
+| Las campañas en otro orden, los cinco alimentos a la vez | En 265 órdenes, nunca más de 0,31 |
+| ¿Y si solo bajó la compra? | En las 179 bajas con **más** toneladas que en las cuatro semanas anteriores sale 1,23 (de 0,61 a 1,85) |
+| ¿Los cinco son casos distintos? | Dos o más bajan la misma semana 81 veces; por azar serían 78 |
+
+* **La cifra no sirve para un alimento suelto.** En cebolla y papa baja cerca de la mitad; en zanahoria y limón, más de S/ 1,40. En papa, además, cambia según cómo se calcule (de 0,58 a 0,84).
+* **Las alzas se quedan en «suele ir con»**: el puesto ya venía subiendo antes. No quiere decir que las bajas pasen mejor. Comparadas entre sí no se ve diferencia, y 2026 también las acompaña (1,08).
+* **Puede ser algo alta.** Antes de una baja el puesto venía subiendo S/ 0,16: parte de lo que baja después puede ser un pico que se deshace.
+* **Falta** repetirlo con la lluvia como empujón, que el diseño prometía. La cuenta con toneladas ocupa su lugar y es más débil.
+
+### Por qué «lo usual» de un precio es una mediana, y sin inflación
+
+En la última semana de diciembre la papa blanca costó S/ 1,07, 2,31, 1,36, 0,92 y 0,74 de 2021 a 2025. Un año caro levanta el promedio, así que va la mediana. Y desde diciembre de 2021 todo subió 23 % en Lima (IPC del BCRP, hasta noviembre de 2026):
+en soles de cada año la papa cuesta 3,8 veces lo usual; en soles de hoy, unas 3. En el limón cambia la noticia: «18 % más que lo usual» pasa a ser «lo usual».
 
 ## Fuentes rotas y años extremos
 

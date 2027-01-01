@@ -50,6 +50,19 @@ node docs/tablero/umbrales/genera.mjs
 node docs/tablero/umbrales/pon-umbrales.mjs pagina.html pagina-con-umbrales.html
 ```
 
+La página ya publicada no se parte de cero: las fichas de «Alimentos» se agregan o se ponen al día sobre ella, y el bloque de umbrales se rehace entero. Los cortes que guardaron
+los expertos no se tocan, porque cada uno vive con el nombre de su ficha.
+
+```
+(cd python && python -m tools.alimentos_historia /tmp/semanas.json)     # dos años del SIEA, un minuto
+cd docs/tablero/auditoria/umbrales
+node historia-alimentos.mjs /tmp/semanas.json                           # la foto: alimentos-historia.json
+node pon-alimentos.mjs publicada.html fichas.html --solo-fichas
+node ../../umbrales/saca-datos.mjs fichas.html && node ../../umbrales/genera.mjs
+node pon-alimentos.mjs publicada.html con-alimentos.html && node arreglos.mjs con-alimentos.html nueva.html
+node prueba-pagina.mjs publicada.html nueva.html
+```
+
 ## Lo que falta saber
 
 - No se pudieron abrir y por eso no se citan: el artículo de Bortman sobre el canal endémico, la nota técnica de percentiles del SENAMHI y los

@@ -1,0 +1,114 @@
+"""Qué parte de cada alimento sale de un lugar cuya ruta a Lima está cortada hoy.
+
+Es una cuenta, no un efecto: junta lo que cada provincia suele mandar en estas semanas (``origenes``), por dónde pasa su ruta (``rutas-a-lima.csv``, de
+``tools/cadenas_rutas.py``) y los cortes totales del último reporte del MTC (rama ``data-vias-mtc``). No dice que algo dejó de llegar por un corte.
+
+Un corte está en una ruta si coinciden el código de la vía **y** la provincia, y si su punto queda a menos de ``CERCA_KM`` de la ruta. Nunca por la
+provincia sola. El corte sin vía o sin provincia no se reparte: se cuenta aparte.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import math
+import re
+from collections import defaultdict
+from datetime import date, timedelta
+from typing import Iterable, NamedTuple, Optional
+
+from .origenes import PorSemana, nombres, usual
+
+#: El punto que da el MTC puede caer a unas cuadras de la vía; a más de esto, es otra parte de la misma carretera.
+CERCA_KM = 5.0
+#: Un origen con menos que esto de lo que llega va en «otros».
+CHICO = 0.01
+GRADO_KM = 111.2
+
+
+class Corte(NamedTuple):
+    via: str
+    lugar: str  # provincia
+    km: str
+    desde: date
+    que: str
+    punto: Optional[tuple[float, float]]
+    entre: str = ""  # con las palabras del MTC: «entre Atico y Ocoña, en La Planchada»
+
+
+class Camino(NamedTuple):
+    pasa: dict[str, frozenset[str]]  # provincia → vías nacionales por las que la cruza
+    linea: list[tuple[float, float]]
+
+
+def _desde(f: dict[str, str]) -> date:
+    """Desde cuándo está cortada: si entró ya cortada a los reportes, desde el hecho; si antes dejaba pasar, desde el reporte que la dio por cortada."""
+    reporte = date.fromisoformat(f["estado_desde"].split(" ")[0])
+    nueva = f["primer_reporte"] == f["estado_desde"] and f["fecha_evento"]
+    return min(reporte, date.fromisoformat(f["fecha_evento"])) if nueva else reporte
+
+
+def _punto(f: dict[str, str]) -> Optional[tuple[float, float]]:
+    return (float(f["longitud"]), float(f["latitud"])) if f["longitud"] and f["latitud"] else None
+
+
+def _entre(f: dict[str, str]) -> str:
+    """«Atico - Ocoña» y «La Planchada Km 765+000- Km 765+650» → «entre Atico y Ocoña, en La Planchada». Lo que el reporte no dice, no se pone."""
+    puntas = [x.strip() for x in re.split(r"\s+[-–]\s+", f["tramo"]) if x.strip()]
+    sector = re.sub(r"\s*\(?\bkm\b.*$", "", f["sector"], flags=re.I | re.S).strip(" -–,:")
+    return ", ".join(x for x in (f"entre {puntas[0]} y {puntas[-1]}" if len(puntas) > 1 else "", f"en {sector}" if sector and sector not in puntas else "") if x)
+
+
+def cortes(csv_vias: str, estado: str = "interrumpido") -> tuple[list[Corte], int]:
+    """Los cortes totales vigentes y cuántos no dicen su vía o su provincia. Con ``estado="restringido"``, las vías con paso a medias."""
+    vigentes = [f for f in csv.DictReader(io.StringIO(csv_vias)) if f["vigente"] == "si" and f["estado"] == estado]
+    con = [f for f in vigentes if f["ruta"] and len(f["ubigeo"]) >= 4]
+    salen = [Corte(f["ruta"], f["ubigeo"][:4], f["km_inicio"].split(".")[0], _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f)) for f in con]
+    return sorted(salen, key=lambda c: (c.via, c.lugar, float(c.km or 0))), len(vigentes) - len(con)
+
+
+def caminos(csv_rutas: str, lineas: dict[str, list]) -> dict[str, list[Camino]]:
+    """Origen → sus rutas, la usual primero. La segunda cuenta solo si va por alguna provincia que la primera no cruza."""
+    pasa: dict[tuple[str, str], dict[str, frozenset[str]]] = defaultdict(dict)
+    for f in csv.DictReader(io.StringIO(csv_rutas)):
+        pasa[f["origen"], f["ruta"]][f["provincia"]] = frozenset(f["vias"].split())
+    salen = {}
+    for (origen, ruta), provincias in pasa.items():
+        if ruta == "1" or set(provincias) - set(pasa[origen, "1"]):
+            salen.setdefault(origen, []).append(Camino(provincias, [tuple(p) for p in lineas[f"{origen}-{ruta}"]]))
+    return salen
+
+
+def _lejos_km(punto: tuple[float, float], linea: Iterable[tuple[float, float]]) -> float:
+    ancho = math.cos(math.radians(punto[1]))
+    return GRADO_KM * min(math.hypot((x - punto[0]) * ancho, y - punto[1]) for x, y in linea)
+
+
+def en_la_ruta(camino: Camino, hay: Iterable[Corte]) -> list[Corte]:
+    return [c for c in hay if c.via in camino.pasa.get(c.lugar, ()) and (c.punto is None or _lejos_km(c.punto, camino.linea) <= CERCA_KM)]
+
+
+def _desvio(suyos: list[Camino], hay: list[Corte]) -> str:
+    if len(suyos) < 2:
+        return "no-hay"
+    return "cortado" if en_la_ruta(suyos[1], hay) else "abierto"
+
+
+def _origen(codigo: str, parte: float, suyos: list[Camino], hay: list[Corte]) -> dict:
+    """Una provincia sin carretera hasta Lima manda por río o por avión: no lleva cortes, y se dice que no tiene ruta."""
+    de = [{"via": c.via, "lugar": c.lugar, "km": c.km, "desde": c.desde.isoformat(), "que": c.que, "entre": c.entre} for c in (en_la_ruta(suyos[0], hay) if suyos else [])]
+    return {"lugar": codigo, "nombre": nombres()[codigo]["name"], "parte": round(100 * parte, 1), "cortes": de, "desvio": _desvio(suyos, hay)}
+
+
+def arma(alimento: str, dia: date, de: dict[str, PorSemana], total: PorSemana, rutas: dict[str, list[Camino]], hay: list[Corte]) -> dict:
+    """``de``: lugar → lunes → toneladas. ``total``: las semanas enteras, lunes → toneladas; las demás no cuentan para lo usual."""
+    semana, validas = dia - timedelta(days=dia.weekday()), set(total)
+    todo = usual(total, semana, validas)
+    if not todo:
+        raise ValueError(f"no hay tres años de {alimento} para decir cuánto suele mandar cada lugar")
+    partes = {c: (usual(s, semana, validas) or 0.0) / todo for c, s in de.items() if len(c) == 4}
+    grandes = sorted((c for c, p in partes.items() if p >= CHICO), key=lambda c: -partes[c])
+    salen = [_origen(c, partes[c], rutas.get(c, []), hay) for c in grandes]
+    # Junta muchos caminos: no lleva cortes, y su desvío no dice nada (el documento pide uno de tres valores).
+    otros = {"lugar": "otros", "nombre": "Otros lugares", "parte": max(0.0, round(100 - sum(x["parte"] for x in salen), 1)), "cortes": [], "desvio": "abierto"}
+    return {"nodo": f"abasto-{alimento}", "fecha": dia.isoformat(), "origenes": [*salen, otros]}

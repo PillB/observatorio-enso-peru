@@ -184,8 +184,8 @@ def de_los_valles(origen: dict) -> float:
 
 def pendientes(clave: str, alimento: str, origen: dict) -> list[dict]:
     """Los vínculos de un alimento, todos sin medir."""
-    def v(de: str, a: str, signo: int, frase: str) -> dict:
-        return {"id": f"{de}>{a}", "de": de, "a": a, "signo": signo, "evidencia": "sin-dato", "frase": frase}
+    def v(de: str, a: str, signo: int, motivo: str) -> dict:
+        return {"id": f"{de}>{a}", "de": de, "a": a, "signo": signo, "evidencia": "sin-dato", "motivo": motivo}
     ab, pr, n = f"abasto-{clave}", f"precio-{clave}", alimento.lower()
     calor_ = [v("calor", ab, -1, f"Creemos que el calor en la costa daña el cultivo y reduce lo que llega de {n}. Todavía no está medido")]
     return [*(calor_ if de_los_valles(origen) >= DE_LOS_VALLES else []),
@@ -284,13 +284,19 @@ def contrasta(doc: dict) -> dict:
 MISMO_CIERRE = 50
 
 
+def _entre(puntos: list[dict]) -> dict:
+    """«entre Atico y Ocoña, en La Planchada»: del tramo entero vale lo que dicen todos sus puntos. Si no coinciden, no se dice."""
+    dicen = {p.get("entre", "").split(", en ")[0] for p in puntos}
+    return {"entre": dicen.pop()} if len(dicen) == 1 and "" not in dicen else {}
+
+
 def _cierre(puntos: list[dict]) -> dict:
     """Los puntos dañados de un tramo, dichos como lo que son para quien maneja: una vía cerrada de tal a tal kilómetro."""
     if len(puntos) == 1:
         return {**puntos[0], "puntos": 1}
     primero, ultimo = puntos[0], puntos[-1]
     return {"via": primero["via"], "lugar": primero["lugar"], "km": primero["km"], "hasta": ultimo["km"], "desde": min(p["desde"] for p in puntos),
-            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos)}
+            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos)}
 
 
 def cierres(cortes: list[dict]) -> list[dict]:
@@ -306,7 +312,9 @@ def cierres(cortes: list[dict]) -> list[dict]:
 
 
 def _con_cierres(doc: dict) -> dict:
-    caminos = [{**x, "origenes": [{**o, "cortes": cierres(o["cortes"])} if o.get("cortes") else o for o in x["origenes"]]} for x in doc["caminos"]]
+    def juntos(o: dict) -> dict:
+        return {**o, **{k: cierres(o[k]) for k in ("cortes", "restringida") if o.get(k)}}
+    caminos = [{**x, "origenes": [juntos(o) for o in x["origenes"]]} for x in doc["caminos"]]
     return {**doc, "caminos": caminos}
 
 
