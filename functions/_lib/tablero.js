@@ -13,6 +13,7 @@
 //   cuentas, cuentas/ingresos, cuentas/registro, cuentas/exportar   administrador (tablero-cuentas-admin.js)
 //   POST invitacion                           sin sesión: la persona invitada recibe su contraseña (tablero-invitaciones.js)
 //   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
+//   POST ingesta/externo, /publico, /alimentos     Google Cloud con TABLERO_NUBE_TOKEN (docs/tablero/nube.md)
 //   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN; tormentas, también TABLERO_TORMENTAS_RESPALDO_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
 //   GET  tormentas, GET radar                públicas: el último documento de tormentas o del radar, o null (tablero-tormentas.js)
@@ -139,10 +140,10 @@ async function oficial({ db, env, request, session }) {
 const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
 
 async function salud(env) {
-  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null };
+  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null };
   if (!env.TABLERO_DB || !Object.keys(delSecreto(env)).length || !tokenListo(env)) return json(nada); // sin el secreto no hay cuenta de rescate
-  const [e, p, u, t, r] = await Promise.all(['externo', 'prospectiva', 'publico', 'tormentas', 'radar'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
-  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r) });
+  const [e, p, u, t, r, a] = await Promise.all(['externo', 'prospectiva', 'publico', 'tormentas', 'radar', 'alimentos'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
+  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r), horasDesdeAlimentos: horasDesde(a) });
 }
 
 const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : sinPermisoDeAdmin());
@@ -259,7 +260,7 @@ async function atender(request, env, url, ruta) {
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
   if (esDeOtroDespliegue(url)) return fail(403, `Esta es la dirección de un despliegue. Para entrar o enviar datos use la del sitio: ${url.hostname.replace(/^[^.]+\./, '')}`);
-  const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas|radar)$/);
+  const robot = ruta.match(/^ingesta\/(externo|publico|alimentos|prospectiva|tormentas|radar)$/);
   if (robot) return ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;

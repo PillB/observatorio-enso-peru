@@ -4,7 +4,7 @@ import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { DIA, fechaCorta, finDelDia } from '../tiempo.js';
 import { decisivo, ENVASE } from './alimentos-costo.js';
-import { DEL_MES, dice, esDelMes } from './alimentos-periodos.js';
+import { dice, esDelMes } from './alimentos-periodos.js';
 
 const NBSP = '\u00a0';
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
@@ -39,13 +39,6 @@ export const NOMBRE_COSTO = 'Costo mensual de alimentos básicos por persona';
 /** Cuántos alimentos suma, del departamento con menos al que tiene más: «12 a 18». */
 export const conRango = (doc) => { const l = enConjunto(doc).map(([, x]) => Object.keys(x.kilos).length); return `${Math.min(...l)} a ${Math.max(...l)}`; };
 export const enCuantos = (doc) => `${enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).length} de ${enConjunto(doc).length}`;
-/** Llega al corte con esta fuente y no con la otra del MIDAGRI: es crítico, y se dice que está en el límite. Si el archivo no trae la otra cifra, no se dice nada. */
-export const enLimite = (x) => nivelConjunto(x) === 2 && x.otraFuente < CRITICO;
-/** «Lambayeque y Pasco están en el límite: …» */
-export function losDelLimite(doc) {
-  const l = enConjunto(doc).filter(([, x]) => enLimite(x));
-  return l.length ? `En el límite, porque con los precios diarios del SISAP no llegan a ${CRITICO}${NBSP}%: ${lista(l.map(([c, x]) => `${DEP_NAMES[c]} (${pct(x.otraFuente, 1)})`))}.` : '';
-}
 /** Los que comparten el primer lugar con la cifra que se lee: 17,3 y 16,8 salen los dos como «+17 %», y nombrar a uno solo contradice al mapa. */
 export const primeros = (doc) => { const l = enConjunto(doc); return l.filter(([, x]) => pct(x.cambio) === pct(l[0][1].cambio)); };
 export const conjuntoDe = (doc, codigo) => doc.departamentos.find((d) => d.codigo === codigo)?.conjunto ?? null;
@@ -65,11 +58,12 @@ export const ultimoPrecio = ({ hasta }) => (hasta ? `último precio, ${fechaCort
 /** En otro periodo hace falta precio en los dos tramos que se comparan. */
 const enTramos = ({ ultimo, hay }) => (hay ? 'faltan precios de sus alimentos básicos en uno de los dos tramos' : `sin precio en los dos tramos${ultimo ? `; el último es del ${fechaCorta(ultimo)}` : ''}`);
 /** Por qué un departamento no tiene cambio de precio: no es lo mismo no reportar que reportar un solo día. */
-export function motivo({ falta }) {
+export function motivo({ falta }, doc) {
   if (!falta) return 'sin precio suficiente';
   if (falta.tramos) return enTramos(falta);
-  if (falta.dias) return `solo ${falta.dias} ${falta.dias === 1 ? 'día' : 'días'} de precio en diciembre`;
-  return falta.ultimo ? `sin precio en diciembre; el último es del ${fechaCorta(falta.ultimo)}` : 'no figura en los precios del MIDAGRI';
+  if (falta.basicos) return 'faltan precios de sus alimentos básicos en uno de los dos meses';
+  if (falta.dias) return `solo ${falta.dias} ${falta.dias === 1 ? 'día' : 'días'} de precio ${dice(doc).ahora}`;
+  return falta.ultimo ? `sin precio ${dice(doc).ahora}; el último es del ${fechaCorta(falta.ultimo)}` : 'no figura en los precios del MIDAGRI';
 }
 
 // --- Qué se puede ver en el mapa ----------------------------------------------------------------------------------------------
@@ -139,7 +133,7 @@ function pintaEnvio(d, envios) {
 /** Los tonos de «en conjunto»: gris si no subió, amarillo claro sin alerta, ámbar en vigilancia y rojo en crítico. */
 export const TONO_CONJUNTO = [0, 1, 3, 4];
 /** En soles redondos: «S/ 101 en diciembre, S/ 15 más que en noviembre». Un cambio de centavos es «lo mismo», y no «S/ 0 más». */
-export function cuesta(x, { ahora, que } = DEL_MES) {
+export function cuesta(x, { ahora, que }) {
   const mas = Math.abs(Math.round(x.mas));
   return `S/${NBSP}${Math.round(x.costo)} ${ahora}, ${mas ? `S/${NBSP}${mas} ${x.mas < 0 ? 'menos' : 'más'}` : 'lo mismo'} ${que}`;
 }
@@ -148,7 +142,7 @@ function pintaConjunto(d, v, doc) {
   const x = d.conjunto;
   if (!x) return null;
   const n = nivelConjunto(x);
-  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.cambio, 1)} ${dice(doc).enEl}, ${DICHO[n]}${enLimite(x) ? ', en el límite' : ''}; ${cuesta(x, dice(doc))}`) };
+  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.cambio, 1)} ${dice(doc).enEl}, ${DICHO[n]}; ${cuesta(x, dice(doc))}`) };
 }
 const PINTA = { conjunto: pintaConjunto, precio: pintaPrecio, anual: pintaAnual, soles: pintaSoles, cosecha: pintaCosecha, envio: (d, v) => pintaEnvio(d, v.envios) };
 
@@ -179,8 +173,8 @@ function sinEste(d, n) {
   return cortes.length ? `lo reporta por cortes: ${lista(cortes.map((x) => `${x.n.slice(n.length + 2)} ${pct(x.mes)}`))}` : 'sin precio de este alimento en los dos meses';
 }
 const faltaEnMapa = { precio: (d, v) => (precioDe(d, v.alimento)?.mes ?? null) === null };
-const porQueFalta = (d, v) => (v.tipo === 'precio' && d.alimentos.length ? sinEste(d, v.alimento) : v.tipo === 'anual' && precioDe(d, v.alimento) ? 'sin precio de hace un año' : motivo(d));
-export const sinColor = (doc, v) => doc.departamentos.filter((d) => (sinCifra[v.tipo] ?? faltaEnMapa[v.tipo])(d, v)).map((d) => [DEP_NAMES[d.codigo], porQueFalta(d, v)]);
+const porQueFalta = (d, v, doc) => (v.tipo === 'precio' && d.alimentos.length ? sinEste(d, v.alimento) : v.tipo === 'anual' && precioDe(d, v.alimento) ? 'sin precio de hace un año' : motivo(d, doc));
+export const sinColor = (doc, v) => doc.departamentos.filter((d) => (sinCifra[v.tipo] ?? faltaEnMapa[v.tipo])(d, v)).map((d) => [DEP_NAMES[d.codigo], porQueFalta(d, v, doc)]);
 
 /** Un departamento con varias ciudades se pinta con la mediana: se dice cuánto cambió cada una, o «+99 %» en Jaén parecería un error frente al «+23» de Cajamarca. */
 export function porCiudad(doc, v) {

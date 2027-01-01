@@ -1,4 +1,4 @@
-"""Un tablero de mentira y quien da el pase de Google, para ``prueba.sh`` y ``prueba-n8n.sh``. Recibe como el de verdad: con su clave, con la huella
+"""Un tablero de mentira y quien da el pase de Google, para los ``prueba*.sh`` de esta carpeta y de ``nube/tablero``. De cada tipo de documento recibe como el de verdad: con su clave, con la huella
 del documento y solo uno más nuevo que el que tiene. ``ESCUCHA`` es en qué dirección, y ``POST /la-otra``, que la otra computadora envió la misma
 imagen un segundo después."""
 import hashlib
@@ -15,7 +15,7 @@ def _hora(texto: str) -> datetime:
 
 
 class Contesta(BaseHTTPRequestHandler):
-    publicado = b"null"
+    publicado: dict[str, bytes] = {}
 
     def _dice(self, codigo: int, cuerpo: bytes) -> None:
         self.send_response(codigo)
@@ -24,8 +24,8 @@ class Contesta(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(cuerpo)
 
-    def _hecho(self) -> str:
-        return (json.loads(Contesta.publicado) or {}).get("generadoEn", "")
+    def _hecho(self, tipo: str = "tormentas") -> str:
+        return json.loads(self.publicado.get(tipo, b"{}")).get("generadoEn", "")
 
     def do_GET(self) -> None:
         if self.path.startswith("/computeMetadata/"):
@@ -35,19 +35,19 @@ class Contesta(BaseHTTPRequestHandler):
             horas = (datetime.now(timezone.utc) - _hora(self._hecho())).total_seconds() / 3600 if self._hecho() else None
             self._dice(200, json.dumps({"horasDesdeTormentas": horas}).encode())
         else:
-            self._dice(200, Contesta.publicado)
+            self._dice(200, self.publicado.get(self.path.rpartition("/")[2], b"null"))
 
     def do_POST(self) -> None:
         if self.path == "/la-otra":
-            Contesta.publicado = json.dumps({**json.loads(Contesta.publicado), "generadoEn": f"{_hora(self._hecho()) + timedelta(seconds=1):%Y-%m-%dT%H:%M:%SZ}"}).encode()
+            self.publicado["tormentas"] = json.dumps({**json.loads(self.publicado["tormentas"]), "generadoEn": f"{_hora(self._hecho()) + timedelta(seconds=1):%Y-%m-%dT%H:%M:%SZ}"}).encode()
             return self._dice(200, b"{}")
         cuerpo = self.rfile.read(int(self.headers["Content-Length"]))
         if self.headers["Authorization"] != f"Bearer {CLAVE}" or self.headers["X-Tablero-Sha256"] != hashlib.sha256(cuerpo).hexdigest():
             return self._dice(401, b'{"error": "No autorizado."}')
-        hecho = json.loads(cuerpo)["generadoEn"]
-        if hecho <= self._hecho():
-            return self._dice(409, json.dumps({"error": "Ya hay un documento igual de nuevo o m\u00e1s nuevo.", "generadoEn": self._hecho()}).encode())
-        Contesta.publicado = cuerpo
+        tipo, hecho = self.path.rpartition("/")[2], json.loads(cuerpo)["generadoEn"]
+        if hecho <= self._hecho(tipo):
+            return self._dice(409, json.dumps({"error": "Ya hay un documento igual de nuevo o m\u00e1s nuevo.", "generadoEn": self._hecho(tipo)}).encode())
+        self.publicado[tipo] = cuerpo
         self._dice(201, json.dumps({"ok": True, "generadoEn": hecho}).encode())
 
 

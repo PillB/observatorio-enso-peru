@@ -63,6 +63,9 @@ los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`,
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
 valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan las áreas.
 
+`ingesta/alimentos` recibe los archivos de «Alimentos» en un solo documento, y se conserva solo el último. La abre `TABLERO_NUBE_TOKEN`, el token de las lecturas de
+[Google Cloud](nube.md), que además abre `externo` y `publico`, y ninguna otra.
+
 `ingesta/tormentas` e `ingesta/radar` tienen su propio token, `TABLERO_TORMENTAS_TOKEN`: vive en la computadora que las calcula
 ([tormentas](../tormentas.md#el-reloj)) y no abre las otras dos. `ingesta/tormentas` acepta además `TABLERO_TORMENTAS_RESPALDO_TOKEN`, el del
 [respaldo al lado de n8n](../tormentas.md#el-respaldo-al-lado-de-n8n): está en un servidor ajeno y se puede anular sin parar a los otros. Un secreto que se borra deja de valer al terminar la
@@ -96,7 +99,7 @@ documento entero siempre sale con la lista; una copia guardada antes de ese día
 ### Levantarlo en local
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
-memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
+memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_NUBE_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
 `TABLERO_MODO` y `TABLERO_HECHOS`.
 
 ## La consola

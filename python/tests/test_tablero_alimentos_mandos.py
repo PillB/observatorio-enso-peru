@@ -60,7 +60,7 @@ def papa(page) -> str:
 @pytest.mark.browser
 @pytest.mark.parametrize(("ancho", "alto"), TAMANOS)
 def test_cada_periodo_cambia_toda_la_pagina(pagina, ancho, alto):  # noqa: F811
-    page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
+    page = pagina("/15", ahora=EL_30, ancho=ancho, alto=alto)  # Lima, que reporta en los tres; Junín, el más caro, dio su último precio el 24
     fallas: list[str] = []
     page.on("pageerror", lambda e: fallas.append(str(e)))
     expect(page.locator("button[data-periodo]:visible")).to_have_text(list(NOMBRES.values()))
@@ -85,7 +85,7 @@ def test_el_periodo_queda_al_recargar_y_volver_al_mes_no_deja_nada_guardado(pagi
     expect(page.locator("button[data-periodo=hoy]:visible")).to_have_attribute("aria-pressed", "true")
     assert suya(page) == {"periodo": "hoy"}
     periodo(page, "mes")
-    assert suya(page) == {} and "+30" in papa(page)
+    assert suya(page) == {} and "+31" in papa(page)
 
 
 @pytest.mark.browser
@@ -260,12 +260,12 @@ def test_sin_los_archivos_nuevos_se_ve_el_ultimo_mes_y_se_dice(abre):  # noqa: F
     page.route(re.compile(r"/alimentos/(periodos|generales)\.json"), lambda r: r.fulfill(status=404, body=""))
     page.goto(page.url.split("#")[0] + "#/publico/alimentos")
     page.locator(f"{MAPA} path[data-depto]").first.wait_for()
-    assert "+30" in papa(page)
+    assert "+31" in papa(page)
     expect(page.locator(".ali-generales")).to_contain_text("No llegaron los datos generales")
     expect(page.locator(f"{FRANJA} li")).to_have_count(3)
     periodo(page, "semana")
     expect(page.locator(".ali-titulo")).to_contain_text("No llegaron los precios de otros periodos")
-    assert "+30" in papa(page)
+    assert "+31" in papa(page)
 
 
 @pytest.mark.browser

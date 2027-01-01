@@ -1,14 +1,14 @@
 # «Alimentos» por periodos, con indicadores y fórmulas de cada persona
 
-Lo que se suma a [Alimentos y cosechas](alimentos.md): los cuatro periodos de «Cómo amaneció», una franja de indicadores y fórmulas propias. El último mes sigue
-siendo el de `precios.json`, cifra por cifra; lo comprueba una prueba.
+Lo que se suma a [Alimentos y cosechas](alimentos.md): los cuatro periodos de «Cómo amaneció», una franja de indicadores y fórmulas propias. El último mes
+es el de `precios.json`, cifra por cifra; lo comprueba una prueba. Cómo se arma: [alimentos-mes.md](alimentos-mes.md).
 
 ## Los periodos
 
 | Botón | Qué compara | De dónde sale |
 |---|---|---|
 | Total | Los últimos 7 días frente al 1 al 7 de noviembre | `periodos.json` |
-| Último mes (con el que abre) | El promedio de diciembre frente al de noviembre | `precios.json` |
+| Último mes (con el que abre) | El promedio del mes frente al del anterior; [cuándo entra el mes nuevo](alimentos-mes.md#cuándo-entra-el-mes-nuevo) | `precios.json` |
 | Último mes, con «cuatro semanas» en «Personalizar» | Los últimos 7 días frente a los mismos 7 de cuatro semanas antes | `periodos.json` |
 | Última semana | 7 días frente a los 7 anteriores | `periodos.json` |
 | Hoy | El último precio de cada ciudad frente al que dio antes | `periodos.json` |
@@ -19,10 +19,14 @@ navegador, aparte del de «Cómo amaneció».
 * **«Hoy» no es siempre el día de hoy.** Las ciudades reportan lunes, miércoles y viernes. El día de referencia es el último con precio en la mitad de las que siguen
   reportando. En la lectura del 30 de diciembre era el lunes 28; en la del 31, el miércoles 30. Lima al por mayor llega casi a diario y lleva su propia fecha.
 * **Se comparan las mismas variedades.** Si una deja de reportarse, el promedio se movería sin que cambie ningún precio.
+* **En Lima al por mayor cada variedad cuenta según cuánto llega de ella.** Las toneladas son las de 2025, el último año completo antes de la emergencia
+  (`data/tablero/alimentos-pesos-lima.json`). La papa blanca es ocho de cada diez toneladas: contando igual que las demás, el alza de la papa en cuatro semanas salía 50 % y es 77 %. Solo entran
+  las variedades con precio en los dos tramos, y los pesos se reparten entre ellas. Una sin toneladas no cuenta; en aceite, fideos y frijol no se publican las de ninguna, y todas cuentan igual.
+  La papa seca queda fuera. En las demás ciudades no se publica cuánto llega de cada variedad: ahí todas cuentan igual.
 * **En la semana y hoy la cifra del país es un promedio de ciudades;** en lo demás, la ciudad que queda en la mitad. En pocos días la mayoría no se mueve y la
   mediana daría 0. La cabecera de la columna lo dice.
 * **Un dato que falta no es un cero:** dice «sin dato», y el departamento dice por qué.
-* **Cada mercado de Lima se atrasa por su cuenta.** Lo que llega de un alimento se cuenta hasta el último día en que reportó el mercado donde más entra, y la nota dice cuál es. Con una semana de
+* **Cada mercado de Lima se atrasa por su cuenta.** Lo que llega de un alimento se cuenta hasta el último día en que reportaron todos los mercados por donde entra al menos la décima parte, y la nota dice cuál es. Con una semana de
   atraso queda sin dato.
 * **Un precio imposible se salta y se cuenta.** En el historial del SIEA hay seis, como un azúcar a S/ 204.
 * **«Hoy», frente al año pasado, es ese mismo día de la semana** (364 días antes), no el promedio de los días de al lado. Si ese día no se reportó, la columna dice «sin dato».
@@ -38,7 +42,7 @@ navegador, aparte del de «Cómo amaneció».
 Son criterio del equipo. Con 30 % en una semana no saldría casi ninguna. **Los cortes del costo de lo básico (5 % y 10 %) no cambian con el periodo:** son de un mes,
 y con menos días es más difícil llegar. «Ningún departamento crítico en la semana» no quiere decir que esté bien: hay que mirar también el mes.
 
-Hay una tarjeta nueva, **la mayor alza al por mayor en Lima**. El 30 de diciembre el limón pasó ahí de S/ 2,38 a 5,92 y en las ciudades todavía no se veía.
+Hay una tarjeta nueva, **la mayor alza al por mayor en Lima**. El 30 de diciembre el limón pasó ahí de S/ 2,02 a 5,55 y en las ciudades todavía no se veía.
 
 ### Alternativas que se descartaron
 
@@ -97,17 +101,17 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 
 ## Cómo se renueva
 
-**Cada 15 minutos**, en el trabajo `alimentos` de `tablero.yml`, con el [reloj de Cloudflare](reloj-respaldo.md):
+**Cada 15 minutos, en [Google Cloud](nube.md)** cuando está instalado. Si no, o si calla 45 minutos, en el trabajo `alimentos` de `tablero.yml`, cada 75 a 90:
 
 1. A cada fuente se le hace una pregunta corta: ¿cambió algo?
 2. Solo si cambió, o si la última lectura entera es de hace un día, se lee completa.
-3. Lo leído y `estado.json` van a la rama `data-alimentos`, sin publicar el sitio entero.
+3. Lo leído y `estado.json` van a la base del Tablero, desde Google, o a la rama `data-alimentos`, desde GitHub. No se publica el sitio entero.
 4. La página los pide a `/data/alimentos/` (`functions/_lib/alimentos-datos.js`) al abrir, cada 15 minutos y al volver a la pestaña. Conserva el periodo, los indicadores y las fórmulas que
    se hayan elegido.
 
 | Fuente | Pregunta corta | Lectura entera | Cada cuánto publica |
 |---|---|---|---|
-| MIDAGRI, SIEA | La hora en que renovó su tablero, 109 kB | 176 000 filas, 20 s | Una vez al día. Cada ciudad, tres por semana |
+| MIDAGRI, SIEA, para los periodos y para el último mes | La hora en que renovó su tablero, 109 kB, una vez para los dos | 176 000 filas, 20 s, una vez para los dos | Una vez al día. Cada ciudad, tres por semana |
 | BCRP | Las cinco series, 5 kB | La misma | Una vez al mes |
 | SENAMHI | Mes y número de filas de cada cultivo | Cinco capas | Una vez al mes |
 | MIDAGRI, siembras y alerta | El número de la última edición | A mano: son PDF con cuadros dibujados | Cuando sale uno |
@@ -115,7 +119,7 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 **Revisar cada 15 minutos no hace más nuevo un dato.** Hace que lo nuevo se vea a los pocos minutos de publicado. La página dice cuándo se revisó y, en la nota «i», hasta qué día llega cada
 fuente.
 
-**Lo que este trabajo no renueva:** `precios.json`, el cuadro del último mes. Su lector lo prepara la otra parte del equipo, y la función ya acepta ese archivo en la rama. El dato de
+**Lo que este trabajo no renueva:** la producción y el consumo por persona de `precios.json` ([qué sigue a mano](alimentos-mes.md#lo-que-sigue-a-mano)). El dato de
 inseguridad alimentaria del INEI es anual: no hay otro hasta que publique el de 2026.
 
 A mano, para mirar o para la copia que va con el sitio (con `--mira` los dos últimos no escriben):
@@ -137,15 +141,15 @@ Una fuente que falla no frena a las otras ni borra lo último bueno. La página 
 
 | Causa | Qué pasó | Quién actúa |
 |---|---|---|
-| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en 15 minutos |
+| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en la lectura siguiente |
 | `rechaza` | 401, 403, 429 y parecidos | El equipo: probar **una vez** desde el Perú con el mismo nombre. Si también rechaza, parar y pedir acceso |
 | `comprobacion` | Una página contra robots, aunque venga con un 200 | El equipo: no se rodea. Pedir acceso u otra fuente oficial |
 | `direccion` | 404 | El equipo: buscar la dirección nueva en la página de la institución |
 | `forma` | Cambió una columna, un nombre o la base de un índice | El equipo: corregir el lector. Se vuelve a bajar entero cada 2 horas, no cada 15 minutos |
-| `retenida` | La fecha retrocede, o llegó menos de 80 % de lo que había | El equipo: mirar la fuente |
+| `retenida` | Alguna fecha retrocede, falta un departamento o llegó menos de 80 % de lo que había | El equipo: mirar la fuente |
 | `edicion` | Salió un PDF más nuevo | El equipo: escribir su cifra en `alimentos_generales.py` y su número en `EDICIONES` |
 
-Si la rama no responde, la función sirve la copia del sitio, y una página abierta no cambia lo que muestra por algo más viejo. Si nadie revisó en una hora, dice «Atrasado».
+Si no responden ni la base ni la rama, la función sirve la copia del sitio, y una página abierta no cambia lo que muestra por algo más viejo. Si nadie revisó en una hora, dice «Atrasado».
 
 ### Rutas que se probaron y no se usan
 
@@ -161,7 +165,7 @@ Si la rama no responde, la función sirve la copia del sitio, y una página abie
 
 | Archivo | Qué hace |
 |---|---|
-| `python/enso/tablero/alimentos_periodos.py`, `alimentos_generales.py` | Las cuentas. Sin red |
+| `python/enso/tablero/alimentos_periodos.py`, `alimentos_mes.py`, `alimentos_generales.py` | Las cuentas. Sin red |
 | `alimentos_bcrp.py`, `alimentos_refresco.py`, `tools/alimentos_refresca.py` | El lector del BCRP, las reglas de la renovación (sin red) y quien hace los pedidos |
 | `publico/alimentos-renueva.js` | Trae los archivos, los vuelve a pedir y dice cuándo se revisaron |
 | `publico/alimentos-periodos.js` | El mismo documento en otro periodo, y cómo se nombra cada uno |
