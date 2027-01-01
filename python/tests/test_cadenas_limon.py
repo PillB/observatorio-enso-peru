@@ -24,11 +24,12 @@ def _lluvia(mojados=(), cuanto=40.0, hasta=ULTIMA, sin=()):
     return {d: cuanto if d.year in mojados and d.month < 5 else 10.0 for d in semanas if d not in sin}
 
 
-def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None):
+def _fijo(tmp_path, mojados=(2008, 2012), frase=None, mm=None, **mas):
     nombra = ", ".join(map(str, mojados[:-1])) + f" y {mojados[-1]}"
     fijo = {"hecha": "2027-01-01", "firma": "otro programa", "frase": frase or f"Cuando llueve suele haber menos. Pasó desde 2007: {nombra}.",
             "fuenteLluvia": {"institucion": "NASA", "url": "https://x"}, "fuenteCosecha": {"institucion": "BCRP", "url": "https://x"},
-            "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]}}
+            "cosecha": {"desde": "2007-01-01", "miles": [30.0 + (a in mojados) for a in range(2007, 2027) for _ in range(12)][:238]}, "lluvia": {"desde": str(DESDE), "mm": mm or [*_lluvia(mojados).values()]},
+            "fraseSecos": "En los otros 18 años faltó tanto una sola vez, en 2015.", **mas}
     (tmp_path / "fijo.json").write_text(json.dumps(fijo), encoding="utf-8")
     return tmp_path / "fijo.json"
 
@@ -74,6 +75,20 @@ def test_los_anos_los_elige_la_lluvia_y_los_secos_dan_lo_usual(tmp_path):
     assert r["secos"]["semanas"][-3:] == [160.0, 170.0, 180.0]
     largos = x._lo_mas_seco(x.Lluvia(_lluvia(), ULTIMA), [2019, 2021])
     assert len(largos) == 18 and largos[-2:] == [170.0, 170.0], "2019 y 2021 tienen 17 semanas: la última vale también para la 18"
+
+
+def _cosecha(**agosto_y_setiembre):
+    """30 cada mes, y en agosto y setiembre lo que se pida de cada año."""
+    return {"desde": "2007-01-01", "miles": [float(agosto_y_setiembre.get(f"de{a}", 30)) if m in (8, 9) else 30.0 for a in range(2007, 2027) for m in range(1, 13)]}
+
+
+def test_de_los_secos_se_dice_cuantos_dieron_tan_poco_y_si_el_banco_corrige_la_frase_se_calla(tmp_path):
+    """En 2008 faltó 50 % y en 2012, 20 %: «tanto» es 20. El usual de 2015 no lo cuenta a él: 30 y 30."""
+    def secos(**mas):
+        return _arma(tmp_path, date(2026, 12, 31), _fijo(tmp_path, cosecha=_cosecha(de2008=15, de2012=24, **mas)))["secos"]
+    x2015 = secos(de2015=24)
+    assert x2015["cosechas"][6] == {"ano": 2015, "hay": 48.0, "usual": 60.0} and len(x2015["cosechas"]) == 18 and x2015["frase"].endswith("en 2015.")
+    assert secos(de2015=25)["frase"] is None and secos(de2015=24, de2019=20)["frase"] is None and secos()["frase"] is None
 
 
 def test_lo_usual_mira_solo_tres_anos_a_cada_lado():
@@ -126,19 +141,21 @@ def _juzga(*por_mes, corte=date(2027, 10, 31), **mas):
 
 
 def test_lo_escrito_se_cumple_con_veinte_por_ciento_menos_y_no_con_diecinueve():
-    assert _juzga(100, 100, 100, 80, 80, 100) == [(-20.0, True), (-20.0, False)]
+    assert _juzga(100, 100, 100, 80, 80, 100) == [(-20.0, True), (-10.0, False)]
     assert _juzga(100, 100, 100, 81, 81, 100)[0] == (-19.0, False)
 
 
 def test_si_el_limon_falta_desde_mayo_solo_lo_ve_la_segunda_medida():
-    """Si la lluvia de noviembre adelanta la falta, agosto contra mayo sale normal: por eso se escribió otra antes de tener un dato."""
+    """Si la lluvia de noviembre adelanta la falta, agosto contra mayo sale normal: por eso se escribió otra antes de tener un dato. Lo que falte desde setiembre no es suyo."""
     assert _juzga(60, 60, 70, 75, 80, 100) == [(pytest.approx(22.5, abs=0.5), False), (-40.0, True)]
-    assert x.apuesta({**PAREJO, **_llega(2027, 100, 100, 100, 70, 75, 100)}, 2027, SECOS, date(2027, 10, 31))["segunda"]["meses"] == [8, 9]
+    peor = x.apuesta({**PAREJO, **_llega(2027, 100, 90, 60, 80, 10, 10)}, 2027, SECOS, date(2027, 10, 31))["segunda"]
+    assert peor["meses"] == [7, 8] and peor["sale"] == -30.0
 
 
 def test_no_se_juzga_antes_de_tiempo_ni_con_medio_mes():
-    assert _juzga(100, 100, 100, 50, 50, 50, corte=date(2027, 9, 29)) == [None, None]
-    assert [bool(v) for v in _juzga(100, 100, 100, 50, 50, 50, corte=date(2027, 9, 30))] == [True, False]
+    assert _juzga(100, 100, 50, 50, 50, 50, corte=date(2027, 8, 30)) == [None, None]
+    assert [bool(v) for v in _juzga(100, 100, 50, 50, 50, 50, corte=date(2027, 9, 29))] == [False, True]
+    assert [bool(v) for v in _juzga(100, 100, 100, 50, 50, 50, corte=date(2027, 9, 30))] == [True, True]
     assert _juzga(100, 100, 100, 50, 50, 100, sin=6)[0] == (-50.0, True) and _juzga(100, 100, 100, 50, 50, 100, sin=7)[0] is None, "de 30 días, hacen falta 24"
 
 

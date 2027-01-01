@@ -147,20 +147,21 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 | **10 % más barato, o más** | **5** (4 a 6) | 2,4 |
 | 10 % más caro, o más | 2 (1 a 3) | 2,2 |
 
-* **La frase:** «En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.» No dice nada del limón.
+* **La frase:** «En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, 2 y 2.» No dice nada del limón.
 * **En 2026, abierto una vez,** hubo 9 alzas: más barato en 3,3 de 10 y más caro en 2,0, dentro de lo escrito antes.
 * **Cuánto tarda en volver a lo normal no va a la pantalla.** Hasta 2025 habían vuelto 4,3 de 10 a las dos semanas; en 2026, 1 de 10.
 
 **4. La lluvia en la costa de Piura y el limón de setiembre. `asociacion`.** En 2017 y 2023 el limón faltó dos veces: en marzo, por el camino, y otra vez en agosto y setiembre. Para ver si era casualidad se usó la cosecha mensual del país, que el Banco Central publica desde 2007, en dos años lluviosos sin mirar, 2008 y 2012: agosto y setiembre dieron 51 % menos que mayo a julio, contra 29 % menos en los 15 años secos. La regla pedía 20 puntos de diferencia y salieron 22.
 
-* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje.
+* **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje. Y al lado: «En los otros 16 años faltó tanto una sola vez, en 2013.»
 * **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve».
 * **En 2017 el limón ya venía bajo antes de la lluvia:** 23 % menos en diciembre de 2016 y 25 % en enero, contra los años de al lado. La cuenta no cambia, porque compara agosto y setiembre con mayo a julio del mismo año. Pero no todo lo que faltó en 2017 se lo llevó la lluvia.
 * **¿Lluvia o calor? Apunta a la lluvia, y no alcanza a probarlo.** Con las dos puestas a la vez, de 2007 a 2023, la caída va con la lluvia (0,36; la regla pedía 0,4) y nada con el calor (0,02). Los tres años calientes y secos, 1997, 2014 y 2015, dieron más limón que los de al lado. Lo midió Cultivos. Sigue siendo una asociación.
 * **La apuesta, escrita el 1 de enero de 2027.** Si de enero a abril de 2027 caen 400 mm o más en Sullana (satélite IMERG), en agosto y setiembre llegará a Lima 20 % menos limón por día, o más, que de mayo a julio. La señal se sabe a mediados de mayo. Si llueve menos, no corre; si llueve y no cae, falló y se dice.
 * **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 1998 a 2025 esos dos meses no pasaron de 27. Si el limón falta antes, mayo a julio ya vendrá bajo
-  y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a octubre, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y **no cuenta como la quinta vez**.
-  De 2020 a 2026 solo la habría cumplido 2023. En la cosecha del país, que empieza en 2007, también la habrían cumplido 2 de 15 años secos: tener dos medidas hace más fácil acertar por suerte.
+  y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a agosto, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón
+  faltó antes de lo que dice la frase, **no cuenta como la quinta vez** y no va a la pantalla. Solo corre si se pasan los 400 mm. Quien valida la firmó con un cambio, antes de cualquier dato de 2027:
+  setiembre y octubre quedaron fuera, porque esa falta ya la mira la primera. Así, de 2020 a 2026 no la habría cumplido ningún año, y en la cosecha del país, de 2009 a 2026, la cumplen 2017 y uno seco, 2009.
 * **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
 
 ### Las que quedan cerradas
@@ -180,3 +181,43 @@ No se reabren sin un dato nuevo, y la pregunta se escribe otra vez antes de mira
 **La respuesta para la pantalla.** Lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir. Lo que sí se repite cada año es fin de año, y ya está dentro de «lo usual».
 
 **Lo que se paga.** Los tamaños valen para un efecto igual en todos los casos. La escasez se mide con la misma vara de la pantalla y eso deja fuera 2019 a 2022: se repite con esos años como segundo camino. Y 2026 no está del todo cerrado para ella: quien valida ya lo usó para juzgar pronósticos de toneladas.
+
+## 6. Si llega menos, ¿cuánto sube el precio?
+
+Es la unión que le falta al dibujo: de lo que manda cada origen al precio. Estaba cerrada porque, cuando el precio sube, también se manda más, y no hay una causa de afuera que separe las dos cosas.
+Se reabre con otra pregunta: **cuánto sube, por lo menos**. Casi todo lo que enreda la cuenta la achica, así que da un piso. Programas: [`menos_llega.py`](../../../python/enso/cadenas/menos_llega.py) y
+[`menos_llega_corrige.py`](../../../python/enso/cadenas/menos_llega_corrige.py).
+
+**Escrito el 1 de enero de 2027, antes de juntar una sola tonelada con un precio.** El resultado irá debajo, salga lo que salga.
+
+| Qué | Definición |
+|---|---|
+| La cifra | Cuánto sube el precio al por mayor en una semana en que llega 10 % menos. Promedio de papa, cebolla, limón, tomate y zanahoria, con el mismo peso |
+| Lo que llega | Toneladas de la semana contra el promedio de las cuatro de antes, en logaritmo. Más de la mitad menos, o más del doble, cuenta como la mitad o el doble |
+| El precio | Media de lunes a sábado contra la semana anterior, en logaritmo |
+| Lo que se descuenta | Las cuatro semanas anteriores de las dos cosas, qué tan lejos está el precio de su promedio de 26 semanas, el mes de cada alimento, y lo que llegó de los otros cuatro |
+| Semanas | De 2019 a 2025, sin la cuarentena de 2020, Navidad, Año Nuevo, Fiestas Patrias ni Semana Santa. **2026 queda cerrado:** lo abre quien valida, una vez |
+| El rango | El más ancho entre sortear bloques de 4, 8 y 13 semanas, y sacar una campaña cada vez |
+
+**Tres caminos.** Por semana; por día, porque la carga de esta noche salió ayer y no responde al precio de hoy; y por semana quitando lo que les pasó a los cinco a la vez.
+**Y una corregida:** se busca cuánto responden los orígenes al precio, que es la respuesta con la que lo de un origen deja de tener que ver con lo de otro
+([instrumentos granulares, versión robusta](https://arxiv.org/html/2304.01273v3)). Lo que se publica es **el más bajo** de los tres bordes de abajo y la corregida.
+
+**Lo que la haría caer, decidido antes**
+
+| | Qué se pide |
+|---|---|
+| Casos | 8 faltas separadas de 10 % o más, por alimento |
+| El precio de antes | No sube la semana anterior: menos de un tercio de la cifra. Si falla, la palabra baja a `asociacion` |
+| Lo que no debería moverse | El precio de los otros cuatro: menos de un tercio. Si falla, `asociacion` |
+| El azar | Correr los precios medio año o más: p menor que 0,05 entre 11 preguntas |
+| Sin cada cosa | No baja de la mitad sin cada alimento, sin cada campaña, con limón y tomate solos, sin las semanas de falta general, ni con el origen mayor aparte. Sin paros ni vías cortadas, no baja más de un tercio |
+| El mínimo | 2 % o más. Con menos, una noticia que hace esperar a los que guardan basta para inventarlo |
+
+**Probada en mundos inventados.** En 420 sin ningún efecto no publicó nada. En 480 con efecto nunca dijo más que la verdad: donde es 5,5 % dice «4 % o más».
+
+**Lo que se paga: calla de más.** Si los orígenes responden rápido al precio, o el efecto es de 2 a 3 %, saldrá «no se ve» aunque exista. Y «no se ve» no es «no sube».
+Tampoco es un valor del medio: no dibuja una curva ni se suma con otras causas.
+
+**Por qué un especialista la rechazaría.** «Precio contra cantidad es el error de primer curso.» Lo es si se vende como la cifra exacta. Aquí va como piso, cada cosa que lo enreda se probó,
+y las dos que lo exageran tienen su prueba: el que guarda, con limón y tomate solos y con la corregida; el anuncio de un paro, sin esas semanas y con los otros frescos.

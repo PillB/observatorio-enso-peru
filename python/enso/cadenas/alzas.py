@@ -106,6 +106,16 @@ def _de_diez(x: dict) -> dict:
     return {k: [round(z) for z in v] if isinstance(v, list) else round(v) for k, v in x.items()}
 
 
+def _veces(p: Precios, s: Salto) -> float:
+    """A cuántas veces lo usual llegó el primer día."""
+    return round(p.valores[s.i] / s.usual, 1)
+
+
+def _tamano(otras: list[float], esta: float) -> dict:
+    """``mitad``: la del medio de las que se contaron. ``asi``: cuántas fueron como esta o más. Si casi ninguna, la cuenta es de alzas más chicas, y hay que decirlo."""
+    return {"mitad": round(median(otras), 1), "asi": sum(v >= esta for v in otras)}
+
+
 def aviso(alimento: str, p: Precios, cuenta: dict, hoy: date) -> Optional[dict]:
     """Vale una semana desde el día que confirma el alza, que es desde donde se contó. Si el precio ya volvió, no hay nada que decidir."""
     ultimo = next(reversed(list(saltos(p))), None)
@@ -115,9 +125,9 @@ def aviso(alimento: str, p: Precios, cuenta: dict, hoy: date) -> Optional[dict]:
     if hasta < hoy or ahora <= CERCA:
         return None
     return {"id": f"alza-{alimento}", "clase": "alza", "alimento": alimento, "nodo": f"precio-{alimento}", "evidencia": "cuenta", "firma": cuenta["firma"], "frase": cuenta["frase"],
-            "salto": {"fecha": p.dias[ultimo.i].isoformat(), "veces": round(p.valores[ultimo.i] / ultimo.usual, 1)}, "ahora": {"fecha": p.dias[-1].isoformat(), "veces": round(ahora, 1)},
+            "salto": {"fecha": p.dias[ultimo.i].isoformat(), "veces": _veces(p, ultimo)}, "ahora": {"fecha": p.dias[-1].isoformat(), "veces": round(ahora, 1)},
             "desde": p.dias[ultimo.i + 1].isoformat(), "hasta": hasta.isoformat(), "despues": _de_diez(cuenta["despues"]), "cualquiera": _de_diez(cuenta["cualquiera"]),
-            "cuenta": {k: cuenta[k] for k in ("casos", "verduras", "desde", "hasta", "hecha")}}
+            "cuenta": {**{k: cuenta[k] for k in ("casos", "verduras", "desde", "hasta", "hecha")}, **_tamano(cuenta["veces"], _veces(p, ultimo))}}
 
 
 def _precios(carpeta: Path, cuales: Iterable[str], corte: date) -> dict[str, Precios]:
@@ -143,14 +153,14 @@ def _se_sigue(p: Precios, i: int) -> bool:
     return sum(0 < (d - p.dias[i]).days <= 14 for d in p.dias[i + 1:i + 16]) >= DESPUES
 
 
-def _confirmadas(p: Precios, desde: date, hasta: date) -> list[int]:
-    """El día que confirma cada alza, desde donde se cuenta la semana."""
-    return [s.i + 1 for s in saltos(p) if desde <= p.dias[s.i + 1] <= hasta and _se_sigue(p, s.i + 1)]
+def _contadas(p: Precios, desde: date, hasta: date) -> list[Salto]:
+    """Las alzas que entran: el día que las confirma, desde donde se cuenta la semana, está en las fechas, y después hubo precios."""
+    return [s for s in saltos(p) if desde <= p.dias[s.i + 1] <= hasta and _se_sigue(p, s.i + 1)]
 
 
 def _casos(precios: dict[str, Precios], desde: date, hasta: date) -> tuple[int, list[list[float]]]:
     """Cuántas alzas, y por bloque, cuánto cambió el precio una semana después de cada una."""
-    alzas, bloques = [(p, i) for p in precios.values() for i in _confirmadas(p, desde, hasta)], defaultdict(list)
+    alzas, bloques = [(p, i) for p in precios.values() for i in (s.i + 1 for s in _contadas(p, desde, hasta))], defaultdict(list)
     for p, i in alzas:
         if (cambio := p.a_una_semana(i)) is not None:
             bloques[(p.dias[i].toordinal() - 1) // BLOQUE].append(cambio)
@@ -183,6 +193,7 @@ def cuenta(precios: dict[str, Precios], desde: date, hasta: date, hecha: date) -
     casos, bloques = _casos(precios, desde, hasta)
     de_cada = [[c for i, d in enumerate(p.dias) if desde <= d <= hasta and (c := p.a_una_semana(i)) is not None] for p in precios.values()]
     return {"hecha": hecha.isoformat(), "desde": desde.isoformat(), "hasta": hasta.isoformat(), "verduras": len(precios), "casos": casos, "bloques": len(bloques),
+            "veces": sorted(_veces(p, s) for p in precios.values() for s in _contadas(p, desde, hasta)),
             "despues": {"baja": _con_rango(bloques, _baja), "sube": _con_rango(bloques, _sube)},
             "cualquiera": {k: round(10 * fmean(fmean(map(f, cs)) for cs in de_cada), 1) for k, f in (("baja", _baja), ("sube", _sube))}, "frase": None, "firma": None}
 
