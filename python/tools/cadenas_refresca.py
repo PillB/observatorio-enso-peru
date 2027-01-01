@@ -194,7 +194,7 @@ def _del_inei(cliente: httpx.Client, de: datos_inei.Informe, lee: Callable[[Iter
 
 
 def _del_banco(cliente: httpx.Client, hoy: date, cuales: Iterable[str]) -> dict:
-    """La producción en la copia del BCRP. La pregunta corta es la misma lectura."""
+    """La producción en la copia del BCRP. La pregunta corta es la misma lectura, y se guarda: a dos pedidos iguales seguidos, el segundo responde con la revisión contra programas."""
     sale = datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy, cuales), headers={"User-Agent": UA})).json(), cuales)
     if tarde := [x for x in sale["ultimos"] if x["vence"] < hoy.isoformat()]:
         raise FuenteCaida("el BCRP no da el mes que sigue", "; ".join(f"{x['que']}: el último es {x['mes']}" for x in tarde))
@@ -226,6 +226,7 @@ def _ultimos(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
     """Lo último medido en el campo, la pesca y todo el país: del INEI, que es quien lo calcula."""
     marca, lee = _del_inei(cliente, datos_inei.PRODUCCION, datos_inei.produccion, hoy)
 
+    @cache
     def del_banco() -> dict:
         return _del_banco(cliente, hoy, [*datos_inei.FILAS])
 
@@ -237,6 +238,7 @@ def _ultimos(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
 
 def _industria(cliente: httpx.Client, hoy: date) -> Fuente:
     """La que procesa pescado, azúcar, metales y petróleo. Sin respaldo: el INEI no publica sus doce meses."""
+    @cache
     def lee() -> dict:
         return _del_banco(cliente, hoy, ["industria"])
     return ronda.fuente_parte("ultimos-industria", "BCRP, industria de recursos primarios", "una vez al mes", con_causa(lambda: _huella(lee())), con_causa(lee), _desde_cuando)

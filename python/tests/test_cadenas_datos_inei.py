@@ -195,9 +195,11 @@ def test_el_banco_no_entra_mientras_lo_que_se_muestra_sirva(tmp_path):
 
 def test_vencido_lo_que_habia_entra_el_banco_y_lo_dice(tmp_path, capsys):
     _deja(tmp_path, "2027-01-31")
-    f = t._ultimos(_cliente(_con_noviembre()), tmp_path, date(2027, 2, 1))
+    pedidos = []
+    f = t._ultimos(_cliente(_con_noviembre(), pedidos), tmp_path, date(2027, 2, 1))
     assert f.marca() == t._ultimos(_cliente(_con_noviembre()), tmp_path, date(2027, 2, 1)).marca()
     assert {x["caja"]: (x["mes"], x["delMes"], x["quien"][:5]) for x in f.lee()["ultimos"]} == dict.fromkeys(("comida", "pesca", "pbi"), ("2026-11", 0.0, "Banco"))
+    assert len([x for x in pedidos if "bcrp" in x]) == 1, "se le pide una vez en cada ronda"
     assert "::warning::El INEI no dio la producción del mes (www.inei.gob.pe, HTTP 503): va la del BCRP." in capsys.readouterr().out
 
 

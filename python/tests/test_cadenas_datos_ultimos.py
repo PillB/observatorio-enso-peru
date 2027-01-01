@@ -125,9 +125,11 @@ def _red(cuerpo, codigo=200):
 
 
 def test_la_industria_sale_sola_del_banco_y_pide_solo_lo_suyo(doc):
-    """El INEI no publica sus doce meses. Se piden treinta meses antes: los veinticuatro que hacen falta, aunque el último sea de hace cuatro."""
+    """El INEI no publica sus doce meses. Se piden treinta meses antes: los veinticuatro que hacen falta, aunque el último sea de hace cuatro. Y una sola vez en cada ronda: el 1 de enero de
+    2027, al segundo pedido igual el BCRP respondió con su revisión contra programas."""
     red, pedidos = _red(_solo(doc, "industria"))
     f = t._industria(red, HOY)
+    assert f.marca()
     sale = f.lee()
     assert pedidos == ["https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01763AM-PN01721AM/json/2024-7/2027-12"]
     assert [(x["caja"], x["valor"]) for x in sale["ultimos"]] == [("industria", -5.2)] and (f.id, f.hasta(sale)) == ("ultimos-industria", "2026-10-01")
