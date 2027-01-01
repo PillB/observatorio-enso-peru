@@ -32,7 +32,7 @@ MIRA = r"""(raiz) => {
   const sube = (e) => ['::first-letter', undefined].some((p) => /uppercase|capitalize/.test(getComputedStyle(e, p).textTransform));
   const chicas = [], vistos = new Set();
   for (const e of [raiz, ...raiz.querySelectorAll('*')]) {
-    if (e.matches('.visually-hidden, .tb-i, .tb-num > b, .tb-prob, .tb-muertes') || /^(SCRIPT|STYLE|OPTION|svg|TITLE)$/i.test(e.tagName) || e.closest('svg') || !e.checkVisibility() || enLinea.test(getComputedStyle(e).display)) continue;
+    if (e.matches('.visually-hidden, .tb-i, .tb-num > b, .tb-dos-f b, .tb-prob, .tb-muertes') || /^(SCRIPT|STYLE|OPTION|svg|TITLE)$/i.test(e.tagName) || e.closest('svg') || !e.checkVisibility() || enLinea.test(getComputedStyle(e).display)) continue;
     const t = primero(e); if (!t) continue;
     let p = t.parentElement; while (p !== e && enLinea.test(getComputedStyle(p).display)) p = p.parentElement;
     if (p !== e || vistos.has(t)) continue; vistos.add(t);

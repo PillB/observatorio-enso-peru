@@ -59,7 +59,8 @@ const deLaFlecha = ({ variacion }) => (variacion ? { ...variacion, noviembre: nu
 /** Quién no informó o dónde no queda nada («sin dato de Piura», «sin UCI libre: Loreto») va en el mismo renglón: aparte, una pantalla baja lo esconde (tb-aparte). */
 function conAparte(x) {
   const donde = ['sinFalla', 'velocidad'].find((k) => x[k]) || 'extra'; // al final de lo último que la tarjeta escribe
-  return { ...x, aparte: null, [donde]: junta(x[donde], x.aparte?.corto) };
+  const columnas = x.columnas && { ...x.columnas, pie: junta(x.columnas.pie, x.aparte?.corto) }; // con dos columnas, lo último es su pie
+  return { ...x, columnas, aparte: null, [donde]: junta(x[donde], x.aparte?.corto) };
 }
 /** Los fallecidos van con «al menos» y sin los desaparecidos ni las viviendas, que son otras cifras. */
 const soloFallecidos = (x) => (x.victimas ? { ...x, corto: '', extra: junta(...x.extra.split('; ').filter((p) => !p.endsWith(', al menos'))) } : x);
