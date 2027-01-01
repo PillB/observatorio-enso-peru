@@ -1,6 +1,6 @@
 // «En la chacra», los próximos meses: la vista. Las cuentas son de casos-modelo.js, las frases de casos-dice.js y el dibujo de casos-vistas.js. Aquí se pasa de un calor a otro.
 import { html } from '../../lib/dom.js';
-import { corto, enVoz, esteAnio, gris, pregunta, segunda, siembras, titular } from './casos-dice.js';
+import { aparte, corto, enVoz, esteAnio, gris, pregunta, segunda, titular } from './casos-dice.js';
 import { cabezas, calendario, calores, clave, filas, maquina, tabla } from './casos-vistas.js';
 import { fuente } from './origen-vistas.js';
 import { cuenta, para } from './reloj.js';
@@ -18,11 +18,11 @@ const CHICA = 20, GRANDE = 64, CIFRA = 24;
 const deBarras = (f, alto) => Math.max(CHICA, Math.min(GRANDE, alto / f.lugares.length - CIFRA));
 /** ``alto`` y ``aire``: los píxeles del dibujo y del renglón sobre cada tubo. */
 export function pagina(e, { alto, aire, ancha }) {
-  const f = elegido(e), k = enCual(e, f), x = puestoDe(e, f), camino = { ...e.caso, k }, [grande, cifra] = titular(f, x, k), dice = segunda(f, x, k), ahora = esteAnio(f, x), cuando = f.enSiembras ? `Siembras de ${corto(siembras(x))}` : `${corto(f.meses)} de ${f.meses.at(-1).slice(0, 4)}`;
+  const f = elegido(e), k = enCual(e, f), x = puestoDe(e, f), camino = { ...e.caso, k }, dice = segunda(f, x, k), ahora = esteAnio(f, x), cuando = f.enSiembras ? `Se cosecha ${x.siembras.length > 1 ? 'de' : 'en'} ${corto(x.siembras.map((s) => s.cosecha))}` : `${corto(f.meses)} de ${f.meses.at(-1).slice(0, 4)}`;
   const dibujo = f.enSiembras ? html`<div class="cas-junto">${filas(f, x.lugar, camino)}<div>${cabezas(x)}${maquina(x, camino, { alto, aire, ancha })}</div></div>` : calendario(f, x.lugar, camino, deBarras(f, alto));
-  return html`<section class="tb-panel cad-panel cas-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${cuando}</p><h2 class="cad-pregunta">${pregunta(f, x)}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${dice}</strong> <span data-desde="2">${gris(f)}</span></p></div><p class="visually-hidden" role="status" data-desde="1">${enVoz(f, x, k)}</p>
+  return html`<section class="tb-panel cad-panel cas-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${cuando}</p><h2 class="cad-pregunta">${pregunta(f, x)}</h2><p class="cad-respuesta" data-desde="1">${titular(f, x).map((s, i) => (i % 2 ? html`<strong>${s}</strong>` : s))}</p><p class="cad-segunda" data-desde="1"><strong>${dice}</strong>${gris(f) ? html` <span data-desde="2">${gris(f)}</span>` : ''}</p></div><p class="visually-hidden" role="status" data-desde="1">${enVoz(f, x, k)}</p>
     ${calores(f, x, k)}${ahora ? html`<p class="cas-ahora" data-desde="1">${ahora}</p>` : ''}${dibujo}${clave(f)}</section>
-  ${f.enSiembras ? html`<details class="cad-datos"><summary>La tabla</summary>${tabla(f)}<p data-desde="3">${f.regla.quePasa}</p></details>` : ''}
+  ${f.enSiembras ? html`<details class="cad-datos"><summary>La tabla</summary>${tabla(f)}<p data-desde="3">${f.regla.quePasa} ${aparte(f)}</p></details>` : ''}
   <p class="tb-nota" data-desde="1">${fuente(f.regla.casos.fuente ? f.regla.casos : f.regla)}.</p>`;
 }
 

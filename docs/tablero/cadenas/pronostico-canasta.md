@@ -144,7 +144,7 @@ precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que 
 * **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación, y cuando se renueva sola va en `firma.json` de la rama, en `canasta`: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
   Trae además cómo le fue en el examen (`origenes`, `rangos.cada`, `ventaja`), que va con cada cifra hasta la página, y la revisión lo mira otra vez.
   Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
-* **En la página** es la lista `basicos` ([contrato.md](contrato.md), K16). La frase firmada la arma `costaria`, en `reglas-canasta.js`, sin decimales, para que nadie la escriba de otra manera. Un renglón con una probabilidad de
+* **En la página** es la lista `basicos` ([contrato.md](contrato.md), K17). La frase firmada la arma `costaria`, en `reglas-canasta.js`, sin decimales, para que nadie la escriba de otra manera. Un renglón con una probabilidad de
   pasar un corte no pasa la revisión. Vale hasta el martes que sigue; sin sello nuevo, el miércoles no hay cifra, y no se ve la vieja.
 * **Lo que cuesta:** la ronda guarda también los precios de lo básico en 18 departamentos. Ese archivo pasa de 264 mil a 550 mil filas, y cada ronda tarda unos 3 segundos más.
 * **Siempre se sella también `ultimo+propio`,** la regla que iría sin modelo. Así cada semana se sabe si el modelo le sigue ganando.

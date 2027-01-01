@@ -29,6 +29,8 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `cultivo-perdido`, `perdidas-lista` (INDECI, base abierta, 2003 a junio de 2026) | `datos_perdidas.py`, `tools/cadenas_emergencias.py --perdidas` | Dos veces al año, cuando el INDECI la actualice: se baja a mano y se corre un comando |
 | `precio-chacra` (MIDAGRI, 2017 a octubre de 2026): por mes, alimento y departamento, la primera cifra y la de cierre | `datos_chacra.py`, `tools/cadenas_chacra.py` | Cada mes: se baja a mano el [boletín](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026), se guarda como `2026-11.zip` y se corre un comando |
 | `insumo-campo` (MIDAGRI, 2018 a octubre de 2026): fertilizantes, jornal y tractor por mes y departamento | `datos_insumos.py`, `tools/cadenas_chacra.py` | Con el mismo comando y el mismo zip que `precio-chacra` |
+| `emmsa` (EMMSA, julio de 2012 a 2018): precios y toneladas de Lima antes de que empiece el SIEA | `datos_emmsa.py`, `tools/cadenas_emmsa.py` | No hace falta: ya no cambia. La fuente llega a octubre de 2005, y el comando sigue desde donde se dejó, dos pedidos por día de mercado |
+| `agua` (AUTODEMA desde 1986 y PECHP): represas, ríos y canales de riego de Arequipa y Piura | `datos_agua.py`, `tools/cadenas_agua.py` | Con un comando, que pide solo lo nuevo |
 | `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
@@ -153,6 +155,12 @@ de las cifras se parecen. Tarda medio minuto.
 | «El agro en cifras», MIDAGRI | En la pandemia, 15 veces una región repite todos sus precios del mes anterior, hasta el cuarto decimal: nadie los recogió (Huánuco, de febrero a mayo de 2020) | Se quitan de la primera cifra si repite la mitad de sus promedios y al menos cinco. En la de cierre ya están corregidos |
 | «El agro en cifras», MIDAGRI | Un 0 es que no hubo precio | No sale |
 | «El agro en cifras», insumos | Una columna que repite la del mes anterior, ocho veces, y un cuadro del tractor que trae los jornales | Con 8 de cada 10 precios idénticos es una copia, y no sale |
+| EMMSA, precios | Su sistema se escribe encima: al corregir un día, el cambio cae en ese mismo día de los meses anteriores del año. El 7,14 del limón del 30 de diciembre de 2026 está también en los 30 de abril a noviembre | `mezcla` mide cada año, y 2015 y 2016 no salen. En los demás se quita el precio que desentona y trae un extremo de ese día de un mes posterior. El último mes del año es confiable; las toneladas, siempre |
+| EMMSA | Es otra encuesta que la del SIEA: el limón se aparta 37 % | Las toneladas de las dos hacen una sola serie; los precios no se pegan |
+| EMMSA | Hasta el 25 de octubre de 2012 es el mercado de La Parada, y el tomate llegó a Santa Anita de a pocos hasta junio de 2014 | La nota lo dice, y el tomate empieza en julio de 2014 |
+| AUTODEMA | Un medidor detenido repite el mismo número meses, y dos represas vinieron con el nombre cambiado un día | De una racha de más de 60 días queda el primero; un salto que al día siguiente vuelve no sale |
+| AUTODEMA | La lluvia de Condoroma de 2005 a 2007 es evaporación: «llueve» los 365 días | El año en que llueve más de la mitad de los días de junio a agosto no sale |
+| PECHP | Desde diciembre de 2026 deja en blanco tres canales de riego | No se escribe un cero: no dice que estén cerrados |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
@@ -169,6 +177,7 @@ de las cifras se parecen. Tarda medio minuto.
 | Una provincia sale si mandó 0,5 % o más; lo de las demás va en `.resto` | Casi nadie mirará ese resto | Con él las partes suman el total todos los días, y se nota si falta un origen |
 | El día en que se supo cada emergencia es una estimación | Nadie lo anotó | Contra 9 000 reportes del COEN con fecha, 9 de cada 10 caen ese día o antes. Solo se usa desde 2021, cuando el 99 % ya estaba registrado al martes siguiente |
 | El precio en chacra va en dos series, la primera cifra y la de cierre | Son dos números para lo mismo | Una de cada doce primeras cifras cambia más de 10 % un año después. Probar un modelo con la de cierre le daría algo que nadie tenía |
+| «Lo corriente» de un precio es de 0,6 a 1,7 veces lo usual al por mayor, y de 0,9 a 1,5 en el puesto (`suele`): ahí quedan 8 de cada 10 semanas | Es tan ancho que solo avisa cuando el precio casi se duplica, y sale de cuatro años y medio, de diciembre de 2021 a junio de 2026 | Así se mueven: la zanahoria estuvo a 1,8 veces lo usual una semana de cada diez. No es una promesa para el año que sigue: con lo sabido hasta 2023, el 2024 dejó fuera de 1 a 46 semanas de cada 100, según el alimento. Un día suelto no se aparta más que su semana (0,65 a 1,74 contra 0,65 a 1,72 en la papa blanca), así que el mismo rango sirve para los dos |
 | No se suman las hectáreas que pasan del 70 % de un distrito | El tope es nuestro | Son cinco, y dos son más grandes que el distrito entero. En la lista siguen, marcadas |
 
 ## Lo que no hay

@@ -37,7 +37,7 @@ function termometro(momentos, limite) {
 }
 
 /** La temperatura de estas provincias junta el valle con las chacras altas: más fría que la del valle solo. */
-const AMBAS = 'costa y sierra';
+export const AMBAS = 'costa y sierra';
 /** Una cosecha sin las fechas de sus noches no se muestra: 0 de 12 lectores supieron de cuándo eran, y la mayoría creyó que eran las de ahora. */
 const conFecha = (r) => r.cosechas.every((c) => c.desde && c.hasta);
 function suyo(limites, zonas, { id, nombre }) {

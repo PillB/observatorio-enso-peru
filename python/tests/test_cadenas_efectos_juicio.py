@@ -133,7 +133,7 @@ def test_de_otra_manera_tiene_que_verse_y_quedar_entre_la_mitad_y_el_doble():
 
 
 def test_una_prueba_que_no_dice_nada_no_cuenta_como_pasada():
-    assert [juicio._todos(x) for x in ([True, True], [True, None], [None, False], [])] == [True, None, False, None]
+    assert [juicio.todos(x) for x in ([True, True], [True, None], [None, False], [])] == [True, None, False, None]
 
 
 def test_se_apoya_en_uno_si_sin_el_cambia_de_signo_o_se_va_mas_de_la_mitad():

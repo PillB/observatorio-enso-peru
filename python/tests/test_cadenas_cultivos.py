@@ -14,6 +14,7 @@ from enso.cadenas import cultivos as prog  # noqa: E402
 from enso.cadenas import cultivos_aeropuertos as aero  # noqa: E402
 from enso.cadenas import cultivos_aparatos as apa  # noqa: E402
 from enso.cadenas import cultivos_censo as censo  # noqa: E402
+from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_nasa as nasa  # noqa: E402
 from enso.cadenas import cultivos_rejilla as rej  # noqa: E402
 from enso.cadenas import cultivos_temperatura as temp  # noqa: E402
@@ -64,6 +65,23 @@ def test_la_provincia_pesa_por_hectareas():
     sale = rej.por_provincia(x, ds, {"150101": 1.0, "150102": 3.0, "150201": 2.0})
     assert {p: float(v[0]) for p, v in sale.items()} == {"1501": 17.5, "1502": 5.0}     # (10·1 + 20·3) / 4
     assert float(rej.por_provincia(x, ds, {}, iguales=True)["1501"][0]) == 15.0
+
+
+def test_la_temperatura_del_valle_no_lleva_las_hectareas_de_la_sierra():
+    """Abajo, 50 ha a 15 °C; arriba, 150 a 7. Toda la papa de la provincia va a 9, y la del valle, a 15. La provincia que no tiene sierra no lleva otra serie."""
+    c = prog.Campo([rej.Distrito(u, 0, 0) for u in ("150801", "150804", "150201")], {"papa": {"150801": 50.0, "150804": 150.0, "150201": 80.0}}, frozenset({"150801"}))
+    lunes, x = dias("2026-12-14", 1), np.array([[15.0, 7.0, 14.0]])
+    sale = {(nombre, p): float(v[0]) for nombre, p, _, v, _ in prog.reparte("t", lunes, x, c, lunes, ("papa", "papa-valle"), prog.MINIMO_HA)}
+    assert sale == {("t-papa", "1508"): 9, ("t-papa", "1502"): 14, ("t-papa-valle", "1508"): 15}
+    assert list(prog._pesos(c, ["temperatura.minima.estimada-papa-valle"])["temperatura.minima.estimada-papa-valle"]["1508"]) == [1, 0, 0]
+
+
+def test_los_valles_son_de_las_provincias_que_la_tabla_mira_asi():
+    """Cada distrito con su altura y su fuente, y de cada provincia, alguno: sin ellos la ronda se quedaría sin su temperatura."""
+    with open(prog.VALLES, encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    piden = {lugar for r in lim.reglas() for lugar, altura in r.lugares.items() if altura == "valle"}
+    assert {x["ubigeo"][:4] for x in filas} == piden and all(0 < int(x["metros"]) < 1700 and x["fuente"] for x in filas)
 
 
 def test_lo_que_falta_no_se_escribe(tmp_path):

@@ -1,4 +1,4 @@
-// K16: cuánto costará comer lo básico en cada departamento, las próximas cuatro semanas contra las cuatro que terminaron.
+// K17: cuánto costará comer lo básico en cada departamento, las próximas cuatro semanas contra las cuatro que terminaron.
 //
 // Lo que esto no sabe: qué departamento pasará de 10 %. Se probó en 2022 y 2023, y ningún modelo acertó más que decir siempre la frecuencia de antes. Por eso un
 // renglón que traiga una probabilidad no pasa, y la frase da siempre el rango y nunca «subirá» (docs/tablero/cadenas/pronostico-canasta.md).
@@ -15,12 +15,12 @@ const paso = ({ acierto: a, clase }) => a?.origenes >= ORIGENES && num(a.cobertu
 export function basico(b, doc) {
   const donde = `lo básico de «${b.departamento}»`, hoy = enLima(doc.generado);
   const sobran = Object.keys(b).filter((k) => !CAMPOS.includes(k));
-  exige(sobran.length === 0, 'K16', `${donde} trae ${sobran.join(', ')}: aquí solo va el rango. Pasar de un corte no se sabe anunciar`);
-  exige(/^\d{2}$/.test(b.departamento) && b.nombre && b.modelo && enSusSemanas(b), 'K16', `${donde} no dice de quién es, o no compara cuatro semanas enteras desde un lunes`);
-  exige(b.desde <= hoy && hoy <= b.vale, 'K16', `${donde} es del ${b.desde} y hoy es ${hoy}: ya no habla de las próximas cuatro semanas`);
-  exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K16', `${donde} no dice si se puede publicar, o por qué no`);
-  exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K16', `${donde} trae sus rangos en desorden o incompletos`);
-  exige(!b.publicable || (paso(b) && firmado(b)), 'K16', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(sobran.length === 0, 'K17', `${donde} trae ${sobran.join(', ')}: aquí solo va el rango. Pasar de un corte no se sabe anunciar`);
+  exige(/^\d{2}$/.test(b.departamento) && b.nombre && b.modelo && enSusSemanas(b), 'K17', `${donde} no dice de quién es, o no compara cuatro semanas enteras desde un lunes`);
+  exige(b.desde <= hoy && hoy <= b.vale, 'K17', `${donde} es del ${b.desde} y hoy es ${hoy}: ya no habla de las próximas cuatro semanas`);
+  exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K17', `${donde} no dice si se puede publicar, o por qué no`);
+  exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K17', `${donde} trae sus rangos en desorden o incompletos`);
+  exige(!b.publicable || (paso(b) && firmado(b)), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
 }
 
 function deCuantoACuanto(de, a) {

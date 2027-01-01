@@ -37,7 +37,7 @@ FRESCO = 2 * SEMANA
 
 class Firma(NamedTuple):
     """Lo que dijo la validación: la regla que aprobó y hasta cuándo, los departamentos que llevan otra y los que no llevan ninguna, con su motivo. Y cómo le fue en su examen, que va
-    con cada cifra a la pantalla: la revisión de la página lo mira otra vez (K16)."""
+    con cada cifra a la pantalla: la revisión de la página lo mira otra vez (K17)."""
 
     regla: str
     otra: dict[str, str]
@@ -126,7 +126,7 @@ def responde(t: Tabla, lunes: date, firma: Firma, procesos: int = 4) -> tuple[li
 
 
 def a_la_pantalla(departamento: str, cambio: Optional[dict], calla: str, firma: Firma, lunes: date) -> dict:
-    """Un renglón de ``basicos`` (``contrato.md``, K16): las cuatro semanas desde el lunes, contra las cuatro anteriores. Vale hasta el martes que sigue: a más tardar ese día hay otro."""
+    """Un renglón de ``basicos`` (``contrato.md``, K17): las cuatro semanas desde el lunes, contra las cuatro anteriores. Vale hasta el martes que sigue: a más tardar ese día hay otro."""
     motivo = calla or firma.motivo(departamento, lunes)
     return {"departamento": departamento, "nombre": DEP_NAMES[departamento], "modelo": firma.de(departamento), "clase": "simple" if firma.de(departamento).split("+")[0] in canasta.SIMPLES else "modelo",
             "desde": lunes.isoformat(), "hasta": (lunes + timedelta(weeks=canasta.MES, days=-1)).isoformat(), "vale": (lunes + timedelta(days=SEMANA + TARDE)).isoformat(),

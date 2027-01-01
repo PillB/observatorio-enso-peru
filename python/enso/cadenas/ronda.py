@@ -35,7 +35,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo
+from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -60,6 +60,8 @@ SIEA: dict[str, Callable[[Clave], bool]] = {
 SIEA_ID = "siea"
 #: (desde, hoy) → archivo → filas de la fuente, desde ese día y sin el de hoy.
 LeeDesde = Callable[[date, date], Mapping[str, Iterable[tuple]]]
+#: Lo que puede fallar sin que el programa esté mal escrito: un dato raro, un cálculo que no converge, un proceso que no termina. Un nombre mal escrito sí detiene la ronda.
+_PROPIA = (ValueError, LookupError, TypeError, OSError, RuntimeError, ArithmeticError, subprocess.SubprocessError)
 
 
 class DeDias(NamedTuple):
@@ -239,11 +241,22 @@ def _deja_parte(rama: Path, nombre: str, parte: dict) -> None:
     _si_cambio(rama / "partes" / f"{nombre}.json", json.dumps(parte, ensure_ascii=False, indent=1) + "\n")
 
 
+class Incompleta(ValueError):
+    """Lo que se pudo armar ya quedó; falta una parte, y eso no se calla. ``hasta``: hasta qué día llega lo que quedó."""
+
+    def __init__(self, hasta: str, falta: str):
+        super().__init__(falta)
+        self.hasta = hasta
+
+
 def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
-    """Cuánto calor está pasando cada cultivo, como parte del documento. Va aparte: una estación que falta deja lo de la semana anterior con su fecha, y la página sigue."""
-    limites = cultivos_pantalla.arma(datos, _ayer(ahora))
+    """Cuánto calor está pasando cada cultivo, como parte del documento. Una provincia sin sus últimas semanas sale de la lista hasta que vuelva, y las demás siguen al día."""
+    limites, callan = cultivos_pantalla.arma_con_los_que_hay(datos, _ayer(ahora))
     _deja_parte(rama, "limites", {"limites": limites})
-    return max(x["hasta"] for x in limites if x["hasta"])
+    hasta = max(x["hasta"] for x in limites if x["hasta"])
+    if callan:
+        raise Incompleta(hasta, f"sin temperatura de las cuatro semanas hasta el {hasta}: {', '.join(callan)}")
+    return hasta
 
 
 def _deja_flete(datos: Path, rama: Path, _ahora: datetime) -> str:
@@ -266,26 +279,72 @@ def _deja_limon(datos: Path, rama: Path, ahora: datetime) -> str:
     return parte["repeticiones"][0]["ahora"]["hasta"]
 
 
+def _deja_sustitutos(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Qué se come en lugar de lo que falta. Casi siempre va vacía, y eso borra lo de la semana anterior. Si falla, lo que quedó caduca en dos semanas."""
+    _deja_parte(rama, "sustitutos", sustitutos.arma(datos, _ayer(ahora)))
+    return sustitutos.hasta_cuando(datos, _ayer(ahora))
+
+
 def _ayer(ahora: datetime) -> date:
     """En Lima. El día de hoy está a medio informar."""
     return ahora.astimezone(LIMA).date() - timedelta(days=1)
 
 
-def arma(datos: Path, partes: Iterable[Path], ahora: datetime) -> dict:
-    """Con lo que se sabe hasta ayer. Las partes del repositorio, primero; lo de la rama manda."""
-    corte = _ayer(ahora)
-    doc = documento.arma(datos, corte, ahora)
-    with tempfile.TemporaryDirectory() as tmp:
-        for carpeta in partes:
-            for ruta in carpeta.glob("*.json"):
+class Base(NamedTuple):
+    """Lo que tarda: el documento sin las partes, y la lluvia de hoy."""
+
+    doc: dict
+    lluvia: dict[str, dict]
+
+    def con(self, rutas: Iterable[Path]) -> dict:
+        """De dos partes con el mismo nombre manda la última."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for ruta in rutas:
                 (Path(tmp) / ruta.name).write_bytes(ruta.read_bytes())
-        return con_lo_de_hoy(documento.con_partes(doc, Path(tmp)), _lluvia_de_hoy(datos, corte))
+            return con_lo_de_hoy(documento.con_partes(self.doc, Path(tmp)), self.lluvia)
+
+
+def base(datos: Path, ahora: datetime) -> Base:
+    """Con lo que se sabe hasta ayer."""
+    corte = _ayer(ahora)
+    return Base(documento.arma(datos, corte, ahora), _lluvia_de_hoy(datos, corte))
+
+
+def _partes(carpeta: Path) -> list[Path]:
+    return sorted(carpeta.glob("*.json"))
+
+
+def arma(datos: Path, partes: Iterable[Path], ahora: datetime) -> dict:
+    """Las partes del repositorio, primero; lo de la rama manda."""
+    return base(datos, ahora).con([ruta for carpeta in partes for ruta in _partes(carpeta)])
+
+
+def publica_lo_que_pase(rama: Path, de: Base, firmadas: Path) -> tuple[str, dict[str, str]]:
+    """(Hasta qué día llega, las partes de la rama que se quedaron fuera y por qué.) Si la revisión rechaza el documento, se busca cuál de ellas lo rompe y sale sin esa: por una
+    provincia sin temperatura se quedaban con el precio de otro día todos los alimentos. Si tampoco pasa sin ninguna, el error es de otro lado y queda el documento que había."""
+    fijas, suyas = _partes(firmadas), _partes(rama / "partes")
+
+    def con(rutas: list[Path]) -> str:
+        publica(rama, doc := de.con([*fijas, *rutas]))
+        return doc["datosHasta"]
+    try:
+        return con(suyas), {}
+    except _PROPIA as de_todas:
+        pasan, fuera = [], {}
+        try:
+            hasta = con(pasan)
+        except _PROPIA:
+            raise de_todas from None
+        for ruta in suyas:
+            try:
+                hasta = con([*pasan, ruta])
+                pasan.append(ruta)
+            except _PROPIA as e:
+                fuera[ruta.stem] = str(e)
+        return hasta, fuera
 
 
 # --- El estado --------------------------------------------------------------------------------------------------------------
-
-#: Lo que puede fallar sin que el programa esté mal escrito: un dato raro, un cálculo que no converge, un proceso que no termina. Un nombre mal escrito sí detiene la ronda.
-_PROPIA = (ValueError, LookupError, TypeError, OSError, RuntimeError, ArithmeticError, subprocess.SubprocessError)
 
 
 def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str], ahora: datetime) -> dict:
@@ -294,10 +353,25 @@ def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str
     renglon = {"id": ident, "nombre": nombre, "publica": "cada ronda", "marca": None, **{k: previo.get(k) for k in ("revisado", "leido", "hasta")}, "falla": None}
     try:
         return {**renglon, "hasta": hace(), "revisado": iso(ahora), "leido": iso(ahora)}
+    except Incompleta as e:
+        quedo = {"hasta": e.hasta, "revisado": iso(ahora), "leido": iso(ahora)}
+        return {**renglon, **quedo, "falla": _falla(previo, f"{nombre}: incompleto", str(e), "El equipo: ver si la fuente dejó de darlo. Lo demás está al día", ahora)}
     except _PROPIA as e:
-        desde = (previo.get("falla") or {}).get("desde") or iso(ahora)
-        return {**renglon, "falla": {"causa": "revision", "que": f"{nombre}: no se pudo", "detalle": f"{type(e).__name__}: {e}"[:300], "desde": desde, "intento": iso(ahora), "marca": None,
-                                     "quien": "El equipo: leer la causa y corregir. La página sigue con lo último que pasó la revisión"}}
+        return {**renglon, "falla": _falla(previo, f"{nombre}: no se pudo", f"{type(e).__name__}: {e}", "El equipo: leer la causa y corregir. La página sigue con lo último que pasó la revisión", ahora)}
+
+
+def _falla(previo: dict, que: str, detalle: str, quien: str, ahora: datetime) -> dict:
+    desde = (previo.get("falla") or {}).get("desde") or iso(ahora)
+    return {"causa": "revision", "que": que, "detalle": detalle[:300], "desde": desde, "intento": iso(ahora), "marca": None, "quien": quien}
+
+
+def con_rechazos(fuentes: list[dict], fuera: dict[str, str], antes: dict[str, dict], ahora: datetime) -> list[dict]:
+    """El renglón de cada parte que la revisión rechazó dice por qué. Sin ``marca``, en la ronda siguiente se vuelve a leer."""
+    def uno(x: dict) -> dict:
+        que = fuera.get(PARTE_DE.get(x["id"], x["id"]))
+        quien = "El equipo: corregir el programa de esa parte. Mientras tanto la página sale sin ella"
+        return x if que is None else {**x, "marca": None, "falla": _falla(antes.get(x["id"]) or {}, f"{x['nombre']}: la revisión no la acepta", que, quien, ahora)}
+    return [uno(x) for x in fuentes]
 
 
 # --- La ronda entera --------------------------------------------------------------------------------------------------------
@@ -370,12 +444,16 @@ def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
 CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
-              ("flete", "Diésel de cada viaje", _deja_flete))
+              ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos))
+#: El renglón del estado que no se llama como su archivo.
+PARTE_DE = {"pronostico": "pronosticos"}
 #: Lo que hace la ronda por su cuenta. Su renglón no dice si alguna fuente respondió.
 PROPIAS = {"firma", "pronostico", "canasta", "documento", *(x[0] for x in CADA_RONDA)}
 
 
-def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
+def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> tuple[list[dict], dict[str, str]]:
+    """(Los renglones, las partes que la revisión rechazó.)"""
+    fuera: dict[str, str] = {}
     with tempfile.TemporaryDirectory() as tmp:
         @cache
         def carpeta() -> Path:
@@ -386,16 +464,16 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
             return lunes.isoformat()
 
         def documenta() -> str:
-            doc = arma(carpeta(), [p.firmadas, rama / "partes"], ahora)
-            publica(rama, doc)
-            return doc["datosHasta"]
+            hasta, rechaza = publica_lo_que_pase(rama, base(carpeta(), ahora), p.firmadas)
+            fuera.update(rechaza)
+            return hasta
         # Cada sello se mira en su carpeta: uno que falla se intenta otra vez, y el otro ni se repite ni espera.
         de_precios, de_canasta = (_toca_sellar(rama / x, ahora) for x in ("sellos", pronostico_canasta_sello.SELLOS))
         del_lunes = (("firma", "Firma de cada pronóstico", p.firma, de_precios or de_canasta), ("pronostico", "Pronóstico del lunes", p.sella, de_precios),
                      ("canasta", "Lo básico por departamento", p.sella_canasta, de_canasta))
         salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace, lunes), ahora) if lunes else antes.get(i) for i, nombre, hace, lunes in del_lunes]
         salen += [etapa(i, nombre, antes.get(i), lambda: deja(carpeta(), rama, ahora), ahora) for i, nombre, deja in CADA_RONDA]
-        return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
+        return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)], fuera
 
 
 def _lee(rama: Path, fuentes: list[Fuente], estado: Optional[dict], datos: dict[str, dict], ahora: datetime) -> tuple[list[dict], dict[str, dict]]:
@@ -440,6 +518,7 @@ def corre(rama: Path, p: Piezas, ahora: datetime) -> dict:
     primero, de_la_historia = _lee(rama, de_dias, estado, datos, ahora)
     seguido, encima = _del_reemplazo(rama, p, next((x for x in primero if x["id"] == SIEA_ID), None), de_la_historia, antes, ahora)
     despues, del_resto = _lee(rama, p.otras, estado, datos, ahora)
-    nuevo = {"schema": ESQUEMA, "revisado": iso(ahora), "cada": CADA, "fuentes": [*primero, *seguido, *despues, *_etapas(rama, de_la_historia | encima | del_resto, p, antes, ahora)]}
+    etapas, fuera = _etapas(rama, de_la_historia | encima | del_resto, p, antes, ahora)
+    nuevo = {"schema": ESQUEMA, "revisado": iso(ahora), "cada": CADA, "fuentes": con_rechazos([*primero, *seguido, *despues, *etapas], fuera, antes, ahora)}
     _si_cambio(rama / "estado.json", json.dumps(nuevo, ensure_ascii=False, indent=1) + "\n")
     return nuevo

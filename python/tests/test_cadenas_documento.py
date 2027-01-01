@@ -383,6 +383,43 @@ def test_lo_usual_de_las_semanas_que_vienen_es_el_de_su_epoca():
     assert "usualesQueVienen" not in d.nodo("abasto-limon", d.MEDIDAS["abasto"], "Limón", {**hoy, LUNES: 5.0}), "de las toneladas no se dice"
 
 
+PRECIO, TRES_ANIOS = d.MEDIDAS["precio"], 154
+
+
+def _tres_anios_a_un_sol(*despues, desde=date(2022, 1, 3)):
+    """A un sol tres años, justos para que lo usual se pueda decir desde la primera semana que sigue, y luego lo que se pida, semana por semana."""
+    return {desde + d.SEMANA * n: 1.0 for n in range(-TRES_ANIOS, 0)} | {desde + d.SEMANA * n: v for n, v in enumerate(despues)}
+
+
+def test_un_precio_suele_quedar_entre_las_veces_que_dejan_una_semana_de_cada_diez_a_cada_lado(monkeypatch):
+    """De 1,00 a 1,49 veces lo usual: el corte de 10 cae en 1,049 y el de 90 en 1,441. La última, al triple, es la que se mira y no fija su propia vara."""
+    monkeypatch.setattr(o, "CASOS", 50)
+    serie = _tres_anios_a_un_sol(*(1 + n / 100 for n in range(50)), 3.0)
+    assert d.suele(serie, PRECIO, d.TAL_CUAL) == [1.05, 1.44]
+    assert d.suele(serie, PRECIO, d.Lleva(lambda v, desde, hasta: v * 2, lambda semana: "")) == [0.52, 0.72], "contra lo usual con la inflación puesta"
+
+
+def test_con_una_semana_menos_de_las_que_hacen_falta_no_se_dice_entre_que_y_que(monkeypatch):
+    monkeypatch.setattr(o, "CASOS", 11)
+    assert d.suele(_tres_anios_a_un_sol(*[2.0] * 12), PRECIO, d.TAL_CUAL) == [2.0, 2.0]
+    assert d.suele(_tres_anios_a_un_sol(*[2.0] * 11), PRECIO, d.TAL_CUAL) is None, "la que se mira no cuenta"
+    assert d.suele(_tres_anios_a_un_sol(*[2.0] * 4, None, *[2.0] * 7), PRECIO, d.TAL_CUAL) is None, "una semana sin precio no es un caso"
+
+
+def test_lo_corriente_de_un_precio_termina_donde_empieza_la_emergencia(monkeypatch):
+    monkeypatch.setattr(o, "CASOS", 10)
+    serie = _tres_anios_a_un_sol(*[2.0] * 10, *[9.0] * 30, desde=o.CALMA - d.SEMANA * 10)
+    assert d.suele(serie, PRECIO, d.TAL_CUAL) == [2.0, 2.0]
+
+
+def test_los_diez_precios_dicen_entre_que_y_que_se_mueven_y_las_toneladas_no(carpeta, monkeypatch):
+    """Cada uno con su serie semanal: con seis semanas de historia no se puede decir de ninguno, y va null."""
+    assert {n["id"]: n["suele"] for n in d.arma(carpeta, date(2026, 12, 28), AHORA)["nodos"] if "suele" in n} == {f"{g}-{c}": None for g in d.PRECIOS for c in (*d.ALIMENTOS, "cinco")}
+    monkeypatch.setattr(d, "suele", lambda serie, m, lleva: [m.grupo, serie[LUNES], lleva.dice(LUNES)])
+    nodos = d.arma(carpeta, date(2026, 12, 28), AHORA)["nodos"]
+    assert _por(nodos, "id", "precio-papa")["suele"] == ["precio", 3, ", descontada la inflación"] and _por(nodos, "id", "consumo-limon")["suele"][:2] == ["consumo", 7]
+
+
 def test_en_navidad_las_toneladas_se_comparan_con_navidades_y_los_precios_con_la_epoca():
     """En cada Navidad llegan 50 t y en las semanas de al lado, 100. Sin apartarlas, lo usual de la Navidad sería 80 o 90 y toda Navidad parecería una emergencia."""
     hace = {s: 50.0 if o.fiesta(s) == "Navidad" else 100.0 for s in o.vecinas(LUNES)}
@@ -511,6 +548,7 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
     def con(pronosticos, limites):
         return {"datosHasta": "2026-12-27", "pronosticos": [{"semanas": [{"fecha": "2026-12-06"}, {"fecha": f}]} for f in pronosticos], "limites": [{"hasta": f} for f in limites]}
     assert d.vigente(con(["2026-12-27", "2027-01-03"], ["2026-12-13", "2026-12-12", "2026-12-27", None])) == con(["2027-01-03"], ["2026-12-13", "2026-12-27", None])
+    assert d.vigente({**con([], []), "sustitutos": [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})["sustitutos"] == [{"hasta": "2026-12-13"}]
 
 
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):
