@@ -205,7 +205,9 @@ def parte(t: Tramo, y: np.ndarray, x: np.ndarray, grupo: np.ndarray, semanas: in
 
 
 def respuesta(p: Panel, ts: Optional[Mapping[int, Tramo]] = None, rezagos: Sequence[int] = ()) -> dict[int, Parte]:
-    """El efecto a cada distancia."""
+    """El efecto a cada distancia. Una causa que nunca ocurre es un error: la cuenta daría un cero exacto, y un cero exacto pasa por hallazgo."""
+    if not p.causa[:, :, 0].any():
+        raise ValueError("la causa no ocurre ninguna vez en este panel: revise de dónde salió")
     salen = {}
     for h, t in (ts or tramos(p)).items():
         y = resultado_de(p, t)

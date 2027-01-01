@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 import gzip
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Mapping, NamedTuple, Optional, Sequence
 
@@ -49,16 +49,21 @@ def muestra(antes: int = 0, desde: date = PRIMERA, hasta: date = ULTIMA) -> Mues
     return Muestra(a, n, calendario(a, n))
 
 
+def _ultimo_domingo(anio: int) -> date:
+    return date(anio, 12, 31) - timedelta(days=date(anio, 12, 31).isoweekday() % 7)
+
+
 def lee_solo(ruta: Path, claves: Iterable[tuple[str, str]]) -> Vista:
-    """Las series pedidas de un archivo grande, sin pasar por las demás. Lo de 2026 no se lee."""
-    pide = set(claves)
+    """Las series pedidas de un archivo grande, sin pasar por las demás. Lo de 2026 no se lee: se corta en su último domingo, y así la última semana está
+    entera aunque la serie traiga un solo día (la lluvia, con fecha de lunes) o tres (el precio al consumidor)."""
+    pide, sigue = set(claves), _ultimo_domingo(ULTIMA.year) + timedelta(days=1)
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
-        filas = [(s, lugar, date.fromisoformat(d), float(v), date.fromisoformat(p)) for s, lugar, d, v, p in csv.reader(f)
-                 if (s, lugar) in pide and d <= f"{ULTIMA.year}-12-28"]
-    faltan = pide - {(s, lugar) for s, lugar, *_ in filas}
+        filas = sorted((p, s, lugar, d, v) for s, lugar, d, v, p in csv.reader(f) if (s, lugar) in pide and d < sigue.isoformat())
+    faltan = pide - {(s, lugar) for _, s, lugar, *_ in filas}
     if faltan:
         raise DatosNoSirven(f"{ruta.name} no trae {sorted(faltan)[:5]} ({len(faltan)} series): revise si la fuente les cambió el nombre")
-    return Tabla(filas, Uso.PUBLICAR).verdad()
+    # La última versión de cada día, aunque se publicara después.
+    return Tabla([(s, lugar, date.fromisoformat(d), float(v), min(date.fromisoformat(p), sigue - timedelta(days=1))) for p, s, lugar, d, v in filas], Uso.PUBLICAR).vista(sigue)
 
 
 # --- E7: del precio al por mayor al precio al consumidor -------------------------------------------------------------------

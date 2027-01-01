@@ -222,6 +222,20 @@ def test_otras_campanias_mueve_campanias_enteras_de_cada_alimento():
         assert all(len(np.unique(sale[campania == k, u, 0])) == 1 for k in range(1, 6) for u in range(3))
 
 
+def test_la_ultima_semana_del_anio_esta_entera_aunque_la_serie_traiga_un_solo_dia(tmp_path):
+    """La lluvia trae una fecha por semana, la del lunes. Con la regla de «semana sin terminar» la última salía vacía, y con ella toda la comparación."""
+    lluvia = ("lluvia.total.imerg", "1501")
+    _escribe(tmp_path / "x.csv.gz", [(*lluvia, date(2025, 12, 15), 3.0), (*lluvia, date(2025, 12, 22), 7.0), (*lluvia, date(2025, 12, 29), 99.0), (*lluvia, date(2026, 1, 5), 99.0)])
+    assert enlaces.lee_solo(tmp_path / "x.csv.gz", [lluvia]).de(*lluvia).tolist() == [3.0, 7.0]
+
+
+def test_de_dos_versiones_de_un_dia_vale_la_ultima_aunque_se_publicara_despues(tmp_path):
+    clave = ("ingreso.papa", "lima-mayor")
+    with gzip.open(tmp_path / "x.csv.gz", "wt", encoding="utf-8") as f:
+        f.write("serie,lugar,fecha,valor,publicado\n" + "".join(f"{clave[0]},{clave[1]},2025-12-{d},{v},{p}\n" for d in range(22, 29) for v, p in ((20, "2026-03-01"), (10, "2025-12-29"))))
+    assert enlaces.lee_solo(tmp_path / "x.csv.gz", [clave]).de(*clave).tolist() == [140.0]
+
+
 def test_una_serie_que_cambio_de_nombre_detiene_la_cuenta_y_2026_no_se_lee(tmp_path):
     _escribe(tmp_path / "x.csv.gz", [("precio-mayor.tomate", "15", date(2025, 12, 22), 2.0), ("precio-mayor.tomate", "15", date(2026, 1, 5), 99.0)])
     assert enlaces.lee_solo(tmp_path / "x.csv.gz", [("precio-mayor.tomate", "15")]).de("precio-mayor.tomate", "15").size == 1
