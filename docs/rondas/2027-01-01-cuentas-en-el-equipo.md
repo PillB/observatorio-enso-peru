@@ -36,7 +36,9 @@
 6. Una falla de esta cuenta deja sin copia a las demás fuentes. Fixed: nunca lanza. `test_lo_inesperado_no_lanza_ni_repite_un_texto_con_la_clave`.
 7. Al despertar todavía no hay red y se pierde la noche. Fixed: espera un minuto, y si no llegó a OSINERGMIN puede intentarlo otra vez.
    `test_sin_github_no_pide_nada_y_esa_noche_puede_intentarlo_otra_vez`.
-8. El kit sale sin un archivo que la cuenta necesita. Fixed: la prueba la corre desde el kit descomprimido. `test_el_kit_trae_lo_que_la_cuenta_necesita`.
+8. Una descarga que no termina deja la tarea corriendo para siempre, y el equipo no vuelve a recolectar. Fixed: se corta a los 30 minutos.
+   `test_una_cuenta_colgada_se_corta`.
+9. El kit sale sin un archivo que la cuenta necesita. Fixed: la prueba la corre desde el kit descomprimido. `test_el_kit_trae_lo_que_la_cuenta_necesita`.
 
 | N.º | Fecha | Qué se acepta | Qué cuesta | Por qué | Cuándo se revisa |
 |---|---|---|---|---|---|
