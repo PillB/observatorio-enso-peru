@@ -22,7 +22,7 @@ import numpy as np
 from .pronostico_bases import ANIO, Modelo, Pregunta
 from .pronostico_lineal import limpia
 from .pronostico_panel import Vista
-from .pronostico_rasgos import TOPE, Causa, Filas, desde_z, filas
+from .pronostico_rasgos import POR_HORIZONTE, TOPE, Causa, Filas, desde_z, filas
 
 CADA, PRUEBA, SEMILLAS = 13, 26, 10
 VUELTAS, PACIENCIA, LOTE = 40, 5, 256
@@ -46,8 +46,8 @@ def _todo(f: Filas) -> _Lote:
     """Los canales salen de los rasgos de cada semana, así la red ve lo mismo que los demás modelos y nada más."""
     canales = [f.x[:, :, 0, f.nombres.index(n)] for n in ("nivel-26", "cambio-1", "otra-26") if n in f.nombres]
     pasado = np.stack([_ventanas(limpia(c)) for c in canales], axis=2)
-    comunes = [k for k, n in enumerate(f.nombres) if n != "epoca"]
-    rasgos = np.concatenate([f.x[:, :, 0, comunes], f.x[:, :, :, f.nombres.index("epoca")]], -1)
+    comunes, suyos = ([k for k, n in enumerate(f.nombres) if (n in POR_HORIZONTE) == es] for es in (False, True))
+    rasgos = np.concatenate([f.x[:, :, 0, comunes], *(f.x[:, :, :, k] for k in suyos)], -1)
     semana = np.broadcast_to(np.arange(f.z.shape[1]), f.z.shape[:2])
     return _Lote(pasado, limpia(rasgos), np.clip(f.z, -TOPE, TOPE), semana)
 

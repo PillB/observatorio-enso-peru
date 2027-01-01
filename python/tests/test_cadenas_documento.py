@@ -525,6 +525,16 @@ def test_al_unir_lo_de_los_equipos_los_puntos_ya_van_como_cierres(carpeta, tmp_p
     assert "ahora" not in de_arequipa, "no mandó papa en las últimas semanas"
 
 
+@pytest.mark.parametrize("origen, dia, sale", [
+    ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-13", True), ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-12", False), ({"cortes": ["uno"], "desvio": "abierto"}, "2026-12-30", True),
+    ({"cortes": [], "desvio": "abierto"}, "2026-12-27", False), ({"cortes": ["uno"], "desvio": "cortado"}, "2026-12-27", False), ({}, "2026-12-27", False)])
+def test_la_vuelta_solo_se_cuenta_donde_hay_que_darla_y_con_el_diesel_de_estos_dias(origen, dia, sale):
+    viaje = {"pct": {"juntos": 138}, "hoy": {"fecha": dia, "valor": 21.1}}
+    origenes = [{"lugar": "0401", **origen}, {"lugar": "1001", "cortes": ["otro"], "desvio": "abierto"}]
+    doc = d._con_viaje({"datosHasta": "2026-12-27", "viajes": [{"lugar": "0401", **viaje}], "caminos": [{"nodo": "abasto-papa", "origenes": origenes}]})
+    assert doc == {"datosHasta": "2026-12-27", "caminos": [{"nodo": "abasto-papa", "origenes": [{**origenes[0], **({"viaje": viaje} if sale else {})}, origenes[1]]}]}
+
+
 def test_cada_origen_dice_tambien_cuanto_pesa_ahora():
     """Arequipa suele mandar 4 de cada 100 y en las últimas cuatro semanas mandó 20 de 100: 76 de otros y 4 que vinieron sin lugar. Lo de antes no cuenta."""
     def lugar(codigo, *serie):
@@ -536,3 +546,13 @@ def test_cada_origen_dice_tambien_cuanto_pesa_ahora():
     sale = d._con_ahora(doc)["caminos"]
     assert sale[0]["origenes"] == [{"lugar": "0401", "parte": 4, "ahora": 20.0}, *origenes[1:]] and sale[1] == doc["caminos"][1]
     assert d._ahora({**papa, "departamentos": [], "sinLugar": [1, 0, 0, 0, 0]}) == {}, "cuatro semanas sin nada no se reparten"
+
+
+@pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [
+    ("2027-01-06T04:59:00Z", "2027-01-05", "2026-12-29", 1), ("2027-01-06T05:00:00Z", "2027-01-05", "2026-12-29", 0),
+    ("2027-01-02T15:00:00Z", "2027-01-05", "2026-12-27", 0), ("2027-01-02T15:00:00Z", "2027-01-05", None, 0)])
+def test_un_aviso_vale_hasta_la_medianoche_de_lima_y_solo_si_la_pagina_ya_muestra_ese_precio(generado, hasta, precio, sale):
+    """A las 04:59 de Londres en Lima es todavía el 5. Con un precio del 27, decir que saltó el 28 sería hablar de algo que la página no muestra."""
+    nodo = {"id": "precio-papa", "reciente": precio and {"fecha": precio}}
+    doc = {"generado": generado, "datosHasta": "2026-12-27", "nodos": [nodo], "pronosticos": [], "avisos": [{"hasta": hasta, "nodo": "precio-papa", "salto": {"fecha": "2026-12-28"}}]}
+    assert len(d.vigente(doc)["avisos"]) == sale

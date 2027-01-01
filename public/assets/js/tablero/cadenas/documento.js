@@ -5,7 +5,7 @@
 // que lo que no se explica se vea; y que un hueco no sea un cero.
 
 export const ESQUEMA = 'tablero-cadenas/1';
-export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'sin-dato'];
+export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'cuenta', 'sin-dato'];
 export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'precio', 'consumo'];
 /** Los cortes de la validación, fijados antes de probar ningún modelo (docs/tablero/cadenas/contrato.md). De todo el examen junto, la banda del
  *  80 % contiene de 75 a 85 de cada 100 valores reales; de un alimento solo, de 70 a 90; en las semanas de crisis, 65 o más. */
@@ -148,6 +148,12 @@ const PIDE = {
   estudio(e, donde) {
     exige(e.estudio?.cita && enlaceWeb(e.estudio.url), 'K3', `${donde} viene de un estudio y no dice cuál`);
     exige(/según/iu.test(e.frase), 'K5', `${donde} viene de un estudio y su frase no lo dice`);
+  },
+  /** Una cuenta con datos publicados: dice un costo y no cuánto se mueve un precio. Por eso no reparte un cambio ni da una curva, aunque lleve firma. */
+  cuenta(e, donde) {
+    exige(!e.efecto && e.centimos?.por10?.length === 2 && ordenados([0, ...e.centimos.por10]), 'K3', `${donde} es una cuenta y no trae sus céntimos en orden, o trae un efecto`);
+    exige(e.fuente?.cita && enlaceWeb(e.fuente.url) && firmado(e), 'K3', `${donde} es una cuenta y no dice con qué datos, o no la firmó quien la repitió`);
+    exige(/costo/iu.test(e.frase) && !CAUSA.test(e.frase), 'K5', `${donde} es una cuenta del costo y su frase no lo dice, o promete un cambio: «${e.frase}»`);
   },
   'sin-dato'(e, donde) {
     exige(!e.efecto, 'K3', `${donde} no tiene dato y trae una cifra`);
@@ -297,6 +303,28 @@ const esCorte = (c) => c.via && /^\d{4}$/.test(c.lugar) && c.que && esFecha(c.de
 /** Puntos dañados uno tras otro son un solo cierre: contarlos como cortes lo hace ver tantas veces peor. */
 const MISMO_CIERRE = 50;
 const separados = (cortes) => cortes.every((a) => cortes.every((b) => a === b || a.via !== b.via || !a.km || !b.km || Number(a.km) > Number(b.km) || Number(b.km) - Number(a.hasta ?? a.km) > MISMO_CIERRE));
+/** El combustible de un viaje dando la vuelta, contra el de antes por la vía de siempre: la vuelta sola, el diésel solo y lo que agregan por ir juntos suman el total, y el total
+ *  sale de los kilómetros y de los dos precios. Solo con la vía cortada y otra abierta: una vuelta que nadie tiene que dar no es noticia. */
+const suman = (p) => [p?.via, p?.diesel, p?.extra, p?.juntos].every(Number.isInteger) && p.via + p.diesel + p.extra === p.juntos;
+/** Con los kilómetros redondeados, el total puede diferir en lo que pesa medio kilómetro de cada ruta: mucho en una corta, casi nada en una larga. */
+const deMedioKm = (v) => (100 + v.pct.juntos) * (0.5 / v.km + 0.5 / v.kmLarga);
+const salenDe = (v) => v.kmLarga > v.km && v.km > 0 && Math.abs(100 * ((v.kmLarga / v.km) * (v.hoy.valor / v.antes.valor) - 1) - v.pct.juntos) <= 0.6 + deMedioKm(v);
+const COSAS = ['via', 'diesel', 'juntos'];
+/** Los céntimos son esos mismos porcentajes de lo que costaba el viaje de antes, con el camión que gasta poco (0) y con el que gasta mucho (1). Lo que baja lleva primero al que
+ *  gasta mucho. Ese costo sale de la cosa que más pesa: de una que casi no cambia, el redondeo lo haría cualquier número. */
+const delCamion = (v, k, i) => v.centimos[k][v.pct[k] < 0 ? 1 - i : i];
+function mismaCuenta(v) {
+  const mayor = COSAS.reduce((a, b) => (Math.abs(v.pct[b]) > Math.abs(v.pct[a]) ? b : a));
+  return [0, 1].every((i) => COSAS.every((k) => Math.abs(delCamion(v, k, i) - (delCamion(v, mayor, i) * v.pct[k]) / (v.pct[mayor] || 1)) <= 0.6));
+}
+const enCentimos = (v) => COSAS.every((k) => v.centimos?.[k]?.length === 2 && ordenados(v.centimos[k])) && mismaCuenta(v);
+const conPrecios = (v, doc) => [v.antes, v.hoy].every((x) => esFecha(x?.fecha) && x.valor > 0) && v.antes.fecha < v.hoy.fecha && v.hoy.fecha <= enLima(doc.generado) && dias(v.hoy.fecha, doc.datosHasta) <= VIEJO;
+function viaje(o, doc, donde) {
+  exige(o.cortes?.length > 0 && o.desvio === 'abierto', 'K11', `${donde}: cuenta la vuelta desde «${o.nombre}», que no tiene la vía cortada u otra abierta`);
+  exige(conPrecios(o.viaje, doc), 'K11', `${donde}: la vuelta desde «${o.nombre}» no dice de qué días son los dos precios del diésel, o el último es de hace más de dos semanas`);
+  exige(suman(o.viaje.pct) && salenDe(o.viaje) && enCentimos(o.viaje), 'K11', `${donde}: las partes de la vuelta desde «${o.nombre}» no dan el total`);
+}
+
 /** Qué parte de lo usual tiene hoy una vía cortada en su camino a Lima. Es una cuenta: el camino y el corte coinciden. No dice que la carga dejó de llegar. */
 function camino(x, doc) {
   const donde = `los caminos de «${x.nodo}»`, hoy = enLima(doc.generado), l = x.origenes;
@@ -307,6 +335,7 @@ function camino(x, doc) {
   exige(l.every((o) => o.desvioRestringido === undefined || (o.desvio === 'abierto' && Number.isInteger(o.desvioRestringido) && o.desvioRestringido > 0)), 'K11', `${donde}: dice cuántos pasos a medias tiene la otra ruta, y no hay otra ruta o no es una cuenta`);
   exige(l.every((o) => o.ahora === undefined || (o.lugar !== OTROS && num(o.ahora) && dentro(o.ahora, [0, 100]))), 'K11', `${donde}: dice cuánto pesa ahora un origen, y no es una parte de cien o no es de un lugar`);
   l.forEach((o) => exige(separados(o.cortes ?? []) && separados(o.restringida ?? []), 'K11', `${donde}: el de «${o.nombre}» cuenta varias veces un mismo cierre`));
+  l.filter((o) => o.viaje).forEach((o) => viaje(o, doc, donde));
   exige(l.every((o) => o.lugar !== OTROS || !(o.cortes?.length || o.restringida?.length)), 'K11', `${donde}: «otros» junta caminos distintos y no puede traer un corte`);
 }
 
@@ -359,13 +388,62 @@ function cosechasDe(l, donde) {
   exige(l.cosechas.every((c) => conDias(c, l.hasta)), 'K13', `${donde}: los días de la temperatura de una cosecha no son semanas ya pasadas, entre la siembra y la cosecha`);
 }
 
+/** Un precio saltó. La frase cuenta qué pasó otras veces con otras verduras: no puede nombrar al que saltó, porque se leería como una promesa sobre él, y lleva al
+ *  lado lo que pasa en una semana cualquiera, sin lo que nadie sabe si 5 de cada 10 es mucho. Vale una semana, que es lo que se contó. */
+const UNA_SEMANA = 7, SALTA = 1.5;
+const sinTildes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const deCadaDiez = (x) => x?.length === 3 && ordenados([0, x[1], x[0], x[2], 10]);
+const conCasos = (c) => c?.casos > 0 && c.verduras > 0 && [c.desde, c.hasta, c.hecha].every(esFecha) && c.desde < c.hasta && c.hasta < c.hecha;
+const conLoUsual = (x) => [x.despues?.baja, x.despues?.sube].every(deCadaDiez) && ordenados([0, x.cualquiera?.baja, 10]) && ordenados([0, x.cualquiera?.sube, 10]);
+const esSalto = ({ salto, ahora }) => esFecha(salto?.fecha) && salto.veces >= SALTA && esFecha(ahora?.fecha) && ahora.veces > 0;
+const enSuSemana = (x, hoy) => esFecha(x.hasta) && x.salto.fecha < x.desde && dias(x.desde, x.hasta) === UNA_SEMANA && x.desde <= x.ahora.fecha && x.ahora.fecha <= hoy && hoy <= x.hasta;
+const deOtras = (x) => x.alimento && x.frase?.includes(`otras ${x.cuenta.verduras} verduras`) && !sinTildes(x.frase).includes(x.alimento) && !CAUSA.test(x.frase);
+function aviso(x, doc) {
+  const donde = `el aviso «${x.id}»`, n = doc.nodos.find((m) => m.id === x.nodo);
+  exige(x.clase === 'alza' && x.evidencia === 'cuenta' && firmado(x), 'K14', `${donde} no es un alza, no dice que es una cuenta o no trae la firma de quien la revisó aparte`);
+  exige(conCasos(x.cuenta) && conLoUsual(x), 'K14', `${donde} no dice cuántos casos, de cuándo a cuándo, o qué pasa en una semana cualquiera`);
+  exige(deOtras(x), 'K14', `${donde} no dice que habla de otras verduras, nombra al que saltó o cuenta una causa: «${x.frase}»`);
+  exige(esSalto(x) && enSuSemana(x, enLima(doc.generado)), 'K14', `${donde} no saltó, o ya pasó la semana que vale`);
+  exige(n?.grupo === 'precio' && n.reciente?.fecha >= x.salto.fecha, 'K14', `${donde} habla de un alza que el precio de la página no muestra`);
+}
+
+/** Años en que pasó lo mismo, y cómo va este. Los elige la lluvia y no una persona: cada uno pasa la raya, y la frase los nombra a todos y a ninguno más.
+ *  ``lluvia`` va de noviembre del año anterior a diciembre; ``semanas``, sumando desde enero. */
+const CATORCE = 14, DOCE = 12, MAS_SEMANAS = 18;
+const conHuecos = (l, n) => l?.length === n && l.every((v) => v === null || (num(v) && v >= 0));
+const esAnio = (a) => Number.isInteger(a?.ano) && conHuecos(a.lluvia, CATORCE) && conHuecos(a.cosecha, DOCE) && conHuecos(a.usual, DOCE) && a.semanas?.length <= MAS_SEMANAS && conHuecos(a.semanas, a.semanas.length);
+const loMasQueSumo = (a) => Math.max(0, ...a.semanas.filter(num));
+/** Lo que suma por semanas es lo que suma por meses: dos cifras de la misma lluvia que no coinciden no se dibujan. Cada mes viene redondeado a una décima. */
+const cuadra = (a, [de, hasta]) => { const meses = a.lluvia.slice(de + 1, hasta + 2); return meses.includes(null) || Math.abs(meses.reduce((s, v) => s + v, 0) - loMasQueSumo(a)) < 0.5; };
+const losNombra = (r) => (r.frase.split(':').at(-1).match(/\b(19|20)\d\d\b/gu) ?? []).join() === r.anos.map((a) => a.ano).join();
+/** Un mes que no ha empezado es un hueco: un cero diría que no llovió. */
+const sinAdelantar = ({ ano, lluvia, hasta }) => lluvia.every((v, i) => v === null || new Date(Date.UTC(ano - 1, 10 + i, 1)).toISOString().slice(0, 10) <= hasta);
+const esDeAhora = (a, r, hoy) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && esFecha(a.hasta) && a.hasta <= hoy && sinAdelantar(a) && r.anos.every((x) => x.ano < a.ano);
+const loQueSalio = (p) => p === null || (num(p?.pide) && num(p.sale) && p.cumple === (p.sale <= p.pide));
+/** La apuesta corre solo si este año pasó la raya, y entonces va siempre: callarla sería esconder que falló. */
+const conApuesta = (a, umbral) => (loMasQueSumo(a) >= umbral ? [a.apuesta?.primera, a.apuesta?.segunda].every(loQueSalio) : a.apuesta === null);
+const conFirmaYFuentes = (r) => firmado(r) && r.alimento && r.nombre && [r.fuenteLluvia, r.fuenteCosecha].every((f) => f?.institucion && enlaceWeb(f.url));
+const pasoLaRaya = (a, r) => esAnio(a) && cuadra(a, r.mesesDeLluvia) && loMasQueSumo(a) >= r.umbral;
+const sonSusAnos = (r) => r.anos?.length >= EPISODIOS.asociacion && r.anos.every((a, i) => pasoLaRaya(a, r) && (i === 0 || r.anos[i - 1].ano < a.ano));
+const sonSecos = ({ secos, umbral }) => secos?.anos > 0 && secos.semanas?.length === MAS_SEMANAS && ordenados(secos.semanas) && secos.semanas.at(-1) < umbral;
+function repeticion(r, doc) {
+  const donde = `lo que se repite en «${r.id}»`, hoy = enLima(doc.generado);
+  exige(r.evidencia === 'asociacion' && conFirmaYFuentes(r), 'K15', `${donde} no dice que solo va junto, de quién son sus datos o quién lo revisó aparte`);
+  exige(r.frase && JUNTAS.test(r.frase) && !CAUSA.test(r.frase), 'K5', `${donde} solo va junto y su frase no lo dice así: «${r.frase}»`);
+  exige(sonSusAnos(r), 'K15', `${donde} trae menos de ${EPISODIOS.asociacion} años, uno que no pasó la raya, o uno sin sus meses`);
+  exige(losNombra(r), 'K15', `${donde}: la frase no nombra los mismos años que se dibujan`);
+  exige(sonSecos(r), 'K15', `${donde}: lo más que llovió en un año seco pasa la raya, o no va sumando`);
+  exige(esDeAhora(r.ahora, r, hoy), 'K15', `${donde}: el año que corre no trae sus meses, o dice lluvia de un día que no ha llegado`);
+  exige(conApuesta(r.ahora, r.umbral), 'K15', `${donde}: este año pasó la raya y no dice cómo salió lo que se escribió antes, o no la pasó y lo dice`);
+}
+
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
  *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
 const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...[...(doc.avisos ?? []), ...(doc.repeticiones ?? [])].map((x) => x.frase), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
@@ -380,6 +458,11 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15']].forEach(([lista, mira, regla]) => {
+    const l = doc[lista] ?? [];
+    exige(unicos(l.map((x) => x.id)), regla, `«${lista}» trae dos veces lo mismo`);
+    l.forEach((x) => mira(x, doc));
+  });
   doc.enlaces.forEach((e) => enlace(e, nodos));
   // El que vale en un solo sentido no reparte cambios ni dibuja curvas: se aplicaría también al otro.
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia) && !e.sentido);

@@ -54,7 +54,7 @@ export function cierres(camino, tomas) {
 
 const sube = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const CONOCIDA = { 'PE-1S': 'la Panamericana Sur', 'PE-1N': 'la Panamericana Norte', 'PE-22': 'la Carretera Central' };
-const laVia = (via) => CONOCIDA[via] ?? `la ${via}`;
+export const laVia = (via) => CONOCIDA[via] ?? `la ${via}`;
 /** Dónde: entre qué lugares, si el reporte lo dice; si no, en qué provincia empieza. De una que la página no conoce no se escribe el código. */
 const enKm = ({ km, hasta }) => (!km ? '' : hasta && hasta !== km ? `del km ${km} al ${hasta}` : `en el km ${km}`);
 const enLugar = ({ entre, lugar }) => entre || (PROVINCIA[lugar] ? `en ${PROVINCIA[lugar]}` : '');
