@@ -149,6 +149,12 @@ precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que 
 * **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación, y cuando se renueva sola va en `firma.json` de la rama, en `canasta`: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
   Trae además cómo le fue en el examen (`origenes`, `rangos.cada`, `ventaja`), que va con cada cifra hasta la página, y la revisión lo mira otra vez.
   Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
+* **Lo que ya pasó va al lado** (`yaCambio`, en `pronostico_canasta_ya.py`): las cuatro semanas que terminaron contra las cuatro de antes. Lo pidió quien diseña, porque casi todos los rangos cruzan el cero y la página diría diecinueve veces
+  «puede subir o bajar». En las cuatro semanas que terminaron el 3 de enero de 2027 subió en los 17 departamentos que se pueden contar, de 2,3 % en Madre de Dios a 18,0 en Piura, cuando lo usual es entre −3 y 4 (con los datos del 1 de enero).
+  * **Lo usual son todos los cambios de cuatro semanas desde 2019,** no los de la misma época: a fin de año el del medio fue de −1,3 a 2,3 según el departamento. Diciembre no sube siempre.
+  * **No basta con contar alimentos, hay que pesarlos.** En Apurímac entran 13 de 14 y la cuenta daba 1,9 %. El que falta es la papa, que no tuvo precio en uno de los dos meses: es 37 de cada 100 soles, y la semana anterior, con ella, daba 28.
+    Si lo que entra pesa menos de 90 de cada 100 soles, no se dice. Pasó en 1 de cada 100 semanas.
+  * **Por lo mismo, el pronóstico calla si hoy falta un alimento que pesa.** No se eligió mirando aciertos: un rango de lo básico sin la papa es el de otra cosa.
 * **En la página** es la lista `basicos` ([contrato.md](contrato.md), K17). La frase firmada la arma `costaria`, en `reglas-canasta.js`, sin decimales, para que nadie la escriba de otra manera. Un renglón con una probabilidad de
   pasar un corte no pasa la revisión. Vale hasta el martes que sigue; sin sello nuevo, el miércoles no hay cifra, y no se ve la vieja.
 * **Lo que cuesta:** la ronda guarda también los precios de lo básico en 18 departamentos. Ese archivo pasa de 264 mil a 550 mil filas, y cada ronda tarda unos 3 segundos más.

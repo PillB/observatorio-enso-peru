@@ -112,6 +112,26 @@ agrega otro freno. Con el puesto por encima del suyo (70 de 520) el rango contie
   protocolo: un rango que no contiene lo que promete, o un precio que se mueve más de lo probado.
 * **Casi toda la ventaja es de 2023**, el año del limón a precio récord. El examen dirá si se repite.
 
+## La probabilidad de que suba 5 o 10 %
+
+El documento la lleva en `pasa` y **ninguna pantalla la dibuja**. Medida el 1 de enero de 2027 con los 104 lunes de 2022 y 2023, contra decir siempre la frecuencia de ese alimento hasta ese lunes. «Orden» es cuántas veces de 100 le da más
+probabilidad a un caso en que subió que a uno en que no; 50 es echar una moneda.
+
+| Precio | Sube | Pasó | Falla menos (Brier) | Orden |
+|---|---|---|---|---|
+| En el puesto, `junta`, a 1 semana | 5 % o más | 19 de 100 | **32 %** [22 a 43] | 82 |
+| | 10 % o más | 8 | **31 %** [14 a 49] | 85 |
+| En el puesto, `junta`, a 4 semanas | 5 % o más | 36 | 9 % [4 a 15] | 63 |
+| | 10 % o más | 28 | 9 % [3 a 15] | 62 |
+| Mayorista, `ultimo-dia`, a 1 semana | 5 % o más | 35 | 0,5 % [−2 a 3] | 54 |
+| | 10 % o más | 24 | 0,3 % [−3 a 4] | 57 |
+| Mayorista, `ultimo-dia`, a 4 semanas | 5 % o más | 45 | 4 % [0 a 8] | 49 |
+| | 10 % o más | 39 | 4 % [0 a 8] | 47 |
+
+* **En el puesto y a una semana sirve, y mucho de eso lo da la regla simple:** `ultimo-dia` solo ya falla 30 % menos. Viene de saber el último precio y cuánto se está moviendo.
+* **En el mayorista no sirve:** no distingue el alimento que va a subir del que no.
+* **No se dibuja hasta que la validación la examine.** La firma es de los rangos. Si se pide, que sea solo la del puesto a una semana: es la única con la que se puede decir cuál va a subir.
+
 ## El examen
 
 Lo corrió la validación una sola vez, con 150 lunes del 22 de enero de 2024 al 30 de noviembre de 2026 (2 920 casos):
