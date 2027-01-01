@@ -2,6 +2,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
+import { suRuta } from '../cadenas/entrada.js';
 import { mapaPais } from '../mapa.js';
 import { enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
@@ -57,9 +58,11 @@ const fijo = (c, doc) => (c.tipo === 'conjunto' && enConjunto(doc).some(([, x]) 
 /** El sitio de cada una lo da su regla y no el alimento: así lo que la persona ordenó sigue valiendo cuando cambia el alimento. */
 const LUGAR = { conjunto: 'Costo de alimentos básicos', riesgo: 'Alimento básico en riesgo', 'alza-1': 'La mayor alza de precio', 'alza-2': 'La segunda mayor alza', carne: 'La carne que más sube', mayor: 'La mayor alza al por mayor en Lima', lima: 'Lo que más deja de llegar a Lima' };
 
+/** Las tarjetas que dicen que de algo llega menos a Lima: ahí se pregunta de dónde viene. */
+const LLEGA_MENOS = ['riesgo', 'envio'];
 function critica(c, doc) {
   const [que, nota] = DICE[c.tipo](c, doc);
-  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p><span data-desde="2">${nota}</span> ${motivoDe(c)}</p></li>`;
+  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p><span data-desde="2">${nota}</span> ${LLEGA_MENOS.includes(c.tipo) ? suRuta(c.alimento) : ''} ${motivoDe(c)}</p></li>`;
 }
 /** Plegada, la tira dice en una sola línea quién está crítico: con ocho departamentos no cabría uno por línea. */
 function loCritico(doc) {
@@ -67,7 +70,7 @@ function loCritico(doc) {
   return l.length ? [[pct(l[0][1].cambio), `costo de alimentos básicos en ${lista(primeros(doc).map(([k]) => DEP_NAMES[k]))}. En nivel crítico: ${lista(l.map(([k]) => DEP_NAMES[k]))}`, true]] : [];
 }
 const LEJOS = { envio: ' que entra a Lima', mayor: ' al por mayor en Lima' };
-const tarjetas = (doc) => [...enConjunto(doc).slice(0, 1).map(([, x]) => ({ id: 'conjunto', tipo: 'conjunto', cambio: x.cambio })), ...doc.riesgo.alimentos.slice(0, 1).map((x) => ({ id: 'riesgo', tipo: 'riesgo', cambio: x.mes })), ...doc.criticas];
+const tarjetas = (doc) => [...enConjunto(doc).slice(0, 1).map(([, x]) => ({ id: 'conjunto', tipo: 'conjunto', cambio: x.cambio })), ...doc.riesgo.alimentos.slice(0, 1).map((x) => ({ id: 'riesgo', tipo: 'riesgo', alimento: x.alimento, cambio: x.mes })), ...doc.criticas];
 function criticas(e, visibles) {
   const { doc } = e, { son, pie } = visibles('criticas', tarjetas(doc).map((c) => ({ ...c, titulo: LUGAR[c.id] ?? c.id, gravedad: 1, fijo: fijo(c, doc) })));
   const vacio = doc.criticas.length ? '' : html`<p class="tb-vacio">Ningún alimento pasó los umbrales.</p>`;
