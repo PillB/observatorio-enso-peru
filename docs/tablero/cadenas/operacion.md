@@ -1,4 +1,4 @@
-# «Cómo se conecta»: cómo se mantiene al día sola
+# «Ruta de los alimentos»: cómo se mantiene al día sola
 
 Cada tres horas corre una ronda entera (`python -m tools.cadenas_refresca`, desde `.github/workflows/cadenas-datos.yml`): pregunta a cada fuente si trae algo nuevo, lee solo eso, lo
 junta, sella el pronóstico si es lunes y deja el documento. Con las fuentes de verdad, la del 1 de enero de 2027 tardó 41 segundos; sin nada nuevo, 21. La primera lee ocho años.
@@ -52,6 +52,9 @@ cada alimento en épocas tranquilas (`origenes.CALMA`, 28 de junio de 2026): se 
   no hubo reporte; repite el día anterior; reescribe meses; trae una fecha de mañana. En cada caso: sigue lo último bueno, y el aviso dice qué pasó.
 * **Faltar una semana.** El robot no corre de tres a diez días, y después se pone al día solo.
 * **Cambiar de año.** Semana 53, 1 de enero, y el 29 de febrero en lo usual de otros años.
+* **Adelantar el calendario.** `python -m tools.cadenas_futuro --rama RAMA --sale CARPETA --fechas 2027-03-01,2027-08-16,2028-02-01` corre la ronda de verdad en fechas que no han llegado, con lo de
+  hace 364 días como si fuera nuevo. Termina con 1 si algo se detuvo, y dice qué y en qué fecha. Conviene correrla cuando entra un lugar, un alimento o una regla. El 1 de enero de 2027 encontró dos
+  fallas: una provincia sin temperatura detenía la página entera, y en agosto la lista del calor se quedaba sin el verano de 1997.
 
 ## Si algo falla
 
