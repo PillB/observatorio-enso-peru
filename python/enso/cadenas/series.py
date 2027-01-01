@@ -72,6 +72,8 @@ class Regla(NamedTuple):
 REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado", cierra=5),
           "precio-consumidor": Regla(media, "media de las visitas de lunes, miércoles y viernes", cierra=4),
           "ingreso": Regla(ingreso, "toneladas de la semana", cierra=6), "origen": Regla(ingreso, "toneladas de la semana", cierra=6)}
+# Lo de EMMSA, de 2012 a 2018, se junta igual que lo del SIEA. Con la regla común, las toneladas de una semana salían siete veces más chicas.
+REGLAS |= {f"emmsa-{suya}": REGLAS[de] for suya, de in (("precio", "precio-mayor"), ("ingreso", "ingreso"))}
 _COMUN = Regla(media, "media de los días con dato")
 
 
