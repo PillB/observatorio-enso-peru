@@ -426,7 +426,8 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     docs["externo"]["indicadores"].append(rio | {"id": "rio-estacion:ejemplo"})  # sin estaciones su número diría «s/d», y el tema, «Incompleto»
     pais = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}
     umbral = rio | {"id": "rio-umbral:PE", "ambito": pais, "nivel": None, "valor": 0, "denominador": 126}  # tiene corte: si no llega, tampoco se sabe
-    docs["externo"]["indicadores"].append(umbral)
+    chira = umbral | {"id": "caudal-maximo:PECHP-SULLANA", "ambito": {"nivel": "estacion", "codigo": "PECHP-SULLANA", "nombre": "Río Chira, Sullana (Piura)"}, "denominador": None, "unidad": "m3/s", "valor": 900}
+    docs["externo"]["indicadores"] += [umbral, chira]  # el Chira también tiene corte
     docs["externo"]["indicadores"] += _lluvia_en_calma(docs)
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
