@@ -66,8 +66,10 @@ def read_export(path: Path) -> str:
     """Texto XML de la exportación (``.zip`` tal como se descarga, o el ``.xml``)."""
     if path.suffix == ".zip":
         with zipfile.ZipFile(path) as z:
-            name = next(n for n in z.namelist() if n.lower().endswith(".xml"))
-            return io.TextIOWrapper(z.open(name), encoding="utf-8").read()
+            names = [n for n in z.namelist() if n.lower().endswith(".xml")]
+            if len(names) != 1:  # con dos, cuál se lee dependería del orden, que la huella del contenido no mira
+                raise ValueError(f"{path.name}: se esperaba un solo archivo XML y trae {len(names)}")
+            return io.TextIOWrapper(z.open(names[0]), encoding="utf-8").read()
     return path.read_text(encoding="utf-8")
 
 
