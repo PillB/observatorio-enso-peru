@@ -23,7 +23,7 @@ import { sustituto } from './reglas-sustitutos.js';
 
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
  *  documentación (lecturas.md), nunca en un texto que alguien lee al decidir. */
-const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
+const TRABAJO = /todav[ií]a(?! ahí)|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|revisar|firmar)|creemos|pendiente|validaci|revisad|firmad|provisional/iu;
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por, l.casos?.lima?.paso?.frase, l.casos?.lima?.paso?.calor?.frase];

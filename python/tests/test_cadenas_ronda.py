@@ -538,15 +538,25 @@ def test_una_etapa_que_falla_no_se_lleva_el_estado_y_un_nombre_mal_escrito_si(fa
         r.etapa("x", "X", None, lambda: no_existe, AHORA)  # noqa: F821
 
 
-def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo):
+def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo, monkeypatch):
+    """Roto de raíz, y no por una parte: un precio sin unidad."""
     mundo.corre()
-    antes = mundo.doc()
-    (mundo.firmadas / "efectos.json").write_text(json.dumps({"enlaces": [{"id": "x", "de": "calor", "a": "abasto-papa", "signo": -1, "evidencia": "efecto"}]}), encoding="utf-8")
+    antes, arma = mundo.doc(), r.documento.arma
+    monkeypatch.setattr(r.documento, "arma", lambda *a: (d := arma(*a)) | {"nodos": [{**n, "unidad": ""} for n in d["nodos"]]})
     estado = mundo.corre(AHORA + timedelta(hours=3))
-    assert mundo.doc() == antes and "K3: el vínculo «x»" in estado["documento"]["falla"]["detalle"] and not (mundo.rama / "cadenas.nuevo").exists()
+    assert mundo.doc() == antes and "K2: " in estado["documento"]["falla"]["detalle"] and not (mundo.rama / "cadenas.nuevo").exists()
     assert mundo.corre(AHORA + timedelta(hours=6))["documento"]["falla"]["desde"] == "2026-12-31T18:00:00Z"
-    (mundo.firmadas / "efectos.json").unlink()
+    monkeypatch.undo()
     assert mundo.corre(AHORA + timedelta(hours=9))["documento"]["falla"] is None
+
+
+def test_una_parte_que_viene_con_el_codigo_y_ya_no_pasa_sale_sola_y_el_renglon_del_documento_dice_cual(mundo):
+    """El 1 de enero de 2027 una palabra de la parte de El Niño rompió K12: como venía con el código, se quedaba con los precios del día anterior la página entera."""
+    (mundo.firmadas / "efectos.json").write_text(json.dumps({"enlaces": [{"id": "x", "de": "calor", "a": "abasto-papa", "signo": -1, "evidencia": "efecto"}]}), encoding="utf-8")
+    estado = mundo.corre()
+    assert "x" not in [e["id"] for e in mundo.doc()["enlaces"]] and "«efectos» K3: el vínculo «x»" in estado["documento"]["falla"]["detalle"] and estado["documento"]["hasta"]
+    (mundo.firmadas / "efectos.json").unlink()
+    assert mundo.corre(AHORA + timedelta(hours=3))["documento"]["falla"] is None
 
 
 ROTA = {**PAPA, "estudio": {}}

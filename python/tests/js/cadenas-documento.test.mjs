@@ -874,6 +874,8 @@ test('lo que costó la comida en 1998 va con su firma, con sus doce meses y con 
   noPasaDura('lo que costó la comida', lleva({}, 1), ...[{ ano: 2023 }, { firma: ' ' }, { meses: Array(11).fill(9) }, { alimentos: { papa: [1] } }, { frases: caro.frases.slice(0, 1) }, { frases: [caro.frases[1], caro.frases[0]] }, { frases: [caro.frases[0], 'En 1998 también.'] },
     { frases: ['En 1998, El Niño subió los precios.', caro.frases[1]] }, { usual: '' }, { fuente: undefined }, { fuente: { ...caro.fuente, url: 'ejemplo.pe' } }].map((x) => lleva(x)));
   falla('K12', conDura(dura(lleva({ usual: 'dos años, pendiente de revisar' }))), 'habla del trabajo');
+  const con2023 = (x) => conDura(dura(lleva({ frases: [caro.frases[0], x] })));
+  assert.doesNotThrow(con(con2023('En 2023 fue distinto: con El Niño todavía ahí, costaban lo de siempre.'))); falla('K12', con2023('En 2023 todavía no se sabe.'), 'habla del trabajo');
 });
 
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
