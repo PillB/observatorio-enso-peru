@@ -1,7 +1,7 @@
-# Clima y cultivos: lluvia, temperatura y siembras
+# Clima y cultivos: lluvia, temperatura, siembras y límites
 
 Lluvia y temperatura de cada semana en las 196 provincias, pesadas por las hectáreas de papa, cebolla, zanahoria, tomate y limón. Dicen qué tiempo hizo donde se siembra,
-**no cuánto se perdió**: los rangos que aguanta cada cultivo todavía no están. Lo que se siembra y se cosecha por departamento está en [su sección](#siembras-y-cosechas-del-midagri). Las series y sus notas van en la carpeta `datos/` del proyecto, no en el repositorio.
+**no cuánto se perdió**: eso va en [Cuánto aguanta cada cultivo](#cuánto-aguanta-cada-cultivo). Lo que se siembra y se cosecha por departamento está en [su sección](#siembras-y-cosechas-del-midagri). Las series y sus notas van en la carpeta `datos/` del proyecto, no en el repositorio.
 
 ## Qué serie usar
 
@@ -52,6 +52,32 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 | En siembras, «maíz amiláceo» lleva también el choclo, y «arveja» y «haba», la verde | La serie lo dice en su nombre: `maiz-amilaceo-y-choclo` |
 | El limón es un árbol | No tiene siembras, solo cosecha y toneladas |
 
+## Cuánto aguanta cada cultivo
+
+`cultivos_limites.csv` tiene 12 reglas: alimento, etapa, límite, cuánto se pierde, qué pasa, qué se vio en el Perú, estudio y enlace. Salen de 77 cifras publicadas (`cultivos_limites_estudios.csv`), fijadas **antes** de mirar rendimientos.
+`cultivos_limites.py` dice en qué provincias se pasa cada límite y, para la papa de la costa, en qué mes se vería en la cosecha.
+
+**Solo la papa lleva cifra en la pantalla.** Cuando forma tubérculos, 4 a 8 semanas después de sembrar, pierde cerca de 7 % por cada °C de noche sobre 15 (entre 4 y 13). Se vería unos cinco meses después de sembrar.
+
+| A favor | En contra |
+|---|---|
+| Región Lima, agosto a diciembre de 2023: 28 % menos por hectárea que de 2017 a 2022, con noches de 17 a 19 °C | Dentro de 2023 los meses no calzan: diciembre rindió peor que agosto, con noches menos calientes |
+| Región Lima, 1997: 16 % menos que en 1995 y 1996 | Son dos años. La rancha, el agua y los precios también cambian en un año caliente |
+| Ica y Arequipa, 2023: 4 % menos, con noches cerca de 15 °C o menos | Ica, 1997: cuando mucho 27,7 t/ha, contra 27,9 y 32,3 de los dos años anteriores. Se esperaba que no bajara |
+| En Lima, los otros cultivos casi no se movieron en 2023 | En setiembre y octubre de 2026 Lima recibió solo 6 % menos papa |
+
+**Qué la tumbaría:** que la región Lima rinda de setiembre a diciembre de 2026 menos de 10 % por debajo de lo usual, o que Ica baje tanto como Lima. La predicción se escribió antes de abrir esas cifras.
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| El estado es «pasa» solo con más de 0,9 °C sobre el límite | Es lo que falla la temperatura estimada en una semana. Se calla algún caso que sí pasa |
+| `cuenta` pide que al menos 2 % de lo que se siembra en un año esté en esa etapa | Una noche caliente sin papa en esa etapa no daña papa. Depende de un calendario usual: si este año se sembró en otra fecha, falla |
+| La pérdida se da contra un año normal | Donde lo usual ya pasa el límite, esa parte no es nueva |
+| Más arriba de lo que probaron los estudios la pérdida no crece, y sale `al_menos` | No se inventa un daño que nadie midió. Con 23 °C de noche puede quedarse corta |
+| En la costa solo cuentan las siembras de papa de abril a setiembre | El MIDAGRI da la región junta. De marzo a junio Lima rinde 8 t/ha: esa papa es de la sierra |
+| Huaura y Arequipa salen como «costa y sierra» | Su promedio junta valle y altura: no dice lo que pasó en el valle |
+| Tomate, zanahoria, cebolla, camote, choclo y limón no llevan cifra | Hasta 2023 no se vio en el Perú que pasar su límite bajara el rendimiento, o no se pudo probar |
+
 ## Deslizamientos
 
 `cultivos_umbral.py` trae desde cuántos milímetros por semana son probables, por región: un [estudio del SENAMHI](https://nhess.copernicus.org/articles/23/1191/2023/) con 377 casos del Perú.
@@ -65,6 +91,7 @@ cd python && pip install -r requirements-cadenas.txt
 python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
 python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
 python -m enso.cadenas.cultivos siembras CARPETA SALIDA
+python -m enso.cadenas.cultivos limites CARPETA SALIDA
 ```
 
 `CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.

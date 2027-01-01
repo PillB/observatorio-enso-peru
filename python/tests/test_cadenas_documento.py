@@ -60,7 +60,7 @@ def carpeta(tmp_path):
     return tmp_path
 
 
-def _clima(carpeta, noches, hectareas=(1, 1, 1, 1, 1)):
+def _clima(carpeta, noches, hectareas=(1, 1, 1, 1)):
     """``noches``: provincia, lunes y °C. La máxima va también, en otra serie, para que confundirlas se note."""
     _escribe(carpeta / calor.TEMPERATURA, [[serie, lugar, lunes, grados + mas, lunes] for lugar, lunes, grados in noches
                                            for serie, mas in ((calor.SERIE, 0), (calor.SERIE.replace("minima", "maxima"), 10))])
@@ -122,6 +122,7 @@ def test_lo_usual_de_un_precio_va_en_soles_de_la_semana_que_se_mira_y_lo_de_las_
         return v * 2 ** ((hasta - desde).days // 364)
     hace = {LUNES: 50.0} | {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
     como = "mediana de la misma época en los 3 años anteriores, descontada la inflación"
+    lleva = d.Lleva(lleva, ", descontada la inflación")
     assert d.usual(hace, LUNES, d.MEDIDAS["precio"], lleva) == {"valor": 8.0, "como": como}
     sale = d.nodo("precio-papa", d.MEDIDAS["precio"], "Papa", hace, lleva)
     assert sale["normal"] == {"valor": 8.0, "como": como} and sale["usuales"][-1] == ["2026-12-27", 8.0] and sale["serie"][-1] == ["2026-12-27", 50.0]
@@ -131,8 +132,18 @@ def test_en_soles_de_la_semana_van_todos_los_precios_y_nada_mas(carpeta, monkeyp
     con, de_verdad = {}, d.nodo
     monkeypatch.setattr(d, "nodo", lambda ident, *x: con.update({ident: x[3:]}) or de_verdad(ident, *x))
     d.arma(carpeta, date(2026, 12, 27), AHORA)
-    assert {i.split("-")[0] for i, x in con.items() if not x} == {"abasto", "calor"}
-    assert len(en_soles := [x[0] for x in con.values() if x]) == 12 and all(f(3.0, LUNES, LUNES) == 3.0 for f in en_soles)
+    dicen = {(ident.split("-")[0], *(lleva.dice for lleva in x)) for ident, x in con.items()}
+    assert dicen == {("precio", ", descontada la inflación"), ("consumo", ", descontada la inflación"), ("abasto", ", al tamaño de lo que llega ahora"), ("calor",)}
+
+
+def test_lo_usual_de_las_toneladas_va_al_tamanio_de_hoy_en_el_total_y_en_cada_lugar(carpeta, monkeypatch):
+    """Si lo que llega creció 10 %, lo usual sube 10 % en la tarjeta, en su línea y en cada departamento: con dos varas, los lugares no sumarían el total."""
+    monkeypatch.setattr(o, "crecio", lambda total, semana: 1.1 if semana == LUNES else None)
+    hace = {LUNES - timedelta(days=364 * n): 100.0 for n in range(1, 4)}
+    sale = d.nodo("abasto-papa", d.MEDIDAS["abasto"], "Papa", {**hace, LUNES: 50.0}, d.al_tamanio_de_hoy({}))
+    assert sale["normal"] == {"valor": 110, "como": "promedio de la misma época en los 3 años anteriores, al tamaño de lo que llega ahora"} and sale["usuales"][-1][1] == 110
+    de = {c: dict(hace) for c in ("15", "1501")}
+    assert [x["usual"][-1] for x in o.arma("papa", de, {**hace, LUNES: 0.0})["departamentos"]] == [110]
 
 
 def test_el_mayorista_y_el_puesto_van_dia_por_dia_y_de_la_misma_variedad(carpeta):
@@ -272,9 +283,9 @@ def test_lo_usual_del_ultimo_dia_es_de_su_semana_y_no_de_la_anterior():
     una = d.MEDIDAS["precio"]
     epoca = {n: LUNES + d.SEMANA - timedelta(days=364 * n) for n in (1, 2, 3)}
     serie = {dia + timedelta(days=k): 1.2042 * n for n, dia in epoca.items() for k in range(7)} | {epoca[3] - 3 * d.SEMANA + timedelta(days=k): 99.0 for k in range(7)}
-    sale = d._de_ese_dia({**serie, date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, lambda v, desde, hasta: v * 10)
+    sale = d._de_ese_dia({**serie, date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.Lleva(lambda v, desde, hasta: v * 10, ", descontada la inflación"))
     assert sale == {"valor": 24.08, "como": "mediana de la misma época en los 3 años anteriores, descontada la inflación"}
-    assert d._de_ese_dia({date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.tal_cual) is None
+    assert d._de_ese_dia({date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.TAL_CUAL) is None
 
 
 def test_sin_precio_ese_dia_vale_el_anterior_y_se_dice_de_que_dia_es():
@@ -315,10 +326,10 @@ def test_el_calor_de_los_valles_solo_se_pregunta_de_lo_que_sale_de_ahi(lima, hay
 # --- El calor en los valles de la región Lima ------------------------------------------------------------------------------
 
 def test_las_noches_pesan_por_hectareas_y_no_mezclan_la_maxima_ni_la_sierra(tmp_path):
-    """Un valle con seis hectáreas a 25 °C y cuatro con una a 20: 23 °C. Oyón (1507), con miles de hectáreas a 3 °C, no es de la costa."""
-    _clima(tmp_path, [("1501", LUNES, 20.0), ("1502", LUNES, 25.0), ("1505", LUNES, 20.0), ("1506", LUNES, 20.0), ("1508", LUNES, 20.0), ("1507", LUNES, 3.0)],
-           hectareas=(1, 6, 1, 1, 1))
-    assert calor.noches(tmp_path) == {LUNES: pytest.approx(23.0)}
+    """Un valle con siete hectáreas a 25 °C y tres con una a 20: 23,5 °C. Oyón (1507), a 3 °C, y Huaura (1508), que mezcla valle y altura, no cuentan."""
+    _clima(tmp_path, [("1501", LUNES, 20.0), ("1502", LUNES, 25.0), ("1505", LUNES, 20.0), ("1506", LUNES, 20.0), ("1508", LUNES, 14.0), ("1507", LUNES, 3.0)],
+           hectareas=(1, 7, 1, 1))
+    assert calor.noches(tmp_path) == {LUNES: pytest.approx(23.5)}
 
 
 def test_la_semana_en_que_falta_un_valle_no_sale(tmp_path):
@@ -332,7 +343,7 @@ def test_sin_los_valles_o_sin_sus_hectareas_falla_con_el_nombre(tmp_path):
     with pytest.raises(ValueError, match=f"no trae {calor.SERIE}"):
         calor.noches(tmp_path)
     (tmp_path / calor.HECTAREAS).write_text("lugar,alimento,hectareas_2012\n1501,papa,3\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="no trae la papa de 1502, 1505, 1506, 1508"):
+    with pytest.raises(ValueError, match="no trae la papa de 1502, 1505, 1506"):
         calor.noches(tmp_path)
 
 

@@ -3,10 +3,12 @@
     python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
     python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
     python -m enso.cadenas.cultivos siembras CARPETA SALIDA
+    python -m enso.cadenas.cultivos limites CARPETA SALIDA
 
 ``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lat, lon, dias, valores) y ``temperatura.npz``
 (las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Para ``siembras``, los Excel del MIDAGRI en
-``boletines/AAAA-MM.xlsx`` y ``anuarios/AAAA.xls``, y ``siea-origen.csv.gz``, lo que cada departamento manda a Lima. Qué es cada fuente y sus trampas: docs/tablero/cadenas/cultivos.md.
+``boletines/AAAA-MM.xlsx`` y ``anuarios/AAAA.xls``, y ``siea-origen.csv.gz``, lo que cada departamento manda a Lima. Para ``limites``, lo que dejan los otros tres:
+``clima-temperatura-{estimada,pisco}[-alimento].csv.gz`` y ``cultivos-siembras.csv.gz``. Qué es cada fuente y sus trampas: docs/tablero/cadenas/cultivos.md.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from typing import Iterable, Iterator, NamedTuple
 import numpy as np
 
 from enso.cadenas import cultivos_boletin as midagri
+from enso.cadenas import cultivos_limites as lim
 from enso.cadenas import cultivos_siembras as siem
 from enso.cadenas import cultivos_temperatura as temp
 from enso.cadenas.cultivos_rejilla import DIA, Distrito, celda, escribe, por_provincia, por_semana
@@ -32,6 +35,8 @@ ALIMENTOS = ("papa", "tomate", "cebolla", "zanahoria", "limon")
 DEFINITIVO, TARDA_DEFINITIVO, TARDA_RAPIDO = np.datetime64("2026-09-14"), 107 * DIA, 2 * DIA
 #: La temperatura estimada aprende del PISCOt que salió este día: antes nadie pudo conocerla.
 PISCOT, ULTIMO_PISCOT, TARDA_ESTIMADA = np.datetime64("2026-12-11"), 2025, 3 * DIA
+#: Lo sembrado hace más de ocho meses ya se cosechó.
+MESES_ATRAS = 8
 Filas = Iterator[tuple[str, str, np.ndarray, np.ndarray, np.ndarray]]
 
 
@@ -152,8 +157,31 @@ def siembras(carpeta: Path, salida: Path) -> dict[str, int]:
         ("cultivos-siembras-campana.csv", ",".join(siem.Comparacion._fields) + ",cambio_pct", ((*c, round(c.cambio, 1)) for c in filas)))}
 
 
+def _filas(carpeta: Path, *nombres: str) -> Iterator[dict[str, str]]:
+    for nombre in nombres:
+        with gzip.open(carpeta / nombre, "rt", encoding="utf-8", newline="") as f:
+            yield from csv.DictReader(f)
+
+
+def _cuatro(filas: Iterable[dict[str, str]]) -> Iterator[tuple[str, str, str, float]]:
+    return ((x["serie"], x["lugar"], x["fecha"], float(x["valor"])) for x in filas)
+
+
+def limites(carpeta: Path, salida: Path) -> dict[str, int]:
+    rs = lim.reglas()
+    estimada = list(_filas(carpeta, "clima-temperatura-estimada.csv.gz", "clima-temperatura-estimada-alimento.csv.gz"))
+    hoy, salio = lim.semanal(_cuatro(estimada)), {x["fecha"]: x["publicado"] for x in estimada}
+    historia = lim.semanal(_cuatro(_filas(carpeta, "clima-temperatura-pisco.csv.gz", "clima-temperatura-pisco-alimento.csv.gz")))
+    siembra = lim.calendario(_cuatro(_filas(carpeta, "cultivos-siembras.csv.gz")))
+    desde = siem.siguiente(max(salio)[:7], -MESES_ATRAS)
+    return {n: _tabla(salida, n, cabecera, que) for n, cabecera, que in (
+        ("cultivos-limites-ahora.csv", ",".join(lim.Ahora._fields), lim.ahora(hoy, historia, siembra, rs)),
+        ("cultivos-limites-cosecha.csv", ",".join(lim.Cosecha._fields), lim.cosechas(hoy, historia, siembra, rs, desde)),
+        ("cultivos-distancia.csv.gz", "serie,lugar,fecha,valor,publicado", ((*f, salio[f[2]]) for f in lim.distancia(hoy, rs))))}
+
+
 def main(argv: list[str]) -> int:
-    que = {"lluvia": lluvia, "temperatura": temperatura, "siembras": siembras}.get(argv[0] if argv else "")
+    que = {"lluvia": lluvia, "temperatura": temperatura, "siembras": siembras, "limites": limites}.get(argv[0] if argv else "")
     if que is None or len(argv) != 3:
         print(__doc__, file=sys.stderr)
         return 2
