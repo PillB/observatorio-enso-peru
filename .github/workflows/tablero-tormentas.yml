@@ -1,4 +1,4 @@
-# Tormentas del tablero (docs/tormentas.md): solo las pruebas, con las bibliotecas que el sitio no instala.
+# Tormentas del tablero (docs/tormentas.md): solo las pruebas, con las bibliotecas que el sitio no instala. En una Mac: tablero-tormentas-mac.yml.
 #
 # El cálculo no corre aquí. Pide una corrida cada pocos minutos, todos los días, y los términos de GitHub no permiten ese uso de
 # Actions: arriesgaba la cuenta del propietario (docs/TRADEOFFS.md, T34). Corre en Google Cloud (`nube/tormentas/`) y en una computadora de
@@ -35,18 +35,8 @@ concurrency:
 
 jobs:
   pruebas:
-    name: pruebas (${{ matrix.equipo }}, ${{ matrix.parte }})
-    runs-on: ${{ matrix.equipo }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        # La que calcula de verdad es una Mac con procesador Intel y Python 3.12. La de GitHub tarda cuatro veces más que Linux: con todo junto
-        # llegó a los 30 minutos y la cortaron a la mitad de la instalación, así que se reparte en dos.
-        include:
-          - { equipo: ubuntu-latest, parte: todo, pruebas: tests/test_tormentas*.py tests/test_radar_*.py }
-          - { equipo: macos-15-intel, parte: tormentas, pruebas: tests/test_tormentas*.py }
-          - { equipo: macos-15-intel, parte: radar, pruebas: tests/test_radar_*.py }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -59,35 +49,9 @@ jobs:
       - run: pip install -q -r python/requirements-tormentas-ajuste.txt -r python/requirements-dev.txt
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import cv2, eccodes, h5py, numpy, sklearn"
-      # Con el procesador lleno y launchd de verdad: una vuelta tiene que terminar igual.
-      - name: Una vuelta con la Mac ocupada
-        if: runner.os == 'macOS' && matrix.parte == 'radar'
-        working-directory: python
-        run: python -m pytest -q -s -p no:cacheprovider tests/launchd_ocupada.py
       # A la vez: cada vuelta de mentira hace el cálculo entero, y una por una pasaban de 13 minutos en la Mac.
       - working-directory: python
-        run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal --durations=15 ${{ matrix.pruebas }}
-      # La instalación entera, con launchd y el llavero de verdad. El tablero al que envía no existe: aquí solo importa que la
-      # tarea corra desde su carpeta, sin la copia del repositorio.
-      - name: Instalar, esperar la primera vuelta y quitar
-        if: runner.os == 'macOS' && matrix.parte == 'tormentas'
-        env:
-          ENSO_SITIO: http://localhost:9
-        run: |
-          raiz="$HOME/Library/Application Support/ObservatorioENSO/tormentas"
-          python python/tools/tormentas_equipo.py --instalar
-          mv python python-no-esta
-          for _ in $(seq 60); do [ ! -f "$raiz/estado.json" ] || break; sleep 5; done
-          corre=("$raiz/venv/bin/python" "$raiz/programa/python/tools/tormentas_equipo.py")
-          "${corre[@]}" --estado || true
-          cat "$raiz/launchd.log"
-          # Matarla a la mitad, dejarla sin internet y congelarla, en una Mac de verdad y con la NOAA de verdad.
-          "$raiz/venv/bin/python" "$raiz/programa/python/tools/tormentas_aguante.py" --congela 30
-          "${corre[@]}" --quitar
-          grep -q ultimaVuelta "$raiz/estado.json"
-          # Una fuente caída no es culpa de este cambio. Una biblioteca que falta o un error del programa, sí, y deja su rastro.
-          if grep '"rastros"' "$raiz"/registro/*.jsonl; then exit 1; fi
-          ! launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.tormentas"
+        run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal --durations=15 tests/test_tormentas*.py tests/test_radar_*.py
 
   # El contenedor entero, armado y corrido como en Google, con la NOAA de verdad.
   nube:

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Deja el cálculo de tormentas corriendo en Google Cloud cada 15 minutos (docs/tormentas.md, «En Google Cloud»).
 #
-#   bash nube/tormentas/instala.sh            instala, o actualiza lo ya instalado; se puede repetir si algo falla a la mitad
+#   bash nube/tormentas/instala.sh --nuevo    la primera vez: crea el proyecto e instala
+#   bash nube/tormentas/instala.sh            actualiza lo ya instalado, o sigue si algo falló a la mitad; no crea otro proyecto
 #   bash nube/tormentas/instala.sh --clave    lo mismo, y pide otra vez la clave del tablero
 #   bash nube/tormentas/instala.sh --estado   cómo le fue en las últimas vueltas
 #   bash nube/tormentas/instala.sh --quitar   borra el proyecto entero, con su memoria (Google lo guarda 30 días)
@@ -58,6 +59,13 @@ Después, repetir la misma línea.
 FIN
 }
 
+# Desde otra cuenta de Google el proyecto que ya existe no se ve, y parece una primera vez.
+nada_instalado() {
+  echo "no hay nada instalado en esta cuenta de Google, y no se creó nada. Si ya estaba instalado:"
+  otra_cuenta
+  echo "Si es la primera vez, repetir la línea con  --nuevo  al final."
+}
+
 elige_cuenta() {
   CUENTA="${ENSO_CUENTA:-}"
   [[ -n "$CUENTA" ]] || CUENTA="$(gcloud billing accounts list --filter=open=true --format='value(name.basename())')" ||
@@ -71,6 +79,7 @@ prepara_proyecto() {
   elige_cuenta
   PROYECTO="$(busca_proyecto)" || exit 1  # sin saberlo se crearía otro, y dos pasan de lo gratis
   if [[ -z "$PROYECTO" ]]; then
+    [[ "${1:-}" == nuevo ]] || falla "$(nada_instalado)"
     PROYECTO="enso-tormentas-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
     gcloud projects create "$PROYECTO" --name="Observatorio ENSO tormentas" --labels="uso=$ETIQUETA"
     printf '%s' "$PROYECTO" >"$RECUERDO"
@@ -215,7 +224,7 @@ reloj() {
 }
 
 instala() {
-  prepara_proyecto
+  prepara_proyecto "$@"
   pone_cuentas
   pone_memoria
   pone_clave "$@"
@@ -232,7 +241,7 @@ instala() {
 
 usa_instalado() {
   PROYECTO="$(busca_proyecto)" || exit 1
-  [[ -n "$PROYECTO" ]] || falla "no hay nada instalado en esta cuenta de Google"
+  [[ -n "$PROYECTO" ]] || falla "$(nada_instalado)"
   export CLOUDSDK_CORE_PROJECT="$PROYECTO"
 }
 
@@ -246,6 +255,7 @@ quita() {
 
 case "${1:-}" in
   '') instala ;;
+  --nuevo) instala nuevo ;;
   --clave) instala otra ;;
   --estado) usa_instalado; ultimas 8 ;;
   --quitar) quita ;;
