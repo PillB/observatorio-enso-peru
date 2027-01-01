@@ -132,6 +132,22 @@ son pocas, y elegir con ellas sería elegir al más suertudo. Por eso se elige c
 **Cómo se elige:** el rango de 80 % contiene de 75 a 85 en las movidas y también en las demás. Entre las que cumplen, la de menos pérdida. Después tiene que cumplir con los cinco lo mismo que la
 firmada. Si ninguna pasa, el alimento frenado se queda sin pronóstico. No se prueba una quinta.
 
+**Lo que salió.** Otros 23 alimentos, con 80 casos movidos (un alimento en un lunes) de 2 392; los cinco, con 29 de 520. Cuánto contuvo el rango de 80 %:
+
+| Candidata | Los 23, movidas | Los 23, las demás | Los cinco, movidas | Los cinco, las demás | Limón | Pérdida de los cinco |
+|---|---|---|---|---|---|---|
+| `ultimo-dia+corrige` | 70,6 | 79,7 | 56,9 | 77,4 | 71,6 | 0,05701 |
+| `reciente+corrige` | 84,4 | 80,4 | 67,2 | 78,7 | 74,3 | 0,05830 |
+| `reciente-corto+corrige` | 89,7 | 80,6 | 75,9 | 78,7 | 73,8 | 0,05876 |
+| `saltos+corrige` | 80,6 | 79,6 | 70,7 | 77,5 | 69,5 | 0,05744 |
+
+* **Pasa `reciente+corrige`**, y va al examen solo para los alimentos frenados. Donde no hay freno sigue la firmada, que pierde menos.
+* **`saltos+corrige` era la mejor con los 23 y no pasa por medio punto:** en el limón contiene 69,5 y se piden 70. El corte estaba escrito antes y no se mueve. Queda como idea para el ancho de los modelos.
+* **`reciente-corto+corrige` no pasa:** con los 23 sale demasiado ancho.
+* **La duda que queda.** En los cinco y en semanas movidas, la que pasa contiene 67 (entre 52 y 86, con 29 casos). Falla sobre todo por abajo: el precio que subió de golpe vuelve a bajar, y repetir
+  el último no lo ve. El examen decide, y hasta entonces la papa sigue sin pronóstico.
+* **Lo de hoy está en el borde de lo probado.** La papa se mueve 2,9 veces. Con 2,5 o más hay 9 casos en los 23, y ninguno en los cinco.
+
 ## Qué espero, escrito antes
 
 * A una semana, 5 a 15 % menos error que `ultimo`, casi todo por usar el último día.
