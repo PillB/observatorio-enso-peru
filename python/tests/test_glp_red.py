@@ -274,7 +274,7 @@ def test_con_un_200_sin_contenido_queda_lo_ultimo_bueno_y_la_noche_siguiente_se_
     buena = m.lista(callan=m.calla(m.TACNA, .6, m.HOY - timedelta(3), m.HOY))
 
     def corre(contenido: bytes, noche: int) -> tuple[int, dict]:
-        a = argparse.Namespace(doc=doc, salida=salida, archivo=[], forzar=False)
+        a = argparse.Namespace(doc=doc, salida=salida, archivo=[], forzar=False, vias=None)
         with Servidor(contenido) as s:
             sale = glp.leer(a, m.ahora(m.HOY + timedelta(noche)), lambda marca, quieta: pide(s, None, quieta)[0])
         glp.sitio(a)
