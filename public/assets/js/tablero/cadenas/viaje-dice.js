@@ -1,10 +1,10 @@
 // Las frases de «En el camino». Hablan del diésel de un viaje, nunca del precio del alimento: el kilo lleva unos céntimos más cuando el viaje gasta más del doble.
 // ``x`` dice qué está pasando: ``{ via, diesel }``, en 0 o en 1.
 import { fmtNumber } from '../../lib/format.js';
-import { soles } from '../publico/alimentos-modelo.js';
+import { precio, soles } from '../publico/alimentos-modelo.js';
 import { fechaCorta } from '../tiempo.js';
-import { elPorciento, laVia } from './origen-caminos.js';
-import { conArticulo, deSu } from './origen-nombres.js';
+import { elPorciento, laVia, losQue } from './origen-caminos.js';
+import { conArticulo, conMayuscula, deSu } from './origen-nombres.js';
 import { alReabrir, centimos, cualEs, total } from './viaje-modelo.js';
 
 const LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'], enMes = (f) => LARGOS[Number(f.slice(5, 7)) - 1];
@@ -41,19 +41,18 @@ export const deAhi = (o, { nombre }) => (Number.isFinite(o.ahora) ? `De ahí lle
 /** Cómo va el galón: si baja, hasta dónde llegó; y si no subió, a cuánto está y a cuánto estaba. */
 function delGalon({ sola, antes, hoy }, cima) {
   if (sola) return `El galón está a ${soles(hoy.valor)}; el ${fechaCorta(antes.fecha)}, a ${soles(antes.valor)}.`;
-  return cima ? `El galón baja: en ${enMes(cima.fecha)} llegó a ${soles(cima.valor)}.` : '';
+  return cima ? `El galón viene bajando: ${soles(cima.valor)} en ${enMes(cima.fecha)}, ${soles(hoy.valor)} el ${fechaCorta(hoy.fecha)}.` : '';
 }
-/** Cuánto viene de ahí, por qué juntos son más que la suma y cómo va el galón. */
+/** Cuánto viene de ahí y cómo va el galón. Que juntos son más que la suma lo dice el dibujo. */
 export function gris(v, x, f, o, cima) {
-  const juntos = cualEs(x) === 'juntos' ? `Juntos suman ${pct(v.pct.extra)} más, porque los kilómetros de más también se pagan al precio nuevo.` : '';
-  return [deAhi(o, f), juntos, x.diesel || v.sola ? delGalon(v, cima) : ''].filter(Boolean).join(' ');
+  return [deAhi(o, f), x.diesel || v.sola ? delGalon(v, cima) : ''].filter(Boolean).join(' ');
 }
 export const km = (v) => `${fmtNumber(v)}\u00a0km`;
 /** Lo que entra por cada tubo: su nombre, sus dos cifras y, donde cabe, algo más. */
 export const entra = {
   antes: (v) => (v.sola ? ['El diésel de un viaje sin desvío, hoy', `${km(v.km)}, a ${soles(v.hoy.valor)} el galón`, ''] : [`El diésel de un viaje, el ${fechaCorta(v.antes.fecha)}`, `${km(v.km)}, a ${soles(v.antes.valor)} el galón`, '']),
   via: (v, { cortes: l, desvioRestringido: aMedias }) => ['Camino largo', `${km(v.kmLarga)} en vez de ${fmtNumber(v.km)}`, `${l.length > 1 ? `: ${l.length} cortes en su camino` : `, desde el ${fechaCorta(l[0].desde)}`}${aMedias ? `; ${aMedias} ${aMedias === 1 ? 'tramo' : 'tramos'} de paso restringido` : ''}`],
-  diesel: (v) => ['Diésel caro', `${soles(v.hoy.valor)} el galón; antes, ${fmtNumber(v.antes.valor, 2)}`, ` (${fechaCorta(v.hoy.fecha)} y ${fechaCorta(v.antes.fecha)})`],
+  diesel: (v) => ['Diésel caro', `${soles(v.hoy.valor)} el galón`, `; antes, ${precio(v.antes.valor)} (${fechaCorta(v.hoy.fecha)} y ${fechaCorta(v.antes.fecha)})`],
 };
 /** Lo que oye quien no ve la pantalla. */
 export const enVoz = (v, x, f, o, cima) => `${titular(v, x).join(': ')}. ${segunda(v, x, f, o)} ${gris(v, x, f, o, cima)}`.trim();
@@ -62,9 +61,12 @@ export const delKilo = ({ nombre, kilo }) => `El kilo de ${nombre.toLowerCase()}
 
 // --- Un alimento sin vuelta que dar ----------------------------------------------------------------------------------------
 
+/** «Otro 77 % no pasa por ahí.» Sin eso se leía que no llega nada. */
+const losDemas = ({ libre }) => (Math.round(libre) >= 1 ? `Otro ${pct(libre)} no pasa por ahí.` : '');
 /** Con su vía cortada y sin otra por donde ir, o sin ninguna vía cortada: no hay viaje más caro que contar, y se dice cuál de las dos es. */
-export function sinVuelta({ nombre, fecha, cortes }) {
-  if (!cortes) return { pregunta: `¿Algún camión que trae ${conArticulo(nombre)} tiene que dar la vuelta?`, grande: 'Ninguno', cifra: `sus vías no tienen cortes en el reporte del ${fechaCorta(fecha)}` };
+export function sinVuelta(f) {
+  const { nombre, fecha, cortes } = f;
+  if (!cortes) return { pregunta: `¿Algún camión que trae ${conArticulo(nombre)} tiene que dar la vuelta?`, grande: 'Ninguno', cifra: `sus vías no tienen cortes en el reporte del ${fechaCorta(fecha)}`, demas: '' };
   const vias = new Set(cortes.cierres.map((c) => c.via)), una = vias.size === 1, otra = cortes.origenes.every((o) => o.desvio === 'no-hay') ? 'no hay otra ruta conocida' : 'la otra ruta también tiene cortes';
-  return { pregunta: `¿Por dónde pueden dar la vuelta los camiones que traen ${conArticulo(nombre)}?`, grande: 'Por ninguna parte', cifra: `${una ? `${laVia([...vias][0])} está cerrada` : 'hay vías cerradas en su camino'} y ${otra}` };
+  return { pregunta: `¿Por dónde pueden dar la vuelta los camiones que traen ${conArticulo(nombre)}?`, grande: `${conMayuscula(conArticulo(nombre))} de ${losQue(cortes.nombres)}, por ninguna parte`, cifra: `${una ? `${laVia([...vias][0])} está cerrada` : 'hay vías cerradas en su camino'} y ${otra}`, demas: losDemas(f) };
 }

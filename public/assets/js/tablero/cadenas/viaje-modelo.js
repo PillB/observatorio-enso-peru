@@ -11,12 +11,14 @@ function sola(v) {
   return { ...v, sola: true, todo: v, pct: { via: v.pct.via, diesel: 0, extra: 0, juntos: v.pct.via }, centimos: { via: agrega, diesel: [0, 0], juntos: agrega } };
 }
 const suViaje = (v) => (v.pct.diesel < CUENTA ? sola(v) : { ...v, sola: false, todo: v });
+/** Cuánto manda, en %, lo que no tiene ninguna vía cortada, contado igual que lo cortado. «Otros» no entra: de ellos no se sabe el camino. */
+const loLibre = ({ origenes }, cortes) => origenes.filter((o) => o.lugar !== 'otros' && !o.cortes?.length).reduce((s, o) => s + (o[cortes?.deAhora ? 'ahora' : 'parte'] ?? 0), 0);
 /** Los orígenes de un alimento con la vía cortada en el reporte de hoy y otra por donde dar la vuelta. Uno con su vía cortada y sin otra, o sin ninguna cortada, también va, con
  *  ``origenes`` vacío: si su botón faltara, se leería que no le pasa nada, y quien viene mirándolo caería en otro alimento. */
 function suyos({ id, nombre, camino, cortes, vencidos, precio }) {
   if (!camino || vencidos) return null;
   const l = camino.origenes.filter((o) => o.viaje && o.cortes?.length).sort((a, b) => pesa(b) - pesa(a)).map((o) => ({ ...o, viaje: suViaje(o.viaje) }));
-  return { id, nombre, fecha: camino.fecha, origenes: l, cortes, kilo: precio?.reciente ?? null };
+  return { id, nombre, fecha: camino.fecha, origenes: l, cortes, libre: loLibre(camino, cortes), kilo: precio?.reciente ?? null };
 }
 /** El galón ya no es el más caro de estos meses y cuesta menos que hace cuatro semanas: entonces se dice hasta dónde llegó, porque «diésel caro» se lee como que sube. */
 const CUATRO = 28, BAJO = 0.95;

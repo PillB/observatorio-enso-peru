@@ -25,10 +25,11 @@ export const alimentos = (e) => grupo('Alimento', e.viaje.l.map((f) => html`<but
 /** De dónde sale el camión. Con un solo origen no se ofrece escoger. */
 export const salidas = (e) => { const { origenes: l } = elegido(e); return l.length > 1 ? grupo('De dónde sale el camión', l.map((o) => html`<button type="button" data-salida="${o.lugar}" aria-pressed="${String(o === suOrigen(e))}">${o.nombre}</button>`)) : ''; };
 const boton = ({ llaves: { hacia } }, que, texto) => html`<button type="button" data-llave="${que}" aria-pressed="${String(hacia[que] === 1)}">${texto}</button>`;
-/** El mismo botón al contar y al parar: si fuera otro, al tocarlo se perdería el foco. */
+/** El mismo botón al contar y al parar: si fuera otro, al tocarlo se perdería el foco. Las llaves se ven en los tubos; estas dos son las mismas para el teclado y para quien no ve
+ *  el dibujo, y al llegar a una se marca la de su tubo (cadenas.css). Con las cuatro a la vista, nadie sabía si hacían lo mismo. */
 function mandos(e, v, quieto) {
   const ver = quieto || v.sola ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-junta="corre">${e.llaves.corre ? 'Parar' : '▶ Ver cómo se juntan'}</button>`;
-  return html`<div class="cad-botones">${ver}${grupo('Qué está pasando', [boton(e, 'via', 'Camino largo'), v.sola ? '' : boton(e, 'diesel', 'Diésel caro')])}</div>`;
+  return html`<div class="visually-hidden via-teclas">${grupo('Qué está pasando', [boton(e, 'via', 'Camino largo'), v.sola ? '' : boton(e, 'diesel', 'Diésel caro')])}</div>${ver ? html`<div class="cad-botones">${ver}</div>` : ''}`;
 }
 /** Lo que oye quien no ve la pantalla cambia al llegar. */
 function alOido(e, v, x, f) {
@@ -41,9 +42,9 @@ const deVias = (vias, antes) => (vias ? html`${antes}cortes, ${enlace(vias.url, 
 const fuentes = ({ fuentes: { diesel, vias } }) => html`<p class="tb-nota" data-desde="1">Fuente: ${enlace(diesel.url, diesel.institucion)}${deVias(vias, '; ')}.</p>`;
 /** Un alimento sin vuelta que dar: lo que pasa, de quién depende y por dónde seguir mirando. */
 function sinDibujo(e, f) {
-  const { pregunta: p, grande, cifra } = sinVuelta(f), x = f.cortes && { quien: deQuien(f.cortes, f.nombre), ...aviso(f.cortes, f.nombre) };
-  return html`<section class="tb-panel cad-panel via-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">Vías al ${fechaCorta(f.fecha)}</p><h2 class="cad-pregunta">${p}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p>${x ? html`<p class="cad-segunda" data-desde="1"><strong>${x.quien}.</strong> <span data-desde="2">${x.donde}</span></p>` : ''}</div>
-    <p class="visually-hidden" role="status" data-desde="1">${grande}: ${cifra}. ${x ? `${x.quien}.` : ''}</p><div class="via-mas"><button type="button" class="tb-btn tb-btn-1" data-vista="origen">Ver de dónde llega</button></div></section>${e.fuentes.vias ? html`<p class="tb-nota" data-desde="1">Fuente: ${deVias(e.fuentes.vias, '')}.</p>` : ''}`;
+  const { pregunta: p, grande, cifra, demas } = sinVuelta(f), x = f.cortes && { quien: deQuien(f.cortes, f.nombre), ...aviso(f.cortes, f.nombre) };
+  return html`<section class="tb-panel cad-panel via-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">Vías al ${fechaCorta(f.fecha)}</p><h2 class="cad-pregunta">${p}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p>${x ? html`<p class="cad-segunda" data-desde="1"><strong>${x.quien}. ${demas}</strong> <span data-desde="2">${x.donde}</span></p>` : ''}</div>
+    <p class="visually-hidden" role="status" data-desde="1">${grande}: ${cifra}. ${x ? `${x.quien}. ${demas}` : ''}</p><div class="via-mas"><button type="button" class="tb-btn tb-btn-1" data-vista="origen">Ver de dónde llega</button></div></section>${e.fuentes.vias ? html`<p class="tb-nota" data-desde="1">Fuente: ${deVias(e.fuentes.vias, '')}.</p>` : ''}`;
 }
 /** ``alto``: los píxeles que hay para el dibujo. ``aire``: los que pide el letrero de cada tubo. ``quieto``: la persona pidió que nada se mueva. */
 export function pagina(e, { alto, aire, ancha, quieto }) {

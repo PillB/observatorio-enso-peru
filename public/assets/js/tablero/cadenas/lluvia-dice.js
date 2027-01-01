@@ -15,6 +15,8 @@ export const pregunta = ({ nombre, r }) => `¿Qué pasó con ${conArticulo(nombr
 const partes = ({ frase }) => { const [regla, veces = ''] = frase.split(/\. (?=Pasó)/); return { regla, veces: veces.split(':')[0].replace(/^Pasó/, 'pasó') }; };
 export const titular = ({ nombre, r }) => [`Meses después hubo menos ${nombre.toLowerCase()}`, partes(r).veces];
 export const regla = ({ r }) => `${partes(r).regla.replace(/\.$/, '')}.`;
+/** «En los otros 16 años faltó tanto una sola vez, en 2013.» Viene firmada, y sin ella se creía que los demás años fueron normales. Si los datos ya no la sostienen, no viene. */
+export const enLosOtros = ({ r: { secos } }) => secos.frase ?? '';
 /** «enero a abril» */
 export const ventana = ({ mesesDeLluvia: [de, a] }) => `${LARGOS[de - 1]} a ${LARGOS[a - 1]}`;
 export const corta = ({ mesesDeLluvia: [de, a] }) => `${MES[de - 1]}–${MES[a - 1]}`;
@@ -24,10 +26,12 @@ export const deMenos = ({ hay, usual }) => `${redondo(Math.abs(usual - hay))} mi
 
 // --- Este año -------------------------------------------------------------------------------------------------------------
 
-/** Antes de la primera semana de enero hay lluvia y no hay suma: se dice la que hay y desde cuándo se suma, para que 593 mm no se lean como que ya pasó la raya. */
+/** Antes de la primera semana de enero hay lluvia y no hay suma. Con 400 en el título y 593 aquí, cuatro de seis lectores creyeron que la raya ya había pasado: primero va de qué año es y
+ *  que no entra. */
 function antesDeSumar({ anos, ahora, r }) {
-  const otros = anos.map((a) => a.antes), contra = otros.every(Number.isFinite) ? ` Antes de esos ${cuantos(anos.length)} años, en los mismos dos meses, ${milimetros(Math.max(...otros))} como mucho.` : '';
-  return ahora.antes === null ? '' : `En noviembre y diciembre cayeron ${milimetros(ahora.antes)} en ${r.nombre}.${contra} La suma empieza en enero.`;
+  if (ahora.antes === null) return '';
+  const otros = anos.map((a) => a.antes), contra = otros.every(Number.isFinite) ? ` En los ${cuantos(anos.length)} años de arriba, esos dos meses dieron ${milimetros(Math.max(...otros))} o menos.` : '';
+  return `En noviembre y diciembre de ${ahora.ano - 1} cayeron ${milimetros(ahora.antes)} en ${r.nombre}. No entran en los ${r.umbral}, que se cuentan de ${ventana(r)}.${contra}`;
 }
 /** «De enero a abril» si ya terminó; si no, hasta qué día. */
 const ventanaDe = ({ r }) => (r.ahora.completa ? `De ${ventana(r)}` : `Desde ${LARGOS[r.mesesDeLluvia[0] - 1]}, hasta el ${fechaCorta(r.ahora.hasta)},`);
