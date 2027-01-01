@@ -87,6 +87,46 @@ def test_el_que_ya_no_manda_nada_sigue_a_la_vista_y_el_que_nunca_mando_no():
 
 # --- Entre cuánto y cuánto suele moverse -----------------------------------------------------------------------------------
 
+def test_cuanto_crecio_se_mide_en_el_anio_que_termina_medio_antes():
+    """100 t por semana hasta 2023 y 120 desde 2024: en enero de 2026 las 52 semanas que terminan en julio de 2025 traen 120 y las de los cinco años anteriores, entre 100 y 120. Lo que pasó en el último medio año no cuenta."""
+    lunes = date(2026, 1, 5)
+    total = {s: 120.0 if s >= date(2024, 1, 1) else 100.0 for s in (lunes - o.SEMANA * n for n in range(420))}
+    ventana = [lunes - o.SEMANA * n for n in range(27, 79)]
+    antes = [total[x] for n in range(1, 6) for s in ventana if (x := s - timedelta(days=364 * n)) in total]
+    assert o.crecio(total, lunes) == pytest.approx(120 * len(antes) / sum(antes)) and 1.1 < o.crecio(total, lunes) < 1.2
+
+
+def test_la_ventana_de_cuanto_crecio_empieza_y_termina_donde_dice():
+    lunes = date(2026, 1, 5)
+    total = {lunes - o.SEMANA * n: 100.0 for n in range(420)}
+    escasez = {**total, **{lunes - o.SEMANA * n: 1.0 for n in range(27)}}
+    assert o.crecio(escasez, lunes) == o.crecio(total, lunes) != o.crecio({**total, lunes - o.SEMANA * 27: 1.0}, lunes)
+    assert o.crecio({**total, lunes - o.SEMANA * 78: 1.0}, lunes) < o.crecio(total, lunes) < o.crecio({**total, lunes - o.SEMANA * 79: 1.0}, lunes), "la 78 es del año; la 79, ya de antes"
+
+
+def test_la_emergencia_no_entra_en_cuanto_crecio():
+    """Medio año después del 28 de junio de 2026 la ventana se queda quieta: la escasez de estos meses no se vuelve el tamaño de siempre."""
+    lunes = date(2027, 6, 7)
+    total = {s: 1.0 if s >= date(2026, 6, 29) else 100.0 for s in (lunes - o.SEMANA * n for n in range(440))}
+    assert o.crecio(total, lunes) == pytest.approx(1.0) and o.crecio({**total, date(2026, 6, 22): 1.0}, lunes) < 1
+
+
+@pytest.mark.parametrize(("semanas", "huecos", "sale"), [(234, 0, True), (226, 0, False), (420, 11, True), (420, 12, False)])
+def test_con_poca_historia_no_se_dice_cuanto_crecio(semanas, huecos, sale):
+    """Hacen falta 41 de las 52 semanas y 151 de los años anteriores."""
+    lunes = date(2026, 1, 5)
+    total = {lunes - o.SEMANA * n: None if 27 <= n < 27 + huecos else 5.0 for n in range(semanas)}
+    assert (o.crecio(total, lunes) == 1.0) is sale and (o.crecio(total, lunes) is None) is not sale
+
+
+def test_lo_corriente_se_mide_con_el_tamanio_de_cada_semana(monkeypatch):
+    """Si lo que llega creció a la mitad más y llega justo eso, la semana es de lo más corriente. Donde no se sabe cuánto creció, no es un caso."""
+    monkeypatch.setattr(o, "CASOS", 20)
+    total, desde = _tres_parejos_y_uno([50] * 30)
+    monkeypatch.setattr(o, "crecio", lambda total, semana: 1.5 if semana >= desde + o.SEMANA * 10 else None)
+    assert o.suele(total, 1, desde + o.SEMANA * 30) == [0, 0] and o.suele(total, 1, desde + o.SEMANA * 29) is None
+
+
 def _tres_parejos_y_uno(cambios):
     """Tres años de 100 t por semana, justos para que lo usual se pueda decir desde la primera que se pide. Hasta la 50 es 100: solo mira años parejos."""
     desde = date(2022, 1, 3)
@@ -96,6 +136,7 @@ def _tres_parejos_y_uno(cambios):
 def test_entre_cuanto_y_cuanto_se_aparta_ocho_de_cada_diez_veces(monkeypatch):
     """Cambios de 0, 1, 2… 49 %: el corte de 10 cae en 5 y el de 90 en 44. Juntando dos semanas que suben y bajan 50, el cambio es cero."""
     monkeypatch.setattr(o, "CASOS", 48)
+    monkeypatch.setattr(o, "crecio", lambda total, semana: 1.0)
     total, desde = _tres_parejos_y_uno(range(50))
     assert o.suele(total, 1, desde + o.SEMANA * 50) == [5, 44]
     total, desde = _tres_parejos_y_uno([50, -50] * 25)
@@ -104,6 +145,7 @@ def test_entre_cuanto_y_cuanto_se_aparta_ocho_de_cada_diez_veces(monkeypatch):
 
 def test_lo_que_se_mira_no_fija_su_propia_vara_y_con_pocos_casos_no_se_dice(monkeypatch):
     monkeypatch.setattr(o, "CASOS", 10)
+    monkeypatch.setattr(o, "crecio", lambda total, semana: 1.0)
     total, desde = _tres_parejos_y_uno([0] * 10 + [900] * 30)
     assert o.suele(total, 1, desde + o.SEMANA * 10) == [0, 0]
     assert o.suele(total, 1, desde + o.SEMANA * 9) is None, "nueve casos no dicen qué es lo corriente"
