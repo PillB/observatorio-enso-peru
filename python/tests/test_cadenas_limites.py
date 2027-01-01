@@ -125,18 +125,18 @@ HISTORIA = {("minima", "papa", "1506"): {**_semanas("1991-07-01", 13, 13, 13, 13
 
 def test_ahora_mira_cuatro_semanas_y_lo_usual_de_1991_a_2020():
     t = {("minima", "papa", "1506"): _semanas("2026-06-29", 99, 17, 17, 18, 20)}
-    (x,) = lim.ahora(t, HISTORIA, {("papa", "15"): {6: 1.0}}, [PAPA])
+    (x,) = lim.ahora(t, lim.usuales(HISTORIA), {("papa", "15"): {6: 1.0}}, [PAPA])
     assert (x.semana, x.valor, x.usual, x.sobre, x.estado, x.semanas_seguidas, x.en_etapa_pct) == ("2026-07-27", 18.0, 14.0, 3.0, "pasa", 5, 90.0)
-    (y,) = lim.ahora(t, HISTORIA, {}, [PAPA._replace(limite=13.0)])
+    (y,) = lim.ahora(t, lim.usuales(HISTORIA), {}, [PAPA._replace(limite=13.0)])
     assert (x.usual_pasa, y.usual_pasa, y.pierde_pct) == (False, True, round(100 * 65 / 93 - 100, 1)), "a 13, un año normal ya pierde 7"
     assert (x.cuenta, x.pierde_pct, x.pierde_menos, x.pierde_mas, x.al_menos) == (True, -21.0, -12.0, -39.0, False)
-    (x,) = lim.ahora(t, HISTORIA, {("papa", "15"): {1: 1.0}}, [PAPA._replace(siembra=(1,))])
+    (x,) = lim.ahora(t, lim.usuales(HISTORIA), {("papa", "15"): {1: 1.0}}, [PAPA._replace(siembra=(1,))])
     assert (x.estado, x.cuenta) == ("pasa", False), "noches calientes sin papa en esa etapa no dañan papa"
-    (x,) = lim.ahora(t, HISTORIA, {("papa", "15"): {6: 1.0}}, [PAPA._replace(limite=17.5)])
+    (x,) = lim.ahora(t, lim.usuales(HISTORIA), {("papa", "15"): {6: 1.0}}, [PAPA._replace(limite=17.5)])
     assert (x.estado, x.cuenta) == ("en el límite", False)
     del t["minima", "papa", "1506"][date(2026, 7, 13)]
     with pytest.raises(ValueError, match="2026-07-13"):
-        lim.ahora(t, HISTORIA, {}, [PAPA])
+        lim.ahora(t, lim.usuales(HISTORIA), {}, [PAPA])
 
 
 def test_cosechas_pone_cada_siembra_en_su_mes_y_avisa_si_la_etapa_no_termino():
@@ -144,7 +144,7 @@ def test_cosechas_pone_cada_siembra_en_su_mes_y_avisa_si_la_etapa_no_termino():
     historia = {("minima", "papa", "1506"): {date(2000, m, 3): 14.0 for m in range(1, 13)}}
     t = {("minima", "papa", "1506"): _semanas("2026-07-06", 99, 17, 17, 17, 17, 18.5, 23, 23, 23)}
     siembra = {("papa", "15"): {6: 30.0, 7: 70.0, 8: 900.0}}
-    junio, julio = lim.cosechas(t, historia, siembra, [PAPA, LIMON], "2026-06")
+    junio, julio = lim.cosechas(t, lim.usuales(historia), siembra, [PAPA, LIMON], "2026-06")
     assert (junio.siembra, junio.etapa_desde, junio.etapa_hasta, junio.cosecha, junio.parte_pct) == ("2026-06", "2026-07-13", "2026-08-10", "2026-11", 30.0)
     assert (junio.valor, junio.sobre, junio.completa, junio.pierde_pct, junio.al_menos) == (17.3, 2.3, True, -16.1, False)
     assert (julio.cosecha, julio.valor, julio.completa, julio.al_menos) == ("2026-12", 21.9, False, True)
@@ -163,10 +163,9 @@ def test_limites_escribe_los_tres_archivos(tmp_path, monkeypatch):
 
     hoy = [("temperatura.minima.estimada-papa", "1506", d, v, d + timedelta(days=9)) for d, v in _semanas("2026-07-06", 17, 17, 17, 17, 18.5).items()]
     guarda("clima-temperatura-estimada-alimento.csv.gz", hoy)
-    guarda("clima-temperatura-pisco-alimento.csv.gz", [("temperatura.minima.pisco-papa", "1506", date(2000, m, 3), 14.0, "") for m in range(1, 13)])
-    for vacio in ("estimada", "pisco"):
-        guarda(f"clima-temperatura-{vacio}.csv.gz", [])
-    guarda("cultivos-siembras.csv.gz", [("siembra-cierre.papa", "15", "2020-06-01", 10, "")])
+    guarda("clima-temperatura-estimada.csv.gz", [])
+    (tmp_path / "clima-usual.csv").write_text("variable,campos,lugar,mes,valor\n" + "".join(f"minima,papa,1506,{m},14.0\n" for m in range(1, 13)), "utf-8")
+    (tmp_path / "cultivos-calendario.csv").write_text("alimento,lugar,mes,hectareas\npapa,15,6,10\n", "utf-8")
     monkeypatch.setattr(lim, "reglas", lambda: [PAPA])
     (tmp_path / "sale").mkdir()
     assert prog.limites(tmp_path, tmp_path / "sale") == {"cultivos-limites-ahora.csv": 1, "cultivos-limites-cosecha.csv": 1, "cultivos-distancia.csv.gz": 5}

@@ -1,10 +1,15 @@
-"""Rehace las series del SIEA (MIDAGRI) para «cadenas»: baja lo que falta y vuelve a leer las últimas semanas, que la fuente corrige.
+"""Las series del SIEA (MIDAGRI) para «cadenas», de dos formas que dan las mismas cifras.
 
-    cd python && python -m tools.cadenas_datos --crudo CARPETA --sale CARPETA              # baja y escribe las cinco
-    cd python && python -m tools.cadenas_datos --crudo CARPETA --sale CARPETA --sin-bajar  # solo las cuentas, con lo ya bajado
+* **Todos los días:** ``lee_siea`` pide las últimas semanas y devuelve sus filas. La junta con la historia es de ``enso.cadenas.refresco``.
+* **Toda la historia:**
 
-Deja en ``--sale`` ``siea-ingreso``, ``siea-ingreso-variedad``, ``siea-origen``, ``siea-precio-lima`` y ``siea-precio-ciudad``, en ``.csv.gz``
-(``docs/tablero/cadenas/datos.md``). Son consultas públicas, sin usuario. La primera vez baja ocho años, cerca de diez minutos; después, solo las últimas semanas.
+      cd python && python -m tools.cadenas_datos --crudo CARPETA --sale CARPETA              # baja lo que falta y rehace los cinco archivos
+      cd python && python -m tools.cadenas_datos --crudo CARPETA --sale CARPETA --sin-bajar  # solo las cuentas, con lo ya bajado
+
+  Deja en ``--sale`` ``siea-ingreso``, ``siea-ingreso-variedad``, ``siea-origen``, ``siea-precio-lima`` y ``siea-precio-ciudad``, en ``.csv.gz``
+  (``docs/tablero/cadenas/datos.md``), y ``siea-fijo.json.gz``, lo que la lectura diaria necesita de la historia: se copia a ``enso/data/cadenas/``.
+
+Son consultas públicas, sin usuario. La primera vez la historia baja en unos diez minutos; después, solo las últimas semanas.
 
 * **Lo leído no se pierde.** En ``--crudo`` cada tramo de días es un archivo. Si al volver a leerlo cambió, el anterior pasa a ``antes/`` con la hora en
   que se reemplazó, y lo mismo hace cada serie: así se sabe qué decía la fuente el día en que se hizo un pronóstico.
@@ -17,6 +22,7 @@ import argparse
 import csv
 import gzip
 import io
+import json
 import sys
 import time
 from datetime import date, datetime, timedelta
@@ -25,9 +31,11 @@ from typing import Callable, Iterator
 
 import httpx
 
+from enso.cadenas import datos_diario as diario
 from enso.cadenas import datos_siea as siea
-from enso.cadenas.datos_base import escribe
-from enso.tablero.alimentos_siea import API, CIUDADES, INGRESO_LIMA, PRECIOS_LIMA, RECURSO, _filas, consulta
+from enso.cadenas.datos_base import Fila, escribe
+from enso.cadenas.refresco import FuenteCambio
+from enso.tablero.alimentos_siea import API, CIUDADES, INGRESO_LIMA, MODELO, PRECIOS_LIMA, RECURSO, _filas, consulta
 from enso.tablero.ext_base import LIMA, FuenteCaida
 
 CARPETA = {INGRESO_LIMA: "abasto", PRECIOS_LIMA: "lima", CIUDADES: "ciudades"}
@@ -37,6 +45,8 @@ DIAS = {INGRESO_LIMA: 28, PRECIOS_LIMA: 28, CIUDADES: 14}
 REPASA = timedelta(days=60)
 #: Con menos de esta parte de las filas que ya tenía, un tramo no creció ni se corrigió: se perdió.
 QUEDA = 0.95
+#: Lo que la lectura diaria necesita de la historia.
+FIJO = Path(__file__).resolve().parents[1] / "enso" / "data" / "cadenas" / "siea-fijo.json.gz"
 #: Un tramo que empezó hace menos puede venir vacío: fin de semana, feriado o atraso.
 RECIEN = timedelta(days=7)
 AGENTE = {"User-Agent": "proyecto-datos-abiertos/1.0 (programa automatico)", "X-PowerBI-ResourceKey": RECURSO}
@@ -53,14 +63,40 @@ def _vacia(respuesta: dict) -> bool:
         return False
 
 
+def _sin_resolver(respuesta: dict) -> str:
+    """El cuadro o el campo que el tablero dice que ya no existe. Contesta 200 y lo nombra."""
+    try:
+        error = respuesta["results"][0]["result"]["data"]["dsr"]["DataShapes"][0]["odata.error"]
+    except (KeyError, IndexError, TypeError):
+        return ""
+    nombres = [n for v in error.get("azure:values", []) for m in v.get("additionalMessages", []) for n in m.get("AffectedItems", [])]
+    return ", ".join(nombres) or str(error.get("message", {}).get("value", "no dice cuál"))[:200]
+
+
+def marca(cliente: httpx.Client) -> str:
+    """Cuándo renovó el MIDAGRI su tablero. Se detiene si cambió de modelo: los nombres de los cuadros podrían no querer decir lo mismo."""
+    r = cliente.get(f"{API}{RECURSO}/modelsAndExploration", params={"preferReadOnlySession": "true"}, headers=AGENTE)
+    try:
+        modelo = r.json()["models"][0]
+        numero, hora = int(modelo["id"]), str(modelo["LastRefreshTime"])
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise FuenteCaida("el tablero del SIEA ya no está o cambió de dirección", f"HTTP {r.status_code}, {exc!r}"[:200]) from exc
+    if numero != MODELO:
+        raise FuenteCambio(f"el SIEA cambió el modelo de su tablero: era el {MODELO} y ahora es el {numero}. Hay que volver a mirar sus cuadros")
+    return hora
+
+
 def pide(cliente: httpx.Client, tabla: str, desde: date, hasta: date, pausa: float = 0.3) -> list[list]:
     """Las filas de unos días. ``hasta`` no entra."""
     for intento in range(1, 4):
         time.sleep(pausa * intento ** 2)
         r = cliente.post(f"{API}querydata", params={"synchronous": "true"}, json=consulta(tabla, desde, hasta, de=siea.CAMPOS), headers=AGENTE)
         if r.status_code == 200:
-            return [] if _vacia(r.json()) else _filas(r.json())
-    raise FuenteCaida("el tablero del SIEA no respondió", f"{tabla}, {desde}: {r.status_code}")
+            respuesta = r.json()
+            if cual := _sin_resolver(respuesta):
+                raise FuenteCambio(f"el SIEA ya no tiene {cual}: le cambió el nombre o lo quitó")
+            return [] if _vacia(respuesta) else _filas(respuesta)
+    raise FuenteCaida(f"el SIEA no dio «{tabla}» desde el {desde}", f"HTTP {r.status_code}")
 
 
 def _texto(filas: list[list]) -> bytes:
@@ -121,15 +157,10 @@ def _tramos(crudo: Path, tabla: str) -> Iterator[Iterator[list]]:
     return (_lineas(a) for a in archivos)
 
 
-def series(crudo: Path, hasta: date) -> Iterator[tuple[str, Iterator]]:
-    """(archivo, sus filas). ``hasta``: el día de la última lectura, que está a medio informar y no entra."""
-    cargas = [c for filas in _tramos(crudo, INGRESO_LIMA) for c in siea.cargas(filas)]
-    suma = siea.Ingreso(cargas, hasta)
-    yield "siea-ingreso", siea.ingresos(suma)
-    yield "siea-ingreso-variedad", siea.ingresos_por_variedad(suma)
-    yield "siea-origen", siea.origenes(suma)
-    yield "siea-precio-lima", siea.precios_de_lima((p for filas in _tramos(crudo, PRECIOS_LIMA) for p in siea.precios(filas)), cargas, hasta)
-    yield "siea-precio-ciudad", siea.precios_de_ciudades((p for filas in _tramos(crudo, CIUDADES) for p in siea.precios(filas)), hasta)
+def _todo(crudo: Path) -> siea.Leido:
+    return siea.Leido((c for filas in _tramos(crudo, INGRESO_LIMA) for c in siea.cargas(filas)),
+                      (p for filas in _tramos(crudo, PRECIOS_LIMA) for p in siea.precios(filas)),
+                      (p for filas in _tramos(crudo, CIUDADES) for p in siea.precios(filas)))
 
 
 def publica(sale: Path, nombre: str, filas: Iterator, ahora: datetime) -> str:
@@ -141,6 +172,49 @@ def publica(sale: Path, nombre: str, filas: Iterator, ahora: datetime) -> str:
     return f"{nombre}: {cuantas} filas, {'cambió' if cambio else 'igual que antes'}"
 
 
+def _cuentas(crudo: Path, sale: Path, hasta: date, ahora: datetime) -> Iterator[str]:
+    fijo, series = siea.series(_todo(crudo), hasta)
+    for nombre, filas in series.items():
+        yield publica(sale, nombre, filas, ahora)
+    guardado = diario.a_json(fijo, diario.nombres(_todo(crudo)), hasta)
+    guarda(sale / FIJO.name, gzip.compress((json.dumps(guardado, ensure_ascii=False, sort_keys=True) + "\n").encode(), 9, mtime=0), ahora)
+
+
+# --- Todos los días ----------------------------------------------------------------------------------------------------------
+
+def _semanas(pregunta: Pide, desde: date, hoy: date) -> siea.Leido:
+    """Los tres cuadros desde un día. Se pide hasta mañana para ver si la fuente se adelanta."""
+    def de(tabla: str) -> Iterator[list]:
+        dia, fin = desde, hoy + timedelta(days=2)
+        while dia < fin:
+            luego = min(dia + timedelta(days=DIAS[tabla]), fin)
+            yield from pregunta(tabla, dia, luego)
+            dia = luego
+    return siea.Leido(list(siea.cargas(de(INGRESO_LIMA))), list(siea.precios(de(PRECIOS_LIMA))), list(siea.precios(de(CIUDADES))))
+
+
+def lee_siea(cliente: httpx.Client, desde: date, hoy: date, avisa: Callable[[str], None] = print) -> dict[str, Iterator[Fila]]:
+    """Las filas de los cinco archivos desde ``desde``, sin el día en curso, con las mismas cifras de la corrida completa. No las junta con nada.
+
+    Desde enero de 2026 pide solo esos días, y lo que le falta de la historia lo toma de ``siea-fijo.json.gz``. Con una fecha anterior lee los ocho años: unos
+    diez minutos. Si la fuente cambió, calló o no responde, se detiene y dice qué."""
+    marca(cliente)
+    fijo, de = None, desde - diario.MARGEN
+    corta = de >= date(siea.ESCALA, 1, 1)
+    leido = _semanas(lambda *q: pide(cliente, *q), de if corta else siea.DESDE, hoy)
+    if corta:
+        fijo, avisos = diario.revisa(leido, json.loads(gzip.decompress(FIJO.read_bytes())), de, hoy)
+        for x in avisos:
+            avisa(f"Aviso: el SIEA, {x}")
+    return {nombre: (f for f in filas if f.fecha >= desde) for nombre, filas in siea.series(leido, hoy, fijo)[1].items()}
+
+
+def _historia(a: argparse.Namespace, cliente: httpx.Client, ahora: datetime) -> Iterator[str]:
+    if not a.sin_bajar:
+        yield f"{baja(a.crudo, lambda *q: pide(cliente, *q), ahora)} tramos nuevos o corregidos"
+    yield from _cuentas(a.crudo, a.sale, a.hasta or ahora.date(), ahora)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--crudo", type=Path, required=True, help="donde se guarda lo bajado")
@@ -148,13 +222,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sin-bajar", action="store_true")
     p.add_argument("--hasta", type=date.fromisoformat, help="el primer día que no entra (AAAA-MM-DD); si no se dice, hoy en Lima")
     a = p.parse_args(argv)
-    ahora = datetime.now(LIMA)
     try:
-        if not a.sin_bajar:
-            with httpx.Client(timeout=180) as cliente:
-                print(f"{baja(a.crudo, lambda *q: pide(cliente, *q), ahora)} tramos nuevos o corregidos", flush=True)
-        for nombre, filas in series(a.crudo, a.hasta or ahora.date()):
-            print(publica(a.sale, nombre, filas, ahora), flush=True)
+        with httpx.Client(timeout=180) as cliente:
+            for linea in _historia(a, cliente, datetime.now(LIMA)):
+                print(linea, flush=True)
     except (FuenteCaida, ValueError, httpx.HTTPError) as exc:
         print(f"No se terminó: {exc}. {getattr(exc, 'tecnico', '')}", file=sys.stderr)
         return 1

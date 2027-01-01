@@ -19,6 +19,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from typing import Iterable, NamedTuple, Optional
 
+from ..tablero.ext_mtc_tabla import panamericana
 from .origenes import PorSemana, nombres, usual
 
 #: El punto que da el MTC puede caer a unas cuadras de la vía; a más de esto, es otra parte de la misma carretera.
@@ -26,6 +27,9 @@ CERCA_KM = 5.0
 #: Un origen con menos que esto de lo que llega va en «otros».
 CHICO = 0.01
 GRADO_KM = 111.2
+#: Las columnas que se usan de ``vias_mtc.csv``.
+DE_VIAS = {"vigente", "estado", "estado_desde", "ubigeo", "ruta", "tramo", "sector", "km_inicio", "evento", "origen", "fecha_evento", "latitud", "longitud", "primer_reporte"}
+Punto = tuple[float, float]  # longitud, latitud
 
 
 class Corte(NamedTuple):
@@ -34,13 +38,13 @@ class Corte(NamedTuple):
     km: str
     desde: date
     que: str
-    punto: Optional[tuple[float, float]]
+    punto: Optional[Punto]
     entre: str = ""  # con las palabras del MTC: «entre Atico y Ocoña, en La Planchada»
 
 
 class Camino(NamedTuple):
     pasa: dict[str, frozenset[str]]  # provincia → vías nacionales por las que la cruza
-    linea: list[tuple[float, float]]
+    linea: list[Punto]
 
 
 def _desde(f: dict[str, str]) -> date:
@@ -50,7 +54,7 @@ def _desde(f: dict[str, str]) -> date:
     return min(reporte, date.fromisoformat(f["fecha_evento"])) if nueva else reporte
 
 
-def _punto(f: dict[str, str]) -> Optional[tuple[float, float]]:
+def _punto(f: dict[str, str]) -> Optional[Punto]:
     return (float(f["longitud"]), float(f["latitud"])) if f["longitud"] and f["latitud"] else None
 
 
@@ -71,7 +75,7 @@ def cortes(csv_vias: str, estado: str = "interrumpido") -> tuple[list[Corte], in
     """Los cortes totales vigentes y cuántos no dicen su vía o su provincia. Con ``estado="restringido"``, las vías con paso a medias."""
     vigentes = [f for f in csv.DictReader(io.StringIO(csv_vias)) if f["vigente"] == "si" and f["estado"] == estado]
     con = [f for f in vigentes if f["ruta"] and len(f["ubigeo"]) >= 4]
-    salen = [Corte(f["ruta"], f["ubigeo"][:4], _km(f), _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f)) for f in con]
+    salen = [Corte(panamericana(f["ruta"], f["ubigeo"][:2]), f["ubigeo"][:4], _km(f), _desde(f), (f["evento"] or f["origen"]).lower(), _punto(f), _entre(f)) for f in con]
     return sorted(salen, key=lambda c: (c.via, c.lugar, float(c.km or 0))), len(vigentes) - len(con)
 
 
@@ -87,9 +91,29 @@ def caminos(csv_rutas: str, lineas: dict[str, list]) -> dict[str, list[Camino]]:
     return salen
 
 
-def _lejos_km(punto: tuple[float, float], linea: Iterable[tuple[float, float]]) -> float:
+def _al_tramo(punto: Punto, a: Punto, b: Punto) -> float:
+    """Kilómetros de un punto al tramo recto de ``a`` a ``b``."""
     ancho = math.cos(math.radians(punto[1]))
-    return GRADO_KM * min(math.hypot((x - punto[0]) * ancho, y - punto[1]) for x, y in linea)
+    (ax, ay), (bx, by) = (((x - punto[0]) * ancho, y - punto[1]) for x, y in (a, b))
+    dx, dy = bx - ax, by - ay
+    parte = min(1.0, max(0.0, -(ax * dx + ay * dy) / largo)) if (largo := dx * dx + dy * dy) else 0.0
+    return GRADO_KM * math.hypot(ax + parte * dx, ay + parte * dy)
+
+
+def _lejos_km(punto: Punto, linea: list[Punto]) -> float:
+    return min(_al_tramo(punto, a, b) for a, b in zip(linea, linea[1:] or linea))
+
+
+def recorta(linea: list[Punto], km: float = 0.3) -> list[Punto]:
+    """La misma línea con menos puntos: ninguno de los que quita estaba a más de ``km`` de la que queda (Douglas y Peucker)."""
+    quedan, faltan = {0, len(linea) - 1}, [(0, len(linea) - 1)]
+    while faltan:
+        a, b = faltan.pop()
+        lejos, cual = max(((_al_tramo(linea[i], linea[a], linea[b]), i) for i in range(a + 1, b)), default=(0.0, a))
+        if lejos > km:
+            quedan.add(cual)
+            faltan += [(a, cual), (cual, b)]
+    return [linea[i] for i in sorted(quedan)]
 
 
 def en_la_ruta(camino: Camino, hay: Iterable[Corte]) -> list[Corte]:

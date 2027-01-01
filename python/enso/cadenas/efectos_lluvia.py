@@ -113,7 +113,7 @@ def origen(datos: Path, corte: Corte = Corte(), alimento: str = "papa", por_sema
 
 # --- E2: lo que llega y cuesta en Lima -------------------------------------------------------------------------------------
 
-def _toneladas(datos: Path, productos: Sequence[str], m: Muestra) -> np.ndarray:
+def toneladas(datos: Path, productos: Sequence[str], m: Muestra) -> np.ndarray:
     claves = [(f"ingreso.{x}", MAYORISTA) for x in productos]
     return semanal(lee_solo(datos / "siea-ingreso.csv.gz", claves), claves, m.primera, m.semanas)
 
@@ -128,7 +128,7 @@ def _resultado(datos: Path, productos: Sequence[str], m: Muestra, que: str) -> n
     if que == "precio":
         y = _precio(datos, productos, m)
     else:
-        t = _toneladas(datos, productos, m)
+        t = toneladas(datos, productos, m)
         y = porcentaje(t, normal(t, m.calendario))
     return np.where(m.calendario.anio[:, None] >= PRIMER_ANIO_E2, y, np.nan)
 
@@ -138,7 +138,7 @@ def _partes(datos: Path, cuales: tuple[str, ...]) -> tuple[np.ndarray, ...]:
     """Por alimento, (semana, provincia): qué parte suya se espera de cada una."""
     m = muestra()
     lugares = {a: provincias(datos, a, cuales) for a in ALIMENTOS}
-    v, total = lee_solo(datos / "siea-origen.csv.gz", [(f"origen.{a}", x) for a in ALIMENTOS for x in lugares[a]]), _toneladas(datos, ALIMENTOS, m)
+    v, total = lee_solo(datos / "siea-origen.csv.gz", [(f"origen.{a}", x) for a in ALIMENTOS for x in lugares[a]]), toneladas(datos, ALIMENTOS, m)
     return tuple(partes(semanal(v, [(f"origen.{a}", x) for x in lugares[a]], m.primera, m.semanas), total[:, j], m.calendario) for j, a in enumerate(ALIMENTOS))
 
 
@@ -161,7 +161,7 @@ def suelen_mandar(datos: Path, mes: int) -> dict[str, dict[str, float]]:
     """Alimento → provincia → qué parte de lo que llega a Lima en ese mes, sumados los años de la muestra."""
     m = muestra()
     claves = [(f"origen.{a}", x) for a in ALIMENTOS for x in provincias(datos, a, DUDOSAS)]
-    t, total = semanal(lee_solo(datos / "siea-origen.csv.gz", claves), claves, m.primera, m.semanas), _toneladas(datos, ALIMENTOS, m)
+    t, total = semanal(lee_solo(datos / "siea-origen.csv.gz", claves), claves, m.primera, m.semanas), toneladas(datos, ALIMENTOS, m)
     salen: dict[str, dict[str, float]] = {a: {} for a in ALIMENTOS}
     for j, (serie, lugar) in enumerate(claves):
         alimento = serie.split(".")[1]

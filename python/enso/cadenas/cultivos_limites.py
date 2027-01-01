@@ -31,6 +31,8 @@ POCOS = 2.0
 USUAL = (1991, 2020)
 Semanal = Mapping[tuple[str, str, str], Mapping[date, float]]
 """(variable, alimento o «campo», provincia) → lunes → °C."""
+Usuales = Mapping[tuple[str, str, str], Mapping[int, float]]
+"""Lo mismo → mes → °C de un año normal."""
 Siembras = Mapping[tuple[str, str], Mapping[int, float]]
 """(alimento, departamento) → mes → hectáreas."""
 
@@ -84,7 +86,7 @@ def _regla(x: Mapping[str, str]) -> Regla:
 def reglas(ruta: Path = REGLAS) -> list[Regla]:
     with open(ruta, encoding="utf-8", newline="") as f:
         filas = list(csv.DictReader(f))
-    if sin := [x["regla"] for x in filas if not (x["estudio"] and x["enlace"].startswith("http"))]:
+    if sin := [x["regla"] for x in filas if not (x["estudio"] and x["enlace"].startswith("https://"))]:
         raise ValueError(f"reglas sin estudio o sin enlace: {', '.join(sin)}")
     return [_regla(x) for x in filas]
 
@@ -119,6 +121,10 @@ def usual(x: Mapping[date, float]) -> dict[int, float]:
         if USUAL[0] <= d.year <= USUAL[1]:
             meses[d.month].append(v)
     return {m: fmean(v) for m, v in meses.items()}
+
+
+def usuales(historia: Semanal) -> dict[tuple[str, str, str], dict[int, float]]:
+    return {clave: u for clave, x in historia.items() if (u := usual(x))}
 
 
 def estado(sobre: float) -> str:
@@ -199,13 +205,13 @@ def _redondea(x: Sequence[float] | None, cuantos: int) -> tuple[float | None, ..
     return tuple(round(v, 1) for v in x) if x else (None,) * cuantos
 
 
-def _ahora(t: Semanal, historia: Semanal, siembra: Siembras, r: Regla, lugar: str) -> Ahora:
+def _ahora(t: Semanal, normales: Usuales, siembra: Siembras, r: Regla, lugar: str) -> Ahora:
     campos, x = serie_de(t, r, lugar)
     ultima = max(x)
     cuatro = [ultima - i * SEMANA for i in range(SEMANAS)]
     if faltan := [d.isoformat() for d in cuatro if d not in x]:
         raise ValueError(f"{r.regla}, {lugar}: faltan las semanas {', '.join(faltan)}")
-    normal = usual(historia[r.variable, campos, lugar])
+    normal = normales[r.variable, campos, lugar]
     valor, lo_usual = fmean(x[d] for d in cuatro), fmean(normal[d.month] for d in cuatro)
     sobre, cuantos = valor - r.limite, en_etapa(r, sembrado_en(r, siembra, lugar), ultima)
     return Ahora(r.regla, r.alimento, lugar, r.lugares[lugar], campos, ultima.isoformat(), round(valor, 1), round(lo_usual, 1), r.limite, round(sobre, 1),
@@ -213,8 +219,8 @@ def _ahora(t: Semanal, historia: Semanal, siembra: Siembras, r: Regla, lugar: st
                  estado(sobre) == "pasa" and (cuantos or 0) >= POCOS, *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor))
 
 
-def ahora(t: Semanal, historia: Semanal, siembra: Siembras, rs: Iterable[Regla]) -> list[Ahora]:
-    return [_ahora(t, historia, siembra, r, lugar) for r in rs if r.se_calcula for lugar in r.lugares]
+def ahora(t: Semanal, normales: Usuales, siembra: Siembras, rs: Iterable[Regla]) -> list[Ahora]:
+    return [_ahora(t, normales, siembra, r, lugar) for r in rs if r.se_calcula for lugar in r.lugares]
 
 
 def distancia(t: Semanal, rs: Iterable[Regla]) -> Iterator[tuple[str, str, str, float]]:
@@ -247,7 +253,7 @@ class Cosecha(NamedTuple):
     al_menos: bool
 
 
-def _siembra(t: Semanal, historia: Semanal, siembra: Mapping[int, float], r: Regla, lugar: str, mes: str) -> Cosecha | None:
+def _siembra(t: Semanal, normales: Usuales, siembra: Mapping[int, float], r: Regla, lugar: str, mes: str) -> Cosecha | None:
     anio, m = int(mes[:4]), int(mes[5:])
     campos, x = serie_de(t, r, lugar)
     desde, hasta = (date(anio, m, 15) + n * SEMANA for n in (r.desde, r.hasta))
@@ -255,21 +261,21 @@ def _siembra(t: Semanal, historia: Semanal, siembra: Mapping[int, float], r: Reg
     vistas = [d for d in lunes if d in x]
     if not vistas or not siembra.get(m):
         return None
-    normal = usual(historia[r.variable, campos, lugar])
+    normal = normales[r.variable, campos, lugar]
     valor, lo_usual = fmean(x[d] for d in vistas), fmean(normal[d.month] for d in vistas)
     return Cosecha(r.regla, r.alimento, lugar, r.lugares[lugar], mes, desde.isoformat(), hasta.isoformat(), siguiente(mes, r.cosecha),
                    round(100 * siembra[m] / sum(siembra.values()), 1), round(valor, 1), round(lo_usual, 1), r.limite, round(valor - r.limite, 1),
                    len(vistas) == len(lunes), *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor))
 
 
-def cosechas(t: Semanal, historia: Semanal, siembra: Siembras, rs: Iterable[Regla], desde: str) -> list[Cosecha]:
+def cosechas(t: Semanal, normales: Usuales, siembra: Siembras, rs: Iterable[Regla], desde: str) -> list[Cosecha]:
     """Por mes de siembra, desde ``desde``: qué temperatura le tocó en su etapa y en qué mes se cosecharía. Un mes sin una sola semana vista no sale."""
     sale = []
     for r in rs:
         if r.se_calcula and r.pierde and r.cosecha:
             for lugar in r.lugares:
                 meses = (siguiente(desde, i) for i in range(12))
-                sale += [c for m in meses if (c := _siembra(t, historia, sembrado_en(r, siembra, lugar), r, lugar, m))]
+                sale += [c for m in meses if (c := _siembra(t, normales, sembrado_en(r, siembra, lugar), r, lugar, m))]
     return sale
 
 

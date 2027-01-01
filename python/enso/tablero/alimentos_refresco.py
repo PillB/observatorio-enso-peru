@@ -48,7 +48,7 @@ class Falla(Exception):
 
 #: causa → (cómo se le dice a quien mira, quién actúa). El orden es el de docs/tablero/alimentos-periodos.md.
 CAUSAS = {
-    "caida": ("La fuente no responde", "Nadie: se vuelve a intentar en 15 minutos"),
+    "caida": ("La fuente no responde", "Nadie: se vuelve a intentar en la próxima ronda"),
     "rechaza": ("La fuente rechaza el pedido", "El equipo: probar una vez desde el Perú con el mismo nombre; si también rechaza, parar"),
     "comprobacion": ("La fuente pide comprobar que no es un programa", "El equipo: no se rodea; pedir acceso u otra fuente oficial"),
     "direccion": ("La dirección de la fuente ya no existe", "El equipo: buscar la nueva en la página de la institución"),
