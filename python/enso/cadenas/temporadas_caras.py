@@ -266,10 +266,10 @@ def _al_menos(k: int, n: int, p: float) -> float:
     return sum(math.comb(n, j) * p**j * (1 - p)**(n - j) for j in range(k, n + 1))
 
 
-def cabe(k: int, n: int, rango: Sequence[float]) -> bool:
-    """Si ``k`` de ``n`` puede salir de ese rango, de cada 10: por azar pasaría una de cada veinte veces o más, en el borde que más lo ayuda."""
+def cabe(k: int, n: int, rango: Sequence[float], azar: float = 0.05) -> bool:
+    """Si ``k`` de ``n`` puede salir de ese rango, de cada 10: por azar pasaría una de cada veinte veces o más, o lo que diga ``azar``, en el borde que más lo ayuda."""
     abajo, arriba = (x / 10 for x in rango)
-    return _al_menos(k, n, arriba) >= 0.05 and 1 - _al_menos(k + 1, n, abajo) >= 0.05
+    return _al_menos(k, n, arriba) >= azar and 1 - _al_menos(k + 1, n, abajo) >= azar
 
 
 def examen(precios: Sequence[Precio], seis: dict, de: date = EXAMEN[0], a: date = EXAMEN[1]) -> dict:

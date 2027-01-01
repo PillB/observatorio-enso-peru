@@ -84,37 +84,47 @@ def _dia(d: date) -> str:
 
 
 def miles(x: float) -> str:
-    """A la centena, escrito como lo escribe la página al lado: 2600 y 11.700."""
-    v = round(x / 100) * 100
-    return f"{v:,}".replace(",", ".") if v >= 10_000 else str(v)
+    """A la centena y como en todo el tablero: 2600 y 11.700."""
+    redondo = round(x / 100) * 100
+    return f"{redondo:,}".replace(",", ".") if redondo >= 10_000 else str(redondo)
 
 
 def _kilos(v: dict[str, Visto], cuando: str) -> Optional[str]:
+    """Con la razón al lado: un tercio por caloría y dos kilos por uno parecían contradecirse a los cuatro lectores de prueba. Un kilo de papa pelada deja 825 kcal; de camote, 963; de yuca, 1 215."""
     yuca, camote = (v["papa"].kilo / v[a].kilo for a in ("yuca", "camote"))
     if not 1.5 <= min(yuca, camote) <= max(yuca, camote) < len(NUMEROS):
         return None
-    return f"{cuando}, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para {cuantos(yuca)} de yuca o {cuantos(camote)} de camote."
+    return f"{cuando}, lo que costaba un kilo de papa al por mayor en Lima alcanzaba para {cuantos(yuca)} de yuca o {cuantos(camote)} de camote, y un kilo de cualquiera de los dos da más calorías que uno de papa."
 
 
 def _energia(v: dict[str, Visto]) -> str:
-    """Si no le queda cerca ninguna fracción, lo que ya se sabe: que es menos de la mitad, o esto no saldría."""
+    """«Calorías» y no «energía», que cuatro de cuatro lectores tomaron por luz o combustible; ni «alimentarse lo mismo», porque la yuca tiene menos proteína. Si no le queda cerca ninguna fracción, lo que ya se sabe: que es menos de la mitad, o esto no saldría."""
     cerca = parte([v[a].energia(COMIDAS[a]) / v["papa"].energia(COMIDAS["papa"]) for a in RAICES])
-    return f"Con yuca o camote, la misma energía cuesta {f'cerca de {cerca}' if cerca else 'menos de la mitad'} que con papa"
+    return f"Con yuca o camote, las mismas calorías cuestan {f'cerca de {cerca}' if cerca else 'menos de la mitad'} que con papa"
 
 
 def _olluco(v: dict[str, Visto]) -> Optional[str]:
     """Aunque del olluco no se botara nada."""
-    return "Por la misma energía, el olluco cuesta más que la papa." if v["olluco"].energia(COMIDAS["olluco"]) > v["papa"].energia(COMIDAS["papa"]) else None
+    return "Por las mismas calorías, el olluco cuesta más que la papa." if v["olluco"].energia(COMIDAS["olluco"]) > v["papa"].energia(COMIDAS["papa"]) else None
+
+
+def _arroz(v: dict[str, Visto]) -> Optional[str]:
+    return "Por las mismas calorías, el arroz cuesta menos que los dos." if v["arroz"].energia(COMIDAS["arroz"]) < min(v[a].energia(COMIDAS[a]) for a in RAICES) else None
+
+
+def lo_que_bastaria(v: dict[str, Visto], falta: float) -> float:
+    """Cuánto tendrían que traer los dos, por semana, para cubrir la papa que falta. Por kilo o por calorías, lo que pida menos: con la cuenta que más los ayuda."""
+    juntos, comen = sum(v[a].llego for a in RAICES), lambda a, t: t * COMIDAS[a].kcal * (1 - COMIDAS[a].bota)
+    return juntos * (1 + min(falta / juntos, comen("papa", falta) / sum(comen(a, v[a].llego) for a in RAICES)))
 
 
 def _no_alcanzan(v: dict[str, Visto], cuando: str, falta: float, record: float) -> Optional[str]:
-    """Solo si pedirían más de lo que esos dos trajeron nunca en cuatro semanas, también contando la energía."""
-    juntos, comen = sum(v[a].llego for a in RAICES), lambda a, t: t * COMIDAS[a].kcal * (1 - COMIDAS[a].bota)
-    mas = min(falta / juntos, comen("papa", falta) / sum(comen(a, v[a].llego) for a in RAICES))
-    if juntos * (1 + mas) <= record:
+    """Solo si pedirían más de lo que esos dos trajeron nunca en cuatro semanas."""
+    juntos = sum(v[a].llego for a in RAICES)
+    if (bastaria := lo_que_bastaria(v, falta)) <= record:
         return None
     return (f"El camote y la yuca no alcanzan para cubrir la papa que falta. {cuando} llegaron a Lima cada semana {miles(falta)} toneladas menos de papa que lo usual. "
-            f"Del camote y la yuca juntos llegaron {miles(juntos)}: harían falta {round(100 * falta / juntos)} % más.")
+            f"Del camote y la yuca juntos llegaron {miles(juntos)}, que ya se consumen. Como tienen más calorías que la papa, bastaría que llegaran {miles(bastaria)}, pero lo más que ha llegado en cuatro semanas, desde 2019, es {miles(record)} por semana.")
 
 
 # --- Los datos --------------------------------------------------------------------------------------------------------------
@@ -182,7 +192,8 @@ def _frases(v: dict[str, Visto], cuando: str, falta: float, record: float) -> Op
     if not (no_alcanzan := _no_alcanzan(v, cuando, falta, record)):
         return None
     energia = _energia(v)
-    return {"titular": f"{energia}, pero no alcanzan para cubrir la que falta.", "kilo": _kilos(v, cuando), "energia": f"{energia}.", "olluco": _olluco(v), "falta": no_alcanzan}
+    return {"titular": f"{energia}, pero entre los dos no alcanzan para cubrir la papa que falta.", "kilo": _kilos(v, cuando), "energia": f"{energia}.", "olluco": _olluco(v), "arroz": _arroz(v),
+            "falta": no_alcanzan}
 
 
 def arma(carpeta: Path, corte: date, firma: Optional[str] = FIRMA) -> dict:
@@ -197,5 +208,5 @@ def arma(carpeta: Path, corte: date, firma: Optional[str] = FIRMA) -> dict:
     frases = _frases(v, f"Del {_dia(cuatro[0])} al {_dia(hasta)}", falta, mas)
     return {"sustitutos": [{
         "id": "papa", "nodo": "abasto-papa", "evidencia": "cuenta", "firma": firma, "desde": cuatro[0].isoformat(), "hasta": hasta.isoformat(), "recomienda": RECOMIENDA, "fuentes": FUENTES,
-        "comidas": [_comida(a, x) for a, x in v.items()], "falta": {"toneladas": round(falta), "usual": round(normal), "record": {"toneladas": round(mas), "hasta": cuando_mas.isoformat()}},
+        "comidas": [_comida(a, x) for a, x in v.items()], "falta": {"toneladas": round(falta), "usual": round(normal), "bastaria": round(lo_que_bastaria(v, falta)), "record": {"toneladas": round(mas), "hasta": cuando_mas.isoformat()}},
         "frases": frases}] if frases else []}

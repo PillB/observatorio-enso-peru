@@ -730,13 +730,13 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   // Un kilo de papa se paga 4 y al pelarlo quedan 800 kcal: 5 soles por 1 000. Faltan 2 000 t; las dos raíces traen 2 000 y rinden 1 000 kcal por kilo: harían falta 3 600 en total.
   const come = (id, kilo, kcal, bota, energia, toneladas) => ({ id, nombre: id, kilo, kcal, bota, energia, toneladas, ultimo: { fecha: '2026-12-21', valor: kilo } });
   const comidas = () => [come('papa', 4, 100, 20, 5, 8000), come('camote', 1, 100, 0, 1, 1000), come('yuca', 2, 200, 50, 2, 1000), come('olluco', 3, 60, null, 5, 500), come('arroz', 3, 300, 0, 1, null)];
-  const frases = (cambia = {}) => ({ titular: 'Con yuca o camote, la misma energía cuesta menos de la mitad que con papa, pero no alcanzan para cubrir la que falta.', kilo: 'Lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca.',
-    energia: 'La misma energía cuesta menos.', olluco: null, falta: 'No llega: no alcanzan. Llegaron 2 000 toneladas menos de papa que lo usual: harían falta 100 % más.', ...cambia });
+  const frases = (cambia = {}) => ({ titular: 'Con yuca o camote, las mismas calorías cuestan menos de la mitad que con papa, pero entre los dos no alcanzan para cubrir la papa que falta.', kilo: 'Lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca.',
+    energia: 'Las mismas calorías cuestan menos.', olluco: null, arroz: null, falta: 'El 27 de diciembre no alcanzan. Llegaron 2000 toneladas menos de papa. De los dos llegaron 2000: bastaría con 3600, pero lo más que ha llegado, desde 2019, es 3500.', ...cambia });
   const sale = (cambia = {}) => ({ id: 'papa', nodo: 'abasto', evidencia: 'cuenta', firma: 'otro programa', desde: '2026-11-23', hasta: '2026-12-20', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], comidas: comidas(),
-    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe', comidas: ['camote', 'olluco'] }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
+    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe', comidas: ['camote', 'olluco'] }, falta: { toneladas: 2000, usual: 10000, bastaria: 3600, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
   const pon = (...l) => (d) => { d.sustitutos = l; }, cambiaComida = (id, x) => ({ comidas: comidas().map((c) => (c.id === id ? { ...c, ...x } : c)) }), falta = (x) => ({ falta: { ...sale().falta, ...x } });
   const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K16', pon(sale(x)), palabra));
-  for (const bien of [[], [sale()], [sale({ frases: frases({ kilo: null }) })], [sale(falta({ record: { toneladas: 3601, hasta: '2023-12-24' } }))], [sale({ desde: '2026-11-16', hasta: '2026-12-13' })]]) assert.doesNotThrow(con(pon(...bien)));
+  for (const bien of [[], [sale()], [sale({ frases: frases({ kilo: null }) })], [sale(falta({ record: { toneladas: 3552, hasta: '2023-12-24' } }))], [sale({ ...falta({ record: { toneladas: 3601, hasta: '2023-12-24' } }), frases: frases({ falta: frases().falta.replace('3500', '3600') }) })], [sale({ desde: '2026-11-16', hasta: '2026-12-13' })]]) assert.doesNotThrow(con(pon(...bien)));
   falla('K16', pon(sale(), sale()), 'dos veces');
   noPasa('es una cuenta', { firma: ' ' }, { evidencia: 'efecto' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { recomienda: undefined }, { recomienda: { ...sale().recomienda, fecha: '2026-12-22' } }, { recomienda: { ...sale().recomienda, fecha: '2026-02-31' } });
   noPasa('cuatro semanas', { nodo: 'precio' }, { nodo: 'otro' }, { desde: '2026-11-30' }, { desde: '2026-11-22', hasta: '2026-12-19' }, { desde: '2026-11-30', hasta: '2026-12-27' }, { desde: '2026-11-02', hasta: '2026-11-29' });
@@ -746,10 +746,15 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   noPasa('menos de 10 %', { falta: undefined }, falta({ usual: 9000 }), falta({ toneladas: 2010 }), { ...falta({ toneladas: 990, usual: 10000 }), ...cambiaComida('papa', { toneladas: 9010 }) });
   noPasa('menos de la mitad', cambiaComida('yuca', { kilo: 2.53, energia: 2.53 }));
   noPasa('alguna vez llegó', falta({ record: { toneladas: 3603, hasta: '2023-12-24' } }), falta({ record: undefined }), falta({ record: { toneladas: 3500 } }));
-  noPasa('sin decir que no alcanza', ...[{ titular: 'Con yuca o camote, la misma energía cuesta menos de la mitad.' }, { titular: 'El camote y la yuca no alcanzan.' }, { falta: 'Harían falta 100 % más.' }, { falta: null }, { energia: null }, { kilo: 'Un kilo de papa alcanzaba para dos de yuca.' }, { kilo: undefined },
+  noPasa('sin decir que no alcanza', ...[{ titular: 'Con yuca o camote, las mismas calorías cuestan menos de la mitad.' }, { titular: 'El camote y la yuca no alcanzan.' }, { titular: 'Con yuca o camote hay más calorías, pero no alcanzan.' }, { falta: 'Harían falta 100 % más.' }, { falta: null }, { energia: null }, { kilo: 'Un kilo de papa alcanzaba para dos de yuca.' }, { kilo: undefined },
     { olluco: 'El olluco subió porque no hay papa.' }].map((x) => ({ frases: frases(x) })), { frases: undefined });
-  noPasa('no sale de las toneladas', { frases: frases({ falta: 'Las dos no alcanzan: harían falta 102 % más.' }) }, { frases: frases({ falta: 'Las dos no alcanzan.' }) });
-  falla('K12', pon(sale({ frases: frases({ olluco: 'Cifra provisional del olluco.' }) })), 'habla del trabajo');
+  const dicho = frases().falta, conFrase = (x) => ({ frases: frases(x) });
+  noPasa('no sale de las toneladas', ...[['menos de papa', '2000', '2100'], ['los dos', '2000', '2100'], ['', '3600', '4000'], ['', '3500', '3700']].map(([cerca, a, b]) => { const i = dicho.indexOf(a, cerca === 'los dos' ? dicho.indexOf('los dos') : 0); return conFrase({ falta: dicho.slice(0, i) + b + dicho.slice(i + 4) }); }),
+    falta({ bastaria: 4000 }), falta({ bastaria: undefined }), { ...falta({ bastaria: 4000 }), ...conFrase({ falta: dicho.replace('3600', '4000') }) }, conFrase({ falta: 'Las dos no alcanzan.' }), conFrase({ arroz: 'El arroz cuesta menos que los dos.' }), conFrase({ olluco: 'El olluco cuesta más que la papa.' }));
+  assert.doesNotThrow(con(pon(sale({ ...conFrase({ arroz: 'El arroz cuesta menos que los dos.', olluco: 'El olluco cuesta más que la papa.' }), comidas: comidas().map((c) => ({ ...c, ...({ arroz: { kilo: 2.9, energia: 0.97 }, olluco: { kilo: 3.1, energia: 5.17 } })[c.id] })) }))));
+  const grande = { comidas: comidas().map((c) => ({ ...c, toneladas: c.toneladas && 10 * c.toneladas })), falta: { toneladas: 20000, usual: 100000, bastaria: 36000, record: { toneladas: 35000, hasta: '2023-12-24' } } };
+  assert.doesNotThrow(con(pon(sale({ ...grande, ...conFrase({ falta: 'Los dos no alcanzan: 20.000 menos de papa; llegaron 20.000, bastaría con 36.000 y lo más, desde 2019, es 35.000.' }) }))));
+  falla('K12', pon(sale({ frases: frases({ energia: 'Cifra provisional de las calorías.' }) })), 'habla del trabajo');
 });
 
 /** Un día por fila desde el 1 de diciembre: con agua hasta el 9 y casi sin agua desde el 10. Las cifras son inventadas. */
@@ -818,6 +823,27 @@ test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a l
   const [a, b, c, d4] = firmado.semanas, queda = (valor, ...rango) => ({ semanas: [a, b, c, { valor, rango }] });
   rechaza('todavía se nota', { semanas: undefined }, { semanas: [a, b, d4] }, { semanas: [a, b, { valor: 1.1 }, d4] }, queda(0.1, 0.05, 0.6), queda(0.1, -0.5, 1.6), { semanas: [{ valor: 3.2, rango: [-0.1, 4.2] }, b, c, d4] }, { semanas: [{ valor: 5, rango: [2.3, 4.2] }, b, c, d4] });
   falla('K12', caso({ vuelve: { frase: 'Cifra provisional: a las cuatro semanas ya no se nota.' } }), 'habla del trabajo');
+});
+
+test('un precio al doble desde hace un mes: lo que pasó otras veces, con los que tardan en crecer al lado, y nunca del limón', async () => {
+  const { frases, todas, lentas } = JSON.parse(await readFile(new URL('../../enso/data/cadenas/temporadas-caras.json', import.meta.url), 'utf8'));
+  // El precio de las cuatro últimas semanas va en 3 y lo usual en 1. El caso es del 21 de diciembre de 2026.
+  const semanas = (v) => ['2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20'].map((f, i) => [f, v[i]]), sale = (x = {}) => ({ id: 'papa', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }],
+    desde: '2026-12-07', seisMeses: '2027-06-07', hasta: '2026-12-20', todas, lentas, frases, ...x });
+  const pon = (x, serie = [3, 3, 3, 3], usuales = [1, 1, 1, 1]) => (d) => { Object.assign(d.nodos[4], { serie: semanas(serie), usuales: semanas(usuales), sueltos: undefined }); d.caras = [sale(x)]; };
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K21', pon(x), palabra)), dice = (cual, a, b) => ({ frases: { ...frases, [cual]: frases[cual].replace(a, b) } });
+  const sinLasLentas = { lentas: null, frases: { ...frases, lentas: null } };
+  for (const bien of [{}, { id: 'cebolla' }, { id: 'zanahoria', ...sinLasLentas }, { hasta: '2026-12-13' }]) assert.doesNotThrow(con(pon(bien)));
+  falla('K21', (d) => { pon({})(d); d.caras.push(sale()); }, 'dos veces');
+  noPasa('es una cuenta', { evidencia: 'efecto' }, { firma: '' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { id: 'limon', ...sinLasLentas });
+  noPasa('sus seis meses', { desde: '2026-12-08', seisMeses: '2027-06-08' }, { hasta: '2026-12-19' }, { hasta: '2026-12-27' }, { desde: '2026-11-02', seisMeses: '2027-05-03', hasta: '2026-11-29' }, { seisMeses: '2027-06-14' }, { seisMeses: undefined }, { desde: '2026-06-15', seisMeses: '2026-12-14' });
+  assert.doesNotThrow(con(pon({ desde: '2026-06-22', seisMeses: '2026-12-21' }))); // el último día de sus seis meses todavía vale
+  for (const [serie, usuales] of [[[3, 3, 3, 3], [3, 3, 3, 3]], [[3, 3, 3, 3], [null, null, null, null]], [[9, 1, 1, 1], [3.1, 3, 3, 3]]]) falla('K21', pon({}, serie, usuales), 'sobre lo usual');
+  assert.doesNotThrow(con(pon({}, [null, 3, 3, 3], [2, 2, 2, null])));
+  falla('K21', (d) => { pon({ nodo: 'abasto' })(d); d.nodos[3].serie = semanas([3, 3, 3, 3]); d.nodos[3].usuales = semanas([1, 1, 1, 1]); }, 'sobre lo usual'); // toneladas, no un precio
+  noPasa('le falta una frase', { frases: undefined }, { frases: { ...frases, todas: '' } }, { frases: { ...frases, ultimas: undefined } }, dice('todas', 'una verdura', 'la papa'), dice('ultimas', 'costaban más', 'subieron'), dice('todas', 'la mitad ya costaba', 'la mitad ya costará'), dice('lentas', 'la mitad costaba', 'la mitad va a costar'), dice('lentas', 'costaban', 'volverán a costar'));
+  noPasa('no son los de la cuenta', dice('todas', '50', '40'), dice('todas', '7 seguían', '5 seguían'), dice('todas', 'la mitad', 'la mayoría'), { todas: { ...todas, usualOMenos: 24 } }, { todas: undefined }, dice('lentas', '13', '14'), dice('lentas', '1,5', '1,3'), { lentas: undefined }, sinLasLentas, { id: 'tomate', ...sinLasLentas }, { id: 'zanahoria' }, { id: 'zanahoria', lentas: null }, { id: 'zanahoria', ...sinLasLentas, lentas });
+  falla('K12', pon(dice('ultimas', 'Las dos', 'Dato provisional: las dos')), 'habla del trabajo');
 });
 
 const PIURA = { departamento: '20', nombre: 'Piura', modelo: 'arboles+propio', clase: 'modelo', desde: '2026-12-21', hasta: '2027-01-17', vale: '2026-12-29', cambio: { p05: -3, p10: -2.1, p25: 0, p50: 2, p75: 5, p90: 8.9, p95: 11 },
