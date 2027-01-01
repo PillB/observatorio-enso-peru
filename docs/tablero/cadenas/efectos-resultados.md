@@ -94,6 +94,9 @@ barajadas juntas, en 265 repartos las bajas nunca dieron más de 0,31. Ese año 
 * **Por qué las alzas no llegan a `efecto`.** El consumidor ya venía subiendo antes del alza, cerca de S/ 0,20 por cada S/ 1. No es un defecto de la cuenta: con el precio mayorista
   verdadero y una tienda inventada que no se adelanta, sale cero. Algo mueve a los dos, o el consumidor se entera antes.
 * **Lo que no debe moverse no se mueve:** fideos, azúcar, lenteja, aceite y arroz, 0,03 y 0,05. **En el Callao** sale 0,74 y 1,00, dentro del rango.
+  * **Esa prueba casi no podía fallar,** y se vio el 1 de enero, ya firmado el resultado: esos cinco cambian de S/ 0,03 a 0,17 por semana en el puesto, y los de la papa a la zanahoria, de 0,10 a 0,69. Se repitió con **los otros cuatro frescos**, que se mueven igual de fuerte: por cada S/ 1 del mayorista de uno, el
+    puesto de los otros cambia −0,02 en alzas (−0,24 a 0,20) y 0,03 en bajas (−0,20 a 0,25). Pasa. Va sin comparar dentro de la misma semana: con esa comparación, el promedio de los otros cuatro da menos un cuarto de la cifra, por álgebra. Con ajo, arveja, yuca, choclo y pollo el rango es demasiado ancho
+    para decir algo (0,35, de −1,06 a 1,76; y −0,34, de −1,21 a 0,53). Se repite con `revision/e7_otros_frescos.py`.
 * **Otra cuenta, del BCRP, da algo parecido en las alzas:** cerca de S/ 0,50 esa semana y S/ 1 a las cuatro, con 41 variedades en mercados de Lima
   ([Gestión](https://gestion.pe/economia/precios-al-alza-asi-demora-en-pasar-de-los-mayoristas-al-bolsillo-de-los-hogares-noticia/)). La nota no dice a qué llama semana, qué años usó ni cuánto pasa de una baja: sirve para ver que el tamaño es creíble, no como prueba.
 * **Una tienda que pasa más de S/ 1** no es un error: cobra también lo que se malogra.
