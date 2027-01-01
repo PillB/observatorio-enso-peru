@@ -156,7 +156,7 @@ def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_pa
     (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "abasto-papa", "corte": "2026-12-27"}], "examen": {"mejora": 7}}), encoding="utf-8")
     sale = d.con_partes(doc, partes)
     assert [e for e in sale["enlaces"] if (e["de"], e["a"]) == ("lluvia", "abasto-papa")] == [medido]
-    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 25 and sale["nodos"] == doc["nodos"]
+    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 20 and sale["nodos"] == doc["nodos"]
     assert sale["pronosticos"] == [{"nodo": "abasto-papa", "corte": "2026-12-27"}] and sale["examen"] == {"mejora": 7}
     assert doc["pronosticos"] == [] and doc["examen"] is None, "el de partida no cambia"
 
@@ -197,6 +197,33 @@ def test_sin_precio_ese_dia_vale_el_anterior_y_se_dice_de_que_dia_es():
     assert (sale["valor"], sale["fecha"], sale["antes"]) == (1.23, "2026-12-21", {"fecha": "2026-11-21", "valor": 1.0})
     with pytest.raises(ValueError, match="«Una» no trae ningún precio hasta el 2026-11-23"):
         d.reciente(serie, {LUNES: 1.0}, "Una", LUNES)
+
+
+def test_lo_usual_va_semana_a_semana(tmp_path):
+    """Tres años con 1, 2 y 9 en la época de la última semana: 4. Diez semanas antes no hay años con qué comparar."""
+    hace = {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
+    sale = d.nodo("abasto-papa", d.MEDIDAS["abasto"], "Papa", {**hace, LUNES - 10 * d.SEMANA: 7.0, LUNES: 50.0})["usuales"]
+    assert sale[-1] == ["2026-12-27", 4] and sale[-2] == ["2026-10-18", None]
+
+
+def test_un_dia_suelto_se_compara_con_ese_mismo_dia_de_las_cinco_semanas_anteriores(carpeta, monkeypatch):
+    """Un lunes de 9 t después de lunes de 1 a 5 t y martes de 100. El domingo 27 ya está en su semana; y con cuatro lunes no se dice nada."""
+    por_dia = {LUNES + timedelta(days=7 - 7 * n): float(n) for n in range(1, 6)} | {LUNES + timedelta(days=8 - 7 * n): 100.0 for n in range(1, 6)}
+    lunes, martes = LUNES + d.SEMANA, LUNES + timedelta(days=8)
+    por_dia |= {lunes: 9.0, martes: 50.0} | {lunes - timedelta(days=1 + 7 * n): 3.0 for n in range(6)}
+    assert d.sueltos(por_dia, lunes - timedelta(days=1), lunes) == [{"fecha": "2026-12-28", "valor": 9, "desde": 1, "hasta": 5}]
+    assert [x["desde"] for x in d.sueltos(por_dia, lunes - timedelta(days=1), martes)] == [1, 100]
+    del por_dia[lunes - 5 * d.SEMANA]
+    assert d.sueltos(por_dia, lunes - timedelta(days=1), lunes) == []
+    monkeypatch.setattr(d, "IGUALES", 1)  # con una sola semana de vara también los días de la semana cerrada tendrían con qué compararse
+    suyos = _por(d.arma(carpeta, date(2026, 12, 29), AHORA)["nodos"], "id", "abasto-papa")["sueltos"]
+    assert [x["fecha"] for x in suyos] == ["2026-12-28", "2026-12-29"]
+
+
+@pytest.mark.parametrize("lima, hay", [(11, True), (10, True), (9, False)])
+def test_el_calor_de_los_valles_solo_se_pregunta_de_lo_que_sale_de_ahi(lima, hay):
+    origen = {"departamentos": [{"lugar": "15", "usual": [lima, None]}, {"lugar": "20", "usual": [0, 100 - lima]}]}
+    assert ("calor>abasto-limon" in [e["id"] for e in d.pendientes("limon", "Limón", origen)]) is hay
 
 
 # --- El calor en los valles de la región Lima ------------------------------------------------------------------------------
@@ -246,3 +273,29 @@ def test_lo_que_ya_paso_va_al_lado_del_pronostico_tambien_si_lo_desmiente(indice
     assert d.contrasta(doc)["pronosticos"][1]["paso"] == {"fecha": "2027-01-03", "valor": indice, "dentro": dentro}, "las toneladas, con su semana siguiente"
     doc["pronosticos"][0]["corte"] = "2026-12-30"
     assert "paso" not in d.contrasta(doc)["pronosticos"][0], "lo que el pronóstico ya sabía no lo prueba"
+
+
+def _punto(km, desde="2026-12-26", via="PE-1S", lugar="0402", que="huaico"):
+    return {"via": via, "lugar": lugar, "km": km, "desde": desde, "que": que}
+
+
+def test_puntos_seguidos_de_una_via_son_un_solo_cierre():
+    """El caso del 31 de diciembre entre Atico y Ocoña, en desorden como llega. El kilómetro es texto: 1111 va después de 709."""
+    salen = d.cierres([_punto("782"), _punto("736", "2026-12-28"), _punto("709", "2026-12-25", lugar="0403"), _punto("1111", "2026-12-29", que="colapso de puente")])
+    assert salen == [{"via": "PE-1S", "lugar": "0403", "km": "709", "hasta": "782", "desde": "2026-12-25", "que": "3 puntos dañados", "puntos": 3},
+                     {**_punto("1111", "2026-12-29", que="colapso de puente"), "puntos": 1}]
+
+
+@pytest.mark.parametrize(("otro", "cuantos"), [(_punto("750"), 1), (_punto("751"), 2), (_punto("700", via="PE-1N"), 2), (_punto(None), 2)])
+def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
+    assert len(d.cierres([_punto("700"), otro])) == cuantos
+
+
+def test_al_unir_lo_de_los_equipos_los_puntos_ya_van_como_cierres(carpeta, tmp_path):
+    doc, partes = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "partes"
+    partes.mkdir()
+    suelto = {"lugar": "otros", "nombre": "Otros", "parte": 40}
+    (partes / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-27", "origenes": [
+        {"lugar": "0401", "nombre": "Arequipa", "parte": 60, "desvio": "abierto", "cortes": [_punto("709"), _punto("736")]}, suelto]}]}), encoding="utf-8")
+    de_arequipa, otros = d.con_partes(doc, partes)["caminos"][0]["origenes"]
+    assert [(c["km"], c["hasta"], c["puntos"]) for c in de_arequipa["cortes"]] == [("709", "736", 2)] and otros == suelto

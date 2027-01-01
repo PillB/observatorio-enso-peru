@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import gzip
 import math
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 import pytest
@@ -27,7 +28,7 @@ ORIGENES = banco.origenes(banco.DESDE)
 
 
 def _registro(carpeta) -> banco.Registro:
-    return banco.Registro(carpeta / "intentos.csv", "prueba", "Q1", "ninguno")
+    return banco.Registro(carpeta / "intentos", "prueba", "Q1", "ninguno")
 
 
 def _al_azar(semilla: int = 3, hasta: date = date(2024, 3, 1), salta_cada: int = 1) -> list[tuple]:
@@ -272,14 +273,27 @@ def test_sin_suplir_a_quien_callo_no_hay_notas_y_un_rival_que_calla_se_dice():
 
 def test_ver_las_notas_las_deja_escritas_con_casos_y_fallas(tmp_path):
     t, c = _corrida_con_fallas()
-    viejo = tmp_path / "intentos.csv"
-    viejo.write_text("fecha,quien,pregunta,modelo,cambio,origenes,perdida,vara\n2026-12-30,otro,Q1,ets,x,104,0.05,ultimo\n", encoding="utf-8")
-    for _ in range(2):
-        banco.resultados(banco.suple(c, "ultimo"), t, "ultimo", _registro(tmp_path))
-    escritas = [(x["quien"], x["modelo"], x["casos"], x["fallas"]) for x in csv.DictReader(open(viejo, encoding="utf-8"))]
+    banco.resultados(banco.suple(c, "ultimo"), t, "ultimo", _registro(tmp_path))
+    escritas = [(x["quien"], x["modelo"], x["casos"], x["fallas"]) for x in banco.intentos(tmp_path / "intentos")]
     callo = str(sum(o.month == 3 for o in ORIGENES))
-    assert escritas[0] == ("otro", "ets", "", "")
-    assert sorted(escritas[1:]) == [("prueba", "a-veces", "832", callo)] * 2 + [("prueba", "ultimo", "832", "0")] * 2  # 104 lunes · 2 alimentos · 4 semanas
+    assert sorted(escritas) == [("prueba", "a-veces", "832", callo), ("prueba", "ultimo", "832", "0")]  # 104 lunes · 2 alimentos · 4 semanas
+
+
+def test_ocho_que_anotan_a_la_vez_no_se_borran_entre_si_ni_tocan_lo_que_ya_estaba(tmp_path):
+    carpeta, fila = tmp_path / "intentos", banco.Fila("ets", 0.05, "ultimo", None, 0.5, 0.8, 0.9, 10, 0)
+    carpeta.mkdir()
+    (carpeta / "0-viejo.csv").write_text("fecha,quien,otra\n2026-12-30,otro,x\n", encoding="utf-8")
+    with ThreadPoolExecutor(8) as grupo:
+        list(grupo.map(lambda _: banco._anota(_registro(tmp_path), [fila], 104), range(60)))
+    escritas = banco.intentos(carpeta)
+    assert len(escritas) == 61 and escritas[0] == {"fecha": "2026-12-30", "quien": "otro", "otra": "x"}
+
+
+def test_el_que_corrige_su_rango_se_mide_con_el_rival_corregido_igual(tmp_path):
+    t = Tabla(_al_azar())
+    c = banco.repite(t, {n: bases.BASES[n] for n in ("ultimo-dia", "reciente")}, banco.origenes(), PREGUNTA)
+    filas = banco.resultados(banco.desde(banco.une(c, rango.que_corrige(c, t))), t, "ultimo-dia", _registro(tmp_path))
+    assert {f.modelo: f.contra for f in filas} == {"ultimo-dia": "ultimo-dia", "reciente": "ultimo-dia", "ultimo-dia+corrige": "ultimo-dia+corrige", "reciente+corrige": "ultimo-dia+corrige"}
 
 
 def test_no_se_juntan_corridas_de_otros_lunes():
@@ -298,24 +312,119 @@ def _angosto(vista, p):
     return np.exp(q[..., 9:10] + (q - q[..., 9:10]) / 2)
 
 
-def test_un_rango_a_la_mitad_se_estira_hasta_casi_el_doble_y_la_mediana_no_se_mueve(tmp_path):
+def _con_rango(*modelos):
     t = Tabla(_al_azar(salta_cada=7))
-    c = banco.repite(t, {"ultimo": bases.BASES["ultimo"], "angosto": _angosto}, banco.origenes(), PREGUNTA)
-    a = rango.con_ancho(c, t)
-    assert np.allclose(a.cuantiles[..., 9], c.cuantiles[..., 9]) and np.allclose(a.cuantiles[:, 0], c.cuantiles[:, 0], rtol=1e-12)  # al principio no hay errores que mirar
-    filas = {f.modelo: f for f in banco.resultados(banco.desde(banco.une(c, a)), t, "ultimo", _registro(tmp_path))}
-    # A la mitad contiene 48 de cada 100. Corregir tres cuartas partes, lo que pesa la media de los lunes, lo deja en 1,28 · 0,84 desviaciones: 72.
-    assert filas["angosto"].en80 < 0.55 and 0.67 < filas["angosto+ancho"].en80 < 0.77
-    estira = (np.log(a.cuantiles[1, -1, :, :, -1] / a.cuantiles[1, -1, :, :, 9]) / np.log(c.cuantiles[1, -1, :, :, -1] / c.cuantiles[1, -1, :, :, 9])).mean()
-    assert 1.5 < estira < 2.1  # 129 lunes resueltos corrigen 129 / 155 de lo que falta: 2 ** 0,83 = 1,78
+    c = banco.repite(t, {n: m for n, m in modelos}, banco.origenes(), PREGUNTA)
+    return t, c, rango.que_corrige(c, t)
 
 
-def test_el_ancho_no_usa_errores_que_ese_lunes_no_se_conocian():
+def test_un_rango_a_la_mitad_se_va_abriendo_y_la_mediana_no_se_mueve():
+    t, c, a = _con_rango(("angosto", _angosto))
+    assert np.allclose(a.cuantiles[..., 9], c.cuantiles[..., 9]) and np.allclose(a.cuantiles[:, 0], c.cuantiles[:, 0], rtol=1e-12)  # al principio no hay fallas que mirar
+    crudo, corregido = (np.nanmean(banco.pon_notas(x, t).en80[0, -52:]) for x in (c, a))
+    assert crudo < 0.55 and 0.70 < corregido < 0.90
+
+
+def test_el_primer_paso_a_mano():
+    t, c, a = _con_rango(("angosto", _angosto))
+    # El tercer lunes ya se conoce entera la semana del primero a una semana: dos alimentos, así que fallan 0, 1 o 2.
+    y = banco.lo_que_paso(t.verdad(), c.origenes[:1], PREGUNTA)[0, :, 0]
+    fallan = np.mean([not (q[1] <= v <= q[17]) for q, v in zip(c.cuantiles[0, 0, :, 0], y)])
+    ancho = np.log(a.cuantiles[0, 2, 0, 0, 17] / a.cuantiles[0, 2, 0, 0, 9]) / np.log(c.cuantiles[0, 2, 0, 0, 17] / c.cuantiles[0, 2, 0, 0, 9])
+    assert ancho == pytest.approx(math.exp(0.10 * (fallan - 0.2)))
+    assert np.allclose(a.cuantiles[0, :2, :, 0], c.cuantiles[0, :2, :, 0]) and np.allclose(a.cuantiles[0, :5, :, 3], c.cuantiles[0, :5, :, 3])  # a cuatro semanas, el sexto
+
+
+def test_el_ancho_no_usa_fallas_que_ese_lunes_no_se_conocian():
     lunes, azar, filas = date(2022, 9, 5), np.random.default_rng(1), _al_azar()
     revueltas = [f if f[4] < lunes else (*f[:3], float(azar.lognormal(3, 2)), f[4]) for f in filas]
     fechas = [o for o in banco.origenes() if o <= lunes]
-    a, b = (rango.con_ancho(banco.repite(Tabla(x), {"ultimo": bases.BASES["ultimo"]}, fechas, PREGUNTA), Tabla(x)).cuantiles[:, -1] for x in (filas, revueltas))
+    a, b = (rango.que_corrige(banco.repite(Tabla(x), {"ultimo": bases.BASES["ultimo"]}, fechas, PREGUNTA), Tabla(x)).cuantiles[:, -1] for x in (filas, revueltas))
     assert np.array_equal(a, b)
+
+
+def test_el_rango_reciente_sigue_lo_que_cada_alimento_se_mueve_ahora():
+    """Dos precios inventados: uno se mueve tres veces más desde 2022 y el otro igual que siempre."""
+    def ancho(agita):
+        filas = [(s, lugar, d, v ** (agita if s == PAPA[0] else 1) if d >= date(2022, 1, 3) else v, pub) for s, lugar, d, v, pub in _parejas()]
+        q = bases.BASES["reciente"](Tabla(filas).vista(date(2023, 6, 5)), PREGUNTA)
+        return np.log(q[:, 0, 17] / q[:, 0, 1])
+    agitado, igual = ancho(3) / ancho(1)
+    assert 2.2 < agitado < 3.5 and 0.8 < igual < 1.6
+
+
+def test_el_rango_reciente_no_confunde_una_epoca_movida_con_sorpresas():
+    """Dos años y medio diez veces más movidos que los otros dos y medio, sin sorpresas dentro de cada época: cada una en su tamaño es una campana."""
+    azar, primero = np.random.default_rng(8), date(2018, 12, 31)
+    pasos = azar.normal(0, 0.005, 260) * np.where(np.arange(260) < 130, 10, 1)
+    filas = [f for n, x in enumerate(np.exp(np.cumsum(pasos))) for f in _dias(primero + timedelta(weeks=n), [x] * 6)]
+    q = np.log(bases.BASES["reciente"](Tabla(filas).vista(primero + timedelta(weeks=260)), bases.Pregunta((PAPA,)))[0, 0])
+    # El de 95 entre el de 75: en una campana, 1,64 / 0,67 = 2,4, y algo más por las semanas de cambio de época. Mezclando las dos pasa de 8.
+    assert 2 < (q[18] - q[9]) / (q[14] - q[9]) < 5
+
+
+def _parejas():
+    """Como ``_al_azar``, y el 3 de enero de 2022 los dos pasan por 1: elevarlos a 3 desde ahí triplica sus movimientos sin dar un salto."""
+    filas = _al_azar()
+    ahi = {f[0]: f[3] for f in filas if f[2] == date(2022, 1, 3)}
+    return [(s, lugar, d, v / ahi[s], pub) for s, lugar, d, v, pub in filas]
+
+
+# --- La escala no importa --------------------------------------------------------------------------------------------------
+
+def _modelos_propios():
+    from enso.cadenas.pronostico_lineal import lineal
+    from enso.cadenas.pronostico_var import var
+    return {**bases.BASES, "lineal": lineal("PI"), "var": var("PI")}
+
+
+@pytest.mark.parametrize("nombre", ["ultimo", "ultimo-dia", "reciente", "estacional", "epoca", "suaviza", "lineal", "var"])
+def test_una_serie_por_tres_da_el_pronostico_por_tres(nombre):
+    """El índice se empalma cada año y toda la serie cambia de nivel con datos de después: nada puede depender de él."""
+    filas = _mercado()
+    por_tres = [(*f[:3], f[3] * (3 if f[0] == PAPA[0] else 1), f[4]) for f in filas]
+    q, q3 = (_modelos_propios()[nombre](Tabla(x).vista(date(2022, 9, 5)), PREGUNTA) for x in (filas, por_tres))
+    assert np.allclose(q3[0], 3 * q[0], rtol=1e-7) and np.allclose(q3[1], q[1], rtol=1e-7)
+
+
+def test_un_alimento_que_se_mueve_el_doble_aprende_igual_y_se_pronostica_al_doble():
+    """Sin dividir entre lo que suele moverse cada uno, el limón mandaría en lo que se aprende para el huevo."""
+    from enso.cadenas.pronostico_lineal import lineal
+    filas, lunes = _mercado(0.5), date(2022, 9, 5)
+    al_doble = [(*f[:3], f[3] ** (2 if f[0] == PAPA[0] else 1), f[4]) for f in filas]
+    def cambio(x):
+        vista = Tabla(x).vista(lunes)
+        return np.log(lineal("PI")(vista, PREGUNTA)) - np.array([bases.historia_de(vista, *o).dia[-1] for o in PREGUNTA.objetivos])[:, None, None]
+    antes, despues = cambio(filas), cambio(al_doble)
+    # Los días de una semana se promedian en soles y no en logaritmo: por eso es «casi» el doble.
+    assert np.allclose(despues[0], 2 * antes[0], atol=0.01) and np.allclose(despues[1], antes[1], atol=0.01) and np.abs(antes[0]).max() > 0.05
+
+
+def _mercado(empuje: float = 0.0, alimentos: int = 8) -> list[tuple]:
+    """Sintético: precios que caminan al azar y toneladas que van y vuelven. Con ``empuje``, si esta semana llega menos, la próxima el precio sube."""
+    azar, filas, primero = np.random.default_rng(1), [], date(2018, 12, 31)
+    nombres = ["papa", "limon", *(f"otro-{n}" for n in range(alimentos - 2))]
+    for a in nombres:
+        llega, x = 0.0, 0.0
+        for semana in range(265):
+            antes, llega = llega, 0.6 * llega + azar.normal(0, 0.15)
+            for d in range(7):
+                dia = primero + timedelta(days=7 * semana + d)
+                x += azar.normal(0, 0.02) - empuje * antes / 7
+                filas.append((f"precio-mayor.{a}", "lima-mayor", dia, float(np.exp(x)), dia + UN_DIA))
+                filas.append((f"ingreso.{a}", "lima-mayor", dia, float(100 * np.exp(llega + azar.normal(0, 0.05))), dia + 2 * UN_DIA))
+    return filas
+
+
+def test_la_regresion_encuentra_un_empuje_que_hay_y_no_inventa_uno_que_no():
+    from enso.cadenas.pronostico_lineal import lineal
+    modelos = {"ultimo-dia": bases.BASES["ultimo-dia"], "P": lineal("P"), "PI": lineal("PI")}
+    def perdidas(empuje):
+        t = Tabla(_mercado(empuje))
+        return np.nanmean(banco.pon_notas(banco.repite(t, modelos, ORIGENES[::4], PREGUNTA), t).perdida, axis=(1, 2, 3))
+    con, sin = perdidas(0.5), perdidas(0.0)
+    assert con[2] < 0.85 * con[1] and con[2] < 0.85 * con[0]
+    assert sin[2] > 0.97 * sin[0] and sin[1] > 0.97 * sin[0]
 
 
 def test_en_varios_procesos_sale_lo_mismo():
@@ -364,36 +473,17 @@ def test_un_archivo_que_no_sirve_dice_por_que(tmp_path, texto, dice):
         lee([_archivo(tmp_path, texto)])
 
 
+@pytest.mark.parametrize("serie, hasta, cuenta", [("ingreso.papa", 6, False), ("ingreso.papa", 7, True), ("precio-mayor.papa", 5, False), ("precio-mayor.papa", 6, True)])
+def test_una_semana_sin_terminar_no_pone_nota(serie, hasta, cuenta):
+    """Con sábado pero sin domingo, las toneladas alcanzaban el mínimo y se completaban: eso es una estimación, no lo que pasó. Un precio cierra el sábado."""
+    primero = date(2023, 1, 2)
+    filas = [f for n in range(8) for f in _dias(primero + timedelta(weeks=n), [3.0] * 7, serie=serie)] + _dias(primero + timedelta(weeks=8), [9.0] * hasta, serie=serie)
+    y = Tabla(filas).verdad().de(serie, "lima-mayor")
+    assert np.isfinite(y[:8]).all() and bool(np.isfinite(y[8])) is cuenta
+
+
 def test_otras_columnas_no_se_adivinan(tmp_path):
     ruta = tmp_path / "x.csv"
     ruta.write_text("serie,lugar,fecha,valor\na,b,2022-01-03,1\n", encoding="utf-8")
     with pytest.raises(DatosNoSirven, match="se esperaban"):
         lee([ruta])
-
-
-# --- Un rango que se abre cuando el precio viene movido --------------------------------------------------------------------
-
-def test_la_agitacion_olvida_de_a_poco_y_solo_mira_atras():
-    """Cambios de 1, 1, 1, 1 y 3: la media que pesa 0,9 por semana es 1 y después (0,9·3,439 + 3) / (0,9·3,439 + 1)."""
-    y = np.array([0.0, 1, 2, 3, 4, 7])
-    assert np.isnan(bases.agitacion(y)[:4]).all(), "con tres cambios todavía no se sabe"
-    assert bases.agitacion(y)[4:] == pytest.approx([1.0, (0.9 * 3.439 + 3) / (0.9 * 3.439 + 1)])
-    assert bases.agitacion(y[:5])[4] == bases.agitacion(y)[4]
-    hueco = np.array([0.0, 1, 2, 3, 4, np.nan, 7, 8])
-    assert np.isfinite(bases.agitacion(hueco)[5:]).all(), "una semana sin dato no borra lo que ya se sabía"
-
-
-def test_con_las_ultimas_semanas_movidas_el_rango_es_mas_ancho_y_el_centro_el_mismo():
-    """La misma historia, tres años quieta; en una las diez últimas semanas saltan cinco veces más. El rango parejo casi no lo nota."""
-    azar = np.random.default_rng(5).normal(0, 0.02, 160)
-    movida = np.concatenate([azar[:150], azar[150:] * 5])
-
-    def rango(cambios, medida):
-        y = np.cumsum(cambios)
-        q = bases._con_errores(bases.Historia(y, y, y), 1, y, (0.1, 0.5, 0.9), True, medida)
-        assert q[1] == pytest.approx(y[-1])
-        return q[2] - q[0]
-
-    assert rango(azar, bases.agitacion) == pytest.approx(2 * 1.2816 * 0.02, rel=0.25), "en calma, el ancho es el de sus propios errores"
-    assert rango(movida, bases.agitacion) > 2.5 * rango(azar, bases.agitacion)
-    assert rango(movida, bases.pareja) < 1.3 * rango(azar, bases.pareja)

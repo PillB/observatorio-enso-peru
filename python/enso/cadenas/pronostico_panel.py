@@ -133,9 +133,14 @@ class Tabla:
         return Vista(origen, self.primera, self._cubos(np.flatnonzero((self.publicado < hoy) & (self.dia < hoy)), hasta))
 
     def verdad(self) -> Vista:
-        """Todo, con su última versión: solo para poner notas."""
+        """Todo, con su última versión: solo para poner notas. La última semana de cada serie no cuenta si todavía no llega su último día: a medias no es lo
+        que pasó, y completarla sería ponerle nota a un pronóstico con otro."""
         fin = int((self.dia.max() - _LUNES) // SEMANA) + 1
-        return Vista(lunes_de(fin), self.primera, self._cubos(np.arange(len(self.dia)), fin))
+        cubos = self._cubos(np.arange(len(self.dia)), fin)
+        for (serie, _), cubo in cubos.items():
+            if not np.isfinite(cubo[-1, regla_de(serie).cierra:]).any():
+                cubo[-1] = np.nan
+        return Vista(lunes_de(fin), self.primera, cubos)
 
 
 # --- Leer los archivos -----------------------------------------------------------------------------------------------------

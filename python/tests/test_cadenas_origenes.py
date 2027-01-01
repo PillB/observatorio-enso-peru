@@ -83,3 +83,49 @@ def test_el_que_ya_no_manda_nada_sigue_a_la_vista_y_el_que_nunca_mando_no():
     sale = o.arma("papa", de, total)
     assert [(x["lugar"], x["serie"][-1], x["usual"][-1]) for x in sale["provincias"]] == [("1201", 40, 40), ("1502", 0, 50)]
     assert [x["lugar"] for x in sale["departamentos"]] == ["12", "15"]
+
+
+# --- Entre cuánto y cuánto suele moverse -----------------------------------------------------------------------------------
+
+def _tres_parejos_y_uno(cambios):
+    """Tres años de 100 t por semana, justos para que lo usual se pueda decir desde la primera que se pide. Hasta la 50 es 100: solo mira años parejos."""
+    desde = date(2022, 1, 3)
+    return {desde - o.SEMANA * n: 100.0 for n in range(1, 155)} | {desde + o.SEMANA * n: 100.0 + c for n, c in enumerate(cambios)}, desde
+
+
+def test_entre_cuanto_y_cuanto_se_aparta_ocho_de_cada_diez_veces(monkeypatch):
+    """Cambios de 0, 1, 2… 49 %: el corte de 10 cae en 5 y el de 90 en 44. Juntando dos semanas que suben y bajan 50, el cambio es cero."""
+    monkeypatch.setattr(o, "CASOS", 48)
+    total, desde = _tres_parejos_y_uno(range(50))
+    assert o.suele(total, 1, desde + o.SEMANA * 50) == [5, 44]
+    total, desde = _tres_parejos_y_uno([50, -50] * 25)
+    assert o.suele(total, 1, desde + o.SEMANA * 50) == [-50, 50] and o.suele(total, 2, desde + o.SEMANA * 50) == [0, 0]
+
+
+def test_lo_que_se_mira_no_fija_su_propia_vara_y_con_pocos_casos_no_se_dice(monkeypatch):
+    monkeypatch.setattr(o, "CASOS", 10)
+    total, desde = _tres_parejos_y_uno([0] * 10 + [900] * 30)
+    assert o.suele(total, 1, desde + o.SEMANA * 10) == [0, 0]
+    assert o.suele(total, 1, desde + o.SEMANA * 9) is None, "nueve casos no dicen qué es lo corriente"
+    assert o.suele({**total, desde + o.SEMANA * 3: None}, 1, desde + o.SEMANA * 10) is None, "una semana sin dato no es un caso"
+
+
+def test_cada_alimento_dice_su_vara_de_una_y_de_cuatro_semanas(monkeypatch):
+    """La de cuatro termina antes de las cuatro semanas que se muestran."""
+    pedidas = []
+    monkeypatch.setattr(o, "CALMA", date(2100, 1, 4))
+    monkeypatch.setattr(o, "suele", lambda total, juntas, antes_de: pedidas.append((juntas, antes_de)) or [-1, 1])
+    lugares, total = _historia(d15=(1, 1), d1501=(1, 1))
+    assert o.arma("papa", lugares, total)["suele"] == {"4": [-1, 1], "1": [-1, 1]}
+    assert pedidas == [(4, max(total) - o.SEMANA * 3), (1, max(total))]
+
+
+@pytest.mark.parametrize(("ultima", "de_cuatro", "de_una"), [
+    (date(2026, 6, 29), date(2026, 6, 8), date(2026, 6, 29)), (date(2026, 7, 6), date(2026, 6, 15), date(2026, 6, 29)), (date(2026, 12, 21), date(2026, 6, 29), date(2026, 6, 29))])
+def test_los_meses_de_la_emergencia_no_estiran_la_vara(monkeypatch, ultima, de_cuatro, de_una):
+    """La última semana que cuenta es la que termina el domingo 28 de junio de 2026."""
+    pedidas = {}
+    monkeypatch.setattr(o, "suele", lambda total, juntas, antes_de: pedidas.update({juntas: antes_de}))
+    de = {c: {ultima - o.SEMANA * n: 1.0 for n in range(300)} for c in ("15", "1501")}
+    o.arma("papa", de, {ultima - o.SEMANA * n: 1.0 for n in range(300)})
+    assert pedidas == {4: de_cuatro, 1: de_una}

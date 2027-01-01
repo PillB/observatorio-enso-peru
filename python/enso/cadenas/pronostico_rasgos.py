@@ -177,7 +177,8 @@ def filas(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa] = ()) -
     epoca = np.stack([_epocas(h, s, p.horizontes) for h, s in zip(historias.values(), escala)])
     x = np.concatenate([np.broadcast_to(x[:, :, None, :], (*epoca.shape, x.shape[-1])), epoca[..., None]], -1)
     z = np.stack([_objetivo(h, b, s, p.horizontes) for h, b, s in zip(historias.values(), base, escala)])
-    return Filas(list(historias), [*nombres, "mercado-1", "mercado-8", "epoca"], x, z, base, escala)
+    # El nivel del índice cambia cada año al empalmarlo. Nada de aquí depende de él, salvo la última cifra de la cuenta: redondeada, un árbol no cambia de rama.
+    return Filas(list(historias), [*nombres, "mercado-1", "mercado-8", "epoca"], np.round(x, 9), np.round(z, 9), base, escala)
 
 
 def aprende(f: Filas, h: int) -> Aprende:

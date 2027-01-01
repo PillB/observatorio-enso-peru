@@ -1,0 +1,120 @@
+{
+ "precio-mayor": {
+  "modelo": "ultimo-dia+corrige",
+  "clase": "simple",
+  "firma": null,
+  "desde": "2022-01-03",
+  "hasta": "2023-12-25",
+  "rangos": {
+   "juntos": {
+    "en50": 47.2,
+    "en80": 76.3,
+    "en90": 87.2
+   },
+   "cada": {
+    "papa": 74.8,
+    "limon": 71.6,
+    "cebolla": 75.0,
+    "zanahoria": 76.2,
+    "tomate": 83.9
+   },
+   "cumple": true
+  },
+  "acierto": {
+   "papa": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 74.8
+   },
+   "limon": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 71.6
+   },
+   "cebolla": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 75.0
+   },
+   "zanahoria": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 76.2
+   },
+   "tomate": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 83.9
+   }
+  }
+ },
+ "ingreso": {
+  "modelo": "arima",
+  "clase": "simple",
+  "firma": null,
+  "desde": "2022-01-03",
+  "hasta": "2023-12-25",
+  "rangos": {
+   "juntos": {
+    "en50": 50.8,
+    "en80": 80.1,
+    "en90": 88.6
+   },
+   "cada": {
+    "papa": 81.2,
+    "limon": 73.3,
+    "cebolla": 79.6,
+    "zanahoria": 87.0,
+    "tomate": 79.6
+   },
+   "cumple": true
+  },
+  "acierto": {
+   "papa": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 81.2
+   },
+   "limon": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 73.3
+   },
+   "cebolla": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 79.6
+   },
+   "zanahoria": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 87.0
+   },
+   "tomate": {
+    "origenes": 104,
+    "mejora": 0,
+    "li95": 0,
+    "ls95": 0,
+    "cobertura80": 79.6
+   }
+  }
+ }
+}

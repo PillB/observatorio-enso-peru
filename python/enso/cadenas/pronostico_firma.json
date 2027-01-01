@@ -1,0 +1,91 @@
+{
+ "precio-mayor": {
+  "modelo": "ultimo-dia+corrige",
+  "clase": "simple",
+  "codigo": "1315b6f0",
+  "firma": "Validación, 1 de enero de 2027",
+  "desde": "2024-01-22",
+  "hasta": "2026-11-30",
+  "rangos": {
+   "juntos": {
+    "en50": 51.3,
+    "en80": 81.3,
+    "en90": 90.6
+   },
+   "cada": {
+    "papa": 76.5,
+    "limon": 85.3,
+    "cebolla": 83.7,
+    "zanahoria": 81.8,
+    "tomate": 79.0
+   },
+   "cumple": true
+  },
+  "origenes": 150,
+  "vence": "2027-01-25",
+  "crisis": {
+   "episodios": 5,
+   "cobertura80": 74.1
+  },
+  "finDeAnio": {
+   "cobertura80": 83.1
+  },
+  "dibuja": [
+   50,
+   80,
+   90
+  ],
+  "ahora": {
+   "papa": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 10,
+    "cobertura80": 20.0
+   },
+   "limon": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 10,
+    "cobertura80": 80.0
+   },
+   "cebolla": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 10,
+    "cobertura80": 70.0
+   },
+   "zanahoria": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 10,
+    "cobertura80": 30.0
+   },
+   "tomate": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 10,
+    "cobertura80": 100.0
+   },
+   "juntos": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 50,
+    "cobertura80": 60.0
+   }
+  },
+  "firmados": [
+   "cebolla",
+   "zanahoria",
+   "tomate"
+  ],
+  "sinFirma": {
+   "papa": "Su precio se movió en las últimas cuatro semanas más que en cualquier otro momento desde 2022; el rango no se probó en algo así.",
+   "limon": "El precio del 30 de diciembre ya se salió de la banda de 90 %."
+  }
+ },
+ "ingreso": {
+  "modelo": "arima",
+  "clase": "simple",
+  "rechazo": "su rango salió demasiado ancho: el de 80 % contuvo 87,3 de cada 100 en el examen, y se piden de 75 a 85"
+ }
+}

@@ -16,12 +16,22 @@ const puesto = ({ id }) => (ORDEN.includes(id) ? ORDEN.indexOf(id) : ORDEN.lengt
 /** Los de la lista en su orden y, después, los creados a mano por su nombre. */
 export const enSuOrden = (lista) => [...lista].sort((a, b) => puesto(a) - puesto(b) || a.nombre.localeCompare(b.nombre, 'es'));
 
+const RELOJ = 5 * 60e3; // la misma medida del servidor (tablero-registros.js): hasta 5 minutos antes es una corrección, no un valor pasado
+/** Un valor guardado pocos minutos antes del más nuevo lo reemplaza: el corregido no vuelve a salir cuando llega otro. */
+function corrige(porHora, corte) {
+  const nuevos = [...porHora.keys()].filter((k) => k > corte);
+  if (nuevos.every((k) => Date.parse(k) - Date.parse(corte) <= RELOJ)) nuevos.forEach((k) => porHora.delete(k));
+}
 /**
  * Los valores de un indicador en orden, uno por hora, a partir de su registro vigente y sus revisiones. Guardar otra vez a la misma hora reemplaza el valor, y
- * sin número lo quita. Los posteriores al vigente no cuentan: alguien los corrigió con una hora de unos minutos antes. La usan el servidor y la consola.
+ * sin número lo quita. La usan el servidor y la consola.
  */
 export function valoresDe(vigente, revisiones) {
-  const porHora = new Map([vigente, ...revisiones].sort((a, b) => a.rev - b.rev).map((r) => [r.corte, r]));
+  const porHora = new Map();
+  for (const r of [...new Map([vigente, ...revisiones].map((x) => [x.rev, x])).values()].sort((a, b) => a.rev - b.rev)) {
+    corrige(porHora, r.corte);
+    porHora.set(r.corte, r);
+  }
   return [...porHora.values()].filter((r) => r.valor !== null && r.corte <= vigente.corte).sort((a, b) => (a.corte < b.corte ? -1 : 1))
     .map(({ corte, valor, comentario }) => ({ corte, valor, comentario }));
 }

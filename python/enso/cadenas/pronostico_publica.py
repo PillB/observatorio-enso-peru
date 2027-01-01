@@ -1,7 +1,7 @@
 """El pronóstico de esta semana, en la forma que dibuja la pantalla (``pronosticos`` de ``tablero-cadenas/1``).
 
 Aquí no se elige ni se pone nota a nada. Qué regla va en cada grupo y cuánto acertó salen de ``pronostico_acierto.json``, que escribe la prueba
-(``pronostico_prueba.py``) y firma la validación. Sin firma, el pronóstico sale con ``publicable: false`` y su motivo.
+(``pronostico_prueba.py``); la firma y las cifras del examen, de ``pronostico_firma.json``, que escribe la validación. Sin firma, el pronóstico sale con ``publicable: false`` y su motivo.
 
 Uso, desde ``python/``, con el lunes en que se hace el pronóstico::
 
@@ -14,7 +14,6 @@ import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 
@@ -22,9 +21,10 @@ from . import pronostico_banco as banco
 from .documento import ALIMENTOS
 from .pronostico_bases import BASES, Modelo, Pregunta
 from .pronostico_clasicos import CLASICOS
+from .pronostico_firma import FIRMA, con_firma
 from .pronostico_notas import CON_NOTA, NIVELES
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lee
-from .pronostico_rango import con_ancho
+from .pronostico_rango import CAMBIOS, FRENO, lo_que_se_mueve, que_corrige
 
 ARCHIVOS = {"precio-mayor": "siea-precio-lima.csv.gz", "ingreso": "siea-ingreso.csv.gz"}
 #: Cómo se llama cada grupo en la pantalla, y con cuántos decimales va.
@@ -34,6 +34,8 @@ ACIERTO = Path(__file__).with_name("pronostico_acierto.json")
 CORTES = (5, 10)
 MODELOS: dict[str, Modelo] = {**BASES, **CLASICOS}
 SIN_FIRMA = "todavía no lo revisa quien valida"
+NO_CUMPLE = "no cumplió los rangos pedidos: el de 80 % contuvo {} de cada 100 en la prueba"
+SE_MUEVE = "su precio cambió {:.0f} % por semana en el último mes, y con movimientos así nuestro rango de 80 % contuvo 66 de cada 100"
 
 
 def pregunta(grupo: str) -> Pregunta:
@@ -65,24 +67,38 @@ def _semana(origen: date, horizonte: int, q: np.ndarray, base: float, decimales:
     return {"fecha": fecha.isoformat(), **bandas, "base": round(base, decimales)}
 
 
-def _uno(grupo: str, k: int, alimento: str, q: np.ndarray, base: float, origen: date, prueba: dict) -> dict:
+def _motivo(prueba: dict, alimento: str, cambio: float, veces: float) -> str:
+    """Por qué no se publica, o vacío. Sin cumplir con sus rangos no hay firma que valga, y con firma tampoco va un alimento que se mueve más de lo probado."""
+    if not prueba["rangos"]["cumple"]:
+        return NO_CUMPLE.format(f"{prueba['rangos']['juntos']['en80']:g}".replace(".", ","))
+    if not prueba["firma"]:
+        return prueba.get("rechazo", SIN_FIRMA)
+    return prueba["sinFirma"].get(alimento) or (SE_MUEVE.format(cambio) if veces > FRENO else "")
+
+
+def firma_de(prueba: dict, alimento: str, cambio: float, veces: float) -> dict:
+    motivo = _motivo(prueba, alimento, cambio, veces)
+    return {"publicable": False, "motivo": motivo} if motivo else {"publicable": True, "firma": prueba["firma"], "rangos": prueba["dibuja"]}
+
+
+def _uno(grupo: str, k: int, alimento: str, c: banco.Corrida, base: float, prueba: dict) -> dict:
+    origen, q, (cambio, veces) = c.origenes[-1], c.cuantiles[0, -1], lo_que_se_mueve(c)
     nodo, decimales = NODO[grupo]
-    firma: Optional[str] = prueba.get("firma")
     semanas = [_semana(origen, h, q[k, n], base, decimales) for n, h in enumerate(pregunta(grupo).horizontes)]
     if grupo == "precio-mayor":
         semanas = [{**s, "pasa": pasa(q[k, n], base)} for n, s in enumerate(semanas)]
     return {"nodo": f"{nodo}-{alimento}", "corte": (origen - timedelta(days=1)).isoformat(), "modelo": prueba["modelo"], "clase": prueba["clase"], "semanas": semanas,
-            "acierto": prueba["acierto"][alimento], "publicable": bool(firma), **({"firma": firma} if firma else {"motivo": SIN_FIRMA})}
+            "acierto": prueba["acierto"][alimento], **firma_de(prueba, alimento, cambio[k], veces[k])}
 
 
 def pronostica(t: Tabla, grupo: str, origen: date, prueba: dict, procesos: int = 1) -> list[dict]:
-    """Repite el modelo en todos los lunes de antes: sus errores dan el ancho del de hoy."""
-    p, modelo = pregunta(grupo), prueba["modelo"].removesuffix("+ancho")
-    c = banco.repite(t, {modelo: MODELOS[modelo]}, banco.origenes(hasta=origen), p, procesos)
+    """Repite el modelo en los lunes de antes: los últimos dicen cuánto se mueve cada alimento y, si su rango se corrige solo, los de siempre dan el ancho de hoy."""
+    p, modelo, corrige = pregunta(grupo), prueba["modelo"].removesuffix(banco.CORRIGE), prueba["modelo"].endswith(banco.CORRIGE)
+    c = banco.repite(t, {modelo: MODELOS[modelo]}, banco.origenes(banco.PREVIO if corrige else origen - CAMBIOS * timedelta(weeks=1), origen), p, procesos)
     if [f for f in c.fallas if f.origen == origen]:
         raise DatosNoSirven(f"{grupo}, {origen}: {c.fallas[-1].motivo}")
-    q, vista = con_ancho(c, t).cuantiles[0, -1], t.vista(origen)
-    return [_uno(grupo, k, a, q, base_de(vista, *p.objetivos[k]), origen, prueba) for k, a in enumerate(ALIMENTOS)]
+    c, vista = que_corrige(c, t) if corrige else c, t.vista(origen)
+    return [_uno(grupo, k, a, c, base_de(vista, *p.objetivos[k]), prueba) for k, a in enumerate(ALIMENTOS)]
 
 
 def main(argv: list[str]) -> int:
@@ -90,9 +106,9 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     carpeta, salida, origen = Path(argv[0]), Path(argv[1]), date.fromisoformat(argv[2])
-    acierto = json.loads(ACIERTO.read_text(encoding="utf-8"))
+    acierto, firmas = (json.loads(f.read_text(encoding="utf-8")) for f in (ACIERTO, FIRMA))
     try:
-        listos = [x for g in ARCHIVOS for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, acierto[g], procesos=4)]
+        listos = [x for g in ARCHIVOS for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, con_firma(acierto[g], firmas.get(g), origen), procesos=4)]
     except DatosNoSirven as exc:
         print(f"::error::No hay pronóstico de esta semana. {exc}")
         return 1

@@ -1,7 +1,7 @@
 """El precio y el ingreso semanal de cada alimento en Lima, con una sola definición para todos: pronósticos, efectos y pantalla.
 
-**Precio** (``precio-mayor.<alimento>``): la media de los días con precio, de lunes a sábado. La serie de cada día ya viene con las variedades y sus pesos
-fijos: el promedio simple de las variedades no sirve, porque en la papa pone en el mismo plato la amarilla, 6 % de las toneladas, y la blanca, 67 %.
+**Precio** (``precio-mayor.<alimento>``): la media de los días con precio, de lunes a sábado. La serie de cada día ya junta las variedades por
+las toneladas del año anterior: el promedio simple de las variedades no sirve, porque en la papa pone en el mismo plato la amarilla, 6 % de las toneladas, y la blanca, 67 %.
 
 **Ingreso** (``ingreso.<alimento>``): las toneladas de la semana. Si todavía no informaron todos los días, se completa con lo que esos días suelen pesar en
 la semana, que no es parejo: el lunes entra 38 % de la cebolla y 6 % de la papa.
@@ -62,13 +62,14 @@ def ingreso(cubo: np.ndarray, entero: Optional[np.ndarray] = None) -> np.ndarray
 
 
 class Regla(NamedTuple):
-    """Cómo se junta una semana y si el nombre de la serie dice que es un ingreso o un precio."""
+    """Cómo se junta una semana, cómo se dice y cuál es su último día con dato (lunes es 0)."""
 
     junta: Junta
     por: str
+    cierra: int = 6
 
 
-REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado"), "ingreso": Regla(ingreso, "toneladas de la semana"),
+REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado", cierra=5), "ingreso": Regla(ingreso, "toneladas de la semana"),
           "origen": Regla(ingreso, "toneladas de la semana")}
 _COMUN = Regla(media, "media de los días con dato")
 

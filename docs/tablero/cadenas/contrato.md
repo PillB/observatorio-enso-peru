@@ -16,8 +16,9 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 
 | Lista | Qué es |
 |---|---|
-| `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad |
-| `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por» |
+| `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence. Un precio trae además `reciente`: lo que costó el último día, cuatro semanas antes y de qué variedad. `usuales` es lo usual de cada una de las últimas 26 semanas; `sueltos`, los días que siguen a la última semana entera, cada uno contra ese mismo día de las cinco anteriores |
+| `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por». `suele` es cuánto se aparta ese alimento de lo usual 8 de cada 10 veces, en %, juntando una y cuatro semanas: dentro de ahí no es noticia. Se mide hasta el 28 de junio de 2026: con la emergencia adentro la vara se estira |
+| `caminos` | Qué parte de lo usual de cada alimento tiene hoy una vía nacional cortada en su camino a Lima, dónde, desde cuándo y si hay otro camino. Es una cuenta: dice «tiene una vía cortada», nunca «dejó de llegar» |
 | `enlaces` | Qué se sabe del vínculo entre dos nodos, con su signo, su tamaño con rangos de 80 y 95 %, cuánto tarda y sus pruebas |
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
@@ -48,15 +49,16 @@ que falta no se dibuja.
 | Regla | Qué detiene |
 |---|---|
 | K1 | Otro esquema, una lista que falta, o un documento que no dice si sus cifras son de ejemplo |
-| K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a los datos, o un último precio que no dice de qué variedad es |
+| K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a cuando se hizo el documento, un último precio que no dice de qué variedad es, o un día suelto sin con qué compararse |
 | K3 | Un vínculo que dice más de lo que probó, o une algo que no está |
 | K4 | Rangos en desorden, un efecto que no se distingue de cero, o un signo que su cifra contradice |
 | K5 | Una frase de causa sobre algo que solo va junto, una que no dice que solo va junto, o un estudio que no se dice |
 | K6 | Aportes que no suman el cambio, o de una causa no probada hacia ese mismo nodo |
-| K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página. Y uno que calla el precio que se vio después |
+| K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página. Y uno que calla lo que se vio después, o que se da por publicable cuando eso ya lo desmintió |
 | K8 | Un «qué pasaría» de un vínculo no probado ni publicado, que no dice de cuál de los dos sale, o con valores que nunca se vieron |
 | K9 | «Se potencian» si el extra no se distingue de cero en unidades **y** en porcentaje, con menos de 8 episodios, sin las pruebas o sin firma. Y también callarlo sin decir por qué cuando el rango lo distingue |
-| K10 | Lugares que no suman lo que llegó, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
+| K10 | Lugares que no suman lo que llegó, más de 10 % sin lugar, una provincia sin su departamento, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
+| K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, un mismo cierre contado varias veces, o un corte colgado de «otros», que junta caminos distintos |
 
 ## Cuándo se publica un pronóstico
 
@@ -67,6 +69,14 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 |---|---|
 | `modelo` | En el examen de todos los alimentos juntos: 104 fechas o más (dos años enteros), 5 % menos de error que la referencia simple elegida de antemano, con un rango de 95 % que deja fuera el cero; menos error que **cada** referencia simple, por su nombre (`ultimo`, `ultimo-dia`, `estacional`, `ets`, `arima`, `promedio-4`) y, si mira otros indicadores, que él mismo sin ellos (`sin-otros`); una banda de 80 % que contiene de 75 a 85 de cada 100 valores; y no estar frenado por la emergencia de ahora (25 % más de error, o seguro que más). En ese alimento: menos error, y de 70 a 90. En semanas de crisis: 65 o más |
 | `simple` | Repetir el último precio, u otra regla de una línea. No promete mejora: pide que su margen sea cierto. Va cuando ningún modelo le gana |
+
+**A los dos se les pide además:**
+
+* **Fin de año** (lunes del 29 de noviembre al 23 de enero): que el rango de 80 % contenga 70 o más en esas semanas. Es una época que se conoce de antemano, y la pantalla dice «8 de cada 10».
+  Con esta regla el pronóstico simple de toneladas espera hasta el 25 de enero: en esas semanas contiene 64.
+* **Cómo le va ahora** (`acierto.ahora`), de ese alimento y con cuántos casos. No decide: se dice al lado. Un margen cierto en dos años puede estar fallando este mes.
+* **Qué rangos se dibujan** (`rangos`): de 50, 80 y 90 %, los que pasaron. El de 80 va siempre.
+* **Una firma con fecha de término** (`pronostico_firma.json`). La escribe quien valida, para una regla concreta; vencida o de otra regla, no vale.
 
 **Por qué dos años.** Con 26 fechas, una banda perfecta de 80 % cae entre 75 y 85 solo 54 de cada 100 veces; con 156, 89 (cuenta binomial, con semanas independientes). Un examen corto rechaza lo bueno y deja pasar lo malo.
 
@@ -84,6 +94,9 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
   el limón sutil en bolsa, la cebolla roja. Las dos cifras no coinciden, y el documento trae las dos (`valor` e `indice`).
 * `paso` compara el precio de un día con el rango del promedio de su semana. Un salto que se deshace en dos días saldrá «fuera» aunque la semana termine dentro; se prefiere avisar.
 * El calor de las noches en los valles de Lima es una estimación: la malla del SENAMHI termina en 2025. En un año caliente se queda corta ([`calor.py`](../../../python/enso/cadenas/calor.py)).
+* Una vía cortada en el camino no es un camión detenido: puede haber pase por horas, otra vía local o carga que salió antes. `caminos` dice dónde mirar hoy y no cuánto va a faltar.
+* Los puntos dañados de una misma vía a 50 km o menos uno de otro son **un** cierre (`km`, `hasta`, `puntos`). «11 cortes» por 11 puntos entre Atico y Ocoña lo haría ver once veces peor.
+* `desvio: abierto` quiere decir que hay otra ruta **sin cortes en el reporte**. Nadie comprobó que se pueda pasar: la pantalla lo dice así.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
 ### Decision red team

@@ -1,0 +1,261 @@
+// «¿De dónde dejó de llegar?», sin navegador: node --test python/tests/js/tablero-cadenas-origen.test.mjs
+// Las cifras están escritas a mano y son inventadas. Lo esperado se sacó con lápiz, no corriendo el código.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { echados, bajando }, { pasos }, dice, vistas, { tiempo }, { prepara }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla'].map(de));
+
+const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
+const SEMANAS = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], DOMINGO = SEMANAS[5];
+/** Lima suele mandar 10 y se seca; Junín suele mandar 5 y sube. En las cuatro últimas: Lima 23 de 40, Junín 27 de 20, y 1 sin lugar. Entraron 51 de 60. */
+const origen = (cambia = () => {}) => {
+  const o = { nodo: 'abasto-papa', semanas: SEMANAS, sinLugar: [0, 0, 0, 0, 0, 1],
+    departamentos: [lugar('15', 'Lima', -12, [10, 10, 10, 10, 2, 1], [10, 10, 10, 10, 10, 10]), lugar('12', 'Junín', -11.5, [5, 5, 5, 5, 8, 9], [5, 5, 5, 5, 5, 5])],
+    provincias: [lugar('1505', 'Cañete', -13, [3, 3, 3, 3, 1, 0], [3, 3, 3, 3, 3, 3]), lugar('1502', 'Barranca', -10.7, [6, 6, 6, 6, 1, 1], [6, 6, 6, 6, 6, 6])] };
+  cambia(o);
+  return o;
+};
+const total = (o) => o.semanas.map((_, i) => o.departamentos.reduce((s, d) => s + d.serie[i], o.sinLugar[i]));
+const nodo = (id, nombre, serie, mas = {}) => ({ id, nombre, serie, hoy: { valor: serie.at(-1)[1], fecha: serie.at(-1)[0] }, normal: null, fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, ...mas });
+const PRECIO = nodo('precio-papa', 'Papa, precio', [['2025-12-07', 2], ...SEMANAS.map((f, i) => [f, 3 + i / 100])], { normal: { valor: 1 }, reciente: { fecha: '2026-12-30', valor: 7.25, variedad: 'Papa blanca', indice: 3.1, antes: { fecha: '2026-12-02', valor: 2.65 } } });
+const pronostico = (publicable) => ({ nodo: 'precio-papa', corte: '2026-12-27', clase: 'simple', publicable, motivo: publicable ? undefined : 'lo del 2026-12-30 se salió', acierto: { cobertura80: 80 }, semanas: [{ fecha: '2027-01-03', p10: 2, p25: 2.5, p50: 3, p75: 3.5, p90: 4, base: 3 }] });
+const doc = (o, publicable = true) => ({ nodos: [nodo('abasto-papa', 'Papa que llega a Lima', SEMANAS.map((f, i) => [f, total(o)[i]])), PRECIO], origenes: [o], pronosticos: [pronostico(publicable)],
+  enlaces: [{ id: 'x', de: 'precio-papa', a: 'abasto-papa', evidencia: 'efecto' }] });
+const de4 = (o, abre) => corte(o, tomas(o, abre), 5, 4);
+
+// --- La cuenta ------------------------------------------------------------------------------------------------------------
+
+test('cuatro semanas se suman lugar por lugar, y lo que falta en uno no se tapa con lo que sobra en otro', () => {
+  const c = de4(origen()), [junin, lima] = c.tomas;
+  assert.deepEqual([junin.nombre, junin.hay, junin.usual, junin.falta, junin.demas], ['Junín', 27, 20, 0, 7]);
+  assert.deepEqual([lima.nombre, lima.hay, lima.usual, lima.falta, lima.demas], ['Lima', 23, 40, 17, 0]);
+  assert.deepEqual([c.hay, c.usual, c.faltaron, Math.round(c.cambio)], [51, 60, 17, -15]);
+  assert.deepEqual([c.bajaron.map((d) => d.lugar), c.subieron.map((d) => d.lugar)], [['15'], ['12']]);
+});
+
+test('una semana sin dato deja el total sin saber: ni cero ni una suma corta', () => {
+  const c = de4(origen((o) => { for (const d of [...o.departamentos, ...o.provincias]) d.serie[4] = null; o.sinLugar[4] = null; }));
+  assert.deepEqual([c.hay, c.cambio, caso(c)], [null, null, 'sin-dato']);
+  assert.match(dice.respuesta(c, DOMINGO).join(' '), /No se sabe/);
+  assert.match(String(vistas.filas(c, '')), /s\/d/);
+  assert.doesNotMatch(String(vistas.filas(c, '')), /cad-hay">0</);
+});
+
+test('abierto o cerrado, las tomas suman lo que entró, semana por semana', () => {
+  for (const abre of ['', '15', '12']) for (let i = 0; i < 6; i += 1) {
+    const o = origen(), c = corte(o, tomas(o, abre), i, 1);
+    assert.equal(c.tomas.reduce((s, x) => s + x.hay, 0), total(o)[i], `con «${abre}» abierto, semana ${i}`);
+  }
+});
+
+test('las tomas van de norte a sur y no cambian de sitio; abierta, Lima muestra sus provincias y lo que la fuente no asignó a ninguna', () => {
+  const o = origen();
+  assert.deepEqual(tomas(o).map((x) => x.nombre), ['Junín', 'Lima', 'Origen no dicho']);
+  const suyas = tomas(o, '15').filter((x) => x.depto === '15');
+  assert.deepEqual(suyas.map((x) => [x.nombre, x.serie[0], x.usual[0]]), [['Barranca', 6, 6], ['Cañete', 3, 3], ['Lima', 1, 1]]);
+});
+
+test('con más departamentos de los que caben, los chicos van en «Otros», con sus nombres', () => {
+  const o = origen((x) => { for (let k = 0; k < 8; k += 1) x.departamentos.push(lugar(`2${k}`, `D${k}`, -k, Array(6).fill(4 - k / 4), Array(6).fill(4 - k / 4))); });
+  const l = tomas(o), otros = l.at(-1);
+  assert.equal(l.length, 9);
+  assert.deepEqual([otros.nombre, otros.son], ['Otros', ['D6', 'D7']]);
+  assert.equal(otros.serie[0], 2.5 + 2.25);
+});
+
+test('una racha cuenta semanas por debajo de la mitad; la mitad justa no entra', () => {
+  const z = origen().departamentos[0];
+  assert.equal(racha(z, 5), 2);
+  assert.equal(racha({ ...z, serie: [10, 10, 10, 4, 5, 1] }, 5), 1);
+  assert.equal(racha({ ...z, serie: [10, 10, 10, 4, null, 1] }, 5), 1);
+});
+
+test('qué pasó: 5 % es casi lo usual, y un cambio de origen pide que falte la décima parte', () => {
+  const c = (cambio, faltaron, suele = [-5, 5]) => caso({ cambio, faltaron, usual: 100, suele });
+  assert.deepEqual([c(-5, 0), c(-5.1, 20), c(5, 10), c(5.1, 0), c(-4, 10.1), c(null, 0)], ['igual', 'falta', 'igual', 'sobra', 'otro-origen', 'sin-dato']);
+  // La cebolla se mueve de −9 a 10 % casi siempre: −5,1 no es que falte. Y a una que solo suele subir no se le dice que faltó por llegar lo usual.
+  assert.deepEqual([c(-5.1, 0, [-9, 10]), c(-9.1, 0, [-9, 10]), c(9.9, 0, [-9, 10]), c(-2, 0, [3, 14]), c(-5.1, 0, [3, 14])], ['igual', 'falta', 'igual', 'igual', 'falta']);
+});
+
+// --- Los tubos ------------------------------------------------------------------------------------------------------------
+
+const puntos = (d) => d.replace(/[MZ]/g, '').split('L').map((p) => p.trim().split(' ').map(Number));
+/** Entre qué alturas (o anchos) abre una franja al empezar y al terminar. */
+const extremos = (d, eje) => { const l = puntos(d), n = l.length / 2, par = (a, b) => [l[a][eje], l[b][eje]].sort((x, y) => x - y); return [par(0, 2 * n - 1), par(n - 1, n)]; };
+const MEDIDAS = { ancho: 300, alto: 200, k: 1 };
+
+test('un tubo mide lo usual, está lleno hasta lo que mandó y lo vacío queda arriba', () => {
+  const c = de4(origen()), d = echados(c, { ...MEDIDAS, en: [40, 100, 180], boca: 150 }), lima = d.tomas[1];
+  assert.deepEqual(extremos(lima.vidrio, 1)[0], [80, 120]);
+  assert.deepEqual(extremos(lima.lleno, 1)[0], [97, 120]);
+  assert.equal(lima.demas, '');
+  const junin = d.tomas[0];
+  assert.deepEqual([extremos(junin.vidrio, 1)[0], extremos(junin.lleno, 1)[0], extremos(junin.demas, 1)[0]], [[26.5, 53.5], [33.5, 53.5], [26.5, 33.5]]);
+});
+
+test('en la boca los tubos quedan pegados, sin encimarse ni dejar huecos, y el tronco mide el total', () => {
+  const c = de4(origen()), d = echados(c, { ...MEDIDAS, en: [40, 100, 180], boca: 150 }), llegan = d.tomas.map((x) => extremos(x.vidrio, 1)[1]);
+  for (let i = 1; i < llegan.length; i += 1) assert.ok(Math.abs(llegan[i][0] - llegan[i - 1][1]) < 0.11, `${llegan[i - 1]} y ${llegan[i]}`);
+  assert.deepEqual(extremos(d.tronco.vidrio, 1)[0].reduce((a, b) => b - a), 60);
+  assert.deepEqual(extremos(d.tronco.lleno, 1)[0].reduce((a, b) => b - a), 51);
+  assert.equal(d.entra['tronco-alto'], 51);
+});
+
+test('si arriba del tronco hay un texto, el tronco baja lo justo para no taparlo', () => {
+  const c = de4(origen()), arriba = (libre) => extremos(echados(c, { ...MEDIDAS, en: [40, 100, 180], boca: 150, libre }).tomas[0].vidrio, 1)[1][0];
+  assert.equal(arriba(0), 100 - 68 / 2);
+  assert.equal(arriba(110), 110);
+});
+
+test('en un teléfono la primera fila baja por fuera y ninguna cruza a otra', () => {
+  const c = de4(origen()), d = bajando(c, { ancho: 120, alto: 240, en: [20, 80, 140], k: 1, baja: 30 }), x = d.tomas.map((t) => extremos(t.vidrio, 0)[1]);
+  assert.equal(x[0][1], 119);
+  for (let i = 1; i < x.length; i += 1) assert.ok(Math.abs(x[i][1] - x[i - 1][0]) < 0.11, `${x[i - 1]} y ${x[i]}`);
+  assert.deepEqual(extremos(d.tomas[1].lleno, 1)[0], [77, 100]);
+});
+
+test('entre dos semanas se mueve el dibujo y no salta a otro lugar', () => {
+  const o = origen(), l = tomas(o), a = corte(o, l, 4, 4), b = corte(o, l, 5, 4), m = entre(a, b, 0.5);
+  assert.deepEqual([a.tomas[1].hay, b.tomas[1].hay, m.tomas[1].hay], [32, 23, 27.5]);
+  assert.equal(m.hay, (55 + 51) / 2);
+});
+
+// --- Las palabras ---------------------------------------------------------------------------------------------------------
+
+const todo = (c, fecha = DOMINGO) => dice.respuesta(c, fecha).join(' ');
+test('la respuesta nombra el lugar y cierra la cuenta en toneladas: lo que faltó, lo que bajó uno y lo que pusieron otros', () => {
+  const texto = todo(de4(origen())); // Lima −17, Junín +7, sin lugar +1: faltan 9 de 60
+  for (const parte of ['De los valles de la región Lima', 'mandaron 23\u00a0t y suelen mandar 40\u00a0t', 'Faltaron 9\u00a0t. Solo la región Lima mandó 17\u00a0t menos; Junín puso 7\u00a0t de más.']) assert.ok(texto.includes(parte), `falta «${parte}» en: ${texto}`);
+  assert.doesNotMatch(texto, /de cada 10/); // 17 es más que 9: como parte de «lo que faltó» no se puede leer
+});
+
+test('si ninguno explica la mitad de lo que bajó, el titular no nombra a uno', () => {
+  const con = (ica) => de4(origen((o) => { o.departamentos.push(lugar('11', 'Ica', -14, [9, 9, 9, 9, 9, 9 - ica[0]], [9, 9, 9, 9, 9, 9]), lugar('04', 'Arequipa', -16, [9, 9, 9, 9, 9, 9 - ica[1]], [9, 9, 9, 9, 9, 9])); }));
+  assert.match(todo(con([9, 8])), /^De los valles de la región Lima/); // 17 de 34: la mitad justa todavía es de uno
+  const varios = con([9, 9]);
+  assert.match(todo(varios), /^De varios lugares la región Lima, Ica y Arequipa mandaron 35\u00a0t menos/);
+  assert.doesNotMatch(todo(varios), /Solo/);
+  const cuatro = de4(origen((o) => { for (const k of [1, 2, 3]) o.departamentos.push(lugar(`0${k}`, `D${k}`, -k, [9, 9, 9, 9, 9, k], [9, 9, 9, 9, 9, 9])); }));
+  assert.match(todo(cuatro), /^De varios lugares la región Lima, D1 y otros 2 mandaron 38\u00a0t menos/); // 17, 8, 7 y 6
+});
+
+test('si llegó más de lo usual no se busca a quién le faltó', () => {
+  const c = de4(origen((o) => { o.departamentos[1].serie = [5, 5, 20, 20, 20, 20]; }));
+  assert.equal(caso(c), 'sobra');
+  assert.match(todo(c), /^No faltó llegó 73\u00a0% más/);
+});
+
+test('una sola semana con feriado avisa; cuatro, o una sin feriado, no', () => {
+  const o = origen(), una = corte(o, tomas(o), 5, 1);
+  assert.match(todo(una, '2026-12-27'), /semana de Navidad/);
+  assert.match(todo(una, '2027-01-03'), /semana de Año Nuevo/);
+  assert.match(todo(una, '2026-12-31'), /semana de Navidad/); // del 25 al 31
+  for (const fecha of ['2026-12-20', '2027-01-10']) assert.doesNotMatch(todo(una, fecha), /feriado/);
+  assert.doesNotMatch(todo(de4(o), '2026-12-27'), /feriado/);
+});
+
+const segunda = (o, precio = PRECIO, i = 5) => dice.segunda(corte(o, tomas(o), i, 4), precio, SEMANAS[i], i === 5);
+test('el segundo renglón pone lo que llega al lado de lo que cuesta, con una sola vara', () => {
+  assert.equal(segunda(origen()), 'Llega 15\u00a0% menos y cuesta 3,0 veces lo usual en esta época.'); // 3,05 sobre 1
+  assert.equal(segunda(origen(), { ...PRECIO, usuales: SEMANAS.map((f) => [f, 2]) }, 4), 'Llegó 8\u00a0% menos y costaba 52\u00a0% más que lo usual en esta época.'); // 55 de 60; 3,04 sobre 2
+  assert.equal(segunda(origen(), { ...PRECIO, usuales: [[DOMINGO, null]], normal: null, serie: [['2025-12-28', 6.1], ...PRECIO.serie.slice(1)] }), 'Llega 15\u00a0% menos que lo usual en esta época y cuesta 50\u00a0% menos que lo de un año antes.');
+  assert.equal(segunda(origen(), { ...PRECIO, usuales: [], normal: null }), 'Llega 15\u00a0% menos que lo usual en esta época.');
+});
+
+test('si el precio saltó después de la última semana, el segundo renglón es del último día y no de una semana vieja', () => {
+  const saltado = { ...PRECIO, reciente: { ...PRECIO.reciente, indice: 6 } };
+  assert.equal(segunda(origen(), saltado), 'Llega 15\u00a0% menos que lo usual en esta época y el 30 dic el kilo costaba 2,7 veces lo de cuatro semanas antes.'); // 7,25 sobre 2,65
+  assert.match(segunda(origen(), saltado, 4), /^Llegó 8\u00a0% menos/); // mirando otra semana, es de esa semana
+});
+
+test('un salto es de 25 % o más, hacia arriba o hacia abajo, y de un día posterior', () => {
+  const con = (indice, fecha = '2026-12-30') => salto({ ...PRECIO, hoy: { valor: 2, fecha: DOMINGO }, reciente: { ...PRECIO.reciente, indice, fecha } });
+  assert.deepEqual([con(2.5), con(1.5), con(2.49), con(5, DOMINGO)], [25, -25, 0, 0]);
+});
+
+const SUELTOS = [{ fecha: '2026-12-28', valor: 544, desde: 773, hasta: 1358 }, { fecha: '2026-12-29', valor: 130, desde: 98, hasta: 232 }, { fecha: '2026-12-30', valor: 361, desde: 1, hasta: 170 }];
+test('los días sueltos salen todos, también el que no encaja; sin salto, van con la tabla', () => {
+  const a = { precio: { ...PRECIO, reciente: { ...PRECIO.reciente, indice: 6 } }, nodo: { sueltos: SUELTOS } }, sinMarcas = String(vistas.despues(a)).replace(/<[^>]+>/g, ' ');
+  for (const parte of [/lun 28\s+544\u00a0t, menos\s+suele traer de 773 a 1358/, /mar 29\s+130\u00a0t, como siempre/, /mié 30\s+361\u00a0t, más\s+suele traer de 1 a 170/, /estaba en S\/\u00a07,25/]) assert.match(sinMarcas, parte);
+  assert.equal(String(vistas.despues({ ...a, precio: PRECIO })), '');
+  assert.match(String(vistas.sueltos(a.nodo)), /544/);
+  assert.match(String(vistas.despues({ ...a, nodo: {} })), /todavía no están aquí/);
+  assert.match(dice.enDias([{ fecha: '2026-12-31', valor: null, desde: 1, hasta: 2 }]), /jue 31, s\/d, sin con qué comparar/);
+});
+
+const tira = (a, i = 5) => String(tiempo(a.lista[0], a, { i, n: 4, desde: 3, botones: '' }));
+const papa = (precio = {}, p = true) => { const o = origen(), d = doc(o, p); Object.assign(d.nodos[1], precio); return prepara(d, o); };
+test('el índice de precios no se escribe en soles: nadie lo pagó', () => {
+  const a = papa(), junto = String(vistas.llegada(de4(a.origen), a.precio, SEMANAS[5])) + tira(a);
+  assert.match(junto, /S\/\u00a07,25/);
+  assert.doesNotMatch(junto, /3,05/);
+  assert.match(junto, /3,0 veces lo usual/); // 3,05 sobre 1, con un decimal como lo escribe la página
+  assert.match(dice.comparado(a.precio, '2026-12-06'), /^51\u00a0% más que lo de un año antes$/); // 3,02 contra 2
+});
+
+test('lo usual va detrás del precio y se corta donde no hay con qué comparar', () => {
+  const con = tira(papa({ usuales: [[SEMANAS[0], 2], [SEMANAS[1], 2], [SEMANAS[2], null], [SEMANAS[3], 2], [SEMANAS[4], 2], [SEMANAS[5], 2]] })), d = con.match(/class="cad-usual" d="([^"]+)"/)[1];
+  assert.equal(d.match(/M/g).length, 2);
+  assert.equal(d.match(/L/g).length, 3);
+  assert.equal(usualDe({ ...PRECIO, usuales: [[DOMINGO, 2]] }, DOMINGO), 2); // manda la serie, no el valor suelto
+});
+
+test('un pronóstico que no ganó su prueba no llega a la pantalla, y se dice por qué', () => {
+  const no = papa({}, false);
+  assert.equal(no.pronostico, null);
+  assert.match(tira(no), /Sin pronóstico\. Lo del 30 dic se salió\./);
+  assert.doesNotMatch(tira(no), /cad-abanico|\d{4}-\d\d-\d\d(?!")/);
+  assert.match(tira(no), /cad-punto-ya/); // lo que ya pasó se ve igual
+  assert.match(tira(papa()), /cad-abanico-80/);
+});
+
+test('se dibujan solo los rangos que pasaron su prueba', () => {
+  const con = (rangos) => { const a = papa(); a.pronostico = { ...a.pronostico, rangos }; return [...tira(a).matchAll(/cad-abanico-(\d+)/g)].map((m) => m[1]); };
+  assert.deepEqual([con([80]), con([50, 80, 90]), con([80, 90])], [['80'], ['80', '50'], ['80']]);
+});
+
+test('lo que viene dice cómo le va ahora, con sus casos, y si lo que pasó se salió', () => {
+  const con = (mas) => dice.loQueViene({ ...pronostico(true), ...mas }, '', 'la papa').join('');
+  const ahora = (casos, cobertura80) => ({ acierto: { cobertura80: 75, ahora: { desde: '2026-11-30', casos, cobertura80 } } });
+  assert.match(con(ahora(7, 28.6)), /75 de cada 100 .* Ojo: desde el 30 nov, con la papa solo 2 de 7\./);
+  assert.match(con(ahora(10, 80)), /75 de cada 100 .* Desde el 30 nov, 8 de 10\.$/);
+  assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: false } }), /30 dic se salió de este rango/);
+  assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: true } }), /30 dic quedó dentro de este rango/);
+  assert.match(con({}), /^Todavía no hay un modelo aprobado\. Este rango supone que el precio se queda como está\./);
+});
+
+// --- La historia ----------------------------------------------------------------------------------------------------------
+
+const contada = (o) => pasos(prepara(doc(o), o), 4);
+test('la historia va en orden de semanas y cada paso dice su lugar', () => {
+  const l = contada(origen());
+  assert.deepEqual(l.map((p) => [p.titulo, p.i, p.puesta]), [['De dónde venía', 3, '15'], ['Desde cuándo manda menos', 4, '15'], ['Quién lo cubrió', 5, '12'], ['Y el precio', 5, '']]);
+  assert.match(l[1].texto, /semana del 14 dic, la región Lima .* 2\u00a0t de 10\u00a0t/);
+  assert.match(l[2].texto, /^Unos dejaron de mandar 17\u00a0t\. Junín puso 7\u00a0t más que de costumbre: 4 de cada 10\.$/); // 7 de 17
+});
+
+test('si el lugar suele entrar a mitad del año, se cuenta desde cuándo le tocaba', () => {
+  const l = contada(origen((o) => { o.departamentos[0].usual = [1, 2, 4, 5, 9, 10]; o.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }));
+  assert.deepEqual(l.filter((p) => p.titulo === 'A quién le tocaba').map((p) => [p.i, /10\u00a0t/.test(p.texto)]), [[3, true]]);
+  assert.deepEqual(l.map((p) => p.i), [3, 3, 4, 5, 5]); // la historia no vuelve atrás
+});
+
+test('un salto después de la última semana tiene su paso, con todos los días; sin salto no', () => {
+  const o = origen(), con = (indice) => { const a = prepara(doc(o), o); return pasos({ ...a, nodo: { ...a.nodo, sueltos: SUELTOS }, precio: { ...a.precio, reciente: { ...a.precio.reciente, indice, variedad: 'Limón sutil, en bolsa' } } }, 4); };
+  const l = con(6);
+  assert.deepEqual(l.slice(-2).map((p) => p.titulo), ['Los días siguientes', 'Y el precio']);
+  assert.equal(l.at(-2).dias.length, 3);
+  assert.match(l.at(-1).texto, /^El kilo de limón sutil, en bolsa, pasó de/);
+  assert.ok(con(3).every((p) => p.titulo !== 'Los días siguientes'));
+});
+
+test('si nadie mandó de más, el hueco queda entero y se dice', () => {
+  const l = contada(origen((o) => { o.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }));
+  assert.match(l.at(-2).texto, /^Nadie mandó más/);
+});
+
+test('ninguna frase dice por qué', () => {
+  const casos = [origen(), origen((o) => { o.departamentos[1].serie = [5, 5, 20, 20, 20, 20]; }), origen((o) => { o.departamentos[1].serie = [5, 5, 5, 9, 9, 9]; })];
+  for (const o of casos) for (const t of [...contada(o).map((p) => p.texto), ...dice.respuesta(de4(o), DOMINGO), dice.segunda(de4(o), PRECIO, DOMINGO, true), dice.enDias(SUELTOS)]) assert.doesNotMatch(t, /debid|porque|por (culpa|eso|ello|el|la)\b|caus|provoc|gracias|afect|hizo|hace que/iu);
+});

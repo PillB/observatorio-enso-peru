@@ -1,7 +1,7 @@
 // «Frente interno: indicadores»: escribir directamente el total de un indicador, crear uno nuevo, agregar un valor de una fecha pasada o corregirlo.
 // Se guarda un valor por hora y nada vence: el último queda vigente hasta que alguien escribe otro.
 import { TEMAS_INTERNOS, valoresDe } from '../assets/js/tablero/indicadores-base.js';
-import { claveNueva, editable, enviar } from './tablero-guardar.js';
+import { claveNueva, editable, enviar, quizaLlego } from './tablero-guardar.js';
 import { marcaFallas } from './tablero-form.js';
 import { claveDe, enTandas, fallasDe, leerVarios, opcionesDe, porNombre, registroDe, temaDe } from './tablero-indicadores-datos.js';
 import { abreHistorial } from './tablero-lista.js';
@@ -30,6 +30,8 @@ function formulario(cx, registros, { alGuardar }) {
   const deNuevo = h('div', { class: 'tc-grupo' }, campo('nombre', 'Nombre del indicador nuevo', nombre, 'Qué se cuenta, sin el número: «Colaboradores en trabajo remoto».'), campo('sentido', 'Si el número sube', sentido));
   const ahora = h('p', { class: 'tc-ayuda', role: 'status' }), alerta = h('p', { class: 'gc-error', role: 'alert' });
   const guardar = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Guardar');
+  const claveSuya = claveNueva(); // una por formulario: si la respuesta se pierde, guardar otra vez es el mismo indicador y no otro
+  let delIntento = null; // la hora del envío que quizá llegó: repetirlo con otra sería otro valor
   let sinTocar = ''; // la hora con que se abrió: si nadie la cambia, se guarda con la de enviar
 
   const elegida = () => opcionesDe(tema.value, registros).find((o) => o.clave === indicador.value) ?? null;
@@ -59,11 +61,11 @@ function formulario(cx, registros, { alGuardar }) {
 
   function laHora() {
     if (!corte.value) return null;
-    return corte.value === sinTocar ? ahoraZ() : aUtc(corte.value);
+    return corte.value === sinTocar ? delIntento ?? ahoraZ() : aUtc(corte.value);
   }
   /** Lo escrito: el registro, su clave y sobre qué revisión va. */
   function lee() {
-    const o = elegida(), { clave, nombre: suyo, vigente } = o ?? { clave: claveNueva(), nombre: nombre.value, vigente: null };
+    const o = elegida(), { clave, nombre: suyo, vigente } = o ?? { clave: claveSuya, nombre: nombre.value, vigente: null };
     const registro = registroDe({ tema: tema.value, nombre: suyo, valor: valor.value, unidad: unidad.value, corte: laHora(), comentario: comentario.value, sentido: sentido.value }, vigente);
     return { clave, expectedRev: vigente ? vigente.rev : 0, registro, crea: !o, vigente };
   }
@@ -80,13 +82,15 @@ function formulario(cx, registros, { alGuardar }) {
       const { ya, historial } = await enviar(cx, 'indicador', [fila]);
       await alGuardar(diceGuardado(fila.registro, vigente, { ya, historial }), { tema: fila.registro.tema, clave: fila.clave });
     } catch (e) {
+      if (quizaLlego(e)) delIntento = fila.registro.corte;
       alFallar(e, form, alerta, cx);
     } finally {
       guardar.disabled = false;
     }
   }
 
-  const form = h('form', { novalidate: true, onsubmit: guarda, oninput: cx.toca, onchange: cx.toca }, h('div', { class: 'tc-campos ti-campos' },
+  const alTocar = () => { delIntento = null; cx.toca(); };
+  const form = h('form', { novalidate: true, onsubmit: guarda, oninput: alTocar, onchange: alTocar }, h('div', { class: 'tc-campos ti-campos' },
     campo('tema', 'Tema', tema), h('div', {}, campo('indicador', 'Indicador', indicador), ahora), deNuevo,
     campo('valor', 'Valor', valor), campo('unidad', 'Unidad (opcional)', unidad, 'Por ejemplo %. Vacía si el nombre ya dice qué se cuenta.'),
     campo('corte', 'Fecha y hora del dato', corte, 'En hora de Lima. Con una fecha pasada, el valor se agrega al historial y el más nuevo sigue vigente.'),
@@ -96,7 +100,7 @@ function formulario(cx, registros, { alGuardar }) {
   return { form, elige };
 }
 
-const diceVigente = (r) => (r.valor === null ? 'Se quitó su último valor.' : `Último valor: ${cifra(r.valor, r.unidad)}, ${cuando(r.corte)}.${r.visible ? '' : ' No se ve en el tablero: al guardar vuelve.'}`);
+const diceVigente = (r) => (r.valor === null ? 'Se quitó su último valor.' : `Último valor: ${cifra(r.valor, r.unidad)}, ${cuando(r.corte)}.${r.visible ? '' : ' No se ve en el tablero: vuelve al guardar un valor más nuevo.'}`);
 function diceGuardado(r, vigente, { ya, historial }) {
   const que = `${r.nombre}: ${cifra(r.valor, r.unidad)}, ${cuando(r.corte)}`;
   if (ya) return `Ya estaba guardado. ${que}.`;
@@ -119,12 +123,14 @@ function pegarVarios(cx, registros, { alGuardar }) {
   const area = h('textarea', { id: 'ti-pegar', class: 'tc-pegar', spellcheck: 'false', autocomplete: 'off', oninput: () => mira(), 'aria-describedby': 'ti-pegar-a' });
   const previa = h('div', { 'aria-live': 'polite' }), alerta = h('p', { class: 'gc-error', role: 'alert' });
   const guardar = h('button', { type: 'submit', class: 'btn btn-primary', disabled: true }, 'Guardar');
-  let filas = [];
+  const claves = new Map(); // de los que se crean: siguen siendo los mismos aunque se retoque lo pegado
+  let filas = [], hechas = 0; // cuántas tandas ya entraron: al reintentar se sigue desde ahí
   const detalle = (f) => (f.fallas.length ? f.fallas.map((x) => h('p', { class: 'tc-falla' }, x.mensaje)) : `${f.crea ? 'Se crea. ' : ''}${f.registro.comentario ?? ''}`);
   const enFila = (f) => [h('td', {}, f.linea), h('th', { scope: 'row' }, f.nombre), h('td', {}, f.fallas.length ? '' : cifra(f.registro.valor, f.registro.unidad)), h('td', {}, f.fallas.length ? '' : cuando(f.registro.corte)), h('td', {}, detalle(f))];
   function mira() {
     cx.toca();
-    filas = leerVarios(area.value, { registros, ahora: ahoraZ(), claveNueva });
+    hechas = 0;
+    filas = leerVarios(area.value, { registros, ahora: ahoraZ(), claveNueva, claves });
     const malas = filas.filter((f) => f.fallas.length).length;
     guardar.disabled = !filas.length || malas > 0;
     guardar.textContent = filas.length && !malas ? `Guardar ${filas.length}` : 'Guardar';
@@ -132,25 +138,26 @@ function pegarVarios(cx, registros, { alGuardar }) {
   }
   /** Entre una tanda y otra se vuelve a leer sobre qué revisión va cada uno. */
   async function manda() {
-    let van = 0, son = registros;
-    for (const tanda of enTandas(filas)) {
-      if (van) son = await pideRegistros();
-      const rev = new Map(son.map((r) => [claveDe(r), r.rev]));
-      await enviar(cx, 'indicador', tanda.map((f) => ({ clave: f.clave, expectedRev: rev.get(f.clave) ?? 0, registro: f.registro })))
-        .catch((e) => { throw Object.assign(e, { van }); });
-      van += tanda.length;
+    const tandas = enTandas(filas);
+    for (; hechas < tandas.length; hechas += 1) {
+      const rev = new Map((hechas ? await pideRegistros() : registros).map((r) => [claveDe(r), r.rev]));
+      await enviar(cx, 'indicador', tandas[hechas].map((f) => ({ clave: f.clave, expectedRev: rev.get(f.clave) ?? 0, registro: f.registro })));
     }
-    return van;
+  }
+  function cuantoEntro(e) {
+    const van = enTandas(filas).slice(0, hechas).flat().length;
+    if (van) return ` Se guardaron ${van} de ${filas.length}.`;
+    return quizaLlego(e) ? ' Si guarda otra vez, nada se repite.' : ' No se guardó nada.';
   }
   async function guarda(ev) {
     ev.preventDefault();
     alerta.textContent = '';
     guardar.disabled = true;
     try {
-      const van = await manda();
-      await alGuardar(`Guardados ${van} ${van === 1 ? 'valor' : 'valores'}.`);
+      await manda();
+      await alGuardar(`Guardados ${filas.length} ${filas.length === 1 ? 'valor' : 'valores'}.`);
     } catch (e) {
-      cx.falla(e, (texto) => { alerta.textContent = `${e.data?.conflictos ? CHOQUE : texto}${e.van ? ` Se guardaron ${e.van} de ${filas.length}.` : ' No se guardó nada.'}`; });
+      cx.falla(e, (texto) => { alerta.textContent = `${e.data?.conflictos ? CHOQUE : texto}${cuantoEntro(e)}`; });
       guardar.disabled = false;
     }
   }
