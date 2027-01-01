@@ -55,3 +55,22 @@ Se mira después de cerrar la cifra principal, **solo contra las dos semanas lib
 Por puro azar, 2026 quedaría por debajo de las seis 1 de cada 7 veces: la frase va siempre con «de las seis».
 
 La cuenta: `python/enso/cadenas/efectos_feriados.py`. Las fechas se compararon una por una con el programa de Métodos: los mismos 66, 59 y 32.
+
+---
+
+# Qué salió
+
+**Abierto una vez, el 1 de enero a las 00:37.** La semana de un feriado llega **3,1 % menos** (80 %: −5,8 a −0,3; 95 %: **−7,4 a 1,2**), en 59 semanas de feriado, 32 separadas. De 9 999 calendarios falsos, 10 de cada 100 dan algo así: **no se ve**.
+
+| Prueba | Qué salió | ¿Pasa? |
+|---|---|---|
+| E1 | 32 casos separados | Sí |
+| E2 | Las libres de antes traen 1,1 % menos que las de después: más de un tercio de 3,1 | No |
+| E3 | La misma época sin feriado: +1,2 % (−5,5 a 7,9), y ese rango no deja fuera el −3,1 | No |
+| E4 | p = 0,10 | No |
+| E5 | Sin cada clase, año o alimento, entre −3,9 y −1,1 | Sí |
+| E6 | Contra lo normal del mes, −3,5 % | Sí |
+| E7 | Sin el paro de 2022 y 2023, −3,1 % | Sí |
+
+* **Qué descarta:** que, en promedio, un feriado quite más de 7,4 % de la semana. Un día de mercado de siete son 14 %: lo que no entra ese día **entra casi todo en los otros**.
+* La semana siguiente llega 2,4 % más, y las tres juntas dan −0,4 %. Uno o dos días de feriado, lo mismo (−3,2 y −2,9).
