@@ -3,7 +3,7 @@ import { html } from '../../lib/dom.js';
 import { diaLima, fechaCorta } from '../tiempo.js';
 import { enCorto, enVoz, gris, pregunta, segunda, titular } from './chacra-dice.js';
 import { deHoy, entre, pasados, primero } from './chacra-modelo.js';
-import { CALOR, clave, etapas, filas, meses, tabla } from './chacra-vistas.js';
+import { CALOR, clave, etapas, filas, historia, meses, semanas, tabla } from './chacra-vistas.js';
 import { vencido } from './origen-caminos.js';
 import { fuente } from './origen-vistas.js';
 import { cuenta, para } from './reloj.js';
@@ -46,8 +46,8 @@ export function pagina(e, { quieto, ahora = Date.now() }) {
   const viejo = vencido({ fecha: r.hasta }, VENCE, ahora) ? html` <span class="cad-hace">hace ${Math.floor((ahora - Date.parse(`${r.hasta}T05:00:00Z`)) / DIA)} días</span>` : '';
   return html`<section class="tb-panel cad-panel cha-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${suSemana(f, m)}${viejo}</p><h2 class="cad-pregunta">${pregunta(f)}</h2><p class="cad-respuesta" data-desde="1"><strong>${grande}:</strong> ${cifra}.</p><p class="cad-segunda" data-desde="1"><strong>${segunda(f, m, hoy)}</strong> <span data-desde="2">${gris(f, m)}</span></p></div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, v, hoy)}</p>
     <div class="cha-maquina"><div class="cha-mapa" data-aparte></div>${filas(f, m, v.dibujo, puesto)}</div>${clave(f)}
-    ${m.mes ? html`<div class="cha-pie">${botones(e, v, quieto)}${meses(f, i, puesto)}</div>` : ''}${r.enElPeru ? html`<p class="cad-viene" data-desde="2"><b>En el Perú.</b> ${r.enElPeru}</p>` : ''}</section>
-  <details class="cad-datos"><summary>La tabla y los estudios</summary>${tabla(f, m)}${etapas(f)}</details>
+    ${m.mes ? html`<div class="cha-pie">${botones(e, v, quieto)}${meses(f, i, puesto)}</div>` : historia(f, puesto)}${r.enElPeru ? html`<p class="cad-viene" data-desde="2"><b>En el Perú.</b> ${r.enElPeru}</p>` : ''}</section>
+  <details class="cad-datos"><summary>La tabla y los estudios</summary>${tabla(f, m)}${m.mes ? '' : semanas(f, puesto)}${etapas(f)}</details>
   <p class="tb-nota" data-desde="1">${fuente(r)}. Temperatura hasta el ${fechaCorta(r.hasta)}.</p>`;
 }
 

@@ -354,6 +354,11 @@
 [data-subpestana=cadenas] .cha-punto.cha-sobre { fill: var(--cha-calor); stroke: var(--bg-elev); stroke-width: 2; }
 [data-subpestana=cadenas] .cha-punto-si { stroke: var(--fg); stroke-width: 5; }
 [data-subpestana=cadenas] .cha-punto-si.cha-sobre { stroke: var(--fg); stroke-width: 5; }
+[data-subpestana=cadenas] .cha-historia { display: grid; gap: 0.3rem 1rem; padding-top: 0.5rem; }
+[data-subpestana=cadenas] .cha-tira { min-width: 0; }
+[data-subpestana=cadenas] .cha-historia .cad-tira { height: 5rem; }
+[data-subpestana=cadenas] .cha-suele { stroke-width: 2; }
+[data-subpestana=cadenas] .cha-aguanta { fill: var(--fg); font-size: 0.78rem; font-weight: 700; }
 [data-subpestana=cadenas] .cha-pie { display: grid; gap: 0.4rem 1rem; }
 [data-subpestana=cadenas] .cha-columnas { display: flex; gap: 4px; max-width: 46rem; }
 [data-subpestana=cadenas] .cha-mes { flex: 1 1 0; display: grid; justify-items: center; gap: 2px; min-height: 44px; padding: 2px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-size: 0.82rem; cursor: pointer; font-variant-numeric: tabular-nums; }
@@ -371,4 +376,6 @@
 [data-subpestana=cadenas][data-ancha] .cha-fila { min-height: clamp(1.9rem, calc((100vh - 31rem) / 9), 3.4rem); }
 [data-subpestana=cadenas][data-ancha] .cha-con-cosecha .cha-fila { min-height: clamp(1.9rem, calc((100vh - 36.5rem) / 8), 3.4rem); }
 [data-subpestana=cadenas][data-ancha] .cha-cabeza .cha-eje { grid-column: 3; margin-left: 12px; width: calc(100% - 12px); }
+[data-subpestana=cadenas][data-ancha] .cha-historia { grid-template-columns: 14rem minmax(0, 1fr); }
+[data-subpestana=cadenas][data-ancha] .cha-historia .cad-tira { height: clamp(3.4rem, 9vh, 7rem); }
 [data-subpestana=cadenas][data-ancha] .cha-pie { grid-template-columns: 14rem minmax(0, 1fr); align-items: end; }
