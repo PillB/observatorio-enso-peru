@@ -218,4 +218,6 @@ de las cifras se parecen. Tarda medio minuto.
 * El precio en chacra de las últimas semanas: el MIDAGRI lo publica unos dos meses después. Sirve para medir cuánto queda entre la chacra y Lima, no para pronosticar.
 * Cuánto tardó de verdad en publicarse cada precio antes de diciembre de 2026.
 
+Lo que esperamos de 2027, escrito antes de saberlo, está en [pronosticos-2027.md](pronosticos-2027.md).
+
 Las pruebas están en `python/tests/test_cadenas_datos*.py`, con pedazos de los boletines publicados en `python/tests/fixtures/cadenas`.
