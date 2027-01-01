@@ -5,7 +5,8 @@
     python -m enso.tablero.glp sitio --doc senal.json --salida public/tablero/glp/senal.json
 
 Solo salen cuentas por provincia y día. Una falla de la red deja el documento anterior y anota el intento; un archivo cortado,
-con otro formato o con cuentas que no se creen esconde la señal y dice por qué. ``config/senal-glp.json`` la apaga entera.
+con otro formato o con cuentas que no se creen esconde la señal y dice por qué. ``config/senal-glp.json`` tiene dos interruptores:
+``encendida``, la señal, y ``cuentas``, lo que se guarda para el año siguiente. Con los dos apagados no se pide nada.
 Salida: 0 bien (también si no había nada nuevo), 1 si la lectura falló, la señal quedó escondida o ``cuentas.json`` no se pudo guardar.
 """
 
@@ -173,10 +174,10 @@ def inicial() -> dict:
 
 # --- La corrida de cada día ------------------------------------------------------------------------------------------
 
-def encendida(ruta: Path = INTERRUPTOR) -> bool:
-    """Solo ``true`` la enciende: si el archivo falta o no se entiende, queda apagada."""
+def encendida(ruta: Path = INTERRUPTOR, *, que: str = "encendida") -> bool:
+    """La señal o, con ``que="cuentas"``, lo que se guarda para el año siguiente. Solo ``true`` enciende: si falta o no se entiende, apagada."""
     try:
-        return json.loads(ruta.read_text(encoding="utf-8")).get("encendida") is True
+        return json.loads(ruta.read_text(encoding="utf-8")).get(que) is True
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -268,6 +269,8 @@ def _anotador(ruta: Path) -> tuple[Callable, list]:
     fallas: list[str] = []
 
     def anota(registros: dict, t: Tramo) -> None:
+        if not encendida(que="cuentas"):
+            return
         try:
             print(f"GLP: {diario.anota(ruta, registros, t.inicio, t.vistos)} días en {ruta.name}")
         except (diario.NoSeEntiende, OSError) as e:
@@ -276,9 +279,17 @@ def _anotador(ruta: Path) -> tuple[Callable, list]:
     return anota, fallas
 
 
+def _hay_para_que() -> bool:
+    """La lista se pide para la señal o para las cuentas. Con la señal apagada lo dice, para que nadie tome la corrida por un descuido."""
+    if encendida():
+        return True
+    cuentas = encendida(que="cuentas")
+    print(f"::notice::GLP: señal apagada en config/senal-glp.json; {'se lee solo para guardar las cuentas' if cuentas else 'no se pide nada'}.")
+    return cuentas
+
+
 def leer(a: argparse.Namespace, ahora: datetime, baja: Callable) -> int:
-    if not encendida():
-        print("::notice::GLP: apagada en config/senal-glp.json; no se pide nada.")
+    if not _hay_para_que():
         return 0
     antes = _abre(a.doc)
     espera = None if a.archivo else toca_esperar(antes, ahora, a.forzar)

@@ -118,6 +118,43 @@ def test_la_senal_es_la_misma_con_cuentas_o_sin_ellas(tmp_path):
     assert doc == glp.corre(None, m.ahora(dia), [], _baja(lista)) and m.ubigeos(doc) == ["0401"]
 
 
+@pytest.fixture
+def interruptores(tmp_path, monkeypatch):
+    """Pone ``config/senal-glp.json`` con lo que se le dé."""
+    def pone(**valores) -> None:
+        ruta = tmp_path / "config.json"
+        ruta.write_text(json.dumps({"schema": "enso-senal-glp/1"} | valores), encoding="utf-8")
+        monkeypatch.setattr(glp.encendida, "__defaults__", (ruta,))
+    return pone
+
+
+@pytest.mark.parametrize("senal, cuentas, pide, guarda, sale", [(True, True, 1, True, "bien"), (False, True, 1, True, "apagado"), (True, False, 1, False, "bien"),
+                                                                (False, False, 0, False, "apagado"), (False, "true", 0, False, "apagado"), (False, None, 0, False, "apagado")])
+def test_cada_interruptor_apaga_lo_suyo(senal, cuentas, pide, guarda, sale, interruptores, tmp_path, capsys):
+    """Apagar la señal en febrero no corta las cuentas que hacen falta para 2028, y con los dos apagados no se le pide nada a OSINERGMIN."""
+    interruptores(encendida=senal, cuentas=cuentas)
+    dia, pedidos = date(2027, 2, 20), []
+    trae = _baja(m.lista(desde=date(2027, 1, 1), hasta=dia))
+    assert _lee(tmp_path, b"", dia, lambda *a: pedidos.append(1) or trae(*a)) == 0
+    assert (len(pedidos), (tmp_path / "cuentas.json").exists()) == (pide, guarda)
+    assert ("señal apagada" in capsys.readouterr().out) is not senal
+    glp.sitio(argparse.Namespace(doc=tmp_path / "senal.json", salida=tmp_path / "sitio.json"))
+    assert json.loads((tmp_path / "sitio.json").read_text(encoding="utf-8"))["estado"] == sale
+
+
+def test_con_la_senal_apagada_tampoco_se_pide_dos_veces_el_mismo_dia(interruptores, tmp_path):
+    interruptores(encendida=False, cuentas=True)
+    dia, pedidos = date(2027, 2, 20), []
+    trae = _baja(m.lista(desde=date(2027, 1, 1), hasta=dia))
+    for _ in range(2):
+        _lee(tmp_path, b"", dia, lambda *a: pedidos.append(1) or trae(*a))
+    assert pedidos == [1]
+
+
+def test_hoy_las_cuentas_estan_encendidas():
+    assert glp.encendida(que="cuentas")
+
+
 @pytest.mark.parametrize("roto", ["{", "[]", '{"schema":"otro/1","dias":{}}', '{"schema":"glp-diario/1","dias":{"2027-02-01":{"PE":"700"}}}',
                                   '{"schema":"glp-diario/1","dias":{"2027-02-01":{"1501":5}}}', '{"schema":"glp-diario/1","dias":{"2027-02-01":{"PE":7,"20999999991":1}}}'])
 def test_un_archivo_roto_no_se_pisa_la_corrida_sale_en_rojo_y_la_senal_sigue(roto, tmp_path, capsys):

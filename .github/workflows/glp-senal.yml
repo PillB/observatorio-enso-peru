@@ -2,7 +2,8 @@
 #
 # OSINERGMIN genera la lista de precios cerca del mediodía y pesa 1,2 GB. Se pide una sola vez al día, de noche, sin reintentar y
 # solo el final si el servidor lo deja. Se lee al vuelo: a la rama data-glp y al sitio solo llegan cuentas por provincia y día, y
-# ninguna corrida guarda, imprime ni sube la lista. Con ``config/senal-glp.json`` apagada no se pide nada.
+# ninguna corrida guarda, imprime ni sube la lista. ``config/senal-glp.json`` apaga por separado la señal y las cuentas para el año
+# siguiente; con las dos apagadas no se pide nada.
 name: glp-senal
 
 on:

@@ -192,6 +192,16 @@ def test_las_cuentas_van_a_la_rama_y_no_al_sitio(s):
     assert [p.name for p in (s.base / f"repo{s.n}" / "public/tablero/glp").iterdir()] == ["senal.json"]
 
 
+def test_apagada_la_senal_las_cuentas_siguen_y_no_llegan_al_sitio(s):
+    """La rama sigue guardando; al sitio va el documento que no dibuja nada y ninguna cuenta."""
+    cuentas = s.base / "cuentas"
+    cuentas.write_text("{}")
+    s.lee(_hoy(), CUENTAS=str(cuentas))
+    llego, _ = s.publica(lambda repo: (repo / "config/senal-glp.json").write_text('{"schema": "enso-senal-glp/1", "encendida": false, "cuentas": true}'))
+    assert llego["estado"] == "apagado" and llego["provincias"] == llego["dias"] == []
+    assert "cuentas.json" in s.rama() and [p.name for p in (s.base / f"repo{s.n}" / "public/tablero/glp").iterdir()] == ["senal.json"]
+
+
 def test_sin_saber_cuando_se_pidio_la_ultima_vez_no_se_pide(s, monkeypatch):
     """La rama existe y no se puede bajar. Falla si eso se toma por «la primera vez» y se pide otra vez una lista ya pedida hoy."""
     s.lee(_hoy())

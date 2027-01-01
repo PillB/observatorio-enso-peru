@@ -96,8 +96,8 @@ la misma lista de enero, la respuesta puede ser la contraria. Por eso este enero
 
 Para poder probar la segunda durante 2027, al lado de la que se usa, cada lectura anota en `cuentas.json` cuántos grifos registraron ese
 día o el anterior, por provincia. Empieza el 1 de febrero de 2027, para no mostrar enero antes de juzgarlo, y guarda 400 días. Un día que
-no está es un día sin dato, no un cero. Si ese archivo no se puede guardar, la corrida sale en rojo y la señal sigue igual. Con la señal
-apagada no se pide la lista, y estas cuentas tampoco se guardan.
+no está es un día sin dato, no un cero. Si ese archivo no se puede guardar, la corrida sale en rojo y la señal sigue igual.
+Estas cuentas tienen su propio interruptor y siguen aunque se apague la señal ([Apagarla](#apagarla)).
 
 ### Con las dos listas en una computadora
 
@@ -124,8 +124,17 @@ Una falla de la red o una negativa no la esconde: queda lo anterior, con su fech
 
 ## Apagarla
 
-Ponga `"encendida": false` en `config/senal-glp.json`. Desde esa publicación no se pide la lista y el bloque desaparece; el resto del
-detalle de combustible queda igual. Si el archivo falta o no se entiende, también queda apagada.
+`config/senal-glp.json` tiene dos interruptores. Solo `true` enciende: si el archivo falta o no se entiende, quedan apagados los dos.
+
+| `encendida` (la señal) | `cuentas` (para enero de 2028) | Qué pasa |
+|---|---|---|
+| `true` | `true` | Se ve la señal y se guardan las cuentas. Es lo de hoy |
+| `false` | `true` | El bloque desaparece del Tablero. La lista se sigue pidiendo una vez al día, solo para guardar las cuentas en `data-glp` |
+| `true` | `false` | Se ve la señal y no se anotan más cuentas |
+| `false` | `false` | El bloque desaparece y no se le pide nada a OSINERGMIN |
+
+El bloque desaparece desde la publicación siguiente, y el resto del detalle de combustible queda igual. Con la señal apagada, la corrida
+sale en rojo por lo mismo que antes: ese día tampoco hubo cuentas que guardar.
 
 Para quitarla del todo: el flujo `glp-senal.yml`, el paso «Fetch the vehicle gas signal» de `observatory.yml`, los archivos `glp*` y
 `senal-glp*`, y las menciones de `senalGlp` y `LECTURA_GLP` en `pantalla1.js`, `lecturas.js` y `publico/temas.js`.
