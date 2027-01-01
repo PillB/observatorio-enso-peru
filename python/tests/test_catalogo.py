@@ -67,6 +67,8 @@ def test_every_server_the_code_asks_for_data_is_in_the_list(rows):
     # Los servicios de la Memoria (API, búsquedas) son los de data/historico/fuentes.json, que la lista enlaza por su página.
     api = _hosts(json.loads(C.HISTORICO.read_text(encoding="utf-8"))["fuentes"], "url", "pagina", "url_robots")
     measured_only = {urlsplit(h[3]).netloc for h in registry._MEMORIA_HOSTS}  # el recolector del Perú solo mide si responden
+    # Los puntos de los mapas viales se bajan, pero el sitio aún no los muestra: al mostrarlos, esta línea sale y entran en FIJAS.
+    measured_only |= {urlsplit(u).netloc for e in registry._vias_entries() for u in (e.url, e.home)}
     code = hosts_in_code()
     assert len(code) > 80 and "news.google.com" in code, "el lector de direcciones dejó de encontrarlas"
     missing = {h: f for h, f in code.items() if h not in shown | api | measured_only | set(NOT_SOURCES)}

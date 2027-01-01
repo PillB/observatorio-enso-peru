@@ -26,7 +26,7 @@ servidor, y un uso así pone en riesgo la cuenta (T34). Además atrasa u omite l
 Lo hace quien tiene la facturación de Google, en [Cloud Shell](https://shell.cloud.google.com), con una línea:
 
 ```bash
-cd && rm -rf observatorio-enso-peru && git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && bash observatorio-enso-peru/nube/tablero/instala.sh
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-enso-peru "$d" && bash "$d/nube/tablero/instala.sh" --nuevo
 ```
 
 1. Crea un proyecto propio, aparte del de las tormentas, con dos cuentas: una que lee y otra que solo puede encenderla.
@@ -35,7 +35,14 @@ cd && rm -rf observatorio-enso-peru && git clone --depth 1 https://github.com/Pi
 4. Enciende el reloj y muestra una clave, una sola vez. Va en Cloudflare, *Workers & Pages* → `enso-peru` → *Settings* → *Variables and Secrets* → *Production*, como **Secret**, con el
    nombre `TABLERO_NUBE_TOKEN`. Vale desde la publicación siguiente del sitio. Hasta entonces cada vuelta dice `No autorizado` y sigue GitHub.
 
-Repetir la línea lo actualiza sin pedir nada. `--estado` dice cómo le fue en las últimas vueltas, `--clave` hace otra clave y `--quitar` borra el proyecto; GitHub lo cubre solo.
+**Para actualizarlo,** o si algo falló a la mitad, la misma línea sin `--nuevo`. No pide nada, no borra nada y nunca crea otro proyecto: desde otra cuenta de
+Google se detiene y lo dice.
+
+```bash
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-enso-peru "$d" && bash "$d/nube/tablero/instala.sh"
+```
+
+`--estado` dice cómo le fue en las últimas vueltas, `--clave` hace otra clave y `--quitar` borra el proyecto; GitHub lo cubre solo.
 
 **La clave** abre solo `externo`, `publico` y `alimentos`: no los hechos, ni lo interno, ni las tormentas. Está en Secret Manager y en Cloudflare, en ningún archivo.
 

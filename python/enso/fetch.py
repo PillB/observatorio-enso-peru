@@ -29,7 +29,6 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import os
 import random
 import re
 import time
@@ -41,13 +40,10 @@ from urllib.parse import quote, urlsplit
 
 import httpx
 
+from .nombre import UA
 from .reach import (BAD_LOCATION, MAX_HOPS, ROBOTS_TIMEOUT_S, SCAN_BYTES, Robots, RobotsHop, block_families, classify,
                     next_hop)
 
-#: El contacto que ven las fuentes: el sitio publicado cuando el flujo lo
-#: define (ENSO_CONTACT_URL), o el repositorio.
-CONTACT = os.environ.get("ENSO_CONTACT_URL") or "https://github.com/PillB/observatorio-enso-peru"
-UA = f"Observatorio-ENSO-Peru/4.0 (+{CONTACT}; datos abiertos)"
 TRANSIENT = (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError, httpx.ReadError)
 #: Fallos seguidos de un servidor tras los que se le pide una sola vez por URL, y tras los que ya no se le pide
 #: nada en la corrida (se pasa a las copias y al archivo). Cada pedido sin respuesta suma uno, una respuesta que

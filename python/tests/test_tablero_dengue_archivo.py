@@ -1355,7 +1355,7 @@ def test_enero_con_la_sala_ya_en_2027(lectura, tmp_path):
     assert [(a["codigo"], "terminaron hasta el 19/12/2026" in a["texto"]) for a in doc["avisos"]] == [("den-semana-vieja", True)]
     doc = dengue.arma(de_2027(lectura, date(2027, 1, 13), 2), tmp_path, datetime(2027, 1, 14, tzinfo=timezone.utc))
     assert (doc["semana"]["anio"], doc["semana"]["semana"]) == (2027, 1) and doc["pais"]["ultimas4"] is None
-    assert [a["codigo"] for a in doc["avisos"]] == ["den-semana-hueco"] * 2
+    assert [a["codigo"] for a in doc["avisos"]] == ["den-semana-hueco"] * 2 + ["den-sin-proyeccion"]  # faltan la 51 y la 52
     assert (tmp_path / "casos/2026.json").read_text() == de_2026 and (tmp_path / "casos/2027.json").exists()
 
 

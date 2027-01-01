@@ -266,9 +266,10 @@ def _muestra(familia: str) -> bytes:
     return _archivada(f"avisos/{archivo}" if archivo else familia, "")
 
 
-def simula(solo: Optional[set] = None) -> list[Caso]:
+def simula(solo: Optional[set] = None, por_familia: Optional[dict] = None) -> list[Caso]:
+    """``por_familia``: el de ``_por_familia()`` ya hecho, para quien llama una familia a la vez. Armarlo lee todas las fuentes."""
     casos = []
-    for familia, lectores in sorted(_por_familia().items()):
+    for familia, lectores in sorted((por_familia or _por_familia()).items()):
         if solo and familia not in solo:
             continue
         antes, de_siempre, _ = _corre(lectores)
