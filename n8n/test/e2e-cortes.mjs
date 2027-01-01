@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chmodSync, closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { NOMBRE } from '../nombre.mjs';
 import { servidorFalso } from './fake-cortes.mjs';
 
 const [n8n, carpeta] = process.argv.slice(2);
@@ -127,6 +128,6 @@ assert.deepEqual([r.pedidas, r.guardado.resultado, r.guardado.fichas_pedidas, r.
 estado.caidas.clear();
 r = await corrida('duplicado-unido');
 assert.deepEqual([r.pedidas, r.guardado.por_releer, r.codigos], [['900005', '900011'], [], [...TODOS, '900011'].filter((c) => c !== '900005')]);
-assert.deepEqual([...estado.agentes].filter((a) => !a.startsWith('Observatorio-ENSO-Peru/')), [], 'la Sunass sabe quién pregunta');
+assert.deepEqual([...estado.agentes].filter((a) => !a === NOMBRE), [], 'la Sunass sabe quién pregunta');
 servidor.close();
 console.log('OK: el flujo de cortes de agua se comporta como dice su nota');

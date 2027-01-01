@@ -11,6 +11,8 @@ from enso.tablero import ext_a_hoy, ext_diaria, ext_salud, ext_serie
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
 from tests.test_tablero_externo_salas import RESPUESTAS, _Sesion, _Pagina, alterada, lee
 
+pytestmark = pytest.mark.usefixtures("sin_copia_de_diciembre")
+
 #: Semana 44 (1 de noviembre) a la 52, leídas en la sala el 29 de diciembre: todos los casos y, de ellos, los confirmados.
 CASOS = [9743, 11309, 13319, 15973, 19292, 21586, 22231, 11592, 251]
 CONFIRMADOS = [6249, 6641, 7909, 8946, 9198, 9052, 7533, 2305, 19]
