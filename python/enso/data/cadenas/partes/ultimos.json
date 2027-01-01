@@ -2,40 +2,36 @@
  "ultimos": [
   {
    "caja": "comida",
-   "valor": -9.7,
-   "unidad": "% contra un año antes",
+   "valor": 0.1,
+   "unidad": "% en doce meses, contra los doce anteriores",
    "mes": "2026-10",
+   "delMes": -9.7,
    "que": "Todo el campo",
+   "dice": "En los doce meses hasta octubre de 2026, todo el campo produjo casi lo mismo que en los doce anteriores. En octubre solo, 9,7 % menos que un año antes.",
    "quien": "INEI",
    "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
    "vence": "2027-01-31"
   },
   {
    "caja": "pesca",
-   "valor": -28.7,
-   "unidad": "% contra un año antes",
+   "valor": -23.7,
+   "unidad": "% en doce meses, contra los doce anteriores",
    "mes": "2026-10",
-   "que": "Pesca",
-   "quien": "INEI",
-   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
-   "vence": "2027-01-31"
-  },
-  {
-   "caja": "industria",
-   "valor": -13.7,
-   "unidad": "% contra un año antes",
-   "mes": "2026-10",
-   "que": "Industria que procesa pescado, azúcar, metales y petróleo",
+   "delMes": -28.7,
+   "que": "La pesca",
+   "dice": "En los doce meses hasta octubre de 2026, la pesca produjo 23,7 % menos que en los doce anteriores. En octubre solo, 28,7 % menos que un año antes.",
    "quien": "INEI",
    "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
    "vence": "2027-01-31"
   },
   {
    "caja": "pbi",
-   "valor": 1.6,
-   "unidad": "% contra un año antes",
+   "valor": 3.0,
+   "unidad": "% en doce meses, contra los doce anteriores",
    "mes": "2026-10",
+   "delMes": 1.6,
    "que": "Todo el país",
+   "dice": "En los doce meses hasta octubre de 2026, todo el país produjo 3,0 % más que en los doce anteriores. En octubre solo, 1,6 % más que un año antes.",
    "quien": "INEI",
    "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf",
    "vence": "2027-01-31"

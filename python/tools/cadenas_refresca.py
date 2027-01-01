@@ -19,11 +19,11 @@ from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, Iterable, TypeVar
+from typing import Callable, Iterable, Optional, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_calido, datos_caminos, datos_duracion, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.fetch import ssl_context
 from enso.nombre import UA
@@ -161,15 +161,24 @@ def _duracion(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
     """Cuánto puede durar El Niño, de lo que el sitio ya publica del ENFEN y de lo que se leyó aparte y vino con el código. La copia del sitio se escribe varias veces al día aunque el
     ENFEN no diga nada nuevo: la marca mira solo lo que se usa. Si lo más nuevo ya venció, es una falla: la página se queda sin esto y el estado dice por qué."""
     @cache
-    def copia() -> dict:
-        r = cliente.get(f"{SITIO}/{datos_duracion.COPIA}")
+    def copia(ruta: str, de: str) -> dict:
+        r = cliente.get(f"{SITIO}/{ruta}")
         if r.status_code != 200:
-            raise FuenteCaida("no se pudo leer lo que el sitio publica del ENFEN", f"HTTP {r.status_code}")
+            raise FuenteCaida(f"no se pudo leer lo que el sitio publica del {de}", f"HTTP {r.status_code}")
         return r.json()
+
+    def calido(termina: Optional[list[str]], avisa: Callable[[str], None]) -> Optional[dict]:
+        """Sin el ICEN, la tabla del ENFEN sale igual."""
+        try:
+            return datos_calido.calido(datos_calido.serie(copia(datos_calido.COPIA, "IGP")), termina, datos_duracion.ANO, hoy)
+        except (FuenteCaida, FuenteCambio, httpx.HTTPError) as e:
+            avisa(f"sin los meses cálidos seguidos: {de_que(e).detalle}")
+            return None
 
     def lee(avisa: Callable[[str], None] = _avisa) -> dict:
         partes = [carpeta / "duracion.json" for carpeta in (FIRMADAS, rama / "partes")]
-        return datos_duracion.arma(copia(), [x for p in partes if p.exists() for x in json.loads(p.read_text(encoding="utf-8"))["duracion"]], avisa)
+        antes = [x for p in partes if p.exists() for x in json.loads(p.read_text(encoding="utf-8"))["duracion"]]
+        return datos_duracion.arma(copia(datos_duracion.COPIA, "ENFEN"), antes, avisa, lambda termina: calido(termina, avisa))
 
     def marca() -> str:
         (x,) = lee(lambda _: None)["duracion"]
@@ -193,9 +202,9 @@ def _del_inei(cliente: httpx.Client, de: datos_inei.Informe, lee: Callable[[Iter
     return lambda: "{0.dia} {0.url}".format(salida()), entero
 
 
-def _del_banco(cliente: httpx.Client, hoy: date) -> dict:
-    """La misma producción, copiada por el BCRP. La pregunta corta es la misma lectura."""
-    sale = datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy), headers={"User-Agent": UA})).json())
+def _del_banco(cliente: httpx.Client, hoy: date, cuales: Iterable[str]) -> dict:
+    """La producción en la copia del BCRP. La pregunta corta es la misma lectura, y se guarda: a dos pedidos iguales seguidos, el segundo responde con la revisión contra programas."""
+    sale = datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy, cuales), headers={"User-Agent": UA})).json(), cuales)
     if tarde := [x for x in sale["ultimos"] if x["vence"] < hoy.isoformat()]:
         raise FuenteCaida("el BCRP no da el mes que sigue", "; ".join(f"{x['que']}: el último es {x['mes']}" for x in tarde))
     return sale
@@ -223,22 +232,35 @@ def _o_del_banco(rama: Path, hoy: date, del_inei: Callable[[], T], del_banco: Ca
 
 
 def _ultimos(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
-    """Lo último medido en el campo, la pesca y la industria: del INEI, que es quien lo calcula."""
+    """Lo último medido en el campo, la pesca y todo el país: del INEI, que es quien lo calcula."""
     marca, lee = _del_inei(cliente, datos_inei.PRODUCCION, datos_inei.produccion, hoy)
 
+    @cache
     def del_banco() -> dict:
-        return _del_banco(cliente, hoy)
+        return _del_banco(cliente, hoy, [*datos_inei.FILAS])
 
     def huella() -> str:
-        return hashlib.sha256(json.dumps(del_banco(), sort_keys=True).encode()).hexdigest()[:16]
+        return _huella(del_banco())
     return ronda.fuente_parte("ultimos", "INEI, producción nacional", "una vez al mes", con_causa(lambda: _o_del_banco(rama, hoy, marca, huella)),
                               con_causa(lambda: _o_del_banco(rama, hoy, lee, del_banco)), _desde_cuando)
+
+
+def _industria(cliente: httpx.Client, hoy: date) -> Fuente:
+    """La que procesa pescado, azúcar, metales y petróleo. Sin respaldo: el INEI no publica sus doce meses."""
+    @cache
+    def lee() -> dict:
+        return _del_banco(cliente, hoy, ["industria"])
+    return ronda.fuente_parte("ultimos-industria", "BCRP, industria de recursos primarios", "una vez al mes", con_causa(lambda: _huella(lee())), con_causa(lee), _desde_cuando)
 
 
 def _comida(cliente: httpx.Client, hoy: date) -> Fuente:
     """Cuánto más cuesta la comida de la casa que hace un año. Sin respaldo: el BCRP solo la da junto con lo que se come fuera, que es otra cifra."""
     marca, lee = _del_inei(cliente, datos_inei.PRECIOS, datos_inei.precios, hoy)
     return ronda.fuente_parte("ultimos-precios", "INEI, informe de precios", "el primer día del mes", con_causa(marca), con_causa(lee), _desde_cuando)
+
+
+def _huella(parte: dict) -> str:
+    return hashlib.sha256(json.dumps(parte, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def _desde_cuando(parte: dict) -> str:
@@ -275,6 +297,7 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
             _riego(cliente, rama, hoy),
             _duracion(cliente, rama, hoy),
             _ultimos(cliente, rama, hoy),
+            _industria(cliente, hoy),
             _comida(cliente, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
