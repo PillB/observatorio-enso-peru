@@ -117,9 +117,11 @@ que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga.
 Sale de `sustitutos` ([sustitutos.md](sustitutos.md)), dentro de «De dónde llega» y solo en el alimento que la trae. Casi siempre viene vacía y el botón no sale.
 
 * **Las dos mitades van juntas en todas partes:** en el titular, las dos resaltadas; en el dibujo, lado a lado. «Cuesta la tercera parte» sola manda a comprar lo que no hay.
-* **Lo que falta de papa cae sobre el camote y la yuca con su mismo ancho.** Los dos tubos van en la misma escala. La raya negra es lo más que trajeron nunca los dos juntos: lo que haría falta la pasa de largo. Sin
-  ella, 3 600 toneladas al lado de 2 600 parecen alcanzar, y esas 3 600 ya se las come alguien.
-* **El precio va por energía, y el kilo solo en la tabla.** El del kilo es el promedio de las variedades, que nadie pagó: el 31 de diciembre da 5,46 y la papa blanca, que es la de las otras vistas, costó 5,38.
+* **Lo que falta de papa cae sobre el camote y la yuca, y al caer se angosta:** alimentan más, y bastan menos toneladas (`falta.bastaria`). Los dos tubos van en la misma escala. La raya negra es lo más que trajeron
+  nunca los dos juntos: lo que bastaría la pasa de largo. Sin ella, 3600 toneladas al lado de 2600 parecen alcanzar, y esas 3600 ya se las come alguien. Son tres marcas y ningún porcentaje: «73 % más» se leía como
+  lo que subió. Un documento sin esa cuenta pide las mismas toneladas que faltan.
+* **Dice «calorías» y no «energía», que 4 de 4 lectores pensaron primero que era luz, gas o combustible, ni «alimentarse lo mismo»:** la yuca tiene menos proteína que la papa.
+* **El precio va por calorías, y el kilo solo en la tabla.** El del kilo es el promedio de las variedades, que nadie pagó: el 31 de diciembre da 5,46 y la papa blanca, que es la de las otras vistas, costó 5,38.
 * **«Sin descontar la cáscara»** son el plátano y el olluco: la FAO no da cuánto se bota. Costarían más de lo que dice su barra.
 * **La página no aconseja.** Dice quién recomendó alternar la papa, qué día y con qué, y enlaza la nota.
 * **El movimiento es uno solo:** lo que falta cae una vez, en menos de dos segundos. Quien pide menos movimiento lo encuentra abajo.
