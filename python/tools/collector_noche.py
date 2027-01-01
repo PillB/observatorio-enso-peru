@@ -87,7 +87,7 @@ def _encendida(equipo: Equipo) -> None:
 
 def _pide(equipo: Equipo, url: str, tope: int) -> bytes:
     r = equipo.baja(url, tope)
-    if r.get("status") in (401, 403, 429) or r.get("class") in ("challenge", "robots"):
+    if r.get("status") in (401, 403, 429) or r.get("class") == "challenge":
         raise NoSePudo("negado", f"OSINERGMIN no dio el archivo ({r.get('status') or r.get('class')}): no se pide en siete días")
     if r.get("status") != 200 or not r.get("body"):
         raise NoSePudo("red", f"OSINERGMIN no respondió bien ({r.get('status') or 'sin respuesta'})")
@@ -150,10 +150,12 @@ def intenta(equipo: Equipo, ahora: datetime, anota: Callable[[dict], None]) -> d
 
 def equipo(token: str) -> Equipo:
     """El de verdad: GitHub con la clave del recolector, y OSINERGMIN con su cliente, que mira robots.txt y no insiste."""
+    import httpx
+
     from tools import peru_collector as pc
 
     def baja(url: str, tope: int) -> dict:
-        with pc.only_public(pc.httpx.Client(timeout=60.0, follow_redirects=True, headers={"User-Agent": pc.UA}, verify=pc.ssl_context())) as cliente:
+        with pc.only_public(httpx.Client(timeout=60.0, follow_redirects=True, headers={"User-Agent": pc.UA}, verify=pc.ssl_context())) as cliente:
             sesion = pc.Session(cliente)
             sesion.down[urlparse(url).netloc.lower()] = 1  # un solo pedido: el reintento es la noche siguiente
             return pc.fetch(sesion, url, max_bytes=tope)

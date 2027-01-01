@@ -198,8 +198,7 @@ def test_sin_github_no_pide_nada_y_esa_noche_puede_intentarlo_otra_vez(casa, red
 
 
 @pytest.mark.parametrize("cual", [noche.PAGINA, ARCHIVO])
-@pytest.mark.parametrize("respuesta", [{"status": 403, "body": b"no"}, {"status": 401}, {"status": 429, "body": b""}, {"status": 200, "class": "challenge", "body": b"x"},
-                                       {"status": None, "class": "robots", "body": b""}])
+@pytest.mark.parametrize("respuesta", [{"status": 403, "body": b"no"}, {"status": 401}, {"status": 429, "body": b""}, {"status": 200, "class": "challenge", "body": b"x"}])
 def test_una_negativa_descansa_siete_dias(casa, red, cual, respuesta):
     antes, red.sirve[cual] = red.sirve[cual], respuesta
     assert corre(casa, red)["motivo"] == "negado"
@@ -211,7 +210,7 @@ def test_una_negativa_descansa_siete_dias(casa, red, cual, respuesta):
     assert corre(casa, red, AHORA + timedelta(days=7))["motivo"] is None
 
 
-@pytest.mark.parametrize("respuesta", [{"status": 500, "body": b"error"}, {"status": 404, "body": b"no esta"}, {"status": None, "body": b""}, {"status": 200, "body": b""}])
+@pytest.mark.parametrize("respuesta", [{"status": 500, "body": b"error"}, {"status": 404, "body": b"no esta"}, {"status": None, "class": "robots", "body": b""}, {"status": 200, "body": b""}])
 def test_un_error_del_servidor_espera_a_la_noche_siguiente(casa, red, respuesta):
     antes, red.sirve[ARCHIVO] = red.sirve[ARCHIVO], respuesta
     assert corre(casa, red)["motivo"] == "red" and len(red.pedidos) == 2
