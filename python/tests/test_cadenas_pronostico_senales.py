@@ -44,7 +44,7 @@ def _tabla(pega: float) -> Tabla:
 
 
 LUNES = [INICIO + s * SEMANA for s in range(170, 216)]
-CORRIDOS = ("P", "PI", "lluvia", "cortes", "diesel", "testigo", *(f"cortes-girada{k}" for k in senales.GIROS))
+CORRIDOS = ("P", "PI", "lluvia", "cortes", "diesel", "testigo", "testigo-fino", *(f"cortes-girada{k}" for k in senales.GIROS))
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +57,7 @@ def hecho(tmp_path_factory):
         parche.setattr(banco, "repite", lambda *a: repite(*a[:4], 1))
         parche.setattr(banco, "desde", lambda c: c)
         parche.setattr(senales, "FAMILIAS", {"lineal": senales.lineal})
-        parche.setattr(senales, "RUIDO", {"ingreso": 0.2})
+        parche.setattr(senales, "RUIDO", {"ingreso": {"testigo": 0.2, "testigo-fino": 0.2}})
         senales.corre(carpeta, carpeta, "ingreso", [f"lineal-{j}" for j in CORRIDOS])
         salen = senales.compara(carpeta, carpeta, "ingreso", carpeta / "intentos")
         t = Tabla(filas).solo_de(pregunta("ingreso").objetivos)
@@ -68,7 +68,7 @@ def hecho(tmp_path_factory):
 
 def test_solo_ayuda_la_senal_que_de_verdad_empuja(hecho, monkeypatch):
     monkeypatch.setattr(senales, "FAMILIAS", {"lineal": senales.lineal})
-    assert senales.ayudan(hecho[1]) == ["cortes", "testigo"]
+    assert senales.ayudan(hecho[1]) == ["cortes", "testigo", "testigo-fino"]
 
 
 def test_los_cierres_de_otro_alimento_no_sirven_y_se_dice_contra_la_media_de_los_cuatro(hecho):
@@ -90,7 +90,7 @@ def test_la_senal_de_otro_es_la_media_de_los_cuatro_giros_y_con_tres_no_se_dice(
     assert dice(list(pierden)[:-1]) == {}
 
 
-@pytest.mark.parametrize("con, sin", [("PI", "P"), ("lluvia", "PI"), ("cortes", "PI"), ("diesel", "PI"), ("testigo", "PI")])
+@pytest.mark.parametrize("con, sin", [("PI", "P"), ("lluvia", "PI"), ("cortes", "PI"), ("diesel", "PI"), ("testigo", "PI"), ("testigo-fino", "PI")])
 def test_cada_senal_se_mide_contra_el_mismo_modelo_sin_ella(hecho, con, sin):
     pierde = {x["modelo"]: float(x["perdida"]) for x in hecho[2]}
     assert hecho[0]["mitad" if con == "PI" else con].toda.valor == pytest.approx(1 - pierde[f"lineal-{con}+propio"] / pierde[f"lineal-{sin}+propio"], abs=1e-4)
@@ -130,29 +130,43 @@ def test_no_se_dice_que_una_senal_no_ayuda_si_la_prueba_no_vio_a_la_que_si(testi
     assert senales.veredicto([*cortes, *_dos("testigo", *testigo)], "cortes") == dice
 
 
+@pytest.mark.parametrize("ve, dice", [("testigo", "no se ve; si ayuda, es menos de 2.0 %"), ("testigo-fino", "sin dato: la prueba tampoco vio al testigo")])
+def test_manda_el_testigo_que_se_ve_bien_y_el_fino_solo_informa(ve, dice):
+    salen = [a for t in ("testigo", "testigo-fino") for a in _dos(t, *((0.001, 0.001) if t == ve else (-0.001, -0.001)))]
+    assert senales.veredicto([*_dos("cortes", -0.01, 0.001, ls=(0.01, 0.02)), *salen], "cortes") == dice
+
+
 def test_el_testigo_dice_lo_que_paso_despues_y_se_conoce_antes_que_la_respuesta():
     """Sin ruido, el cambio de esa semana a la media de las cuatro que siguen. Las cuatro últimas no lo tienen."""
     t = Tabla([("ingreso.papa", "lima-mayor", INICIO + (7 * s + d) * UN_DIA, 2.0 ** s, INICIO + (7 * s + d + 1) * UN_DIA) for s in range(8) for d in range(7)])
-    filas = senales.testigo(t, {("ingreso.papa", "lima-mayor"): "papa"}, senales._lo_que_viene, 0.0)
+    filas = senales.testigo(t, {("ingreso.papa", "lima-mayor"): "papa"}, senales._lo_que_viene, 0.0, 11)
     assert [(f[0], f[1], f[2], f[4]) for f in filas] == [("causa.testigo", "papa", INICIO + s * SEMANA, INICIO + s * SEMANA + 6 * UN_DIA) for s in range(4)]
     assert [f[3] for f in filas] == pytest.approx([np.log((2 + 4 + 8 + 16) / 4)] * 4)
 
 
 def test_el_ruido_del_testigo_va_en_veces_lo_que_se_mueve_la_respuesta():
     t, clave = _tabla(0.0), {("ingreso.papa", "lima-mayor"): "papa"}
-    limpio, sucio = (np.array([f[3] for f in senales.testigo(t, clave, senales._lo_que_viene, r)]) for r in (0.0, 3.0))
+    limpio, sucio = (np.array([f[3] for f in senales.testigo(t, clave, senales._lo_que_viene, r, 11)]) for r in (0.0, 3.0))
     assert np.std(sucio - limpio) / np.std(limpio) == pytest.approx(3.0, rel=0.15)
 
 
 def test_el_testigo_solo_lo_ve_quien_lo_pide(monkeypatch):
     """Con el giro, cada señal es la de otro alimento; sin él, la tabla de siempre."""
     monkeypatch.setattr(rivales, "filas", lambda _: _filas(0.0))
-    tablas = {n: senales.tabla_de(None, "ingreso", n) for n in ("lineal-cortes", "arboles-testigo", "lineal-cortes-girada2")}
-    assert {n: m for n, (_, m) in tablas.items()} == {"lineal-cortes": "lineal-cortes", "arboles-testigo": "arboles-testigo", "lineal-cortes-girada2": "lineal-cortes"}
+    tablas = {n: senales.tabla_de(None, "ingreso", n) for n in ("lineal-cortes", "arboles-testigo-fino", "lineal-cortes-girada2")}
+    assert {n: m for n, (_, m) in tablas.items()} == {"lineal-cortes": "lineal-cortes", "arboles-testigo-fino": "arboles-testigo-fino", "lineal-cortes-girada2": "lineal-cortes"}
     assert [("causa.testigo", "limon") in t.claves for t, _ in tablas.values()] == [False, True, False]
     vistas = [tablas[n][0].vista(LUNES[0]) for n in ("lineal-cortes-girada2", "lineal-cortes")]
     cinco = sorted(ALIMENTOS)
     assert np.array_equal(vistas[0].de("causa.cortes", cinco[0]), vistas[1].de("causa.cortes", cinco[2]))
+
+
+def test_los_dos_testigos_van_con_sorteos_distintos(monkeypatch):
+    """Con el mismo serían casi la misma señal (0,98), y uno no diría nada que no diga el otro."""
+    monkeypatch.setattr(rivales, "filas", lambda _: _filas(0.0))
+    v = senales.con_testigos(None, "ingreso").vista(LUNES[0])
+    limon = np.array([v.de(f"causa.{t}", "limon") for t in senales.SORTEO])
+    assert abs(np.corrcoef(limon[:, np.isfinite(limon).all(0)])[0, 1]) < 0.8
 
 
 def test_la_tabla_del_examen_trae_lo_que_la_de_elegir_no(monkeypatch):

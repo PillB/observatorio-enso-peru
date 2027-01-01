@@ -106,9 +106,10 @@ test('la tabla nombra de quién no hay dato: y si son muchas, tres y cuántas m�
   const MIXTA = CAMANA({ altura: 'costa y sierra' });
   assert.deepEqual([dice_([], MIXTA, ISLAY(), sitio('1401', 'Chiclayo', { altura: 'costa y sierra' })), dice_(['Huánuco'], MIXTA, ISLAY()), dice_(['Huánuco', 'Ambo'], CAMANA()), dice_(['A', 'B', 'C', 'D', 'E'], CAMANA()), dice_(['A', 'B', 'C', 'D'], CAMANA()), dice_(undefined, CAMANA())], [': Camaná', ': Camaná, Huánuco', ': Huánuco, Ambo', ': A, B, C y otras 2', ': A, B, C, D', '']);
 });
-test('si de la mitad o más no hay dato se dice en el cuadro: con «13 %» solo, se leía «está bien»', () => {
+test('si de una de cada cinco o más no hay dato se dice en el cuadro: con «8 %» solo, se leía «está bien»', () => {
   const MIXTA = CAMANA({ altura: 'costa y sierra' }), bajo = (...l) => sinMarcas(dice.bajo('chacra', chacraCon(l, conFrescas())));
-  assert.equal(bajo(MIXTA, ISLAY()), 'sale de donde ahora hace calor de más; del 70 %, sin dato'); assert.equal(bajo(CAMANA(), ISLAY()), 'sale de donde ahora hace calor de más'); // de 10 de cada 100 tampoco hay, y va en la tabla
+  assert.equal(bajo(MIXTA, ISLAY()), 'Ahora hace calor de más donde se cosecha el 30 %; del 70 %, sin dato'); assert.equal(bajo(CAMANA(), ISLAY()), 'Ahora hace calor de más donde se cosecha el 90 %'); // de 10 de cada 100 tampoco hay, y va en la tabla
+  const de = { siembra: '' }, con_ = (nose) => sinMarcas(dice.bajo('chacra', { v: 8, es: 'calor', de, nose })); assert.deepEqual([con_(19.4), con_(19.5)].map((t) => / sin dato/.test(t)), [false, true]);
 });
 test('el mismo «9 % menos» se enciende en un alimento y en otro no: el cuadro dice cuál es cuál', () => {
   const bajo = (v, luz) => dice.bajo('llego', { v, luz }); assert.deepEqual([bajo(-9, 'menos'), bajo(-9, ''), bajo(9, ''), bajo(0.2, '')], ['que lo usual', 'dentro de lo ordinario', 'dentro de lo ordinario', '']);
@@ -122,14 +123,14 @@ test('cuánto manda cada una es de las últimas cuatro semanas, y una que el doc
 test('la papa va con las noches de la que se cosechó en esas semanas, y con sus fechas', () => {
   const cosecha = (mes, desde, hasta, sobre) => ({ lugar: '0401', nombre: 'Camaná', siembra: '2026-07', cosecha: mes, desde, hasta, parte: 30, valor: 15 + sobre, usual: 13, sobre, completa: true, menos: -8, mas: -26 });
   const e = con({ limites: [{ ...LIMITE(), cosechas: [cosecha('2026-11', '2026-07-10', '2026-08-10', 1), cosecha('2026-12', '2026-08-10', '2026-09-13', 3.7), cosecha('2027-01', '2026-09-07', '2026-10-11', 4.5)] }] }), x = suyo(e, 'papa').cuadros.at(-1).chacra;
-  assert.deepEqual([x.k, x.de.sobre], [1, 3.7]); assert.equal(dice.bajo('chacra', x), 'sale de donde hubo calor de más en ago y set');
+  assert.deepEqual([x.k, x.de.sobre], [1, 3.7]); assert.equal(sinMarcas(dice.bajo('chacra', x)), 'Calor de más en ago y set donde se cosecha el 60 %');
   assert.equal(dice.entera('chacra', x).replaceAll('\u00a0', ' '), 'el 60 % sale de donde hubo más calor del que le conviene; de ahí, la que más manda es Camaná, con noches del 10 ago al 13 set 3,7 °C sobre lo que le conviene, fuera de lo ordinario');
 });
 
 test('la lluvia que ya pasó su raya manda sobre el calor: qué parte de lo que llega sale de ahí, y cuánto llovió', () => {
   const e = con(), lluvia = (suma, lugar = '0403') => ({ l: [{ id: 'limon', ahora: { suma }, r: { umbral: 400, lugar, nombre: 'Sullana' } }] }), de = (...x) => prepara(doc(), e.son, { chacra: null, lluvia: lluvia(...x) }, { ahora: AHORA }).l[1].cuadros.at(-1).chacra;
   assert.deepEqual([de(399), de(null), de(520, '2006')], [null, null, null]); // y si de ahí no llega nada, no es noticia
-  const x = de(1520); assert.deepEqual([x.luz, sinMarcas(dice.cifra('chacra', x)), sinMarcas(dice.bajo('chacra', x)), sinMarcas(dice.entera('chacra', x))], ['mas', '30 %', 'sale de donde ya llovió 1520 mm', 'el 30 % sale de Sullana, donde ya llovió 1520 mm; del 70 %, sin dato, fuera de lo ordinario']);
+  const x = de(1520); assert.deepEqual([x.luz, sinMarcas(dice.cifra('chacra', x)), sinMarcas(dice.bajo('chacra', x)), sinMarcas(dice.entera('chacra', x))], ['mas', '30 %', 'Ya llovió 1520 mm donde se cosecha el 30 %', 'el 30 % sale de Sullana, donde ya llovió 1520 mm; del 70 %, sin dato, fuera de lo ordinario']);
 });
 
 // --- Dónde está el problema -----------------------------------------------------------------------------------------------
@@ -315,7 +316,7 @@ test('en la chacra el alto teñido es la parte con calor de más, y lo que no se
 const nombres = (s) => Object.fromEntries([...s.matchAll(/data-(?:estacion|pico)="([^"]+)"[^>]*>(.*?)<\/button>/gs)].map((m) => [m[1], m[2].replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replaceAll('\u00a0', ' ')]));
 test('cada estación dice en voz alta su alimento, su lugar y su cifra; sin dato, eso', () => {
   assert.deepEqual(nombres(dibujo(con({ caminos: [CAMINO(13)], limites: [LIMITE()] }))), {
-    'papa:chacra': 'Papa, en la chacra: 60 % sale de donde ahora hace calor de más; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic; cuenta para lo que se coseche después, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
+    'papa:chacra': 'Papa, en la chacra:  Ahora hace calor de más donde se cosecha el 60 %; de ahí, la que más manda es Camaná, 3,4 °C sobre lo que le conviene en las cuatro semanas al 27 dic; cuenta para lo que se coseche después, fuera de lo ordinario', 'papa:camino': 'Papa, en el camino: 13 % sale de donde la vía está cerrada, fuera de lo ordinario',
     'papa:llego': 'Papa, llegó a Lima: lo usual ', 'papa:mayor': 'Papa, al por mayor: 4 veces lo usual, S/ 6,00 el kilo de papa grande, fuera de lo ordinario', 'papa:puesto': 'Papa, en el puesto: 1,4 veces lo usual, S/ 5,60 el kilo de papa chica',
     'limon:chacra': 'Limón, en la chacra: sin dato', 'limon:camino': 'Limón, en el camino: sin dato', 'limon:llego': 'Limón, llegó a Lima: 25 % menos que lo usual, fuera de lo ordinario',
     'limon:mayor': 'Limón, al por mayor: lo usual, S/ 1,50 el kilo de limón grande', 'limon:puesto': 'Limón, en el puesto: 50 % menos que lo usual, S/ 2,00 el kilo de limón chica, fuera de lo ordinario' });

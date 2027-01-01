@@ -5,10 +5,12 @@
 // que lo que no se explica se vea; y que un hueco no sea un cero.
 import { aviso } from './reglas-avisos.js';
 import { enLima, exige, unicos } from './reglas-base.js';
+import { bloqueos } from './reglas-bloqueos.js';
 import { camino } from './reglas-caminos.js';
 import { basico } from './reglas-canasta.js';
 import { aporte, clave, enlace, junto, respuesta, sinChoque } from './reglas-enlaces.js';
 import { limite } from './reglas-limites.js';
+import { menosLlega } from './reglas-menos-llega.js';
 import { nodo, portada } from './reglas-nodos.js';
 import { origen } from './reglas-origenes.js';
 import { pronostico, yaPaso } from './reglas-pronosticos.js';
@@ -22,7 +24,7 @@ const TRABAJO = /todav[ií]a|aún(?!\p{L})|aprob|en prueba|sin (medir|validar|re
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por];
-const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...[...(doc.avisos ?? []), ...(doc.repeticiones ?? [])].map((x) => x.frase), ...(doc.repeticiones ?? []).map((x) => x.precio?.frase), ...[...(doc.sustitutos ?? []), ...(doc.riego ?? [])].flatMap((x) => Object.values(x.frases ?? {})), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
+const seMuestra = (doc) => [...doc.nodos.flatMap(deNodo), ...[...(doc.avisos ?? []), ...(doc.repeticiones ?? [])].map((x) => x.frase), ...(doc.repeticiones ?? []).map((x) => x.precio?.frase), ...[...(doc.sustitutos ?? []), ...(doc.riego ?? [])].flatMap((x) => Object.values(x.frases ?? {})), doc.menosLlega?.frase, doc.menosLlega?.vuelve?.frase, ...(doc.bloqueos ?? []).flatMap((b) => [b.dias?.frase, b.semanas?.frase]), ...(doc.limites ?? []).flatMap(deLimite), ...doc.enlaces.flatMap((e) => [e.frase, e.efecto?.por, e.efecto?.unidad]), ...doc.caminos.flatMap((c) => c.origenes.flatMap(deCamino))];
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));
 
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
@@ -37,11 +39,12 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['riego', riego, 'K18']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
     exige(unicos(l.map((x) => x.id ?? x.departamento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));
   });
+  if (doc.menosLlega) menosLlega(doc.menosLlega, doc);
   doc.enlaces.forEach((e) => enlace(e, nodos));
   // El que vale en un solo sentido no reparte cambios ni dibuja curvas: se aplicaría también al otro.
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia) && !e.sentido);

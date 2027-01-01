@@ -41,7 +41,9 @@ def con(cambia, medidos=MEDIDOS):
 
 
 def sale(medidos, hoy):
-    return [*r._corte(medidos, hoy, "otro programa")]
+    """Lo que iría a la pantalla, con una lluvia cualquiera."""
+    c = r.corte(medidos, hoy)
+    return [r._a_la_pantalla(medidos, c, {"desde": "2026-12-07", "hasta": "2026-12-27", "mm": 390.1}, "otro programa")] if c else []
 
 
 # --- Qué informes se piden ----------------------------------------------------------------------------------------------------
@@ -137,16 +139,64 @@ def test_el_29_de_febrero_tambien_tiene_usual():
 # --- Cuándo sale ----------------------------------------------------------------------------------------------------------------
 
 def test_el_corte_del_8_de_diciembre_de_2026():
+    """La lluvia son las tres semanas de la serie: 204,7, 34,5 y 150,8 mm."""
     x, = r.arma(t.FIJOS, HOY, "otro programa")["riego"]
     assert (x["hoy"], x["bajo"], x["vence"]) == ({"valor": 1.86, "fecha": "2026-12-29"}, {"de": 5, "desde": "2026-12-08", "dias": 22}, "2027-01-03")
-    assert x["frases"]["lleva"] == ("El canal que trae agua de Poechos a Piura llevó 1,9 m³/s el 29 de diciembre, y menos de 5 desde el 8 de diciembre. "
-                                    "En estas semanas, en 8 de los 10 años anteriores, llevó de 9 a 17.")
     assert x["serie"][0] == ["2026-11-08", 24.49] and x["serie"][-23:-20] == [["2026-12-07", 12.4], ["2026-12-08", 0.81], ["2026-12-09", 0.99]] and len(x["serie"]) == 52
+    assert {k: x["lluvia"][k] for k in ("desde", "hasta", "mm")} == {"desde": "2026-12-07", "hasta": "2026-12-27", "mm": 390.0}
+    assert x["frases"] == {
+        "lleva": "El canal que trae agua de Poechos a Piura llevó 1,9 m³/s el 29 de diciembre, y menos de 5 desde el 8: barro y palizada taparon la toma. "
+                 "En estas semanas, en 8 de los 10 años anteriores, llevó de 9 a 17.",
+        "riega": "De él riegan los limoneros de Cieneguillo, en Sullana, donde del 7 al 27 de diciembre llovieron cerca de 390 mm. San Lorenzo, el valle de Piura con más limón, riega de otra represa."}
 
 
-def test_sin_la_firma_de_quien_la_repitio_no_sale():
-    assert r.arma(t.FIJOS, HOY, None) == {"riego": []}
+def test_un_corte_que_nadie_firmo_no_sale_y_se_dice(monkeypatch):
+    monkeypatch.setattr(r, "CORTES", {})
+    with pytest.raises(ValueError, match="desde el 2026-12-08 y nadie firmó"):
+        r.arma(t.FIJOS, HOY, None)
+    assert r.arma(t.FIJOS, VISTO + 6 * UN_DIA, None) == {"riego": []}, "sin corte que contar no hace falta firma"
 
+
+def test_la_firma_de_un_corte_vale_solo_para_ese_y_su_causa_se_va_con_el(monkeypatch):
+    suyo = r.CORTES[date(2026, 12, 8)]
+    monkeypatch.setattr(r, "CORTES", {date(2026, 12, 8): suyo._replace(firma="la de ese corte")})
+    assert r.arma(t.FIJOS, HOY, None)["riego"][0]["firma"] == "la de ese corte" and r.quien_firma(date(2027, 3, 1), None) is None and r.quien_firma(date(2027, 3, 1), "general") == "general"
+    otro, = sale(con({date(2026, 12, 20): 5.0}), HOY)
+    assert otro["causa"] is None and "y menos de 5 desde el 21. En estas" in otro["frases"]["lleva"]
+
+
+# --- La lluvia que va al lado ---------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("desde", "corte", "son"), [(date(2026, 12, 8), date(2026, 12, 26), ("2026-12-07", "2026-12-20", 239.2)), (date(2026, 12, 7), date(2026, 12, 27), ("2026-12-07", "2026-12-27", 390.0)),
+                                                     (date(2026, 12, 20), date(2026, 12, 31), ("2026-12-14", "2026-12-27", 185.3))])
+def test_la_lluvia_va_en_semanas_enteras_desde_la_del_primer_dia_del_corte(desde, corte, son):
+    x = r._llovio(t.FIJOS, desde, corte)
+    assert (x["desde"], x["hasta"], x["mm"]) == son
+
+
+def test_sin_la_lluvia_de_esas_semanas_no_sale():
+    with pytest.raises(ValueError, match="semana del 2026-12-28: sin ella no sale"):
+        r._llovio(t.FIJOS, date(2026, 12, 29), date(2027, 1, 6))
+
+
+def test_si_a_la_lluvia_le_falta_una_semana_del_medio_no_se_suma_lo_demas(monkeypatch):
+    de_verdad = r.limon_lluvia._lluvia
+
+    def sin_una(*x):
+        sale = de_verdad(*x)
+        return sale._replace(mm={d: v for d, v in sale.mm.items() if d != date(2026, 12, 14)})
+    monkeypatch.setattr(r.limon_lluvia, "_lluvia", sin_una)
+    with pytest.raises(ValueError, match="semana del 2026-12-14"):
+        r.arma(t.FIJOS, HOY, "otro programa")
+
+
+@pytest.mark.parametrize(("mm", "desde", "dice"), [(9.9, "2026-12-07", "donde del 7 al 27 de diciembre casi no llovió."), (10, "2026-12-07", "donde del 7 al 27 de diciembre llovieron cerca de 10 mm."),
+                                                   (394.9, "2026-11-30", "donde del 30 de noviembre al 27 de diciembre llovieron cerca de 390 mm.")])
+def test_como_se_dice_la_lluvia(mm, desde, dice):
+    assert dice in r._riega({"desde": desde, "hasta": "2026-12-27", "mm": mm})
+
+
+# --- Cuándo no sale -------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize(("dias", "salen"), [(7, 0), (8, 1)])
 def test_la_limpieza_de_una_semana_no_sale(dias, salen):

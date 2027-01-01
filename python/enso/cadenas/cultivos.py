@@ -1,13 +1,13 @@
 """Escribe el clima semanal por provincia, junto y por alimento, para «Cómo se conecta».
 
-    python -m enso.cadenas.cultivos aprende CARPETA SALIDA      # una vez al año, cuando el SENAMHI alargue el PISCOt
+    python -m enso.cadenas.cultivos aprende CARPETA SALIDA      # cuando el SENAMHI publique otro PISCOt
     python -m enso.cadenas.cultivos limites CARPETA SALIDA
     python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
     python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
     python -m enso.cadenas.cultivos siembras CARPETA SALIDA
 
 ``CARPETA`` trae lo ya bajado: ``hectareas.csv`` (alimento, ubigeo, hectáreas), ``imerg.npz`` (lo deja ``cultivos_rapida``) y ``temperatura.npz``
-(las ``Fuentes`` de ``cultivos_temperatura``, para maxima y minima). Para ``siembras``, los Excel del MIDAGRI en
+(lo deja ``cultivos_piscot``). Para ``siembras``, los Excel del MIDAGRI en
 ``boletines/AAAA-MM.xlsx`` y ``anuarios/AAAA.xls``, y ``siea-origen.csv.gz``, lo que cada departamento manda a Lima. Para ``aprende``, todo lo anterior menos los Excel, y lo ya
 entregado: ``clima-lluvia-imerg``, ``clima-temperatura-estimada`` y ``clima-temperatura-pisco`` (cada uno también ``-alimento``), ``cultivos-siembras.csv.gz`` y
 ``clima-provincias-servibles.csv``, y ``siea-origen.csv.gz``. Para ``limites``, los dos de temperatura, ``clima-usual.csv`` y ``cultivos-calendario.csv``. Lo de cada tres horas no pasa por aquí:
@@ -44,8 +44,7 @@ ALIMENTOS = ("papa", "tomate", "cebolla", "zanahoria", "limon")
 DE_VALLE, VALLES = ("papa-valle",), Path(__file__).resolve().parents[1] / "data" / "cadenas" / "cultivos-valles.csv"
 #: Todo el IMERG es de la versión rápida (``cultivos_rapida``), que sale a los dos días.
 TARDA_LLUVIA = 2 * DIA
-#: La temperatura estimada aprende del PISCOt que salió este día: antes nadie pudo conocerla.
-PISCOT, ULTIMO_PISCOT, TARDA_ESTIMADA = np.datetime64("2026-12-11"), 2025, 3 * DIA
+TARDA_ESTIMADA = 3 * DIA
 #: La temperatura de un alimento sale en las provincias con estas hectáreas de él o más en 2012. La lluvia, en todas las que tienen alguna.
 MINIMO_HA = 50.0
 CONTRATO, LLUVIA = "serie,lugar,fecha,valor,publicado", "lluvia.total.imerg"
@@ -95,8 +94,9 @@ def publicado_lluvia(semanas: np.ndarray) -> np.ndarray:
     return semanas + 6 * DIA + TARDA_LLUVIA
 
 
-def publicado_temperatura(semanas: np.ndarray) -> np.ndarray:
-    return np.maximum(PISCOT, semanas + 6 * DIA + TARDA_ESTIMADA)
+def publicado_temperatura(semanas: np.ndarray, piscot: np.datetime64) -> np.ndarray:
+    """La estimada aprende del PISCOt que salió ese día: antes nadie pudo conocerla."""
+    return np.maximum(piscot, semanas + 6 * DIA + TARDA_ESTIMADA)
 
 
 def _donde_hay(hectareas: dict[str, float], minimo: float) -> dict[str, float]:
@@ -136,17 +136,27 @@ def lluvia(carpeta: Path, salida: Path) -> dict[str, int]:
 def _por_distrito(carpeta: Path) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """Las semanas, y por variable una columna por distrito."""
     with np.load(carpeta / "temperatura.npz") as r:
-        t = {v: temp.todos_los_anios(_fuentes(r, v), ULTIMO_PISCOT) for v in diario.VARIABLE}
+        t = {v: temp.todos_los_anios(_fuentes(r, v), int(r["hasta"])) for v in diario.VARIABLE}
         return r["semanas"], {**t, "media": (t["maxima"] + t["minima"]) / 2}
 
 
+def _medida(carpeta: Path) -> tuple[np.datetime64, np.ndarray, dict[str, np.ndarray]]:
+    """Qué día salió el PISCOt, y su temperatura por distrito desde 1981."""
+    with np.load(carpeta / "temperatura.npz") as r:
+        t = {v: r[f"piscot_{v}"].astype("float64") for v in diario.VARIABLE}
+        return np.datetime64(str(r["publicada"])), r["piscot_semanas"], {**t, "media": (t["maxima"] + t["minima"]) / 2}
+
+
 def temperatura(carpeta: Path, salida: Path) -> dict[str, int]:
-    c, n, (semanas, t) = campo(carpeta), {}, _por_distrito(carpeta)
-    publicado = publicado_temperatura(semanas)
-    for nombre, alimentos in (("clima-temperatura-estimada.csv.gz", ()), ("clima-temperatura-estimada-alimento.csv.gz", (*ALIMENTOS, *DE_VALLE))):
-        filas = (f for v, x in t.items() if not (alimentos and v == "media")
-                 for f in reparte(f"temperatura.{v}.estimada", semanas, x, c, publicado, alimentos, MINIMO_HA))
-        n[nombre] = escribe(salida / nombre, filas)
+    """La del SENAMHI, ``pisco``, y la que sigue hasta hoy, ``estimada``."""
+    c, n = campo(carpeta), {}
+    salio, medidas, medida = _medida(carpeta)
+    semanas, estimada = _por_distrito(carpeta)
+    for cual, sem, t, publicado in (("pisco", medidas, medida, np.full(len(medidas), salio)), ("estimada", semanas, estimada, publicado_temperatura(semanas, salio))):
+        for sufijo, alimentos in (("", ()), ("-alimento", (*ALIMENTOS, *DE_VALLE))):
+            nombre = f"clima-temperatura-{cual}{sufijo}.csv.gz"
+            n[nombre] = escribe(salida / nombre, (f for v, x in t.items() if not (alimentos and v == "media")
+                                                  for f in reparte(f"temperatura.{v}.{cual}", sem, x, c, publicado, alimentos, MINIMO_HA)))
     return n
 
 
@@ -250,11 +260,12 @@ def _pesos(c: Campo, series: Iterable[str]) -> dict[str, dict[str, np.ndarray]]:
 def _receta(carpeta: Path, c: Campo, pide: dict[str, set[str]]) -> dict:
     w = _pesos(c, pide)
     with np.load(carpeta / "temperatura.npz") as r:
-        sabe = temp.anio(r["semanas"]) <= ULTIMO_PISCOT
+        hasta = int(r["hasta"])
+        sabe = temp.anio(r["semanas"]) <= hasta
         sabido = {v: temp.ajusta(_fuentes(r, v), sabe) for v in diario.VARIABLE}
     with np.load(carpeta / "imerg.npz") as r:
         lat, lon, vale = r["lat"], r["lon"], np.isfinite(r["valores"][-400:]).mean(axis=0) > 0.5
-    salen: dict[str, Any] = {"aprendida_hasta": ULTIMO_PISCOT, "aeropuertos": {v: receta.curvas(a) for v, a in sabido.items()}, "temperatura": {}, "lluvia": {}}
+    salen: dict[str, Any] = {"aprendida_hasta": hasta, "aeropuertos": {v: receta.curvas(a) for v, a in sabido.items()}, "temperatura": {}, "lluvia": {}}
     for s, lugares in sorted(pide.items()):
         que, cual, _ = s.split(".")
         salen[que][s] = {p: receta.lluvia(lat, lon, vale, c.distritos, w[s][p]) if que == "lluvia" else receta.temperatura(sabido[cual], c.distritos, w[s][p])

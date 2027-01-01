@@ -120,6 +120,23 @@ def test_lo_usual_mira_solo_tres_anos_a_cada_lado():
     assert x.usual(cosecha, 2013, [2009, 2010, 2011, 2014, 2016, 2017])[:2] == [168.2, None], "2010, 2011, 2014 y 2016: 673 entre 4"
 
 
+def test_la_lluvia_firmada_y_la_que_llega_cada_dia_son_la_misma_version():
+    """La historia venía de la versión definitiva de la NASA y lo nuevo, de la rápida, que en 2023 dio 834 mm donde la otra da 519: un año de ahora se comparaba con otra vara."""
+    firmada = x._seguidas(json.loads(x.FIJO.read_text(encoding="utf-8"))["lluvia"])
+    de_la_ronda = x._leida(x.FIJO.parent / "clima-inicio.csv.gz", x.LLUEVE, x.SULLANA)
+    juntas = {*firmada} & {*de_la_ronda}
+    assert len(juntas) > 400 and max(abs(firmada[d] - de_la_ronda[d]) for d in juntas) <= 0.1
+
+
+def test_lo_firmado_de_noviembre_y_diciembre_no_lo_desmiente_ningun_ano_que_este_en_el_archivo():
+    fijo = json.loads(x.FIJO.read_text(encoding="utf-8"))
+    mm = x._seguidas(fijo["lluvia"])
+    lluvia = x.Lluvia(mm, max(mm))
+    de_antes = [sum(lluvia.meses(a + 1)[:2]) for a in range(2007, fijo["antes"]["hasta"] + 1)]
+    desde, raya = x._numeros(fijo["antes"]["frase"])
+    assert max(de_antes) <= fijo["antes"]["mayor"] <= raya and desde == 2000, "la versión rápida empieza en junio de 2000"
+
+
 def test_el_primer_dia_del_ano_ya_habla_del_nuevo_con_la_lluvia_de_antes(tmp_path):
     ruta = _fijo(tmp_path)
     assert _arma(tmp_path, date(2026, 12, 30), ruta)["ahora"]["ano"] == 2026
@@ -247,10 +264,10 @@ def test_si_el_banco_cambia_de_unidad_se_detiene_y_si_corrige_un_mes_no(tmp_path
 # --- Lo firmado ---------------------------------------------------------------------------------------------------------------
 
 def test_lo_que_viene_con_el_codigo_da_los_cuatro_anos_que_firmo_la_validacion(tmp_path):
-    """540, 586, 854 y 523 mm con la lluvia de todos los cultivos; con la de los campos de limón, que es la que la ronda guarda, unos pocos menos. Ningún año seco se acerca a la raya."""
+    """528, 659, 1 095 y 853 mm con la lluvia de todos los cultivos; con la de los campos de limón, que es la que la ronda guarda, unos pocos menos. Ningún año seco se acerca a la raya."""
     r = _arma(tmp_path, date(2026, 12, 31), x.FIJO)
     assert [a["ano"] for a in r["anos"]] == [2008, 2012, 2017, 2023] and r["secos"]["anos"] == 16
-    assert all(abs(a["semanas"][-1] / otro - 1) < 0.03 for a, otro in zip(r["anos"], (540, 586, 854, 523))) and r["secos"]["semanas"][-1] < 330
+    assert all(abs(a["semanas"][-1] / otro - 1) < 0.04 for a, otro in zip(r["anos"], (528, 659, 1095, 853))) and r["secos"]["semanas"][-1] < 330
     peor = [min(range(12), key=lambda m: a["cosecha"][m] / a["usual"][m]) + 1 for a in r["anos"]]
     assert peor == [9, 9, 9, 9]
 

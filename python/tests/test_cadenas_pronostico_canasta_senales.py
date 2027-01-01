@@ -53,7 +53,10 @@ def medidas():
         parche.setattr(banco, "origenes", lambda: LUNES)
         parche.setattr(banco, "desde", lambda c: c)
         filas = list(_filas(0.3))
-        t = senales.con_testigo([*filas, *canasta.resultados(Tabla(filas))], 0.2)
+        parche.setattr(canasta, "filas", lambda *_: [*filas, *canasta.resultados(Tabla(filas))])
+        parche.setattr(senales, "causas", lambda _: [])
+        parche.setattr(senales, "RUIDO", {"testigo": 0.2, "testigo-fino": 0.2})
+        t = senales.tabla(None)
         c = senales.corre(t, senales.modelos(), procesos=1)
         return {a.senal: a for a in senales.ayudas(t, c, banco.pon_notas(c, t))}
 
@@ -65,11 +68,11 @@ def test_el_cierre_que_encarece_ayuda_y_las_otras_senales_no(medidas):
 def test_la_prueba_ve_al_testigo_que_dice_lo_que_paso_cuatro_semanas_despues(medidas):
     """Sin ruido es la respuesta: el cambio que se conoce un mes más tarde. Las cuatro últimas semanas no la tienen."""
     filas = list(_filas(0.3))
-    t = senales.con_testigo([*filas, *canasta.resultados(Tabla(filas))], 0.0)
-    v = t.verdad()
+    filas += canasta.resultados(Tabla(filas))
+    v = Tabla([*filas, *senales.testigo(Tabla(filas), senales._los_19(), senales._lo_que_viene, 0.0, 11)]).verdad()
     dice, paso = v.de("causa.testigo", "20"), v.de("canasta.20", "20")
     assert np.allclose(dice[:-4], np.log(paso[4:] / 100), equal_nan=True) and np.isnan(dice[-4:]).all() and np.isfinite(dice).sum() > 200
-    assert medidas["testigo"].toda.li95 > 0.1
+    assert min(medidas[t].toda.li95 for t in ("testigo", "testigo-fino")) > 0.1
 
 
 def test_ayuda_mas_la_semana_del_cierre(medidas):

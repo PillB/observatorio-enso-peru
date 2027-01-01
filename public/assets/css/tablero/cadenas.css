@@ -594,9 +594,8 @@
 [data-subpestana=cadenas] .tod-e.tod-luz { color: var(--fg); }
 [data-subpestana=cadenas] .tod-e.tod-luz b { font-size: 0.95rem; font-weight: 800; }
 [data-subpestana=cadenas] .tod-e small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; }
-/* De dos cosas habla la chacra: cuánto sale de ahí y de cuánto no hay dato. La cifra va en el mismo renglón que su frase, y caben las dos. */
+/* De dos cosas habla la chacra: de cuánto hace calor de más y de cuánto no hay dato. Va toda en palabras, en dos renglones. */
 [data-subpestana=cadenas][data-ancha] .tod-e-chacra { display: block; line-height: 1.2; text-wrap: balance; }
-[data-subpestana=cadenas][data-ancha] .tod-e-chacra b { margin-right: 0.35rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e-chacra small { overflow: visible; white-space: normal; }
 [data-subpestana=cadenas] .tod-e.tod-fino :is(b, small) { padding: 0 0.25rem; border-radius: 3px; background: var(--bg-elev); }
 /* El Tablero pone con mayúscula lo que empieza un renglón; aquí la frase viene de la cifra («18 % menos que lo usual»), y «s/d» se escribe así. */
@@ -675,6 +674,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .tod-filas { gap: 0.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-fila { grid-template-columns: 6.2rem 3fr 2fr; gap: 0 1rem; align-items: center; }
 [data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-toque { grid-column: 1; align-self: end; }
+[data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-llega { grid-column: 2; } /* en «Esencial» lo de la primera columna no está, y los nombres se corrían un sitio */
+[data-subpestana=cadenas][data-ancha] .tod-cabeza .tod-cuesta { grid-column: 3; }
 [data-subpestana=cadenas][data-ancha] :is(.tod-que, .tod-soles) { display: none; }
 [data-subpestana=cadenas][data-ancha] .tod-nombre { grid-column: 1; font-size: 1.15rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e { padding-left: 2.4rem; }
@@ -722,3 +723,68 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
   [data-subpestana=cadenas] .sus-cae .sus-baja { transform-box: fill-box; transform-origin: 50% 0; animation: cad-cierra 1.1s 0.5s cubic-bezier(0.3, 0, 0.2, 1) both; }
   [data-subpestana=cadenas] .sus-cae .sus-luego { animation: cad-aparece 0.4s 1.5s both; }
 }
+
+/* Comer lo básico: el mapa, un renglón por departamento y el tubo del que se mira. Lo que pasó va lleno; lo que puede pasar, abierto. */
+[data-subpestana=cadenas] .bas-panel { --tod-hay: #a9cbe4; --tod-usual: #c3cedb; --bas-algo: #f4a673; --bas-baja: #a9cbe4; }
+[data-theme=dark] [data-subpestana=cadenas] .bas-panel { --tod-hay: #24506f; --tod-usual: #3b4c60; --bas-algo: #96420f; --bas-baja: #24506f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .bas-panel { --tod-hay: #24506f; --tod-usual: #3b4c60; --bas-algo: #96420f; --bas-baja: #24506f; } }
+[data-subpestana=cadenas] .bas-junto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.6rem; }
+[data-subpestana=cadenas] .bas-junto > div { min-width: 0; }
+[data-subpestana=cadenas] .bas-mapa:empty { display: none; }
+[data-subpestana=cadenas] .bas-pais { display: block; width: 100%; max-height: 17rem; }
+[data-subpestana=cadenas] .bas-pais path { stroke: var(--bg-elev); stroke-width: 2; }
+[data-subpestana=cadenas] .bas-pais [data-depto] { cursor: pointer; }
+[data-subpestana=cadenas] :is(.bas-nada, .bas-c-nada) { fill: var(--bg-sunk); background: var(--bg-sunk); }
+[data-subpestana=cadenas] :is(.bas-igual, .bas-c-igual) { fill: var(--tod-hay); background: var(--tod-hay); }
+[data-subpestana=cadenas] :is(.bas-algo, .bas-c-algo) { fill: var(--bas-algo); background: var(--bas-algo); }
+[data-subpestana=cadenas] :is(.bas-mucho, .bas-c-mucho) { fill: var(--cha-calor); background: var(--cha-calor); }
+[data-subpestana=cadenas] :is(.bas-menos, .bas-c-menos) { fill: var(--cad-hay); background: var(--cad-hay); }
+[data-subpestana=cadenas] .bas-pais .bas-puesto { stroke: var(--fg); stroke-width: 5; }
+[data-subpestana=cadenas] .bas-lista { display: grid; gap: 0.2rem; }
+[data-subpestana=cadenas] .bas-filas { list-style: none; margin: 0; padding: 0; }
+[data-subpestana=cadenas] :is(.bas-cabeza, .bas-fila) { display: grid; grid-template-columns: 6.4rem minmax(0, var(--ya, 1fr)) minmax(0, var(--va, 1fr)); gap: 0 0.9rem; align-items: center; margin: 0; padding: 0 0.3rem; }
+[data-subpestana=cadenas] .bas-solo :is(.bas-cabeza, .bas-fila) { grid-template-columns: 6.4rem minmax(0, 1fr); }
+[data-subpestana=cadenas] .bas-cabeza { align-items: end; font-size: 0.78rem; line-height: 1.25; color: var(--fg-2); }
+[data-subpestana=cadenas] .bas-cabeza b { display: block; color: var(--fg); font-size: 0.88rem; }
+[data-subpestana=cadenas] .bas-fila { box-sizing: border-box; width: 100%; min-height: var(--renglon, 2.7rem); border: 0; border-left: 4px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .bas-fila:hover { background: var(--bg-sunk); }
+[data-subpestana=cadenas] .bas-fila[aria-pressed=true] { border-left-color: var(--brand); background: var(--bg-sunk); }
+[data-subpestana=cadenas] .bas-fila:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+[data-subpestana=cadenas] .bas-fila b { font-weight: 600; }
+[data-subpestana=cadenas] :is(.bas-ya, .bas-va) { display: grid; gap: 0.1rem 0.5rem; align-items: center; }
+[data-subpestana=cadenas] .bas-fila i { font-style: normal; white-space: nowrap; color: var(--fg-2); }
+[data-subpestana=cadenas] .bas-fila .bas-fuera { color: var(--fg); font-weight: 700; }
+[data-subpestana=cadenas] .bas-barra { display: block; width: 100%; height: 0.8rem; overflow: visible; }
+[data-subpestana=cadenas] .bas-cero { stroke: var(--fg); stroke-width: 1; }
+[data-subpestana=cadenas] .bas-suele { fill: var(--tod-usual); opacity: 0.7; }
+[data-subpestana=cadenas] .bas-fue { transform: scaleY(0.5); transform-box: fill-box; transform-origin: 50% 50%; }
+[data-subpestana=cadenas] .bas-sube { fill: color-mix(in srgb, var(--cha-calor) 32%, var(--bg-elev)); }
+[data-subpestana=cadenas] .bas-baja { fill: var(--bas-baja); }
+[data-subpestana=cadenas] .bas-c-suele { background: var(--tod-usual); }
+[data-subpestana=cadenas] .bas-c-sube { background: linear-gradient(90deg, var(--bas-baja) 50%, color-mix(in srgb, var(--cha-calor) 32%, var(--bg-elev)) 50%); }
+[data-subpestana=cadenas] .bas-suyo h3 { margin: 0; font-size: 1.05rem; }
+[data-subpestana=cadenas] .bas-suyo p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.35; }
+[data-subpestana=cadenas] .bas-tubo { display: block; width: 100%; overflow: visible; }
+[data-subpestana=cadenas] .bas-hay { fill: var(--tod-hay); }
+[data-subpestana=cadenas] .bas-abre { fill: color-mix(in srgb, var(--cha-calor) 14%, transparent); stroke: var(--cha-calor); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .bas-letrero { fill: var(--fg-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .bas-cifra { fill: var(--fg); font-size: 0.95rem; font-weight: 700; }
+[data-subpestana=cadenas][data-ancha] .bas-junto { grid-template: auto 1fr / 15rem minmax(0, 1fr) 24rem; }
+[data-subpestana=cadenas][data-ancha] .bas-donde { grid-row: 1 / 3; }
+[data-subpestana=cadenas][data-ancha] .bas-todos { grid-area: 1 / 2 / 3 / 3; }
+[data-subpestana=cadenas][data-ancha] .bas-junto > .cad-clave { grid-column: 3; align-self: end; }
+[data-subpestana=cadenas][data-ancha] .bas-panel .cad-respuesta { max-width: none; text-wrap: wrap; }
+[data-subpestana=cadenas][data-ancha] .bas-panel .cad-dice { min-height: 0; }
+[data-subpestana=cadenas][data-ancha] .bas-pais { max-height: 24rem; }
+/* Las cifras van aparte de las barras: así 1 % mide lo mismo en las dos columnas. */
+[data-subpestana=cadenas][data-ancha] :is(.bas-cabeza, .bas-fila) { grid-template-columns: 6.4rem minmax(0, var(--ya, 1fr)) 2.9rem minmax(0, var(--va, 1fr)) 5.8rem; gap: 0 0.5rem; }
+[data-subpestana=cadenas][data-ancha] .bas-solo :is(.bas-cabeza, .bas-fila) { grid-template-columns: 6.4rem minmax(0, 1fr) 5.8rem; }
+[data-subpestana=cadenas][data-ancha] .bas-cabeza span + span { grid-column: span 2; }
+[data-subpestana=cadenas][data-ancha] :is(.bas-ya, .bas-va) { display: contents; }
+[data-subpestana=cadenas][data-ancha] .bas-ya i { grid-column: 3; }
+[data-subpestana=cadenas][data-ancha] .bas-va i { grid-column: 5; }
+[data-subpestana=cadenas][data-ancha] .bas-solo .bas-va i { grid-column: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-subpestana=cadenas] .bas-corre { animation: bas-corre 1.6s cubic-bezier(0.3, 0, 0.2, 1) both; }
+}
+@keyframes bas-corre { from { clip-path: inset(-20% 100% 0 0); } to { clip-path: inset(-20% 0 0 0); } }

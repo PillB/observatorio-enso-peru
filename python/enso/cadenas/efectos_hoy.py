@@ -26,8 +26,12 @@ VENCE = 14
 
 
 def que_hace_dano(datos: Path) -> dict[str, dict]:
-    """Alimento → ``masVisto`` y, por lugar: ``desde`` cuántos milímetros, ``sobre`` cuántos según el día del año, y qué ``parte`` de Lima manda en cada mes."""
-    todos, maximo = np.arange(1, 367), campo.expuesto(datos, campo.Corte())[muestra().calendario.anio >= campo.PRIMER_ANIO_E2, :, 0].max(0)
+    """Alimento → ``masVisto`` y, por lugar: ``desde`` cuántos milímetros, ``sobre`` cuántos según el día del año, y qué ``parte`` de Lima manda en cada mes.
+
+    Todo con el mismo satélite que trae la lluvia de hoy, y en la misma versión. Los pluviómetros marcan otras semanas (62,6 de cada 100 en la papa, contra 51,9): con ellos de
+    vara, «nunca visto» diría en qué se diferencian dos aparatos y no si llueve más que antes.
+    """
+    todos, maximo = np.arange(1, 367), campo.expuesto(datos, SATELITE)[muestra().calendario.anio >= campo.PRIMER_ANIO_E2, :, 0].max(0)
     suelen, sale = [campo.suelen_mandar(datos, mes) for mes in range(1, 13)], {}
     for j, a in enumerate(campo.ALIMENTOS):
         lugares = campo.provincias(datos, a, SATELITE.cuales)

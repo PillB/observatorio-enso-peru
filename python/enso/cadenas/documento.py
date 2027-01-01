@@ -384,14 +384,16 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
          "respuestas": ("de", "a"), "limites": ("regla",), "viajes": ("lugar",), "avisos": ("id",), "repeticiones": ("id",), "sustitutos": ("id",),
-         "basicos": ("departamento",), "riego": ("id",)}
+         "basicos": ("departamento",), "bloqueos": ("id",), "riego": ("id",)}
+#: Lo que no es una lista: una cosa sola, que ocupa el lugar de la que había.
+SUELTOS = ("examen", "menosLlega")
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
     """El documento con lo que entregó un equipo. Dos respuestas a lo mismo dentro de una entrega no se eligen aquí: es un error de esa entrega."""
-    if ajenas := sorted(set(parte) - set(MISMO) - {"examen"}):
-        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es de ninguna lista del documento")
-    salen = {**doc, "examen": parte.get("examen", doc["examen"])}
+    if ajenas := sorted(set(parte) - {*MISMO, *SUELTOS}):
+        raise ValueError(f"{nombre} trae {', '.join(ajenas)}, que no es nada que el documento lleve")
+    salen = doc | {k: parte[k] for k in SUELTOS if k in parte}
     for lista, claves in MISMO.items():
         nuevas = {tuple(x.get(k) for k in claves): x for x in parte.get(lista, [])}
         if len(nuevas) < len(parte.get(lista, [])):
@@ -427,6 +429,8 @@ def contrasta(doc: dict) -> dict:
 
 #: Pasados estos días la temperatura de una semana no habla de hoy: es el ``VIEJO`` de la revisión de la página, que la rechaza.
 VIEJO = 14
+#: Una cuenta firmada que se vuelve a hacer cada enero. Pasados estos días desde que se hizo (``hecha``), la revisión de la página la rechaza.
+CADA_ENERO = 400
 
 
 def _de_estos_dias(doc: dict, fecha: str) -> bool:
@@ -439,9 +443,15 @@ def vigente(doc: dict) -> dict:
     def de_ahora(x: dict) -> bool:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos") if k in doc}
+    doc = _sin_cuentas_viejas(doc)
     return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
             **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
             **{k: [x for x in doc[k] if x[hasta] >= _hoy(doc)] for k, hasta in (("basicos", "vale"), ("riego", "vence")) if k in doc}}
+
+
+def _sin_cuentas_viejas(doc: dict) -> dict:
+    x = doc.get("menosLlega")
+    return doc if not x or (date.fromisoformat(_hoy(doc)) - date.fromisoformat(x["hecha"])).days <= CADA_ENERO else {k: v for k, v in doc.items() if k != "menosLlega"}
 
 
 def _hoy(doc: dict) -> str:
@@ -472,7 +482,7 @@ def _cierre(puntos: list[dict]) -> dict:
         return {**puntos[0], "puntos": 1}
     primero, ultimo = puntos[0], puntos[-1]
     return {"via": primero["via"], "lugar": primero["lugar"], "km": primero["km"], "hasta": ultimo["km"], "desde": min(p["desde"] for p in puntos),
-            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos)}
+            "que": f"{len(puntos)} puntos dañados", "puntos": len(puntos), **_entre(puntos), **({"protesta": True} if all(p.get("protesta") for p in puntos) else {})}
 
 
 def cierres(cortes: list[dict]) -> list[dict]:

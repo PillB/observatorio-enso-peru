@@ -1,34 +1,53 @@
 """El canal que trae agua de Poechos a Piura, al lado del limón: cuánto lleva, cuánto lleva otros años en estas semanas y desde qué día casi nada. La lista ``riego`` del documento.
 
-Es un hecho y nada más: no dice por qué, ni habla del precio. En los cortes largos de 2016 a 2026 el precio del limón se movió una vez de cuatro (``datos.md``).
+Es un hecho: no habla del precio, que en los cortes largos de 2016 a 2026 se movió con ellos una vez de cuatro (``datos.md``).
 
 * **Dónde se mira:** en el kilómetro 29,9. Cuando lo cierran, la salida de la represa viene en blanco y ahí no (``datos_agua.CANALES``).
 * **Cuándo sale:** si lleva más de ``SEMANA`` días seguidos con menos de ``BAJO``, en una época en que suele llevar más. La limpieza de casi todos los años dura seis.
 * **Si el informe viene sin ese canal,** ese día queda en blanco, que no es un cero, y vale el último medido con su fecha. A los ``VENCE`` días caduca: sale de la pantalla, y el
   renglón de la fuente dice desde cuándo no viene.
+* **Con la lluvia al lado, siempre:** sola, la cifra del canal se lee «al limón le falta agua», y en diciembre de 2026 cayeron 390 mm en Cieneguillo. Sin la lluvia no sale.
 * **De quién riega:** los limoneros de Cieneguillo, en Sullana (Correo, 3 de noviembre de 2024). San Lorenzo tiene 10 696 de las 18 353 hectáreas de limón de Piura y su propia
-  represa (Dirección Regional de Agricultura, abril de 2024). Sin esa frase se leería que el limón se quedó sin agua.
+  represa (Dirección Regional de Agricultura, abril de 2024).
+* **Por qué se cortó** solo se dice si está firmado para ese corte, con sus fuentes, y se va con él (``CORTES``). Del de diciembre de 2026 nadie discute qué tapa la toma; sí quién llevó
+  el barro hasta ahí: unos dicen que las lluvias, y otros, que la represa soltó 68 hm³ en un día, lo que se ve en los informes del 6 y del 7. Por eso no se dice.
 
 La historia hasta el 29 de diciembre de 2026 viene con el código. La ronda pide los informes que faltan y la sigue en la rama.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 from pathlib import Path
 from statistics import median
-from typing import Callable, Iterator, Optional
+from typing import Callable, Iterator, NamedTuple, Optional
 
 from ..tablero.ext_base import FuenteCaida
+from ..tablero.ext_defensoria import MESES
 from ..tablero.ext_pechp import PAGINA
-from . import datos_agua
+from . import datos_agua, limon_lluvia
+from .documento import lunes
 from .refresco import Clave, Dato, Filas, FuenteCambio
 from .refresco import lee as lee_filas
 
 ARCHIVO = "pechp-riego"
 SERIE, LUGAR = "riego.derivacion-km29", "20"
-#: Quien repitió la cuenta aparte. Si cambia una cifra de abajo o una frase, vuelve a ``None`` hasta que la firme otra vez; sin firma no sale.
-FIRMA: Optional[str] = None
+#: Quien repitió la cuenta aparte y leyó las frases, para cualquier corte. Si cambia una cifra de abajo o una frase, vuelve a ``None`` hasta que las firme otra vez.
+FIRMA: Optional[str] = "Validación, 1 de enero de 2027: la cuenta repetida con otro programa y las dos frases, para cualquier corte"
+
+
+class Firmado(NamedTuple):
+    """Un corte que alguien miró. ``que``: la causa que nadie discute, con las fuentes que la dicen."""
+    firma: Optional[str]
+    que: str
+    fuentes: tuple[dict, ...]
+
+
+#: Por el primer día del corte.
+CORTES = {date(2026, 12, 8): Firmado("Validación, 1 de enero de 2027: la cuenta repetida con otro programa y qué tapó la toma", "barro y palizada taparon la toma", (
+    {"institucion": "Correo", "fecha": "2026-12-12", "url": "https://diariocorreo.pe/edicion/piura/no-hay-agua-para-la-poblacion-declaran-en-emergencia-el-sistema-chira-piura-por-obstruccion-de-captacion-en-poechos-noticia/"},
+    {"institucion": "Andina", "fecha": "2026-12-24", "url": "https://andina.pe/agencia/noticia-ministerio-defensa-incorpora-dos-equipos-succion-y-buzos-para-descolmatar-poechos-1104986.aspx"}))}
 #: m³/s. Por debajo está cerrado o casi: los 30 cortes de 2016 a 2026 llevaron de 0,5 a 2,5 en su día del medio.
 BAJO = 5
 #: Más días seguidos que estos. De los 30 cortes, 21 duraron seis o menos.
@@ -45,8 +64,9 @@ ANTES = 30
 INSISTE = 10
 UN_DIA = timedelta(days=1)
 FUENTE = {"institucion": "Proyecto Especial Chira Piura", "url": PAGINA}
-RIEGA = "De él riegan los limoneros de Cieneguillo, en Sullana. San Lorenzo, el valle de Piura con más limón, riega de otra represa."
-MESES = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
+NASA = {"institucion": "NASA, satélite IMERG", "url": "https://gpm.nasa.gov/data/imerg"}
+#: Con menos milímetros que estos en todas esas semanas, «casi no llovió».
+CASI_NADA = 10
 PorDia = dict[date, float]
 #: El informe de un día, o ``None`` si no está.
 Trae = Callable[[date], Optional[bytes]]
@@ -138,10 +158,31 @@ def _dia(d: date) -> str:
     return f"{d.day} de {MESES[d.month - 1]}"
 
 
-def _frase(valor: float, dia: date, desde: date, u: dict) -> str:
-    lleva = f"{min(valor, BAJO - 0.1):.1f}".replace(".", ",")
-    return (f"El canal que trae agua de Poechos a Piura llevó {lleva} m³/s el {_dia(dia)}, y menos de {BAJO} desde el {_dia(desde)}. "
+def _del_mes(d: date, otro: date) -> str:
+    """Sin repetir el mes si es el de al lado."""
+    return str(d.day) if (d.year, d.month) == (otro.year, otro.month) else _dia(d)
+
+
+def _lleva(valor: float, dia: date, desde: date, u: dict, que: str) -> str:
+    cuanto = f"{min(valor, BAJO - 0.1):.1f}".replace(".", ",")
+    return (f"El canal que trae agua de Poechos a Piura llevó {cuanto} m³/s el {_dia(dia)}, y menos de {BAJO} desde el {_del_mes(desde, dia)}{que and f': {que}'}. "
             f"En estas semanas, en {u['dentro']} de los {u['anos']} años anteriores, llevó de {u['desde']:.0f} a {u['hasta']:.0f}.")
+
+
+def _riega(x: dict) -> str:
+    desde, hasta = (date.fromisoformat(x[k]) for k in ("desde", "hasta"))
+    llovio = f"llovieron cerca de {round(x['mm'], -1):.0f} mm" if x["mm"] >= CASI_NADA else "casi no llovió"
+    return (f"De él riegan los limoneros de Cieneguillo, en Sullana, donde del {_del_mes(desde, hasta)} al {_dia(hasta)} {llovio}. "
+            "San Lorenzo, el valle de Piura con más limón, riega de otra represa.")
+
+
+def _llovio(carpeta: Path, desde: date, corte: date) -> dict:
+    """Lo que cayó en los campos de limón de Sullana, en semanas enteras: desde la del primer día del corte hasta la última que ya se sabe."""
+    x = limon_lluvia._lluvia(carpeta, json.loads(limon_lluvia.FIJO.read_text(encoding="utf-8")), corte)
+    semanas = [lunes(desde) + 7 * n * UN_DIA for n in range((x.ultima - lunes(desde)).days // 7 + 1)]
+    if not semanas or (faltan := [d for d in semanas if d not in x.mm]):
+        raise ValueError(f"el canal lleva poca agua desde el {desde} y falta la lluvia de la semana del {faltan[0] if semanas else lunes(desde)}: sin ella no sale")
+    return {"desde": semanas[0].isoformat(), "hasta": (semanas[-1] + 6 * UN_DIA).isoformat(), "mm": round(sum(x.mm[d] for d in semanas), 1), "fuente": NASA}
 
 
 def _serie(medidos: PorDia, desde: date, hasta: date) -> list[list]:
@@ -155,21 +196,42 @@ def _usuales(medidos: PorDia, desde: date, hasta: date) -> list[list]:
     return [[d.isoformat(), u["desde"], u["hasta"]] for d in reversed(semanas) if (u := usual(medidos, d))]
 
 
-def _corte(medidos: PorDia, hoy: date, firma: str) -> Iterator[dict]:
+class Corte(NamedTuple):
+    """El que sigue hoy: hasta dónde se midió, desde cuándo y cuánto suele llevar en estas semanas."""
+    dia: date
+    desde: date
+    dias: int
+    normal: dict
+
+
+def corte(medidos: PorDia, hoy: date) -> Optional[Corte]:
+    """``None`` si no es para contarlo: lleva agua, es una limpieza, suele ser así en estas semanas o lo último medido ya es viejo."""
     dia, desde = max(medidos), bajo_desde(medidos)
     if desde is None or (dias := (dia - desde).days + 1) <= SEMANA or hoy - dia > VENCE * UN_DIA:
-        return
-    if (u := usual(medidos, dia)) is None or u["desde"] <= BAJO:
-        return
-    yield {"id": "poechos-piura", "alimento": "limon", "evidencia": "cuenta", "firma": firma, "unidad": "m³/s", "hoy": {"valor": round(medidos[dia], 2), "fecha": dia.isoformat()},
-           "bajo": {"de": BAJO, "desde": desde.isoformat(), "dias": dias}, "normal": u, "usuales": _usuales(medidos, desde - ANTES * UN_DIA, dia),
-           "serie": _serie(medidos, desde - ANTES * UN_DIA, dia), "vence": (dia + VENCE * UN_DIA).isoformat(),
-           "frases": {"lleva": _frase(medidos[dia], dia, desde, u), "riega": RIEGA}, "fuente": FUENTE}
+        return None
+    return Corte(dia, desde, dias, u) if (u := usual(medidos, dia)) and u["desde"] > BAJO else None
+
+
+def _a_la_pantalla(medidos: PorDia, c: Corte, lluvia: dict, firma: str) -> dict:
+    suyo, dibuja = CORTES.get(c.desde), c.desde - ANTES * UN_DIA
+    return {"id": "poechos-piura", "alimento": "limon", "evidencia": "cuenta", "firma": firma, "unidad": "m³/s", "hoy": {"valor": round(medidos[c.dia], 2), "fecha": c.dia.isoformat()},
+            "bajo": {"de": BAJO, "desde": c.desde.isoformat(), "dias": c.dias}, "normal": c.normal, "usuales": _usuales(medidos, dibuja, c.dia), "serie": _serie(medidos, dibuja, c.dia),
+            "vence": (c.dia + VENCE * UN_DIA).isoformat(), "lluvia": lluvia, "causa": {"que": suyo.que, "fuentes": [*suyo.fuentes]} if suyo else None, "fuente": FUENTE,
+            "frases": {"lleva": _lleva(medidos[c.dia], c.dia, c.desde, c.normal, suyo.que if suyo else ""), "riega": _riega(lluvia)}}
+
+
+def quien_firma(desde: date, firma: Optional[str]) -> Optional[str]:
+    return (CORTES[desde].firma if desde in CORTES else None) or firma
 
 
 def arma(carpeta: Path, hoy: date, firma: Optional[str] = FIRMA) -> dict:
-    """La parte del documento. Casi siempre vacía, y eso borra la del corte anterior."""
-    return {"riego": [*_corte(_medidos(lee_filas(carpeta / f"{ARCHIVO}.csv.gz")), hoy, firma)] if firma else []}
+    """La parte del documento. Casi siempre vacía, y eso borra la del corte anterior. Un corte que nadie firmó no sale, y se dice."""
+    medidos = _medidos(lee_filas(carpeta / f"{ARCHIVO}.csv.gz"))
+    if (c := corte(medidos, hoy)) is None:
+        return {"riego": []}
+    if (suya := quien_firma(c.desde, firma)) is None:
+        raise ValueError(f"el canal lleva menos de {BAJO} m³/s desde el {c.desde} y nadie firmó sus frases: no sale")
+    return {"riego": [_a_la_pantalla(medidos, c, _llovio(carpeta, c.desde, hoy - UN_DIA), suya)]}
 
 
 def hasta_cuando(carpeta: Path) -> str:

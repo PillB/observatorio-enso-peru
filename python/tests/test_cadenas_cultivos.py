@@ -266,7 +266,7 @@ def test_cuando_se_pudo_conocer_cada_semana():
     """La lluvia, toda de la versión rápida: el martes que sigue al domingo en que termina la semana, también en los años en que ya hay definitiva."""
     s = np.array(["2017-03-06", "2026-09-14"], "M8[D]")
     assert list(prog.publicado_lluvia(s).astype(str)) == ["2017-03-14", "2026-09-22"]
-    assert list(prog.publicado_temperatura(np.array(["2020-01-06", "2026-12-07"], "M8[D]")).astype(str)) == ["2026-12-11", "2026-12-16"]
+    assert list(prog.publicado_temperatura(np.array(["2020-01-06", "2026-12-07"], "M8[D]"), np.datetime64("2026-12-11")).astype(str)) == ["2026-12-11", "2026-12-16"]
 
 
 def test_la_lluvia_llega_al_archivo_pesada_por_alimento(tmp_path, monkeypatch):
