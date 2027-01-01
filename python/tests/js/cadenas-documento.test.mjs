@@ -471,10 +471,18 @@ test('la vuelta por un corte: sus partes dan el total, el total sale de los kil�
   falla('K11', (d) => { va()(d); d.caminos[0].origenes[0].cortes = []; }, 'no tiene la vía cortada');
 });
 
-test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombre', () => {
-  const pesa = (i, ahora) => (d) => { d.caminos[0].origenes[i].ahora = ahora; };
-  for (const bien of [0, 13.2, 100]) assert.doesNotThrow(con(pesa(0, bien)));
-  for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
+test('lo que un origen mandó y suele mandar es lo que dice la tabla, en las mismas cuatro semanas', () => {
+  // En la tabla, Barranca mandó 1 de las 4 toneladas que llegaron (una vino sin lugar) y suele mandar 16 de las 19 de los departamentos.
+  const pesa = (cambia, lugar = '1502', i = 0) => (d) => { Object.assign(d.caminos[0].origenes[i], { lugar, ...cambia }); };
+  const ANTES = ['2026-11-22', '2026-11-29', '2026-12-06'], antes = (v) => [v, 0, 0];
+  const masAtras = (d) => { const o = d.origenes[0]; o.semanas.unshift(...ANTES); o.sinLugar.unshift(...antes(1)); d.nodos[3].serie.unshift(...antes(141).map((v, i) => [ANTES[i], v]));
+    [...o.departamentos, ...o.provincias].forEach((x) => { x.serie.unshift(...antes(70)); x.usual.unshift(...antes(70)); }); };
+  for (const bien of [{ ahora: 25 }, { suele: 84.2 }, { ahora: 25, suele: 84.2 }]) assert.doesNotThrow(con(pesa(bien)), JSON.stringify(bien));
+  for (const mal of [{ ahora: 24.8 }, { ahora: 25.2 }, { ahora: 33.3 }, { suele: 84 }, { suele: 84.4 }, { ahora: null }, { suele: '84.2' }, { ahora: 25, suele: 60 }]) falla('K11', pesa(mal), 'no es lo que dice la tabla');
+  for (const nadie of [{ ahora: 25 }, { ahora: 0 }]) falla('K11', pesa(nadie, '0401'), 'no es lo que dice la tabla');
+  falla('K11', pesa({ suele: 84.2 }, 'otros', 2), 'no es lo que dice la tabla');
+  falla('K11', (d) => { pesa({ ahora: 25 })(d); d.origenes = []; }, 'no es lo que dice la tabla');
+  assert.doesNotThrow(con((d) => { masAtras(d); pesa({ ahora: 25, suele: 84.2 })(d); }), 'la quinta semana de atrás no cuenta');
 });
 
 /** Una papa a mano: 19 °C son 4 sobre 15, y a 7 % por grado pierde 28. Veintiséis domingos hasta el 20 de diciembre. */

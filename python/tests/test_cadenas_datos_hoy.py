@@ -179,14 +179,28 @@ def test_de_donde_viene_y_que_tiene_cortado():
 
 
 def test_la_parte_de_cada_provincia_no_salta_en_la_semana_de_la_fiesta():
-    """Arequipa manda 75 de cada 100 en la época; en las cinco semanas de Año Nuevo mandó 50. Con las 25 vecinas son (20 × 75 + 5 × 50) / 25 = 70."""
-    de, total = _semanas(_0401=75.0, _0402=25.0), _semanas(_x=100.0)["x"]
+    """Camaná manda 75 de cada 100 en la época; en las cinco semanas de Año Nuevo mandó 50. Con las 25 vecinas son (20 × 75 + 5 × 50) / 25 = 70."""
+    de, total = _semanas(_0401=25.0, _0402=75.0), _semanas(_x=100.0)["x"]
     for s in de["0401"]:
         if origenes.fiesta(s) == "Año Nuevo":
             de["0401"][s] = de["0402"][s] = 50.0
     assert origenes.fiesta(HOY - timedelta(days=HOY.weekday())) == "Año Nuevo" and list(de["0401"].values()).count(50.0) == 5
     sale = c.arma("cebolla", HOY, de, total, c.caminos(RUTAS, LINEAS), [], [])
-    assert [(o["lugar"], o["parte"]) for o in sale["origenes"]] == [("0401", 70.0), ("0402", 30.0), ("otros", 0.0)]
+    assert [(o["lugar"], o["parte"]) for o in sale["origenes"]] == [("0402", 70.0), ("0401", 30.0), ("otros", 0.0)]
+
+
+@pytest.mark.parametrize("mando, sale", [([0, 0, 0, 4.0], True), ([0, 0, 0, 3.9], False), ([1.0, 1.0, 1.0, 1.0], True), ([0, 0, 0, 0], False)])
+def test_el_que_no_suele_mandar_y_ahora_manda_sale_con_sus_cortes(mando, sale):
+    """De 0402 no venía nada en la época. Desde 1 de cada 100 en las últimas cuatro semanas enteras, su vía cortada se ve. Lo de la quinta semana de atrás no cuenta. Y 0401, que
+    suele mandarlo todo y en esas semanas no mandó nada, sigue ahí."""
+    lunes = HOY - timedelta(days=HOY.weekday())
+    de, total = _semanas(_0401=100.0), _semanas(_x=100.0)["x"]
+    ultimas = [lunes - timedelta(days=7 * n) for n in (5, 4, 3, 2, 1)]
+    total |= dict.fromkeys(ultimas, 100.0)
+    de["0402"] = dict(zip(ultimas, [90.0, *mando]))
+    salen = {o["lugar"]: o for o in c.arma("cebolla", HOY, de, total, c.caminos(RUTAS, LINEAS), [_corte()], [])["origenes"]}
+    assert ("0402" in salen) == sale and salen["0401"]["parte"] == 100.0
+    assert not sale or (salen["0402"]["parte"], len(salen["0402"]["cortes"])) == (0.0, 1)
 
 
 POR_LA_SIERRA = _corte("PE-3S", "0301", (-72.9, -13.6))
