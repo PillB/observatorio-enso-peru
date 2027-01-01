@@ -290,26 +290,41 @@ def test_con_un_200_sin_contenido_queda_lo_ultimo_bueno_y_la_noche_siguiente_se_
     assert despues["datosHasta"] > antes["datosHasta"]
 
 
-def test_el_ano_nuevo_con_la_lista_vacia_y_despues_corta_nunca_da_un_cero(pide, tmp_path):
-    """Lo que pasó en enero de 2027: la dirección de siempre queda vacía y luego empieza de nuevo, con pocos días."""
+ANO_NUEVO = date(2027, 1, 1)
+
+
+@pytest.fixture
+def noche(pide, tmp_path):
+    """Una noche entera del lector contra un servidor que entrega ``contenido``. El documento sigue de una noche a la otra."""
     doc = tmp_path / "senal.json"
 
-    def noche(dia: date, contenido: bytes) -> dict:
+    def una(dia: date, contenido: bytes) -> dict:
         with Servidor(contenido) as s:
             glp.leer(argparse.Namespace(doc=doc, archivo=[], forzar=False), m.ahora(dia), lambda marca, quieta: pide(s, None, quieta)[0])
         return json.loads(doc.read_text(encoding="utf-8"))
 
-    primero = date(2027, 1, 1)
+    return una
+
+
+def _vacia_no_cambia_nada(doc: dict, semilla: dict) -> None:
+    assert (doc["dias"], doc["provincias"], doc["datosHasta"]) == (semilla["dias"], semilla["provincias"], "2026-12-29")
+
+
+def _corta_no_juzga(doc: dict, semilla: dict) -> None:
+    desde = doc["dias"][0]["dia"]
+    assert (doc["estado"], doc["provincias"], doc["desde"]) == ("sin_historia", [], "2027-01-29")
+    assert [x for x in doc["dias"] if x in semilla["dias"]] == [x for x in semilla["dias"] if x["dia"] >= desde]
+    assert {x["juzgadas"] for x in doc["dias"] if x["dia"] > "2026-12-29"} == {None}  # sin juzgar, no 0
+
+
+def test_el_ano_nuevo_con_la_lista_vacia_y_despues_corta_nunca_da_un_cero(noche):
+    """Lo que pasó en enero de 2027: la dirección de siempre queda vacía y luego empieza de nuevo, con pocos días."""
     semilla = glp.inicial()
-    for d in (0, 1):
-        vacia = noche(primero + timedelta(d), b"")
-        assert (vacia["dias"], vacia["provincias"], vacia["datosHasta"]) == (semilla["dias"], semilla["provincias"], "2026-12-29")
+    for d in range(2):
+        _vacia_no_cambia_nada(noche(ANO_NUEVO + timedelta(d), b""), semilla)
     for d in range(2, 8):
-        hoy = primero + timedelta(d)
-        corta = noche(hoy, m.lista(desde=primero, hasta=hoy))
-        assert (corta["estado"], corta["provincias"], corta["desde"]) == ("sin_historia", [], "2027-01-29")
-        assert [x for x in corta["dias"] if x in semilla["dias"]] == [x for x in semilla["dias"] if x["dia"] >= corta["dias"][0]["dia"]]
-        assert {x["juzgadas"] for x in corta["dias"] if x["dia"] > "2026-12-29"} == {None}  # sin juzgar, no 0
+        hoy = ANO_NUEVO + timedelta(d)
+        _corta_no_juzga(noche(hoy, m.lista(desde=ANO_NUEVO, hasta=hoy)), semilla)
 
 
 @pytest.mark.parametrize("estado", [204, 416])
