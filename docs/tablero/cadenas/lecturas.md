@@ -4,6 +4,12 @@ La pantalla muestra solo lo que está medido, con su fecha, su unidad, su fuente
 puede concluir va aquí. Un test revisa que ninguno de esos textos vuelva a la pantalla (`tablero-cadenas-origen.test.mjs`, «ningún texto de la pantalla habla de
 cómo se hizo»).
 
+## Dónde se abre
+
+Desde cada alimento de «Alimentos» que tiene ruta: papa, limón, cebolla, zanahoria y tomate. En la lista, el enlace «Ruta» al lado del nombre; en la ficha, el botón «Ruta de los alimentos». No tiene
+entrada en el menú principal. Lo decidió P el 1 de enero de 2027. **Lo que se paga:** quien no abre «Alimentos» no sabe que existe, y quien busca «todos los alimentos a la vez» entra por uno de ellos
+y toca «Todo el camino».
+
 ## Todo el camino, la pantalla que abre
 
 Responde una sola pregunta: dónde está el problema hoy, y de qué alimento. Cada alimento es una fila con cinco estaciones, en el orden de su viaje: chacra, camino, llegada a Lima, mercado
