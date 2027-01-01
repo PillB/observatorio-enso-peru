@@ -16,7 +16,7 @@ const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const conBarras = (x) => x.split('/').map((p, i) => (i ? html`/<wbr>${p}` : p));
 /** «4515 conexiones», «4515 conexiones o más» si a algún corte le falta la cifra, o que no hay ninguna. */
 const conexiones = ({ conexiones: k, parcial }) => (k === null ? 'conexiones sin dato' : `${n(k, 'conexión', 'conexiones')}${parcial ? ' o más' : ''}`);
-const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
+const cifra = (v) => (v === null ? 'Sin dato' : fmtNumber(v));
 
 // --- Resumen ------------------------------------------------------------------------------------------------------
 

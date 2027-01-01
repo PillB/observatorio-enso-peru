@@ -112,7 +112,7 @@ const correccion = (va) => (va ? html`<p>La de más de 20 mm va corregida: del 1
 export const detalleVerificacion = (verificacion, corregida = false) => html`
   <p>${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; ${verificacion.some(comprobada) ? 'cuánto acertó está abajo, en «¿Acierta?»' : 'aún no se sabe con qué frecuencia ocurre de verdad'}. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
   ${correccion(corregida)}
-  <p>El color de un departamento lo pone este tablero, no el SENAMHI, y es provisional. En deslizamientos, es el más alto que alcanza al menos una de cada diez de sus cuencas. En ríos, el más alto junto a algún centro de salud o tramo de vía nacional: con uno solo en rojo, todo el departamento va en rojo.</p>
+  <p>El color de un departamento lo pone este tablero, no el SENAMHI. En deslizamientos, es el más alto que alcanza al menos una de cada diez de sus cuencas. En ríos, el más alto junto a algún centro de salud o tramo de vía nacional: con uno solo en rojo, todo el departamento va en rojo.</p>
   <p>El 22 de diciembre de 2026 cayeron 130 mm en Piura y el modelo daba 27 % de pasar de 50 mm con 36 horas de anticipación. Un número bajo no es un «no».</p>
   <h3>¿Acierta?</h3>
   <p>Se compara cada pronóstico con lo que midió un pluviómetro del SENAMHI. El modelo habla de una celda de unos 28 km y el pluviómetro, de un punto: una parte de la diferencia es esa. El puntaje de Brier va de 0 (perfecto) a 1; tiene que ser menor que el de «sin modelo».</p>

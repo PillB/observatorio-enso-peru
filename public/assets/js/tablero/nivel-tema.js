@@ -124,7 +124,7 @@ function division({ cuentan, uso, puntos }) {
   return [['La cuenta', `(${sumaEscrita(l, vale)}) ÷ ${exacto(entre) ? fmtNumber(entre, 2) : `(${sumaEscrita(l, pesoEscrito)})`} ${exacto(puntos) ? '=' : '≈'} ${fmtNumber(puntos, 2)}`]];
 }
 const SIN = { Incompleto: 'Lo que se pudo leer no está en alerta, pero falta un dato y no se puede dar por verde.', 'Sin dato': 'No llegó ningún dato de este tema. No quiere decir que esté bien.', Atrasado: 'Lo último que llegó ya venció. No quiere decir que esté bien.',
-  'Sin color': 'Nadie fija desde cuánto alertarse en estos indicadores. No quiere decir que esté bien.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso. No garantiza que no pase nada.', Verde: 'Ningún indicador llega a su corte de alerta.' };
+  'Sin color': 'Estos indicadores no tienen un nivel de alerta. No quiere decir que esté bien.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso. No garantiza que no pase nada.', Verde: 'Ningún indicador llega a su corte de alerta.' };
 const loParcial = (c) => (c.parcial ? `Falta un dato: el color podría ${soloSube(c) ? 'ser más alto' : 'cambiar'}` : '');
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const frase = (...partes) => partes.filter(Boolean).map((p) => `${mayuscula(p.replace(/\.$/, ''))}.`).join(' ');
@@ -149,6 +149,6 @@ export function explicaNivel(titulo, c, cuando, ahora) {
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && sonVarios(c) ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', frase(c.mandan.length ? loParcial(c) : porQueSin(c), ...reglaDe(c))], ...division(c), ...enLista('Ojo', [loTapado(c)].filter(Boolean)), ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
-      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte), ...deQuienes(c)],
+      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: no tienen un nivel de alerta', c.sinCorte), ...deQuienes(c)],
   };
 }

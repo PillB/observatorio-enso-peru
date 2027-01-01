@@ -1,4 +1,4 @@
-# Tablero estratégico, mitad externa: cada hora lee al SENAMHI, al CDC, a la Defensoría y la copia publicada del
+# Tablero estratégico, mitad externa: cada 15 minutos lee al SENAMHI, al CDC, a la Defensoría y la copia publicada del
 # observatorio, arma el documento tablero-externo/2, comprueba el contrato y lo envía a la API del tablero.
 # Sin el secreto TABLERO_INGESTA_TOKEN no envía nada: el tablero aún no está configurado. Un documento donde ninguna
 # fuente respondió también se envía (la pantalla tiene que decirlo) y después la corrida falla.
@@ -235,3 +235,40 @@ jobs:
           script: |
             const { run } = require('./.github/scripts/pronostico-turno.cjs');
             await run({ github, context, core });
+
+  # Los datos de «Alimentos»: pregunta a cada fuente si trae algo nuevo y deja lo leído en data-alimentos, de donde lo toma la página
+  # (functions/_lib/alimentos-datos.js) sin publicar el sitio entero. No espera a `turno`. Ver docs/tablero/alimentos-periodos.md.
+  alimentos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write  # solo la rama data-alimentos, desde el último paso
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Sin `cache: pip`, por lo mismo que en `externo`: este trabajo puede escribir.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -q --no-cache-dir -r python/requirements.txt -c python/requirements-dev.txt
+      - name: Fetch what was read before
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-alimentos "$RUNNER_TEMP/alimentos" || rc=$?
+          case "$rc" in
+            0) ;;
+            2) git worktree add --orphan -b data-alimentos "$RUNNER_TEMP/alimentos" ;;  # la primera vez
+            *) echo "::error::No se pudo bajar data-alimentos: no se lee nada, para no empezar de cero."; exit 1 ;;
+          esac
+      - name: Ask each source, and read what changed
+        id: lee
+        working-directory: python
+        timeout-minutes: 4
+        run: python -m tools.alimentos_refresca --carpeta "$RUNNER_TEMP/alimentos"
+      # También si ninguna fuente respondió: la página tiene que decirlo. Fuera de main lee y no guarda.
+      - name: Save it for the page
+        if: ${{ !cancelled() && steps.lee.outcome != 'skipped' && github.ref == 'refs/heads/main' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          scripts/ci/sube-rama.sh data-alimentos "$RUNNER_TEMP/alimentos" "data(alimentos): revisión de las fuentes"

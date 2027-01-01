@@ -17,9 +17,11 @@ from typing import Iterator
 
 import httpx
 
+from enso.nombre import UA
 from enso.tablero import alimentos_periodos as arma
 from enso.tablero import alimentos_siea as siea
-from enso.tablero.ext_base import LIMA, FuenteCaida
+from enso.tablero.alimentos_refresco import revisa_respuesta
+from enso.tablero.ext_base import LIMA
 
 SALE = Path(__file__).resolve().parents[2] / "public/assets/tablero/alimentos/periodos.json"
 #: Una semana antes de noviembre alcanza para comparar; del año pasado, los mismos días.
@@ -28,9 +30,7 @@ DESDE = arma.NOVIEMBRE - timedelta(days=7)
 
 def pide(cliente: httpx.Client, tabla: str, desde: date, hasta: date) -> list[list]:
     r = cliente.post(f"{siea.API}querydata", params={"synchronous": "true"}, json=siea.consulta(tabla, desde, hasta), headers={"X-PowerBI-ResourceKey": siea.RECURSO})
-    if r.status_code != 200:
-        raise FuenteCaida("el tablero del SIEA no respondió", f"{tabla}, {desde}: {r.status_code}")
-    return siea._filas(r.json())
+    return siea._filas(revisa_respuesta(r).json())
 
 
 def todo(cliente: httpx.Client, tabla: str, hoy: date) -> Iterator[list]:
@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     pieza.add_argument("--mira", action="store_true", help="no escribe")
     args = pieza.parse_args(argv)
     hoy = datetime.now(LIMA).date()
-    with httpx.Client(timeout=120) as cliente:
+    with httpx.Client(headers={"User-Agent": UA}, timeout=120) as cliente:
         doc = arma.documento(todo(cliente, siea.CIUDADES, hoy), todo(cliente, siea.PRECIOS_LIMA, hoy), todo(cliente, siea.INGRESO_LIMA, hoy), hoy)
     print(f"Precios al {doc['datosHasta']}, Lima al por mayor al {doc['mayorHasta']}, ingreso a Lima al {doc['limaHasta']}, {doc['saltados']} precios imposibles saltados")
     if not args.mira:

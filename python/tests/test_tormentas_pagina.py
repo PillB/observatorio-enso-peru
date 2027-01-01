@@ -96,7 +96,7 @@ def test_abre_en_la_ventana_que_da_3_horas_y_sin_cuenta(abre):
     page, api = abre()
     marcada = page.locator(".to-pasos [aria-pressed='true']")
     desde = datetime.strptime(DOC["ventanas"][3]["desde"], "%Y-%m-%dT%H:%M:%SZ") - timedelta(hours=5)
-    assert f"{desde:%H:%M} a" in marcada.inner_text() and "empieza en 3 h" in marcada.inner_text()
+    assert f"{desde:%H:%M} a" in marcada.inner_text() and "Empieza en 3 h" in marcada.inner_text()
     assert set(api.pedidos) == {"me", "tormentas", "radar"}
     assert "Datos de ejemplo" in page.locator(".to-estado").inner_text()
     assert "No es un aviso oficial" in page.locator(".to-que").inner_text()

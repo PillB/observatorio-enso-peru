@@ -100,7 +100,7 @@ export function frenteAlResto(doc, leidas) {
 const COSTO = 'el costo de los alimentos básicos';
 function comparado(doc, leidas, v) {
   const x = v.tipo === 'conjunto' && SENALES.every((s) => s.id === 'cosecha' || leidas[s.id]) && frenteAlResto(doc, leidas);
-  return x ? ` En los ${x.cuantos} departamentos con algún ícono, ${COSTO} varió ${pct(x.con)}; en los demás, ${pct(x.sin)} (mediana).` : '';
+  return x ? html`<p class="tb-nota">En los ${x.cuantos} departamentos con algún ícono, ${COSTO} varió ${pct(x.con)}; en los demás, ${pct(x.sin)} (mediana).</p>` : '';
 }
 /** La leyenda de los íconos, con cuántos departamentos tiene cada uno, lo que no se pudo leer y la casilla para quitarlos. */
 export function leyendaSenales(e, v) {
@@ -109,7 +109,7 @@ export function leyendaSenales(e, v) {
   const casilla = html`<label class="tb-ver ali-ver"><input type="checkbox" name="senales" ${sinSenales ? '' : html`checked`}> <span>Marcar qué más pasa en cada departamento</span></label>`;
   if (sinSenales) return casilla;
   return html`${casilla}<ul class="tb-leyenda-m ali-leyenda" aria-label="Íconos del mapa">${van.map((s) => html`<li><span>${muestra(s.id)}${s.nombre}: ${codigos.filter((c) => enDepto(senales, doc.cosechas, c, v)(s.id)?.hay).length}</span></li>`)}</ul>
-    ${faltan.length ? html`<p class="tb-falta">Sin dato ahora: ${faltan.map((s) => s.corto).join(', ')}.</p>` : ''}<p class="tb-nota">Coinciden en el lugar: no prueban que sean la causa del alza.${comparado(doc, senales, v)}</p>`;
+    ${faltan.length ? html`<p class="tb-falta">Sin dato ahora: ${faltan.map((s) => s.corto).join(', ')}.</p>` : ''}${comparado(doc, senales, v)}`;
 }
 
 // --- El departamento --------------------------------------------------------------------------------------------------------
@@ -120,7 +120,7 @@ export function enSuDepto({ doc, depto, senales, ahora }) {
   return html`<section class="tb-panel ali-ficha ali-que-mas"><h3>Qué más pasa en ${DEP_NAMES[depto]}</h3><ul class="ali-lista">${SENALES.map((s) => {
     const x = de(s.id), hasta = senales[s.id]?.hasta;
     return html`<li class="${x?.hay ? 'ali-hay' : ''}">${muestra(s.id)}<span><b>${s.nombre}:</b> ${x ? `${x.hay ? 'sí' : 'no'}; ${x.dice}` : 's/d'} <small>${s.quien}${hasta ? html`, ${hora(hasta, ahora)}` : ''}</small></span></li>`;
-  })}</ul><p class="tb-pie">Puede influir en el precio: por una vía cerrada entra menos y sin combustible cuesta más llevarlo. Coincide en el lugar; no prueba que sea la causa.</p></section>`;
+  })}</ul><p class="tb-pie">Puede influir en el precio: por una vía cerrada entra menos y sin combustible cuesta más llevarlo.</p></section>`;
 }
 
 // --- La lectura -------------------------------------------------------------------------------------------------------------

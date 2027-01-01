@@ -1,17 +1,16 @@
 // Alimentos y cosechas (#/publico/alimentos): variaciones críticas, el mapa y qué subió más; debajo, los indicadores, un alimento y un departamento.
 // Todo sigue el periodo de los botones de arriba. Lo elegido por cada persona lo guarda ../pantalla-suya.js; aquí se calcula y se dibuja.
-// El documento es una foto con fecha. Cómo se arma y qué falta para que se renueve solo: docs/tablero/alimentos.md.
+// De dónde llegan los datos y cómo se renuevan con la página abierta: alimentos-renueva.js.
 import { $, html } from '../../lib/dom.js';
 import { suma } from '../explica.js';
-import { HORA } from '../tiempo.js';
-import { revisa, revisaMapa } from './alimentos-documento.js';
+import { revisaMapa } from './alimentos-documento.js';
 import { clave, direccion, laVista, pedido, primero, vistaDe } from './alimentos-modelo.js';
 import { estaSemana, fichaDeAlimento, sello, titular } from './alimentos-ficha.js';
 import { generales, notaDeNumero } from './alimentos-generales.js';
-import { revisaGenerales } from './alimentos-indicadores.js';
 import { mandosDeAlimentos } from './alimentos-armador.js';
 import { nota } from './alimentos-notas.js';
-import { corteDe, enPeriodo, revisaPeriodos } from './alimentos-periodos.js';
+import { corteDe, enPeriodo } from './alimentos-periodos.js';
+import { junta, notaDeRevisado, revisado, trae, vigila } from './alimentos-renueva.js';
 import { sigueSenales } from './alimentos-senales.js';
 import { departamento, metodo, secciones } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
@@ -24,16 +23,7 @@ async function pideMapa(geo) {
   }
 }
 
-/** Un archivo que completa la página: si no llega o no se entiende, lo demás sigue y se dice cuál faltó. */
-async function pideOtro(ruta, lee) {
-  try {
-    return { es: lee(await pide(ruta)), falla: '' };
-  } catch (e) {
-    return { es: null, falla: e.message };
-  }
-}
-
-const PARTES = { '.ali-titulo': titular, '.ali-generales': generales, '.ali-semana': estaSemana, '.ali-alimento': fichaDeAlimento, '.ali-depto': departamento };
+const PARTES = { '.ali-titulo': titular, '.ali-generales': generales, '.ali-revision': revisado, '.ali-semana': estaSemana, '.ali-alimento': fichaDeAlimento, '.ali-depto': departamento };
 
 const pinta = (e) => e.vista.otraVez();
 const CASILLAS = { senales: (e, si) => { e.sinSenales = !si; pinta(e); } };
@@ -98,30 +88,37 @@ function escucha(e) {
   });
 }
 
-/** Una pestaña puede quedar abierta días: cada hora, y al volver a ella, se mira otra vez qué fuente ya se atrasó. */
-function vigila(e) {
-  const mira = () => {
-    if (!e.caja.isConnected) { clearInterval(cada); document.removeEventListener('visibilitychange', mira); return; }
-    e.ahora = Date.now();
-    pinta(e);
-  };
-  const abreMetodo = () => { if (e.caja.isConnected) $('.ali-metodo', e.caja).open = true; else globalThis.removeEventListener('beforeprint', abreMetodo); };
-  globalThis.addEventListener('beforeprint', abreMetodo); // en papel no se puede tocar para abrirlo
-  const cada = setInterval(mira, HORA);
-  document.addEventListener('visibilitychange', mira);
+/** En papel no se puede tocar para abrirlo. */
+function abreAlImprimir(caja) {
+  const abre = () => { if (caja.isConnected) $('.ali-metodo', caja).open = true; else globalThis.removeEventListener('beforeprint', abre); };
+  globalThis.addEventListener('beforeprint', abre);
+}
+
+/** Lo que solo depende de los archivos y no de lo que elige la persona: se escribe al abrir y con cada renovación. */
+function fijo(e) {
+  const de = $('.ali-metodo', e.caja), abierto = de.open;
+  de.outerHTML = String(metodo(enPeriodo(e.base, e.per.es, 'mes')));
+  $('.ali-metodo', e.caja).open = abierto;
+  $('.tb-cab h1', e.caja.parentElement).textContent = sello(e.base);
+}
+function llega(e, nuevo) {
+  if (!e.caja.isConnected) return;
+  Object.assign(e, junta(e, nuevo), { cortes: {} });
+  fijo(e);
 }
 
 export async function montar(caja, { resto, anota, vista }) {
   const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo);
-  const [base, per, extra] = await Promise.all([pide('assets/tablero/alimentos/precios.json').then(revisa), pideOtro('assets/tablero/alimentos/periodos.json', revisaPeriodos), pideOtro('assets/tablero/alimentos/generales.json', revisaGenerales)]);
+  const { base, per, extra, estado } = await trae();
   if (!caja.isConnected) return;
-  const { depto, vista: elegida } = pedido(resto, conCosechas(base, extra.es)), e = { caja, base, doc: base, per, extra, cortes: {}, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(base), ficha: '', orden: 'precio', ahora: Date.now(), puesto: {} };
-  caja.innerHTML = String(html`<header class="ali-titulo"></header><div class="ali-arriba"></div><section class="ali-generales" aria-label="Indicadores de alimentación"></section><section class="ali-semana tb-panel"></section><section class="ali-alimento"></section><section class="ali-depto"></section>${metodo(enPeriodo(base, per.es, 'mes'))}`);
-  $('.tb-cab h1', caja.parentElement).textContent = sello(base);
-  suma('alimentos', (tipo) => notaDeNumero(e, tipo) ?? nota(e.doc, tipo));
+  const { depto, vista: elegida } = pedido(resto, conCosechas(base, extra.es)), e = { caja, base, doc: base, per, extra, estado, cortes: {}, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(base), ficha: '', orden: 'precio', ahora: Date.now(), puesto: {} };
+  caja.innerHTML = String(html`<header class="ali-titulo"></header><div class="ali-arriba"></div><section class="ali-generales" aria-label="Indicadores de alimentación"></section><div class="ali-revision"></div><section class="ali-semana tb-panel"></section><section class="ali-alimento"></section><section class="ali-depto"></section><details class="ali-metodo"></details>`);
+  fijo(e);
+  suma('alimentos', (tipo) => (tipo === 'revisado' ? notaDeRevisado(e) : notaDeNumero(e, tipo)) ?? nota(e.doc, tipo));
   e.leeSenales = sigueSenales(caja, () => pinta(e));
   vista.dibuja($('.ali-arriba', caja), (suya) => alDia(e, suya), mandosDeAlimentos(() => ({ doc: e.doc, extra: e.extra.es, ahora: e.ahora })));
   escucha(e);
-  vigila(e);
+  abreAlImprimir(caja);
+  vigila({ caja, llega: (nuevo) => llega(e, nuevo), mira: () => { e.ahora = Date.now(); pinta(e); } });
   llegaElMapa.then(() => { if (caja.isConnected) vista.otraVez(); }); // las tablas no esperan al mapa
 }

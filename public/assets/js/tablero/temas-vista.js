@@ -41,12 +41,20 @@ const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="
 /** «subió 39 % en 2 sem al 12 dic» en la tarjeta es «+39 % en 2 sem al 12 dic»: con la palabra pasaba a otro renglón. */
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
 /** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
+/** « al 12 dic»: en una pantalla baja se lee «al 12», porque el renglón de arriba o el mismo ya dice el mes (tablero.css). */
+const alDiaDe = (al) => html`<span class="tb-al">${al.replace(/ \S+$/, '')}<span class="tb-al-mes">${/ \S+$/.exec(al)[0]}</span></span>`;
 /** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
 const desdeNov = (v, antes) => (v.noviembre === null ? '' : html`${antes}<b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`);
-const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${desdeNov(v, '; ')}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
+const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> vs. sem. antes${alDiaDe(` al ${fechaCorta(v.hasta)}`)}${desdeNov(v, '; ')}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
 /** En uno que eligió la persona, el de la semana va al lado de la flecha y no se repite. */
 const soloNoviembre = ({ variacion: v }) => html`${v.noviembre === null ? '' : html`<small class="tb-corre-v">${desdeNov(v, '')}</small>`}<span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
-const corre = (x) => (x.boletin && !x.columnas && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${sinPartir([x.enSemana, conSigno(x.velocidad)].filter(Boolean).join('; '))}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
+/** «+39 % vs. 2 sem. antes, al 12 dic»: contra qué se compara y hasta qué día. */
+function veloz(antes, x) {
+  if (!x.velocidad) return sinPartir(antes || '');
+  const dice = une(antes, conSigno(x.velocidad)), [, va, al] = /^(.*2 sem\. antes)(, al .+)$/.exec(dice) || [, dice];
+  return html`${sinPartir(va)}${al ? alDiaDe(al) : ''}`;
+}
+const corre = (x) => (x.boletin && !x.columnas && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${veloz(x.enSemana, x)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 function segundo(x) {
   return html`${x.variacion ? (esPersonalizado(x) && x.cambio ? soloNoviembre(x) : cambios(x)) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
@@ -103,8 +111,10 @@ const une = (a, b) => [a, b].filter(Boolean).join(/\.$/.test(a || '') ? ' ' : ';
 /** Lo que va delante en el mismo renglón. Vacío, el punto o el punto y coma que separa quedaba suelto: «; sin dato de Piura». */
 const antesHay = (x) => x.sinFalla || x.extra || x.velocidad;
 const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">${antesHay(x) ? '; ' : ''}${sinPartir(x.aparte.corto)}</span>` : '');
-const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
-  : html`${peores(x.semaforo)}<small>${sinPartir(x.sinFalla || une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
+/** En uno que eligió la persona, el cambio de la semana ya va al lado de la flecha. */
+const sinRepetir = (x) => (esPersonalizado(x) && x.cambio ? x.extra.replace(/; [^;]*\(vs semana anterior\)/, '') : x.extra);
+const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(sinRepetir(x))))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
+  : html`${peores(x.semaforo)}<small>${x.sinFalla ? sinPartir(x.sinFalla) : veloz(x.extra, x)}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Con dos columnas: la de la derecha y, debajo de todo, desde cuándo es el total y los fallecidos. */
 const muertesEn = ({ fallecidos: f, columnas: c }) => (f ? html`<span class="tb-dos-de">; </span><span class="tb-muertes"><b>${f.grande}</b> <span class="tb-que">${f.texto}</span><span class="tb-lejos">muertes</span>${c.de.startsWith(f.anio) ? '' : html` <span class="tb-anio">${f.anio}</span>`}</span>` : '');
 const pieColumnas = (x, ahora) => html`${vistaColumnas(x)}<small class="tb-dos-pie">${x.boletin ? html`<span class="tb-dos-de">${sinPartir(x.columnas.de)}</span>${muertesEn(x)}` : html`${sinPartir(x.extra || x.columnas.de)}${loAparte(x)}${deCuando(x, ahora)}`}</small>`;
@@ -117,7 +127,7 @@ const numero = (de, ahora, puesto = '') => { const x = conTotal(de); return html
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
   const son = temas.flatMap((t) => [...t.numeros, ...t.despues]).filter((x) => x.semaforo);
-  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} <span class="tb-de-cerca">aviso</span> oficial</span> <span class="tb-junto">${luz(3, '', true)} <span class="tb-de-cerca">${son.some((x) => x.semaforo.propuesta) ? 'propuesta' : 'criterio'}</span> del equipo</span></span>` : '';
+  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} <span class="tb-de-cerca">aviso</span> oficial</span> <span class="tb-junto">${luz(3, '', true)} <span class="tb-de-cerca">criterio</span> del equipo</span></span>` : '';
 }
 /** De dónde sale el color, en su explicación y en su ventana. */
 export const explicaSemaforo = (x) => (x?.semaforo ? { titulo: `Semáforo del equipo${x.que ? `: ${x.que}` : ''}`, lineas: lineasDe(x.semaforo) } : null);
@@ -127,7 +137,7 @@ export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].t
 /** La explicación de la capa de un número, si tiene una. */
 export const explicaCapaDe = (x) => { const clave = claveDeCapa(x); return clave ? textoDe(clave) : null; };
 /** Sin color también se dice por qué: «sin bandera» no es «sin peligro». */
-const SIN_COLOR = { dato: 'Sin color: falta un dato para compararlo con su corte. No quiere decir que esté bien.', corte: 'El equipo no tiene un corte para este número. No quiere decir que esté bien.' };
+const SIN_COLOR = { dato: 'Sin color: falta un dato para compararlo con su corte. No quiere decir que esté bien.', corte: 'Este número no tiene un nivel de alerta. No quiere decir que esté bien.' };
 /** El color de una institución, sin corte del equipo: su ventana explica ese aviso. «El equipo no tiene un corte» debajo de una luz roja se leía como un error. */
 const deDonde = (l) => html`<dl class="tb-de-donde">${l.filter(([, dice]) => dice).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
 function oficial(x) {
@@ -135,7 +145,7 @@ function oficial(x) {
   const { titulo, lineas } = textoDe(claveDeCapa(x));
   return html`<h3>Aviso oficial</h3>${deDonde([['Color', titulo], ...lineas])}`;
 }
-export const detalleSemaforo = (x) => oficial(x) || (x.semaforo ? html`<h3>Semáforo del equipo</h3>${deDonde([...lineasDe(x.semaforo), ['De dónde sale', x.semaforo.porque]])}` : x.sinColor ? html`<h3>Semáforo del equipo</h3><p>${SIN_COLOR[x.sinColor]}</p>` : '');
+export const detalleSemaforo = (x) => oficial(x) || (x.semaforo ? html`<h3>Semáforo del equipo</h3>${deDonde(lineasDe(x.semaforo))}` : x.sinColor ? html`<h3>Semáforo del equipo</h3><p>${SIN_COLOR[x.sinColor]}</p>` : '');
 
 /** Cuántos departamentos nombra cada número en la versión con desglose. */
 const TOPES = 3;
@@ -251,7 +261,7 @@ function alDia(numeros) {
   for (const x of numeros.filter((y) => y.variacion)) m.set(fechaCorta(x.variacion.hasta), [...(m.get(fechaCorta(x.variacion.hasta)) || []), deLejos(x)]);
   return [...m];
 }
-const comparado = (numeros) => alDia(numeros.filter((x) => !x.columnas)).slice(0, 1).map(([dia]) => html` <small class="tb-comparado">1 sem al ${dia}</small>`);
+const comparado = (numeros) => alDia(numeros.filter((x) => !x.columnas)).slice(0, 1).map(([dia]) => html` <small class="tb-comparado">vs. sem. antes, al ${dia}</small>`);
 const parrafoSala = (dice) => (dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '');
 /** Con dos columnas las muertes no caben al lado de cada enfermedad: van juntas, una vez por cada plazo: «Muertes en 2026: dengue 470; neumonía 3218». */
 function muertesJuntas(numeros) {

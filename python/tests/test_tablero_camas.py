@@ -56,7 +56,7 @@ def test_una_cifra_del_pais_y_las_mismas_por_departamento_que_trae_la_fuente(pag
     assert texto(page.locator(".cam-pais b").first) == ocupadas(dia_29, "camas-disponibles", "PE")
     for codigo in ("23", "15", "20"):
         assert texto(page.locator(f"[data-fila='{codigo}'] td b").first) == ocupadas(dia_29, "camas-disponibles", codigo)
-    expect(page.locator(".cam-titulo")).to_contain_text("EsSalud, las clínicas")
+    expect(page.locator(".cam-titulo")).to_contain_text("no incluye EsSalud, clínicas ni hospitales militares")
     assert page.locator(".cam-zona").count() == 5
     escritas = [t for t in page.locator(f"{MAPA} svg text").all_text_contents() if t.strip()]
     assert escritas and all(re.fullmatch(r"\d{1,3}", t.strip()) for t in escritas), escritas

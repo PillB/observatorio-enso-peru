@@ -64,7 +64,7 @@ function departamento(d, p, per) {
   const { hasta: _, ...queda } = d, suyo = conjunto(d.conjunto, alimentos);
   return { ...queda, alimentos, conjunto: suyo, falta: suyo ? null : { ultimo: hasta, tramos: true, hay: alimentos.length > 0 }, ...(alimentos.length && hasta && hasta < per.datosHasta && { hasta }) };
 }
-const ingreso = (base, x) => (x && x.cambio !== null ? { toneladas: x.toneladas, mes: x.cambio, anual: x.anual, origen: base?.origen ?? [] } : null);
+const ingreso = (base, x) => (x && x.cambio !== null ? { toneladas: x.toneladas, antes: x.antes, hasta: x.hasta, mes: x.cambio, anual: x.anual, origen: base?.origen ?? [] } : null);
 function alimento(x, p) {
   const suyo = p.alimentos[x.n], { nota, ...queda } = x;
   return { ...queda, precio: suyo?.precio ?? null, mes: suyo?.cambio ?? null, anual: suyo?.anual ?? null, mueve: suyo ? { cambio: suyo.cambio, suben: suyo.suben, bajan: suyo.bajan, de: suyo.de } : null, lima: ingreso(x.lima, p.ingreso[x.n]), mayor: p.mayorista[x.n] ?? null, ...(nota === 'mercados' && { nota }) };

@@ -32,7 +32,7 @@ test('cero camas o más libres que camas no es un dato', () => {
 test('arriba va una sola cifra, la del país como la da la fuente, y qué hospitales faltan', () => {
   const texto = plano(titular({ d: lee(doc(DIA), AHORA), ahora: AHORA }));
   assert.match(texto, /^70 % de las camas de hospital del país están ocupadas ; quedan 300 de 1000\./);
-  assert.match(texto, /EsSalud, las clínicas y los hospitales militares y policiales no publican/);
+  assert.match(texto, /no incluye EsSalud, clínicas ni hospitales militares o policiales/);
   assert.doesNotMatch(texto, /atrasado/);
   assert.match(plano(titular({ d: lee(doc([]), AHORA), ahora: AHORA })), /^s\/d/);
 });
