@@ -2,6 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { lista } from '../publico/alimentos-modelo.js';
+import { loQueHacen } from './adapta.js';
 import { CLASES, enCorto, enSiglas, fue, loUltimo, pregunta, seEspera, segun, suAno, titular } from './arrastre-dice.js';
 import { aparte, suCadena } from './arrastre-modelo.js';
 import { claveDeTomas, columnas, entradas, historia, medidas, tubos, velo } from './arrastre-vistas.js';
@@ -47,5 +48,5 @@ export function pagina(e, mide) {
   const m = e.arrastre, puesta = m.cajas.has(e.dura.caja) ? e.dura.caja : null, c = m.cajas.get(puesta ?? 'pbi') ?? [...m.cajas.values()].at(-1), va = puesta ? suCadena(m, puesta) : null, k = { ...mide, ...medidas(m, mide) };
   return html`<section class="tb-panel cad-panel arr-panel${mide.ancha ? ' arr-echada' : ''}"><div class="cad-dice"><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1">${titular(m)}</p><p class="cad-segunda" data-desde="1">${loUltimo(m)}</p>${m.quienes ? html`<p class="arr-quienes" data-desde="1">${m.quienes}.</p>` : ''}</div>
     <div class="arr-maquina" data-alto="${Math.round(k.alto)}">${tubos(m, k, va)}${columnas(m, k, puesta, va)}${velo(e.dura, m.columnas.length, k)}${elBoton(e.dura, mide.quieto)}</div>${clave(m)}
-    ${deCerca(m, c, k)}</section><details class="cad-datos"><summary>La tabla y sus fuentes</summary>${tabla(m)}</details>${fuentes(m, c)}`;
+    ${deCerca(m, c, k)}</section>${m.hacen ? loQueHacen(m.hacen, puesta && c) : ''}<details class="cad-datos"><summary>La tabla y sus fuentes</summary>${tabla(m)}</details>${fuentes(m, c)}`;
 }

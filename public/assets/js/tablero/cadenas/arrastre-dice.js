@@ -10,7 +10,7 @@ const CABEN = 24;
 const CORTO = { mar: ['El Niño'], calor: ['Calor'], lluvia: ['Lluvia'], pesca: ['Pesca'], agroexport: ['Fruta para exportar', 'Fruta'], comida: ['Campo'], caminos: ['Carreteras destruidas', 'Vías'], combustible: ['Combustible y fletes', 'Diésel'], salud: ['Dengue'], industria: ['Fábricas'], empleo: ['Empleo'], precios: ['Precio de la comida', 'Precios'], pbi: ['Economía'], pobreza: ['Pobreza'] };
 /** Con su artículo, dentro de una frase. */
 const CON_ARTICULO = { mar: 'El Niño', calor: 'el calor', lluvia: 'la lluvia', pesca: 'la pesca', agroexport: 'la fruta para exportar', comida: 'el campo', caminos: 'las carreteras', combustible: 'el combustible', salud: 'el dengue', industria: 'las fábricas', empleo: 'el empleo', precios: 'el precio de la comida', pbi: 'la economía', pobreza: 'la pobreza' };
-const conArticulo = (c) => CON_ARTICULO[c.id] ?? c.nombre;
+export const conArticulo = (c) => CON_ARTICULO[c.id] ?? c.nombre;
 export const enCorto = (c, telefono = false) => { const [largo, corto = largo] = CORTO[c.id] ?? [c.nombre]; return telefono ? corto : c.nombre.length > CABEN || c.columna === 0 ? largo : c.nombre; };
 export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánto?';
 

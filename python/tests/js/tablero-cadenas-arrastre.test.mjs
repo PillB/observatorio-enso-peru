@@ -179,3 +179,41 @@ test('todo lo dibujado está en la tabla con su fuente, y debajo van las de la c
 test('quién lo dice va en corto: la sigla si la trae, o el nombre sin el diario en que salió', () => {
   assert.deepEqual(['Instituto de ejemplo (IDE), para un diario', 'ENFEN, comunicado 1', 'Banco Mundial, en un diario', 'Universidad de Lima, Observatorio', 'Fresh Fruit'].map(D.enSiglas), ['el IDE', 'el ENFEN', 'el Banco Mundial', 'la Universidad de Lima', 'Fresh Fruit']);
 });
+
+// --- Cómo se adapta el campo ------------------------------------------------------------------------------------------------
+
+const VENCE = { fecha: '2027-03-31', que: 'x' }, suFuente = (quien, fecha = '2026-07-05') => [{ quien, fecha, url: `https://example.org/${encodeURIComponent(quien)}`, cita: 'x' }];
+const HECHOS = [
+  { id: 'a', grupo: 'haciendo', hace: 'agricultores', dice: 'En mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025.', caja: 'comida', vence: VENCE, fuentes: suFuente('Un ministerio, Encuesta de ejemplo, en Un diario') },
+  { id: 'b', grupo: 'haciendo', hace: 'empresas', dice: 'Según su gremio, ya cosecharon.', caja: 'agroexport', vence: { ...VENCE, fecha: '2027-01-05' }, fuentes: suFuente('Un gremio') },
+  { id: 'c', grupo: 'cuesta', hace: 'empresas', dice: 'Según su gremio, cuesta 70 000 dólares por hectárea.', caja: 'agroexport', vence: VENCE, fuentes: suFuente('Un gremio') },
+  { id: 'd', grupo: 'otras-veces', hace: 'agricultores', dice: 'En 1998 salieron 650 mil toneladas.', cuando: '1998', fuentes: [...suFuente('Un banco', '2000'), ...suFuente('Una agencia', '1999-02')] },
+];
+const conHechos = (hoy = HOY, mas = {}) => M.prepara({ arrastre: [PIEZA], adaptacion: [{ firma: 'x', hechos: HECHOS, ...mas }] }, hoy);
+/** Cada fila de la pantalla: desde qué nivel de texto se lee, su título y lo que dice cada columna. */
+const susFilas = (h) => [...h.matchAll(/<div class="adp-fila" data-desde="(\d)"><h3>([^<]*)<\/h3><div>([\s\S]*?)<\/div><div>([\s\S]*?)<\/div><\/div>/g)].map(([, n, titulo, ...lados]) => [n, titulo, ...lados.map(limpio)]);
+
+test('cómo se adapta el campo: agricultores y empresas en su columna, y lo que cuesta cambiar se lee hasta con el mínimo de texto', () => {
+  assert.deepEqual(susFilas(ver(null, { x: conHechos() })), [
+    ['2', 'Lo que ya hacen', 'AgricultoresEn mayo de 2026 pensaban sembrar 44 % menos trigo, y 1,5 % menos en 2025. Un ministerio, en Un diario, 5 jul 2026', 'EmpresasSegún su gremio, ya cosecharon. Un gremio, 5 jul 2026'],
+    ['1', 'Lo que cuesta cambiar', '', 'EmpresasSegún su gremio, cuesta 70 000 dólares por hectárea. Un gremio, 5 jul 2026'],
+    ['2', 'Lo que pasó otra vez', 'AgricultoresEn 1998 salieron 650 mil toneladas. Un banco, 2000; Una agencia, 1999', ''],
+  ]);
+  const fuertes = (h) => [...h.match(/adp-panel[\s\S]*?<\/section>/)[0].matchAll(/<strong>([^<]*)</g)].map(([, x]) => x);
+  assert.deepEqual(fuertes(ver(null, { x: conHechos() })), ['44 %', '1,5 %', '70 000', '650']); // los años no son cifras
+});
+
+test('lo que hacen caduca con la página abierta, lo que pasó otra vez no; sin firma no sale nada', () => {
+  const titulos = (x) => susFilas(ver(null, { x })).map(([, t, ...lados]) => [t, ...lados.map(Boolean)]);
+  assert.deepEqual(titulos(conHechos('2027-01-05'))[0], ['Lo que ya hacen', true, true]); assert.deepEqual(titulos(conHechos('2027-01-06'))[0], ['Lo que ya hacen', true, false]);
+  const suya = (fecha) => M.prepara({ arrastre: [PIEZA], adaptacion: [{ firma: 'x', hechos: HECHOS.map((h) => (h.vence ? { ...h, vence: { ...VENCE, fecha } } : h)) }] }, HOY);
+  assert.deepEqual(titulos(suya('2026-12-31')), [['Lo que pasó otra vez', true, false]]);
+  for (const x of [conHechos(HOY, { firma: null }), conHechos(HOY, { hechos: [] }), m]) assert.doesNotMatch(ver(null, { x }), /adp-panel/);
+});
+
+test('al tocar una caja se marca lo que le toca y lo demás se queda; a una que no tiene nada no se le promete', () => {
+  const marca = (caja) => { const h = ver(caja, { x: conHechos() }); return [trozo(h, 'adp-marca'), [...h.matchAll(/<li( class="adp-suyo")?>([^<]{0,12})/g)].filter(([, si]) => si).map(([, , t]) => t), susFilas(h).length]; };
+  assert.equal(marca('comida')[0], 'Lo que toca al campo'); assert.deepEqual(marca('agroexport'), ['Lo que toca a la fruta para exportar', ['Según su gre', 'Según su gre'], 3]);
+  const deTodo = conHechos(HOY, { hechos: HECHOS.map((h) => ({ ...h, caja: 'pbi' })) });
+  assert.deepEqual([marca('pesca'), marca(null), trozo(ver(null, { x: deTodo }), 'adp-marca')], [['', [], 3], ['', [], 3], '']); // sin tocar nada se ve la economía, y no es que se haya elegido
+});

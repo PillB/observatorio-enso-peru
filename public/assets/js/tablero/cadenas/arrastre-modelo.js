@@ -27,12 +27,17 @@ export const aparte = (c) => (c.ultimo && (c.soloFrase || c.ultimo.unidad !== c.
 const sueltas = (f) => [f.de].flat().map((de) => ({ ...f, de, una: f }));
 /** Con menos cajas que estas con su cifra de este año, lo que queda ya no es lo que se espera, y la vista no se ofrece. */
 const VIVAS = 6;
+/** Cómo se adaptan. ``null``: no hay nada firmado que siga valiendo. Lo de ahora caduca con la página abierta; lo de otra vez, no. */
+function preparaLoQueHacen({ adaptacion }, hoy) {
+  const [d] = adaptacion ?? [], l = d?.firma ? d.hechos.filter((h) => !h.vence || hoy <= h.vence.fecha) : [];
+  return l.length ? l : null;
+}
 /** ``null``: no hay cadena que mostrar. */
-export function prepara({ arrastre }, hoy) {
-  const [d] = [arrastre ?? []].flat();
+export function prepara(doc, hoy) {
+  const [d] = [doc.arrastre ?? []].flat();
   if (!d) return null;
   const l = conSuOtroAno(d.cajas.map(conHoy(hoy)).filter((c) => c.esperado || c.antes || c.dice)), cajas = new Map(l.map((c) => [c.id, c])), flechas = d.flechas.flatMap(sueltas).filter((f) => cajas.has(f.de) && cajas.has(f.a));
-  return l.filter((c) => c.esperado).length < VIVAS ? null : { quienes: d.quienes ?? '', cajas, flechas, columnas: lasColumnas(cajas, flechas) };
+  return l.filter((c) => c.esperado).length < VIVAS ? null : { hacen: preparaLoQueHacen(doc, hoy), quienes: d.quienes ?? '', cajas, flechas, columnas: lasColumnas(cajas, flechas) };
 }
 /** Las columnas que un tubo cruza sin parar. */
 const deLargo = (cajas, { de, a }) => Array.from({ length: Math.max(0, cajas.get(a).columna - cajas.get(de).columna - 1) }, (_, i) => cajas.get(de).columna + 1 + i);
