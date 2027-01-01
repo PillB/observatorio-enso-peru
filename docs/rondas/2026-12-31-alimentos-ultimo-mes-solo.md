@@ -14,6 +14,7 @@ sistema. Guía: `docs/tablero/alimentos-mes.md`. Va encima de #580.
 | R6 | La papa sumada a mano, fila por fila; la llegada a Lima, con la suma de cada día leída aparte | `test_el_precio_de_la_papa_y_su_cambio_salen_iguales_sumando_las_filas_a_mano` |
 | R7 | La página entera con precios de enero: no queda un «noviembre» del mes anterior. En el navegador, los tamaños de siempre | `tablero-alimentos.test.mjs` |
 | R8 | Una corrida real del 31 de diciembre: 11 segundos, 26 alimentos, precios al 30 e ingreso al 29. Sigue a mano la producción, que la página fecha | `test_lo_que_no_sale_del_siea_queda_con_su_fecha` |
+| R8, después de la CI | `browser` falló en Dengue y no en Alimentos. La prueba tomaba el aviso «Cargando…» por la página lista: con el equipo lleno, miraba antes de tiempo. Con la lista demorada 1,5 s falla siempre; ahora se espera lo que se va a mirar | `test_si_la_lista_tarda_las_pruebas_la_esperan` |
 
 ## Revisión en contra
 
