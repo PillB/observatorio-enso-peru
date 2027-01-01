@@ -2,7 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
-import { comoCuando, cuando, donde, laTablaDeViva, loSuyo, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
+import { comoCuando, cuando, donde, laTablaDeViva, loSuyo, piso, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
 import { elegido, loQueCosto, suAlimento } from './dura-modelo.js';
 import { calor, caminos, cinta, cosechas, loCaro, meses, tubos } from './dura-vistas.js';
 import { conArticulo } from './origen-nombres.js';
@@ -49,13 +49,14 @@ const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina"><div class=
       <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
 const cabeza = (m, c) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)}</p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m, c)}</p></div>`;
 const escoge = (m, c, { corre }, quieto) => html`<div class="dur-escoge">${caminos(m, c)}${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver el año entero' : '▶ Ver el año mes a mes'}</button>`}</div>`;
+const lasFuentes = (m, f) => [m.fuente, f?.fuente, f?.estimada, f?.entonces?.fuente, m.caro?.fuente].filter(Boolean);
 export function pagina(e, mide) {
-  const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, c), mas = tope(m, c);
+  const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, c), mas = tope(m, c), ya = piso(m, c);
   return html`<section class="tb-panel cad-panel dur-panel">${cabeza(m, c)}
     ${escoge(m, c, e.dura, mide.quieto)}
     ${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}
-    ${maquina(m, f, c, va, mide)}${mas ? html`<p class="dur-tope" data-desde="2">${mas}</p>` : ''}
+    ${maquina(m, f, c, va, mide)}${ya ? html`<p class="dur-tope" data-desde="1">${ya}</p>` : ''}${mas ? html`<p class="dur-tope" data-desde="2">${mas}</p>` : ''}
     ${f ? clave(f) : ''}</section>
   ${f ? html`<details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(m)}</details>` : ''}
-  <p class="tb-nota" data-desde="1">Fuentes: ${enlace(m.fuente.url, m.fuente.institucion)}${f ? html`; ${enlace(f.fuente.url, f.fuente.institucion)}` : ''}${m.caro ? html`; ${enlace(m.caro.fuente.url, m.caro.fuente.institucion)}` : ''}. Próximo comunicado: ${fechaCorta(m.proximo)}.</p>`;
+  <p class="tb-nota" data-desde="1">Fuentes: ${lasFuentes(m, f).map((x, i) => html`${i ? '; ' : ''}${enlace(x.url, x.institucion)}`)}. Próximo comunicado: ${fechaCorta(m.proximo)}.</p>`;
 }
