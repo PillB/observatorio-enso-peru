@@ -931,7 +931,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-panel > header { flex-wrap: wrap; row-gap: 0.2rem; }
   .tb-sala .tb-nota:not(.tb-clave), .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-linea { display: none; }
   .tb-sala .tb-chip { padding: 0.1rem 0.4rem; } .tb-sala .tb-btn:not(.tb-btn-1), .tb-sala .tb-nav a { padding: 0.35rem 0.7rem; font-size: 1rem; }
-  .tb-sala .tb-nav a { padding-inline: 0.36rem; } /* con «Visores», las ocho pestañas ocupan lo que ocupaban siete: más ancho, el menú tapaba la leyenda de «Lo que viene» */
+  .tb-sala .tb-nav { bottom: 0.4rem; } .tb-sala .tb-nav a { padding-inline: 0.36rem; } /* con «Visores» son ocho pestañas: caben en lo que ocupaban siete, y el menú baja para no morder la leyenda de «Lo que viene», que quedaba medio debajo de la pestaña abierta */
   .tb-sala .tb-main .tb-tema-cab { line-height: 1; } .tb-sala .tb-main .tb-tono { min-height: 0 !important; margin-block: 0; }
   .tb-sala .tb-main { --tb-n: 1.4rem; --tb-t: 1rem; --tb-s: 1rem; }
   .tb-sala .tb-tema { padding-block: 0; } .tb-sala .tb-p1 { gap: 0.35rem; } .tb-sala .tb-p1 .tb-panel { padding-block: 0.35rem; } .tb-sala .tb-nums:has(> .tb-kpi-b) { column-gap: 0.2rem; } .tb-sala .tb-kpi-b .tb-num-l { column-gap: 0.43rem; } /* «leptospirosis» entra entera */
