@@ -1,0 +1,260 @@
+{
+ "vuelta": [
+  {
+   "id": "otros-ninos",
+   "firma": null,
+   "hecho": "2027-01-01",
+   "vence": {
+    "fecha": "2027-04-30",
+    "que": "Termina el verano: se lee otra vez con lo que haya pasado este año"
+   },
+   "renglones": [
+    {
+     "id": "conchas",
+     "que": "La cosecha de conchas de abanico",
+     "dice": "Bajó a 11 927 toneladas en 2017 y subió a 31 890 en 2018. En 2023 bajó a 15 364, y en 2024 subió a 42 215.",
+     "cifras": [
+      {
+       "valor": 11927,
+       "unidad": "toneladas"
+      },
+      {
+       "valor": 31890,
+       "unidad": "toneladas"
+      },
+      {
+       "valor": 15364,
+       "unidad": "toneladas"
+      },
+      {
+       "valor": 42215,
+       "unidad": "toneladas"
+      }
+     ],
+     "estado": "volvio",
+     "meses": 12,
+     "desde": "golpe",
+     "evento": "2017 y 2023",
+     "lugar": "Perú",
+     "clase": "medido",
+     "fuentes": [
+      {
+       "quien": "PRODUCE, Dirección General de Acuicultura, «Situación actual de la acuicultura de concha de abanico en Perú»",
+       "fecha": "2021-10",
+       "url": "https://rnia.produce.gob.pe/wp-content/uploads/2021/10/Desempeno-de-la-concha-de-abanico-PERU-1.pdf",
+       "cita": "Cosecha acuícola (En toneladas): 2015, 23.029; 2016, 20.975; 2017, 11.927; 2018, 31.890; 2019, 53.496"
+      },
+      {
+       "quien": "PRODUCE, Anuario Estadístico Pesquero y Acuícola de 2024, en Semanario Expresión",
+       "fecha": "2026",
+       "url": "https://www.semanarioexpresion.com/Presentacion/noticia2.php?noticia=1029&categoria=Conexion&edicionbuscada=1451",
+       "cita": "la cosecha acuícola de esta especie ascendió a 42 215 TM, significando ello un incremento de 174,8 % con relación al año 2023 (15 364 TM)"
+      }
+     ]
+    },
+    {
+     "id": "anchoveta",
+     "que": "La pesca de anchoveta para harina",
+     "dice": "Bajó de 4,3 a 2,0 millones de toneladas en 2023, y en 2024 fueron 4,6.",
+     "cifras": [
+      {
+       "valor": 4.3,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 2.0,
+       "unidad": "millones de toneladas"
+      },
+      {
+       "valor": 4.6,
+       "unidad": "millones de toneladas"
+      }
+     ],
+     "estado": "volvio",
+     "meses": 12,
+     "desde": "golpe",
+     "evento": "2023",
+     "lugar": "Perú",
+     "clase": "medido",
+     "fuentes": [
+      {
+       "quien": "Ministerio de la Producción, en las series del Banco Central (RD15515DA)",
+       "fecha": "2026-04-30",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/RD15515DA/html",
+       "cita": "Desembarque de anchoveta para harina y aceite, total, en toneladas: 2022, 4 308 654; 2023, 1 993 295; 2024, 4 637 416"
+      }
+     ]
+    },
+    {
+     "id": "mango",
+     "que": "La exportación de mango",
+     "dice": "La campaña de 2023-2024 bajó de 262 000 a 82 000 toneladas, y la siguiente llegó a 285 947.",
+     "cifras": [
+      {
+       "valor": 262000,
+       "unidad": "toneladas"
+      },
+      {
+       "valor": 82000,
+       "unidad": "toneladas"
+      },
+      {
+       "valor": 285947,
+       "unidad": "toneladas"
+      }
+     ],
+     "estado": "volvio",
+     "meses": 12,
+     "desde": "golpe",
+     "evento": "2023-2024",
+     "lugar": "Perú",
+     "clase": "medido",
+     "fuentes": [
+      {
+       "quien": "Fresh Fruit Perú y Preciso Consultoría",
+       "fecha": "2026-09-16",
+       "url": "https://freshfruit.pe/2026/09/16/el-nino-extraordinario-influye-pero-no-determina/",
+       "cita": "su campaña 2023-2024 cayó de 262,000 a 82,000 toneladas y la de 2024-2025 cerró en 285,947 toneladas"
+      }
+     ]
+    },
+    {
+     "id": "agroexport",
+     "que": "Todo lo que exporta el agro",
+     "dice": "Según Fresh Fruit Perú, quedó 6,7 % por debajo de su tendencia en 2023 y 12,1 % en 2024. En 2025 subió 18 %.",
+     "cifras": [
+      {
+       "valor": -6.7,
+       "unidad": "% contra su tendencia, en toneladas"
+      },
+      {
+       "valor": -12.1,
+       "unidad": "% contra su tendencia, en toneladas"
+      },
+      {
+       "valor": 18,
+       "unidad": "% anual de toneladas"
+      }
+     ],
+     "estado": "volvio",
+     "meses": 24,
+     "desde": "golpe",
+     "evento": "2023-2024",
+     "lugar": "Perú",
+     "clase": "estudio",
+     "fuentes": [
+      {
+       "quien": "Fresh Fruit Perú",
+       "fecha": "2026-07-08",
+       "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/",
+       "cita": "quedó -6.7% bajo tendencia […] fue 2024 el año que registró el peor desvío de toda la serie, -12.1% bajo tendencia […] un rebote de +18% en volumen"
+      }
+     ]
+    },
+    {
+     "id": "pbi",
+     "que": "Lo que produce el país (PBI)",
+     "dice": "Según un estudio, llega a lo más bajo en el segundo año, cerca de 5 % menos que antes.",
+     "cifras": [
+      {
+       "valor": -5,
+       "unidad": "% contra lo de antes"
+      }
+     ],
+     "estado": "sigue",
+     "meses": 24,
+     "desde": "empieza",
+     "evento": "Un El Niño fuerte, con datos de 1994 a 2019",
+     "lugar": "Perú",
+     "clase": "estudio",
+     "fuentes": [
+      {
+       "quien": "Economistas del Banco Central, documento de trabajo 1276 del Banco de Pagos Internacionales",
+       "fecha": "2025-07",
+       "url": "https://www.bis.org/publications/working-paper-1276-economic-activity-inflation-and-monetary-policy-after-extreme-weather-events-enso-and-its-economic.pdf",
+       "cita": "By the second year after the shock, GDP reaches its lowest point, with output nearly 5% below its pre-shock level."
+      }
+     ]
+    },
+    {
+     "id": "precios",
+     "que": "Los precios",
+     "dice": "Según el mismo estudio, tres años después siguen cerca de 4 % más altos.",
+     "cifras": [
+      {
+       "valor": 4,
+       "unidad": "% sobre lo de antes"
+      }
+     ],
+     "estado": "sigue",
+     "meses": 36,
+     "desde": "empieza",
+     "evento": "Un El Niño fuerte, con datos de 1994 a 2019",
+     "lugar": "Perú",
+     "clase": "estudio",
+     "fuentes": [
+      {
+       "quien": "Economistas del Banco Central, documento de trabajo 1276 del Banco de Pagos Internacionales",
+       "fecha": "2025-07",
+       "url": "https://www.bis.org/publications/working-paper-1276-economic-activity-inflation-and-monetary-policy-after-extreme-weather-events-enso-and-its-economic.pdf",
+       "cita": "Three years after the shock, prices remain elevated and close to 4%."
+      }
+     ]
+    },
+    {
+     "id": "hogares",
+     "que": "El ingreso de los hogares pobres que se inundaron",
+     "dice": "Según un estudio, ganaron menos que otros parecidos por tres años, hasta donde llegan los datos.",
+     "cifras": [],
+     "estado": "sigue",
+     "meses": 36,
+     "desde": "golpe",
+     "evento": "2017",
+     "lugar": "Norte del Perú",
+     "clase": "estudio",
+     "fuentes": [
+      {
+       "quien": "Universidad Nacional de Australia, con la Enaho de 2015 a 2019",
+       "fecha": "2025-05",
+       "url": "https://crawford.anu.edu.au/sites/default/files/2025-05/ACDE%20T%26D%20Cobian-Alvarez%20%26%20Resosudarmo%202025%2007_0.pdf",
+       "cita": "In the case of poor households, the treatment effects persist for up to three years"
+      }
+     ]
+    },
+    {
+     "id": "poechos",
+     "que": "El espacio del reservorio Poechos",
+     "dice": "El barro ya le quitó cerca de 60 %. De lo que entró entre 1976 y 2005, 49 % llegó con dos El Niño.",
+     "cifras": [
+      {
+       "valor": 60,
+       "unidad": "% de su espacio"
+      },
+      {
+       "valor": 49,
+       "unidad": "% del barro"
+      }
+     ],
+     "estado": "no-vuelve",
+     "evento": "1983 y 1998",
+     "lugar": "Piura",
+     "clase": "medido",
+     "fuentes": [
+      {
+       "quien": "Proyecto Especial Chira Piura, en Norte Sostenible",
+       "fecha": "2026-06-01",
+       "url": "https://nortesostenible.com/poechos-cumple-50-anos-con-60-de-colmatacion-y-sin-financiamiento-asegurado-para-su-recuperacion/",
+       "cita": "el reservorio registra actualmente un nivel de colmatación del 60%"
+      },
+      {
+       "quien": "Estudio en Hydrology and Earth System Sciences, 27, 3191",
+       "fecha": "2023-09-06",
+       "url": "https://hess.copernicus.org/articles/27/3191/2023/hess-27-3191-2023.pdf",
+       "cita": "the Poechos dam lost 58.5 % of its original storage capacity and that just two major events have contributed to 49 % of the dam siltation observed between 1976 and 2005"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
