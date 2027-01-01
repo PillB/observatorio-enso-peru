@@ -62,10 +62,10 @@ def rama_con_limites(route):
     d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
     estudio, fuente = {"cita": "Ejemplo 2020", "lugar": "Lima", "url": "https://ejemplo.pe/1"}, {"institucion": "Estimación de ejemplo", "url": "https://ejemplo.pe"}
     sitio = lambda valor, limite: {"lugar": "1502", "nombre": "Barranca", "valor": valor, "usual": 14, "sobre": valor - limite, "estado": "pasa", "usualPasa": False, "seguidas": 9, "enEtapa": 12, "cuenta": True}  # noqa: E731
-    cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "pct": -25, "menos": -15, "mas": -43, "alMenos": False}  # noqa: E731
+    cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "pct": -28, "menos": -16, "mas": -52, "alMenos": False}  # noqa: E731
     base = {"unidad": "°C", "quePasa": "Ejemplo.", "enElPeru": "Ejemplo.", "estudio": estudio, "fuente": fuente, "hasta": d["datosHasta"]}
     d["limites"] = [
-        {**base, "regla": "papa", "alimento": "papa", "etapa": "de noche", "variable": "minima", "limite": 15, "pierde": {"pct": -7, "menos": -4, "mas": -13, "por": "°C"},
+        {**base, "regla": "papa", "alimento": "papa", "etapa": "de noche", "variable": "minima", "limite": 15, "probadoHasta": 21.7, "pierde": {"pct": -7, "menos": -4, "mas": -13, "por": "°C"},
          "lugares": [sitio(19, 15)], "cosechas": [cosecha("2026-08", "2027-01"), cosecha("2026-09", "2027-02")]},
         {**base, "regla": "tomate", "alimento": "tomate", "etapa": "cuando florece", "variable": "media", "limite": 25, "pierde": None, "lugares": [sitio(28, 25)], "cosechas": []}]
     return route.fulfill(json=d)
@@ -240,7 +240,7 @@ def test_la_otra_vista_de_la_ruta_de_los_alimentos_cumple_la_misma_vara(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("alimento, dice", [("papa", "la hectárea rendiría de 15 a 43"), ("tomate", "28 °C de promedio en Barranca")])
+@pytest.mark.parametrize("alimento, dice", [("papa", "la hectárea rendiría de 16 a 52"), ("tomate", "28 °C de promedio en Barranca")])
 def test_la_vista_de_la_chacra_cumple_la_misma_vara(abre, alimento, dice):
     assert revisa(abre, f"cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites) == []
     page, _, _ = abre(f"#/publico/cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites)
