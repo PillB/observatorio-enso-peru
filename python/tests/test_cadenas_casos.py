@@ -118,20 +118,20 @@ def test_se_apartan_las_semanas_que_tocan_esos_dos_anos_y_de_los_campos_que_mira
 # --- Por mes --------------------------------------------------------------------------------------------------------------------
 
 def _meses(corte=JUEVES, **lugar):
-    """Cada mes siembra lo mismo. Usual 23, 1998 a 26,5 y 1983 a 24, menos en agosto de 1983."""
+    """Cada mes siembra lo mismo. Usual 23, 1998 a 26,5 y 1983 a 24, menos en agosto de 1983, a 30."""
     de = _lugar(**{"usual": lambda d: 23, "frio": lambda d: 26.5, "caliente": lambda d: 30 if d.month == 8 else 24, "siembra": [(m, 1.0) for m in range(1, 13)], **lugar})
     return c._por_mes(TOMATE, [de], corte)[0]
 
 
-def test_los_doce_meses_que_vienen_y_en_cuales_se_pasa_el_limite():
-    """A 25,9 o menos está en el límite y no lo pasa. Agosto de 1983 trae las semanas que empiezan en julio a 24."""
-    sale = _meses()
-    assert [v["mes"] for v in sale["valores"]] == [f"2027-{m:02d}" for m in range(1, 13)] and sale["valores"][0]["da"] == [23, 26.5, 24]
-    assert sale["pasa"] == [[], [f"2027-{m:02d}" for m in range(1, 13)], ["2027-08"]]
+def test_los_meses_que_vienen_sin_los_del_verano_y_en_cuales_se_pasa_el_limite():
+    """A 25,9 o menos está en el límite y no lo pasa. Con el calor que ya hay, decir «enero como en 1998» sería una buena noticia falsa."""
+    sale, de_abril = _meses(), [f"2027-{m:02d}" for m in range(4, 13)]
+    assert [v["mes"] for v in sale["valores"]] == de_abril and sale["valores"][0]["da"] == [23, 26.5, 24]
+    assert sale["pasa"] == [[], de_abril, ["2027-08"]]
 
 
 def test_el_mes_que_ya_empezo_no_sale_y_el_que_no_tiene_cultivo_en_flor_tampoco():
-    assert _meses(date(2027, 1, 1))["valores"][0]["mes"] == "2027-02"
+    assert [v["mes"][5:] for v in _meses(date(2027, 10, 1))["valores"]] == ["11", "12", "04", "05", "06", "07", "08", "09", "10"]
     assert [v["mes"] for v in _meses(siembra=[(4, 1.0)])["valores"]] == ["2027-04", "2027-05"]
 
 
@@ -178,7 +178,7 @@ def test_sin_firma_o_de_una_regla_que_no_mira_el_calor_no_hay_casos():
 
 def test_dice_de_que_anos_son_de_quien_es_la_temperatura_y_quien_firmo():
     papa = _arma()
-    assert (papa["nombres"], papa["firma"]) == (["usual", "1998", "1983"], "la prueba") and papa["fuente"]["institucion"].startswith("SENAMHI")
+    assert (papa["nombres"], papa["evidencia"], papa["firma"]) == (["usual", "1998", "1983"], "cuenta", "la prueba") and papa["fuente"]["institucion"].startswith("SENAMHI")
 
 
 def test_la_papa_va_por_cosecha_y_lo_demas_por_mes():

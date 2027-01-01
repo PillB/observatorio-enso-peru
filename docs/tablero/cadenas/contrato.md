@@ -36,14 +36,15 @@ cifra está en `cosechas`.
 
 | Campo | Qué es |
 |---|---|
+| `evidencia` | `"cuenta"`. El límite sigue siendo `estudio` |
 | `nombres` | `"usual"` y los dos años, y en ese orden van las tres cifras de cada `da` |
 | `fuente` | De quién es la temperatura de esos dos años |
 | `ahora` | Cuántos °C sobre lo usual van las últimas cuatro semanas (`desde`, `hasta`), y cuántos iban esas mismas semanas en torno al verano de 1998 y al de 1983 (`entonces`: de agosto a diciembre son las del año anterior). Por lugar, en `da`. Es para que nadie tome 1983 por lo peor que puede pasar. Puede faltar |
 | `cosechas` | Solo la papa de la costa: por lugar y mes de siembra, las semanas que entran (`desde`, `hasta`), qué parte de lo que se siembra al año en su región va en ese mes (`parte`), y en `da`, los grados, cuánto pasan el límite y cuánto se pierde contra un año normal. Si unas semanas ya pasaron, pesan igual en los tres |
 | `juntas` | Todas las `cosechas` de un lugar como una sola. Cada una pesa su `parte`; la `parte` de aquí es la suma |
-| `meses` | Los demás límites, que no tienen cifra de pérdida: los grados de cada uno de los doce meses que no han empezado, si hay cultivo en esa etapa, y en `pasa`, en cuáles se pasa el límite en cada caso |
+| `meses` | Los demás límites, que no tienen cifra de pérdida: los grados de cada mes que no ha empezado, de aquí a un año y solo de abril a diciembre, si hay cultivo en esa etapa, y en `pasa`, en cuáles se pasa el límite en cada caso |
 
-- **No son un pronóstico.** La página no dice cuál de los tres es más probable, ni que 1983 sea lo peor que puede pasar.
+- **No son un pronóstico.** La página no dice cuál de los tres es más probable, ni que 1983 sea lo peor que puede pasar. `ahora` se dibuja al lado de los casos. Las cosechas juntas se rotulan con sus meses («lo que se siembre de abril a julio»), nunca «toda la papa».
 - **El rango (`menos`, `mas`) es solo el del estudio:** de 4 a 13 % por grado.
 - **«Un grado más»** no es un caso: se dice con `pierde`.
 - **`alMenos: true`** quiere decir que el calor pasa lo más alto que se probó, 21,7 °C. `pct` se queda en la pérdida de ese tope y se imprime «más de».

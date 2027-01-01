@@ -238,7 +238,7 @@ CORTES = [date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 10)]
 
 @pytest.fixture(scope="module")
 def con_firma(tmp_path_factory):
-    """La de los tres casos la pone quien valida. Aquí va una de mentira, para probar el camino entero."""
+    """La de los tres casos la pone quien valida, y puede quitarla. Aquí va una de mentira, para probar el camino entero."""
     ruta = tmp_path_factory.mktemp("firma") / casos.FIRMA.name
     ruta.write_text('{"firma": "la prueba", "hecha": "2027-01-01"}', encoding="utf-8")
     antes = casos.lee(ruta)
