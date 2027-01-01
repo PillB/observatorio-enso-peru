@@ -48,6 +48,7 @@ const sinEsaFalla = ({ quitados = [] }) => (quitados.length ? `, sin la falla de
 const noSeCompara = ({ calculado }, minimo) => Boolean(minimo || calculado);
 /** «vs. sem. antes» o «vs. 2025». */
 const contraQue = (tramo, p) => p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`;
+const conSuContra = (pct, tramo, p) => pct && `${pct} ${contraQue(tramo, p)}`;
 /** {delta, pct, unidad, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
 export function cambioDe(m, tramo, p, minimo) {
   const t = tramo[p.contra];
@@ -174,7 +175,7 @@ function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(conSuContra(pct, tramo, p), tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }

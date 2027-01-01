@@ -76,7 +76,7 @@ html:not(.tb-sala) .tb-main :is(.tb-kpi-t, .tb-kpi-h) .tb-num > span:last-child 
 .tb-kpi-h .tb-num .tb-corre-v { line-height: 1; letter-spacing: -0.015em; } @media screen and (min-width: 1100px) and (max-height: 1100px) { html:not(.tb-sala) .tb-main:has(.tb-kpi-h) .tb-nums-4 { row-gap: 0; } html:not(.tb-sala) .tb-kpi-h .tb-num .tb-corre-v { letter-spacing: -0.03em; } html:not(.tb-sala) .tb-main :is(.tb-kpi-t, .tb-kpi-h) .tb-num > .tb-suma-n { letter-spacing: -0.03em; } }
 @media screen and (min-width: 1100px) and (max-height: 900px) { html:not(.tb-sala) .tb-kpi-h :is(.tb-muertes, .tb-corre-v) { font-size: 0.94em; } html:not(.tb-sala) .tb-main .tb-kpi-h .tb-num > .tb-suma-n { padding-top: 0; line-height: 1; } html:not(.tb-sala) .tb-main .tb-kpi-h .tb-num .tb-muertes { line-height: 1.05; } } @media screen and (min-width: 1100px) and (max-height: 640px) { html:not(.tb-sala) .tb-main .tb-kpi-h .tb-num > b { line-height: 0.95; } html:not(.tb-sala) .tb-main .tb-kpi-h .tb-num .tb-corre-v { margin-top: -1px; } }
 /* Una enfermedad en un periodo: el total en grande y, en un renglón a todo el ancho, cuánto cambió en la semana y desde noviembre. En la sala, debajo del total, solo la semana: con los dos, la pantalla se pasaba. */
-.tb-en-sala, .tb-comparado { display: none; }
+.tb-en-sala, .tb-comparado { display: none; } @media screen and (min-width: 1100px) and (max-height: 1100px) { html:not(.tb-sala) .tb-main :is(.tb-al-mes, .tb-kpi small:not(.tb-corre-v) .tb-al) { display: none; } html:not(.tb-sala) .tb-main .tb-kpi .tb-num .tb-corre-v:has(.tb-al) { letter-spacing: -0.03em; word-spacing: -0.1em; } } @media screen and (min-width: 1100px) and (min-height: 901px) and (max-height: 1100px) { html:not(.tb-sala) .tb-main .tb-kpi .tb-num .tb-corre-v:has(.tb-al) { font-size: 0.88em; } }
 .tb-kpi-pct .tb-num .tb-corre-v { letter-spacing: -0.015em; line-height: 1; } @media screen and (min-width: 1100px) and (max-height: 1100px) { html:not(.tb-sala) .tb-kpi-pct .tb-num .tb-corre-v { letter-spacing: -0.03em; } .tb-corre-v .tb-en { display: none; } } /* los dos cambios en un renglón, también con una letra ancha */ .tb-kpi-pct .tb-num .tb-corre-v b { font-size: inherit; color: var(--fg); }
 .tb-sala .tb-main .tb-kpi-pct .tb-num > span:last-child { display: contents; } .tb-sala .tb-kpi-pct .tb-en-sala { display: block; grid-area: 2 / 2; justify-self: end; font-weight: 700; } .tb-sala .tb-main .tb-kpi-pct .tb-num :is(.tb-en-sala, .tb-muertes, .tb-lejos, .tb-muertes b) { line-height: 1; } .tb-sala .tb-main .tb-kpi-pct .tb-num :is(.tb-en-sala, .tb-muertes) { margin-top: -2px; }
 .tb-sala .tb-main .tb-kpi-pct .tb-num .tb-muertes { grid-area: 2 / 3; } .tb-sala .tb-comparado { display: inline; color: var(--fg-2); font-size: 1rem; font-weight: 400; }
@@ -320,7 +320,10 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mas-corto .tb-mas-texto { display: none; } /* con dos o más, cuáles son; qué dicen, al abrir el tema */
 .tb-sala :is(.tb-num small, .tb-kpi-f .tb-certeza, .tb-anio) { display: none; } .tb-sala .tb-cuando { color: var(--fg-2); line-height: 1; }
 .tb-sala .tb-nums .tb-kpi-r .tb-num .tb-certeza { display: none; }
-.tb-frase::first-letter { text-transform: uppercase; }
+/* Todo lo que empieza un renglón va con mayúscula, venga de donde venga el texto: título, casilla, frase o lo que dice un número. Por estilo y no cambiando el texto, porque el mismo sigue a
+   otra palabra en otro sitio («3 casos de dengue»). ``::first-letter`` solo vale en un bloque: lo que sigue en el mismo renglón no cambia. Los dibujos y las unidades de una casilla no llevan. */
+body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, button:not(.tb-i), .tb-hora, .tb-num > span, .tb-que, .tb-lejos, .tb-linea, .tb-nota, .tb-dato > span, .tb-bloque-num > :is(b, span), .tb-banda > span,
+  .den-nota, .den-leyenda > span, .tb-frase)::first-letter { text-transform: uppercase; }
 .tb-sala .tb-i { display: none; }
 /* Los pines de un número: un color que no es de ningún nivel. */
 .tb-dash, .tb-main, .tb-dialogo { --pin: #6b2fa0; --pin-ink: #ffffff; }

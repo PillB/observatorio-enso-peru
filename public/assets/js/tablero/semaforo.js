@@ -54,7 +54,7 @@ function cifraDeCambio(v, id, cortes) {
   const pasa = (c, n) => (c.desde === undefined ? n <= c.hasta : n >= c.desde), entero = Math.sign(v) * Math.round(Math.abs(v));
   return fmtNumber(Math.abs(v), suyos.some((c) => pasa(c, entero) !== pasa(c, comoSeVe(v))) ? 1 : 0);
 }
-const enDosSemanas = (v, serie, id, cortes) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${cifraDeCambio(v, id, cortes)} %` : 'sin cambio'} en 2 sem al ${fechaCorta(hastaDe(cerrada(serie)))}`;
+const enDosSemanas = (v, serie, id, cortes) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${cifraDeCambio(v, id, cortes)} %` : 'sin cambio'} vs. 2 sem. antes, al ${fechaCorta(hastaDe(cerrada(serie)))}`;
 /** Debajo de la cifra: hasta cuándo llega si ya es la suma desde noviembre; si no, cuánto va sumado. */
 function loSumado(x, serie) {
   const { valor } = x.boletin && !x.desdeNov ? desdeInicio(serie) : {};

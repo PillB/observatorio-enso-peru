@@ -75,14 +75,17 @@ function noaa(doc, ahora) {
   };
 }
 
-/** Las señales del equipo de gestión del riesgo son un criterio en borrador: no llevan el color de un nivel oficial. */
+/** Las señales del equipo de gestión del riesgo son su criterio: no llevan el color de un nivel oficial. Que la tabla sigue en borrador, y qué le falta confirmar, va en el
+ * documento de la política (config/) y no aquí. */
+const LECTURA = { ok: 'Normal', watch: 'Amarillo', alert: 'Rojo', unclassified: 'Sin color: no quiere decir normal', na: 'Sin dato' };
+const reglaDe = (basis) => basis.replace(/^Regla(?: sin aplicar)?: /, '');
 function senal(doc, ahora) {
-  const { signals, disclaimer } = doc.grd;
+  const { signals } = doc.grd;
   const rojas = signals.filter((s) => s.level === 'alert'), sinRegla = signals.filter((s) => s.level === 'unclassified');
   return {
-    id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Borrador'), hora: null, origen: 'Criterio del equipo',
-    texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin regla todavía`, ir: { href: '../#/oceano', texto: 'Océano' },
-    cuerpo: () => html`<p>${disclaimer}</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${s.basis}</td></tr>`))}`,
+    id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Del equipo'), hora: null, origen: 'Criterio del equipo',
+    texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin color`, ir: { href: '../#/oceano', texto: 'Océano' },
+    cuerpo: () => html`<p>Es la lectura del equipo de gestión del riesgo, no un nivel oficial del ENFEN ni de la NOAA.</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${LECTURA[s.level] || s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${reglaDe(s.basis)}</td></tr>`))}`,
   };
 }
 

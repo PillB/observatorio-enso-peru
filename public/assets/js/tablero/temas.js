@@ -217,7 +217,8 @@ function delAnio(base, id, lista) {
 const enMillones = (v) => (v < 1e6 ? [fmtNumber(v), ''] : [fmtNumber(v / 1e6, 1), 'millones de ']);
 /** «casos» o, en las diarreas, «episodios»: una persona puede tener varios en el año. */
 const CASOS = { dengue: 'casos de dengue', leptospirosis: 'casos de leptospirosis', diarreas: 'episodios de diarrea', neumonias: 'casos de neumonía', respiratorias: 'infecciones respiratorias en menores de 5' };
-const frenteALaAnterior = (v) => (v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' : 'bajó'} ${fmtNumber(Math.abs(v))} %`);
+/** Todo porcentaje de cambio lleva al lado contra qué se compara: «+8 %» solo se lee como contra ayer. */
+const frenteALaAnterior = (v) => `${v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' : 'bajó'} ${fmtNumber(Math.abs(v))} %`} (vs semana anterior)`;
 /** El cambio de una semana a la otra. En el dengue se llama distinto; en las demás, «…-cambio» es contra el año pasado y no sirve aquí. */
 const DE_SEMANA = { dengue: 'dengue-cambio' };
 function cambioDe(lista, id) { const i = dePais(lista, DE_SEMANA[id] || `${id}-se-cambio`); return i && vivo(i) ? i.valor : null; }
@@ -289,7 +290,7 @@ function enMedicinas({ lista }) {
 /** Cuánta comida llega al mercado mayorista de Lima frente a los mismos días de las cuatro semanas anteriores: lo único diario que se publica de abastecimiento. */
 function enAlimentos({ lista }) {
   const de = (familia) => lista.find((i) => i.familia === familia), i = de('mercado-total-cambio'), total = de('mercado-total');
-  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'en Lima', certeza: 'ocurre' };
+  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'en Lima vs. 4 sem. antes', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   return dado(base, `${i.valor > 0 ? '+' : i.valor < 0 ? '−' : ''}${fmtNumber(Math.abs(i.valor))} %`, i.nombre.replace(/^.*?(?=frente a)/, ''), i, { largo: juntos(total && vivo(total) && `${fmtNumber(total.valor)} toneladas`, i.nombre.replace(/^.*?(?=frente a)/, '')) });
 }
@@ -302,7 +303,7 @@ function enPapa({ lista }) {
   if (!vivo(i)) return viejo(base, cifra(i), i);
   if (!antes || !vivo(antes) || antes.valor === null) return dado(base, cifra(i), '', i);
   const v = Math.round(antes.valor);
-  return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} en 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
+  return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} vs. hace 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
 }
 
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
