@@ -59,8 +59,8 @@ const conLoQueViene = (fechas) => [...fechas, ...Array.from({ length: FUTURO }, 
 const suRacha = (x, i) => (racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : '');
 const rotuloDelPrecio = ({ reciente: r }, dice, ultima) => html`<p class="cad-rotulo"><b>Precio al por mayor en Lima</b><small><strong>${dice || SD}</strong>, todas las variedades. En gris, lo usual${r && r.fecha > ultima ? `; el cuadro, el ${fechaCorta(r.fecha)}` : ''}</small></p>`;
 function viene({ pronostico: p, motivo, nombre }) {
-  const [hizo, ahora, paso] = loQueViene(p, motivo, conArticulo(nombre));
-  return html`<p class="cad-viene">${p && !p.publicable ? html`<span class="tb-ejemplo">En prueba</span> ` : ''}<b>Lo que viene.</b> ${hizo}<b>${ahora}${paso}</b></p>`;
+  const [hizo, ojo, paso] = loQueViene(p, motivo, conArticulo(nombre));
+  return html`<p class="cad-viene">${p && !p.publicable ? html`<span class="tb-ejemplo">En prueba</span> ` : ''}<b>Lo que viene.</b> ${hizo}<b>${ojo}</b>${paso}</p>`;
 }
 /** ``x``: el lugar elegido o el total de Lima. ``a``: el alimento, con su precio y su pronóstico. ``botones``: los que mueven las semanas. */
 export function tiempo(x, a, { i, n, desde, botones }) {
