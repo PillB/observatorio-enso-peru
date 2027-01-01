@@ -36,10 +36,10 @@ test('salen juntos y parejos, y al abrirse los que subieron van arriba y los que
 
 test('dice qué alimento subió y cuándo, y que lo que sigue es de otras verduras', () => {
   const t = sinMarcas(dibuja(ALZA, 'Limón'));
-  assert.ok(t.startsWith('El limón subió de golpe al por mayor el 30 dic, a 3,7 veces lo usual. ¿Qué pasó en otras verduras, de cada 10 veces?'));
+  assert.ok(t.startsWith('El limón subió de golpe al por mayor el 30 dic: llegó a 3,7 veces lo usual. ¿Qué pasó en otras verduras, de cada 10 veces?'));
   assert.ok(t.includes(FRASE)); // la frase firmada, entera y sin tocar
   assert.match(t, /A la semana de subir 50 % o más 2 subieron 3 casi igual 5 bajaron En una semana cualquiera 1 subió 7 casi igual 2 bajaron/);
-  assert.equal(titulo(ALZA, 'Cebolla'), 'La cebolla subió de golpe al por mayor el 30 dic, a 3,7 veces lo usual.');
+  assert.equal(titulo(ALZA, 'Cebolla'), 'La cebolla subió de golpe al por mayor el 30 dic: llegó a 3,7 veces lo usual.');
   assert.doesNotMatch(t, /va a|bajará|subirá|debería|volver|S\/|\bpor el\b/); // no lo anuncia, no lo explica y no pone soles
 });
 

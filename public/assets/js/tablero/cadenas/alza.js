@@ -48,7 +48,7 @@ function lasOtras({ asi, casos, mitad }) {
 export function mayor({ salto, cuenta }, nombre) {
   return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor${lasOtras(cuenta)}.` : '';
 }
-export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}, a ${veces(x.salto.veces)} veces lo usual.`;
+export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}: llegó a ${veces(x.salto.veces)} veces lo usual.`;
 /** ``abre``: cuánto van abiertos los hilos; null mientras se cuentan los días de antes, cuando el precio no había subido: su sitio queda, y nada salta. */
 export function dibuja(x, nombre, abre = 1) {
   return html`<div class="alz${abre === null ? ' alz-espera' : ''}" tabindex="-1"><p class="alz-titulo" data-desde="1"><b>${titulo(x, nombre)}</b> ¿Qué pasó en otras verduras, de cada 10 veces?</p>
