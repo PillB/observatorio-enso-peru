@@ -257,11 +257,11 @@ def _el_anterior(ruta: Path) -> Optional[dict]:
         return None
 
 
-def deja(carpeta: Path, ruta: Path, salida: Path, lunes: date, firma: Optional[Path] = None) -> tuple[dict, bool]:
-    """El sello, y si ya estaba. Correrlo dos veces no cambia nada: la segunda vuelve a escribir la pantalla con lo que dice el sello."""
+def deja(carpeta: Path, ruta: Path, salida: Path, lunes: date, firma: Optional[Path] = None, ahora: Optional[datetime] = None) -> tuple[dict, bool]:
+    """El sello, y si ya estaba. Correrlo dos veces no cambia nada: la segunda vuelve a escribir la pantalla con lo que dice el sello. ``ahora`` es solo para ensayar otra fecha."""
     estaba = ruta.exists()
     anterior = _el_anterior(ruta.with_name(f"{lunes - timedelta(weeks=1)}.json"))
-    sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, datetime.now(timezone.utc), codigo(), firma, anterior)
+    sello = el_que_esta(ruta) if estaba else sella(carpeta, lunes, ahora or datetime.now(timezone.utc), codigo(), firma, anterior)
     if not estaba:
         _guarda(ruta, sello)
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -272,9 +272,9 @@ def deja(carpeta: Path, ruta: Path, salida: Path, lunes: date, firma: Optional[P
     return sello, estaba
 
 
-def en_la_rama(datos: Path, rama: Path, lunes: date) -> None:
+def en_la_rama(datos: Path, rama: Path, lunes: date, ahora: Optional[datetime] = None) -> None:
     """Lo que llama la ronda (``ronda.py``), después de renovar ``firma.json``. Si no se puede, ``DatosNoSirven`` con el motivo: el pronóstico anterior sigue valiendo."""
-    deja(datos, rama / "sellos" / f"{lunes}.json", rama / "partes" / "pronosticos.json", lunes, rama / "firma.json")
+    deja(datos, rama / "sellos" / f"{lunes}.json", rama / "partes" / "pronosticos.json", lunes, rama / "firma.json", ahora)
 
 
 def main(argv: list[str]) -> int:

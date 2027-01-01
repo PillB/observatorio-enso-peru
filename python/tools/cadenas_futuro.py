@@ -19,12 +19,13 @@ import shutil
 import sys
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Callable, Iterable
 
 import httpx
 
-from enso.cadenas import pronostico_canasta_sello, ronda
+from enso.cadenas import pronostico_canasta_sello, pronostico_sello, ronda
 from enso.cadenas.refresco import Clave, Dato, Filas
 from enso.tablero.alimentos_refresco import Fuente
 
@@ -112,7 +113,14 @@ class Mundo:
 
     def piezas(self, p: ronda.Piezas, hoy: date, sella: bool) -> ronda.Piezas:
         p = p._replace(de_dias=[self._de_dias(f, hoy) for f in p.de_dias], otras=[self._otra(f, hoy) for f in p.otras], reemplazo=None)
-        return p if sella else p._replace(firma=lambda datos, rama, lunes: None, sella=_en_blanco("sellos"), sella_canasta=_en_blanco(pronostico_canasta_sello.SELLOS))
+        if sella:  # con la hora de esa fecha: un sello no acepta una semana que no ha empezado
+            return p._replace(sella=partial(pronostico_sello.en_la_rama, ahora=a_las_diez(hoy)), sella_canasta=partial(pronostico_canasta_sello.en_la_rama, ahora=a_las_diez(hoy)))
+        return p._replace(firma=lambda datos, rama, lunes: None, sella=_en_blanco("sellos"), sella_canasta=_en_blanco(pronostico_canasta_sello.SELLOS))
+
+
+def a_las_diez(hoy: date) -> datetime:
+    """De la mañana, en Lima."""
+    return datetime(hoy.year, hoy.month, hoy.day, 15, tzinfo=UTC)
 
 
 def _en_blanco(sellos: str) -> Callable[[Path, Path, date], None]:
@@ -135,7 +143,7 @@ def corre(origen: Path, sale: Path, fechas: list[date], reales: Reales, sella: b
     shutil.copytree(origen, rama)
     mundo, mal = Mundo(origen, {a for f in reales(rama, fechas[0]).de_dias for a in f.archivos}, fechas[-1]), {}
     for hoy in fechas:
-        estado = ronda.corre(rama, mundo.piezas(reales(rama, hoy), hoy, sella), datetime(hoy.year, hoy.month, hoy.day, 15, tzinfo=UTC))
+        estado = ronda.corre(rama, mundo.piezas(reales(rama, hoy), hoy, sella), a_las_diez(hoy))
         shutil.copyfile(rama / "cadenas.json", sale / f"{hoy}.json")
         mal[hoy] = _mal(estado, json.loads((rama / "cadenas.json").read_text(encoding="utf-8"))["datosHasta"], hoy)
         print(f"{hoy}: {'; '.join(mal[hoy]) or 'al día'}", flush=True)

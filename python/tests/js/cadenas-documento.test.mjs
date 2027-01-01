@@ -755,8 +755,11 @@ test('lo básico de un departamento: cuatro semanas desde un lunes, con su exame
   falla('K17', pon({}, {}), 'dos veces');
   for (const x of [{ pasa: { 10: 0.2 } }, { frase: 'Subirá' }]) falla('K17', pon(x), 'solo va el rango');
   for (const x of [{ departamento: 'Piura' }, { nombre: '' }, { desde: '2026-12-15', hasta: '2027-01-11', vale: '2026-12-23' }, { hasta: '2027-01-10' }, { vale: '2027-01-17' }]) falla('K17', pon(x), 'cuatro semanas enteras');
-  falla('K17', pon({ desde: '2026-12-14', hasta: '2027-01-10', vale: '2026-12-22' }, { departamento: '04', desde: '2026-12-07', hasta: '2027-01-03', vale: '2026-12-15' }), 'hoy es 2026-12-21'); // la de la semana pasada aguanta hasta el martes
+  falla('K17', pon({ desde: '2026-12-14', hasta: '2027-01-10', vale: '2026-12-22' }, { departamento: '04', desde: '2026-12-07', hasta: '2027-01-03', vale: '2026-12-15' }), 'hoy es 2026-12-21');
   falla('K17', pon({ desde: '2026-12-28', hasta: '2027-01-24', vale: '2027-01-05' }), 'hoy es'); // una que no ha empezado
+  const pasada = { desde: '2026-12-14', hasta: '2027-01-10', vale: '2026-12-22' };
+  assert.doesNotThrow(con(pon(pasada, { ...pasada, departamento: '04' }))); // la de la semana pasada aguanta hasta el martes, si son todas
+  falla('K17', pon({}, { ...pasada, departamento: '04' }), 'las mismas semanas');
   for (const x of [{ publicable: undefined }, { ...mudo, motivo: '' }]) falla('K17', pon(x), 'por qué no');
   for (const cambio of [null, { ...PIURA.cambio, p50: 6 }, { p10: 1, p90: 2 }, { ...PIURA.cambio, pasa10: 0.2 }]) falla('K17', pon({ cambio }), 'desorden');
   for (const x of [{ firma: '' }, { clase: 'otra' }, { ...simple, clase: 'modelo' }, examen({ mejora: 4.9 }), examen({ li95: 0 }), examen({ cobertura80: 69.9 }), examen({ cobertura80: 90.1 }), examen({ cobertura80: null }), examen({ origenes: 103 }), { acierto: undefined }]) falla('K17', pon(x), 'sin haber ganado');
