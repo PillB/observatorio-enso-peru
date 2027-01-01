@@ -87,6 +87,23 @@ todos sus errores anteriores por igual. El motivo que vio la validación es que 
 
 Las toneladas no lo necesitan: `arima` sin corregir contuvo 80.
 
+**Lo que salió**, con los 104 lunes de 2022 y 2023, cinco alimentos y cuatro semanas (2 080 casos):
+
+| Precio | Pérdida | Contuvo el de 50 | El de 80 | El de 90 |
+|---|---|---|---|---|
+| `ultimo-dia`, sin corregir | 0,05713 | 42,8 | 73,0 | 84,9 |
+| **`ultimo-dia+corrige`** | **0,05701** | 47,2 | **76,3** | 87,2 |
+| `reciente` | 0,05784 | 44,2 | 75,2 | 86,3 |
+| `reciente+corrige` | 0,05830 | 47,4 | 78,1 | 87,5 |
+| Otra forma, hecha por quien coordina | 0,05859 | 47,9 | 77,7 | 88,1 |
+
+Queda `ultimo-dia+corrige`: el centro es el último precio y el ancho se corrige cada lunes. Cumple por alimento (limón 71,6, papa 74,8, cebolla 75,0, zanahoria 76,2, tomate 83,9).
+
+* **Lo que se paga: cumple por poco.** Uno de 80 % perfecto contendría 80 y este contiene 76, porque al empezar sale corto: 69 en el primer medio año y 80, 80 y 76 en los
+  otros tres. `reciente+corrige` contiene más, con 2,3 % más pérdida. La regla estaba escrita antes y no se cambia al ver el resultado.
+* En el examen puede no cumplir. Entonces no se publica, y se dice.
+* Las toneladas van con `arima` sin corregir: contuvo 50,8, 80,1 y 88,6.
+
 ## Qué espero, escrito antes
 
 * A una semana, 5 a 15 % menos error que `ultimo`, casi todo por usar el último día.

@@ -353,6 +353,16 @@ def test_el_rango_reciente_sigue_lo_que_cada_alimento_se_mueve_ahora():
     assert 2.2 < agitado < 3.5 and 0.8 < igual < 1.6
 
 
+def test_el_rango_reciente_no_confunde_una_epoca_movida_con_sorpresas():
+    """Dos años y medio diez veces más movidos que los otros dos y medio, sin sorpresas dentro de cada época: cada una en su tamaño es una campana."""
+    azar, primero = np.random.default_rng(8), date(2018, 12, 31)
+    pasos = azar.normal(0, 0.005, 260) * np.where(np.arange(260) < 130, 10, 1)
+    filas = [f for n, x in enumerate(np.exp(np.cumsum(pasos))) for f in _dias(primero + timedelta(weeks=n), [x] * 6)]
+    q = np.log(bases.BASES["reciente"](Tabla(filas).vista(primero + timedelta(weeks=260)), bases.Pregunta((PAPA,)))[0, 0])
+    # El de 95 entre el de 75: en una campana, 1,64 / 0,67 = 2,4, y algo más por las semanas de cambio de época. Mezclando las dos pasa de 8.
+    assert 2 < (q[18] - q[9]) / (q[14] - q[9]) < 5
+
+
 def _parejas():
     """Como ``_al_azar``, y el 3 de enero de 2022 los dos pasan por 1: elevarlos a 3 desde ahí triplica sus movimientos sin dar un salto."""
     filas = _al_azar()
@@ -375,6 +385,19 @@ def test_una_serie_por_tres_da_el_pronostico_por_tres(nombre):
     por_tres = [(*f[:3], f[3] * (3 if f[0] == PAPA[0] else 1), f[4]) for f in filas]
     q, q3 = (_modelos_propios()[nombre](Tabla(x).vista(date(2022, 9, 5)), PREGUNTA) for x in (filas, por_tres))
     assert np.allclose(q3[0], 3 * q[0], rtol=1e-7) and np.allclose(q3[1], q[1], rtol=1e-7)
+
+
+def test_un_alimento_que_se_mueve_el_doble_aprende_igual_y_se_pronostica_al_doble():
+    """Sin dividir entre lo que suele moverse cada uno, el limón mandaría en lo que se aprende para el huevo."""
+    from enso.cadenas.pronostico_lineal import lineal
+    filas, lunes = _mercado(0.5), date(2022, 9, 5)
+    al_doble = [(*f[:3], f[3] ** (2 if f[0] == PAPA[0] else 1), f[4]) for f in filas]
+    def cambio(x):
+        vista = Tabla(x).vista(lunes)
+        return np.log(lineal("PI")(vista, PREGUNTA)) - np.array([bases.historia_de(vista, *o).dia[-1] for o in PREGUNTA.objetivos])[:, None, None]
+    antes, despues = cambio(filas), cambio(al_doble)
+    # Los días de una semana se promedian en soles y no en logaritmo: por eso es «casi» el doble.
+    assert np.allclose(despues[0], 2 * antes[0], atol=0.01) and np.allclose(despues[1], antes[1], atol=0.01) and np.abs(antes[0]).max() > 0.05
 
 
 def _mercado(empuje: float = 0.0, alimentos: int = 8) -> list[tuple]:
@@ -458,27 +481,3 @@ def test_otras_columnas_no_se_adivinan(tmp_path):
 
 
 # --- Un rango que se abre cuando el precio viene movido --------------------------------------------------------------------
-
-def test_la_agitacion_olvida_de_a_poco_y_solo_mira_atras():
-    """Cambios de 1, 1, 1, 1 y 3: la media que pesa 0,9 por semana es 1 y después (0,9·3,439 + 3) / (0,9·3,439 + 1)."""
-    y = np.array([0.0, 1, 2, 3, 4, 7])
-    assert np.isnan(bases.agitacion(y)[:4]).all(), "con tres cambios todavía no se sabe"
-    assert bases.agitacion(y)[4:] == pytest.approx([1.0, (0.9 * 3.439 + 3) / (0.9 * 3.439 + 1)])
-    assert bases.agitacion(y[:5])[4] == bases.agitacion(y)[4]
-    hueco = np.array([0.0, 1, 2, 3, 4, np.nan, 7, 8])
-    assert np.isfinite(bases.agitacion(hueco)[5:]).all(), "una semana sin dato no borra lo que ya se sabía"
-
-
-def test_con_las_ultimas_semanas_movidas_el_rango_es_mas_ancho_y_el_centro_el_mismo():
-    """La misma historia, tres años quieta; en una las diez últimas semanas saltan cinco veces más. El rango parejo casi no lo nota."""
-    azar = np.random.default_rng(5).normal(0, 0.02, 160)
-    movida = np.concatenate([azar[:150], azar[150:] * 5])
-
-    def rango(cambios, medida):
-        y = np.cumsum(cambios)
-        q = bases._con_errores(bases.Historia(y, y, y), 1, y, (0.1, 0.5, 0.9), True, medida)
-        assert q[1] == pytest.approx(y[-1])
-        return q[2] - q[0]
-
-    assert rango(movida, bases.agitacion) > 2.5 * rango(azar, bases.agitacion)
-    assert rango(movida, bases.pareja) < 1.3 * rango(azar, bases.pareja)

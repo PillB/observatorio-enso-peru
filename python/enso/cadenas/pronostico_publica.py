@@ -33,7 +33,7 @@ ACIERTO = Path(__file__).with_name("pronostico_acierto.json")
 CORTES = (5, 10)
 MODELOS: dict[str, Modelo] = {**BASES, **CLASICOS}
 SIN_FIRMA = "todavía no lo revisa quien valida"
-NO_CUMPLE = "su rango de 80 % contuvo {} de cada 100 en la prueba, y se piden de 75 a 85"
+NO_CUMPLE = "no cumplió los rangos pedidos: el de 80 % contuvo {} de cada 100 en la prueba"
 
 
 def pregunta(grupo: str) -> Pregunta:
