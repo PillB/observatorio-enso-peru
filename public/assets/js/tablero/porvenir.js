@@ -300,7 +300,7 @@ export function temasPrevistos(leido, { camas = null, filas = [] } = {}) {
 export function delDepartamento(codigo, leido, pedido = JUNTOS) {
   const uno = (id) => {
     const capa = capaPrevista(id, JUNTOS, leido), otra = capaPrevista(id, pedido, leido);
-    return { capa, v: capa.deptos.get(codigo) || null, elegido: otra.pedido === JUNTOS ? null : { capa: otra, v: otra.deptos.get(codigo) || null, cuando: otra.dias.find(([d]) => d === otra.pedido)?.[1] || diaSemana(pedido) } };
+    return { capa, v: capa.deptos.get(codigo) || null, elegido: pedido === JUNTOS || otra.pedido !== pedido ? null : { capa: otra, v: otra.deptos.get(codigo) || null, cuando: otra.dias.find(([d]) => d === otra.pedido)?.[1] || (pedido === SEMANA ? laSemana(leido.tabla, leido.hoy) : diaSemana(pedido)) } };
   };
   return { ciudades: leido.tabla.filter((z) => dep(z.codigo) === codigo), capas: Object.keys(PREVISTAS).map(uno) };
 }

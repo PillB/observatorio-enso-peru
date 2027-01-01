@@ -4,18 +4,15 @@
 renovarlo antes, con los pasos 1 y 2, o el reloj deja de pedir lecturas.
 
 El Tablero tiene dos relojes en paralelo, para que uno cubra al otro: el de n8n ([n8n](../n8n.md#reloj-del-tablero)) y este. Cada 15 minutos
-este mira [api/tablero/salud](https://enso-peru.pages.dev/api/tablero/salud) y pide una lectura de todo, salvo que
-acabe de llegar una o haya otra en camino. La de n8n, una vez por hora, termina sin leer si hay un documento de hace menos de 12 minutos.
-
-**Falta un paso a mano:** el cambio de una hora y cuarto a 15 minutos, del 31 de diciembre de 2026, vale desde que alguien corra `npx wrangler deploy` (abajo, sin repetir el
-secreto). Hasta entonces el reloj pide cada hora y cuarto a hora y media.
+este mira [api/tablero/salud](https://enso-peru.pages.dev/api/tablero/salud) y pide una corrida solo si falta un documento. Con n8n al día no pide
+nada, así que no hay lecturas dobles. Si n8n no está, mantiene solo las lecturas, cada hora y cuarto a hora y media.
 
 | Situación | Qué hace |
 |---|---|
-| La lectura de afuera (`tablero.yml`) tiene 3 minutos o menos | Nada |
+| La lectura de afuera (`tablero.yml`) tiene 1 hora y cuarto o menos | Nada |
 | Lo que viene (`tablero-prospectiva.yml`) llegó después de su último turno: 09:40, 11:25, 21:40 y 23:25 UTC | Nada |
 | Falta uno y hay una corrida en cola o en curso | Espera, hasta 3 horas |
-| Falta uno y la última corrida empezó hace menos de 6 minutos (la de lo que viene, una hora) | Espera: no repite sin pausa una corrida que falla |
+| Falta uno y la última corrida empezó hace menos de una hora | Espera: no repite sin pausa una corrida que falla |
 | Falta uno y no hay nada en camino | Pide una corrida. A lo que viene le da a n8n 20 minutos de ventaja |
 | El token venció, o GitHub o el sitio no responden | La ejecución falla y queda en el registro de Cloudflare |
 

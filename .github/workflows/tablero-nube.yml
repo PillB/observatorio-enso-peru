@@ -1,0 +1,33 @@
+# Las lecturas de cada 15 minutos del Tablero en Google Cloud (docs/tablero/nube.md): solo las pruebas. No corren aquí: los términos de GitHub no
+# permiten usar Actions como servidor (docs/TRADEOFFS.md, T34).
+name: tablero-nube
+
+on:
+  pull_request:
+    paths:
+      - 'nube/tablero/**'
+      - 'nube/comun.sh'
+      - 'nube/tormentas/de_mentira.py'
+      - 'python/tools/tablero_nube.py'
+      - 'python/tools/tormentas_nube.py'
+      - 'python/requirements*.txt'
+      - '.github/workflows/tablero-nube.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablero-nube-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # El contenedor entero, armado y corrido como en Google, con las fuentes de verdad y un Tablero de mentira.
+  contenedor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck -x nube/tablero/*.sh
+      - run: bash nube/tablero/prueba.sh
