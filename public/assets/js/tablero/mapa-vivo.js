@@ -11,12 +11,13 @@ import { INDICE } from './planos.js';
 import { caja } from './cortes-geo.js';
 import { capaDe, dondeDe, pinesDe } from './donde.js';
 import { gravedadDe } from './gravedad.js';
+import { ponIconos, senalesDe } from './senales.js';
 import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 
 const DEPTOS = Object.keys(DEP_NAMES);
 /** «Dónde coinciden» abre por departamento: dengue, ríos y camas solo se saben así, y por provincia la suma sale más baja que en la lista. */
 const abrePorDepto = (capa) => capa === 'coinciden';
-export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, porGente: false, activos: TEMAS_CUENTAN, kpi: '', cauces: false, desvios: false, tiposRuta: TODOS, verCierres: true });
+export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, porGente: false, activos: TEMAS_CUENTAN, kpi: '', cauces: false, desvios: false, iconos: true, tiposRuta: TODOS, verCierres: true });
 
 /** Cambia un tema de los que se cuentan. El último no se apaga: un mapa que no cuenta nada no dice nada. */
 export function conTema(estado, id) {
@@ -83,6 +84,9 @@ function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) 
   return pines.length ? dibujaPines(pines, kpi, anchoVisto(depto, { pais, distritos }), donde.porValor) : '';
 }
 
+/** Los íconos van en el país por departamento, sin nada más encima: con los pines de un número o los desvíos no se leería ninguno. */
+const vanIconos = (estado, capa, datos) => estado.iconos && !estado.kpi && !estado.desvios && queDibuja(estado, capa, datos) === 'pais';
+const iconosDe = (capas, pais) => ponIconos(pais, (codigo) => senalesDe(capas, codigo));
 /** Otra vez el mismo número lo quita. ``capa``: la suya; si no tiene, queda la que se miraba. */
 function conNumero(estado, id, capa) {
   if (estado.kpi === id) return { ...estado, kpi: '' };
@@ -129,10 +133,10 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), huellaRutas(suyas)].join('|');
+      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), huellaRutas(suyas), vanIconos(estado, c, limites.datos) && DEPTOS.map((d) => senalesDe(capas, d).join()).join(';')].join('|');
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
-      sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), caucesDelMapa(estado, c, limites.datos, rios.datos)).toString();
+      sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), html`${caucesDelMapa(estado, c, limites.datos, rios.datos)}${vanIconos(estado, c, limites.datos) ? iconosDe(capas, limites.datos.pais) : ''}`).toString();
     },
     acciones: {
       capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),
@@ -141,6 +145,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
       depto: (codigo) => pone({ ...estado, depto: codigo }),
       pais: () => pone({ ...estado, depto: '' }),
       cauces: () => pone({ ...estado, cauces: !estado.cauces }),
+      iconos: () => pone({ ...estado, iconos: !estado.iconos }),
       desvios: () => pone({ ...estado, desvios: !estado.desvios, kpi: '' }), // sus marcas y su lista ocupan el lugar de las de un número
       vercierres: () => pone({ ...estado, verCierres: !estado.verCierres }),
       tiporuta: (id) => pone({ ...estado, tiposRuta: conTipo(estado.tiposRuta, id) }),

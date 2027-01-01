@@ -1,5 +1,5 @@
 // Qué más pasa donde sube un alimento: vía nacional cerrada, emergencia de combustible, huaico o río en rojo y cosecha en riesgo. Un ícono por
-// cada una en el mapa y la lista entera en el departamento. Coinciden con el alza; no prueban que la causen, y eso se dice siempre.
+// cada una en el mapa y la lista entera en el departamento. Coinciden con el alza; no prueban que la causen, y ningún texto lo dice.
 // Usa las mismas cuentas que el mapa de «Cómo amaneció» (capas.js) y que la portada del sitio (avisos-hoy.js): no asigna niveles propios.
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
@@ -10,6 +10,7 @@ import { HORAS_SIN_ROBOT } from '../afuera.js';
 import { leeCapas } from '../capas.js';
 import { afuera } from '../modelo1.js';
 import { hora } from '../piezas.js';
+import { muestraSenal, ponIconos, porQueCerradas } from '../senales.js';
 import { horasDesde } from '../tiempo.js';
 import { conjuntoDe, pct } from './alimentos-modelo.js';
 
@@ -20,13 +21,6 @@ export const DESDE_COSECHA = 50;
 const BASICOS = ['Arroz', 'Papa', 'Maíz'];
 const DE_AGUA = ['Huaicos', 'Ríos e inundaciones'], SUS_FUENTES = ['senamhi-quebradas', 'senamhi-hidrologicos'];
 
-/** Un dibujo distinto por señal, de 20 × 20 y centrado en 0: se distinguen sin color. */
-const DIBUJO = {
-  via: 'M0 -9 L10 9 H-10 Z',
-  combustible: 'M-8 -8 H8 V8 H-8 Z',
-  agua: 'M0 -10 C5 -3 8 1 8 4 A8 7 0 0 1 -8 4 C-8 1 -5 -3 0 -10 Z',
-  cosecha: 'M0 -10 L9 0 L0 10 L-9 0 Z',
-};
 export const SENALES = [
   { id: 'via', nombre: 'Vía nacional cerrada', corto: 'vía cerrada', quien: 'MTC' },
   { id: 'combustible', nombre: 'Emergencia de combustible', corto: 'emergencia de combustible', quien: 'MINEM' },
@@ -37,11 +31,13 @@ export const SENALES = [
 // --- Qué se sabe de cada departamento ---------------------------------------------------------------------------------------
 
 const deCapa = (capa) => (codigo) => { const v = capa.deptos.get(codigo); return v ? { hay: v.rango === 3, dice: v.dice } : null; };
+/** Las vías, con qué las cerró. */
+const deVias = (capa) => (codigo) => { const x = deCapa(capa)(codigo), porque = porQueCerradas(capa.cerradas, codigo); return x && { ...x, dice: [x.dice, porque].filter(Boolean).join(', ') }; };
 /** Vías y combustible, del documento público. Si el robot se detuvo no se muestran: una vía de hace dos días puede estar abierta. */
 function delRobot(doc, ahora) {
   if (!doc || !(horasDesde(doc.generadoEn, ahora) <= HORAS_SIN_ROBOT)) return {};
   const { transporte, combustible } = leeCapas(afuera({ externo: doc, interno: null, prospectiva: null }, ahora));
-  return { via: { de: deCapa(transporte), hasta: doc.corte }, combustible: { de: deCapa(combustible), hasta: doc.corte } };
+  return { via: { de: deVias(transporte), hasta: doc.corte }, combustible: { de: deCapa(combustible), hasta: doc.corte } };
 }
 /** ¿Respondieron las dos fuentes de esos avisos? Si falta una, que no haya rojo no quiere decir nada. */
 function completas(feed, ahora) {
@@ -77,16 +73,7 @@ const lasDe = (leidas, cosechas, codigo, v) => SENALES.filter((s) => enDepto(lei
 
 // --- El mapa ----------------------------------------------------------------------------------------------------------------
 
-const icono = (id) => html`<path class="ali-senal ali-senal-${id}" d="${DIBUJO[id]}"/>`;
-const PASO = 24, ABAJO = 24;
-/** Los íconos van debajo del número de cada departamento, o encima si abajo se acaba el mapa (Tacna). No se tocan: lo que se toca sigue siendo el departamento. */
-export function enMapa(pais, leidas, cosechas, v) {
-  return html`<g class="ali-senales" aria-hidden="true">${pais.departments.map(({ code, label: [x, y] }) => {
-    const hay = lasDe(leidas, cosechas, code, v);
-    return html`${hay.map((s, k) => html`<g transform="translate(${x + (k - (hay.length - 1) / 2) * PASO} ${y + (y + ABAJO + 12 > pais.height ? -ABAJO - 6 : ABAJO)})">${icono(s.id)}</g>`)}`;
-  })}</g>`;
-}
-const muestra = (id) => html`<svg class="ali-muestra" viewBox="-12 -12 24 24" aria-hidden="true">${icono(id)}</svg>`;
+export const enMapa = (pais, leidas, cosechas, v) => ponIconos(pais, (codigo) => lasDe(leidas, cosechas, codigo, v).map((s) => s.id));
 const mediana = (l) => { const o = [...l].sort((a, b) => a - b), m = Math.floor(o.length / 2); return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
 /** Cuánto subió el costo donde hay al menos una señal y donde no hay ninguna, si son tres departamentos o más de cada lado. */
 export function frenteAlResto(doc, leidas) {
@@ -108,7 +95,7 @@ export function leyendaSenales(e, v) {
   const van = SENALES.filter(sabe), faltan = SENALES.filter((s) => s.id !== 'cosecha' && !sabe(s));
   const casilla = html`<label class="tb-ver ali-ver"><input type="checkbox" name="senales" ${sinSenales ? '' : html`checked`}> <span>Marcar qué más pasa en cada departamento</span></label>`;
   if (sinSenales) return casilla;
-  return html`${casilla}<ul class="tb-leyenda-m ali-leyenda" aria-label="Íconos del mapa">${van.map((s) => html`<li><span>${muestra(s.id)}${s.nombre}: ${codigos.filter((c) => enDepto(senales, doc.cosechas, c, v)(s.id)?.hay).length}</span></li>`)}</ul>
+  return html`${casilla}<ul class="tb-leyenda-m ali-leyenda" aria-label="Íconos del mapa">${van.map((s) => html`<li><span>${muestraSenal(s.id)}${s.nombre}: ${codigos.filter((c) => enDepto(senales, doc.cosechas, c, v)(s.id)?.hay).length}</span></li>`)}</ul>
     ${faltan.length ? html`<p class="tb-falta">Sin dato ahora: ${faltan.map((s) => s.corto).join(', ')}.</p>` : ''}${comparado(doc, senales, v)}`;
 }
 
@@ -119,7 +106,7 @@ export function enSuDepto({ doc, depto, senales, ahora }) {
   const de = enDepto(senales, doc.cosechas, depto, null);
   return html`<section class="tb-panel ali-ficha ali-que-mas"><h3>Qué más pasa en ${DEP_NAMES[depto]}</h3><ul class="ali-lista">${SENALES.map((s) => {
     const x = de(s.id), hasta = senales[s.id]?.hasta;
-    return html`<li class="${x?.hay ? 'ali-hay' : ''}">${muestra(s.id)}<span><b>${s.nombre}:</b> ${x ? `${x.hay ? 'sí' : 'no'}; ${x.dice}` : 's/d'} <small>${s.quien}${hasta ? html`, ${hora(hasta, ahora)}` : ''}</small></span></li>`;
+    return html`<li class="${x?.hay ? 'ali-hay' : ''}">${muestraSenal(s.id)}<span><b>${s.nombre}:</b> ${x ? `${x.hay ? 'sí' : 'no'}; ${x.dice}` : 's/d'} <small>${s.quien}${hasta ? html`, ${hora(hasta, ahora)}` : ''}</small></span></li>`;
   })}</ul><p class="tb-pie">Puede influir en el precio: por una vía cerrada entra menos y sin combustible cuesta más llevarlo.</p></section>`;
 }
 

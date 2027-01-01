@@ -27,6 +27,12 @@ test('cada señal sale del dato de su fuente y solo donde pasa', () => {
   assert.equal(de(l, '14')('agua').dice, 'aviso de ríos e inundaciones en naranja');
 });
 
+test('una vía cerrada dice por qué, junto a cuántas son', () => {
+  const con = robot(), tramo = (n, causa) => ({ ...ind('tramo', { nivel: 'distrito', codigo: '040101', nombre: 'Arequipa (Arequipa)' }, null, { nombre: `Panamericana Sur, km ${n}+000 a ${n}+100, cerrada por ${causa}. Tramo: Atico - Ocoña` }), id: `tramo:${n}` });
+  con.indicadores.push(tramo(764, 'erosión de plataforma'), tramo(780, 'derrumbe'));
+  assert.equal(de(leeSenales({ doc: con, feed: null }, AHORA), '04')('via').dice, '2 interrumpidos y 1 restringido, por derrumbe y erosión de plataforma');
+});
+
 test('lo que no se leyó, o es viejo, no se cuenta como «no pasa nada»', () => {
   assert.deepEqual(leeSenales({ doc: null, feed: null }, AHORA), {});
   assert.equal(de(leeSenales({ doc: robot(25), feed: feed([], FUENTES, 13) }, AHORA), '04')('via'), null, 'el robot lleva un día detenido');
@@ -47,7 +53,7 @@ test('la cosecha se marca desde la mitad del cultivo: en el costo, arroz, papa y
 test('en el mapa van los íconos de cada departamento, uno al lado del otro, y en el borde de abajo suben', () => {
   const pais = { width: 500, height: 100, departments: [{ code: '04', label: [100, 40] }, { code: '18', label: [200, 90] }, { code: '20', label: [50, 40] }] };
   const svg = String(enMapa(pais, leeSenales({ doc: robot(), feed: null }, AHORA), { Arroz: { '04': 90 } }, { tipo: 'conjunto' }));
-  const van = [...svg.matchAll(/translate\(([\d.]+) ([\d.]+)\)"><path class="ali-senal ali-senal-(\w+)"/g)].map((m) => [m[3], +m[1], +m[2]]);
+  const van = [...svg.matchAll(/translate\(([\d.]+) ([\d.]+)\)"><path class="tb-senal tb-senal-(\w+)"/g)].map((m) => [m[3], +m[1], +m[2]]);
   assert.deepEqual(van, [['via', 88, 64], ['cosecha', 112, 64], ['combustible', 200, 60]]);
 });
 

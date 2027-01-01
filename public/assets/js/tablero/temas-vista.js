@@ -15,6 +15,7 @@ import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
+import { botonIconos, leyendaIconos } from './senales.js';
 import { COMPLETO, conTexto } from './texto-nivel.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
@@ -396,11 +397,13 @@ const botonesMapa = (m) => [
   m.eligeForma && boton('data-gente', 'Por habitante', m.porGente),
 ].filter(Boolean);
 const notaMapa = (m, ahora) => html`<span class="tb-nota">${[m.capa.quien, m.capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')} ${deCuandoCapa(m.capa, ahora)} ${[m.capa.nota, m.falta].filter(Boolean).join(' ')}</span>`;
+/** Los íconos solo van en el país entero y por departamento (mapa-vivo.js). */
+const hayIconos = (m) => !m.depto && !m.kpi && !m.desvios && !m.capa.falta && (m.porDepto || !m.capa.finos.size);
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'peores' } = {}) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y${m.capa.niveles === 'temas' ? ' tb-de-5' : ''}"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
-    <div class="tb-mapa-pie">${botonesMapa(m)}${botonDesvios(m)}${botonCauces(m)}${notaMapa(m, ahora)}</div>
-    ${pieDesvios(m)}${pieCauces(m)}${leyenda}</div>
+    <div class="tb-mapa-pie">${botonesMapa(m)}${botonDesvios(m)}${botonCauces(m)}${hayIconos(m) ? botonIconos(m) : ''}${notaMapa(m, ahora)}</div>
+    ${pieDesvios(m)}${pieCauces(m)}${leyenda}${hayIconos(m) && m.iconos ? leyendaIconos(m.capas) : ''}</div>
     ${alLado(m, caben, lista, ahora)}</div>`;
 
 /** Lo que dice el mapa plegado. */

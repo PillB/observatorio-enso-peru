@@ -543,6 +543,10 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 .tb-falta { color: var(--fg-3); font-style: italic; }
 .tb-leyenda-m { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.8rem; margin: 0; padding: 0.2rem 0 0; font-size: 0.82rem; }
 .tb-leyenda-m button, .tb-leyenda-m li > span { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 24px; display: inline-flex; align-items: center; cursor: default; }
+/* Lo que pasa en cada departamento: cada señal con su dibujo, que se distingue sin color, y un borde que la separa del mapa. */
+.tb-senal { stroke: #ffffff; stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; } .tb-senales { pointer-events: none; }
+.tb-senal-via { fill: #b3160d; } .tb-senal-combustible { fill: #1b1b1b; } .tb-senal-agua { fill: #0f5fa8; } .tb-senal-cosecha { fill: #6a3d9a; }
+.tb-senal-m { width: 1.25em; height: 1.25em; vertical-align: -0.25em; margin-right: 0.3em; flex: none; }
 .tb-leyenda-m button { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 .tb-leyenda-m i { width: 1.1em; height: 0.9em; margin-right: 0.3em; border: 1px solid var(--fg-3); }
 
