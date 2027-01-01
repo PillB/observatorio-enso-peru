@@ -440,7 +440,8 @@ def vigente(doc: dict) -> dict:
         return x["hasta"] is None or _de_estos_dias(doc, x["hasta"])
     de_dos_semanas = {k: [*filter(de_ahora, doc[k])] for k in ("limites", "sustitutos") if k in doc}
     return {**doc, "pronosticos": [p for p in doc["pronosticos"] if p["semanas"][-1]["fecha"] > doc["datosHasta"]], **de_dos_semanas,
-            **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}), **({"basicos": [x for x in doc["basicos"] if x["vale"] >= _hoy(doc)]} if "basicos" in doc else {})}
+            **({"avisos": [*filter(_vale_hoy(doc), doc["avisos"])]} if "avisos" in doc else {}),
+            **({"basicos": [x for x in doc["basicos"] if x["vale"] >= _hoy(doc)]} if "basicos" in doc else {})}
 
 
 def _hoy(doc: dict) -> str:

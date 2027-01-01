@@ -96,7 +96,7 @@ def medicinas(ctx: Contexto) -> Lectura:
     fila = indicador("medicinas:PE", "salud", f"Notas de la Contraloría sobre faltantes de medicinas en {DIAS} días", "notas", CGR,
                      dict(PERU), len(suyas), ctx.ahora)
     fila["periodos"] = periodos(memoria, dia_de(ctx.ahora))
-    return Lectura([fila], ctx.ahora, None, "Visita unos pocos establecimientos: donde no hay nota, no se sabe")
+    return Lectura([fila], ctx.ahora, None, "Notas de los establecimientos que visitó la Contraloría")
 
 
 def una_por_una(ctx: Contexto) -> Lectura:

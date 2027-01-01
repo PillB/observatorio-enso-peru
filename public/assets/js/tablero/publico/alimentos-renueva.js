@@ -72,13 +72,13 @@ const conFalla = (estado) => estado.fuentes.filter((f) => f.falla);
 /** «Fuentes revisadas hace 12 min». La nota dice, por fuente, cada cuánto publica y hasta cuándo llega. */
 export function revisado({ estado, ahora }) {
   const boton = html`<button type="button" class="tb-i" data-explica="alimentos:revisado" aria-label="Nota: cuándo se revisó cada fuente">i</button>`;
-  if (!estado.es) return html`<p class="tb-nota ali-revisado">No se sabe cuándo se revisaron las fuentes. Cada dato lleva su fecha. ${boton}</p>`;
+  if (!estado.es) return html`<p class="tb-nota ali-revisado" data-desde="1">No se sabe cuándo se revisaron las fuentes. <span data-desde="2">Cada dato lleva su fecha.</span> ${boton}</p>`;
   const horas = horasDesde(estado.es.revisado, ahora), fallan = conFalla(estado.es);
-  return html`<p class="tb-nota ali-revisado">${horas > TARDE ? html`${chip('atrasado', 'Atrasado')} ` : ''}Fuentes revisadas <time datetime="${estado.es.revisado}">${hace(horas)}</time>.${fallan.length ? html` <strong>${fallan.map((f) => `${f.nombre}: ${f.falla.que.toLowerCase()}`).join('. ')}.</strong> Sigue lo último que se leyó.` : ''} ${boton}</p>`;
+  return html`<p class="tb-nota ali-revisado" data-desde="1">${horas > TARDE ? html`${chip('atrasado', 'Atrasado')} ` : ''}Fuentes revisadas <time datetime="${estado.es.revisado}">${hace(horas)}</time>.${fallan.length ? html` <strong>${fallan.map((f) => `${f.nombre}: ${f.falla.que.toLowerCase()}`).join('. ')}.</strong> Sigue lo último que se leyó.` : ''} ${boton}</p>`;
 }
 
 const deFuente = (f, ahora) => `${f.falla ? `${f.falla.que}, desde ${cuandoFue(f.falla.desde, ahora)}. ` : ''}${f.hasta ? `Llega al ${fechaConAno(dia(f.hasta), ahora)}. ` : ''}Publica ${f.publica}.`;
 export function notaDeRevisado({ base, estado, ahora }) {
   const lineas = estado.es ? estado.es.fuentes.map((f) => [f.nombre, deFuente(f, ahora)]) : [['Falta', 'No llegó el registro de la revisión.']];
-  return { titulo: 'Cuándo se revisa cada fuente', lineas: [['Cada cuánto', 'Se pregunta a cada fuente cada 15 minutos, y se lee entera si trae algo nuevo. Un dato no cambia más seguido de lo que su fuente publica.'], ...lineas, ['El cuadro del último mes', `Se armó el ${fechaConAno(base.extraido, ahora)}, y todavía no se rehace solo. Los otros periodos, sí.`]] };
+  return { titulo: 'Cuándo se revisa cada fuente', lineas: [['Cada cuánto', 'Se pregunta a cada fuente cada 15 minutos, y se lee entera si trae algo nuevo. Un dato no cambia más seguido de lo que su fuente publica.'], ...lineas, ['El cuadro del último mes', `Se armó el ${fechaConAno(base.extraido, ahora)}.`]] };
 }

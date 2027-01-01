@@ -26,7 +26,7 @@ const deOficial = (i) => [nombreDe(i), i.ambito.nombre, cifra(i)].filter(Boolean
 function relacion(i, deAfuera) {
   const son = oficiales({ ...i.anotado, hecho: i.nombre, unidad: i.unidad, corte: i.datosHasta }, deAfuera), exacto = son.find((x) => x.exacto);
   if (exacto) return html`<p class="tb-anotado-of"><strong>Detalla un dato oficial:</strong> ${deOficial(exacto.i)}. Ya está contado ahí.</p>`;
-  const perdido = i.anotado.referencia ? html`<p class="tb-anotado-of">El dato oficial que detallaba (${i.anotado.referencia}) ya no está en lo último que llegó.</p>` : '';
+  const perdido = i.anotado.referencia ? html`<p class="tb-anotado-of" data-desde="1">El dato oficial que detallaba (${i.anotado.referencia}) ya no está en lo último que llegó.</p>` : '';
   if (!son.length) return perdido;
   const quedan = son.length - PARECIDOS;
   return html`${perdido}<p class="tb-anotado-of"><strong>Quizá ya está en lo oficial:</strong> ${son.slice(0, PARECIDOS).map((x) => deOficial(x.i)).join('; ')}${quedan > 0 ? `; y ${fmtNumber(quedan)} más` : ''}.</p>`;
@@ -42,7 +42,7 @@ function uno(i, ahora, deAfuera) {
   return html`<li class="tb-anotado" data-id="${i.id}"><p>${chips(i)} <strong>${i.nombre}</strong>${i.valor === null ? '' : html`: <b>${cifra(i)}</b>`}</p>
     <p class="tb-linea">${i.ambito.nombre}${a.inicio ? html`, desde ${hora(a.inicio, ahora)}` : ''}</p>
     ${danos ? html`<p>Daños: ${danos}.</p>` : ''}${a.detalle ? html`<p>${a.detalle}</p>` : ''}${relacion(i, deAfuera)}
-    <p class="tb-fuente">${enlace(i.enlace, i.institucion) || i.institucion}${FUENTE[a.fuenteClase] ? ` (${FUENTE[a.fuenteClase]})` : ''}. Dato de ${hora(i.datosHasta, ahora)}; ${i.estado === 'vigente' ? 'vale hasta' : 'valió hasta'} ${momento(ms(a.vigenteHasta), ahora)}.</p></li>`;
+    <p class="tb-fuente" data-desde="1">${enlace(i.enlace, i.institucion) || i.institucion}${FUENTE[a.fuenteClase] ? ` (${FUENTE[a.fuenteClase]})` : ''}. Dato de ${hora(i.datosHasta, ahora)}; ${i.estado === 'vigente' ? 'vale hasta' : 'valió hasta'} ${momento(ms(a.vigenteHasta), ahora)}.</p></li>`;
 }
 
 /** Primero lo que sigue, después lo que terminó y al final lo vencido; en cada grupo, lo más nuevo. */
@@ -53,7 +53,7 @@ const enOrden = (a, b) => turno(a) - turno(b) || String(b.datosHasta).localeComp
 export function seccionAnotados(lista, ahora, deAfuera, faltan = 0) {
   if (!lista.length) return '';
   return html`<section class="tb-anotados"><h3>Anotado por el equipo (${fmtNumber(lista.length)})</h3>
-    <p class="tb-nota">No suma a las cifras oficiales.${faltan ? ` Aquí entran los más nuevos: hay ${fmtNumber(faltan)} más en la consola, de todos los temas.` : ''}</p>
+    <p class="tb-nota" data-desde="2">No suma a las cifras oficiales.${faltan ? ` Aquí entran los más nuevos: hay ${fmtNumber(faltan)} más en la consola, de todos los temas.` : ''}</p>
     <ul>${[...lista].sort(enOrden).map((i) => uno(i, ahora, deAfuera))}</ul></section>`;
 }
 

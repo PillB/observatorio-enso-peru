@@ -46,11 +46,19 @@ export function ejemplo(demo, clase = '') {
   return dice ? html`<span class="tb-ejemplo ${clase}">${dice}</span>` : '';
 }
 
+/** En una ventana, lo que el nivel de texto esconde se puede ver sin cambiarlo. Sale solo si hay algo escondido (tablero-lectura.css). */
+const VER_TODO = html`<button type="button" class="tb-link tb-ver-todo" data-todo-el-texto>Ver todo el texto</button>`;
+export function verTodo(dialogo) {
+  dialogo.dataset.todo = '';
+  dialogo.querySelector('h2')?.focus();
+}
+
 /** Una ventana de detalle: título, contenido y cerrar. ``demo``: qué partes de lo que muestra son inventadas. Devuelve el foco a donde estaba (``dialog`` modal del navegador). */
 export function abrirDetalle(dialogo, titulo, cuerpo, demo) {
+  delete dialogo.dataset.todo;
   dialogo.innerHTML = html`
     <header class="tb-dialogo-cab"><h2 id="detalle-titulo" tabindex="-1">${titulo}</h2>${ejemplo(demo)}<button type="button" class="tb-btn" data-cerrar>Cerrar</button></header>
-    <div class="tb-dialogo-cuerpo" tabindex="0" role="region" aria-label="Detalle">${cuerpo}</div>`.toString();
+    <div class="tb-dialogo-cuerpo" tabindex="0" role="region" aria-label="Detalle">${cuerpo}${VER_TODO}</div>`.toString();
   if (!dialogo.open) dialogo.showModal();
   dialogo.querySelector('#detalle-titulo').focus();
 }

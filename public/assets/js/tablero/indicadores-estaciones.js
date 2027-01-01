@@ -23,17 +23,17 @@ export function dePluviometros(doc, ahora) {
     id: 'pluviometros', clase: 'desempeno', titulo: CERO, chip: estado(!(horasDesde(doc.generadoEn, ahora) <= PLAZO), 'Conteo'), hora: doc.generadoEn, origen: 'SENAMHI y satélite de la NOAA',
     texto: `${fmtNumber(de('cero_dudoso'))} con cero dudoso y ${fmtNumber(de('en_observacion'))} en observación, de ${fmtNumber(doc.estaciones.length)}. De ${fmtNumber(sinJuicio)} no se puede saber`,
     ir: { href: '#/detalle/lluvia', texto: 'Detalle' },
-    cuerpo: () => html`<p>Marcan cero en días en que, por el satélite y las estaciones vecinas, lo más probable era que lloviera. Es una duda sobre la medida, no una falla comprobada. Mientras dure, su cero no prueba que no llovió.</p>
+    cuerpo: () => html`<p data-desde="3">Marcan cero en días en que, por el satélite y las estaciones vecinas, lo más probable era que lloviera.</p>
       ${dudosos.length ? tabla(['Estación', 'Por qué se duda'], dudosos.map((e) => html`<tr><th scope="row">${nombre(e)}<br><span class="tb-fuente">${lugar(e)}</span></th><td><b>${DUDA[e.estado]}.</b> ${e.texto}</td></tr>`)) : html`<p>Ninguno en esta revisión.</p>`}
-      <p>De ${fmtNumber(sinJuicio)} no se puede saber: ${fmtNumber(de('sin_datos'))} sin datos y ${fmtNumber(de('sin_prueba'))} donde no hubo días de lluvia para comprobarlo. Los otros ${fmtNumber(de('mide_lluvia'))} registran lluvia.</p>
-      <p class="tb-fuente">Lluvia publicada hasta el ${fechaCorta(doc.hasta)}; revisión: ${hora(doc.generadoEn, ahora)}. Fuentes: ${doc.fuentes.join('; ')}.</p>`,
+      <p data-desde="1">De ${fmtNumber(sinJuicio)} no se sabe: ${fmtNumber(de('sin_datos'))} sin datos y ${fmtNumber(de('sin_prueba'))} sin días de lluvia. Los otros ${fmtNumber(de('mide_lluvia'))} registran lluvia.</p>
+      <p class="tb-fuente" data-desde="1">Lluvia publicada hasta el ${fechaCorta(doc.hasta)}; revisión: ${hora(doc.generadoEn, ahora)}. Fuentes: ${doc.fuentes.join('; ')}.</p>`,
   }];
 }
 
 const caudal = (valor, unidad) => `${fmtNumber(valor, Number.isInteger(valor) ? 0 : 2)} ${unidad}`;
 
 /** Lo que propone este observatorio (null: no propone). Va después del rojo oficial y dice de quién es. */
-const propone = ({ propuesta: p, unidad }) => (p ? html` Propuesta de este observatorio, no oficial: avisar desde ${caudal(p.valor, unidad)} (confianza ${p.confianza}).` : '');
+const propone = ({ propuesta: p, unidad }) => (p ? html` Nivel de aviso sugerido por este observatorio, no oficial: desde ${caudal(p.valor, unidad)} (confianza ${p.confianza}).` : '');
 
 /** Qué se sabe del agua en ese momento. La medida casi nunca es la del instante en que el río salió: `salida` dice si ya
  * estaba afuera. */
@@ -51,10 +51,10 @@ export function deDesbordes(doc) {
   const de = (k) => doc.resumen[k] || 0, bajo = doc.estaciones.filter((e) => e.lectura === 'bajo_el_rojo');
   return [{
     id: 'desbordes', clase: 'riesgo', titulo: RIOS, chip: ['conteo', 'Historia'], hora: `${doc.casosHasta}T17:00:00Z`, boletin: true, origen: 'Prensa, SENAMHI y ANA',
-    texto: `${fmtNumber(de('bajo_el_rojo'))} de ${fmtNumber(doc.estaciones.length)} estaciones revisadas. En ${fmtNumber(de('sin_desborde_confirmado'))} no se halló un desborde confirmado, que no es lo mismo que ninguno`,
+    texto: `${fmtNumber(de('bajo_el_rojo'))} de ${fmtNumber(doc.estaciones.length)} estaciones revisadas. En ${fmtNumber(de('sin_desborde_confirmado'))} no se halló un desborde confirmado`,
     ir: { href: '#/detalle/rios', texto: 'Detalle' },
     cuerpo: () => html`<p><b>Son desbordes pasados, no lo que pasa hoy.</b> ${doc.aviso}</p>
       ${tabla(['Río y estación', 'Qué se sabe'], bajo.map(rio))}
-      <p class="tb-fuente">Casos revisados hasta el ${fmtDate(doc.casosHasta)}. ${doc.fuentes.join(' ')}</p>`,
+      <p class="tb-fuente" data-desde="1">Casos revisados hasta el ${fmtDate(doc.casosHasta)}. ${doc.fuentes.join(' ')}</p>`,
   }];
 }
