@@ -42,7 +42,9 @@ const casos = (c) => [{ mes: c.hasta, meses: c.meses }, ...c.siAcaba, c.siSigue]
 /** «Ninguno duró tanto» con 18 o 19 meses depende de desde cuánto se llama cálido. */
 const SIN_DUDA = 20, sinExagerar = (c) => !/ninguno|más que|récord/i.test(c.dice) || casos(c).some((x) => x.meses >= SIN_DUDA);
 const dicho = (c) => [...casos(c).map((x) => x.meses), c.masLargos?.meses].every((n) => Number.isInteger(n) && new RegExp(`(^|\\D)${n}(\\D|$)`).test(c.dice));
-const losCalidos = (c, termina, hoy) => c === undefined || (esMes(c.desde) && c.umbral === CALIDO && c.hasta < hoy.slice(0, 7) && suFin(c, termina) && casos(c).every((x) => van(c, x)) && dicho(c) && sinExagerar(c) && firmado(c) && enlaceWeb(c.fuente?.url));
+const yaMedidos = (c, hoy) => esMes(c.desde) && c.umbral === CALIDO && c.hasta < hoy.slice(0, 7);
+const suFrase = (c) => dicho(c) && sinExagerar(c) && firmado(c) && enlaceWeb(c.fuente?.url);
+const losCalidos = (c, termina, hoy) => c === undefined || (yaMedidos(c, hoy) && suFin(c, termina) && casos(c).every((x) => van(c, x)) && suFrase(c));
 
 export function duracion(x, doc) {
   const hoy = enLima(doc.generado), donde = `cuánto dura El Niño según el informe ${x.numero}`;
