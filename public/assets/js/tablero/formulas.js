@@ -5,7 +5,7 @@
 // falta se cuenta y se dice; y el resultado no lleva color, porque un nivel solo lo pone una institución.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { enSoles, mesDe, semanaDe, sonPocos } from './cifras.js';
+import { enSoles, mesDe, semanaDe, sonPocos, comoSeVe } from './cifras.js';
 import { suelto } from './donde.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { medidaDe, SACA } from './medidas.js';
@@ -206,7 +206,7 @@ export function condicionDe(m, { op, limite }) {
   return ['porcentaje', 'precio'].includes(m.tipo) ? `con ${m.que} de ${cifraDe(m, limite)} ${borde}` : `con ${cifraDe(m, limite)} ${borde} ${m.que}`;
 }
 /** Se compara la cifra que se ve, con un decimal, igual que en los cortes del semáforo: «90 %» contado como menos de 90 parecería un error. */
-export const comoSeVe = (v) => Math.sign(v) * Math.round(Math.abs(v) * 10 + 1e-9) / 10;
+export { comoSeVe };
 const llega = ({ op, limite }, v) => (op === 'min' ? comoSeVe(v) >= limite : comoSeVe(v) <= limite);
 const cumple = (m, f) => (i) => llega(f, valorDe(m, i));
 

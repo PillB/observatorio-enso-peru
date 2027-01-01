@@ -28,7 +28,7 @@ const detalle = (...l) => texto(detalleDimension(filas(...l).find((f) => f.id ==
 const nivelEnDetalle = (...l) => /Fuente (\S+(?: dato)?) Río Chira, Sullana/.exec(detalle(...l))?.[1];
 
 test('ámbar justo desde 1800 y rojo justo desde 2500, igual en su número y en su fila del detalle', () => {
-  const casos = [[1799, 'verde', 'Conteo'], [1800, 'ambar', 'Naranja'], [2434, 'ambar', 'Naranja'], [2499, 'ambar', 'Naranja'], [2500, 'rojo', 'Rojo'], [3060, 'rojo', 'Rojo']];
+  const casos = [[1799, 'verde', 'Conteo'], [1799.94, 'verde', 'Conteo'], [1799.95, 'ambar', 'Naranja'], [1800, 'ambar', 'Naranja'], [2434, 'ambar', 'Naranja'], [2499, 'ambar', 'Naranja'], [2499.94, 'ambar', 'Naranja'], [2499.95, 'rojo', 'Rojo'], [2500, 'rojo', 'Rojo'], [3060, 'rojo', 'Rojo']];
   for (const [v, color, fila] of casos) assert.deepEqual([v, numero(chira(v)).semaforo.color, nivelEnDetalle(chira(v))], [v, color, fila]);
 });
 

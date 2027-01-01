@@ -1,5 +1,6 @@
 // Qué es nuevo y qué es antecedente. «Frente externo» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
 // viene» y al final de cada «Detalle». Funciones puras, sin HTML.
+import { comoSeVe } from './cifras.js';
 import { CORTES as SEMAFORO } from './cortes-gravedad.js';
 import { temaEscrito } from './tema-escrito.js';
 import { diaLima, horasDesde, ms } from './tiempo.js';
@@ -20,7 +21,9 @@ const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : u
 const conHoras = (i) => CORTES.has(i.familia) && Boolean(i.nivel);
 /** El Chira en Sullana lleva el color de su corte provisional, el mismo de cortes-gravedad.js. Por debajo no dice nada: no se sabe que esté bien. */
 const CHIRA = SEMAFORO.find((c) => c.medida === 'caudal-sullana'), desde = ([[{ desde: v }]]) => v;
-const deChira = (i) => (i.id !== 'caudal-maximo:PECHP-SULLANA' || i.valor === null ? 0 : i.valor >= desde(CHIRA.rojo) ? 3 : i.valor >= desde(CHIRA.ambar) ? 2 : 0);
+const deCorteChira = (v) => (v >= desde(CHIRA.rojo) ? 3 : v >= desde(CHIRA.ambar) ? 2 : 0);
+/** Con un decimal, como se lee y como lo compara el semáforo (gravedad.js): si no, 2499,95 iría en rojo arriba y en naranja aquí. */
+const deChira = (i) => (i.id !== 'caudal-maximo:PECHP-SULLANA' || i.valor === null ? 0 : deCorteChira(comoSeVe(i.valor)));
 export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.familia] ?? deChira(i));
 /** Un corte del que falta la densidad, o uno programado sin horas: ni verde ni rojo. */
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
