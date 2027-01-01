@@ -1,8 +1,10 @@
 """Si falta papa, ¿qué se come en su lugar, cuánto cuesta y cuánto hay? Una cuenta con precios al por mayor y toneladas de Lima: no dice qué causa qué.
 
-El 16 de diciembre de 2026 el INS recomendó cambiar la papa por camote, yuca, olluco o plátano, «según disponibilidad y precio». Esto pone los dos números al lado. Se mira en
-las últimas cuatro semanas enteras, y **cada frase se vuelve a comprobar**: la que deja de ser cierta sale en ``None``. Entre la tercera y la cuarta semana de diciembre de 2026
-«el olluco cuesta más que la papa», por kilo, dejó de serlo; por eso se compara por energía.
+El 15 de diciembre de 2026 el INS recomendó alternar la papa con camote, yuca, olluco o plátano, según la disponibilidad y los precios de cada localidad. Esto pone los dos
+números al lado, y siempre juntos: que salen más baratos y que no alcanzan. Si una de las dos deja de ser cierta, no sale nada.
+
+Se mira en las últimas cuatro semanas enteras, y **cada frase se vuelve a comprobar**: la que deja de ser cierta sale en ``None``. Entre la tercera y la cuarta semana de
+diciembre de 2026 «el olluco cuesta más que la papa», por kilo, dejó de serlo; por eso se compara por energía.
 
 La energía es la que usa el INEI para medir la pobreza; lo que se bota al pelar, de la FAO. Del plátano y del olluco no lo da: esos van sin pelar y se dice.
 """
@@ -17,12 +19,16 @@ from typing import NamedTuple, Optional
 from enso.tablero.ext_defensoria import MESES
 
 from . import crecimiento
-from .documento import MEDIDAS, SEMANA, SIEA, al_tamanio_de_hoy, cerrada, dias, semanas, usual
+from .documento import MEDIDAS, SEMANA, SIEA, Lleva, al_tamanio_de_hoy, cerrada, dias, semanas, usual
 
 CUANTAS = 4
 FIRMA = "Validación, 1 de enero de 2027"
 FUENTES = [SIEA, {"institucion": "INEI, calorías de cada alimento (nota 02)", "url": "https://www.inei.gob.pe/media/cifras_de_pobreza/nota02.pdf"},
            {"institucion": "FAO, lo que se bota al pelar", "url": "https://www.fao.org/4/X5557E/x5557e0h.htm"}]
+
+#: Quién lo recomienda. El INS no dejó una nota propia: lo publicó el diario oficial.
+RECOMIENDA = {"institucion": "INS", "fecha": "2026-12-15", "comidas": ["camote", "yuca", "olluco", "platano"],
+              "url": "https://elperuano.pe/noticia/311090-subio-el-precio-de-la-papa-ins-recomienda-reemplazarla-por-camote-yuca-oca-mashua-olluco-chuno-y-platano"}
 
 
 class Comida(NamedTuple):
@@ -92,7 +98,7 @@ def _kilos(v: dict[str, Visto], cuando: str) -> Optional[str]:
 def _energia(v: dict[str, Visto]) -> str:
     """Si no le queda cerca ninguna fracción, lo que ya se sabe: que es menos de la mitad, o esto no saldría."""
     cerca = parte([v[a].energia(COMIDAS[a]) / v["papa"].energia(COMIDAS["papa"]) for a in RAICES])
-    return f"Con yuca o camote, la misma energía cuesta {f'cerca de {cerca}' if cerca else 'menos de la mitad'} que con papa."
+    return f"Con yuca o camote, la misma energía cuesta {f'cerca de {cerca}' if cerca else 'menos de la mitad'} que con papa"
 
 
 def _olluco(v: dict[str, Visto]) -> Optional[str]:
@@ -132,9 +138,8 @@ def las_ultimas(llega: dict[str, dict[date, Optional[float]]]) -> list[date]:
 
 
 def _visto(precios: dict[date, float], llega: Optional[dict[date, float]], cuatro: list[date], corte: date) -> Visto:
-    hasta = cuatro[-1] + timedelta(days=6)
     ultimo = max(d for d in precios if d <= corte)
-    return Visto(fmean(v for d, v in precios.items() if cuatro[0] <= d <= hasta), llega and fmean(llega[s] for s in cuatro), (ultimo, precios[ultimo]))
+    return Visto(fmean(v for d, v in precios.items() if cuatro[0] <= d <= _hasta(cuatro)), llega and fmean(llega[s] for s in cuatro), (ultimo, precios[ultimo]))
 
 
 def record(llega: dict[str, dict[date, Optional[float]]]) -> tuple[float, date]:
@@ -156,17 +161,40 @@ def _comida(a: str, v: Visto) -> dict:
             "toneladas": v.llego and round(v.llego), "ultimo": {"fecha": v.ultimo[0].isoformat(), "valor": round(v.ultimo[1], 2)}}
 
 
+def _hasta(cuatro: list[date]) -> date:
+    return cuatro[-1] + timedelta(days=6)
+
+
+def hasta_cuando(carpeta: Path, corte: date) -> str:
+    """El domingo en que terminan las cuatro semanas que se miran, salga algo o no."""
+    return _hasta(las_ultimas(_llegadas(carpeta, corte))).isoformat()
+
+
+def _lo_usual(papa: dict[date, Optional[float]], cuatro: list[date], lleva: Lleva) -> Optional[float]:
+    """De esas mismas semanas, el de la página. ``None``: todavía no hay tres años con qué compararlas."""
+    cada = [usual(papa, s, MEDIDAS["abasto"], lleva) for s in cuatro]
+    return fmean(u["valor"] for u in cada) if all(cada) else None
+
+
+def _frases(v: dict[str, Visto], cuando: str, falta: float, record: float) -> Optional[dict]:
+    """Nunca que es más barato sin decir que no alcanza."""
+    if not (no_alcanzan := _no_alcanzan(v, cuando, falta, record)):
+        return None
+    energia = _energia(v)
+    return {"titular": f"{energia}, pero no alcanzan para cubrir la que falta.", "kilo": _kilos(v, cuando), "energia": f"{energia}.", "olluco": _olluco(v), "falta": no_alcanzan}
+
+
 def arma(carpeta: Path, corte: date, firma: Optional[str] = FIRMA) -> dict:
-    """La lista ``sustitutos`` del documento: vacía si no falta papa, si no conviene cambiarla o si nadie firmó."""
+    """La lista ``sustitutos`` del documento: vacía si no falta papa, si no conviene cambiarla, si lo otro alcanza o si nadie firmó."""
     llega, precios = _llegadas(carpeta, corte), _series(carpeta, "precio", [c.precio for c in COMIDAS.values()])
-    cuatro, lleva = las_ultimas(llega), al_tamanio_de_hoy(crecimiento.carga(carpeta))
+    cuatro = las_ultimas(llega)
     v = {a: _visto(precios[c.precio], llega.get(a), cuatro, corte) for a, c in COMIDAS.items()}
-    normal = fmean(usual(llega["papa"], s, MEDIDAS["abasto"], lleva)["valor"] for s in cuatro)
-    falta, (mas, cuando_mas), hasta = normal - v["papa"].llego, record(llega), cuatro[-1] + timedelta(days=6)
-    if not (firma and _conviene(v, falta, normal)):
+    normal = _lo_usual(llega["papa"], cuatro, al_tamanio_de_hoy(crecimiento.carga(carpeta)))
+    if not (firma and normal and _conviene(v, normal - v["papa"].llego, normal)):
         return {"sustitutos": []}
-    cuando = f"Del {_dia(cuatro[0])} al {_dia(hasta)}"
+    falta, (mas, cuando_mas), hasta = normal - v["papa"].llego, record(llega), _hasta(cuatro)
+    frases = _frases(v, f"Del {_dia(cuatro[0])} al {_dia(hasta)}", falta, mas)
     return {"sustitutos": [{
-        "id": "papa", "nodo": "abasto-papa", "evidencia": "cuenta", "firma": firma, "desde": cuatro[0].isoformat(), "hasta": hasta.isoformat(), "fuentes": FUENTES,
+        "id": "papa", "nodo": "abasto-papa", "evidencia": "cuenta", "firma": firma, "desde": cuatro[0].isoformat(), "hasta": hasta.isoformat(), "recomienda": RECOMIENDA, "fuentes": FUENTES,
         "comidas": [_comida(a, x) for a, x in v.items()], "falta": {"toneladas": round(falta), "usual": round(normal), "record": {"toneladas": round(mas), "hasta": cuando_mas.isoformat()}},
-        "frases": {"kilo": _kilos(v, cuando), "energia": _energia(v), "olluco": _olluco(v), "falta": _no_alcanzan(v, cuando, falta, mas)}}]}
+        "frases": frases}] if frases else []}

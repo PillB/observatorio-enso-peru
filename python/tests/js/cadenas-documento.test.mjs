@@ -679,6 +679,31 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   for (const malo of [{ apuesta: { primera: null, segunda: null } }, mojado, { ...mojado, apuesta: { primera: salio(-19, true), segunda: null } }, { ...mojado, apuesta: { primera: salio(-30, true) } }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
 });
 
+test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ninguna', () => {
+  // Un kilo de papa se paga 4 y al pelarlo quedan 800 kcal: 5 soles por 1 000. Faltan 2 000 t; las dos raíces traen 2 000 y rinden 1 000 kcal por kilo: harían falta 3 600 en total.
+  const come = (id, kilo, kcal, bota, energia, toneladas) => ({ id, nombre: id, kilo, kcal, bota, energia, toneladas, ultimo: { fecha: '2026-12-21', valor: kilo } });
+  const comidas = () => [come('papa', 4, 100, 20, 5, 8000), come('camote', 1, 100, 0, 1, 1000), come('yuca', 2, 200, 50, 2, 1000), come('olluco', 3, 60, null, 5, 500), come('arroz', 3, 300, 0, 1, null)];
+  const frases = (cambia = {}) => ({ titular: 'Con yuca o camote, la misma energía cuesta menos de la mitad que con papa, pero no alcanzan para cubrir la que falta.', kilo: 'Lo que costaba un kilo de papa al por mayor en Lima alcanzaba para dos de yuca.',
+    energia: 'La misma energía cuesta menos.', olluco: null, falta: 'No llega: no alcanzan. Llegaron 2 000 toneladas menos de papa que lo usual: harían falta 100 % más.', ...cambia });
+  const sale = (cambia = {}) => ({ id: 'papa', nodo: 'abasto', evidencia: 'cuenta', firma: 'otro programa', desde: '2026-11-23', hasta: '2026-12-20', fuentes: [{ institucion: 'MIDAGRI', url: 'https://ejemplo.pe' }], comidas: comidas(),
+    recomienda: { institucion: 'INS', fecha: '2026-12-15', url: 'https://ejemplo.pe' }, falta: { toneladas: 2000, usual: 10000, record: { toneladas: 3500, hasta: '2023-12-24' } }, frases: frases(), ...cambia });
+  const pon = (...l) => (d) => { d.sustitutos = l; }, cambiaComida = (id, x) => ({ comidas: comidas().map((c) => (c.id === id ? { ...c, ...x } : c)) }), falta = (x) => ({ falta: { ...sale().falta, ...x } });
+  const noPasa = (palabra, ...malos) => malos.forEach((x) => falla('K16', pon(sale(x)), palabra));
+  for (const bien of [[], [sale()], [sale({ frases: frases({ kilo: null }) })], [sale(falta({ record: { toneladas: 3601, hasta: '2023-12-24' } }))], [sale({ desde: '2026-11-16', hasta: '2026-12-13' })]]) assert.doesNotThrow(con(pon(...bien)));
+  falla('K16', pon(sale(), sale()), 'dos veces');
+  noPasa('es una cuenta', { firma: ' ' }, { evidencia: 'efecto' }, { fuentes: [] }, { fuentes: [{ institucion: 'MIDAGRI' }] }, { recomienda: undefined }, { recomienda: { ...sale().recomienda, fecha: '2026-12-22' } }, { recomienda: { ...sale().recomienda, fecha: '2026-02-31' } });
+  noPasa('cuatro semanas', { nodo: 'precio' }, { nodo: 'otro' }, { desde: '2026-11-30' }, { desde: '2026-11-22', hasta: '2026-12-19' }, { desde: '2026-11-30', hasta: '2026-12-27' }, { desde: '2026-11-02', hasta: '2026-11-29' });
+  noPasa('a una comida', { comidas: undefined }, { comidas: comidas().slice(1) }, { comidas: comidas().filter((c) => c.id !== 'yuca') }, { comidas: [...comidas(), comidas()[4]] });
+  noPasa('a una comida', ...[{ toneladas: null }, { bota: 100 }, { bota: undefined }, { energia: 1.03 }, { kilo: 0, energia: 0 }, { nombre: '' }, { ultimo: { fecha: '2026-12-22', valor: 1 } }, { ultimo: undefined }].map((x) => cambiaComida('camote', x)));
+  noPasa('menos de 10 %', { falta: undefined }, falta({ usual: 9000 }), falta({ toneladas: 2010 }), { ...falta({ toneladas: 990, usual: 10000 }), ...cambiaComida('papa', { toneladas: 9010 }) });
+  noPasa('menos de la mitad', cambiaComida('yuca', { kilo: 2.53, energia: 2.53 }));
+  noPasa('alguna vez llegó', falta({ record: { toneladas: 3603, hasta: '2023-12-24' } }), falta({ record: undefined }), falta({ record: { toneladas: 3500 } }));
+  noPasa('sin decir que no alcanza', ...[{ titular: 'Con yuca o camote, la misma energía cuesta menos de la mitad.' }, { titular: 'El camote y la yuca no alcanzan.' }, { falta: 'Harían falta 100 % más.' }, { falta: null }, { energia: null }, { kilo: 'Un kilo de papa alcanzaba para dos de yuca.' }, { kilo: undefined },
+    { olluco: 'El olluco subió porque no hay papa.' }].map((x) => ({ frases: frases(x) })), { frases: undefined });
+  noPasa('no sale de las toneladas', { frases: frases({ falta: 'Las dos no alcanzan: harían falta 102 % más.' }) }, { frases: frases({ falta: 'Las dos no alcanzan.' }) });
+  falla('K12', pon(sale({ frases: frases({ olluco: 'Cifra provisional del olluco.' }) })), 'habla del trabajo');
+});
+
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
   falla('K1', (d) => { d.schema = 'tablero-cadenas/2'; });
   falla('K1', (d) => { delete d.demo; }, 'ejemplo');

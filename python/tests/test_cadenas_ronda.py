@@ -14,19 +14,26 @@ pytest.importorskip("numpy")
 
 from test_cadenas_documento import AHORA, LUNES, carpeta  # noqa: E402, F401 — fixture
 
-from enso.cadenas import calor, documento  # noqa: E402
+from enso.cadenas import calor, documento, sustitutos  # noqa: E402
 from enso.cadenas import ronda as r  # noqa: E402
 from enso.cadenas.refresco import Cambio, Clave, Dato  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla, Fuente  # noqa: E402
 from tools import cadenas_refresca  # noqa: E402
 
 UN_DIA = timedelta(days=1)
+#: Las comidas con que se compara la papa: todo lo que se pide del SIEA tiene que estar.
+OTRAS = [c for a, c in sustitutos.COMIDAS.items() if a != "papa"]
 TEMPERATURA = calor.TEMPERATURA.removesuffix(".csv.gz")
 
 
 def _filas(ruta):
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         return [(s, lugar, date.fromisoformat(dia), float(v), date.fromisoformat(p)) for s, lugar, dia, v, p in list(csv.reader(f))[1:]]
+
+
+def _como_la_papa(filas, serie, otras, parte):
+    """Agrega las demás comidas con una parte de lo que dice la papa."""
+    filas += [(f"{serie}.{otra}", lugar, dia, parte * v, p) for s, lugar, dia, v, p in filas if s == f"{serie}.papa" for otra in otras]
 
 
 PAPA = {"regla": "papa-noche", "alimento": "papa", "unidad": "°C", "etapa": "tuberización", "limite": 15, "quePasa": "Forma menos papas", "pierde": None, "cosechas": [], "hasta": "2026-12-27",
@@ -50,6 +57,8 @@ class Mundo:
         self.diesel = {"nodos": [DIESEL]}
         self.dice = {a: _filas(carpeta / f"{a}.csv.gz") for a in r.SIEA}
         self.ipc = {Clave(s, lugar, str(dia)): Dato(v, str(p)) for s, lugar, dia, v, p in _filas(carpeta / f"{r.IPC}.csv.gz")}
+        _como_la_papa(self.dice["siea-ingreso"], "ingreso", [c.llega for c in OTRAS if c.llega], 1)
+        _como_la_papa(self.dice["siea-precio-lima"], "precio-mayor", [c.precio for c in OTRAS], 0.25)
         self.noches, self.marca, self.clima = _filas(carpeta / calor.TEMPERATURA), "uno", "uno"
 
     def lee(self, desde, hoy):
@@ -88,8 +97,8 @@ def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 9
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 10
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/sustitutos.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -357,8 +366,20 @@ def test_un_alza_de_golpe_sale_con_su_dia_y_el_limon_con_sus_cuatro_anos(mundo):
     assert [a["ano"] for a in limon["anos"]] == [2008, 2012, 2017, 2023] and estado["limon-lluvia"]["hasta"] == "2026-12-27"
 
 
-@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia")])
-def test_si_una_de_las_dos_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etapa):
+def test_lo_que_se_come_en_lugar_de_la_papa_sale_y_se_va_solo(mundo, monkeypatch):
+    """Llegaron 119 toneladas por semana y lo usual eran 500. Las otras cuestan la cuarta parte y de las dos raíces llegan 238: harían falta 160 % más. La página lo revisa entera."""
+    monkeypatch.setattr(sustitutos, "_lo_usual", lambda papa, cuatro, lleva: 500.0)
+    estado = mundo.corre()
+    (x,) = mundo.doc()["sustitutos"]
+    assert estado["documento"]["falla"] is None and estado["sustitutos"]["hasta"] == x["hasta"] == "2026-12-27"
+    assert x["frases"]["falta"].endswith("harían falta 160 % más.") and x["frases"]["olluco"] is None
+    monkeypatch.setattr(sustitutos, "_lo_usual", lambda papa, cuatro, lleva: 120.0)
+    mundo.corre()
+    assert mundo.doc()["sustitutos"] == []
+
+
+@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos")])
+def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etapa):
     def falta(datos, corte):
         raise ValueError("falta volver a contar")
     monkeypatch.setattr(getattr(r, pieza), "arma", falta)
