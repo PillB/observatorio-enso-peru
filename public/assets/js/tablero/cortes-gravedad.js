@@ -125,6 +125,6 @@ export const CORTES = [
     ambar: [[{ mira: 'valor', desde: 1800 }]],
     mejora: [],
     porque: 'Ninguna institución publica un caudal de desborde para este punto. Comparamos el máximo de 24 horas de los informes diarios desde 2016 con las noticias de desbordes: de 11 crecidas que llegaron a entre 1300 y 1800 m³/s, ninguna tuvo un desborde reportado; de 3 entre 1800 y 2500, una; de 6 desde 2500, cuatro. Son pocos casos.',
-    ojo: 'Es provisional y sale de pocas crecidas. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.' },
+    ojo: 'Es un corte provisional y sale de pocas crecidas. Es el mayor de las 24 horas antes de las 07:00: el río puede haber cambiado después. En verde también puede haber terrenos bajos con agua, y el SENAMHI puede tener su estación de Sullana en rojo con menos caudal: su nivel manda.' },
   ...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria'].map((x) => precio(x, [50, 25, 100])), precio('pollo', [25, 15, 50]),
 ];

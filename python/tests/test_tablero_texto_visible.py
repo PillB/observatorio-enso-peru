@@ -18,7 +18,7 @@ pytestmark = pytest.mark.browser
 #: Cómo va el proyecto (qué falta aprobar, quién juzga) o cómo está hecho el robot. Va en docs/, y no en la pantalla.
 PARA_ADENTRO = re.compile(
     r"todavía no (?:lo |los |las )?(?:aprueba|acuerda|sabe)|sin aprobar|falta que (?:el equipo|los expertos)|resultado de la votación|juicio nuestro|propuest[ao]s? (?:del|por el|que el) "
-    r"equipo|umbrales propuestos|los calculamos nosotros|nadie fij|\bborrador\b|\bprovisional|política experta|percentil|poisson|\brobot\b|\bcorrida\b|\bHTTP\b|omitido:|undefined|\bNaN\b|"
+    r"equipo|umbrales propuestos|los calculamos nosotros|nadie fij|\bborrador\b|(?<!\bcorte )\bprovisional|política experta|percentil|poisson|\brobot\b|\bcorrida\b|\bHTTP\b|omitido:|undefined|\bNaN\b|"
     r"magnitud para el umbral|\bMAE\b|ingenuo|\[object|\bJSON\b|\bAPI\b|\bendpoint|\bcommit\b|\.(?:js|py|mjs|yaml)\b|github", re.I)
 
 #: Cada texto que empieza un bloque a la vista (tarjeta, título, casilla, renglón) y si se lee con minúscula. ``::first-letter`` no cambia el texto: se mira el estilo.

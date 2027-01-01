@@ -37,7 +37,7 @@ test('siempre dice que el corte es provisional y del equipo: en su ventana, en e
   assert.match(dicho, /^Rojo: 2[\s\u00a0]?730 m³\/s\n/, 'es un punto y no el país');
   assert.match(dicho, /desde 2[\s\u00a0]?500 m³\/s\. Es un corte provisional del equipo, no un aviso oficial/);
   const tema = explicaTema(t, AHORA).lineas.map((l) => l.join(': ')).join('\n');
-  assert.match(tema, /Manda: [^\n]*Chira en Sullana[^\n]*Corte: desde 2[\s\u00a0]?500 m³\/s \(provisional\)/);
+  assert.match(tema, /Manda: [^\n]*Chira en Sullana[^\n]*Corte: desde 2[\s\u00a0]?500 m³\/s \(corte provisional\)/);
   assert.match(tema, /corte provisional del equipo, no un aviso oficial/);
   assert.match(texto(tarjeta(t, AHORA)), /En rojo: río Chira en Sullana \(corte provisional\)/, 'un rojo se nombra en la tarjeta');
   assert.equal(numero(chira(2730)).donde.vacio, 'Se mide en un solo lugar: el que dice su nombre.');

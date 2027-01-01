@@ -46,5 +46,6 @@ Cómo podría estar mal:
 | T1861 | Bajo 1800, el número va en verde y su fila sin color | En 2023 hubo desbordes aguas abajo con unos 1325 a 1495 m³/s, y el verde podría leerse como «no pasa nada» | En todo el semáforo verde es «no llega a su corte»; la ventana dice que puede haber terrenos con agua y que manda el SENAMHI |
 | T1862 | Se publica con pocos casos | El corte puede cambiar | Lo pidió el dueño, rotulado; cambiarlo es una línea en `cortes-gravedad.js` |
 | T1863 | Si el PECHP no publica su informe, al tema le falta un dato | Sin ninguna alerta, el tema dice «Incompleto» y no verde | Un río que nadie midió no es un río tranquilo |
+| T1864 | La prueba de textos visibles deja pasar «corte provisional», y ninguna otra forma | Otro corte podría usar esa frase sin que la prueba lo note | El dueño pidió que el Chira lo diga; no dice que falte aprobarlo |
 
 **Queda.** Que un ingeniero del río confirme o cambie los dos cortes.
