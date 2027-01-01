@@ -198,7 +198,7 @@ def _juzga_pais(pruebas: list[Prueba]) -> list[dict]:
     if s["comprobadas"] < PARA_JUZGAR or s["dentro"] >= 0.65 * s["comprobadas"]:
         return []
     return [aviso("den-proyeccion-fuera", f"La proyección de casos del país acertó su rango {s['dentro']} de las últimas {s['comprobadas']} veces. "
-                  "No la use para planificar hasta que se revise.")]
+                  "Es mejor guiarse por los casos ya notificados.")]
 
 
 def juzga(r: Registro) -> list[dict]:

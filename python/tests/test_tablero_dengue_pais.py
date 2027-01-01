@@ -5,9 +5,11 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import shutil
 import zipfile
 from datetime import date, datetime, timedelta, timezone
+from itertools import chain
 from math import exp, log, pi, sin
 
 import pytest
@@ -201,7 +203,7 @@ def test_lo_publicado_cumple_el_contrato_y_lo_que_se_contradice_no():
     ([19000.0, 21000.0, 22000.0], (1, 1, 0), "le falta la última semana", ["den-sin-proyeccion"]),
     ([19000.0, 21000.0, 22000.0], (0, 1, 1), "le falta la última semana", ["den-sin-proyeccion"]),
     ([19000.0, 21000.0, 0.0], (1, 1, 1), "no trae casos", ["den-sin-proyeccion"]),
-    ([400.0, 480.0, 510.0], (1, 1, 1), "hay menos de 500 casos por semana", [])])
+    ([400.0, 480.0, 510.0], (1, 1, 1), "500 casos por semana o más", [])])
 def test_sin_con_que_no_hay_proyeccion_y_dice_por_que(ultimas, leidas, dice, codigos):
     """Con pocos casos es lo normal y no se avisa: un aviso de todos los días deja de leerse."""
     pais, avisos = dp.publica(ventana(ultimas, leidas=leidas), HOY)
@@ -220,6 +222,45 @@ def test_una_prueba_que_ya_no_pasa_o_vieja_se_dice():
     assert pais["proyeccion"] is None and [a["codigo"] for a in avisos] == ["den-sin-proyeccion"]
     ajustada = date.fromisoformat(FICHA["ajustadoEl"])
     assert [[a["codigo"] for a in dp.publica(ventana([19000.0, 21000.0, 22000.0]), ajustada + timedelta(days=d))[1]] for d in (400, 401)] == [[], ["den-proyeccion-vieja"]]
+
+
+#: Lo que falta hacer, revisar o aprobar va en docs/operaciones.md. ``dengue-pie.js`` pone cada aviso y cada fuente en la página tal como vienen.
+PARA_ADENTRO = re.compile(r"\btoca\b|revis|prob(?:ó|ado|ar)|prueba|aprob|aprueb|pendiente|todavía|hasta que|no la use|falta (?:que|rehacer)|provisional|borrador|\bregla\b", re.I)
+
+
+def _en_cada_caso() -> list[tuple[dict, list[dict]]]:
+    """La proyección vieja y una por cada motivo para no darla."""
+    alta, falla = [19000.0, 21000.0, 22000.0], {**FICHA, "bloques": [{**FICHA["bloques"][0], "publica": False}, FICHA["bloques"][1]]}
+    sin_pasado = {**FICHA, "historia": {"desde": "2026-01-04", "valores": [100] * 48}}
+    return [dp.publica(ventana(alta), date(2028, 12, 30)), dp.publica(ventana(alta, leidas=(1, 1, 0)), HOY), dp.publica(ventana([19000.0, 21000.0, 0.0]), HOY),
+            dp.publica(ventana([400.0, 480.0, 510.0]), HOY), dp.publica(ventana(alta), HOY, falla), dp.publica(ventana(alta), HOY, sin_pasado),
+            dp.publica(ventana([18000.0] * 3), HOY, ausentes={"Lima": _falta(5000)})]
+
+
+def _avisos(casos: list) -> dict[str, str]:
+    p = den_aciertos.comprueba(_sellada({"esperado": 200, "rango": [100, 300]}), {"150101": 1.0})
+    dichos = [*den_aciertos.juzga(den_aciertos.Registro([p] * 6, [], [])), *chain.from_iterable(d for _, d in casos)]
+    return {a["codigo"]: a["texto"] for a in dichos}
+
+
+def test_lo_que_se_lee_no_habla_de_lo_que_falta_hacer_ni_revisar():
+    casos = _en_cada_caso()
+    razones, avisos = {pais["sinProyeccion"] for pais, _ in casos} - {None}, _avisos(casos)
+    fuente = {f["id"]: f["que"] for f in dengue.FUENTES}["opendengue"]
+    assert len(razones) == 6, "una por cada motivo de den_pais"
+    assert list(filter(PARA_ADENTRO.search, [*razones, avisos["den-proyeccion-vieja"], avisos["den-sin-proyeccion"], avisos["den-proyeccion-fuera"], fuente])) == []
+
+
+def test_si_la_proyeccion_falla_se_dice_cuanto_y_por_que_guiarse_y_nada_mas():
+    """Sin el consejo, quien planifica tendría que adivinar qué hacer con «acertó 0 de 6»."""
+    assert _avisos([])["den-proyeccion-fuera"] == (
+        "La proyección de casos del país acertó su rango 0 de las últimas 6 veces. Es mejor guiarse por los casos ya notificados.")
+
+
+def test_la_proyeccion_vieja_dice_hasta_cuando_llega_su_historia():
+    """Quien la lee ve la fecha; qué hacer está en docs/operaciones.md, adonde manda la incidencia que abre este código."""
+    (dicho,) = dp.publica(ventana([19000.0, 21000.0, 22000.0]), date(2028, 12, 30))[1]
+    assert dicho["codigo"] == "den-proyeccion-vieja" and "12/12/2026" in dicho["texto"]
 
 
 # --- Lo dicho contra lo que pasó ----------------------------------------------------------------------------------------------

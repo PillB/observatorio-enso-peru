@@ -118,11 +118,11 @@ def _entrada(ultimas: list[Optional[float]]) -> list[float]:
     """La regla solo mira la primera y la última de las tres: la de en medio puede venir estimada. Así, la semana 52, que la sala deja de mostrar
     antes de cerrarse, no quita la proyección apenas empieza enero."""
     if len(ultimas) != 3 or None in ultimas:
-        raise NoAlcanza("a la fuente le falta la última semana cerrada o la de dos semanas antes, y sin ellas no se sabe si sube o baja")
+        raise NoAlcanza("a la fuente le falta la última semana cerrada o la de dos semanas antes")
     if min(ultimas) <= 0:
         raise NoAlcanza("alguna de las tres últimas semanas cerradas no trae casos")
     if sum(ultimas[-2:]) / 2 < MINIMO:
-        raise Calma(f"hay menos de {MINIMO} casos por semana en el país y con tan pocos no se ha probado")
+        raise Calma(f"solo se da con {MINIMO} casos por semana o más en el país, y hoy hay menos")
     return ultimas
 
 
@@ -131,7 +131,7 @@ def proyecta(domingo: date, ultimas: list[Optional[float]], doc: Optional[dict] 
     f = doc or ficha()
     b = f["bloques"][0]
     if not b["publica"]:
-        raise NoAlcanza("la regla no pasó su prueba con las temporadas anteriores")
+        raise NoAlcanza("en las temporadas anteriores, su rango fue demasiado ancho o acertó poco")
     ultimas, h = _entrada(ultimas), Historia.de(f["historia"])
     camino = trayectoria(h, domingo, ultimas, b["hasta"])
     if camino is None:
@@ -165,11 +165,16 @@ def _comprueba_que_esten(v: Ventana, ausentes: dict[str, dict]) -> None:
         raise NoAlcanza(f"a la fuente le faltan casos que antes traía de {', '.join(sorted(traian, key=lambda k: -traian[k])[:3])}")
 
 
+def _hasta(f: dict) -> date:
+    """El último día de la historia con que compara."""
+    return max(Historia.de(f["historia"]).casos) + timedelta(days=6)
+
+
 def publica(v: Ventana, hoy: date, doc: Optional[dict] = None, ausentes: Optional[dict[str, dict]] = None) -> tuple[dict, list[dict]]:
     """Lo que se suma a ``pais`` y los avisos. Sin proyección, ``sinProyeccion`` dice por qué: nunca falta en silencio."""
     f = doc or ficha()
-    avisos = [aviso("den-proyeccion-vieja", "La proyección del país se probó por última vez hace más de un año: toca rehacer la prueba.")] if (
-        hoy - date.fromisoformat(f["ajustadoEl"]) > VIEJA) else []
+    avisos = [aviso("den-proyeccion-vieja", f"La proyección del país compara con temporadas anteriores que llegan hasta el {_hasta(f):%d/%m/%Y}.")] if (
+        hoy - date.fromisoformat(f["ajustadoEl"]) > VIEJA) else []  # qué hacer con este aviso va en docs/operaciones.md, no en la página
     try:
         _comprueba_que_esten(v, ausentes or {})
         return {"proyeccion": _doc(_de_hoy(v, f), f), "sinProyeccion": None}, avisos

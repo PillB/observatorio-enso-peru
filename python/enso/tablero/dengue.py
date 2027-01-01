@@ -35,7 +35,7 @@ FUENTES = [
     {"id": "era5-land", "nombre": "Copernicus Climate Change Service, ECMWF: ERA5-Land", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
      "que": "Temperatura habitual de cada distrito, tomada del Observatorio del CDC y resumida en una curva anual. Licencia CC BY 4.0."},
     {"id": "opendengue", "nombre": "OpenDengue V1.4 (Clarke y otros, 2024)", "url": "https://doi.org/10.1038/s41597-024-03120-7",
-     "que": "Casos del país por semana de 2000 a 2025: con ellos se eligió y se probó la proyección del país. Licencia CC BY-SA 4.0."},
+     "que": "Casos del país por semana de 2000 a 2025, para la proyección del país. Licencia CC BY-SA 4.0."},
     {"id": "censo", "nombre": "INEI: Censos Nacionales 2025", "url": "https://redatamcpv2025.inei.gob.pe/",
      "que": "Población y servicio de agua de las viviendas."}]
 #: La sala no se actualiza los fines de semana ni los feriados: con más días sin un corte nuevo, se avisa.
