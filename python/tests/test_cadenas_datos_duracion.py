@@ -142,10 +142,23 @@ def test_los_caminos_guardados_con_un_programa_anterior_no_se_quedan(copia, del_
 def test_los_caminos_llevan_el_indice_del_igp_y_acaban_en_su_ultimo_mes_calido():
     """Cálido es un ICEN de más de 0,5: en 1998, hasta agosto (0,87; setiembre, 0,49), y en 1983, hasta noviembre (0,70; diciembre, 0,24)."""
     filas = [x.split() for x in ICEN.read_text(encoding="latin-1").splitlines() if x[:1].isdigit()]
-    icen = {ano: [float(v) for a, _, v, *_ in filas if a == ano] for ano in ("1998", "1983")}
+    icen = {ano: [float(v) for a, _, v, *_ in filas if a == ano] for ano in ("1998", "1983", "2015")}
     de_1998, de_1983, largo = d.CAMINOS
-    assert de_1998 == {"id": "1998", "termina": "2027-08", "mar": icen["1998"]} and de_1983 == {"id": "1983", "termina": "2027-11", "mar": icen["1983"]}
-    assert largo == {"id": "largo", "termina": None, "mar": [*icen["1983"][:11], None]}, "diciembre no lo midió nadie"
+    assert {**de_1998, "caro": None} == {"id": "1998", "termina": "2027-08", "mar": icen["1998"], "caro": None} and de_1983 == {"id": "1983", "termina": "2027-11", "mar": icen["1983"]}
+    assert largo == {"id": "largo", "termina": None, "anos": [{"ano": 1983}, {"ano": 2015, "desde": "2027-09"}], "mar": [*icen["1983"][:8], *icen["2015"][8:]]}
+
+
+def test_lo_que_costo_la_comida_en_1998_dice_lo_que_dicen_sus_cifras():
+    """El mercado mayorista de Lima. «Cada mes, 8 o 9 de doce» de abril a junio, «ya eran cuatro» en setiembre y la papa «a más del doble»: las cuatro cuentas salen del mismo cuadro."""
+    caro = d.CAMINOS[0]["caro"]
+    papa = dict(enumerate(caro["alimentos"]["papa"], 1))
+    assert (caro["de"], {*caro["cuantas"][3:6]}, caro["cuantas"][8]) == (12, {8, 9}, 4)
+    assert papa[9] > 100 > 5 > papa[11]
+
+
+def test_solo_1998_lleva_lo_que_costo_la_comida():
+    """De 1983 no se encontraron precios por mes, y el peor caso no ha pasado nunca."""
+    assert ["caro" in c for c in d.CAMINOS] == [True, False, False]
 
 
 def test_el_que_viene_con_el_codigo_es_el_del_pdf(del_pdf):

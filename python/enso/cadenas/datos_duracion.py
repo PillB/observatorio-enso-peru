@@ -12,8 +12,10 @@ sitio: aquí se usa esa copia y no se vuelve a pedir nada al ENFEN.
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Callable, Iterable, Optional
 
 from ..feeds import MONTHS_ES
@@ -25,17 +27,28 @@ COSTA, VENCE = "nino12", timedelta(days=35)
 #: Cómo se llaman aquí las intensidades de la costa. Las tres frías van juntas: la pregunta es cuánto dura lo cálido.
 INTENSIDADES = {"extraordinaria": ("calida_extraordinaria",), "fuerte": ("calida_fuerte",), "moderada": ("calida_moderada",), "debil": ("calida_debil",), "neutra": ("neutro",),
                 "fria": ("fria_debil", "fria_moderada", "fria_fuerte")}
-#: Cuánto más caliente que lo usual estuvo el mar de la costa, de enero a diciembre, en los dos El Niño más fuertes (ICEN del IGP, °C). De más de ``CALIDO`` es cálido.
-MAR, CALIDO = {"1998": (3.49, 3.03, 2.76, 2.81, 2.66, 2.22, 1.58, 0.87, 0.49, 0.11, -0.05, -0.40), "1983": (2.85, 2.63, 2.87, 3.48, 4.13, 4.32, 3.99, 3.00, 2.03, 1.13, 0.70, 0.24)}, 0.5
+#: Cuánto más caliente que lo usual estuvo el mar de la costa, de enero a diciembre (ICEN del IGP, °C): los dos El Niño más fuertes, y 2015, que siguió fuerte hasta fin de año. De más de
+#: ``CALIDO`` es cálido.
+MAR, CALIDO = {"2015": (-0.06, -0.18, 0.20, 0.88, 1.60, 2.10, 2.13, 2.15, 2.02, 2.23, 2.21, 2.06),
+               "1998": (3.49, 3.03, 2.76, 2.81, 2.66, 2.22, 1.58, 0.87, 0.49, 0.11, -0.05, -0.40), "1983": (2.85, 2.63, 2.87, 3.48, 4.13, 4.32, 3.99, 3.00, 2.03, 1.13, 0.70, 0.24)}, 0.5
+
+
+#: El año que sigue al de este El Niño. Los caminos son de él: en otro no dicen nada.
+ANO = 2027
+#: Lo que costó la comida en el mercado mayorista de Lima en 1998, con las dos frases de Validación. Es lo que pasó un año, y 2023 va al lado porque fue distinto.
+CARO = json.loads((Path(__file__).resolve().parents[1] / "data" / "cadenas" / "caro-1998.json").read_text(encoding="utf-8"))
 
 
 def _camino(ano: str) -> dict:
-    """Ese año, puesto en 2027."""
-    return {"id": ano, "termina": f"2027-{max(i for i, v in enumerate(MAR[ano], 1) if v > CALIDO):02d}", "mar": [*MAR[ano]]}
+    """Ese año, puesto en el de ahora."""
+    return {"id": ano, "termina": f"{ANO}-{max(i for i, v in enumerate(MAR[ano], 1) if v > CALIDO):02d}", "mar": [*MAR[ano]]}
 
 
-#: El tercero es el peor caso: sigue a 1983 mientras duró y no se enfría en diciembre. Ese mes nadie lo ha medido así: va en ``None``.
-CAMINOS = [_camino("1998"), _camino("1983"), {"id": "largo", "termina": None, "mar": [v if v > CALIDO else None for v in MAR["1983"]]}]
+#: El tercero es el peor caso: 1983 hasta agosto y 2015 desde setiembre. Ningún año pasó entero así. Es lo más caliente que dan los pronósticos de un año (ECMWF, 1 de noviembre de 2026: de
+#: 15 corridas, 4 siguen en moderado o más en noviembre y ninguna en fuerte). Repetir 2026 sería más caliente que todas. Empalma sin salto: el mar baja de 3,0 a 2,0, como en el propio 1983.
+CAMBIA = 9
+CAMINOS = [{**_camino("1998"), "caro": CARO}, _camino("1983"),
+           {"id": "largo", "termina": None, "anos": [{"ano": 1983}, {"ano": 2015, "desde": f"{ANO}-{CAMBIA:02d}"}], "mar": [*MAR["1983"][:CAMBIA - 1], *MAR["2015"][CAMBIA - 1:]]}]
 
 _MES, _EVENTO = "|".join(MONTHS_ES), r"(?:\s+(?:el|este|dicho)\s+(?:evento|(?:El\s+)?Ni[ñn]o(?:\s+costero)?))?"
 _ENTRE = rf"entre\s+(?P<de>{_MES})(?:\s+de\s+(?P<ano>20\d\d))?\s+y\s+(?P<a>{_MES})"
