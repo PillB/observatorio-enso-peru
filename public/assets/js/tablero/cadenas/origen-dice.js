@@ -171,5 +171,5 @@ const MAS_ANCHA = ' La franja va más ancha: en estas semanas el precio se mueve
  *  hay pronóstico van en lecturas.md. */
 export function loQueViene(p, r, veces = '8') {
   const fin = p.semanas.at(-1);
-  return `Hasta el ${fechaCorta(fin.fecha)}, ${veces} de cada 10 veces cae ${hastaDonde(p, [fin.p10, fin.p90], r)}.${p.rangoAncho ? MAS_ANCHA : ''}`;
+  return `Hasta el ${fechaCorta(fin.fecha)}, ${veces} de cada 10 veces cae ${hastaDonde(p, [fin.p10, fin.p90], r)}.${p.viejo ? ` Sale de los precios hasta el ${fechaCorta(p.corte)}.` : ''}${p.rangoAncho ? MAS_ANCHA : ''}`;
 }

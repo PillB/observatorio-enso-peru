@@ -12,6 +12,8 @@ const ALTO = 44, ALTO_PRECIO = 64;
 export const FUTURO = 4;
 const SEMANA = 6048e5;
 const enX = (k) => k * 10 + 5;
+/** Un día cualquiera, en la misma tira: entre dos semanas o después de la última. */
+const enDia = (fecha, fechas) => enX(fechas.length - 1) + (10 * (Date.parse(fecha) - Date.parse(fechas.at(-1)))) / SEMANA;
 export const semanaDe = (fechas, i, cuantas) => rangoDeDias({ desde: sumaDias(fechas[i], -7 * cuantas + 1), hasta: fechas[i] });
 
 // --- Las toneladas --------------------------------------------------------------------------------------------------------
@@ -42,19 +44,18 @@ const trazo = (que, d) => (d ? html`<path class="${que}" d="${d}"/>` : '');
 /** De los rangos que el documento deja dibujar, los dos que se distinguen a este tamaño: 8 de cada 10 y, dentro, la mitad. */
 const FRANJAS = { 80: ['p10', 'p90'], 50: ['p25', 'p75'] };
 const franjas = (p) => [80, 50].filter((n) => (p.rangos ?? [80]).includes(n));
-function franja(l, x0, desde, y, [abajo, arriba]) {
-  const van = l.map((s) => [s.x, s]), ida = van.map(([x, s]) => `${x} ${y(s[arriba]).toFixed(1)}`), vuelta = [...van].reverse().map(([x, s]) => `${x} ${y(s[abajo]).toFixed(1)}`);
-  return `M${enX(x0)} ${y(desde).toFixed(1)}L${[...ida, ...vuelta].join('L')}Z`;
+function franja(van, inicio, y, [abajo, arriba]) {
+  const ida = van.map(([x, s]) => `${x} ${y(s[arriba]).toFixed(1)}`), vuelta = [...van].reverse().map(([x, s]) => `${x} ${y(s[abajo]).toFixed(1)}`);
+  return `M${inicio}L${[...ida, ...vuelta].join('L')}Z`;
 }
-/** El rango se abre desde el último precio que conocía, en su semana: el del lunes sabe más que las toneladas, a las que les falta el domingo; y si la fuente calla, el
- *  de hace dos semanas va sobre lo que ya pasó. Lo que no cabe en la tira no se dibuja. */
+/** El rango se abre desde el último precio con que se hizo, en su fecha: si hay semanas nuevas, van encima y se ve por dónde de la franja iba el precio.
+ *  El del lunes sabe más que las toneladas, a las que les falta el domingo: su última semana no cabe en la tira. */
 function abanico(p, fechas, y) {
-  const en = (f) => fechas.length - 1 + Math.round((Date.parse(f) - Date.parse(fechas.at(-1))) / SEMANA), x0 = en(p.corte), cerca = p.semanas[0].base;
-  const l = p.semanas.map((s) => ({ ...s, x: enX(en(s.fecha)) })).filter((s) => s.x < enX(fechas.length + FUTURO)), centro = `M${enX(x0)} ${y(cerca).toFixed(1)}${l.map((s) => `L${s.x} ${y(s.p50).toFixed(1)}`).join('')}`;
-  return html`${franjas(p).map((n) => trazo(`cad-abanico cad-abanico-${n}`, franja(l, x0, cerca, y, FRANJAS[n])))}${trazo('cad-linea cad-linea-p', centro)}`;
+  const van = p.semanas.map((s) => [enDia(s.fecha, fechas), s]).filter(([x]) => x < enX(fechas.length + FUTURO)), inicio = `${enDia(p.corte, fechas)} ${y(p.semanas[0].base).toFixed(1)}`;
+  return html`${franjas(p).map((n) => trazo(`cad-abanico cad-abanico-${n}`, franja(van, inicio, y, FRANJAS[n])))}${trazo('cad-linea cad-linea-p', `M${inicio}${van.map(([x, s]) => `L${x} ${y(s.p50).toFixed(1)}`).join('')}`)}`;
 }
 /** El último día suelto ya pasó: va siempre, haya o no pronóstico. Sin él, un salto de tres días no se vería. */
-const ultimoDia = ({ reciente: r }, fechas) => (r && r.fecha > fechas.at(-1) ? [enX(fechas.length - 1) + (10 * (Date.parse(r.fecha) - Date.parse(fechas.at(-1)))) / SEMANA, r.indice] : null);
+const ultimoDia = ({ reciente: r }, fechas) => (r && r.fecha > fechas.at(-1) ? [enDia(r.fecha, fechas), r.indice] : null);
 /** Hasta dónde sube el precio: lo que hubo, lo usual, lo de después y lo que viene, todo en la misma escala desde cero. */
 const techo = (v, usual, nodo, p) => 1.08 * Math.max(...[...v, ...usual, nodo.reciente?.indice ?? null, ...(p?.semanas ?? []).map((s) => s.p90)].filter((x) => x !== null));
 /** La línea y sus marcas, que van aparte: dentro de un dibujo que se estira, un punto sale ovalado en Safari. */

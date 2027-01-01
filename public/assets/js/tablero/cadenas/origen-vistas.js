@@ -98,10 +98,10 @@ const estimado = (x) => (/^Estimaci/.test(x.fuente.institucion) ? ', estimado' :
 /** La cifra lleva su unidad y su fecha: al mirar octubre, lo de diciembre no es de octubre. */
 const conDato = (x) => `${conUnidad(x, x.hoy.valor)}${estimado(x)}, ${porSemana(x) ? 'semana ' : ''}al ${fechaCorta(x.hoy.fecha)}${x.normal ? `; lo usual, ${conUnidad(x, x.normal.valor)}` : ''}`;
 /** Lo que se mide en las mismas semanas y no es de este alimento. Va al lado y sin flecha ni pregunta: que coincida no dice que influya. Lo que no trajo
- *  un dato esa semana no sale. ``fecha``: la semana que se mira, si no es la última; entonces cada cosa va como estaba esa semana. */
-export function mientras(enlaces, fecha = null) {
+ *  un dato esa semana no sale. ``fecha``: la semana que se mira, si no es la última; entonces cada cosa va como estaba esa semana. ``hoy``: el renglón de la chacra. */
+export function mientras(enlaces, fecha = null, hoy = '') {
   const son = enlaces.map((e) => (fecha ? enSemana(e.nodo, fecha) : e.nodo)).filter((x) => x.hoy.valor !== null);
-  return son.length ? html`<div class="cad-mientras" data-desde="2"><h3>Mientras tanto</h3><ul>${son.map((x) => html`<li><b>${x.nombre}:</b> ${conDato(x)}</li>`)}</ul></div>` : '';
+  return son.length || hoy ? html`<div class="cad-mientras" data-desde="2"><h3>Mientras tanto</h3><ul>${son.map((x) => html`<li><b>${x.nombre}:</b> ${conDato(x)}</li>`)}${hoy}</ul></div>` : '';
 }
 
 // --- La tabla y la fuente -------------------------------------------------------------------------------------------------

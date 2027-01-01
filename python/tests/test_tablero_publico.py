@@ -57,6 +57,20 @@ def rama_de_cadenas(route):
     return route.fulfill(json=json.loads(copia.read_text(encoding="utf-8"))) if nombre == "cadenas.json" else route.fulfill(status=404, body="No existe")
 
 
+def rama_con_limites(route):
+    """El mismo documento con dos límites de ejemplo: una papa que se cosecha en dos meses y un tomate de ahora. El de la copia puede venir sin ninguno."""
+    d = json.loads((ROOT / "public/assets/tablero/cadenas/cadenas.json").read_text(encoding="utf-8"))
+    estudio, fuente = {"cita": "Ejemplo 2020", "lugar": "Lima", "url": "https://ejemplo.pe/1"}, {"institucion": "Estimación de ejemplo", "url": "https://ejemplo.pe"}
+    sitio = lambda valor, limite: {"lugar": "1502", "nombre": "Barranca", "valor": valor, "usual": 14, "sobre": valor - limite, "estado": "pasa", "usualPasa": False, "seguidas": 9, "enEtapa": 12, "cuenta": True}  # noqa: E731
+    cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "pct": -25, "menos": -15, "mas": -43, "alMenos": False}  # noqa: E731
+    base = {"unidad": "°C", "quePasa": "Ejemplo.", "enElPeru": "Ejemplo.", "estudio": estudio, "fuente": fuente, "hasta": d["datosHasta"]}
+    d["limites"] = [
+        {**base, "regla": "papa", "alimento": "papa", "etapa": "de noche", "variable": "minima", "limite": 15, "pierde": {"pct": -7, "menos": -4, "mas": -13, "por": "°C"},
+         "lugares": [sitio(19, 15)], "cosechas": [cosecha("2026-08", "2027-01"), cosecha("2026-09", "2027-02")]},
+        {**base, "regla": "tomate", "alimento": "tomate", "etapa": "cuando florece", "variable": "media", "limite": 25, "pierde": None, "lugares": [sitio(28, 25)], "cosechas": []}]
+    return route.fulfill(json=d)
+
+
 def rama_de_alimentos(route):
     """``/data/alimentos/*.json`` como lo da ``functions/_lib/alimentos-datos.js`` cuando la rama responde: el servidor de estas pruebas no corre
     funciones. Solo los archivos que esa función sirve, y cada uno con el formato que ella exige; otro nombre es un 404."""
@@ -90,7 +104,7 @@ def abre(browser, sitio):  # noqa: F811
         page.route("**/tablero/*/*.json", documentos_publicos)
         if rama:
             page.route("**/data/alimentos/*.json", rama_de_alimentos)
-            page.route("**/data/cadenas/*.json", rama_de_cadenas)
+            page.route("**/data/cadenas/*.json", rama if callable(rama) else rama_de_cadenas)
         if ids is not None:
             lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
             page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))
@@ -223,6 +237,15 @@ def test_la_vara_deja_pasar_la_buena_y_detecta_cada_incumplimiento(abre, cual, r
 @pytest.mark.browser
 def test_la_otra_vista_de_la_ruta_de_los_alimentos_cumple_la_misma_vara(abre):
     assert revisa(abre, "cadenas/limon/puesto", ids=None, rama=True) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("alimento, dice", [("papa", "la hectárea rinde de 15 a 43"), ("tomate", "28 °C de promedio en Barranca")])
+def test_la_vista_de_la_chacra_cumple_la_misma_vara(abre, alimento, dice):
+    assert revisa(abre, f"cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites) == []
+    page, _, _ = abre(f"#/publico/cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites)
+    page.locator(".cha-filas").wait_for()
+    assert dice in page.locator(".cad-dice").inner_text().replace("\u00a0", " ")
 
 
 @pytest.mark.browser

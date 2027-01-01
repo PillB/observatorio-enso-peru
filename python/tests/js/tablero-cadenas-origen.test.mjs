@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }, { pagina: deLaChacra }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto', 'chacra'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
 const AHORA = Date.parse('2027-01-01T12:00:00Z');
@@ -318,9 +318,19 @@ test('un pronóstico que no ganó su prueba no llega a la pantalla, y su motivo 
   assert.match(tira(papa()), /cad-abanico-80/);
 });
 
-test('un pronóstico vale hasta el día antes de que cierre su última semana, hora de Lima', () => {
-  assert.match(tira(papa({}, true, Date.parse('2027-01-03T04:59:00Z'))), /cad-abanico-80/);
-  assert.doesNotMatch(tira(papa({}, true, Date.parse('2027-01-03T05:01:00Z'))), /cad-abanico|cad-viene/);
+test('un pronóstico con sus semanas ya pasadas no es lo que viene', () => {
+  const el = (d) => { const o = origen(), x = doc(o); x.pronosticos[0].semanas.push({ ...x.pronosticos[0].semanas[0], fecha: '2027-01-24' }); return tira(prepara(x, o, Date.parse(`${d}T12:00:00Z`))); };
+  assert.match(el('2027-01-08'), /cad-abanico-80/); assert.doesNotMatch(el('2027-01-08'), /Sale de los precios/);
+  assert.match(el('2027-01-23'), /cad-abanico-80.*Sale de los precios hasta el 27 dic\./s); // la fuente calló y el último sigue hablando de días que no han pasado
+  assert.doesNotMatch(el('2027-01-24'), /cad-abanico|cad-viene/);
+});
+
+test('un pronóstico de antes de la última semana va en su fecha: la franja no se corre hacia adelante', () => {
+  const de = (corte) => { const a = papa(); a.pronostico = { ...a.pronostico, corte }; return tira(a).match(/cad-abanico-80" d="M([\d.]+) /)[1]; };
+  assert.deepEqual([de('2026-12-27'), de('2026-12-13')], ['55', '35']);
+  const a = papa(), corrido = { ...a.pronostico, corte: '2026-12-20', semanas: a.pronostico.semanas.map((s, k) => ({ ...s, fecha: ['2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17'][k] })) };
+  a.pronostico = corrido;
+  assert.deepEqual(tira(a).match(/cad-linea-p" d="([^"]+)"/)[1].match(/[ML][\d.]+/g), ['M45', 'L55']);
 });
 
 test('cada semana del pronóstico cae en su fecha: el del lunes sale una semana después de las toneladas, y uno de antes va sobre lo que ya pasó', () => {
@@ -359,13 +369,15 @@ test('lo que viene dice entre qué y qué contra el último precio, y qué quier
 
 test('ninguna vista de la página, con el documento de hoy, habla de nuestro trabajo', () => {
   const NUESTRO = /prueba|revisi[oó]n|revisad|validaci|pendiente|no se pudo|todav[ií]a|\bmodelo|pron[oó]stico|acert[oó]|cayeron|aprobad|firmad|hip[oó]tesis|provisional|sin datos|l[ií]mite/i;
+  const NUESTRO_EN_LA_CHACRA = new RegExp(NUESTRO.source.replace('l[ií]mite', 'pudo probar|estudio le[ií]do|esta regla|no se sabe'), 'i'); // ahí «límite» es lo que aguanta la planta
   const limpia = (h) => String(h).replace(/ (?:class|data-[\w-]+|href|id)="[^"]*"/g, ''), e = conDocumento({ caja: { isConnected: true }, n: 4, meta: null, vista: 'origen' }, REAL, Date.parse(`${REAL.datosHasta}T12:00:00Z`) + 5 * 864e5);
-  let vistas_ = 0; const mira = (h, donde) => { vistas_ += 1; const x = limpia(h); assert.deepEqual([donde, x.match(NUESTRO)?.[0], x.match(/NaN|undefined/)?.[0]], [donde, undefined, undefined]); };
+  let vistas_ = 0; const mira = (h, donde, no = NUESTRO) => { vistas_ += 1; const x = limpia(h); assert.deepEqual([donde, x.match(no)?.[0], x.match(/NaN|undefined/)?.[0]], [donde, undefined, undefined]); };
   for (const a of e.son) {
     Object.assign(e, { alimento: a.id, i: a.origen.semanas.length - 1, puesta: '', paso: -1, pasos: pasos(a, 4) });
     for (const n of [4, 1]) { e.n = n; mira(pagina(e), `${a.id}, ${n}`); }
     e.n = 4; e.pasos.forEach((p, k) => { Object.assign(e, { paso: k, i: p.i }); mira(pagina(e), `${a.id}, paso ${k + 1}`); });
     e.paso = -1; e.puesto.fechas.forEach((_, k) => { e.va = { k, abre: 0, corre: false }; mira(delPuesto(e, { cabe: 400, fila: 38, grueso: 90, quieto: false }), `${a.id} en el puesto, visita ${k}`); });
+    e.chacra?.l.find((f) => f.id === a.id)?.momentos.forEach((_, k) => { e.mes = { k, lugar: '', corre: false }; mira(deLaChacra(e, { quieto: false }), `${a.id} en la chacra, mes ${k}`, NUESTRO_EN_LA_CHACRA); });
   }
   assert.ok(vistas_ > 60, `${vistas_}`);
 });
@@ -374,7 +386,7 @@ test('ninguna vista de la página, con el documento de hoy, habla de nuestro tra
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto)/.test(x))) {
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto|chacra|reloj)/.test(x))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
