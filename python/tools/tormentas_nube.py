@@ -80,8 +80,8 @@ class Deposito:
     """El archivo de la memoria. ``generacion`` es el número que Google le pone a cada versión: se guarda solo si la de ahora es la misma que se
     leyó, así dos vueltas a la vez no se borran lo suyo."""
 
-    def __init__(self, cliente, cubeta: str, duerme: Callable[[float], None] = time.sleep):
-        self.cliente, self.duerme = cliente, duerme
+    def __init__(self, cliente, cubeta: str, duerme: Callable[[float], None] = time.sleep, memoria: str = MEMORIA):
+        self.cliente, self.duerme, self.memoria = cliente, duerme, memoria
         self.objetos = f"{DEPOSITO}/storage/v1/b/{cubeta}/o"
         self.entrada = f"{DEPOSITO}/upload/storage/v1/b/{cubeta}/o"
         self._pase: Optional[str] = None
@@ -116,9 +116,9 @@ class Deposito:
             r = self._insiste(metodo, url, headers=self._permiso(), **k)
         return r
 
-    def baja(self, nombre: str = MEMORIA) -> tuple[Optional[bytes], str]:
+    def baja(self, nombre: Optional[str] = None) -> tuple[Optional[bytes], str]:
         """Lo guardado y su generación. Nada y ``"0"`` si no está."""
-        r = self._pide("GET", f"{self.objetos}/{nombre}", params={"alt": "media"})
+        r = self._pide("GET", f"{self.objetos}/{nombre or self.memoria}", params={"alt": "media"})
         if r.status_code == 404:
             return None, "0"
         if r.status_code != 200:
@@ -136,9 +136,9 @@ class Deposito:
         return max(copias, key=lambda x: x["updated"])["name"] if copias else None
 
     def sube(self, cuerpo: bytes, generacion: str) -> None:
-        r = self._pide("POST", self.entrada, params={"uploadType": "media", "name": MEMORIA, "ifGenerationMatch": generacion}, content=cuerpo)
+        r = self._pide("POST", self.entrada, params={"uploadType": "media", "name": self.memoria, "ifGenerationMatch": generacion}, content=cuerpo)
         if r.status_code == 412:  # pudo ser un intento propio que sí llegó y cuya respuesta se perdió
-            r = self._pide("GET", f"{self.objetos}/{MEMORIA}")
+            r = self._pide("GET", f"{self.objetos}/{self.memoria}")
         if r.status_code != 200:
             raise SinDeposito(f"no se pudo guardar la memoria: HTTP {r.status_code}")
         if r.json().get("md5Hash") != _md5(cuerpo):
@@ -146,7 +146,7 @@ class Deposito:
 
     def copia(self, nombre: str) -> None:
         """La memoria como está, con otro nombre. La hace Google: no se baja ni se sube nada."""
-        r = self._pide("POST", f"{self.objetos}/{MEMORIA}/copyTo/b/{self.objetos.split('/')[-2]}/o/{nombre}")
+        r = self._pide("POST", f"{self.objetos}/{self.memoria}/copyTo/b/{self.objetos.split('/')[-2]}/o/{nombre}")
         if r.status_code != 200:
             raise SinDeposito(f"no se pudo hacer la copia del día: HTTP {r.status_code}")
 
@@ -177,7 +177,7 @@ def _recuerda(deposito: Deposito, raiz: Path, fallas: list[str]) -> str:
     copia = deposito.ultima_copia() if cuerpo is None else None
     if copia:
         cuerpo, _ = deposito.baja(copia)
-        fallas.append(f"{MEMORIA} no estaba: se siguió con {copia}")
+        fallas.append(f"{deposito.memoria} no estaba: se siguió con {copia}")
     if cuerpo is not None:
         desempaca(cuerpo, raiz)
     return generacion
