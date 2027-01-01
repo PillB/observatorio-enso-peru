@@ -1,6 +1,6 @@
 # Qué alimentos van a costar más en el puesto esta semana
 
-Escrito el 1 de enero de 2027, **antes de su examen**. El código es `python/enso/cadenas/pronostico_alza.py`.
+**Pasó su examen el 1 de enero de 2027** y sale desde el lunes 4 ([cómo le fue](#el-examen)). Todo lo demás se escribió antes de abrirlo (`ef6d371da`). El código es `python/enso/cadenas/pronostico_alza.py`.
 
 ## Qué responde
 
@@ -41,7 +41,24 @@ con lo que se conocía en cada uno, y sale solo si falló al menos 3 % menos que
 
 Se probó con 1.000 historias de 104 semanas armadas con tramos de 2022 y 2023. La de verdad queda prendida en 99 de 100. Una que reparte al azar lo que dijo, en 15. Si fuera siempre como 2022, en 54: un año así la apagaría la mitad de las veces.
 
-Mientras no exista `pronostico_alza_firma.json`, que escribe quien valida después del examen (`firma`, y en `acierto`, `lunes`, `casos`, `paso` y `usual`), no sale en ninguna parte.
+La firma de quien valida está en `pronostico_alza_firma.json` (`firma`, y en `acierto`, `lunes`, `casos`, `paso` y `usual`). Sin ese archivo no sale en ninguna parte.
+
+## El examen
+
+Lo corrió la validación una sola vez, con su propio programa y con este, en los 150 lunes de enero de 2024 a noviembre de 2026. Las dos cuentas pasan las cuatro condiciones:
+
+| | La suya | Esta | Se pedía |
+|---|---|---|---|
+| Falla menos que lo usual | 7,5 % [3,4 a 12,0] | 7,3 % [3,4 a 11,9] | 5 % o más, sin el cero |
+| Nombrados: 62, en 48 lunes | se dijo 35 de 100, pasó **31**, lo usual **16** | | |
+| Veces lo usual | 1,9 [1,2 a 2,6] | | 1,5 o más, y el intervalo sobre 1 |
+| 2026 solo | 8,9 % | | No menos de cero |
+
+* **Lo que más convence:** de los nombrados, solo 6 de cada 100 bajaron 5 % o más. Nombrar a los que ya subieron en el mes da 150 nombres, y suben 21 y bajan 17.
+* **Dos de cada tres nombrados no suben 5 %.** Va siempre con lo usual al lado.
+* **Arriba de 40 exagera:** dijo 46 y pasó 31, en 13 casos. La página dice «unas 40 de cada 100» como mucho.
+* **2024 solo no agrega nada claro:** 3,9 % [−3,9 a 10,6]. Como se temía, un año tranquilo vale poco.
+* Se apaga con la firma del precio en el puesto.
 
 ## Cómo salió en los años de elegir
 

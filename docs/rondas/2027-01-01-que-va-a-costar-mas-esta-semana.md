@@ -13,11 +13,11 @@ De cinco alimentos, cuántas de cada 100 veces la semana costará 5 % más que e
 | R5 | `pronostico_alza.py`, con los cuantiles que ya se sellan. No hay modelo nuevo | `test_dice_la_probabilidad_desde_el_ultimo_precio_y_ve_si_subio` |
 | R6 | 65 cambios malos a propósito, los 65 detectados. Siete vivieron al principio: el freno con el rango entero en vez de su mitad, tres límites del examen y uno de la página en su valor justo | `test_para_seguir_se_le_pide_menos_que_para_entrar` |
 | R7 | Si la lista falla, el pronóstico sale igual. Si deja de ganarle a lo usual en 104 lunes, se apaga y el sello dice por qué | `test_si_la_lista_falla_los_pronosticos_salen_igual`, `test_la_que_dejo_de_servir_se_apaga_sola_y_dice_por_que` |
-| R8 | Va en el sello del lunes y no se ve hasta que la validación corra su examen y lo firme | `test_con_la_firma_de_las_alzas_el_sello_las_lleva_y_sin_ella_no` |
+| R8 | Pasó el examen de la validación en 150 lunes de 2024 a 2026: falla 7,5 % menos que lo usual, y los nombrados suben 31 de 100 contra 16. Va en el sello del lunes | `test_con_la_firma_de_las_alzas_el_sello_las_lleva_y_sin_ella_no` |
 
 ### Decision red team
 
-1. **Casi toda la ganancia es de 2023.** `Accepted:` en 2022 fue 3,5 %, y su intervalo toca el cero. Está escrito antes del examen. Si los años que siguen se parecen a 2022, no pasa.
+1. **Casi toda la ganancia es de 2023.** `Accepted:` en 2022 fue 3,5 %, y su intervalo toca el cero. En el examen, 2024 solo tampoco agrega nada claro; 2026 solo, 8,9 %.
 2. **Esas semanas del examen ya se abrieron una vez, para los rangos.** `Gap:` nadie miró ahí esta pregunta, pero no son intactas. Las que empiezan el 4 de enero de 2027 sí, y se sellan.
 3. **Los 10 puntos se escogieron entre tres, mirando 2022 y 2023.** `Accepted:` con 15 salía la mitad de nombres y acertaba poco más.
 4. **Más de la mitad de los nombrados no sube.** `Accepted:` se dice la probabilidad con lo usual al lado, nunca «va a subir». Si no se nombra a nadie, se dice eso.

@@ -137,21 +137,22 @@ La firma de los rangos no depende de eso: con los datos de ahora `junta` pierde 
 
 ## El examen
 
-Lo corrió la validación una sola vez, con 150 lunes del 22 de enero de 2024 al 30 de noviembre de 2026 (2 920 casos):
+Lo corrió la validación una sola vez, con 150 lunes del 22 de enero de 2024 al 30 de noviembre de 2026 (2 920 casos). Después se corrigió el día en que se sabe cada precio: el del viernes se conoce el lunes, y se estaba usando dos días antes.
+Repitió la cuenta con la misma regla y los mismos lunes, y la firma sigue. Estas son las cifras corregidas; la primera vez la ventaja fue 6,8 % [4,3 a 9,8]:
 
 | | `junta` | La mejor regla simple, `reciente` | Lo que se pedía |
 |---|---|---|---|
-| Menos pérdida que la simple | **6,8 %** [4,3 a 9,8] | 0 | 5 % o más, sin el cero |
-| Su rango de 80 % contuvo | 80,2 | 80,1 | 75 a 85 |
-| Los de 50 y 90 % | 51,8 y 89,5 | 48,1 y 90,2 | 43 a 57 y 85 a 95 |
-| En semanas de crisis y en fin de año | 79,3 y 80,4 | 79,5 y 85,7 | 65 y 70 |
+| Menos pérdida que la simple | **8,0 %** [5,6 a 10,9] | 0 | 5 % o más, sin el cero |
+| Su rango de 80 % contuvo | 80,3 | 80,2 | 75 a 85 |
+| Los de 50 y 90 % | 52,5 y 89,3 | 48,5 y 89,3 | 43 a 57 y 85 a 95 |
+| En semanas de crisis y en fin de año | 78,4 y 80,7 | 80,1 y 87,1 | 65 y 70 |
 
-* **Las dos dudas de antes se resolvieron a favor.** La papa pasó de perder a ganar 9,1 %. Y la ventaja no es solo de 2023: 6,5 % en 2024, 9,3 en 2025 y 4,7 en 2026. Tomate gana 9,7, limón 6,3, cebolla 5,4 y zanahoria 2,9; en los tres últimos, por separado, el intervalo
+* **Las dos dudas de antes se resolvieron a favor.** La papa pasó de perder a ganar 11,9 %. Y la ventaja no es solo de 2023: 7,8 % en 2024, 9,5 en 2025 y 6,8 en 2026. Tomate gana 12,0, limón 7,1, cebolla 4,9 y zanahoria 3,0; en los tres últimos, por separado, el intervalo
   incluye el cero.
-* **Saber el precio mayorista ayuda poco: 1,4 %** [0,5 a 2,3] en `brecha`. Con el mayorista de otro alimento la ventaja desaparece (0,1 %). En cebolla y zanahoria no ayuda.
-* **En palabras:** a una semana se aleja del precio que hubo 1,7 %, y a cuatro, 5,5 %. La simple, 1,9 y 5,4. Lo que más mejora es el rango. Cuando dice que un precio se moverá 3 % o más, acierta hacia dónde 69 de cada 100 veces.
+* **Saber el precio mayorista ayuda: 3,6 %** [2,2 a 5,1] en `brecha`, y 3,2 en 2026 solo. Con las fechas de antes parecía 1,4. Con el mayorista de otro alimento la ventaja desaparece (0,1 %). En cebolla y zanahoria no se nota.
+* **En palabras:** a una semana se aleja del precio que hubo 2,3 %, y a cuatro, 5,8 %. Lo que más mejora es el rango. Cuando dice que un precio se moverá 3 % o más, acierta hacia dónde 74 de cada 100 veces.
 
-**Lo que tiene que ir al lado del pronóstico.** En la emergencia de ahora casi no gana: 1,4 % desde el 6 de julio de 2026, y su rango contuvo 72 de 100. Del 30 de noviembre al 27 de diciembre contuvo 66, y en la papa 36. Cuando falla, suele
+**Lo que tiene que ir al lado del pronóstico.** En la emergencia de ahora gana menos: 4,2 % desde el 6 de julio de 2026, y su rango contuvo 72 de 100. Del 30 de noviembre al 27 de diciembre contuvo 66, y en la papa 36. Cuando falla, suele
 ser porque el precio subió más (12 de cada 100, contra 7 por abajo).
 
 **El freno.** Un alimento cuyo precio en el puesto cambió por semana más de 1,6 veces la mitad del rango no lleva pronóstico. El 28 de diciembre la papa iba en 2,7. En el examen los frenados contuvieron 80, así que el freno quizá sobra; quitarlo
