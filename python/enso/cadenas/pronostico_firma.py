@@ -25,8 +25,9 @@ def vale(prueba: dict, firma: dict, origen: date) -> bool:
 
 
 def _nota(firma: dict, alimento: str) -> dict:
-    """La regla simple no promete mejora: va en cero."""
-    return {"origenes": firma["origenes"], **SIN_MEJORA, "cobertura80": firma["rangos"]["cada"][alimento],
+    """La regla simple no promete mejora: va en cero. Un modelo dice cuánto le gana a la simple en ese alimento, con su rango, aunque incluya el cero."""
+    mejora = {k: firma["acierto"][alimento][k] for k in SIN_MEJORA} if firma["clase"] == "modelo" else SIN_MEJORA
+    return {"origenes": firma["origenes"], **mejora, "cobertura80": firma["rangos"]["cada"][alimento],
             "crisis": firma["crisis"], "finDeAnio": firma["finDeAnio"], "ahora": firma["ahora"][alimento]}
 
 
@@ -39,7 +40,7 @@ def con_firma(prueba: dict, firma: Optional[dict], origen: date) -> dict:
     """``prueba``: lo que eligió ``pronostico_prueba.py``. Una firma a la que le falta algo es un error, no una firma."""
     if not firma or not firma.get("firma"):
         return _sin_firma(prueba, (firma or {}).get("rechazados", []))
-    if faltan := [k for k in PIDE if k not in firma]:
+    if faltan := [k for k in (*PIDE, *(("acierto",) if firma.get("clase") == "modelo" else ())) if k not in firma]:
         raise ValueError(f"la firma de {firma.get('modelo')} no trae {', '.join(faltan)}")
     if not vale(prueba, firma, origen):
         return prueba

@@ -16,9 +16,12 @@ from enso.cadenas import calor, documento  # noqa: E402
 from enso.cadenas import pronostico_prueba as prueba  # noqa: E402
 from enso.cadenas import pronostico_publica as publica  # noqa: E402
 from enso.cadenas.pronostico_banco import Corrida, Fila  # noqa: E402
+from enso.cadenas.pronostico_bases import Pregunta  # noqa: E402
+from enso.cadenas.pronostico_cuestiones import pregunta  # noqa: E402
 from enso.cadenas.pronostico_firma import con_firma, movido  # noqa: E402
 from enso.cadenas.pronostico_notas import NIVELES  # noqa: E402
 from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla, Uso  # noqa: E402
+from enso.cadenas.pronostico_publica import examenes  # noqa: E402
 from enso.cadenas.pronostico_rango import lo_que_se_mueve  # noqa: E402
 
 LUNES, UN_DIA = date(2026, 12, 28), timedelta(days=1)
@@ -133,7 +136,7 @@ def _cinco_lunes(precios, medio_rango) -> Corrida:
     """Un pronóstico por lunes: el centro en cada precio y el rango de 80 % a esa distancia, en logaritmo. El de dos semanas es diez veces más ancho."""
     de80 = np.log(precios)[:, None] + medio_rango * (np.array(NIVELES) - 0.5) / 0.4
     q = np.exp(np.stack([de80, 10 * de80], axis=1))
-    return Corrida(["m"], [LUNES] * len(precios), publica.Pregunta((("precio-mayor.papa", "lima-mayor"),), (1, 2)), q[None, :, None], np.ones((len(precios), 1)), [])
+    return Corrida(["m"], [LUNES] * len(precios), Pregunta((("precio-mayor.papa", "lima-mayor"),), (1, 2)), q[None, :, None], np.ones((len(precios), 1)), [])
 
 
 def test_cuanto_se_mueve_a_mano():
@@ -193,8 +196,23 @@ def test_la_firma_trae_la_nota_del_examen_y_no_la_de_la_eleccion():
                                         "finDeAnio": {"cobertura80": 83.1}, "ahora": {"desde": "2026-11-30", "casos": 14, "cobertura80": 30.0}}
 
 
+def test_el_examen_dice_las_tres_preguntas_y_con_la_firma_vencida_ninguna():
+    """La pantalla exige las tres: la que responde una regla simple, o nadie, va con ``None`` y no en silencio."""
+    vale, vencida = examenes(date(2027, 1, 18)), examenes(date(2027, 1, 25))
+    assert set(vale) == {"precio", "abasto", "consumo"} and [k for k, v in vale.items() if v] == ["consumo"]
+    assert vale["consumo"]["emergencia"]["cobertura80"] == 71.6 and vencida == dict.fromkeys(vale)
+
+
+def test_la_firma_de_un_modelo_dice_cuanto_gana_en_cada_alimento_aunque_el_rango_incluya_el_cero():
+    gana = {a: {"mejora": 5.4, "li95": -1.1, "ls95": 12.2, "cobertura80": 1} for a in documento.ALIMENTOS}
+    sale = con_firma(_hecha(clase="modelo"), _firma(clase="modelo", acierto=gana), LUNES)["acierto"]["limon"]
+    assert (sale["mejora"], sale["li95"], sale["ls95"], sale["cobertura80"]) == (5.4, -1.1, 12.2, 71.0)
+    with pytest.raises(ValueError, match="no trae acierto"):
+        con_firma(_hecha(clase="modelo"), _firma(clase="modelo"), LUNES)
+
+
 @pytest.mark.parametrize("firma, origen", [
-    (_firma(modelo="otra"), LUNES), (_firma(clase="modelo"), LUNES), (_firma(), date(2027, 1, 25)), (None, LUNES),
+    (_firma(modelo="otra"), LUNES), (_firma(clase="modelo", acierto={}), LUNES), (_firma(), date(2027, 1, 25)), (None, LUNES),
 ], ids=["otra regla", "otra clase", "vencida", "sin firma"])
 def test_una_firma_de_otra_cosa_o_vencida_no_vale(firma, origen):
     assert con_firma(_hecha(), firma, origen) == _hecha()
@@ -223,7 +241,7 @@ def test_lo_movido_se_mide_contra_el_rango_que_se_firmo_y_no_contra_el_de_antes_
     """A mano: el cambio medio entre los cinco últimos sábados, sobre la mitad del rango de una semana que sale publicado."""
     t = _fija()
     vista = t.vista(LUNES)
-    for p, (serie, lugar) in zip(publica.pronostica(t, "precio-mayor", LUNES, _hecha()), publica.pregunta("precio-mayor").objetivos):
+    for p, (serie, lugar) in zip(publica.pronostica(t, "precio-mayor", LUNES, _hecha()), pregunta("precio-mayor").objetivos):
         cambio, semana = np.abs(np.diff(np.log(vista.dias(serie, lugar)[-5:, 5]))).mean(), p["semanas"][0]
         assert p["movido"] == pytest.approx(cambio / (np.log(semana["p90"] / semana["p10"]) / 2), abs=0.006)
 
