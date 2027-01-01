@@ -23,7 +23,7 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_agua, datos_caminos, datos_duracion, datos_hoy, datos_inei, datos_riego, datos_ultimos, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.fetch import ssl_context
 from enso.nombre import UA
@@ -179,17 +179,70 @@ def _duracion(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
     return ronda.fuente_parte("duracion", "ENFEN, Informe Técnico", "unas dos veces al mes", con_causa(marca), con_causa(lee), lambda d: d["duracion"][0]["fecha"])
 
 
-def _ultimos(cliente: httpx.Client, hoy: date) -> Fuente:
-    """Lo último medido en el campo, la pesca y la industria. Cuatro series cortas: la pregunta corta es la misma lectura. Si el mes que tocaba no salió, lo dice: la página se queda sin él."""
-    def lee() -> dict:
-        return datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy), headers={"User-Agent": UA})).json())
+def _del_inei(cliente: httpx.Client, de: datos_inei.Informe, lee: Callable[[Iterable[str], datos_inei.Salida], dict], hoy: date) -> tuple[Callable[[], str], Callable[[], dict]]:
+    """(La pregunta corta, que es la lista de la página; la lectura, que baja el PDF.) Si el informe que tocaba no salió, lo dice: la página se queda sin él."""
+    def salida() -> datos_inei.Salida:
+        s = datos_inei.mas_nuevo(revisa_respuesta(cliente.get(de.pagina, headers={"User-Agent": UA})).text, de)
+        if datos_ultimos.vence(s.mes, de.tarda) < hoy:
+            raise FuenteCaida("el INEI no da el informe que sigue", f"{de.nombre}: el último es del {s.dia}, con datos de {s.mes:%Y-%m}")
+        return s
 
-    def marca() -> str:
-        sale = lee()["ultimos"]
-        if tarde := [x for x in sale if x["vence"] < hoy.isoformat()]:
-            raise FuenteCaida("el BCRP no da el mes que sigue", "; ".join(f"{x['que']}: el último es {x['mes']}" for x in tarde))
-        return hashlib.sha256(json.dumps(sale, sort_keys=True).encode()).hexdigest()[:16]
-    return ronda.fuente_parte("ultimos", "BCRP, producción por sector", "una vez al mes", con_causa(marca), con_causa(lee), lambda d: f"{min(x['mes'] for x in d['ultimos'])}-01")
+    def entero() -> dict:
+        s = salida()
+        return lee(datos_inei.paginas(revisa_respuesta(cliente.get(s.url, headers={"User-Agent": UA})).content), s)
+    return lambda: "{0.dia} {0.url}".format(salida()), entero
+
+
+def _del_banco(cliente: httpx.Client, hoy: date) -> dict:
+    """La misma producción, copiada por el BCRP. La pregunta corta es la misma lectura."""
+    sale = datos_ultimos.arma(revisa_respuesta(cliente.get(datos_ultimos.pregunta(hoy), headers={"User-Agent": UA})).json())
+    if tarde := [x for x in sale["ultimos"] if x["vence"] < hoy.isoformat()]:
+        raise FuenteCaida("el BCRP no da el mes que sigue", "; ".join(f"{x['que']}: el último es {x['mes']}" for x in tarde))
+    return sale
+
+
+def _siguen(rama: Path, nombre: str, hoy: date) -> bool:
+    """Si lo último que se leyó todavía se puede mostrar: lo de la rama o, si no hay, lo que vino con el código."""
+    ruta = next((x for c in (rama / "partes", FIRMADAS) if (x := c / f"{nombre}.json").exists()), None)
+    return ruta is not None and all(x["vence"] >= hoy.isoformat() for x in json.loads(ruta.read_text(encoding="utf-8"))["ultimos"])
+
+
+def _o_del_banco(rama: Path, hoy: date, del_inei: Callable[[], T], del_banco: Callable[[], T]) -> T:
+    """El BCRP entra solo si el INEI no se pudo leer y lo que se mostraba ya venció. Antes no: copia ocho días después, y la página volvería un mes atrás."""
+    try:
+        return del_inei()
+    except (Falla, FuenteCaida, FuenteCambio, httpx.HTTPError) as e:
+        if _siguen(rama, "ultimos", hoy):
+            raise
+        try:
+            sale = del_banco()
+        except (Falla, FuenteCaida, FuenteCambio, httpx.HTTPError, json.JSONDecodeError) as otra:
+            raise Falla(de_que(e).causa, f"{de_que(e).detalle}; y el BCRP: {de_que(otra).detalle}"[:300]) from e
+        print(f"::warning::El INEI no dio la producción del mes ({de_que(e).detalle}): va la del BCRP.")
+        return sale
+
+
+def _ultimos(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
+    """Lo último medido en el campo, la pesca y la industria: del INEI, que es quien lo calcula."""
+    marca, lee = _del_inei(cliente, datos_inei.PRODUCCION, datos_inei.produccion, hoy)
+
+    def del_banco() -> dict:
+        return _del_banco(cliente, hoy)
+
+    def huella() -> str:
+        return hashlib.sha256(json.dumps(del_banco(), sort_keys=True).encode()).hexdigest()[:16]
+    return ronda.fuente_parte("ultimos", "INEI, producción nacional", "una vez al mes", con_causa(lambda: _o_del_banco(rama, hoy, marca, huella)),
+                              con_causa(lambda: _o_del_banco(rama, hoy, lee, del_banco)), _desde_cuando)
+
+
+def _comida(cliente: httpx.Client, hoy: date) -> Fuente:
+    """Cuánto más cuesta la comida de la casa que hace un año. Sin respaldo: el BCRP solo la da junto con lo que se come fuera, que es otra cifra."""
+    marca, lee = _del_inei(cliente, datos_inei.PRECIOS, datos_inei.precios, hoy)
+    return ronda.fuente_parte("ultimos-precios", "INEI, informe de precios", "el primer día del mes", con_causa(marca), con_causa(lee), _desde_cuando)
+
+
+def _desde_cuando(parte: dict) -> str:
+    return f"{min(x['mes'] for x in parte['ultimos'])}-01"
 
 
 def _dia(nodos: list[dict]) -> str:
@@ -221,7 +274,8 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
             _papa(cliente, rama, hoy),
             _riego(cliente, rama, hoy),
             _duracion(cliente, rama, hoy),
-            _ultimos(cliente, hoy),
+            _ultimos(cliente, rama, hoy),
+            _comida(cliente, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
