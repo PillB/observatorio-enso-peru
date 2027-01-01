@@ -21,12 +21,14 @@ from typing import Callable, Iterator, Optional
 from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
-from .ext_base import LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, horas, indicador, numero
+from .ext_base import LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, horas, indicador, iso, numero, reciente
 
 PAGINA = "https://www.gob.pe/institucion/essalud/colecciones/50032-estadistica-institucional"
 #: El de noviembre de 2026 salió el 11 de diciembre. Vence si pasan dos meses sin otro.
 ESSALUD = Fuente("essalud-camas", "EsSalud", "EsSalud en Cifras: camas de hospital de cada mes", PAGINA, "Información pública (Ley N° 27806)",
                  "reporte", 62 * 24, "salud")
+#: Cada cuánto se miran sus páginas: el robot corre cada 15 minutos y el libro sale una vez al mes.
+CADA_HORAS = 12
 NOMBRE = "Camas de hospital de EsSalud ocupadas, promedio de"
 _ANIO = re.compile(r"/institucion/essalud/informes-publicaciones/\d+-essalud-en-cifras-informativo-mensual-(\d{4})(?=[\"?])")
 _LIBRO = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/(\d+)/\d+-essalud-en-cifras-informativo-mensual-[a-z0-9-]+\.xlsx(?:\?v=\d+)?")
@@ -174,17 +176,20 @@ def _enlace(ctx: Contexto) -> str:
 
 def _guardado(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     """(lo leído, avisos). El libro pesa 5 MB y cambia una vez al mes: se baja solo si cambió su dirección. Si el nuevo no llega o no se entiende,
-    sigue el anterior con su fecha."""
+    sigue el anterior con su fecha, y la falla se repite en cada corrida hasta que se vuelva a mirar."""
     g = ctx.estado.get("essalud")
-    try:
-        url = _enlace(ctx)
-        if not g or g["url"] != url:
-            g = ctx.estado["essalud"] = {"url": url, **lee_libro(ctx.pedir("essalud-camas.xlsx", url))}
-    except FuenteCaida as exc:
-        if not g:
-            raise
-        return g, [("tablero-fuente-caida", f"se sigue con el libro anterior: {exc}")]
-    return g, []
+    if not reciente(g, "mirado", ctx.ahora, CADA_HORAS):
+        falla = None
+        try:
+            url = _enlace(ctx)
+            if not g or g["url"] != url:
+                g = ctx.estado["essalud"] = {"url": url, **lee_libro(ctx.pedir("essalud-camas.xlsx", url))}
+        except FuenteCaida as exc:
+            if not g:
+                raise
+            falla = f"se sigue con el libro anterior: {exc}"
+        g |= {"mirado": iso(ctx.ahora), "falla": falla}
+    return g, [("tablero-fuente-caida", g["falla"])] if g["falla"] else []
 
 
 def camas(ctx: Contexto) -> Lectura:

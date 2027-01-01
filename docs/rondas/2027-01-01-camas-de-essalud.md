@@ -15,6 +15,7 @@
 | R5 | `ext_essalud.py`, con su ritmo y su ficha en el catálogo | `test_el_robot_la_lee` |
 | R6 | 16 cambios puestos a propósito, uno por regla. Uno, no mirar el total del país, no lo veía ninguna prueba: hoy sí. Leído en vivo desde un servidor fuera del Perú: los 26 lugares | `test_un_libro_que_cambio_no_da_camas` |
 | R7 | En enero la página del año nuevo puede estar vacía; un hospital nuevo no tira la lectura; un libro roto deja la cifra anterior con su fecha | `test_en_enero_la_pagina_del_anio_nuevo_puede_no_tener_libro` |
+| R7 | Sus páginas se miran cada 12 horas y no en cada corrida; si fallan, sigue el libro anterior y la falla se dice en cada corrida | `test_sus_paginas_se_miran_cada_12_horas` |
 | R8 | Este registro. Sin revisar por DOM, DSV, QRE ni ARC | Sin prueba: es un informe |
 
 ## Decision red team

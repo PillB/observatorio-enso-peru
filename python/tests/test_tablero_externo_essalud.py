@@ -145,13 +145,31 @@ def test_el_libro_se_baja_una_vez_y_si_falla_el_nuevo_sigue_el_anterior():
     estado: dict = {}
     lee(estado=estado)
     sin_libro = {"essalud-camas.xlsx": b"no es un libro"}
-    ids, lectura, pedidos = lee(sin_libro, estado=estado)
+    ids, lectura, pedidos = lee(sin_libro, "2027-01-02T05:00:00Z", estado)
     assert ids["essalud-camas-ocupadas:PE"]["denominador"] == 9156 and lectura.avisos == [] and "essalud-camas.xlsx" not in pedidos
     otra = RESPUESTAS["essalud-2026.html"].replace(b"preliminar-noviembre", b"preliminar-diciembre")
-    ids, lectura, _ = lee({**sin_libro, "essalud-2026.html": otra}, estado=estado)
+    ids, lectura, _ = lee({**sin_libro, "essalud-2026.html": otra}, "2027-01-03T05:00:00Z", estado)
     assert ids["essalud-camas-ocupadas:PE"]["denominador"] == 9156 and lectura.avisos[0][0] == "tablero-fuente-caida"
     with pytest.raises(FuenteCaida, match="no se pudo leer"):
         lee(sin_libro)
+
+
+def test_sus_paginas_se_miran_cada_12_horas():
+    estado: dict = {}
+    lee(ahora="2026-12-24T15:00:00Z", estado=estado)
+    ids, _, pedidos = lee(ahora="2026-12-25T02:59:00Z", estado=estado)
+    assert pedidos == [] and ids["essalud-camas-ocupadas:PE"]["valor"] == 8017
+    assert lee(ahora="2026-12-25T03:00:00Z", estado=estado)[2] == ["essalud-lista.html", "essalud-2026.html"]
+
+
+def test_una_falla_se_dice_en_cada_corrida_y_no_se_vuelve_a_pedir_hasta_las_12_horas():
+    estado: dict = {}
+    lee(ahora="2026-12-24T15:00:00Z", estado=estado)
+    caida = {"essalud-lista.html": b""}
+    for hora, pide in (("03:00", ["essalud-lista.html"]), ("03:15", [])):
+        ids, lectura, pedidos = lee(caida, f"2026-12-25T{hora}:00Z", estado)
+        assert pedidos == pide and [a[0] for a in lectura.avisos] == ["tablero-fuente-caida"] and ids["essalud-camas-ocupadas:PE"]["valor"] == 8017
+    assert lee(ahora="2026-12-25T15:00:00Z", estado=estado)[1].avisos == []
 
 
 def test_en_enero_la_pagina_del_anio_nuevo_puede_no_tener_libro():
