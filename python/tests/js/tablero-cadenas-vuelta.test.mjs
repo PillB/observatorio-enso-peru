@@ -27,9 +27,9 @@ test('cada vara mide sus meses con la misma regla, dice desde cuándo se cuentan
 });
 
 test('lo que volvió dos veces, una pronto y otra tarde, va seguido, cada vez con su año; lo demás queda en su orden', () => {
-  const l = [renglon('x', 'La pesca', 'volvio', 12, { evento: '2023' }), renglon('y', 'La fruta', 'volvio', 12), renglon('z', 'La miel', 'volvio', 12), renglon('w', 'La pesca', 'volvio', 48, { evento: '2014 a 2017' }), renglon('v', 'La pesca', 'sigue', 12), renglon('u', 'La sal', 'sigue', 12), renglon('t', 'La cal', 'no-vuelve')];
-  assert.equal(hace(l).l.map((r) => r.id).join(''), 'yzxwuvt'); assert.deepEqual(varas(ver({ l })).slice(2, 4).map(([que, ancho]) => [que, ancho]), [['La pesca', 20], ['La pesca', 80]]);
-  assert.match(ver({ l }), /La pesca<\/h4><small>2023<[\s\S]*La pesca<\/h4><small>2014 a 2017</);
+  const l = [renglon('x', 'La pesca, casi toda para harina', 'volvio', 12, { evento: '2023' }), renglon('y', 'La fruta', 'volvio', 12), renglon('z', 'La miel', 'volvio', 12), renglon('w', 'La pesca para harina', 'volvio', 48, { evento: '2014 a 2017' }), renglon('v', 'La pesca', 'sigue', 12), renglon('u', 'La sal', 'sigue', 12), renglon('t', 'La cal', 'no-vuelve')];
+  assert.equal(hace(l).l.map((r) => r.id).join(''), 'yzxwuvt'); assert.deepEqual(varas(ver({ l })).slice(2, 4).map(([que, ancho]) => [que, ancho]), [['La pesca, casi toda para harina', 20], ['La pesca para harina', 80]]);
+  assert.match(ver({ l }), /La pesca, casi toda para harina<\/h4><small>2023<[\s\S]*La pesca para harina<\/h4><small>2014 a 2017</);
 });
 
 test('en un teléfono, y para quien escucha, lo que dice la vara va en palabras', () => {

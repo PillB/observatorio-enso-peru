@@ -53,7 +53,6 @@ const suContraste = ({ ultimo: { valor, sinElNino: t }, esperado: e, partes }) =
 /** Lo último medido trae su propia unidad: no va en la misma escala que lo que se espera. */
 function loUltimo(c, hoy, donde) {
   const u = c.ultimo;
-  if (!u) return;
   exige(num(u.valor) && escrito(u.unidad, u.que, u.quien) && MES.test(u.mes) && u.mes < hoy.slice(0, 7) && enlaceWeb(u.url), 'K25', `${donde}: lo último medido no dice cuánto, de qué mes o quién lo mide`);
   exige(esFecha(u.vence) && hoy <= u.vence, 'K25', `${donde}: lo último medido ya venció`);
   exige(u.sinElNino === undefined || suContraste(c), 'K25', `${donde}: dice que crece menos, y no crece o esa cifra no es la que se espera`);
@@ -68,7 +67,7 @@ function caja(c, hoy) {
   exige(c.fuentes?.length > 0 && c.fuentes.every((f) => escrito(f.quien) && enlaceWeb(f.url)), 'K25', `${donde} no dice de dónde salen las cifras de su frase`);
   exige((c.vuelve ?? []).every((v) => conFuente(v) && escrito(v.dice) && MES.test(v.desde)), 'K25', `${donde} dice cuándo se recupera y no quién lo dijo`);
   exige((c.partes ?? []).every((p) => suma(p) && suTotal(c)(p)), 'K25', `${donde}: sus partes no suman el total de ese año`);
-  loUltimo(c, hoy, donde);
+  if (c.ultimo) loUltimo(c, hoy, donde);
   if (c.esperado) loEsperado(c, hoy, donde);
   else exige(sinSobras(c), 'K25', `${donde} ya no dice cuánto se espera, y le quedó algo de 2027`);
 }
