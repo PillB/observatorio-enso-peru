@@ -28,10 +28,8 @@ from typing import Optional
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from enso.fetch import ssl_context  # noqa: E402  (los intermedios que algunos servidores no envían)
+from enso.fetch import UA, ssl_context  # noqa: E402  (los intermedios que algunos servidores no envían)
 from enso.reach import Robots, get_checked  # noqa: E402
-
-UA = "Observatorio-ENSO-Peru/4.0 (fixture-capture; +https://github.com/PillB/observatorio-enso-peru)"
 
 #: Fuentes actuales. Clave = nombre de archivo estable.
 CURRENT = {
@@ -184,7 +182,7 @@ def capture_current(client: httpx.Client, out: Path, index: list, robots: Option
     """Respuesta actual de cada fuente, si el robots.txt de su servidor (y el de cada redirección) lo permite.
 
     Las copias históricas no pasan por aquí: las sirve el Internet Archive."""
-    robots = robots or Robots(client, agent="Observatorio-ENSO-Peru")
+    robots = robots or Robots(client)
     for name, url in _with_news().items():
         allowed = robots.allowed(url)
         if allowed:
@@ -209,7 +207,7 @@ def _archive(client: httpx.Client, url: str, robots: Robots) -> dict:
 
 def capture_history(client: httpx.Client, out: Path, index: list, per_source: int,
                     robots: Optional[Robots] = None) -> None:
-    robots = robots or Robots(client, agent="Observatorio-ENSO-Peru")
+    robots = robots or Robots(client)
     hist = out / "history"
     hist.mkdir(exist_ok=True)
     for entry in HISTORY:
@@ -253,7 +251,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     index: list = []
     with httpx.Client(timeout=45.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
-        robots = Robots(client, agent="Observatorio-ENSO-Peru")
+        robots = Robots(client)
         capture_current(client, out, index, robots)
         if args.history:
             capture_history(client, out, index, args.per_source, robots)

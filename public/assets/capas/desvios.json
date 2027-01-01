@@ -29,17 +29,7 @@
   "25": "2026-12-31"
  },
  "faltan": {
-  "02": "El mapa de Sutran tiene además un grupo de rutas llamado «Áncash», que no se pudo leer.",
-  "06": "El mapa de Sutran tiene además un grupo de rutas llamado «Cajamarca», que no se pudo leer.",
-  "09": "El mapa de Sutran tiene además un grupo de rutas llamado «Huancavelica», que no se pudo leer.",
-  "10": "El mapa de Sutran tiene además un grupo de rutas llamado «Huánuco», que no se pudo leer.",
-  "12": "El mapa de Sutran tiene además un grupo de rutas llamado «Dv. Las Vegas - Tarma - La Merced - Satipo», que no se pudo leer.",
-  "13": "El mapa de Sutran tiene además un grupo de rutas llamado «La Libertad», que no se pudo leer.",
-  "14": "El mapa de Sutran tiene además un grupo de rutas llamado «Lambayeque (Puente Reque)», que no se pudo leer.",
-  "15": "La ATU anunció 21 puntos para los buses; sus mapas muestran 20, y aquí están los 20.",
-  "20": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer.",
-  "22": "El mapa de Sutran tiene además un grupo de rutas llamado «San Martín», que no se pudo leer.",
-  "24": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer."
+  "15": "La ATU anunció 21 puntos para los buses; sus mapas muestran 20, y aquí están los 20."
  },
  "rutas": [
   {
@@ -1204,7 +1194,7 @@
      ]
     }
    ],
-   "vehiculos": "Livianos y pesados de hasta 3 ejes. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "vehiculos": "Livianos y pesados de hasta 3 ejes, según la regla de Semana Santa de 2026",
    "emisor": "MTC",
    "fecha": "2026-12-25",
    "fuentes": [
@@ -1240,7 +1230,7 @@
      ]
     }
    ],
-   "vehiculos": "Solo livianos. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "vehiculos": "Solo livianos, según la regla de Semana Santa de 2026",
    "emisor": "MTC",
    "fecha": "2026-12-25",
    "fuentes": [
@@ -1279,7 +1269,7 @@
      ]
     }
    ],
-   "vehiculos": "Livianos y pesados de hasta 3 ejes, menos los buses de dos pisos. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "vehiculos": "Livianos y pesados de hasta 3 ejes, menos los buses de dos pisos, según la regla de Semana Santa de 2026",
    "emisor": "MTC",
    "fecha": "2026-12-25",
    "fuentes": [
@@ -1313,7 +1303,7 @@
      ]
     }
    ],
-   "vehiculos": "Livianos y pesados de hasta 3 ejes. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "vehiculos": "Livianos y pesados de hasta 3 ejes, según la regla de Semana Santa de 2026",
    "emisor": "MTC",
    "fecha": "2026-12-25",
    "fuentes": [
@@ -1349,16 +1339,19 @@
      ]
     }
    ],
-   "vehiculos": "Livianos y pesados de hasta 2 ejes. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "vehiculos": "Livianos y pesados de hasta 2 ejes, según la regla de Semana Santa de 2026",
    "emisor": "MTC",
    "fecha": "2026-12-25",
    "fuentes": [
     "rpp-1225",
     "rpp-1227",
     "larepublica-1225",
-    "elperuano-0326"
+    "elperuano-0326",
+    "infobae-1230_l",
+    "provias-emergencias"
    ],
-   "nota": "La vía Los Libertadores entra en emergencia vial por 180 días desde el 31 de diciembre. No se anunció un cierre."
+   "aviso": "Vía en emergencia, con un paso restringido",
+   "ojo": "Esta ruta usa la vía Los Libertadores (PE-28A) hasta Rumichaca. Está en emergencia vial desde el 31 de diciembre, por 180 días: hay baches profundos, erosión y hundimientos entre el km 143 y el 264. El 30 de diciembre, Provías Nacional tenía el paso restringido en el km 170+200, por la erosión de una alcantarilla. Pregunte cómo está la vía antes de ir."
   },
   {
    "id": "pun-01",
@@ -2435,6 +2428,16 @@
    "medio": "Gestión",
    "fecha": "2026-12-31",
    "url": "https://gestion.pe/peru/carretera-costanera-en-tacna-instalan-ruta-provisional-y-preven-colocar-puente-en-45-dias-noticia/"
+  },
+  "infobae-1230_l": {
+   "medio": "Infobae",
+   "fecha": "2026-12-30",
+   "url": "https://www.infobae.com/peru/2026/12/30/via-los-libertadores-gobierno-declara-en-emergencia-121-km-de-la-ruta-que-une-ica-huancavelica-y-ayacucho/"
+  },
+  "provias-emergencias": {
+   "medio": "Provías Nacional, emergencias viales",
+   "fecha": "2026-12-30",
+   "url": "https://wsgcv.proviasnac.gob.pe/emergenciavial"
   }
  }
 }

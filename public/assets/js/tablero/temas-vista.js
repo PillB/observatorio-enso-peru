@@ -200,7 +200,7 @@ function juntaPrecios(l) {
   const precios = l.filter((x) => DE_PRECIO.test(x)), otros = l.filter((x) => !DE_PRECIO.test(x));
   return precios.length ? [`${precios.length > 1 ? 'precios' : 'precio'} de ${enLista(precios.map((x) => DE_PRECIO.exec(x)[1]))}`, ...otros] : l;
 }
-const enRojo = (l) => juntaPrecios(l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
+const enRojo = (l) => juntaPrecios(l.filter((x) => x.semaforo).map((x) => [x.semaforo.provisional ? `${deLejos(x)} (corte provisional)` : x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
   .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`)));
 /** En la sala, los rojos que no se ven: los de un número a la vista que solo va en rojo en algunos departamentos, y cuántos hay sin número. */
 function rojosDeSala({ numeros, despues }) {

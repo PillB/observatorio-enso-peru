@@ -42,6 +42,7 @@ from .feeds import BEYOND_RECORD, STEP_BEYOND, ZERO_FILL, FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
 from . import catalogo
+from . import causas
 from . import correcciones
 from . import n8n_flujos
 from . import partes
@@ -654,7 +655,7 @@ def acquire(src: Source, fetcher, fixtures: Optional[Path], previous: PreviousPu
         acq.error = str(exc)
         acq.attempts = exc.attempts
         log.add("error" if src.critical else "warning", src.id, "fetch", "unreachable",
-                f"{exc}. Intentos: {json.dumps(exc.attempts, ensure_ascii=False)[:1600]}")
+                f"{exc}. {causas.en_la_corrida(exc.attempts)} Intentos: {json.dumps(exc.attempts, ensure_ascii=False)[:1600]}")
     except FormatChanged as exc:
         acq.error = str(exc)
         log.add("error", src.id, "parse", "format-changed",

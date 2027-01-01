@@ -12,6 +12,7 @@ on:
       - 'n8n/**'
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
+      - 'python/enso/nombre.py'
       - 'python/enso/boletin.py'
       # n8n/test/cortes-agua.test.mjs compara el flujo con estos dos lectores.
       - 'python/enso/tablero/ext_sunass.py'

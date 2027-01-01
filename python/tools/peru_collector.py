@@ -19,8 +19,9 @@ permiso «Contents: read and write» solo sobre este repositorio, en la
 variable ``GITHUB_TOKEN``.
 
 Cada respuesta pasa por el mismo clasificador que usan Actions y n8n
-(``enso.reach.classify``): una página de verificación antirobots o un
-formato distinto del que espera el registro (``expect``) no se guarda. Si
+(``enso.reach.classify``): una página de verificación antirobots, un
+formato distinto del que espera el registro (``expect``) o un mensaje de error
+que llega con HTTP 200 (``enso.error_con_200``) no se guarda. Si
 una URL falla esta noche, se conserva su última copia buena de las 72 horas
 anteriores, marcada ``carried`` (como hace n8n). Las URL del registro que
 nadie midió desde el Perú se miden (sin guardarlas) para que el registro
@@ -53,7 +54,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from enso import senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
+from enso import causas, error_con_200, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -104,7 +105,9 @@ REGISTRY_OLD_DAYS = 14
 #: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
 #: 5: las muertes por mes y departamento, contadas en este equipo sobre el archivo del SINADEF (``sinadef_totals``).
 #: 6: lo mismo, pero leyendo de verdad ese archivo: un kit 5 lo baja entero y no lo sabe leer (``zip_corrido._peso``).
-COLLECTOR_CONTRACT = 6
+#: 7: un mensaje de error que llega con HTTP 200 (ArcGIS, GeoServer) ya no se guarda como dato ni tapa la copia buena
+#: (``enso.error_con_200``). La actualización diaria no lo exige: sus lectores ya descartan ese mensaje.
+COLLECTOR_CONTRACT = 7
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene. El COEN publica unas 40 al día (20 a 24-12-2026).
@@ -380,15 +383,28 @@ def url_info(registry: dict) -> dict[str, dict]:
     return out
 
 
+def candidatas(registry: dict) -> dict[str, str]:
+    """URL → formato de las que no están en el registro y se miden igual (``enso.candidatas``): rechazaron un pedido y hay que ver si
+    responden en el Perú."""
+    return {c["url"]: str(c.get("expect") or "") for c in registry.get("candidatas") or []
+            if isinstance(c, dict) and isinstance(c.get("url"), str)}
+
+
+def _estados(registry: dict) -> list[dict]:
+    """Lo que se sabe de cada URL: primero las candidatas, sin medir todavía, y después cada fuente del registro."""
+    fuentes = [url_states(src) for src in registry.get("sources") or [] if isinstance(src, dict)]
+    return [dict.fromkeys(candidatas(registry), {"status": "unknown"}), *fuentes]
+
+
 def probe_targets(registry: dict, skip: set[str]) -> list[str]:
     """URL del registro sin medición útil desde el Perú (estado ``unknown``,
-    ``suspected-geoblock`` o ``down``) que esta corrida no pidió: se miden sin
+    ``suspected-geoblock`` o ``down``), y antes las candidatas, que esta corrida no pidió: se miden sin
     guardarlas, para que el registro sepa si están geobloqueadas (y las recolecte
     este equipo) o caídas. Hasta ``MAX_PROBES`` y ``MAX_PROBES_PER_HOST`` por servidor."""
     out: list[str] = []
     per_host: Counter = Counter()
-    for src in registry.get("sources") or []:
-        for u, st in url_states(src).items() if isinstance(src, dict) else ():
+    for estados in _estados(registry):
+        for u, st in estados.items():
             if st.get("status") not in PROBE_STATUSES or not u.startswith(("https://", "http://")) \
                     or "{" in u or u in skip:
                 continue
@@ -793,7 +809,7 @@ def feature_counts(body: bytes) -> dict:
     """Una capa de un servidor GIS (GeoJSON de WFS o de ArcGIS): cuántos elementos trae y cuántos dice tener.
     Vacía puede ser normal (ningún aviso); con menos de los que tiene, quedó cortada por el límite del pedido."""
     try:
-        data = json.loads(body.decode("utf-8-sig"))
+        data = error_con_200.lee_json(body)
     except ValueError:
         return {}
     if not isinstance(data, dict) or data.get("type") != "FeatureCollection" or not isinstance(data.get("features"), list):
@@ -953,7 +969,7 @@ def imarpe_repository(client: httpx.Client | Session, fetched: dict[str, dict], 
         if r.get("class") != "ok" or not r.get("body"):
             return []
         try:
-            return parser(json.loads(r["body"].decode("utf-8-sig")))
+            return parser(error_con_200.lee_json(r["body"]))
         except (ValueError, KeyError, TypeError, AttributeError):
             log(f"AVISO {r['url']}: el JSON no tiene la forma de DSpace (revisar enso/feeds/imarpe_repo.py)")
             return []
@@ -1050,7 +1066,7 @@ def probe_registry(registry: dict, skip: set[str], session: Session) -> dict[str
         return {}
     try:
         from tools.probe_sources import probe
-        got = probe(targets, "peru-server", timeout=20.0)
+        got = probe(targets, "peru-server", timeout=20.0, tambien=candidatas(registry))
     except Exception as exc:  # una medición fallida no detiene la recolección
         log(f"AVISO no se pudieron medir las URL del registro: {type(exc).__name__}: {exc}"[:300])
         return {}
@@ -1189,6 +1205,11 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
     return index
 
 
+def causa(e: dict) -> str:
+    """Por qué no sirvió un pedido hecho aquí, de la lista de ``enso.causas``. Desde un solo lugar, un rechazo queda sin diagnóstico."""
+    return causas.diagnostica(str(e.get("url") or ""), None, causas.de_intento(e))
+
+
 def heartbeat(idx: dict, result: str) -> dict:
     """Latido de una corrida. Se sube siempre que GitHub responde, aunque
     ninguna fuente lo haga: así el sitio distingue «el recolector no corre»
@@ -1203,7 +1224,7 @@ def heartbeat(idx: dict, result: str) -> dict:
         "result": result,
         "reachable": f"{ok}/{len(entries)}",
         "summary": idx.get("summary") or {},
-        "failures": [{k: e[k] for k in ("url", "status", "class", "error") if e.get(k) is not None}
+        "failures": [{**{k: e[k] for k in ("url", "status", "class", "error") if e.get(k) is not None}, "causa": causa(e)}
                      for e in entries if not usable(e) and not e.get("carried")][:40],
         "collector": idx.get("collector") or {},
         "registry": idx.get("registry") or {},
@@ -1229,6 +1250,18 @@ def _hours_since(iso: object, now: datetime) -> float | None:
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
     return (now - when).total_seconds() / 3600
+
+
+def _copia_buena(previous: Path, p: dict) -> bytes | None:
+    """Lo guardado en la rama para la entrada ``p``, o ``None`` si falta, no coincide con su huella o es un mensaje de
+    error: un equipo sin actualizar pudo guardarlo anoche como si fuera la copia buena."""
+    try:
+        body = (previous / p["file"]).read_bytes()
+    except OSError:
+        return None
+    if hashlib.sha256(body).hexdigest() != p["sha256"] or any(error_con_200.lee(body, str(p.get("detected") or ""))):
+        return None
+    return body
 
 
 def carry_forward(snapshot: Path, previous: Path, now: datetime | None = None) -> int:
@@ -1274,11 +1307,8 @@ def carry_forward(snapshot: Path, previous: Path, now: datetime | None = None) -
         age = _hours_since(p.get("fetched_at"), now)
         if age is None or age > CARRY_HOURS:
             continue
-        try:
-            body = (previous / p["file"]).read_bytes()
-        except OSError:
-            continue
-        if hashlib.sha256(body).hexdigest() != p["sha256"]:
+        body = _copia_buena(previous, p)
+        if body is None:
             continue
         dest = snapshot / p["file"]
         dest.parent.mkdir(parents=True, exist_ok=True)
