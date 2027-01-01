@@ -201,7 +201,7 @@ def test_un_numero_elegido_y_los_desvios_no_se_mezclan(con_rutas):
 
 @pytest.mark.browser
 @pytest.mark.parametrize("depto", [None, "15", "20"])
-@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "browser"), (1366, 600, "browser"), (1366, 768, "browser_letras_anchas"), (1920, 1080, "browser")])
+@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "browser"), (1366, 600, "browser"), (1366, 768, "browser_letras_anchas"), (1366, 600, "browser_letras_anchas"), (1920, 1080, "browser")])
 def test_con_la_lista_publicada_nada_se_sale_ni_se_encima(con_rutas, request, depto, ancho, alto, letra):
     page = con_rutas(REALES, depto, nav=request.getfixturevalue(letra), ancho=ancho, alto=alto)
     assert page.evaluate(ENCIMADOS) == [] and _se_salen(page, ancho, False) == []
@@ -421,7 +421,7 @@ def test_la_cruz_con_punto_cae_ahi_y_la_que_no_lo_tiene_lleva_un_aro(con_rutas, 
     p = json.loads((RAIZ / "public/assets/peru-map.json").read_text(encoding="utf-8"))["lonLat"]
     donde = con.locator(".tb-toca").evaluate("e => [e.getAttribute('cx'), e.getAttribute('cy')].map(Number)")
     assert donde == pytest.approx([(-73.1176 - p["lon0"]) * p["cos"] * p["k"], (p["lat1"] + 16.4364) * p["k"]], abs=0.01)
-    assert "Con un aro, en el centro de su distrito" in page.locator(".tb-pie-rutas").inner_text()
+    assert "con aro, lugar aproximado" in page.locator(".tb-pie-rutas").inner_text()
     con.locator(".tb-aspa").click()
     filas = page.locator(f"{DIALOGO} tbody tr", has_text="Ocoña").all_inner_texts()
     assert sorted("Sin punto exacto" in f for f in filas) == [False, True], "ese distrito tiene los dos: uno con punto y otro sin él"

@@ -62,7 +62,7 @@ export function listaDesvios({ desvios: d }, ahora) {
 /** Debajo del mapa: qué es cada marca y qué no dice. */
 export function pieDesvios({ desvios: d, capa }) {
   if (!d) return '';
-  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Carretera de una ruta alterna; a rayas, es un plan o falta confirmarla hoy.` : ''} No indican que hoy haya un cierre.${d.verCierres && d.cierres.length ? html` <i class="tb-m-cruz">✕</i>Vía cerrada o con límite, en el punto que da el MTC. Con un aro, en el centro de su distrito: su punto exacto no se conoce.` : ''}</p>`;
+  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar aproximado del cierre; las rutas de paso están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Ruta alterna; a rayas, es un plan o falta confirmarla hoy.` : ''} No indican que hoy haya un cierre.${d.verCierres && d.cierres.length ? html` <i class="tb-m-cruz">✕</i>Vía cerrada o con límite${d.cierres.every((c) => c.punto) ? '' : '; con aro, lugar aproximado'}.` : ''}</p>`;
 }
 
 const rombo = ([x, y], r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;

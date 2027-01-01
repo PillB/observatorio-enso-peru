@@ -43,6 +43,7 @@ Pedido del propietario: planes de cada departamento y provincia. La primera bús
 8. En el mapa del país varias cruces siguen juntas. Trade-off T1001.
 9. Un corte que toca dos distritos deja a uno sin su ruta. Fixed: `rodea` (`tablero-desvios-cortes.test.mjs`).
 10. Una nota local de una provincia sin vías afectadas no apareció en la búsqueda por grupos. Gap: la guía lo dice y la página pide preguntar antes de viajar.
+11. El texto del aro suma dos líneas bajo el mapa y, con letra ancha y 600 px de alto, la página se corre. Lo encontró la CI. Fixed: el texto es más corto (`test_con_la_lista_publicada_nada_se_sale_ni_se_encima`, ahora también con letra ancha a 600 px).
 
 ## Compensaciones
 
