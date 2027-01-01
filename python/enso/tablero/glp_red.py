@@ -19,7 +19,7 @@ import httpx
 from ..fetch import ssl_context
 from ..nombre import UA
 from ..red_publica import only_public
-from .glp_cuenta import Lector, lee
+from .glp_cuenta import ArchivoVacio, Lector, lee
 
 CARPETA = "https://www.osinergmin.gob.pe/seccion/centro_documental/hidrocarburos/SCOP/SCOP-DOCS/Reporte-Diario/"
 ARCHIVO = CARPETA + "GLP-Registro-precios-PIC-PE-V.csv"
@@ -58,7 +58,7 @@ def _que_contesto(r: httpx.Response) -> str:
 class _Pedidor:
     def __init__(self, cliente: httpx.Client, espera: Callable[[float], None], reloj: Callable[[], float], plazo: float):
         self.cliente, self.espera, self.reloj = cliente, espera, reloj
-        self.hasta, self.bytes, self.pedidos = reloj() + plazo, 0, 0
+        self.hasta, self.bytes, self.pedidos, self.contesto = reloj() + plazo, 0, 0, ""
 
     @contextmanager
     def pide(self, direccion: str, **cabeceras: str) -> Iterator[httpx.Response]:
@@ -67,8 +67,9 @@ class _Pedidor:
         self.pedidos += 1
         try:
             with self.cliente.stream("GET", direccion, headers={k.replace("_", "-"): v for k, v in cabeceras.items()}) as r:
+                self.contesto = _que_contesto(r)
                 if r.status_code in NEGATIVAS:
-                    raise NoLlego("negado", _que_contesto(r))
+                    raise NoLlego("negado", self.contesto)
                 yield r
         except httpx.HTTPError as e:  # también si cerró antes de mandar todo: lo leído se tira y vale lo de ayer, con su fecha
             raise NoLlego("red", f"{type(e).__name__} a los {self.bytes} bytes") from None
@@ -113,6 +114,14 @@ def _final(p: _Pedidor, direccion: str, cabeza: bytes, total: int) -> Lector | N
 
 
 def _archivo(p: _Pedidor, direccion: str, marca: dict) -> Lectura:
+    """Un 200 sin nada adentro es una lectura que no llegó, no una lista sin grifos: pasó el 1 de enero de 2027."""
+    try:
+        return _pide_la_lista(p, direccion, marca)
+    except ArchivoVacio:
+        raise NoLlego("red", f"contestó sin contenido: {p.contesto}") from None
+
+
+def _pide_la_lista(p: _Pedidor, direccion: str, marca: dict) -> Lectura:
     antes = {k: v for k, v in (("If_None_Match", marca.get("etag")), ("If_Modified_Since", marca.get("modificado"))) if v}
     with p.pide(direccion, Range=f"bytes=0-{PRIMERO - 1}", Accept_Encoding="gzip", **antes) as r:
         es = {"archivo": direccion, "etag": r.headers.get("etag"), "modificado": r.headers.get("last-modified")}

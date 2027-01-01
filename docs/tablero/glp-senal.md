@@ -77,8 +77,10 @@ son grifos por provincia y día. Con ellas la señal sale desde el primer día.
 
 ## Año nuevo
 
-La lista puede empezar de nuevo el 1 de enero, con el mismo nombre o con otro. Sin 28 días atrás no hay con qué comparar:
+La lista empieza de nuevo el 1 de enero y la del año anterior no queda en línea. En 2027, la dirección de siempre pasó a dar un archivo vacío a las
+7:25 de la mañana de ese día. Sin 28 días atrás no hay con qué comparar:
 
+* Mientras venga vacía, vale lo último que se leyó, con su fecha.
 * Mientras lo último que se juzgó tenga cuatro días o menos, se muestra eso, con su fecha.
 * Después dice «Aún faltan datos de GLP vehicular» y desde qué día sale la señal: el 29 de enero. **Nunca** «Ninguna provincia revisada se aparta…».
 * Si la lista del año nuevo tiene otro nombre, el programa lo busca en la página de OSINERGMIN, en el mismo servidor.
@@ -103,6 +105,8 @@ python -m enso.tablero.glp leer --doc senal.json --archivo GLP-2026.csv --archiv
 | No llegó el documento, o no se entiende | «No llegó la última lectura» | — |
 
 Una falla de la red o una negativa no la esconde: queda lo anterior, con su fecha, y se dice que la última lectura falló.
+Lo mismo si el servidor contesta «bien» pero sin nada adentro, como el 1 de enero de 2027: es una lectura que no llegó, no una lista sin
+grifos. No se insiste esa noche; se pide otra vez en la siguiente.
 
 ## Apagarla
 

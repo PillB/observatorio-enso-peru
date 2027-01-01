@@ -20,7 +20,7 @@ const OCULTO = {
   pocos: 'la lista de OSINERGMIN trae muchos menos grifos que lo habitual',
   pais: 'en todo el país muchos grifos no registraron precio y no hay con qué comparar',
 };
-const FALLO = { negado: 'OSINERGMIN no dejó leer la lista', mudado: 'la lista de OSINERGMIN no está donde siempre', red: 'OSINERGMIN no respondió' };
+const FALLO = { negado: 'OSINERGMIN no dejó leer la lista', mudado: 'la lista de OSINERGMIN no está donde siempre', red: 'OSINERGMIN no entregó la lista' };
 
 const nombre = (ubigeo) => PROVINCIA[ubigeo] ?? `Provincia ${ubigeo}`;
 /** «Arequipa e Ica», «Lima, Pisco y Tacna». */
