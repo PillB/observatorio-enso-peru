@@ -729,6 +729,23 @@ test('en lugar de lo que falta: más barato y no alcanza, las dos cosas o ningun
   falla('K12', pon(sale({ frases: frases({ olluco: 'Cifra provisional del olluco.' }) })), 'habla del trabajo');
 });
 
+test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
+  const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
+  // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
+  const suya = { hecha: '2026-12-21' }, caso = (x) => (d) => { d.menosLlega = { ...structuredClone(firmado), ...suya, ...x }; }, rechaza = (palabra, ...malos) => malos.forEach((x) => falla('K18', caso(x), palabra));
+  assert.doesNotThrow(con(caso({})));
+  assert.doesNotThrow(con((d) => { delete d.menosLlega; }));
+  rechaza('solo va junto', { evidencia: 'efecto' }, { firma: '' }, { fuente: undefined }, { fuente: { institucion: 'MIDAGRI' } }, { fuente: { url: 'https://ejemplo.pe' } });
+  rechaza('vuelve a contar', { hecha: firmado.hecha }, { hecha: '2025-11-15', hasta: '2025-11-02' }, { desde: '2025-12-29' }, { hasta: '2026-12-22' }, { desde: undefined });
+  assert.doesNotThrow(con(caso({ hecha: '2025-11-16', hasta: '2025-11-02' }))); // 400 días justos
+  const frase = (a, b) => ({ frase: firmado.frase.replace(a, b) });
+  rechaza('una sola de sus dos frases', { vuelve: undefined }, { vuelve: {} }, { frase: undefined }, frase('suele estar', 'está'), frase('el precio', 'el precio de la papa'), frase('suele estar 3 % o más por encima', 'suele estar 3 % o más por encima por eso'), { vuelve: { frase: 'Después el precio baja solo.' } });
+  rechaza('no son los medidos', frase('3 %', '4 %'), frase('3 %', '0 %'), frase('10 %', '12 %'), frase('otras 25', 'otras 18'), frase('otras 25', '25'), { menos: 20 }, { verduras: 18 }, { sube: { valor: 4.6, rango: [2.9, 6] } }, { sube: { valor: 7, rango: [3.2, 6] } }, { sube: undefined }, frase('.', ', en 9 de 10 casos.'));
+  const [a, b, c, d4] = firmado.semanas, queda = (valor, ...rango) => ({ semanas: [a, b, c, { valor, rango }] });
+  rechaza('todavía se nota', { semanas: undefined }, { semanas: [a, b, d4] }, { semanas: [a, b, { valor: 1.1 }, d4] }, queda(0.1, 0.05, 0.6), queda(0.1, -0.5, 1.6), { semanas: [{ valor: 3.2, rango: [-0.1, 4.2] }, b, c, d4] }, { semanas: [{ valor: 5, rango: [2.3, 4.2] }, b, c, d4] });
+  falla('K12', caso({ vuelve: { frase: 'Cifra provisional: a las cuatro semanas ya no se nota.' } }), 'habla del trabajo');
+});
+
 const PIURA = { departamento: '20', nombre: 'Piura', modelo: 'arboles+propio', clase: 'modelo', desde: '2026-12-21', hasta: '2027-01-17', vale: '2026-12-29', cambio: { p05: -3, p10: -2.1, p25: 0, p50: 2, p75: 5, p90: 8.9, p95: 11 },
   acierto: { origenes: 150, cobertura80: 79.5, anchoMayor: 40, mejora: 9.9, li95: 5.8, contra: 'ultimo+propio' }, publicable: true, firma: 'otro programa' };
 test('lo básico de un departamento: cuatro semanas desde un lunes, con su examen, y nunca una probabilidad de pasar un corte', () => {

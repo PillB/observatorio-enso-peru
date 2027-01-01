@@ -279,7 +279,7 @@ def test_antes_de_abrir_los_precios_van_corridos_medio_ano_o_mas_y_no_sale_ningu
 
 
 def _firmado():
-    return json.loads((Path(s.__file__).parents[1] / "data" / "cadenas" / "menos-llega.json").read_text(encoding="utf-8"))
+    return json.loads((Path(s.__file__).parents[1] / "data" / "cadenas" / "partes" / "menos-llega.json").read_text(encoding="utf-8"))["menosLlega"]
 
 
 def test_lo_firmado_dice_lo_que_se_midio():
@@ -293,7 +293,7 @@ def test_lo_firmado_dice_lo_que_se_midio():
 
 def test_ya_no_se_nota_pide_que_lo_que_queda_incluya_el_cero_y_sea_poco():
     f = _firmado()
-    abajo, arriba = f["vuelve"]["queda"]["rango"]
+    abajo, arriba = f["semanas"][-1]["rango"]
     assert abajo < 0 < arriba < f["sube"]["rango"][0] / 2
 
 

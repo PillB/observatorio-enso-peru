@@ -158,7 +158,7 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 * **En 2017 el limón ya venía bajo antes de la lluvia:** 23 % menos en diciembre de 2016 y 25 % en enero, contra los años de al lado. La cuenta no cambia, porque compara agosto y setiembre con mayo a julio del mismo año. Pero no todo lo que faltó en 2017 se lo llevó la lluvia.
 * **¿Lluvia o calor? Apunta a la lluvia, y no alcanza a probarlo.** Con las dos puestas a la vez, de 2007 a 2023, la caída va con la lluvia (0,36; la regla pedía 0,4) y nada con el calor (0,02). Los tres años calientes y secos, 1997, 2014 y 2015, dieron más limón que los de al lado. Lo midió Cultivos. Sigue siendo una asociación.
 * **La apuesta, escrita el 1 de enero de 2027.** Si de enero a abril de 2027 caen 400 mm o más en Sullana (satélite IMERG), en agosto y setiembre llegará a Lima 20 % menos limón por día, o más, que de mayo a julio. La señal se sabe a mediados de mayo. Si llueve menos, no corre; si llueve y no cae, falló y se dice.
-* **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 1998 a 2025 esos dos meses no pasaron de 27. Si el limón falta antes, mayo a julio ya vendrá bajo
+* **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 2000 a 2025 esos dos meses no pasaron de 65. Si el limón falta antes, mayo a julio ya vendrá bajo
   y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a agosto, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón
   faltó antes de lo que dice la frase, **no cuenta como la quinta vez** y no va a la pantalla. Solo corre si se pasan los 400 mm. Quien valida la firmó con un cambio, antes de cualquier dato de 2027:
   setiembre y octubre quedaron fuera, porque esa falta ya la mira la primera. Así, de 2020 a 2026 no la habría cumplido ningún año, y en la cosecha del país, de 2009 a 2026, la cumplen 2017 y uno seco, 2009.
@@ -166,7 +166,10 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
   En otros diez años desde 2013 costó de 1,5 a 3,6» (limón sutil en bolsa, soles de noviembre de 2026; de 2015 y 2016 no hay precios). **Escrito el 1 de enero de 2027:** si caen los 400 mm, en agosto y setiembre de 2027 el kilo
   costará en promedio S/ 4 o más. Si no, falló y se dice. Lo encontró Datos y lo repitió Validación con su programa. No es una prueba nueva: la lluvia, la cosecha, lo que llega y el precio son los mismos pocos años vistos
   cuatro veces. Tampoco dice cuánto sube por milímetro. Las dos encuestas de precios, la de antes de 2019 y la de ahora, se apartan 37 % en limón; entre los dos grupos hay más que eso (3,56 y 5,06).
-* **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
+* **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 510, 654, 1 085 y 835 mm en los cuatro años, y 328 en el año seco que más tuvo.
+* **Toda la lluvia es de la versión rápida de la NASA, desde el 1 de enero de 2027.** Lo vio Cultivos: hasta setiembre de 2025 la historia venía de la definitiva (527, 574, 852 y 519 mm) y lo de después, de la rápida, que en los años de mucha
+  lluvia da más. Salen los mismos cuatro años y las mismas frases. Cambió una, que Validación volvió a firmar: decía «desde 1998, esos dos meses no habían pasado de 30 mm», y en la rápida fueron 65 en 2000, y antes de junio de ese año no hay nada. También 2001 y 2002 pasan los 400 mm, en las dos versiones, y la cosecha por mes empieza en 2007: por eso la frase dice «desde 2007». Ahora dice «Desde 2000, esos
+  dos meses no habían pasado de 70 mm». La raya de la apuesta no se mueve y se juzga con la rápida, que es la única que habrá en mayo.
 
 ### Las que quedan cerradas
 
@@ -280,11 +283,12 @@ Abierta una vez, el 1 de enero de 2027. Pasó todo. Quien valida la repitió con
 | El precio de otra verdura, al azar | de −0,4 a 0,4 en 20 vueltas |
 | **Enero a octubre de 2026** | **4,3.** Se escribió antes que caería entre 1,1 y 8,1 |
 
-**Las dos frases firmadas, y van juntas** ([`menos-llega.json`](../../../python/enso/data/cadenas/menos-llega.json)):
+**Las dos frases firmadas, y van juntas** ([`partes/menos-llega.json`](../../../python/enso/data/cadenas/partes/menos-llega.json)):
 
 * «En promedio de otras 25 verduras, cuando una semana llega a Lima 10 % menos, a la semana siguiente el precio al por mayor suele estar 3 % o más por encima del de antes de la falta.» «Otras» importa: al lado de la papa o el
   limón, sin esa palabra se leería como si fuera de ellos.
-* «Si después vuelve a llegar lo de siempre, a las cuatro semanas esa alza ya no se nota.» La falta vieja pesa 3,2, 2,3, 1,1 y 0,1 a una, dos, tres y cuatro semanas. Nunca sola, y nunca al lado del limón.
+* «Si después vuelve a llegar lo de siempre, a las cuatro semanas esa alza ya no se nota.» La falta vieja pesa 3,2, 2,3, 1,1 y 0,1 a una, dos, tres y cuatro semanas (con el otro programa, 3,1, 2,0, 0,9 y 0,0). Nunca sola, y nunca al lado del limón.
+  Es de una falta de una sola semana. Si sigue faltando 10 % o más, el precio sigue subiendo: 10,8, 14,6, 17,1 y 17,6 % en esas semanas, en la cuenta de quien valida. Por eso la línea que baja no se dibuja al lado de algo que todavía falta.
 
 **Dos cosas que no se dicen, porque 2026 cayó fuera de lo escrito antes:**
 

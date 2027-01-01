@@ -551,6 +551,14 @@ def test_lo_que_caduco_no_llega_a_la_pagina_y_lo_demas_si():
     assert d.vigente({**con([], []), "sustitutos": [{"hasta": "2026-12-12"}, {"hasta": "2026-12-13"}]})["sustitutos"] == [{"hasta": "2026-12-13"}]
 
 
+@pytest.mark.parametrize(("generado", "sale"), [("2028-02-05T12:00:00Z", True), ("2028-02-06T04:59:00Z", True), ("2028-02-06T05:01:00Z", False)])
+def test_la_cuenta_de_cada_enero_se_va_sola_a_los_400_dias_y_no_se_lleva_la_pagina(carpeta, tmp_path, generado, sale):
+    """Viene con el código: si nadie la rehace, la revisión de la página rechazaría el documento entero. El día 400 es el 5 de febrero de 2028, en Lima."""
+    (tmp_path / "menos-llega.json").write_text(json.dumps({"menosLlega": {"hecha": "2027-01-01", "frase": "una"}}), encoding="utf-8")
+    doc = d.con_partes({**d.arma(carpeta, date(2026, 12, 27), AHORA), "generado": generado}, tmp_path)
+    assert ("menosLlega" in doc) == sale and doc["examen"] is None and len(doc["nodos"]) > 10
+
+
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):
     """En la fixture todo sale de Barranca."""
     (tmp_path / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-27", "origenes": [{"lugar": "1502", "parte": 11}]}]}), encoding="utf-8")
