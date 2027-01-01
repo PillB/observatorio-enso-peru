@@ -70,9 +70,39 @@ decide nada. Si uno va al examen, va elegido por estudios ajenos y solo cuenta e
 
 ## Los rangos
 
-Cada modelo da sus cuantiles, y **siempre** se estiran o se encogen con sus propios errores anteriores, por horizonte, con los cinco alimentos juntos y sin
-mirar adelante. La corrección es suave y crece con los lunes ya resueltos. No se prende solo cuando el rango se ve mal: con 26 errores, uno perfecto se ve mal
-casi la mitad de las veces. Las dos versiones, cruda y corregida, quedan en el registro (`pronostico_rango.py`).
+Un rango de 80 % tiene que contener entre 75 y 85 de cada 100 precios. El primer intento no lo logró: `ultimo-dia` contuvo 73,0 sin corregir y 73,1 corregido con
+todos sus errores anteriores por igual. El motivo que vio la validación es que el tamaño de los movimientos cambia con los años: el limón se movía 11 % por semana en
+2021 y 25 % en 2023.
+
+**Tres formas de corregirlo, escritas el 31 de diciembre de 2026 antes de correr ninguna.** Se eligen con 2022 y 2023 y no se prueba una cuarta:
+
+| Forma | Qué hace | Lo que queda fijo |
+|---|---|---|
+| `reciente` | Mide cada error anterior en veces lo que ese alimento se movía entonces, y lo estira a lo que se mueve hoy. Junta los cinco alimentos ([Barone-Adesi y otros, 1999](https://econpapers.repec.org/RePEc:wly:jfutmk:v:19:y:1999:i:5:p:583-602), para carteras) | Lo de hace 13 semanas pesa la mitad |
+| `+corrige` | Cada lunes se ensancha si falló de más y se angosta si falló de menos, por horizonte ([Gibbs y Candès, 2021](https://arxiv.org/abs/2106.00170)) | Paso de 0,10 sobre el logaritmo del ancho, hacia 20 de cada 100 afuera |
+| `reciente+corrige` | Las dos: la primera pone el ancho y la segunda lo que le falte | Lo mismo |
+
+**Cómo se elige:** la de menos pérdida entre las que cumplan, con los cinco juntos, 75 a 85 en el rango de 80 %, 43 a 57 en el de 50 y 85 a 95 en el de 90, y de 70 a
+90 por alimento. Si ninguna cumple, no se publica y se dice. Un modelo con el rango corregido se compara con el rival corregido igual.
+
+Las toneladas no lo necesitan: `arima` sin corregir contuvo 80.
+
+**Lo que salió**, con los 104 lunes de 2022 y 2023, cinco alimentos y cuatro semanas (2 080 casos):
+
+| Precio | Pérdida | Contuvo el de 50 | El de 80 | El de 90 |
+|---|---|---|---|---|
+| `ultimo-dia`, sin corregir | 0,05713 | 42,8 | 73,0 | 84,9 |
+| **`ultimo-dia+corrige`** | **0,05701** | 47,2 | **76,3** | 87,2 |
+| `reciente` | 0,05784 | 44,2 | 75,2 | 86,3 |
+| `reciente+corrige` | 0,05830 | 47,4 | 78,1 | 87,5 |
+| Otra forma, hecha por quien coordina | 0,05859 | 47,9 | 77,7 | 88,1 |
+
+Queda `ultimo-dia+corrige`: el centro es el último precio y el ancho se corrige cada lunes. Cumple por alimento (limón 71,6, papa 74,8, cebolla 75,0, zanahoria 76,2, tomate 83,9).
+
+* **Lo que se paga: cumple por poco.** Uno de 80 % perfecto contendría 80 y este contiene 76, porque al empezar sale corto: 69 en el primer medio año y 80, 80 y 76 en los
+  otros tres. `reciente+corrige` contiene más, con 2,3 % más pérdida. La regla estaba escrita antes y no se cambia al ver el resultado.
+* En el examen puede no cumplir. Entonces no se publica, y se dice.
+* Las toneladas van con `arima` sin corregir: contuvo 50,8, 80,1 y 88,6.
 
 ## Qué espero, escrito antes
 
