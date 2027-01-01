@@ -319,6 +319,7 @@ def test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice(pagina, dia_
     expect(page.locator(f"{CAJA} .ali-leyenda")).to_contain_text("Vía nacional cerrada")
     puestos = iconos.count()
     assert puestos > 0
+    assert page.evaluate("Math.max(...[...document.querySelectorAll('.ali-arriba [data-seccion]')].map((x) => x.getBoundingClientRect().bottom)) <= document.querySelector('.ali-generales').getBoundingClientRect().top"), "con los íconos, el mapa no tapa lo de abajo"
     casilla.uncheck()
     expect(iconos).to_have_count(0)
     expect(casilla).to_be_focused()

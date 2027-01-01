@@ -18,7 +18,7 @@ El mapa decía cuánto subió y no qué pasaba ahí. Una vía cerrada, una emerg
 
 | Qué puede salir mal | Qué se hizo |
 |---|---|
-| Alguien lee el ícono como la causa del alza | Fixed: «Coinciden en el lugar: no prueban que sean la causa del alza», siempre bajo el mapa. `test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice` |
+| Alguien lee el ícono como la causa del alza | Fixed: la casilla y la lista se llaman «Qué más pasa», no «Por qué sube», y ningún texto dice que sea la causa. `test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice` |
 | Un silencio se toma por calma | Fixed: `lo que no se leyó, o es viejo, no se cuenta como «no pasa nada»` |
 | Una vía ya abierta sigue marcada | Fixed: si el robot lleva 24 horas sin escribir, no se marca. `lo que no se leyó, o es viejo, no se cuenta como «no pasa nada»` |
 | La quinua en riesgo pinta media sierra y el ícono deja de decir algo | Fixed: en el mapa del costo cuentan arroz, papa y maíz. `la cosecha se marca desde la mitad del cultivo: en el costo, arroz, papa y maíz; en el mapa de un alimento, solo el suyo` |

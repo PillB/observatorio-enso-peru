@@ -107,13 +107,13 @@ function tabla({ d, marcado }) {
 /** Las tres secciones, como las pide la vista de la persona (docs/tablero/subpestanas.md). */
 export const secciones = (e, visibles) => ({ 'cam-zonas': porZona(e, visibles), 'cam-mapa': mapa(e), 'cam-deptos': tabla(e) });
 
-const SIN = 'EsSalud, las clínicas y los hospitales militares y policiales no publican cuántas camas les quedan: no están en estas cifras.';
+const DE = 'Hospitales del MINSA y de los gobiernos regionales; no incluye EsSalud, clínicas ni hospitales militares o policiales.';
 /** Una sola cifra para todo el país, y qué cuenta. */
 export function titular({ d, ahora }) {
   const { pais } = d.tipos.camas;
   return html`${d.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}${d.viejo ? html`<p class="tb-falta" role="status">Dato atrasado: hoy puede haber cambiado.</p>` : ''}
     <p class="cam-pais">${cifra(d.capas.camas, pais)} <span><b>de las camas de hospital del país están ocupadas</b>; ${quedan(pais)}.</span></p>
-    <p class="tb-nota">Hospitales del MINSA y de los gobiernos regionales. ${SIN} ${d.fuente ? html`${enlace(d.fuente.url, 'MINSA')}, ${hora(d.fuente.datosHasta, ahora)}.` : ''}</p>`;
+    <p class="tb-nota">${DE} ${d.fuente ? html`${enlace(d.fuente.url, 'MINSA')}, ${hora(d.fuente.datosHasta, ahora)}.` : ''}</p>`;
 }
 
 // --- La página --------------------------------------------------------------------------------------------------------------

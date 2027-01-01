@@ -66,7 +66,7 @@
 @media (min-width: 500px) { [data-subpestana=alimentos] .ali-tabla td small { white-space: nowrap; } }
 
 /* En una pantalla de escritorio lo de arriba entra sin desplazarse: la lista se recorre dentro de su cuadro. */
-@media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 10rem, 62rem); } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
+@media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 10rem, 62rem); } [data-subpestana=alimentos] .ali-arriba :is(.tb-suya, .tb-cols) { min-height: 0; } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
 /* El menú va en el renglón del título, como en «Cómo amaneció»: deja más alto para el mapa y la lista. */
 @media screen and (min-width: 1100px) {
   .tb-cab:has(~ [data-subpestana=alimentos]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
