@@ -61,8 +61,11 @@ export const delKilo = ({ nombre, kilo }) => `El kilo de ${nombre.toLowerCase()}
 
 // --- Un alimento sin vuelta que dar ----------------------------------------------------------------------------------------
 
-/** «Otro 77 % no pasa por ahí.» Sin eso se leía que no llega nada. */
-const losDemas = ({ libre }) => (Math.round(libre) >= 1 ? `Otro ${pct(libre)} no pasa por ahí.` : '');
+/** «El 77 % restante no cruza ese tramo.» Sin eso se leía que no llega nada. Es «el restante» solo si entre los dos hacen cien: de una parte puede no saberse de dónde viene. */
+function losDemas({ libre, cortes }) {
+  const va = Math.round(libre), quien = Math.round(cortes.parte) + va === 100 ? `El ${pct(va)} restante` : `Otro ${pct(va)}`;
+  return va >= 1 ? `${quien} no cruza ese tramo.` : '';
+}
 /** Con su vía cortada y sin otra por donde ir, o sin ninguna vía cortada: no hay viaje más caro que contar, y se dice cuál de las dos es. */
 export function sinVuelta(f) {
   const { nombre, fecha, cortes } = f;

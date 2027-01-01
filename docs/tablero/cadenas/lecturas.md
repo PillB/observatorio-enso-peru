@@ -134,6 +134,7 @@ llega» hay un botón que lleva ahí. Dura una semana, que es lo que se contó, 
 * **No dice nada del alimento que subió.** Son 142 alzas de otras 31 verduras. Por eso va aparte y no en el lugar de «lo más probable», donde se leería como el pronóstico del limón.
 * **Diez hilos y no un porcentaje.** Salen juntos, como de un tubo, y se abren en los que subieron, los que casi no cambiaron (menos de 10 % para cualquier lado) y los que bajaron. Al lado
   van los de una semana cualquiera: sin ellos, nadie sabe si 5 de cada 10 es mucho.
+* **El tamaño va antes del dibujo.** Al pie, 2 de 4 ya se habían ido con «5 bajaron». Y «3,7 veces» lleva al lado el precio en soles: junto al «88 % más» del puesto parecían dos cuentas del mismo precio.
 * **De qué tamaño fueron las otras.** Con «un alza así», 6 de 6 preguntaron de cuánto: el dibujo dice «subir 50 % o más», y si esta llegó a 2,5 veces lo usual o más, que es mucho mayor.
   Hasta 5 de cada 100 que llegaron a tanto son «casi ninguna», y con cero, «ninguna». De cada alza cuenta el más alto de sus dos primeros días: el apio llegó a 8,6 veces y el nabo a 4,9.
 * **Las cifras tienen rango**: 5 es de 4 a 6, y 2, de 1 a 3, al 95 %. Está en la tabla y no en el dibujo, que solo puede tener hilos enteros.

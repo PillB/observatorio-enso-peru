@@ -38,10 +38,10 @@ test('un alimento sin vuelta que dar conserva su botón y dice por qué: si falt
   const e = estado({ alimento: 'limon' }, [CEBOLLA, LIMON, ZANAHORIA]), dice_ = () => limpio(sinMarcas(pagina(e, M)));
   assert.deepEqual([...String(alimentos(e)).matchAll(/data-alimento="(\w+)"/g)].map((m) => m[1]), ['cebolla', 'limon', 'zanahoria']);
   assert.match(dice_(), /¿Por dónde pueden dar la vuelta los camiones que traen el limón\? El limón de Zarumilla, por ninguna parte: la Panamericana Norte está cerrada y no hay otra ruta conocida\. Zarumilla mandó el 23 % del limón que llegó a Lima en las últimas cuatro semanas\./);
-  assert.doesNotMatch(dice_(), /no pasa por ahí/); // no se sabe de nadie más
+  assert.doesNotMatch(dice_(), /no cruza ese tramo/); // no se sabe de nadie más
   const mas = comida('limon', 'Limón', [SIN_OTRA, { ...SIN_OTRA, lugar: '2006', nombre: 'Sullana', parte: 60, ahora: 68.7, cortes: [] }, { ...SIN_OTRA, lugar: '1401', nombre: 'Chiclayo', parte: 10, ahora: 8.5, cortes: [] }, { lugar: 'otros', nombre: 'Otros', parte: 9, ahora: 5, cortes: [] }], { cortes: LIMON.cortes });
-  assert.match(limpio(sinMarcas(pagina(estado({ alimento: 'limon' }, [CEBOLLA, mas]), M))), /últimas cuatro semanas\. Otro 77 % no pasa por ahí\./);
-  assert.match(limpio(sinMarcas(pagina(estado({ alimento: 'limon' }, [CEBOLLA, { ...mas, cortes: { ...LIMON.cortes, deAhora: false } }]), M))), /Otro 70 % no pasa por ahí\./); // si lo cortado va por la época, lo demás también
+  assert.match(limpio(sinMarcas(pagina(estado({ alimento: 'limon' }, [CEBOLLA, mas]), M))), /últimas cuatro semanas\. El 77 % restante no cruza ese tramo\./);
+  assert.match(limpio(sinMarcas(pagina(estado({ alimento: 'limon' }, [CEBOLLA, { ...mas, cortes: { ...LIMON.cortes, deAhora: false } }]), M))), /Otro 70 % no cruza ese tramo\./); // si lo cortado va por la época, lo demás también
   assert.doesNotMatch(String(pagina(e, M)), /via-maquina|data-llave|OSINERGMIN/); assert.match(String(pagina(e, M)), /data-vista="origen"/);
   e.alimento = 'zanahoria'; assert.match(dice_(), /¿Algún camión que trae la zanahoria tiene que dar la vuelta\? Ninguno: sus vías no tienen cortes en el reporte del 31 dic\./);
   const cortada = { ...SIN_OTRA, desvio: 'cortado' }, otra = comida('limon', 'Limón', [cortada], { cortes: cortadas({ fecha: '2026-12-31', origenes: [cortada] }) });
