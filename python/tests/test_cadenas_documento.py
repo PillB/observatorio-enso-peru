@@ -536,3 +536,13 @@ def test_cada_origen_dice_tambien_cuanto_pesa_ahora():
     sale = d._con_ahora(doc)["caminos"]
     assert sale[0]["origenes"] == [{"lugar": "0401", "parte": 4, "ahora": 20.0}, *origenes[1:]] and sale[1] == doc["caminos"][1]
     assert d._ahora({**papa, "departamentos": [], "sinLugar": [1, 0, 0, 0, 0]}) == {}, "cuatro semanas sin nada no se reparten"
+
+
+@pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [
+    ("2027-01-06T04:59:00Z", "2027-01-05", "2026-12-29", 1), ("2027-01-06T05:00:00Z", "2027-01-05", "2026-12-29", 0),
+    ("2027-01-02T15:00:00Z", "2027-01-05", "2026-12-27", 0), ("2027-01-02T15:00:00Z", "2027-01-05", None, 0)])
+def test_un_aviso_vale_hasta_la_medianoche_de_lima_y_solo_si_la_pagina_ya_muestra_ese_precio(generado, hasta, precio, sale):
+    """A las 04:59 de Londres en Lima es todavía el 5. Con un precio del 27, decir que saltó el 28 sería hablar de algo que la página no muestra."""
+    nodo = {"id": "precio-papa", "reciente": precio and {"fecha": precio}}
+    doc = {"generado": generado, "datosHasta": "2026-12-27", "nodos": [nodo], "pronosticos": [], "avisos": [{"hasta": hasta, "nodo": "precio-papa", "salto": {"fecha": "2026-12-28"}}]}
+    assert len(d.vigente(doc)["avisos"]) == sale

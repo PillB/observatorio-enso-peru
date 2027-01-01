@@ -24,6 +24,8 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
 | `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba. `paso` es lo que ya ocurrió después de hacerse, y si quedó dentro del rango que se dibuja, el de 8 de cada 10 (`dentro`), y del de 9 de cada 10 (`dentro90`). Salirse del primero pasa 2 de cada 10 veces; salirse del segundo lo desmiente |
 | `limites` | Cuánto aguanta cada cultivo: el límite, en qué etapa, de qué estudio sale, en qué provincias se pasa (`lugares`, con el promedio de las últimas cuatro semanas enteras, hasta el domingo `hasta`; `serie` y `usuales` dicen lo mismo en cada domingo de `semanas26`, y el último es el de hoy) y, solo para la papa de la costa, en qué mes se vería en la cosecha (`cosechas`). Puede faltar. `cuenta` dice si hay campos en esa etapa: pasar el límite fuera de ella no daña nada. La temperatura es una estimación ([cultivos.md](cultivos.md)) |
+| `avisos` | El precio al por mayor de uno de los cinco saltó: en dos días de mercado seguidos costó 1,5 veces lo usual o más. Casi siempre viene vacía. `frase` cuenta qué pasó otras veces **con otras 31 verduras** y se imprime tal cual; `despues` y `cualquiera` son las dos cifras de cada 10, la de después de un alza y la de una semana cualquiera. `salto` y `ahora` dicen cuántas veces lo usual costaba el primer día y cuesta hoy, del índice: no hay soles, porque nadie paga un índice. Vale hasta `hasta`, una semana desde el segundo día. Puede faltar ([`alzas.py`](../../../python/enso/cadenas/alzas.py)) |
+| `repeticiones` | Algo que pasó varias veces igual, año por año, y cómo va este. Hoy, una: la lluvia de Sullana y el limón de setiembre. `anos` son los que pasaron la raya (`umbral`, en mm de enero a abril), elegidos por la cuenta. `lluvia` va por mes, de noviembre del año anterior a diciembre, y `semanas`, sumando desde enero; `cosecha` y `usual`, por mes, en miles de toneladas; `secos` es lo más que llevaba un año seco en cada semana. En `ahora`, un mes en `null` no ha empezado o le falta una semana: no es un cero. `ahora.apuesta` va si este año pasó la raya, y dice cómo salió lo que se escribió antes, también si falló. Puede faltar ([`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)) |
 | `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más, y si sale de un efecto medido aquí o de un estudio |
 
 ## Qué se sabe de cada vínculo
@@ -62,6 +64,11 @@ que falta no se dibuja.
 | K11 | Caminos que no suman 100, un corte sin vía, provincia, motivo o fecha, un mismo cierre contado varias veces, o un corte colgado de «otros», que junta caminos distintos |
 | K12 | Un texto para la pantalla que habla del trabajo: qué falta medir, qué está en prueba, qué se cree o qué falta aprobar. Eso va en `motivo` y en [lecturas.md](lecturas.md) |
 | K13 | Un límite sin estudio o sin etapa, un lugar que dice pasarlo y no lo pasa, unas semanas de atrás que no son seguidas o que no terminan en lo de hoy, una temperatura de hace más de dos semanas, o cuánto se pierde en un cultivo donde eso no se sostuvo |
+| K14 | Un aviso de alza que nombra al alimento que saltó, que no dice de cuántas otras verduras habla o qué pasa en una semana cualquiera, sin firma, pasada su semana, o de un alza que el precio de la página no muestra |
+| K15 | Años que no pasaron la raya o que la frase no nombra, menos de cuatro, lluvia de un mes que no ha empezado, meses y semanas que no suman lo mismo, o un año que pasó la raya y calla cómo salió lo escrito antes. Su frase sigue además K5 |
+
+**Un aviso que llega antes que el precio de la página no se entrega.** Si el último precio que se muestra es de antes del salto, `documento.py` lo guarda hasta que coincidan. A la pantalla le queda una sola cosa:
+esconderlo cuando pasa `hasta` con la página abierta.
 
 ## Cuándo se publica un pronóstico
 
@@ -104,6 +111,8 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 * Los puntos dañados de una misma vía a 50 km o menos uno de otro son **un** cierre (`km`, `hasta`, `puntos`). «11 cortes» por 11 puntos entre Atico y Ocoña lo haría ver once veces peor.
 * `restringida` es la misma lista para las vías con paso a medias: por horas, un carril o por un desvío. No es un corte.
 * `desvio: abierto` quiere decir que hay otra ruta **sin cortes en el reporte**. Nadie comprobó que se pueda pasar: la pantalla lo dice así.
+* Un aviso de alza espera el segundo día de mercado. El 30 de diciembre de 2026 el limón pasó de S/ 2,01 a 5,54 en el índice y ese día no salió nada: un precio mal escrito dura uno. Lo que pasó ese día se ve en el precio.
+* La raya de 400 mm se contó con la lluvia corregida de la NASA, y la de este año llega sin corregir. Desde 2007 ningún año tuvo de 319 a 518 mm: cerca de la raya no hay con qué comparar.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
 ### Decision red team

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import csv
 import io
+import itertools
 import json
 import subprocess
 import tempfile
@@ -32,7 +33,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas
 from enso.tablero.ext_base import LIMA, iso
 
-from . import cultivos_pantalla, documento, efectos_hoy, pronostico_sello
+from . import alzas, cultivos_pantalla, documento, efectos_hoy, limon_lluvia, pronostico_sello
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -220,11 +221,28 @@ def con_lo_de_hoy(doc: dict, hoy: Mapping[str, dict]) -> dict:
     return {**doc, "enlaces": [uno(e) for e in doc["enlaces"]]}
 
 
+def _deja_parte(rama: Path, nombre: str, parte: dict) -> None:
+    _si_cambio(rama / "partes" / f"{nombre}.json", json.dumps(parte, ensure_ascii=False, indent=1) + "\n")
+
+
 def _deja_limites(datos: Path, rama: Path, ahora: datetime) -> str:
     """Cuánto calor está pasando cada cultivo, como parte del documento. Va aparte: una estación que falta deja lo de la semana anterior con su fecha, y la página sigue."""
     limites = cultivos_pantalla.arma(datos, _ayer(ahora))
-    _si_cambio(rama / "partes" / "limites.json", json.dumps({"limites": limites}, ensure_ascii=False, indent=1) + "\n")
+    _deja_parte(rama, "limites", {"limites": limites})
     return max(x["hasta"] for x in limites if x["hasta"])
+
+
+def _deja_alzas(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Si saltó el precio de uno de los cinco. Cada aviso trae hasta cuándo vale: si esto falla, el de ayer se va solo."""
+    _deja_parte(rama, "alzas", alzas.arma(datos, _ayer(ahora)))
+    return alzas.hasta_cuando(datos, _ayer(ahora))
+
+
+def _deja_limon(datos: Path, rama: Path, ahora: datetime) -> str:
+    """Los años de lluvia en la costa de Piura y cómo va este. Si falla queda lo de la semana anterior, con su fecha."""
+    parte = limon_lluvia.arma(datos, _ayer(ahora))
+    _deja_parte(rama, "limon-lluvia", parte)
+    return parte["repeticiones"][0]["ahora"]["hasta"]
 
 
 def _ayer(ahora: datetime) -> date:
@@ -266,6 +284,8 @@ def etapa(ident: str, nombre: str, antes: Optional[dict], hace: Callable[[], str
 #: El pronóstico se sella el lunes desde esta hora de Lima: la semana anterior ya cerró y todavía no hay un precio de esta.
 HORA_DEL_SELLO = 4
 IPC = "bcrp-ipc"
+#: Lo que se baja entero cada vez y se guarda como historia. La cosecha de limón puede faltar: viene con el código hasta el día en que se contó.
+ENTERAS = (IPC, limon_lluvia.COSECHA)
 
 
 class Piezas(NamedTuple):
@@ -287,7 +307,7 @@ def _guardado(rama: Path, p: Piezas) -> dict[str, dict]:
     """Lo último bueno de cada fuente. Si a una le falta un archivo, no tiene nada: se lee entera otra vez."""
     viejas = {f.id: {a: historia(rama, a) for a in f.archivos} for f in p.de_dias}
     partes = {f.id: _json(rama / "partes" / f"{f.id}.json") for f in p.otras}
-    partes[IPC] = {"filas": ipc} if (ipc := historia(rama, IPC)) else None
+    partes |= {i: {"filas": x} if (x := historia(rama, i)) else None for i in ENTERAS}
     return {k: v for k, v in {**{i: {"filas": x, "cambios": []} if all(x.values()) else None for i, x in viejas.items()}, **partes}.items() if v}
 
 
@@ -299,16 +319,18 @@ def _deja(rama: Path, ident: str, dato: dict, hoy: date) -> None:
     elif "filas" in dato:
         guarda(rama, ident, dato["filas"])
     else:
-        _si_cambio(rama / "partes" / f"{ident}.json", json.dumps(dato, ensure_ascii=False, indent=1) + "\n")
+        _deja_parte(rama, ident, dato)
 
 
 def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], p: Piezas) -> Path:
-    if faltan := [x for x in [*(f.id for f in p.de_dias if f.hace_falta), IPC] if x not in datos]:
+    hacen_falta = [*(f.id for f in p.de_dias if f.hace_falta), IPC]
+    if faltan := [*itertools.filterfalse(datos.__contains__, hacen_falta)]:
         raise ValueError(f"todavía no hay historia de {' ni de '.join(faltan)}")
     for ruta in filter(Path.is_file, p.fijos.iterdir()):
         (tmp / ruta.name).write_bytes(ruta.read_bytes())
     de_dias = {a: filas for f in p.de_dias for a, filas in datos.get(f.id, {"filas": {}})["filas"].items()}
-    return como_archivos({**de_dias, IPC: datos[IPC]["filas"]}, tmp)
+    enteras = {i: datos[i]["filas"] for i in {*ENTERAS} & {*datos}}
+    return como_archivos({**de_dias, **enteras}, tmp)
 
 
 def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
@@ -317,6 +339,10 @@ def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
     lunes = documento.lunes(desde_las_cuatro.date())
     a_tiempo = (ahora.astimezone(LIMA).date() - lunes).days <= pronostico_sello.TARDE
     return lunes if a_tiempo and not (rama / "sellos" / f"{lunes}.json").exists() else None
+
+
+#: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
+CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon))
 
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
@@ -335,7 +361,7 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
             return doc["datosHasta"]
         lunes, del_lunes = _toca_sellar(rama, ahora), (("firma", "Firma de cada pronóstico", p.firma), ("pronostico", "Pronóstico del lunes", p.sella))
         salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace), ahora) if lunes else antes.get(i) for i, nombre, hace in del_lunes]
-        salen.append(etapa("limites", "Calor de cada cultivo", antes.get("limites"), lambda: _deja_limites(carpeta(), rama, ahora), ahora))
+        salen += [etapa(i, nombre, antes.get(i), lambda: deja(carpeta(), rama, ahora), ahora) for i, nombre, deja in CADA_RONDA]
         return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 
 

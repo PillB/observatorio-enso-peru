@@ -17,11 +17,12 @@ import sys
 import tempfile
 from datetime import UTC, date, datetime
 from pathlib import Path
+from types import ModuleType
 from typing import Callable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_diario, firma_viva, inflacion, pronostico_sello, ronda
+from enso.cadenas import cultivos_diario, firma_viva, inflacion, limon_lluvia, pronostico_sello, ronda
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
@@ -74,15 +75,15 @@ def de_dias(cliente: httpx.Client, hoy: date) -> list[ronda.DeDias]:
 
 # --- Las otras ----------------------------------------------------------------------------------------------------------------
 
-def _ipc(cliente: httpx.Client, hoy: date) -> Fuente:
-    """Cien líneas: la pregunta corta es la misma lectura, y la marca, su huella. También ve una corrección vieja."""
+def _del_bcrp(cliente: httpx.Client, hoy: date, ident: str, nombre: str, de: ModuleType) -> Fuente:
+    """Cien líneas, o doscientas: la pregunta corta es la misma lectura, y la marca, su huella. También ve una corrección vieja."""
     leido: dict[str, dict] = {}
 
     def marca() -> str:
-        r = revisa_respuesta(cliente.get(f"{inflacion.URL}{hoy.year}-12", headers={"User-Agent": UA}))
-        leido["filas"] = inflacion.filas(r.json())
+        r = revisa_respuesta(cliente.get(f"{de.URL}{hoy.year}-12", headers={"User-Agent": UA}))
+        leido["filas"] = de.filas(r.json())
         return hashlib.sha256(repr(sorted(leido["filas"].items())).encode()).hexdigest()[:16]
-    return Fuente(ronda.IPC, "BCRP, índice de precios de Lima", "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
+    return Fuente(ident, nombre, "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
 
 
 def _dia(nodos: list[dict]) -> str:
@@ -109,7 +110,8 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
     def parte(ident: str, nombre: str, publica: str, de: str, lee: Callable[[cadenas_hoy.Trae, Path, date], dict]) -> Fuente:
         """La marca es el número de la última entrega de su rama."""
         return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: cadenas_hoy._entrega(de)), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
-    return [_ipc(cliente, hoy),
+    return [_del_bcrp(cliente, hoy, ronda.IPC, "BCRP, índice de precios de Lima", inflacion),
+            _del_bcrp(cliente, hoy, limon_lluvia.COSECHA, "BCRP, cosecha de limón", limon_lluvia),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
