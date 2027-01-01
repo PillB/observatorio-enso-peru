@@ -378,7 +378,7 @@ test('coinciden: lo que solo se sabe por departamento no se reparte a sus provin
 
 test('la leyenda dice qué sumas lleva cada tono, sin huecos ni repetidos, con cinco temas o con dos', () => {
   const dice = (activos) => texto(leyendaMapa(leeCapas(filas(...tranquilo()), activos).coinciden));
-  assert.match(dice(TEMAS_CON_LUGAR), /Intensidad, de 0 a 15\. Cada tema en rojo suma 3; en ámbar o naranja, 2; en amarillo, 1: 13 a 15 10 a 12 7 a 9 4 a 6 1 a 3 0 Sin dato/);
+  assert.match(dice(TEMAS_CON_LUGAR), /Intensidad, de 0 a 15\. Cada tema en rojo suma 3; en ámbar o naranja, 2; en amarillo, 1: 13 a 15 10 a 12 7 a 9 4 a 6 1 a 3 0 Sin dato Enfermedades, por 100.000 habitantes; sanitario, por % de camas ocupadas\./);
   assert.match(dice(['inundacion', 'huaicos']), /Intensidad, de 0 a 6\. .*amarillo, 1: 5 a 6 4 3 2 1 0 Sin dato/);
 });
 

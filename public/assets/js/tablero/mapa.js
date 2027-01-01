@@ -103,9 +103,15 @@ const FILAS = {
 };
 /** El número puesto en el mapa y, debajo, de qué es el color. ``hoy``: se mira un periodo y el color es el de ahora. */
 const delNumero = (capa, numero, hoy) => numero && html`<li><span><i class="tb-m-pin"></i>${loDelMapa(numero)}</span></li><li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}${hoy ? ' hoy' : ''}:</li>`;
+/** Si la suma tiene que ver con cuánta gente vive ahí y con cuántas camas quedan: esos dos temas ya se miden así. */
+const SEGUN = { enfermedades: 'enfermedades, por 100\u00a0000 habitantes', sanitario: 'sanitario, por % de camas ocupadas' };
+function segunQue({ niveles, activos = [] }) {
+  const van = niveles === 'temas' ? activos.map((t) => SEGUN[t]).filter(Boolean).join('; ') : '';
+  return van && html`<li class="tb-unidad" data-desde="2">${van[0].toUpperCase()}${van.slice(1)}.</li>`;
+}
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
 export function leyendaMapa(capa, numero = null, hoy = false) {
   const { niveles } = capa, unidad = niveles === 'temas' ? `Intensidad, de 0 a ${capa.maximo}. Cada tema en rojo suma 3; en ámbar o naranja, 2; en amarillo, 1:` : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles, capa.primero) : (FILAS[niveles] || enNiveles)(capa);
-  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${delNumero(capa, numero, hoy) || ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}</ul>`;
+  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${delNumero(capa, numero, hoy) || ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}${segunQue(capa)}</ul>`;
 }
