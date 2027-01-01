@@ -90,5 +90,5 @@ def frase(f: Filas) -> str:
 def mira(f: Filas, esperaba: Mapping[int, float]) -> Rinde:
     """``esperaba``: año → % que la regla esperaba perder en la región Lima, de setiembre a diciembre, con las noches que hubo."""
     cayo = next((a for a, v in sorted(esperaba.items(), reverse=True) if v <= ESPERABA and not sostiene(f, a)), None)
-    final = f" Con las noches de {cayo}, los estudios esperaban {abs(esperaba[cayo]):.0f} % menos en la región Lima, y la cosecha no lo confirmó: ya no decimos cuánto se pierde." if cayo else ""
+    final = f" Con las noches de {cayo}, los estudios esperaban {abs(esperaba[cayo]):.0f} % menos en la región Lima, y la cosecha no lo confirmó." if cayo else ""
     return Rinde(frase(f) + final, cayo is None)

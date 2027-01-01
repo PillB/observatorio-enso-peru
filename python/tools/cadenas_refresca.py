@@ -22,7 +22,7 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_cosecha, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, cultivos_piscot, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
@@ -180,6 +180,17 @@ def piezas(cliente: httpx.Client, rama: Path, hoy: date) -> ronda.Piezas:
     return ronda.Piezas(de_dias(cliente, hoy), otras(cliente, rama, hoy), firma, pronostico_sello.en_la_rama, FIJOS, FIRMADAS, del_gran_mercado(cliente))
 
 
+def otro_piscot(cliente: httpx.Client, hoy: date) -> str:
+    """Los lunes, si el SENAMHI publicó una temperatura más larga que la de la receta. Nada se detiene por eso ni por no poder preguntarlo: la receta aguanta años."""
+    if hoy.weekday():
+        return ""
+    try:
+        dice = cultivos_piscot.hay_otro(cultivos_piscot.de_la_red(cliente), cultivos_diario._receta(FIJOS / cultivos_diario.RECETA)["aprendida_hasta"])
+    except (httpx.HTTPError, ValueError, LookupError, TypeError, AttributeError) as e:
+        dice = f"No se pudo preguntar si hay otro PISCOt: {type(e).__name__}: {e}"[:300]
+    return f"::warning::{dice}" if dice else "PISCOt: no hay uno más nuevo"
+
+
 def _renglon(x: dict) -> str:
     falla = x["falla"]
     if x.get("enEspera"):
@@ -199,7 +210,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rama", type=Path, required=True, help="la carpeta con la rama data-cadenas")
     a, ahora = p.parse_args(argv), datetime.now(UTC)
     with httpx.Client(timeout=180, follow_redirects=True) as cliente:
-        estado = ronda.corre(a.rama, piezas(cliente, a.rama, ahora.astimezone(LIMA).date()), ahora)
+        hoy = ahora.astimezone(LIMA).date()
+        estado = ronda.corre(a.rama, piezas(cliente, a.rama, hoy), ahora)
+        print(otro_piscot(cliente, hoy), flush=True)
     for x in estado["fuentes"]:
         print(_renglon(x), flush=True)
     return 0 if sirve(estado) else 1
