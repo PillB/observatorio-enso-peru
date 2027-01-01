@@ -46,7 +46,7 @@ test('lo de ir juntos existe solo si pasan las dos cosas, y crece con las dos', 
 test('si el diésel bajó, o casi no subió, se mira el camino largo solo, al precio de hoy', () => {
   const { viaje: v } = suyo(BARATO), casi = suyo({ ...VIAJE, pct: { via: 50, diesel: 4, juntos: 56, extra: 2 } }).viaje, subio = suyo({ ...VIAJE, pct: { via: 50, diesel: 5, juntos: 58, extra: 3 } }).viaje;
   assert.deepEqual([v.sola, casi.sola, subio.sola], [true, true, false]);
-  assert.deepEqual([v.pct, v.centimos.via.map((c) => c.toFixed(1))], [{ via: 50, diesel: 0, extra: 0, juntos: 50 }, ['3.3', '6.1']]); // el mismo camión: 1,7 + 1,6 y 5,6 + 0,5
+  assert.deepEqual([v.pct, v.centimos.via.map((c) => c.toFixed(1))], [{ via: 50, diesel: 0, extra: 0, juntos: 50 }, ['2.2', '7.2']]); // 2,4 y 8 con el galón a 9 y no a 10
   assert.deepEqual([causas(v), causas(subio)], [['via'], ['via', 'diesel']]);
 });
 
@@ -65,7 +65,7 @@ test('cada situación dice cuánto más, contra qué día y por qué camino', ()
 
 test('con el diésel más barato no se habla de diésel caro ni de juntos, y se dice a cuánto está', () => {
   const { viaje: v } = suyo(BARATO), con = frase(v, { via: 1, diesel: 0 });
-  assert.equal(con, '50 % más en diésel: por el camino largo, al precio de hoy. Traer un kilo de cebolla lleva de 3 a 6 céntimos más de diésel. El galón está a S/ 9,00; el 4 feb, a S/ 10,00.');
+  assert.equal(con, '50 % más en diésel: por el camino largo, al precio de hoy. Traer un kilo de cebolla lleva de 2 a 7 céntimos más de diésel. El galón está a S/ 9,00; el 4 feb, a S/ 10,00.');
   assert.match(frase(v, NADA), /^Lo de un viaje sin desvío: por el camino de siempre, al precio de hoy\./);
   const h = sinMarcas(pagina(estado({}, [comida('cebolla', 'Cebolla', [origen('0401', 'Arequipa', 75, { viaje: BARATO })])]), M));
   assert.doesNotMatch(h, /Diésel caro|juntan|por ir juntos/); assert.match(h, /El diésel de un viaje sin desvío, hoy/); assert.match(h, /50 % más en diésel: por el camino largo, al precio de hoy/);

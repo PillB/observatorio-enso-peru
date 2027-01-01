@@ -4,10 +4,9 @@
 const pesa = (o) => Math.max(o.parte ?? 0, o.ahora ?? 0);
 /** Un diésel que subió menos que esto, en %, o que bajó, no es una segunda causa: entonces se mira el camino largo solo, al precio de hoy. */
 const CUENTA = 5;
-/** El viaje con una sola causa: se compara con el camino de siempre al precio de hoy. Lo que agrega la vuelta sale del mismo camión en cada punta: con los dos, menos
- *  con el diésel solo. */
+/** El viaje con una sola causa: se compara con el camino de siempre al precio de hoy. Los kilómetros de más son los mismos, y sus céntimos van al precio de hoy. */
 function sola(v) {
-  const agrega = v.centimos.juntos.map((c, k) => c - v.centimos.diesel[k]);
+  const agrega = v.centimos.via.map((c) => (c * v.hoy.valor) / v.antes.valor);
   return { ...v, sola: true, todo: v, pct: { via: v.pct.via, diesel: 0, extra: 0, juntos: v.pct.via }, centimos: { via: agrega, diesel: [0, 0], juntos: agrega } };
 }
 const suViaje = (v) => (v.pct.diesel < CUENTA ? sola(v) : { ...v, sola: false, todo: v });

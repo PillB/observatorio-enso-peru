@@ -12,7 +12,7 @@ import { trae, vigila } from './datos.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
 import { aviso, cierres, cortadas, GRAVE, vencido } from './origen-caminos.js';
-import { cien, enFrase, loUsual, pregunta, titular } from './origen-dice.js';
+import { cien, enFrase, loUsual, pregunta, rango, titular } from './origen-dice.js';
 import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
 import { alimentos as losDelViaje, alTocar as alTocarLlave, aQuieto as llavesQuietas, elegido as enElViaje, pagina as paginaDelViaje, QUIETO as LLAVES_DE_HOY, salidas } from './viaje.js';
 import { prepara as preparaViaje } from './viaje-modelo.js';
@@ -156,7 +156,7 @@ export function pagina(e) {
     ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${e.i === ultima(a) ? mientras(a.enlaces, null, calorEnLaChacra(e, diaLima(Date.now()))) : mientras(a.enlaces, semanas[e.i])}</section>
   <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${siEs(!salto(a.precio), () => sueltos(a.nodo))}${siEs(x, () => losCortes(x, a.vias))}
-    <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es hasta donde se aparta de lo usual en épocas tranquilas: 9 de cada 10 semanas no pasan de ahí. El precio es el de la última semana que se mira.</p>${porSemanas(mirado(a, e), a)}</details>
+    <p data-desde="3">${loUsual(a.nodo, a.precio)} El lugar es desde donde se despachó la carga. «Lo ordinario» es hasta donde se aparta de lo usual en épocas tranquilas: 9 de cada 10 semanas no pasan de ahí. El precio es el de la última semana que se mira.${siEs(a.pronostico, () => ` ${rango()}`)}</p>${porSemanas(mirado(a, e), a)}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>${papel(a)}`;
 }
 
@@ -322,13 +322,19 @@ function suSemana(antes, a, { i, n }) {
 }
 /** «Todo» ('') es una elección. Un lugar que ya no está, no. */
 const sePuede = (a, puesta) => ['', a.abierta, ...a.lista.map((x) => x.lugar)].includes(puesta);
+/** Las otras vistas del mismo documento, y de dónde salen el diésel y las vías. */
+const lasOtras = (doc, son, ahora) => ({
+  chacra: preparaChacra(doc, son), viaje: preparaViaje(son), puesto: preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora)),
+  fuentes: { diesel: doc.nodos.find((n) => n.id === 'diesel')?.fuente, vias: son[0]?.vias },
+});
+/** Una vista que este documento ya no trae (se abrió la vía, se acabó el calor) lleva a la de los orígenes. */
+const laQueHay = (vista = 'origen', otras) => (vista in otras && !otras[vista] ? 'origen' : vista);
 /** El estado con otro documento, o con el mismo un rato después: lo que se estaba mirando no se mueve. */
 export function conDocumento(e, doc, ahora = Date.now()) {
   const elDe = (l) => l?.find((a) => a.id === e.alimento), antes = elDe(e.son), son = doc.origenes.map((o) => prepara(doc, o, ahora)), a = elDe(son) ?? son[0];
   if (antes?.abierta) abre(a, antes.abierta);
-  const puesto = preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora));
-  const sus = { chacra: preparaChacra(doc, son), viaje: preparaViaje(son), puesto }, fuentes = { diesel: doc.nodos.find((n) => n.id === 'diesel')?.fuente, vias: son[0]?.vias }, vista_ = e.vista in sus && !sus[e.vista] ? 'origen' : e.vista ?? 'origen';
-  return Object.assign(e, { son, ...sus, fuentes, vista: vista_, va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, llaves: LLAVES_DE_HOY, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
+  const otras = lasOtras(doc, son, ahora);
+  return Object.assign(e, { son, ...otras, vista: laQueHay(e.vista, otras), va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, llaves: LLAVES_DE_HOY, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
 }
 /** Nadie está mirando otra fecha ni se está contando nada: se puede cambiar el documento. */
 const LIBRE = { origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, viaje: (e) => e.llaves === LLAVES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };

@@ -91,10 +91,10 @@ test('lo que cambió cada punta: juntas si fue para el mismo lado, cada una con 
   assert.deepEqual([3.4, -0.77, 0, 0.004, null].map(dice.conSigno), ['+3,40', '−0,77', '0,00', '0,00', 's/d']);
 });
 
-test('lo que bajó y sigue caro lo dice con las dos cosas; lo que subió, no', () => {
+test('cada fila dice lo usual en soles: así se comparan los cinco, y lo que bajó y sigue caro se entiende', () => {
   const fila = (id, l) => sinMarcas(String(pagina(estado({ puesto: con({ ...doc(), nodos: nodos(id, l, [2, 2, 2, 2]) }), alimento: id }), PAGINA)).match(/<button[^>]*data-alimento.*?<\/button>/s)[0]);
-  assert.match(fila('papa', [7, 7, 7, 5]), /S\/ 5,00 bajó 2,00 sigue en unas 3 veces lo usual/);
-  assert.match(fila('papa', [4, 4, 4, 5]), /S\/ 5,00 subió 1,00 unas 3 veces lo usual/);
+  assert.match(fila('papa', [7, 7, 7, 5]), /S\/ 5,00 bajó 2,00 lo usual, S\/ 2,00/);
+  assert.match(fila('papa', [4, 4, 4, 5]), /S\/ 5,00 subió 1,00 lo usual, S\/ 2,00/);
   assert.match(fila('papa', [4, 4, 4, 4]), /S\/ 4,00 no cambió/);
 });
 
@@ -179,17 +179,18 @@ test('la página: cada fila dice sus dos cambios, y el elegido manda en el titul
 
 test('qué quiere decir el grosor se lee antes que los tubos', () => {
   const h = String(pagina(estado({}, [PRONOSTICO]), PAGINA)), clave = h.indexOf('Más grueso, cambió más el precio del kilo');
-  assert.ok(clave > 0 && clave < h.indexOf('pue-filas'), `${clave}`); assert.match(sinMarcas(h), /lo más probable hasta el 13 ene, 7 u 8 de cada 10 veces/); assert.doesNotMatch(h, /\bcae\b/);
+  assert.ok(clave > 0 && clave < h.indexOf('pue-filas'), `${clave}`); assert.match(sinMarcas(h), /lo más probable hasta el 13 ene/); assert.doesNotMatch(h, /\bcae\b/);
 });
 
 test('sin pronósticos no hay columna vacía; con alguno, los otros dicen lo que suelen costar ese mes', () => {
   const sin = String(pagina(estado(), PAGINA)), uno = String(pagina(estado({}, [PRONOSTICO]), PAGINA));
-  assert.match(sin, /pue-sin-viene/); assert.doesNotMatch(sin, /hasta el 13 ene|Lo usual en/);
-  const usuales = [['2026-12-27', 9], ['2027-01-03', 2], ['2027-01-10', null], ['2027-01-17', 2.5]], otro = (mas) => { const e = estado({}, [PRONOSTICO]); for (const a of e.puesto.l) a.r = { ...a.r, usualesQueVienen: usuales, ...mas }; return String(pagina(e, PAGINA)); };
-  assert.equal(sinMarcas(otro()).match(/Lo usual en enero: cerca de S\/ 2,25/g).length, 2); // papa y zanahoria; el limón lleva su franja
-  assert.doesNotMatch(otro({ indice: 1 }), /Lo usual en enero/); // lo usual es de otra mezcla de variedades que el precio de al lado
+  assert.match(sin, /pue-sin-viene/); assert.doesNotMatch(sin, /hasta el 13 ene|en enero:/);
+  const usuales = [['2026-12-27', 9], ['2027-01-03', 2], ['2027-01-10', null], ['2027-01-17', 2.5]], otro = (mas) => { const e = estado({}, [PRONOSTICO]); for (const a of e.puesto.l) a.r = { ...a.r, normal: { valor: 2, anos: [2021, 2025] }, usualesQueVienen: usuales, ...mas }; return String(pagina(e, PAGINA)); };
+  assert.equal(sinMarcas(otro()).match(/De 2021 a 2025, en enero: cerca de S\/ 2,25/g).length, 2); // papa y zanahoria; el limón lleva su franja
+  assert.doesNotMatch(otro({ normal: { valor: 2 } }), /en enero:|undefined/); // sin decir de qué años no se sabe de cuándo es
+  assert.doesNotMatch(otro({ indice: 1 }), /en enero:/); // lo usual es de otra mezcla de variedades que el precio de al lado
   assert.doesNotMatch(uno, /pue-sin-viene/); assert.equal(uno.match(/pue-banda/g).length, 1);
-  assert.equal(uno.match(/7 u 8 de cada 10 veces/g).length, 2); assert.equal(uno.match(/de cada 10/g).length, 2); // en la clave y en «lo que viene»
+  const [pantalla, ventana] = uno.split('<details'); assert.doesNotMatch(pantalla, /de cada 10/); assert.match(ventana, /el precio queda ahí 7 u 8 de cada 10 veces/); assert.doesNotMatch(sin, /de cada 10/); // «¿veces de qué?»
   assert.doesNotMatch(String(pagina(estado({}, [{ ...PRONOSTICO, publicable: false }]), PAGINA)), /pue-banda/);
   assert.doesNotMatch(String(pagina(estado({ va: { k: 1, abre: 0, corre: false } }, [PRONOSTICO]), PAGINA)), /pue-banda/); // de un día de antes no sale
 });
@@ -209,7 +210,7 @@ test('un precio viejo dice hace cuántos días es', () => {
 
 test('un alimento cuya última visita es de antes lleva su fecha en la fila', () => {
   const d = doc(), n = d.nodos.find((x) => x.id === 'consumo-papa'); n.visitas.puesto.pop(); n.reciente = { ...n.reciente, fecha: DIAS[2], valor: 4.7, indice: 4.7 };
-  assert.match(sinMarcas(pagina(estado({ puesto: con(d) }), PAGINA)), /Papa al por mayor \+1,00 \. En el puesto, S\/ 4,70 subió 0,70 unas 2 veces lo usual al 28 dic/);
+  assert.match(sinMarcas(pagina(estado({ puesto: con(d) }), PAGINA)), /Papa al por mayor \+1,00 \. En el puesto, S\/ 4,70 subió 0,70 lo usual, S\/ 2,00 al 28 dic/);
 });
 
 test('sin dato en una punta no hay tubo, que se leería como que ahí no cambió, ni franja desde un precio que no se sabe', () => {

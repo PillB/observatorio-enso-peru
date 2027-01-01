@@ -318,10 +318,10 @@ function mismaCuenta(v) {
   return [0, 1].every((i) => COSAS.every((k) => Math.abs(delCamion(v, k, i) - (delCamion(v, mayor, i) * v.pct[k]) / (v.pct[mayor] || 1)) <= 0.6));
 }
 const enCentimos = (v) => COSAS.every((k) => v.centimos?.[k]?.length === 2 && ordenados(v.centimos[k])) && mismaCuenta(v);
-const conDias = (v, doc) => [v.antes, v.hoy].every((x) => esFecha(x?.fecha) && x.valor > 0) && v.antes.fecha < v.hoy.fecha && v.hoy.fecha <= enLima(doc.generado) && dias(v.hoy.fecha, doc.datosHasta) <= VIEJO;
+const conPrecios = (v, doc) => [v.antes, v.hoy].every((x) => esFecha(x?.fecha) && x.valor > 0) && v.antes.fecha < v.hoy.fecha && v.hoy.fecha <= enLima(doc.generado) && dias(v.hoy.fecha, doc.datosHasta) <= VIEJO;
 function viaje(o, doc, donde) {
   exige(o.cortes?.length > 0 && o.desvio === 'abierto', 'K11', `${donde}: cuenta la vuelta desde «${o.nombre}», que no tiene la vía cortada u otra abierta`);
-  exige(conDias(o.viaje, doc), 'K11', `${donde}: la vuelta desde «${o.nombre}» no dice de qué días son los dos precios del diésel, o el último es de hace más de dos semanas`);
+  exige(conPrecios(o.viaje, doc), 'K11', `${donde}: la vuelta desde «${o.nombre}» no dice de qué días son los dos precios del diésel, o el último es de hace más de dos semanas`);
   exige(suman(o.viaje.pct) && salenDe(o.viaje) && enCentimos(o.viaje), 'K11', `${donde}: las partes de la vuelta desde «${o.nombre}» no dan el total`);
 }
 

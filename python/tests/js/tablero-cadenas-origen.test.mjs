@@ -283,8 +283,8 @@ test('la provincia de la vía cortada lleva su departamento, que es el nombre de
 
 test('el rango va en soles si es de un precio que alguien paga, y en por ciento si es de varias variedades juntas', () => {
   const p = { ...pronostico(true), semanas: [{ fecha: '2027-01-24', p10: 1.5, p50: 2.2, p90: 3.28, base: 2.2 }] }, f = (r) => dice.loQueViene(p, r).replaceAll('\u00a0', ' ');
-  assert.equal(f({ fecha: '2026-12-30', valor: 2, indice: 2 }), 'Lo más probable el 24 ene: entre S/ 1,50 y S/ 3,28 el kilo; pasa 8 de cada 10 veces.');
-  assert.equal(f({ fecha: '2026-12-30', valor: 2.4, indice: 2 }), 'Lo más probable el 24 ene: entre 25 % menos y 64 % más que el 30 dic; pasa 8 de cada 10 veces.');
+  assert.equal(f({ fecha: '2026-12-30', valor: 2, indice: 2 }), 'Lo más probable el 24 ene: entre S/ 1,50 y S/ 3,28 el kilo.');
+  assert.equal(f({ fecha: '2026-12-30', valor: 2.4, indice: 2 }), 'Lo más probable el 24 ene: entre 25 % menos y 64 % más que el 30 dic.');
 });
 
 test('lo que viene así desde hace meses se dice, y lo que recién empieza no', () => {
@@ -359,11 +359,11 @@ test('se dibujan solo los rangos que pasaron su prueba', () => {
 test('lo que viene dice entre qué y qué contra el último precio, y qué quiere decir la franja', () => {
   const r = { fecha: '2026-12-30', valor: 7, indice: 4 }, semana = (p10, p90, fecha = '2027-01-03') => ({ fecha, p10, p25: p10, p50: 3, p75: p90, p90, base: 3.2 });
   const con = (mas, dia = r) => dice.loQueViene({ ...pronostico(true), semanas: [semana(2, 5)], ...mas }, dia);
-  assert.equal(con({}), 'Lo más probable el 3 ene: entre 50\u00a0% menos y 25\u00a0% más que el 30 dic; pasa 8 de cada 10 veces.');
-  assert.match(con({ semanas: [semana(1, 9), semana(5, 6, '2027-01-10')] }), /^Lo más probable el 10 ene: entre 25\u00a0% y 50\u00a0% más que el 30 dic;/);
-  assert.match(con({ semanas: [semana(1, 3)] }), / entre 25\u00a0% y 75\u00a0% menos que el 30 dic;/);
-  for (const dia of [null, { fecha: '2026-12-26', valor: 7, indice: 9 }]) assert.match(con({ semanas: [semana(1.6, 4.8)] }, dia), / entre 50\u00a0% menos y 50\u00a0% más que el 27 dic;/); // sin un día posterior, contra el precio con que se hizo: 3,2
-  assert.match(con({ rangoAncho: true }), /veces\. La franja va más ancha: /);
+  assert.equal(con({}), 'Lo más probable el 3 ene: entre 50\u00a0% menos y 25\u00a0% más que el 30 dic.');
+  assert.match(con({ semanas: [semana(1, 9), semana(5, 6, '2027-01-10')] }), /^Lo más probable el 10 ene: entre 25\u00a0% y 50\u00a0% más que el 30 dic\./);
+  assert.match(con({ semanas: [semana(1, 3)] }), / entre 25\u00a0% y 75\u00a0% menos que el 30 dic\./);
+  for (const dia of [null, { fecha: '2026-12-26', valor: 7, indice: 9 }]) assert.match(con({ semanas: [semana(1.6, 4.8)] }, dia), / entre 50\u00a0% menos y 50\u00a0% más que el 27 dic\./); // sin un día posterior, contra el precio con que se hizo: 3,2
+  assert.match(con({ rangoAncho: true }), /30 dic\. La franja va más ancha: /);
   assert.doesNotMatch(con({}), /ancha/);
 });
 
@@ -684,6 +684,14 @@ test('abierta, pregunta cada media hora; no interrumpe a quien mira la historia,
   assert.deepEqual([pedidos, visto.at(-1)], [5, '2027-01-03T12']);
   sigue = false; mirado = 0; for (let k = 0; k < 3; k += 1) await pasa(CADA);
   assert.deepEqual([pedidos, mirado, Object.keys(oye)], [5, 1, []]); // la primera vez ve que ya no está, y no hay segunda
+});
+test('una vista que el documento nuevo ya no trae lleva a la de los orígenes, y las otras se quedan; la del camino dice de dónde salen sus dos datos', () => {
+  const de = (vista, mas = {}) => conDocumento({ n: 4, vista }, { ...doc(origen()), ...mas }, AHORA);
+  assert.deepEqual(['viaje', 'chacra', 'origen', undefined].map((v) => de(v).vista), ['origen', 'origen', 'origen', 'origen']);
+  const MTC = { institucion: 'MTC', url: 'https://ejemplo.pe/vias' }, VIAJE = { km: 400, kmLarga: 800, antes: { fecha: '2026-02-04', valor: 10 }, hoy: { fecha: '2026-12-30', valor: 15 }, pct: { via: 100, diesel: 50, juntos: 200, extra: 50 }, centimos: { via: [2, 6], diesel: [1, 3], juntos: [4, 12] } };
+  const conVia = { caminos: [{ nodo: 'abasto-papa', fecha: '2026-12-31', origenes: [{ lugar: '12', nombre: 'Junín', parte: 40, desvio: 'abierto', viaje: VIAJE, cortes: [{ via: 'PE-22', lugar: '1201', km: '100', desde: '2026-12-30', que: 'Huaico' }] }] }] };
+  const d = doc(origen()), con = de('viaje', { ...conVia, nodos: [...d.nodos, nodo('diesel', 'Diésel', [['2026-12-30', 15]], { fuente: { institucion: 'OSINERGMIN', url: 'https://ejemplo.pe/d' } }), nodo('vias', 'Vías', [['2026-12-31', 1]], { fuente: MTC })] });
+  assert.deepEqual([con.vista, con.fuentes.diesel?.institucion, con.fuentes.vias], ['viaje', 'OSINERGMIN', con.son[0].vias]); assert.ok(con.son[0].vias);
 });
 test('al entrar datos nuevos, la última semana pasa a ser la nueva, y quien miraba otra sigue en la suya', () => {
   const otra = () => origen((o) => { o.semanas = [...SEMANAS.slice(1), '2027-01-03']; }), con = (mas) => conDocumento({ n: 4, ...mas }, doc(origen()), AHORA);

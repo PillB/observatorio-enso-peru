@@ -12,16 +12,19 @@ export const conMas = (v) => `${v >= 0.05 ? '+' : v <= -0.05 ? '−' : ''}${fmtN
 /** «enero». Los años no hacen falta: entre la siembra y la cosecha van cinco meses. */
 export const mesDe = (ym) => MESES[Number(ym.slice(5, 7)) - 1];
 const esLimaZona = (zona) => zona === 'Lima';
-/** «Barranca, en la región Lima»: la provincia sola no la ubica todo el mundo. Una que se llama como su región no la repite. */
-export const conZona = ({ nombre, zona }) => (!zona || (zona === nombre && !esLimaZona(zona)) ? nombre : esLimaZona(zona) ? `${nombre === 'Lima' ? 'la provincia de Lima' : `${nombre}, región Lima`}` : `${nombre}, ${zona}`);
-export const pregunta = (f) => `¿Cuánto calor le conviene ${aSu(f.nombre)}?`;
+/** «Barranca, región Lima»: la provincia sola no la ubica todo el mundo. Una que se llama como su región dice que es la provincia: «Arequipa» se leía como la región
+ *  entera, y solo es el valle de la ciudad y su sierra. */
+export const conZona = ({ nombre, zona }) => (!zona ? nombre : zona === nombre ? `la provincia de ${nombre}` : `${nombre}, ${esLimaZona(zona) ? 'región Lima' : zona}`);
+/** La etapa va en la pregunta: al limón le conviene una noche fresca para florecer, y no todo el año. */
+const enSuEtapa = (etapa) => (etapa === 'floración' ? ' para florecer' : etapa.startsWith('cuando ') ? ` ${etapa}` : '');
+export const pregunta = ({ nombre, regla: { etapa } }) => `¿Cuánto calor le conviene ${aSu(nombre)}${enSuEtapa(etapa)}?`;
 
 /** Las noches que cuentan para una cosecha son de meses antes: sin su fecha se leen como las de hoy. */
 export const cuandoFue = ({ desde, hasta }) => (desde && hasta ? `del ${fechaCorta(desde)} al ${fechaCorta(hasta)}` : '');
-/** ``raro``: en otros lugares pasa cada año, y en este no. Eso dice por qué se nombra a uno que no es el más caliente. */
+/** ``raro``: en otros lugares pasa cada año, y en este no. Lo usual de ahí dice por qué se nombra a uno que no es el más caliente. */
 function cuantoHace(x, { variable, limite }, { noches = false, raro = false } = {}) {
   const cuando = cuandoFue(x);
-  return `${grados(x.valor)} ${noches ? '' : `${DE[variable]} `}en ${conZona(x)}${cuando ? `, ${cuando}` : ''}${raro ? ', que no suele pasarlo' : ''}; le conviene hasta ${grados(limite)}`;
+  return `${grados(x.valor)} ${noches ? '' : `${DE[variable]} `}en ${conZona(x)}${cuando ? `, ${cuando}` : ''}${raro ? `, donde lo usual es ${grados(x.usual)}` : ''}; le conviene hasta ${grados(limite)}`;
 }
 /** El titular sale del lugar que más se aparta. «Al borde»: más cerca del límite que lo que yerra la temperatura. */
 export function titular(f, m) {
@@ -50,10 +53,11 @@ const entreCuanto = ({ menos, mas, alMenos }) => (alMenos ? `al menos ${pct(meno
 export const rinde = (x) => (!x.pasa ? '' : Math.round(x.mas) ? `${entreCuanto(x)}\u00a0% menos` : 'como cada año');
 /** Lo que va en la columna de la hectárea. */
 export const enLaHectarea = (x, limite) => rinde(x) || (Math.abs(x.sobre) < MARGEN ? `al borde de ${grados(limite)}` : `no pasa de ${grados(limite)}`);
-/** Qué le pasa a la planta y, donde se puede decir, cuánto rinde. Siempre por hectárea y siempre según estudios. Lo que se cosecha este mes o después, en «rendiría». */
+/** Qué le pasa a la planta y, donde se puede decir, cuánto rinde. De un cultivo de ahora, aquí va también lo que se vio en el Perú: abajo, calmaba tarde a quien ya se
+ *  había alarmado con el titular. Siempre por hectárea y siempre según estudios. Lo que se cosecha este mes o después, en «rendiría». */
 export function gris(f, m, hoy) {
   const x = primero(m), verbo = m.mes && m.mes >= hoy.slice(0, 7) ? 'rendiría' : 'rinde', cifra = f.regla.pierde && x.pasa && x.vivo ? `Según estudios, con ese calor la hectárea ${verbo} ${rinde(x)}${Math.round(x.mas) ? ' que en un año normal' : ''}. ` : '';
-  return `${cifra}${f.regla.quePasa}`;
+  return [cifra + f.regla.quePasa, m.mes ? '' : f.regla.enElPeru].filter(Boolean).join(' ');
 }
 /** «19,5 °C de noche en Barranca, región Lima, del 12 set al 10 oct; le conviene hasta 15 °C», para la otra pantalla. Donde ahora no hay cultivo en esa etapa no dice
  *  nada. Ahí al lado van las noches de estas semanas: las de una cosecha, sin sus fechas, no se ponen. */

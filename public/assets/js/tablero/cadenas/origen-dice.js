@@ -172,9 +172,12 @@ export function loUsualQueViene({ reciente: r }) {
   return u ? `: en ${u.mes}, cerca de ${soles(u.valor)} ${r.indice === r.valor ? 'el kilo' : elKilo(r.variedad)}`.replace(/,$/, '') : '';
 }
 const MAS_ANCHA = ' La franja va más ancha: en estas semanas el precio se mueve más que de costumbre.';
-/** Lo que viene: entre qué y qué, y cuántas veces. Sin «cae entre», que se leía como que el precio baja. ``veces``: de cada 10, las que cae ahí; en el puesto son 7 u 8. Cuánto acertó y por qué no
+/** Lo que viene: entre qué y qué. Sin «cae entre», que se leía como que el precio baja. Cuántas veces queda ahí va en «La tabla y cómo se cuenta», con ``rango``: a
+ *  6 de 6 lectores «8 de cada 10 veces» los frenó en seco («¿veces de qué?»). Cuánto acertó y por qué no
  *  hay pronóstico van en lecturas.md. */
-export function loQueViene(p, r, veces = '8') {
+/** ``veces``: de cada 10, las que el precio queda en el rango; en el puesto son 7 u 8. */
+export const rango = (veces = '8') => `«Lo más probable» es un rango: el precio queda ahí ${veces} de cada 10 veces.`;
+export function loQueViene(p, r) {
   const fin = p.semanas.at(-1);
-  return `Lo más probable el ${fechaCorta(fin.fecha)}: ${hastaDonde(p, [fin.p10, fin.p90], r)}; pasa ${veces} de cada 10 veces.${p.viejo ? ` Sale de los precios hasta el ${fechaCorta(p.corte)}.` : ''}${p.rangoAncho ? MAS_ANCHA : ''}`;
+  return `Lo más probable el ${fechaCorta(fin.fecha)}: ${hastaDonde(p, [fin.p10, fin.p90], r)}.${p.viejo ? ` Sale de los precios hasta el ${fechaCorta(p.corte)}.` : ''}${p.rangoAncho ? MAS_ANCHA : ''}`;
 }
