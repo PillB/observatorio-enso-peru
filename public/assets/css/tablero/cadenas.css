@@ -599,6 +599,8 @@
 [data-subpestana=cadenas][data-ancha] .tod-e-chacra b { margin-right: 0.35rem; }
 [data-subpestana=cadenas][data-ancha] .tod-e-chacra small { overflow: visible; white-space: normal; }
 [data-subpestana=cadenas] .tod-e.tod-fino :is(b, small) { padding: 0 0.25rem; border-radius: 3px; background: var(--bg-elev); }
+/* El Tablero pone con mayúscula lo que empieza un renglón; aquí la frase viene de la cifra («18 % menos que lo usual»), y «s/d» se escribe así. */
+body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-panel ~ .cad-datos td)::first-letter { text-transform: none; }
 [data-subpestana=cadenas] .tod-e.tod-manda { box-shadow: inset 0 0 0 2px var(--fg); }
 [data-subpestana=cadenas] .tod-e:hover { box-shadow: inset 0 0 0 2px var(--cad-vidrio); }
 [data-subpestana=cadenas] .tod-e:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }

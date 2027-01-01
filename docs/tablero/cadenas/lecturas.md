@@ -25,7 +25,8 @@ Lo que la pantalla no dice y hay que saber:
   leyeron contra lo usual; además era Chiclayo, que manda 1 de cada 200 tomates. Ahora el ancho quiere decir lo mismo en las tres primeras estaciones. Los grados y sus fechas, de la provincia que más manda de las
   que pasan, van en la tabla y en voz alta. No dice que por eso llegue menos.
 * **Lo desteñido de la chacra es lo que viene de donde no hay dato:** las provincias que juntan valle y sierra, cuya temperatura no es la de ninguna de las dos, y las que no se miden. De la cebolla es el 85 %,
-  que es Arequipa. Las medidas que están bajo su límite vienen en `limites[].frescas`; si el documento no las trae, solo se destiñen las que juntan valle y sierra. Antes se desteñía el 86 % de la zanahoria, que
+  que es Arequipa. Las medidas que están bajo su límite vienen en `limites[].frescas`; si el documento no las trae, solo se destiñen las que juntan valle y sierra. La
+  tabla las nombra (`sinDecir`): Huánuco no es «fresca» ni pasa el límite, porque tiene campos tibios y fríos. Antes se desteñía el 86 % de la zanahoria, que
   sale de Huancayo, donde sí se mide y hay 14,6 °C contra un límite de 24. Si no hay calor de más y de la mitad o más no se sabe, va «s/d»; si lo hay, el
   cuadro dice también de cuánto no hay dato: con «13 %» solo, se leía «está bien».
 * **El calor de hoy no tocó lo que llegó hoy.** En la cebolla, la zanahoria y el tomate es calor de cuando florecen o engordan, y cuenta para lo que se coseche después: así va en la clave, en la tabla y en voz alta.

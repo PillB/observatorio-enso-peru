@@ -418,6 +418,14 @@ def test_todo_el_camino_no_corta_ninguna_frase(abre):
     assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => x.scrollWidth > Math.max(x.clientWidth, x.offsetWidth)).map((x) => x.textContent)") == []
 
 
+@pytest.mark.browser
+def test_en_todo_el_camino_lo_que_sigue_a_una_cifra_va_con_minuscula(abre):
+    """El Tablero pone con mayúscula lo que empieza un renglón, y salía «18 % menos Que lo usual»."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    assert page.evaluate("[...document.querySelectorAll('.tod-e small')].filter((x) => getComputedStyle(x, '::first-letter').textTransform !== 'none').map((x) => x.textContent)") == []
+
+
 def rama_con_sustitutos(route):
     """El documento de hoy con lo que va en lugar de la papa: casi siempre viene sin eso. Son las cifras del 27 de diciembre de 2026, con las fechas del documento."""
     d, x = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/sustitutos-papa.json"))

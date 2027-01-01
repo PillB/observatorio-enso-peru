@@ -101,6 +101,11 @@ test('el calor se enciende desde 10 de cada 100 kg, como la vía, y el que hace 
   assert.deepEqual([luz([ISLAY()], 10), luz([ISLAY()], 9)], ['mas', '']);
   const cada = chacraCon([CAMANA({ usualPasa: true }), ISLAY()], manda(9)); assert.deepEqual([Math.round(cada.v), cada.luz], [69, '']); // los 69 salen de ahí; 60, como todos los años
 });
+test('la tabla nombra de quién no hay dato: y si son muchas, tres y cuántas más', () => {
+  const dice_ = (sinDecir, ...l) => dice.entera('chacra', chacraCon(l, (d) => { conFrescas()(d); d.limites[0].sinDecir = sinDecir; return d; })).match(/del \d+ %, sin dato([^;]*)/)?.[1].replace(', fuera de lo ordinario', '');
+  const MIXTA = CAMANA({ altura: 'costa y sierra' });
+  assert.deepEqual([dice_([], MIXTA, ISLAY(), sitio('1401', 'Chiclayo', { altura: 'costa y sierra' })), dice_(['Huánuco'], MIXTA, ISLAY()), dice_(['Huánuco', 'Ambo'], CAMANA()), dice_(['A', 'B', 'C', 'D', 'E'], CAMANA()), dice_(['A', 'B', 'C', 'D'], CAMANA()), dice_(undefined, CAMANA())], [': Camaná', ': Camaná, Huánuco', ': Huánuco, Ambo', ': A, B, C y otras 2', ': A, B, C, D', '']);
+});
 test('si de la mitad o más no hay dato se dice en el cuadro: con «13 %» solo, se leía «está bien»', () => {
   const MIXTA = CAMANA({ altura: 'costa y sierra' }), bajo = (...l) => sinMarcas(dice.bajo('chacra', chacraCon(l, conFrescas())));
   assert.equal(bajo(MIXTA, ISLAY()), 'sale de donde ahora hace calor de más; del 70 %, sin dato'); assert.equal(bajo(CAMANA(), ISLAY()), 'sale de donde ahora hace calor de más'); // de 10 de cada 100 tampoco hay, y va en la tabla

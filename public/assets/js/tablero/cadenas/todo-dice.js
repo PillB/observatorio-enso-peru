@@ -46,7 +46,9 @@ const suPrecio = (x) => `${contraLoUsual(x.v)}${x.soles ? `, ${soles(x.soles)} $
 /** Los grados y sus fechas, de la provincia que más manda de las que pasan. La papa se cosecha meses después de las noches que cuentan: las suyas llevan su propia fecha. El calor de los otros es de
  *  ahora, cuando florecen: toca a lo que se cosechará, y no a lo que ya llegó. */
 const cuantoCalor = ({ de, ceso }) => `de ahí, la que más manda es ${de.nombre}, ${de.siembra ? `con noches ${cuandoFue(de)} ` : ''}${grados(de.sobre)} sobre lo que le conviene${de.siembra ? '' : ` en las cuatro semanas al ${fechaCorta(ceso)}; cuenta para lo que se coseche después`}`;
-const sinSaber = ({ nose }) => (Math.round(nose) ? `; del ${Math.round(nose)} %, sin dato` : '');
+/** Hasta cuatro nombres; si son más, tres, y cuántas son las demás. */
+const suyas = (l) => (l.length ? `: ${l.length > 4 ? `${l.slice(0, 3).join(', ')} y otras ${l.length - 3}` : l.join(', ')}` : '');
+const sinSaber = ({ nose, sinDecir = [] }) => (Math.round(nose) ? `; del ${Math.round(nose)} %, sin dato${suyas(sinDecir)}` : '');
 const laChacra = (x) => (!Math.round(x.v) ? 'nada sale de donde hace más calor del que le conviene' : x.es === 'lluvia' ? `el ${Math.round(x.v)} % sale de ${x.lugar}, donde ya llovió ${mm(x)}` : `el ${Math.round(x.v)} % sale de donde ${x.de.siembra ? 'hubo' : 'ahora hace'} más calor del que le conviene; ${cuantoCalor(x)}`);
 const ENTERA = {
   chacra: (x) => `${laChacra(x)}${sinSaber(x)}`,

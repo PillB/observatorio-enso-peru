@@ -193,7 +193,7 @@ function deLosProximos() {
 }
 const enLosMeses = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelCampo(e)}${clima(e)}</div>${paginaDeLosProximos(e, deLosProximos())}${papel(enLosProximos(e))}`;
 /** Todo el camino: las cinco filas se reparten lo que queda entre la noticia y las semanas, que miden ``RESTO_DE_TODO`` letras. */
-const RESTO_DE_TODO = 34;
+const RESTO_DE_TODO = 34.4;
 /** Desde aquí caben dos renglones bajo la cifra, y la fila es más alta (``@container`` en cadenas.css). */
 const MEDIANA = 46;
 const deTodo = () => { const letra = laLetra(); return ancha() ? Math.max(4.2 * letra, Math.min(7.5 * letra, (innerHeight - RESTO_DE_TODO * letra) / 5)) : (innerWidth < MEDIANA * letra ? 4.6 : 6) * letra; };
