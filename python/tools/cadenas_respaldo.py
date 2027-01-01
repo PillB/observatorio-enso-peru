@@ -151,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--datos", type=Path, required=True, help="la carpeta con las series de la primera fuente")
     p.add_argument("--dias", type=int, default=14, help="cuántos días hacia atrás se comparan")
     a, hoy = p.parse_args(argv), datetime.now(LIMA).date()
-    with httpx.Client(timeout=90, follow_redirects=True) as cliente:
+    with httpx.Client(timeout=90, headers={"User-Agent": UA}, follow_redirects=True) as cliente:
         vistos = list(revisa(cliente, a.datos, hoy - timedelta(days=a.dias), hoy))
     for sirve, dicho in vistos:
         print(dicho if sirve else f"::warning::Respaldo: {dicho}", flush=True)

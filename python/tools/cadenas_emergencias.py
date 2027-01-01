@@ -24,12 +24,12 @@ import httpx
 from enso.cadenas import datos_emergencias as indeci
 from enso.cadenas import datos_perdidas as abierta
 from enso.cadenas.datos_base import escribe
+from enso.nombre import UA
 
 RAIZ = Path(__file__).resolve().parents[2]
 CATALOGO = RAIZ / "public" / "assets" / "historico" / "eventos.zip"
 LIMITES = RAIZ / "python" / "enso" / "data" / "limites-ign.json.gz"
 SEGURO = "https://www.datosabiertos.gob.pe/sites/default/files/Consolidado_todas_%20las_campa%C3%B1as_agricolas_sac_0.csv"
-AGENTE = {"User-Agent": "proyecto-datos-abiertos/1.0 (programa automatico)"}
 
 
 def catalogo(zip_: Path) -> list[indeci.Emergencia]:
@@ -68,7 +68,7 @@ def perdidas(sale: Path, archivos: Iterable[Path], area: dict[str, float]) -> It
 def _seguro(archivo: Path | None) -> str:
     if archivo:
         return archivo.read_text(encoding="utf-8-sig")
-    return httpx.get(SEGURO, headers=AGENTE, timeout=60, follow_redirects=False).raise_for_status().content.decode("utf-8-sig")
+    return httpx.get(SEGURO, headers={"User-Agent": UA}, timeout=60, follow_redirects=False).raise_for_status().content.decode("utf-8-sig")
 
 
 def rehace(sale: Path, seguro: Path | None, abiertas: Iterable[Path] = ()) -> Iterator[str]:
