@@ -1,6 +1,8 @@
 // Revisa los dos archivos de los visores antes de dibujar. La página y la prueba de lo publicado llaman a esta misma función:
 // un archivo que no cumple se dice con palabras y no se dibuja a medias.
 
+import { joinEs } from '../../lib/lista.js';
+
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const ESTADOS = ['al_dia', 'tarde', 'sin_dato'];
 const SIEMPRE = ['alimento', 'bloques', 'periodo', 'pruebas'];
@@ -35,6 +37,6 @@ export function revisa(d) {
 export function revisaGeografia(g, d) {
   exige(g?.RELIEVE && g.rutas && Array.isArray(g.LIMA), 'el mapa de los visores llegó incompleto');
   const sin = (d.rios?.r ?? []).filter((x) => !g.rutas[x.u]?.p).map((x) => x.n);
-  exige(!sin.length, `el mapa de los visores no trae la ruta de ${sin.slice(0, 3).join(', ')}`);
+  exige(!sin.length, `el mapa de los visores no trae la ruta de ${joinEs(sin, 3)}`);
   return g;
 }

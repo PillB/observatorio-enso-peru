@@ -1,5 +1,6 @@
 // Lo que la página dice de cada visor: de cuándo es, si llegó tarde, si su precio se está revisando y por qué falta uno.
 // Lee los datos ya puestos, así que se carga después de ellos (visores.js).
+import { joinEs } from '../../lib/lista.js';
 import { texto } from '../visores/base.js';
 import { ABIERTA, D, NOTAS, Nom, RET, SIN_HOY, enRevision, estado, fecha, lista, precioDe, soles } from '../visores/datos.js';
 import { V as TODOS } from '../visores/visores.js';
@@ -67,7 +68,7 @@ export function encabezado() {
 /** Precios que se están revisando y semanas que no entraron: se dice antes de mirar. */
 export function ojo() {
   const o = RET?.otros ?? [], uno = (x) => `${x.n}${x.precio !== null ? `, ${soles(x.precio)}` : ''} (${fecha(x.hasta)})`;
-  const revisan = o.length && `En revisión, con su último precio bueno: ${lista([...o.slice(0, 3).map(uno), o.length > 3 && `${o.length - 3} más`])}.`;
+  const revisan = o.length && `En revisión, con su último precio bueno: ${joinEs(o.map(uno), 3)}.`;
   const todo = [revisan, ...NOTAS].filter(Boolean);
   return todo.length ? `Ojo. ${todo.join(' ')}` : '';
 }

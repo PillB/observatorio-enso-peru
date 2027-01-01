@@ -88,7 +88,14 @@ def _propias(fallas):
 
 
 def _dibujado(page):
-    page.wait_for_function(f"({PINTADO})() > 30")
+    """Mira cada décima de segundo, hasta cinco: ``wait_for_function`` usa eval y la CSP del sitio lo prohíbe."""
+    puntos = 0
+    for _ in range(50):
+        puntos = page.evaluate(PINTADO)
+        if puntos > 30:
+            return
+        page.wait_for_timeout(100)
+    pytest.fail(f"el dibujo no se pintó: {puntos} puntos")
 
 
 def _guarda(page, nombre):
