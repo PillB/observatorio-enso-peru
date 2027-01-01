@@ -84,6 +84,13 @@ def test_se_toma_el_mas_nuevo_por_su_fecha_y_no_por_su_nombre():
     assert d.mas_nuevo(al_reves, d.PRECIOS)[1:] == (date(2027, 1, 1), date(2026, 12, 1))
 
 
+@pytest.mark.parametrize("otra_vez, queda", [("15/01/2027", "boletin-de-precios.pdf"), ("01/12/2026", "precios-al-consumidor-diciembre-2026.pdf")])
+def test_si_un_informe_sale_dos_veces_vale_el_ultimo(otra_vez, queda):
+    """El de noviembre, con la fecha cambiada a la del mes en que salió el de diciembre."""
+    hay = d.salidas(LEIDO["precios"]["lista"].replace("01/12/2026", otra_vez), d.PRECIOS)
+    assert hay[date(2026, 12, 1)].url.endswith(f"/{queda}") and [*hay][-1] == date(2026, 12, 1)
+
+
 def test_la_lista_de_otra_cosa_no_sirve():
     with pytest.raises(FuenteCambio, match="ya no trae la lista de «Informe de Precios»"):
         d.mas_nuevo(LEIDO["produccion"]["lista"], d.PRECIOS)

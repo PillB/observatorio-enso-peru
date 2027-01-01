@@ -3,7 +3,9 @@
 * **Se buscan en gob.pe,** no en la biblioteca del INEI: el de condiciones de vida salió allá el 24 de diciembre de 2026, y ocho días después la biblioteca seguía con el anterior.
 * **El hambre se compara con el informe de hace un año,** los dos recién salidos, como hace el INEI. Con una cifra ya corregida, no: los cuatro trimestres de 2015 decían 32,4 % al salir, y el
   año corregido quedó en 23,9 %.
-* **Las dos cifras son de encuestas.** Si el cambio cabe en su error, la frase lo dice.
+* **Las dos cifras son de encuestas.** Solo se dice que hay más o menos gente si el cambio pasa de su error. Si no, van las dos cifras.
+* **Junto al hambre va cuánto subía la comida en esos meses y cuánto sube ahora.** La encuesta sale tres meses tarde: la de setiembre de 2026 es de antes del salto de los precios, y «casi las
+  mismas», sin eso, se lee como si el salto no hubiera hecho daño.
 * **El trabajo va en doce meses:** la cosecha mueve de un trimestre a otro más gente que un mal año. El renglón junta tres actividades porque el INEI no las publica por separado. La pesca es
   una de cada cuarenta personas.
 * **Si cambia una palabra de la frase, o el orden de una columna, se detiene:** los cinco grupos de trabajo tienen que sumar el total, y el renglón tiene que decir lo mismo en las dos tablas.
@@ -18,7 +20,7 @@ from statistics import fmean
 from typing import Callable, Iterable, NamedTuple, Optional
 
 from ..feeds import MONTHS_ES
-from .datos_ultimos import CASI, NOMBRES, UNIDAD, cuanto, mas
+from .datos_ultimos import NOMBRES, UNIDAD, cuanto, mas
 from .refresco import FuenteCambio
 
 SITIO = "https://www.gob.pe"
@@ -44,6 +46,8 @@ VIDA = Lista(f"{SITIO}/institucion/inei/colecciones/6059-condiciones-de-vida", 3
 ERROR_VIDA, ERROR_TRABAJO = 2.6, 5.2
 #: Lee el informe que se le pide, hoja por hoja.
 Trae = Callable[[Informe], Iterable[str]]
+#: Cuánto subía la comida de la casa en Lima ese mes, contra un año antes, en por ciento. Sin mes, el último que salió.
+Sube = Callable[[Optional[date]], tuple[date, float]]
 
 
 # --- La lista -----------------------------------------------------------------------------------------------------------------
@@ -104,7 +108,7 @@ def deficit(hojas: Iterable[str], mes: date) -> float:
     raise FuenteCambio(f"{CAMBIA} en {mes:%Y-%m}")
 
 
-def _de_cada_cien(x: float) -> str:
+def _entero(x: float) -> str:
     """Sin decimales, y la mitad hacia arriba: ``round`` haría 38 de 38,5."""
     return str(int(x + 0.5))
 
@@ -113,14 +117,22 @@ def _los_tres(fin: date) -> str:
     return f"{NOMBRES[fin.month - 2]} a {NOMBRES[fin.month]}"
 
 
-def vida(trae: Trae, hay: dict[date, Informe]) -> dict:
+def _la_comida(sube: Sube, mes: date) -> str:
+    """Solo si subía entonces y sube ahora: la frase es para quien vea los precios de hoy junto a una encuesta de hace meses."""
+    (_, entonces), (ultimo, ahora) = sube(mes), sube(None)
+    if min(entonces, ahora) < 0.5:
+        return ""
+    return f" En Lima, la comida subía {_entero(entonces)} % al año en {NOMBRES[mes.month]} y {_entero(ahora)} % en {NOMBRES[ultimo.month]}."
+
+
+def vida(trae: Trae, hay: dict[date, Informe], sube: Sube) -> dict:
     este = hay[max(hay)]
     if (antes := mas(este.mes, -12)) not in hay:
         raise FuenteCambio(f"gob.pe no trae el informe de condiciones de vida de {antes:%Y-%m}, para comparar")
     ahora, entonces = (deficit(trae(x), x.mes) for x in (este, hay[antes]))
-    compara = "casi las mismas" if abs(round(ahora - entonces, 1)) < ERROR_VIDA else _de_cada_cien(entonces)
-    dice = (f"De {_los_tres(este.mes)} de {este.mes.year}, {_de_cada_cien(ahora)} de cada 100 personas vivían en casas donde la comida no da las calorías que necesitan. "
-            f"Un año antes, {compara}. Lo de {_los_tres(mas(este.mes, 3))} sale en {NOMBRES[mas(este.mes, 3 + VIDA.tarda).month]}.")
+    compara = "casi las mismas" if abs(round(ahora - entonces, 1)) <= ERROR_VIDA else _entero(entonces)
+    dice = (f"De {_los_tres(este.mes)} de {este.mes.year}, {_entero(ahora)} de cada 100 personas vivían en casas donde la comida no da las calorías que necesitan. "
+            f"Un año antes, {compara}.{_la_comida(sube, este.mes)} Lo de {_los_tres(mas(este.mes, 3))} sale en {NOMBRES[mas(este.mes, 3 + VIDA.tarda).month]}.")
     return _parte("pobreza", ahora, "% de la gente", "Gente que vive donde la comida no da las calorías que necesita", dice, este, VIDA, unAnoAntes=entonces)
 
 
@@ -171,14 +183,24 @@ def ocupados(hojas: Iterable[str], mes: date) -> dict[date, float]:
     return sale
 
 
+def _millones(miles: float) -> str:
+    return f"{miles / 1000:.1f}".replace(".", ",")
+
+
+def _contra(valor: float, ahora: str, antes: str) -> str:
+    """«Más» o «menos» solo si pasa del error de la encuesta."""
+    if abs(round(valor, 1)) > ERROR_TRABAJO:
+        return f", {cuanto(valor)} en los doce anteriores."
+    return ", casi las mismas que en los doce anteriores." if ahora == antes else f"; en los doce anteriores, {antes} millones."
+
+
 def trabajo(trae: Trae, hay: dict[date, Informe]) -> dict:
     este = hay[max(hay)]
     miles = ocupados(trae(este), este.mes)
     ahora, antes = (fmean(miles[mas(este.mes, -3 * i)] for i in range(k, k + 4)) for k in (0, 4))
     valor = 100 * (ahora / antes - 1)
-    cabe = " Esa diferencia cabe en el error de la encuesta." if CASI <= abs(round(valor, 1)) < ERROR_TRABAJO else ""
-    dice = (f"En los doce meses hasta {NOMBRES[este.mes.month]} de {este.mes.year} trabajaban en el campo, la pesca y la minería {ahora / 1000:.1f} millones de personas".replace(".", ",")
-            + f", {cuanto(valor)} en los doce anteriores.{cabe}")
+    dice = (f"En los doce meses hasta {NOMBRES[este.mes.month]} de {este.mes.year} trabajaban en el campo, la pesca y la minería {_millones(ahora)} millones de personas"
+            + _contra(valor, _millones(ahora), _millones(antes)))
     return _parte("empleo", valor, UNIDAD, "Gente que trabaja en el campo, la pesca y la minería", dice, este, TRABAJO)
 
 

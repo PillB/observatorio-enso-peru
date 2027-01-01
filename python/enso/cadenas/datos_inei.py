@@ -51,13 +51,17 @@ _DIA = re.compile(r"\b(\d\d)/(\d\d)/(\d{4})\b")
 _MES = rf"(?P<mes>{'|'.join(MONTHS_ES)})(?P<ano>20\d\d)"
 
 
-def mas_nuevo(pagina: str, de: Informe) -> Salida:
-    """El último de la lista. El INEI la ordena al revés, pero se busca por la fecha."""
-    salidas = [(date(int(d[3]), int(d[2]), int(d[1])), url) for url, celdas in _FILA.findall(pagina) if de.nombre in celdas and (d := _DIA.search(celdas))]
-    if not salidas:
+def salidas(pagina: str, de: Informe) -> dict[date, Salida]:
+    """Las de la lista, por el mes que miden y la última al final. El INEI la ordena al revés, pero se mira la fecha."""
+    hay = [(date(int(d[3]), int(d[2]), int(d[1])), url) for url, celdas in _FILA.findall(pagina) if de.nombre in celdas and (d := _DIA.search(celdas))]
+    if not hay:
         raise FuenteCambio(f"la página del INEI ya no trae la lista de «{de.nombre}»: {de.pagina}")
-    dia, url = max(salidas)
-    return Salida(SITIO + url, dia, mas(dia, -de.tarda))
+    return {mes: Salida(SITIO + url, dia, mes) for dia, url in sorted(hay) for mes in [mas(dia, -de.tarda)]}
+
+
+def mas_nuevo(pagina: str, de: Informe) -> Salida:
+    hay = salidas(pagina, de)
+    return hay[max(hay)]
 
 
 def paginas(pdf: bytes) -> Iterator[str]:
@@ -136,8 +140,13 @@ def produccion(hojas: Iterable[str], salida: Salida) -> dict:
     return {"ultimos": [caja(k, salida.mes, c[-1], c[0], de) for k, c in cifras.items()]}
 
 
+def sube_la_comida(hojas: Iterable[str], salida: Salida) -> float:
+    """Cuánto más cuesta que un año antes la que se compra para la casa, en Lima, en por ciento."""
+    return _cifras(_renglones(hojas, LIMA, salida.mes), LIMA, "01. ALIMENTOS Y BEBIDAS NO ALCOHÓLICAS")[-1]
+
+
 def precios(hojas: Iterable[str], salida: Salida) -> dict:
-    valor, mes = _cifras(_renglones(hojas, LIMA, salida.mes), LIMA, "01. ALIMENTOS Y BEBIDAS NO ALCOHÓLICAS")[-1], salida.mes
+    valor, mes = sube_la_comida(hojas, salida), salida.mes
     dice = f"En {NOMBRES[mes.month]} de {mes.year}, la comida que se compra para la casa costaba en Lima {cuanto(valor)} un año antes."
     return {"ultimos": [{"caja": "precios", "valor": round(valor, 1), "unidad": SIN_COMER_FUERA, "mes": f"{mes:%Y-%m}", "que": "Comida comprada para la casa, en Lima", "dice": dice,
                          "quien": "INEI", "url": salida.url, "vence": vence(mes, PRECIOS.tarda).isoformat()}]}

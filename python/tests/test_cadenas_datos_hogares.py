@@ -1,5 +1,6 @@
 """Los dos informes de cada tres meses del INEI sobre la gente. Las cifras que se esperan se copiaron a mano de los PDF: «Condiciones de vida», punto 5, de los terceros trimestres de 2025 y 2026;
-«Mercado laboral», cuadros 1.10 y 06, del tercer trimestre de 2026. El promedio de doce meses se sacó aparte, con una calculadora."""
+«Mercado laboral», cuadros 1.10 y 06, del tercer trimestre de 2026. El promedio de doce meses se sacó aparte, con una calculadora.
+«Informe de precios» de octubre de 2026 y enero de 2027, Lima, alimentos y bebidas no alcohólicas: 3,87 en setiembre y 13,22 en diciembre."""
 
 import json
 from copy import deepcopy
@@ -13,14 +14,25 @@ pytest.importorskip("numpy")
 
 from enso.cadenas import arrastre, documento  # noqa: E402
 from enso.cadenas import datos_hogares as d  # noqa: E402
+from enso.cadenas import datos_inei  # noqa: E402
 from enso.cadenas.refresco import FuenteCambio  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla  # noqa: E402
 from tools import cadenas_refresca as t  # noqa: E402
 
 LEIDO = json.loads((Path(__file__).parent / "fixtures" / "cadenas" / "inei-gente.json").read_text(encoding="utf-8"))
+INFORMES = json.loads((Path(__file__).parent / "fixtures" / "cadenas" / "inei-informes.json").read_text(encoding="utf-8"))["precios"]
+PRECIOS, LOS_PRECIOS = {"2026-09": LEIDO["precios"]["2026-09"], "2026-12": INFORMES["2026-12"]["hojas"]}, "".join(LEIDO["lista"]["precios"])
 LISTAS = {d.VIDA.pagina: "".join(LEIDO["lista"]["vida"]), d.TRABAJO.pagina: "".join(LEIDO["lista"]["trabajo"])}
 HOY, SETIEMBRE, UN_ANO_ANTES = date(2027, 1, 1), date(2026, 9, 1), date(2025, 9, 1)
-DE_QUE = {"vida": (d.VIDA, d.vida), "trabajo": (d.TRABAJO, d.trabajo)}
+SUBIA = {"2026-09": 3.87, None: 13.22}
+
+
+def _sube(sube=None):
+    """De diciembre, que era el último, y de setiembre, que es cuando acaba la encuesta."""
+    return lambda mes: (mes or date(2026, 12, 1), {**SUBIA, **(sube or {})}[mes and f"{mes:%Y-%m}"])
+
+
+DE_QUE = {"vida": (d.VIDA, lambda trae, hay: d.vida(trae, hay, _sube())), "trabajo": (d.TRABAJO, d.trabajo)}
 
 
 def _lee(que, cambia=None, hay=None):
@@ -68,14 +80,22 @@ def test_cuanta_gente_vive_donde_la_comida_no_alcanza():
     x = _lee("vida")
     assert (x["caja"], x["valor"], x["unAnoAntes"], x["mes"], x["vence"]) == ("pobreza", 37.9, 37.6, "2026-09", "2027-03-31")
     assert x["dice"] == ("De julio a setiembre de 2026, 38 de cada 100 personas vivían en casas donde la comida no da las calorías que necesitan. Un año antes, casi las mismas. "
-                         "Lo de octubre a diciembre sale en marzo.")
+                         "En Lima, la comida subía 4 % al año en setiembre y 13 % en diciembre. Lo de octubre a diciembre sale en marzo.")
 
 
-@pytest.mark.parametrize("antes, dice", [("35,3", "Un año antes, 35."), ("35,4", "Un año antes, casi las mismas."), ("42,5", "Un año antes, 43.")])
-def test_solo_dice_que_cambio_si_no_cabe_en_el_error(antes, dice):
+@pytest.mark.parametrize("sube, dice", [({None: 0.5}, "casi las mismas. En Lima, la comida subía 4 % al año en setiembre y 1 % en diciembre. Lo de octubre"),
+                                        ({None: 0.4}, "casi las mismas. Lo de octubre"), ({"2026-09": -3.0}, "casi las mismas. Lo de octubre")])
+def test_lo_que_subia_la_comida_va_solo_si_subia_entonces_y_sube_ahora(sube, dice):
+    de = d.informes(LISTAS[d.VIDA.pagina], d.VIDA)
+    (x,) = d.vida(lambda x: LEIDO["vida"][f"{x.mes:%Y-%m}"], de, _sube(sube))["ultimos"]
+    assert dice in x["dice"]
+
+
+@pytest.mark.parametrize("antes, dice", [("35,2", "Un año antes, 35."), ("35,3", "Un año antes, casi las mismas."), ("42,5", "Un año antes, 43.")])
+def test_solo_dice_que_cambio_si_pasa_del_error(antes, dice):
     """37,9 menos 35,3 son 2,6 puntos: lo que puede moverse sola."""
     x = _lee("vida", ("2025-09", "el 37,6% de la población del país", f"el {antes}% de la población del país"))
-    assert f" {dice} Lo de octubre" in x["dice"] and x["unAnoAntes"] == float(antes.replace(",", "."))
+    assert f" {dice} En Lima" in x["dice"] and x["unAnoAntes"] == float(antes.replace(",", "."))
 
 
 @pytest.mark.parametrize("mes, busca, pone, dice", [
@@ -100,15 +120,16 @@ def test_cuanta_gente_trabaja_en_el_campo_la_pesca_y_la_mineria():
     """(4086,2 + 4274,3 + 4041,0 + 4084,4) contra (4091,4 + 4312,1 + 4203,9 + 4276,5). El trimestre solo, −4,5 %, no es esta cifra."""
     x = _lee("trabajo")
     assert (x["caja"], x["valor"], x["mes"], x["vence"]) == ("empleo", -2.4, "2026-09", "2027-02-28")
-    assert x["dice"] == ("En los doce meses hasta setiembre de 2026 trabajaban en el campo, la pesca y la minería 4,1 millones de personas, 2,4 % menos que en los doce anteriores. "
-                         "Esa diferencia cabe en el error de la encuesta.")
+    assert x["dice"] == ("En los doce meses hasta setiembre de 2026 trabajaban en el campo, la pesca y la minería 4,1 millones de personas; en los doce anteriores, 4,2 millones.")
 
 
-@pytest.mark.parametrize("total, campo, dice", [("17 319,0", "3 578,0", "5,1 % menos que en los doce anteriores. Esa diferencia cabe en el error de la encuesta."),
-                                                ("17 302,0", "3 561,0", "5,2 % menos que en los doce anteriores."), ("18 180,0", "4 439,0", "casi lo mismo que en los doce anteriores.")])
-def test_la_frase_del_trabajo_habla_del_error_solo_si_hace_falta(total, campo, dice):
-    """Como si de abril a junio de 2026 hubiera trabajado otra cantidad de gente."""
-    assert _lee("trabajo", ("2026-09", "Abril-Mayo-Junio 17 782,0 4 041,0", f"Abril-Mayo-Junio {total} {campo}"))["dice"].endswith(f"millones de personas, {dice}")
+@pytest.mark.parametrize("total, campo, dice", [("17 302,0", "3 561,0", "4,0 millones de personas; en los doce anteriores, 4,2 millones."),
+                                                ("17 285,0", "3 544,0", "4,0 millones de personas, 5,3 % menos que en los doce anteriores."),
+                                                ("19 125,0", "5 384,0", "4,5 millones de personas, 5,6 % más que en los doce anteriores."),
+                                                ("18 180,0", "4 439,0", "4,2 millones de personas, casi las mismas que en los doce anteriores.")])
+def test_la_frase_del_trabajo_dice_mas_o_menos_solo_si_pasa_del_error(total, campo, dice):
+    """Como si de abril a junio de 2026 hubiera trabajado otra cantidad de gente. La primera es 5,2 % menos: el error, justo."""
+    assert _lee("trabajo", ("2026-09", "Abril-Mayo-Junio 17 782,0 4 041,0", f"Abril-Mayo-Junio {total} {campo}"))["dice"].endswith(f" {dice}")
 
 
 @pytest.mark.parametrize("busca, pone, dice", [
@@ -133,27 +154,50 @@ def _cliente(de_la_red, pedidos):
 
 
 def _fuente(que, red, hoy=HOY, pedidos=None):
-    return t._de_la_gente(_cliente(red, [] if pedidos is None else pedidos), hoy, f"ultimos-{que}", "INEI", *DE_QUE[que])
+    cliente = _cliente({datos_inei.PRECIOS.pagina: LOS_PRECIOS, **red}, [] if pedidos is None else pedidos)
+    return t._vida(cliente, hoy) if que == "vida" else t._de_la_gente(cliente, hoy, "ultimos-trabajo", "INEI", *DE_QUE[que])
 
 
-def test_la_ronda_mira_la_lista_y_baja_los_dos_informes_solo_para_leerlos(monkeypatch):
-    """El PDF que baja es el de la página de ese informe: aquí cada PDF dice de qué mes es."""
-    sitio, red, pedidos = "https://cdn.www.gob.pe/uploads/document/file/", dict(LISTAS), []
+def _sitio():
+    """Cada PDF de mentira dice de qué mes es."""
+    sitio, precios, red = "https://cdn.www.gob.pe/uploads/document/file/", "https://www.inei.gob.pe/media/MenuRecursivo/boletines/", dict(LISTAS)
     for mes, x in d.informes(LISTAS[d.VIDA.pagina], d.VIDA).items():
         red |= {x.url: f'<a href="{sitio}{mes:%Y-%m}.pdf?v=1">', f"{sitio}{mes:%Y-%m}": f"{mes:%Y-%m}"}
-    monkeypatch.setattr(t.datos_inei, "paginas", lambda pdf: LEIDO["vida"][pdf.decode()])
+    red |= {f"{precios}boletin-precios-set2026.pdf": "precios 2026-09", f"{precios}precios-al-consumidor-diciembre-2026.pdf": "precios 2026-12"}
+    return sitio, precios, red
+
+
+def _hojas(pdf):
+    que, _, mes = pdf.decode().rpartition(" ")
+    return (PRECIOS if que else LEIDO["vida"])[mes]
+
+
+def test_la_ronda_mira_las_listas_y_baja_los_informes_solo_para_leerlos(monkeypatch):
+    sitio, precios, red = _sitio()
+    pedidos = []
+    monkeypatch.setattr(t.datos_inei, "paginas", _hojas)
     f = _fuente("vida", red, pedidos=pedidos)
-    assert f.marca() == f"2026-12-24 https://www.gob.pe/institucion/inei/informes-publicaciones/8974920-condiciones-de-vida-en-el-peru-iii-trimestre-2026 {t._cuenta(t.DE_LA_GENTE)}"
-    assert pedidos == [d.VIDA.pagina]
+    assert f.marca() == f"2026-12-24 https://www.gob.pe/institucion/inei/informes-publicaciones/8974920-condiciones-de-vida-en-el-peru-iii-trimestre-2026 2027-01-01 {t._cuenta(t.DE_LA_GENTE)}"
+    assert pedidos == [d.VIDA.pagina, datos_inei.PRECIOS.pagina]
     sale = f.lee()
     assert sale["ultimos"] == [_lee("vida")] and (f.id, f.hasta(sale)) == ("ultimos-vida", "2026-09-01")
-    assert [x for x in pedidos if x.endswith(".pdf")] == [f"{sitio}2026-09.pdf", f"{sitio}2025-09.pdf"]
+    assert [x for x in pedidos if x.endswith(".pdf")] == [f"{sitio}2026-09.pdf", f"{sitio}2025-09.pdf", f"{precios}boletin-precios-set2026.pdf", f"{precios}precios-al-consumidor-diciembre-2026.pdf"]
+
+
+def test_sin_el_informe_de_precios_de_entonces_se_detiene(monkeypatch):
+    """Y con uno más nuevo, la pregunta corta cambia: la frase dice cuánto sube ahora."""
+    monkeypatch.setattr(t.datos_inei, "paginas", _hojas)
+    *_, red = _sitio()
+    assert "01/10/2026" in LOS_PRECIOS and "01/01/2027" in LOS_PRECIOS
+    with pytest.raises(FuenteCambio, match="ya no da el informe de precios de 2026-09"):
+        _fuente("vida", {**red, datos_inei.PRECIOS.pagina: LOS_PRECIOS.replace("01/10/2026", "01/10/2025")}).lee()
+    assert " 2027-02-01 " in _fuente("vida", {**red, datos_inei.PRECIOS.pagina: LOS_PRECIOS.replace("01/01/2027", "01/02/2027")}).marca()
 
 
 @pytest.mark.parametrize("que, sirve, no", [("vida", date(2027, 3, 31), date(2027, 4, 1)), ("trabajo", date(2027, 2, 28), date(2027, 3, 1))])
 def test_si_el_informe_que_tocaba_no_sale_el_estado_lo_dice(que, sirve, no):
     assert _fuente(que, LISTAS, sirve).marca()
-    with pytest.raises(Falla, match="no da el informe que sigue. INEI: el último es del 2026-1[12]-[0-9]{2}, con datos hasta 2026-09"):
+    with pytest.raises(Falla, match="no da el informe que sigue. INEI.*: el último es del 2026-1[12]-[0-9]{2}, con datos hasta 2026-09"):
         _fuente(que, LISTAS, no).marca()
 
 

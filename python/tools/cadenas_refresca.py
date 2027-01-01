@@ -263,8 +263,26 @@ def _comida(cliente: httpx.Client, hoy: date) -> Fuente:
     return ronda.fuente_parte("ultimos-precios", "INEI, informe de precios", "el primer día del mes", con_causa(marca), con_causa(lee), _desde_cuando)
 
 
-def _de_la_gente(cliente: httpx.Client, hoy: date, ident: str, nombre: str, de: datos_hogares.Lista, lee: Callable[[datos_hogares.Trae, dict[date, datos_hogares.Informe]], dict]) -> Fuente:
-    """Un informe del INEI de cada tres meses, de gob.pe: la lista, la página de cada informe y su PDF. La pregunta corta es la lista."""
+def _lo_que_sube(cliente: httpx.Client) -> tuple[Callable[[], str], datos_hogares.Sube]:
+    """(Cuándo salió el último informe de precios; cuánto subía la comida en un mes que esté en la lista.)"""
+    def pide(url: str) -> httpx.Response:
+        return revisa_respuesta(cliente.get(url, headers={"User-Agent": UA}))
+
+    @cache
+    def salidas() -> dict[date, datos_inei.Salida]:
+        return datos_inei.salidas(pide(datos_inei.PRECIOS.pagina).text, datos_inei.PRECIOS)
+
+    def sube(mes: Optional[date]) -> tuple[date, float]:
+        hay = salidas()
+        if not (s := hay.get(mes or max(hay))):
+            raise FuenteCambio(f"el INEI ya no da el informe de precios de {mes:%Y-%m}, para decir cuánto subía la comida entonces")
+        return s.mes, datos_inei.sube_la_comida(datos_inei.paginas(pide(s.url).content), s)
+    return lambda: f"{max(salidas().values(), key=lambda s: s.mes).dia}", sube
+
+
+def _de_la_gente(cliente: httpx.Client, hoy: date, ident: str, nombre: str, de: datos_hogares.Lista, lee: Callable[[datos_hogares.Trae, dict[date, datos_hogares.Informe]], dict],
+                 ademas: Callable[[], str] = lambda: "") -> Fuente:
+    """Un informe del INEI de cada tres meses, de gob.pe: la lista, la página de cada informe y su PDF. La pregunta corta es la lista, y ``ademas`` lo que cambia entre un informe y otro."""
     def pagina(url: str) -> httpx.Response:
         return revisa_respuesta(cliente.get(url, headers={"User-Agent": UA}))
 
@@ -279,8 +297,14 @@ def _de_la_gente(cliente: httpx.Client, hoy: date, ident: str, nombre: str, de: 
 
     def marca() -> str:
         x = max(hay().values(), key=lambda x: x.mes)
-        return f"{x.dia} {x.url} {_cuenta(DE_LA_GENTE)}"
+        return " ".join(filter(None, (f"{x.dia}", x.url, ademas(), _cuenta(DE_LA_GENTE))))
     return ronda.fuente_parte(ident, nombre, "cada tres meses", con_causa(marca), con_causa(lambda: lee(trae, hay())), _desde_cuando)
+
+
+def _vida(cliente: httpx.Client, hoy: date) -> Fuente:
+    """Se rehace también cada vez que sale un informe de precios: su frase dice cuánto sube la comida ahora."""
+    cuando, sube = _lo_que_sube(cliente)
+    return _de_la_gente(cliente, hoy, "ultimos-vida", "INEI, condiciones de vida", datos_hogares.VIDA, lambda trae, hay: datos_hogares.vida(trae, hay, sube), cuando)
 
 
 def _huella(parte: dict) -> str:
@@ -324,7 +348,7 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
             _industria(cliente, hoy),
             _comida(cliente, hoy),
             _de_la_gente(cliente, hoy, "ultimos-trabajo", "INEI, mercado laboral", datos_hogares.TRABAJO, datos_hogares.trabajo),
-            _de_la_gente(cliente, hoy, "ultimos-vida", "INEI, condiciones de vida", datos_hogares.VIDA, datos_hogares.vida),
+            _vida(cliente, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
