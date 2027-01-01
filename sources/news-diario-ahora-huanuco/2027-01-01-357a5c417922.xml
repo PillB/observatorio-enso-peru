@@ -1,0 +1,902 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Fri, 01 Jan 2027 05:42:19 GMT</lastBuildDate>
+    <pubDate>Thu, 31 Dec 2026 21:20:06 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Transportistas varados en Arequipa reciben el 2027 lejos de casa por bloqueo de la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/transportistas-varados-arequipa-panamericana-sur-ano-nuevo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/transportistas-varados-arequipa-panamericana-sur-ano-nuevo</guid>
+    <pubDate>Thu, 31 Dec 2026 21:20:06 GMT</pubDate>
+    <description><![CDATA[Decenas de transportistas permanecen varados en la Panamericana Sur, en Arequipa, por huaicos y deslizamientos. El MTC cerró el tramo Atico-Ocoña por aproximadamente 15 días para ejecutar trabajos de rehabilitación.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[transportistas varados]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[MTC]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5e96aaa5fcd8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5e96aaa5fcd8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5e96aaa5fcd8.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos y lluvias elevarían pasajes interprovinciales: Lima-Arequipa podría llegar a S/300</title>
+    <link>https://ahora.com.pe/policiales/huaicos-lluvias-elevarian-pasajes-interprovinciales-s300</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/huaicos-lluvias-elevarian-pasajes-interprovinciales-s300</guid>
+    <pubDate>Fri, 01 Jan 2027 05:30:08 GMT</pubDate>
+    <description><![CDATA[Las tarifas del transporte interprovincial podrían subir hasta S/300 en la ruta Lima-Arequipa por los desvíos y las interrupciones que dejan los huaicos y las lluvias. Indecopi advirtió que las empresas no pueden vender pasajes hacia destinos con vías bloqueadas.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[transporte interprovincial]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Indecopi]]></category>
+    <category><![CDATA[Lima-Arequipa]]></category>
+    <category><![CDATA[pasajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2027/01/d45c080cdbca.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2027/01/d45c080cdbca.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2027/01/d45c080cdbca.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Leandro Paredes, elegido &apos;Rey de América&apos; 2026 por la encuesta de El País</title>
+    <link>https://ahora.com.pe/deportes/leandro-paredes-rey-de-america-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/leandro-paredes-rey-de-america-2026</guid>
+    <pubDate>Fri, 01 Jan 2027 04:30:12 GMT</pubDate>
+    <description><![CDATA[Leandro Paredes fue elegido &apos;Rey de América&apos; 2026 con 70 de los 250 votos de periodistas de 16 países en la encuesta del diario uruguayo El País. Gustavo Gómez quedó segundo y Lionel Messi cuarto.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Rey de América]]></category>
+    <category><![CDATA[Leandro Paredes]]></category>
+    <category><![CDATA[Boca Juniors]]></category>
+    <category><![CDATA[El País]]></category>
+    <category><![CDATA[encuesta América le responde]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/79c7d05b8dc7.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/79c7d05b8dc7.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/79c7d05b8dc7.webp"/>
+    <media:description type="plain"><![CDATA[El argentino Leandro Paredes se convirtió este jueves en el nuevo 'Rey de América' tras ser el futbolista más votado de la 41.ª edición de la tradicional encuesta 'América le responde a El País', que elige cada temporada al mejor jugador del continente. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Eder Sarabia, invicto con el Espanyol, afronta el derbi ante el FC Barcelona</title>
+    <link>https://ahora.com.pe/deportes/eder-sarabia-invicto-espanyol-derbi-barcelona</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/eder-sarabia-invicto-espanyol-derbi-barcelona</guid>
+    <pubDate>Fri, 01 Jan 2027 03:40:07 GMT</pubDate>
+    <description><![CDATA[Eder Sarabia, entrenador invicto del Espanyol, se enfrenta este sábado 2 de enero al FC Barcelona en el derbi, con un estilo inspirado en Cruyff y Guardiola.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Eder Sarabia]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[derbi]]></category>
+    <category><![CDATA[Cruyff]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b1629987fae6.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b1629987fae6.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b1629987fae6.jpg"/>
+    <media:description type="plain"><![CDATA[<b>Manu Sarabia</b> fue un verso libre que, cuando<b> Javier Clemente</b> le permitía jugar, aportaba las mayores dosis de genialidad a aquel<b> Athletic</b> guerrero, ultracompetitivo y campeón de hace casi cinco décadas. El ex delantero, que hoy tiene 69 años, marcó 118 goles entre 1978 y 1988 en — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Milena Tomayconsa deja Sporting Cristal y apunta a Alianza Lima para la Liga Femenina 2027</title>
+    <link>https://ahora.com.pe/deportes/tomayconsa-deja-sporting-cristal-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/tomayconsa-deja-sporting-cristal-alianza-lima</guid>
+    <pubDate>Fri, 01 Jan 2027 02:50:06 GMT</pubDate>
+    <description><![CDATA[Sporting Cristal anunció la salida de Milena Tomayconsa tras dos temporadas y 18 goles. La futbolista tendría un acuerdo encaminado para fichar por Alianza Lima de cara a la Liga Femenina 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Milena Tomayconsa]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga Femenina 2027]]></category>
+    <category><![CDATA[fútbol femenino peruano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/19012cc585b6.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/19012cc585b6.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/19012cc585b6.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Víctor Muñoz y Pichi Alonso analizan el derbi Espanyol-Barça de este sábado</title>
+    <link>https://ahora.com.pe/deportes/victor-munoz-pichi-alonso-analizan-derbi-espanyol-barca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/victor-munoz-pichi-alonso-analizan-derbi-espanyol-barca</guid>
+    <pubDate>Fri, 01 Jan 2027 02:00:11 GMT</pubDate>
+    <description><![CDATA[Víctor Muñoz y Pichi Alonso analizan el derbi Espanyol-Barça de este sábado en el RCDE Stadium. Muñoz afirma que &quot;el Barça está siendo ahora mismo imbatible&quot; y Alonso elogia a Raphinha como el mejor delantero centro del mundo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[derbi Espanyol-Barça]]></category>
+    <category><![CDATA[Víctor Muñoz]]></category>
+    <category><![CDATA[Pichi Alonso]]></category>
+    <category><![CDATA[Raphinha]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bf6e063a44ac.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bf6e063a44ac.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bf6e063a44ac.webp"/>
+    <media:description type="plain"><![CDATA[El fútbol vuelve por todo lo alto tras el parón navideño. El <b>Espanyol</b> y el <b>FC Barcelona </b>abrirán el año con un derbi siempre especial, que se disputará este sábado a las 21.00 horas en el <b>RCDE Stadium</b>. Para analizarlo, Mundo Deportivo ha reunido a dos voces autorizadas: <b>Víctor — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Terminal de Atocongo suspende salidas al sur por emergencia vial en la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/atocongo-suspende-salidas-sur-emergencia-vial</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/atocongo-suspende-salidas-sur-emergencia-vial</guid>
+    <pubDate>Fri, 01 Jan 2027 01:20:06 GMT</pubDate>
+    <description><![CDATA[El terminal terrestre de Atocongo suspendió diversas salidas hacia el sur del país por la emergencia vial en la Panamericana Sur. Los daños se concentran entre los kilómetros 762 y 779 de la vía, según Canal N, y la recuperación tomaría alrededor de 30 días.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Terminal de Atocongo]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[viajes interprovinciales]]></category>
+    <category><![CDATA[Indecopi]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9730ce8fe0f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9730ce8fe0f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9730ce8fe0f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>San Martín sigue a Goicochea, canterano de Alianza, para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/san-martin-goicochea-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/san-martin-goicochea-liga-1-2027</guid>
+    <pubDate>Fri, 01 Jan 2027 01:10:09 GMT</pubDate>
+    <description><![CDATA[Universidad San Martín, recién ascendido a la Liga 1, sigue la situación de Juan Pablo Goicochea, atacante formado en Alianza Lima que quedó libre tras su paso por Juan Pablo II College.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universidad San Martín]]></category>
+    <category><![CDATA[Juan Pablo Goicochea]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Bolsa de Minutos]]></category>
+    <category><![CDATA[fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/34e510b06cc4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/34e510b06cc4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/34e510b06cc4.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi: Lambayeque registra récord histórico de temperatura nocturna de 28.3 °C</title>
+    <link>https://ahora.com.pe/nacional/lambayeque-record-temperatura-nocturna-28-3-grados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/lambayeque-record-temperatura-nocturna-28-3-grados</guid>
+    <pubDate>Fri, 01 Jan 2027 00:50:08 GMT</pubDate>
+    <description><![CDATA[La estación meteorológica Reque, en Chiclayo, registró una temperatura nocturna de 28.3 °C, un récord histórico y 2.1 °C por encima del registro de 1983, informó el Senamhi. El Enfen advierte lluvias récord y temperaturas cercanas a los 40 °C en la costa norte para el verano de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Lambayeque]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[récord de temperatura]]></category>
+    <category><![CDATA[El Niño Costero]]></category>
+    <category><![CDATA[Chiclayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9e2b3ed22752.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9e2b3ed22752.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9e2b3ed22752.webp"/>
+    <media:description type="plain"><![CDATA[¡Lambayeque arde! Hoy, 31 de diciembre de 2026, la estación Reque (Chiclayo) registró, en la última noche del año, una temperatura nocturna de 28.3 °C y superó en 2.1 °C su récord histórico de 1983 (26.2 °C), informó el Servicio Nacional de Meteorología e Hidrología (Senamhi). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos en la Panamericana Sur retrasan el abastecimiento de gas en Arequipa</title>
+    <link>https://ahora.com.pe/politica/huaicos-panamericana-sur-retrasan-gas-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/huaicos-panamericana-sur-retrasan-gas-arequipa</guid>
+    <pubDate>Fri, 01 Jan 2027 00:50:05 GMT</pubDate>
+    <description><![CDATA[Los huaicos que bloquearon la Panamericana Sur retrasan la llegada de gas a Arequipa. El Gobierno habilita rutas alternas y maquinaria trabaja en Quebrada Honda para liberar a unos 150 camiones atrapados.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[gas]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Mauricio Arnillas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0c611326d780.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0c611326d780.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0c611326d780.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Crecida del Pachitea y el Huallaga inunda viviendas y cultivos en Huánuco</title>
+    <link>https://ahora.com.pe/regional/crecida-pachitea-huallaga-inunda-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/crecida-pachitea-huallaga-inunda-huanuco</guid>
+    <pubDate>Thu, 31 Dec 2026 23:50:06 GMT</pubDate>
+    <description><![CDATA[Las lluvias asociadas al Niño Costero 2026 elevaron el caudal de los ríos Pachitea y Huallaga e inundaron viviendas, cultivos y vías en Puerto Inca y Leoncio Prado, Huánuco. INDECI coordina evaluaciones de daños y el Senamhi mantiene avisos hidrológicos vigentes.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[crecida río Pachitea]]></category>
+    <category><![CDATA[río Huallaga]]></category>
+    <category><![CDATA[INDECI Huánuco]]></category>
+    <category><![CDATA[Yuyapichis]]></category>
+    <category><![CDATA[Tournavista]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e22acf3535d4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e22acf3535d4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e22acf3535d4.jpg"/>
+    <media:description type="plain"><![CDATA[Foto: KinEnriquez (pixabay-free)]]></media:description>
+  </item>
+  <item>
+    <title>Alfonso Castrillón Vizcarra: al maestro con gratitud</title>
+    <link>https://ahora.com.pe/opinion/alfonso-castrillon-vizcarra-al-maestro-con-gratitud</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/alfonso-castrillon-vizcarra-al-maestro-con-gratitud</guid>
+    <pubDate>Thu, 31 Dec 2026 23:09:42 GMT</pubDate>
+    <description><![CDATA[El MAC de Lima homenajeó a Alfonso Castrillón Vizcarra. Israel Tolentino recuerda al maestro que abrió paso al arte popular en la cultura peruana.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Israel Tolentino]]></category>
+    <category><![CDATA[Alfonso Castrillón Vizcarra]]></category>
+    <category><![CDATA[Museo de Arte Contemporáneo de Lima]]></category>
+    <category><![CDATA[Joaquín López Antay]]></category>
+    <category><![CDATA[arte popular]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c9a5cbb361a9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c9a5cbb361a9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c9a5cbb361a9.jpg"/>
+    <media:title type="plain"><![CDATA[Israel Tolentino, columnista de Diario Ahora]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de Israel Tolentino: Alfonso Castrillón Vizcarra, al maestro con gratitud]]></media:description>
+  </item>
+  <item>
+    <title>El valor de un plazo</title>
+    <link>https://ahora.com.pe/opinion/el-valor-de-un-plazo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-valor-de-un-plazo</guid>
+    <pubDate>Thu, 31 Dec 2026 23:05:04 GMT</pubDate>
+    <description><![CDATA[La Muyuna, el hospital de Tingo María y la pista del aeropuerto acumulan fechas incumplidas. La desconfianza la hereda quien asume el viernes.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[La Muyuna]]></category>
+    <category><![CDATA[Antonio Pulgar Lucas]]></category>
+    <category><![CDATA[Gobierno Regional de Huánuco]]></category>
+    <category><![CDATA[Rosalí Leandro Tarazona]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5d6138b58fa0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5d6138b58fa0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5d6138b58fa0.jpg"/>
+    <media:title type="plain"><![CDATA[Plantilla de editorial de Diario Ahora con el título El valor de un plazo]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial de Diario Ahora: El valor de un plazo]]></media:description>
+  </item>
+  <item>
+    <title>Lamine Yamal y Fermín López: el derbi ante el Espanyol como motivación culé</title>
+    <link>https://ahora.com.pe/deportes/lamine-fermin-derbi-espanyol-barcelona</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lamine-fermin-derbi-espanyol-barcelona</guid>
+    <pubDate>Thu, 31 Dec 2026 22:40:06 GMT</pubDate>
+    <description><![CDATA[El Barcelona visita al Espanyol este 2 de enero de 2027 en el RCDE Stadium con diez canteranos en la plantilla. Lamine Yamal y Fermín López han señalado que el derbi es un partido tan especial como un Clásico.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Fermín López]]></category>
+    <category><![CDATA[derbi]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3c1ffca655bc.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3c1ffca655bc.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3c1ffca655bc.webp"/>
+    <media:description type="plain"><![CDATA[Las rivalidades históricas se viven, muchas de ellas, entre clubs que comparten territorio.<a href="https://www.mundodeportivo.com/futbol/fc-barcelona/20261231/1004268698/otros-derbis-debutantes-cules.html"> <b>FC Barcelona</b></a> y<b> Espanyol </b>son un buen ejemplo. Ese poso que supone estar ant — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>CD Moquegua ficha al extremo paraguayo Sergio Fretes para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/cd-moquegua-ficha-sergio-fretes-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cd-moquegua-ficha-sergio-fretes-liga-1-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 21:50:04 GMT</pubDate>
+    <description><![CDATA[CD Moquegua anunció la contratación del extremo paraguayo Sergio Fretes, de 27 años, para la temporada 2027. El club busca aumentar la competencia en las bandas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[CD Moquegua]]></category>
+    <category><![CDATA[Sergio Fretes]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[fichajes]]></category>
+    <category><![CDATA[fútbol peruano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/35a9505f32a7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/35a9505f32a7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/35a9505f32a7.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Bernardo Cuesta renueva con Melgar y jugará la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/bernardo-cuesta-renueva-melgar-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/bernardo-cuesta-renueva-melgar-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 21:00:12 GMT</pubDate>
+    <description><![CDATA[Bernardo Cuesta renovó su contrato con FBC Melgar por toda la temporada 2027, con lo que disputará la Liga 1 y la Copa Libertadores bajo el mando de Miguel Rondelli.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Bernardo Cuesta]]></category>
+    <category><![CDATA[Melgar]]></category>
+    <category><![CDATA[renovación]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Copa Libertadores]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0843afa90e81.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0843afa90e81.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0843afa90e81.jpg"/>
+    <media:description type="plain"><![CDATA[Bernardo Cuesta extendió su vínculo con Melgar por toda la temporada 2027 y disputará la Liga 1 y la Copa Libertadores con el equipo arequipeño. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno fija horario laboral de 07:00 a 15:00 en el sector público desde el 1 de enero</title>
+    <link>https://ahora.com.pe/nacional/horario-laboral-sector-publico-07-15-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/horario-laboral-sector-publico-07-15-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 20:50:06 GMT</pubDate>
+    <description><![CDATA[El Poder Ejecutivo oficializó el horario excepcional de 07:00 a 15:00 para el sector público entre el 1 de enero y el 31 de marzo de 2027 en 411 distritos de 14 regiones. La norma incluye apagado de equipos no esenciales, vacaciones reprogramadas, flexibilización de vestimenta y tolerancia ante lluvias o inundaciones.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[horario laboral]]></category>
+    <category><![CDATA[sector público]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <category><![CDATA[decreto supremo]]></category>
+    <category><![CDATA[PCM]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/404a0903d0b7.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/404a0903d0b7.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/404a0903d0b7.webp"/>
+    <media:description type="plain"><![CDATA[El Poder Ejecutivo oficializó hoy la norma que establece medidas laborales aplicables en el sector público, entre ellas la disposición que fija el horario laboral de 7:00 a 15: 00 horas, debido al fenómeno El Niño. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Universitario de Vóley: Annie Fitzpatrick habilitada para debutar ante Deportivo Soan</title>
+    <link>https://ahora.com.pe/deportes/universitario-annie-fitzpatrick-debut-deportivo-soan</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-annie-fitzpatrick-debut-deportivo-soan</guid>
+    <pubDate>Thu, 31 Dec 2026 20:10:06 GMT</pubDate>
+    <description><![CDATA[Annie Fitzpatrick, nueva incorporación de Universitario de Deportes, quedó habilitada para jugar ante Deportivo Soan por la segunda fase de la Liga Peruana de Vóley 2026/27.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Annie Fitzpatrick]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Deportivo Soan]]></category>
+    <category><![CDATA[Francisco Hervás]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a806e2b9d4cc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a806e2b9d4cc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a806e2b9d4cc.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario cerró su último cupo del extranjero para la Liga Peruana de Vóley con la punta Annie Fitzpatrick. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Lamine Yamal, Raphinha y Pedri, en el Top-10 mundial de FourFourTwo</title>
+    <link>https://ahora.com.pe/deportes/barcelona-top-10-fourfourtwo-lamine-raphinha-pedri</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barcelona-top-10-fourfourtwo-lamine-raphinha-pedri</guid>
+    <pubDate>Thu, 31 Dec 2026 19:20:06 GMT</pubDate>
+    <description><![CDATA[La revista FourFourTwo incluyó a tres futbolistas del FC Barcelona entre los diez mejores del mundo al cierre de 2026: Lamine Yamal (2), Raphinha (5) y Pedri (10).]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Raphinha]]></category>
+    <category><![CDATA[Pedri]]></category>
+    <category><![CDATA[FourFourTwo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6dae2c93c9de.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6dae2c93c9de.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6dae2c93c9de.webp"/>
+    <media:description type="plain"><![CDATA[Protagonismo en el Balón de Oro, en el Golden Boy, en el Globe Soccer Awards y ahora en el ránking elaborado por la revista inglesa <b>FourFourTwo</b> para designar cuáles son los mejores futbolistas del mundo al acabar 2026. El<b> FC Barcelona </b>es, en el <b>Top-10</b>, el club que más aporta con — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Lima despide el 2026 con conciertos y fiestas de cumbia, salsa y reguetón</title>
+    <link>https://ahora.com.pe/entretenimiento/ano-nuevo-2027-lima-conciertos-fiestas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/ano-nuevo-2027-lima-conciertos-fiestas</guid>
+    <pubDate>Thu, 31 Dec 2026 19:00:12 GMT</pubDate>
+    <description><![CDATA[Lima recibe el Año Nuevo 2027 con una variada agenda de conciertos y fiestas de cumbia, salsa y música tropical. Los eventos se realizan este 31 de diciembre en locales como Plaza Norte, el ex Teatro Maracaná y Scencia La Molina, con entradas disponibles en Vaope, Joinnus y Teleticket.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Año Nuevo 2027]]></category>
+    <category><![CDATA[Lima]]></category>
+    <category><![CDATA[conciertos]]></category>
+    <category><![CDATA[cumbia]]></category>
+    <category><![CDATA[salsa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/40b9e015343e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/40b9e015343e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/40b9e015343e.jpg"/>
+    <media:description type="plain"><![CDATA[Armonía 10, Corazón Serrano, Hildemaro, Los Pakines, Jandy Feliz y Los Rabanes figuran entre los artistas que se presentarán en Lima para despedir el 2026. Conoce la programación, los precios y dónde adquirir las entradas. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos en la Panamericana Sur: cómo preparar a un negocio ante el cierre de carreteras</title>
+    <link>https://ahora.com.pe/economia/huaicos-cierre-carreteras-preparar-negocios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/huaicos-cierre-carreteras-preparar-negocios</guid>
+    <pubDate>Thu, 31 Dec 2026 18:50:06 GMT</pubDate>
+    <description><![CDATA[Los huaicos y derrumbes en la Panamericana Sur, en Arequipa, dejaron varados buses y camiones de carga y evidenciaron el impacto del cierre de una vía en el abastecimiento. Una especialista en logística explica qué medidas pueden tomar los pequeños negocios ante nuevas interrupciones por El Niño costero.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[cierre de carreteras]]></category>
+    <category><![CDATA[El Niño costero]]></category>
+    <category><![CDATA[pequeños negocios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/177d95f5c235.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/177d95f5c235.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/177d95f5c235.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Minsa reporta 50 muertes por leptospirosis y Lima registra una de las tasas más altas</title>
+    <link>https://ahora.com.pe/sociedad/leptospirosis-50-muertes-13962-casos-minsa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/leptospirosis-50-muertes-13962-casos-minsa</guid>
+    <pubDate>Thu, 31 Dec 2026 18:20:07 GMT</pubDate>
+    <description><![CDATA[Según el Centro Nacional de Epidemiología, Prevención y Control de Enfermedades del Minsa, hasta el 17 de octubre se registraron 13,962 casos de leptospirosis y 50 fallecidos en el país. Lima suma 315 casos y diez muertes, una de las tasas de letalidad más altas. Bomberos explican que el fango posterior a los huaicos, como los ocurridos tras el ciclón Yaku en 2023, favorece el contagio.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[leptospirosis]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Lima]]></category>
+    <category><![CDATA[salud pública]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e002805669b8.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e002805669b8.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e002805669b8.webp"/>
+    <media:description type="plain"><![CDATA[En marzo de 2023, las lluvias extremas asociadas al ciclón Yaku desbordaron las quebradas de Chosica y Chaclacayo, en Lima, empujando densas corrientes de lodo y piedras sobre la Carretera Central. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Pedro Gallese tendría definido su pase a Universitario para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/gallese-universitario-temporada-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gallese-universitario-temporada-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 17:50:05 GMT</pubDate>
+    <description><![CDATA[Pedro Gallese tendría prácticamente definida su llegada a Universitario de Deportes para la temporada 2027, luego de que el club crema mejorara su oferta económica, según Colectivo World.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Deportivo Cali]]></category>
+    <category><![CDATA[mercado de pases]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/51c222c62704.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/51c222c62704.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/51c222c62704.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alessandro Burlamaqui deja Alianza Lima y ficha por el SC União Torreense de Portugal</title>
+    <link>https://ahora.com.pe/deportes/burlamaqui-deja-alianza-lima-ficha-torreense-portugal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/burlamaqui-deja-alianza-lima-ficha-torreense-portugal</guid>
+    <pubDate>Thu, 31 Dec 2026 17:40:08 GMT</pubDate>
+    <description><![CDATA[Alianza Lima confirmó la salida de Alessandro Burlamaqui, quien se suma al SC União Torreense de la Segunda División de Portugal tras conquistar la Liga 1.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alessandro Burlamaqui]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[SC União Torreense]]></category>
+    <category><![CDATA[Segunda División de Portugal]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c076b452796f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c076b452796f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c076b452796f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi reporta inundaciones en parcelas agrícolas de José Crespo y Castillo</title>
+    <link>https://ahora.com.pe/regional/inundaciones-parcelas-agricolas-jose-crespo-castillo-leoncio-prado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/inundaciones-parcelas-agricolas-jose-crespo-castillo-leoncio-prado</guid>
+    <pubDate>Thu, 31 Dec 2026 17:20:07 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que las recientes lluvias incrementaron el caudal de los ríos Huallaga y Pachitea y se reportaron inundaciones en algunas parcelas agrícolas de José Crespo y Castillo, Leoncio Prado. El monitoreo fenológico en Aucayacu advierte que la saturación del suelo podría dañar plantaciones de cacao y repercutir en la cosecha de mediados de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[cacao]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[José Crespo y Castillo]]></category>
+    <category><![CDATA[inundaciones]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cca1f623fa11.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cca1f623fa11.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cca1f623fa11.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>INDECI alerta nivel amarillo por huaicos en ocho provincias de Puno hasta la 1 p.m. del jueves</title>
+    <link>https://ahora.com.pe/nacional/indeci-alerta-huaicos-ocho-provincias-puno</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/indeci-alerta-huaicos-ocho-provincias-puno</guid>
+    <pubDate>Thu, 31 Dec 2026 17:20:06 GMT</pubDate>
+    <description><![CDATA[El INDECI emitió el boletín N.° 264-2026 que declara nivel de peligro amarillo por posible activación de quebradas y huaicos en ocho provincias de Puno. La alerta rige hasta la 1 de la tarde del jueves 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[INDECI]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Puno]]></category>
+    <category><![CDATA[alerta amarilla]]></category>
+    <category><![CDATA[quebradas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9c8e65d14a72.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9c8e65d14a72.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9c8e65d14a72.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Farfán se pronuncia tras muerte de arquero brasileño Diógenes Vinícius</title>
+    <link>https://ahora.com.pe/deportes/farfan-condolencias-muerte-arquero-diogenes-santos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/farfan-condolencias-muerte-arquero-diogenes-santos</guid>
+    <pubDate>Thu, 31 Dec 2026 16:50:05 GMT</pubDate>
+    <description><![CDATA[Jefferson Farfán expresó sus condolencias por la muerte del arquero brasileño Diógenes Vinícius da Silva, fallecido junto a tres familiares en un accidente de lancha en Búzios. El Santos decretó tres días de luto y el piloto de la embarcación está detenido.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Jefferson Farfán]]></category>
+    <category><![CDATA[Diógenes Vinícius da Silva]]></category>
+    <category><![CDATA[Santos de Brasil]]></category>
+    <category><![CDATA[accidente en Búzios]]></category>
+    <category><![CDATA[fútbol brasileño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6aee567a0726.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6aee567a0726.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6aee567a0726.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Flick acorta la distancia entre el filial y el primer equipo</title>
+    <link>https://ahora.com.pe/deportes/flick-acorta-distancia-filial-primer-equipo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/flick-acorta-distancia-filial-primer-equipo</guid>
+    <pubDate>Thu, 31 Dec 2026 16:00:11 GMT</pubDate>
+    <description><![CDATA[Hansi Flick cerró el año con cinco futbolistas del Barça Atlètic en dinámica del primer equipo, incluyendo los debuts de Àlex Campos y Orian Goren y las renovaciones en marcha de Jordi Pesquer, Sergi Mayans, Ïu Martínez y Ebrima Tunkara.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Hansi Flick]]></category>
+    <category><![CDATA[Barça Atlètic]]></category>
+    <category><![CDATA[Àlex Campos]]></category>
+    <category><![CDATA[Orian Goren]]></category>
+    <category><![CDATA[canteranos FC Barcelona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a14c864872e4.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a14c864872e4.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a14c864872e4.webp"/>
+    <media:description type="plain"><![CDATA[<b>Xavi Espart</b> y <b>Brian Fariñas</b> fueron los jugadores del filial que promocionaron al primer equipo en verano. A lo largo de la presente temporada, <b>Hansi Flick</b> ha ido citando a varios canteranos y ha hecho debutar a <b>Àlex Campos</b> y <b>Orian Goren</b>. El entrenador cierra el año — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>MEF exceptúa a entidades de la percepción del IGV y ajusta incentivos al mecenazgo deportivo</title>
+    <link>https://ahora.com.pe/economia/mef-exceptua-entidades-percepcion-igv-mecenazgo-deportivo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/mef-exceptua-entidades-percepcion-igv-mecenazgo-deportivo</guid>
+    <pubDate>Thu, 31 Dec 2026 15:50:07 GMT</pubDate>
+    <description><![CDATA[El MEF aprobó el listado de entidades exceptuadas de la percepción del IGV mediante el Decreto Supremo N° 320-2026-EF y adecuó el reglamento de la Ley de Mecenazgo Deportivo con el Decreto Supremo N° 319-2026-EF.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[MEF]]></category>
+    <category><![CDATA[percepción del IGV]]></category>
+    <category><![CDATA[mecenazgo deportivo]]></category>
+    <category><![CDATA[Decreto Supremo]]></category>
+    <category><![CDATA[incentivos tributarios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/45ddd890d90b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/45ddd890d90b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/45ddd890d90b.webp"/>
+    <media:description type="plain"><![CDATA[El boletín Normas Legales del Diario Oficial El Peruano difunde un conjunto de dispositivos de interés público y de impacto para la marcha del país. Conoce a continuación cuáles son los de mayor relevancia hoy. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Juntos: 1.16 millones de estudiantes mantuvieron continuidad escolar y anemia bajó 3.31 puntos</title>
+    <link>https://ahora.com.pe/educacion/juntos-continuidad-escolar-anemia-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/juntos-continuidad-escolar-anemia-2026</guid>
+    <pubDate>Thu, 31 Dec 2026 15:20:09 GMT</pubDate>
+    <description><![CDATA[El programa Juntos reportó que más de 1.16 millones de estudiantes de hogares usuarios mantuvieron su continuidad escolar en 2026, con 97.7% de cumplimiento educativo, y que la anemia infantil bajó 3.31 puntos porcentuales.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[programa Juntos]]></category>
+    <category><![CDATA[continuidad escolar]]></category>
+    <category><![CDATA[anemia infantil]]></category>
+    <category><![CDATA[corresponsabilidad educativa]]></category>
+    <category><![CDATA[Midis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6dfa25df05c1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6dfa25df05c1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6dfa25df05c1.webp"/>
+    <media:description type="plain"><![CDATA[El programa nacional Juntos culmina el 2026 con importantes avances en salud, educación e inclusión económica, contribuyendo a mejorar las condiciones de vida de miles de familias en situación de pobreza y pobreza extrema en todo el país, destacó hoy el Ministerio de Desarrollo e Inclusión Social (M — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Calisto propone que exmilitares y expolicías enseñen historia del terrorismo en colegios</title>
+    <link>https://ahora.com.pe/educacion/calisto-exmilitares-historia-terrorismo-colegios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/calisto-exmilitares-historia-terrorismo-colegios</guid>
+    <pubDate>Thu, 31 Dec 2026 15:20:07 GMT</pubDate>
+    <description><![CDATA[Francisco Calisto Giampietri respaldó la enseñanza de la historia del terrorismo en colegios y propuso que la impartan exoficiales de las Fuerzas Armadas y la Policía Nacional con experiencia directa en esa etapa.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[Francisco Calisto]]></category>
+    <category><![CDATA[Renovación Popular]]></category>
+    <category><![CDATA[historia del terrorismo]]></category>
+    <category><![CDATA[Ministerio de Educación]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/221689ec1428.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/221689ec1428.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/221689ec1428.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Empresas podrán deducir gastos por servicios gratuitos en emergencias por desastres naturales</title>
+    <link>https://ahora.com.pe/economia/deduccion-tributaria-donaciones-emergencias-desastres-naturales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/deduccion-tributaria-donaciones-emergencias-desastres-naturales</guid>
+    <pubDate>Thu, 31 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[El Gobierno reglamentó el régimen de beneficios tributarios para empresas y personas que donen bienes o presten servicios gratuitos durante emergencias por desastres naturales. La deducción se aplica al Impuesto a la Renta con un tope del 10% de la renta neta.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[deducción tributaria]]></category>
+    <category><![CDATA[Impuesto a la Renta]]></category>
+    <category><![CDATA[donaciones]]></category>
+    <category><![CDATA[emergencias]]></category>
+    <category><![CDATA[Sunat]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ebefb478807d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ebefb478807d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ebefb478807d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima jugará la Serie Río de la Plata 2027: tres amistosos y TV exclusiva</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-serie-rio-de-la-plata-2027-fixture-tv</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-serie-rio-de-la-plata-2027-fixture-tv</guid>
+    <pubDate>Thu, 31 Dec 2026 15:10:05 GMT</pubDate>
+    <description><![CDATA[Alianza Lima participará por segundo año consecutivo en la Serie Río de la Plata 2027, con tres amistosos en Uruguay. Los partidos se verán en exclusiva por Disney Plus Premium.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Serie Río de la Plata 2027]]></category>
+    <category><![CDATA[Disney Plus Premium]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[pretemporada]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9c1320aff41.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9c1320aff41.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9c1320aff41.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>UIT será de S/ 5700 en 2027: qué cambia en el impuesto a la renta</title>
+    <link>https://ahora.com.pe/regional/uit-2027-5700-soles-renta-trabajadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/uit-2027-5700-soles-renta-trabajadores</guid>
+    <pubDate>Thu, 31 Dec 2026 13:50:05 GMT</pubDate>
+    <description><![CDATA[La UIT será de S/ 5700 en 2027, S/ 200 más que en 2026. Con el nuevo valor cambian la deducción de 7 UIT para trabajadores dependientes y los límites en soles de la escala de renta.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[UIT 2027]]></category>
+    <category><![CDATA[impuesto a la renta]]></category>
+    <category><![CDATA[quinta categoría]]></category>
+    <category><![CDATA[Sunat]]></category>
+    <category><![CDATA[MEF]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ffe5c23b893.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ffe5c23b893.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ffe5c23b893.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH renueva a Farihd Ortega y suma a Jeferson Hurtado para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-renueva-farihd-ortega-suma-jeferson-hurtado-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-renueva-farihd-ortega-suma-jeferson-hurtado-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 13:30:09 GMT</pubDate>
+    <description><![CDATA[Alianza Universidad de Huánuco renovó el contrato de Farihd Ortega y anunció la llegada de Jeferson Hurtado como nuevo jugador para la temporada 2027 de la Liga 2.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza UDH]]></category>
+    <category><![CDATA[Liga 2 2027]]></category>
+    <category><![CDATA[Farihd Ortega]]></category>
+    <category><![CDATA[Jeferson Hurtado]]></category>
+    <category><![CDATA[fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d66446937f76.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d66446937f76.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d66446937f76.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Arnautovic aconseja a Declan Rice dejar el Arsenal rumbo al Real Madrid o al Barça</title>
+    <link>https://ahora.com.pe/deportes/arnautovic-aconseja-rice-real-madrid-barca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arnautovic-aconseja-rice-real-madrid-barca</guid>
+    <pubDate>Thu, 31 Dec 2026 12:40:05 GMT</pubDate>
+    <description><![CDATA[Marko Arnautovic aseguró que Declan Rice, pieza clave del Arsenal y campeón de la Premier League, tiene sitio en el Real Madrid o el FC Barcelona y debería cambiar de aires.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Declan Rice]]></category>
+    <category><![CDATA[Marko Arnautovic]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/27db614191a8.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/27db614191a8.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/27db614191a8.webp"/>
+    <media:description type="plain"><![CDATA[<b>Marko Arnautovic</b> (37) coincidió un par de temporadas con <b>Declan Rice </b>en el West Ham United (2017-19) y ahora se permite aconsejar a su ex compañero que cambie de aires tras ya cuatro campañas en un <b>Arsenal </b>en el que es pieza clave y con el que el año pasado ganó la Premier Leagu — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Carretera Central sigue bloqueada en San Mateo y cientos de viajeros quedan varados</title>
+    <link>https://ahora.com.pe/policiales/carretera-central-bloqueada-san-mateo-varados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/carretera-central-bloqueada-san-mateo-varados</guid>
+    <pubDate>Thu, 31 Dec 2026 12:00:11 GMT</pubDate>
+    <description><![CDATA[La Carretera Central permanece bloqueada en San Mateo, Huarochirí, por un caudal de agua y rocas que afecta unos 30 metros de calzada y desemboca en el río Rímac. Cientos de pasajeros quedaron varados y la Policía de Carreteras impide el paso vehicular.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[San Mateo]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[río Rímac]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/71e1020d79c5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/71e1020d79c5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/71e1020d79c5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Santa Eulalia: 19 de 32 quebradas son de alto riesgo ante lluvias y huaicos</title>
+    <link>https://ahora.com.pe/cultura/santa-eulalia-100-dias-lluvias-huaicos-quebradas-alto-riesgo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/cultura/santa-eulalia-100-dias-lluvias-huaicos-quebradas-alto-riesgo</guid>
+    <pubDate>Thu, 31 Dec 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[Santa Eulalia enfrenta un escenario crítico por lluvias intensas y huaicos: 19 de sus 32 quebradas son de alto riesgo, según el alcalde Luis Ñahuis, quien pidió obras de contención al Gobierno central.]]></description>
+    <dc:creator><![CDATA[Ahora Cultura]]></dc:creator>
+    <category><![CDATA[Cultura]]></category>
+    <category><![CDATA[Santa Eulalia]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <category><![CDATA[quebradas de alto riesgo]]></category>
+    <category><![CDATA[Luis Ñahuis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2553e3ee86be.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2553e3ee86be.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2553e3ee86be.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Piura: pronóstico de lluvia al 91% y temperatura máxima de 33.6 grados este 31 de diciembre</title>
+    <link>https://ahora.com.pe/sociedad/piura-clima-31-diciembre-lluvia-91</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/piura-clima-31-diciembre-lluvia-91</guid>
+    <pubDate>Thu, 31 Dec 2026 11:40:07 GMT</pubDate>
+    <description><![CDATA[Piura registrará este 31 de diciembre una temperatura máxima de 33.6 grados y una mínima de 27.2 grados. La probabilidad de lluvia es del 91% durante el día y del 97% en la noche, con nubosidad que llegará al 100%.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[clima]]></category>
+    <category><![CDATA[pronóstico del tiempo]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f4f1943f8778.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f4f1943f8778.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f4f1943f8778.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huancayo: pronóstico de lluvia al 88% y máxima de 15.9 °C este 31 de diciembre</title>
+    <link>https://ahora.com.pe/regional/huancayo-pronostico-clima-31-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huancayo-pronostico-clima-31-diciembre</guid>
+    <pubDate>Thu, 31 Dec 2026 11:40:05 GMT</pubDate>
+    <description><![CDATA[El pronóstico meteorológico para Huancayo este jueves 31 de diciembre indica una temperatura máxima de 15.9 °C y mínima de 7.4 °C, con 88% de probabilidad de lluvia durante el día. El Senamhi reporta 38 tipos de clima en el Perú y tres en la provincia de Huancayo.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[clima Huancayo]]></category>
+    <category><![CDATA[pronóstico meteorológico]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvia Junín]]></category>
+    <category><![CDATA[temperatura Huancayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b3566f709325.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b3566f709325.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b3566f709325.png"/>
+    <media:description type="plain"><![CDATA[Climate map of Peru according to annual averages of temperature and precipitation. — Foto: Mauricio Lucioni Maristany (wikimedia-cc by-sa 4.0)]]></media:description>
+  </item>
+  <item>
+    <title>Faena bovina cae 9,4% en doce meses y condiciona el potencial exportador</title>
+    <link>https://ahora.com.pe/mundo/faena-bovina-cae-9-4-condiciona-exportaciones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/faena-bovina-cae-9-4-condiciona-exportaciones</guid>
+    <pubDate>Thu, 31 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[La faena bovina argentina cayó 9,4% en doce meses y la producción 5,8%, aunque las exportaciones crecieron 6,5% en volumen y 30,8% en valor. El IERAL advierte que la falta de hacienda podría limitar el aprovechamiento de las nuevas cuotas europeas.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[carne bovina]]></category>
+    <category><![CDATA[exportaciones]]></category>
+    <category><![CDATA[faena]]></category>
+    <category><![CDATA[frigoríficos]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5c13e845810f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5c13e845810f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5c13e845810f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Según Fleischman, Universitario pagaría 5 millones de dólares por Pedro Gallese</title>
+    <link>https://ahora.com.pe/deportes/universitario-pedro-gallese-5-millones-dolares</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-pedro-gallese-5-millones-dolares</guid>
+    <pubDate>Thu, 31 Dec 2026 10:10:04 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes pagaría 800 mil dólares a Deportivo Cali por el pase de Pedro Gallese y 130 mil dólares mensuales por tres temporadas, según Eddie Fleischman. Alianza Lima también negocia por el arquero de 36 años.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Deportivo Cali]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[fichajes Liga 1 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3c355e231531.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3c355e231531.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3c355e231531.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>DAZN cierra este 31 de diciembre su oferta de 25% de descuento en planes Fútbol, Motor y Premium</title>
+    <link>https://ahora.com.pe/deportes/dazn-descuento-25-planes-futbol-motor-premium</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/dazn-descuento-25-planes-futbol-motor-premium</guid>
+    <pubDate>Thu, 31 Dec 2026 09:20:05 GMT</pubDate>
+    <description><![CDATA[DAZN ofrece un 25% de descuento en sus planes anuales Fútbol, Motor y Premium, con precios desde 164,99 euros. La promoción, que también alcanza a las modalidades mensuales de Fútbol y Premium, vence este 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[DAZN]]></category>
+    <category><![CDATA[descuento DAZN]]></category>
+    <category><![CDATA[planes DAZN]]></category>
+    <category><![CDATA[Fútbol]]></category>
+    <category><![CDATA[Motor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/aea31897b22d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/aea31897b22d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/aea31897b22d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>León se despide con empate</title>
+    <link>https://ahora.com.pe/deportes/leon-se-despide-con-empate</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/leon-se-despide-con-empate</guid>
+    <pubDate>Thu, 31 Dec 2026 09:02:03 GMT</pubDate>
+    <description><![CDATA[León de Huánuco cerró su participación en el torneo Tradición Copera con un empate sin goles frente a Dos de Mayo de Cajabamba, en partido correspondiente a la décima jornada de la fase de grupos]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[León]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/759908c2d1a8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/759908c2d1a8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/759908c2d1a8.jpg"/>
+    <media:description type="plain"><![CDATA[León se despide con empate — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Clubes de la Liga 1 aceleran contrataciones para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/clubes-de-la-liga-1-aceleran-contrataciones-para-la-temporada-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/clubes-de-la-liga-1-aceleran-contrataciones-para-la-temporada-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 09:02:00 GMT</pubDate>
+    <description><![CDATA[Los clubes de la Liga 1 intensifican sus movimientos en el mercado de fichajes para completar sus planteles de cara a la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0a2d87138f56.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0a2d87138f56.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0a2d87138f56.jpg"/>
+    <media:description type="plain"><![CDATA[Clubes de la Liga 1 aceleran contrataciones para la temporada 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Nacional y Peñarol se suman al interés por Jairo Concha</title>
+    <link>https://ahora.com.pe/deportes/nacional-y-penarol-se-suman-al-interes-por-jairo-concha</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/nacional-y-penarol-se-suman-al-interes-por-jairo-concha</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:57 GMT</pubDate>
+    <description><![CDATA[El mediocampista peruano Jairo Concha cuenta con nuevas alternativas para continuar su carrera en el extranjero durante la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Peñarol]]></category>
+    <category><![CDATA[Jairo Concha]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fabb3e95369c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fabb3e95369c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fabb3e95369c.jpg"/>
+    <media:description type="plain"><![CDATA[Nacional y Peñarol se suman al interés por Jairo Concha — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>LINFA presenta importantes modificaciones para la Copa Perú 2027</title>
+    <link>https://ahora.com.pe/deportes/linfa-presenta-importantes-modificaciones-para-la-copa-peru-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/linfa-presenta-importantes-modificaciones-para-la-copa-peru-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:51 GMT</pubDate>
+    <description><![CDATA[La Liga Nacional de Fútbol Aficionado (LINFA) presentó, mediante la Circular N.º 050-2026, las modificaciones propuestas para el reglamento de la Copa Perú 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LINFA]]></category>
+    <category><![CDATA[Copa Perú]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bb343cf27ef5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bb343cf27ef5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bb343cf27ef5.jpg"/>
+    <media:description type="plain"><![CDATA[LINFA presenta importantes modificaciones para la Copa Perú 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Profesores H conquistan el campeonato intercolegios</title>
+    <link>https://ahora.com.pe/deportes/profesores-h-conquistan-el-campeonato-intercolegios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/profesores-h-conquistan-el-campeonato-intercolegios</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:49 GMT</pubDate>
+    <description><![CDATA[Profesores H se proclamó campeón del XXXVI Campeonato de Fútbol 6 Intercolegios Profesionales de Huánuco 2026, categoría libre, organizado por Abogados D, tras vencer a Ingenieros E en la definición]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Profesores H]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a442b13edd68.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a442b13edd68.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a442b13edd68.jpg"/>
+    <media:description type="plain"><![CDATA[Profesores H conquistan el campeonato intercolegios — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH apuesta por juvenil y completa 22 jugadores</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-apuesta-por-juvenil-y-completa-22-jugadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-apuesta-por-juvenil-y-completa-22-jugadores</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:45 GMT</pubDate>
+    <description><![CDATA[Alianza Universidad de Huánuco continúa avanzando en la conformación de su plantel para la temporada 2027 de la Liga 2.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza UDH]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/52e2f3a0b111.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/52e2f3a0b111.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/52e2f3a0b111.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza UDH apuesta por juvenil y completa 22 jugadores — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Dos de Mayo y Real Huarcos clasifican a cuartos de final</title>
+    <link>https://ahora.com.pe/deportes/dos-de-mayo-y-real-huarcos-clasifican-a-cuartos-de-final</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/dos-de-mayo-y-real-huarcos-clasifican-a-cuartos-de-final</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:43 GMT</pubDate>
+    <description><![CDATA[La primera fase del Grupo 1 del torneo Tradición Copera concluyó con la clasificación de Dos de Mayo de Cajabamba y Real Huarcos de Cañete a los cuartos de final.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Dos de Mayo]]></category>
+    <category><![CDATA[Real Huarcos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/162975c5cdd9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/162975c5cdd9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/162975c5cdd9.jpg"/>
+    <media:description type="plain"><![CDATA[Dos de Mayo y Real Huarcos clasifican a cuartos de final — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
