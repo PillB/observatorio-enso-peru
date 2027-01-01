@@ -698,6 +698,11 @@ test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a to
   falla('K15', pon(limon({ ahora: enero })), 'no ha llegado'); // un cero en febrero, el 25 de enero, diría que no llovió
   assert.doesNotThrow(con(pon(limon({ ahora: { ...enero, lluvia: [5, 15, 40, ...Array(11).fill(null)] } }))));
   for (const malo of [{ hasta: '2026-12-27' }, { ano: 2023 }, { lluvia: [1] }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'el año que corre');
+  const MM = 'Desde 2000, esos dos meses no habían pasado de 18 mm.', antes = (x = {}, nov = 5, dic = 15) => { const a = ahora({ antes: { desde: 2000, mayor: 16, frase: MM, ...x } }); a.lluvia = [nov, dic, ...a.lluvia.slice(2)]; return limon({ ahora: a }); };
+  for (const bien of [antes(), antes({ mayor: 18 }), antes({ frase: null, mayor: 900 }), antes({ desde: 2008, mayor: 11, frase: MM.replace('2000', '2008') })]) assert.doesNotThrow(con(pon(bien))); // noviembre y diciembre de 2007, con 16 mm, son de antes de «desde 2008»
+  const dice = (x) => ({ frase: MM.replace(...x) });
+  for (const malo of [antes({}, 5, 13), antes({ mayor: 19 }), antes({ mayor: 15 }), antes({ desde: 1998 }), antes(dice(['18', '15'])), antes(dice([' mm', ''])), antes({ frase: `${MM} Hubo 3.` }), antes(dice(['Desde', 'Por eso, desde']))]) falla('K15', pon(malo), 'antes de enero');
+  falla('K12', pon(antes(dice(['esos', 'aún falta medir esos']))), 'habla del trabajo');
   for (const malo of [{ apuesta: { primera: null, segunda: null, precio: null } }, mojado, ...[{ primera: salio(-19, true) }, { segunda: undefined }, { precio: undefined }, { precio: costo(3.99, true) }, { precio: costo(4, false) }].map((x) => ({ ...mojado, apuesta: { primera: null, segunda: null, precio: null, ...x } }))]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
   for (const malo of [precio({}, [2026, 4]), precio({}, [2023, 3.9], [2026, 2]), precio({ frase: '' }), precio({ frase: 'El limón subió por la lluvia' }), precio({ soles: undefined }), precio({ fuente: { institucion: 'EMMSA' } }), precio({ anos: [] }), precio({}, [2011, 2])]) falla('K15', pon(limon({ precio: malo })), 'no separan');
   falla('K12', pon(limon({ precio: precio({ frase: 'Cifra provisional del limón.' }) })), 'habla del trabajo');
