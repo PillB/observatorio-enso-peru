@@ -277,7 +277,7 @@ def test_sin_la_temperatura_la_primera_vez_no_hay_documento(mundo):
 def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer_y_si_falla_queda_lo_de_antes_con_su_fecha(mundo, monkeypatch):
     """Una estación que falta no puede congelar los precios ni las vías."""
     cortes, salen = [], []
-    papa = [PAPA, {**PAPA, "regla": "papa-agua", "hasta": None}]
+    papa = [PAPA, {**PAPA, "regla": "papa-agua", "hasta": None}, {**PAPA, "regla": "papa-dia", "hasta": "2026-12-20"}]
     monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or papa)
     monkeypatch.setattr(r, "publica", lambda rama, doc: salen.append(doc["limites"]))
     assert mundo.corre()["limites"]["hasta"] == "2026-12-27"
@@ -345,6 +345,16 @@ def test_el_pronostico_se_sella_una_vez_el_lunes_desde_las_cuatro_de_lima_y_ante
         estado = mundo.corre(_a_las(hora, dia))
     assert [x[:2] if x[0] == "firma" else x[0] for x in mundo.sellos] == [("firma", LUNES_4), LUNES_4] and {"siea-precio-lima.csv.gz", "bcrp-ipc.csv.gz", calor.HECTAREAS} <= set(mundo.sellos[1][1])
     assert all((estado[x]["hasta"], estado[x]["revisado"]) == ("2027-01-04", "2027-01-04T09:20:00Z") for x in ("firma", "pronostico"))
+
+
+def test_los_sellos_hechos_a_mano_llegan_a_la_rama_y_no_reemplazan_a_los_suyos(mundo):
+    """El del 4 de enero se hizo antes de que existiera la rama: ese lunes ya no se sella otra vez."""
+    for carpeta, dice in ((mundo.fijos, "a mano"), (mundo.rama, "de la rama")):
+        (carpeta / "sellos").mkdir()
+        (carpeta / "sellos" / "2026-12-28.json").write_text(dice, encoding="utf-8")
+    (mundo.fijos / "sellos" / "2027-01-04.json").write_text("a mano", encoding="utf-8")
+    mundo.corre(_a_las(5))
+    assert {x.name: x.read_text("utf-8") for x in (mundo.rama / "sellos").iterdir()} == {"2026-12-28.json": "de la rama", "2027-01-04.json": "a mano"} and mundo.sellos == []
 
 
 def _sin_sellar(mundo):

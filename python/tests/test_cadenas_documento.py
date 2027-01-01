@@ -248,6 +248,12 @@ def test_si_la_fuente_calla_un_martes_la_pagina_sigue_y_dice_el_ultimo_dia_que_s
     assert d.revisa(ruta) == ""
 
 
+@pytest.mark.parametrize("corte, hasta", [(date(2026, 12, 27), "2026-12-27"), (date(2026, 12, 26), "2026-12-20")])
+def test_los_datos_llegan_hasta_el_domingo_de_la_semana_del_ultimo_precio(corte, hasta):
+    """Faltan las toneladas y calla el puesto: el pronóstico se hizo con el precio de ese martes."""
+    assert d._ultimo_domingo([{"serie": [["2026-12-20", 1]], "reciente": {"fecha": "2026-12-22"}}, {"serie": [["2026-12-13", 1]]}], corte) == hasta
+
+
 def test_de_un_alimento_sin_una_semana_entera_se_dice_de_que_semana_es_el_hueco():
     assert d.entera({LUNES: None, LUNES - d.SEMANA: None}) == LUNES
     sale = d.nodo("abasto-papa", d.MEDIDAS["abasto"], "Papa", {LUNES: None})["hoy"]
@@ -261,8 +267,8 @@ def test_si_solo_calla_la_variedad_su_precio_grande_no_va_y_su_pronostico_tampoc
     _calla(carpeta, calla, d.VARIEDAD["papa"][0])
     doc, ruta = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "salida.json"
     assert ("reciente" in _por(doc["nodos"], "id", "precio-papa")) is hay and "reciente" in _por(doc["nodos"], "id", "precio-limon")
-    sale = {n: d.contrasta({**doc, "pronosticos": [{"nodo": n, "publicable": True, "corte": "2026-12-27", "semanas": []}]})["pronosticos"][0] for n in ("precio-papa", "precio-limon")}
-    assert sale["precio-papa"]["publicable"] is hay and sale["precio-limon"]["publicable"]
+    sale = {n: d.contrasta({**doc, "pronosticos": [{"nodo": n, "publicable": True, "corte": "2026-12-27", "semanas": []}]})["pronosticos"][0] for n in ("precio-papa", "precio-limon", "abasto-papa")}
+    assert sale["precio-papa"]["publicable"] is hay and sale["precio-limon"]["publicable"] and sale["abasto-papa"]["publicable"], "de unas toneladas nunca hay día suelto"
     ruta.write_text(json.dumps(doc), encoding="utf-8")
     assert d.revisa(ruta) == ""
 
