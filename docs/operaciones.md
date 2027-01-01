@@ -244,7 +244,7 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 
 | Código | Significado | Qué hacer |
 |---|---|---|
-| `unreachable` | La fuente no respondió por ningún canal | Normalmente es temporal; si dura más de unos días, revisar si cambió la URL |
+| `unreachable` | La fuente no respondió por ningún canal. El mensaje termina con la causa y a quién le toca | Hacer lo que dice esa última frase ([cuando una fuente no responde](#cuando-una-fuente-no-responde)). Una falla de su servidor suele ser temporal |
 | `archive-channel` | Se usó la copia del Internet Archive | Nada, salvo que sea permanente |
 | `relay-stale` | La última copia del recolector desde el Perú y su último latido tienen más de 36 h: el equipo no está corriendo | Pedir en el equipo del recolector que ejecuten VERIFICAR y envíen el informe ([servidor-peru](servidor-peru.md#si-algo-falla)) |
 | `relay-sources-down` | El recolector sigue subiendo su latido, pero hace más de 36 h que ninguna fuente peruana le responde | Nada en el equipo: son las instituciones. `heartbeat.json` en `data-peru` dice qué respondió cada una |
@@ -487,6 +487,33 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 `notas` guarda lo normal de esta red: `dos_aparatos` (días que no se pudieron atribuir a uno de los dos de un sitio),
 `varios_codigos` (más de dos en un sitio) y los cuatro de códigos y sumas cuando son pocos, hasta el 2 % de la red. Un
 pluviómetro con otro código en un lugar conocido, o que se mudó, espera en `espera.csv` y entra solo la tercera noche.
+
+## Cuando una fuente no responde
+
+Un rechazo se diagnostica antes de cambiar de fuente. El 30 de diciembre de 2026 se dio por cerrada a OSINERGMIN con un solo 403: el pedido
+llevaba el nombre de fábrica de una herramienta, y con el nuestro la página respondió 200 desde GitHub y desde el Perú. La regla está en
+`AGENT.md` («When a source refuses us»).
+
+**Dónde mirar.** [`registry/RUTAS.md`](../registry/RUTAS.md) lista las fuentes que no responden en todas partes: su causa, la ruta que se
+usa, el último día que respondió bien y a quién le toca. Se escribe sola con cada medición. La misma causa va al final del aviso
+`unreachable`, en el registro de la corrida del Tablero y en `failures` del latido del recolector del Perú.
+
+| Causa | Qué se midió | Qué hacer |
+|---|---|---|
+| Solo responde en el Perú (`fuera-del-peru`) | La rechazan fuera del Perú, o un servidor peruano no contesta ahí, y responde en el Perú | La lee el recolector del Perú: nada, si está en su lista |
+| No acepta nuestro programa (`nombre-del-programa`) | Rechaza nuestro nombre en los dos lugares | No insistir ni cambiar de nombre. Buscar otra fuente oficial con la misma medida o pedir acceso |
+| Pide una autorización que no tenemos (`pide-autorizacion`) | 401, 407 o un texto que dice que no está autorizado | Pedir acceso a la institución |
+| Pide comprobar que no somos un robot (`comprobacion-de-robots`) | Muestra una comprobación, también con un 200 | No pasarla. Bajar el dato a mano o usar otra fuente oficial |
+| Su servidor falló (`falla`) | Error de su servidor, plazo vencido o conexión cortada | Esperar la corrida siguiente. Si sigue tres días, abrir la fuente |
+| Respondió otra cosa (`cambio-de-formato`) | Respondió, y no era el dato | Abrir la fuente y ajustar el lector |
+| Su dirección ya no existe (`direccion-equivocada`) | 404, 410 o un nombre que ya no existe | Buscar la dirección nueva en la página de la institución |
+| Falta saber por qué (`sin-diagnostico`) | Solo se midió desde un lugar, o los dos no coinciden | Volver a medirla desde los dos antes de darla por perdida |
+
+**Agregar una que rechazó.** Si no está en el registro, va en `registry/candidatas.json` con la ruta que se usa en su lugar, el respaldo y la
+evidencia: desde dónde se pidió, con qué nombre y qué día. Con `"sonda": true` se mide sola: cada semana desde GitHub y cada noche desde el Perú.
+
+**Medir ahora.** Actions → `probe-sources` → Run workflow mide desde GitHub. La medición queda en la corrida, en el archivo `medicion`, aunque las
+pruebas fallen o se corten. Desde el Perú mide el recolector en su corrida de la noche.
 
 ## Recuperación
 

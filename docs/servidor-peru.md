@@ -457,6 +457,17 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   nuevo, sube el mínimo (`MIN_COLLECTOR_CONTRACT` en
   `enso/observatory.py`) y la corrida diaria abre `relay-kit-outdated`
   hasta que se ejecute `ACTUALIZAR` en el equipo.
+- **Actualizar, paso a paso en la Mac.** De día, para no cruzarse con la corrida de las 21:00.
+  1. En Finder, menú **Ir → Ir a la carpeta…**, pegue `~/Library/Application Support/ObservatorioENSO/recolector` y abra
+     `otras-acciones`. Haga doble clic en **ACTUALIZAR-Mac**.
+  2. Se abre una ventana negra con seis pasos y una verificación. Terminó bien si dice **«Instalación terminada.»**. Si algo falla lo dice
+     en rojo, no instala nada y el recolector sigue como estaba.
+  3. Para comprobarlo sin esperar a la noche, haga doble clic en **RECOLECTAR-AHORA-Mac**: baja y sube una copia real en unos minutos.
+
+  **Para volver a la versión anterior:** en GitHub, **Actions → `recolector-kit`**, abra la última corrida de `main` con fecha anterior a su
+  actualización y baje **recolector-peru** de *Artifacts* (hay que haber entrado a GitHub). Descomprímalo y haga doble clic en su **INSTALAR-Mac**. Si la Mac no
+  lo abre, clic derecho y **Abrir**. Conserva el token y la hora. No use una copia de la carpeta instalada: trae el token y se reinstala
+  sobre sí misma.
 - **Renovar el token:** ver [Token de GitHub](#1-token-de-github).
 - **Cambiar de computadora:** `DESINSTALAR` en la vieja (quita la tarea y
   el token) e `INSTALAR` en la nueva.

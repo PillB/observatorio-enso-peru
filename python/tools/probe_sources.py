@@ -33,7 +33,7 @@ from urllib.parse import urlparse
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from enso import registry  # noqa: E402
+from enso import mudanza, registry  # noqa: E402
 # El User-Agent y los certificados del pipeline: hay servidores que deciden por el User-Agent (GDACS respondió
 # 403 a «Mozilla/5.0 (compatible; …)» y 200 a curl desde el mismo ejecutor; OSINERGMIN, 403 al nombre de fábrica de
 # curl y 200 al del proyecto, los dos desde la nube) y otros que no envían su certificado
@@ -61,16 +61,25 @@ def _stopped(url: str, hop: str, verdict: bool | None, cls: str, vantage: str) -
     return {"detail": f"redirige a {shown}: robots.txt {why}", "hop": shown} if shown else {"detail": HIDDEN}
 
 
+def _mudada(url: str, r: httpx.Response | None, cls: str) -> dict:
+    """``lleva_a``: a dónde se mudó una dirección que todavía contesta (``enso.mudanza``), sin lo que va tras el «?» ni destinos de la
+    red local. Una verificación de robots en el camino no es una mudanza."""
+    nueva = mudanza.a_donde(url, str(r.url), r.content) if r is not None and cls in ("ok", "empty") else None
+    mostrar = public_hop(url, nueva, cls) if nueva else None
+    return {"lleva_a": mostrar} if mostrar else {}
+
+
 def probe(urls: list[str], vantage: str, timeout: float = 25.0,
-          expect: dict[str, str] | None = None) -> dict[str, dict]:
+          expect: dict[str, str] | None = None, tambien: dict[str, str] | None = None) -> dict[str, dict]:
     """Mide cada URL desde ``vantage``, con robots.txt leído antes (RFC 9309) y el mismo clasificador que n8n y
     el Perú (``enso.reach.judge``). ``expect``: lo que se espera de cada URL; otro formato, o un feed sin
     entradas, cuenta como ``empty``. Sin él, lo que dice el registro: así la medición desde el Perú
     (``peru_collector.probe_registry``) juzga igual que la de Actions, y una respuesta que no sirve en ninguna red
-    no pasa por geobloqueada. ``robots`` dice qué se leyó: ``allowed`` (reglas que la permiten), ``absent`` (no hay
-    robots.txt: un 4xx), ``disallowed`` o ``unreachable``."""
+    no pasa por geobloqueada; ``tambien``: lo mismo para las que no están en el registro. ``robots`` dice qué se leyó: ``allowed`` (reglas que la permiten), ``absent`` (no hay
+    robots.txt: un 4xx), ``disallowed`` o ``unreachable``. ``lleva_a``, si está: la dirección a la que se mudó (``_mudada``)."""
     if expect is None:
         expect = _expects(registry.build(reach={}))
+    expect = {**expect, **(tambien or {})}
     client = only_public(httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()))
     robots = Robots(client, timeout=min(timeout, ROBOTS_TIMEOUT_S))
     locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
@@ -85,13 +94,13 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
             return url, {"class": cls, "http": None, "bytes": 0, "ms": 0,
                          "detail": "robots.txt no permite la ruta" if allowed is False else "robots.txt sin respuesta",
                          "robots": "disallowed" if allowed is False else "unreachable",
-                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
+                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
         with locks[host]:  # una consulta a la vez por servidor, con pausa de cortesía
             wait = 1.5 - (time.monotonic() - last.get(host, 0))
             if wait > 0:
                 time.sleep(wait)
             started = time.monotonic()
-            hop, verdict = None, True
+            r, hop, verdict = None, None, True
             try:
                 # Cada redirección con el robots.txt de su destino: una URL que solo llega a su contenido por una
                 # ruta prohibida (o por un servidor cuyo robots.txt no responde) no queda «allowed» en el registro.
@@ -105,13 +114,13 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
             cls = "robots" if verdict is False else (robots.failure(hop) or "connect")
             return url, {"class": cls, "http": status, "bytes": 0, "ms": _took(cls, started),
                          "robots": "disallowed" if verdict is False else "unreachable", **_stopped(url, hop, verdict, cls, vantage),
-                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
+                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
         cls, _, why = judge(status, body, headers.get("content-type", "") if headers else "",
-                            (expect or {}).get(url), err, headers)
+                            expect.get(url), err, headers)
         return url, {"class": cls, "http": status, "bytes": len(body),
                      "ms": _took(cls, started), "detail": err or why,
-                     "robots": "absent" if robots.source(url) == "absent" else "allowed",
-                     "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
+                     "robots": "absent" if robots.source(url) == "absent" else "allowed", **_mudada(url, r, cls),
+                     "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
 
     with ThreadPoolExecutor(max_workers=12) as ex:
         return dict(ex.map(one, urls))
@@ -274,6 +283,13 @@ def from_vantage_file(data: dict, vantage: str = "n8n") -> list[dict]:
     return out
 
 
+def _ultima_buena(antes: dict | None, ahora: dict) -> dict:
+    """``ok_at``: cuándo respondió bien esa red por última vez. Se guarda al fallar: una mala noche no borra que ayer abría (``enso.causas``)."""
+    antes = antes or {}
+    dia = antes.get("at") if antes.get("class") == "ok" else antes.get("ok_at")
+    return {"ok_at": dia} if dia and ahora.get("class") != "ok" else {}
+
+
 def _put(data: dict, url: str, rec: dict) -> None:
     """Guarda la medición de una red (reemplaza la anterior de esa misma red). Si no trae una lectura de robots.txt
     (no respondió, o esta vez no se leyó, como n8n con lo que el registro ya da por permitido), conserva en
@@ -292,7 +308,7 @@ def _put(data: dict, url: str, rec: dict) -> None:
                 else prev.get("robots_read"))
         if isinstance(seen, dict):
             rec["robots_read"] = seen
-    group[rec["vantage"]] = rec
+    group[rec["vantage"]] = {**rec, **_ultima_buena(prev, rec)}
     data["urls"][url] = groups
 
 
@@ -311,14 +327,23 @@ def prune(data: dict, keep: set[str]) -> list[str]:
 
 
 def _expects(reg: dict) -> dict[str, str]:
-    """Lo que el registro espera de cada URL (``expect`` y ``alt_expect``)."""
-    out = {}
+    """Lo que el registro espera de cada URL (``expect`` y ``alt_expect``), y de las candidatas."""
+    out = {c["url"]: c["expect"] for c in reg.get("candidatas") or []}
     for s in reg["sources"]:
         alts = s.get("alt_urls", [])
         for u, e in zip([s["url"], *alts], [s["expect"], *(s.get("alt_expect") or [None] * len(alts))]):
             if e:
                 out.setdefault(u, e)
     return out
+
+
+def _direcciones(reg: dict, solo: list[str]) -> tuple[set, list]:
+    """(todas, las que se miden hoy). Las candidatas no están en el registro y se miden igual (registry/candidatas.json)."""
+    def de(fuentes):
+        return {u for s in fuentes for u in [s["url"], *s.get("alt_urls", [])]}
+
+    todas = de(reg["sources"]) | {c["url"] for c in reg["candidatas"]}
+    return todas, sorted(de(s for s in reg["sources"] if s["id"] in solo) if solo else todas)
 
 
 def main(argv=None) -> int:
@@ -335,8 +360,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=registry.REACHABILITY)
     a = ap.parse_args(argv)
     reg = registry.build(reach={})
-    every = {u for s in reg["sources"] for u in [s["url"], *s.get("alt_urls", [])]}
-    urls = sorted({u for s in reg["sources"] if not a.only or s["id"] in a.only for u in [s["url"], *s.get("alt_urls", [])]})
+    every, urls = _direcciones(reg, a.only or [])
     data = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"urls": {}}
     data["urls"] = {u: registry._groups(e) for u, e in data.get("urls", {}).items()}
     measured = {} if a.no_probe else probe(urls, a.vantage, expect=_expects(reg))

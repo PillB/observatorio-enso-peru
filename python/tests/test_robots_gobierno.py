@@ -424,6 +424,7 @@ def test_el_registro_publicado_no_deja_fuera_a_nadie_del_estado_por_su_robots():
 #: agregó una revisión: que use ``Robots.allowed`` y no pueda detener un pedido al Estado.
 LEEN_ROBOTS = {
     "enso/catalogo.py": "_unread_feed:1",
+    "enso/causas.py": "-:7 _firme:1 _en_ninguno:2 de_intento:1",  # solo nombra la causa de lo que ya respondió: no pide nada
     "enso/fetch.py": "-:3 Fetcher.__init__:9 Fetcher._archive_skip:1 Fetcher._get:3 Fetcher._may_save:3 "
                      "Fetcher._request:5 Fetcher._robots_rule:7 Fetcher._robots_skip:3 Fetcher.get:2",
     "enso/nombre.py": "-:1",  # los nombres con que se busca nuestro grupo

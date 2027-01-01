@@ -1129,6 +1129,22 @@ def test_the_weekly_probe_rebuilds_the_n8n_flows_with_the_registry():
     assert build < commit and "git add registry/ n8n/dist" in steps[commit]["run"]
 
 
+def test_unas_pruebas_que_se_cuelgan_no_pierden_la_medicion():
+    """31 de diciembre de 2026: la medición estaba hecha y las pruebas seguían a un paso del límite del trabajo. Si se cortaba ahí,
+    había que volver a pedir a todas las fuentes. La copia se guarda antes de las pruebas; estas tienen su límite, y el del trabajo
+    alcanza para correrlas dos veces, como pasa cuando main cambia mientras se mide."""
+    import yaml
+
+    wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "probe-sources.yml").read_text(encoding="utf-8"))
+    trabajo = wf["jobs"]["probe"]
+    pasos = trabajo["steps"]
+    mide = next(i for i, p in enumerate(pasos) if "tools.probe_sources" in p.get("run", ""))
+    guarda = next(i for i, p in enumerate(pasos) if p.get("uses", "").startswith("actions/upload-artifact"))
+    prueba = next(i for i, p in enumerate(pasos) if p.get("id") == "gate")
+    assert mide < guarda < prueba and pasos[guarda]["with"]["path"] == "registry/"
+    assert trabajo["timeout-minutes"] >= 2 * pasos[prueba]["timeout-minutes"] + 15
+
+
 def _copy_n8n(seed):
     """Lo que ``n8n/build.mjs`` lee y escribe."""
     import shutil
@@ -1139,7 +1155,11 @@ def _copy_n8n(seed):
         shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
 
 
-def _probe_commit(tmp_path: Path, on_main, env: Optional[dict] = None, files: Optional[dict] = None,
+#: Un build_registry que deja el registro tal cual.
+_SIN_ARMAR = {"python/tools/__init__.py": "", "python/tools/build_registry.py": "raise SystemExit(0)\n"}
+
+
+def _probe_commit(tmp_path: Path, on_main, env: Optional[dict] = None, files: dict = _SIN_ARMAR,
                   measured: Optional[dict] = None):
     """Corre el paso «Commit» del sondeo en un clon de un «origin» con n8n/ y el registro (y ``files``: ruta →
     texto; sin ``files``, un build_registry que deja el registro tal cual), después de que en main ``on_main(seed)``
@@ -1174,9 +1194,8 @@ def _probe_commit(tmp_path: Path, on_main, env: Optional[dict] = None, files: Op
     (seed / "functions/_lib").mkdir(parents=True)  # build.mjs copia de aquí el texto del correo de confirmación
     shutil.copy(obs.REPO / "functions/_lib/correo-corto.js", seed / "functions/_lib")
     (seed / "registry").mkdir()
-    shutil.copy(obs.REPO / "registry" / "sources.json", seed / "registry")
-    if files is None:
-        files = {"python/tools/__init__.py": "", "python/tools/build_registry.py": "raise SystemExit(0)\n"}
+    for f in ("sources.json", "RUTAS.md"):
+        shutil.copy(obs.REPO / "registry" / f, seed / "registry")
     for path, text in files.items():
         (seed / path).parent.mkdir(parents=True, exist_ok=True)
         (seed / path).write_text(text, encoding="utf-8")
@@ -1274,6 +1293,19 @@ def test_the_probe_commit_rebuilds_dist_when_n8n_changed_on_main_meanwhile(tmp_p
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     assert _log(origin)[:2] == ["Update source reachability and registry", "cambio en main"]
     assert "2026-10-26T09:40:00" in _show(origin, "main", "registry/sources.json")
+
+
+def test_un_choque_solo_en_la_tabla_de_rutas_no_pierde_la_medicion(tmp_path):
+    """RUTAS.md sale de lo medido, como sources.json: si main lo cambió mientras se medía, se escribe de nuevo en vez de mezclarlo."""
+    def rutas_en_main(seed):
+        (seed / "registry" / "RUTAS.md").write_text("otra tabla en main\n", encoding="utf-8")
+
+    genera = {"python/tools/__init__.py": "", "python/tools/build_registry.py":
+              "import pathlib\npathlib.Path('../registry/RUTAS.md').write_text('tabla regenerada\\n', encoding='utf-8')\n"}
+    r, origin, _ = _probe_commit(tmp_path, rutas_en_main, files=genera, measured={"registry/RUTAS.md": "tabla medida\n"})
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    assert _log(origin)[:2] == ["Update source reachability and registry", "cambio en main"]
+    assert _show(origin, "main", "registry/RUTAS.md") == "tabla regenerada\n"
 
 
 def test_the_probe_commit_rebuilds_the_registry_after_a_code_only_change_on_main(tmp_path):

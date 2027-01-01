@@ -54,7 +54,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from enso import error_con_200, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
+from enso import causas, error_con_200, senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -383,15 +383,28 @@ def url_info(registry: dict) -> dict[str, dict]:
     return out
 
 
+def candidatas(registry: dict) -> dict[str, str]:
+    """URL → formato de las que no están en el registro y se miden igual (``enso.candidatas``): rechazaron un pedido y hay que ver si
+    responden en el Perú."""
+    return {c["url"]: str(c.get("expect") or "") for c in registry.get("candidatas") or []
+            if isinstance(c, dict) and isinstance(c.get("url"), str)}
+
+
+def _estados(registry: dict) -> list[dict]:
+    """Lo que se sabe de cada URL: primero las candidatas, sin medir todavía, y después cada fuente del registro."""
+    fuentes = [url_states(src) for src in registry.get("sources") or [] if isinstance(src, dict)]
+    return [dict.fromkeys(candidatas(registry), {"status": "unknown"}), *fuentes]
+
+
 def probe_targets(registry: dict, skip: set[str]) -> list[str]:
     """URL del registro sin medición útil desde el Perú (estado ``unknown``,
-    ``suspected-geoblock`` o ``down``) que esta corrida no pidió: se miden sin
+    ``suspected-geoblock`` o ``down``), y antes las candidatas, que esta corrida no pidió: se miden sin
     guardarlas, para que el registro sepa si están geobloqueadas (y las recolecte
     este equipo) o caídas. Hasta ``MAX_PROBES`` y ``MAX_PROBES_PER_HOST`` por servidor."""
     out: list[str] = []
     per_host: Counter = Counter()
-    for src in registry.get("sources") or []:
-        for u, st in url_states(src).items() if isinstance(src, dict) else ():
+    for estados in _estados(registry):
+        for u, st in estados.items():
             if st.get("status") not in PROBE_STATUSES or not u.startswith(("https://", "http://")) \
                     or "{" in u or u in skip:
                 continue
@@ -1053,7 +1066,7 @@ def probe_registry(registry: dict, skip: set[str], session: Session) -> dict[str
         return {}
     try:
         from tools.probe_sources import probe
-        got = probe(targets, "peru-server", timeout=20.0)
+        got = probe(targets, "peru-server", timeout=20.0, tambien=candidatas(registry))
     except Exception as exc:  # una medición fallida no detiene la recolección
         log(f"AVISO no se pudieron medir las URL del registro: {type(exc).__name__}: {exc}"[:300])
         return {}
@@ -1192,6 +1205,11 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
     return index
 
 
+def causa(e: dict) -> str:
+    """Por qué no sirvió un pedido hecho aquí, de la lista de ``enso.causas``. Desde un solo lugar, un rechazo queda sin diagnóstico."""
+    return causas.diagnostica(str(e.get("url") or ""), None, causas.de_intento(e))
+
+
 def heartbeat(idx: dict, result: str) -> dict:
     """Latido de una corrida. Se sube siempre que GitHub responde, aunque
     ninguna fuente lo haga: así el sitio distingue «el recolector no corre»
@@ -1206,7 +1224,7 @@ def heartbeat(idx: dict, result: str) -> dict:
         "result": result,
         "reachable": f"{ok}/{len(entries)}",
         "summary": idx.get("summary") or {},
-        "failures": [{k: e[k] for k in ("url", "status", "class", "error") if e.get(k) is not None}
+        "failures": [{**{k: e[k] for k in ("url", "status", "class", "error") if e.get(k) is not None}, "causa": causa(e)}
                      for e in entries if not usable(e) and not e.get("carried")][:40],
         "collector": idx.get("collector") or {},
         "registry": idx.get("registry") or {},
