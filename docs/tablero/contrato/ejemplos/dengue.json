@@ -17,7 +17,26 @@
   "ultimas4": 78029,
   "anteriores4": 44577,
   "estimado4": 87000,
-  "estimadoAnteriores4": 45000
+  "estimadoAnteriores4": 45000,
+  "proyeccion": {
+   "esperado": 140000,
+   "rango": [
+    73000,
+    260000
+   ],
+   "sinPrecedente": true,
+   "prueba": {
+    "temporadas": 10,
+    "fechas": 331,
+    "dentro": 0.8,
+    "contraIgual": 0.81
+   },
+   "segundoMes": {
+    "seDa": false,
+    "veces": 9.7
+   }
+  },
+  "sinProyeccion": null
  },
  "alto": [
   {
@@ -7975,6 +7994,10 @@
    "comprobadas": 0,
    "perdidas": 0,
    "proximaComprobacion": "2027-02-06",
+   "pais": {
+    "comprobadas": 0,
+    "dentro": 0
+   },
    "alto50": {
     "modelo": null,
     "mapa": null,
@@ -8016,6 +8039,12 @@
    "nombre": "Copernicus Climate Change Service, ECMWF: ERA5-Land",
    "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
    "que": "Temperatura habitual de cada distrito, tomada del Observatorio del CDC y resumida en una curva anual. Licencia CC BY 4.0."
+  },
+  {
+   "id": "opendengue",
+   "nombre": "OpenDengue V1.4 (Clarke y otros, 2024)",
+   "url": "https://doi.org/10.1038/s41597-024-03120-7",
+   "que": "Casos del país por semana de 2000 a 2025, para la proyección del país. Licencia CC BY-SA 4.0."
   },
   {
    "id": "censo",

@@ -38,6 +38,7 @@ import httpx
 import numpy as np
 
 from enso import disco
+from enso.nombre import UA
 from enso.tablero.pro_red import FuenteError, pide
 from enso.tormentas import ambiente, arboles, comprueba, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
 from enso.tormentas.rasgos import CON_TIEMPO, DEMORA_MIN, FUERTE, VENTANAS
@@ -536,7 +537,7 @@ def _dias(cuales: str) -> list[date]:
 def _orden_bajar(a: argparse.Namespace) -> int:
     a.cache.mkdir(parents=True, exist_ok=True)
     mal = 0
-    with httpx.Client(timeout=60) as cliente:
+    with httpx.Client(timeout=60, headers={"User-Agent": UA}) as cliente:
         for dia in _dias(a.lista):
             try:
                 print(f"{dia}: {bajar_dia(dia, a.cache, cliente)}", flush=True)

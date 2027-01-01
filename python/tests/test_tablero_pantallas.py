@@ -7,21 +7,19 @@ Los documentos son los ejemplos sintéticos del contrato, servidos por rutas de 
 from __future__ import annotations
 
 import copy
-import functools
-import http.server
 import importlib.util
 import json
 import os
 import re
 import subprocess
 import sys
-import threading
 import time
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
+import sitio_local
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from enso.tablero import externo
 from enso.tablero.ext_base import LIMA, Contexto, desde_iso, pedir_de
@@ -53,18 +51,17 @@ def test_el_contrato_detecta_sus_danos():
 
 # --- En el navegador ----------------------------------------------------------------------------------------------
 
-class _Callado(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
 @pytest.fixture(scope="module")
 def sitio(request):
-    carpeta = request.config.getoption("--site-dir") or str(ROOT / "public")
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Callado, directory=str(Path(carpeta).resolve())))
-    threading.Thread(target=s.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{s.server_port}"
-    s.shutdown()
+    with sitio_local.sirve(request.config.getoption("--site-dir") or ROOT / "public") as url:
+        yield url
+
+
+API = "**/api/tablero/**"
+
+
+#: La página se llama siempre igual, pase lo que pase.
+NOMBRE = "Tablero estratégico El Niño"
 
 
 class Api:
@@ -73,8 +70,42 @@ class Api:
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
-        self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
+        self._pagina, self._falla = None, None
         self.falla_en: dict[str, int] = {}  # una sola ruta que falla, con su código
+
+    @property
+    def falla(self):
+        """«red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error."""
+        return self._falla
+
+    @falla.setter
+    def falla(self, cual):
+        """Cortar y colgar son de Playwright: su ruta se pone solo mientras hace falta (``sitio_local.py``)."""
+        if self._pagina:
+            antes, ahora = (x in ("red", "cuelga") for x in (self._falla, cual))
+            if ahora and not antes:
+                self._pagina.route(API, self.atiende)
+            elif antes and not ahora:
+                self._pagina.unroute(API, self.atiende)
+        self._falla = cual
+
+    def en(self, page, documentos: bool = True) -> None:
+        """Contesta desde el servidor de las pruebas a lo que pida el contexto de ``page``. Sin ``documentos``, solo la API."""
+        self._pagina = page
+        sitio_local.responde(page.context, self._contesta if documentos else self._solo_api)
+
+    def _solo_api(self, route) -> None:
+        if "/api/tablero/" in route.request.url:
+            self.atiende(route)
+
+    def _contesta(self, route) -> None:
+        camino = route.request.url.split("?")[0]
+        if "/api/tablero/" in camino:
+            self.atiende(route)
+        elif camino.endswith("/data/feed.json"):
+            route.fulfill(json=_avisos())  # el del sitio construido cambia con cada captura
+        elif re.search(r"/tablero/[^/]+/[^/]+\.json$", camino):
+            documentos_publicos(route)
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
@@ -158,10 +189,10 @@ def abre(browser, sitio, request):
         page.on("request", page.pendientes.add)
         for fin in ("requestfinished", "requestfailed"):
             page.on(fin, page.pendientes.discard)
+        # De un error la página no lee el cuerpo, y sin leerlo Chromium no lo da por terminado: con que haya contestado, basta.
+        page.on("response", lambda r: page.pendientes.discard(r.request) if r.status >= 400 else None)
         page.clock.install(time=ahora)
-        page.route("**/api/tablero/**", api.atiende)
-        page.route("**/tablero/*/*.json", documentos_publicos)
-        page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos()))  # el del sitio construido cambia con cada captura
+        api.en(page)
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
@@ -226,15 +257,15 @@ def _con_hechos_graves() -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
-def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
-    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+def test_el_nombre_y_la_etiqueta_mas_larga_van_en_un_renglon_y_lo_grave_en_la_cinta(abre, request, letra, ancho, alto):
+    """La noticia del día como título parecía una clasificación. El nombre no cambia; la noticia sigue, con quien informa, en la cinta."""
     page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
+    assert page.locator(".tb-cab h1").inner_text() == NOMBRE
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
-    fuentes = page.locator(".tb-segun span")
-    assert fuentes.count() == 2 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
-    altos = page.locator(".tb-cab h1, .tb-segun span").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
-    assert max(altos) < 1.5, altos  # el titular y cada fuente, en un renglón
+    cinta = page.locator("#cinta").inner_text()
+    assert "Al menos 90 fallecidos por huaicos" in cinta and "Panamericana Sur cerrada en 3 lugares de Arequipa" in cinta and "COEN" in cinta and "MTC" in cinta
+    altos = page.locator(".tb-cab h1, .tb-cab .tb-ejemplo").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
+    assert max(altos) < 2, altos  # la etiqueta tiene su relleno: dos renglones pasarían de 2
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -1067,7 +1098,7 @@ def _callan() -> dict:
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, request, letra, ancho, alto):
     page, _ = abre(_callan(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text().startswith("Sin dato nuevo de lluvia: estaba en rojo en ")
+    assert page.locator(".tb-cab h1").inner_text() == NOMBRE
     assert "No llegó un dato más nuevo" in page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']")).inner_text()
     assert page.locator(".tb-bloque-num b").all_inner_texts() == ["Sin dato"] * 5
     assert page.locator(".tb-bloques", has_text="ayer").count() == 0
@@ -1259,8 +1290,13 @@ def test_con_tema_oscuro_el_papel_sale_claro_y_la_pantalla_vuelve(abre):
 
 # --- Accesibilidad --------------------------------------------------------------------------------------------------
 
-AXE = """async (tags) => (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
-  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)"""
+#: La cinta va pegada al pie: lo que tapa se alcanza al deslizar, y axe lo mide sin deslizar. Se suelta mientras mide, y ella también se revisa.
+#: Que no tape lo que se enfoca lo cuida ``test_tablero_cinta_pie.py`` con el tabulador.
+AXE = """async (tags) => { const cinta = document.querySelector('#cinta'); cinta?.style.setProperty('position', 'static');
+    const malas = (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
+  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    cinta?.style.removeProperty('position');
+    return malas; }"""
 
 
 @pytest.mark.browser

@@ -15,6 +15,7 @@ import pytest
 from test_geo_console import _need_node
 from test_tablero_estilos import ESTILOS, MODOS
 from test_tablero_pantallas import JS, ROOT, expect, sitio  # noqa: F401
+from test_tablero_personal import dia_real  # noqa: F401
 from test_tablero_publico import CAJA, abre  # noqa: F401
 
 from tools import tablero_legible as legible
@@ -22,11 +23,12 @@ from tools import tablero_legible as legible
 DOC = json.loads((ROOT / "public/assets/tablero/alimentos/precios.json").read_text(encoding="utf-8"))
 EL_30 = datetime(2026, 12, 30, 15, tzinfo=timezone.utc)
 RUTA = "#/publico/alimentos"
-MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Lo que viene", "Datos públicos"]
+MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
 
 
-def test_los_calculos_con_node():
-    r = subprocess.run([_need_node(), "--test", str(JS / "tablero-alimentos.test.mjs")], capture_output=True, text=True, timeout=120)
+@pytest.mark.parametrize("archivo", ["tablero-alimentos.test.mjs", "tablero-alimentos-senales.test.mjs"])
+def test_los_calculos_con_node(archivo):
+    r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-6000:] + r.stderr[-1000:]
 
 
@@ -34,7 +36,7 @@ def test_la_foto_no_lleva_lo_que_no_es_publico():
     """Nada de personas, establecimientos ni medicinas; y cada enlace es de un sitio que se nombra aquí."""
     texto = json.dumps(DOC, ensure_ascii=False)
     assert not re.search(r"\bRUC\b|raz[oó]n social|@|digemid|\b(?:10|20)\d{9}\b", texto, re.IGNORECASE)
-    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe", "sistemas.midagri.gob.pe"}
+    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe"}
 
 
 @pytest.fixture
@@ -60,7 +62,7 @@ def menu(page) -> list[str]:
 def test_sale_entre_las_dos_pantallas_y_se_va_y_se_vuelve_por_el_mismo_menu(pagina):
     page = pagina(sesion=True)
     page.locator(".tb-cab:visible nav a", has_text="Detalle").wait_for()  # la sesión llega después y completa el menú
-    completo = [*MENU[:4], "Detalle", "Indicadores", MENU[4]]
+    completo = [*MENU[:5], "Detalle", "Indicadores", MENU[5]]
     assert menu(page) == completo
     page.locator(".tb-cab:visible nav a", has_text="Lo que viene").click()
     page.locator(".tb-cab:visible nav a[aria-current=page]", has_text="Lo que viene").wait_for()
@@ -99,7 +101,7 @@ def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_e
     page = pagina(ahora=EL_30)
     page.locator(f"{TARJETAS} li").first.locator("button", has_text="Piura").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
-    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0138 en diciembre, S/\u00a020 más que en noviembre")
+    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0138 en diciembre, S/\u00a019 más que en noviembre")
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Arroz que cada departamento envía a Lima")
     assert page.evaluate("document.activeElement.name") == "vista"
@@ -126,7 +128,7 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     botones, globo = page.locator(f"{TARJETAS} .tb-i"), page.locator("#explica")
     assert botones.count() == page.locator(f"{TARJETAS} li.ali-critica").count() == 6
-    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona, Apurímac", "Alimento básico en riesgo: papa", "Papa en Jaén", "Tomate en Piura", "Pollo en Lambayeque", "Arroz: ingreso a Lima"]):
+    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona, Junín", "Alimento básico en riesgo: papa", "Papa en Jaén", "Tomate en Piura", "Pollo en Lambayeque", "Arroz: ingreso a Lima"]):
         botones.nth(i).click()
         expect(globo.locator("> b")).to_have_text(titulo)
         caja = globo.bounding_box()
@@ -138,11 +140,11 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
 @pytest.mark.browser
 def test_con_la_pestana_abierta_pasa_a_atrasado_sin_recargar(pagina):
     page = pagina(ahora=EL_30)
-    expect(page.locator(".tb-cab:visible h1")).to_have_text("Alimentos: reporte al 28 dic 2026")
+    expect(page.locator(".tb-cab:visible h1")).to_have_text("Alimentos: reporte al 30 dic 2026")
     expect(page.locator(".ali-frase")).not_to_contain_text("sin actualizar")
-    page.clock.set_fixed_time(datetime(2027, 1, 9, 15, tzinfo=timezone.utc))
+    page.clock.set_fixed_time(datetime(2027, 1, 11, 15, tzinfo=timezone.utc))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(page.locator(".ali-frase")).to_contain_text("Precios al 28 dic, sin actualizar desde entonces.")
+    expect(page.locator(".ali-frase")).to_contain_text("Precios al 30 dic, sin actualizar desde entonces.")
     expect(page.locator(TARJETAS)).to_contain_text("Atrasado")
 
 
@@ -171,7 +173,7 @@ def test_se_lee_en_cada_estilo(pagina, estilo, modo):
 @pytest.mark.browser
 @pytest.mark.parametrize("resto", ["/constructor", "/99/nada", "/toString/yuyo"])
 def test_una_direccion_mal_escrita_no_rompe_la_pagina(pagina, resto):
-    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Apurímac")
+    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Junín")
 
 
 @pytest.mark.browser
@@ -251,7 +253,7 @@ def test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse(pagina, anc
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     frase = page.locator(".ali-titulo")
     expect(frase).to_contain_text(FALTAN)
-    expect(frase).to_contain_text("Precios al 28 dic.")
+    expect(frase).to_contain_text("Precios al 30 dic.")
     caja = frase.bounding_box()
     assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto
 
@@ -305,3 +307,28 @@ def test_un_archivo_que_ya_no_cuadra_se_dice_y_no_se_dibuja(abre):  # noqa: F811
     page.reload()
     expect(page.locator("#publica")).to_contain_text("en Piura falta el precio o el cambio del mes de Papa")
     assert page.locator("[data-seccion=ali-alimentos]").count() == 0
+
+
+@pytest.mark.browser
+def test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice(pagina, dia_real):  # noqa: F811
+    page = pagina()
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(json=dia_real["externo"]))
+    page.reload()
+    page.locator(f"{CAJA} [data-vista=costo]").first.click()
+    iconos, casilla = page.locator(f"{CAJA} [data-seccion=ali-mapa] .ali-senal-via"), page.locator(f"{CAJA} [name=senales]")
+    expect(page.locator(f"{CAJA} .ali-leyenda")).to_contain_text("Vía nacional cerrada")
+    puestos = iconos.count()
+    assert puestos > 0
+    assert page.evaluate("Math.max(...[...document.querySelectorAll('.ali-arriba [data-seccion]')].map((x) => x.getBoundingClientRect().bottom)) <= document.querySelector('.ali-generales').getBoundingClientRect().top"), "con los íconos, el mapa no tapa lo de abajo"
+    casilla.uncheck()
+    expect(iconos).to_have_count(0)
+    expect(casilla).to_be_focused()
+    casilla.check()
+    expect(iconos).to_have_count(puestos)
+    page.locator(f"{CAJA} [name=depto]").select_option("04")
+    expect(page.locator(f"{CAJA} .ali-que-mas h3")).to_have_text("Qué más pasa en Arequipa")
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(status=500, body=""))
+    page.route("**/data/feed.json", lambda r: r.fulfill(status=500, body=""))
+    page.reload()
+    expect(page.locator(f"{CAJA} [data-seccion=ali-mapa] .tb-falta")).to_have_text("Sin dato ahora: vía cerrada, emergencia de combustible, huaico o río en rojo.")
+    assert page.locator(f"{CAJA} .ali-que-mas li").all_inner_texts()[0].endswith("s/d MTC")

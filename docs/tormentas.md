@@ -447,11 +447,18 @@ después lo borra: antes hay que pasarla a cuenta completa. Con dos cuentas de G
 de la que tiene la facturación, y aceptar cuando pida autorizar: el nombre antes de `@cloudshell` dice con cuál se abrió.
 
 ```bash
-cd && rm -rf observatorio-enso-peru && git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && bash observatorio-enso-peru/nube/tormentas/instala.sh
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-enso-peru "$d" && bash "$d/nube/tormentas/instala.sh" --nuevo
 ```
 
-Pide la clave del tablero, la misma de Cloudflare. Crea un proyecto aparte y se puede repetir: si algo falla a la mitad, sigue desde ahí, y también
-así se actualiza. En una cuenta nueva Google tarda en reconocer lo recién activado; el instalador espera y lo dice. `--estado` dice cómo fueron las
+Pide la clave del tablero, la misma de Cloudflare, y crea un proyecto aparte. **Para actualizarla,** o si algo falló a la mitad, la misma línea sin
+`--nuevo`, que primero dice cómo van las últimas vueltas. No pide la clave otra vez, no borra nada y nunca crea otro proyecto: desde otra cuenta de Google
+se detiene y lo dice.
+
+```bash
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-enso-peru "$d" && bash "$d/nube/tormentas/instala.sh" --estado && bash "$d/nube/tormentas/instala.sh"
+```
+
+En una cuenta nueva Google tarda en reconocer lo recién activado; el instalador espera y lo dice. `--estado` dice cómo fueron las
 últimas vueltas, `--clave` cambia la clave y `--quitar` borra el proyecto.
 
 **Dejar la Mac de respaldo.** Primero se instala ahí esta misma versión, que las anteriores no saben serlo; hasta entonces las dos envían y la
@@ -770,6 +777,7 @@ solo la Mac. El propietario eligió Google el 28 de diciembre, después de ver c
 3. Montar el depósito como si fuera un disco habría dejado el programa igual. Does not apply: Google dice que ahí no hay turnos entre dos que escriben, y serían unas 100 000 escrituras al mes. Un solo archivo, y solo encima de la versión que se leyó.
 4. Una máquina virtual tendría su disco y el programa no cambiaría. Does not apply: tiene 1 GB de memoria y el cálculo usa hasta 0,7, y alguien tendría que mantenerla al día.
 5. Con dos que calculan, la página podría mostrar una cuenta de aciertos un rato y otra después. Fixed: la de respaldo calla mientras la otra vaya al día, y si envía lleva la cuenta de la otra (`test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra`).
+6. Actualizar desde otra cuenta de Google que también tenga la facturación creaba un segundo proyecto, y los dos enviaban. Fixed: solo se crea con `--nuevo` (`test_actualizar_desde_otra_cuenta_de_google_no_crea_un_segundo_proyecto`). Trade-off T903.
 
 ### D11. Un pronóstico propio del radar, a 2 horas
 

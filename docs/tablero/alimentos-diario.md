@@ -1,13 +1,12 @@
 # Alimentos al día: de dónde sale cada precio y cómo leerlo sin una persona
 
-Guía para el lector que reemplace la foto fija de «Alimentos» (`precios.json`). Todo lo de aquí se comprobó el 30 de diciembre de 2026 desde
+Guía de la fuente de «Alimentos» y de cómo leerla. El lector ya corre: [los periodos](alimentos-periodos.md#cómo-se-renueva) y [el último mes](alimentos-mes.md). Todo lo de aquí se comprobó el 30 de diciembre de 2026 desde
 una máquina de GitHub, que es donde correría. El código que ya lee está en `python/enso/tablero/alimentos_siea.py`, `alimentos_diario.py` y
-`alimentos_revision.py`. Desde el 31 de diciembre el SIEA ya se lee solo para [los periodos y los indicadores](alimentos-periodos.md#cómo-se-renueva);
-falta el cuadro del último mes.
+`alimentos_revision.py`.
 
 ## Por qué
 
-La página usa una copia hecha a mano que llega al 28 de diciembre. Dos ejemplos de lo que eso esconde:
+La página usaba una copia hecha a mano que llegaba al 28 de diciembre. Dos ejemplos de lo que eso escondía:
 
 * **Limón:** al por mayor en Lima pasó de S/ 1,94 a S/ 5,47 por kilo del 29 al 30 de diciembre. El boletín lo atribuye a hectáreas perdidas por
   exceso de agua en Sullana y Tambogrande. La página dice +1,8 % en el mes.
@@ -123,11 +122,8 @@ preparando aparte; conviene que esta sea una de sus reglas y no un segundo siste
 
 ## Cómo partirlo
 
-1. **El lector del SIEA** con su historia. Publica donde hoy está `precios.json` recién cuando entre el punto 2. Va en el trabajo `alimentos` de `tablero.yml`, como una
-   fuente más de `tools/alimentos_refresca.py`: pregunta cada 15 minutos si el SIEA cambió y lee entero solo entonces.
-2. **La pantalla:** periodos iguales, fecha por ciudad y fuera la fecha fija. En #496 (`896e1d21`), con precios de
-   diciembre la página sigue igual el 1 de enero y desde el 8 dice «Atrasado». Con el primer precio de enero deja de dibujarse y dice por qué, por
-   `MES = '2026-12'` en `alimentos-documento.js`. Esta PR tiene que entrar antes que el primer dato de enero.
+1. **Hecho.** El lector del SIEA, en el trabajo `alimentos` de `tablero.yml`: pregunta cada 15 minutos si el SIEA cambió y lee entero solo entonces.
+2. **Hecho.** La pantalla nombra el mes del último precio, y el mes nuevo entra cuando tiene días suficientes ([regla](alimentos-mes.md#cuándo-entra-el-mes-nuevo)).
 3. **La revisión diaria** y su aviso.
 4. **Los boletines** como segunda lectura de Lima y para llegar el mismo día.
 5. **El pescado** de PRODUCE, con sus dos certificados.
@@ -137,8 +133,6 @@ bueno se queda con «sin reporte desde…»; un cambio de forma o una fila perdi
 
 ## Lo que falta decidir
 
-* **Qué variedades entran.** Con todas, estos no dan lo mismo que la página: plátano 4,05 (página 3,43), leche 4,20 (3,75), fideos 6,21 (5,91). Lo sabe
-  quien preparó `precios.json`.
 * **Cuántos días puede tener un precio** antes de decir «Atrasado» en una ciudad que reporta tres veces por semana. Propuesta: 10, como hoy.
 * **Desde cuándo guardar.** Para comparar con lo usual de cada época harían falta tres años o más.
 
