@@ -146,9 +146,9 @@ def _mes_contra_antes(llega: PorDia, anio: int, mes: int, previos: list[int]) ->
 
 
 def _mes_a_mes(llega: PorDia, anio: int, secos: list[int]) -> Optional[dict]:
-    """Los dos meses seguidos, de mayo a octubre, que peor fueron contra esos mismos meses de los tres años secos de antes."""
+    """Los dos meses seguidos, de mayo a agosto, que peor fueron contra esos mismos meses de los tres años secos de antes."""
     previos = [a for a in secos if a < anio][-CERCA:]
-    cae = [_mes_contra_antes(llega, anio, m, previos) for m in range(5, 11)]
+    cae = [_mes_contra_antes(llega, anio, m, previos) for m in range(5, 9)]
     pares = [(fmean(dos), m) for m, dos in enumerate(zip(cae, cae[1:]), 5) if None not in dos]
     peor, mes = min(pares, default=(None, 0))
     return _resultado(peor, PIDE_MES_A_MES, meses=[mes, mes + 1])
@@ -157,11 +157,12 @@ def _mes_a_mes(llega: PorDia, anio: int, secos: list[int]) -> Optional[dict]:
 def apuesta(llega: PorDia, anio: int, secos: list[int], corte: date) -> dict:
     """``primera``: en agosto y setiembre llega a Lima por día 20 % menos limón, o más, que de mayo a julio. Se sabe en octubre.
 
-    ``segunda``: dos meses seguidos, de mayo a octubre, con 25 % menos que esos mismos meses de los tres años secos de antes. Se sabe en noviembre. Va aparte porque a Sullana ya le
-    habían caído 590 mm antes de enero, lo que no pasó en ningún año desde 1998: si el limón falta antes, mayo a julio ya no sirven de comparación. Si solo se cumple esta,
-    el limón faltó antes de lo que dice la frase, y no cuenta como la quinta vez."""
+    ``segunda``: dos meses seguidos, de mayo a agosto, con 25 % menos que esos mismos meses de los tres años secos de antes. Se sabe en setiembre. Va aparte porque a Sullana ya le
+    habían caído 590 mm antes de enero, lo que no pasó en ningún año desde 1998: si el limón falta antes, mayo a julio ya no sirven de comparación. Setiembre y octubre no
+    entran: esa falta ya la mira la primera, y serían dos oportunidades más de acertar por suerte. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y no
+    cuenta como la quinta vez. No va a la pantalla."""
     return {"primera": _resultado(_contra(_al_dia(llega, anio, (8, 9)), _al_dia(llega, anio, (5, 6, 7))), PIDE) if corte >= date(anio, 9, 30) else None,
-            "segunda": _mes_a_mes(llega, anio, secos) if corte >= date(anio, 10, 31) else None}
+            "segunda": _mes_a_mes(llega, anio, secos) if corte >= date(anio, 8, 31) else None}
 
 
 # --- Lo que sale --------------------------------------------------------------------------------------------------------------

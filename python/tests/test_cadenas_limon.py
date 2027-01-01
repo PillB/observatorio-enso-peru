@@ -131,14 +131,16 @@ def test_lo_escrito_se_cumple_con_veinte_por_ciento_menos_y_no_con_diecinueve():
 
 
 def test_si_el_limon_falta_desde_mayo_solo_lo_ve_la_segunda_medida():
-    """Si la lluvia de noviembre adelanta la falta, agosto contra mayo sale normal: por eso se escribió otra antes de tener un dato."""
+    """Si la lluvia de noviembre adelanta la falta, agosto contra mayo sale normal: por eso se escribió otra antes de tener un dato. Lo que falte desde setiembre no es suyo."""
     assert _juzga(60, 60, 70, 75, 80, 100) == [(pytest.approx(22.5, abs=0.5), False), (-40.0, True)]
-    assert x.apuesta({**PAREJO, **_llega(2027, 100, 100, 100, 70, 75, 100)}, 2027, SECOS, date(2027, 10, 31))["segunda"]["meses"] == [8, 9]
+    peor = x.apuesta({**PAREJO, **_llega(2027, 100, 90, 60, 80, 10, 10)}, 2027, SECOS, date(2027, 10, 31))["segunda"]
+    assert peor["meses"] == [7, 8] and peor["sale"] == -30.0
 
 
 def test_no_se_juzga_antes_de_tiempo_ni_con_medio_mes():
-    assert _juzga(100, 100, 100, 50, 50, 50, corte=date(2027, 9, 29)) == [None, None]
-    assert [bool(v) for v in _juzga(100, 100, 100, 50, 50, 50, corte=date(2027, 9, 30))] == [True, False]
+    assert _juzga(100, 100, 50, 50, 50, 50, corte=date(2027, 8, 30)) == [None, None]
+    assert [bool(v) for v in _juzga(100, 100, 50, 50, 50, 50, corte=date(2027, 9, 29))] == [False, True]
+    assert [bool(v) for v in _juzga(100, 100, 100, 50, 50, 50, corte=date(2027, 9, 30))] == [True, True]
     assert _juzga(100, 100, 100, 50, 50, 100, sin=6)[0] == (-50.0, True) and _juzga(100, 100, 100, 50, 50, 100, sin=7)[0] is None, "de 30 días, hacen falta 24"
 
 
