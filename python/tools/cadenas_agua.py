@@ -1,7 +1,7 @@
 """El agua guardada y la que corre en Arequipa y en Piura: ``python -m tools.cadenas_agua --crudos carpeta --sale carpeta``.
 
 Baja lo que falta a ``--crudos`` (``autodema/AAAA-MM-C.json.gz``, un trimestre de la cuenca C; ``pechp/AAAA-MM-DD.csv``, un día) y con todo rehace ``agua.csv.gz``. La primera vez son unos
-330 pedidos a la AUTODEMA y 4 300 al PECHP, con pausa: más de dos horas. Después, unos cuantos. Cada archivo queda como lo dio su fuente. Si una no responde, se rehace con lo que ya había
+330 pedidos a la AUTODEMA y 4 000 al PECHP, con pausa: más de dos horas. Después, unos cuantos. Cada archivo queda como lo dio su fuente. Si una no responde, se rehace con lo que ya había
 de ella, se dice y termina con error.
 """
 
@@ -28,7 +28,7 @@ from enso.tablero.ext_pechp import PAGINA
 
 UN_DIA = timedelta(days=1)
 #: El primer trimestre y el primer día con datos de cada una.
-AREQUIPA_DESDE, PIURA_DESDE = date(1986, 1, 1), date(2015, 1, 1)
+AREQUIPA_DESDE, PIURA_DESDE = date(1986, 1, 1), date(2016, 2, 14)
 CUENCAS = (1, 2)
 #: Un trimestre se vuelve a pedir hasta que pasen estos días de su cierre; un día sin informe, hasta que pasen estos.
 CIERRA, INSISTE = timedelta(days=45), timedelta(days=10)
