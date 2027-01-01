@@ -533,6 +533,25 @@ def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
     assert page.locator('.bas-fila[aria-pressed="true"]').inner_text().split("\n")[0] == "Callao"
 
 
+#: Cuántos renglones traen dos letreros uno encima del otro, y cuánto se sale la página por el costado.
+ENCIMADOS = """() => {
+  const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const filas = [...document.querySelectorAll('.bas-fila')].filter((f) => { const c = [...f.querySelectorAll('b, i')].map((x) => x.getBoundingClientRect()); return c.some((a, k) => c.slice(k + 1).some((b) => choca(a, b))); });
+  return [filas.length, document.documentElement.scrollWidth - innerWidth];
+}"""
+
+
+@pytest.mark.browser
+def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abre):
+    page, _, _ = abre("#/publico/cadenas/basico", ids=None, rama=rama_con_basicos, ancho=390, alto=844)
+    page.locator(".bas-fila").first.wait_for()
+    assert page.evaluate(ENCIMADOS) == [0, 0]
+    page.evaluate("document.documentElement.style.setProperty('font-size', '200%', 'important'); dispatchEvent(new Event('resize'))")
+    page.locator("[data-subpestana=cadenas][data-angosta]").wait_for()
+    assert page.evaluate(ENCIMADOS) == [0, 0]
+    assert page.locator(".bas-ya").first.evaluate("(x) => getComputedStyle(x, '::before').content").startswith('"Ya cambió"')
+
+
 @pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     vistas = [f"cadenas/{x}/proximos" for x in ("papa", "tomate")]
@@ -544,12 +563,12 @@ def test_los_proximos_meses_de_la_papa_van_con_los_dos_anos_y_ninguno_marcado(ab
     """Los otros alimentos van con un calor a la vez, y se abren en la misma vista."""
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
-    assert "como cada año con noches como las de 1998, y de 8 a 26 % menos con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert "como cada año con noches como las de El Niño de 1998, y de 8 a 26 % menos con las de El Niño de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
     assert page.locator("[data-caso]").count() == 0
     assert [x.split("\n")[0] for x in page.locator(".cas-anos p").all_inner_texts()][1:] == ["Con noches como las de 1998", "Con noches como las de 1983"]
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
     page.get_by_role("button", name="Tomate").click()
-    page.get_by_role("button", name="Como en 1998").click()
+    page.get_by_role("button", name="Como en El Niño de 1998").click()
     assert "Con calor como el de 1998" in page.locator(".cad-segunda").inner_text()
     assert page.get_by_role("button", name="Próximos meses").get_attribute("aria-pressed") == "true"
     assert page.locator(".cas-calendario tbody tr").count() == 9

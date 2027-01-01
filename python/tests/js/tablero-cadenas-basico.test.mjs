@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ alturas, mirado, prepara }, { calla, segunda, titular, yaPaso }, { filas, mapa, tabla, traza, tubo }, { pagina }, { conDocumento }] = await Promise.all(['basico-modelo', 'basico-dice', 'basico-vistas', 'basico', 'pantalla'].map(de));
+const [{ alturas, mirado, prepara }, { calla, callaCorto, QUE_ES, segunda, titular, yaPaso }, { filas, mapa, tabla, traza, tubo }, { pagina }, { conDocumento }] = await Promise.all(['basico-modelo', 'basico-dice', 'basico-vistas', 'basico', 'pantalla'].map(de));
 
 // --- El ejemplo ---------------------------------------------------------------------------------------------------------------
 
@@ -58,9 +58,9 @@ test('cada barra va de su cero a su cifra, y 1 % mide lo mismo en las dos column
   assert.deepEqual(barras(h, 'Huánuco'), []);
 });
 
-test('al que no dice se le deja su renglón con «s/d»', () => {
+test('el que no dice lo que viene lleva el porqué en su renglón; «s/d» queda para lo que no se sabe', () => {
   const f = (x) => sinMarcas(String(filas(m, '15')).split('<li>').find((y) => y.includes(`<b>${x}</b>`)));
-  assert.deepEqual([f('Piura'), f('Lima'), f('Huánuco')], ['Piura , ya cambió +20 % , cambiaría s/d', 'Lima , ya cambió +6 % , cambiaría −10 a +10 %', 'Huánuco , ya cambió s/d , cambiaría s/d']);
+  assert.deepEqual([f('Piura'), f('Lima'), f('Huánuco')], ['Piura , ya cambió +20 % , cambiaría cambia demasiado', 'Lima , ya cambió +6 % , cambiaría −10 a +10 %', 'Huánuco , ya cambió s/d , cambiaría último precio, 18 dic']);
 });
 
 test('el tubo mide lo que cuesta, con la misma escala en todos', () => {
@@ -106,18 +106,23 @@ test('en cuántos subió: los que no tienen precio no cuentan, y nunca «todos»
 test('lo que ya pasó va siempre con las fechas de sus cuatro semanas', () => {
   const t = (pct) => sinMarcas(yaPaso(prepara({ basicos: [{ ...CALLAO, yaCambio: ya(pct) }] }).l[0]));
   assert.deepEqual([t(5.5), t(-3), t(0.4)], ['En el Callao, comer lo básico costó 6 % más del 7 dic al 3 ene que en las cuatro semanas de antes.', 'En el Callao, comer lo básico costó 3 % menos del 7 dic al 3 ene que en las cuatro semanas de antes.', 'En el Callao, comer lo básico costó lo mismo, del 7 dic al 3 ene, que en las cuatro semanas de antes.']);
-  assert.equal(yaPaso(hoja('Huánuco')), '');
+  assert.equal(yaPaso(hoja('Huánuco')), ''); // ya dice de cuándo es su último precio
+  const sinPapa = prepara({ basicos: [PIURA, { ...LIMA, yaCambio: undefined }] }), dice = (l, id) => sinMarcas(ver(l, id)), SIN = 'No se sabe cuánto cambió ya: en esas ocho semanas no hay precio de algo que pesa mucho en lo básico.';
+  assert.equal(yaPaso(sinPapa.l[1]), SIN);
+  assert.deepEqual([dice([PIURA, { ...LIMA, yaCambio: undefined }], '15').includes(SIN), dice(TODOS, '15').includes('No se sabe'), dice(sinYa(TODOS), '15').includes('No se sabe')], [true, false, false]); // si nadie trae lo que pasó, la columna no está
 });
 
 test('el que calla dice por qué si es cosa de sus precios; lo demás no sale en la pantalla', () => {
   assert.deepEqual(['su último precio es del 2026-12-18', PIURA.motivo, 'todavía no lo revisa quien valida', ''].map((motivo) => calla({ motivo })), ['Su último precio es del 18 dic.', 'Sus precios cambian demasiado para decir cuánto costaría.', '', '']);
+  assert.deepEqual(['todavía no lo revisa quien valida', ''].map((motivo) => callaCorto({ motivo })), ['s/d', 's/d']);
   assert.match(sinMarcas(ver(TODOS, '20')), /Sus precios cambian demasiado/); assert.doesNotMatch(sinMarcas(ver(TODOS, '20')), /puntos|casos|probar|valida|22|undefined|NaN/);
 });
 
 test('la página nombra los que no tienen renglón y no promete un alza', () => {
+  assert.ok(sinMarcas(ver()).includes(QUE_ES)); assert.match(QUE_ES, /al menos la mitad de los hogares/);
   const t = sinMarcas(ver()); assert.match(t, /Sin dato: (.*, )?Áncash, .* y [^.]+\. Fuentes: MIDAGRI/); assert.doesNotMatch(t.match(/Sin dato: [^.]+\. /)[0], /Huánuco|Lima|Piura|Callao/);
   assert.doesNotMatch(t, /subirá|probab|pasará|alerta|crítico|undefined|NaN|null/i);
-  assert.match(sinMarcas(tabla(m)), /Piura \+20 % −5 a \+5 % s\/d Lima \+6 % −4 a \+4 % −10 a \+10 %/);
+  assert.match(sinMarcas(tabla(m)), /Piura \+20 % −5 a \+5 % cambia demasiado Lima \+6 % −4 a \+4 % −10 a \+10 %/);
   assert.doesNotMatch(sinMarcas(ver(sinYa(TODOS))), /ya cambió|antes|suele|ordinario,|s\/d %/i);
 });
 
