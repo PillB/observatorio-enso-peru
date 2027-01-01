@@ -110,15 +110,25 @@ def _reescrita(ventana: Filas, cambios: list[Cambio]) -> None:
             raise FuenteCambio(f"la fuente {que} {cuantas} de {len(ventana)} filas que ya se tenían; suele ser menos de {100 * tope:.0f} de cada 100")
 
 
+def _parte(historia: Filas, corte: str) -> tuple[Filas, Filas]:
+    """Lo que ya no se vuelve a pedir y lo que sí."""
+    ventana = {k: d for k, d in historia.items() if k.fecha >= corte}
+    return {k: d for k, d in historia.items() if k not in ventana}, ventana
+
+
+def _cambios(ventana: Filas, leido: Mapping[Clave, float]) -> list[Cambio]:
+    return [Cambio(k, d.valor, leido.get(k)) for k, d in sorted(ventana.items()) if k not in leido or _cambio(d.valor, leido[k])]
+
+
 def junta(historia: Filas, leido: Mapping[Clave, float], desde: date, hoy: date) -> Junta:
     """``leido``: todo lo que la fuente dice hoy desde el día ``desde``. Lo anterior no se toca."""
     corte = desde.isoformat()
     if viejas := [k for k in leido if k.fecha < corte]:
         raise ValueError(f"se pidió desde el {corte} y vino {viejas[0]}")
-    ventana = {k: d for k, d in historia.items() if k.fecha >= corte}
+    fijas, ventana = _parte(historia, corte)
     _faltan(ventana, leido)
     _otra_escala(ventana, leido)
-    cambios = [Cambio(k, d.valor, leido.get(k)) for k, d in sorted(ventana.items()) if k not in leido or _cambio(d.valor, leido[k])]
+    cambios = _cambios(ventana, leido)
     _reescrita(ventana, cambios)
     nuevas = {k: Dato(v, ventana[k].publicado if k in ventana else hoy.isoformat()) for k, v in leido.items()}
-    return Junta({k: d for k, d in historia.items() if k.fecha < corte} | nuevas, len(leido.keys() - ventana.keys()), cambios)
+    return Junta(fijas | nuevas, len(leido.keys() - ventana.keys()), cambios)
