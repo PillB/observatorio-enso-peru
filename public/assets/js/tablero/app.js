@@ -4,7 +4,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
-import { internoQueCuenta } from './afuera.js';
+import { internoQueCuenta, sinInventado } from './afuera.js';
 import { anotadosDe, esAnotado, seccionAnotados } from './anotados.js';
 import { deAyer } from './ayer.js';
 import { cinta } from './cinta.js';
@@ -15,6 +15,7 @@ import { geografia } from './cortes-geo.js';
 import { declaracionesDe } from './declaraciones.js';
 import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { conDirectos, tablaDirectos } from './directos.js';
 import { dondeDe } from './donde.js';
 import { efectos } from './efectos-vista.js';
 import { conPlazo, Tarda } from './espera.js';
@@ -155,10 +156,10 @@ const esDemo = ({ externo, interno, prospectiva }) => Object.fromEntries(Object.
 const losTemas = (docs, filas) => conLoUltimo(cincoTemas(filas), () => cincoTemas(afuera(docs, Date.parse(docs.externo?.generadoEn) || ahora())));
 
 function calcula(e) {
-  const t = ahora(), { docs } = e;
+  const t = ahora(), docs = sinInventado(e.docs);
   const contraste = contrastar(docs, t, { estaciones: estaciones || {} });
   const tablaSedes = agencias(docs, t, estaciones || {});
-  const filas = afuera(docs, t), bloques = susBloques(conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc()), e.acceso);
+  const filas = afuera(docs, t), bloques = susBloques(conDirectos(conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc()), docs.indicadores), e.acceso);
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   const temas = conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), delMapa = mapa.sigue(filas, propia.periodo(), (id) => numeroEntre(id, filas, temas));
   return {
@@ -348,6 +349,7 @@ function cuerpoDe(id) {
 }
 
 function detalleBloque(id, b) {
+  if (b?.directos) return tablaDirectos(b.directos, vista.t);
   const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
   return html`${b ? html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>` : ''}
     ${registros(id, vista, zona)}

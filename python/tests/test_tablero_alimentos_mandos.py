@@ -314,3 +314,14 @@ def test_la_pagina_y_su_ventana_cumplen_wcag_segun_axe(pagina, ancho, alto, modo
     page.locator("[data-campo=dato]").select_option("canasta")
     malas["ventana"] = page.evaluate(AXE, WCAG)
     assert malas == {"página": [], "ventana": []}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1366, 390])
+def test_imprimir_abre_la_impresion_y_no_mueve_la_vista(pagina, ancho):  # noqa: F811
+    page = pagina(ahora=EL_30, ancho=ancho, alto=800)
+    page.evaluate("window.veces = 0; window.print = () => { window.veces += 1; }")
+    antes = page.locator(TARJETAS).all_inner_texts()
+    page.get_by_role("button", name="Imprimir", exact=True).click()
+    assert page.evaluate("window.veces") == 1
+    assert page.locator(TARJETAS).all_inner_texts() == antes and len(antes) > 0
