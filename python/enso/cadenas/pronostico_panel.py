@@ -156,6 +156,14 @@ class Tabla:
         otra.clave = numero[self.clave[van]]
         return otra
 
+    def girada(self, cuales: Callable[[str], bool], pasos: int = 1) -> Tabla:
+        """La misma tabla con cada una de esas series puesta donde iba otra de ellas. Si un modelo mejora igual con la de otro alimento, lo que le servía no era la suya."""
+        suyas = [k for k, (serie, _) in enumerate(self.claves) if cuales(serie)]
+        otra, donde = copy(self), np.arange(len(self.claves))
+        donde[suyas] = np.roll(suyas, pasos)
+        otra.clave = donde[self.clave]
+        return otra
+
     def sabida(self, origen: date) -> Tabla:
         """La tabla que se tenía al empezar ese lunes, para poner las notas que se habrían puesto entonces."""
         hoy, otra = origen.toordinal(), copy(self)
