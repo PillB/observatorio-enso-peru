@@ -28,6 +28,7 @@ import numpy as np
 
 from enso.cadenas import cultivos_abasto as abasto
 from enso.cadenas import cultivos_boletin as midagri
+from enso.cadenas import cultivos_cosecha as cosecha
 from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
@@ -181,6 +182,11 @@ def _toneladas(ruta: Path) -> dict[tuple[str, str, str], float]:
     return {k: v for k, v in sale.items() if k[2] < hasta[:7] or hasta[8:] >= "28"}
 
 
+def _de_la_ronda(filas: Filas) -> Filas:
+    """La papa de las tres regiones que la ronda sigue mes a mes (``cultivos_cosecha``)."""
+    return (f for f in filas if f[0].endswith(f".{cosecha.ALIMENTO}") and f[1] in cosecha.LUGARES)
+
+
 def siembras(carpeta: Path, salida: Path) -> dict[str, int]:
     acumulados = [a for f in sorted((carpeta / "boletines").glob("*.xlsx")) for a in midagri.boletin(f.stem, midagri.hojas(f))]
     anuarios = {k: v for f in sorted((carpeta / "anuarios").glob("*.xls*")) for k, v in midagri.anuario(int(f.stem), midagri.hojas(f)).items()}
@@ -192,6 +198,7 @@ def siembras(carpeta: Path, salida: Path) -> dict[str, int]:
     return {n: _tabla(salida, n, cabecera, que) for n, cabecera, que in (
         ("cultivos-siembras.csv.gz", CONTRATO, _cifras(primera, ultima, ("siembra",))),
         ("cultivos-cosechas.csv.gz", CONTRATO, _cifras(primera, ultima, ("cosecha", "produccion"))),
+        (f"{cosecha.ARCHIVO}.csv.gz", CONTRATO, _de_la_ronda(_cifras(primera, ultima, ("cosecha", "produccion")))),
         ("cultivos-siembras-dudosas.csv", ",".join(siem.Duda._fields), dudas),
         ("cultivos-siembras-campana.csv", ",".join(siem.Comparacion._fields) + ",cambio_pct", ((*c, round(c.cambio, 1)) for c in filas)))}
 

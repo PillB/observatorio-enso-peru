@@ -22,7 +22,7 @@ from typing import Callable, Iterable, TypeVar
 
 import httpx
 
-from enso.cadenas import cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, ronda
+from enso.cadenas import cultivos_cosecha, cultivos_diario, datos_caminos, datos_hoy, firma_viva, inflacion, limon_lluvia, origenes, pronostico_sello, reemplazo, refresco, ronda
 from enso.cadenas.refresco import Filas, FuenteCambio
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, de_que, revisa_respuesta
@@ -124,6 +124,18 @@ def _mensual(ident: str, nombre: str, lee: Callable[[], Filas]) -> Fuente:
     return Fuente(ident, nombre, "una vez al mes", marca, lambda: dict(leido), lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
 
 
+def _papa(cliente: httpx.Client, rama: Path, hoy: date) -> Fuente:
+    """La papa cosechada, una edición al mes. Lo que viene con el código llega hasta octubre de 2026; encima va lo que la ronda ya leyó."""
+    def trae(url: str) -> bytes:
+        return revisa_respuesta(cliente.get(url, headers={"User-Agent": UA})).content
+
+    def lee() -> dict:
+        antes = refresco.lee(FIJOS / f"{cultivos_cosecha.ARCHIVO}.csv.gz") | ronda.historia(rama, cultivos_cosecha.ARCHIVO)
+        return {"filas": cultivos_cosecha.lee(trae, antes, hoy)}
+    return Fuente(cultivos_cosecha.ARCHIVO, "MIDAGRI, papa cosechada por región", "una vez al mes", con_causa(lambda: cultivos_cosecha.marca(trae)), con_causa(lee),
+                  lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"]))
+
+
 def _dia(nodos: list[dict]) -> str:
     return max(n["hoy"]["fecha"] for n in nodos)
 
@@ -150,6 +162,7 @@ def otras(cliente: httpx.Client, rama: Path, hoy: date) -> list[Fuente]:
         return ronda.fuente_parte(ident, nombre, publica, con_causa(lambda: f"{cadenas_hoy._entrega(de)} {_cuenta(CUENTAN)}"), con_causa(lambda: lee(trae, rama, hoy)), lambda d: _dia(d["nodos"]))
     return [_mensual(ronda.IPC, "Índice de precios de Lima, BCRP o INEI", lambda: _del_indice(cliente, hoy)),
             _mensual(limon_lluvia.COSECHA, "BCRP, cosecha de limón", lambda: _del_bcrp(cliente, hoy, limon_lluvia)),
+            _papa(cliente, rama, hoy),
             parte("vias", "MTC, reporte de vías nacionales", "dos veces al día", cadenas_hoy.VIAS, _vias),
             parte("diesel", "OSINERGMIN, precio del diésel", "una vez al día", cadenas_hoy.COMBUSTIBLES, _diesel)]
 
