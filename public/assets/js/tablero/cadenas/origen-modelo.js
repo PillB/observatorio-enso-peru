@@ -1,0 +1,81 @@
+// La cuenta de «¿De dónde dejó de llegar?»: qué mandó cada lugar, qué suele mandar en esa época y cuánto falta. Es una resta con cifras del SIEA:
+// no dice por qué, y ninguna palabra de aquí lo sugiere. Solo calcula; dibujar es de origen-vistas.js.
+
+/** Cuántas semanas se juntan. Cuatro va primero: una sola salta por un feriado (la de Navidad trae menos todos los años) y se lee como escasez. */
+export const VENTANAS = [4, 1];
+/** Cuántos departamentos salen con su tubo. Los demás van en uno solo, que dice cuáles son. */
+export const TOMAS = 8;
+/** Hasta aquí, en %, se dice «casi lo usual»; y desde esta parte de lo usual, lo que unos dejaron de mandar es un cambio de origen. */
+export const CERCA = 5, CAMBIO = 0.1;
+/** «Por debajo de la mitad»: desde cuándo se cuenta una racha. */
+const MITAD = 0.5;
+/** Lo que pesa menos que esta parte del mayor no lleva tubo propio: sería una raya. */
+const MINIMO = 0.01;
+
+const suma = (l) => l.reduce((s, v) => s + v, 0);
+const entero = (l) => (l.length && l.every((v) => v !== null) ? suma(l) : null);
+/** Lo de ``n`` semanas que terminan en la ``i``. Si una no se sabe, el total tampoco. */
+export const tramo = (serie, i, n) => (i - n + 1 < 0 ? null : entero(serie.slice(i - n + 1, i + 1)));
+const resta = (de, partes) => de.map((v, i) => (v === null ? null : Math.max(0, v - suma(partes.map((p) => p[i] ?? 0)))));
+const juntas = (l, campo, largo) => Array.from({ length: largo }, (_, i) => suma(l.map((x) => x[campo][i] ?? 0)));
+const hayAlgo = (x) => [...x.serie, ...x.usual].some((v) => v > 0);
+/** El mes en que más pesa un lugar: uno que solo manda en diciembre cuenta tanto como uno que manda poco todo el año. */
+const pico = (x) => Math.max(...rango(x.serie.length, VENTANAS[0]).map((i) => cabe(medida(x, i, VENTANAS[0]))));
+const deNorteASur = (a, b) => b.lat - a.lat;
+
+/** Un departamento abierto en sus provincias, que suman lo suyo: la última toma trae lo demás, que a veces es una provincia que la fuente no dijo. */
+function abierto(d, provincias) {
+  const suyas = provincias.filter((p) => p.lugar.startsWith(d.lugar)).sort(deNorteASur);
+  const demas = { ...d, lugar: `${d.lugar}-resto`, resto: true, serie: resta(d.serie, suyas.map((p) => p.serie)), usual: resta(d.usual, suyas.map((p) => p.usual)) };
+  return [...suyas, ...(pico(demas) > MINIMO * pico(d) ? [demas] : [])].map((x) => ({ ...x, depto: d.lugar, enDepto: d.nombre }));
+}
+/** Las tomas de un alimento, siempre las mismas y en el mismo orden para todas las semanas: si cambiaran de sitio, no se vería cuál se secó. Una por
+ *  departamento, de norte a sur, con ``abre`` en sus provincias; al final, los que no caben y lo que la fuente no asignó a ninguno. */
+export function tomas(o, abre = '') {
+  const van = [...o.departamentos].sort((a, b) => pico(b) - pico(a)).filter((d, k, l) => k < TOMAS && pico(d) > MINIMO * pico(l[0])), otros = o.departamentos.filter((d) => !van.includes(d)), largo = o.semanas.length;
+  const ultima = { lugar: 'otros', nombre: 'Otros', son: otros.map((x) => x.nombre), serie: juntas([...otros, { serie: o.sinLugar }], 'serie', largo), usual: juntas(otros, 'usual', largo) };
+  return [...van.sort(deNorteASur).flatMap((d) => (d.lugar === abre ? abierto(d, o.provincias) : [d])), ...(hayAlgo(ultima) ? [ultima] : [])].map((x) => ({ depto: x.lugar, ...x }));
+}
+
+/** Lo que mandó, lo que suele mandar y la diferencia: ``falta`` o ``demas``, nunca las dos. */
+function medida(x, i, n) {
+  const hay = tramo(x.serie, i, n), usual = tramo(x.usual, i, n), sabe = hay !== null && usual !== null;
+  return { ...x, hay, usual, falta: sabe ? Math.max(0, usual - hay) : null, demas: sabe ? Math.max(0, hay - usual) : null };
+}
+const pct = (hay, usual) => (hay === null || !usual ? null : 100 * (hay / usual - 1));
+
+/** Cuántas semanas seguidas, hasta la ``i``, llegó menos de la mitad de lo usual. */
+export function racha(x, i) {
+  let n = 0;
+  while (i - n >= 0 && x.serie[i - n] !== null && x.usual[i - n] > 0 && x.serie[i - n] < MITAD * x.usual[i - n]) n += 1;
+  return n;
+}
+
+/** Un alimento en una semana: sus tomas, el total que entró a Lima y quién explica el cambio, en la cuenta y no en las causas. */
+export function corte(o, lista, i, n) {
+  const son = lista.map((x) => medida(x, i, n)), zonas = o.departamentos.map((d) => medida(d, i, n)), sinLugar = tramo(o.sinLugar, i, n);
+  const hay = entero([...zonas.map((z) => z.hay), sinLugar]), usual = entero(zonas.map((z) => z.usual)), faltaron = suma(zonas.map((z) => z.falta ?? 0));
+  const orden = (campo) => zonas.filter((z) => z[campo] > 0).sort((a, b) => b[campo] - a[campo]);
+  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, bajaron: orden('falta'), subieron: orden('demas') };
+}
+
+/** Qué pasó, en una palabra: falta, sobra, cambió de origen o está como siempre. Lo decide la cuenta y no quien escribe la frase. */
+export function caso({ cambio, faltaron, usual }) {
+  if (cambio === null) return 'sin-dato';
+  if (cambio < -CERCA) return 'falta';
+  if (cambio > CERCA) return 'sobra';
+  return faltaron > CAMBIO * usual ? 'otro-origen' : 'igual';
+}
+
+/** La primera semana que se puede mirar juntando ``n``. */
+export const primera = (n) => n - 1;
+/** Entre dos semanas, para que los tubos no salten: solo cambia el dibujo. Las cifras son siempre las de una semana. */
+const mezcla = (x, y, t) => (x === null || y === null ? x : x + (y - x) * t);
+const medio = (a, b, t) => ({ ...a, hay: mezcla(a.hay, b.hay, t), usual: mezcla(a.usual, b.usual, t) });
+export const entre = (a, b, t) => ({ ...medio(a, b, t), tomas: a.tomas.map((x, k) => medio(x, b.tomas[k], t)) });
+/** Lo más que ocupan todas las tomas juntas, con cualquier semana: fija la escala, y así el ancho de un tubo se compara entre semanas. */
+export const tope = (lista, semanas, n) => Math.max(...rango(semanas, n).map((i) => suma(lista.map((x) => cabe(medida(x, i, n))))));
+export const cabe = ({ hay, usual }) => Math.max(hay ?? 0, usual ?? 0);
+export const rango = (semanas, n) => Array.from({ length: semanas - n + 1 }, (_, k) => k + primera(n));
+/** El tubo más ancho que tendrá cada toma: reserva su sitio, y al pasar las semanas ninguna empuja a otra. */
+export const mayores = (lista, semanas, n) => lista.map((x) => Math.max(...rango(semanas, n).map((i) => cabe(medida(x, i, n)))));
