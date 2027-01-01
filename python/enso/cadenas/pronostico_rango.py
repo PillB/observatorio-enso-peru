@@ -24,9 +24,8 @@ from .pronostico_notas import dentro, media
 from .pronostico_panel import Tabla, semana_de
 
 PASO = 0.10
-#: Cuánto puede moverse un alimento, en veces la mitad de su rango de 80 % a una semana, antes de que no demos pronóstico (protocolo de la validación, v10).
-#: Por encima, ese rango contuvo 66 de cada 100 entre 2022 y 2026; por debajo, 80.
-FRENO, CAMBIOS = 1.6, 4
+#: Con cuántos cambios de una semana a otra se dice cuánto se viene moviendo un alimento. Cuánto es demasiado lo dice la firma (``pronostico_firma.py``).
+CAMBIOS = 4
 #: El rango que se persigue: el que lleva la pantalla.
 PARTE = 0.80
 

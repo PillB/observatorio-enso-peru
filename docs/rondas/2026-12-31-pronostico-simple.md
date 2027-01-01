@@ -18,7 +18,7 @@ todavía con datos reales. El diseño está en [pronostico.md](../tablero/cadena
 **Dos correcciones fallidas antes de la buena.** La primera estiraba el rango con todos los errores anteriores por igual: pasó de 73,0 a 73,1. Los movimientos crecen con los años, y
 promediar los de antes se queda corto. La segunda la hizo quien coordina, y cumple con más pérdida.
 
-**Un rango para un alimento muy movido.** Cuatro formas escritas antes, elegidas con otros 23 alimentos. Una pasa (`reciente+corrige`) y va al examen; la mejor con los 23 se cae por medio punto en el limón.
+**Un rango para un alimento muy movido.** Cuatro formas escritas antes, elegidas con otros 23 alimentos. Una pasa (`reciente+corrige`), también el examen, y sirve hasta 2,5 veces; la mejor con los 23 se cae por medio punto en el limón.
 
 ### Decision red team
 
@@ -30,4 +30,6 @@ promediar los de antes se queda corto. La segunda la hizo quien coordina, y cump
 5. **Aprobar en promedio no dice nada de un alimento que hoy se mueve más que nunca.** `Fixed:` la papa tenía firma y su rango llevaba 20 de cada 100. Ahora se frena sola
    (`test_con_firma_tampoco_va_un_alimento_que_se_mueve_mas_de_lo_probado`).
 6. **La firma podría durar más que la regla.** `Fixed:` una prueba guarda lo que respondía el código firmado (`test_el_pronostico_firmado_sigue_siendo_el_que_se_firmo`).
-7. **El atraso de publicación es supuesto.** `Accepted:` la fuente parece ir un día más rápido, así que la prueba es algo más difícil que la vida real.
+7. **Un rango ancho podría tapar lo que no se probó.** `Fixed:` por encima de 2,5 veces no hay pronóstico (`test_el_limon_que_viene_saltando_sale_con_rango_ancho_o_sin_rango_y_los_demas_igual`).
+8. **Todo se probó con semanas ya conocidas.** `Gap:` cada lunes se sella el pronóstico antes de que existan sus precios, desde el 4 de enero (`tests/test_cadenas_pronostico_sello.py`). Faltan esas semanas.
+9. **El atraso de publicación es supuesto.** `Accepted:` la fuente parece ir un día más rápido, así que la prueba es algo más difícil que la vida real.

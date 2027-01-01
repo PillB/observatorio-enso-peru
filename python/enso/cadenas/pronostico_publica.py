@@ -14,6 +14,7 @@ import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Sequence
 
 import numpy as np
 
@@ -21,10 +22,10 @@ from . import pronostico_banco as banco
 from .documento import ALIMENTOS
 from .pronostico_bases import BASES, Modelo, Pregunta
 from .pronostico_clasicos import CLASICOS
-from .pronostico_firma import FIRMA, con_firma
+from .pronostico_firma import FIRMA, con_firma, es_ancha, movido, nota_ancha
 from .pronostico_notas import CON_NOTA, NIVELES
-from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lee
-from .pronostico_rango import CAMBIOS, FRENO, lo_que_se_mueve, que_corrige
+from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lee, lunes_de
+from .pronostico_rango import CAMBIOS, lo_que_se_mueve, que_corrige
 
 ARCHIVOS = {"precio-mayor": "siea-precio-lima.csv.gz", "ingreso": "siea-ingreso.csv.gz"}
 #: Cómo se llama cada grupo en la pantalla, y con cuántos decimales va.
@@ -35,7 +36,7 @@ CORTES = (5, 10)
 MODELOS: dict[str, Modelo] = {**BASES, **CLASICOS}
 SIN_FIRMA = "todavía no lo revisa quien valida"
 NO_CUMPLE = "no cumplió los rangos pedidos: el de 80 % contuvo {} de cada 100 en la prueba"
-SE_MUEVE = "su precio cambió {:.0f} % por semana en el último mes, y con movimientos así nuestro rango de 80 % contuvo 66 de cada 100"
+SE_MUEVE = "su precio cambió {:.0f} % por semana en el último mes, más de lo que se ha podido probar"
 
 
 def pregunta(grupo: str) -> Pregunta:
@@ -52,12 +53,13 @@ def pasa(q: np.ndarray, base: float) -> dict[str, float]:
     return {str(c): round(1 - float(np.interp(np.log(base * (1 + c / 100)), np.log(q), NIVELES)), 2) for c in CORTES}
 
 
-def base_de(vista: Vista, serie: str, lugar: str) -> float:
-    """Con qué se compara en la pantalla: el último precio conocido, o las toneladas de la última semana con sus siete días."""
+def partida(vista: Vista, serie: str, lugar: str) -> tuple[date, float]:
+    """Con qué se compara en la pantalla, y de qué día es: el último precio conocido, o las toneladas de la última semana con sus siete días."""
     dias = vista.dias(serie, lugar)
     if serie.startswith("precio"):
-        return float(dias[np.isfinite(dias)][-1])
-    return float(dias[np.isfinite(dias).all(1)][-1].sum())
+        return vista.ultimo_dia(serie, lugar), float(dias[np.isfinite(dias)][-1])
+    entera = np.flatnonzero(np.isfinite(dias).all(1))[-1]
+    return lunes_de(vista.primera + int(entera)) + timedelta(days=6), float(dias[entera].sum())
 
 
 def _semana(origen: date, horizonte: int, q: np.ndarray, base: float, decimales: int) -> dict:
@@ -73,32 +75,68 @@ def _motivo(prueba: dict, alimento: str, cambio: float, veces: float) -> str:
         return NO_CUMPLE.format(f"{prueba['rangos']['juntos']['en80']:g}".replace(".", ","))
     if not prueba["firma"]:
         return prueba.get("rechazo", SIN_FIRMA)
-    return prueba["sinFirma"].get(alimento) or (SE_MUEVE.format(cambio) if veces > FRENO else "")
+    se_pasa = veces > prueba["freno"] and not es_ancha(prueba, veces)
+    return prueba["sinFirma"].get(alimento) or (SE_MUEVE.format(cambio) if se_pasa else "")
 
 
 def firma_de(prueba: dict, alimento: str, cambio: float, veces: float) -> dict:
-    motivo = _motivo(prueba, alimento, cambio, veces)
-    return {"publicable": False, "motivo": motivo} if motivo else {"publicable": True, "firma": prueba["firma"], "rangos": prueba["dibuja"]}
+    """Con qué regla va ese alimento, cuánto acertó y si se puede publicar."""
+    if motivo := _motivo(prueba, alimento, cambio, veces):
+        return {"modelo": prueba["modelo"], "acierto": prueba["acierto"][alimento], "publicable": False, "motivo": motivo}
+    if es_ancha(prueba, veces):
+        ancha = prueba["ancha"]
+        return {"modelo": ancha["modelo"], "acierto": nota_ancha(prueba), "publicable": True, "firma": ancha["firma"], "rangos": ancha["dibuja"], "rangoAncho": True}
+    return {"modelo": prueba["modelo"], "acierto": prueba["acierto"][alimento], "publicable": True, "firma": prueba["firma"], "rangos": prueba["dibuja"]}
 
 
 def _uno(grupo: str, k: int, alimento: str, c: banco.Corrida, base: float, prueba: dict) -> dict:
-    origen, q, (cambio, veces) = c.origenes[-1], c.cuantiles[0, -1], lo_que_se_mueve(c)
-    nodo, decimales = NODO[grupo]
-    semanas = [_semana(origen, h, q[k, n], base, decimales) for n, h in enumerate(pregunta(grupo).horizontes)]
+    origen, (cambio, veces) = c.origenes[-1], lo_que_se_mueve(c, c.modelos.index(prueba["modelo"]))
+    va, (nodo, decimales) = firma_de(prueba, alimento, cambio[k], veces[k]), NODO[grupo]
+    q = c.cuantiles[c.modelos.index(va["modelo"]), -1, k]
+    semanas = [_semana(origen, h, q[n], base, decimales) for n, h in enumerate(pregunta(grupo).horizontes)]
     if grupo == "precio-mayor":
-        semanas = [{**s, "pasa": pasa(q[k, n], base)} for n, s in enumerate(semanas)]
-    return {"nodo": f"{nodo}-{alimento}", "corte": (origen - timedelta(days=1)).isoformat(), "modelo": prueba["modelo"], "clase": prueba["clase"], "semanas": semanas,
-            "acierto": prueba["acierto"][alimento], **firma_de(prueba, alimento, cambio[k], veces[k])}
+        semanas = [{**s, "pasa": pasa(q[n], base)} for n, s in enumerate(semanas)]
+        va["movido"] = movido(prueba, veces[k])
+    return {"nodo": f"{nodo}-{alimento}", "corte": (origen - timedelta(days=1)).isoformat(), "clase": prueba["clase"], "semanas": semanas, **va}
+
+
+def al_dia(vista: Vista, p: Pregunta) -> None:
+    """Un pronóstico que parte de un precio de hace dos semanas no es de esta semana, aunque salga."""
+    for serie, lugar in p.objetivos:
+        if (sabido := vista.ultimo_dia(serie, lugar)) < vista.origen - timedelta(weeks=1):
+            raise DatosNoSirven(f"lo último que se sabe de {serie} es del {sabido}: la fuente viene atrasada")
+
+
+def corridas(t: Tabla, grupo: str, origen: date, nombres: Sequence[str], procesos: int = 1) -> banco.Corrida:
+    """Esas reglas en los lunes de antes y en el de hoy: los últimos dicen cuánto se mueve cada alimento y, si un rango se corrige solo, los de siempre dan su ancho."""
+    al_dia(t.vista(origen), pregunta(grupo))
+    rival, corrige = banco.RIVAL[grupo], any(n.endswith(banco.CORRIGE) for n in nombres)
+    sueltos = list(dict.fromkeys([rival, *(n.removesuffix(banco.CORRIGE) for n in nombres)]))
+    desde = banco.PREVIO if corrige else origen - CAMBIOS * timedelta(weeks=1)
+    c = banco.repite(t, {n: MODELOS[n] for n in sueltos}, banco.origenes(desde, origen), pregunta(grupo), procesos)
+    if hoy := [f for f in c.fallas if f.origen == origen]:
+        raise DatosNoSirven(f"{grupo}, {origen}: {hoy[0].motivo}")
+    c = banco.suple(c, rival)
+    return banco.une(c, que_corrige(c, t)) if corrige else c
+
+
+def reglas_de(prueba: dict) -> list[str]:
+    return [prueba["modelo"], *([prueba["ancha"]["modelo"]] if prueba.get("ancha") else [])]
+
+
+def arma(t: Tabla, grupo: str, c: banco.Corrida, prueba: dict) -> list[dict]:
+    vista = t.vista(c.origenes[-1])
+    return [_uno(grupo, k, a, c, partida(vista, *c.pregunta.objetivos[k])[1], prueba) for k, a in enumerate(ALIMENTOS)]
 
 
 def pronostica(t: Tabla, grupo: str, origen: date, prueba: dict, procesos: int = 1) -> list[dict]:
-    """Repite el modelo en los lunes de antes: los últimos dicen cuánto se mueve cada alimento y, si su rango se corrige solo, los de siempre dan el ancho de hoy."""
-    p, modelo, corrige = pregunta(grupo), prueba["modelo"].removesuffix(banco.CORRIGE), prueba["modelo"].endswith(banco.CORRIGE)
-    c = banco.repite(t, {modelo: MODELOS[modelo]}, banco.origenes(banco.PREVIO if corrige else origen - CAMBIOS * timedelta(weeks=1), origen), p, procesos)
-    if [f for f in c.fallas if f.origen == origen]:
-        raise DatosNoSirven(f"{grupo}, {origen}: {c.fallas[-1].motivo}")
-    c, vista = que_corrige(c, t) if corrige else c, t.vista(origen)
-    return [_uno(grupo, k, a, c, base_de(vista, *p.objetivos[k]), prueba) for k, a in enumerate(ALIMENTOS)]
+    return arma(t, grupo, corridas(t, grupo, origen, reglas_de(prueba), procesos), prueba)
+
+
+def prueba_de(grupo: str, origen: date) -> dict:
+    """La regla elegida en ese grupo, con lo que respondió la validación."""
+    acierto, firmas = (json.loads(f.read_text(encoding="utf-8")) for f in (ACIERTO, FIRMA))
+    return con_firma(acierto[grupo], firmas.get(grupo), origen)
 
 
 def main(argv: list[str]) -> int:
@@ -106,9 +144,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     carpeta, salida, origen = Path(argv[0]), Path(argv[1]), date.fromisoformat(argv[2])
-    acierto, firmas = (json.loads(f.read_text(encoding="utf-8")) for f in (ACIERTO, FIRMA))
     try:
-        listos = [x for g in ARCHIVOS for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, con_firma(acierto[g], firmas.get(g), origen), procesos=4)]
+        listos = [x for g in ARCHIVOS for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, prueba_de(g, origen), procesos=4)]
     except DatosNoSirven as exc:
         print(f"::error::No hay pronóstico de esta semana. {exc}")
         return 1
