@@ -8,6 +8,7 @@ import { fmtNumber } from '../lib/format.js';
 import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
 import { porZona } from './zonas-pais.js';
 import { antesDe, enUno, giro, PALABRA, sinSubir } from './cifras.js';
+import { vistaColumnas } from './dos-columnas.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
@@ -16,6 +17,7 @@ import { explicaCifra, seExplica } from './niveles.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
+import { botonIconos, leyendaIconos } from './senales.js';
 import { COMPLETO, conTexto } from './texto-nivel.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
@@ -55,7 +57,7 @@ function veloz(antes, x) {
   const dice = une(antes, conSigno(x.velocidad)), [, va, al] = /^(.*2 sem\. antes)(, al .+)$/.exec(dice) || [, dice];
   return html`${sinPartir(va)}${al ? alDiaDe(al) : ''}`;
 }
-const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${veloz(x.enSemana, x)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
+const corre = (x) => (x.boletin && !x.columnas && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${veloz(x.enSemana, x)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 function segundo(x) {
   return html`${x.variacion ? (esPersonalizado(x) && x.cambio ? soloNoviembre(x) : cambios(x)) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
@@ -84,14 +86,15 @@ function cuantoVs({ cambio: c, variacion }, ahora) {
 /** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, qué tan grande es lo que empeora: gris, ámbar o rojo; verde si mejora (umbrales.js). Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
 function marca(x, ahora) {
-  const g = x.hay && !x.viejo && giro(x.cambio, ahora);
+  const g = x.hay && !x.viejo && !(x.columnas && !esPersonalizado(x)) && giro(x.cambio, ahora);
   if (!g) return '';
   const { grado, dice } = gradoDe(x, g.tono), todo = [g.dice, dice].filter(Boolean).join('; ');
   return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}${esPersonalizado(x) ? cuantoVs(x, ahora) : ''}</span>`;
 }
 /** Una enfermedad que ya lleva la semana y su cambio en un renglón: cuántos departamentos están en rojo va al pie del tema y en su ventana. */
 const sinSitio = (x) => Boolean(x.variacion || x.enSemana);
-const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.desdeNov && 'tb-kpi-h', x.variacion && 'tb-kpi-pct', x.victimas && 'tb-kpi-v', esPersonalizado(x) && 'tb-kpi-elegido'].filter(Boolean).join(' ');
+const clasesDe = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.desdeNov && 'tb-kpi-h', x.variacion && 'tb-kpi-pct', x.victimas && 'tb-kpi-v', esPersonalizado(x) && 'tb-kpi-elegido'];
+const claseKpi = (x) => (x.columnas ? ['tb-kpi', 'tb-kpi-dos', x.boletin && 'tb-kpi-dos-b', esPersonalizado(x) && 'tb-kpi-elegido'] : clasesDe(x)).filter(Boolean).join(' ');
 /** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
@@ -115,9 +118,14 @@ const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">${antesH
 const sinRepetir = (x) => (esPersonalizado(x) && x.cambio ? x.extra.replace(/; [^;]*\(vs semana anterior\)/, '') : x.extra);
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(sinRepetir(x))))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
   : html`${peores(x.semaforo)}<small>${x.sinFalla ? sinPartir(x.sinFalla) : veloz(x.extra, x)}${loAparte(x)}${deCuando(x, ahora)}</small>`);
+/** Con dos columnas: la de la derecha y, debajo de todo, desde cuándo es el total y los fallecidos. */
+const muertesEn = ({ fallecidos: f, columnas: c }) => (f ? html`<span class="tb-dos-de">; </span><span class="tb-muertes"><b>${f.grande}</b> <span class="tb-que">${f.texto}</span><span class="tb-lejos">muertes</span>${c.de.startsWith(f.anio) ? '' : html` <span class="tb-anio">${f.anio}</span>`}</span>` : '');
+const pieColumnas = (x, ahora) => html`${vistaColumnas(x)}<small class="tb-dos-pie">${x.boletin ? html`<span class="tb-dos-de">${sinPartir(x.columnas.de)}</span>${muertesEn(x)}` : html`${sinPartir(x.columnas.pie)}${loAparte(x)}${deCuando(x, ahora)}`}</small>`;
+/** La cifra de la izquierda y su nombre: con dos columnas, el total y un nombre que cabe a su lado. */
+const conTotal = (x) => (x.columnas ? { ...x, grande: x.columnas.grande, corto: x.columnas.corto, lejos: x.columnas.lejos || x.lejos, fallecidos: x.columnas.fallecidos, acumulado: '' } : x);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
-const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}${vistaPronostico(x, ahora)}${x.alDetalle ? html`<p class="tb-nota-n" data-desde="4">${x.alDetalle}</p>` : ''}</div>`;
+const numero = (de, ahora, puesto = '') => { const x = conTotal(de); return html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${x.columnas ? pieColumnas(x, ahora) : html`${debajo(x, ahora)}${segundo(x)}`}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}${vistaPronostico(x, ahora)}${x.alDetalle ? html`<p class="tb-nota-n" data-desde="4">${x.alDetalle}</p>` : ''}</div>`; };
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -256,10 +264,17 @@ function alDia(numeros) {
   for (const x of numeros.filter((y) => y.variacion)) m.set(fechaCorta(x.variacion.hasta), [...(m.get(fechaCorta(x.variacion.hasta)) || []), deLejos(x)]);
   return [...m];
 }
-const comparado = (numeros) => alDia(numeros).slice(0, 1).map(([dia]) => html` <small class="tb-comparado">vs. sem. antes, al ${dia}</small>`);
+const comparado = (numeros) => alDia(numeros.filter((x) => !x.columnas)).slice(0, 1).map(([dia]) => html` <small class="tb-comparado">vs. sem. antes, al ${dia}</small>`);
 const parrafoSala = (dice) => (dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '');
+/** Con dos columnas las muertes no caben al lado de cada enfermedad: van juntas, una vez por cada plazo: «Muertes en 2026: dengue 470; neumonía 3218». */
+function muertesJuntas(numeros) {
+  const m = new Map();
+  for (const x of numeros.filter((y) => y.columnas?.fallecidos?.anio)) m.set(x.columnas.fallecidos.anio, [...(m.get(x.columnas.fallecidos.anio) || []), `${deLejos(x).replace('leptospirosis', 'lepto.')} ${x.columnas.fallecidos.grande}`]);
+  return [...m].map(([cuando, son]) => `muertes ${cuando.replace(/^en /, '')}: ${son.join(', ')}`).join('; ');
+}
 /** Lo que sigue siendo del año aunque se mire un periodo: su fuente no lo da por semana. Y los cambios que llegan a otro día que el del título. */
 function deTodoElAnio(numeros) {
+  if (numeros.some((x) => x.columnas)) return parrafoSala([...soloSuSemana(numeros), muertesJuntas(numeros)].filter(Boolean).join('; '));
   const casos = numeros.filter((x) => x.boletin && !x.tramo && !x.deSemana).map(deLejos), sueltas = soloSuSemana(numeros), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
   const dice = [...casos, muertes.length && `muertes por ${muertes.join(' y ')}`].filter(Boolean).join('; ');
   const otros = alDia(numeros).slice(1), [[dia, suyos] = []] = otros;
@@ -387,11 +402,13 @@ const botonesMapa = (m) => [
 const queMuestra = (id) => (seExplica(id) ? html`<p class="tb-nota tb-que-muestra" data-desde="4">${explicaCifra(id).lineas.map(([que, dice]) => html`<b>${que}</b> ${dice} `)}</p>` : '');
 /** ``nota``: lo que falta, lo atrasado o lo que no tiene lugar; se lee en todos los niveles de texto. ``explica``: desde «Breve». */
 const notaMapa = (m, ahora) => html`<span class="tb-nota">${[m.capa.quien, m.capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')} ${deCuandoCapa(m.capa, ahora)} ${m.falta || ''} ${m.capa.explica ? html`<span data-desde="2">${m.capa.explica}</span> ` : ''}${m.capa.nota || ''}</span>${queMuestra(m.capa.id)}`;
+/** Los íconos solo van en el país entero y por departamento (mapa-vivo.js). */
+const hayIconos = (m) => !m.depto && !m.kpi && !m.desvios && !m.capa.falta && (m.porDepto || !m.capa.finos.size);
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'peores' } = {}) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y${m.capa.niveles === 'temas' ? ' tb-de-5' : ''}"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
-    <div class="tb-mapa-pie">${botonesMapa(m)}${botonDesvios(m)}${botonCauces(m)}${notaMapa(m, ahora)}</div>
-    ${pieDesvios(m)}${pieCauces(m)}${leyenda}</div>
+    <div class="tb-mapa-pie">${botonesMapa(m)}${botonDesvios(m)}${botonCauces(m)}${hayIconos(m) ? botonIconos(m) : ''}${notaMapa(m, ahora)}</div>
+    ${pieDesvios(m)}${pieCauces(m)}${leyenda}${hayIconos(m) && m.iconos ? leyendaIconos(m.capas) : ''}</div>
     ${alLado(m, caben, lista, ahora)}</div>`;
 
 /** Lo que dice el mapa plegado. */
