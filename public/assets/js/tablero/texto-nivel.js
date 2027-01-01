@@ -48,7 +48,7 @@ function porFlecha(x, ahora) {
 }
 /** Cuánto varió: en % si la cifra lo tiene, y si no, en lo que se cuenta. Vacío si no hay con qué comparar: nunca se inventa. */
 export function variacionDe(x, ahora) {
-  if (x.variacion) return `${conSigno(x.variacion.semana)} en 1 sem al ${fechaCorta(x.variacion.hasta)}`;
+  if (x.variacion) return `${conSigno(x.variacion.semana)} vs. sem. antes al ${fechaCorta(x.variacion.hasta)}`;
   if (x.velocidad) return enSignos(x.velocidad.replace(/^[^(;]+ \(([+−]?\d[\d.,]*\s?(?:%|puntos?))\)/, '$1'));
   return /\d %/.test(x.extra || '') && x.deSemana ? '' : porFlecha(x, ahora);
 }
@@ -88,7 +88,7 @@ const detalle = (x) => ({
 });
 
 function deUno(x, nivel, ahora) {
-  if (nivel === DETALLE) return detalle(x);
+  if (nivel === DETALLE) return x.linea ? x : detalle(x); // un renglón no tiene dónde poner su detalle: sin su texto, quedaba «+38 %» sin contra qué
   if (!x.hay) return x; // qué falta se dice siempre
   if (x.linea) return enRenglon(x);
   return conAparte(nivel === ESENCIAL ? esencial(x, ahora) : breve(x, ahora));

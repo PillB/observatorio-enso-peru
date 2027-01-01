@@ -7,7 +7,8 @@ sigue con sus reglas (`cortes-gravedad.js`), que juntan cantidad y crecimiento.
 ## Dónde se ven
 
 - **Tablero.** La flecha de cada número y la de cada tema: verde si mejora; gris si no cambia o empeora poco, ámbar si empeora moderadamente y roja si empeora mucho. En la ventana
-  de cada número, «Umbrales propuestos», con el sustento al pie.
+  de cada número, «Qué es bajo, medio y alto». Con qué se decidió cada uno está en [`sustento.md`](sustento.md) y, para el semáforo, en
+  [`semaforo.md`](semaforo.md): son para quien revisa los cortes y ya no salen en la pantalla.
 - **Página de los expertos** (`umbrales-del-semaforo.html`). La propuesta va en gris dentro de cada casilla y se escribe
   encima. El sustento va al pie de cada ficha. Lo escrito se guarda aparte de «Los cortes» y viaja con «Exportar o importar».
 
@@ -36,7 +37,7 @@ Un dato que ya es un porcentaje cambia en puntos.
 |---|---|
 | `propuestas.mjs` | Qué se propone para cada indicador, con su fuente. **Es lo único que se escribe a mano** |
 | `calcula.mjs`, `sustento.mjs` | La cuenta, y el párrafo escrito con los mismos números |
-| `genera.mjs` | Escribe `umbrales.json` y, en el Tablero, `umbrales-datos.js` y `umbrales-sustento.js`. Con `--revisa` solo compara |
+| `genera.mjs`, `documentos.mjs` | Escriben `umbrales.json`, `umbrales-datos.js` (en el Tablero), `sustento.md` y `semaforo.md`. Con `--revisa` solo comparan |
 | `saca-datos.mjs` | Saca `datos.json`, las series con que se calcula, de la página de los expertos |
 | `historia.py` | Saca `historia.json` del catálogo de emergencias y de los reportes 251, 262 y 270 de la Defensoría |
 | `pon-umbrales.mjs`, `pagina.js`, `pagina.css` | Ponen el bloque en la página de los expertos |

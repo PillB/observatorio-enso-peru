@@ -122,7 +122,7 @@ export const capaDe = ({ id, donde }) => (donde || DE[id])?.capa || null;
  * que eligió la persona trae los suyos (formulas.js). */
 export function dondeDe({ id, donde }, filas) {
   if (donde) return donde;
-  const { lee, porValor = false, nota = '', vacio = VACIO } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
+  const { lee, porValor = false, nota = '', vacio = VACIO } = DE[id] || { lee: () => [], vacio: 'Este dato no se publica por lugar.' };
   const lista = filas.flatMap((f) => f.lista), lugares = lee(lista);
   const dice = (x) => (typeof x === 'function' ? x(lista) : x);
   return { lugares, nota: dice(nota), vacio: dice(vacio), porValor: porValor || lugares.some((x) => x.valor !== 1) };

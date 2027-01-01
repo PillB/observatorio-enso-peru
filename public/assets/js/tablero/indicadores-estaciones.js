@@ -33,7 +33,7 @@ export function dePluviometros(doc, ahora) {
 const caudal = (valor, unidad) => `${fmtNumber(valor, Number.isInteger(valor) ? 0 : 2)} ${unidad}`;
 
 /** Lo que propone este observatorio (null: no propone). Va después del rojo oficial y dice de quién es. */
-const propone = ({ propuesta: p, unidad }) => (p ? html` Propuesta de este observatorio, no oficial: avisar desde ${caudal(p.valor, unidad)} (confianza ${p.confianza}).` : '');
+const propone = ({ propuesta: p, unidad }) => (p ? html` Nivel de aviso sugerido por este observatorio, no oficial: desde ${caudal(p.valor, unidad)} (confianza ${p.confianza}).` : '');
 
 /** Qué se sabe del agua en ese momento. La medida casi nunca es la del instante en que el río salió: `salida` dice si ya
  * estaba afuera. */

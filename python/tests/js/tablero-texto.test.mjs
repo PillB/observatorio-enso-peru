@@ -39,6 +39,8 @@ test('lo que cambia qué quiere decir la cifra se dice siempre', () => {
     [{ extra: '4 en rojo, 2 en naranja, de 131; 1 dejó de medir estando así' }, /4 en rojo, 2 en naranja.*1 dejó de medir estando así/], [{ grande: '0', extra: 'ninguna de las que llegaron' }, /ninguna de las que llegaron/],
     [{ boletin: true, tramo: { hasta: '2026-12-26' }, acumulado: '1 nov–26 dic; parcial', deSemana: true, extra: '' }, /parcial/], [{ boletin: true, desdeNov: '1 nov–26 dic; parcial', acumulado: '1 nov–26 dic; parcial', deSemana: true, extra: '' }, /1 nov–26 dic; parcial/],
     [{ victimas: true, que: 'fallecidos, al menos', corto: 'fallecidos,', extra: '44 desaparecidos, al menos; COEN, desde el 24/12' }, /fallecidos,.*al menos.*desde el 24\/12/],
+    [{ extra: '12 llegaron a rojo y 13, a naranja; desde 18 dic' }, /12 llegaron a rojo y 13, a naranja/], [{ extra: '12 rojo, 785 naranja; desde 18 dic' }, /12 rojo, 785 naranja/],
+    [{ velocidad: 'subió 39 % vs. 2 sem. antes, al 12 dic', boletin: true, enSemana: '13–19 dic: van 21.620' }, /\+39 %.*vs\. 2 sem\. antes ?, al 12 dic/], [{ boletin: true, extra: '6–12 dic; subió 8 % (vs semana anterior)' }, /\+8 % \(vs semana anterior\)/],
     [{ extra: 'de 216; el SENAMHI cambió su tabla' }, /el SENAMHI cambió su tabla/], // una frase que nadie previó se queda
   ];
   for (const n of [1, 2, 3, 4]) for (const [mas, dice] of casos) assert.match(de([X(mas)], n), dice, `en el nivel ${n}: ${JSON.stringify(mas)}`);
@@ -67,7 +69,7 @@ test('en lo esencial y lo breve se va solo otro conteo, de quién es o de qué m
 test('una enfermedad: solo su % en lo esencial, los fallecidos desde lo breve y la segunda comparación en lo completo', () => {
   const x = X({ boletin: true, variacion: { semana: 11.4, noviembre: 121, hasta: '2026-12-12' }, tramo: { hasta: '2026-12-12' }, acumulado: '6–12 dic', deSemana: true, semaforo: dep(9), fallecidos: { grande: '64', texto: 'fallecidos', anio: 'en la semana', hora: HOY } });
   const ve = [1, 2, 3].map((n) => de([x], n));
-  assert.match(ve[0], /\+11 % en 1 sem al 12 dic/);
+  assert.match(ve[0], /\+11 % vs\. sem\. antes al 12 dic/);
   assert.doesNotMatch(de([X({ boletin: true, acumulado: '110.000 desde nov', deSemana: true })], 1), /110\.000/, 'lo que suma es otra cifra');
   assert.equal(ve[0].match(/12 dic/g).length, 1, 'la fecha, una vez');
   assert.equal(ve[0].match(/9 dep\./g).length, 1, 'los departamentos en rojo, una vez: arriba o al pie');
@@ -92,6 +94,11 @@ test('con detalle va el nombre completo, qué cuenta y la fuente, y nada dos vec
   assert.match(h, /cortes nuevos.*Cortes de agua nuevos\. 22–28 dic.*Es un mínimo\. Fuente: SUNASS/);
   assert.equal(de([X({ boletin: true, extra: 'x', largo: 'puede subir; puede subir' })], 4).match(/uede subir/g).length, 1);
   assert.match(de([X({ hay: false, grande: 's/d', extra: 'No respondió', motivo: 'no respondió (se agotó el tiempo)' })], 4), /No respondió \(se agotó el tiempo\)/);
+});
+
+test('un renglón dice contra qué se compara en los cuatro niveles', () => {
+  const x = X({ linea: 'Alimentos', grande: '+38 %', breve: 'en Lima vs. 4 sem. antes', que: 'alimentos que llegan al mercado mayorista de Lima', extra: 'frente a los mismos días de las 4 semanas anteriores', largo: '6949 toneladas; frente a los mismos días de las 4 semanas anteriores' });
+  for (const n of [1, 2, 3, 4]) assert.match(de([x], n), n < 3 ? /en Lima vs\. 4 sem\. antes/ : /mercado mayorista de Lima frente a los mismos días/, `nivel ${n}`);
 });
 
 test('el dato de un renglón va en breve en los dos primeros niveles, y lo atrasado se sigue diciendo', () => {
