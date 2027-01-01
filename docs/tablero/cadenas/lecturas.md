@@ -387,6 +387,7 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 - **La cifra de un El Niño más largo** la tienen solo la fruta para exportar y la economía, cada una de una sola fuente, y la frase va entera: la de la economía cuenta también con que al mundo le vaya mal.
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
 - **En un teléfono** las cajas llevan una palabra y las cifras salen al tocarlas.
+- **Con «Esencial»** quedan el titular, el dibujo, las cifras, con qué se une cada caja y cuándo mejoraría. Las frases que explican vienen desde «Breve», aquí y en «Siembras y cosechas».
 
 ### Cómo se adapta el campo
 

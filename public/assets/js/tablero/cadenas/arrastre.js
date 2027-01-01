@@ -14,10 +14,10 @@ export const alTocarCaja = (e, id, pinta) => { e.dura = { ...e.dura, caja: e.dur
 const clase = (f) => html`<small class="arr-clase">(${CLASES[f.clase]})</small>`;
 /** Cada frase una vez, con las cajas que nombra: una flecha que sale de dos es una sola frase. */
 const frases = (m, l, otra) => [...new Set(l.map((f) => f.una))].map((x) => ({ x, son: lista(l.filter((f) => f.una === x).map((f) => enCorto(m.cajas.get(f[otra])))) }));
-const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> ${entera(x.texto)} ${clase(x)}</li>`)}</ul></div>` : '');
+const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> <span data-desde="2">${entera(x.texto)}</span> ${clase(x)}</li>`)}</ul></div>` : '');
 /** Lo que calcula una misma fuente si dura más. Va su frase entera: a la cifra sola se le cae con qué más cuenta. */
-const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="1">${entera(d.dice)} Lo calcula ${quienEs(d.central.quien)}.</p>` : '');
-const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p data-desde="1">${entera(x.dice)}</p>`; return x ? html`<p data-desde="1">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que[0].toLowerCase()}${x.que.slice(1)}.</p>` : ''; };
+const siDurara = ({ porDuracion: d }) => (d ? html`<p data-desde="2">${entera(d.dice)} Lo calcula ${quienEs(d.central.quien)}.</p>` : '');
+const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p data-desde="2">${entera(x.dice)}</p>`; return x ? html`<p data-desde="2">Lo último, ${suAno(x)}: <strong>${fue(x)}</strong> ${x.unidad}, ${x.que[0].toLowerCase()}${x.que.slice(1)}.</p>` : ''; };
 /** Cuándo mejoraría. De un precio, eso es que sube menos: «mejoraría» se leía como que iba a costar menos. */
 const DE_PRECIOS = /inflación/;
 const vuelta = (v, i) => html`${i ? '; ' : ''}${DE_PRECIOS.test(v.dice) ? html`<strong>Desde ${mesDe(v.desde)}</strong>, todo subiría más despacio` : html`${i ? '' : 'Mejoraría '}<strong>${v.dice}</strong>`}${segun(v)}`;
@@ -30,7 +30,7 @@ const suyas = (c, tomas) => (!tomas ? html`Las cifras: ${deQuienEs(c)}` : c.espe
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
   const tomas = c.partes?.length > 1, dibujo = tomas ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre} <small>${suUnidad(c, tomas)}</small></h3>${dibujo}${nota(suyas(c, tomas))}${c.dice && c.id !== 'pbi' ? html`<p data-desde="1">${entera(c.dice)}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre} <small>${suUnidad(c, tomas)}</small></h3>${dibujo}${nota(suyas(c, tomas))}${c.dice && c.id !== 'pbi' ? html`<p data-desde="2">${entera(c.dice)}</p>` : ''}${siDurara(c)}${loUltimoDe(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */
