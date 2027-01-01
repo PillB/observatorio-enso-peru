@@ -552,6 +552,51 @@ def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abr
     assert page.locator(".bas-ya").first.evaluate("(x) => getComputedStyle(x, '::before').content").startswith('"Ya cambió"')
 
 
+def rama_con_nino(route):
+    """El documento de hoy con la tabla del ENFEN y un calendario de ejemplo: sus cifras de los alimentos son inventadas."""
+    d, f = (json.loads((ROOT / x).read_text(encoding="utf-8")) for x in ("public/assets/tablero/cadenas/cadenas.json", "python/tests/fixtures/cadenas/nino-2027.json"))
+    route.fulfill(json={**d, "duracion": f["duracion"], "calendario": f["calendario"]})
+
+
+# Cuántos letreros se enciman dentro de un mismo dibujo, y cuánto se sale la página a lo ancho.
+LETREROS = """() => {
+  const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+  const de = (svg) => [...svg.querySelectorAll('text')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect());
+  const malos = [...document.querySelectorAll('.dur-franja')].filter((s) => { const c = de(s); return c.some((a, k) => c.slice(k + 1).some((b) => choca(a, b))); });
+  return [malos.length, document.documentElement.scrollWidth - innerWidth];
+}"""
+
+
+@pytest.mark.browser
+def test_el_nino_en_2027_se_abre_con_lo_que_se_espera_y_el_peor_caso_no_lo_quita(abre):
+    assert revisa(abre, "cadenas/nino", ids=None, rama=rama_con_nino) == []
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_nino)
+    page.get_by_role("button", name="El Niño en 2027", exact=True).click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/nino"
+    espera, peor = (page.get_by_role("button", name=re.compile(x)) for x in ("^Lo que se espera", "^El peor caso: todo 2027"))
+    assert [x.get_attribute("aria-pressed") for x in (espera, peor)] == ["true", "false"]
+    peor.click()
+    page.locator(".dur-con", has_text="si durara todo 2027").first.wait_for()
+    assert page.locator(".cad-respuesta").inner_text().startswith("Se espera que El Niño termine entre julio y agosto")
+    page.get_by_role("button", name="Limón", exact=True).click()
+    assert page.locator(".dur-suyo h3").inner_text() == "Limón" and peor.get_attribute("aria-pressed") == "true"
+    page.get_by_role("button", name="De dónde llega").click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "100%"), (1366, 768, "200%"), (390, 844, "100%"), (390, 844, "200%")])
+def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
+    """Al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo."""
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_nino, ancho=ancho, alto=alto)
+    page.evaluate("(x) => { document.documentElement.style.setProperty('font-size', x, 'important'); dispatchEvent(new Event('resize')); }", letra)
+    page.get_by_role("button", name=re.compile("^Hasta noviembre")).click()
+    page.locator(".dur-largo", has_text="si durara hasta noviembre").wait_for(state="attached")
+    assert page.evaluate(LETREROS) == [0, 0]
+    angosta = (ancho, letra) == (390, "200%")
+    assert page.locator(".dur-letras").first.is_visible() == angosta and page.locator(".dur-cifra").first.is_visible() != angosta
+
+
 @pytest.mark.browser
 def test_los_proximos_meses_cumplen_la_misma_vara(abre):
     vistas = [f"cadenas/{x}/proximos" for x in ("papa", "tomate")]

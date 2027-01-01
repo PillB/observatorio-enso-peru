@@ -317,3 +317,24 @@ Sale de `riego` ([contrato.md](contrato.md), K20): un canal que riega una parte 
 - Una barra por día, y el día sin medir, en blanco: un cero diría que no llevó nada. Lo usual va semana por semana, porque de enero a febrero casi se triplica.
 - Por qué se cortó va con quién lo cuenta y qué día. Si no hay quien lo cuente, no se dice.
 - Se esconde al pasar `vence`, unos días después de lo último medido, aunque la página esté abierta.
+
+## El Niño en 2027
+
+Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calendario` (cada siembra, sus meses de riesgo y su cosecha). Sin `duracion` vigente la vista no se ofrece; sin `calendario` queda solo lo del ENFEN.
+
+- **Lo que se espera manda en los tres caminos.** El titular empieza siempre por «Se espera que El Niño termine…», la vista se abre ahí y las dos rayas de esos meses no se mueven. Nadie tiene que salir diciendo que
+  dura todo el año.
+- **El peor caso lleva su posibilidad en el titular y en el botón**, la que da el ENFEN a que siga fuerte en el último mes de su tabla. El que termina más tarde, la del último mes en que se espera que termine.
+  Ningún camino tiene una posibilidad propia: nadie la ha calculado.
+- **Cuál es el que se espera lo decide la fecha del ENFEN**, no un nombre fijo: el que termina a un mes, a lo más, de lo que dice el comunicado. Si ninguno queda tan cerca, el más próximo se llama «lo más parecido a lo
+  que se espera». Si el comunicado no pone mes, manda el último en que es más probable que siga a que no (50 de 100 o más).
+- **El peor caso se va solo**: con 1 de 100 o menos de que siga fuerte ya no se ofrece, y con 20 o más deja de llamarse así.
+- **La tabla del ENFEN termina en setiembre y el dibujo lo dice ahí**: vacío, se leía como que ya había terminado.
+- **Una cifra del camino largo nunca va sola**: la que se espera va encima, con la misma letra. Las frases van en condicional.
+- **El número de cada cosecha es de cuánta viene de donde haría más calor del que le conviene**, de cada 100 kg. No es cuánto menos llegaría: eso se dice solo de la papa, que es la que tiene estudios, en la frase de
+  arriba y con lo morado. Lo que pasa cualquier año (`siempre`) va pálido: la cebolla de agosto, con 10 de 100 todos los años, no es noticia.
+- **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
+- **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
+- **Lo que costó la comida en 1998** va al pie como lo que es, un año que ya pasó: lleva el año en el título y es igual en los tres caminos. No dice que El Niño lo haya causado.
+- **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
+- Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
