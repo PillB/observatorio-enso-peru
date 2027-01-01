@@ -28,6 +28,7 @@ REDONDEO, SIN_LUGAR = 0.01, 0.10
 VENTANAS, CASOS = (4, 1), 104
 #: Lo corriente se mide hasta el domingo 28 de junio de 2026. Con los meses de la emergencia adentro, la vara se estira y lo raro deja de verse.
 CALMA = date(2026, 6, 29)
+FIESTAS = {"12-25": "Navidad", "01-01": "Año Nuevo"}
 PorSemana = dict[date, float]
 
 
@@ -57,10 +58,22 @@ def vecinas(semana: date) -> list[date]:
     return [semana - timedelta(days=364 * n) + SEMANA * k for n in range(1, ANIOS + 1) for k in range(-2, 3)]
 
 
+def fiesta(semana: date) -> str:
+    """Navidad o Año Nuevo, si la semana trae uno."""
+    dias = (f"{semana + timedelta(days=n):%m-%d}" for n in range(7))
+    return next((FIESTAS[d] for d in dias if d in FIESTAS), "")
+
+
+def iguales(semana: date) -> list[date]:
+    """La misma época para las toneladas: la semana de Navidad se compara con semanas de Navidad; la de Año Nuevo, con las suyas; las demás, sin ninguna de las dos. En
+    fin de año llega menos siempre: mezcladas, la Navidad de 2026 parecía 3 a 5 puntos peor y las semanas de al lado, 3 mejores. De los otros feriados no se ve."""
+    return [s for s in vecinas(semana) if fiesta(s) == fiesta(semana)]
+
+
 def usual(por_semana: PorSemana, semana: date, validas: set[date], crece: float = 1.0) -> Optional[float]:
     """El promedio, y no la mediana: así lo usual de los lugares suma lo usual del total. Con menos de tres años no se dice. ``crece``:
     ``crecimiento.py``, el mismo para el total y para cada lugar."""
-    hay = [s for s in vecinas(semana) if s in validas]
+    hay = [s for s in iguales(semana) if s in validas]
     if len({(semana - s).days // 350 for s in hay}) < 3:
         return None
     return crece * fmean(por_semana.get(s, 0.0) for s in hay)

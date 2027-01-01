@@ -110,7 +110,7 @@ def test_lo_usual_mira_la_misma_epoca_y_pide_tres_anios():
     abasto, precio = d.MEDIDAS["abasto"], d.MEDIDAS["precio"]
     hace = {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
     assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) == {"valor": 2.0, "como": "mediana de la misma época en los 3 años anteriores", "anos": [2023, 2025]}
-    assert d.usual({LUNES: 50.0, **hace}, LUNES, abasto) == {"valor": 4.0, "como": "promedio de la misma época en los 3 años anteriores", "anos": [2023, 2025]}
+    assert d.usual({LUNES: 50.0, **hace}, LUNES, abasto) == {"valor": 4.0, "como": "promedio de la semana de Navidad en los 3 años anteriores", "anos": [2023, 2025]}
     assert d.usual({**hace, LUNES - timedelta(days=364) + d.SEMANA: None}, LUNES, abasto)["valor"] == 4.0, "una semana sin dato no cuenta"
     del hace[LUNES - timedelta(days=364 * 3)]
     assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) is None
@@ -143,7 +143,7 @@ def test_lo_usual_de_las_toneladas_va_al_tamanio_de_hoy_en_el_total_y_en_cada_lu
     crece = {LUNES: 1.1}
     hace = {LUNES - timedelta(days=364 * n): 100.0 for n in range(1, 4)}
     sale = d.nodo("abasto-papa", d.MEDIDAS["abasto"], "Papa", {**hace, LUNES: 50.0}, d.al_tamanio_de_hoy(crece))
-    assert sale["normal"] == {"valor": 110, "como": "promedio de la misma época en los 3 años anteriores, más 10 %, porque a Lima llega cada año más comida", "anos": [2023, 2025]}
+    assert sale["normal"] == {"valor": 110, "como": "promedio de la semana de Navidad en los 3 años anteriores, más 10 %, porque a Lima llega cada año más comida", "anos": [2023, 2025]}
     de = {c: dict(hace) for c in ("15", "1501")}
     assert sale["usuales"][-1][1] == 110 and [x["usual"][-1] for x in o.arma("papa", de, {**hace, LUNES: 0.0}, crece)["departamentos"]] == [110]
 
@@ -325,6 +325,14 @@ def test_lo_usual_de_las_semanas_que_vienen_es_el_de_su_epoca():
     sale = d.nodo("precio-limon", d.MEDIDAS["precio"], "Limón", {**hoy, **enero, LUNES: 5.0})
     assert sale["usuales"][-1] == ["2026-12-27", 2.0] and sale["usualesQueVienen"] == [["2027-01-03", 5.5], ["2027-01-10", 5.5], ["2027-01-17", 9.0], ["2027-01-24", 9.0]]
     assert "usualesQueVienen" not in d.nodo("abasto-limon", d.MEDIDAS["abasto"], "Limón", {**hoy, LUNES: 5.0}), "de las toneladas no se dice"
+
+
+def test_en_navidad_las_toneladas_se_comparan_con_navidades_y_los_precios_con_la_epoca():
+    """En cada Navidad llegan 50 t y en las semanas de al lado, 100. Sin apartarlas, lo usual de la Navidad sería 80 o 90 y toda Navidad parecería una emergencia."""
+    hace = {s: 50.0 if o.fiesta(s) == "Navidad" else 100.0 for s in o.vecinas(LUNES)}
+    toneladas = d.usual(hace, LUNES, d.MEDIDAS["abasto"])
+    assert toneladas["valor"] == 50 and toneladas["como"] == "promedio de la semana de Navidad en los 5 años anteriores"
+    assert d.usual(hace, LUNES, d.MEDIDAS["precio"]) == {"valor": 100.0, "como": "mediana de la misma época en los 5 años anteriores", "anos": [2021, 2025]}
 
 
 def test_la_semana_que_termina_en_enero_es_del_anio_nuevo():

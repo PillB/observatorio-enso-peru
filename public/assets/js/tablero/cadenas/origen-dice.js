@@ -1,9 +1,8 @@
 // Las frases de «¿De dónde dejó de llegar?»: el titular, su segundo renglón, los días sueltos y lo que viene. Cada una sale de la cuenta de
 // origen-modelo.js. Ninguna dice por qué llegó menos: la cuenta no lo sabe.
-import { fmtNumber } from '../../lib/format.js';
+import { fmtNumber, MESES } from '../../lib/format.js';
 import { soles, toneladas } from '../publico/alimentos-modelo.js';
 import { diaSemana, fechaCorta, sumaDias } from '../tiempo.js';
-import { CRISIS } from './documento.js';
 import { caso, contraSuDia, deUno, falto, feriado, salto, usualDe } from './origen-modelo.js';
 import { conArticulo, elKilo, esLima, laZona, quien, quienes } from './origen-nombres.js';
 
@@ -44,9 +43,6 @@ const suPrecio = ({ reciente: r }) => `el ${fechaCorta(r.fecha)}, ${soles(r.valo
 /** Lo que oye quien no ve la pantalla al cambiar de semana. ``alFinal``: es la última, y el precio es el del último día. */
 export const enFrase = (c, precio, fecha, alFinal) => `a Lima llegaron ${t(c.hay)}, ${masOMenos(c)}. ${alFinal && precio.reciente ? `Precio al por mayor: ${suPrecio(precio)}, ${delDia(precio) || SD}` : `El precio, ${comparado(precio, fecha) || SD}`}.`;
 
-/** «lo ordinario, de +1 a +14 %», 8 de cada 10 veces: sin esto no se sabe si un 5 % es noticia. Donde no hay semanas para saberlo, no se dice. */
-export const loOrdinario = ({ suele, cambio }) => (suele && cambio !== null ? `lo ordinario, de ${cien(suele[0]).replace('\u00a0%', '')} a ${cien(suele[1])}` : '');
-
 // --- El titular -----------------------------------------------------------------------------------------------------------
 
 const CUANTAS = { 4: 'cuatro' };
@@ -82,18 +78,27 @@ const quienBajo = ({ bajaron: [z] }) => (z ? ` Quien más bajó: ${laZona(z)}, $
 const DICE = {
   falta: quienFalto,
   'otro-origen': cambioDeOrigen,
-  sobra: (c) => ['Llegó de más', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, `${masDe(c)}${quienBajo(c)}`],
+  sobra: (c) => ['Llegó de más', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, `${sube(masDe(c))}${quienBajo(c)}`],
   igual: (c) => [deSiempre(c), `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
-  'sin-dato': (c) => ['Sin datos', `el mercado no reportó todos los días ${lapso(c.n)}`, ''],
+  'sin-dato': (c) => ['Faltan días', `el mercado no los reportó todos ${lapso(c.n)}`, ''],
 };
-/** «Van 10 semanas seguidas por debajo de lo usual»: desde el doble de las que se miran juntas. Sin esto, lo que viene así desde julio se lee como de ahora. */
+/** «Hace 13 semanas que llega menos que lo usual»: desde el doble de las que se miran juntas. Sin esto, lo que viene así desde julio se lee como de ahora; y sin
+ *  «llega», al lado del precio, se leía que era el precio. */
 const LARGA = 8;
-const vanAsi = ({ cambio, seguidas: { n, va, todas } }) => (n >= LARGA && va * cambio > SIEMPRE ? ` Van ${todas ? `${n} semanas o más` : `${n} semanas`} por ${va > 0 ? 'encima' : 'debajo'} de lo usual.` : '');
+const vanAsi = ({ cambio, seguidas: { n, va, todas } }) => (n >= LARGA && va * cambio > SIEMPRE ? ` Hace ${n} semanas${todas ? ' o más' : ''} que llega ${va > 0 ? 'más' : 'menos'} que lo usual.` : '');
+/** Contra qué es raro: «En épocas tranquilas llega hasta 9 % más.» Va solo si el cambio, como se escribe, se sale de ahí; si no, el titular ya dice «dentro de lo
+ *  ordinario». */
+function enCalma({ suele, cambio }) {
+  const c = Math.round(cambio);
+  if (!suele || cambio === null || (c >= suele[0] && c <= suele[1])) return '';
+  const menos = c < suele[0], hasta = Math.round(menos ? -suele[0] : suele[1]), va = menos ? 'menos' : 'más';
+  return ` En épocas tranquilas ${hasta > 0 ? `llega hasta ${hasta}\u00a0% ${va}` : `casi nunca llega ${va} que lo usual`}.`;
+}
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
 /** La respuesta en tres partes: el titular, su cifra y la cuenta. ``fecha``: el domingo en que termina lo que se mira. */
 export function respuesta(c, fecha) {
   const [grande, cifra, cuenta] = DICE[caso(c)](c);
-  return [grande, cifra, `${cuenta}${vanAsi(c)}${conFeriado(c, fecha)}`.trim()];
+  return [grande, cifra, `${cuenta}${vanAsi(c)}${enCalma(c)}${conFeriado(c, fecha)}`.trim()];
 }
 
 const EPOCA = ' en esta época';
@@ -143,29 +148,28 @@ export const enDias = (l) => `Contra ese mismo día en las cinco semanas anterio
 
 // --- Lo que viene ---------------------------------------------------------------------------------------------------------
 
-/** «entre 41 % menos y 25 % más»: los dos extremos de la franja contra el último precio que se sabe. En soles no: la franja es de todas las variedades juntas. */
+/** «entre 41 % menos y 25 % más»: los dos extremos de la franja contra el último precio que se sabe. */
 function extremos([abajo, arriba], contra) {
   const [a, b] = [abajo, arriba].map((v) => Math.round(100 * (v / contra - 1))), va = (v) => `${Math.abs(v)}\u00a0%`;
   if (a < 0 && b > 0) return `entre ${va(a)} menos y ${va(b)} más`;
   return b > 0 ? `entre ${va(a)} y ${va(b)} más` : `entre ${va(b)} y ${va(a)} menos`;
 }
-/** Cómo le va ahora, que no es cómo le fue antes. Con pocos casos se cuentan: «2 de 7» no presume lo que «29 %» sí. */
-function ahora({ ahora: a }, alimento) {
-  if (!a) return ['', ''];
-  const bien = Math.round((a.cobertura80 * a.casos) / 100), cuando = `del ${fechaCorta(a.desde)} al ${fechaCorta(a.hasta)}`;
-  return a.cobertura80 < CRISIS ? ['', ` Con ${alimento}, ${cuando}, solo ${bien} de ${a.casos}.`] : [`; ${cuando}, ${bien} de ${a.casos}`, ''];
+/** De un alimento con una sola variedad el rango es de un precio que alguien paga, y va en soles; de los otros, en por ciento contra el último precio. */
+function hastaDonde(p, puntas, r) {
+  if (r && r.indice === r.valor) return `entre ${puntas.map(soles).join(' y ')} el kilo`;
+  const [contra, dia] = r?.fecha > p.corte ? [r.indice, r.fecha] : [p.semanas[0].base, p.corte];
+  return `${extremos(puntas, contra)} que el ${fechaCorta(dia)}`;
 }
-/** Lo que ya pasó contra la franja que se ve, y no contra otra más ancha que no está dibujada. */
-function yaSalio({ paso, semanas: l }) {
-  if (!paso) return '';
-  const { p10, p90 } = l.find((s) => s.fecha >= paso.fecha) ?? l.at(-1);
-  return ` El del ${fechaCorta(paso.fecha)} ${paso.valor > p90 ? 'quedó por encima' : paso.valor < p10 ? 'quedó por debajo' : 'quedó dentro'}.`;
+/** «en enero, cerca de S/ 1,56 el kilo»: el promedio de las semanas de ese mes, de la variedad del precio grande. Va con el gris, que es de otros años: junto a «Lo
+ *  que viene» se leería que el precio vuelve ahí. */
+export function loUsualQueViene({ reciente: r }) {
+  const l = r?.usualesQueVienen ?? [], mes = l.at(-1)?.[0].slice(0, 7), v = l.filter(([f, q]) => f.startsWith(mes) && q !== null).map(([, q]) => q);
+  return v.length ? `: en ${MESES[Number(mes.slice(5)) - 1]}, cerca de ${soles(v.reduce((a, b) => a + b, 0) / v.length)} ${r.indice === r.valor ? 'el kilo' : elKilo(r.variedad)}`.replace(/,$/, '') : '';
 }
 const MAS_ANCHA = ' La franja va más ancha: en estas semanas el precio se mueve más que de costumbre.';
-/** Lo que viene, en cuatro partes: hasta dónde va, cuánto acierta, si ahora le va mal y qué pasó después. ``r``: el último día del precio. Por qué no hay
- *  pronóstico va en lecturas.md. */
-export function loQueViene(p, alimento, r) {
-  if (!p) return ['Sin pronóstico.', '', '', ''];
-  const [bien, mal] = ahora(p.acierto, alimento), fin = p.semanas.at(-1), [contra, dia] = r?.fecha > p.corte ? [r.indice, r.fecha] : [p.semanas[0].base, p.corte];
-  return [`Hasta el ${fechaCorta(fin.fecha)}, ${extremos([fin.p10, fin.p90], contra)} que el ${fechaCorta(dia)}.`, ` En esa franja cayeron ${Math.round(p.acierto.cobertura80)} de cada 100 precios${bien}.${p.rangoAncho ? MAS_ANCHA : ''}`, mal, yaSalio(p)];
+/** Lo que viene: hasta dónde va la franja que se ve, y qué quiere decir. ``veces``: de cada 10, las que cae ahí; en el puesto son 7 u 8. Cuánto acertó y por qué no
+ *  hay pronóstico van en lecturas.md. */
+export function loQueViene(p, r, veces = '8') {
+  const fin = p.semanas.at(-1);
+  return `Hasta el ${fechaCorta(fin.fecha)}, ${veces} de cada 10 veces cae ${hastaDonde(p, [fin.p10, fin.p90], r)}.${p.rangoAncho ? MAS_ANCHA : ''}`;
 }

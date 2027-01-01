@@ -233,6 +233,9 @@ def test_el_promedio_es_la_media_de_los_cuantiles_y_falta_donde_falta_uno():
     c.cuantiles[0, 1] = np.nan
     q = banco.promedia(c, "dos", ["ultimo", "epoca"]).cuantiles
     assert q.shape[0] == len(bases.BASES) + 1 and np.isnan(q[-1, 1]).all()
+    callo = c._replace(fallas=[banco.Falla("epoca", c.origenes[1], "falta un año")])
+    assert [f.origen for f in banco.promedia(callo, "dos", ["ultimo", "epoca"]).fallas if f.modelo == "dos"] == [c.origenes[1]], "si le falta uno, la media también falló"
+    assert [f.modelo for f in banco.promedia(callo, "una", ["ultimo"]).fallas] == ["epoca"]
     assert q[-1, 0, 1, 2, 3] == pytest.approx((q[0, 0, 1, 2, 3] + q[list(bases.BASES).index("epoca"), 0, 1, 2, 3]) / 2)
 
 

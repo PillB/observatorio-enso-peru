@@ -28,19 +28,29 @@ cómo se hizo»).
     10,7 % sin corregir, 9,7 con el de cada uno y 9,2 con el de todos, que además gana en los cinco.
   * **Lo que cuesta.** La papa crece más que el resto: su escasez se ve 3 o 4 puntos menor de lo que puede ser. Para un alimento fuera de los cinco hay que volver a mirarlo.
   * **El piso.** Nunca menos que la tendencia de todos los años. Si la emergencia dura un año más, lo que llega de menos no se vuelve lo usual. Un cambio de más de dos años, sí.
+  * **Fin de año.** Cada Navidad y cada Año Nuevo llega cerca de 13 % menos. La semana de Navidad se compara con semanas de Navidad, la de Año Nuevo con las suyas y las demás sin
+    ninguna de las dos. En los cinco, lo usual se pasaba 7 puntos en Navidad y 15 en Año Nuevo; así, 2 y 4. Lo de cuatro semanas casi no cambia: la papa pasa de −17 a −18. De los
+    otros feriados no se ve que llegue menos (`efectos-feriados.md`), y en los precios apartar el fin de año no acierta más.
   * **En los precios no se hace:** las dos correcciones que se probaron subían el error.
 * **Las veces van sin decimales**: «unas 3 veces». Según se use la mediana o el promedio, la papa da 3,4 o menos, y un decimal promete más de lo que se sabe.
 * **En la tira de semanas** lo gris es siempre lo usual de esa semana del año: sube y baja con la temporada. Lo de este año va encima, en azul o en negro, y lo que pasa
   de lo usual, en azul oscuro, igual que en los tubos.
 * **Las mismas semanas de cada año** (`atras`) son toneladas como llegaron, sin llevarlas al tamaño de ahora: así se ve también cuánto crece cada lugar. Una región abierta en sus
   provincias no lleva esa figura.
-* **«Van 10 semanas por encima de lo usual»** sale desde ocho semanas seguidas y si el cambio pasa de 5 %. Dice que no es de ahora, no que vaya a seguir.
+* **«Hace 26 semanas o más que llega más que lo usual»** sale desde ocho semanas seguidas y si el cambio pasa de 5 %. Dice que no es de ahora, no que vaya a seguir.
+  Con «Van 26 semanas…» hubo lectores de prueba que creyeron que se hablaba del precio.
+* **«En épocas tranquilas llega hasta 9 % más»** sale si el cambio se sale de ahí. Es el corte de `suele` del lado del cambio: 9 de cada 10 semanas no pasan de ahí, medido hasta el 28 de junio de 2026. Del lado
+  al que ese alimento casi nunca va, la frase es «casi nunca llega menos que lo usual». Si algo es noticia se decide con los dos cortes, no con la frase.
 * **De dónde salen los datos:** la página pide `/data/cadenas/cadenas.json`, lo último que armó el robot. Si no llega o no pasa `documento.js`, usa la copia que se
   publicó con el sitio y deja el motivo en la consola. Abierta, vuelve a preguntar cada media hora, nunca cambia a un documento más viejo y no interrumpe la historia.
 * **Un salto** es un cambio de 25 % o más entre el promedio de la última semana entera y el último día. Cuando lo hay, abre la pantalla.
-* **«Sin pronóstico»** sale cuando el del documento no es publicable. El motivo queda en `pronosticos[].motivo`.
-* **La franja de lo que viene** no es de un modelo: su centro repite el precio del último día con que se hizo. Dice cuántas veces de cada cien acertó y cómo le va
-  en las últimas semanas. Sus extremos van en % contra el último precio y no en soles, porque la franja es de todas las variedades juntas y ese precio nadie lo pagó.
+* **Sin pronóstico, «Lo que viene» no sale.** El motivo queda en `pronosticos[].motivo`. En su lugar no va lo que el alimento suele costar: junto a un limón de S/ 5,47,
+  «suele costar S/ 1,56» se lee como que va a volver ahí, y leído así se equivoca 84 % más que el modelo (Validación). Ese precio va con el gris, que es de otros años.
+* **La franja de lo que viene** no es de un modelo: su centro repite el precio del último día con que se hizo. Cuántas veces acertó, en todos los años y en las últimas
+  semanas, está en `pronosticos[].acierto` y no en la pantalla. La que deja de acertar la retira el documento cada lunes. De un alimento con varias variedades, los extremos
+  van en % contra el último precio y no en soles: ese índice nadie lo pagó. De uno con una sola, como el limón, van en soles.
+* **Si el mapa no carga**, el motivo va a la consola y la página se lee entera sin él. Lo que no llegó a saberse de un día o de una semana es «s/d», nunca 0 (regla de
+  `AGENT.md`); lo que no se contaba en la semana que se mira no sale.
 * **En papel** sale como se ve en la pantalla, achicado por el navegador, con la fecha en que se imprimió. Está mirado en el PDF de Chromium, no en una impresora.
 
 ## Del mercado mayorista al puesto
@@ -52,3 +62,10 @@ cómo se hizo»).
 * **Lo que falta pasar no avisa de lo que viene.** La diferencia entre lo que subió el mayorista y lo que subió el puesto explica cerca de 1 % de lo que hace el
   puesto en las tres semanas siguientes. Es una cuenta exploratoria del diseño, no un resultado firmado.
 * **Los dos precios no se restan.** No son de la misma variedad ni de los mismos días, y la diferencia no es la ganancia de nadie.
+* **El tubo** es tan grueso en cada punta como cambió ahí el kilo, en soles y desde la primera de las visitas que se miran. Cada punta cambia en su propia fecha: nada viaja de una
+  a la otra, porque lo medido dice que van juntas y no que una empuje a la otra. Un tubo a medio llenar se descartó: se leía «falta que llegue».
+* **El orden** es por lo que cambió en el puesto, del que más subió al que más bajó. El nivel del precio al por mayor no sale en la fila: al lado del precio del puesto invita a
+  restarlos.
+* **Un precio vale siete días** para esa vista. Más viejo, ese día es «s/d», o va con su fecha si es el último que hay.
+* **El abanico de lo que viene** se abre desde el precio de hoy en el puesto, con la misma escala del tubo, y solo en la última visita. Ahí la franja dice «7 u 8 de cada 10 veces»;
+  al por mayor, «8 de cada 10» (Validación). De los alimentos sin pronóstico su casilla queda en blanco.

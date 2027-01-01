@@ -78,6 +78,24 @@ def test_la_misma_epoca_son_cinco_semanas_de_cinco_anios():
     assert sorted(cuales)[-5:] == [date(2025, 12, 8), date(2025, 12, 15), date(2025, 12, 22), date(2025, 12, 29), date(2026, 1, 5)]
 
 
+@pytest.mark.parametrize(("semana", "con"), [
+    (date(2026, 12, 21), [date(2021, 12, 20), date(2022, 12, 19), date(2023, 12, 25), date(2024, 12, 23), date(2025, 12, 22)]),
+    (date(2026, 12, 28), [date(2021, 12, 27), date(2022, 12, 26), date(2024, 1, 1), date(2024, 12, 30), date(2025, 12, 29)])])
+def test_la_navidad_se_compara_con_navidades_y_el_anio_nuevo_con_los_suyos(semana, con):
+    """Las de Navidad traen el 25: la del 20 de diciembre de 2021 cayó en sábado y la de 2022, en domingo."""
+    assert sorted(o.iguales(semana)) == con
+
+
+def test_cada_lugar_se_compara_con_las_mismas_navidades_que_el_total():
+    assert o.usual({s: 50.0 if o.fiesta(s) else 100.0 for s in o.vecinas(LUNES)}, LUNES, set(o.vecinas(LUNES))) == 50
+
+
+def test_las_semanas_de_al_lado_no_cargan_con_la_fiesta():
+    cuales = o.iguales(date(2026, 12, 14))
+    assert len(cuales) == 25 - 5 - 5 and not any(o.fiesta(s) for s in cuales), "las cinco Navidades y los cinco Años Nuevos que caían a una y dos semanas"
+    assert o.iguales(date(2026, 7, 27)) == o.vecinas(date(2026, 7, 27)), "de los otros feriados no se ve que llegue menos"
+
+
 def test_el_que_ya_no_manda_nada_sigue_a_la_vista_y_el_que_nunca_mando_no():
     """Lleva medio año en cero: por lo que manda hoy no saldría, y es justo el que hay que ver."""
     de, _ = _historia(d15=(60, 60), d1502=(50, 50), d12=(40, 40), d1201=(40, 40), d20=(0, 0))

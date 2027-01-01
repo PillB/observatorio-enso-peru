@@ -30,13 +30,15 @@ CAMBIOS = 4
 PARTE = 0.80
 
 
-def lo_que_se_mueve(c: Corrida, modelo: int = 0) -> tuple[np.ndarray, np.ndarray]:
-    """Por objetivo, en el último lunes: cuánto cambió cada semana el centro del pronóstico en las cuatro últimas, en %, y cuántas veces es eso la mitad del rango."""
+def lo_que_se_mueve(c: Corrida, modelo: int = 0, centro: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Por objetivo, en el último lunes: cuánto cambió cada semana el precio en las cuatro últimas, en %, y cuántas veces es eso la mitad del rango de ``modelo``.
+    El precio de cada lunes es el centro de ``centro``, la regla que repite el último: el de un modelo que pronostica no es un precio que alguien haya visto."""
     if len(c.origenes) <= CAMBIOS:
         raise ValueError(f"para saber cuánto se mueve hacen falta {CAMBIOS + 1} lunes seguidos, y hay {len(c.origenes)}")
-    q, niveles = np.log(c.cuantiles[modelo, -CAMBIOS - 1:, :, 0]), list(c.pregunta.niveles)
-    cambio = np.abs(np.diff(q[..., niveles.index(0.5)], axis=0)).mean(0)
-    medio_rango = (q[-1, :, niveles.index(0.9)] - q[-1, :, niveles.index(0.1)]) / 2
+    niveles = list(c.pregunta.niveles)
+    precios = np.log(c.cuantiles[modelo if centro is None else centro, -CAMBIOS - 1:, :, 0, niveles.index(0.5)])
+    cambio, suyo = np.abs(np.diff(precios, axis=0)).mean(0), np.log(c.cuantiles[modelo, -1, :, 0])
+    medio_rango = (suyo[:, niveles.index(0.9)] - suyo[:, niveles.index(0.1)]) / 2
     return 100 * np.expm1(cambio), cambio / medio_rango
 
 

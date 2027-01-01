@@ -19,7 +19,7 @@ from .efectos_azar import Azar, reparto
 from .efectos_enlaces import DE_FABRICA, MAYORISTA, PAREJAS, Muestra, lee_solo, muestra
 from .efectos_lp import ANTES, REZAGOS_CAUSA, Panel, episodios
 from .efectos_panel import calendario, categorias, exposicion, fijos, normal, partes, porcentaje, semanal
-from .pronostico_panel import Vista
+from .pronostico_panel import Vista, lunes_de
 
 ALIMENTOS = tuple(PAREJAS)
 SIRVEN, DUDOSAS = ("sirve",), ("sirve", "duda")
@@ -114,8 +114,9 @@ def origen(datos: Path, corte: Corte = Corte(), alimento: str = "papa", por_sema
 # --- E2: lo que llega y cuesta en Lima -------------------------------------------------------------------------------------
 
 def toneladas(datos: Path, productos: Sequence[str], m: Muestra) -> np.ndarray:
+    """(semana, producto) que llegó a los mercados mayoristas de Lima, hasta la última semana de ``m``."""
     claves = [(f"ingreso.{x}", MAYORISTA) for x in productos]
-    return semanal(lee_solo(datos / "siea-ingreso.csv.gz", claves), claves, m.primera, m.semanas)
+    return semanal(lee_solo(datos / "siea-ingreso.csv.gz", claves, lunes_de(m.primera + m.semanas - 1)), claves, m.primera, m.semanas)
 
 
 def _precio(datos: Path, productos: Sequence[str], m: Muestra) -> np.ndarray:

@@ -1,7 +1,6 @@
 """Lo que toca la red en cada ronda, con respuestas de mentira: qué causa se le pone a cada falla, qué se le pasa a cada lector y cuándo la ronda se da por perdida."""
 from __future__ import annotations
 
-import json
 import subprocess
 from datetime import date
 
@@ -88,15 +87,11 @@ def test_cada_fuente_pregunta_por_su_rama_y_dice_hasta_que_dia_llega(rama, monke
     assert vias.hasta({"nodos": [{"hoy": {"fecha": "2026-12-31"}}], "caminos": []}) == "2026-12-31"
 
 
-def test_el_sello_no_se_reescribe_y_entonces_la_pantalla_tampoco_cambia(tmp_path, monkeypatch):
-    monkeypatch.setattr(t.pronostico_sello, "codigo", lambda: "abc")
-    monkeypatch.setattr(t.pronostico_sello, "sella", lambda datos, lunes, ahora, commit: ({"lunes": str(lunes), "commit": commit}, ["uno"]))
-    t.sella(tmp_path, tmp_path, date(2027, 1, 4))
-    assert json.loads((tmp_path / "sellos/2027-01-04.json").read_text(encoding="utf-8")) == {"lunes": "2027-01-04", "commit": "abc"}
-    monkeypatch.setattr(t.pronostico_sello, "sella", lambda *_: ({}, ["otro"]))
-    with pytest.raises(FileExistsError):
-        t.sella(tmp_path, tmp_path, date(2027, 1, 4))
-    assert json.loads((tmp_path / "partes/pronosticos.json").read_text(encoding="utf-8")) == {"pronosticos": ["uno"]}
+def test_la_firma_se_revisa_con_los_sellos_de_la_rama_y_queda_en_ella(tmp_path, monkeypatch):
+    pedidos = []
+    monkeypatch.setattr(t.firma_viva, "deja", lambda *x: pedidos.append(x))
+    t.firma(tmp_path / "datos", tmp_path / "rama", date(2027, 1, 4))
+    assert pedidos == [(tmp_path / "datos", tmp_path / "rama/sellos", tmp_path / "rama/firma.json", date(2027, 1, 4))]
 
 
 FALLA = {"que": "La fuente no responde", "detalle": "x, HTTP 503", "desde": "2026-12-31T15:00:00Z", "quien": "Nadie"}
@@ -124,4 +119,4 @@ def test_cada_fuente_con_historia_sabe_que_pedir_y_cuanto_puede_cambiar(monkeypa
 
 def test_las_piezas_usan_los_archivos_que_vienen_con_el_codigo(rama):
     p = t.piezas(httpx.Client(), rama, HOY)
-    assert p.fijos.is_dir() and p.firmadas.parent == p.fijos and p.sella is t.sella
+    assert p.fijos.is_dir() and p.firmadas.parent == p.fijos and (p.firma, p.sella) == (t.firma, t.pronostico_sello.en_la_rama)

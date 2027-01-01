@@ -74,10 +74,12 @@ class Medida(NamedTuple):
     resume: Callable
     como: str
     lugar: str = "lima-mayor"
+    #: Con qué semanas de otros años se compara. En los precios, apartar el fin de año no acierta más.
+    epoca: Callable[[date], list[date]] = origenes.vecinas
 
 
 MEDIDAS = {
-    "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", 0, DIAS, fmean, "promedio"),
+    "abasto": Medida("siea-ingreso.csv.gz", "ingreso", "abasto", "{} que llega a Lima", "toneladas por semana", 0, DIAS, fmean, "promedio", epoca=origenes.iguales),
     "precio": Medida("siea-precio-lima.csv.gz", "precio-mayor", "precio", "{}, precio al por mayor en Lima", "soles por kilo", 2, 0, median, "mediana"),
     "consumo": Medida("siea-precio-ciudad.csv.gz", "precio-consumidor", "consumo", "{}, precio al consumidor en Lima", "soles por kilo", 2, 0, median, "mediana", "15"),
 }
@@ -127,11 +129,12 @@ def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[dat
 
 def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = TAL_CUAL, este: Optional[int] = None) -> Optional[dict]:
     """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice. ``este``: el año del que se habla; si no, el del domingo."""
-    hay = [s for s in origenes.vecinas(semana) if por_semana.get(s) is not None]
+    hay = [s for s in m.epoca(semana) if por_semana.get(s) is not None]
     atras = {(semana - s).days // 350 for s in hay}
     if (anios := len(atras)) < 3:
         return None
-    return {"valor": m.resume([lleva.lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de la misma época en los {anios} años anteriores{lleva.dice(semana)}",
+    epoca = f"la semana de {cual}" if m.epoca is origenes.iguales and (cual := origenes.fiesta(semana)) else "la misma época"
+    return {"valor": m.resume([lleva.lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de {epoca} en los {anios} años anteriores{lleva.dice(semana)}",
             "anos": [(este or (semana + timedelta(days=6)).year) - n for n in (max(atras), min(atras))]}
 
 
