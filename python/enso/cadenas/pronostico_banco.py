@@ -59,7 +59,7 @@ def origenes(desde: date = PREVIO, hasta: date = ULTIMO_LIBRE) -> list[date]:
     return lunes_entre(desde, hasta)
 
 
-def _referencia(vista: Vista, objetivo: tuple[str, str]) -> float:
+def referencia(vista: Vista, objetivo: tuple[str, str]) -> float:
     """El último precio conocido; de un ingreso, el medio de las últimas 52 semanas."""
     y = vista.de(*objetivo)
     con = y[np.isfinite(y)]
@@ -89,7 +89,7 @@ def corre(tabla: Tabla, origen: date, modelos: dict[str, Modelo], p: Pregunta) -
             salen[n] = _revisa(modelo(vista, p), p)
         except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
             fallas.append(Falla(nombre, origen, f"{type(exc).__name__}: {exc}"))
-    return salen, np.array([_referencia(vista, o) for o in p.objetivos]), fallas
+    return salen, np.array([referencia(vista, o) for o in p.objetivos]), fallas
 
 
 def _varios(tabla: Tabla, fechas: list[date], modelos: dict[str, Modelo], p: Pregunta) -> list[tuple]:
@@ -114,9 +114,10 @@ def repite(tabla: Tabla, modelos: dict[str, Modelo], fechas: Sequence[date], p: 
 
 
 def promedia(c: Corrida, nombre: str, cuales: Sequence[str]) -> Corrida:
-    """Suma a la corrida la media de los cuantiles de varios modelos, todos con el mismo peso: es difícil de superar (Wang y otros, 2023). Donde falta uno, falta."""
+    """Suma a la corrida la media de los cuantiles de varios modelos, todos con el mismo peso: es difícil de superar (Wang y otros, 2023). Donde falta uno, falta, y se cuenta."""
     q = c.cuantiles[[c.modelos.index(m) for m in cuales]].mean(0, keepdims=True)
-    return c._replace(modelos=[*c.modelos, nombre], cuantiles=np.concatenate([c.cuantiles, q]))
+    sin = {f.origen: Falla(nombre, f.origen, f"le falta {f.modelo}: {f.motivo}") for f in reversed(c.fallas) if f.modelo in cuales}
+    return c._replace(modelos=[*c.modelos, nombre], cuantiles=np.concatenate([c.cuantiles, q]), fallas=[*c.fallas, *sin.values()])
 
 
 def une(*corridas: Corrida) -> Corrida:
@@ -225,6 +226,14 @@ def resultados(c: Corrida, tabla: Tabla, rival: str, registro: Registro) -> list
     filas = sorted((fila(k, m) for k, m in enumerate(c.modelos)), key=lambda f: f.perdida)
     _anota(registro, filas, len(c.origenes))
     return filas
+
+
+def muestra(filas: Sequence[Fila]) -> str:
+    """Una línea por modelo, del mejor al peor."""
+    def ventaja(f: Fila) -> str:
+        return "el rival" if f.ventaja is None else f"{100 * f.ventaja.valor:+.1f} % [{100 * f.ventaja.li95:+.1f}, {100 * f.ventaja.ls95:+.1f}]"
+
+    return "\n".join(f"{f.modelo:22s} {f.perdida:.5f}  {ventaja(f):26s} en 50/80/90: {f.en50:.3f} {f.en80:.3f} {f.en90:.3f}  fallas {f.fallas}" for f in filas)
 
 
 # --- Dejar constancia ------------------------------------------------------------------------------------------------------

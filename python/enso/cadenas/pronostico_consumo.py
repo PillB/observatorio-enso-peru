@@ -30,7 +30,6 @@ from .pronostico_clasicos import CLASICOS
 from .pronostico_lineal import lineal
 from .pronostico_notas import Ventaja, ventaja
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, solo
-from .pronostico_prueba import muestra
 from .pronostico_rango import que_corrige
 from .pronostico_var import var
 
@@ -175,10 +174,14 @@ def modelos() -> dict[str, Modelo]:
     return {n + cual: m for n, dos in pares.items() for cual, m in zip(("", SIN), dos)}
 
 
+def medias() -> dict[str, tuple[str, ...]]:
+    """Las que salen sin correr nada más: los cuatro simples, los modelos con mayorista y los mismos sin él."""
+    con = tuple(m for m in modelos() if not m.endswith(SIN))
+    return {"promedio-4": CUATRO, "junta": con, "junta" + SIN: tuple(m + SIN for m in con)}
+
+
 def junta(c: banco.Corrida) -> banco.Corrida:
-    """Las medias, a falta de correr nada más: los cuatro simples, los modelos con mayorista y los mismos sin él."""
-    con = [m for m in modelos() if not m.endswith(SIN)]
-    for nombre, cuales in (("promedio-4", CUATRO), ("junta", con), ("junta" + SIN, [m + SIN for m in con])):
+    for nombre, cuales in medias().items():
         c = banco.promedia(c, nombre, cuales)
     return c
 
@@ -203,6 +206,10 @@ def conexion(c: banco.Corrida, n: banco.Notas) -> dict[str, Ventaja]:
     return {m: ventaja(lunes[m + banco.CORRIGE], lunes[m + SIN + banco.CORRIGE]) for m in con}
 
 
+def registro(carpeta: Path) -> banco.Registro:
+    return banco.Registro(carpeta, "Modelos", "precio al consumidor de 5 alimentos, 1 a 4 semanas", "lista cerrada en pronostico-consumo.md")
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__)
@@ -210,8 +217,7 @@ def main(argv: list[str]) -> int:
     t = tabla(Path(argv[0]), Uso.ELEGIR)
     c = corre(t, banco.origenes())
     n = banco.pon_notas(c, t)
-    registro = banco.Registro(Path(argv[1]), "Modelos", "precio al consumidor de 5 alimentos, 1 a 4 semanas", "lista cerrada en pronostico-consumo.md")
-    print(muestra(banco.resultados(c, t, mejor_simple(c, n), registro)))
+    print(banco.muestra(banco.resultados(c, t, mejor_simple(c, n), registro(Path(argv[1])))))
     print("\nCon el mayorista contra lo mismo sin él:")
     for modelo, v in conexion(c, n).items():
         print(f"{modelo:10s} {100 * v.valor:+.1f} % [{100 * v.li95:+.1f}, {100 * v.ls95:+.1f}]")

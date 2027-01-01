@@ -1,6 +1,6 @@
 # Cuánto costará en el puesto del mercado en las próximas cuatro semanas
 
-**Estado, 1 de enero de 2027: un modelo le gana a la regla simple en 2022 y 2023, y espera su examen.** Todo hasta «Lo que rechazo» se escribió antes de poner una sola nota, con las semanas de 2019 a 2021 a la
+**Estado, 1 de enero de 2027: `junta` aprobó su examen y se publica hasta el 25 de enero.** Es el primer modelo de este proyecto que le gana a una regla simple. Todo hasta «Lo que rechazo» se escribió antes de poner una sola nota, con las semanas de 2019 a 2021 a la
 vista y ninguna de 2022 en adelante (commit `59f80f9b`). Lo que salió va al final.
 
 ## La pregunta
@@ -108,7 +108,31 @@ agrega otro freno. Con el puesto por encima del suyo (70 de 520) el rango contie
 * **Cuatro modelos en lugar de una regla.** `junta` tarda unos cinco segundos cada lunes y pide LightGBM, que la regla simple no necesita. Si la biblioteca falta, no hay pronóstico y se dice; no se reemplaza por otro en silencio.
 * **No se puede explicar en una línea.** `brecha` sí («el puesto cierra cada semana una parte de la distancia»), y gana bastante menos.
 * **La papa sale algo peor** que con la regla simple. Elegir otro modelo solo para la papa después de ver esto sería elegir con la respuesta a la vista, así que no se hace.
+* **Si en el examen gana en conjunto y pierde en la papa, va la misma regla en los cinco** y la pantalla da la nota de cada uno, también la de la papa. Escrito antes del examen. Un alimento solo queda afuera por lo que ya dice el
+  protocolo: un rango que no contiene lo que promete, o un precio que se mueve más de lo probado.
 * **Casi toda la ventaja es de 2023**, el año del limón a precio récord. El examen dirá si se repite.
+
+## El examen
+
+Lo corrió la validación una sola vez, con 150 lunes del 22 de enero de 2024 al 30 de noviembre de 2026 (2 920 casos):
+
+| | `junta` | La mejor regla simple, `reciente` | Lo que se pedía |
+|---|---|---|---|
+| Menos pérdida que la simple | **6,8 %** [4,3 a 9,8] | 0 | 5 % o más, sin el cero |
+| Su rango de 80 % contuvo | 80,2 | 80,1 | 75 a 85 |
+| Los de 50 y 90 % | 51,8 y 89,5 | 48,1 y 90,2 | 43 a 57 y 85 a 95 |
+| En semanas de crisis y en fin de año | 79,3 y 80,4 | 79,5 y 85,7 | 65 y 70 |
+
+* **Las dos dudas de antes se resolvieron a favor.** La papa pasó de perder a ganar 9,1 %. Y la ventaja no es solo de 2023: 6,5 % en 2024, 9,3 en 2025 y 4,7 en 2026. Tomate gana 9,7, limón 6,3, cebolla 5,4 y zanahoria 2,9; en los tres últimos, por separado, el intervalo
+  incluye el cero.
+* **Saber el precio mayorista ayuda poco: 1,4 %** [0,5 a 2,3] en `brecha`. Con el mayorista de otro alimento la ventaja desaparece (0,1 %). En cebolla y zanahoria no ayuda.
+* **En palabras:** a una semana se aleja del precio que hubo 1,7 %, y a cuatro, 5,5 %. La simple, 1,9 y 5,4. Lo que más mejora es el rango. Cuando dice que un precio se moverá 3 % o más, acierta hacia dónde 69 de cada 100 veces.
+
+**Lo que tiene que ir al lado del pronóstico.** En la emergencia de ahora casi no gana: 1,4 % desde el 6 de julio de 2026, y su rango contuvo 72 de 100. Del 30 de noviembre al 27 de diciembre contuvo 66, y en la papa 36. Cuando falla, suele
+ser porque el precio subió más (12 de cada 100, contra 7 por abajo).
+
+**El freno.** Un alimento cuyo precio en el puesto cambió por semana más de 1,6 veces la mitad del rango no lleva pronóstico. El 28 de diciembre la papa iba en 2,7. En el examen los frenados contuvieron 80, así que el freno quizá sobra; quitarlo
+después de ver eso sería elegir con la respuesta a la vista. Se sellan igual y se decide con semanas nuevas.
 
 ## Qué cambió después del diseño
 

@@ -126,5 +126,203 @@
    }
   ],
   "quedan": 1
+ },
+ "precio-consumidor": {
+  "modelo": "junta+corrige",
+  "clase": "modelo",
+  "codigo": "1f349ca3",
+  "firma": "Validación, 1 de enero de 2027",
+  "desde": "2024-01-22",
+  "hasta": "2026-11-30",
+  "origenes": 150,
+  "casos": 2920,
+  "contra": "reciente+corrige",
+  "mejora": {
+   "valor": 6.8,
+   "li95": 4.3,
+   "ls95": 9.8
+  },
+  "rangos": {
+   "juntos": {
+    "en50": 51.8,
+    "en80": 80.2,
+    "en90": 89.5
+   },
+   "cada": {
+    "papa": 79.6,
+    "cebolla": 78.4,
+    "limon": 86.3,
+    "tomate": 75.5,
+    "zanahoria": 81.2
+   },
+   "cumple": true
+  },
+  "acierto": {
+   "papa": {
+    "mejora": 9.1,
+    "li95": 5.3,
+    "ls95": 13.2,
+    "cobertura80": 79.6
+   },
+   "cebolla": {
+    "mejora": 5.4,
+    "li95": -1.1,
+    "ls95": 12.2,
+    "cobertura80": 78.4
+   },
+   "limon": {
+    "mejora": 6.3,
+    "li95": -2.1,
+    "ls95": 13.9,
+    "cobertura80": 86.3
+   },
+   "tomate": {
+    "mejora": 9.7,
+    "li95": 6.6,
+    "ls95": 13.3,
+    "cobertura80": 75.5
+   },
+   "zanahoria": {
+    "mejora": 2.9,
+    "li95": -0.9,
+    "ls95": 7.0,
+    "cobertura80": 81.2
+   }
+  },
+  "crisis": {
+   "episodios": 5,
+   "lunes": 28,
+   "cobertura80": 79.3
+  },
+  "finDeAnio": {
+   "lunes": 18,
+   "cobertura80": 80.4
+  },
+  "dibuja": [
+   50,
+   80,
+   90
+  ],
+  "freno": 1.6,
+  "ahora": {
+   "papa": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 14,
+    "cobertura80": 35.7
+   },
+   "cebolla": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 14,
+    "cobertura80": 92.9
+   },
+   "limon": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 14,
+    "cobertura80": 50.0
+   },
+   "tomate": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 14,
+    "cobertura80": 100.0
+   },
+   "zanahoria": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 14,
+    "cobertura80": 50.0
+   },
+   "juntos": {
+    "desde": "2026-11-30",
+    "hasta": "2026-12-27",
+    "casos": 70,
+    "cobertura80": 65.7
+   }
+  },
+  "firmados": [
+   "papa",
+   "cebolla",
+   "limon",
+   "tomate",
+   "zanahoria"
+  ],
+  "sinFirma": {},
+  "conexion": {
+   "pregunta": "¿Ayuda saber el precio mayorista?",
+   "responde": "ayuda poco",
+   "menosError": 1.4,
+   "li95": 0.5,
+   "ls95": 2.3,
+   "conElDeOtroAlimento": 0.1,
+   "solo2026": 0.9
+  },
+  "vence": "2027-01-25",
+  "examen": {
+   "modelo": "junta+corrige",
+   "usa": [
+    "precio"
+   ],
+   "contra": "reciente+corrige",
+   "origenes": 150,
+   "mejora": 6.8,
+   "li95": 4.3,
+   "ls95": 9.8,
+   "cobertura80": 80.2,
+   "rivales": [
+    {
+     "modelo": "ultimo",
+     "mejora": 11.9,
+     "li95": 9.1,
+     "ls95": 15.2
+    },
+    {
+     "modelo": "ultimo-dia",
+     "mejora": 7.1,
+     "li95": 4.6,
+     "ls95": 10.1
+    },
+    {
+     "modelo": "estacional",
+     "mejora": 45.6,
+     "li95": 36.2,
+     "ls95": 53.8
+    },
+    {
+     "modelo": "ets",
+     "mejora": 14.1,
+     "li95": 10.7,
+     "ls95": 17.7
+    },
+    {
+     "modelo": "arima",
+     "mejora": 13.2,
+     "li95": 10.3,
+     "ls95": 16.3
+    },
+    {
+     "modelo": "promedio-4",
+     "mejora": 16.6,
+     "li95": 12.2,
+     "ls95": 21.1
+    },
+    {
+     "modelo": "sin-otros",
+     "mejora": 2.1,
+     "li95": 0.9,
+     "ls95": 3.3
+    }
+   ],
+   "emergencia": {
+    "desde": "2026-07-06",
+    "origenes": 22,
+    "mejora": 1.4,
+    "li95": -0.2,
+    "ls95": 3.8,
+    "cobertura80": 71.6
+   }
+  }
  }
 }

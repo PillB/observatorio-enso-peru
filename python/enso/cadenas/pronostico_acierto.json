@@ -116,5 +116,64 @@
     "cobertura80": 79.6
    }
   }
+ },
+ "precio-consumidor": {
+  "modelo": "junta+corrige",
+  "clase": "modelo",
+  "firma": null,
+  "desde": "2022-01-03",
+  "hasta": "2023-12-25",
+  "rangos": {
+   "juntos": {
+    "en50": 51.5,
+    "en80": 79.5,
+    "en90": 88.0
+   },
+   "cada": {
+    "papa": 85.9,
+    "cebolla": 71.2,
+    "limon": 76.3,
+    "tomate": 83.1,
+    "zanahoria": 81.1
+   },
+   "cumple": true
+  },
+  "acierto": {
+   "papa": {
+    "origenes": 104,
+    "mejora": -1.1,
+    "li95": -6.9,
+    "ls95": 4.3,
+    "cobertura80": 85.9
+   },
+   "cebolla": {
+    "origenes": 104,
+    "mejora": 5.3,
+    "li95": 0.2,
+    "ls95": 11.9,
+    "cobertura80": 71.2
+   },
+   "limon": {
+    "origenes": 104,
+    "mejora": 11.0,
+    "li95": 4.9,
+    "ls95": 18.0,
+    "cobertura80": 76.3
+   },
+   "tomate": {
+    "origenes": 104,
+    "mejora": 5.5,
+    "li95": 2.4,
+    "ls95": 9.4,
+    "cobertura80": 83.1
+   },
+   "zanahoria": {
+    "origenes": 104,
+    "mejora": 10.3,
+    "li95": 5.1,
+    "ls95": 16.0,
+    "cobertura80": 81.1
+   }
+  }
  }
 }

@@ -9,9 +9,13 @@ from datetime import date, timedelta
 import pytest
 
 np = pytest.importorskip("numpy")
+pytest.importorskip("statsforecast")
+
+from test_cadenas_pronostico_sello import _escribe  # noqa: E402
 
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_consumo as k  # noqa: E402
+from enso.cadenas import pronostico_cuestiones as cuestiones  # noqa: E402
 from enso.cadenas.pronostico_panel import DatosNoSirven, Tabla, Uso, semana_de  # noqa: E402
 
 INICIO, UN_DIA, LUNES = date(2018, 12, 31), timedelta(days=1), date(2022, 6, 6)
@@ -208,3 +212,20 @@ def test_la_corrida_entera_pone_nota_deja_constancia_y_dice_cuanto_sirve_la_cone
     assert {f["modelo"].removesuffix(banco.CORRIGE) for f in hechos} == {*pocos, "promedio-4", "brecha", "brecha" + k.SIN, "junta", "junta" + k.SIN}
     assert {f["origenes"] for f in hechos} == {"39"}, "los lunes de 2021 preparan el rango y no llevan nota"
     assert float(dice.split("sin él:\nbrecha")[1].split("%")[0]) > 5
+
+
+#: Lo que respondía el código que examinó la validación (1f349ca3) el 25 de diciembre de 2023 con precios inventados, para la primera y la última semana: p05, p10, p50, p90 y p95.
+FIRMADO = {"papa": [[2.5303, 2.5417, 2.5943, 2.653, 2.6686], [2.425, 2.4464, 2.5526, 2.6894, 2.7309]],
+           "limon": [[2.5981, 2.608, 2.6593, 2.7129, 2.727], [2.502, 2.5275, 2.6412, 2.773, 2.8141]]}
+
+
+def test_la_junta_firmada_sigue_siendo_la_que_se_firmo(tmp_path, monkeypatch):
+    """Si falla, cambió alguno de los cuatro modelos, un rasgo o una versión de LightGBM, y la firma del 1 de enero de 2027 ya no vale: hay que pedir otra. Copiar
+    aquí los números nuevos sin esa firma es publicar algo que nadie revisó."""
+    pytest.importorskip("lightgbm")
+    lunes = date(2023, 12, 25)
+    _escribe(tmp_path, lunes - UN_DIA)
+    monkeypatch.setattr(banco, "PREVIO", date(2023, 11, 27))
+    c = cuestiones.corridas(cuestiones.tabla(tmp_path, k.CONSUMO, Uso.ELEGIR), k.CONSUMO, lunes, ["junta+corrige"])
+    q = c.cuantiles[c.modelos.index("junta+corrige"), -1][:, [0, 3]][..., [list(c.pregunta.niveles).index(x) for x in (0.05, 0.1, 0.5, 0.9, 0.95)]]
+    assert q[[CINCO.index(a) for a in FIRMADO]].tolist() == [[pytest.approx(x, rel=5e-4) for x in semanas] for semanas in FIRMADO.values()]
