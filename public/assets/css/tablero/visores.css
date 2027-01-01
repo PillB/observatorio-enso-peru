@@ -4,7 +4,7 @@
 :root[data-theme='dark'] [data-subpestana=visores] { --papel: #101a24; --caja: #182530; --tinta: #eef3f8; --suave: #b6c3cf; --tenue: #93a3b3; --linea: #33444f; --malla: #22313d; --oro: #ffcb66; --oro-r: #e0a02c; --oro-c: #3a2f17; --agua: #6fe0da; --agua-r: #27a0a2; --agua-c: #123436; --rojo: #ff9a8f; --rojo-r: #dc5347; --rojo-c: #40211f; --rosa: #ff9fe0; --rosa-r: #cf52ab; --azul: #9cc8ff; --azul-r: #4f8fd6; --verde: #96dba0; --verde-r: #4a9c57; --verde-c: #193021; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) [data-subpestana=visores] { --papel: #101a24; --caja: #182530; --tinta: #eef3f8; --suave: #b6c3cf; --tenue: #93a3b3; --linea: #33444f; --malla: #22313d; --oro: #ffcb66; --oro-r: #e0a02c; --oro-c: #3a2f17; --agua: #6fe0da; --agua-r: #27a0a2; --agua-c: #123436; --rojo: #ff9a8f; --rojo-r: #dc5347; --rojo-c: #40211f; --rosa: #ff9fe0; --rosa-r: #cf52ab; --azul: #9cc8ff; --azul-r: #4f8fd6; --verde: #96dba0; --verde-r: #4a9c57; --verde-c: #193021; } }
 [data-subpestana=visores] .d-t { fill: var(--tinta); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif; }
-[data-subpestana=visores] .d-s { fill: var(--suave); } [data-subpestana=visores] .d-oro { fill: var(--oro); } [data-subpestana=visores] .d-agua { fill: var(--agua); } [data-subpestana=visores] .d-rojo { fill: var(--rojo); } [data-subpestana=visores] .d-rosa { fill: var(--rosa); } [data-subpestana=visores] .d-azul { fill: var(--azul); } [data-subpestana=visores] .d-verde { fill: var(--verde); } [data-subpestana=visores] .d-blanco { fill: #ffffff; }
+[data-subpestana=visores] .d-borde { fill: none; stroke: var(--caja); stroke-width: 5px; stroke-linejoin: round; } [data-subpestana=visores] .d-s { fill: var(--suave); } [data-subpestana=visores] .d-oro { fill: var(--oro); } [data-subpestana=visores] .d-agua { fill: var(--agua); } [data-subpestana=visores] .d-rojo { fill: var(--rojo); } [data-subpestana=visores] .d-rosa { fill: var(--rosa); } [data-subpestana=visores] .d-azul { fill: var(--azul); } [data-subpestana=visores] .d-verde { fill: var(--verde); } [data-subpestana=visores] .d-blanco { fill: #ffffff; }
 [data-subpestana=visores] .r-oro { fill: var(--oro-r); } [data-subpestana=visores] .r-agua { fill: var(--agua-r); } [data-subpestana=visores] .r-rojo { fill: var(--rojo-r); } [data-subpestana=visores] .r-rosa { fill: var(--rosa-r); } [data-subpestana=visores] .r-azul { fill: var(--azul-r); } [data-subpestana=visores] .r-verde { fill: var(--verde-r); } [data-subpestana=visores] .r-gris { fill: var(--linea); } [data-subpestana=visores] .r-caja { fill: var(--caja); } [data-subpestana=visores] .r-papel { fill: var(--papel); } [data-subpestana=visores] .r-tinta { fill: var(--tinta); }
 [data-subpestana=visores] .c-oro { fill: var(--oro-c); } [data-subpestana=visores] .c-agua { fill: var(--agua-c); } [data-subpestana=visores] .c-rojo { fill: var(--rojo-c); } [data-subpestana=visores] .c-verde { fill: var(--verde-c); }
 [data-subpestana=visores] .l { fill: none; stroke-linecap: round; stroke-linejoin: round; } [data-subpestana=visores] .l-tinta { stroke: var(--tinta); } [data-subpestana=visores] .l-linea { stroke: var(--linea); } [data-subpestana=visores] .l-malla { stroke: var(--malla); } [data-subpestana=visores] .l-tenue { stroke: var(--tenue); } [data-subpestana=visores] .l-oro { stroke: var(--oro-r); } [data-subpestana=visores] .l-agua { stroke: var(--agua-r); } [data-subpestana=visores] .l-rojo { stroke: var(--rojo-r); } [data-subpestana=visores] .l-rosa { stroke: var(--rosa-r); } [data-subpestana=visores] .l-azul { stroke: var(--azul-r); } [data-subpestana=visores] .l-verde { stroke: var(--verde-r); } [data-subpestana=visores] .l-papel { stroke: var(--papel); }
@@ -34,6 +34,7 @@
 [data-subpestana=visores] .vis-tira [aria-current] i { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
 [data-subpestana=visores] .vis-tira [aria-current] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 [data-subpestana=visores] .vis-salto { display: none; gap: 0.4rem; }
+[data-subpestana=visores] .vis-salto .vis-b { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; font-size: 1.2rem; }
 [data-subpestana=visores] .vis-salto select { flex: 1; min-width: 0; font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0 0.5rem; border: 1px solid var(--fg-3); border-radius: 8px; background: var(--bg-elev); color: var(--fg); }
 
 /* El visor: el dibujo a la izquierda y lo que dice a la derecha */
@@ -58,7 +59,7 @@
 [data-subpestana=visores] .vis-manos { display: grid; gap: 0.7rem; align-self: end; }
 [data-subpestana=visores] .vis-pasos { display: flex; gap: 0.35rem; }
 [data-subpestana=visores] .vis-pasos button { flex: 1; max-width: 4rem; font: inherit; font-weight: 700; min-height: 2.75rem; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-sunk); color: var(--fg-2); cursor: pointer; }
-[data-subpestana=visores] .vis-pasos button:hover { color: var(--fg); border-color: var(--fg-3); }
+[data-subpestana=visores] .vis-pasos button:not([aria-current]):hover { color: var(--fg); border-color: var(--fg-3); }
 [data-subpestana=visores] .vis-pasos [aria-current] { background: var(--fg); border-color: var(--fg); color: var(--bg-elev); }
 [data-subpestana=visores] .vis-fila { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 [data-subpestana=visores] .vis-llaves { padding-top: 0.6rem; border-top: 1px solid var(--line); }
@@ -91,7 +92,7 @@
   /* El dibujo entero se ve sin bajar, también en una laptop de 768 de alto. */
   [data-subpestana=visores] .vis-escena { max-width: calc((100dvh - 15rem) * 850 / 490); min-width: min(100%, 36rem); }
   [data-subpestana=visores].vis-presenta .vis-visor { grid-template-columns: minmax(0, 1fr) minmax(18rem, 27vw); min-height: 100%; }
-  [data-subpestana=visores].vis-presenta .vis-escena { max-width: calc((100dvh - 3rem) * 850 / 490); }
+  [data-subpestana=visores].vis-presenta .vis-escena { align-self: center; width: 100%; max-width: calc((100dvh - 3rem) * 850 / 490); }
   [data-subpestana=visores].vis-presenta .vis-dice h2 { font-size: clamp(1.75rem, 2.5vw, 3.1rem); }
   [data-subpestana=visores].vis-presenta .vis-bajada { font-size: clamp(1.05rem, 1.35vw, 1.7rem); }
 }

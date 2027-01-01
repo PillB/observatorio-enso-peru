@@ -41,11 +41,12 @@ export default {
   fuente: () => `MIDAGRI, SIEA: precio mayorista y toneladas de Lima, hasta el ${fecha(cuando(['precio', 'llegadas']))}. Promedio propio de semanas pasadas.`,
   hace({ W, H, tel, mini }) {
     let gira = 0; let mano = null; const n = XS.length; const r = ZS.length; const LX = 117 / n; const LY = 92 / r; const X0 = -58.5; const Y0 = -46; let esc = 0;
-    const proy = (m) => { const a = ((m.yaw + gira + (tel ? 6 : 0)) * Math.PI) / 180; const p = ((m.pitch + (tel ? 8 : 0)) * Math.PI) / 180; const k = mini ? Math.min(W / 185, H / 125) : tel ? W / 172 : Math.min(W / 190, H / 128); const ox = W * 0.53; const oy = H * (mini ? 0.72 : tel ? 0.68 : 0.66); return (x, y, z) => { const u = x * Math.cos(a) - y * Math.sin(a); const v = x * Math.sin(a) + y * Math.cos(a); return [ox + u * k, oy + v * Math.sin(p) * k - z * Math.cos(p) * k, v]; }; };
-    const sx = (i) => X0 + i * LX; const sy = (j) => Y0 + j * LY; const al = (i, j) => (M[j][i] ?? 0) * A;
+    const proy = (m) => { const a = ((m.yaw + gira + (tel ? 6 : 0)) * Math.PI) / 180; const p = ((m.pitch + (tel ? 12 : 0)) * Math.PI) / 180; const k = mini ? Math.min(W / 185, H / 125) : tel ? W / 172 : Math.min(W / 190, H / 128); const ox = W * (tel ? 0.515 : 0.53); const oy = H * (mini ? 0.72 : tel ? 0.64 : 0.66); return (x, y, z) => { const u = x * Math.cos(a) - y * Math.sin(a); const v = x * Math.sin(a) + y * Math.cos(a); return [ox + u * k, oy + v * Math.sin(p) * k - z * Math.cos(p) * k, v]; }; };
+    const ALTO = tel ? A * 1.75 : A; // en el teléfono la loma crece para arriba, que es donde hay lugar
+    const sx = (i) => X0 + i * LX; const sy = (j) => Y0 + j * LY; const al = (i, j) => (M[j][i] ?? 0) * ALTO;
     const x1 = X0 + n * LX;
     const y1 = Y0 + r * LY;
-    const hz = US * A;
+    const hz = US * ALTO;
     const L = tel ? 11.5 : 13;
     /** El centro de una columna, a la altura z. */
     const centro = (P, o, z) => P(sx(o.i) + LX / 2, sy(o.j) + LY / 2, z);
@@ -78,7 +79,7 @@ export default {
       g.fill();
     };
     const dibujaRejilla = (g, P) => {
-      for (let v = PASO; v <= TOPE; v += PASO) linea(g, P, [X0, Y0, v * A], [x1, Y0, v * A], 'rgba(142,162,181,0.28)');
+      for (let v = PASO; v <= TOPE; v += PASO) linea(g, P, [X0, Y0, v * ALTO], [x1, Y0, v * ALTO], 'rgba(142,162,181,0.28)');
     };
     const columna = (i, j, m, foco) => {
       const v = M[j][i];
@@ -90,7 +91,7 @@ export default {
         y0: sy(j) + 0.5,
         y1: sy(j) + LY - 0.5,
         z0: 0,
-        z1: Math.max(0.5, v * A * o),
+        z1: Math.max(0.5, v * ALTO * o),
         color: esta ? [255, 255, 255] : colorDe(v, m.plano),
         borde: esta ? '#ffffff' : null,
         grueso: 2,
@@ -128,7 +129,7 @@ export default {
     };
     const rotulosAltura = (g, P) => {
       for (let v = PASO; v <= TOPE; v += PASO) {
-        const q = P(X0, Y0, v * A);
+        const q = P(X0, Y0, v * ALTO);
         escribe(g, tel ? String(v) : `${v} de 100`, Math.max(q[0] - 6, tel ? 16 : 52), q[1] + 4, { tam: tel ? 10.5 : 12, peso: 500, color: N.suave, ancla: 'right' });
       }
     };
@@ -151,11 +152,11 @@ export default {
       rotuloEje(g, P, X0 - 3, Y0 + LY, tel ? 'barato' : 'barato para su año', 'right', '#f3f7fb', 4);
       rotuloEje(g, P, X0 - 3, y1 - LY, tel ? 'caro' : 'caro para su año', 'right', '#f3f7fb', 4);
     };
-    /** A qué altura va el rótulo de la columna señalada, cuya punta está en q. */
+    /** ALTO qué altura va el rótulo de la columna señalada, cuya punta está en q. */
     const sobreFoco = (q) => Math.max(q[1] - (tel ? 60 : 74), 46);
     const puntosAltos = (g, P) => {
       for (const h of ALTOS) {
-        const q = centro(P, h, h.v * A);
+        const q = centro(P, h, h.v * ALTO);
         g.fillStyle = N.oro;
         g.beginPath();
         g.arc(q[0], q[1] - 5, 4, 0, 7);
@@ -166,7 +167,7 @@ export default {
     const sitiosOcupados = (P, foco, usualEn) => {
       const pu = usualEn ? [usualEn] : [];
       if (!foco) return pu;
-      const q = centro(P, foco, M[foco.j][foco.i] * A);
+      const q = centro(P, foco, M[foco.j][foco.i] * ALTO);
       const y = sobreFoco(q);
       const x = entre(q[0], 90, W - 90);
       pu.push([x, y - 22], [x, y - 8], [x, y + 6]);
@@ -175,7 +176,7 @@ export default {
     /** Los nombres de los otros alimentos más arriba hoy: cada uno sube hasta encontrar lugar. */
     const rotulosAltos = (g, P, pu) => {
       for (const h of ALTOS) {
-        const q = centro(P, h, h.v * A);
+        const q = centro(P, h, h.v * ALTO);
         let y = q[1] - 20;
         while (pu.some((b) => Math.abs(b[1] - y) < 17 && Math.abs(b[0] - q[0]) < 125)) y -= 18;
         pu.push([q[0], y]);
@@ -208,7 +209,7 @@ export default {
     };
     const rotuloFoco = (g, P, m, foco) => {
       const v = M[foco.j][foco.i];
-      const q = centro(P, foco, v * A);
+      const q = centro(P, foco, v * ALTO);
       const lado = tel ? 122 : 130;
       const bx = entre(q[0], lado, W - lado);
       const by = sobreFoco(q);

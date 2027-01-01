@@ -23,7 +23,7 @@ function bajadaConSusLlaves(o) {
 /** La misma bajada con las llaves como están hoy. */
 function bajadaDeHoy() {
   const barato = D.alimento.g === 'f' ? 'barata' : 'barato';
-  const desde = abL || VEA ? '' : ` (la llave se abre desde ${u_.bajan} % menos)`;
+  const desde = abL ? '' : ` (la llave se abre desde ${u_.bajan} % menos)`;
   return `${abB ? 'Está' : 'No está'} ${barato} para su año y ${llegaT}${desde}. `
     + `De cada 100 semanas así, ${SAL} terminaron más de 10 % arriba, cuatro semanas después.${VEA || feriadoT()}`;
 }
@@ -34,7 +34,7 @@ function medidas({ W, H, tel, mini }) {
   const K = (tel ? 1.5 : 2.05) * (50 / MAX);
   const P = (u, v) => (tel ? [v, u] : [u * E, v * E]);
   const U = tel
-    ? { ent: 54, junta: 92, pist: 128, dobla: 168, boca: 236, cam: 268, sale: 318 }
+    ? { ent: 64, junta: 98, pist: 128, dobla: 168, boca: 236, cam: 268, sale: 318 }
     : { ent: 92, junta: 158, pist: 214, dobla: 268, boca: 392, cam: 440, sale: 560 };
   return {
     W, H, tel, mini, E, U, P,
@@ -322,7 +322,7 @@ const cifraTubo = (t, m) => (t.id === 'base' ? String(Math.round(m.base)) : sign
 /** El nombre de una entrada en el teléfono. `c`: su turno; los nombres se reparten en tres filas. */
 function rotuloEntradaTelefono(g, z, en, c) {
   const color = en[3] ? N.texto ?? '#f3f7fb' : N.suave;
-  escribe(g, parte2(en[0]), entre(z.ve(en), 34, z.W - 34), [14, 27, 40][c % 3], { tam: 10.5, peso: en[3] ? 700 : 500, ancla: 'center', color });
+  escribe(g, parte2(en[0]), entre(z.ve(en), 34, z.W - 34), [13, 25, 37][c % 3], { tam: 10.5, peso: en[3] ? 700 : 500, ancla: 'center', color });
 }
 /** Los nombres de un tubo y sus entradas en el teléfono. `cifra`: si ya toca decir cuánto empuja; `turno`: el de su primera entrada. */
 function rotulosTuboTelefono(g, z, m, t, cifra, turno) {

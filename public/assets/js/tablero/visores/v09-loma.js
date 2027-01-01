@@ -151,7 +151,8 @@ export default {
     };
     const rotuloTemperatura = (t, gx, apoyo, { x0, pad }) => {
       const lx = entre(gx, x0 + pad + 24, x0 + cw - pad - 24);
-      return tx(lx, apoyo - R - R - (tel ? 6 : 9), `${coma(t, 1)} °C`, { s: tel ? 13 : 16, p: 800, a: 'middle' });
+      const pon = (c) => tx(lx, apoyo - R - R - (tel ? 6 : 9), `${coma(t, 1)} °C`, { s: tel ? 13 : 16, p: 800, a: 'middle', c });
+      return pon('d-borde') + pon(''); // con borde del color del papel: a veces cae sobre la curva
     };
     /** Los límites publicados, en el suelo. El que falta no se marca. */
     const marcasLimite = (c, { X, base }) => c.lim.map((q, k) => {

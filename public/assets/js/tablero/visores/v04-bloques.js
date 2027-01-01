@@ -100,7 +100,7 @@ function conRotulo({ m, tel, mira, foco }) {
 /** Caja del rótulo de una ciudad, encima de la punta de su torre (q). */
 function cajaRotulo({ cam, m, T }, c) {
   const q = cam.punto(c.p.x + G / 2, c.p.y + G / 2, c.p.z + Math.abs(c.s) * ALZA * m.sube);
-  const w = Math.max(c.n.length, 6) * T * 0.58 + 4;
+  const w = Math.max(c.n.length, 6) * T * 0.7 + 4; // ancho de la letra más ancha que usan los equipos
   return { x: q[0] - w / 2, y: q[1] - 40, w, h: 31, q, c };
 }
 /** Nombre y cambio de una ciudad. Si el rótulo quedó lejos de su torre, una línea los une. */

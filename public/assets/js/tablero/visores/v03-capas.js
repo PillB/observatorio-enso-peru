@@ -1,7 +1,7 @@
 // 3. Las capas del Perú: varios mapas del mismo país, uno encima de otro, y un alfiler que los atraviesa en un lugar.
 import { CAPAS, CIUDADES, D, GEO, LIMA, RELIEVE, RIOS, S, de, estado, fecha, hay, la, letras, Letras, lista, mesL, nivelDe, Nom, tramo, valor } from './datos.js';
 import { terreno } from './relieve.js';
-import { LETRA, N, coma, entre, escribe, fondoNoche, mezcla, miles, signo } from './base.js';
+import { N, coma, entre, escribe, fondoNoche, mezcla, miles, signo } from './base.js';
 
 const rampa = (t, c) => { const u = entre(t, 0, 1) * (c.length - 1); const i = Math.min(c.length - 2, Math.floor(u)); return [0, 1, 2].map((k) => mezcla(c[i][k], c[i + 1][k], u - i)); };
 const GRIS = [44, 62, 80]; const maxi = (o, m) => Math.max(m, ...Object.values(o ?? {}).map(Math.abs)); const X_ = (id, u) => CAPAS[id]?.[u];
@@ -253,13 +253,10 @@ function renglones(texto) {
   }
   return filas;
 }
-/** El rótulo de una capa en pantalla grande: su nombre y, debajo, cómo se lee o lo que vale donde está el alfiler. */
+/** El rótulo de una capa en pantalla grande: su nombre y, debajo, cómo se lee o lo que vale donde está el alfiler. La marca va encima: al lado no siempre cabe. */
 function rotuloAncho(g, capa, x, y, leido) {
   escribe(g, capa.n, x, y - 4, { tam: 15, peso: 700 });
-  if (capa.marca === 'probar') {
-    g.font = `700 15px ${LETRA}`;
-    escribe(g, 'efecto supuesto', x + g.measureText(capa.n).width + 10, y - 4, { tam: 12, peso: 600, color: N.rosa });
-  }
+  if (capa.marca === 'probar') escribe(g, 'efecto supuesto', x, y - 20, { tam: 12, peso: 600, color: N.rosa });
   if (leido !== null) escribe(g, leido, x, y + 15, { tam: 14, peso: 700, color: N.oro });
   else renglones(capa.q).forEach((s, r) => escribe(g, s.trim(), x, y + 13 + r * 15, { tam: 12, peso: 500, color: N.suave }));
 }

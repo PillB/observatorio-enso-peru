@@ -28,6 +28,27 @@ PINTADO = """() => { const c = document.querySelector('.vis-lienzo canvas'); if 
   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
   for (let i = 0; i < d.length; i += 4 * 97) n += Number(Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 24);
   return n; }"""
+#: Guarda lo que cada lienzo escribió en su último cuadro: ``setTransform`` abre el cuadro y ``fillText`` escribe.
+APUNTA = """(() => { const P = CanvasRenderingContext2D.prototype, abre = P.setTransform, pone = P.fillText;
+  P.setTransform = function (...a) { if (a[1] === 0 && a[2] === 0) this.canvas.rotulos = []; return abre.apply(this, a); };
+  P.fillText = function (t, x, y, ...z) { const m = this.getTransform(), b = this.measureText(t);
+    if (this.globalAlpha > 0.3 && Math.abs(m.b) < 0.01 && t.trim()) this.canvas.rotulos?.push({ t, x0: m.a * (x - b.actualBoundingBoxLeft) + m.e,
+      x1: m.a * (x + b.actualBoundingBoxRight) + m.e, y0: m.d * (y - b.actualBoundingBoxAscent) + m.f, y1: m.d * (y + b.actualBoundingBoxDescent) + m.f });
+    return pone.call(this, t, x, y, ...z); }; })()"""
+#: Los rótulos que se salen del dibujo y los que se pisan. Las medidas quedan en píxeles del teléfono o de la laptop.
+MAL_PUESTOS = """() => { const n = document.querySelector('.vis-lienzo').firstElementChild, c = n.getBoundingClientRect(), k = c.width / n.width;
+  const L = n.rotulos ? n.rotulos.map((r) => ({ t: r.t, x0: r.x0 * k, x1: r.x1 * k, y0: r.y0 * k, y1: r.y1 * k }))
+    : [...n.querySelectorAll('text:not(.d-borde)')].filter((x) => Number(x.getAttribute('opacity') ?? 1) > 0.3)
+      .map((x) => { const q = x.getBoundingClientRect(), a = q.height * 0.2; return { t: x.textContent, x0: q.left - c.left, x1: q.right - c.left, y0: q.top - c.top + a, y1: q.bottom - c.top - a }; });
+  const sale = L.filter((r) => r.x0 < 0 || r.x1 > c.width || r.y0 < 0 || r.y1 > c.height).map((r) => `«${r.t}» se sale`), pisa = [];
+  L.forEach((p, i) => L.slice(i + 1).forEach((q) => { if (Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0) > 0 && Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0) > 1)
+    pisa.push(`«${p.t}» pisa a «${q.t}»`); }));
+  return { cuantos: L.length, mal: [...sale, ...pisa] }; }"""
+#: Cuánto se distingue el número del botón elegido de su fondo (de 1 a 21), con el ratón todavía encima.
+SE_LEE = """() => { const b = document.querySelector('.vis-pasos [aria-current]'), e = getComputedStyle(b);
+  const luz = (c) => { const [r, g, a] = c.match(/[\\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * a; };
+  const [x, y] = [luz(e.color), luz(e.backgroundColor)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }"""
 
 
 @pytest.mark.parametrize("cual", ["tablero-visores", "tablero-visores-tarde"])
@@ -98,9 +119,10 @@ def _dibujado(page):
     pytest.fail(f"el dibujo no se pintó: {puntos} puntos")
 
 
-def _guarda(page, nombre):
+def _guarda(que, nombre):
+    """``que``: la pantalla o una parte de ella. En el teléfono, el visor entero: su dibujo queda más abajo que la pantalla."""
     FOTOS.mkdir(parents=True, exist_ok=True)
-    page.screenshot(path=str(FOTOS / f"{nombre}.png"))
+    que.screenshot(path=str(FOTOS / f"{nombre}.png"))
 
 
 @pytest.mark.browser
@@ -132,6 +154,7 @@ def _recorre(page, id_) -> set[str]:
         titulos.add(page.locator(f"{CAJA} .vis-dice h2").inner_text())
         assert page.evaluate("location.hash") == f"{RUTA}/{id_}" + (f"/{n + 1}" if n else "")
         assert page.evaluate("document.activeElement.dataset.paso") == str(n), "el foco sigue en la escena elegida"
+        assert page.evaluate(SE_LEE) >= 4.5, f"{id_}: no se lee el número {n + 1} con el ratón encima"
     return titulos
 
 
@@ -145,10 +168,32 @@ def test_los_diez_se_dibujan_y_cada_escena_cambia_lo_que_dice(pagina, ancho, alt
         titulos |= _recorre(page, id_)
         _dibujado(page)
         page.wait_for_timeout(1500)
-        _guarda(page, f"{donde}-{k:02d}-{id_}")
+        _guarda(page if ancho > 900 else page.locator(f"{CAJA} .vis-visor"), f"{donde}-{k:02d}-{id_}")
         assert page.evaluate("document.documentElement.scrollWidth") <= ancho, id_
     assert len(titulos) >= 40, "cada escena dice lo suyo"
     assert _propias(fallas) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
+def test_ningun_rotulo_se_corta_ni_pisa_a_otro(pagina, ancho, alto):
+    page, _ = pagina(ancho=ancho, alto=alto)
+    page.add_init_script(APUNTA)
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    _dibujado(page)
+    malo, leidos = {}, 0
+    for id_ in DIEZ:
+        _elige(page, id_, ancho)
+        pasos = page.locator(f"{CAJA} .vis-pasos button")
+        for n in range(pasos.count()):
+            pasos.nth(n).click()
+            page.wait_for_timeout(120)
+            visto = page.evaluate(MAL_PUESTOS)
+            leidos += visto["cuantos"]
+            if visto["mal"]:
+                malo[f"{id_}, escena {n + 1}"] = visto["mal"]
+    assert malo == {} and leidos > 300, leidos
 
 
 @pytest.mark.browser
@@ -270,5 +315,7 @@ def test_se_lee_en_claro_y_en_oscuro_en_los_diez(pagina, tema, ancho):
         page.locator(f"{CAJA} .vis-datos").evaluate("(d) => { d.open = true; }")
         if m := page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]):
             malo[id_] = m
+    if ancho > 900:
+        expect(page.locator(f"{CAJA} .vis-tira canvas, {CAJA} .vis-tira svg")).to_have_count(10)
     _guarda(page, f"{'laptop' if ancho > 900 else 'celular'}-{tema}")
     assert malo == {}

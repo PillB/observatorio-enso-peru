@@ -1,6 +1,6 @@
 // 10. La bifurcación: el precio ya se movió; desde hoy el camino se abre, y cada hilo es lo que pasó de verdad otra vez que hubo un cambio parecido.
 import { ABIERTA, TRES, cien, Letras, D, HIS, abiertaT, sinAnio, La, nom, PRE, S, cuando, cambio, de, fecha, mesL, soles, va } from './datos.js';
-import { N, entre, escribe, fondoNoche, mezcla, signo } from './base.js';
+import { LETRA, N, entre, escribe, fondoNoche, mezcla, signo } from './base.js';
 
 const Q = HIS.parecidas ? { ...HIS.parecidas, ...cien(HIS.parecidas) } : null; const serie = (S.precio?.v ?? []).filter((x) => x !== null).slice(-9); const HOY = PRE.ahora ?? serie.at(-1); const PAS = serie.map((v) => (v / HOY - 1) * 100); if (PAS.length) PAS[PAS.length - 1] = 0;
 const T = 10; const grupo = (v) => (v < -T ? 0 : v > T ? 2 : 1); const LIN = (Q?.lineas ?? []).map((l) => ({ ...l, k: grupo(l.v.at(-1)) })).sort((a, b) => a.v.at(-1) - b.v.at(-1));
@@ -198,10 +198,12 @@ export default {
     };
     /** Qué hacer de un lado de las líneas, y cuántas de las otras veces siguieron así. */
     const cajaDecide = (g, xm, yc, c, titulo, plan, [veces, siguen], como) => {
-      const xt = xm + (tel ? -16 : 16);
+      const tam = tel ? 15.5 : 25;
+      g.font = `800 ${tam}px ${LETRA}`;
+      const xt = Math.min(xm + (tel ? -16 : 16), ejes.r - 6 - g.measureText(May(plan)).width);
       const yy = yc - (tel ? 14 : 12);
       escribe(g, titulo, xt, yy, { tam: tel ? 13 : 17, peso: 700, color: c });
-      escribe(g, May(plan), xt, yy + (tel ? 20 : 28), { tam: tel ? 15.5 : 25, peso: 800 });
+      escribe(g, May(plan), xt, yy + (tel ? 20 : 28), { tam, peso: 800 });
       if (!(veces >= 8)) return;
       const cuenta = parteEn(`otras veces, ${siguen} de ${veces} ${como}`);
       cuenta.forEach((s, i) => escribe(g, s, xt, yy + (tel ? 37 : 50) + i * 15, { tam: G, peso: 600, color: N.suave }));
@@ -395,7 +397,7 @@ export default {
     const rotulosTiempo = (g, hilos) => {
       const yb = H - m0.b + (tel ? 20 : 24);
       escribe(g, tel ? 'hace 8 sem.' : 'hace 8 semanas', xp(0) - 4, yb, { tam: G, peso: 600, color: N.suave });
-      if (hilos < 0.5) escribe(g, AL_, xHoy + (tel ? 12 : 0), yb, { tam: G, peso: 700, ancla: 'center' });
+      if (hilos < 0.5) escribe(g, AL_, xHoy + (tel ? 18 : 0), yb, { tam: G, peso: 700, ancla: 'center' });
       if (hilos > 0.5) rotulosHilos(g, yb);
     };
     /** De cada 100, cuántas terminaron en cada grupo, al lado de sus puntos. */

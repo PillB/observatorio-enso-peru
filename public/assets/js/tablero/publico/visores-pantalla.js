@@ -22,7 +22,7 @@ export function lugar(resto, visores = VISORES) {
 
 const marco = () => html`<p class="vis-al"><span></span><span data-desde="2"></span></p><p class="vis-ojo" data-desde="1" hidden></p>
   <div class="vis-tira" role="group" aria-label="Elija uno de los diez visores">${VISORES.map((v) => html`<button type="button" data-visor="${v.id}"><i></i><span>${titulo(v)}</span></button>`)}</div>
-  <div class="vis-salto"><button type="button" class="vis-b" data-salta="-1">Anterior</button><select aria-label="Elija un visor">${VISORES.map((v) => html`<option value="${v.id}">${titulo(v)}</option>`)}</select><button type="button" class="vis-b" data-salta="1">Siguiente</button></div>
+  <div class="vis-salto"><button type="button" class="vis-b" data-salta="-1" aria-label="Visor anterior"><span aria-hidden="true">←</span></button><select aria-label="Elija un visor">${VISORES.map((v) => html`<option value="${v.id}">${titulo(v)}</option>`)}</select><button type="button" class="vis-b" data-salta="1" aria-label="Visor siguiente"><span aria-hidden="true">→</span></button></div>
   <section class="vis-visor" aria-labelledby="vis-nombre">
     <div class="vis-escena"><div class="vis-lienzo"></div></div>
     <div class="vis-dice"><p class="vis-quien"><strong id="vis-nombre"></strong> <span class="vis-marca"></span></p><div aria-live="polite"><h2></h2><p class="vis-bajada" data-desde="2"></p></div><p class="vis-rev" data-desde="1" hidden></p><p class="vis-tarde" data-desde="1" hidden></p></div>

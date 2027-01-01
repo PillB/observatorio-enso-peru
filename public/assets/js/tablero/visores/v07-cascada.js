@@ -29,7 +29,9 @@ const tamanos = (tel, chico) => {
   if (tel) return { cifra: 12.5, nombre: 10.5, baja: 15, renglon: 12.5, ancho };
   return { cifra: chico ? 14 : 18, nombre: chico ? 12 : 13.5, baja: 20, renglon: 16, ancho };
 };
-const abreviado = (v) => (Math.abs(v) >= 950 ? `${coma(Math.abs(v) / 1000, 1)} mil` : miles(Math.abs(v)));
+/** Con poco lugar las toneladas van en miles y lo dice el título de arriba: así las cifras de dos barras vecinas no se tocan. */
+const EN_MILES = Math.max(A, Z) >= 950;
+const abreviado = (v) => (EN_MILES ? coma(Math.abs(v) / 1000, 1) : miles(Math.abs(v)));
 /** Cómo se escribe cada barra: las de los lados, la cantidad; los escalones, con su signo. */
 const poneToneladas = (v, k, chico) => {
   if (k === 'base') return chico ? abreviado(v) : `${miles(v)} t`;
@@ -37,8 +39,9 @@ const poneToneladas = (v, k, chico) => {
 };
 const ponePrecio = (v, k) => (k === 'base' ? soles(v) : `${v >= 0 ? '+' : '−'}${coma(Math.abs(v), 2)}`);
 const selloToneladas = (dos, chico) => {
-  if (dos > 0.3) return `Toneladas: ${tramo(RIOS.de, RIOS.a)}, contra hace un año`;
-  if (chico) return 'Toneladas en 28 días';
+  const unidad = EN_MILES ? 'Miles de toneladas' : 'Toneladas';
+  if (dos > 0.3) return `${unidad}, ${tramo(RIOS.de, RIOS.a)}`;
+  if (chico) return `${unidad} en 28 días`;
   return `Toneladas ${de.replace(/^de la /, 'de ').replace(/^del /, 'de ')} que entraron a Lima en 28 días`;
 };
 export default {
@@ -56,13 +59,13 @@ export default {
   fuente: () => `MIDAGRI, SIEA. Toneladas: ${tramo(RIOS.de, RIOS.a)} contra ${tramo(RIOS.ade, RIOS.aa)}.${conP ? ` Precio: semana completa que termina el ${tramo(D.periodo.precio[1], D.periodo.precio[2]).split(' al ')[1]}, contra ocho semanas antes.` : ''}`,
   hace({ W, H, tel, mini }) {
     /** Una cascada: base, escalones y base. Colores por tonelada (rojo falta, verde llega) o por precio (dorado sube, celeste baja). */
-    const cascada = (Q, { x0, w, yA, h, tope, paso, fin, chico, col, pone, sello }) => {
+    const cascada = (Q, { x0, w, yA, h, tope, paso, fin, chico, col, pone, sello, ancho = null }) => {
       const { mt, mb } = margenes({ tel, mini });
       const pp = w / Q.length;
       const bw = pp * (tel ? 0.8 : 0.72);
       const Y = (v) => yA + h - mb - (v / tope) * (h - mb - mt);
       const fx = (j) => x0 + j * pp + (pp - bw) / 2;
-      const letra = tamanos(tel, chico);
+      const letra = { ...tamanos(tel, chico), ...(ancho && { ancho }) };
       let c = Q[0][1];
       /** Cuánto se ve ya de una barra, de 0 a 1: la primera siempre, los escalones por turno y la última al final. */
       const avance = (k, j) => {
@@ -109,7 +112,7 @@ export default {
     });
     const toneladas = (m, { dos, ml, hA, wA, chico }) => cascada(T, {
       x0: ml, w: wA - 2 * ml, yA: 0, h: hA, tope: TOPE, paso: m.paso, fin: m.fin, chico,
-      col: { base: 'r-azul', baja: 'r-rojo', sube: 'r-verde' }, pone: poneToneladas, sello: selloToneladas(dos, chico),
+      col: { base: 'r-azul', baja: 'r-rojo', sube: 'r-verde' }, pone: poneToneladas, sello: selloToneladas(dos, chico), ancho: chico ? 8 : null,
     });
     /** La diferencia entera, en punteado, de la primera barra a la última. */
     const diferencia = (a) => {
