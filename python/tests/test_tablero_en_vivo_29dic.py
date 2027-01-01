@@ -31,7 +31,7 @@ def test_la_ventana_de_un_numero_con_aviso_oficial_dice_de_quien_es_el_color(abr
         color, ventana = tarjeta.locator(".tb-lz").text_content().split(",")[0].strip().lower(), _ventana(page, tarjeta)
         vistos.add(tarjeta.locator(".tb-num").get_attribute("data-kpi"))
         assert all(x in ventana for x in ("Aviso oficial", f": {color}", "Quién lo dice", "SENAMHI"))
-        assert "no tiene un corte" not in ventana
+        assert "no tiene un nivel de alerta" not in ventana
     assert {"lluvia", "rios"} <= vistos
 
 
@@ -39,7 +39,7 @@ def test_un_numero_sin_color_de_nadie_sigue_diciendo_que_no_tiene_corte(abre, di
     page, _ = abre(_con_rojos_adentro(dia_con_modelos))
     tarjeta = page.locator(".tb-kpi:has([data-kpi='victimas-huaicos'])")
     assert tarjeta.locator(".tb-lz .tb-luz").count() == 0
-    assert "El equipo no tiene un corte" in _ventana(page, tarjeta)
+    assert "no tiene un nivel de alerta" in _ventana(page, tarjeta)
 
 
 def test_la_explicacion_de_un_numero_no_tapa_las_listas_de_los_demas(abre):  # noqa: F811

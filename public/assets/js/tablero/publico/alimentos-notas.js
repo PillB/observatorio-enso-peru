@@ -2,7 +2,7 @@
 // El sustento va al final. Sale en el globo del Tablero (explica.js), como la de cada número de «Cómo amaneció». Solo textos, sin HTML.
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
-import { fechaConAno } from '../tiempo.js';
+import { fechaConAno, fechaCorta } from '../tiempo.js';
 import { clave, conjuntoDe, CRITICO, deCuanto, DICHO, lista, nivelConjunto, NOMBRE_COSTO, pct, primeros, soles, VIGILA } from './alimentos-modelo.js';
 import { dice, esDelMes } from './alimentos-periodos.js';
 
@@ -32,13 +32,13 @@ function costo(doc) {
     ['Qué alimentos incluye', `Los de consumo habitual en ${DEP_NAMES[codigo]}, con sus kilos por persona al mes: ${lista(kilos.map(([n, k]) => `${n.toLowerCase()} ${fmtNumber(k / 12, 1)}`))}.`],
     ['Por qué importa', 'Las familias dejan de comprar poco de estos alimentos aunque suban, así que gastan más. Referencia: en Lima, si la papa sube 10 %, su consumo baja cerca de 2 % (Ministerio de Agricultura, Nota Técnica 2 de 2018).'],
     ['Qué hacer según el nivel', `Crítico, ${CRITICO} % o más en un mes: revisar qué alimento explica el alza y su abastecimiento. En vigilancia, de ${VIGILA} a ${CRITICO} %: seguir la evolución. El Programa Mundial de Alimentos llama «alta» a un alza de 10 % en una canasta; el corte de ${VIGILA} % es del equipo.`],
-    ['Con qué cuidado usarlo', 'Sirve para comparar departamentos. No indica cuánto dinero necesita una familia: faltan el pan, sin precio publicado, y las comidas fuera del hogar. No es la canasta básica del INEI.'],
+    ['Para qué sirve', 'Para comparar departamentos. No es la canasta básica del INEI.'],
     ['Sustento', `Alimentos y kilos: INEI, Enaho 2025. Precios: mercados minoristas, SIEA y SISAP (MIDAGRI), al ${hasta(doc, 'precio')}, ${dice(doc).frente}.`]] };
 }
 function vieneDe({ origen = [] }) {
   const menos = origen.filter(([, t]) => t < 0), mas = origen.filter(([, t]) => t > 0);
   const sube = mas.length ? ` En cambio, llegó más desde ${lista(mas.map(([c, , v]) => `${DEP_NAMES[c]} (${pct(v)})`))}.` : '';
-  return si(menos.length, 'De dónde llegó menos', () => `${lista(menos.map(([c, t, v]) => `${DEP_NAMES[c]}, ${toneladas(t)} (${pct(v)})`))}.${sube} Conviene verificar primero la cosecha y las vías donde cayó.`);
+  return si(menos.length, 'De dónde llegó menos', () => `${lista(menos.map(([c, t, v]) => `${DEP_NAMES[c]}, ${toneladas(t)} (${pct(v)})`))}.${sube}`);
 }
 function riesgo(doc) {
   const [x] = doc.riesgo.alimentos;
@@ -49,7 +49,6 @@ function riesgo(doc) {
     ...vieneDe(x),
     ['Por qué importa', `${x.hogares ? `Lo consume el ${Math.round(x.hogares)} % de los hogares del Perú` : 'Es de consumo habitual en la mayoría de los departamentos'}: un problema de oferta alcanzaría a la mayoría, no a una sola zona.`],
     ['Por qué aparece', `Es de consumo habitual, su precio sube 10 % o más ${dice(doc).enEl} y su ingreso a Lima cae 5 % o más. ${PROPIO}`],
-    ['Con qué cuidado usarlo', 'El ingreso se mide solo en Lima: el producto pudo venderse en otra ciudad.'],
     ['Sustento', `Consumo: INEI, Enaho 2025. Precio: mercados minoristas, al ${hasta(doc, 'precio')}. Ingreso: mercados mayoristas de Lima, al ${hasta(doc, 'lima')}, ${esDelMes(doc) ? 'frente a los mismos días de noviembre' : dice(doc).frente}. MIDAGRI.`]] };
 }
 /** Las otras ciudades del departamento: el mapa muestra la que queda en la mitad y no la del titular. */
@@ -63,7 +62,7 @@ const alza = (doc, c) => ({ titulo: `${c.alimento} en ${c.ciudad || DEP_NAMES[c.
   ['Cómo leerlo', `Cada kilo cuesta ${soles(c.a - c.de)} más ${dice(doc).que}. El precio al por mayor subió ${sinSigno(c.mayorista)}: el alza viene desde el mercado mayorista, no solo del puesto de venta.`],
   ...otras(doc, c), ...hogar(doc, c.departamento),
   ['Por qué aparece', `Es una de las dos mayores alzas ${esDelMes(doc) ? 'del mes' : dice(doc).enEl} entre las ciudades con datos, confirmada en el mercado mayorista. ${PROPIO}`],
-  ...si(Math.min(...c.registros) < POCOS, 'Con qué cuidado usarlo', () => 'Se basa en pocos registros de precio: conviene confirmarlo en el mercado.'),
+  ...si(Math.min(...c.registros) < POCOS, 'Registros', () => 'Pocos registros de precio.'),
   ['Sustento', `${cuantos(doc, c, 'registros')}, al ${hasta(doc, 'precio')}, preliminar. Mercados minoristas, SIEA (MIDAGRI).`]] });
 const carne = (doc, c) => (esDelMes(doc) ? carneDelMes(doc, c) : { ...alza(doc, { ...c, mayorista: null }), lineas: [
   ['Cómo leerlo', `Cada kilo cuesta ${soles(c.a - c.de)} más ${dice(doc).que}.`],
@@ -75,25 +74,23 @@ const mayor = (doc, c) => ({ titulo: `${c.alimento} al por mayor en Lima`, linea
   ['Cómo leerlo', `En los mercados mayoristas de Lima, cada kilo cuesta ${soles(c.a - c.de)} más ${dice(doc).que}.`],
   ['Por qué importa', 'Lima se informa casi a diario y las demás ciudades, tres veces por semana: un salto aparece aquí primero. Si sigue, suele llegar después al puesto de venta.'],
   ['Por qué aparece', `Es la mayor alza al por mayor ${dice(doc).enEl} entre los alimentos de la página. ${PROPIO}`],
-  ['Con qué cuidado usarlo', 'Un salto de un día puede deshacerse al siguiente. Es el precio al por mayor, no lo que paga una familia.'],
+  ['Qué precio es', 'El precio al por mayor, no lo que paga una familia.'],
   ['Sustento', `Promedio de las mismas variedades en las dos fechas. Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${fechaConAno(doc.mayorHasta, Date.parse(doc.extraido))}.`]] });
 const carneDelMes = (doc, c) => ({ titulo: `${c.alimento} en ${DEP_NAMES[c.departamento]}`, lineas: [
   ['Cómo leerlo', `En promedio, el kilo costó ${sinSigno(c.cambio)} más en diciembre que entre el 18 y el 30 de noviembre. Ese es el dato para comparar. El último día con precio costaba ${soles(c.hasta[1])}.`],
   ...si(c.otros.length, 'En otros departamentos', () => `También sube 20 % o más en ${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${pct(o.cambio)})`))}: no es un problema solo local.`),
   ...hogar(doc, c.departamento),
   ['Por qué aparece', `Es la mayor alza del mes entre pollo, res, cerdo y oveja, y pasa de 20 %. ${PROPIO}`],
-  ['Con qué cuidado usarlo', 'Los datos empiezan el 18 de noviembre: no permiten comparar con el año anterior.'],
+  ['Desde cuándo', 'Los datos empiezan el 18 de noviembre.'],
   ['Sustento', `${c.registros[0]} días de precio en noviembre y ${c.registros[1]} en diciembre. Mercados minoristas, SISAP (MIDAGRI).`]] });
 const lima = (doc, c) => (esDelMes(doc) ? limaDelMes(doc, c) : { titulo: `${c.alimento}: ingreso a Lima`, lineas: [
   ['Cómo leerlo', `En siete días llegó a Lima ${sinSigno(c.cambio)} menos que en los mismos días del año anterior. ${dice(doc).frente[0].toUpperCase()}${dice(doc).frente.slice(1)}, varió ${pct(c.mes)}.`],
   ['Por qué aparece', `Es la mayor caída anual entre los alimentos que más llegan a Lima, de 350 toneladas al día o más. ${PROPIO}`],
-  ['Con qué cuidado usarlo', 'No demuestra escasez: el producto pudo venderse en otra ciudad. Una semana con feriado también trae menos.'],
   ['Sustento', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}.`]] });
 const limaDelMes = (doc, c) => ({ titulo: `${c.alimento}: ingreso a Lima`, lineas: [
   ['Cómo leerlo', `A Lima llegó ${sinSigno(c.cambio)} menos que hace un año. Frente a noviembre, el ingreso varió ${pct(c.mes)}; el precio al consumidor, ${pct(c.precio)} en un año. Conviene vigilar los dos datos.`],
-  ...si(c.otros.length, 'De dónde falta', () => `${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${deCuanto(o)})`))}. Son los primeros lugares donde verificar cosecha, vías y otros destinos de venta.`),
+  ...si(c.otros.length, 'De dónde falta', () => `${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${deCuanto(o)})`))}.`),
   ['Por qué aparece', `Es la mayor caída anual entre los alimentos que más llegan a Lima, de 10 000 toneladas o más. ${PROPIO}`],
-  ['Con qué cuidado usarlo', 'No demuestra escasez: el producto pudo venderse en otra ciudad o directamente a supermercados y molinos.'],
   ['Sustento', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}, frente a los mismos días del año anterior.`]] });
 
 const FIJAS = { conjunto: costo, riesgo }, DE_CRITICA = { precio: alza, carne, mayor, envio: lima };
@@ -109,7 +106,8 @@ function dePrecio(doc, x) {
 }
 const deLima = (doc, x) => ({ titulo: `${x.n}: cuánto llega a Lima`, lineas: x.lima ? [
   ['Cambio', `${pct(x.lima.mes)}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).frente}. Llegaron ${fmtNumber(x.lima.toneladas)}\u00a0t.`], ...si(x.lima.anual !== null, 'En un año', () => `${pct(x.lima.anual)}, frente a los mismos días.`),
-  ['Con qué cuidado usarlo', 'Llegar menos a Lima no prueba que falte: puede venderse en otro lugar. Un domingo o un feriado llega menos de todo.'], ['Fuente', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}`]] : [['Sin dato', 'La fuente no publica cuánto llega de este alimento.']] });
+  ...si(x.lima.hasta, 'Hasta qué día', () => `${fechaCorta(x.lima.hasta)}, el último reporte de su mercado.`),
+  ['Cómo leerlo', 'Un domingo o un feriado llega menos de todo.'], ['Fuente', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}`]] : [['Sin dato', 'La fuente no publica cuánto llega de este alimento.']] });
 const deMayor = (doc, x) => ({ titulo: `${x.n}: al por mayor en Lima`, lineas: x.mayor ? [
   ['Precio', `${soles(x.mayor.precio)} por kilo.`], ['Cambio', `${pct(x.mayor.cambio, 1)} ${esDelMes(doc) ? 'en cuatro semanas' : dice(doc).enEl}.`], ...si(Number.isFinite(x.mayor.anual), 'En un año', () => `${pct(x.mayor.anual)}.`),
   ['Para qué sirve', 'Llega casi todos los días y se mueve antes que el precio del puesto de venta.'], ['Fuente', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${fechaConAno(doc.mayorHasta, Date.parse(doc.extraido))}`]] : [['Sin dato', 'La fuente no trae su precio al por mayor en Lima en los dos tramos.']] });

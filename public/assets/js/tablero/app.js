@@ -4,7 +4,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
-import { internoQueCuenta } from './afuera.js';
+import { internoQueCuenta, sinInventado } from './afuera.js';
 import { anotadosDe, esAnotado, seccionAnotados } from './anotados.js';
 import { deAyer } from './ayer.js';
 import { cinta } from './cinta.js';
@@ -15,6 +15,7 @@ import { geografia } from './cortes-geo.js';
 import { declaracionesDe } from './declaraciones.js';
 import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { conDirectos, tablaDirectos } from './directos.js';
 import { dondeDe } from './donde.js';
 import { efectos } from './efectos-vista.js';
 import { conPlazo, Tarda } from './espera.js';
@@ -63,7 +64,7 @@ import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { detalleTipos } from './a-hoy.js';
-import { detalleUmbrales, traeSustento } from './umbrales-vista.js';
+import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
@@ -154,10 +155,10 @@ const esDemo = ({ externo, interno, prospectiva }) => Object.fromEntries(Object.
 const losTemas = (docs, filas) => conLoUltimo(cincoTemas(filas), () => cincoTemas(afuera(docs, Date.parse(docs.externo?.generadoEn) || ahora())));
 
 function calcula(e) {
-  const t = ahora(), { docs } = e;
+  const t = ahora(), docs = sinInventado(e.docs);
   const contraste = contrastar(docs, t, { estaciones: estaciones || {} });
   const tablaSedes = agencias(docs, t, estaciones || {});
-  const filas = afuera(docs, t), bloques = susBloques(conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc()), e.acceso);
+  const filas = afuera(docs, t), bloques = susBloques(conDirectos(conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc()), docs.indicadores), e.acceso);
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   const temas = conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), delMapa = mapa.sigue(filas, propia.periodo(), (id) => numeroEntre(id, filas, temas));
   return {
@@ -347,6 +348,7 @@ function cuerpoDe(id) {
 }
 
 function detalleBloque(id, b) {
+  if (b?.directos) return tablaDirectos(b.directos, vista.t);
   const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
   return html`${b ? html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>` : ''}
     ${registros(id, vista, zona)}
@@ -388,7 +390,6 @@ function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
   if (!x) return;
   abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
-  traeSustento($('#detalle'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {

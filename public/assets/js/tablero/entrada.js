@@ -15,6 +15,8 @@ function minimo({ id, unidad }) {
 }
 const esCifra = (i) => Number.isFinite(i.valor) && i.valor >= minimo(i) && !(Number.isFinite(i.denominador) && i.valor > i.denominador);
 
+/** «no respondió (HTTP 404)», «(omitido: …)» y «en esta corrida» son para quien arregla el robot; a quien lee le basta con que no respondió. El documento los sigue trayendo. */
+export const sinCodigo = (texto) => String(texto).replace(/ \((?:HTTP \w+|omitido:[^)]*)\)| en esta corrida| de la corrida| para [\w-]+\.json/g, '');
 const sin = (i, motivo) => ({ ...i, valor: null, nivel: null, estado: 'sin_dato', motivo, serie: undefined });
 const SIN_LUGAR = 'un lugar sin identificar';
 /** Un código que no existe no va a ningún departamento, pero su nivel se sigue viendo: callarlo escondería un rojo. */
@@ -38,5 +40,5 @@ function sinRepetidas(l) {
 /** Los indicadores del documento que se pueden usar; de los demás queda la fila, sin dato y con su motivo. */
 export function queEntran({ indicadores, generadoEn }) {
   const generado = Date.parse(generadoEn);
-  return sinRepetidas(indicadores.map((i) => conLugar(revisa(i, generado))));
+  return sinRepetidas(indicadores.map((i) => conLugar(revisa(i.motivo ? { ...i, motivo: sinCodigo(i.motivo) } : i, generado))));
 }

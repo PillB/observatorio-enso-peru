@@ -20,25 +20,28 @@ const porDias = (dias) => (dias >= 300 ? 'ano' : dias >= 25 ? 'mes' : dias >= 6 
 const diaDe = (hora) => Date.parse(`${diaLima(ms(hora))}T00:00:00Z`) / DIA;
 /** Contra cuándo compara la flecha: la semana anterior, el mismo tramo del año pasado o la lectura de antes. */
 export function plazoDe({ cambio: c, variacion, tramo }) {
+  if (c.plazo) return c.plazo;
   if (variacion || /semana anterior/.test(c.frente || '')) return 'semana';
   if (tramo?.periodo && DE_PERIODO[tramo.periodo]) return DE_PERIODO[tramo.periodo];
   return c.i?.anterior ? porDias(diaDe(c.i.datosHasta) - diaDe(c.i.anterior.datosHasta)) : 'dia';
 }
 /** Cuánto cambió, en lo que mide su umbral: puntos o %. Con menos que el mínimo antes, se compara contra el mínimo: de 1 a 2 no es «el doble». */
-export function cuantoCambio({ delta, unidad, i, antes: lugares }, u) {
+export function cuantoCambio({ delta, unidad, i, antes: lugares, baseObservada }, u) {
   if (unidad || u.puntos) return Math.abs(delta);
-  const antes = lugares === undefined ? Math.max(Math.abs(i.valor - delta), u.minimo) : Math.max(lugares, GENERAL.minimo);
+  const antes = lugares === undefined ? Math.max(Math.abs(baseObservada ?? (i.valor - delta)), u.minimo) : Math.max(lugares, GENERAL.minimo);
   return antes > 0 ? (Math.abs(delta) / antes) * 100 : Infinity;
 }
 /** El número cuenta lugares en naranja o rojo y su umbral mide el nivel de un lugar: uno y dos puntos no dicen nada de cuántos lugares más hay, así que va el general. */
 export const cuentaLugares = (x) => x.cambio?.antes !== undefined && Boolean(umbralDe(x)?.puntos);
+const sinBasePositiva = (c, u) => c.baseObservada <= 0 && !u.puntos && !u.minimo;
 /** Verde si mejora; si empeora, su magnitud se compara con los cortes de su plazo. {grado, dice}. */
 export function gradoDe(x, tono) {
   if (tono !== 'peor') return { grado: tono === 'mejor' ? 'verde' : 'gris', dice: '' };
-  const u = (cuentaLugares(x) ? null : umbralDe(x)) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
+  const u = (cuentaLugares(x) ? null : UMBRALES[x.cambio.umbral] || umbralDe(x)) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
+  if (sinBasePositiva(x.cambio, u)) return { grado: 'gris', dice: 'Antes no había ninguno: no se puede medir en porcentaje' };
   const cuanto = Number(cuantoCambio(x.cambio, u).toFixed(6)); // 2,3 − 2,1 da 0,1999…
   const grado = GRADOS[corte.filter((c) => cuanto >= c).length];
-  const magnitud = Number.isFinite(cuanto) ? `; magnitud para el umbral: ${enCifra(Number(cuanto.toFixed(2)), u)}` : '';
+  const magnitud = Number.isFinite(cuanto) ? `; cuenta como ${enCifra(Number(cuanto.toFixed(2)), u)}` : '';
   return { grado, dice: `${DICE[grado]} (medio desde ${enCifra(corte[0], u)}, alto desde ${enCifra(corte[1], u)})${magnitud}` };
 }
 /** La flecha de un tema que empeora lleva el color de la más seria de los números que mandan. Si ninguno dice cuánto cambió, va en ámbar: empeora, y no se sabe cuánto. */

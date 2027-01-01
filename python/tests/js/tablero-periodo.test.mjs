@@ -179,7 +179,7 @@ test('los alimentos no toman el color de hoy en un periodo, y los demás sin cor
 
 test('en un renglón, el cambio dice que no cuenta la falla', () => {
   const { semana, temporada } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 28 ? 95 : 20)), juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
-  assert.equal(semana.breve, '+7 % sin contar 65 de una falla'); // 150 contra 140
+  assert.equal(semana.breve, '+7 % vs. sem. antes sin contar 65 de una falla'); // 150 contra 140
   assert.equal(temporada.breve, 'desde 28 nov · 65 de una falla');
   assert.equal(semana.sinFalla, '+7 % vs. sem. antes sin 65 de una falla', 'en la tarjeta también dice con qué se compara');
 });
@@ -272,7 +272,7 @@ test('una falla que empezó antes de medianoche es una sola, y dos fallas seguid
   const una = con([{ dia: '2026-12-25', cuantos: 1 }, { dia: '2026-12-26', cuantos: 65 }]);
   assert.match(una.extra, /^66 de una falla$/);
   assert.match(una.largo, /66 son de una sola falla, 26 dic/);
-  assert.equal(una.breve, '0 % sin contar 66 de una falla', 'la resta sigue siendo por día: quedan 140 contra 140');
+  assert.equal(una.breve, '0 % vs. sem. antes sin contar 66 de una falla', 'la resta sigue siendo por día: quedan 140 contra 140');
   assert.match(una.velocidad, /, sin la falla del 26 dic$/);
   assert.match(con([{ dia: '2026-12-25', cuantos: 12 }, { dia: '2026-12-26', cuantos: 11 }]).largo, /23 son de una sola falla, 25 dic/);
   assert.match(con([{ dia: '2026-12-25', cuantos: 30 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /95 de 2 fallas/);

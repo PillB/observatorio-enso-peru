@@ -1,0 +1,77 @@
+/* Combustibles (#/publico/combustibles). Las piezas y los colores son los del tablero: aquí solo va el orden en la página. */
+[data-subpestana=combustibles] { --tb-n: 1.65rem; --tb-t: 0.92rem; --tb-s: 0.82rem; display: flex; flex-direction: column; gap: 0.6rem; }
+[data-subpestana=combustibles] h2 { font-size: 1.15rem; white-space: normal; }
+[data-subpestana=combustibles] h3 { font-size: 1rem; }
+[data-subpestana=combustibles] ul { list-style: none; margin: 0; padding: 0; }
+[data-subpestana=combustibles] .com-titulo p { margin: 0; }
+[data-subpestana=combustibles] .com-arriba { flex: none; }
+[data-subpestana=combustibles] .com-que { margin: 0; }
+[data-subpestana=combustibles] .com-sube { color: var(--fg); font-weight: 700; white-space: nowrap; }
+[data-subpestana=combustibles] .com-baja { color: var(--fg-2); white-space: nowrap; }
+
+[data-subpestana=combustibles] .com-tarjeta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.8rem; align-content: center; padding: 0.4rem 0 0.4rem 0.4rem; }
+[data-subpestana=combustibles] .com-tarjeta::before { display: none; } /* esa raya es de los niveles oficiales */
+[data-subpestana=combustibles] .com-puesta { box-shadow: inset 3px 0 0 var(--brand); }
+[data-subpestana=combustibles] .com-tarjeta h3 { line-height: 1.25; }
+[data-subpestana=combustibles] .com-tarjeta .tb-link { display: inline; font-size: inherit; }
+[data-subpestana=combustibles] .com-tarjeta .tb-i { display: inline-grid; vertical-align: middle; margin: -4px 0; }
+[data-subpestana=combustibles] .com-tarjeta p { grid-column: 1 / -1; margin: 0; color: var(--fg-2); font-size: 0.85rem; }
+[data-subpestana=combustibles] .com-cifra { align-self: center; font-size: 1.6rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-subpestana=combustibles] .com-cifra small { display: block; margin-top: 0.2rem; font-size: 0.8rem; font-weight: 400; color: var(--fg-2); }
+
+[data-subpestana=combustibles] .com-mandos { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; min-width: 0; }
+[data-subpestana=combustibles] .com-elige { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; min-width: 0; font-size: 0.85rem; }
+[data-subpestana=combustibles] .com-elige select { font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--fg-3); border-radius: 8px; min-height: 2rem; padding: 0 0.4rem; max-width: 100%; }
+[data-subpestana=combustibles] .tb-panel > header { flex-wrap: wrap; }
+/* Hay estilos con la cabecera de otro color: lo que va ahí toma el suyo. */
+[data-subpestana=combustibles] .tb-panel > header .com-mandos select { color: inherit; background: none; border-color: currentColor; }
+[data-subpestana=combustibles] .com-elige option { color: #0a0a0a; background: #ffffff; }
+[data-subpestana=combustibles] .tb-mapa-caja { flex: 1 1 18rem; min-height: 18rem; }
+[data-subpestana=combustibles] .com-porque summary { min-height: 24px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+[data-subpestana=combustibles] .com-porque p { margin: 0.2rem 0; font-size: 0.85rem; }
+
+[data-subpestana=combustibles] .com-linea { margin: 0; min-width: 0; }
+[data-subpestana=combustibles] .com-linea svg { display: block; width: 100%; max-height: 22rem; touch-action: pan-y; }
+[data-subpestana=combustibles] .com-linea text { fill: var(--fg-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+[data-subpestana=combustibles] .com-eje { stroke: var(--line-2); stroke-width: 1; }
+[data-subpestana=combustibles] .com-cruz { stroke: var(--fg-3); stroke-width: 1; stroke-dasharray: 3 3; }
+[data-subpestana=combustibles] .com-l { fill: none; stroke: var(--tb-agua); stroke-width: 2.4; stroke-linejoin: round; }
+[data-subpestana=combustibles] .com-p { fill: var(--tb-agua); }
+/* La segunda línea va punteada además de en otro color. */
+[data-subpestana=combustibles] .com-l1 { stroke: var(--fg-2); stroke-width: 2; stroke-dasharray: 5 3; }
+[data-subpestana=combustibles] .com-p1 { fill: var(--fg-2); }
+[data-subpestana=combustibles] .com-claves { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; font-size: 0.85rem; }
+[data-subpestana=combustibles] .com-claves i { display: inline-block; width: 1.4em; margin-right: 0.4em; vertical-align: middle; border-top: 3px solid var(--tb-agua); }
+[data-subpestana=combustibles] .com-claves .com-c1 { border-top: 3px dashed var(--fg-2); }
+[data-subpestana=combustibles] .com-regla input { display: block; width: 100%; min-height: 24px; margin: 0; accent-color: var(--brand); }
+[data-subpestana=combustibles] .com-linea figcaption { font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+[data-subpestana=combustibles] :is(.com-depto, .com-cuadros) { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+[data-subpestana=combustibles] .com-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }
+[data-subpestana=combustibles] .com-fichas { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr)); align-items: start; }
+[data-subpestana=combustibles] .com-ficha { gap: 0.35rem; margin: 0; min-width: 0; }
+[data-subpestana=combustibles] .com-ficha p { margin: 0; }
+[data-subpestana=combustibles] .com-dos { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+[data-subpestana=combustibles] .com-dos .tb-mapa-caja { min-height: 14rem; }
+[data-subpestana=combustibles] .com-corre { overflow: auto; max-height: 24rem; min-width: 0; }
+[data-subpestana=combustibles] .com-tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=combustibles] .com-tabla :is(th, td) { padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--line-2); text-align: center; vertical-align: middle; }
+[data-subpestana=combustibles] .com-tabla thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-elev); color: var(--fg-2); font-size: 0.78rem; }
+[data-subpestana=combustibles] .com-tabla :is(td small, td span) { white-space: nowrap; }
+[data-subpestana=combustibles] .com-tabla th:first-child { text-align: left; }
+[data-subpestana=combustibles] .com-tabla thead small { display: block; font-weight: 400; font-size: 0.74rem; }
+[data-subpestana=combustibles] .com-metodo { padding: 0.45rem 0.8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elev); }
+[data-subpestana=combustibles] .com-metodo summary { min-height: 24px; font-weight: 600; cursor: pointer; }
+[data-subpestana=combustibles] .com-metodo dt { margin-top: 0.4rem; font-weight: 600; }
+[data-subpestana=combustibles] .com-metodo dd { margin: 0; max-width: 110ch; }
+
+/* En una pantalla de escritorio lo de arriba entra sin desplazarse; si algo no cabe, se recorre dentro de su cuadro. */
+@media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=combustibles] .com-arriba { height: clamp(34rem, 100dvh - 9rem, 62rem); } [data-subpestana=combustibles] .com-arriba .tb-mapa-caja { min-height: 0; } [data-subpestana=combustibles] .com-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
+@media screen and (min-width: 1100px) {
+  .tb-cab:has(~ [data-subpestana=combustibles]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .tb-cab:has(~ [data-subpestana=combustibles]) .tb-cab-2 { flex: 1 1 auto; margin: 0; }
+}
+/* El tamaño de la letra no cambia el ancho del viewport: los controles deben bajar, no quedar recortados (WCAG 1.4.4). */
+.tb-cab:has(~ [data-subpestana=combustibles]) :is(.tb-cab-1, .tb-cab-2, .tb-botones, .tb-nav, .tb-periodo) { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.tb-cab:has(~ [data-subpestana=combustibles]) :is(.tb-nav a, .tb-btn, .tb-periodo button) { white-space: normal; overflow-wrap: anywhere; }
+@media print { [data-subpestana=combustibles] :is(.com-arriba, .tb-suya, .tb-cols, .com-fichas) { display: block; height: auto; } [data-subpestana=combustibles] :is(.tb-panel, .com-corre) { flex: none; height: auto; max-height: none; min-height: 0; overflow: visible; } [data-subpestana=combustibles] .tb-mapa-caja { height: 28rem; } [data-subpestana=combustibles] :is(.com-regla, .com-mandos) { display: none; } }

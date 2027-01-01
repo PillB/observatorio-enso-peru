@@ -10,8 +10,8 @@ const DEL_SERVIDOR = ['tipo', 'id', 'rev', 'autor'];
 /** Un registro del servidor sin lo que pone el servidor: lo que se vuelve a enviar. */
 export const editable = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !DEL_SERVIDOR.includes(k)));
 
-/** En demostración todo es inventado, menos los hechos externos si el sitio ya los admite de verdad. */
-export const esInventado = (cx, tipo) => cx.me.modo === 'demo' && !(tipo === 'registro_externo' && cx.me.hechos === 'real');
+/** En demostración todo es inventado, menos los indicadores del frente interno y, si el sitio ya los admite de verdad, los hechos externos. */
+export const esInventado = (cx, tipo) => cx.me.modo === 'demo' && tipo !== 'indicador' && !(tipo === 'registro_externo' && cx.me.hechos === 'real');
 
 /** Envía una o varias filas. Una sola va por `registros`; varias, por `lote`: todas o ninguna. → {ya: ¿ya estaba guardado?, historial: cuántas no cambiaron lo vigente} */
 export async function enviar(cx, tipo, filas) {

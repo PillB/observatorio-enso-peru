@@ -12,16 +12,17 @@ import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
+import { serieParaPronostico } from './pronostico-indicador.js';
 import { variacionPais } from './variacion.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
-  lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso de lluvia rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo, no cuántos avisos ni cuántos lugares. El color es el del aviso de hoy.' },
+  lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso de lluvia rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo. El color es el del aviso de hoy.' },
   'avisos-lluvia': { medida: 'avisos-lluvia', cual: 'nuevos', uno: { que: 'aviso de lluvia que empezó', lejos: 'aviso de lluvia' }, que: 'avisos de lluvia que empezaron', lejos: 'avisos de lluvia', hoy: 'vigentes hoy', ojo: 'Una ampliación lleva otro número y cuenta como otro aviso. No cuentan los cancelados ni los que otro reemplazó por completo.' },
-  agua: { medida: 'agua-cortes', cual: 'nuevos', uno: { que: 'corte de agua nuevo', lejos: 'corte de agua' }, que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. El que parece anotado dos veces, con otro código, cuenta una: se deduce de sus registros y la SUNASS no lo ha confirmado. El color mira cuántos hay abiertos a la vez.' },
+  agua: { medida: 'agua-cortes', cual: 'nuevos', uno: { que: 'corte de agua nuevo', lejos: 'corte de agua' }, que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo. El color mira cuántos hay abiertos a la vez.' },
   luz: { medida: 'luz-cortes', cual: 'nuevos', uno: { que: 'registro de cortes de luz', lejos: 'registro de luz' }, que: 'registros de cortes de luz', lejos: 'registros de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
   transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
-  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
 };
 /** Un número que hoy es una comparación, y en un periodo se mira con la cantidad. */
 const OTRA_MEDIDA = { alimentos: 'mercado-total' };
@@ -47,6 +48,7 @@ const sinEsaFalla = ({ quitados = [] }) => (quitados.length ? `, sin la falla de
 const noSeCompara = ({ calculado }, minimo) => Boolean(minimo || calculado);
 /** «vs. sem. antes» o «vs. 2025». */
 const contraQue = (tramo, p) => p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`;
+const conSuContra = (pct, tramo, p) => pct && `${pct} ${contraQue(tramo, p)}`;
 /** {delta, pct, unidad, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
 export function cambioDe(m, tramo, p, minimo) {
   const t = tramo[p.contra];
@@ -95,7 +97,7 @@ function enDeptos(x, cuenta, filas, p) {
 /** Las notas de la Contraloría que son del periodo: la fuente las trae una por una, solo las de los últimos 30 días. */
 function enNotas(x, { tramo }, filas) {
   const todas = dondeDe({ id: x.id }, filas), lugares = todas.lugares.filter((l) => l.hora && diaLima(Date.parse(l.hora)) >= tramo.desde), faltan = tramo.desde < todas.lugares.map((l) => diaLima(Date.parse(l.hora))).sort()[0];
-  return { ...todas, capa: capaDe(x), lugares, vacio: 'Ninguna nota en el periodo. La Contraloría visita pocos lugares: no quiere decir que no falten medicinas.', reparte: true, nota: `Son ${n(lugares.length, 'nota', 'notas')} de los últimos 30 días${faltan ? ', y el número también cuenta las anteriores' : ''}. ${todas.nota}` };
+  return { ...todas, capa: capaDe(x), lugares, vacio: 'Ninguna nota en el periodo.', reparte: true, nota: `Son ${n(lugares.length, 'nota', 'notas')} de los últimos 30 días${faltan ? ', y el número también cuenta las anteriores' : ''}. ${todas.nota}` };
 }
 const HAY_NOTAS = new Set(['medicinas']);
 /** Lo que se sabe hoy, dicho así: con el nombre del periodo encima, 21 cortes en curso parecían los 2491 desde noviembre. */
@@ -165,14 +167,16 @@ function enRenglon(pct, tramo, sin = 'sin contar') {
 /** En la tarjeta, el cambio que no cuenta una falla lo dice una vez. */
 const sinLaFalla = (pct, tramo, p) => (pct && tramo.juntos?.length ? enRenglon(`${pct} ${contraQue(tramo, p)}`, tramo, 'sin') : '');
 /** Una enfermedad lleva en grande cuánto cambió su última semana, y su flecha dice eso mismo; los demás números, cuánto cambió el periodo. */
-const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
-  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : null);
+/** Sin nada con qué comparar el periodo («sin 2025»), el que eligió la persona conserva la suya de ahora, que dice contra qué va. Los hechos no: en el periodo
+ * cuentan los que empezaron, y su flecha es de los que siguen. */
+const flechaDe = (x, m, { h, variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
+  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : x.elegido && !h && x.cambio || null);
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(conSuContra(pct, tramo, p), tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------
@@ -189,17 +193,43 @@ function victimasEn(x, filas, p) {
   return { ...x, ...suyo, cambio: p.id === 'temporada' ? x.cambio : null, deHoy: x, tramo: { ...tramo, periodo: p.id }, largo: suyo.extra, donde: { ...donde, capa: capaDe(x), que: suyo.que, cuenta: false, reparte: true, nota } };
 }
 
+// --- Lo que el robot anota cada día ----------------------------------------------------------------------------------------------
+
+/** Los ríos y los avisos de huaico: su fuente solo da lo de ahora, y el robot anota cada día qué lugares están altos (ext_altos.py). */
+const ALTOS = {
+  rios: { familia: 'rio-umbral', que: 'estaciones de río que llegaron a naranja o rojo', corto: 'estaciones de río', dice: (rojos, naranjas) => `${rojos} llegaron a rojo y ${naranjas}, a naranja` },
+  quebradas: { familia: 'quebradas-distritos', que: 'distritos que tuvieron aviso de huaico naranja o rojo', corto: 'distritos con aviso', dice: (rojos, naranjas) => `${rojos} rojo, ${naranjas} naranja` },
+};
+/** Cuántos lugares distintos estuvieron altos en el periodo, o ``null`` si el documento no lo trae. */
+function altosEn(x, filas, p) {
+  const { familia, dice, ...nombre } = ALTOS[x.id] || {}, i = familia && filas.flatMap((f) => f.lista).find((y) => y.familia === familia && y.ambito.nivel === 'nacional'), suyo = i?.altos?.[p.id];
+  if (!suyo) return null;
+  const tramo = tramoEn({}, { periodos: i.altos }, filas, p.id), extra = juntos(suyo.minimo && 'al menos', dice(fmtNumber(suyo.rojos), fmtNumber(suyo.valor - suyo.rojos)), tramo.parcial && `desde ${fechaCorta(tramo.desde)}`);
+  const lugares = Object.entries(suyo.deptos).map(([codigo, valor]) => ({ codigo, depto: codigo, valor, que: `${fmtNumber(valor)} en el periodo, ${rangoDeDias(tramo)}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace })).sort((a, b) => b.valor - a.valor);
+  const nota = `Cada lugar cuenta una vez, aunque haya estado alto varios días. El Tablero los anota desde el ${fechaCorta(i.altos.temporada.desde)}: su fuente no da los de antes.`;
+  return { ...x, ...nombre, lejos: nombre.corto, deHoy: x, certeza: 'ocurre', grande: fmtNumber(suyo.valor), hay: true, viejo: false, motivo: '', extra, breve: extra, largo: juntos(rangoDeDias(tramo), extra), cambio: null, tramo: { ...tramo, periodo: p.id },
+    donde: { capa: capaDe(x), que: nombre.que, lugares, porValor: true, cuenta: false, reparte: true, vacio: 'Ninguno en el periodo.', nota } };
+}
+
 /** ¿Es una foto de ahora? No lo son lo semanal, lo que ya dice su plazo («en 30 días»), una fórmula, que trae el suyo, ni lo del COEN, que suma desde una fecha. */
 const esDeAhora = (x) => x.hay && !(x.boletin || x.deSemana || x.formula || x.victimas) && !/\d+ (?:días|horas|h)\b|en \d{4}|en el año/.test(`${x.que} ${x.extra || ''}`);
 /** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos) queda como hoy, y con ``deAhora`` lo dice. */
 export function numeroEn(x, filas, periodo) {
   const de = x.deHoy || x;
   if (periodo === 'hoy') return de;
-  const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : null, cuenta = !suyo && cuentaDe(de, filas, p);
+  const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : altosEn(de, filas, p), cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
+/** ¿El número junta más de una semana? Entonces lo de la próxima se le suma: «120.850 · ≈ 25.833» parecía una caída. */
+const juntaSemanas = ({ tramo, desdeNov }, s) => (tramo ? !tramo.promedio && tramo.periodo !== 'semana' : Boolean(s.nuevos || desdeNov));
+/** La tarjeta y su ventana usan la misma historia, y el pronóstico dice qué mide si no es lo mismo que el número: de los cortes de agua, el periodo cuenta los
+ * nuevos y la historia es de los que siguen en curso (``foto``). */
+function conPronostico(x, filas) {
+  const s = serieParaPronostico(x, filas);
+  return { ...x, seriePronostico: s && (s.promedio ? { ...s, foto: x.foto } : { ...s, nuevos: juntaSemanas(x, s) }) };
+}
 /** Un número suelto con su color: el que eligió la persona. */
-export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, periodo), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
+export const conColorEn = (x, filas, periodo) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
 
 /** En la sala, la nota del tema dice qué va con lo del año: «diarrea en 2026» al lado de su cifra lo repetía, y no cabía. */
 const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? numeros.map((x) => (x.soloHoy && x.boletin ? { ...x, que: x.que.replace('de episodios de diarrea', 'de diarreas'), lejos: deLejos(x).replace(/ en \d{4}$/, '') } : x)) : numeros);
@@ -207,7 +237,7 @@ const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? 
 export function conPeriodo(temas, filas, periodo) {
   const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
   return conSemaforo(temas.map(base), filas, cortes).map((t) => {
-    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const pone = (x) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: x.semaforo, sinColor: x.sinColor });
     const con = { ...t, numeros: sinRepetirAno(t.numeros.map(pone)), despues: t.despues.map(pone) };
     return { ...con, color: colorDe(con, deLejos) };
   });

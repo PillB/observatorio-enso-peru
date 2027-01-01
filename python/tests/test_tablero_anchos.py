@@ -473,6 +473,18 @@ def _se_ve_la_sombra(page, caja) -> bool:
 
 
 @pytest.mark.browser
+def test_el_separador_de_un_renglon_no_tapa_la_raya_que_dice_que_hay_mas(abre, dia_real):  # noqa: F811
+    """El pie de la caja, puesto a cada píxel alrededor de un separador: con una raya de 1 px, en uno de ellos no se veía."""
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    _pon(page, _vista(anchos={"afuera": 57, "mapa": 28, "adentro": 15}))
+    caja = page.locator("[data-seccion='adentro'] .tb-bloques")
+    corte = caja.evaluate("(e) => e.children[2].getBoundingClientRect().bottom - e.getBoundingClientRect().top")
+    for mas in range(6):
+        caja.evaluate("(e, h) => Object.assign(e.style, { flex: 'none', height: `${h}px` })", corte + mas)
+        assert _se_ve_la_sombra(page, caja), f"a {mas} px del separador no se ve"
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("seccion, clase", [("afuera", ".tb-temas"), ("mapa", ".tb-mapa-y"), ("adentro", ".tb-bloques")])
 def test_una_sombra_dice_que_hay_mas_debajo_y_se_va_al_llegar_al_final(abre, dia_real, seccion, clase):  # noqa: F811
     """Donde la barra se esconde, sin ella un cierre de «Frente interno» quedaría oculto y nada lo diría."""
