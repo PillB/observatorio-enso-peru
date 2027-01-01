@@ -4,11 +4,12 @@ El 31 de diciembre de 2026 se midieron y capturaron una vez los cuatro niveles c
 seis pantallas. Aquí queda un recorrido corto de eso (docs/rondas/2026-12-31-quitar-numeros-de-un-tema.md).
 """
 import itertools
+import re
 
 import pytest
 from test_tablero_combinaciones import _PON, DISENOS, EL_29, ESTILOS, PERIODOS, _fallas
-from test_tablero_pantallas import abre, sitio  # noqa: F401 — fixtures
-from test_tablero_periodo import dia_29  # noqa: F401 — fixture
+from test_tablero_pantallas import CABECERAS, abre, sitio  # noqa: F401 — fixtures
+from test_tablero_periodo import _con_altos, dia_29  # noqa: F401 — fixture
 from test_tablero_personal import _abre_ventana, _guardada, _vista, dia_real  # noqa: F401 — fixtures
 
 pytestmark = pytest.mark.browser
@@ -139,3 +140,41 @@ def test_ni_la_sala_ni_el_papel_siguen_el_texto_elegido(abre, dia_29):  # noqa: 
     sala = page.evaluate(LARGO)
     page.evaluate(_PON, _vista(texto=1, periodo="hoy"))
     assert page.evaluate(LARGO) == sala and page.locator(".tb-hoja:not([hidden]) .tb-texto-1").count() == 0
+
+
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1200, 768), (1440, 900)])
+def test_con_los_temas_arriba_la_pagina_entra_tambien_con_una_letra_ancha(abre, dia_29, browser_letras_anchas, ancho, alto):  # noqa: F811
+    """Con DejaVu Sans, la letra del Ubuntu de GitHub, los títulos son más altos: a 1100 × 768 la página se pasaba 20 px y con la letra de aquí no se veía (#591)."""
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=EL_29, nav=browser_letras_anchas)
+    son, mal = _ofrece(page), {}
+    for diseno, estilo in itertools.product(["tira", "matriz"], ["actual", "control", "prensa"]):
+        p = _vista(diseno=diseno, estilo=estilo, texto=1, periodo="mes", modo="light", numeros=son)
+        if f := _fallas(page, p, ancho):
+            mal[diseno, estilo] = f
+    assert mal == {}
+
+
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+@pytest.mark.parametrize("texto", [1, 2, 3, 4])
+def test_la_flecha_el_pronostico_y_su_aviso_salen_en_los_cuatro_niveles(abre, dia_29, monkeypatch, ancho, alto, texto):  # noqa: F811
+    """Con menos texto se va lo que explica; lo que dice hacia dónde va, qué se espera y que aún no se puede pronosticar, no."""
+    monkeypatch.setitem(CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")  # la hora con que se pronostica es la del servidor
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=EL_29)
+    for diseno in ("temas", "tira"):
+        page.evaluate(_PON, _vista(diseno=diseno, texto=texto, periodo="temporada", numeros={"sanitario": ["camas-uci-ocupacion", "camas-dengue-uci"], "servicios": ["agua"]}))
+        con, sin = (page.locator(f"[data-pantalla='1'] .tb-kpi:has([data-kpi='{k}'])") for k in ("camas-uci-ocupacion", "camas-dengue-uci"))
+        expect(con.locator(".tb-giro")).to_be_visible()
+        expect(con).to_contain_text("vs mismo día, semana anterior", use_inner_text=True)
+        expect(con.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈", use_inner_text=True)
+        expect(sin.locator(".tb-pronostico-num")).to_have_text("Pronóstico: aún faltan datos", use_inner_text=True)
+        expect(page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='agua']) .tb-pronostico-num")).to_have_text(re.compile(r"^Próx\. sem\. ≈ [\d,.]+ en curso$"), use_inner_text=True)
+        assert page.evaluate(CORTADOS) == [], diseno
+
+
+@pytest.mark.parametrize("texto", [1, 2])
+def test_con_poco_texto_los_rios_del_periodo_siguen_diciendo_cuantos_llegaron_a_rojo(abre, dia_29, texto):  # noqa: F811
+    """«25 estaciones de río» no dice cuántas estuvieron en rojo, ni que se anotan desde el 18: las dos cambian qué significa el 25."""
+    page, _ = abre(_con_altos(dia_29), ancho=1366, alto=768, ahora=EL_29)
+    page.evaluate(_PON, _vista(texto=texto, periodo="temporada", numeros={"inundacion": ["rios"], "huaicos": ["quebradas"]}))
+    for numero, dice in {"rios": "12 llegaron a rojo y 13, a naranja; desde 18 dic", "quebradas": "12 rojo, 785 naranja; desde 18 dic"}.items():
+        expect(page.locator(f"[data-pantalla='1'] .tb-kpi:has([data-kpi='{numero}'])")).to_contain_text(dice, use_inner_text=True)

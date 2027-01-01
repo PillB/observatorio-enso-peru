@@ -28,8 +28,8 @@ const junta = (...son) => son.filter(Boolean).join('; ');
 const SALVEDAD = /al menos|parcial|sube|subir|atrasad|dej(?:ó|aron) de|falta|sin |^prom|desde |una falla|\d fallas|menos de 5/;
 /** Lo único que se quita: otro conteo («de 131», «en 7 dep.», «ahora 12»), de quién es o de qué mes. Una frase que nadie previó se queda: mejor un renglón de más que un aviso de menos. */
 const SOBRA = /^(?:(?:de|en|ahora|promedio|vs\.) )*[+−]?[\d.,]+(?:\s|$)|^acumulado$|^Contraloría|^(?:a )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|octubre|noviembre|diciembre)\b/;
-/** En rojo o en naranja, sin el total: «6 estaciones de río» no dice cuántas están en rojo. En un periodo se escribe «12 llegaron a rojo y 13, a naranja» o «12 rojo, 785 naranja». */
-const COLORES = /^.*(?:\ben (?:rojo|naranja)|\ba naranja|\d naranja)\b/;
+/** En rojo o en naranja, sin el total: «6 estaciones de río» no dice cuántas están en rojo. En un periodo, los ríos y los huaicos lo dicen como los anota el robot (periodo-temas.js). */
+const COLORES = /^.*\ben (?:rojo|naranja)\b|^[\d.]+ llegaron a rojo y [\d.]+, a naranja|^[\d.]+ rojo, [\d.]+ naranja/;
 const queda = (x) => COLORES.exec(x)?.[0] || (SOBRA.test(x) && !SALVEDAD.test(x) ? '' : x);
 const salvedades = (extra = '') => junta(...extra.split('; ').map(queda));
 /** El renglón de una fórmula dice de qué lugar es («lo más alto: Loreto»), y el de una semana, de cuál: sin él, el título ya no es cierto. */
