@@ -23,7 +23,6 @@ from enso.cadenas import cultivos_casos as casos  # noqa: E402
 from enso.cadenas import cultivos_diario as diario  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas import cultivos_pantalla as pantalla  # noqa: E402
-from enso.cadenas.cultivos_siembras import siguiente  # noqa: E402
 from enso.cadenas.datos_base import Fila  # noqa: E402
 from enso.cadenas.documento import REVISION  # noqa: E402
 
@@ -237,21 +236,14 @@ for (const { dia, hasta, limites } of JSON.parse(readFileSync(0, 'utf8'))) {
 CORTES = [date(a, m, 18) for a in range(2020, 2031) for m in (1, 4, 7, 10)]
 
 
-def _informes():
-    """Uno por corte, una semana antes, y de nueve meses: por turnos, un mar frío, uno usual, uno caliente y uno extraordinario."""
-    for k, corte in enumerate(CORTES):
-        dia, categoria = (corte - timedelta(days=7)).isoformat(), ("fria_fuerte", "neutro", "calida_fuerte", "calida_extraordinaria")[k % 4]
-        for n in range(9):
-            yield Fila(f"enfen.{dia}.{categoria}", "nino12", f"{siguiente(dia[:7], n)}-01", 100, dia)
-
-
 @pytest.fixture(scope="module")
 def con_firma(tmp_path_factory):
     """La de los tres casos la pone quien valida. Aquí va una de mentira, para probar el camino entero."""
-    ruta = tmp_path_factory.mktemp("firma") / casos.FIJO.name
-    ruta.write_text(json.dumps({**json.loads(casos.FIJO.read_text("utf-8")), "firma": "la prueba"}), encoding="utf-8")
+    ruta = tmp_path_factory.mktemp("firma") / casos.FIRMA.name
+    ruta.write_text('{"firma": "la prueba", "hecha": "2027-01-01"}', encoding="utf-8")
+    antes = casos.lee(ruta)
     with pytest.MonkeyPatch.context() as m:
-        m.setattr(casos, "FIJO", ruta)
+        m.setattr(casos, "lee", lambda: antes)
         yield
 
 
@@ -259,8 +251,6 @@ def con_firma(tmp_path_factory):
 def once_anios(carpeta, con_firma, tmp_path_factory):
     """Lo que la ronda armaría en cada corte, con los tres casos."""
     d = shutil.copytree(carpeta, tmp_path_factory.mktemp("once") / "datos")
-    with gzip.open(d / f"{casos.ARCHIVO}.csv.gz", "wt", encoding="utf-8", newline="") as g:
-        csv.writer(g, lineterminator="\n").writerows([Fila._fields, *_informes()])
     for nombre in pantalla.TEMPERATURA:
         filas = list(pantalla.filas(d, nombre))
         corridas = [{**x, **{k: (date.fromisoformat(x[k]) + OTRA_VEZ).isoformat() for k in ("fecha", "publicado")}} for x in filas]
@@ -298,16 +288,20 @@ def _empezadas(lista):
 
 
 def test_los_tres_casos_de_once_anios_traen_cosechas_sin_empezar_y_a_medias(once_anios):
-    """Para que la revisión de la página vea las dos clases, y todos los mares."""
-    a_medias, todas = (sum(x) for x in zip(*map(_empezadas, once_anios.values())))
-    assert 0 < a_medias < todas
-    sobre = {v["da"][1] - v["da"][0] for lista in once_anios.values() for x in _de(lista, "tomate-cuajado")["casos"]["meses"] if x["lugar"] == "1501" for v in x["valores"]}
-    assert min(sobre) < -1 and max(sobre) > 3.5, "con el mar frío y con el extraordinario"
+    """Para que la revisión de la página vea las dos clases. Nunca falta qué decir: siempre hay algo que se cosecha de ahí a un año."""
+    a_medias, todas = zip(*map(_empezadas, once_anios.values()))
+    assert 0 < sum(a_medias) < sum(todas) and min(todas) > 0
+    assert all(_de(lista, r.regla)["casos"] for lista in once_anios.values() for r in lim.reglas() if r.se_calcula)
+
+
+def test_una_semana_que_ya_paso_y_nadie_ha_leido_todavia_no_decide_una_cosecha(carpeta, con_firma):
+    """La última de la papa de julio de 2026 empieza el 7 de setiembre y se lee cuando pasa su domingo. Con ella, la cosecha deja de estar en los tres casos."""
+    def de_julio(corte):
+        return [x["lugar"] for x in _de(pantalla.arma(carpeta, corte), "papa-noche")["casos"]["cosechas"] if x["siembra"] == "2026-07"]
+    assert len(de_julio(date(2026, 9, 11))) == 9 and de_julio(date(2026, 9, 14)) == []
 
 
 def test_sin_la_firma_de_quien_valida_la_lista_sale_igual_y_sin_los_tres_casos(carpeta, con_firma, monkeypatch, tmp_path):
-    con = pantalla.arma(carpeta, JUEVES)
-    monkeypatch.setattr(casos, "FIJO", sin := tmp_path / "sin.json")
-    sin.write_text('{"firma": null, "grados": {}}', encoding="utf-8")
+    con, sin = pantalla.arma(carpeta, JUEVES), casos.lee()._replace(firma=None)
+    monkeypatch.setattr(casos, "lee", lambda: sin)
     assert pantalla.arma(carpeta, JUEVES) == [{k: v for k, v in x.items() if k != "casos"} for x in con]
-    assert {x["regla"] for x in con if "casos" in x} == {*casos.PROBADAS}
