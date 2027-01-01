@@ -26,7 +26,7 @@ Lo que la pantalla no dice y hay que saber:
 * **Lo caro manda sobre lo barato.** El limón estuvo 60 % más barato en octubre y eso es un problema para quien lo siembra; no sale en el relevo de abajo, que solo cuenta quién estuvo más caro. Se ve en su tubo.
 * **El calor y las vías solo se saben de hoy.** En las semanas de antes ese tramo va desteñido y sin cifra, y al llegar a hoy aparecen los dos.
 * **La última semana y hoy no miden lo mismo.** Las semanas son del índice, que junta las variedades; hoy es el último día de la variedad que se nombra. Las dos van contra lo usual de lo suyo.
-* **La historia dura 4,7 segundos** y el titular cambia con ella. Se probó una entrada animada al abrir y no va: retrasaba un segundo la respuesta. Sin movimiento quedan la barra y el relevo, que
+* **La historia dura 4,7 segundos** y el titular cambia con ella. Se pensó en una entrada animada al abrir y no se hizo: retrasaría la respuesta. Sin movimiento quedan la barra y el relevo, que
   cuentan lo mismo quietos.
 * **Casi siempre habrá algo encendido.** Por construcción, 2 de cada 10 semanas corrientes quedan fuera de su `suele`, y son diez precios.
   Por eso el titular nombra el que está más lejos, y no cuántos están encendidos.
