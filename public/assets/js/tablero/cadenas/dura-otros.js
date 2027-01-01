@@ -3,6 +3,7 @@ import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { lista } from '../publico/alimentos-modelo.js';
 import { enlace } from '../piezas.js';
+import { entera } from './arrastre-dice.js';
 import { deMesAMes } from './casos-dice.js';
 import { loQueCosto, seguidos } from './dura-modelo.js';
 import { loCaro, mesesDeAntes } from './dura-vistas.js';
@@ -26,7 +27,7 @@ function losPrecios(m, f, mide) {
 
 // --- Qué se sembró ------------------------------------------------------------------------------------------------------------------
 
-const num = (v) => fmtNumber(v, 1).replace(/,0$/, ''), entera = (v) => { const n = Math.round(v); return n === 0 ? '0' : `${n < 0 ? '−' : '+'}${Math.abs(n)}`; };
+const num = (v) => fmtNumber(v, 1).replace(/,0$/, ''), conSigno = (v) => { const n = Math.round(v); return n === 0 ? '0' : `${n < 0 ? '−' : '+'}${Math.abs(n)}`; };
 /** Cada renglón con lo que cambió ese año: no son la misma cantidad, y sin decirla se compararían los largos. */
 const renglones = ({ lluvia: l, calor: k, precio: p }) => [
   [`${Math.abs(l.porcentajeDeLluvia)}\u00a0% menos de lluvia`, 'papa', l], [`${num(k.grados)}\u00a0°C más de calor`, 'papa', k.papa],
@@ -37,16 +38,18 @@ const MEDIA = 50;
 /** La que no toca el cero va llena; la que lo cruza, hueca: pudo ser más o menos, o nada. */
 function suVara([cuando, que, { valor, rango: [de, a] }], tope) {
   const x = (v) => MEDIA + (v / tope) * MEDIA, n = (v) => `${Math.round(x(v) * 10) / 10}%`, ancho = `${Math.round((x(a) - x(de)) * 10) / 10}%`, toca = de <= 0 && a >= 0;
-  return html`<li><span class="dur-cuando"><b>${cuando}</b> <small>${que}</small></span><svg class="dur-vara" aria-hidden="true"><rect class="${toca ? 'dur-pudo' : 'dur-fue'}" x="${n(de)}" y="25%" width="${ancho}" height="50%"/><line class="dur-cero" x1="50%" x2="50%" y1="0" y2="100%"/><circle class="${toca ? 'dur-pudo' : 'dur-fue'}" cx="${n(valor)}" cy="50%" r="5"/></svg><span class="dur-de-a">de ${entera(de)} a ${entera(a)}\u00a0%</span></li>`;
+  return html`<li><span class="dur-cuando"><b>${cuando}</b> <small>${que}</small></span><svg class="dur-vara" aria-hidden="true"><rect class="${toca ? 'dur-pudo' : 'dur-fue'}" x="${n(de)}" y="25%" width="${ancho}" height="50%"/><line class="dur-cero" x1="50%" x2="50%" y1="0" y2="100%"/><circle class="${toca ? 'dur-pudo' : 'dur-fue'}" cx="${n(valor)}" cy="50%" r="5"/></svg><span class="dur-de-a">de ${conSigno(de)} a ${conSigno(a)}\u00a0%</span></li>`;
 }
 /** Las cuatro varas van con la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas, y «papa más cara» se leía como un pronóstico. */
 export function lasVaras(x) {
   const l = renglones(x), tope = Math.ceil(Math.max(...l.flatMap(([, , c]) => c.rango.map(Math.abs))));
   return html`<div class="dur-sembrado"><h3>${x.titulo} <small>cifra oficial de lo sembrado, % de menos o de más</small></h3><ul class="dur-varas"><li class="dur-lados" aria-hidden="true"><span></span><span><i>menos</i><i>igual</i><i>más</i></span><span></span></li>${l.map((r) => suVara(r, tope))}</ul></div>`;
 }
+const lasTres = ({ lluvia: l, calor: k, precio: p }) => [['Lluvia', l], ['Calor', k], ['Precio', p]];
+/** Las tres van juntas siempre, cada una con lo que cambió: seguidas en un solo párrafo, dos de cuatro lectores lo dejaban a la mitad. */
 function loSembrado(x) {
   return html`<div><h3>${x.titulo}</h3>
-    <p class="dur-frase" data-desde="2">${[x.lluvia, x.calor, x.precio].map((c) => c.frase).join(' ')}</p>
+    <dl class="dur-tres" data-desde="2">${lasTres(x).map(([de, { frase }]) => html`<div><dt>${de}</dt><dd>${entera(frase)}</dd></div>`)}</dl>
     <p class="tb-nota" data-desde="1">Campañas ${x.campanas}. ${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.institucion)}`)}.</p></div>`;
 }
 export const otrosAnos = (m, f, mide) => (m.caro || m.sembrado ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div></section>` : '');

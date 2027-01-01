@@ -922,10 +922,11 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .dur-calido { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 [data-subpestana=cadenas] .dur-calido li { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) 4.2rem; align-items: center; gap: 0 0.6rem; font-size: 0.82rem; }
 [data-subpestana=cadenas]:not([data-ancha]) .dur-calido li { grid-template-columns: minmax(0, 1fr) 4.2rem; } [data-subpestana=cadenas]:not([data-ancha]) .dur-calido li > span { grid-column: 1 / -1; }
-[data-subpestana=cadenas] .dur-calido h3 { margin: 0 0 0.15rem; font-size: 0.85rem; }
+[data-subpestana=cadenas] .dur-calido h3 { margin: 0 0 0.15rem; font-size: 0.85rem; } [data-subpestana=cadenas] .dur-calido .cad-clave { margin: 0 0 0.2rem; }
 [data-subpestana=cadenas] .dur-calido svg { display: block; width: 100%; height: 0.75rem; }
 [data-subpestana=cadenas] .dur-otro { fill: var(--cad-vidrio); fill-opacity: 0.55; } [data-subpestana=cadenas] .dur-seria { fill: var(--dur-calida); } [data-subpestana=cadenas] .dur-ya { fill: var(--cha-calor); }
 [data-subpestana=cadenas] .dur-segun { fill: var(--cad-vidrio); fill-opacity: 0.22; }
+[data-subpestana=cadenas] .dur-rayita { fill: var(--cad-vidrio); fill-opacity: 0.45; } [data-subpestana=cadenas] .dur-entre-rayas { stroke: var(--bg-elev); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 [data-subpestana=cadenas] .dur-papel { fill: var(--bg-elev); }
 [data-subpestana=cadenas] .dur-nada { fill: var(--fg-2); }
 [data-subpestana=cadenas] .cad-clave .dur-c-pasa { background: var(--cha-calor); }
@@ -956,6 +957,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 /* Lo de otros años va en su propio cuadro, con sus meses y sin las rayas de este. */
 [data-subpestana=cadenas] .dur-otros { margin-top: 0.8rem; }
 [data-subpestana=cadenas] .dur-dos { display: grid; gap: 1rem 2rem; }
+[data-subpestana=cadenas] .dur-tres { display: grid; gap: 0.4rem; margin: 0.3rem 0; font-size: 0.9rem; } [data-subpestana=cadenas] .dur-tres > div { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0 0.6rem; }
+[data-subpestana=cadenas] .dur-tres dt { font-weight: 700; } [data-subpestana=cadenas] .dur-tres dd { margin: 0; }
 [data-subpestana=cadenas][data-ancha] .dur-dos { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
 [data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 { margin: 0.3rem 0; font-size: 0.95rem; }
 [data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 small { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; }

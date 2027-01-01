@@ -27,10 +27,10 @@ export const aparte = (c) => (c.ultimo && (c.soloFrase || c.ultimo.unidad !== c.
 const sueltas = (f) => [f.de].flat().map((de) => ({ ...f, de, una: f }));
 /** Con menos cajas que estas con su cifra de este año, lo que queda ya no es lo que se espera, y la vista no se ofrece. */
 const VIVAS = 6;
-/** Cómo se adaptan. ``null``: no hay nada firmado que siga valiendo. Lo de ahora caduca con la página abierta; lo de otra vez, no. */
+/** Cómo se adaptan. Lo de ahora caduca con la página abierta; lo de otra vez, no, pero solo no dice cómo se adaptan hoy. ``null``: sin firma, o sin nada de ahora. */
 function preparaLoQueHacen({ adaptacion }, hoy) {
   const [d] = adaptacion ?? [], l = d?.firma ? d.hechos.filter((h) => !h.vence || hoy <= h.vence.fecha) : [];
-  return l.length ? l : null;
+  return l.some((h) => h.vence) ? l : null;
 }
 /** ``null``: no hay cadena que mostrar. */
 export function prepara(doc, hoy) {
