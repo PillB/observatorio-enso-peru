@@ -25,14 +25,14 @@ def limpia(x: np.ndarray) -> np.ndarray:
     return np.clip(np.nan_to_num(x, nan=0.0), -TOPE, TOPE)
 
 
-def _ajusta(x: np.ndarray, z: np.ndarray, pena: float) -> np.ndarray:
+def pesos_de(x: np.ndarray, z: np.ndarray, pena: float) -> np.ndarray:
     """Los pesos, con una constante sin penalidad al final."""
     x1 = np.column_stack([x, np.ones(len(x))])
     freno = np.diag([pena] * x.shape[1] + [1e-9])
     return np.linalg.solve(x1.T @ x1 + freno, x1.T @ z)
 
 
-def _sale(x: np.ndarray, pesos: np.ndarray) -> np.ndarray:
+def predice(x: np.ndarray, pesos: np.ndarray) -> np.ndarray:
     return x @ pesos[:-1] + pesos[-1]
 
 
@@ -43,7 +43,7 @@ def elige(x: np.ndarray, z: np.ndarray, semana: np.ndarray, salto: int) -> tuple
     ajusta, prueba = semana <= corte - salto, semana > corte
     if ajusta.sum() < MINIMO:
         raise DatosNoSirven(f"solo {int(ajusta.sum())} filas para aprender; hacen falta {MINIMO}")
-    errores = {pena: z[prueba] - _sale(x[prueba], _ajusta(x[ajusta], z[ajusta], pena)) for pena in PENAS}
+    errores = {pena: z[prueba] - predice(x[prueba], pesos_de(x[ajusta], z[ajusta], pena)) for pena in PENAS}
     mejor = min(errores, key=lambda pena: float(np.abs(errores[pena]).mean()))
     return mejor, errores[mejor]
 
@@ -54,7 +54,7 @@ def _lineal(juego: str, causas: Sequence[Causa], vista: Vista, p: Pregunta) -> n
     for h, salto in enumerate(p.horizontes):
         a = aprende(f, h)
         pena, errores = elige(limpia(a.x), a.z, a.semana, salto)
-        centro = _sale(limpia(f.x[:cuantos, -1, h]), _ajusta(limpia(a.x), a.z, pena))
+        centro = predice(limpia(f.x[:cuantos, -1, h]), pesos_de(limpia(a.x), a.z, pena))
         z[:, h] = centro[:, None] + np.quantile(errores, p.niveles)
     return desde_z(f, z, cuantos)
 
