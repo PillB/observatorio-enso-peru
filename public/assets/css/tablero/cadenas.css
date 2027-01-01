@@ -228,6 +228,8 @@
 [data-subpestana=cadenas] .pue-puesto small { display: block; font-size: 0.75rem; color: var(--fg-2); }
 [data-subpestana=cadenas] .pue-toldo { flex: none; width: 1.7rem; height: 1.56rem; }
 [data-subpestana=cadenas] .pue-viene { grid-area: 2 / 3; min-width: 0; padding-right: 3.6rem; color: var(--fg-2); }
+[data-subpestana=cadenas] .pue-suele { padding-right: 0; font-size: 0.8rem; }
+[data-subpestana=cadenas] .pue-clave { color: var(--fg); padding-bottom: 0.3rem; }
 [data-subpestana=cadenas] .pue-abanico { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .pue-abanico text { fill: var(--fg); font-size: 0.8rem; font-weight: 600; }
 /* Con la letra al doble en un teléfono, todo en una columna: nada se corta ni sale de la pantalla. */
@@ -285,7 +287,7 @@
 [data-subpestana=cadenas][data-ancha] .pue-lineas { display: contents; }
 [data-subpestana=cadenas][data-ancha] .pue-rotulo { grid-area: 1 / 1; flex-direction: column; }
 [data-subpestana=cadenas][data-ancha] .pue-cuadro { grid-area: 1 / 2 / 3; }
-@media (forced-colors: active) { [data-subpestana=cadenas] :is(.cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
+@media (forced-colors: active) { [data-subpestana=cadenas] :is(.via-panel svg, .cad-maquina svg, .cad-tira, .cad-clave i, .cad-senal) { forced-color-adjust: none; } }
 /* En papel: un título con su fecha, sin botones, con los colores que dicen algo y del tamaño de la pantalla (``alImprimir`` en pantalla.js). */
 [data-subpestana=cadenas] .cad-papel { display: none; }
 @media print {
@@ -300,7 +302,7 @@
 }
 
 /* En la chacra: un termómetro por provincia, con una raya en lo que aguanta el cultivo. El naranja es del calor y de nada más; el verde azulado, de la hectárea. */
-[data-subpestana=cadenas] { --cha-calor: var(--s1); --cha-da: var(--s2); }
+[data-subpestana=cadenas] { --cha-calor: var(--s1); --cha-menos: var(--fg-2); }
 [data-subpestana=cadenas] .cha-maquina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1rem; }
 [data-subpestana=cadenas] .cha-mapa { display: none; }
 [data-subpestana=cadenas] .cha-filas li { overflow: clip; } /* la raya del límite llega al borde de su fila y sigue en la otra */
@@ -328,8 +330,8 @@
 [data-subpestana=cadenas] .cha-cada { fill-opacity: 0.45; }
 [data-subpestana=cadenas] .cha-usual { stroke: var(--bg-elev); stroke-width: 2; stroke-dasharray: 3 2; }
 [data-subpestana=cadenas] .cha-limite { stroke: var(--fg); stroke-width: 2; }
-[data-subpestana=cadenas] .cha-da { fill: var(--cha-da); }
-[data-subpestana=cadenas] .cha-puede { fill: var(--cha-da); fill-opacity: 0.35; }
+[data-subpestana=cadenas] .cha-menos { fill: var(--cha-menos); }
+[data-subpestana=cadenas] .cha-hasta { fill: var(--cha-menos); fill-opacity: 0.3; }
 [data-subpestana=cadenas] .cha-dos { grid-column: 1 / -1; }
 [data-subpestana=cadenas] .cha-rinde { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: 0.6rem; align-items: center; }
 [data-subpestana=cadenas][data-ancha] .cha-corto { display: none; }
@@ -342,13 +344,14 @@
 @container (width < 50rem) { [data-subpestana=cadenas][data-ancha] .cha-con-cosecha .cha-eje text:not(.cha-eje-limite) { display: none; } }
 [data-subpestana=cadenas] .cha-sin { color: var(--fg-2); }
 [data-subpestana=cadenas] .cha-sin svg { opacity: 0.35; }
+[data-subpestana=cadenas] .cha-sin .cha-sobre { fill: var(--na); fill-opacity: 1; } /* el naranja desteñido se confundía con el claro, que es lo de cada año */
 [data-subpestana=cadenas] .cha-calor { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
 [data-subpestana=cadenas] .cha-calor-v { fill: var(--cha-calor); stroke: var(--bg-elev); stroke-width: 1.5; }
 [data-subpestana=cadenas] .cha-calor-l { fill: none; stroke: var(--bg-elev); stroke-width: 2; stroke-linecap: round; }
 [data-subpestana=cadenas] .cad-clave .cha-c-sobre { background: var(--cha-calor); }
 [data-subpestana=cadenas] .cad-clave .cha-c-cada { background: color-mix(in srgb, var(--cha-calor) 45%, transparent); }
-[data-subpestana=cadenas] .cad-clave .cha-c-da { background: var(--cha-da); }
-[data-subpestana=cadenas] .cad-clave .cha-c-puede { background: color-mix(in srgb, var(--cha-da) 35%, transparent); }
+[data-subpestana=cadenas] .cad-clave .cha-c-menos { background: var(--cha-menos); }
+[data-subpestana=cadenas] .cad-clave .cha-c-hasta { background: color-mix(in srgb, var(--cha-menos) 30%, transparent); }
 [data-subpestana=cadenas] .cad-clave .cha-c-usual { background: repeating-linear-gradient(180deg, var(--bg-elev) 0 3px, var(--na) 3px 5px) center / 3px 100% no-repeat var(--na); }
 [data-subpestana=cadenas] .cha-punto { fill: var(--bg-elev); stroke: var(--na); stroke-width: 4; }
 [data-subpestana=cadenas] .cha-punto.cha-sobre { fill: var(--cha-calor); stroke: var(--bg-elev); stroke-width: 2; }
@@ -379,3 +382,27 @@
 [data-subpestana=cadenas][data-ancha] .cha-historia { grid-template-columns: 14rem minmax(0, 1fr); }
 [data-subpestana=cadenas][data-ancha] .cha-historia .cad-tira { height: clamp(3.4rem, 9vh, 7rem); }
 [data-subpestana=cadenas][data-ancha] .cha-pie { grid-template-columns: 14rem minmax(0, 1fr); align-items: end; }
+
+/* «En el camino»: el diésel de un viaje. Las dos causas van en el mismo azul; en naranja, solo lo que existe cuando pasan las dos. */
+[data-subpestana=cadenas] .via-maquina { display: block; width: 100%; overflow: visible; }
+[data-subpestana=cadenas] .via-antes { fill: var(--tb-b1); }
+[data-subpestana=cadenas] :is(.via-via, .via-diesel) { fill: var(--cad-hay); stroke: var(--bg-elev); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .via-extra { fill: var(--s1); stroke: var(--bg-elev); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .via-vidrio { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+[data-subpestana=cadenas] .via-letrero { fill: var(--fg); font-size: 0.95rem; font-weight: 700; }
+[data-subpestana=cadenas] .via-dato { fill: var(--fg-2); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .via-parte { fill: var(--tb-b3-tinta, #ffffff); font-size: 0.88rem; }
+[data-subpestana=cadenas] .via-t-antes { fill: var(--fg); }
+[data-subpestana=cadenas] .via-t-extra { fill: var(--bg-elev); font-weight: 700; }
+[data-subpestana=cadenas] .via-cifra { font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas]:not([data-ancha]) .via-largo { display: none; }
+[data-subpestana=cadenas] .cad-clave .via-c-extra { background: var(--s1); }
+[data-subpestana=cadenas] .via-llave { cursor: pointer; }
+[data-subpestana=cadenas] .via-llave circle { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 2; }
+[data-subpestana=cadenas] .via-llave .via-toque { fill: transparent; stroke: none; }
+[data-subpestana=cadenas] .via-llave path { stroke: var(--fg); stroke-width: 4; stroke-linecap: round; }
+[data-subpestana=cadenas] .via-pie { display: grid; gap: 0.6rem 1.5rem; padding-top: 0.5rem; }
+[data-subpestana=cadenas] .via-barra { display: block; width: 100%; }
+[data-subpestana=cadenas] .via-entero { fill: var(--bg-sunk); stroke: var(--cad-vidrio); }
+[data-subpestana=cadenas] .via-hasta { fill: var(--s1); fill-opacity: 0.45; }
+[data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: auto minmax(0, 1fr); align-items: center; }

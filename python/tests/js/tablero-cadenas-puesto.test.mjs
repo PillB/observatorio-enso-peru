@@ -177,9 +177,17 @@ test('la página: cada fila dice sus dos cambios, y el elegido manda en el titul
   assert.match(sinMarcas(pagina(estado({ alimento: 'papa' }), PAGINA)), /¿Cuánto cuesta la papa en los puestos de Lima\?/);
 });
 
-test('sin pronósticos no hay columna vacía; con alguno, los otros quedan en blanco', () => {
+test('qué quiere decir el grosor se lee antes que los tubos', () => {
+  const h = String(pagina(estado({}, [PRONOSTICO]), PAGINA)), clave = h.indexOf('Más grueso, cambió más el precio del kilo');
+  assert.ok(clave > 0 && clave < h.indexOf('pue-filas'), `${clave}`); assert.match(sinMarcas(h), /lo más probable hasta el 13 ene, 7 u 8 de cada 10 veces/); assert.doesNotMatch(h, /\bcae\b/);
+});
+
+test('sin pronósticos no hay columna vacía; con alguno, los otros dicen lo que suelen costar ese mes', () => {
   const sin = String(pagina(estado(), PAGINA)), uno = String(pagina(estado({}, [PRONOSTICO]), PAGINA));
-  assert.match(sin, /pue-sin-viene/); assert.doesNotMatch(sin, /hasta el 13 ene/);
+  assert.match(sin, /pue-sin-viene/); assert.doesNotMatch(sin, /hasta el 13 ene|Lo usual en/);
+  const usuales = [['2026-12-27', 9], ['2027-01-03', 2], ['2027-01-10', null], ['2027-01-17', 2.5]], otro = (mas) => { const e = estado({}, [PRONOSTICO]); for (const a of e.puesto.l) a.r = { ...a.r, usualesQueVienen: usuales, ...mas }; return String(pagina(e, PAGINA)); };
+  assert.equal(sinMarcas(otro()).match(/Lo usual en enero: cerca de S\/ 2,25/g).length, 2); // papa y zanahoria; el limón lleva su franja
+  assert.doesNotMatch(otro({ indice: 1 }), /Lo usual en enero/); // lo usual es de otra mezcla de variedades que el precio de al lado
   assert.doesNotMatch(uno, /pue-sin-viene/); assert.equal(uno.match(/pue-banda/g).length, 1);
   assert.equal(uno.match(/7 u 8 de cada 10 veces/g).length, 2); assert.equal(uno.match(/de cada 10/g).length, 2); // en la clave y en «lo que viene»
   assert.doesNotMatch(String(pagina(estado({}, [{ ...PRONOSTICO, publicable: false }]), PAGINA)), /pue-banda/);

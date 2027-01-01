@@ -246,7 +246,7 @@ test('lo que cuesta de costumbre el mes que viene va con el gris, en soles; sin 
   assert.match(con(l, { valor: 2, indice: 3, variedad: 'Papa blanca' }), /cerca de S\/\u00a01,60 el kilo de papa blanca[;.]/); // el gris es de todas juntas; el precio, de una
   for (const nada of [undefined, [], [['2027-01-24', null]]]) assert.match(con(nada), /lo usual de 2021 a 2025[;.]/);
   assert.doesNotMatch(con(l), /Lo que viene|[Pp]ronóstico/);
-  assert.match(con(l, {}, true), /Lo que viene\. +Hasta el /);
+  assert.match(con(l, {}, true), /Lo que viene\. +Lo más probable el /);
 });
 
 test('lo usual sigue en las semanas que vienen, y dice de qué años es', () => {
@@ -283,8 +283,8 @@ test('la provincia de la vía cortada lleva su departamento, que es el nombre de
 
 test('el rango va en soles si es de un precio que alguien paga, y en por ciento si es de varias variedades juntas', () => {
   const p = { ...pronostico(true), semanas: [{ fecha: '2027-01-24', p10: 1.5, p50: 2.2, p90: 3.28, base: 2.2 }] }, f = (r) => dice.loQueViene(p, r).replaceAll('\u00a0', ' ');
-  assert.equal(f({ fecha: '2026-12-30', valor: 2, indice: 2 }), 'Hasta el 24 ene, 8 de cada 10 veces cae entre S/ 1,50 y S/ 3,28 el kilo.');
-  assert.equal(f({ fecha: '2026-12-30', valor: 2.4, indice: 2 }), 'Hasta el 24 ene, 8 de cada 10 veces cae entre 25 % menos y 64 % más que el 30 dic.');
+  assert.equal(f({ fecha: '2026-12-30', valor: 2, indice: 2 }), 'Lo más probable el 24 ene: entre S/ 1,50 y S/ 3,28 el kilo; pasa 8 de cada 10 veces.');
+  assert.equal(f({ fecha: '2026-12-30', valor: 2.4, indice: 2 }), 'Lo más probable el 24 ene: entre 25 % menos y 64 % más que el 30 dic; pasa 8 de cada 10 veces.');
 });
 
 test('lo que viene así desde hace meses se dice, y lo que recién empieza no', () => {
@@ -359,11 +359,11 @@ test('se dibujan solo los rangos que pasaron su prueba', () => {
 test('lo que viene dice entre qué y qué contra el último precio, y qué quiere decir la franja', () => {
   const r = { fecha: '2026-12-30', valor: 7, indice: 4 }, semana = (p10, p90, fecha = '2027-01-03') => ({ fecha, p10, p25: p10, p50: 3, p75: p90, p90, base: 3.2 });
   const con = (mas, dia = r) => dice.loQueViene({ ...pronostico(true), semanas: [semana(2, 5)], ...mas }, dia);
-  assert.equal(con({}), 'Hasta el 3 ene, 8 de cada 10 veces cae entre 50\u00a0% menos y 25\u00a0% más que el 30 dic.');
-  assert.match(con({ semanas: [semana(1, 9), semana(5, 6, '2027-01-10')] }), /^Hasta el 10 ene, .* entre 25\u00a0% y 50\u00a0% más que el 30 dic\./);
-  assert.match(con({ semanas: [semana(1, 3)] }), / entre 25\u00a0% y 75\u00a0% menos que el 30 dic\./);
-  for (const dia of [null, { fecha: '2026-12-26', valor: 7, indice: 9 }]) assert.match(con({ semanas: [semana(1.6, 4.8)] }, dia), / entre 50\u00a0% menos y 50\u00a0% más que el 27 dic\./); // sin un día posterior, contra el precio con que se hizo: 3,2
-  assert.match(con({ rangoAncho: true }), /30 dic\. La franja va más ancha: /);
+  assert.equal(con({}), 'Lo más probable el 3 ene: entre 50\u00a0% menos y 25\u00a0% más que el 30 dic; pasa 8 de cada 10 veces.');
+  assert.match(con({ semanas: [semana(1, 9), semana(5, 6, '2027-01-10')] }), /^Lo más probable el 10 ene: entre 25\u00a0% y 50\u00a0% más que el 30 dic;/);
+  assert.match(con({ semanas: [semana(1, 3)] }), / entre 25\u00a0% y 75\u00a0% menos que el 30 dic;/);
+  for (const dia of [null, { fecha: '2026-12-26', valor: 7, indice: 9 }]) assert.match(con({ semanas: [semana(1.6, 4.8)] }, dia), / entre 50\u00a0% menos y 50\u00a0% más que el 27 dic;/); // sin un día posterior, contra el precio con que se hizo: 3,2
+  assert.match(con({ rangoAncho: true }), /veces\. La franja va más ancha: /);
   assert.doesNotMatch(con({}), /ancha/);
 });
 
