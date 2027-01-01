@@ -143,3 +143,23 @@ test('una emergencia es un mínimo, y la tarjeta lo dice', () => {
   assert.match(texto(tarjeta(t, AHORA)), /118 huaicos y deslizamientos.*al menos/);
   assert.match(numeroDe(temasDe('hoy', EMERGENCIAS('huaicos', dias(59, () => 2))), 'emergencias-huaicos').extra, /^al menos; COEN, desde el 01\/11/);
 });
+
+test('sin ninguno en los 2 meses, o en el mes, la semana es parte del total y no de un cero', () => {
+  const antes = fila('agua-cortes', 'agua', 0, { acumula: { nuevos: { desde: '2026-11-01', dias: 1, valores: dias(58, (k) => (k < 2 ? 50 : 0)) } } });
+  for (const periodo of ['temporada', 'mes']) {
+    const { columnas } = numeroDe(temasDe(periodo, antes), 'agua');
+    assert.deepEqual([columnas.grande, ...columnas.filas.map((f) => f.dice)], ['100', '0 %', '0 %'], periodo);
+    assert.match(columnas.filas[1].todo, /: 0, 0 % del total;/, periodo);
+  }
+  const altos = { temporada: TRAMO(8, '2026-12-01'), bimestre: TRAMO(0, '2027-01-05', { antes: 8 }), mes: TRAMO(0, '2027-02-02', { antes: 0 }), semana: TRAMO(0, '2027-02-23', { antes: 0 }) };
+  assert.match(numeroDe(temasDe('temporada', ...RIOS(altos)), 'rios').columnas.filas[1].todo, /: 0, 0 % del total;/);
+});
+
+test('con días sin leer, menos ríos altos que antes no es una baja; más que antes sí es un alza, y dice «al menos»', () => {
+  const conSemana = (valor) => numeroDe(temasDe('semana', ...RIOS({ temporada: TRAMO(40, '2026-12-01'), semana: TRAMO(valor, '2027-02-23', { antes: 20, minimo: true }) })), 'rios').columnas.filas[0];
+  const menos = conSemana(5), mas = conSemana(30);
+  assert.deepEqual([menos.signo, menos.grado], ['', '']);
+  assert.match(menos.todo, /: al menos 5, .*sin color: faltan días por leer/);
+  assert.equal(mas.signo, '▲');
+  assert.match(mas.todo, /: al menos 30, .*\+50 %/);
+});

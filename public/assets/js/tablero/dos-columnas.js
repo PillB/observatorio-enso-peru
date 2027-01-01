@@ -40,12 +40,13 @@ function deHechos(x, { h, i, tramo }) {
   return { total: { valor: tramo.valor, de: `desde ${fechaCorta(tramo.desde)}` }, dos: dos.falta || dos.parcial ? null : { ...dos, ritmo: ritmo(x, ahora, antes, 'mes', `frente a ${BIMESTRE.frente}`) }, sem: hechosEn(i, h.cual, 'semana'), desde: tramo.desde };
 }
 const SIN = (rotulo, porque) => ({ rotulo, dice: 's/d', signo: '', grado: '', todo: `${rotulo}: sin dato. ${porque}` });
-const fila = (rotulo, t, de, que, r) => ({ rotulo, dice: parte(t.valor, de).replace('menos de ', '<\u00a0'), signo: r.signo, grado: r.grado, todo: `${rotulo}, ${rangoDeDias(t)}: ${fmtNumber(t.valor)}, ${parte(t.valor, de)} ${que}; ${r.dice}` });
-/** La última semana, como parte de lo que va arriba de ella. Sin eso, se compara con el total, y lo dice. */
+const fila = (rotulo, t, de, que, r) => ({ rotulo, dice: parte(t.valor, de).replace('menos de ', '<\u00a0'), signo: r.signo, grado: r.grado, todo: `${rotulo}, ${rangoDeDias(t)}: ${t.minimo ? 'al menos ' : ''}${fmtNumber(t.valor)}, ${parte(t.valor, de)} ${que}; ${r.dice}` });
+const hubo = (t) => t && t.valor > 0;
+/** La última semana, como parte de lo que va arriba de ella. Sin eso, o si eso es cero, es parte del total, y lo dice. */
 function laSemana(x, { total, dos, sem }, que = 'de esos 2 meses') {
   if (sem.falta) return SIN('1 semana', sem.falta);
   const { ahora, antes } = sem.previo || {};
-  return fila('1 semana', sem, (dos || total).valor, dos ? que : 'del total', ritmo(x, ahora, antes, 'semana', 'frente a la semana anterior'));
+  return fila('1 semana', sem, (hubo(dos) ? dos : total).valor, hubo(dos) ? que : 'del total', ritmo(x, ahora, antes, 'semana', 'frente a la semana anterior'));
 }
 const queFalta = (desde) => (desde ? `Hay datos desde el ${fechaCorta(desde)}.` : 'Falta una semana en su historia.');
 /** {total, de, filas} o ``null``: un promedio, una fórmula o un cero no se parten. */
@@ -71,12 +72,14 @@ export function conTotalFijo(x, fijo, { h, m, i, tramo, de }, filas, periodo) {
   const mes = tramo.parcial ? SIN('1 mes', queFalta(tramo.desde)) : fila('1 mes', tramo, total.valor, 'del total', ritmo(de, tramo.previo.ahora, tramo.previo.antes, 'mes', 'frente a las 4 semanas anteriores'));
   return { ...x, columnas: { ...c, filas: [mes, laSemana(de, { total, dos: tramo.parcial ? null : tramo, sem }, 'de ese mes')] } };
 }
+/** Con días sin leer, los de ahora son un mínimo: si ya son más que antes, subió; si son menos, no se sabe. */
+const ritmoDe = (x, t, plazo) => (t.minimo && t.valor <= t.antes ? { signo: '', grado: '', dice: 'sin color: faltan días por leer' } : ritmo(x, t.valor, t.antes, plazo === 7 ? 'semana' : 'mes', 'frente a los mismos días de antes'));
 /** Los lugares que estuvieron altos (ext_altos.py): cuántos distintos desde que se anotan y, de esos, cuántos en cada plazo. */
 export function deLugares(x, altos, periodo) {
   const total = altos.temporada, rotulos = { temporada: ['2 meses', altos.bimestre], mes: ['1 mes', altos.mes] }[periodo];
   if (!(total?.valor > 0)) return null;
-  const parteDe = (rotulo, t, de, que, plazo) => (t && !faltanDias(t, plazo) ? fila(rotulo, t, de.valor, que, ritmo(x, t.valor, t.antes, plazo === 7 ? 'semana' : 'mes', 'frente a los mismos días de antes')) : SIN(rotulo, queFalta(total.desde)));
-  const largo = rotulos && !faltanDias(rotulos[1], DIAS[periodo]) && rotulos[1], semana = parteDe('1 semana', altos.semana, largo || total, largo ? QUE[periodo] : 'del total', 7);
+  const parteDe = (rotulo, t, de, que, plazo) => (t && !faltanDias(t, plazo) ? fila(rotulo, t, de.valor, que, ritmoDe(x, t, plazo)) : SIN(rotulo, queFalta(total.desde)));
+  const largo = rotulos && hubo(rotulos[1]) && !faltanDias(rotulos[1], DIAS[periodo]) && rotulos[1], semana = parteDe('1 semana', altos.semana, largo || total, largo ? QUE[periodo] : 'del total', 7);
   return { valor: total.valor, grande: fmtNumber(total.valor), de: `desde ${fechaCorta(total.desde)}`, filas: rotulos ? [parteDe(rotulos[0], rotulos[1], total, 'del total', DIAS[periodo]), semana] : [semana] };
 }
 const DIAS = { temporada: 56, mes: 28 }, QUE = { temporada: 'de esos 2 meses', mes: 'de ese mes' };

@@ -28,6 +28,9 @@ Las tarjetas mezclaban un total, un cambio porcentual y una flecha junto al mism
 | Al salir el aviso de lluvia de la tarjeta se pierde el rojo del tema | Fixed: pasa a la ventana y sigue dando su color. `las inundaciones se cuentan por las emergencias que hubo, y el aviso pasa a la ventana sin dejar de dar su color` |
 | Una laguna glaciar en rojo no se ve porque salió de la tarjeta | Fixed: en rojo, vuelve. En naranja o amarillo queda en la ventana y en el mapa. `tablero-lagunas.test.mjs` |
 | Los íconos tapan la cifra del mapa o se leen como un aviso propio | Fixed: van debajo de la cifra, solo donde la fuente da rojo, y no salen con los pines de un número. `se quitan con su botón, y no salen con un número encima` |
+| Hubo eventos antes y ninguno en los 2 meses: la semana se dividía entre cero | Fixed: pasa a ser parte del total, y lo dice. `sin ninguno en los 2 meses, o en el mes, la semana es parte del total y no de un cero` |
+| Faltan días por leer y menos ríos altos se ven como una baja | Fixed: dice «al menos» y no lleva color; si aun así son más que antes, sube. `con días sin leer, menos ríos altos que antes no es una baja; más que antes sí es un alza, y dice «al menos»` |
+| El mes llega escrito «setiembre» y EsSalud desaparece | Fixed: `septiembre se lee con «p» o sin ella`, en `tablero-camas.test.mjs` |
 
 ## Lo que se cede
 

@@ -95,7 +95,7 @@ test('sin EsSalud, o sin su mes, la página queda como estaba', () => {
 });
 
 const clinica = (codigo, camas, n, mes = 'noviembre de 2026') => ({ ...cama(codigo, camas, null, 'clinicas-camas'), nombre: `Camas en ${n} establecimientos privados, ${mes}`, nivel: null, fuente: 'clinicas-camas', datosHasta: '2026-12-01T04:59:59Z' });
-const CON_CLINICAS = [...CON_ESSALUD, clinica('PE', 6868, 317), clinica('15', 3000, 120), clinica('07', 200, 9), clinica('23', 1, 1)];
+const CON_CLINICAS = [...CON_ESSALUD, clinica('PE', 6868, 317), clinica('15', 3000, 120), clinica('07', 200, 9), { ...clinica('23', 1, 1), nombre: 'Camas en 1 establecimiento privado, noviembre de 2026' }];
 
 test('las clínicas dicen cuántas camas tienen, nunca cuántas están ocupadas, y no cambian lo demás', () => {
   const d = lee(doc(CON_CLINICAS), AHORA), arriba = plano(titular({ d, ahora: AHORA })), s = secciones({ d, tipo: 'camas', marcado: '', geo: { pais: null, falla: '' } }, todas);
@@ -117,4 +117,8 @@ test('sin el total de las clínicas, la página queda como estaba', () => {
     assert.equal(d.clinicas, null);
     assert.doesNotMatch(plano(`${titular({ d, ahora: AHORA })} ${s['cam-zonas'].cuerpo} ${s['cam-deptos'].cuerpo}`), /Clínicas|SUSALUD/);
   }
+});
+
+test('septiembre se lee con «p» o sin ella', () => {
+  for (const mes of ['setiembre de 2026', 'septiembre de 2026']) assert.equal(lee(doc([...DIA, essalud('PE', 800, 1000, mes)]), AHORA).essalud?.mes, mes);
 });
