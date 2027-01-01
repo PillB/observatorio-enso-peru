@@ -35,8 +35,8 @@ _RENGLONES = """([raiz, solo]) => {
     const escala = svg ? e.getScreenCTM()?.a || 1 : 1, halo = svg && s.stroke !== 'none' && parseFloat(s.strokeWidth) * escala >= 2 ? s.stroke : null;
     for (const l of r.getClientRects()) {
       const caja = [Math.max(c[0], l.left), l.top, Math.min(c[2], l.right), l.bottom], alto = l.bottom - l.top;
-      /* A un renglón que el borde de su lista o de la ventana deja cortado le falta deslizar, no contraste. */
-      if (caja[2] - caja[0] < 2 || alto < 4 || c[1] > l.top + 0.5 || c[3] < l.bottom - 0.5 || tapado(e, (caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2)) continue;
+      /* A un renglón que el borde de su lista o de la ventana deja cortado, o que la cinta del pie tapa a medias, le falta deslizar, no contraste. */
+      if (caja[2] - caja[0] < 2 || alto < 4 || c[1] > l.top + 0.5 || c[3] < l.bottom - 0.5 || [0.15, 0.5, 0.85].some((k) => tapado(e, (caja[0] + caja[2]) / 2, caja[1] + k * alto))) continue;
       salen.push({ texto: nodos.currentNode.data.trim().slice(0, 40), clase: `${e.tagName.toLowerCase()}.${[...e.classList].join('.') || [...e.parentElement.classList].join('.')}`, caja, color: svg ? s.fill : s.color, opaca: opaca(e), halo, px: parseFloat(s.fontSize) * escala, peso: Number(s.fontWeight) });
     }
   }

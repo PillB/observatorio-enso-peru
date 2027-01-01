@@ -10,9 +10,11 @@
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
+//   GET  cifrado           POST cifrado       administrador: cómo van los indicadores cifrados, y cifrar lo que ya estaba (tablero-cifrado-admin.js)
 //   cuentas, cuentas/ingresos, cuentas/registro, cuentas/exportar   administrador (tablero-cuentas-admin.js)
 //   POST invitacion                           sin sesión: la persona invitada recibe su contraseña (tablero-invitaciones.js)
 //   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
+//   POST ingesta/externo, /publico, /alimentos     Google Cloud con TABLERO_NUBE_TOKEN (docs/tablero/nube.md)
 //   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN; tormentas, también TABLERO_TORMENTAS_RESPALDO_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
 //   GET  tormentas, GET radar                públicas: el último documento de tormentas o del radar, o null (tablero-tormentas.js)
@@ -24,6 +26,8 @@
 import { pedirActualizacion, seOfrece, verActualizacion } from './tablero-actualizacion.js';
 import { exigirAccess } from './tablero-access.js';
 import { crearTablas, esDemo, hechosDeVerdad, horaZ, leerAlCorte, leerVigentes, aRegistro, modo, ultimoDocumento } from './tablero-base.js';
+import { diceFalla, FallaDeCifrado } from './tablero-cifrado.js';
+import { cifrarGuardados, cuentaConexion, seLeen, verCifrado } from './tablero-cifrado-admin.js';
 import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
 import { documentoInterno } from './tablero-documento.js';
 import { hechos } from './tablero-hechos.js';
@@ -118,7 +122,7 @@ async function estado(c) {
   const acceso = accesoDe(session, env), ahora = Date.now();
   const [externo, prospectiva, interno, indicadores, anotados] = await Promise.all([
     ultimoDocumento(db, env, 'externo'), veProyeccion(session) ? ultimoDocumento(db, env, 'prospectiva') : null, internoDe(db, esDemo(env), session, ahora),
-    indicadoresInternos(db, session, ahora),
+    indicadoresInternos(c, ahora),
     hechos(db, env, ahora, session), anotaUnaVez(c, 'vio', session.interno ? 'tablero-interno' : 'tablero-externo'),
   ]);
   // Los documentos de los robots se pegan tal cual: volver a leerlos gastaría la CPU del plan gratuito.
@@ -139,10 +143,10 @@ async function oficial({ db, env, request, session }) {
 const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
 
 async function salud(env) {
-  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null };
+  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null, horasDesdeAlimentos: null, indicadoresLegibles: null };
   if (!env.TABLERO_DB || !Object.keys(delSecreto(env)).length || !tokenListo(env)) return json(nada); // sin el secreto no hay cuenta de rescate
-  const [e, p, u, t, r] = await Promise.all(['externo', 'prospectiva', 'publico', 'tormentas', 'radar'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
-  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r) });
+  const [legibles, e, p, u, t, r, a] = await Promise.all([seLeen(env.TABLERO_DB, env), ...['externo', 'prospectiva', 'publico', 'tormentas', 'radar', 'alimentos'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en'))]);
+  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r), horasDesdeAlimentos: horasDesde(a), indicadoresLegibles: legibles });
 }
 
 const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : sinPermisoDeAdmin());
@@ -165,6 +169,7 @@ const CON_SESION = {
   'registros/lote': { POST: guardarLote },
   historial: { GET: anotado('historial', verHistorial) },
   exportar: { GET: exportar },
+  cifrado: { GET: soloAdmin(verCifrado), POST: soloAdmin(cifrarGuardados) },
   config: { GET: soloAdmin(verConfig), POST: soloAdmin(guardarConfig) },
   ...RUTAS_CUENTAS,
 };
@@ -200,7 +205,9 @@ async function ingreso(request, env, url) {
   const body = await readJson(request, MAX_CUERPO);
   return conTablas(env.TABLERO_DB, async () => {
     if (!await hayCuentas(env)) return fail(503, 'No hay cuentas configuradas (TABLERO_USERS).');
-    return consola.login(env, url, body, clientIp(request), { previous: await consola.tokenHashes(request), seen: desdeDonde(request) });
+    const r = await consola.login(env, url, body, clientIp(request), { previous: await consola.tokenHashes(request), seen: desdeDonde(request) });
+    if (r.ok) await cuentaConexion(env.TABLERO_DB, request);
+    return r;
   });
 }
 
@@ -259,7 +266,7 @@ async function atender(request, env, url, ruta) {
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
   if (esDeOtroDespliegue(url)) return fail(403, `Esta es la dirección de un despliegue. Para entrar o enviar datos use la del sitio: ${url.hostname.replace(/^[^.]+\./, '')}`);
-  const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas|radar)$/);
+  const robot = ruta.match(/^ingesta\/(externo|publico|alimentos|prospectiva|tormentas|radar)$/);
   if (robot) return ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;
@@ -268,6 +275,11 @@ async function atender(request, env, url, ruta) {
 }
 
 const CUPO = /exceeded D1's free tier/i;
+
+function deCifrado(e, ruta) {
+  console.error('tablero', ruta, 'cifrado', e.clase, e.cual); // qué llave o qué fila, nunca un valor
+  return fail(503, diceFalla(e));
+}
 
 function deError(e, ruta) {
   if (e?.status === 400) return fail(400, 'JSON inválido.');
@@ -284,6 +296,6 @@ export async function handle(request, env) {
   try {
     return await atender(request, env, url, ruta);
   } catch (e) {
-    return deError(e, Object.hasOwn(CON_SESION, ruta) ? ruta : 'otra');
+    return (e instanceof FallaDeCifrado ? deCifrado : deError)(e, Object.hasOwn(CON_SESION, ruta) ? ruta : 'otra');
   }
 }

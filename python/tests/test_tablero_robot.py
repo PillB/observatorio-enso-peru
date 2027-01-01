@@ -195,7 +195,7 @@ def test_pedir_una_publicacion_va_en_su_propio_trabajo_solo_en_main_y_sin_espera
     pide = f["jobs"]["pronostico"]
     assert "pronostico-turno.cjs" in json.dumps(pide["steps"]) and pide["if"] == "github.ref == 'refs/heads/main'" and "needs" not in pide
     # el permiso de pedir corridas es solo suyo: el trabajo que lee archivos de internet no lo tiene
-    assert [k for k, t in f["jobs"].items() if "actions" in t.get("permissions", {})] == ["pronostico"] and f["permissions"] == {"contents": "read"}
+    assert [k for k, t in f["jobs"].items() if t.get("permissions", {}).get("actions") == "write"] == ["pronostico"] and f["permissions"] == {"contents": "read"}
     assert "secrets." not in json.dumps(pide)
 
 
@@ -257,7 +257,8 @@ def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
     con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
     assert [p["name"] for p in con_token] == ["Send the document"]
-    assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
+    # con «revisa» Google está al día: se lee para probar el respaldo y no se envía (tablero-turno.cjs)
+    assert con_token[0]["if"] == "github.ref == 'refs/heads/main' && needs.turno.outputs.toca != 'revisa'"
 
 
 def test_la_lectura_acaba_antes_que_su_paso_y_su_trabajo():

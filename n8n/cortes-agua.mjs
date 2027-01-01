@@ -2,6 +2,7 @@
 // decida activarlo. Lo construye y comprueba build.mjs, como a los demás.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { NOMBRE } from './nombre.mjs';
 
 const leer = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const biblioteca = (p) => leer(p).split('// @export')[0].trimEnd();
@@ -81,8 +82,7 @@ const agente = (nombre, pos) => nodo(nombre, lc('agent'), 3, pos, {
 // ---- Flujo ----
 
 const SUNASS = 'https://aplicaciones.sunass.gob.pe/Interrupciones';
-// El nombre con el que se presentan todos los flujos del proyecto.
-const UA = { sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: 'Observatorio-ENSO-Peru/4.0 (+https://github.com/PillB/observatorio-enso-peru; datos abiertos; n8n)' }] } };
+const UA = { sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: NOMBRE }] } };
 
 const campos = (pares) => ({ assignments: { assignments: pares.map(([name, value]) => ({ id: huella(name).slice(0, 8), name, value, type: 'string' })) }, options: {} });
 const REINTENTA = { retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 };

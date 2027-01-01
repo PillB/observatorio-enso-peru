@@ -10,7 +10,7 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 | R2 | Quién lo sufre: el televisor tras un corte, dos personas en una computadora, quien imprime y quien pliega el mapa | `test_volver_a_intentar_se_dice_solo_mientras_sea_cierto`, `test_con_el_mapa_plegado_un_numero_abre_su_lista` |
 | R3 | Otras rutas: una biblioteca de estados, o arreglar cada caso donde nace. Ver el equipo rojo de abajo | Sin prueba: es la comparación que decide |
 | R4 | Equipo rojo: se sospechó que quitar un número lo dejaba nombrado en el mapa y que un día vencido dejaba vacío «Lo que viene». Se probaron y ninguna era cierta: no se tocó nada | Sin prueba nueva: no había defecto |
-| R5 | Los arreglos E27 a E34. E36 lo corrigió el #514 y E35 queda para un PR aparte | `test_tablero_estados.py`: 12 casos fallan con el código de antes |
+| R5 | Los arreglos E27 a E34. E36 lo corrigió el #514 y E35 el #578 | `test_tablero_estados.py`: 12 casos fallan con el código de antes |
 | R6 | Lo parecido: el cierre con otra cuenta estaba igual en las consolas de carga y de lugares. Una prueba esperaba «Sesión cerrada» con la de otra persona abierta: ahora pide que se diga | `si en el navegador ya entró otra cuenta, no se dice «cerrada» a secas: esa sigue abierta` |
 | R7 | Recorrido de cada control en siete pantallas, 24 recorridos al azar de 200 pasos y quince páginas del sitio publicado | `test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado`, que salió de ahí |
 | R7b | La CI falló una vez en el contraste de una hora (4,46 de 4,5). No era el color: la herramienta medía la cinta de avisos mientras corría, y en un equipo lento la foto salía unos píxeles después. Ahora la detiene para medir | `test_lo_que_corre_se_mide_contra_su_propio_fondo` |
