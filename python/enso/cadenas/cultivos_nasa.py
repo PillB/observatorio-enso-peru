@@ -83,9 +83,18 @@ def _tramo(x: np.ndarray, desde: Any, hasta: Any) -> slice:
     return slice(int(dentro[0]), int(dentro[-1]) + 1)
 
 
-def recorta(zarr: str, variable: str, desde: str, hasta: str, trae: Trae = de_la_red) -> Recorte:
+def _metas(trae: Trae, zarr: str, variable: str, unidad: Optional[str]) -> dict[str, Any]:
+    if (crudo := trae(f"{zarr}/.zmetadata")) is None:
+        raise FileNotFoundError(f"no existe {zarr}")
+    metas = json.loads(crudo)["metadata"]
+    if unidad and (dice := metas[f"{variable}/.zattrs"].get("units")) != unidad:
+        raise ValueError(f"viene en {dice} y se esperaba {unidad}")
+    return metas
+
+
+def recorta(zarr: str, variable: str, desde: str, hasta: str, trae: Trae = de_la_red, unidad: Optional[str] = None) -> Recorte:
     """Los días que el archivo anuncia y no trae se quitan: su índice llega más lejos que sus datos."""
-    metas = json.loads(trae(f"{zarr}/.zmetadata") or b"{}")["metadata"]
+    metas = _metas(trae, zarr, variable, unidad)
 
     def eje(nombre: str) -> np.ndarray:
         meta = metas[f"{nombre}/.zarray"]

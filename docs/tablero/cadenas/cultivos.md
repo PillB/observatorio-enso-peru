@@ -30,7 +30,7 @@ Con `-papa`, `-tomate` y demás al final, la misma serie pesada por un solo alim
 | REDATAM del INEI (censo) | Con dos pedidos a la vez devuelve la tabla de otro departamento. El último distrito lleva pegado el resumen de todo | Se pide de a uno, se comprueba el departamento y se corta en el «Total» |
 | PISCO | Las dos versiones salieron en noviembre y diciembre de 2026: nadie las tuvo antes | `publicado` lo dice. Ningún examen de pronóstico puede usarlas como dato de ese día |
 | IMERG en AWS | El archivo `temporal` termina el 14-9-2026 (versión definitiva); los días recientes están en `spatial` (versión rápida) | Se juntan, y `publicado` cambia ahí |
-| GEOS-IT en AWS | No trae ningún día de 2023 | Solo se usa en las semanas que MERRA-2 aún no tiene |
+| GEOS-IT en AWS | No trae ningún día de 2023 | Solo se usa en las semanas que MERRA-2 aún no tiene, llevado a lo que MERRA-2 diría (`_cosido`) |
 | PISCOt | El archivo diario da a Lima 8 °C de mínima en agosto, todos los años. Su propia normal y el aeropuerto dicen unos 15. En todo el país, de junio a octubre, la mínima sale baja y la máxima alta, hasta 5 °C | `a_nivel` conserva cuánto se aparta cada semana y la pone sobre la normal de cada mes |
 | PISCOt | En Huaral y Cañete la máxima salta a +7 °C en agosto de 1997, y la mínima no | Parece falla de una estación: no apoyarse en ese mes |
 | CHIRPS y las API de NASA POWER y de HydroShare | Su `robots.txt` no permite esas rutas a un programa | No se usan |
@@ -57,16 +57,21 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 `cultivos_limites.csv` tiene 12 reglas: alimento, etapa, límite, cuánto se pierde, qué pasa, qué se vio en el Perú, estudio y enlace. Salen de 77 cifras publicadas (`cultivos_limites_estudios.csv`), fijadas **antes** de mirar rendimientos.
 `cultivos_limites.py` dice en qué provincias se pasa cada límite y, para la papa de la costa, en qué mes se vería en la cosecha.
 
-**Solo la papa lleva cifra en la pantalla.** Cuando forma tubérculos, 4 a 8 semanas después de sembrar, pierde cerca de 7 % por cada °C de noche sobre 15 (entre 4 y 13). Se vería unos cinco meses después de sembrar.
+**Solo la papa lleva cifra en la pantalla.** Cuando forma tubérculos, 4 a 8 semanas después de sembrar, pierde cerca de 7 % por cada °C de noche sobre 15 (entre 4 y 13). **Esa cifra sale de estudios, casi todos de otros países: no se midió aquí.** Se vería unos cinco meses después de sembrar. Su palabra es `asociacion`, no `efecto`.
 
 | A favor | En contra |
 |---|---|
 | Región Lima, agosto a diciembre de 2023: 28 % menos por hectárea que de 2017 a 2022, con noches de 17 a 19 °C | Dentro de 2023 los meses no calzan: diciembre rindió peor que agosto, con noches menos calientes |
 | Región Lima, 1997: 16 % menos que en 1995 y 1996 | Son dos años. La rancha, el agua y los precios también cambian en un año caliente |
-| Ica y Arequipa, 2023: 4 % menos, con noches cerca de 15 °C o menos | Ica, 1997: cuando mucho 27,7 t/ha, contra 27,9 y 32,3 de los dos años anteriores. Se esperaba que no bajara |
-| En Lima, los otros cultivos casi no se movieron en 2023 | En setiembre y octubre de 2026 Lima recibió solo 6 % menos papa |
+| Ica, 2023: 4 % menos, con noches de menos de 15 °C | Ica, 1997: cuando mucho 27,7 t/ha, contra 27,9 y 32,3 de los dos años anteriores. Se esperaba que no bajara |
+| En Lima, los otros cultivos casi no se movieron en 2023 | Arequipa rindió 16 % menos en setiembre y octubre de 2023 y 15 % menos en los de 2026, sus dos únicas bajas en diez años. De sus valles solo Islay, con 15 % de la papa, pasó los 15 °C: la regla espera de 4 a 6 % |
+| **Setiembre y octubre de 2026, región Lima: 18 % menos** (23,5 t/ha contra 28,6), lo más bajo de diez años. Se había escrito antes de mirar: cerca de 21 %. Ica, 2 % más; se esperaba 0 | En setiembre casi no bajó (5 %) y en octubre bajó 35 %, con solo 177 hectáreas |
 
-**Qué la tumbaría:** que la región Lima rinda de setiembre a diciembre de 2026 menos de 10 % por debajo de lo usual, o que Ica baje tanto como Lima. La predicción se escribió antes de abrir esas cifras.
+**No sirve para decir cuántas toneladas llegarán a Lima.** En esos dos meses las hectáreas cosechadas bajaron mucho más que el rendimiento, y aun así Lima recibió solo 6 % menos papa.
+
+**Qué la tumbaría:** que la región Lima rinda de setiembre a diciembre de 2026 menos de 10 % por debajo de lo usual, o que Ica baje tanto como Lima. Faltan noviembre y diciembre.
+
+**Qué tumbaría el límite de 15 °C:** que Arequipa rinda en noviembre y diciembre de 2026 al menos 8 % menos que lo usual (36,8 t/ha). La regla espera 1 % menos, y de 2017 a 2022 el peor año fue 7 % menor. Las dos predicciones se escribieron antes de abrir las cifras.
 
 | Decisión | Por qué, y qué se paga |
 |---|---|
@@ -84,10 +89,51 @@ Solo en zanahoria se ve algo (0,35). Tampoco coinciden las toneladas que el MIDA
 Va de 4 a 15 mm en la costa de Cañete al sur y de 93 a 103 mm en la selva central. El estudio suma rachas de días con lluvia, no semanas, y distingue mal en la sierra norte y en la costa norte y centro.
 **No se encontró ninguna cantidad publicada desde la que se pare la cosecha o la carga de camiones.**
 
+## Al día sin una persona
+
+La ronda de cada tres horas (`ronda.py`) llama a `cultivos_diario.lee_clima`. Baja unas cinco semanas en 11 segundos, y da lo mismo que el cálculo largo.
+
+| Fuente | Cuándo sale un día | Cuándo está entera una semana | Si se atrasa |
+|---|---|---|---|
+| Lluvia, IMERG de la NASA | Al día siguiente, a mediodía | El lunes a mediodía | Con más de 4 días sale `caida` |
+| Temperatura, GEOS-IT de la NASA | A los tres días | El martes en la noche | Con más de 6 días sale `caida`. De julio a diciembre de 2026 tardó hasta 11 |
+| Temperatura, aeropuertos | El mismo día | El lunes | Con menos de 12 de los 23 aeropuertos no se estima |
+
+`enso/data/cadenas/` lleva lo que la ronda no puede calcular sola:
+
+| Archivo | Qué es |
+|---|---|
+| `clima-receta.json` | Cuánto pesa cada aeropuerto y cada celda de la NASA en cada provincia: 21 kB en vez de ocho años de descargas |
+| `clima-inicio.csv.gz` | Las semanas ya leídas, del 31 de diciembre de 2018 al 21 de diciembre de 2026. La primera ronda parte de ahí |
+| `clima-usual.csv`, `cultivos-calendario.csv` | Lo usual de 1991 a 2020, y cuánto se siembra cada mes |
+| `clima-umbral-dano.csv`, `clima-provincias-servibles.csv` | Hectáreas y milímetros de daño por provincia, y dónde se le cree al satélite |
+
+`cultivos_pantalla.arma` hace con eso la lista `limites` del documento.
+
+| Decisión | Por qué, y qué se paga |
+|---|---|
+| Solo salen semanas con sus siete días | Con tres días la temperatura falla hasta 0,8 °C, y la lluvia de tres días no se compara con la de siete. Lo de esta semana se ve recién el lunes o el martes |
+| Una fuente rota detiene la lectura, con su nombre, su campo y su día | Lo último bueno sigue en la pantalla con su fecha. No hay cifra nueva hasta que se arregle |
+| Un día que falta hace menos de 14 días detiene; uno más viejo deja su semana en blanco | A GEOS-IT le falta todo 2023: esperar un día que no va a llegar dejaría la ronda parada para siempre |
+| Un día de lluvia sin 1 mm en todo el Perú no se cree | El más seco desde 1998 tuvo 5,6 mm en alguna celda: un día en cero es un archivo vacío |
+| Se acepta que la NASA corrija todas las semanas de una vez (`junta(…, reescritas=1.0)`) | El 17 de agosto de 2026 rehízo desde el 1 de julio. Si un día las corrige mal, entran: quedan anotadas en `revisiones.csv` |
+| La última semana de MERRA-2 cambia al pasar a GEOS-IT, hasta 1 °C | En los años que no vieron, los dos fallan lo mismo (0,9 °C) |
+
+**Una vez al año, a mano:** cuando el SENAMHI alargue el PISCOt, `aprende` vuelve a hacer la receta. Hasta entonces sirve la de 2012 a 2025.
+
+### Decision red team
+
+1. **Una fuente responde bien y trae otra cosa.** `Fixed:` unidad, rango, día vacío, día copiado y rejilla movida (`test_cadenas_diario.py`).
+2. **La receta se separa del cálculo largo.** `Fixed:` una prueba estima distrito por distrito y compara; una lectura real dio lo mismo en 489 de 495 cifras, y las otras 6 redondean a la décima de al lado.
+3. **Los 23 aeropuertos cambian poco a poco y nadie lo nota.** `Gap:` se cuentan, no se comprueba si uno mide mal. El efecto de uno solo es de décimas.
+4. **Iowa deja de publicar los aeropuertos.** `Gap:` la temperatura se detiene y el estado lo dice. No hay una segunda fuente.
+5. **Se probó desde la máquina de trabajo, no desde GitHub.** `Gap:` los dos servidores podrían rechazar a los de GitHub. Se sabrá en la primera ronda.
+
 ## Volver a hacerlo
 
 ```bash
 cd python && pip install -r requirements-cadenas.txt
+python -m enso.cadenas.cultivos aprende CARPETA SALIDA
 python -m enso.cadenas.cultivos lluvia CARPETA SALIDA
 python -m enso.cadenas.cultivos temperatura CARPETA SALIDA
 python -m enso.cadenas.cultivos siembras CARPETA SALIDA
@@ -96,4 +142,5 @@ python -m enso.cadenas.cultivos limites CARPETA SALIDA
 
 `CARPETA` lleva tres archivos ya armados: `hectareas.csv`, `imerg.npz` y `temperatura.npz`. `cultivos_nasa.recorta` baja los días nuevos de la NASA y `cultivos_aeropuertos` lee los aeropuertos.
 Para `siembras`, los Excel van en `boletines/AAAA-MM.xlsx` y `anuarios/AAAA.xls`, con `siea-origen.csv.gz` al lado.
-**Falta un programa que arme esos tres archivos solo:** mientras no exista, la corrida semanal no puede ir sin una persona.
+`aprende` usa además `clima-temperatura-pisco[-alimento].csv.gz`, lo ya entregado de lluvia y temperatura estimada, `cultivos-siembras.csv.gz` y `clima-provincias-servibles.csv`. `limites`, lo que lee la ronda.
+**Falta un programa que arme `imerg.npz` y `temperatura.npz` solo.** Hace falta una vez al año, no para la ronda.

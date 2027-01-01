@@ -385,6 +385,13 @@ def test_cincuenta_kilometros_otra_via_o_sin_kilometro(otro, cuantos):
     assert len(d.cierres([_punto("700"), otro])) == cuantos
 
 
+def test_los_limites_de_los_cultivos_entran_como_una_parte_y_sin_ella_no_estan(carpeta, tmp_path):
+    doc = d.arma(carpeta, date(2026, 12, 27), AHORA)
+    assert "limites" not in d.con_partes(doc, tmp_path)
+    (tmp_path / "limites.json").write_text(json.dumps({"limites": [{"regla": "papa-noche", "limite": 15}]}), encoding="utf-8")
+    assert d.con_partes(doc, tmp_path)["limites"] == [{"regla": "papa-noche", "limite": 15}]
+
+
 def test_al_unir_lo_de_los_equipos_cada_origen_dice_cuanto_pesa_ahora(carpeta, tmp_path):
     """En la fixture todo sale de Barranca."""
     (tmp_path / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-27", "origenes": [{"lugar": "1502", "parte": 11}]}]}), encoding="utf-8")

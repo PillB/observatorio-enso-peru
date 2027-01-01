@@ -289,7 +289,7 @@ def arma(carpeta: Path, corte: date, ahora: datetime) -> dict:
 
 #: Qué hace que dos cosas de una lista sean la misma. Lo que trae un equipo ocupa el lugar de lo que había.
 MISMO = {"nodos": ("id",), "origenes": ("nodo",), "caminos": ("nodo",), "enlaces": ("de", "a", "sentido"), "juntos": ("a", "b", "sobre"), "aportes": ("nodo",), "pronosticos": ("nodo",),
-         "respuestas": ("de", "a")}
+         "respuestas": ("de", "a"), "limites": ("regla",)}
 
 
 def une(doc: dict, parte: dict, nombre: str) -> dict:
@@ -301,7 +301,7 @@ def une(doc: dict, parte: dict, nombre: str) -> dict:
         nuevas = {tuple(x.get(k) for k in claves): x for x in parte.get(lista, [])}
         if len(nuevas) < len(parte.get(lista, [])):
             raise ValueError(f"{nombre} repite algo en «{lista}»: no se sabe cuál vale")
-        quedan = {tuple(x.get(k) for k in claves): x for x in doc[lista]}
+        quedan = {tuple(x.get(k) for k in claves): x for x in doc.get(lista, [])}
         salen[lista] = list({**quedan, **nuevas}.values())
     return salen
 

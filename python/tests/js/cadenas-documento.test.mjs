@@ -414,6 +414,25 @@ test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombr
   for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
 });
 
+test('cuánto aguanta cada cultivo: de un estudio, en un lugar con nombre y con la pérdida solo donde se sostiene', () => {
+  const sitio = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', valor: 18.3, usual: 14, sobre: 3.3, estado: 'pasa', cuenta: true, ...cambia });
+  const cosecha = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', siembra: '2026-08', cosecha: '2027-01', valor: 19, usual: 14, completa: true, mas: -50, pct: -28, menos: -16, ...cambia });
+  const regla = (cambia = {}) => ({ regla: 'papa-noche', alimento: 'papa', etapa: 'al formar tubérculos', limite: 15, quePasa: 'Forma menos tubérculos', estudio: { cita: 'FAO', url: 'https://ejemplo.pe/e' },
+    fuente: { institucion: 'Estimación' }, hasta: '2026-12-20', pierde: { pct: -7, menos: -4, mas: -13, por: '°C' }, lugares: [sitio()], cosechas: [cosecha()], ...cambia });
+  const pon = (...l) => (d) => { d.limites = l; };
+  const sinCifra = { regla: 'papa-agua', pierde: null, lugares: [], cosechas: [], hasta: null, fuente: null, limite: 2 };
+  for (const bien of [{}, sinCifra, { lugares: [sitio({ estado: 'pasa', cuenta: false })] }, { lugares: [sitio({ valor: 15, sobre: 0.1, estado: 'en el límite', cuenta: false })] }]) assert.doesNotThrow(con(pon(regla(bien))));
+  assert.doesNotThrow(con(pon(regla(), regla(sinCifra))));
+  falla('K13', pon(regla(), regla()), 'dos veces');
+  for (const malo of [{ estudio: { cita: 'FAO', url: '' } }, { etapa: '' }, { quePasa: undefined }]) falla('K13', pon(regla(malo)), 'de qué estudio sale');
+  for (const malo of [{ estado: 'en el límite' }, { estado: 'mal', cuenta: false }, { nombre: '' }, { lugar: '15' }, { sobre: 4 }, { valor: null }, { cuenta: undefined }]) falla('K13', pon(regla({ lugares: [sitio(malo)] })), 'un lugar repetido');
+  falla('K13', pon(regla({ lugares: [sitio(), sitio()] })), 'un lugar repetido');
+  for (const malo of [{ hasta: null }, { hasta: '2026-12-05' }, { hasta: '2027-02-01' }, { fuente: null }]) falla('K13', pon(regla(malo)), 'de quién es la temperatura');
+  for (const malo of [{ pierde: null }, { pierde: { pct: -7, menos: -13, mas: -4, por: '°C' } }, { pierde: { pct: 7, menos: 13, mas: 4, por: '°C' } }, { pierde: { pct: -7, menos: -4, mas: -13 } }]) falla('K13', pon(regla(malo)), 'sin una pérdida que se sostenga');
+  for (const malo of [{ cosecha: '2026-07' }, { siembra: '2026-13' }, { valor: null }, { pct: -60 }, { completa: undefined }]) falla('K13', pon(regla({ cosechas: [cosecha(malo)] })), 'una cosecha sin');
+  falla('K12', pon(regla({ cuidado: 'Cifra provisional' })), 'habla del trabajo');
+});
+
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
   falla('K1', (d) => { d.schema = 'tablero-cadenas/2'; });
   falla('K1', (d) => { delete d.demo; }, 'ejemplo');
