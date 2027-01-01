@@ -117,7 +117,7 @@ const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCor
   : html`${peores(x.semaforo)}<small>${x.sinFalla ? sinPartir(x.sinFalla) : veloz(x.extra, x)}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Con dos columnas: la de la derecha y, debajo de todo, desde cuándo es el total y los fallecidos. */
 const muertesEn = ({ fallecidos: f, columnas: c }) => (f ? html`<span class="tb-dos-de">; </span><span class="tb-muertes"><b>${f.grande}</b> <span class="tb-que">${f.texto}</span><span class="tb-lejos">muertes</span>${c.de.startsWith(f.anio) ? '' : html` <span class="tb-anio">${f.anio}</span>`}</span>` : '');
-const pieColumnas = (x, ahora) => html`${vistaColumnas(x)}<small class="tb-dos-pie">${x.boletin ? html`<span class="tb-dos-de">${sinPartir(x.columnas.de)}</span>${muertesEn(x)}` : html`${sinPartir(x.extra || x.columnas.de)}${loAparte(x)}${deCuando(x, ahora)}`}</small>`;
+const pieColumnas = (x, ahora) => html`${vistaColumnas(x)}<small class="tb-dos-pie">${x.boletin ? html`<span class="tb-dos-de">${sinPartir(x.columnas.de)}</span>${muertesEn(x)}` : html`${sinPartir(x.columnas.pie)}${loAparte(x)}${deCuando(x, ahora)}`}</small>`;
 /** La cifra de la izquierda y su nombre: con dos columnas, el total y un nombre que cabe a su lado. */
 const conTotal = (x) => (x.columnas ? { ...x, grande: x.columnas.grande, corto: x.columnas.corto, lejos: x.columnas.lejos || x.lejos, fallecidos: x.columnas.fallecidos, acumulado: '' } : x);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */

@@ -64,9 +64,44 @@ test('si su historia no llega a 2 meses, dice «s/d» y desde cuándo hay; un to
   assert.equal(numeroDe(temasDe('temporada', luz(0)), 'luz').columnas, undefined);
 });
 
-test('en los otros periodos la tarjeta sigue igual, y los 2 meses no son un botón', () => {
-  for (const { id } of PERIODOS.filter((p) => p.id !== 'temporada')) assert.equal(numeroDe(temasDe(id, SE(), ANIO(), AGUA), 'dengue').columnas, undefined, id);
+test('al elegir un mes o una semana el total no se mueve: cambia la columna de la derecha', () => {
+  const ve = (periodo, id, ...de) => { const x = numeroDe(temasDe(periodo, ...de), id); return [x.grande, x.columnas.grande, x.columnas.de, derecha(x)]; };
+  const meses = [['1 mes', '34 %', '▲', 'ambar'], ['1 semana', '31 %', '▲', 'gris']]; // 70 445 de 207 064, y antes 35 607; 21 590 de 70 445
+  assert.deepEqual(ve('mes', 'dengue', SE(), ANIO()), ['70.445', '207.064', 'en 2026, al 28 dic', meses]);
+  assert.deepEqual(ve('semana', 'dengue', SE(), ANIO()), ['21.590', '207.064', 'en 2026, al 28 dic', [['1 semana', '10 %', '▲', 'gris']]]);
+  assert.deepEqual(ve('mes', 'agua', AGUA).slice(0, 2), ['350', '650']);
+  assert.deepEqual(ve('mes', 'agua', AGUA)[3].map(([, dice]) => dice), ['54 %', '40 %']); // 350 de 650; 140 de 350
+});
+
+test('con menos de un mes de historia, el mes dice «s/d» y la semana se compara con el total', () => {
+  const pocos = fila('luz-cortes', 'transporte', 9, { acumula: { nuevos: { desde: '2026-12-09', dias: 1, valores: dias(20, () => 20) } } });
+  const x = numeroDe(temasDe('mes', pocos), 'luz');
+  assert.deepEqual(derecha(x).map(([, dice]) => dice), ['s/d', '35 %']); // 140 de 400
+  assert.match(x.columnas.filas[1].todo, /35 % del total/);
+});
+
+test('en «Hoy» no hay columnas, y los 2 meses no son un botón', () => {
+  assert.equal(numeroDe(temasDe('hoy', SE(), ANIO(), AGUA), 'dengue').columnas, undefined);
   assert.ok(!PERIODOS.includes(BIMESTRE) && !PERIODOS.some((p) => p.id === BIMESTRE.id));
+});
+
+const TRAMO = (valor, desde, mas = {}) => ({ valor, rojos: 5, desde, hasta: '2027-03-01', deptos: { 20: valor }, ...mas });
+const RIOS = (altos) => [fila('rio-umbral', 'rios', 3, { altos }), fila('rio-estacion', 'rios', 2, { id: 'rio-estacion:1', ambito: { nivel: 'estacion', codigo: '1', nombre: 'Uno (Piura)' }, nivel: { original: 'rojo', rango: 3, escala: 'x' } })];
+test('las estaciones de río altas: cuántas distintas hubo, y qué parte en 2 meses y en la última semana', () => {
+  const de = (periodo, mas) => numeroDe(temasDe(periodo, ...RIOS({ temporada: TRAMO(40, '2026-12-30'), mes: TRAMO(24, '2027-02-02', { antes: 12 }), semana: TRAMO(12, '2027-02-23', { antes: 15 }), ...mas })), 'rios');
+  const x = de('temporada', { bimestre: TRAMO(30, '2027-01-05') });
+  assert.deepEqual([x.columnas.grande, x.columnas.pie], ['40', '5 llegaron a rojo y 35, a naranja; desde 30 dic']);
+  assert.deepEqual(derecha(x).map((f) => f.slice(0, 3)), [['2 meses', '75 %', ''], ['1 semana', '40 %', '▼']]); // 30 de 40; 12 de 30, y antes 15
+  assert.deepEqual(derecha(de('temporada')).map((f) => f[1]), ['s/d', '30 %'], 'sin 2 meses anotados, la semana va contra el total');
+  const mes = de('mes');
+  assert.deepEqual([mes.grande, mes.columnas.grande, derecha(mes).map((f) => f.slice(0, 3))], ['24', '40', [['1 mes', '60 %', '▲'], ['1 semana', '50 %', '▼']]]);
+  assert.deepEqual(derecha(de('semana')).map((f) => f.slice(0, 2)), [['1 semana', '30 %']]);
+});
+
+test('los primeros días que se anotan los ríos no hay semana que comparar', () => {
+  const uno = TRAMO(6, '2026-12-30', { hasta: '2027-01-02' }), x = numeroDe(temasDe('temporada', ...RIOS({ temporada: uno, mes: uno, semana: uno })), 'rios');
+  assert.deepEqual([x.columnas.grande, derecha(x).map((f) => f[1])], ['6', ['s/d', 's/d']]);
+  assert.match(x.columnas.filas[1].todo, /Hay datos desde el 30 dic/);
 });
 
 test('la tarjeta escribe el total, las dos partes y las muertes del mismo plazo; a la izquierda no hay porcentaje ni flecha', () => {

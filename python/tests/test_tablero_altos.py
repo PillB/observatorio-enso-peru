@@ -51,6 +51,18 @@ def test_la_semana_son_siete_dias_y_el_octavo_ya_no_entra():
     assert por["rio-umbral:PE"]["semana"]["desde"] == "2026-12-31" and "minimo" not in por["rio-umbral:PE"]["semana"]
 
 
+def test_lo_de_antes_sale_solo_con_todos_sus_dias_leidos_y_los_dos_meses_cuando_hay_tantos():
+    """Nueve días desde el 30: los de la última semana van del 1 al 7, y antes solo hubo dos. A los catorce sí hay otra semana entera."""
+    alto = lambda n: [rio("1", 3 if n < 3 else 0), rio("2", 2 if n == 4 else 0), rio("3", 3 if n > 9 else 0)]  # noqa: E731
+    dias = [(n, alto(n)) for n in range(56)]
+    de = lambda hasta, fuera=(): corre(*[d for d in dias[:hasta] if d[0] not in fuera])[1]["rio-umbral:PE"]  # noqa: E731
+    assert "antes" not in de(9)["semana"]
+    assert (de(14)["semana"]["valor"], de(14)["semana"]["antes"]) == (1, 2)
+    assert "antes" not in de(14, fuera=(3,))["semana"]
+    assert "bimestre" not in de(55) and "antes" not in de(56)["bimestre"]
+    assert (de(56)["bimestre"]["valor"], de(56)["bimestre"]["desde"]) == (3, "2026-12-30")
+
+
 def test_en_un_mismo_dia_queda_lo_mas_alto_aunque_despues_baje():
     estado, por = corre((0, [rio("1", 3)]), (0.1, [rio("1", 2)]), (0.2, [rio("1", 0)]))
     assert estado["altos"]["rios"]["son"] == {"20:1": "3"} and por["rio-umbral:PE"]["semana"]["rojos"] == 1

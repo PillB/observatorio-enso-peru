@@ -6,10 +6,10 @@ import { n } from './capas.js';
 import { colorDe } from './color-tema.js';
 import { cortesDe } from './cortes-periodo.js';
 import { capaDe, conHoy, dondeDe, FALLECIDOS_DE } from './donde.js';
-import { enColumnas } from './dos-columnas.js';
+import { conTotalFijo, deLugares, enColumnas } from './dos-columnas.js';
 import { cifraDe, indicadorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
-import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
+import { DE_BASE_PERIODO, enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
@@ -182,7 +182,13 @@ function conTramo(x, cuenta, filas, p) {
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(conSuContra(pct, tramo, p), tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
-  return enColumnas(con, { ...cuenta, de: x }, filas, p.id);
+  return conColumnas(con, { ...cuenta, de: x }, filas, p);
+}
+const conColumnas = (con, cuenta, filas, p) => (p.id === DE_BASE_PERIODO ? enColumnas(con, cuenta, filas) : conTotalFijo(con, desdeElInicio(cuenta.de, filas), cuenta, filas, p.id));
+/** El mismo número mirado desde noviembre: el total que la tarjeta deja fijo cuando se elige un mes o una semana. */
+function desdeElInicio(x, filas) {
+  const p = periodoDe(DE_BASE_PERIODO), cuenta = cuentaDe(x, filas, p);
+  return cuenta && conTramo(x, cuenta, filas, p);
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------
 
@@ -205,6 +211,11 @@ const ALTOS = {
   rios: { familia: 'rio-umbral', que: 'estaciones de río que llegaron a naranja o rojo', corto: 'estaciones de río', dice: (rojos, naranjas) => `${rojos} llegaron a rojo y ${naranjas}, a naranja` },
   quebradas: { familia: 'quebradas-distritos', que: 'distritos que tuvieron aviso de huaico naranja o rojo', corto: 'distritos con aviso', dice: (rojos, naranjas) => `${rojos} rojo, ${naranjas} naranja` },
 };
+/** Las dos columnas de esos lugares, con el total desde que se anotan. */
+function lugaresEnColumnas(x, altos, periodo, { dice, corto }) {
+  const c = deLugares(x, altos, periodo), fijo = altos.temporada;
+  return c && { columnas: { ...c, pie: juntos(fijo.minimo && 'al menos', dice(fmtNumber(fijo.rojos), fmtNumber(fijo.valor - fijo.rojos)), `desde ${fechaCorta(fijo.desde)}`), corto, lejos: corto } };
+}
 /** Cuántos lugares distintos estuvieron altos en el periodo, o ``null`` si el documento no lo trae. */
 function altosEn(x, filas, p) {
   const { familia, dice, ...nombre } = ALTOS[x.id] || {}, i = familia && filas.flatMap((f) => f.lista).find((y) => y.familia === familia && y.ambito.nivel === 'nacional'), suyo = i?.altos?.[p.id];
@@ -212,7 +223,7 @@ function altosEn(x, filas, p) {
   const tramo = tramoEn({}, { periodos: i.altos }, filas, p.id), extra = juntos(suyo.minimo && 'al menos', dice(fmtNumber(suyo.rojos), fmtNumber(suyo.valor - suyo.rojos)), tramo.parcial && `desde ${fechaCorta(tramo.desde)}`);
   const lugares = Object.entries(suyo.deptos).map(([codigo, valor]) => ({ codigo, depto: codigo, valor, que: `${fmtNumber(valor)} en el periodo, ${rangoDeDias(tramo)}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace })).sort((a, b) => b.valor - a.valor);
   const nota = `Cada lugar cuenta una vez, aunque haya estado alto varios días. El Tablero los anota desde el ${fechaCorta(i.altos.temporada.desde)}: su fuente no da los de antes.`;
-  return { ...x, ...nombre, lejos: nombre.corto, deHoy: x, certeza: 'ocurre', grande: fmtNumber(suyo.valor), hay: true, viejo: false, motivo: '', extra, breve: extra, largo: juntos(rangoDeDias(tramo), extra), cambio: null, tramo: { ...tramo, periodo: p.id },
+  return { ...x, ...nombre, ...lugaresEnColumnas(x, i.altos, p.id, { dice, corto: nombre.corto }), lejos: nombre.corto, deHoy: x, certeza: 'ocurre', grande: fmtNumber(suyo.valor), hay: true, viejo: false, motivo: '', extra, breve: extra, largo: juntos(rangoDeDias(tramo), extra), cambio: null, tramo: { ...tramo, periodo: p.id },
     donde: { capa: capaDe(x), que: nombre.que, lugares, porValor: true, cuenta: false, reparte: true, vacio: 'Ninguno en el periodo.', nota } };
 }
 

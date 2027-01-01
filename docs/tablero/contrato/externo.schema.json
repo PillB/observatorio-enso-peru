@@ -42,6 +42,11 @@
       "minimum": 1
      }
     },
+    "antes": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Cuántos hubo en los mismos días de justo antes, si se leyeron todos"
+    },
     "minimo": {
      "const": true,
      "description": "Algún día no se leyó la fuente: pudo haber más"
@@ -947,6 +952,9 @@
       "description": "Opcional, en la fila del país de los ríos y de los avisos de huaico: cuántos lugares distintos llegaron a naranja o a rojo en cada periodo, desde que el robot los anota",
       "properties": {
        "temporada": {
+        "$ref": "#/$defs/unosAltos"
+       },
+       "bimestre": {
         "$ref": "#/$defs/unosAltos"
        },
        "mes": {

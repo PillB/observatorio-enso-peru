@@ -41,26 +41,47 @@ function deHechos(x, { h, i, tramo }) {
 }
 const SIN = (rotulo, porque) => ({ rotulo, dice: 's/d', signo: '', grado: '', todo: `${rotulo}: sin dato. ${porque}` });
 const fila = (rotulo, t, de, que, r) => ({ rotulo, dice: parte(t.valor, de), signo: r.signo, grado: r.grado, todo: `${rotulo}, ${rangoDeDias(t)}: ${fmtNumber(t.valor)}, ${parte(t.valor, de)} ${que}; ${r.dice}` });
-/** Sin los 2 meses, la semana se compara con el total, y lo dice. */
-function laSemana(x, { total, dos, sem }) {
+/** La última semana, como parte de lo que va arriba de ella. Sin eso, se compara con el total, y lo dice. */
+function laSemana(x, { total, dos, sem }, que = 'de esos 2 meses') {
   if (sem.falta) return SIN('1 semana', sem.falta);
   const { ahora, antes } = sem.previo || {};
-  return fila('1 semana', sem, (dos || total).valor, dos ? 'de esos 2 meses' : 'del total', ritmo(x, ahora, antes, 'semana', 'frente a la semana anterior'));
+  return fila('1 semana', sem, (dos || total).valor, dos ? que : 'del total', ritmo(x, ahora, antes, 'semana', 'frente a la semana anterior'));
 }
+const queFalta = (desde) => (desde ? `Hay datos desde el ${fechaCorta(desde)}.` : 'Falta una semana en su historia.');
 /** {total, de, filas} o ``null``: un promedio, una fórmula o un cero no se parten. */
-export function columnasDe(x, cuenta, filas) {
+function columnasDe(x, cuenta, filas) {
   if (cuenta.tramo.promedio || !(cuenta.h || SEMANALES.test(cuenta.m.id))) return null;
   const c = cuenta.h ? deHechos(x, cuenta) : deEnfermedad(x, cuenta, filas);
   if (!(c.total.valor > 0)) return null;
-  const arriba = c.dos ? fila('2 meses', c.dos, c.total.valor, 'del total', c.dos.ritmo) : SIN('2 meses', c.desde ? `Hay datos desde el ${fechaCorta(c.desde)}.` : 'Falta una semana en su historia.');
-  return { grande: fmtNumber(c.total.valor), de: c.total.de, anual: Boolean(c.anual), filas: [arriba, laSemana(x, c)] };
+  const arriba = c.dos ? fila('2 meses', c.dos, c.total.valor, 'del total', c.dos.ritmo) : SIN('2 meses', queFalta(c.desde));
+  return { valor: c.total.valor, grande: fmtNumber(c.total.valor), de: c.total.de, anual: Boolean(c.anual), filas: [arriba, laSemana(x, c)] };
 }
-/** El número con sus dos columnas en ``columnas``: {grande, de, corto, lejos, filas}. Lo demás queda como estaba: lo usan la ventana, el mapa y el color del tema. */
-export function enColumnas(x, cuenta, filas, periodo) {
-  const c = periodo === 'temporada' ? columnasDe(cuenta.de, cuenta, filas) : null;
-  return c ? { ...x, columnas: { ...c, corto: cuenta.h?.dos || x.corto || x.que, lejos: cuenta.h?.sala, fallecidos: c.anual ? cuenta.de.fallecidos : x.fallecidos } } : x;
+/** El número con sus dos columnas en ``columnas``: {grande, de, pie, corto, lejos, filas}, mirado desde noviembre. Lo demás queda como estaba: lo usan la ventana, el
+ * mapa y el color del tema. */
+export function enColumnas(x, cuenta, filas) {
+  const c = columnasDe(cuenta.de, cuenta, filas);
+  return c ? { ...x, columnas: { ...c, pie: x.extra || c.de, corto: cuenta.h?.dos || x.corto || x.que, lejos: cuenta.h?.sala, fallecidos: c.anual ? cuenta.de.fallecidos : x.fallecidos } } : x;
 }
+/** Con «Último mes» o «Última semana», el total no se mueve: cambia la columna de la derecha. ``fijo``: el mismo número mirado desde noviembre. */
+export function conTotalFijo(x, fijo, { h, m, i, tramo, de }, filas, periodo) {
+  const c = fijo?.columnas, total = c && { valor: c.valor };
+  if (!c) return x;
+  const sem = h ? hechosEn(i, h.cual, 'semana') : tramoEn(m, i, filas, 'semana');
+  if (periodo === 'semana') return { ...x, columnas: { ...c, filas: [laSemana(de, { total, sem })] } };
+  const mes = tramo.parcial ? SIN('1 mes', queFalta(tramo.desde)) : fila('1 mes', tramo, total.valor, 'del total', ritmo(de, tramo.previo.ahora, tramo.previo.antes, 'mes', 'frente a las 4 semanas anteriores'));
+  return { ...x, columnas: { ...c, filas: [mes, laSemana(de, { total, dos: tramo.parcial ? null : tramo, sem }, 'de ese mes')] } };
+}
+/** Los lugares que estuvieron altos (ext_altos.py): cuántos distintos desde que se anotan y, de esos, cuántos en cada plazo. */
+export function deLugares(x, altos, periodo) {
+  const total = altos.temporada, rotulos = { temporada: ['2 meses', altos.bimestre], mes: ['1 mes', altos.mes] }[periodo];
+  if (!(total?.valor > 0)) return null;
+  const parteDe = (rotulo, t, de, que, plazo) => (t && !faltanDias(t, plazo) ? fila(rotulo, t, de.valor, que, ritmo(x, t.valor, t.antes, plazo === 7 ? 'semana' : 'mes', 'frente a los mismos días de antes')) : SIN(rotulo, queFalta(total.desde)));
+  const largo = rotulos && !faltanDias(rotulos[1], DIAS[periodo]) && rotulos[1], semana = parteDe('1 semana', altos.semana, largo || total, largo ? QUE[periodo] : 'del total', 7);
+  return { valor: total.valor, grande: fmtNumber(total.valor), de: `desde ${fechaCorta(total.desde)}`, filas: rotulos ? [parteDe(rotulos[0], rotulos[1], total, 'del total', DIAS[periodo]), semana] : [semana] };
+}
+const DIAS = { temporada: 56, mes: 28 }, QUE = { temporada: 'de esos 2 meses', mes: 'de ese mes' };
+const faltanDias = (t, plazo) => !t || dias(t.desde, t.hasta) + 1 < plazo;
 /** Lo mismo entero, para la ventana: cuánto es, de qué días, qué parte y contra qué se comparó. */
-export const detalleColumnas = ({ columnas: c }) => (c ? html`<h3>Total, últimos 2 meses y última semana</h3><dl class="tb-de-donde"><div><dt>Total</dt><dd>${c.grande}, ${c.de}</dd></div>${c.filas.map((f) => html`<div><dt>${f.rotulo}</dt><dd>${f.todo.slice(f.rotulo.length + 2)}</dd></div>`)}</dl>` : '');
+export const detalleColumnas = ({ columnas: c }) => (c ? html`<h3>El total y qué parte es reciente</h3><dl class="tb-de-donde"><div><dt>Total</dt><dd>${c.grande}, ${c.de}</dd></div>${c.filas.map((f) => html`<div><dt>${f.rotulo}</dt><dd>${f.todo.slice(f.rotulo.length + 2)}</dd></div>`)}</dl>` : '');
 /** La columna de la derecha. */
 export const vistaColumnas = ({ columnas: c }) => (c ? html`<span class="tb-dos">${c.filas.map((f) => html`<span class="tb-dos-f" title="${f.todo}"><span class="tb-dos-r">${f.rotulo.replace('ana', '')}<span class="tb-de-cerca">${f.rotulo.includes('ana') ? 'ana' : ''}</span></span> <b>${f.dice}</b>${f.signo ? html` <i class="tb-giro-${f.grado}" aria-hidden="true">${f.signo}</i>` : ''}<span class="visually-hidden"> ${f.todo}</span></span>`)}</span>` : '');
