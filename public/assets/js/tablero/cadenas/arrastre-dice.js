@@ -18,7 +18,7 @@ export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánt
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
 export const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
-const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
+export const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
 /** Lo que dice cuánto sube o baja algo lleva su signo siempre: «13,2 y después más de 10» se leía como que la comida iba a costar menos. */
 const CAMBIA = / en 12 meses|^puntos de la población|^% contra /;
 const conSigno = (v, unidad) => `${v > 0 && CAMBIA.test(unidad ?? '') ? '+' : ''}${num(v)}`;
@@ -32,6 +32,9 @@ export function seEspera(c) {
 }
 export const fue = (x) => conMas(x);
 const DE_TODO_EL_ANO = /en el año/;
+/** «en Morropón (Piura), del 27 al 28 de diciembre»: lo que se contó en un lugar y unos días va con los dos. Con el mes solo, una lluvia de un día se leía como la de todo el mes. */
+const DE_UNOS_DIAS = /^en (\p{Lu}[\p{L} ]*?)(?: \([^)]*\))?, del (\d+) al (\d+) de (\p{L}{3})/u;
+const deUnosDias = (que = '') => { const [, lugar, de, a, mes] = que.match(DE_UNOS_DIAS) ?? []; return lugar ? `${lugar}, ${de} al ${a} ${mes}` : null; };
 /** «Comida comprada para la casa, en Lima»: si es de un solo lugar, su fecha lo lleva. Sin él, desde Arequipa se preguntaba de dónde era. */
 const DE_UN_LUGAR = /, en \p{Lu}[\p{L} ]*$/u;
 const suMes = (t) => (t === 'verano' ? t : MES_CORTO.find((_, i) => mesDe(`2000-${String(i + 1).padStart(2, '0')}`) === t));
@@ -42,7 +45,7 @@ function deUnosMeses(cuando) {
 }
 /** De cuándo es una cifra: el año o los meses que nombra su fuente, el mes si es la última que se contó o, si habla de dos años, el evento o los dos. */
 export function suAno({ cuando, evento, mes, unidad, que }) {
-  if (mes) return DE_TODO_EL_ANO.test(unidad) ? mes.slice(0, 4) : `${mesDe(mes).slice(0, 3)} ${mes.slice(0, 4)}${DE_UN_LUGAR.exec(que)?.[0] ?? ''}`;
+  if (mes) return deUnosDias(que) ?? (DE_TODO_EL_ANO.test(unidad) ? mes.slice(0, 4) : `${mesDe(mes).slice(0, 3)} ${mes.slice(0, 4)}${DE_UN_LUGAR.exec(que)?.[0] ?? ''}`);
   const l = [...new Set(cuando.match(/\d{4}/g) ?? [])];
   return l.length === 1 ? deUnosMeses(cuando) ?? l[0] : evento ?? l.map((x, i) => (i ? x.slice(2) : x)).join('-');
 }
