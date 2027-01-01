@@ -178,6 +178,12 @@ test('los de la página, a mano: cuántos suben 10 % y cuánto cambió lo que ll
   const de_ = (id) => listos(EN_SEMANA, null, HOY).find((x) => x.id === id);
   assert.deepEqual([de_('n-suben').grande, de_('n-criticos').grande], ['1', '0']);
   assert.equal(de_('n-ingreso').grande, '−4,8\u00a0%'); // 1000 t hoy; antes, 900 / 0,9 + 100 / 2 = 1050
+  // Uno que dejó de llegar del todo (−100 %) cuenta con lo que traía; y uno cuyo mercado reporta tarde dice hasta qué día.
+  const con = (lima) => listos(copia(EN_SEMANA, (d) => { d.alimentos.find((x) => x.lima).lima = lima; }), null, HOY).find((x) => x.id === 'n-ingreso');
+  const cayo = con({ toneladas: 0, antes: 1000, mes: -100, anual: null, origen: [] });
+  assert.equal(cayo.hay, true);
+  assert.match(cayo.grande, /^−\d/);
+  assert.match(JSON.stringify(con({ toneladas: 90, antes: 100, mes: -10, hasta: '2026-12-26', anual: null, origen: [] }).lineas), /Con otro día.*\(26 dic\)/);
   assert.deepEqual([de_('n-mayor').grande, /papa/.test(de_('n-mayor').que)], ['+50\u00a0%', true]);
 });
 
