@@ -119,11 +119,29 @@ def test_con_la_fuente_atrasada_no_hay_competencia_ni_archivos(tmp_path, capsys)
 
 
 def test_si_una_pregunta_viene_atrasada_las_otras_compiten(tmp_path):
-    """En enero suele pasar con el precio de los puestos. Aquí, con la papa del mercado y sus toneladas."""
-    _escribe(tmp_path, LUNES - UN_DIA, "papa")
+    """En enero suele pasar con el precio de los puestos. Aquí, con el mercado mayorista."""
+    _escribe(tmp_path, LUNES - UN_DIA, documento.ALIMENTOS)
     assert r.main([str(tmp_path), str(tmp_path / "sale"), str(LUNES)]) == 0
     notas = json.loads((tmp_path / "sale" / "notas.json").read_text(encoding="utf-8"))
     assert notas["calla"].keys() == {"precio-mayor", "ingreso"} and notas["preguntas"].keys() == {"precio-consumidor"}
+
+
+def test_con_un_alimento_atrasado_la_competencia_sigue_con_los_otros(hecha, tmp_path):
+    _escribe(tmp_path, LUNES - UN_DIA, ("papa",))
+    assert r.main([str(tmp_path), str(tmp_path / "sale"), str(LUNES)]) == 0
+    notas = json.loads((tmp_path / "sale" / "notas.json").read_text(encoding="utf-8"))
+    hay = {g: {(f[0], f[1]) for f in x["casos"]["filas"]} for g, x in (("con", hecha[1]["precio-mayor"]), ("sin", notas["preguntas"]["precio-mayor"]))}
+    faltan = hay["con"] - hay["sin"]
+    assert notas["calla"] == {} and not hay["sin"] - hay["con"] and faltan and {a for _, a in faltan} == {"papa"}
+
+
+def test_un_sello_sin_un_alimento_pone_nota_a_los_demas(hecha):
+    """El que llegó atrasado no se selló: no tiene nota, y no impide las de los otros."""
+    lunes = str(LUNES - 14 * UN_DIA)
+    sabido = tabla(hecha[0], "ingreso", Uso.EXAMEN).sabida(LUNES)
+    de = [{"grupo": "ingreso", "regla": "arima", "serie": f"ingreso.{a}", "lugar": "lima-mayor", "parteDe": {}, "semanas": [[100.0 + n for n in range(7)]] * 4} for a in ("papa", "limon")]
+    c = r.del_sello({"lunes": lunes, "respuestas": de}, "ingreso", sabido)
+    assert [o[0] for o in c.pregunta.objetivos] == ["ingreso.papa", "ingreso.limon"] and {f[1] for f in r.casos(c, banco.pon_notas(c, sabido), sabido, c.modelos)["filas"]} == {"papa", "limon"}
 
 
 # --- Caso por caso, y lo que dijo cada sello -------------------------------------------------------------------------------
