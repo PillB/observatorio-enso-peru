@@ -856,9 +856,9 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .can-junto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2rem; }
 
 /* «El Niño en 2027»: todo sobre el mismo año. El fondo tibio es lo que duraría; las dos rayas, cuándo se espera que termine, no se mueven. */
-[data-subpestana=cadenas] .dur-panel { --cas-hay: #6f8f12; --dur-calida: color-mix(in srgb, var(--cha-calor) 34%, var(--bg-elev)); --dur-tinta: color-mix(in srgb, var(--cha-calor) 10%, var(--bg-elev)); --quien: 15.5rem; }
-[data-theme=dark] [data-subpestana=cadenas] .dur-panel { --cas-hay: #9ab83c; --dur-celda: 0.75; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] .dur-panel { --cas-hay: #9ab83c; --dur-celda: 0.75; } }
+[data-subpestana=cadenas] :is(.dur-panel, .dur-otros) { --cas-hay: #6f8f12; --dur-calida: color-mix(in srgb, var(--cha-calor) 34%, var(--bg-elev)); --dur-tinta: color-mix(in srgb, var(--cha-calor) 10%, var(--bg-elev)); --quien: 15.5rem; }
+[data-theme=dark] [data-subpestana=cadenas] :is(.dur-panel, .dur-otros) { --cas-hay: #9ab83c; --dur-celda: 0.75; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) [data-subpestana=cadenas] :is(.dur-panel, .dur-otros) { --cas-hay: #9ab83c; --dur-celda: 0.75; } }
 [data-subpestana=cadenas] .dur-escoge { display: grid; gap: 0.5rem; }
 [data-subpestana=cadenas] .dur-caminos { display: grid; gap: 0.4rem; }
 [data-subpestana=cadenas] .dur-caminos button { display: grid; gap: 0.2rem; padding: 0.4rem 0.7rem; border: 1px solid var(--cad-vidrio); border-radius: 8px; background: var(--bg-elev); color: inherit; font: inherit; font-size: 0.82rem; line-height: 1.25; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
@@ -885,7 +885,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-espera { fill: var(--fg); font-weight: 700; }
 [data-subpestana=cadenas] .dur-largo { fill: var(--fg); }
 [data-subpestana=cadenas] .dur-cifra { fill: var(--fg); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-[data-subpestana=cadenas] .dur-c-fuerte { font-weight: 700; }
+[data-subpestana=cadenas] .dur-cinta .dur-c-fuerte { font-weight: 700; }
 [data-subpestana=cadenas] .dur-hay { fill: var(--cas-hay); }
 [data-subpestana=cadenas] .dur-quita { fill: var(--dur-tinta); }
 [data-subpestana=cadenas] .dur-quiza { fill: var(--cha-menos); fill-opacity: 0.3; }
@@ -908,9 +908,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-celda { opacity: var(--dur-celda, 1); } /* la cifra va encima: en oscuro, el naranja más apagado la deja leer */
 [data-subpestana=cadenas] .dur-caro { fill: var(--pue-sube); }
 [data-subpestana=cadenas] .dur-barato { fill: var(--cad-vidrio); }
-[data-subpestana=cadenas] :is(.dur-tope, .dur-frase) { font-size: 0.9rem; }
-[data-subpestana=cadenas] .dur-lo-caro { margin-top: 0.3rem; }
-[data-subpestana=cadenas] .dur-lo-caro p.dur-quien small { display: block; }
+[data-subpestana=cadenas] .dur-frase { font-size: 0.9rem; }
 [data-subpestana=cadenas] .dur-segun { fill: var(--cad-vidrio); fill-opacity: 0.22; }
 [data-subpestana=cadenas] .dur-papel { fill: var(--bg-elev); }
 [data-subpestana=cadenas] .dur-nada { fill: var(--fg-2); }
@@ -924,9 +922,37 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-letras { display: none; font-size: 0.85rem; }
 [data-subpestana=cadenas][data-angosta] .dur-letras { display: block; }
 [data-subpestana=cadenas][data-angosta] [aria-pressed=false] ~ div .dur-letras { display: none; }
-[data-subpestana=cadenas][data-angosta] :is(.dur-maquina :is(.dur-cifra, .dur-rotulo), .dur-alimento svg) { display: none; }
+[data-subpestana=cadenas][data-angosta] :is(:is(.dur-maquina, .dur-lo-caro) :is(.dur-cifra, .dur-rotulo), .dur-alimento svg) { display: none; }
 [data-subpestana=cadenas][data-ancha] .cad-mandos > .tb-periodo { flex-wrap: wrap; max-width: 100%; }
-[data-subpestana=cadenas] .dur-sin { fill: color-mix(in srgb, var(--bg-elev) 75%, transparent); }
+/* Cada casilla son los 100 kg enteros: los dos colores son los de los tubos, apagados para que el letrero se lea encima. */
+[data-subpestana=cadenas] .dur-celda.dur-entera { fill: color-mix(in srgb, var(--cas-hay) 30%, var(--bg-elev)); }
+[data-subpestana=cadenas] .dur-celda.dur-pasa { fill: color-mix(in srgb, var(--cha-calor) 62%, var(--bg-elev)); }
+[data-subpestana=cadenas] .dur-celda.dur-siempre { fill: color-mix(in srgb, var(--cha-calor) 26%, var(--bg-elev)); }
+[data-subpestana=cadenas] .cad-clave .dur-c-siempre { background: color-mix(in srgb, var(--cha-calor) 26%, var(--bg-elev)); box-shadow: inset 0 0 0 1px var(--cad-vidrio); }
+[data-subpestana=cadenas][data-ancha] .dur-clave { padding-left: var(--quien); }
+[data-subpestana=cadenas] .dur-posible { display: block; }
+[data-subpestana=cadenas][data-angosta] .dur-panel .dur-proximo { margin-left: 0; }
+[data-subpestana=cadenas] .dur-panel .dur-tramo:has(.dur-eje) { margin-top: 0.35rem; }
+[data-subpestana=cadenas]:not([data-ancha]) .dur-varas li { grid-template-columns: minmax(0, 1fr) 6rem; } [data-subpestana=cadenas]:not([data-ancha]) .dur-varas :is(.dur-cuando, .dur-lados > span:first-child) { grid-column: 1 / -1; }
+[data-subpestana=cadenas]:not([data-ancha]) .dur-vara { height: 1.5rem; }
+[data-subpestana=cadenas][data-angosta] .dur-varas li { grid-template-columns: minmax(0, 1fr); } [data-subpestana=cadenas][data-angosta] .dur-varas .dur-lados { display: none; }
+[data-subpestana=cadenas] .dur-proximo { display: inline-block; margin-left: 0.6rem; font-weight: 400; }
+/* Lo de otros años va en su propio cuadro, con sus meses y sin las rayas de este. */
+[data-subpestana=cadenas] .dur-otros { margin-top: 0.8rem; }
+[data-subpestana=cadenas] .dur-dos { display: grid; gap: 1rem 2rem; }
+[data-subpestana=cadenas][data-ancha] .dur-dos { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
+[data-subpestana=cadenas] .dur-otros h3 { margin: 0.3rem 0; font-size: 0.95rem; }
+[data-subpestana=cadenas] .dur-otros h3 small { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; }
+[data-subpestana=cadenas] .dur-varas li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 6rem; align-items: center; gap: 0 0.6rem; }
+[data-subpestana=cadenas] .dur-cuando { font-size: 0.85rem; line-height: 1.2; }
+[data-subpestana=cadenas] .dur-cuando b { font-weight: 600; } [data-subpestana=cadenas] .dur-cuando small { display: block; color: var(--fg-2); font-size: 0.76rem; }
+[data-subpestana=cadenas] .dur-de-a { font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-subpestana=cadenas] .dur-vara { display: block; width: 100%; height: 2.2rem; overflow: visible; }
+[data-subpestana=cadenas] .dur-cero { stroke: var(--fg); stroke-width: 1.5; }
+[data-subpestana=cadenas] rect.dur-fue { fill: color-mix(in srgb, var(--cha-calor) 62%, var(--bg-elev)); } [data-subpestana=cadenas] circle.dur-fue { fill: var(--cha-calor); }
+[data-subpestana=cadenas] .dur-pudo { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.5; }
+[data-subpestana=cadenas] .dur-lados > span:nth-child(2) { display: flex; justify-content: space-between; color: var(--fg-2); font-size: 0.78rem; }
+[data-subpestana=cadenas] .dur-lados i { font-style: normal; }
 [data-subpestana=cadenas][data-ancha] .dur-alimento > button { grid-row: span 2; }
 [data-subpestana=cadenas][data-ancha] .dur-entonces { grid-column: 3; }
 [data-subpestana=cadenas] .dur-entonces { margin: 0 0 0.25rem; color: var(--fg-2); font-size: 0.8rem; }

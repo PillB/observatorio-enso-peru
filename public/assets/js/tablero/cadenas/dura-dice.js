@@ -3,41 +3,39 @@ import { html } from '../../lib/dom.js';
 import { mesDe } from './chacra-dice.js';
 import { deMesAMes, menos } from './casos-dice.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { loDeEntonces, quePasan, suLima, suParte, susMeses, yaTermino } from './dura-modelo.js';
+import { deMas, loDeEntonces, quePasan, suLima, suParte, seguidos, susMeses } from './dura-modelo.js';
 
 const entre = ([a, b]) => (a === b ? `en ${mesDe(a)}` : `entre ${mesDe(a)} y ${mesDe(b)}`);
 export const pregunta = () => '¿Hasta cuándo dura El Niño y a qué siembras alcanza?';
 const loQueSeEspera = ({ termina, fin }) => (termina ? html`Se espera que El Niño termine <strong>${entre(fin)}</strong>, según el ENFEN.` : html`Lo más probable es que El Niño siga <strong>hasta ${mesDe(fin[1])}</strong>, según el ENFEN.`);
-export const titular = (m, c) => html`${loQueSeEspera(m)} Tiene <strong>${c.sigue.fuerte} posibilidades de 100</strong> de seguir fuerte en ${mesDe(c.sigue.mes)}.`;
+/** Lo mismo con cualquier camino: son las posibilidades de El Niño y no las del botón. Van las dos, la de que siga y la de que siga fuerte: con la segunda sola, parece que pasar de agosto fuera casi imposible. */
+export function titular(m) {
+  const { mes, calida, fuerte } = m.tabla.at(-1);
+  return html`${loQueSeEspera(m)} <span class="dur-posible">En ${mesDe(mes)}, <strong>${calida} posibilidades de 100</strong> de que siga y <strong>${fuerte}</strong> de que siga fuerte.</span>`;
+}
 /** «hasta noviembre», «todo 2027». */
 export const suLargo = (m, c) => (c.termina ? `hasta ${mesDe(c.termina)}` : `todo ${m.ano}`);
 export const siDurara = (m, c) => (c.base ? `Con ${comoSeLlama(c).toLowerCase()}` : `Si durara ${suLargo(m, c)}`);
 const comoSeLlama = (c) => (c.esperado ? 'Lo que se espera' : 'Lo más parecido a lo que se espera');
 const minuscula = (t) => t[0].toLowerCase() + t.slice(1), mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
-/** Lo que dice cada botón: cómo se llama, a qué año se parece y qué tan posible es. */
-/** El que se espera también lleva su número: con cifra solo en los dos largos, los dos largos pesan más. */
-function elQueSeEspera(m, c) {
-  const ya = yaTermino(m), l = c.esperado ? [...new Set(m.fin)] : [c.termina];
-  return { nombre: `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}`, dice: `Como El Niño de ${c.id}${ya ? `; haber terminado en ${mesDe(ya.mes)}: ${ya.de100} de 100` : ''}` };
-}
-export function enElBoton(m, c) {
-  if (c.base) return elQueSeEspera(m, c);
-  const nombre = `${c.peor ? 'El peor caso: ' : ''}${suLargo(m, c)}`, posible = `seguir fuerte en ${mesDe(c.sigue.mes)}: ${c.sigue.fuerte} de 100`;
-  return { nombre: c.peor ? nombre : mayuscula(nombre), dice: c.termina ? `Como El Niño de ${c.id}; ${posible}` : mayuscula(posible) };
-}
 /** De qué años son las noches de un camino: «como en 1998», o «como en 1983 y, desde julio, como en 2026» si junta dos. */
 export const comoCuando = (c) => (c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => `${desde ? `y, desde ${mesDe(desde)}, ` : ''}como en ${ano}`).join(' ');
-const deCada100 = ([a, b]) => (b <= 1 ? 'menos de 1' : a === b ? `${a}` : `de ${a} a ${b}`);
+/** Lo que dice cada botón: cómo se llama y a qué año se parece. Sin posibilidades: un número ahí se lee como la posibilidad del botón, y el ENFEN no da una por camino. */
+export function enElBoton(m, c) {
+  const l = c.esperado ? [...new Set(m.fin)] : [c.termina];
+  return { nombre: c.base ? `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}` : c.peor ? `El peor caso: ${suLargo(m, c)}` : mayuscula(suLargo(m, c)), dice: `Como El Niño de ${(c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => (desde ? `y, desde ${mesDe(desde)}, el de ${ano}` : ano)).join(' ')}` };
+}
+const deCada100 = ([a, b]) => (b <= 1 ? 'menos\u00a0de\u00a01' : a === b ? `${a}` : `de ${a} a ${b}`);
 /** Lo que dejaría de llegar a Lima: lo de siempre, solo de la papa, que es la que tiene estudios. En un camino sin esa cuenta no se dice nada. */
 export function segunda(m, c) {
   const f = m.l.find((x) => suLima(x, m.base) && suLima(x, c));
   if (!f) return '';
-  return html`De cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>, solo por el calor.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
+  return html`Solo por el calor, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
 }
-/** El tope del camino que no termina: qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y solo sale en ese camino. */
-export const tope = (m, c) => (c.termina ? '' : m.l.map((f) => f.lima?.tope?.frase).find(Boolean) ?? '');
+/** Qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y va con la tabla: no es ninguno de los caminos. */
+export const tope = (m) => m.l.map((f) => f.lima?.tope?.frase).find(Boolean) ?? '';
 /** Los que más mandan, con su nombre, y cuántos más son. */
-const NOMBRES = 3;
+const NOMBRES = 6;
 const quienes = (l) => (l.length > NOMBRES + 1 ? `${l.slice(0, NOMBRES).map((x) => x.nombre).join(', ')} y ${l.length - NOMBRES} lugares más` : lista(l.map((x) => x.nombre)));
 const enQueMeses = (l) => (l.length ? `, en lo que se cosecha ${lista(l.map(deMesAMes))}` : '');
 const suSitio = (f, c) => `en ${quienes(quePasan(f, c))}${enQueMeses(susMeses(f, c))}`;
@@ -55,8 +53,11 @@ export function entonces(f) {
 }
 /** Qué dicen las dos filas de la lluvia. Es cuánto viene de donde llueve fuerte: no dice que esa lluvia le haga daño. */
 export const llueve = (f, c) => `De cada 100\u00a0kg de ${f.nombre.toLowerCase()} de ese mes, cuántos vendrían de donde caen ${f.lluvia.mm}\u00a0mm o más en una semana, si lloviera ${comoCuando(c)}, y cuántos en un año usual:`;
-/** Hasta cuándo este verano le gana a los dos años de los caminos: sale con el que no termina. */
-export const piso = (m, c) => (c.termina ? '' : m.l.map((f) => f.piso).find(Boolean) ?? '');
+/** Hasta cuándo este verano le gana a los dos años de los caminos: por eso esos meses del mar van sin cifra. */
+export const piso = (m) => m.l.map((f) => f.piso).find(Boolean) ?? '';
+/** Cuánto de lo que llega ese mes vendría de donde haría calor de más, en palabras: «83» se lee como que van a faltar 83. Las cifras van en la tabla. Lo que pasa igual en un año cualquiera no es noticia. Si no pasa del límite, lo mismo en largo y en corto. */
+const CUANTO = [[100, 'todo'], [75, 'casi todo'], [60, 'la mayoría'], [40, 'la mitad'], [15, 'una parte'], [0, 'poco']];
+export const enPalabras = (s, x) => (x.pasa ? [deMas(s, x) ? CUANTO.find(([desde]) => x.pasa >= desde)[1] : 'como siempre'] : [SIN, 'nada de más']);
 /** Cómo se dice que no pasa del límite: nunca un cero, que se lee como que no le pasa nada. */
 export const SIN = 'sin calor de más';
 const DE = { siembra: ['Sembrada en', 'Se siembra'], flor: ['Florece en', 'Florece'] };

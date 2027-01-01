@@ -3,8 +3,8 @@
 import { html } from '../../lib/dom.js';
 import { MES_CORTO } from '../../lib/format.js';
 import { conMas, mesDe } from './chacra-dice.js';
-import { deViva, enElBoton, entonces, laTablaDeViva, siDurara, SIN, suLargo } from './dura-dice.js';
-import { deMas, enElEje, hastaDonde, suParte, suPasa } from './dura-modelo.js';
+import { deViva, enElBoton, enPalabras, entonces, laTablaDeViva, siDurara, suLargo } from './dura-dice.js';
+import { deMas, enElEje, hastaDonde, seguidos, suParte, suPasa } from './dura-modelo.js';
 import { banda } from './viaje-vistas.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString(), n2 = (v) => (Math.round(v * 100) / 100).toString();
@@ -16,14 +16,14 @@ const entreDos = ({ de, a, t }, cual) => mezcla(cual(de), cual(a), t);
 
 // --- El año, debajo de todo --------------------------------------------------------------------------------------------------------
 
-/** Lo que tienen todas las franjas: el fondo de lo que dura, el sitio en que se espera que termine y las rayas de los meses. */
-function fondo(m, va, alto) {
+/** Lo que tienen todas las franjas: el fondo de lo que dura, el sitio en que se espera que termine y las rayas de los meses. ``baja``: desde dónde van las dos rayas; más arriba hay un letrero, y cruzado por ellas parece tachado. */
+function fondo(m, va, alto, baja = 0) {
   const [a, b] = m.fin.map((ym, k) => enElEje(m, ym) + k), hasta = entreDos(va, (c) => hastaDonde(m, c));
-  return html`<rect class="dur-dura" x="0" y="0" width="${n1(hasta * MES)}" height="${n1(alto)}"/>${m.eje.slice(1).map((_, i) => html`<path class="dur-raya" d="M${(i + 1) * MES} 0V${n1(alto)}"/>`)}<rect class="dur-fin" x="${n1(a * MES)}" y="0" width="${n1((b - a) * MES)}" height="${n1(alto)}"/><path class="dur-orilla" d="M${n1(a * MES)} 0V${n1(alto)}M${n1(b * MES)} 0V${n1(alto)}"/>`;
+  return html`<rect class="dur-dura" x="0" y="0" width="${n1(hasta * MES)}" height="${n1(alto)}"/>${m.eje.slice(1).map((_, i) => html`<path class="dur-raya" d="M${(i + 1) * MES} 0V${n1(alto)}"/>`)}<rect class="dur-fin" x="${n1(a * MES)}" y="0" width="${n1((b - a) * MES)}" height="${n1(alto)}"/><path class="dur-orilla" d="M${n1(a * MES)} ${n1(baja)}V${n1(alto)}M${n1(b * MES)} ${n1(baja)}V${n1(alto)}"/>`;
 }
 /** Con la letra al doble, en un teléfono las cifras no caben en su mes: ``dice`` va escrito debajo.
  *  ``hasta``: por qué mes va el año cuando se cuenta mes a mes. Lo que no ha llegado queda tapado a medias. */
-const franja = (m, va, alto, dibujo, { rotulos = '', clase = '', dice = '' } = {}) => html`<svg class="dur-franja ${clase}" height="${n1(alto)}" ${dice ? html`role="img" aria-label="${dice}"` : html`aria-hidden="true"`}><svg viewBox="0 0 ${TODO} ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">${fondo(m, va, alto)}${dibujo}</svg>${rotulos}${va.hasta < 12 ? html`<rect class="dur-luego" x="${en(va.hasta)}" width="${en(12 - va.hasta)}" height="100%"/><rect class="dur-ahora" x="${en(va.hasta)}" width="2" height="100%"/>` : ''}</svg>${dice ? html`<p class="dur-letras" data-desde="1" aria-hidden="true">${dice}</p>` : ''}`;
+const franja = (m, va, alto, dibujo, { rotulos = '', clase = '', dice = '', baja = 0 } = {}) => html`<svg class="dur-franja ${clase}" height="${n1(alto)}" ${dice ? html`role="img" aria-label="${dice}"` : html`aria-hidden="true"`}><svg viewBox="0 0 ${TODO} ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">${fondo(m, va, alto, baja)}${dibujo}</svg>${rotulos}${va.hasta < 12 ? html`<rect class="dur-luego" x="${en(va.hasta)}" width="${en(12 - va.hasta)}" height="100%"/><rect class="dur-ahora" x="${en(va.hasta)}" width="2" height="100%"/>` : ''}</svg>${dice ? html`<p class="dur-letras" data-desde="1" aria-hidden="true">${dice}</p>` : ''}`;
 
 // --- La tabla del ENFEN ------------------------------------------------------------------------------------------------------------
 
@@ -47,30 +47,35 @@ export function cinta(m, c, va, { corta, letra, alto }) {
   const sobre = letra * (corta ? 2.65 : 1.5), fila = letra * 1.25, arriba = sobre + fila, medio = arriba + alto / 2, todo = arriba + alto + fila, x = (q) => en(enElEje(m, q.mes) + 0.5), fin = (enElEje(m, m.tabla.at(-1).mes) + 1) * MES;
   const cifras = (que, y, clase) => m.tabla.map((q) => html`<text class="dur-cifra ${clase}" x="${x(q)}" y="${n1(y)}" text-anchor="middle">${q[que]}</text>`);
   return franja(m, va, todo, html`<path class="dur-calida" d="${tubo(m, 'calida', { arriba, alto })}"/><path class="dur-fuerte" d="${tubo(m, 'fuerte', { arriba, alto })}"/><path class="dur-corte" d="M${fin} ${n1(arriba)}V${n1(arriba + alto)}"/>`, {
-    clase: 'dur-cinta', dice: laTablaDeViva(m), rotulos: html`${letreros(m, c, { corta, letra })}${cifras('calida', sobre + fila * 0.8, '')}${cifras('fuerte', arriba + alto + fila * 0.8, 'dur-c-fuerte')}${hastaAhi(m, { corta, letra, medio })}`,
+    clase: 'dur-cinta', baja: sobre, dice: laTablaDeViva(m), rotulos: html`${letreros(m, c, { corta, letra })}${cifras('calida', sobre + fila * 0.8, '')}${cifras('fuerte', arriba + alto + fila * 0.8, 'dur-c-fuerte')}${hastaAhi(m, { corta, letra, medio })}`,
   });
 }
+/** Un año que ya pasó: sin el fondo ni las rayas de este, que lo harían leer como lo que viene. */
+const sola = (alto, dibujo, { rotulos = '', clase = '', dice = '' } = {}) => html`<svg class="dur-franja ${clase}" height="${n1(alto)}" ${dice ? html`role="img" aria-label="${dice}"` : html`aria-hidden="true"`}><svg viewBox="0 0 ${TODO} ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">${dibujo}</svg>${rotulos}</svg>${dice ? html`<p class="dur-letras" data-desde="1" aria-hidden="true">${dice}</p>` : ''}`;
 /** Los meses. En un teléfono, sus iniciales. */
-export const meses = (m, va, { ancha, letra }) => franja(m, va, letra * 1.6, '', { clase: 'dur-eje', rotulos: MES_CORTO.map((t, i) => html`<text class="dur-mes" x="${en(i + 0.5)}" y="${n1(letra * 1.15)}" text-anchor="middle">${ancha ? t : t[0].toUpperCase()}</text>`) });
+const losMeses = ({ ancha, letra }) => ({ clase: 'dur-eje', rotulos: MES_CORTO.map((t, i) => html`<text class="dur-mes" x="${en(i + 0.5)}" y="${n1(letra * 1.15)}" text-anchor="middle">${ancha ? t : t[0].toUpperCase()}</text>`) });
+export const meses = (m, va, mide) => franja(m, va, mide.letra * 1.6, '', losMeses(mide));
+export const mesesDeAntes = (mide) => sola(mide.letra * 1.6, '', losMeses(mide));
 
 // --- El calor de cada mes ----------------------------------------------------------------------------------------------------------
 
-/** Doce casillas, una por mes, más encendidas mientras más lejos de lo usual. El mes que no se sabe no lleva nada. ``pinta``: cuánto se enciende cada una, de −1 a 1. */
-function tira(m, va, l, pinta, { letra, cifra, clase, bajo }) {
+const enEsteAno = (m, va) => (alto, dibujo, mas) => franja(m, va, alto, dibujo, mas);
+/** Doce casillas, una por mes, más encendidas mientras más lejos de lo usual. El mes que no se sabe no lleva nada. ``pinta``: cuánto se enciende cada una, de −1 a 1; ``sobre``: encima de qué año van. */
+function tira(m, l, pinta, sobre, { letra, cifra, clase, bajo }) {
   const alto = letra * 1.7, hay = m.eje.map((_, i) => i).filter((i) => Number.isFinite(l[i])), fuerza = (v) => n2(Math.min(0.7, Math.abs(v) * 0.7 + 0.04));
-  return franja(m, va, alto, hay.map((i) => html`<rect class="dur-celda ${pinta(i) < 0 ? bajo : clase}" fill-opacity="${fuerza(pinta(i))}" x="${i * MES + 3}" y="2" width="${MES - 6}" height="${n1(alto - 4)}"/>`), {
+  return sobre(alto, hay.map((i) => html`<rect class="dur-celda ${pinta(i) < 0 ? bajo : clase}" fill-opacity="${fuerza(pinta(i))}" x="${i * MES + 3}" y="2" width="${MES - 6}" height="${n1(alto - 4)}"/>`), {
     dice: hay.map((i) => `${mesDe(m.eje[i])}, ${cifra(l[i])}`).join('; '), rotulos: hay.map((i) => html`<text class="dur-cifra" x="${en(i + 0.5)}" y="${n1(letra * 1.2)}" text-anchor="middle">${cifra(l[i])}</text>`),
   });
 }
 /** Cuánto más calor que el usual, en el mar o donde se siembra. El mes más caluroso de los tres caminos es el más encendido: así se comparan con la misma vara. ``de``: los doce meses de un camino. */
 export function calor(m, de, c, va, mide) {
   const mucho = Math.max(...m.caminos.flatMap(de));
-  return tira(m, va, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / mucho, { ...mide, clase: 'dur-tibia', bajo: 'dur-fresca', cifra: mide.ancha ? conMas : (v) => conMas(v).replace('+', '') });
+  return tira(m, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / mucho, enEsteAno(m, va), { ...mide, clase: 'dur-tibia', bajo: 'dur-fresca', cifra: mide.ancha ? conMas : (v) => conMas(v).replace('+', '') });
 }
 /** De cada 100 kg, cuántos vendrían de donde llueve fuerte. Son partes de cien: la casilla se enciende con su cifra. ``de``: los doce meses de un camino, o los de un año usual para todos. */
-export const agua = (m, de, c, va, mide) => tira(m, va, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / 100, { ...mide, clase: 'dur-fresca', bajo: 'dur-fresca', cifra: String });
-/** Lo que costó de más en un año que ya pasó: es lo mismo en los tres caminos. De 5 en 5: lo usual son dos años. Del doble para arriba, la casilla va encendida del todo: la misma vara para todos los alimentos. */
-export const loCaro = (m, l, va, mide) => tira(m, va, l, (i) => l[i] / 100, { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
+export const agua = (m, de, c, va, mide) => tira(m, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / 100, enEsteAno(m, va), { ...mide, clase: 'dur-fresca', bajo: 'dur-fresca', cifra: String });
+/** Lo que costó de más en un año que ya pasó. De 5 en 5: lo usual son dos años. Del doble para arriba, la casilla va encendida del todo: la misma vara para todos los alimentos. */
+export const loCaro = (m, l, mide) => tira(m, l, (i) => l[i] / 100, sola, { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
 const deA5 = (v) => Math.round(Math.abs(v) / 5) * 5, conSigno = (v, ancha) => (deA5(v) ? `${v < 0 ? '−' : ancha ? '+' : ''}${deA5(v)}` : '0');
 
 // --- De la siembra a la cosecha -----------------------------------------------------------------------------------------------------
@@ -101,11 +106,7 @@ export function tubos(m, f, va, { tubos: alto }) {
 // --- Cada cosecha -------------------------------------------------------------------------------------------------------------------
 
 /** Cuántos meses seguidos dependen de un verano que no ha pasado: llevan un solo letrero. */
-function segun(f, c) {
-  const l = [];
-  f.cosechas.forEach((s, i) => { if (!s || suParte(f, s, c)) return; if (l.at(-1)?.hasta === i) l.at(-1).hasta = i + 1; else l.push({ desde: i, hasta: i + 1 }); });
-  return l;
-}
+const segun = (f, c) => seguidos(f.cosechas, (s) => s && !suParte(f, s, c));
 /** En cuántos meses seguidos cabe el letrero. */
 const CABE = { larga: 3, corta: 5 };
 /** Es lo mismo en los tres caminos: va una sola vez, a todo el alto. */
@@ -116,21 +117,21 @@ function delVerano(f, c, { letra, corta }, alto) {
     rotulos: l.filter((z) => z.hasta - z.desde >= CABE[corta ? 'corta' : 'larga']).map((z) => html`<text class="dur-rotulo" x="${en((z.desde + z.hasta) / 2)}" y="${n1(alto / 2 + letra * 0.35)}" text-anchor="middle">${corta ? 'según este verano' : 'según el calor de este verano'}</text>`),
   };
 }
-/** En cuántos meses seguidos cabe «sin calor de más». */
-const CABE_SIN = { larga: 2, corta: 4 };
-/** Los meses seguidos sin calor de más van juntos, en una sola casilla, si cabe el letrero. */
-function juntos(hay, cabe) {
+/** Los meses seguidos sin calor de más van en una sola casilla; los demás, cada uno en la suya. */
+function juntos(hay) {
   const l = [];
-  for (const h of hay) { const u = l.at(-1); if (u?.hasta === h.i && !u.x.pasa && !h.x.pasa) { u.hasta = h.i + 1; u.son.push(h); } else l.push({ ...h, desde: h.i, hasta: h.i + 1, son: [h] }); }
-  return l.flatMap((z) => (z.x.pasa || z.son.length >= cabe ? [z] : z.son.map((h) => ({ ...h, desde: h.i, hasta: h.i + 1, son: [h] }))));
+  for (const h of hay) { const u = l.at(-1); if (u?.hasta === h.i && !u.x.pasa && !h.x.pasa) u.hasta = h.i + 1; else l.push({ ...h, desde: h.i, hasta: h.i + 1 }); }
+  return l;
 }
-const suCifra = (f, { x, son }, cabe) => x.pasa || (son.length >= cabe ? SIN : f.lima ? 0 : '–');
-/** Una casilla por cosecha, con su cifra: más encendida mientras más pasa de lo de un año cualquiera. ``cuales``: las que van en este renglón. */
-function renglon(f, c, cuales, { y, alto, letra, corta }) {
-  const cabe = CABE_SIN[corta ? 'corta' : 'larga'], hay = juntos(f.cosechas.map((s, i) => ({ s, i, x: s && suParte(f, s, c) })).filter(({ s, x }) => x && cuales(s)), cabe), fuerza = (v) => n2(v ? Math.min(0.75, (v / 100) * 0.7 + 0.08) : 0);
+/** Lo ancho de una letra, contra su alto, para saber si un letrero cabe en su casilla; en la que no cabe queda el dibujo. */
+const LETRA = 0.55;
+const cabe = (t, n, { letra, mes }) => t.length * letra * LETRA <= n * mes - 6;
+/** Una casilla por cosecha, y es siempre la de 100 kg entera: lo verde viene de otros lugares y lo anaranjado, de donde haría calor de más. Con una cifra suelta se leía que eso iba a faltar. ``cuales``: las que van en este renglón. */
+function renglon(f, c, cuales, { y, alto, ...mide }) {
+  const hay = juntos(f.cosechas.map((s, i) => ({ s, i, x: s && suParte(f, s, c) })).filter(({ s, x }) => x && cuales(s))), caja = (clase, z, parte) => html`<rect class="dur-celda ${clase}" x="${z.desde * MES + 3}" y="${n1(y + 2)}" width="${n1(((z.hasta - z.desde) * MES - 6) * parte)}" height="${n1(alto - 4)}"/>`;
   return {
-    dibujo: hay.map(({ s, x, desde, hasta, son }) => html`<rect class="${son.length >= cabe && !x.pasa ? 'dur-sin' : 'dur-pasa'} dur-celda" fill-opacity="${son.length >= cabe && !x.pasa ? 1 : fuerza(deMas(s, x))}" x="${desde * MES + 3}" y="${n1(y + 2)}" width="${(hasta - desde) * MES - 6}" height="${n1(alto - 4)}"/>`),
-    rotulos: hay.map((z) => html`<text class="${z.son.length >= cabe && !z.x.pasa ? 'dur-rotulo' : 'dur-cifra'} ${deMas(z.s, z.x) ? 'dur-c-fuerte' : 'dur-nada'}" x="${en((z.desde + z.hasta) / 2)}" y="${n1(y + alto / 2 + letra * 0.35)}" text-anchor="middle">${suCifra(f, z, cabe)}</text>`),
+    dibujo: hay.map((z) => html`${caja('dur-entera', z, 1)}${z.x.pasa ? caja(deMas(z.s, z.x) ? 'dur-pasa' : 'dur-siempre', z, z.x.pasa / 100) : ''}`),
+    rotulos: hay.map((z) => { const t = enPalabras(z.s, z.x).find((x) => cabe(x, z.hasta - z.desde, mide)); return t ? html`<text class="dur-cifra" x="${en((z.desde + z.hasta) / 2)}" y="${n1(y + alto / 2 + mide.letra * 0.35)}" text-anchor="middle">${t}</text>` : ''; }),
   };
 }
 /** Un alimento: cada cosecha con lo que se espera y, debajo y con la misma letra, con el camino elegido. */
