@@ -25,7 +25,7 @@ from typing import Callable, Iterable
 
 import httpx
 
-from enso.cadenas import pronostico_canasta_sello, pronostico_sello, ronda
+from enso.cadenas import datos_riego, pronostico_canasta_sello, pronostico_sello, refresco, ronda
 from enso.cadenas.refresco import Clave, Dato, Filas
 from enso.tablero.alimentos_refresco import Fuente
 
@@ -89,6 +89,20 @@ def movida(parte: dict, hoy: date) -> dict:
     return sale
 
 
+def guardado(origen: Path, archivo: str) -> Filas:
+    """Como lo lee la ronda: lo que viene con el código y, encima, lo de la rama. El canal puede no estar en la rama: su fuente no siempre contesta."""
+    fijo = cadenas_refresca.FIJOS / f"{archivo}.csv.gz"
+    return (refresco.lee(fijo) if fijo.exists() else {}) | ronda.historia(origen, archivo)
+
+
+def entera(origen: Path, archivo: str, fin: date) -> Filas:
+    """El canal se mide cada día; las demás que se bajan enteras, cada mes."""
+    filas = guardado(origen, archivo)
+    if archivo != datos_riego.ARCHIVO:
+        return por_mes(filas, fin)
+    return {Clave(s, lugar, str(dia)): Dato(v, str(sale)) for suyas in por_dia(filas, fin).values() for s, lugar, dia, v, sale in suyas}
+
+
 # --- Las mismas piezas, con fuentes inventadas ----------------------------------------------------------------------------------
 
 class Mundo:
@@ -97,7 +111,7 @@ class Mundo:
     def __init__(self, origen: Path, archivos: Iterable[str], fin: date):
         self.origen = origen
         self.dias = {a: por_dia(ronda.historia(origen, a), fin) for a in archivos}
-        self.meses = {i: por_mes(ronda.historia(origen, i), fin) for i in ronda.ENTERAS}
+        self.meses = {i: entera(origen, i, fin) for i in ronda.ENTERAS}
 
     def _de_dias(self, f: ronda.DeDias, hoy: date) -> ronda.DeDias:
         def lee(desde: date, hasta: date) -> dict[str, list[tuple]]:
