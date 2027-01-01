@@ -106,10 +106,25 @@ def test_el_rango_es_el_mas_ancho_de_los_tres():
     assert tc.parte(ts, np.arange(12) % 2 == 0)["rango"] == [0.0, 10.0]
 
 
+def test_la_del_medio_trae_su_rango_y_entre_cuanto_cayeron_ocho_de_diez():
+    """De 1 a 41 en 41 trimestres: el rango de los puestos va del 35 al 65 de cada 100. Con todas en dos trimestres iguales, de punta a punta."""
+    v = np.arange(1.0, 42)
+    sueltas, juntas = [_t(f"v{n}", date(2010 + n // 4, 1 + 3 * (n % 4), 6)) for n in range(41)], [_t(f"v{n}", date(2020 + n % 2, 1, 6)) for n in range(41)]
+    a, b = tc.la_del_medio(sueltas, v), tc.la_del_medio(juntas, v)
+    assert (a["veces"], a["8 de cada 10"]) == (21, [5, 37]) and a["rango"] == pytest.approx([14, 28], abs=1.5) and b["rango"] == [1, 41]
+
+
+def test_la_del_medio_tambien_sortea_las_verduras():
+    """Son solo tres, y cada una hace siempre lo suyo: en cuarenta trimestres, los puestos solos dirían de 2 a 2."""
+    v = np.repeat([1.0, 2.0, 3.0], [12, 16, 12])
+    por_verdura = [_t(f"v{x}", date(2010 + n // 4, 1 + 3 * (n % 4), 6)) for n, x in enumerate(v)]
+    assert tc.la_del_medio(por_verdura, v)["rango"] == [1, 3]
+
+
 def test_cuenta_las_que_volvieron_y_las_que_siguen_al_doble():
     ts = [_t(f"v{n}", date(2021, 1, 4) + timedelta(days=91 * n), 3, x, math.nan) for n, x in enumerate((0.8, 0.81, 1.25, 1.26, 2.0))]
     a = tc.a_las(ts, 26)
-    assert (a["casos"], a["trimestres"], a["volvió"]["de 10"], a["sigue al doble"]["de 10"], a["más barata que siempre"]["de 10"], a["la del medio, en veces"]) == (5, 5, 6.0, 2.0, 2.0, 1.25)
+    assert (a["casos"], a["trimestres"], a["volvió"]["de 10"], a["sigue al doble"]["de 10"], a["más barata que siempre"]["de 10"], a["la del medio"]["veces"]) == (5, 5, 6.0, 2.0, 2.0, 1.25)
 
 
 def _mundo():
@@ -122,24 +137,27 @@ def _mundo():
 
 def test_encuentra_la_mitad_donde_es_la_mitad():
     r = tc.resume(_mundo(), date(2017, 1, 1), date(2024, 1, 31))
-    assert r["temporadas"] == r["verduras"] == 33 and r["a las 26"]["volvió"]["de 10"] == 4.8 and r["a las 26"]["sigue al doble"]["de 10"] == 5.2
-    assert r["a las 13"]["volvió"]["de 10"] == 0.0 and r["desde 1,75 veces"] == 5.0 and "sin 2018" in r["sin cada"] and "sin v0" not in r["sin cada"]
+    assert r["temporadas"] == r["verduras"] == 33 and r["a las 26"]["volvió"]["de 10"] == 4.8 and r["a las 26"]["sigue al doble"]["de 10"] == 5.2 and r["a las 26"]["la del medio"]["veces"] == 3.0
+    assert r["a las 13"]["volvió"]["de 10"] == 0.0 and r["desde 1,75 veces"] == {"casos": 34, "volvieron": 17, "veces": 2.0} and "sin 2018" in r["sin cada"] and "sin v0" not in r["sin cada"]
 
 
-def test_las_que_tardan_como_la_papa_van_aparte():
+def test_las_que_tardan_como_la_papa_y_los_anos_de_lluvia_van_aparte():
+    """La papa empieza en noviembre de 2017 y vuelve; el culantro, en agosto de 2021 y no."""
     dos = [_precio(slice(200, 220), alimento="papa"), _precio(slice(400, 500), alimento="culantro")]
-    assert tc.resume(dos)["las que tardan como la papa"] == 10.0 and {*tc.LENTAS} < {*tc.OTRAS, *tc.ALIMENTOS}
+    r, papa, culantro = tc.resume(dos), {"casos": 1, "volvieron": 1, "veces": 1.0}, {"casos": 1, "volvieron": 0, "veces": 3.0}
+    assert (r["las que tardan como la papa"], r["años de lluvia en la costa"], r["los otros años"]) == (papa, papa, culantro) and {*tc.LENTAS} < {*tc.OTRAS, *tc.ALIMENTOS}
 
 
-def test_las_dos_encuestas_van_por_separado():
-    """La de antes de 2019 vuelve y la de después no."""
-    dos = [_precio(slice(200, 220), alimento="vieja"), _precio(slice(400, 500), alimento="nueva")]
-    assert tc.resume(dos)["antes y después de 2019"] == [10.0, 0.0]
+def test_las_dos_encuestas_se_apartan_cuando_es_mas_que_azar():
+    """Ocho trimestres antes de 2019 y doce después. Si la vieja siempre da 1 y la nueva 2, el azar casi nunca lo hace; si las dos tienen de todo, sí."""
+    ts = [_t(f"v{n}", date(2017 + n // 4, 1 + 3 * (n % 4), 6), 3, x, 3) for n, x in enumerate([1.0] * 8 + [2.0] * 12)]
+    mezcla = [t._replace(despues=(3, 1.0 + n % 2, 3)) for n, t in enumerate(ts)]
+    assert tc.las_dos_encuestas(ts) == {"aparta": 2.0, "p": pytest.approx(0, abs=0.01)} and tc.las_dos_encuestas(mezcla)["p"] == 1.0
 
 
 def test_sin_cada_deja_fuera_un_ano_o_una_verdura():
-    ts = [_t("a", date(2021, 1, 4), 1, 1, 1), _t("a", date(2022, 1, 3), 1, 1, 1), _t("b", date(2022, 1, 3), 1, 3, 1)]
-    assert tc.sin_cada(ts) == {"sin 2021": 5.0, "sin 2022": 10.0, "sin a": 0.0}
+    ts = [_t("a", date(2021, 1, 4), 1, 1, 1), _t("a", date(2022, 1, 3), 1, 2, 1), _t("b", date(2022, 1, 3), 1, 4, 1)]
+    assert tc.sin_cada(ts) == {"sin 2021": 3.0, "sin 2022": 1.0, "sin a": 4.0}
 
 
 def test_una_semana_cualquiera_es_de_esos_anos():
@@ -151,15 +169,21 @@ def test_una_semana_cualquiera_es_de_esos_anos():
 
 # --- Lo que se decide --------------------------------------------------------------------------------------------------------
 
-def _r(cifra=6.0, rango=(4.0, 8.0), casos=40, trimestres=18, sin=6.5, menos=6.0, dos=(6.5, 5.5), lentas=5.0):
-    return {"a las 26": {"casos": casos, "trimestres": trimestres, "volvió": {"de 10": cifra, "rango": list(rango)}}, "sin cada": {"sin 2023": sin}, "desde 1,75 veces": menos, "las que tardan como la papa": lentas, "antes y después de 2019": list(dos)}
+def _r(rango=(1.1, 1.6), casos=40, trimestres=18, sin=1.5, menos=1.3, p=0.05, lentas=1.4, volvieron=(4.0, 8.0)):
+    return {"a las 26": {"casos": casos, "trimestres": trimestres, "la del medio": {"veces": 1.3, "rango": list(rango)}, "volvió": {"rango": list(volvieron)}}, "sin cada": {"sin 2023": sin},
+            "desde 1,75 veces": {"veces": menos}, "las que tardan como la papa": {"veces": lentas}, "las dos encuestas": {"p": p}}
 
 
 @pytest.mark.parametrize(("cambia", "falla"), [
-    ({}, []), ({"casos": 29}, ["casos"]), ({"trimestres": 11}, ["casos"]), ({"rango": (3.5, 8.1)}, ["rango"]), ({"sin": 7.6}, ["sin cada uno"]), ({"sin": 4.4}, ["sin cada uno"]), ({"sin": 7.5}, []),
-    ({"menos": 3.9}, ["desde 1,75 veces"]), ({"menos": 8.1}, ["desde 1,75 veces"]), ({"lentas": 3.9}, ["las que tardan como la papa"]), ({"lentas": 8.1}, ["las que tardan como la papa"]), ({"dos": (8.1, 5.0)}, ["las dos encuestas"]), ({"dos": (7.0, 3.9)}, ["las dos encuestas"])])
+    ({}, []), ({"casos": 29}, ["casos"]), ({"trimestres": 11}, ["casos"]), ({"rango": (1.2, 2.0)}, ["rango"]), ({"rango": (1.2, 1.99)}, []), ({"rango": (1.26, 2.5)}, []), ({"sin": 1.7}, ["sin cada uno"]),
+    ({"sin": 1.0}, ["sin cada uno"]), ({"menos": 1.0}, ["desde 1,75 veces"]), ({"menos": 1.7}, ["desde 1,75 veces"]), ({"lentas": 1.7}, ["las que tardan como la papa"]), ({"p": 0.049}, ["las dos encuestas"])])
 def test_con_una_que_falle_no_se_dice(cambia, falla):
     assert tc.fallas(_r(**cambia)) == falla
+
+
+@pytest.mark.parametrize(("rango", "dice"), [((4.9, 9.0), False), ((5.1, 9.0), True), ((1.0, 4.9), True), ((1.0, 5.1), False)])
+def test_cuantas_volvieron_solo_si_son_mas_o_menos_de_la_mitad(rango, dice):
+    assert tc.dice_cuantas(_r(volvieron=rango)) is dice
 
 
 @pytest.mark.parametrize(("volvieron", "cabe"), [(0, False), (1, False), (2, True), (9, True), (10, True)])
@@ -174,8 +198,10 @@ def test_el_examen_es_de_lo_que_empezo_despues():
         v = np.where((np.arange(652) >= empieza) & (np.arange(652) < acaba), 3.0, 1.0)
         return tc.Precio(str(empieza), LUNES, np.where(np.arange(652) < hay, v, np.nan))
     precios = [una(592, 600), una(605, 615), una(606, 652), una(620, 652, 640)]
-    assert tc.examen(precios, (4.0, 8.0)) == {"temporadas": 2, "volvieron": 1, "cabe": True}
-    assert tc.examen(precios[2:3] * 9, (4.0, 8.0)) == {"temporadas": 9, "volvieron": 0, "cabe": False}
+    seis = {"la del medio": {"8 de cada 10": [1.0, 2.9]}, "volvió": {"rango": [4.0, 8.0]}}
+    assert tc.examen(precios, seis) == {"temporadas": 2, "en la banda": 1, "cabe": True, "volvieron": 1, "también cabe": True}
+    assert tc.examen(precios, {**seis, "la del medio": {"8 de cada 10": [1.5, 3.0]}})["en la banda"] == 1
+    assert tc.examen(precios[2:3] * 9, seis) == {"temporadas": 9, "en la banda": 0, "cabe": False, "volvieron": 0, "también cabe": False}
 
 
 def test_el_examen_tambien_falla_por_arriba():
@@ -208,13 +234,13 @@ def test_una_semana_pide_dos_precios():
 
 
 def test_lo_cerrado_no_se_lee_y_los_soles_son_los_de_hoy(tmp_path, monkeypatch):
-    """En 2021 todo costaba la mitad que en 2022: 5 soles de entonces son 10 de ahora. Lo del mercado de antes queda como estaba."""
-    monkeypatch.setattr(tc, "carga", lambda carpeta: Ipc({12 * a + m: 100.0 if a < 2022 else 200.0 for a in range(2018, 2023) for m in range(12)}))
+    """En 2021 todo costaba la mitad que en 2022, y en 2014, la cuarta parte: 5 soles de entonces son 10 y 20 de ahora."""
+    monkeypatch.setattr(tc, "carga", lambda carpeta, desde: Ipc({12 * a + m: {2014: 50.0, 2022: 200.0}.get(a, 100.0) for a in range(2012, 2023) for m in range(12)} if desde == "2012-1" else {}))
     _escribe(tmp_path / tc.SIEA, [*_siete(date(2021, 1, 4), 5, SIEA), *_siete(date(2022, 7, 4), 8, SIEA, 3), *_siete(date(2022, 7, 7), 90, SIEA)])
     _escribe(tmp_path / tc.MERCADO, _siete(date(2014, 1, 6), 5, MERCADO))
     nueva, vieja = (p for p in tc.lee(tmp_path, date(2022, 7, 6)) if p.alimento == "papa")
     assert _con_precio(nueva) == {date(2021, 1, 4): 10.0, date(2022, 7, 4): 8.0} and len(nueva.semanas) == 184
-    assert _con_precio(vieja) == {date(2014, 1, 6): 5.0} and len(vieja.semanas) == 338
+    assert _con_precio(vieja) == {date(2014, 1, 6): 20.0} and len(vieja.semanas) == 338
 
 
 def test_las_verduras_son_las_de_las_alzas_y_los_cinco():

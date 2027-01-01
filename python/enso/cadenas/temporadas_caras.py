@@ -43,12 +43,18 @@ DIAS_CON_PRECIO = 2
 #: Las que tardan como la papa, o más, de la siembra a la cosecha. Ninguna fila suya baja de 115 días en el cuadro 11 de la FAO (Riego y drenaje 56); ajo y olluco, 180 (INIA).
 #: Limón, maracuyá, poro y las hierbas no están en ninguna de las dos fuentes: no entran aquí.
 LENTAS = ("aji-fresco", "ajo", "alcachofa", "apio", "berenjena", "camote", "cebolla", "col", "coliflor", "esparrago", "olluco", "papa", "pimiento-fresco", "tomate", "yuca")
-#: El SIEA va por el índice de cada alimento, en soles de hoy. El mercado, antes del SIEA, por su variedad principal y en soles de entonces: el índice de precios que se guarda empieza en 2018.
+#: Los años en que llovió mucho en la costa norte por El Niño: los que más se parecen a este.
+LLUVIOSOS = (2017, 2023)
+#: El SIEA va por el índice de cada alimento. El mercado, antes del SIEA, por su variedad principal. Los dos, en soles del último día.
 SIEA, MERCADO = "siea-precio-lima.csv.gz", "emmsa.csv.gz"
-DE_SIEA, DE_MERCADO = date(2018, 12, 31), date(2012, 7, 9)
+DE_SIEA, DE_MERCADO, DE_MERCADO_A, IPC = date(2018, 12, 31), date(2012, 7, 9), 2019, "2012-1"
 #: Los comienzos que se cuentan. De julio de 2025 a junio de 2026 quedan para el examen, y los de julio de 2026 en adelante, para la apuesta.
 CUENTA, EXAMEN = (date(2017, 1, 1), date(2025, 6, 30)), (date(2025, 7, 1), date(2026, 6, 30))
 VECES = 2000
+#: Entre estos puestos caen 8 de cada 10.
+OCHO = (0.1, 0.9)
+#: Casos y trimestres que hacen falta.
+PIDE_CASOS, PIDE_TRIMESTRES = 30, 12
 
 
 class Precio(NamedTuple):
@@ -84,19 +90,17 @@ def por_semana(por_dia: dict[date, float], desde: date, semanas: int) -> np.ndar
     return np.array([np.mean(juntos[k]) if len(juntos[k]) >= DIAS_CON_PRECIO else np.nan for k in range(semanas)])
 
 
-def _lee(ruta: Path, series: dict[str, str], desde: date, hasta: date, ipc: Ipc | None) -> list[Precio]:
-    """Con ``ipc``, en soles del último día."""
-    def en_soles(d: date, v: float) -> float:
-        return ipc.lleva(v, d, hasta) if ipc else v
+def _lee(ruta: Path, series: dict[str, str], desde: date, hasta: date, ipc: Ipc, soles_de: date) -> list[Precio]:
     leidos = dias(ruta, [*series.values()], LUGAR)
     semanas = (hasta - desde).days // 7 + 1
-    return [Precio(a, desde, por_semana({d: en_soles(d, v) for d, v in leidos[s].items() if desde <= d <= hasta}, desde, semanas)) for a, s in series.items()]
+    return [Precio(a, desde, por_semana({d: ipc.lleva(v, d, soles_de) for d, v in leidos[s].items() if desde <= d <= hasta}, desde, semanas)) for a, s in series.items()]
 
 
 def lee(carpeta: Path, hasta: date) -> list[Precio]:
     """Nada después de ``hasta``: lo que no toca abrir no se lee."""
-    siea = _lee(carpeta / SIEA, {a: f"precio-mayor.{a}" for a in (*OTRAS, *ALIMENTOS)}, DE_SIEA, hasta, carga(carpeta))
-    return siea + _lee(carpeta / MERCADO, {a: f"emmsa-precio.{a}.{v}" for a, v in VARIEDAD.items()}, DE_MERCADO, DE_SIEA - timedelta(days=1), None)
+    ipc = carga(carpeta, IPC)
+    siea = _lee(carpeta / SIEA, {a: f"precio-mayor.{a}" for a in (*OTRAS, *ALIMENTOS)}, DE_SIEA, hasta, ipc, hasta)
+    return siea + _lee(carpeta / MERCADO, {a: f"emmsa-precio.{a}.{v}" for a, v in VARIEDAD.items()}, DE_MERCADO, DE_SIEA - timedelta(days=1), ipc, hasta)
 
 
 # --- Qué es usual y qué es caro ---------------------------------------------------------------------------------------------
@@ -149,20 +153,36 @@ def _wilson(parte: float, n: int) -> tuple[float, float]:
     return (centro - lado) / (1 + z * z / n), (centro + lado) / (1 + z * z / n)
 
 
-def _sorteo(si: np.ndarray, grupos: Sequence) -> tuple[float, float]:
+def _sorteo(v: np.ndarray, grupos: Sequence, cifra: Callable[[np.ndarray], float]) -> tuple[float, float]:
     """Se sortean grupos enteros: lo que empezó junto sale junto."""
-    _, cual = np.unique(np.array([str(g) for g in grupos]), return_inverse=True)
-    n = cual.max() + 1
-    suma, cuantos = np.bincount(cual, si), np.bincount(cual)
-    van = np.random.default_rng(20270101).integers(0, n, (VECES, n))
-    return tuple(np.quantile(suma[van].sum(1) / cuantos[van].sum(1), (0.025, 0.975)).tolist())
+    juntos = defaultdict(list)
+    for x, g in zip(v.tolist(), grupos):
+        juntos[g].append(x)
+    azar, todos = np.random.default_rng(20270101), [*juntos.values()]
+    salen = [cifra(np.concatenate([todos[k] for k in azar.integers(0, len(todos), len(todos))])) for _ in range(VECES)]
+    return tuple(np.quantile(salen, (0.025, 0.975)).tolist())
+
+
+def _ancho(rangos: Sequence[tuple[float, float]], por: float = 1, decimales: int = 2) -> list[float]:
+    """El más ancho: el piso de todos y el techo de todos."""
+    return [round(por * min(r[0] for r in rangos), decimales), round(por * max(r[1] for r in rangos), decimales)]
+
+
+def _sorteos(ts: Sequence[Temporada], v: np.ndarray, cifra: Callable[[np.ndarray], float]) -> list[tuple[float, float]]:
+    return [_sorteo(v, [t.trimestre for t in ts], cifra), _sorteo(v, [t.alimento for t in ts], cifra)]
 
 
 def parte(ts: Sequence[Temporada], si: np.ndarray) -> dict:
     """De cada 10, con el rango más ancho: sorteando trimestres, sorteando verduras, y el de Wilson con tantos casos como trimestres."""
-    trimestres = [t.trimestre for t in ts]
-    rangos = [_sorteo(si, trimestres), _sorteo(si, [t.alimento for t in ts]), _wilson(float(si.mean()), len({*trimestres}))]
-    return {"de 10": round(10 * float(si.mean()), 1), "rango": [round(10 * min(r[0] for r in rangos), 1), round(10 * max(r[1] for r in rangos), 1)]}
+    de_uno = float(si.mean())
+    return {"de 10": round(10 * de_uno, 1), "rango": _ancho([*_sorteos(ts, si, np.mean), _wilson(de_uno, len({t.trimestre for t in ts}))], 10, 1)}
+
+
+def la_del_medio(ts: Sequence[Temporada], v: np.ndarray) -> dict:
+    """Cuántas veces lo usual costaba la del medio, con el rango más ancho de tres: los dos sorteos y el de los puestos, con tantos casos como trimestres. Y entre cuánto y cuánto cayeron 8 de cada 10."""
+    lado = 0.98 / math.sqrt(len({t.trimestre for t in ts}))
+    puestos = tuple(np.quantile(v, (max(0, 0.5 - lado), min(1, 0.5 + lado))).tolist())
+    return {"veces": round(float(np.median(v)), 2), "rango": _ancho([*_sorteos(ts, v, np.median), puestos]), "8 de cada 10": np.quantile(v, OCHO).round(2).tolist()}
 
 
 def _sabidas(ts: Sequence[Temporada], n: int) -> tuple[list[Temporada], np.ndarray]:
@@ -172,8 +192,8 @@ def _sabidas(ts: Sequence[Temporada], n: int) -> tuple[list[Temporada], np.ndarr
 
 def a_las(ts: Sequence[Temporada], semanas: int) -> dict:
     quedan, v = _sabidas(ts, DESPUES.index(semanas))
-    return {"casos": len(quedan), "trimestres": len({t.trimestre for t in quedan}), "volvió": parte(quedan, v <= VOLVIO), "sigue al doble": parte(quedan, v >= CARA),
-            "más barata que siempre": parte(quedan, v <= BARATA), "la del medio, en veces": round(float(np.median(v)), 2)}
+    return {"casos": len(quedan), "trimestres": len({t.trimestre for t in quedan}), "la del medio": la_del_medio(quedan, v), "volvió": parte(quedan, v <= VOLVIO),
+            "sigue al doble": parte(quedan, v >= CARA), "más barata que siempre": parte(quedan, v <= BARATA)}
 
 
 def cualquiera(precios: Sequence[Precio], de: date, a: date) -> dict[str, float]:
@@ -182,59 +202,82 @@ def cualquiera(precios: Sequence[Precio], de: date, a: date) -> dict[str, float]
     return {n: round(10 * float(np.mean(np.array(salen) <= tope)), 1) for n, tope in (("volvió", VOLVIO), ("más barata que siempre", BARATA))}
 
 
-def _volvio(ts: Sequence[Temporada]) -> float:
+def un_grupo(ts: Sequence[Temporada]) -> dict:
+    """A los seis meses: cuántas eran, cuántas volvieron y cuánto costaba la del medio. Sin rango: son pocas."""
     _, v = _sabidas(ts, DESPUES.index(DECIDE))
-    return round(10 * float((v <= VOLVIO).mean()), 1) if len(v) else math.nan
+    return {"casos": len(v), "volvieron": int((v <= VOLVIO).sum()), "veces": round(float(np.median(v)), 2) if len(v) else math.nan}
 
 
 def sin_cada(ts: Sequence[Temporada]) -> dict[str, float]:
-    """A los seis meses, sin los comienzos de cada año y sin cada verdura que empezó dos veces o más."""
+    """La del medio a los seis meses, sin los comienzos de cada año y sin cada verdura que empezó dos veces o más."""
     def sin(de_quien: Callable[[Temporada], object], cuales: Iterable) -> dict[str, float]:
-        return {f"sin {c}": _volvio([t for t in ts if de_quien(t) != c]) for c in sorted(cuales)}
+        return {f"sin {c}": un_grupo([t for t in ts if de_quien(t) != c])["veces"] for c in sorted(cuales)}
     veces_que = Counter(t.alimento for t in ts)
     return {**sin(lambda t: t.empieza.year, {t.empieza.year for t in ts}), **sin(lambda t: t.alimento, [a for a, n in veces_que.items() if n > 1])}
 
 
+def las_dos_encuestas(ts: Sequence[Temporada]) -> dict:
+    """Si lo de antes de 2019 y lo de después se apartan más que por azar: se sortea qué trimestres son de una y cuáles de la otra. Con promedios, que lo notan antes que la del medio:
+    ``aparta`` es cuántas veces una es la otra."""
+    quedan, v = _sabidas(ts, DESPUES.index(DECIDE))
+    trimestres, cual = np.unique([10 * a + q for a, q in (t.trimestre for t in quedan)], return_inverse=True)
+    vieja, azar = trimestres < 10 * DE_MERCADO_A, np.random.default_rng(20270101)
+    def aparta(cuales: np.ndarray) -> float:
+        suya = cuales[cual]
+        return abs(float(np.log(v[suya]).mean() - np.log(v[~suya]).mean()))
+    sale = aparta(vieja)
+    return {"aparta": round(math.exp(sale), 2), "p": round(float(np.mean([aparta(azar.permutation(vieja)) >= sale - 1e-9 for _ in range(VECES)])), 3)}
+
+
+def _aparte(ts: Sequence[Temporada]) -> dict:
+    """Las que tardan como la papa, y los años que más se parecen a este contra los otros."""
+    grupos = {"las que tardan como la papa": lambda t: t.alimento in LENTAS, "años de lluvia en la costa": lambda t: t.empieza.year in LLUVIOSOS, "los otros años": lambda t: t.empieza.year not in LLUVIOSOS}
+    return {n: un_grupo([*filter(es, ts)]) for n, es in grupos.items()}
+
+
 def resume(precios: Sequence[Precio], de: date = CUENTA[0], a: date = CUENTA[1]) -> dict:
-    ts = _entre([t for p in precios for t in temporadas(p)], de, a)
-    menos = _entre([t for p in precios for t in temporadas(p, 1.75)], de, a)
+    def todas(cara: float) -> list[Temporada]:
+        return _entre([t for p in precios for t in temporadas(p, cara)], de, a)
+    ts = todas(CARA)
     return {"temporadas": len(ts), "verduras": len({t.alimento for t in ts}), **{f"a las {h}": a_las(ts, h) for h in DESPUES}, "una semana cualquiera": cualquiera(precios, de, a),
-            "sin cada": sin_cada(ts), "desde 1,75 veces": _volvio(menos), "las que tardan como la papa": _volvio([t for t in ts if t.alimento in LENTAS]), "antes y después de 2019": [_volvio(_entre(ts, de, DE_SIEA)), _volvio(_entre(ts, DE_SIEA, a))]}
+            "sin cada": sin_cada(ts), "desde 1,75 veces": un_grupo(todas(1.75)), **_aparte(ts), "las dos encuestas": las_dos_encuestas(ts)}
 
 
 # --- Lo que se decide, escrito antes ---------------------------------------------------------------------------------------
 
-#: Casos y trimestres que hacen falta; lo más ancho que puede ser el rango, de cada 10 (con 18 trimestres el de Wilson mide hasta 4,2: uno más ancho que 4,5 dice que mandan unas pocas);
-#: y cuánto puede moverse la cifra al quitar un año o una verdura.
-PIDE_CASOS, PIDE_TRIMESTRES, ANCHO, MUEVE = 30, 12, 4.5, 1.5
-
-
 def fallas(r: dict) -> list[str]:
-    """Lo que no pasó. Con una basta para no decir nada."""
+    """Lo que no pasó. Con una basta para no decir nada. Un rango que va de «volvió» a «sigue al doble» no le dice nada a quien compra."""
     seis = r[f"a las {DECIDE}"]
-    cifra, (abajo, arriba) = seis["volvió"]["de 10"], seis["volvió"]["rango"]
+    abajo, arriba = seis["la del medio"]["rango"]
     def dentro(*cuales: float) -> bool:
         return all(abajo <= x <= arriba for x in cuales)
-    pide = {"casos": seis["casos"] >= PIDE_CASOS and seis["trimestres"] >= PIDE_TRIMESTRES, "rango": arriba - abajo <= ANCHO, "sin cada uno": all(abs(x - cifra) <= MUEVE for x in r["sin cada"].values()),
-            "desde 1,75 veces": dentro(r["desde 1,75 veces"]), "las que tardan como la papa": dentro(r["las que tardan como la papa"]), "las dos encuestas": dentro(*r["antes y después de 2019"])}
+    pide = {"casos": seis["casos"] >= PIDE_CASOS and seis["trimestres"] >= PIDE_TRIMESTRES, "rango": abajo > VOLVIO or arriba < CARA, "sin cada uno": dentro(*r["sin cada"].values()),
+            "desde 1,75 veces": dentro(r["desde 1,75 veces"]["veces"]), "las que tardan como la papa": dentro(r["las que tardan como la papa"]["veces"]), "las dos encuestas": r["las dos encuestas"]["p"] >= 0.05}
     return [n for n, pasa in pide.items() if not pasa]
 
 
-def _al_menos(volvieron: int, n: int, p: float) -> float:
-    return sum(math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(volvieron, n + 1))
+def dice_cuantas(r: dict) -> bool:
+    """«X de cada 10 volvieron» solo sirve si todo su rango queda a un lado de la mitad."""
+    abajo, arriba = r[f"a las {DECIDE}"]["volvió"]["rango"]
+    return abajo > 5 or arriba < 5
 
 
-def cabe(volvieron: int, n: int, rango: Sequence[float]) -> bool:
-    """Si lo de un grupo nuevo puede salir de ese rango: por azar pasaría una de cada veinte veces o más, en el borde que más lo ayuda."""
+def _al_menos(k: int, n: int, p: float) -> float:
+    return sum(math.comb(n, j) * p**j * (1 - p)**(n - j) for j in range(k, n + 1))
+
+
+def cabe(k: int, n: int, rango: Sequence[float]) -> bool:
+    """Si ``k`` de ``n`` puede salir de ese rango, de cada 10: por azar pasaría una de cada veinte veces o más, en el borde que más lo ayuda."""
     abajo, arriba = (x / 10 for x in rango)
-    return _al_menos(volvieron, n, arriba) >= 0.05 and 1 - _al_menos(volvieron + 1, n, abajo) >= 0.05
+    return _al_menos(k, n, arriba) >= 0.05 and 1 - _al_menos(k + 1, n, abajo) >= 0.05
 
 
-def examen(precios: Sequence[Precio], rango: Sequence[float]) -> dict:
-    """Lo que empezó después de lo que se contó. Si no cabe en ese rango, la frase no sale."""
-    _, v = _sabidas(_entre([t for p in precios for t in temporadas(p)], *EXAMEN), DESPUES.index(DECIDE))
-    volvieron = int((v <= VOLVIO).sum())
-    return {"temporadas": len(v), "volvieron": volvieron, "cabe": cabe(volvieron, len(v), rango)}
+def examen(precios: Sequence[Precio], seis: dict, de: date = EXAMEN[0], a: date = EXAMEN[1]) -> dict:
+    """Lo que empezó después de lo que se contó. ``banda``: cuántas cayeron donde habían caído 8 de cada 10. Si son muy pocas para eso, la frase no sale; y si dice cuántas volvieron, eso también tiene que caber."""
+    _, v = _sabidas(_entre([t for p in precios for t in temporadas(p)], de, a), DESPUES.index(DECIDE))
+    abajo, arriba = seis["la del medio"]["8 de cada 10"]
+    en_banda, volvieron = int(((v >= abajo) & (v <= arriba)).sum()), int((v <= VOLVIO).sum())
+    return {"temporadas": len(v), "en la banda": en_banda, "cabe": cabe(en_banda, len(v), (8, 10)), "volvieron": volvieron, "también cabe": cabe(volvieron, len(v), seis["volvió"]["rango"])}
 
 
 def main(argv: list[str]) -> int:
@@ -249,9 +292,9 @@ def main(argv: list[str]) -> int:
         return 0
     r = resume(precios)
     if argv[1:] == ["examen"]:
-        print(json.dumps(examen(lee(carpeta, EXAMEN[1] + timedelta(weeks=DECIDE, days=6)), r[f"a las {DECIDE}"]["volvió"]["rango"]), ensure_ascii=False))
+        print(json.dumps(examen(lee(carpeta, EXAMEN[1] + timedelta(weeks=DECIDE, days=6)), r[f"a las {DECIDE}"]), ensure_ascii=False))
         return 0
-    print(json.dumps({"lo que no pasa": fallas(r), **r, "cada una": [[t.alimento, t.empieza.isoformat(), *(round(x, 2) for x in (t.veces, *t.despues))] for t in ts]}, ensure_ascii=False, indent=1))
+    print(json.dumps({"lo que no pasa": fallas(r), "dice cuántas volvieron": dice_cuantas(r), **r, "cada una": [[t.alimento, t.empieza.isoformat(), *(round(x, 2) for x in (t.veces, *t.despues))] for t in ts]}, ensure_ascii=False, indent=1))
     return 0
 
 
