@@ -20,6 +20,9 @@ El diseño ([efectos.md](efectos.md)) se congeló en la versión 11, el 31 de di
 | D12 | 31 dic, 23:31 | Lo mismo | Un vínculo cuyo rango de 95 % incluye el cero se entrega como `no-se-ve`, con lo más grande que todavía podría ser | El documento de la pantalla ganó esa palabra después del diseño. Antes salía como `asociacion` y eso decía de más |
 | D13 | 31 dic, 23:36 | Los resultados de E7, E2, E1 y E9 | Una causa que nunca ocurre, o una semana de lluvia sin dato, detienen la cuenta. La última semana de una serie que trae un solo día por semana se lee entera | En E9 la segunda fuente de lluvia daba **cero exacto, con un rango de cero a cero**, y eso pasaba la prueba de «dos caminos dan lo mismo». Una regla compartida, nueva, borraba la última semana del satélite y con ella la cantidad de daño. Lo ya abierto (E1, E2 y E7) se calculó antes de esa regla y vuelve a salir igual |
 | D14 | 31 dic, 23:45 | Lo mismo, y 2026 en E7 | E7 no se repite usando la lluvia como empujón del precio mayorista, que es lo que prometía el diseño | En E2 la lluvia no mueve el mayorista (0,1, con un error de 6,4): es un empujón que no empuja, y dividir por él da cualquier número. En su lugar, Validación miró las 179 bajas que llegaron con más toneladas: 1,23 (0,61 a 1,85) |
+| D15 | 1 ene, 00:02 | Los resultados de E7, E2, E1 y E9. Nada de E4; solo cuántos cortes hay y dónde | **E4 se mide por semana y solo con protestas.** Causa: un corte total por protesta que empezó esa semana en la misma vía y la misma provincia que cruza la ruta usual de ese origen (Provías, 2018 a 2026). Las 36 salidas, la comparación y la medida (esa semana y la siguiente) son las de E9. Se descuentan los cortes por lluvia o derrumbe y la lluvia dañina en el campo y en el camino. La prueba de azar mueve campañas enteras de protestas. Segunda fuente: 2 días o más de bloqueo de la Defensoría en una provincia que cruza. No debe moverse: cortes en el camino de un origen que no comparte provincias | El diseño pedía cierres de 24 horas, día por día, y nadie anota cuándo volvió a pasar el primer camión. Por lluvia no alcanzan los casos ([abajo](#los-cierres-de-vía-por-lluvia-por-qué-no-se-intentan)) |
+| D16 | 1 ene, 00:12 | Todo lo anterior y E4 | **Comprobar la cadena E1, E3, E7 contra E2 no prueba nada.** Si E3 usa la misma exposición y las mismas semanas que E2, el producto da E2 por álgebra, salga lo que salga. No se presenta como comprobación, y la cadena no se arma hasta que Validación apruebe con qué | Lo encontró Métodos. El diseño decía «se comprueba que dé parecido», y esa prueba no puede fallar |
+| D17 | 1 ene, 00:12 | Lo mismo | **Desde hoy E7 se mide con todo lo que haya, también 2026**, cada vez que se vuelven a medir los vínculos. Las demás preguntas siguen en 2025: 2026 está cerrado para ellas. Ninguna palabra sube sola; una firma vale si la cifra de hoy está a 0,05 o menos de la firmada y pasan todas las pruebas | La prueba de E7 con 2026 ya se gastó. Lo pide quien dirige, para que la pantalla se mantenga al día; el 0,05 lo fijó Validación: si se pasa, se firma otra vez |
 
 ## El efecto más chico que se podría ver, con todas las pruebas
 
@@ -58,7 +61,26 @@ barajadas juntas, en 265 repartos las bajas nunca dieron más de 0,31. Ese año 
 * **Por qué las alzas no llegan a `efecto`.** El consumidor ya venía subiendo antes del alza, cerca de S/ 0,20 por cada S/ 1. No es un defecto de la cuenta: con el precio mayorista
   verdadero y una tienda inventada que no se adelanta, sale cero. Algo mueve a los dos, o el consumidor se entera antes.
 * **Lo que no debe moverse no se mueve:** fideos, azúcar, lenteja, aceite y arroz, 0,03 y 0,05. **En el Callao** sale 0,74 y 1,00, dentro del rango.
+* **Otra cuenta, del BCRP, da algo parecido en las alzas:** cerca de S/ 0,50 esa semana y S/ 1 a las cuatro, con 41 variedades en mercados de Lima
+  ([Gestión](https://gestion.pe/economia/precios-al-alza-asi-demora-en-pasar-de-los-mayoristas-al-bolsillo-de-los-hogares-noticia/)). La nota no dice a qué llama semana, qué años usó ni cuánto pasa de una baja: sirve para ver que el tamaño es creíble, no como prueba.
 * **Una tienda que pasa más de S/ 1** no es un error: cobra también lo que se malogra.
+
+### Intentos de romperlo
+
+Con datos hasta la semana del 21 de diciembre de 2026 (D17). Si la cifra saliera de unos pocos saltos, de una época o del alimento más raro, aquí se caería:
+
+| | Bajas | Alzas |
+|---|---|---|
+| Todo, hasta hoy | 1,14 (0,59 a 1,68) | 1,08 (0,75 a 1,40) |
+| Sin el 5 % de los cambios más grandes, de S/ 0,52 a más | 1,03 (0,52 a 1,54) | 1,06 (0,71 a 1,41) |
+| Solo cambios de hasta S/ 1 | 1,15 (0,60 a 1,70) | 1,05 (0,70 a 1,41) |
+| 2019 a 2022 | 1,12 (0,41 a 1,83) | 0,83 (0,24 a 1,42) |
+| 2023 a 2026 | 1,14 (0,51 a 1,77) | 1,15 (0,77 a 1,54) |
+| Sin 2020 | 1,14 (0,58 a 1,69) | 1,08 (0,76 a 1,41) |
+| Sin diciembre ni enero | 1,19 (0,58 a 1,79) | 1,08 (0,66 a 1,49) |
+| Sin el limón | 0,97 (0,46 a 1,48) | 1,00 (0,63 a 1,38) |
+
+Ninguno la tumba: las bajas quedan entre 0,97 y 1,19, y ningún rango toca el cero. **El limón la empuja hacia arriba:** sin él, las dos quedan en cerca de S/ 1 por cada S/ 1. Estos rangos son los de la cuenta, sin el azar: no reemplazan a los publicados.
 
 ### Una cifra no sirve para los cinco
 
@@ -147,3 +169,33 @@ haya más episodios.** Por departamento son muchos más (Huánuco 28, La Liberta
 * Solo llegan a 8 Moyobamba (16) y Pucallpa (14): plátano y arroz de la selva, que no están entre los cinco.
 * En ese registro faltan las vías concesionadas antes de 2023, que son casi toda la Panamericana cerca de Lima y la Carretera Central. `fin` es cuando la vía quedó como antes, no cuando volvieron a pasar los camiones: no sirve de duración.
 * Los cortes por protesta en esos mismos caminos sí alcanzan: Moyobamba 17, Arequipa 13, Zarumilla 12, Huánuco 11, Huamanga 8. Son los de E4.
+
+## E4 · Cortes por protesta en el camino de cada origen
+
+**Escrito antes de abrirlo** (1 de enero, 00:08 de Lima). Con mil repartos al azar de las protestas, 217 semanas de una salida con corte y toneladas y 20 episodios separados, una caída se vería 8 de cada 10 veces si fuera de **15 % o más**
+de lo que suele mandar ese origen en esas dos semanas; para pasar también la corrección por ocho hipótesis, de 20 % o más. Un efecto más chico no se vería, y si sale `no-se-ve` solo descarta uno más grande.
+
+**Qué salió, abierto a las 00:09.** 36 salidas, 20 episodios. **−12,1 % de lo que suele mandar ese origen** en la semana del corte y la siguiente (80 %: −26,3 a 2,0; 95 %: −35,0 a 10,7); con protestas de otras campañas sale algo así
+22 de cada 100 veces: `no-se-ve`.
+
+* **Qué descarta:** que, en promedio, un origen mande más de 35 % menos en esas dos semanas. Es mucho lo que queda sin descartar.
+* Casi todo está en la semana del corte (−19,9; −45,2 a 5,4). En las previas no pasa nada (−0,4). Los cortes en el camino de otros, −2,3 (−13,5 a 9,0).
+* **Se apoya en poco.** Sin 2022 queda en −4,8, y sin el tomate de Arequipa, en −2,7. Contando también los pasos restringidos, −7,6; sin comparar con los demás en la misma semana, −5,9.
+* Es lo que le pasa a **ese** origen. A Lima llega de varios: la cifra no es lo que pierde la ciudad.
+
+### Con bloqueos de dos días o más sí cae, y por qué no se publica como resultado
+
+La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a −13,3). **Todo lo que sigue se hizo después de verlo.**
+
+| Bloqueos de dos días o más, 16 episodios, 147 semanas de una salida | Cifra (95 %) |
+|---|---|
+| Todo | −29,2 (−45,0 a −13,3) |
+| Desde julio de 2019, contra bloqueos de otras campañas | −28,7; ninguno de 192 repartos da algo así |
+| Quitando un año | entre −33,9 y −22,1 |
+| **Sin el tomate de Arequipa** | **−10,9 (−33,2 a 11,3)** |
+| Sin nada de Arequipa | −16,7 (−50,9 a 17,5) |
+| De 2 o 3 días / de 4 días o más | −29,1 / −25,9 (−77,3 a 25,5) |
+
+* No es azar, pero **es un solo lugar**: sin el tomate de Arequipa pierde más de la mitad. No pasa la prueba que se le pide a todos (que no dependa de uno), y se eligió mirando.
+* No se sabe si uno más largo quita más: los de 4 días o más son muy pocos.
+* **Lo que sí se puede decir:** es una pista para Arequipa, no una regla para el país. La pregunta nueva sería «bloqueos de dos días o más entre Arequipa y Lima», con semanas que nadie vio. En 2026 solo hay dos: no alcanza.

@@ -13,7 +13,7 @@ pytest.importorskip("numpy")
 
 from enso.cadenas import calor  # noqa: E402
 from enso.cadenas import documento as d  # noqa: E402
-from enso.cadenas import efectos_enlaces, inflacion  # noqa: E402
+from enso.cadenas import crecimiento, efectos_enlaces, inflacion  # noqa: E402
 from enso.cadenas import origenes as o  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
@@ -107,8 +107,8 @@ def test_lo_usual_mira_la_misma_epoca_y_pide_tres_anios():
     """364 días atrás es el mismo día de la semana. Tres años con 1, 2 y 9: del precio, la mediana, 2; de las toneladas, el promedio, 4."""
     abasto, precio = d.MEDIDAS["abasto"], d.MEDIDAS["precio"]
     hace = {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
-    assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) == {"valor": 2.0, "como": "mediana de la misma época en los 3 años anteriores"}
-    assert d.usual({LUNES: 50.0, **hace}, LUNES, abasto) == {"valor": 4.0, "como": "promedio de la misma época en los 3 años anteriores"}
+    assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) == {"valor": 2.0, "como": "mediana de la misma época en los 3 años anteriores", "anos": [2023, 2025]}
+    assert d.usual({LUNES: 50.0, **hace}, LUNES, abasto) == {"valor": 4.0, "como": "promedio de la misma época en los 3 años anteriores", "anos": [2023, 2025]}
     assert d.usual({**hace, LUNES - timedelta(days=364) + d.SEMANA: None}, LUNES, abasto)["valor"] == 4.0, "una semana sin dato no cuenta"
     del hace[LUNES - timedelta(days=364 * 3)]
     assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) is None
@@ -122,17 +122,41 @@ def test_lo_usual_de_un_precio_va_en_soles_de_la_semana_que_se_mira_y_lo_de_las_
         return v * 2 ** ((hasta - desde).days // 364)
     hace = {LUNES: 50.0} | {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
     como = "mediana de la misma época en los 3 años anteriores, descontada la inflación"
-    assert d.usual(hace, LUNES, d.MEDIDAS["precio"], lleva) == {"valor": 8.0, "como": como}
+    lleva = d.Lleva(lleva, lambda semana: ", descontada la inflación")
+    assert d.usual(hace, LUNES, d.MEDIDAS["precio"], lleva) == (normal := {"valor": 8.0, "como": como, "anos": [2023, 2025]})
     sale = d.nodo("precio-papa", d.MEDIDAS["precio"], "Papa", hace, lleva)
-    assert sale["normal"] == {"valor": 8.0, "como": como} and sale["usuales"][-1] == ["2026-12-27", 8.0] and sale["serie"][-1] == ["2026-12-27", 50.0]
+    assert sale["normal"] == normal and sale["usuales"][-1] == ["2026-12-27", 8.0] and sale["serie"][-1] == ["2026-12-27", 50.0]
 
 
 def test_en_soles_de_la_semana_van_todos_los_precios_y_nada_mas(carpeta, monkeypatch):
     con, de_verdad = {}, d.nodo
     monkeypatch.setattr(d, "nodo", lambda ident, *x: con.update({ident: x[3:]}) or de_verdad(ident, *x))
     d.arma(carpeta, date(2026, 12, 27), AHORA)
-    assert {i.split("-")[0] for i, x in con.items() if not x} == {"abasto", "calor"}
-    assert len(en_soles := [x[0] for x in con.values() if x]) == 12 and all(f(3.0, LUNES, LUNES) == 3.0 for f in en_soles)
+    dicen = {(ident.split("-")[0], *(lleva.dice(LUNES) for lleva in x[:1]), *x[1:]) for ident, x in con.items()}
+    assert dicen == {("precio", ", descontada la inflación", 4), ("consumo", ", descontada la inflación", 4), ("abasto", ""), ("calor",)}, "los precios dicen también lo usual de las cuatro semanas del pronóstico"
+
+
+def test_lo_usual_de_las_toneladas_va_al_tamanio_de_hoy_en_el_total_y_en_cada_lugar():
+    """Si lo que llega creció 10 %, lo usual sube 10 % en la tarjeta, en su línea y en cada departamento: con dos varas, los lugares no sumarían el total."""
+    crece = {LUNES: 1.1}
+    hace = {LUNES - timedelta(days=364 * n): 100.0 for n in range(1, 4)}
+    sale = d.nodo("abasto-papa", d.MEDIDAS["abasto"], "Papa", {**hace, LUNES: 50.0}, d.al_tamanio_de_hoy(crece))
+    assert sale["normal"] == {"valor": 110, "como": "promedio de la misma época en los 3 años anteriores, más 10 %, porque a Lima llega cada año más comida", "anos": [2023, 2025]}
+    de = {c: dict(hace) for c in ("15", "1501")}
+    assert sale["usuales"][-1][1] == 110 and [x["usual"][-1] for x in o.arma("papa", de, {**hace, LUNES: 0.0}, crece)["departamentos"]] == [110]
+
+
+@pytest.mark.parametrize(("crece", "dice"), [({LUNES: 0.95}, ", menos 5 %, porque a Lima llega cada año menos comida"), ({LUNES: 1.004}, ""), ({}, "")])
+def test_cuanto_crecio_se_dice_solo_si_mueve_la_cifra(crece, dice):
+    assert d.al_tamanio_de_hoy(crece).dice(LUNES) == dice
+
+
+def test_el_documento_usa_el_crecimiento_de_todos_los_alimentos(carpeta, monkeypatch):
+    monkeypatch.setattr(crecimiento, "carga", lambda de: {LUNES: 2.0} if de == carpeta else {})
+    vistas = []
+    monkeypatch.setattr(d.origenes, "arma", lambda clave, de, total, crece: vistas.append(crece) or {"nodo": clave, "departamentos": []})
+    d._abasto(carpeta, date(2026, 12, 27))
+    assert vistas == [{LUNES: 2.0}] * 5
 
 
 def test_el_mayorista_y_el_puesto_van_dia_por_dia_y_de_la_misma_variedad(carpeta):
@@ -272,9 +296,9 @@ def test_lo_usual_del_ultimo_dia_es_de_su_semana_y_no_de_la_anterior():
     una = d.MEDIDAS["precio"]
     epoca = {n: LUNES + d.SEMANA - timedelta(days=364 * n) for n in (1, 2, 3)}
     serie = {dia + timedelta(days=k): 1.2042 * n for n, dia in epoca.items() for k in range(7)} | {epoca[3] - 3 * d.SEMANA + timedelta(days=k): 99.0 for k in range(7)}
-    sale = d._de_ese_dia({**serie, date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, lambda v, desde, hasta: v * 10)
-    assert sale == {"valor": 24.08, "como": "mediana de la misma época en los 3 años anteriores, descontada la inflación"}
-    assert d._de_ese_dia({date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.tal_cual) is None
+    sale = d._de_ese_dia({**serie, date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.Lleva(lambda v, desde, hasta: v * 10, lambda semana: ", descontada la inflación"))
+    assert sale == {"valor": 24.08, "como": "mediana de la misma época en los 3 años anteriores, descontada la inflación", "anos": [2024, 2025]}
+    assert d._de_ese_dia({date(2026, 12, 30): 5.0}, date(2026, 12, 30), una, d.TAL_CUAL) is None
 
 
 def test_sin_precio_ese_dia_vale_el_anterior_y_se_dice_de_que_dia_es():
@@ -290,6 +314,14 @@ def test_lo_usual_va_semana_a_semana(tmp_path):
     hace = {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
     sale = d.nodo("abasto-papa", d.MEDIDAS["abasto"], "Papa", {**hace, LUNES - 10 * d.SEMANA: 7.0, LUNES: 50.0})["usuales"]
     assert sale[-1] == ["2026-12-27", 4] and sale[-2] == ["2026-10-18", None]
+
+
+def test_lo_usual_de_las_semanas_que_vienen_es_el_de_su_epoca():
+    """El limón sube cada enero: lo usual de dentro de tres semanas no es el de hoy."""
+    enero = {LUNES + 3 * d.SEMANA - timedelta(days=364 * n): 9.0 for n in (1, 2, 3)}
+    hoy = {LUNES - timedelta(days=364 * n): 2.0 for n in (1, 2, 3)}
+    sale = d.nodo("precio-limon", d.MEDIDAS["precio"], "Limón", {**hoy, **enero, LUNES: 5.0}, adelante=4)
+    assert sale["usuales"][-1] == ["2026-12-27", 2.0] and sale["usualesQueVienen"] == [["2027-01-03", 5.5], ["2027-01-10", 5.5], ["2027-01-17", 9.0], ["2027-01-24", 9.0]]
 
 
 def test_un_dia_suelto_se_compara_con_ese_mismo_dia_de_las_cinco_semanas_anteriores(carpeta, monkeypatch):

@@ -27,7 +27,7 @@ from typing import Callable, Iterable, NamedTuple, Optional
 
 import numpy as np
 
-from . import calor, inflacion, origenes
+from . import calor, crecimiento, inflacion, origenes
 from .series import DIAS, regla_de
 
 REPO = Path(__file__).resolve().parents[3]
@@ -42,12 +42,23 @@ DE_LOS_VALLES, REGION_LIMA = 0.1, "15"
 SEMANA = timedelta(days=7)
 #: Cuántos días de precios van uno por uno, para poner al lado el mayorista y el puesto.
 VISITAS = timedelta(weeks=9)
-#: Cómo se dice un valor de otro año en la semana que se mira. Las toneladas y los grados no cambian; los soles, sí.
-Lleva = Callable[[float, date, date], float]
 
 
-def tal_cual(valor: float, desde: date, hasta: date) -> float:
-    return valor
+class Lleva(NamedTuple):
+    """Cómo se dice un valor de otro año en la semana que se mira: los soles, sin la inflación; las toneladas, al tamaño de hoy; los grados, tal cual."""
+
+    lleva: Callable[[float, date, date], float]
+    dice: Callable[[date], str]
+
+
+TAL_CUAL = Lleva(lambda valor, desde, hasta: valor, lambda semana: "")
+
+
+def al_tamanio_de_hoy(crece: dict[date, float]) -> Lleva:
+    def dice(semana: date) -> str:
+        mas = round(100 * (crece.get(semana, 1.0) - 1))
+        return f", {'más' if mas > 0 else 'menos'} {abs(mas)} %, porque a Lima llega cada año {'más' if mas > 0 else 'menos'} comida" if mas else ""
+    return Lleva(lambda valor, _desde, hasta: valor * crece.get(hasta, 1.0), dice)
 
 
 class Medida(NamedTuple):
@@ -114,14 +125,14 @@ def semanas(por_dia: dict[date, float], serie: str, minimo: int = 0) -> dict[dat
     return {desde + SEMANA * n: float(v) if np.isfinite(v) else None for n, v in enumerate(juntas)}
 
 
-def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = tal_cual) -> Optional[dict]:
+def usual(por_semana: dict[date, Optional[float]], semana: date, m: Medida, lleva: Lleva = TAL_CUAL) -> Optional[dict]:
     """La misma época (dos semanas a cada lado) en los cinco años anteriores. Con menos de tres años, no se dice."""
     hay = [s for s in origenes.vecinas(semana) if por_semana.get(s) is not None]
-    anios = len({(semana - s).days // 350 for s in hay})
-    if anios < 3:
+    atras = {(semana - s).days // 350 for s in hay}
+    if (anios := len(atras)) < 3:
         return None
-    sin_inflacion = "" if lleva is tal_cual else ", descontada la inflación"
-    return {"valor": m.resume([lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de la misma época en los {anios} años anteriores{sin_inflacion}"}
+    return {"valor": m.resume([lleva.lleva(por_semana[s], s, semana) for s in hay]), "como": f"{m.como} de la misma época en los {anios} años anteriores{lleva.dice(semana)}",
+            "anos": [(semana - timedelta(days=364 * n)).year for n in (max(atras), min(atras))]}
 
 
 # --- Las partes del documento -----------------------------------------------------------------------------------------------
@@ -131,17 +142,18 @@ def cerrada(por_semana: dict[date, Optional[float]], corte: date) -> dict[date, 
     return {s: v for s, v in por_semana.items() if s + timedelta(days=6) <= corte}
 
 
-def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = tal_cual) -> dict:
-    """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice."""
+def nodo(ident: str, m: Medida, alimento: str, por_semana: dict[date, Optional[float]], lleva: Lleva = TAL_CUAL, adelante: int = 0) -> dict:
+    """Cada semana lleva la fecha de su domingo: hasta ese día llega lo que dice. ``adelante``: cuántas de las que vienen dicen ya lo usual de su época."""
     ultima = max(por_semana)
-    fin = {s: (s + timedelta(days=6)).isoformat() for s in por_semana}
+    fin = lambda s: (s + timedelta(days=6)).isoformat()  # noqa: E731
     red = lambda v: None if v is None else round(v, m.decimales)  # noqa: E731
+    de_cada = lambda cuales: [[fin(s), red((usual(por_semana, s, m, lleva) or {}).get("valor"))] for s in cuales]  # noqa: E731
     v, normal = red(por_semana[ultima]), usual(por_semana, ultima, m, lleva)
-    hoy = {"valor": v, "fecha": fin[ultima]} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
+    hoy = {"valor": v, "fecha": fin(ultima)} if v is not None else {"valor": None, "motivo": "la última semana vino con días sin reportar"}
     return {"id": ident, "nombre": m.nombre.format(alimento), "grupo": m.grupo, "lugar": m.lugar, "unidad": m.unidad, "hoy": hoy,
             "normal": normal and {**normal, "valor": red(normal["valor"])}, "fuente": SIEA, "maxDias": MAX_DIAS,
-            "usuales": [[fin[s], red((usual(por_semana, s, m, lleva) or {}).get("valor"))] for s in sorted(por_semana)[-origenes.SEMANAS:]],
-            "serie": [[fin[s], red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
+            "usuales": de_cada(sorted(por_semana)[-origenes.SEMANAS:]), **({"usualesQueVienen": de_cada([ultima + SEMANA * n for n in range(1, adelante + 1)])} if adelante else {}),
+            "serie": [[fin(s), red(por_semana[s])] for s in sorted(por_semana)[-SEMANAS_SERIE:]]}
 
 
 def _el_de(por_dia: dict[date, float], corte: date, que: str) -> tuple[date, float]:
@@ -216,13 +228,13 @@ def pendientes(clave: str, alimento: str, origen: dict) -> list[dict]:
 def _abasto(carpeta: Path, corte: date) -> tuple[list[dict], list[dict], list[dict]]:
     """Los nodos, los cambios y los lugares de origen de las toneladas."""
     m, salidas, nodos, cambios, de_donde = MEDIDAS["abasto"], origenes.lee(carpeta, ALIMENTOS), [], [], []
-    leidas = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS], m.lugar)
+    leidas, crece = dias(carpeta / m.archivo, [f"{m.serie}.{c}" for c in ALIMENTOS], m.lugar), crecimiento.carga(carpeta)
     for clave, alimento in ALIMENTOS.items():
         serie = cerrada(semanas(leidas[f"{m.serie}.{clave}"], m.serie, m.minimo), corte)
         por_dia = leidas[f"{m.serie}.{clave}"]
-        nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie), "sueltos": sueltos(por_dia, max(serie) + timedelta(days=6), corte)})
+        nodos.append({**nodo(f"abasto-{clave}", m, alimento, serie, al_tamanio_de_hoy(crece)), "sueltos": sueltos(por_dia, max(serie) + timedelta(days=6), corte)})
         cambios.append(aporte(f"abasto-{clave}", serie))
-        de_donde.append(origenes.arma(clave, salidas[clave], serie))
+        de_donde.append(origenes.arma(clave, salidas[clave], serie, crece))
     return nodos, cambios, de_donde
 
 
@@ -247,13 +259,13 @@ def _parejas(carpeta: Path, corte: date, lleva: Lleva) -> tuple[dict[str, dict],
         leidas = dias(carpeta / m.archivo, [f"{m.serie}.{v}" for v in de.values()], m.lugar)
         series[cual] = {c: leidas[f"{m.serie}.{v}"] for c, v in de.items()}
         juntas = promedio([cerrada(semanas(x, m.serie, m.minimo), corte) for x in series[cual].values()])
-        cinco.append(nodo(f"{cual}-cinco", m, "Promedio de los cinco alimentos", juntas, lleva))
+        cinco.append(nodo(f"{cual}-cinco", m, "Promedio de los cinco alimentos", juntas, lleva, ANTES))
     return {f"consumo-{c}": visitas(series["precio"][c], series["consumo"][c], nombre, corte) for c, (_, nombre) in DE_CONSUMO.items()}, cinco
 
 
 def _precios(carpeta: Path, corte: date) -> tuple[list[dict], list[dict]]:
     """Los del mayorista y los del puesto."""
-    lleva = inflacion.carga(carpeta).lleva
+    lleva = Lleva(inflacion.carga(carpeta).lleva, lambda semana: ", descontada la inflación")
     de_cada = [_precio(carpeta, corte, cual, lleva) for cual in PRECIOS]
     de_las_visitas, cinco = _parejas(carpeta, corte, lleva)
     nodos = [{**n, "visitas": de_las_visitas[n["id"]]} if n["id"] in de_las_visitas else n for suyos, _ in de_cada for n in suyos]
@@ -269,7 +281,7 @@ def _precio(carpeta: Path, corte: date, cual: str, lleva: Lleva) -> tuple[list[d
         serie = cerrada(semanas(indice, m.serie, m.minimo), corte)
         ultimo = reciente(indice, suya := leidas[f"{m.serie}.{variedad}"], nombre, corte)
         ultimo["normal"] = _de_ese_dia(suya, date.fromisoformat(ultimo["fecha"]), m, lleva)
-        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva), "reciente": ultimo})
+        nodos.append({**nodo(f"{cual}-{clave}", m, alimento, serie, lleva, ANTES), "reciente": ultimo})
         cambios.append(aporte(f"{cual}-{clave}", serie))
     return nodos, cambios
 
