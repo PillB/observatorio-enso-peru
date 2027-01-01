@@ -19,6 +19,7 @@ from enso.cadenas import cultivos_casos as casos
 from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
+from enso.cadenas import cultivos_rinde as rinde
 from enso.cadenas.calor import FUENTE
 from enso.cadenas.cultivos_siembras import siguiente
 from enso.cadenas.datos_base import UBIGEO
@@ -98,6 +99,27 @@ def _regla(x: Mapping[str, str], r: lim.Regla) -> dict:
             "estudio": {"cita": x["estudio"], "lugar": x["lugar_del_estudio"], "url": x["enlace"]}}
 
 
+#: En ``en_el_peru``, dónde va lo que dice la última cosecha del MIDAGRI.
+RINDE = "{rinde}"
+
+
+def _esperaba(x: Leido, r: lim.Regla) -> dict[int, float]:
+    """Año → % que la regla esperaba perder en la región Lima en la temporada que se cosecha de setiembre a diciembre, con las noches que hubo."""
+    def de(anio: int) -> list[lim.Cosecha]:
+        meses = {f"{anio}-{m:02}" for m in rinde.TEMPORADA}
+        return [c for c in lim.cosechas(x.semanal, x.normales, x.siembra, [r], f"{anio}-01") if c.lugar.startswith(rinde.LIMA) and c.cosecha in meses]
+    ultimo = max(max(s, default=date.min) for s in x.semanal.values()).year
+    return {a: sum(c.parte_pct * c.pierde_pct for c in suyas) / sum(c.parte_pct for c in suyas) for a in range(rinde.USUALES[0], ultimo + 1) if (suyas := de(a))}
+
+
+def _con_rinde(carpeta: Path, x: Leido, r: lim.Regla, regla: dict) -> dict:
+    """La última cosecha al lado de la cifra de los estudios. Si un año caliente la desmintió, la cifra se va."""
+    if RINDE not in regla["enElPeru"]:
+        return regla
+    vio = rinde.mira(rinde.filas(carpeta), _esperaba(x, r) if regla["pierde"] else {})
+    return {**regla, "enElPeru": regla["enElPeru"].replace(RINDE, vio.frase).strip(), "pierde": regla["pierde"] if vio.sostiene else None}
+
+
 def _medida(x: Leido, r: lim.Regla, ultimo: date, nombres: Mapping[str, str]) -> dict:
     """Lo que dice la temperatura de esa regla. Sin lugares no hay de quién ni hasta cuándo decirlo."""
     lunes = [ultimo - i * lim.SEMANA for i in reversed(range(ATRAS))]
@@ -160,7 +182,7 @@ def arma_con_los_que_hay(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) ->
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
     for texto, r in zip(textos, reglas, strict=True):
-        regla = _regla(texto, r)
+        regla = _con_rinde(carpeta, x, r, _regla(texto, r))
         cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
         tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
         salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **_frescas(x, r, ultimo, candidatas, nombres), **({"casos": _con_abasto(carpeta, tres, r.alimento, corte)} if tres else {})})
