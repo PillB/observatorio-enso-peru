@@ -117,7 +117,7 @@ Un pronóstico bueno no dice qué causa qué. Para escribir que algo «sube» o 
 2. **Antes de la causa no pasa nada.** El promedio de las seis semanas de antes es menos de un tercio del efecto, su rango deja fuera el efecto completo y
    ninguna sobresale. «No es significativo» no basta. Pasan entre 87 y 95 de cada 100 efectos verdaderos, y como mucho 21 de los que ya venían subiendo. La
    cuenta no puede llevar los rezagos del resultado de esas mismas semanas: las fija en cero y la prueba no falla nunca.
-3. **Lo que no debe moverse no se mueve**, con la misma regla.
+3. **Lo que no debe moverse no se mueve**, con la misma regla. Desde el 1 de enero de 2027, en esta y en la anterior: si el rango es tan ancho que moverse un tercio del efecto tampoco se vería, la prueba no dice nada y **no cuenta como pasada** (`efectos.quieto`).
 4. **Al azar no sale.** Se reparte la causa de otra forma, siempre con historias enteras: la lluvia de otras campañas con su mapa
    ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3)), o los cierres de otro origen. Barajar semanas sueltas encuentra efectos falsos entre 27 y 82 de cada 100 veces, en vez de 5.
 5. **No depende de un caso.** Quitar un episodio, un año o un lugar no cambia el signo ni se lleva más de la mitad.

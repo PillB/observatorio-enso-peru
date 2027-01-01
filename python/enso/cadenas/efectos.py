@@ -148,9 +148,16 @@ def _sobresalen(partes, z: Azar, desde: Optional[int]) -> list[int]:
     return [h for h in previas if abs(junta(partes, {h: 1.0}).t) > banda]
 
 
-def _quieto(r: Rango, efecto: float) -> bool:
-    """Chico (menos de un tercio del efecto) y preciso (su rango deja fuera el efecto entero). «No es significativo» no basta."""
-    return abs(r.valor) < abs(efecto) / 3 and not r.li95 <= efecto <= r.ls95
+def quieto(r: Rango, efecto: float) -> Optional[bool]:
+    """Lo que no debe moverse queda en menos de un tercio del efecto. ``None``, no dice nada: su rango es tan ancho que, moviéndose un tercio, tampoco se vería. Una prueba
+    que no puede fallar no cuenta, y quedar quieto en ella no es pasar."""
+    se_veria = (r.ls95 - r.li95) / 2 < abs(efecto) / 3
+    return abs(r.valor) < abs(efecto) / 3 if se_veria or not r.li95 <= 0 <= r.ls95 else None
+
+
+def _todos(pasan: Sequence[Optional[bool]]) -> Optional[bool]:
+    """Uno que falla hace fallar; si ninguno falla y alguno no dice nada, o no hay ninguno, no dice nada."""
+    return False if False in pasan else None if None in pasan or not pasan else True
 
 
 def _dice(r: Rango) -> str:
@@ -183,11 +190,11 @@ class _Cuenta(NamedTuple):
 
 def _pruebas(e: Encargo, c: _Cuenta) -> tuple[Prueba, ...]:
     n, extremos = len(e.episodios), sorted(c.sin_uno.values())
-    placebos = "; ".join(f"{k} {_dice(r)}" for k, r in c.placebos.items())
+    placebos = "; ".join(f"{k} {_dice(r)}" for k, r in c.placebos.items()) or "no hay con qué probarlo"
     return (
         Prueba("E1", f"{n} episodios separados por 4 semanas o más", n >= EPISODIOS_EFECTO),
-        Prueba("E2", f"antes de la causa: {_dice(c.previas)} en promedio; {len(c.sobresalen)} semanas sobresalen", _quieto(c.previas, c.cifra.valor) and not c.sobresalen),
-        Prueba("E3", f"lo que no debe moverse: {placebos}", all(_quieto(r, c.cifra.valor) for r in c.placebos.values()) if c.placebos else None),
+        Prueba("E2", f"antes de la causa: {_dice(c.previas)} en promedio; {len(c.sobresalen)} semanas sobresalen", False if c.sobresalen else quieto(c.previas, c.cifra.valor)),
+        Prueba("E3", f"lo que no debe moverse: {placebos}", _todos([quieto(r, c.cifra.valor) for r in c.placebos.values()])),
         Prueba("E4", f"con la causa de otras campañas sale algo así {100 * c.p_azar:.1f} de cada 100 veces", c.p_azar < 0.05),
         Prueba("E5", f"al quitar cada episodio, año y lugar queda entre {extremos[0]:.2f} y {extremos[-1]:.2f}", not se_apoya_en_uno(c.cifra.valor, c.sin_uno)),
         Prueba("E6", "; ".join(f"{k}: {_dice(r)}" for k, r in c.otros.items()), all(_cruzan(c.cifra, r) for r in c.otros.values())),

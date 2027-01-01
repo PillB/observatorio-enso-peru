@@ -21,7 +21,7 @@ from typing import Mapping, NamedTuple, Optional, Sequence
 import numpy as np
 
 from . import crecimiento, origenes
-from .efectos import Hallazgo, Prueba, Rango
+from .efectos import Hallazgo, Prueba, Rango, quieto
 from .efectos_enlaces import muestra, ultima_semana
 from .efectos_lluvia import toneladas
 from .efectos_lp import episodios
@@ -188,7 +188,7 @@ def p_valor(valor: float, falsos: np.ndarray) -> float:
 # --- Las pruebas -----------------------------------------------------------------------------------------------------------
 
 SORTEOS, SORTEOS_CONTROL = 9999, 1999
-#: Lo que no debe moverse tiene que quedar en menos de esta parte del efecto.
+#: Lo de antes contra lo de después tiene que quedar en menos de esta parte del efecto.
 TERCIO = 1 / 3
 PARO = date(2022, 11, 28), date(2023, 2, 28)
 
@@ -243,7 +243,7 @@ def mide(llega: np.ndarray, primera: int, alimentos: Sequence[str], veces: int =
     hechas = (
         Prueba("E1", f"{casos} feriados separados por 4 semanas o más", casos >= 8),
         Prueba("E2", f"las semanas libres de antes contra las de después: {torcida:.1f} %", abs(torcida) < TERCIO * abs(valor)),
-        Prueba("E3", f"la misma época sin feriado, {len(de_control)} semanas: {control:.1f} % ({r_control.li95:.1f} a {r_control.ls95:.1f})", abs(control) < TERCIO * abs(valor) and not _dentro(valor, r_control)),
+        Prueba("E3", f"la misma época sin feriado, {len(de_control)} semanas: {control:.1f} % ({r_control.li95:.1f} a {r_control.ls95:.1f})", quieto(r_control, valor)),
         Prueba("E4", f"{len(falsos)} calendarios falsos dan algo así {100 * p:.2f} de cada 100 veces", 2 * p < 0.05),
         Prueba("E5", f"sin cada clase de feriado, cada año y cada alimento queda entre {min(sin.values()):.1f} y {max(sin.values()):.1f}", all(v * valor > 0 for v in sin.values())),
         Prueba("E6", f"contra lo normal del mes: {mes:.1f} %", _dentro(mes, sale)),
