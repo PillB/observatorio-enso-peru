@@ -25,7 +25,7 @@ const bueno = () => ({
   juntos: [{ a: 'lluvia', b: 'vias', sobre: 'abasto', extra: { li95: -1, valor: 1, ls95: 3 }, extraPct: { li95: -2, valor: 1, ls95: 4 }, episodios: 8, claro: false }],
   aportes: [{ nodo: 'abasto', desde: '2026-11-22', hasta: '2026-12-20', total: -10, partes: [{ de: 'lluvia', valor: -4, li80: -6, ls80: -2 }], sinExplicar: -6 }],
   pronosticos: [{ nodo: 'precio', corte: '2026-12-20', modelo: 'm', clase: 'modelo', semanas: [{ fecha: '2026-12-27', base: 4, pasa: { 10: 0.2 }, ...BANDA }, { fecha: '2027-01-03', base: 4, ...BANDA }],
-    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 }, finDeAnio: { cobertura80: 70 } }, rangos: [80, 90], publicable: true, firma: 'revisión aparte' }],
+    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 }, finDeAnio: { cobertura80: 70 }, ahora: { desde: '2026-11-30', casos: 14, cobertura80: 29 } }, rangos: [80, 90], publicable: true, firma: 'revisión aparte' }],
   respuestas: [{ de: 'lluvia', a: 'abasto', evidencia: 'efecto', visto: [0, 40], semanas: [0, 1], niveles: niveles() }],
 });
 const con = (cambia) => { const d = bueno(); cambia(d); return () => revisa(d); };
@@ -47,6 +47,16 @@ test('el último día suelto puede ir después de la semana, nunca antes', () =>
   const dia = (cambia = {}) => ({ valor: 5, fecha: '2026-12-20', indice: 4, variedad: 'Una', antes: { valor: 2, fecha: '2026-11-22' }, ...cambia });
   assert.doesNotThrow(con(pon(dia())));
   for (const malo of [{ fecha: '2026-12-19' }, { valor: undefined }, { fecha: '2026-12-32' }, { indice: undefined }, { variedad: '' }, { antes: undefined }, { antes: { valor: 2 } }, { antes: { valor: 2, fecha: '2026-12-20' } }, { valor: 0 }, { indice: -1 }, { antes: { valor: 0, fecha: '2026-11-22' } }]) falla('K2', pon(dia(malo)), 'último día');
+});
+
+test('lo usual de cada semana y los días sueltos van al lado de la serie', () => {
+  const usuales = (l) => (d) => { d.nodos[3].usuales = l; }, sueltos = (...l) => (d) => { d.nodos[3].sueltos = l; };
+  const dia = { fecha: '2026-12-21', valor: 9, desde: 1, hasta: 4 };
+  assert.doesNotThrow(con(usuales([['2026-12-13', null], ['2026-12-20', 2]])));
+  falla('K2', usuales([['2026-12-27', 2]]), 'lo usual');
+  falla('K2', usuales([['2026-12-20', 'dos']]), 'lo usual');
+  assert.doesNotThrow(con(sueltos(dia)));
+  for (const mal of [{ fecha: '2026-12-20' }, { valor: null }, { desde: 5 }, { desde: undefined }, { desde: -1 }]) falla('K2', sueltos({ ...dia, ...mal }), 'sueltos');
 });
 
 test('lo que pasó después de hacerse un pronóstico va a su lado, también si lo desmiente', () => {
@@ -210,6 +220,12 @@ test('en fin de año el margen se prueba aparte, y solo se dibujan los rangos qu
   for (const corte of ['2026-11-28', '2026-12-31', '2027-01-22']) falla('K7', hecho(corte), 'publicable');
   for (const mal of [undefined, [], [50, 90], [80, 80], [80, 95]]) falla('K7', (d) => { d.pronosticos[0].rangos = mal; }, 'rangos');
   assert.doesNotThrow(con((d) => { Object.assign(d.pronosticos[0], { rangos: undefined, publicable: false, motivo: 'en prueba' }); }));
+});
+
+test('lo que falla ahora se dice, aunque en dos años haya acertado', () => {
+  const ahora = (x) => (d) => { d.pronosticos[0].acierto.ahora = x; };
+  assert.doesNotThrow(con(ahora({ desde: '2026-11-30', casos: 1, cobertura80: 0 }))); // malo también vale: lo que no vale es callarlo
+  for (const mal of [undefined, { casos: 14, cobertura80: 29 }, { desde: '2026-11-30', casos: 0, cobertura80: 29 }, { desde: '2026-11-30', casos: 14 }]) falla('K7', ahora(mal), 'últimas semanas');
 });
 
 test('si ningún modelo gana va el simple, sin examen y sin mejora, pero con su margen comprobado', () => {
