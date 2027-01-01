@@ -5,6 +5,7 @@ import csv
 import gzip
 import json
 import shutil
+import subprocess
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -19,6 +20,7 @@ from enso.cadenas.refresco import Cambio, Clave, Dato  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla, Fuente  # noqa: E402
 
 UN_DIA = timedelta(days=1)
+TEMPERATURA = calor.TEMPERATURA.removesuffix(".csv.gz")
 
 
 def _filas(ruta):
@@ -33,15 +35,17 @@ class Mundo:
         self.rama, self.fijos, self.firmadas, self.pedidos, self.sellos = tmp / "rama", tmp / "fijos", tmp / "firmadas", [], []
         for x in (self.rama, self.fijos, self.firmadas):
             x.mkdir(parents=True)
-        for nombre in (calor.TEMPERATURA, calor.HECTAREAS):
-            shutil.copyfile(carpeta / nombre, self.fijos / nombre)
+        shutil.copyfile(carpeta / calor.HECTAREAS, self.fijos / calor.HECTAREAS)
         self.dice = {a: _filas(carpeta / f"{a}.csv.gz") for a in r.SIEA}
         self.ipc = {Clave(s, lugar, str(dia)): Dato(v, str(p)) for s, lugar, dia, v, p in _filas(carpeta / f"{r.IPC}.csv.gz")}
-        self.marca, self.diesel = "uno", {"respuestas": [], "hasta": "2026-12-30"}
+        self.noches, self.marca, self.clima = _filas(carpeta / calor.TEMPERATURA), "uno", "uno"
 
     def lee(self, desde, hoy):
         self.pedidos.append((desde, hoy))
         return {a: [f for f in filas if desde <= f[2] < hoy] for a, filas in self.dice.items()}
+
+    def lee_clima(self, desde, hoy):
+        return {TEMPERATURA: [f for f in self.noches if desde <= f[2] < hoy]}
 
     def piezas(self):
         def sella(datos, rama, lunes):
@@ -50,7 +54,9 @@ class Mundo:
             (rama / "sellos" / f"{lunes}.json").write_text("{}", encoding="utf-8")
         otras = [Fuente(r.IPC, "BCRP", "una vez al mes", lambda: "x", lambda: {"filas": self.ipc}, lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"])),
                  r.fuente_parte("diesel", "OSINERGMIN", "una vez al día", lambda: self.marca, lambda: {"respuestas": []}, lambda d: "2026-12-30")]
-        return r.Piezas(lambda: self.marca, self.lee, otras, sella, self.fijos, self.firmadas)
+        de_dias = [r.DeDias("siea", "MIDAGRI, SIEA", "una vez al día", lambda: self.marca, lambda *x: self.lee(*x), r.SIEA),
+                   r.DeDias("temperatura", "NASA", "una vez al día", lambda: self.clima, self.lee_clima, {TEMPERATURA: lambda k: True}, reescritas=1.0)]
+        return r.Piezas(de_dias, otras, sella, self.fijos, self.firmadas)
 
     def corre(self, ahora=AHORA):
         return {x["id"]: x for x in r.corre(self.rama, self.piezas(), ahora)["fuentes"]}
@@ -63,14 +69,15 @@ class Mundo:
 
 
 @pytest.fixture
-def mundo(carpeta, tmp_path):  # noqa: F811
+def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: [])
     return Mundo(carpeta, tmp_path / "mundo")
 
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 4
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted(r.SIEA)), "partes/diesel.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 5
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/diesel.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -200,7 +207,8 @@ def test_una_fuente_caida_no_frena_a_las_otras(mundo):
 
     def no_responde():
         raise Falla("caida", "x, HTTP 503")
-    p = mundo.piezas()._replace(marca=no_responde)
+    p = mundo.piezas()
+    p = p._replace(de_dias=[p.de_dias[0]._replace(marca=no_responde), p.de_dias[1]])
     mundo.marca = "dos"
     estado = {x["id"]: x for x in r.corre(mundo.rama, p, AHORA + UN_DIA)["fuentes"]}
     assert estado["siea"]["falla"]["causa"] == "caida" and estado["diesel"]["leido"] == "2027-01-01T15:00:00Z"
@@ -210,6 +218,71 @@ def test_sin_historia_no_hay_documento_y_se_dice_cual_falta(mundo):
     del mundo.dice["siea-origen"]
     estado = mundo.corre()
     assert "todavía no hay historia de siea" in estado["documento"]["falla"]["detalle"] and not (mundo.rama / "cadenas.json").exists()
+
+
+def test_la_nasa_puede_rehacer_todas_sus_semanas_y_el_midagri_no(mundo):
+    mundo.corre()
+    mundo.noches, mundo.clima = [(s, lugar, dia, v + 1, p) for s, lugar, dia, v, p in mundo.noches], "dos"
+    mundo.dice["siea-ingreso"] = [(s, lugar, dia, v * 1.1, p) for s, lugar, dia, v, p in mundo.dice["siea-ingreso"]]
+    mundo.marca = "dos"
+    estado = mundo.corre(AHORA + UN_DIA)
+    assert estado["temperatura"]["falla"] is None and "corrigió" in estado["siea"]["falla"]["detalle"]
+    assert {c.valor for k, c in r.historia(mundo.rama, TEMPERATURA).items() if k.serie == calor.SERIE and k.fecha == "2026-12-21"} == {21.0}
+
+
+def test_lo_de_hoy_reemplaza_a_lo_que_traia_la_medida_y_solo_en_su_vinculo():
+    """La medida se hizo hace meses, con lo que llovía entonces (99)."""
+    medida = {"efecto": {}, "hoy": {"parte": 99}}
+    enlaces = [{"de": "lluvia", "a": "abasto-papa", **medida}, {"de": "lluvia", "a": "abasto-limon", **medida}, {"de": "vias", "a": "abasto-papa", **medida}, {"de": "lluvia", "a": "precio-papa"}]
+    sale = r.con_lo_de_hoy({"enlaces": enlaces}, {"lluvia>abasto-papa": {"parte": 7}, "lluvia>precio-papa": {"parte": 7}})["enlaces"]
+    assert [e.get("hoy") for e in sale] == [{"parte": 7}, None, None, None], "sin medida no hay de qué decir lo de hoy"
+
+
+@pytest.mark.parametrize("falla", [FileNotFoundError("lluvia"), ValueError("ninguna semana con sus 66 lugares")])
+def test_si_la_lluvia_no_llega_no_se_dice_la_de_otro_dia(monkeypatch, tmp_path, falla):
+    monkeypatch.setattr(r.efectos_hoy, "hoy_de_la_lluvia", lambda datos, corte: {"papa": {"parte": corte.day}})
+    assert r._lluvia_de_hoy(tmp_path, date(2026, 12, 30)) == {"lluvia>abasto-papa": {"parte": 30}, "lluvia>precio-papa": {"parte": 30}}
+
+    def no_llega(datos, corte):
+        raise falla
+    monkeypatch.setattr(r.efectos_hoy, "hoy_de_la_lluvia", no_llega)
+    assert r._lluvia_de_hoy(tmp_path, date(2026, 12, 30)) == {}
+
+
+def test_una_fuente_que_puede_faltar_no_impide_el_documento(mundo, monkeypatch):
+    def vacia(desde, hasta):
+        return {"lluvia": []}
+    monkeypatch.setattr(r, "_lluvia_de_hoy", lambda datos, corte: {"lluvia>abasto-papa": {"parte": corte.day}})
+    monkeypatch.setattr(r, "con_lo_de_hoy", lambda doc, hoy: {**doc, "datosHasta": f"{hoy}"})
+    monkeypatch.setattr(r, "publica", lambda rama, doc: None)
+    p = mundo.piezas()
+    p = p._replace(de_dias=[*p.de_dias, r.DeDias("lluvia", "NASA", "a diario", lambda: "x", vacia, {"lluvia": lambda k: True}, hace_falta=False)])
+    estado = {x["id"]: x for x in r.corre(mundo.rama, p, AHORA)["fuentes"]}
+    assert "vino sin filas" in estado["lluvia"]["falla"]["detalle"] and estado["documento"]["falla"] is None
+    assert estado["documento"]["hasta"] == "{'lluvia>abasto-papa': {'parte': 30}}", "lo que llovió hasta ayer"
+
+
+def test_sin_la_temperatura_la_primera_vez_no_hay_documento(mundo):
+    mundo.noches = []
+    estado = mundo.corre()
+    assert "vino sin filas" in estado["temperatura"]["falla"]["detalle"] and "todavía no hay historia de temperatura" in estado["documento"]["falla"]["detalle"]
+
+
+def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer(mundo, monkeypatch):
+    cortes = []
+    monkeypatch.setattr(r.cultivos_pantalla, "arma", lambda datos, corte: cortes.append((corte, (datos / calor.TEMPERATURA).exists())) or [{"regla": "papa-noche"}])
+    monkeypatch.setattr(r, "publica", lambda rama, doc: cortes.append(doc["limites"]))
+    mundo.corre()
+    assert cortes == [(date(2026, 12, 30), True), [{"regla": "papa-noche"}]]
+
+
+@pytest.mark.parametrize("falla", [ValueError("x"), RuntimeError("no converge"), ZeroDivisionError("x"), subprocess.TimeoutExpired("node", 60)])
+def test_una_etapa_que_falla_no_se_lleva_el_estado_y_un_nombre_mal_escrito_si(falla):
+    def hace():
+        raise falla
+    assert type(falla).__name__ in r.etapa("x", "X", None, hace, AHORA)["falla"]["detalle"]
+    with pytest.raises(NameError):
+        r.etapa("x", "X", None, lambda: no_existe, AHORA)  # noqa: F821
 
 
 def test_un_documento_que_no_pasa_no_reemplaza_al_que_hay(mundo):

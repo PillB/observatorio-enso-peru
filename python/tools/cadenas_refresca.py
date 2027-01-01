@@ -21,7 +21,7 @@ from typing import Callable, TypeVar
 
 import httpx
 
-from enso.cadenas import inflacion, pronostico_sello, ronda
+from enso.cadenas import cultivos_diario, inflacion, pronostico_sello, ronda
 from enso.nombre import UA
 from enso.tablero.alimentos_refresco import Falla, Fuente, _por_codigo, revisa_respuesta
 from enso.tablero.ext_base import LIMA, FuenteCaida
@@ -55,7 +55,24 @@ def con_causa(hace: Callable[[], T]) -> Callable[[], T]:
     return intenta
 
 
-# --- Las fuentes --------------------------------------------------------------------------------------------------------------
+# --- Las fuentes con historia -------------------------------------------------------------------------------------------------
+
+def _clima(cliente: httpx.Client, hoy: date, que: str, nombre: str, lee: Callable, hace_falta: bool) -> ronda.DeDias:
+    """La NASA rehace semanas enteras de una vez: se acepta que vengan todas corregidas."""
+    archivos = {cultivos_diario.archivo(s): lambda k: True for s in cultivos_diario._receta(FIJOS / cultivos_diario.RECETA)[que]}
+    return ronda.DeDias(que, nombre, "una vez al día", con_causa(lambda: cultivos_diario.marca(cliente, hoy, que)),
+                        lambda desde, hasta: con_causa(lambda: lee(cliente, desde, hasta))(), archivos, reescritas=1.0, hace_falta=hace_falta)
+
+
+def de_dias(cliente: httpx.Client, hoy: date) -> list[ronda.DeDias]:
+    """La lluvia puede faltar: con ella se dice cuánto está hoy bajo agua, y nada más depende de eso. La temperatura no: trae el calor de los valles de Lima."""
+    return [ronda.DeDias("siea", "MIDAGRI, SIEA", "una vez al día", con_causa(lambda: cadenas_datos.marca(cliente)),
+                         lambda desde, hasta: con_causa(lambda: cadenas_datos.lee_siea(cliente, desde, hasta))(), ronda.SIEA),
+            _clima(cliente, hoy, "temperatura", "NASA y aeropuertos, temperatura", cultivos_diario.lee_temperatura, True),
+            _clima(cliente, hoy, "lluvia", "NASA, lluvia por satélite", cultivos_diario.lee_lluvia, False)]
+
+
+# --- Las otras ----------------------------------------------------------------------------------------------------------------
 
 def _ipc(cliente: httpx.Client, hoy: date) -> Fuente:
     """Cien líneas: la pregunta corta es la misma lectura, y la marca, su huella. También ve una corrección vieja."""
@@ -111,8 +128,7 @@ def sella(datos: Path, rama: Path, lunes: date) -> None:
 # --- La ronda -----------------------------------------------------------------------------------------------------------------
 
 def piezas(cliente: httpx.Client, rama: Path, hoy: date) -> ronda.Piezas:
-    return ronda.Piezas(con_causa(lambda: cadenas_datos.marca(cliente)), lambda desde, hasta: con_causa(lambda: cadenas_datos.lee_siea(cliente, desde, hasta))(),
-                        otras(cliente, rama, hoy), sella, FIJOS, FIRMADAS)
+    return ronda.Piezas(de_dias(cliente, hoy), otras(cliente, rama, hoy), sella, FIJOS, FIRMADAS)
 
 
 def _renglon(x: dict) -> str:

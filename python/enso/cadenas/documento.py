@@ -200,7 +200,7 @@ def sueltos(por_dia: dict[date, float], cerrado: date, corte: date) -> list[dict
 
 def vacio(ident: str) -> dict:
     grupo, nombre, unidad, _ = FALTAN[ident]
-    return {"id": ident, "nombre": nombre, "grupo": grupo, "lugar": "PE", "unidad": unidad, "hoy": {"valor": None, "motivo": "todavía no está conectada su fuente"},
+    return {"id": ident, "nombre": nombre, "grupo": grupo, "lugar": "PE", "unidad": unidad, "hoy": {"valor": None, "motivo": "sin dato"},
             "normal": None, "serie": [], "fuente": None, "maxDias": None}
 
 

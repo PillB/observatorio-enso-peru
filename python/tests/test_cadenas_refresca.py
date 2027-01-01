@@ -111,9 +111,17 @@ def test_una_caida_no_pierde_la_ronda_y_sin_documento_o_sin_ninguna_fuente_si(fa
     assert all(f"::warning::{i.upper()}: La fuente no responde. x, HTTP 503 (desde 2026-12-31T15:00:00Z). Nadie" in dice for i in fallan) and dice.count("al día, hasta 2026-12-31") == 3 - len(fallan)
 
 
-def test_las_piezas_usan_los_archivos_que_vienen_con_el_codigo(rama, monkeypatch):
+def test_cada_fuente_con_historia_sabe_que_pedir_y_cuanto_puede_cambiar(monkeypatch):
     pedidos = []
-    monkeypatch.setattr(t.cadenas_datos, "lee_siea", lambda *x: pedidos.append(x[1:]) or {})
+    for modulo, nombre in ((t.cadenas_datos, "lee_siea"), (t.cultivos_diario, "lee_temperatura"), (t.cultivos_diario, "lee_lluvia")):
+        monkeypatch.setattr(modulo, nombre, lambda cliente, *x, nombre=nombre: pedidos.append((nombre, *x)) or {})
+    de_dias = t.de_dias(httpx.Client(), HOY)
+    assert [f.lee(date(2026, 11, 26), HOY) for f in de_dias] == [{}] * 3
+    assert pedidos == [(x, date(2026, 11, 26), HOY) for x in ("lee_siea", "lee_temperatura", "lee_lluvia")]
+    assert [(f.id, f.hace_falta, f.reescritas) for f in de_dias] == [("siea", True, 0.2), ("temperatura", True, 1.0), ("lluvia", False, 1.0)]
+    assert set(de_dias[1].archivos) == {"clima-temperatura-estimada", "clima-temperatura-estimada-alimento"} and "clima-lluvia-imerg-alimento" in de_dias[2].archivos
+
+
+def test_las_piezas_usan_los_archivos_que_vienen_con_el_codigo(rama):
     p = t.piezas(httpx.Client(), rama, HOY)
-    assert p.siea(date(2026, 11, 26), HOY) == {} and pedidos == [(date(2026, 11, 26), HOY)]
     assert p.fijos.is_dir() and p.firmadas.parent == p.fijos and p.sella is t.sella
