@@ -37,7 +37,11 @@ test('van los orígenes con la vía cortada hoy y otra por donde ir; sin ninguno
 test('un alimento sin vuelta que dar conserva su botón y dice por qué: si faltara, se leería que no le pasa nada', () => {
   const e = estado({ alimento: 'limon' }, [CEBOLLA, LIMON, ZANAHORIA]), dice_ = () => limpio(sinMarcas(pagina(e, M)));
   assert.deepEqual([...String(alimentos(e)).matchAll(/data-alimento="(\w+)"/g)].map((m) => m[1]), ['cebolla', 'limon', 'zanahoria']);
-  assert.match(dice_(), /¿Por dónde pueden dar la vuelta los camiones que traen el limón\? Por ninguna parte: la Panamericana Norte está cerrada y no hay otra ruta conocida\. Zarumilla mandó el 23 % del limón que llegó a Lima en las últimas cuatro semanas\./);
+  assert.match(dice_(), /¿Por dónde pueden dar la vuelta los camiones que traen el limón\? El limón de Zarumilla, por ninguna parte: la Panamericana Norte está cerrada y no hay otra ruta conocida\. Zarumilla mandó el 23 % del limón que llegó a Lima en las últimas cuatro semanas\./);
+  assert.doesNotMatch(dice_(), /no pasa por ahí/); // no se sabe de nadie más
+  const mas = comida('limon', 'Limón', [SIN_OTRA, { ...SIN_OTRA, lugar: '2006', nombre: 'Sullana', parte: 60, ahora: 68.7, cortes: [] }, { ...SIN_OTRA, lugar: '1401', nombre: 'Chiclayo', parte: 10, ahora: 8.5, cortes: [] }, { lugar: 'otros', nombre: 'Otros', parte: 9, ahora: 5, cortes: [] }], { cortes: LIMON.cortes });
+  assert.match(limpio(sinMarcas(pagina(estado({ alimento: 'limon' }, [CEBOLLA, mas]), M))), /últimas cuatro semanas\. Otro 77 % no pasa por ahí\./);
+  assert.match(limpio(sinMarcas(pagina(estado({ alimento: 'limon' }, [CEBOLLA, { ...mas, cortes: { ...LIMON.cortes, deAhora: false } }]), M))), /Otro 70 % no pasa por ahí\./); // si lo cortado va por la época, lo demás también
   assert.doesNotMatch(String(pagina(e, M)), /via-maquina|data-llave|OSINERGMIN/); assert.match(String(pagina(e, M)), /data-vista="origen"/);
   e.alimento = 'zanahoria'; assert.match(dice_(), /¿Algún camión que trae la zanahoria tiene que dar la vuelta\? Ninguno: sus vías no tienen cortes en el reporte del 31 dic\./);
   const cortada = { ...SIN_OTRA, desvio: 'cortado' }, otra = comida('limon', 'Limón', [cortada], { cortes: cortadas({ fecha: '2026-12-31', origenes: [cortada] }) });
@@ -56,7 +60,7 @@ test('si el galón baja, se dice hasta dónde llegó; si sube, o está cerca de 
   assert.equal(cima(['2026-09-20', 16.5], ['2026-12-02', 16.4]), null);
   assert.equal(prepara([CEBOLLA]).cima, null);
   const con = (x) => limpio(sinMarcas(pagina(estado({ viaje: prepara([CEBOLLA], { serie: [['2026-09-20', 20], ['2026-12-02', 17]] }), llaves: { ...QUIETO, ...x, hacia: x } }), M)));
-  assert.match(con(AMBAS), /El galón baja: en setiembre llegó a S\/ 20,00\./); assert.doesNotMatch(con({ via: 1, diesel: 0 }), /El galón baja/);
+  assert.match(con(AMBAS), /El galón viene bajando: S\/ 20,00 en setiembre, S\/ 16,00 el 30 dic\./); assert.doesNotMatch(con({ via: 1, diesel: 0 }), /viene bajando/);
 });
 
 test('de varios orígenes va primero el que más manda, sea de costumbre o ahora', () => {
@@ -86,7 +90,7 @@ const F = { nombre: 'Cebolla' }, AQP = { nombre: 'Arequipa', parte: 75 }, AHI = 
 const frase = (v, x, o = AQP) => limpio(`${dice.titular(v, x).join(': ')}. ${dice.segunda(v, x, F, o)} ${dice.gris(v, x, F, o, null)}`).trim();
 test('cada situación dice cuánto más, contra qué día y por qué camino', () => {
   const { viaje: v } = suyo(VIAJE);
-  assert.equal(frase(v, AMBAS), 'Más del doble en diésel: 140 % más que el 4 feb, antes de que subiera. Traer de Arequipa un kilo de cebolla lleva de 7 a 22 céntimos más de diésel; con la vía abierta, de 4 a 13 céntimos menos. De ahí suele llegar el 75 % de la cebolla en esta época. Juntos suman 30 % más, porque los kilómetros de más también se pagan al precio nuevo.');
+  assert.equal(frase(v, AMBAS), 'Más del doble en diésel: 140 % más que el 4 feb, antes de que subiera. Traer de Arequipa un kilo de cebolla lleva de 7 a 22 céntimos más de diésel; con la vía abierta, de 4 a 13 céntimos menos. De ahí suele llegar el 75 % de la cebolla en esta época.');
   assert.deepEqual(alReabrir(v).map((c) => c.toFixed(2)), ['3.84', '12.80']); // 2,4 y 8 céntimos, con el galón a 16 y no a 10
   assert.equal(frase(v, { via: 1, diesel: 0 }), '50 % más en diésel: por el camino largo, al precio del 4 feb. Traer de Arequipa un kilo de cebolla lleva de 2 a 8 céntimos más de diésel.' + AHI);
   assert.equal(frase(v, { via: 0, diesel: 1 }), '60 % más en diésel: por el camino de siempre, al precio de hoy. Traer de Arequipa un kilo de cebolla lleva de 3 a 10 céntimos más de diésel.' + AHI);
@@ -114,6 +118,7 @@ test('la pregunta nombra la vía si es una, y cuántos cortes hay si son varios'
   assert.match(dice.pregunta(con([CORTE, { ...CORTE, lugar: '1101' }])), /con la Panamericana Sur cerrada\?$/); // dos cortes de la misma
   assert.match(dice.pregunta(con([CORTE, { ...CORTE, via: 'PE-3S' }])), /con vías cerradas\?$/);
   assert.deepEqual(dice.entra.via(v, con([CORTE])).map(limpio), ['Camino largo', '1200 km en vez de 800', ', desde el 25 dic']);
+  assert.deepEqual(dice.entra.diesel(v).map(limpio), ['Diésel caro', 'S/ 16,00 el galón', '; antes, 10,00 (30 dic y 4 feb)']); // en un teléfono, lo último no cabe junto al tubo, y ya está en el de arriba
   assert.equal(dice.entra.via(v, { ...con([CORTE]), desvioRestringido: 3 })[2], ', desde el 25 dic; 3 tramos de paso restringido'); assert.match(dice.entra.via(v, { ...con([CORTE]), desvioRestringido: 1 })[2], /; 1 tramo de paso restringido$/);
   assert.equal(dice.pregunta(con([CORTE]), { via: 0, diesel: 1 }), '¿Cuánto más gasta en diésel un camión de Arequipa a Lima?'); // la respuesta es por el camino de siempre
   assert.equal(dice.entra.via(v, con([CORTE, CORTE]))[2], ': 2 cortes en su camino');
@@ -179,6 +184,7 @@ test('se abre con las dos abiertas, que es lo que pasa hoy, y la perilla de la l
   const h = (e) => String(pagina(e, M)), e = estado(), giros = (x) => [...x.matchAll(/class="via-(si|no)"\/><circle r="8" cx="(-?\d+)"/g)].map((m) => m.slice(1).join());
   assert.deepEqual([...h(e).matchAll(/<button type="button" data-llave="(\w+)" aria-pressed="(\w+)"/g)].map((m) => m.slice(1)), [['via', 'true'], ['diesel', 'true']]);
   assert.deepEqual(giros(h(e)), ['si,8', 'si,8']);
+  assert.match(h(e), /class="visually-hidden via-teclas"><div[^>]*>\s*<button type="button" data-llave="via"/); // a la vista, solo las de los tubos
   alTocar(e, 'diesel', () => {}, { quieto: true });
   assert.deepEqual([e.llaves.via, e.llaves.diesel, giros(h(e))], [1, 0, ['si,8', 'no,-8']]); assert.match(h(e), /data-llave="diesel" aria-pressed="false"/);
   alTocar(e, 'diesel', () => {}, { quieto: true }); assert.deepEqual(e.llaves.hacia, AMBAS);

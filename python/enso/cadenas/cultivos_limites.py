@@ -276,11 +276,23 @@ class Cosecha(NamedTuple):
     vista_hasta: str
 
 
+def _etapa(r: Regla, mes: str) -> tuple[date, date]:
+    """De lo que se siembra ese mes, contado desde el día 15."""
+    siembra = date.fromisoformat(f"{mes}-15")
+    return siembra + r.desde * SEMANA, siembra + r.hasta * SEMANA
+
+
+def semanas_de(r: Regla, mes: str) -> list[date]:
+    """Los lunes de las semanas en que lo sembrado ese mes está en la etapa que el calor daña."""
+    desde, _ = _etapa(r, mes)
+    return [desde - timedelta(days=desde.weekday()) + i * SEMANA for i in range(r.hasta - r.desde + 1)]
+
+
 def _siembra(t: Semanal, normales: Usuales, siembra: Mapping[int, float], r: Regla, lugar: str, mes: str) -> Cosecha | None:
-    anio, m = int(mes[:4]), int(mes[5:])
+    m = int(mes[5:])
     campos, x = serie_de(t, r, lugar)
-    desde, hasta = (date(anio, m, 15) + n * SEMANA for n in (r.desde, r.hasta))
-    lunes = [desde - timedelta(days=desde.weekday()) + i * SEMANA for i in range(r.hasta - r.desde + 1)]
+    desde, hasta = _etapa(r, mes)
+    lunes = semanas_de(r, mes)
     vistas = [d for d in lunes if d in x]
     if not vistas or not siembra.get(m):
         return None

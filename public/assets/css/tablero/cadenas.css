@@ -250,6 +250,8 @@
 [data-subpestana=cadenas] .pue-caja { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.5; }
 [data-subpestana=cadenas] .pue-tela { fill: var(--bg-elev); stroke: var(--brand); stroke-width: 1.2; }
 [data-subpestana=cadenas] .pue-raya { fill: var(--brand); }
+[data-subpestana=cadenas]:not([data-ancha]) .pue-viene small { display: none; } /* en un teléfono está justo abajo, y aquí no cabe */
+[data-subpestana=cadenas] .pue-viene small { color: var(--fg-2); font-size: 0.8rem; line-height: 1.25; }
 [data-subpestana=cadenas] .pue-c-sube { background: var(--pue-sube); }
 [data-subpestana=cadenas] .pue-c-baja { background: var(--pue-baja); }
 [data-subpestana=cadenas] .pue-c-viene { background: color-mix(in srgb, var(--pue-sube) 28%, transparent); }
@@ -425,6 +427,7 @@
 [data-subpestana=cadenas] .via-llave circle { fill: var(--bg-elev); }
 [data-subpestana=cadenas] .via-llave .via-toque { fill: transparent; stroke: none; }
 [data-subpestana=cadenas] .via-llave rect { stroke: var(--bg-elev); stroke-width: 2; }
+[data-subpestana=cadenas] .via-panel:has(button[data-llave=via]:focus-visible) .via-llave[data-llave=via] rect, [data-subpestana=cadenas] .via-panel:has(button[data-llave=diesel]:focus-visible) .via-llave[data-llave=diesel] rect { outline: 3px solid var(--fg); outline-offset: 4px; }
 [data-subpestana=cadenas] .via-si { fill: var(--fg); }
 [data-subpestana=cadenas] .via-no { fill: var(--fg-3); }
 [data-subpestana=cadenas] .via-pie { display: grid; gap: 0.6rem 1.5rem; padding-top: 0.5rem; }
@@ -432,8 +435,8 @@
 [data-subpestana=cadenas] .via-entero { fill: var(--bg-sunk); stroke: var(--cad-vidrio); }
 [data-subpestana=cadenas] .via-de { fill: var(--cad-hay); }
 [data-subpestana=cadenas] .via-hasta { fill: var(--cad-hay); fill-opacity: 0.4; }
-[data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-@media print { [data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: minmax(0, 1fr); } }
+[data-subpestana=cadenas][data-ancha] .via-pie:has(.cad-botones) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+@media print { [data-subpestana=cadenas][data-ancha] .via-pie:has(.cad-botones) { grid-template-columns: minmax(0, 1fr); } }
 
 /* «En la chacra», la lluvia: una fila por año y los mismos catorce meses en todas. */
 [data-subpestana=cadenas] .llu-panel { --llu-hay: #6f8f12; }
@@ -468,6 +471,7 @@
 [data-subpestana=cadenas] .llu-falta { fill: var(--cha-menos); }
 [data-subpestana=cadenas] .llu-suelo { stroke: var(--line, var(--cad-vidrio)); stroke-width: 1; stroke-opacity: 0.5; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .llu-ahora .llu-borde { stroke-dasharray: 3 4; }
+[data-subpestana=cadenas] .llu-antes { fill: var(--fg-2); font-size: min(0.78rem, 4cqw); text-anchor: middle; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .llu-cifra { fill: var(--fg-2); font-size: min(0.78rem, 4cqw); text-anchor: middle; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .cad-clave .llu-c-gota { background: var(--cad-hay); }
 [data-subpestana=cadenas] .cad-clave .llu-c-hay { background: var(--llu-hay); }

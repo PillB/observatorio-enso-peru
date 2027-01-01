@@ -4,7 +4,7 @@ import { html } from '../../lib/dom.js';
 import { fechaCorta, MES, rangoDeDias, sumaDias } from '../tiempo.js';
 import { anos } from './origen-anos.js';
 import { comparado, loQueViene, loUsualQueViene, SD, t } from './origen-dice.js';
-import { cabe, racha, usualDe } from './origen-modelo.js';
+import { cabe, racha, salto, usualDe } from './origen-modelo.js';
 import { nombreDe } from './origen-nombres.js';
 
 const ALTO = 44, ALTO_PRECIO = 64;
@@ -86,7 +86,9 @@ function claveDelPrecio({ precio, pronostico: p }, ultima) {
   const puntos = p && (p.clase === 'simple' ? `los puntos siguen el precio del ${fechaCorta(p.corte)}` : 'los puntos, lo más probable');
   return [`En gris, lo usual ${losAnos(precio)}${loUsualQueViene(precio)}`, r && r.fecha > ultima && `el cuadro, el ${fechaCorta(r.fecha)}`, puntos].filter(Boolean).join('; ');
 }
-const rotuloDelPrecio = (a, fecha, ultima) => html`<p class="cad-rotulo" data-desde="1"><b>Precio al por mayor en Lima</b><small>Semana al ${fechaCorta(fecha)}: <strong>${comparado(a.precio, fecha) || SD}</strong>, todas las variedades. <span data-desde="2">${claveDelPrecio(a, ultima)}.</span></small></p>`;
+/** El precio de la semana y el del último día, a la vista juntos, se contradecían si entre los dos hubo un salto: primero va cuál es antes. */
+const antesDelSalto = (precio, fecha) => { const v = fecha === precio.hoy.fecha ? salto(precio) : 0; return v ? `Antes ${v > 0 ? 'del alza' : 'de la baja'}, semana` : 'Semana'; };
+const rotuloDelPrecio = (a, fecha, ultima) => html`<p class="cad-rotulo" data-desde="1"><b>Precio al por mayor en Lima</b><small>${antesDelSalto(a.precio, fecha)} al ${fechaCorta(fecha)}: <strong>${comparado(a.precio, fecha) || SD}</strong>, todas las variedades. <span data-desde="2">${claveDelPrecio(a, ultima)}.</span></small></p>`;
 /** ``precio``: el nodo del precio, al por mayor o en el puesto. Sin pronóstico no hay renglón. */
 export const viene = ({ pronostico: p, precio }) => (p ? html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${loQueViene(p, precio.reciente)}</p>` : '');
 /** ``x``: el lugar elegido o el total de Lima. ``a``: el alimento, con su precio y su pronóstico. ``botones``: los que mueven las semanas. */

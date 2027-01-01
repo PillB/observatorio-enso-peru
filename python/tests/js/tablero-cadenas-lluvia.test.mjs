@@ -62,10 +62,18 @@ test('el titular cuenta lo que ya pasó, con las veces que dice la frase firmada
 });
 
 test('antes de enero se dice lo que cayó y que la suma no ha empezado, sin que 590 mm se lean como que pasó los 400', () => {
-  assert.equal(dice.esteAnio(con()), 'En noviembre y diciembre cayeron 590 mm en Sullana. Antes de esos cuatro años, en los mismos dos meses, 15 mm como mucho. La suma empieza en enero.');
+  assert.equal(dice.esteAnio(con()), 'En noviembre y diciembre de 2026 cayeron 590 mm en Sullana. No entran en los 400, que se cuentan de enero a abril. En los cuatro años de arriba, esos dos meses dieron 15 mm o menos.');
   assert.equal(pasoLaRaya(con()), false);
-  assert.match(sinMarcas(pagina(estado(), M)), /2027 se suma desde enero/);
+  assert.match(sinMarcas(pagina(estado(), M)), /2027 se cuenta desde enero/);
+  const alPie = (x) => sinMarcas(String(pagina(estado(x), M)).match(/<p class="cad-viene".*?<\/p>/s)[0]);
+  assert.ok(alPie({}).startsWith('En noviembre y diciembre de 2026')); assert.ok(alPie({ semanas: [1, 9], hasta: '2027-01-17' }).startsWith('2027. Desde enero'));
   assert.equal(dice.esteAnio(con({ lluvia: [200, null, ...NADA] })), '');
+});
+
+test('lo que pasó en los otros años va como viene firmado, a la vista y en voz; si no viene, no se dice nada', () => {
+  const frase = 'En los otros 16 años faltó tanto una sola vez, en 2013.', cuantas = (secos) => String(pagina({ ...estado(), lluvia: { l: [con({}, { secos: { ...R.secos, ...secos } })] } }, M)).split(frase).length - 1;
+  assert.deepEqual([cuantas({ frase }), cuantas({ frase: null }), cuantas({})], [2, 0, 0]);
+  assert.doesNotMatch(sinMarcas(pagina(estado(), M)), /null|undefined|En los otros/);
 });
 
 test('mientras se suma va cuánto llevaban los otros a la misma fecha; al terminar abril, si pasó la raya o no', () => {
@@ -137,10 +145,11 @@ test('un año que dio más de lo usual se sale del vidrio y cabe en la fila', ()
 });
 
 test('cada fila dice su lluvia, cuánto hubo de menos y de cuánto; lo mismo en voz y en la tabla', () => {
-  assert.match(sinMarcas(delAno(fila(), 2008)), /500 mm de enero a abril/); assert.match(sinMarcas(delAno(fila(), 2008)), /18 mil t menos 22 de 40 usuales/);
+  assert.match(sinMarcas(delAno(fila(), 2008)), /500 mm de enero a abril/); assert.match(sinMarcas(delAno(fila(), 2008)), /18 mil t menos 22 mil t; lo usual, 40/);
+  for (const ano of [2008, 2012, 2027]) assert.match(delAno(fila(), ano), new RegExp(`class="llu-antes"[^>]*>${ano - 1}<`)); // noviembre y diciembre son del año anterior
   assert.match(delAno(fila(), 2012), /aria-label="2012: 600 mm de enero a abril; en agosto y setiembre, 30 mil toneladas de limón, y lo usual son 40\."/);
   assert.match(delAno(fila(), 2027), /aria-label="2027: 590 mm en noviembre y diciembre\."/);
-  assert.match(sinMarcas(tabla(con())), /2017 15 800 10 40 2023 15 450 30 40 2027 590 se suma desde enero$/);
+  assert.match(sinMarcas(tabla(con())), /2017 15 800 10 40 2023 15 450 30 40 2027 590 se cuenta desde enero$/);
   assert.equal(dice.deMenos({ hay: 41.4, usual: 30.2 }), '11 mil t más');
 });
 
@@ -157,7 +166,7 @@ test('el mismo botón cuenta y para; al parar queda entero, y quien no ve la pan
   const e = estado(), pinta = () => { vistas.push(String(pagina(e, M))); }, vistas = []; let sigue; const reloj = (f) => { sigue = f; };
   pinta(); alTocar(e, pinta, reloj); sigue(1000); sigue(2000);
   assert.deepEqual([e.anos.corre, Math.round(e.anos.k * 100) / 100], [true, 3.04]); assert.match(vistas.at(-1), />Parar</);
-  const oye = (h) => h.match(/role="status"[^>]*>([^<]*)</)?.[1]; assert.match(oye(vistas[0]), /^Meses después hubo menos limón: pasó las cuatro veces.*2008: 500 mm.*La suma empieza en enero\.$/); assert.equal(new Set(vistas.map(oye)).size, 1);
+  const oye = (h) => h.match(/role="status"[^>]*>([^<]*)</)?.[1]; assert.match(oye(vistas[0]), /^Meses después hubo menos limón: pasó las cuatro veces.*2008: 500 mm.*No entran en los 400, .*15 mm o menos\.$/); assert.equal(new Set(vistas.map(oye)).size, 1);
   alTocar(e, pinta, reloj); assert.equal(e.anos, QUIETO); const antes = vistas.length; sigue(3000); assert.equal(vistas.length, antes); // el cuadro que quedó pedido no pinta
   alTocar(e, pinta, reloj); sigue(5000); sigue(9700); assert.equal(e.anos, QUIETO); assert.match(vistas.at(-1), /Ver los años mes a mes/);
   assert.doesNotMatch(String(pagina(estado(), { ...M, quieto: true })), /data-anos/);

@@ -371,6 +371,36 @@ const deEstosDias = (l, doc) => l.fuente?.institucion && esFecha(l.hasta) && l.h
 const SEMANAS = 26, sonDomingos = (d, hasta) => d.length === SEMANAS && d.at(-1) === hasta && new Date(hasta).getUTCDay() === 0 && d.every((f, i) => i === 0 || dias(d[i - 1], f) === 7);
 const esHistoria = (x, n) => [x.serie, x.usuales].every((s) => s?.length === n) && x.usuales.every(num) && x.serie.every((v) => v === null || num(v)) && x.serie.at(-1) === x.valor && x.usuales.at(-1) === x.usual;
 const conHistoria = ({ semanas26: d, lugares, hasta }) => d === undefined || (lugares.length === 0 ? d.length === 0 : sonDomingos(d, hasta) && lugares.every((x) => esHistoria(x, d.length)));
+/** ``casos``: lo que puede pasar con lo que todavía no pasó, si el calor vuelve a lo usual, si el mar queda como lo espera el ENFEN y con un grado más que eso. Donde el mar no
+ *  ayuda a acertar, los dos últimos vienen en blanco, juntos. */
+const TRES = ['usual', 'espera', 'unoMas'], sonTres = (da) => da?.length === TRES.length && num(da[0]) && (num(da[1]) ? num(da[2]) : da[1] === null && da[2] === null);
+const deFuente = (k, doc) => k.fuente?.institucion && enlaceWeb(k.fuente.url) && esFecha(k.fuente.fecha) && k.fuente.fecha <= enLima(doc.generado) && esFecha(k.vence) && k.vence >= doc.datosHasta;
+const nombrados = (k) => k.nombres?.join() === TRES.join() && k.unGradoSobre === 'espera' && MES.test(k.hasta) && firmado(k);
+/** Lo que ya pasó pesa igual en los tres: el grado de más se nota menos mientras más semanas pasaron, y nunca más de un grado. */
+const unoMas = ([, b, c], menos) => b === null || (c - b > menos && c - b < 1.11);
+const esCasoDe = (c, l) => (x) => x === null || (cuadraSobre(x, l.limite) && esPerdida(x) && saleDe({ ...x, usual: c.usual }, l) && conMinimo(x, l));
+const porPasar = (c, l, k) => [c.desde, c.hasta].every(esFecha) && dias(c.desde, c.hasta) % 7 === 6 && c.hasta > l.hasta && c.hasta.slice(0, 7) <= k.hasta && c.siembra < c.cosecha;
+/** Si no pasó ni una de sus semanas, el primer caso es lo usual. */
+const empiezaUsual = (c, l) => c.desde <= l.hasta || Math.abs(c.da[0].valor - c.usual) < 0.11;
+const esCosechaDeCasos = (c, l, k) => conSitioDe(c, l) && MES.test(c.siembra) && MES.test(c.cosecha) && num(c.usual) && sonTres(c.da?.map((x) => x?.valor ?? null)) && porPasar(c, l, k)
+  && c.da.every(esCasoDe(c, l)) && empiezaUsual(c, l) && unoMas(c.da.map((x) => x?.valor ?? null), 0);
+const conSitioDe = (c, l) => Boolean(c.nombre) && l.lugares.some((x) => x.lugar === c.lugar);
+/** Los meses en que se pasa el límite salen de sus grados. Uno a una centésima del margen puede ir de los dos lados. */
+const cuadraPasa = ({ valores, pasa }, l) => TRES.every((_, i) => valores.every(({ mes, da }) => (da[i] === null ? !pasa[i].includes(mes) : seaCual(da[i] - l.limite, (v) => pasa[i].includes(mes) === v > ERROR))));
+const mesesPorVenir = ({ valores }, l, k) => valores.every(({ mes }, i) => MES.test(mes) && `${mes}-01` > l.hasta && mes <= k.hasta && (i === 0 || valores[i - 1].mes < mes));
+const sonMeses = (m, l, k) => conSitioDe(m, l) && Array.isArray(m.valores) && m.pasa?.length === TRES.length && mesesPorVenir(m, l, k) && m.valores.every(({ da }) => sonTres(da) && unoMas(da, 0.89));
+/** Lo que tiene una pérdida que se sostiene se cuenta por cosecha; lo demás, por mes. */
+const unaLista = (k, l) => (l.pierde === null ? [k.meses, k.cosechas] : [k.cosechas, k.meses]);
+const sonCosechas = (cs, l, k) => cs.every((c) => esCosechaDeCasos(c, l, k)) && unicos(cs.map((c) => `${c.lugar} ${c.siembra}`));
+const sonLugares = (ms, l, k) => ms.every((m) => sonMeses(m, l, k) && cuadraPasa(m, l)) && unicos(ms.map((m) => m.lugar));
+function casos(l, doc) {
+  const k = l.casos, donde = `los tres casos de «${l.regla}»`;
+  exige(nombrados(k) && deFuente(k, doc), 'K13', `${donde} no dicen cuáles son, de qué pronóstico salen, hasta cuándo vale o quién los revisó aparte`);
+  const [una, otra] = unaLista(k, l);
+  exige(Array.isArray(una) && otra === undefined, 'K13', `${donde}: solo lo que tiene una pérdida que se sostiene se cuenta por cosecha`);
+  exige(l.pierde === null || sonCosechas(una, l, k), 'K13', `${donde}: una cosecha ya está decidida, está repetida, o cuánto pierde no sale de sus grados`);
+  exige(l.pierde !== null || sonLugares(una, l, k), 'K13', `${donde}: un mes ya pasó, o los meses en que se pasa el límite no salen de sus grados`);
+}
 function limite(l, doc) {
   const donde = `el límite «${l.regla}»`;
   exige(conEstudio(l), 'K13', `${donde} no dice de qué alimento, en qué unidad, en qué etapa, qué pasa o de qué estudio sale`);
@@ -379,6 +409,7 @@ function limite(l, doc) {
   exige(conHistoria(l), 'K13', `${donde}: las semanas de atrás no son seguidas, o la última no es la de hoy`);
   exige(l.pierde === null ? l.cosechas.length === 0 : esPerdida(l.pierde) && l.pierde.por, 'K13', `${donde} trae cosechas sin una pérdida que se sostenga, o su rango en desorden`);
   cosechasDe(l, donde);
+  if (l.casos !== undefined) casos(l, doc);
 }
 function cosechasDe(l, donde) {
   exige(l.pierde === null || seProbo(l), 'K13', `${donde} dice cuánto se pierde sin decir desde dónde, o hasta dónde se probó`);

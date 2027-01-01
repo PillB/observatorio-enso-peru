@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ dibuja, hilos, reparte, tabla, titulo, vigente }, { pagina, QUIETO }, { prepara }] = await Promise.all(['alza', 'puesto', 'puesto-modelo'].map(de));
+const [{ dibuja, hilos, mayor, reparte, tabla, titulo, vigente }, { pagina, QUIETO }, { prepara }] = await Promise.all(['alza', 'puesto', 'puesto-modelo'].map(de));
 
 const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
 const ALZA = { id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio-limon', frase: FRASE, salto: { fecha: '2026-12-30', veces: 3.7 }, ahora: { fecha: '2026-12-31', veces: 3.7 }, desde: '2026-12-31', hasta: '2027-01-07',
-  despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 1 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2027-01-01' } };
+  despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 1 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2027-01-01', mitad: 1.7, asi: 2 } };
 const sinMarcas = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/[\s ]+/g, ' ').trim();
 
 test('vale hasta su último día, y solo para el alimento que subió', () => {
@@ -36,16 +36,26 @@ test('salen juntos y parejos, y al abrirse los que subieron van arriba y los que
 
 test('dice qué alimento subió y cuándo, y que lo que sigue es de otras verduras', () => {
   const t = sinMarcas(dibuja(ALZA, 'Limón'));
-  assert.ok(t.startsWith('El limón subió de golpe al por mayor el 30 dic. ¿Qué pasó en otras verduras, de cada 10 veces?'));
-  assert.ok(t.endsWith(FRASE)); // la frase firmada, entera y sin tocar
-  assert.match(t, /A la semana de un alza así 2 subieron 3 casi igual 5 bajaron En una semana cualquiera 1 subió 7 casi igual 2 bajaron/);
-  assert.equal(titulo(ALZA, 'Cebolla'), 'La cebolla subió de golpe al por mayor el 30 dic.');
+  assert.ok(t.startsWith('El limón subió de golpe al por mayor el 30 dic: llegó a 3,7 veces lo usual. ¿Qué pasó en otras verduras, de cada 10 veces?'));
+  assert.ok(t.includes(FRASE)); // la frase firmada, entera y sin tocar
+  assert.match(t, /A la semana de subir 50 % o más 2 subieron 3 casi igual 5 bajaron En una semana cualquiera 1 subió 7 casi igual 2 bajaron/);
+  assert.equal(titulo(ALZA, 'Cebolla'), 'La cebolla subió de golpe al por mayor el 30 dic: llegó a 3,7 veces lo usual.');
   assert.doesNotMatch(t, /va a|bajará|subirá|debería|volver|S\/|\bpor el\b/); // no lo anuncia, no lo explica y no pone soles
+});
+
+test('un alza mucho mayor que las que se contaron lo dice, y contra qué', () => {
+  const con = (veces, mas = {}) => mayor({ ...ALZA, salto: { ...ALZA.salto, veces }, cuenta: { ...ALZA.cuenta, ...mas } }, 'Limón');
+  assert.deepEqual([con(2.5, { asi: 9 }), con(2.4, { asi: 12 })], ['El alza del limón es mucho mayor: la mitad de las otras no pasó de 1,7 veces lo usual.', '']);
+  const casi = 'El alza del limón es mucho mayor: casi ninguna de las otras llegó a tanto.';
+  assert.deepEqual([0, 1, 7].map((asi) => con(3.7, { asi })), [casi.replace('casi ', ''), casi, casi]); // de 142, hasta 7; con 8 ya no es «casi ninguna»
+  assert.match(con(3.7, { asi: 8 }), /la mitad de las otras/);
+  assert.equal(con(3.7, { mitad: undefined, asi: undefined }), 'El alza del limón es mucho mayor.'); // un documento de antes
+  assert.ok(sinMarcas(dibuja(ALZA, 'Limón')).endsWith('El alza del limón es mucho mayor: casi ninguna de las otras llegó a tanto.'));
 });
 
 test('quien no ve el dibujo oye las mismas cifras, con de cada cuántas son', () => {
   const oye = [...String(dibuja(ALZA, 'Limón')).matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(oye, ['A la semana de un alza así, de cada 10: 2 subieron, 3 casi igual, 5 bajaron.', 'En una semana cualquiera, de cada 10: 1 subió, 7 casi igual, 2 bajaron.']);
+  assert.deepEqual(oye, ['A la semana de subir 50 % o más, de cada 10: 2 subieron, 3 casi igual, 5 bajaron.', 'En una semana cualquiera, de cada 10: 1 subió, 7 casi igual, 2 bajaron.']);
 });
 
 test('cada cifra queda a la altura de sus hilos', () => {
@@ -76,14 +86,24 @@ test('la tabla dice cuántos casos son, de cuándo, y el rango de cada cifra', (
 const DIAS = ['2026-12-02', '2026-12-28', '2026-12-30'];
 const nodos = (id, p, m) => [{ id: `precio-${id}`, reciente: { variedad: id } }, { id: `consumo-${id}`, maxDias: 14, fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, normal: { como: 'mediana' }, hoy: { valor: 1, fecha: '2026-12-27' }, serie: [],
   visitas: { variedad: id, puesto: DIAS.map((f, k) => [f, p[k]]), mayor: DIAS.map((f, k) => [f, m[k]]) }, reciente: { fecha: DIAS[2], valor: p[2], indice: p[2], variedad: id, antes: { fecha: DIAS[0], valor: p[0] }, normal: { valor: 2 } } }];
-const PUESTO = prepara({ enlaces: [], pronosticos: [], nodos: [...nodos('papa', [4, 4.4, 5], [2, 2.5, 3]), ...nodos('limon', [5, 5.1, 8], [1, 1.5, 5])] }, [{ id: 'papa', nombre: 'Papa' }, { id: 'limon', nombre: 'Limón' }], () => null);
+const DOC = { enlaces: [], pronosticos: [], nodos: [...nodos('papa', [4, 4.4, 5], [2, 2.5, 3]), ...nodos('limon', [5, 5.1, 8], [1, 1.5, 5])] }, SON = [{ id: 'papa', nombre: 'Papa' }, { id: 'limon', nombre: 'Limón' }];
+const PUESTO = prepara(DOC, SON, () => null);
 const mira = (mas = {}, ahora = '2027-01-02T12:00:00Z') => String(pagina({ caja: { isConnected: true }, alimento: 'limon', puesto: PUESTO, va: QUIETO, turno: null, alzas: [ALZA], ...mas }, { cabe: 400, fila: 40, grueso: 90, quieto: false, ahora: Date.parse(ahora) }));
 
 test('sale al lado de las líneas del alimento que subió, y en ningún otro', () => {
   const h = mira(), [pantalla, ventana] = h.split('<details');
   assert.match(pantalla, /class="pue-pie pue-con-alza"/);
   assert.ok(pantalla.includes(FRASE) && ventana.includes('142 alzas de golpe'));
-  for (const otro of [mira({ alimento: 'papa' }), mira({ alzas: undefined }), mira({}, '2027-01-08T12:00:00Z')]) assert.doesNotMatch(otro, /alz|142/); // otro alimento; sin avisos; pasada su semana
+  for (const otro of [mira({ alimento: 'papa' }), mira({ alzas: undefined }), mira({}, '2027-01-08T12:00:00Z')]) assert.doesNotMatch(otro, /alz|142|Abajo, qué/); // otro alimento; sin avisos; pasada su semana
+});
+
+test('donde los otros tienen lo más probable, el que subió manda a mirar abajo', () => {
+  const pron = { corte: '2026-12-27', semanas: [{ fecha: '2027-01-06', p10: 4, p50: 5, p90: 6, base: 5 }] }, puesto = prepara(DOC, SON, (n) => (n.id === 'consumo-papa' ? pron : null));
+  const filas = (mas) => Object.fromEntries([...mira({ puesto, ...mas }).matchAll(/<button type="button" class="pue-fila" data-alimento="(\w+)".*?<\/button>/gs)].map((m) => [m[1], m[0].includes('Abajo, qué pasó en otras verduras')]));
+  assert.deepEqual(filas(), { limon: true, papa: false });
+  assert.deepEqual(filas({ alzas: undefined }), { limon: false, papa: false }); // abajo no hay nada que mirar
+  assert.deepEqual(filas({ alimento: 'papa' }), { limon: false, papa: false }); // abajo van las líneas de la papa
+  assert.deepEqual(filas({ va: { k: 1, abre: 0, corre: false } }), { limon: false, papa: false }); // ese día no había subido
 });
 
 test('la semana del aviso se cuenta con el día de Lima', () => {

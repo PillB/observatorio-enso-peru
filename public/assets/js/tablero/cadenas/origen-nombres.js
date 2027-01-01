@@ -14,6 +14,7 @@ export const quien = (z) => (esLima(z) ? { es: 'los valles de la región Lima', 
 const ARTICULO = { Papa: 'la', Cebolla: 'la', Zanahoria: 'la', Limón: 'el', Tomate: 'el' };
 /** «la papa»; uno que no está en la lista va sin artículo, y no con el equivocado. */
 export const conArticulo = (alimento) => [ARTICULO[alimento], alimento.toLowerCase()].filter(Boolean).join(' ');
+export const conMayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** «a la papa», «al limón». */
 export const aSu = (alimento) => `a ${conArticulo(alimento)}`.replace(/^a el /, 'al ');
 /** «de la papa», «del limón». */

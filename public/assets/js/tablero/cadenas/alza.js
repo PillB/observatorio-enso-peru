@@ -2,7 +2,7 @@
 // firmó quien la revisó; el dibujo cuenta lo mismo con diez hilos que salen juntos y se abren. Ninguno habla del alimento que subió, porque de él no se sabe.
 import { html } from '../../lib/dom.js';
 import { MES, fechaCorta } from '../tiempo.js';
-import { conArticulo } from './origen-nombres.js';
+import { conArticulo, conMayuscula, deSu } from './origen-nombres.js';
 
 /** El aviso de ese alimento, si todavía vale: cuenta una semana y dura una semana. ``hoy``: el día de Lima. */
 export const vigente = (avisos, id, hoy) => avisos?.find((x) => x.alimento === id && hoy <= x.hasta) ?? null;
@@ -33,12 +33,26 @@ function caso(titulo, x, abre, k) {
 
 // --- El aviso -------------------------------------------------------------------------------------------------------------
 
-const conMayuscula = (t) => t[0].toUpperCase() + t.slice(1);
-export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}.`;
+const veces = (v) => v.toLocaleString('es', { maximumFractionDigits: 1 });
+/** Desde cuántas veces lo usual se dice que es mucho mayor que las que se contaron, que empiezan en una y media. */
+const MUCHO = 2.5;
+/** Hasta qué parte de las que se contaron es «casi ninguna». */
+const CASI = 0.05;
+/** Las tres frases que firmó Validación. Sin la cuenta (un documento de antes) no se compara. */
+function lasOtras({ asi, casos, mitad }) {
+  if (asi === 0) return ': ninguna de las otras llegó a tanto';
+  if (asi <= CASI * casos) return ': casi ninguna de las otras llegó a tanto';
+  return mitad ? `: la mitad de las otras no pasó de ${veces(mitad)} veces lo usual` : '';
+}
+/** De qué tamaño es al lado de las otras: con «un alza así» se creía que todas habían sido como esta. */
+export function mayor({ salto, cuenta }, nombre) {
+  return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor${lasOtras(cuenta)}.` : '';
+}
+export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}: llegó a ${veces(x.salto.veces)} veces lo usual.`;
 /** ``abre``: cuánto van abiertos los hilos; null mientras se cuentan los días de antes, cuando el precio no había subido: su sitio queda, y nada salta. */
 export function dibuja(x, nombre, abre = 1) {
   return html`<div class="alz${abre === null ? ' alz-espera' : ''}" tabindex="-1"><p class="alz-titulo" data-desde="1"><b>${titulo(x, nombre)}</b> ¿Qué pasó en otras verduras, de cada 10 veces?</p>
-    <div class="alz-casos">${caso('A la semana de un alza así', { baja: x.despues.baja[0], sube: x.despues.sube[0] }, abre ?? 1, 0)}${caso('En una semana cualquiera', x.cualquiera, abre ?? 1, 1)}</div><p class="alz-frase" data-desde="1">${x.frase}</p></div>`;
+    <div class="alz-casos">${caso('A la semana de subir 50 % o más', { baja: x.despues.baja[0], sube: x.despues.sube[0] }, abre ?? 1, 0)}${caso('En una semana cualquiera', x.cualquiera, abre ?? 1, 1)}</div><p class="alz-frase" data-desde="1">${x.frase} <b>${mayor(x, nombre)}</b></p></div>`;
 }
 
 // --- La tabla -------------------------------------------------------------------------------------------------------------

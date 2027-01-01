@@ -44,9 +44,10 @@ export function puntas(arriba, abajo, alto) {
   return [medio - lejos, medio + lejos];
 }
 /** Mientras se miran los días de antes, la franja no está: sale del precio de hoy. Las puntas van en soles solo si el rango es de la misma variedad que el precio. */
-function abanico(a, k, alto, cero, abre) {
+/** ``abajo``: este no tiene lo que viene, y su alza de golpe está al pie. */
+function abanico(a, k, alto, cero, abre, abajo) {
   if (!abre) return html`<span class="pue-viene"></span>`;
-  if (!a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene"></span>`;
+  if (!a.pronostico || a.cambiopuesto === null) return html`<span class="pue-viene">${abajo ? html`<small>Abajo, qué pasó en otras verduras</small>` : ''}</span>`;
   const f = franja(a, k, abre), en = (v) => cero - (a.cambiopuesto + v) * k, y = puntas(en(f.fin.arriba), en(f.fin.abajo), alto), mismo = a.r.indice === a.r.valor;
   const punta = (v, en) => html`<text x="100%" dx="6" y="${n1(en)}" dy="0.35em">${soles(a.r.valor + v)}</text>`;
   return html`<span class="pue-viene"><svg class="pue-abanico" height="${alto}" aria-hidden="true"><svg viewBox="0 ${n1(-cero)} 100 ${alto}" width="100%" height="100%" preserveAspectRatio="none"><path class="pue-banda" d="${f.banda}"/><path class="pue-medio" d="${f.medio}"/></svg>${mismo && abre === 1 ? html`${punta(f.fin.arriba, y[0])}${punta(f.fin.abajo, y[1])}` : ''}</svg>${mismo ? oculto(`. El ${fechaCorta(f.fin.fecha)}, entre ${soles(a.r.valor + f.fin.abajo)} y ${soles(a.r.valor + f.fin.arriba)}`) : ''}</span>`;
@@ -63,7 +64,7 @@ const loUsualDe = ({ normal }) => (normal ? `lo usual, ${soles(normal.valor)}` :
 /** ``m``: el momento. ``fecha``: la de la visita que se lee; ``dibujo(a)``: lo que cambió cada punta, que entre visitas va por el medio. */
 function fila(a, m, { k, alto, cero }) {
   const x = m.cifras(a), precio = hasta(a.visitas.puesto, m.fecha), viejo = a.hasta < m.fecha ? ` al ${fechaCorta(a.hasta)}` : '', veces = m.alFinal ? loUsualDe(a.r) : '';
-  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto, cero)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambioEn(x.puesto)}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, cero, precio === null ? 0 : m.abre) : ''}</button></li>`;
+  return html`<li><button type="button" class="pue-fila" data-alimento="${a.id}" aria-pressed="${String(a.id === m.elegido)}"><b class="pue-nombre">${a.nombre}</b><span class="pue-mayor"><small>al por mayor </small>${conSigno(x.mayor)}</span>${tubo(m.dibujo(a), k, alto, cero)}<span class="pue-puesto">${TOLDO}<span><b>${oculto('. En el puesto, ')}${precio === null ? SD : soles(precio)}</b>${cambioEn(x.puesto)}${veces ? html`<small class="pue-veces">${veces}</small>` : ''}${viejo ? html`<small>${viejo}</small>` : ''}</span></span>${m.viene ? abanico(a, k, alto, cero, precio === null ? 0 : m.abre, a.id === m.abajo) : ''}</button></li>`;
 }
 /** ``p``: lo que preparó puesto-modelo.js. ``e``: la escala. */
 export function filas(p, m, { k, altos, ceros }) {

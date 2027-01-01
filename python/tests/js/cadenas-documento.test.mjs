@@ -537,6 +537,46 @@ test('los días de la temperatura de una cosecha son semanas enteras, ya pasadas
   noPasan(van, [...sueltos, ...fuera], 'los días de la temperatura');
 });
 
+/** Tres casos a mano: usual 14; 17 con el mar que se espera (2 grados sobre 15, a 7 % cada uno) y 18 con uno más. */
+const caso = (valor, pct, menos, mas) => ({ valor, sobre: Number((valor - 15).toFixed(1)), pct, menos, mas, alMenos: false });
+const porVenir = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', parte: 30, siembra: '2027-04', cosecha: '2027-09', desde: '2027-05-10', hasta: '2027-06-13', usual: 14,
+  da: [caso(14, 0, 0, 0), caso(17, -14, -8, -26), caso(18, -21, -12, -39)], ...cambia });
+const tres = (cambia = {}) => ({ nombres: ['usual', 'espera', 'unoMas'], unGradoSobre: 'espera', firma: 'otro programa', hasta: '2027-09', vence: '2027-01-25', fuente: { institucion: 'ENFEN', fecha: '2026-12-11', url: 'https://ejemplo.pe' }, cosechas: [porVenir()], ...cambia });
+const conTres = (x) => papa({ casos: tres(x) }), conPorVenir = (x) => conTres({ cosechas: [porVenir(x)] });
+/** El tomate no tiene una pérdida que se sostenga: solo en qué meses pasaría su límite. */
+const porMes = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', valores: [{ mes: '2027-01', da: [14, 17, 18] }, { mes: '2027-02', da: [14, 15.5, 16.5] }], pasa: [[], ['2027-01'], ['2027-01', '2027-02']], ...cambia });
+const conMeses = (meses) => papa({ pierde: null, cosechas: [], casos: tres({ cosechas: undefined, meses }) }), conMes = (x) => conMeses([porMes(x)]);
+
+test('tres casos: dicen de qué pronóstico salen, hasta cuándo vale y quién los revisó', () => {
+  pasan(conTres, [{}, { cosechas: [] }]);
+  noPasan(conTres, [{ firma: '' }, { nombres: ['usual', 'unoMas', 'espera'] }, { unGradoSobre: 'usual' }, { hasta: undefined }, { vence: '2026-12-19' }, { vence: undefined }, { fuente: undefined }], 'de qué pronóstico salen');
+  noPasan(conTres, [{ fuente: { ...tres().fuente, fecha: '2027-03-01' } }, { fuente: { ...tres().fuente, url: '' } }], 'de qué pronóstico salen');
+  noPasan(conTres, [{ meses: [porMes()] }, { cosechas: undefined, meses: [porMes()] }], 'se cuenta por cosecha');
+});
+
+test('tres casos: lo que se pierde en una cosecha sale de sus grados, y ya pasó lo mismo en los tres', () => {
+  const da = (i, x) => ({ da: porVenir().da.with(i, x) }), mal = 'no sale de sus grados';
+  const empezada = { siembra: '2026-11', cosecha: '2027-04', desde: '2026-12-07', hasta: '2027-01-10', da: [caso(16.4, -9.8, -5.6, -18.2), caso(17.6, -18.2, -10.4, -33.8), caso(18, -21, -12, -39)] };
+  pasan(conPorVenir, [{}, empezada, { da: [caso(14, 0, 0, 0), null, null] }]);
+  noPasan(conPorVenir, [da(1, caso(17, -18, -8, -26)), da(1, { ...caso(17, -14, -8, -26), sobre: 3 }), da(1, null), da(2, null), da(0, null), da(2, caso(17, -14, -8, -26)), da(2, caso(19, -28, -16, -52)), { da: [] }], mal);
+  noPasan(conPorVenir, [da(0, caso(16, -7, -4, -13)), { usual: 13 }, { ...empezada, desde: '2026-11-02', hasta: '2026-12-20' }, { desde: '2027-05-11' }, { hasta: '2027-10-03', cosecha: '2027-11' }, { lugar: '2501' }], mal);
+  noPasan(conTres, [{ cosechas: [porVenir(), porVenir()] }], mal);
+  const tope = { ...caso(22, -46.9, -26.8, -87.1), alMenos: true };
+  pasan(conPorVenir, [{ da: [caso(14, 0, 0, 0), tope, { ...tope, valor: 23, sobre: 8 }] }]);
+  noPasan(conPorVenir, [{ da: [caso(14, 0, 0, 0), { ...tope, alMenos: false }, { ...tope, valor: 23, sobre: 8 }] }], mal);
+});
+
+test('tres casos: los meses en que se pasa el límite salen de sus grados, y no ha empezado ninguno', () => {
+  const valores = (...l) => ({ valores: l.map(([mes, ...da]) => ({ mes, da })) });
+  pasan(conMeses, [[]]);
+  pasan(conMes, [{}, { ...valores(['2027-01', 14, null, null]), pasa: [[], [], []] }, { ...valores(['2027-01', 14, 15.9, 16.9]), pasa: [[], [], ['2027-01']] }, { ...valores(['2027-01', 14, 15.9, 16.9]), pasa: [[], ['2027-01'], ['2027-01']] }]);
+  const mal = 'no salen de sus grados';
+  noPasan(conMes, [{ pasa: [[], [], ['2027-01', '2027-02']] }, { pasa: [['2027-01'], ['2027-01'], ['2027-01', '2027-02']] }, { pasa: [[], ['2027-01']] }, { lugar: '2501' }], mal);
+  noPasan(conMeses, [[porMes(), porMes()], undefined], '');
+  noPasan(conMes, [{ ...valores(['2027-01', 14, null, null]), pasa: [[], ['2027-01'], []] }, { ...valores(['2026-12', 14, 17, 18]), pasa: [[], ['2026-12'], ['2026-12']] }, { ...valores(['2027-10', 14, 17, 18]), pasa: [[], ['2027-10'], ['2027-10']] }], mal);
+  noPasan(conMes, [{ ...valores(['2027-02', 14, 17, 18], ['2027-01', 14, 17, 18]), pasa: [[], ['2027-01', '2027-02'], ['2027-01', '2027-02']] }, { ...valores(['2027-01', 14, 17, 19]), pasa: [[], ['2027-01'], ['2027-01']] }], mal);
+});
+
 test('un precio que saltó: lo que pasó con otras verduras, al lado de un día cualquiera y por una semana', () => {
   const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
   const alza = (cambia = {}) => ({ id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', frase: FRASE, salto: { fecha: '2026-12-18', veces: 3.7 }, ahora: { fecha: '2026-12-20', veces: 3.3 },
