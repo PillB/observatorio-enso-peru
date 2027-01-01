@@ -254,7 +254,7 @@ def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):
     expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     assert page.evaluate(NUMEROS) == de_siempre
     page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe tb-con-propios")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe tb-con-propios tb-con-suyos")
     _en_sala(page)
     expect(page.locator(".tb-mia")).to_have_count(0)
 
@@ -303,6 +303,69 @@ def test_cambiar_un_numero_no_borra_otro_si_la_lista_cambio_en_otra_pestana(abre
       const v = JSON.parse(localStorage.getItem(k)); v.numeros.servicios = ['transporte', 'agua-imprevistos']; localStorage.setItem(k, JSON.stringify(v)); }""")
     page.locator("[data-numero='servicios:1']").select_option("combustible")
     assert _guardada(page)["numeros"]["servicios"] == ["combustible", "agua-imprevistos"]
+
+
+def _de_enfermedades(page) -> list[str]:
+    """Los números que se leen en la tarjeta, en su orden."""
+    return page.locator(".tb-tema:has([data-tema='enfermedades']) [data-kpi]").evaluate_all("(l) => l.map((e) => e.dataset.kpi)")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (320, 640)])
+def test_con_quitar_enfermedades_queda_con_dos_claves(abre, dia_real, ancho, alto):  # noqa: F811
+    """El pedido del 31 de diciembre: se podía cambiar un número y no se hallaba cómo quitarlo. Con el teclado, sin perder el lugar."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    van = _de_enfermedades(page)
+    assert len(van) == 4
+    ventana = _abre_ventana(page)
+    botones = ventana.locator("[data-saca^='enfermedades:']")
+    expect(botones).to_have_count(4)
+    for quedan in (3, 2):
+        botones.nth(1).focus()
+        page.keyboard.press("Enter")
+        expect(botones).to_have_count(quedan)
+        expect(botones.nth(1)).to_be_focused()
+    page.clock.run_for(600)
+    expect(ventana.get_by_role("status")).to_have_text("Enfermedades: se quitó. Quedan 2 números.")
+    caja, lista = botones.first.bounding_box(), ventana.locator("[data-numero='enfermedades:0']").bounding_box()
+    assert caja["x"] >= lista["x"] + lista["width"] and caja["x"] + caja["width"] <= ancho and lista["width"] >= 120, "ni encimado, ni cortado, ni sin sitio para leer"
+    ventana.get_by_role("button", name="Listo").click()
+    assert _de_enfermedades(page) == [van[0], van[3]]
+    page.reload()
+    page.wait_for_selector("[data-kpi]")
+    assert _de_enfermedades(page) == [van[0], van[3]], "sigue así al volver"
+    page.locator("[data-tema='enfermedades']").first.click()
+    expect(page.locator("#detalle")).to_contain_text("leptospirosis")
+
+
+@pytest.mark.browser
+def test_el_ultimo_numero_no_se_quita_y_dice_por_que_y_deshacer_los_devuelve(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    van, ventana = _de_enfermedades(page), _abre_ventana(page)
+    botones = ventana.locator("[data-saca^='enfermedades:']")
+    for _i in range(3):
+        botones.last.click()
+    expect(botones).to_have_count(1)
+    expect(botones).to_have_attribute("aria-disabled", "true")
+    botones.click(force=True)  # aria-disabled no impide tocarlo: tiene que explicarse
+    page.clock.run_for(600)
+    expect(ventana.get_by_role("status")).to_have_text("Enfermedades: no se quitó. Siempre queda al menos un número.")
+    assert _de_enfermedades(page) == van[:1]
+    ventana.get_by_role("button", name="Deshacer estos cambios").click()
+    assert _de_enfermedades(page) == van and _guardada(page)["numeros"] == {}
+
+
+@pytest.mark.browser
+def test_quitar_uno_que_otra_pestana_ya_quito_no_se_lleva_a_su_vecino(abre):  # noqa: F811
+    page, _ = abre()
+    _pon(page, _vista(numeros={"servicios": ["agua", "transporte", "agua-imprevistos"]}))
+    ventana = _abre_ventana(page)
+    page.evaluate("""() => { const k = Object.keys(localStorage).find((x) => (localStorage.getItem(x) || '').includes('"numeros"'));
+      const v = JSON.parse(localStorage.getItem(k)); v.numeros.servicios = ['transporte', 'agua-imprevistos']; localStorage.setItem(k, JSON.stringify(v)); }""")
+    ventana.locator("[data-saca='servicios:agua']").click()
+    page.clock.run_for(600)
+    assert _guardada(page)["numeros"]["servicios"] == ["transporte", "agua-imprevistos"]
+    expect(ventana.get_by_role("status")).to_contain_text("ya no estaba: lo cambió otra pestaña")
 
 
 @pytest.mark.browser

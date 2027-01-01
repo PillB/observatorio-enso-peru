@@ -64,6 +64,7 @@ def abre(browser, sitio):  # noqa: F811
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
+        page.route("**/data/feed.json", lambda r: r.fulfill(json={"avisos": []}))  # «Alimentos» pregunta por las vías cerradas
         if ids is not None:
             lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
             page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))

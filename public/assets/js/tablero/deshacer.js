@@ -60,7 +60,7 @@ function sinUno(p, [de, a]) {
   if (igual(p, a)) return de;
   const son = formulas(p, de, a), numeros = porPartes(p.numeros, de.numeros, a.numeros);
   return {
-    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'cinta', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), efectos: efectos(p, de, a), lectura: porPartes(p.lectura, de.lectura, a.lectura), pantallas: pantallas(p, de, a),
+    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'cinta', 'texto', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), efectos: efectos(p, de, a), lectura: porPartes(p.lectura, de.lectura, a.lectura), pantallas: pantallas(p, de, a),
     orden: porPartes(p.orden, de.orden, a.orden), ocultos: enCada(p.ocultos, de.ocultos, a.ocultos), plegadas: pliegues(p.plegadas, de.plegadas, a.plegadas),
     formulas: son, numeros: numerosDe(numeros, son), niveles: niveles(p, de, a, son),
   };
