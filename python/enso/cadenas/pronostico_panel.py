@@ -17,7 +17,7 @@ import math
 from datetime import date, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import Iterable, Optional, Sequence
+from typing import Callable, Iterable, Optional, Sequence
 
 import numpy as np
 
@@ -162,25 +162,34 @@ def _fila(ruta: Path, n: int, f: dict) -> tuple[str, str, date, float, date]:
     return f["serie"], f["lugar"], fecha, valor, publicado
 
 
-def _filas(ruta: Path) -> list[tuple[str, str, date, float, date]]:
+#: Qué (serie, lugar) se quiere de un archivo que trae muchas más.
+Sirve = Callable[[str, str], bool]
+
+
+def _filas(ruta: Path, sirve: Sirve) -> list[tuple[str, str, date, float, date]]:
     abre = gzip.open if ruta.suffix == ".gz" else open
     with abre(ruta, "rt", encoding="utf-8", newline="") as f:
         lector = csv.DictReader(f)
         if lector.fieldnames != COLUMNAS:
             raise DatosNoSirven(f"{ruta.name}: columnas {lector.fieldnames}; se esperaban {COLUMNAS}")
-        filas = [_fila(ruta, n, x) for n, x in enumerate(lector, start=2)]
+        filas = [_fila(ruta, n, x) for n, x in enumerate(lector, start=2) if sirve(x["serie"], x["lugar"])]
     repetidas = len(filas) - len({(s, lugar, d, p) for s, lugar, d, _, p in filas})
     if repetidas:
         raise DatosNoSirven(f"{ruta.name}: {repetidas} filas repiten serie, lugar, fecha y publicado: no se sabe cuál vale")
     return filas
 
 
+def solo(ruta: Path, series: set[str], lugar: Optional[str] = None) -> list[tuple[str, str, date, float, date]]:
+    """Las filas de esas series, y de ese lugar si se dice. Tienen que estar todas."""
+    filas = _filas(ruta, lambda s, donde: s in series and lugar in (None, donde))
+    if faltan := sorted(series - {f[0] for f in filas}):
+        raise DatosNoSirven(f"{ruta.name} no trae {', '.join(faltan)}{f' de «{lugar}»' if lugar else ''}")
+    return filas
+
+
 def lee(rutas: Sequence[Path], uso: Uso = Uso.ELEGIR, series: Optional[set[str]] = None) -> Tabla:
-    """Junta los archivos en una tabla, para el ``uso`` que se diga. Con ``series``, solo esas, y tienen que estar todas."""
-    filas = [f for ruta in rutas for f in _filas(Path(ruta)) if series is None or f[0] in series]
-    if faltan := sorted((series or set()) - {f[0] for f in filas}):
-        raise DatosNoSirven(f"{', '.join(Path(r).name for r in rutas)} no trae {', '.join(faltan)}")
-    return Tabla(filas, uso)
+    """Junta los archivos en una tabla, para el ``uso`` que se diga. Con ``series``, solo esas, y cada archivo tiene que traerlas todas."""
+    return Tabla([f for ruta in rutas for f in (_filas(Path(ruta), lambda *_: True) if series is None else solo(Path(ruta), series))], uso)
 
 
 def lunes_entre(desde: date, hasta: date) -> list[date]:

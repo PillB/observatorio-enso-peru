@@ -62,15 +62,16 @@ def ingreso(cubo: np.ndarray, entero: Optional[np.ndarray] = None) -> np.ndarray
 
 
 class Regla(NamedTuple):
-    """Cómo se junta una semana, cómo se dice y cuál es su último día con dato (lunes es 0)."""
+    """Cómo se junta una semana, cómo se dice y cuál es su último día con dato (lunes es 0). Sin ese día no terminó. Cero: no se sabe qué días trae."""
 
     junta: Junta
     por: str
-    cierra: int = 6
+    cierra: int = 0
 
 
-REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado", cierra=5), "ingreso": Regla(ingreso, "toneladas de la semana"),
-          "origen": Regla(ingreso, "toneladas de la semana")}
+REGLAS = {"precio-mayor": Regla(precio, "media de lunes a sábado", cierra=5),
+          "precio-consumidor": Regla(media, "media de las visitas de lunes, miércoles y viernes", cierra=4),
+          "ingreso": Regla(ingreso, "toneladas de la semana", cierra=6), "origen": Regla(ingreso, "toneladas de la semana", cierra=6)}
 _COMUN = Regla(media, "media de los días con dato")
 
 

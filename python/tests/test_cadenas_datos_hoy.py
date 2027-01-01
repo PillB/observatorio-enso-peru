@@ -1,6 +1,8 @@
 """Lo que la pantalla dice de hoy: cortes, diésel y por dónde viene cada alimento. Cifras inventadas salvo los cortes del 31 de diciembre de 2026."""
 from __future__ import annotations
 
+import csv
+import io
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -77,6 +79,19 @@ def test_un_corte_sin_tramo_ni_sector_no_inventa_entre_donde_esta():
         "", "", "entre Cusco y Urcos", "entre Atico y Ocoña"]
 
 
+@pytest.mark.parametrize("suyo,sector,km", [("41.7", "Santa Lucia Km 41+700 - Km 41+900 (Km 1074+120 - Km 1074+320)", "1074"), ("1.13", "Puente Allahualla Km 1+130 (Local Km 26+790)", "1"),
+                                            ("103.2", "Badén Querpón Km 103+200 - Km 103+400 (Km 132+200 - Km 132+400)", "103"), ("1111.195", "Puente Pariñas I Km 1111+195 (Km local 78+700)", "1111"), ("", "Quebrada (Km 12+000)", "")])
+def test_el_kilometro_es_el_de_la_via_nacional_y_no_el_de_la_concesion(suyo, sector, km):
+    """Son sectores del reporte del 31 de diciembre de 2026."""
+    crudo = (AQUI / "vias-mtc-2026-12-31.csv").read_text(encoding="utf-8").splitlines()
+    fila = {**next(csv.DictReader(crudo)), "km_inicio": suyo, "sector": sector}
+    sale = io.StringIO()
+    escribe = csv.DictWriter(sale, fila)
+    escribe.writeheader()
+    escribe.writerow(fila)
+    assert c.cortes(sale.getvalue())[0][0].km == km
+
+
 def test_un_corte_sin_via_o_sin_provincia_se_cuenta_aparte():
     crudo = VIAS.replace("PE-1N,", ",").replace("100902", "")
     hay, sin = c.cortes(crudo)
@@ -113,17 +128,30 @@ def _semanas(**lugares):
 
 def test_de_donde_viene_y_que_tiene_cortado():
     de = _semanas(_0401=75.0, _04=75.0, _0402=20.0, _1501=4.5, _1502=0.5)
-    sale = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte()])
+    sale = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte()], [])
     assert [(o["lugar"], o["parte"], len(o["cortes"]), o["desvio"]) for o in sale["origenes"]] == [
         ("0401", 75.0, 1, "abierto"), ("0402", 20.0, 1, "no-hay"), ("1501", 4.5, 0, "no-hay"), ("otros", 0.5, 0, "abierto")]
     assert sale["nodo"] == "abasto-cebolla" and sale["origenes"][0]["cortes"] == [{"via": "PE-1S", "lugar": "0402", "km": "736", "desde": "2026-12-31", "que": "huaico", "entre": ""}]
-    otra = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte(), _corte("PE-3S", "0301", (-72.9, -13.6))])
+    otra = c.arma("cebolla", HOY, de, _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS), [_corte(), _corte("PE-3S", "0301", (-72.9, -13.6))], [])
     assert otra["origenes"][0]["desvio"] == "cortado"
+
+
+def test_el_paso_restringido_va_aparte_de_los_cortes():
+    """De 0401, un tramo en la ruta usual y uno en la segunda; el de otra provincia no toca a nadie. Con la segunda cortada ya no importa que tenga otro a medias."""
+    de, total, rutas = _semanas(_0401=75.0, _0402=20.0), _semanas(_x=100.0)["x"], c.caminos(RUTAS, LINEAS)
+    sierra = _corte("PE-3S", "0301", (-72.9, -13.6))
+    medias = [_corte(), sierra, _corte(lugar="0403")]
+    uno, dos, otros = c.arma("cebolla", HOY, de, total, rutas, [], medias)["origenes"]
+    assert uno["cortes"] == [] and [x["lugar"] for x in uno["restringida"]] == ["0402"] and uno["restringida"][0].keys() == {"via", "lugar", "km", "desde", "que", "entre"}
+    assert (uno["desvio"], uno["desvioRestringido"]) == ("abierto", 1) and len(dos["restringida"]) == 1
+    assert "desvioRestringido" not in dos and "restringida" not in otros
+    cortado = c.arma("cebolla", HOY, de, total, rutas, [sierra], [sierra])["origenes"][0]
+    assert cortado["desvio"] == "cortado" and "restringida" not in cortado and "desvioRestringido" not in cortado
 
 
 def test_sin_tres_anios_no_se_dice_cuanto_manda_cada_lugar():
     with pytest.raises(ValueError, match="tres años de cebolla"):
-        c.arma("cebolla", HOY, {}, {}, {}, [])
+        c.arma("cebolla", HOY, {}, {}, {}, [], [])
 
 
 # --- Las rutas ---------------------------------------------------------------------------------------------------------------
