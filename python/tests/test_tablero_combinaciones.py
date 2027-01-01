@@ -3,6 +3,7 @@
 El 30 de diciembre de 2026 se corrieron una vez las 8.064 combinaciones de diseño, estilo, plegadas, marcas y periodo en cuatro
 pantallas, y 404 mezclas con lo demás. Aquí queda un recorrido corto: cada diseño con cada estilo, y lo que falló.
 """
+import copy
 import itertools
 from datetime import datetime, timezone
 
@@ -140,8 +141,16 @@ def test_el_texto_de_una_tira_de_pie_sigue_en_otro_renglon(abre, request, dia_29
     assert sobra <= 0, "el texto tampoco se sale de su tira"
 
 
+def _sin_imprevistos(dia: dict) -> dict:
+    """El día sin la cuenta de cortes de agua imprevistos: a «Servicios esenciales» le falta un dato que da color."""
+    dia = copy.deepcopy(dia)
+    cuenta = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-imprevistos:PE")
+    cuenta.update(estado="sin_dato", motivo="No respondió", valor=None, serie=None)
+    return dia
+
+
 def test_falta_otro_dato_no_pisa_el_promedio(abre, request, dia_con_modelos):  # noqa: F811
-    page = _abre(abre, dia_con_modelos, request, 1100, 768, "browser_letras_anchas", ahora=None)
+    page = _abre(abre, _sin_imprevistos(dia_con_modelos), request, 1100, 768, "browser_letras_anchas", ahora=None)
     _revisa(page, [_vista(diseno="certeza", estilo="fichas", modo="dark", periodo="temporada", niveles=MUCHOS["niveles"], anchos={"afuera": 34, "mapa": 51, "adentro": 15}, plegadas=["adentro"], orden={"amanecio": ["mapa", "adentro", "afuera"]})], 1100)
     assert page.locator(".tb-parcial >> visible=true").count() > 0, "si no está a la vista, no se probó nada"
 
@@ -213,7 +222,7 @@ def test_lo_que_entra_sin_el_lugar_de_la_barra_se_ve_entero(abre, request, dia_2
 
 def test_un_tema_fuera_de_la_vista_dice_el_rojo_que_su_color_no_cuenta(abre, dia_real):  # noqa: F811
     """El botón decía solo «Ámbar: Servicios esenciales»; que un rojo no cuenta lo decía la tarjeta, que no se ve."""
-    page, _ = abre(dia_real, ancho=1366, alto=768)
+    page, _ = abre(_sin_imprevistos(dia_real), ancho=1366, alto=768)
     page.evaluate(_PON, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}, niveles={"servicios": {"metodo": "promedio", "pesos": {}}}))
     boton = page.locator(".tb-saltos [data-salta='servicios']")
     assert boton.is_visible(), "si el tema está a la vista, no se probó nada"
