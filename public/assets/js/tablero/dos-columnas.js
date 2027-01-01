@@ -40,7 +40,7 @@ function deHechos(x, { h, i, tramo }) {
   return { total: { valor: tramo.valor, de: `desde ${fechaCorta(tramo.desde)}` }, dos: dos.falta || dos.parcial ? null : { ...dos, ritmo: ritmo(x, ahora, antes, 'mes', `frente a ${BIMESTRE.frente}`) }, sem: hechosEn(i, h.cual, 'semana'), desde: tramo.desde };
 }
 const SIN = (rotulo, porque) => ({ rotulo, dice: 's/d', signo: '', grado: '', todo: `${rotulo}: sin dato. ${porque}` });
-const fila = (rotulo, t, de, que, r) => ({ rotulo, dice: parte(t.valor, de), signo: r.signo, grado: r.grado, todo: `${rotulo}, ${rangoDeDias(t)}: ${fmtNumber(t.valor)}, ${parte(t.valor, de)} ${que}; ${r.dice}` });
+const fila = (rotulo, t, de, que, r) => ({ rotulo, dice: parte(t.valor, de).replace('menos de ', '<\u00a0'), signo: r.signo, grado: r.grado, todo: `${rotulo}, ${rangoDeDias(t)}: ${fmtNumber(t.valor)}, ${parte(t.valor, de)} ${que}; ${r.dice}` });
 /** La última semana, como parte de lo que va arriba de ella. Sin eso, se compara con el total, y lo dice. */
 function laSemana(x, { total, dos, sem }, que = 'de esos 2 meses') {
   if (sem.falta) return SIN('1 semana', sem.falta);

@@ -64,6 +64,13 @@ test('si su historia no llega a 2 meses, dice «s/d» y desde cuándo hay; un to
   assert.equal(numeroDe(temasDe('temporada', luz(0)), 'luz').columnas, undefined);
 });
 
+test('una parte menor que 1 % va corta en la tarjeta, y entera en la ventana', () => {
+  const agua = fila('agua-cortes', 'agua', 9, { acumula: { nuevos: { desde: '2026-11-01', dias: 1, valores: dias(58, (i) => (i < 30 ? 40 : i === 57 ? 1 : 0)) } } });
+  const x = numeroDe(temasDe('temporada', agua), 'agua'), semana = x.columnas.filas.at(-1);
+  assert.equal(semana.dice, '<\u00a01 %');
+  assert.match(semana.todo, /menos de 1 % /);
+});
+
 test('al elegir un mes o una semana el total no se mueve: cambia la columna de la derecha', () => {
   const ve = (periodo, id, ...de) => { const x = numeroDe(temasDe(periodo, ...de), id); return [x.grande, x.columnas.grande, x.columnas.de, derecha(x)]; };
   const meses = [['1 mes', '34 %', '▲', 'ambar'], ['1 semana', '31 %', '▲', 'gris']]; // 70 445 de 207 064, y antes 35 607; 21 590 de 70 445
