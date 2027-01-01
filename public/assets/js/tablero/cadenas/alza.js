@@ -36,12 +36,17 @@ function caso(titulo, x, abre, k) {
 const veces = (v) => v.toLocaleString('es', { maximumFractionDigits: 1 });
 /** Desde cuántas veces lo usual se dice que es mucho mayor que las que se contaron, que empiezan en una y media. */
 const MUCHO = 2.5;
-/** Hasta qué parte de las que se contaron es «casi ninguna». Vale también con cero: un alza sigue un día o dos después de avisar, y «ninguna» no se sostenía. */
+/** Hasta qué parte de las que se contaron es «casi ninguna». */
 const CASI = 0.05;
+/** Las tres frases que firmó Validación. Sin la cuenta (un documento de antes) no se compara. */
+function lasOtras({ asi, casos, mitad }) {
+  if (asi === 0) return ': ninguna de las otras llegó a tanto';
+  if (asi <= CASI * casos) return ': casi ninguna de las otras llegó a tanto';
+  return mitad ? `: la mitad de las otras no pasó de ${veces(mitad)} veces lo usual` : '';
+}
 /** De qué tamaño es al lado de las otras: con «un alza así» se creía que todas habían sido como esta. */
 export function mayor({ salto, cuenta }, nombre) {
-  const otras = cuenta.asi <= CASI * cuenta.casos ? ': casi ninguna de las otras llegó a tanto' : cuenta.mitad ? `: la mitad de las otras no pasó de ${veces(cuenta.mitad)} veces lo usual` : '';
-  return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor${otras}.` : '';
+  return salto.veces >= MUCHO ? `El alza ${deSu(nombre)} es mucho mayor${lasOtras(cuenta)}.` : '';
 }
 export const titulo = (x, nombre) => `${conMayuscula(conArticulo(nombre))} subió de golpe al por mayor el ${fechaCorta(x.salto.fecha)}, a ${veces(x.salto.veces)} veces lo usual.`;
 /** ``abre``: cuánto van abiertos los hilos; null mientras se cuentan los días de antes, cuando el precio no había subido: su sitio queda, y nada salta. */

@@ -7,7 +7,7 @@ const [{ dibuja, hilos, mayor, reparte, tabla, titulo, vigente }, { pagina, QUIE
 
 const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
 const ALZA = { id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio-limon', frase: FRASE, salto: { fecha: '2026-12-30', veces: 3.7 }, ahora: { fecha: '2026-12-31', veces: 3.7 }, desde: '2026-12-31', hasta: '2027-01-07',
-  despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 1 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2027-01-01', mitad: 1.6, asi: 0 } };
+  despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 1 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2027-01-01', mitad: 1.7, asi: 2 } };
 const sinMarcas = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/[\s ]+/g, ' ').trim();
 
 test('vale hasta su último día, y solo para el alimento que subió', () => {
@@ -45,9 +45,9 @@ test('dice qué alimento subió y cuándo, y que lo que sigue es de otras verdur
 
 test('un alza mucho mayor que las que se contaron lo dice, y contra qué', () => {
   const con = (veces, mas = {}) => mayor({ ...ALZA, salto: { ...ALZA.salto, veces }, cuenta: { ...ALZA.cuenta, ...mas } }, 'Limón');
-  assert.deepEqual([con(2.5, { asi: 9 }), con(2.4, { asi: 12 })], ['El alza del limón es mucho mayor: la mitad de las otras no pasó de 1,6 veces lo usual.', '']);
+  assert.deepEqual([con(2.5, { asi: 9 }), con(2.4, { asi: 12 })], ['El alza del limón es mucho mayor: la mitad de las otras no pasó de 1,7 veces lo usual.', '']);
   const casi = 'El alza del limón es mucho mayor: casi ninguna de las otras llegó a tanto.';
-  assert.deepEqual([0, 2, 7].map((asi) => con(3.7, { asi })), [casi, casi, casi]); // de 142, hasta 7; con 8 ya no es «casi ninguna»
+  assert.deepEqual([0, 1, 7].map((asi) => con(3.7, { asi })), [casi.replace('casi ', ''), casi, casi]); // de 142, hasta 7; con 8 ya no es «casi ninguna»
   assert.match(con(3.7, { asi: 8 }), /la mitad de las otras/);
   assert.equal(con(3.7, { mitad: undefined, asi: undefined }), 'El alza del limón es mucho mayor.'); // un documento de antes
   assert.ok(sinMarcas(dibuja(ALZA, 'Limón')).endsWith('El alza del limón es mucho mayor: casi ninguna de las otras llegó a tanto.'));

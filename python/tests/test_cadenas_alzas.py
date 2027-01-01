@@ -115,6 +115,14 @@ def test_solo_sale_el_que_salto_y_no_se_usa_un_precio_de_despues_del_corte(tmp_p
     assert armado == [[], ["alza-tomate"]] and a.hasta_cuando(tmp_path, LUNES + 20 * DIA) == str(LUNES + 20 * DIA)
 
 
+def test_el_tamano_es_el_del_mas_alto_de_los_dos_primeros_dias():
+    """La primera sube a 1,6 veces y al día siguiente a 8; la de hoy llegó a 3,7 el primero. Una fue más grande que la de hoy: no se puede decir que ninguna."""
+    otra, hoy = _precios((20, 2.0), (1, 3.2), (1, 16.0), (20, 3.0)), _precios((20, 2.0), (1, 7.4), (1, 4.0))
+    otras = a.cuenta({"otra": otra, "chica": _precios((20, 2.0), (2, 3.2), (20, 3.0))}, LUNES, LUNES + 100 * DIA, LUNES)["veces"]
+    sale = a.aviso("papa", hoy, {**CUENTA, "veces": otras}, LUNES + 22 * DIA)
+    assert otras == [1.6, 8.0] and sale["salto"]["veces"] == 3.7 and sale["cuenta"]["asi"] == 1 and sale["cuenta"]["mitad"] == 4.8
+
+
 def test_dos_alzas_de_las_mismas_cuatro_semanas_cuentan_una_vez():
     """Dos verduras saltan con diez días de diferencia: una semana después, una bajó 40 % y la otra subió 20 %. Meses más tarde salta una tercera, y baja. De cada 10: (5 + 10) / 2 = 7,5."""
     lejos = LUNES + 7 * 28 * DIA
