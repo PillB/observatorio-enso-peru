@@ -102,7 +102,7 @@ def pide(monkeypatch):
 
     def _pide(s: Servidor, marca: dict | None = None, quieta: bool = False, **mas):
         pausas: list[float] = []
-        con = httpx.Client(headers={"User-Agent": red.NOMBRE}, timeout=5)
+        con = httpx.Client(headers={"User-Agent": red.UA}, timeout=5)
         lectura = red.descarga(marca, quieta, con=con, archivo=s.base + LISTA, pagina=s.base + PAGINA, espera=pausas.append, **mas)
         return lectura, pausas
     return _pide
@@ -174,7 +174,7 @@ def test_una_negativa_se_respeta_y_no_se_insiste(estado, motivo, pedidos, pide):
         with pytest.raises(red.NoLlego) as e:
             pide(s)
         assert len(s.pedidos) == pedidos
-        assert {c["User-Agent"] for *_, c in s.pedidos} == {red.NOMBRE}
+        assert {c["User-Agent"] for *_, c in s.pedidos} == {red.UA}
     assert e.value.motivo == motivo and f"HTTP {estado}" in str(e.value) and "203.0" not in str(e.value)
 
 
@@ -189,7 +189,7 @@ def test_el_pedido_no_dice_quien_lo_hace(monkeypatch):
     monkeypatch.setattr(red, "only_public", lambda c: c)  # el servidor de la prueba está en este equipo
     with Servidor() as s, red.cliente() as c, c.stream("GET", s.base + LISTA):
         _, _, cabeceras = s.pedidos[0]
-    assert cabeceras["User-Agent"] == red.NOMBRE == "proyecto-datos-abiertos/1.0 (programa automatico)"
+    assert cabeceras["User-Agent"] == red.UA == "proyecto-datos-abiertos/1.0 (programa automatico)"
     assert set(cabeceras) == {"Host", "Accept", "Accept-Encoding", "Connection", "User-Agent"}
 
 

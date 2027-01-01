@@ -17,6 +17,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 
 from ..fetch import ssl_context
+from ..nombre import UA
 from ..red_publica import only_public
 from .glp_cuenta import Lector, lee
 
@@ -24,8 +25,6 @@ CARPETA = "https://www.osinergmin.gob.pe/seccion/centro_documental/hidrocarburos
 ARCHIVO = CARPETA + "GLP-Registro-precios-PIC-PE-V.csv"
 #: La página donde OSINERGMIN enlaza la lista. Solo se abre si la dirección de siempre ya no existe.
 PAGINA = "https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop"
-#: Un nombre genérico, sin correo ni repositorio: lo pidió el propietario.
-NOMBRE = "proyecto-datos-abiertos/1.0 (programa automatico)"
 PRIMERO = 1 << 16
 #: Unos 58 días de 3,4 MB. Hacen falta 43: los 28 de atrás, los 14 que se muestran y uno más, porque el primero llega a medias.
 FINAL, DIAS_FINAL = 200_000_000, 43
@@ -143,7 +142,7 @@ def _enlace(p: _Pedidor, pagina: str, menos: str) -> str | None:
 
 
 def cliente() -> httpx.Client:
-    return only_public(httpx.Client(headers={"User-Agent": NOMBRE}, timeout=httpx.Timeout(60, connect=30), verify=ssl_context(),
+    return only_public(httpx.Client(headers={"User-Agent": UA}, timeout=httpx.Timeout(60, connect=30), verify=ssl_context(),
                                     follow_redirects=False))
 
 

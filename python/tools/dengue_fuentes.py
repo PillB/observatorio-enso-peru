@@ -33,6 +33,7 @@ from zipfile import ZipFile
 import httpx
 
 from enso.fetch import Fetcher, FetchError
+from enso.nombre import UA
 from enso.tablero import den_archivo, ext_cdc
 from enso.tablero.den_modelo import al_codigo_de_la_serie, distritos
 from enso.tablero.ext_base import LIMA, FuenteCaida
@@ -321,7 +322,7 @@ def resume(tablas: dict[str, dict[str, dict[str, int]]]) -> dict[str, dict]:
 
 
 def censo(carpeta: Path) -> None:
-    with httpx.Client(timeout=90, follow_redirects=True) as cliente:
+    with httpx.Client(timeout=90, follow_redirects=True, headers={"User-Agent": UA}) as cliente:
         tablas = {k: lee_tabla(pide_tabla(cliente, v)) for k, v in CONSULTAS.items()}
     d = resume(tablas)
     (carpeta / "censo.json").write_text(json.dumps(d, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
