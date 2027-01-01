@@ -26,6 +26,6 @@ const fila = (x) => html`<li><b>${mayuscula(conArticulo(x.nombre))}</b>${barra(x
 /** Ninguna fila dice que algo va a subir: dice cuántas posibilidades tiene, y cuántas tendría cualquier semana. */
 export function losQueSuben(x) {
   if (!x) return '';
-  if (!x.l.length) return html`<p class="tod-suben" data-desde="1">Esta semana ningún alimento tiene más probabilidad de subir que lo usual.</p>`;
+  if (!x.l.length) return html`<p class="tod-suben" data-desde="1">Esta semana ninguno se aparta mucho de lo usual.</p>`; // alguno puede estar de 1 a 9 puntos arriba: «ninguno tiene más» no era cierto
   return html`<div class="tod-suben"><p data-desde="1">Probabilidad de costar en el puesto ${x.mas}\u00a0% más que en la última visita, en la semana ${x.semana}:</p><ul>${x.l.map(fila)}</ul></div>`;
 }

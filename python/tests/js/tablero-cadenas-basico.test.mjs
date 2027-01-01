@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ alturas, mirado, prepara }, { calla, callaCorto, QUE_ES, segunda, titular, yaPaso }, { filas, mapa, tabla, traza, tubo }, { pagina }, { conDocumento }] = await Promise.all(['basico-modelo', 'basico-dice', 'basico-vistas', 'basico', 'pantalla'].map(de));
+const [{ alturas, mirado, prepara }, { calla, callaCorto, enSoles, QUE_ES, segunda, titular, yaPaso }, { filas, mapa, tabla, traza, tubo }, { pagina }, { conDocumento }] = await Promise.all(['basico-modelo', 'basico-dice', 'basico-vistas', 'basico', 'pantalla'].map(de));
 
 // --- El ejemplo ---------------------------------------------------------------------------------------------------------------
 
@@ -110,6 +110,22 @@ test('lo que ya pasó va siempre con las fechas de sus cuatro semanas', () => {
   const sinPapa = prepara({ basicos: [PIURA, { ...LIMA, yaCambio: undefined }] }), dice = (l, id) => sinMarcas(ver(l, id)), SIN = 'No se sabe cuánto cambió ya: en esas ocho semanas no hay precio de algo que pesa mucho en lo básico.';
   assert.equal(yaPaso(sinPapa.l[1]), SIN);
   assert.deepEqual([dice([PIURA, { ...LIMA, yaCambio: undefined }], '15').includes(SIN), dice(TODOS, '15').includes('No se sabe'), dice(sinYa(TODOS), '15').includes('No se sabe')], [true, false, false]); // si nadie trae lo que pasó, la columna no está
+});
+
+test('en soles: de cada 100 que costaba, cuántos ya son y entre cuáles quedaría, con las fechas de las tres partes y redondeando el producto', () => {
+  const dice = (x) => sinMarcas(enSoles(x)), uno = (x, mas) => prepara({ basicos: [{ ...x, ...mas }] }).l[0];
+  assert.equal(dice(hoja('Lima')), 'De cada S/ 100 que costaba del 9 nov al 6 dic, S/ 106 del 7 dic al 3 ene, y entre S/ 95 y S/ 117 del 4 al 31 ene.');
+  assert.match(dice(uno(LIMA, { yaCambio: ya(5.6), cambio: cambio(-9, -5.6, 5.4, 8) })), /S\/ 106 .* entre S\/ 100 y S\/ 111 /); // 105,6 por 0,944 y por 1,054: 99,7 y 111,3
+  assert.match(dice(uno(LIMA, { yaCambio: ya(13.6), cambio: cambio(-9, -8.5, 8.5, 9) })), /S\/ 114 .* entre S\/ 104 y S\/ 123 /); // con 14, −9 y +9 ya redondeados saldrían 104 y 124
+  assert.match(dice(hoja('Callao')), /S\/ 102 .* entre S\/ 103 y S\/ 113 /); // todo sobre cero: el rango de 9 de cada 10, de 1 a 11
+  assert.equal(dice(hoja('Piura')), 'De cada S/ 100 que costaba del 9 nov al 6 dic, S/ 120 del 7 dic al 3 ene.'); // no se publica su rango
+  assert.equal(enSoles(hoja('Huánuco')), '');
+});
+
+test('con la cuenta en soles a la vista, los porcentajes quedan para el detalle; sin ella, son lo primero', () => {
+  const p = (l, id) => [...ver(l, id).match(/class="bas-suyo"[\s\S]*?<div class="bas-todos"/)[0].matchAll(/<p[^>]*data-desde="(\d)">([\s\S]*?)<\/p>/g)].map(([, n, x]) => [n, sinMarcas(x).split(' ').slice(0, 3).join(' ')]).filter(([, x]) => x);
+  assert.deepEqual([p(TODOS, '15'), p(TODOS, '20')], [[['1', 'De cada S/'], ['4', 'En Lima, comer'], ['4', 'En Lima, comer']], [['1', 'De cada S/'], ['4', 'En Piura, comer'], ['1', 'Sus precios cambian']]]);
+  assert.deepEqual([p([PIURA, { ...LIMA, yaCambio: undefined }], '15'), p(TODOS, '10')], [[['1', 'No se sabe'], ['1', 'En Lima, comer']], [['1', 'Su último precio']]]);
 });
 
 test('el que calla dice por qué si es cosa de sus precios; lo demás no sale en la pantalla', () => {

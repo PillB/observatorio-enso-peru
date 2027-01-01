@@ -62,6 +62,8 @@ Lo que la pantalla no dice y hay que saber:
 Sale de `pronosticos[].alza` (K23) y va al final, con el día en «hoy». Nombra solo a los que pasan lo usual por 10 puntos, y siempre con lo usual al lado: la rayita de cada barra. Es la probabilidad de que la semana entera cueste 5 % más en el
 puesto, no cuánto subiría. Más de 40 de 100 se dice «unas 40»: arriba de ahí, en su examen dijo 46 y pasó 31. Si ninguno trae `alza`, no se dice nada: no es que ninguno vaya a subir, es que esa semana no se sabe.
 
+Si la traen y ninguno destaca: «Esta semana ninguno se aparta mucho de lo usual». No dice «ninguno tiene más probabilidad», porque alguno puede estar de 1 a 9 puntos arriba.
+
 ## «¿De dónde dejó de llegar?»
 
 * **No dice por qué llegó menos.** Es una resta entre lo que mandó cada lugar y lo que suele mandar en esa época. Tampoco dice cuánto del precio se debe a lo que
@@ -137,7 +139,8 @@ rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de
 
 ### Detrás de otros cierres por protesta
 
-Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. Van solo si el reporte del ministerio escribe
+Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. La segunda cuenta las diez ciudades, las que pasaron de 30 % y las que no, y nombra a Juliaca, que dejó de
+informar: con un ejemplo de cada lado, los lectores preguntaban cuántas. «Tres de diez» es lo que pasó esa vez, no una probabilidad, y nadie sabe por qué en unas sí y en otras no. Van solo si el reporte del ministerio escribe
 que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Ese corte dice además «por una protesta»: con las dos frases solas, 4 de 4 no sabían si este lo era. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
 
 ## En lugar de la papa
@@ -165,6 +168,8 @@ Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia e
 * **Las dos columnas van en la misma escala,** para que 1 % mida lo mismo. Lo que pasó va lleno y con su orilla; lo que puede pasar, claro y a los dos lados del cero.
 * **Naranja es «más de lo que suele cambiar ese departamento»,** no «subió»: en Apurímac 2 % es lo de siempre. Lo ordinario va en gris: en celeste se confundía con «más barato». El más oscuro, desde 10 %, el corte de la pantalla Alimentos.
 * **El que calla dice por qué en su renglón:** «cambia demasiado» o «último precio, 18 dic». Con «s/d» en Piura, la que más subió, 4 de 4 lectores creyeron que era un descuido. Si falta lo que ya cambió, se dice al mirarlo. Los otros motivos son del trabajo y no salen (`calla`, en `basico-dice.js`).
+* **En soles, del que se mira:** «De cada S/ 100 que costaba…». Redondea el producto de lo que ya cambió y de cada lado del rango. Con los porcentajes ya redondeados sale S/ 1 distinto en 9 de 15 departamentos, así que
+  quien multiplique a mano los del dibujo puede no llegar a la misma cifra. En su examen, el rango en soles contuvo 79 de cada 100 casos, y 75 donde la comida ya había subido más de lo usual. Las frases con porcentajes quedan en «Con detalle».
 * **«Lo básico» se explica bajo el titular:** nadie sabía qué alimentos son.
 * **No va:** una probabilidad de pasar de 10 %, la cifra del medio, ni «subirá».
 
@@ -363,6 +368,8 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **Lo que costó cada alimento en 1998** va en su propio cuadro, sin las rayas de este año y en gris, el color de lo que ya pasó: debajo de los meses de 2027 se leía como un pronóstico. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
   cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y lo dice. Se redondea de 5
   en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.
+- **Por qué la papa costó el doble si se cosechó más** (`caro.cosecha`) va debajo de su fila, solo con la papa: cuatro lectores lo preguntaron. Es la cosecha del país según el INEI, en miles de toneladas: de enero a abril, 862 en 1997 y 1251
+  en 1998; de julio a setiembre, 274 y 201; en el año, 2397 y 2589. Es un solo año, y otro mercado que el de hoy. K22 vuelve a sacar los dos porcentajes y el mes desde el que ya estaba cara.
 - **Lo que se sembró en otros años** (`siembra`) son tres frases que van siempre juntas, cada una con lo que cambió delante (lluvia, calor, precio). Sus cuatro varas están en la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas. La llena no toca el cero.
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
@@ -377,6 +384,8 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 
 - **Las cajas no se suman.** Lo que pierden la pesca, las fábricas y el campo ya está dentro de lo que pierde la economía.
 - **Los dos años de este El Niño van juntos**, 2026 y 2027: con 2027 solo, 1998 parecía peor. En la pesca, el golpe grande es el de 2026.
+- **Los empleos de la pesca también llevan los dos años** (`esperado.otroAno`): 81 000 en 2026 y 20 000 en 2027, de la misma fuente. No se suman: la fuente no dice que sean personas distintas. Debajo del nombre va quién lo calcula, el gremio de la
+  pesca, y no la unidad, que el nombre ya dice: «−20 000» solo se repitió como un hecho.
 - **Solo tres tubos van a su medida**, los que entran a la economía, y son los de color. Los grises van todos del mismo grueso: uno más grueso se leía como más daño. La raya dice cómo se sabe; «van juntos» no lleva punta,
   porque nadie mostró que uno traiga al otro.
 - **Una cifra de unos meses dice cuáles.** «Más de 10» es de enero y febrero de 2027, no del año. Los casos de dengue de 2023 llegan hasta noviembre.
@@ -388,6 +397,7 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
 - **La línea del campo** mide los puntos que le quita a la economía (0,3 en 2026 y 0,4 en 2027, del Banco Central), y su caja, cuánto cambia la producción. Los puntos se leen al tocarla.
 - **La lluvia ya contada** es de un lugar y de un día: la caja dice cuáles.
+- **Lo que mejoraría se dice con su sujeto** («La economía mejoraría…»): sin él, se dudaba si era la economía o El Niño.
 - **En un teléfono** las cajas llevan una palabra y las cifras salen al tocarlas.
 - **Con «Esencial»** quedan el titular, el dibujo, las cifras, con qué se une cada caja y cuándo mejoraría. Las frases que explican vienen desde «Breve», aquí y en «Siembras y cosechas».
 
@@ -395,3 +405,15 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 
 Sale de `adaptacion` (K27) y no aparece sin firma. Lo que se sembró (lo de ahora que no es «lo dice») va antes y en su propio cuadro, «¿Cuánto se sembró?»: debajo de «¿Cómo se adapta?», dos lectores entendieron que se sembró menos por El Niño, y nadie lo mostró. Solo esas cifras, que son oficiales, van en negrita. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no, pero si solo queda eso el cuadro se va. Al tocar una caja de la cadena se marca lo
 que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve con las dos columnas. Qué no dicen esas cifras está en [`contrato.md`](contrato.md).
+
+### Cuánto tarda en volver
+
+Sale de `vuelta` (K28) y no aparece sin firma. Todo lo que dice ya pasó: **no es un pronóstico de este El Niño**, y por eso el eje cuenta años desde el golpe y no lleva fechas.
+
+- **El titular dice lo más rápido y lo que más tardó.** Con lo primero solo se leía «en un año todo vuelve». Debajo va lo que seguía mal y lo que no vuelve.
+- **La pesca de anchoveta va dos veces, seguidas, cada una con sus años:** en 2023 volvió en uno y de 2014 a 2017, en cuatro. Una sola engaña para un lado o para el otro. Los cuatro años cuentan desde que bajó, con El Niño todavía ahí.
+- **Cómo termina cada vara es lo que se sabe:** la marca verde es que volvió; la que se deshace, que seguía así la última vez que alguien miró, y no que siga; la flecha, que no vuelve.
+- **No todas se cuentan desde lo mismo:** las más, desde el año del golpe; los precios, desde que El Niño empieza. Lo lleva escrito cada vara. Comparar dos con distinto comienzo es solo aproximado.
+- **Un año es lo más corto que se puede ver,** porque casi todas las cifras son de un año entero. «Volvió en un año» pudo ser en menos.
+- **El crecimiento del país no está:** lo que tarda no lo separó nadie de lo demás que pasó esos años.
+- **«Ver año por año»** destapa las varas de izquierda a derecha en menos de cinco segundos. No está si la persona pidió menos movimiento.

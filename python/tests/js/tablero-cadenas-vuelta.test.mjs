@@ -26,6 +26,12 @@ test('cada vara mide sus meses con la misma regla, dice desde cuándo se cuentan
   assert.deepEqual([12, 24, 30, 72].map(cuanto), ['un año', 'dos años', '30 meses', '72 meses']);
 });
 
+test('lo que volvió dos veces, una pronto y otra tarde, va seguido, cada vez con su año; lo demás queda en su orden', () => {
+  const l = [renglon('x', 'La pesca', 'volvio', 12, { evento: '2023' }), renglon('y', 'La fruta', 'volvio', 12), renglon('z', 'La miel', 'volvio', 12), renglon('w', 'La pesca', 'volvio', 48, { evento: '2014 a 2017' }), renglon('v', 'La pesca', 'sigue', 12), renglon('u', 'La sal', 'sigue', 12), renglon('t', 'La cal', 'no-vuelve')];
+  assert.equal(hace(l).l.map((r) => r.id).join(''), 'yzxwuvt'); assert.deepEqual(varas(ver({ l })).slice(2, 4).map(([que, ancho]) => [que, ancho]), [['La pesca', 20], ['La pesca', 80]]);
+  assert.match(ver({ l }), /La pesca<\/h4><small>2023<[\s\S]*La pesca<\/h4><small>2014 a 2017</);
+});
+
 test('en un teléfono, y para quien escucha, lo que dice la vara va en palabras', () => {
   const dicho = (h, clase) => [...h.matchAll(new RegExp(`<span class="${clase}">([^<]*)<`, 'g'))].map(([, t]) => t).filter((t) => /\.$/.test(t)), TODO = ['Volvió en un año, desde el golpe.', 'Volvió en 30 meses, desde el golpe.', 'A los dos años seguía así, desde que El Niño empieza.', 'A los tres años seguía así, desde el golpe.', 'No vuelve.'];
   assert.deepEqual([dicho(ver(), 'visually-hidden'), dicho(ver({ ancha: false }), 'vue-cuanto'), varas(ver({ ancha: false })).flatMap(([, , , t]) => t)], [TODO, TODO, []]);

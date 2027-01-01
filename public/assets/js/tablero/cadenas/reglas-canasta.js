@@ -14,10 +14,11 @@ const gana = (a) => a.mejora >= MEJORA && a.li95 > 0;
 const paso = ({ acierto: a, clase }) => a?.origenes >= ORIGENES && num(a.cobertura80) && dentro(a.cobertura80, SOLO) && (clase === 'simple' || (clase === 'modelo' && gana(a)));
 /** De cuánto a cuánto, sin decimales: el rango de 8 de cada 10. Si queda todo de un lado del cero va el de 9 de cada 10, porque esas veces el primero contuvo 70 de cada 100 alzas y
  *  54 bajas. */
-export function rango(cambio) {
-  const [de, a, menos, mas] = ['p10', 'p90', 'p05', 'p95'].map((k) => Math.round(cambio[k]));
-  return de >= 0 || a <= 0 ? [menos, mas] : [de, a];
+export function exacto(cambio) {
+  const [de, a] = [cambio.p10, cambio.p90].map(Math.round);
+  return de >= 0 || a <= 0 ? [cambio.p05, cambio.p95] : [cambio.p10, cambio.p90];
 }
+export const rango = (cambio) => exacto(cambio).map(Math.round);
 /** Un rango más ancho que los que se pudieron probar, o todo de baja, no se publica: no se sabe si se cumple. */
 const seFirmo = ({ cambio, acierto }) => cambio.p90 - cambio.p10 <= acierto.anchoMayor && rango(cambio)[1] > 0;
 /** Lo que ya cambió, si viene: una cuenta de las cuatro semanas que terminan el día antes de que empiece el pronóstico. El que calla porque le faltan precios no la trae. */

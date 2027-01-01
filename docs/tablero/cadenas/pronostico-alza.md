@@ -14,7 +14,7 @@ No hay un modelo nuevo. Sale de los rangos de `junta+corrige`, los mismos que ya
 * **Lo usual** es la parte de los lunes anteriores, desde julio de 2021, en que ese alimento subió 5 % o más. Cuentan solo los que ese lunes ya se sabían: la semana recién terminada viene a medias y entra al lunes siguiente.
 * **Se nombra** al que tiene 10 puntos más que lo usual. Los demás no salen.
 * **No se nombra** al que está frenado (se movió en el último mes más de 1,6 veces la mitad de su rango): ese día no lleva pronóstico, y tampoco esto.
-* Si no hay ninguno: «Esta semana ningún alimento tiene más probabilidad de subir que lo usual».
+* Si no hay ninguno: «Esta semana ninguno se aparta mucho de lo usual».
 
 La frase: **«El limón tiene 40 de 100 probabilidades de costar 5 % más que el miércoles, en la semana del 4 al 10 de enero. En una semana cualquiera, 17»**. Son cifras de ejemplo.
 

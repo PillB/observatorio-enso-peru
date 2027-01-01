@@ -583,6 +583,10 @@
      "esperado": {
       "valor": -20000,
       "cuando": "2027",
+      "otroAno": {
+       "valor": -81000,
+       "cuando": "2026"
+      },
       "quien": "Sociedad Nacional de Pesquería (SNP) y Apoyo Consultoría, en SeafoodSource",
       "fecha": "2026-11-16",
       "url": "https://www.seafoodsource.com/news/peruvian-fishing-sector-faces-usd-3-billion-in-export-losses-due-to-el-ni-o-disrupted-anchovy-season",

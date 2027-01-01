@@ -308,7 +308,7 @@ La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a �
 
 > «Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás.» (`no-se-ve`)
 >
-> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió en Puerto Maldonado 35 % más que en ocho ciudades del norte y el centro. En Cusco, también bloqueado, subió casi lo mismo que en ellas.» (`cuenta`: un caso, no un promedio)
+> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió más de 30 % por encima de lo que subió en el norte y el centro en tres de diez ciudades: Puerto Maldonado, Puno y Abancay. En las otras siete, entre ellas Cusco y Arequipa, la diferencia fue de −6 a +8 %. Juliaca dejó de informar.» (`cuenta`: un caso, no un promedio)
 
 La primera versión de esta sección decía solo «si sube, es menos de 2 %». Quien la leyera así habría creído que los cortes no importan. Lo vio Validación.
 

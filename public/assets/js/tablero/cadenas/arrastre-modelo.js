@@ -14,10 +14,12 @@ const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [],
 const comparable = (c) => (c.ultimo?.unidad === c.unidad ? [c.ultimo] : []);
 /** Cómo se llama cada una en la cuenta de la economía. Solo valen al lado de su caja si van en la misma unidad. */
 const EN_LA_CUENTA = { pbi: 'total', pesca: 'pesca', industria: 'fabricas' };
-/** El otro año del mismo El Niño, si la cuenta de la economía lo trae: son dos años de un solo golpe, y con uno parecería que la otra vez fue peor. */
+/** El otro año del mismo El Niño, si lo trae su propia fuente o la cuenta de la economía: son dos años de un solo golpe, y con uno parecería más chico, o que la otra vez fue peor. */
 function conSuOtroAno(l) {
   const pbi = l.find((c) => c.id === 'pbi'), p = pbi?.esperado && pbi.partes?.findLast((x) => x.esperado && x.ano < Number(pbi.esperado.cuando));
-  return l.map((c) => (p && c.esperado && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { ...c, otroAno: { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano), quien: pbi.esperado.quien } } : c));
+  const deLaCuenta = (c) => (p && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano), quien: pbi.esperado.quien } : null);
+  const suyo = ({ esperado: x }) => (x.otroAno ? { ...x.otroAno, quien: x.quien } : null);
+  return l.map((c) => { const otroAno = c.esperado && (suyo(c) ?? deLaCuenta(c)); return otroAno ? { ...c, otroAno } : c; });
 }
 /** Las cifras que caben en una caja, dos o tres: los dos años de este El Niño, o el que haya, la última contada y la de la otra vez. */
 export const susCifras = (c) => [...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, c.otroAno ? 3 : 2);

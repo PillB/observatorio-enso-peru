@@ -2,7 +2,7 @@
 // Un tubo no dice cuánto pasa, salvo los que entran a la economía: esos van a la medida de los puntos que le quitan, y con color.
 import { html } from '../../lib/dom.js';
 import { esPaso, sitios, suHistoria, suRango, susCifras } from './arrastre-modelo.js';
-import { enCorto, entera, fue, loQueNoSeLee, seEspera, suAno, unidadCorta } from './arrastre-dice.js';
+import { bajoElNombre, enCorto, entera, fue, loQueNoSeLee, seEspera, suAno } from './arrastre-dice.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
 /** Lo que mide cada cosa, en letras. ``caja``: a lo ancho de su columna; ``fondo``: hacia donde avanza la cadena. */
@@ -66,11 +66,11 @@ const suEstado = (c) => [c.esperado ? '' : 'arr-de-otros-anos', c.afuera ? 'arr-
 /** Lo que lleva escrito una caja en una pantalla ancha: su frase y lo último contado, o sus cifras con su unidad. Con tres renglones, la unidad va al lado del nombre. */
 function loEscrito(c) {
   if (c.soloFrase) return html`<small class="arr-frase">${entera(c.dice)}</small>${c.ultimo ? html`<span class="arr-cifras"><span><i>${suAno(c.ultimo)}</i> ${fue(c.ultimo)}</span></span>` : ''}`;
-  return susCifras(c).length ? html`${c.otroAno ? '' : html`<small>${unidadCorta(c)}</small>`}${cifras(c)}` : '';
+  return susCifras(c).length ? html`${c.otroAno ? '' : bajoElNombre(c)}${cifras(c)}` : '';
 }
 export function caja(c, { ancha, puesta, va }) {
   const lejos = va && !va.cajas.has(c.id);
-  return html`<button type="button" class="arr-caja ${COLOR[c.id] ? `arr-de-${COLOR[c.id]}` : ''} ${lejos ? 'arr-lejos' : ''} ${suEstado(c)}" data-caja="${c.id}" aria-pressed="${String(puesta === c.id)}"><strong>${enCorto(c, !ancha)}${ancha && c.otroAno ? html` <small>${unidadCorta(c)}</small>` : ''}</strong>${ancha ? loEscrito(c) : ''}<span class="visually-hidden">${loQueNoSeLee(c, ancha)}</span></button>`;
+  return html`<button type="button" class="arr-caja ${COLOR[c.id] ? `arr-de-${COLOR[c.id]}` : ''} ${lejos ? 'arr-lejos' : ''} ${suEstado(c)}" data-caja="${c.id}" aria-pressed="${String(puesta === c.id)}"><strong>${enCorto(c, !ancha)}${ancha && c.otroAno ? html` ${bajoElNombre(c)}` : ''}</strong>${ancha ? loEscrito(c) : ''}<span class="visually-hidden">${loQueNoSeLee(c, ancha)}</span></button>`;
 }
 export const columnas = (m, mide, puesta, va) => m.columnas.map(({ l }) => html`<div class="arr-columna${sonPocas(l) ? ' arr-holgada' : ''}">${l.map((id) => (m.cajas.has(id) ? caja(m.cajas.get(id), { ...mide, puesta, va }) : html`<span class="arr-paso"></span>`))}</div>`);
 

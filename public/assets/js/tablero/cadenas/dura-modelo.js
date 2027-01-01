@@ -49,6 +49,8 @@ export function loQueCosto({ caro }, f) {
   const l = caro.alimentos?.[f.alimento];
   return { suyo: Boolean(l), meses: l ?? caro.meses };
 }
+/** Cuánto se cosechó ese año, si el alimento que se mira es el de la cuenta: responde por qué costó tanto. */
+export const suCosecha = ({ caro }, f) => (caro?.cosecha && caro.cosecha.alimento === f?.alimento ? caro.cosecha : null);
 /** Los meses seguidos que cumplen algo: desde cuál y hasta cuál, sin contar el último. */
 export function seguidos(l, si) {
   const r = [];

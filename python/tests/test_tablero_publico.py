@@ -708,6 +708,44 @@ def test_del_mar_a_la_gente_no_encima_sus_cajas(abre, ancho, alto, letra, queda)
     assert page.locator(".arr-tubos").is_visible() != lista
 
 
+def lo_que_volvio():
+    """Cuánto tardó en volver, inventado: lo que volvió pronto y tarde, lo que seguía mal y lo que no vuelve."""
+    fuente = {"quien": "Un servicio de ejemplo, en Un diario", "fecha": "2026-07-05", "url": "https://example.org/vuelve", "cita": "x"}
+    uno = {"desde": "golpe", "lugar": "Perú", "fuentes": [fuente], "dice": "Bajó de 20 975 a 11 927 toneladas, y al año siguiente fueron 31 890."}
+    return {"id": "otros", "firma": "x", "vence": {"fecha": "2099-12-31", "que": "x"}, "renglones": [
+        {**uno, "id": "a", "que": "La pesca de algo para harina", "estado": "volvio", "meses": 12, "evento": "2023"}, {**uno, "id": "b", "que": "La pesca de algo para harina", "estado": "volvio", "meses": 48, "evento": "2014 a 2017"},
+        {**uno, "id": "c", "que": "El ingreso de los hogares pobres que se inundaron", "estado": "sigue", "meses": 36, "evento": "2017", "lugar": "Norte del Perú"},
+        {"id": "d", "que": "El espacio del reservorio", "estado": "no-vuelve", "evento": "1983 y 1998", "lugar": "Piura", "fuentes": [fuente], "dice": "El barro ya le quitó cerca de 60 %."}]}
+
+
+def rama_con_vuelta(route):
+    route.fulfill(json={**con_nino(), "arrastre": [la_cadena()], "vuelta": [lo_que_volvio()]})
+
+
+SIN_REGLAS += [rama_con_vuelta]
+
+
+@pytest.mark.browser
+def test_cuanto_tarda_en_volver_cumple_la_vara_y_lleva_las_dos_pescas_seguidas_con_sus_anos(abre):
+    """Con una sola de las dos, se leería que siempre vuelve en un año, o que siempre tarda cuatro."""
+    assert revisa(abre, "cadenas/nino/vuelta", ids=None, rama=rama_con_vuelta) == []
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_vuelta)
+    page.get_by_role("button", name="Cuánto tarda en volver", exact=True).click()
+    assert page.evaluate("location.hash") == "#/publico/cadenas/nino/vuelta"
+    assert page.locator(".cad-respuesta").inner_text() == "Después de otros El Niño, lo que más rápido volvió tardó un año. La pesca de algo llegó a tardar cuatro."
+    assert [x.split("\n")[:2] for x in page.locator(".vue-que").all_inner_texts()[:2]] == [["La pesca de algo para harina", "2023"], ["La pesca de algo para harina", "2014 a 2017"]]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "100%"), (1366, 768, "200%"), (390, 844, "100%"), (320, 700, "200%")])
+def test_cuanto_tarda_en_volver_no_se_sale_ni_corta_lo_que_dice_cada_vara(abre, ancho, alto, letra):
+    page, _, _ = abre("#/publico/cadenas/nino/vuelta", ids=None, rama=rama_con_vuelta, ancho=ancho, alto=alto)
+    page.evaluate("(x) => { document.documentElement.style.setProperty('font-size', x, 'important'); dispatchEvent(new Event('resize')); }", letra)
+    page.locator(f".vue-panel{'.vue-echada' if (ancho, letra) == (1366, '100%') else ':not(.vue-echada)'}").wait_for()
+    salen = """() => [...document.querySelectorAll('.vue-vara')].filter((s) => [...s.querySelectorAll('text')].some((t) => t.getBoundingClientRect().right > s.getBoundingClientRect().right + 1)).length"""
+    assert [page.evaluate(salen), page.evaluate("Math.max(0, document.documentElement.scrollWidth - innerWidth)")] == [0, 0]
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("rama", [rama_rota_al_leerla, rama_rota_al_dibujarla], ids=["al leerla", "al dibujarla"])
 def test_una_parte_que_no_se_sabe_dibujar_se_va_sola_y_las_demas_vistas_se_abren(abre, rama):

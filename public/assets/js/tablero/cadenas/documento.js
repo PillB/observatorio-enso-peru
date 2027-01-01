@@ -46,7 +46,7 @@ const SE_LEE = {
   caras: (x) => Object.values(x.frases ?? {}),
   menosLlega: (x) => [x.frase, x.vuelve?.frase],
   bloqueos: (b) => [b.dias?.frase, b.semanas?.frase],
-  duracion: (x) => (x.caminos ?? []).flatMap(({ caro: c }) => [c?.que, c?.usual, c?.fuente?.institucion, ...(c?.frases ?? [])]),
+  duracion: (x) => (x.caminos ?? []).flatMap(({ caro: c }) => [c?.que, c?.usual, c?.fuente?.institucion, c?.cosecha?.dice, ...(c?.frases ?? [])]),
   calendario: (x) => [x.riesgo, x.piso, x.lima?.tope?.frase],
   siembra: (s) => [s.titulo, s.lluvia?.frase, s.calor?.frase, s.precio?.frase],
   adaptacion: (x) => x.hechos.flatMap((h) => [h.dice, ...h.cifras.map((c) => c.unidad)]),

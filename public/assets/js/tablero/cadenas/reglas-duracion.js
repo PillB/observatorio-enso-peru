@@ -32,7 +32,12 @@ const deDoce = (l) => doce(l) && l.every(num);
 const loQueDice = ({ ano, frases: l }) => l?.length === 2 && l.every((t) => t && !CAUSA.test(t)) && l[0].startsWith(`En ${ano}, `) && !l[1].includes(`${ano}`);
 const conSusMeses = ({ meses, alimentos }) => deDoce(meses) && Object.values(alimentos).every(deDoce);
 const deQuien = (c) => firmado(c) && Boolean(c.usual && c.que && c.fuente?.institucion) && enlaceWeb(c.fuente.url);
-const loCaro = ({ caro: c, id }) => c === undefined || (`${c.ano}` === id && deQuien(c) && conSusMeses(c) && loQueDice(c));
+/** Cuánto se cosechó ese año de lo que más se encareció, en miles de toneladas: la frase cuenta cada tramo del año contra el de antes, y dice desde cuándo ya estaba caro. Con más cosecha en el año y el precio al doble, todos preguntaban por qué. */
+const CARA = 25, NO_LO_EXPLICA = / no lo explica:/u, cambio = ([antes, ese]) => Math.round((ese / antes - 1) * 100), enPct = (v) => `${Math.abs(v)} % ${v > 0 ? 'más' : 'menos'}`;
+const susTramos = ({ dice, miles: { ano = [1, 0], ...tramos } = {} }) => cambio(ano) > 0 && dice.includes('algo más') && Object.entries(tramos).length > 1 && Object.entries(tramos).every(([k, v]) => dice.includes(`de ${k}, ${enPct(cambio(v))}`));
+const desdeCuando = ({ dice }, precios) => new RegExp(`cara desde ${MES[precios.findIndex((v) => v >= CARA)]}\\.$`, 'u').test(dice);
+const suCosecha = ({ cosecha: c, alimentos, ano }) => c === undefined || (firmado(c) && enlaceWeb(c.fuente?.url) && c.dice.startsWith(`En ${ano} `) && !CAUSA.test(c.dice.replace(NO_LO_EXPLICA, '')) && susTramos(c) && desdeCuando(c, alimentos[c.alimento]));
+const loCaro = ({ caro: c, id }) => c === undefined || (`${c.ano}` === id && deQuien(c) && conSusMeses(c) && loQueDice(c) && suCosecha(c));
 /** Los meses cálidos seguidos se cuentan de su primer mes, y cada caso dice el mes en que acaba: una cifra suelta no se puede comprobar. */
 const van = (c, caso) => esMes(caso?.mes) && caso.meses === cuenta(caso.mes) - cuenta(c.desde) + 1;
 /** Van todos los meses que nombra el ENFEN, o ninguno: con uno solo de los dos, la comparación con los más largos sale distinta. */

@@ -1,6 +1,6 @@
 // «Comer lo básico»: cuánto cambió en cada departamento lo que cuesta comer lo básico en las cuatro semanas que terminaron, y entre cuánto y cuánto cambiaría en las que siguen. Lo primero pasó y se
 // contó; lo segundo es el rango firmado (K17). No se suman ni se dice quién pasará de un corte: eso se probó y no se sabe (docs/tablero/cadenas/pronostico-canasta.md).
-import { costaria, rango } from './reglas-canasta.js';
+import { costaria, exacto, rango } from './reglas-canasta.js';
 
 export const LIMA = '15';
 const CALLAO = '07', PASO = 5;
@@ -11,7 +11,7 @@ const contra = ({ pct, usual: [de, a] }) => (pct < de ? 'menos' : pct <= a ? 'ig
 export const deMas = ({ va }) => va === 'mucho' || va === 'algo';
 /** ``motivo`` es de quien hizo la cuenta: a la pantalla pasa solo lo que traduce ``calla``. */
 const uno = ({ departamento: id, nombre, desde, hasta, publicable, cambio, motivo = '', yaCambio: ya }) => ({
-  id, nombre, desde, hasta, motivo, rango: publicable ? rango(cambio) : null, dicho: publicable ? costaria({ nombre, cambio }).replaceAll(' %', '\u00a0%') : '', ya: ya ? { ...ya, va: contra(ya) } : null,
+  id, nombre, desde, hasta, motivo, rango: publicable ? rango(cambio) : null, exacto: publicable ? exacto(cambio) : null, dicho: publicable ? costaria({ nombre, cambio }).replaceAll(' %', '\u00a0%') : '', ya: ya ? { ...ya, va: contra(ya) } : null,
 });
 /** Lo que ya pasó se puede ordenar: está contado. De un rango no se saca un puesto, así que sin eso van por su nombre. */
 const enOrden = (l) => l.toSorted((a, b) => (b.ya?.pct ?? -Infinity) - (a.ya?.pct ?? -Infinity) || a.nombre.localeCompare(b.nombre, 'es'));
@@ -25,8 +25,8 @@ export function prepara({ basicos = [] }) {
   if (!con.length && !van.length) return null;
   return { l, con, van, yaFue: con[0]?.ya ?? null, viene: van[0] ?? null, enYa: tramo(con.flatMap(({ ya }) => [ya.pct, ...ya.usual])), enRango: tramo(van.flatMap((x) => x.rango)), tope: Math.max(...l.map((x) => alturas(x).hasta ?? alturas(x).ahora)) };
 }
-/** Lo que mide el tubo en cada parte: 100 es lo que costaba antes. Las próximas cuatro semanas se cuentan contra las que terminaron. */
-export function alturas({ ya, rango: r }) {
+/** Lo que mide el tubo en cada parte: 100 es lo que costaba antes. Las próximas cuatro semanas se cuentan contra las que terminaron, y sin redondear: con los dos porcentajes ya redondeados, el producto sale distinto en 9 de 15. */
+export function alturas({ ya, exacto: r }) {
   const ahora = 100 + (ya?.pct ?? 0), en = (v) => (ahora * (100 + v)) / 100;
   return { ahora, ...(r ? { de: en(r[0]), hasta: en(r[1]) } : {}) };
 }

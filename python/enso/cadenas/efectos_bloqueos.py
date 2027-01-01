@@ -1,6 +1,6 @@
 """Las dos frases firmadas sobre la comida de la ciudad que queda detrás de un cierre por protesta: el de pocos días y el de semanas. Deja ``partes/bloqueos.json``.
 
-Van siempre juntas. «Con pocos días no se ve» sola haría creer que los cierres no importan; «en Puerto Maldonado subió 35 %» sola, que todos encarecen. La página rechaza una sin la
+Van siempre juntas. «Con pocos días no se ve» sola haría creer que los cierres no importan; «en tres de diez ciudades subió más de 30 %» sola, que todos encarecen. La página rechaza una sin la
 otra (K19). Por qué y con qué pruebas: ``docs/tablero/cadenas/efectos-resultados.md``, «E5, en las ciudades».
 
 Uso, desde ``python/``: ``python -m enso.cadenas.efectos_bloqueos DATOS CORTE-Y-CIUDAD.json SALIDA.json``. El segundo lo deja ``efectos_ciudad``.
@@ -18,11 +18,11 @@ from .efectos_ciudad import BLOQUEO, CIUDADES, EnElCaso, caso_del_sur, junta
 from .efectos_enlaces import PRIMERA, ULTIMA
 from .origenes import nombres
 
-#: Las firmó Validación palabra por palabra. Si al volver a medir cambia el 35, la frase ya no vale: la página la rechaza hasta que se firme otra.
+#: Las firmó Validación palabra por palabra. Si al volver a medir cambia cuántas pasan de 30 % o entre qué cifras quedan las demás, la frase ya no vale: la página la rechaza hasta que se firme otra.
 FIRMA = "Validación, 1 de enero de 2027"
 DIAS = "Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás."
-SEMANAS = ("De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió en Puerto Maldonado 35 % más que en ocho ciudades del norte y el centro. "
-           "En Cusco, también bloqueado, subió casi lo mismo que en ellas.")
+SEMANAS = ("De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió más de 30 % por encima de lo que subió en el norte y el centro en tres de diez ciudades: "
+           "Puerto Maldonado, Puno y Abancay. En las otras siete, entre ellas Cusco y Arequipa, la diferencia fue de −6 a +8 %. Juliaca dejó de informar.")
 FUENTES = [{"institucion": "MIDAGRI, tablero de abastecimiento y precios (SIEA)", "url": "https://siea.midagri.gob.pe/"},
            {"institucion": "MTC, Provías Nacional, registro de emergencias viales", "url": "https://www.gob.pe/pvn"}]
 

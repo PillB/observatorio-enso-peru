@@ -4,10 +4,15 @@ import { lista } from '../publico/alimentos-modelo.js';
 import { susFuentes } from './adapta.js';
 import { entera } from './arrastre-dice.js';
 
+/** Lo que volvió dos veces, una pronto y otra tarde, va seguido: con otra cosa en medio, la primera se leía sola. Solo se mueve entre los que tardaron lo mismo. */
+function juntos(l) {
+  const sitio = (r) => l.findIndex((o) => o.estado === r.estado && o.meses === r.meses), otraVez = (r) => l.some((o) => o.que === r.que && o.meses > r.meses);
+  return l.toSorted((a, b) => sitio(a) - sitio(b) || otraVez(a) - otraVez(b));
+}
 /** ``null``: sin firma o ya vencido. El documento ya lo quita; si la página sigue abierta desde antes, lo quita ella. */
 export function prepara({ vuelta }, hoy) {
   const [d] = vuelta ?? [];
-  return d?.firma && hoy <= d.vence.fecha ? { l: d.renglones } : null;
+  return d?.firma && hoy <= d.vence.fecha ? { l: juntos(d.renglones) } : null;
 }
 
 // --- Lo que se dice -----------------------------------------------------------------------------------------------------------------

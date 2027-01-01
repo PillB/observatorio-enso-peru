@@ -1,9 +1,8 @@
 // «Comer lo básico»: el dibujo. Un renglón por departamento: a la izquierda, cuánto cambió ya, con lo que suele cambiar detrás; a la derecha, entre cuánto y cuánto cambiaría. Las dos columnas van en la
 // misma escala. Del que se mira, su tubo: tan alto como lo que cuesta, y abierto al final hasta donde puede llegar.
 import { html } from '../../lib/dom.js';
-import { callaCorto, corto, deAa, semanas } from './basico-dice.js';
+import { callaCorto, corto, deAa, deAntes, semanas } from './basico-dice.js';
 import { alturas, deMas } from './basico-modelo.js';
-import { sumaDias } from '../tiempo.js';
 import { SD } from './origen-dice.js';
 import { banda } from './viaje-vistas.js';
 
@@ -44,7 +43,6 @@ export function traza(x, { alto, letra }, tope) {
     ...(de === undefined ? {} : { seguro: banda(sigue(de), piso(fue[1], viene[1])), seguroDemas: de > 100 ? banda(sigue(de), [[fue[1], y(100)], [viene[1], y(100)]]) : '', abre: banda(sigue(hasta), sigue(de)) }),
   };
 }
-const deAntes = ({ desde }) => ({ desde: sumaDias(desde, -28), hasta: sumaDias(desde, -1) });
 const enVoz = (x) => `${x.nombre}. Antes, 100. ${x.ya ? `Ya cambió: ${corto(x.ya.pct)}. ` : ''}${x.rango ? `Cambiaría: ${deAa(x.rango)}.` : ''}`;
 export function tubo(m, x, { alto, letra, quieto }) {
   const t = traza(x, { alto, letra }, m.tope), [, fue, viene] = PARTES, camino = (clase, d) => (d ? html`<path class="${clase}" d="${d}"/>` : '');
