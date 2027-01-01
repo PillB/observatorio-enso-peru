@@ -7,9 +7,11 @@ import { pintor } from '../redibujo.js';
 import { revisa } from './documento.js';
 import { pasos } from './origen-historia.js';
 import { enPlano, mapa } from './origen-mapa.js';
-import { caso, corte, entre, mayores, primera, tomas, tope, VENTANAS } from './origen-modelo.js';
+import { cien, enFrase } from './origen-dice.js';
+import { corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
+import { semanaDe, tiempo } from './origen-semanas.js';
 import { bajando, echados, guia } from './origen-tubos.js';
-import { cien, contado, despues, dicho, enFrase, filas, fuente, llegada, semanaDe, sinMedir, tabla, tiempo, tubos } from './origen-vistas.js';
+import { contado, despues, dicho, filas, fuente, llegada, sinMedir, sueltos, tabla, tubos } from './origen-vistas.js';
 
 const DATOS = 'assets/tablero/cadenas/cadenas.json';
 const ANCHA = '(min-width: 1000px)', QUIETO = '(prefers-reduced-motion: reduce)';
@@ -23,15 +25,16 @@ const GRUESO = 124, CRECE = 0.25, BAJA = 768, EN_TELEFONO = 0.78;
 /** El lugar que se mira al abrir: el que más dejó de mandar, si hay algo que contar de él. */
 function bajoMas(o) {
   const c = corte(o, [], o.semanas.length - 1, VENTANAS[0]);
-  return ['falta', 'otro-origen'].includes(caso(c)) ? c.bajaron[0].lugar : '';
+  return falto(c) ? c.bajaron[0].lugar : '';
 }
-/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. */
+/** Un pronóstico sale solo si ganó su prueba: lo dice el documento, y documento.js lo revisa. Si no, sale su motivo: saber que no se sabe también sirve. */
 const seMuestra = (p) => p.publicable;
 export function prepara(doc, origen) {
   const id = origen.nodo.replace(/^abasto-/, ''), de = (x) => doc.nodos.find((n) => n.id === x), nodo = de(origen.nodo);
   const sinMedida = (e) => e.evidencia === 'sin-dato' && [origen.nodo, `precio-${id}`].includes(e.a) && e.de !== origen.nodo;
+  const p = doc.pronosticos.find((x) => x.nodo === `precio-${id}`);
   return { id, origen, nodo, nombre: nodo.nombre.split(' ')[0], precio: de(`precio-${id}`), primero: bajoMas(origen), abierta: '', lista: tomas(origen),
-    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: doc.pronosticos.find((p) => p.nodo === `precio-${id}` && seMuestra(p)) };
+    enlaces: doc.enlaces.filter(sinMedida).map((e) => ({ ...e, nodo: de(e.de) })), pronostico: p && seMuestra(p) ? p : null, motivo: p?.motivo ?? '' };
 }
 const actual = (e) => e.son.find((a) => a.id === e.alimento);
 const corteDe = (a, i, n) => corte(a.origen, a.lista, i, n);
@@ -62,12 +65,13 @@ const CLAVE = [['hay', 'llegó'], ['falta', 'suele llegar y no llegó'], ['demas
 /** Arriba va la respuesta o, si se está contando, el paso. */
 function arriba(e, a, c) {
   if (e.paso >= 0) return contado(e.pasos[e.paso], e.paso, e.pasos.length, a.nombre);
-  return html`${dicho(c, a.nombre)}${e.i === ultima(a) ? despues(a.precio) : ''}`;
+  const alFinal = e.i === ultima(a);
+  return html`${dicho(c, a, a.origen.semanas[e.i], alFinal)}${alFinal ? despues(a) : ''}`;
 }
 /** Lo que oye quien no ve la pantalla: cambia al llegar, no en cada semana del camino. */
 function alOido(e, a, c) {
   if (e.meta !== null) return e.oido;
-  e.oido = e.paso >= 0 ? `${e.pasos[e.paso].titulo}. ${e.pasos[e.paso].texto}` : `${semanaDe(a.origen.semanas, e.i, e.n)}: ${enFrase(c)}`;
+  e.oido = e.paso >= 0 ? `${e.pasos[e.paso].titulo}. ${e.pasos[e.paso].texto}` : `${semanaDe(a.origen.semanas, e.i, e.n)}: ${enFrase(c, a.precio, a.origen.semanas[e.i])}`;
   return e.oido;
 }
 function pagina(e) {
@@ -76,10 +80,10 @@ function pagina(e) {
   <section class="tb-panel cad-panel${e.paso < 0 ? '' : ' cad-contando'}"><div class="cad-dice"><p class="cad-semana">${semanaDe(semanas, e.i, e.n)}</p>${arriba(e, a, c)}</div><p class="visually-hidden" role="status">${alOido(e, a, c)}</p>
     <div class="cad-maquina"><div class="cad-mapa" data-aparte></div>${filas(c, e.puesta)}<div class="cad-tubos" data-aparte></div><div class="cad-lima">${llegada(c, a.precio, semanas[e.i])}</div></div>
     <p class="cad-clave">${CLAVE.map(([id, dice]) => html`<span><i class="cad-c-${id}"></i>${dice}</span>`)}<span>Toque un lugar para ver sus semanas; otra vez, para abrirlo por provincias.</span></p>
-    ${tiempo({ x: mirado(a, e), precio: a.precio, fechas: semanas, i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a), p: a.pronostico })}
+    ${tiempo(mirado(a, e), a, { i: e.i, n: e.n, desde: primera(e.n), botones: botones(e, a) })}
     ${sinMedir(a.enlaces)}</section>
-  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}
-    <p>«Lo usual» es el promedio de la misma época, dos semanas a cada lado, en los cinco años anteriores. El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué.</p></details>
+  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(c)}${salto(a.precio) ? '' : sueltos(a.nodo)}
+    <p>«Lo usual» es el promedio de la misma época, dos semanas a cada lado, en los cinco años anteriores. El lugar es desde donde se despachó la carga, que casi siempre es donde se cosechó. Es una resta: dice de dónde llegó menos, no por qué. El precio es el de la última semana que se mira.</p></details>
   <p class="tb-nota">${fuente(a.nodo)}. Semanas de lunes a domingo, hasta el ${semanaDe(semanas, ultima(a), 1).split('–').at(-1)}.</p>`;
 }
 
