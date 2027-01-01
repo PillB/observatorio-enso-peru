@@ -37,6 +37,8 @@ from enso.cadenas.cultivos_rejilla import DIA, Distrito, celda, escribe, por_pro
 
 LUGARES = Path(__file__).resolve().parents[1] / "data" / "ubigeo.json"
 ALIMENTOS = ("papa", "tomate", "cebolla", "zanahoria", "limon")
+#: De estos, una provincia que siembra abajo y arriba tiene además la temperatura de su valle solo. Qué distritos son valle: ``VALLES``.
+DE_VALLE, VALLES = ("papa-valle",), Path(__file__).resolve().parents[1] / "data" / "cadenas" / "cultivos-valles.csv"
 #: Hasta aquí llega el IMERG definitivo, que sale unos tres meses y medio después. Desde aquí es el rápido, que sale a los dos días.
 DEFINITIVO, TARDA_DEFINITIVO, TARDA_RAPIDO = np.datetime64("2026-09-14"), 107 * DIA, 2 * DIA
 #: La temperatura estimada aprende del PISCOt que salió este día: antes nadie pudo conocerla.
@@ -55,6 +57,13 @@ class Campo(NamedTuple):
     distritos: list[Distrito]
     hectareas: dict[str, dict[str, float]]
     """alimento → ubigeo → hectáreas de 2012."""
+    valles: frozenset[str] = frozenset()
+    """Los distritos que el INEI cuenta como costa, en las provincias que también siembran en la sierra."""
+
+    def de(self, campos: str) -> dict[str, float]:
+        """De ``papa``, todas sus hectáreas. De ``papa-valle``, solo las de ``valles``."""
+        alimento, _, valle = campos.partition("-")
+        return {u: ha for u, ha in self.hectareas[alimento].items() if not valle or u in self.valles}
 
     def juntas(self) -> dict[str, float]:
         suma: dict[str, float] = {}
@@ -64,6 +73,11 @@ class Campo(NamedTuple):
         return suma
 
 
+def _valles(ruta: Path = VALLES) -> frozenset[str]:
+    with open(ruta, encoding="utf-8", newline="") as f:
+        return frozenset(x["ubigeo"] for x in csv.DictReader(f))
+
+
 def campo(carpeta: Path, lugares: Path = LUGARES) -> Campo:
     distritos = [Distrito(d["ubigeo"], d["lat"], d["lon"]) for d in json.loads(lugares.read_text("utf-8"))["districts"] if d.get("lat")]
     con_lugar, ha = {d.ubigeo for d in distritos}, {a: {} for a in ALIMENTOS}
@@ -71,7 +85,7 @@ def campo(carpeta: Path, lugares: Path = LUGARES) -> Campo:
         for fila in csv.DictReader(f):
             if fila["ubigeo"] in con_lugar:
                 ha[fila["alimento"]][fila["ubigeo"]] = float(fila["hectareas"])
-    return Campo(distritos, ha)
+    return Campo(distritos, ha, _valles())
 
 
 def publicado_lluvia(semanas: np.ndarray) -> np.ndarray:
@@ -93,7 +107,7 @@ def _donde_hay(hectareas: dict[str, float], minimo: float) -> dict[str, float]:
 
 def reparte(serie: str, semanas: np.ndarray, x: np.ndarray, c: Campo, publicado: np.ndarray, alimentos: tuple[str, ...] = (), minimo: float = 0.0) -> Filas:
     """Sin ``alimentos``, los cinco juntos y todas las provincias. Con ellos, una serie por alimento, solo donde se siembra."""
-    grupos = [(f"{serie}-{a}", _donde_hay(c.hectareas[a], minimo)) for a in alimentos] or [(serie, c.juntas())]
+    grupos = [(f"{serie}-{a}", _donde_hay(c.de(a), minimo)) for a in alimentos] or [(serie, c.juntas())]
     for nombre, ha in grupos:
         for provincia, valores in por_provincia(x, c.distritos, ha, iguales=not alimentos).items():
             yield nombre, provincia, semanas, valores, publicado
@@ -123,7 +137,7 @@ def temperatura(carpeta: Path, salida: Path) -> dict[str, int]:
         semanas = r["semanas"]
         t = {v: temp.todos_los_anios(_fuentes(r, v), ULTIMO_PISCOT) for v in diario.VARIABLE}
     t["media"], publicado = (t["maxima"] + t["minima"]) / 2, publicado_temperatura(semanas)
-    for nombre, alimentos in (("clima-temperatura-estimada.csv.gz", ()), ("clima-temperatura-estimada-alimento.csv.gz", ALIMENTOS)):
+    for nombre, alimentos in (("clima-temperatura-estimada.csv.gz", ()), ("clima-temperatura-estimada-alimento.csv.gz", (*ALIMENTOS, *DE_VALLE))):
         filas = (f for v, x in t.items() if not (alimentos and v == "media")
                  for f in reparte(f"temperatura.{v}.estimada", semanas, x, c, publicado, alimentos, MINIMO_HA))
         n[nombre] = escribe(salida / nombre, filas)
@@ -188,7 +202,7 @@ def _sirven(carpeta: Path) -> list[dict[str, str]]:
 
 def _necesarias(carpeta: Path, c: Campo) -> dict[str, set[str]]:
     """serie → provincias, solo las que miran la pantalla y «Efectos»: las de las reglas y la lluvia donde se juzgó que sirve."""
-    con_serie = {a: {u[:4] for u in _donde_hay(ha, MINIMO_HA)} for a, ha in c.hectareas.items()}
+    con_serie = {a: {u[:4] for u in _donde_hay(c.de(a), MINIMO_HA)} for a in (*c.hectareas, *DE_VALLE)}
     pide: dict[str, set[str]] = defaultdict(set, receta.de_las_reglas(lim.reglas(), con_serie))
     for x in _sirven(carpeta):
         pide[f"{LLUVIA}-{x['alimento']}"].add(x["lugar"])
@@ -197,7 +211,7 @@ def _necesarias(carpeta: Path, c: Campo) -> dict[str, set[str]]:
 
 def _pesos(c: Campo, series: Iterable[str]) -> dict[str, dict[str, np.ndarray]]:
     """serie → provincia → cuánto pesa cada distrito: por las hectáreas de ese alimento, o por las de los cinco."""
-    return {s: receta.pesos(c.distritos, c.hectareas[a] if (a := s.partition("-")[2]) else c.juntas()) for s in series}
+    return {s: receta.pesos(c.distritos, c.de(a) if (a := s.partition("-")[2]) else c.juntas()) for s in series}
 
 
 def _receta(carpeta: Path, c: Campo, pide: dict[str, set[str]]) -> dict:

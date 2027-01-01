@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
 const [{ dibuja, hilos, mayor, reparte, tabla, titulo, vigente }, { pagina, QUIETO }, { prepara }] = await Promise.all(['alza', 'puesto', 'puesto-modelo'].map(de));
 
-const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
+const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido 10 % o más en 2. En una semana cualquiera, había bajado en 2 y había subido en 2.';
 const ALZA = { id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio-limon', frase: FRASE, salto: { fecha: '2026-12-30', veces: 3.7 }, ahora: { fecha: '2026-12-31', veces: 3.7 }, desde: '2026-12-31', hasta: '2027-01-07',
   despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 1 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2027-01-01', mitad: 1.7, asi: 2 } };
 const sinMarcas = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/[\s ]+/g, ' ').trim();

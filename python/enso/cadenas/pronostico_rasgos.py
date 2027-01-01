@@ -101,7 +101,7 @@ def _nivel_de_otra(h: Historia, s: np.ndarray) -> dict[str, np.ndarray]:
     return {n: x / s for n, x in r.items()}
 
 
-def _de_causa(y: np.ndarray, nombre: str) -> dict[str, np.ndarray]:
+def de_causa(y: np.ndarray, nombre: str) -> dict[str, np.ndarray]:
     """Lo de esta semana, y la media de las últimas 4 y 12, contra lo usual del último año. En veces lo que suele variar."""
     centro = _media_movil(y, ANIO)
     s = np.sqrt(_media_movil((y - centro) ** 2, ANIO))
@@ -178,7 +178,7 @@ def _columnas(vista: Vista, alimento: str, h: Historia, s: np.ndarray, grupo: st
     otra = _historia(vista, f"{OTRA[grupo]}.{alimento}", lugar) or Historia(vacia, vacia, vacia)
     r.update(_nivel_de_otra(otra, escala_de(otra.y)))
     for c in causas if juego == "PIC" else ():
-        r.update(_de_causa(_causa(vista, c, alimento, vacia), c.serie))
+        r.update(de_causa(_causa(vista, c, alimento, vacia), c.serie))
     return r
 
 

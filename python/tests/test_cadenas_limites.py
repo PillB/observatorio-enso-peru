@@ -73,6 +73,10 @@ def test_la_media_sale_de_la_maxima_y_la_minima_de_la_misma_semana():
     assert t["media", "papa", "1506"] == {date(2026, 1, 5): 25.0}
     assert ("media", "campo", "1506") not in t, "sin máxima no hay media, aunque el archivo traiga una"
     assert lim.serie_de(t, PAPA, "1506") == ("papa", {date(2026, 1, 5): 20.0})
+    valle = PAPA._replace(lugares={"1506": "valle"})
+    assert lim.serie_de({**t, ("minima", "papa-valle", "1506"): {date(2026, 1, 5): 22.0}}, valle, "1506") == ("papa-valle", {date(2026, 1, 5): 22.0})
+    with pytest.raises(ValueError, match="1506"):  # la de toda la provincia mezcla alturas: no la reemplaza
+        lim.serie_de(t, valle, "1506")
     assert lim.serie_de(t, PAPA._replace(alimento="camote"), "1506") == ("campo", {date(2026, 1, 5): 18.0})
     with pytest.raises(ValueError, match="2006"):
         lim.serie_de(t, LIMON, "2006")
