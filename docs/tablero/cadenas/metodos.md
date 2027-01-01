@@ -1,8 +1,8 @@
-# La máquina completa: cómo se unen los eslabones y cómo se prueba
+# Métodos: qué mueve lo que llega a Lima, y cómo se uniría la máquina completa
 
-Escrito el 1 de enero de 2027, **antes** de que exista el resultado de la lluvia. Falta el visto bueno de quien valida. Nada de aquí está construido todavía.
+**Dónde estamos, 1 de enero de 2027.** Las secciones 1 a 4 se escribieron antes de abrir el resultado de la lluvia. Salió «no se ve» ([efectos-resultados.md](efectos-resultados.md)): **no hay nada que unir y la máquina no se corre.** Su prueba queda firmada por quien valida, con dos cambios que ya están aquí. La pregunta que sigue abierta es la de la [sección 5](#5-qué-mueve-lo-que-llega-a-lima).
 
-**En corto.** Del clima al puesto se hace **un solo empalme**: lo que la lluvia mueve el precio mayorista, medido de frente, por lo que el puesto traslada. Las toneladas se muestran, pero no se multiplican. El resultado lleva la palabra del eslabón más débil, hoy `asociacion`. Se publica solo si, mirando campañas que no vio, falla al menos 5 % menos que decir «nada cambia». Dos problemas juntos **no** se dibujan como acelerador.
+**En corto.** Del clima al puesto se hace **un solo empalme**: lo que la lluvia mueve el precio mayorista, medido de frente, por lo que el puesto traslada. Se une alimento por alimento y después se promedia, porque el limón traslada tres veces lo que la cebolla. Las toneladas se muestran, pero no se multiplican. El resultado lleva la palabra del eslabón más débil, hoy `asociacion`. Se publica solo si, mirando campañas que no vio, falla al menos 5 % menos que decir «nada cambia». Dos problemas juntos **no** se dibujan como acelerador.
 
 ## 1. Cómo se unen
 
@@ -51,9 +51,10 @@ Las dos últimas pueden fallar: en el tipo de cambio, el traslado a los precios 
 **Reglas, puestas antes de correrla.** La corre una vez quien valida.
 
 * **Se publica el total** si en el mayorista **y** en el puesto falla al menos 5 % menos que «nada cambia», y ningún eslabón cambia de signo al sacar una campaña.
-* **No se publica** si no llega. Se ven los tubos, cada uno con su número, y el texto «no se probó que la suma acierte».
-* **Se bota** si en cualquiera de los dos falla 5 % más que «nada cambia», o si su diferencia con lo medido de frente deja fuera el cero. No se reintenta hasta tener otra campaña.
-* **Lo que cuesta:** una máquina correcta queda sin publicar 54 de cada 100 veces; de esas 54, 26 se botan. Se acepta porque de las inventadas no pasó ninguna y se botan 74.
+* **No se publica** si no llega. Se ven los tubos, cada uno con su número, y el texto «no se probó que la suma acierte». No se reintenta hasta tener otra campaña. Había además una regla para «botarla»: se quitó, porque botaba de 15 a 46 de cada 100 correctas y en la pantalla no cambiaba nada.
+* **Lo que cuesta:** una máquina correcta queda sin publicar 54 de cada 100 veces. Si cada alimento traslada distinto, 73; si el efecto es la mitad, 92.
+* **Pasar dice que acierta, no por dónde va el efecto.** Si el puesto se adelanta al mayorista la máquina está mal, y pasa 56 de cada 100 veces (Validación, 48 sorteos). Por eso su palabra nunca sube de `asociacion`.
+* **No se cambian los alimentos después de ver.** Con doce en vez de cinco y una regla algo más dura, una correcta pasaría 85 de cada 100 veces y una a medias, 22; pero la lluvia ya se abrió con cinco. Queda para una pregunta nueva, con la campaña de 2026-27.
 * La diferencia con lo medido de frente se publica siempre, pero **coincidir no prueba nada**: solo descubre entre 4 y 16 de cada 100 máquinas malas. Haría falta un error de 43 donde el efecto es 18.
 * **Fuera de la lluvia ya vista no contesta.** Desde el 4 de enero de 2027, lo que diga cada lunes se guarda sellado.
 
@@ -69,7 +70,7 @@ Las dos últimas pueden fallar: en el tipo de cambio, el traslado a los precios 
 | Vía bloqueada y origen sin desvío | 22 % | 3,9 | Solo 4 semanas con bloqueo en los de sin desvío y no en los otros |
 | Lluvia dañina y bloqueo en el mismo origen de papa | No se calculó | 3 episodios | No hay con qué |
 
-El tamaño no es el problema: un bloqueo solo se ve desde 13 %. Falta **repetición**. En China, para ver que lo que se malogra sufre más donde hay menos conexión, usaron 6,7 millones de precios de 234 mercados ([Zhao 2026](https://mpra.ub.uni-muenchen.de/128712/1/MPRA_paper_128712.pdf)). Aquí hay un mercado.
+El tamaño no es el problema: con 24 alimentos, un bloqueo solo se ve desde 13 %. Falta **repetición**. En China, para ver que lo que se malogra sufre más donde hay menos conexión, usaron 6,7 millones de precios de 234 mercados ([Zhao 2026](https://mpra.ub.uni-muenchen.de/128712/1/MPRA_paper_128712.pdf)). Aquí hay un mercado.
 
 **Qué se dibuja:** tubos que se juntan y **suman**, con la frase «No se sabe si juntos pesan más». Dos alzas de 10 % dan 21 %: eso es multiplicar, no acelerar. Toda esta emergencia contará como un caso.
 
@@ -82,3 +83,54 @@ El tamaño no es el problema: un bloqueo solo se ve desde 13 %. Falta **repetici
 | «Promedia los dos caminos según su error» ([Chen y otros 2026](https://arxiv.org/pdf/2605.05456)) | Es la mejora que sigue. Hoy los pesos se sacarían de los mismos 11 episodios |
 
 **Lo que no se sabe.** El efecto inventado es de un solo tamaño; con uno más chico todo se ve menos. Los bloqueos de la Defensoría no dicen cuánto duraron. Al armar las pruebas se vio la asociación simple entre toneladas y precio verdaderos; la lluvia verdadera no se cruzó con nada. Los programas pasan a quien construye, que los repite antes de empezar.
+
+## 5. ¿Qué mueve lo que llega a Lima?
+
+Pregunta nueva, con las definiciones escritas antes de contar. **Ninguna causa se cruzó con lo que llegó en sus fechas.** El ruido sale de poner sobre las toneladas verdaderas las causas de **otras** campañas: el tamaño de la tabla es el que se vería 8 de cada 10 veces, con una sola prueba. «Pesan como» dice cuántos casos iguales darían la misma información. Es de 2019 a 2025: de 2018 el SIEA solo tiene promedios por mes, y 2026 no se leyó.
+
+**Primero, qué se mueve.** En una semana cualquiera, lo que llega de cada uno de los cinco alimentos se aparta entre 11 y 15 % de lo normal.
+
+* De lo que cambia de una semana a otra, **cerca de la cuarta parte es común a todos** (27 % con cinco alimentos, 21 % con doce). Ese es el techo de lo que pueden explicar un feriado o un paro nacional.
+* **Lo de un origen es casi todo suyo.** Lo que manda un departamento se mueve 40 % de una semana a otra, y los demás no lo acompañan. En tomate y zanahoria, cuando uno manda menos, otro manda más; en papa, cebolla y limón casi no se ve ese reemplazo. El origen lo declara el transportista: parte de eso puede ser un papel mal llenado.
+
+| Causa | Casos separados 2019-2025 | Desde cuánto se vería | Qué se espera | ¿Ya se miró? |
+|---|---|---|---|---|
+| **Feriados** (la agrego yo) | 58; con 4 semanas libres en medio, 33 | **3,5 % de lo que llega a Lima.** Un solo feriado, 7 casos: 8 % | Un día de mercado de seis es 17 %, si no se recupera | No. Se sabe que los pronósticos de toneladas fallan en fin de año |
+| **Escasez que se arrastra:** una semana con 15 % menos que las 8 anteriores, sin feriados | 63 caídas en los cinco, de 5 a 22 por alimento; 28 separadas, que pesan como 15 | **4,5 % de lo normal en las dos semanas siguientes.** La caída del medio es de 19 %: se distingue si queda la cuarta parte o más | Que siga a medias | En parte: el mejor pronóstico simple de toneladas vive de eso |
+| Bloqueos por protesta | 15; pesan como 5,5, porque el paro de noviembre de 2022 a febrero de 2023 pone 9 de las 26 semanas | 23 % de lo que manda ese origen | En Cali, mayo de 2021, un mercado recibió 86 % menos que en abril y otro 26 %; en toda Colombia, 12 % ([DANE](https://www.dane.gov.co/files/investigaciones/agropecuario/bol_abas_may21.pdf)) | **Sí, mientras se escribía esta página:** 12 % menos, entre 35 menos y 11 más. «No se ve» |
+| Precio en el origen contra el de Lima | 23 por origen, en el del medio | 1,6 % por cada 10 % de diferencia | No se sabe | No |
+| Siembra de 3 a 5 meses antes | 78 por alimento y campaña, con 20 % más o menos (doce alimentos) | 1,1 % por cada 10 % menos | 10 %, si llegara en proporción | **Sí, hasta 2023: 0,05 sobre 1** ([cultivos.md](cultivos.md)) |
+| Cosecha corrida de mes | 72, igual | 0,7 % por cada 10 % | Lo mismo | **Sí: 0,03** |
+| Calor de noche en la costa | 6, y pesan 3 campañas | Papa de la región Lima: 22 % por cada °C | 7 %, entre 4 y 13 (estudios) | En parte: setiembre, octubre y diciembre de 2026 |
+
+### Las dos primeras
+
+**1. Feriados.** Es la que más casos tiene, su fecha no depende del mercado y el efecto que se vería es chico. Y hace falta ahora: la Panamericana Sur se cortó en la semana de Navidad, y **hoy no podemos decir cuánto de lo que llegó de menos es por la vía y cuánto por el feriado**.
+
+* **Pregunta principal, una sola:** cuánto menos llega de los cinco alimentos la semana de un feriado que cae de lunes a sábado. Al lado, cuánto más llega la anterior y la siguiente.
+* **Lo que no debe moverse:** la misma fecha en los años en que todavía no era feriado. Hay tres para eso: 9 de diciembre, desde 2022 ([ley 31381](https://elperuano.pe/noticia/136504-normas-legales-oficializan-el-9-de-diciembre-como-feriado-nacional)); 6 de agosto, desde 2022 ([ley 31530](https://elperuano.pe/noticia/173461-declaran-el-6-de-agosto-feriado-en-conmemoracion-de-la-batalla-de-junin)); y 7 de junio, desde 2024 ([ley 31788](https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31788-TXM.pdf)).
+* **Lo normal se calcula sin las semanas de feriado.** En un mes con feriado son 3 de cada 10: si se quedan, se comen cerca de un tercio del efecto.
+* **La prueba que queda cerrada:** los 7 grupos de feriados de 2026, una sola vez, por quien valida.
+
+**2. Cuánto dura una escasez.** No dice qué la trajo, y por eso no pasa de `asociacion`. Pero es lo que más falta para decidir: «esta semana llegó 20 % menos, ¿la otra también?».
+
+* **Pregunta principal, una sola:** de una caída de 15 % o más, cuánto falta todavía, en promedio, en las dos semanas siguientes. Cada alimento contra los otros cuatro en la misma semana.
+* **Va después de los feriados**, porque una caída de feriado quizá se recupere sola y las otras no. Mezcladas, la respuesta no sirve para ninguna. Aquí ya se quitaron, junto con la cuarentena de 2020.
+* **La trampa, probada antes:** comparar con las 8 semanas previas puede inventar un arrastre. En un mundo inventado donde cada semana es puro azar sale −0,3 %, que es casi cero.
+* **Lo que no debe moverse:** un alimento después de la caída de **otro** que viene de lugares distintos: la papa tras una caída del limón. Mirar las semanas de antes no sirve: la caída se define contra ellas.
+
+**Los bloqueos eran mi segunda opción.** Efectos los abrió antes de que terminara esta página, y salió lo que la tabla hacía temer: el rango no alcanza. Dos cosas que solo valen como comprobación al lado, porque ya se vio el resultado: sin la cuarentena se vería desde 17 %, y solo 3 casos tienen 5 días o más de bloqueo en la semana. Del cierre largo, que es el que preocupa, no hay repetición.
+
+### Por qué no las otras
+
+| Causa | Por qué un especialista la dejaría para después |
+|---|---|
+| Precio en el origen | **No es una causa, es una reacción.** En un mundo inventado donde el precio solo responde a lo que llegó, la cuenta «encuentra» entre −4,1 y +1,7 % por cada 10 %, y la verdad es cero |
+| Siembra y cosecha | Casos sobran; lo que falla es el dato. El boletín dice lo que informó cada oficina, y ya se vio que no acompaña a lo que llega |
+| Calor | Haría falta un efecto tres veces mayor que el de los estudios. No se intenta con llegadas; queda el rendimiento por campaña (E10) |
+
+**Por qué rechazaría mi elección.** «Ninguna de las dos es una causa que se pueda evitar.» Cierto: las que lo son, lluvia y cierres, ya se midieron y no se ven. «Que en feriado llegue menos ya lo sabe cualquiera.» Cierto, pero no **cuánto** ni si se recupera, y sin esa cifra cada fin de año parecerá una emergencia. «Con el mes descontado, Navidad siempre cae igual.» También cierto: por eso cuentan más Semana Santa, que va del 28 de marzo al 18 de abril, los feriados nuevos y los que caen en domingo, que no se cuentan.
+
+**Si las dos salen «no se ve»**, la respuesta para la pantalla es la de arriba: lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir.
+
+**Lo que se paga.** Con dos preguntas a la vez, lo que se vería sube cerca de 10 %. Los tamaños valen para un efecto igual en todos los casos. Y 2026 no está del todo cerrado para la escasez: quien valida ya lo usó para juzgar pronósticos de toneladas.
