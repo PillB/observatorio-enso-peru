@@ -445,6 +445,8 @@ test('un cambio raro dice contra qué lo es; uno ordinario no, y donde no se sab
   assert.match(mas([-3, 9]), /tranquilas llega hasta 9\u00a0% más\./); assert.match(mas([-20, -1]), /tranquilas casi nunca llega más que lo usual\./);
   const casi = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 10, 10, 10, 9]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele })));
   assert.match(casi({ 4: [-9, 10] }), /^Llegó lo de siempre/);
+  const menos = todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 9.5, 9.5, 9.5, 9.5]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele: { 4: [0, 9] } })));
+  assert.match(menos, /^Llegó lo de siempre/); assert.doesNotMatch(menos, /tranquilas/); // «lo de siempre» y «casi nunca llega menos», juntos, se contradicen
   assert.match(casi(undefined), /^Llegó casi lo usual/);
 });
 
