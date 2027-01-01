@@ -107,8 +107,8 @@ def _de_diez(x: dict) -> dict:
 
 
 def _veces(p: Precios, s: Salto) -> float:
-    """A cuántas veces lo usual llegó el primer día."""
-    return round(p.valores[s.i] / s.usual, 1)
+    """A cuántas veces lo usual llegó, el más alto de sus dos primeros días: hay alzas chicas el primero y enormes el segundo."""
+    return round(max(p.valores[s.i:s.i + 2]) / s.usual, 1)
 
 
 def _tamano(otras: list[float], esta: float) -> dict:
