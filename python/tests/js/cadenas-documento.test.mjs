@@ -641,6 +641,15 @@ test('tres casos: lo que faltaría en Lima es de los meses de esas cosechas, va 
   noPasan(conIslay, [[null, [0, 0], [2, 8]]], mal);
 });
 
+test('tres casos: lo que mandaron la última vez es de esa temporada, cuadra con lo que entró y la frase lleva sus cifras', () => {
+  const abasto = { temporadas: [['2025-09'], ['2026-09']], pct: [20, 15.2], lugares: [{ lugar: '1502', nombre: 'Barranca', pct: [20, 15.2] }], sinPerder: [], sinNombrar: [] };
+  const bueno = { meses: ['2026-09'], hasta: '2026-09-30', contra: [2022, 2024, 2025], estos: -40, demas: 29, todo: 2, porMes: [2], frase: 'Mandaron 40 % menos, y las demás, 29 % más.' };
+  const con = (x = {}) => conTres({ abasto, lima: { meses: ['2027-09'], da: [null, [1, 5], [2, 8]], paso: { ...bueno, ...x } } });
+  pasan(con, [{}, { hasta: '2026-09-12' }, { estos: 0, demas: 0, todo: 0, porMes: [0], frase: 'Mandaron lo mismo.' }]);
+  noPasan(con, [{ meses: ['2025-09'] }, { hasta: '2026-10-02' }, { hasta: undefined }, { contra: [2024, 2025] }, { contra: [2024, 2025, 2026] }, { contra: undefined }, { todo: 31 }, { todo: -42 }, { estos: -101 }, { demas: 29.3 }, { porMes: [] }, { porMes: [null] },
+    { frase: undefined }, { frase: 'Mandaron 40 % menos.' }, { frase: 'Mandaron 49 % menos, y las demás, 29 % más.' }], 'lo que faltaría en Lima');
+});
+
 test('las provincias frescas están lejos del límite y salen una sola vez', () => {
   const HUANCAYO = { lugar: '1201', nombre: 'Huancayo', valor: 8.1 }, mal = 'dice estar fresca', con = (x = {}) => papa({ frescas: [HUANCAYO], sinDecir: ['Huánuco'], ...x }), una = (x) => ({ frescas: [{ ...HUANCAYO, ...x }] });
   pasan(con, [{}, { frescas: [], sinDecir: [] }, una({ valor: 14 })]);
