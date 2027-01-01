@@ -99,6 +99,30 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
 - «Sin nivel» no significa que el departamento esté estable.
 - El motivo de un alza sale solo si tiene fuente oficial.
 
+## Diez visores de alimentos
+
+La guía está en [visores.md](visores.md).
+
+- **Las cifras son una foto.** La hizo una persona con las series de trabajo y no se renueva sola. Pasado su plazo, cada visor dice
+  «Atrasado». Para que se renueve hace falta un flujo diario que escriba el archivo y lo pase por `tools.tablero_visores`.
+- **Ninguno muestra un precio futuro.** Se probaron varios modelos y ninguno le ganó a «el precio sigue igual». Lo que se ve son cuentas de
+  veces pasadas, y una cuenta de veces pasadas no es la probabilidad de esta vez.
+- **Que dos cosas se muevan juntas no prueba que una cause la otra.** La pantalla separa lo medido de lo supuesto.
+- El control del precio mira que una semana no salte de golpe. En Lima, un precio publicado al doble por error puede pasar sin aviso.
+
+| Visor | Qué no dice |
+|---|---|
+| 1. El motor | Cuánto va a subir ni cuándo. El empujón por juntarse todavía puede ser casualidad |
+| 2. Los ríos de comida | Cuánto subiría el precio con el cierre. Las rutas son las más probables, no las que siguió cada camión |
+| 3. Las capas del Perú | Cuánto pesa cada capa. Las fechas no son las mismas en todas |
+| 4. El país en bloques | Por qué subió. En ciudades con dos o tres variedades el número es menos firme |
+| 5. La red de causas | Que una cosa cause la otra, ni cuánto subirá el precio. Las cuentas de sus uniones se rehacen una vez al año |
+| 6. El tablero de señales | Cómo se empujan las señales entre sí. Algunas llegan con meses de atraso |
+| 7. La cascada | Qué causó la diferencia, ni por qué camino ni en qué día |
+| 8. El punto de quiebre | Por qué saltó otras veces. Solo mira dos cosas a la vez |
+| 9. La loma del cultivo | Cuántas toneladas se pierden. Falta la papa de la sierra: no hay una estación al día en esa zona |
+| 10. La bifurcación | Qué medida funciona. Casi todas las veces parecidas son de otros alimentos y por otras causas |
+
 ## Dengue
 
 - Cuando un brote crece muy rápido, el modelo se queda corto: conviene usar el orden y el rango, no la cifra sola.

@@ -145,8 +145,8 @@ test('la dirección guarda lo elegido y lo mal escrito se ignora', () => {
   assert.deepEqual(M.pedido('constructor/toString/x'), { depto: '', q: 'todos', medida: 'cambio' });
 });
 
-test('en el menú va al costado de «Alimentos»', () => {
-  assert.deepEqual(renglones([1, 2], SUBPESTANAS).map((r) => r.nombre), ['Cómo amaneció', 'Alimentos', 'Combustibles', 'Lo que viene', 'Datos públicos']);
+test('en el menú va junto a «Alimentos», con los visores en medio', () => {
+  assert.deepEqual(renglones([1, 2], SUBPESTANAS).map((r) => r.nombre), ['Cómo amaneció', 'Alimentos', 'Visores', 'Combustibles', 'Lo que viene', 'Datos públicos']);
 });
 
 test('un documento a medias no se dibuja: dice qué le falta', () => {

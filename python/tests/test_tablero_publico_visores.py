@@ -1,0 +1,256 @@
+"""«Visores» en el navegador: su lugar en el menú, los diez dibujos, la historia, el teléfono y si se lee en claro y en oscuro.
+
+Los cálculos y los textos van en ``js/tablero-visores.test.mjs`` y ``js/tablero-visores-tarde.test.mjs``. Cada prueba pone su fecha.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+from test_geo_console import _need_node
+from test_tablero_pantallas import AXE, JS, ROOT, expect, sitio  # noqa: F401
+from test_tablero_publico import CAJA, _axe, abre  # noqa: F401
+
+from tools import tablero_visores as lleva
+
+FIJOS = json.loads((ROOT / "python/tests/fixtures/visores/datos-2026-12-31.json").read_text(encoding="utf-8"))
+EL_1 = datetime(2027, 1, 1, 17, tzinfo=timezone.utc)
+RUTA = "#/publico/visores"
+DIEZ = ["motor", "rios", "capas", "bloques", "red", "tablero", "cascada", "quiebre", "loma", "bifurca"]
+FOTOS = Path("test-results/visores")
+#: Cuántos puntos del dibujo no son del color de su esquina: un lienzo que no se pintó da cero.
+PINTADO = """() => { const c = document.querySelector('.vis-lienzo canvas'); if (!c) return document.querySelectorAll('.vis-lienzo svg *').length;
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
+  for (let i = 0; i < d.length; i += 4 * 97) n += Number(Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 24);
+  return n; }"""
+
+
+@pytest.mark.parametrize("cual", ["tablero-visores", "tablero-visores-tarde"])
+def test_los_calculos_con_node(cual):
+    r = subprocess.run([_need_node(), "--test", str(JS / f"{cual}.test.mjs")], capture_output=True, text=True, timeout=120, check=False)
+    assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-6000:] + r.stderr[-1000:]
+
+
+# --- El archivo que arma la corrida diaria ------------------------------------------------------------------------------------
+
+def test_lo_publicado_ya_paso_por_la_limpieza():
+    doc = json.loads(lleva.DESTINO.read_text(encoding="utf-8"))
+    assert lleva.limpia(doc) == doc
+
+
+@pytest.mark.parametrize("texto", ["sale de modelos/salidas/variables.csv", "escribir a ana@example.com", "ver https://example.com", "/mnt/datos"])
+def test_no_se_publica_una_ruta_un_correo_ni_una_direccion(texto):
+    doc = json.loads(json.dumps(FIJOS))
+    doc["bloques"]["precio"]["fuente"] += f" ({texto})"
+    with pytest.raises(ValueError, match="no se publica"):
+        lleva.limpia(doc)
+
+
+def test_la_limpieza_quita_lo_que_la_pagina_no_usa_y_nada_mas():
+    doc = {**json.loads(json.dumps(FIJOS)), "variables": [1], "avisos": ["x"]}
+    doc["pruebas"]["nota"] = "para adentro, en modelos/salidas/variables.csv"
+    assert lleva.limpia(doc) == FIJOS
+
+
+def test_un_archivo_viejo_no_pisa_al_nuevo(tmp_path):
+    destino = tmp_path / "datos.json"
+    assert lleva.escribe(FIJOS, destino) is True
+    assert lleva.escribe(FIJOS, destino) is False, "sin cambios no hay nada que publicar"
+    with pytest.raises(ValueError, match="más nuevo que lo que llega: 2026-12-30"):
+        lleva.escribe({**FIJOS, "hoy": "2026-12-30"}, destino)
+    assert lleva.escribe({**FIJOS, "hoy": "2027-01-01"}, destino) is True
+
+
+# --- En el navegador ----------------------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def pagina(abre):  # noqa: F811
+    def _pagina(resto="", ahora=EL_1, datos=FIJOS, tema=None, **opciones):
+        page, _, fallas = abre(f"{RUTA}{resto}", ids=None, **opciones)
+        page.clock.set_fixed_time(ahora)
+        page.route("**/tablero/visores/datos.json", lambda r: r.fulfill(json=datos) if datos else r.fulfill(status=503, body=""))
+        if tema:
+            page.emulate_media(color_scheme=tema)
+        fallas.clear()
+        page.reload()
+        page.locator(f"{CAJA} .vis-visor, #publica .tb-avisos :text('No se pudo abrir')").first.wait_for()
+        return page, fallas
+    return _pagina
+
+
+def _propias(fallas):
+    return [f for f in fallas if "/data/" not in f and "Failed to load resource" not in f]
+
+
+def _dibujado(page):
+    page.wait_for_function(f"({PINTADO})() > 30")
+
+
+def _guarda(page, nombre):
+    FOTOS.mkdir(parents=True, exist_ok=True)
+    page.screenshot(path=str(FOTOS / f"{nombre}.png"))
+
+
+@pytest.mark.browser
+def test_va_entre_alimentos_y_combustibles_y_se_llega_por_el_menu(pagina):
+    page, _ = pagina()
+    menu = page.locator(".tb-cab:visible nav a")
+    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Visores", "Combustibles", "Lo que viene", "Datos públicos"]
+    menu.filter(has_text="Alimentos").click()
+    expect(page.locator(".tb-cab:visible nav a[aria-current=page]")).to_have_text("Alimentos")
+    page.locator(".tb-cab:visible nav a", has_text="Visores").click()
+    expect(page.locator(".tb-cab:visible h1")).to_have_text("Diez visores de alimentos")
+    expect(page.locator(f"{CAJA} .vis-quien strong")).to_have_text("1. El motor")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
+def test_los_diez_se_dibujan_y_cada_escena_cambia_lo_que_dice(pagina, ancho, alto):
+    page, fallas = pagina(ancho=ancho, alto=alto)
+    titulos = set()
+    for k, id_ in enumerate(DIEZ):
+        if ancho > 900:
+            page.locator(f"{CAJA} [data-visor={id_}]").click()
+        else:
+            page.locator(f"{CAJA} .vis-salto select").select_option(id_)
+        pasos = page.locator(f"{CAJA} .vis-pasos button")
+        assert pasos.count() >= 4, id_
+        for n in range(pasos.count()):
+            pasos.nth(n).click()
+            titulos.add(page.locator(f"{CAJA} .vis-dice h2").inner_text())
+            assert page.evaluate("location.hash") == f"{RUTA}/{id_}" + (f"/{n + 1}" if n else "")
+            assert page.evaluate("document.activeElement.dataset.paso") == str(n), "el foco sigue en la escena elegida"
+        _dibujado(page)
+        page.wait_for_timeout(1500)
+        _guarda(page, f"{'laptop' if ancho > 900 else 'celular'}-{k + 1:02d}-{id_}")
+        assert page.evaluate("document.documentElement.scrollWidth") <= ancho, id_
+    assert len(titulos) >= 40, "cada escena dice lo suyo"
+    assert _propias(fallas) == []
+
+
+@pytest.mark.browser
+def test_el_dibujo_entero_se_ve_sin_bajar_en_una_laptop(pagina):
+    page, _ = pagina("/rios", ancho=1366, alto=768)
+    _dibujado(page)
+    caja = page.locator(f"{CAJA} .vis-lienzo").bounding_box()
+    assert caja["y"] + caja["height"] <= 768 and caja["width"] >= 560, caja
+    assert page.locator(f"{CAJA} .vis-tira canvas, {CAJA} .vis-tira svg").count() == 10
+
+
+@pytest.mark.browser
+def test_contar_la_historia_avanza_sola_y_se_detiene(pagina):
+    page, _ = pagina("/cascada")
+    corto = page.locator(f"{CAJA} .vis-bajada").inner_text()
+    page.get_by_role("button", name="Contar la historia").click()
+    assert page.locator(f"{CAJA} .vis-bajada").inner_text() != corto
+    page.clock.run_for(30_000)
+    expect(page.locator(f"{CAJA} .vis-pasos [aria-current=step]")).not_to_have_text("1")
+    page.get_by_role("button", name="Dejar de contar").click()
+    escena = page.locator(f"{CAJA} .vis-pasos [aria-current=step]").inner_text()
+    page.clock.run_for(60_000)
+    expect(page.locator(f"{CAJA} .vis-pasos [aria-current=step]")).to_have_text(escena)
+
+
+@pytest.mark.browser
+def test_presentar_ocupa_la_pantalla_y_escape_vuelve(pagina):
+    page, _ = pagina("/quiebre/3")
+    page.get_by_role("button", name="Presentar").click()
+    _dibujado(page)
+    page.wait_for_timeout(800)
+    grande = page.locator(f"{CAJA} .vis-lienzo").bounding_box()
+    _guarda(page, "laptop-presentar")
+    assert page.locator(f"{CAJA} .vis-tira").is_hidden() and grande["width"] >= 800
+    page.keyboard.press("Escape")
+    expect(page.locator(f"{CAJA} .vis-tira")).to_be_visible()
+    expect(page.locator(f"{CAJA} .vis-pasos [aria-current=step]")).to_have_text("3")
+
+
+@pytest.mark.browser
+def test_sin_movimiento_todo_se_dibuja_ya_y_nada_sigue_andando(pagina):
+    page, _ = pagina("/bifurca", ancho=1366, alto=768)
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    _dibujado(page)
+    foto = "document.querySelector('.vis-lienzo canvas').toDataURL()"
+    page.wait_for_timeout(600)
+    antes = page.evaluate(foto)
+    page.wait_for_timeout(600)
+    assert page.evaluate(foto) == antes
+    expect(page.get_by_role("button", name="Mover")).to_be_visible()
+
+
+@pytest.mark.browser
+def test_tocar_una_ciudad_dice_sus_precios(pagina):
+    page, _ = pagina("/bloques/2")
+    _dibujado(page)
+    page.wait_for_timeout(2500)
+    caja = page.locator(f"{CAJA} .vis-lienzo canvas").bounding_box()
+    dicho = []
+    for fx in range(15, 90, 5):
+        for fy in range(25, 85, 5):
+            page.mouse.move(caja["x"] + caja["width"] * fx / 100, caja["y"] + caja["height"] * fy / 100)
+            globo = page.locator(f"{CAJA} .vis-globo")
+            if globo.is_visible():
+                dicho.append(globo.inner_text())
+    assert any(re.search(r"S/ \d+,\d\d", t) for t in dicho), dicho[:3]
+
+
+@pytest.mark.browser
+def test_la_tabla_lleva_los_numeros_del_dibujo(pagina):
+    page, _ = pagina("/bloques")
+    page.locator(f"{CAJA} .vis-datos summary").click()
+    filas = page.locator(f"{CAJA} .vis-datos tbody tr")
+    assert filas.count() == len(FIJOS["ciudades"])
+    mayor = max(FIJOS["ciudades"], key=lambda c: c["s"])
+    assert filas.first.inner_text().split("\t")[0] == mayor["n"] and f"+{mayor['s']} %" in filas.first.inner_text()
+
+
+@pytest.mark.browser
+def test_con_datos_viejos_lo_dice_arriba_y_en_cada_visor(pagina):
+    page, _ = pagina("/cascada", ahora=datetime(2027, 1, 20, 17, tzinfo=timezone.utc))
+    expect(page.locator(f"{CAJA} .vis-al")).to_contain_text("Precio atrasado, última semana completa al 27 dic 2026")
+    expect(page.locator(f"{CAJA} .vis-marca")).to_contain_text("atrasado: último dato del 27 dic 2026")
+    expect(page.locator(f"{CAJA} .vis-tarde")).to_contain_text("el último dato es del 27 dic 2026")
+
+
+@pytest.mark.browser
+def test_sin_los_limites_de_los_cultivos_solo_falta_ese_visor(pagina):
+    doc = json.loads(json.dumps(FIJOS))
+    doc["limites"] = None
+    doc["bloques"]["limites"].update(hasta=None, estado="sin_dato")
+    page, fallas = pagina("/loma", datos=doc)
+    expect(page.locator(f"{CAJA} .vis-falta")).to_contain_text("No llegó: Calor contra el límite de cada cultivo")
+    assert page.locator(f"{CAJA} .vis-manos").is_hidden()
+    page.locator(f"{CAJA} [data-visor=bifurca]").click()
+    _dibujado(page)
+    assert page.locator(f"{CAJA} .vis-falta").is_hidden() and _propias(fallas) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("datos", [None, {**FIJOS, "esquema": 9}])
+def test_si_los_datos_no_llegan_o_no_cumplen_lo_dice_con_palabras(pagina, datos):
+    page, _ = pagina(datos=datos)
+    expect(page.locator("#publica .tb-avisos")).to_contain_text("No se pudo abrir «Diez visores de alimentos»")
+    assert page.locator(CAJA).inner_html() == ""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+@pytest.mark.parametrize("ancho", [1366, 390])
+def test_se_lee_en_claro_y_en_oscuro_en_los_diez(pagina, tema, ancho):
+    page, _ = pagina(tema=tema, ancho=ancho, alto=844)
+    page.evaluate(_axe())
+    malo = {}
+    for id_ in DIEZ:
+        page.evaluate("(h) => { location.hash = h; }", f"{RUTA}/{id_}/2")
+        expect(page.locator(f"{CAJA} .vis-pasos [aria-current=step]")).to_have_text("2")
+        page.locator(f"{CAJA} .vis-datos").evaluate("(d) => { d.open = true; }")
+        if m := page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]):
+            malo[id_] = m
+    _guarda(page, f"{'laptop' if ancho > 900 else 'celular'}-{tema}")
+    assert malo == {}
