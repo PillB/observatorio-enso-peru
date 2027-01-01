@@ -384,17 +384,19 @@
 [data-subpestana=cadenas][data-ancha] .cha-pie { grid-template-columns: 14rem minmax(0, 1fr); align-items: end; }
 
 /* «En el camino»: el diésel de un viaje. Las dos causas van en el mismo azul; en naranja, solo lo que existe cuando pasan las dos. */
+[data-subpestana=cadenas] .via-panel { container-type: inline-size; }
 [data-subpestana=cadenas] .via-maquina { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .via-antes { fill: var(--tb-b1); }
 [data-subpestana=cadenas] :is(.via-via, .via-diesel) { fill: var(--cad-hay); stroke: var(--bg-elev); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .via-extra { fill: var(--s1); stroke: var(--bg-elev); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .via-vidrio { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .via-letrero { fill: var(--fg); font-size: 0.95rem; font-weight: 700; }
-[data-subpestana=cadenas] .via-dato { fill: var(--fg-2); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-[data-subpestana=cadenas] .via-parte { fill: var(--tb-b3-tinta, #ffffff); font-size: 0.88rem; }
+[data-subpestana=cadenas] .via-letrero { fill: var(--fg); font-size: min(0.95rem, 5.9cqw); font-weight: 700; }
+[data-subpestana=cadenas] .via-dato { fill: var(--fg-2); font-size: min(0.82rem, 5.2cqw); font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .via-parte { fill: var(--bg-elev); font-size: min(0.88rem, 5cqw); font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .via-t-antes { fill: var(--fg); }
-[data-subpestana=cadenas] .via-t-extra { fill: var(--bg-elev); font-weight: 700; }
-[data-subpestana=cadenas] .via-cifra { font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .via-cifra { font-weight: 700; }
+[data-subpestana=cadenas] .via-suma path { fill: none; stroke: var(--fg); stroke-width: 2; }
+[data-subpestana=cadenas] .via-suma text { fill: var(--fg); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas]:not([data-ancha]) .via-largo { display: none; }
 [data-subpestana=cadenas] .cad-clave .via-c-extra { background: var(--s1); }
 [data-subpestana=cadenas] .via-llave { cursor: pointer; }
@@ -404,5 +406,7 @@
 [data-subpestana=cadenas] .via-pie { display: grid; gap: 0.6rem 1.5rem; padding-top: 0.5rem; }
 [data-subpestana=cadenas] .via-barra { display: block; width: 100%; }
 [data-subpestana=cadenas] .via-entero { fill: var(--bg-sunk); stroke: var(--cad-vidrio); }
-[data-subpestana=cadenas] .via-hasta { fill: var(--s1); fill-opacity: 0.45; }
+[data-subpestana=cadenas] .via-de { fill: var(--cad-hay); }
+[data-subpestana=cadenas] .via-hasta { fill: var(--cad-hay); fill-opacity: 0.4; }
 [data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+@media print { [data-subpestana=cadenas][data-ancha] .via-pie { grid-template-columns: minmax(0, 1fr); } }

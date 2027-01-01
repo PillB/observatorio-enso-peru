@@ -1,4 +1,4 @@
-// «Ruta de los alimentos»: la pantalla y sus tres vistas: cuánto calor hace en la chacra (chacra.js), de dónde llega a Lima y cuánto cambió en el puesto (puesto.js). El documento llega revisado de datos.js; aquí se mueven las semanas y se cuenta la historia.
+// «Ruta de los alimentos»: la pantalla y sus vistas: cuánto calor hace en la chacra (chacra.js), cuánto más gasta un camión si su vía está cerrada (viaje.js), de dónde llega a Lima y cuánto cambió en el puesto (puesto.js). El documento llega revisado de datos.js; aquí se mueven las semanas y se cuenta la historia.
 // Qué se cuenta lo deciden origen-modelo.js y origen-historia.js; cómo se ve, origen-vistas.js y origen-tubos.js.
 import { $, html } from '../../lib/dom.js';
 import { revisaMapa } from '../publico/alimentos-documento.js';
@@ -14,6 +14,8 @@ import { enPlano, mapa } from './origen-mapa.js';
 import { aviso, cierres, cortadas, GRAVE, vencido } from './origen-caminos.js';
 import { cien, enFrase, loUsual, pregunta, titular } from './origen-dice.js';
 import { caso, corte, entre, falto, mayores, primera, salto, tomas, tope, VENTANAS } from './origen-modelo.js';
+import { alimentos as losDelViaje, alTocar as alTocarLlave, aQuieto as llavesQuietas, elegido as enElViaje, pagina as paginaDelViaje, QUIETO as LLAVES_DE_HOY, salidas } from './viaje.js';
+import { prepara as preparaViaje } from './viaje-modelo.js';
 import { semanaDe, tiempo } from './origen-semanas.js';
 import { aQuieto, momento as visita, MUEVE as MUEVE_VISITA, pagina as paginaDelPuesto, QUIETO as HOY_EN_EL_PUESTO } from './puesto.js';
 import { prepara as preparaPuesto } from './puesto-modelo.js';
@@ -77,7 +79,7 @@ const esGrave = (a) => a.cortes?.parte >= GRAVE;
 const suCambio = (c) => (['falta', 'sobra'].includes(caso(c)) ? html`<small class="cad-fuera">llegó ${cien(c.cambio)}<span class="visually-hidden">, fuera de lo ordinario</span></small>` : html`<small>llegó ${cien(c.cambio)}</small>`);
 const pestana = (e) => (a) => html`<button type="button" data-alimento="${a.id}" aria-pressed="${String(a.id === e.alimento)}">${a.nombre} ${suCambio(corteDe(a, ultima(a), e.n))}${esGrave(a) ? html`${SENAL}<span class="visually-hidden"> Con una vía cortada</span>` : ''}</button>`;
 const VENTANA = { 4: 'Cuatro semanas', 1: 'Una semana' };
-const VISTA = { chacra: 'En la chacra', origen: 'De dónde llega', puesto: 'Del mayorista al puesto' };
+const VISTA = { chacra: 'En la chacra', viaje: 'En el camino', origen: 'De dónde llega', puesto: 'Del mayorista al puesto' };
 /** Las partes del camino que este documento trae, en su orden. Con una sola no se ofrece escoger. */
 const suyas = (e) => Object.keys(VISTA).filter((v) => v === 'origen' || e[v]);
 const vistas = (e) => (suyas(e).length > 1 ? html`<div class="tb-periodo" role="group" aria-label="Qué parte del camino">${suyas(e).map((v) => html`<button type="button" data-vista="${v}" aria-pressed="${String(v === e.vista)}">${VISTA[v]}</button>`)}</div>` : '');
@@ -118,10 +120,12 @@ function alOido(e, a, c) {
   e.oido = e.paso >= 0 ? `${e.pasos[e.paso].titulo}. ${e.pasos[e.paso].texto}` : `${alFinal ? noticia(a, c, fecha) : ''}${semanaDe(a.origen.semanas, e.i, e.n)}: ${enFrase(c, a.precio, fecha, alFinal)}`;
   return e.oido;
 }
+/** Del aviso al diésel de dar la vuelta, si se sabe cuánto es. */
+const alViaje = (e, a) => (e.viaje?.l.some((f) => f.id === a.id) ? html`<button type="button" class="cad-ver" data-vista="viaje">Ver cuánto más gasta un camión</button>` : '');
 /** El aviso de las vías, si pesan: el de hoy o, con el reporte vencido, lo último que dijo. */
 function suAviso(e, a) {
   const x = a.cortes ?? a.vencidos;
-  return x?.parte >= GRAVE && e.paso < 0 ? avisoDe(a, sinNoticia(corteDe(a, ultima(a), e.n))) : '';
+  return x?.parte >= GRAVE && e.paso < 0 ? avisoDe(a, sinNoticia(corteDe(a, ultima(a), e.n)), alViaje(e, a)) : '';
 }
 const enPapel = (hoy = diaLima(Date.now())) => `${fechaCorta(hoy)} de ${hoy.slice(0, 4)}`;
 /** Un pedazo de la página que solo va si hay con qué. */
@@ -133,7 +137,15 @@ function medidas() {
   const letra = laLetra(), alto = innerHeight - RESTO * letra;
   return ancha() ? { cabe: Math.max(18 * letra, alto), fila: Math.round(2.8 * letra), grueso: Math.max(7 * letra, alto / 3) } : { cabe: 420, fila: 52, grueso: 84 };
 }
+/** El dibujo del viaje: en una pantalla ancha, lo que queda entre la noticia y la barra del kilo, que miden ``RESTO_DEL_VIAJE`` letras. ``aire``: dos renglones sobre cada tubo. Con la
+ *  letra al doble, en un teléfono los letreros del dibujo crecen solo hasta donde caben: lo mismo está en las frases y en la tabla. */
+const RESTO_DEL_VIAJE = 24.5, CABE = 0.06;
+function delViaje({ caja }) {
+  const letra = Math.min(laLetra(), caja.clientWidth * CABE), aire = 2.5 * letra;
+  return { alto: ancha() ? Math.max(20 * letra, Math.min(42 * letra, innerHeight - RESTO_DEL_VIAJE * letra)) : 3 * aire + 170, aire, ancha: ancha() };
+}
 const enLaChacraHoy = (e) => html`<div class="cad-mandos">${vistas(e)}${losDeLaChacra(e, diaLima(Date.now()))}</div>${paginaDeLaChacra(e, { quieto: sinMover() })}${papel(enLaChacra(e))}`;
+const enElCamino = (e) => html`<div class="cad-mandos">${vistas(e)}${losDelViaje(e)}${salidas(e)}</div>${paginaDelViaje(e, { ...delViaje(e), quieto: sinMover() })}${papel(enElViaje(e))}`;
 const enElPuesto = (e) => html`<div class="cad-mandos">${vistas(e)}</div>${paginaDelPuesto(e, { ...medidas(), quieto: sinMover() })}${papel(actual(e))}`;
 export function pagina(e) {
   const a = actual(e), c = vista(e), semanas = a.origen.semanas, x = a.cortes ?? a.vencidos;
@@ -154,7 +166,9 @@ const ancha = () => matchMedia(ANCHA).matches;
 const laLetra = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 /** Con la letra al doble, en un teléfono entran menos de 17 letras: las filas del puesto van en una sola columna. */
 const ANGOSTA = 17;
-function ponAncho({ caja }) {
+function ponAncho(e) {
+  const { caja } = e;
+  e.letra = laLetra();
   caja.toggleAttribute('data-ancha', ancha());
   caja.toggleAttribute('data-angosta', caja.clientWidth < ANGOSTA * laLetra());
 }
@@ -186,12 +200,13 @@ function escala(e) {
   $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${grueso(e) + AIRE}px` : '');
   e.caja.querySelectorAll('.cad-toma').forEach((x, i) => x.style.setProperty('min-height', `${Math.round(a.altas[i] * e.k + 4)}px`));
 }
-const PAGINA = { chacra: enLaChacraHoy, origen: pagina, puesto: enElPuesto };
+const PAGINA = { chacra: enLaChacraHoy, viaje: enElCamino, origen: pagina, puesto: enElPuesto };
 /** Lo que va después de escribir la página, porque mide o porque lo llena otro. */
 const DESPUES = {
   origen: (e) => { escala(e); ponTubos(e, vista(e)); },
   chacra: (e) => { if (e.pais) { const v = mesDeLaChacra(e, diaLima(Date.now())); $('.cha-mapa', e.caja).innerHTML = String(mapaDeLaChacra(e.pais, v.m, v.puesto)); } },
   puesto: () => {},
+  viaje: () => {},
 };
 function pinta(e) {
   ponAncho(e);
@@ -262,18 +277,21 @@ function empieza(e, id) {
 const direccion = (e) => `${e.alimento}${e.vista === 'origen' ? '' : `/${e.vista}`}`;
 const MUEVE = { historia: (e) => cuenta(e, 0), sigue: (e) => cuenta(e, e.paso + 1), atras: (e) => cuenta(e, Math.max(0, e.paso - 1)), fin: termina, 1: (e) => ponSemana(e, e.i + 1), '-1': (e) => ponSemana(e, e.i - 1) };
 const HACE = {
-  vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); empieza(e, e.alimento); e.vista = id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
+  vista: (e, id) => { para(e); aQuieto(e); mesQuieto(e); llavesQuietas(e); empieza(e, e.alimento); e.vista = id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
   visita: (e, que) => MUEVE_VISITA[que](e, () => pinta(e)),
   mes: (e, que) => alMes(e, que, () => pinta(e)),
+  junta: (e, que) => alTocarLlave(e, que, () => pinta(e)),
+  llave: (e, que) => alTocarLlave(e, que, () => pinta(e), { quieto: sinMover() }),
+  salida: (e, id) => { llavesQuietas(e); e.llaves = { ...e.llaves, origen: id }; pinta(e); },
   lugar: (e, id) => { e.mes = { ...e.mes, lugar: id }; pinta(e); },
-  alimento: (e, id) => { para(e); mesQuieto(e); empieza(e, id); e.anota(direccion(e)); pinta(e); },
+  alimento: (e, id) => { para(e); mesQuieto(e); llavesQuietas(e); empieza(e, id); e.anota(direccion(e)); pinta(e); },
   ventana: (e, n) => { para(e); e.n = Number(n); empieza(e, e.alimento); pinta(e); },
   toma: (e, id) => { const a = actual(e); if (id.length === 2) abre(a, a.abierta === id || e.puesta !== id ? '' : id); e.puesta = id; pinta(e); },
   sitio: (e, id) => HACE.toma(e, id),
   mueve: (e, que) => MUEVE[que](e),
 };
 function alTocar(e, ev) {
-  const el = ev.target.closest('[data-vista], [data-visita], [data-mes], [data-lugar], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
+  const el = ev.target.closest('[data-vista], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
   if (!el || el.getAttribute('aria-disabled') === 'true') return;
   const [que, valor] = Object.entries(el.dataset)[0];
   HACE[que](e, valor);
@@ -309,15 +327,15 @@ export function conDocumento(e, doc, ahora = Date.now()) {
   const elDe = (l) => l?.find((a) => a.id === e.alimento), antes = elDe(e.son), son = doc.origenes.map((o) => prepara(doc, o, ahora)), a = elDe(son) ?? son[0];
   if (antes?.abierta) abre(a, antes.abierta);
   const puesto = preparaPuesto(doc, son, (nodo) => suPronostico(doc, nodo, ahora));
-  const sus = { chacra: preparaChacra(doc, son), puesto }, vista_ = e.vista in sus && !sus[e.vista] ? 'origen' : e.vista ?? 'origen';
-  return Object.assign(e, { son, ...sus, vista: vista_, va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
+  const sus = { chacra: preparaChacra(doc, son), viaje: preparaViaje(son), puesto }, fuentes = { diesel: doc.nodos.find((n) => n.id === 'diesel')?.fuente, vias: son[0]?.vias }, vista_ = e.vista in sus && !sus[e.vista] ? 'origen' : e.vista ?? 'origen';
+  return Object.assign(e, { son, ...sus, fuentes, vista: vista_, va: HOY_EN_EL_PUESTO, mes: MES_DE_HOY, llaves: LLAVES_DE_HOY, turno: null, alimento: a.id, i: suSemana(antes, a, e), puesta: antes && sePuede(a, e.puesta) ? e.puesta : a.primero, pasos: pasos(a, e.n), paso: -1 });
 }
 /** Nadie está mirando otra fecha ni se está contando nada: se puede cambiar el documento. */
-const LIBRE = { origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };
-/** Cambió el ancho: los tubos del origen se vuelven a medir; las otras dos vistas se estiran solas, y solo cambian al pasar de teléfono a pantalla ancha. */
+const LIBRE = { origen: (e) => e.paso < 0 && e.meta === null, chacra: (e) => e.mes === MES_DE_HOY, viaje: (e) => e.llaves === LLAVES_DE_HOY, puesto: (e) => visita(e).alFinal && !e.va.corre };
+/** Cambió el ancho: los tubos del origen se vuelven a medir; las otras vistas se estiran solas, y solo cambian al pasar de teléfono a pantalla ancha o con otra letra. */
 function alMedir(e) {
   if (!e.caja.isConnected || e.meta !== null) return;
-  if (e.vista !== 'origen') { if (e.caja.hasAttribute('data-ancha') !== ancha()) pinta(e); else ponAncho(e); return; }
+  if (e.vista !== 'origen') { if (e.caja.hasAttribute('data-ancha') !== ancha() || e.letra !== laLetra()) pinta(e); else ponAncho(e); return; }
   ponAncho(e);
   escala(e);
   ponTubos(e, vista(e));

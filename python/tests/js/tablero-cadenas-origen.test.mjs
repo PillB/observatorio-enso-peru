@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }, { pagina: deLaChacra }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto', 'chacra'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { arriba, conDocumento, mirado, noticia, pagina, prepara }, caminos, { mapa }, { CADA, COPIA, elMasNuevo, ROBOT, trae, vigila }, { anos, porAno }, { pagina: delPuesto }, { pagina: deLaChacra }, { pagina: delViaje }, { prepara: preparaViaje }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa', 'datos', 'origen-anos', 'puesto', 'chacra', 'viaje', 'viaje-modelo'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
 const AHORA = Date.parse('2027-01-01T12:00:00Z');
@@ -379,14 +379,20 @@ test('ninguna vista de la página, con el documento de hoy, habla de nuestro tra
     e.paso = -1; e.puesto.fechas.forEach((_, k) => { e.va = { k, abre: 0, corre: false }; mira(delPuesto(e, { cabe: 400, fila: 38, grueso: 90, quieto: false }), `${a.id} en el puesto, visita ${k}`); });
     e.chacra?.l.find((f) => f.id === a.id)?.momentos.forEach((_, k) => { e.mes = { k, lugar: '', corre: false }; mira(deLaChacra(e, { quieto: false }), `${a.id} en la chacra, mes ${k}`, NUESTRO_EN_LA_CHACRA); });
   }
-  assert.ok(vistas_ > 60, `${vistas_}`);
+  // El documento de hoy puede no traer a nadie dando la vuelta: van las cifras de la ronda del 1 de enero de 2027, y las mismas con el galón más barato.
+  const DE_ENERO = { km: 992, kmLarga: 1619, antes: { fecha: '2026-02-04', valor: 14.49 }, hoy: { fecha: '2026-12-30', valor: 21.1 }, pct: { via: 63, diesel: 46, juntos: 138, extra: 29 }, centimos: { via: [2.9, 10.6], diesel: [2.1, 7.7], juntos: [6.4, 23] } };
+  for (const v of [DE_ENERO, { ...DE_ENERO, hoy: { fecha: '2026-12-30', valor: 13.6 }, pct: { via: 63, diesel: -6, juntos: 53, extra: -4 }, centimos: { via: [2.9, 10.6], diesel: [-1, -0.3], juntos: [2.5, 9] } }]) {
+    const a = e.son[0]; e.viaje = preparaViaje([{ ...a, cortes: {}, camino: { ...a.camino, origenes: [{ lugar: '0401', nombre: 'Arequipa', parte: 75, cortes: [{ via: 'PE-1S', lugar: '0403', desde: '2026-12-25' }], viaje: v }] } }]);
+    for (const [via, diesel] of [[1, 1], [1, 0], [0, 1], [0, 0]]) { e.llaves = { via, diesel, hacia: { via, diesel }, corre: false, origen: '' }; mira(delViaje(e, { alto: 400, aire: 36, ancha: true, quieto: false }), `el viaje con ${via} y ${diesel}`); }
+  }
+  assert.ok(vistas_ > 68, `${vistas_}`);
 });
 
 /** Lo que se sabe del trabajo (qué falta medir, qué no pasó su prueba, qué creemos) va en docs/tablero/cadenas/lecturas.md. En la pantalla, solo lo medido. */
 test('ningún texto de la pantalla habla de cómo se hizo ni de lo que falta hacer', () => {
   const donde = new URL('../../../public/assets/js/tablero/cadenas/', import.meta.url);
   const TRABAJO = /todav[ií]a|\baún\b|aprobad|en prueba|la prueba|sin medir|medido|creemos|con cuidado|nadie anotó|pendiente|validaci|revisad|firmad|provisional|supone|no dice por qué|\.frase\b|\.motivo\b/gi;
-  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto|chacra|reloj)/.test(x))) {
+  for (const f of readdirSync(donde).filter((x) => ['pantalla.js', 'datos.js'].includes(x) || /^(origen|puesto|chacra|viaje|reloj)/.test(x))) {
     const sinNotas = readFileSync(new URL(f, donde), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
     assert.deepEqual([f, sinNotas.match(TRABAJO)], [f, null]);
   }
