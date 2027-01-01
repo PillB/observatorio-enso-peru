@@ -26,6 +26,7 @@ Un `.csv.gz` por fuente, con cinco columnas: `serie,lugar,fecha,valor,publicado`
 | `semanas-crisis`, `crisis` | `datos_crisis.py` | Sale de las vías y de la lluvia |
 | `combustible-diesel`, `mercado-diario` (MINEM y BCRP) | `datos_combustible.py` | El diésel de hoy lo lee el Tablero cada día |
 | `emergencias`, `cultivo-danado`, `emergencias-lista` (INDECI) y `seguro-agricola` (MIDAGRI) | `datos_emergencias.py`, `tools/cadenas_emergencias.py` | Con un comando, cuando se vuelva a cosechar el catálogo (`public/assets/historico/eventos.zip`). Hoy llega al 27 de octubre de 2026 |
+| `cultivo-perdido`, `perdidas-lista` (INDECI, base abierta, 2003 a junio de 2026) | `datos_perdidas.py`, `tools/cadenas_emergencias.py --perdidas` | Dos veces al año, cuando el INDECI la actualice: se baja a mano y se corre un comando |
 | `python/enso/data/cadenas/feriados.csv`, 2019 a 2027 | `datos_feriados.py` | A mano, una vez al año: cada día lleva su norma. Pedir un año que falta detiene la lectura |
 | `rutas-a-lima` (OpenStreetMap) | `tools/cadenas_rutas.py` | Cuando cambie el mapa |
 | `vias.json`, `diesel.json` y `caminos.json`, partes de la pantalla | `tools/cadenas_hoy.py`, `datos_hoy.py`, `datos_caminos.py` | En cada ronda, de `data-vias-mtc` y `data-combustibles` |
@@ -117,6 +118,9 @@ de las cifras se parecen. Tarda medio minuto.
 | SINPAD del INDECI | Dice cuándo pasó cada emergencia, no cuándo la registraron | Se estima con su código, que corre, y con la fecha del reporte del COEN |
 | SINPAD del INDECI | Cada año se registran más: por lluvia, 3 677 en 2019 y 12 005 en 2025 | La cantidad no mide el golpe; para eso van las hectáreas |
 | SINPAD del INDECI | Solo una emergencia de cada ocho trae hectáreas | Si hubo emergencias y ninguna las trae, la semana no sale: no es un cero |
+| Base abierta del INDECI | En una de cada siete emergencias lo perdido y lo afectado son la misma cifra | Van en dos series. Sumarlas cuenta dos veces |
+| Base abierta del INDECI | Hasta 2024 escribe la fecha con el día primero y desde 2025 con el mes primero | El nombre del mes, que viene aparte, tiene que coincidir. Si no, se detiene |
+| Base abierta del INDECI | Antes de 2015 registró poco: 276 hectáreas perdidas en todo 2009 | No se comparan años por el total |
 | Seguro agrícola | El umbral de daño para pagar cambió de 40 % en 2009 a entre 52 y 56 % desde 2020 | Se compara entre departamentos de una campaña, no entre años lejanos |
 
 ## Decisiones, y lo que se les puede objetar
@@ -137,7 +141,7 @@ de las cifras se parecen. Tarda medio minuto.
 ## Lo que no hay
 
 * Bloqueos de la Defensoría con fecha desde septiembre de 2026. Los de Provías llegan a diciembre, sin las vías en concesión.
-* Emergencias después del 27 de octubre de 2026, y hectáreas dañadas después de abril. El portal del INDECI responde solo desde el Perú.
+* Emergencias después del 27 de octubre de 2026, y hectáreas dañadas después de junio. El portal del INDECI responde solo desde el Perú.
 * Los días en que cerró el mercado mayorista: su operador no los publica. En el SIEA tiene carga en 2 921 de los 2 922 días de 2019 a 2026.
 * Por dónde viajó cada carga, ni lo que se perdió en el camino.
 * Una segunda fuente del precio en el puesto.
