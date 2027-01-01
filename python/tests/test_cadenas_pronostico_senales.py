@@ -130,6 +130,11 @@ def test_no_se_dice_que_una_senal_no_ayuda_si_la_prueba_no_vio_a_la_que_si(testi
     assert senales.veredicto([*cortes, *_dos("testigo", *testigo)], "cortes") == dice
 
 
+def test_el_veredicto_sirve_tambien_para_una_senal_que_solo_tiene_otra_pregunta():
+    """El mayorista es señal de lo básico y no de estas. El 1 de enero de 2027 ayudaba en las dos familias y se imprimió «no se ve»."""
+    assert senales.veredicto([*_dos("mayorista", 0.01, 0.02), *_dos("testigo", 0.001, 0.001)], "mayorista") == "ayuda"
+
+
 @pytest.mark.parametrize("ve, dice", [("testigo", "no se ve; si ayuda, es menos de 2.0 %"), ("testigo-fino", "sin dato: la prueba tampoco vio al testigo")])
 def test_manda_el_testigo_que_se_ve_bien_y_el_fino_solo_informa(ve, dice):
     salen = [a for t in ("testigo", "testigo-fino") for a in _dos(t, *((0.001, 0.001) if t == ve else (-0.001, -0.001)))]
