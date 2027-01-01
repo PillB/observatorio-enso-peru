@@ -137,12 +137,16 @@ Con todo publicado una semana más tarde gana 8,7 % [5,4 a 11,9]. El mayorista d
 python -m enso.cadenas.pronostico_canasta_sello CARPETA RAMA 2027-01-04
 ```
 
-Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lunes>.json` y deja `partes/canasta.json` para la pantalla. Tarda unos dos minutos. Va aparte del sello de los precios a propósito: si uno falla, el
-otro sale igual. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
+Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lunes>.json` y deja `partes/canasta.json` para la pantalla. Tarda unos dos minutos. Lo llama la ronda (`ronda.py`, etapa `canasta`), después del sello de los
+precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que sigue, hasta el martes. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
 
-* **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale en `faltan`, con su motivo.
+* **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale sin cifra, con su motivo.
 * **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación, y cuando se renueva sola va en `firma.json` de la rama, en `canasta`: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
+  Trae además cómo le fue en el examen (`origenes`, `rangos.cada`, `ventaja`), que va con cada cifra hasta la página, y la revisión lo mira otra vez.
   Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
+* **En la página** es la lista `basicos` ([contrato.md](contrato.md), K16). La frase firmada la arma `costaria`, en `reglas-canasta.js`, sin decimales, para que nadie la escriba de otra manera. Un renglón con una probabilidad de
+  pasar un corte no pasa la revisión. Vale hasta el martes que sigue; sin sello nuevo, el miércoles no hay cifra, y no se ve la vieja.
+* **Lo que cuesta:** la ronda guarda también los precios de lo básico en 18 departamentos. Ese archivo pasa de 264 mil a 550 mil filas, y cada ronda tarda unos 3 segundos más.
 * **Siempre se sella también `ultimo+propio`,** la regla que iría sin modelo. Así cada semana se sabe si el modelo le sigue ganando.
 
 ## Con qué se paga

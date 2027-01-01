@@ -26,6 +26,9 @@ from .pronostico_panel import DatosNoSirven, Uso, Vista, semana_de
 PREGUNTA, CARPETA = "canasta", "sellos-canasta"
 EXAMEN = Path(__file__).with_name("firma_examen_canasta.csv")
 DICIEMBRE = Path(__file__).with_name("firma_canasta_diciembre.json")
+#: Lo que pide quien sella de la firma, rija o no (``pronostico_canasta_sello.firma_de``). ``anchoMayor``: de 2022 a 2026 casi no hubo rangos de 80 % más
+#: anchos que esos puntos, y no se sabe cómo les va. Uno más ancho no se publica, y aquí no cuenta: nadie lo vio, y contener con él no dice nada de los demás.
+SU_EXAMEN = ("origenes", "rangos", "ventaja", "anchoMayor")
 #: Lo que costaba antes vale 100: el sello dice cuánto cambia, en %, y la pérdida va en partes de ese costo.
 ANTES = 100.0
 
@@ -51,12 +54,17 @@ def _costo(paso: Vista, departamento: str, semana: date) -> float:
     return float(paso.de(*clave)[donde]) if clave in set(paso.claves) and 0 <= donde < len(paso.semanas) else math.nan
 
 
+def _caso(cambio: dict[str, float], costo: float, mayor: float) -> list[tuple[float, ...]]:
+    q = [ANTES + cambio[f"p{round(100 * n):02d}"] for n in CON_NOTA]
+    return [cuentas.caso(q, costo, ANTES)] if cambio["p90"] - cambio["p10"] <= mayor else []
+
+
 def _de_uno(sello: dict, semana: date, paso: Vista, de: str) -> Iterator[Cuenta]:
+    mayor = primera()["anchoMayor"]
     for r in sello["respuestas"]:
         costo = _costo(paso, r["departamento"], semana)
         for dice in r["respuestas"] if math.isfinite(costo) else ():
-            q = [ANTES + dice["cambio"][f"p{round(100 * n):02d}"] for n in CON_NOTA]
-            yield cuentas.junta((PREGUNTA, dice["regla"], r["departamento"], semana), de, [cuentas.caso(q, costo, ANTES)])
+            yield cuentas.junta((PREGUNTA, dice["regla"], r["departamento"], semana), de, _caso(dice["cambio"], costo, mayor))
 
 
 def de_sellos(buenos: dict[date, dict], paso: Vista, de: str = SELLO) -> list[Cuenta]:

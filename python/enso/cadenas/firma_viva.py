@@ -349,9 +349,12 @@ def renueva(bases: dict, todas: Sequence[Cuenta], malos: dict[date, str], lunes:
 
 
 def de_lo_basico(carpeta: Path, rama: Path, lunes: date) -> dict:
-    """La de lo básico por departamento, con las mismas reglas. Va aparte porque sus sellos y su primera firma van aparte."""
+    """La de lo básico por departamento, con las mismas reglas. Va aparte porque sus sellos y su primera firma van aparte. Retirada, lleva igual su examen: sin él no se
+    podría seguir sellando, y sin sellos no volvería nunca."""
     base = canasta.primera()
-    return decide(base, *canasta.todas(carpeta, rama, lunes), lunes) if base.get("firma") else base
+    if not base.get("firma"):
+        return base
+    return {**{k: base[k] for k in canasta.SU_EXAMEN}, **decide(base, *canasta.todas(carpeta, rama, lunes), lunes)}
 
 
 def _las_primeras(salida: Path) -> dict:

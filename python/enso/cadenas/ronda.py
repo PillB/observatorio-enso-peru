@@ -10,6 +10,7 @@ La carpeta es la rama ``data-cadenas``::
     revisiones.csv                 lo que la fuente corrigió o retiró después
     partes/<equipo>.json           lo que no sale de esa historia: pronósticos, caminos, vías, diésel, y lo que se calcula con ella: límites y flete
     sellos/<lunes>.json            cada pronóstico, antes de que existiera la semana que pronostica. No se reescribe
+    sellos-canasta/<lunes>.json    lo mismo, de cuánto costará lo básico en cada departamento
     respaldo/                      lo que dijo el reporte diario del MIDAGRI mientras el SIEA callaba (``reemplazo.py``). No es historia
     firma.json                     qué pronóstico se puede publicar: se renueva, baja o retira sola cada lunes
     cadenas.json, estado.json      lo que toma la página, y lo que mira quien vigila
@@ -34,7 +35,7 @@ from typing import Callable, Iterable, Mapping, NamedTuple, Optional
 from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
-from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_sello, reemplazo
+from . import alzas, cultivos_pantalla, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta, pronostico_canasta_sello, pronostico_sello, reemplazo
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -47,9 +48,15 @@ def _de_los_cinco(k: Clave) -> bool:
     return k.serie.split(".")[1] in documento.ALIMENTOS
 
 
+def _del_puesto(k: Clave) -> bool:
+    """De Lima, todos. De los demás departamentos, solo lo básico: con eso se dice cuánto costará. Guardarlo todo multiplicaría la rama por ocho."""
+    return k.lugar == "15" or pronostico_canasta.del_puesto(k.serie, k.lugar)
+
+
 #: Qué se guarda de cada archivo. Los precios y las toneladas de Lima, de todos: las reglas aprenden de otros alimentos, y cuánto crece lo que llega se mide con todos.
+#: Si aquí entra un lugar más, la rama que ya existe no tiene su historia: hay que borrarle ese archivo, y la ronda lee todo otra vez.
 SIEA: dict[str, Callable[[Clave], bool]] = {
-    "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": lambda k: k.lugar == "15"}
+    "siea-ingreso": lambda k: True, "siea-origen": _de_los_cinco, "siea-precio-lima": lambda k: True, "siea-precio-ciudad": _del_puesto}
 SIEA_ID = "siea"
 #: (desde, hoy) → archivo → filas de la fuente, desde ese día y sin el de hoy.
 LeeDesde = Callable[[date, date], Mapping[str, Iterable[tuple]]]
@@ -317,6 +324,8 @@ class Piezas(NamedTuple):
     firmadas: Path
     #: De dónde salen los días que el SIEA todavía no da.
     reemplazo: Optional[reemplazo.Reemplazo] = None
+    #: Lo básico por departamento: deja ``sellos-canasta/<lunes>.json`` y ``partes/canasta.json``.
+    sella_canasta: Callable[[Path, Path, date], None] = pronostico_canasta_sello.en_la_rama
 
 
 def _guardado(rama: Path, p: Piezas) -> dict[str, dict]:
@@ -351,19 +360,19 @@ def _carpeta_de_datos(tmp: Path, datos: dict[str, dict], p: Piezas) -> Path:
     return como_archivos({**de_dias, **enteras}, tmp)
 
 
-def _toca_sellar(rama: Path, ahora: datetime) -> Optional[date]:
-    """El lunes de esta semana, si falta su sello y todavía se puede: desde las cuatro de ese lunes y todo el martes (``pronostico_sello.TARDE``)."""
+def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
+    """El lunes de esta semana, si en esa carpeta falta su sello y todavía se puede: desde las cuatro de ese lunes y todo el martes (``pronostico_sello.TARDE``)."""
     desde_las_cuatro = ahora.astimezone(LIMA) - timedelta(hours=HORA_DEL_SELLO)
     lunes = documento.lunes(desde_las_cuatro.date())
     a_tiempo = (ahora.astimezone(LIMA).date() - lunes).days <= pronostico_sello.TARDE
-    return lunes if a_tiempo and not (rama / "sellos" / f"{lunes}.json").exists() else None
+    return lunes if a_tiempo and not (sellos / f"{lunes}.json").exists() else None
 
 
 #: Lo que se vuelve a armar en cada ronda. Cada una por su lado: si una falla, la página sigue sin ella.
 CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("alzas", "Alzas de golpe", _deja_alzas), ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
               ("flete", "Diésel de cada viaje", _deja_flete))
 #: Lo que hace la ronda por su cuenta. Su renglón no dice si alguna fuente respondió.
-PROPIAS = {"firma", "pronostico", "documento", *(x[0] for x in CADA_RONDA)}
+PROPIAS = {"firma", "pronostico", "canasta", "documento", *(x[0] for x in CADA_RONDA)}
 
 
 def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict], ahora: datetime) -> list[dict]:
@@ -372,7 +381,7 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
         def carpeta() -> Path:
             return _carpeta_de_datos(Path(tmp), datos, p)
 
-        def cada_lunes(hace: Callable[[Path, Path, date], None]) -> str:
+        def cada_lunes(hace: Callable[[Path, Path, date], None], lunes: date) -> str:
             hace(carpeta(), rama, lunes)
             return lunes.isoformat()
 
@@ -380,8 +389,11 @@ def _etapas(rama: Path, datos: dict[str, dict], p: Piezas, antes: dict[str, dict
             doc = arma(carpeta(), [p.firmadas, rama / "partes"], ahora)
             publica(rama, doc)
             return doc["datosHasta"]
-        lunes, del_lunes = _toca_sellar(rama, ahora), (("firma", "Firma de cada pronóstico", p.firma), ("pronostico", "Pronóstico del lunes", p.sella))
-        salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace), ahora) if lunes else antes.get(i) for i, nombre, hace in del_lunes]
+        # Cada sello se mira en su carpeta: uno que falla se intenta otra vez, y el otro ni se repite ni espera.
+        de_precios, de_canasta = (_toca_sellar(rama / x, ahora) for x in ("sellos", pronostico_canasta_sello.SELLOS))
+        del_lunes = (("firma", "Firma de cada pronóstico", p.firma, de_precios or de_canasta), ("pronostico", "Pronóstico del lunes", p.sella, de_precios),
+                     ("canasta", "Lo básico por departamento", p.sella_canasta, de_canasta))
+        salen = [etapa(i, nombre, antes.get(i), lambda: cada_lunes(hace, lunes), ahora) if lunes else antes.get(i) for i, nombre, hace, lunes in del_lunes]
         salen += [etapa(i, nombre, antes.get(i), lambda: deja(carpeta(), rama, ahora), ahora) for i, nombre, deja in CADA_RONDA]
         return [*filter(None, salen), etapa("documento", "Documento de la pantalla", antes.get("documento"), documenta, ahora)]
 

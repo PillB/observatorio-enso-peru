@@ -48,6 +48,13 @@ def test_no_cuenta_lo_que_no_ha_terminado_ni_el_departamento_que_la_fuente_ya_no
     assert canasta.de_sellos({PRIMERO + SEMANA: sello}, costos) == []
 
 
+def test_un_rango_mas_ancho_que_los_que_se_examinaron_no_cuenta_a_favor():
+    """De 20 menos a 20 más son 40 puntos, y cuenta. Con una décima más nadie lo ve: se sabe qué pasó, y son cero casos."""
+    sello = {"respuestas": [dice("15", (-30, -20, -5, 0, 5, 20, 30)), dice("20", (-30, -20, -5, 0, 5, 20.1, 30))]}
+    salen = canasta.de_sellos({PRIMERO: sello}, paso({d: {CUARTA: 101.0} for d in ("15", "20")}))
+    assert {c.alimento: (c.casos, c.en80) for c in salen} == {"15": (1, 1), "20": (0, 0)}
+
+
 def test_diciembre_llena_justo_lo_que_hay_entre_el_examen_y_el_primer_sello():
     ultima = max(c.semana for c in cuentas.del_examen(canasta.EXAMEN))
     cuartas = [lunes + 3 * SEMANA for lunes in canasta.diciembre()]
@@ -84,7 +91,7 @@ def _guarda(rama, lunes: date, cambios) -> None:
 def rama(tmp_path, monkeypatch):
     """Nada cambia de precio en todo 2027: cada costo es 100."""
     (tmp_path / canasta.CARPETA).mkdir()
-    monkeypatch.setattr(canasta, "lo_que_paso", lambda carpeta: paso({d: {PRIMERO + n * SEMANA: 100.0 for n in range(-1, 40)} for d in canasta.primera()["firmados"]}))
+    monkeypatch.setattr(canasta, "lo_que_paso", lambda carpeta: paso({d: {PRIMERO + n * SEMANA: 100.0 for n in range(-1, 60)} for d in canasta.primera()["firmados"]}))
     return tmp_path
 
 
@@ -103,14 +110,17 @@ def test_un_lunes_perdido_en_enero_no_deja_la_pantalla_vacia_en_febrero(rama, mo
     assert [lunes for lunes, f in sin.items() if f["vence"] <= lunes.isoformat()] != []
 
 
-def test_si_lo_que_dice_deja_de_cumplirse_la_pantalla_se_apaga_sola(rama):
-    """Dice que todo sube de 20 a 26 %, y nada cambia."""
-    for n in range(20):
-        _guarda(rama, PRIMERO + n * SEMANA, (20, 21, 22, 23, 24, 25, 26))
-    ultima = _lunes(rama, 20)[-1]
-    (rama / "firma.json").write_text(json.dumps({"canasta": ultima}), encoding="utf-8")
-    lunes = PRIMERO + 20 * SEMANA
-    assert ultima["firma"] is None and all(firma_de(rama / "firma.json").motivo(d, lunes) for d in canasta.primera()["firmados"])
+@pytest.mark.parametrize("curado, rige", [(0, False), (30, True)])
+def test_si_lo_que_dice_deja_de_cumplirse_se_apaga_sigue_sellando_y_vuelve(rama, monkeypatch, curado, rige):
+    """Veinte lunes dice que todo sube de 20 a 26 %, y nada cambia. Después acierta ocho de cada diez."""
+    monkeypatch.setattr(viva, "verdades", lambda carpeta, preguntas: {})
+    for n in range(20 + curado):
+        _guarda(rama, PRIMERO + n * SEMANA, (-3, -2, -1, 0, 1, 2, 3) if n >= 20 and n % 5 else (20, 21, 22, 23, 24, 25, 26))
+    lunes = PRIMERO + (20 + curado) * SEMANA
+    viva.deja(rama, rama / "sellos", rama / "firma.json", lunes)
+    suya = firma_de(rama / "firma.json")
+    assert json.loads((rama / "firma.json").read_text(encoding="utf-8"))["canasta"]["anchoMayor"] == 40
+    assert suya.regla == REGLA and {not suya.motivo(d, lunes) for d in canasta.primera()["firmados"]} == {rige}
 
 
 def test_la_firma_de_la_rama_lleva_lo_basico_y_la_lee_quien_sella(tmp_path, monkeypatch):

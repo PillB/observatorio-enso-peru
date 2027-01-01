@@ -15,6 +15,8 @@ from enso.cadenas import calor  # noqa: E402
 from enso.cadenas import documento as d  # noqa: E402
 from enso.cadenas import crecimiento, efectos_enlaces, inflacion  # noqa: E402
 from enso.cadenas import origenes as o  # noqa: E402
+from enso.cadenas import pronostico_canasta as canasta  # noqa: E402
+from enso.cadenas import pronostico_canasta_sello as sello  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
 LUNES = date(2026, 12, 21)
@@ -549,6 +551,28 @@ def test_cada_origen_dice_tambien_cuanto_pesa_ahora():
     sale = d._con_ahora(doc)["caminos"]
     assert sale[0]["origenes"] == [{"lugar": "0401", "parte": 4, "ahora": 20.0}, *origenes[1:]] and sale[1] == doc["caminos"][1]
     assert d._ahora({**papa, "departamentos": [], "sinLugar": [1, 0, 0, 0, 0]}) == {}, "cuatro semanas sin nada no se reparten"
+
+
+@pytest.fixture
+def con_basicos(carpeta, tmp_path):
+    """Los 19 del lunes 28 de diciembre, con la firma que viene con el código. Huánuco calla."""
+    firma, cambio = sello.firma_de(sello.FIRMA), {"p05": -3.11, "p10": -2.1, "p25": 0.0, "p50": 3.0, "p75": 5.0, "p90": 8.9, "p95": 11.0}
+    calla = {"10": (None, "su último precio es del 18")}
+    salen = [sello.a_la_pantalla(x, *calla.get(x, (cambio, "")), firma, date(2026, 12, 28)) for x in canasta.pesos()]
+    (tmp_path / "canasta.json").write_text(json.dumps({"basicos": salen}), encoding="utf-8")
+    return d.con_partes(d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path)
+
+
+def test_lo_basico_por_departamento_pasa_la_revision_de_la_pagina(con_basicos, tmp_path):
+    (tmp_path / "salida.json").write_text(json.dumps(con_basicos), encoding="utf-8")
+    assert d.revisa(tmp_path / "salida.json") == "" and len(con_basicos["basicos"]) == 19
+    assert [x["nombre"] for x in con_basicos["basicos"] if not x["publicable"]] == ["Huánuco"]
+
+
+@pytest.mark.parametrize(("generado", "quedan"), [("2027-01-06T04:59:00Z", 19), ("2027-01-06T05:00:00Z", 0)])
+def test_las_proximas_cuatro_semanas_lo_son_hasta_el_martes_que_sigue(con_basicos, generado, quedan):
+    """A más tardar ese martes, en Lima, hay otro sello."""
+    assert len(d.vigente({**con_basicos, "generado": generado})["basicos"]) == quedan
 
 
 @pytest.mark.parametrize(("generado", "hasta", "precio", "sale"), [

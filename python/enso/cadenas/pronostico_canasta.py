@@ -127,11 +127,17 @@ def _publicado(t: Tabla) -> dict[int, date]:
     return {int(s): date.fromordinal(int(por[max(0, k + 1 - 2 * MES):k + 1].max())) for k, s in enumerate(semanas)}
 
 
+def del_puesto(serie: str, lugar: str) -> bool:
+    """Los precios del puesto que entran en la cuenta: de cada departamento, solo sus básicos. La ronda guarda estos mismos (``ronda.SIEA``)."""
+    grupo, _, alimento = serie.partition(".")
+    return grupo == PUESTO and alimento in pesos().get(lugar[:2], {})
+
+
 def filas(carpeta: Path, uso: Uso) -> list[tuple]:
     """Los precios de los dos archivos y lo que cuestan juntos en cada departamento."""
     basicos = {a for k in pesos().values() for a in k}
     ciudad, lima = (carpeta / a for a in ARCHIVOS)
-    salen = [*_filas(ciudad, lambda s, _: s.split(".", 1)[0] == PUESTO and s.split(".", 1)[1] in basicos),
+    salen = [*_filas(ciudad, del_puesto),
              *_filas(lima, lambda s, lugar: s.split(".", 1)[0] == MAYOR and s.split(".", 1)[1] in basicos and lugar == "lima-mayor")]
     return [*salen, *resultados(Tabla(salen, uso))]
 
