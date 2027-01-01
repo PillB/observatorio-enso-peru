@@ -18,7 +18,7 @@ from typing import Sequence
 
 import numpy as np
 
-from .pronostico_banco import CORRIGE, Corrida, lo_que_paso
+from .pronostico_banco import CORRIGE, PROPIO, Corrida, lo_que_paso
 from .pronostico_bases import Pregunta
 from .pronostico_notas import dentro, media
 from .pronostico_panel import Tabla, semana_de
@@ -50,7 +50,7 @@ def _conocido(tabla: Tabla, origen: date, fechas: Sequence[date], p: Pregunta) -
 
 
 def que_corrige(c: Corrida, tabla: Tabla) -> Corrida:
-    """La misma corrida, con el ancho de cada modelo corregido lunes a lunes. Los lunes tienen que venir en orden."""
+    """La misma corrida, con el ancho de cada modelo corregido lunes a lunes: uno para todos los alimentos. Los lunes tienen que venir en orden."""
     p, medio, sale = c.pregunta, list(c.pregunta.niveles).index(0.5), c.cuantiles.copy()
     ancho = np.zeros((len(c.modelos), len(p.horizontes)))  # en logaritmo
     contado = np.zeros((len(c.origenes), *c.cuantiles.shape[2:4]), bool)
@@ -66,3 +66,12 @@ def que_corrige(c: Corrida, tabla: Tabla) -> Corrida:
         centro = c.cuantiles[:, o, :, :, medio:medio + 1]
         sale[:, o] = centro * (c.cuantiles[:, o] / centro) ** np.exp(ancho)[:, None, :, None]
     return c._replace(modelos=[m + CORRIGE for m in c.modelos], cuantiles=sale, fallas=[f._replace(modelo=f.modelo + CORRIGE) for f in c.fallas])
+
+
+def que_corrige_lo_propio(c: Corrida, tabla: Tabla) -> Corrida:
+    """Igual, con un ancho por alimento, que aprende solo de sus casos. Es para las toneladas: con uno común, el de la zanahoria salía demasiado ancho."""
+    sale = c.cuantiles.copy()
+    for k, objetivo in enumerate(c.pregunta.objetivos):
+        solo = c._replace(pregunta=c.pregunta._replace(objetivos=(objetivo,)), cuantiles=c.cuantiles[:, :, k:k + 1], referencia=c.referencia[:, k:k + 1])
+        sale[:, :, k:k + 1] = que_corrige(solo, tabla).cuantiles
+    return c._replace(modelos=[m + PROPIO for m in c.modelos], cuantiles=sale, fallas=[f._replace(modelo=f.modelo + PROPIO) for f in c.fallas])

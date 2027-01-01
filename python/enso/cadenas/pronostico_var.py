@@ -90,7 +90,8 @@ def _series(vista: Vista, p: Pregunta, juego: str, causas: Sequence[Causa]) -> n
         pares += [(f"{OTRA[s.split('.')[0]]}.{s.split('.')[1]}", lugar) for s, lugar in p.objetivos]
     columnas = [_rellena(historia_de(vista, *o).dia, o[0]) for o in pares]
     if juego == "PIC":
-        columnas += [_rellena(vista.de(c.serie, c.lugar), c.serie) for c in causas if not c.por_alimento]
+        de_cada_uno = [s.split(".")[1] for s, _ in p.objetivos]
+        columnas += [_rellena(vista.de(c.serie, lugar), f"{c.serie} de {lugar}") for c in causas for lugar in (de_cada_uno if c.por_alimento else [c.lugar])]
     return np.column_stack(columnas)
 
 
