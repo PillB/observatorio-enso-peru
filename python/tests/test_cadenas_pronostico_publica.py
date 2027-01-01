@@ -36,6 +36,11 @@ def _clima(d) -> list[list]:
     return [[calor.SERIE, v, LUNES - 7 * UN_DIA, 20.0, LUNES] for v in calor.VALLES]
 
 
+def _puesto(dias) -> list[list]:
+    """Lo que se paga en el puesto, quieto: aquí no se prueba, pero el documento lo pide."""
+    return [[f"precio-consumidor.{v}", "15", x, 5.0, x] for v, _ in documento.DE_CONSUMO.values() for x in dias]
+
+
 @pytest.fixture(scope="module")
 def carpeta(tmp_path_factory):
     """Ocho años de precios que caminan al azar y de toneladas parejas, hasta el miércoles 30. El limón salta al triple ese miércoles."""
@@ -49,7 +54,7 @@ def carpeta(tmp_path_factory):
             precio += [[f"precio-mayor.{s}", "lima-mayor", x, f"{v:.4f}", x + UN_DIA] for x, v in zip(dias, camina) if x.weekday() < 6]
         ingreso += [[f"ingreso.{a}", "lima-mayor", x, 100 + x.weekday(), x + 2 * UN_DIA] for x in dias]
     origen = [[f"origen.{f[0].split('.')[1]}", "12", *f[2:]] for f in ingreso]  # todo de un departamento
-    for nombre, filas in (("siea-precio-lima.csv.gz", precio), ("siea-ingreso.csv.gz", ingreso), ("siea-origen.csv.gz", origen), (calor.TEMPERATURA, _clima(d))):
+    for nombre, filas in (("siea-precio-lima.csv.gz", precio), ("siea-precio-ciudad.csv.gz", _puesto(dias[-60:])), ("siea-ingreso.csv.gz", ingreso), ("siea-origen.csv.gz", origen), (calor.TEMPERATURA, _clima(d))):
         with gzip.open(d / nombre, "wt", encoding="utf-8", newline="") as f:
             csv.writer(f).writerows([["serie", "lugar", "fecha", "valor", "publicado"], *filas])
     return d

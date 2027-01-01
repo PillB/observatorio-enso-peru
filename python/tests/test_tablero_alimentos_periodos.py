@@ -63,15 +63,15 @@ def _hoy_creible(x: dict) -> bool:
 def test_lo_publicado_es_lo_que_da_este_calculo(doc):
     """La muestra del repositorio solo tiene papa y limón, y su día de referencia es el 28. La foto del 31 trae los 25 con el día 30.
 
-    Si se vuelve a poner la foto anterior, la temporada de la papa coincide con la muestra y esta prueba falla. El salto del limón
-    al por mayor (2,38 a 5,92) es el del 30 de diciembre, no un número copiado de la muestra de ciudades. El aceite en «Hoy» salía
+    Si se vuelve a poner la foto anterior, la temporada de la papa coincide con la muestra y esta prueba falla. El limón al por
+    mayor llegó a 5,92 el 30 de diciembre, no un número copiado de la muestra de ciudades. El aceite en «Hoy» salía
     +4,89 % con el promedio de ±3 días y +4,18 % en el mismo día de la semana.
     """
     sale = publicado("periodos")
-    assert (sale["extraido"], sale["datosHasta"], sale["mayorHasta"], sale["limaHasta"], sale["saltados"]) == ("2026-12-31", "2026-12-30", "2026-12-30", "2026-12-30", 6)
+    assert (sale["extraido"], sale["datosHasta"], sale["mayorHasta"], sale["limaHasta"], sale["saltados"]) == ("2026-12-31", "2026-12-30", "2026-12-31", "2026-12-30", 6)
     hoy = sale["periodos"]["hoy"]
     assert len(hoy["alimentos"]) == 25 and all(_hoy_creible(x) for x in hoy["alimentos"].values())
-    assert (hoy["mayorista"]["Limón"]["antes"], hoy["mayorista"]["Limón"]["precio"]) == (2.38, 5.92)
+    assert hoy["mayorista"]["Limón"]["antes"] == 5.92  # el salto del 30, que ahora es el día anterior al 31
     assert hoy["alimentos"]["Aceite"]["anual"] == 4.18 and hoy["alimentos"]["Papa"]["anual"] == 82.94
     assert doc["periodos"]["temporada"]["alimentos"]["Papa"] != sale["periodos"]["temporada"]["alimentos"]["Papa"]
 
@@ -150,11 +150,41 @@ def test_un_alza_se_avisa_solo_si_tambien_sube_al_por_mayor_en_esa_ciudad():
 
 def test_lo_que_entra_a_lima_en_un_dia_se_compara_con_el_mismo_dia_de_la_semana():
     t = {"Papa": {dia(0): 100.0, dia(1): 10.0, dia(7): 200.0}}
-    assert arma.a_lima(t, "hoy", LUNES)["Papa"] == {"toneladas": 100, "cambio": -50.0, "anual": None}
+    assert arma.a_lima(t, "hoy", LUNES, {"Papa": LUNES})["Papa"] == {"toneladas": 100, "antes": 200, "cambio": -50.0, "anual": None}
 
 
 def test_sin_un_tramo_no_se_inventa_un_cero():
-    assert arma.a_lima({"Papa": {dia(1): 10.0}}, "semana", LUNES)["Papa"]["cambio"] is None
+    assert arma.a_lima({"Papa": {dia(1): 10.0}}, "semana", LUNES, {"Papa": LUNES})["Papa"]["cambio"] is None
+
+
+def _entradas(ultimo_de_productores: int) -> list[list]:
+    """Tres semanas de dos mercados: la papa entra al mayorista y un poco a productores; el arroz, solo a productores."""
+    mayor, productores = "Gran Mercado Mayorista De Lima", "Mcdo Prod. Santa Anita"
+    papa, arroz = (next(g for g, a in arma.GRUPOS.items() if a == que) for que in ("Papa", "Arroz"))
+    todos = [[dia(k), mayor, papa, 1000.0] for k in range(21)]
+    return todos + [x for k in range(ultimo_de_productores, 21) for x in ([dia(k), productores, papa, 5.0], [dia(k), productores, arroz, 300.0])]
+
+
+def test_un_mercado_que_todavia_no_reporta_no_es_que_no_haya_llegado_nada():
+    """El 30 de diciembre de 2026 el mercado de productores no había mandado el día: seis alimentos salieron con 0 toneladas y −100 %."""
+    l = _entradas(ultimo_de_productores=1)
+    reporta = arma.ultimo_reporte(l, LUNES)
+    hoy = arma.a_lima(arma.toneladas(l), "hoy", LUNES, reporta)
+    assert hoy["Arroz"] == {"toneladas": 300, "antes": 300, "cambio": 0.0, "anual": None, "hasta": dia(1).isoformat()}
+    assert "hasta" not in hoy["Papa"] and hoy["Papa"]["toneladas"] == 1000  # la papa sigue al mercado donde más entra
+    assert arma.a_lima(arma.toneladas(l), "semana", LUNES, reporta)["Arroz"]["cambio"] == 0.0
+
+
+def test_un_mercado_con_una_semana_de_atraso_deja_su_alimento_sin_dato():
+    for atraso, esta in ((6, True), (7, False)):
+        l = _entradas(ultimo_de_productores=atraso)
+        assert ("Arroz" in arma.a_lima(arma.toneladas(l), "hoy", LUNES, arma.ultimo_reporte(l, LUNES))) is esta
+
+
+def test_en_lo_publicado_ningun_alimento_deja_de_llegar_a_lima_del_todo():
+    """Lo que falló de verdad: 0 toneladas en seis alimentos a la vez."""
+    ceros = {cual: [a for a, x in p["ingreso"].items() if x["toneladas"] == 0] for cual, p in publicado("periodos")["periodos"].items()}
+    assert all(len(x) <= 1 for x in ceros.values()), ceros
 
 
 # --- Los datos generales ---------------------------------------------------------------------------------------------------------

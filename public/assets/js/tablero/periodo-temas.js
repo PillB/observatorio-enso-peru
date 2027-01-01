@@ -12,6 +12,7 @@ import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
+import { serieParaPronostico } from './pronostico-indicador.js';
 import { variacionPais } from './variacion.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
@@ -165,14 +166,16 @@ function enRenglon(pct, tramo, sin = 'sin contar') {
 /** En la tarjeta, el cambio que no cuenta una falla lo dice una vez. */
 const sinLaFalla = (pct, tramo, p) => (pct && tramo.juntos?.length ? enRenglon(`${pct} ${contraQue(tramo, p)}`, tramo, 'sin') : '');
 /** Una enfermedad lleva en grande cuánto cambió su última semana, y su flecha dice eso mismo; los demás números, cuánto cambió el periodo. */
-const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
-  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : null);
+/** Sin nada con qué comparar el periodo («sin 2025»), el que eligió la persona conserva la suya de ahora, que dice contra qué va. Los hechos no: en el periodo
+ * cuentan los que empezaron, y su flecha es de los que siguen. */
+const flechaDe = (x, m, { h, variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
+  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : x.elegido && !h && x.cambio || null);
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------
@@ -216,8 +219,16 @@ export function numeroEn(x, filas, periodo) {
   const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : altosEn(de, filas, p), cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
+/** ¿El número junta más de una semana? Entonces lo de la próxima se le suma: «120.850 · ≈ 25.833» parecía una caída. */
+const juntaSemanas = ({ tramo, desdeNov }, s) => (tramo ? !tramo.promedio && tramo.periodo !== 'semana' : Boolean(s.nuevos || desdeNov));
+/** La tarjeta y su ventana usan la misma historia, y el pronóstico dice qué mide si no es lo mismo que el número: de los cortes de agua, el periodo cuenta los
+ * nuevos y la historia es de los que siguen en curso (``foto``). */
+function conPronostico(x, filas) {
+  const s = serieParaPronostico(x, filas);
+  return { ...x, seriePronostico: s && (s.promedio ? { ...s, foto: x.foto } : { ...s, nuevos: juntaSemanas(x, s) }) };
+}
 /** Un número suelto con su color: el que eligió la persona. */
-export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, periodo), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
+export const conColorEn = (x, filas, periodo) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
 
 /** En la sala, la nota del tema dice qué va con lo del año: «diarrea en 2026» al lado de su cifra lo repetía, y no cabía. */
 const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? numeros.map((x) => (x.soloHoy && x.boletin ? { ...x, que: x.que.replace('de episodios de diarrea', 'de diarreas'), lejos: deLejos(x).replace(/ en \d{4}$/, '') } : x)) : numeros);
@@ -225,7 +236,7 @@ const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? 
 export function conPeriodo(temas, filas, periodo) {
   const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
   return conSemaforo(temas.map(base), filas, cortes).map((t) => {
-    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const pone = (x) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: x.semaforo, sinColor: x.sinColor });
     const con = { ...t, numeros: sinRepetirAno(t.numeros.map(pone)), despues: t.despues.map(pone) };
     return { ...con, color: colorDe(con, deLejos) };
   });

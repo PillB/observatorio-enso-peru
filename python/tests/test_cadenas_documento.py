@@ -30,19 +30,26 @@ def _escalon(dia, segunda, primera, medio, ultima):
     return ultima if dia >= LUNES else medio if dia >= segunda else primera
 
 
+def _puesto(dia):
+    """Lo que se paga en dos ciudades: el archivo de la fuente las trae todas."""
+    return [[f"precio-consumidor.{v}", lugar, dia, pagan + (dia >= LUNES), dia] for v, _ in d.DE_CONSUMO.values() for lugar, pagan in (("15", 6), ("08", 1))]
+
+
 @pytest.fixture
 def carpeta(tmp_path):
     """Seis semanas, hasta el martes 29. Llegan 10 t al día en la primera, 20 en las de en medio y 8 en la última entera; el precio va de 2 a 5 y a 3 soles."""
-    ingreso, precio, dia = [], [], LUNES - timedelta(days=28)
+    ingreso, precio, puesto, dia = [], [], [], LUNES - timedelta(days=28)
     segunda = dia + timedelta(days=7)
     while dia <= date(2026, 12, 29):
         for clave in d.ALIMENTOS:
             ingreso.append([f"ingreso.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 10, 20, 8), dia])
             precio.append([f"precio-mayor.{clave}", "lima-mayor", dia, _escalon(dia, segunda, 2, 5, 3), dia])
         precio += [[f"precio-mayor.{v}", "lima-mayor", dia, 1.5 + (dia >= LUNES), dia] for v, _ in d.VARIEDAD.values() if "." in v]
+        puesto += _puesto(dia)
         dia += timedelta(days=1)
     _escribe(tmp_path / "siea-ingreso.csv.gz", ingreso)
     _escribe(tmp_path / "siea-precio-lima.csv.gz", precio)
+    _escribe(tmp_path / "siea-precio-ciudad.csv.gz", puesto)
     _escribe(tmp_path / o.ARCHIVO, [["origen" + s[len("ingreso"):], lugar, *lo] for s, _, *lo in ingreso for lugar in ("15", "1502")])
     _clima(tmp_path, [(lugar, LUNES + n * d.SEMANA, 20.0 + n) for lugar in calor.VALLES for n in (-1, 0, 1)])
     return tmp_path
@@ -156,7 +163,7 @@ def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_pa
     (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "abasto-papa", "corte": "2026-12-27"}], "examen": {"mejora": 7}}), encoding="utf-8")
     sale = d.con_partes(doc, partes)
     assert [e for e in sale["enlaces"] if (e["de"], e["a"]) == ("lluvia", "abasto-papa")] == [medido]
-    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 20 and sale["nodos"] == doc["nodos"]
+    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 25 and sale["nodos"] == doc["nodos"]
     assert sale["pronosticos"] == [{"nodo": "abasto-papa", "corte": "2026-12-27"}] and sale["examen"] == {"mejora": 7}
     assert doc["pronosticos"] == [] and doc["examen"] is None, "el de partida no cambia"
 
@@ -189,6 +196,16 @@ def test_el_ultimo_dia_dice_la_variedad_y_cuanto_costaba_cuatro_semanas_antes(ca
     zanahoria = _por(doc["nodos"], "id", "precio-zanahoria")["reciente"]
     assert (zanahoria["valor"], zanahoria["indice"], zanahoria["antes"]["valor"]) == (3, 3, 5)
     assert "reciente" not in _por(doc["nodos"], "id", "abasto-papa"), "las toneladas de un día no se comparan con las de una semana"
+
+
+def test_lo_que_se_paga_en_el_puesto_es_el_de_lima_y_de_la_variedad_que_se_sigue(carpeta):
+    """El mismo archivo trae cada ciudad: en el Cusco la papa va a 1 y 2 soles, y en Lima a 6 y 7. Aquí no hay índice: la serie es la de esa variedad."""
+    doc = d.arma(carpeta, date(2026, 12, 28), AHORA)
+    papa = _por(doc["nodos"], "id", "consumo-papa")
+    assert papa["reciente"] == {"fecha": "2026-12-28", "valor": 7, "variedad": "Papa yungay", "indice": 7, "antes": {"fecha": "2026-11-30", "valor": 6}}
+    assert (papa["grupo"], papa["lugar"], papa["hoy"]["valor"]) == ("consumo", "15", 7) and _por(doc["nodos"], "id", "precio-papa")["lugar"] == "lima-mayor"
+    assert _por(doc["aportes"], "nodo", "consumo-papa")["total"] == 16.7
+    assert {(e["de"], e["a"], e["evidencia"]) for e in doc["enlaces"] if e["a"].startswith("consumo")} == {(f"precio-{c}", f"consumo-{c}", "sin-dato") for c in d.ALIMENTOS}
 
 
 def test_sin_precio_ese_dia_vale_el_anterior_y_se_dice_de_que_dia_es():

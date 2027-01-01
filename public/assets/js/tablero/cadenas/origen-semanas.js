@@ -57,10 +57,10 @@ const dibujo = (cuerpo, ancho, alto, dice) => html`<svg class="${alto === ALTO ?
 const meses = (fechas) => html`<div class="cad-meses" aria-hidden="true">${fechas.map((f, k) => html`<span>${k === 0 || f.slice(5, 7) !== fechas[k - 1].slice(5, 7) ? MES[Number(f.slice(5, 7)) - 1] : ''}</span>`)}</div>`;
 const conLoQueViene = (fechas) => [...fechas, ...Array.from({ length: FUTURO }, (_, k) => sumaDias(fechas.at(-1), 7 * (k + 1)))];
 const suRacha = (x, i) => (racha(x, i) > 1 ? `. Van ${racha(x, i)} semanas con menos de la mitad de lo usual` : '');
-const rotuloDelPrecio = ({ reciente: r }, dice, ultima) => html`<p class="cad-rotulo"><b>Precio al por mayor en Lima</b><small><strong>${dice || SD}</strong>, todas las variedades. En gris, lo usual${r && r.fecha > ultima ? `; el cuadro, el ${fechaCorta(r.fecha)}` : ''}</small></p>`;
+const rotuloDelPrecio = ({ reciente: r }, dice, ultima) => html`<p class="cad-rotulo"><b>Precio al por mayor en Lima</b><small><strong>${dice || SD}</strong>, todas las variedades. En gris, lo usual de otros años${r && r.fecha > ultima ? `; el cuadro, el ${fechaCorta(r.fecha)}` : ''}</small></p>`;
 function viene({ pronostico: p, motivo, nombre }) {
-  const [hizo, ahora, paso] = loQueViene(p, motivo, conArticulo(nombre));
-  return html`<p class="cad-viene">${p && !p.publicable ? html`<span class="tb-ejemplo">En prueba</span> ` : ''}<b>Lo que viene.</b> ${hizo}<b>${ahora}${paso}</b></p>`;
+  const [hizo, ojo, paso] = loQueViene(p, motivo, conArticulo(nombre));
+  return html`<p class="cad-viene">${p && !p.publicable ? html`<span class="tb-ejemplo">En prueba</span> ` : ''}<b>Lo que viene.</b> ${hizo}<b>${ojo}</b>${paso}</p>`;
 }
 /** ``x``: el lugar elegido o el total de Lima. ``a``: el alimento, con su precio y su pronóstico. ``botones``: los que mueven las semanas. */
 export function tiempo(x, a, { i, n, desde, botones }) {

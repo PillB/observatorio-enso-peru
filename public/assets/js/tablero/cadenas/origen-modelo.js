@@ -57,11 +57,12 @@ export function corte(o, lista, i, n) {
   const son = lista.map((x) => medida(x, i, n)), zonas = o.departamentos.map((d) => medida(d, i, n)), sinLugar = tramo(o.sinLugar, i, n);
   const hay = entero([...zonas.map((z) => z.hay), sinLugar]), usual = entero(zonas.map((z) => z.usual)), faltaron = suma(zonas.map((z) => z.falta ?? 0));
   const orden = (campo) => zonas.filter((z) => z[campo] > 0).sort((a, b) => b[campo] - a[campo]);
-  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, demas: suma(zonas.map((z) => z.demas ?? 0)), bajaron: orden('falta'), subieron: orden('demas'), suele: o.suele?.[n] ?? [-CERCA, CERCA] };
+  return { i, n, tomas: son, deptos: zonas, hay, usual, cambio: pct(hay, usual), faltaron, demas: suma(zonas.map((z) => z.demas ?? 0)), bajaron: orden('falta'), subieron: orden('demas'), suele: o.suele?.[n] ?? null };
 }
 
 /** Qué pasó, en una palabra: falta, sobra, cambió de origen o está como siempre. Lo decide la cuenta y no quien escribe la frase. */
-export function caso({ cambio, faltaron, usual, suele: [desde, hasta] }) {
+export function caso({ cambio, faltaron, usual, suele }) {
+  const [desde, hasta] = suele ?? [-CERCA, CERCA];
   if (cambio === null) return 'sin-dato';
   if (cambio < Math.min(-CERCA, desde)) return 'falta';
   if (cambio > Math.max(CERCA, hasta)) return 'sobra';

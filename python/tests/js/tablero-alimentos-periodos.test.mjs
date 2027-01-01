@@ -178,6 +178,12 @@ test('los de la página, a mano: cuántos suben 10 % y cuánto cambió lo que ll
   const de_ = (id) => listos(EN_SEMANA, null, HOY).find((x) => x.id === id);
   assert.deepEqual([de_('n-suben').grande, de_('n-criticos').grande], ['1', '0']);
   assert.equal(de_('n-ingreso').grande, '−4,8\u00a0%'); // 1000 t hoy; antes, 900 / 0,9 + 100 / 2 = 1050
+  // Uno que dejó de llegar del todo (−100 %) cuenta con lo que traía; y uno cuyo mercado reporta tarde dice hasta qué día.
+  const con = (lima) => listos(copia(EN_SEMANA, (d) => { d.alimentos.find((x) => x.lima).lima = lima; }), null, HOY).find((x) => x.id === 'n-ingreso');
+  const cayo = con({ toneladas: 0, antes: 1000, mes: -100, anual: null, origen: [] });
+  assert.equal(cayo.hay, true);
+  assert.match(cayo.grande, /^−\d/);
+  assert.match(JSON.stringify(con({ toneladas: 90, antes: 100, mes: -10, hasta: '2026-12-26', anual: null, origen: [] }).lineas), /Con otro día.*\(26 dic\)/);
   assert.deepEqual([de_('n-mayor').grande, /papa/.test(de_('n-mayor').que)], ['+50\u00a0%', true]);
 });
 
@@ -193,7 +199,7 @@ test('todos los indicadores de siempre existen y son de alimentos, no de combust
 function ventana() {
   let suya = { ...VACIA };
   const dichos = [], mandos = mandosDeAlimentos(() => ({ doc: EN_SEMANA, extra: EXTRA, ahora: HOY })), pon = (hace, dicho = () => '') => { suya = { ...suya, ...hace(suya) }; dichos.push(dicho()); };
-  const foco = { focus() {} }, m = mandosSuyos({ mandos, suya: () => suya, pon, dice: (t) => dichos.push(t), alDia() {}, dialogo: { querySelector: () => foco } });
+  const foco = { focus() {} }, m = mandosSuyos({ mandos, suya: () => suya, pon, dice: (t) => dichos.push(t), alDia() {}, dialogo: { querySelector: () => foco, querySelectorAll: () => [foco] } });
   return { m, dichos, suya: () => suya, ids: (id) => elegidosDe(mandos.secciones.find((x) => x.id === id), suya).ids };
 }
 const pone = (v, que, value) => v.m.numero({ dataset: { numero: que }, value });
@@ -215,6 +221,22 @@ test('la última columna no se puede quitar, y una repetida no entra', () => {
   assert.equal(v.ids('columnas').length, 1);
   pone(v, 'columnas:1', v.ids('columnas')[0]);
   assert.equal(v.ids('columnas').length, 1);
+});
+
+test('cada indicador puesto tiene su botón «Quitar», que quita ese y no otro, y respeta cuántos tienen que quedar', () => {
+  const v = ventana(), [uno, dos] = v.ids('generales'), html = () => String(v.m.html(v.suya()));
+  assert.ok(html().includes(`data-saca="generales:${dos}"`));
+  v.m.saca(`generales:${dos}`);
+  assert.deepEqual([v.ids('generales')[0], v.ids('generales').includes(dos), v.ids('generales').length], [uno, false, DE_SIEMPRE_G.length - 1]);
+  v.m.saca(`generales:${dos}`);
+  assert.equal(v.ids('generales').length, DE_SIEMPRE_G.length - 1, 'el que ya no está no se lleva a su vecino');
+  for (const id of v.ids('columnas')) v.m.saca(`columnas:${id}`);
+  assert.equal(v.ids('columnas').length, 1);
+  assert.match(v.dichos.at(-1), /no se quitó/);
+  assert.match(html().split('data-saca="columnas:')[1].split('</button>')[0], /aria-disabled="true"/);
+  pone(v, 'criticas:0', 'g-canasta');
+  v.m.saca('criticas:g-canasta');
+  assert.deepEqual(v.ids('criticas'), [], 'esta sección sí puede quedar sin ninguno');
 });
 
 test('una fórmula se arma, se pone en su sección y al borrarla se va de todas', () => {
