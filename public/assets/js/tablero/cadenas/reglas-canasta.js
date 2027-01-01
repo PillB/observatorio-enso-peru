@@ -20,6 +20,10 @@ export function rango(cambio) {
 }
 /** Un rango más ancho que los que se pudieron probar, o todo de baja, no se publica: no se sabe si se cumple. */
 const seFirmo = ({ cambio, acierto }) => cambio.p90 - cambio.p10 <= acierto.anchoMayor && rango(cambio)[1] > 0;
+function publicado(b, donde) {
+  exige(paso(b) && firmado(b), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
+  exige(seFirmo(b), 'K17', `${donde} se da por publicable con un rango más ancho que los que se probaron, o todo de baja`);
+}
 export function basico(b, doc) {
   const donde = `lo básico de «${b.departamento}»`, hoy = enLima(doc.generado);
   const sobran = Object.keys(b).filter((k) => !CAMPOS.includes(k));
@@ -28,8 +32,7 @@ export function basico(b, doc) {
   exige(b.desde <= hoy && hoy <= b.vale, 'K17', `${donde} es del ${b.desde} y hoy es ${hoy}: ya no habla de las próximas cuatro semanas`);
   exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K17', `${donde} no dice si se puede publicar, o por qué no`);
   exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K17', `${donde} trae sus rangos en desorden o incompletos`);
-  exige(!b.publicable || (paso(b) && firmado(b)), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
-  exige(!b.publicable || seFirmo(b), 'K17', `${donde} se da por publicable con un rango más ancho que los que se probaron, o todo de baja`);
+  if (b.publicable) publicado(b, donde);
 }
 
 /** La frase firmada por quien valida, solo de uno publicable. */
