@@ -294,16 +294,21 @@ def en_navidad(llega: np.ndarray, primera: int, anios: Sequence[int], crece: Map
             if (hay := {lunes_de(primera + s): float(v) for s, v in enumerate(llega[:, j])}) and (usual := origenes.usual(hay, de[-1], semanas_, crece[de[-1]]))}
 
 
-def frase_de_navidad(de: Mapping[str, EnNavidad], desde: int) -> str:
-    """La que firmó Validación, con las cifras del día. Un alimento se nombra si en ninguna Navidad llegó claramente menos: el 25 % de la cebolla salía de un solo año.
+def frase_de_navidad(de: Mapping[str, EnNavidad], desde: int, anio: int) -> str:
+    """La que firmó Validación, con las cifras del día. Dice el año: se lee también en enero. Un alimento se nombra si en ninguna Navidad llegó claramente menos: el 25 % de la cebolla salía de un solo año.
     Sin ninguno que sea el menor con margen, no hay frase firmada y sale vacía."""
     faltan = sorted((x for x in de.items() if x[1].llego < x[1].menor * (1 + CORRIGE) and x[1].menos() > 0), key=lambda x: -x[1].menos())
     menores = [x for x in faltan if x[1].llego < x[1].menor * (1 - CORRIGE)]
     if not menores:
         return ""
     primero, cuanto = menores[0]
-    return " ".join([f"En Navidad siempre llega menos. Este año faltó además {primero}: {cuanto.menos()} % menos que en otras Navidades, y la menor cantidad desde {desde}.",
+    return " ".join([f"En Navidad siempre llega menos. En la de {anio} faltó además {primero}: {cuanto.menos()} % menos que en otras Navidades, y la menor cantidad desde {desde}.",
                      *(f"De {n} llegó {x.menos()} % menos." for n, x in faltan if n != primero)])
+
+
+def se_ve_hasta(anio: int) -> date:
+    """El último domingo en que la semana de Navidad sigue entre las cuatro que junta la pantalla (``origenes.VENTANAS``). Después la frase sobra."""
+    return lunes_de(semana_de(date(anio, 12, 25))) + timedelta(days=7 * origenes.VENTANAS[0] - 1)
 
 
 # --- Lo que se entrega -----------------------------------------------------------------------------------------------------
@@ -350,7 +355,7 @@ def main(argv: Sequence[str]) -> int:
     llega = toneladas(datos, list(NOMBRES), hoy)
     de = en_navidad(llega, hoy.primera, terminadas, crecimiento.carga(datos))
     doc = {"enlace": vinculo(mide(toneladas(datos, list(NOMBRES), m), m.primera, list(NOMBRES))), "navidad": navidad(navidades(llega, hoy.primera, terminadas)),
-           "frase": frase_de_navidad(de, terminadas[0]), "contraNavidades": {n: {**{k: round(v) for k, v in x._asdict().items()}, "menos": x.menos()} for n, x in de.items()}}
+           "frase": frase_de_navidad(de, terminadas[0], terminadas[-1]), "hasta": se_ve_hasta(terminadas[-1]).isoformat(), "contraNavidades": {n: {**{k: round(v) for k, v in x._asdict().items()}, "menos": x.menos()} for n, x in de.items()}}
     salida.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(doc["frase"], doc["enlace"]["frase"], doc["enlace"]["efecto"], *doc["navidad"]["de"].items(), sep="\n")
     return 0
