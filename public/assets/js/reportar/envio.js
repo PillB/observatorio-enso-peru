@@ -43,7 +43,8 @@ const bytes = (url) => Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c
 async function mandaImagenes(r, e, como, anota) {
   for (const i of [...e.faltan]) {
     const url = r.imagenes[i];
-    await pide(`reportes/${e.n}/imagenes/${i}`, { method: 'POST', headers: { 'Content-Type': url.slice(5, url.indexOf(';')), ...quien(como) }, body: bytes(url) });
+    await pide(`reportes/${e.n}/imagenes/${i}`, { method: 'POST', headers: { 'Content-Type': url.slice(5, url.indexOf(';')), ...quien(como) }, body: bytes(url) })
+      .catch((x) => { if (x.status !== 410) throw x; e.borrada = true; }); // se borró del reporte: no va a entrar nunca, y no se ofrece otra vez
     e.faltan = e.faltan.filter((x) => x !== i);
     await anota(e);
   }
@@ -71,7 +72,7 @@ const DEL_CORREO_PUBLICO = { true: DEL_CORREO.true, false: ' El correo de alerta
 
 export function dichoEnviado(e, como) {
   const correo = (como.publico ? DEL_CORREO_PUBLICO : DEL_CORREO)[e.aviso] || '';
-  return como.publico ? `Gracias. Recibimos su reporte, número ${e.n}.${correo} No podemos responderle, porque no pedimos sus datos.` : `Enviado. Es el reporte número ${e.n}.${correo}`;
+  return como.publico ? `Gracias. Recibimos su reporte, número ${e.n}.${correo} No podemos responderle, porque no pedimos sus datos.` : `Enviado. Es el reporte número ${e.n}.${correo}${e.borrada ? ' Una imagen no se recibió, porque ya se borró de ese reporte.' : ''}`;
 }
 
 export const dichoFallo = (error, e) => (e
