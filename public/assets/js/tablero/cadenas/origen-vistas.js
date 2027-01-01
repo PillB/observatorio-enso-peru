@@ -41,9 +41,10 @@ export const SENAL = html`<svg class="cad-senal" viewBox="0 0 24 24" aria-hidden
 /** La línea de arriba de todo: lo único de la pantalla que es del último reporte y no de la última semana entera. Primero, de quién depende y qué está cerrado;
  *  enseguida, si siguió llegando, que es lo que evita leerlo como escasez; al final, dónde. ``manda``: del alimento no hay otra noticia. ``viejo``: el reporte ya
  *  venció: lo último que dijo va con su fecha, sin rojo ni triángulos. */
-export function avisoDe({ cortes, vencidos, nombre, nodo }, manda) {
+/** ``mas``: un botón a la vista que sigue la noticia, si la hay. */
+export function avisoDe({ cortes, vencidos, nombre, nodo }, manda, mas = '') {
   const viejo = cortes ? '' : nodo.hoy.fecha, { titulo, donde, otra } = aviso(cortes ?? vencidos, nombre, viejo), sigue = sigueLlegando(nodo.sueltos, nombre);
-  return html`<div class="cad-aviso${viejo ? ' cad-aviso-viejo' : manda ? ' cad-aviso-manda' : ''}">${viejo ? '' : SENAL}<div><h2>${titulo}</h2> ${sigue ? html`<p data-desde="1">${sigue}</p>` : ''} <p data-desde="1">${donde} ${otra}</p></div></div>`;
+  return html`<div class="cad-aviso${viejo ? ' cad-aviso-viejo' : manda ? ' cad-aviso-manda' : ''}">${viejo ? '' : SENAL}<div><h2>${titulo}</h2> ${sigue ? html`<p data-desde="1">${sigue}</p>` : ''} <p data-desde="1">${donde} ${otra} ${mas}</p></div></div>`;
 }
 export const clave = (x) => html`<span>${SENAL} ${enLeyenda(x)}</span>`;
 export const losCortes = (x, fuente) => html`<h3>Las vías cortadas al ${fechaCorta(x.fecha)}</h3><ul>${porOrigen(x).map((o) => html`<li>${o}</li>`)}</ul><p data-desde="3">El camino de cada lugar a Lima es el más rápido en el mapa de carreteras.${fuente ? html` Cortes: ${enlace(fuente.url, fuente.institucion)}.` : ''}</p>`;
