@@ -395,6 +395,23 @@ def test_todo_el_camino_abre_la_ruta(abre):
 
 
 @pytest.mark.browser
+def test_con_cualquier_cuanto_texto_cada_rotulo_sigue_sobre_su_columna(abre):
+    """Con «Esencial» se va una línea de la cabeza, y los rótulos se corrían: «Cuánto cuesta el kilo» quedaba sobre lo que llegó."""
+    page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
+    page.locator(".tod-filas").wait_for()
+    corridos = """() => ['tod-llega', 'tod-cuesta'].map((c) => {
+      const [cabeza, fila] = ['.tod-cabeza', '[role=group].tod-fila'].map((f) => document.querySelector(`${f} .${c}`).getBoundingClientRect());
+      return Math.abs(cabeza.left - fila.left) + Math.abs(cabeza.width - fila.width);
+    })"""
+    control = page.locator("#publica").get_by_role("slider", name="Cuánto texto")
+    for nivel in ("1", "2", "3", "4"):
+        control.evaluate("(x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }", nivel)
+        page.locator(f"html[data-texto='{nivel}']" if nivel != "3" else "html:not([data-texto='2'])").wait_for(state="attached")
+        assert max(page.evaluate(corridos)) < 1, nivel
+        assert all(x.is_visible() for x in page.locator(".tod-dia").all()), "la fecha de cada columna se ve siempre"
+
+
+@pytest.mark.browser
 def test_cada_estacion_de_todo_el_camino_lleva_a_su_detalle(abre):
     """Su dirección es la de la subpestaña, sin nada más."""
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_suele)
