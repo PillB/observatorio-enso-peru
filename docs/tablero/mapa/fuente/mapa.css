@@ -90,7 +90,7 @@ button, select, textarea { font: inherit; color: inherit; }
 .grupos .ficha { min-height: 27px; font-size: 0.84rem; padding: 0.02rem 0.5rem; }
 .por-hacer { border-style: dashed; border-color: var(--fg3); background: none; }
 .lado .fichas { flex-direction: column; }
-.lado .ficha { min-height: 28px; padding: 0.05rem 0.5rem; font-size: 0.86rem; border-radius: 8px; border-style: dashed; border-color: var(--fg3); justify-content: space-between; }
+.lado .ficha { border-radius: 8px; border-style: dashed; border-color: var(--fg3); justify-content: space-between; }
 .lado .publicas { flex-flow: row wrap; gap: 0.3rem; }
 .lado .publicas .ficha { min-height: 24px; padding: 0.1rem 0.4rem; font-size: 0.8rem; border-style: solid; border-color: var(--linea); }
 .bandeja { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; padding: 0.5rem 0.8rem; border: 1.5px solid var(--suya); border-radius: 12px; background: var(--alto); }
