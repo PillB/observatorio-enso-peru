@@ -53,8 +53,14 @@ def test_la_primera_vez_hace_la_clave_y_la_muestra_una_sola_vez(nube):
     assert nube.corre().returncode == 0, nube.dijo
     clave = nube.hechos()["version"]
     assert _mostrada(nube.dijo) == [clave] and tablero_nube.SECRETO in nube.dijo and "Cloudflare" in nube.dijo
-    ordenes = nube.ordenes()
-    assert clave not in json.dumps(ordenes) and "eyJ." not in nube.dijo + json.dumps(ordenes)
+    ordenes = json.dumps(nube.ordenes())
+    assert clave not in ordenes and "eyJ." not in nube.dijo + ordenes
+
+
+def test_la_segunda_vez_actualiza_sin_hacer_otra_clave(nube):
+    nube.corre()
+    nube.ordenes()
+    clave = nube.hechos()["version"]
     assert nube.corre().returncode == 0, nube.dijo
     assert _mostrada(nube.dijo) == [] and nube.hechos()["version"] == clave
     segunda = nube.ordenes()
@@ -89,6 +95,11 @@ def test_la_lectura_y_el_reloj_se_piden_como_espera_el_programa(nube):
     pide, reloj = _la(ordenes, "gcloud run deploy"), _la(ordenes, "gcloud scheduler jobs create")
     assert pide["--set-secrets"] == f"{tablero_nube.SECRETO}=clave-del-tablero:latest" and pide["--set-env-vars"] == f"ENSO_CUBETA={proyecto}-memoria"
     assert reloj["--uri"] == f"{DIRECCION}/vuelta" and "/vuelta" in tablero_nube.Contesta.PEDIDOS and reloj["--oidc-token-audience"] == DIRECCION
+
+
+def test_nadie_mas_que_el_reloj_puede_encenderla(nube):
+    nube.corre()
+    ordenes, proyecto = nube.ordenes(), nube.hechos()["proyecto"]
     (la_orden,) = [o for o in ordenes if " ".join(o).startswith("gcloud run deploy")]
     assert "--no-allow-unauthenticated" in la_orden and "--cpu-throttling" in la_orden  # nadie más la enciende, y no se paga esperando
     (permiso,) = [o for o in ordenes if o[1:4] == ["run", "services", "add-iam-policy-binding"]]

@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -325,18 +326,31 @@ def test_el_registro_es_una_linea_con_su_gravedad(monkeypatch, capsys, fallas, g
     assert dice["severity"] == gravedad and dice["message"] == ("; ".join(fallas) or "bien: faltan 1 de 46 fuentes del Tablero y 0 de Alimentos")
 
 
+def _copias() -> list[tuple[str, str]]:
+    """Cada (de dónde, a dónde) de las líneas COPY."""
+    lineas = re.findall(r"^COPY (.+)$", (RAIZ / "nube/tablero/Dockerfile").read_text(), re.M)
+    return [(de, x.split()[-1]) for x in lineas for de in x.split()[:-1]]
+
+
+def _copia(ruta: Path, a: Path) -> None:
+    if ruta.is_dir():
+        shutil.copytree(ruta, a, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+    else:
+        a.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ruta, a)
+
+
+def test_lo_que_se_copia_viaja():
+    """``.dockerignore`` deja pasar solo lo que nombra: con uno menos, el contenedor no se arma."""
+    pasa = (RAIZ / "nube/tablero/Dockerfile.dockerignore").read_text().splitlines()
+    assert {f"!{de}" for de, _ in _copias() if "requirements" not in de} <= set(pasa) and "!python/requirements*.txt" in pasa
+
+
 def test_el_contenedor_lleva_todo_lo_que_el_programa_importa(tmp_path):
     """Se copia lo que dice el Dockerfile a una carpeta vacía y se importa desde ahí."""
-    import shutil
-    docker = (RAIZ / "nube/tablero/Dockerfile").read_text()
-    for linea in re.findall(r"^COPY (.+)$", docker, re.M):
-        *de, a = linea.split()
-        for ruta in (r for x in de for r in RAIZ.glob(x)):
-            if ruta.is_dir():
-                shutil.copytree(ruta, tmp_path / a, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-            else:
-                (tmp_path / a).mkdir(parents=True, exist_ok=True)
-                shutil.copy(ruta, tmp_path / a)
+    for de, a in _copias():
+        for ruta in RAIZ.glob(de):
+            _copia(ruta, tmp_path / a)
     limpio = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     r = subprocess.run([sys.executable, "-c", "import enso.tablero.externo, tools.alimentos_refresca, tools.tablero_nube as n; print(n.RAIZ)"],
                        cwd=tmp_path / "python", capture_output=True, text=True, timeout=60, env=limpio)
@@ -344,6 +358,3 @@ def test_el_contenedor_lleva_todo_lo_que_el_programa_importa(tmp_path):
     leidos = subprocess.run([sys.executable, str(tmp_path / "docs/tablero/contrato/validar.py"), "externo", str(tmp_path / "docs/tablero/contrato/ejemplos/externo.json")],
                             capture_output=True, text=True, timeout=60, env=limpio)
     assert leidos.returncode == 0, leidos.stdout
-    ignora = (RAIZ / "nube/tablero/Dockerfile.dockerignore").read_text().splitlines()
-    pide = {x for linea in re.findall(r"^COPY (.+)$", docker, re.M) for x in linea.split()[:-1]}
-    assert {x.lstrip("!") for x in ignora if x.startswith("!")} >= {x for x in pide if "requirements" not in x} and "!python/requirements*.txt" in ignora
