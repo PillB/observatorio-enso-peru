@@ -402,7 +402,7 @@ def _tramo(id_: str, h: dict, url: str, hasta: datetime, tarde: Optional[str]) -
     nombre = f"{h['via']}, {h['km']}, {estado} por {h['que'].lower().rstrip('.')}{notas}"
     if h["familia"] != DEMORA:  # las que solo demoran son muchas y no caben con todo su texto
         nombre += "".join(f". {titulo}: {h[k]}" for titulo, k in (("Tramo", "tramo"), ("Ruta alterna", "alterna")) if h[k])
-    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(h["codigo"]) | {"nombre": h["lugar"]}, None, desde,
+    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(h["codigo"]) | {"nombre": h["lugar"]} | ({"punto": h["punto"]} if h.get("punto") else {}), None, desde,
                      enlace=url if h["familia"] == CERRADA else None, atrasado=tarde)
 
 
