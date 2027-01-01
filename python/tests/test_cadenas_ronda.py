@@ -25,6 +25,7 @@ UN_DIA = timedelta(days=1)
 #: Las comidas con que se compara la papa: todo lo que se pide del SIEA tiene que estar.
 OTRAS = [c for a, c in sustitutos.COMIDAS.items() if a != "papa"]
 TEMPERATURA = calor.TEMPERATURA.removesuffix(".csv.gz")
+CANAL = f"{r.datos_riego.ARCHIVO}.csv.gz"
 
 
 def _filas(ruta):
@@ -54,6 +55,7 @@ class Mundo:
         for x in (self.rama, self.fijos, self.firmadas):
             x.mkdir(parents=True)
         shutil.copyfile(carpeta / calor.HECTAREAS, self.fijos / calor.HECTAREAS)
+        shutil.copyfile(cadenas_refresca.FIJOS / CANAL, self.fijos / CANAL)
         (self.fijos / "rutas-a-lima.csv").write_text("origen,ruta,orden,provincia,km\n1502,1,1,1502,200\n1502,2,1,1504,300\n", encoding="utf-8")
         self.diesel = {"nodos": [DIESEL]}
         self.dice = {a: _filas(carpeta / f"{a}.csv.gz") for a in r.SIEA}
@@ -102,8 +104,8 @@ def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 10
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/sustitutos.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 11
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json", "partes/riego.json", "partes/sustitutos.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -384,7 +386,25 @@ def test_lo_que_se_come_en_lugar_de_la_papa_sale_y_se_va_solo(mundo, monkeypatch
     assert mundo.doc()["sustitutos"] == []
 
 
-@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos")])
+def test_el_canal_sin_agua_sale_y_se_va_solo_a_los_cinco_dias(mundo, monkeypatch):
+    """Lo último medido es del 29 de diciembre. El 4 de enero ya no está, aunque la etapa deje de correr; la historia que trae la ronda manda sobre la que viene con el código."""
+    arma = r.datos_riego.arma
+    monkeypatch.setattr(r.datos_riego, "arma", lambda datos, hoy: arma(datos, hoy, "otro programa"))
+    estado = mundo.corre()
+    (x,) = mundo.doc()["riego"]
+    assert (x["bajo"]["desde"], estado["riego"]["hasta"], estado["documento"]["falla"]) == ("2026-12-08", "2026-12-29", None)
+
+    def falta(datos, hoy):
+        raise ValueError("x")
+    monkeypatch.setattr(r.datos_riego, "arma", falta)
+    salen = []
+    for dia in (3, 4):
+        assert mundo.corre(datetime(2027, 1, dia, 15, tzinfo=timezone.utc))["riego"]["falla"]
+        salen.append(len(mundo.doc()["riego"]))
+    assert salen == [1, 0]
+
+
+@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia"), ("sustitutos", "sustitutos"), ("datos_riego", "riego")])
 def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etapa):
     def falta(datos, corte):
         raise ValueError("falta volver a contar")
