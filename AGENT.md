@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29 and 30 December):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29, 30 and 31 December):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -57,6 +57,14 @@ The same message asks for the following, and each one is a rule here:
 Focus areas, in order: methodological and scientific correctness (index definitions, base periods, units,
 thresholds, provenance), state-of-the-art practice, then usability, intuitiveness of the user flow and
 quality-of-life features (freshness and provenance visible, uncertainty labelled, accessible, works on a phone).
+
+For a predictive KPI, validate the exact forecast horizon with chronological rolling origins,
+compare against a simple baseline using the same data and metric, and publish the training cutoff,
+target dates, units, validation error and limitations. Never treat missing or suppressed periods as zero,
+mix accumulation with incidence, or present a forecast as an official alert. The tests must reproduce
+a personalization change and verify that the same indicator retains its observed change and prediction.
+Eligibility must be recalculated from each fresh publication: test insufficient history → sufficient closed
+history → forecast without manual configuration, and regression to unavailable when continuity is lost.
 
 ## 2. Rounds: plan, pre-execute, implement, retrospect
 
@@ -379,6 +387,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 30 Dec 2026: with the Actions cache gone, deaths from debris flows (huaicos) would have dropped from 90 to 26 with no notice, and from January the Tablero would have lost November and December. The same review found one count shown as 201,285 and 232,904 on two screens | The robot's memory lived only in a cache, which GitHub may delete, and a comment said that losing it cost a minute. That was true when it was written and nobody asked again as sources that cannot be read twice were added. Each number had its test; none compared the number with its list, its dates and its twin | A cache is not storage. Every key the robot remembers is either copied to `data-tablero` or says why it can be read again (`test_tablero_respaldo.py`). A sweep takes every number through every period and compares it with everything beside it, on a whole real day and on that day broken in seven ways (`tablero-periodo-coherencia.test.mjs`) |
 | 30 Dec 2026: the draft food page named eight critical departments and not the six without prices; a card said every city was reporting, while three departments had been silent for a month. With one food renamed in the data file, or a figure a hundred times smaller, nothing changed on screen | The page checked that each field was there, not that the figures agreed with each other. A note about the silent places existed, folded under the map | A count of what is bad says out of how many, and names the ones without data, in the same sentence. A figure that can be computed again from the numbers beside it is computed again on loading, and the page says which one does not match. Simulate the change in the file before the reader exists |
 | 31 Dec 2026: 26 pull requests were open and each was green alone. Rehearsed together, 8 of 23 clashed, and nine trade-off numbers were taken twice, by three pairs of sessions that never saw each other | Every check compares one branch with `main`. The test for repeated numbers reads only what has already been joined, so it fails after the merge, on whoever comes next | `tools/ensayo_union.py` joins them in order without moving any branch, and names the files and the numbers (section 11) |
+| 31 Dec 2026: changing an indicator in Personalizar took its arrow away. The first fix passed its tests and gave no new arrow in «Desde el 1 nov», the period the page opens with (19 of 79 before and after) | The tests chose one indicator in one period, «Hoy» | A fix to what a person can choose is measured over every choice and every period, before and after, starting with the one the page opens with. Put the two counts in the round (`docs/rondas/2026-12-31-flechas-pronostico-segunda-vuelta.md`) |
 
 ## 7. Fail verbose, with clear diagnostics
 

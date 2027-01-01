@@ -6,7 +6,7 @@
 
 export const ESQUEMA = 'tablero-cadenas/1';
 export const EVIDENCIAS = ['efecto', 'asociacion', 'no-se-ve', 'estudio', 'sin-dato'];
-export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'precio'];
+export const GRUPOS = ['clima', 'vias', 'combustible', 'campo', 'abasto', 'precio', 'consumo'];
 /** Los cortes de la validación, fijados antes de probar ningún modelo (docs/tablero/cadenas/contrato.md). De todo el examen junto, la banda del
  *  80 % contiene de 75 a 85 de cada 100 valores reales; de un alimento solo, de 70 a 90; en las semanas de crisis, 65 o más. */
 export const JUNTO = [75, 85], SOLO = [70, 90], CRISIS = 65, MEJORA = 5, ORIGENES = 104, NIVELES = 5;
@@ -48,14 +48,14 @@ const sinCero = (r) => r.li95 > 0 || r.ls95 < 0;
 const enlaceWeb = (u) => typeof u === 'string' && u.startsWith('https://');
 
 /** Un examen por pregunta: aprobar en precios no dice nada de las toneladas. */
-const EXAMINA = ['precio', 'abasto'];
+const EXAMINA = ['precio', 'abasto', 'consumo'];
 const esExamen = (x) => Boolean(x?.modelo) && Array.isArray(x.usa) && ordenados([x.li95, x.mejora, x.ls95]);
 const firmado = (x) => typeof x.firma === 'string' && x.firma.trim().length > 0;
 function portada(doc) {
   exige(doc?.schema === ESQUEMA, 'K1', `se esperaba ${ESQUEMA} y llegó «${doc?.schema}»`);
   exige(typeof doc.demo === 'boolean', 'K1', 'no dice si sus cifras son de ejemplo (demo)');
   exige(esFecha(doc.datosHasta) && !Number.isNaN(Date.parse(doc.generado)), 'K1', 'no dice cuándo se hizo o hasta qué día llegan sus datos');
-  exige(doc.examen === null || EXAMINA.every((g) => doc.examen?.[g] === null || esExamen(doc.examen?.[g])), 'K1', 'no trae el examen de los precios y el de las toneladas, ni dice con null que no hubo');
+  exige(doc.examen === null || EXAMINA.every((g) => doc.examen?.[g] === null || esExamen(doc.examen?.[g])), 'K1', 'no trae el examen de los precios al por mayor, de las toneladas y de los precios al consumidor, ni dice con null que no hubo');
   for (const l of ['nodos', 'origenes', 'caminos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
 }
 
@@ -180,7 +180,12 @@ const aprobo = (x, modelo) => x?.modelo === modelo && x.origenes >= ORIGENES && 
 const enFinDeAnio = (corte) => { const lunes = new Date(Date.parse(corte) + 864e5).toISOString().slice(5, 10); return lunes >= '11-29' || lunes <= '01-23'; };
 const malasSemanas = (a, corte) => a.crisis?.cobertura80 >= CRISIS && a.crisis.episodios > 0 && (!enFinDeAnio(corte) || a.finDeAnio?.cobertura80 >= FIN_DE_ANIO);
 const margen = (a, corte) => a.origenes >= ORIGENES && dentro(a.cobertura80, SOLO) && malasSemanas(a, corte);
-const GANA = { simple: (p) => margen(p.acierto, p.corte), modelo: (p, examen) => margen(p.acierto, p.corte) && p.acierto.mejora > 0 && aprobo(examen, p.modelo) };
+/** Un alimento que se mueve mucho tiene otro rango, más ancho, con su propio examen: solo de semanas agitadas, de muchos alimentos juntos. Por eso pide
+ *  menos casos, y no pide aparte las semanas de crisis. ``movido``: cuántas veces la mitad de su rango de una semana cambió, en promedio, en las últimas cuatro. */
+const MOVIDO = 1.6, DEMASIADO = 2.5, AGITADAS = 20;
+const margenAncho = (a) => a.origenes >= AGITADAS && dentro(a.cobertura80, JUNTO);
+const anchoQueToca = (p) => num(p.movido) && p.movido >= 0 && p.movido <= DEMASIADO && (p.movido > MOVIDO) === (p.rangoAncho === true);
+const GANA = { simple: (p) => (p.rangoAncho ? margenAncho(p.acierto) : margen(p.acierto, p.corte)), modelo: (p, examen) => margen(p.acierto, p.corte) && p.acierto.mejora > 0 && aprobo(examen, p.modelo) };
 /** Cómo le fue en las últimas semanas, de ese alimento: un margen cierto en dos años puede estar fallando justo ahora, y eso no se calla. */
 const diceAhora = (a) => esFecha(a.ahora?.desde) && a.ahora.casos > 0 && num(a.ahora.cobertura80);
 const conRangos = (l) => Array.isArray(l) && l.includes(80) && unicos(l) && l.every((n) => RANGOS.includes(n));
@@ -188,7 +193,8 @@ const conRangos = (l) => Array.isArray(l) && l.includes(80) && unicos(l) && l.ev
 const suExamen = (p, doc) => doc.examen?.[doc.nodos.find((n) => n.id === p.nodo)?.grupo];
 function publicable(p, doc, donde) {
   exige(GANA[p.clase](p, suExamen(p, doc)) && firmado(p), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
-  exige(diceAhora(p.acierto), 'K7', `${donde} no dice cómo le fue en las últimas semanas`);
+  exige(anchoQueToca(p), 'K7', `${donde} no lleva el rango que le toca a un alimento que se movió ${p.movido} veces la mitad de su rango`);
+  exige(p.rangoAncho || diceAhora(p.acierto), 'K7', `${donde} no dice cómo le fue en las últimas semanas`);
   exige(conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
 }
 function pronostico(p, nodos, doc) {
@@ -206,7 +212,7 @@ const loUltimo = (n) => (n.reciente ? [n.reciente.fecha, n.reciente.indice] : n.
 /** Lo que ya pasó después de hacerse un pronóstico va a su lado, también cuando lo desmiente; y el desmentido ya no se publica. */
 function yaPaso(p, doc) {
   const donde = `el pronóstico de «${p.nodo}»`, n = doc.nodos.find((x) => x.id === p.nodo), [fecha, valor] = loUltimo(n);
-  exige(n.grupo !== 'precio' || n.reciente, 'K7', `${donde} es de un precio que no trae su último día: no se sabe si ya lo desmintió`);
+  exige(!['precio', 'consumo'].includes(n.grupo) || n.reciente, 'K7', `${donde} es de un precio que no trae su último día: no se sabe si ya lo desmintió`);
   if (fecha <= p.corte) return;
   const s = p.semanas.find((x) => x.fecha >= fecha) ?? p.semanas.at(-1);
   exige(p.paso?.fecha === fecha && p.paso.valor === valor, 'K7', `${donde} es del ${p.corte} y calla lo que pasó el ${fecha}`);

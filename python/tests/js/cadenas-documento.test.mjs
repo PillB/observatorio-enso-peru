@@ -17,7 +17,7 @@ const rivales = () => ['ultimo', 'ultimo-dia', 'estacional', 'ets', 'arima', 'pr
 const BANDA = { p05: 1, p10: 2, p25: 3, p50: 4, p75: 5, p90: 6, p95: 7 };
 const niveles = () => [0, 10, 20, 30, 40].map((nivel) => ({ nivel, valor: [0, nivel / 10], li95: [0, 0], ls95: [0, nivel / 5] }));
 const bueno = () => ({
-  schema: 'tablero-cadenas/1', demo: true, examen: { abasto: null, precio: { modelo: 'm', usa: [], origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: rivales(), emergencia: { origenes: 26, mejora: -10, ls95: 4 } } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
+  schema: 'tablero-cadenas/1', demo: true, examen: { abasto: null, consumo: null, precio: { modelo: 'm', usa: [], origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: rivales(), emergencia: { origenes: 26, mejora: -10, ls95: 4 } } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
   nodos: [nodo('lluvia', 'clima'), nodo('vias', 'vias'), nodo('diesel', 'combustible'), nodo('abasto', 'abasto'), { ...nodo('precio', 'precio'), reciente: { fecha: '2026-12-20', valor: 5, variedad: 'Una', indice: 3, antes: { fecha: '2026-11-22', valor: 2 } } }],
   origenes: [{ nodo: 'abasto', semanas: ['2026-12-13', '2026-12-20'], sinLugar: [0, 1], departamentos: [de('15', [1, 0], [9, 9]), de('12', [0, 2], [0, 1])], provincias: [de('1502', [1, 0], [8, 8])] }],
   caminos: [{ nodo: 'abasto', fecha: '2026-12-21', origenes: [origenDe('0401', 60, [CORTE]), origenDe('2006', 30, [], 'no-hay'), { lugar: 'otros', parte: 10 }] }],
@@ -29,7 +29,7 @@ const bueno = () => ({
   juntos: [{ a: 'lluvia', b: 'vias', sobre: 'abasto', extra: { li95: -1, valor: 1, ls95: 3 }, extraPct: { li95: -2, valor: 1, ls95: 4 }, episodios: 8, claro: false }],
   aportes: [{ nodo: 'abasto', desde: '2026-11-22', hasta: '2026-12-20', total: -10, partes: [{ de: 'lluvia', valor: -4, li80: -6, ls80: -2 }], sinExplicar: -6 }],
   pronosticos: [{ nodo: 'precio', corte: '2026-12-20', modelo: 'm', clase: 'modelo', semanas: [{ fecha: '2026-12-27', base: 4, pasa: { 10: 0.2 }, ...BANDA }, { fecha: '2027-01-03', base: 4, ...BANDA }],
-    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 }, finDeAnio: { cobertura80: 70 }, ahora: { desde: '2026-11-30', casos: 14, cobertura80: 29 } }, rangos: [80, 90], publicable: true, firma: 'revisión aparte' }],
+    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 }, finDeAnio: { cobertura80: 70 }, ahora: { desde: '2026-11-30', casos: 14, cobertura80: 29 } }, rangos: [80, 90], movido: 1.6, publicable: true, firma: 'revisión aparte' }],
   respuestas: [{ de: 'lluvia', a: 'abasto', evidencia: 'efecto', visto: [0, 40], semanas: [0, 1], niveles: niveles() }],
 });
 const con = (cambia) => { const d = bueno(); cambia(d); return () => revisa(d); };
@@ -80,6 +80,7 @@ test('lo que pasó después de hacerse un pronóstico va a su lado, también si 
   falla('K7', (d) => { pasa('2026-12-23', 20, el(20, true))(d); d.pronosticos[0].semanas[1].p95 = 30; }, 'no dice bien'); // el ancho de la otra semana no lo salva
   falla('K7', (d) => { pasa('2026-12-23', 20, el(20, false))(d); d.pronosticos[0].publicable = true; }, 'se da por publicable');
   falla('K7', (d) => { delete d.nodos[4].reciente; }, 'no trae su último día');
+  falla('K7', (d) => { delete d.nodos[4].reciente; d.nodos[4].grupo = 'consumo'; Object.assign(d.pronosticos[0], { publicable: false, motivo: 'en prueba' }); }, 'no trae su último día');
   const toneladas = (paso) => (d) => { d.pronosticos[0].nodo = 'diesel'; Object.assign(d.pronosticos[0], { corte: '2026-12-13', publicable: false, motivo: 'en prueba', paso }); };
   assert.doesNotThrow(con(toneladas(el(3, true, '2026-12-20')))); // sin día suelto manda la última semana con dato
   falla('K7', toneladas(undefined), 'calla lo que pasó el 2026-12-20');
@@ -209,7 +210,8 @@ test('un modelo se muestra solo si ganó: cada corte, justo dentro y justo fuera
   assert.doesNotThrow(con((d) => { d.examen.precio.usa = ['lluvia']; d.examen.precio.rivales.push({ modelo: 'sin-otros', mejora: 2 }); }));
   falla('K1', (d) => { d.examen.precio.li95 = 9; }, 'examen');
   falla('K1', (d) => { delete d.examen.precio.usa; }, 'examen');
-  falla('K1', (d) => { delete d.examen.abasto; }, 'examen');
+  for (const g of ['abasto', 'consumo']) falla('K1', (d) => { delete d.examen[g]; }, 'examen');
+  falla('K7', (d) => { d.nodos[4].grupo = 'consumo'; }, 'publicable'); // ni de lo que paga quien compra en el puesto
   falla('K7', (d) => { d.examen = null; }, 'publicable');
   falla('K1', (d) => { delete d.examen; }, 'examen');
 });
@@ -226,6 +228,15 @@ test('en fin de año el margen se prueba aparte, y solo se dibujan los rangos qu
   for (const corte of ['2026-11-28', '2026-12-31', '2027-01-22']) falla('K7', hecho(corte), 'publicable');
   for (const mal of [undefined, [], [50, 90], [80, 80], [80, 95]]) falla('K7', (d) => { d.pronosticos[0].rangos = mal; }, 'rangos');
   assert.doesNotThrow(con((d) => { Object.assign(d.pronosticos[0], { rangos: undefined, publicable: false, motivo: 'en prueba' }); }));
+});
+
+test('a un alimento que se mueve mucho le toca el rango ancho, y si se mueve demasiado, ninguno', () => {
+  const con2 = (...x) => (d) => { Object.assign(d.pronosticos[0], { clase: 'simple' }, ...x); };
+  const ancho = { rangoAncho: true, movido: 2, acierto: { origenes: 20, mejora: 0, li95: 0, ls95: 0, cobertura80: 75 } };
+  for (const bien of [[], [{ movido: 0 }], [ancho], [ancho, { movido: 1.601 }], [ancho, { movido: 2.5 }]]) assert.doesNotThrow(con(con2(...bien)), JSON.stringify(bien));
+  for (const mal of [[{ movido: 1.601 }], [{ movido: undefined }], [{ movido: null }], [{ movido: '1' }], [{ movido: -1 }], [ancho, { movido: 1.6 }], [ancho, { movido: 2.501 }], [ancho, { rangoAncho: 'sí' }]]) falla('K7', con2(...mal), 'rango que le toca');
+  for (const mal of [{ origenes: 19 }, { cobertura80: 74.9 }, { cobertura80: 85.1 }]) falla('K7', con2(ancho, { acierto: { ...ancho.acierto, ...mal } }), 'sin haber ganado');
+  assert.doesNotThrow(con((d) => { Object.assign(d.pronosticos[0], { movido: 2.9, publicable: false, motivo: 'se mueve demasiado' }); }));
 });
 
 test('lo que falla ahora se dice, aunque en dos años haya acertado', () => {

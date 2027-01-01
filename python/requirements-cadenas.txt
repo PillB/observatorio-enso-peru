@@ -3,6 +3,9 @@
 numpy==2.5.5
 statsforecast==2.1.1
 numcodecs==0.18.0  # descomprimir los archivos zarr de la NASA (cultivos_nasa.py)
+openpyxl==3.1.5  # los boletines del MIDAGRI (cultivos_boletin.py)
+et_xmlfile==2.0.0  # lo que trae openpyxl
+xlrd==2.0.2  # los anuarios del MIDAGRI de 2017 a 2021, en .xls
 
 # Lo que trae statsforecast.
 adagio==0.2.6

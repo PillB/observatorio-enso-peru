@@ -145,8 +145,34 @@ firmada. Si ninguna pasa, el alimento frenado se queda sin pronóstico. No se pr
 * **`saltos+corrige` era la mejor con los 23 y no pasa por medio punto:** en el limón contiene 69,5 y se piden 70. El corte estaba escrito antes y no se mueve. Queda como idea para el ancho de los modelos.
 * **`reciente-corto+corrige` no pasa:** con los 23 sale demasiado ancho.
 * **La duda que queda.** En los cinco y en semanas movidas, la que pasa contiene 67 (entre 52 y 86, con 29 casos). Falla sobre todo por abajo: el precio que subió de golpe vuelve a bajar, y repetir
-  el último no lo ve. El examen decide, y hasta entonces la papa sigue sin pronóstico.
-* **Lo de hoy está en el borde de lo probado.** La papa se mueve 2,9 veces. Con 2,5 o más hay 9 casos en los 23, y ninguno en los cinco.
+  el último no lo ve.
+
+**El examen**, una sola vez, con los límites escritos antes: en los 23 alimentos y en semanas movidas contuvo 77,4 (entre 67 y 88, con 72 casos), y en los cinco 82,8 (16 casos). Firmado, hasta 2,5 veces.
+Por encima hay 14 casos probados y la validación pide 20. Cada lunes, cada alimento va así:
+
+| Lo que se mueve (`movido`, en veces la mitad de su rango de siempre) | Qué lleva |
+|---|---|
+| Hasta 1,6 | `ultimo-dia+corrige` |
+| De 1,6 a 2,5 | `reciente+corrige`, con `rangoAncho: true` y el acierto de su propio examen |
+| Más de 2,5 | Ningún pronóstico, con el motivo. Es el caso de la papa el 28 de diciembre de 2026: 2,86 |
+
+No se prueba otro ancho hasta que haya datos nuevos.
+
+## El sello de cada lunes
+
+Todo lo anterior se probó con semanas que alguien ya conocía. La única prueba a ciegas es la que empieza el lunes 4 de enero de 2027: guardar cada pronóstico antes de que existan sus precios.
+
+```
+python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 2027-01-04
+```
+
+`CARPETA` tiene los dos archivos del SIEA recién leídos. Escribe el pronóstico de la pantalla y `2027-01-04.json`, que no se vuelve a escribir.
+
+* **Qué guarda:** lo que respondió cada regla en cada alimento, publicada o no, el precio y el día de que parte, la hora, el commit y las huellas de los datos y del propio sello.
+* **Cuándo se niega:** si en Lima no es ese lunes, si los datos ya traen un día de esa semana, si la fuente viene atrasada, si el código tiene cambios sin guardar o si ya hay sello. Un lunes sin sello se pierde y
+  se dice; no se sella después.
+* **Lo que se paga:** la hora la pone la máquina que corre, y eso no prueba nada. Lo prueba subir el archivo a GitHub ese mismo día.
+* **Por qué el día de partida:** el índice se vuelve a empalmar cada enero y cambia de nivel. Para poner la nota, el precio de partida y el que llegó se toman de una misma edición.
 
 ## Qué espero, escrito antes
 

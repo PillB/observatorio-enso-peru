@@ -34,6 +34,9 @@ const masOMenos = (c) => (c.cambio === null ? 'no se sabe si más o menos que lo
 /** Lo que oye quien no ve la pantalla al cambiar de semana. */
 export const enFrase = (c, precio, fecha) => `a Lima llegaron ${t(c.hay)}, ${masOMenos(c)}. El precio, ${comparado(precio, fecha) || SD}.`;
 
+/** «lo ordinario, de +1 a +14 %», 8 de cada 10 veces: sin esto no se sabe si un 5 % es noticia. Donde no hay semanas para saberlo, no se dice. */
+export const loOrdinario = ({ suele, cambio }) => (suele && cambio !== null ? `lo ordinario, de ${cien(suele[0]).replace('\u00a0%', '')} a ${cien(suele[1])}` : '');
+
 // --- El titular -----------------------------------------------------------------------------------------------------------
 
 const lapso = (n) => (n === 1 ? 'en la semana' : `en ${['', '', 'dos', 'tres', 'cuatro'][n]} semanas`);
@@ -46,16 +49,23 @@ function elHueco(c) {
   const otros = c.subieron.length ? `${quienes(c.subieron)} ${c.subieron.length > 1 ? 'pusieron' : 'puso'} ${t(c.demas)} de más.` : 'nadie mandó de más.';
   return `${total}${uno}${uno ? otros : sube(otros)}`;
 }
-function quienFalto(c, y = '') {
+const contraLoSuyo = (z, q) => `${q.mandan} ${t(z.hay)} y ${q.suelen} mandar ${t(z.usual)}`;
+function quienFalto(c) {
   const [z] = c.bajaron, q = quien(z);
-  return deUno(c) ? [`De ${q.es}${y}`, `${q.mandan} ${t(z.hay)} y ${q.suelen} mandar ${t(z.usual)}`, elHueco(c)] : [`De varios lugares${y}`, mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`), elHueco(c)];
+  return deUno(c) ? [`De ${q.es}`, contraLoSuyo(z, q), elHueco(c)] : ['De varios lugares', mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`), elHueco(c)];
 }
+/** Llegó lo de siempre y cambió quién lo manda: eso va primero. Abrir con quien faltó lo contaba como una escasez. */
+function cambioDeOrigen(c) {
+  const [z] = c.bajaron;
+  return [`${deSiempre(c)}, de otros lugares`, deUno(c) ? `${laZona(z)} mandó ${t(z.hay)} y suele mandar ${t(z.usual)}` : mandaron(c.bajaron, `${t(c.faltaron)} menos que de costumbre`), elHueco(c)];
+}
+const deSiempre = ({ suele }) => (suele ? 'Llegó lo de siempre' : 'Llegó casi lo usual');
 const quienBajo = ({ bajaron: [z] }) => (z ? ` Quien más bajó: ${laZona(z)}, ${t(z.falta)} menos.` : '');
 const DICE = {
-  falta: (c) => quienFalto(c),
-  'otro-origen': (c) => quienFalto(c, ', y otros lo cubrieron'),
+  falta: quienFalto,
+  'otro-origen': cambioDeOrigen,
   sobra: (c) => ['No faltó', `llegó ${masOMenos(c)}`, `${masDe(c)}${quienBajo(c)}`],
-  igual: (c) => ['Llegó lo de siempre', `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
+  igual: (c) => [deSiempre(c), `${t(c.hay)}, y suelen ser ${t(c.usual)}`, ''],
   'sin-dato': (c) => ['No se sabe', 'falta el dato de una semana entera', `El mercado no reportó todos los días ${lapso(c.n)}: el total quedaría corto.`],
 };
 const conFeriado = (c, fecha) => (c.n === 1 && feriado(fecha) ? ` Es la semana de ${feriado(fecha)}: un feriado mueve lo que entra. Mejor mire cuatro.` : '');
@@ -75,7 +85,7 @@ function cuesta(precio, fecha, ultima) {
 /** El segundo renglón: cuánto llega y cuánto cuesta, uno al lado del otro. Juntos no dicen que uno traiga al otro. */
 export function segunda(c, precio, fecha, ultima) {
   const p = cuesta(precio, fecha, ultima), llega = falto(c) ? (ultima ? 'Llega' : 'Llegó') : '';
-  const cantidad = llega && `${llega} ${p.vara && Math.round(c.cambio) ? cuanto(c) : `${masOMenos(c)}${p.vara ? '' : EPOCA}`}`;
+  const cantidad = llega && `${llega} ${p.vara && Math.round(c.cambio) ? cuanto(c) : `${masOMenos(c)}${p.vara ? '' : EPOCA}`}${c.suele && caso(c) === 'otro-origen' ? ', dentro de lo ordinario,' : ''}`;
   const junto = [cantidad, p.dice].filter(Boolean).join(' y ');
   return junto && `${sube(junto)}.`;
 }
@@ -93,13 +103,13 @@ export const saltoEnSoles = ({ reciente: r }) => `El ${fechaCorta(r.fecha)} ${el
 const conFechas = (s) => s.replace(/\d{4}-\d{2}-\d{2}/g, fechaCorta);
 /** Cómo le va ahora, que no es cómo le fue en la prueba. Con pocos casos se cuentan: «2 de 7» no presume lo que «29 %» sí. */
 function ahora({ ahora: a }, alimento) {
-  if (!a) return '';
-  const de = a.casos ?? 100, bien = Math.round((a.cobertura80 * de) / 100);
-  return a.cobertura80 < CRISIS ? ` Ojo: desde el ${fechaCorta(a.desde)}, con ${alimento} solo ${bien} de ${de}.` : ` Desde el ${fechaCorta(a.desde)}, ${bien} de ${de}.`;
+  if (!a) return ['', ''];
+  const bien = Math.round((a.cobertura80 * a.casos) / 100), desde = ` Desde el ${fechaCorta(a.desde)},`;
+  return a.cobertura80 < CRISIS ? ['', `${desde} con ${alimento}, solo ${bien} de ${a.casos}: tómelo con cuidado.`] : [`${desde} ${bien} de ${a.casos}.`, ''];
 }
-/** Lo que viene, en tres partes: qué se hizo, cuánto acierta y qué pasó después. ``motivo``: por qué no hay, si no hay. */
+/** Lo que viene, en tres partes: qué se hizo y cuánto acierta, si ahora le va mal y qué pasó después. ``motivo``: por qué no hay, si no hay. */
 export function loQueViene(p, motivo, alimento) {
   if (!p) return [`Sin pronóstico. ${motivo ? sube(conFechas(motivo)).replace(/\.?$/, '.') : 'Todavía ninguno pasó su prueba.'}`, '', ''];
-  const { paso, acierto } = p, hizo = p.clase === 'simple' ? 'Todavía no hay un modelo aprobado. Este rango supone que el precio se queda como está.' : 'Según el modelo.';
-  return [`${hizo} En la prueba, ${Math.round(acierto.cobertura80)} de cada 100 precios cayeron en la franja.`, ahora(acierto, alimento), paso ? ` El precio del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro de' : 'se salió de'} este rango.` : ''];
+  const { paso, acierto } = p, [bien, mal] = ahora(acierto, alimento), hizo = p.clase === 'simple' ? 'Todavía no hay un modelo aprobado. Este rango supone que el precio se queda como está.' : 'Según el modelo.';
+  return [`${hizo} En la prueba, ${Math.round(acierto.cobertura80)} de cada 100 precios cayeron en la franja${(p.rangos ?? []).includes(50) ? ' ancha' : ''}.${bien}`, mal, paso ? ` El precio del ${fechaCorta(paso.fecha)} ${paso.dentro ? 'quedó dentro de' : 'se salió de'} este rango.` : ''];
 }

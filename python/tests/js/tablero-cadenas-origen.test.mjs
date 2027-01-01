@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const de = (m) => import(new URL(`../../../public/assets/js/tablero/cadenas/${m}.js`, import.meta.url));
-const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { echados, bajando }, { pasos }, dice, vistas, { tiempo }, { prepara }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla'].map(de));
+const [{ caso, corte, entre, racha, salto, tomas, usualDe }, { bajando, cifraEn, echados }, { pasos }, dice, vistas, { tiempo }, { prepara }, caminos, { mapa }] = await Promise.all(['origen-modelo', 'origen-tubos', 'origen-historia', 'origen-dice', 'origen-vistas', 'origen-semanas', 'pantalla', 'origen-caminos', 'origen-mapa'].map(de));
 
 const lugar = (codigo, nombre, lat, serie, usual) => ({ lugar: codigo, nombre, lat, lon: -76, serie, usual });
 const SEMANAS = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], DOMINGO = SEMANAS[5];
@@ -20,7 +20,7 @@ const total = (o) => o.semanas.map((_, i) => o.departamentos.reduce((s, d) => s 
 const nodo = (id, nombre, serie, mas = {}) => ({ id, nombre, serie, hoy: { valor: serie.at(-1)[1], fecha: serie.at(-1)[0] }, normal: null, fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, ...mas });
 const PRECIO = nodo('precio-papa', 'Papa, precio', [['2025-12-07', 2], ...SEMANAS.map((f, i) => [f, 3 + i / 100])], { normal: { valor: 1 }, reciente: { fecha: '2026-12-30', valor: 7.25, variedad: 'Papa blanca', indice: 3.1, antes: { fecha: '2026-12-02', valor: 2.65 } } });
 const pronostico = (publicable) => ({ nodo: 'precio-papa', corte: '2026-12-27', clase: 'simple', publicable, motivo: publicable ? undefined : 'lo del 2026-12-30 se salió', acierto: { cobertura80: 80 }, semanas: [{ fecha: '2027-01-03', p10: 2, p25: 2.5, p50: 3, p75: 3.5, p90: 4, base: 3 }] });
-const doc = (o, publicable = true) => ({ nodos: [nodo('abasto-papa', 'Papa que llega a Lima', SEMANAS.map((f, i) => [f, total(o)[i]])), PRECIO], origenes: [o], pronosticos: [pronostico(publicable)],
+const doc = (o, publicable = true) => ({ nodos: [nodo('abasto-papa', 'Papa que llega a Lima', SEMANAS.map((f, i) => [f, total(o)[i]])), { ...PRECIO }], origenes: [o], caminos: [], pronosticos: [pronostico(publicable)],
   enlaces: [{ id: 'x', de: 'precio-papa', a: 'abasto-papa', evidencia: 'efecto' }] });
 const de4 = (o, abre) => corte(o, tomas(o, abre), 5, 4);
 
@@ -72,10 +72,10 @@ test('una racha cuenta semanas por debajo de la mitad; la mitad justa no entra',
 });
 
 test('qué pasó: 5 % es casi lo usual, y un cambio de origen pide que falte la décima parte', () => {
-  const c = (cambio, faltaron, suele = [-5, 5]) => caso({ cambio, faltaron, usual: 100, suele });
+  const c = (cambio, faltaron, suele = null) => caso({ cambio, faltaron, usual: 100, suele });
   assert.deepEqual([c(-5, 0), c(-5.1, 20), c(5, 10), c(5.1, 0), c(-4, 10.1), c(null, 0)], ['igual', 'falta', 'igual', 'sobra', 'otro-origen', 'sin-dato']);
   // La cebolla se mueve de −9 a 10 % casi siempre: −5,1 no es que falte. Y a una que solo suele subir no se le dice que faltó por llegar lo usual.
-  assert.deepEqual([c(-5.1, 0, [-9, 10]), c(-9.1, 0, [-9, 10]), c(9.9, 0, [-9, 10]), c(-2, 0, [3, 14]), c(-5.1, 0, [3, 14])], ['igual', 'falta', 'igual', 'igual', 'falta']);
+  assert.deepEqual([c(-5.1, 0, [-9, 10]), c(-9.1, 0, [-9, 10]), c(9.9, 0, [-9, 10]), c(-2, 0, [3, 14]), c(-5.1, 0, [3, 14]), c(4, 0, [-9, 3])], ['igual', 'falta', 'igual', 'igual', 'falta', 'igual']);
 });
 
 // --- Los tubos ------------------------------------------------------------------------------------------------------------
@@ -108,6 +108,10 @@ test('si arriba del tronco hay un texto, el tronco baja lo justo para no taparlo
   assert.equal(arriba(110), 110);
 });
 
+test('la cifra de Lima no se sale de lo lleno: se acorta y, si tampoco cabe, baja', () => {
+  assert.deepEqual([80, 79.9, 56, 55.9, 0].map(cifraEn), ['', 'corta', 'corta', 'fuera', 'fuera']);
+});
+
 test('en un teléfono la primera fila baja por fuera y ninguna cruza a otra', () => {
   const c = de4(origen()), d = bajando(c, { ancho: 120, alto: 240, en: [20, 80, 140], k: 1, baja: 30 }), x = d.tomas.map((t) => extremos(t.vidrio, 0)[1]);
   assert.equal(x[0][1], 119);
@@ -119,6 +123,13 @@ test('entre dos semanas se mueve el dibujo y no salta a otro lugar', () => {
   const o = origen(), l = tomas(o), a = corte(o, l, 4, 4), b = corte(o, l, 5, 4), m = entre(a, b, 0.5);
   assert.deepEqual([a.tomas[1].hay, b.tomas[1].hay, m.tomas[1].hay], [32, 23, 27.5]);
   assert.equal(m.hay, (55 + 51) / 2);
+});
+
+test('el nombre de un botón es lo que dice: nada se lee distinto de lo que se ve', () => {
+  const c = de4(origen()), con = { ...c, tomas: c.tomas.map((x) => ({ ...x, cerrada: x.lugar === '15' ? 1 : 0 })) }, todo = String(vistas.filas(con, '15')) + String(vistas.llegada(con, PRECIO, DOMINGO));
+  assert.doesNotMatch(todo, /<button[^>]*aria-label/);
+  const fila = [...todo.matchAll(/<button.*?<\/button>/gs)].map(([b]) => b.replace(/<svg.*?<\/svg>/gs, '').replace(/<i>.*?<\/i>/g, '').replace(/<[^>]+>/g, '')).find((b) => b.includes('Región Lima'));
+  assert.equal(fila, 'Región Lima: mandó 23t, suele mandar 40t, diferencia −17, con una vía cortada en su camino');
 });
 
 // --- Las palabras ---------------------------------------------------------------------------------------------------------
@@ -166,7 +177,8 @@ test('el segundo renglón pone lo que llega al lado de lo que cuesta, con una so
 test('si el precio saltó después de la última semana, el segundo renglón es del último día y no de una semana vieja', () => {
   const saltado = { ...PRECIO, reciente: { ...PRECIO.reciente, indice: 6 } };
   assert.equal(segunda(origen(), saltado), 'Llega 15\u00a0% menos que lo usual en esta época y el 30 dic el kilo costaba 2,7 veces lo de cuatro semanas antes.'); // 7,25 sobre 2,65
-  assert.match(segunda(origen(), saltado, 4), /^Llegó 8\u00a0% menos/); // mirando otra semana, es de esa semana
+  assert.equal(segunda(origen(), saltado, 4), 'Llegó 8\u00a0% menos que lo usual en esta época.'); // mirando otra semana, es de esa semana
+  assert.equal(segunda(Object.assign(origen(), { suele: { 4: [1, 14] } })), 'Llega 15\u00a0% menos y cuesta 3,0 veces lo usual en esta época.'); // −15 no es ordinario
 });
 
 test('un salto es de 25 % o más, hacia arriba o hacia abajo, y de un día posterior', () => {
@@ -218,11 +230,128 @@ test('se dibujan solo los rangos que pasaron su prueba', () => {
 test('lo que viene dice cómo le va ahora, con sus casos, y si lo que pasó se salió', () => {
   const con = (mas) => dice.loQueViene({ ...pronostico(true), ...mas }, '', 'la papa').join('');
   const ahora = (casos, cobertura80) => ({ acierto: { cobertura80: 75, ahora: { desde: '2026-11-30', casos, cobertura80 } } });
-  assert.match(con(ahora(7, 28.6)), /75 de cada 100 .* Ojo: desde el 30 nov, con la papa solo 2 de 7\./);
+  assert.match(con(ahora(7, 28.6)), /75 de cada 100 .* Desde el 30 nov, con la papa, solo 2 de 7: tómelo con cuidado\.$/);
   assert.match(con(ahora(10, 80)), /75 de cada 100 .* Desde el 30 nov, 8 de 10\.$/);
   assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: false } }), /30 dic se salió de este rango/);
   assert.match(con({ paso: { fecha: '2026-12-30', valor: 5, dentro: true } }), /30 dic quedó dentro de este rango/);
   assert.match(con({}), /^Todavía no hay un modelo aprobado\. Este rango supone que el precio se queda como está\./);
+});
+
+// --- Los caminos de hoy ---------------------------------------------------------------------------------------------------
+
+const cierre = (via, donde, km, desde, mas = {}) => ({ via, lugar: donde, km, desde, que: 'huaico', puntos: 1, ...mas });
+const por = (codigo, nombre, parte, cortes = [], desvio = 'abierto') => ({ lugar: codigo, nombre, parte, cortes, desvio });
+/** De 100: Arequipa 20 con otra ruta y Cañete 30 sin ella tienen cierres; Barranca 40 no. El mismo cierre de la PE-1S les toca a los dos. «Otros» viene como en el
+ *  documento de verdad: sin cortes ni desvío. */
+const COMUN = cierre('PE-1S', '1505', '140', '2026-12-28'), LARGO = cierre('PE-1S', '0403', '709', '2026-12-25', { hasta: '780', que: '11 puntos dañados', puntos: 11 });
+const CAMINO = { nodo: 'abasto-papa', fecha: '2026-12-31', origenes: [por('0401', 'Arequipa', 20, [COMUN, LARGO]), por('1505', 'Cañete', 30, [COMUN], 'no-hay'), por('1502', 'Barranca', 40), { lugar: 'otros', parte: 10 }] };
+
+test('un cierre que les toca a dos orígenes cuenta una vez, y va primero el origen que más pesa', () => {
+  const x = caminos.cortadas(CAMINO);
+  assert.deepEqual([x.parte, x.sinOtra, x.cierres.length, x.origenes.map((o) => o.nombre)], [50, 30, 2, ['Cañete', 'Arequipa']]);
+  assert.equal(caminos.cortadas({ ...CAMINO, origenes: CAMINO.origenes.map((o) => ({ ...o, cortes: [] })) }), null);
+  assert.equal(caminos.cortadas(null), null);
+});
+
+const AHORA = Date.parse('2027-01-01T12:00:00Z');
+test('un reporte de vías vencido no avisa: se dice de cuándo es', () => {
+  const o = origen(), d = doc(o);
+  d.caminos = [CAMINO];
+  const con = (ahora) => { const a = prepara(d, o, Date.parse(ahora)); return [a.viejo, a.cortes?.parte ?? null]; };
+  assert.deepEqual([con('2027-01-01T12:00:00Z'), con('2027-01-03T04:59:00Z'), con('2027-01-03T05:01:00Z')], [[false, 50], [false, 50], [true, null]]); // dos días enteros en Lima
+  d.caminos = [];
+  assert.deepEqual(con('2027-02-01T12:00:00Z'), [false, null]);
+});
+
+test('lo ordinario va junto al cambio, y donde no se sabe no se inventa', () => {
+  const o = origen(), con = (suele) => String(vistas.llegada(corte({ ...o, suele }, tomas(o), 5, 4), PRECIO, DOMINGO));
+  assert.match(con({ 4: [1, 14], 1: [-6, 20] }), /−15\u00a0% <small>lo ordinario, de \+1 a \+14\u00a0%</);
+  assert.doesNotMatch(con({ 4: null, 1: [-6, 20] }), /lo ordinario/);
+  const casi = (suele) => todo(de4(Object.assign(origen((x) => { x.departamentos[0].serie = [10, 10, 10, 10, 10, 9]; x.departamentos[1].serie = [5, 5, 5, 5, 5, 5]; }), { suele })));
+  assert.match(casi({ 4: [-9, 10] }), /^Llegó lo de siempre/);
+  assert.match(casi(undefined), /^Llegó casi lo usual/);
+});
+
+test('se abre mirando el lugar de la vía cortada solo si del alimento no hay otra noticia y el corte pesa', () => {
+  const con = (o, parte) => { const d = doc(o); d.caminos = [{ ...CAMINO, origenes: [por('1502', 'Barranca', 100 - parte), por('1204', 'Jauja', parte, [COMUN])] }]; return prepara(d, o, AHORA).primero; };
+  const ordinario = Object.assign(origen((o) => { o.departamentos[1].serie = [5, 5, 5, 9, 9, 9]; }), { suele: { 4: [-9, 10] } });
+  assert.deepEqual([con(ordinario, 60), con(ordinario, 5), con(origen(), 60)], ['12', '15', '15']);
+});
+
+test('la compuerta cierra la parte del tubo que tiene la vía cortada, cerrado o abierto por provincias', () => {
+  const o = origen(), con = (abre) => caminos.cierres(CAMINO, tomas(o, abre)).map((v) => Math.round(100 * v));
+  // Junín no está en los caminos; Lima: 30 de 70. Arequipa no tiene tubo, y aquí no hay «Otros» con departamentos: cae en la última toma.
+  assert.deepEqual(con(''), [0, 43, 100]);
+  assert.deepEqual(con('15'), [0, 0, 100, 0, 100]); // Junín, Barranca, Cañete, otras de Lima, origen no dicho
+});
+
+test('el aviso dice de quién depende, qué está cerrado y si hay otra ruta; nunca que dejó de llegar', () => {
+  const de = (origenes, alimento = 'Cebolla') => caminos.aviso(caminos.cortadas({ ...CAMINO, origenes }), alimento).join(' ');
+  assert.equal(de([por('0401', 'Arequipa', 75.6, [LARGO])]), 'Tres de cada cuatro toneladas de cebolla que llegan a Lima en esta época salen de Arequipa, y la Panamericana Sur está cerrada del km 709, en Caravelí, al km 780, desde el 25 dic (MTC, 31 dic). Hay otra ruta, sin cortes en ese reporte.');
+  assert.match(de([por('2403', 'Zarumilla', 19.5, [COMUN], 'no-hay')], 'Limón'), /^Una de cada cinco toneladas de limón que llegan a Lima en esta época sale de Zarumilla, .* en el km 140, en Cañete, desde el 28 dic .* Sin otra ruta conocida\.$/);
+  assert.match(de([por('2403', 'Zarumilla', 62, [cierre('PE-3S', '0501', undefined, '2026-12-28')], 'cortado')], 'Limón'), /^El 62\u00a0% del limón que llega a Lima en esta época sale de Zarumilla, y la PE-3S está cerrada en Huamanga, .* Sin otra ruta conocida que no tenga cortes\.$/);
+  assert.match(de([por('2403', 'Zarumilla', 20, [COMUN], 'cortado'), por('2001', 'Piura', 30, [COMUN], 'no-hay')]), / Sin otra ruta conocida que no tenga cortes\.$/); // una no existe y la otra está cortada
+  const varios = de(CAMINO.origenes);
+  assert.match(varios, /^Una de cada dos .* sale de Cañete y Arequipa, y hay vías cerradas en su camino: la Panamericana Sur, en el km 140.* y la Panamericana Sur, del km 709.* El 30\u00a0% no tiene otra ruta conocida sin cortes; el resto, sí\.$/);
+  for (const frase of [varios, ...caminos.porOrigen(caminos.cortadas(CAMINO))]) assert.doesNotMatch(frase, /dej(ó|aron) de|falt|por (culpa|eso)|debid|caus|abiert|11 cortes/iu);
+  assert.match(caminos.porOrigen(caminos.cortadas(CAMINO))[1], /^Arequipa \(20\u00a0% de lo usual; hay otra ruta, sin cortes en ese reporte\): .*km 140.*huaico; PE-1S, del km 709.*11 puntos dañados\.$/);
+});
+
+test('«una de cada cinco» solo si cae cerca; si no, en %', () => {
+  const de = (parte) => caminos.aviso(caminos.cortadas({ ...CAMINO, origenes: [por('0401', 'Arequipa', parte, [COMUN])] }), 'Papa')[0].split(' ').slice(0, 4).join(' ');
+  assert.deepEqual([de(18.5), de(18.4), de(76.5), de(76.6)], ['Una de cada cinco', 'El 18\u00a0% de la papa'.split(' ').slice(0, 4).join(' '), 'Tres de cada cuatro', 'El 77\u00a0% de la papa'.split(' ').slice(0, 4).join(' ')]);
+});
+
+test('«siguió llegando» pide que ningún día haya bajado de lo que suele traer', () => {
+  const con = (valor) => caminos.sigueLlegando([{ ...SUELTOS[1] }, { ...SUELTOS[2], valor }], 'Cebolla');
+  assert.equal(con(361), 'Hasta el 30 dic siguió llegando cebolla, sin bajar de lo que suele variar.');
+  assert.deepEqual([con(1) !== '', con(0), con(null), caminos.sigueLlegando([], 'Cebolla'), caminos.sigueLlegando(undefined, 'Cebolla')], [true, '', '', '', '']);
+});
+
+test('la placa tapa su parte del tubo desde abajo, echado o en un teléfono, y el letrero le deja sitio', () => {
+  const c = de4(origen()), con = (cerrada) => ({ ...c, tomas: c.tomas.map((x) => ({ ...x, cerrada })) }), dos = { ...MEDIDAS, en: [40, 100, 180], boca: 150 };
+  const alto = (x, eje) => { const l = puntos(x.compuerta.placa).map((p) => p[eje]); return Math.max(...l) - Math.min(...l); };
+  assert.equal(echados(c, dos).tomas[1].compuerta, null);
+  const plana = { ...dos, en: [40, 100, 180], libre: 0 }, toda = echados(con(1), plana).tomas[1], media = echados(con(0.5), plana).tomas[1];
+  assert.ok(Math.abs(alto(toda, 1) - 46) < 1.5, `${alto(toda, 1)}`); // 40 de tubo y 3 por lado
+  assert.ok(Math.abs(alto(media, 1) - 26) < 1.5, `${alto(media, 1)}`);
+  assert.ok(media.compuerta.senal[1] > toda.compuerta.senal[1]); // media cierra la mitad de abajo
+  const baja = bajando(con(1), { ancho: 200, alto: 240, en: [20, 80, 140], k: 1, baja: 30 }).tomas[1];
+  const hueco = (cerrada) => echados({ ...con(cerrada), tomas: con(cerrada).tomas.map((x) => ({ ...x, falta: 2 * x.falta })) }, { ...plana, k: 1.3 }).tomas[1].letrero;
+  assert.ok(hueco(1).desde > hueco(0).desde + 20 && hueco(0).desde > 0);
+  assert.equal(alto(baja, 1), 46);
+  assert.ok(Math.abs(baja.compuerta.senal[0] - 24) < 0.11 && Math.abs(baja.compuerta.senal[1] - 80) < 0.11);
+});
+
+test('el letrero de lo que falta va por el medio de lo vacío y dobla con el tubo; donde no cabe, no va', () => {
+  const c = de4(origen()), lima = (k) => echados(c, { ...MEDIDAS, k, en: [40, 100, 180], boca: 150 }).tomas[1];
+  const [x, y] = puntos(lima(2).letrero.linea)[0];
+  assert.deepEqual([x, y], [0, 100 - 23]); // vacío de 60 a 94: su medio es 77
+  assert.ok(puntos(lima(2).letrero.linea).at(-1)[1] !== y);
+  assert.deepEqual([lima(1.29).letrero, lima(1.3).letrero === null], [null, false]); // 17 t: 21,9 y 22,1 píxeles
+});
+
+test('un cambio de origen abre con que llegó lo de siempre, y después dice quién mandó menos', () => {
+  const c = de4(Object.assign(origen((o) => { o.departamentos[1].serie = [5, 5, 5, 9, 9, 9]; }), { suele: { 4: [-9, 10] } })); // Lima 23 de 40, Junín 32 de 20, 1 sin lugar: 56 de 60
+  assert.equal(caso(c), 'otro-origen');
+  assert.match(todo(c), /^Llegó lo de siempre, de otros lugares la región Lima mandó 23\u00a0t y suele mandar 40\u00a0t Solo la región Lima mandó 17\u00a0t menos; Junín puso 12\u00a0t de más\.$/);
+  assert.doesNotMatch(todo(c), /Faltaron/);
+  assert.equal(dice.segunda(c, PRECIO, DOMINGO, true), 'Llega 7\u00a0% menos, dentro de lo ordinario, y cuesta 3,0 veces lo usual en esta época.');
+});
+
+test('un dato lleva su unidad: los cortes no son grados ni una estimación', () => {
+  const con = (x) => String(vistas.sinMedir([{ de: x.id, frase: '', nodo: { nombre: 'N', hoy: { valor: 22, fecha: '2026-12-31' }, normal: null, fuente: { institucion: 'MTC' }, ...x } }])).replace(/<[^>]+>/g, '');
+  assert.match(con({ id: 'vias', unidad: 'cortes', normal: { valor: 2 } }), /¿Las vías cerradas\? 22 cortes, al 31 dic; lo usual, 2 cortes$/);
+  assert.match(con({ id: 'vias', unidad: 'cortes', serie: [['2026-12-30', 14], ['2026-12-31', 22]] }), /22 cortes, al 31 dic$/);
+  assert.match(con({ id: 'diesel', unidad: 'soles por galón' }), /¿El diésel\? S\/\u00a022,00 el galón, al 31 dic$/);
+  assert.match(con({ id: 'calor', unidad: '°C de mínima', serie: [['2026-12-24', 21], ['2026-12-31', 22]], fuente: { institucion: 'Estimación propia' } }), /N: 22\u00a0°C, estimado, semana al 31 dic$/);
+  assert.match(con({ id: 'lluvia', unidad: 'mm', hoy: { valor: null } }), /¿La lluvia\? Sin dato todavía$/);
+});
+
+test('en el mapa, un triángulo por provincia con corte; una que el mapa no conoce no lo rompe', () => {
+  const pais = { width: 10, height: 10, lonLat: { lon0: -80, lat1: 0, k: 1, cos: 1 }, departments: [], points: { '0403': [3, 4] } };
+  assert.equal(String(mapa(pais, [], 1, '', ['0403', '9999'])).match(/cad-triangulo/g).length, 1);
+  assert.doesNotMatch(String(mapa(pais, [], 1, '')), /cad-triangulo/);
 });
 
 // --- La historia ----------------------------------------------------------------------------------------------------------
@@ -248,6 +377,11 @@ test('un salto después de la última semana tiene su paso, con todos los días;
   assert.equal(l.at(-2).dias.length, 3);
   assert.match(l.at(-1).texto, /^El kilo de limón sutil, en bolsa, pasó de/);
   assert.ok(con(3).every((p) => p.titulo !== 'Los días siguientes'));
+});
+
+test('la historia termina en hoy solo si pesa: desde la décima parte', () => {
+  const o = origen(), con = (parte) => { const d = doc(o); d.caminos = [{ ...CAMINO, origenes: [por('1505', 'Cañete', parte, [COMUN], 'no-hay'), por('1502', 'Barranca', 100 - parte)] }]; return pasos(prepara(d, o, AHORA), 4).at(-1); };
+  assert.deepEqual([con(10).titulo, con(10).hoy, con(9.9).titulo], ['Y las vías, al 31 dic', true, 'Y el precio']);
 });
 
 test('si nadie mandó de más, el hueco queda entero y se dice', () => {
