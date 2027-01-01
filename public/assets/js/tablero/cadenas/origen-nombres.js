@@ -14,6 +14,8 @@ export const quien = (z) => (esLima(z) ? { es: 'los valles de la región Lima', 
 const ARTICULO = { Papa: 'la', Cebolla: 'la', Zanahoria: 'la', Limón: 'el', Tomate: 'el' };
 /** «la papa»; uno que no está en la lista va sin artículo, y no con el equivocado. */
 export const conArticulo = (alimento) => [ARTICULO[alimento], alimento.toLowerCase()].filter(Boolean).join(' ');
+/** «a la papa», «al limón». */
+export const aSu = (alimento) => `a ${conArticulo(alimento)}`.replace(/^a el /, 'al ');
 /** «el kilo de limón sutil, en bolsa,»: una variedad con coma la cierra antes del verbo. */
 export const elKilo = (variedad) => `el kilo de ${variedad.toLowerCase()}${variedad.includes(',') ? ',' : ''}`;
 /** «Arequipa, Huánuco y otros 3»: los que no se nombran se cuentan. Uno solo de más se nombra: «y otros 1» no se dice. */

@@ -43,7 +43,7 @@ diarios parecería bueno sin haber aprendido nada.
 ## Qué se va a probar
 
 La lista queda cerrada aquí. Cada uno se prueba con tres juegos de datos: **P** solo la propia historia; **PI** precios y toneladas; **PIC** además las causas
-que de verdad tengan historia desde 2019. Hoy no hay historia de caminos: mientras falte, el juego dirá cuáles lleva, y no que los caminos no ayudan.
+que de verdad tengan historia desde 2019, las tres de «Con qué entran las causas y el calendario».
 
 | Modelo | Por qué | Cómo se ajusta |
 |---|---|---|
@@ -69,6 +69,29 @@ ventaja que aparece en pocas semanas.
 decide nada. Si uno va al examen, va elegido por estudios ajenos y solo cuenta en los lunes posteriores a su publicación.
 
 **Descartados antes de empezar.** TabPFN 3: su [licencia](https://huggingface.co/Prior-Labs/tabpfn_3) prohíbe el uso en producción. Entrenar una red grande: hay unas 150 semanas al empezar.
+
+### Con qué entran las causas y el calendario
+
+Escrito el 1 de enero de 2027, **antes de poner una sola nota a un modelo** en el precio mayorista o en las toneladas.
+
+| Causa | Qué número entra, por alimento y semana | Desde cuándo se supone conocida |
+|---|---|---|
+| Lluvia en los campos | Milímetros por encima o por debajo de lo usual de esa semana del año (1998 a 2018), en las provincias que mandan 2 % o más, cada una con su parte de las toneladas de 2019 a 2021 (PISCO) | Dos días después de terminar la semana. Es a favor: en la práctica llega meses después |
+| Caminos | Cierres totales nuevos, de lunes a sábado, en los departamentos que cruza la ruta usual de cada una de esas provincias, con la misma parte (Provías Nacional) | El día siguiente. No incluye las vías en concesión: ni la Panamericana ni la Carretera Central |
+| Diésel | El precio de Lima del último mes publicado (BCRP). No hay uno semanal antes de mayo de 2024 | Siete días después de terminar el mes |
+
+* Cada una entra como la última semana, la media de las 4 últimas y la de las 12 últimas, contra su propio año.
+* **Los bloqueos de la Defensoría no entran:** se publican unos 13 días después de terminar el mes. Para avisar llegan tarde.
+* **«PIC» solo se compara con «PI» del mismo modelo.** La diferencia es lo que aportan las tres causas juntas. Se informa con su intervalo, gane quien gane.
+* **Solo en las toneladas, y en los tres juegos, entra el calendario:** cuántos feriados tiene la semana que se pronostica y si trae Navidad o Año Nuevo. Se conoce con años de anticipación, así que no es
+  una causa que adivinar. Es el trato a propósito del fin de año que pidió la validación.
+* **En las toneladas el ancho se corrige por alimento** (`+propio`), con el mismo paso de 0,10: la zanahoria tenía el rango demasiado ancho porque compartía el de los otros. Lo que se paga: cada ancho aprende de la
+  quinta parte de los casos y se mueve más al azar.
+* `var` no ve el calendario: solo admite lo que pasa cada semana. En las toneladas corre con esa desventaja, y se dice.
+* **Cuántos pasan:** dos al examen de los precios y uno al de las toneladas. En cada pregunta, el de menos pérdida entre los que cumplen sus rangos; el segundo de los precios, el mejor de otra familia.
+
+**Lo que esperamos, para no acomodarlo después.** En los precios, poco: unos puntos menos que `ultimo-dia`, y nada claro por las causas. En las toneladas, que el calendario ayude en las semanas de feriado y
+que `arima` sea difícil de superar en las demás. Si sale otra cosa, se publica igual y se busca primero el error propio.
 
 ## Los rangos
 

@@ -1,0 +1,26 @@
+{
+ "hecha": "2027-01-01",
+ "desde": "2019-01-01",
+ "hasta": "2025-10-31",
+ "verduras": 31,
+ "casos": 142,
+ "bloques": 69,
+ "despues": {
+  "baja": [
+   5.0,
+   3.8,
+   6.1
+  ],
+  "sube": [
+   1.7,
+   1.0,
+   2.8
+  ]
+ },
+ "cualquiera": {
+  "baja": 2.3,
+  "sube": 2.4
+ },
+ "frase": "En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.",
+ "firma": "Validación, 1 de enero de 2027: repetido con otro programa"
+}

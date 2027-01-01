@@ -88,7 +88,7 @@ function claveDelPrecio({ precio, pronostico: p }, ultima) {
 }
 const rotuloDelPrecio = (a, fecha, ultima) => html`<p class="cad-rotulo" data-desde="1"><b>Precio al por mayor en Lima</b><small>Semana al ${fechaCorta(fecha)}: <strong>${comparado(a.precio, fecha) || SD}</strong>, todas las variedades. <span data-desde="2">${claveDelPrecio(a, ultima)}.</span></small></p>`;
 /** ``precio``: el nodo del precio, al por mayor o en el puesto. Sin pronóstico no hay renglón. */
-export const viene = ({ pronostico: p, precio, veces }) => (p ? html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${loQueViene(p, precio.reciente, veces)}</p>` : '');
+export const viene = ({ pronostico: p, precio }) => (p ? html`<p class="cad-viene" data-desde="1"><b>Lo que viene.</b> ${loQueViene(p, precio.reciente)}</p>` : '');
 /** ``x``: el lugar elegido o el total de Lima. ``a``: el alimento, con su precio y su pronóstico. ``botones``: los que mueven las semanas. */
 export function tiempo(x, a, { i, n, desde, botones }) {
   const fechas = a.origen.semanas, todas = conLoQueViene(fechas), ancho = todas.length * 10, precio = linea(a.precio, fechas, i, a.pronostico);

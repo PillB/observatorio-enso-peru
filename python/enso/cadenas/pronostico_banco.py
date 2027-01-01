@@ -31,6 +31,8 @@ PREVIO = date(2021, 7, 5)
 RIVAL = {"precio-mayor": "ultimo-dia", "ingreso": "arima"}
 #: Lo que se agrega al nombre de un modelo cuando su rango se corrige solo (``pronostico_rango.py``).
 CORRIGE = "+corrige"
+#: Lo mismo, con un ancho para cada alimento.
+PROPIO = "+propio"
 #: Un modelo que falla en más lunes que esta parte no se aprueba.
 FALLAS = 0.05
 #: El ingreso se compara con el de un año entero: su última semana puede ser de feriado o de bloqueo.
@@ -209,8 +211,8 @@ class Registro(NamedTuple):
 
 def _contra(c: Corrida, modelo: str, rival: str) -> str:
     """Un modelo con el rango corregido se mide con el rival corregido igual: si no, ganaría algo que no es suyo."""
-    igual = rival + CORRIGE
-    return igual if modelo.endswith(CORRIGE) and igual in c.modelos else rival
+    igual = next((rival + como for como in (CORRIGE, PROPIO) if modelo.endswith(como)), rival)
+    return igual if igual in c.modelos else rival
 
 
 def resultados(c: Corrida, tabla: Tabla, rival: str, registro: Registro) -> list[Fila]:

@@ -29,9 +29,13 @@ def _filas(ruta):
         return [(s, lugar, date.fromisoformat(dia), float(v), date.fromisoformat(p)) for s, lugar, dia, v, p in list(csv.reader(f))[1:]]
 
 
-PAPA = {"regla": "papa-noche", "alimento": "papa", "etapa": "tuberización", "limite": 15, "quePasa": "Forma menos papas", "pierde": None, "cosechas": [], "hasta": "2026-12-27",
+PAPA = {"regla": "papa-noche", "alimento": "papa", "unidad": "°C", "etapa": "tuberización", "limite": 15, "quePasa": "Forma menos papas", "pierde": None, "cosechas": [], "hasta": "2026-12-27",
         "estudio": {"cita": "Un estudio", "url": "https://x.pe"}, "fuente": {"institucion": "NASA"},
-        "lugares": [{"lugar": "1502", "nombre": "Barranca", "valor": 19.3, "usual": 13.8, "sobre": 4.3, "estado": "pasa", "cuenta": True}]}
+        "lugares": [{"lugar": "1502", "nombre": "Barranca", "valor": 19.3, "usual": 13.8, "sobre": 4.3, "estado": "pasa", "enEtapa": 12, "cuenta": True}]}
+
+
+DIESEL = {"id": "diesel", "nombre": "Diésel", "grupo": "combustible", "lugar": "PE", "unidad": "soles por galón", "hoy": {"valor": 21.0, "fecha": "2026-12-30"}, "normal": None, "maxDias": 14,
+          "serie": [["2026-02-04", 14.0], ["2026-12-30", 21.0]], "fuente": {"institucion": "OSINERGMIN", "url": "https://x.pe"}}
 
 
 class Mundo:
@@ -42,6 +46,8 @@ class Mundo:
         for x in (self.rama, self.fijos, self.firmadas):
             x.mkdir(parents=True)
         shutil.copyfile(carpeta / calor.HECTAREAS, self.fijos / calor.HECTAREAS)
+        (self.fijos / "rutas-a-lima.csv").write_text("origen,ruta,orden,provincia,km\n1502,1,1,1502,200\n1502,2,1,1504,300\n", encoding="utf-8")
+        self.diesel = {"nodos": [DIESEL]}
         self.dice = {a: _filas(carpeta / f"{a}.csv.gz") for a in r.SIEA}
         self.ipc = {Clave(s, lugar, str(dia)): Dato(v, str(p)) for s, lugar, dia, v, p in _filas(carpeta / f"{r.IPC}.csv.gz")}
         self.noches, self.marca, self.clima = _filas(carpeta / calor.TEMPERATURA), "uno", "uno"
@@ -59,7 +65,7 @@ class Mundo:
             (rama / "sellos").mkdir(exist_ok=True)
             (rama / "sellos" / f"{lunes}.json").write_text("{}", encoding="utf-8")
         otras = [Fuente(r.IPC, "BCRP", "una vez al mes", lambda: "x", lambda: {"filas": self.ipc}, lambda d: max(k.fecha for k in d["filas"]), lambda d: len(d["filas"])),
-                 r.fuente_parte("diesel", "OSINERGMIN", "una vez al día", lambda: self.marca, lambda: {"respuestas": []}, lambda d: "2026-12-30")]
+                 r.fuente_parte("diesel", "OSINERGMIN", "una vez al día", lambda: self.marca, lambda: self.diesel, lambda d: "2026-12-30")]
         de_dias = [r.DeDias("siea", "MIDAGRI, SIEA", "una vez al día", lambda: self.marca, lambda *x: self.lee(*x), r.SIEA),
                    r.DeDias("temperatura", "NASA", "una vez al día", lambda: self.clima, self.lee_clima, {TEMPERATURA: lambda k: True}, reescritas=1.0)]
         return r.Piezas(de_dias, otras, lambda datos, rama, lunes: self.sellos.append(("firma", lunes)), sella, self.fijos, self.firmadas)
@@ -82,8 +88,8 @@ def mundo(carpeta, tmp_path, monkeypatch):  # noqa: F811
 
 def test_la_primera_ronda_lee_todo_y_deja_lo_que_va_en_la_rama(mundo):
     estado = mundo.corre()
-    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 6
-    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/diesel.json", "partes/limites.json"]
+    assert mundo.pedidos == [(r.INICIO, date(2026, 12, 31))] and [x["falla"] for x in estado.values()] == [None] * 9
+    assert sorted(mundo.archivos()) == ["cadenas.json", "historia/bcrp-ipc/2026.csv", *(f"historia/{a}/2026.csv" for a in sorted([TEMPERATURA, *r.SIEA])), "partes/alzas.json", "partes/diesel.json", "partes/flete.json", "partes/limites.json", "partes/limon-lluvia.json"]
 
 
 def test_el_documento_de_la_ronda_pasa_la_revision_y_el_estado_dice_hasta_cuando_llega_cada_cosa(mundo):
@@ -202,8 +208,9 @@ def test_lo_que_no_se_entiende_no_cambia_nada_y_dice_desde_cuando(mundo, rompe, 
     rompe(mundo)
     mundo.marca = "dos"
     estado = mundo.corre(AHORA + UN_DIA)
-    despues = {k: v for k, v in mundo.archivos().items() if k != "cadenas.json"}
-    assert despues == {k: v for k, v in antes.items() if k != "cadenas.json"} and dice in estado["siea"]["falla"]["detalle"] and estado["siea"]["hasta"] == "2026-12-29"
+    cambian = {"cadenas.json", "partes/limon-lluvia.json"}  # esta empieza el 1 de enero con el año nuevo, llegue algo o no
+    despues = {k: v for k, v in mundo.archivos().items() if k not in cambian}
+    assert despues == {k: v for k, v in antes.items() if k not in cambian} and dice in estado["siea"]["falla"]["detalle"] and estado["siea"]["hasta"] == "2026-12-29"
     assert estado["documento"]["falla"] is None, "con lo de ayer se sigue armando"
     assert mundo.corre(AHORA + 2 * UN_DIA)["siea"]["falla"]["desde"] == "2027-01-01T15:00:00Z"
 
@@ -289,6 +296,68 @@ def test_lo_que_aguanta_cada_cultivo_se_mira_con_lo_que_se_sabia_ayer_y_si_falla
     estado = mundo.corre(AHORA + UN_DIA)
     assert "faltan las semanas" in estado["limites"]["falla"]["detalle"] and estado["limites"]["hasta"] == "2026-12-27"
     assert estado["documento"]["falla"] is None and salen == [papa, papa]
+
+
+def _barranca_cortada(mundo):
+    corte = {"via": "PE-1N", "lugar": "1502", "km": "180", "desde": "2026-12-28", "que": "huaico"}
+    (mundo.firmadas / "caminos.json").write_text(json.dumps({"caminos": [{"nodo": "abasto-papa", "fecha": "2026-12-30", "origenes": [
+        {"lugar": "1502", "nombre": "Barranca", "parte": 100, "cortes": [corte], "desvio": "abierto"}]}]}), encoding="utf-8")
+
+
+def test_la_ronda_dice_cuanto_pone_el_diesel_y_cuanto_mas_gasta_quien_da_la_vuelta(mundo):
+    _barranca_cortada(mundo)
+    estado = mundo.corre()
+    assert (estado["flete"]["falla"], estado["flete"]["hasta"], estado["documento"]["falla"]) == (None, "2026-12-30", None)
+    assert mundo.doc()["caminos"][0]["origenes"][0]["viaje"] == {
+        "km": 200, "kmLarga": 300, "antes": {"fecha": "2026-02-04", "valor": 14.0}, "hoy": {"fecha": "2026-12-30", "valor": 21.0},
+        "pct": {"via": 50, "diesel": 50, "extra": 25, "juntos": 125}, "centimos": {"via": [0.4, 1.7], "diesel": [0.4, 1.7], "juntos": [1.1, 4.1]}}
+    assert {e["evidencia"] for e in mundo.doc()["enlaces"] if e["de"] == "diesel"} == {"cuenta"}
+
+
+def test_sin_el_diesel_no_hay_vuelta_y_la_pagina_sigue(mundo):
+    _barranca_cortada(mundo)
+    mundo.diesel = {"respuestas": []}
+    estado = mundo.corre()
+    assert "no trae el precio del diésel" in estado["flete"]["falla"]["detalle"] and estado["documento"]["falla"] is None
+    assert "viaje" not in mundo.doc()["caminos"][0]["origenes"][0] and {e["evidencia"] for e in mundo.doc()["enlaces"] if e["de"] == "diesel"} == {"sin-dato"}
+
+
+def _salta(mundo):
+    """El tomate cuesta 5 soles todos los días y 15 desde el 28 de diciembre."""
+    suyos = {"precio-mayor.tomate": lambda dia: 15.0 if dia >= date(2026, 12, 28) else 5.0}
+    mundo.dice["siea-precio-lima"] = [(s, lugar, dia, suyos.get(s, lambda _, v=v: v)(dia), p) for s, lugar, dia, v, p in mundo.dice["siea-precio-lima"]]
+
+
+def test_un_alza_de_golpe_sale_con_su_dia_y_el_limon_con_sus_cuatro_anos(mundo):
+    _salta(mundo)
+    estado = mundo.corre()
+    (aviso,), (limon,) = mundo.doc()["avisos"], mundo.doc()["repeticiones"]
+    assert (aviso["id"], aviso["salto"], aviso["desde"], aviso["hasta"]) == ("alza-tomate", {"fecha": "2026-12-28", "veces": 3.0}, "2026-12-29", "2027-01-05") and estado["alzas"]["hasta"] == "2026-12-29"
+    assert [a["ano"] for a in limon["anos"]] == [2008, 2012, 2017, 2023] and estado["limon-lluvia"]["hasta"] == "2026-12-27"
+
+
+@pytest.mark.parametrize(("pieza", "etapa"), [("alzas", "alzas"), ("limon_lluvia", "limon-lluvia")])
+def test_si_una_de_las_dos_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etapa):
+    def falta(datos, corte):
+        raise ValueError("falta volver a contar")
+    monkeypatch.setattr(getattr(r, pieza), "arma", falta)
+    estado = mundo.corre()
+    assert {i for i, x in estado.items() if x["falla"]} == {etapa} and "falta volver a contar" in estado[etapa]["falla"]["detalle"] and mundo.doc()["nodos"]
+
+
+def test_un_aviso_que_se_quedo_en_la_rama_se_va_solo_cuando_pasa_su_semana(mundo, monkeypatch):
+    """La etapa deja de correr el día siguiente: lo que había dejado vale hasta el 5 de enero, y el 6 ya no sale, sin que nadie lo borre."""
+    _salta(mundo)
+    mundo.corre()
+
+    def falta(datos, corte):
+        raise ValueError("x")
+    monkeypatch.setattr(r.alzas, "arma", falta)
+    salen = []
+    for dia in (5, 6):
+        assert mundo.corre(datetime(2027, 1, dia, 15, tzinfo=timezone.utc))["documento"]["falla"] is None
+        salen.append(len(mundo.doc()["avisos"]))
+    assert salen == [1, 0] and (mundo.rama / "partes" / "alzas.json").exists()
 
 
 def _enero(filas):

@@ -206,6 +206,18 @@ test('un estudio se nombra, y lo que no tiene dato no trae cifra', () => {
   falla('K3', (d) => { d.enlaces[3].efecto = cifra(1, 2, 3, 4, 5); }, 'e4');
 });
 
+test('una cuenta dice un costo, con sus datos y su firma, y no reparte un cambio ni da una curva', () => {
+  const CUENTA = { id: 'e3', de: 'abasto', a: 'precio', signo: -1, evidencia: 'cuenta', firma: 'Validación, 1 de enero', rezago: { dias: 0 }, centimos: { por10: [0.5, 2.1] }, fuente: { cita: 'MTC', url: 'https://ejemplo.pe/e' },
+    frase: 'Un diésel 10 % más caro agrega entre 0,5 y 2,1 céntimos al costo de traer un kilo' };
+  const va = (cambia = {}) => (d) => { d.enlaces[2] = { ...CUENTA, ...cambia }; d.respuestas = d.respuestas.filter((r) => r.evidencia !== 'estudio'); };
+  assert.doesNotThrow(con(va()));
+  for (const mal of [{ efecto: cifra(1, 2, 3, 4, 5) }, { centimos: undefined }, { centimos: { por10: [2.1, 0.5] } }, { centimos: { por10: [-1, 2] } }, { centimos: { por10: [1] } }]) falla('K3', va(mal), 'sus céntimos en orden');
+  for (const mal of [{ fuente: undefined }, { fuente: { cita: 'MTC', url: 'ejemplo' } }, { firma: ' ' }]) falla('K3', va(mal), 'con qué datos');
+  for (const frase of ['Un diésel más caro agrega 2 céntimos a un kilo', 'Un diésel más caro sube el costo y el precio']) falla('K5', va({ frase }), 'cuenta del costo');
+  falla('K8', (d) => { va()(d); Object.assign(d.respuestas[0], { de: 'abasto', a: 'precio', evidencia: 'cuenta' }); }, 'cuál de los dos');
+  falla('K6', (d) => { va()(d); d.aportes[0].nodo = 'precio'; d.aportes[0].partes[0].de = 'abasto'; }, 'no está probado');
+});
+
 test('los aportes y lo que no se explica suman el cambio', () => {
   falla('K6', (d) => { d.aportes[0].sinExplicar = -5; }, 'suman -9.00');
   assert.doesNotThrow(con((d) => { d.aportes[0].sinExplicar = -6.1; }), 'el redondeo a una cifra cabe');
@@ -426,36 +438,145 @@ test('qué caminos tienen hoy una vía cortada: una cuenta que suma 100 y dice d
   falla('K1', (d) => { delete d.caminos; }, 'caminos');
 });
 
+test('la vuelta por un corte: sus partes dan el total, el total sale de los kilómetros y los precios, y solo va donde hay que darla', () => {
+  const dia = (fecha, valor) => ({ fecha, valor });
+  const VIAJE = { km: 992, kmLarga: 1619, antes: dia('2026-02-04', 14.49), hoy: dia('2026-12-20', 21.1), pct: { via: 63, diesel: 46, extra: 29, juntos: 138 },
+    centimos: { via: [2.9, 10.6], diesel: [2.1, 7.7], juntos: [6.4, 23] } };
+  const pct = (cambia) => ({ pct: { ...VIAJE.pct, ...cambia } }), centimos = (cambia) => ({ centimos: { ...VIAJE.centimos, ...cambia } });
+  const va = (cambia = {}, i = 0) => (d) => { d.caminos[0].origenes[i].viaje = { ...VIAJE, ...cambia }; };
+  assert.doesNotThrow(con(va()));
+  const barato = { hoy: dia('2026-12-20', 9), pct: { via: 63, diesel: -38, extra: -24, juntos: 1 }, centimos: { via: [2.9, 10.6], diesel: [-6.4, -1.7], juntos: [0, 0.3] } };
+  assert.doesNotThrow(con(va(barato)), 'con un diésel más barato, la vuelta sale casi igual');
+  const igual = { km: 1000, kmLarga: 1003, hoy: dia('2026-12-20', 14.49), pct: { via: 0, diesel: 0, extra: 0, juntos: 0 }, centimos: { via: [0, 0.1], diesel: [0, 0], juntos: [0, 0.1] } };
+  assert.doesNotThrow(con(va(igual)), 'una vuelta de tres kilómetros no se lleva la página');
+  const corta = { km: 76, kmLarga: 133, antes: dia('2026-02-04', 10.43), hoy: dia('2026-12-20', 18.14), pct: { via: 76, diesel: 74, extra: 57, juntos: 207 }, centimos: { via: [0.1, 0.7], diesel: [0.1, 0.7], juntos: [0.5, 1.9] } };
+  assert.doesNotThrow(con(va(corta)), 'en una ruta corta, medio kilómetro redondeado pesa');
+  falla('K11', va({ ...barato, centimos: { ...barato.centimos, diesel: [-1.7, -6.4] } }), 'no dan el total');
+  for (const mal of [{ extra: 28 }, { juntos: 137 }, { via: 62.6, extra: 29.4 }, { extra: 31, juntos: 140 }]) falla('K11', va(pct(mal)), 'no dan el total');
+  for (const mal of [{ kmLarga: 992 }, { km: 0 }, { pct: undefined }, { centimos: undefined }]) falla('K11', va(mal), 'no dan el total');
+  for (const mal of [{ via: [10.6, 2.9] }, { juntos: [23] }, { juntos: undefined }, { via: [4.2, 10.6] }, { diesel: [2.1, 15.4] }, { via: [10.6, 2.9], diesel: [7.7, 2.1], juntos: [23, 6.4] }]) falla('K11', va(centimos(mal)), 'no dan el total');
+  for (const mal of [{ antes: undefined }, { antes: dia('2026-12-20', 14.49) }, { hoy: dia('2026-12-22', 21.1) }, { hoy: dia('2026-12-05', 21.1) }, { hoy: dia('2026-12-20', 0) }]) falla('K11', va(mal), 'de qué días');
+  assert.doesNotThrow(con(va({ hoy: dia('2026-12-06', 21.1) })), 'a los 14 días todavía vale');
+  falla('K11', va({}, 1), 'no tiene la vía cortada');
+  falla('K11', (d) => { va()(d); d.caminos[0].origenes[0].desvio = 'cortado'; }, 'no tiene la vía cortada');
+  falla('K11', (d) => { va()(d); d.caminos[0].origenes[0].cortes = []; }, 'no tiene la vía cortada');
+});
+
 test('cuánto pesa ahora un origen es una parte de cien, y de un lugar con nombre', () => {
   const pesa = (i, ahora) => (d) => { d.caminos[0].origenes[i].ahora = ahora; };
   for (const bien of [0, 13.2, 100]) assert.doesNotThrow(con(pesa(0, bien)));
   for (const [i, mal] of [[0, -1], [0, 100.1], [0, null], [0, '13'], [2, 13]]) falla('K11', pesa(i, mal), 'cuánto pesa ahora');
 });
 
-test('cuánto aguanta cada cultivo: de un estudio, en un lugar con nombre y con la pérdida solo donde se sostiene', () => {
-  const sitio = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', valor: 18.3, usual: 14, sobre: 3.3, estado: 'pasa', cuenta: true, ...cambia });
-  const cosecha = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', siembra: '2026-08', cosecha: '2027-01', valor: 19, usual: 14, completa: true, mas: -50, pct: -28, menos: -16, ...cambia });
-  const regla = (cambia = {}) => ({ regla: 'papa-noche', alimento: 'papa', etapa: 'al formar tubérculos', limite: 15, quePasa: 'Forma menos tubérculos', estudio: { cita: 'FAO', url: 'https://ejemplo.pe/e' },
-    fuente: { institucion: 'Estimación' }, hasta: '2026-12-20', pierde: { pct: -7, menos: -4, mas: -13, por: '°C' }, lugares: [sitio()], cosechas: [cosecha()], ...cambia });
-  const pon = (...l) => (d) => { d.limites = l; };
-  const sinCifra = { regla: 'papa-agua', pierde: null, lugares: [], cosechas: [], hasta: null, fuente: null, limite: 2 };
-  for (const bien of [{}, sinCifra, { lugares: [sitio({ estado: 'pasa', cuenta: false })] }, { lugares: [sitio({ valor: 15, sobre: 0.1, estado: 'en el límite', cuenta: false })] }]) assert.doesNotThrow(con(pon(regla(bien))));
-  assert.doesNotThrow(con(pon(regla(), regla(sinCifra))));
-  falla('K13', pon(regla(), regla()), 'dos veces');
-  for (const malo of [{ estudio: { cita: 'FAO', url: '' } }, { etapa: '' }, { quePasa: undefined }]) falla('K13', pon(regla(malo)), 'de qué estudio sale');
-  for (const malo of [{ estado: 'en el límite' }, { estado: 'mal', cuenta: false }, { nombre: '' }, { lugar: '15' }, { sobre: 4 }, { valor: null }, { cuenta: undefined }]) falla('K13', pon(regla({ lugares: [sitio(malo)] })), 'un lugar repetido');
-  falla('K13', pon(regla({ lugares: [sitio(), sitio()] })), 'un lugar repetido');
-  for (const malo of [{ hasta: null }, { hasta: '2026-12-05' }, { hasta: '2027-02-01' }, { fuente: null }]) falla('K13', pon(regla(malo)), 'de quién es la temperatura');
-  for (const malo of [{ pierde: null }, { pierde: { pct: -7, menos: -13, mas: -4, por: '°C' } }, { pierde: { pct: 7, menos: 13, mas: 4, por: '°C' } }, { pierde: { pct: -7, menos: -4, mas: -13 } }]) falla('K13', pon(regla(malo)), 'sin una pérdida que se sostenga');
-  const semanas26 = ['2026-12-06', '2026-12-13', '2026-12-20'], { valor, usual } = sitio(), deTres = { serie: [17.1, null, valor], usuales: [14, 14.2, usual] };
-  const conSemanas = (l = {}, x = {}) => pon(regla({ semanas26, lugares: [sitio({ ...deTres, ...x })], ...l }));
-  assert.doesNotThrow(con(conSemanas()));
-  for (const malas of [['2026-11-29', '2026-12-13', '2026-12-20'], ['2026-11-29', '2026-12-06', '2026-12-13'], []]) falla('K13', conSemanas({ semanas26: malas }), 'las semanas de atrás');
-  for (const malo of [{ serie: [17.1, 18, valor + 1] }, { usuales: [14, 14.2, usual + 1] }, { serie: [valor] }, { usuales: [14, null, usual] }, { serie: ['17', 18, valor] }, { usuales: undefined }]) falla('K13', conSemanas({}, malo), 'las semanas de atrás');
-  assert.doesNotThrow(con(pon(regla({ ...sinCifra, semanas26: [] }))));
-  falla('K13', pon(regla({ ...sinCifra, semanas26, hasta: '2026-12-20' })), 'las semanas de atrás');
-  for (const malo of [{ cosecha: '2026-07' }, { siembra: '2026-13' }, { valor: null }, { pct: -60 }, { completa: undefined }]) falla('K13', pon(regla({ cosechas: [cosecha(malo)] })), 'una cosecha sin');
-  falla('K12', pon(regla({ cuidado: 'Cifra provisional' })), 'habla del trabajo');
+/** Una papa a mano: 19 °C son 4 sobre 15, y a 7 % por grado pierde 28. Veintiséis domingos hasta el 20 de diciembre. */
+const DOMINGOS = Array.from({ length: 26 }, (_, i) => new Date(Date.UTC(2026, 11, 20 - 7 * (25 - i))).toISOString().slice(0, 10));
+const sitio = (cambia = {}) => { const x = { lugar: '1502', nombre: 'Barranca', valor: 18.3, usual: 14, sobre: 3.3, estado: 'pasa', enEtapa: 12, cuenta: true, ...cambia };
+  return { serie: DOMINGOS.map((_, k) => (k === 25 ? x.valor : k === 3 ? null : 17.1)), usuales: DOMINGOS.map((_, k) => (k === 25 ? x.usual : 14.2)), ...x }; };
+const cosecha = (cambia = {}) => ({ lugar: '1502', nombre: 'Barranca', siembra: '2026-08', cosecha: '2027-01', desde: '2026-09-07', hasta: '2026-10-11', valor: 19, usual: 14, sobre: 4, completa: true, mas: -52, pct: -28, menos: -16, alMenos: false, ...cambia });
+const papa = (cambia = {}) => ({ regla: 'papa-noche', alimento: 'papa', unidad: '°C', etapa: 'al formar tubérculos', limite: 15, probadoHasta: 21.7, quePasa: 'Forma menos tubérculos', estudio: { cita: 'FAO', url: 'https://ejemplo.pe/e' },
+  fuente: { institucion: 'SENAMHI' }, hasta: '2026-12-20', semanas26: DOMINGOS, pierde: { pct: -7, menos: -4, mas: -13, por: '°C' }, lugares: [sitio()], cosechas: [cosecha()], ...cambia });
+const agua = (cambia = {}) => papa({ regla: 'papa-agua', unidad: 'días', pierde: null, lugares: [], cosechas: [], hasta: null, fuente: null, limite: 2, semanas26: [], ...cambia });
+const limites = (...l) => con((d) => { d.limites = l; });
+const pasan = (hace, buenos) => buenos.forEach((x) => assert.doesNotThrow(limites(hace(x)), JSON.stringify(x)));
+const noPasan = (hace, malos, que) => malos.forEach((x) => falla('K13', (d) => { d.limites = [hace(x)].flat(); }, que));
+const conSitio = (x) => papa({ lugares: [sitio(x)], cosechas: [] }), conCosecha = (x) => papa({ cosechas: [cosecha(x)] });
+
+test('cuánto aguanta cada cultivo: de un estudio, con su unidad y de estos días', () => {
+  pasan((x) => x, [papa(), agua(), papa({ semanas26: undefined })]);
+  assert.doesNotThrow(limites(papa(), agua()));
+  noPasan(() => [papa(), papa()], [0], 'dos veces');
+  noPasan(papa, [{ estudio: { cita: 'FAO', url: '' } }, { etapa: '' }, { unidad: '' }, { quePasa: undefined }], 'de qué estudio sale');
+  noPasan(papa, [{ hasta: null }, { hasta: '2026-12-05' }, { hasta: '2027-02-01' }, { fuente: null }], 'de quién es la temperatura');
+  falla('K12', (d) => { d.limites = [papa({ cuidado: 'Cifra provisional' })]; }, 'habla del trabajo');
+});
+
+test('pasar el límite, estar en el borde o no pasarlo es lo que dicen los grados', () => {
+  pasan(conSitio, [{ enEtapa: 0, cuenta: false }, { enEtapa: null, cuenta: false }, { valor: 15.1, sobre: 0.1, estado: 'en el límite', cuenta: false }, { valor: 12, sobre: -3, estado: 'dentro', cuenta: false },
+    { valor: 15.9, sobre: 0.9, estado: 'pasa' }, { valor: 15.9, sobre: 0.9, estado: 'en el límite', cuenta: false }, { enEtapa: 2, cuenta: false }, { enEtapa: 2 }]);
+  noPasan(conSitio, [{ estado: 'en el límite', cuenta: false }, { estado: 'mal', cuenta: false }, { nombre: '' }, { lugar: '15' }, { sobre: 4 }, { valor: null }], 'un lugar repetido');
+  noPasan(conSitio, [{ valor: 12, sobre: -3 }, { valor: 20, sobre: 5, estado: 'dentro', cuenta: false }, { valor: 16.1, sobre: 1.1, estado: 'en el límite', cuenta: false }, { valor: 13.9, sobre: -1.1, estado: 'en el límite', cuenta: false }], 'un lugar repetido');
+  noPasan(conSitio, [{ cuenta: undefined }, { cuenta: false }, { enEtapa: 0 }, { enEtapa: 1.9 }, { enEtapa: 2.1, cuenta: false }, { enEtapa: undefined }], 'un lugar repetido');
+  noPasan(papa, [{ lugares: [sitio(), sitio()] }, { limite: null, pierde: null, cosechas: [] }], 'un lugar repetido');
+});
+
+test('las semanas de atrás son veintiséis domingos seguidos y terminan en lo de hoy', () => {
+  const corre = (n) => DOMINGOS.map((f) => new Date(Date.parse(f) + n * 864e5).toISOString().slice(0, 10));
+  const sabados = corre(-1), tres = (x) => x.slice(-3);
+  noPasan(papa, [{ semanas26: [...DOMINGOS.slice(0, 3), '2026-07-20', ...DOMINGOS.slice(4)] }, { semanas26: corre(-7) }, { semanas26: [] }, { semanas26: sabados, hasta: '2026-12-19' }], 'las semanas de atrás');
+  noPasan(papa, [{ semanas26: tres(DOMINGOS), lugares: [sitio({ serie: [17, 17, 18.3], usuales: [14, 14, 14] })] }], 'las semanas de atrás');
+  const cambia = (k, i, v) => ({ [k]: sitio()[k].with(i, v) });
+  noPasan(conSitio, [cambia('serie', 25, 19.3), cambia('usuales', 25, 15), cambia('usuales', 1, null), cambia('serie', 0, '17'), { serie: [18.3] }, { usuales: undefined }], 'las semanas de atrás');
+  noPasan(agua, [{ semanas26: DOMINGOS, hasta: '2026-12-20' }], 'las semanas de atrás');
+});
+
+test('cuánto se pierde solo va donde se sostiene, y dice hasta dónde se probó', () => {
+  noPasan(papa, [{ pierde: null }, { pierde: { pct: -7, menos: -13, mas: -4, por: '°C' } }, { pierde: { pct: 7, menos: 13, mas: 4, por: '°C' } }, { pierde: { pct: -7, menos: -4, mas: -13 } }], 'sin una pérdida que se sostenga');
+  noPasan(papa, [{ probadoHasta: null }, { probadoHasta: 15 }, { limite: null, lugares: [], semanas26: [] }], 'hasta dónde se probó');
+});
+
+test('una cosecha es de un lugar de la lista, de este año y una sola vez', () => {
+  noPasan(conCosecha, [{ cosecha: '2026-07' }, { siembra: '2026-13' }, { valor: null }, { pct: -60 }, { completa: undefined }], 'una cosecha sin');
+  noPasan(conCosecha, [{ siembra: '2020-01', cosecha: '2020-06' }, { cosecha: '2029-06' }, { lugar: '2501', nombre: 'Otro' }], 'repetida, de otro año');
+  noPasan(papa, [{ cosechas: [cosecha(), cosecha()] }], 'repetida, de otro año');
+});
+
+test('cuánto se pierde en una cosecha sale de sus grados', () => {
+  const nada = { pct: 0, menos: 0, mas: 0 }, tope = { valor: 23, sobre: 8, pct: -46.9, menos: -26.8, mas: -87.1 };
+  // A 17 en un año normal ya se pierde 14: de 86 a 72 es 16,3 menos, y no 28.
+  pasan(conCosecha, [{}, { valor: 14.5, sobre: -0.5, ...nada }, { ...tope, alMenos: true }, { usual: 17, pct: -16.3, menos: -8.7, mas: -35.1 }, { pct: -28.3 }]);
+  const mal = 'no sale de su temperatura';
+  noPasan(conCosecha, [{ sobre: 9 }, { sobre: undefined }, { valor: 13, sobre: -2 }, { pct: -30 }, { menos: -14 }, { mas: -56 }, { ...nada }], mal);
+  noPasan(conCosecha, [{ ...tope, alMenos: false }, { alMenos: true }, { ...tope, alMenos: true, pct: -56 }, { usual: 17 }, { pct: -130, menos: -16, mas: -170 }], mal);
+});
+
+test('los días de la temperatura de una cosecha son semanas enteras, ya pasadas, entre la siembra y la cosecha', () => {
+  const van = ([desde, hasta, mes = '2027-01']) => conCosecha({ desde, hasta, cosecha: mes });
+  pasan(van, [['2026-09-07', '2026-10-11'], ['2026-12-14', '2026-12-20'], [undefined, undefined]]);
+  const sueltos = [['2026-09-12', '2026-10-10'], ['2026-10-12', '2026-10-11'], ['2026-09-07', undefined], ['7 set', '11 oct']];
+  const fuera = [['2026-07-27', '2026-10-11'], ['2026-11-30', '2026-12-27'], ['2026-09-07', '2026-10-11', '2026-10']];
+  noPasan(van, [...sueltos, ...fuera], 'los días de la temperatura');
+});
+
+test('un precio que saltó: lo que pasó con otras verduras, al lado de un día cualquiera y por una semana', () => {
+  const FRASE = 'En otras 31 verduras, una semana después de un alza de golpe el precio había bajado 10 % o más en 5 de cada 10 casos, y había subido otro tanto en 2. En una semana cualquiera, 2 y 2.';
+  const alza = (cambia = {}) => ({ id: 'alza-limon', clase: 'alza', alimento: 'limon', nodo: 'precio', evidencia: 'cuenta', firma: 'otro programa', frase: FRASE, salto: { fecha: '2026-12-18', veces: 3.7 }, ahora: { fecha: '2026-12-20', veces: 3.3 },
+    desde: '2026-12-19', hasta: '2026-12-26', despues: { baja: [5, 4, 6], sube: [2, 1, 3] }, cualquiera: { baja: 2, sube: 2 }, cuenta: { casos: 142, verduras: 31, desde: '2019-01-01', hasta: '2025-10-31', hecha: '2026-01-15' }, ...cambia });
+  const pon = (...l) => (d) => { d.avisos = l; };
+  assert.doesNotThrow(con(pon()));
+  for (const bien of [{}, { desde: '2026-12-14', hasta: '2026-12-21', salto: { fecha: '2026-12-12', veces: 1.5 } }]) assert.doesNotThrow(con(pon(alza(bien)))); // el 21 es hoy: vale ese día entero
+  falla('K14', pon(alza(), alza()), 'dos veces');
+  for (const malo of [{ firma: '' }, { evidencia: 'efecto' }, { clase: 'otra' }]) falla('K14', pon(alza(malo)), 'no es un alza');
+  for (const malo of [{ cualquiera: undefined }, { cualquiera: { baja: 2 } }, { despues: { baja: [5, 6, 4], sube: [2, 1, 3] } }, { despues: { baja: [50, 40, 60], sube: [2, 1, 3] } }, { cuenta: { ...alza().cuenta, hecha: undefined } }, { cuenta: { ...alza().cuenta, casos: 0 } }]) falla('K14', pon(alza(malo)), 'una semana cualquiera');
+  for (const frase of ['', `El limón bajará. ${FRASE}`, FRASE.replace('31', '30'), FRASE.replace('otras 31 verduras', 'las verduras'), `${FRASE} La próxima semana subirá`]) falla('K14', pon(alza({ frase })), 'otras verduras');
+  for (const malo of [{ salto: { fecha: '2026-12-18', veces: 1.4 } }, { desde: '2026-12-13', hasta: '2026-12-20', salto: { fecha: '2026-12-12', veces: 2 } }, { hasta: '2026-12-27' }, { ahora: { fecha: '2026-12-22', veces: 3 } }, { ahora: { fecha: '2026-12-18', veces: 3 } }, { desde: '2026-12-18', hasta: '2026-12-25' }]) falla('K14', pon(alza(malo)), 'ya pasó la semana');
+  falla('K14', (d) => { pon(alza({ nodo: 'abasto' }))(d); }, 'no muestra');
+  falla('K14', (d) => { pon(alza())(d); d.nodos[4].reciente.fecha = '2026-12-17'; }, 'no muestra');
+});
+
+const LLUVIA = { 2008: [3, 13, 33, 227, 235, 31], 2012: [6, 5, 81, 290, 139, 64], 2017: [1, 4, 126, 217, 477, 32], 2023: [1, 4, 8, 35, 257, 219] };
+const anio = (ano, cambia = {}) => { const l = LLUVIA[ano], s = l[2] + l[3] + l[4] + l[5]; return { ano, lluvia: [...l, 5, 1, 0, 0, 0, 0, 1, 2], semanas: [l[2], l[2] + l[3], s], cosecha: Array(12).fill(20), usual: Array(12).fill(25), ...cambia }; };
+test('años en que pasó lo mismo: los elige la lluvia, la frase los nombra a todos y el que corre no se adelanta', () => {
+  const vacio = Array(12).fill(null), FRASE = 'Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.';
+  const ahora = (cambia = {}) => ({ ano: 2026, lluvia: [5, 15, 40, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [40, 100, 170, 190], cosecha: vacio, usual: vacio, hasta: '2026-12-20', apuesta: null, ...cambia });
+  const limon = (cambia = {}) => ({ id: 'limon-lluvia', alimento: 'limon', evidencia: 'asociacion', firma: 'otro programa', frase: FRASE, nombre: 'Sullana', umbral: 400, mesesDeLluvia: [1, 4], anos: [2008, 2012, 2017, 2023].map((a) => anio(a)),
+    secos: { anos: 16, semanas: [...Array(17).fill(200), 318] }, ahora: ahora(), fuenteLluvia: { institucion: 'NASA', url: 'https://ejemplo.pe' }, fuenteCosecha: { institucion: 'BCRP', url: 'https://ejemplo.pe' }, ...cambia });
+  const pon = (...l) => (d) => { d.repeticiones = l; }, mojado = { lluvia: [5, 15, 140, 160, 170, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [140, 300, 470, 490] };
+  const salio = (sale, cumple, pide = -20) => ({ pide, sale, cumple }), cambiaAno = (i, x) => limon().anos.map((a, k) => (k === i ? { ...a, ...x } : a));
+  for (const bien of [{}, { ahora: ahora({ ...mojado, apuesta: { primera: null, segunda: null } }) }, { ahora: ahora({ ...mojado, apuesta: { primera: salio(-20, true), segunda: salio(-10, false, -25) } }) },
+    { ahora: ahora({ lluvia: [5, 15, null, 60, 70, 20, 1, 0, 0, 0, 2, 3, 203, 390], semanas: [null, 60, 130, 150] }) }]) assert.doesNotThrow(con(pon(limon(bien))));
+  falla('K15', pon(limon(), limon()), 'dos veces');
+  for (const malo of [{ firma: undefined }, { evidencia: 'efecto' }, { fuenteLluvia: { institucion: 'NASA' } }, { nombre: '' }]) falla('K15', pon(limon(malo)), 'solo va junto');
+  for (const frase of [FRASE.replace('suele ser', 'será'), FRASE.replace('suele ser menor', 'suele bajar por eso'), undefined]) falla('K5', pon(limon({ frase })), 'no lo dice');
+  falla('K12', pon(limon({ frase: `Cifra provisional. ${FRASE}` })), 'habla del trabajo');
+  for (const frase of [FRASE.replace('2012, ', ''), FRASE.replace('y 2023', ', 2023 y 2027')]) falla('K15', pon(limon({ frase })), 'no nombra los mismos');
+  const tres = { anos: limon().anos.slice(0, 3), frase: FRASE.replace(' y 2023', '') };
+  for (const malo of [tres, { umbral: 530 }, { anos: limon().anos.toReversed() }, { anos: cambiaAno(0, { semanas: [33, 260, 700] }) }, { anos: cambiaAno(0, { cosecha: [20] }) }, { anos: cambiaAno(0, { usual: Array(12).fill('25') }) }]) falla('K15', pon(limon(malo)), 'no pasó la raya');
+  for (const semanas of [[...Array(17).fill(200), 400], [...Array(17).fill(200), 100], [318]]) falla('K15', pon(limon({ secos: { anos: 16, semanas } })), 'año seco');
+  const enero = ahora({ lluvia: [5, 15, 40, 0, ...Array(10).fill(null)], semanas: [40], hasta: '2026-01-25' });
+  falla('K15', pon(limon({ ahora: enero })), 'no ha llegado'); // un cero en febrero, el 25 de enero, diría que no llovió
+  assert.doesNotThrow(con(pon(limon({ ahora: { ...enero, lluvia: [5, 15, 40, ...Array(11).fill(null)] } }))));
+  for (const malo of [{ hasta: '2026-12-27' }, { ano: 2023 }, { lluvia: [1] }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'el año que corre');
+  for (const malo of [{ apuesta: { primera: null, segunda: null } }, mojado, { ...mojado, apuesta: { primera: salio(-19, true), segunda: null } }, { ...mojado, apuesta: { primera: salio(-30, true) } }]) falla('K15', pon(limon({ ahora: ahora(malo) })), 'cómo salió');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {

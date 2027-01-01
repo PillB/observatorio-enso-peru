@@ -95,7 +95,7 @@ Pregunta nueva, con las definiciones escritas antes de contar. **Ninguna causa s
 
 | Causa | Casos separados 2019-2025 | Desde cuánto se vería | Qué se espera | ¿Ya se miró? |
 |---|---|---|---|---|
-| **Feriados** (la agrego yo) | 59 semanas; 32 separadas por 4 o más | **6 % de lo que llega a Lima.** Un solo feriado, 7 casos: 8 % | Un día de mercado de seis es 17 %, si no se recupera | De paso: 17 de 41 caídas empiezan en semana de feriado, y por azar serían 8. Cuánto, no |
+| **Feriados** (la agrego yo) | 59 semanas; 32 separadas por 4 o más | **6 % de lo que llega a Lima.** Un solo feriado, 7 casos: 8 % | Un día de mercado de seis es 17 %, si no se recupera | **Sí, el 1 de enero:** 3 % menos, entre 7 menos y 1 más. «No se ve» en promedio; fin de año sí. Abajo |
 | **Escasez que se arrastra:** una semana con 15 % menos de lo usual | 41 desde mayo de 2023, que es desde cuando hay «lo usual»; 24 fuera de feriado, la mitad de cebolla | Que dura más que el puro azar, si en una semana vuelven 4 de cada 10 o menos | Que siga a medias | **Sí, el 1 de enero:** no dura más que el azar. Abajo |
 | Bloqueos por protesta | 15; pesan como 5,5, porque el paro de noviembre de 2022 a febrero de 2023 pone 9 de las 26 semanas | 23 % de lo que manda ese origen | En Cali, mayo de 2021, un mercado recibió 86 % menos que en abril y otro 26 %; en toda Colombia, 12 % ([DANE](https://www.dane.gov.co/files/investigaciones/agropecuario/bol_abas_may21.pdf)) | **Sí, mientras se escribía esta página:** 12 % menos, entre 35 menos y 11 más. «No se ve» |
 | Precio en el origen contra el de Lima | 23 por origen, en el del medio | 1,6 % por cada 10 % de diferencia | No se sabe | No |
@@ -107,10 +107,19 @@ Pregunta nueva, con las definiciones escritas antes de contar. **Ninguna causa s
 
 **1. Feriados.** La corre Efectos. Es la que más casos tiene, su fecha no depende del mercado y se vería un efecto chico. Hace falta ahora: «lo usual» de la pantalla junta semanas con y sin feriado, así que una semana de Navidad puede parecer peor o mejor de lo que fue. (La cebolla de Arequipa no espera: [su caso](caso-panamericana-sur.md) ya se compara con otras Navidades.)
 
-* **Pregunta principal, una sola:** cuánto cambia lo que llega de los cinco alimentos la semana de un feriado que cae de lunes a sábado, contra las semanas libres de alrededor.
-* **Lo que no debe moverse:** la misma época sin feriado. Son 14 semanas: 5 de cuando el 7 de junio y el 9 de diciembre todavía no lo eran ([ley 31788](https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31788-TXM.pdf), [ley 31381](https://elperuano.pe/noticia/136504-normas-legales-oficializan-el-9-de-diciembre-como-feriado-nacional)) y 9 en que Semana Santa cayó en otro año. Un feriado en domingo no va en ningún lado: el domingo también es día de mercado.
-* **La trampa, probada antes:** si la temporada sube justo en esa fecha, la cifra se corre hasta 3 puntos. Por eso fin de año se publica aparte. Y el rango que sale de volver a sortear los casos es angosto: vería algo 16 de cada 100 veces donde no hay nada. Manda el sorteo de fechas falsas.
-* **La prueba que queda cerrada:** los feriados de 2026 hasta octubre, una sola vez, por quien valida.
+**El promedio junta cosas distintas: fin de año, con 13 % menos, y los feriados corrientes, en cero.** La pregunta era una sola: cuánto cambia lo que llega de los cinco alimentos la semana de un feriado que cae de lunes a sábado, contra las semanas libres de alrededor.
+
+| | Semanas | Cuánto menos llega (95 %) |
+|---|---|---|
+| Todos los feriados | 59 | 3,1 % (de 7,4 menos a 1,2 más): «no se ve» |
+| **Fin de año** | 10 | **12,8 %** (de 17,5 a 8,1) |
+| Fiestas Patrias | 7 | 7,3 % (de 12,4 a 2,1). Corrigiendo por las 13 clases miradas a la vez, no alcanza |
+| **Los otros, juntos** | 42 | **0,1 %** (de 4,4 menos a 4,3 más) |
+
+* **Nunca se escribe «los feriados no bajan nada».** Tampoco «el feriado quita 13 %»: en esas dos semanas hay además fiestas y otra forma de comprar, y no existe una Navidad sin feriado. Se escribe que en fin de año **suele llegar menos**.
+* **Lo que no entra el día del feriado entra casi todo en los otros.** Salvo en fin de año: el 25 de diciembre entra 16 % de un día igual, y el 1 de enero, 10 %.
+* **Quien valida lo repitió** con su programa, y le sale lo mismo. Los feriados de 2026, abiertos una vez, tampoco cambian nada. Ya están gastados: no pueden confirmar otra pregunta.
+* **Puede ser de ahí la pista de paso** (17 de 41 caídas empiezan en semana de feriado, y por azar serían 8): una caída es la que pasa de 15 %, y fin de año ya pone 13. No se contó cuántas de las 17 son de fin de año.
 
 **2. Cuánto tarda en volver una escasez.** La corrió Métodos el 1 de enero, una vez (`python/enso/cadenas/escasez.py`). Una caída es la primera semana con 15 % menos de lo usual; volvió, cuando está a 5 % o menos de lo usual.
 
@@ -145,8 +154,13 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 **4. La lluvia en la costa de Piura y el limón de setiembre. `asociacion`.** En 2017 y 2023 el limón faltó dos veces: en marzo, por el camino, y otra vez en agosto y setiembre. Para ver si era casualidad se usó la cosecha mensual del país, que el Banco Central publica desde 2007, en dos años lluviosos sin mirar, 2008 y 2012: agosto y setiembre dieron 51 % menos que mayo a julio, contra 29 % menos en los 15 años secos. La regla pedía 20 puntos de diferencia y salieron 22.
 
 * **La frase:** «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor. Pasó las cuatro veces desde 2007: 2008, 2012, 2017 y 2023.» Sin porcentaje.
-* **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve». Y la lluvia llega con el calor, así que no se sabe cuál de los dos lo hace.
+* **Son cuatro casos.** 2023 apenas se ve en la cosecha del país, aunque sí en lo que llegó a Lima. Entre los años secos, más lluvia no trae más caída: nunca «cuanto más llueve».
+* **¿Lluvia o calor? Apunta a la lluvia, y no alcanza a probarlo.** Con las dos puestas a la vez, de 2007 a 2023, la caída va con la lluvia (0,36; la regla pedía 0,4) y nada con el calor (0,02). Los tres años calientes y secos, 1997, 2014 y 2015, dieron más limón que los de al lado. Lo midió Cultivos. Sigue siendo una asociación.
 * **La apuesta, escrita el 1 de enero de 2027.** Si de enero a abril de 2027 caen 400 mm o más en Sullana (satélite IMERG), en agosto y setiembre llegará a Lima 20 % menos limón por día, o más, que de mayo a julio. La señal se sabe a mediados de mayo. Si llueve menos, no corre; si llueve y no cae, falló y se dice.
+* **Una segunda medida, escrita el mismo día y antes de cualquier dato de 2027.** En noviembre y diciembre de 2026 ya cayeron 593 mm en Sullana; de 1998 a 2025 esos dos meses no pasaron de 27. Si el limón falta antes, mayo a julio ya vendrá bajo
+  y agosto parecerá normal a su lado. Por eso también se mira si dos meses seguidos, de mayo a octubre, traen a Lima 25 % menos que esos mismos meses de 2024 a 2026. Si solo se cumple esta, el limón faltó antes de lo que dice la frase, y **no cuenta como la quinta vez**.
+  De 2020 a 2026 solo la habría cumplido 2023. En la cosecha del país, que empieza en 2007, también la habrían cumplido 2 de 15 años secos: tener dos medidas hace más fácil acertar por suerte.
+* **Las dos cuentas corren solas** en cada ronda ([`alzas.py`](../../../python/enso/cadenas/alzas.py), [`limon_lluvia.py`](../../../python/enso/cadenas/limon_lluvia.py)). La lluvia es la de los campos de limón, que es la que la ronda guarda: 527, 574, 852 y 519 mm en los cuatro años, y 318 en el año seco que más tuvo.
 
 ### Las que quedan cerradas
 
@@ -160,8 +174,8 @@ No se reabren sin un dato nuevo, y la pregunta se escribe otra vez antes de mira
 | Siembra y cosecha | Casos sobran; lo que falla es el dato. El boletín dice lo que informó cada oficina, y ya se vio que no acompaña a lo que llega | Otra fuente de hectáreas, como el satélite |
 | Calor | Haría falta un efecto tres veces mayor que el de los estudios. No se intenta con llegadas; queda el rendimiento por campaña (E10) | Más años calientes: hoy pesan 3 |
 
-**Por qué un especialista rechazaría la elección.** «Ninguna de las dos es una causa que se pueda evitar.» Cierto: las que lo son ya se midieron y no se ven. «Que en feriado llegue menos ya lo sabe cualquiera.» Cierto, pero no **cuánto** ni si se recupera. «Navidad siempre cae en la misma semana.» También cierto: el promedio tiene otras once fechas, y de Navidad en domingo hay una sola.
+**Por qué un especialista rechazaría la elección.** «Ninguna de las dos es una causa que se pueda evitar.» Cierto: las que lo son ya se midieron y no se ven. «Que en feriado llegue menos ya lo sabe cualquiera.» Salió al revés de lo que se cree: en los de una sola fecha no llega menos en la semana.
 
-**Si los feriados también salen «no se ve»**, la respuesta para la pantalla es la de arriba: lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir.
+**La respuesta para la pantalla.** Lo que llega a Lima se mueve sobre todo porque cada origen sube y baja por su cuenta, y eso no tiene una causa que hoy se pueda medir. Lo que sí se repite cada año es fin de año, y ya está dentro de «lo usual».
 
 **Lo que se paga.** Los tamaños valen para un efecto igual en todos los casos. La escasez se mide con la misma vara de la pantalla y eso deja fuera 2019 a 2022: se repite con esos años como segundo camino. Y 2026 no está del todo cerrado para ella: quien valida ya lo usó para juzgar pronósticos de toneladas.
