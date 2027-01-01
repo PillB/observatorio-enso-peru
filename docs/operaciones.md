@@ -435,6 +435,13 @@ sin él, la portada del servidor del feed), luego `python -m tools.build_registr
 conocido: una página que se arma en el navegador y muestra «no encontrada» solo después (la de PSL) no se ve en el
 HTML; para esas, `MENTIONS` exige que el HTML nombre el archivo documentado.
 
+El mismo paso corre `python -m tools.umbrales_enlaces`, que revisa los enlaces de la página de umbrales de los expertos
+(`docs/tablero/auditoria/umbrales/fuentes.json`) y busca dentro de cada reporte la cifra que la página cita
+(`que-dice.json`): `cambio` es un reporte que abre y ya no la dice; `otro-tipo`, una página de aviso donde iba un PDF.
+Antes de publicar una versión de esa página: `node arreglos.mjs entrada.html salida.html` y luego
+`node prueba-pagina.mjs publicada.html salida.html`, en esa carpeta. La segunda la abre en un navegador, en computadora y
+en teléfono, con dos pestañas, y dice qué ficha cambió o perdió su fuente o sus capturas.
+
 ## Control de estaciones
 
 `estaciones.yml` termina bien aunque haya avisos: el documento salió y cada aviso queda escrito en la corrida y en

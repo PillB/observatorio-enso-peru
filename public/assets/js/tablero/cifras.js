@@ -118,7 +118,7 @@ export function giro(c, ahora) {
   if (!frente) return null;
   const contra = `frente a ${frente}`.replace(/^frente a el /, 'frente al ');
   if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio ${contra}` };
-  const sube = c.delta > 0, dice = `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} ${contra}`;
+  const sube = c.delta > 0, cuanto = c.observado?.replace(/^[+−]/, '') || `${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''}`, dice = `${sube ? 'Subió' : 'Bajó'} ${cuanto} ${contra}`;
   return { signo: sube ? '▲' : '▼', ...conVeredicto(dice, sube === c.subirEsPeor, frente) };
 }
 /** Si es peor o mejor. Contra otra hora del día no se dice. */

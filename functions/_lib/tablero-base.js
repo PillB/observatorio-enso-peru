@@ -82,8 +82,10 @@ export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
  * administra el sitio lo decidió con TABLERO_HECHOS = «real»: salen de fuentes públicas, pero hasta entonces nadie escribe nada real.
  */
 export const hechosDeVerdad = (env) => modo(env) === 'real' || env.TABLERO_HECHOS === 'real';
+/** Los totales del frente interno que se escriben directamente son de verdad en los dos modos: no admiten ejemplos (tablero-indicadores.js). */
+export const SIEMPRE_DE_VERDAD = new Set(['indicador']);
 /** En qué parte de la base vive un tipo: 1, lo inventado; 0, lo de verdad. `ejemplo`: se piden a propósito los inventados. */
-export const parteDe = (env, tipo, ejemplo = false) => (tipo === 'registro_externo' && hechosDeVerdad(env) && !ejemplo ? 0 : esDemo(env));
+export const parteDe = (env, tipo, ejemplo = false) => (SIEMPRE_DE_VERDAD.has(tipo) || (tipo === 'registro_externo' && hechosDeVerdad(env) && !ejemplo) ? 0 : esDemo(env));
 
 /** Los dos documentos de tormentas, el del satélite y el del radar: los calcula una computadora con su propio token, los lee cualquiera y solo
  * sirve el último. Son de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */

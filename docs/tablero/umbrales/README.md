@@ -50,9 +50,23 @@ node docs/tablero/umbrales/genera.mjs
 node docs/tablero/umbrales/pon-umbrales.mjs pagina.html pagina-con-umbrales.html
 ```
 
+La página ya publicada no se parte de cero: las fichas de «Alimentos» se agregan o se ponen al día sobre ella, y el bloque de umbrales se rehace entero. Los cortes que guardaron
+los expertos no se tocan, porque cada uno vive con el nombre de su ficha.
+
+```
+(cd python && python -m tools.alimentos_historia /tmp/semanas.json)     # dos años del SIEA, un minuto
+cd docs/tablero/auditoria/umbrales
+node historia-alimentos.mjs /tmp/semanas.json                           # la foto: alimentos-historia.json
+node pon-alimentos.mjs publicada.html fichas.html --solo-fichas
+node ../../umbrales/saca-datos.mjs fichas.html && node ../../umbrales/genera.mjs
+node pon-alimentos.mjs publicada.html con-alimentos.html && node arreglos.mjs con-alimentos.html nueva.html
+node prueba-pagina.mjs publicada.html nueva.html
+```
+
 ## Lo que falta saber
 
 - No se pudieron abrir y por eso no se citan: el artículo de Bortman sobre el canal endémico, la nota técnica de percentiles del SENAMHI y los
   boletines en PDF del CDC. Con ellos se revisarían enfermedades y lluvia.
-- El caudal en Sullana usa un corte nuestro que nadie aprobó, y las hectáreas inundadas no tienen ni historia ni fuente.
+- El caudal en Sullana usa un corte nuestro, 1800 y 2500 m³/s, que el equipo aceptó como provisional el 31 de diciembre de 2026 (`auditoria/umbrales/chira.mjs` lo pone en su
+  ficha). Descansa en pocos casos y falta que lo confirme un ingeniero del río. Los de Poechos salen de él y no se probaron aparte. Las hectáreas inundadas no tienen ni historia ni fuente.
 - El COEN que lee el Tablero trae menos reportes que el catálogo: sus daños por semana pueden quedar un nivel por debajo.
