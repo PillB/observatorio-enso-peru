@@ -50,6 +50,13 @@ def test_las_reglas_de_las_direcciones_con_node():
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
+def rama_de_cadenas(route):
+    """``/data/cadenas/cadenas.json`` como lo da ``functions/_lib/cadenas-datos.js`` cuando la rama responde."""
+    nombre = route.request.url.split("?")[0].rsplit("/", 1)[1]
+    copia = ROOT / "public/assets/tablero/cadenas" / nombre
+    return route.fulfill(json=json.loads(copia.read_text(encoding="utf-8"))) if nombre == "cadenas.json" else route.fulfill(status=404, body="No existe")
+
+
 def rama_de_alimentos(route):
     """``/data/alimentos/*.json`` como lo da ``functions/_lib/alimentos-datos.js`` cuando la rama responde: el servidor de estas pruebas no corre
     funciones. Solo los archivos que esa función sirve, y cada uno con el formato que ella exige; otro nombre es un 404."""
@@ -83,6 +90,7 @@ def abre(browser, sitio):  # noqa: F811
         page.route("**/tablero/*/*.json", documentos_publicos)
         if rama:
             page.route("**/data/alimentos/*.json", rama_de_alimentos)
+            page.route("**/data/cadenas/*.json", rama_de_cadenas)
         if ids is not None:
             lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
             page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))

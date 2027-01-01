@@ -50,8 +50,9 @@ function cuesta({ precio: { reciente: r } }, i) {
   return r ? [{ titulo: 'Y el precio', texto: `E${elKilo(r.variedad).slice(1)} pasó de ${soles(r.antes.valor)} el ${fechaCorta(r.antes.fecha)} a ${soles(r.valor)} el ${fechaCorta(r.fecha)}.`, i, puesta: '' }] : [];
 }
 
+const enUno = ({ titulo, donde, otra }, sigue) => [titulo, sigue, donde, otra].filter(Boolean).join(' ');
 /** Las vías cortadas cierran la historia, si pesan: deja de ser lo que pasó y pasa a ser dónde mirar. Aquí se cierran las compuertas. */
-const vias = ({ cortes: x, nombre, nodo }, i) => (x && x.parte >= GRAVE ? [{ titulo: `Y las vías, al ${fechaCorta(x.fecha)}`, texto: [...aviso(x, nombre), sigueLlegando(nodo.sueltos, nombre)].join(' ').trim(), i, puesta: '', hoy: true }] : []);
+const vias = ({ cortes: x, nombre, nodo }, i) => (x && x.parte >= GRAVE ? [{ titulo: `Y las vías, al ${fechaCorta(x.fecha)}`, texto: enUno(aviso(x, nombre), sigueLlegando(nodo.sueltos, nombre)), i, puesta: '', hoy: true }] : []);
 
 /** Los pasos, en orden de semanas: cada uno dice qué semana y qué lugar se miran. ``a``: el alimento como lo prepara pantalla.js. */
 export function pasos(a, n) {
