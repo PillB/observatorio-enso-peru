@@ -24,13 +24,15 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .efectos_enlaces import DE_FABRICA, PAREJAS
+from .efectos_enlaces import PAREJAS
 from .escasez import ALIMENTOS, campania, pascua
 from .pronostico_panel import Tabla, Uso, Vista, lunes_entre, semana_de, solo
 
 DESDE, HASTA = date(2019, 1, 7), date(2025, 12, 22)
 #: La cuarentena de 2020. No hubo mercado como el de siempre.
 CUARENTENA = (date(2020, 3, 9), date(2020, 7, 5))
+#: Lo que sale de fábrica o se guarda meses: su precio no depende de lo que llegó esa semana.
+DE_FABRICA = ("fideos", "azucar", "lenteja", "aceite", "arroz")
 #: Navidad, Año Nuevo y Fiestas Patrias, y además el Viernes Santo: se compra de otra manera.
 FIESTAS = ((12, 25), (1, 1), (7, 28))
 LIMA, NO_SE_GUARDAN, SIN_CRISIS = "lima-mayor", "solo limón y tomate", "sin paros ni vías cortadas"

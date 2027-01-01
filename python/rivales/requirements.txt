@@ -1,6 +1,6 @@
 # Solo para comparar los modelos propios con los que vienen ya entrenados (enso/cadenas/pronostico_previos.py). Nada de lo publicado lo usa.
 # Los pesos, unos 2,1 GB, se bajan la primera vez que corre cada uno.
--r requirements-cadenas.txt
+-r ../requirements-cadenas.txt
 chronos-forecasting==3.0.0  # chronos-2-synth, y chronos-2 de referencia
 toto-2==2.0.0  # Toto 2.0; pide Python 3.12
 tabpfn==10.5.0  # solo se usan los pesos de la versión 2, entrenada con datos inventados
