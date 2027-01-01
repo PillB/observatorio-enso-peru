@@ -4,9 +4,6 @@ import { html } from '../../lib/dom.js';
 import { fechaCorta } from '../tiempo.js';
 import { tramo } from './lectura.js';
 
-/** Con menos días de lluvia fuerte que estos, lo comprobado en vivo todavía no dice nada firme. */
-export const DIAS_MINIMOS = 40;
-
 /** «7 de cada 10». Por debajo de 10 y por encima de 90, «de cada 100»: «10 de cada 10» se leería como «siempre». */
 export const de10 = (pct) => (pct === null ? 'sin casos' : pct < 10 || pct > 90 ? `${Math.round(pct)} de cada 100` : `${Math.round(pct / 10)} de cada 10`);
 
@@ -78,19 +75,18 @@ function conPluviometros(umbral) {
   const p = PLUVIOMETROS, [vistas, secos] = p.marcadas[umbral] ?? [];
   if (vistas === undefined) return '';
   return html`<h3>¿Y si lo mide un pluviómetro?</h3>
-    <p>Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, ${p.estaciones} pluviómetros del SENAMHI midieron 20 mm o más en ${p.fuertes} casos (un pluviómetro en un día). Marcando desde ${umbral} %, en ${de10(vistas)} hubo una marca ahí 3 horas antes en algún momento del día. También la hubo en ${de10(secos)} casos sin lluvia. El satélite vio lluvia fuerte cerca en ${de10(p.vioElSatelite)}.</p>
-    <p class="tb-nota">Son dos semanas de una sola temporada, con el modelo ajustado solo hasta octubre. El pluviómetro da la lluvia de todo el día: no dice si la hora de la marca fue la correcta.</p>`;
+    <p>Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, ${p.estaciones} pluviómetros del SENAMHI midieron 20 mm o más en ${p.fuertes} casos (un pluviómetro en un día). Marcando desde ${umbral} %, en ${de10(vistas)} hubo una marca ahí 3 horas antes en algún momento del día. También la hubo en ${de10(secos)} casos sin lluvia. El satélite vio lluvia fuerte cerca en ${de10(p.vioElSatelite)}.</p>`;
 }
 
 /** Un número negativo es peor, y se dice con esa palabra. */
 const contra = (pct) => (pct === 0 ? 'igual que' : `${Math.abs(pct)} % ${pct > 0 ? 'mejor' : 'peor'} que`);
 
 function enVivo(c, v) {
-  if (!c) return html`<p>En vivo todavía no hay días comprobados.</p>`;
-  const faltan = DIAS_MINIMOS - c.diasConLluvia, dias = `del ${fechaCorta(c.desde)} al ${fechaCorta(c.hasta)}`;
+  if (!c) return '';
+  const dias = `del ${fechaCorta(c.desde)} al ${fechaCorta(c.hasta)}`;
   const mejora = c.mejoraPct === null ? 'No hubo lluvia fuerte con que compararlos.'
     : `Donde no llovía al calcular, la ventana de 3 a 6 horas (como la de ${tramo(v)}) fue ${contra(c.mejoraPct)} decir lo habitual a esa hora (rango ${c.mejoraRango[0]} a ${c.mejoraRango[1]}).`;
-  return html`<p>En vivo, ${dias}: llegaron ${c.emitidos} pronósticos de ${c.esperados} esperados. ${mejora}${faltan > 0 ? ` Faltan ${faltan} días con lluvia fuerte para darlo por firme.` : ''}</p>`;
+  return html`<p>En vivo, ${dias}: llegaron ${c.emitidos} pronósticos de ${c.esperados} esperados. ${mejora}</p>`;
 }
 
 const ZONAS = [['costa', 'Costa', 'la costa'], ['peru', 'Todo el Perú', 'todo el Perú']];
@@ -101,7 +97,7 @@ function peores(m, umbral) {
   const suyas = ZONAS.filter(([z]) => !igual(m.conTiempo[z], m.validacion[z]));
   if (!suyas.length) return '';
   const antes = juntas(suyas.map(([z, , donde]) => [m.validacion[z].find((x) => x.desdePct === umbral)?.vistasPct ?? null, 'lluvias fuertes', `en ${donde}`]));
-  return html`<p>En ${suyas.map(([, , donde]) => donde).join(' y en ')} se publica el examen, hecho en ${m.diasExamen} días que no se usaron para nada, porque salió peor.${antes ? ` En la prueba más larga, con ${umbral} % se anunciaban ${antes}.` : ''}</p>`;
+  return html`<p>En ${suyas.map(([, , donde]) => donde).join(' y en ')} la cifra sale de ${m.diasExamen} días aparte.${antes ? ` En la prueba más larga, con ${umbral} % se anunciaban ${antes}.` : ''}</p>`;
 }
 
 export function aciertos(doc, umbral) {
@@ -112,5 +108,5 @@ export function aciertos(doc, umbral) {
     ${fiabilidad(m.fiabilidad)}
     ${enVivo(doc.comprobacion, doc.ventanas[3])}
     ${conPluviometros(umbral)}
-    <p class="tb-nota">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI. El satélite no ve toda la lluvia fuerte, así que puede llover fuerte sin que aparezca aquí.</p>`;
+    <p class="tb-nota">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI.</p>`;
 }

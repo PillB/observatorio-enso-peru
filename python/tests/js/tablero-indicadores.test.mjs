@@ -68,8 +68,8 @@ test('la ventana de un peligro lista solo los suyos, y sin lectura no dice que n
   const o = lee(feed([aviso('c', 'calor', 3), aviso('v', 'viento', 2)]), AHORA);
   const texto = String(detalleOficiales(o, AHORA, 'Calor'));
   assert.ok(texto.includes('Aviso de calor') && !texto.includes('Aviso de viento'));
-  assert.match(String(detalleOficiales(SIN_LEER, AHORA)), /no sabe si hay alguno/);
-  assert.match(String(detalleOficiales(lee(feed([]), AHORA), AHORA)), /no quiere decir que no haya peligro/);
+  assert.match(String(detalleOficiales(SIN_LEER, AHORA)), /No se pudieron leer los avisos oficiales/);
+  assert.match(String(detalleOficiales(lee(feed([]), AHORA), AHORA)), /No se leyó ningún aviso vigente/);
 });
 
 // --- La lista ------------------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ test('las señales del equipo no llevan el color de un nivel oficial, lo dicen, 
   assert.deepEqual([f.chip, f.clase], [['conteo', 'Del equipo'], 'riesgo']);
   assert.match(f.texto, /1 de 2 en rojo .*; 1 sin color$/);
   const dice = String(f.cuerpo()).replace(/<[^>]+>/g, ' ');
-  assert.match(dice, /no un nivel oficial del ENFEN ni de la NOAA[^]*Rojo[^]*Sin color: no quiere decir normal/);
+  assert.match(dice, /no un nivel oficial del ENFEN ni de la NOAA[^]*Rojo[^]*Sin color/);
   assert.doesNotMatch(dice, /borrador|pol[ií]tica|operativa|sin aplicar/i);
 });
 
@@ -178,7 +178,7 @@ test('con un pronóstico de radar, cada ciudad dice primero lo del radar y despu
   assert.doesNotMatch(lima.texto + lima.cuerpo(), /mm\/h/, 'el radar de Lima da la fuerza del eco, no milímetros');
   for (const f of [piura, lima]) {
     assert.doesNotMatch(f.texto, /%/, 'el porcentaje es del satélite');
-    assert.match(String(f.cuerpo()), /no un aviso oficial.*radar del SENAMHI.*Todavía no está medido cuánto acierta/s);
+    assert.match(String(f.cuerpo()), /no un aviso oficial.*radar del SENAMHI/s);
   }
   assert.match(String(lima.cuerpo()), /ve tormentas, no garúa/);
   assert.match(String(pantalla4(reune(vistaDeAhora, { ...NADA, radar: RADAR }), IMAGEN)), /con radar y con satélite: no son avisos oficiales/);
@@ -190,13 +190,13 @@ test('sin radar que sirva, la fila lo dice y no dice que no llueve', () => {
   for (const [doc, t, texto] of casos) assert.deepEqual(deRadar(doc, t).map((f) => [f.chip[1], f.texto]), Array(2).fill(['Sin dato', texto]));
   for (const f of deRadar(RADAR, IMAGEN + 5 * H)) {
     assert.match(f.texto, /^Sin radar desde las \d\d:\d\d$/);
-    assert.match(String(f.cuerpo()), /No quiere decir que no llueva/);
+    assert.match(String(f.cuerpo()), /Mire la línea del satélite/);
   }
   const [piura, lima] = deRadar({ ...RADAR, radares: RADAR.radares.filter((r) => r.clave === 'PIU') });
   assert.deepEqual([piura.chip[1], lima.chip[1], lima.texto], ['Modelo', 'Sin dato', 'Este radar no tiene imágenes recientes']);
   const [, dudosa] = deRadar({ ...RADAR, radares: RADAR.radares.filter((r) => r.clave === 'PIU'), sinComprobar: ['LIM'] });
-  assert.deepEqual([dudosa.chip[1], dudosa.texto], ['Sin dato', 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna']);
-  assert.match(String(dudosa.cuerpo()), /mire la línea del satélite/);
+  assert.deepEqual([dudosa.chip[1], dudosa.texto], ['Sin dato', 'Sin predicción con este radar']);
+  assert.match(String(dudosa.cuerpo()), /[Mm]ire la línea del satélite/);
   assert.deepEqual([deRadar(null), deRadar(undefined)], [[], []], 'mientras nadie calcula con radar no se anuncia');
 });
 
@@ -408,7 +408,7 @@ test('un pluviómetro que marca cero es una duda: la fila cuenta también los qu
   assert.equal(f.texto, '3 con cero dudoso y 2 en observación, de 11. De 3 no se puede saber');
   assert.deepEqual([f.clase, f.chip], ['desempeno', ['conteo', 'Conteo']]);
   for (const e of doc.estaciones) assert.equal(dice.includes(e.texto), ['cero_dudoso', 'en_observacion'].includes(e.estado), e.nombre);
-  assert.match(dice, /no una falla comprobada/);
+  assert.match(dice, /sin días de lluvia/);
   assert.doesNotMatch(f.titulo + f.texto + dice, /malogrado|averiado|>NN/);
 });
 
@@ -419,7 +419,7 @@ test('la revisión de pluviómetros con más de dos días se marca atrasada', ()
 
 test('los ríos desbordados bajo el rojo son historia, con el rojo oficial y la fuente al lado, y «no se halló» no es «ninguno»', () => {
   const doc = estaciones('desbordes'), f = deEstaciones('desbordes', doc), dice = String(f.cuerpo());
-  assert.match(f.texto, /^2 de 5 estaciones revisadas\. En 2 no se halló un desborde confirmado, que no es lo mismo que ninguno$/);
+  assert.match(f.texto, /^2 de 5 estaciones revisadas\. En 2 no se halló un desborde confirmado$/);
   assert.deepEqual([f.clase, f.chip], ['riesgo', ['conteo', 'Historia']], 'nunca un nivel de aviso');
   assert.match(dice, /1\.?249 m³\/s/);
   assert.match(dice, /1\.?600 m³\/s/);

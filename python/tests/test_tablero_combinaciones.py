@@ -245,7 +245,9 @@ def test_si_solo_se_tapa_el_final_del_ultimo_tema_el_renglon_lo_dice(abre, reque
     """Con todos los títulos a la vista el renglón callaba, y al final de un tema puede haber un rojo. En GitHub pasaba con «Control» y «Hoy»."""
     page = _abre(abre, dia_29, request, 1920, 1080)
     page.evaluate(_PON, _vista(diseno="columnas", estilo="control", periodo="hoy"))
-    page.evaluate("() => document.querySelector('.tb-hoja:not([hidden]) .tb-tema:last-child').style.setProperty('padding-bottom', '75px', 'important')")
+    page.evaluate("""() => { // lo justo para que no entre, con la letra que haya: con una cantidad fija dependía de cuánto ocupa cada texto
+      const lista = document.querySelector("[data-seccion='afuera'] .tb-temas"), ultimo = lista.querySelector('.tb-tema:last-child');
+      for (let p = 0; p < 200 && lista.scrollHeight - lista.clientHeight < 15; p += 5) ultimo.style.setProperty('padding-bottom', `${p}px`, 'important'); }""")
     page.set_viewport_size({"width": 1920, "height": 1079})
     resto, lista = page.locator(".tb-saltos .tb-sobra-abajo"), page.locator("[data-seccion='afuera'] .tb-temas")
     expect(resto).to_be_visible()

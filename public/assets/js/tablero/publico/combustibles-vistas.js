@@ -103,5 +103,5 @@ export const secciones = (e, visibles) => ({ 'com-alzas': alzas(e, visibles), 'c
 
 /** Lo primero que se lee: de cuándo son los precios. */
 export function titular({ doc, pide, ahora }) {
-  return html`<p class="tb-nota com-frase">${deCuando(doc, 'precios', ahora)}. <b>Se muestra el cambio ${DICE[pide.periodo]}, ${lapso(doc, pide.periodo)}.</b> Son precios declarados: no dicen si hay combustible. Emergencias del MINEM y precio por provincia: <a href="#/publico/combustible">Combustible</a>.</p>`;
+  return html`<p class="tb-nota com-frase">${deCuando(doc, 'precios', ahora)}. <b>Se muestra el cambio ${DICE[pide.periodo]}, ${lapso(doc, pide.periodo)}.</b> Son precios declarados. Emergencias del MINEM y precio por provincia: <a href="#/publico/combustible">Combustible</a>.</p>`;
 }

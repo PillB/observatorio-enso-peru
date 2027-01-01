@@ -61,7 +61,7 @@ test('la tarjeta de básico en riesgo sale solo si hay uno, y lo que una ciudad 
   const papa = { alimento: 'Papa', mes: 30, ingreso: -8, hogares: 90.4 }, ajo = { alimento: 'Ajo', mes: 12, ingreso: -6, hogares: 67 };
   assert.match(con([papa, ajo], []), /Alimento básico en riesgo: Papa \. Precio al consumidor, variación mensual i ▲ \+30 % Llega a Lima 8 % menos que en noviembre\. También ajo \(precio \+12 %, ingreso a Lima −6 %\)\./);
   assert.doesNotMatch(con([papa], []), /sin precio reportado|Todas las ciudades/, 'si no falta ningún reporte no se dice nada');
-  assert.match(con([papa], [{ departamento: '06', ciudad: 'Jaén', alimentos: ['Arroz', 'Ajo'] }]), /Alimentos básicos sin precio reportado en diciembre, por verificar: arroz y ajo en Jaén\./);
+  assert.match(con([papa], [{ departamento: '06', ciudad: 'Jaén', alimentos: ['Arroz', 'Ajo'] }]), /Alimentos básicos sin precio reportado en diciembre: arroz y ajo en Jaén\./);
   assert.doesNotMatch(con([], []), /básico en riesgo/i);
 });
 
@@ -96,10 +96,10 @@ test('la nota del costo dice cuánto paga un hogar de cuatro, qué alimento lo e
   assert.match(n['Qué alimentos incluye'], /papa 5 y ajo 0,5\./);
 });
 
-test('la nota del básico en riesgo nombra de dónde llegó menos, y la de pocas muestras pide confirmarlo', () => {
+test('la nota del básico en riesgo nombra de dónde llegó menos, y la de pocas muestras lo dice', () => {
   const doc = copia((d) => { d.riesgo.alimentos[0].origen = [['15', -8800, -68], ['11', -1218, -55], ['10', 2778, 16]]; d.criticas[0].registros = [5, 30]; d.criticas[1].registros = [10, 30]; });
   assert.match(lineas(doc, 'riesgo')['De dónde llegó menos'], /^Lima, 8800 t menos \(−68 %\) e Ica, 1218 t menos \(−55 %\)\. En cambio, llegó más desde Huánuco \(\+16 %\)/);
-  assert.deepEqual(['alza-1', 'alza-2'].map((id) => 'Con qué cuidado usarlo' in lineas(doc, id)), [true, false]);
+  assert.deepEqual(['alza-1', 'alza-2'].map((id) => 'Registros' in lineas(doc, id)), [true, false]);
   assert.equal('De dónde llegó menos' in lineas(copia((d) => { d.riesgo.alimentos[0].origen = []; }), 'riesgo'), false);
 });
 
@@ -107,7 +107,7 @@ test('en el mapa del costo, con casi todo quieto y la papa disparada, el departa
   const apurimac = capa(DOC, laVista(DOC, 'costo'), '').deptos.get('03'), quietos = de(DOC, '03').alimentos.filter((x) => Math.abs(x.mes) < 0.5).length;
   assert.ok(quietos >= 9, 'el caso sigue siendo el de muchos precios quietos');
   assert.deepEqual([apurimac.valor, apurimac.tramo], ['+17', 4]);
-  assert.match(plano(departamento({ doc: DOC, depto: '21', ahora: HOY })), /Sin nivel: solo 2 días de precio en diciembre\. No significa que esté estable/);
+  assert.match(plano(departamento({ doc: DOC, depto: '21', ahora: HOY })), /Sin nivel: solo 2 días de precio en diciembre\./);
 });
 
 test('el mapa abre con el alimento que más subió, y el costo por departamento queda como dato general', () => {
@@ -284,7 +284,7 @@ test('en la producción no salen condimentos y un salto de tres veces o más se 
   const con = (sube) => plano(departamento({ doc: copia((d) => { de(d, '20').produccion = { cambio: 2, baja: [], sube }; }), depto: '20', ahora: HOY }));
   const t = con([['Ají', 80], ['Rocoto', 17], ['Pimiento piquillo', 9], ['Ajo', 12], ['Zapallo', 199.4], ['Maíz morado', 200]]);
   assert.doesNotMatch(t, /Ají|Rocoto|Pimiento/);
-  assert.match(t, /Ajo ▲ \+12 % Zapallo ▲ \+199 % Maíz morado ▲ \+200 % salto atípico, por verificar/);
+  assert.match(t, /Ajo ▲ \+12 % Zapallo ▲ \+199 % Maíz morado ▲ \+200 % salto atípico(?!, por)/);
 });
 
 test('en el límite: solo si es crítico aquí y con la otra fuente queda debajo del corte; sin esa cifra no se dice nada', () => {
@@ -303,7 +303,7 @@ test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
 
 test('el título es la fecha de los precios y no la de quien mira; pasado el plazo, dice que no se actualizó', () => {
   assert.equal(elTitulo(DOC), 'Alimentos: reporte al 28 dic 2026');
-  assert.match(sello(DOC), /^Precios al 28 dic; hoy pueden ser otros\. Último mes: promedio de diciembre frente al de noviembre\. Ingreso a Lima al 29 dic\./);
+  assert.match(sello(DOC), /^Precios al 28 dic\. Último mes: promedio de diciembre frente al de noviembre\. Ingreso a Lima al 29 dic\./);
   assert.match(sello(DOC, Date.parse('2027-01-20T15:00:00Z')), /^Precios al 28 dic, sin actualizar desde entonces\./);
 });
 
@@ -321,7 +321,7 @@ test('la lista se ordena por alza o por lo que menos llega a Lima; el que no tie
 test('la ficha de un alimento junta precio, volumen, origen y producción, y dice el motivo solo si tiene fuente', () => {
   const doc = copia((d) => { d.alimentos = TRES; }), t = (n, d = doc) => plano(String(fichaDeAlimento({ doc: d, elegida: '', ficha: n, ahora: HOY })).replace(/<option[^]*?<\/option>/g, ''));
   assert.match(t('Papa'), /S\/ 5,00 el kilo En el mes: ▲ \+30 % \. En un año: ▲ \+10 %.*1000 t en diciembre Frente a noviembre: ▼ −8 %.*Huánuco \(41 %\) y Junín \(31 %\) de lo que llegó a Lima en diciembre.*▼ −4 % frente al año anterior.*Puno \(17 %\)/);
-  assert.match(t('Papa'), /Motivo sin confirmar/);
+  assert.doesNotMatch(t('Papa'), /Motivo/);
   assert.match(t('Pollo'), /no publica cuánto llega de este alimento.*Sin origen publicado/);
   const con = llega((d) => { d.alimentos[0].motivo = { texto: 'Lluvias en Huánuco', fuente: 'Senamhi', url: 'https://www.senamhi.gob.pe/x', fecha: '2026-12-20' }; });
   assert.match(plano(fichaDeAlimento({ doc: con, elegida: '', ficha: con.alimentos[0].n, ahora: HOY })), /Motivo: Lluvias en Huánuco \( Senamhi.*, 20 dic\)/);
@@ -334,7 +334,7 @@ test('esta semana va aparte, con sus fechas: lo que más se movió, y los hechos
   const con = (l, hechos = []) => plano(estaSemana({ doc: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
   const t = con([['Papa', 0.4], ['Ajo', 7.2], ['Yuca', 2], ['Kion', 3], ['Choclo', 1], ['Limón', -2.2], ['Huevos', -6.3]]);
   assert.match(t, /^Esta semana, del 22 dic al 28 dic Lo que más subió \(3 de 4\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(2 de 2\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
-  assert.match(t, /ninguno registrado todavía con fuente oficial/);
+  assert.match(t, /Hechos de la semana: ninguno\./);
   assert.match(con([['Papa', 0.4]]), /Lo que más subió: ninguno\. Lo que más bajó: ninguno\./);
   assert.match(con([['Papa', 0]], [{ texto: 'Vía cerrada', fuente: 'MTC', url: 'https://www.gob.pe/mtc', fecha: '2026-12-27' }]), /Vía cerrada \( MTC.*, 27 dic\)/);
 });

@@ -59,7 +59,7 @@ const filaFuente = (g, ahora) => {
 export function detalleFuentes(externo, ahora) {
   const mano = externo.fuentes.filter((f) => f.clase === 'manual').map((f) => f.institucion);
   const callado = horasDesde(externo.generadoEn, ahora) > ROBOT_CALLADO;
-  return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces no llegaron datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
+  return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces no llegaron datos nuevos.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
     ${mano.length ? html`<p class="tb-nota">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
 }
 
