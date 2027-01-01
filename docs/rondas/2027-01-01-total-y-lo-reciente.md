@@ -1,6 +1,6 @@
 # Cada tarjeta: el total a la izquierda y, a la derecha, qué parte es de los últimos 2 meses y de la última semana
 
-Las tarjetas mezclaban un total, un cambio porcentual y una flecha junto al mismo número. «531 casos, +52 %» se leía como la mitad de los 531, y «−40 %» en inundaciones comparaba los avisos de hoy con los de otra semana. No decían si lo de ahora recién empieza o ya viene de antes.
+Las tarjetas mezclaban un total, un cambio porcentual y una flecha junto al mismo número. «500 casos, +50 %» se leía como la mitad de los 500, y el cambio de inundaciones comparaba los avisos de hoy con los de otra semana. No decían si lo de ahora recién empieza o ya viene de antes.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
