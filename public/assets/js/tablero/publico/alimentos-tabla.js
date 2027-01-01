@@ -24,7 +24,7 @@ function comoLeer({ ejemplo: j, alimentos: l }) {
     ${x.semana ? html`<p data-desde="3"><b>Semana:</b> promedio simple de la variación de ${x.semana.donde === 'ciudades' ? 'las' : 'los'} ${x.semana.de} ${x.semana.donde ?? 'departamentos'} con precio en las dos semanas: ${pct(x.semana.cambio, 1)}. Sube en ${x.semana.suben} y baja en ${x.semana.bajan}.</p>` : ''}</details>`;
 }
 export const envase = (x) => (ENVASE[x.n] ? html` <small>(${ENVASE[x.n].corto})</small>` : '');
-const AST = { nov18: ['*', 'Frente al 18 al 30 de noviembre'], mercados: ['†', 'Los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima'] };
+const AST = { mercados: ['†', 'Los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima'] };
 export const ast = (x) => (AST[x.nota] && x.mes !== null ? html`<span title="${AST[x.nota][1]}">${AST[x.nota][0]}</span>` : '');
 /** Dos rankings de la misma lista: lo que más subió de precio y lo que menos está llegando. Lo que no tiene dato va al final, y no como un cero. */
 const alFinal = (v, signo) => (v === null || v === undefined ? Infinity : signo * v);
@@ -40,7 +40,7 @@ const alPorMayor = (doc) => (doc.mayorHasta ? `al ${fechaCorta(doc.mayorHasta)}`
 export const COLUMNAS = {
   semana: { titulo: () => 'Semana', bajo: () => 'frente a la anterior (promedio)', celda: (x) => semana(x.semana, x) },
   mes: { titulo: (doc) => dice(doc).columna, bajo: (doc) => `al ${diaDe(doc, 'precio')}, ${dice(doc).contra}${dice(doc).promedia ? ' (promedio)' : ''}`, explica: 'precio', celda: (x, doc) => html`<b>${cambio(x.mes, 1, dice(doc).promedia ? 1 : 0)}</b>${ast(x)}` },
-  anual: { titulo: () => 'Año', bajo: () => 'frente a dic anterior', explica: 'precio', celda: (x) => cambio(x.anual) },
+  anual: { titulo: () => 'Año', bajo: () => 'frente a hace un año', explica: 'precio', celda: (x) => cambio(x.anual) },
   precio: { titulo: () => 'Precio', bajo: () => 'S/ por kg o envase', explica: 'precio', celda: (x) => (x.precio === null ? SIN : precio(x.precio)) },
   lima: { titulo: () => 'Llega a Lima', bajo: (doc) => `al ${diaDe(doc, 'lima')}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).contra}`, explica: 'lima', celda: (x) => cambio(x.lima?.mes, -1) },
   mayor: { titulo: () => 'Al por mayor, Lima', bajo: (doc) => `${alPorMayor(doc)}, ${esDelMes(doc) ? 'frente a 4 sem. antes' : dice(doc).contra}`, explica: 'mayor', celda: (x) => cambio(x.mayor?.cambio) },
@@ -58,9 +58,9 @@ const TOPE_CORTO = 3;
 
 function alPie(doc, ahora) {
   const pescado = `† Pescado: solo Lima y Callao publican precio${esDelMes(doc) ? '; el año, solo Lima' : ''}. `;
-  return html`${esDelMes(doc) ? html`* Frente al 18 al 30 de noviembre: la serie empieza ahí. ${deCuando(doc, 'carnes', ahora)}. ` : ''}${pescado}${deCuando(doc, 'pescado', ahora)}`;
+  return html`${pescado}${deCuando(doc, 'pescado', ahora)}`;
 }
-const limaFrente = (doc) => (esDelMes(doc) ? `toneladas del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}, frente a los mismos días de noviembre` : `toneladas ${dice(doc).id === 'hoy' ? 'del' : 'de los 7 días al'} ${fechaCorta(fuente(doc, 'lima').datosHasta)}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).frente}`);
+const limaFrente = (doc) => (esDelMes(doc) ? `toneladas del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}, frente a los mismos días de ${dice(doc).antes}` : `toneladas ${dice(doc).id === 'hoy' ? 'del' : 'de los 7 días al'} ${fechaCorta(fuente(doc, 'lima').datosHasta)}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).frente}`);
 export function alimentos({ doc, ahora, orden = 'precio', columnas = null }) {
   const van = new Set(vistas(doc).map((v) => v.alimento)), nombre = (x) => (van.has(x.n) ? comparar(vistaDe({ alimento: x.n }), '', x.n) : x.n), l = ordena(doc.alimentos, orden), cols = (columnas ?? deSiempre(doc)).map((id) => COLUMNAS[id]);
   const fila = (x) => html`<tr><th scope="row">${nombre(x)}${envase(x)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th>${cols.map((c) => html`<td ${c.explica ? html`data-explica="alimentos:${c.explica}-${clave(x.n)}"` : ''}>${c.celda(x, doc)}</td>`)}</tr>`;

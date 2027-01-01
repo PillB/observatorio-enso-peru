@@ -20,6 +20,7 @@ guardarse, y un reporte vencido se convertía en «Sin dato».
 
 **Después de la revisión de #589.** Al crear un indicador, reintentar tras un corte de red lo guardaba dos veces: la clave se pedía en cada envío y ahora es una por
 formulario, `test_tablero_directos.py`. Un valor corregido con una hora de pocos minutos antes volvía a salir al día siguiente: ya no, `tablero_directos.test.mjs`.
+Retocar lo pegado a mitad del envío volvía a empezar por la primera tanda: el cuadro queda bloqueado mientras se envía, `test_tablero_directos.py`.
 
 ## Rutas
 
@@ -51,3 +52,4 @@ formulario, `test_tablero_directos.py`. Un valor corregido con una hora de pocos
 | T1485 | 2026-12-31 | Se leen las 60 revisiones más nuevas de cada indicador | Los valores más viejos quedan en el historial, no en la ventana | Se leen en cada consulta de cada pantalla | Si se escribe más de una vez al día |
 | T1486 | 2026-12-31 | Las medidas y los bloques de ejemplo desaparecen del tablero publicado | Quien mostraba la demostración ya no la ve ahí | Se pidió no dejar datos inventados | Si hace falta una demostración aparte |
 | T1487 | 2026-12-31 | Las 60 revisiones se cuentan por cuándo se guardaron, no por la fecha del dato | Si se agregan de golpe más de 60 valores viejos, la comparación con la semana anterior toma otro valor | Elegirlas por fecha obliga a leer todo el historial en cada consulta | Si alguien carga más de 60 valores pasados de un indicador |
+| T1532 | 2026-12-31 | «Contagiados» y «Hospitalizados» se guardan en `registros`, no en `registros_salud` | No se borran a los 90 días ni se pueden borrar después, tampoco un comentario; y en modo `real` una cuenta los ve sin la segunda aprobación que pide la salud del personal | Lo decidió el dueño del Tablero, con las dos consecuencias a la vista. Son totales del país, sin nombres | Antes de pasar a `real`, o si alguien pide borrar uno |
