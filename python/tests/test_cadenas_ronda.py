@@ -15,6 +15,7 @@ pytest.importorskip("numpy")
 from test_cadenas_documento import AHORA, LUNES, carpeta  # noqa: E402, F401 — fixture
 
 from enso.cadenas import calor, documento, sustitutos  # noqa: E402
+from enso.cadenas import pronostico_canasta_sello as sello  # noqa: E402
 from enso.cadenas import ronda as r  # noqa: E402
 from enso.cadenas.refresco import Cambio, Clave, Dato  # noqa: E402
 from enso.tablero.alimentos_refresco import Falla, Fuente  # noqa: E402
@@ -475,6 +476,22 @@ def test_una_parte_que_la_revision_rechaza_sale_sola_y_vuelve_cuando_se_arregla(
     assert _nodo(doc, "diesel")["hoy"] == DIESEL["hoy"], "las otras partes se quedan"
     monkeypatch.setattr(r.cultivos_pantalla, "arma_con_los_que_hay", lambda datos, corte: ([PAPA], []))
     assert mundo.corre(AHORA + 2 * UN_DIA)["limites"]["falla"] is None and mundo.doc()["limites"] == [PAPA]
+
+
+_SALE = {f"p{n:02d}": float(v) for n, v in zip((5, 10, 25, 50, 75, 90, 95), (-4, -2, 0, 1, 3, 6, 8))}
+BASICO = sello.a_la_pantalla("20", _SALE, "", sello.firma_de(sello.FIRMA), date(2026, 12, 28))
+PRONOSTICO = {"nodo": "precio-papa", "corte": "2026-12-27", "modelo": "ultimo", "clase": "simple", "semanas": [{"fecha": "2027-01-03", "base": 3, **{k: v + 9 for k, v in _SALE.items()}}],
+              "acierto": {"origenes": 104, "mejora": 0, "li95": 0, "ls95": 0, "cobertura80": 80}, "publicable": False, "motivo": "falta firmarlo"}
+
+
+@pytest.mark.parametrize(("roto", "falla", "quedan"), [
+    ({"canasta": {"basicos": [{**BASICO, "pasa": 0.2}]}}, {"canasta": "K17"}, (["precio-papa"], [])), ({"pronosticos": {"pronosticos": [{**PRONOSTICO, "modelo": ""}]}}, {"pronostico": "K7:"}, ([], ["Piura"]))])
+def test_si_la_pagina_rechaza_lo_basico_los_precios_salen_y_al_reves(mundo, roto, falla, quedan):
+    mundo.corre(_a_las(5, date(2026, 12, 28)))
+    for nombre, parte in {"canasta": {"basicos": [BASICO]}, "pronosticos": {"pronosticos": [PRONOSTICO]}, **roto}.items():
+        (mundo.rama / "partes" / f"{nombre}.json").write_text(json.dumps(parte), encoding="utf-8")
+    assert _fallan(mundo.corre()) == falla
+    assert ([p["nodo"] for p in mundo.doc()["pronosticos"]], [b["nombre"] for b in mundo.doc()["basicos"]]) == quedan
 
 
 def test_dos_partes_rotas_salen_las_dos_y_lo_que_llega_de_una_fuente_se_vuelve_a_pedir(mundo, monkeypatch):
