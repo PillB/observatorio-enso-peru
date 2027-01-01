@@ -84,8 +84,9 @@ def _dia(d: date) -> str:
 
 
 def miles(x: float) -> str:
-    """A la centena, como se dice: 2 600."""
-    return f"{round(x / 100) * 100:,}".replace(",", " ")
+    """A la centena, escrito como lo escribe la página al lado: 2600 y 11.700."""
+    v = round(x / 100) * 100
+    return f"{v:,}".replace(",", ".") if v >= 10_000 else str(v)
 
 
 def _kilos(v: dict[str, Visto], cuando: str) -> Optional[str]:

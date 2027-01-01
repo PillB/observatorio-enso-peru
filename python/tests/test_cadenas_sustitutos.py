@@ -67,8 +67,8 @@ def test_el_olluco_se_compara_sin_botar_nada():
 def test_no_alcanzan_solo_si_pedirian_mas_que_nunca():
     """Faltan 2 648 y de los dos llegaron 3 617: 73 % más por kilo. Por energía, 57 % más: 5 692 en total. Ese es el que se compara con lo más que llegó."""
     dice = s._no_alcanzan(_visto(), "En diciembre", 2648, 4046)
-    assert dice == ("El camote y la yuca no alcanzan para cubrir la papa que falta. En diciembre llegaron a Lima cada semana 2 600 toneladas menos de papa que lo usual. "
-                    "Del camote y la yuca juntos llegaron 3 600: harían falta 73 % más.")
+    assert dice == ("El camote y la yuca no alcanzan para cubrir la papa que falta. En diciembre llegaron a Lima cada semana 2600 toneladas menos de papa que lo usual. "
+                    "Del camote y la yuca juntos llegaron 3600: harían falta 73 % más.")
     assert s._no_alcanzan(_visto(), "", 2648, 5690) is not None and s._no_alcanzan(_visto(), "", 2648, 5694) is None
 
 
@@ -111,7 +111,7 @@ def test_lo_que_entrega(carpeta):
 def test_las_frases_que_entrega(carpeta):
     frases = s.arma(carpeta, CORTE, "quien valida")["sustitutos"][0]["frases"]
     assert all(frases.values()) and frases["titular"].endswith("no alcanzan para cubrir la que falta.")
-    assert frases["falta"].endswith("2 800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3 500: harían falta 80 % más.")
+    assert frases["falta"].endswith("2800 toneladas menos de papa que lo usual. Del camote y la yuca juntos llegaron 3500: harían falta 80 % más.")
     assert frases["kilo"].startswith("Del 30 de noviembre al 27 de diciembre, ")
 
 
