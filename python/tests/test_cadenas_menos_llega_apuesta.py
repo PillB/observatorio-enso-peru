@@ -7,7 +7,7 @@ import pytest
 np = pytest.importorskip("numpy")
 
 from enso.cadenas import menos_llega_apuesta as x  # noqa: E402
-from enso.cadenas.menos_llega import Alimento, Limpio, calendario  # noqa: E402
+from enso.cadenas.menos_llega import Alimento, Cifra, Limpio, calendario  # noqa: E402
 
 HASTA = date(2021, 11, 1)
 CAL = calendario(hasta=HASTA)
@@ -60,14 +60,87 @@ def test_habla_del_anio_que_se_pide_y_no_de_los_otros():
     assert min(en_2021["las 25"], en_2021["los cinco"]) > 6 and max(en_2020["las 25"], en_2020["los cinco"]) < 2
 
 
-@pytest.mark.parametrize(("salen", "se_dicen"), [
-    ((1.4, 2.6, 3.7), [True, True, True]),
-    ((9.0, 2.5, 30.0), [True, False, True]),  # sin techo: la frase dice «o más»
-    ((4.0, 5.0, 3.6), [True, True, False]),
-    ((1.3, 5.0, 9.0), [False, False, False]),
+# --- Si el año contesta ----------------------------------------------------------------------------------------------------
+
+def _corta(alimentos, hasta_semana, cuales=None):
+    """Desde esa semana del año no hay toneladas de esas."""
+    semana = np.flatnonzero(EN_2021)[0] + hasta_semana
+    return {n: a._replace(llega=np.where((np.arange(len(a.llega)) >= semana) & (cuales is None or n in cuales), np.nan, a.llega)) for n, a in alimentos.items()}
+
+
+@pytest.fixture(scope="module")
+def parejos():
+    return _mundo(x.VERDURAS, lambda n: 5, lambda n: 5), _mundo(x.ALIMENTOS, lambda n: 9, lambda n: 9, semilla=2)
+
+
+@pytest.mark.parametrize(("verduras", "cinco", "contesta"), [
+    ({"hasta_semana": 35}, {"hasta_semana": 30}, True),
+    ({"hasta_semana": 34}, {"hasta_semana": 43}, False),
+    ({"hasta_semana": 0, "cuales": x.VERDURAS[:5]}, {"hasta_semana": 43}, True),
+    ({"hasta_semana": 0, "cuales": x.VERDURAS[:6]}, {"hasta_semana": 43}, False),
+    ({"hasta_semana": 43}, {"hasta_semana": 29, "cuales": ("papa",)}, False),
 ])
-def test_cada_una_se_gana_sola_y_si_las_25_no_pasan_no_se_dice_nada(salen, se_dicen):
-    assert [d["se dice"] for d in x.dice(dict(zip(x.RAYAS, salen))).values()] == se_dicen
+def test_un_anio_cortado_no_contesta(parejos, verduras, cinco, contesta):
+    assert x.alcanza(_corta(parejos[0], **verduras), _corta(parejos[1], **cinco), EN_2021) is contesta
+
+
+def test_sin_el_precio_de_la_semana_siguiente_esa_semana_no_cuenta(parejos):
+    sin_precio = {n: a._replace(precio=np.where(np.arange(len(a.precio)) >= np.flatnonzero(EN_2021)[0] + 30, np.nan, a.precio)) for n, a in parejos[0].items()}
+    assert set(x._con_dato(sin_precio, EN_2021).sum(1).tolist()) == {29}
+
+
+# --- Lo que puede cambiar ese día, y hacia dónde ----------------------------------------------------------------------------
+
+def test_si_ese_anio_no_es_raro_valen_las_rayas_firmadas_antes_de_2027(monkeypatch, parejos):
+    monkeypatch.setattr(x, "un_anio", lambda *a: dict.fromkeys(x.RAYAS, 4.4))
+    assert list(x.rayas(*parejos, CAL, EN_2021, 2021).values()) == [1.4, 2.6, 3.7]
+
+
+def test_las_rayas_salen_de_cruzar_con_los_otros_anos_y_solo_suben(monkeypatch):
+    """24 cruces: ocho años por tres corridas. La primera no se mueve, la segunda va de -2 a 2 (1,96 desvíos son 3,92) y la tercera de -1 a 1."""
+    vistos = []
+    def una(verduras, cinco, cal, entra):
+        vistos.append((int(verduras["ajo"].precio[0]), int(cinco["papa"].dias_precio[0, 0])))
+        lado = (-1) ** len(vistos)
+        return dict(zip(x.RAYAS, (0.0, 2.0 * lado, 1.0 * lado)))
+    monkeypatch.setattr(x, "un_anio", una)
+    semanas = np.arange(500)
+    dias = np.tile(semanas[:, None], (1, 7))
+    a = Alimento(semanas, semanas, semanas, semanas, dias, dias)
+    assert list(x.rayas({"ajo": a}, {"papa": a}, None, None, 2027).values()) == pytest.approx([1.4, 3.92, 3.7])
+    assert sorted(vistos) == sorted((500 - k, 500 - k) for otro in range(2019, 2027) for k in (52 * (2027 - otro) + d for d in (-4, 0, 4)))
+
+
+@pytest.mark.parametrize(("borde", "numero"), [(5.8, 3), (3.2, 3), (2.4, 2), (2.0, 2), (1.9, None), (-1.0, None)])
+def test_el_numero_de_la_frase_puede_bajar_y_no_subir_y_con_menos_de_dos_no_hay_frase(monkeypatch, parejos, borde, numero):
+    monkeypatch.setattr(x, "ancha", lambda ls, cal: Cifra(6.0, (borde, 9.0)) if len(ls) == 25 else pytest.fail("no son las 25"))
+    assert x.el_numero(parejos[0], CAL) == numero
+
+
+PIDE = {"las 25": 1.4, "lo que no se guarda menos lo que se guarda": 2.6, "los cinco": 4.0}
+
+
+@pytest.mark.parametrize(("salen", "numero", "frase", "se_dicen"), [
+    ((1.4, 2.6, 4.0), 3, 3, [True, True, True]),
+    ((9.0, 2.5, 30.0), 2, 2, [True, False, True]),  # sin techo: la frase dice «o más»
+    ((4.0, 5.0, 3.9), 3, 3, [True, True, False]),
+    ((1.3, 5.0, 9.0), 3, None, [False, False, False]),
+    ((4.0, 5.0, 9.0), None, None, [False, False, False]),
+])
+def test_cada_una_se_gana_sola_y_si_las_25_no_pasan_no_se_dice_nada(salen, numero, frase, se_dicen):
+    sale = x.dice(dict(zip(x.RAYAS, salen)), PIDE, numero)
+    assert sale["la frase dice"] == frase and [sale[n]["se dice"] for n in x.RAYAS] == se_dicen
+
+
+# --- El día -----------------------------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def carpeta(tmp_path, monkeypatch):
+    """El mundo inventado dura tres años y el rango pide más campañas: aquí se da hecho."""
+    monkeypatch.setattr(x, "ancha", lambda ls, cal: Cifra(5.0, (3.4, 6.6)))
+    for n, a in enumerate(x.ARCHIVOS):
+        (tmp_path / a).write_bytes(b"abc" * n)
+    return tmp_path
 
 
 def test_antes_de_noviembre_no_lee_nada(tmp_path):
@@ -76,11 +149,20 @@ def test_antes_de_noviembre_no_lee_nada(tmp_path):
     assert x.corre(tmp_path, 2027, date(2027, 11, 7), lee) == {"falta": "Se abre el 2027-11-08. Antes no se mira."}
 
 
-def test_cuando_toca_lee_las_25_y_los_cinco_hasta_esa_semana(tmp_path):
+def test_cuando_toca_lee_las_25_y_los_cinco_hasta_esa_semana_y_guarda_la_huella(carpeta, parejos):
     vio = []
-    def lee(carpeta, cuales, hasta):
-        vio.append((carpeta, tuple(cuales), hasta))
-        return _mundo(cuales, lambda n: 8, lambda n: 8)
-    sale = x.corre(tmp_path, 2021, HASTA + timedelta(days=7), lee)
-    assert vio == [(tmp_path, tuple(x.VERDURAS), HASTA), (tmp_path, tuple(x.ALIMENTOS), HASTA)]
-    assert [d["se dice"] for d in sale.values()] == [True, False, True] and sale["las 25"]["salió"] == pytest.approx(8, abs=0.5)
+    def lee(de, cuales, hasta):
+        vio.append((de, tuple(cuales), hasta))
+        return parejos[len(vio) - 1]
+    sale = x.corre(carpeta, 2021, HASTA + timedelta(days=7), lee)
+    assert vio == [(carpeta, tuple(x.VERDURAS), HASTA), (carpeta, tuple(x.ALIMENTOS), HASTA)]
+    assert list(sale["archivos"].values()) == ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"]
+    assert (sale["la frase dice"], [sale[n]["se dice"] for n in x.RAYAS]) == (3, [True, False, True]) and sale["las 25"]["salió"] == pytest.approx(5, abs=0.4)
+
+
+def test_una_verdura_sin_dato_no_lo_detiene_y_un_anio_cortado_sale_sin_dato(carpeta, parejos):
+    def con(verduras):
+        return x.corre(carpeta, 2021, HASTA + timedelta(days=7), lambda de, cuales, hasta: verduras if len(cuales) == 25 else parejos[1])
+    assert con(_corta(parejos[0], 0, ("ajo",)))["la frase dice"] == 3
+    cortado = con(_corta(parejos[0], 20))
+    assert list(cortado) == ["archivos", "sin-dato"]

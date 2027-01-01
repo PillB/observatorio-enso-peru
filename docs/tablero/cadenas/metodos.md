@@ -301,8 +301,17 @@ nada, ya se mueve más que los siete de donde salió ese techo. Pero estaba escr
 | Los cinco | 3,7 o más | Igual | de 4,3 a 13,3 |
 
 * **Solo piso, sin techo.** Los ocho años de antes la habrían pasado, y se sabía al escribirla: por eso solo vale 2027.
-* **Si las 25 no pasan, su frase sale de la pantalla** y de las otras dos no se dice nada. Si pasan, cada una de las otras se gana sola, siempre como `asociacion`.
-* **Se abre una vez, el 8 de noviembre de 2027.** Antes, el programa no lee los datos.
+* **Si las 25 no pasan, su frase sale de la pantalla** y de las otras dos no se dice nada, haya El Niño o no. Si pasan, cada una de las otras se gana sola, siempre como `asociacion`.
+* **Se abre una vez, el 8 de noviembre de 2027.** Antes, el programa no lee los datos, y nadie saca esta cifra con datos de ese año por otro lado. Se guarda la huella de los dos archivos.
+
+Quien valida la firmó ese mismo día con su propio programa (42 corridas por ocho años) y pidió tres cosas más, que ya están en la cuenta:
+
+* **Cada raya puede subir y nunca bajar.** Antes de ver la cifra se cruzan las toneladas de 2027 con los precios de los otros ocho años, en las mismas semanas del calendario y cuatro antes y después: 24 cruces donde no hay nada
+  que encontrar. Si se mueven más de lo escrito, vale eso. Así un año raro no pasa por raro: con las toneladas de 2020 las rayas habrían sido 1,7, 2,8 y 3,4.
+* **Un año cortado no contesta.** Hacen falta 35 de las 43 semanas, y 20 de las 25 verduras con 30 semanas cada una. Si la fuente se callara en junio, la raya se pasaría sin que haya nada 8 de cada 100 veces. Con menos, es `sin-dato` y la frase
+  se queda como está.
+* **El número de la frase puede bajar y nunca subir.** Si 2027 pasa con 2,0, decir «3 % o más» sería más de lo que ese año dio. Por eso se cuentan todos los años juntos y la frase toma el borde de abajo, redondeado, o 3 si sale más.
+  Por debajo de 2, que es lo mínimo que se pidió siempre, no hay frase.
 
 **Los otros tres aceleradores no se ven:** que ya viniera faltando (0,2, entre −1,6 y 1,9), lo que falta contra lo que sobra (−0,8, entre −2,2 y 0,5), y que falten muchas a la vez (−0,9, entre −1,7 y 0,0).
 
