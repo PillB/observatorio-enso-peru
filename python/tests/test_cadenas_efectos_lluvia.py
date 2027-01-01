@@ -90,23 +90,23 @@ def _escribe(ruta_, filas):
         f.write("serie,lugar,fecha,valor,publicado\n" + "".join(f"{s},{x},{dia},{v},{dia + timedelta(days=1)}\n" for s, x, dia, v in filas))
 
 
-def _lluvias(fuente, desde, ultima):
-    """Milímetros inventados por semana hasta el 21 de diciembre de 2026. ``ultima``: los de esa semana, si se dan."""
+def _lluvias(fuente, desde, ultima, estacion=0):
+    """Milímetros inventados por semana hasta el 21 de diciembre de 2026. ``ultima``: los de esa semana, si se dan. ``estacion``: cuánto más llueve de enero a marzo."""
     lunes = [desde + timedelta(days=7 * k) for k in range((date(2026, 12, 21) - desde).days // 7 + 1)]
-    mm = {p: [1 + (k * (7 + j)) % 40 for k in range(len(lunes))] for j, p in enumerate(MANDAN)}
+    mm = {p: [1 + (k * (7 + j)) % 40 * (1 + estacion * (x.month <= 3)) for k, x in enumerate(lunes)] for j, p in enumerate(MANDAN)}
     for p, v in zip(MANDAN, ultima):
         mm[p][-1] = v
     return [(f"lluvia.total.{fuente}-papa", p, x, mm[p][k]) for p in MANDAN for k, x in enumerate(lunes)]
 
 
-def _carpeta(d, ultima_mm):
+def _carpeta(d, ultima_mm, estacion=0):
     """Dos provincias de papa. En diciembre la primera manda 30 de cada 100 toneladas de Lima y la segunda 20; el mes de una semana es el de su jueves.
     En la última semana el satélite da ``ultima_mm``."""
     dias = [LUNES + timedelta(days=k) for k in range(7 * 364)]
     _escribe(d / "siea-origen.csv.gz", [("origen.papa", p, x, MANDAN[p][(x + timedelta(days=3 - x.weekday())).month != 12]) for x in dias for p in MANDAN])
     _escribe(d / "siea-ingreso.csv.gz", [("ingreso.papa", "lima-mayor", x, 100) for x in dias])
-    _escribe(d / "clima-lluvia-pisco-alimento.csv.gz", _lluvias("pisco", date(1990, 1, 1), ()))
-    _escribe(d / "clima-lluvia-imerg-alimento.csv.gz", _lluvias("imerg", date(2000, 1, 3), ultima_mm))
+    _escribe(d / "clima-lluvia-pisco-alimento.csv.gz", _lluvias("pisco", date(1990, 1, 1), (), estacion))
+    _escribe(d / "clima-lluvia-imerg-alimento.csv.gz", _lluvias("imerg", date(2000, 1, 3), ultima_mm, estacion))
     (d / "clima-provincias-servibles.csv").write_text("alimento,lugar,pisco\npapa,0101,sirve\npapa,0201,duda\npapa,0301,no\n", encoding="utf-8")
     (d / "clima-umbral-dano.csv").write_text("alimento,lugar,mm_bajo,mm_medio,mm_alto\npapa,0101,20,30,38\npapa,0201,20,30,38\n", encoding="utf-8")
 
@@ -130,14 +130,32 @@ def test_lo_expuesto_hoy_es_lo_que_suele_mandar_en_ese_mes_cada_lugar_con_lluvia
 
 
 def test_a_diario_sale_danina_la_misma_semana_que_en_el_estudio(tmp_path, monkeypatch):
-    """Semana por semana de 2020, los lugares que marca la regla de a diario son los de las categorías del estudio."""
-    historia, _ = _a_diario(tmp_path, monkeypatch)
-    x = campo.lluvia(historia, "papa", hoy.SATELITE)
-    _escribe(historia / hoy.LLUVIA, _lluvias("imerg", date(2000, 1, 3), (90, 1)))
-    (historia / hoy.FIJO).write_text(json.dumps(hoy.que_hace_dano(historia)), encoding="utf-8")
-    dicen = [hoy.hoy_de_la_lluvia(historia, lunes_de(s) + timedelta(days=6))["papa"]["provincias"] for s in range(semana_de(date(2020, 1, 6)), semana_de(date(2020, 12, 28)))]
-    estudio = [[p for p, si in zip(x.provincias, x.categoria[s - x.primera, :, 0]) if si] for s in range(semana_de(date(2020, 1, 6)), semana_de(date(2020, 12, 28)))]
-    assert dicen == estudio and {len(d) for d in dicen} >= {0, 1}
+    """Semana por semana de 2020, con una lluvia que en verano es cuatro veces mayor: lo que es raro en agosto no lo es en febrero."""
+    monkeypatch.setattr(campo, "ALIMENTOS", ("papa",))
+    _carpeta(tmp_path, (), 3)
+    (tmp_path / hoy.FIJO).write_text(json.dumps(hoy.que_hace_dano(tmp_path)), encoding="utf-8")
+    x, de_2020 = campo.lluvia(tmp_path, "papa", hoy.SATELITE), range(semana_de(date(2020, 1, 6)), semana_de(date(2020, 12, 28)))
+    dicen = [hoy.hoy_de_la_lluvia(tmp_path, lunes_de(s) + timedelta(days=6))["papa"]["provincias"] for s in de_2020]
+    assert dicen == [[p for p, si in zip(x.provincias, x.categoria[s - x.primera, :, 0]) if si] for s in de_2020]
+    assert {len(d) for d in dicen} >= {0, 1}
+
+
+@pytest.mark.parametrize("mm, sale", [(25, []), (30, []), (30.1, ["0101"]), (60, ["0101"])])
+def test_dana_si_llega_a_la_cantidad_del_lugar_y_es_rara_para_ese_dia(tmp_path, mm, sale):
+    """Jueves 24 de diciembre de 2026: día 358. Los demás días piden otra cosa, y con 30 justos todavía no es más de lo usual."""
+    lugar = {"desde": 28, "sobre": [5.0] * 357 + [30.0] + [99.0] * 8, "parte": [0.9] * 11 + [0.4]}
+    (tmp_path / hoy.FIJO).write_text(json.dumps({"papa": {"masVisto": 30, "lugares": {"0101": lugar}}}), encoding="utf-8")
+    _escribe(tmp_path / hoy.LLUVIA, [("lluvia.total.imerg-papa", "0101", date(2026, 12, 21), mm)])
+    ahora = hoy.hoy_de_la_lluvia(tmp_path, date(2026, 12, 27))["papa"]
+    assert ahora["provincias"] == sale and ahora["parte"] == (40 if sale else 0) and ahora["nuncaVisto"] == bool(sale)
+
+
+@pytest.mark.parametrize("mm", [20, 27.9])
+def test_una_lluvia_rara_que_no_llega_a_hacer_dano_no_cuenta(tmp_path, mm):
+    lugar = {"desde": 28, "sobre": [5.0] * 366, "parte": [0.4] * 12}
+    (tmp_path / hoy.FIJO).write_text(json.dumps({"papa": {"masVisto": 30, "lugares": {"0101": lugar}}}), encoding="utf-8")
+    _escribe(tmp_path / hoy.LLUVIA, [("lluvia.total.imerg-papa", "0101", date(2026, 12, 21), mm)])
+    assert hoy.hoy_de_la_lluvia(tmp_path, date(2026, 12, 27))["papa"]["provincias"] == []
 
 
 @pytest.mark.parametrize("corte, desde", [(date(2026, 12, 26), "2026-12-14"), (date(2026, 12, 27), "2026-12-21"), (date(2027, 1, 2), "2026-12-21"), (date(2027, 1, 10), "2026-12-21")])
@@ -178,7 +196,7 @@ def test_las_fechas_van_de_lunes_a_domingo():
     assert entrega.episodios([juicio.Episodio(1, 2, (1,))], primera, ["papa", "cebolla"]) == [{"desde": "2019-01-14", "hasta": "2019-01-27", "que": ["cebolla"]}]
 
 
-FIRMA = {"evidencia": "efecto", "firma": "quien valida", "vence": "2027-06-30", "cifra": {"valor": 1.12}, "prueba2026": {"valor": 0.82, "responde": "pasa"}}
+FIRMA = {"evidencia": "efecto", "firma": "quien valida", "vence": "2027-06-30", "cifra": {"valor": 1.12, "li95": 0.58, "ls95": 1.66}, "prueba2026": {"valor": 0.82, "responde": "pasa"}}
 MEDIDO = {"evidencia": "asociacion", "efecto": {"valor": 1.13, "li95": 0.59, "por": "cada sol"}, "pruebas": []}
 BUENO, HOY = entrega.Dicho("asociacion", True, True), date(2027, 6, 30)
 
@@ -191,8 +209,8 @@ def test_una_firma_que_vale_sube_la_palabra_y_publica_la_cifra_de_hoy():
 
 @pytest.mark.parametrize("medido, dicho, firma, hoy, motivo", [
     (MEDIDO, BUENO, FIRMA, date(2027, 7, 1), "venció el 2027-06-30"),
-    ({**MEDIDO, "efecto": {"valor": 1.18}}, BUENO, FIRMA, HOY, "hoy sale 1.18 y se firmó 1.12"),
-    ({**MEDIDO, "efecto": {"valor": 1.06}}, BUENO, FIRMA, HOY, "hoy sale 1.06 y se firmó 1.12"),
+    ({**MEDIDO, "efecto": {"valor": 1.67}}, BUENO, FIRMA, HOY, "hoy sale 1.67, fuera de lo que se firmó (0.58 a 1.66)"),
+    ({**MEDIDO, "efecto": {"valor": 0.57}}, BUENO, FIRMA, HOY, "hoy sale 0.57, fuera"),
     (MEDIDO, BUENO._replace(candidato=False), FIRMA, HOY, "ya no pasa"),
     (MEDIDO, BUENO, {**FIRMA, "prueba2026": {"valor": 0, "responde": "falla"}}, HOY, "2026 lo desmintió"),
 ])
@@ -201,8 +219,9 @@ def test_cuando_la_firma_ya_no_vale_el_vinculo_baja_solo_y_dice_por_que(medido, 
     assert sale["evidencia"] == "asociacion" and motivo in sale["bajo"] and "firma" not in sale and "vence" not in sale
 
 
-def test_el_borde_de_lo_que_puede_apartarse_de_lo_firmado_todavia_vale():
-    assert all(entrega.con_firma({**MEDIDO, "efecto": {"valor": v}}, BUENO, FIRMA, HOY)["evidencia"] == "efecto" for v in (1.07, 1.17))
+def test_dentro_del_rango_firmado_la_palabra_se_queda_y_se_publica_la_cifra_nueva():
+    salen = [entrega.con_firma({**MEDIDO, "efecto": {"valor": v}}, BUENO, FIRMA, HOY) for v in (0.58, 1.3, 1.66)]
+    assert [(x["evidencia"], x["efecto"]["valor"]) for x in salen] == [("efecto", 0.58), ("efecto", 1.3), ("efecto", 1.66)]
 
 
 def test_lo_que_se_firmo_como_asociacion_no_sube_y_trae_su_prueba_de_2026():
@@ -243,7 +262,7 @@ def _entrega(monkeypatch, tmp_path, **otros):
     monkeypatch.setattr(enlaces, "saltos", lambda *a: {"papa": [juicio.Episodio(3, 3, (0,))], "limon": [juicio.Episodio(0, 1, (2,))]})
     lluvia = {a: {"parte": 50.0, "provincias": ["2403"], "masVisto": 5.0 if a == "tomate" else 40.0, "nuncaVisto": True, "hasta": "2026-12-27"} for a in entrega.NOMBRES}
     hallados = {"alzas": (vacio, _hallazgo(1.0, 0.3, curva, 0.001)), "bajas": (vacio, _hallazgo(1.1, 0.5, curva, 0.001)),
-                "toneladas": (baja, _hallazgo(-0.6, 11.0, curva)), "precio": (vacio, _hallazgo(0.1, 17.0, curva)), "ruta": (baja, _hallazgo(-6.0, 9.0, curva)), "cortes": (baja._replace(nombres=["papa de 1201"]), _hallazgo(-12.1, 23.0, curva))}
+                "toneladas": (baja, _hallazgo(-0.6, 11.0, curva)), "precio": (vacio, _hallazgo(0.1, 17.0, curva)), "ruta": (baja, _hallazgo(-6.0, 9.0, curva)), "cortes": (baja._replace(nombres=["papa de 1201"]), _hallazgo(-12.1, 22.94, curva))}
     hallados.update({k: (hallados[k][0], h) for k, h in otros.items()})
     monkeypatch.setattr(entrega, "hasta", lambda *a: None)
     return entrega.arma(tmp_path, hallados, lluvia, {}, HOY)["enlaces"]
@@ -294,7 +313,7 @@ def test_lo_mas_que_podria_ser_va_en_la_frase_y_como_se_midio_va_en_la_nota(entr
 
 def test_un_corte_habla_de_lo_que_manda_un_origen_y_no_de_lo_que_pierde_lima(entregado):
     papa = _vinculo(entregado, "vias>abasto-papa")
-    assert "lo que manda de papa a Lima" in papa["frase"] and "menos de 36 %" in papa["frase"] and papa["efecto"]["unidad"] == "% de lo que suele mandar ese origen"
+    assert "lo que manda de papa a Lima" in papa["frase"] and "menos de 35 %" in papa["frase"] and papa["efecto"]["unidad"] == "% de lo que suele mandar ese origen"
     assert papa["casos"][0]["que"] == ["papa de 1201"]
 
 
