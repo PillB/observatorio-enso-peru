@@ -254,4 +254,4 @@ def test_lo_que_se_publica_es_lo_que_se_midio():
     (x,) = json.loads((Path(s.__file__).parents[1] / "data" / "cadenas" / "partes" / "siembra.json").read_text(encoding="utf-8"))["siembra"]
     assert [(y["valor"], y["rango"], y["campanas"], y["departamentos"]) for y in (x["lluvia"], x["calor"]["papa"], x["calor"]["verduras"], x["precio"])] == [
         (-4.4, [-7.0, -1.7], 25, 13), (-1.4, [-3.7, 1.1], 25, 19), (2.8, [-0.2, 5.8], 25, 15), (1.7, [-1.3, 4.7], 22, 19)]
-    assert (x["frase"], x["lluvia"]["frase"], x["calor"]["frase"], x["precio"]["frase"], x["lluvia"]["evidencia"]) == (s.TITULO, s.LLUVIA, s.CALOR, s.PRECIO, "asociacion")
+    assert (x["titulo"], x["lluvia"]["frase"], x["calor"]["frase"], x["precio"]["frase"], x["lluvia"]["evidencia"]) == (s.TITULO, s.LLUVIA, s.CALOR, s.PRECIO, "asociacion")

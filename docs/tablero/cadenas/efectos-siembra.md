@@ -1,11 +1,12 @@
 # ¿Cambia la siembra de la campaña siguiente con el calor, la lluvia y el precio?
 
 Hectáreas que informaron las oficinas de agricultura, por departamento, de la campaña 2000-01 a la 2024-25. Lo sembrado, **no lo cosechado**: cuánto se pierde en el campo está en [cultivos.md](cultivos.md).
-Programa: `efectos_siembra_panel.py` (la tabla) y `efectos_siembra.py` (la cuenta y las frases). Medido una vez, el 1 de enero de 2027, con la pregunta y la regla escritas antes.
+Programa: `efectos_siembra_panel.py` (la tabla) y `efectos_siembra.py` (la cuenta y las frases). Medido una vez, el 1 de enero de 2027, con la pregunta y la regla escritas antes. Validación llegó a las mismas cinco respuestas con su propio programa; la mayor
+diferencia fue de 0,3 puntos.
 
 ## Qué salió
 
-| Cuando… | Lo que se informa sembrado cambia | 95 de cada 100 | Campañas y departamentos | Qué se dice |
+| Cuando… | La cifra oficial de lo sembrado cambia | 95 de cada 100 | Campañas y departamentos | Qué se dice |
 |---|---|---|---|---|
 | Llueve 30 % menos antes y durante la siembra, papa | **−4,4 %** | −7,0 a −1,7 | 25 y 13 | **Asociación** |
 | Hace medio grado más de calor, papa | −1,4 % | −3,7 a 1,1 | 25 y 19 | No se ve |
@@ -19,11 +20,12 @@ Comparando solo unos departamentos con otros en la misma campaña queda en −2,
 ## Lo que no se puede decir con esto
 
 * **No es lo que sembraron los agricultores, es lo que se informó.** Donde los agricultores dijeron en mayo que sembrarían 10 % más, las oficinas informaron 0,9 % más (−1,1 a 3,0; 89 casos, de 2013 y de 2021 a 2024).
-  Puede que no cumplan lo que dicen, o que la oficina repita el número del año anterior. Por eso las frases dicen «se informa», y un «no se ve» pesa menos de lo que parece.
+  Puede que no cumplan lo que dicen, o que la oficina repita el número del año anterior. Por eso las frases dicen «la cifra oficial» y nunca «los agricultores sembraron», y un «no se ve» pesa menos de lo que parece.
 * **No vale para los valles de Lima o Ica.** La papa es de la sierra. Ninguna de esas campañas tuvo un calor como el de 2026: el índice de la costa (ICEN) llegó a 5,08 en octubre de 2026, y a 2,92 en 2023.
   Por el año corrido de enero a julio, en cambio, 2023 fue más caluroso que 2026 (1,70 contra 1,53).
+* **Lo del precio es «casi la misma», por poco.** El signo cambia de la primera mitad a la segunda, y sin las dos campañas que más pesan queda en cero.
 * **La lluvia no pasa a «efecto».** Entre departamentos de una misma campaña, su rango deja fuera el cero con 25 campañas y no con 24. Vale lo más débil.
-* **El −4,4 % no es un pronóstico de 2026-27.** En agosto y setiembre de 2026 se informó 15 % menos papa que en las cinco campañas anteriores, y hasta octubre 11 % menos. De las once campañas que se pueden comparar desde 2009,
+* **El −4,4 % no es un pronóstico de 2026-27 ni de 2027-28.** La pieza va bajo un título en pasado, «Qué se sembró en otros años». En agosto y setiembre de 2026 se informó 15 % menos papa que en las cinco campañas anteriores, y hasta octubre 11 % menos. De las once campañas que se pueden comparar desde 2009,
   ninguna empezó tan bajo; no hay con qué saber si se recupera. En esos dos meses se siembra la quinta parte de la papa del año. Son cifras de la primera publicación, que después suelen subir: las de 2025 subieron 3,6 %.
 * **No hay que decir que en El Niño de 1998 se sembró menos.** El libro del INEI da 246 489 hectáreas de papa en 1997-98, 5 % menos que el año anterior, pero esa columna solo cubre de agosto a abril. Hasta abril se siembra
   de 83 a 86 % de la papa: la campaña entera estuvo cerca de 290 000 hectáreas, más que la anterior.

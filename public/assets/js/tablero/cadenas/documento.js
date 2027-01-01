@@ -40,7 +40,7 @@ const SE_LEE = {
   caras: (x) => Object.values(x.frases ?? {}),
   menosLlega: (x) => [x.frase, x.vuelve?.frase],
   bloqueos: (b) => [b.dias?.frase, b.semanas?.frase],
-  siembra: (s) => [s.frase, s.lluvia?.frase, s.calor?.frase, s.precio?.frase],
+  siembra: (s) => [s.titulo, s.lluvia?.frase, s.calor?.frase, s.precio?.frase],
 };
 const seMuestra = (doc) => Object.entries(SE_LEE).flatMap(([lista, textos]) => [doc[lista] ?? []].flat().flatMap(textos));
 const sinTrabajo = (doc) => seMuestra(doc).forEach((t) => exige(!TRABAJO.test(t ?? ''), 'K12', `un texto para la pantalla habla del trabajo y no de lo que pasa: «${t}»`));

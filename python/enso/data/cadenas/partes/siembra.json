@@ -21,11 +21,11 @@
      "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"
     }
    ],
-   "frase": "De 2000 a 2025, no se ve que se informe menos papa sembrada con el calor ni con el precio. Con la falta de lluvia, las oficinas de agricultura suelen informar 4 % menos.",
+   "titulo": "Qué se sembró en otros años",
    "campanas": "2000-01 a 2024-25",
    "vence": "2027-12-31",
    "lluvia": {
-    "frase": "Cuando llueve 30 % menos antes y durante la siembra, las oficinas de agricultura suelen informar 4 % menos papa sembrada (entre 2 y 7 % menos), en los 13 departamentos donde suele llover en esa época.",
+    "frase": "Cuando llueve 30 % menos antes y durante la siembra, la cifra oficial de papa sembrada suele ser 4 % menor (entre 2 y 7 %), en los 13 departamentos donde suele llover en esa época.",
     "evidencia": "asociacion",
     "porcentajeDeLluvia": -30,
     "valor": -4.4,
@@ -37,7 +37,7 @@
     "departamentos": 13
    },
    "calor": {
-    "frase": "No se ve que un año más caluroso cambie cuánto se informa sembrado de papa, ni de cebolla, tomate y zanahoria. En ninguno de esos años el mar del norte se calentó tanto como en 2026.",
+    "frase": "No se ve que un año más caluroso cambie la cifra oficial: con medio grado más, fue de 4 % menor a 1 % mayor en la papa, y de igual a 6 % mayor en cebolla, tomate y zanahoria. En ninguno de esos años el mar del norte se calentó tanto como en 2026.",
     "evidencia": "no-se-ve",
     "grados": 0.5,
     "papa": {
@@ -60,7 +60,7 @@
     }
    },
    "precio": {
-    "frase": "Cuando la papa valía 50 % más antes de la siembra, se informó casi la misma papa sembrada: entre 1 % menos y 5 % más.",
+    "frase": "Cuando la papa valía 50 % más antes de la siembra, la cifra oficial fue casi la misma: entre 1 % menos y 5 % más.",
     "evidencia": "no-se-ve",
     "porcentajeDePrecio": 50,
     "valor": 1.7,

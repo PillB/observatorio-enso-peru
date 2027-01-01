@@ -1,4 +1,4 @@
-"""¿Cambia lo que se informa sembrado después de un año caluroso, seco o de precios altos? Cinco preguntas, su regla y las frases firmadas. Deja ``partes/siembra.json``.
+"""¿Cambia la cifra oficial de lo sembrado después de un año caluroso, seco o de precios altos? Cinco preguntas, su regla y las frases firmadas. Deja ``partes/siembra.json``.
 
 La pregunta, la regla y lo que salió: ``docs/tablero/cadenas/efectos-siembra.md``. Las frases van juntas (K24): la de la lluvia sola haría creer que el calor y el precio no se miraron.
 
@@ -17,14 +17,14 @@ import numpy as np
 
 from .efectos_siembra_panel import filas
 
-#: Validación firma las frases con sus cifras. Si al volver a medir cambia una, la página la rechaza hasta que se firme otra.
+#: Validación firmó las frases palabra por palabra. Si al volver a medir cambia una cifra, la página las rechaza hasta que se firmen otras.
 FIRMA = "Validación, 1 de enero de 2027"
-TITULO = "De 2000 a 2025, no se ve que se informe menos papa sembrada con el calor ni con el precio. Con la falta de lluvia, las oficinas de agricultura suelen informar 4 % menos."
-LLUVIA = ("Cuando llueve 30 % menos antes y durante la siembra, las oficinas de agricultura suelen informar 4 % menos papa sembrada (entre 2 y 7 % menos), en los 13 departamentos donde "
-          "suele llover en esa época.")
-CALOR = ("No se ve que un año más caluroso cambie cuánto se informa sembrado de papa, ni de cebolla, tomate y zanahoria. En ninguno de esos años el mar del norte se calentó tanto como "
-         "en 2026.")
-PRECIO = "Cuando la papa valía 50 % más antes de la siembra, se informó casi la misma papa sembrada: entre 1 % menos y 5 % más."
+TITULO = "Qué se sembró en otros años"
+LLUVIA = ("Cuando llueve 30 % menos antes y durante la siembra, la cifra oficial de papa sembrada suele ser 4 % menor (entre 2 y 7 %), en los 13 departamentos donde suele llover en esa "
+          "época.")
+CALOR = ("No se ve que un año más caluroso cambie la cifra oficial: con medio grado más, fue de 4 % menor a 1 % mayor en la papa, y de igual a 6 % mayor en cebolla, tomate y zanahoria. "
+         "En ninguno de esos años el mar del norte se calentó tanto como en 2026.")
+PRECIO = "Cuando la papa valía 50 % más antes de la siembra, la cifra oficial fue casi la misma: entre 1 % menos y 5 % más."
 FUENTES = [{"institucion": "MIDAGRI, siembras y precio en chacra (SIEA)", "url": "https://siea.midagri.gob.pe/"},
            {"institucion": "Boletines del ministerio de 2001 a 2015, reunidos por Crofils, Gallic y Vermandel (2024)", "url": "https://3wen.github.io/weather-peru/"},
            {"institucion": "SENAMHI, lluvia PISCOp v3.0", "url": "https://doi.org/10.6084/m9.figshare.32411886.v2"},
@@ -272,7 +272,7 @@ def arma(hallado: Mapping[str, Hallado], primera: int, ultima: int) -> dict:
     if len({palabra["papa-calor"], palabra["verduras-calor"]}) > 1:
         raise ValueError("el calor ya no dice lo mismo de la papa y de las verduras: hacen falta dos frases")
     return {"siembra": [{
-        "id": "papa", "firma": FIRMA, "fuentes": FUENTES, "frase": TITULO, "campanas": f"{_campana(primera)} a {_campana(ultima)}", "vence": f"{ultima + 3}-12-31",
+        "id": "papa", "firma": FIRMA, "fuentes": FUENTES, "titulo": TITULO, "campanas": f"{_campana(primera)} a {_campana(ultima)}", "vence": f"{ultima + 3}-12-31",
         "lluvia": {"frase": LLUVIA, "evidencia": palabra["papa-lluvia"], "porcentajeDeLluvia": -30, **de["papa-lluvia"]},
         "calor": {"frase": CALOR, "evidencia": palabra["papa-calor"], "grados": PREGUNTAS["papa-calor"].por, "papa": de["papa-calor"], "verduras": de["verduras-calor"]},
         "precio": {"frase": PRECIO, "evidencia": palabra["papa-precio"], "porcentajeDePrecio": 50, **de["papa-precio"]}}]}
