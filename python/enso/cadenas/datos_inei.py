@@ -119,10 +119,12 @@ def _cifra(renglones: list[str], t: Tabla, nombre: str) -> float:
     return valor
 
 
-def _caja(k: str, que: str, valor: float, de: Informe, salida: Salida) -> dict:
-    return {"caja": k, "valor": round(valor, 1), "unidad": UNIDAD, "mes": f"{salida.mes:%Y-%m}", "que": que, "quien": "INEI", "url": salida.url, "vence": vence(salida.mes, de.tarda).isoformat()}
+def _caja(k: str, que: str, valor: float, de: Informe, salida: Salida, unidad: str = UNIDAD) -> dict:
+    return {"caja": k, "valor": round(valor, 1), "unidad": unidad, "mes": f"{salida.mes:%Y-%m}", "que": que, "quien": "INEI", "url": salida.url, "vence": vence(salida.mes, de.tarda).isoformat()}
 
 
+#: La misma unidad que lleva en la cadena lo que otros esperan (``partes/arrastre.json``): van una al lado de la otra.
+SIN_COMER_FUERA = "% en 12 meses, sin comer fuera"
 #: Cómo llama el INEI a lo de cada caja.
 FILAS = {"comida": (SECTORES, "Agropecuario"), "pesca": (SECTORES, "Pesca"), "industria": (FABRIL, "Sector Fabril Primario"), "pbi": (SECTORES, "Economía Total")}
 
@@ -136,4 +138,4 @@ def produccion(hojas: Iterable[str], salida: Salida) -> dict:
 
 def precios(hojas: Iterable[str], salida: Salida) -> dict:
     valor = _cifra(_renglones(hojas, LIMA, salida.mes), LIMA, "01. ALIMENTOS Y BEBIDAS NO ALCOHÓLICAS")
-    return {"ultimos": [_caja("precios", "Comida comprada para la casa, en Lima", valor, PRECIOS, salida)]}
+    return {"ultimos": [_caja("precios", "Comida comprada para la casa, en Lima", valor, PRECIOS, salida, SIN_COMER_FUERA)]}

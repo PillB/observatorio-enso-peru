@@ -55,6 +55,12 @@ def test_lleva_lo_mismo_que_la_copia_del_banco_y_dice_de_donde_es():
     assert inei == banco and {x["quien"] for x in leido} == {"INEI"}
 
 
+def test_la_comida_va_en_la_unidad_de_lo_que_se_espera():
+    """En la cadena quedan una al lado de la otra: «sobre 10 %» y «13,2 %» tienen que ser de la misma cuenta."""
+    (cadena,) = json.loads((t.FIRMADAS / "arrastre.json").read_text(encoding="utf-8"))["arrastre"]
+    assert _lee("precios", "2026-12")[0]["unidad"] == next(x for x in cadena["cajas"] if x["id"] == "precios")["unidad"]
+
+
 def test_cada_uno_vence_cuando_termina_el_mes_en_que_tocaba_el_que_sigue():
     """La producción sale a los dos meses y los precios, al mes."""
     assert {x["vence"] for x in _lee("produccion", "2026-10")} == {"2027-01-31"} and [x["vence"] for x in _lee("precios", "2026-12")] == ["2027-02-28"]
