@@ -291,9 +291,9 @@ test('en fin de año el margen se prueba aparte, y solo se dibujan los rangos qu
 });
 
 test('el que viene subiendo dice cuánto contuvo su rango en ese caso, en cuántos y desde cuándo', () => {
-  const sube = { contuvo: 71.4, de: 63, a: 79, casos: 95, episodios: 32, desde: '2024-01-22', hasta: '2026-11-30' }, pon = (x) => (d) => { d.pronosticos[0].subiendo = x; };
-  for (const bien of [sube, { ...sube, contuvo: 74.9 }, { ...sube, episodios: 8, casos: 8 }]) assert.doesNotThrow(con(pon(bien)));
-  for (const mal of [null, {}, { contuvo: 71.4 }, { ...sube, contuvo: 75 }, { ...sube, contuvo: '71' }, { ...sube, de: 72 }, { ...sube, a: 70 }, { ...sube, a: 101 }, { ...sube, episodios: 7 }, { ...sube, casos: 31 }, { ...sube, desde: 'enero' }, { ...sube, hasta: '2024-01-22' }, { ...sube, mas: 1 }]) falla('K7', pon(mal), 'viene subiendo');
+  const sube = { cobertura80: 71.4, de: 63, a: 79, casos: 95, episodios: 32, desde: '2024-01-22', hasta: '2026-11-30' }, pon = (x) => (d) => { d.pronosticos[0].acierto.subiendo = x; };
+  for (const bien of [sube, { ...sube, cobertura80: 74.9 }, { ...sube, episodios: 8, casos: 8 }]) assert.doesNotThrow(con(pon(bien)));
+  for (const mal of [null, {}, { cobertura80: 71.4 }, { ...sube, cobertura80: 75 }, { ...sube, cobertura80: '71' }, { ...sube, de: 72 }, { ...sube, a: 70 }, { ...sube, a: 101 }, { ...sube, episodios: 7 }, { ...sube, casos: 31 }, { ...sube, desde: 'enero' }, { ...sube, hasta: '2024-01-22' }, { ...sube, mas: 1 }]) falla('K7', pon(mal), 'viene subiendo');
 });
 
 test('las toneladas no dicen cuánto se movieron, porque no llevan freno; un precio que no lo dice no se publica', () => {

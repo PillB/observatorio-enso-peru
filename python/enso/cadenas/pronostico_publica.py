@@ -101,7 +101,7 @@ def _uno(grupo: str, k: int, c: banco.Corrida, vista: Vista, prueba: dict) -> di
     if grupo.startswith("precio"):
         semanas = [{**s, "pasa": pasa(q[n], base)} for n, s in enumerate(semanas)]
         va = _sin_salto({**va, "movido": movido(prueba, veces[k])}, salto.salto(vista, *objetivo))
-        va |= subiendo(grupo, va["modelo"], vista, *objetivo) if va["publicable"] else {}
+        va |= {"acierto": {**va["acierto"], **subiendo(grupo, va["modelo"], vista, *objetivo)}} if va["publicable"] else {}
     return {"nodo": f"{nodo}-{alimento}", "corte": (origen - timedelta(days=1)).isoformat(), "clase": prueba["clase"], "semanas": semanas, **va}
 
 

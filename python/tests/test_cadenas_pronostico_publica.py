@@ -90,7 +90,7 @@ def test_parte_de_lo_que_se_sabia_el_lunes_y_no_del_salto_de_dos_dias_despues(ca
 
 
 def _avisan(salen) -> set[str]:
-    return {p["nodo"] for p in salen if "subiendo" in p}
+    return {p["nodo"] for p in salen if "subiendo" in p["acierto"]}
 
 
 def _que_suben(carpeta) -> set[str]:
@@ -100,11 +100,11 @@ def _que_suben(carpeta) -> set[str]:
 
 def test_el_que_viene_subiendo_dice_cuanto_contuvo_ahi_su_rango_y_el_que_calla_no(carpeta, monkeypatch):
     """Aquí se mide en el mayorista, que de verdad cumple también subiendo: es donde esta carpeta tiene precios que se mueven."""
-    medido, firmada = {"contuvo": 71.4}, {"firma": "revisión aparte", "freno": 99, "dibuja": [80]}
+    medido, firmada = {"cobertura80": 71.4}, {"firma": "revisión aparte", "freno": 99, "dibuja": [80]}
     monkeypatch.setattr(fase, "_medido", lambda: {"precio-mayor": {"ultimo-dia+corrige": medido}})
     suben, salen = _que_suben(carpeta), _pronostica(carpeta, **firmada, sinFirma={"cebolla": "no se firmó"})
     assert "precio-cebolla" in suben and 1 < len(suben) < 5
-    assert _avisan(salen) == suben - {"precio-cebolla"} and {p["subiendo"]["contuvo"] for p in salen if "subiendo" in p} == {71.4}
+    assert _avisan(salen) == suben - {"precio-cebolla"} and {p["acierto"]["subiendo"]["cobertura80"] for p in salen if p["nodo"] in _avisan(salen)} == {71.4}
     monkeypatch.setattr(fase, "_medido", lambda: {"precio-mayor": {"otra regla": medido}})
     assert _avisan(_pronostica(carpeta, **firmada, sinFirma={})) == set()
 
