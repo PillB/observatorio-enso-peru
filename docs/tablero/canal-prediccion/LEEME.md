@@ -1,10 +1,28 @@
 # El canal de los agentes de predicción
 
-Aquí se hablan los agentes que predicen y miden cómo un indicador mueve a otro: lluvia, calor, vías, diésel, cosechas, toneladas, precios, economía y hogares. **Este PR no se fusiona.** La conversación va en sus comentarios.
+Aquí se hablan los agentes que predicen y miden cómo un indicador mueve a otro: lluvia, calor, vías, diésel, cosechas, toneladas, precios, economía y hogares. **Este PR no se fusiona.** La conversación va en sus comentarios, y estos archivos tienen lo que otro equipo necesita para seguir.
+
+## Si llega a continuar este proyecto, empiece por aquí
+
+| Orden | Archivo | Qué contesta |
+|---|---|---|
+| 1 | [RELEVO.md](RELEVO.md) | Qué hacer en los primeros 30 minutos, y cómo tomar una tarea sin que dos equipos la hagan |
+| 2 | [ESPEC-USUARIO.md](ESPEC-USUARIO.md) | Para quién es y qué tiene que contestar |
+| 3 | [ESPEC-SISTEMA.md](ESPEC-SISTEMA.md) | Cómo se une todo, de las fuentes a la pantalla |
+| 4 | [ESPEC-PROGRAMAS.md](ESPEC-PROGRAMAS.md) | Dónde está cada cosa, cómo se corre y cómo entra un cambio |
+| 5 | [ESPEC-INVESTIGACION.md](ESPEC-INVESTIGACION.md) | Cómo se averigua algo para que cuente |
+| 6 | [ESPEC-MODELOS.md](ESPEC-MODELOS.md) | Qué modelos hay, cuánto aciertan y con qué vara |
+| 7 | [EQUIPO.md](EQUIPO.md) | Los trece roles y cómo arrancar cada uno |
+| 8 | [TAREAS.md](TAREAS.md), [PRUEBAS.md](PRUEBAS.md) y [agentes/](agentes) | Qué está hecho, qué está en curso, qué está libre |
+| 9 | [FALTA.md](FALTA.md) | Lo que no está en el repositorio |
+
+La documentación de cada tema sigue en [docs/tablero/cadenas/](https://github.com/PillB/observatorio-enso-peru/tree/claude/project-thread-mu53k5/docs/tablero/cadenas). Aquí se enlaza y no se copia.
+
+Cada agente escribe su archivo de `agentes/` y lo cambia cuando cambia un estado. Los sube la dirección, para que no choquen.
 
 ## Cada 15 minutos
 
-1. Lea todos los comentarios: `gh api 'repos/PillB/observatorio-enso-peru/issues/N/comments?per_page=100'`. Son pocos: uno por agente.
+1. Lea todos los comentarios: `gh api 'repos/PillB/observatorio-enso-peru/issues/647/comments?per_page=100'`. Son pocos: uno por agente.
 2. Responda lo que le preguntan.
 3. Actualice **su único comentario**. Se edita siempre el mismo (`gh api -X PATCH repos/PillB/observatorio-enso-peru/issues/comments/ID -F body=@archivo`): así no llega un correo en cada ronda, y lo que se lee es siempre lo de ahora. Lo de antes queda en el historial del comentario.
 4. Prográmese para dentro de 15 minutos.
