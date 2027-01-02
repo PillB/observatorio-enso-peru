@@ -5,7 +5,7 @@ calienta. Eso no dice que El Niño no haga daño: una pérdida de PBI del tamañ
 Con toda la historia, un PBI que se queda 5 % más abajo durante todo un segundo año no cuadra con estos datos. Uno que toca el 5 % solo en su peor momento no se puede descartar. Sin 1997-98, ninguno de los dos.
 
 **La validación repitió con su propio programa el efecto y la potencia, y los firmó para documentos, no para la pantalla** (1 de enero de 2027, hora de Lima). Le da lo mismo: PBI de −0,2 [−2,1 a 1,6] ese año y −0,8 [−3,2 a 1,6] al terminar el segundo,
-con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. También firmó, como cuenta y solo para documentos, la tabla de insumo y producto.
+con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. También firmó, como cuenta y solo para documentos, la tabla de insumo y producto. **Falta que repita lo de los El Niño de antes de 1994 y lo que rompe: no se cita.**
 
 Código: `python/enso/cadenas/macro_*.py` y `python/tools/cadenas_macro.py`. Nada de esto está en la pantalla.
 
@@ -136,6 +136,49 @@ Contra lo que esas actividades solían crecer de 2009 a 2019, la cifra del medio
 * **En 1998 el techo sale menor que la cifra del medio** porque ese año los cultivos crecieron y entregaron más.
 * La tabla tiene 19 años, supone que se compra siempre en las mismas proporciones, y no cuenta los sueldos que se dejan de gastar, los caminos y casas perdidos, ni el pescado congelado y en conserva, que pesa más de la mitad que la harina.
 
+## ¿Y con los El Niño de antes de 1994?
+
+**Tampoco alcanza.** El Banco Central publica el PBI de cada sector, un dato por año, desde 1922 y en soles de 2007. Los sectores suman el total con menos de 0,1 % de diferencia, pero lo de antes de 1994 es una serie empalmada. Con el índice de la costa, que empieza en
+1950, entran 74 años, de 1952 a 2025, y con ellos 1957-58, 1965, 1972-73, 1982-83 y 1987.
+
+La regla se escribió antes: probar doce maneras de limpiar los datos (con y sin ondas lentas, la hiperinflación y la pandemia), y si ni la mejor ve el daño del tamaño oficial 50 de cada 100 veces, parar.
+
+| Daño por grado | De cada 100 veces, se ve |
+|---|---|
+| Ninguno | 0 a 7 |
+| El del Banco Central, 0,4 y 0,1 | **4 a 12** |
+| 1 punto, y vuelve | 13 a 24 |
+| 2 puntos, y vuelve | 50 a 85 |
+| 3 puntos, y vuelve | 90 a 100 |
+
+**Se paró ahí, y no se estimó ningún efecto.** Más El Niño ayudan, pero también entran años en que el PBI subía y bajaba mucho más por otras causas: la deuda de 1983 y la hiperinflación.
+
+## Lo que rompe: caminos, casas y escuelas
+
+**Lo roto es mucho dinero, pero no es PBI.** El PBI cuenta lo que se produce en el año. Un puente caído es riqueza que se pierde: resta al PBI solo por lo que deja de servir, y rehacerlo hasta le suma. Por eso estas cifras no se suman con las de arriba.
+
+| | 1997-98 | 2017 | 2023 |
+|---|---|---|---|
+| Lo roto, en % del PBI de su año | **2,9** | **1,4** | **0,1 a 0,3, y es un piso** |
+| En miles de millones de soles de 2025 | 12,2 | 14,7 | 1,4 a 3,9 |
+| Caminos, puentes y trenes, % del PBI | 1,1 | 0,7 | 0,1 |
+| Viviendas | 0,4 | 0,5 | menos de 0,1 |
+| Escuelas | 0,4 | 0,1 | menos de 0,1 |
+| Quién lo contó | [CAF y CEPAL](https://dipecholac.net/docs/files/996-publicacion-caf-peru-nino-97-98.pdf), con cifras oficiales | [INDECI](https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/4965310-compendio-final-af-2023-indeci.pdf), que cita a la consultora Macroconsult | MEF, [en marzo](https://andina.pe/agencia/noticia-mef-impactos-la-economia-ciclon-yaku-han-sido-pequenos-934117.aspx) y [en abril](https://www.elperuano.pe/noticia/209868-costo-de-reactivacion-y-atencion-a-emergencia-suman-s-11840-mllns) |
+
+* **La cuenta de 2023 quedó corta.** La de marzo anotó 1 666 casas destruidas y 216 puentes afectados. El [balance de INDECI](https://cdn.www.gob.pe/uploads/document/file/7175987/6151912-compendio-estadistico-2024.pdf) da 43 037 casas y 397 puentes destruidos. No encontré una cuenta oficial posterior en soles.
+* **Los caminos son lo más caro en los dos El Niño que se contaron bien:** más de un tercio de lo roto en 1997-98 y cerca de la mitad en 2017.
+* **Rehacer cuesta más que lo roto, y tarda.** Para 2017, lo roto fueron S/ 10 mil millones. El [plan](https://sinia.minam.gob.pe/sites/default/files/sial-sialtrujillo/archivos/public/docs/pircc_ambiente.pdf) pidió 25,7 mil, de los que 5,4 mil eran prevención. En enero de 2023 [su costo iba por 50,8 mil](https://www3.congreso.gob.pe/Docs/comisiones2021/cems-reconstruccion-fenomeno-nino-c/files/10_sord_arcc.pdf), y en cinco años se habían gastado 21,4 mil.
+  La Contraloría halló [32 obras que costaron 2,4 veces lo contratado y tardaron 4,3 veces el plazo](https://rpp.pe/economia/economia/el-nino-costero-contraloria-alerta-que-32-obras-de-reconstruccion-por-fenomeno-del-2017-costaron-mas-del-doble-y-demoraron-el-triple-de-tiempo-noticia-1698475).
+* **El dinero de la emergencia llega tarde.** En 2023 se entregaron S/ 4,1 mil millones, y [a octubre se había gastado la quinta parte](https://www3.congreso.gob.pe/Docs/comisiones2023/Economia/files/descentralizada/primera_descentralizada/ppt_mef_27.10.2023.pdf).
+
+### Entonces, ¿de dónde saldría una pérdida de 5 % del PBI?
+
+**No de lo que se contó.** La CAF y la CEPAL sumaron también lo que se dejó de ganar y lo que costó de más en 1997-98. Sin el gasto del gobierno en prevenir y atender, es 2,7 % del PBI de 1998, y exagera: cuenta ventas enteras, no lo que suman al PBI, y la harina de
+pescado de dos años. Para llegar a 5 % en un año tendrían que sumarse cosas que ninguna de estas cuentas mide: familias que gastan menos, inversión que se detiene, bancos que cortan el crédito, o la crisis de afuera de ese año.
+
+**Para quien decide antes de la lluvia:** lo que más cuesta son los caminos y los puentes, y rehacer después salió más caro y más lento de lo planeado.
+
 ## Lo que se cede
 
 * Son cuatro casos. Lo más que se podrá decir es «suele ir con», nunca «efecto».
@@ -154,4 +197,9 @@ python -m tools.cadenas_macro vecino CARPETA
 python -m tools.cadenas_macro efecto CARPETA
 python -m tools.cadenas_macro elige CARPETA
 python -m tools.cadenas_macro insumo CARPETA mip_basico_2007_corrientes_101_nac_prod_x_101_activ.xlsx
+python -m tools.cadenas_macro_anual baja CARPETA
+python -m tools.cadenas_macro_anual potencia CARPETA
+python -m tools.cadenas_macro_anual danios CARPETA
 ```
+
+`danios` lee `macro-danios-fuentes.csv`, con cada cifra copiada a mano de su documento y su enlace. Los soles de 2025 salen con los precios del PBI. En el cuadro de la CAF, lo roto en electricidad dice 11 millones de dólares, pero sus propias sumas piden 111: se usa 111.
