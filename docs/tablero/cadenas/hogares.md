@@ -4,8 +4,8 @@
 
 ## El segundo modelo: lo que dio
 
-**Cuando un alimento sube 10 % más que los otros siete, en las ciudades se compran 2,0 % menos kilos de él** (de 0,4 a 3,5), en promedio de los ocho. Por cada 10 % que de verdad pagan de más, 3,4 % menos (de 0,5 a 5,6).
-Es una asociación de 2022 a 2024. No es una frase para la pantalla.
+**Cuando un alimento sube 10 % más que los otros siete, en las ciudades parece que se compran cerca de 2 % menos kilos de él**, en promedio de los ocho. Puede ser tan poco como 0,4 o tanto como 3,5. Por cada 10 % que de verdad pagan de más, 3,4 % menos (de 0,5 a 5,6).
+Es una asociación de 2022 a 2024. No es una frase para la pantalla, y nunca vale para cuando sube toda la comida a la vez, como ahora.
 
 **Primero se publicó un rango de 1,2 a 2,7, y estaba mal.** Salía de tomar cada tres meses como un caso aparte. Métodos vio que no cuadraba con la prueba del azar.
 El de ahora son todos los valores que esa misma prueba no descarta: 2,27 veces más ancho.
@@ -35,7 +35,7 @@ La regla es una sola pendiente entre lo que pasó y lo calculado, los ocho alime
 
 Con kilos inventados tan movidos como los de verdad, **si la respuesta es cierta, 2025 solo la aprobaría 10 a 16 de cada 100 veces, y cerca de 78 no diría nada.** Con enero a septiembre de 2026 además, 22, y la tumbaría 28.
 El ensayo dice lo mismo: cada año abierto, calculado con los otros dos, da «no dice nada». La pendiente de 2024 fue 0,92 (de −0,04 a 1,87).
-Abrirlo gastaría el único año guardado casi sin respuesta. Lo deciden Métodos y Validación.
+Abrirlo gastaría el único año guardado casi sin respuesta. Validación lo deja cerrado, y no se hará otro intento con este número.
 
 `python -m tools.cadenas_hogares prediccion …` escribe lo que se espera en 2025, solo con precios. `examen` no corre sin `--validacion`.
 
