@@ -8,15 +8,18 @@ la publicación y salió de la pantalla todo lo que se apoyaba en eso.
 | R0 | Lo que ya falló: una prueba en verde no dice si una frase acierta. Las 11 mil pruebas pasaban con «dejarían de mandar menos de 1 de cada 100 kg», que en abril de 2023 habría dicho lo mismo, y faltaron 5 | Sin prueba: es lo que se aprendió |
 | R1 | Hecho quiere decir: en la página no queda una cifra que se apoye en algo que 2023 desmiente | PENDIENTE-CULTIVOS |
 | R2 | Las reglas de qué es fallar se escribieron, las leyó Métodos y se subieron antes de abrir una sola cosecha. Las predicciones van con su huella | Sin prueba: [la pregunta, lo sellado y el resultado](../tablero/cadenas/cultivos-2023.md) |
-| R3 | ¿Aprender de otra manera ayuda cuando algo se quiebra, como en la pandemia? Olvidar lo viejo, corregir con los últimos errores o sacar 2020: nada mejoró, tampoco con ocho años de toneladas. Solo cambia una cosa: después de un salto de días, el rango de 80 acertaba 61 de cada 100 | PENDIENTE-MODELOS |
+| R3 | ¿Aprender de otra manera ayuda cuando algo se quiebra, como en la pandemia? Olvidar lo viejo, corregir con los últimos errores o sacar 2020: nada mejoró, tampoco con ocho años de toneladas. Solo cambia una cosa: después de un salto de días, el rango de 80 acertaba 61 de cada 100. Ese alimento calla | `test_con_un_salto_calla_con_su_motivo_y_sin_la_firma_y_con_uno_usual_no_cambia_nada` (`test_cadenas_pronostico_salto.py`), `test_lo_que_calla_por_un_salto_tampoco_cuenta_ni_para_la_firmada_ni_para_la_simple` (`test_cadenas_firma_viva.py`) |
+| R3 | Donde el SIEA repite el precio semana tras semana, «sin cambio» acierta porque nadie midió. Si la mitad o más de las ciudades de un departamento lo repite, calla y dice por qué | `test_con_la_mitad_justa_calla_y_solo_nombra_a_la_que_repite` (`test_cadenas_pronostico_canasta_quieto.py`) |
 | R4 | Abajo, en «Decision red team» | La de cada punto |
 | R5 | «Comer lo básico» habla de los mercados de cada departamento y no de lo que pagan sus familias: cuando un departamento se aparta, sus mercados cambian unas tres veces lo que mide el INEI en la ciudad | `lo que ya pasó es de los mercados, y nada dice que sea lo que pagan o sienten las familias` (`tablero-cadenas-basico.test.mjs`) |
 | R5 | En el bloqueo de 2022-23, el precio oficial de Cusco repetía el de diciembre. La frase decía que ahí no subió, y las familias sí pagaron más | `test_no_se_dice_que_las_familias_pagaron_mas_si_la_encuesta_no_lo_muestra`, `test_lo_que_se_publica_son_las_nueve_que_sirven_la_que_repetia_y_la_que_callo` (`test_cadenas_efectos_bloqueos.py`) |
-| R5 | La pesca decía −0,1 puntos del país, y nadie lo leía como algo serio. Ahora dice cuánto cae la pesca contra el año antes de cada El Niño | `la pesca contra el año antes de cada El Niño: en la caja, en corto; al abrirla y para quien escucha, qué cuenta` (`tablero-cadenas-arrastre.test.mjs`) |
+| R5 | La pesca decía −0,1 puntos del país, y nadie lo leía como algo serio. Con «−36 % y −26 %», tres de tres leyeron dos caídas seguidas. Ahora parte de 100: lo que se pescaba el año antes de cada El Niño | `la pesca contra el año antes de cada El Niño: en la caja, en corto; al abrirla y para quien escucha, qué cuenta` (`tablero-cadenas-arrastre.test.mjs`) |
 | R5 | La aceituna entra en «¿Qué pasó en otros años?»: cada cosecha con el mar de su invierno, sin renglón para la que viene | `la aceituna: cada cosecha con el mar del invierno de antes y cuánto fue de lo usual, sin renglón para la que viene, y se va el día que vence` (`tablero-cadenas-dura.test.mjs`) |
+| R5 | El limón: con 2023 escondido, la raya de la lluvia dijo 38 % menos y fue 14. La frase cuenta los seis años y no espera nada para 2027 | `test_2023_se_compara_con_lo_que_se_sabia_en_2023`, `test_lo_usual_son_los_tres_secos_de_antes_y_nada_de_lo_que_vino_despues` (`test_cadenas_limon.py`) |
+| R5 | La papa sembrada con menos lluvia: al lado del 4 % de siempre va la campaña más seca, en que bajó 7 % y se esperaba 2 | `test_de_la_campana_mas_seca_se_dice_lo_que_se_esperaba_sin_haberla_visto` (`test_cadenas_efectos_siembra.py`) |
 | R6 | ¿Cuánto pierde el país con El Niño? Con los datos de cada mes desde 1994 no se ve, y casi no se vería aunque la pérdida fuera la que dice el Banco Central. Queda en los documentos y no en la pantalla | `test_cadenas_macro.py` |
 | R6 | GitHub corrió todo sobre la versión anterior: una prueba mal, la de «Tormentas». El aviso para quien no ve la pantalla se borraba si la sesión contestaba después. #638 lo arregló para quien no entró; aquí, para quien sí | `test_lo_anunciado_sigue_ahi_cuando_lo_interno_llega_despues` (`test_tormentas_pagina.py`) |
-| R7 | PENDIENTE-LECTORES | PENDIENTE |
+| R7 | Nueve lectores simulados, antes del corte: entienden la aceituna y los botones del teléfono. Tres de tres leyeron mal la pesca, y «en cuatro semanas» se tomaba como de hace un mes a hoy: las dos frases cambiaron | Sin prueba: son lectores simulados, y cada frase nueva lleva la suya arriba |
 | R8 | Lo que no se ha probado: ninguna persona ha leído la vista, no se abrió en un iPhone, en Safari ni con un lector de pantalla de verdad, y el trabajo de cada tres horas no ha corrido en GitHub | Sin prueba: es el informe de la ronda |
 
 ## Decision red team
@@ -30,8 +33,8 @@ la publicación y salió de la pantalla todo lo que se apoyaba en eso.
 ## Lo que se descartó
 
 * **Que un alimento 10 % más caro que los demás baje 2 % los kilos que se compran.** Queda al borde de lo que se pidió, y otro año de encuesta lo confirmaría solo de 10 a 16 veces de cada 100. No sale en la pantalla.
-* **Los modelos que vienen ya entrenados.** Uno le gana a la regla simple también en el paro, las protestas y El Niño de 2023, cada uno por separado. Falta su examen con los años guardados.
-* **Un rango que se ensancha con el salto.** Pasó en los alimentos con que se escogió y en otros 23. Falta su examen; hasta entonces, silencio.
+* **Los modelos que vienen ya entrenados.** Se abrió su examen, con los lunes de enero de 2024 a noviembre de 2026. En las toneladas pasa: 10,4 % menos de error que la regla simple (5,4 a 15,3). En el precio mayorista no: 5,0 %, y el rango baja hasta 2. Las toneladas esperan a tener su trabajo de cada lunes, y desde julio no se ve que ganen.
+* **Un rango que se ensancha con el salto.** Pasó su examen (85 de cada 100). No entra con esta ronda: se firmó de madrugada y nadie lo ha leído en el programa. Mientras tanto, silencio.
 
 ## Lo que se paga
 
