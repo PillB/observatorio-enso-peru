@@ -22,7 +22,6 @@ function revisaBloque([id, b], hoy) {
 }
 
 /** El día siguiente a la fecha del documento es lo más lejos que puede llegar una fecha: aquí no se publica nada del futuro. */
-const MIRAR = '.historia.parecidas.gatillo.'; // los días en que toca volver a mirar: son de un calendario, no datos
 const siguiente = (dia) => new Date(Date.parse(`${dia}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 
 export function revisa(d) {
@@ -30,7 +29,7 @@ export function revisa(d) {
   exige(DIA.test(d.hoy), 'los datos de los visores no traen su fecha');
   for (const k of SIEMPRE) exige(d[k] && typeof d[k] === 'object', `a los datos de los visores les falta «${k}»`);
   for (const b of Object.entries(d.bloques)) revisaBloque(b, d.hoy);
-  fechas(d, 'datos', (dia, camino) => exige(dia <= siguiente(d.hoy) || camino.includes(MIRAR), `${camino} trae una fecha del futuro: ${dia}`));
+  fechas(d, 'datos', (dia, camino) => exige(dia <= siguiente(d.hoy), `${camino} trae una fecha del futuro: ${dia}`));
   return d;
 }
 

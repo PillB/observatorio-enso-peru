@@ -2,7 +2,7 @@
 
     cd python && python -m tools.tablero_visores ~/corrida/datos-visor.json
 
-Quita lo que la página no usa, se niega a publicar una ruta de archivo o un correo, y no cambia un archivo más nuevo por uno más viejo.
+Quita lo que la página no usa y la regla de compra que arma la corrida (con precios y fechas: en un sitio público se lee como un consejo), se niega a publicar una ruta de archivo o un correo, y no cambia un archivo más nuevo por uno más viejo.
 Si los números cumplen las reglas de cada dibujo lo dice ``visores-documento.js``, que corre en la prueba y en la página.
 """
 
@@ -30,6 +30,8 @@ def limpia(doc: dict) -> dict:
     """El documento sin lo que sobra. Falla si algún texto lleva una ruta, un correo o una dirección."""
     sale = {k: v for k, v in doc.items() if k not in SOBRAN}
     sale["pruebas"] = {k: v for k, v in doc["pruebas"].items() if k != "nota"}
+    if parecidas := (doc.get("historia") or {}).get("parecidas"):
+        sale["historia"] = {**doc["historia"], "parecidas": {k: v for k, v in parecidas.items() if k != "gatillo"}}
     malos = [t for t in _textos(sale) if ADENTRO.search(t)]
     if malos:
         raise ValueError(f"no se publica: {malos[0][:120]!r} lleva una ruta, un correo o una dirección")

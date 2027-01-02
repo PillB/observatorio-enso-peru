@@ -135,7 +135,7 @@ La guía está en [visores.md](visores.md).
 | 7. La cascada | Qué causó la diferencia, ni por qué camino ni en qué día |
 | 8. El punto de quiebre | Por qué saltó otras veces. Solo mira dos cosas a la vez |
 | 9. La loma del cultivo | Cuántas toneladas se pierden. Falta la papa de la sierra: no hay una estación al día en esa zona |
-| 10. La bifurcación | Qué medida funciona. Casi todas las veces parecidas son de otros alimentos y por otras causas |
+| 10. La bifurcación | Qué comprar ni cuándo, ni qué medida funciona. Casi todas las veces parecidas son de otros alimentos y por otras causas |
 
 ## Dengue
 

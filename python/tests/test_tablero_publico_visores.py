@@ -75,7 +75,10 @@ def test_no_se_publica_una_ruta_un_correo_ni_una_direccion(texto):
 def test_la_limpieza_quita_lo_que_la_pagina_no_usa_y_nada_mas():
     doc = {**json.loads(json.dumps(FIJOS)), "variables": [1], "avisos": ["x"]}
     doc["pruebas"]["nota"] = "para adentro, en modelos/salidas/variables.csv"
+    doc["historia"]["parecidas"]["gatillo"] = {"dia": "2027-01-24", "sube": [15, 8]}  # la regla de compra: no se publica
     assert lleva.limpia(doc) == FIJOS
+    sin = {**FIJOS, "historia": {**FIJOS["historia"], "parecidas": None}}
+    assert lleva.limpia(sin) == sin, "sin veces parecidas no hay nada que quitar"
 
 
 def test_un_archivo_viejo_no_pisa_al_nuevo(tmp_path):
@@ -148,7 +151,7 @@ def _elige(page, id_, ancho):
 def _recorre(page, id_) -> set[str]:
     """Abre cada escena: la dirección y el foco la siguen. Devuelve los títulos que se leyeron."""
     pasos, titulos = page.locator(f"{CAJA} .vis-pasos button"), set()
-    assert pasos.count() >= 4, id_
+    assert pasos.count() >= 3, id_
     for n in range(pasos.count()):
         pasos.nth(n).click()
         titulos.add(page.locator(f"{CAJA} .vis-dice h2").inner_text())

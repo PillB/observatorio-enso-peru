@@ -49,10 +49,18 @@ test('un archivo que no cumple no se dibuja, y dice qué le pasa', () => {
   for (const [cambia, dice] of casos) assert.throws(con(cambia), dice);
 });
 
-test('ninguna fecha del futuro, salvo los días en que toca volver a mirar', () => {
+test('ninguna fecha del futuro, tampoco la de una regla de compra', () => {
   assert.throws(con((d) => { d.periodo.precio[2] = '2027-01-10'; }), /datos\.periodo\.precio\.2 trae una fecha del futuro: 2027-01-10/);
   assert.doesNotThrow(con((d) => { d.periodo.precio[2] = '2027-01-01'; }), 'el día siguiente sí: la semana cierra ese día');
-  assert.ok(Object.values(DATOS.historia.parecidas.gatillo).some((x) => x > '2027-01-01'), 'sin una fecha así la excepción no probaría nada');
+  assert.throws(con((d) => { d.historia.parecidas.gatillo = { dia: '2027-01-24' }; }), /gatillo\.dia trae una fecha del futuro: 2027-01-24/);
+});
+
+test('«La bifurcación» cuenta lo que pasó otras veces y no dice qué comprar', () => {
+  const v = X.VISORES.find((x) => x.id === 'bifurca'), dicho = (t) => (typeof t === 'function' ? t() : t ?? '');
+  const todo = v.escenas.flatMap((e) => [e.l, e.s, e.d]).map(dicho).join(' ');
+  assert.equal(v.escenas.filter((e) => e.si !== false).length, 3);
+  assert.match(todo, /Ocho semanas después/);
+  assert.doesNotMatch(todo, /compre|conviene|decida|otro origen|regla propuesta/i);
 });
 
 test('el mapa tiene que traer el camino de cada provincia que manda', () => {
