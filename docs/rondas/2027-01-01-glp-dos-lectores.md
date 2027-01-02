@@ -38,6 +38,8 @@ ellas y pide la lista solo si no llegaron. La pantalla dice quién leyó. La reg
 7. GitHub deja de poder leer y nadie lo sabe hasta que hace falta. Fixed: lee los domingos. `test_fuera_de_su_turno_no_pide`.
 8. Le quita tiempo a las demás fuentes del recolector. Fixed: va al final y con un plazo. `test_sin_tiempo_no_empieza`.
 9. Si OSINERGMIN deja de publicar la lista, ninguno de los dos sirve. Trade-off T2000.
+10. Las cuentas que se guardan para enero de 2028 ([ronda](2027-01-01-glp-cuentas-de-un-ano-a-otro.md)) salían solo de las lecturas de GitHub: con el equipo leyendo,
+    a ese archivo le faltaría justo diciembre. Fixed: el equipo también las cuenta y las sube. `test_las_noches_del_peru_anotan_lo_mismo_que_anotaria_github`.
 
 | N.º | Fecha | Qué se acepta | Qué cuesta | Por qué | Cuándo se revisa |
 |---|---|---|---|---|---|
@@ -49,3 +51,4 @@ ellas y pide la lista solo si no llegaron. La pantalla dice quién leyó. La reg
 | T2005 | 2027-01-01 | El equipo guarda 45 días de qué grifo registró, bajo un código al azar | Un archivo privado más en esa computadora | Es lo único que deja cruzar el año sin esperar 28 días | En febrero de 2028 |
 | T2006 | 2027-01-01 | El equipo lee al final de su corrida, y solo si quedan cinco minutos | En una noche lenta lee GitHub | Las otras fuentes no tienen relevo | Con un mes de tiempos en su registro |
 | T2007 | 2027-01-01 | Si esa noche fallan todas las fuentes del equipo, tampoco queda anotada la falla de esta | La pantalla dice que no llegó la lectura, sin el motivo exacto | El recolector conserva entonces la copia anterior entera | Si se cambia ese comportamiento |
+| T2008 | 2027-01-01 | En las cuentas para 2028, el equipo no nombra una provincia que en dos semanas no llega a 12 grifos | De esa provincia faltan días, aunque GitHub sí los habría anotado | Su cuenta señalaría a pocos negocios. Falta el dato, no se escribe un cero | Si le pasa a una provincia que ya se revisaba |

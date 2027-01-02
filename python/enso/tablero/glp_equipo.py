@@ -17,6 +17,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, NamedTuple
 
+from . import glp_diario as diario
 from . import glp_regla as regla
 from .ext_base import desde_iso, iso
 from .glp import MUESTRA, QUIETA, TRAS_NEGATIVA, NoSeCree, revisa, tramo
@@ -142,14 +143,22 @@ def _cuenta(cuenta: regla.Dia) -> dict:
     return {"PE": [*cuenta.pais, cuenta.callados], **lugares}
 
 
+def _registraron(m: Memoria) -> dict:
+    """{día: {provincia: cuántos registraron ese día o el anterior}}, para el año siguiente (``glp_diario``): sin esto, las noches en que
+    lee este equipo serían días que faltan allá. No necesita 28 días de historia, y de enero de 2027 no dice nada."""
+    return diario.publicables({d: c for d, c in diario.por_dia(m.registros, 0, m.vistos).items() if d > m.hasta - MUESTRA})
+
+
 def cuentas(m: Memoria) -> dict:
-    """Lo que sube: {día: {provincia: [habituales, callados dos días]}} de los últimos ``MUESTRA``, y desde cuándo habrá si no hay."""
+    """Lo que sube: {día: {provincia: [habituales, callados dos días]}} de los últimos ``MUESTRA``, desde cuándo habrá si no hay, y
+    lo que se anota para el año siguiente."""
     fin = m.hasta
     dias = regla.juzgables(m.vistos, min(m.vistos, default=fin), fin - MUESTRA + 1, fin)
     juzga = [d for d in dias if _con_historia(m.vistos, d)]
     return {"schema": ESQUEMA, "hasta": date.fromordinal(fin).isoformat() if fin else None,
             "desde": None if fin in juzga or not fin else date.fromordinal(_desde(m)).isoformat(),
-            "dias": {date.fromordinal(d).isoformat(): _cuenta(regla.cuenta(m.registros, d)) for d in juzga}}
+            "dias": {date.fromordinal(d).isoformat(): _cuenta(regla.cuenta(m.registros, d)) for d in juzga},
+            "registraron": _registraron(m)}
 
 
 # --- Una noche ---------------------------------------------------------------------------------------------------------
@@ -175,12 +184,13 @@ def _su_turno(ahora: datetime, lecturas: dict) -> str | None:
 
 
 def _encendida(trae: Callable[[str, str], dict]) -> None:
-    """El interruptor se mira en GitHub: así se apaga sin tocar este equipo, y si no se puede leer no se pide nada."""
+    """Los interruptores se miran en GitHub: así se apaga sin tocar este equipo, y si no se pueden leer no se pide nada. Lee para la señal
+    o, si está apagada, para las cuentas del año siguiente."""
     try:
         interruptor = trae("main", "config/senal-glp.json")
     except Exception as e:  # noqa: BLE001 — sin saber si sigue encendida no se pide
         raise Apagada("no se pudo leer config/senal-glp.json") from e
-    if interruptor.get("encendida") is not True or interruptor.get("equipo") is not True:
+    if interruptor.get("equipo") is not True or True not in (interruptor.get("encendida"), interruptor.get("cuentas")):
         raise Apagada("apagada en config/senal-glp.json")
 
 

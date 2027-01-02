@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import NamedTuple
 
+from . import glp_diario as diario
 from . import glp_equipo as equipo
 from . import glp_regla as regla
 from .ext_base import desde_iso, iso
@@ -71,6 +72,16 @@ def dias_de(cuentas: dict) -> dict[int, regla.Dia]:
     return {date.fromisoformat(d).toordinal(): _dia(lugares) for d, lugares in cuentas["dias"].items()}
 
 
+def registraron(cuentas: dict) -> dict[int, dict]:
+    """Lo que se anota para el año siguiente (``glp_diario``). Enero de 2027 no entra aunque venga: se juzga sin haberlo visto."""
+    return {d: c for d, c in ((date.fromisoformat(x).toordinal(), c) for x, c in cuentas["registraron"].items()) if d >= diario.DESDE}
+
+
+def _cuadran(registraron: object, hasta: str | None) -> bool:
+    return diario.bien(registraron) and all(date.fromisoformat(d).isoformat() <= (hasta or "") and set(c) - {diario.TOTAL} <= set(provincias().values())
+                                            and sum(c.values()) <= 2 * c[diario.TOTAL] for d, c in registraron.items())
+
+
 def _leidas(carpeta: Path, e: dict) -> dict:
     if not re.fullmatch(r"files/[0-9a-f]{16}\.json", str(e.get("file"))):
         raise ValueError("sin archivo")
@@ -80,15 +91,20 @@ def _leidas(carpeta: Path, e: dict) -> dict:
     return json.loads(cuerpo)
 
 
+def _fechas_cuadran(dias: dict[int, regla.Dia], hasta: str | None, desde: str | None) -> bool:
+    for dia in filter(None, (hasta, desde)):
+        date.fromisoformat(dia)
+    if dias:
+        return _iso(max(dias)) <= (hasta or "")
+    return bool(desde) or not hasta
+
+
 def _comprueba(c: dict) -> dict:
     """Viene de otro equipo: el esquema, las fechas y cada cuenta tienen que cuadrar. Sin días juzgados dice desde cuándo habrá."""
     if c["schema"] != equipo.ESQUEMA or c["como"] not in ("igual", "entero", "final"):
         raise ValueError("otro esquema")
-    dias, hasta, desde = dias_de(c), c["hasta"], c["desde"]
-    for dia in filter(None, (hasta, desde)):
-        date.fromisoformat(dia)
-    if dias and _iso(max(dias)) > (hasta or "") or hasta and not dias and not desde:
-        raise ValueError("fechas que no cuadran")
+    if not _fechas_cuadran(dias_de(c), c["hasta"], c["desde"]) or not _cuadran(c["registraron"], c["hasta"]):
+        raise ValueError("fechas o cuentas que no cuadran")
     return c
 
 

@@ -3,7 +3,8 @@
 # OSINERGMIN genera la lista de precios cerca del mediodía y pesa 1,2 GB. Primero la lee, a las 21:00, la computadora del Perú, y deja
 # sus cuentas en la rama data-peru; esta corrida las usa y solo pide la lista si no llegaron, sin reintentar y solo el final si el
 # servidor lo deja. Se lee al vuelo: a la rama data-glp y al sitio solo llegan cuentas por provincia y día, y
-# ninguna corrida guarda, imprime ni sube la lista. Con ``config/senal-glp.json`` apagada no se pide nada.
+# ninguna corrida guarda, imprime ni sube la lista. ``config/senal-glp.json`` apaga por separado la señal y las cuentas para el año
+# siguiente; con las dos apagadas no se pide nada.
 name: glp-senal
 
 on:
@@ -107,6 +108,8 @@ jobs:
           fi
           cd "$RUNNER_TEMP/glp"
           git add senal.json
+          # Las cuentas que pasan de un año al otro; hasta febrero de 2027 no hay.
+          if [ -e cuentas.json ]; then git add cuentas.json; fi
           git diff --cached --quiet && exit 0
           git commit -qm "data(glp): lectura del $(TZ=America/Lima date +%F)"
           for i in 1 2 3; do

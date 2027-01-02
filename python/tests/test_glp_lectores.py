@@ -110,6 +110,56 @@ def test_lo_que_no_cambio_se_cuenta_de_memoria(tmp_path):
     assert doc["provincias"] == antes["provincias"] and (doc["lector"], doc["intento"]["como"]) == ("peru", "igual")
 
 
+# --- Las cuentas para el año siguiente -------------------------------------------------------------------------------
+
+FEB = date(2027, 2, 10)
+
+
+def _anotadas(tmp_path) -> dict:
+    return json.loads((tmp_path / "cuentas.json").read_text(encoding="utf-8"))["dias"]
+
+
+def test_las_noches_del_peru_anotan_lo_mismo_que_anotaria_github(tmp_path):
+    """Si solo anotara GitHub, las noches en que lee el equipo serían días que faltan en enero de 2028. Puno, con 8 grifos, no va por su nombre."""
+    lista = m.lista(desde=date(2027, 1, 1), hasta=FEB, callan=m.calla(m.TACNA, .6, date(2027, 2, 5), FEB))
+    github = Servidor(lista)
+    _una_noche(tmp_path, FEB, None, Servidor(lista), github)
+    (tmp_path / "otro").mkdir()
+    glp.leer(argparse.Namespace(doc=tmp_path / "otro/senal.json", archivo=[], forzar=False), _a(FEB, 22, 45), github)
+    assert github.pedidos == 1 and _anotadas(tmp_path) == _anotadas(tmp_path / "otro")
+    assert list(_anotadas(tmp_path)) == [f"2027-02-{d:02}" for d in range(1, 10)] and "2101" not in str(_anotadas(tmp_path))
+
+
+def test_lo_que_sube_el_peru_no_dice_nada_de_enero_de_2027(tmp_path):
+    """Con 28 días de enero ya se podría contar; se juzga sin haberlo visto."""
+    c = glp_equipo.noche(tmp_path / "m.json", _a(date(2027, 1, 20)), _trae(), Servidor(m.lista(desde=date(2026, 12, 1), hasta=date(2027, 1, 20))))
+    assert c["dias"] and c["registraron"] == {}
+
+
+def test_de_una_provincia_que_el_peru_no_nombra_no_se_anota_un_cero(tmp_path):
+    """Tacna ya estaba en el archivo y el equipo, que la vio dos semanas enteras con pocos grifos, la calla."""
+    _una_noche(tmp_path, FEB, None, Servidor(m.lista(desde=date(2027, 1, 1), hasta=FEB)), Servidor())
+    dia = date(2027, 3, 10)
+    pocos = m.lista(desde=date(2027, 1, 1), hasta=dia, callan=m.calla(m.TACNA, .6, date(2027, 2, 20), dia))
+    _una_noche(tmp_path, dia, None, Servidor(pocos), Servidor())
+    assert _anotadas(tmp_path)["2027-02-09"]["2301"] == 20 and "2301" not in _anotadas(tmp_path)["2027-03-09"]
+
+
+def test_con_la_senal_apagada_el_peru_sigue_leyendo_para_las_cuentas(tmp_path):
+    s = Servidor(m.lista(desde=date(2027, 1, 1), hasta=FEB))
+    assert glp_equipo.noche(tmp_path / "m.json", _a(FEB), _trae({"encendida": False, "equipo": True, "cuentas": True}), s)["registraron"] and s.pedidos == 1
+
+
+@pytest.mark.parametrize("malas", [None, {"2027-02-09": {"1501": 20}}, {"2027-02-09": {"PE": 10, "1501": 20}}, {"2027-02-09": {"PE": 700, "9999": 20}},
+                                   {"2027-02-09": {"PE": "700"}}, {"2027-02-10": {"PE": 700}}, {"2027-02-30": {"PE": 700}}],
+                         ids=["no están", "sin total", "más que el total", "provincia inventada", "texto", "después de lo leído", "fecha imposible"])
+def test_si_esas_cuentas_no_cuadran_no_se_cree_la_lectura_y_lee_github(tmp_path, malas):
+    lista = m.lista(desde=date(2027, 1, 1), hasta=FEB)
+    c = glp_equipo.noche(tmp_path / "m.json", _a(FEB), _trae(), Servidor(lista)) | {"registraron": malas}
+    peru = glp_orden.del_peru(_sube(tmp_path / "rama", c, cuando=_a(FEB)), _a(FEB, 22, 45))
+    assert (peru.cuentas, peru.motivo) == (None, "ilegible") and glp_orden.le_toca_a_github(peru)
+
+
 # --- Un solo lector por noche ----------------------------------------------------------------------------------------
 
 def test_si_la_corrida_se_repite_la_misma_noche_no_se_pide_otra_vez(tmp_path):
@@ -192,7 +242,8 @@ def test_despues_de_una_negativa_o_de_no_alcanzar_espera_siete_dias(tmp_path, mo
     assert glp_equipo.noche(tmp_path / "m.json", _a(lunes + timedelta(7)), _trae(), Servidor(m.lista(hasta=lunes + timedelta(7))))["dias"]
 
 
-@pytest.mark.parametrize("interruptor", [{"encendida": False, "equipo": True}, {"encendida": True, "equipo": False}, {"encendida": True}, {}])
+@pytest.mark.parametrize("interruptor", [{"encendida": False, "equipo": True}, {"encendida": True, "equipo": False}, {"encendida": True}, {},
+                                         {"encendida": False, "cuentas": True}, {"encendida": False, "equipo": True, "cuentas": "true"}])
 def test_el_interruptor_de_github_apaga_el_equipo_sin_tocarlo(tmp_path, interruptor):
     s = Servidor(m.lista())
     with pytest.raises(glp_equipo.Apagada):
