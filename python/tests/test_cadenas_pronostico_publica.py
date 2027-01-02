@@ -13,6 +13,7 @@ import pytest
 np = pytest.importorskip("numpy")
 
 from enso.cadenas import calor, documento  # noqa: E402
+from enso.cadenas import pronostico_fase as fase  # noqa: E402
 from enso.cadenas import pronostico_prueba as prueba  # noqa: E402
 from enso.cadenas import pronostico_publica as publica  # noqa: E402
 from enso.cadenas.pronostico_banco import Corrida, Fila  # noqa: E402
@@ -86,6 +87,26 @@ def test_parte_de_lo_que_se_sabia_el_lunes_y_no_del_salto_de_dos_dias_despues(ca
         sabado = next(float(x["valor"]) for x in csv.DictReader(f) if x["serie"] == "precio-mayor.limon" and x["fecha"] == "2026-12-26")
     assert limon["semanas"][0]["base"] == round(sabado, 2) == limon["semanas"][3]["p50"]
     assert [s["fecha"] for s in papa["semanas"]] == ["2027-01-03", "2027-01-10", "2027-01-17", "2027-01-24"] and papa["corte"] == "2026-12-27"
+
+
+def _avisan(salen) -> set[str]:
+    return {p["nodo"] for p in salen if "subiendo" in p}
+
+
+def _que_suben(carpeta) -> set[str]:
+    vista = publica.tabla(carpeta, "precio-mayor", Uso.PUBLICAR).vista(LUNES)
+    return {f"precio-{a}" for a in documento.ALIMENTOS if fase.cuanto_viene(vista, f"precio-mayor.{a}", "lima-mayor") > 1}
+
+
+def test_el_que_viene_subiendo_dice_cuanto_contuvo_ahi_su_rango_y_el_que_calla_no(carpeta, monkeypatch):
+    """Aquí se mide en el mayorista, que de verdad cumple también subiendo: es donde esta carpeta tiene precios que se mueven."""
+    medido, firmada = {"contuvo": 71.4}, {"firma": "revisión aparte", "freno": 99, "dibuja": [80]}
+    monkeypatch.setattr(fase, "_medido", lambda: {"precio-mayor": {"ultimo-dia+corrige": medido}})
+    suben, salen = _que_suben(carpeta), _pronostica(carpeta, **firmada, sinFirma={"cebolla": "no se firmó"})
+    assert "precio-cebolla" in suben and 1 < len(suben) < 5
+    assert _avisan(salen) == suben - {"precio-cebolla"} and {p["subiendo"]["contuvo"] for p in salen if "subiendo" in p} == {71.4}
+    monkeypatch.setattr(fase, "_medido", lambda: {"precio-mayor": {"otra regla": medido}})
+    assert _avisan(_pronostica(carpeta, **firmada, sinFirma={})) == set()
 
 
 def test_la_probabilidad_de_subir_a_mano():

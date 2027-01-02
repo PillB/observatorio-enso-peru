@@ -280,6 +280,16 @@ Un archivo por lunes, con el pronóstico que habría salido ese día: las mismas
 * **Para qué no sirve:** decir si el método es bueno. Las reglas de hoy se eligieron después de muchos de esos lunes; eso lo dice el examen.
 * **En qué no es igual a lo que se habría visto:** antes de 2027 el día de publicación es un atraso supuesto, y los valores traen las correcciones que la fuente hizo después.
 
+### Cuando el alimento viene subiendo
+
+La validación miró cada pronóstico en calma, subiendo y bajando, con la definición escrita antes. Solo falla uno: **el del puesto, cuando ese alimento viene subiendo.** Ahí su rango de 80 % contuvo 71 de cada 100 (63 a 79; 95 casos, 32
+episodios, de enero de 2024 a noviembre de 2026).
+
+* **Qué es «viene subiendo»:** la última semana con precio contra la de cuatro antes, en veces el tamaño del medio de todos sus cambios de cuatro semanas anteriores. Más de 1. Está en `pronostico_fase.py`.
+* **Qué se hace hoy:** el rango es el mismo, y la pantalla dice 7 de cada 10 en vez de 8. Las cifras están en `pronostico_fase.json`, con el nombre del modelo que se midió: a otro no se le ponen.
+* **Lo que se paga:** el rango sigue siendo angosto donde más importa. Uno que se ensanche con la subida se elige con datos hasta 2023 y se sella al lado desde el 11 de enero.
+* **Si ese modelo se baja a la regla simple,** el aviso no sale: a ella no se la midió así.
+
 ### Los que todavía no salen
 
 ```

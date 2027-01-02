@@ -181,6 +181,8 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
   cómo le fue en las últimas semanas. Las toneladas no llevan este freno, porque el examen no encontró un tramo que lo pida, y por eso no traen `movido`.
 * **Cuánto saltó ya** (`salto`): entre el último día y la media de la semana anterior, en veces lo que ese precio suele moverse en una semana. Con más de 2 (5 si `modelo` es `ultimo-dia+salto`) sale con `publicable: false` y su motivo, aunque su
   `movido` lo deje pasar: el freno mira cuatro semanas y un salto de tres días se le escapa ([pronostico.md](pronostico.md), «Cuando el precio saltó en los últimos días»).
+* **Si viene subiendo** (`subiendo`, que puede faltar): solo en el puesto, donde el rango de 80 % contuvo menos cuando el alimento llevaba cuatro semanas subiendo más de lo usual. Trae cuánto contuvo (`contuvo`, de cada 100), entre qué cifras
+  (`de`, `a`), en cuántos casos y episodios, y de qué fechas. **Con él, la pantalla no dice «8 de cada 10» sino lo que da `contuvo`:** 7 de cada 10. Solo se acepta por debajo de 75: si ahí cumpliera, no habría nada que avisar.
 * **Qué rangos se dibujan** (`rangos`): de 50, 80 y 90 %, los que pasaron. El de 80 va siempre.
 * **Una firma con fecha de término** (`pronostico_firma.json`). La escribe quien valida, para una regla concreta; vencida o de otra regla, no vale.
 

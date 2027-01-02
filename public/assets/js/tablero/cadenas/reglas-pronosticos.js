@@ -34,6 +34,10 @@ const anchoQueToca = (p) => num(p.movido) && p.movido >= 0 && p.movido <= DEMASI
 const GANA = { simple: (p) => (p.rangoAncho ? margenAncho(p.acierto) : margen(p.acierto, p.corte)), modelo: (p, examen) => margen(p.acierto, p.corte) && p.acierto.mejora > 0 && aprobo(examen, p.modelo) };
 /** Cómo le fue en las últimas semanas, de ese alimento: un margen cierto en dos años puede estar fallando justo ahora, y eso no se calla. */
 const diceAhora = (a) => esFecha(a.ahora?.desde) && a.ahora.casos > 0 && num(a.ahora.cobertura80);
+/** Si el alimento viene subiendo y ahí su rango de 80 % contuvo menos de lo pedido, viene cuánto: es lo que la pantalla dice en vez de «8 de cada 10». */
+const SUBIENDO = 'contuvo,de,a,casos,episodios,desde,hasta', EPISODIOS = 8;
+const diceSubiendo = ({ subiendo: s }) => s === undefined || (Object.keys(s ?? {}).join() === SUBIENDO && [s.de, s.contuvo, s.a].every(num) && ordenados([0, s.de, s.contuvo, s.a, 100])
+  && s.contuvo < JUNTO[0] && s.casos >= s.episodios && s.episodios >= EPISODIOS && esFecha(s.desde) && esFecha(s.hasta) && s.desde < s.hasta);
 const conRangos = (l) => Array.isArray(l) && l.includes(80) && unicos(l) && l.every((n) => RANGOS.includes(n));
 /** El examen que le toca: el de su pregunta, precio o abasto. */
 const suGrupo = (p, doc) => doc.nodos.find((n) => n.id === p.nodo)?.grupo;
@@ -44,6 +48,7 @@ function publicable(p, doc, donde) {
   exige(GANA[p.clase](p, suExamen(p, doc)) && firmado(p), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
   exige(noSeFrena(p, doc) || anchoQueToca(p), 'K7', `${donde} no lleva el rango que le toca a un alimento que se movió ${p.movido} veces la mitad de su rango`);
   exige(p.rangoAncho || diceAhora(p.acierto), 'K7', `${donde} no dice cómo le fue en las últimas semanas`);
+  exige(diceSubiendo(p), 'K7', `${donde} dice que viene subiendo sin decir cuánto contuvo su rango, en cuántos casos y desde cuándo, o donde cumple como siempre`);
   exige(conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
 }
 export function pronostico(p, nodos, doc) {
