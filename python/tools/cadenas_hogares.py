@@ -6,6 +6,8 @@
     cd python && python -m tools.cadenas_hogares regiones --crudo /tmp/enaho --precios CIUDAD.csv.gz   (segundo modelo)
     cd python && python -m tools.cadenas_hogares prediccion --crudo /tmp/enaho --precios CIUDAD.csv.gz   (2025, solo con precios)
     cd python && python -m tools.cadenas_hogares examen   --crudo /tmp/enaho --precios CIUDAD.csv.gz --validacion   (abre 2025, una vez)
+    cd python && python -m tools.cadenas_hogares campo    --crudo /tmp/enaho --ano 2024   (quién gana y quién pierde si la comida sube)
+    cd python && python -m tools.cadenas_hogares chacra   --crudo /tmp/enaho --precios CIUDAD.csv.gz --chacra CHACRA.csv.gz
 
 `--crudo` guarda los ZIP de los módulos 07 (alimentos) y 34 (sumaria), y los baja si faltan.
 """
@@ -21,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from enso.cadenas import hogares as h
+from enso.cadenas import hogares_campo as campo
 from enso.cadenas import hogares_regiones as r
 
 URL = "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/{codigo}-Modulo{modulo}.zip"
@@ -83,7 +86,7 @@ def lee(crudo: Path, ano: int, validacion: bool = False) -> pd.DataFrame:
     pagada = s.reindex(columns=[*EN_CASA, *AFUERA]).fillna(0).sum(axis=1) - mascotas
     fila = pd.DataFrame({"dep": s["UBIGEO"].str[:2], "mes": f"{ano}-" + s["MES"].astype(str).str.zfill(2), "factor": s["FACTOR07"],
                          "personas": s["MIEPERHO"], "gasto": s["GASHOG2D"], "pagado": s["GASHOG1D"], "comida": pagada, "ano": ano,
-                         "urbano": (s["ESTRATO"] <= 5) | (s["DOMINIO"] == 8)})
+                         "urbano": (s["ESTRATO"] <= 5) | (s["DOMINIO"] == 8), "campo": s["ESTRATO"] >= 6})
     return fila.join(kilos[list(todos)]).join(soles[list(todos)].add_prefix("soles_")).reset_index()
 
 
@@ -93,6 +96,54 @@ def precios(csv: Path, alimento: str) -> pd.DataFrame:
     t = t[(t["serie"] == f"precio-consumidor.{alimento}") & (t["lugar"].str.len() == 2)]
     g = t.assign(mes=t["fecha"].str[:7]).groupby(["lugar", "mes"])["valor"].median()
     return g.rename("precio").reset_index().rename(columns={"lugar": "dep"})
+
+
+VENTAS = (("22", "2100.dta", "P2100B", "P21002B"), ("23", "2200.dta", "P2200B", "P22002B"),
+          ("26", "2500.dta", "P2500B", "P25002G2"), ("27", "2600.dta", "P2600B", "P26002B"))
+
+
+def con_ventas(crudo: Path, f: pd.DataFrame, ano: int) -> pd.DataFrame:
+    """Añade los soles de comida que vendió cada hogar en un año: cultivos, derivados, animales, leche y huevos."""
+    partes = []
+    for modulo, termina, codigo, soles in VENTAS:
+        t = _tabla(_zip(crudo, ano, modulo), termina, [*CLAVE, codigo, soles])
+        partes.append(t[campo.es_comida(t[codigo]) & (t[soles] > 0)].rename(columns={soles: "venta"})[[*CLAVE, "venta"]])
+    venta = pd.concat(partes).groupby(CLAVE)["venta"].sum()
+    return f.join(venta, on=CLAVE).fillna({"venta": 0.0})
+
+
+def _campo(a: argparse.Namespace) -> str:
+    t = con_ventas(a.crudo, lee(a.crudo, a.ano, a.validacion), a.ano)
+    t["zona"] = np.where(t["campo"], "campo", "ciudad")
+    rural = t[t["campo"]]
+    return f"{campo.resumen(t, 'zona').round(1).to_string()}\n\nEn el campo ganan, según cuánto sube la chacra:\n{campo.ganan_si(rural).round(0).to_string()}"
+
+
+def _cambios(a: argparse.Namespace) -> pd.DataFrame:
+    """Cambio en 12 meses del precio en chacra y en la tienda, en log, en el país y hasta 2024."""
+    c = pd.read_csv(a.chacra, dtype={"lugar": str})
+    c = c[c["serie"].str.startswith("precio-chacra-cierre.") & (c["lugar"] == "PE")].assign(mes=c["fecha"].str[:7])
+    filas = []
+    for serie, d in c.groupby("serie"):
+        alimento = serie.split(".")[1]
+        p = precios(a.precios, alimento)
+        if p.empty:
+            continue
+        x = np.log(p["precio"])
+        t = pd.concat([np.log(d.groupby("mes")["valor"].median()), (x - x.groupby(p["dep"]).transform("mean")).groupby(p["mes"]).mean()], axis=1, keys=["chacra", "tienda"])
+        t.index = pd.PeriodIndex(t.index, freq="M")
+        t = t.reindex(pd.period_range(t.index.min(), t.index.max(), freq="M"))
+        filas.append((t - t.shift(12)).loc[:"2024-12"].dropna().assign(alimento=alimento))
+    return pd.concat(filas).rename_axis("mes").reset_index()
+
+
+def _chacra(a: argparse.Namespace) -> str:
+    """Las dos pendientes, todas juntas y por alimento, y lo más bajo y lo más alto al sacar un año o un alimento."""
+    t = _cambios(a).assign(ano=lambda d: d["mes"].dt.year)
+    dos = lambda d: campo.dos_pendientes(d["chacra"], d["tienda"], d["alimento"])
+    sin = [dos(t[t[k] != v]) for k in ("ano", "alimento") for v in t[k].unique()]
+    tabla = pd.DataFrame({"todos": dos(t), **{x: dos(d) for x, d in t.groupby("alimento")}}, index=["una", "la_otra"]).T
+    return f"{tabla.round(2).to_string()}\nSin un año o sin un alimento: de {min(s[0] for s in sin):.2f} a {max(s[1] for s in sin):.2f}"
 
 
 def _numero(a: argparse.Namespace) -> str:
@@ -157,7 +208,8 @@ def _examen(a: argparse.Namespace) -> str:
 
 
 CUENTAS = {"numero": _numero, "potencia": _potencia, "pasos": _pasos, "regiones": _modelo_regiones,
-           "prediccion": _prediccion, "examen": _examen}
+           "prediccion": _prediccion, "examen": _examen, "campo": _campo, "chacra": _chacra}
+SIN_PRECIOS = {"numero", "campo"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -165,10 +217,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("que", choices=list(CUENTAS))
     p.add_argument("--crudo", type=Path, required=True)
     p.add_argument("--precios", type=Path)
+    p.add_argument("--chacra", type=Path, help="precio-chacra.csv.gz, solo para «chacra»")
     p.add_argument("--ano", type=int, default=2024)
     p.add_argument("--validacion", action="store_true", help="abre la Enaho 2025: solo Validación, una sola vez")
     a = p.parse_args(argv)
-    if a.que != "numero" and a.precios is None:
+    if a.que not in SIN_PRECIOS and a.precios is None:
         p.error(f"{a.que} necesita --precios")
     print(CUENTAS[a.que](a))
     return 0

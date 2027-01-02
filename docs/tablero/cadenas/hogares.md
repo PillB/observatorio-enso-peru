@@ -142,7 +142,7 @@ Lo demás es la comida fuera, 3,6 veces mayor, porque pesa 16,1 de cada 100 en e
 
 ## ¿Y en el campo? También pierde la mayoría
 
-Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo mismo. Es una cuenta, con la Enaho 2024; falta la revisión de Métodos y de Validación.
+Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo mismo. Es una cuenta, con la Enaho 2024. Métodos la aceptó; falta que Validación repita el 18.
 
 | | Venden más comida de la que compran | Cambio, de cada 100 soles que pagan |
 |---|---|---|
@@ -152,9 +152,18 @@ Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo
 - Con 2022 y 2023 sale casi igual: 18 de cada 100, y −2,4 y −2,7.
 - La décima parte que más vende se lleva 66 de cada 100 soles de las ventas del campo.
 - **Si además pierden una quinta parte de la cosecha, −8,7.**
-- Para que el hogar promedio del campo no pierda, el precio en chacra tendría que subir 1,9 veces lo que sube en la tienda. De 2020 a 2024 subió cerca de 1,1 veces, y ninguno de trece cultivos llegó a 1,9.
+- **El −2,5 depende de cuánto sube la chacra; que pierda la mayoría, no.** Si la chacra sube el triple que la tienda, ganan 37 de cada 100.
+- El hogar promedio empata si la chacra sube 1,9 veces lo de la tienda. De 2020 a 2024, trece cultivos juntos subieron entre 1,1 y 1,6 veces. Sacando un año o un cultivo, de 1,05 a 1,7; no es un rango de 95 %.
+  La papa puede pasar el 1,9 (de 1,55 a 2,1), y también arroz, camote, choclo, zanahoria y zapallo, que se miden mal.
+
+**La frase:** «Si la comida sube 10 %, en el campo también pierde la mayoría: 18 de cada 100 hogares venden más comida de la que compran».
 
 `Gap:` no ve los jornales, que pueden subir con la comida, ni las empresas. Tampoco el café ni el cacao, que tienen precio mundial.
+
+```bash
+python -m tools.cadenas_hogares campo  --crudo /tmp/enaho --ano 2024
+python -m tools.cadenas_hogares chacra --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz --chacra precio-chacra.csv.gz
+```
 
 ## Qué lo haría falso
 
@@ -179,7 +188,7 @@ python -m tools.cadenas_hogares numero   --crudo /tmp/enaho --ano 2024
 python -m tools.cadenas_hogares potencia --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz
 python -m tools.cadenas_hogares pasos    --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz   # segundo modelo, sin kilos
 python -m tools.cadenas_hogares regiones --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz   # segundo modelo
-python -m pytest -q tests/test_cadenas_hogares.py tests/test_cadenas_hogares_regiones.py
+python -m pytest -q tests/test_cadenas_hogares.py tests/test_cadenas_hogares_regiones.py tests/test_cadenas_hogares_campo.py
 ```
 
-Código: `enso/cadenas/hogares.py` (las cuentas), `enso/cadenas/hogares_regiones.py` (el segundo modelo) y `tools/cadenas_hogares.py` (la lectura).
+Código: `enso/cadenas/hogares.py` (las cuentas), `enso/cadenas/hogares_regiones.py` (el segundo modelo), `enso/cadenas/hogares_campo.py` (el campo) y `tools/cadenas_hogares.py` (la lectura).
