@@ -269,8 +269,9 @@ def test_la_tabla_de_cinco_alimentos_ve_de_ellos_lo_mismo_que_la_grande():
 def test_la_junta_de_cada_juego_lleva_solo_los_que_corrieron_con_el():
     pytest.importorskip("statsforecast")
     from enso.cadenas import pronostico_rivales as rivales
-    sale = rivales.medias(["ultimo", "lineal-P", "lineal-PI", "var-PI", "lineal-PIC", "lineal-ESTACIONES"])
-    assert sale["junta-PI"] == ("lineal-PI", "var-PI", "promedio-4") and sale["junta-P"] == ("lineal-P", "promedio-4") and "red-PI" not in sale["junta-PIC"]
+    sale = rivales.medias(["ultimo", *(f"{m}-{j}" for m in ("lineal", "var", "arboles", "red", "tabpfn") for j in ("P", "PIC")), "lineal-PI"])
+    assert {*sale} == {"promedio-4", "junta-P", "junta-PIC"}
+    assert all(m.endswith("-PIC") for m in sale["junta-PIC"][:5]) and all(m.endswith("-P") for m in sale["junta-P"][:5])
 
 
 def test_lo_que_aporta_una_causa_se_mide_contra_el_mismo_modelo_sin_ella():

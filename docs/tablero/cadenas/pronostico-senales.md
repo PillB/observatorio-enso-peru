@@ -1,6 +1,7 @@
 # Qué señal ayuda a pronosticar, cuándo y a cuántas semanas
 
-**Estado, 1 de enero de 2027: receta escrita antes de ver una sola nota** de un modelo en el precio mayorista o en las toneladas, con o sin estas señales. La validación pidió cinco cambios, y están puestos: el testigo, que sean dos, los cuatro giros, la
+**Estado, 1 de enero de 2027: corrida, y ninguna señal ayuda de forma clara** ([lo que salió](#lo-que-salió-en-2022-y-2023)). La receta se escribió antes de ver una sola nota de un modelo en el precio mayorista o en las toneladas, con o sin
+estas señales. La validación pidió cinco cambios, y están puestos: el testigo, que sean dos, los cuatro giros, la
 repetición y lo que esta prueba no puede decir. En [lo básico por departamento](#lo-mismo-para-lo-que-cuesta-comer-en-cada-departamento) las notas se vieron antes de tener testigo, y ahí se dice.
 
 ## La pregunta
@@ -63,6 +64,28 @@ Qué tan parecidas son entre los cinco, medido antes de la primera nota, en los 
 * **Lo que pase en 2022 y 2023 se repite una vez en 2024 a 2026,** lo corre la validación, con la misma regla y las mismas funciones (`tabla_de`). Solo si pasa las dos veces se escribe «ayuda».
 * **La lluvia es la versión rápida del satélite,** la que de verdad se conoce un lunes ([pronostico.md](pronostico.md)). Desde el 1 de enero de 2027 hay historia de ella, y se corrió antes de la primera nota.
 * **Esta prueba puede agregar a una flecha «ayuda a pronosticar». No puede quitar una flecha ni cambiar su clase,** que es de [efectos.md](efectos.md): un cierre puede bajar lo que llega y no ayudar a pronosticarlo, porque el precio ya lo trae.
+
+## Lo que salió en 2022 y 2023
+
+Cuánto menos falla cada familia con la señal, en %, las cuatro semanas juntas:
+
+| Señal | Precio: `lineal` | Precio: `arboles` | Qué se dice del precio | Toneladas: `lineal` | Toneladas: `arboles` |
+|---|---|---|---|---|---|
+| La otra mitad del mercado | +0,1 [−0,5 a 0,6] | +0,1 [−0,4 a 0,7] | No se ve; si ayuda, menos de 0,7 | −0,4 [−1,8 a 1,4] | −1,0 [−2,4 a 0,6] |
+| Lluvia | −0,1 [−0,4 a 0,2] | +0,4 [−0,2 a 1,1] | No se ve; si ayuda, menos de 1,1 | −0,3 [−0,7 a 0,0] | −0,1 [−0,8 a 0,8] |
+| Cierres totales | +0,1 [−0,2 a 0,5] | +0,6 [0,0 a 1,3] | No se ve; si ayuda, menos de 1,3 | −0,6 [−0,9 a −0,3] | −0,1 [−0,6 a 0,5] |
+| Diésel | +0,8 [0,1 a 1,7] | +0,1 [−0,5 a 0,6] | No se ve; si ayuda, menos de 1,7 | −1,6 [−3,0 a −0,5] | −2,2 [−3,5 a −1,0] |
+| `testigo` | +3,4 [1,1 a 5,4] | +3,2 [0,9 a 5,3] | La prueba lo vio | +2,6 [−2,8 a 8,6] | +4,8 [0,3 a 10,0] |
+| `testigo-fino` | +1,1 [−0,3 a 2,6] | +1,1 [0,0 a 2,3] | No lo vio | +3,4 [−1,4 a 9,0] | +4,3 [0,0 a 9,3] |
+
+* **El precio: ninguna se ve.** La prueba sí vio la ayuda de 3 %. No vio la de 1 %, así que de algo tan chico no dice nada.
+* **Las toneladas: sin dato.** Una de las dos familias no vio al testigo, y por la regla de arriba ningún «no ayuda» cuenta. Ponerlas no mejoró ningún modelo, y con el diésel los dos fallaron más.
+* **Tampoco en las semanas encendidas.** En las 81 con más cierres de lo usual, el precio falló igual (−0,5 y −0,4) y las toneladas, más (−1,9 y −1,3).
+* **Una sola familia no basta.** El diésel en `lineal` y los cierres en `arboles` salen apenas sobre cero en el precio. Con ocho preguntas y dos familias, eso es lo que da el azar.
+* **No hizo falta** la prueba con la ruta de otro alimento ni repetir nada en 2024 a 2026: eso era para lo que ayudara.
+* **Esto no borra ninguna flecha.** Dice que, para pronosticar a cuatro semanas, el precio de hoy ya trae lo que estas señales sabrían decir, o que no alcanza para verlo.
+
+**Contra lo que esperaba:** acerté en el precio. En las toneladas esperaba que los cierres ayudaran de 1 a 3 % a una semana, y salió al revés: −1,2 y −1,3.
 
 ## Lo mismo, para lo que cuesta comer en cada departamento
 

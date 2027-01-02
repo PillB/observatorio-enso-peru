@@ -1,7 +1,7 @@
 # Cuánto costará y cuánto llegará en las próximas cuatro semanas
 
-**Estado, 31 de diciembre de 2026: diseño escrito antes de poner una sola nota con datos reales.** Lo que cambie después va al final, con su motivo y con
-lo que ya se había visto.
+**Estado, 1 de enero de 2027: ya hay finalistas, y falta su examen.** En el precio mayorista y en las toneladas, un modelo entrenado solo con datos inventados le ganó a la mejor regla simple en 2022 y 2023
+([lo que salió](#lo-que-salió-en-2022-y-2023)). Nada de eso está en la pantalla. Todo lo de arriba de esa sección es el diseño, escrito antes de la primera nota; lo que cambió después va al final, con su motivo.
 
 ## La pregunta
 
@@ -281,6 +281,52 @@ Las reglas son de la validación: 5 % menos pérdida que el mejor simple, un int
 aciertan lo que prometen. Van tres finalistas como máximo. **Si ninguno gana, se publica el pronóstico simple con su margen real.**
 
 Además tiene que correr sin tarjeta gráfica, en pocos minutos, una vez por semana. Entre dos que empatan, gana el más simple.
+
+## Lo que salió en 2022 y 2023
+
+Las notas se abrieron juntas, el 1 de enero de 2027, cuando terminó la última de las 71 corridas. Cuánto menos pierde cada familia que la mejor regla simple, en %, con el mejor de sus juegos de datos:
+
+| | Precio mayorista, contra `ultimo-dia` | A 1, 2, 3 y 4 semanas | Toneladas, contra `arima` | A 1, 2, 3 y 4 semanas |
+|---|---|---|---|---|
+| `chronos-2-synth` | **+9,6** [5,6 a 13,3] con `PIC` | 7, 9, 10, 11 | **+7,2** [1,9 a 12,1] con `P` | 9, 7, 6, 7 |
+| `toto-2` | **+6,7** [3,2 a 9,9] con `P` | 6, 7, 6, 7 | +4,9 [1,6 a 8,3] con `PIC` | 6, 5, 5, 4 |
+| `junta` | **+5,2** [2,2 a 7,8] con `PI` | 5, 5, 5, 6 | +3,6 [−0,5 a 7,4] con `PI` | 4, 3, 3, 4 |
+| `red` | +3,2 [−1,0 a 6,8] con `PI` | 3, 2, 3, 4 | +3,7 [−1,0 a 8,3] con `P` | 5, 3, 4, 3 |
+| `arboles` | +2,3 [−2,3 a 6,3] con `PIC` | 4, 1, 2, 3 | −2,9 [−10,8 a 3,4] con `largo` | 0, −5, −5, −2 |
+| `lineal` | +2,1 [−2,3 a 5,7] con `PIC` | 2, 1, 1, 3 | −5,4 [−13,5 a 0,9] con `largo` | −3, −8, −7, −4 |
+| `var` | +1,0 [−3,8 a 5,1] con `P` | 3, 1, 0, 0 | −3,6 [−6,8 a −0,7] con `P` | −4, −3, −3, −4 |
+| `tabpfn` | +0,4 [−4,6 a 4,9] con `PI` | 1, 1, 0, 0 | −2,7 [−10,1 a 3,6] con `PI` | 0, −3, −4, −3 |
+| `ets`, `arima` | −2,6 y −2,7 | | −3,7 `ets`; `arima-largo`, −3,6 | |
+| `chronos-2`, contaminado, de referencia | +6,1 [2,6 a 9,1] con `PI` | | +4,8 [0,7 a 8,8] con `PI` | |
+
+En negrita, los que cumplen todo: 5 % o más, intervalo sin el cero y rangos que aciertan lo que prometen.
+
+* **Al examen van, por la regla escrita antes:** en los precios, `chronos-2-synth-PIC` y `toto-2-P`; en las toneladas, `chronos-2-synth-P`. Los corre `python -m enso.cadenas.pronostico_finalistas`.
+* **En palabras, el precio:** a una semana el centro se aleja lo mismo que con la regla simple (8,3 % contra 8,4) y a cuatro, menos (15,8 contra 17,9). El rango de 80 %, a cuatro semanas, es 12 % más angosto y acierta
+  igual; a una semana es 12 % más ancho. **Las toneladas:** se alejan 6,6 % contra 7,8 a una semana, y 7,6 contra 8,5 a cuatro.
+* **Lo que aportan los otros indicadores, en la familia que va al examen: no se ve.** En los precios, las toneladas ponen 1,5 % [−1,0 a 4,4], y la lluvia, los cierres y el diésel juntos, 1,1 % más [−1,4 a 3,5]. En las toneladas, el
+  precio quita 1,8 % [0,3 a 3,7]. Una por una, en [pronostico-senales.md](pronostico-senales.md). Seis años más de historia tampoco ayudan: +0,3 % en `arboles` y +0,1 en `lineal`.
+* **En fin de año las toneladas siguen fallando.** Los 15 lunes del 29 de noviembre al 23 de enero, su rango de 80 % contuvo 69. El calendario de feriados no alcanzó: la semana antes de Navidad llega bastante más de lo que dice, y
+  la de Año Nuevo, menos. La validación pide 70 o no publicar nada en esas semanas. En los precios contuvo 87.
+
+**Salió mejor de lo que esperábamos, así que lo primero fue buscar el error propio:**
+
+| Qué se probó | Qué dio |
+|---|---|
+| Cambiar por ruido los 62 123 datos publicados desde el 13 de marzo de 2023 | Ningún pronóstico de ese lunes cambió, en los tres finalistas |
+| Cada año por separado | Precio: 8,5 en 2022 y 10,4 en 2023. Toneladas: 5,1 [−2,1 a 11,9] y 9,0 |
+| Sin un alimento, el que sea | Precio, de 7,8 a 10,5. Toneladas, de 5,4 a 8,3. Sin la zanahoria es cuando menos ganan |
+| Sin sus cinco mejores lunes | Precio, 7,5 [4,1 a 10,9]. Toneladas, 5,0 [0,4 a 9,4] |
+| Que el mejor de todos los probados saque eso por azar | Precio, menos de 1 vez de 1000. Toneladas, 25 de 1000 |
+| Que los haya visto antes | Se entrenó solo con series inventadas ([Ansari y otros, 2025](https://arxiv.org/abs/2510.15821)). Y el que sí vio series públicas de esos años, `chronos-2`, pierde más que él |
+
+**Las toneladas están más flojas que el precio:** en 2022 solas el intervalo toca el cero. El examen decide.
+
+**Un error mío, encontrado después de abrir las notas.** El programa metía en `junta` todo lo que hubiera corrido, también los modelos grandes y el contaminado. Así daba 7,3 % en los precios y 6,5 en las toneladas, y habría ido al
+examen de los precios en lugar de `toto-2`. Con los cinco propios, como estaba escrito, da 5,2 y 3,6. Las dos cuentas están en el registro.
+
+**Lo que cuesta correrlo:** contesta en unos segundos por lunes, sin tarjeta gráfica, con 480 MB de pesos que hay que bajar y una biblioteca más. Licencia Apache 2.0. Lo que se paga: nadie puede decir en una línea por qué dice
+lo que dice, y depende de que la página de los pesos siga en pie. Si no baja, sale la regla simple.
 
 ## Lo que se paga con cada decisión
 
