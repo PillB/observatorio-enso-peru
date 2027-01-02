@@ -415,6 +415,10 @@ que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve co
 
 Sale de `aceituna` (K29), en «¿Qué pasó en otros años?», y no aparece sin firma. Dice qué se cosechó después de los tres inviernos con el mar más cálido, y que el de 2026 fue igual al mayor. **No dice cuánto se cosechará en 2027:** el 30 de noviembre, cuando eso se sabe, la frase se va sola.
 
+- **Un cuadro con las tres cosechas,** cada una con cuántos grados más que lo usual tuvo el mar el invierno de antes, y qué año fue. Van con esas palabras: «3,6 °C» solo se leería como la temperatura del mar. El marco de cada barra es lo usual.
+- **No lleva un renglón para la cosecha de 2027.** Uno vacío al lado de los otros tres se leería como un pronóstico.
+- **Las barras son grises,** como todo lo de otros años. El rojo queda para lo que se espera de este.
+
 ### Cuánto tarda en volver
 
 Sale de `vuelta` (K28) y no aparece sin firma. Todo lo que dice ya pasó: **no es un pronóstico de este El Niño**, y por eso el eje cuenta años desde el golpe y no lleva fechas.

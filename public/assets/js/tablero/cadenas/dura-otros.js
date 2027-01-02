@@ -52,4 +52,13 @@ function loSembrado(x) {
     <dl class="dur-tres">${lasTres(x).map(([de, { frase }]) => html`<div><dt>${de}</dt><dd>${entera(frase)}</dd></div>`)}</dl>
     <p class="tb-nota" data-desde="1">Campañas ${x.campanas}. ${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.institucion)}`)}.</p></div>`;
 }
-export const otrosAnos = (m, f, mide) => (m.caro || m.sembrado ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div></section>` : '');
+
+// --- La aceituna --------------------------------------------------------------------------------------------------------------------
+
+/** Cada cosecha con el mar del invierno de antes, con su año: al lado de «1984» solo, el calor se leería como el de 1984. El marco entero es lo usual. Este invierno no lleva renglón, lo dice la frase: uno vacío al lado de los otros se leería como un pronóstico. */
+const suCosechaDe = ({ cuando, valor, mar }) => html`<tr><th scope="row">${cuando}</th><td>+${num(mar)} <small>en ${cuando - 1}</small></td><td><span class="ace-celda"><svg class="ace-vara" aria-hidden="true"><rect class="ace-usual" width="100%" height="100%"/><rect class="ace-fue" width="${valor}%" height="100%"/></svg><b>${valor}</b></span></td></tr>`;
+const laAceituna = ({ frase, fuentes, casos }) => html`<div class="dur-dos dur-aceituna"><div><h3>La aceituna, después de un invierno con el mar muy cálido</h3><p class="dur-frase" data-desde="2">${entera(frase)}</p>
+    <p class="tb-nota" data-desde="1">${fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.quien)}`)}.</p></div>
+    <table class="ace-tabla"><thead><tr><th scope="col">Cosecha de</th><th scope="col">En el mar, grados más que lo usual</th><th scope="col">De cada 100 toneladas usuales</th></tr></thead><tbody>${casos.map(suCosechaDe)}</tbody></table></div>`;
+const hayDeAntes = (m) => Boolean(m.caro || m.sembrado || m.aceituna);
+export const otrosAnos = (m, f, mide) => (hayDeAntes(m) ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div>${m.aceituna ? laAceituna(m.aceituna) : ''}</section>` : '');

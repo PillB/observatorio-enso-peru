@@ -963,6 +963,16 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .dur-dos { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
 [data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 { margin: 0.3rem 0; font-size: 0.95rem; }
 [data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 small { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; }
+[data-subpestana=cadenas] .dur-lo-caro .dur-frase + .dur-frase { margin-top: 0.4rem; }
+[data-subpestana=cadenas] .dur-aceituna { margin-top: 0.7rem; padding-top: 0.5rem; border-top: 1px solid var(--cad-vidrio); align-items: start; }
+[data-subpestana=cadenas] .ace-tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .ace-tabla :is(th, td) { padding: 0.15rem 0.6rem 0.15rem 0; text-align: left; vertical-align: bottom; } [data-subpestana=cadenas] .ace-tabla thead th { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; line-height: 1.2; }
+[data-subpestana=cadenas] .ace-tabla :is(th, td):nth-child(1) { width: 5.6rem; white-space: nowrap; } [data-subpestana=cadenas] .ace-tabla :is(th, td):nth-child(2) { width: 8.5rem; }
+[data-subpestana=cadenas][data-angosta] .ace-tabla :is(th, td):nth-child(n) { width: auto; padding-right: 0.25rem; white-space: normal; } [data-subpestana=cadenas][data-angosta] .ace-tabla thead th { font-size: 0.68rem; }
+[data-subpestana=cadenas] .ace-tabla small { color: var(--fg-2); font-size: 0.78rem; }
+[data-subpestana=cadenas] .ace-celda { display: flex; align-items: center; gap: 0.5rem; } [data-subpestana=cadenas] .ace-celda b { width: 1.4rem; }
+[data-subpestana=cadenas] .ace-vara { display: block; flex: 1; min-width: 0; height: 1.15rem; }
+[data-subpestana=cadenas] .ace-usual { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 2; } [data-subpestana=cadenas] .ace-fue { fill: var(--cad-vidrio); }
 [data-subpestana=cadenas] .dur-varas li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 6rem; align-items: center; gap: 0 0.6rem; }
 [data-subpestana=cadenas] .dur-cuando { font-size: 0.85rem; line-height: 1.2; }
 [data-subpestana=cadenas] .dur-cuando b { font-weight: 600; } [data-subpestana=cadenas] .dur-cuando small { display: block; color: var(--fg-2); font-size: 0.76rem; }

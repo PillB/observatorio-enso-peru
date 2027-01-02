@@ -35,13 +35,14 @@ const suyo = (f, { caminos, eje, nombres }) => ({ ...f, nombre: nombres.get(f.al
 const vale = (d, hoy) => Boolean(d?.meses.length && d.caminos.length && hoy <= d.vence);
 /** A cuánto alcanza un camino, sin contar lo de un año cualquiera. Solo sirve para ordenarlos, del que más al que menos: en la pantalla se leería como lo que va a faltar. */
 const suPeso = (f, c) => f.siembras.reduce((s, x) => s + (deMas(x, suParte(f, x, c)) * x.mes) / 100, 0);
+const vigente = (l, hoy) => l.find((x) => hoy <= x.vence) ?? null;
 /** ``null``: no hay tabla que siga vigente, y la vista no se ofrece. ``nombres``: cómo se llama cada alimento. */
-export function prepara({ duracion: [d] = [], calendario = [], siembra = [] }, nombres, hoy) {
+export function prepara({ duracion: [d] = [], calendario = [], siembra = [], aceituna = [] }, nombres, hoy) {
   if (!vale(d, hoy)) return null;
   const ano = d.meses[0].mes.slice(0, 4), tabla = d.meses.filter((m) => m.mes.startsWith(ano)).map((m) => ({ mes: m.mes, calida: suma(m, CALIDA), fuerte: suma(m, FUERTE) })), fin = suFin(d, tabla);
   if (!fin) return null;
   const caminos = losCaminos(d, tabla, fin), eje = doce(ano), l = calendario.filter((f) => nombres.has(f.alimento)).map((f) => suyo(f, { caminos, eje, nombres })).sort((p, q) => suPeso(q, caminos.at(-1)) - suPeso(p, caminos.at(-1)));
-  return { ...d, ano, eje, tabla, fin, caminos, sembrado: siembra.find((x) => hoy <= x.vence) ?? null, base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l };
+  return { ...d, ano, eje, tabla, fin, caminos, sembrado: vigente(siembra, hoy), aceituna: vigente(aceituna, hoy), base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l };
 }
 export const elegido = (m, id) => m.caminos.find((c) => c.id === id) ?? m.base;
 /** Lo que costó ese alimento en el año que ya pasó o, si el cuadro no lo trae, lo de todos juntos. ``suyo``: es de él. */
