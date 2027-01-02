@@ -22,6 +22,7 @@ from typing import Iterator, NamedTuple, Sequence
 import numpy as np
 
 from . import pronostico_banco as banco
+from .efectos_ciudad import ALIMENTOS as FRESCOS
 from .pronostico_arboles import AJUSTES, RONDAS, entre
 from .pronostico_bases import Modelo, Pregunta
 from .pronostico_lineal import elige, limpia, pesos_de, predice
@@ -128,9 +129,10 @@ def _publicado(t: Tabla) -> dict[int, date]:
 
 
 def del_puesto(serie: str, lugar: str) -> bool:
-    """Los precios del puesto que entran en la cuenta: de cada departamento, solo sus básicos. La ronda guarda estos mismos (``ronda.SIEA``)."""
+    """Los precios del puesto que se leen de cada departamento: sus básicos, que entran en la cuenta, y los frescos, que dicen si su precio se actualiza
+    (``pronostico_canasta_quieto.py``). La ronda guarda estos mismos (``ronda.SIEA``)."""
     grupo, _, alimento = serie.partition(".")
-    return grupo == PUESTO and alimento in pesos().get(lugar[:2], {})
+    return grupo == PUESTO and lugar[:2] in pesos() and (alimento in FRESCOS or alimento in pesos()[lugar[:2]])
 
 
 def filas(carpeta: Path, uso: Uso) -> list[tuple]:

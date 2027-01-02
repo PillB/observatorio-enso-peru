@@ -71,12 +71,22 @@ def test_corre_solo_las_simples_y_los_finalistas_y_no_repite_lo_hecho(filas, tmp
     assert {m for m, _ in pedidos} == {"arima"}
 
 
+def _juzga_con_otro(carpeta, grupo):
+    """Hay corridas de las simples, de los finalistas y de una red que no lo es."""
+    _inventa(carpeta, grupo, (*SIMPLES, *finalistas.FINALISTAS[grupo], "red-P"))
+    return finalistas.juzga(carpeta, carpeta, grupo, carpeta / "intentos", CUANDO)
+
+
 @pytest.mark.parametrize("grupo", finalistas.FINALISTAS)
-def test_dice_cuanto_gana_cada_finalista_y_no_pone_nota_a_nadie_mas(filas, tmp_path, capsys, grupo):
-    _inventa(tmp_path, grupo, (*SIMPLES, *finalistas.FINALISTAS[grupo], "red-P"))
-    salen = finalistas.juzga(tmp_path, tmp_path, grupo, tmp_path / "intentos", CUANDO)
+def test_dice_cuanto_gana_cada_finalista(filas, tmp_path, grupo):
+    salen = _juzga_con_otro(tmp_path, grupo)
     assert [x["modelo"] for x in salen] == [m + finalistas.ANCHO[grupo] for m in finalistas.FINALISTAS[grupo]]
     assert all(x["gana"] and x["ventaja"].valor == pytest.approx(0.5, abs=0.05) for x in salen)  # erra la mitad que el rival fijado, y no la cuarta parte que las otras
+
+
+@pytest.mark.parametrize("grupo", finalistas.FINALISTAS)
+def test_no_pone_nota_a_nadie_mas(filas, tmp_path, capsys, grupo):
+    _juzga_con_otro(tmp_path, grupo)
     anotados = banco.intentos(tmp_path / "intentos")
     assert {x["origenes"] for x in anotados} == {"52"}  # los lunes sin nota solo corrigen el ancho
     assert not any("red-P" in x["modelo"] for x in anotados) and {x["cambio"] for x in anotados} == {"finalistas, elegir"}

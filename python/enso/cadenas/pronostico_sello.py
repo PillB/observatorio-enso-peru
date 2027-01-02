@@ -156,12 +156,16 @@ def _con_alza(t: Tabla, grupo: str, c: Corrida, pantalla: list[dict]) -> tuple[l
     return pantalla, {"alza": motivo} if motivo else {}
 
 
+def _mueve(p: dict) -> dict:
+    """Cuánto se mueve ese alimento y cuánto saltó, como en la pantalla: por encima del freno o del salto nadie vio ese pronóstico."""
+    return {k: p[k] for k in ("movido", "salto") if k in p}
+
+
 def responde(t: Tabla, grupo: str, c: Corrida, firmas: Firmas = None) -> Semana:
-    """El último lunes de la corrida. En los precios, cada respuesta lleva cuánto se mueve ese alimento, como en la pantalla: por encima del freno nadie la vio."""
+    """El último lunes de la corrida."""
     lunes = c.origenes[-1]
     vista, pantalla, motivos = t.vista(lunes), arma(t, grupo, c, prueba_de(grupo, lunes, firmas)), {f.modelo: f.motivo for f in c.fallas if f.origen == lunes}
-    mueve = [{"movido": p["movido"]} if "movido" in p else {} for p in pantalla]
-    respuestas = [{"grupo": grupo, **r, **suyo} for regla in REGLAS[grupo] if regla in c.modelos for r, suyo in zip(_de_una_regla(c, vista, regla), mueve)]
+    respuestas = [{"grupo": grupo, **r, **_mueve(p)} for regla in REGLAS[grupo] if regla in c.modelos for r, p in zip(_de_una_regla(c, vista, regla), pantalla)]
     pantalla, sin_alza = _con_alza(t, grupo, c, pantalla)
     return Semana(respuestas, pantalla, {**faltan(vista, grupo), **{f"{grupo}:{r}": motivos[r] for r in REGLAS[grupo] if r not in c.modelos}, **sin_alza})
 

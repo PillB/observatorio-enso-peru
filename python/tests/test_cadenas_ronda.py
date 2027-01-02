@@ -230,6 +230,15 @@ def test_la_huella_de_lo_que_se_guarda_cambia_con_los_kilos_de_un_departamento(m
     assert r.que_guarda() != antes
 
 
+def test_se_guardan_los_frescos_que_dicen_si_una_ciudad_actualiza_su_precio_y_cambian_la_huella(monkeypatch):
+    """Sin la yuca y el choclo de Pucallpa, que no están en su canasta, la ciudad parece menos quieta de lo que es y Ucayali sale con pronóstico."""
+    guarda = {(a, donde) for donde in ("25", "0604", "08") for a in ("yuca", "choclo", "papa", "quinua") if r.SIEA["siea-precio-ciudad"](r.Clave(f"precio-consumidor.{a}", donde, "2026-12-28"))}
+    assert guarda == {(a, donde) for donde in ("25", "0604") for a in ("yuca", "choclo", "papa")}, "de Cusco nada: no hay sus kilos"
+    antes = r.que_guarda()
+    monkeypatch.setattr(r.pronostico_canasta, "FRESCOS", ("papa",))
+    assert r.que_guarda() != antes
+
+
 def test_si_se_pierde_un_archivo_de_la_historia_se_lee_todo_otra_vez_aunque_la_fuente_diga_lo_mismo(mundo):
     mundo.corre()
     antes = mundo.archivos()

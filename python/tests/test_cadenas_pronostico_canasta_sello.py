@@ -20,6 +20,7 @@ from enso.cadenas.pronostico_panel import DatosNoSirven  # noqa: E402
 UN_DIA, INICIO, LUNES = timedelta(days=1), date(2023, 1, 2), date(2027, 1, 4)
 AHORA = datetime(2027, 1, 4, 15, tzinfo=timezone.utc)
 DEPARTAMENTOS, ALIMENTOS = ("03", "04", "15", "20"), ("papa", "arroz")
+DE_TESTIGO = ("cebolla", "tomate")  # no entran en la cuenta: con la papa dicen si el precio de esa ciudad se actualiza
 FIRMADA = {"modelo": "ultimo+propio", "firma": "Validación", "vence": "2027-02-01", "origenes": 150, "rangos": {"cada": dict.fromkeys(DEPARTAMENTOS, 79.5) | {"04": 82.0}},
            "anchoMayor": 100, "ventaja": {"contra": "ultimo+propio", "valor": 9.9, "desde": 5.8, "hasta": 13.5}}
 
@@ -27,7 +28,7 @@ FIRMADA = {"modelo": "ultimo+propio", "firma": "Validación", "vence": "2027-02-
 def _precios(calla=None):
     """El puesto, lunes y viernes, hasta el 1 de enero. ``calla``: departamento → su último día."""
     for d in DEPARTAMENTOS:
-        for a in ALIMENTOS:
+        for a in (*ALIMENTOS, *DE_TESTIGO):
             fase = sum(map(ord, d + a))
             for n in range((LUNES - INICIO).days):
                 dia = INICIO + n * UN_DIA
@@ -105,6 +106,26 @@ def test_el_departamento_atrasado_calla_con_su_motivo_y_los_demas_no(carpeta):
     piura = _pantalla(s)["20"]
     assert s["calla"] == {"20": "su último precio es del 2026-12-18"} and (piura["cambio"], piura["publicable"], piura["motivo"]) == (None, False, s["calla"]["20"])
     assert {d for d, x in _pantalla(s).items() if x["publicable"]} == {"03", "04", "15"}
+
+
+def _repiten(desde):
+    """Los mismos precios, pero cada departamento de ``desde`` repite el de ese día hasta hoy."""
+    ultimo = {}
+    for s, d, dia, v, sale in _precios():
+        if dia <= desde.get(d, LUNES):
+            ultimo[s, d] = v
+        yield s, d, dia, ultimo[s, d], sale
+
+
+def test_donde_el_precio_oficial_no_se_actualiza_no_hay_pronostico_ni_lo_que_ya_subio(carpeta):
+    """El 04 repite el precio de hace 40 semanas: 39 de las 51 parejas del año son iguales. El 20, el de hace 20: se queda. A los demás no les cambia nada."""
+    quietos = {"04": LUNES - timedelta(weeks=40), "20": LUNES - timedelta(weeks=20)}
+    _guarda(carpeta, _repiten(quietos))
+    s = _sella(carpeta)
+    d = _pantalla(s)["04"]
+    assert {*s["calla"]} == {"04"} and {r["departamento"] for r in s["respuestas"]} == {"03", "15", "20"}
+    assert d["motivo"] == "su precio se repite de una semana a la otra: 76 de cada 100 veces en Arequipa" and not d["publicable"]
+    assert d["cambio"] is None and "yaCambio" not in d
 
 
 def _cambio(p10, p90, p95=None):

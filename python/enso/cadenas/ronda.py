@@ -51,7 +51,7 @@ def _de_los_cinco(k: Clave) -> bool:
 
 
 def _del_puesto(k: Clave) -> bool:
-    """De Lima, todos. De los demás departamentos, solo lo básico: con eso se dice cuánto costará. Guardarlo todo multiplicaría la rama por ocho."""
+    """De Lima, todos. De los demás departamentos, solo lo básico y los frescos: con eso se dice cuánto costará, y si su precio se actualiza. Guardarlo todo multiplicaría la rama por ocho."""
     return k.lugar == "15" or pronostico_canasta.del_puesto(k.serie, k.lugar)
 
 
@@ -64,7 +64,7 @@ SIEA_ID = "siea"
 
 def que_guarda() -> str:
     """La huella de qué alimentos y de qué lugares se guardan del SIEA."""
-    de = [sorted(documento.ALIMENTOS), sorted((lugar, sorted(kilos)) for lugar, kilos in pronostico_canasta.pesos().items())]
+    de = [sorted(documento.ALIMENTOS), sorted((lugar, sorted(kilos)) for lugar, kilos in pronostico_canasta.pesos().items()), sorted(pronostico_canasta.FRESCOS)]
     return hashlib.sha256(json.dumps(de, ensure_ascii=False).encode()).hexdigest()[:8]
 
 
