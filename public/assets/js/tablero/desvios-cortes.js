@@ -52,10 +52,9 @@ export function cortesDe(ruta, trazos, cerradas) {
   });
 }
 
-/** Por qué no se sabe si la propia ruta alterna está cerrada, o vacío si se comparó. Callarlo la haría parecer libre. */
+const OTRO_CIERRE = 'Puede haber otro cierre en esta ruta: pregunte antes de ir.';
+/** El aviso de una ruta alterna que no se comparó con los cierres (sin su recorrido o sin el reporte del MTC), o vacío si se comparó. Callarlo la haría parecer libre. */
 export function sinComparar(ruta, trazos, hayReporte) {
   if (ruta.tipo !== 'alterna' || ruta.delDia) return ''; // las del MTC ya lo dicen en su nota
-  if (!trazos) return 'El recorrido de esta ruta no ha cargado.';
-  if (!trazos.carretera?.[ruta.id]?.pasa) return 'No tenemos el recorrido exacto de esta ruta, así que no se comparó con las vías cerradas.';
-  return hayReporte ? '' : 'El reporte de vías del MTC no llegó: esta ruta solo se comparó con los cierres de nuestra lista.';
+  return hayReporte && trazos?.carretera?.[ruta.id]?.pasa ? '' : OTRO_CIERRE;
 }

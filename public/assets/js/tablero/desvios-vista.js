@@ -28,7 +28,7 @@ const renglonDepto = (d) => html`<li><button type="button" data-depto="${d.codig
 function sinRutas({ doc, falla, donde, buscado, falta }, ahora) {
   if (!doc) return falla ? 'La lista de rutas no cargó; se vuelve a pedir cada minuto.' : 'Cargando las rutas…';
   if (!donde) return 'Ninguna ruta de los tipos elegidos.';
-  return buscado ? `No se encontró ninguna de los tipos elegidos. Última búsqueda: ${fechaConAno(buscado, ahora)}. ${falta}`.trim() : 'Sin datos de desvíos en este departamento.';
+  return buscado ? `Ninguna ruta de los tipos elegidos al ${fechaConAno(buscado, ahora)}. Puede haber otras: pregunte antes de viajar. ${falta}`.trim() : 'Sin datos de desvíos en este departamento.';
 }
 
 /** Lima y el Callao tienen además un plano con todos sus desvíos. Se abre también desde el mapa del país. */
@@ -45,7 +45,7 @@ function noSeLee({ doc, donde }) {
 function deCuando({ doc, falla }, ahora) {
   if (!doc) return '';
   const copia = falla ? ` No se pudo volver a leer: es la copia de ${cuando(new Date(doc.leida).toISOString(), ahora)}.` : '', dia = fechaConAno(doc.revisado, ahora);
-  if (sinRevisar(doc, ahora)) return html`<p class="tb-falta tb-de-la-lista" role="status">Nadie revisa esta lista desde el ${dia}. Pregunte antes de salir.${copia}</p>`;
+  if (sinRevisar(doc, ahora)) return html`<p class="tb-falta tb-de-la-lista" role="status" data-desde="1">Esta lista es del ${dia} y puede haber cambiado. Pregunte antes de salir.${copia}</p>`;
   return html`<p class="tb-nota tb-de-la-lista" data-desde="1">${doc.demo ? 'Rutas inventadas, de ejemplo. ' : ''}Lista revisada el ${dia}.${copia}</p>`;
 }
 
@@ -86,7 +86,7 @@ export function dibujaDesvios({ puntos, donde, ancho, lineas = [], cruces = [] }
 // --- Las ventanas -------------------------------------------------------------------------------------------------------
 
 /** Una flecha es un orden de paso; las horas de pase o unos puentes sueltos (``lista``) no lo tienen. */
-const por = (s) => html`${s.por.join(s.lista ? ', ' : ' → ')}${s.parcial ? html` <span class="tb-falta">y otras que la fuente no nombra</span>` : ''}`;
+const por = (s) => html`${s.por.join(s.lista ? ', ' : ' → ')}${s.parcial ? html` <span class="tb-falta">y otras</span>` : ''}`;
 const sentidos = (r) => html`<ul class="tb-sentidos">${r.sentidos.map((s) => html`<li><strong>${s.hacia}:</strong> ${por(s)}</li>`)}</ul>`;
 const notas = (ids, fuentes) => ids.map((id) => fuentes[id]).map((f, i) => html`${i ? ' · ' : ''}${enlace(f.url, `${f.medio}, ${f.fecha.split('-').reverse().join('/')}`)}`);
 const leidoEn = (r, fuentes) => (r.delDia ? enlace(r.enlace, 'Reporte del MTC') || 'Reporte del MTC' : notas(r.fuentes, fuentes));
@@ -94,14 +94,14 @@ const oficial = (doc) => (doc?.mapaOficial ? html` ${enlace(doc.mapaOficial, 'Ma
 /** Donde entra el plano, o que no lo hay (planos.js). */
 const suPlano = (r, doc) => html`<div class="tb-plano" data-plano="${r.id}"></div>${doc?.mapaOficial ? html`<p class="tb-nota" data-desde="1">${oficial(doc)}</p>` : ''}`;
 
-const unCorte = (ahora) => (c) => html`<li>${c.lugar}${c.via ? `, ${c.via}` : ''}. ${comoEsta(c, ahora).palabra}. ${c.dice}${c.segura ? '' : ' La fuente no dice si es la misma vía.'}</li>`;
+const unCorte = (ahora) => (c) => html`<li>${c.lugar}${c.via ? `, ${c.via}` : ''}. ${comoEsta(c, ahora).palabra}. ${c.dice}${c.segura ? '' : ' Puede ser en otra vía.'}</li>`;
 /** Lo que se cierra en la propia ruta alterna. */
 export const susCortes = (r, ahora) => html`${r.cortes?.length ? html`<div class="tb-ruta-ojo tb-cortes"><strong>${cortada(r) ? 'Esta ruta también tiene un cierre:' : 'Hay un cierre en un distrito por donde pasa esta ruta:'}</strong><ul>${r.cortes.map(unCorte(ahora))}</ul></div>` : ''}${r.sinComparar ? html`<p class="tb-falta">${r.sinComparar}</p>` : ''}`;
 
 /** Una ruta con todo lo que se sabe de ella, y lo que no. */
 export function detalleRuta(r, doc, ahora) {
-  const datos = [['Qué se cierra', r.lugar], ['Cuándo se usa', r.porque], [r.tipo === 'contingencia' ? 'Qué cambia' : 'Por dónde ir', sentidos(r)], ['Para quién', r.vehiculos || 'La fuente no dice qué vehículos'],
-    ['Quién la indica', quien(r)], [r.delDia ? 'Reporte' : 'Publicada', r.fecha ? fechaConAno(r.fecha, ahora) : 'La fuente no dice el día'], ...(r.confirmada ? [['Vista por última vez', fechaConAno(r.confirmada, ahora)]] : []), ['Leído en', leidoEn(r, doc?.fuentes || {})]];
+  const datos = [['Qué se cierra', r.lugar], ['Cuándo se usa', r.porque], [r.tipo === 'contingencia' ? 'Qué cambia' : 'Por dónde ir', sentidos(r)], ['Para quién', r.vehiculos || 'Pregunte si su vehículo puede pasar'],
+    ['Quién la indica', quien(r)], [r.delDia ? 'Reporte' : 'Publicada', r.fecha ? fechaConAno(r.fecha, ahora) : 'Sin fecha'], ...(r.confirmada ? [['Vista por última vez', fechaConAno(r.confirmada, ahora)]] : []), ['Leído en', leidoEn(r, doc?.fuentes || {})]];
   return html`<p>${chip('conteo', NOMBRE[r.tipo])} ${estado(r, ahora)}</p>${ojo(r)}<div data-cortes="${r.id}">${susCortes(r, ahora)}</div>${suPlano(r, doc)}<dl class="tb-ruta">${datos.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>
     ${r.nota ? html`<p>${r.nota}</p>` : ''}
     <button type="button" class="tb-link" data-rutas="${r.codigo.slice(0, 2)}">Ver las rutas de ${DEP_NAMES[r.codigo.slice(0, 2)]}</button>`;
