@@ -246,7 +246,7 @@ const hojaIndicadores = (e) => (pantallaActual() === 4 ? hoja(4, pantalla4(indic
 /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
 function dibujaIngreso(e) {
   pantallas.borra();
-  atencion.borra();
+  if (vista) atencion.borra(); // sin nada dibujado no hay qué borrar, y se llevaría lo que una página pública ya anunció
   propia.cierra(); // sus listas también son datos
   vista = null;
   if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;

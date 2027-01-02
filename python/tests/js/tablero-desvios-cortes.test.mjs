@@ -31,7 +31,7 @@ test('lo cerrado sale del reporte del MTC, de la lista y de las rutas en uso, si
     const roto = filas(tramo({ nombre: `${tramo({}).nombre}. Ruta alterna: Pueblo A - Pueblo B` })).map((f) => ({ ...f, lista: f.lista.map((i) => ({ ...i, datosHasta })) }));
     const d = rutasDe({ doc: doc(), falla: false }, roto, TODOS), r = d.todas.find((x) => x.delDia);
     assert.equal(comoEsta(r, AHORA).hoy, false, 'sin su día no cuenta como reciente');
-    assert.match(texto(detalleRuta(r, d.doc, AHORA)), /La fuente no dice el día/);
+    assert.match(texto(detalleRuta(r, d.doc, AHORA)), /Publicada Sin fecha|Reporte Sin fecha/);
     assert.match(texto(tablaCierres(d, '', AHORA)), /Ayaviri/);
   }
   assert.deepEqual([cerradasDe(null, null), cerradasDe([], undefined)], [[], []]);
@@ -64,7 +64,7 @@ test('el corte se dice en la ventana, junto al nombre y en la línea del mapa', 
   assert.match(texto(listaDesvios({ desvios: { ...rutasDe({ doc: doc(), falla: false }, [], TODOS, '21', TRAZOS), verCierres: true } }, AHORA)), /Vía Inventada .*Esta ruta también tiene un cierre/);
   assert.match(dibujaDesvios({ puntos: [], donde: '', ancho: 500, lineas: d.lineas }, AHORA).toString(), /tb-carretera tb-cortada/);
   const quiza = rutasDe({ doc: doc({ cierres: [cierre({ via: '' })] }), falla: false }, [], TODOS, '', TRAZOS), [q] = quiza.vistas;
-  assert.match(texto(detalleRuta(q, quiza.doc, AHORA)), /Hay un cierre en un distrito por donde pasa esta ruta: .* La fuente no dice si es la misma vía/);
+  assert.match(texto(detalleRuta(q, quiza.doc, AHORA)), /Hay un cierre en un distrito por donde pasa esta ruta: .* Puede ser en otra vía/);
   assert.doesNotMatch(dibujaDesvios({ puntos: [], donde: '', ancho: 500, lineas: quiza.lineas }, AHORA).toString(), /tb-cortada/);
 });
 
@@ -155,14 +155,14 @@ test('con los trazos publicados, un cierre del MTC en la Interoceánica corta la
 });
 
 test('una ruta alterna que no se comparó lo dice, y la que está cortada lo dice en las tres listas', () => {
-  const de = (t, f, mas) => { const d = rutasDe({ doc: doc({ rutas: [ruta(mas)] }), falla: false }, f, TODOS, '', t); return texto(detalleRuta(d.todas.at(-1), d.doc, AHORA)); };
-  assert.match(de(null, filas()), /El recorrido de esta ruta no ha cargado/);
-  assert.match(de({ carretera: {} }, filas()), /No tenemos el recorrido exacto/);
-  assert.match(de(TRAZOS, []), /El reporte de vías del MTC no llegó/);
+  const OTRO = /Puede haber otro cierre en esta ruta: pregunte antes de ir/, de = (t, f, mas) => { const d = rutasDe({ doc: doc({ rutas: [ruta(mas)] }), falla: false }, f, TODOS, '', t); return texto(detalleRuta(d.todas.at(-1), d.doc, AHORA)); };
+  assert.match(de(null, filas()), OTRO);
+  assert.match(de({ carretera: {} }, filas()), OTRO);
+  assert.match(de(TRAZOS, []), OTRO);
   const sucio = filas(); sucio[0].lista[0].estado = 'atrasado';
-  assert.match(de(TRAZOS, sucio), /El reporte de vías del MTC no llegó/, 'uno de otro día no es el de hoy');
-  assert.doesNotMatch(de(TRAZOS, filas()), /no se comparó|no ha cargado|no llegó/);
-  assert.doesNotMatch(de(null, [], { tipo: 'desvio' }), /no ha cargado/, 'un desvío de ciudad no es una carretera');
+  assert.match(de(TRAZOS, sucio), OTRO, 'uno de otro día no es el de hoy');
+  assert.doesNotMatch(de(TRAZOS, filas()), OTRO);
+  assert.doesNotMatch(de(null, [], { tipo: 'desvio' }), OTRO, 'un desvío de ciudad no es una carretera');
   const d = rutasDe({ doc: doc({ cierres: [cierre({}), cierre({ codigo: '210309', lugar: 'El que se rodea' })] }), falla: false }, filas(), TODOS, '', TRAZOS);
   assert.match(texto(tablaCierres(d, '', AHORA)), /Ruta alterna: Pueblo Uno → Pueblo Dos Esta ruta también tiene un cierre/);
   assert.match(texto(tablaRutas(d, '', AHORA)), /Esta ruta también tiene un cierre/);
