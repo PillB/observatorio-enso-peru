@@ -1,0 +1,16 @@
+{
+ "ultimos": [
+  {
+   "caja": "pobreza",
+   "valor": 37.9,
+   "unAnoAntes": 37.6,
+   "unidad": "% de la gente",
+   "mes": "2026-09",
+   "que": "Gente que vive donde la comida no da las calorías que necesita",
+   "dice": "De julio a setiembre de 2026, 38 de cada 100 personas vivían en casas donde la comida no da las calorías que necesitan. Un año antes, casi las mismas. En Lima, la comida subía 4 % al año en setiembre y 13 % en diciembre. Lo de octubre a diciembre sale en marzo.",
+   "quien": "INEI",
+   "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8974920-condiciones-de-vida-en-el-peru-iii-trimestre-2026",
+   "vence": "2027-03-31"
+  }
+ ]
+}

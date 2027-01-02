@@ -1,0 +1,265 @@
+{
+ "adaptacion": [
+  {
+   "id": "nino-2027",
+   "firma": "Validación, 1 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
+   "hecho": "2027-01-01",
+   "hechos": [
+    {
+     "id": "todo-el-pais",
+     "grupo": "haciendo",
+     "hace": "agricultores",
+     "clase": "encuesta",
+     "dice": "En mayo de 2026 pensaban sembrar 1,5 % más que lo usual en todo el país. De agosto a octubre, cuando se siembra cerca de la tercera parte, la cifra oficial salió 11 % menor que lo usual.",
+     "cifras": [
+      {
+       "valor": 1.5,
+       "unidad": "% contra el promedio de las últimas cinco campañas"
+      },
+      {
+       "valor": -11,
+       "unidad": "% contra la primera cifra de las últimas cinco campañas, en promedio"
+      }
+     ],
+     "caja": "comida",
+     "vence": {
+      "fecha": "2027-02-28",
+      "que": "Sale lo sembrado hasta noviembre o diciembre, y la frase cambia"
+     },
+     "fuentes": [
+      {
+       "quien": "MIDAGRI, Evaluación del balance de siembras 2025/2026, cuadro 2 (encuesta de mayo de 2026)",
+       "fecha": "2026-09",
+       "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7732146-evaluacion-de-siembras-2026",
+       "cita": "TOTAL (23 cultivos) 2 041 129 2 010 177 1,5"
+      },
+      {
+       "quien": "MIDAGRI, «El agro en cifras», octubre de 2026, cuadro C.11",
+       "fecha": "2026-12-31",
+       "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+       "cita": "Nacional, agosto-octubre, 2026/27p: 628 879 hectáreas"
+      },
+      {
+       "quien": "MIDAGRI, «El agro en cifras», octubre de 2021 a 2025, cuadro C.11: la primera cifra de cada año",
+       "fecha": "2026-02",
+       "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/6573082-boletin-estadistico-mensual-el-agro-en-cifras-2025",
+       "cita": "Nacional, agosto-octubre: 762 714 (2021), 677 339 (2022), 693 220 (2023), 694 364 (2024) y 702 557 (2025) hectáreas"
+      }
+     ]
+    },
+    {
+     "id": "papa-pensada",
+     "grupo": "haciendo",
+     "hace": "agricultores",
+     "clase": "encuesta",
+     "dice": "En mayo de 2026 pensaban sembrar 3,7 % más papa que lo usual. De agosto a octubre, cuando se siembra la mitad, la cifra oficial salió 8 % menor que lo usual.",
+     "cifras": [
+      {
+       "valor": 3.7,
+       "unidad": "% contra el promedio de las últimas cinco campañas"
+      },
+      {
+       "valor": -8,
+       "unidad": "% contra la primera cifra de las últimas cinco campañas, en promedio"
+      }
+     ],
+     "caja": "comida",
+     "vence": {
+      "fecha": "2027-02-28",
+      "que": "Sale lo sembrado hasta noviembre o diciembre, y la frase cambia"
+     },
+     "fuentes": [
+      {
+       "quien": "MIDAGRI, Evaluación del balance de siembras 2025/2026, cuadro 2 (encuesta de mayo de 2026)",
+       "fecha": "2026-09",
+       "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7732146-evaluacion-de-siembras-2026",
+       "cita": "Papa 354 550 341 766 3,7"
+      },
+      {
+       "quien": "MIDAGRI, «El agro en cifras», octubre de 2026, cuadro C.11",
+       "fecha": "2026-12-31",
+       "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+       "cita": "Papa, agosto-octubre, 2026/27p: 149 212 hectáreas"
+      },
+      {
+       "quien": "MIDAGRI, «El agro en cifras», octubre de 2021 a 2025, cuadro C.11: la primera cifra de cada año",
+       "fecha": "2026-02",
+       "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/6573082-boletin-estadistico-mensual-el-agro-en-cifras-2025",
+       "cita": "Papa, agosto-octubre: 171 942 (2021), 152 775 (2022), 163 438 (2023), 161 085 (2024) y 163 949 (2025) hectáreas"
+      }
+     ]
+    },
+    {
+     "id": "cosechar-antes",
+     "grupo": "haciendo",
+     "hace": "agricultores",
+     "clase": "lo dice",
+     "dice": "Según los exportadores, muchos productores adelantaron la cosecha para perder menos por el clima. Eso dejaría menos para la próxima campaña.",
+     "cifras": [],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "ADEX, en PortalFrutícola",
+       "fecha": "2026-12-15",
+       "url": "https://www.portalfruticola.com/noticias/2026/12/15/agroexportacion-peru/",
+       "cita": "numerosos productores adelantaron sus cosechas para mitigar los daños climáticos actuales, una estrategia que terminará reduciendo la oferta agrícola disponible para la próxima temporada"
+      },
+      {
+       "quien": "ADEX, en Forbes Perú",
+       "fecha": "2026-12-13",
+       "url": "https://forbes.pe/economia-y-finanzas/2026-12-13/exportaciones-ya-se-han-desacelerado-por-el-nino-advierte-adex/",
+       "cita": "lo cual podría reducir el abastecimiento agrícola del próximo año"
+      }
+     ]
+    },
+    {
+     "id": "arandano-sin-frio",
+     "grupo": "haciendo",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según una revista del sector, el calor de 2023 y 2024 apuró el cambio de arándanos viejos por otros que necesitan menos frío, en La Libertad, Lambayeque e Ica.",
+     "cifras": [],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "Blueberries Consulting",
+       "fecha": "2026-06-18",
+       "url": "https://www.blueberriesconsulting.com/en/el-nino-2026-la-prueba-de-madurez-del-arandano-peruano/",
+       "cita": "This episode accelerated a varietal conversion process"
+      },
+      {
+       "quien": "Blueberries Consulting",
+       "fecha": "2026-06-18",
+       "url": "https://www.blueberriesconsulting.com/en/el-nino-2026-la-prueba-de-madurez-del-arandano-peruano/",
+       "cita": "many older plantations have been replaced with varieties that require less chilling"
+      }
+     ]
+    },
+    {
+     "id": "mas-al-sur",
+     "grupo": "haciendo",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según el gremio agroexportador, las empresas estudian sembrar más al sur, en Ica y Arequipa. Lo de Piura no se iría del todo.",
+     "cifras": [],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "AGAP, en Gestión",
+       "fecha": "2026-12-29",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "las empresas analizan concentrar o expandir sus cultivos en valles del sur, como Ica (Pisco y Nazca) y Arequipa"
+      },
+      {
+       "quien": "AGAP, en Gestión",
+       "fecha": "2026-12-29",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "la producción de Piura, por ejemplo, no se trasladará del todo a otras regiones"
+      }
+     ]
+    },
+    {
+     "id": "cambiar-arandano",
+     "grupo": "cuesta",
+     "hace": "empresas",
+     "clase": "lo dice",
+     "dice": "Según el gremio agroexportador, cambiar una hectárea de arándano puede costar más de 100 000 dólares, y tarda entre uno y dos años en dar una buena cosecha.",
+     "cifras": [
+      {
+       "valor": 100000,
+       "unidad": "dólares por hectárea",
+       "masDe": true
+      }
+     ],
+     "caja": "agroexport",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "AGAP, en Gestión",
+       "fecha": "2026-12-29",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "suplirlo puede costar más de US$ 100,000 por hectárea, además de requerir entre uno y dos años para lograr una cosecha significativa"
+      }
+     ]
+    },
+    {
+     "id": "sin-titulo",
+     "grupo": "cuesta",
+     "hace": "agricultores",
+     "clase": "lo dice",
+     "dice": "Según el gremio agroexportador y la Universidad Agraria, los agricultores pequeños suelen no tener título de su tierra ni crédito, y cambiar les cuesta más.",
+     "cifras": [],
+     "caja": "comida",
+     "vence": {
+      "fecha": "2027-03-31",
+      "que": "Termina el verano: lo que se sembró y se cosechó ya se habrá contado"
+     },
+     "fuentes": [
+      {
+       "quien": "AGAP y UNALM, en Gestión",
+       "fecha": "2026-12-29",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "los pequeños agricultores suelen carecer de títulos de propiedad y de acceso al sistema financiero"
+      },
+      {
+       "quien": "UNALM, en Gestión",
+       "fecha": "2026-12-29",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-abre-la-puerta-a-nuevo-agro-pero-no-con-cultivos-distintos-la-apuesta-noticia/",
+       "cita": "es muy complicado que el pequeño pueda abrirse paso porque carece de los recursos, su producción es muy limitada, entonces le cuesta más"
+      }
+     ]
+    },
+    {
+     "id": "despues-de-1998",
+     "grupo": "otras-veces",
+     "hace": "agricultores",
+     "clase": "lo dice",
+     "dice": "Según la CAF, en 1998 el Estado se propuso sembrar 249 952 hectáreas de abril a julio, para reponer lo perdido y aprovechar el agua que dejaron las lluvias.",
+     "cifras": [
+      {
+       "valor": 249952,
+       "unidad": "hectáreas que se propuso sembrar"
+      }
+     ],
+     "caja": "comida",
+     "cuando": "1998",
+     "fuentes": [
+      {
+       "quien": "CAF, «Las lecciones de El Niño: Perú»",
+       "fecha": "2000",
+       "url": "https://dipecholac.net/docs/files/996-publicacion-caf-peru-nino-97-98.pdf",
+       "cita": "consideró impulsar la realización de una campaña complementaria de 249.952 ha orientada a favorecer la siembra de cultivos alimenticios"
+      },
+      {
+       "quien": "CAF, «Las lecciones de El Niño: Perú»",
+       "fecha": "2000",
+       "url": "https://dipecholac.net/docs/files/996-publicacion-caf-peru-nino-97-98.pdf",
+       "cita": "La Campaña complementaria, entre abril y julio de 1998 se propuso: ---Restituir las áreas sembradas que se perdieron"
+      },
+      {
+       "quien": "CAF, «Las lecciones de El Niño: Perú»",
+       "fecha": "2000",
+       "url": "https://dipecholac.net/docs/files/996-publicacion-caf-peru-nino-97-98.pdf",
+       "cita": "la abundancia de agua tanto en los reservorios y lagunas, como en los ríos"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -71,11 +71,11 @@ test('la tarjeta de básico en riesgo sale solo si hay uno, y lo que una ciudad 
 
 test('la semana es siempre un porcentaje con un decimal, aunque unos departamentos suban y otros bajen', () => {
   const con = (cambio) => plano(vista(copia((d) => { d.alimentos = [{ n: 'Zanahoria', precio: 6, mes: 21, anual: 85, lima: null, produccion: null, semana: cambio === null ? null : { cambio, suben: 6, bajan: 5, de: 16 } }]; }))['ali-alimentos'].cuerpo);
-  assert.match(con(6.68), /Zanahoria ▲ \+6,7 % ▲ \+21 %/);
-  assert.match(con(1.99), /Zanahoria ▲ \+2,0 % ▲ \+21 %/);
-  assert.match(con(-0.22), /Zanahoria ▼ −0,2 %/);
-  assert.match(con(0.04), /Zanahoria 0,0 % ▲ \+21 %/);
-  assert.match(con(null), /Zanahoria sin dato/);
+  assert.match(con(6.68), /Zanahoria De dónde viene ▲ \+6,7 % ▲ \+21 %/);
+  assert.match(con(1.99), /Zanahoria De dónde viene ▲ \+2,0 % ▲ \+21 %/);
+  assert.match(con(-0.22), /Zanahoria De dónde viene ▼ −0,2 %/);
+  assert.match(con(0.04), /Zanahoria De dónde viene 0,0 % ▲ \+21 %/);
+  assert.match(con(null), /Zanahoria De dónde viene sin dato/);
 });
 
 const lineas = (doc, id) => Object.fromEntries(nota(doc, id).lineas.map(([que, dice]) => [que, plano(dice)]));

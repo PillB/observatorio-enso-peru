@@ -1,0 +1,77 @@
+{
+ "cosecha": {
+  "fuente": {
+   "institucion": "INEI, con cifras del Ministerio de Agricultura",
+   "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap02.htm"
+  },
+  "anos": {
+   "papa": [
+    {
+     "ano": "1998",
+     "pct": [
+      1,
+      8
+     ],
+     "ha": 8
+    },
+    {
+     "ano": "1983",
+     "pct": [
+      -23
+     ],
+     "ha": -22
+    }
+   ],
+   "cebolla": [
+    {
+     "ano": "1998",
+     "pct": [
+      10
+     ],
+     "ha": 3
+    },
+    {
+     "ano": "1983",
+     "pct": [
+      -11
+     ],
+     "ha": -10
+    }
+   ],
+   "tomate": [
+    {
+     "ano": "1998",
+     "pct": [
+      -21
+     ],
+     "ha": null
+    }
+   ],
+   "zanahoria": [
+    {
+     "ano": "1998",
+     "pct": [
+      -4
+     ],
+     "ha": null
+    }
+   ],
+   "limon": [
+    {
+     "ano": "1998",
+     "pct": [
+      -36
+     ],
+     "ha": 7
+    },
+    {
+     "ano": "1983",
+     "pct": [
+      -31
+     ],
+     "ha": -7
+    }
+   ]
+  }
+ }
+}

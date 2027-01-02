@@ -1,6 +1,9 @@
 // Qué cuenta como un cambio en el Tablero, qué se marca primero y qué dice el repaso. Lo que se mueve se prueba en un navegador (test_tablero_efectos.py).
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+
+import { deDocs } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const E = await import(new URL('efectos.js', JS));
@@ -136,3 +139,40 @@ test('el repaso dice lo que cada fuente cambió, lo que empeoró primero, y call
   assert.deepEqual(son.map((x) => x.id), ['sube', 'baja']);
   assert.match(son[0].texto, /^5\. .*3/);
 });
+
+/** El ejemplo del contrato con todo aviso en amarillo, salvo los de lluvia, que van en ``rango``. */
+function conLluvia(rango) {
+  const externo = JSON.parse(readFileSync(new URL('../../../docs/tablero/contrato/ejemplos/externo.json', import.meta.url), 'utf8'));
+  for (const i of externo.indicadores) if (i.nivel) i.nivel.rango = i.dimension === 'lluvia' ? rango : Math.min(i.nivel.rango ?? 0, 1);
+  return externo;
+}
+
+/** Los efectos con una página de mentira: solo importa qué queda escrito donde lee un lector de pantalla. */
+async function conVoz() {
+  const { efectos } = await import(new URL('efectos-vista.js', JS));
+  const nada = () => {}, voz = { textContent: '' };
+  const raiz = { before: nada, querySelectorAll: () => [], querySelector: () => null };
+  const atencion = efectos({ raiz, voz, puestos: () => ['rojo'], doc: { createElement: () => ({ setAttribute: nada }) }, ventana: {} });
+  const llega = (rango, hayInterno, t) => {
+    const v = deDocs({ externo: conLluvia(rango) }, t);
+    atencion.sigue({ ...v, periodo: 'hoy', t, hayInterno }, v.temas);
+  };
+  return { atencion, voz, llega };
+}
+const RETIRAN = { 'el primer dibujo, o lo interno que llega o se va': (a, llega) => llega(3, true, T + MIN), '«Visto»': (a) => a.visto(), 'cerrar la sesión': (a) => a.borra() };
+
+for (const [cual, retira] of Object.entries(RETIRAN)) {
+  test(`${cual} retira el cambio que se dijo aquí, y no el aviso que otra página puso en el mismo lugar`, async () => {
+    const { atencion, voz, llega } = await conVoz();
+    llega(1, false, T);
+    llega(3, false, T + 1e3);
+    assert.match(voz.textContent, /cambios?\. .*[Ll]luvia/);
+    retira(atencion, llega);
+    assert.equal(voz.textContent, '');
+    llega(1, false, T + 2 * MIN);
+    llega(3, false, T + 2 * MIN + 1e3);
+    voz.textContent = 'La última imagen es más vieja de lo normal.';
+    retira(atencion, llega);
+    assert.equal(voz.textContent, 'La última imagen es más vieja de lo normal.');
+  });
+}

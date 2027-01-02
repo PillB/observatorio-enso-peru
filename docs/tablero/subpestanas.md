@@ -87,6 +87,9 @@ Entre las que ya hay: [Tormentas](../tormentas.md), [Dengue por distrito](dengue
    { id: 'fen', nombre: 'Foto del 24 de diciembre', carga: () => import('./publico/fen.js'), estilo: 'fen.css' },
    ```
 
+   Con `desde: 'alimentos'` no sale en ningún menú: se abre desde esa otra subpestaña, y arriba lleva el menú de ella, con su entrada marcada para volver. Así va
+   «Ruta de los alimentos», que se abre desde cada alimento de «Alimentos» (lo decidió P el 1 de enero de 2027).
+
 3. **Su hoja de estilo, si la necesita:** `public/assets/css/tablero/<id>.css`, con cada regla bajo `[data-subpestana=<id>]`.
 
 Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.
@@ -168,6 +171,7 @@ una prueba falla si las listas difieren, si queda sin página, si no existe o si
 Con `antesDe: 2` en su línea de `subpestanas.js`, la subpestaña sale también en el menú de pantallas, a la izquierda de la que lleva ese
 número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usan
 [Alimentos y cosechas](alimentos.md) y [Combustibles](combustibles-visor.md), en ese orden. A 1366 px caben en una línea; otra pide cambiar ese menú.
+[Cómo se conecta](cadenas/contrato.md) no la usa: va solo entre los datos públicos hasta que quien dirige el proyecto decida si se mira todos los días.
 
 ## Lo que hace el anfitrión
 

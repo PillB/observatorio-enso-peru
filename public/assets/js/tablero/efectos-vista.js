@@ -81,7 +81,7 @@ function dibujaOndas(svg, codigos, fuerza) {
  */
 export function efectos({ raiz, voz, puestos, doc = document, ventana = globalThis }) {
   let fotos = new Map(), pendientes = new Map(), nuevas = [], actual = ''; // por periodo: cada uno tiene sus propias cifras
-  let mapaDe = null, ondas = new Map(), ondasNuevas = [], repasado = false, puesta = '', salta = false, eligio = false, alPrincipio = [], leidoA = null, marcha = [];
+  let mapaDe = null, ondas = new Map(), ondasNuevas = [], repasado = false, puesta = '', salta = false, eligio = false, alPrincipio = [], leidoA = null, marcha = [], dicho = '';
   const linea = doc.createElement('div');
   linea.className = 'tb-latido';
   linea.setAttribute('aria-hidden', 'true');
@@ -136,7 +136,12 @@ export function efectos({ raiz, voz, puestos, doc = document, ventana = globalTh
   function di(t) {
     if (!alguno() || !nuevas.length) return;
     const son = enOrdenDePeso(suyas().filter((x) => t - x.hora < 10e3)), [x] = son;
-    if (x) voz.textContent = `${son.length === 1 ? 'Un cambio' : `${son.length} cambios`}. ${x.nombre}: ${diceCambio(x)}.`;
+    if (x) dicho = voz.textContent = `${son.length === 1 ? 'Un cambio' : `${son.length} cambios`}. ${x.nombre}: ${diceCambio(x)}.`;
+  }
+  /** Retira solo lo que se dijo aquí: otras páginas del Tablero avisan en el mismo lugar, y borrar lo suyo callaría un aviso recién puesto. */
+  function calla() {
+    if (dicho && voz.textContent === dicho) voz.textContent = '';
+    dicho = '';
   }
 
   /** Los bordes que quedan. Van como clases y no como ``data-``: por su primer ``data-`` se reconoce a un elemento al redibujar. */
@@ -172,7 +177,7 @@ export function efectos({ raiz, voz, puestos, doc = document, ventana = globalTh
   function otroPublico(hay) {
     conInterno = hay;
     fotos = new Map(); pendientes = new Map(); mapaDe = null; ondas = new Map();
-    voz.textContent = '';
+    calla();
   }
 
   let barraDe = [], conInterno = null;
@@ -214,12 +219,12 @@ export function efectos({ raiz, voz, puestos, doc = document, ventana = globalTh
       return elementoDe(raiz, barraDe.find((x) => x.clave === puesta));
     },
     /** «Visto»: en todos los periodos, porque es el mismo hecho. */
-    visto() { pendientes = new Map(); ondas = new Map(); repasado = true; eligio = false; puesta = ''; voz.textContent = ''; },
+    visto() { pendientes = new Map(); ondas = new Map(); repasado = true; eligio = false; puesta = ''; calla(); },
     /** Sin sesión no queda nada de lo que se leía. */
     borra() {
       fotos = new Map(); pendientes = new Map(); ondas = new Map();
       nuevas = []; ondasNuevas = []; alPrincipio = []; barraDe = [];
-      mapaDe = null; leidoA = null; repasado = false; eligio = false; puesta = ''; voz.textContent = '';
+      mapaDe = null; leidoA = null; repasado = false; eligio = false; puesta = ''; calla();
     },
   };
 }

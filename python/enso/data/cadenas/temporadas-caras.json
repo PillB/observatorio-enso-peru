@@ -1,0 +1,37 @@
+{
+ "hecha": "2027-01-01",
+ "desde": "2017-01-01",
+ "hasta": "2026-06-30",
+ "todas": {
+  "casos": 50,
+  "usualOMenos": 26,
+  "alDoble": 7
+ },
+ "conNino": {
+  "casos": 23,
+  "usualOMenos": 11
+ },
+ "lentas": {
+  "casos": 20,
+  "hastaUnCuarto": 13,
+  "alDoble": 3,
+  "aLosTresMeses": 1.5
+ },
+ "banda": {
+  "13": [
+   0.83,
+   2.05
+  ],
+  "26": [
+   0.66,
+   2.03
+  ]
+ },
+ "frases": {
+  "todas": "Otras 50 veces que una verdura costó el doble de lo usual durante un mes, seis meses después la mitad ya costaba lo de siempre o menos, y 7 seguían al doble.",
+  "lentas": "De las 20 que tardan casi cuatro meses o más en crecer, 13 costaban como mucho un cuarto más que lo usual, y 3 seguían al doble. A los tres meses, la mitad costaba 1,5 veces lo usual o más.",
+  "ultimas": "Las dos últimas, de abril y mayo de 2026, costaban más a los seis meses que al empezar: apio y caigua.",
+  "nino": "En 23 de las 50 había El Niño a los seis meses, y 11 ya costaban lo de siempre o menos. En casi todas era más débil que el de ahora."
+ },
+ "firma": "Validación, 1 de enero de 2027: contado otra vez con otro programa; las de julio de 2025 a junio de 2026, abiertas una vez con la frase ya escrita; las que tenían El Niño a los seis meses, con el índice costero del IGP"
+}

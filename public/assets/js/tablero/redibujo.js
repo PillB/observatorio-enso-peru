@@ -5,9 +5,11 @@
 const clave = (n) => [...(n.attributes || [])].find((a) => a.name === 'id' || a.name === 'href' || a.name.startsWith('data-'));
 const nombre = (n) => { const a = clave(n); return `${n.nodeName} ${a ? `${a.name}=${a.value}` : ''}`; };
 
+/** Una barra que la persona ya arrastró deja de hacerle caso a su atributo: sin esto, el botón de la semana siguiente cambiaba la página y no la perilla. */
+const corre = (viejo, name, value) => { if (name === 'value' && viejo.type === 'range') viejo.value = value; };
 function atributos(viejo, nuevo) {
   for (const { name } of [...viejo.attributes]) if (name !== 'open' && !nuevo.hasAttribute(name)) viejo.removeAttribute(name); // ``open``: lo abrió la persona
-  for (const { name, value } of [...nuevo.attributes]) if (viejo.getAttribute(name) !== value) viejo.setAttribute(name, value);
+  for (const { name, value } of [...nuevo.attributes]) if (viejo.getAttribute(name) !== value) { viejo.setAttribute(name, value); corre(viejo, name, value); }
 }
 
 function iguala(viejo, nuevo) {

@@ -1,0 +1,15 @@
+{
+ "ultimos": [
+  {
+   "caja": "precios",
+   "valor": 13.2,
+   "unidad": "% en 12 meses, sin comer fuera",
+   "mes": "2026-12",
+   "que": "Comida comprada para la casa, en Lima",
+   "dice": "En diciembre de 2026, la comida que se compra para la casa costaba en Lima 13,2 % más que un año antes.",
+   "quien": "INEI",
+   "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/precios-al-consumidor-diciembre-2026.pdf",
+   "vence": "2027-02-28"
+  }
+ ]
+}

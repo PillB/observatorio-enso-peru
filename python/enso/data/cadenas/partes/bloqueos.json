@@ -1,0 +1,86 @@
+{
+ "bloqueos": [
+  {
+   "id": "protesta",
+   "firma": "Validación, 1 de enero de 2027",
+   "fuentes": [
+    {
+     "institucion": "MIDAGRI, tablero de abastecimiento y precios (SIEA)",
+     "url": "https://siea.midagri.gob.pe/"
+    },
+    {
+     "institucion": "MTC, Provías Nacional, registro de emergencias viales",
+     "url": "https://www.gob.pe/pvn"
+    },
+    {
+     "institucion": "INEI, Encuesta Nacional de Hogares (Enaho), 2022 y 2023",
+     "url": "https://proyectos.inei.gob.pe/microdatos/"
+    }
+   ],
+   "dias": {
+    "frase": "Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás.",
+    "evidencia": "no-se-ve",
+    "valor": 0.9,
+    "rango": [
+     -0.4,
+     2.1
+    ],
+    "episodios": 18,
+    "ciudades": 19,
+    "desde": "2019-01",
+    "hasta": "2025-12"
+   },
+   "semanas": {
+    "frase": "De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, el precio oficial de la comida fresca subió más de 30 % por encima de lo que subió en el norte y el centro en tres de diez ciudades: Puerto Maldonado, Puno y Abancay. En Cusco ese precio casi no se actualizó, pero lo que pagaron las familias sí subió más que en el norte y el centro. En las otras seis, el precio oficial quedó de −5 a +9 %. Juliaca dejó de informar.",
+    "evidencia": "cuenta",
+    "bloqueadas": 11,
+    "ciudades": [
+     {
+      "nombre": "Puerto Maldonado",
+      "valor": 37
+     },
+     {
+      "nombre": "Puno",
+      "valor": 35
+     },
+     {
+      "nombre": "Abancay",
+      "valor": 32
+     },
+     {
+      "nombre": "Pucallpa",
+      "valor": 9
+     },
+     {
+      "nombre": "Moquegua",
+      "valor": 6
+     },
+     {
+      "nombre": "Arequipa",
+      "valor": 4
+     },
+     {
+      "nombre": "Ica",
+      "valor": 0
+     },
+     {
+      "nombre": "Tacna",
+      "valor": -1
+     },
+     {
+      "nombre": "Andahuaylas",
+      "valor": -5
+     }
+    ],
+    "precioQuieto": [
+     "Cusco"
+    ],
+    "sinInformar": [
+     "Juliaca"
+    ],
+    "desde": "2022-10",
+    "hasta": "2023-01"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1261 @@
+{
+ "arrastre": [
+  {
+   "id": "nino-2027",
+   "firma": "Validación, 1 y 2 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
+   "hecho": "2027-01-01",
+   "quienes": "Lo que ya publicaron el Banco Central, el ENFEN, el SENAMHI y otros",
+   "columnas": [
+    "El Niño",
+    "Calor y lluvia",
+    "Lo primero que golpea",
+    "Lo que sigue",
+    "La gente y el país"
+   ],
+   "cajas": [
+    {
+     "id": "mar",
+     "columna": 0,
+     "nombre": "El Niño: el mar caliente",
+     "unidad": "meses con fuerza extraordinaria",
+     "dice": "Estaría 8 meses en lo más fuerte; el de 1997 y 1998 estuvo 6. En mayo, 33 posibilidades de 100 de que siga extraordinario. Terminaría entre julio y agosto.",
+     "diceAntes": "El Niño de 1997 y 1998 estuvo 6 meses en lo más fuerte.",
+     "esperado": {
+      "valor": 8,
+      "cuando": "2026 y 2027",
+      "quien": "Instituto Peruano de Economía (IPE), en RCR",
+      "fecha": "2026-12-17",
+      "url": "https://www.rcrperu.com/el-ipe-reduce-su-proyeccion-de-crecimiento-economico-a-3-para-2026-y-2027-ante-un-fenomeno-el-nino-de-mayor-duracion-y-magnitud/",
+      "cita": "el episodio actual duraría 18 meses, igual que el de 1997-1998, aunque con más meses en magnitud extraordinaria (8 frente a 6)",
+      "seguridad": "media",
+      "unidad": "meses con fuerza extraordinaria",
+      "vence": {
+       "fecha": "2027-01-15",
+       "que": "El ENFEN publica su próximo comunicado",
+       "exacta": true
+      }
+     },
+     "antes": {
+      "valor": 6,
+      "evento": "1997-98",
+      "cuando": "1997 y 1998",
+      "quien": "Instituto Peruano de Economía (IPE), en RCR",
+      "fecha": "2026-12-17",
+      "url": "https://www.rcrperu.com/el-ipe-reduce-su-proyeccion-de-crecimiento-economico-a-3-para-2026-y-2027-ante-un-fenomeno-el-nino-de-mayor-duracion-y-magnitud/",
+      "cita": "el episodio actual duraría 18 meses, igual que el de 1997-1998, aunque con más meses en magnitud extraordinaria (8 frente a 6)",
+      "seguridad": "media",
+      "unidad": "meses con fuerza extraordinaria"
+     },
+     "vuelve": [
+      {
+       "desde": "2027-07",
+       "dice": "entre julio y agosto de 2027",
+       "quien": "ENFEN, Comunicado Oficial 23-2026",
+       "fecha": "2026-12-30",
+       "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-23-2026/",
+       "cita": "se espera que partir de abril su magnitud varíe de extraordinaria a fuerte, finalizando el evento entre julio y agosto de 2027"
+      }
+     ],
+     "fuentes": [
+      {
+       "quien": "Instituto Peruano de Economía (IPE), en RCR",
+       "fecha": "2026-12-17",
+       "url": "https://www.rcrperu.com/el-ipe-reduce-su-proyeccion-de-crecimiento-economico-a-3-para-2026-y-2027-ante-un-fenomeno-el-nino-de-mayor-duracion-y-magnitud/"
+      },
+      {
+       "quien": "ENFEN, Informe Técnico año 12 N.º 23, tabla 7 (figura 2 del Comunicado 23)",
+       "fecha": "2026-12-30",
+       "url": "https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n23-al-29-de-diciembre-2026/?wpdmdl=2258"
+      }
+     ]
+    },
+    {
+     "id": "calor",
+     "columna": 1,
+     "nombre": "Calor en Lima",
+     "unidad": "°C, el día más caliente",
+     "dice": "El verano de Lima pasaría de 36 grados. En febrero de 1998 llegó a 35,2.",
+     "diceAntes": "En febrero de 1998 Lima llegó a 35,2 grados.",
+     "esperado": {
+      "valor": 36,
+      "masDe": true,
+      "cuando": "verano de 2027",
+      "quien": "SENAMHI, en Correo",
+      "fecha": "2026-12-15",
+      "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/",
+      "cita": "temperaturas superiores a los 36 °C, que superarían los 35,2 °C registrados en febrero de 1998",
+      "seguridad": "media",
+      "unidad": "°C, el día más caliente",
+      "vence": {
+       "fecha": "2027-01-15",
+       "que": "El ENFEN publica su próximo comunicado",
+       "exacta": true
+      }
+     },
+     "antes": {
+      "valor": 35.2,
+      "evento": "1997-98",
+      "cuando": "febrero de 1998",
+      "quien": "SENAMHI, en Correo",
+      "fecha": "2026-12-15",
+      "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/",
+      "cita": "los 35,2 °C registrados en febrero de 1998",
+      "seguridad": "alta",
+      "unidad": "°C, el día más caliente"
+     },
+     "fuentes": [
+      {
+       "quien": "SENAMHI, en Correo",
+       "fecha": "2026-12-15",
+       "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/"
+      }
+     ]
+    },
+    {
+     "id": "lluvia",
+     "columna": 1,
+     "nombre": "Lluvia en la costa norte",
+     "unidad": "mm en un solo día",
+     "dice": "Podría pasar el récord de 1998: 320 milímetros en un solo día.",
+     "diceAntes": "En 1998 cayeron en Tumbes más de 320 milímetros en un solo día.",
+     "esperado": {
+      "valor": 300,
+      "masDe": true,
+      "cuando": "verano de 2027",
+      "quien": "SENAMHI, en Correo",
+      "fecha": "2026-12-15",
+      "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/",
+      "cita": "podrían superar los 300 milímetros en un solo día e incluso romper los registros históricos",
+      "seguridad": "media",
+      "unidad": "mm en un solo día",
+      "vence": {
+       "fecha": "2027-01-15",
+       "que": "El ENFEN publica su próximo comunicado",
+       "exacta": true
+      }
+     },
+     "antes": {
+      "valor": 320,
+      "masDe": true,
+      "evento": "1997-98",
+      "cuando": "1998, en Tumbes",
+      "quien": "SENAMHI, en Correo",
+      "fecha": "2026-12-15",
+      "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/",
+      "cita": "cuando Tumbes reportó precipitaciones superiores a los 320 milímetros",
+      "seguridad": "media",
+      "unidad": "mm en un solo día"
+     },
+     "soloFrase": true,
+     "ultimo": {
+      "valor": 263,
+      "unidad": "mm en un solo día",
+      "mes": "2026-12",
+      "que": "en Morropón (Piura), del 27 al 28 de diciembre",
+      "quien": "SENAMHI, en Andina",
+      "fecha": "2026-12-28",
+      "url": "https://andina.pe/agencia/noticia-morropon-soporto-lluvia-extrema-sin-precedentes-registro-263-litros-metro-cuadrado-1105334.aspx",
+      "cita": "al registrar una precipitación de 263 litros por metro cuadrado",
+      "vence": "2027-03-31"
+     },
+     "fuentes": [
+      {
+       "quien": "SENAMHI, en Correo",
+       "fecha": "2026-12-15",
+       "url": "https://diariocorreo.pe/peru/el-nino-lluvias-en-la-costa-norte-podrian-superar-los-300-mm-y-romper-record-de-1998-noticia/"
+      },
+      {
+       "quien": "SENAMHI, en Andina",
+       "fecha": "2026-12-28",
+       "url": "https://andina.pe/agencia/noticia-morropon-soporto-lluvia-extrema-sin-precedentes-registro-263-litros-metro-cuadrado-1105334.aspx"
+      }
+     ]
+    },
+    {
+     "id": "pesca",
+     "columna": 2,
+     "nombre": "Pesca",
+     "unidad": "de cada 100 que producía el año antes de El Niño",
+     "dice": "La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso, aunque caiga mucho, le quita 0,1 puntos en 2026 y otro 0,1 en 2027. En 2026 habría producido 36 % menos que en 2025, según calculó el Banco Central en diciembre. En 2027 subiría 14,9 %, y aun así quedaría 26 % por debajo de 2025.",
+     "diceAntes": "En 1998 la pesca produjo 10 % menos que en 1996, el año antes de El Niño.",
+     "esperado": {
+      "valor": 74,
+      "cuando": "2027",
+      "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+      "fecha": "2026-12-18",
+      "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+      "cita": "pasó de -30,7% a -35,7% en las proyecciones de 2026, hechas en setiembre y diciembre. Para 2027, la proyección mejoró, de 10,6% a 14,9%",
+      "seguridad": "alta",
+      "unidad": "de cada 100 que producía el año antes de El Niño",
+      "otroAno": {
+       "valor": 64,
+       "cuando": "2026"
+      },
+      "vence": {
+       "fecha": "2027-03-31",
+       "que": "El BCRP publica su Reporte de Inflación de marzo",
+       "exacta": false
+      }
+     },
+     "antes": {
+      "valor": 90,
+      "evento": "1997-98",
+      "cuando": "1998",
+      "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
+      "fecha": "2027-01",
+      "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html",
+      "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Pesca: 1996, 1195.49619636334; 1998, 1077.90760263315",
+      "seguridad": "alta",
+      "unidad": "de cada 100 que producía el año antes de El Niño"
+     },
+     "otrosAntes": [
+      {
+       "valor": 79,
+       "evento": "1982-83",
+       "cuando": "1983",
+       "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
+       "fecha": "2027-01",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html",
+       "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Pesca: 1981, 472.394734965217; 1983, 371",
+       "seguridad": "alta",
+       "unidad": "de cada 100 que producía el año antes de El Niño"
+      },
+      {
+       "valor": 79,
+       "evento": "2023-24",
+       "cuando": "2023",
+       "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
+       "fecha": "2027-01",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html",
+       "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Pesca: 2022, 2408.94673537524; 2023, 1897.59809654635",
+       "seguridad": "alta",
+       "unidad": "de cada 100 que producía el año antes de El Niño"
+      }
+     ],
+     "vuelve": [
+      {
+       "desde": "2027-05",
+       "dice": "en mayo o junio de 2027, según las empresas",
+       "quien": "FAO, IFFO y Bloomberg, en Seoul Economic Daily",
+       "fecha": "2026-12-30",
+       "url": "https://en.sedaily.com/world/2026/12/30/anchovy-catch-plunges-80-percent-rattling-global-fish",
+       "cita": "Local industry officials expect full-scale fishing to resume only in May or June next year"
+      },
+      {
+       "desde": "2027-07",
+       "dice": "en la segunda mitad del año, según el IPE",
+       "quien": "Instituto Peruano de Economía (IPE), en Gestión",
+       "fecha": "2026-12-16",
+       "url": "https://gestion.pe/economia/el-nino-en-peru-seria-mas-fuerte-cuanto-tardarian-el-agro-y-la-pesca-en-recuperarse-noticia/",
+       "cita": "es muy probable que tampoco abra la primera temporada de 2027 en la zona norte-centro"
+      }
+     ],
+     "fuentes": [
+      {
+       "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+       "fecha": "2026-12-18",
+       "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/"
+      },
+      {
+       "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
+       "fecha": "2027-01",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html"
+      },
+      {
+       "quien": "INEI, «Producción Nacional», octubre de 2026",
+       "fecha": "2026-12",
+       "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf"
+      },
+      {
+       "quien": "Banco Central de Reserva (BCRP), serie PN01848AM",
+       "fecha": "2026-12",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01848AM/html",
+       "cita": "Producción pesquera (miles de toneladas) - Pesca Marítima - Consumo Industrial - Anchoveta: Nov.2025, 763.364178; Dic.2025, 702.4245835"
+      },
+      {
+       "quien": "Ministerio de la Producción (PRODUCE), en RPP",
+       "fecha": "2026-10-16",
+       "url": "https://rpp.pe/economia/economia/produce-descarta-segunda-temporada-de-anchoveta-sociedad-nacional-de-pesqueria-hace-un-llamado-urgente-al-gobierno-noticia-1713031",
+       "cita": "no autorizará una segunda temporada de pesca de anchoveta en la zona norte-centro del litoral peruano"
+      }
+     ],
+     "otrasVeces": {
+      "dice": "Desde 1990, las cinco veces que el mar siguió cálido dos medios años seguidos (de abril a setiembre o de octubre a marzo), en el segundo se pescó de 15 a 61 de cada 100 toneladas usuales de anchoveta. Es solo la anchoveta, y solo ese medio año.",
+      "unidad": "de cada 100 toneladas usuales",
+      "casos": [
+       {
+        "cuando": "abril a setiembre de 1992",
+        "valor": 61
+       },
+       {
+        "cuando": "octubre de 1997 a marzo de 1998",
+        "valor": 24
+       },
+       {
+        "cuando": "abril a setiembre de 1998",
+        "valor": 15
+       },
+       {
+        "cuando": "octubre de 2015 a marzo de 2016",
+        "valor": 45
+       },
+       {
+        "cuando": "octubre de 2023 a marzo de 2024",
+        "valor": 53
+       }
+      ],
+      "vence": {
+       "fecha": "2027-05-20",
+       "que": "El Banco Central publica marzo de 2027, y la temporada de octubre de 2026 a marzo de 2027 ya sería la sexta vez"
+      },
+      "fuentes": [
+       {
+        "quien": "INEI, Compendio 1997-98, cuadro 3.19",
+        "fecha": "1998",
+        "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0171/cap03/cap0319.htm",
+        "cita": "DESEMBARQUE MENSUAL DE LA ESPECIE ANCHOVETA PARA HARINA, 1990-98 ( t )"
+       },
+       {
+        "quien": "INEI, Compendio 1998-99, cuadro 3.19",
+        "fecha": "1999",
+        "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap03/cap0319.htm",
+        "cita": "Abril 458 565 312 442 1 068 020 1 491 149 997 727 1 003 982 1 664 206 133 541 1 136 300"
+       },
+       {
+        "quien": "Banco Central de Reserva (BCRP), serie PN01848AM",
+        "fecha": "2026-12",
+        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01848AM/html",
+        "cita": "Producción pesquera (miles de toneladas) - Pesca Marítima - Consumo Industrial - Anchoveta: Oct.2015, 0.50176; Nov.2015, 301.62419; Dic.2015, 514.41177; Ene.2016, 266.46617; Feb.2016, 0.20685; Mar.2016, 0"
+       },
+       {
+        "quien": "ENFEN e IGP, Índice Costero El Niño (ICEN)",
+        "fecha": "2026-10",
+        "url": "https://siofen.imarpe.gob.pe/nivel2/indice-costero-el-nino-icen",
+        "cita": "Índice Costero El Niño (ICEN; ENFEN, 2024). Versión oficial"
+       }
+      ]
+     },
+     "ultimoFirmado": {
+      "mes": "2026-10",
+      "dice": "De enero a octubre de 2026 la pesca produjo 29 % menos que en esos meses de 2025. En noviembre y diciembre de 2025 se pescaron 1,5 millones de toneladas de anchoveta; en 2026 esa temporada no se abrió."
+     }
+    },
+    {
+     "id": "agroexport",
+     "columna": 2,
+     "nombre": "Fruta y verdura para exportar",
+     "unidad": "% de toneladas contra lo esperado",
+     "dice": "En 2027 saldrían 13,5 % menos toneladas que en un año sin El Niño. Después del anterior, en 2024, salieron 12,1 % menos que la tendencia. El segundo año es el peor.",
+     "diceAntes": "Después del El Niño anterior, en 2024, salieron 12,1 % menos toneladas que lo esperado.",
+     "esperado": {
+      "valor": -13.5,
+      "cuando": "2027",
+      "quien": "Fresh Fruit y Preciso Consultoría, 20 productos",
+      "fecha": "2026-09-16",
+      "url": "https://freshfruit.pe/2026/09/16/el-nino-extraordinario-influye-pero-no-determina/",
+      "cita": "El volumen cae −13.5% en 2027 y el valor −8.9%",
+      "seguridad": "media",
+      "unidad": "% de toneladas contra lo esperado",
+      "vence": {
+       "fecha": "2027-03-31",
+       "que": "La fuente no anuncia cuándo lo actualiza: se retira al terminar el verano",
+       "exacta": false
+      }
+     },
+     "antes": {
+      "valor": -12.1,
+      "evento": "2023-24",
+      "cuando": "2024",
+      "quien": "Fresh Fruit Perú, 17 campañas",
+      "fecha": "2026-07-08",
+      "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/",
+      "cita": "Pero fue 2024 el año que registró el peor desvío de toda la serie, -12.1% bajo tendencia, pese a que el calentamiento ya se estaba disipando",
+      "seguridad": "alta",
+      "unidad": "% de toneladas contra lo esperado"
+     },
+     "otrosAntes": [
+      {
+       "valor": -6.7,
+       "evento": "2023-24",
+       "cuando": "2023",
+       "quien": "Fresh Fruit Perú, 17 campañas",
+       "fecha": "2026-07-08",
+       "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/",
+       "cita": "Pero fue 2024 el año que registró el peor desvío de toda la serie, -12.1% bajo tendencia, pese a que el calentamiento ya se estaba disipando",
+       "seguridad": "alta",
+       "unidad": "% de toneladas contra lo esperado"
+      }
+     ],
+     "vuelve": [
+      {
+       "desde": "2028-01",
+       "dice": "en 2028",
+       "quien": "Instituto Peruano de Economía (IPE), para El Comercio",
+       "fecha": "2026-11-15",
+       "url": "https://ipe.org.pe/siembra-de-principales-cultivos-cayo-22/",
+       "cita": "Si las altas temperaturas se prolongaran hasta mediados del próximo año también afectarían a las campañas de 2027 y retrasarían la recuperación del sector, cuyos volúmenes de producción recién se normalizarían en 2028"
+      }
+     ],
+     "porDuracion": {
+      "unidad": "% en dólares, contra 2026",
+      "dice": "En dólares se exportaría 8,2 % menos que en 2026. Si El Niño dura más, 17,2 % menos.",
+      "central": {
+       "valor": -8.2,
+       "cuando": "2027",
+       "quien": "Fresh Fruit, en Infobae Perú",
+       "fecha": "2026-12-10",
+       "url": "https://www.infobae.com/peru/2026/12/10/fenomeno-el-nino-golpea-al-agro-peruano-agroexportaciones-caerian-62-en-2026-y-hasta-172-en-2027/",
+       "cita": "las agroexportaciones alcanzarían los USD 12.301 millones durante 2027, una disminución de 8,2% respecto al resultado esperado para 2026",
+       "seguridad": "media"
+      },
+      "siDuraMas": {
+       "valor": -17.2,
+       "cuando": "2027",
+       "quien": "Fresh Fruit, en Infobae Perú",
+       "fecha": "2026-12-10",
+       "url": "https://www.infobae.com/peru/2026/12/10/fenomeno-el-nino-golpea-al-agro-peruano-agroexportaciones-caerian-62-en-2026-y-hasta-172-en-2027/",
+       "cita": "en un escenario climático adverso la caída llegaría a 17,2% en 2027",
+       "seguridad": "media"
+      }
+     },
+     "fuentes": [
+      {
+       "quien": "Fresh Fruit y Preciso Consultoría, 20 productos",
+       "fecha": "2026-09-16",
+       "url": "https://freshfruit.pe/2026/09/16/el-nino-extraordinario-influye-pero-no-determina/"
+      },
+      {
+       "quien": "Fresh Fruit Perú, 17 campañas",
+       "fecha": "2026-07-08",
+       "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/"
+      }
+     ]
+    },
+    {
+     "id": "comida",
+     "columna": 2,
+     "nombre": "Producción del campo",
+     "unidad": "% contra el año anterior",
+     "dice": "El campo habría bajado 1,5 % en 2026 y bajaría 3,1 % en 2027, según calculó el Banco Central en diciembre. En 2023, con El Niño costero, bajó 2,0 %.",
+     "diceAntes": "En 2023, con El Niño costero, el campo bajó 2,0 %.",
+     "esperado": {
+      "valor": -3.1,
+      "cuando": "2027",
+      "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+      "fecha": "2026-12-18",
+      "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+      "cita": "se mantuvo sin cambios, en -1,5% en ambas proyecciones de 2026, hechas en setiembre y diciembre. Para 2027, la proyección empeoró, de -1,7% a -3,1%",
+      "seguridad": "alta",
+      "unidad": "% contra el año anterior",
+      "vence": {
+       "fecha": "2027-03-31",
+       "que": "El BCRP publica su Reporte de Inflación de marzo",
+       "exacta": false
+      }
+     },
+     "otrosEsperado": [
+      {
+       "valor": 0.8,
+       "cuando": "2027",
+       "quien": "La República, con cifras del MIDAGRI, el MEF y Apoyo Consultoría",
+       "fecha": "2026-10-09",
+       "url": "https://larepublica.pe/economia/2026/10/09/el-nino-golpeara-por-partida-doble-lluvia-extremas-en-la-costa-norte-y-deficit-hidrico-en-el-agro-sur-101898",
+       "cita": "El MEF pasó de proyectar un crecimiento del 2,3% del sector agropecuario en 2026 a estimar una caída del 1,4%, y redujo del 3,8% al 0,8% su previsión para 2027",
+       "seguridad": "media",
+       "unidad": "% contra el año anterior"
+      }
+     ],
+     "antes": {
+      "valor": -2.0,
+      "evento": "2023-24",
+      "cuando": "2023",
+      "quien": "Banco Central de Reserva (BCRP), producción por sectores",
+      "fecha": "2027-01-01",
+      "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04986AA/html",
+      "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Agropecuario: 2022, 34 450; 2023, 33 746",
+      "seguridad": "alta",
+      "unidad": "% contra el año anterior"
+     },
+     "fuentes": [
+      {
+       "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+       "fecha": "2026-12-18",
+       "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/"
+      },
+      {
+       "quien": "Banco Central de Reserva (BCRP), producción por sectores",
+       "fecha": "2027-01-01",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04986AA/html"
+      },
+      {
+       "quien": "La República, con cifras del MIDAGRI, el MEF y Apoyo Consultoría",
+       "fecha": "2026-10-09",
+       "url": "https://larepublica.pe/economia/2026/10/09/el-nino-golpeara-por-partida-doble-lluvia-extremas-en-la-costa-norte-y-deficit-hidrico-en-el-agro-sur-101898"
+      }
+     ]
+    },
+    {
+     "id": "caminos",
+     "columna": 2,
+     "nombre": "Carreteras destruidas",
+     "unidad": "km",
+     "dice": "En 2017 la lluvia destruyó cerca de 4000 kilómetros de carretera y tumbó casi 500 puentes.",
+     "diceAntes": "En 2017 la lluvia destruyó cerca de 4000 kilómetros de carretera y tumbó casi 500 puentes.",
+     "antes": {
+      "valor": 4000,
+      "evento": "2017",
+      "cuando": "2017",
+      "quien": "Gestión, sobre Ositrán y las vías concesionadas",
+      "fecha": "2026-07-12",
+      "url": "https://gestion.pe/economia/el-nino-y-los-danos-que-puede-causar-a-las-vias-concesionada-en-peru-esto-es-lo-que-mas-preocupa-a-ositran-noticia/",
+      "cita": "destruyeron cerca de 4,000 kilómetros en carreteras, afectaron otros 10,000 kilómetros de vías, colapsaron cerca de 493 puentes",
+      "seguridad": "media",
+      "unidad": "km"
+     },
+     "fuentes": [
+      {
+       "quien": "Gestión, sobre Ositrán y las vías concesionadas",
+       "fecha": "2026-07-12",
+       "url": "https://gestion.pe/economia/el-nino-y-los-danos-que-puede-causar-a-las-vias-concesionada-en-peru-esto-es-lo-que-mas-preocupa-a-ositran-noticia/"
+      }
+     ]
+    },
+    {
+     "id": "salud",
+     "columna": 2,
+     "nombre": "Dengue",
+     "unidad": "casos en el año",
+     "dice": "En 2026 hubo 216 741 casos de dengue. En 2023, hasta noviembre, fueron 271 279.",
+     "diceAntes": "En 2023, hasta noviembre, hubo 271 279 casos de dengue.",
+     "antes": {
+      "valor": 271279,
+      "evento": "2023-24",
+      "cuando": "enero a noviembre de 2023",
+      "quien": "Ministerio de Salud (MINSA), Sala Situacional, en La República",
+      "fecha": "2023-11-30",
+      "url": "https://larepublica.pe/sociedad/2023/11/30/el-nino-casos-y-defunciones-por-dengue-se-han-disparado-este-ano-minsa-845220",
+      "cita": "Hasta noviembre se han reportado 271.279 casos y 448 defunciones por dengue",
+      "seguridad": "alta",
+      "unidad": "casos en el año"
+     },
+     "ultimo": {
+      "valor": 216741,
+      "unidad": "casos en el año",
+      "mes": "2026-12",
+      "que": "casos de dengue en 2026",
+      "quien": "CDC del Ministerio de Salud, en La República",
+      "fecha": "2026-12-31",
+      "url": "https://larepublica.pe/sociedad/2026/12/29/931-de-uci-ocupadas-y-258-medicos-con-dengue-asi-llega-el-sistema-de-salud-a-2027-en-medio-de-un-nino-extraordinario-1328656",
+      "cita": "el país acumula 216.741 casos de dengue : 136.888 confirmados y 79.853 probables. El registro consigna además 531 fallecidos, de los cuales 344 fueron atribuidos al dengue y 187 permanecen en investigación",
+      "vence": "2027-03-31"
+     },
+     "fuentes": [
+      {
+       "quien": "Ministerio de Salud (MINSA), Sala Situacional, en La República",
+       "fecha": "2023-11-30",
+       "url": "https://larepublica.pe/sociedad/2023/11/30/el-nino-casos-y-defunciones-por-dengue-se-han-disparado-este-ano-minsa-845220"
+      },
+      {
+       "quien": "CDC del Ministerio de Salud, en La República",
+       "fecha": "2026-12-31",
+       "url": "https://larepublica.pe/sociedad/2026/12/29/931-de-uci-ocupadas-y-258-medicos-con-dengue-asi-llega-el-sistema-de-salud-a-2027-en-medio-de-un-nino-extraordinario-1328656"
+      }
+     ]
+    },
+    {
+     "id": "industria",
+     "columna": 3,
+     "nombre": "Fábricas de harina de pescado, azúcar, metales y petróleo",
+     "unidad": "puntos del PBI",
+     "dice": "Lo que pierden estas fábricas con El Niño le restaría 0,3 puntos al crecimiento de 2027, después de 0,4 en 2026. En 1998 le restó 0,8.",
+     "diceAntes": "En 1998, lo que perdieron estas fábricas le restó 0,8 puntos al crecimiento.",
+     "esperado": {
+      "valor": -0.3,
+      "cuando": "2027",
+      "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+      "fecha": "2026-12-18",
+      "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+      "cita": "Manufactura primaria : 0,3 (2026, RI Set) / 0,4 (2026, RI Dic) / 0,3 (2027, RI Set) / 0,3 (2027, RI Dic)",
+      "seguridad": "alta",
+      "unidad": "puntos del PBI",
+      "vence": {
+       "fecha": "2027-03-31",
+       "que": "El BCRP publica su Reporte de Inflación de marzo",
+       "exacta": false
+      }
+     },
+     "antes": {
+      "valor": -0.8,
+      "evento": "1997-98",
+      "cuando": "1998",
+      "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+      "fecha": "2026-10-12",
+      "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+      "cita": "Manufactura primaria 0,7 0,8 0,3 0,3",
+      "seguridad": "alta",
+      "unidad": "puntos del PBI"
+     },
+     "otrosAntes": [
+      {
+       "valor": -0.7,
+       "evento": "1982-83",
+       "cuando": "1983",
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+       "cita": "Manufactura primaria 0,7 0,8 0,3 0,3",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -0.3,
+       "evento": "2017",
+       "cuando": "2017",
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+       "cita": "Manufactura primaria 0,7 0,8 0,3 0,3",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -0.3,
+       "evento": "2023-24",
+       "cuando": "2023",
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+       "cita": "Manufactura primaria 0,7 0,8 0,3 0,3",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      }
+     ],
+     "fuentes": [
+      {
+       "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+       "fecha": "2026-12-18",
+       "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/"
+      },
+      {
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf"
+      }
+     ]
+    },
+    {
+     "id": "empleo",
+     "columna": 3,
+     "nombre": "Empleos de la pesca",
+     "unidad": "empleos, directos e indirectos",
+     "dice": "Si la primera temporada de pesca de 2027 empieza tarde, serían 20 000 empleos menos ese año, según la Sociedad Nacional de Pesquería. Se suman a los 81 000 de 2026.",
+     "diceAntes": null,
+     "esperado": {
+      "valor": -20000,
+      "cuando": "2027",
+      "otroAno": {
+       "valor": -81000,
+       "cuando": "2026"
+      },
+      "quien": "Sociedad Nacional de Pesquería (SNP) y Apoyo Consultoría, en SeafoodSource",
+      "fecha": "2026-11-16",
+      "url": "https://www.seafoodsource.com/news/peruvian-fishing-sector-faces-usd-3-billion-in-export-losses-due-to-el-ni-o-disrupted-anchovy-season",
+      "cita": "SNP estimates 81,000 jobs will be lost in 2026, followed by another 20,000 in 2027 assuming a delayed start to next year’s first anchovy season",
+      "seguridad": "media",
+      "unidad": "empleos, directos e indirectos",
+      "vence": {
+       "fecha": "2027-03-31",
+       "que": "La fuente no anuncia cuándo lo actualiza: se retira al terminar el verano",
+       "exacta": false
+      }
+     },
+     "fuentes": [
+      {
+       "quien": "Sociedad Nacional de Pesquería (SNP) y Apoyo Consultoría, en SeafoodSource",
+       "fecha": "2026-11-16",
+       "url": "https://www.seafoodsource.com/news/peruvian-fishing-sector-faces-usd-3-billion-in-export-losses-due-to-el-ni-o-disrupted-anchovy-season"
+      }
+     ]
+    },
+    {
+     "id": "precios",
+     "columna": 3,
+     "nombre": "Precio de la comida",
+     "unidad": "% en 12 meses, sin comer fuera",
+     "dice": "En diciembre, en Lima, la comida costaba 13,2 % más que un año antes; en noviembre, 10 %. El banco BCP espera que siga sobre 10 % hasta febrero, y que desde marzo los precios de todo suban más despacio.",
+     "diceAntes": "Con El Niño de 2017 la comida llegó a costar 6,5 % más que un año antes.",
+     "esperado": {
+      "valor": 10,
+      "masDe": true,
+      "cuando": "enero y febrero de 2027",
+      "quien": "BCP y Credicorp, en Infobae Perú",
+      "fecha": "2026-12-22",
+      "url": "https://www.infobae.com/peru/2026/12/22/inflacion-superaria-el-7-en-febrero-y-elevaria-aun-mas-la-presion-sobre-los-hogares-peruanos-alerta-bcp/",
+      "cita": "Entre enero y febrero podría superar el 7% y la inflación de alimentos superaría el 10%",
+      "seguridad": "media",
+      "unidad": "% en 12 meses, sin comer fuera",
+      "vence": {
+       "fecha": "2027-02-01",
+       "que": "El INEI publica los precios de enero",
+       "exacta": true
+      }
+     },
+     "antes": {
+      "valor": 6.53,
+      "evento": "2017",
+      "cuando": "marzo de 2017",
+      "quien": "INEI, Informe Técnico de precios, marzo de 2017",
+      "fecha": "2017-04-01",
+      "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/04-informe-tecnico-n04_precios-mar2017.pdf",
+      "cita": "Alimentos y bebidas dentro del hogar 26,082 2,99 4,51 6,53",
+      "seguridad": "alta",
+      "unidad": "% en 12 meses, sin comer fuera"
+     },
+     "vuelve": [
+      {
+       "desde": "2027-03",
+       "dice": "desde marzo, la inflación de todo",
+       "quien": "BCP y Credicorp, en Infobae Perú",
+       "fecha": "2026-12-22",
+       "url": "https://www.infobae.com/peru/2026/12/22/inflacion-superaria-el-7-en-febrero-y-elevaria-aun-mas-la-presion-sobre-los-hogares-peruanos-alerta-bcp/",
+       "cita": "comience a descender desde marzo, cuando la comparación anual incorpore los elevados registros mensuales de 2026. Su proyección apunta a una inflación de 2,5% al cierre de 2027"
+      }
+     ],
+     "ultimo": {
+      "valor": 13.2,
+      "unidad": "% en 12 meses, sin comer fuera",
+      "mes": "2026-12",
+      "que": "Comida comprada para la casa, en Lima",
+      "quien": "INEI, en RPP",
+      "fecha": "2027-01-01",
+      "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270",
+      "cita": "el transporte , con 17,5%; los alimentos y bebidas no alcohólicas, con 13,2%; y los restaurantes y hoteles, con 5,6%",
+      "vence": "2027-02-01"
+     },
+     "fuentes": [
+      {
+       "quien": "BCP y Credicorp, en Infobae Perú",
+       "fecha": "2026-12-22",
+       "url": "https://www.infobae.com/peru/2026/12/22/inflacion-superaria-el-7-en-febrero-y-elevaria-aun-mas-la-presion-sobre-los-hogares-peruanos-alerta-bcp/"
+      },
+      {
+       "quien": "INEI, Informe Técnico de precios, marzo de 2017",
+       "fecha": "2017-04-01",
+       "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/04-informe-tecnico-n04_precios-mar2017.pdf"
+      },
+      {
+       "quien": "INEI, en RPP",
+       "fecha": "2027-01-01",
+       "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270"
+      }
+     ]
+    },
+    {
+     "id": "combustible",
+     "columna": 3,
+     "nombre": "Combustible y transporte",
+     "unidad": "% en 12 meses",
+     "dice": "En diciembre el transporte costaba 17,5 % más que un año antes. El combustible subió en todo el mundo, con El Niño o sin él.",
+     "diceAntes": "El combustible subió en todo el mundo, con El Niño o sin él.",
+     "ultimo": {
+      "valor": 17.5,
+      "unidad": "% en 12 meses",
+      "mes": "2026-12",
+      "que": "transporte, contra diciembre de 2025",
+      "quien": "INEI, en RPP",
+      "fecha": "2027-01-01",
+      "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270",
+      "cita": "el transporte , con 17,5%; los alimentos y bebidas no alcohólicas, con 13,2%",
+      "vence": "2027-02-01"
+     },
+     "afuera": true,
+     "fuentes": [
+      {
+       "quien": "INEI, en RPP",
+       "fecha": "2027-01-01",
+       "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270"
+      },
+      {
+       "quien": "Hágase Instituto, en El Comercio",
+       "fecha": "2026-10-31",
+       "url": "https://elcomercio.pe/economia/opinion/inflacion-el-nino-y-la-pobreza-por-luis-miguel-castilla-la-mirada-noticia/"
+      }
+     ]
+    },
+    {
+     "id": "pbi",
+     "columna": 4,
+     "nombre": "Crecimiento que se pierde",
+     "unidad": "puntos del PBI",
+     "dice": "El Niño le quitaría al país 2,3 puntos de crecimiento en dos años, 2026 y 2027, según el Banco Central, y 2,7 según el Ministerio de Economía. En un solo año, 1998, le quitó 1,7.",
+     "diceAntes": "En 1998 El Niño le quitó al país 1,7 puntos de crecimiento, y en 1983, 4,1.",
+     "esperado": {
+      "valor": -1.2,
+      "cuando": "2027",
+      "quien": "Banco Central (BCRP), citado por el MEF en La República",
+      "fecha": "2026-12-23",
+      "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782",
+      "cita": "Banco Central de Reserva (BCRP), que calcula una afectación de 1,1 puntos porcentuales en 2026 y 1,2 puntos en 2027",
+      "seguridad": "alta",
+      "unidad": "puntos del PBI",
+      "vence": {
+       "fecha": "2027-03-31",
+       "que": "El BCRP publica su Reporte de Inflación de marzo",
+       "exacta": false
+      },
+      "enSoles": {
+       "valor": -30000,
+       "unidad": "millones de soles",
+       "cuando": "2026 y 2027",
+       "dice": "Son casi 30 000 millones de soles entre los dos años, según el Instituto Peruano de Economía.",
+       "quien": "Instituto Peruano de Economía (IPE), en RCR",
+       "fecha": "2026-10-22",
+       "url": "https://www.rcrperu.com/ipe-fenomeno-de-el-nino-en-el-peru-produciria-perdidas-de-casi-30-mil-millones-de-soles-en-el-2026-y-en-el-2027/",
+       "cita": "el fenómeno de El Niño en el Perú produciría perdidas de casi 30 mil millones de soles en el 2026 y en el 2027",
+       "seguridad": "media"
+      }
+     },
+     "otrosEsperado": [
+      {
+       "valor": -1.5,
+       "cuando": "2027",
+       "quien": "Ministerio de Economía y Finanzas (MEF), en La República",
+       "fecha": "2026-12-23",
+       "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782",
+       "cita": "restarán 1,2 puntos porcentuales al avance del Producto Bruto Interno (PBI) de 2026 y otros 1,5 puntos en 2027",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -1.7,
+       "cuando": "2027",
+       "quien": "BBVA Research, en Gestión",
+       "fecha": "2027-01-01",
+       "url": "https://gestion.pe/economia/economia-peruana-creceria-menos-de-3-en-el-verano-del-2027-pero-esta-a-la-espera-de-repunte-en-segunda-parte-del-2027-los-sectores-que-destacarian-noticia/",
+       "cita": "proyecta un crecimiento de 2.9%, producto del impacto del fenómeno El Niño, el cual restaría 1.7 puntos porcentuales al crecimiento de ese año",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -1.2,
+       "cuando": "2026",
+       "quien": "Ministerio de Economía y Finanzas (MEF), en La República",
+       "fecha": "2026-12-23",
+       "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782",
+       "cita": "restarán 1,2 puntos porcentuales al avance del Producto Bruto Interno (PBI) de 2026 y otros 1,5 puntos en 2027",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      }
+     ],
+     "antes": {
+      "valor": -1.7,
+      "evento": "1997-98",
+      "cuando": "1998",
+      "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+      "fecha": "2026-10-12",
+      "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+      "cita": "Pérdida de PIB total 4,1 1,7 0,8 1,1",
+      "seguridad": "alta",
+      "unidad": "puntos del PBI"
+     },
+     "otrosAntes": [
+      {
+       "valor": -4.1,
+       "evento": "1982-83",
+       "cuando": "1983",
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+       "cita": "Pérdida de PIB total 4,1 1,7 0,8 1,1",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -0.8,
+       "evento": "2017",
+       "cuando": "2017",
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+       "cita": "Pérdida de PIB total 4,1 1,7 0,8 1,1",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -1.1,
+       "evento": "2023-24",
+       "cuando": "2023",
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf",
+       "cita": "Pérdida de PIB total 4,1 1,7 0,8 1,1",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      }
+     ],
+     "vuelve": [
+      {
+       "desde": "2027-07",
+       "dice": "en la segunda mitad de 2027, si el clima vuelve a lo normal",
+       "quien": "BBVA Research, «Situación Perú», diciembre",
+       "fecha": "2026-12-03",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/12/Situacion_Peru_Diciembre_2026.pdf",
+       "cita": "Segunda mitad del año: disipación de la anomalía del clima y reconstrucción de la infraestructura dañada. Inicio del rebote. Crecimiento entre 4,0 % y 4,5 %"
+      }
+     ],
+     "partes": [
+      {
+       "ano": 1983,
+       "total": 4.1,
+       "campo": 1.5,
+       "pesca": 0.3,
+       "fabricas": 0.7,
+       "hidrocarburos": 0.4,
+       "otros": 1.2
+      },
+      {
+       "ano": 1998,
+       "total": 1.7,
+       "campo": 0.1,
+       "pesca": 0.2,
+       "fabricas": 0.8,
+       "hidrocarburos": 0,
+       "otros": 0.6
+      },
+      {
+       "ano": 2017,
+       "total": 0.8,
+       "campo": 0.1,
+       "pesca": 0.1,
+       "fabricas": 0.3,
+       "hidrocarburos": 0,
+       "otros": 0.3
+      },
+      {
+       "ano": 2023,
+       "total": 1.1,
+       "campo": 0.3,
+       "pesca": 0.1,
+       "fabricas": 0.3,
+       "hidrocarburos": 0,
+       "otros": 0.4
+      },
+      {
+       "ano": 2026,
+       "total": 1.1,
+       "campo": 0.3,
+       "pesca": 0.1,
+       "fabricas": 0.4,
+       "hidrocarburos": 0,
+       "otros": 0.3,
+       "esperado": true
+      },
+      {
+       "ano": 2027,
+       "total": 1.2,
+       "campo": 0.4,
+       "pesca": 0.1,
+       "fabricas": 0.3,
+       "hidrocarburos": 0,
+       "otros": 0.4,
+       "esperado": true
+      }
+     ],
+     "porDuracion": {
+      "unidad": "% anual",
+      "dice": "Si El Niño termina a mitad de año, el país crecería 3 %. Si sigue hasta fin de año y además el mundo va mal, 2 %.",
+      "central": {
+       "valor": 3,
+       "cuando": "2027",
+       "quien": "Universidad de Lima, Observatorio Económico, Financiero y Social, en Gestión",
+       "fecha": "2026-10-29",
+       "url": "https://gestion.pe/economia/el-nino-podria-recortar-el-crecimiento-de-la-economia-peruana-a-2-en-2027-noticia/",
+       "cita": "con un Fenómeno El Niño extraordinario que se extienda hasta el segundo trimestre de 2027 y una economía internacional estable, el producto bruto interno (PBI) crecería 3%",
+       "seguridad": "media"
+      },
+      "siDuraMas": {
+       "valor": 2,
+       "cuando": "2027",
+       "quien": "Universidad de Lima, Observatorio Económico, Financiero y Social, en Gestión",
+       "fecha": "2026-10-29",
+       "url": "https://gestion.pe/economia/el-nino-podria-recortar-el-crecimiento-de-la-economia-peruana-a-2-en-2027-noticia/",
+       "cita": "si las condiciones climáticas adversas persisten hasta el tercer o cuarto trimestre y se intensifican las tensiones geopolíticas, la expansión económica se limitaría a 2%",
+       "seguridad": "media"
+      }
+     },
+     "fuentes": [
+      {
+       "quien": "Banco Central (BCRP), citado por el MEF en La República",
+       "fecha": "2026-12-23",
+       "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782"
+      },
+      {
+       "quien": "Ministerio de Economía y Banco Central, las dos sumas, en RPP",
+       "fecha": "2026-12-22",
+       "url": "https://rpp.pe/economia/economia/mef-actualiza-impacto-de-el-nino-restara-27-puntos-a-la-economia-peruana-hasta-el-2027-mas-que-lo-previsto-por-el-bcr-noticia-1723927"
+      },
+      {
+       "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
+       "fecha": "2026-10-12",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf"
+      },
+      {
+       "quien": "Ministerio de Economía y Finanzas (MEF), en La República",
+       "fecha": "2026-12-23",
+       "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782"
+      },
+      {
+       "quien": "BBVA Research, en Gestión",
+       "fecha": "2027-01-01",
+       "url": "https://gestion.pe/economia/economia-peruana-creceria-menos-de-3-en-el-verano-del-2027-pero-esta-a-la-espera-de-repunte-en-segunda-parte-del-2027-los-sectores-que-destacarian-noticia/"
+      },
+      {
+       "quien": "BBVA Research, «Situación Perú», diciembre",
+       "fecha": "2026-12-03",
+       "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/12/Situacion_Peru_Diciembre_2026.pdf"
+      },
+      {
+       "quien": "Instituto Peruano de Economía (IPE), en RCR",
+       "fecha": "2026-10-22",
+       "url": "https://www.rcrperu.com/ipe-fenomeno-de-el-nino-en-el-peru-produciria-perdidas-de-casi-30-mil-millones-de-soles-en-el-2026-y-en-el-2027/"
+      }
+     ]
+    },
+    {
+     "id": "pobreza",
+     "columna": 4,
+     "nombre": "Personas pobres",
+     "unidad": "puntos de la población",
+     "dice": "En octubre, Hágase Instituto calculó que El Niño le sumaría 0,7 puntos a la pobreza en 2027, solo por los precios y con una inflación de hasta 5,4 %. En diciembre la inflación ya fue 7,5 %.",
+     "diceAntes": null,
+     "esperado": {
+      "valor": 0.7,
+      "cuando": "2027",
+      "quien": "Hágase Instituto, en El Comercio",
+      "fecha": "2026-10-31",
+      "url": "https://elcomercio.pe/economia/opinion/inflacion-el-nino-y-la-pobreza-por-luis-miguel-castilla-la-mirada-noticia/",
+      "cita": "a 27,8% en el 2027, lo que significaría 757.000 personas más en situación de pobreza […] En el 2027, sin los efectos de El Niño, la pobreza sería de 27,1%, de modo que el fenómeno explica cerca de un tercio del aumento estimado",
+      "seguridad": "media",
+      "unidad": "puntos de la población",
+      "vence": {
+       "fecha": "2027-02-01",
+       "que": "El INEI publica los precios de enero",
+       "exacta": true
+      }
+     },
+     "fuentes": [
+      {
+       "quien": "Hágase Instituto, en El Comercio",
+       "fecha": "2026-10-31",
+       "url": "https://elcomercio.pe/economia/opinion/inflacion-el-nino-y-la-pobreza-por-luis-miguel-castilla-la-mirada-noticia/"
+      },
+      {
+       "quien": "INEI, en RPP",
+       "fecha": "2027-01-01",
+       "url": "https://rpp.pe/economia/economia/la-inflacion-en-peru-termino-el-2026-en-75-y-rompio-los-pronosticos-del-bcr-es-su-nivel-mas-alto-en-un-cierre-de-ano-desde-el-2022-noticia-1725270"
+      }
+     ]
+    }
+   ],
+   "flechas": [
+    {
+     "de": "mar",
+     "a": "calor",
+     "clase": "estudio",
+     "texto": "El mar caliente calienta el aire de la costa",
+     "quien": "Universidad Nacional Agraria La Molina, tesis, en FAO AGRIS",
+     "fecha": "2024-06-18",
+     "url": "https://agris.fao.org/search/en/records/667199e175507fed3402ce2a",
+     "cita": "entre la temperatura mínima del aire y la SST costera, mostraron correlaciones positivas, indicando una clara influencia local de la SST todo el año"
+    },
+    {
+     "de": "mar",
+     "a": "lluvia",
+     "clase": "estudio",
+     "texto": "Con el mar caliente llueve fuerte en la costa norte",
+     "quien": "Estudio en Climate Dynamics",
+     "fecha": "2017",
+     "url": "https://link.springer.com/article/10.1007/s00382-017-3702-1",
+     "cita": "using a river discharge record on the coast of Peru at 5°S, the climatological latitude of the southern ITCZ band, which shows a strong nonlinear relation with the difference in SST"
+    },
+    {
+     "de": "mar",
+     "a": "pesca",
+     "clase": "medido",
+     "texto": "La anchoveta baja más hondo y se corre al sur",
+     "quien": "IMARPE, Crucero 2609-10, en Pescare",
+     "fecha": "2026-10-17",
+     "url": "https://pescare.com.ar/peru-frena-la-segunda-temporada-de-anchoveta-y-agrava-la-escasez-mundial-de-harina-y-aceite-de-pescado/",
+     "cita": "condiciones oceanográficas cálidas anómalas, que modificaron la distribución de la anchoveta: los cardúmenes se concentraron en sectores costeros, mostraron desplazamientos hacia el sur y permanecieron a mayores profundidades",
+     "cuando": "setiembre y octubre de 2026"
+    },
+    {
+     "de": "calor",
+     "a": "agroexport",
+     "clase": "van juntos",
+     "texto": "En los veranos más calientes se exportó menos de lo que venía creciendo",
+     "quien": "Fresh Fruit Perú, 17 campañas",
+     "fecha": "2026-07-08",
+     "url": "https://freshfruit.pe/2026/07/08/el-nino-y-las-agroexportaciones-peruanas/",
+     "cita": "Cuanto más caliente el verano costero, más por debajo de su tendencia rinde la agroexportación de ese año"
+    },
+    {
+     "de": "calor",
+     "a": "comida",
+     "clase": "estudio",
+     "texto": "El calor fuerte baja lo que rinde la chacra",
+     "quien": "Estudio en American Economic Journal: Economic Policy",
+     "fecha": "2021",
+     "url": "https://arxiv.org/abs/1902.09204",
+     "cita": "we find that high temperatures reduce agricultural productivity"
+    },
+    {
+     "de": "lluvia",
+     "a": "comida",
+     "clase": "medido",
+     "texto": "El agua arrasa sembríos",
+     "quien": "Direcciones regionales de Agricultura del norte, en Gestión",
+     "fecha": "2017-03-31",
+     "url": "https://gestion.pe/economia/nino-costero-inundaciones-generan-perdidas-agricolas-s-850-millones-norte-132030-noticia/",
+     "cita": "más de 32,000 hectáreas de cultivos afectados, de las cuales alrededor de 15,500 hectáreas están completamente perdidos",
+     "cuando": "marzo de 2017"
+    },
+    {
+     "de": "lluvia",
+     "a": "caminos",
+     "clase": "medido",
+     "texto": "La lluvia corta carreteras y tumba puentes",
+     "quien": "Sutran y Ministerio de Transportes, en El Comercio",
+     "fecha": "2026-12-31",
+     "url": "https://elcomercio.pe/lima/sucesos/el-pais-en-riesgo-de-conexion-22-puntos-interrumpidos-en-la-red-vial-nacional-y-tumbes-quedo-aislado-noticia/?outputType=amp",
+     "cita": "22 puntos de la red vial nacional se encuentran interrumpidos por factores naturales, mientras que 24 puntos están restringidos",
+     "cuando": "29 de diciembre de 2026"
+    },
+    {
+     "de": [
+      "lluvia",
+      "calor"
+     ],
+     "a": "salud",
+     "clase": "estudio",
+     "texto": "Lluvia fuerte y calor, juntos, traen más dengue",
+     "quien": "Universidad de Stanford y Ministerio de Salud, One Earth, en EurekAlert",
+     "fecha": "2026-03-17",
+     "url": "https://www.eurekalert.org/news-releases/1119818",
+     "cita": "60% of dengue cases in the hardest hit districts were directly caused by extreme rainfall and warm temperatures during the cyclone"
+    },
+    {
+     "de": "agroexport",
+     "a": "comida",
+     "clase": "cuenta",
+     "texto": "La fruta de la costa es parte de lo que pierde el campo",
+     "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+     "fecha": "2026-12-18",
+     "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+     "cita": "afectarían los rendimientos y la producción, en particular de frutales de la costa"
+    },
+    {
+     "de": "pesca",
+     "a": "industria",
+     "clase": "cuenta",
+     "texto": "Sin anchoveta se hace menos harina y aceite de pescado",
+     "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+     "fecha": "2026-12-18",
+     "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+     "cita": "cancelación de la segunda temporada, menor producción de harina y aceite de pescado"
+    },
+    {
+     "de": "pesca",
+     "a": "empleo",
+     "clase": "lo dice",
+     "texto": "Según la Sociedad Nacional de Pesquería, con los barcos parados se pierden empleos",
+     "quien": "Sociedad Nacional de Pesquería (SNP) y Apoyo Consultoría, en SeafoodSource",
+     "fecha": "2026-11-16",
+     "url": "https://www.seafoodsource.com/news/peruvian-fishing-sector-faces-usd-3-billion-in-export-losses-due-to-el-ni-o-disrupted-anchovy-season",
+     "cita": "SNP estimates 81,000 jobs will be lost in 2026, followed by another 20,000 in 2027 assuming a delayed start to next year’s first anchovy season"
+    },
+    {
+     "de": "comida",
+     "a": "precios",
+     "clase": "lo dice",
+     "texto": "Según el IPE, con menos cosecha los precios pueden subir",
+     "quien": "Instituto Peruano de Economía (IPE), para El Comercio",
+     "fecha": "2026-11-15",
+     "url": "https://ipe.org.pe/siembra-de-principales-cultivos-cayo-22/",
+     "cita": "la menor oferta agrícola presionaría al alza los precios de los alimentos en la primera mitad de 2027"
+    },
+    {
+     "de": "caminos",
+     "a": "precios",
+     "clase": "lo dice",
+     "texto": "Según el INEI, con la Panamericana cortada se encarecieron las verduras",
+     "quien": "INEI, Informe Técnico de precios, marzo de 2017",
+     "fecha": "2017-04-01",
+     "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/04-informe-tecnico-n04_precios-mar2017.pdf",
+     "cita": "quedando aislados por el corte de la carretera panamericana norte, principalmente las regiones de Tumbes, Piura, Lambayeque y La Libertad, que afectó el abastecimiento normal de los alimentos y la vez el encarecimiento en sus precios, principalmente de hortalizas con 17,1%",
+     "cuando": "marzo de 2017"
+    },
+    {
+     "de": "combustible",
+     "a": "precios",
+     "clase": "lo dice",
+     "texto": "Según el Ministerio de Agricultura, el petróleo caro sube el abono y el flete",
+     "quien": "Ministerio de Desarrollo Agrario y Riego (MIDAGRI), en El Comercio",
+     "fecha": "2026-12-10",
+     "url": "https://elcomercio.pe/economia/peru/produccion-agricola-cae-15-en-octubre-de-2026-por-los-efectos-del-fenomeno-el-nino-l-ultimas-noticia/",
+     "cita": "al costo del petróleo, que influye tanto en la elaboración de fertilizantes como en el transporte de los alimentos"
+    },
+    {
+     "de": "comida",
+     "a": "pbi",
+     "clase": "cuenta",
+     "texto": "Lo que pierde el campo es parte de lo que pierde el país",
+     "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+     "fecha": "2026-12-18",
+     "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+     "cita": "Agropecuario : 0,2 (2026, RI Set) / 0,3 (2026, RI Dic) / 0,3 (2027, RI Set) / 0,4 (2027, RI Dic)"
+    },
+    {
+     "de": "pesca",
+     "a": "pbi",
+     "clase": "cuenta",
+     "texto": "Lo que pierde la pesca es parte de lo que pierde el país",
+     "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+     "fecha": "2026-12-18",
+     "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+     "cita": "Pesca : 0,1 (2026, RI Set) / 0,1 (2026, RI Dic) / 0,1 (2027, RI Set) / 0,1 (2027, RI Dic)"
+    },
+    {
+     "de": "industria",
+     "a": "pbi",
+     "clase": "cuenta",
+     "texto": "Lo que pierden estas fábricas es parte de lo que pierde el país",
+     "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
+     "fecha": "2026-12-18",
+     "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
+     "cita": "Manufactura primaria : 0,3 (2026, RI Set) / 0,4 (2026, RI Dic) / 0,3 (2027, RI Set) / 0,3 (2027, RI Dic)"
+    },
+    {
+     "de": "precios",
+     "a": "pobreza",
+     "clase": "cuenta",
+     "texto": "Si la canasta sube más que el ingreso, hay más pobres",
+     "quien": "INEI, nota de prensa sobre la pobreza de 2025",
+     "fecha": "2026-05-05",
+     "url": "https://www.gob.pe/institucion/inei/noticias/1387366-inei-pobreza-monetariaalcanzo-al-25-7-de-la-poblacion-en-el-peru-durante-el-ano-2025",
+     "cita": "la población pobre en el Perú es aquella cuyos gastos no cubren totalmente el costo de la Canasta Básica de Consumo"
+    },
+    {
+     "de": "combustible",
+     "a": "pobreza",
+     "clase": "lo dice",
+     "texto": "Según Hágase, el combustible y el transporte suben la pobreza más que El Niño",
+     "quien": "Hágase Instituto, en El Comercio",
+     "fecha": "2026-10-31",
+     "url": "https://elcomercio.pe/economia/opinion/inflacion-el-nino-y-la-pobreza-por-luis-miguel-castilla-la-mirada-noticia/",
+     "cita": "el alza de este 2026 se debería al encarecimiento de combustibles y transporte, con unas 421.000 personas más en situación de pobreza que en el 2025"
+    }
+   ]
+  }
+ ]
+}

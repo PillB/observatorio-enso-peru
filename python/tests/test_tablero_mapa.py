@@ -319,6 +319,8 @@ def test_accesible_y_sin_desbordar(abre, ancho, tema):
         p.evaluate("location.hash = '#/'")
         p.wait_for_selector(".lamina")
         assert p.evaluate("document.documentElement.scrollHeight <= innerHeight"), "el diagrama ya no cabe entero en 1366 × 768"
+        p.add_style_tag(content="* { font-family: 'DejaVu Sans' !important; }")  # la letra ancha con que GitHub encontró el desborde
+        assert p.evaluate("document.documentElement.scrollHeight <= innerHeight"), "con una letra ancha el diagrama ya no cabe entero"
 
 
 class _ConVista:

@@ -1,0 +1,17 @@
+{
+ "menosLlega": {
+  "hecha": "2027-01-01",
+  "desde": "2019-01-07",
+  "hasta": "2025-12-22",
+  "evidencia": "asociacion",
+  "verduras": 25,
+  "menos": 10,
+  "sube": {"valor": 4.6, "rango": [3.2, 6.0]},
+  "en2026": 4.3,
+  "frase": "En promedio de otras 25 verduras, cuando una semana llega a Lima 10 % menos, a la semana siguiente el precio al por mayor suele estar 3 % o más por encima del de antes de la falta.",
+  "semanas": [{"valor": 3.2, "rango": [2.3, 4.2]}, {"valor": 2.3, "rango": [1.6, 2.9]}, {"valor": 1.1, "rango": [0.4, 1.8]}, {"valor": 0.1, "rango": [-0.5, 0.6]}],
+  "vuelve": {"frase": "Si después vuelve a llegar lo de siempre, a las cuatro semanas esa alza ya no se nota."},
+  "fuente": {"institucion": "MIDAGRI, tablero de abastecimiento y precios (SIEA)", "url": "https://siea.midagri.gob.pe/"},
+  "firma": "Validación, 1 de enero de 2027: repetido con otro programa; enero a octubre de 2026, abierto una vez"
+ }
+}

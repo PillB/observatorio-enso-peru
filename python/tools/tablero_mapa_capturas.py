@@ -130,7 +130,7 @@ class Camara:
             return p.evaluate("""async () => {
               const de = (m) => import(`/assets/js/tablero/${m}.js`);
               const [m1, p3, sub] = await Promise.all([de('modelo1'), de('pantalla3'), de('subpestanas')]);
-              return { 'Frente externo': m1.DIMENSIONES, 'Frente interno': p3.BLOQUES, Decidir: p3.DECIDIR, publicas: sub.SUBPESTANAS.map((s) => [s.id, s.enMenu || s.nombre]) };
+              return { 'Frente externo': m1.DIMENSIONES, 'Frente interno': p3.BLOQUES, Decidir: p3.DECIDIR, publicas: sub.SUBPESTANAS.filter((s) => !s.desde).map((s) => [s.id, s.enMenu || s.nombre]) };
             }""")
 
 

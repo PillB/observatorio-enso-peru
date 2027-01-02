@@ -1,0 +1,51 @@
+{
+ "aceituna": [
+  {
+   "id": "invierno-calido",
+   "firma": "Validación, 1 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
+   "frase": "Al año siguiente de los tres inviernos con el mar más cálido de 1950 a 2025, la cosecha de aceituna del país fue menos de la mitad de lo usual: 1984, 1998 y 2024. El invierno de 2026 fue tan cálido como el mayor de esos.",
+   "casos": [
+    {
+     "cuando": 1984,
+     "valor": 36,
+     "mar": 3.3
+    },
+    {
+     "cuando": 1998,
+     "valor": 44,
+     "mar": 3.6
+    },
+    {
+     "cuando": 2024,
+     "valor": 13,
+     "mar": 2.8
+    }
+   ],
+   "ahora": {
+    "invierno": 2026,
+    "mar": 3.6
+   },
+   "vence": "2027-11-30",
+   "fuentes": [
+    {
+     "quien": "FAO (FAOSTAT), con las cosechas que informa el MIDAGRI",
+     "fecha": "2026-12",
+     "url": "https://www.fao.org/faostat/es/#data/QCL",
+     "cita": "Aceitunas, producción en toneladas: 1984, 4 231; 1998, 12 690; 2024, 23 760"
+    },
+    {
+     "quien": "Instituto Geofísico del Perú (IGP), Índice Costero El Niño, informe técnico 2026-11",
+     "fecha": "2026-12",
+     "url": "https://repositorio.igp.gob.pe/server/api/core/bitstreams/e9dc8d0e-0561-4358-9bf6-042566910ecb/content",
+     "cita": "2026 Setiembre 4.50 Cálida Extraordinaria"
+    },
+    {
+     "quien": "ENFEN e IGP, Índice Costero El Niño (ICEN)",
+     "fecha": "2026-10",
+     "url": "https://siofen.imarpe.gob.pe/nivel2/indice-costero-el-nino-icen",
+     "cita": "Índice Costero El Niño (ICEN; ENFEN, 2024). Versión oficial"
+    }
+   ]
+  }
+ ]
+}

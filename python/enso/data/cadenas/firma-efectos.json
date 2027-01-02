@@ -1,0 +1,72 @@
+{
+ "mayorista-a-puesto.bajas": {
+  "evidencia": "efecto",
+  "codigo": "d1e70f06",
+  "firma": "Validación, 1 de enero de 2027",
+  "vence": "2027-06-30",
+  "que": "Soles que baja el precio en el puesto, a las tres semanas, por cada sol que baja el precio al por mayor en una semana. Lima, promedio de papa yungay, cebolla roja, limón sutil, tomate y zanahoria",
+  "cifra": {
+   "valor": 1.12,
+   "li80": 0.82,
+   "ls80": 1.42,
+   "li95": 0.58,
+   "ls95": 1.66,
+   "anios": "2019-2026"
+  },
+  "sin2026": {
+   "valor": 1.13,
+   "li95": 0.59,
+   "ls95": 1.67
+  },
+  "prueba2026": {
+   "valor": 0.82,
+   "rangoPrediccion95": [
+    0.27,
+    1.99
+   ],
+   "responde": "pasa",
+   "semanas": "2026-01-05 a 2026-11-30",
+   "soloSemanasDe2026": 0.82,
+   "sinNoviembre": 0.7
+  },
+  "azar": {
+   "repartos": 265,
+   "p": 0.0038,
+   "mayorSinCausa": 0.31
+  },
+  "conMasToneladas": {
+   "valor": 1.23,
+   "li95": 0.61,
+   "ls95": 1.85,
+   "bajas": 179
+  },
+  "soloPara": "el promedio de los cinco alimentos",
+  "noSirvePara": [
+   "la cifra de un solo alimento",
+   "bajas mayores que las vistas"
+  ],
+  "mayorBajaVista": {
+   "papa": 0.59,
+   "cebolla": 1.69,
+   "limon": 4.82,
+   "tomate": 1.02,
+   "zanahoria": 0.8
+  }
+ },
+ "mayorista-a-puesto.alzas": {
+  "evidencia": "asociacion",
+  "codigo": "d1e70f06",
+  "firma": "Validación, 1 de enero de 2027",
+  "motivo": "El puesto ya venía subiendo antes del alza: no pasa la prueba de las semanas previas",
+  "cifra": {
+   "valor": 1.06,
+   "li95": 0.72,
+   "ls95": 1.4,
+   "anios": "2019-2025"
+  },
+  "prueba2026": {
+   "valor": 1.08,
+   "responde": "pasa"
+  }
+ }
+}

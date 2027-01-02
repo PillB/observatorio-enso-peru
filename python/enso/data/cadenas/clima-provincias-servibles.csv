@@ -1,0 +1,40 @@
+lugar,nombre,alimento,parte_de_lo_que_llega,mm_al_año,semanas_5mm_al_año,semanas_muy_lluviosas_2019_25,las_que_pasan_el_medio,ha_a_20km_de_un_aparato,pisco,por_que
+0401,Arequipa,cebolla,69,49,3.1,5,1,0.83,duda,en el aeropuerto de Arequipa PISCO suma el 41 % de lo medido
+1502,Barranca,cebolla,7,17,0.1,3,0,0.88,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1101,Ica,cebolla,6,10,0.2,1,1,1,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+0402,Camaná,cebolla,5,12,0.1,1,1,0.95,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1103,Nazca,cebolla,4,17,0.2,2,0,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1304,Chepén,cebolla,2,51,1.8,5,2,1,sirve,
+1401,Chiclayo,cebolla,2,123,4.9,11,4,1,sirve,
+2006,Sullana,cebolla,2,251,6.1,6,6,1.0,sirve,
+2006,Sullana,limon,72,193,4.8,4,3,1,sirve,
+1401,Chiclayo,limon,14,56,1.9,9,2,1.0,sirve,
+2403,Zarumilla,limon,14,631,16.7,9,6,1,sirve,
+1001,Huánuco,papa,23,664,33.4,14,9,1,sirve,
+1207,Tarma,papa,13,513,30.7,18,10,1.0,sirve,
+1201,Huancayo,papa,12,774,33.2,17,10,0.8,sirve,
+0501,Huamanga,papa,11,584,28.5,13,7,0.4,duda,menos de la mitad de los campos a 20 km de un aparato
+0401,Arequipa,papa,7,117,5.9,8,6,0.79,duda,en el aeropuerto de Arequipa PISCO suma el 41 % de lo medido
+1103,Nazca,papa,5,14,0.1,1,1,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1002,Ambo,papa,4,752,32.8,11,7,0.67,sirve,
+1101,Ica,papa,4,23,0.6,8,2,0.8,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1204,Jauja,papa,4,719,29.8,15,11,0.97,sirve,
+1502,Barranca,papa,4,17,0.1,3,0,0.19,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1501,Lima,papa,3,21,0.5,1,0,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1506,Huaral,papa,3,37,0.0,2,0,0.73,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1901,Pasco,papa,3,591,33.6,27,16,0.29,duda,menos de la mitad de los campos a 20 km de un aparato
+1505,Cañete,tomate,18,13,0.0,0,0,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+0401,Arequipa,tomate,14,20,0.3,5,1,0.77,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1105,Pisco,tomate,14,10,0.0,0,0,0.47,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1501,Lima,tomate,14,42,0.8,6,0,0.92,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1506,Huaral,tomate,11,26,0.0,1,0,0.31,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1502,Barranca,tomate,7,15,0.1,3,0,0.67,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+0211,Huarmey,tomate,5,55,1.9,6,0,1.0,sirve,
+1101,Ica,tomate,3,11,0.2,1,1,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1401,Chiclayo,tomate,3,47,1.6,9,2,1,sirve,
+1508,Huaura,tomate,3,27,0.2,5,0,1,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1201,Huancayo,zanahoria,53,800,31.6,14,8,1.0,sirve,
+1508,Huaura,zanahoria,19,11,0.0,0,0,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1506,Huaral,zanahoria,13,26,0.0,1,0,0.28,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1505,Cañete,zanahoria,10,12,0.0,0,0,1.0,fuera,llueve 5 mm en menos de una semana al año: la semana muy lluviosa casi no existe
+1501,Lima,zanahoria,3,72,2.2,10,0,0.74,sirve,
