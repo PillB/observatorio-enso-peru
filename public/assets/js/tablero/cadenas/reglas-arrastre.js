@@ -1,5 +1,5 @@
 // K25: la cadena de El Niño a la gente, con cifras publicadas por otros: lo que esperan para 2027 al lado de lo mismo, medido otra vez que pasó.
-import { CAUSA, conFuente, dentro, enLima, enlaceWeb, escrito, esFecha, exige, firmado, num, ordenados, unicos } from './reglas-base.js';
+import { CAUSA, conFuente, dentro, enLima, enlaceWeb, escrito, esFecha, exige, firmado, mismosNumeros, num, ordenados, unicos, valeHoy, yaPaso } from './reglas-base.js';
 
 /** Con menos cajas que digan algo de 2027 ya no es una cadena, y no se muestra. Con más de catorce nadie la lee. */
 export const MINIMO = 6;
@@ -58,6 +58,20 @@ function loUltimo(c, hoy, donde) {
   exige(u.sinElNino === undefined || suContraste(c), 'K25', `${donde}: dice que crece menos, y no crece o esa cifra no es la que se espera`);
 }
 
+/** Lo que pasó cada vez que se juntó lo mismo que ahora: cuántas veces fueron y de cuánto a cuánto, contado de sus casos. Con la próxima ya no son esas, y por eso vence. */
+const VECES = ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'], MEDIO_ANO = 184;
+const sonCasos = (casos, hoy) => Array.isArray(casos) && casos.every((x) => num(x.valor) && escrito(x.cuando) && yaPaso(x.cuando, hoy)) && unicos(casos.map((x) => x.cuando));
+function suCuenta({ dice, unidad, casos }) {
+  const v = casos.map((x) => x.valor), [de, a] = [Math.min(...v), Math.max(...v)], cien = [de, a, 100].map((valor) => ({ valor, unidad }));
+  return dice.includes(`las ${VECES[v.length - 2]} veces`) && dice.includes(`de ${de} a ${a} ${unidad}`) && mismosNumeros({ dice, cifras: cien });
+}
+function lasVeces({ otrasVeces: x }, hoy, donde) {
+  exige(escrito(x.dice, x.unidad) && yaPaso(x.dice, hoy) && sonCasos(x.casos, hoy) && suCuenta(x), 'K25', `${donde}: lo que pasó las otras veces no es lo que dan sus casos, o habla de lo que viene`);
+  exige(x.fuentes?.length > 0 && x.fuentes.every(conFuente), 'K25', `${donde}: lo que pasó las otras veces no dice de dónde sale`);
+  exige(valeHoy(x.vence, hoy, MEDIO_ANO), 'K25', `${donde}: lo que pasó las otras veces ya venció, vale por más de medio año, o no dice hasta cuándo vale`);
+}
+
+const SI_LO_TRAE = { otrasVeces: lasVeces, ultimo: loUltimo };
 function caja(c, hoy) {
   const donde = `la caja «${c.id}»`, cifras = [...deAhora(c), ...deOtraVez(c)];
   exige(escrito(c.nombre, c.dice) && Number.isInteger(c.columna) && dentro(c.columna, [0, COLUMNAS - 1]), 'K25', `${donde} no trae nombre, frase o columna`);
@@ -67,7 +81,7 @@ function caja(c, hoy) {
   exige(c.fuentes?.length > 0 && c.fuentes.every((f) => escrito(f.quien) && enlaceWeb(f.url)), 'K25', `${donde} no dice de dónde salen las cifras de su frase`);
   exige((c.vuelve ?? []).every((v) => conFuente(v) && escrito(v.dice) && MES.test(v.desde)), 'K25', `${donde} dice cuándo se recupera y no quién lo dijo`);
   exige((c.partes ?? []).every((p) => suma(p) && suTotal(c)(p)), 'K25', `${donde}: sus partes no suman el total de ese año`);
-  if (c.ultimo) loUltimo(c, hoy, donde);
+  Object.entries(SI_LO_TRAE).filter(([k]) => c[k]).forEach(([, revisa]) => revisa(c, hoy, donde));
   if (c.esperado) loEsperado(c, hoy, donde);
   else exige(sinSobras(c), 'K25', `${donde} ya no dice cuánto se espera, y le quedó algo de 2027`);
 }

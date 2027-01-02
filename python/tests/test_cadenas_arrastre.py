@@ -86,6 +86,12 @@ def test_lo_ultimo_medido_va_en_su_caja_y_se_va_solo(cadena):
     assert _hoy(cadena, "2027-02-01", [suelto]) == [cadena], "su frase habla de 2027, y sigue"
 
 
+def test_las_otras_veces_se_van_solas_el_dia_que_hay_una_mas(cadena):
+    sin = json.loads(json.dumps(cadena))
+    _de(cadena, "campo")["otrasVeces"] = {"dice": "Las cinco veces", "vence": {"fecha": "2027-01-20"}}
+    assert [_hoy(cadena, dia) for dia in ("2027-01-20", "2027-01-21")] == [[cadena], [sin]], "lo que se espera sigue, con su frase"
+
+
 def test_la_caja_que_solo_trae_lo_contado_pasa_a_su_frase_de_antes_cuando_eso_vence(cadena):
     contado = {"id": "dengue", "columna": 0, "dice": "En 2026 hubo 9", "diceAntes": "En 2023 hubo 8", "antes": {"valor": 8}, "ultimo": {"valor": 9, "vence": "2027-03-01"}}
     cadena["cajas"].append(contado)

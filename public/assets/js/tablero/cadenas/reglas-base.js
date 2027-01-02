@@ -44,5 +44,9 @@ export const conFuente = (f) => escrito(f.quien, f.cita) && CUANDO.test(f.fecha)
 const ANO = /^(19|20)\d{2}$/, enOrden = (l) => l.toSorted((a, b) => a - b).join();
 const dichos = (t) => (t.match(/\d{1,3}(?: \d{3})+|\d+(?:,\d+)?/gu) ?? []).filter((n) => !ANO.test(n)).map((n) => Number(n.replaceAll(' ', '').replace(',', '.')));
 export const mismosNumeros = ({ dice, cifras }) => cifras.every((c) => num(c.valor) && escrito(c.unidad)) && enOrden(dichos(dice)) === enOrden(cifras.map((c) => Math.abs(c.valor)));
+export const losAnosDe = (t) => (t.match(/\b(?:19|20)\d{2}\b/gu) ?? []).map(Number);
+/** Una frase de lo que ya pasó no dice «volverá» ni nombra un año que no llega. */
+const VENDRA = /(?:^|\P{L})(van? a|(?:volver|tardar|durar|recuperar|subir|bajar|seguir|ser|habr|podr|tendr)(?:á|án|ía|ían))(?!\p{L})/iu;
+export const yaPaso = (t, hoy) => !VENDRA.test(t) && losAnosDe(t).every((a) => a <= Number(hoy.slice(0, 4)));
 /** Hasta cuándo vale algo, con su porqué: no vencido, ni a más de `lejos` días. */
 export const valeHoy = (vence, hoy, lejos) => escrito(vence?.que) && esFecha(vence.fecha) && dentro(dias(hoy, vence.fecha), [0, lejos]);

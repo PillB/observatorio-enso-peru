@@ -118,6 +118,13 @@ test('que el país crezca no quita que pierda: la frase va debajo de lo último 
   const abierta = de({}, { esperado: { ...pbi.esperado, vence: { fecha: '2026-12-31' } } }); assert.match(abierta, /Produjo 3 % más\./); assert.doesNotMatch(abierta, /Crece, pero/);
 });
 
+test('lo que pasó las otras veces va debajo de lo que se espera, con sus fuentes, y se va solo el día que vence', () => {
+  const VEZ = { dice: 'Las dos veces, de 15 a 61 de cada 100 toneladas.', fuentes: [{ quien: 'El de las veces', url: 'https://example.org/veces' }], vence: { fecha: '2027-05-20' } }, de = (fecha) => ver('pesca', { x: hace(con('pesca', { otrasVeces: { ...VEZ, vence: { fecha } } })) });
+  const dicho = (h) => [/La pesca bajaría\.Las dos veces, de 15 a 61 de cada 100 toneladas\.La pesca mejoraría/.test(limpio(h)), limpio(h).match(/Fuentes: (.*)\.$/)[1]], CUANTAS = Number(dicho(ver('pesca'))[1].match(/, y (\d+) más en la tabla/)[1]);
+  assert.deepEqual([...de('2027-05-20').matchAll(/<strong>(de \d[^<]*)</g)].map(([, x]) => x.replace(/\u00a0/g, ' ')), ['de 15 a 61 de cada 100']);
+  assert.deepEqual(['2027-05-20', '2027-01-01', '2026-12-31'].map(de).map(dicho), [[true, `Banco de ejemplo (BDE); El de las veces, y ${CUANTAS} más en la tabla`], [true, `Banco de ejemplo (BDE); El de las veces, y ${CUANTAS} más en la tabla`], [false, `Banco de ejemplo (BDE), y ${CUANTAS} más en la tabla`]]); // la tabla no las trae: no se cuentan en ella
+});
+
 test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega y a dónde lleva', () => {
   const pesca = limpio(ver('pesca')); assert.match(pesca, /La pesca bajaría\.La pesca mejoraría en mayo o junio, según las empresas; en la segunda mitad del año, según el Instituto de ejemplo\./);
   const precios = limpio(ver('precios', { x: hace(con('precios', { vuelve: [{ desde: '2027-04', dice: 'desde abril, la inflación de todo', quien: 'Banco Mundial' }] })) })); assert.match(precios, /\.Desde abril, todo subiría más despacio, según el Banco Mundial\./); assert.doesNotMatch(precios, /mejoraría/i); // un precio que «mejora» se leía como que iba a costar menos

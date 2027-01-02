@@ -9,7 +9,7 @@ const enOrden = (a, b) => puesto(a) - puesto(b);
 /** Una cifra de este año vale hasta el día en que su fuente publica la siguiente. El documento ya la quita; si la página sigue abierta desde antes, la quita ella. */
 const vencida = ({ esperado: x }, hoy) => Boolean(x?.vence && hoy > x.vence.fecha);
 const SIN_LO_DE_ESTE_ANO = { esperado: null, otrosEsperado: [], vuelve: [], porDuracion: null };
-const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [], ...c, ultimo: c.ultimo && hoy <= c.ultimo.vence ? c.ultimo : null, ...(vencida(c, hoy) ? { ...SIN_LO_DE_ESTE_ANO, dice: c.diceAntes, partes: c.partes?.filter((p) => !p.esperado) } : {}) });
+const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [], ...c, ultimo: c.ultimo && hoy <= c.ultimo.vence ? c.ultimo : null, otrasVeces: c.otrasVeces && hoy <= c.otrasVeces.vence.fecha ? c.otrasVeces : null, ...(vencida(c, hoy) ? { ...SIN_LO_DE_ESTE_ANO, dice: c.diceAntes, partes: c.partes?.filter((p) => !p.esperado) } : {}) });
 /** Lo último que se contó va con lo demás solo si está en la misma unidad; si no, aparte. */
 const comparable = (c) => (c.ultimo?.unidad === c.unidad ? [c.ultimo] : []);
 /** Cómo se llama cada una en la cuenta de la economía. Solo valen al lado de su caja si van en la misma unidad. */

@@ -930,6 +930,18 @@ test('la cadena de El Niño: cada caja con su cifra, su unidad y quién la dijo'
   falla('K12', suFlecha(0, { texto: 'No se ha aprobado' }));
 });
 
+test('la cadena de El Niño: lo que pasó las otras veces sale de sus casos, y se va antes de que haya una más', () => {
+  const CASOS = [['1992', 24], ['de 1997 a 1998', 15], ['2015', 61]].map(([cuando, valor]) => ({ cuando, valor })), VEZ = { dice: 'Desde 1990, las tres veces que se juntaron, se pescó de 15 a 61 de cada 100 toneladas.', unidad: 'de cada 100 toneladas', casos: CASOS, fuentes: [DE_QUIEN], ...VENCE };
+  const veces = (m) => suCaja('comida', { otrasVeces: { ...VEZ, ...m } }), dicen = (dice) => veces({ dice }), elUltimo = (m) => veces({ casos: CASOS.map((x, i) => (i === 2 ? { ...x, ...m } : x)) });
+  for (const bien of [{}, { casos: CASOS.slice(1), dice: 'Desde 1990, las dos veces, de 15 a 61 de cada 100 toneladas.' }, { vence: { ...VENCE.vence, fecha: '2026-12-21' } }, { vence: { ...VENCE.vence, fecha: '2027-06-23' } }]) assert.doesNotThrow(con(veces(bien)));
+  noEncadena('lo que dan sus casos', veces({ casos: undefined }), veces({ casos: [] }), veces({ casos: CASOS.slice(2), dice: 'Desde 1990, las una veces, de 61 a 61 de cada 100 toneladas.' }), veces({ casos: CASOS.slice(1) }), veces({ casos: [...CASOS, { cuando: '2023', valor: 53 }] }),
+    ...[{ valor: '61' }, { valor: 62 }, { cuando: '' }, { cuando: '1992' }, { cuando: '2027' }].map(elUltimo), veces({ unidad: '' }), veces({ dice: '' }),
+    ...['Hubo cinco: las cinco veces, de 15 a 61 de cada 100 toneladas.', 'Desde 1990, las tres veces, de 24 a 61 de cada 100 toneladas.', 'Otras tres veces, de 15 a 61 de cada 100 toneladas.', 'Desde 1990, las tres veces, de 61 a 15 de cada 100 toneladas.', 'Desde 1990, las tres veces, de 15 a 61 de cada 100 soles.', 'En 2027, como las tres veces, de 15 a 61 de cada 100 toneladas.', 'Volvería como las tres veces, de 15 a 61 de cada 100 toneladas.', `${VEZ.dice} Lo usual son 2581.`].map(dicen));
+  noEncadena('las otras veces no dice de dónde', veces({ fuentes: undefined }), veces({ fuentes: [] }), veces({ fuentes: [DE_QUIEN, { ...DE_QUIEN, cita: '' }] }));
+  noEncadena('las otras veces ya venció', ...[undefined, { fecha: '2027-01-31' }, { ...VENCE.vence, fecha: '2026-12-20' }, { ...VENCE.vence, fecha: '2027-06-24' }].map((vence) => veces({ vence })));
+  falla('K12', dicen(`${VEZ.dice} Cifra provisional.`)); falla('K12', suCaja('salud', { ultimo: { ...CONTADO, dice: 'Cifra provisional' } }));
+});
+
 test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, y vence', () => {
   const espera = (m) => suCaja('calor', { esperado: dijo(-1, { ...VENCE, ...m }) });
   noEncadena('quién lo dijo o qué día', ...[{ valor: '1' }, { cuando: '' }, { quien: '' }, { cita: undefined }, { url: '' }, { fecha: '2026' }, { fecha: '2026-12-22' }].map(espera), suCaja('comida', { otrosEsperado: [dijo(1, { fecha: '2026-12' })] }));
