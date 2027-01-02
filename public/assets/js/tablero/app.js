@@ -72,6 +72,7 @@ import { detalleColumnas } from './dos-columnas.js';
 import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { volver } from './volver.js';
+import { abrePartes, pide } from './canal.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
 
@@ -91,16 +92,17 @@ const acceso = () => c.estado().acceso;
 const pantallaActual = () => laQueToca(acceso(), pedida());
 /** De quién es lo que se ve: si en otra pestaña entró otra cuenta, el servidor lo dice en vez de mezclarlas. */
 const deCuenta = () => (cuenta ? { 'X-Tablero-Usuario': cuenta } : {});
-const pideJson = (ruta, cuerpo, signal, mas = {}) => fetch(API + ruta, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...mas }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
+const pideJson = (ruta, cuerpo, signal, mas = {}) => pide(API + ruta, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...mas }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
 
 const c = consultor({
-  pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: { ...(etag ? { 'If-None-Match': etag } : {}), ...deCuenta() }, credentials: 'same-origin', cache: 'no-store' }),
+  pide: (etag, signal) => pide(`${API}estado`, { signal, headers: { ...(etag ? { 'If-None-Match': etag } : {}), ...deCuenta() }, credentials: 'same-origin', cache: 'no-store' }),
+  lee: (r) => abrePartes(`${API}estado`, r),
   visible: () => !document.hidden,
   expira: () => expira,
   avisa: (e) => { vigia.sigue(e); dibuja(e); pideMapa(); if (vista) mapa.pide(); },
 });
 const ayer = deAyer({
-  pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
+  pide: (signal) => pide(`${API}ayer`, { signal, credentials: 'same-origin' }),
   avisa: () => dibuja(c.estado()),
 });
 const propios = avances({
@@ -114,7 +116,7 @@ const sitio = lecturas({
 });
 /** «Pedir datos»: solo sale si la cuenta lo tiene. La cuenta va con el pedido, para no gastar el turno de otra que entró en otra pestaña. */
 const datos = pedido({
-  pide: (method, signal) => fetch(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...deCuenta() }, ...(method === 'POST' ? { body: '{}' } : {}) }),
+  pide: (method, signal) => pide(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...deCuenta() }, ...(method === 'POST' ? { body: '{}' } : {}) }),
   dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(), enPantalla: () => c.estado().docs.externo?.generadoEn,
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
@@ -638,6 +640,11 @@ const pideIngreso = (datos) => conPlazo(async (signal) => {
   return { ok: r.ok, status: r.status, cuerpo: await r.json().catch(() => ({})) };
 });
 
+const noEntro = (x) => {
+  if (x instanceof Tarda) return 'El servidor no responde. Vuelva a intentar en un minuto.';
+  return x.name === 'FallaDeCanal' ? x.message : 'Sin conexión con el servidor. Vuelva a intentar.';
+};
+
 async function ingresar(ev) {
   ev.preventDefault();
   if (ingresando) return;
@@ -653,7 +660,7 @@ async function ingresar(ev) {
     $('#clave').value = '';
     await vigia.vuelve(cuerpo);
   } catch (x) {
-    error.textContent = x instanceof Tarda ? 'El servidor no responde. Vuelva a intentar en un minuto.' : 'Sin conexión con el servidor. Vuelva a intentar.';
+    error.textContent = noEntro(x);
   } finally {
     ocupa(false);
   }
@@ -707,10 +714,13 @@ function escucha() {
   window.addEventListener('resize', () => { if (leer.cumple(APILADAS) !== apilada) alDia(); });
 }
 
+let porQue = ACCESO; // por qué se pide entrar
 const pideCuenta = () => conPlazo(async (signal) => {
-  const r = await fetch(`${API}me`, { signal, credentials: 'same-origin', cache: 'no-store' });
+  const r = await pide(`${API}me`, { signal, credentials: 'same-origin', cache: 'no-store' });
   if (!r.ok && r.status !== 401) throw new Error(String(r.status));
-  return r.ok ? r.json() : null;
+  const perfil = await r.json();
+  porQue = perfil.sinCanal ? perfil.error : ACCESO;
+  return r.ok ? perfil : null;
 });
 
 /** Alguien ingresó o salió mientras se preguntaba. */
@@ -725,7 +735,7 @@ async function retoma() {
     caido = null;
     if (sobra()) return;
     diceReintento();
-    motivo(ACCESO);
+    motivo(porQue);
     if (perfil) await entra(perfil);
   } catch {
     if (sobra()) return;

@@ -105,7 +105,7 @@ ONE).
 
 ## Código
 
-El código se publica bajo licencia MIT (ver `LICENSE`).
+El código se publica bajo licencia MIT (ver `LICENSE`). La copia de ML-KEM en `public/assets/js/terceros/` es de [noble-post-quantum](https://github.com/paulmillr/noble-post-quantum), de Paul Miller, también MIT.
 
 Las letras de los estilos del Tablero (Source Serif 4, Source Sans 3, IBM Plex Sans, Newsreader, Libre Franklin, Archivo y Figtree) van con la SIL Open
 Font License 1.1: `public/assets/fuentes/estilos/OFL.txt`.

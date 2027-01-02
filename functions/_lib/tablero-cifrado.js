@@ -37,16 +37,22 @@ export const estaCifrado = (cuerpo) => cuerpo.startsWith(INICIO);
 async function unaLlave(texto, i) {
   const bytes = bytesDeLlave(texto);
   if (!bytes) throw new FallaDeCifrado('llave-mal-escrita', `número ${i + 1}`);
-  return { huella: await huellaDe(bytes), clave: await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']) };
+  return { huella: await huellaDe(bytes), clave: await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']), canal: await paraCanal(bytes) };
+}
+
+/** Otra llave que sale de la misma, para los boletos del canal (tablero-canal.js): ninguna de las dos sirve para lo de la otra. */
+async function paraCanal(bytes) {
+  const base = await crypto.subtle.importKey('raw', bytes, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('tablero-canal/1:boleto') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
 let puesto = { texto: null, llavero: null };
-/** {activa, porHuella, leidas}. Se recuerda ya resuelto y no como promesa: en Workers, esperar una promesa de otra solicitud puede no terminar nunca. */
+/** {activa, porHuella, canales, leidas}. Se recuerda ya resuelto y no como promesa: en Workers, esperar una promesa de otra solicitud puede no terminar nunca. */
 export async function llavero(env) {
   const texto = String(env.TABLERO_CIFRADO ?? '').trim();
   if (puesto.texto === texto) return puesto.llavero;
   const llaves = await Promise.all(texto.split(/[\s,]+/).filter(Boolean).map(unaLlave));
-  puesto = { texto, llavero: { activa: llaves[0] ?? null, porHuella: new Map(llaves.map((l) => [l.huella, l.clave])), leidas: new Map() } };
+  puesto = { texto, llavero: { activa: llaves[0] ?? null, porHuella: new Map(llaves.map((l) => [l.huella, l.clave])), canales: new Map(llaves.map((l) => [l.huella, l.canal])), leidas: new Map() } };
   return puesto.llavero;
 }
 

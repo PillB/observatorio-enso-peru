@@ -7,7 +7,7 @@ import { beforeEach, describe, it } from 'node:test';
 
 import { bytesDeLlave, huellaDe, nuevaLlave } from '../../../public/admin/tablero-llave.js';
 import { conDirectos, conCifras, sinCifras } from '../../../public/assets/js/tablero/directos.js';
-import { entorno, entrar, filas, guardar, hace, lote, pedir } from './tablero_ayuda.mjs';
+import { entorno, entrar, filas, guardar, hace, ingresar, lote, pedir } from './tablero_ayuda.mjs';
 
 const { run: vigila } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
 // 32 bytes 00…1f y 20…3f. Sus huellas se calcularon aparte: printf 'tablero-cifrado/1:' seguido de los bytes | sha256sum | cut -c1-12
@@ -318,10 +318,10 @@ describe('empezar de nuevo cuando se perdieron todas las llaves', () => {
 });
 
 describe('las conexiones', () => {
-  const entra = (tlsClientKeyExchangeGroup) => pedir(env, 'login', { method: 'POST', body: { username: 'lectura', password: 'clave-1' }, cf: { tlsClientKeyExchangeGroup } });
+  const entra = async (tlsClientKeyExchangeGroup, clave) => (await ingresar(env, 'lectura', clave, { cf: { tlsClientKeyExchangeGroup } })).r;
   it('se cuentan por tipo, sin decir quién, y solo los ingresos que entraron', async () => {
     for (const g of ['X25519MLKEM768', 'X25519MLKEM768', 'X25519', '<b>raro', undefined]) assert.equal((await entra(g)).status, 200);
-    await pedir(env, 'login', { method: 'POST', body: { username: 'lectura', password: 'mala' }, cf: { tlsClientKeyExchangeGroup: 'P-256' } });
+    assert.equal((await entra('P-256', 'mala')).status, 401);
     assert.deepEqual((await lee('cifrado')).conexiones, [{ grupo: 'sin dato', n: 3 }, { grupo: 'X25519MLKEM768', n: 2 }, { grupo: 'X25519', n: 1 }, { grupo: 'otro', n: 1 }]); // «sin dato»: también los dos ingresos de antes de cada prueba
     assert.deepEqual(Object.keys(filas(env, 'SELECT * FROM conexiones')[0]), ['dia', 'grupo', 'n']);
   });

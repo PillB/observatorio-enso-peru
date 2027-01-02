@@ -4,7 +4,7 @@ import { dichoCarga, dichoVe, leeSalud } from './tablero-accesos.js';
 import { dichoPlazo, paisDe, SITUACION, veces } from './tablero-cuentas-dichos.js';
 import { formulario } from './tablero-cuentas-form.js';
 import { vistaIngresos, vistaRegistro } from './tablero-cuentas-registro.js';
-import { api, cuando, h, pon, urlDe } from './tablero-piezas.js';
+import { api, bajaCsv, cuando, h, pon } from './tablero-piezas.js';
 
 const PRONTO_MS = 7 * 864e5;
 const venceProxima = (c) => c.situacion === 'activa' && c.vence && Date.parse(c.vence) - Date.now() < PRONTO_MS;
@@ -193,7 +193,7 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
 
   cx.muestra();
   pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Cuentas'), h('p', { class: 'muted' }, suma(cuentas))),
-    h('div', { class: 'tc-barra' }, boton('Cuenta nueva', 'btn btn-primary', () => edita(null)), boton('Registro de uso', 'btn', () => cx.trae(() => vistaRegistro(raiz, cx, cuentas.map((c) => c.usuario), vuelveSiPuede))), h('a', { class: 'btn', href: urlDe('cuentas/exportar?que=cuentas'), download: '' }, 'Descargar CSV')),
+    h('div', { class: 'tc-barra' }, boton('Cuenta nueva', 'btn btn-primary', () => edita(null)), boton('Registro de uso', 'btn', () => cx.trae(() => vistaRegistro(raiz, cx, cuentas.map((c) => c.usuario), vuelveSiPuede))), boton('Descargar CSV', 'btn', () => bajaCsv('cuentas/exportar?que=cuentas', 'tablero-cuentas.csv').catch(cx.falla))),
     h('div', { class: 'tc-barra' }, h('label', { class: 'tc-buscar' }, 'Buscar por nombre, usuario o correo', h('input', { type: 'search', oninput: (ev) => { busca = ev.target.value; dibuja(); } })),
       h('label', { class: 'tc-buscar' }, 'Mostrar', h('select', { onchange: (ev) => { filtro = ev.target.value; dibuja(); } }, Object.entries(FILTROS).map(([v, [t]]) => h('option', { value: v }, t))))), cuantas, lista);
   dibuja();

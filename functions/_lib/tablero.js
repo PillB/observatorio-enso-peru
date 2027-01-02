@@ -1,6 +1,7 @@
 // API del tablero estratégico, bajo /api/tablero/. Corre como Pages Function, con una base D1 propia (TABLERO_DB) y
 // cuentas propias (TABLERO_USERS y la tabla `cuentas`): nada de esto se comparte con la consola de lugares.
 //
+//   POST canal                                sin sesión: la segunda capa cifrada entre el navegador y el servidor (tablero-canal.js)
 //   POST login, POST logout, GET me           sesión de 12 horas (sesion.js)
 //   GET  estado                               {externo, interno, indicadores, hechos, prospectiva, acceso} con ETag; solo quien tiene pantallas, y solo lo que ellas usan
 //   GET  externo                              el documento externo solo, para comparar un hecho antes de anotarlo: quien escribe hechos externos
@@ -26,6 +27,7 @@
 import { pedirActualizacion, seOfrece, verActualizacion } from './tablero-actualizacion.js';
 import { exigirAccess } from './tablero-access.js';
 import { crearTablas, esDemo, hechosDeVerdad, horaZ, leerAlCorte, leerVigentes, aRegistro, modo, ultimoDocumento } from './tablero-base.js';
+import { ataSesion, canalDe, envuelve, faltaCanal, faltaSaludo, leeCuerpo, parteSellada, saludo } from './tablero-canal.js';
 import { diceFalla, FallaDeCifrado } from './tablero-cifrado.js';
 import { cifrarGuardados, cuentaConexion, seLeen, verCifrado } from './tablero-cifrado-admin.js';
 import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
@@ -43,7 +45,7 @@ import { publico } from './tablero-publico.js';
 import { alaHora } from './qa-avisos.js';
 import { radar, tormentas } from './tablero-tormentas.js';
 import {
-  checkWrite, clientIp, createConsole, fail, json, noTable, readJson, sha256,
+  clientIp, createConsole, fail, json, noTable, sha256,
 } from './sesion.js';
 
 export const COOKIE = '__Host-tablero_session';
@@ -126,10 +128,12 @@ async function estado(c) {
     hechos(db, env, ahora, session), anotaUnaVez(c, 'vio', session.interno ? 'tablero-interno' : 'tablero-externo'),
   ]);
   // Los documentos de los robots se pegan tal cual: volver a leerlos gastaría la CPU del plan gratuito.
-  const cuerpo = `{"externo":${externo?.cuerpo ?? 'null'},"interno":${JSON.stringify(interno)},"indicadores":${JSON.stringify(indicadores)},"hechos":${JSON.stringify(anotados)},"prospectiva":${prospectiva?.cuerpo ?? 'null'},"acceso":${JSON.stringify(acceso)}}`;
+  const [suyo, cifras] = await Promise.all([parteSellada(c.canal, 'interno', interno), parteSellada(c.canal, 'indicadores', indicadores)]);
+  const cuerpo = `{"externo":${externo?.cuerpo ?? 'null'},"interno":${suyo},"indicadores":${cifras},"hechos":${JSON.stringify(anotados)},"prospectiva":${prospectiva?.cuerpo ?? 'null'},"acceso":${JSON.stringify(acceso)}}`;
   // generadoEn cambia en cada lectura: fuera de la etiqueta, para que «nada cambió» se pueda responder con 304. El acceso va
-  // adentro: a quien se le quitó algo no se le puede responder «nada cambió».
-  const etag = `"${await sha256([externo?.sha256, prospectiva?.sha256, sinHora(interno), sinHora(indicadores), sinHora(anotados), JSON.stringify(acceso)].join('|'))}"`;
+  // adentro: a quien se le quitó algo no se le puede responder «nada cambió». La llave del canal también: la etiqueta va a la vista, y sin ella
+  // se podría adivinar una cifra probando valores.
+  const etag = `"${await sha256([c.canal?.llave, externo?.sha256, prospectiva?.sha256, sinHora(interno), sinHora(indicadores), sinHora(anotados), JSON.stringify(acceso)].join('|'))}"`;
   return conEtiqueta(request, cuerpo, etag);
 }
 
@@ -198,26 +202,35 @@ async function ingesta(request, env, tipo) {
 
 const sinBase = () => fail(503, 'El tablero no está configurado todavía: falta la base de datos (TABLERO_DB).');
 
+/** El canal y el cuerpo de un pedido que llega antes de la sesión, o por qué no se sigue. */
+async function alSaludar(request, env, url) {
+  const canal = await canalDe(request, env), falta = await faltaSaludo(env, canal);
+  return falta ? { no: falta } : { canal, ...await leeCuerpo(request, url, canal, MAX_CUERPO) };
+}
+
 async function ingreso(request, env, url) {
   if (request.method !== 'POST') return fail(405, 'Método no permitido.', { Allow: 'POST' });
-  const no = checkWrite(request, url);
+  const { canal, no, body } = await alSaludar(request, env, url);
   if (no) return no;
-  const body = await readJson(request, MAX_CUERPO);
-  return conTablas(env.TABLERO_DB, async () => {
+  const r = await conTablas(env.TABLERO_DB, async () => {
     if (!await hayCuentas(env)) return fail(503, 'No hay cuentas configuradas (TABLERO_USERS).');
-    const r = await consola.login(env, url, body, clientIp(request), { previous: await consola.tokenHashes(request), seen: desdeDonde(request) });
-    if (r.ok) await cuentaConexion(env.TABLERO_DB, request);
-    return r;
+    const si = await consola.login(env, url, body, clientIp(request), { previous: await consola.tokenHashes(request), seen: desdeDonde(request), extra: ataSesion(env, canal) });
+    if (si.ok) await cuentaConexion(env.TABLERO_DB, request);
+    return si;
   });
+  return envuelve(r, canal);
 }
 
 async function invitado(request, env, url) {
   if (request.method !== 'POST') return fail(405, 'Método no permitido.', { Allow: 'POST' });
-  const body = await readJson(request, MAX_CUERPO);
-  return conTablas(env.TABLERO_DB, () => invitacion({ request, url, env, body, consola }));
+  const { canal, no, body } = await alSaludar(request, env, url);
+  if (no) return no;
+  return envuelve(await conTablas(env.TABLERO_DB, () => invitacion({ request, env, body, consola })), canal);
 }
 
-const SIN_SESION = { login: ingreso, invitacion: invitado };
+const SIN_SESION = { login: ingreso, invitacion: invitado, canal: saludo };
+/** `estado` cifra por partes, y `externo` es público. */
+const SIN_ENVOLVER = new Set(['estado', 'externo']);
 
 /**
  * La página dice qué cuenta muestra. En una computadora compartida, otra pestaña puede haber cambiado la sesión: sin esto,
@@ -242,15 +255,21 @@ async function conSesion(request, env, url, ruta) {
   const metodos = Object.hasOwn(CON_SESION, ruta) ? CON_SESION[ruta] : null;
   if (!metodos) return fail(404, 'No existe.');
   if (!Object.hasOwn(metodos, request.method)) return fail(405, 'Método no permitido.', { Allow: Object.keys(metodos).join(', ') });
-  const c = { request, env, url, db, session, consola, ip: clientIp(request), body: null };
-  if (request.method === 'POST') {
-    const no = checkWrite(request, url);
-    if (no) return no;
-    c.body = await readJson(request, ruta === 'registros/lote' ? MAX_LOTE : MAX_CUERPO);
-  }
+  const c = { request, env, url, db, session, consola, canal: ruta === 'logout' ? null : await canalDe(request, env, session.tokenHash), ip: clientIp(request), body: null };
+  const no = await recibe(c, ruta);
+  if (no) return no;
   const r = await metodos[request.method](c);
   if (r.status === 403) await anotaUnaVez(c, 'sin-permiso', ruta); // quien prueba puertas que no son suyas deja rastro
-  return r;
+  return SIN_ENVOLVER.has(ruta) ? r : envuelve(r, c.canal);
+}
+
+/** Deja el cuerpo en `c.body`. Devuelve por qué no se sigue, o null. */
+async function recibe(c, ruta) {
+  const falta = ruta === 'logout' ? null : await faltaCanal(c.request, c.env, c.session, c.canal);
+  if (falta || c.request.method !== 'POST') return falta;
+  const { no, body } = await leeCuerpo(c.request, c.url, c.canal, ruta === 'registros/lote' ? MAX_LOTE : MAX_CUERPO);
+  c.body = body;
+  return no;
 }
 
 /** Lo que se lee sin cuenta. Ninguna de estas rutas recibe parámetros: qué documento devuelven está escrito aquí. */

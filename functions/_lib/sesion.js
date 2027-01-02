@@ -280,19 +280,19 @@ export function createConsole({
   async function openSession(env, url, t, u) {
     const base = db(env);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
-    const end = sessionEnd(u);
+    const end = sessionEnd(u), tokenHash = await sha256(mark(u) + token);
     await base.batch([
       base.prepare(`DELETE FROM ${sessions} WHERE expires_at <= ?`).bind(nowIso()),
       // Quien vuelve a escribir su contraseña recibe otra sesión, y la que tenía se cierra (OWASP ASVS 5.0, 7.2.4).
       base.prepare(`DELETE FROM ${sessions} WHERE token_hash IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(t.previous)),
       base.prepare(`DELETE FROM ${attempts} WHERE key = ?`).bind(t.userKey),
       base.prepare(`INSERT INTO ${sessions} (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
-        .bind(await sha256(mark(u) + token), t.username, sessionRole(u), nowIso(), zulu(end)),
+        .bind(tokenHash, t.username, sessionRole(u), nowIso(), zulu(end)),
       auditStmt(base, t.username, 'login', t.ip, null, t.seen),
     ]);
     await purge(env);
     const secure = url.protocol === 'https:' || isLocal(url);
-    return json({ ...profile(t.username, u, env), expiresAt: new Date(end).toISOString() }, 200, {
+    return json({ ...profile(t.username, u, env), expiresAt: new Date(end).toISOString(), ...await t.extra(tokenHash) }, 200, {
       'Set-Cookie': `${cookie}=${token}; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Strict; Max-Age=${Math.ceil((end - Date.now()) / 1000)}`,
     });
   }
@@ -308,10 +308,11 @@ export function createConsole({
 
   const admit = (env, url, t, u) => (u.closed ? refuseClosed(env, t, u) : openSession(env, url, t, u));
 
-  /** `previous`: las huellas posibles de la sesión que este navegador ya tenía (`tokenHashes`). `seen`: lo que se anota además de la IP. */
-  async function login(env, url, body, ip, { previous = [], seen = null } = {}) {
+  /** `previous`: las huellas posibles de la sesión que este navegador ya tenía (`tokenHashes`). `seen`: lo que se anota además de la IP.
+   * `extra(huella de la sesión nueva)`: lo que esa consola agrega a la respuesta. */
+  async function login(env, url, body, ip, { previous = [], seen = null, extra = () => ({}) } = {}) {
     const username = String(body.username || '').trim().toLowerCase().slice(0, 40);
-    const t = { username, ip, previous, seen, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
+    const t = { username, ip, previous, seen, extra, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
     t.fails = await readFails(db(env), t.ipKey, t.userKey, t.now);
     if (t.fails.ip >= LOGIN_MAX_IP || t.fails.user >= LOGIN_MAX_USER) {
       return fail(429, 'Demasiados intentos. Espere 15 minutos.', { 'Retry-After': String(LOGIN_WINDOW_S) });

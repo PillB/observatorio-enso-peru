@@ -60,7 +60,7 @@ export async function seLeen(db, env) {
   return results.every((r) => hay.has(r.k));
 }
 
-export const verCifrado = async ({ db, env }) => json({ ...await comoVa(db, env), conexiones: await conexiones(db) });
+export const verCifrado = async ({ db, env, canal }) => json({ ...await comoVa(db, env), canal: Boolean(canal), conexiones: await conexiones(db) });
 
 // --- Cifrar lo guardado ----------------------------------------------------------------------------------------------
 

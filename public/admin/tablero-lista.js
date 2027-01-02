@@ -4,7 +4,7 @@ import { abreCatalogo } from './tablero-catalogo.js';
 import { cambiosEntre, queChoca, reenvio } from './tablero-envio.js';
 import { abreFormulario, claveNueva, editable, enviar } from './tablero-guardar.js';
 import { coincide } from './tablero-pegar.js';
-import { api, cuando, h, mostrar, nombresDeUbigeo, plazo, pon, tabla, urlDe } from './tablero-piezas.js';
+import { api, bajaCsv, cuando, h, mostrar, nombresDeUbigeo, plazo, pon, tabla } from './tablero-piezas.js';
 
 const PALABRA = { vigente: 'Al día', vencido: 'Venció', falta: 'Sin reporte', fijo: 'Guardado' };
 const CONFIRMACIONES_MAX = 3; // a la cuarta, el servidor pide revisar campo por campo
@@ -215,7 +215,7 @@ export async function vistaTipo(raiz, cx, tipo, mensaje = '') {
     f.r && boton('Historial', () => abreHistorial(cx, tipo, f).catch(cx.falla), 'btn-small'),
   ];
   const abre = {
-    juntas: (cuales) => llena(cuales), nuevo, confirmar: (cuales) => abreConfirmar(raiz, cx, tipo, cuales, fin), pegar: () => abreCatalogo(raiz, cx, data.registros, fin),
+    juntas: (cuales) => llena(cuales), nuevo, confirmar: (cuales) => abreConfirmar(raiz, cx, tipo, cuales, fin), pegar: () => abreCatalogo(raiz, cx, data.registros, fin), baja: () => bajaCsv(`exportar?tipo=${tipo}`, `tablero-${tipo}.csv`).catch(cx.falla),
   };
   const ol = h('ol', { class: 'gc-list' }, filas.map((f) => filaLista(f, tipo, acciones)));
   cx.muestra();
@@ -237,7 +237,7 @@ function barra(tipo, filas, data, abre) {
     vencidas.length > 1 && boton(`Llenar las ${vencidas.length} que vencieron`, () => abre.juntas(vencidas)),
     seAgrega(tipo) && boton(NUEVO[tipo] || 'Agregar', abre.nuevo),
     tipo === 'sede' && boton('Pegar desde Excel', abre.pegar),
-    filas.some((f) => f.r) && h('a', { class: 'btn', href: urlDe(`exportar?tipo=${tipo}`), download: `tablero-${tipo}.csv` }, 'Descargar CSV'));
+    filas.some((f) => f.r) && boton('Descargar CSV', abre.baja));
 }
 
 function buscador(ol, filas) {
