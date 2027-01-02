@@ -40,6 +40,8 @@ PROMEDIO = ("ultimo", "estacional", "ets", "arima")
 LARGO = "-largo"
 LARGOS = {f"arima{LARGO}": CLASICOS["arima"], f"lineal{LARGO}": lineal("P"), f"arboles{LARGO}": arboles("P")}
 PROPIOS = {"lineal": lineal, "var": partial(var, sigue=True), "arboles": arboles, "red": red}
+#: Los cinco de la ``junta``, que se cerraron antes de la primera nota. Los que miran series ya entrenados no van en ella.
+DE_LA_JUNTA = (*PROPIOS, "tabpfn")
 
 
 def _series(ruta: Path) -> set[str]:
@@ -104,12 +106,9 @@ def junta(corridas: Path, grupo: str) -> banco.Corrida:
 
 
 def medias(hechos: Sequence[str]) -> dict[str, tuple[str, ...]]:
-    """``promedio-4`` y, por cada juego, la ``junta``: los propios que corrieron con ese juego y ``promedio-4``, con el mismo peso."""
-    sale = {"promedio-4": PROMEDIO}
-    for j in JUEGOS:
-        suyos = tuple(m for m in hechos if m.endswith(f"-{j}"))
-        sale.update({f"junta-{j}": (*suyos, "promedio-4")} if suyos else {})
-    return sale
+    """``promedio-4`` y, por cada juego en que corrieron los cinco, la ``junta``: ellos y ``promedio-4``, con el mismo peso. Con cuatro no es la misma junta."""
+    juntas = {f"junta-{j}": tuple(f"{m}-{j}" for m in DE_LA_JUNTA) for j in JUEGOS}
+    return {"promedio-4": PROMEDIO, **{n: (*suyos, "promedio-4") for n, suyos in juntas.items() if {*suyos} <= {*hechos}}}
 
 
 # --- Comparar --------------------------------------------------------------------------------------------------------------

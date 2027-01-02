@@ -70,8 +70,17 @@ def test_el_rival_es_la_mejor_regla_simple_con_el_ancho_de_su_grupo(comparado):
 def test_van_todos_ordenados_y_queda_anotado_cada_uno_con_los_lunes_que_llevan_nota(comparado):
     ancho, _, anotados = comparado
     orden = [x["modelo"].removesuffix(ancho) for x in anotados]
-    assert orden[:3] == ["lineal-PI", "lineal-PIC", "ets"] and set(orden) == {*ERRA, "promedio-4", "junta-P", "junta-PI", "junta-PIC"}
+    assert orden[:3] == ["lineal-PI", "lineal-PIC", "ets"] and set(orden) == {*ERRA, "promedio-4"}
     assert {x["origenes"] for x in anotados} == {"40"}  # los 12 de antes de 2022 solo corrigen el ancho
+
+
+def test_la_junta_es_de_los_cinco_propios_y_no_de_todo_lo_que_corrio():
+    """Así se escribió antes de la primera nota. El 1 de enero de 2027 entraban también los grandes, hasta el que vio series públicas de esos años."""
+    cinco = [f"{m}-PI" for m in ("lineal", "var", "arboles", "red", "tabpfn")]
+    hechos = ["ultimo", *cinco, "toto-2-PI", "chronos-2-PI", "chronos-2-synth-PI", "lineal-P", "var-P"]
+    juntas = rivales.medias(hechos)
+    assert {*juntas} == {"promedio-4", "junta-PI"} and sorted(juntas["junta-PI"]) == sorted([*cinco, "promedio-4"])
+    assert "junta-PI" not in rivales.medias([m for m in hechos if m != "red-PI"])  # con cuatro no es la misma
 
 
 def test_cada_ayuda_se_mide_contra_el_mismo_modelo_sin_ella(comparado):
