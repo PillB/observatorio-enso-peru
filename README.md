@@ -103,6 +103,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 
 ## Documentación
 
+- [Cómo trabajar y montar cada pieza](docs/guia-equipos.md): para quien se suma al proyecto; la terminal, Cloud Shell, Cloudflare, GitHub, n8n y los recolectores, qué clave va en cada lugar y cómo se conecta todo
 - [Dónde corre cada cosa](docs/infraestructura.md): el sitio, el backend, la base D1, los trabajos programados, los recolectores, las ramas de datos y dónde está cada secreto, en una página
 - [Arquitectura y contrato de datos](docs/arquitectura.md): diagrama simple, completo y diecisiete anexos de detalle (A1 a A17, entre ellos el nivel y las zonas de cada aviso, el boletín por correo, la calidad de los datos y el Tablero), en estático y en el explorador interactivo (`/arquitectura.html`)
 - [Versiones A y B del sitio, selector y analítica de uso](docs/analitica-uso.md)
