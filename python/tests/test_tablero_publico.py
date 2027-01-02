@@ -621,13 +621,25 @@ def rama_con_aceituna(route):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
-def test_de_la_lista_de_cosechas_se_baja_a_la_aceituna(abre, ancho, alto):
+@pytest.mark.parametrize("ancho, alto, grupo, boton", [(1366, 768, ".dur-alimentos", "Ver esas cosechas"), (390, 844, ".dur-alimentos", "Ver esas cosechas"), (390, 844, ".dur-cuales", "Aceituna")])
+def test_de_los_alimentos_se_baja_a_la_aceituna(abre, ancho, alto, grupo, boton):
     page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_aceituna, ancho=ancho, alto=alto)
-    page.locator(".dur-alimentos").get_by_role("button", name="Ver esas cosechas").focus()
+    page.locator(grupo).get_by_role("button", name=boton).focus()
     page.keyboard.press("Enter")
     suya = page.locator(".dur-aceituna h3")
     assert page.evaluate("document.activeElement.textContent") == suya.inner_text() and suya.evaluate("(x) => { const { top, bottom } = x.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }")
+
+
+@pytest.mark.browser
+def test_en_un_telefono_los_alimentos_van_antes_del_dibujo_y_cada_uno_lleva_al_suyo(abre):
+    """Quien leía «de papa» antes que los otros nombres cerraba la página."""
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_nino, ancho=390, alto=844)
+    limon = page.locator(".dur-cuales").get_by_role("button", name="Limón", exact=True)
+    limon.wait_for()
+    assert page.evaluate("document.querySelector('.dur-cuales').getBoundingClientRect().bottom <= document.querySelector('.dur-maquina').getBoundingClientRect().top")
+    limon.focus()
+    page.keyboard.press("Enter")
+    assert [page.locator(".dur-suyo h3").inner_text(), limon.get_attribute("aria-pressed"), limon.evaluate("(x) => x === document.activeElement")] == ["Limón", "true", True]
 
 
 @pytest.mark.browser
@@ -644,10 +656,13 @@ def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
 
 
 def la_cadena() -> dict:
-    """Una cadena del mar a la gente de cifras inventadas. Lo que se espera vence un mes después del documento."""
+    """Una cadena del mar a la gente de cifras inventadas. Lo que se espera vence un mes después del documento. La última cifra es de las que llevan su condición al lado: es lo más largo que va en un renglón."""
     a = json.loads((ROOT / "python/tests/fixtures/cadenas/arrastre.json").read_text(encoding="utf-8"))["arrastre"][0]
     vence = {"fecha": f"{_su_dia(la_copia()) + timedelta(days=30)}", "que": "ejemplo", "exacta": False}
-    return {**a, "cajas": [{**c, "esperado": {**c["esperado"], "vence": vence}} if "esperado" in c else c for c in a["cajas"]]}
+    cajas = [{**c, "esperado": {**c["esperado"], "vence": vence}} if "esperado" in c else c for c in a["cajas"]]
+    (pobreza,) = (c for c in cajas if c["id"] == "pobreza")
+    pobreza |= {"dice": "Si la pesca empieza tarde, serían 20 000 menos.", "esperado": {**pobreza["esperado"], "valor": -20000}}
+    return {**a, "cajas": cajas}
 
 
 def lo_que_hacen():
@@ -682,16 +697,19 @@ CAJAS = """() => {
   const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const pisan = l.flatMap((a, i) => l.slice(i + 1).filter((b) => choca(de(a), de(b))).map((b) => `${a.dataset.caja} y ${b.dataset.caja}`));
   const sale = (x, c) => x.width && (x.right > c.right + 1 || x.left < c.left - 1 || x.bottom > c.bottom + 1 || x.top < c.top - 1);
-  const salen = l.filter((c) => [...c.querySelectorAll('strong, .arr-cifras b')].some((x) => sale(de(x), de(c)) || x.scrollWidth > x.clientWidth + 1 && x.clientWidth)).map((c) => c.dataset.caja);
+  const salen = l.filter((c) => [...c.querySelectorAll('strong, .arr-cifras b, .arr-si')].some((x) => sale(de(x), de(c)) || x.scrollWidth > x.clientWidth + 1 && x.clientWidth)).map((c) => c.dataset.caja);
   return [pisan, salen, Math.max(0, document.documentElement.scrollWidth - innerWidth)];
 }"""
 
 
-# Qué cajas, al abrirlas, llevan algo que se sale por el lado: con la letra al doble, una barra que no dejaba partir su renglón cortaba también las frases.
+# Qué cajas, al abrirlas, llevan letras que se salen por el lado: con la letra al doble, una barra que no dejaba partir su renglón cortaba también las frases.
+# Se mide el texto y no su elemento, que puede caber entero mientras lo escrito sigue de largo: así se perdía «si la pesca empieza tarde» a 320.
 CORTADAS = """() => [...document.querySelectorAll('.arr-caja')].map((c) => c.dataset.caja).filter((id) => {
   document.querySelector(`[data-caja=${id}]`).click();
   const caja = document.querySelector('.arr-cerca'), borde = caja.getBoundingClientRect().right + 1;
-  return [...caja.querySelectorAll('h3, p, li, li > span, b')].some((x) => x.getBoundingClientRect().right > borde);
+  const letras = document.createTreeWalker(caja, NodeFilter.SHOW_TEXT), r = document.createRange();
+  while (letras.nextNode()) { r.selectNodeContents(letras.currentNode); if ([...r.getClientRects()].some((x) => x.right > borde)) return true; }
+  return false;
 })"""
 
 

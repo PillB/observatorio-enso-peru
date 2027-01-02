@@ -75,7 +75,7 @@ test('lo de la papa va con lo que se espera primero y el otro camino después; s
 /** Un alimento en el dibujo: lo que dice cada renglón, de arriba abajo, con el mes en que empieza, y cada casilla con cuánto lleva de anaranjado. */
 const enMeses = (x, w) => [Math.round(x / 100) + 1, Math.round((Number(x) + Number(w)) / 100)];
 function renglones(h, id) {
-  const li = h.match(new RegExp(`data-cosecha="${id}"[\\s\\S]*?</li>`))[0], filas = new Map(), cajas = (clase) => [...li.matchAll(new RegExp(`class="dur-celda ${clase}" x="(\\d+)" y="([\\d.]+)" width="([\\d.]+)"`, 'g'))];
+  const li = h.match(new RegExp(`class="dur-quien" data-cosecha="${id}"[\\s\\S]*?</li>`))[0], filas = new Map(), cajas = (clase) => [...li.matchAll(new RegExp(`class="dur-celda ${clase}" x="(\\d+)" y="([\\d.]+)" width="([\\d.]+)"`, 'g'))];
   const texto = [...li.matchAll(/class="dur-cifra" x="([\d.]+)%" y="([\d.]+)"[^>]*>([^<]+)</g)].map(([, ...x]) => x), escritos = texto.flatMap(([x, y, t], i) => (t === 'calor en' ? [[x, (Number(y) + Number(texto[i + 1][1])) / 2, `calor en ${texto[i + 1][2]}`]] : texto[i - 1]?.[2] === 'calor en' ? [] : [[x, y, t]])); // en dos renglones es un solo letrero
   for (const [x, suY, t] of escritos) { const y = Math.round(suY); filas.set(y, [...(filas.get(y) ?? []), [(Number(x) * 12) / 100 + 0.5, t].map((v) => (typeof v === 'number' ? Math.round(v * 2) / 2 : v))]); }
   const parte = (clase) => cajas(clase).map(([, x, y, w]) => [enMeses(x, 0)[0], Number(y), Math.round(Number(w) / 0.94)]);
@@ -222,6 +222,9 @@ test('la aceituna: cada cosecha con el mar del invierno de antes y cuánto fue d
   const enLista = (x) => x.match(/<ul class="dur-alimentos">[\s\S]*?<\/ul>/)[0].split('<li ').at(-1); assert.match(limpio(`<li ${enLista(h)}`), /^Aceituna ?El país cosechó menos de la mitad de lo usual en 1984 y 1998\. Ver esas cosechas$/);
   assert.match(enLista(h), /data-baja="aceituna"/); assert.match(h, /dur-aceituna"><div><h3 tabindex="-1">/); assert.doesNotMatch(enLista(h), /<svg|sin dato|data-cosecha/); // ni un mes, ni una casilla vacía: se leería como lo que viene
   assert.deepEqual([conElla({ vence: '2026-12-31' }), DOC].map((x) => ver(null, { doc: x }).includes('data-baja')), [false, false]);
+  const cuales = (x) => [...(x.match(/<div class="tb-periodo dur-cuales"[\s\S]*?<\/div>/)?.[0] ?? '').matchAll(/<button type="button" data-(\w+)="(\w+)"(?: aria-pressed="(\w+)")?>([^<]*)/g)].map(([, ...y]) => y.join(' ').trim()), fono = { mide: { ancha: false, corta: true, mes: 27, letra: 11 } };
+  const TODOS = ver(null, fono).match(/<ul class="dur-alimentos">[\s\S]*?<\/ul>/)[0].match(/data-cosecha="\w+"/g).length, l = cuales(ver(null, { ...fono, doc: conElla() }));
+  assert.deepEqual([l.length, l.at(-1), l.filter((x) => x.includes('true')).length, cuales(ver(null, fono)).length, cuales(h)], [TODOS + 1, 'baja aceituna  Aceituna', 1, TODOS, []]); // en un teléfono, antes del dibujo; en una pantalla ancha la lista ya está a la vista
 });
 
 test('la lluvia de los lugares del limón va debajo de sus cosechas, al lado de la de un año usual y con la misma vara, y no dice que le haga daño', () => {
