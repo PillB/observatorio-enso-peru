@@ -278,7 +278,7 @@ def test_comprobar_la_copia_no_la_envia(con_llave, abre):  # noqa: F811
     expect(t.locator("[data-bloque=infraestructura]")).to_contain_text("21 Locales cerrados")
 
 
-def test_cifrar_lo_guardado_sigue_hasta_acabar_y_no_gira_sin_avanzar(con_llave, abre):  # noqa: F811
+def test_cifrar_lo_guardado_sigue_hasta_acabar_y_no_gira_sin_avanzar(abre):  # noqa: F811
     page, quedan, pedidos = abre("admin1"), [130, 30, 0], []
     base = {"llave": "4384db0c4667", "problema": None, "total": 130, "danados": 0, "conOtra": 0, "faltan": [], "cerrado": False, "conexiones": []}
 

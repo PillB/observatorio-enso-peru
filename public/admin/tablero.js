@@ -234,7 +234,7 @@ $('t-dialogo').addEventListener('close', () => { if (!$('t-dialogo').open) pon($
 if (salir.pendiente()) salir.sale();
 else {
   api('me').then(entra).catch((e) => {
-    verIngreso();
+    verIngreso(e.data?.sinCanal && e.message);
     if (e.status !== 401) $('t-ingreso-error').textContent = e.message;
   });
 }

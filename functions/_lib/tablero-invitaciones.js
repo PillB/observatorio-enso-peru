@@ -5,7 +5,7 @@
 // servidor. Abrir la página no lo gasta, porque los correos y los chats abren los enlaces para revisarlos: se gasta al tocar
 // el botón. En la base queda solo su huella.
 
-import { checkWrite, clientIp, fail, hashPassword, json, nowIso, sha256 } from './sesion.js';
+import { clientIp, fail, hashPassword, json, nowIso, sha256 } from './sesion.js';
 import { horaZ } from './tablero-base.js';
 import { desdeDonde } from './tablero-ingresos.js';
 import { saludCerrada, situacion } from './tablero-cuentas.js';
@@ -53,10 +53,8 @@ async function gasta({ db, consola, request }, usuario, huella) {
   return json({ usuario, clave });
 }
 
-/** POST invitacion {token, crear}. Sin `crear` solo dice de quién es. No hay sesión todavía: el token es la llave. */
-export async function invitacion({ request, url, env, body, consola }) {
-  const no = checkWrite(request, url);
-  if (no) return no;
+/** POST invitacion {token, crear}. Sin `crear` solo dice de quién es. No hay sesión todavía: el token es la llave. De qué sitio viene ya lo miró leeCuerpo. */
+export async function invitacion({ request, env, body, consola }) {
   if (!TOKEN_RE.test(String(body.token || ''))) return fail(400, 'El enlace está incompleto. Cópielo entero, con lo que va después de «#».');
   const db = env.TABLERO_DB, huella = await sha256(body.token);
   const f = await db.prepare('SELECT c.*, i.vence_en FROM invitaciones i JOIN cuentas c ON c.usuario = i.usuario WHERE i.token_hash = ? AND i.vence_en > ?').bind(huella, nowIso()).first();

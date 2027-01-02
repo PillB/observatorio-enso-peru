@@ -52,8 +52,9 @@ BASELINE_REL = "config/complexity-baseline.json"
 JS_TOOL_REL = "scripts/lint"
 PY_SUFFIXES = (".py",)
 JS_SUFFIXES = (".js", ".mjs", ".cjs")
-#: Código generado o de prueba congelada: no se escribe a mano (``n8n/dist`` sale de ``n8n/build.mjs``).
-EXCLUDED_PREFIXES = ("n8n/dist/", "python/tests/fixtures/")
+#: Código generado, de terceros o de prueba congelada: no se escribe a mano (``n8n/dist`` sale de ``n8n/build.mjs``; lo de ``terceros`` tiene su huella en
+#: ``tablero_canal.test.mjs``).
+EXCLUDED_PREFIXES = ("n8n/dist/", "public/assets/js/terceros/", "python/tests/fixtures/")
 SKIPPED_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".ruff_cache", ".wrangler"}
 #: Cuerpos de nodos Code de n8n: n8n los corre dentro de una función, así que se miden como una.
 N8N_CODE_PREFIX = "n8n/nodes/"

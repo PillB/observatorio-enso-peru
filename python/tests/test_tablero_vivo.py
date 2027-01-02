@@ -53,7 +53,7 @@ def test_ingresar_avisa_que_esta_en_eso_y_no_se_manda_tres_veces(abre):  # noqa:
     expect(boton).to_be_disabled()
     page.press("#clave", "Enter")
     page.press("#clave", "Enter")
-    assert api.pedidos.count("login") == 1
+    assert [api.pedidos.count(r) for r in ("canal", "login")] == [1, 0]  # se cuelga antes de mandar la contraseña
     page.clock.run_for(20_000)
     expect(page.locator("#ingreso-error")).to_have_text("El servidor no responde. Vuelva a intentar en un minuto.")
     expect(boton).to_be_enabled()
@@ -141,6 +141,7 @@ def test_ingresar_con_una_salida_pendiente_la_reemplaza(abre):  # noqa: F811
 
 def test_quien_solo_carga_recibe_un_enlace_a_la_consola(abre, sitio):  # noqa: F811
     page, _ = abre(sesion=False)
+    page.route("**/api/tablero/canal", lambda r: r.fulfill(json={"canal": None}))
     page.route("**/api/tablero/login", lambda r: r.fulfill(json={"usuario": "canales1", "veTablero": False}))
     page.fill("#usuario", "canales1")
     page.fill("#clave", "clave-de-prueba-1")

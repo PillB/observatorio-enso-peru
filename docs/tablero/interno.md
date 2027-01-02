@@ -14,6 +14,7 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 
 | Ruta | Quién | Responde |
 |---|---|---|
+| `POST canal` `{kem, punto}` | Cualquiera | `{kem, punto, boleto}`, para cifrar lo que sigue; `{canal: null}` si no hay `TABLERO_CIFRADO` ([cifrado](cifrado.md#el-viaje-entre-el-navegador-y-el-sitio)). Con canal, los cuerpos de ida y vuelta van en `application/octet-stream`, y de `estado` solo `interno` e `indicadores` |
 | `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, hechos, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
 | `GET estado` | Quien tiene alguna pantalla | `{externo, interno, indicadores, hechos, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |

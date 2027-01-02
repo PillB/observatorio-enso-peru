@@ -107,7 +107,8 @@ def entra(page, usuario: str) -> None:
 def api(page, ruta: str, cuerpo=None):
     """La API con la sesión de la página: para preparar datos y para mirar lo que de verdad quedó guardado."""
     return page.evaluate("""async ([ruta, cuerpo]) => {
-      const r = await fetch('/api/tablero/' + ruta, cuerpo ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)} : {});
+      const { pide } = await import('/assets/js/tablero/canal.js');
+      const r = await pide('/api/tablero/' + ruta, cuerpo ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)} : {});
       return {status: r.status, data: await r.json()};
     }""", [ruta, cuerpo])
 
@@ -732,7 +733,7 @@ def test_lo_exportado_vuelve_a_entrar_sin_ningun_cambio(abre):
     assert api(page, "registros", {"tipo": "sede", "demo": True, "expectedRev": 1, "registro": cuerpo})["status"] == 201
     page.get_by_role("button", name="Catálogo de sedes").click()
     with page.expect_download() as d:
-        page.get_by_role("link", name="Descargar CSV").click()
+        page.get_by_role("button", name="Descargar CSV").click()
     texto = Path(d.value.path()).read_text(encoding="utf-8-sig")
     assert {f["sede"] for f in csv.DictReader(io.StringIO(texto))} == {"DEMO-01", "DEMO-02", "DEMO-03"}
     _pega(page, texto)

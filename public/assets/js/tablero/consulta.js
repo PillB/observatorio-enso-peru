@@ -31,13 +31,13 @@ const SIN_SESION = { 401: 'vencida', 403: 'permiso', 409: 'vencida' };
 
 /**
  * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
- *   pide(etag, signal) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
+ *   pide(etag, signal) → Response; lee(Response) → su JSON, con lo cifrado ya abierto; visible() → bool; expira() → hora en que vence la sesión, o null
  *   avisa(estado) recibe {docs, acceso, raros, fallo, sesion, porque, desfase, ultima, vista}; ``porque``: «vencida» o «permiso»
  *   También corre cada minuto aunque no haya llegado nada: la edad de lo que se ve cambia sola.
  * ``vista``: hora del servidor de lo último que llegó bien. ``ultima``, la del equipo, solo mide cuánto pasó.
  * ``desfase``: cuánto se adelanta el reloj del servidor al del equipo; el televisor de una sala puede tener mal la hora.
  */
-export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, espera = ESPERA, reloj = globalThis }) {
+export function consultor({ pide, lee = (r) => r.json(), visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, espera = ESPERA, reloj = globalThis }) {
   let e = { docs: vacio(), acceso: TODO, raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null, vista: null };
   let quien = 0; // cambia al salir y al vencer el plazo: una respuesta que llega después ya no vale
   let etag = null, turno = null, enCurso = false, activo = false, ultimoPedido = -Infinity;
@@ -62,7 +62,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   const aTiempo = () => { if (tarde()) throw new Tarda('El servidor no responde'); };
 
   async function conDatos(r, mia) {
-    const llego = await r.json();
+    const llego = await lee(r);
     if (mia !== quien) return;
     aTiempo();
     const { docs, raros } = aceptar(e.docs, llego), acceso = llego.acceso || TODO;
@@ -84,7 +84,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   /** Se cayó o se colgó: lo anterior queda a la vista. Si el servidor contesta después, esa respuesta ya no cuenta. */
   function falla(x) {
     quien += 1;
-    cambia({ fallo: x instanceof Tarda ? x.message : 'Sin conexión con el servidor' });
+    cambia({ fallo: x instanceof Tarda || x.name === 'FallaDeCanal' ? x.message : 'Sin conexión con el servidor' });
   }
 
   async function consulta() {

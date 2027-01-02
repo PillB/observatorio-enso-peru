@@ -120,6 +120,8 @@ class Api:
             route.fulfill(status=200, headers=CABECERAS, body=json.dumps(self.docs.get(ruta)))
         elif ruta == "publico":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("externo"))
+        elif ruta == "canal":  # el servidor sin llave de cifrado: se ingresa como siempre
+            route.fulfill(status=200, headers=CABECERAS, json={"canal": None})
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         else:

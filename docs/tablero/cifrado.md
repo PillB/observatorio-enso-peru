@@ -13,11 +13,13 @@ comentario. Quien ve el frente interno lo sigue viendo igual.
 | Una fila borrada, o una anterior repuesta entera en su lugar | **No se nota** |
 | Qué indicador cambió, cuándo y quién lo escribió | **Queda a la vista**: el identificador, la hora y la cuenta no van cifrados |
 | Quien administra Cloudflare o puede publicar el sitio | **Puede leerlos**: su código usa la llave. Por eso esas cuentas necesitan el segundo paso al entrar |
-| La pantalla, y un CSV descargado | **A la vista** |
+| El viaje entre el navegador y el sitio | HTTPS, y adentro un cifrado propio: un proxy de la empresa que abre la conexión no lee cifras ni contraseñas |
+| Un proxy que además **cambia** lo que pasa | **Podría leerlos**: puede entregar otra página en lugar de esta |
+| La pantalla, un CSV descargado y la captura de un reporte de problema | **A la vista** |
 
 AES-256 ya resiste lo que se sabe de las computadoras cuánticas: NIST lo pone en su categoría más alta y no pide reemplazarlo
-([IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf)). Lo que sí cambia es el acuerdo de llaves de la conexión, y de eso se encarga Cloudflare con los
-[navegadores recientes](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/). La consola cuenta cuántos ingresos llegan así.
+([IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf)). Lo que sí cambia es el acuerdo de llaves de la conexión. Cloudflare lo resuelve con los
+[navegadores recientes](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/), y el cifrado del viaje, con todos.
 
 ## Ponerlo en marcha
 
@@ -33,6 +35,20 @@ Lo hace quien administra, en la consola: *Indicadores del frente interno → Cif
 
 Los valores sin cifrar siguen 7 días en *Time Travel* (30 con el plan de pago), y en los respaldos que alguien haya exportado: hay que borrarlos.
 
+## El viaje entre el navegador y el sitio
+
+Funciona solo desde que hay llave en `TABLERO_CIFRADO`. En la consola, *Cifrado* dice si esta sesión va así.
+
+- Al ingresar, el navegador y el servidor acuerdan una llave con ML-KEM-768 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)) y ECDH P-256 a la vez: hay que romper los dos.
+- La contraseña, lo que se guarda, las listas, el historial, el CSV y las cifras del tablero van cifrados con ella. Los documentos públicos, no.
+- La llave queda en ese navegador y no se puede copiar. Una cookie robada, sin ella, no muestra cifras.
+- **Sigue a la vista** qué rutas se piden, a qué hora, el tamaño de a 1024 bytes y el identificador de un indicador al ver su historial.
+- Lo grabado se podría abrir si después se filtra `TABLERO_CIFRADO`. Al cambiar esa llave, todos ingresan otra vez.
+- La consola de lugares (`/admin/`) no lo usa: tiene otro ingreso y no muestra estas cifras.
+
+**Si la red de alguien no lo deja pasar**, se apaga con la variable `TABLERO_CANAL` en `no`, en el mismo lugar de Cloudflare, y publicando otra vez. Todos ingresan de nuevo y el viaje queda solo
+con HTTPS. Lo guardado sigue cifrado.
+
 ## Si algo falla
 
 Sin la llave que toca no se muestra ni se guarda ningún número. El resto del Tablero sigue.
@@ -43,6 +59,8 @@ Sin la llave que toca no se muestra ni se guarda ningún número. El resto del T
 | «La llave … está mal escrita» | Se pegó cortada o con algo de más | Lo mismo |
 | «Un valor guardado está dañado…» | Alguien cambió esa fila en la base | Reponerla desde *Time Travel* o un respaldo. Los otros indicadores siguen. Si la consola ofrece *Empezar de nuevo*, también se puede apartar |
 | La incidencia «El Tablero no puede leer los indicadores» | La abre la vigilancia, hasta 6 horas después | La consola, en *Cifrado*, dice cuál de las anteriores es |
+| «Vuelva a entrar: las cifras internas ahora viajan con un cifrado propio» | La sesión es de antes, o se borraron los datos del sitio en ese navegador | Ingresar. Si dice que recargue la página, recargarla antes |
+| «No se pudo preparar la conexión cifrada» | Un navegador muy viejo, o una red que cambia lo que pasa | Otro navegador u otra red. Si es toda la empresa, apagarlo como dice arriba |
 | El sitio no está | | Leerlos sin él, abajo |
 | Se perdieron todas las copias de la llave | | **No hay forma de recuperar los valores.** Se empieza de nuevo con los registros propios, abajo |
 
@@ -83,6 +101,8 @@ Esa versión no sabe leer lo cifrado, y la base no le deja guardar indicadores. 
 
 ## Cómo está hecho
 
+- `public/assets/js/tablero/canal-base.js` tiene lo que comparten los dos lados del viaje; `canal.js`, el navegador; `functions/_lib/tablero-canal.js`, el servidor, que no guarda nada.
+  ML-KEM es de [noble](https://github.com/paulmillr/noble-post-quantum), copiado en `public/assets/js/terceros/` y comparado con los vectores de NIST.
 - `functions/_lib/tablero-cifrado.js` cifra y abre; `tablero-cifrado-admin.js` cifra lo que ya estaba; `public/admin/tablero-llave.js` crea la llave y calcula su huella.
 - `cuerpo` queda como `{"cif":1,"k":huella,"n":número de un solo uso,"c":cifrado}`. Sigue siendo JSON porque otras consultas leen dentro de esa columna.
 - La parte, el tipo, el identificador, la revisión, la hora y la cuenta van atados al valor (datos autenticados de GCM).

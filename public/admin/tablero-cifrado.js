@@ -12,7 +12,7 @@ const vs = (n) => `${n} ${n === 1 ? 'valor' : 'valores'}`;
 export function cuadroCifrado(cx, alEmpezar) {
   const titulo = h('summary', {}, 'Cifrado'), cuerpo = h('div', { 'aria-live': 'polite' }, 'Cargando…');
   const caja = h('details', { class: 'ti-varios', id: 'ti-cifrado' }, titulo, cuerpo);
-  const dibuja = (e) => { pon(titulo, `Cifrado: ${resumen(e)}`); pon(cuerpo, estado(e, { cx, dibuja, alEmpezar }), conexiones(e.conexiones)); caja.open = Boolean(caja.open || e.problema || e.faltan.length); };
+  const dibuja = (e) => { pon(titulo, `Cifrado: ${resumen(e)}`); pon(cuerpo, estado(e, { cx, dibuja, alEmpezar }), e.llave && viaje(e.canal), conexiones(e.conexiones)); caja.open = Boolean(caja.open || e.problema || e.faltan.length); };
   api('cifrado').then(dibuja).catch((e) => pon(cuerpo, h('p', { class: 'gc-error' }, `No se pudo saber cómo va el cifrado. ${e.message}`)));
   return caja;
 }
@@ -115,7 +115,7 @@ async function cifraTodo(huella, avance) {
   const antes = await api('cifrado');
   for (let queda = Infinity; ;) {
     const r = await api('cifrado', { huella }), falta = r.sinCifrar + r.conOtra;
-    if (!falta) return { ...r, conexiones: antes.conexiones };
+    if (!falta) return { ...r, conexiones: antes.conexiones, canal: antes.canal };
     if (falta >= queda) throw Object.assign(new Error(`Siguen sin cifrar ${vs(falta)}.`), { status: 500 }); // sin avanzar, repetir no acaba nunca
     queda = falta;
     avance(queda);
@@ -123,6 +123,9 @@ async function cifraTodo(huella, avance) {
 }
 
 // --- Con qué conexión se entra ---------------------------------------------------------------------------------------
+
+const viaje = (canal) => h('p', { id: 'ti-viaje' }, canal ? 'Entre este navegador y el sitio, las cifras y las contraseñas van con un cifrado propio: un proxy de la empresa que abra la conexión no las lee.'
+  : 'Entre este navegador y el sitio, las cifras van solo con HTTPS: un proxy de la empresa que abra la conexión puede leerlas.');
 
 const POSCUANTICO = 'X25519MLKEM768';
 function conexiones(grupos) {

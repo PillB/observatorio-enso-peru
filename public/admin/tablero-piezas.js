@@ -1,5 +1,6 @@
 // Piezas de la consola del tablero: crear elementos, hablar con la API y las horas de Lima.
 // Todo texto se inserta con textContent: una nota con código adentro se ve como texto.
+import { pide } from '../assets/js/tablero/canal.js';
 
 export function h(tag, attrs = {}, ...hijos) {
   const el = document.createElement(tag);
@@ -33,12 +34,12 @@ const guarda = (ruta, body) => body !== undefined && /^(registros|config|cuentas
 
 async function pedido(ruta, body, signal) {
   try {
-    return await fetch(new URL(ruta, API), {
+    return await pide(new URL(ruta, API), {
       method: body === undefined ? 'GET' : 'POST', signal, credentials: 'same-origin', cache: 'no-store',
       headers: cabeceras(ruta, body), body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch {
-    throw Object.assign(new Error(guarda(ruta, body) ? SIN_RED_AL_GUARDAR : SIN_RED), { status: 0, data: {} });
+  } catch (x) {
+    throw Object.assign(new Error(x.name === 'FallaDeCanal' ? x.message : guarda(ruta, body) ? SIN_RED_AL_GUARDAR : SIN_RED), { status: 0, data: {} });
   }
 }
 
@@ -76,6 +77,13 @@ export function guardaArchivo(nombre, texto, type) {
   const href = URL.createObjectURL(new Blob([texto], { type }));
   h('a', { href, download: nombre }).click();
   setTimeout(() => URL.revokeObjectURL(href), 30e3);
+}
+
+/** Descarga un CSV que llega de una vez. Con un enlace no se puede: su pedido no lleva el canal, y llegaría cifrado. */
+export async function bajaCsv(ruta, nombre) {
+  const r = await pedido(ruta);
+  if (!r.ok) throw falla(r, await r.json().catch(() => ({})));
+  guardaArchivo(nombre, `\ufeff${await r.text().catch(sinRed)}`, 'text/csv;charset=utf-8'); // text() ya le quita la marca de UTF-8
 }
 
 export const urlDe = (ruta) => new URL(ruta, API).href;
