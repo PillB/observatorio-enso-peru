@@ -2,7 +2,7 @@
 // Un tubo no dice cuánto pasa, salvo los que entran a la economía: esos van a la medida de los puntos que le quitan, y con color.
 import { html } from '../../lib/dom.js';
 import { esPaso, sitios, suHistoria, suRango, susCifras } from './arrastre-modelo.js';
-import { bajoElNombre, enCorto, entera, fue, loQueNoSeLee, seEspera, suAno } from './arrastre-dice.js';
+import { bajoElNombre, enCorto, entera, fue, loQueNoSeLee, seEspera, siPasa, suAno, suCondicion } from './arrastre-dice.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
 /** Lo que mide cada cosa, en letras. ``caja``: a lo ancho de su columna; ``fondo``: hacia donde avanza la cadena. */
@@ -57,9 +57,12 @@ export function tubos(m, mide, va) {
 const barra = (clase, [a, b], mucho) => html`<svg class="arr-barra" aria-hidden="true"><rect class="${clase} arr-hasta" width="${n1((Math.max(Math.abs(a), Math.abs(b)) / mucho) * 100)}%" height="100%"/><rect class="${clase}" width="${n1(a * b < 0 ? 0 : (Math.min(Math.abs(a), Math.abs(b)) / mucho) * 100)}%" height="100%"/></svg>`;
 /** Si es de este El Niño, sus dos años van del mismo color. */
 const deEste = (c, x) => x === c.esperado || x === c.otroAno;
+/** La cifra que se espera, con su condición al lado si la tiene. */
+const laQueSeEspera = (c) => html`<b>${seEspera(c)}</b>${siPasa(c)}`;
+const seDibuja = (c) => (x) => x !== c.esperado || suCondicion(c) !== null;
 function cifras(c) {
-  const l = susCifras(c), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
-  return html`<span class="arr-cifras">${l.map((x) => html`<span>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? html`<b>${seEspera(c)}</b>` : fue(x)}</span>`)}</span>`;
+  const l = susCifras(c).filter(seDibuja(c)), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
+  return html`<span class="arr-cifras">${l.map((x) => html`<span>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? laQueSeEspera(c) : fue(x)}</span>`)}</span>`;
 }
 /** Con fondo gris, la que no tiene cifra para este año y queda con la de otros; con borde de puntos, la que no viene de El Niño. */
 const suEstado = (c) => [c.esperado ? '' : 'arr-de-otros-anos', c.afuera ? 'arr-afuera' : ''].join(' ');
@@ -87,8 +90,8 @@ export const velo = ({ hasta }, n, k) => { const { ancha } = k, x = frente(hasta
 
 /** Todas sus cifras, un año bajo otro, con la misma vara. */
 export function historia(c) {
-  const l = suHistoria(c), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.hasta ?? x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
-  return !l.length ? '' : html`<ul class="arr-historia">${l.map((x) => html`<li><span>${suAno(x)}</span><span>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}${x === c.esperado ? html`<b>${seEspera(c)}</b>` : fue(x)}</span></li>`)}</ul>`;
+  const l = suHistoria(c).filter(seDibuja(c)), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.hasta ?? x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
+  return !l.length ? '' : html`<ul class="arr-historia">${l.map((x) => html`<li><span>${suAno(x)}</span><span>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}${x === c.esperado ? laQueSeEspera(c) : fue(x)}</span></li>`)}</ul>`;
 }
 /** Por dónde le quitó a la economía cada vez: varias tomas que entran a un tubo. Todas a la misma escala, y cada tubo mide lo que suman sus tomas. */
 const TOMAS = [['campo', 'el campo'], ['pesca', 'la pesca'], ['fabricas', 'las fábricas'], ['otros', 'lo demás']];

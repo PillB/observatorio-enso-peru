@@ -216,6 +216,7 @@ test('la aceituna: cada cosecha con el mar del invierno de antes y cuánto fue d
   const conElla = (mas = {}, doc = DOC) => ({ ...doc, aceituna: [{ ...OLIVO, ...mas }] }), h = ver(null, { doc: conElla() }), suya = h.slice(h.indexOf('dur-aceituna'), h.indexOf('<details'));
   assert.deepEqual([...suya.matchAll(/<tr><th scope="row">(\d+)<\/th><td>([\s\S]*?)<\/td>[\s\S]*?ace-usual" width="100%"[\s\S]*?ace-fue" width="(\d+)%"[\s\S]*?<b>(\d+)</g)].map(([, ...x]) => x.map(limpio)), [['1984', '+3,3 en 1983', '36', '36'], ['1998', '+3 en 1997', '44', '44']]); assert.match(suya, />Mar en invierno, grados más que lo usual</); // sin «en invierno» se lee como el año entero; y solo, «3,6 °C» es la temperatura del mar
   assert.match(limpio(suya), /Después de dos inviernos, menos de la mitad\. Cosechas de ejemplo.*; Mar de ejemplo.*\./); assert.doesNotMatch(suya, /202[67]|3,6/); // este invierno solo lo nombra la frase
+  const enTabla = (x) => /Aceituna\. Lo usual es el promedio de las tres cosechas anteriores\./.test(limpio(x.slice(x.indexOf('<details')))); assert.deepEqual([enTabla(h), enTabla(ver(null, { doc: DOC }))], [true, false]);
   const solo = con({ caminos: DOC.duracion[0].caminos.map(({ caro, ...c }) => c) }), hay = (x) => ver(null, { doc: x }).includes('dur-aceituna');
   assert.deepEqual([hay(conElla({ vence: HOY })), hay(conElla({ vence: '2026-12-31' })), hay(DOC), hay(conElla({}, solo)), ver(null, { doc: solo }).includes('dur-otros')], [true, false, false, true, false]);
 });

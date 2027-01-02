@@ -1055,7 +1055,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .arr-cerca h3 small { color: var(--fg-2); font-weight: 400; }
 [data-subpestana=cadenas] .arr-otras p[data-desde] + p[data-desde] { margin-top: 0.4rem; }
 [data-subpestana=cadenas] .arr-echada .arr-cerca { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
-[data-subpestana=cadenas] .arr-echada .arr-cerca:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+[data-subpestana=cadenas] .arr-echada .arr-cerca:has(> :nth-child(3):not(.arr-veces)) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+[data-subpestana=cadenas] .arr-echada .arr-cerca:has(> .arr-veces) { grid-template-rows: auto 1fr; } [data-subpestana=cadenas] .arr-echada .arr-cerca:has(> .arr-veces) > .arr-otras { grid-row: span 2; } [data-subpestana=cadenas] .arr-echada .arr-veces { grid-column: 2 / -1; }
 [data-subpestana=cadenas] .arr-historia li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); align-items: center; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 [data-subpestana=cadenas] .arr-flechas { display: grid; gap: 0.25rem; }
 /* Cómo se adapta el campo: agricultores a un lado y empresas al otro, con lo que cuesta cambiar en el medio. */

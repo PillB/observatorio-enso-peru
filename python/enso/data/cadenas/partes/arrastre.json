@@ -176,7 +176,7 @@
      "columna": 2,
      "nombre": "Pesca",
      "unidad": "puntos del PBI",
-     "dice": "El golpe grande es el de 2026: la pesca caería 35,7 %, según el Banco Central. En 2027 subiría 14,9 %, desde muy abajo.",
+     "dice": "En 2026 la pesca caería 35,7 %, según el Banco Central. En 2027 subiría 14,9 %, y con eso quedaría 26 % por debajo de 2025.",
      "diceAntes": "En 1998 la caída de la pesca le quitó 0,2 puntos al crecimiento del país.",
      "esperado": {
       "valor": -0.1,
@@ -242,7 +242,7 @@
      "vuelve": [
       {
        "desde": "2027-05",
-       "dice": "en mayo o junio, según las empresas",
+       "dice": "en mayo o junio de 2027, según las empresas",
        "quien": "FAO, IFFO y Bloomberg, en Seoul Economic Daily",
        "fecha": "2026-12-30",
        "url": "https://en.sedaily.com/world/2026/12/30/anchovy-catch-plunges-80-percent-rattling-global-fish",
@@ -270,7 +270,7 @@
       }
      ],
      "otrasVeces": {
-      "dice": "Desde 1990, las cinco veces que el mar siguió cálido dos temporadas seguidas, en la segunda se pescó de 15 a 61 de cada 100 toneladas usuales de anchoveta.",
+      "dice": "Desde 1990, las cinco veces que el mar siguió cálido dos medios años seguidos (de abril a setiembre o de octubre a marzo), en el segundo se pescó de 15 a 61 de cada 100 toneladas usuales de anchoveta.",
       "unidad": "de cada 100 toneladas usuales",
       "casos": [
        {
