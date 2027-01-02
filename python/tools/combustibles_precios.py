@@ -82,9 +82,14 @@ def _fila(cruda: dict[str, str]) -> arma.Fila:
         raise arma.LecturaCaida("un precio o una fecha no se puede leer") from exc
 
 
-def lee_hoja(ruta: Path) -> list[arma.Fila]:
+def celdas(ruta: Path) -> list[dict[str, str]]:
+    """Las filas de la primera hoja, con la letra de cada columna. También las lee ``tools/combustibles_noche.py``."""
     with zipfile.ZipFile(ruta) as paquete:
-        return [_fila(c) for c in _tabla(_filas(paquete.read("xl/worksheets/sheet1.xml"), _textos(paquete)))]
+        return _filas(paquete.read("xl/worksheets/sheet1.xml"), _textos(paquete))
+
+
+def lee_hoja(ruta: Path) -> list[arma.Fila]:
+    return [_fila(c) for c in _tabla(celdas(ruta))]
 
 
 def _escribe(doc: dict, info: arma.Informe, sale: Path | None) -> None:

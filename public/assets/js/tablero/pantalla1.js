@@ -23,6 +23,7 @@ import { loTapado, palabraDe } from './nivel-tema.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, esProvisional, ordena, temaDe } from './reciente.js';
+import { senalGlp } from './senal-glp.js';
 import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinProvincias, sinVias, viasDe } from './vias.js';
@@ -224,8 +225,8 @@ function detalleLagunas(fila, ahora) {
   return html`<p class="tb-nota" data-desde="1"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> <span data-desde="3">El color es el del INAIGEM. Un nivel crítico no es un desborde.</span></p>${comun(fila, ahora)}`;
 }
 
-/** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
-export const susPrecios = (id, ahora, vista) => (id === 'combustible' && 'precios' in vista ? vistaPrecios(vista.precios, ahora) : '');
+/** La señal de GLP, a prueba, y los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
+export const susPrecios = (id, ahora, vista) => (id === 'combustible' ? html`${'glp' in vista ? senalGlp(vista.glp, ahora) : ''}${'precios' in vista ? vistaPrecios(vista.precios, ahora) : ''}` : '');
 const detalleCombustible = (fila, ahora, vista) => comun(fila, ahora, false, susPrecios(fila.id, ahora, vista));
 
 const PROPIOS = { combustible: detalleCombustible, agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };

@@ -35,12 +35,19 @@ def _de_essalud(base: dict, codigo: str) -> dict:
             "nombre": "Camas de EsSalud ocupadas en promedio en noviembre de 2026"}
 
 
+def _de_clinicas(base: dict, codigo: str) -> dict:
+    """100 camas en cada departamento, sin decir cuántas están libres."""
+    return {**_de_essalud(base, codigo), "id": f"clinicas-camas:{codigo}", "valor": 2500 if codigo == "PE" else 100, "denominador": None, "nivel": None, "fuente": "clinicas-camas",
+            "nombre": f"Camas en {250 if codigo == 'PE' else 10} establecimientos privados, noviembre de 2026"}
+
+
 def con_essalud(dia: dict) -> None:
     externo = dia["externo"]
     base = next(i for i in externo["indicadores"] if i["id"] == "camas-disponibles:PE")
     ficha = next(f for f in externo["fuentes"] if f["id"] == "minsa-camas-dengue")
     externo["fuentes"].append({**ficha, "id": "essalud-camas", "institucion": "EsSalud", "datosHasta": "2026-12-01T04:59:59Z", "maxAtrasoHoras": 1488, "url": "https://www.gob.pe/institucion/essalud/"})
-    externo["indicadores"] += [_de_essalud(base, c) for c in ("PE", *(f"{n:02}" for n in range(1, 26)))]
+    externo["fuentes"].append({**externo["fuentes"][-1], "id": "clinicas-camas", "institucion": "SUSALUD", "url": "http://datos.susalud.gob.pe/"})
+    externo["indicadores"] += [de(base, c) for de in (_de_essalud, _de_clinicas) for c in ("PE", *(f"{n:02}" for n in range(1, 26)))]
 
 
 @pytest.fixture
@@ -152,5 +159,7 @@ def test_las_camas_de_essalud_van_con_su_mes_y_no_cambian_las_del_minsa(pagina, 
     assert "83 % 7500 de 9000 camas ocupadas, en promedio en noviembre de 2026" in re.sub(r"\s+", " ", texto(page.locator(f"{CAJA} .cam-essalud")))
     lima = page.locator(f"{CAJA} .cam-zona", has_text="Lima y Callao")
     assert "EsSalud, noviembre de 2026 83 % 600 de 720" in re.sub(r"\s+", " ", texto(lima))
-    assert page.locator(f"{TABLA} [data-fila='23'] td").count() == 4
+    assert "Clínicas: 2500 camas en total en 250 establecimientos privados, noviembre de 2026" in re.sub(r"\s+", " ", texto(page.locator(f"{CAJA} .cam-clinicas")))
+    assert "Clínicas 200 camas" in re.sub(r"\s+", " ", texto(lima))
+    assert page.locator(f"{TABLA} [data-fila='23'] td").count() == 5
     assert page.evaluate("document.documentElement.scrollWidth") <= ancho
