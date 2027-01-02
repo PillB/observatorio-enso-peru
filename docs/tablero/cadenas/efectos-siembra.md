@@ -17,8 +17,8 @@ diferencia fue de 0,3 puntos.
 La lluvia aguanta todo lo que se le pidió: sin ninguna campaña baja de −4,0 %, sin la más seca (2022-23) da −4,2 %, en las dos mitades va igual (−5,4 y −2,4) y con el año cortado en marzo da −4,0 %.
 Comparando solo unos departamentos con otros en la misma campaña queda en −2,8 %.
 
-**Sin 2022-23 ni 2023-24 da lo mismo, −4,4 % (−7,0 a −1,8),** y las cinco respuestas no cambian. Aprendida sin ellas, la raya decía 2,3 % menos papa para 2022-23 y fue 7,2 % menos: lo demás no fue la lluvia. Tampoco confirma que se informe menos
-justo donde llovió menos. La regla, escrita antes de mirar, y lo que salió: [efectos-siembra-sin-2023.md](efectos-siembra-sin-2023.md).
+**Sin 2022-23 ni 2023-24 da lo mismo, −4,4 % (−7,0 a −1,8),** y las cinco respuestas no cambian. Aprendida sin ellas, la raya decía 2,3 % menos papa para 2022-23 y fue 7,2 % menos, tres veces más. Tampoco confirma que se informe menos
+justo donde llovió menos. Por eso la página lleva, junto al 4 %, lo que pasó en 2022-23: casi como siempre antes de sembrar, 42 % menos al sembrar, 7 % menos papa que un año antes y 2 % que suele bajar con una lluvia así (`la_mas_seca`). La regla, escrita antes de mirar, y lo que salió: [efectos-siembra-sin-2023.md](efectos-siembra-sin-2023.md).
 
 ## Lo que no se puede decir con esto
 

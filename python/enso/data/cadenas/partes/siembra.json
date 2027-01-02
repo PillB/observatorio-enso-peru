@@ -2,7 +2,7 @@
  "siembra": [
   {
    "id": "papa",
-   "firma": "Validación, 1 de enero de 2027",
+   "firma": "Validación, 1 y 2 de enero de 2027",
    "fuentes": [
     {
      "institucion": "MIDAGRI, siembras y precio en chacra (SIEA)",
@@ -34,6 +34,16 @@
      -1.7
     ],
     "campanas": 25,
+    "departamentos": 13
+   },
+   "seca": {
+    "frase": "En 2022-23 llovió casi como siempre antes de sembrar y 42 % menos al sembrar. Con una lluvia así la cifra oficial suele bajar 2 %, y ese año bajó 7 %: la lluvia sola no lo explica.",
+    "evidencia": "cuenta",
+    "campana": "2022-23",
+    "lluviaAntes": 4.9,
+    "porcentajeDeLluvia": -42.0,
+    "esperado": -2.3,
+    "valor": -7.1,
     "departamentos": 13
    },
    "calor": {
