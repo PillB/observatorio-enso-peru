@@ -194,9 +194,12 @@ def media(notas: Sequence[pr.Nota], modelos: Sequence[str], nombre: str = "media
     return [x[0]._replace(modelo=nombre, cuantiles=np.mean([n.cuantiles for n in x], axis=0)) for x in juntas.values() if len(x) == len(modelos)]
 
 
-def por_origen(notas: Sequence[pr.Nota], rival: str, series: Sequence[int]) -> tuple[list[int], dict[str, np.ndarray]]:
-    """De cada modelo, una cifra por origen: su pérdida sobre la usual del rival en esa pregunta y distancia, en promedio. Solo orígenes con todo."""
-    casos = {(n.modelo, n.serie, n.distancia, n.origen): n.perdida for n in notas if n.serie in series}
+def por_origen(notas: Sequence[pr.Nota], rival: str, series: Sequence[int], *, solo_el_medio: bool = False) -> tuple[list[int], dict[str, np.ndarray]]:
+    """De cada modelo, una cifra por origen: su pérdida sobre la usual del rival en esa pregunta y distancia, en promedio. Solo orígenes con todo.
+
+    ``solo_el_medio``: el error del cuantil de en medio, que no mejora con solo abrir el rango.
+    """
+    casos = {(n.modelo, n.serie, n.distancia, n.origen): abs(n.real - n.cuantiles[3]) if solo_el_medio else n.perdida for n in notas if n.serie in series}
     celdas = [(s, h) for s in series for h in pr.DISTANCIAS]
     modelos = sorted({k[0] for k in casos})
     origenes = sorted(o for o in {k[3] for k in casos} if all((m, *c, o) in casos for m in modelos for c in celdas))
@@ -220,6 +223,13 @@ def _t(b: np.ndarray) -> np.ndarray:
     return b.mean(axis=-2) / np.where(desvio > 0, desvio, np.inf) * np.sqrt(k)
 
 
+def contra_los_signos(b: np.ndarray) -> np.ndarray:
+    """``b``: un bloque por fila y un modelo por columna, cuánto gana. De cada modelo, en cuántas combinaciones de signos la mayor t de todos llega a la suya."""
+    signos = np.array(list(product((1.0, -1.0), repeat=len(b))))
+    mayor = _t(signos[:, :, None] * b).max(axis=1)
+    return (mayor[:, None] >= _t(b) - 1e-9).mean(axis=0)
+
+
 def juzga(origenes: Sequence[int], perdidas: Mapping[str, np.ndarray], rival: str, candidatos: Sequence[str], *, bloques: int = BLOQUES) -> dict[str, Juicio]:
     """Todo en % de la pérdida del rival. Seis bloques seguidos de unos dos años: si nadie ganara, el signo de cada uno podría ser el otro.
 
@@ -229,14 +239,13 @@ def juzga(origenes: Sequence[int], perdidas: Mapping[str, np.ndarray], rival: st
     o = np.array(origenes)
     d = 100 * np.column_stack([perdidas[rival] - perdidas[k] for k in candidatos])
     b = np.array([x.mean(axis=0) for x in np.array_split(d, bloques)])
-    signos = np.array(list(product((1.0, -1.0), repeat=bloques)))
-    suyas, mayor = _t(b), _t(signos[:, :, None] * b).max(axis=1)
+    ps = contra_los_signos(b)
     error = b.std(axis=0, ddof=1) / np.sqrt(bloques)
     tramos, anios = np.searchsorted(TRAMOS, o, side="right"), o // ANIO
 
     def uno(j: int) -> Juicio:
         v, medio = d[:, j], float(b[:, j].mean())
-        return Juicio(float(v.mean()), (medio - T_95 * float(error[j]), medio + T_95 * float(error[j])), float(np.mean(mayor >= suyas[j] - 1e-9)),
+        return Juicio(float(v.mean()), (medio - T_95 * float(error[j]), medio + T_95 * float(error[j])), float(ps[j]),
                       min(float(v[anios != a].mean()) for a in np.unique(anios)), tuple(float(v[tramos == t].mean()) for t in np.unique(tramos)))
     return {k: uno(j) for j, k in enumerate(candidatos)}
 

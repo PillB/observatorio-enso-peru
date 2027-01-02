@@ -156,6 +156,13 @@ def test_cada_pregunta_pesa_igual_aunque_una_falle_diez_veces_mas():
     assert p["x"] == pytest.approx((una + otra) / 2)
 
 
+def test_abrir_el_rango_no_mejora_el_medio():
+    angosto = [_nota("r", h, 0, d, real=8) for h in range(pr.ELEGIR, pr.ELEGIR + 2) for d in pr.DISTANCIAS]
+    ancho = [n._replace(modelo="x", cuantiles=3 * n.cuantiles) for n in angosto]
+    assert co.por_origen(angosto + ancho, "r", (0,))[1]["x"][0] < 1
+    assert co.por_origen(angosto + ancho, "r", (0,), solo_el_medio=True)[1]["x"] == pytest.approx(1)
+
+
 def _series(semilla, mejora, n=132, modelos=9):
     """Diferencias que se parecen de un mes a otro, como las de pronósticos que se enciman."""
     r = np.random.default_rng(semilla)

@@ -39,7 +39,8 @@ GRUPOS = {"Producto bruto interno y demanda interna (índice 2007 = 100)": "vol"
 VALOR_2007 = {"campo": "PM04986AA", "pesca": "PM04989AA", "industria": "PM04994AA", "pbi": "PM05000AA"}
 SERIES, DECIDEN, RIVAL = (0, 1, 2, 4), (0, 1, 4), "autorregresion"
 CANDIDATOS = ("estable", "factores", "cresta", "bosque", "tabpfn", "chronos-sint", "cambia", "sectores", "media")
-VIEJOS = ("autorregresion", "var", "var-nino")
+#: Se juzga solo; los otros ocho, juntos.
+PRINCIPAL = "media"
 ORIGENES = range(pr.CALIENTA, pr.EXAMEN)
 
 
@@ -169,7 +170,7 @@ def notas(m: pr.Mundo, salida: Path) -> list[pr.Nota]:
     hechos, vaiven = _hechos(salida)
     sale = [n for n in pr.notas(m, hechos, pr.ELEGIR) if n.origen + n.distancia < pr.EXAMEN]
     sale += [x for n in sale if n.modelo == RIVAL for x in [_cambia(m, hechos, vaiven, n)] if x is not None]
-    juntos = [*VIEJOS, *(k for k in CANDIDATOS if k != "media")]
+    juntos = [RIVAL, *(k for k in CANDIDATOS if k != PRINCIPAL)]
     return sale + co.media(sale, juntos)
 
 
@@ -181,24 +182,27 @@ def juzga(carpeta: Path, salida: Path) -> None:
     m = carga(carpeta)[0]
     todas = notas(m, salida)
     origenes, perdidas = co.por_origen(todas, RIVAL, DECIDEN)
-    final = co.juzga(origenes, perdidas, RIVAL, CANDIDATOS)
+    final = co.juzga(origenes, perdidas, RIVAL, (PRINCIPAL,)) | co.juzga(origenes, perdidas, RIVAL, [k for k in CANDIDATOS if k != PRINCIPAL])
+    medio = co.por_origen(todas, RIVAL, DECIDEN, solo_el_medio=True)[1]
     otros = co.juzga(origenes, perdidas, RIVAL, ("var", "var-nino", "cresta-sin-mar", "repite", "promedio"))
     destino = salida if os.environ.get("ENSAYO") else carpeta
     with (destino / RESUMEN).open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "cubre80", "pasa", "origenes"])
+        w.writerow(["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "gana_el_medio", "cubre80", "pasa", "origenes"])
         for papel, tabla in (("candidato", final), ("de antes o gemelo", otros)):
             for k, j in tabla.items():
                 dentro = _dentro([n for n in todas if n.modelo == k and n.serie in DECIDEN], 1)
                 w.writerow([k, papel, *(round(x, 1) for x in (j.gana, *j.rango)), round(j.p, 3) if papel == "candidato" else "", *(round(x, 1) for x in j.por_tramo),
-                            round(j.sin_su_mejor_anio, 1), round(dentro), ("si" if co.pasa(j, dentro) else "no") if papel == "candidato" else "", len(origenes)])
+                            round(j.sin_su_mejor_anio, 1), round(100 * (1 - float(medio[k].mean())), 1), round(dentro), ("si" if co.pasa(j, dentro) else "no") if papel == "candidato" else "", len(origenes)])
     with (destino / DETALLE).open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["serie", "distancia", "modelo", "casos", "perdida", "cubre80", "cubre50"])
+        w.writerow(["serie", "distancia", "modelo", "casos", "perdida", "gana", "cubre80", "cubre50"])
+        rival = {(i, h): np.mean([n.perdida for n in todas if (n.serie, n.distancia, n.modelo) == (i, h, RIVAL)]) for i in SERIES for h in pr.DISTANCIAS}
         celdas = sorted({(n.serie, n.distancia, n.modelo) for n in todas})
         for i, h, k in celdas:
             suyas = [n for n in todas if (n.serie, n.distancia, n.modelo) == (i, h, k)]
-            w.writerow([pr.SERIES[i], h, k, len(suyas), round(float(np.mean([n.perdida for n in suyas])), 4), round(_dentro(suyas, 1)), round(_dentro(suyas, 2))])
+            suya = float(np.mean([n.perdida for n in suyas]))
+            w.writerow([pr.SERIES[i], h, k, len(suyas), round(suya, 4), round(100 * float(1 - suya / rival[i, h]), 1), round(_dentro(suyas, 1)), round(_dentro(suyas, 2))])
 
 
 def main(args: list[str]) -> int:
