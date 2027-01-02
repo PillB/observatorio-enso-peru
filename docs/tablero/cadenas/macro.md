@@ -5,7 +5,7 @@ calienta. Eso no dice que El Niño no haga daño: una pérdida de PBI del tamañ
 Con toda la historia, un PBI que se queda 5 % más abajo durante todo un segundo año no cuadra con estos datos. Uno que toca el 5 % solo en su peor momento no se puede descartar. Sin 1997-98, ninguno de los dos.
 
 **La validación repitió con su propio programa el efecto y la potencia, y los firmó para documentos, no para la pantalla** (1 de enero de 2027, hora de Lima). Le da lo mismo: PBI de −0,2 [−2,1 a 1,6] ese año y −0,8 [−3,2 a 1,6] al terminar el segundo,
-con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. También firmó, como cuenta y solo para documentos, la tabla de insumo y producto. **Falta que repita lo de los El Niño de antes de 1994 y lo que rompe: no se cita.**
+con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. También firmó, como cuenta y solo para documentos, la tabla de insumo y producto. Y repitió lo de los El Niño de antes de 1994, que sigue parado, y lo que rompe, firmado como cuenta.
 
 Código: `python/enso/cadenas/macro_*.py` y `python/tools/cadenas_macro.py`. Nada de esto está en la pantalla.
 
@@ -166,16 +166,20 @@ La regla se escribió antes: probar doce maneras de limpiar los datos (con y sin
 | Escuelas | 0,4 | 0,1 | menos de 0,1 |
 | Quién lo contó | [CAF y CEPAL](https://dipecholac.net/docs/files/996-publicacion-caf-peru-nino-97-98.pdf), con cifras oficiales | [INDECI](https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/4965310-compendio-final-af-2023-indeci.pdf), que cita a la consultora Macroconsult | MEF, [en marzo](https://andina.pe/agencia/noticia-mef-impactos-la-economia-ciclon-yaku-han-sido-pequenos-934117.aspx) y [en abril](https://www.elperuano.pe/noticia/209868-costo-de-reactivacion-y-atencion-a-emergencia-suman-s-11840-mllns) |
 
-* **La cuenta de 2023 quedó corta.** La de marzo anotó 1 666 casas destruidas y 216 puentes afectados. El [balance de INDECI](https://cdn.www.gob.pe/uploads/document/file/7175987/6151912-compendio-estadistico-2024.pdf) da 43 037 casas y 397 puentes destruidos. No encontré una cuenta oficial posterior en soles.
+* **La CAF da otra parte del PBI para 1997-98: 2,09 %, no 2,9.** Divide los mismos 1 612 millones de dólares por un PBI de cerca de 77 mil millones. Con el que hoy publica el Banco Central para 1998, cerca de 54 mil millones, sale 2,9.
+* **La cuenta de 2023 quedó corta.** La de abril son daños en infraestructura, sin el campo. La de marzo anotó 1 666 casas destruidas y 216 puentes afectados. El [balance de INDECI](https://cdn.www.gob.pe/uploads/document/file/7175987/6151912-compendio-estadistico-2024.pdf) da 43 037 casas y 397 puentes destruidos. No encontré una cuenta oficial posterior en soles.
 * **Los caminos son lo más caro en los dos El Niño que se contaron bien:** más de un tercio de lo roto en 1997-98 y cerca de la mitad en 2017.
-* **Rehacer cuesta más que lo roto, y tarda.** Para 2017, lo roto fueron S/ 10 mil millones. El [plan](https://sinia.minam.gob.pe/sites/default/files/sial-sialtrujillo/archivos/public/docs/pircc_ambiente.pdf) pidió 25,7 mil, de los que 5,4 mil eran prevención. En enero de 2023 [su costo iba por 50,8 mil](https://www3.congreso.gob.pe/Docs/comisiones2021/cems-reconstruccion-fenomeno-nino-c/files/10_sord_arcc.pdf), y en cinco años se habían gastado 21,4 mil.
+* **Rehacer costó más de lo planeado, y tarda.** El [plan](https://sinia.minam.gob.pe/sites/default/files/sial-sialtrujillo/archivos/public/docs/pircc_ambiente.pdf) de 2017 pidió S/ 25,7 mil millones, de los que 5,4 mil eran prevención.
+  En enero de 2023 [su costo iba por 50,8 mil](https://www3.congreso.gob.pe/Docs/comisiones2021/cems-reconstruccion-fenomeno-nino-c/files/10_sord_arcc.pdf), con viviendas y capacitación adentro, y en cinco años se habían gastado 21,4 mil. Son soles de varios años: no se comparan con lo roto.
   La Contraloría halló [32 obras que costaron 2,4 veces lo contratado y tardaron 4,3 veces el plazo](https://rpp.pe/economia/economia/el-nino-costero-contraloria-alerta-que-32-obras-de-reconstruccion-por-fenomeno-del-2017-costaron-mas-del-doble-y-demoraron-el-triple-de-tiempo-noticia-1698475).
 * **El dinero de la emergencia llega tarde.** En 2023 se entregaron S/ 4,1 mil millones, y [a octubre se había gastado la quinta parte](https://www3.congreso.gob.pe/Docs/comisiones2023/Economia/files/descentralizada/primera_descentralizada/ppt_mef_27.10.2023.pdf).
 
-### Entonces, ¿de dónde saldría una pérdida de 5 % del PBI?
+### ¿Explica esto una caída grande del PBI?
 
-**No de lo que se contó.** La CAF y la CEPAL sumaron también lo que se dejó de ganar y lo que costó de más en 1997-98. Sin el gasto del gobierno en prevenir y atender, es 2,7 % del PBI de 1998, y exagera: cuenta ventas enteras, no lo que suman al PBI, y la harina de
-pescado de dos años. Para llegar a 5 % en un año tendrían que sumarse cosas que ninguna de estas cuentas mide: familias que gastan menos, inversión que se detiene, bancos que cortan el crédito, o la crisis de afuera de ese año.
+«En 1997-98, lo que se dejó de ganar y lo que costó de más, sin el gasto del gobierno, sumó 2,7 % del PBI de un año. Lo que se rompió, otro 2,9 %. Lo segundo es riqueza que se pierde, no producción del año: no se suman para decir cuánto cae el PBI.» Es la frase
+que firmó la validación.
+
+El 2,7 % además exagera: cuenta ventas enteras, no lo que suman al PBI, y la harina de pescado de dos años. Ninguna de estas cuentas mide lo que las familias dejan de gastar, la inversión que se detiene ni la crisis de afuera de ese año.
 
 **Para quien decide antes de la lluvia:** lo que más cuesta son los caminos y los puentes, y rehacer después salió más caro y más lento de lo planeado.
 
