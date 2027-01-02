@@ -199,6 +199,24 @@ Por encima hay 14 casos probados y la validación pide 20. Cada lunes, cada alim
 
 No se prueba otro ancho hasta que haya datos nuevos.
 
+### Cuando el precio saltó en los últimos días
+
+El freno de arriba mira cuatro semanas, así que un salto de tres días se le pasa. Quien cuida los métodos lo encontró el 1 de enero de 2027, en semanas anteriores a 2024: entre los casos que el freno deja pasar, estos son los que tienen el último día a más de
+2 movimientos usuales de la media de la semana anterior.
+
+| Dónde | Casos | El rango de 80 % contuvo | En los demás casos |
+|---|---|---|---|
+| Mayorista, los cinco alimentos, 2020 a 2023 | 83 | 61 (54 a 67) | 82 |
+| Mayorista, otros 23 alimentos, mirados una sola vez | 451 | 70 (66 a 73) | 82 |
+| Puesto, los cinco, 2022 y 2023 | 72 | 63 (51 a 75) | 81 |
+
+* **La regla, desde el lunes 4 de enero de 2027:** con más de 2, ese alimento no lleva pronóstico, ni del mercado mayorista ni del puesto, y dice por qué. La pantalla promete «8 de cada 10», y ahí son 6.
+* **Cómo se cuenta** (`pronostico_salto.py`): entre el último día con precio y la media de la última semana anterior a la de ese día, dividido entre lo que ese precio se mueve de una semana a la otra. Solo con lo publicado antes de ese lunes.
+* **El sello lo guarda igual,** con su `salto` al lado de `movido`. Así esas semanas sirven después para ponerle nota.
+* **El 4 de enero calla solo el limón.** El miércoles 30 pasó de 2,0 a 5,5 soles el kilo en el mercado mayorista: más de 15 veces lo usual.
+* **Lo que se paga:** calla de 8 a 10 de cada 100 casos en años corrientes, y más ahora: entre el 7 de diciembre y el 4 de enero, 9 de 25 en el mercado mayorista. Es justo cuando más se quiere saber. Un rango que crece con el salto contuvo 85 y 81 en el mercado mayorista y
+  72 en el puesto. El del mercado mayorista va a un examen de la validación. Hasta entonces, nada.
+
 ## El sello de cada lunes
 
 Todo lo anterior se probó con semanas que alguien ya conocía. La única prueba a ciegas es la que empieza el lunes 4 de enero de 2027: guardar cada pronóstico antes de que existan sus precios.
@@ -227,7 +245,7 @@ python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 20
   2026, de ninguno. En 2024 y de 2020 a 2022 no pasó. En la pantalla sigue una semana más lo que se dijo el lunes anterior, si su firma es la misma: son cuatro semanas y no hay un precio nuevo que lo cambie. Después, nada, hasta que vuelvan los precios.
 * **Con qué firma:** la de `firma.json`, que `firma_viva.py` renueva, baja o retira antes de cada sello. De la pregunta que no esté ahí, la que viene con el código, que vence sola. Con el archivo roto se espera igual, y al final se sella sin
   publicar nada: usar la del código podría publicar lo que ya se retiró.
-* **Cuánto se mueve cada alimento** va en cada respuesta de un precio (`movido`). Por encima del freno nadie vio ese pronóstico, y la firma que se renueva sola no lo cuenta.
+* **Cuánto se mueve cada alimento** va en cada respuesta de un precio (`movido`), y cuánto saltó en los últimos días también (`salto`). Por encima del freno o del salto nadie vio ese pronóstico. La firma que se renueva sola todavía cuenta los que callan por el salto.
 * **En la ronda que corre sola** lo llama `ronda.py` con `en_la_rama(datos, rama, lunes)`. Deja `sellos/<lunes>.json` y `partes/pronosticos.json` en la rama de datos.
 * **Cuándo se niega:** si en Lima todavía no es ese lunes o ya pasó el martes, si los datos ya traen un día de esa semana, si la fuente viene atrasada, si el código tiene cambios sin guardar o si alguien tocó el sello que está.
 * **Hasta el martes, y no más.** El precio de un día sale al día siguiente por la tarde. El miércoles el del lunes ya es público aunque el archivo no lo traiga. Lo que se paga: si el robot falla lunes y martes, esa semana
@@ -327,6 +345,21 @@ examen de los precios en lugar de `toto-2`. Con los cinco propios, como estaba e
 
 **Lo que cuesta correrlo:** contesta en unos segundos por lunes, sin tarjeta gráfica, con 480 MB de pesos que hay que bajar y una biblioteca más. Licencia Apache 2.0. Lo que se paga: nadie puede decir en una línea por qué dice
 lo que dice, y depende de que la página de los pesos siga en pie. Si no baja, sale la regla simple.
+
+### Lo que dijo el examen
+
+Lo corrió la validación el 2 de enero de 2027, una sola vez, con los 150 lunes del 22 de enero de 2024 al 30 de noviembre de 2026 y con las condiciones escritas antes.
+
+| Pregunta | Finalista | Cuánto menos falla que la regla simple | El rango de 80 % contuvo | Veredicto |
+|---|---|---|---|---|
+| Precio mayorista | `chronos-2-synth-PIC+corrige` | 4,98 % (2,0 a 8,0); se pedía 5 | 80 | No pasa |
+| Precio mayorista | `toto-2-P+corrige` | 4,4 % (0,4 a 8,4) | 80 | No pasa |
+| Toneladas | `chronos-2-synth-P+propio` | 10,4 % (5,4 a 15,3) | 80,5; en fin de año, 81 | **Pasa** |
+
+* **En los precios sigue la regla simple,** `ultimo-dia+corrige`. Faltaron dos centésimas, y la vara estaba escrita antes. Desde julio de 2026 no le gana a la regla: −0,3 y −6,9 %. Solo puede entrar por la competencia de cada semana.
+* **En las toneladas, es el primer modelo que le gana a la regla simple.** También a un ARIMA con ondas de un año, que nadie había corrido: 6,0 % menos (2,2 a 9,7). Sin sus diez mejores lunes, 6,8. En el limón y el tomate, cada uno solo, no se ve ventaja, y
+  desde julio de 2026 gana 0,5 %. No sale en la pantalla hasta que la validación firme su archivo.
+* **Nadie prueba otra variante con esos 150 lunes:** para estas dos preguntas ya se gastaron.
 
 ## Lo que se paga con cada decisión
 

@@ -173,6 +173,25 @@ def test_el_limon_que_viene_saltando_sale_con_rango_ancho_o_sin_rango_y_los_dema
     assert [p["movido"] > 1.6 for p in listos] == [a == "limon" for a in documento.ALIMENTOS]
 
 
+def _con_el_sabado(carpeta, donde, sube):
+    """Los mismos archivos, con el limón a tantas veces su precio el sábado 26, el último día antes de ese lunes."""
+    def cambia(x):
+        return [*x[:3], f"{sube * float(x[3])}", x[4]] if (x[0], x[2]) == ("precio-mayor.limon", "2026-12-26") else x
+    with gzip.open(carpeta / "siea-precio-lima.csv.gz", "rt", encoding="utf-8") as f, gzip.open(donde / "siea-precio-lima.csv.gz", "wt", encoding="utf-8", newline="") as g:
+        csv.writer(g).writerows(map(cambia, csv.reader(f)))
+    return {p["nodo"]: p for p in publica.pronostica(publica.tabla(donde, "precio-mayor", Uso.PUBLICAR), "precio-mayor", LUNES, con_firma(_hecha(), _firma(), LUNES))}
+
+
+@pytest.mark.parametrize("sube, calla", [(1.0, False), (1.15, True)])
+def test_el_que_salto_solo_el_ultimo_dia_pasa_el_freno_y_aun_asi_calla(carpeta, tmp_path, sube, calla):
+    """Nada más cambia, y los otros cuatro salen igual."""
+    salen = _con_el_sabado(carpeta, tmp_path, sube)
+    limon = salen.pop("precio-limon")
+    assert limon["movido"] <= 1.6 and (limon["salto"] > 2) is calla
+    assert (limon["publicable"], limon.get("motivo", "")[:35], "firma" in limon) == ((False, "su precio saltó en los últimos días", False) if calla else (True, "", True))
+    assert all(p["publicable"] for p in salen.values())
+
+
 def test_el_rango_que_se_dibuja_es_el_de_la_regla_que_se_nombra(carpeta):
     """Con el freno en cero, todos van con la ancha: sus semanas son las de esa regla y no las de la firmada."""
     t = publica.tabla(carpeta, "precio-mayor", Uso.PUBLICAR)

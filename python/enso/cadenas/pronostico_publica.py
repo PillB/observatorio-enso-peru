@@ -19,6 +19,7 @@ from typing import Optional
 import numpy as np
 
 from . import pronostico_banco as banco
+from . import pronostico_salto as salto
 from .pronostico_cuestiones import CUESTIONES, corridas, tabla
 from .pronostico_firma import FIRMA, con_firma, es_ancha, movido, nota_ancha
 from .pronostico_notas import CON_NOTA, NIVELES
@@ -76,15 +77,24 @@ def firma_de(prueba: dict, alimento: str, cambio: float, veces: float) -> dict:
     return {"modelo": prueba["modelo"], "acierto": prueba["acierto"][alimento], "publicable": True, "firma": prueba["firma"], "rangos": prueba["dibuja"]}
 
 
-def _uno(grupo: str, k: int, c: banco.Corrida, base: float, prueba: dict) -> dict:
-    origen, alimento = c.origenes[-1], c.pregunta.objetivos[k][0].split(".")[1]
+def _sin_salto(va: dict, cuanto: float) -> dict:
+    """Lo que se podía publicar, si su precio no saltó en los últimos días. Lo que ya callaba sigue con su motivo."""
+    va = {**va, **salto.redondo(cuanto)}
+    if not (va["publicable"] and (motivo := salto.motivo(cuanto))):
+        return va
+    return {**{k: v for k, v in va.items() if k not in ("firma", "rangos", "rangoAncho")}, "publicable": False, "motivo": motivo}
+
+
+def _uno(grupo: str, k: int, c: banco.Corrida, vista: Vista, prueba: dict) -> dict:
+    origen, objetivo = c.origenes[-1], c.pregunta.objetivos[k]
+    alimento, base = objetivo[0].split(".")[1], partida(vista, *objetivo)[1]
     cambio, veces = lo_que_se_mueve(c, c.modelos.index(prueba["modelo"]), c.modelos.index(CUESTIONES[grupo].rival))
     va, (nodo, decimales) = firma_de(prueba, alimento, cambio[k], veces[k]), NODO[grupo]
     q = c.cuantiles[c.modelos.index(va["modelo"]), -1, k]
     semanas = [_semana(origen, h, q[n], base, decimales) for n, h in enumerate(c.pregunta.horizontes)]
     if grupo.startswith("precio"):
         semanas = [{**s, "pasa": pasa(q[n], base)} for n, s in enumerate(semanas)]
-        va["movido"] = movido(prueba, veces[k])
+        va = _sin_salto({**va, "movido": movido(prueba, veces[k])}, salto.salto(vista, *objetivo))
     return {"nodo": f"{nodo}-{alimento}", "corte": (origen - timedelta(days=1)).isoformat(), "clase": prueba["clase"], "semanas": semanas, **va}
 
 
@@ -94,7 +104,7 @@ def reglas_de(prueba: dict) -> list[str]:
 
 def arma(t: Tabla, grupo: str, c: banco.Corrida, prueba: dict) -> list[dict]:
     vista = t.vista(c.origenes[-1])
-    return [_uno(grupo, k, c, partida(vista, *objetivo)[1], prueba) for k, objetivo in enumerate(c.pregunta.objetivos)]
+    return [_uno(grupo, k, c, vista, prueba) for k in range(len(c.pregunta.objetivos))]
 
 
 def pronostica(t: Tabla, grupo: str, origen: date, prueba: dict, procesos: int = 1) -> list[dict]:

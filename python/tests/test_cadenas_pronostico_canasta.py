@@ -295,9 +295,10 @@ def _guarda(ruta, filas):
 
 
 def test_la_tabla_lee_los_dos_archivos_y_suma_las_series_de_cada_departamento(tmp_path):
+    """El camote no está en la canasta de Apurímac y se lee igual: es de los que dicen si el precio se actualiza. La quinua, no."""
     cuando = (date(2018, 2, 5), 1.0, date(2018, 2, 6))
-    filas = [*_filas(lambda *_: 2.0, hasta=date(2018, 6, 4)), ("precio-consumidor.camote", "03", *cuando), ("precio-mayor.papa", "otro", *cuando)]
+    filas = [*_filas(lambda *_: 2.0, hasta=date(2018, 6, 4)), *((f"precio-consumidor.{a}", "03", *cuando) for a in ("camote", "quinua")), ("precio-mayor.papa", "otro", *cuando)]
     _guarda(tmp_path / "siea-precio-ciudad.csv.gz", [x for x in filas if x[0].startswith("precio-consumidor")])
     _guarda(tmp_path / "siea-precio-lima.csv.gz", [x for x in filas if x[0].startswith("precio-mayor")])
-    esperan = {(f"canasta.{d}", d) for d in PESOS} | {(f"precio-consumidor.{a}", c) for a in ("papa", "arroz", "leche") for c in ("03", "04", "0402", "0403", "15", "20")}
+    esperan = {(f"canasta.{d}", d) for d in PESOS} | {(f"precio-consumidor.{a}", c) for a in ("papa", "arroz", "leche") for c in ("03", "04", "0402", "0403", "15", "20")} | {("precio-consumidor.camote", "03")}
     assert set(canasta.tabla(tmp_path).claves) == esperan | {(f"precio-mayor.{a}", "lima-mayor") for a in ("papa", "arroz", "leche")}

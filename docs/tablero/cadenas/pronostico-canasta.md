@@ -145,7 +145,8 @@ python -m enso.cadenas.pronostico_canasta_sello CARPETA RAMA 2027-01-04
 Aprende otra vez con todo lo publicado, pronostica, sella en `sellos-canasta/<lunes>.json` y deja `partes/canasta.json` para la pantalla. Tarda unos dos minutos. Lo llama la ronda (`ronda.py`, etapa `canasta`), después del sello de los
 precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que sigue, hasta el martes. Se niega, y dice por qué, si no es ese lunes o el martes, si los datos ya traen un precio de esa semana, si la regla firmada calla o si alguien tocó el sello.
 
-* **Un departamento calla solo él** si su último precio tiene más de 14 días o si en el último mes menos de 4 de cada 5 básicos tuvieron precio. Sale sin cifra, con su motivo.
+* **Un departamento calla solo él** si su último precio tiene más de 14 días, si en el último mes menos de 4 de cada 5 básicos tuvieron precio o si la mitad de sus ciudades repite el precio (abajo, «Cuando el precio oficial no se actualiza»). Sale sin
+  cifra, con su motivo.
 * **Solo es publicable lo firmado.** La firma está en `pronostico_canasta_firma.json` y la escribe la validación, y cuando se renueva sola va en `firma.json` de la rama, en `canasta`: `modelo`, `firma`, `vence`, `otra` (departamentos que llevan otra regla) y `sinFirma` (los que no llevan ninguna, con su motivo).
   Trae además cómo le fue en el examen (`origenes`, `rangos.cada`, `ventaja`), que va con cada cifra hasta la página, y la revisión lo mira otra vez.
   Mientras ese archivo no traiga la firma, todo sale con `publicable: false`.
@@ -171,3 +172,34 @@ precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que 
 
 Para el examen: `python -m enso.cadenas.pronostico_canasta` lleva la receta, y `corre(tabla, lunes)` recibe los lunes que toquen. Finalistas, por la regla escrita en [pronostico.md](pronostico.md):
 `arboles+propio` y, de otra familia, `junta+propio`. Pasó el primero, así que el segundo no cuenta.
+
+## Cuando el precio oficial no se actualiza
+
+Quien mide los efectos contó que en siete ciudades (Huaraz, Chota, Jaén, Cusco, Juliaca, Moyobamba y Tumbes) el SIEA repite el precio de la
+semana anterior entre 62 y 82 de cada 100 semanas. En Cusco, en enero de 2023, el precio oficial casi no se movió y las familias sí pagaron más. Un pronóstico de «sin cambio» acierta ahí porque nadie midió, y a quien lo lee le dice que no pasa nada.
+
+**La regla.** Un departamento se queda sin pronóstico, y sin «lo que ya subió», el lunes en que la mitad o más de sus ciudades repite el precio. Qué ciudad repite lo dice `precio_quieto.py`, el mismo para todo el proyecto: en doce frescos
+y en las últimas 52 semanas, 60 o más de cada 100 precios iguales al de la semana anterior, o tan pocos precios que no se sabe ([efectos-resultados.md](efectos-resultados.md), «Cuando el precio oficial no se mueve»). Lo que cuesta un
+departamento es la media de sus ciudades: con la mitad sin actualizar, esa media no dice cuánto se paga. El motivo nombra a las ciudades.
+
+* **Áncash, Cusco, Puno, San Martín y Tumbes nunca tuvieron este pronóstico,** porque no hay sus kilos. No hubo nada que bajar.
+* **El lunes 4 de enero de 2027 callan tres de 19:** Apurímac (Andahuaylas repite 62 de cada 100, y Abancay casi no informa), Cajamarca (Chota 75 y Jaén 65) y Ucayali (Pucallpa 63).
+
+| Lunes | Casos | Callan | Todos: cuánto menos falla | Con la regla | Rango de 80 %, con la regla | Solo los que callan |
+|---|---|---|---|---|---|---|
+| 2022 y 2023 | 1918 | 133: Cajamarca 93, Apurímac 24, Loreto 16 | 6,5 % (2,2 a 11,4) | 6,4 % (2,0 a 11,6) | 76,4 | 9,2 % (2,1 a 15,9) |
+| Examen, 2024 a 2026 | 2696 | 291: Cajamarca 150, Ucayali 87, Apurímac 45, Ayacucho 9 | 10,2 % (6,6 a 13,7) | 10,5 % (7,1 a 13,8) | 80,0 | 7,6 % (−0,2 a 15,2) |
+
+El 9,9 % que firmó la validación no venía de los precios sin actualizar: sin ellos no baja. En el examen, el rango de 80 % contuvo de 73 a 84 en cada departamento que queda. Las cifras del examen son de una corrida nuestra, que da 10,2 donde la validación
+midió 9,9, con los mismos lunes. La que vale es la suya.
+
+**Se probaron dos maneras, y se dicen las dos.** La primera se escribió antes de ver una sola nota, el 1 de enero: de cada 100 soles de la canasta, cuántos van en alimentos con el precio de la semana anterior, con el corte en la mitad del hueco más grande entre
+ciudades en 2022 y 2023 (53,2). También aprueba: 9,7 % menos en el examen (6,1 a 12,9), con 79,2 dentro. Callaba más, 479 casos, porque la leche, el aceite y los fideos repiten su precio en todas partes, y eso no es un precio sin
+actualizar. Se dejó por dos razones que no son la nota: el proyecto tiene una sola manera de decir «repite», y esa no confunde un precio fijo con uno que nadie volvió a preguntar. El lunes 4 de enero las dos callan a los mismos tres.
+
+**Con qué se paga**
+
+* **Calla también cuando hubiera acertado.** En 2022 y 2023, en lo que ahora calla, el modelo fallaba 9 % menos que la regla simple. Contra un precio que no se actualiza, acertar no prueba nada.
+* **La lista cambia con el tiempo.** Una ciudad cerca de 60 puede entrar y salir de un lunes a otro. Se calcula cada lunes y no se guarda.
+* **La ronda guarda 66 mil filas más, 12 %,** los cinco frescos que no están en la canasta. Con los ocho que ya tenía, Pucallpa daba 53 y no 63, y Ucayali salía con pronóstico. Por eso la primera ronda después de este cambio lee otra vez la historia entera.
+* **Un precio que sí cambia puede seguir mal lo que se paga.** Eso no se ve con el SIEA solo.

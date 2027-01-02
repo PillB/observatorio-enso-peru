@@ -23,6 +23,7 @@ from enso.boletin import DEP_NAMES
 
 from . import pronostico_banco as banco
 from . import pronostico_canasta as canasta
+from . import pronostico_canasta_quieto as quieto
 from . import pronostico_canasta_ya as ya
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import SEMANA, DatosNoSirven, Tabla, Uso, Vista
@@ -114,7 +115,7 @@ def faltan(vista: Vista) -> dict[str, str]:
             salen[d] = f"su último precio es del {dia}"
         elif not np.isfinite(mirada.x[k, -1, canasta.RASGOS.index("impulso")]):
             salen[d] = "menos de cuatro de cada cinco alimentos básicos tuvieron precio en el último mes"
-        elif falta := ya.lo_que_falta(vista, d):
+        elif falta := quieto.motivo(vista, d) or ya.lo_que_falta(vista, d):
             salen[d] = falta
     if len(salen) == len(canasta.pesos()):
         raise DatosNoSirven(f"ningún departamento tiene precios de ahora. De {min(salen)}: {salen[min(salen)]}")

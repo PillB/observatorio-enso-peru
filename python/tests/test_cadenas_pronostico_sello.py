@@ -144,11 +144,11 @@ def _nodo(r: dict) -> str:
 
 
 def test_cada_respuesta_de_un_precio_dice_cuanto_se_mueve_igual_que_la_pantalla(sellado):
-    """Por encima del freno nadie vio ese pronóstico, y la firma que se renueva sola no lo cuenta."""
-    de_la_pantalla = {p["nodo"]: p.get("movido") for p in sellado[1]["pantalla"]["pronosticos"]}
-    dicen = {(_nodo(r), r.get("movido")) for r in sellado[1]["respuestas"]}
-    assert dicen == set(de_la_pantalla.items()) and len(dicen) == 15
-    assert [nodo for nodo, x in dicen if x is None and not nodo.startswith("abasto")] == []
+    """Por encima del freno nadie vio ese pronóstico, y la firma que se renueva sola no lo cuenta. Lo mismo si saltó en los últimos días."""
+    de_la_pantalla = {(p["nodo"], p.get("movido"), p.get("salto")) for p in sellado[1]["pantalla"]["pronosticos"]}
+    dicen = {(_nodo(r), r.get("movido"), r.get("salto")) for r in sellado[1]["respuestas"]}
+    assert dicen == de_la_pantalla and len(dicen) == 15
+    assert [nodo for nodo, *cuanto in dicen if None in cuanto and not nodo.startswith("abasto")] == []
 
 
 def test_cada_respuesta_trae_cuatro_semanas_con_sus_siete_niveles_en_orden(sellado):
