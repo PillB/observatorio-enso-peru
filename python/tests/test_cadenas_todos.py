@@ -53,3 +53,23 @@ def test_donde_un_modelo_calla_lleva_la_regla_simple_y_donde_calla_ella_no_hay_n
     primero = {m: c.cuantiles[k, 0, 0, 0, 0] for k, m in enumerate(c.modelos)}
     assert primero == {"arima": 5.0, "chronos-solo": 7.0, "red": 5.0, "mediana": 5.0}
     assert np.isfinite(c.cuantiles).all()
+
+
+def test_los_cinco_y_sus_clases_no_eligen():
+    nombres = ["papa", "cebolla-otras", "limon-dulce", "zapallo", "zapallo-otras", "aji-fresco", "ajo"]
+    p = Pregunta(tuple((f"precio-mayor.{n}", "lima-mayor") for n in nombres))
+    assert [n for n, v in zip(nombres, todos.de_los_otros(p)) if v] == ["zapallo", "aji-fresco", "ajo"]
+
+
+def test_un_alimento_que_se_mueve_diez_veces_mas_no_decide_por_los_demas():
+    simple = np.column_stack([np.full(8, 1.0), np.full(8, 10.0)])
+    modelo = np.column_stack([np.full(8, 0.5), np.full(8, 11.0)])  # la mitad en uno, 10 % más en el otro
+    de = {"ultimo-dia": simple, "arima": modelo}
+    assert np.nanmean(todos.relativa(modelo, simple)) == pytest.approx(0.8)
+    assert todos.la_simple(de, np.array([True, True])) == "arima"  # en la suma cruda perdería: 11,5 contra 11
+    assert todos.la_simple(de, np.array([False, True])) == "ultimo-dia"
+
+
+def test_cuanto_siguen_los_otros_a_los_cinco():
+    cinco = np.array([0.0, 0.1, -0.1, 0.2])
+    assert todos.sigue_a(0.04 + 0.5 * cinco, cinco) == pytest.approx(0.5)

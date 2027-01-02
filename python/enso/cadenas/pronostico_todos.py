@@ -17,17 +17,18 @@ from datetime import date
 from functools import partial
 from multiprocessing import get_context
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Callable, Iterator, Sequence
 
 import numpy as np
 
 from . import pronostico_banco as banco
 from . import pronostico_curva as curva
 from . import pronostico_red as chica
+from .documento import ALIMENTOS
 from .profundo import SE_MUEVE
 from .pronostico_bases import ANIO, BASES, Pregunta
 from .pronostico_clasicos import CLASICOS
-from .pronostico_notas import ventaja
+from .pronostico_notas import Ventaja, ventaja
 from .pronostico_panel import DatosNoSirven, Tabla, Vista
 from .pronostico_rango import que_corrige, que_corrige_lo_propio
 from .pronostico_rasgos import filas
@@ -52,13 +53,14 @@ def grupo_de(nombre: str, y: np.ndarray) -> str:
     return "entra" if np.nanmedian(np.abs(d)) >= SE_MUEVE else "casi no cambia"
 
 
-def grupos(tabla: Tabla, grupo: str) -> dict[tuple[str, str], str]:
-    vista = tabla.vista(banco.DESDE)
+def grupos(tabla: Tabla, grupo: str, sabido: date = banco.DESDE) -> dict[tuple[str, str], str]:
+    """Con lo que se sabía en ``sabido``. Para el examen, el último lunes libre."""
+    vista = tabla.vista(sabido)
     return {c: grupo_de(c[0].split(".")[1], vista.de(*c)) for c in sorted(vista.claves) if c[1] == LUGAR and c[0].startswith(f"{grupo}.") and c[0].count(".") == 1}
 
 
-def pregunta(tabla: Tabla, grupo: str) -> Pregunta:
-    return Pregunta(tuple(c for c, g in grupos(tabla, grupo).items() if g == "entra"))
+def pregunta(tabla: Tabla, grupo: str, sabido: date = banco.DESDE) -> Pregunta:
+    return Pregunta(tuple(c for c, g in grupos(tabla, grupo, sabido).items() if g == "entra"))
 
 
 # --- Los modelos -----------------------------------------------------------------------------------------------------------
@@ -115,7 +117,8 @@ def red(vista: Vista, p: Pregunta) -> np.ndarray:
     return np.exp(base[:, None, None] + escala[:, None, None] * z)
 
 
-MODELOS: dict[str, Todos] = {"ultimo-dia": partial(de_a_uno, BASES["ultimo-dia"]), "arima": partial(de_a_uno, CLASICOS["arima"]),
+SIMPLES = (*BASES, *CLASICOS)
+MODELOS: dict[str, Todos] = {**{n: partial(de_a_uno, m) for n, m in {**BASES, **CLASICOS}.items()},
                              "chronos-solo": partial(chronos, False), "chronos-juntos": partial(chronos, True), "red": red}
 #: Solo la red aprende de las toneladas desde 2012. Los demás, desde 2019, como cuando se eligieron para los cinco.
 CON_TODA = ("red",)
@@ -159,34 +162,68 @@ def junta(corridas: Sequence[banco.Corrida], rival: str) -> tuple[banco.Corrida,
     return con._replace(modelos=[*con.modelos, "mediana"], cuantiles=np.concatenate([q, np.median(q[tres], 0, keepdims=True)])), hay
 
 
-def por_alimento(perdida: np.ndarray, rival: np.ndarray) -> list:
-    """(lunes, alimento) de cada uno: la ventaja de cada alimento, con sus bloques de semanas."""
-    return [ventaja(perdida[:, k], rival[:, k]) for k in range(perdida.shape[1])]
+def de_los_otros(p: Pregunta) -> np.ndarray:
+    """Cuáles eligen: ni los cinco, ni otra clase de uno de ellos, ni «las otras» de un alimento que ya está. Los cinco ya gastaron su examen."""
+    nombres = [serie.split(".")[1] for serie, _ in p.objetivos]
+    return np.array([n.split("-")[0] not in ALIMENTOS and not (n.endswith("-otras") and n.removesuffix("-otras") in nombres) for n in nombres])
+
+
+def relativa(perdida: np.ndarray, simple: np.ndarray) -> np.ndarray:
+    """(modelo, lunes, alimento) dividido por lo que la regla simple perdió en ese alimento: así el limón, que se mueve mucho, no decide por setenta."""
+    return perdida / np.nanmean(simple, axis=0)
+
+
+def la_simple(de: dict[str, np.ndarray], otros: np.ndarray) -> str:
+    """La que menos pierde en los otros alimentos, con todos pesando igual. Se dividen por la misma vara, la del último precio."""
+    vara = de["ultimo-dia"]
+    return min((m for m in SIMPLES if m in de), key=lambda m: float(np.nanmean(relativa(de[m], vara)[:, otros])))
+
+
+def sigue_a(otros: np.ndarray, cinco: np.ndarray) -> float:
+    """Por cada punto que gana una semana en los cinco, cuánto gana en los otros. Recta por el cero no: lo que queda es la ventaja propia."""
+    return float(np.polyfit(cinco, otros, 1)[0])
+
+
+def notas(carpeta: Path, corridas: Path, grupo: str) -> tuple[banco.Corrida, dict[str, np.ndarray], dict[str, np.ndarray], str]:
+    """La corrida, la pérdida y el acierto del rango de 80 % de cada modelo, (lunes, alimento), y la regla simple elegida."""
+    todas = [pickle.loads(r.read_bytes()) for r in sorted(corridas.glob(f"todos-{grupo}~*.pkl"))]  # noqa: S301 (las escribió ``main``)
+    t = curva.corta(carpeta, grupo).solo_de(todas[0].pregunta.objetivos)
+    desde, otros = todas[0].origenes.index(banco.DESDE), de_los_otros(todas[0].pregunta)
+
+    def pone(rival: str) -> tuple[banco.Corrida, dict, dict]:
+        c, hay = junta(todas, rival)
+        n = banco.pon_notas(banco.desde((que_corrige if grupo == "precio-mayor" else que_corrige_lo_propio)(c, t)), t)
+        return c, *({m: np.where(hay[desde:], np.nanmean(x[k], -1), np.nan) for k, m in enumerate(c.modelos)} for x in (n.perdida, n.en80))
+
+    simple = la_simple(pone("ultimo-dia")[1], otros)
+    return *pone(simple), simple
 
 
 def compara(carpeta: Path, corridas: Path, grupo: str, salida: Path) -> None:
-    rival, suf = banco.RIVAL[grupo], banco.CORRIGE if grupo == "precio-mayor" else banco.PROPIO
-    c, hay = junta([pickle.loads(r.read_bytes()) for r in sorted(corridas.glob(f"todos-{grupo}~*.pkl"))], rival)  # noqa: S301 (las escribió ``main``)
-    t = curva.corta(carpeta, grupo).solo_de(c.pregunta.objetivos)
-    desde = c.origenes.index(banco.DESDE)
-    n = banco.pon_notas(banco.desde((que_corrige if grupo == "precio-mayor" else que_corrige_lo_propio)(c, t)), t)
-    sin = ~hay[desde:]
-    perdida, en80 = (np.where(sin[None, :, :, None], np.nan, x) for x in (n.perdida, n.en80))
-    de = dict(zip(c.modelos, perdida))
+    c, de, en80, simple = notas(carpeta, corridas, grupo)
+    otros = de_los_otros(c.pregunta)
+    print(f"{grupo}: {len(otros)} alimentos, {otros.sum()} de los otros; la regla simple es {simple}")
+    rel = {m: relativa(x, de[simple]) for m, x in de.items()}
+    for m in sorted(rel, key=lambda m: np.nanmean(rel[m][:, otros])):
+        suyos, ajenos = (ventaja(np.nanmean(rel[m][:, v], 1), np.nanmean(rel[simple][:, v], 1)) for v in (otros, ~otros))
+        semana = [np.nanmean(rel[simple][:, v] - rel[m][:, v], 1) for v in (otros, ~otros)]
+        print(f"{m:16s} otros {_dice(suyos)}   los cinco y sus clases {_dice(ajenos)}   80 %: {np.nanmean(en80[m][:, otros]):.3f}", f"  b {sigue_a(*semana):.2f}" if m != simple else "")
     salida.mkdir(parents=True, exist_ok=True)
-    print(f"{grupo}: {len(c.pregunta.objetivos)} alimentos, {len(de[rival])} lunes, {100 * sin.mean():.1f} % sin dato")
-    for m in sorted(de, key=lambda m: np.nanmean(de[m])):
-        v = ventaja(np.nanmean(de[m], (1, 2)), np.nanmean(de[rival], (1, 2))) if m != rival else None
-        print(f"{m + suf:24s} {np.nanmean(de[m]):.5f}", f"{100 * v.valor:+.1f} [{100 * v.li95:+.1f}, {100 * v.ls95:+.1f}]" if v else "la regla simple", f"80%: {np.nanmean(en80[c.modelos.index(m)]):.3f}")
     with open(salida / f"todos-{grupo}.csv", "w", encoding="utf-8", newline="") as f:
         escribe = csv.writer(f)
-        escribe.writerow(["alimento", "modelo", "lunes", "perdida", "regla_simple", "gana", "li95", "ls95", "en80"])
-        for m in (m for m in c.modelos if m != rival):
-            for k, (serie, _) in enumerate(c.pregunta.objetivos):
-                suyo, otro = (np.nanmean(de[x][:, k], -1) for x in (m, rival))
-                con = np.isfinite(suyo) & np.isfinite(otro)
-                v = ventaja(suyo[con], otro[con])
-                escribe.writerow([serie.split(".")[1], m, int(con.sum()), *(f"{x:.5f}" for x in (suyo[con].mean(), otro[con].mean(), v.valor, v.li95, v.ls95, np.nanmean(en80[c.modelos.index(m)][:, k])))])
+        escribe.writerow(["alimento", "de_los_otros", "modelo", "lunes", "gana", "li95", "ls95", "en80"])
+        escribe.writerows(fila for m in de if m != simple for fila in por_alimento(c.pregunta, m, de[m], de[simple], en80[m], otros))
+
+
+def _dice(v: Ventaja) -> str:
+    return f"{100 * v.valor:+5.1f} [{100 * v.li95:+.1f}, {100 * v.ls95:+.1f}]"
+
+
+def por_alimento(p: Pregunta, modelo: str, perdida: np.ndarray, simple: np.ndarray, en80: np.ndarray, otros: np.ndarray) -> Iterator[list]:
+    for k, (serie, _) in enumerate(p.objetivos):
+        con = np.isfinite(perdida[:, k]) & np.isfinite(simple[:, k])
+        v = ventaja(perdida[con, k], simple[con, k])
+        yield [serie.split(".")[1], int(otros[k]), modelo, int(con.sum()), *(f"{x:.4f}" for x in (v.valor, v.li95, v.ls95, np.nanmean(en80[con, k])))]
 
 
 def main(argv: list[str]) -> int:
@@ -200,7 +237,7 @@ def main(argv: list[str]) -> int:
     corta = curva.corta(carpeta, grupo)
     p, toda = pregunta(corta, grupo), curva.tabla(carpeta, grupo) if set(argv[4:]) & {*CON_TODA} else None
     corridas.mkdir(parents=True, exist_ok=True)
-    for nombre in argv[4:] or [banco.RIVAL[grupo], *(m for m in MODELOS if m not in banco.RIVAL.values())]:
+    for nombre in argv[4:] or MODELOS:
         c = corre(toda if nombre in CON_TODA else corta, nombre, banco.origenes(), p)
         (corridas / f"todos-{grupo}~{nombre}.pkl").write_bytes(pickle.dumps(c))
         print(f"{grupo} {nombre}: {len(p.objetivos)} alimentos, calla {100 * (~np.isfinite(c.cuantiles[0]).all((-2, -1))).mean():.1f} %")
