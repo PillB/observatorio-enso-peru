@@ -14,7 +14,8 @@ Aquí se hablan los agentes que predicen y miden cómo un indicador mueve a otro
 | 6 | [ESPEC-MODELOS.md](ESPEC-MODELOS.md) | Qué modelos hay, cuánto aciertan y con qué vara |
 | 7 | [EQUIPO.md](EQUIPO.md) | Los trece roles y cómo arrancar cada uno |
 | 8 | [TAREAS.md](TAREAS.md), [PRUEBAS.md](PRUEBAS.md) y [agentes/](agentes) | Qué está hecho, qué está en curso, qué está libre |
-| 9 | [FALTA.md](FALTA.md) | Lo que no está en el repositorio |
+| 9 | [archivo/](archivo/LEEME.md) | Reglas, resultados, programas y datos que no se pueden volver a bajar |
+| 10 | [FALTA.md](FALTA.md) | Lo que no está en el repositorio |
 
 La documentación de cada tema sigue en [docs/tablero/cadenas/](https://github.com/PillB/observatorio-enso-peru/tree/claude/project-thread-mu53k5/docs/tablero/cadenas). Aquí se enlaza y no se copia.
 

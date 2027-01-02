@@ -1,0 +1,69 @@
+"""S3: ¿los caminos del mayorista mejoran el pronóstico del puesto? Regla: revision/sistema/s3-puesto-con-caminos.md. Solo semanas hasta diciembre de 2023.
+Uso: s3.py inventa | s3.py corre"""
+import pickle,sys,warnings; warnings.filterwarnings('ignore'); import numpy as np; from pathlib import Path; from datetime import date
+sys.path.insert(0,'/mnt/project-files/interrelacion/simulaciones/modelos/sistema'); from s2 import orden,valores
+from enso.cadenas import pronostico_banco as B, pronostico_consumo as K, pronostico_cuestiones as C; from enso.cadenas.pronostico_bases import historia_de; from enso.cadenas.pronostico_panel import Uso,semana_de; from enso.cadenas.pronostico_rango import que_corrige; from enso.cadenas.pronostico_notas import ventaja
+LAB=Path('/home/user/lab'); D=LAB/'datos27'; MINIMO=26
+def ecuacion(lados,mayores,h):
+    """Una para todos los alimentos: los cuatro rasgos de ``brecha`` y lo que el mayorista se mueve hasta esa semana. → pesos (el último es el traspaso) y error (alimento, semana de origen)."""
+    X,Y,S,Z=[],[],[],[]
+    for a,(m,hoy) in zip(lados,mayores): X.append(np.column_stack([a.x[:-h],(m[h:]-hoy[:-h])/a.dia[:-h]])); Z.append(a.semana[h:]/a.dia[:-h]); S.append(a.mueve[:-h])
+    X,Z,S=np.array(X),np.array(Z),np.array(S); hay=np.isfinite(X).all(-1)&np.isfinite(Z)&np.isfinite(S); assert hay.sum()>=K.FILAS
+    w=K.medianas(X[hay]/S[hay][:,None],(Z[hay]-1)/S[hay]); e=np.log(Z/K._centro(X,w))/S; e[~hay]=np.nan; return w,e
+def puesto(lados,mayores,pasados,cambio,cual,niveles):
+    """``cambio`` (alimento, semana, camino): el mayorista de cada camino, en veces el de hoy; ``cual``: el lunes pasado de cada camino. → (caminos, valor del medio) cada uno (alimento, semana, cuantil), y el traspaso de cada semana."""
+    q=np.empty((2,len(lados),4,len(niveles))); paso=[]
+    for h in range(1,5):
+        w,e=ecuacion(lados,mayores,h); paso.append(w[-1])
+        for k,(a,(m,hoy)) in enumerate(zip(lados,mayores)):
+            suyo=e[k,np.array(pasados)[cual]]*a.mueve[-1]; base=a.x[-1]@w[:-1]
+            for n,z in enumerate((cambio[k,h-1]-1,0*cambio[k,h-1])): q[n,k,h-1]=np.nanquantile(a.dia[-1]*np.maximum(1+base+w[-1]*z*hoy[-1]/a.dia[-1],.2)*np.exp(suyo),niveles)
+    return q,paso
+def lo_del_mayorista():
+    """La regla en uso con su ancho, de los cinco, desde el 9 de diciembre de 2019, y sus errores. Alimentos en el orden de la pregunta del puesto."""
+    c,_=pickle.load(open(LAB/'salto/cinco.pkl','rb')); t=C.tabla(D,'precio-mayor',Uso.ELEGIR); c=que_corrige(c,t); k=[[s.split('.')[1] for s,_ in c.pregunta.objetivos].index(a) for a in K.PAREJAS]; N=list(c.pregunta.niveles); q=np.log(c.cuantiles[0][:,k]); m=q[...,N.index(.5)]
+    return c.origenes,N,q,(np.log(B.lo_que_paso(t.verdad(),c.origenes,c.pregunta)[:,k])-m)/((q[...,N.index(.9)]-q[...,N.index(.1)])/2)
+def caminos_mayorista(q,e,o,N,rng):
+    """Del lunes número ``o``: un camino por cada lunes pasado con sus cuatro semanas ya conocidas. Mismo reparto que S2."""
+    x=e[:o-4]; assert len(x)>=MINIMO; x=np.where(np.isfinite(x),x,0); rango,cual=orden(x,rng,None); v=np.take_along_axis(valores(q[o],N,len(x)),rango,-1); return np.exp(v-q[o][...,N.index(.5)][...,None]),cual
+def corre(semilla=1,lunes=None,t=None):
+    t=t or K.tabla(D,Uso.ELEGIR); O,N,q,e=lo_del_mayorista(); rng=np.random.default_rng(semilla); p=K.pregunta(); L=lunes or B.origenes(); sale=np.empty((2,len(L),5,4,len(N))); pasos=[]
+    for n,l in enumerate(L):
+        v=t.vista(l); o=O.index(l); la=[K.lado(v,*ob,True) for ob in p.objetivos]; ma=[(np.exp(h.y),np.exp(h.dia)) for h in (historia_de(v,s.replace(K.CONSUMO,K.MAYOR),g) for s,g in p.objetivos)]
+        cambio,cual=caminos_mayorista(q,e,o,N,rng); pasados=[semana_de(x)-1-v.primera for x in O[:o-4]]; assert semana_de(l)-1-v.primera==len(la[0].semana)-1
+        sale[:,n],w=puesto(la,ma,pasados,cambio,cual,p.niveles); pasos.append(w)
+    return L,sale,np.array(pasos),t
+def compara(sale,t,L):
+    """Los cuatro con el mismo ancho corregido, y sin él."""
+    c=pickle.load(open(LAB/'consumo27.pkl','rb')); falta=np.argwhere(~np.isfinite(sale).all((2,3,4))); ud=c.cuantiles[c.modelos.index('ultimo-dia')]; sale=sale.copy()
+    assert {(L[o]) for _,o in falta}=={f.origen for f in c.fallas if f.modelo=='brecha'}  # callan los mismos lunes que brecha, y llevan lo mismo: el último día
+    for m,o in falta: sale[m,o]=ud[o]
+    c=B.suple(c,'ultimo-dia'); c=B.promedia(c,'junta',K.medias()['junta']); c=B.solo(c,['brecha','junta'],{s for s,_ in c.pregunta.objetivos}); assert c.origenes==L
+    u=c._replace(modelos=['caminos','medio',*c.modelos],cuantiles=np.concatenate([sale,c.cuantiles])); return B.desde(que_corrige(u,t)),B.desde(u)
+def saltaron(t,L):
+    """(lunes, alimento): si el mayorista había saltado más de 2, como se sabía ese lunes; y cuántos episodios son."""
+    from enso.cadenas.pronostico_salto import salto
+    s=np.array([[salto(v,f'{K.MAYOR}.{a}',K.AQUI)>2 for a in K.PAREJAS] for v in map(t.vista,L)]); return s,int((s&~np.vstack([np.zeros((1,5),bool),s[:-1]])).sum())
+def inventa(semilla,fi=.6,n=420,mudo=False):
+    """Cinco alimentos con traspaso conocido: el puesto de la semana = su margen + fi × mayorista de esa semana + ruido."""
+    r=np.random.default_rng(semilla); la,ma=[],[]
+    for k in range(5):
+        m=3*np.exp(np.cumsum(.05*r.standard_normal(n))); y=2+(0 if mudo else fi)*m+.06*r.standard_normal(n); d=y.copy(); x=np.stack([K._usual(y)-d,d-K._antes(y),m+K._usual(y-m)-d,m-K._antes(m)],-1)/d[:,None]; la.append(K.Lado(x,y,d,np.full(n,.05))); ma.append((m,m))
+    return la,ma
+def prueba_inventada():
+    """Con lo inventado: el traspaso sale, el rango de los caminos contiene 80 sin corregir y el del valor del medio se queda corto."""
+    N=list(K.pregunta().niveles); dentro=np.zeros((2,4)); fis=[]; V=60; rng=np.random.default_rng(0)
+    for s in range(V):
+        la,ma=inventa(s); T=len(la[0].semana)-4; cor=[K.Lado(a.x[:T],a.semana[:T],a.dia[:T],a.mueve[:T]) for a in la]; mc=[(m[:T],h[:T]) for m,h in ma]; pas=np.arange(T-160,T-4)
+        real=np.array([[np.log(m[pas+h]/m[pas]) for h in range(1,5)] for m,_ in ma]); cual=rng.permutation(len(pas)); q,w=puesto(cor,mc,pas,np.exp(real[:,:,cual]),cual,N); fis.append(w)
+        y=np.array([a.semana[T:T+4] for a in la]); dentro+=((y>=q[...,N.index(.1)])&(y<=q[...,N.index(.9)])).mean(1)
+    print('traspaso puesto 0,60; sale',np.mean(fis,0).round(3)); print('contuvo (caminos; valor del medio) por semana',(100*dentro/V).round(0).tolist())
+if __name__=='__main__':
+    if sys.argv[1]=='inventa': prueba_inventada(); sys.exit()
+    for s in (1,2,3):
+        L,sale,w,t=corre(s); con,sin=compara(sale,t,L); pickle.dump((L,sale,w),open(LAB/f's3-{s}.pkl','wb')); print('semilla',s,len(con.origenes),'lunes | traspaso a 1, 2, 3 y 4 semanas',w[-104:].mean(0).round(2),'de',w[-104:].min(0).round(2),'a',w[-104:].max(0).round(2))
+        ya,cuantos=saltaron(t,con.origenes); print('  después de un salto:',int(ya.sum()),'casos,',cuantos,'episodios,',int(ya.any(1).sum()),'lunes')
+        for nom,c in (('con el ancho corregido',con),('sin corregir',sin)):
+            n=B.pon_notas(c,t); l=B.por_lunes(n.perdida); print(' ',nom)
+            for k,m in enumerate(c.modelos): v=ventaja(l[0],l[k],veces=3000) if k else None; print(f"    {m:18} pérdida {np.nanmean(n.perdida[k]):.5f} | contuvo {100*np.nanmean(n.en80[k]):.1f}"+(f" | caminos pierde {100*v.valor:+.1f} % [{100*v.li95:+.1f}, {100*v.ls95:+.1f}] menos" if v else ''))
+            if cuantos>=8: print('    después de un salto, pérdida y contuvo:',{m:(round(float(np.nanmean(n.perdida[k][ya])),5),round(100*float(np.nanmean(n.en80[k][ya])),1)) for k,m in enumerate(c.modelos)})

@@ -1,0 +1,10 @@
+import sys; from pathlib import Path
+from enso.cadenas import pronostico_ajusta as a, pronostico_banco as b, pronostico_rivales as r
+from enso.cadenas.pronostico_cuestiones import pregunta
+if __name__ == "__main__":
+    C=Path("/tmp/d"); t=r.Tabla([f for x in r.ARCHIVOS.values() if (C/x).exists() for f in r.solo(C/x, r._series(C/x))], r.Uso.ELEGIR)
+    for g in ("precio-mayor","ingreso"):
+        o=b.origenes()[:int(sys.argv[1])] if len(sys.argv)>1 else b.origenes()
+        c=b.repite(t,{"chronos-juntos":a.juntos},o,pregunta(g),4 if len(sys.argv)<2 else 1)
+        if len(sys.argv)>1: print(g,c.cuantiles.shape,c.cuantiles[0,0,:,0,9].round(1),c.referencia[0],c.fallas)
+        else: r.guarda(Path("/tmp/s14"),g,"chronos-juntos",c)

@@ -1,0 +1,33 @@
+# Cuanto se veria: sin NMME. Pronosticos inventados g % mejores que «sigue como esta».
+import numpy as np,statistics as st,math
+I={}
+for l in open('/mnt/project-files/interrelacion/nino-largo/icen-igp-2027-01-01.txt',encoding='latin1'):
+    p=l.split()
+    if len(p)>=3 and p[0].isdigit() and len(p[0])==4: I[int(p[0]),int(p[1])]=float(p[2])
+N={}
+for l in open('/tmp/nmme_data/obs.txt'):
+    f=l.split()
+    if f and f[0].isdigit(): N[int(f[0]),int(f[1])]=float(f[3])
+A=np.arange(1991,2021)
+def crps(m,s,y): z=(y-m)/s; return s*(z*(2*.5*(1+np.vectorize(math.erf)(z/2**.5))-1)+2*np.exp(-z*z/2)/math.sqrt(2*math.pi)-1/math.sqrt(math.pi))
+def loo(X,y):
+    out=[]
+    for i in range(len(y)):
+        k=np.arange(len(y))!=i; Z=np.c_[np.ones(k.sum()),X[k]]; b=np.linalg.lstsq(Z,y[k],rcond=None)[0]; s=np.sqrt(((y[k]-Z@b)**2).sum()/(k.sum()-Z.shape[1])*(1+1/k.sum())); out.append((np.r_[1,X[i]]@b,s))
+    return np.array(out).T
+def datos(S): 
+    ant={'Jan':12,'Mar':2}[S]; prev=np.array([N[a-(S=='Jan'),ant] for a in A]); T=range(S=='Jan' and 3 or 5,S=='Jan' and 8 or 10); return prev,{t:np.array([I[a,t] for a in A]) for t in T}
+if __name__=='__main__':
+    r=np.random.default_rng(1)
+    for S in('Jan','Mar'):
+        p,Y=datos(S); bp=np.mean([crps(*loo(p[:,None],y),y) for y in Y.values()],0); bc=np.mean([crps(*loo(np.zeros((30,0)),y),y) for y in Y.values()],0); print(S,'CRPS sigue igual',bp.mean().round(3),'lo usual',bc.mean().round(3),'| error rms de la resta por mes',{t:round(float(np.std(y-loo(p[:,None],y)[0])),2) for t,y in Y.items()})
+        for g in(.1,.2,.3):
+            ok=0
+            for _ in range(200):
+                # error del pronostico: (1-g) del de «sigue igual», independiente por año y comun a los meses
+                e=r.normal(size=30); f=[]
+                for t,y in Y.items():
+                    sd=np.std(y-loo(p[:,None],y)[0])*(1-g)*.95; F=y+sd*(.8*e+.6*r.normal(size=30)); rho=np.var(y)/(np.var(y)+sd**2); f.append(crps(*loo((F*rho)[:,None],y),y))
+                f=np.mean(f,0); d=np.minimum(bp.mean(),bc.mean()); riv=bp if bp.mean()<bc.mean() else bc; x=riv-f; b=np.array([x[r.integers(0,30,30)].mean() for _ in range(200)]); s98=A!=1998
+                ok+=(f.mean()<.9*riv.mean()) and np.quantile(b,.025)>0 and f[s98].mean()<.9*min(bp[s98].mean(),bc[s98].mean())
+            print('  si fuera',int(100*g),'% mejor, pasaría',ok/2,'de 100')

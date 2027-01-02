@@ -1,0 +1,20 @@
+"""Con fechas falsas y un golpe puesto a mano: 60 % menos los días 1 y 2 y 30 % más los días 4 a 6. Tiene que devolver −40 % en los días 1 a 3, 0 antes y +9 % en los días 4 a 13."""
+from dia import *
+A=toneladas()[1]; lag=np.arange(-7,14)
+def golpe(M,A):
+    B=A.copy(); d,o=np.nonzero(casos(M))
+    for n,f in ((1,.4),(2,.4),(4,1.3),(5,1.3),(6,1.3)):
+        q=d+n<DIAS; B[d[q]+n,o[q]]=A[d[q]+n,o[q]]*f
+    return B
+for causa in ('protesta','naturaleza'):
+    r=[]
+    for f in falsas(causa,40,9):
+        M=historia(causa)[f]; con=cifras(*curva(M,golpe(M,A))[:2]); sin=cifras(*curva(M)[:2]); r.append(con-sin)
+    print(causa,'lo que devuelve, sin el azar:',np.round(np.nanmean(r,0),3),'esperado −0.40, 0, −0.30, +0.09 (días 1 a 3, antes, neto en días, 4 a 13)')
+# un feriado nacional: todos mandan la mitad el día 2 de cada caso
+M=historia('protesta')[falsas('protesta',1,3)[0]]; d,_=np.nonzero(casos(M)); B=A.copy(); B[np.unique(d[d+2<DIAS])+2]*=.5
+a,b=cifras(*curva(M)[:2]),cifras(*curva(M,B)[:2]); print('feriado de todo el país: cambia',np.round(b-a,3))
+# cuántos casos quedarían para Validación, solo conteo de cierres (ninguna tonelada de 2024 en adelante)
+for causa in ('protesta','naturaleza'):
+    C=casos(historia(causa)); d,o=np.nonzero(C); s=(d>=(date(2024,1,1)-date(2018,1,1)).days); u=np.unique(d[s]); print(causa,'desde 2024:',s.sum(),'casos en',len(u),'fechas,',1+(np.diff(u)>28).sum(),'episodios')
+    d,o=np.nonzero(casos(historia(causa)[en_dias(VERDAD)])); q=(d>=70)&(d<DIAS-13); print('   días de la semana',np.bincount(d[q]%7))

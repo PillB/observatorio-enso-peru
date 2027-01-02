@@ -1,0 +1,72 @@
+"""Se cierra la vía: ¿cuánta comida deja de llegar a Lima en los días siguientes, y cuánta llega después? Por día y por provincia de origen.
+
+Un cierre es una vía nacional interrumpida del todo, con su fecha, de Provías. Cuenta para un origen si su ruta usual pasa por esa vía en esa provincia. Solo empieza un caso si en los 14 días
+de antes no hubo otro cierre en esa ruta. Lo usual de un origen es lo que mandó ese mismo día de la semana, de dos a nueve semanas antes, por lo que ese día mandaron los orígenes con la vía
+abierta frente a lo suyo: así no cuenta un feriado ni un paro de todo el país. ``potencia`` no mira las fechas verdaderas. Solo días hasta el 31 de diciembre de 2023."""
+import sys; sys.path.insert(0,'/home/user/observatorio-enso-peru/python')
+import csv,gzip
+import numpy as np
+from datetime import date,timedelta
+from functools import lru_cache
+from pathlib import Path
+from enso.cadenas import efectos_cortes as k
+from enso.cadenas.efectos_azar import reparto
+from enso.cadenas.efectos_panel import calendario
+from enso.cadenas.pronostico_panel import semana_de
+D=Path('/mnt/project-files/interrelacion/datos')
+ALIMENTOS=set('papa cebolla limon tomate zanahoria aji-fresco ajo albahaca apio arveja-verde beterraga camote choclo coliflor culantro espinaca haba huacatay lechuga maracuya nabo olluco pepinillo perejil poro rabanito repollo rocoto vainita yuca zapallo mango palta papaya pina platano naranja mandarina'.split())
+LUNES0=date(2019,1,7); S0,S1=semana_de(LUNES0),semana_de(date(2023,12,25))   # semanas enteras de 2019 a 2023
+H0,H1=semana_de(date(2018,1,1)),semana_de(date(2026,7,27))                       # la historia de cierres que se reparte
+ANTES,DESPUES,LIMPIO=7,13,14
+def dia(s,lunes0=LUNES0): return (date.fromisoformat(s)-lunes0).days
+DIAS=(S1-S0+1)*7
+@lru_cache(None)
+def toneladas():
+    t={}
+    with gzip.open(D/'siea-origen.csv.gz','rt',encoding='utf-8') as f:
+        for x in csv.DictReader(f):
+            if len(x['lugar'])==4 and x['serie'][7:] in ALIMENTOS and '2019'<=x['fecha']<'2024':
+                d=dia(x['fecha'])
+                if 0<=d<DIAS and x['valor']: t[x['lugar'],d]=t.get((x['lugar'],d),0)+float(x['valor'])
+    P=k.pasos(D); os=sorted({o for o,_ in t if o in P and o[:2]!='07' and o!='1501'}); A=np.zeros((DIAS,len(os))); i={o:j for j,o in enumerate(os)}
+    for (o,d),v in t.items():
+        if o in i: A[d,i[o]]=v
+    return os,A
+@lru_cache(None)
+def usual():
+    """Media del mismo día de la semana, de dos a nueve semanas antes."""
+    _,A=toneladas(); X=np.full(A.shape,np.nan)
+    for d in range(63,DIAS): X[d]=A[d-63:d-7:7].mean(0)
+    return X
+@lru_cache(None)
+def historia(causa):
+    """(día desde el 1 de enero de 2018, origen): ese día empezó un cierre total en su ruta."""
+    os,_=toneladas(); P=k.pasos(D); suyos=[frozenset(q for q in P[o] if q[0]!='1501') for o in os]; L=date(2018,1,1); M=np.zeros(((H1-H0+1)*7,len(os)),bool)
+    with gzip.open(D/'provias-emergencias.csv.gz','rt',encoding='utf-8',newline='') as f:
+        for x in csv.DictReader(f):
+            d=dia(x['inicio'],L)
+            if x['causa']==causa and x['transito_al_empezar']=='interrumpido' and 0<=d<len(M): M[d]|=[(x['lugar'],x['via']) in s for s in suyos]
+    return M
+def en_dias(filas): return (np.asarray(filas)[:,None]*7+np.arange(7)).ravel()
+VERDAD=np.arange(S0-H0,S1-H0+1)
+def casos(M):
+    """Solo el primer día de cada racha, con 14 días limpios antes."""
+    c=np.cumsum(np.vstack([np.zeros((1,M.shape[1])),M]),0); antes=np.array([c[d]-c[max(0,d-LIMPIO)] for d in range(len(M))]); return M&(antes==0)
+def cerrada(M):
+    """Hubo un cierre en los 14 días de antes, o ese día."""
+    c=np.cumsum(np.vstack([np.zeros((1,M.shape[1])),M]),0); return np.array([c[d+1]-c[max(0,d-LIMPIO+1)] for d in range(len(M))])>0
+def curva(M,A=None,fuera=None):
+    """Por cada día, de 7 antes a 13 después: toneladas que faltan sobre las usuales. Y los casos."""
+    A=toneladas()[1] if A is None else A; X=usual(); vale=np.isfinite(X)&(X>0); X0=np.where(vale,X,0); ab=~cerrada(M)&vale
+    n=(A*ab).sum(1)/np.maximum((X0*ab).sum(1),1e-9); B=X0*n[:,None]; F=np.where(vale,A-B,0); E=casos(M)&vale
+    if fuera is not None: E=E&~fuera
+    d,o=np.nonzero(E); q=(d>=63+ANTES)&(d<DIAS-DESPUES); d,o=d[q],o[q]
+    lags=np.arange(-ANTES,DESPUES+1); num=F[d[:,None]+lags,o[:,None]]; den=B[d[:,None]+lags,o[:,None]]
+    return num,den,d,o
+def cifras(num,den):
+    """Lo que falta en los días 1 a 3; en los 7 de antes; y de 0 a 13, en días de lo que suele mandar."""
+    a=ANTES; r=lambda i,j:num[:,i:j].sum()/max(den[:,i:j].sum(),1e-9)
+    return np.array([r(a+1,a+4),r(0,a),r(a,a+14)*14,r(a+4,a+14)])
+def falsas(causa,veces,semilla=4):
+    M=historia(causa); rng=np.random.default_rng(semilla); camp=calendario(H0,H1-H0+1).campania
+    return [en_dias(reparto(camp,S0-H0,S0-H0+len(VERDAD),rng)) for _ in range(veces)]

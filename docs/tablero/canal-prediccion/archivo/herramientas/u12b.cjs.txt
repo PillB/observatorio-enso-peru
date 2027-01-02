@@ -1,0 +1,8 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{const b=await chromium.launch(),L=process.argv[2]=='-'?null:fs.readFileSync(`/tmp/w/esc/${process.argv[2]}.json`);
+const [w,h]=(process.env.T||'1366x768').split('x').map(Number);const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+if(L)await p.route('**/data/cadenas/cadenas.json',r=>r.fulfill({contentType:'application/json',body:L}));
+for(const v of process.argv.slice(3)){await p.goto('about:blank');await p.goto('http://127.0.0.1:8792/tablero/#/publico/cadenas/'+v);await p.waitForSelector('[data-subpestana=cadenas] .tb-panel');
+for(const pct of (process.env.P||'100,125,150,200').split(',')){await p.evaluate((x)=>{document.documentElement.style.setProperty('font-size',x+'%','important');dispatchEvent(new Event('resize'))},pct);await p.waitForTimeout(300);
+console.log(pct,v,await p.evaluate(()=>[location.hash.slice(20),document.querySelector('[data-subpestana=cadenas] .tb-panel').className,document.documentElement.scrollWidth,document.querySelector('[data-subpestana=cadenas]').hasAttribute('data-ancha')].join(' | ')));if(process.env.S)await p.screenshot({path:`/tmp/w/u-${v.replace(/\//g,'_')}-${w}-${pct}.png`,fullPage:true})}}
+await b.close()})()

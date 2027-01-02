@@ -1,0 +1,12 @@
+from dia import *
+import time
+os,A=toneladas(); print(len(os),'origenes;',round(A.sum()/1e6,2),'millones de t;', 'provincias sin ruta fuera')
+for causa in ('protesta','naturaleza'):
+    M=historia(causa); E=casos(M[en_dias(VERDAD)]); v=np.isfinite(usual())&(usual()>0); d,o=np.nonzero(E&v); q=(d>=70)&(d<DIAS-13); d,o=d[q],o[q]
+    u=np.unique(d); ep=1+(np.diff(u)>28).sum(); f3=1+(np.diff(u)>3).sum(); peso=usual()[d,o]
+    print(causa,'casos',len(d),'fechas',len(u),'rachas (>3 días)',f3,'episodios (>28 días)',ep,'por año',np.bincount([(LUNES0+timedelta(int(x))).year-2019 for x in u]))
+    print('  orígenes que más pesan',sorted(((round(peso[o==j].sum()/peso.sum(),2),os[j],int((o==j).sum())) for j in set(o)),reverse=True)[:6])
+    t=time.time(); R=np.array([cifras(*curva(M[f])[:2]) for f in falsas(causa,300)]); R=R[np.isfinite(R).all(1)]
+    for n,c in zip(('días 1 a 3, %','siete días antes, %','de 0 a 13, en días','días 4 a 13, %'),R.T*np.array([[100],[100],[1],[100]])):
+        print('   ',n,'media %.2f desvío %.2f de %.2f a %.2f; se vería desde %.2f'%(c.mean(),c.std(),*np.quantile(c,[.025,.975]),np.quantile(abs(c),.975)+.84*c.std()))
+    print('   segundos',round(time.time()-t,1))
