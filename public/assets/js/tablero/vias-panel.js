@@ -23,7 +23,7 @@ function porDepto(cerradas) {
 const grupo = (ahora, solo) => ([depto, suyas]) => html`${solo ? '' : html`<h4><button type="button" class="tb-link" data-depto="${depto}">${DEP_NAMES[depto]}</button> ${fmtNumber(suyas.length)}</h4>`}<ul class="tb-vias-l">${suyas.map(via(ahora))}</ul>`;
 /** Si el reporte cuenta más cierres de los que se pudieron listar, se dice: una lista corta no puede pasar por completa. */
 const faltan = (cuenta, lista) => (cuenta === lista ? '' : html`<p class="tb-falta">El reporte cuenta ${fmtNumber(cuenta)} y la lista trae ${fmtNumber(lista)}.</p>`);
-const cerradas = (suyas, c, ahora, solo) => html`<h3>Vías cerradas ahora <small>${fmtNumber(suyas.length)}</small></h3>${faltan(c.cerrados, suyas.length)}${suyas.length ? porDepto(suyas).map(grupo(ahora, solo)) : c.cerrados ? '' : html`<p class="tb-vacio">Ninguna, según el reporte</p>`}`;
+const cerradas = (suyas, c, { ahora, solo, tarde }) => html`<h3>${tarde ? `Vías cerradas en el reporte del ${tarde}` : 'Vías cerradas ahora'} <small>${fmtNumber(suyas.length)}</small></h3>${faltan(c.cerrados, suyas.length)}${suyas.length ? porDepto(suyas).map(grupo(ahora, solo)) : c.cerrados ? '' : html`<p class="tb-vacio">Ninguna, según el reporte</p>`}`;
 
 const celdas = (x) => html`<td>${fmtNumber(x.cerrados)}</td><td>${fmtNumber(x.restringidos)}</td>`;
 /** Las dos columnas llevan la forma y el color de su cifra de arriba: con la palabra entera, la segunda no cabía al lado del mapa. */
@@ -39,6 +39,6 @@ export function panelVias({ capa, depto }, ahora, pie) {
   if (capa.falta) return html`<h3>Vías nacionales</h3><p class="tb-vacio">Sin dato: ${capa.motivo}</p>${pie}`;
   const donde = depto ? DEP_NAMES[depto] : 'Todo el Perú', c = depto ? capa.deptos.get(depto) || NADA : capa.pais, suyas = capa.cerradas.filter((x) => !depto || x.depto === depto);
   return html`<h3>${donde} <small>vías nacionales</small></h3>${cifras(c)}
-    <div class="tb-corre tb-vias-corre" data-vias="${depto || 'PE'}" tabindex="0" role="region" aria-label="Vías cerradas y cuenta por lugar, ${donde}">${cerradas(suyas, c, ahora, Boolean(depto))}
+    <div class="tb-corre tb-vias-corre" data-vias="${depto || 'PE'}" tabindex="0" role="region" aria-label="Vías cerradas y cuenta por lugar, ${donde}">${cerradas(suyas, c, { ahora, solo: Boolean(depto), tarde: capa.tarde })}
     ${depto ? cuenta('Provincia', capa.provincias(depto), c) : cuenta('Departamento', deptosDe(capa), c)}</div>${pie}`;
 }

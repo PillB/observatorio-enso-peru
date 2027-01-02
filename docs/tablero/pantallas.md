@@ -100,6 +100,9 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **Vías: dos cifras que cuadran.** Al lado del mapa de vías van el tránsito interrumpido y el tránsito restringido, las dos palabras del MTC; debajo, cada vía cerrada,
   sin tocar nada, y la cuenta por departamento o por provincia, que termina en su total. Todas las cuentas salen de los conteos del reporte y no de la lista
   (`capa-vias.js`). Si algo no suma se dice: «Provincia sin precisar» o «El reporte cuenta 15 y la lista trae 14».
+* **Vías: cada cierre en su lugar.** Con «Íconos», los mapas de «Cómo amaneció» y de «Alimentos» ponen un triángulo en el punto que da el MTC o, si no lo da, en el centro del distrito, y su
+  título dice la vía, el kilómetro y qué la cerró. Tocarlo abre el departamento. La ficha de «Alimentos» nombra además lo cerrado entre Lima y ese departamento, y por dónde ir (`senales.js`, `alimentos-vias.js`).
+* **Vías: sin reporte nuevo.** Los feriados el MTC no publica. Sus vías cerradas siguen hasta cinco días, con la fecha del reporte. Donde no traía ninguna va «s/d», no «sin alerta».
 * **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
 * **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
   y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre

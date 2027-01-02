@@ -114,12 +114,17 @@ function suPunto({ punto }, pais) {
   const [x, y] = enElPais(pais, punto);
   return x >= 0 && y >= 0 && x <= pais.width && y <= pais.height ? [x, y] : null;
 }
+/** Dónde cae un cierre en el dibujo del país: en el punto que da la fuente (``exacto``) o en el centro de su distrito. */
+export function lugarDe(c, pais) {
+  const suyo = suPunto(c, pais), xy = suyo || sitioDe(c.codigo, pais);
+  return xy ? { xy, exacto: Boolean(suyo) } : null;
+}
 /** Dónde va la cruz de cada vía cerrada: en el punto que da el MTC o, sin él, en el centro de su distrito o provincia (``exacto`` false).
  * ``cerca``: las de un mismo distrito a menos de esa distancia van en una sola, que así se puede tocar. */
 export function crucesDe({ cierres, donde }, pais, cerca = 1) {
   const cruces = [];
   for (const c of cierres.filter((x) => x.codigo.startsWith(donde))) {
-    const suyo = suPunto(c, pais), exacto = Boolean(suyo), xy = suyo || sitioDe(c.codigo, pais);
+    const { xy, exacto } = lugarDe(c, pais) || {};
     const junto = xy && cruces.find((k) => k.codigo === c.codigo && k.exacto === exacto && Math.hypot(k.xy[0] - xy[0], k.xy[1] - xy[1]) < cerca);
     if (junto) junto.suyos.push(c);
     else if (xy) cruces.push({ codigo: c.codigo, suyos: [c], xy, exacto });
