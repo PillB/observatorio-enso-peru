@@ -1,6 +1,6 @@
 """Llueve fuerte en la costa de Piura en verano y en setiembre falta limón: los años en que pasó, y cómo va este. La lista ``repeticiones`` del documento.
 
-Cuando de enero a abril caen ``UMBRAL`` milímetros o más en la provincia de Sullana, la cosecha de agosto y setiembre suele ser menor. Es una asociación de seis casos,
+Cuando de enero a abril caen ``UMBRAL`` milímetros o más en la provincia de Sullana, la cosecha de agosto y setiembre fue menor las seis veces. Es una asociación,
 firmada por quien valida (``docs/tablero/cadenas/metodos.md``, sección 5). Cada semana de lluvia cuenta en el mes en que empieza, y en el año si empieza de enero a abril.
 
 Lo que no cambia viene con el código, en ``FIJO``: la lluvia por semana desde noviembre de 2000, la cosecha del país por mes desde enero de 2000, la frase y su firma. La ronda le pone encima lo
@@ -115,8 +115,8 @@ def _lo_mas_seco(x: Lluvia, secos: list[int]) -> list[float]:
 # --- La cosecha contra lo usual ---------------------------------------------------------------------------------------------
 
 def usual(cosecha: PorMes, anio: int, secos: Iterable[int]) -> list[Optional[float]]:
-    """De cada mes, el promedio de ese mes en los años secos de tres antes a tres después. El propio año no está: o llovió, o no ha terminado."""
-    cerca = [a for a in secos if abs(a - anio) <= CERCA]
+    """De cada mes, el promedio de ese mes en los tres años secos de antes: lo que se sabía entonces. Con los de después, lo que faltó en 2023 pasaba de 14 a 26 % solo porque en 2024 creció la cosecha."""
+    cerca = [a for a in secos if a < anio][-CERCA:]
     salen = [[cosecha[a, m] for a in cerca if (a, m) in cosecha] for m in range(1, 13)]
     return [round(fmean(v), 1) if v else None for v in salen]
 
@@ -132,10 +132,10 @@ def _falto(hay: float, usual: float) -> int:
 
 
 def _lo_que_dice(anos: list[dict], cosechas: list[dict]) -> list[int]:
-    """Los números de la frase de los secos, en su orden: entre cuánto y cuánto faltó en los años de la raya, cuántos secos hay, y en cuáles de ellos faltó tanto y cuánto."""
+    """Los números de la frase de los secos, en su orden: entre cuánto y cuánto faltó en los años de la raya, cuántos secos hay, y en cuáles de ellos faltó tanto y cuánto; una cifra igual va una vez."""
     con_lluvia = [_falto(sum(a["cosecha"][7:9]), sum(a["usual"][7:9])) for a in anos]
     secos = [(x["ano"], f) for x in cosechas if (f := _falto(x["hay"], x["usual"])) >= min(con_lluvia)]
-    return [min(con_lluvia), max(con_lluvia), len(cosechas), *(a for a, _ in secos), *(f for _, f in secos)]
+    return [min(con_lluvia), max(con_lluvia), len(cosechas), *(a for a, _ in secos), *dict.fromkeys(f for _, f in secos)]
 
 
 def _numeros(frase: str) -> list[int]:
