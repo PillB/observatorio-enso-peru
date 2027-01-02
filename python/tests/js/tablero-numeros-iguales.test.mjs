@@ -9,12 +9,13 @@ const trae = (f) => import(new URL(f, JS));
 const { leeCapas } = await trae('capas.js');
 const { dicho, leyendaMapa, mapaDetalle } = await trae('mapa.js');
 const { corridaDe, senales, zonas } = await trae('modelo2.js');
-const { giro, mismoDia } = await trae('cifras.js');
+const { cambio, giro, mismoDia } = await trae('cifras.js');
 const { desdeAntes } = await trae('temas.js');
 const { leeLoQueViene, temasPrevistos } = await trae('porvenir.js');
 const { detalleTabla, detalleVerificacion, detalleZona } = await trae('pantalla2.js');
 const { tablaLugares } = await trae('temas-vista.js');
 const { detalleDimension } = await trae('pantalla1.js');
+const { reune } = await trae('indicadores.js');
 const { DEP_NAMES } = await import(new URL('../lib/departamentos.js', JS));
 
 const AHORA = Date.parse('2026-12-30T21:30:00Z'); // miércoles 30, 16:30 en Lima
@@ -133,12 +134,37 @@ test('las camas libres se comparan por su parte del total: con menos hospitales 
   assert.deepEqual([g.signo, g.dice], ['▼', 'Bajó 0,8 puntos, de 28,1 % a 27,3 %, frente al mismo día de la semana anterior: empeoró']);
   const sube = giro(mismoDia(camas(3955, { totales: [16183, 15884] }), false), AHORA);
   assert.deepEqual([sube.signo, sube.tono], ['▲', 'mejor'], '514 camas menos, y una parte mayor de las que hay');
+  assert.equal(cambio(camas(3781, { totales: [16183, 15884] }), AHORA), '▼ 0,8 puntos desde hace una semana', 'en corto también dice puntos, y no 0,8 camas');
   assert.match(giro(mismoDia(camas(3781, {}), false), AHORA).dice, /^Bajó 688 frente/, 'sin el total de ese día no hay parte que comparar');
 });
 
+/** Los cortes de agua de una hora contra los de otra; las horas son las de la lectura, en UTC. */
+const cortes = (hasta, antes, familia = 'agua-cortes') => ({ familia, ambito: lugar('PE'), unidad: 'cortes', valor: 25, datosHasta: hasta, anterior: { valor: 13, datosHasta: antes } });
+const gira = (i, ahora = AHORA) => { const x = giro(desdeAntes(i), ahora); return [x.tono, x.dice]; };
+
 test('los cortes de agua de la tarde no «empeoran» frente a los de la madrugada de ayer: dice a qué hora era lo otro', () => {
-  const cortes = (hasta, antes) => ({ familia: 'agua-cortes', ambito: lugar('PE'), unidad: 'cortes', valor: 25, datosHasta: hasta, anterior: { valor: 13, datosHasta: antes } });
-  const g = (i) => { const x = giro(desdeAntes(i), AHORA); return [x.tono, x.dice]; };
-  assert.deepEqual(g(cortes('2026-12-30T21:08:00Z', '2026-12-29T11:18:00Z')), ['igual', 'Subió 12 frente a ayer a las 06:18, a otra hora del día']);
-  assert.deepEqual(g(cortes('2026-12-30T12:00:00Z', '2026-12-29T11:18:00Z')), ['peor', 'Subió 12 frente a ayer: empeoró'], 'a la misma hora sí se compara');
+  assert.deepEqual(gira(cortes('2026-12-30T21:08:00Z', '2026-12-29T11:18:00Z')), ['igual', 'Subió 12 frente a ayer a las 06:18, a otra hora del día']);
+  assert.deepEqual(gira(cortes('2026-12-30T12:00:00Z', '2026-12-29T11:18:00Z')), ['peor', 'Subió 12 frente a ayer: empeoró'], 'a la misma hora sí se compara');
+});
+
+test('pasada la medianoche, o con dos días de por medio, los cortes de agua a otra hora siguen sin «empeorar»', () => {
+  const tarde = '2026-12-30T21:00:00Z', deAyer = '2026-12-29T11:18:00Z', deAntier = '2026-12-28T11:18:00Z', PASADA_MEDIANOCHE = Date.parse('2026-12-31T05:10:00Z');
+  assert.deepEqual(gira(cortes(tarde, deAyer), PASADA_MEDIANOCHE), ['igual', 'Subió 12 frente al día anterior a las 06:18, a otra hora del día']);
+  assert.deepEqual(gira(cortes(tarde, deAntier)), ['igual', 'Subió 12 frente a hace 2 días a las 06:18, a otra hora del día']);
+  assert.deepEqual(gira(cortes(tarde, deAntier), PASADA_MEDIANOCHE), ['igual', 'Subió 12 frente a 2 días antes a las 06:18, a otra hora del día']);
+  assert.deepEqual(gira(cortes('2026-12-30T12:00:00Z', deAyer), PASADA_MEDIANOCHE), ['peor', 'Subió 12 frente al día anterior: empeoró'], 'a la misma hora sí se compara, también después');
+});
+
+test('la regla de la otra hora vale para los imprevistos, y las 05:30 de hoy son la hora de las 06:18 de ayer', () => {
+  assert.equal(gira(cortes('2026-12-30T21:08:00Z', '2026-12-29T11:18:00Z', 'agua-imprevistos'))[0], 'igual');
+  assert.equal(gira(cortes('2026-12-30T10:30:00Z', '2026-12-29T11:18:00Z'))[0], 'peor', 'son 23 horas y 12 minutos: la misma hora del día');
+  assert.equal(gira(cortes('2026-12-30T21:08:00Z', '2026-12-29T11:18:00Z', 'dengue-casos'))[0], 'peor', 'lo que no sube y baja cada día se compara siempre');
+});
+
+test('un cero leído de agua o de combustible dice qué no hay, y la capa de lluvia dice cuál de los dos productos lee', () => {
+  const conteo = (familia, id, dimension) => leeCapas([fila(dimension, ['PE', '08'].map((c) => ind(familia, c, dimension, { clase: 'reporte', valor: 0, rango: 0 })))])[id].deptos.get('08');
+  assert.equal(dicho('Cusco', conteo('agua-cortes', 'agua', 'agua')), 'Cusco: ningún corte en el registro de la SUNASS');
+  assert.equal(dicho('Cusco', conteo('combustible', 'combustible', 'combustible')), 'Cusco: ninguna emergencia de suministro');
+  const { explica } = leeCapas([fila('lluvia', Object.keys(DEP_NAMES).map((c) => ind('aviso-lluvia', c, 'lluvia', { rango: 0 })))]).lluvia;
+  assert.match(explica, /pronóstico de lluvia de 24 horas va aparte, en el Boletín/);
 });

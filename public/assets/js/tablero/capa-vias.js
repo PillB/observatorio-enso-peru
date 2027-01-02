@@ -30,7 +30,8 @@ function cuentas(conteos, hechos, cifras) {
   const listados = deHechos(hechos, cifras), leidos = new Map(conteos.map((i) => [i.ambito.codigo, deConteo(i)]));
   return new Map((leidos.size ? [...leidos] : [...listados]).map(([codigo, c]) => {
     const rango = Math.max(c.cerrados ? 3 : 0, c.restringidos ? 1 : 0, listados.get(codigo)?.rango || 0);
-    return [codigo, { ...c, rango, dice: dice(c) || NINGUNA }]; // un cero leído no es «sin aviso»: el MTC cuenta vías, no avisa
+    // Un cero leído no es «sin aviso»: el MTC cuenta vías, no avisa. Con una vía listada en ese lugar no se dice «ninguna»: queda solo su color.
+    return [codigo, { ...c, rango, dice: dice(c) || (rango ? '' : NINGUNA) }];
   }));
 }
 

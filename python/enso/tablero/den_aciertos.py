@@ -211,7 +211,7 @@ def juzga(r: Registro) -> list[dict]:
     for medida, que in (("alto50", "casos"), ("entra", "brotes que empezaron")):
         if _pierde(s, medida):
             avisos.append(aviso("den-peor-que-el-mapa", f"En las últimas {len(propias)} semanas comprobadas, esta lista encontró menos {que} que un "
-                                "mapa de casos. Use el mapa hasta que se reajuste el modelo."))
+                                "mapa de casos. Use el mapa."))
     if s["dentroDelRango"] is not None and s["dentroDelRango"] < 0.65:
         avisos.append(aviso("den-fuera-de-rango", f"Lo ocurrido cayó dentro del rango {round(100 * s['dentroDelRango'])} de cada 100 veces, "
                             "y se esperaban casi 80. Tome los números con más reserva."))

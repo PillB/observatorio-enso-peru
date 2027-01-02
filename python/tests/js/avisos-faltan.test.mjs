@@ -12,17 +12,18 @@ const NADA = { features: [] };
 const dia = (nivel, fin, mas = {}) => ({ features: [{ properties: { nivel: `Nivel ${nivel}`, fech_fin: fin, pub: 3, ...mas } }] });
 const reales = Object.fromEntries([546, 547, 548, 549].map((n) => [`2026-${n}-1`, lee(`aviso-${n}-1`)]));
 
-/** `mapas`: «año-número-día» → respuesta. Lo que no está, el SENAMHI lo contesta vacío. Un Error es una capa que no responde. */
+/** `mapas`: «año-número-día» → respuesta. Lo que no está, el SENAMHI lo contesta vacío. Un Error es una capa que no responde.
+ *  `rios` puede ser una lista de respuestas, una por pedido; la última se repite. */
 async function mira({ alertas = SITIO, rios = RIOS, mapas = reales, ahora = AHORA } = {}) {
-  const avisos = [], urls = [];
+  const avisos = [], urls = [], esperas = [], turnos = [rios].flat();
   const fetch = async (url) => {
     urls.push(url);
     const [, num, k, anio] = /viewparams=qry:(\d+)_(\d+)_(\d+)/.exec(url) ?? [];
-    const cuerpo = num ? mapas[`${anio}-${num}-${k}`] ?? NADA : rios;
+    const cuerpo = num ? mapas[`${anio}-${num}-${k}`] ?? NADA : turnos.length > 1 ? turnos.shift() : turnos[0];
     if (cuerpo instanceof Error) throw cuerpo;
     return cuerpo instanceof Response ? cuerpo.clone() : Response.json(cuerpo);
   };
-  return { ...await compara({ fetch, core: { warning: (t) => avisos.push(t) }, alertas, ahora }), avisos, urls };
+  return { ...await compara({ fetch, core: { warning: (t) => avisos.push(t) }, alertas, ahora, espera: async (ms) => { esperas.push(ms); } }), avisos, urls, esperas };
 }
 const claves = (r) => r.faltan.map((x) => `${x.clave}${x.fuerte ? ' fuerte' : ''}`).sort();
 
@@ -30,6 +31,20 @@ test('el 30 de diciembre faltaban tres hidrológicos y el meteorológico 548, co
   const r = await mira();
   assert.deepEqual(claves(r), ['H2065 fuerte', 'H2066', 'H2067 fuerte', 'M2026-548 fuerte']);
   assert.deepEqual([r.entero, r.avisos], [true, []]);
+});
+
+test('la lista de ríos que llega vacía se vuelve a pedir antes de decir que no falta ninguno', async () => {
+  // 31-12-2026: a las 7:09 de Lima faltaban ocho; a las 8:30 la lista llegó vacía y se dijo «ninguno», con el sitio aún sin ellos.
+  const deRios = (r) => r.urls.filter((u) => u.includes('aviso_hidro_pub')).length, H = ['H2065 fuerte', 'H2066', 'H2067 fuerte'];
+  for (const vacias of [0, 1, 2, 5]) {
+    const r = await mira({ rios: [...Array(vacias).fill(NADA), RIOS], mapas: {} });
+    assert.deepEqual([claves(r), deRios(r), r.entero], [H, vacias + 1, true]);
+    assert.ok(r.esperas.length === vacias && r.esperas.every((ms) => ms >= 5000), 'segundos después, no enseguida');
+  }
+  const nunca = await mira({ rios: NADA, mapas: {} });  // fuera de la temporada de lluvias no hay ninguno
+  assert.deepEqual([claves(nunca), deRios(nunca), nunca.entero, nunca.avisos], [[], 6, true, []]);
+  const cae = await mira({ rios: [NADA, new Error('red')], mapas: {} });
+  assert.deepEqual([claves(cae), cae.entero, cae.avisos.length], [[], false, 1], 'vacía y después caída: no se sabe');
 });
 
 test('con el sitio al día no falta ninguno', async () => {
@@ -95,5 +110,6 @@ test('una capa que cambió se avisa y no pasa por «no falta nada»', async () =
 
 test('sin ningún aviso meteorológico en el sitio no se adivina el número: se avisa', async () => {
   const r = await mira({ alertas: [], rios: NADA });
-  assert.deepEqual([r.faltan, r.entero, r.avisos.length, r.urls.length], [[], false, 1, 1]);
+  assert.deepEqual([r.faltan, r.entero, r.avisos.length], [[], false, 1]);
+  assert.ok(r.urls.every((u) => u.includes('aviso_hidro_pub')), 'solo se pidió la lista de ríos');
 });

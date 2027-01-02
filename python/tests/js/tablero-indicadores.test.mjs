@@ -98,6 +98,12 @@ test('el indicador de un lector nuevo aparece sin tocar el código', () => {
   assert.deepEqual([f.titulo, f.grupo, f.clase], ['Peajes cerrados', 'Transporte', 'metrica']);
 });
 
+test('una familia con varias filas del mismo lugar cuenta lugares, y no filas', () => {
+  const externo = ejemplo('externo'), una = (k, codigo) => ({ ...externo.indicadores[0], id: `peajes-cerrados:${codigo}-${k}`, dimension: 'transporte', nombre: 'Peajes cerrados', nivel: null, ambito: { nivel: 'departamento', codigo, nombre: codigo } });
+  externo.indicadores.push(una(1, '20'), una(2, '20'), una(3, '14'));
+  assert.match(reune(vista({ externo }), NADA).find((x) => x.id === 'familia-peajes-cerrados').texto, /(^|; )2 lugares/);
+});
+
 test('lo que no llegó queda en su lugar como «Sin dato», y lo interno no sale sin sesión', () => {
   const filas = reune(vista({ interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
   for (const id of ['oficiales', 'noaa', 'escenario', 'emergencias', 'series', 'memoria', 'pluviometros', 'desbordes', 'interno', 'contraste']) assert.equal(de(id).chip[1], 'Sin dato', id);

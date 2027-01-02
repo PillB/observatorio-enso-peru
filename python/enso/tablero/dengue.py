@@ -31,7 +31,7 @@ FUENTES = [
     {"id": "sala", "nombre": "MINSA, CDC Perú: Sala situacional diaria de dengue", "url": den_sala.PAGINA,
      "que": "Casos confirmados y probables por distrito probable de infección y semana."},
     {"id": "observatorio", "nombre": "MINSA, CDC Perú: Observatorio de Clima y Salud", "url": "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/",
-     "que": "Casos por distrito y semana desde 2018: con ellos se ajustó y se probó el modelo, y se cierra cada año."},
+     "que": "Casos por distrito y semana desde 2018."},
     {"id": "era5-land", "nombre": "Copernicus Climate Change Service, ECMWF: ERA5-Land", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
      "que": "Temperatura habitual de cada distrito, tomada del Observatorio del CDC y resumida en una curva anual. Licencia CC BY 4.0."},
     {"id": "opendengue", "nombre": "OpenDengue V1.4 (Clarke y otros, 2024)", "url": "https://doi.org/10.1038/s41597-024-03120-7",
@@ -53,8 +53,9 @@ def _avisos_de_fecha(corte: date, hoy: date, repetida: bool) -> list[dict]:
     out = []
     if (hoy - corte).days > CORTE_VIEJO_DIAS and not repetida:
         out.append(aviso("den-corte-viejo", f"La sala no trae un corte nuevo desde el {corte:%d/%m/%Y}."))
-    if hoy - fechas_se(*dm.base()["hasta"])[1] > MODELO_VIEJO:
-        out.append(aviso("den-modelo-viejo", "El modelo se ajustó hace más de un año: toca reajustarlo."))
+    aprendio = fechas_se(*dm.base()["hasta"])[1]
+    if hoy - aprendio > MODELO_VIEJO:
+        out.append(aviso("den-modelo-viejo", f"El modelo de esta lista aprendió de los casos notificados hasta el {aprendio:%d/%m/%Y}."))
     return out
 
 
@@ -72,8 +73,7 @@ def _aviso_de_cierre(archivo: Path, anio: int, hoy: date) -> list[dict]:
     fin = fechas_se(anio, den_archivo.semanas_del(anio))[1]
     if not SIN_CERRAR_DIAS < (hoy - fin).days < 180 or not den_archivo.sin_cerrar(archivo, anio):
         return []
-    return [aviso("den-anio-sin-cerrar", f"Las últimas semanas de {anio} siguen incompletas: no se pudieron leer del Observatorio del CDC. "
-                  "Las listas de diciembre no se pueden comprobar hasta que se completen, y se pierden a los 90 días de su periodo.")]
+    return [aviso("den-anio-sin-cerrar", f"Las últimas semanas de {anio} siguen incompletas: no se pudieron leer del Observatorio del CDC.")]
 
 
 def _semana(s: tuple[int, int]) -> dict:

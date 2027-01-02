@@ -93,3 +93,9 @@ test('un departamento que el reporte contó en cero dice que no tiene vías afec
   for (const c of cero) assert.equal(dicho('Lugar', deptos.get(c)), 'Lugar: ninguna vía nacional afectada, según el MTC', c);
   assert.equal(dicho('Piura', deptos.get('20')), 'Piura: rojo, 4 interrumpidos y 40 restringidos');
 });
+
+test('si el conteo dice cero y hay una vía cerrada listada ahí, no se dice a la vez «rojo» y «ninguna vía afectada»', () => {
+  const enCero = (l) => l.map((i) => (i.id === 'vias:20' ? { ...i, valor: 0, denominador: 0 } : i)), { deptos } = leeCapas(filasDe(enCero)).transporte;
+  assert.ok(filasDe(enCero).some((f) => f.lista.some((i) => familia(i) === 'tramo' && i.ambito.codigo.startsWith('20'))), 'la lista trae un cierre en Piura');
+  assert.equal(dicho('Piura', deptos.get('20')), 'Piura: rojo');
+});

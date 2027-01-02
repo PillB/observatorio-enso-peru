@@ -440,7 +440,10 @@ def test_un_reporte_guardado_sin_la_provincia_la_da_por_su_distrito():
     ("El personal de mantenimiento trabaja por turnos en la limpieza. Se dio tránsito vehicular restringido.", ""),
     ("Se restableció el pase en un carril.", "un solo carril"), ("Se restablecerá un carril en las próximas horas.", ""),
     ("Paso vehicular restablecido con normalidad y el personal labora por turnos.", ""),
-    ("Se produjo erosión del carril derecho de la vía.", ""), ("Se habilitó ambos carriles.", "")])
+    ("Se produjo erosión del carril derecho de la vía.", ""), ("Se habilitó ambos carriles.", ""),
+    ("Aún no se restablece un carril.", "no pasa todo el tránsito"), ("No se ha habilitado un carril.", "no pasa todo el tránsito"),
+    ("Tránsito restringido mientras el equipo atiende por turnos.", ""), ("Tránsito restringido; los operarios atienden por turnos.", ""),
+    ("Paso restringido con operarios en la vía, que atienden por turnos.", ""), ("El equipo pesado limpia y hay paso vehicular por turnos.", "no pasa todo el tránsito")])
 def test_un_carril_o_por_turnos_es_paso_limitado_y_no_solo_demora(relato, dicho):
     """La Brea (Piura, km 1082+830) y Olmos (Lambayeque, km 103) salían entre las que solo demoran, el 30 de diciembre de 2026."""
     assert ext_mtc._limite(f"Pérdida de plataforma\n{relato}") == dicho
