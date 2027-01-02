@@ -11,7 +11,8 @@ import { COLOR, claveDeTomas, columnas, entradas, historia, medidas, tubos, velo
 /** Tocar la caja que ya está puesta la suelta. */
 export const alTocarCaja = (e, id, pinta) => { e.dura = { ...e.dura, caja: e.dura.caja === id ? null : id }; pinta(); };
 
-const clase = (f) => html`<small class="arr-clase">(${CLASES[f.clase]})</small>`;
+/** Cómo se sabe. La de «lo dice» ya empieza con «Según…» (K25), y repetirlo entre paréntesis sonaba raro. */
+const clase = (f) => (f.clase === 'lo dice' ? '' : html`<small class="arr-clase">(${CLASES[f.clase]})</small>`);
 /** Cada frase una vez, con las cajas que nombra: una flecha que sale de dos es una sola frase. */
 const frases = (m, l, otra) => [...new Set(l.map((f) => f.una))].map((x) => ({ x, son: lista(l.filter((f) => f.una === x).map((f) => enCorto(m.cajas.get(f[otra])))) }));
 const flechas = (m, l, otra, titulo) => (l.length ? html`<div><h3>${titulo}</h3><ul class="arr-flechas">${frases(m, l, otra).map(({ x, son }) => html`<li><b>${son}.</b> <span data-desde="2">${entera(x.texto)}</span> ${clase(x)}</li>`)}</ul></div>` : '');
@@ -27,9 +28,9 @@ const ORDINAL = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', '
 const suAnoCorto = ({ cuando }) => cuando.match(/\d{4}/g).map((x, i) => (i ? x.slice(2) : x)).join('-\u2060'); // «2023-24» no se parte en dos renglones
 const sexta = ({ casos, ahora: ano }) => html`<p data-desde="2">Pasó en ${lista(casos.map(suAnoCorto))}.${ano ? ` Ahora el mar ya estuvo cálido de abril a setiembre de ${ano - 1} y sigue cálido: si dura hasta marzo, sería la ${ORDINAL[casos.length]} vez.` : ''}</p>`;
 const lasOtrasVeces = ({ otrasVeces: x }) => (x ? html`<div class="arr-veces" data-desde="2"><h3>Otras veces</h3><p data-desde="2">${entera(x.dice).split(DE_CADA_CIEN).map((t, i) => (i % 2 ? html`<strong>${t}</strong>` : t))}</p>${sexta(x)}</div>` : '');
-/** La que entra a la economía con su tubo a la medida y cuenta otra cosa: cuántos puntos son, los mismos de «se espera» en el dibujo de la economía. Era la línea más gruesa y la única sin su cifra. */
+/** La que entra a la economía con su tubo a la medida y cuenta otra cosa: cuántos puntos son, los mismos de «se espera» en el dibujo de la economía. Era la línea más gruesa y la única sin su cifra. Si su frase ya dice cuántos, no se repite. */
 function suTajada(m, c) {
-  const pbi = m.cajas.get('pbi'), l = c.unidad === pbi?.unidad ? [] : (pbi?.partes ?? []).filter((p) => p.esperado && p[COLOR[c.id]]);
+  const pbi = m.cajas.get('pbi'), l = c.unidad === pbi?.unidad || /\d puntos/.test(c.dice) ? [] : (pbi?.partes ?? []).filter((p) => p.esperado && p[COLOR[c.id]]);
   return l.length ? html`<p data-desde="1">Con lo que pierde ${conArticulo(c)}, la economía perdería ${lista(l.map((p, i) => `${num(p[COLOR[c.id]])}${i ? '' : ' puntos'} en ${p.ano}`))}, según ${quienEs(pbi.esperado.quien)}.</p>` : '';
 }
 /** Cuándo mejoraría. De un precio, eso es que sube menos: «mejoraría» se leía como que iba a costar menos. */

@@ -47,8 +47,11 @@ const casos = (c) => [{ mes: c.hasta, meses: c.meses }, ...c.siAcaba, c.siSigue]
 /** «Ninguno duró tanto» con 18 o 19 meses depende de desde cuánto se llama cálido. */
 const SIN_DUDA = 20, sinExagerar = (c) => !/ninguno|más que|récord/i.test(c.dice) || casos(c).some((x) => x.meses >= SIN_DUDA);
 const dicho = (c) => [...casos(c).map((x) => x.meses), c.masLargos?.meses].every((n) => Number.isInteger(n) && new RegExp(`(^|\\D)${n}(\\D|$)`).test(c.dice));
+/** Ninguna cifra que no sea de sus casos, aparte de los años, y nada «llegará» ni «durará»: es lo que pasaría si. */
+const FIRME = /\p{L}rán?(?!\p{L})/u, esAno = (n) => n >= 1950 && n <= ANO;
+const soloLasSuyas = (c) => c.dice.match(/\d+/gu).map(Number).every((n) => esAno(n) || n === c.masLargos.meses || casos(c).some((x) => x.meses === n)) && !FIRME.test(c.dice);
 const yaMedidos = (c, hoy) => esMes(c.desde) && c.umbral === CALIDO && c.hasta < hoy.slice(0, 7);
-const suFrase = (c) => dicho(c) && sinExagerar(c) && firmado(c) && enlaceWeb(c.fuente?.url);
+const suFrase = (c) => dicho(c) && soloLasSuyas(c) && sinExagerar(c) && firmado(c) && enlaceWeb(c.fuente?.url);
 const losCalidos = (c, termina, hoy) => c === undefined || (yaMedidos(c, hoy) && suFin(c, termina) && casos(c).every((x) => van(c, x)) && suFrase(c));
 
 export function duracion(x, doc) {

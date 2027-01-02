@@ -136,7 +136,7 @@ test('lo que pasó las otras veces va aparte, con su título, lejos de lo que se
 test('de cerca: su frase, cuándo mejoraría y según quién, de dónde le llega y a dónde lleva', () => {
   const pesca = limpio(ver('pesca')); assert.match(pesca, /La pesca bajaría\.La pesca mejoraría en mayo o junio, según las empresas; en la segunda mitad del año, según el Instituto de ejemplo\./);
   const precios = limpio(ver('precios', { x: hace(con('precios', { vuelve: [{ desde: '2027-04', dice: 'desde abril, la inflación de todo', quien: 'Banco Mundial' }] })) })); assert.match(precios, /\.Desde abril, todo subiría más despacio, según el Banco Mundial\./); assert.doesNotMatch(precios, /mejoraría/i); // un precio que «mejora» se leía como que iba a costar menos
-  assert.equal(mitad(ver('pesca'), 'A dónde lleva'), 'Fábricas. Según un banco de ejemplo, sin pescado paran las plantas (lo dice quien se nombra aquí) | Economía. Cuando cae la pesca, el país crece menos (cuenta publicada) |');
+  assert.equal(mitad(ver('pesca'), 'A dónde lleva'), 'Fábricas. Según un banco de ejemplo, sin pescado paran las plantas | Economía. Cuando cae la pesca, el país crece menos (cuenta publicada) |'); // ya dice quién al empezar: «(lo dice quien se nombra aquí)» sonaba raro
   assert.equal(mitad(ver('salud'), 'De dónde le llega'), 'Lluvia en el norte y Calor en la ciudad. Después de lluvia y calor hay más dengue (un estudio) |'); // dos tubos, una sola frase
   assert.equal(tubos(ver('salud')).filter((t) => t.clase.includes('arr-estudio') && !t.clase.includes('arr-lejos')).length, 3 + 1); assert.equal(mitad(ver('mar'), 'De dónde le llega'), '');
   const anos = (id) => [...ver(id).match(/class="arr-historia"[\s\S]*?<\/ul>/)[0].matchAll(/<li><span>([^<]+)<\/span><span><svg[\s\S]*?<\/svg>(?:<b>)?([^<]+)</g)].map(([, a, v]) => `${a}: ${v}`);
@@ -255,6 +255,8 @@ test('lo contado en un lugar y unos días lleva los dos, y el campo dice cuánto
   const ULTIMO = { valor: 90, unidad: 'mm en un solo día', mes: '2026-12', que: 'en Un Pueblo, del 27 al 28 de diciembre', quien: 'x', url: 'https://example.org/x', vence: '2027-03-31' }; assert.match(limpio(ver('lluvia', { x: hace(con('lluvia', { ultimo: ULTIMO })) })), /Lo último, dic 2026: 90 mm en un solo día, en Un Pueblo, del 27 al 28 de diciembre\./); // de cerca cabe entero, una vez
   const pbi = PIEZA.cajas.find((c) => c.id === 'pbi'), partes = [{ ano: 1998, campo: 0.9 }, { ano: 2026, campo: 0.2, esperado: true }, { ano: 2027, campo: 0.6, esperado: true }].map((p) => ({ total: 1, pesca: 0.1, fabricas: 0.1, otros: 0.1, ...p })), x = hace(con('pbi', { partes })), dice = (caja) => limpio(ver(caja, { x })).match(/Con lo que pierde [^.]*\./)?.[0];
   assert.equal(dice('comida'), `Con lo que pierde el campo, la economía perdería 0,2 puntos en 2026 y 0,6 en 2027, según ${D.quienEs(pbi.esperado.quien)}.`); assert.deepEqual(['pesca', 'pbi', 'agroexport'].map(dice), [undefined, undefined, undefined]); // la pesca ya va en puntos
+  const enPct = (frase) => limpio(ver('pesca', { x: hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => ({ ...c, ...(c.id === 'pbi' ? { partes } : c.id === 'pesca' ? { unidad: '% contra 2025', dice: frase } : {}) })) }) })).match(/la economía perdería 0,1 puntos/g)?.length;
+  assert.deepEqual(['Bajaría 26 % contra 2025.', 'Es poca: por eso le quita 0,1 puntos.'].map(enPct), [1, undefined]); // en porcentaje sí los dice, salvo que su frase ya los traiga
 });
 
 test('el renglón no separa una cifra de su «%» ni parte un número largo', () => {
