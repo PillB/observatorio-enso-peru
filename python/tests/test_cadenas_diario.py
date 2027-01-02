@@ -407,7 +407,7 @@ def test_coser_los_dos_modelos_de_la_nasa():
 
 def test_que_series_pide_la_pantalla():
     """La media se arma con la máxima y la mínima. Donde hay poco de ese alimento va la de toda la tierra de cultivo. Los valles del nodo del calor van siempre."""
-    flor = lim.Regla("flor", "tomate", "media", 25.0, None, None, 0, 4, (), (), None, {"1101": "costa", "1401": "costa"})
+    flor = lim.Regla("flor", "tomate", "media", 25.0, 0, 4, (), (), None, {"1101": "costa", "1401": "costa"})
     agua = flor._replace(variable="días bajo el agua", lugares={"2001": "costa"})
     valles = {"temperatura.minima.estimada-papa": set(receta.VALLES)}
     noche = flor._replace(variable="minima", alimento="limon", lugares={"2006": "costa"})
@@ -418,7 +418,7 @@ def test_que_series_pide_la_pantalla():
 
 
 def test_donde_la_regla_mira_el_valle_se_pide_la_serie_del_valle_o_nada():
-    noche = lim.Regla("noche", "papa", "minima", 15.0, None, None, 4, 8, (), (), None, {"1508": "valle", "1101": "costa"})
+    noche = lim.Regla("noche", "papa", "minima", 15.0, 4, 8, (), (), None, {"1508": "valle", "1101": "costa"})
     pide = receta.de_las_reglas([noche], {"papa": {"1508", "1101"}, "papa-valle": {"1508"}})
     assert pide["temperatura.minima.estimada-papa-valle"] == {"1508"} and "1508" not in pide["temperatura.minima.estimada-papa"] and "1101" in pide["temperatura.minima.estimada-papa"]
     with pytest.raises(ValueError, match="1508: tiene muy pocas hectáreas de papa-valle"):

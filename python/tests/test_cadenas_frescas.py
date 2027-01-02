@@ -14,7 +14,7 @@ from enso.cadenas import cultivos_frescas as f  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 from enso.cadenas.cultivos_rejilla import Distrito  # noqa: E402
 
-PAPA = lim.Regla("papa-noche", "papa", "minima", 15.0, None, None, 4, 8, (), (), None, {"1506": "costa"})
+PAPA = lim.Regla("papa-noche", "papa", "minima", 15.0, 4, 8, (), (), None, {"1506": "costa"})
 LUNES = [date(2026, 6, 29) + timedelta(weeks=i) for i in range(26)]
 NOMBRES = {"1201": "Huancayo", "1001": "Huánuco", "1506": "Huaral"}
 
