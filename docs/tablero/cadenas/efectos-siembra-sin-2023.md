@@ -57,3 +57,33 @@ Se repite aprendiendo solo hasta 2021-22, como se habría podido en 2022. Si con
 | **«No alcanza» en la 1** | La frase queda como asociación, y en la documentación se escribe que estas dos campañas no la confirman |
 
 **Otros sospechosos.** En 2022-23 el fertilizante estuvo caro y la cifra es la que informó cada oficina, no lo que midió nadie en el campo.
+
+---
+
+# Lo que salió
+
+Abierto una vez, el 1 de enero de 2027, a las 21:22 de Lima, después de subir lo de arriba (`acb20358a`). Repetido por otro camino, una sola regresión donde cada departamento escondido lleva su propia casilla: las mismas cifras.
+
+| Pregunta | Qué salió | Con la regla |
+|---|---|---|
+| **1. ¿Donde llovió menos se informó menos que en los otros?** | Pendiente **0,14** (2022-23, 0,04; 2023-24, 0,26). Aprendiendo solo hasta 2021-22, 0,96 | **No alcanza.** Ni falla, como yo esperaba, ni confirma |
+| **2. ¿El total cae en su rango? 2022-23** | La raya decía 2,3 % menos, de 6,7 % menos a 2,1 % más. Fue **7,2 % menos** | **Falla** |
+| **2. ¿El total cae en su rango? 2023-24** | Decía 0,2 % más, de 4,2 % menos a 4,6 % más. Fue 3,9 % menos | Pasa, cerca del borde |
+
+Error por departamento, en puntos: 2022-23, 5,7 con la lluvia, 7,8 con «lo suyo» y 7,5 con la campaña anterior; 2023-24, 4,5, 4,2 y 4,9. No decide nada.
+
+## Qué quiere decir
+
+* **La raya no depende de esas dos campañas:** sin ellas da lo mismo, −4,4 %. La frase queda como asociación.
+* **En la sequía más fuerte de las 25 campañas, la cifra cayó tres veces lo que la raya decía.** De los 7 puntos, la lluvia pone unos 2. El resto lo puso otra cosa, que no siguió a la lluvia: en Huánuco y Pasco la raya no decía ninguna caída, y se informó 11 % menos.
+  El fertilizante caro de 2022 es sospechoso; aquí no se midió.
+* **Nadie debe leer el 4 % como lo que cae en una sequía.** Es lo que suele acompañar a la lluvia, no el total de un año malo.
+* **Por departamento no se puede decir nada.** La frase habla de los 13 juntos.
+
+En hectáreas de los 13 departamentos, sin ninguna cuenta: 315 539 en 2021-22, 293 244 en 2022-23 (7 % menos) y 315 742 en 2024-25. De 2023-24 falta Apurímac; en los otros 12 fueron 283 833, contra 272 341 un año antes y 292 651 dos años antes.
+
+## Qué cambia en la página
+
+Lo que mandaba la regla: junto a la cifra, cuánto se apartó esa campaña y que la lluvia no lo explica. Las palabras las firma Validación. Las que propongo:
+
+> En 2022-23, cuando llovió 42 % menos al sembrar, la cifra oficial fue 7 % menor que un año antes. Por la lluvia se esperaba 2 % menos: el resto tuvo otra causa, que aquí no se midió.

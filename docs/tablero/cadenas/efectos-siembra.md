@@ -17,6 +17,9 @@ diferencia fue de 0,3 puntos.
 La lluvia aguanta todo lo que se le pidió: sin ninguna campaña baja de −4,0 %, sin la más seca (2022-23) da −4,2 %, en las dos mitades va igual (−5,4 y −2,4) y con el año cortado en marzo da −4,0 %.
 Comparando solo unos departamentos con otros en la misma campaña queda en −2,8 %.
 
+**Sin 2022-23 ni 2023-24 da lo mismo, −4,4 % (−7,0 a −1,8),** y las cinco respuestas no cambian. Aprendida sin ellas, la raya decía 2,3 % menos papa para 2022-23 y fue 7,2 % menos: lo demás no fue la lluvia. Tampoco confirma que se informe menos
+justo donde llovió menos. La regla, escrita antes de mirar, y lo que salió: [efectos-siembra-sin-2023.md](efectos-siembra-sin-2023.md).
+
 ## Lo que no se puede decir con esto
 
 * **No es lo que sembraron los agricultores, es lo que se informó.** Donde los agricultores dijeron en mayo que sembrarían 10 % más, las oficinas informaron 0,9 % más (−1,1 a 3,0; 89 casos, de 2013 y de 2021 a 2024).
@@ -25,6 +28,7 @@ Comparando solo unos departamentos con otros en la misma campaña queda en −2,
   Por el año corrido de enero a julio, en cambio, 2023 fue más caluroso que 2026 (1,70 contra 1,53).
 * **Lo del precio es «casi la misma», por poco.** El signo cambia de la primera mitad a la segunda, y sin las dos campañas que más pesan queda en cero.
 * **La lluvia no pasa a «efecto».** Entre departamentos de una misma campaña, su rango deja fuera el cero con 25 campañas y no con 24. Vale lo más débil.
+* **El −4,4 % no es lo que cae en una sequía, ni sirve para pronosticar una campaña.** En la más seca cayó 7 %. Escondiendo cada campaña por turno, el error por departamento es de 6,13 puntos con la lluvia y de 6,25 sin ella.
 * **El −4,4 % no es un pronóstico de 2026-27 ni de 2027-28.** La pieza va bajo un título en pasado, «Qué se sembró en otros años». En agosto y setiembre de 2026 se informó 15 % menos papa que en las cinco campañas anteriores, y hasta octubre 11 % menos. De las once campañas que se pueden comparar desde 2009,
   ninguna empezó tan bajo; no hay con qué saber si se recupera. En esos dos meses se siembra la quinta parte de la papa del año. Son cifras de la primera publicación, que después suelen subir: las de 2025 subieron 3,6 %.
 * **No hay que decir que en El Niño de 1998 se sembró menos.** El libro del INEI da 246 489 hectáreas de papa en 1997-98, 5 % menos que el año anterior, pero esa columna solo cubre de agosto a abril. Hasta abril se siembra
