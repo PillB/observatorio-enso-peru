@@ -3,7 +3,7 @@ import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { lista } from '../publico/alimentos-modelo.js';
 import { loQueHacen } from './adapta.js';
-import { CLASES, conArticulo, deQuienEs, enCorto, enLaTabla, enQue, enSoles, entera, fue, loUltimo, num, pregunta, quienEs, quienesLoCalculan, segun, suAno, titular } from './arrastre-dice.js';
+import { CLASES, EN_LA_CLAVE, conArticulo, conSuUnidad, deQuienEs, dosPuntos, enCorto, enLaTabla, enQue, enSoles, entera, fue, loUltimo, num, pregunta, quienEs, quienesLoCalculan, segun, suAno, titular } from './arrastre-dice.js';
 import { aparte, suCadena } from './arrastre-modelo.js';
 import { mesDe } from './chacra-dice.js';
 import { COLOR, claveDeTomas, columnas, entradas, historia, medidas, tubos, velo } from './arrastre-vistas.js';
@@ -22,7 +22,11 @@ const loUltimoDe = (c) => { const x = aparte(c); if (x?.dice) return html`<p dat
 const creceMenos = ({ ultimo: x, esperado }) => (esperado && x?.sinElNino ? html`<p data-desde="2">${entera(x.sinElNino)}</p>` : '');
 /** Lo que pasó cada vez que se juntó lo mismo, aparte y con su título: seguido de lo que se espera, «subiría 14,9 %» y «de 15 a 61 de cada 100» chocaban. Tampoco va junto a cuándo mejoraría: son de distinto autor, y una no desmiente a la otra. En negrita, de cuánto a cuánto. */
 const DE_CADA_CIEN = /(de \d+ a \d+ de cada 100)/;
-const lasOtrasVeces = ({ otrasVeces: x }) => (x ? html`<div class="arr-veces" data-desde="2"><h3>Otras veces</h3><p data-desde="2">${entera(x.dice).split(DE_CADA_CIEN).map((t, i) => (i % 2 ? html`<strong>${t}</strong>` : t))}</p></div>` : '');
+/** De qué años son, contados de sus casos, y si esta vez va para otra. Dice por dónde va el mar y no cuánto se pescará. */
+const ORDINAL = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
+const suAnoCorto = ({ cuando }) => cuando.match(/\d{4}/g).map((x, i) => (i ? x.slice(2) : x)).join('-\u2060'); // «2023-24» no se parte en dos renglones
+const sexta = ({ casos, ahora: ano }) => html`<p data-desde="2">Pasó en ${lista(casos.map(suAnoCorto))}.${ano ? ` Ahora el mar ya estuvo cálido de abril a setiembre de ${ano - 1} y sigue cálido: si dura hasta marzo, sería la ${ORDINAL[casos.length]} vez.` : ''}</p>`;
+const lasOtrasVeces = ({ otrasVeces: x }) => (x ? html`<div class="arr-veces" data-desde="2"><h3>Otras veces</h3><p data-desde="2">${entera(x.dice).split(DE_CADA_CIEN).map((t, i) => (i % 2 ? html`<strong>${t}</strong>` : t))}</p>${sexta(x)}</div>` : '');
 /** La que entra a la economía con su tubo a la medida y cuenta otra cosa: cuántos puntos son, los mismos de «se espera» en el dibujo de la economía. Era la línea más gruesa y la única sin su cifra. */
 function suTajada(m, c) {
   const pbi = m.cajas.get('pbi'), l = c.unidad === pbi?.unidad ? [] : (pbi?.partes ?? []).filter((p) => p.esperado && p[COLOR[c.id]]);
@@ -42,12 +46,12 @@ const suyas = (c, tomas) => (!tomas ? html`Las cifras: ${deQuienEs(c)}` : c.espe
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
   const tomas = c.partes?.length > 1, dibujo = tomas ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre} <small>${suUnidad(c, tomas)}</small></h3>${dibujo}${nota(suyas(c, tomas))}${c.dice && c.id !== 'pbi' ? html`<p data-desde="2">${entera(c.dice)}</p>` : ''}${suTajada(m, c)}${siDurara(c)}${loUltimoDe(c)}${creceMenos(c)}${suVuelta(c)}</div>
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${dosPuntos(c)} <small>${suUnidad(c, tomas)}</small></h3>${dibujo}${nota(suyas(c, tomas))}${c.dice && c.id !== 'pbi' ? html`<p data-desde="2">${entera(c.dice)}</p>` : ''}${suTajada(m, c)}${siDurara(c)}${loUltimoDe(c)}${creceMenos(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}${lasOtrasVeces(c)}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */
 const COMO = [[['medido', 'cuenta'], 'medido'], [['estudio'], 'estudio'], [['van juntos'], 'van-juntos'], [['lo dice'], 'lo-dice']];
-const lasQueHay = (m) => COMO.map(([son, dibujo]) => [dibujo, son.filter((x) => m.flechas.some((f) => f.clase === x && f.a !== 'pbi')).map((x) => CLASES[x]).join(' o ')]).filter(([, dice]) => dice);
+const lasQueHay = (m) => COMO.map(([son, dibujo]) => [dibujo, son.filter((x) => m.flechas.some((f) => f.clase === x && f.a !== 'pbi')).map((x) => EN_LA_CLAVE[x]).join(' o ')]).filter(([, dice]) => dice);
 /** Lo que dice cómo está dibujada una caja, si hay alguna así. */
 const LAS_CAJAS = [['de-otros-anos', 'solo cifras de otros años', (c) => !c.esperado && !c.afuera], ['afuera', 'no viene de El Niño', (c) => c.afuera]];
 const susCajas = (m) => LAS_CAJAS.filter(([, , asi]) => [...m.cajas.values()].some(asi));
@@ -66,7 +70,7 @@ function susVeces({ id, nombre, otrasVeces: x }) {
   const [que, usual] = SE_CONTO[id] ?? [nombre, ''];
   return html`<div class="tb-tabla"><table><thead><tr><th scope="col">${que}, otras veces</th><th scope="col">${conMayuscula(x.unidad)}</th></tr></thead><tbody>${x.casos.map((k) => html`<tr><th scope="row">${conMayuscula(k.cuando)}</th><td>${k.valor}</td></tr>`)}</tbody></table></div><p class="tb-nota" data-desde="1">${usual}${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.quien)}`)}.</p>`;
 }
-const tabla = (m) => html`<div class="tb-tabla"><table><thead><tr><th scope="col">Qué</th><th scope="col">Lo que se espera</th><th scope="col">Lo que pasó otra vez</th></tr></thead><tbody>${[...m.cajas.values()].map((c) => html`<tr><th scope="row">${c.nombre}, ${enQue(c)}</th><td>${con(c.esperado, c.esperado ? enLaTabla(c) : '')}${c.otrosEsperado.map((x) => html` ${enlace(x.url, x.quien)}`)}</td><td>${con(c.antes, c.antes ? `${suAno(c.antes)}: ${fue(c.antes)}.` : '')}</td></tr>`)}</tbody></table></div>
+const tabla = (m) => html`<div class="tb-tabla"><table><thead><tr><th scope="col">Qué</th><th scope="col">Lo que se espera</th><th scope="col">Lo que pasó otra vez</th></tr></thead><tbody>${[...m.cajas.values()].map((c) => html`<tr><th scope="row">${conSuUnidad(c)}</th><td>${con(c.esperado, c.esperado ? enLaTabla(c) : '')}${c.otrosEsperado.map((x) => html` ${enlace(x.url, x.quien)}`)}</td><td>${con(c.antes, c.antes ? `${suAno(c.antes)}: ${fue(c.antes)}.` : '')}</td></tr>`)}</tbody></table></div>
   <div class="tb-tabla"><table><thead><tr><th scope="col">De</th><th scope="col">A</th><th scope="col">Qué pasa</th><th scope="col">Cómo se sabe</th></tr></thead><tbody>${frases(m, m.flechas, 'de').map(({ x, son }) => html`<tr><td>${son}</td><td>${enCorto(m.cajas.get(x.a))}</td><td>${x.texto}</td><td>${CLASES[x.clase]}: ${enlace(x.url, x.quien)}</td></tr>`)}</tbody></table></div>${[...m.cajas.values()].filter((c) => c.otrasVeces).map(susVeces)}`;
 /** Las instituciones de la caja que se mira, y cuántas más hay en la tabla. */
 function fuentes(m, c) {

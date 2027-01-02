@@ -15,9 +15,13 @@ export const conArticulo = (c) => CON_ARTICULO[c.id] ?? c.nombre;
 export const enCorto = (c, telefono = false) => { const [largo, corto = largo] = CORTO[c.id] ?? [c.nombre]; return telefono ? corto : c.nombre.length > CABEN || c.columna === 0 ? largo : c.nombre; };
 export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánto?';
 
-/** Los puntos de la economía se cuentan contra un año sin El Niño. Sin decirlo, «subiría 14,9 %» y «−0,1» de la pesca parecían pelearse. */
-const PUNTOS = 'puntos del PBI';
-export const enQue = ({ unidad }) => (unidad === PUNTOS ? `${unidad}, por El Niño` : unidad);
+/** Los puntos de la economía se cuentan contra un año sin El Niño. Con «puntos del PBI» encima, «−0,1» se tomaba por lo que bajó la pesca: se dice qué es, mientras todo lo que lleva la caja quite. El total es de la propia economía, y se queda con sus puntos. */
+const PUNTOS = 'puntos del PBI', quitan = (c) => [c.esperado, c.antes].every((x) => !x || x.valor < 0);
+const loQueQuita = (c) => (c.unidad === PUNTOS && c.id !== 'pbi' && quitan(c) ? `lo que le ${/^l[ao]s /.test(conArticulo(c)) ? 'quitan' : 'quita'} a la economía del país, en puntos` : null);
+export const enQue = (c) => loQueQuita(c) ?? (c.id === 'pbi' && c.unidad === PUNTOS ? `${PUNTOS}, por El Niño` : c.unidad);
+/** El nombre de una caja y qué cuenta, en una línea. */
+export const conSuUnidad = (c) => `${c.nombre}${c.unidad ? `${loQueQuita(c) ? ':' : ','} ${enQue(c)}` : ''}`;
+export const dosPuntos = (c) => (loQueQuita(c) ? ':' : '');
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
 const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
@@ -96,10 +100,12 @@ export function loUltimo(m) {
   return x ? html`Lo último en recuperarse sería ${conArticulo(x.c)}, <strong>${x.v.dice}</strong>${segun(x.v)}.` : '';
 }
 /** Cómo se sabe lo que dice una flecha. */
-export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'alguien lo dice, sin contarlo' };
+export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'lo dice quien se nombra aquí' };
+/** En la clave todavía no se nombra a nadie. */
+export const EN_LA_CLAVE = { ...CLASES, 'lo dice': 'alguien lo dice, con su nombre' };
 /** Debajo del nombre va la unidad; si el nombre ya la dice, quién lo calcula: «Empleos de la pesca, −20 000» se repitió al aire como un hecho. */
 const diceQuien = ({ nombre, unidad, esperado }) => Boolean(esperado) && nombre.toLowerCase().startsWith(unidad.split(/[ ,]/)[0]);
 export const bajoElNombre = (c) => (diceQuien(c) ? html`<small class="arr-segun">según ${quienEs(c.esperado.quien.split(' (')[0])}</small>` : html`<small>${unidadCorta(c)}</small>`); // el primero, como en su frase: los dos no caben
 /** Lo que no se lee en una caja porque no cabe: sin dibujo, con sus cifras; con él, su nombre o su unidad si van cortados. */
-export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && !diceQuien(c) && unidadCorta(c) === enQue(c) ? '' : `. ${c.nombre}${c.unidad ? `, ${enQue(c)}` : ''}`);
-const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, enQue(c)].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? `${seEspera(c)}${suCondicion(c)[1]}` : fue(x)}`)].join('; '));
+export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && !diceQuien(c) && unidadCorta(c) === enQue(c) ? '' : `. ${conSuUnidad(c)}`);
+const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [conSuUnidad(c), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? `${seEspera(c)}${suCondicion(c)[1]}` : fue(x)}`)].join('; '));
