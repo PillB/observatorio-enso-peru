@@ -216,9 +216,20 @@ def test_en_un_pr_no_se_pide_nada_a_ninguna_fuente_y_en_main_no_se_corta_una_ron
     assert ronda["timeout-minutes"] * 60 > T.ESPERA_MAX_S + 2 * len(CONFIG["fuentes"]) * T.PLAZO_S
 
 
-def test_la_mueve_el_final_de_cada_lectura_del_tablero():
-    tablero = yaml.safe_load((ROOT / ".github/workflows/tablero.yml").read_text(encoding="utf-8"))
-    assert FLUJO[True]["workflow_run"] == {"workflows": [tablero["name"]], "types": ["completed"], "branches": ["main"]}
+def _flujos_con_horario() -> set[str]:
+    flujos = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in (ROOT / ".github/workflows").glob("*.yml")]
+    return {f["name"] for f in flujos if "schedule" in f[True]}
+
+
+def test_la_mueve_el_final_de_las_corridas_que_el_proyecto_ya_hace_en_main():
+    """Con el tablero solo no alcanza: desde que Google Cloud hace sus lecturas, en GitHub corre de 4 a 7 veces al día."""
+    mueve = dict(FLUJO[True]["workflow_run"])
+    quienes = set(mueve.pop("workflows"))
+    assert mueve == {"types": ["completed"], "branches": ["main"]}
+    assert {"tablero", "tablero-prospectiva", "observatory"} <= quienes
+    assert FLUJO["name"] not in quienes, "se llamaría a sí misma sin parar"
+    # GitHub no avisa si un nombre no existe: la ronda dejaría de correr sin decir nada. Y un flujo sin horario no da horas fijas.
+    assert quienes <= _flujos_con_horario()
 
 
 class Reloj:
