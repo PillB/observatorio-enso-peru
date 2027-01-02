@@ -35,6 +35,8 @@ const comoSuRegion = (x) => x.zona === x.nombre;
 const suZona = (x) => [comoSuRegion(x) ? '' : x.zona === 'Lima' ? 'región Lima' : x.zona, x.sierra ? 'valle y sierra' : ''].filter(Boolean).join(', ');
 /** «Arequipa» a secas se leía como la región entera. */
 const suNombre = (x) => (comoSuRegion(x) ? `Provincia de ${x.nombre}` : x.nombre);
+/** Las semanas que lo pasa se cuentan hasta hoy. En una cosecha, sus noches ya pasaron: sin cuánto rinde, no hay última columna, que quedaría con su cabeza y sin nada debajo. */
+const sinUltima = (f, m) => !f.regla.pierde && Boolean(m.mes);
 /** ``x``: las cifras del mes que se lee. ``d``: el dibujo, que entre dos meses va por el medio. */
 function fila(f, x, d, puesto, en) {
   const con = Boolean(f.regla.pierde), dos = con ? html`<span class="cha-rinde">${x.vivo && x.pasa ? pierde(d) : html`<span></span>`}<i>${x.vivo ? enLaHectarea(x, f.regla.limite) : ''}</i></span>` : html`<span class="cha-seguidas">${seguidas(x, f.regla.limite)}</span>`; // en una pantalla ancha lo dice la cabeza de la columna
@@ -49,7 +51,7 @@ function marcas([lo, hi], limite) {
 /** ``m``: el mes que se lee; ``dibujo``: los lugares como van en el dibujo; ``puesto``: el que se mira. */
 export function filas(f, m, dibujo, puesto) {
   const [lo, hi] = f.termometro, en = (v) => (100 * (v - lo)) / (hi - lo), { limite, pierde: con, etapa } = f.regla;
-  return html`<div class="cha-filas${con ? ' cha-con-cosecha' : ''}"><div class="cha-cabeza" aria-hidden="true"><svg class="cha-eje">${marcas(f.termometro, limite).map((v) => html`<text x="${pct(en(v))}" y="13">${v}°</text>`)}<text class="cha-eje-limite" x="${pct(en(limite))}" y="13">le conviene hasta ${grados(limite)}</text></svg><span>${con ? html`<b>La hectárea rinde menos</b>, según estudios` : html`<b>Semanas seguidas</b> sobre ${grados(limite)}`}</span></div>
+  return html`<div class="cha-filas${con ? ' cha-con-cosecha' : sinUltima(f, m) ? ' cha-sin-ultima' : ''}"><div class="cha-cabeza" aria-hidden="true"><svg class="cha-eje">${marcas(f.termometro, limite).map((v) => html`<text x="${pct(en(v))}" y="13">${v}°</text>`)}<text class="cha-eje-limite" x="${pct(en(limite))}" y="13">le conviene hasta ${grados(limite)}</text></svg><span>${con ? html`<b>La hectárea rinde menos</b>, según estudios` : sinUltima(f, m) ? '' : html`<b>Semanas seguidas</b> sobre ${grados(limite)}`}</span></div>
     <ul aria-label="Provincias, de la que más se pasa de lo que le conviene a la que menos. ${etapa}">${m.sitios.map((x, k) => fila(f, x, dibujo[k], puesto, en))}</ul></div>`;
 }
 /** Cada color se nombra si está: el claro, donde hay cultivo y lo usual pasa del límite lo bastante para verse. */
@@ -106,9 +108,10 @@ export function mapa(pais, { sitios }, puesto) {
 
 // --- La tabla -----------------------------------------------------------------------------------------------------------------------
 
+const suUltima = (f, m) => (f.regla.pierde ? ['La hectárea rinde, según estudios', (x) => (x.vivo ? enLaHectarea(x, f.regla.limite) : 'casi no se cosecha')] : sinUltima(f, m) ? null : ['Semanas seguidas que lo pasa', (x) => x.seguidas]);
 export function tabla(f, m) {
-  const con = Boolean(f.regla.pierde);
-  return html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>${f.nombre}: temperatura de cada provincia${m.mes ? `, para lo que se cosecha en ${mesDe(m.mes)}` : ', últimas cuatro semanas'}</caption><thead><tr><th scope="col">Provincia</th><th scope="col">°C</th><th scope="col">Lo usual</th><th scope="col">Le conviene hasta</th><th scope="col">Diferencia</th><th scope="col">${con ? 'La hectárea rinde, según estudios' : 'Semanas seguidas que lo pasa'}</th></tr></thead><tbody>${m.sitios.map((x) => html`<tr><th scope="row">${conZona(x)}</th><td>${grados(x.valor)}</td><td>${grados(x.usual)}</td><td>${grados(f.regla.limite)}</td><td>${conMas(x.sobre)}</td><td>${!con ? x.seguidas : x.vivo ? enLaHectarea(x, f.regla.limite) : 'casi no se cosecha'}</td></tr>`)}</tbody></table></div>`;
+  const u = suUltima(f, m);
+  return html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>${f.nombre}: temperatura de cada provincia${m.mes ? `, para lo que se cosecha en ${mesDe(m.mes)}` : ', últimas cuatro semanas'}</caption><thead><tr><th scope="col">Provincia</th><th scope="col">°C</th><th scope="col">Lo usual</th><th scope="col">Le conviene hasta</th><th scope="col">Diferencia</th>${u ? html`<th scope="col">${u[0]}</th>` : ''}</tr></thead><tbody>${m.sitios.map((x) => html`<tr><th scope="row">${conZona(x)}</th><td>${grados(x.valor)}</td><td>${grados(x.usual)}</td><td>${grados(f.regla.limite)}</td><td>${conMas(x.sobre)}</td>${u ? html`<td>${u[1](x)}</td>` : ''}</tr>`)}</tbody></table></div>`;
 }
 /** Las otras etapas del mismo cultivo: hasta cuánto le conviene y qué pasa si se pasa. */
 export function etapas(f) {
