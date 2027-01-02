@@ -51,7 +51,7 @@ La tabla es de un daño que llega ese año y vuelve. Sin ningún daño, la prueb
 
 ## Lo que salió
 
-Puntos por cada grado de más sostenido un año. Entre corchetes, lo que no se puede descartar, contando que se miran diez cifras.
+Puntos por cada grado de más sostenido un año. Entre corchetes, lo que no se puede descartar, contando que se miran diez cifras. **Cerca de 4 de cada 10 partes de lo que decide la cifra del PBI vienen de un solo El Niño, el de 1997-98.**
 
 | | Ese año | Al terminar el segundo | p |
 |---|---|---|---|
@@ -60,6 +60,18 @@ Puntos por cada grado de más sostenido un año. Entre corchetes, lo que no se p
 | Pesca | −6 [−21 a 9] | 4 [−17 a 25] | 0,78 |
 | Manufactura primaria | −2,2 [−6,5 a 2,2] | −0,6 [−6,2 a 5,0] | 0,61 |
 | Comida, sobre lo que no es comida | 0,7 [−1,2 a 2,6] | −0,2 [−2,6 a 2,1] | 0,79 |
+
+Ese rango deja fuera de marzo de 2020 a diciembre de 2021. Sirve para medir El Niño, pero hace creer que un año como el de la pandemia no puede volver. Con esos meses adentro:
+
+| Con la pandemia | Ese año | Al terminar el segundo |
+|---|---|---|
+| PBI | −0,2 [−3,0 a 2,5] | −0,9 [−4,2 a 2,4] |
+| Campo | −0,9 [−2,7 a 0,8] | −0,7 [−2,8 a 1,5] |
+| Pesca | −6 [−21 a 9] | 4 [−15 a 23] |
+| Manufactura primaria | −1,6 [−5,9 a 2,7] | −0,1 [−5,5 a 5,4] |
+| Comida, sobre lo que no es comida | 0,3 [−2,4 a 2,9] | −1,1 [−4,6 a 2,4] |
+
+El rango crece mucho en el PBI y en la comida. En los otros tres casi no cambia, o se angosta un poco. El PBI y la comida se citan con los dos rangos.
 
 * **Ninguna se ve,** en la cuenta principal ni en ninguna de las doce que van a su lado. La más cerca es el campo, contando solo el calor: p de 0,14.
 * **El primer año todos los signos son los que se esperan:** menos producción y comida más cara. Con estos rangos, el signo solo no prueba nada.
@@ -127,7 +139,7 @@ Contra lo que esas actividades solían crecer de 2009 a 2019, la cifra del medio
 ## Lo que se cede
 
 * Son cuatro casos. Lo más que se podrá decir es «suele ir con», nunca «efecto».
-* Se supone que cuatro grados dañan el doble que dos. No hay casos para comprobarlo, y octubre de 2026 (5,08) pasa todo lo visto desde 1994.
+* Se supone que cuatro grados dañan el doble que dos. No hay casos para comprobarlo, y octubre de 2026 (5,08) pasa todo lo visto desde 1994 (4,08, en 1997). **Por eso de aquí no sale ningún peor caso para 2027.**
 * El mar caliente no es toda la lluvia ni toda la sequía: la de la Sierra en 2022 queda fuera.
 * En 1998 también golpearon las crisis de Asia y Rusia, y en 2023, las protestas. Se repite la cuenta sin cada uno.
 * Las veces de 100 salen de 60 corridas de una misma historia, que se parecen entre sí: valen como orden de tamaño.
