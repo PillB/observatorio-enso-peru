@@ -250,10 +250,24 @@ test('una cifra de unos meses dice cuáles: con el año solo se leía como de to
   const x = hace(con('precios', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'precios').esperado, valor: 7, masDe: true, cuando: 'enero y febrero de 2027' } })); assert.match(seLee(boton(ver(null, { x }), 'precios')), /ene y feb 2027 más de \+7/);
 });
 
-test('la pesca contra el año antes de cada El Niño: en la caja, en corto; al abrirla y para quien escucha, qué cuenta', () => {
-  const U = '% contra el año antes de El Niño', x = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pesca' ? { ...c, unidad: U, esperado: { ...c.esperado, valor: -26, unidad: U, otroAno: { valor: -36, cuando: '2026' } }, antes: { ...c.antes, valor: -10, unidad: U } } : c)) });
-  const h = ver('pesca', { x }), caja = boton(h, 'pesca'); assert.match(caja, /<small>% contra antes<\/small>/); assert.match(caja, /visually-hidden">\. Pesca: cuánto produce, % contra el año antes de El Niño</);
-  assert.match(limpio(h.match(/class="arr-otras"><h3>[\s\S]*?<\/h3>/)[0].slice(18)), /^Pesca: cuánto produce, % contra el año antes de El Niño$/); assert.match(limpio(boton(ver('pesca', { x, mide: FONO }), 'pesca')), /2026, −36; 2027, −26; 1998, −10/);
+test('la pesca va en lo que queda de cada 100, y no como dos caídas: en la caja, en corto; al abrirla y para quien escucha, qué cuenta', () => {
+  const U = 'de cada 100 que producía el año antes de El Niño', pesca = PIEZA.cajas.find((c) => c.id === 'pesca'), x = hace(con('pesca', { unidad: U, esperado: { ...pesca.esperado, valor: 74, unidad: U, otroAno: { valor: 64, cuando: '2026' } }, antes: { ...pesca.antes, valor: 90, unidad: U }, otrosAntes: [{ ...pesca.antes, valor: 79, unidad: U, evento: '1982-83', cuando: '1983' }] }));
+  const h = ver('pesca', { x }), caja = boton(h, 'pesca'), largos = (t) => [...t.matchAll(/class="arr-(espera|antes)" width="([\d.]+)%"/g)].map(([, que, w]) => [que, Number(w)]), historia = h.match(/<ul class="arr-historia">[\s\S]*?<\/ul>/)[0];
+  assert.match(caja, /<small>si antes producía 100<\/small>/); assert.match(caja, /visually-hidden">\. Pesca: cuánto produce, si el año antes de El Niño producía 100</);
+  assert.deepEqual(largos(caja), [['espera', 64], ['espera', 74], ['antes', 90]]); assert.deepEqual(largos(historia), [['antes', 79], ['antes', 90], ['espera', 64], ['espera', 74]]); // la barra entera son los 100: con 90 a todo lo ancho, parecería que no faltó nada
+  assert.match(limpio(historia), /^1983 ?79 ?1998 ?90 ?2026 ?64 ?2027 ?74$/); assert.match(limpio(h.slice(h.indexOf('<table'))), /Pesca: cuánto produce, si el año antes de El Niño producía 100 ?2027: 74\. [^:]*1998: 90\./);
+  assert.match(limpio(h.match(/class="arr-otras"><h3>[\s\S]*?<\/h3>/)[0].slice(18)), /^Pesca: cuánto produce, si el año antes de El Niño producía 100$/); assert.match(limpio(boton(ver('pesca', { x, mide: FONO }), 'pesca')), /2026, 64; 2027, 74; 1998, 90/);
+  const deDos = hace(con('pesca', { esperado: { ...pesca.esperado, otroAno: { valor: -0.3, cuando: '2026' } }, otrosEsperado: [{ ...pesca.esperado, valor: -0.4, cuando: '2026', quien: 'Ministerio de ejemplo' }] })); assert.match(limpio(ver('pesca', { x: deDos })), /Las cifras: [^.]*2026, el Ministerio de ejemplo/);
+  const sube = hace(con('pesca', { unidad: U, esperado: { ...pesca.esperado, valor: 125, unidad: U }, antes: { ...pesca.antes, valor: 90, unidad: U } })); assert.deepEqual(largos(boton(ver(null, { x: sube }), 'pesca')), [['espera', 100], ['antes', 72]]); // si produjera más que antes, tampoco se sale
+});
+
+test('lo que otros calculan del otro año va con ese año: su rango, su barra y de quién es cada cifra', () => {
+  const pbi = PIEZA.cajas.find((c) => c.id === 'pbi'), otro = { ...pbi.otrosEsperado[0], valor: -1.3, cuando: '2026', quien: 'Ministerio de ejemplo, en Un diario' }, partes = [{ ano: 2026, total: 0.9, campo: 0.9, esperado: true }, { ano: 2027, total: 1.1, campo: 1.1, esperado: true }], conElOtro = (...mas) => hace(con('pbi', { partes, otrosEsperado: [...pbi.otrosEsperado, ...mas] }));
+  const caja = (x) => limpio(boton(ver(null, { x }), 'pbi')).split('. ')[0], x = conElOtro(otro), h = ver('pbi', { x });
+  assert.match(caja(x), /2026 de −0,9 a −1,3 ?2027 de −1,1 a −1,9 ?1998 −/); assert.match(caja(conElOtro()), /2026 −0,9 ?2027 de −1,1 a −1,9/); // lo de 2026 no toca el rango de 2027
+  const [hasta, lleno] = [...boton(h, 'pbi').matchAll(/class="arr-espera(?: arr-hasta)?" width="([\d.]+)%"/g)].map(([, w]) => Number(w)); assert.ok(hasta > lleno, `${hasta} ${lleno}`);
+  assert.match(limpio(h), /En 2026, 0,9 lo calcula [^;.]+; 1,3, el Ministerio de ejemplo\. En 2027, 1,1 lo calcula [^;.]+; 1,9, Otro banco de ejemplo\./); assert.doesNotMatch(limpio(ver('pbi', { x: conElOtro() })), /En 2026, 0,9 lo calcula/);
+  assert.match(limpio(boton(ver('pbi', { x, mide: FONO }), 'pbi')), /2026, de −0,9 a −1,3; 2027, de −1,1 a −1,9/);
 });
 
 test('los años de las otras veces: dos medios años que comparten uno van juntos, y los demás con su nombre corto', () => {

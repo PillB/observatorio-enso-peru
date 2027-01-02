@@ -1,7 +1,7 @@
 // «Lo que arrastra El Niño»: el dibujo. Cajas en columnas, del mar a la gente, y tubos entre ellas. En una pantalla ancha avanza hacia la derecha; en un teléfono, hacia abajo.
 // Un tubo no dice cuánto pasa, salvo los que entran a la economía: esos van a la medida de los puntos que le quitan, y con color.
 import { html } from '../../lib/dom.js';
-import { esPaso, sitios, suHistoria, suRango, susCifras } from './arrastre-modelo.js';
+import { CIEN, DE_CIEN, esPaso, loSuyo, sitios, suHistoria, susCifras } from './arrastre-modelo.js';
 import { bajoElNombre, enCorto, entera, fue, loQueNoSeLee, seEspera, suAno, suCondicion } from './arrastre-dice.js';
 
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
@@ -55,13 +55,15 @@ export function tubos(m, mide, va) {
 
 /** Una barra con su cifra encima: lo seguro, lleno; hasta dónde podría llegar, más claro. ``mucho``: lo más grande de esa caja, que mide todo el ancho. */
 const barra = (clase, [a, b], mucho) => html`<svg class="arr-barra" aria-hidden="true"><rect class="${clase} arr-hasta" width="${n1((Math.max(Math.abs(a), Math.abs(b)) / mucho) * 100)}%" height="100%"/><rect class="${clase}" width="${n1(a * b < 0 ? 0 : (Math.min(Math.abs(a), Math.abs(b)) / mucho) * 100)}%" height="100%"/></svg>`;
+/** Lo que mide la barra más larga: lo más grande de la caja o, si se cuenta de cada 100, los 100. Con lo más grande a todo el ancho, «90» parecería lo entero. */
+const suTope = (c, l) => Math.max(...l.map(Math.abs), c.unidad === DE_CIEN ? CIEN : 0);
 /** Si es de este El Niño, sus dos años van del mismo color. */
 const deEste = (c, x) => x === c.esperado || x === c.otroAno;
 /** La cifra que se espera, con su condición al lado si la tiene: ``cual``, la corta o la entera. */
 const laQueSeEspera = (c, cual) => { const si = suCondicion(c)[cual]; return html`<b>${seEspera(c)}</b>${si ? html`<span class="arr-si">${si}</span>` : ''}`; };
 const seDibuja = (c) => (x) => x !== c.esperado || suCondicion(c) !== null;
 function cifras(c) {
-  const l = susCifras(c).filter(seDibuja(c)), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
+  const l = susCifras(c).filter(seDibuja(c)), suyo = (x) => loSuyo(c, x), mucho = suTope(c, l.flatMap(suyo));
   return html`<span class="arr-cifras">${l.map((x) => html`<span${x === c.esperado && suCondicion(c)[0] ? html` class="arr-con-si"` : ''}>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? laQueSeEspera(c, 0) : fue(x)}</span>`)}</span>`;
 }
 /** Con fondo gris, la que no tiene cifra para este año y queda con la de otros; con borde de puntos, la que no viene de El Niño. */
@@ -90,7 +92,7 @@ export const velo = ({ hasta }, n, k) => { const { ancha } = k, x = frente(hasta
 
 /** Todas sus cifras, un año bajo otro, con la misma vara. */
 export function historia(c) {
-  const l = suHistoria(c).filter(seDibuja(c)), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.hasta ?? x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
+  const l = suHistoria(c).filter(seDibuja(c)), suyo = (x) => loSuyo(c, x), mucho = suTope(c, l.flatMap(suyo));
   return !l.length ? '' : html`<ul class="arr-historia">${l.map((x) => html`<li><span>${suAno(x)}</span><span>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}${x === c.esperado ? laQueSeEspera(c, 1) : fue(x)}</span></li>`)}</ul>`;
 }
 /** Por dónde le quitó a la economía cada vez: varias tomas que entran a un tubo. Todas a la misma escala, y cada tubo mide lo que suman sus tomas. */

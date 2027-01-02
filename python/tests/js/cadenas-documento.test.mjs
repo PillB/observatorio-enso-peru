@@ -943,6 +943,20 @@ test('la cadena de El Niño: lo que pasó las otras veces sale de sus casos, y s
   falla('K12', dicen(`${VEZ.dice} Cifra provisional.`)); falla('K12', suCaja('salud', { ultimo: { ...CONTADO, dice: 'Cifra provisional' } }));
 });
 
+test('la cadena de El Niño: lo que queda de cada 100 cabe entre nada y el doble, y su frase y su cita dicen cuánto cambió', () => {
+  const U = 'de cada 100 que producía el año antes de El Niño', CITA = 'Pesca: -35,7 % en 2026 y 14,9 % en 2027', DICE = 'En 2026 habría producido 36 % menos, y en 2027 quedaría 26 % por debajo.';
+  const nivel = ({ v = 74, otro = 64, antes = 90, dice = DICE, cita = CITA } = {}) => suCaja('calor', { unidad: U, dice, esperado: dijo(v, { ...VENCE, unidad: U, cita, otroAno: { valor: otro, cuando: '2026' } }), antes: midio(antes, { unidad: U }) });
+  for (const bien of [{}, { antes: 0 }, { v: 200 }, { antes: 200 }, { otro: 136 }]) assert.doesNotThrow(con(nivel(bien)), JSON.stringify(bien));
+  noEncadena('menos de 0 ni más de 200', nivel({ v: -26 }), nivel({ v: 201 }), nivel({ antes: -10 }), nivel({ antes: 250 }), nivel({ otro: -36 }));
+  noEncadena('la cifra del otro año', nivel({ otro: 36 }), nivel({ otro: 65 }), nivel({ dice: 'En 2026 habría producido 64, y en 2027, 74.' }), nivel({ cita: 'Pesca: 64 en 2026' }));
+});
+
+test('la cadena de El Niño: lo que otros calculan es de un año que la caja trae, y su cita lo dice', () => {
+  const otro = (m = {}) => suCaja('pbi', { partes: [elAno(1998, 2), elAno(2026, 1.1, { esperado: true }), elAno(2027, 1, { esperado: true })], otrosEsperado: [dijo(-1.5), dijo(-1.2, { cuando: '2026', cita: 'restará 1,2 puntos al avance de 2026 y 1,5 en 2027', ...m })] });
+  assert.doesNotThrow(con(otro())); assert.doesNotThrow(con(otro({ cuando: '2027', cita: 'lo que dijo' })));
+  noEncadena('un año que la caja no trae', otro({ cuando: '2025', cita: '1,2 en 2025' }), otro({ cuando: '1998', cita: '1,2 en 1998' }), otro({ cita: 'restará 1,3 en 2026' }), otro({ cita: 'restará 1,2' }), suCaja('comida', { otrosEsperado: [dijo(1, { cuando: '2026', cita: '1 en 2026' })] }));
+});
+
 test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, y vence', () => {
   const espera = (m) => suCaja('calor', { esperado: dijo(-1, { ...VENCE, ...m }) });
   noEncadena('quién lo dijo o qué día', ...[{ valor: '1' }, { cuando: '' }, { quien: '' }, { cita: undefined }, { url: '' }, { fecha: '2026' }, { fecha: '2026-12-22' }].map(espera), suCaja('comida', { otrosEsperado: [dijo(1, { fecha: '2026-12' })] }));

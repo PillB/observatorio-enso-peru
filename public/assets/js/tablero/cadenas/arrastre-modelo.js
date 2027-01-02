@@ -14,6 +14,8 @@ function laDeAhora({ vence: { fecha } }, hoy) { const [ano, mes] = fecha.split('
 const conHoy = (hoy) => (c) => ({ otrosEsperado: [], otrosAntes: [], vuelve: [], ...c, ultimo: c.ultimo && hoy <= c.ultimo.vence ? c.ultimo : null, otrasVeces: c.otrasVeces && hoy <= c.otrasVeces.vence.fecha ? { ...c.otrasVeces, ahora: laDeAhora(c.otrasVeces, hoy) } : null, ...(vencida(c, hoy) ? { ...SIN_LO_DE_ESTE_ANO, dice: c.diceAntes, partes: c.partes?.filter((p) => !p.esperado) } : {}) });
 /** Lo último que se contó va con lo demás solo si está en la misma unidad; si no, aparte. */
 const comparable = (c) => (c.ultimo?.unidad === c.unidad ? [c.ultimo] : []);
+/** Lo que se produce contra el año antes de cada El Niño va en niveles, y no en caídas: con «−36» y después «−26», tres de tres lectores contaron dos. */
+export const DE_CIEN = 'de cada 100 que producía el año antes de El Niño', CIEN = 100;
 /** Cómo se llama cada una en la cuenta de la economía. Solo valen al lado de su caja si van en la misma unidad. */
 const EN_LA_CUENTA = { pbi: 'total', pesca: 'pesca', industria: 'fabricas' };
 /** El otro año del mismo El Niño, si lo trae su propia fuente o la cuenta de la economía: son dos años de un solo golpe, y con uno parecería más chico, o que la otra vez fue peor. */
@@ -21,7 +23,13 @@ function conSuOtroAno(l) {
   const pbi = l.find((c) => c.id === 'pbi'), p = pbi?.esperado && pbi.partes?.findLast((x) => x.esperado && x.ano < Number(pbi.esperado.cuando));
   const deLaCuenta = (c) => (p && c.unidad === pbi.unidad && p[EN_LA_CUENTA[c.id]] ? { valor: -p[EN_LA_CUENTA[c.id]], cuando: String(p.ano), quien: pbi.esperado.quien } : null);
   const suyo = ({ esperado: x }) => (x.otroAno ? { ...x.otroAno, quien: x.quien } : null);
-  return l.map((c) => { const otroAno = c.esperado && (suyo(c) ?? deLaCuenta(c)); return otroAno ? { ...c, otroAno } : c; });
+  return l.map((c) => conLosDemas(c, c.esperado && (suyo(c) ?? deLaCuenta(c))));
+}
+/** Lo que otras instituciones calculan de ese otro año va con él, y no con el de ahora. */
+function conLosDemas(c, otroAno) {
+  if (!otroAno) return c;
+  const suyos = c.otrosEsperado.filter((x) => x.cuando === otroAno.cuando);
+  return { ...c, otroAno: { ...otroAno, otros: suyos }, otrosEsperado: c.otrosEsperado.filter((x) => !suyos.includes(x)) };
 }
 /** Las cifras que caben en una caja, dos o tres: los dos años de este El Niño, o el que haya, la última contada y la de la otra vez. */
 export const susCifras = (c) => [...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : []), ...comparable(c), ...(c.antes ? [c.antes] : []), ...c.otrosAntes].slice(0, c.otroAno ? 3 : 2);
@@ -56,12 +64,14 @@ function lasColumnas(cajas, flechas) {
 
 /** Todas las cifras de una caja, de la más vieja a la más nueva: lo que pasó y, al final, lo que se espera. */
 export const suHistoria = (c) => (c.soloFrase ? [] : [...[...c.otrosAntes, ...(c.antes ? [c.antes] : [])].sort((a, b) => a.evento.localeCompare(b.evento)), ...comparable(c), ...(c.otroAno ? [c.otroAno] : []), ...(c.esperado ? [c.esperado] : [])]);
-/** Entre qué valores va lo que se espera: con lo que dicen otras instituciones y con el rango de la propia. */
-export function suRango({ esperado: x, otrosEsperado: otros }) {
+/** Entre qué valores va una cifra: con lo que dicen otras instituciones y con el rango de la propia. */
+export function entreCuanto(x, otros = []) {
   if (x.rango) return [...x.rango];
   const l = [x.valor, x.hasta ?? x.valor, ...otros.map((o) => o.valor)];
   return [Math.min(...l), Math.max(...l)].sort((a, b) => Math.abs(a) - Math.abs(b));
 }
+export const suRango = (c) => entreCuanto(c.esperado, c.otrosEsperado);
+export const loSuyo = (c, x) => (x === c.esperado ? suRango(c) : entreCuanto(x, x.otros));
 const ladoDe = (flechas, desde, hacia) => (id) => {
   const van = new Set([id]), cola = [id];
   while (cola.length) { const x = cola.pop(); for (const f of flechas) if (f[desde] === x && !van.has(f[hacia])) { van.add(f[hacia]); cola.push(f[hacia]); } }

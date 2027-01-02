@@ -2,7 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { MES_CORTO, fmtNumber } from '../../lib/format.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { suHistoria, suRango, susCifras } from './arrastre-modelo.js';
+import { DE_CIEN, entreCuanto, suHistoria, suRango, susCifras } from './arrastre-modelo.js';
 import { mesDe } from './chacra-dice.js';
 
 /** Cuántas letras caben en un renglón de una caja. */
@@ -18,14 +18,14 @@ export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánt
 /** Los puntos de la economía se cuentan contra un año sin El Niño. Con «puntos del PBI» encima, «−0,1» se tomaba por lo que bajó la pesca: se dice qué es, mientras todo lo que lleva la caja quite. El total es de la propia economía, y se queda con sus puntos. */
 const PUNTOS = 'puntos del PBI', quitan = (c) => [c.esperado, c.antes].every((x) => !x || x.valor < 0);
 const loQueQuita = (c) => (c.unidad === PUNTOS && c.id !== 'pbi' && quitan(c) ? `lo que le ${/^l[ao]s /.test(conArticulo(c)) ? 'quitan' : 'quita'} a la economía del país, en puntos` : null);
-/** Cuánto se produce contra el año antes de cada El Niño: es una cuenta, y no lo que El Niño hizo. En la caja solo cabe «% contra antes». */
-const DE_ANTES = / el año antes de El Niño$/, loQueEs = (c) => (DE_ANTES.test(c.unidad) ? `cuánto produce, ${c.unidad}` : loQueQuita(c));
+/** Cuánto se produce contra el año antes de cada El Niño: es una cuenta, y no lo que El Niño hizo. En la caja solo cabe «si antes producía 100». */
+const loQueEs = (c) => (c.unidad === DE_CIEN ? 'cuánto produce, si el año antes de El Niño producía 100' : loQueQuita(c));
 export const enQue = (c) => loQueEs(c) ?? (c.id === 'pbi' && c.unidad === PUNTOS ? `${PUNTOS}, por El Niño` : c.unidad);
 /** El nombre de una caja y qué cuenta, en una línea. */
 export const conSuUnidad = (c) => `${c.nombre}${c.unidad ? `${loQueEs(c) ? ':' : ','} ${enQue(c)}` : ''}`;
 export const dosPuntos = (c) => (loQueEs(c) ? ':' : '');
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
-const suCorta = (unidad) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad), unidadCorta = ({ unidad }) => suCorta(unidad.replace(DE_ANTES, ' antes'));
+const suCorta = (unidad) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad), unidadCorta = ({ unidad }) => (unidad === DE_CIEN ? 'si antes producía 100' : suCorta(unidad));
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
 export const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
 /** Lo que dice cuánto sube o baja algo lleva su signo siempre: «13,2 y después más de 10» se leía como que la comida iba a costar menos. */
@@ -44,7 +44,8 @@ const CONDICIONES = [[/^Si [^,]*pesca[^,]* empieza tarde,/u, [' si empieza tarde
 export const suCondicion = ({ dice }) => (/^Si /u.test(dice ?? '') ? CONDICIONES.find(([asi]) => asi.test(dice))?.[1] ?? null : ['', '']);
 /** Lo que se espera, en la tabla: la cifra con su año y su condición, o la frase entera si la condición no se sabe decir en corto. */
 export const enLaTabla = (c) => (suCondicion(c) ? `${suAno(c.esperado)}: ${seEspera(c)}${suCondicion(c)[1]}.` : c.dice);
-export const fue = (x) => conMas(x);
+/** Una cifra que no es la que se espera para el año: con lo que otros calculan, de cuánto a cuánto. */
+export const fue = (x) => { const [a, b] = entreCuanto(x, x.otros); return a === b || !x.otros?.length ? conMas(x) : entre([a, b], x.unidad); };
 const DE_TODO_EL_ANO = /en el año/;
 /** «en Morropón (Piura), del 27 al 28 de diciembre»: lo que se contó en un lugar y unos días va con los dos. Con el mes solo, una lluvia de un día se leía como la de todo el mes. */
 const DE_UNOS_DIAS = /^en (\p{Lu}[\p{L} ]*?)(?: \([^)]*\))?, del (\d+) al (\d+) de (\p{L}{3})/u;
@@ -82,14 +83,15 @@ export const segun = ({ dice, quien }) => (dice.includes('según') ? '' : `, seg
 /** La misma pérdida en soles, con su frase tal como se firmó: tres de cuatro lectores no sabían cuánto es un punto. Se va con lo que se espera. */
 const EN_SOLES = /(\d[\d\u00a0]* millones de soles)/;
 export const enSoles = (c) => (c?.esperado?.enSoles ? entera(c.esperado.enSoles.dice).split(EN_SOLES).map((x, i) => (i % 2 ? html`<strong>${x}</strong>` : x)) : null);
-/** De quién es cada cifra de lo que se espera: «En 2027, 1,2 lo calcula el Banco Central; 1,7, BBVA Research». La caja las junta en un «de … a …». */
-export function quienesLoCalculan({ esperado: x, otrosEsperado: otros }) {
+/** De quién es cada cifra de lo que se espera, año por año: «En 2027, 1,2 lo calcula el Banco Central; 1,7, BBVA Research». La caja las junta en un «de … a …». */
+function quienesEseAno(x, otros) {
   const l = [x, ...otros].map((o) => ({ v: num(Math.abs(o.valor)), quien: quienEs(o.quien) }));
   return html`${l.map(({ v, quien }, i) => html`${i ? '; ' : `En ${suAno(x)}, `}<b>${v}</b>${i ? ',' : ' lo calcula'} ${quien}`)}`;
 }
+export const quienesLoCalculan = ({ esperado: x, otrosEsperado, otroAno: y }) => html`${y?.otros.length ? html`${quienesEseAno(y, y.otros)}. ` : ''}${quienesEseAno(x, otrosEsperado)}`;
 /** De quién es cada cifra de una caja: cada quien una vez, con sus años. */
 export function deQuienEs(c) {
-  const suyos = new Map(), l = c.soloFrase ? [c.esperado, c.ultimo, c.antes].filter(Boolean) : suHistoria(c).concat(c.otrosEsperado).filter((x) => x.quien).reverse();
+  const suyos = new Map(), l = c.soloFrase ? [c.esperado, c.ultimo, c.antes].filter(Boolean) : suHistoria(c).concat(c.otroAno?.otros ?? [], c.otrosEsperado).filter((x) => x.quien).reverse();
   for (const x of l) suyos.set(quienEs(x.quien), new Set([...(suyos.get(quienEs(x.quien)) ?? []), suAno(x)]));
   return [...suyos].map(([quien, anos]) => `${lista([...anos])}, ${quien}`).join('; ');
 }
