@@ -159,7 +159,7 @@ Sale de `sustitutos` ([sustitutos.md](sustitutos.md)), dentro de «De dónde lle
 
 ## Comer lo básico
 
-Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia en cada departamento. Sale de `basicos` (K17, [pronostico-canasta.md](pronostico-canasta.md)).
+Es el final del camino: lo que los alimentos, juntos, cuestan en los mercados de cada departamento. Sale de `basicos` (K17, [pronostico-canasta.md](pronostico-canasta.md)).
 
 * **Primero lo que ya pasó, después el rango.** En el ensayo del 4 de enero de 2027 el rango cruzaba el cero en los 16 departamentos que hablan: solo, la pantalla habría dicho 16 veces «puede subir o bajar».
   Lo que ya cambió (`yaCambio`) se contó, y es la noticia. Ese campo es opcional: mientras no venga firmado, la vista va con los rangos solos.
@@ -171,6 +171,8 @@ Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia e
 * **En soles, del que se mira:** «De cada S/ 100 que costaba…». Redondea el producto de lo que ya cambió y de cada lado del rango. Con los porcentajes ya redondeados sale S/ 1 distinto en 9 de 15 departamentos, así que
   quien multiplique a mano los del dibujo puede no llegar a la misma cifra. En su examen, el rango en soles contuvo 79 de cada 100 casos, y 75 donde la comida ya había subido más de lo usual. Las frases con porcentajes quedan en «Con detalle».
 * **«Lo básico» se explica bajo el titular:** nadie sabía qué alimentos son.
+* **Dice «en los mercados de Piura», y nunca lo que pagan o sienten las familias.** Cuando un departamento se aparta de los demás, los precios de SIEA cambian unas tres veces más que el índice del INEI. En la encuesta de hogares del INEI de 2022 a 2024, en el que SIEA
+  daba como el que más subió cada mes, los mercados subieron 10,2 % en promedio y las familias pagaron 1,6 % más (de 0,2 a 3,1), contado dos veces y por separado.
 * **No va:** una probabilidad de pasar de 10 %, la cifra del medio, ni «subirá».
 
 ## Del mercado mayorista al puesto
@@ -399,7 +401,7 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
   setiembre o de octubre a marzo, y es cálido con tres meses o más de un ICEN mayor de 0,5. Son cinco casos de cuatro El Niño: dice lo que pasó, no lo que pasará. K25 cuenta la frase desde los casos, que van uno por uno en la tabla, con qué es «lo usual». Vence el 20 de mayo de
   2027, cuando sale el dato de marzo: de octubre de 2026 a marzo de 2027 sería la sexta vez. Al renovar la cadena a fines de marzo, esta frase no se renueva con ella: se cuenta otra vez. Va aparte, con su título, «Otras veces»: seguida de «subiría 14,9 %», dos lectores de dos las vieron chocar
   (una es toda la pesca contra 2026, y la otra, la anchoveta contra lo usual). Tampoco va al lado de cuándo mejoraría la pesca, que lo dicen otros: una cosa no desmiente a la otra. Debajo van los años, sacados de los casos, y por dónde va esta vez; «si dura hasta marzo» se va el 31 de marzo.
-- **«Lo dice quien se nombra aquí»** es lo que alguien dice con su nombre y sin una cuenta publicada. Decía «alguien lo dice, sin contarlo», y se leía que nadie había contado los empleos, que sí cuenta el gremio. En la clave dice «alguien lo dice, con su nombre», porque ahí todavía no se nombra a nadie.
+- **«Lo dice quien se nombra aquí»** es lo que alguien dice con su nombre y sin una cuenta publicada. Decía «alguien lo dice, sin contarlo», y se leía que nadie había contado los empleos, que sí cuenta el gremio. En la clave dice «alguien lo dice, con su nombre», porque ahí todavía no se nombra a nadie. Al abrir una caja no va entre paréntesis: la frase ya empieza con «Según…».
 - **Los puntos son contra un año sin El Niño.** La pesca y las fábricas dicen «lo que le quita a la economía del país, en puntos» al abrirlas, en la tabla y para quien escucha, mientras todo lo que llevan quite; si algo sumara, vuelven a «puntos del PBI». La economía dice «puntos del PBI, por El Niño». En el dibujo no cabe, y las tres se quedan en «puntos del PBI». Con «por El Niño» no bastaba: cuatro lectores de cuatro veían dos barras iguales de −0,1 sobre «caería 35,7 %» y «subiría 14,9 %» sin entender cómo. Por
   eso la frase de la pesca empieza con cuánto pesa en la economía, y va pegada a las barras.
 - **Si la condición no cabe al lado de la cifra, el renglón no va** en la caja y queda solo 2026: nunca la cifra sola ni la condición cortada. Se lee al tocarla.
@@ -423,7 +425,7 @@ Sale de `aceituna` (K29), en «¿Qué pasó en otros años?», y no aparece sin 
 
 - **Un cuadro con las tres cosechas,** cada una con cuántos grados más que lo usual tuvo el mar el invierno de antes, y qué año fue. Van con esas palabras: «3,6 °C» solo se leería como la temperatura del mar. El marco de cada barra es lo usual.
 - **No lleva un renglón para la cosecha de 2027.** Uno vacío al lado de los otros tres se leería como un pronóstico.
-- **En un teléfono, los cinco alimentos van antes del dibujo.** La lista está a tres pantallas, y dos personas que viven de la aceituna cerraron la página en «de cada 100 kg de papa». Cuatro nombres cambian el dibujo que sigue; «Aceituna ↓» baja a su cuadro. En una pantalla ancha no van: la lista ya está a la vista.
+- **En un teléfono, los cinco alimentos van antes del dibujo.** La lista está a tres pantallas, y dos personas que viven de la aceituna cerraron la página en «de cada 100 kg de papa». Debajo de los botones va la frase del que se toca: junto a su dibujo quedaba fuera de la pantalla, y «el toque casi no hizo nada». «Aceituna» trae ahí mismo su cuadro, y las demás cosechas se van mientras está escogida; antes bajaba hasta el final de la página, y el título quedaba a media pantalla, debajo de la papa. En un teléfono el cuadro está solo ahí, y el renglón de la lista lleva a él. En una pantalla ancha no hay botones: la lista ya está a la vista.
 - **En la lista de las cosechas tiene su renglón,** el último, con un enlace que baja al cuadro: quien compra aceitunas cerraba la página al ver «Limón, Papa, Cebolla, Tomate». Lleva su razón («al año siguiente de un invierno con el mar muy cálido»): sin ella se juntaba con «el calor de 1998» del dibujo. Está firmado sin meses, sin color, sin barra y sin casilla. Si un lector lo toma por lo que pasará en 2027, el renglón se va y queda el cuadro.
 - **Las barras son grises,** como todo lo de otros años. El rojo queda para lo que se espera de este.
 

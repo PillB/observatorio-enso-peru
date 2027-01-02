@@ -422,12 +422,12 @@ const HACE = {
   estacion: (e, cual) => { const [id, que] = cual.split(':'), v = LLEVA[que]; Object.assign(e, { alimento: id, escogio: true }); HACE.vista(e, tiene(e, v, id) ? v : 'origen'); if (que === 'chacra') elMismoLugar(e); },
   paseo: (e) => alTocarPaseo(e, () => pinta(e)),
   pico: (e, k) => alCuadro(e, Number(k), () => pinta(e)),
-  vista: (e, id) => { para(e); paseoQuieto(e); aQuieto(e); casoQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); duraQuieta(e); empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
+  vista: (e, id) => { para(e); paseoQuieto(e); aQuieto(e); casoQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); duraQuieta(e); e.aceituna = false; empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
   visita: (e, que) => MUEVE_VISITA[que](e, () => pinta(e)),
   alza: (e) => { HACE.vista(e, 'puesto'); const x = $('.alz', e.caja); x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: 'nearest' }); },
-  baja: (e, id) => { const x = $(`.dur-${id} h3`, e.caja); x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: 'start' }); },
+  baja: (e, id) => { if (!$(`.dur-${id}`, e.caja)) HACE.cosecha(e, id); const x = $(`.dur-${id} h3`, e.caja); x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: 'start' }); },
   caso: (e, que) => alTocarCaso(e, que, () => pinta(e), { quieto: sinMover() }),
-  cosecha: (e, id) => { e.alimento = id; e.escogio = true; pinta(e); },
+  cosecha: (e, id) => { e.aceituna = id === 'aceituna'; if (!e.aceituna) Object.assign(e, { alimento: id, escogio: true }); pinta(e); }, // la aceituna solo está aquí: en las otras vistas sigue el alimento que se miraba
   sitioCaso: (e, id) => alLugarDelCaso(e, id, () => pinta(e)),
   clima: (e, id) => { casoQuieto(e); mesQuieto(e); anosQuietos(e); e.vista = id; e.anota(direccion(e)); pinta(e); },
   anos: (e) => alTocarAnos(e, () => pinta(e)),

@@ -13,17 +13,18 @@ const conSigno = (v) => `${Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? MENOS :
 export const deAa = ([de, a]) => `${conSigno(de)} a ${conSigno(a)}${DURO}%`;
 export const corto = (v) => `${conSigno(v)}${DURO}%`;
 export const semanas = rangoDeDias;
-export const enEl = ({ nombre }) => (nombre === 'Callao' ? 'el Callao' : nombre);
+/** «de Piura», «del Callao», «de los 12 departamentos». Siempre de sus mercados: cuando un departamento se aparta de los demás, sus mercados cambian más que lo que de verdad pagan sus familias (Validación, 1 de enero). */
+const del = (quien) => `de ${quien}`.replace(/^de el /, 'del '), enEl = ({ nombre }) => (nombre === 'Callao' ? 'el Callao' : nombre);
 
 const lugares = (l) => { const { departamentos: n, callao } = cuentaDe(l); return [n && `${n} departamento${n === 1 ? '' : 's'}`, callao && 'el Callao'].filter(Boolean).join(' y '); };
 const enTodos = (l) => `los ${lugares(l)}`.replace(/^los (?=1 |el )/, '');
 const subio = ({ ya }) => Math.round(ya.pct) > 0;
-/** «En cuatro semanas, comer lo básico subió 18 % en Piura y 6 % en Lima». «De 2 % en Apurímac a 18 % en Piura» se leía como que pasó de 2 a 18. Sin lo que ya pasó, la frase firmada del que se mira. */
+/** «En cuatro semanas, lo básico subió 18 % en los mercados de Piura y 6 % en los de Lima». «De 2 % en Apurímac a 18 % en Piura» se leía como que pasó de 2 a 18. Sin lo que ya pasó, la frase firmada del que se mira. */
 export function titular(m, x) {
   const [mas] = m.con, lima = m.con.find((y) => y.id === LIMA);
   if (!mas) return x.dicho;
-  if (!subio(mas)) return html`En cuatro semanas, comer lo básico <strong>no subió</strong> en ${enTodos(m.con)}.`;
-  return html`En cuatro semanas, comer lo básico subió <strong>${entero(mas.ya.pct)}${DURO}% en ${enEl(mas)}</strong>${lima && lima !== mas && subio(lima) ? html` y <strong>${entero(lima.ya.pct)}${DURO}% en Lima</strong>` : ''}.`;
+  if (!subio(mas)) return html`En cuatro semanas, lo básico <strong>no subió</strong> en los mercados ${del(enTodos(m.con))}.`;
+  return html`En cuatro semanas, lo básico subió <strong>${entero(mas.ya.pct)}${DURO}% en los mercados ${del(enEl(mas))}</strong>${lima && lima !== mas && subio(lima) ? html` y <strong>${entero(lima.ya.pct)}${DURO}% en los de Lima</strong>` : ''}.`;
 }
 /** En cuántos subió y en cuántos más de lo que suele cambiar. */
 export function segunda({ con }) {
@@ -40,11 +41,11 @@ function porque({ motivo }) {
 export const callaCorto = (x) => porque(x)[0];
 export const calla = (x) => porque(x)[1];
 /** Qué es «lo básico»: va a la vista, porque nadie lo sabe. */
-export const QUE_ES = 'Lo básico: los alimentos que come al menos la mitad de los hogares de cada departamento.';
+export const QUE_ES = 'Lo básico: los alimentos que come al menos la mitad de los hogares de cada departamento, a los precios de sus mercados.';
 /** El que tiene lo que viene y no lo que pasó: su cuenta pide precio, en los dos meses, de lo que suma 90 de cada 100 soles. */
 const SIN_YA = 'No se sabe cuánto cambió ya: en esas ocho semanas no hay precio de algo que pesa mucho en lo básico.';
 /** Lo que ya pasó en el que se mira. */
-export const yaPaso = (x) => (!x.ya ? (x.rango ? SIN_YA : '') : `En ${enEl(x)}, comer lo básico costó ${cuanto(x.ya.pct)} del ${fechaCorta(x.ya.desde)} al ${fechaCorta(x.ya.hasta)} que en las cuatro semanas de antes.`.replace('lo mismo del', 'lo mismo, del').replace(/(lo mismo, del .+) que en/, '$1, que en'));
+export const yaPaso = (x) => (!x.ya ? (x.rango ? SIN_YA : '') : `En los mercados ${del(enEl(x))}, lo básico costó ${cuanto(x.ya.pct)} del ${fechaCorta(x.ya.desde)} al ${fechaCorta(x.ya.hasta)} que en las cuatro semanas de antes.`.replace('lo mismo del', 'lo mismo, del').replace(/(lo mismo, del .+) que en/, '$1, que en'));
 /** «del 4 al 31 ene», o «del 7 dic al 3 ene». */
 const delAl = ({ desde, hasta }) => `del ${desde.slice(0, 7) === hasta.slice(0, 7) ? Number(desde.slice(8)) : fechaCorta(desde)} al ${fechaCorta(hasta)}`;
 export const deAntes = ({ desde }) => ({ desde: sumaDias(desde, -28), hasta: sumaDias(desde, -1) });

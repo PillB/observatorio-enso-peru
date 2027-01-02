@@ -543,7 +543,7 @@ def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
     page.get_by_role("button", name="Comer lo básico").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
-    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en Huancavelica", "6\u00a0% en Lima"]
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en los mercados de Huancavelica", "6\u00a0% en los de Lima"]
     page.locator(".bas-fila", has_text="Huánuco").click()
     assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
     page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")
@@ -621,13 +621,31 @@ def rama_con_aceituna(route):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("ancho, alto, grupo, boton", [(1366, 768, ".dur-alimentos", "Ver esas cosechas"), (390, 844, ".dur-alimentos", "Ver esas cosechas"), (390, 844, ".dur-cuales", "Aceituna")])
-def test_de_los_alimentos_se_baja_a_la_aceituna(abre, ancho, alto, grupo, boton):
+@pytest.mark.parametrize("ancho, alto, antes", [(1366, 768, 1), (390, 844, 0)])
+def test_el_renglon_de_la_aceituna_lleva_a_sus_cosechas(abre, ancho, alto, antes):
     page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_aceituna, ancho=ancho, alto=alto)
-    page.locator(grupo).get_by_role("button", name=boton).focus()
-    page.keyboard.press("Enter")
+    page.locator(".dur-alimentos").get_by_role("button", name="Ver esas cosechas").focus()
     suya = page.locator(".dur-aceituna h3")
+    assert suya.count() == antes
+    page.keyboard.press("Enter")
     assert page.evaluate("document.activeElement.textContent") == suya.inner_text() and suya.evaluate("(x) => { const { top, bottom } = x.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }")
+
+
+@pytest.mark.browser
+def test_en_un_telefono_la_aceituna_sale_debajo_de_su_boton_y_al_irse_de_la_vista_vuelve_el_alimento(abre):
+    """Bajar hasta su cuadro lo dejaba a media pantalla, debajo de la papa: «pensé que me había mandado mal»."""
+    page, _, errores = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_aceituna, ancho=390, alto=844)
+    boton = page.locator(".dur-cuales").get_by_role("button", name="Aceituna", exact=True)
+    boton.focus()
+    page.keyboard.press("Enter")
+    page.locator(".dur-cuales + .dur-aceituna").wait_for()
+    assert [boton.get_attribute("aria-pressed"), boton.evaluate("(x) => x === document.activeElement"), page.locator(".dur-alimentos").count()] == ["true", True, 0]
+    page.get_by_role("button", name=re.compile("^El peor caso")).click()
+    assert page.locator(".dur-cuales + .dur-aceituna").count() == 1
+    page.get_by_role("button", name="De dónde llega", exact=True).click()
+    page.get_by_role("button", name="El Niño en 2027", exact=True).click()
+    page.locator(".dur-alimentos").wait_for()
+    assert page.locator(".dur-cuales [aria-pressed=true]").inner_text() != "Aceituna" and errores == []
 
 
 @pytest.mark.browser
@@ -639,6 +657,7 @@ def test_en_un_telefono_los_alimentos_van_antes_del_dibujo_y_cada_uno_lleva_al_s
     assert page.evaluate("document.querySelector('.dur-cuales').getBoundingClientRect().bottom <= document.querySelector('.dur-maquina').getBoundingClientRect().top")
     limon.focus()
     page.keyboard.press("Enter")
+    assert page.evaluate("() => { const { bottom } = document.querySelector('.dur-cuales').getBoundingClientRect(), x = document.querySelector('.dur-cuales + .cad-segunda'); return x.innerText.startsWith('Limón.') && x.getBoundingClientRect().top - bottom < 16; }")
     assert [page.locator(".dur-suyo h3").inner_text(), limon.get_attribute("aria-pressed"), limon.evaluate("(x) => x === document.activeElement")] == ["Limón", "true", True]
 
 

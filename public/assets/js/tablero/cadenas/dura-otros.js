@@ -21,7 +21,7 @@ export function loMasCaro(f, meses, ano) {
 /** Un año que ya pasó: lo dicen su título y, desde «Breve», sus frases. Con lo esencial queda la del alimento que se mira. */
 function losPrecios(m, f, mide) {
   const { suyo, meses: l } = loQueCosto(m, f);
-  return html`<div class="dur-lo-caro"><h3>En ${m.caro.ano}, ${suyo ? `${conArticulo(f.nombre)} costó` : 'los precios'} <small>${suyo ? 'al por mayor en Lima' : m.caro.que}, % sobre lo usual</small></h3><div>${mesesDeAntes(mide)}${loCaro(m, l, mide)}</div>
+  return html`<div class="dur-lo-caro"><h3>En ${m.caro.ano}, ${suyo ? `${conArticulo(f.nombre)} costó` : 'los precios'} <small>${suyo ? 'al por mayor en Lima' : m.caro.que}, % más que lo usual</small></h3><div>${mesesDeAntes(mide)}${loCaro(m, l, mide)}</div>
     ${suyo ? html`<p class="dur-frase" data-desde="1">${loMasCaro(f, l, m.caro.ano)}</p>` : ''}${suCosecha(m, f) ? html`<p class="dur-frase" data-desde="2">${suCosecha(m, f).dice}</p>` : ''}<p class="dur-frase" data-desde="2">${m.caro.frases.join(' ')}</p></div>`;
 }
 
@@ -57,10 +57,11 @@ function loSembrado(x) {
 
 /** Cada cosecha con el mar del invierno de antes, con su año: al lado de «1984» solo, el calor se leería como el de 1984. El marco entero es lo usual. Este invierno no lleva renglón, lo dice la frase: uno vacío al lado de los otros se leería como un pronóstico. */
 const suCosechaDe = ({ cuando, valor, mar }) => html`<tr><th scope="row">${cuando}</th><td>+${num(mar)} <small>en ${cuando - 1}</small></td><td><span class="ace-celda"><svg class="ace-vara" aria-hidden="true"><rect class="ace-usual" width="100%" height="100%"/><rect class="ace-fue" width="${valor}%" height="100%"/></svg><b>${valor}</b></span></td></tr>`;
-const laAceituna = ({ frase, fuentes, casos }) => html`<div class="dur-dos dur-aceituna"><div><h3 tabindex="-1">La aceituna, después de un invierno con el mar muy cálido</h3><p class="dur-frase" data-desde="2">${entera(frase)}</p>
+export const laAceituna = ({ frase, fuentes, casos }) => html`<div class="dur-dos dur-aceituna"><div><h3 tabindex="-1">La aceituna, después de un invierno con el mar muy cálido</h3><p class="dur-frase" data-desde="2">${entera(frase)}</p>
     <p class="tb-nota" data-desde="1">${fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.quien)}`)}.</p></div>
     <table class="ace-tabla"><thead><tr><th scope="col">Cosecha de</th><th scope="col">Mar en invierno, grados más que lo usual</th><th scope="col">De cada 100 toneladas usuales</th></tr></thead><tbody>${casos.map(suCosechaDe)}</tbody></table></div>`;
 /** Su renglón en la lista de las cosechas, sin meses y sin casillas: una vacía se leería como un pronóstico. Lleva su razón: sola, se juntaba con «el calor de 1998» del dibujo. Quien compra aceitunas cerraba la página ahí: «una lista que termina sin lo mío me dice que no es para mí». */
 export const suRenglon = ({ aceituna: x }) => (x ? html`<li class="dur-alimento dur-sin-meses"><span class="dur-quien">Aceituna</span><div class="dur-entonces"><span data-desde="2">Al año siguiente de un invierno con el mar muy cálido, el país cosechó menos de la mitad de lo usual: ${lista(x.casos.map((c) => `${c.cuando}`))}.</span> <button type="button" class="cad-ver" data-baja="aceituna">Ver esas cosechas</button></div></li>` : '');
-const hayDeAntes = (m) => Boolean(m.caro || m.sembrado || m.aceituna);
-export const otrosAnos = (m, f, mide) => (hayDeAntes(m) ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div>${m.aceituna ? laAceituna(m.aceituna) : ''}</section>` : '');
+/** En un teléfono el cuadro de la aceituna sale debajo de su botón (dura.js), y aquí no se repite. */
+const aqui = ({ aceituna }, { ancha }) => (ancha ? aceituna : null), hayDeAntes = (m, mide) => Boolean(m.caro || m.sembrado || aqui(m, mide));
+export const otrosAnos = (m, f, mide) => (hayDeAntes(m, mide) ? html`<section class="tb-panel cad-panel dur-otros"><h2 class="cad-pregunta">¿Qué pasó en otros años?</h2><div class="dur-dos">${m.caro ? losPrecios(m, f, mide) : ''}${m.sembrado ? loSembrado(m.sembrado) : ''}</div>${aqui(m, mide) ? laAceituna(m.aceituna) : ''}</section>` : '');

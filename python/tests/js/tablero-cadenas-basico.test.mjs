@@ -90,11 +90,18 @@ test('el mapa pinta lo que ya pasó; de un rango no pinta nada', () => {
 
 test('el titular dice el que más subió y Lima', () => {
   const t = (...l) => { const x = prepara({ basicos: l }); return sinMarcas(titular(x, mirado(x))); }, con = (x, pct) => ({ ...x, yaCambio: ya(pct) });
-  assert.equal(t(...TODOS), 'En cuatro semanas, comer lo básico subió 20 % en Piura y 6 % en Lima .');
-  assert.equal(t(CALLAO), 'En cuatro semanas, comer lo básico subió 2 % en el Callao .');
-  assert.deepEqual([t(PIURA, con(LIMA, 0.4)), t(con(LIMA, 30), PIURA)], ['En cuatro semanas, comer lo básico subió 20 % en Piura .', 'En cuatro semanas, comer lo básico subió 30 % en Lima .']);
-  assert.equal(t(con(LIMA, -3), con(CALLAO, 0.3)), 'En cuatro semanas, comer lo básico no subió en 1 departamento y el Callao.');
+  assert.equal(t(...TODOS), 'En cuatro semanas, lo básico subió 20 % en los mercados de Piura y 6 % en los de Lima .');
+  assert.equal(t(CALLAO), 'En cuatro semanas, lo básico subió 2 % en los mercados del Callao .');
+  assert.deepEqual([t(PIURA, con(LIMA, 0.4)), t(con(LIMA, 30), PIURA)], ['En cuatro semanas, lo básico subió 20 % en los mercados de Piura .', 'En cuatro semanas, lo básico subió 30 % en los mercados de Lima .']);
+  assert.deepEqual([t(con(LIMA, -3), con(CALLAO, 0.3)), t(con(CALLAO, 0.3)), t(con(PIURA, -1), con(LIMA, -3))], ['En cuatro semanas, lo básico no subió en los mercados de 1 departamento y el Callao.', 'En cuatro semanas, lo básico no subió en los mercados del Callao.', 'En cuatro semanas, lo básico no subió en los mercados de los 2 departamentos.']);
   assert.equal(t(...sinYa(TODOS)), 'En Lima, comer lo básico costaría de 10 % menos a 10 % más en las próximas cuatro semanas que en las cuatro que terminaron.');
+});
+
+test('lo que ya pasó es de los mercados, y nada dice que sea lo que pagan o sienten las familias', () => {
+  for (const l of [TODOS, [CALLAO], sinYa(TODOS)]) for (const { id } of prepara({ basicos: l }).l) {
+    const t = sinMarcas(ver(l, id)); assert.doesNotMatch(t, /famil|pagan|sienten|bolsillo/i);
+    assert.doesNotMatch(t, /comer lo básico (subió|no subió|costó)/); assert.match(t, /¿Cuánto subió lo básico en los mercados/);
+  }
 });
 
 test('en cuántos subió: los que no tienen precio no cuentan, y nunca «todos» si alguno no subió', () => {
@@ -105,7 +112,7 @@ test('en cuántos subió: los que no tienen precio no cuentan, y nunca «todos»
 
 test('lo que ya pasó va siempre con las fechas de sus cuatro semanas', () => {
   const t = (pct) => sinMarcas(yaPaso(prepara({ basicos: [{ ...CALLAO, yaCambio: ya(pct) }] }).l[0]));
-  assert.deepEqual([t(5.5), t(-3), t(0.4)], ['En el Callao, comer lo básico costó 6 % más del 7 dic al 3 ene que en las cuatro semanas de antes.', 'En el Callao, comer lo básico costó 3 % menos del 7 dic al 3 ene que en las cuatro semanas de antes.', 'En el Callao, comer lo básico costó lo mismo, del 7 dic al 3 ene, que en las cuatro semanas de antes.']);
+  assert.deepEqual([t(5.5), t(-3), t(0.4)], ['En los mercados del Callao, lo básico costó 6 % más del 7 dic al 3 ene que en las cuatro semanas de antes.', 'En los mercados del Callao, lo básico costó 3 % menos del 7 dic al 3 ene que en las cuatro semanas de antes.', 'En los mercados del Callao, lo básico costó lo mismo, del 7 dic al 3 ene, que en las cuatro semanas de antes.']);
   assert.equal(yaPaso(hoja('Huánuco')), ''); // ya dice de cuándo es su último precio
   const sinPapa = prepara({ basicos: [PIURA, { ...LIMA, yaCambio: undefined }] }), dice = (l, id) => sinMarcas(ver(l, id)), SIN = 'No se sabe cuánto cambió ya: en esas ocho semanas no hay precio de algo que pesa mucho en lo básico.';
   assert.equal(yaPaso(sinPapa.l[1]), SIN);
@@ -124,7 +131,7 @@ test('en soles: de cada 100 que costaba, cuántos ya son y entre cuáles quedar�
 
 test('con la cuenta en soles a la vista, los porcentajes quedan para el detalle; sin ella, son lo primero', () => {
   const p = (l, id) => [...ver(l, id).match(/class="bas-suyo"[\s\S]*?<div class="bas-todos"/)[0].matchAll(/<p[^>]*data-desde="(\d)">([\s\S]*?)<\/p>/g)].map(([, n, x]) => [n, sinMarcas(x).split(' ').slice(0, 3).join(' ')]).filter(([, x]) => x);
-  assert.deepEqual([p(TODOS, '15'), p(TODOS, '20')], [[['1', 'De cada S/'], ['4', 'En Lima, comer'], ['4', 'En Lima, comer']], [['1', 'De cada S/'], ['4', 'En Piura, comer'], ['1', 'Sus precios cambian']]]);
+  assert.deepEqual([p(TODOS, '15'), p(TODOS, '20')], [[['1', 'De cada S/'], ['4', 'En los mercados'], ['4', 'En Lima, comer']], [['1', 'De cada S/'], ['4', 'En los mercados'], ['1', 'Sus precios cambian']]]);
   assert.deepEqual([p([PIURA, { ...LIMA, yaCambio: undefined }], '15'), p(TODOS, '10')], [[['1', 'No se sabe'], ['1', 'En Lima, comer']], [['1', 'Su último precio']]]);
 });
 
@@ -135,7 +142,7 @@ test('el que calla dice por qué si es cosa de sus precios; lo demás no sale en
 });
 
 test('la página nombra los que no tienen renglón y no promete un alza', () => {
-  assert.ok(sinMarcas(ver()).includes(QUE_ES)); assert.match(QUE_ES, /al menos la mitad de los hogares/);
+  assert.ok(sinMarcas(ver()).includes(QUE_ES)); assert.match(QUE_ES, /al menos la mitad de los hogares de cada departamento, a los precios de sus mercados\.$/);
   assert.match(String(ver()).replace(/<[^>]*>/g, ''), /\. Lo básico:/, 'en una laptop las dos van en el mismo renglón: sin el espacio, se pegan');
   const t = sinMarcas(ver()); assert.match(t, /Sin dato: (.*, )?Áncash, .* y [^.]+\. Fuentes: MIDAGRI/); assert.doesNotMatch(t.match(/Sin dato: [^.]+\. /)[0], /Huánuco|Lima|Piura|Callao/);
   assert.doesNotMatch(t, /subirá|probab|pasará|alerta|crítico|undefined|NaN|null/i);
