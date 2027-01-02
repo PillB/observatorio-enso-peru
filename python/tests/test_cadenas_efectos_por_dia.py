@@ -130,7 +130,7 @@ def test_pasa_solo_si_falta_comida_supera_al_azar_y_cumple_las_cinco():
     assert not dia.juzga({**PASA, "dias1a3": 0.2}, SUPERA, {"todas": True})["pasa"]
 
 
-@pytest.mark.parametrize("cambia", [{"valor": {"antes": -0.11}}, {"valor": {"antes": 0.11}}, {"episodios": (-0.2, 0.01)}, {"arequipa": -0.09}, {"arequipa": 0.3}, {"otros": 0.01},
+@pytest.mark.parametrize("cambia", [{"valor": {"antes": -0.11}}, {"valor": {"antes": 0.11}}, {"episodios": (-0.2, 0.01)}, {"episodios": (-0.2, -0.09)}, {"arequipa": -0.09}, {"arequipa": 0.3}, {"otros": 0.01},
                                     {"demas": -0.09}, {"demas": 0.3}])
 def test_cada_condicion_basta_para_no_pasar(cambia):
     cumple = _cumple(**cambia)
@@ -234,6 +234,19 @@ def test_de_los_archivos_a_los_casos(carpeta):
 def test_los_otros_cierres_son_los_de_la_otra_causa_y_los_de_una_via_en_concesion(carpeta):
     fechas = [str(dia.PRIMER_CIERRE + timedelta(int(d))) for d in np.nonzero(dia._otros_cierres(carpeta, ("1201",), "protesta"))[0]]
     assert fechas == ["2023-09-04", "2023-10-02", "2023-10-09"]
+
+
+def test_aparte_los_cierres_en_otra_provincia(carpeta):
+    """La 1201 pierde la mitad con un cierre en su propia provincia; ninguno fue en otra."""
+    e = dia.envios(carpeta, semana_de(date(2022, 6, 6)), semana_de(FIN))
+    assert len(dia.mira(e.toneladas, dia.historia(carpeta, e.origenes, "protesta")[dia.en_dias(dia.verdaderas(e))]).dia) == 1
+    assert dia._en_otra_provincia(carpeta, e, "protesta", 0.0)["casos"] == 0
+    rutas = (carpeta / "rutas-a-lima.csv").read_text(encoding="utf-8")
+    (carpeta / "otra").mkdir()
+    for nombre in ("siea-origen.csv.gz", "provias-emergencias.csv.gz"):
+        (carpeta / "otra" / nombre).write_bytes((carpeta / nombre).read_bytes())
+    (carpeta / "otra" / "rutas-a-lima.csv").write_text(rutas + "0401,1,1201,PE-3S\n", encoding="utf-8")
+    assert dia._en_otra_provincia(carpeta / "otra", e, "protesta", 0.1) == {"casos": 1, "dias1a3": pytest.approx(-0.1)}
 
 
 def test_la_orden_entera(carpeta, monkeypatch):

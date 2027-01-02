@@ -39,6 +39,8 @@ Por semana, con las mismas protestas, hacía falta cerca de 33 %. **La provincia
 
 **Las fechas falsas.** Con seis campañas que llenar y ocho de donde sacar, sin que ninguna quede en su lugar, hay 9 403 repartos distintos. Ojo: salen de solo ocho campañas, así que se parecen entre sí.
 
+**Los 17 episodios no pesan igual:** equivalen a 6,8 en protestas y 6,1 en la naturaleza, porque el mayor pone 24 y 31 de cada 100.
+
 **El programa devuelve lo que se le pone.** Con fechas falsas y un golpe inventado de 60 % menos los días 1 y 2 y 30 % más los días 4 a 6, devuelve 37 a 39 % menos en los días 1 a 3, 0 en los de antes y 9 % más en los días 4 a 13.
 Si todo el país manda la mitad un día, la cifra se mueve cerca de 1 punto.
 
@@ -47,7 +49,7 @@ Si todo el país manda la mitad un día, la cifra se mueve cerca de 1 punto.
 Cada una de las dos preguntas **pasa** si, en los días 1 a 3, supera a 97,5 de cada 100 fechas falsas (son dos preguntas) **y** cumple las cinco:
 
 1. En los siete días de antes falta menos de la mitad. Si no, ya venía bajando.
-2. Sin ninguno de los episodios, uno por uno, conserva el signo.
+2. Sin cada uno de los episodios, uno por uno, conserva el signo y es más de la mitad. Un solo episodio que pesa mucho, como el bloqueo del sur, no basta.
 3. Sin Arequipa, conserva el signo y es más de la mitad.
 4. Sin los casos en que también hubo cerca un cierre de la otra causa o en una vía en concesión, conserva el signo. Cerca es de dos semanas antes a 13 días después.
 5. Sin dividir por las demás provincias, conserva el signo y es más de la mitad. Si se cierra una vía, Lima compra más de las otras, y dividir por ellas haría ver la falta más grande de lo que es.
@@ -84,6 +86,10 @@ Si pasa las dos veces, es un `efecto` de los cierres como los que hubo, en los d
 
 ## Qué cambió antes de abrir
 
+* **Lo pidió Métodos, con golpes inventados:** la condición 2 solo miraba el signo, y un único episodio fuerte la pasaba de 52 a 60 veces de 100. Ahora pasa de 2 a 17. Un golpe parejo de 10 % pasa todo de 81 a 83 veces
+  de 100.
+* **También lo pidió Métodos:** escribir al lado, sin que decida, la cifra de los cierres en **otra** provincia (292 de 357 casos en protestas, 165 de 207 en la naturaleza). Si el cierre es donde se siembra, quien protesta
+  puede ser el mismo agricultor, y la misma lluvia no deja cosechar. Si ahí no queda más de la mitad, se dirá «en los días de una protesta» y no «por el cierre».
 * **Lo pidió Validación:** la condición 5, las vías en concesión aparte, el número de repartos y su propia prueba.
 * **Lo encontraron las pruebas del programa:** la provincia que está por cerrarse contaba entre las abiertas, y eso achicaba la caída «de antes». Y tres alimentos de la lista no se llaman así en el archivo del mercado.
 

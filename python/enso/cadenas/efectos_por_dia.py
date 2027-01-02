@@ -101,11 +101,12 @@ def envios(datos: Path, primera: int, ultima: int) -> Envios:
     return Envios(primera, quienes, t)
 
 
-def historia(datos: Path, origenes: Sequence[str], causa: str, concesion: str = "no") -> np.ndarray:
+def historia(datos: Path, origenes: Sequence[str], causa: str, concesion: str = "no", en_otra: bool = False) -> np.ndarray:
     """(día desde ``PRIMER_CIERRE``, origen): ese día empezó un cierre total en su ruta usual, fuera de la provincia de Lima.
 
-    Las vías en concesión van aparte (``concesion="si"``): Provías solo las trae desde febrero de 2023, y juntas harían de dos clases de cierre una sola."""
-    suyos = [frozenset(q for q in pasos(datos)[o] if q[0] != LIMA) for o in origenes]
+    Las vías en concesión van aparte (``concesion="si"``): Provías solo las trae desde febrero de 2023, y juntas harían de dos clases de cierre una sola.
+    ``en_otra``: solo los que no fueron en la misma provincia que manda la comida."""
+    suyos = [frozenset(q for q in pasos(datos)[o] if q[0] != LIMA and not (en_otra and q[0] == o)) for o in origenes]
     sale = np.zeros(((semana_de(ULTIMO_CIERRE) - semana_de(PRIMER_CIERRE) + 1) * 7, len(suyos)), bool)
     with gzip.open(datos / "provias-emergencias.csv.gz", "rt", encoding="utf-8", newline="") as f:
         for x in csv.DictReader(f):
@@ -225,7 +226,7 @@ def _mas_de_la_mitad(parte: float, todo: float) -> bool:
 def condiciones(valor: Mapping[str, float], sin_episodio: Sequence[float], sin_arequipa: float, sin_otros_cierres: float, sin_los_demas: float) -> dict[str, bool]:
     """Las cinco de la regla, sobre los días 1 a 3, ya sin la media del azar."""
     v = valor["dias1a3"]
-    return {"antes menos de la mitad": abs(valor["antes"]) < abs(v) / 2, "sin un episodio, el mismo signo": all(x * v > 0 for x in sin_episodio),
+    return {"antes menos de la mitad": abs(valor["antes"]) < abs(v) / 2, "sin un episodio, más de la mitad": all(_mas_de_la_mitad(x, v) for x in sin_episodio),
             "sin Arequipa, más de la mitad": _mas_de_la_mitad(sin_arequipa, v), "sin otros cierres cerca, el mismo signo": sin_otros_cierres * v > 0,
             "sin dividir por los demás, más de la mitad": _mas_de_la_mitad(sin_los_demas, v)}
 
@@ -255,6 +256,13 @@ def _otros_cierres(datos: Path, origenes: Sequence[str], causa: str) -> np.ndarr
     return np.any([historia(datos, origenes, c, v) for c in CAUSAS for v in ("no", "si") if (c, v) != (causa, "no")], axis=0)
 
 
+def _en_otra_provincia(datos: Path, e: Envios, causa: str, media: float) -> dict[str, float]:
+    """Se escribe y no decide. Si el cierre es en la provincia que manda la comida, quien protesta puede ser quien la siembra, y la misma lluvia no deja cosechar."""
+    filas = en_dias(verdaderas(e))
+    c = mira(e.toneladas, historia(datos, e.origenes, causa)[filas], ~historia(datos, e.origenes, causa, en_otra=True)[filas])
+    return {"casos": len(c.dia), "dias1a3": cifras(c)["dias1a3"] - media}
+
+
 def _pruebas(e: Envios, suya: np.ndarray, otros: np.ndarray, c: Casos, media: Mapping[str, float]) -> dict[str, float]:
     """Los días 1 a 3, medidos de otras tres maneras y sin la media de su azar."""
     de_otro = np.array([e.origenes[o] != AREQUIPA for o in c.origen])
@@ -277,7 +285,7 @@ def mide(datos: Path, desde: date, hasta: date, causa: str) -> dict[str, object]
     cumple = condiciones(valor, sin_episodio, *pruebas.values())
     return {"causa": causa, "casos": len(c.dia), "fechas": len(np.unique(c.dia)), "episodios": len(sin_episodio), "valor": valor, "supera": supera_a,
             "rango": {n: rango(valor[n], z[n]) for n in TRAMOS}, "seVeria": {n: se_veria(z[n]) for n in TRAMOS}, "sinUnEpisodio": [min(sin_episodio), max(sin_episodio)],
-            **pruebas, "cumple": cumple, **juzga(valor, supera_a, cumple), "porDia": [float(x) for x in c.falta.sum(axis=0) / c.usual.sum(axis=0)]}
+            **pruebas, "enOtraProvincia": _en_otra_provincia(datos, e, causa, media["dias1a3"]), "cumple": cumple, **juzga(valor, supera_a, cumple), "porDia": [float(x) for x in c.falta.sum(axis=0) / c.usual.sum(axis=0)]}
 
 
 def cuenta(datos: Path, origenes: Sequence[str], desde: date, hasta: date) -> dict[str, dict[str, int]]:
