@@ -1,0 +1,107 @@
+# La señal de posible desabastecimiento de GLP vehicular por provincia, a prueba (docs/tablero/glp-senal.md).
+#
+# OSINERGMIN genera la lista de precios cerca del mediodía y pesa 1,2 GB. Se pide una sola vez al día, de noche, sin reintentar y
+# solo el final si el servidor lo deja. Se lee al vuelo: a la rama data-glp y al sitio solo llegan cuentas por provincia y día, y
+# ninguna corrida guarda, imprime ni sube la lista. Con ``config/senal-glp.json`` apagada no se pide nada.
+name: glp-senal
+
+on:
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Pedir la lista aunque OSINERGMIN haya dicho que no hace menos de siete días'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '25 2 * * *'
+  pull_request:
+    paths:
+      - 'config/senal-glp.json'
+      - 'python/enso/tablero/glp*.py'
+      - 'python/enso/tablero/datos/glp_*'
+      - 'python/tests/glp_muestra.py'
+      - 'python/tests/test_glp_*.py'
+      - 'docs/tablero/glp-senal.md'
+      - 'docs/tablero/contrato/**'
+      - '.github/workflows/glp-senal.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glp-senal-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements.txt -r python/requirements-dev.txt
+      - working-directory: python
+        run: python -m pytest -q -rs -n auto -m "not browser" tests/test_glp_*.py
+
+  leer:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    # Nunca dos a la vez: la segunda espera, y al llegar encuentra que hoy ya se pidió.
+    concurrency:
+      group: glp-senal
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements.txt -c python/requirements-dev.txt jsonschema
+      - name: Abrir la rama con la lectura anterior
+        id: abrir
+        timeout-minutes: 3
+        run: |
+          git config user.name "observatorio-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Que la rama no exista es lo normal la primera vez. No poder preguntar no es eso: sin saber cuándo se pidió la última
+          # vez se podría pedir dos veces el mismo día.
+          rc=0; scripts/ci/trae-rama.sh data-glp "$RUNNER_TEMP/glp" || rc=$?
+          case $rc in
+            0) git -C "$RUNNER_TEMP/glp" checkout -q -B data-glp ;;
+            2) git worktree add --orphan -b data-glp "$RUNNER_TEMP/glp" ;;
+            *) echo "::error::No se pudo bajar la rama data-glp: hoy no se pide la lista."; exit 1 ;;
+          esac
+      # Sale con 1 si no llegó la lista o si la señal queda escondida; el documento ya dice por qué, y el paso siguiente lo guarda.
+      - name: Leer la lista y contar por provincia
+        timeout-minutes: 35
+        working-directory: python
+        env:
+          FORZAR: ${{ inputs.forzar && '--forzar' || '' }}
+        run: python -m enso.tablero.glp leer --doc "$RUNNER_TEMP/glp/senal.json" ${FORZAR:+"$FORZAR"}
+      - name: Guardar solo las cuentas
+        if: ${{ !cancelled() && steps.abrir.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          if [ ! -e "$RUNNER_TEMP/glp/senal.json" ]; then echo "::notice::No hay documento que guardar."; exit 0; fi
+          if ! python docs/tablero/contrato/validar.py glp-senal "$RUNNER_TEMP/glp/senal.json"; then
+            echo "::error::El documento de hoy no cumple su contrato: no se guarda y queda el anterior."; exit 1
+          fi
+          cd "$RUNNER_TEMP/glp"
+          git add senal.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "data(glp): lectura del $(TZ=America/Lima date +%F)"
+          for i in 1 2 3; do
+            git push origin data-glp && exit 0
+            sleep $((i * 15))
+          done
+          echo "::error::No se pudo subir a data-glp tras tres intentos."
+          exit 1
