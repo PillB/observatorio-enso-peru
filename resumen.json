@@ -1,0 +1,557 @@
+{
+ "detenidas": {},
+ "esquema": "vigilancia-resumen/1",
+ "fin": "2027-01-16T03:24:20Z",
+ "fuentes": [
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "atraso_base_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": 0
+    },
+    {
+     "criterio": "atraso_base_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -24
+    },
+    {
+     "criterio": "fechas_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.9
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.98
+    }
+   ],
+   "id": "vias-departamentales",
+   "medidas": {
+    "atraso_p10": 0.0,
+    "atraso_p90": 0.0,
+    "cobertura": 1.0,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": 22.41,
+    "edad_p90": 22.41,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Caminos departamentales expuestos al aviso de quebradas",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "atraso_base_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": 0
+    },
+    {
+     "criterio": "atraso_base_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -24
+    },
+    {
+     "criterio": "fechas_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.9
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.98
+    }
+   ],
+   "id": "vias-vecinales",
+   "medidas": {
+    "atraso_p10": 0.0,
+    "atraso_p90": 0.0,
+    "cobertura": 1.0,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": 22.41,
+    "edad_p90": 22.41,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Caminos vecinales expuestos al aviso de quebradas",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "atraso_base_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": 0
+    },
+    {
+     "criterio": "atraso_base_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -24
+    },
+    {
+     "criterio": "fechas_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.9
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.98
+    }
+   ],
+   "id": "pueblos-expuestos",
+   "medidas": {
+    "atraso_p10": 0.0,
+    "atraso_p90": 0.0,
+    "cobertura": 1.0,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": 22.41,
+    "edad_p90": 22.41,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Lugar de cada centro poblado expuesto al aviso de quebradas",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "atraso_base_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": 0
+    },
+    {
+     "criterio": "atraso_base_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -24
+    },
+    {
+     "criterio": "fechas_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.9
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.98
+    }
+   ],
+   "id": "colegios-expuestos",
+   "medidas": {
+    "atraso_p10": 0.0,
+    "atraso_p90": 0.0,
+    "cobertura": 1.0,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": 22.41,
+    "edad_p90": 22.41,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Lugar de cada colegio expuesto al aviso de quebradas",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "edad_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 46.41,
+     "umbral": 48
+    },
+    {
+     "criterio": "edad_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 46.41,
+     "umbral": -1
+    },
+    {
+     "criterio": "fechas_min",
+     "cumple": false,
+     "duda": "",
+     "medido": 1,
+     "umbral": 10
+    },
+    {
+     "criterio": "vigentes_p10_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 13,
+     "umbral": 10
+    }
+   ],
+   "id": "rios-pronostico",
+   "medidas": {
+    "atraso_p10": 46.0,
+    "atraso_p90": 46.0,
+    "cobertura": 0.234,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": 46.41,
+    "edad_p90": 46.41,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": 13
+   },
+   "nombre": "Pronóstico de ríos",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contenidos_min",
+     "cumple": false,
+     "duda": "",
+     "medido": 1,
+     "umbral": 100
+    }
+   ],
+   "id": "rayos-30-minutos",
+   "medidas": {
+    "atraso_p10": null,
+    "atraso_p90": null,
+    "cobertura": 0.2,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": null,
+    "edad_p90": null,
+    "fechas": 0,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Pronóstico de rayos a 30 minutos",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contenidos_min",
+     "cumple": false,
+     "duda": "",
+     "medido": 1,
+     "umbral": 100
+    }
+   ],
+   "id": "rayos-60-minutos",
+   "medidas": {
+    "atraso_p10": null,
+    "atraso_p90": null,
+    "cobertura": 0.2,
+    "contenidos": 1,
+    "contesta": 1.0,
+    "edad_p10": null,
+    "edad_p90": null,
+    "fechas": 0,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Pronóstico de rayos a 60 minutos",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "edad_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.01,
+     "umbral": 0.1
+    },
+    {
+     "criterio": "edad_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.01,
+     "umbral": -1
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.98
+    }
+   ],
+   "id": "rayos-satelite",
+   "medidas": {
+    "atraso_p10": null,
+    "atraso_p90": null,
+    "cobertura": 1.0,
+    "contenidos": 0,
+    "contesta": 1.0,
+    "edad_p10": 0.01,
+    "edad_p90": 0.01,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Rayos observados por el satélite GOES-19",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "edad_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 8.12,
+     "umbral": 12
+    },
+    {
+     "criterio": "edad_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 8.12,
+     "umbral": -1
+    },
+    {
+     "criterio": "atraso_base_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": -0.75,
+     "umbral": 3
+    },
+    {
+     "criterio": "atraso_base_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": -0.75,
+     "umbral": -24
+    },
+    {
+     "criterio": "fechas_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.8
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.6667,
+     "umbral": 0.5
+    }
+   ],
+   "id": "fuego-noaa21",
+   "medidas": {
+    "atraso_p10": -0.75,
+    "atraso_p90": -0.75,
+    "cobertura": 0.6667,
+    "contenidos": 0,
+    "contesta": 1.0,
+    "edad_p10": 8.12,
+    "edad_p90": 8.12,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Focos de calor, satélite NOAA-21",
+   "veredicto": "faltan datos"
+  },
+  {
+   "criterios": [
+    {
+     "criterio": "contesta_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.95
+    },
+    {
+     "criterio": "contesta_frente_base_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -0.02
+    },
+    {
+     "criterio": "edad_p90_max_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": 0.5
+    },
+    {
+     "criterio": "edad_p10_piso_h",
+     "cumple": true,
+     "duda": "",
+     "medido": 0.0,
+     "umbral": -1
+    },
+    {
+     "criterio": "cobertura_min",
+     "cumple": true,
+     "duda": "",
+     "medido": 1.0,
+     "umbral": 0.99
+    }
+   ],
+   "id": "sismos-resumen",
+   "medidas": {
+    "atraso_p10": 0.0,
+    "atraso_p90": 0.0,
+    "cobertura": 1.0,
+    "contenidos": 0,
+    "contesta": 1.0,
+    "edad_p10": 0.0,
+    "edad_p90": 0.0,
+    "fechas": 1,
+    "pedidas": 1,
+    "vigentes_p10": null
+   },
+   "nombre": "Sismos, resumen semanal del USGS",
+   "veredicto": "faltan datos"
+  }
+ ],
+ "inicio": "2027-01-02T03:24:20Z",
+ "por_probar": {},
+ "ultima_ronda": "2027-01-02T03"
+}

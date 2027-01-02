@@ -1,0 +1,119 @@
+{
+ "campos": {
+  "arnombre": [
+   "str"
+  ],
+  "codccpp": [
+   "str"
+  ],
+  "descripcion": [
+   "str"
+  ],
+  "fecha": [
+   "str"
+  ],
+  "gid": [
+   "int"
+  ],
+  "latitud": [
+   "float"
+  ],
+  "longitud": [
+   "float"
+  ],
+  "n_inund": [
+   "NoneType"
+  ],
+  "n_mm": [
+   "NoneType"
+  ],
+  "nivel": [
+   "int"
+  ],
+  "nomb_dep": [
+   "str"
+  ],
+  "nomb_dist": [
+   "str"
+  ],
+  "nomb_pro": [
+   "str"
+  ],
+  "pob_total": [
+   "int"
+  ],
+  "recomendacion": [
+   "str"
+  ],
+  "tot_dep": [
+   "int"
+  ],
+  "tot_dep_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dep_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dep_niv4": [
+   "NoneType"
+  ],
+  "tot_dist": [
+   "int"
+  ],
+  "tot_dist_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dist_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dist_niv4": [
+   "NoneType"
+  ],
+  "tot_nac": [
+   "int"
+  ],
+  "tot_nac_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_nac_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_nac_niv4": [
+   "NoneType"
+  ],
+  "tot_prov": [
+   "int"
+  ],
+  "tot_prov_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_prov_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_prov_niv4": [
+   "NoneType"
+  ],
+  "ubigeo": [
+   "str"
+  ],
+  "viv_total": [
+   "int"
+  ]
+ },
+ "dibuja": [
+  "Point"
+ ],
+ "fechas": {
+  "fecha": [
+   "2027-01-01Z"
+  ]
+ }
+}

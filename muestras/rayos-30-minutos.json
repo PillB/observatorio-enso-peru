@@ -1,0 +1,17 @@
+{
+ "campos": {
+  "nivel": [
+   "int"
+  ],
+  "valor_max": [
+   "int"
+  ],
+  "valor_min": [
+   "int"
+  ]
+ },
+ "dibuja": [
+  "MultiPolygon"
+ ],
+ "fechas": {}
+}

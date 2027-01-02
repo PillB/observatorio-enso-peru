@@ -1,0 +1,102 @@
+{
+ "campos": {
+  "descripcion": [
+   "str"
+  ],
+  "fecha": [
+   "str"
+  ],
+  "gid": [
+   "int"
+  ],
+  "longitud": [
+   "float"
+  ],
+  "nivel": [
+   "int"
+  ],
+  "nombdep": [
+   "str"
+  ],
+  "nombdist": [
+   "str"
+  ],
+  "nombprov": [
+   "str"
+  ],
+  "recomendacion": [
+   "str"
+  ],
+  "respons": [
+   "str"
+  ],
+  "tot_dep": [
+   "float"
+  ],
+  "tot_dep_niv2": [
+   "float",
+   "int"
+  ],
+  "tot_dep_niv3": [
+   "float",
+   "int"
+  ],
+  "tot_dep_niv4": [
+   "float",
+   "int"
+  ],
+  "tot_dist": [
+   "float"
+  ],
+  "tot_dist_niv2": [
+   "float",
+   "int"
+  ],
+  "tot_dist_niv3": [
+   "float",
+   "int"
+  ],
+  "tot_dist_niv4": [
+   "float",
+   "int"
+  ],
+  "tot_nac": [
+   "float"
+  ],
+  "tot_nac_niv2": [
+   "float",
+   "int"
+  ],
+  "tot_nac_niv3": [
+   "float",
+   "int"
+  ],
+  "tot_nac_niv4": [
+   "float",
+   "int"
+  ],
+  "tot_prov": [
+   "float"
+  ],
+  "tot_prov_niv2": [
+   "float",
+   "int"
+  ],
+  "tot_prov_niv3": [
+   "float",
+   "int"
+  ],
+  "tot_prov_niv4": [
+   "float",
+   "int"
+  ]
+ },
+ "dibuja": [
+  "MultiLineString"
+ ],
+ "fechas": {
+  "fecha": [
+   "2027-01-01Z"
+  ]
+ }
+}

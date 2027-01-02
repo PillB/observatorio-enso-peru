@@ -1,0 +1,134 @@
+{
+ "campos": {
+  "cenedu": [
+   "str"
+  ],
+  "codlocal": [
+   "str"
+  ],
+  "codmod": [
+   "str"
+  ],
+  "cont": [
+   "int"
+  ],
+  "descripcion": [
+   "str"
+  ],
+  "dircen": [
+   "str"
+  ],
+  "fecha": [
+   "str"
+  ],
+  "gid": [
+   "int"
+  ],
+  "id_nivel": [
+   "NoneType",
+   "str"
+  ],
+  "iddistrito": [
+   "str"
+  ],
+  "latitud": [
+   "float"
+  ],
+  "longitud": [
+   "float"
+  ],
+  "n_inund": [
+   "str"
+  ],
+  "n_mm": [
+   "str"
+  ],
+  "nivel": [
+   "int"
+  ],
+  "nombdep": [
+   "str"
+  ],
+  "nombdist": [
+   "str"
+  ],
+  "nombprov": [
+   "str"
+  ],
+  "recomendacion": [
+   "str"
+  ],
+  "talumno": [
+   "NoneType",
+   "str"
+  ],
+  "tdocente": [
+   "NoneType",
+   "str"
+  ],
+  "tot_dep": [
+   "int"
+  ],
+  "tot_dep_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dep_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dep_niv4": [
+   "NoneType"
+  ],
+  "tot_dist": [
+   "int"
+  ],
+  "tot_dist_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dist_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_dist_niv4": [
+   "NoneType"
+  ],
+  "tot_nac": [
+   "int"
+  ],
+  "tot_nac_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_nac_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_nac_niv4": [
+   "NoneType"
+  ],
+  "tot_prov": [
+   "int"
+  ],
+  "tot_prov_niv2": [
+   "NoneType",
+   "int"
+  ],
+  "tot_prov_niv3": [
+   "NoneType",
+   "int"
+  ],
+  "tot_prov_niv4": [
+   "NoneType"
+  ]
+ },
+ "dibuja": [
+  "Point"
+ ],
+ "fechas": {
+  "fecha": [
+   "2027-01-01Z"
+  ]
+ }
+}

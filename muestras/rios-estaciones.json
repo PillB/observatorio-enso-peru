@@ -1,0 +1,61 @@
+{
+ "campos": {
+  "cod_cuenca": [
+   "str"
+  ],
+  "cod_zonal": [
+   "str"
+  ],
+  "estado": [
+   "int"
+  ],
+  "fecha_hora": [
+   "str"
+  ],
+  "latitud": [
+   "float"
+  ],
+  "longitud": [
+   "float"
+  ],
+  "nivel": [
+   "int"
+  ],
+  "nom_cuenca": [
+   "str"
+  ],
+  "nom_departamento": [
+   "str"
+  ],
+  "nom_distrito": [
+   "str"
+  ],
+  "nom_estacion": [
+   "str"
+  ],
+  "nom_provincia": [
+   "str"
+  ],
+  "nom_und_hidro": [
+   "str"
+  ],
+  "nom_zonal": [
+   "str"
+  ],
+  "variable": [
+   "str"
+  ]
+ },
+ "dibuja": [
+  "Point"
+ ],
+ "fechas": {
+  "fecha_hora": [
+   "2027-01-01T15:00:00Z",
+   "2027-01-01T19:00:00Z",
+   "2027-01-01T23:00:00Z",
+   "2027-01-02T02:00:00Z",
+   "2027-01-02T03:00:00Z"
+  ]
+ }
+}
