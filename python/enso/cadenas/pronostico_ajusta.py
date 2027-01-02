@@ -59,3 +59,11 @@ def _como_viene(vista: Vista, p: Pregunta):
 
 
 MODELOS: dict[str, Modelo] = {"chronos-largo": partial(_pronostica, _como_viene), "chronos-ajustado": partial(_pronostica, _ajustado)}
+
+
+def juntos(vista: Vista, p: Pregunta) -> np.ndarray:
+    """El mismo, sin ajustar, pronosticando a la vez los precios y las toneladas de los mismos alimentos. Se devuelve solo lo que se preguntó."""
+    pasos, cuantos = max(p.horizontes), len(p.objetivos)
+    y = series(vista, p, "PI", (), sigue=True)
+    q = previos._de_chronos(CUAL, y, y.shape[1], previos._calendario(vista, p, pasos), pasos, p.niveles)
+    return np.exp(q[:cuantos][:, [h - 1 for h in p.horizontes]].astype(float))
