@@ -88,22 +88,29 @@ def independientes(cambios: np.ndarray) -> float:
     return float(len(r) ** 2 / (r ** 2).sum())
 
 
+def _suma_filas(lector: Iterable[list[str]], grupos: tuple[str, ...]) -> tuple[dict, dict, str]:
+    """(serie, lugar, semana) → cuánto suma y cuántos datos tiene; y el último día. Solo alimentos, no sus variedades."""
+    total, cuantos, ultimo = {}, {}, ""
+    de = lru_cache(maxsize=None)(lambda dia: semana_de(date.fromisoformat(dia)))  # millones de filas, tres mil días
+    for serie, lugar, dia, valor, _ in lector:
+        if serie.startswith(grupos) and serie.count(".") == 1:
+            clave = serie, lugar, de(dia)
+            total[clave] = total.get(clave, 0.0) + float(valor)
+            cuantos[clave] = cuantos.get(clave, 0) + 1
+            ultimo = max(ultimo, dia)
+    return total, cuantos, ultimo
+
+
 def por_semana(ruta: Path, grupos: Iterable[str], suma: bool) -> tuple[np.ndarray, int, date]:
-    """(serie, semana) con la media o la suma de la semana, el número de la primera y el último día con dato. Solo alimentos, no sus variedades."""
+    """(serie, semana) con la media o la suma de la semana, el número de la primera y el último día con dato."""
     import gzip
 
-    grupos, total, cuantos, ultimo = tuple(f"{g}." for g in grupos), {}, {}, ""
-    de = lru_cache(maxsize=None)(lambda dia: semana_de(date.fromisoformat(dia)))  # millones de filas, tres mil días
+    grupos = tuple(f"{g}." for g in grupos)
     with gzip.open(ruta, "rt", encoding="utf-8", newline="") as f:
         lector = csv.reader(f)
         if next(lector) != COLUMNAS:
             raise DatosNoSirven(f"{ruta.name}: se esperaban las columnas {COLUMNAS}")
-        for serie, lugar, dia, valor, _ in lector:
-            if serie.startswith(grupos) and serie.count(".") == 1:
-                clave = serie, lugar, de(dia)
-                total[clave] = total.get(clave, 0.0) + float(valor)
-                cuantos[clave] = cuantos.get(clave, 0) + 1
-                ultimo = max(ultimo, dia)
+        total, cuantos, ultimo = _suma_filas(lector, grupos)
     if not total:
         raise DatosNoSirven(f"{ruta.name} no trae ninguna serie de {grupos}")
     nombres = {s: k for k, s in enumerate(sorted({c[:2] for c in total}))}

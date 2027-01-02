@@ -101,7 +101,11 @@ def test_los_grupos_de_alimentos_van_uno_dentro_del_otro():
     cinco, quince, mas = (curva.elegidos(nombres, 5, n) for n in (5, 15, 45))
     assert [x.sum() for x in (cinco, quince, mas)] == [5, 15, 45] and cinco[:5].all()
     assert (cinco <= quince).all() and (quince <= mas).all()
-    otro_orden = nombres[:5] + nombres[:4:-1]
+
+
+def test_que_alimentos_entran_no_depende_del_orden_en_que_vienen():
+    nombres = [f"a{n}" for n in range(60)]
+    quince, otro_orden = curva.elegidos(nombres, 5, 15), nombres[:5] + nombres[:4:-1]
     assert {n for n, v in zip(otro_orden, curva.elegidos(otro_orden, 5, 15)) if v} == {n for n, v in zip(nombres, quince) if v}
 
 
