@@ -368,4 +368,29 @@ La regla buscaba una causa limpia, y las dos más grandes no lo son. **No es una
 
 **El paro de 2022 no se puede separar.** Del 28 de marzo al 10 de abril, contra las cuatro semanas de antes, la comida fresca subió 16 % en las ciudades con corte y 18 % en las cinco sin corte; en los otros años, entre 0 y 8 %. Subió en todo el país a la vez. El diésel venía subiendo hasta marzo y la urea siguió hasta mayo: tampoco se sabe cuánto es del paro.
 
+### Cuando el precio oficial no se mueve
+
+**Mirado el 1 de enero de 2027, después de conocer los resultados,** porque el hilo de Hogares encontró que, cuando el SIEA dice que un alimento subió 1 % en una sola ciudad, las familias de ahí pagan solo de 0,04 a 0,29 % más. Es cierto (aquí, de 0,10 a 0,13 con doce
+alimentos, Enaho de 2022 a 2024). Pero en su cuenta el SIEA es la causa, y el ruido de una causa achica la respuesta. Aquí es el resultado: su ruido ensancha el rango, y ese rango ya salía de precios verdaderos. **Lo que faltaba contar es otra cosa:**
+
+* **El SIEA sigue solo una parte.** Cuando lo que pagan las familias de una ciudad sube 1 %, el SIEA sube ahí **0,67 %** (0,41 a 0,93). Se mide con dos mitades de los hogares, de grupos de manzanas distintos, una como instrumento de la otra.
+* **Siete ciudades repiten el precio de la semana anterior** entre 62 y 82 de cada 100 semanas: Huaraz, Chota, Jaén, **Cusco**, Juliaca, Moyobamba y Tumbes. Las otras diecinueve, entre 5 y 50. Ahí «no cambió» puede ser «nadie lo volvió a preguntar». Se detecta con
+  `python -m enso.cadenas.precio_quieto DATOS`, solo en los frescos: la leche o los fideos repiten su precio en casi todo el país.
+
+| Lo que se dijo | Con las 26 ciudades | Sin las siete | Desde cuánto se vería, en lo que pagan las familias | Qué queda |
+|---|---|---|---|---|
+| Corte corto | 0,3 % (−0,6 a 1,3) | **0,9 % (−0,4 a 2,1)**, 55 comienzos en 18 episodios | 2,7 %; en el peor caso, 4,3 | «No se ve» sigue siendo justo. No descarta una subida de hasta 3 % |
+| Corte corto sin otra ruta | 1,5 puntos (−0,0 a 3,0) | 1,5 (−0,4 a 3,5) | 4,3 % | **No se sabe** |
+| Bloqueo del sur: Puerto Maldonado, Puno y Abancay | 35, 32 y 31 % | Igual | Las familias pagaron 16 (0 a 53), 3 (−12 a 49) y 18 % más (12 a 25) | Vale **como precio oficial** |
+| Bloqueo del sur: Cusco | 1 % | No sirve | Las familias pagaron **27 % más** (13 a 42) | **Lo dicho de Cusco estaba mal** |
+
+Con la lista de ciudades hecha año por año, el corte corto da 0,8 % (−0,3 a 1,9).
+
+**Cusco.** En enero de 2023 el SIEA trajo cinco días de precios, y hasta el 20 repitió los de diciembre (tomate, S/ 4,65). El 25 saltó a S/ 8,35. Las familias encuestadas, 26 en octubre y 30 en enero, pagaron más por los once alimentos que se pueden comparar, y en los cinco grupos de manzanas de
+enero. Sin el tomate, 20 %. En otros 675 meses y ciudades sin el bloqueo, solo 1 de cada 100 pasa de 21 %. En contra: se miraron diez ciudades y esta fue la que resaltó, y son pocos hogares. **La frase de la pantalla cambia cuando Validación firme las palabras nuevas.**
+
+En las otras seis, lo que pagaron las familias se parece al SIEA: Pucallpa 11 y 8 %, Moquegua 7 y 5, Arequipa 5 y 2, Ica 2 y −3, Tacna −3 y −3. En Andahuaylas no hubo encuestas ese enero.
+
+Programas y detalle: `revision/ciudades/`, en la carpeta del proyecto. La Enaho de 2025 sigue cerrada.
+
 Programa: `python -m enso.cadenas.efectos_ciudad DATOS SALIDA.json`. La regla del corte corto se publicó en el código (`6721f2cce`, 06:06 de Lima) antes de abrir el resultado. El caso del sur se miró después, porque Validación lo encontró: por eso es una `cuenta`.
