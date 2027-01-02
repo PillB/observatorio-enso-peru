@@ -46,6 +46,20 @@ Dos familias, con varas distintas. Las cifras son de [pronostico.md](https://git
 | Lluvia y papa sembrada | Van juntos en la cifra oficial. No sirve para pronosticar una campaña |
 | El Niño y la economía del país | No se ve con los datos de cada mes, y casi no se vería |
 
+## Un modelo que no alcanzó: cómo se sigue
+
+La persona a cargo lo pidió para todos los modelos y de todas las clases: no darse por vencido. Se sigue así, para que insistir no acabe en una cifra que salió por suerte:
+
+1. **Cada rol tiene su lista de lo que no alcanza**, en su archivo de `agentes/`: qué falta (en puntos de error, en ancho o en lo que no se puede ver), por qué se cree, qué se prueba ahora y qué se probará después.
+2. **Cada intento dice antes qué cambia y qué espera ganar.** Se eligen con 2022 y 2023, o con alimentos y lugares que no se usaron. Todos se anotan, también los que pierden.
+3. **Una semana de examen ya abierta no vuelve a servir de prueba.** Validación fija la prueba nueva de cada uno: semanas selladas desde el 4 de enero de 2027, otros alimentos, otros lugares u otros años. Dice también cuántas semanas hacen falta para ver una mejora de ese tamaño.
+4. **«No se ve» se queda como está** mientras no haya datos nuevos o un método que vea más. Repetir la misma prueba hasta que salga no es insistir: es elegir el azar. Lo que sí se hace es buscar más episodios, más lugares o una medida más precisa, y decir qué tamaño se vería.
+5. **Mientras tanto publica el que ya ganó su lugar**, o la regla simple con su margen.
+
+**Todos los alimentos.** El mayorista de Lima trae unos 60. Se agregan por grupos: primero, los que más pesan en lo que se come; cada uno necesita su historia, su regla simple, su rango que acierte y su firma. El que no gana lleva la regla simple, y el que se repite o no tiene historia, calla. El plan y su orden son de Modelos (`agentes/modelos.md`).
+
+**La canasta básica.** Lo básico por departamento sale desde el lunes 4 en los departamentos que pasaron. Falta cubrir los que callan y decir cuánto pone cada alimento.
+
 ## Lo que se está probando
 
 Unir los modelos en un sistema: [PRUEBAS.md](PRUEBAS.md). Lo que se busca es que la pantalla pueda decir cómo se mueven juntos lo que llega, el mayorista y el puesto, sin decir que uno trae al otro.

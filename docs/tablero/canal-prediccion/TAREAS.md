@@ -16,3 +16,5 @@ Actualizado: 2 de enero de 2027, 01:15 de Lima. Las de cada agente, con sus subt
 | DIR-10 | Crédito del campo en años de El Niño | Buscar la serie por departamento · mirar 2017 y 2023 | libre | Una frase con su fuente, o por qué no se puede | Datos |
 | DIR-11 | Informe de cierre, jueves 7 | Juntar libros de los agentes · lo que sirvió, lo que no, lo que se paga · qué sigue | espera a DIR-05 | La persona a cargo lo recibió | – |
 | DIR-12 | Mantener este relevo al día | Subir los archivos de los agentes en cada vuelta | en curso | Ninguno tiene más de un día de atraso con su estado | esta rama |
+| DIR-13 | Que nadie deje un modelo que no alcanzó | Lista de cada rol · Validación fija la prueba nueva de cada uno | en curso | Cada rol con modelos tiene su lista en `agentes/`, con su prueba fijada por Validación | [ESPEC-MODELOS.md](ESPEC-MODELOS.md) |
+| DIR-14 | Todos los alimentos y la canasta básica | Orden por lo que pesan en lo que se come · regla simple y rango de cada uno · firma · cómo se ven 60 en una pantalla de 30 segundos | en curso, Modelos y Diseño | Cada alimento del mayorista sale con su pronóstico o dice por qué calla | Modelos |

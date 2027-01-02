@@ -43,6 +43,11 @@ Las preguntas de «¿y si…?» solo se ofrecen cuando el vínculo está probado
 * Corre sola una semana, con su sello del lunes, sin que nadie la toque.
 * Hay un informe con lo que se probó, lo que no sirvió y lo que se paga con cada decisión.
 
+## Qué pide que siga creciendo
+
+* **Un modelo que no alcanzó no se abandona.** Se investiga por qué, se ajusta, se busca otra forma y se prueba de nuevo, en todos los modelos y de todas las clases: pronósticos, efectos, cosechas, economía y hogares.
+* **Todos los alimentos, no solo cinco**, y también la canasta básica.
+
 ## Qué se decidió y no se vuelve a abrir sin la persona a cargo
 
 * Se pesa por las toneladas que llegan.
