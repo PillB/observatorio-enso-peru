@@ -1,11 +1,12 @@
 """El segundo modelo de los hogares, contra tablas hechas a mano o con la respuesta puesta adentro."""
-import numpy as np
-import pandas as pd
 import pytest
 
-from enso.cadenas import hogares as h
-from enso.cadenas import hogares_regiones as r
-from tools import cadenas_hogares as lector
+np = pytest.importorskip("numpy")
+pd = pytest.importorskip("pandas")
+
+from enso.cadenas import hogares as h  # noqa: E402
+from enso.cadenas import hogares_regiones as r  # noqa: E402
+from tools import cadenas_hogares as lector  # noqa: E402
 
 REGIONES = sorted(set(r.REGION.values()))
 B = {"cebolla": -0.5, "papa": -0.3, "tomate": 0.0}

@@ -1,12 +1,13 @@
 """Quién gana y quién pierde en el campo, contra cuentas a mano."""
 import zipfile
 
-import numpy as np
-import pandas as pd
 import pytest
 
-from enso.cadenas import hogares_campo as c
-from tools import cadenas_hogares as lector
+np = pytest.importorskip("numpy")
+pd = pytest.importorskip("pandas")
+
+from enso.cadenas import hogares_campo as c  # noqa: E402
+from tools import cadenas_hogares as lector  # noqa: E402
 
 
 def _hogares():

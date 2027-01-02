@@ -1,12 +1,13 @@
 """Cuánto menos compran las familias. Todos los datos de aquí son sintéticos."""
 import zipfile
 
-import numpy as np
-import pandas as pd
 import pytest
 
-from enso.cadenas import hogares as h
-from tools import cadenas_hogares as lector
+np = pytest.importorskip("numpy")
+pd = pytest.importorskip("pandas")
+
+from enso.cadenas import hogares as h  # noqa: E402
+from tools import cadenas_hogares as lector  # noqa: E402
 
 
 DEPS = [f"{d:02d}" for d in range(1, 13)]
