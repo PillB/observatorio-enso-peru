@@ -7,8 +7,33 @@ Diseño del 2 de enero de 2027, escrito antes de estimar. **El primer modelo se 
 Los ocho alimentos dieron cero: con el precio de cada ciudad y mes, los kilos no cambian (cebolla, de −0,04 a 0,05; papa, de −0,20 a 0,29). **Eso no dice que las familias no reaccionen.** Ese precio no es el que pagan:
 cuando el SIEA dice que en una ciudad un alimento se aparta 1 % del resto del país, ahí las familias pagan entre 0,04 y 0,29 % más por kilo. Con el precio de todo el país, entre 0,5 y 1,0.
 
-La comprobación debió ser una condición antes de estimar. El segundo modelo la lleva: compara un alimento con los otros, por región y mes, y solo entra el alimento cuyo precio de mercado sea el que se paga.
-Falta que Métodos lo lea. La Enaho 2025 sigue cerrada.
+La comprobación debió ser una condición antes de estimar.
+
+## ¿Falla el precio del SIEA o lo que dicen pagar las familias?
+
+Los dos, de manera distinta. Se compararon con un tercero, el índice de alimentos del INEI de cada departamento, que se saca de la propia Enaho (lo pagado entre lo deflactado):
+
+| La canasta de ocho alimentos, por departamento y mes | SIEA | Lo pagado |
+|---|---|---|
+| Cuánto va con el INEI (1 es igual) | 0,34 (0,21 a 0,48) | 0,31 (0,21 a 0,42) |
+| Cuánto se mueve el INEI por cada 1 % | 0,07 | 0,10 |
+
+Los ocho pesan 20 de cada 100 soles de comida: si el movimiento fuera todo cierto, el INEI se movería cerca de 0,20.
+- **El SIEA** ve movimientos reales de los mercados, pero cerca de tres veces más grandes que los del índice de la ciudad.
+- **Las familias** aciertan en promedio, con mucho ruido: en una ciudad y un mes, solo 27 de cada 100 partes de lo que se mueve son ciertas.
+- **Más cotizaciones no lo arreglan:** las ciudades con más días y más cotizaciones siguen algo mejor a lo pagado, pero lejos de 1.
+
+`Gap:` el índice del INEI tiene otros alimentos, que pueden moverse al revés. Entonces el SIEA exageraría menos de lo que parece.
+
+**Cómo decirlo:** el precio por departamento es «en los mercados de la ciudad», no «lo que pagan las familias». El movimiento de todo el país sí sirve para las dos cosas.
+
+## El segundo modelo
+
+Compara un alimento con los otros siete, por región y mes. Solo entra el alimento cuyo precio de mercado mueve con claridad lo que se paga (F de 10 o más).
+Un solo número principal, el promedio de esos alimentos, con p ≤ 0,025 porque es el segundo intento. No habrá un tercero con estos años. La Enaho 2025 sigue cerrada.
+
+Cuánto sube lo pagado por cada 1 % del mercado, visto antes de mirar un solo kilo: huevos, limón y papa 0,72; cebolla 0,65; tomate 0,53; fideos 0,52; pollo 0,46; plátano 0,32. Entran los ocho.
+**Casos:** las rachas de meses en que un alimento se aparta de los otros son de 3 a 9 por alimento. Con tan pocas, casi ninguno tendrá una cifra propia.
 
 Lo que sigue es el diseño del primer modelo, tal como estaba.
 
@@ -72,7 +97,11 @@ Es una cuenta, no un efecto. Enaho 2024, comida en casa y fuera, sin la de masco
 | Cuarto | 1 222 | 4,8 |
 | El más rico | 1 360 | 3,9 |
 
-**El total del país no se publica:** son S/ 11 mil millones con la encuesta y 27 con las cuentas nacionales. La encuesta ve cerca de la mitad del gasto. La parte que se va en comida de la casa sí coincide: 24,9 y 23,9 de cada 100 soles.
+**El total del país no se publica:** son S/ 11 mil millones con la encuesta y 27 con las cuentas nacionales. La parte que se va en comida de la casa sí coincide: 24,9 y 23,9 de cada 100 soles.
+
+**Por qué difieren tanto.** Casi todo viene de la base: el gasto total de las familias es 2,06 veces mayor en las cuentas nacionales (668 contra 324 mil millones). Con eso, la comida en casa sale 2,0 veces mayor.
+Lo demás es la comida fuera, 3,6 veces mayor, porque pesa 16,1 de cada 100 en el índice de precios y 9,1 en la encuesta.
+**Por qué la base es el doble, no lo sabemos.** No cuentan lo mismo, y una encuesta siempre pierde gasto; no encontramos una fuente que separe cuánto es de cada cosa en el Perú. La [nota del INEI](https://www.inei.gob.pe/media/cifras_de_pobreza/nota04.pdf) (sección 1.3) habla de las definiciones, sin una cifra.
 
 ## Qué lo haría falso
 
@@ -95,7 +124,9 @@ Es una cuenta, no un efecto. Enaho 2024, comida en casa y fuera, sin la de masco
 cd python
 python -m tools.cadenas_hogares numero   --crudo /tmp/enaho --ano 2024
 python -m tools.cadenas_hogares potencia --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz
-python -m pytest -q tests/test_cadenas_hogares.py
+python -m tools.cadenas_hogares pasos    --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz   # segundo modelo, sin kilos
+python -m tools.cadenas_hogares regiones --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz   # segundo modelo
+python -m pytest -q tests/test_cadenas_hogares.py tests/test_cadenas_hogares_regiones.py
 ```
 
-Código: `enso/cadenas/hogares.py` (las cuentas) y `tools/cadenas_hogares.py` (la lectura).
+Código: `enso/cadenas/hogares.py` (las cuentas), `enso/cadenas/hogares_regiones.py` (el segundo modelo) y `tools/cadenas_hogares.py` (la lectura).

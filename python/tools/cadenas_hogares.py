@@ -2,8 +2,10 @@
 
     cd python && python -m tools.cadenas_hogares numero   --crudo /tmp/enaho --ano 2024
     cd python && python -m tools.cadenas_hogares potencia --crudo /tmp/enaho --precios CIUDAD.csv.gz
+    cd python && python -m tools.cadenas_hogares pasos    --crudo /tmp/enaho --precios CIUDAD.csv.gz   (segundo modelo, sin kilos)
+    cd python && python -m tools.cadenas_hogares regiones --crudo /tmp/enaho --precios CIUDAD.csv.gz   (segundo modelo)
 
-`--crudo` guarda los ZIP de los módulos 07 (alimentos) y 34 (sumaria), y los baja si faltan. Estimar no está aquí hasta que Métodos lea el diseño.
+`--crudo` guarda los ZIP de los módulos 07 (alimentos) y 34 (sumaria), y los baja si faltan.
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from enso.cadenas import hogares as h
+from enso.cadenas import hogares_regiones as r
 
 URL = "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/{codigo}-Modulo{modulo}.zip"
 CODIGO = {2019: 687, 2022: 784, 2023: 906, 2024: 966, 2025: 1031}
@@ -68,7 +71,9 @@ def lee(crudo: Path, ano: int, validacion: bool = False) -> pd.DataFrame:
     # El módulo trae cada alimento dos veces: la fila del grupo (código …00) y las de sus variedades.
     a = _tabla(_zip(crudo, ano, "07"), ".dta", [*CLAVE, "P601A", "I601B2", "I601C"],
                lambda t: t[t["P601A"].isin([*todos.values(), h.MASCOTAS])])
-    kilos = a.pivot_table(index=CLAVE, columns="P601A", values="I601B2", aggfunc="sum").rename(columns={v: k for k, v in todos.items()})
+    nombre = {v: k for k, v in todos.items()}
+    kilos = a.pivot_table(index=CLAVE, columns="P601A", values="I601B2", aggfunc="sum").rename(columns=nombre)
+    soles = a.pivot_table(index=CLAVE, columns="P601A", values="I601C", aggfunc="sum").rename(columns=nombre)
     callan = [x for x in todos if x not in kilos]
     if callan:
         raise ValueError(f"Enaho {ano}: nadie compró {callan}; el INEI cambió los códigos de alimentos")
@@ -77,7 +82,7 @@ def lee(crudo: Path, ano: int, validacion: bool = False) -> pd.DataFrame:
     fila = pd.DataFrame({"dep": s["UBIGEO"].str[:2], "mes": f"{ano}-" + s["MES"].astype(str).str.zfill(2), "factor": s["FACTOR07"],
                          "personas": s["MIEPERHO"], "gasto": s["GASHOG2D"], "pagado": s["GASHOG1D"], "comida": pagada, "ano": ano,
                          "urbano": (s["ESTRATO"] <= 5) | (s["DOMINIO"] == 8)})
-    return fila.join(kilos[list(todos)]).reset_index()
+    return fila.join(kilos[list(todos)]).join(soles[list(todos)].add_prefix("soles_")).reset_index()
 
 
 def precios(csv: Path, alimento: str) -> pd.DataFrame:
@@ -109,16 +114,38 @@ def _potencia(a: argparse.Namespace) -> str:
     return h.alcance(h.por_azar(t, p[["alimento", "dep", "mes", "x"]], repartos, "dep")).round(2).sort_values().to_string()
 
 
+def _regiones(a: argparse.Namespace) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """La tabla del segundo modelo y el precio de cada región, también en los años que solo sirven para el azar."""
+    f, p = _todo(a)
+    gente = (f["factor"] * f["personas"]).groupby(f["dep"]).sum()
+    x = r.precio_region(p[p["alimento"].isin(h.ALIMENTOS)], gente)
+    return r.tabla(f, x), x
+
+
+def _pasos(a: argparse.Namespace) -> str:
+    """Cuánto sigue lo pagado al mercado y cuántos casos hay. No toca los kilos."""
+    t, _ = _regiones(a)
+    return f"{r.pasos(t).round(3).to_string()}\n\n{r.casos(t).round(2).to_string()}"
+
+
+def _modelo_regiones(a: argparse.Namespace) -> str:
+    t, x = _regiones(a)
+    return "\n\n".join(f"{k}\n{v.round(3).to_string()}" for k, v in r.informe(t, x).items())
+
+
+CUENTAS = {"numero": _numero, "potencia": _potencia, "pasos": _pasos, "regiones": _modelo_regiones}
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("que", choices=["numero", "potencia"])
+    p.add_argument("que", choices=list(CUENTAS))
     p.add_argument("--crudo", type=Path, required=True)
     p.add_argument("--precios", type=Path)
     p.add_argument("--ano", type=int, default=2024)
     a = p.parse_args(argv)
-    if a.que == "potencia" and a.precios is None:
-        p.error("potencia necesita --precios")
-    print({"numero": _numero, "potencia": _potencia}[a.que](a))
+    if a.que != "numero" and a.precios is None:
+        p.error(f"{a.que} necesita --precios")
+    print(CUENTAS[a.que](a))
     return 0
 
 
