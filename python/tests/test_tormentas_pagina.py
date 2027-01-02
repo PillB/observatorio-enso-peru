@@ -443,6 +443,28 @@ def test_al_abrir_se_anuncia_que_la_imagen_es_vieja_y_tambien_el_lugar_en_riesgo
 
 
 @pytest.mark.browser
+def test_lo_anunciado_sigue_ahi_cuando_la_sesion_contesta_despues(abre):
+    """Quien no entró recibe la respuesta de la sesión cuando la página ya habló: el ingreso no puede borrar lo que dijo."""
+    page, _ = abre(_corrido(DOC, timedelta(minutes=-40)))
+    page.add_init_script("""const pide = window.fetch;
+      const suelta = new Promise((listo) => { window.sueltaLaSesion = listo; });
+      window.contesto = new Promise((listo) => {
+        window.fetch = async (...a) => {
+          if (!String(a[0].url || a[0]).includes('/api/tablero/me')) return pide(...a);
+          await suelta;
+          return pide(...a).finally(listo);
+        };
+      });""")
+    page.reload()
+    voz = page.locator("#anuncio")
+    pw.expect(voz).to_contain_text("más vieja de lo normal")
+    dicho = voz.inner_text()
+    page.evaluate("() => { window.sueltaLaSesion(); return window.contesto.then(() => null); }")
+    page.clock.run_for(1000)  # la página dibuja con la respuesta
+    assert voz.inner_text() == dicho
+
+
+@pytest.mark.browser
 def test_al_irse_y_volver_el_titulo_de_la_pestania_no_se_ensucia(abre):
     page, _ = abre()
     limpio = page.title()
