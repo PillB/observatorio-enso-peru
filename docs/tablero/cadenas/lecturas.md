@@ -401,6 +401,7 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
   (una es toda la pesca contra 2026, y la otra, la anchoveta contra lo usual). Tampoco va al lado de cuándo mejoraría la pesca, que lo dicen otros: una cosa no desmiente a la otra.
 - **Los puntos son «por El Niño»**, contra un año sin él. Lo dice la caja abierta, la tabla y lo que se escucha; en el dibujo no cabe al lado del nombre, y se queda en «puntos del PBI». No bastaba: cuatro lectores de cuatro veían dos barras iguales de −0,1 sobre «caería 35,7 %» y «subiría 14,9 %» sin entender cómo. Por
   eso la frase de la pesca empieza con cuánto pesa en la economía, y va pegada a las barras.
+- **Si la condición no cabe al lado de la cifra, el renglón no va** en la caja y queda solo 2026: nunca la cifra sola ni la condición cortada. Se lee al tocarla.
 - **Una cifra con condición va con ella**: «−20 000 si empieza tarde» en la caja, y «si la pesca empieza tarde» al abrirla, en la tabla y para quien escucha. Tres lectores la repitieron como un hecho. Si la frase trae una condición que `CONDICIONES` no tiene, la cifra no se dibuja y se queda en la frase.
 - **«El país crece, pero menos que sin El Niño»** (`ultimo.sinElNino`) va debajo de lo último medido del país: «produjo 3,0 % más» junto a lo que El Niño quita se leía como que no quita nada. Sale solo si el país crece, con la cifra del Banco Central para 2026. Se va el día en que vence lo que se espera, también en una página que quedó abierta.
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
@@ -421,6 +422,7 @@ Sale de `aceituna` (K29), en «¿Qué pasó en otros años?», y no aparece sin 
 
 - **Un cuadro con las tres cosechas,** cada una con cuántos grados más que lo usual tuvo el mar el invierno de antes, y qué año fue. Van con esas palabras: «3,6 °C» solo se leería como la temperatura del mar. El marco de cada barra es lo usual.
 - **No lleva un renglón para la cosecha de 2027.** Uno vacío al lado de los otros tres se leería como un pronóstico.
+- **En un teléfono, los cinco alimentos van antes del dibujo.** La lista está a tres pantallas, y dos personas que viven de la aceituna cerraron la página en «de cada 100 kg de papa». Cuatro nombres cambian el dibujo que sigue; «Aceituna ↓» baja a su cuadro. En una pantalla ancha no van: la lista ya está a la vista.
 - **En la lista de las cosechas tiene su renglón,** el último, con un enlace que baja al cuadro: quien compra aceitunas cerraba la página al ver «Limón, Papa, Cebolla, Tomate». Está firmado sin meses, sin color, sin barra y sin casilla. Si un lector lo toma por lo que pasará en 2027, el renglón se va y queda el cuadro.
 - **Las barras son grises,** como todo lo de otros años. El rojo queda para lo que se espera de este.
 

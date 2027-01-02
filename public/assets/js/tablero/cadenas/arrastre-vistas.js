@@ -58,11 +58,11 @@ const barra = (clase, [a, b], mucho) => html`<svg class="arr-barra" aria-hidden=
 /** Si es de este El Niño, sus dos años van del mismo color. */
 const deEste = (c, x) => x === c.esperado || x === c.otroAno;
 /** La cifra que se espera, con su condición al lado si la tiene: ``cual``, la corta o la entera. */
-const laQueSeEspera = (c, cual) => html`<b>${seEspera(c)}</b>${suCondicion(c)[cual]}`;
+const laQueSeEspera = (c, cual) => { const si = suCondicion(c)[cual]; return html`<b>${seEspera(c)}</b>${si ? html`<span class="arr-si">${si}</span>` : ''}`; };
 const seDibuja = (c) => (x) => x !== c.esperado || suCondicion(c) !== null;
 function cifras(c) {
   const l = susCifras(c).filter(seDibuja(c)), suyo = (x) => (x === c.esperado ? suRango(c) : [x.valor, x.valor]), mucho = Math.max(...l.flatMap(suyo).map(Math.abs));
-  return html`<span class="arr-cifras">${l.map((x) => html`<span>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? laQueSeEspera(c, 0) : fue(x)}</span>`)}</span>`;
+  return html`<span class="arr-cifras">${l.map((x) => html`<span${x === c.esperado && suCondicion(c)[0] ? html` class="arr-con-si"` : ''}>${barra(deEste(c, x) ? 'arr-espera' : 'arr-antes', suyo(x), mucho)}<i>${suAno(x)}</i> ${x === c.esperado ? laQueSeEspera(c, 0) : fue(x)}</span>`)}</span>`;
 }
 /** Con fondo gris, la que no tiene cifra para este año y queda con la de otros; con borde de puntos, la que no viene de El Niño. */
 const suEstado = (c) => [c.esperado ? '' : 'arr-de-otros-anos', c.afuera ? 'arr-afuera' : ''].join(' ');

@@ -49,6 +49,8 @@ const suCamino = (m, f, c, va, mide) => html`<p class="dur-que-es" data-desde="1
 /** Los alimentos, uno bajo otro, con cada cosecha en su mes. El que se toca es el que se dibuja de la siembra a la cosecha. */
 const losAlimentos = (m, f, c, va, mide) => html`${suCamino(m, f, c, va, mide)}
       <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">Cuánto de lo que llega a Lima ese mes vendría de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}${suRenglon(m)}</ul>${suLluvia(m, f, c, va, mide)}`;
+/** En un teléfono la lista está a tres pantallas, y quien leía «de papa» primero cerraba la página. Cada nombre lleva a lo suyo: cuatro cambian el dibujo que sigue, y la aceituna, que no tiene dibujo, baja a su cuadro. */
+const cuales = (m, f) => html`<div class="tb-periodo dur-cuales" role="group" aria-label="Alimento">${m.l.map((x) => html`<button type="button" data-cosecha="${x.alimento}" aria-pressed="${String(x === f)}">${x.nombre}</button>`)}${m.aceituna ? html`<button type="button" data-baja="aceituna">Aceituna <span aria-hidden="true">↓</span></button>` : ''}</div>`;
 const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina"><div class="dur-tramo"><p class="dur-quien dur-de-100" data-desde="1"><span><i class="dur-c-calida"></i>Que siga, de 100 posibilidades</span><span><i class="dur-c-fuerte"></i>Que siga fuerte</span></p><div>${cinta(m, c, va, mide)}</div></div>
       <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
 const cabeza = (m) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)} <span class="dur-proximo">Próximo comunicado: ${fechaCorta(m.proximo)}</span></p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m)}</p></div>`;
@@ -58,7 +60,7 @@ export function pagina(e, mide) {
   const m = e.nino, { camino, de, t, hasta } = e.dura, c = elegido(m, camino), f = suAlimento(m, e.alimento), va = { de: elegido(m, de ?? camino), a: c, t, hasta }, dos = segunda(m, f, c);
   return html`<section class="tb-panel cad-panel dur-panel">${cabeza(m)}
     ${escoge(m, c, e.dura, mide.quieto)}
-    ${cuantoDuraria(m)}${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}
+    ${cuantoDuraria(m)}${f && !mide.ancha ? cuales(m, f) : ''}${dos ? html`<p class="cad-segunda" data-desde="1">${dos}</p>` : ''}
     ${maquina(m, f, c, va, mide)}</section>
   ${f ? otrosAnos(m, f, mide) : ''}
   ${f ? html`<details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(m)}</details>` : ''}
