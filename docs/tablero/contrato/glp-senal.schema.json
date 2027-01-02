@@ -47,6 +47,7 @@
         "turno",
         "espera",
         "plazo",
+        "peso",
         "ilegible"
        ]
       },
@@ -375,6 +376,7 @@
     "turno",
     "espera",
     "plazo",
+    "peso",
     "mudado",
     "red"
    ],

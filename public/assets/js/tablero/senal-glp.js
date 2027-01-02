@@ -30,6 +30,7 @@ const RELEVO = {
   turno: 'esta vez no le tocaba al Perú',
   espera: 'OSINERGMIN no dejó leer la lista desde el Perú',
   plazo: 'desde el Perú la lista no alcanzó a llegar',
+  peso: 'la lista pesa más de lo que puede bajar el equipo del Perú',
   mudado: 'la lectura desde el Perú falló',
   red: 'la lectura desde el Perú falló',
 };

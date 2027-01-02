@@ -34,7 +34,8 @@ de GLP vehicular** de OSINERGMIN (`enso/tablero/glp_equipo.py`,
 línea por grifo, con su dueño: no se guarda ni sube, solo suben cuentas por
 provincia y día. En la carpeta del recolector queda `.glp-memoria.json`, con los
 últimos 45 días de cada grifo bajo un código al azar que solo sirve en esa
-computadora; sigue ahí al actualizar y se borra con `DESINSTALAR`. Se apaga desde GitHub,
+computadora; sigue ahí al actualizar y se borra con `DESINSTALAR`. Baja como mucho
+300 MB por noche ([cuánto baja](tablero/glp-senal.md#cuánto-baja-el-equipo-del-perú)). Se apaga desde GitHub,
 con `"equipo": false` en `config/senal-glp.json`, sin tocar la computadora.
 
 Si la última copia tiene más de 36 horas, la corrida diaria registra la

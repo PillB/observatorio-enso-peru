@@ -22,7 +22,7 @@ from . import glp_regla as regla
 from .ext_base import desde_iso, iso
 from .glp import MUESTRA, QUIETA, TRAS_NEGATIVA, NoSeCree, revisa, tramo
 from .glp_cuenta import ArchivoRaro, Lector
-from .glp_red import ARCHIVO, NoLlego, SinTiempo
+from .glp_red import ARCHIVO, DIAS_FINAL, Medida, MuyPesada, NoLlego, SinTiempo
 
 #: Con qué dirección queda el resultado en el índice del recolector: no es la lista, es lo que se contó en ella.
 RESUMEN, GRUPO, ESQUEMA = f"{ARCHIVO}#cuentas", "glp", "glp-equipo/1"
@@ -33,13 +33,19 @@ RECUERDA = regla.ATRAS + MUESTRA + 3
 HUECO = 2
 #: Con menos segundos que estos por delante no se empieza: una descarga a medias no sirve y OSINERGMIN la paga igual.
 MINIMO_S = 300
+#: Lo más que espera la lista. Si no llegó en todo este tiempo, no llegará mañana; si tuvo menos, quizá sí.
+ENTERO_S = 600
+#: Lo más que baja en una noche, en MB: es la conexión de una casa. Se cambia desde GitHub, con ``equipoMB`` en config/senal-glp.json.
+TOPE_MB, MB = 300, 1_000_000
+#: Con memoria no hacen falta 43 días: los que pasaron desde el último y estos, por lo que se registra tarde o se corrige.
+CORRIGE = 5
 #: Cuándo lee este equipo: de noche y antes que GitHub, que empieza a las 22:45 (``glp-senal.yml``).
 DESDE, HASTA, DOMINGO, FIN_DE_ANO = 20, (22, 30), 6, (12, 1)
 
 
-#: Lo que puede decir este equipo de una noche sin cuentas. «plazo»: la lista no alcanza a llegar en lo que dura la corrida; «turno»: le
-#: tocaba a GitHub; «espera»: los siete días después de una negativa.
-MOTIVOS = ("negado", "mudado", "red", "formato", "cortado", "atras", "plazo", "turno", "espera")
+#: Lo que puede decir este equipo de una noche sin cuentas. «plazo»: la lista no alcanza a llegar en lo que dura la corrida; «peso»: pasa de
+#: lo que puede bajar; «turno»: le tocaba a GitHub; «espera»: los siete días después de una negativa.
+MOTIVOS = ("negado", "mudado", "red", "formato", "cortado", "atras", "plazo", "peso", "turno", "espera")
 
 
 class Apagada(RuntimeError):
@@ -47,7 +53,7 @@ class Apagada(RuntimeError):
 
 
 class Omitida(RuntimeError):
-    """Hoy no le toca leer a este equipo. ``motivo``: «turno», «espera» o «plazo»."""
+    """Hoy no le toca leer a este equipo. ``motivo``: «turno», «espera», «plazo» o «peso»."""
 
     def __init__(self, motivo: str, dice: str):
         super().__init__(dice)
@@ -59,7 +65,7 @@ class Memoria(NamedTuple):
     registros: dict  # {(provincia, huella): los días en que registró}
     vistos: frozenset  # los días enteros con registros
     marca: dict  # la de la última lectura, para no bajar otra vez lo mismo
-    intento: dict | None  # el último pedido de este equipo
+    intento: dict | None  # el último pedido de este equipo, y si después de él descansa siete días
 
     @property
     def hasta(self) -> int:
@@ -183,15 +189,22 @@ def _su_turno(ahora: datetime, lecturas: dict) -> str | None:
     return "GitHub ya la pidió esta noche" if suya and ahora - desde_iso(suya["en"]) < timedelta(hours=12) else None
 
 
-def _encendida(trae: Callable[[str, str], dict]) -> None:
+def _tope(interruptor: dict) -> int:
+    """Los bytes que se pueden bajar en una noche. Un valor que no se entiende es el de siempre, no «sin límite»."""
+    mb = interruptor.get("equipoMB")
+    return (mb if type(mb) is int and mb > 0 else TOPE_MB) * MB
+
+
+def _encendida(trae: Callable[[str, str], dict]) -> int:
     """Los interruptores se miran en GitHub: así se apaga sin tocar este equipo, y si no se pueden leer no se pide nada. Lee para la señal
-    o, si está apagada, para las cuentas del año siguiente."""
+    o, si está apagada, para las cuentas del año siguiente. Devuelve cuánto puede bajar."""
     try:
         interruptor = trae("main", "config/senal-glp.json")
     except Exception as e:  # noqa: BLE001 — sin saber si sigue encendida no se pide
         raise Apagada("no se pudo leer config/senal-glp.json") from e
     if interruptor.get("equipo") is not True or True not in (interruptor.get("encendida"), interruptor.get("cuentas")):
         raise Apagada("apagada en config/senal-glp.json")
+    return _tope(interruptor)
 
 
 def _descansa(m: Memoria, ahora: datetime) -> None:
@@ -200,7 +213,7 @@ def _descansa(m: Memoria, ahora: datetime) -> None:
     if not m.intento:
         return
     hace, motivo = ahora - desde_iso(m.intento["en"]), m.intento["motivo"]
-    if motivo in ("negado", "plazo") and hace < TRAS_NEGATIVA:
+    if m.intento.get("descansa") and hace < TRAS_NEGATIVA:
         raise Omitida("espera" if motivo == "negado" else "plazo", "no se vuelve a pedir hasta que pasen siete días")
 
 
@@ -225,11 +238,24 @@ def _ya_esta_noche(m: Memoria, ahora: datetime) -> dict | None:
     return cuentas(m) | {"como": "igual"}
 
 
+def _dias_que_faltan(m: Memoria, hoy: date) -> int:
+    """Cuántos días del final de la lista hay que pedir: con memoria, pocos. Así se baja la cuarta parte."""
+    return min(DIAS_FINAL, hoy.toordinal() - m.hasta + CORRIGE) if m.vistos else DIAS_FINAL
+
+
+def _no_cabe(e: NoLlego, queda: float) -> tuple[str, bool]:
+    """(motivo, si descansa). Un intento corto no dice nada de mañana: descansar siete días borraría los 28 que necesita la regla en enero.
+    Cortar antes de recibirla no le cuesta a nadie, y mañana se vuelve a mirar."""
+    if isinstance(e, MuyPesada):
+        return "peso", False
+    return "plazo", e.tope or queda >= ENTERO_S
+
+
 def noche(ruta: Path, ahora: datetime, trae: Callable[[str, str], dict], baja: Callable, queda: float = float("inf")) -> dict:
     """Lee, recuerda y cuenta. ``ahora``, con la zona de Lima; ``queda``: los segundos que le quedan a la corrida.
     Una falla sale como ``NoLlego``, ``NoSeCree`` u ``Omitida``, con su motivo."""
     m = abre(ruta)
-    _encendida(trae)
+    tope = _encendida(trae)
     repite = _ya_esta_noche(m, ahora)
     if repite:
         return repite
@@ -237,24 +263,24 @@ def noche(ruta: Path, ahora: datetime, trae: Callable[[str, str], dict], baja: C
     if queda < MINIMO_S:
         raise Omitida("turno", "a esta corrida le queda muy poco tiempo")
     guarda(ruta, m._replace(intento={"en": iso(ahora), "motivo": "red"}))  # antes de pedir: si la corrida muere, no se pide otra vez hoy
-    motivo = "red"
+    motivo, descansa = "red", False
     try:
         quieta = bool(m.hasta) and ahora.date() - date.fromordinal(m.hasta) > QUIETA
-        r = baja(m.marca, quieta)
+        r = baja(m.marca, quieta, Medida(min(queda, ENTERO_S), tope, _dias_que_faltan(m, ahora.date())))
         if r.lector is not None:
             revisa(r.lector)
             m = recuerda(m, r.lector, ahora.date(), r.como == "final")._replace(marca=r.marca)
         sale = cuentas(m) | {"como": r.como}
         motivo = None
         return sale
-    except SinTiempo as e:
-        motivo = "plazo"
+    except (SinTiempo, MuyPesada) as e:
+        motivo, descansa = _no_cabe(e, queda)
         raise Omitida(motivo, str(e)) from e
     except (NoLlego, ArchivoRaro, NoSeCree) as e:
-        motivo = e.motivo
+        motivo, descansa = e.motivo, e.motivo == "negado"
         raise
     finally:
-        guarda(ruta, m._replace(intento={"en": iso(ahora), "motivo": motivo}))
+        guarda(ruta, m._replace(intento={"en": iso(ahora), "motivo": motivo, "descansa": descansa}))
 
 
 def motivo_de(entrada: dict) -> str:

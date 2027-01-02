@@ -79,10 +79,27 @@ OSINERGMIN se negó una vez a un servidor de fuera del Perú. Por eso la lista t
   equipo es un día que falta para cruzar el año.
 * **Si OSINERGMIN se niega** (401, 403, 429 o una verificación antirobots), ese lector descansa siete días. El otro no la pide esa misma noche: empieza
   en la siguiente. Nadie cambia de nombre ni de camino para pasar.
-* **Si al equipo del Perú no le alcanza el tiempo**, también descansa siete días. Repetirlo cada noche sería bajar la lista dos veces al día.
+* **Si al equipo del Perú no le alcanza el tiempo**, esa noche lee GitHub. Descansa siete días solo si la esperó sus 600 segundos enteros:
+  repetirlo cada noche sería bajar la lista dos veces al día. Si tuvo menos tiempo, vuelve a intentarlo la noche siguiente.
+* **El equipo del Perú baja como mucho 300 MB por noche**, porque usa la conexión de una casa. Ver [cuánto baja](#cuánto-baja-el-equipo-del-perú).
 * **Una copia de anoche no cuenta como lectura de hoy.** `data-peru` conserva lo último bueno hasta tres días; aquí se mira la hora del intento.
 * **Las cuentas que llegan se revisan** antes de usarlas: esquema, provincias, sumas y fechas. Si no cuadran, lee GitHub.
 * **Si el equipo nunca leyó**, porque no se instaló o está apagado, lee GitHub como siempre y no se dice que faltó nadie.
+
+### Cuánto baja el equipo del Perú
+
+La lista trae todo el año. En enero pesa poco; en diciembre puede llegar a 1,2 GB. Lo que se baja depende de si el servidor de OSINERGMIN
+acepta mandar solo una parte, y eso se sabrá la primera noche que lea.
+
+| El servidor | Qué baja el equipo | Cuándo |
+|---|---|---|
+| Acepta mandar una parte | Unos 54 MB: los días que le faltan y cinco más. El resto ya está en su memoria | Cada noche. Mientras la lista pesa menos de 108 MB, entera |
+| Acepta, y el equipo no tiene memoria o perdió muchas noches | 200 MB | La primera noche, si la lista ya pesa más de 400 MB |
+| La manda entera | La lista completa, mientras no pase de 300 MB. Después avisa que pesa de más y se corta antes de recibirla: lee GitHub | Con 3,4 a 5 MB por día, pasa de 300 MB en marzo |
+| La manda entera sin decir cuánto pesa | Hasta 300 MB, y ahí se corta. Descansa siete días | Como mucho una vez por semana |
+
+El límite suma todo lo que se baja en la noche, comprimido o no. Se cambia desde GitHub, con `"equipoMB"` en `config/senal-glp.json`, sin tocar la
+computadora. Si ese valor falta o no se entiende, vale 300.
 
 La lista de últimos precios ([combustibles.md](combustibles.md)) y las fuentes que no son de OSINERGMIN no reemplazan a la
 lista: ninguna dice cuántos días seguidos calló un grifo.
@@ -197,7 +214,8 @@ El flujo sale en rojo si no pudo leer la lista o si la señal quedó escondida, 
 | Qué dice la corrida | Qué hacer |
 |---|---|
 | `negado` | Nada en siete días: la noche siguiente lee el otro. Si se niega a los dos, bajar la lista en una computadora y leerla con `--archivo` |
-| `plazo` | Nada en siete días: lee GitHub. Si se repite, ver cuánto tardó en `logs/recolector.log` y quitarle la lista al equipo con `"equipo": false` |
+| `peso` | Nada: la lista entera pesa más de lo que puede bajar el equipo, y lee GitHub. El equipo lo vuelve a mirar cada noche sin bajarla |
+| `plazo` | Nada: lee GitHub. Si se repite, ver cuánto tardó en `logs/recolector.log` y quitarle la lista al equipo con `"equipo": false` |
 | `discrepan` | Mirar `lecturas` en el documento: dos cuentas del mismo día. Se va sola cuando una lectura nueva coincide |
 | `mudado` | Mirar en la página de OSINERGMIN qué nombre tiene ahora la lista |
 | `red` | Esperar a la corrida siguiente |

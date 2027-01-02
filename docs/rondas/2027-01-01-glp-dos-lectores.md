@@ -40,11 +40,17 @@ ellas y pide la lista solo si no llegaron. La pantalla dice quién leyó. La reg
 9. Si OSINERGMIN deja de publicar la lista, ninguno de los dos sirve. Trade-off T2000.
 10. Las cuentas que se guardan para enero de 2028 ([ronda](2027-01-01-glp-cuentas-de-un-ano-a-otro.md)) salían solo de las lecturas de GitHub: con el equipo leyendo,
     a ese archivo le faltaría justo diciembre. Fixed: el equipo también las cuenta y las sube. `test_las_noches_del_peru_anotan_lo_mismo_que_anotaria_github`.
+11. La lista se lleva los 25 minutos de la corrida y nadie mide las fuentes esa noche. Fixed: se guardan los 180 segundos que pide la medición.
+    `test_deja_tiempo_para_medir_las_fuentes`.
+12. Un intento con poco tiempo no alcanza, el equipo descansa siete días y su memoria, que perdona dos, deja enero sin señal. Fixed: solo
+    descansa si tuvo los 600 segundos. `test_un_intento_corto_o_que_no_bajo_nada_no_descansa`.
+13. En diciembre la casa bajaría hasta 1,2 GB cada noche. Fixed: pide solo los días que le faltan y nunca pasa de 300 MB.
+    `test_con_memoria_pide_solo_los_ultimos_dias_y_cuenta_lo_mismo`, `test_lo_que_pesa_mas_de_lo_que_se_puede_bajar_se_corta_antes`.
 
 | N.º | Fecha | Qué se acepta | Qué cuesta | Por qué | Cuándo se revisa |
 |---|---|---|---|---|---|
 | T2000 | 2027-01-01 | Dos lectores de una sola fuente | Si OSINERGMIN cambia o retira la lista, no hay señal | No se halló otra lista abierta con los días que registró cada grifo | Cuando haya otra fuente probada |
-| T2001 | 2027-01-01 | Si al equipo del Perú no le alcanza el tiempo, esa noche lee GitHub | Esa única noche la lista se baja en parte dos veces | La otra salida es una noche sin datos. Después el equipo descansa siete días | Si pasa más de una vez al mes |
+| T2001 | 2027-01-01 | Si al equipo del Perú no le alcanza el tiempo, esa noche lee GitHub | Esa única noche la lista se baja en parte dos veces | La otra salida es una noche sin datos. Si el equipo la esperó 600 segundos enteros, después descansa siete días | Si pasa más de una vez al mes |
 | T2002 | 2027-01-01 | Después de una negativa al Perú, nadie pide esa noche | Una noche sin lectura nueva | Pedir desde otro lado en el acto sería no aceptar la negativa | Si hay más de una negativa en un mes |
 | T2003 | 2027-01-01 | El límite de 5 % entre dos lecturas es un criterio, no una medida | Puede esconder una lectura buena o dejar pasar una mala | Todavía no hay dos lecturas del mismo día para medirlo | Con un mes de los dos lectores |
 | T2004 | 2027-01-01 | La corrida de GitHub pasa de las 21:25 a las 22:45 | En el peor caso termina dos minutos antes de la del sitio | Tiene que empezar cuando el equipo del Perú ya no puede empezar | Si una corrida pasa de 40 minutos |
@@ -52,3 +58,5 @@ ellas y pide la lista solo si no llegaron. La pantalla dice quién leyó. La reg
 | T2006 | 2027-01-01 | El equipo lee al final de su corrida, y solo si quedan cinco minutos | En una noche lenta lee GitHub | Las otras fuentes no tienen relevo | Con un mes de tiempos en su registro |
 | T2007 | 2027-01-01 | Si esa noche fallan todas las fuentes del equipo, tampoco queda anotada la falla de esta | La pantalla dice que no llegó la lectura, sin el motivo exacto | El recolector conserva entonces la copia anterior entera | Si se cambia ese comportamiento |
 | T2008 | 2027-01-01 | En las cuentas para 2028, el equipo no nombra una provincia que en dos semanas no llega a 12 grifos | De esa provincia faltan días, aunque GitHub sí los habría anotado | Su cuenta señalaría a pocos negocios. Falta el dato, no se escribe un cero | Si le pasa a una provincia que ya se revisaba |
+| T2009 | 2027-01-01 | El equipo del Perú no baja más de 300 MB por noche | Si OSINERGMIN solo manda la lista entera, desde marzo queda un lector, GitHub, y el equipo no puede cruzar enero de 2028 | Es la conexión de una casa. El límite se cambia en `config/senal-glp.json` | Después de la primera noche, cuando se sepa si acepta partes |
+| T2016 | 2027-01-01 | Con memoria, el equipo pide los días que le faltan y cinco más, no 43 | Una corrección de OSINERGMIN a un día más viejo no entra en su memoria | Baja 54 MB en vez de 200 | Si las dos lecturas difieren en días viejos |

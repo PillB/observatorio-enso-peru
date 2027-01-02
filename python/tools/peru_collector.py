@@ -86,7 +86,7 @@ COLLECT_BUDGET_MIN = 25.0
 #: De ese plazo, lo más que se lleva el archivo del SINADEF: es el único grande y va al final.
 SINADEF_S = 600
 #: Lo más que se espera la lista de GLP (``glp``), después del SINADEF: el sitio la manda entera en unos minutos.
-GLP_S = 600
+GLP_S = glp_equipo.ENTERO_S
 #: Mediciones de URL del registro que nadie midió desde el Perú.
 PROBE_STATUSES = {"unknown", "suspected-geoblock", "down"}
 MAX_PROBES = 60
@@ -721,12 +721,12 @@ def con_desvios(session: Session, keep: Callable, meta: dict, published: list[di
         keep(desvios_escritos.GRUPO, desvios(session, published, token, _by_url(chain.from_iterable(results.values()))))
 
 
-def _baja_glp(session: Session) -> Callable[[dict, bool], glp_red.Lectura]:
-    """El pedido de la nube (``glp_red``), con lo que queda de esta corrida y sin pasar una verificación antirobots."""
-    def baja(marca: dict, quieta: bool) -> glp_red.Lectura:
+def _baja_glp(session: Session) -> Callable[[dict, bool, glp_red.Medida], glp_red.Lectura]:
+    """El pedido de la nube (``glp_red``), sin pasar una verificación antirobots."""
+    def baja(marca: dict, quieta: bool, medida: glp_red.Medida) -> glp_red.Lectura:
         if session.robots and session.robots.allowed(glp_red.ARCHIVO) is not True:
             raise glp_red.NoLlego("negado", "en lugar de robots.txt hay una verificación antirobots")
-        return glp_red.descarga(marca, quieta, plazo=min(GLP_S, session.left()))
+        return glp_red.descarga(marca, quieta, medida=medida)
     return baja
 
 
@@ -742,7 +742,7 @@ def glp(session: Session, token: str) -> list[dict]:
     r = {"url": glp_equipo.RESUMEN, "status": None, "fetched_at": _now_iso(), "body": b""}
     try:
         cuentas = glp_equipo.noche(Path(__file__).resolve().parents[2] / glp_equipo.MEMORIA, datetime.now(LIMA), trae, _baja_glp(session),
-                                   session.left())
+                                   min(GLP_S, session.left() - PROBE_MIN_LEFT_S))  # lo demás es para medir las fuentes, que va después
         body = json.dumps(cuentas, separators=(",", ":")).encode()
         r.update({"status": 200, "class": "ok", "detected": "json", "body": body, "bytes": len(body)})
     except glp_equipo.Apagada as exc:

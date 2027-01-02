@@ -15,7 +15,7 @@ import pytest
 import glp_muestra as m
 from enso.tablero import glp, glp_cuenta, glp_equipo, glp_orden, glp_red
 from enso.tablero.ext_base import LIMA, iso
-from enso.tablero.glp_red import Lectura, NoLlego, SinTiempo
+from enso.tablero.glp_red import Lectura, MuyPesada, NoLlego, SinTiempo
 from tools import peru_collector as pc
 
 ENCENDIDA = {"encendida": True, "equipo": True}
@@ -32,10 +32,10 @@ class Servidor:
     """OSINERGMIN de mentira: manda ``contenido``, o falla con ``falla``, y cuenta cuántas veces se lo pidieron."""
 
     def __init__(self, contenido: bytes = b"", falla: Exception | None = None, como: str = "entero"):
-        self.contenido, self.falla, self.como, self.pedidos = contenido, falla, como, 0
+        self.contenido, self.falla, self.como, self.pedidos, self.medida = contenido, falla, como, 0, None
 
-    def __call__(self, marca, quieta):
-        self.pedidos += 1
+    def __call__(self, marca, quieta, medida=None):
+        self.pedidos, self.medida = self.pedidos + 1, medida
         if self.falla:
             raise self.falla
         return Lectura(glp_cuenta.lee([self.contenido]), self.como, MARCA, len(self.contenido))
@@ -102,7 +102,7 @@ def test_el_peru_y_github_dicen_lo_mismo_de_la_misma_lista(tmp_path):
 def test_lo_que_no_cambio_se_cuenta_de_memoria(tmp_path):
     antes = _una_noche(tmp_path, m.HOY, None, Servidor(m.lista(callan=SECA)), Servidor())
 
-    def igual(marca, quieta):
+    def igual(marca, quieta, medida=None):
         assert marca == MARCA
         return Lectura(None, "igual", marca, 0)
     igual.pedidos = 0
@@ -184,7 +184,7 @@ def test_si_la_corrida_muere_a_mitad_del_pedido_queda_anotado_que_se_pidio(tmp_p
     """Un corte de luz no da tiempo de anotar nada: tiene que estar escrito antes de pedir."""
     ruta, durante = tmp_path / "m.json", []
 
-    def se_corta(marca, quieta):
+    def se_corta(marca, quieta, medida):
         durante.append(glp_equipo.abre(ruta).intento)
         raise NoLlego("red", "x")
     with pytest.raises(NoLlego):
@@ -233,13 +233,63 @@ def test_si_osinergmin_se_nego_a_github_esta_noche_el_peru_no_la_pide(tmp_path):
     assert _omitida(tmp_path, _a(m.HOY), doc=doc) == "turno"
 
 
-@pytest.mark.parametrize("motivo, falla, dice", [("negado", NoLlego("negado", "HTTP 403"), "espera"), ("plazo", SinTiempo("tarde"), "plazo")])
-def test_despues_de_una_negativa_o_de_no_alcanzar_espera_siete_dias(tmp_path, motivo, falla, dice):
+@pytest.mark.parametrize("falla, queda, dice", [(NoLlego("negado", "HTTP 403"), 400, "espera"), (SinTiempo("tarde"), 600, "plazo"),
+                                               (SinTiempo("pesa mucho", tope=True), 400, "plazo")], ids=["negado", "600 segundos", "todo lo que podía bajar"])
+def test_despues_de_una_negativa_o_de_no_alcanzar_espera_siete_dias(tmp_path, falla, queda, dice):
     lunes = date(2026, 12, 14)
     with pytest.raises(RuntimeError):
-        glp_equipo.noche(tmp_path / "m.json", _a(lunes), _trae(), Servidor(falla=falla))
+        glp_equipo.noche(tmp_path / "m.json", _a(lunes), _trae(), Servidor(falla=falla), queda)
     assert [_omitida(tmp_path, _a(lunes + timedelta(k))) for k in (1, 6)] == [dice, dice]
     assert glp_equipo.noche(tmp_path / "m.json", _a(lunes + timedelta(7)), _trae(), Servidor(m.lista(hasta=lunes + timedelta(7))))["dias"]
+
+
+@pytest.mark.parametrize("falla, motivo", [(SinTiempo("tarde"), "plazo"), (MuyPesada("iba a mandar 1200000000 bytes"), "peso")])
+def test_un_intento_corto_o_que_no_bajo_nada_no_descansa(tmp_path, falla, motivo):
+    """Con 599 segundos no se sabe si la lista llega en 600. Esa noche lee GitHub; la siguiente el Perú vuelve a pedirla, y no pierde su memoria."""
+    lunes, s = date(2026, 12, 14), Servidor(falla=falla)
+    with pytest.raises(glp_equipo.Omitida) as e:
+        glp_equipo.noche(tmp_path / "m.json", _a(lunes), _trae(), s, 599)
+    assert e.value.motivo == motivo and glp_orden.le_toca_a_github(glp_orden.Peru(None, motivo))
+    with pytest.raises(RuntimeError):
+        glp_equipo.noche(tmp_path / "m.json", _a(lunes, 21, 35), _trae(), s)
+    assert s.pedidos == 1  # la misma noche, no
+    martes = lunes + timedelta(1)
+    assert glp_equipo.noche(tmp_path / "m.json", _a(martes), _trae(), Servidor(m.lista(hasta=martes)))["dias"]
+
+
+@pytest.mark.parametrize("escrito, megas", [({}, 300), ({"equipoMB": 50}, 50), ({"equipoMB": 0}, 300), ({"equipoMB": "sin limite"}, 300),
+                                            ({"equipoMB": True}, 300), ({"equipoMB": None}, 300)])
+def test_lo_que_puede_bajar_se_cambia_desde_github_y_nunca_queda_sin_limite(tmp_path, escrito, megas):
+    s = Servidor(m.lista())
+    glp_equipo.noche(tmp_path / "m.json", _a(m.HOY), _trae(ENCENDIDA | escrito), s)
+    assert s.medida.tope == megas * 1_000_000
+
+
+def test_el_limite_escrito_en_el_interruptor_es_el_del_programa():
+    assert json.loads(glp.INTERRUPTOR.read_text(encoding="utf-8"))["equipoMB"] == glp_equipo.TOPE_MB
+
+
+def test_con_memoria_pide_solo_los_ultimos_dias_y_cuenta_lo_mismo(tmp_path):
+    """La primera noche pide los 43 días; después, los que faltan y cinco más. Lo que sale es igual a leer la lista entera."""
+    seca, ruta = m.calla(m.TACNA, .6, m.HOY - timedelta(2), m.HOY + timedelta(3)), tmp_path / "m.json"
+    primera = Servidor(m.lista(callan=seca))
+    glp_equipo.noche(ruta, _a(m.HOY), _trae(), primera)
+    dia = m.HOY + timedelta(1)
+    corta = Servidor(m.lista(desde=dia - timedelta(7), hasta=dia, callan=seca), como="final")
+    sale = glp_equipo.noche(ruta, _a(dia), _trae(), corta)
+    entera = glp_equipo.noche(tmp_path / "otra.json", _a(dia), _trae(), Servidor(m.lista(hasta=dia, callan=seca)))
+    assert (primera.medida.dias, corta.medida.dias) == (43, 7)
+    assert sale["dias"] == entera["dias"] and sale["dias"][m.HOY.isoformat()]["2301"] == [20, 12]
+
+
+@pytest.mark.parametrize("noches, dias", [(1, 7), (7, 13), (61, 43)])
+def test_si_perdio_noches_pide_mas_dias(tmp_path, noches, dias):
+    ruta = tmp_path / "m.json"
+    glp_equipo.noche(ruta, _a(m.HOY), _trae(), Servidor(m.lista()))
+    s = Servidor(falla=NoLlego("red", "x"))
+    with pytest.raises(NoLlego):
+        glp_equipo.noche(ruta, _a(m.HOY + timedelta(noches)), _trae(), s)
+    assert s.medida.dias == dias
 
 
 @pytest.mark.parametrize("interruptor", [{"encendida": False, "equipo": True}, {"encendida": True, "equipo": False}, {"encendida": True}, {},
@@ -254,13 +304,14 @@ def test_el_interruptor_de_github_apaga_el_equipo_sin_tocarlo(tmp_path, interrup
 # --- GitHub releva, y lo dice ----------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("falla, pide", [
-    (NoLlego("negado", "HTTP 403"), 0), (NoLlego("red", "HTTP 500"), 1), (NoLlego("mudado", "HTTP 404"), 1), (SinTiempo("tarde"), 1)], ids=["negado", "red", "mudado", "plazo"])
+    (NoLlego("negado", "HTTP 403"), 0), (NoLlego("red", "HTTP 500"), 1), (NoLlego("mudado", "HTTP 404"), 1), (SinTiempo("tarde"), 1),
+    (MuyPesada("x"), 1)], ids=["negado", "red", "mudado", "plazo", "peso"])
 def test_si_el_peru_falla_lee_github_salvo_que_osinergmin_haya_dicho_que_no(tmp_path, falla, pide):
     """Una negativa de esta noche no se prueba desde otro lado la misma noche."""
     antes = _una_noche(tmp_path, AYER, None, Servidor(m.lista(hasta=AYER)), Servidor())
     github = Servidor(m.lista(callan=SECA))
     doc = _una_noche(tmp_path, m.HOY, antes, Servidor(falla=falla), github)
-    motivo = "plazo" if isinstance(falla, SinTiempo) else falla.motivo
+    motivo = {SinTiempo: "plazo", MuyPesada: "peso"}.get(type(falla), falla.motivo)
     assert github.pedidos == pide and doc["lecturas"]["peru"]["motivo"] == motivo
     if pide:
         assert (doc["lector"], doc["relevo"], doc["datosHasta"]) == ("github", motivo, AYER.isoformat())
@@ -515,8 +566,8 @@ def equipo(monkeypatch, tmp_path):
     monkeypatch.setattr(pc, "_published", lambda token, ruta, rama=None: argparse.Namespace(json=lambda: _trae()(rama, ruta)))
     pedidos = []
 
-    def descarga(marca, quieta, plazo):
-        pedidos.append(plazo)
+    def descarga(marca, quieta, medida):
+        pedidos.append(medida.plazo)
         return Servidor(m.lista(callan=SECA))(marca, quieta)
     monkeypatch.setattr(glp_red, "descarga", descarga)
     return pedidos
@@ -547,8 +598,15 @@ def test_una_verificacion_antirobots_es_una_negativa(equipo):
     assert equipo == [] and e["class"] == "empty" and glp_equipo.motivo_de(e) == "negado"
 
 
-def test_sin_tiempo_no_empieza(equipo):
-    [e] = pc.glp(_sesion(queda=100), "token")
+def test_deja_tiempo_para_medir_las_fuentes(equipo):
+    """La medición va después y necesita sus 180 segundos: la lista espera como mucho lo que sobra."""
+    pc.glp(_sesion(queda=700), "token")
+    assert pc.PROBE_MIN_LEFT_S == 180 and 515 < equipo[0] <= 520
+
+
+@pytest.mark.parametrize("queda", [100, 470])
+def test_sin_tiempo_no_empieza(equipo, queda):
+    [e] = pc.glp(_sesion(queda=queda), "token")
     assert equipo == [] and glp_equipo.motivo_de(e) == "turno"
 
 
