@@ -1,0 +1,115 @@
+"""Lee la Enaho del INEI para la cuenta de los hogares. Las filas de hogares se quedan en la máquina: solo salen totales.
+
+    cd python && python -m tools.cadenas_hogares numero   --crudo /tmp/enaho --ano 2024
+    cd python && python -m tools.cadenas_hogares potencia --crudo /tmp/enaho --precios CIUDAD.csv.gz
+
+`--crudo` guarda los ZIP de los módulos 07 (alimentos) y 34 (sumaria), y los baja si faltan. Estimar no está aquí hasta que Métodos lea el diseño.
+"""
+from __future__ import annotations
+
+import argparse
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+
+from enso.cadenas import hogares as h
+
+URL = "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/{codigo}-Modulo{modulo}.zip"
+CODIGO = {2019: 687, 2022: 784, 2023: 906, 2024: 966, 2025: 1031}
+ANOS = (2019, 2022, 2023, 2024)
+EN_CASA = ["GRU11HD", "GRU14HD", "SG23", "SG27"]
+AFUERA = ["G05HD", "G05HD1", "G05HD2", "G05HD3", "G05HD4", "G05HD5", "G05HD6", "SG25"]
+NACIO_DESPUES = {"SG27"}  # ollas comunes: la Enaho 2019 no lo preguntaba
+CLAVE = h.HOGAR[1:]
+
+
+def _zip(crudo: Path, ano: int, modulo: str) -> Path:
+    sitio = crudo / f"{CODIGO[ano]}-Modulo{modulo}.zip"
+    if not sitio.exists():
+        crudo.mkdir(parents=True, exist_ok=True)
+        parte = sitio.with_suffix(".parte")
+        urllib.request.urlretrieve(URL.format(codigo=CODIGO[ano], modulo=modulo), parte)
+        parte.rename(sitio)
+    return sitio
+
+
+def _nombres(dta: str, columnas: list[str], de: str) -> list[str]:
+    """Cómo se llama cada columna en este archivo. Una que falta detiene la lectura, salvo las que se sabe que nacieron después."""
+    with pd.read_stata(dta, iterator=True) as f:
+        suyo = {c.upper(): c for c in f.variable_labels()}
+    faltan = [c for c in columnas if c not in suyo and c not in NACIO_DESPUES]
+    if faltan:
+        raise ValueError(f"{de}: faltan las columnas {faltan}; el INEI cambió el archivo")
+    return [suyo[c] for c in columnas if c in suyo]
+
+
+def _tabla(sitio: Path, termina: str, columnas: list[str], filtra=lambda t: t) -> pd.DataFrame:
+    """Lee el .dta del ZIP por partes: entero ocupa más de un gigabyte."""
+    with zipfile.ZipFile(sitio) as z, tempfile.TemporaryDirectory() as aqui:
+        nombres = [n for n in z.namelist() if n.lower().endswith(termina)]
+        if len(nombres) != 1:
+            raise ValueError(f"{sitio.name}: se esperaba un solo «{termina}» y hay {nombres or 'ninguno'}")
+        dta = z.extract(nombres[0], aqui)
+        cuales = _nombres(dta, columnas, sitio.name)
+        with pd.read_stata(dta, columns=cuales, convert_categoricals=False, chunksize=400_000) as partes:
+            return pd.concat([filtra(p.rename(columns=str.upper)) for p in partes])
+
+
+def lee(crudo: Path, ano: int, validacion: bool = False) -> pd.DataFrame:
+    """Un hogar por fila: kilos comprados de cada alimento, lo que paga por comida, su gasto y su peso."""
+    h.exige_abierto(ano, validacion)
+    s = _tabla(_zip(crudo, ano, "34"), f"sumaria-{ano}.dta",
+               [*CLAVE, "MES", "UBIGEO", "MIEPERHO", "FACTOR07", "GASHOG1D", "GASHOG2D", *EN_CASA, *AFUERA]).set_index(CLAVE)
+    todos = {**h.ALIMENTOS, **h.SIN_ALCANCE}
+    # El módulo trae cada alimento dos veces: la fila del grupo (código …00) y las de sus variedades.
+    a = _tabla(_zip(crudo, ano, "07"), ".dta", [*CLAVE, "P601A", "I601B2", "I601C"],
+               lambda t: t[t["P601A"].isin([*todos.values(), h.MASCOTAS])])
+    kilos = a.pivot_table(index=CLAVE, columns="P601A", values="I601B2", aggfunc="sum").rename(columns={v: k for k, v in todos.items()})
+    callan = [x for x in todos if x not in kilos]
+    if callan:
+        raise ValueError(f"Enaho {ano}: nadie compró {callan}; el INEI cambió los códigos de alimentos")
+    mascotas = a[a["P601A"] == h.MASCOTAS].groupby(CLAVE)["I601C"].sum().reindex(s.index).fillna(0)
+    pagada = s.reindex(columns=[*EN_CASA, *AFUERA]).fillna(0).sum(axis=1) - mascotas
+    fila = pd.DataFrame({"dep": s["UBIGEO"].str[:2], "mes": f"{ano}-" + s["MES"].astype(str).str.zfill(2), "factor": s["FACTOR07"],
+                         "personas": s["MIEPERHO"], "gasto": s["GASHOG2D"], "pagado": s["GASHOG1D"], "comida": pagada, "ano": ano})
+    return fila.join(kilos[list(todos)]).reset_index()
+
+
+def precios(csv: Path, alimento: str) -> pd.DataFrame:
+    """El precio al consumidor de cada departamento y mes: el del medio de sus días."""
+    t = pd.read_csv(csv, dtype={"lugar": str})
+    t = t[(t["serie"] == f"precio-consumidor.{alimento}") & (t["lugar"].str.len() == 2)]
+    g = t.assign(mes=t["fecha"].str[:7]).groupby(["lugar", "mes"])["valor"].median()
+    return g.rename("precio").reset_index().rename(columns={"lugar": "dep"})
+
+
+def _numero(a: argparse.Namespace) -> str:
+    f = lee(a.crudo, a.ano)
+    p = h.perdida(f)
+    return f"{p.round(1).to_string()}\nEn total, S/ {p['total'].sum() / 1e9:.2f} mil millones al año con 10 % más."
+
+
+def _potencia(a: argparse.Namespace) -> str:
+    f = pd.concat([lee(a.crudo, ano) for ano in ANOS], ignore_index=True)
+    ve = h.potencia(f, lambda x: precios(a.precios, x))
+    return "\n".join(f"{k:8} {v:.2f}" for k, v in sorted(ve.items(), key=lambda kv: kv[1]))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("que", choices=["numero", "potencia"])
+    p.add_argument("--crudo", type=Path, required=True)
+    p.add_argument("--precios", type=Path)
+    p.add_argument("--ano", type=int, default=2024)
+    a = p.parse_args(argv)
+    if a.que == "potencia" and a.precios is None:
+        p.error("potencia necesita --precios")
+    print({"numero": _numero, "potencia": _potencia}[a.que](a))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,89 @@
+# Cuánto menos compran las familias cuando un alimento sube
+
+Diseño del 2 de enero de 2027, escrito **antes de estimar nada**. Todavía no hay ninguna respuesta a un precio, y nada de aquí está en la pantalla.
+
+## La pregunta
+
+Si la papa sube, ¿cuánta menos compra una familia, qué lleva en su lugar y quién no puede cambiar? El alza se toma como dada: este modelo no la pronostica.
+
+## Los datos
+
+| Dato | Fuente | Años |
+|---|---|---|
+| Kilos que compró cada hogar y lo que pagó | INEI, Enaho, módulos 07 (601) y 34 (sumaria) | 2019, 2022, 2023 y 2024 |
+| Precio al consumidor por departamento y día | MIDAGRI, SIEA | Los mismos |
+| **Examen, cerrado** | Enaho 2025, y enero a septiembre de 2026 | Lo abre Validación, una sola vez |
+
+Las filas de hogares no se copian: aquí entran solo totales. El programa se niega a leer 2025 o después sin `validacion=True`.
+
+## Por qué no se usa lo que pagó cada familia por kilo
+
+Es lo que hace el [estudio del INEI](https://www.inei.gob.pe/media/MenuRecursivo/investigaciones/analizando-los-impactos-nutricionales.pdf) y lo usual con estas encuestas. Mezcla el precio con la calidad que
+la familia elige. La corrección de [Deaton (1988)](https://www.princeton.edu/~deaton/downloads/Quality_Quantity_and_Spatial_Variation_in_Price.pdf) no resistió donde se pudo comparar con precios verdaderos
+([McKelvey, 2005](https://www.economics.uci.edu/files/docs/colloqpapers/w05/Mckelvey.pdf); [Gibson y Rozelle](https://ageconsearch.umn.edu/record/173980/files/Gibson.pdf)). Aquí el precio es el del mercado.
+
+## La cuenta
+
+Para cada alimento, kilos comprados por persona en cada departamento y mes, con los hogares que no compraron contados como cero:
+
+`log(kilos) = departamento + mes + b · log(precio)`, pesado por hogares.
+
+`b` es cuánto cambian los kilos, en %, por cada 1 % más de precio. Lo que pasa a la vez en todo el país sale con el mes.
+
+**Azar:** a cada departamento se le da la historia entera de precios de otro, 999 veces. **Rango:** error agrupado por departamento. **Varios alimentos:** Holm sobre los ocho.
+
+## Qué alcanza a ver, medido sin mirar la respuesta
+
+El menor cambio en los kilos, en %, por cada 1 % de precio, que se vería 80 de cada 100 veces:
+
+| Alcanza | | No alcanza | |
+|---|---|---|---|
+| Cebolla | 0,06 | Aceite | 0,31 |
+| Tomate | 0,09 | Azúcar | 0,39 |
+| Limón | 0,12 | Arroz | 0,42 |
+| Huevos | 0,15 | Leche | 0,57 |
+| Papa | 0,16 | | |
+| Plátano, pollo | 0,17 | | |
+| Fideos | 0,20 | | |
+
+El arroz, la leche, el azúcar y el aceite cambian casi igual en todas las ciudades. De ellos se dirá «estos datos no alcanzan».
+
+## Lo que quita un alza de 10 %, si se compra lo mismo
+
+Es una cuenta, no un efecto. Enaho 2024, comida en casa y fuera, sin la de mascotas ni la que se cultiva para la casa.
+
+| Quinto de gasto por persona | Soles al año por hogar | De cada 100 soles que paga |
+|---|---|---|
+| El más pobre | 551 | 5,8 |
+| Segundo | 871 | 5,6 |
+| Del medio | 1 093 | 5,3 |
+| Cuarto | 1 222 | 4,8 |
+| El más rico | 1 360 | 3,9 |
+
+**El total del país no se publica:** son S/ 11 mil millones con la encuesta y 27 con las cuentas nacionales. La encuesta ve cerca de la mitad del gasto. La parte que se va en comida de la casa sí coincide: 24,9 y 23,9 de cada 100 soles.
+
+## Qué lo haría falso
+
+1. El precio de tres meses después «mueve» los kilos de hoy.
+2. Un solo año o un solo departamento cambia el signo, o lleva la mitad.
+3. Con una segunda medida del precio, los rangos no se cruzan.
+4. **En 2025, lo que pasó no sigue a lo que se calculó:** la pendiente incluye el 0, o deja fuera el 1.
+
+## Cinco formas en que puede estar mal
+
+1. Cada hogar se visita una vez. `Trade-off:` se comparan ciudades, no la misma familia.
+2. Hay un precio por departamento, el de su ciudad. `Gap:` el campo paga otro; lo urbano solo va al lado.
+3. Si muchos quieren pollo, el pollo sube. `Trade-off:` hace ver la respuesta más chica de lo que es; se repite con el precio de las otras ciudades de la región.
+4. En la cosecha hay más papa, más barata, y se come más. `Gap:` se repite con el calendario de cada región.
+5. En diciembre de 2026, en 10 de 20 ciudades la papa pasó casi todo lo visto en estos años. `Trade-off:` más allá de eso no se calcula.
+
+## Cómo se repite
+
+```bash
+cd python
+python -m tools.cadenas_hogares numero   --crudo /tmp/enaho --ano 2024
+python -m tools.cadenas_hogares potencia --crudo /tmp/enaho --precios siea-precio-ciudad.csv.gz
+python -m pytest -q tests/test_cadenas_hogares.py
+```
+
+Código: `enso/cadenas/hogares.py` (las cuentas) y `tools/cadenas_hogares.py` (la lectura).
