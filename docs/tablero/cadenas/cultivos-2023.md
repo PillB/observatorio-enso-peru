@@ -101,3 +101,28 @@ Se ponen las predicciones B de papa para 2023 en cada año de 2017 a 2022, que n
 | **Choclo o camote** | Nada: no están en «El Niño en 2027» | Su línea en la tabla de límites, con lo que pasó en 2023 |
 
 **No se apoyan en ella:** lo que se cosechó en 1983 y en 1998, los precios de 1998, los meses con el mar cálido, la tabla del ENFEN, y lo que se sembró con menos lluvia. Esta última la midió Efectos con campañas que incluyen 2022-23 y 2023-24: también le toca esconder 2023, y no es esta prueba.
+
+## Cambios a las reglas, antes de calcular nada
+
+2 de enero de 2027. Nada de lo de arriba se borra; donde choca, manda esto. Ninguna cosecha de 2023 se ha abierto todavía.
+
+**Lo que pidió Métodos después de leerlas:**
+
+1. **Ganar por poco no es ganar.** Donde se pide un error menor que el de los rivales, tiene que ser al menos 10 % menor que el de cada uno. Si gana por menos, «no alcanza», y la frase sale de la pantalla igual que si hubiera fallado.
+2. **P5 puede pasar por ancha.** Se cuenta en cuántos años sin esas noches lo medido también cae dentro del rango del tercer camino. De dónde viene la papa que entra a Lima se sabe desde 2019: son cuatro años, de 2019 a 2022, cada uno contra
+   los otros tres. Si cae dentro en dos de los cuatro o más, P5 dice poco, y se escribe.
+3. **Solo dos respuestas son nuevas:** P2 contra el año anterior, y P3. Si P2 pasa y P3 falla, nadie puede decir que la cadena acertó 2023.
+4. **Otros sospechosos en el mismo lugar.** En la campaña 2022-23 el fertilizante estuvo caro, y en marzo de 2023 Yaku inundó esos mismos valles. Lo que salga es «con esas noches», no «por esas noches».
+
+**Lo que corregí yo al empezar a programar:**
+
+5. **Una regla mía se contradecía.** «Una región donde la regla mira menos de la mitad no entra» habría dejado fuera a las tres regiones de la papa: con la sierra, la regla mira el 34 % en Lima, el 37 % en Ica y el 21 % en Arequipa. Las tres
+   entran, como dice P2. En la región Lima pesa solo la costa, porque lo que se cosecha de setiembre a diciembre se sembró de abril a julio y la sierra siembra en octubre y noviembre. En Ica y Arequipa, lo que la regla no mira pesa y no pierde.
+   La otra cuenta, como la hace hoy la pantalla: todos los lugares que mira pesan igual, y nada más pesa. Si con ella P2 cambia, «no alcanza».
+6. **En los demás cultivos esa regla sí vale.** Quedan: tomate en Ica, Lambayeque y Lima; zanahoria en Lima; cebolla en Arequipa, Ica y Piura. Del choclo y el camote no teníamos las hectáreas: salen del mismo censo de 2012, y el lector se probó con
+   el tomate y la zanahoria, que dan lo mismo distrito por distrito.
+7. **Meses de la siembra a la cosecha.** El número entre 2 y 8 que mejor junta (correlación) cuánto se siembra y cuánto se cosecha en cada mes del año, en promedio de las regiones de cada cultivo, con cifras de cierre hasta 2022.
+8. **«Rindió» y «se cosechó»** son toneladas por hectárea en todos, salvo en el limón, que son toneladas.
+9. **«Pasa su límite»** es lo que la pantalla llama pasar: más de 0,9 °C por encima. Una casilla de cebolla o camote cuenta si en un año usual se cosechan 20 ha o más ese mes.
+10. **Los tres años que más se parecieron a 2023** se eligen por la noche media de enero a marzo en los siete valles que mandan papa. Con ellos, el peor caso de P1 es el más caluroso de los tres, y el rango de P5 va de lo menos a lo más de los tres.
+11. **Agosto en P4** viene de lo sembrado en marzo o abril, según salga el punto 7. En la región Lima casi nadie siembra en marzo; igual se calcula.
