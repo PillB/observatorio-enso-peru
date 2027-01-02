@@ -33,12 +33,11 @@ export function seEspera(c) {
   const [a, b] = suRango(c);
   return a === b ? conMas({ ...c.esperado, unidad: c.unidad }) : c.esperado.masDe ? `de ${conSigno(a, c.unidad)} a más de ${conSigno(b, c.unidad)}` : entre([a, b], c.unidad);
 }
-/** «Si la primera temporada empieza tarde, serían…»: tres lectores repitieron la cifra como un hecho. Va con su condición, en corto; ``null`` si su frase trae una que no se sabe decir en corto, y entonces la cifra se queda en la frase. */
-const CONDICION = /^Si [^,]*(empieza tarde),/u;
-export const suCondicion = ({ dice }) => (/^Si /u.test(dice ?? '') ? CONDICION.exec(dice)?.[1] ?? null : '');
-export const siPasa = (c) => { const x = suCondicion(c); return x ? ` si ${x}` : ''; };
+/** «Si la primera temporada de pesca empieza tarde, serían…»: tres lectores repitieron la cifra como un hecho. Va con su condición, corta en la caja y con qué es lo que empieza donde cabe. ``null`` si su frase trae una que aquí no está, y entonces la cifra se queda en la frase. */
+const CONDICIONES = [[/^Si [^,]*pesca[^,]* empieza tarde,/u, [' si empieza tarde', ' si la pesca empieza tarde']]];
+export const suCondicion = ({ dice }) => (/^Si /u.test(dice ?? '') ? CONDICIONES.find(([asi]) => asi.test(dice))?.[1] ?? null : ['', '']);
 /** Lo que se espera, en la tabla: la cifra con su año y su condición, o la frase entera si la condición no se sabe decir en corto. */
-export const enLaTabla = (c) => (suCondicion(c) === null ? c.dice : `${suAno(c.esperado)}: ${seEspera(c)}${siPasa(c)}.`);
+export const enLaTabla = (c) => (suCondicion(c) ? `${suAno(c.esperado)}: ${seEspera(c)}${suCondicion(c)[1]}.` : c.dice);
 export const fue = (x) => conMas(x);
 const DE_TODO_EL_ANO = /en el año/;
 /** «en Morropón (Piura), del 27 al 28 de diciembre»: lo que se contó en un lugar y unos días va con los dos. Con el mes solo, una lluvia de un día se leía como la de todo el mes. */
@@ -103,4 +102,4 @@ const diceQuien = ({ nombre, unidad, esperado }) => Boolean(esperado) && nombre.
 export const bajoElNombre = (c) => (diceQuien(c) ? html`<small class="arr-segun">según ${quienEs(c.esperado.quien.split(' (')[0])}</small>` : html`<small>${unidadCorta(c)}</small>`); // el primero, como en su frase: los dos no caben
 /** Lo que no se lee en una caja porque no cabe: sin dibujo, con sus cifras; con él, su nombre o su unidad si van cortados. */
 export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && !diceQuien(c) && unidadCorta(c) === enQue(c) ? '' : `. ${c.nombre}${c.unidad ? `, ${enQue(c)}` : ''}`);
-const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, enQue(c)].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? `${seEspera(c)}${siPasa(c)}` : fue(x)}`)].join('; '));
+const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, enQue(c)].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? `${seEspera(c)}${suCondicion(c)[1]}` : fue(x)}`)].join('; '));

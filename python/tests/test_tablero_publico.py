@@ -613,6 +613,23 @@ def test_el_nino_en_2027_se_abre_con_lo_que_se_espera_y_el_peor_caso_no_lo_quita
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
 
 
+def rama_con_aceituna(route):
+    """La parte de verdad, vigente el día del documento."""
+    (x,) = json.loads((ROOT / "python/enso/data/cadenas/partes/aceituna.json").read_text(encoding="utf-8"))["aceituna"]
+    d = con_nino()
+    route.fulfill(json={**d, "aceituna": [{**x, "vence": f"{_su_dia(d) + timedelta(days=30)}"}]})
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_de_la_lista_de_cosechas_se_baja_a_la_aceituna(abre, ancho, alto):
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_aceituna, ancho=ancho, alto=alto)
+    page.locator(".dur-alimentos").get_by_role("button", name="Ver esas cosechas").focus()
+    page.keyboard.press("Enter")
+    suya = page.locator(".dur-aceituna h3")
+    assert page.evaluate("document.activeElement.textContent") == suya.inner_text() and suya.evaluate("(x) => { const { top, bottom } = x.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }")
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "100%"), (1366, 768, "200%"), (390, 844, "100%"), (390, 844, "200%")])
 def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
@@ -670,6 +687,14 @@ CAJAS = """() => {
 }"""
 
 
+# Qué cajas, al abrirlas, llevan algo que se sale por el lado: con la letra al doble, una barra que no dejaba partir su renglón cortaba también las frases.
+CORTADAS = """() => [...document.querySelectorAll('.arr-caja')].map((c) => c.dataset.caja).filter((id) => {
+  document.querySelector(`[data-caja=${id}]`).click();
+  const caja = document.querySelector('.arr-cerca'), borde = caja.getBoundingClientRect().right + 1;
+  return [...caja.querySelectorAll('h3, p, li, li > span, b')].some((x) => x.getBoundingClientRect().right > borde);
+})"""
+
+
 @pytest.mark.browser
 def test_del_mar_a_la_gente_cumple_la_vara_y_al_tocar_una_caja_se_prende_su_camino(abre):
     assert revisa(abre, "cadenas/nino/arrastre", ids=None, rama=rama_con_arrastre) == []
@@ -706,6 +731,7 @@ def test_del_mar_a_la_gente_no_encima_sus_cajas(abre, ancho, alto, letra, queda)
     page.locator(f"[data-subpestana=cadenas]{'[data-angosta]' if lista else ':not([data-angosta])'} .arr-panel{queda}").wait_for()
     assert page.evaluate(CAJAS) == [[], [], 0]
     assert page.locator(".arr-tubos").is_visible() != lista
+    assert page.evaluate(CORTADAS) == []
 
 
 def lo_que_volvio():

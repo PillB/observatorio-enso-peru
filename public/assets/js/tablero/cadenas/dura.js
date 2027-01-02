@@ -4,7 +4,7 @@ import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
 import { comoCuando, cuando, donde, laTablaDeViva, llueve, lluviaFuerte, loSuyo, piso, pregunta, segunda, siDurara, suComienzo, titular, tope } from './dura-dice.js';
 import { deMas, elegido, suAlimento, suCosecha, suParte } from './dura-modelo.js';
-import { lasVaras, otrosAnos } from './dura-otros.js';
+import { lasVaras, otrosAnos, suRenglon } from './dura-otros.js';
 import { agua, calor, caminos, cinta, cosechas, cuantoDuraria, meses, tubos } from './dura-vistas.js';
 import { cuenta, para } from './reloj.js';
 
@@ -48,7 +48,7 @@ const suCamino = (m, f, c, va, mide) => html`<p class="dur-que-es" data-desde="1
       <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3><p data-desde="2">${donde(m, f, c)}</p></div>${tubos(m, f, va, mide)}</div>${clave(f, m, c)}`;
 /** Los alimentos, uno bajo otro, con cada cosecha en su mes. El que se toca es el que se dibuja de la siembra a la cosecha. */
 const losAlimentos = (m, f, c, va, mide) => html`${suCamino(m, f, c, va, mide)}
-      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">Cuánto de lo que llega a Lima ese mes vendría de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}</ul>${suLluvia(m, f, c, va, mide)}`;
+      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">Cuánto de lo que llega a Lima ese mes vendría de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}${suRenglon(m)}</ul>${suLluvia(m, f, c, va, mide)}`;
 const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina"><div class="dur-tramo"><p class="dur-quien dur-de-100" data-desde="1"><span><i class="dur-c-calida"></i>Que siga, de 100 posibilidades</span><span><i class="dur-c-fuerte"></i>Que siga fuerte</span></p><div>${cinta(m, c, va, mide)}</div></div>
       <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
 const cabeza = (m) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)} <span class="dur-proximo">Próximo comunicado: ${fechaCorta(m.proximo)}</span></p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m)}</p></div>`;

@@ -219,6 +219,9 @@ test('la aceituna: cada cosecha con el mar del invierno de antes y cuánto fue d
   const enTabla = (x) => /Aceituna\. Lo usual es el promedio de las tres cosechas anteriores\./.test(limpio(x.slice(x.indexOf('<details')))); assert.deepEqual([enTabla(h), enTabla(ver(null, { doc: DOC }))], [true, false]);
   const solo = con({ caminos: DOC.duracion[0].caminos.map(({ caro, ...c }) => c) }), hay = (x) => ver(null, { doc: x }).includes('dur-aceituna');
   assert.deepEqual([hay(conElla({ vence: HOY })), hay(conElla({ vence: '2026-12-31' })), hay(DOC), hay(conElla({}, solo)), ver(null, { doc: solo }).includes('dur-otros')], [true, false, false, true, false]);
+  const enLista = (x) => x.match(/<ul class="dur-alimentos">[\s\S]*?<\/ul>/)[0].split('<li ').at(-1); assert.match(limpio(`<li ${enLista(h)}`), /^Aceituna ?El país cosechó menos de la mitad de lo usual en 1984 y 1998\. Ver esas cosechas$/);
+  assert.match(enLista(h), /data-baja="aceituna"/); assert.match(h, /dur-aceituna"><div><h3 tabindex="-1">/); assert.doesNotMatch(enLista(h), /<svg|sin dato|data-cosecha/); // ni un mes, ni una casilla vacía: se leería como lo que viene
+  assert.deepEqual([conElla({ vence: '2026-12-31' }), DOC].map((x) => ver(null, { doc: x }).includes('data-baja')), [false, false]);
 });
 
 test('la lluvia de los lugares del limón va debajo de sus cosechas, al lado de la de un año usual y con la misma vara, y no dice que le haga daño', () => {
