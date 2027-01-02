@@ -100,6 +100,16 @@ test('los tres números de alza que no son el mismo lo dicen en los tres visores
   for (const id of ['motor', 'quiebre', 'bifurca']) assert.match(X.T(visor(id), visor(id).debajo, {}), /\(17, 23 y 20 de cada 100\) son tres cuentas distintas.*Ninguna es un pronóstico/s);
 });
 
+test('«El motor» y «El punto de quiebre» dicen qué semanas cuenta cada uno: 17 y 23 no son las mismas', () => {
+  const hoy = (id, h = {}) => visor(id).escenas.at(-1).s(h);
+  assert.match(hoy('motor'), /De cada 100 semanas sin ninguna de las dos señales, 17 /);
+  assert.match(hoy('quiebre'), /Con precio y llegada parecidos, 23 de cada 100 /);
+  const con = (barato, bajan) => hoy('motor', { otras: { barato, bajan } });
+  assert.match(con(true, false), /semanas con precio barato para su año, 38 /);
+  assert.match(con(false, true), /semanas en que llegaba menos, 15 /);
+  assert.match(con(true, true), /semanas con las dos señales a la vez, 43 /);
+});
+
 test('el globo no se sale por los lados ni por arriba', () => {
   assert.deepEqual(lugarGlobo({ x: 200, y: 300, w: 100, h: 40, ancho: 400 }), { left: 150, top: 242 });
   assert.deepEqual(lugarGlobo({ x: 5, y: 20, w: 100, h: 40, ancho: 400 }), { left: 8, top: 42 });
