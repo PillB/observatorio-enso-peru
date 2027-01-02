@@ -347,6 +347,7 @@ def test_las_vias_dicen_donde_fue_el_corte_y_si_quedaba_otra(tmp_path):
     assert v.corte[:, ica].tolist()[0] is True and not v.en_otro[:, ica].any(), "para Ica fue en su propio departamento"
     assert v.sin_otra_ruta[:, moquegua].all(), "la suya tarda 1,6 veces"
     assert v.sin_otra_ruta[:, tacna].nonzero()[0].tolist() == [4, 5], "la de Puno se cortó en la 5: tampoco servía al final de la 4"
+    assert not ciudad.vias(tmp_path, PRIMERA, 8, "naturaleza").corte.any(), "todos estos fueron por protesta"
 
 
 def test_la_defensoria_pide_dos_dias_y_las_distancias_van_en_kilometros(tmp_path):

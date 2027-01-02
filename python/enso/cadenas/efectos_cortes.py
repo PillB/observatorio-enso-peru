@@ -69,8 +69,12 @@ def en_su_via(cuales: Iterable[Corte], suyos: Sequence[frozenset[Paso]], primera
     return sale
 
 
+def por_causa(datos: Path, causa: str, suyos: Sequence[frozenset[Paso]], primera: int, semanas: int, tambien_a_medias: bool = False) -> np.ndarray:
+    return en_su_via((c for c in cortes(datos) if c.causa == causa and (c.total or tambien_a_medias)), suyos, primera, semanas)
+
+
 def _por_protesta(datos: Path, suyos: Sequence[frozenset[Paso]], primera: int, semanas: int, tambien_a_medias: bool = False) -> np.ndarray:
-    return en_su_via((c for c in cortes(datos) if c.causa == "protesta" and (c.total or tambien_a_medias)), suyos, primera, semanas)
+    return por_causa(datos, "protesta", suyos, primera, semanas, tambien_a_medias)
 
 
 @lru_cache(maxsize=4)

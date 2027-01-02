@@ -40,7 +40,7 @@ Por semana, con las mismas protestas, hacía falta cerca de 33 %. **La provincia
 **Las fechas falsas.** Con seis campañas que llenar y ocho de donde sacar, sin que ninguna quede en su lugar, hay 9 403 repartos distintos. Ojo: salen de solo ocho campañas, así que se parecen entre sí.
 
 **El programa devuelve lo que se le pone.** Con fechas falsas y un golpe inventado de 60 % menos los días 1 y 2 y 30 % más los días 4 a 6, devuelve 37 a 39 % menos en los días 1 a 3, 0 en los de antes y 9 % más en los días 4 a 13.
-Si todo el país manda la mitad un día, la cifra se mueve 1,5 puntos.
+Si todo el país manda la mitad un día, la cifra se mueve cerca de 1 punto.
 
 ## Qué es pasar y qué es fallar
 

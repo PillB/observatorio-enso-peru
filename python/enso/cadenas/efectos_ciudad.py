@@ -399,10 +399,10 @@ def _fuera_de_lima(pasos: frozenset[cortes.Paso], departamento: str = "") -> fro
     return frozenset(p for p in pasos if p[0] != LIMA and p[0][:2] != departamento)
 
 
-def vias(datos: Path, primera: int, semanas: int) -> Vias:
+def vias(datos: Path, primera: int, semanas: int, causa: str = "protesta") -> Vias:
     """Los cortes de Provías en la ruta de cada ciudad, y si le quedaba otra: que tarde hasta ``OTRA`` veces lo mismo y no esté cortada esa semana ni la siguiente."""
     def hay(suyos: Sequence[frozenset[cortes.Paso]]) -> np.ndarray:
-        return cortes._por_protesta(datos, suyos, primera, semanas) > 0
+        return cortes.por_causa(datos, causa, suyos, primera, semanas) > 0
 
     usual, otra = cortes.pasos(datos), _segunda(datos)
     sirve = np.array([capital(c) in otra and otra[capital(c)][1] <= OTRA * rutas(datos)[capital(c)][1] for c in CIUDADES])
@@ -452,10 +452,10 @@ class Todo(NamedTuple):
         return self.historia.filas(filas), self.de_defensoria.filas(filas)
 
 
-def junta(datos: Path) -> Todo:
+def junta(datos: Path, causa: str = "protesta") -> Todo:
     m, primera = muestra(), semana_de(cortes.DESDE)
     largo = semana_de(cortes.HASTA) + 1 - primera
-    return Todo(Ciudades(CIUDADES, precios(datos, m.primera, m.semanas), distancias(datos)), ajenas(datos), vias(datos, primera, largo), defensoria(datos, primera, largo), m.primera, m.primera - primera)
+    return Todo(Ciudades(CIUDADES, precios(datos, m.primera, m.semanas), distancias(datos)), ajenas(datos), vias(datos, primera, largo, causa), defensoria(datos, primera, largo), m.primera, m.primera - primera)
 
 
 def sorteo(t: Todo, semilla: int, veces: int = SORTEOS) -> dict[str, np.ndarray]:
