@@ -176,7 +176,7 @@
      "columna": 2,
      "nombre": "Pesca",
      "unidad": "puntos del PBI",
-     "dice": "La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso le quita solo 0,1 puntos. En 2026 habría caído 35,7 %, según calculó el Banco Central en diciembre. En 2027 subiría 14,9 %, y con eso quedaría 26 % por debajo de 2025.",
+     "dice": "La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso, aunque caiga mucho, le quita 0,1 puntos. En 2026 habría caído 35,7 %, según calculó el Banco Central en diciembre. En 2027 subiría 14,9 %, y con eso quedaría 26 % por debajo de 2025.",
      "diceAntes": "En 1998 la caída de la pesca le quitó 0,2 puntos al crecimiento del país.",
      "esperado": {
       "valor": -0.1,
