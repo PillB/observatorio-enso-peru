@@ -8,6 +8,9 @@ Corre los mismos lectores que ``tablero.yml``, sin cambiarles nada, y guarda lo 
 servicio y no un trabajo, como el de las tormentas, por lo que cuesta: casi todo el tiempo se espera a las fuentes, y a un servicio se le puede
 pedir un cuarto de procesador.
 
+**Con qué código.** Solo con el que aprobó quien tiene la cuenta de Google: el de la instalación o, si después aprobó otro commit, ese, que se baja en
+cada pedido. Lo que entra a ``main`` no corre aquí por entrar. Si el aprobado no se puede bajar, o no arranca, corre el de la instalación y lo dice.
+
 **Cuándo no envía.** Una institución puede no atender a Google y sí a GitHub. Con más de ``CAIDAS`` de las fuentes sin responder, o si una de
 «Alimentos» rechaza el pedido, lo de esta vuelta es peor que lo que lee el otro: no se envía, se dice, y a los 45 minutos GitHub lo cubre."""
 
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,6 +45,19 @@ LENTO = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-tab
 ALIMENTOS_S, EXTERNO_S, CONTRATO_S = 90, 340, 30
 #: La vuelta se suelta sola a los 8 minutos (``tormentas_nube.a_tiempo``). Esto es por si no puede, y es menos que lo que espera Google.
 TOPE_S = tormentas_nube.TRABADA_S
+#: Lo que se espera a GitHub por el código, y cuánto tarda en caerse uno que no arranca. Con ``TOPE_S`` suman menos que lo que espera Google.
+CODIGO_S, ARRANCA_S = 20, 20
+REPO = "https://github.com/PillB/observatorio-enso-peru"
+#: Los dos commits, enteros, en variables del servicio: el que se instaló y el que se aprobó. Solo las cambia quien manda en el proyecto de Google; ni
+#: GitHub ni las cuentas con las que esto corre pueden. Un nombre de rama o un commit cortado no vale: los dos pueden pasar a ser otro código.
+INSTALADO, APROBADO = "ENSO_INSTALADO", "ENSO_APROBADO"
+COMMIT = re.compile(r"[0-9a-f]{40}")
+#: Lo mismo que copia el Dockerfile; de ``tools`` va la carpeta entera, que no pesa.
+CARPETAS = ("/python/enso/", "/python/tools/", "/python/requirements*.txt", "/data/tablero/", "/docs/tablero/contrato/", "/public/assets/tablero/alimentos/")
+#: Las instala el contenedor: un código que pide otras no puede correr en él.
+BIBLIOTECAS = ("requirements.txt", "requirements-tablero.txt")
+#: El código que corre, para la línea del registro: lo pone ``aparte``.
+PROGRAMA = "ENSO_PROGRAMA"
 #: Qué parte de las fuentes puede faltar. En un día normal faltan una o dos de 46.
 CAIDAS = 0.25
 RECHAZOS = ("rechaza", "comprobacion")
@@ -153,7 +170,9 @@ def _linea(dice: dict, segundos: float) -> dict:
     """La línea que el registro de Google entiende. Los segundos son lo que se paga (docs/tablero/nube.md, «Lo que cuesta»)."""
     fallas = dice.get("fallas") or []
     bien = f"bien: faltan {len(dice.get('faltan') or [])} de {dice.get('fuentes')} fuentes del Tablero y {len(dice.get('alimentos') or [])} de Alimentos"
-    return {"severity": "ERROR" if fallas else "INFO", "message": "; ".join(fallas) or bien, "segundos": round(segundos), **dice}
+    programa = os.environ.get(PROGRAMA, "")
+    gravedad = "ERROR" if fallas else "WARNING" if programa.startswith(VIEJO) else "INFO"
+    return {"severity": gravedad, "message": "; ".join([*(fallas or [bien]), *([programa] if programa else [])]), "segundos": round(segundos), **dice}
 
 
 def ensayo(cliente: httpx.Client) -> dict:
@@ -184,10 +203,68 @@ def una(que: str) -> int:
     return int(bool(dice["fallas"]))
 
 
+VIEJO = "con los lectores de la instalación"
+
+
+class SinCodigo(Exception):
+    """No se pudo usar el código aprobado. Lleva el porqué."""
+
+
+def _git(*orden: str, hasta: float) -> str:
+    entorno = {k: v for k, v in os.environ.items() if k != SECRETO} | {"GIT_TERMINAL_PROMPT": "0", "HOME": tempfile.gettempdir()}
+    try:
+        r = subprocess.run(["git", "-c", f"http.userAgent={UA}", *orden], timeout=max(1.0, hasta - time.monotonic()), capture_output=True, text=True, env=entorno)
+    except subprocess.TimeoutExpired:
+        raise SinCodigo(f"GitHub no lo dio en {CODIGO_S} segundos") from None
+    except OSError as e:
+        raise SinCodigo(f"no se pudo usar git ({type(e).__name__})") from None
+    if r.returncode:
+        raise SinCodigo((r.stderr.strip().splitlines() or ["git no dijo por qué"])[-1][:200])
+    return r.stdout.strip()
+
+
+def _piden(raiz: Path) -> list[bytes]:
+    return [(raiz / "python" / n).read_bytes() for n in BIBLIOTECAS]
+
+
+def baja_codigo(a: Path, commit: str) -> Path:
+    """El programa de ese commit, en la carpeta ``a``. Solo baja las carpetas que usa, unos 8 MB en 3 segundos. ``git`` comprueba que cada archivo sea el
+    del commit: con el número entero, nadie puede dar otro código en su lugar."""
+    hasta = time.monotonic() + CODIGO_S
+    _git("init", "--quiet", str(a), hasta=hasta)
+    _git("-C", str(a), "remote", "add", "origin", REPO, hasta=hasta)
+    _git("-C", str(a), "fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", commit, hasta=hasta)
+    _git("-C", str(a), "sparse-checkout", "set", "--no-cone", *CARPETAS, hasta=hasta)
+    _git("-C", str(a), "checkout", "--quiet", "--detach", commit, hasta=hasta)
+    if _piden(a) != _piden(RAIZ):
+        raise SinCodigo("el código nuevo pide otras bibliotecas: hay que correr instala.sh")
+    return a / "python/tools" / "tablero_nube.py"
+
+
 def aparte(que: str) -> tuple[int, dict]:
+    """La vuelta con el código aprobado; si no se pudo bajar o no arranca, con el de la instalación, que también lo aprobó quien instaló."""
+    instalado, commit = (os.environ.get(n, "").strip() for n in (INSTALADO, APROBADO))
+    if commit in ("", instalado):
+        return _corre_vuelta(Path(__file__), que, f"programa {instalado[:9]}, el de la instalación" if instalado else "programa de la instalación")
+    with tempfile.TemporaryDirectory() as carpeta:
+        try:
+            if not COMMIT.fullmatch(commit):
+                raise SinCodigo(f"{APROBADO} no es un commit entero, de 40 letras y números")
+            guion = baja_codigo(Path(carpeta) / "aprobado", commit)
+            empezo = time.monotonic()
+            sale = _corre_vuelta(guion, que, f"programa {commit[:9]}, aprobado")
+            if "sin decir cómo le fue" not in sale[1]["message"] or time.monotonic() - empezo > ARRANCA_S:
+                return sale
+            por = f"el aprobado ({commit[:9]}) no arranca"
+        except (SinCodigo, OSError) as e:
+            por = str(e)
+    return _corre_vuelta(Path(__file__), que, f"{VIEJO}: {por}")
+
+
+def _corre_vuelta(guion: Path, que: str, programa: str) -> tuple[int, dict]:
     """En otro proceso: si se traba o se queda sin memoria, este contesta igual y dice por qué."""
     try:
-        r = subprocess.run([sys.executable, __file__, que], timeout=TOPE_S, stdout=subprocess.PIPE, text=True)
+        r = subprocess.run([sys.executable, str(guion), que], timeout=TOPE_S, stdout=subprocess.PIPE, text=True, env={**os.environ, PROGRAMA: programa})
     except subprocess.TimeoutExpired:
         return 500, _corte(f"la vuelta no terminó en {TOPE_S} segundos")
     print(r.stdout, end="", flush=True)

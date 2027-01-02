@@ -28,6 +28,8 @@ node_modules/
 /estado.tmp
 /.recolector.lock
 /forzar-proxima.json
+/.glp-memoria.json
+/.glp-memoria.tmp
 /dist/
 
 # Cloudflare (pruebas locales de Functions): secretos y estado local

@@ -129,6 +129,7 @@ PUERTAS_FIJAS = {
     "ríos del Tablero (IDEP)": (lambda c, tmp: build_rios_tablero.descarga(c, tmp), 2 * len(build_rios_tablero.CAPAS)),  # la cuenta y la página
     "API con clave (SENAMHI)": (lambda c, tmp: senamhi_copia.copia(c, Robots(c), "inventada1", espera=lambda s: None),
                                 len(senamhi_copia.RUTAS)),
+    "lista de GLP (OSINERGMIN)": (lambda c, tmp: peru_collector._baja_glp(peru_collector.Session(c))({}, False, peru_collector.glp_red.Medida()), 1),
 }
 APACHE = "<h1>Forbidden</h1><p>You don't have permission to access /robots.txt on this server.</p>"
 NEGATIVAS = {
@@ -451,7 +452,7 @@ LEEN_ROBOTS = {
                                 "check_sources.one:1",
     "tools/cosecha_historico.py": "host:1",
     "tools/godas_d20_climatology.py": "-:1 _refused:3 fetch_month:7 main:6",
-    "tools/peru_collector.py": "-:1 Session.__init__:4 carry_forward:1 collect:8 fetch:12 robots_disallowed:2 "
+    "tools/peru_collector.py": "-:1 Session.__init__:4 _baja_glp.baja:3 carry_forward:1 collect:8 fetch:12 robots_disallowed:2 "
                                "senamhi_con_clave:1 url_info:1",
     "tools/prepare_site.py": "-:1",
     "tools/probe_feeds.py": "-:1 Probe.__init__:2 Probe.get:2",

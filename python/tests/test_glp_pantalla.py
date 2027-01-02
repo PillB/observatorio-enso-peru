@@ -63,6 +63,18 @@ def test_se_ve_junto_al_combustible_y_nada_corre_de_lado(browser, sitio, tamano)
     ctx.close()
 
 
+@pytest.mark.parametrize("tamano", TAMANOS)
+def test_dice_quien_leyo_y_en_que_no_coinciden_sin_correr_de_lado(browser, sitio, tamano):  # noqa: F811
+    doc = {**DOC, "lector": "github", "relevo": "plazo", "difieren": {"dia": DOC["datosHasta"], "provincias": ["0401", "1501", "2301"]}}
+    ctx, page = _abre(browser, sitio, lambda r: r.fulfill(json=doc), viewport=TAMANOS[tamano])
+    s = page.locator(".tb-glp")
+    s.get_by_text("Se leyó desde GitHub: desde el Perú la lista no alcanzó a llegar.").wait_for()
+    assert s.get_by_text("Las dos lecturas del 29 dic no coinciden en Arequipa, Lima y Tacna. Se muestra la última.").is_visible()
+    assert page.evaluate(DE_LADO) == []
+    _captura(page, f"dos-lectores-{tamano}")
+    ctx.close()
+
+
 def test_la_t_es_un_superindice_del_nombre_y_no_toca_ninguna_cifra(browser, sitio):  # noqa: F811
     ctx, page = _abre(browser, sitio)
     t = page.locator(".tb-prueba")

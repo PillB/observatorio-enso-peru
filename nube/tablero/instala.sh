@@ -3,6 +3,7 @@
 #
 #   bash nube/tablero/instala.sh --nuevo    la primera vez: crea el proyecto e instala
 #   bash nube/tablero/instala.sh            actualiza lo ya instalado, o sigue si algo falló a la mitad; no crea otro proyecto
+#   (para aprobar otro código sin instalar, la línea que este programa muestra al final)
 #   bash nube/tablero/instala.sh --clave    lo mismo, y hace una clave nueva para Cloudflare
 #   bash nube/tablero/instala.sh --estado   cómo le fue en las últimas vueltas
 #   bash nube/tablero/instala.sh --quitar   borra el proyecto entero, con su memoria (Google lo guarda 30 días)
@@ -48,11 +49,12 @@ pone_clave() {
 
 # Un cuarto de procesador, que es lo que alcanza gratis: casi todo el tiempo se espera a las fuentes. Con menos de un procesador, Google pide atender
 # de a un pedido y la primera generación. Una sola máquina y 10 minutos como mucho: la vuelta siguiente es a los 15, y así nunca hay dos a la vez.
+# Corre el código que se instala y ningún otro, hasta que quien tiene esta cuenta apruebe uno (ENSO_APROBADO).
 pone_lectura() {
   dice "Lectura"
   insiste gcloud run deploy "$NOMBRE" --image="$IMAGEN" --region="$REGION" --service-account="$CORRE" --cpu=0.25 --memory=512Mi --concurrency=1 \
     --min-instances=0 --max-instances=1 --timeout=600 --execution-environment=gen1 --cpu-throttling --no-allow-unauthenticated \
-    --set-env-vars="ENSO_CUBETA=$CUBETA" --set-secrets="TABLERO_NUBE_TOKEN=$SECRETO:latest"
+    --set-env-vars="ENSO_CUBETA=$CUBETA,ENSO_INSTALADO=$COMMIT,ENSO_APROBADO=$COMMIT" --set-secrets="TABLERO_NUBE_TOKEN=$SECRETO:latest"
   insiste gcloud run services add-iam-policy-binding "$NOMBRE" --region="$REGION" --member="serviceAccount:$RELOJ" --role=roles/run.invoker
   DIRECCION="$(gcloud run services describe "$NOMBRE" --region="$REGION" --format='value(status.url)')" && [[ "$DIRECCION" == https://* ]] ||
     falla "Google no dijo en qué dirección quedó la lectura. Repetir en un minuto."
@@ -95,6 +97,16 @@ muestra_clave() {
 FIN
 }
 
+# Sin nada del repositorio en medio: la línea que aprueba es de Google y la corre quien tiene la cuenta.
+como_se_aprueba() {
+  cat <<FIN
+   Corre el código $COMMIT, y ningún otro hasta que se apruebe.
+   Para aprobar uno más nuevo, en esta terminal, con el número entero del commit en lugar de COMMIT:
+     gcloud run services update $NOMBRE --project=$PROYECTO --region=$REGION --update-env-vars=ENSO_APROBADO=COMMIT
+   Qué cambia, antes de aprobarlo: https://github.com/PillB/observatorio-enso-peru/compare/$COMMIT...COMMIT
+FIN
+}
+
 registro() {
   gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=$NOMBRE AND ($1)" --limit="$2" --freshness=1d \
     --format='value(timestamp.date(tz=America/Lima,format="%d/%m %H:%M"),severity,jsonPayload.message,jsonPayload.segundos,textPayload,protoPayload.status.message)'
@@ -107,6 +119,7 @@ ultimas() {
 }
 
 instala() {
+  COMMIT="$(git rev-parse --verify HEAD)" && [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || falla "no se sabe qué código es este. Bajarlo con la línea de la guía, docs/tablero/nube.md."
   prepara_proyecto "$@"
   pone_cuentas
   pone_memoria
@@ -119,6 +132,7 @@ instala() {
   dice "Reloj"
   insiste reloj
   dice "Listo: lee cada 15 minutos, proyecto $PROYECTO"
+  como_se_aprueba
   [[ -z "$NUEVA" ]] || muestra_clave
 }
 

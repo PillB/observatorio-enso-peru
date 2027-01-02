@@ -17,6 +17,78 @@
    "type": "string",
    "pattern": "^\\d{4}$",
    "description": "UBIGEO del INEI"
+  },
+  "lectura": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "en",
+      "motivo",
+      "cuenta"
+     ],
+     "properties": {
+      "en": {
+       "$ref": "#/$defs/utc"
+      },
+      "motivo": {
+       "enum": [
+        null,
+        "negado",
+        "mudado",
+        "red",
+        "formato",
+        "cortado",
+        "atras",
+        "pocos",
+        "pais",
+        "discrepan",
+        "turno",
+        "espera",
+        "plazo",
+        "peso",
+        "ilegible"
+       ]
+      },
+      "cuenta": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "dia",
+          "habituales",
+          "posibles"
+         ],
+         "properties": {
+          "dia": {
+           "$ref": "#/$defs/dia"
+          },
+          "habituales": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "posibles": {
+           "type": "array",
+           "items": {
+            "$ref": "#/$defs/provincia"
+           }
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Lo último que contó este lector: con eso se compara al otro"
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ]
   }
  },
  "type": "object",
@@ -61,7 +133,8 @@
     "cortado",
     "atras",
     "pocos",
-    "pais"
+    "pais",
+    "discrepan"
    ],
    "description": "Por qué está oculto"
   },
@@ -138,7 +211,8 @@
         "cortado",
         "atras",
         "pocos",
-        "pais"
+        "pais",
+        "discrepan"
        ]
       }
      }
@@ -285,6 +359,80 @@
      }
     }
    }
+  },
+  "lector": {
+   "enum": [
+    null,
+    "peru",
+    "github"
+   ],
+   "description": "Desde dónde se leyó la lista de estas cuentas"
+  },
+  "relevo": {
+   "enum": [
+    null,
+    "sin_llegar",
+    "ilegible",
+    "turno",
+    "espera",
+    "plazo",
+    "peso",
+    "mudado",
+    "red"
+   ],
+   "description": "Por qué leyó GitHub y no el equipo del Perú, que va primero. null: leyó el Perú, o ese equipo nunca leyó"
+  },
+  "difieren": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "dia",
+      "provincias"
+     ],
+     "properties": {
+      "dia": {
+       "$ref": "#/$defs/dia"
+      },
+      "provincias": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/provincia"
+       },
+       "minItems": 1
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Las provincias en que las dos lecturas del mismo día no dicen lo mismo"
+  },
+  "lecturas": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "peru",
+      "github"
+     ],
+     "properties": {
+      "peru": {
+       "$ref": "#/$defs/lectura"
+      },
+      "github": {
+       "$ref": "#/$defs/lectura"
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "El último intento de cada lector"
   }
  }
 }

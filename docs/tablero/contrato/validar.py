@@ -429,8 +429,24 @@ def _glp_provincias(doc: dict) -> list[str]:
     return fallas + [f"G7 provincia repetida: {c}" for c in _repetidos([p["ubigeo"] for p in suyas])]
 
 
+def _glp_lectores(doc: dict) -> list[str]:
+    """Quién leyó tiene que constar entre los intentos. Un documento anterior a los dos lectores no trae nada de esto."""
+    lector = doc.get("lector")
+    suya = (doc.get("lecturas") or {}).get(lector)
+    fallas = [] if not lector or suya and _t(suya["en"]) >= _t(doc["leidoEn"]) else [f"G8 leyó «{lector}» y su intento no consta"]
+    return fallas + (["G8 hay relevo y no leyó GitHub"] if doc.get("relevo") and lector != "github" else [])
+
+
+def _glp_difieren(doc: dict) -> list[str]:
+    """Dos lecturas solo difieren si las dos existen y la señal se muestra."""
+    difieren, lecturas = doc.get("difieren"), doc.get("lecturas") or {"peru": None}
+    if not difieren or doc["estado"] == "bien" and all(lecturas.values()) and difieren["dia"] <= doc["datosHasta"]:
+        return []
+    return ["G9 dos lecturas difieren y no constan las dos"]
+
+
 def reglas_glp(doc: dict) -> list[str]:
-    fallas = _glp_estado(doc) + _glp_dias(doc)
+    fallas = _glp_estado(doc) + _glp_dias(doc) + _glp_lectores(doc) + _glp_difieren(doc)
     if doc["pais"] and doc["provincias"]:
         fallas += _glp_provincias(doc)
     if doc["leidoEn"] and (doc["datosHasta"] or "") > f"{_t(doc['leidoEn']).astimezone(LIMA):%Y-%m-%d}":
@@ -581,6 +597,10 @@ DANOS = [
     ("glp-senal", lambda d: d["provincias"].append(_buscar(d, "provincias", ubigeo="1501") | {"ubigeo": "1502"}) or d["dias"][-1].update(juzgadas=14), "G5"),
     ("glp-senal", lambda d: d.update(leidoEn="2026-12-29T04:59:00Z"), "G6"),
     ("glp-senal", lambda d: d["provincias"].append(d["provincias"][0]) or d["dias"][-1].update(juzgadas=14), "G7"),
+    ("glp-senal", lambda d: d.update(lector="peru"), "G8"),
+    ("glp-senal", lambda d: d.update(relevo="red"), "G8"),
+    ("glp-senal", lambda d: d.update(difieren={"dia": "2026-12-29", "provincias": ["2301"]}), "G9"),
+    ("glp-senal", lambda d: d.update(difieren={"dia": "2026-12-29", "provincias": []}), "ESQUEMA"),
     ("glp-senal", lambda d: d["provincias"][0].update(habituales=11), "ESQUEMA"),
     ("glp-senal", lambda d: d["provincias"][0].update(ruc="0"), "ESQUEMA"),
     ("glp-senal", lambda d: d["dias"][0].update(juzgadas=0), "ESQUEMA"),

@@ -24,8 +24,19 @@ computadora en el Perú y hacer doble clic en `INSTALAR` y luego en
 | 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, la lista de avisos meteorológicos del SENAMHI (`servicios.senamhi.gob.pe/api/risks/weather-warnings`) y la página de su observatorio, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), sus páginas anteriores hasta 72 horas atrás y la página y el PDF de hasta 80 publicaciones, el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda; lee el desvío que Provías escribe para cada vía nacional cortada, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
 | 21:00 + unos minutos | Pide a GitHub la actualización del sitio en el momento (`--dispatch`) |
 | 21:30 a 23:30 | Reintentos cada 30 minutos, solo si la de las 21:00 falló |
+| 0:20 | En Mac y Linux, cuenta cuántos grifos registraron GLP el día que terminó ([cómo](tablero/combustibles.md#las-cuentas-de-glp-de-cada-noche)). Si la copia de las 21:00 todavía falta, es un reintento más |
 | Al encender o iniciar sesión | Si esa noche no hubo copia (equipo apagado o sin internet), la recolecta en ese momento |
 | 23:37 | Corrida diaria del sitio; usa la copia si la fuente sigue sin responder desde GitHub |
+
+Al final de la corrida de las 21:00, si queda tiempo, cuenta la **lista de precios
+de GLP vehicular** de OSINERGMIN (`enso/tablero/glp_equipo.py`,
+[glp-senal](tablero/glp-senal.md#dos-lectores-y-su-orden)). La lista trae una
+línea por grifo, con su dueño: no se guarda ni sube, solo suben cuentas por
+provincia y día. En la carpeta del recolector queda `.glp-memoria.json`, con los
+últimos 45 días de cada grifo bajo un código al azar que solo sirve en esa
+computadora; sigue ahí al actualizar y se borra con `DESINSTALAR`. Baja como mucho
+300 MB por noche ([cuánto baja](tablero/glp-senal.md#cuánto-baja-el-equipo-del-perú)). Se apaga desde GitHub,
+con `"equipo": false` en `config/senal-glp.json`, sin tocar la computadora.
 
 Si la última copia tiene más de 36 horas, la corrida diaria registra la
 incidencia `relay-stale` y abre un issue. Copias de más de 7 días no se
@@ -711,6 +722,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | `python/tools/collector_service.py` | La corrida programada: `.env`, registro, candado, horario, comprobación del token, alarmas, `estado.json` |
 | `python/tools/collector_schedule.py` | Horas locales de los disparos, agente de launchd, crontab; estado y disparo de la tarea en los tres sistemas |
 | `python/tools/collector_check.py` | La verificación |
+| `python/tools/collector_noche.py` | El disparo de las 0:20: decide si toca, baja el Excel de últimos precios y se lo da a `combustibles_noche.py` |
 | `python/tools/radar_senamhi.py` | Las imágenes de radar del SENAMHI, sin dependencias y con su propia tarea de launchd: los pedidos y las opciones |
 | `python/tools/radar_plan.py`, `radar_archivo.py`, `radar_dibujo.py` | Qué imagen conviene pedir; índice, paquetes, tope y disco externo; leer la lluvia del PNG y juntar varios en un `.xz` |
 | `python/tools/radar_drive.py`, `drive.py`, `drive_puerta.js`, `drive_puerta.json` | Los paquetes en Google Drive ([drive](drive.md)): cuándo se sube y qué se avisa; el cliente; la puerta que se pega en script.google.com y sus permisos |
