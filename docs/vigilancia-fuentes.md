@@ -90,9 +90,12 @@ cómo escribe las fechas. Los demás valores no se guardan: la rama es pública 
 
 - **Dónde:** en GitHub Actions (`vigilancia-fuentes.yml`), que para un repositorio público no cuesta. Desde ahí ya contestan el SENAMHI, el
   USGS y FIRMS. En la computadora del Perú habría que instalar una tarea nueva, porque hoy trabaja solo de noche.
-- **Cuándo:** una ronda por hora de reloj. La lanza el final de cada lectura del tablero, cada hora y media como mucho, porque GitHub cumple pocos de
-  sus propios horarios. Una corrida que empieza en la segunda media hora espera y mide también la hora siguiente; en la primera, esa hora le
-  toca a la corrida que viene. Con las lecturas del 29 y el 30 de diciembre se miden las 24 horas, y se ocupa una máquina de GitHub unas cinco al día.
+- **Cuándo:** una ronda por hora de reloj. La lanza el final de ocho flujos que el proyecto ya corre en `main` (el tablero, lo que viene, el dengue, las
+  fuentes lentas, la publicación, el vigilante, la cosecha de desastres y los pluviómetros), porque GitHub cumple pocos de sus propios horarios. Una corrida
+  que empieza en la segunda media hora espera y mide también la hora siguiente; en la primera, esa hora le toca a la corrida que viene.
+- **Cuántas horas se miden:** con las corridas del 29 de diciembre al 1 de enero, de 19 a 20 al día aunque nadie fusione nada, y 23 o 24 con fusiones. En 14 días
+  son unas 275 rondas o más, y hacen falta 250. Ocupa una máquina de GitHub de cuatro a siete horas al día. Hasta el 1 de enero la lanzaba solo el tablero;
+  desde que sus lecturas las hace Google Cloud ([nube](tablero/nube.md)), eso daría de 4 a 7 horas al día y todo terminaría en «faltan datos».
 - **Cuánto:** hasta 18 pedidos por hora: 14 a las fuentes y el `robots.txt` de cada uno de los cuatro servidores. De ellos, 10 van al SENAMHI, con
   al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
   cambió. Ninguna respuesta pasa de 8 MB.
