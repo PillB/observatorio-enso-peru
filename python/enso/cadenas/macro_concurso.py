@@ -202,6 +202,10 @@ def _error_del_medio(n: pr.Nota) -> float:
     return abs(n.real - float(n.cuantiles[3]))
 
 
+def _con_todo(casos: Mapping[tuple[str, int, int, int], float], modelos: Sequence[str], celdas: Sequence[tuple[int, int]]) -> list[int]:
+    return sorted(o for o in {k[3] for k in casos} if all((m, *c, o) in casos for m, c in product(modelos, celdas)))
+
+
 def por_origen(notas: Sequence[pr.Nota], rival: str, series: Sequence[int], *, solo_el_medio: bool = False) -> tuple[list[int], dict[str, np.ndarray]]:
     """De cada modelo, una cifra por origen: su pérdida sobre la usual del rival en esa pregunta y distancia, en promedio. Solo orígenes con todo.
 
@@ -210,7 +214,7 @@ def por_origen(notas: Sequence[pr.Nota], rival: str, series: Sequence[int], *, s
     cuanto = _error_del_medio if solo_el_medio else _perdida
     casos = {(n.modelo, n.serie, n.distancia, n.origen): cuanto(n) for n in notas if n.serie in series}
     celdas, modelos = list(product(series, pr.DISTANCIAS)), sorted({k[0] for k in casos})
-    origenes = sorted(o for o in {k[3] for k in casos} if all((m, *c, o) in casos for m, c in product(modelos, celdas)))
+    origenes = _con_todo(casos, modelos, celdas)
     todas = {m: np.array([[casos[m, *c, o] for c in celdas] for o in origenes]) for m in modelos}
     usual = todas[rival].mean(axis=0)
     return origenes, {m: (v / usual).mean(axis=1) for m, v in todas.items()}
