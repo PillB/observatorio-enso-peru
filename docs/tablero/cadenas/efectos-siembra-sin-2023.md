@@ -84,6 +84,10 @@ En hectáreas de los 13 departamentos, sin ninguna cuenta: 315 539 en 2021-22, 2
 
 ## Qué cambia en la página
 
-Lo que mandaba la regla: junto a la cifra, cuánto se apartó esa campaña y que la lluvia no lo explica. Las palabras las firma Validación. Las que propongo:
+Lo que mandaba la regla: junto a la cifra, cuánto se apartó esa campaña y que la lluvia no lo explica. Validación repitió la cuenta con su propio programa (−7,1 % en hectáreas, −2,2 % esperado, −4,5 % la raya sin las dos) y el 2 de enero de 2027 firmó
+estas palabras, no las que yo propuse:
 
-> En 2022-23, cuando llovió 42 % menos al sembrar, la cifra oficial fue 7 % menor que un año antes. Con esa lluvia se esperaba 2 % menos; por qué fue más, aquí no se midió.
+> En 2022-23 llovió casi como siempre antes de sembrar y 42 % menos al sembrar. Con una lluvia así la cifra oficial suele bajar 2 %, y ese año bajó 7 %: la lluvia sola no lo explica.
+
+* **Por qué hay que decir cuánto llovió antes.** Arriba dice «30 % menos, 4 %». «42 % menos, 2 %» a secas parece un error. No lo es: 30 % menos es antes y durante la siembra, y en 2022-23 antes de sembrar llovió 5 % más.
+* **Por qué no se nombra el fertilizante.** Es un buen sospechoso, pero nadie ha medido cuánto pesa en esos 7 puntos.
