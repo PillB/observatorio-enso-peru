@@ -14,6 +14,7 @@ Es una asociación de 2022 a 2024, no una frase para la pantalla hasta que pase 
 | Sin cada año | de 1,5 a 2,1 % |
 | Sin cada región, sin cada departamento | de 1,7 a 2,2 % |
 | Solo dentro de cada año | 1,6 % |
+| Sin Áncash, Cusco, San Martín y Tumbes, donde el SIEA suele repetir el precio de la semana pasada | 2,0 %, pero **p = 0,035: así no pasa** |
 
 **Alimento por alimento** (cambio de los kilos con 10 % más de precio de mercado), ninguno con frase propia todavía:
 
