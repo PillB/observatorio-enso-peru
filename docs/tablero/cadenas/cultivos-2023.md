@@ -126,3 +126,53 @@ Se ponen las predicciones B de papa para 2023 en cada año de 2017 a 2022, que n
 9. **«Pasa su límite»** es lo que la pantalla llama pasar: más de 0,9 °C por encima. Una casilla de cebolla o camote cuenta si en un año usual se cosechan 20 ha o más ese mes.
 10. **Los tres años que más se parecieron a 2023** se eligen por la noche media de enero a marzo en los siete valles que mandan papa. Con ellos, el peor caso de P1 es el más caluroso de los tres, y el rango de P5 va de lo menos a lo más de los tres.
 11. **Agosto en P4** viene de lo sembrado en marzo o abril, según salga el punto 7. En la región Lima casi nadie siembra en marzo; igual se calcula.
+
+## Lo que la cadena dice de 2023, sellado antes de abrir las cosechas
+
+2 de enero de 2027. Programas y predicciones en `revision/cadena-2023/` de la carpeta del proyecto. El programa que puntúa también se escribió antes, y se ensayó con 2022, que no estaba escondido.
+
+| Archivo | SHA-256 |
+|---|---|
+| `predicciones.json` | `17cd08572ee89f922648e2a6740be6af7f331709e750bbfee7cd6206cd5cf71b` |
+| `cadena.py` | `5a60eea42615eed30f54775510228057286eb24dfda9e8657582b0cc5ec37cbe` |
+| `abre.py` | `6b4cf318d2d5126e0c965836b723602375d83fef3f8cb7b4a53976b18b5a4074` |
+| `hectareas-choclo-camote.csv` | `aeed1ba07ee663bdbfe010fb9261c51e00f35607993dd357ce52e333ac069b9d` |
+
+**Qué cambió al esconder 2023.** Las noches casi nada: de mayo a setiembre, entre 0,02 y 0,12 °C. La raya del limón, nada: 419 mm, y los mismos años. **Los meses de la siembra a la cosecha, sí:** en la papa salen 4 y no 5. Con
+la región Lima sola salen 5; con Ica y con Arequipa, 4. Van las dos, y si el veredicto de una pregunta no es el mismo con 4 y con 5, es «no alcanza». El tomate también sale con 4 (hoy lleva 5).
+
+### Papa
+
+| | Con 4 meses | Con 5, como hoy |
+|---|---|---|
+| **P2.** Región Lima, setiembre a diciembre | 15 % menos (9 a 28) | 18 % menos (10 a 33) |
+| Ica · Arequipa | 0 · 0,4 % menos | 0 · 0,4 % menos |
+| **P3.** Barranca | 15 % menos | 20 % menos |
+| **P3.** Cañete | 13 % menos | 15 % menos |
+| **P3.** Huaral | 12 % menos | 16 % menos |
+| **P3.** Huaura | 20 % menos | 24 % menos |
+| **P3.** Lima | 12 % menos | 16 % menos |
+| Ica y Nazca | 0 | 0 |
+| **P4.** Región Lima, agosto · setiembre · octubre · noviembre · diciembre | 26 · 19 · 19 · 16 · 10 % menos | 30 · 26 · 19 · 19 · 16 % menos |
+| **P5.** De cada 100 kg que entran a Lima, dejarían de mandar: como se esperaba (1998) | 0,0 a 0,3 | 0,2 a 0,9 |
+| Hasta noviembre (1983) | 0,9 a 3,6 | 2,2 a 9,0 |
+| **Todo el año (el tercer camino)** | **1,4 a 5,9** | **2,4 a 9,8** |
+| Los tres años más parecidos de enero a marzo: 2010, 1987, 1992 | 0,0 a 0,8 | 0,0 a 1,1 |
+| Con las noches que hubo | 2,0 a 8,5 | 2,6 a 11,1 |
+
+**P1.** El tercer camino, en los valles de Lima, decía de 20 °C (lo sembrado en abril) a 16 (en julio). Con la noche estimada, 2023 lo pasa en 8 de 36 casillas, todas de lo sembrado en junio y julio. **Creo que falla.** Decide la noche medida.
+
+### Los demás
+
+| | La cadena dice |
+|---|---|
+| **Tomate, zanahoria y choclo** | No pierden nada: ni con las noches de 2023 pasan su límite. Lo único que pueden hacer es fallar por no avisar |
+| **Cebolla y camote** | No pasan su límite en ninguna casilla nueva, salvo Piura en setiembre, con 14 ha. **Ya se sabe que no se pueden probar** |
+| **Limón, flor** | Pasan su límite, y en un año usual no, Sullana en mayo (22,3 °C) y junio (21,0), Chiclayo en mayo (21,5) y Zarumilla en julio (22,9) y agosto (22,3) |
+| **Limón, lluvia** | De enero a abril de 2023 cayeron 835 mm en Sullana. Faltaría 38 % en agosto y setiembre, lo del año del medio (22, 28, 38, 43 y 64) |
+
+### Lo que el ensayo con 2022 ya dijo, antes de abrir 2023
+
+* **Pasar P2 va a decir poco.** Puesta en los años sin esas noches, la predicción de 2023 le gana a «como un año usual» en 3 de 6 (2017, 2018 y 2022): en esos años la región Lima también rindió menos. La regla decía dos o más.
+* **P3 tiene un lugar que no se puede creer.** A nombre de la provincia de Lima llegaron de setiembre a diciembre 5, 18, 20 y 1 mil toneladas en 2019, 2020, 2021 y 2022. Eso no es la cosecha: es a quién se le pone el nombre. P3 se cuenta con
+  los siete, como está escrito, y otra vez sin esa provincia. Si no dicen lo mismo, «no alcanza».
