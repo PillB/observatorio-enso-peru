@@ -28,7 +28,8 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 COLUMNAS = ["id", "revision", "fecha_utc", "nombre", "valor", "unidad", "comentario", "visible", "autor"]
-FILAS = "SELECT demo, tipo, id, rev, corte, autor, cuerpo FROM registros WHERE tipo = 'indicador' ORDER BY id, rev"
+FILAS = "SELECT demo, tipo, id, rev, corte, autor, cuerpo FROM {} WHERE tipo = 'indicador' ORDER BY id, rev"
+APARTADOS = "indicadores_apartados"  # lo que no se podía leer cuando se empezó de nuevo sin la llave
 
 
 def llaves(texto: str) -> dict[str, AESGCM]:
@@ -62,7 +63,8 @@ def lee(sql: str) -> list[sqlite3.Row]:
     base = sqlite3.connect(":memory:")
     base.row_factory = sqlite3.Row
     base.executescript(sql)
-    return base.execute(FILAS).fetchall()
+    hay = base.execute("SELECT 1 FROM sqlite_master WHERE name = ?", [APARTADOS]).fetchone()
+    return [f for tabla in ("registros", *([APARTADOS] if hay else [])) for f in base.execute(FILAS.format(tabla))]
 
 
 def descifra(sql: str, texto: str) -> tuple[list[dict], list[str]]:

@@ -67,17 +67,17 @@ describe('lo guardado', () => {
   });
 
   it('reintentar, chocar, corregir, el historial y el CSV van como sin cifrar', async () => {
-    const igual = { corte: hace(5), valor: 1111 };
+    const igual = { corte: hace(5), valor: 31415926 };
     assert.equal((await pon(igual)).status, 201);
     assert.equal((await (await pon(igual)).json()).repetido, true);
     const choque = await pon({ valor: 7 }, 0);
     assert.equal(choque.status, 409);
-    assert.equal((await choque.json()).vigente.valor, 1111);
-    await pon({ valor: 2222, corte: hace(1) }, 1);
-    assert.deepEqual((await lee(`historial?id=${ID}`)).revisiones.map((r) => r.valor), [2222, 1111]);
-    assert.deepEqual((await llega()).indicadores[0].serie.map((p) => p.valor), [1111, 2222]);
-    assert.match(await (await pedir(env, 'exportar?tipo=indicador', { cookie: admin })).text(), /2222/);
-    assert.doesNotMatch(respaldo(), /1111|2222/);
+    assert.equal((await choque.json()).vigente.valor, 31415926);
+    await pon({ valor: 27182818, corte: hace(1) }, 1);
+    assert.deepEqual((await lee(`historial?id=${ID}`)).revisiones.map((r) => r.valor), [27182818, 31415926]);
+    assert.deepEqual((await llega()).indicadores[0].serie.map((p) => p.valor), [31415926, 27182818]);
+    assert.match(await (await pedir(env, 'exportar?tipo=indicador', { cookie: admin })).text(), /27182818/);
+    assert.doesNotMatch(respaldo(), /31415926|27182818/);
   });
 
   it('solo se cifran los indicadores: los demás tipos quedan como estaban', async () => {
@@ -227,6 +227,93 @@ describe('cifrar lo que ya estaba', () => {
     assert.equal((await cifra(HB)).conOtra, 0);
     con(B);
     assert.deepEqual((await llega()).indicadores[0].serie.map((p) => p.valor), [31, 32]);
+  });
+});
+
+describe('empezar de nuevo cuando se perdieron todas las llaves', () => {
+  const C = 'tablero1_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8', empieza = (mas = {}) => pedir(env, 'cifrado', { method: 'POST', cookie: admin, body: { empezar: true, huella: HB, faltan: [HA], ...mas } });
+  const tabla = (t) => filas(env, `SELECT * FROM ${t} ORDER BY id, rev`);
+  /** Dos indicadores cifrados con A, todo cerrado, y A perdida: queda solo B. */
+  async function perdida() {
+    await pon({ valor: 10, corte: hace(30) });
+    await pon({ valor: 11, corte: hace(3) }, 1);
+    await pon({ nombre: 'Otro', valor: 12 }, 0, 'otro-indicador');
+    await cifra(HA);
+    con(B);
+  }
+
+  it('con la llave nueva sola no se puede guardar; después de empezar, sí, desde cero y con las fechas de antes', async () => {
+    await perdida();
+    assert.equal((await pon({ valor: 1 }, 0)).status, 503);
+    const r = await empieza(), dice = await r.json();
+    assert.deepEqual([r.status, dice.apartados, dice.total, dice.faltan, dice.cerrado], [200, 3, 0, [], true]);
+    assert.equal((await lee('salud')).indicadoresLegibles, null);
+    assert.equal((await pon({ valor: 21, corte: hace(30) }, 0)).status, 201);
+    assert.equal((await pon({ valor: 22, corte: hace(3) }, 1)).status, 201);
+    const doc = await llega();
+    assert.deepEqual([doc.ilegibles, doc.indicadores.map((x) => x.serie.map((v) => v.valor))], [undefined, [[21, 22]]]);
+    assert.equal((await lee('salud')).indicadoresLegibles, true);
+    assert.doesNotMatch(respaldo(), SECRETO);
+  });
+
+  it('no borra nada: lo apartado queda igual, y el historial vuelve a quedar cerrado', async () => {
+    await perdida();
+    const antes = tabla('registros');
+    await empieza();
+    assert.deepEqual(tabla('indicadores_apartados').map(({ apartado_en: _, ...f }) => f), antes);
+    await pon();
+    for (const sql of ["UPDATE registros SET autor = 'x'", 'DELETE FROM registros']) assert.throws(() => env.TABLERO_DB.sqlite.exec(sql), /solo se agrega/);
+    assert.throws(() => env.TABLERO_DB.sqlite.exec("INSERT INTO registros SELECT 99, demo, tipo, id, 99, corte, autor, 0, '{}', guardado_en FROM registros LIMIT 1"), /sin cifrar/);
+  });
+
+  it('lo que sí se puede leer se queda, y vuelve a ser el vigente', async () => {
+    await pon({ valor: 10, corte: hace(5) });
+    con(`${B} ${A}`);
+    await pon({ valor: 9, corte: hace(4.5) }, 1);
+    await pon({ valor: 11, corte: hace(4) }, 2);
+    con(`${C} ${B} ${A}`);
+    await pon({ valor: 12, corte: hace(3) }, 3);
+    con(B); // se perdieron la primera y la última
+    const faltan = (await lee('cifrado')).faltan;
+    assert.equal(faltan.length, 2);
+    assert.equal((await empieza({ faltan })).status, 200);
+    assert.deepEqual((await llega()).indicadores.map((x) => [x.valor, x.serie.length]), [[11, 2]]);
+    assert.equal((await pon({ valor: 13 }, 3)).status, 201);
+  });
+
+  it('un valor roto sin respaldo también se puede apartar', async () => {
+    await pon({ valor: 10 });
+    for (const t of ['registros', 'vigentes']) env.TABLERO_DB.sqlite.exec(`DROP TRIGGER IF EXISTS registros_sin_cambios; UPDATE ${t} SET cuerpo = '{"cif":1,"k":'`);
+    assert.equal((await empieza({ huella: HA, faltan: [] })).status, 200);
+    assert.equal((await pon({ valor: 5 })).status, 201);
+  });
+
+  it('no se empieza por error', async () => {
+    await pon();
+    const nada = async (r, status, dice) => { assert.equal((await r).status, status); assert.match((await (await r).clone().json()).error, dice); };
+    await nada(empieza({ huella: HA, faltan: [] }), 409, /Todo lo guardado se puede leer/);
+    con('');
+    await nada(empieza(), 409, /Primero ponga la llave nueva/);
+    con(B.slice(0, 30));
+    await nada(empieza(), 503, /mal escrita/);
+    con(B);
+    await nada(empieza({ huella: HA }), 409, /no es la llave nueva/);
+    await nada(empieza({ faltan: [] }), 409, /Cambió qué llaves faltan/);
+    await nada(empieza({ faltan: undefined }), 409, /Cambió qué llaves faltan/);
+    assert.equal((await pedir(env, 'cifrado', { method: 'POST', cookie: await entrar(env, 'seguimiento'), body: { empezar: true, huella: HB, faltan: [HA] } })).status, 403);
+    assert.equal(tabla('registros').length, 1);
+    con(A);
+    assert.equal((await llega()).indicadores[0].valor, 987654, 'al reponer la llave todo sigue ahí');
+  });
+
+  it('si la base falla a la mitad, no se aparta nada', async () => {
+    await perdida();
+    env.TABLERO_DB.sqlite.exec("CREATE TRIGGER estorbo BEFORE DELETE ON vigentes BEGIN SELECT RAISE(ABORT, 'falla'); END");
+    assert.ok((await empieza()).status >= 500);
+    assert.equal(tabla('registros').length, 3);
+    assert.throws(() => env.TABLERO_DB.sqlite.exec('DELETE FROM registros'), /solo se agrega/);
+    con(A);
+    assert.equal((await llega()).indicadores.length, 2);
   });
 });
 
